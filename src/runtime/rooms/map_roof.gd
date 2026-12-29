@@ -364,7 +364,8 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 				if TypedRead.flag(roof_facts, "wall_entrances"):
 					bank = turf_reach(catalogue, catalogue.layout.beside(anchor_id, side), Smial.WALL_OUT + bank) - Smial.WALL_OUT
 				banks.append(bank)
-		specs.append({"room": rooms[cells.find(cell)], "rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
+		var at: int = cells.find(cell)
+		specs.append({"room": rooms[at] if at >= 0 and at < rooms.size() else "", "rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
 	if TypedRead.flag(roof_facts, "wall_entrances") and turf_open.size() == 1 and specs.size() == 1:
 		build_hillside(int(turf_open[0][1]), specs[0], catalogue, level)
 		return
