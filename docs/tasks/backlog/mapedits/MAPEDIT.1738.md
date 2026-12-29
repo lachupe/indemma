@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1738"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,6 +11,8 @@ requested_at: "2026-12-29T01:13:42Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 follows: "MAPEDIT.715"
+closed: "2026-12-29"
+superseded_by: "FIX.2248"
 ---
 
 # MAPEDIT.1738 — well, is this city kit too?
@@ -135,3 +137,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1738.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by FIX.2248
+
+Towers drawn as hanging floors is that ticket's subject; the room is named in it
