@@ -1001,7 +1001,8 @@ def build_fornost_crowns() -> dict:
             if kind == "wall":
                 fix = _wall_fixture(cells, _way_doors("wall-row", body, cells, frooms, rooms, ed))
                 stone_tone, shutter_tone = FORNOST_WALL_TONE, ""
-                extra = {"placements_of": lambda placements, cells=cells, gaps=_upper_gaps(cells, frooms, rooms, ed):
+                upper_gaps = _upper_gaps(cells, frooms, rooms, ed)
+                extra = {"placements_of": lambda placements, cells=cells, gaps=upper_gaps:
                          _wall_placements(cells, placements, _ring_runs(cells, courses), gaps)}
             else:
                 touch = _touch_span(cells, wall_cells)
