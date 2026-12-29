@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1f08750661ea1bd52258484523ee3f8c"
 requested_at: "2026-12-29T15:35:43Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The transcript keeps the size you drag it to and no longer covers the room description panel"}
+topic_plan: "self"
+fast_check: "hud_resize_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1652 — resizing transcript window alwazs resets it back to log view
