@@ -42,7 +42,12 @@ def own(w, rid, patch, family, side=""):
     kit = hand_side or str(patch.get("wall_kit", ""))
     if roofed:
         kit = look.under_roof(kit)
+    hand = bool(hand_side or look.hand_kit(w.overlay.data["rooms"].get(rid)))
     wall = look.wall_look(patch.get("materials"))
+    if wall and hand and wall_kits.base(kit) == family:
+        place = wall_kits.place_row(w.layout.spaces_round(rid))
+        if isinstance(place, str) and wall_kits.part("stand_ins")[place].get("hand_panels"):
+            wall = ""
     culture = look.kit_culture(w.catalogue, w.overlay, w.people, w.sky, rid)
     stated, default = "", False
     fallback = family == "worked" and not kit and not wall
@@ -53,7 +58,7 @@ def own(w, rid, patch, family, side=""):
         kit, wall = look.built_of(culture, roofed, stated, under, stone)
         default = bool(kit) or (culture == "orcish" and not stone)
     return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture, "default": default, "fallback": fallback, "from": rid,
-            "hand": bool(hand_side or look.hand_kit(w.overlay.data["rooms"].get(rid)))}
+            "hand": hand}
 
 
 def stone_place(w, rid):

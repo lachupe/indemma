@@ -1121,6 +1121,21 @@ class FieldRules(unittest.TestCase):
                         if "blocker" in rec:
                             self.assertIn(rec["blocker"], sc.CATALOGUE)
 
+    def test_a_town_setback_keeps_its_stated_enclosure(self):
+        world = pw.make_world({"r": room(10, 10, "CITY")})
+        world["plates"] = {}
+        world["ring"] = {"town": {"r": "space:town"}, "frame": {"r": "space:town"}}
+        wall = {"kind": "stone", "points": [[8, 8], [8, 12], [12, 12], [12, 8], [8, 8]], "reason": "town wall"}
+        world["ring_courses"] = {"space:town": [{"parts": [wall]}]}
+        edges = [closed("r", "west", kit_a={"built": True, "roofed": False}), closed("r", "east")]
+        for kind in sc.BUILT:
+            with self.subTest(kind=kind):
+                world["hand_sides"] = {("r", "west"): (kind, "yard")}
+                sides = sc.compose(world, edges)["sides"]
+                self.assertEqual(sides["r:west|"].get("blocker"), kind)
+                self.assertFalse(sides["r:west|"]["plate"])
+                self.assertEqual(sides["r:east|"]["reason"], sc.sh.OPEN)
+
     def test_a_hand_line_decides_the_side(self):
         """MAPEDIT.902 (the user, 2026-11-17: "Exit not blocked!"): a hand line of data/overlays/sides_hand.json decides the side in the fine pass,
         above words and terrain, and runs whole (no secondary stretch)."""

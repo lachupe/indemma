@@ -109,6 +109,38 @@
    "evidence": "MAPEDIT.145 (the user, 2026-10-26, at 118729 Cairn on a High Peak: \"there i would also say west and east are available as exits\"): its closed west, east and north sides drawn as cliffs (were mountain and rock: unmarked rock slopes that read as ways); words: \"the only direction from here is down, whether by choice, or by a most untimely fall\". Undo: drop this line and run tools/side_kinds.py again Way `down`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "down"
   },
+  "mapedit1643-fornost-fighting-ground": {
+   "kind": "fence",
+   "sides": [
+    "3930 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. Fence the Cockfighting Grounds on the blind side beside the stable. Its ways run south and east. Undo: drop this line."
+  },
+  "mapedit1643-fornost-garden-north": {
+   "kind": "wall",
+   "sides": [
+    "119733 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. The concealed Tranquil Garden keeps the low wall against the pond, with no passage through it (MAPEDIT.911). Undo: drop this line."
+  },
+  "mapedit1643-fornost-garden-south": {
+   "kind": "wall",
+   "sides": [
+    "119733 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. Return the low wall to the cliff on the south of the Tranquil Garden, clear of its eastern door (MAPEDIT.911). Undo: drop this line."
+  },
+  "mapedit1643-fornost-park": {
+   "kind": "hedge",
+   "sides": [
+    "3851 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. End the Ruined Park in a hedge before the south wall. The park looks out onto that wall but has no southern exit. Undo: drop this line."
+  },
   "fix308-fornost-castle-hill-granite": {
    "kind": "rock_slope",
    "sides": [

@@ -37375,7 +37375,7 @@
 			"source": "in-house (tools/house_lab/fornost_round2.py)",
 			"license": "project",
 			"imported": "assets/house_parts/fornost_round2",
-			"note": "Fornost round-2 street and civic landmark props (FEAT.633)"
+			"note": "Fornost street and civic landmark props (FEAT.633), passage buttresses and tower foot (MAPEDIT.1643)"
 		},
 		{
 			"id": "havens-landmarks-1226",

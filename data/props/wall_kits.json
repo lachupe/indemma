@@ -2,6 +2,7 @@
 	"schema": 1,
 	"roofed": {"elven": "elven_house", "elven_ruined": "elven_house_ruined"},
 	"places": {
+		"space:fornost-erain": "fornost",
 		"space:barazinbar-mazurbul": "dwarven_homes",
 		"space:zirakzigil-mazurbul": "dwarven_homes",
 		"space:fenuln-s-hall-home": "dwarven_homes",
@@ -15,6 +16,8 @@
 		"space:the-cloister-home": "dwarven_homes",
 		"space:the-entrance-home": "dwarven_homes",
 		"space:the-dwarven-halls-of-the-blue-mountains": "dwarven_halls",
+		"space:a-stone-hall": "dwarven_homes",
+		"space:a-dwarven-hall-2": "dwarven_halls",
 		"space:airy-house": {"elven_house": "havens_house"},
 		"space:centre-of-a-village": {"elven_house": "rivendell_house"},
 		"space:cobblestone-street": {"elven_house": "havens_house"},
@@ -47,6 +50,7 @@
 		"space:middle-of-a-camp": {}
 	},
 	"stand_ins": {
+		"fornost": {"kits": {}, "hand_panels": true},
 		"dwarven_homes": {"kits": {}, "faces": {"worked": {"dwarven": "dwarven_hall", "dwarven_ruined": "dwarven_hall_ruined"}}},
 		"dwarven_halls": {"kits": {}, "faces": {"worked": {"dwarven": "dwarven_hall", "dwarven_ruined": "dwarven_hall_ruined"}, "natural": {"": "dwarven_cavern", "dwarven_cut": "dwarven_hewn"}}},
 		"old_stone": {"open": true, "kits": {"numenorean": "old_stone", "numenorean_ruined": "old_stone_ruined", "mannish": "old_stone", "mannish_ruined": "old_stone_ruined"}},

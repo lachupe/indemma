@@ -96,6 +96,9 @@
 		"mm:110068": {
 			"wall_kit": "rivendell_house"
 		},
+		"mm:110156": {
+			"wall_kit": "fornost_blind"
+		},
 		"mm:112028": {
 			"position": {"at": [601.25, -75.0, 0.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140): \"this room could be moved east and take a whole room space\": Crumbling Edge of a Chasm 112028 keeps the east half of its cell, under Chasm Edge 111686, its way north. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -75.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1340 (the user, 2026-12-01, at Bottom of a Chasm 112027, carried by MAPEDIT.1140); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand"}
@@ -171,6 +174,15 @@
 			"local": {"at": [14.0, -36.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: A Hall Fit for Feasts 113426 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [18.0, -39.0, -1.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mm:113521": {
+			"wall_kit": "fornost_house"
+		},
+		"mm:113535": {
+			"wall_kit": "bree_board_blind"
+		},
+		"mm:113536": {
+			"wall_kit": "bree_board_blind"
+		},
 		"mm:114374": {
 			"wall_kit": "rivendell_wall"
 		},
@@ -201,6 +213,9 @@
 		"mm:116121": {
 			"masonry": "hewn"
 		},
+		"mm:116164": {
+			"wall_kit": "fornost_blind"
+		},
 		"mm:116183": {
 			"local": {"at": [223.25, -1.0, 0.0], "evidence": "MAPEDIT.1634 (the user, 2026-12-29): Fit the temple, Dreary Glade and stair east of the gardens in three 8 m plots. Keep full height for the temple and its doors. Undo: drop this line with the other two plots and the temple scale. (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:the-circular-temple", "was": [224.0, -1.0, 0.0]},
 			"scale": 1.0,
@@ -212,6 +227,9 @@
 			"scale": 1.0,
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1634 (the user, 2026-12-29); the size its position's evidence gives (tools/place_by_hand.py, fornost)", "in": "local", "origin": "hand"},
 			"wall_kit": "old_stone_blind"
+		},
+		"mm:116492": {
+			"wall_kit": "bree_board_blind"
 		},
 		"mm:116555": {
 			"local": {"at": [242.0, -187.5, -1.0], "evidence": "MAPEDIT.1103 (the user, 2026-11-19, at A Flooded Shaft 116556: \"make it the same instance as D, move it above the room\"): Between Two Hulls runs one cell further south, out from under The Captain's Cabin 116553, so that the shaft has a free cell over it; its north side still meets In the Hold of an Ancient Wreck 116554. D read as the room its exit down leads to, Between Two Hulls 116555 (the lead's reading, not the user's). Undo: drop this line (the user, 2026-11-19 (MAPEDIT.1102, 1103)) (tools/place_by_hand.py, mapedit-20261221-tree-village)", "origin": "hand", "space": "space:the-river-bottom", "was": [242.0, -187.0, -1.0]},
@@ -383,6 +401,9 @@
 			"local": {"at": [245.0, -100.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further south, up to the lane. Undo: set `at` back to [245, -100], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -99.0, 0.0]},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
 		},
+		"mm:119855": {
+			"wall_kit": "old_stone_blind"
+		},
 		"mm:12": {
 			"local": {"at": [31.0, -35.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Cobblers Market 12 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [29.0, -38.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
@@ -531,12 +552,14 @@
 		"mm:17731": {
 			"local": {"at": [227.8125, -5.0, -1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Place the storage room directly under the War Room lever and meet the passage to the south. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [227.0, -5.0, -1.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_blind"
 		},
 		"mm:17732": {
 			"local": {"at": [227.6875, -5.875, -1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Run the narrow passage south from the stores under the west gate wing, stopping four metres short of the outer face. Preserve the one-way escape through the crack and leave the river bed clear. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [227.0, -6.0, -1.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.375, 0.75], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.375, 0.75], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_blind"
 		},
 		"mm:1776": {
 			"local": {"at": [21, -77.25, 0.0], "evidence": "FIX.59: A Luxurious Pipeweed Lounge, north of A Grand Foyer (1763), keeps the south half of its cell; Armazac's Home takes the north half (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [21.0, -77.0, 0.0]},
@@ -615,6 +638,18 @@
 		},
 		"mm:18853": {
 			"wall_kit": "fornost_house"
+		},
+		"mm:18854": {
+			"wall_kit": "fornost_blind"
+		},
+		"mm:18858": {
+			"wall_kit": "fornost_blind"
+		},
+		"mm:18859": {
+			"wall_kit": "fornost_blind"
+		},
+		"mm:18860": {
+			"wall_kit": "fornost_blind"
 		},
 		"mm:18863": {
 			"wall_kit": "finish_stall"
@@ -769,12 +804,14 @@
 		"mm:3767": {
 			"local": {"at": [227.8125, -5.0, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Align the War Room with the west hallway, the quarters and the storage room below. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [228.0, -5.0, 0.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_blind"
 		},
 		"mm:3771": {
 			"local": {"at": [230.1875, -5.0, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Use the eastern wing for the stone hallway linking the tower foot to the Hall of Ancient Tales. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [230.0, -5.0, 0.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_blind"
 		},
 		"mm:3776": {
 			"local": {"at": [230.1875, -2.3125, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Set the small round cave at the north end of the Hall of Ancient Tales. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [230.0, -3.0, 0.0]},
@@ -783,16 +820,18 @@
 		},
 		"mm:3777": {
 			"boundaries": {"north": "stone"},
-			"doorway_kits": {"north": "numenorean"},
+			"doorway_kits": {"north": "old_stone_blind"},
 			"local": {"at": [230.1875, -3.5625, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): The Hall of Ancient Tales is a roofed stone hall with a fireplace, 10 by 30 metres, separate from the small cave beyond its north arch. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [230.0, -4.0, 0.0]},
 			"note": "doorway_kits: MAPEDIT.712 (the user, 2026-11-14: \"exit to the north is just plain, non numenorean archway, without wall.\"; 2026-12-23, asked whether this one way gets the hall's doorway: \"make it numenorean archway\"). The cave across owns the wall, so its rock arch stood here. Undo: drop the line",
 			"size": {"cells": [0.625, 1.875], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
-			"sky": "roofed"
+			"sky": "roofed",
+			"wall_kit": "fornost_blind"
 		},
 		"mm:3783": {
 			"local": {"at": [227.8125, -4.0, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Keep the quarters on the western side of the great hall directly north of the War Room. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [228.0, -4.0, 0.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_blind"
 		},
 		"mm:38006": {
 			"position": {"at": [378.0, -158.0, 0.0], "evidence": "the user, 2026-10-09: \"We need some background rendering, when on top of the tower. Mountain peaks. May be that room should be simply rendered outside?\": Above the Clouds (38006), the fall east of the peak (a deathtrap, not drawn) (docs/durins-chimney-and-tower.md; released from Moria's space by data/world/pandora_areas.json, place.release)", "origin": "hand"}
@@ -1109,7 +1148,8 @@
 		"mume:10027389": {
 			"local": {"at": [230.1875, -6.0, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Align the Eastern Tower with the eastern gate room, its stairway north and the battlements west. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [230.0, -6.0, 1.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_blind"
 		},
 		"mume:10031127": {
 			"wall_kit": "fornost_blind",
@@ -1371,7 +1411,8 @@
 		"mume:10281782": {
 			"local": {"at": [227.8125, -6.0, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Seat the western tower on the hallway and keep the southwest stairs beneath it. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [228.0, -6.0, 0.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_blind"
 		},
 		"mume:10287829": {
 			"local": {"at": [42.5, -87.0, 0.0], "evidence": "MAPEDIT.1579, the user, 2026-12-28, “Finish layout and streets narrowness.” Bend Central Street west between the tailor and armourer. Keep the two shops opposite each other with eight metres of shared edge at each end of the bend. Undo: drop this line. (House Kit Grey Havens, MAPEDIT.1579, 2026-12-28) (tools/place_by_hand.py, havens-streets)", "origin": "hand", "space": "space:the-grey-havens", "was": [43.0, -87.0, 0.0]}
@@ -1773,6 +1814,9 @@
 			"local": {"at": [124.0, -223.0, -8.0], "evidence": "from ways reading U043 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U043 (mume:10151646 up mume:13991451), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Lower the Stairwell (10151646) with Dining Hall west of it from Pandora z -107 to about -112, and the Stairwell under it (10345447) from -109 to about -114, keeping their cells, so that the drop below the hall (7 half-storeys) matches the climb above it to Mustering Stairs; the hall's other ways stay as they are. [from (124, -223) at -20.7 to (124, -223) at -32.2, units over the main floor; Pandora's line: pandora:mume2015:19501; moved (+0, -3) cells with the 9 rooms behind it to stand across the west side of Stairwell, where its exit leads]", "origin": "reading", "space": "space:moria", "was": [124.0, -223.0, -5.0]},
 			"note": "from ways reading U043 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:1071835": {
+			"wall_kit": "fornost_blind"
+		},
 		"mume:10723594": {
 			"local": {"at": [382.0, -135.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [381.0, -135.0, 0.0]}
 		},
@@ -1836,6 +1880,9 @@
 		"mume:10803936": {
 			"side_kinds": {"west": {"evidence": "FEAT.633 (our reading, not decided by the user): Outdoor Meeting Grounds (1757), its words: \"bounded on the north by the city wall and the imposing mountains of Ered Luin and on the south by Evergreen Park\": no wall is named on the west, so that side is the low wall of its neighbour 1760, not a wall of full height. Undo: drop this side (rows house-kit-join-1223)", "height": "low", "kind": "parapet"}},
 			"wall_kit": "havens_wall"
+		},
+		"mume:10806515": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:10809842": {
 			"local": {"at": [496.75, -182.0, 2.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Vacant Den's (123141) way west climbs a storey to the Cleft in the Stairs (115783) across the east wall of the Broken Stairs (115782) under it, which has no exit (over_ways 115782:east over 123141:west). The Broken Stairs drawn half a cell wide in the west half of the stair's cell (x 496.5..497): still under the Cleft (115783, its way up) and over the Rough Steps (115753, its way down); the Den's way west now climbs over the free half cell. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:dol-guldur", "was": [497.0, -182.0, 2.0]},
@@ -2348,6 +2395,9 @@
 		"mume:11333496": {
 			"local": {"at": [349.0, -33.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [352.0, -18.0, -3.0]}
 		},
+		"mume:11340651": {
+			"wall_kit": "fornost_blind"
+		},
 		"mume:11340929": {
 			"local": {"at": [29.0, -36.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Kizdin Crafts 5 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [27.0, -39.0, -2.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
@@ -2485,7 +2535,8 @@
 		"mume:11476133": {
 			"local": {"at": [230.1875, -5.0, 2.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Align the top of the Eastern Tower with its stair and match the western tower. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [230.0, -5.0, 2.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone"
 		},
 		"mume:11476303": {
 			"wall_kit": "rivendell_house"
@@ -2654,6 +2705,9 @@
 		},
 		"mume:11605059": {
 			"local": {"at": [353.0, -35.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [360.0, -24.0, -3.0]}
+		},
+		"mume:11606234": {
+			"wall_kit": "bree_board_blind"
 		},
 		"mume:11608981": {
 			"elevation": 2.3,
@@ -2828,6 +2882,9 @@
 		"mume:11769781": {
 			"elevation": -1.0,
 			"local": {"at": [102.0, -192.5, -2.0], "evidence": "from ways reading R023 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R023 (flat today): \"passage plunges downward as it travels due south,\" (stated: down steep, mume:13674463 south mume:11769781) [from (102, -192.5) at -9.2 to (102, -192.5) at -10.2, units over the main floor; Pandora's line: pandora:mume2015:19520]", "origin": "reading", "space": "space:moria", "was": [102.0, -192.5, -2.0]}
+		},
+		"mume:11770172": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:11772441": {
 			"local": {"at": [454.0, -57.0, -1.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Filthy Cave (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "space": "space:filthy-cave-2", "was": [454.0, -58.0, -1.0]}
@@ -3504,6 +3561,9 @@
 			"note": "FIX.1357 (House kit review, 2026-12-23): a built cellar under the abandoned village (the user, 2026-12-11: \"An underground room below a house reads as a cellar, not a cave\"); its own words: \"This cellar had originally been constructed using large granite blocks\". Undo: drop `masonry`, `materials` and this note.",
 			"wall_kit": "fornost_mended"
 		},
+		"mume:12437398": {
+			"wall_kit": "fornost_blind"
+		},
 		"mume:12437720": {
 			"elevation": 2.8,
 			"instance_grade": 0.2,
@@ -3783,6 +3843,9 @@
 		"mume:12721337": {
 			"position": {"at": [341.0, -77.0, 0.0], "evidence": "MAPEDIT.1530 (the user, 2026-12-24, at Secluded Valley 5926: \"This room may be of normal size, no need to take 0.5 room to the north\"): Secluded Valley is one cell of its own. Undo: drop this line (tools/place_by_hand/hand_20261130_ridges.json) (laptop map-edit batch, 2026-11-30 (MAPEDIT.1195, the hills and ridge along the Old East Road east of the Last Bridge)) (tools/place_by_hand.py, hand-20261130-ridges)", "origin": "hand", "was": [341.0, -77.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1530 (the user, 2026-12-24, at Secluded Valley 5926; the size its position's evidence gives (tools/place_by_hand.py, hand-20261130-ridges)", "origin": "hand"}
+		},
+		"mume:12724686": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:12729274": {
 			"wall_kit": "bree_footed",
@@ -4184,6 +4247,9 @@
 		"mume:1309003": {
 			"local": {"at": [205.0, -60.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 117968 Vast Cavern, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, cavern-117968)", "origin": "hand", "space": "space:subterranean-torrent", "was": [203.0, -60.0, 0.0]}
 		},
+		"mume:13090347": {
+			"wall_kit": "fornost_blind"
+		},
 		"mume:13098106": {
 			"local": {"at": [398.0, -3.25, 1.0], "evidence": "110120 Day's Laboratory: 396.5, -18.5, 1x1 (+4.6 m) -> 393.5, -20.5, 1x0.5 (+4.6 m) (cells x, y south-west corner, width x depth). Half as deep, so that the lane homes stand north of it; follows the anchor 105226. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [398.0, -3.0, 1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "110120 Day's Laboratory; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
@@ -4315,6 +4381,9 @@
 			"local": {"at": [447.0, -69.0, -2.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Vast Cavern (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:sloping-corridor", "was": [448.0, -69.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
+		"mume:13210022": {
+			"wall_kit": "finish_mahogany"
+		},
 		"mume:13210231": {
 			"region": "goblin_caves"
 		},
@@ -4337,6 +4406,9 @@
 		"mume:1324557": {
 			"local": {"at": [422, -138.975, 0.0], "evidence": "FIX.212: A Small Forge (21985) where it was, its rectangle reaching 0.05 of a cell under the wall room over its side (22024, on the city's ring), so that its way up meets it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [422.0, -139.0, 0.0]},
 			"size": {"cells": [1.0, 1.05], "evidence": "FIX.212; the size its position's evidence gives (tools/place_by_hand.py, caras-galadhon-wall)", "in": "local", "origin": "hand"}
+		},
+		"mume:1324923": {
+			"wall_kit": "finish_pale_wood"
 		},
 		"mume:13263155": {
 			"wall_kits_by_side": {"west": "havens_timber"}
@@ -4456,6 +4528,9 @@
 			"side_kinds": {"south": {"evidence": "MAPEDIT.480 \"draw water to the south and a wall to the west\" (the user, MAPEDIT.480, 2026-11-07)", "kind": "open_water"}},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
 		},
+		"mume:13386759": {
+			"wall_kit": "fornost_blind"
+		},
 		"mume:13388453": {
 			"position": {"at": [544.0, -74.0, 0.0], "evidence": "MAPEDIT.64: the user, 2026-10-18, \"we need place reading of 107788 and its rooms. this subarea starts at 107778, 107805, 107493, 106369 ... It needs reading and attempt to lay it out correctly, as descriptions suggest. Goal - integrate it into the main landmass of the forest south\", the reading docs/tasks/backlog/mapedits/MAPEDIT.64-reading.json; Forested Hills (\"slope downwards to the east\"), the hills' row; storey 0 (outdoor: heights by land, not storeys) (the user, 2026-10-18 (MAPEDIT.64)) (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand", "was": [545.0, -69.0, 0.0]}
 		},
@@ -4534,7 +4609,8 @@
 		"mume:13485669": {
 			"local": {"at": [227.8125, -5.0, 2.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Align the top of the Western Tower with its stair and match the eastern tower. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [228.0, -5.0, 2.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone"
 		},
 		"mume:13490668": {
 			"elevation": 0.1
@@ -5191,6 +5267,9 @@
 			"elevation": -1.0,
 			"local": {"at": [117.0, -207.0, -8.0], "evidence": "from ways reading R059 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R059 (flat today): \"A strange-looking tunnel descends to the west.\" (stated: down gentle, mume:14295948 west mume:590984) [from (117, -207) at -36.8 to (117, -207) at -37.8, units over the main floor; Pandora's line: pandora:mume2015:4338]", "origin": "reading", "space": "space:moria", "was": [117.0, -207.0, -8.0]}
 		},
+		"mume:14298464": {
+			"wall_kit": "fornost_blind"
+		},
 		"mume:14302025": {
 			"elevation": 9.2,
 			"local": {"at": [355.0, -188.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Underground Lake (MMapper 60187): east of the corridor: \"To the east, beyond a granite door, there is a dark lake\" (cell and storey as today)", "origin": "hand", "space": "space:dunland"}
@@ -5376,6 +5455,9 @@
 		"mume:14441742": {
 			"local": {"at": [449.8125, -89.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"A small room which is almost completely dark\". today x 449.5 y -89.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [450.0, -89.0, 0.0]},
 			"size": {"cells": [0.625, 0.625], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
+		},
+		"mume:1444530": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:14451520": {
 			"position": {"at": [75.0, -65.0, 1.0], "evidence": "arrow census A022 (2026-10-10): the part shifted by [1, -5, 1] into free cells [arrow:A022, move; removes 3 arrows (1055 up->17221, 17221 down->1055, 17804 down->1054); undo: take the lines tagged arrow:A022 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [74.0, -60.0, 0.0]}
@@ -6847,7 +6929,8 @@
 		"mume:1583265": {
 			"local": {"at": [227.8125, -6.0, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Align the Western Tower with the stair below and match the eastern tower across the battlements. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [228.0, -6.0, 1.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_blind"
 		},
 		"mume:15840772": {
 			"elevation": 2.3,
@@ -7417,7 +7500,8 @@
 		"mume:16443507": {
 			"local": {"at": [229.6875, -5.0, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Fit the timber stables on the east side of the courtyard, opposite the barracks. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [234.0, -5.0, 0.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.375, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.375, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "bree_board_blind"
 		},
 		"mume:16444863": {
 			"elevation": 0.0,
@@ -7892,7 +7976,8 @@
 		},
 		"mume:184276": {
 			"local": {"at": [229.0, -6.0, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Keep the stone gate passage on the bridge axis beneath the full battlement span. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [229.0, -6.0, 0.0]},
-			"size": {"cells": [1.75, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.75, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_blind"
 		},
 		"mume:1861363": {
 			"local": {"at": [396.0, -30.0, -1.0], "evidence": "18145 Balcony over the River: the last Balcony over the River four west; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [400.0, -30.0, -1.0]}
@@ -10492,6 +10577,9 @@
 		"mume:4729280": {
 			"wall_kit": "old_stone_ruined"
 		},
+		"mume:473317": {
+			"wall_kit": "fornost_blind"
+		},
 		"mume:473999": {
 			"wall_kit": "bree_board_blind"
 		},
@@ -10736,7 +10824,8 @@
 		"mume:4985331": {
 			"local": {"at": [228.3125, -5.0, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Give the brick barracks six metres on the west side of the court, opposite the stables. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [232.0, -5.0, 0.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.375, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.375, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_blind"
 		},
 		"mume:4986799": {
 			"dressed": true,
@@ -10948,6 +11037,9 @@
 			"local": {"at": [104.0, -207.0, -6.0], "evidence": "from ways reading S07 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S07 (flat today): \"smooth and gradually descending into the darkness.\" (stated: down gentle, mume:11696290 east mume:11679076) [from (104, -207) at -27.6 to (104, -207) at -18.4, units over the main floor; Pandora's line: pandora:mume2015:4110]", "origin": "reading", "space": "space:moria", "was": [104.0, -207.0, -6.0]},
 			"note": "from ways reading S07 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:5216557": {
+			"wall_kit": "fornost_blind"
+		},
 		"mume:5217600": {
 			"position": {"at": [595.0, -67.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Gloomy Forest 111846 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [613.0, -71.0, 0.0]}
 		},
@@ -10976,6 +11068,9 @@
 		"mume:5238751": {
 			"elevation": 1.25,
 			"note": "MAPEDIT.1538 (split from FIX.1669, 2026-12-26: a corridor lies between two doorways and its wall stands in the opening): T Junction 37923 between the raised corridor (2.5) to the south and the damp passage (0) to the north; from 38219 west of it: \"To the east, after a short but steep ascent, you can see another intersection\" Undo: drop this line"
+		},
+		"mume:524380": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:5244861": {
 			"wall_kit": "bree_board"
@@ -11484,6 +11579,9 @@
 		"mume:5774663": {
 			"local": {"at": [24.5, -36.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Bundushathur 71 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [24.0, -39.0, -1.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
+		},
+		"mume:5777843": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:5793841": {
 			"local": {"at": [395.5, -29.0, -2.0], "evidence": "8045 Path to the Fields: 393.5, -29.5, 6x1 -> 393.5, -29.5, 4x1 (cells x, y south-west corner, width x depth). Four cells instead of six, the user's word; it keeps its west end at the courtyard 8013 and its homes 99000 (north) and 115387 (south) and the balconies 18145 to 18147 above. \"leads east to the agricultural fields\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (tools/place_by_hand.py, rivendell-plan-8-fields-four-cells)", "origin": "hand", "space": "space:rivendell-2", "was": [402.0, -29.0, -2.0]},
@@ -12087,6 +12185,9 @@
 			"position": {"at": [453.0, -45.0, 0.0], "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28: the stream \"squeezed in the space freed previously\"): Gap in the Mountain 8556 (\"Here the river goes underground ... You notice a landing to the north\") from (454,-39) into the empty cell (453,-45) (Below a Ledge 8551's MMapper cell, moved west by MAPEDIT.54), west of 8555, over Dark Valley 8562 (\"you see the water pouring out from a small crack in the side of the cliff\"). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand", "was": [454.0, -39.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28; the size its position's evidence gives (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand"}
 		},
+		"mume:6443311": {
+			"wall_kit": "fornost_house"
+		},
 		"mume:6446024": {
 			"local": {"at": [504.0, -68.0, 0.0], "evidence": "MAPEDIT.1034 (the user, 2026-11-18, at Bee-keeper's Abode 9576: \"this house is the only piece of instance and shall be placed as a house icon between the rooms N and S\"): the Bee-keeper's Abode, the only room of its instance, at its MMapper cell in its own frame. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:bee-keepers-abode", "was": [504.0, -68.0, 0.0]}
 		},
@@ -12157,6 +12258,9 @@
 			"elevation": 9.2,
 			"local": {"at": [451.0, -93.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): Harkz's Horrible Sleeping Chamber (9247), its words: \"This is the chamber of evil, where Harkz uses his spare time to come up with new ways of torturing elves and hobbits.\". today x 450.5 y -93.5 1x1 storey 0 floor 0; after x 450.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [451.0, -93.0, 0.0]},
 			"region": "goblin_caves"
+		},
+		"mume:6512428": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:6515312": {
 			"wall_kit": "bree_stone_blind"
@@ -12428,7 +12532,8 @@
 		"mume:6774078": {
 			"local": {"at": [227.8125, -5.0, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Raise the western stair over the War Room, with the window east towards the grounds. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [228.0, -5.0, 1.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone"
 		},
 		"mume:6778153": {
 			"wall_kit": "fornost_house"
@@ -12495,6 +12600,9 @@
 		"mume:6833891": {
 			"position": {"at": [478.25, -66.75, 1.0], "evidence": "MAPEDIT.1014 (the user, 2026-11-18, at On Top of the Huge Rock 22650: \"This peak has to be moved a bit to the east, somehow. make it take a quarter of the room? ... place it to the east. There is a catch though, that the western part will have an up/down connection with the room to the east of this peak (its way down below) and the ledge has to work somehow\"): the rock (\"some twenty feet high, stands at the edge of the valley\", 9108; \"The sides of the rock are sheer except the western edge where descent seems possible\") a quarter of The Valley Edge 9108's cell, its north-east quarter (478.25,-66.75), a storey over it; 9108 keeps its whole cell, so its way up meets the rock's west side (the way down the rock) and its climb down east to Fertile Cove 9088 keeps the south half of its east side, beside the rock, not under it. Apply after hand_20261119_valley_edge_perch.json (the perch turned down). Undo: drop this line (the user, 2026-11-18 (MAPEDIT.1014; pack-1119)) (tools/place_by_hand.py, hand-20261119-valley-edge-rock)", "origin": "hand", "was": [478.0, -66.0, 1.0]},
 			"size": {"cells": [0.5, 0.5], "evidence": "MAPEDIT.1014 (the user, 2026-11-18, at On Top of the Huge Rock 22650; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-valley-edge-rock)", "origin": "hand"}
+		},
+		"mume:6837400": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:684344": {
 			"boundaries": {"west": "none"},
@@ -13558,6 +13666,9 @@
 		"mume:7975953": {
 			"position": {"at": [492.0, -86.0, 0.0], "evidence": "MAPEDIT.1039 (the user, 2026-11-19, at An Untouched Garden 104829: \"this room may probably be drawn south of 104535, or E S of it. Make this room part of the world and room D, and DE an instance\"): An Untouched Garden in the world one south of A High Hill 104535 (its MMapper cell, which the caves left), over the caves' instance it leads down into. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "was": [492.0, -87.0, 0.0]}
 		},
+		"mume:7986050": {
+			"wall_kit": "fornost_blind"
+		},
 		"mume:7987331": {
 			"dressed": true,
 			"local": {"at": [383.0, -131.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -131.0, -1.0]},
@@ -13623,6 +13734,9 @@
 		},
 		"mume:8061467": {
 			"position": {"at": [578.0, -86.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111786 two cells north (578,-86). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [578.0, -88.0, 0.0]}
+		},
+		"mume:8064419": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:8072871": {
 			"position": {"at": [511.0, -154.0, 0.0], "evidence": "MAPEDIT.995 (the user, 2026-11-18): \"this \"plane\" may go back into the world. Needs proper baking, hills on the southern side, etc. With that place i mean all rooms south, south west, east up to exits down.\": Craggy Hillside 115149 of the Barren Hillocks back in the world, the twelve rooms as they lie to each other, Barren Hillocks 115146 south of its hidden way at 115237 (510,-152). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [509.0, -159.0, 0.0]}
@@ -13783,6 +13897,9 @@
 		},
 		"mume:8262753": {
 			"local": {"at": [214.0, -189.0, 2.0], "evidence": "MAPEDIT.566 (the user, 2026-11-11, at On the Rooftop 11579: \"move this 4 rooms (11581, 11582, 11584, 11579) all together one east\"): High above the City one east, over the Grocery 11537, so its ways north (Old Tower Street 11541) and west (Main Street 11539) meet. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -184.0, 0.0]}
+		},
+		"mume:826486": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:8266057": {
 			"position": {"at": [405.0, -54.0, 0.0], "evidence": "Branch of the Bruinen (7605) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -54.0, 0.0]}
@@ -14046,6 +14163,9 @@
 		"mume:8546000": {
 			"local": {"at": [336.0, -218.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"The symmetrical domed chamber above looks as if it were burnt into solid rock\". today x 336.5 y -218.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, the-grey-tiled-tunnel)", "origin": "hand", "space": "space:the-grey-tiled-tunnel", "was": [337.0, -217.0, 1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, the-grey-tiled-tunnel)", "in": "local", "origin": "hand"}
+		},
+		"mume:854723": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:8548524": {
 			"local": {"at": [509.0, -63.0, 0.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9700 in the farmstead instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-farmstead", "was": [509.0, -63.0, 0.0]}
@@ -14469,7 +14589,8 @@
 		"mume:9000210": {
 			"local": {"at": [229.0, -4.0, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Keep the secret south door centred on the courtyard. The carved arching vault of the Grand Hall of Red covers this hall at courtyard level. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [233.0, -4.0, 0.0]},
 			"size": {"cells": [1.75, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
-			"sky": "roofed"
+			"sky": "roofed",
+			"wall_kit": "fornost_blind"
 		},
 		"mume:9001428": {
 			"culture": "orcish",
@@ -14957,7 +15078,8 @@
 		"mume:9494431": {
 			"local": {"at": [230.1875, -6.0, 0.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Set the dark eastern gate room under the tower and align its heavy door with the hallway to the north. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [230.0, -6.0, 0.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_blind"
 		},
 		"mume:9498985": {
 			"local": {"at": [380.0, -125.0, -3.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [379.0, -125.0, -3.0]}
@@ -14989,7 +15111,8 @@
 		"mume:9519838": {
 			"local": {"at": [230.1875, -5.0, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”): Raise the eastern stair over the hallway, with the window west towards the grounds. Undo: restore the previous Minas Brethil placements together. (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [230.0, -5.0, 1.0]},
 			"scale": 1.0,
-			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.625, 1.0], "evidence": "MAPEDIT.1637 (the user, 2026-12-29, “reshape Minas Brethil properly”); the size its position's evidence gives (tools/place_by_hand.py, fornost-hand-20261114)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone"
 		},
 		"mume:9522056": {
 			"local": {"at": [356.0, -22.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [363.0, -10.0, -2.0]}
@@ -15307,6 +15430,9 @@
 			"side_kinds": {"east": {"evidence": "FEAT.633 (Rivendell 105221 The High Garden, 2026-12-26): closed east drop wears rivendell_rail; north door 110069 and west arch 105220 stay intact.", "kind": "railing", "make": "rivendell_rail"}, "south": {"evidence": "FEAT.633 (Rivendell 105221 The High Garden, 2026-12-26): closed south drop wears a flowered banister (rivendell_rail); north door 110069 and west arch 105220 stay intact.", "kind": "railing", "make": "rivendell_rail"}},
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.52 S; the size its position's evidence gives (tools/place_by_hand.py, rivendell)", "in": "local", "origin": "hand"},
 			"wall_kit": "rivendell_house"
+		},
+		"mume:9880430": {
+			"wall_kit": "fornost_blind"
 		},
 		"mume:9883486": {
 			"position": {"at": [199.0, -81.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [176.0, -108.0, 0.0]},

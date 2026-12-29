@@ -17804,6 +17804,28 @@
 			"item": 12,
 			"what": "high overhead stone machicolation corbel frame and iron murder-hole grate for Under the Wall, between the Gates (3855)"
 		},
+		"fornost_passage_flank": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/passage-flank.glb",
+			"width": 4.88,
+			"depth": 15.76,
+			"height": 4.56,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 17,
+			"what": "Recessed dressed-stone guard bays flanking the cobbled passage under the south wall"
+		},
+		"fornost_tower_foot": {
+			"stand_in": "block",
+			"path": "res://assets/house_parts/fornost_round2/tower-foot.glb",
+			"width": 15.98,
+			"depth": 15.98,
+			"height": 4.6,
+			"centre": false,
+			"kit": "fornost-round2-1226",
+			"item": 18,
+			"what": "Solid west gate tower base supporting the chapel above the wall"
+		},
 		"rivendell_arcade_window": {
 			"stand_in": "panel",
 			"path": "res://assets/house_parts/rivendell_residual_c/arcade-window.glb",
