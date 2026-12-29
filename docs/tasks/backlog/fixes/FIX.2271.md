@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+Found by House kit partner (HKP-S1-2, storage/topics/house-kit-proofread-1229/findings.md), confirmed by reading: house_kit_crown.gd plan_foot_depth() skips plinth rows that rise above 0.05, but build_portal() puts all plinth rows in one foot node that sink_plan_foot() stretches. Rooms: house-11360, 13880, 5497, 10960, rundown-entryway, inside-the-mindon; rock lump at house-15120 and the-inner-yard. Not seen in the game yet.
