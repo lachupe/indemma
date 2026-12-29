@@ -92,3 +92,7 @@ nb10 (00cbffb4b0): the land half was held back, it raised the rim at cave mouth 
 - source: storage/topics/bugfixing-1224b/review-independent-155.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec: the land trial passed (probe-2151-cure2-1229-1229-130303-2922250: release exit 0, 7y 87 ok, 0 FAIL, 111495 south rim up 0.469 down 0.000), the condition of review 155 is met. Merged on the combined branch with readings_sides.json written again: fix/2151-on-bake-1229 @ 6f593549c8. Not read from the heights: the way 8801-8802.
