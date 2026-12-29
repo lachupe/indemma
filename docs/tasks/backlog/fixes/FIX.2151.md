@@ -107,3 +107,7 @@ nb10 (00cbffb4b0): the land half was held back, it raised the rim at cave mouth 
 - check: test_terrain_facts_readings.py
 - source: storage/topics/bugfixing-1224b/review-independent-161.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+29 Dec, land trial of the rule facts (probe/2151-cure2-1229): release exit 0, 0 FAIL, cave-mouth rims 0 over, 111495 south rim up 0.469 / down 0.000. Way 8801-8802: floors 4.81 and 7.79, the land ramps 4.60 to 8.20 with a largest neighbouring step of 0.434; the kept_step note (2.98 over 2.4) is a note, not a failure. Steps after 7y were not run and no pictures were made. In fix/bugfixing-bake-1229p.
