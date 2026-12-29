@@ -53,3 +53,7 @@ Seen on main 53af619a02, 2026-12-28 pictures x741a (5424 east, found), x741b (54
 ## Note 2026-12-29
 
 741: way_piece() in bake/side_pieces/side_kits.py lifted the gate of a doored stair to the upper floor and closed_round() walled up the space beneath it, while the flight begins at the lower floor. The gate now stands on the lower floor (branch fix/2240-stairs-1229, test in tests/test_side_kits.py). Two doored stair sides on the map: 5400|5424 and 109557|109560. Not baked or pictured yet. 742 (5426 east, a stair without a door) is still open: the kit wall leaves its gap, the client never cuts the lower room's own step face for a doorless stair (map_room_view.gd, room_faces.gd).
+
+## Note 2026-12-29
+
+742: a boulder and a rock crest up to 0.7 high stood at the head of the stair. Both are now kept off the head and foot of an open stair (525102de9d); pictures y742a-c in <storage>/rented/results/fix-2240-stairs-1229-1229-074607-2015404 show the floor running clear to the stair. From 5426's own floor the opening still shows the upper room's brown ceiling. Both parts are in bake/ten-mapedits-1229 @ 0443c7f06cf0d76559a28a515ced4d88ee151120, handed to the coordinator. 741 needs a picture after the bake.
