@@ -63,3 +63,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 nb10 (00cbffb4b0): the land half was held back, it raised the rim at cave mouth 111495:south to 6.5/2.1; the side-reading half landed. Needs a new cure for the land half.
+
+## Decisions and evidence
+
+2026-12-29, Bugfixing: the land half is restored on fix/2151-2139-readings-1229 @ 3c6de8df4ce184840484c3a2995c66ffe02d3ef0 (16 land facts on 8 room pairs; 14 rooms lose the excepted side). NOT for a bake yet: why the rim at 111495 south rises is not proven; the two rooms (111739, 112136) lie 23 and 11 cells from it. Next: a land run from step 5h with this branch, comparing the mouth's rim right after it is laid and at verify. No test has run on the branch.
