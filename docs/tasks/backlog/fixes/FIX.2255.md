@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+The other half of FIX.2221 (Codex), which holds space:house-1396 and space:house-973. Here: space:a-large-foyer-3, space:entranceway-inside-a-farmhouse, space:shepherdess-home, space:wooden-foyer-home, from entrance_models_smoke on main 00cbffb4b0 after the nb10 bake. All four draw their kit outside; the test misjudged them (hand line with a kit outside, two meshes of one leaf counted as two leaves, a tree with no doorway of its own asked for one). Branch fix/places-without-house-1229.
