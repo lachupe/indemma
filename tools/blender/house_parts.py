@@ -47,6 +47,11 @@ class Part:
             self.tones.append([min(1.0, tone * (shade(placed[v.index], normal) if shade else 1.0)) for v in face.verts])
         bm.free()
 
+    def rewind_reflection(self, first_face):
+        for rows in (self.faces, self.uvs, self.tones):
+            for row in rows[first_face:]:
+                row[1:] = row[:0:-1]
+
     def triangles(self):
         return sum(len(face) - 2 for face in self.faces)
 

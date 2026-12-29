@@ -52,7 +52,13 @@ func start(tree: SceneTree) -> void:
 		return
 	quality = GraphicsSettings.live_model_textures()
 	memory.heap = DeviceHeap.open()
+	if whole_on_card():
+		print("Model textures: whole on the graphics card, no copies in memory")
+		return
 	attach(tree)
+
+func whole_on_card() -> bool:
+	return LIMITS[quality] == 0 and memory.holds_everything()
 
 func attach(tree: SceneTree) -> void:
 	ResourceLoader.add_resource_format_loader(self, true)

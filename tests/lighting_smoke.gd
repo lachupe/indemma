@@ -472,6 +472,23 @@ func mouth_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOv
 		lighting.carry(view.global_position)
 		lighting.apply_lamps(1.0)
 		check(light.visible and light.light_energy > 0.1, "light: and lit by day with the character beside it: %.2f" % light.light_energy)
+	var landing := Node3D.new()
+	view.add_child(landing)
+	var centre := Vector2(0.0, -Grid.SIZE * 0.5)
+	var span := Vector2(Grid.SIZE, Grid.SIZE * 2.0)
+	MapRoomView.gallery_daylight(landing, centre, span, Grid.LEVEL_HEIGHT, 0.45, {})
+	check(landing.get_child_count() == 0, "A sheltered landing has no borrowed daylight")
+	MapRoomView.gallery_daylight(landing, centre, span, Grid.LEVEL_HEIGHT, 0.45, {"stair_daylight": "west"})
+	var fill := landing.get_child(0) as SpotLight3D
+	check(fill != null and not fill.visible and not fill.shadow_enabled, "An open gallery starts dark and casts no extra shadow")
+	if fill != null:
+		check(fill.position.x < -span.x * 0.5 and is_equal_approx(fill.position.z, -centre.y)
+			and (fill.basis * Vector3.FORWARD).x > 0.99, "Gallery light enters from the exposed edge in land coordinates")
+		check(fill.spot_range > -fill.position.x - span.x * 0.5 and fill.spot_range < -fill.position.x + span.x * 0.5,
+			"Borrowed light reaches the near arch and fades before the far wall")
+		lighting.carry(fill.global_position)
+		lighting.apply_lamps(1.0)
+		check(fill.visible and fill.light_energy > 0.1 and bool(fill.get_meta("daylight")), "Gallery fill follows daylight near the viewer")
 	view.queue_free()
 	var field := MapRoomView.new()
 	root.add_child(field)

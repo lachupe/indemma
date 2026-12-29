@@ -38,17 +38,27 @@ class GodotMathTest(unittest.TestCase):
 
 
 class LegendHouseTest(unittest.TestCase):
-    def place(self, terrain, x=-1.25, frame="town", patch=None):
-        cells = {"arch": (0, 0, -1), "home": (0, 0, 0), "below": (-1, 2, -2)}
+    def prepared(self, cells, patches):
         rooms = layout_of(cells).rooms
-        rooms["below"]["fields"]["terrain"] = [terrain]
         catalogue = GodotObject("MapCatalogue", {"rooms": rooms, "cells": {}, "server_ids": {}})
         layout = map_layout.new(catalogue)
-        overlay = GodotObject("MapOverlay", {"data": {"rooms": {"below": patch or {}}, "areas": {}, "regions": {}, "terrain": {}}, "found": {}})
+        overlay = GodotObject("MapOverlay", {"data": {"rooms": patches, "areas": {}, "regions": {}, "terrain": {}}, "found": {}})
         sky = rule_views.Reads(catalogue, overlay, layout).sky
         layout.props["settings"] = rule_settings.new()
         layout.places.local.update({rid: Vector3i(*cell) for rid, cell in cells.items()})
+        return layout, sky
+
+    def hillside(self, ramp):
+        return {"storey": -2, "area": [-2, -3, 1, 6], "lines": [{"x": 0, "points": [[-3, 4.6], [6, 4.6]]}],
+                "rooms": ["mm:arch"], "ramps": {"mm:below": ramp}, "evidence": "path passing the archway"}
+
+    def place(self, terrain, x=-1.25, frame="town", patch=None, ramp=None):
+        cells = {"arch": (0, 0, -1), "home": (0, 0, 0), "below": (-1, 2, -2 if ramp is None else 0)}
+        layout, sky = self.prepared(cells, {"below": patch or {}})
+        layout.rooms["below"]["fields"]["terrain"] = [terrain]
         layout.frames.frame_of.update({"arch": "town", "below": frame, "home": "study"})
+        if ramp is not None:
+            layout.frames.spaces[frame] = {"entry": {"hillside": self.hillside(ramp)}}
         layout.rects.centres["below"] = Vector2(x, 2.25)
         layout.rects.sizes["below"] = Vector2(0.5, 5.5)
         rect_index.enter(layout.frames.cells.setdefault(frame, {}), "below", map_layout.cells_under(layout, "below"))
@@ -64,10 +74,77 @@ class LegendHouseTest(unittest.TestCase):
         self.assertEqual(bool(layout.claimed.cells.get("town")), space_schema.legend_house(record))
         return record
 
+    def projected_path(self, x):
+        cells = {"arch": (0, 0, -1), "home": (0, 0, 0), "lane": (x, -1, 0), "below": (10, 2, 0)}
+        layout, sky = self.prepared(cells, {"below": {"sky": "open"}})
+        layout.rooms["below"]["fields"]["terrain"] = ["INDOORS"]
+        layout.rects.sizes["below"] = Vector2(0.5, 5)
+        layout.rooms["arch"]["exits"]["west"] = {"flags": ["EXIT", "DOOR"], "outgoing": ["home"]}
+        layout.rooms["home"]["exits"]["east"] = {"flags": ["EXIT", "DOOR"], "outgoing": ["arch"]}
+        hill = self.hillside([[-0.5, 0.0], [3.5, 9.2]])
+
+        def add(space, parent, members, room, direction, low, high, entry):
+            front = {"room": room, "dir": direction, "to": members[0]}
+            layout.doors.front_ways[space] = front
+            layout.frames.spaces[space] = {"id": space, "icon": "house", "parent": parent, "front": front, "front_level": 0,
+                                           "members": members, "claimed": members, "entry": entry,
+                                           "box": {"low": Vector3i(*low), "high": Vector3i(*high)}}
+            for member in members:
+                layout.frames.frame_of[member] = space
+                rect_index.enter(layout.frames.cells.setdefault(space, {}), member, map_layout.cells_under(layout, member))
+
+        add("town", map_layout.WORLD, ["arch", "lane"], "", "", (-2, -1, -1), (0, 0, 0), {"display": "instance", "hillside": hill})
+        add("study", "town", ["home"], "arch", "west", (0, 0, 0), (0, 0, 0), {"display": "instance", "portals": {"front": {"look": "door"}}})
+        add("child", "town", ["below"], "lane", "north", (10, 0, 0), (10, 4, 0),
+            {"display": "miniature", "scale": 1, "portals": {"front": {"at": [x, 2], "size": [1, 5]}}})
+        self.assertEqual(map_layout.frame_of(layout, "below"), "child")
+        layout_placement.place_spaces(layout, {}, sky)
+        self.assertEqual(map_layout.frame_of(layout, "below"), "town")
+        self.assertEqual(map_layout.rect_of(layout, "below"), Rect2(x - 0.25, -0.5, 0.5, 5))
+        home = layout.frames.spaces["study"]
+        for index in (layout.doors.portals["study"], layout.doors.portals_from["arch"]):
+            portal, = index
+            self.assertEqual((portal["room"], portal["dir"], portal["to"]), ("arch", "west", "home"))
+            self.assertEqual(portal["inside"], home["inside"])
+            for field in ("at", "size", "facing", "toward"):
+                self.assertEqual(portal[field], home["front_fit"][field])
+        return layout
+
+    def test_a_miniature_path_crossing_a_house_plot_leaves_its_door_and_no_claim(self):
+        layout = self.projected_path(-1)
+        home = layout.frames.spaces["study"]
+        self.assertFalse(space_schema.legend_house(home))
+        self.assertEqual(home["front_fit"]["size"], gm.ZERO2)
+        self.assertEqual(home["footprint_by"], "none")
+        self.assertEqual(home["footprint_centre"].x, -7.5)
+        self.assertEqual(map_layout.front_way(layout, "study")["to"], "home")
+        self.assertNotIn("study", layout.claimed.cells["town"].values())
+        self.assertFalse(any(row["space"] == "study" for row in layout.claimed.rects["town"]))
+        self.assertFalse(any("study" in ids for ids in layout.claimed.touching["town"].values()))
+
+    def test_a_miniature_path_clear_of_a_house_plot_keeps_its_claim(self):
+        layout = self.projected_path(-2)
+        home = layout.frames.spaces["study"]
+        self.assertTrue(space_schema.legend_house(home))
+        self.assertEqual(home["front_fit"]["size"], gm.ONE2)
+        self.assertEqual(home["footprint_centre"].x, -16.0)
+        self.assertEqual(layout.claimed.cells["town"][Vector3i(-1, 0, -1)], "study")
+
     def test_a_house_over_an_open_path_leaves_the_door_only(self):
         record = self.place("ROAD")
         self.assertFalse(space_schema.legend_house(record))
         self.assertEqual(record["front_fit"]["size"], gm.ZERO2)
+
+    def test_a_ramp_indexed_above_the_house_descends_through_its_plot(self):
+        for ramp in ([[-0.5, 0.0], [3.5, 9.2]], [[-2.5, 0.0], [1.5, 9.2]], [[-0.5, 9.2], [0.0, 4.6], [0.5, 9.2]]):
+            self.assertFalse(space_schema.legend_house(self.place("INDOORS", patch={"sky": "open"}, ramp=ramp)))
+
+    def test_a_ramp_clear_of_the_plot_keeps_the_house(self):
+        self.assertTrue(space_schema.legend_house(self.place("ROAD", ramp=[[-3.0, 0.0], [-0.5, 9.2]])))
+        ramp = [[-0.5, 0.0], [3.5, 9.2]]
+        self.assertTrue(space_schema.legend_house(self.place("ROAD", x=-1.75, ramp=ramp)))
+        self.assertTrue(space_schema.legend_house(self.place("ROAD", frame="other", ramp=ramp)))
+        self.assertTrue(space_schema.legend_house(self.place("INDOORS", patch={"sky": "roofed"}, ramp=ramp)))
 
     def test_a_roofed_city_room_holds_a_house_but_an_open_square_does_not(self):
         self.assertTrue(space_schema.legend_house(self.place("CITY", patch={"sky": "roofed"})))

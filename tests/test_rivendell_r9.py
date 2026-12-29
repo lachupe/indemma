@@ -104,6 +104,14 @@ def _hull_top_poly_xz(row: dict) -> list[tuple[float, float]]:
 
 
 class RivendellR9Test(unittest.TestCase):
+    def test_reflected_brace_and_shutters_face_outward(self):
+        for name, count in (("rivendell_look/strut", 7), ("homestead/home-window", 22)):
+            with self.subTest(name=name):
+                mesh = part_mesh.read(ROOT / "assets/house_parts" / (name + ".glb"))
+                volumes = [v for surface in mesh for v in _component_signed_volumes([surface])]
+                self.assertEqual(len(volumes), count)
+                self.assertGreater(min(volumes), 0)
+
     def test_cliff_has_a_closed_stone_mass_over_the_entire_ledge(self):
         plan = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text())["roofs"]["111187"]
         self.assertFalse(plan.get("clear_ceiling"))
@@ -120,6 +128,16 @@ class RivendellR9Test(unittest.TestCase):
             for dz in (-z, z):
                 self.assertTrue(np.any(np.all(np.isclose(points, (dx, plan["wall_top"], dz)), axis=1)))
 
+    def test_dome_glass_faces_point_away_from_the_interior(self):
+        panes = [row for row in rivendell_r9.observatory_roof()["placements"] if row["material"] == "clear_glass"]
+        self.assertTrue(panes)
+        for pane in panes:
+            points = np.asarray(pane["points"])
+            centre = points.mean(axis=0)
+            for face in pane["faces"]:
+                a, b, c = points[face[:3]]
+                self.assertGreater(np.dot(np.cross(b - a, c - a), a - centre), 0.0, pane["key"])
+
     def test_8058_observatory_glass_dome_and_clear_ceiling(self):
         roofs = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))["roofs"]
         self.assertTrue(roofs["1704"]["clear_ceiling"])
@@ -133,6 +151,9 @@ class RivendellR9Test(unittest.TestCase):
         self.assertAlmostEqual(plan["wall_top"], 4.15)
 
         glass_rows = [p for p in plan["placements"] if p["material"] == "clear_glass"]
+        frame_rows = [p for p in plan["placements"] if p["part"] == "glass_frame"]
+        self.assertEqual(len(frame_rows), 72)
+        self.assertEqual([p["key"] for p in frame_rows if "detail" in p], [])
         self.assertGreaterEqual(len(glass_rows), 48)
         for p in plan["placements"]:
             self.assertIn(p["material"], mats, p["key"])

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # tier: fast
-# guards: src/runtime/ground/sight_cone.gd src/runtime/world/shaders/sight_cone.gdshaderinc src/runtime/world/shaders/land_vertex.gdshaderinc bake/land_painter/land_vertex.gdshaderinc
+# guards: src/runtime/ground/sight_cone.gd src/runtime/ground/palette.gd src/runtime/world/shaders/sight_cone.gdshaderinc src/runtime/world/shaders/land_vertex.gdshaderinc bake/land_painter/land_vertex.gdshaderinc
 import os
 import re
 import unittest
@@ -11,7 +11,7 @@ CONE = "src/runtime/world/shaders/sight_cone.gdshaderinc"
 LAND = "src/runtime/world/shaders/land_vertex.gdshaderinc"
 PAINTER = "bake/land_painter/land_vertex.gdshaderinc"
 LEAVES = {"SIGHT_AT_EYE": "AT_EYE", "FOLIAGE_CORE": "CORE", "HOUSE_KNEE": "KNEE"}
-SHELL = {"HOUSE_%s" % name: "House.%s" % name for name in ("WIDE", "TALL", "CLEAR", "SOLID", "CLEAR_SQUARED", "SOLID_SQUARED")}
+SHELL = {"HOUSE_%s" % name: "House.%s" % name for name in ("WIDE", "TALL", "CLEAR", "SOLID", "SOLID_SQUARED", "FAINT")}
 OPAQUE = {"PROP_CORE": "Props.CORE", "PROP_SPARE": "Props.SPARE"}
 CUT = {"cut_width": ("Land.RADIUS", "Land.WIDENS", "Land.PARALLEL_TIMES"), "cut_under": ("Land.DEPTH_HIGH",),
        "cut_away": ("Land.FROM_HIGH", "Land.FULL_HIGH")}
@@ -61,8 +61,8 @@ class SightParity(unittest.TestCase):
 
     def test_opened_house_shell(self):
         self.same(SHELL, shader_consts(CONE))
-        for edge in ("CLEAR", "SOLID"):
-            self.assertAlmostEqual(self.script["House.%s_SQUARED" % edge], self.script["House.%s" % edge] ** 2, msg=edge)
+        self.assertAlmostEqual(self.script["House.SOLID_SQUARED"], self.script["House.SOLID"] ** 2)
+        self.assertIn("\nconst FADE_OPACITY: float = %s\n" % self.script["House.FAINT"], read("src/runtime/ground/palette.gd"))
 
     def test_every_number_of_the_shader_cone_has_an_owner(self):
         self.assertEqual(set(shader_consts(CONE)), set(LEAVES) | set(OPAQUE) | set(SHELL))

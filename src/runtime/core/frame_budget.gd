@@ -33,6 +33,7 @@ var log_limit_bytes: int = LOG_LIMIT_BYTES
 
 var mode: Mode = Mode.REST
 var still: bool = false
+var tells_long: bool = true
 var target_held_usec: int = SLICE_CAP_USEC
 var base_held_usec: int = 0
 var catch_up: bool = false
@@ -866,7 +867,7 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 	long_frames += 1
 	longest_usec = maxi(longest_usec, frame_usec)
 	var felt: int = work_usec if work_usec >= 0 else (frame_usec if DisplayServer.get_name() == "headless" else 0)
-	if felt >= TOLD_USEC and second != _told_second:
+	if tells_long and felt >= TOLD_USEC and second != _told_second:
 		_told_second = second
 		var clock_words: String = ""
 		if last_frame.has("ran_usec"):

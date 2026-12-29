@@ -145,16 +145,16 @@ static func open_land(layout: MapLayout, storey: int, at: Vector2) -> bool:
 	var cell: Vector3i = RectIndex.cell_at(at, storey)
 	return not layout.covered(MapLayout.WORLD, cell) and LandRead.cell_land(layout, cell)
 
-static func cell_grounds(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> PackedColorArray:
+static func cell_grounds(catalogue: MapCatalogue, overlay: MapOverlay, id: String, blends: Dictionary = {}) -> PackedColorArray:
 	if not BuildClock.on:
-		return _cell_grounds_body(catalogue, overlay, id)
+		return _cell_grounds_body(catalogue, overlay, id, blends)
 	var clock_at: int = BuildClock.enter()
-	var result: PackedColorArray = _cell_grounds_body(catalogue, overlay, id)
+	var result: PackedColorArray = _cell_grounds_body(catalogue, overlay, id, blends)
 	BuildClock.leave(&"GroundEdges.cell_grounds", clock_at)
 	return result
 
-static func _cell_grounds_body(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> PackedColorArray:
-	var own: Array = blend_ground(catalogue, overlay, id)
+static func _cell_grounds_body(catalogue: MapCatalogue, overlay: MapOverlay, id: String, blends: Dictionary) -> PackedColorArray:
+	var own: Array = blend_ground(catalogue, overlay, id, blends)
 	if own.is_empty():
 		return PackedColorArray()
 	var layout: MapLayout = catalogue.layout
@@ -172,11 +172,11 @@ static func _cell_grounds_body(catalogue: MapCatalogue, overlay: MapOverlay, id:
 				var other: String = ground_room(layout, frame, there)
 				same = other == id
 				ground = (foot_across(catalogue, overlay, id, there) if frame == MapLayout.WORLD else []) if other.is_empty() \
-					else own if other == id else blend_ground(catalogue, overlay, other)
+					else own if other == id else blend_ground(catalogue, overlay, other, blends)
 			elif east != 0 or south != 0:
 				var other: String = cell_room(layout, id, east, south)
 				ground = (foot_across(catalogue, overlay, id, layout.around_cell(id, east, -south)) if frame == MapLayout.WORLD else []) \
-					if other.is_empty() else blend_ground(catalogue, overlay, other)
+					if other.is_empty() else blend_ground(catalogue, overlay, other, blends)
 			if not ground.is_empty() and not same and (int(own[0]) in GroundKinds.STREET_KINDS or int(ground[0]) in GroundKinds.STREET_KINDS) \
 					and not paving_open(catalogue, overlay, id, east, south):
 				ground = []
@@ -191,7 +191,7 @@ static func _cell_grounds_body(catalogue: MapCatalogue, overlay: MapOverlay, id:
 			if kind != int(own[0]) or not colour.is_equal_approx(own[1] as Color) or not is_equal_approx(float(ground[2]), float(own[2])):
 				other_ground = true
 	if not other_ground and rect_grid(layout, id):
-		var grounds: PackedColorArray = (ground_rects(catalogue, overlay, id).get("grounds", PackedColorArray()) as PackedColorArray)
+		var grounds: PackedColorArray = (ground_rects(catalogue, overlay, id, blends).get("grounds", PackedColorArray()) as PackedColorArray)
 		for k: int in range(1, grounds.size()):
 			var kind: int = int(grounds[k].a + 0.5) - 1
 			if (not kind in GroundKinds.WATER_TYPES or wet) and not grounds[k].is_equal_approx(grounds[0]):
@@ -218,11 +218,11 @@ static func rect_grid(layout: MapLayout, id: String) -> bool:
 	var dims: Vector2 = layout.dims_of(id)
 	return dims.x <= 3.001 and dims.y <= 3.001 and not ElevationRead.by_cell(layout, id)
 
-static func ground_rects(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+static func ground_rects(catalogue: MapCatalogue, overlay: MapOverlay, id: String, blends: Dictionary = {}) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	if overlay == null or not rect_grid(layout, id):
 		return {}
-	var own: Array = blend_ground(catalogue, overlay, id)
+	var own: Array = blend_ground(catalogue, overlay, id, blends)
 	if own.is_empty():
 		return {}
 	var frame: StringName = layout.frame_of(id)
@@ -240,7 +240,7 @@ static func ground_rects(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 			var theirs: Rect2 = layout.rect_of(key)
 			if not RectIndex.rects_overlap(theirs, area):
 				continue
-			var ground: Array = blend_ground(catalogue, overlay, key)
+			var ground: Array = blend_ground(catalogue, overlay, key, blends)
 			if ground.is_empty():
 				continue
 			found.append([theirs.get_center().distance_squared_to(centre), theirs, ground])
@@ -257,11 +257,11 @@ static func ground_rects(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 		grounds.append(Color(colour.r, colour.g, colour.b, float(int(ground[0]) + 1) + float(ground[2]) * 0.4))
 	return {"rects": rects, "grounds": grounds}
 
-static func blend_ground(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Array:
-	var kind: int = blend_kind(catalogue, overlay, id)
-	if kind < 0:
-		return []
-	return [kind, ground_colour(catalogue, overlay, id), marshiness(catalogue, id)]
+static func blend_ground(catalogue: MapCatalogue, overlay: MapOverlay, id: String, blends: Dictionary = {}) -> Array:
+	if not blends.has(id):
+		var kind: int = blend_kind(catalogue, overlay, id)
+		blends[id] = [] if kind < 0 else [kind, ground_colour(catalogue, overlay, id), marshiness(catalogue, id)]
+	return blends[id]
 
 static func blend_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> int:
 	if id.is_empty():

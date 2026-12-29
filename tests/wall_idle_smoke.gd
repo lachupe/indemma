@@ -114,7 +114,7 @@ func run() -> void:
 	var low: MapRoomView = window.views["1"]
 	var cut_y: float = window.wall_fade.cut_rooms["1"]
 	check(WallFade.is_cut_applied(wall, cut_y), "The room's wall is cut at the floor above (%.2f)" % cut_y)
-	WallFade.clear_storey_cut(wall)
+	PieceSurfaces.clear_storey_cut(wall)
 	window.wall_fade.fade_again()
 	var passed: int = low.fade_pass
 	layout.asked = 0

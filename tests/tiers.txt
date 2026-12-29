@@ -544,6 +544,7 @@ offline_doors_smoke fast
 door_look_smoke fast
 mouth_rule_smoke fast
 frame_land_made_up_smoke fast
+kit_box_piece_smoke fast
 room_notes_smoke fast
 hand_lines_fresh_smoke map
 window_region_smoke fast
@@ -992,8 +993,10 @@ secret_lamp_smoke fast
 wall_look_roof_smoke fast
 mound_smoke fast
 auto_transcript_smoke fast
+dwarven_galleries_smoke fast
 dressing_flet_keep_out_smoke fast
 dressing_shrine_clearing_smoke fast
 heap_door_smoke map timeout=900
-auto_transcript_smoke fast
+tower_bodies_smoke fast
+see_through_smoke fast
 painted_hall_outside_smoke fast
