@@ -134,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Superseded 2026-12-29 by FIX.2247
 
 One cause: what stands between camera and player; the room is named in a note there
+
+## Note 2026-12-29
+
+Decided by the user 2026-12-29: gates are handled as homes, with a ceiling and a lid that hides while one stands inside. Work goes on in FEAT.902.
