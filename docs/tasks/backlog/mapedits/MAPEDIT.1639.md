@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "House kit Rivendell"
 request_id: "02c0cbfa55d9a42ded003530d64cf18b"
 requested_at: "2026-12-29T14:08:51Z"
 reporter: "86c4c606"
@@ -14,11 +14,11 @@ verification: {"visual": "In 117660 the rug does not flicker while the camera tu
 topic_plan: "self"
 fast_check: "a test that no two upward sheets of the rug model lie closer than 0.002 of its length, red on today's file"
 deep_check: "landing gate"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "House kit Rivendell"]
 stage: "in-progress"
-branch: "fix/2254-water-body-1229"
-worktree: "mume3d-h2254"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2254", "branch": "fix/2254-water-body-1229", "started": "2026-12-29T14:47:14Z"}
+branch: "fix/rv-bree-rug-29"
+worktree: "mume3d-rv-bree-rug-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-bree-rug-29", "branch": "fix/rv-bree-rug-29", "started": "2026-12-29T18:55:01Z"}
 ---
 
 # MAPEDIT.1639 — the "teppich" flickers a bit when i move the mouse
