@@ -10,11 +10,12 @@ verification: {"scenario": "The tower spiral and carved flights retain their mat
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "elven_lids_map_smoke"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
 stage: "in-progress"
 branch: "fix/rv-stair-coverage-29"
 worktree: "mume3d-rv-stair-coverage-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rv-stair-coverage-29", "branch": "fix/rv-stair-coverage-29", "started": "2026-12-29T13:59:34Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
+review: {"reviewer": "stairsreview", "model": "Codex", "day": "2026-12-29", "sha": "97cc9e623b58", "verdict": "land", "check": ["test_way_kinds.py", "kit_stair_smoke", "elven_lids_map_smoke"], "source": "storage/topics/rv-outdoor-28/stairs-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2330 — Give Rivendell's tower spiral and carved wooden flights the Elven stair treatment
@@ -34,3 +35,14 @@ Run kit_stair_smoke and elven_lids_map_smoke. Check both landings in the walk af
 ## Decisions and evidence
 
 See storage/topics/rv-outdoor-28/stairs-city.md. Preserve room connections and fit the detail within the existing flight.
+
+## Independent review 2026-12-29 · 97cc9e623b58 · stairsreview
+
+- reviewer: stairsreview
+- model: Codex
+- day: 2026-12-29
+- sha: 97cc9e623b58
+- verdict: land
+- check: test_way_kinds.py, kit_stair_smoke, elven_lids_map_smoke
+- source: storage/topics/rv-outdoor-28/stairs-review.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
