@@ -11,11 +11,12 @@ verification: {"scenario": "The acceptance bullets hold in the named test and co
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1352-2169-rock-mouths-1229"
 worktree: "mume3d-bf-1352"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1352", "branch": "fix/1352-2169-rock-mouths-1229", "started": "2026-12-29T09:47:40Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "98c4b2ac484c", "verdict": "land", "check": ["knob_way_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-153.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2169 — Four doors in rock mouths may still stand empty when found: 107235 west, 107238 east, 11595 north, 7349 south
@@ -42,3 +43,14 @@ Review: storage/bugfixing-ten-1227/review-2152.md, finding 6 and answer 5.
 Updated: 2026-12-28 (CET)
 Implemented: nothing
 Next action: after FIX.2152 has landed, measure the four ways with knob_way_smoke
+
+## Independent review 2026-12-29 · 98c4b2ac484c · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 98c4b2ac484c
+- verdict: land
+- check: knob_way_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-153.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
