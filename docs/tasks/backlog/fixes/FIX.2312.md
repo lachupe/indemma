@@ -11,11 +11,12 @@ verification: {"scenario": "The three doors in pictures shut and open"}
 topic_plan: "self"
 fast_check: "a check red before"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2312-rock-doors-1229"
 worktree: "mume3d-bf-1352"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1352", "branch": "fix/2312-rock-doors-1229", "started": "2026-12-29T12:05:19Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "9072a1daf007", "verdict": "land", "check": ["rock_door_clear_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-166.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2312 — Found doors in rock: 7349 south shows bare rock and a plank, the brushwood door of 107235 west and 107238 east hangs in the air when open
@@ -59,3 +60,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec, pictures judged by Bugfixing (2312-sheet.png): brushwood at 107235 and 107238 is right, shut and open. 7349 south: the opening is free, but its flat one-colour block looks like a board stuck on the cliff: not accepted, second round. The land over 16 other sills is FIX.2331 (bake).
+
+## Independent review 2026-12-29 · 9072a1daf007 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 9072a1daf007
+- verdict: land
+- check: rock_door_clear_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-166.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
