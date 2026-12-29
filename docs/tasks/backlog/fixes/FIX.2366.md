@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["MAPEDIT.1578"]
+verification: {"visual": "With the stair found, 5400 looking west shows the ramp and steps down to the door and no grass; unfound the floor is whole"}
+topic_plan: "self"
+fast_check: "tests/cave_open_floor_smoke.gd"
+deep_check: "pictures of 5400 and 109557 unfound and found"
 ---
 
 # FIX.2366 — Grass shows through the open stair cut in 5400's floor once 5424's stair is found
