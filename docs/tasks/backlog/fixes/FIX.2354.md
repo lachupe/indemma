@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+30 Dec: found by reading, only filling a lantern reaches this fault; wearing and using an item do not.
