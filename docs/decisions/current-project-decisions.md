@@ -83,6 +83,8 @@ Check the ticket and later decisions before reopening an old item.
 
 ## Directions, miniatures and instances
 
+- Minas Brethil shares the Fornost Erain instance beyond the eastern wall, reached by the market arch, walled path and wooden bridge over a local river (0591).
+
 - Exit directions come before other hints: an up exit goes up, a down exit down. Described exceptions are explicit and
   inspectable (0500). Layered places follow their exits (0500).
 - Up/down rooms drawn side by side: one narrow flight in the lower room facing the upper room, which shows the return arrow.

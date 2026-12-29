@@ -191,6 +191,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0144 — A found place's family follows its words: dens, graves, perches and patches are no houses](0144-found-family-follows-its-words.md) · accepted · spaces, rooms, land
 - [0331 — A side piece's model variant is a column the bake decides; the game only draws it](0331-a-side-piece-s-model-variant-is-a-column-the-bake-decides.md) · accepted · sides, bake, props, variety
 - [0146 — A house's socket is the land levelled under the model, in the land's own surface](0146-a-house-socket-is-the-land-levelled-under-the-model.md) · accepted · houses, models
+- [0591 — Minas Brethil shares Fornost’s instance outside the east wall](0591-minas-brethil-shares-fornost-s-instance-outside-the-east-wall.md) · accepted · instances, walls, water, entrances
 - [0496 — Fornost: the town, the ruins west of it and the Old Castle on its own hill](0496-fornost-the-town-the-ruins-west-of-it-and-the-old-castle-on-its-own-hi.md) · accepted · instances, special-places, models, walls, culture, entrances, land
 - [0158 — An icon between two rooms stays out of their middle thirds](0158-an-icon-between-two-rooms-keeps-out-of-their-middles.md) · accepted · entrances, instances, icons
 - [0154 — City icons are done in order: Fornost, Tharbad, Bree, Rivendell](0154-city-icons-order-fornost-tharbad-bree-rivendell.md) · accepted · cities, instances, entrances, process
@@ -372,7 +373,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **editor**: 0544
 - **effects**: 0264, 0268, 0275
 - **elven**: 0174, 0530, 0548
-- **entrances**: 0050, 0154, 0158, 0493, 0494, 0496
+- **entrances**: 0050, 0154, 0158, 0493, 0494, 0496, 0591
 - **exits**: 0499, 0500
 - **facts**: 0231
 - **figures**: 0090, 0113, 0484
@@ -392,7 +393,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584
 - **icons**: 0158, 0167, 0171
 - **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582
-- **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541, 0583
+- **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541, 0583, 0591
 - **interface**: 0546, 0577
 - **keys**: 0255
 - **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530, 0531, 0548
@@ -487,7 +488,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verification**: 0417
 - **verifier**: 0513
 - **verify**: 0216, 0220, 0222, 0332, 0511, 0521
-- **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531
-- **water**: 0033, 0050, 0108, 0171, 0414, 0494, 0542
+- **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531, 0591
+- **water**: 0033, 0050, 0108, 0171, 0414, 0494, 0542, 0591
 - **ways**: 0330, 0497, 0504, 0506, 0523, 0551, 0558, 0570, 0586
 - **windows**: 0433, 0491
