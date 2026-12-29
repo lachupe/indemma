@@ -138,6 +138,7 @@ func run() -> void:
 	the_states()
 	a_refusal_learnt()
 	the_skills()
+	quick_offers()
 	await from_the_stats()
 	out_of_the_game()
 	hud.queue_free()
@@ -188,6 +189,96 @@ func one_door() -> void:
 	clock_now += 5.0
 	check(click(row.buttons["close"]) == ["close exit south"], "and Close the same")
 	clock_now += 5.0
+
+func quick_offers() -> void:
+	var quick: QuickButtons = hud.quick
+	quick.set_process(false)
+	quick.clear()
+	var door_offers: Callable = func() -> Array[String]:
+		var found: Array[String] = quick.labels()
+		found.sort()
+		return found
+	chars.apply_set([])
+	enter("110", GATE, {"e": {"name": "gate", "flags": ["closed"]}})
+	check(door_offers.call() == ["Call", "Open gate · e"], "a shut gate with no guard offers Open and Call: %s" % [quick.labels()])
+	var number: int = quick.entry_of("Open gate · e").number
+	var standing: QuickButtons.Entry = quick.entry_of("Open gate · e")
+	look()
+	check(quick.entry_of("Open gate · e") == standing and standing.number == number, "a button that stands is not put again")
+	sent.clear()
+	quick.press("Open gate · e")
+	clock_now += 5.0
+	quick.press("Call")
+	clock_now += 5.0
+	check(sent == ["open gate east", "call"], "each press sends the row's command: %s" % [sent])
+	chars.apply_set([{"id": 40, "name": "a tall guard", "type": "npc"}])
+	look()
+	check(door_offers.call() == ["Open gate · e", "Say open"], "with a guard Say open, not Call: %s" % [quick.labels()])
+	chars.apply_set([])
+	enter("111", GATE, {"e": {"name": "gate", "flags": []}})
+	check(door_offers.call() == [], "an open door offers nothing: %s" % [quick.labels()])
+	enter("112", BARE, {"s": {"flags": ["closed"]}})
+	check(door_offers.call() == ["Open exit · s"], "a shut door that is no gate and has no guard: Open alone: %s" % [quick.labels()])
+	say(Protocol.MMAPPER_ROOM_DOOR, {"doors": [{"dir": "south", "name": "", "state": "locked"}]})
+	check(door_offers.call() == ["Unlock exit · s"], "a locked door offers Unlock instead: %s" % [quick.labels()])
+	enter("113", SECRET, {})
+	check(door_offers.call() == [],
+		"a hidden door gives nothing: %s" % [quick.labels()])
+	quick.clear()
+	for index: int in range(QuickButtons.MOST):
+		quick.put("Own %d" % index, "look", QuickButtons.PRIORITY_LEAST)
+	var own: Array[String] = quick.labels()
+	enter("114", GATE, {"e": {"name": "gate", "flags": ["closed"]}})
+	check(quick.labels() == own, "door buttons push out none of the player's six: %s" % [quick.labels()])
+	quick.take("Own 0")
+	look()
+	check(quick.labels().has("Open gate · e") and quick.labels().size() == QuickButtons.MOST, "a freed place takes one: %s" % [quick.labels()])
+	quick.put("Own 6", "look", QuickButtons.PRIORITY_LEAST)
+	check(quick.labels().has("Own 6") and not quick.labels().has("Open gate · e"), "and the player's next button takes it back: %s" % [quick.labels()])
+	quick.clear()
+	look()
+	playing = false
+	look()
+	check(door_offers.call() == [], "out of the game no door button stands: %s" % [quick.labels()])
+	playing = true
+	quick.clear()
+	picking(door_offers)
+	escaping(door_offers)
+	quick.clear()
+	sent.clear()
+
+func picking(door_offers: Callable) -> void:
+	say(Protocol.MMAPPER_CHAR_SKILLS, {"rows": [{"name": "pick", "knowledge": "Bad"}, {"name": "escape", "knowledge": "Fair"}], "complete": true})
+	enter("115", GATE, {"e": {"name": "gate", "flags": ["closed"]}})
+	say(Protocol.MMAPPER_ROOM_DOOR, {"doors": [{"dir": "east", "name": "gate", "state": "locked"}]})
+	check(door_offers.call() == ["Call", "Pick gate · e", "Unlock gate · e"],
+		"locked with pick known: Unlock, Pick and Call, three at most: %s" % [hud.quick.labels()])
+	for typed: String in ["unlock gate", "pick gate", "bash gate", "cast 'break door' gate"]:
+		enter("116", GATE, {"e": {"name": "gate", "flags": ["closed"]}})
+		model.refused_event({"action": "open", "dir": "e", "reason": "door-locked", "text": LOCKED_LINE})
+		look()
+		var locked: Array[String] = door_offers.call()
+		model.line_sent(typed)
+		look()
+		check("Unlock gate · e" in locked and "Open gate · e" in door_offers.call(),
+			"a typed `%s` clears a remembered locked: %s then %s" % [typed, locked, door_offers.call()])
+
+func escaping(door_offers: Callable) -> void:
+	enter("117", GATE, {"e": {"name": "gate", "flags": []}})
+	chars.apply_set([{"id": 41, "name": "an orc", "type": "npc", "fighting": "you"}])
+	say(Protocol.CHAR_VITALS, {"opponent": "an orc", "opponent-hits": "fine", "position": "fighting"})
+	hud.group_calls().offers.tick(hud)
+	check(door_offers.call() == ["Escape"], "in a fight with escape known: %s" % [hud.quick.labels()])
+	var pk := PkSwitch.new()
+	hud.bind_pk(pk)
+	pk.set_manual(true)
+	check(door_offers.call() == [], "none in PK: %s" % [hud.quick.labels()])
+	pk.set_manual(false)
+	check(door_offers.call() == ["Escape"], "and back: %s" % [hud.quick.labels()])
+	chars.apply_set([])
+	say(Protocol.CHAR_VITALS, {"opponent": null, "position": "standing"})
+	hud.group_calls().offers.tick(hud)
+	check(door_offers.call() == [], "gone with the fight: %s" % [hud.quick.labels()])
 
 func a_hidden_door() -> void:
 	enter("102", SECRET, {})

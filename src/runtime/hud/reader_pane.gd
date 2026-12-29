@@ -18,8 +18,6 @@ var mono_button := Button.new()
 var text_size_button := Button.new()
 var find_button := Button.new()
 var copy_button := Button.new()
-var up_button := Button.new()
-var down_button := Button.new()
 var find_bar := PanelContainer.new()
 var find_input := LineEdit.new()
 var find_status := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
@@ -98,7 +96,7 @@ func _init() -> void:
 
 	HudStyle.window_button(mono_button, "Mono")
 	mono_button.toggle_mode = true
-	mono_button.tooltip_text = "Toggle fixed-width font for ASCII art and tables"
+	mono_button.tooltip_text = "Letters of one width, for maps and tables"
 	mono_button.toggled.connect(set_mono)
 	tools_row.add_child(mono_button)
 
@@ -117,18 +115,6 @@ func _init() -> void:
 	copy_button.tooltip_text = "Copy article text to clipboard"
 	copy_button.pressed.connect(copy_current)
 	tools_row.add_child(copy_button)
-
-	HudStyle.window_button(up_button, "▲")
-	up_button.tooltip_text = "Scroll article up"
-	up_button.custom_minimum_size.x = HudStyle.HIT
-	up_button.pressed.connect(func() -> void: scroll_page(-1))
-	tools_row.add_child(up_button)
-
-	HudStyle.window_button(down_button, "▼")
-	down_button.tooltip_text = "Scroll article down"
-	down_button.custom_minimum_size.x = HudStyle.HIT
-	down_button.pressed.connect(func() -> void: scroll_page(1))
-	tools_row.add_child(down_button)
 
 	extra_tools.name = "ExtraTools"
 	extra_tools.visible = false
@@ -282,6 +268,7 @@ func show_empty(message: String) -> void:
 	_nav_position_hint = ""
 	doc_meta.visible = false
 	doc_meta.text = ""
+	_render_body()
 	body_label.custom_minimum_size.x = 0.0
 	see_also_box.visible = false
 	copy_button.disabled = true
@@ -473,22 +460,12 @@ func _sync_doc_meta() -> void:
 	var section: String = str(current_doc.get("section", ""))
 	if not section.is_empty():
 		meta_parts.append(section.capitalize())
-	var src: String = str(current_doc.get("source", ""))
-	if not src.is_empty():
-		meta_parts.append(src)
 	if bool(current_doc.get("paged", false)):
 		meta_parts.append("more pages waiting")
 	if not _nav_position_hint.is_empty():
 		meta_parts.append(_nav_position_hint)
 	doc_meta.text = " · ".join(meta_parts)
 	doc_meta.visible = not doc_meta.text.is_empty()
-
-func scroll_page(direction: int) -> void:
-	var bar: VScrollBar = body_scroll.get_v_scroll_bar()
-	if bar == null:
-		return
-	var step: float = maxf(bar.page * 0.75, 48.0) * float(direction)
-	bar.value = clampf(bar.value + step, bar.min_value, maxf(bar.min_value, bar.max_value - bar.page))
 
 func copy_current() -> void:
 	var raw: String = str(current_doc.get("body", ""))

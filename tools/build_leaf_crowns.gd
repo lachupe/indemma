@@ -33,8 +33,10 @@ static func _build(job: Dictionary) -> bool:
 	var first := _pair(TypedRead.text(job, "near"), restore)
 	var second := _pair(TypedRead.text(job, "middle"), restore)
 	var third := _distant(job, original, restore)
-	if first.is_empty() or second.is_empty() or third.is_empty():
+	var wood := _part(TypedRead.dict_of(JsonFile.read(TypedRead.text(job, "wood"))), "wood", restore)
+	if first.is_empty() or second.is_empty() or third.is_empty() or wood.is_empty():
 		return false
+	second[NatureMeshes.TreeFoliage.WOOD] = wood
 	var combined := NatureMeshes.with_lod_blocks(first, [second, third], [null, null], [Mesh.PRIMITIVE_TRIANGLES, Mesh.PRIMITIVE_TRIANGLES], KEYS, [])
 	var mesh := ArrayMesh.new()
 	var levels: Array[Array] = []
@@ -70,8 +72,9 @@ static func _build(job: Dictionary) -> bool:
 	var sizes: Array[float] = NatureMeshes.LEVEL_PIXELS.slice(0, NatureMeshes.TreeFoliage.LEVELS)
 	mesh.set_meta(&"level_pixels", PackedFloat32Array(sizes))
 	mesh.set_meta(&"level_indices", levels)
+	mesh.set_meta(NatureMeshes.TreeFoliage.WOOD_ERROR, TypedRead.num(job, "wood_error"))
 	var path := OUT + source.get_file().get_basename() + ".res"
-	var error := ResourceSaver.save(mesh, path)
+	var error := _save(mesh, path)
 	if error != OK:
 		push_error("Cannot save %s (%s)" % [path, error_string(error)])
 		return false
@@ -81,6 +84,13 @@ static func _build(job: Dictionary) -> bool:
 		return false
 	print("Built ", path)
 	return true
+
+static func _save(mesh: ArrayMesh, path: String) -> Error:
+	var fresh := path.get_basename() + ".new.res"
+	var error := ResourceSaver.save(mesh, fresh)
+	if error != OK:
+		return error
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(fresh), ProjectSettings.globalize_path(path))
 
 static func _leaves(atlas: Texture2D, source: String) -> StandardMaterial3D:
 	var leaves := MaterialLibrary.standard(Color.WHITE, 0.94, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF).duplicate() as StandardMaterial3D
@@ -99,27 +109,33 @@ static func _pair(path: String, restore: Vector3) -> Array[Array]:
 		return []
 	var pair: Array[Array] = []
 	for name: String in ["wood", "leaves"]:
-		var part := TypedRead.dict(packet, name)
-		var points := PackedFloat32Array(TypedRead.arr(part, "p")).to_byte_array().to_vector3_array()
-		var indices := PackedInt32Array(TypedRead.arr(part, "i"))
-		if points.is_empty() or indices.is_empty() or indices.size() % 3 != 0:
+		var arrays := _part(packet, name, restore)
+		if arrays.is_empty():
 			return []
-		for i: int in points.size():
-			points[i] += restore
-		for i: int in range(0, indices.size(), 3):
-			var b := indices[i + 1]
-			indices[i + 1] = indices[i + 2]
-			indices[i + 2] = b
-		var arrays := Array()
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = points
-		arrays[Mesh.ARRAY_NORMAL] = PackedFloat32Array(TypedRead.arr(part, "n")).to_byte_array().to_vector3_array()
-		arrays[Mesh.ARRAY_TEX_UV] = PackedFloat32Array(TypedRead.arr(part, "uv")).to_byte_array().to_vector2_array()
-		arrays[Mesh.ARRAY_INDEX] = indices
-		if part.has("c"):
-			arrays[Mesh.ARRAY_COLOR] = PackedFloat32Array(TypedRead.arr(part, "c")).to_byte_array().to_color_array()
 		pair.append(arrays)
 	return pair
+
+static func _part(packet: Dictionary, name: String, restore: Vector3) -> Array:
+	var part := TypedRead.dict(packet, name)
+	var points := PackedFloat32Array(TypedRead.arr(part, "p")).to_byte_array().to_vector3_array()
+	var indices := PackedInt32Array(TypedRead.arr(part, "i"))
+	if points.is_empty() or indices.is_empty() or indices.size() % 3 != 0:
+		return []
+	for i: int in points.size():
+		points[i] += restore
+	for i: int in range(0, indices.size(), 3):
+		var b := indices[i + 1]
+		indices[i + 1] = indices[i + 2]
+		indices[i + 2] = b
+	var arrays := Array()
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = PackedFloat32Array(TypedRead.arr(part, "n")).to_byte_array().to_vector3_array()
+	arrays[Mesh.ARRAY_TEX_UV] = PackedFloat32Array(TypedRead.arr(part, "uv")).to_byte_array().to_vector2_array()
+	arrays[Mesh.ARRAY_INDEX] = indices
+	if part.has("c"):
+		arrays[Mesh.ARRAY_COLOR] = PackedFloat32Array(TypedRead.arr(part, "c")).to_byte_array().to_color_array()
+	return arrays
 
 static func _distant(job: Dictionary, original: Mesh, restore: Vector3) -> Array:
 	var pair := TypedRead.text(job, "distant")

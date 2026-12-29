@@ -685,10 +685,14 @@ turf. A doorway is always a frame with its door in a wall; the family has no fre
 
 | File | What it holds |
 |---|---|
-| `<house>-walls-near`, `-middle`, `-far` | walls, frames, steps, chimneys; far keeps the steps as one block and the openings as paint |
+| `<house>-walls-near`, `-middle`, `-far` | walls, frames, steps, chimneys; middle keeps the bars of the windows; far keeps the steps as one block and the windows as paint, and leaves the doorway to the leaf |
 | `<house>-roof-near`, `-middle`, `-far` | the covering, its comb and the pots; near a turf roof carries tufts of grass |
 | `<house>-leaf` | the door, one surface with its paint, iron and brass in the vertex tones |
 | `<house>-glass` | the panes the lab shows; a plan lays its own `window_pane` rows |
+
+The middle thatch keeps every course of the near one with the dark line under it, on a coarser outline; the far roof and the middle and far turf are plain. The comb lies on the thatch at every level, on the far one no higher than the straw under it: a plan holds the box of each part at each level, and the bake reads the plan. The box is also why the far level has no pots and no feet.
+
+A level is drawn once its error is under a pixel. `hobbit_plans.errors_of` measures it from the files with `tools/level_error.py`: the distance between the surfaces of two levels, both ways, that 95 percent of the area stays within, for the worst surface of the part. The tool writes it to `data/house_kit/level_errors.json` as [middle, far], in metres, by the name of the part without its level. The bake does not read that table: `HouseKitParts.errors_for` looks a part up when its file is laid, and `HouseKitCrown.Sheet` takes the largest among the parts it draws as one. A part the table does not hold, that is every other kit, counts with `HouseKitParts.LEVEL_ERRORS`.
 
 The gardens' hedge is not of this family's stone and straw: `bree_line/low-hedge-a` and `-b`, two metres of the great hedge's leaf cards on a waist-high body with a broken top.
 

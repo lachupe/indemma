@@ -56,6 +56,8 @@ func run() -> void:
 	await out_of_what_one_stands_in()
 	await the_mount_walks(steps)
 	await only_from_a_known_place(steps)
+	await whatever_the_letters_are_bound_to(steps)
+	await a_refusal_says_why(steps)
 	only_those_spoken_with()
 	steps.set_on(false)
 	var remaining: Array[Key] = held_keys.duplicate()
@@ -296,6 +298,34 @@ func only_from_a_known_place(steps: RoomSteps) -> void:
 	app.link.attached = false
 	app.link.driving = false
 	app.navigator.moves.directions.clear()
+
+func whatever_the_letters_are_bound_to(steps: RoomSteps) -> void:
+	var bindings: InputBindings = app.hud.bindings
+	bindings.lay([InputProfile.parsed("#bind Shift+W=say hail\n#bind W=north\n")])
+	var key := InputEventKey.new()
+	key.keycode = KEY_W
+	key.physical_keycode = KEY_W
+	key.shift_pressed = true
+	check(bindings.command_for(InputBindings.PLAY, key) == "say hail", "the player's own binding is laid: %s" % bindings.command_for(InputBindings.PLAY, key))
+	await stand(LANE)
+	var from: Vector3 = app.actor.position
+	await hold(KEY_W, 8)
+	check(steps.about and RoomOccupants.flat_distance(app.actor.position, from) > 0.2, "Shift and W walk whatever they are bound to")
+	await let_go(KEY_W)
+	steps.set_on(false)
+	check(not steps.takes(key, ""), "switched off, the player's own binding is left alone")
+	steps.set_on(true)
+	bindings.lay([])
+
+func a_refusal_says_why(steps: RoomSteps) -> void:
+	await stand(LANE)
+	check(steps.why_not().is_empty(), "standing in a known room nothing is refused: %s" % steps.why_not())
+	app.actor.set_engaged(true)
+	check(steps.why_not().contains("fight"), "a fight is named: %s" % steps.why_not())
+	await hold(KEY_W, 2)
+	check(not steps.about, "and no walk starts")
+	app.input_controller.cancel_holds()
+	app.actor.set_engaged(false)
 
 func only_those_spoken_with() -> void:
 	check(RoomSteps.spoken_with({"tag": "say", "text": "Beren says 'Hail.'"}) == "Beren", "one who speaks to the room")

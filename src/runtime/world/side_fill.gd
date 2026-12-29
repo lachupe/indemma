@@ -12,6 +12,8 @@ const LEARN_USEC: int = 6000
 const FIRST_WAVE: int = 16
 const WAVE_MOST: int = 256
 const AGAIN_MOST: int = 3
+const PLANTED_KINDS: PackedStringArray = ["bush", "tree", "flowers"]
+const GIVES_AT_MOST: float = 0.5
 
 var chunks: SideChunks = null
 var pieces: SidePieces = null
@@ -289,6 +291,86 @@ static func tree_for(looks: Dictionary, conifers: Dictionary[int, String], edge:
 		return conifers[edge]
 	return NatureKit.trial_swap(looks, kind, pick)
 
+static func planted_spots(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+	var found: Dictionary = {}
+	if catalogue == null or overlay == null:
+		return found
+	var rooms: Dictionary = TypedRead.dict(overlay.data, "rooms")
+	for id: String in rooms:
+		if not rooms[id] is Dictionary or not (rooms[id] as Dictionary).has("hand") or not catalogue.room_table.has(id):
+			continue
+		var centre: Vector2 = catalogue.layout.centre_of(id) * Grid.SIZE
+		var spots: PackedVector3Array = planted_at(TypedRead.arr(rooms[id], "hand"), centre)
+		if not spots.is_empty():
+			found[id] = {"centre": centre, "half": catalogue.layout.dims_of(id) * Grid.SIZE * 0.5, "spots": spots}
+	return found
+
+static func planted_at(items: Array, centre: Vector2) -> PackedVector3Array:
+	var spots := PackedVector3Array()
+	for value: Variant in items:
+		var item: Dictionary = MapOverlay.entry_of(value)
+		var kind: String = PropNames.kind_of(str(item.get("prop", "")))
+		if not PropAnchor.exact(item) or str(item["anchor"]) != "floor" or not kind in PLANTED_KINDS:
+			continue
+		var at: Array = item["at"]
+		spots.append(Vector3(centre.x + float(at[0]), centre.y + float(at[1]), float(PropNames.kind_row(kind)["footprint"])))
+	return spots
+
+static func give_way(decoded: Dictionary, tile: Vector4i, planted: Dictionary) -> Dictionary[int, Dictionary]:
+	var read: Dictionary[int, Dictionary] = {}
+	if planted.is_empty():
+		return read
+	var names: PackedStringArray = decoded["names"]
+	var edges: PackedStringArray = decoded["edges"]
+	var rows: PackedByteArray = decoded["rows"]
+	var faces: Array = []
+	var touched: bool = false
+	for key: String in edges:
+		var held: Array = []
+		for face: Array in SidePieces.sides_of(key):
+			if planted.has(str(face[0])) and int(face[1]) >= 0 and Vector2(Grid.OFFSETS[face[1]].x, Grid.OFFSETS[face[1]].y) != Vector2.ZERO:
+				held.append(face)
+		faces.append(held)
+		touched = touched or not held.is_empty()
+	if not touched:
+		return read
+	var origin := Vector2(tile.z, tile.w) * SidePieces.TILE
+	for n: int in int(decoded["count"]):
+		var start: int = n * SideChunks.ROW_SIZE
+		var held: Array = faces[rows.decode_u16(start + 4)]
+		if held.is_empty():
+			continue
+		var row: Dictionary = SideChunks.row(rows, n)
+		read[n] = row
+		if int(row["flags"]) & SideChunks.TREE_ROW or not names[int(row["mesh"])] in SideDraw.LEAFY:
+			continue
+		var local: Vector3 = row["position"]
+		var at := Vector2(origin.x + local.x, origin.y - local.z)
+		var full: float = float(row["w"]) * 0.5
+		var half: float = full
+		var moved := Vector2.ZERO
+		for face: Array in held:
+			var room: Dictionary = planted[str(face[0])]
+			var out := Vector2(Grid.OFFSETS[face[1]].x, Grid.OFFSETS[face[1]].y)
+			var line: float = (room["centre"] as Vector2).dot(out) + (room["half"] as Vector2).dot(out.abs())
+			for spot: Vector3 in room["spots"] as PackedVector3Array:
+				var from: Vector2 = at + moved - Vector2(spot.x, spot.y)
+				var allowed: float = line - Vector2(spot.x, spot.y).dot(out) - spot.z
+				var deep: float = line - (at + moved).dot(out)
+				if from.length() >= spot.z + half or deep + half <= allowed:
+					continue
+				half = clampf(allowed, minf(full * GIVES_AT_MOST, half), half)
+				moved += out * maxf(deep - maxf(allowed - half, 0.0), 0.0)
+		if moved == Vector2.ZERO and half == full:
+			continue
+		rows.encode_float(start + 8, local.x + moved.x)
+		rows.encode_float(start + 16, local.z - moved.y)
+		rows.encode_u16(start + 24, roundi(half * 200.0))
+		rows.encode_u16(start + 26, roundi(float(row["h"]) * half / full * 100.0))
+		row["w"] = rows.decode_u16(start + 24) / 100.0
+	decoded["rows"] = rows
+	return read
+
 func _name_one(at: int) -> void:
 	var decoded: Dictionary = SideChunks.decode(chunks.blob(_keys[_wave[at]]))
 	if decoded.is_empty():
@@ -304,12 +386,13 @@ func _name_one(at: int) -> void:
 		regions.append(SideDraw.region_in(by_edge, game_edge))
 	decoded["regions"] = regions
 	decoded["tints"] = _leans.get("tints", {})
+	var gave := give_way(decoded, _games[_wave[at]], _leans.get("planted", {}))
 	var rows: PackedByteArray = decoded["rows"]
 	var conifers: Dictionary[int, String] = _leans["conifers"]
 	var drawn := PackedStringArray()
 	var needs: Dictionary[String, bool] = {}
 	for n: int in int(decoded["count"]):
-		var row: Dictionary = SideChunks.row(rows, n)
+		var row: Dictionary = gave[n] if gave.has(n) else SideChunks.row(rows, n)
 		var mesh_name: String = names[int(row["mesh"])]
 		var flags: int = row["flags"]
 		if flags & SideChunks.TREE_ROW:

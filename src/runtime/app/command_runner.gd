@@ -891,6 +891,9 @@ func ask(args: String, context: Dictionary) -> void:
 	prompt.ask(engine.substitute(" ".join(head), context, false), CommandEngine.unbrace(args.substr(colon + 1).strip_edges()),
 		initial, Callable(), options, picking)
 
+func pick_name(label: String, command: String, taker: Callable) -> void:
+	prompt.ask(label, command, "", taker, list_of(engine.value_of(CommandEngine.TELLERS, {})), true, true)
+
 func opened_value(written: String, context: Dictionary) -> String:
 	var known: Dictionary = context.duplicate()
 	for name: String in CommandEngine.variables_in(written):
