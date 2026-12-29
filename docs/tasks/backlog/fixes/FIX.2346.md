@@ -55,3 +55,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec, pictures of the merged state (storage/topics/bugfixing-1224b/2312-merged.png): 7349 south shows the passage, 11595 north and 1384 north are pure black though the same drawer (CaveMouth.build_abutment_opening) makes them. Since f02b6da794 (an opening as wide as its way) the black at 1384 fills nearly the whole pier; check whether that width is meant there. Also check FIX.2347 against the new wooden leaf: 7349 no longer turns a stone rim.
+
+## Decisions and evidence
+
+29 Dec: cause: the passage behind a bridge opening (OpeningDark.arch_fan, called by build_abutment_opening in cave_mouth.gd) had no normals under a lit material and faded to black. Cure on fix/2346-black-openings-1229 @ bc0f564178; its first version left 7349 too dark, the last one is not pictured yet. 1384's width is old baked data: data/cave_shell_pilot.json asks for 8.0 (MAPEDIT.1565, the user's ruling), so the next side bake makes it wider, not narrower.
