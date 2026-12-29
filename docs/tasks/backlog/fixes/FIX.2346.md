@@ -1,7 +1,7 @@
 ---
 id: "FIX.2346"
 kind: "fix"
-status: "done"
+status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,6 @@ topic_plan: "self"
 fast_check: "a smoke or picture red before"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-user_word: {"quote": "Looks good to me", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-closed: "2026-12-29"
 ---
 
 # FIX.2346 — Two open ways into the rock under bridges are flat black (11595 north, 1384 north)
