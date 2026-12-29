@@ -121,13 +121,12 @@
   },
   "gladden-fields": {
    "prompts": {
-    "sd-2": 100
+    "sd-2": 99
    },
    "readers": {
-    "claude-sonnet-5-5": 99,
-    "claude-sonnet-5-6": 1
+    "claude-sonnet-5-5": 99
    },
-   "rooms": 100
+   "rooms": 99
   },
   "goblin-town": {
    "prompts": {
@@ -408,7 +407,7 @@
   "file": "map"
  },
  "prompt": "sd-2",
- "rooms": 10377,
+ "rooms": 10376,
  "schema": 2,
  "stored": "2026-12-28"
 }

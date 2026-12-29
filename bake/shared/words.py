@@ -31,13 +31,6 @@ WATERWAY_ALT = r"stream|brook|creek|rill|river|ford"
 BESIDE_WATER_ALT = r"\w*banks?|brinks?|shores?|(?:path|trail) to"
 
 
-def excepts(text, side, ending=False):
-    """Whether the words speak of every side but this one ("in all directions but north"); `ending`: and stop there, so nothing in
-    them is said of this side."""
-    return bool(re.search(r"\b(?:all|every)\b[^.;]{0,30}?\b(?:but|except|save|apart from)(?: (?:to|for|on|in))?(?: the)? %s\b%s"
-                          % (side, r"\W*$" if ending else ""), text or "", re.I))
-
-
 def pattern(*alternations, group=False):
     """A case-insensitive pattern with word boundaries for the alternations joined (a capture group when `group`)."""
     return re.compile((r"\b(" if group else r"\b(?:") + "|".join(alternations) + r")\b", re.I)
