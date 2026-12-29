@@ -40,6 +40,9 @@ FOOT_ROUND = ((0.7, 0.18, 0.8), (0.72, 0.21, 0.95), (0.72, 0.3, 1.0), (0.69, 0.3
 SHAFT = ((0.362, 0.0, 1.0), (0.362, 2.0, 1.0))
 HEAD_ROUND = ((0.362, 0.0, 1.0), (0.362, 0.1, 0.9), (0.44, 0.115, 0.95), (0.478, 0.16, 1.0), (0.44, 0.205, 0.9), (0.375, 0.22, 0.8), (0.4, 0.4, 0.9), (0.48, 0.56, 0.96), (0.6, 0.69, 1.0), (0.6, 0.73, 0.86))
 BELL = (5, 8)
+ROOTS = (4, 9)
+STEM = (0, 1)
+MOTIFS = ("spray", "star", "lancet")
 ABACUS = ((0.61, 0.73, 0.86), (0.655, 0.765, 1.0), (0.655, 0.86, 1.0), (0.62, 0.9, 1.0))
 
 
@@ -249,12 +252,103 @@ def turned(half, y):
     return [(half * math.cos(math.tau * i / ROUND), y, half * math.sin(math.tau * i / ROUND)) for i in range(ROUND)]
 
 
-def lathe(levels, bell=None):
+def relief(wide, high, motif, shaft):
+    row, col = np.mgrid[0:high, 0:wide]
+    y = 1.0 - (row + 0.5) / high
+    x = (col + 0.5) / wide - 0.5
+    stretch = high / wide
+    if shaft:
+        x -= 0.095 * np.sin(math.tau * y)
+    carving = np.zeros_like(y)
+
+    def ridge(distance, half):
+        np.maximum(carving, np.maximum(0.0, 1.0 - np.abs(distance) / half) ** 0.65, out=carving)
+
+    def leaf(cx, cy, tilt, length, breadth):
+        dx, dy = x - cx, (y - cy) * stretch
+        along = dx * math.sin(tilt) + dy * math.cos(tilt)
+        across = dx * math.cos(tilt) - dy * math.sin(tilt)
+        ridge(np.abs(along) / length + np.abs(across) / breadth, 1.0)
+
+    curve = np.sin(math.pi * y)
+    ridge(np.abs(x) - 0.36 * curve ** 0.75, 0.028)
+    if shaft:
+        stems = 0.255 * np.abs(np.sin(math.tau * y))
+        ridge(np.abs(x) - stems, 0.022)
+        if motif == "star":
+            carving[np.hypot(x, (y - 0.5) * stretch) < 0.25] = 0.0
+        elif motif == "lancet":
+            carving[np.abs(y - 0.5) * stretch < 0.29] = 0.0
+        else:
+            carving[np.abs(y - 0.5) * stretch < 0.15] = 0.0
+        for side in (-1, 1):
+            for height, angle in ((0.19, 0.52), (0.32, -0.5), (0.68, 0.5), (0.81, -0.52)):
+                leaf(side * 0.18, height, side * angle, 0.16, 0.043)
+    centre = 0.5 if shaft else 0.55
+    size = 0.25 if shaft else 0.22
+    if motif == "star":
+        ridge(np.hypot(x, (y - centre) * stretch) - size, 0.019)
+        for ray in range(8):
+            angle = ray * math.pi / 4
+            reach = size * (0.48 if ray % 2 == 0 else 0.36)
+            leaf(reach * math.sin(angle), centre + reach * math.cos(angle) / stretch, angle, reach, 0.045)
+    elif motif == "spray":
+        for ray in range(-2, 3):
+            angle = ray * 0.61
+            reach = size * (0.84 - 0.15 * abs(ray))
+            leaf(reach * math.sin(angle), centre + (reach * math.cos(angle) - size * 0.67) / stretch, angle, reach, 0.05)
+    else:
+        ridge(np.abs(x) - 0.155 * (1.0 - ((y - centre) * stretch / (size * 1.36)) ** 2), 0.021)
+        leaf(0.0, centre, 0.0, size, 0.074)
+    return carving * np.minimum(1.0, curve * 10)
+
+
+def pillar_sheet(gate, finish, zone):
+    if finish.waves:
+        return head_sheet(gate, finish) if zone == BELL else stone_sheet(gate, finish, ())
+    shaft = zone == STEM
+    wide, high = 188, {STEM: 780, BELL: 208, ROOTS: 128}[zone]
+    sheet = stone_sheet(gate, finish, (), 72)
+    field = R.stone(gate, finish, wide, high)
+    for motif in MOTIFS:
+        cut = relief(wide, high, motif, shaft)
+        tone = 0.81 + 0.32 * cut - 0.15 * np.exp(-((cut - 0.14) / 0.13) ** 2)
+        sheet.put(motif, np.minimum(1.0, field * tone[..., None]), R.CUT)
+    return sheet
+
+
+def fluted(levels, zone, rings):
+    start, end = zone
+    for i in range(start + 1, end):
+        rise = (levels[i][1] - levels[start][1]) / (levels[end][1] - levels[start][1])
+        depth = math.sin(math.pi * rise) * (0.11 if zone == BELL else 0.065)
+        for k, (x, y, z) in enumerate(rings[i]):
+            scale = 1.0 + depth * (1 if k % 2 else -0.6)
+            rings[i][k] = (x * scale, y, z * scale)
+
+
+def carved_band(solid, a, b, low, high, facets):
+    sequence = ("spray", "star", "lancet", "spray", "lancet")
+    for k in range(ROUND):
+        panel, offset = divmod(k, facets)
+        kind = sequence[panel % len(sequence)]
+        solid.pictured(*([(u, (points[(k + u) % ROUND], (kind, (offset + u) / facets, up))) for u in (0, 1)] for points, up in ((a, low), (b, high))))
+
+
+def lathe(part, levels, zone):
     solid = C.Solid()
     rings = [turned(half, y) for half, y, _ in levels]
+    carved = "spray" in part.sheet.places
+    if carved:
+        fluted(levels, zone, rings)
+    elif zone != BELL:
+        zone = None
     for i, (a, b) in enumerate(pairwise(rings)):
-        if bell and bell[0] <= i < bell[1]:
-            low, high = ((levels[k][1] - levels[bell[0]][1]) / (levels[bell[1]][1] - levels[bell[0]][1]) for k in (i, i + 1))
+        if zone and zone[0] <= i < zone[1]:
+            low, high = ((levels[k][1] - levels[zone[0]][1]) / (levels[zone[1]][1] - levels[zone[0]][1]) for k in (i, i + 1))
+            if carved:
+                carved_band(solid, a, b, low, high, 4 if zone == STEM else 2)
+                continue
             each = ROUND // 5
             for k in range(ROUND):
                 spots = [(abs((k + u) / each * 2 % 2 - 1.0)) for u in (0, 1)]
@@ -272,15 +366,15 @@ def pillar_foot(part):
     slab.loops(rings, (0.96, 1.0, 1.0))
     capped(slab, rings[0], rings[-1])
     C.laid(part, slab)
-    C.laid(part, lathe(FOOT_ROUND))
+    C.laid(part, lathe(part, FOOT_ROUND, ROOTS))
 
 
 def pillar_shaft(part):
-    C.laid(part, lathe(SHAFT))
+    C.laid(part, lathe(part, SHAFT, STEM))
 
 
 def pillar_head(part):
-    C.laid(part, lathe(HEAD_ROUND, BELL))
+    C.laid(part, lathe(part, HEAD_ROUND, BELL))
     slab = C.Solid()
     rings = [square(half, y) for half, y, _ in ABACUS]
     slab.loops(rings, [tone for _, _, tone in ABACUS])
@@ -297,8 +391,9 @@ def head_sheet(gate, finish):
 PARTS = {"corner": (corner, lambda gate, finish: stone_sheet(gate, finish, ("frieze",))),
          "gate": (lambda part: C.laid(part, doorway()), lambda gate, finish: stone_sheet(gate, finish, ("vine", "bow", "frieze"))),
          "door-leaf": (lambda part: C.laid(part, leaf_solids()), leaf_sheet),
-         "pillar-foot": (pillar_foot, lambda gate, finish: stone_sheet(gate, finish, ())), "pillar-shaft": (pillar_shaft, lambda gate, finish: stone_sheet(gate, finish, ())),
-         "pillar-head": (pillar_head, head_sheet)}
+         "pillar-foot": (pillar_foot, lambda gate, finish: pillar_sheet(gate, finish, ROOTS)),
+         "pillar-shaft": (pillar_shaft, lambda gate, finish: pillar_sheet(gate, finish, STEM)),
+         "pillar-head": (pillar_head, lambda gate, finish: pillar_sheet(gate, finish, BELL))}
 
 
 if __name__ == "__main__":
