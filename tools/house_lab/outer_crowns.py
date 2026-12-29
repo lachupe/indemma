@@ -215,7 +215,7 @@ YARD_WALL_HIGH = 3.9
 YARD_WALL_THICK = 0.5
 YARD_WALL_SINK = 0.4
 MANSION_DEEP = 7.5
-MANSION_LONG = 13.4
+MANSION_LONG = YARD_CELL - YARD_WALL_THICK
 YARD_OPENING = (2.75, 3.4)
 YARD_FOUNTAIN = {"model": "res://assets/props/meshy-ks2/Fountain_White_Carved.glb", "across": 3.2, "deep": 3.2, "tall": 2.6}
 

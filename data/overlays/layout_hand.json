@@ -6328,8 +6328,8 @@
 			"position": {"at": [394.0, -55.0, 0.0], "evidence": "Rocky Plain (7557) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [395.0, -55.0, 0.0]}
 		},
 		"mume:15428556": {
-			"boundaries": {"west": "none"},
-			"note": "MAPEDIT.1505 (the user, 2026-12-20, remove the unnecessary walls on the southern approach): the west side of The North-South Road 11603 is the causeway's edge over the open quay of Tharbad's south-west cell, no wall and no course on it. Undo: drop this line."
+			"boundaries": {"west": "stone"},
+			"note": "MAPEDIT.1598, 2026-12-29. Supersedes MAPEDIT.1505 on the west edge of 11603 only. Keep the quay open below the low parapet. Undo: restore west none and the MAPEDIT.1505 note."
 		},
 		"mume:15432210": {
 			"elevation": 4.9,
