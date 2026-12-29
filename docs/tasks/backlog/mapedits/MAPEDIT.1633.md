@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Give Shadows\u2019 Street, Snake Alley, Black Blood and Sharp Knife a mix of narrow approaches and wider turns inspired by Bree. Keep combat movement, hidden ways, corners, squares and main approaches clear."}
+topic_plan: "self"
+fast_check: "Offline map and geometry checks"
+deep_check: "Inspect whole rooms and approaches after bake"
 ---
 
 # MAPEDIT.1633 — Tharbad — Give side streets varied widths while keeping combat routes open
