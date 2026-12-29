@@ -7,22 +7,21 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2343 — A found secret opening in a cave can stay covered by rock until you walk on
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-29 by the House kit partner by reading (HKP-P4L-1, storage/topics/house-kit-proofread-1229/findings.md); not reported by a player.
+Outcome: the cut of a found secret way is in every cave rock material, also in one that is made after the cut was set. CaveShellDraw.set_secret_cuts() sets only the materials that exist, and CaveSecretDraw.follow() does not see new ones.
+Depends on: none
+Constraints: client only, no bake; an unfound secret stays covered and gives nothing away
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A cave rock material made after set_secret_cuts() carries the current cuts, and drops them when they are cleared.
+- An unfound secret shows no cut.
 
 ## Validation
 
