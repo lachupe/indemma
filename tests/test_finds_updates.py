@@ -198,9 +198,10 @@ class Joined(unittest.TestCase):
         return update(n, "mobs", "innkeeper", {"sources": {"seen": [record]}, **extra}, install=install)
 
     def apply(self, *records, players=()):
-        rows, same, _ = fu.build_rows(list(records), self.root, players=players)
+        named = {"players": players} if players else {}
+        rows, same, _ = fu.build_rows(list(records), self.root, **named)
         results = [{**{k: r[k] for k in ("id", "store", "key", "entry")}, "verdict": "take"} for r in rows]
-        lines, taken = fu.apply_decisions({"results": results}, self.root, True, players=players)
+        lines, taken = fu.apply_decisions({"results": results}, self.root, True, **named)
         return rows, lines, [r["id"] for r in taken]
 
     def keeper(self):
