@@ -27,6 +27,12 @@ class FountainWaterTests(unittest.TestCase):
         ):
             self.assertIsNone(runs.search(said), said)
 
+    def test_statue_fountain_has_one_flow_even_without_a_running_water_phrase(self):
+        looks = json.loads((ROOT / "data/props/rules.json").read_text())["kinds"]["fountain"]["appearances"]
+        pieces = looks["ulmo"]["pieces"]
+        self.assertCountEqual([p["piece"] for p in pieces if "piece" in p], ["fountain_basin", "memorial_ulmo"])
+        self.assertEqual([p for p in pieces if "procedural" in p], [{"procedural": "fountain_water"}])
+
     def test_every_town_fountain_carries_the_water(self):
         rule = json.loads((ROOT / "data/props/rules.json").read_text())["kinds"]["fountain"]
         lists = [rule["pieces"]] + [look["pieces"] for look in rule["appearances"].values() if "pieces" in look]
