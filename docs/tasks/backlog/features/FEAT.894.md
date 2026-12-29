@@ -15,36 +15,20 @@ deep_check: "Compare the avenue and Nordri\u2019s shop against the original mode
 # FEAT.894 — Refine the carved jewel trees of Felak Khazad to match the dwarven hall kit
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user on 29 December 2026 asked “Check out the dwarven stone trees model. Align with dwrven kit, but i BET we need a better looking, better sized and better textured  STONE TRE”.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Refine the existing prop:bm-stone-jewel-tree from FEAT.285 (docs/model-requests.md) for the four avenue sculptures in Felak Khazad 104031. Assess the second use in Nordri’s Treasure Chest 43 separately. The hall reading in FEAT.844 distinguishes these from structural columns. The model path is bmh_stone_jewel_tree in data/props/imported_pieces.json. The two rooms own their heights through explicit placements in data/overlays/readings.json. Preserve sources and the existing lamps. The first look is a private trial.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Render the old and proposed models at the same camera scale with the dwarven pedestal lamp. The new sculpture shows carved stone boughs, recognisable hanging jewels and the stepped and inlaid detailing used in dwarven_hall.gd.
+- Check scale against the four hall stations, piers and lamps. Keep the shop display within the room and avoid obscuring the cases.
+- Produce a cheaper distant mesh with the same bounds and material. Report triangle counts and any unverified in-game effects.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Compare the GLBs and rendered views in storage/stone-tree-felak. Check the placement records at the current main revision.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Review the first visible change with the user before replacing installed files.
