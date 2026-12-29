@@ -66,3 +66,7 @@ It moves the up door of five rooms (108250 2005 8505 6464 118657), none of them 
 - The label hangs out over the drop; the leaf opens over the drop; facts row way.lid would become false.
 - Three pictures (storage/rented/results/fix-1662-door-at-the-climbs-head-1224-1224-202102-2929636/pics, views foot:108250, head:108251, vale:118658): the label shows at the head at 108250, no clear leaf; no door is seen in the other two. They were taken from too far away to judge the leaf.
 To take up again: settle one leaf per way, then 3852 itself, then views close to the climb's head.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: One leaf per way, then 3852.. A fault seen again becomes a new ticket.
