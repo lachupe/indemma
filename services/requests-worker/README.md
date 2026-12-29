@@ -13,6 +13,7 @@ the record format and the limits are in `docs/tasks/backlog/features/FEAT.125.md
 | `migrations/0002_pictures.sql` | FEAT.363: the records' picture column (bytes; the picture itself is in R2) |
 | `migrations/0003_taken_updates.sql` | FEAT.417: the ids of the updates the project has taken |
 | `migrations/0004_picture_ownership.sql` | Apply before deploying this Worker. Each upload has a unique key. D1 records pending cleanup before writing R2, transfers ownership on attachment and queues removal on deletion. Later uploads and done calls collect failed deletions and abandoned writes older than one day. |
+| `migrations/0005_looks.sql` | FEAT.872: the avatar each character is seen with |
 | `wrangler.toml` | Name, D1 binding, limits; the database id is filled in at setup |
 | `test/worker.test.js` | The Worker's rules over a local D1 (`node --test test/*.test.js`, Node 22.5+) |
 | `test/d1_sqlite.js` | That local D1: Node's built-in sqlite, no downloads |
@@ -52,7 +53,7 @@ To try it locally with real wrangler first: put `TOKEN_SECRET=...` and `ADMIN_TO
 ## Record kinds (FEAT.417)
 
 Two kinds: `request` (a map request) and `update` (an entry the player's client learned). An update's payload is
-`{store: "items" | "exits" | "mobs", key, entry}`: `key` a string of 1-512 characters, `entry` a JSON object, the whole
+`{store: "items" | "exits" | "mobs" | "rooms", key, entry}`: `key` a string of 1-512 characters, `entry` a JSON object, the whole
 payload within `MAX_PAYLOAD`. The old kinds `examine`, `look`, `exit` were never posted and are refused. `tools/finds.py pull`
 stores updates like any find; `tools/finds.py updates` reviews them and `apply-updates` merges the taken ones into the data
 (skill indemma-apply-finds). An update's id is its content's (the store, the key and the entry without its day stamps),
@@ -66,6 +67,23 @@ so no update was ever taken (FIX.822).
 Every answer is JSON (`application/json`) of one shape: `{"ok": bool, ...the route's fields, "error"?: "..."}`, `ok`
 true for a 2xx; a throw anywhere is caught at the top and answered `500 {"ok": false, "error": "the server had an
 error"}`, its cause in `npx wrangler tail uploads` (FIX.822, ADR 0223). Only `GET /v1/admin/pictures/<id>` answers bytes.
+
+## Looks (FEAT.872)
+
+The avatar a player chose, for every other player who uses Indemma and joined the data collection program. Each route takes
+the install token.
+
+| Route | What |
+|---|---|
+| `GET /v1/looks` | `{looks: {name: avatar}}`, the newest 3000, without those of blocked installs |
+| `PUT /v1/looks` | `{name, avatar}`: the newest word on a name wins, whichever install says it |
+| `DELETE /v1/looks` | every look this install gave (Opt out) |
+
+`name` is 32 hex characters of the SHA-256 of `indemma-look|` and the character's name in lower case, never the name itself.
+Who already knows a name can check it, so this hides names from a reader of the list and is no secret. The game takes
+the whole list, so the server is never asked about a player somebody met. The list is in the order of the names and holds no time, so nothing in it says when a look was given. Limits: 40
+names per install, `MAX_LOOK_CHANGES_PER_DAY` changes. Anybody can claim any name; `POST /v1/admin/block` takes an
+install's looks out of the list.
 
 ## Pictures (FEAT.363)
 

@@ -20,6 +20,7 @@ const LABEL_VARIATIONS: Dictionary[StringName, StringName] = {
 	&"HudPartial": &"partial",
 	&"HudOff": &"off",
 	&"HudUnknown": &"unknown",
+	&"HudEffectGained": &"effect_gained",
 }
 const BUTTON_VARIATION: StringName = &"HudButton"
 const PRIMARY_VARIATION: StringName = &"WindowPrimary"
@@ -374,6 +375,10 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 	var unticked: ImageTexture = unticked_mark()
 	for item: StringName in [&"unchecked", &"unchecked_disabled"]:
 		theme.set_icon(item, &"CheckBox", unticked)
+		theme.set_icon(item, &"PopupMenu", unticked)
+	var ring: ImageTexture = unpicked_ring()
+	for item: StringName in [&"radio_unchecked", &"radio_unchecked_disabled"]:
+		theme.set_icon(item, &"PopupMenu", ring)
 	theme.set_color(&"checkbox_checked_color", &"CheckBox", _c(tokens, &"good"))
 	theme.set_color(&"checkbox_unchecked_color", &"CheckBox", dim)
 	theme.set_color(&"button_checked_color", &"CheckButton", _c(tokens, &"good"))
@@ -481,6 +486,17 @@ static func unticked_mark() -> ImageTexture:
 		for x: int in range(1, SIDE - 1):
 			if x in [1, SIDE - 2] or y in [1, SIDE - 2]:
 				image.set_pixel(x, y, Color(1, 1, 1, 0.5 if x in [1, SIDE - 2] and y in [1, SIDE - 2] else 1.0))
+	return ImageTexture.create_from_image(image)
+
+static func unpicked_ring() -> ImageTexture:
+	const SIDE: int = 16
+	const RADIUS: float = 6.0
+	var image := Image.create_empty(SIDE, SIDE, false, Image.FORMAT_RGBA8)
+	var middle := Vector2.ONE * (SIDE - 1) * 0.5
+	for y: int in SIDE:
+		for x: int in SIDE:
+			var edge: float = absf(middle.distance_to(Vector2(x, y)) - RADIUS)
+			image.set_pixel(x, y, Color(1, 1, 1, clampf(1.3 - edge, 0.0, 1.0)))
 	return ImageTexture.create_from_image(image)
 
 static func _box(theme: Theme, item: StringName, type: StringName, ground: Color, edge: Color, border: int, radius: int,

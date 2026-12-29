@@ -86,11 +86,11 @@ view to a room by its map id.
 
 In **first person** the mouse looks around. Looking at the way up or down, W takes it. The keypad keeps its compass in
 every view. Hold Ctrl to free the pointer for
-a moment. Escape frees it until you press Escape again. A crosshair marks the middle; a click picks whoever is under it.
+a moment. Escape frees it until you press Escape again. A crosshair marks the middle; a left click examines whoever is under it.
 
 **Drag with the left mouse button** to pan the main view. Middle drag and Shift + left drag also pan.
 Choose **Reset view** on the quick-action bar to follow your character again. You can also use the minimap’s
-View menu or type `#view reset`. Right click opens the room menu, right drag orbits and the wheel zooms.
+View menu or type `#view reset`. A right click away from figures opens the room menu, right drag orbits and the wheel zooms.
 In high view the wheel sets two heights. Turned while you walk or run without pausing, it sets how far out the camera is on the move, for the
 rest of the session. Turned while you stand, it sets the zoom at rest. Reset view puts both back.
 
@@ -106,8 +106,9 @@ the keys still play while it is open.
 
 | Input | Action |
 |---|---|
-| Left click on a figure, or its row on the room card | Select it and open its card. Double click to target it |
-| Right click on a figure | Examine it: the details dialog with its condition, equipment and verbs |
+| Left click on a figure, or its row on the room card | Examine it: the details dialog with its condition, equipment and verbs. The figure is selected, the target stays |
+| Right click on a figure, or its row | Make it your target; nothing is sent |
+| Double click on a figure, or its row | Give it a new random label |
 | Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room, friends too |
 | Ctrl+Tab | Next ally |
 | F11 | Report a bug: say what went wrong and press Enter |
@@ -166,12 +167,15 @@ A secret door's name is used as the [Discovery setting](#discovery-mode) allows.
 
 ## Cards and keepers
 
-The **thing card** stands beside a figure or a thing with what is known of it and its verbs as buttons: Examine,
-Ask, Say, Tell, Follow, Protect, the friend marks for people; Examine and Get for a thing; Look in, Open, Close,
-Unlock, Pick the lock, Lock and Get for a container or a corpse. Ask, Say and Tell put words on the command line and
-send nothing. A keeper's card has his role's verbs first: **Trade** (shop), **Practise** (guild) and **Rent** at
-an inn, which asks the price and then reads **Rent now**. The card closes on Escape, a click elsewhere, the camera
-moving, the room changing or a fight starting. Resting the pointer on a creature shows its hover card.
+The **details dialog** of a figure (a left click) has its verbs as buttons: Ask, Say, Tell, Follow, Protect and the
+friend marks for people. Ask, Say and Tell put words on the command line and send nothing. A keeper's dialog has his
+role's verbs first: **Trade** (shop), **Practise** (guild) and **Rent** at an inn, which asks the price and then reads
+**Rent now**.
+
+The **thing card** stands beside a thing with what is known of it and its verbs as buttons: Examine and Get for a
+thing; Look in, Open, Close, Unlock, Pick the lock, Lock and Get for a container or a corpse. The card closes on
+Escape, a click elsewhere, the camera moving, the room changing or a fight starting. Resting the pointer on a creature
+shows its hover card.
 
 Loot on the ground shows as small pictures: a left click lists everything lying here with Grab all, a right click
 gets that thing. Double click a thing in the room to take it.
@@ -292,7 +296,8 @@ You can send reports only as a member of the **data collection program**. The ga
 To join or opt out later, open **Settings › Profiles & Data › Data collection program…**. Nothing in this list is sent
 unless you are a member.
 
-- While you are a member, the game also sends what it **learns as you play** about items, exits and mobs. These records
+- While you are a member, the game also sends what it **learns as you play** about items, exits, mobs and
+  rooms that differ from the map. These records
   do not carry your character's name.
 - When you join you may say **how to reach you** with questions or feedback: a Discord name, an email address or a MUME
   character name. It is optional. It goes with your reports, only the project sees it, and it is never published. Change or

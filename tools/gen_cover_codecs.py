@@ -128,6 +128,7 @@ def godot_source():
     for name, val in float_consts():
         out.append("const %s: float = %s\n" % (name, fl(val)))
     out.append("const CRACKED_TINT: Array[float] = [%s]\n" % ", ".join(fl(x) for x in cc.CRACKED_TINT))
+    out.append("const LUSH_TINT: Array[float] = [%s]\n" % ", ".join(fl(x) for x in cc.LUSH_TINT))
     out.append("const ACCENT_COUNTS: Dictionary = {%s}\n" % ", ".join(
         '"%s": [%s]' % (k, ", ".join(str(int(x)) for x in v)) for k, v in sorted(cc.ACCENT_COUNTS.items())))
     for name, rows in tables().items():
@@ -228,6 +229,7 @@ def shader_source():
     for name, val in float_consts():
         out.append("const float COVER_%s = %s;\n" % (name, fl(val)))
     out.append("const vec3 COVER_CRACKED_TINT = vec3(%s);\n" % v3(cc.CRACKED_TINT))
+    out.append("const vec3 COVER_LUSH_TINT = vec3(%s);\n" % v3(cc.LUSH_TINT))
     ids = [k for ways in land_drawn.CROP_IDS for k in ways]
     out.append("#ifdef LAND_TONE\nconst int COVER_ROW_WAYS = %d;\nconst int COVER_CROP_IDS[%d] = int[%d](%s);\n#endif\n"
                % (land_drawn.ROW_WAYS, len(ids), len(ids), ", ".join(str(k) for k in ids)))

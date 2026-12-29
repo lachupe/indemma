@@ -70,6 +70,16 @@ func _enter_tree() -> void:
 		follow_doors(doors)
 	if WaySeat.waits(row, face):
 		settle.call_deferred()
+	meet_knob.call_deferred()
+
+func meet_knob() -> void:
+	if _catalogue == null or CaveMouth.knob_of(self, own_face()) == null:
+		return
+	shown = ""
+	refresh()
+
+func own_face() -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(row, "faces"), face)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
@@ -552,6 +562,9 @@ func draw_state(open: bool, found: bool) -> void:
 	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
 	support_kept = keeps_to_own_room(row, face, open, found)
 	show_support(now)
+	var knob := CaveMouth.knob_of(self, own_face())
+	if knob != null:
+		knob.visible = now != COVER
 	if now == shown:
 		if now != LEAF:
 			return
@@ -1120,6 +1133,7 @@ func follow(catalogue: MapCatalogue, doors: Node, discovery: DiscoveryPolicy) ->
 	_catalogue = catalogue
 	_doors = doors
 	_discovery = discovery
+	InsideOnly.face_exit(self, catalogue, own_room(), direction())
 	support_node()
 	if _doors != null and _doors.has_method(&"watch"):
 		_watched = door_keys()
@@ -1611,6 +1625,11 @@ func leaf_node(found: bool = false) -> Node3D:
 	node.set_meta("pivot", side_pivot)
 	node.set_meta("hinge", hinge_of(row) if not hinge_of(row).is_empty() else face)
 	var board: Vector3 = board_of(row, face, _catalogue)
+	var knob := CaveMouth.knob_of(self, own_face())
+	if knob != null:
+		var mouth := CaveMouth.knob_leaf_size(knob)
+		board = Vector3(mouth.x, mouth.y, board.z)
+		node.global_transform = CaveMouth.knob_leaf_place(knob)
 	var lift := TypedRead.dict(leaf, "model").has("lift_frame")
 	if lift:
 		var wall := RoomBuild.side(room_view(), Grid.SIDES.find(direction()))
@@ -1669,6 +1688,8 @@ func leaf_node(found: bool = false) -> Node3D:
 				Transform3D(Basis(), -hinge) * mesh_piece.transform, WayLid.DOOR_SWING)
 	if not kind in SOFT_LEAVES:
 		node.add_child(collider(board, middle))
+	if knob != null:
+		CaveMouth.knob_seat_leaves(node, Vector2(board.x, board.y))
 	return node
 
 func hang_own_gate(node: Node3D, hung: Dictionary) -> void:

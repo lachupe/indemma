@@ -1,6 +1,10 @@
 {
 	"_comment": "Pieces brought in by tools/meshy_kit/install.py; NatureKit.entry_of() reads them beside its PIECES. docs/meshy-kits.md.",
 	"pieces": {
+		"alkarambar_column": {"stand_in": "post", "path": "res://assets/house_parts/alkarambar/column.glb", "width": 1.2, "height": 7.6, "depth": 1.2, "centre": false, "kit": "alkarambar", "item": 1, "what": "Fluted white alabaster shaft with eight spiral ribs cradling the marble capital"},
+		"alkarambar_pedestal": {"stand_in": "block", "path": "res://assets/house_parts/alkarambar/pedestal.glb", "width": 2.2, "height": 1.51, "depth": 2.2, "centre": false, "kit": "alkarambar", "item": 2, "what": "Stepped marble pedestal with the eight-pointed star of the sanctuary"},
+		"alkarambar_inscription": {"stand_in": "panel", "path": "res://assets/house_parts/alkarambar/inscription.glb", "width": 4.0, "height": 0.85, "depth": 0.158, "centre": false, "kit": "alkarambar", "item": 3, "what": "Carved marble band of angular elven marks around a star", "wall_fade": true},
+		"alkarambar_lancet": {"stand_in": "panel", "path": "res://assets/house_parts/alkarambar/lancet.glb", "width": 1.18, "height": 2.68, "depth": 0.28, "centre": false, "kit": "alkarambar", "item": 4, "what": "Narrow western lancet with a pale glazed light above the sill", "wall_fade": true},
 		"tharbad_river_wide_front": {"path": "res://assets/house_parts/tharbad_river/wide-front.glb", "width": 7.96, "depth": 3.0, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 1, "what": "Wide waterfront house façade, dressed-stone foot, shuttered timber upper storey, lean-to roof, two rusted metal sewage outfalls", "gem": {"size": [7.96, 3.0], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
 		"tharbad_river_narrow_front": {"path": "res://assets/house_parts/tharbad_river/narrow-front.glb", "width": 4.6, "depth": 3.0, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 2, "what": "Narrow waterfront house façade with shutters, stone foundation and one rusted metal sewage outfall", "gem": {"size": [4.6, 3.0], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
 		"tharbad_river_bridge_abutment": {"path": "res://assets/house_parts/tharbad_river/bridge-abutment.glb", "width": 5.0, "depth": 1.6, "height": 6.07, "centre": false, "kit": "tharbad-river", "item": 3, "what": "Dressed masonry retaining flank beside the timber bridge piles", "gem": {"size": [5.0, 1.6], "floor": 0.0, "sink": 0.0, "doors": [], "measured": "Actual mesh in metres, origin at river surface; negative foundation foot to riverbed."}},
@@ -6660,6 +6664,7 @@
 			"height": 6.31,
 			"centre": true,
 			"rock": true,
+			"land_rock": true,
 			"kit": "emaceart",
 			"what": "a rugged layered rock ledge (the town pack's flat rock, NatureKit rock_ledge): its long thin lip juts at the back over an undercut belly, for a slab that overhangs a drop"
 		},
@@ -7588,6 +7593,49 @@
 			"item": 8,
 			"what": "an old neglected vine row segment on leaning stakes, wild and tangled",
 			"sink": 0.2
+		},
+		"raspberry": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
+			"thorn_species": "raspberry",
+			"width": 1.22,
+			"depth": 1.14,
+			"height": 1.25,
+			"plant": true,
+			"centre": true,
+			"what": "Tall raspberry canes with nodding crimson fruit. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.25
+		},
+		"gooseberry": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
+			"thorn_species": "gooseberry",
+			"width": 1.55,
+			"depth": 1.41,
+			"height": 0.88,
+			"plant": true,
+			"centre": true,
+			"what": "A spreading thorny gooseberry bush with pale green fruit. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 0.88
+		},
+		"currant": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
+			"thorn_species": "currant",
+			"width": 1.42,
+			"depth": 1.33,
+			"height": 1.12,
+			"plant": true,
+			"centre": true,
+			"what": "A fan of smooth currant stems with dangling strings of red berries. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.12
+		},
+		"blackberry": {
+			"path": "res://assets/props/meshy-lcplants/Bramble_Mound_A.glb",
+			"thorn_species": "blackberry",
+			"width": 2.1098,
+			"depth": 2.1396,
+			"height": 1.05,
+			"plant": true,
+			"centre": true,
+			"what": "Spreading blackberry canes with clusters of ripe fruit. The file supplies fallback foliage when the leaf atlas is unavailable."
 		},
 		"lcplants_bramble_mound_a": {
 			"path": "res://assets/props/meshy-lcplants/Bramble_Mound_A.glb",
@@ -8911,6 +8959,50 @@
 			"kit": "models-1121",
 			"item": 1,
 			"what": "a low dense forest-edge thicket, 3 m long, 1.4 m high: hazel, blackthorn and bramble grown together"
+		},
+		"wood_edge_fir": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_fir",
+			"what": "a tapered fir edge on the dense thicket footprint"
+		},
+		"wood_edge_mixed": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_mixed",
+			"what": "a two-lobed mixed woodland edge on the dense thicket footprint"
+		},
+		"wood_edge_dark": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_dark",
+			"what": "a low dark woodland edge on the dense thicket footprint"
+		},
+		"wood_edge_thorn": {
+			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Dense.glb",
+			"width": 3.8559,
+			"depth": 2.7567,
+			"height": 1.4,
+			"centre": true,
+			"kit": "models-1121",
+			"item": 1,
+			"wood_profile": "wood_thorn",
+			"what": "a ragged thorn wall on the dense thicket footprint"
 		},
 		"m1121_thicket_open": {
 			"path": "res://assets/props/meshy-models-1121/Thicket_Forest_Edge_Open.glb",
@@ -12700,6 +12792,17 @@
 			"item": 1,
 			"what": "an old broad Eriador oak about 15 m tall, crown about 14 m across, a plain square plank platform with a pole rail laid across its lower boughs near half its height, a ladder down; no house, no door, no hole in the trunk"
 		},
+		"hawthorn": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
+			"thorn_species": "hawthorn",
+			"width": 1.8766,
+			"depth": 1.8077,
+			"height": 1.9,
+			"plant": true,
+			"centre": true,
+			"what": "A tall branching thorn bush with ivory blossom. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.9
+		},
 		"tevy_hazel_shrub": {
 			"path": "res://assets/props/tevy-shrubs/Tevy_Hazel_Shrub.glb",
 			"lod": [
@@ -12715,6 +12818,17 @@
 			"item": 1,
 			"what": "multi-stemmed hazel shrub about 4.5 m tall with an open crown of round toothed leaves, catkins and nuts"
 		},
+		"blackthorn": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
+			"thorn_species": "blackthorn",
+			"width": 2.0603,
+			"depth": 2.0988,
+			"height": 1.45,
+			"plant": true,
+			"centre": true,
+			"what": "An angular thorn bush with blue sloes. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.45
+		},
 		"tevy_juniper_shrub": {
 			"path": "res://assets/props/tevy-shrubs/Tevy_Juniper_Shrub.glb",
 			"lod": [
@@ -12729,6 +12843,17 @@
 			"kit": "tevy-shrubs",
 			"item": 2,
 			"what": "dense column of prickly blue-green juniper needles on peeling red-brown stems with blue-black berries"
+		},
+		"wild_rose": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
+			"thorn_species": "wild_rose",
+			"width": 2.0482,
+			"depth": 1.9807,
+			"height": 1.2,
+			"plant": true,
+			"centre": true,
+			"what": "An arching wild rose with pale pink flowers. The file supplies fallback foliage when the leaf atlas is unavailable.",
+			"drawn": 1.2
 		},
 		"tevy_bilberry_bush": {
 			"path": "res://assets/props/tevy-shrubs/Tevy_Bilberry_Bush.glb",
@@ -14769,6 +14894,7 @@
 		"rivendell_carved_alcoves_east": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/carved-alcoves-east.glb", "width": 1.02, "depth": 0.2555, "height": 3.09, "centre": false, "kit": "rivendell-interiors-1226", "item": 6, "what": "Six solemn stone figures, three paired tiers of individual carved lancet alcoves in the east half of the north wall of 111187 A Ledge above the Bruinen"},
 		"rivendell_last_pavilion_ivy": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/pavilion-ivy.glb", "width": 0.9372, "depth": 0.1743, "height": 3.0081, "centre": false, "kit": "rivendell-interiors-1226", "item": 8, "what": "Dense green climbing leaves trained over the existing white stone flanks of the Last Pavilion (104156)"},
 		"rivendell_last_pavilion_rail_ivy": {"stand_in": "panel", "path": "res://assets/house_parts/rivendell_interiors/pavilion-rail-ivy.glb", "width": 4.2686, "depth": 0.1953, "height": 0.7536, "centre": false, "kit": "rivendell-interiors-1226", "item": 9, "what": "Trailing dark green ivy garland hugging the existing carved marble railing of the Last Pavilion (104156)"},
+		"rivendell_river_post": {"stand_in": "post", "path": "res://assets/house_parts/rivendell_interiors/river-post.glb", "width": 0.4341, "depth": 0.4747, "height": 1.4527, "centre": false, "kit": "rivendell-interiors-1226", "item": 11, "what": "White stone balcony post with pierced bud, winding ribs and a live vine along the Bruinen"},
 		"rivendell_white_balcony_bench": {"stand_in": "block", "path": "res://assets/house_parts/rivendell_interiors/white-balcony-bench.glb", "width": 1.75, "depth": 0.495, "height": 0.455, "centre": false, "kit": "rivendell-interiors-1226", "item": 10, "what": "White-painted board seat and carved wooden legs on the Bruinen balcony (111190)"},
 		"vale_bronze_sword_bear": {"stand_in": "post", "path": "res://assets/house_parts/vale_village/bronze-sword-bear.glb", "width": 2.3066, "depth": 1.3314, "height": 3.05, "centre": false, "kit": "vale-interiors-1226", "item": 1, "what": "a ten-foot rearing bronze bear sculpture assembled from swords, shields and armour for Blacksmith’s Home (9552)"},
 		"vale_smith_wall_hooks": {"stand_in": "block", "path": "res://assets/house_parts/vale_village/smith-wall-hooks.glb", "width": 4.4, "depth": 0.355, "height": 1.0, "centre": false, "kit": "vale-interiors-1226", "item": 2, "what": "two neat wall rows with hooks supporting swords, shields and light armour for Blacksmith’s Home (9552)"},
@@ -15410,6 +15536,60 @@
 			"item": 1,
 			"what": "4 m of a low wall of cut stone, 1.2 m high, 0.5 m thick, its coping 0.6 m wide; both ends cut flat so lengths meet"
 		},
+		"house_gate_post": {
+			"path": "res://assets/house_parts/post.glb",
+			"width": 0.5,
+			"depth": 0.5,
+			"height": 4.15,
+			"centre": false,
+			"material": "timber",
+			"kit": "house-parts",
+			"item": 1,
+			"what": "a hewn timber post from the house kit, wearing the house timber material (FEAT.660)"
+		},
+		"grey_havens_gate_post": {
+			"path": "res://assets/house_parts/grey_havens/balustrade-post.glb",
+			"width": 0.4,
+			"depth": 0.4,
+			"height": 1.15,
+			"centre": false,
+			"kit": "grey-havens",
+			"item": 1,
+			"what": "a carved stone post from the Grey Havens kit for elven gate posts (FEAT.660)"
+		},
+		"house_gate_beam_a": {
+			"path": "res://assets/house_parts/beam-a.glb",
+			"width": 2.0,
+			"depth": 0.1,
+			"height": 0.18,
+			"centre": false,
+			"material": "timber",
+			"kit": "house-parts",
+			"item": 2,
+			"what": "a hewn timber gate beam (variant A) from the house kit, wearing the house timber material (FEAT.660)"
+		},
+		"house_gate_beam_b": {
+			"path": "res://assets/house_parts/beam-b.glb",
+			"width": 2.0,
+			"depth": 0.1,
+			"height": 0.18,
+			"centre": false,
+			"material": "timber",
+			"kit": "house-parts",
+			"item": 3,
+			"what": "a hewn timber gate beam (variant B) from the house kit, wearing the house timber material (FEAT.660)"
+		},
+		"house_gate_beam_c": {
+			"path": "res://assets/house_parts/beam-c.glb",
+			"width": 2.0,
+			"depth": 0.1,
+			"height": 0.18,
+			"centre": false,
+			"material": "timber",
+			"kit": "house-parts",
+			"item": 4,
+			"what": "a hewn timber gate beam (variant C) from the house kit, wearing the house timber material (FEAT.660)"
+		},
 		"tharbad_city_wall_a": {
 			"path": "res://assets/house_parts/tharbad/city-wall-a.glb",
 			"width": 4.0,
@@ -15478,11 +15658,12 @@
 			],
 			"width": 10.7,
 			"depth": 16.1308,
-			"height": 3.8753,
+			"height": 4.6182,
+			"whole": {"width": 18.053, "height": 4.8596, "depth": 17.7554},
 			"centre": false,
 			"kit": "small-towns-bree-1225",
 			"item": 1,
-			"what": "Bree hillside miniature from the real town with houses climbing Bree-hill, shaded grass and interior masonry and timber wall. West gatehouse and the outer hedge/dike remain their own game pieces.",
+			"what": "Bree hillside miniature from the real town with houses climbing Bree-hill, shaded grass and interior masonry and timber wall, cart roads through both gates, the stone East Gate with its tower, the humpback bridge over the dike and a green wall round every side. The West gatehouse and the map's own dike remain their own game pieces.",
 			"gem": {
 				"size": [
 					15.0,
@@ -15501,6 +15682,7 @@
 			"width": 10.31,
 			"depth": 11.381,
 			"height": 2.4,
+			"whole": {"width": 10.7874, "height": 2.466, "depth": 17.8811},
 			"centre": false,
 			"kit": "small-towns-fornost-1226",
 			"item": 1,
@@ -15551,13 +15733,14 @@
 				"res://assets/house_parts/small_towns/vale_ingrove_LOD1.glb",
 				"res://assets/house_parts/small_towns/vale_ingrove_LOD2.glb"
 			],
-			"width": 10.7,
-			"depth": 10.7,
+			"width": 15.0,
+			"depth": 15.0,
 			"height": 2.182,
+			"whole": {"width": 24.7687, "height": 2.4007, "depth": 14.6648},
 			"centre": false,
 			"kit": "small-towns-vale-1225",
 			"item": 1,
-			"what": "Ingrove (Vale of Anduin) miniature rendered once from space:homestead-road: 11 buildings spanning 13 roofed cells with an elm watchtower and bear yard inside a closed living thorn wall, rim blended to surrounding land",
+			"what": "Ingrove (Vale of Anduin) miniature rendered once from space:homestead-road: 11 buildings spanning 13 roofed cells with an elm watchtower and bear yard inside a living thorn wall with an open brush gate in the west and a cart lane to the Old Forest Road, standing on the surrounding land",
 			"gem": {
 				"size": [
 					15.0,
@@ -15575,12 +15758,13 @@
 			],
 			"width": 10.7,
 			"depth": 10.7,
-			"height": 6.568,
+			"height": 8.932,
+			"whole": {"width": 13.4496, "height": 9.6029, "depth": 28.4816},
 			"centre": false,
 			"levels_by_side": true,
 			"kit": "small-towns-lorien-1225",
 			"item": 1,
-			"what": "Caras Galadhon (Lorien) miniature rendered once from space:lorien: green hill with a white path inside the city's rounded turf wall and fosse, south white bridge and gate, the city's own silver-barked golden mallorns with their flets, the tallest with the great talan, Celeborn's hall and the winding stair, and lamps",
+			"what": "Caras Galadhon (Lorien) miniature rendered once from space:lorien: green hill with a white path inside the city's rounded turf wall, filling the island in the land's own fosse, a long white bridge from the south gate over that fosse to the road, the city's own silver-barked golden mallorns with their flets, the tallest with the great talan, Celeborn's hall and the winding stair, and lamps",
 			"gem": {
 				"size": [
 					15.0,
@@ -15647,6 +15831,7 @@
 			"depth": 28.878,
 			"height": 8.3,
 			"base": 0.0,
+			"whole": {"width": 24.2851, "height": 8.3, "depth": 40.2865},
 			"centre": false,
 			"kit": "small-towns-havens-1225",
 			"item": 2,
@@ -16037,6 +16222,39 @@
 			"kit": "rivendell-landmarks-1226",
 			"item": 27,
 			"what": "slender pale carved Rivendell stone colonnade pillar supporting the overhanging courtyard gallery for The Courtyard (114373)"
+		},
+		"rivendell_vineyard_cottage_west": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/vineyard-cottage-west.glb",
+			"width": 1.2002,
+			"depth": 2.9071,
+			"height": 4.59,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 28,
+			"what": "Timber west wall and grapevine screening the vineyard cottage entrance"
+		},
+		"rivendell_vineyard_cottage_east": {
+			"stand_in": "post",
+			"path": "res://assets/house_parts/rivendell_landmarks/vineyard-cottage-east.glb",
+			"width": 1.2102,
+			"depth": 2.9071,
+			"height": 4.59,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 29,
+			"what": "East wall with a mullioned window onto the vineyard"
+		},
+		"rivendell_vineyard_cottage_roof": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/rivendell_landmarks/vineyard-cottage-roof.glb",
+			"width": 5.7924,
+			"depth": 4.39,
+			"height": 2.42,
+			"centre": false,
+			"kit": "rivendell-landmarks-1226",
+			"item": 30,
+			"what": "Gabled slate roof and chimney over the recessed cottage doorway"
 		},
 		"tharbad_gloomy_window_lower": {
 			"stand_in": "wall",
@@ -16763,6 +16981,149 @@
 			"kit": "havens-landmarks-1226",
 			"item": 13,
 			"what": "overhead criss-crossing angled ceiling beams and round skylights for Hunter's Guild (1689)"
+		},
+		"havens_auction_balance": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-auction-balance.glb",
+			"width": 0.95752,
+			"depth": 0.473633,
+			"height": 0.670899,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 3,
+			"what": "Oak auction table with beam scales, ledger and cargo"
+		},
+		"havens_fishmongers_catch": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-fish-counter.glb",
+			"width": 0.953614,
+			"depth": 0.336426,
+			"height": 0.353028,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 1,
+			"what": "Fish counter with fresh fish, oysters and crabs"
+		},
+		"havens_silks_and_pegs": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-silks-and-pegs.glb",
+			"width": 0.95752,
+			"depth": 0.356934,
+			"height": 0.712891,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 4,
+			"what": "Silk samples above folded cloth on a carved table"
+		},
+		"havens_clothiers_rail": {
+			"stand_in": "panel",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-clothiers-rail.glb",
+			"width": 0.95752,
+			"depth": 0.353028,
+			"height": 0.603027,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 8,
+			"what": "Oak rail with hooked wool coats"
+		},
+		"havens_clothiers_counter": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-clothiers-counter.glb",
+			"width": 0.951661,
+			"depth": 0.278808,
+			"height": 0.305175,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 9,
+			"what": "Oak shop counter with scissors plaque"
+		},
+		"havens_arcane_inlay": {
+			"stand_in": "panel",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-arcane-inlay.glb",
+			"width": 0.95752,
+			"depth": 0.026855,
+			"height": 0.290039,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 10,
+			"what": "White marble diamond relief"
+		},
+		"havens_armazacs_sorter": {
+			"stand_in": "post",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-armazacs-sorter.glb",
+			"width": 0.276856,
+			"depth": 0.277344,
+			"height": 0.952148,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 11,
+			"what": "Crystal instrument on bronze pedestal"
+		},
+		"havens_redwood_rest": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-redwood-rest.glb",
+			"width": 0.949708,
+			"depth": 0.442871,
+			"height": 0.270019,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 12,
+			"what": "Redwood table with two end benches"
+		},
+		"havens_pipe_gallery": {
+			"stand_in": "panel",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-pipe-cabinet-v2.glb",
+			"width": 0.95752,
+			"depth": 0.237793,
+			"height": 0.624512,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 2,
+			"what": "Walnut cabinet with six smoking pipes and pale tobacco jars"
+		},
+		"havens_velvet_settle": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-velvet-settle.glb",
+			"width": 0.950195,
+			"depth": 0.291504,
+			"height": 0.335937,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 13,
+			"what": "Wine velvet settle with carved wood trim"
+		},
+		"havens_tower_standard": {
+			"stand_in": "panel",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-tower-standard.glb",
+			"width": 0.95752,
+			"depth": 0.060058,
+			"height": 0.92334,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 5,
+			"what": "Red hanging banner with silver eight-point star"
+		},
+		"havens_vaulted_canopy": {
+			"stand_in": "block",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-vaulted-canopy.glb",
+			"width": 0.796875,
+			"depth": 0.813477,
+			"height": 0.954102,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 6,
+			"what": "Blue four-poster bed with gathered curtains"
+		},
+		"havens_remembrance_drapes": {
+			"stand_in": "panel",
+			"path": "res://assets/props/meshy-havens-furnishings/havens-remembrance-drapes.glb",
+			"width": 0.799804,
+			"depth": 0.155762,
+			"height": 0.95166,
+			"centre": true,
+			"kit": "havens-furnishings",
+			"item": 7,
+			"what": "Green draped arched window with leaded panes"
 		},
 		"forlond_osse_uinen_sculpture": {
 			"stand_in": "post",

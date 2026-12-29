@@ -1,7 +1,8 @@
 """What grows in a natural cave, chosen room by room: stalagmites, stalactites, columns, flowstone, rubble and small stones.
 
 The walked part of a room stays free. Nothing stands on a walking line, an aisle beside it or where figures stand; what hangs over them ends
-above a head. Dug and finished rooms grow nothing. Where a way up or down stands is the game's to know (RoomLayout): it leaves out what touches one.
+above a head. Dug and finished rooms grow nothing; natural rock in columns or worn by water grows only what
+its words hang in it. Where a way up or down stands is the game's to know (RoomLayout): it leaves out what touches one.
 A piece: {kind, x, z (the room's frame: east, south of its middle), y (over the room's floor: its foot, or its top if it hangs), yaw, scale, stretch}."""
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from bake.cave_shell import mesh
+from bake.cave_shell import mesh, pits
 from bake.cave_shell.field import segment
 from bake.cave_shell.query import STAND, WAY_HALF
 
@@ -70,6 +71,8 @@ STONE = Kind("stones", "floor", 0.8, 0.25, 0.1, (0.6, 1.2), 1.2, (0, 0, 0))
 RIM = Kind("rim_stones", "floor", 0.8, 0.25, 0.0, (0.5, 1.0), 1.0, (0, 0, 0))
 INDEX = {k.name: i for i, k in enumerate(KINDS + [STONE, RIM])}
 GROWING = ("natural", "collapsed")
+NAMED_ONLY = ("columnar", "water-worn")
+HANGING = ("ceiling", "wall")
 RIM_OUT = 0.3
 RIM_COUNT = 6
 MOUTH_SECTOR = 0.9
@@ -105,7 +108,7 @@ class RoomGrid:
         for o in f.members:
             off = np.minimum(off, np.hypot(self.X - o.centre[0], self.Y - o.centre[1]) - STAND)
         self.model_clearance = model_clearance(mesh.floor_model_boxes(f), self.X, self.Y)
-        self.off = off
+        self.off = np.minimum(off, pits.off(f, self.X, self.Y))
         self.floor = mesh.floor_field(f, self.X, self.Y, -self.depth, mesh.SEED) - r.floor
         base = mesh.heights(f, self.X, self.Y)[1]
         self.roof = mesh.roof_field(f, self.X, self.Y, -self.depth, base, mesh.SEED) - r.floor
@@ -150,23 +153,37 @@ def piece(g, r, k, at, scale, rng):
             "yaw": round(yaw % TAU, 3), "scale": round(scale, 3), "stretch": round(stretch, 3)}
 
 
+def kinds_named(name):
+    families = ("stalactite_", "stalagmite_", "flowstone_") if name == "dripstone" else (name + "_",)
+    return [k for k in KINDS if k.name.startswith(families)]
+
+
+def hanging_kinds(r):
+    return [k for name in r.named_growth for k in kinds_named(name) if k.place in HANGING]
+
+
+def hangs_by_name(r):
+    return r.owner == "natural" and r.form in NAMED_ONLY and bool(hanging_kinds(r))
+
+
 def plan_room(f, r):
     """The pieces of room `r`, the same on every bake."""
-    if r.form not in GROWING or r.wet:
+    if r.wet or not (r.form in GROWING or hangs_by_name(r)):
         return []
     g = RoomGrid(f, r)
     rng = np.random.default_rng(zlib.crc32(("formations:" + r.id).encode()))
     which = size_of(f.place, r)
     label = ("passage", "chamber", "high")[which]
     free = float(((g.depth > 0.4) & (g.off > 0.5)).sum()) * GRID * GRID
-    # A room grown past one cell (tools/cavern_space.py) keeps a one-cell room's density, not its count: every cap times its area in
-    # cells (the user, 2026-11-24: "a few ... then its scale 1/factor * the normal number"), each piece at its normal size.
     area = max(1, round(r.width * r.height))
     count = min(MOST[label] * area, int(free / FREE_PER_PIECE[label] + rng.uniform(0.0, 1.0)))
     if r.named_growth:
         count = min((MOST[label] + NAMED_MORE) * area, max(count + NAMED_MORE * area, NAMED_LEAST * area))
     if r.form == "collapsed":
         weights = np.array([k.fallen for k in KINDS], float)
+    elif r.form in NAMED_ONLY:
+        hanging = hanging_kinds(r)
+        weights = np.array([k.weights[which] if k in hanging else 0.0 for k in KINDS], float)
     else:
         weights = np.array([k.weights[which] * (k.wet if r.tone == "damp" else 1.0) for k in KINDS], float)
     taken, out = [], []
@@ -193,8 +210,7 @@ def plan_room(f, r):
 
     if r.form == "natural":
         for family in r.named_growth:
-            families = ("stalactite_", "stalagmite_", "flowstone_") if family == "dripstone" else (family + "_",)
-            variants = [k for k in KINDS if k.name.startswith(families) and k.name != "stalagmite_broken"]
+            variants = [k for k in kinds_named(family) if k.name != "stalagmite_broken"]
             if not variants:
                 continue
             rng.shuffle(variants)
@@ -210,10 +226,10 @@ def plan_room(f, r):
             k = KINDS[i]
             if place_one(k, float(rng.uniform(k.least[0], k.most))):
                 if k.place in ("column", "wall") or k.name == "stalactite_curtain":
-                    weights[i] *= 0.25     # one such is a feature of the room, three a pattern
+                    weights[i] *= 0.25
                 break
             weights[i] = 0.0
-    for _ in range(STONES[label] * area if free > 12.0 else 0):
+    for _ in range(STONES[label] * area if free > 12.0 and r.form in GROWING else 0):
         place_one(STONE, float(rng.uniform(STONE.least[0], STONE.most)))
     return out
 

@@ -6,6 +6,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley;
 #include "res://src/runtime/houses/shaders/house_cutaway.gdshaderinc"
 
 global uniform float night_glow;
+instance uniform float house_dark = 0.0;
 varying vec3 pane_position;
 
 varying vec4 pane_meta;
@@ -47,7 +48,7 @@ void fragment() {
 	}
 	float lit_flag = pane_meta.r;
 	float warmth = pane_meta.g;
-	float active = night_glow * lit_flag;
+	float active = night_glow * lit_flag * (1.0 - house_dark);
 	float radial = 1.0 - clamp(length((uv - vec2(0.5, 0.62)) * vec2(1.4, 1.25)), 0.0, 1.0);
 	float hearth = mix(0.62, 1.22, smoothstep(0.0, 1.0, radial));
 	vec3 glass_day = srgb_in(vec3(0.07, 0.09, 0.12));

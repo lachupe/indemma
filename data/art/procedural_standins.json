@@ -207,7 +207,7 @@
     "src/runtime/rooms/wall_pieces.gd::build_logs",
     "src/runtime/rooms/wall_pieces.gd::build_courses",
     "src/runtime/rooms/wall_pieces.gd::build_earth",
-    "src/runtime/rooms/wall_pieces.gd::build_cloth",
+    "src/runtime/rooms/wall_pieces.gd::build_cloth", "src/runtime/rooms/wall_pieces.gd::build_cloth_lid",
     "src/runtime/rooms/wall_pieces.gd::build_gate"
    ],
    "shows": "rooms whose wall look has no kit piece (timber, logs, rough stone, earth, cloth)",

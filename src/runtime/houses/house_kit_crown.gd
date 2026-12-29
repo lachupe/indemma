@@ -10,7 +10,7 @@ const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const OUTER_FILES: Array[String] = [OUTER_PATH, "res://data/house_kit/outer/forts.json", "res://data/house_kit/outer/homes.json",
-	"res://data/house_kit/outer/hobbit.json"]
+	"res://data/house_kit/outer/hobbit.json", "res://data/house_kit/outer/rock_homes.json"]
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const HOBBIT_FOLDER: String = "res://data/house_kit/hobbit/"
 const PLAN_FOLDERS: Array[String] = [PLAIN_FOLDER, HOBBIT_FOLDER]
@@ -19,13 +19,14 @@ const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
+const NO_LAMP_META: StringName = &"house_kit_no_lamp"
 const PLAN_FOOT_META: StringName = &"house_kit_plan_foot"
 const TURF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_turf.gdshader")
 const TURF_FALLBACK: Color = Color("6f8a4a")
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const PROUD: float = 0.46
 const OLD: float = 0.55
-const GROUND_PARTS: Array[String] = ["home_foot", "home_foot_corner", "home_wood_stack"]
+const GROUND_PARTS: Array[String] = ["home_foot", "home_foot_corner", "home_wood_stack", "home_fallen_boards"]
 const GROUND_STONE: String = "home_stone"
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
@@ -162,7 +163,8 @@ static func outer_row(key: String) -> Dictionary:
 
 static func portal_plan(space_id: String, way: String = "", whole: bool = true) -> Dictionary:
 	var of_way := outer_row(space_id + "|" + way)
-	return outer_row(space_id) if whole and of_way.is_empty() else of_way
+	var row := outer_row(space_id) if whole and of_way.is_empty() else of_way
+	return {} if TypedRead.flag(row, "legend") else row
 
 
 static func gem_plan(space_id: String) -> Dictionary:
@@ -189,7 +191,7 @@ static func way_ids() -> Array[String]:
 
 
 static func has_space(space_id: String) -> bool:
-	return not outer_row(space_id).is_empty()
+	return not portal_plan(space_id).is_empty()
 
 
 static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:
@@ -400,6 +402,10 @@ static func add_beams(holder: Node3D, label: String, beams: Array[Transform3D], 
 	course.set_meta("opaque_material", material)
 	holder.add_child(course)
 
+static func append_box(tool: SurfaceTool, size: Vector3, xform: Transform3D) -> void:
+	_append_box(tool, size, xform)
+
+
 static func _append_box(tool: SurfaceTool, size: Vector3, xform: Transform3D) -> void:
 	var hx: float = size.x * 0.5
 	var hy: float = size.y * 0.5
@@ -482,6 +488,10 @@ static func _emit_uv_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3,
 	tool.set_normal(n)
 	tool.set_uv(Vector2(1.0, 0.0))
 	tool.add_vertex(c)
+
+
+static func emit_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
+	_emit_quad(tool, a, b, c, d, n)
 
 
 static func _emit_quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3) -> void:
@@ -799,7 +809,8 @@ class Panes:
 
 	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
-		data.append(Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row))
+		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row)
+		data.append(light)
 
 	func node() -> MultiMeshInstance3D:
 		var batch := MultiMesh.new()
@@ -1599,6 +1610,8 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	if not panes.poses.is_empty():
 		icon.add_child(panes.node())
 	_place_props(icon, src)
+	if src.get("lamp", true) == false:
+		icon.set_meta(NO_LAMP_META, true)
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))

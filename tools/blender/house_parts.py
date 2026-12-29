@@ -267,15 +267,40 @@ def door_frame():
     return part
 
 
-def door_leaf(hinge, w=0.6, h=1.3, boards=5, name="door-leaf"):
+def round_hole(a, b, low, high, hole):
+    if not hole:
+        return [(a, b, low, high)]
+    left, right, under, over = hole
+    if b <= left or a >= right:
+        return [(a, b, low, high)]
+    sides = [(a, left, under, over)] if a < left else []
+    sides += [(right, b, under, over)] if b > right else []
+    return [(a, b, low, under), (a, b, over, high), *sides]
+
+
+def window_in(part, hole):
+    left, right, under, over = hole
+    for front, back in ((0.028, 0.046), (-0.046, -0.028)):
+        for low, high in (((left - 0.03, under - 0.03), (right + 0.03, under)), ((left - 0.03, over), (right + 0.03, over + 0.03)),
+                          ((left - 0.03, under), (left, over)), ((right, under), (right + 0.03, over))):
+            part.add(block((*low, front), (*high, back), 0.004, "face"), "body", tone=0.7)
+    part.add(block((left, under, -0.006), (right, over, 0.006)), "accent")
+    x = (left + right) / 2
+    part.add(block((x - 0.006, under, -0.02), (x + 0.006, over, 0.02)), "body", "y", 0.2)
+
+
+def door_leaf(hinge, w=0.6, h=1.3, boards=5, name="door-leaf", hole=None):
     part = Part("%s-%s" % (name, "left" if hinge < 0 else "right"))
     rng = part.rng
     step = 2 * w / boards
     cuts = [-w] + [-w + step * i + rng.uniform(-0.16, 0.16) * step for i in range(1, boards)] + [w]
     for i, (a, b) in enumerate(pairwise(cuts)):
         short = rng.uniform(0, 0.008) * (i > 0)
-        part.add(block((a + 0.002, -h + short, -0.03), (b - 0.002, h - short / 2, 0.03 - rng.uniform(0, 0.005)), 0.01, "long", "y"),
-                 "body", "y", rng.uniform(0.84, 1.0))
+        front, tone = 0.03 - rng.uniform(0, 0.005), rng.uniform(0.84, 1.0)
+        for left, right, low, high in round_hole(a + 0.002, b - 0.002, -h + short, h - short / 2, hole):
+            part.add(block((left, low, -0.03), (right, high, front), min(0.01, (right - left) / 3), "long", "y"), "body", "y", tone)
+    if hole:
+        window_in(part, hole)
     ledge = h - 0.35
     for y in (-ledge, 0.0, ledge):
         part.add(block((-w + 0.04, y - 0.075, -0.062), (w - 0.04, y + 0.075, -0.028), 0.0), "body", tone=0.85)
@@ -495,6 +520,7 @@ PARTS = {
     "door-frame": door_frame,
     "door-leaf-left": lambda: door_leaf(-1),
     "door-leaf-right": lambda: door_leaf(1),
+    "door-leaf-peephole-left": lambda: door_leaf(-1, hole=(-0.08, 0.08, 0.62, 0.8)),
     "door-leaf-ruined-left": lambda: door_leaf_ruined(-1),
     "door-leaf-ruined-right": lambda: door_leaf_ruined(1),
     "door-leaf-wide-left": lambda: door_leaf(-1, 1.3, 1.6, 9, "door-leaf-wide"),

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 
 from bake.edges import plots, plots_beside  # noqa: E402
+from bake.room_rules.room_facts.look import CANVAS, LEATHER  # noqa: E402
 from bake.room_rules.side_records import plot_house  # noqa: E402
 from bake.shared import keys, map_seed, meet, paths  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
@@ -74,7 +75,7 @@ def roofed_rooms(world, rows: dict) -> dict[str, dict]:
             continue
         many, capped = collections.Counter(cluster["rooms"]), dict(zip(cluster["rooms"], cluster["capped"], strict=True))
         for room, count in many.items():
-            if count == 1:
+            if count == 1 and world.rooms.get(str(room), {}).get("wall_look") not in (CANVAS, LEATHER):
                 out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": bool(capped.get(room, False))}
     return out
 
@@ -181,24 +182,36 @@ def place_of(looks: dict, frame: str) -> dict:
 
 
 def looks_for(looks: dict, place: dict) -> dict:
-    own = place.get("ornament")
-    if not own:
+    own = looks["places"][place["ornament_of"]]["ornament"] if "ornament_of" in place else place.get("ornament")
+    said = place.get("dress", {})
+    if own:
+        source = looks["looks"][own["from"]]
+        dress = {**source["dress"], **own["dress"]}
+        dress["arcade"] = {**source["dress"]["arcade"], **own["dress"]["arcade"]}
+        ornament = {"dress": dress, "made_of": source["made_of"], "patina": own["patina"], "trim": own["trim"]}
+        looks = {**looks, "looks": {name: {**look, **ornament} for name, look in looks["looks"].items()}}
+    if not said:
         return looks
-    source = looks["looks"][own["from"]]
-    dress = {**source["dress"], **own["dress"]}
-    dress["arcade"] = {**source["dress"]["arcade"], **own["dress"]["arcade"]}
-    ornament = {"dress": dress, "made_of": source["made_of"], "patina": own["patina"], "trim": own["trim"]}
-    return {**looks, "looks": {name: {**look, **ornament} for name, look in looks["looks"].items()}}
+    return {**looks, "looks": {name: {**look, "dress": {**look["dress"], **said}} if "dress" in look else look for name, look in looks["looks"].items()}}
 
 
-def held_in(world, rows: dict, homes: dict[str, elven_homes.Home], place: dict, names: Names) -> dict[str, dict]:
-    held = {room: said for room, said in roofed_rooms(world, rows).items() if room not in homes and rows.get(room) and rows[room][8] == "roofed" and float(rows[room][6]) == 1.0}
+def buildings_in(world, rows: dict, place: dict, names: Names) -> dict[str, dict]:
+    kept = set(place.get("keep", ()))
+    rooms = roofed_rooms(world, rows)
+    if not kept:
+        return rooms
+    blocks = {said["house"] for room, said in rooms.items() if names.stable.get(room) in kept}
+    return {room: said for room, said in rooms.items() if said["house"] not in blocks}
+
+
+def held_in(buildings: dict, rows: dict, homes: dict[str, elven_homes.Home], place: dict, names: Names) -> dict[str, dict]:
+    held = {room: said for room, said in buildings.items() if room not in homes and rows.get(room) and rows[room][8] == "roofed" and float(rows[room][6]) == 1.0}
     held.update({room: {"look": home.look, "house": room, "capped": False} for room, home in homes.items() if room in rows and not home.open})
     return {room: {**said, "look": names.covering(place, room, said["look"])} for room, said in held.items()}
 
 
-def small_in(world, rows: dict, homes: dict[str, elven_homes.Home]) -> dict[str, dict]:
-    return {room: said for room, said in roofed_rooms(world, rows).items()
+def small_in(buildings: dict, rows: dict, homes: dict[str, elven_homes.Home]) -> dict[str, dict]:
+    return {room: said for room, said in buildings.items()
             if room not in homes and rows.get(room) and rows[room][8] == "roofed" and 0.0 < float(rows[room][6]) < 1.0 and not said["capped"]}
 
 
@@ -251,7 +264,8 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "", homes: 
     names = names or Names()
     place, homes = place_of(looks, frame), homes or {}
     looks = looks_for(looks, place)
-    held, stands = held_in(world, rows, homes, place, names), stands_in(world, rows)
+    buildings = buildings_in(world, rows, place, names)
+    held, stands = held_in(buildings, rows, homes, place, names), stands_in(world, rows)
     coverings = {room: said["look"] for room, said in held.items()}
     coverings.update({room: names.covering(place, room, home.look) for room, home in homes.items() if room in rows and home.open})
     shapes = {look: shape_for(looks, place, look, name) for look in set(coverings.values())}
@@ -287,7 +301,7 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "", homes: 
             beside = {side: at[B.beside(cell, side)] for side in cover.ridge + cover.gutters}
             out[cell.key] = {**bare_roof(frame, rows[cell.key], blocks[cell.key], profile, finish), "beside": beside,
                              "placements": elven_dress.rows_of(cover, profiles[cell.key], finish, inner[cell.key], names.wearer(blocks[cell.key], cell.key, backed_by(cover, mates)))}
-    small = small_in(world, rows, homes)
+    small = small_in(buildings, rows, homes)
     for room in sorted(small, key=int):
         look = names.covering(place, room, small[room]["look"])
         shape = shape_for(looks, place, look, name)
@@ -311,7 +325,7 @@ def shares_in(world, rows: dict, looks: dict, roofs: dict[str, dict], joined: li
     for tops in joined:
         place = place_of(looks, roofs[tops[0]]["frame"])
         local = looks_for(looks, place)
-        held, stands = held_in(world, rows, homes or {}, place, names), stands_in(world, rows)
+        held, stands = held_in(buildings_in(world, rows, place, names), rows, homes or {}, place, names), stands_in(world, rows)
         row, finishes = B.row_of([roof_cell(room, rows[room]) for room in tops]), {held[room]["look"] for room in tops}
         if row is None or len(finishes) != 1:
             raise NoJoin("no ridge along the longer side runs through all of the rooms %s under one covering" % ", ".join(tops))

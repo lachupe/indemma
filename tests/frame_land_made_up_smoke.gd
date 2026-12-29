@@ -165,6 +165,84 @@ func check_step_seam() -> void:
 					var triangle := verts.slice(start, start + 3)
 					check(triangle.has(foot) and triangle.has(foot + Vector3.UP * 2.0) and triangle.has(tip), "The step closes exactly at the shared corner")
 
+const STOOD_BACK: float = 0.3
+const WALL_PLANE: float = 0.12
+
+func beside_doorway(plot: Dictionary) -> PackedVector3Array:
+	var way: Dictionary = {"axis": 1, "plane": 0.0, "from": 1.2, "to": 2.8, "low": 0.0, "high": 2.2}
+	var lines := FrameLand.doorway_lines([plot.merged({"doorways": [way]})], Vector2.ZERO, 2.0)
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var cols := PackedColorArray()
+	FrameLand.open_face(verts, norms, cols, Vector3(-2.0, 0.0, 0.0), Vector3(6.0, 0.0, 0.0), 3.0, NAN, NAN, Vector3.BACK, Color.WHITE,
+		lines.get(Vector2i(1, 0), []))
+	return verts
+
+func upright_at(verts: PackedVector3Array, plane: float, from: float, to: float) -> int:
+	var found: int = 0
+	for k: int in range(0, verts.size(), 3):
+		var flat: bool = absf(verts[k].z - plane) < 0.001 and absf(verts[k + 1].z - plane) < 0.001 and absf(verts[k + 2].z - plane) < 0.001
+		var middle: float = (verts[k].x + verts[k + 1].x + verts[k + 2].x) / 3.0
+		if flat and middle > from and middle < to:
+			found += 1
+	return found
+
+func before_the_wall(verts: PackedVector3Array) -> int:
+	var found: int = 0
+	for k: int in range(0, verts.size(), 3):
+		if absf(verts[k].y - verts[k + 1].y) < 0.001 and absf(verts[k].y - verts[k + 2].y) < 0.001:
+			continue
+		for point: Vector3 in verts.slice(k, k + 3):
+			if point.x > -0.001 and point.x < 4.001 and point.y < 2.199 and point.z > -WALL_PLANE + 0.001:
+				found += 1
+	return found
+
+func returns_reach(verts: PackedVector3Array) -> float:
+	var reach: float = -INF
+	for k: int in range(0, verts.size(), 3):
+		for x: float in [-0.15, 4.15]:
+			if absf(verts[k].x - x) < 0.001 and absf(verts[k + 1].x - x) < 0.001 and absf(verts[k + 2].x - x) < 0.001:
+				reach = maxf(reach, maxf(verts[k].z, maxf(verts[k + 1].z, verts[k + 2].z)))
+	return reach
+
+func across_reach(x: float, line: int) -> float:
+	var way: Dictionary = {"axis": 1, "plane": 0.0, "from": 1.2, "to": 2.8, "low": 0.0, "high": 2.2}
+	var lines := FrameLand.doorway_lines([{"behind": true, "rect": Rect2(0.0, 0.0, 4.0, 4.0), "doorways": [way]}], Vector2.ZERO, 2.0)
+	var reach: float = -INF
+	for ends: Array in [[-2.0, 0.0], [0.0, -2.0]]:
+		var verts := PackedVector3Array()
+		FrameLand.open_face(verts, PackedVector3Array(), PackedColorArray(), Vector3(x, 0.0, ends[0]), Vector3(x, 0.0, ends[1]), 3.0, NAN, NAN,
+			Vector3.RIGHT, Color.WHITE, lines.get(Vector2i(2, line), []))
+		for point: Vector3 in verts:
+			reach = maxf(reach, point.z)
+	return reach
+
+func check_step_beside_doorway() -> void:
+	var walled := beside_doorway({"behind": true, "rect": Rect2(0.0, 0.0, 4.0, 4.0)})
+	check_eq(upright_at(walled, 0.0, 0.0, 1.2) + upright_at(walled, 0.0, 2.8, 4.0), 0, "No step stands on the side of an underground room beside its doorway")
+	check(upright_at(walled, 0.0, 1.2, 2.8) > 0, "Above the doorway the step stays on the side")
+	check(upright_at(walled, -STOOD_BACK, 0.0, 1.2) > 0 and upright_at(walled, -STOOD_BACK, 2.8, 4.0) > 0,
+		"The step beside the doorway stands behind what closes the side")
+	check(upright_at(walled, 0.0, -2.0, 0.0) > 0 and upright_at(walled, 0.0, 4.0, 6.0) > 0, "The step beyond the room's side stays where it was")
+	check_eq(upright_at(walled, -STOOD_BACK, 1.2, 2.8), 0, "The doorway stays open")
+	var floored: int = 0
+	var jambs: int = 0
+	for k: int in range(0, walled.size(), 3):
+		var points := walled.slice(k, k + 3)
+		if absf(points[0].y) < 0.001 and absf(points[1].y) < 0.001 and absf(points[2].y) < 0.001:
+			floored += 1
+		for x: float in [1.2, 2.8]:
+			if absf(points[0].x - x) < 0.001 and absf(points[1].x - x) < 0.001 and absf(points[2].x - x) < 0.001:
+				jambs += 1
+	check(floored > 0, "The floor reaches the step that stands behind the side")
+	check(jambs > 0, "The doorway's jambs close the depth behind the side")
+	check_eq(before_the_wall(walled), 0, "Nothing beside the doorway stands in front of the wall that closes the side")
+	check(not walled.is_empty() and returns_reach(walled) <= -WALL_PLANE + 0.001, "The returns beside the step start behind the wall")
+	check(absf(across_reach(2.0, 1) - (-STOOD_BACK)) < 0.001, "A face across the side ends behind the wall, at the step beside the doorway")
+	check(absf(across_reach(0.0, 0) - (-STOOD_BACK)) < 0.001, "So does one on the room's corner")
+	check(absf(across_reach(6.0, 3) - (0.0)) < 0.001, "A face across the side beyond the room stays where it was")
+	check(upright_at(beside_doorway({}), 0.0, 0.0, 1.2) > 0, "Under the sky the step beside a doorway is the room's side")
+
 func check_plot_datum() -> void:
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "Read a room and adjacent open land")
@@ -240,11 +318,54 @@ func check_open_corners() -> void:
 	heights[3] = 4.6
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "A storey drop retains its vertical face")
+	var slope := PackedByteArray([1, 1, 1, 0])
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0, slope)
+	check(is_nan(corners[4]), "A hillside ends at a separate ledge")
+	slope[3] = 1
+	water[3] = 1
+	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0, slope)
+	check(is_nan(corners[4]), "A steep hillside cannot drag up the river bed")
+	water[3] = 0
 	heights[3] = 1.0
 	FrameLand.under_floors(heights, {"west":0, "north":0, "wide":1, "deep":1}, 2, Vector3i.ZERO,
 		[{"rect": Rect2(0, 0, 8, 8), "floor": 1.0}], kinds)
 	FrameLand.join_soil(corners, heights, kinds, water, 2, 2, 2.0)
 	check(is_nan(corners[4]), "A floor over open land also reserves its ground")
+
+func check_steep_hillside() -> void:
+	var land := FrameLandFile.new()
+	var raw := land_of(1, 1, 8, 0.0, func(column: int, row: int) -> float: return 3.0 * column + row,
+		func(_column: int, _row: int) -> int: return FrameLand.OPEN, false)
+	check(land.from_raw(raw), "Read a steep dry slope")
+	check(land.slope_on(&"f", 0).is_empty(), "Land without a hillside keeps step faces")
+	var entry := land.entry(&"f")
+	entry["slope_offset"] = land.body.size()
+	var slope := PackedByteArray()
+	slope.resize(land.point_count(&"f"))
+	slope.fill(1)
+	land.body.append_array(slope)
+	check_eq(land.slope_on(&"f", -1).count(1), 0, "A lower cut hides even steep hillside points")
+	check_eq(land.slope_on(&"f", 0), slope, "The surface still has its own slope after the cut")
+	entry["trees"] = [[36, "pine", 12.0, 0.5]]
+	var made := FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0)
+	var roots := TypedRead.arr(TypedRead.dict(made, "trees"), "pine")
+	check_eq(roots.size(), 1, "One hillside pine belongs to the drawn surface")
+	if not roots.is_empty():
+		var pose: Transform3D = roots[0]
+		check(pose.origin.is_equal_approx(Vector3(0, 14.0 - ForestBand.SINK, 0)), "The trunk starts at the shared corner on the steep slope")
+		check(is_equal_approx(pose.basis.y.length(), 12.0), "Tree height stays independent of the slope")
+	var cut := FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], -1)
+	check(TypedRead.dict(cut, "trees").is_empty(), "A hidden slope has no floating pines")
+	var ground := TypedRead.arr(made, "ground")
+	var verts: PackedVector3Array = ground[0]
+	var norms: PackedVector3Array = ground[1]
+	var shared := 0
+	for i: int in verts.size():
+		if is_zero_approx(verts[i].x) and is_zero_approx(verts[i].z):
+			shared += 1
+			check(is_equal_approx(verts[i].y, 14.0), "All faces on the steep slope share one corner")
+			check(norms[i].is_equal_approx(Vector3(-6, 4, -2).normalized()), "Lighting follows the steep ground")
+	check_eq(shared, 6, "Four adjacent quads share the point with no vertical fins")
 
 func soil_levels(ground: Array, at: Vector2) -> int:
 	var verts: PackedVector3Array = ground[0]
@@ -563,7 +684,7 @@ func concurrent_caps_and_shells() -> void:
 	check(is_same(plane, land.shell_plane(&"f", 0)), "computing a cap reuses the same shell plane")
 	var answers: Array[Dictionary] = []
 	answers.resize(FrameLandFile.CAPS_MOST * 2)
-	var group: int = FanOut.start(func(i: int) -> void: answers[i] = land.shell_plane(&"f", i), answers.size(), "shell planes")
+	var group: int = Workers.start_fan_out(func(i: int) -> void: answers[i] = land.shell_plane(&"f", i), answers.size(), "shell planes")
 	for i: int in answers.size():
 		land.cap_of(&"f", i)
 	FanOut.wait(group)
@@ -607,6 +728,7 @@ func run() -> void:
 	check_dry_profile()
 	check_socket()
 	check_open_corners()
+	check_steep_hillside()
 	check_cliff_along_slope()
 	check_bank_beside_water()
 	check_wall_foot_beside_water()
@@ -616,6 +738,7 @@ func run() -> void:
 	check_plot_datum()
 	check_dry_shore()
 	check_step_seam()
+	check_step_beside_doorway()
 	check_dry_dike()
 	check_over_dike()
 	check_cut_into_hill()

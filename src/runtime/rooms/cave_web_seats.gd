@@ -358,7 +358,7 @@ func launch(field: CaveRoomField, store: TileStore, layout: MapLayout, id: Strin
 	_desk = desk
 	_reap(desk)
 	_gather(layout, id)
-	group = FanOut.start(_run, 1, "web seats")
+	group = Workers.start_fan_out(_run, 1, "web seats")
 	if group >= 0:
 		desk.running.append(self)
 
@@ -384,7 +384,10 @@ func _gather(layout: MapLayout, id: String) -> void:
 	var tiles: Dictionary = TypedRead.dict(storeys, str(cell.z))
 	var ways: Dictionary = TypedRead.dict(TypedRead.dict_of(_store.frames[frame]), "secrets")
 	for way: String in ways:
-		_openings.append(_opening(TypedRead.arr(TypedRead.dict(ways, way), "rect")))
+		var row: Dictionary = TypedRead.dict(ways, way)
+		if row.has("ways") or int(row["storey"]) != cell.z:
+			continue
+		_openings.append(_opening(TypedRead.arr(row, "rect")))
 	for tx: int in range(ceili(_low.x / _store.tile) - 1, floori(_high.x / _store.tile) + 1):
 		for tz: int in range(ceili(_low.y / _store.tile) - 1, floori(_high.y / _store.tile) + 1):
 			var key: String = "%d,%d" % [tx, tz]

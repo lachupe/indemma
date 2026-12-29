@@ -59,6 +59,8 @@ const GATE_MODULES: Dictionary[String, Vector3] = {
 	"finish_blue_board": Vector3(4.2, 4.15, 1.28),
 	"finish_yellow_board": Vector3(4.2, 4.15, 1.28),
 	"finish_green_board": Vector3(4.2, 4.15, 1.28),
+	"finish_pale_wood": Vector3(4.2, 4.15, 1.28),
+	"finish_pale_wood_blind": Vector3(4.2, 4.15, 1.28),
 	"finish_hedge_board": Vector3(4.2, 4.15, 1.28),
 	"finish_ochre_board": Vector3(4.2, 4.15, 1.28),
 	"finish_grimy_board": Vector3(4.2, 4.15, 1.28),
@@ -75,6 +77,8 @@ const GATE_MODULES: Dictionary[String, Vector3] = {
 	"finish_oak_panel": Vector3(4.2, 4.15, 1.28),
 	"finish_rust_tube": Vector3(4.2, 4.15, 1.34),
 	"finish_mould": Vector3(4.2, 4.15, 1.214),
+	"finish_smooth_rock": Vector3(4.2, 4.15, 1.178),
+	"finish_black_rock": Vector3(4.2, 4.15, 1.178),
 	"finish_old_brick": Vector3(4.2, 4.145, 1.296),
 	"finish_mossy_brick": Vector3(4.2, 4.145, 1.33),
 }
@@ -458,6 +462,9 @@ func check_even_fronts() -> void:
 	for kit: String in ["rivendell_house", "rivendell_panel", "havens_house"]:
 		for piece: String in ["wall", "wall_half", "wall_detail", "gate", "corner"]:
 			var facts: Dictionary = {"path": WallKits.path_of(kit, piece), "own": [1.0, 1.0, 1.0]}
+			var material := drawer.material_of(CaveKit.mesh(piece, "worked", kit), kit + piece, [], 0, facts)
+			var ashlar: bool = material.get_shader_parameter("detail_kind") == Palette.DETAIL_ASHLAR
+			check(ashlar == (kit == "rivendell_house" and piece.begins_with("wall")), "%s %s has the right stone finish" % [kit, piece])
 			var tints: Array = range(Palette.WALL_SHADES.size()).map(func(shade: int) -> Variant:
 				return drawer.material_of(CaveKit.mesh(piece, "worked", kit), kit + piece, [], shade, facts).get_shader_parameter("tint"))
 			check(tints[0] != null and tints.all(func(tint: Variant) -> bool: return tint == tints[0]), "%s's %s has one tone in every shade: %s" % [kit, piece, tints])
@@ -624,8 +631,10 @@ func check_lookup() -> void:
 				var varied_box: AABB = varied.get_aabb()
 				match piece:
 					"wall_detail":
+						var plain_wall: bool = WallKits.kits().keys().any(func(other: String) -> bool: return str(WallKits.row(other)["files"]["wall"]) == str(file))
+						var reach: float = -deep if plain_wall else -0.99
 						check(absf(varied_box.size.x - 4.0) < 0.05 and absf(varied_box.size.y - 4.15) < 0.05 and absf(varied_box.end.z) < 0.02
-							and varied_box.position.z <= -0.99 and varied_box.position.z > (-2.2 if family == "natural" else -1.85),
+							and varied_box.position.z <= reach and varied_box.position.z > (-2.2 if family == "natural" else -1.85),
 							"%s is a wall's module, its relief no deeper than 1.8: %s" % [file, varied_box])
 					"gate":
 						# Its back face where the doorway's is (0.7 behind the boundary); or, where things stand out of both

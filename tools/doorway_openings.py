@@ -10,7 +10,8 @@ triangles are laid flat on its face (x across, y up) and the cells no triangle c
 the doorway is the open run round the middle in each row from the foot up, for as long as the run stays inside the piece (a run that
 reaches its edge went round the piece, not through it). `width` the narrowest run over the lower half (the jambs a leaf stands between),
 `height` the top of the last such row (the crown, or the lintel's foot), `shape` "arch" where the run near the top has closed in to less
-than ARCH_SHARE of the width (a leaf there must be arched or tucked into the crown), else "square". A piece open to its top (no lintel: a
+than ARCH_SHARE of the width (a leaf there must be arched or tucked into the crown), else "square"; "stepped" where a piece named in
+data/props/wall_kits.json `stepped_heads` closes in by corbels, behind which a square leaf stands (FIX.2213). A piece open to its top (no lintel: a
 ruin's broken gate) is "open", its height the piece's. `depth` is the throat's through the wall: the run of depth over which rays cast
 across the opening's lower half find the jambs no wider apart than `width` (THROAT_SLACK), taken both ways from the side line the piece is laid on to the nearer end of it; a leaf
 hangs half of it in from a face, so it stands between its jambs and never in a carved splay or reveal in front of them (FIX.794, Kizdin).
@@ -343,6 +344,7 @@ def leaves(root=HERE):
 
 def table(root=HERE):
     out = {}
+    stepped = set(wall_kits.part("stepped_heads")["files"])
     for pattern in patterns():
         for path in sorted(glob.glob(os.path.join(root, "assets", pattern))):
             name = os.path.relpath(path, os.path.join(root, "assets"))[:-4]
@@ -352,6 +354,8 @@ def table(root=HERE):
             twin = path.replace("/gate.glb", "/gate-open.glb")
             if not got and twin != path and os.path.exists(twin):
                 got = measure(twin)
+            if got and got["shape"] == "arch" and name in stepped:
+                got["shape"] = "stepped"
             if got:
                 out[name] = got
     return out

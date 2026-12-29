@@ -62,15 +62,18 @@ static func below_shown(layout: MapLayout, frame: StringName) -> bool:
 
 static func hill_storey(layout: MapLayout, id: String) -> int:
 	var storey: int = layout.storey_of(id)
+	return maxi(storey, int(standing_hill(layout, id).get("storey", storey)))
+
+static func standing_hill(layout: MapLayout, id: String) -> Dictionary:
 	var entry: Dictionary = TypedRead.dict_of(layout.space(layout.frame_of(id)).get("entry", {}))
 	var hill: Dictionary = TypedRead.dict_of(entry.get("hillside", {}))
 	if hill.is_empty():
-		return storey
+		return {}
 	var standing: Array = TypedRead.arr_of(hill.get("rooms", [])) + TypedRead.dict_of(hill.get("ramps", {})).keys()
 	for key: String in RoomKey.every_key(layout.catalogue(), id):
 		if key in standing:
-			return maxi(storey, int(hill.get("storey", storey)))
-	return storey
+			return hill
+	return {}
 
 static func open_above(layout: MapLayout, id: String) -> bool:
 	var frame: StringName = layout.frame_of(id)
@@ -91,9 +94,13 @@ static func open_above(layout: MapLayout, id: String) -> bool:
 static func shaft_cells(layout: MapLayout, frame: StringName, storey: int) -> Array[Vector2i]:
 	if not below_shown(layout, frame):
 		return []
-	var catalogue: MapCatalogue = layout.catalogue()
 	var falls: Dictionary[String, Array] = {}
 	var floors: Dictionary[Vector3i, bool] = {}
+	falls_and_floors(layout, frame, falls, floors)
+	return open_columns(falls.values(), floors, storey)
+
+static func falls_and_floors(layout: MapLayout, frame: StringName, falls: Dictionary[String, Array], floors: Dictionary[Vector3i, bool]) -> void:
+	var catalogue: MapCatalogue = layout.catalogue()
 	var index: Dictionary = layout.index_of(frame)
 	for cell: Vector3i in index:
 		for other: Variant in index[cell]:
@@ -102,7 +109,24 @@ static func shaft_cells(layout: MapLayout, frame: StringName, storey: int) -> Ar
 				floors[cell] = true
 			elif BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND:
 				falls[id] = layout.cells_under(id)
-	return open_columns(falls.values(), floors, storey)
+
+static func floor_height(layout: MapLayout, frame: StringName, cell: Vector3i) -> float:
+	var lowest: float = INF
+	for other: Variant in layout.rooms_at(frame, cell):
+		if not layout.deathtrap(str(other)):
+			lowest = minf(lowest, layout.ground.stand_height(str(other)))
+	return lowest
+
+static func shaft_side_top(layout: MapLayout, frame: StringName, beside: Vector2i, end: Vector2) -> float:
+	var highest: float = -INF
+	var falling: bool = false
+	for storey: int in range(lowest_storey(layout, frame), highest_storey(layout, frame) + 1):
+		var cell := Vector3i(beside.x, beside.y, storey)
+		falling = falling or layout.rooms_at(frame, cell).any(func(other: Variant) -> bool: return layout.deathtrap(str(other)))
+		var height: float = floor_height(layout, frame, cell)
+		if height < end.x:
+			highest = maxf(highest, height)
+	return highest if falling and highest > end.y else end.x
 
 static func open_columns(falls: Array, floors: Dictionary[Vector3i, bool], storey: int) -> Array[Vector2i]:
 	var open: Dictionary[Vector2i, bool] = {}

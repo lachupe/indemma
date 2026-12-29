@@ -2,7 +2,7 @@
 //   node --test test/*.test.js
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { MAX_BATCH, MAX_PICTURE } from "../src/index.js";
+import worker, { MAX_BATCH, MAX_LOOKS, MAX_PICTURE } from "../src/index.js";
 import { LocalD1 } from "./d1_sqlite.js";
 import { MemoryR2 } from "./r2_memory.js";
 
@@ -88,14 +88,14 @@ test("an update needs a known store, a key of 1-512 characters and an object ent
   const env = freshEnv();
   const token = await register(env);
   const bad = (payload) => ({ ...update("x"), payload });
-  const good = update("fine");
-  const records = [bad({ store: "rooms", key: "k", entry: {} }), bad({ store: "items", key: "", entry: {} }),
+  const good = { ...update("fine"), payload: { store: "rooms", key: "mume:1", entry: { name: "A Burnt Yard" } } };
+  const records = [bad({ store: "places", key: "k", entry: {} }), bad({ store: "items", key: "", entry: {} }),
     bad({ store: "items", key: "k".repeat(513), entry: {} }), bad({ store: "exits", key: "mume:1", entry: [] }),
     bad({ store: "exits", key: "mume:1" }), { ...update("x"), kind: "examine" }, good];
   const result = await call(env, "POST", "/v1/records", { body: { records }, token });
   assert.deepEqual(result.body.accepted, [good.id]);
   assert.deepEqual(result.body.rejected.map((r) => r.reason), [
-    "an update's store must be items, exits or mobs", "an update's key must be a string of 1-512 characters",
+    "an update's store must be items, exits, mobs or rooms", "an update's key must be a string of 1-512 characters",
     "an update's key must be a string of 1-512 characters", "an update's entry must be an object",
     "an update's entry must be an object", "unknown kind"]);
 });
@@ -492,4 +492,56 @@ test("administrator credentials use fixed-width comparisons for all supplied len
     if (original) Object.defineProperty(crypto.subtle, "timingSafeEqual", original);
     else delete crypto.subtle.timingSafeEqual;
   }
+});
+
+const LOOK = "ab".repeat(16);
+const putLook = (env, token, name, avatar) => call(env, "PUT", "/v1/looks", { body: { name, avatar }, token });
+const looksOf = async (env, token) => (await call(env, "GET", "/v1/looks", { token })).body.looks;
+
+test("a look is seen by every install, the newest word wins, and leaving takes only one's own away", async () => {
+  const env = freshEnv();
+  const mine = await register(env);
+  const other = await register(env, "10.0.0.2");
+  assert.equal((await putLook(env, mine, LOOK, "dwarf--warrior--male--01")).status, 200);
+  assert.deepEqual(await looksOf(env, other), { [LOOK]: "dwarf--warrior--male--01" });
+  assert.equal((await putLook(env, other, LOOK, "elf--cleric--male--01")).status, 200);
+  assert.equal((await putLook(env, mine, "cd".repeat(16), "dwarf--warrior--male--01")).status, 200);
+  assert.deepEqual(await looksOf(env, mine), { [LOOK]: "elf--cleric--male--01", ["cd".repeat(16)]: "dwarf--warrior--male--01" });
+  assert.equal((await call(env, "DELETE", "/v1/looks", { token: mine })).body.deleted, 1);
+  assert.deepEqual(await looksOf(env, mine), { [LOOK]: "elf--cleric--male--01" });
+});
+
+test("the list is in the order of the names and a full one fits what the game reads", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  for (const name of ["ff", "00", "88"]) await putLook(env, token, name.repeat(16), "elf--01");
+  assert.deepEqual(Object.keys(await looksOf(env, token)), ["00", "88", "ff"].map((name) => name.repeat(16)));
+  const longest = "a".repeat(40);
+  assert.equal((await putLook(env, token, LOOK, longest + "a")).status, 400);
+  assert.equal((await putLook(env, token, LOOK, longest)).status, 200);
+  const full = Object.fromEntries(Array.from({ length: MAX_LOOKS }, (_, at) => [at.toString(16).padStart(32, "0"), longest]));
+  assert.ok(JSON.stringify({ ok: true, looks: full }).length < 256 * 1024);
+});
+
+test("looks need an install, a scrambled name and an avatar's id, and a blocked install's are not shown", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  for (const method of ["GET", "PUT", "DELETE"])
+    assert.equal((await call(env, method, "/v1/looks", { body: method === "PUT" ? { name: LOOK, avatar: "elf--01" } : undefined })).status, 401);
+  for (const [name, avatar] of [["Idwar", "elf--01"], [LOOK, "../../x"], [LOOK, ""], [LOOK, 7], [[LOOK], "elf--01"], [undefined, undefined]])
+    assert.equal((await putLook(env, token, name, avatar)).status, 400);
+  await putLook(env, token, LOOK, "elf--01");
+  await call(env, "POST", "/v1/admin/block", { body: { install_id: token.split(".")[0] }, token: "admin" });
+  assert.deepEqual(await looksOf(env, await register(env, "10.0.0.3")), {});
+});
+
+test("an install gives a limited number of looks a day and in all", async () => {
+  const env = freshEnv({ MAX_LOOK_CHANGES_PER_DAY: "3" });
+  const token = await register(env);
+  for (const status of [200, 200, 200, 429]) assert.equal((await putLook(env, token, LOOK, "elf--01")).status, status);
+  const wide = freshEnv();
+  const many = await register(wide);
+  for (let at = 0; at < 40; at++) assert.equal((await putLook(wide, many, at.toString(16).padStart(32, "0"), "elf--01")).status, 200);
+  assert.equal((await putLook(wide, many, LOOK, "elf--01")).status, 413);
+  assert.equal((await putLook(wide, many, "0".repeat(32), "elf--02")).status, 200);
 });

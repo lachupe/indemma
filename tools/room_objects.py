@@ -21,7 +21,7 @@ import re
 import sys
 
 PACK = 25
-MODEL = 'claude-sonnet-5-5'
+MODEL = 'claude-sonnet-5-6'
 CLASSES = ('mob', 'item', 'fixture', 'feature', 'unclear')
 
 SYSTEM = """You sort lines of room descriptions of MUME, a text MUD in Tolkien's Middle-earth (set before The Hobbit), for a 3D client.

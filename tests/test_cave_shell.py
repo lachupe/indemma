@@ -1361,6 +1361,53 @@ class Rules(unittest.TestCase):
         [(_key, _row, raw)] = secrets.patches(p, 0, main=main)
         self.assertTrue(set(packing.unpack_tile(raw)) & {packing.BATCHES.get(name) for name in ENDS}, "found, its patch ends in the dark")
 
+    def test_a_one_way_exit_out_of_the_frame_is_a_way_out(self):
+        """An exit with no way back has no `b`: its edge names the far room in `far` (the well's bottom 17874, the pine forest's cave 20680)."""
+        from bake.side_pieces import shell_rock
+        cave = room(1, 10, 10)
+        edge = dict(way_edge("1", "west", "99"), b=None, dir_b=None, exit_b=False, far="99")
+        self.assertEqual(shell_rock.frame_ways_out(frame_row(cave), [edge]), [("1", "west")])
+        self.assertEqual(shell_rock.frame_ways_out(frame_row(cave), [dict(edge, kind="closed")]), [])
+
+    def test_a_cave_opens_onto_land_of_its_frame_that_stands_elsewhere(self):
+        """A cave's way to open land of its own frame that is not across the side (112397 east, 100838 east) ends in a mouth onto the outside cell."""
+        from bake.side_pieces import shell_rock
+        for name, far_at, storey, sky, out in (("away", (13, 12), 0, "open", True), ("over the side", (11, 10), 1, "open", True),
+                                               ("across", (11, 10), 0, "open", False), ("away under rock", (13, 12), 0, "underground", False)):
+            with self.subTest(name):
+                cave, land = room(1, 10, 10), room(2, *far_at, owner="built", sky=sky)
+                land.storey = storey
+                p = place([cave, land])
+                p.stubs.append(("1", R.STEP["east"], "open", "2"))
+                rows = dict(frame_row(cave), **frame_row(land))
+                rows["2"][8] = sky
+                edges = [way_edge("1", "east", "2")]
+                self.assertEqual(shell_rock.frame_ways_out(rows, edges), [("1", "east")] if out else [])
+                R.stand_outside(p, rows, edges)
+                beside = name == "across"
+                self.assertEqual(R.end_of(p, "1", "2", R.STEP["east"]), R.OPEN_END if out or beside else R.OUT_END)
+                met = R.across(p, "1", "2", R.STEP["east"])
+                self.assertEqual(met.id, "1:east" if out else "2")
+                if not out:
+                    continue
+                parts = mesh.build(StoreyField(p, 0))
+                (cx, cy), reach = cave.centre, cave.half[0] + 2.0
+                for part in ("walls", "walls_high", "end", "end_high", "rim", "cap"):
+                    if part in parts:
+                        v, _n, tri = parts[part]
+                        self.assertFalse(segment_hits((cx, 1.2, -cy), (cx + reach, 1.2, -cy), v, tri).any(), part + " closes the way out")
+
+    def test_a_cave_opens_onto_no_water_its_frame_holds_over_it(self):
+        from bake.side_pieces import shell_rock
+        cave, wet = room(1, 10, 10), room(2, 13, 12, owner="built", sky="open")
+        wet.terrain = "UNDERWATER"
+        self.assertEqual(shell_rock.frame_ways_out(dict(frame_row(cave), **frame_row(wet)), [way_edge("1", "east", "2")]), [])
+
+    def test_an_open_room_of_a_frame_gains_no_way_out_to_its_own_land(self):
+        from bake.side_pieces import shell_rock
+        here, there = room(1, 10, 10, owner="built", sky="open"), room(2, 13, 12, owner="built", sky="open")
+        self.assertEqual(shell_rock.frame_ways_out(dict(frame_row(here), **frame_row(there)), [way_edge("1", "east", "2")]), [])
+
     def test_an_outside_cell_never_overlaps_a_frame_room(self):
         from bake.side_pieces import shell_rock
         rng = np.random.default_rng(7)
@@ -1418,6 +1465,40 @@ class Rules(unittest.TestCase):
         fallen = room(1, 10, 10, wear="collapsed", named_growth=names)
         pieces = formations.plan_room(StoreyField(place([fallen]), 0), fallen)
         self.assertLessEqual({p["kind"] for p in pieces}, {"rubble", "stalagmite_broken", "stones"})
+
+    def test_named_stalactites_hang_in_every_natural_rock(self):
+        kinds = {k.name: k for k in formations.KINDS}
+        names = R.growth_of_text("Large stalactites hang over a single stalagmite.")
+        for shape in ({"rock": "basalt"}, {"wear": "water-worn"}):
+            for seed in range(12):
+                with self.subTest(shape=shape, seed=seed):
+                    named, bare = room(seed, 10, 10, named_growth=names, **shape), room(seed, 10, 10, **shape)
+                    self.assertIn(named.form, formations.NAMED_ONLY)
+                    f = StoreyField(place([named]), 0)
+                    pieces = formations.plan_room(f, named)
+                    self.assertGreaterEqual(len(pieces), 3)
+                    self.assertEqual({p["kind"].split("_")[0] for p in pieces}, {"stalactite"})
+                    cx, cy = named.centre
+                    for one in pieces:
+                        x, y = np.array([cx + one["x"]]), np.array([cy - one["z"]])
+                        tip = one["y"] - kinds[one["kind"]].size * one["scale"]
+                        if np.hypot(one["x"], one["z"]) < STAND:
+                            self.assertGreaterEqual(tip, formations.HEAD - 0.2)
+                        self.assertGreater(-float(f(x, y)[0]), 0.0)
+                    self.assertEqual(formations.plan_room(StoreyField(place([bare]), 0), bare), [])
+        dug = room(1, 10, 10, named_growth=names, rock="basalt", owner="rough")
+        self.assertEqual(dug.form, "columnar")
+        self.assertEqual(formations.plan_room(StoreyField(place([dug]), 0), dug), [])
+        for shape in ({"rock": "basalt"}, {"wear": "water-worn"}):
+            with self.subTest(shape=shape):
+                standing = room(1, 10, 10, named_growth=R.growth_of_text("A single stalagmite stands here."), **shape)
+                self.assertEqual(formations.plan_room(StoreyField(place([standing]), 0), standing), [])
+                drip = room(1, 10, 10, named_growth=R.growth_of_text("Dripstone covers the walls."), **shape)
+                grown = {p["kind"].split("_")[0] for p in formations.plan_room(StoreyField(place([drip]), 0), drip)}
+                self.assertTrue(grown and grown <= {"stalactite", "flowstone"})
+                flooded = room(1, 10, 10, named_growth=names, **shape)
+                flooded.terrain = "WATER"
+                self.assertEqual(formations.plan_room(StoreyField(place([flooded]), 0), flooded), [])
 
     def test_formations_leave_the_walked_part_free_and_end_above_a_head(self):
         p = place([room(1, 10, 10)])
@@ -1482,7 +1563,7 @@ class Rules(unittest.TestCase):
                     if other != "9":
                         continue
                     f, box, far, _meets = secrets.field_of(p, "1", R.STEP["south"], other)     # the rock's top: the cap, not the rim of the way's walls
-                    v = secrets.crop(mesh.build(f), box, far)["cap"][0]
+                    v = secrets.crop(mesh.build(f), box, (far,))["cap"][0]
                     end = box[far]
                     mine = v[np.abs(-v[:, 2] - end) < 1.0]
                     w = built["cap"][0]

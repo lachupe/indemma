@@ -64,6 +64,11 @@ class ExportFilters(unittest.TestCase):
                     missing.append(f"{name}: {path}")
         self.assertEqual(missing, [], "add a pattern to the preset's include_filter in export_presets.cfg")
 
+    def test_no_named_data_file_sits_where_the_export_never_looks(self):
+        hidden = [path for path in shipped_data_files()
+                  if any((folder / ".gdignore").is_file() for folder in (ROOT / path).parents if folder.is_relative_to(ROOT))]
+        self.assertEqual(hidden, [], "a folder with a .gdignore is skipped by every export, whatever its filters say")
+
     def test_every_twinned_json_is_left_out_of_the_release_and_of_every_game_preset(self):
         never = json.loads((ROOT / "tools/release/packs.json").read_text(encoding="utf-8"))["never"]
         self.assertGreaterEqual(sum("data/world/world.json" in exclude for _, _, exclude in presets()), 3)

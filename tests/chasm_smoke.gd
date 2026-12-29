@@ -180,7 +180,17 @@ func run() -> void:
 		lid += rock_over(frame, layout.storey_of("60816"), layout.rect_of(id))
 	check(lid == 0, "The rock round the first turn's storey leaves the shaft's falls open: %d points over them" % lid)
 
-	# From the floor, through the eyes.
+	await go("60190")
+	var below_rim: Array[PackedVector3Array] = triangles()
+	var ice: float = place("60220").y
+	var ends: Dictionary[Vector2i, Vector2] = ShaftBottom.shaft_ends(layout, frame)
+	check(ends.size() == 3, "Three cells of the shaft have no room under them: %s" % ends)
+	for cell: Vector2i in ends:
+		var over: Vector3 = ChimneyShaft.in_window(Vector2(cell), 0.0, window.origin)
+		check(not blocked(below_rim, Vector3(over.x, place("60842").y - 1.0, over.z), Vector3(over.x, ice + 1.0, over.z)),
+			"From the rim the shaft is open over %s" % cell)
+		check(blocked(below_rim, Vector3(over.x, ice + 1.0, over.z), Vector3(over.x, ice - 1.0, over.z)), "and ends on the ice at %.1f" % ice)
+
 	await go("60221")
 	app.camera_controller.set_first_person(true)
 	await settle_scene()

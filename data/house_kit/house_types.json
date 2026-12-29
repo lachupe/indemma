@@ -41,7 +41,9 @@
   "mume:2111468": {"type": "house", "room": "3898", "why": "Its name names a guild, not a building. The text: 'This is the place where martial skills are learned and perfected' and 'A staircase leads up to a room', a house of its own."},
   "mume:13882077": {"type": "hut", "room": "9549", "why": "Its name says only 'guardroom', a room. The text: 'Hanging from the ceiling of this Spartan room is its only decoration', beside the village gate, with the way up into the watchtower's elm (9550): the watch's own small house."},
   "mume:8932689": {"type": "house", "room": "102588", "why": "Its name names a palace, not a house. The text: 'The inside of this palace also looks unfinished ... the main rooms are further south'."},
-  "mume:2565337": {"type": "house", "room": "117590", "why": "Its name says 'ruined', but the text says 'As opposed to the rest of these ruins, this room is intact. The ceiling is white', so the kitchen stands whole in the Rickety Residence; the name alone must not draw its house as a ruin."}
+  "mume:2565337": {"type": "house", "room": "117590", "why": "Its name says 'ruined', but the text says 'As opposed to the rest of these ruins, this room is intact. The ceiling is white', so the kitchen stands whole in the Rickety Residence; the name alone must not draw its house as a ruin."},
+  "mume:10825691": {"type": "shop", "room": "2425", "why": "Its name says 'emporium', a word in no list. The text: 'the quality of the clothes here' and an owner who gathers 'the clothes he sells', so it is a shop."},
+  "mume:1690896": {"type": "shop", "room": "3174", "why": "Its name says 'market', an open place elsewhere. The text: 'the village grocer standing behind a finely crafted, hand-built counter' with 'items that the grocer has for sale', a shop under a roof."}
  },
  "open": {
   "mume:12294030": {"room": "3874", "why": "A street: 'as the street reaches the thick walls of fornost's garrison, it makes a sharp turn to the east. a large canopy shelters the corner'. No canopy model exists yet; draw none."},

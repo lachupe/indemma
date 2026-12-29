@@ -127,7 +127,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
 		},
 		"mume:10073935": {
-			"house_in_place": {"icon": "hut", "with": "mume:10073935"}
+			"house_in_place": {"icon": "hut", "with": "mume:10073935"},
+			"house_model": "res://data/house_kit/plain/hut-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: poorly constructed small hut at the foot of a cliff; ramshackle hut kit plan (walls not stated: planks are our choice)"
 		},
 		"mume:10074273": {
 			"house_in_place": {"icon": "house", "with": "mume:10074273"},
@@ -180,8 +182,8 @@
 		},
 		"mume:10825691": {
 			"house_in_place": {"icon": "house", "with": "mume:10825691"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+			"house_model": "res://data/house_kit/hobbit/white-cottage.json",
+			"note": "FEAT.633: clothes shop on a village street; whitewashed thatched cottage kit plan (kind, walls and state not stated: our choice; the finest cottage for the seller of fine clothes, unlike its neighbours)"
 		},
 		"mume:10860755": {
 			"house_in_place": {"icon": "chapel", "with": "mume:10860755"}
@@ -249,8 +251,8 @@
 		},
 		"mume:11515534": {
 			"house_in_place": {"icon": "house", "with": "mume:11515534"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/ruin-stone-old-0.0.front.json",
+			"note": "FEAT.633: remnants of a pen, masonry crumbled away and patched; stone ruin kit plan"
 		},
 		"mume:11550240": {
 			"house_in_place": {"icon": "house", "with": "mume:11550240"},
@@ -297,8 +299,8 @@
 		},
 		"mume:12096449": {
 			"house_in_place": {"icon": "house", "with": "mume:12096449"},
-			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+			"house_model": "res://data/house_kit/plain/ruin-plank-old-0.0.front_open.json",
+			"note": "113746: a farmhouse ravaged by fire, most of the roof gone, its walls now haphazard piles of blackened wood, a gaping hole down into an old cellar near the north-western corner and an empty, skeletal door frame to the south; charred board stubs, posts and leaning rafters are our choice; the hole is the room's own way down, left open inside the walls"
 		},
 		"mume:1213742": {
 			"house_in_place": {"icon": "house", "with": "mume:1213742"},
@@ -479,8 +481,8 @@
 		},
 		"mume:1456144": {
 			"house_in_place": {"icon": "house", "with": "mume:1456144"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+			"note": "FEAT.633: post office, a building of its own on the square; stone cottage kit plan (kind, stone walls and kept state not stated: our choice)"
 		},
 		"mume:14592768": {
 			"house_in_place": {"icon": "house", "with": "mume:14592768"},
@@ -514,8 +516,8 @@
 		},
 		"mume:15381194": {
 			"house_in_place": {"icon": "house", "with": "mume:15381194"},
-			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/cabin-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: hunter's lop-sided old house with beetle-eaten balks; ramshackle cabin kit plan (walls not stated: planks are our choice)"
 		},
 		"mume:15403720": {
 			"house_in_place": {"icon": "house", "with": "mume:15403720"},
@@ -595,7 +597,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
 		},
 		"mume:1690896": {
-			"house_in_place": {"icon": "house", "with": "mume:1690896"}
+			"house_in_place": {"icon": "house", "with": "mume:1690896"},
+			"house_model": "res://data/house_kit/hobbit/wing-cottage.json",
+			"note": "FEAT.633: grocer's mushroom market in a village whose hobbits do not live in holes; winged stone and thatch cottage kit plan (kind, walls and state not stated: our choice; unlike the home across the square, by the room's id)"
 		},
 		"mume:1830571": {
 			"house_in_place": {"icon": "hut", "with": "mume:1830571"},
@@ -668,7 +672,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mume:2606476": {
-			"house_in_place": {"icon": "house", "with": "mume:2606476"}
+			"house_in_place": {"icon": "house", "with": "mume:2606476"},
+			"house_model": "res://data/house_kit/hobbit/white-cottage.json",
+			"note": "FEAT.633: small shop in a halfling village of many regular houses; whitewashed thatched cottage kit plan (walls and kept state not stated: our choice; of the two small cottages, by the room's id)"
 		},
 		"mume:2611111": {
 			"house_in_place": {"icon": "hut", "with": "mume:2611111"},
@@ -681,7 +687,9 @@
 			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
 		},
 		"mume:2839009": {
-			"house_in_place": {"icon": "house", "with": "mume:2839009"}
+			"house_in_place": {"icon": "house", "with": "mume:2839009"},
+			"house_model": "res://data/house_kit/hobbit/white-cottage.json",
+			"note": "FEAT.633: modest building of the village's shirriffs; whitewashed thatched cottage kit plan (kind, walls and kept state not stated: our choice; of the two small cottages, by the room's id)"
 		},
 		"mume:2855883": {
 			"house_in_place": {"icon": "house", "with": "mume:2855883"},
@@ -728,8 +736,8 @@
 		},
 		"mume:3476445": {
 			"house_in_place": {"icon": "house", "with": "mume:3476445"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+			"house_model": "res://data/house_kit/hobbit/wing-cottage.json",
+			"note": "FEAT.633: large well equipped store on a village square; winged stone and thatch cottage kit plan (kind, walls and state not stated: our choice; the largest cottage for the large store)"
 		},
 		"mume:3498774": {
 			"house_in_place": {"icon": "hut", "with": "mume:3498774"},
@@ -868,8 +876,8 @@
 		},
 		"mume:5621048": {
 			"house_in_place": {"icon": "hut", "with": "mume:5621048"},
-			"house_model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+			"house_model": "res://data/house_kit/plain/shed-plank-old-0.0.airy.front_open.json",
+			"note": "110488: a wooden shelter of rough logs and planks, one of its walls open to a pasture to the south, so a plank shed whose side toward its way out is open; boards, not logs, on the other three walls and shingles for its roof are our choice"
 		},
 		"mume:5672285": {
 			"house_in_place": {"icon": "tower", "with": "mume:12627095"},
@@ -953,8 +961,8 @@
 		},
 		"mume:683199": {
 			"house_in_place": {"icon": "house", "with": "mume:683199"},
-			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+			"house_model": "res://data/house_kit/plain/cabin-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: decaying building that smells of rotting wood; ramshackle plank cabin kit plan"
 		},
 		"mume:6937174": {
 			"house_in_place": {"icon": "hut", "with": "mume:6937174"},
@@ -988,8 +996,8 @@
 		},
 		"mume:7752983": {
 			"house_in_place": {"icon": "house", "with": "mume:7752983"},
-			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+			"house_model": "res://data/house_kit/plain/barn-plank-ramshackle-0.0.front.json",
+			"note": "FEAT.633: old barn, caved in and rotting; ramshackle barn kit plan (walls not stated: planks are our choice; the fallen part is not shown)"
 		},
 		"mume:7762862": {
 			"house_in_place": {"icon": "house", "with": "mume:7762862"},
@@ -1126,8 +1134,8 @@
 		},
 		"mume:9010334": {
 			"house_in_place": {"icon": "house", "with": "mume:9010334"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Low_Thatch here"
+			"house_model": "res://data/house_kit/hobbit/stone-cottage.json",
+			"note": "FEAT.633: ancient-looking hobbit house in a village whose hobbits do not live in holes; stone cottage kit plan (stone walls and kept state not stated: our choice)"
 		},
 		"mume:9030204": {
 			"house_in_place": {"icon": "house", "with": "mume:9030204"},
@@ -1146,8 +1154,8 @@
 		},
 		"mume:9587575": {
 			"house_in_place": {"icon": "house", "with": "mume:9587575"},
-			"house_model": "res://assets/props/meshy-houses/Farmhouse.glb",
-			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+			"house_model": "res://data/house_kit/plain/farmhouse-stone-kept-0.0.front.json",
+			"note": "FEAT.633: the farmer's larger stone building, kept; stone farmhouse kit plan"
 		},
 		"mume:9742238": {
 			"house_in_place": {"icon": "house", "with": "mume:14260689"},

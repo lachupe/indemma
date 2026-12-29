@@ -416,6 +416,7 @@ YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
 MADE_LEAVES = YARD_BOARDS + ("iron_gate", "portcullis", "palisade_gate", "furniture")
 STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
+HOUSE_FRAME = "house"
 YARD_GATE_SHAPE = CUT_SHAPES[1]
 YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_records.yard_gate(), MAPEDIT.1385)"
 SEAT_LINE, SEAT_OPEN, SEAT_FRONT, SEAT_BEHIND = "line", "open", "front", "behind"
@@ -506,6 +507,14 @@ def yard_gate(row, leaf):
         row.setdefault("by", {})["leaf"] = said + "; " + YARD_GATE_BY
 
 
+def drawn_by_house(row, faces, f):
+    return str(row.get("drawer", "")).startswith("model:") and any(str(face.get("wall", "")) == "kit" for other, face in faces.items() if other != f)
+
+
+def house_door(frame, leaf):
+    return isinstance(frame, dict) and frame.get("piece") == HOUSE_FRAME and leaf.get("kind") in YARD_BOARDS and leaf.get("kind") != "field_gate"
+
+
 def yard_face_gates(row, faces, leaf):
     if leaf.get("kind", "none") not in YARD_BOARDS:
         return
@@ -514,7 +523,7 @@ def yard_face_gates(row, faces, leaf):
     changed = False
     for f, face in faces.items():
         course = face_yard(face)
-        if not course or keeps_leaves(leaf, course):
+        if not course or keeps_leaves(leaf, course) or drawn_by_house(row, faces, f):
             continue
         tall = min(base_tall, FIELD_GATE_H)
         flank_h = face_flank_height(face)
@@ -663,8 +672,9 @@ def set_walls(doc, answers):
         if own and isinstance(leaf, dict) and leaf.get("kind", "none") != "none" and row.get("drawer", "way_object") == "way_object":
             row["drawer"] = own
             row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
+        house = isinstance(leaf, dict) and bool(yard_of(faces)) and house_door(ans.get("frame") or row.get("frame"), leaf)
         cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
-            or ans.get("opening")
+            or (None if house else ans.get("opening"))
         if taken:
             cut = square["opening"]
             leaf.pop("plain", None)
@@ -682,9 +692,9 @@ def set_walls(doc, answers):
             if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
                 leaf["size"] = [float(cut["width"]), float(cut["height"])]
                 leaf["opening"] = dict(cut)
-        if isinstance(leaf, dict) and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS and not keeps_leaves(leaf, yard_of(faces)):
+        if isinstance(leaf, dict) and not house and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS and not keeps_leaves(leaf, yard_of(faces)):
             yard_gate(row, leaf)
-        elif isinstance(leaf, dict):
+        elif isinstance(leaf, dict) and not house:
             yard_face_gates(row, faces, leaf)
         if isinstance(leaf, dict) and leaf.get("kind", "none") not in ("none", "") and row.get("drawer", "way_object") == "way_object":
             free_frame(row, leaf, bool(ans.get("framed")))
@@ -949,7 +959,8 @@ FLOOR_RISE = "floor_rise"
 
 def set_shell(doc, seated):
     """The cave shell's seated spots written into the records: {(room, direction): anchor} as shell_spots() gave them and the shell seated
-    them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there); every end the shell seats, and a linked way down
+    them; each is `shell_cut` (the game cuts none of its own there), a hidden one too: its patch,
+    shown once it is found, has its opening and lining (cave_shell/secrets.py); every end the shell seats, and a linked way down
     that follows its way up (follows_up()), carries SEATED_BY "shell": its arrow is the shell's, and its spot and support too unless the
     anchor `stays` (shell_spots(): its spot is the record's, never written here). A way up carries FLOOR_RISE, the cave's ground over its
     room's floor at its spot (ways.floor_rises()): the game stands it there and measures nothing."""
@@ -969,10 +980,7 @@ def set_shell(doc, seated):
             end["arrow_off"] = arrow
         if d == "up":
             end[FLOOR_RISE] = round(float(a.get(FLOOR_RISE) or 0.0), 2)
-        if not a.get("hidden"):
-            end["shell_cut"] = True
-        else:
-            end.pop("shell_cut", None)
+        end["shell_cut"] = True
         end[SEATED_BY] = "shell"
     for _k, d, end in ends(doc):
         if d == "down" and follows_up(end) and end.get("far") in moved:

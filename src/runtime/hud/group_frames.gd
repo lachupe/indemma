@@ -76,6 +76,8 @@ class CoreCard extends Control:
 	var who: String = ""
 	var scale_by: float = 1.0
 	var portrait := UnitFrame.Portrait.new()
+	var looks: PlayerLooks = null
+	var introduced: bool = false
 	var hp := VitalBar.new()
 	var mana := VitalBar.new()
 	var moves := VitalBar.new()
@@ -132,7 +134,14 @@ class CoreCard extends Control:
 		var race: String = str(member.get("race", ""))
 		if race != portrait.race or portrait.texture == null:
 			portrait.set_race(race)
-		portrait.find_avatar(str(member.get("sex", "")), str(member.get("class", "")), who)
+		var chosen: String = looks.avatar_of(str(member.get("name", "")), portrait.race_id(race)) if looks != null else ""
+		if chosen.is_empty():
+			if introduced:
+				portrait.set_race(race)
+			portrait.find_avatar(str(member.get("sex", "")), str(member.get("class", "")), who)
+		elif chosen != portrait.avatar_id:
+			portrait.set_avatar(chosen)
+		introduced = not chosen.is_empty()
 		queue_redraw()
 
 	func _draw() -> void:
@@ -348,6 +357,7 @@ class FollowerBlock extends Control:
 			draw_string(font, Vector2(at, baseline), warning, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE, HudStyle.ink(self, LOST_TOKEN))
 
 var view := GroupView.new()
+var looks: PlayerLooks = null
 var state: GroupState
 var followers: FollowersState
 var targets: TargetState
@@ -395,8 +405,7 @@ var pointer_at := Vector2.ZERO
 var dragging: bool = false
 var lifted_by := Vector2.ZERO
 var drop_mark := Panel.new()
-var group_button := GroupButton.new()
-var button_row: float = 0.0
+var filled: bool = false
 var timer_sheet: CharSheet
 var next_timer: float = 0.0
 
@@ -406,7 +415,6 @@ func _init() -> void:
 	view.name = "GroupView"
 	add_child(view)
 	add_child(followers_block)
-	add_child(group_button)
 	followers_block.gui_input.connect(on_block_input)
 	menu.name = "GroupMenu"
 	add_child(menu)
@@ -567,9 +575,8 @@ static func status_of(entry: Dictionary) -> String:
 		return REFUSED_TEXT if count < 2 else "%s %s" % [REFUSED_TEXT, COUNT_TEXT % count]
 	return COUNT_TEXT % count if count > 0 else ""
 
-func place(at: Vector2, width: float, bottom: float, row_top: float) -> void:
+func place(at: Vector2, width: float, bottom: float) -> void:
 	home = at
-	button_row = row_top
 	column_width = width
 	room_below = maxf(bottom - at.y, 0.0)
 	refresh()
@@ -1194,6 +1201,8 @@ func note_of(id: int) -> String:
 func make_item(tier: StringName, id: int) -> Control:
 	var item: Control = CoreCard.new() if tier == GroupView.CORE else SmallLine.new()
 	item.set("member_id", id)
+	if tier == GroupView.CORE:
+		item.set("looks", looks)
 	item.gui_input.connect(on_item_input.bind(id))
 	add_child(item)
 	return item
@@ -1309,8 +1318,6 @@ func lift_card(by: Vector2, over: int) -> void:
 	lifted_by = by
 
 func stand() -> void:
-	var was_in_top_row: bool = button_in_top_row()
-	group_button.stand_at(0.0)
 	if dragging and card_under_pointer() == 0:
 		position = inside(held_corner + pointer_at - held_at)
 	elif dragging:
@@ -1319,17 +1326,12 @@ func stand() -> void:
 		position = inside(WindowFrame.rect_of(self).position)
 	else:
 		position = home
-		if size.y <= 0.0:
-			group_button.stand_at(button_row - home.y)
-	if button_in_top_row() != was_in_top_row:
+	if (size.y > 0.0) != filled:
+		filled = not filled
 		block_moved.emit()
 
-func button_in_top_row() -> bool:
-	return group_button.position.y < 0.0
-
 func inside(corner: Vector2) -> Vector2:
-	var block: Rect2 = Rect2(Vector2.ZERO, size).merge(group_button.get_rect())
-	return WindowFrame.inside_block(self, corner + block.position, block.size) - block.position
+	return WindowFrame.inside_block(self, corner, size)
 
 func at_home() -> bool:
 	return position.is_equal_approx(home)
@@ -1375,12 +1377,9 @@ func occupant_of(id: int) -> int:
 
 func click_figure(occupant: int) -> bool:
 	var id: int = state.whose_figure(targets.chars, occupant) if state != null and targets != null and targets.chars != null else 0
-	if id == 0:
+	if id == 0 or followers == null or not FollowersState.bound(followers.entry(id)):
 		return false
-	if followers != null and not followers.entry(id).is_empty():
-		click_follower(id)
-	else:
-		pick_member(id)
+	set_picked(0 if picked == id else id)
 	return true
 
 func party_figures() -> Dictionary:

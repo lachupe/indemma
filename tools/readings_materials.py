@@ -39,7 +39,8 @@ INDOORS, CAVERN or TUNNEL has walls; a cave's (CAVERN, TUNNEL) walls are never t
 a cave floor of rock and an outdoor floor of natural ground (grass, dirt, rock) are the terrain's own and not
 written -- but a room of water (WATER, SHALLOW, RAPIDS) keeps a bed of sand or gravel its words name (the water.bed fact: else
 the terrain's own silt), and a town's street (terrain CITY under the sky), whose terrain is paving, keeps earth, sand and gravel, and broken paving where its words say so (FIX.116: MaterialRule.street_floor() reads it). An indoor room with no walls of its own takes the nearest stated walls of its building (rooms joined
-through exits, all with walls, in one area, within three steps; never down into a cellar, basement or room beneath, whose dug walls are not the house's). A room in a tent
+through exits, all with walls, in one area, within three steps; never down into a cellar, basement or room beneath, whose dug walls are not the house's, and never
+between an indoor room and a tunnel or cavern under it, either way: the passage leads to another building). A room in a tent
 (house_type.in_a_tent()) whose words name no wall material has hide walls, whatever a guess says, borrows none from its building
 and lends none. Culture and state are written only for a room with
 something built (walls or a floor of a built kind, or a `built` row); guesses are dropped.
@@ -708,6 +709,9 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
     for i in sorted(caves - set(floors)):
         floors[i] = ('rock',) + natural_cave(mm[i], current.get(i))
         count['floor: rock of a natural cave the map calls INDOORS (its guess dropped)'] += 1
+    def trapdoor(above, below):
+        return mm[above]['terrain'] == 'INDOORS' and mm[below]['terrain'] in CAVES
+
     def building_walk(i, table, stated):
         seen, frontier, step, hit = {i}, [i], 0, None
         home = mm[i].get('area') or ''
@@ -723,6 +727,8 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
                         if legend_of and legend_of.get(key_of.get(t)) != origin_legend:
                             continue
                         if d == 'd' and CELLAR_NAME.search(mm[t].get('name') or ''):
+                            continue
+                        if d in ('u', 'd') and trapdoor(*((at, t) if d == 'd' else (t, at))):
                             continue
                         theirs = mm[t].get('area') or ''
                         if theirs and home and theirs != home:

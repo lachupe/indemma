@@ -85,17 +85,20 @@ func set_lines_inside(on: bool) -> void:
 static func inside(layout: MapLayout, from: String, to: String) -> bool:
 	return ExitLinesScript.inside_place(layout, from, to)
 
-static func leaves_storey(layout: MapLayout, from: String, to: String) -> bool:
-	return inside(layout, from, to) and layout.storey_of(from) != layout.storey_of(to)
+static func leaves_storey(layout: MapLayout, from: String, direction: String, to: String) -> bool:
+	if not inside(layout, from, to) or layout.storey_of(from) == layout.storey_of(to):
+		return false
+	var side: int = Grid.SIDES.find(direction)
+	return side < 0 or not to in layout.beside(from, side) or not from in layout.beside(to, (side + 2) % 4)
 
 static func stub(layout: MapLayout, from: String, direction: String, to: String) -> bool:
-	return leaves_storey(layout, from, to) and ExitLinesScript.jump(layout, from, direction, to)
+	return leaves_storey(layout, from, direction, to) and ExitLinesScript.jump(layout, from, direction, to)
 
 static func apart(layout: MapLayout, from: String, direction: String, to: String) -> bool:
-	return inside(layout, from, to) and not leaves_storey(layout, from, to) and ExitLinesScript.jump(layout, from, direction, to)
+	return inside(layout, from, to) and not leaves_storey(layout, from, direction, to) and ExitLinesScript.jump(layout, from, direction, to)
 
 static func line(layout: MapLayout, from: String, direction: String, to: String) -> bool:
-	return ExitLinesScript.jump(layout, from, direction, to) and not leaves_storey(layout, from, to)
+	return ExitLinesScript.jump(layout, from, direction, to) and not leaves_storey(layout, from, direction, to)
 
 static func stubs_of(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 	return ways_of(catalogue, id).filter(func(way: Dictionary) -> bool: return not bool(way["level"]))
@@ -115,7 +118,7 @@ static func ways_of(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 			continue
 		for to: String in catalogue.room_table.outgoing(id, direction):
 			if to != id and catalogue.room_table.has(to) and inside(layout, id, to) and ExitLinesScript.jump(layout, id, direction, to):
-				found.append({"direction": direction, "to": to, "level": not leaves_storey(layout, id, to)})
+				found.append({"direction": direction, "to": to, "level": not leaves_storey(layout, id, direction, to)})
 	return found
 
 static func words(catalogue: MapCatalogue, from: String, direction: String, to: String) -> String:
@@ -379,7 +382,7 @@ func build_flight(node: Node3D, view: MapRoomView, side: int, door: Vector3, ris
 	flight.transform = flight_frame(side, door, hole)
 	node.add_child(flight)
 	if rising:
-		lay_rising(flight, view, wide)
+		lay_rising(flight, view, side, wide)
 	else:
 		lay_falling(flight, view, wide)
 	var waits: PackedStringArray = KitLoad.paths_of(KitStair.step_of(view.wall_kit))
@@ -390,7 +393,7 @@ func draw_again() -> void:
 	_version = -1
 	_remake = true
 
-func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
+func lay_rising(flight: Node3D, view: MapRoomView, side: int, wide: float) -> void:
 	var size := Vector2(wide, PASSAGE_FROM - PASSAGE_TO)
 	var foot: float = floor_span(flight.transform, view, wide, -PASSAGE_FROM, -PASSAGE_FROM).y
 	var sunk: float = foot - floor_span(flight.transform, view, wide, -PASSAGE_FROM, 0.0).x + PASSAGE_SUNK
@@ -404,8 +407,9 @@ func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
 	add_part(flight, "Body", solid, Vector3(0.0, foot, -PASSAGE_FROM), Palette.as_colour(step, 0, KitStair.stone_of(view)))
 	if not of_kit:
 		return
-	var key: String = "%s|%.3f" % [view.wall_kit, wide]
-	var laid: ArrayMesh = ModelMeshes.keep(_laid, key, func() -> ArrayMesh: return KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size, false))
+	var broken: bool = KitStair.broken_at(view.id, Grid.SIDES[side])
+	var key: String = "%s|%.3f|%s" % [view.wall_kit, wide, broken]
+	var laid: ArrayMesh = ModelMeshes.keep(_laid, key, func() -> ArrayMesh: return KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size, false, false, broken))
 	add_part(flight, "StairParts", laid, Vector3(0.0, foot, -(PASSAGE_FROM + PASSAGE_TO) * 0.5), view.kit_material(step))
 
 func lay_falling(flight: Node3D, view: MapRoomView, wide: float) -> void:

@@ -492,6 +492,8 @@ barrier_preload_smoke fast
 kit_load_smoke fast
 reed_beds_smoke fast
 bridge_deck_crowd_smoke map
+bridge_deck_rooms_smoke map
+headless_settle_freed_smoke fast
 bridge_placeholders_smoke fast
 examine_marks_smoke fast
 edge_ways_smoke fast
@@ -724,6 +726,7 @@ warm_pick_smoke fast
 model_levels_smoke fast
 room_build_readback_smoke fast
 secret_owner_smoke fast
+cave_secret_patches_smoke fast
 way_kind_rules_smoke fast
 shipped_fonts_smoke fast
 main_thread_waits_smoke fast
@@ -913,9 +916,11 @@ land_array_mips_smoke fast
 land_band_smoke fast
 ring0_snap_parity_smoke capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3
 knob_seat_smoke map
+knob_way_smoke map timeout=900
 side_pieces_refused_smoke fast
 cover_house_floor_smoke map
 foliage_level_smoke fast
+scrub_levels_smoke fast
 heap_return_smoke fast
 profile_knowledge_invalid_smoke fast
 profile_pending_smoke fast
@@ -944,6 +949,7 @@ hung_ways_smoke map
 way_room_size_smoke fast
 hung_rock_smoke map
 tree_foliage_smoke fast
+hollow_tree_crown_smoke fast
 shared_input_smoke fast
 emote_picker_smoke fast
 teleport_look_smoke fast
@@ -957,6 +963,7 @@ first_view_trace_smoke fast
 outdoor_ways_rule_smoke fast
 outdoor_ways_smoke fast
 cave_floor_holes_smoke fast
+texture_stream_smoke fast
 log_blank_lines_smoke fast own
 tell_echo_smoke fast
 posture_controls_smoke fast
@@ -966,9 +973,20 @@ wood_crowns_smoke fast
 https_dialer_smoke fast
 built_room_readers_smoke fast
 wall_piece_rock_smoke fast
+town_ground_smoke fast
 comms_look_smoke fast
 comms_pin_smoke fast
+dwarven_hall_smoke fast
 way_stands_smoke fast
 set_numbers_smoke fast
 room_steps_smoke fast
 place_card_smoke fast
+platform_oak_smoke fast
+room_rows_smoke fast
+dossier_hidden_ways_smoke map
+player_looks_smoke fast
+changed_rooms_smoke fast
+look_exchange_smoke fast
+secret_lamp_smoke fast
+wall_look_roof_smoke fast
+auto_transcript_smoke fast

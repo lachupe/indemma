@@ -14,9 +14,10 @@ import numpy as np
 
 from bake.shared import grid, hand_layer_files, keys, mapxml
 
-FIELDS = ("storey", "area", "lines", "rooms", "ramps", "over", "evidence")
+FIELDS = ("storey", "area", "lines", "rooms", "ramps", "over", "groves", "evidence")
 FALL = grid.LEVEL_HEIGHT / 0.5
 HIGHEST = 10.0 * grid.LEVEL_HEIGHT
+RIDGE_HIGHEST = 40.0 * grid.LEVEL_HEIGHT
 FLOORS_MEET = 0.6
 
 
@@ -24,15 +25,15 @@ def number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def profile_fault(points):
+def profile_fault(points, highest=HIGHEST):
     if not isinstance(points, list) or len(points) < 2:
         return "fewer than two points"
     if not all(isinstance(point, list) and len(point) == 2 and all(number(value) for value in point) for point in points):
         return "a point that is not [y, height]"
     if any(a[0] >= b[0] for a, b in itertools.pairwise(points)):
         return "points that do not run from south to north"
-    if any(abs(point[1]) > HIGHEST for point in points):
-        return "a height past %.1f" % HIGHEST
+    if any(abs(point[1]) > highest for point in points):
+        return "a height past %.1f" % highest
     return ""
 
 
@@ -56,11 +57,15 @@ def fault(value):
     for line in lines:
         if not isinstance(line, dict) or set(line) != {"x", "points"} or not number(line["x"]):
             return "a line without its x and points"
-        wrong = profile_fault(line["points"])
+        wrong = profile_fault(line["points"], RIDGE_HIGHEST)
         if wrong:
             return "the line at %s has %s" % (line["x"], wrong)
     if any(a["x"] >= b["x"] for a, b in itertools.pairwise(lines)):
         return "lines that do not run from west to east"
+    groves = value.get("groves", [])
+    if not isinstance(groves, list) or not all(isinstance(row, list) and len(row) == 5 and all(number(v) for v in row[:4])
+                                               and min(row[2:4]) > 0 and row[4] in ("oak", "pine", "beech") for row in groves):
+        return "invalid hillside grove"
     named = [value.get("rooms"), list(value.get("ramps") or {}), value.get("over", [])]
     if not isinstance(value.get("ramps", {}), dict) or not named[0] or not all(isinstance(group, list) for group in named):
         return "rooms, ramps or over do not name rooms"
@@ -85,12 +90,13 @@ class Hillside:
         self.lines = [(float(line["x"]), line["points"]) for line in stated["lines"]]
         self.rooms = frozenset(named(key) for key in stated["rooms"])
         self.ramps = {named(key): points for key, points in stated.get("ramps", {}).items()}
+        self.groves = stated.get("groves", [])
         self.over = frozenset(named(key) for key in stated.get("over", ()))
 
     def stated(self):
         """The statement as this hillside's own values, rooms by the names it was made with: what a key or a made land carries."""
         return {"storey": self.storey, "area": list(self.area), "lines": [{"x": x, "points": points} for x, points in self.lines],
-                "rooms": sorted(self.rooms), "ramps": self.ramps, "over": sorted(self.over)}
+                **({"groves": self.groves} if self.groves else {}), "rooms": sorted(self.rooms), "ramps": self.ramps, "over": sorted(self.over)}
 
     def holds(self, room):
         return room in self.rooms or room in self.ramps
