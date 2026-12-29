@@ -10,11 +10,12 @@ verification: {"scenario": "A question never goes out while another reply is due
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke"
 deep_check: "landing gate"
-implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
 stage: "in-progress"
 branch: "fix/ux-open-tickets-1229"
 worktree: "mume3d-ux-fixes"
 assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-ux-fixes", "branch": "fix/ux-open-tickets-1229", "started": "2026-12-29T09:07:38Z"}
+implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
+review: {"reviewer": "indemma-reviewer agent (fresh context, read-only)", "model": "inherit", "day": "2026-12-29", "sha": "228bb1d7da", "verdict": "land", "check": ["wave4_dialogs_smoke", "info_window_smoke"], "source": "storage/topics/ux-ui/review-open-tickets-1229.md", "topic": {}, "recorded_by": "140bbc14-855d-4f52-bd66-7b31a4632148"}
 ---
 
 # FIX.2237 — Lookup windows: three rare ways a question or its Asking line goes wrong
@@ -38,3 +39,14 @@ wave4_dialogs_smoke, one case for each line above; landing gate.
 ## Decisions and evidence
 
 All three were found by reading, none was reproduced. The second and third behave the same on main before FEAT.877.
+
+## Independent review 2026-12-29 · 228bb1d7da · indemma-reviewer agent (fresh context, read-only)
+
+- reviewer: indemma-reviewer agent (fresh context, read-only)
+- model: inherit
+- day: 2026-12-29
+- sha: 228bb1d7da
+- verdict: land
+- check: wave4_dialogs_smoke, info_window_smoke
+- source: storage/topics/ux-ui/review-open-tickets-1229.md
+- recorded_by: 140bbc14-855d-4f52-bd66-7b31a4632148
