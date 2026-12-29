@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1578"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "cave shell tests"
 deep_check: "cave secret smokes and pictures after a bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
 landed: "db18f0915337 2026-12-29"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1578 — Open the floor above a doored stair once its secret is found (5400 over 5424, 109557 over 109560)
@@ -86,3 +86,9 @@ Independent review of 48f2ec5dbf: LAND. 5400:down is the only new cut on the map
 ## Note 2026-12-30
 
 Pictures of main 39ef2040aa (world of wide1229b), stair unfound and found. Unfound: 5424, 5400, 109560 and 109557 show whole walls and floors, no arrow and no light. Found: 109557 right, the floor opens onto the steps down to 109560. 5424 right, its door shows in the east wall. 5400 NOT right: the floor is cut, but from inside the room a lit green grass surface lies across the cut and hides the ramp (view 5400 eyes west); from above the cut looks dark. Its own fix ticket is filed. Views from above place the figure mid-room, so standing on the ramp (FIX.2336) is not shown by these pictures.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2266"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "abd708b37e51 2026-12-29"
 landed_work: "abd708b37e51"
 review: {"reviewer": "House kit partner", "model": "Gemini Neon", "day": "2026-12-29", "sha": "abd708b37e", "verdict": "land", "check": ["test_house_drawers_ratchet.py", "test_house_walls_baked.py", "test_house_rail_census.py"], "remaining": "Post-merge bake and visual inspection of the 7 rooms' approaches (18766, 18809, 18818, 18822, 101436, 101438, 98356).", "source": "storage/topics/house-kit-proofread-1229/review-FIX.2266-abd708b37e.md", "topic": {}, "recorded_by": "85466093-9a85-4a40-b4b0-d794dca78c4d", "landed": "abd708b37e51 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Post-merge bake and visual inspection of the 7 rooms' approaches (18766, 18809, 18818, 18822, 101436, 101438, 98356)."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2266 — Keep fitted roofs and open watch platforms off the legacy wall path
@@ -55,3 +55,9 @@ Initial implementation on fix/hk-drawers-29.
 - remaining: Post-merge bake and visual inspection of the 7 rooms' approaches (18766, 18809, 18818, 18822, 101436, 101438, 98356).
 - source: storage/topics/house-kit-proofread-1229/review-FIX.2266-abd708b37e.md
 - recorded_by: 85466093-9a85-4a40-b4b0-d794dca78c4d
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1598"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 landed: "14cb748f8059 2026-12-29"
 landed_work: "0b2085230250"
 review: {"reviewer": "secondtown29-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "9ac244c13505", "verdict": "land", "check": ["test_outer_crowns.py", "test_tharbad_details.py", "test_side_hand.py"], "remaining": "Post-bake inspection. Main Street and Inner Yard joint, causeway west parapet and upper windows with roof visible and hidden.", "source": "storage/topics/tharbad-29/second-town29.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "14cb748f8059 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Post-bake inspection. Main Street and Inner Yard joint, causeway west parapet and upper windows with roof visible and hidden.; a review of what landed (10 commit(s) with changes after the judged 9ac244c13505); camera unclear: the text of MAPEDIT.1598 names request 4f095fc0336966b8446c69dcb1e52cb6, request 6bdbc62ddb6603807e8371ecef565691, request deac315b15cba26d6d6d1fc49ef1d9d9; say whose request it is with task_index.py set MAPEDIT.1598 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1598 — Tharbad — Support the dark windows and close two west gaps
@@ -72,3 +72,9 @@ Undo by reverting the ticket change.
 - remaining: Post-bake inspection. Main Street and Inner Yard joint, causeway west parapet and upper windows with roof visible and hidden.
 - source: storage/topics/tharbad-29/second-town29.md
 - recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

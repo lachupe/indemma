@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1592"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 landed: "2d83bee28e68 2026-12-29"
 landed_work: "2d83bee28e68"
 review: {"reviewer": "Fornost independent pre-application reviewer", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "b9f0a5255186", "verdict": "land", "check": ["test_edges_sides.py", "test_side_stretch.py"], "remaining": "Input spec only. Engine apply and visual inspection pending. Check shifted south edge of 3885, 102596 north door from 3895, both squares and street props.", "source": "storage/fornost-city29/review.md (reviewed spec SHA-256 decdd3f0c508422a84f9b76479827858518033beb5873bc091bd7f6e244f7547, exact contents of b9f0a52551)", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "2d83bee28e68 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Input spec only. Engine apply and visual inspection pending. Check shifted south edge of 3885, 102596 north door from 3895, both squares and street props.; a review of what landed (1 commit(s) with changes after the judged b9f0a5255186)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1592 — Fornost city — straighten Narrow Alley between Market Square and Arnor Square and keep the shop and library entrances clear
@@ -64,3 +64,9 @@ The room_fingerprint.gd comparison with the same textures loaded on both sides s
 ## Merged library entrance correction
 
 Integration 6f56313aa2 exposed landmark clearance failures. f2a490d152 centres the Guild Street portico on the library entrance and restores actual full-size column spacing, Arcade material stacks and Palace scaffold offsets after rectangular room scaling. Both landmark tests pass. Supersedes unsubmitted 850f47ea77.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

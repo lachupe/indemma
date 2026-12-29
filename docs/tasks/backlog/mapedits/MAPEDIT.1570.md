@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1570"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ deep_check: "Inspect the arch, stair and landing from 105225 and 105227 on the c
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "9d70848e95d8 2026-12-29"
 review: {"reviewer": "arch_review and arch_fresh", "model": "Codex", "day": "2026-12-28", "sha": "9d70848e95", "verdict": "land", "check": ["test_rivendell_interiors.py"], "remaining": "Visual acceptance after bake containing 9d70848e95. Inspect both approaches and saved high view for duplicate trim on fade and western shell gap.", "source": "storage/topics/rivendell-final-1228/review.md and review2.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "9d70848e95d8 2026-12-29"}
-stage: "shots"
-stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Visual acceptance after bake containing 9d70848e95. Inspect both approaches and saved high view for duplicate trim on fade and western shell gap.; the picture check (the request stores a camera)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1570 — For example this exit south is the entrance to the main house
@@ -154,3 +154,9 @@ Check together with the shell gap in FIX.1992 and the route in MAPEDIT.1569.
 ## Note 2026-12-28
 
 NB5 baseline checks/01-main.png shows arch. checks/02-return.png at 105227 north shows apparent blocked return, investigated as MAPEDIT.1569. Trim tested clear on NB5 assets, sent to Bake 03ba17278259. Verify after landing.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

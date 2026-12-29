@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1019"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,8 +11,8 @@ requested_at: "2026-11-18T23:46:05Z"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227", "d168e386-1efa-4b99-888d-e750baee4f8e", "mapedit-1019"]
 landed: "db18f0915337 2026-12-29"
 review: {"reviewer": "Carrock second review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "a9c86c96a9d3", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "bake; pictures; step 2 (flat top, climb, cave mouth, two walks round the rock)", "source": "<storage>/mapedits-1227/ten/review-1019-b.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "db18f0915337 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the answer to its open question; the rest of the work: bake; pictures; step 2 (flat top, climb, cave mouth, two walks round the rock); a review of what landed (68 commit(s) with changes after the judged a9c86c96a9d3)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1019 — mmm, landmarks, this needds to be much, much higher and special
@@ -189,3 +189,9 @@ Step 1 (the rock) reviewed LAND at a9c86c96a9d3b4cece044aac9adecf771da35036; arr
 - remaining: bake; pictures; step 2 (flat top, climb, cave mouth, two walks round the rock)
 - source: <storage>/mapedits-1227/ten/review-1019-b.md
 - recorded_by: 7c9c9544-631c-59f0-8b4a-404938212f80
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.2275"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 landed: "40272ca1c7c7 2026-12-29"
 landed_work: "40272ca1c7c7"
 review: {"reviewer": "minaslook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "40272ca1c7c7", "verdict": "land", "check": ["test_frame_land.py", "deck_one_walk_smoke"], "measured": "117 connected water samples, 13 under planks, both approaches level and dry", "remaining": "Check approach and reverse after package bake", "source": "storage/fornost-city29/minas-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "40272ca1c7c7 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check approach and reverse after package bake"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2275 — Minas Brethil — carry the local river under the plank bridge outside the east wall
@@ -55,3 +55,9 @@ Implement and verify with MAPEDIT.1600.
 - remaining: Check approach and reverse after package bake
 - source: storage/fornost-city29/minas-review.md
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1600"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 landed: "9e4cf998b4d8 2026-12-29"
 landed_work: "40272ca1c7c7"
 review: {"reviewer": "minaslook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "40272ca1c7c7", "verdict": "land", "check": ["test_specs_apply.py"], "measured": "24 rooms in Fornost, five level links via the east arch and a 6 m wide path", "remaining": "Check approach and reverse after package bake", "source": "storage/fornost-city29/minas-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "9e4cf998b4d8 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check approach and reverse after package bake"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1600 — Fornost — place Minas Brethil beyond the east arch in the town instance
@@ -61,3 +61,9 @@ This design follow-up leaves the branch unchanged. See indemma-knowledge reading
 ## City plan revisions
 
 The user, 2026-12-29: “I would squeeze, move do whatever to move this Dreary glade and its stair, but keep the square form for the walls. It seems possible.” “Also, Keep the towers at the gate same height. just make the eastern higher as well”. Prioritise a straight east wall at the existing market arch and matched high towers over the earlier stepped outline and lower eastern roof. Preserve Minas and the approach.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

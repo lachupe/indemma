@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1569"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ deep_check: "Inspect both directions of 115621 northern connection and return to
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "4278fb7b8aa0 2026-12-29"
 review: {"reviewer": "review_bays and review_bays_fresh", "model": "Codex", "day": "2026-12-28", "sha": "4278fb7b8aa0", "verdict": "land", "check": ["test_layout_py_placement.py"], "remaining": "Check 105227 north and both doorways in the next bake.", "source": "storage/topics/rivendell-final-1228/ramp-review.md and ramp-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "4278fb7b8aa0 2026-12-29"}
-stage: "shots"
-stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Check 105227 north and both doorways in the next bake.; the picture check (the request stores a camera)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1569 — This connection to the north is ... broken, special, is it even really needed like this?
@@ -160,3 +160,9 @@ Pushed integration/rivendell-routes-1227 @ 601dc5a9ff. The two junipers flank th
 - remaining: Check 105227 north and both doorways in the next bake.
 - source: storage/topics/rivendell-final-1228/ramp-review.md and ramp-fresh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

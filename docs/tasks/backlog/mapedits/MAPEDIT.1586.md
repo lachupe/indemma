@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1586"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "c1ebf983118a 2026-12-29"
 landed_work: "c1ebf983118a"
 review: {"reviewer": "railcheck and northfresh", "model": "Codex", "day": "2026-12-28", "sha": "c1ebf983118a", "verdict": "land", "check": ["way_placement_smoke"], "remaining": "Inspect both approaches, open centre and arch after package bake", "source": "storage/topics/elven-stairs-28/hallfirst.md and hallfresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "c1ebf983118a 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Inspect both approaches, open centre and arch after package bake"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1586 — Rivendell — plan the entrance, stair hall and observatory around a shared landing
@@ -50,3 +50,9 @@ Authoring frame: space:rivendell-2. Change only vertical way placements via tool
 - remaining: Inspect both approaches, open centre and arch after package bake
 - source: storage/topics/elven-stairs-28/hallfirst.md and hallfresh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
