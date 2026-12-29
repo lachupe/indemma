@@ -2,23 +2,40 @@
 import gzip
 import json
 import unittest
+import zlib
+from unittest import mock
 
 import numpy as np
+from PIL import Image
 
 from bake.shared import world_io
 from tools import gem_fit
 from tools.blender import glb_share_picture
 from tools.house_lab import havens_halls as halls
 from tools.house_lab import havens_small as small
-from tools.house_lab import rivendell_landmarks
+from tools.house_lab import rivendell_landmarks, small_ruts
 
 WORLD = small.ROOT / "data/world"
 OUT = small.ROOT / "assets/house_parts/small_towns"
 
 
 CELL = small.CELL
+PAINTED_RUT = 0.42
 GATE_ROOMS = {"forlond": ("146", (50, -75), "S"), "harlond": ("1122", (62, -76), "W")}
 FACING = {"N": (0.0, 1.0), "S": (0.0, -1.0), "E": (1.0, 0.0), "W": (-1.0, 0.0)}
+
+
+def ground_part(doc):
+    return next(part for part in doc["meshes"][0]["primitives"] if doc["materials"][part["material"]]["name"] == small.small_ground.MATERIAL)
+
+
+def accessor(doc, binary, number):
+    held = doc["accessors"][number]
+    view = doc["bufferViews"][held["bufferView"]]
+    wide = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[held["type"]]
+    kind = {5126: "<f4", 5125: "<u4", 5123: "<u2"}[held["componentType"]]
+    start = view.get("byteOffset", 0) + held.get("byteOffset", 0)
+    return np.frombuffer(binary, kind, held["count"] * wide, start).reshape(held["count"], wide)
 
 
 def gem_row(half):
@@ -33,6 +50,19 @@ def bed_centre(row):
 
 def world_places(half, points):
     return bed_centre(gem_row(half)) + np.asarray(points)[:, [0, 2]] * np.array([-1.0, 1.0]) / CELL
+
+
+def painted_way(spot):
+    paint = json.loads((WORLD / "world.json").read_text())["surface"]["paint"]
+    ways = paint["ways"]
+    points = np.frombuffer(zlib.decompress((WORLD / ways["file"]).read_bytes()), np.uint8).reshape(ways["height"], ways["width"], 4).astype(float)
+    west, north = paint["cells"][0], paint["cells"][3]
+    i = (spot[0] - west + 0.5) * ways["per_cell"] - 0.5
+    j = (north + 0.5 - spot[1]) * ways["per_cell"] - 0.5
+    a, b = int(i), int(j)
+    corners = points[b:b + 2, a:a + 2]
+    mixed = sum(corners[dj, di] * (1 - abs(j - b - dj)) * (1 - abs(i - a - di)) for dj in (0, 1) for di in (0, 1))
+    return float(np.hypot(*((mixed[:2] - 128.0) / 16.0))), float(mixed[2] / 32.0)
 
 
 def mapped_rooms():
@@ -58,10 +88,13 @@ def glb_colours(document, binary):
 
 
 def glb_triangles(path):
-    doc, binary = glb_share_picture.read(path.read_bytes())
-    held = [np.frombuffer(binary, "<f4", count=doc["accessors"][i]["count"] * 3, offset=doc["bufferViews"][i]["byteOffset"]).reshape(-1, 3).astype(np.float64) for i in (0, 1)]
-    order = np.frombuffer(binary, "<u4", count=doc["accessors"][3]["count"], offset=doc["bufferViews"][3]["byteOffset"])
-    return held[0][order].reshape(-1, 3, 3), held[1][order].reshape(-1, 3, 3)
+    _, spots, ways, _, faces = small.small_ground.read_glb(path.read_bytes())
+    return spots[faces].astype(np.float64), ways[faces].astype(np.float64)
+
+
+def glb_shades(path):
+    _, _, _, tones, faces = small.small_ground.read_glb(path.read_bytes())
+    return tones[faces[:, 0], :3]
 
 
 def first_seen(corners, start, way):
@@ -180,12 +213,50 @@ class HavensMiniatureHalls(unittest.TestCase):
         for half, town in self.towns.items():
             for lod in range(3):
                 mesh = small.build_lod(town, lod)
-                points = np.asarray(mesh.verts)
-                world = world_places(half, points).reshape(-1, 3, 2)
+                points, town_only = np.asarray(mesh.verts), small.MeshBuilder()
+                for name, draw in small.lod_parts(town, lod):
+                    if name != "approach":
+                        draw(town_only)
+                world = world_places(half, np.asarray(town_only.verts)).reshape(-1, 3, 2)
                 self.assertEqual(rooms_under(self.rooms, world.min(1), world.max(1)), [], (half, lod, "the town stands on a mapped room"))
                 self.assertGreaterEqual(points[:, 1].min(), town["spec"]["sea_bed"] - 1e-6)
                 _, _, _, base, height = small.lighthouse_geometry(town)
                 self.assertAlmostEqual(points[:, 1].max(), base + height, places=5, msg=(half, lod))
+
+    def test_the_cart_track_runs_from_the_real_one_to_the_gate(self):
+        town = self.towns["forlond"]
+        land, _, line = town["approach"]
+        self.assertIsNone(self.towns["harlond"]["approach"])
+        self.assertLess(abs(line[-1][1]) - town["spec"]["front"], 0.15)
+        for lod in (0, 1):
+            track = small.MeshBuilder()
+            small.add_approach(track, town, lod)
+            points = np.asarray(track.verts) * np.array([-1.0, 1.0, -1.0])
+            above = points[:, 1] - np.array([land(float(x), float(z)) for x, _, z in points])
+            self.assertGreaterEqual(above.min(), -small.small_ways.SUNK - 1e-6)
+            self.assertLessEqual(above.max(), small.small_ways.LIFT + 1e-6)
+            world = world_places("forlond", np.asarray(track.verts)).reshape(-1, 3, 2)
+            self.assertEqual(rooms_under(self.rooms, world.min(1), world.max(1)), ["146"], "the track lies in the room before the gate only")
+
+    def test_the_cart_track_takes_over_the_real_ones_ruts_where_it_starts(self):
+        town = self.towns["forlond"]
+        land, _, line = town["approach"]
+        spots = small.small_ways.curved(line, 0.5)
+        start, wide = spots[0][:2], spots[0][2]
+        way = spots[1][:2] - start
+        side = np.array([-way[1], way[0]]) / np.linalg.norm(way)
+        for turn in (-1.0, 1.0):
+            x, z = start + side * turn * small_ruts.GAUGE * wide
+            off, half = painted_way(bed_centre(gem_row("forlond")) + np.array([x, -z]) / CELL)
+            self.assertAlmostEqual(off / half, PAINTED_RUT, delta=0.1, msg=turn)
+        track = small.MeshBuilder()
+        small.add_approach(track, town, 0)
+        points = np.asarray(track.verts) * np.array([-1.0, 1.0, -1.0])
+        for turn in (-1.0, 1.0):
+            x, z = start + side * turn * small_ruts.GAUGE * wide
+            near = points[np.hypot(points[:, 0] - x, points[:, 2] - z) < 1e-4]
+            self.assertTrue(len(near), turn)
+            self.assertAlmostEqual(near[0, 1] - land(float(x), float(z)), small.small_ways.LIFT, places=5, msg=turn)
 
     def test_a_rebuild_gives_the_same_mesh(self):
         for half in small.HALVES:
@@ -242,6 +313,52 @@ class HavensMiniatureSurfaces(unittest.TestCase):
                 self.assertLessEqual(backs, seen * 0.01, (half, suffix, "a wall foot or quay wall is open"))
 
 
+class ForlondTrackIsTwoRuts(unittest.TestCase):
+    def test_nothing_lies_between_the_ruts(self):
+        line = small.APPROACHES["forlond"][1]
+        spine = np.array([p[:2] for p in small.small_ways.curved(line, 0.05)])
+        for suffix in ("", "_LOD1"):
+            doc, binary = glb_share_picture.read((OUT / f"havens_forlond{suffix}.glb").read_bytes())
+            part = ground_part(doc)
+            places = accessor(doc, binary, part["attributes"]["POSITION"]).astype(float) * [-1.0, 1.0, -1.0]
+            corners = places[accessor(doc, binary, part["indices"]).ravel()].reshape(-1, 3, 3)[:, :, [0, 2]]
+            sides = []
+            for triangle in corners:
+                signed = []
+                for spot in [*triangle, triangle.mean(axis=0)]:
+                    away = np.linalg.norm(spine - spot, axis=1)
+                    near = min(max(int(np.argmin(away)), 1), len(spine) - 2)
+                    way = spine[near + 1] - spine[near - 1]
+                    signed.append(float(np.sign((spot - spine[near]) @ [-way[1], way[0]]) * away.min()))
+                self.assertGreater(min(abs(value) for value in signed), 0.5 * small_ruts.INNER * line[0][2], suffix)
+                self.assertEqual(len({value > 0 for value in signed}), 1, suffix)
+                sides.append(signed[0] > 0)
+            self.assertEqual(set(sides), {False, True})
+
+    def test_the_ruts_carry_the_earth_picture_with_ragged_edges(self):
+        for suffix in ("", "_LOD1"):
+            path = OUT / f"havens_forlond{suffix}.glb"
+            doc, binary = glb_share_picture.read(path.read_bytes())
+            part = ground_part(doc)
+            material = doc["materials"][part["material"]]
+            self.assertEqual(material["alphaMode"], "MASK")
+            picture = material["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+            held = path.parent / doc["images"][doc["textures"][picture]["source"]]["uri"]
+            self.assertTrue(held.is_file())
+            places = accessor(doc, binary, part["attributes"]["TEXCOORD_0"])
+            self.assertEqual(len(places), doc["accessors"][part["attributes"]["POSITION"]]["count"])
+            with Image.open(held) as image:
+                alpha = np.asarray(image.convert("RGBA"))[:, :, 3] >= 255 * material["alphaCutoff"]
+            columns = np.split(alpha, small_ruts.COLUMNS, axis=1)
+            for column in columns:
+                self.assertFalse(column[:, 0].any() or column[:, -1].any())
+            widths = columns[0].sum(axis=1)
+            self.assertGreater(widths.min(), 0)
+            self.assertGreater(widths.std(), 0.05 * widths.mean())
+            for lead in columns[1:]:
+                self.assertFalse(lead[0].any(), "the first rows leave the road's own ruts showing")
+
+
 class HavensMiniatureLandmarks(unittest.TestCase):
     def test_installed_lods_keep_lighthouse_and_glazed_roof_colours_within_budget(self):
         roofs = json.loads((small.ROOT / "data/house_kit/elven_roofs.json").read_text())["roofs"]
@@ -255,8 +372,11 @@ class HavensMiniatureLandmarks(unittest.TestCase):
                 extras = doc["asset"]["extras"]
                 self.assertEqual(extras["lighthouse"], space)
                 self.assertEqual(extras["vessels"], small.harbour_vessels_meta(half))
-                self.assertEqual(len(doc["meshes"][0]["primitives"]), 1)
-                count = doc["accessors"][3]["count"] // 3
+                parts = doc["meshes"][0]["primitives"]
+                named = [doc["materials"][part["material"]]["name"] for part in parts]
+                track = [small.small_ground.MATERIAL] if half == "forlond" and lod < 2 else []
+                self.assertEqual(named, ["HavensSmall", *track], "the game leaves the town ground's own colour alone")
+                count = sum(doc["accessors"][part["indices"]]["count"] for part in parts) // 3
                 self.assertLess(count, previous, path.name)
                 previous = count
                 self.assertLessEqual(count, (small.LOD0_LIMIT, small.LOD1_LIMIT, small.LOD2_LIMIT)[lod])
@@ -385,7 +505,15 @@ class HavensMiniatureSites(unittest.TestCase):
             corners, _ = glb_triangles(OUT / f"havens_{half}.glb")
             size = np.ptp(corners.reshape(-1, 3), axis=0)
             for name, value in zip(("width", "height", "depth"), size, strict=True):
-                self.assertAlmostEqual(piece[name], value, places=2, msg=(half, name))
+                self.assertAlmostEqual(piece.get("whole", piece)[name], value, places=2, msg=(half, name))
+
+    def test_the_check_fails_when_the_land_under_a_road_has_moved(self):
+        for half, (gem, _line) in small.APPROACHES.items():
+            with mock.patch.object(small.small_ground, "land_moved", return_value="the land moved") as moved:
+                self.assertEqual(1, small.check_existing(OUT, half, WORLD))
+            world, asked, marks = moved.call_args.args
+            self.assertEqual((WORLD, gem), (world, asked))
+            self.assertTrue(marks, half)
 
     def test_the_gate_faces_its_room_and_stands_at_the_shared_side(self):
         for half, (room, cell, way_in) in GATE_ROOMS.items():
@@ -399,9 +527,7 @@ class HavensMiniatureSites(unittest.TestCase):
             along = np.array([out[1], out[0]])
             for suffix in ("", "_LOD1", "_LOD2"):
                 corners, normals = glb_triangles(OUT / f"havens_{half}{suffix}.glb")
-                doc, binary = glb_share_picture.read((OUT / f"havens_{half}{suffix}.glb").read_bytes())
-                order = np.frombuffer(binary, "<u4", count=doc["accessors"][3]["count"], offset=doc["bufferViews"][3]["byteOffset"])
-                shades = glb_colours(doc, binary)[order].reshape(-1, 3, 3)[:, 0]
+                shades = glb_shades(OUT / f"havens_{half}{suffix}.glb")
                 facing = normals[:, 0][:, [0, 2]] * np.array([-1.0, 1.0]) @ out
 
                 def plates(tone, seen, corners=corners, shades=shades):

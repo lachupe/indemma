@@ -18,6 +18,7 @@ sys.path.insert(0, ROOT)
 from bake import recipe  # noqa: E402
 from bake.planes import planes_faces_stage  # noqa: E402
 from bake.room_rules import model_doors  # noqa: E402
+from bake.room_rules.room_facts.overlay import HOUSE_MODEL_BY_HAND  # noqa: E402
 from bake.room_rules.side_records import kit_house  # noqa: E402
 from bake.side_plan import side_record  # noqa: E402
 from bake.sockets import curtain_walls, waterway  # noqa: E402
@@ -251,13 +252,16 @@ class StandingHouse(unittest.TestCase):
     TABLE: ClassVar[dict] = {FILE: {"size": [8.0, 6.0, 10.0], "faces": {"front": {"leaves": ["leaf"], "opening": {"width": 1.4, "height": 2.6, "depth": 0.1, "shape": "square"}}}}}
 
     KIT = kit_house.FOLDER + "hut.json"
+    HOBBIT = model_doors.HOBBIT + "hut.json"
+    BY_CENSUS: ClassVar[dict] = {"look": {HOUSE_MODEL_BY_HAND: False}}
+    BY_HAND: ClassVar[dict] = {"look": {HOUSE_MODEL_BY_HAND: True}}
 
-    def faults(self, part=(10.0, 8.0), pads=(), opening=(1.4, 2.6), down=(-4.0, 6.5), rows=(), file=FILE, face="front", yard=None):
+    def faults(self, part=(10.0, 8.0), pads=(), opening=(1.4, 2.6), down=(-4.0, 6.5), rows=(), file=FILE, face="front", yard=None, room=None):
         cut = {"width": opening[0], "height": opening[1]}
         ways = {"8:east|9:west": {"faces": {"a": {"model": {"file": file, "face": face}, "window": cut}, "b": yard}, "opening": cut, "leaf": {"opening": cut}}}
         with mock.patch.object(model_doors, "table", return_value=dict(self.TABLE, **{file: self.TABLE[self.FILE]})):
             return pc.standing_house_faults({"9": file}, {"9": {"part": list(part), "middle": [2.0, 2.0]}}, pads, ways,
-                                            {"9": {"down": {"way": "trapdoor", "at": list(down), "size": [2.0, 2.0], "facing": 0.0}}}, rows)
+                                            {"9": {"down": {"way": "trapdoor", "at": list(down), "size": [2.0, 2.0], "facing": 0.0}}}, rows, rooms={"9": room} if room else None)
 
     def test_a_house_of_its_models_plan_holds_and_each_rule_broken_is_named(self):
         rows = [river()]
@@ -273,6 +277,31 @@ class StandingHouse(unittest.TestCase):
         self.assertEqual(self.faults(part=(16.0, 16.0), file=self.KIT), [])
         self.assertEqual(len(self.faults(part=(16.0, 16.0), opening=(1.1, 2.6), file=self.KIT)), 3)
         self.assertEqual(len(self.faults(rows=[river()], down=(0.0, -4.0), file=self.KIT)), 1)
+
+    def test_a_hobbit_house_the_census_names_is_fitted_to_its_room_and_keeps_the_door_and_river_rules(self):
+        self.assertEqual(self.faults(part=(2.7, 6.0), file=self.HOBBIT, room=self.BY_CENSUS), [])
+        self.assertEqual(self.faults(part=(16.0, 16.0), file=self.HOBBIT, room=self.BY_CENSUS), [])
+        self.assertEqual(len(self.faults(part=(2.7, 6.0), opening=(1.1, 2.6), file=self.HOBBIT, room=self.BY_CENSUS)), 3)
+        self.assertEqual(len(self.faults(rows=[river()], down=(0.0, -4.0), file=self.HOBBIT, room=self.BY_CENSUS)), 1)
+
+    def test_a_hobbit_house_the_hand_layer_names_or_nothing_marks_has_a_room_of_its_own_size(self):
+        for room in (self.BY_HAND, {"look": {}}, {}, None):
+            with self.subTest(room=room):
+                self.assertEqual(self.faults(file=self.HOBBIT, room=room), [])
+                self.assertEqual(len(self.faults(part=(2.7, 6.0), file=self.HOBBIT, room=room)), 1)
+                self.assertEqual(len(self.faults(part=(16.0, 16.0), file=self.HOBBIT, room=room)), 2)
+
+    def test_the_census_fits_no_scene_to_its_room(self):
+        self.assertEqual(len(self.faults(part=(2.7, 6.0), room=self.BY_CENSUS)), 1)
+
+    def test_a_great_house_or_stone_hall_by_hand_in_a_room_of_another_size_is_a_fault(self):
+        for name in ("great-house", "stone-hall"):
+            file = f"{model_doors.HOBBIT}{name}.json"
+            wide, _, deep = model_doors.standing_house(file)["size"]
+            for part, wrong in (([wide, deep], False), ([wide - 1.0, deep], True), ([wide / 2.0, deep / 2.0], True)):
+                with self.subTest(house=name, part=part):
+                    found = pc.standing_house_faults({"9": file}, {"9": {"part": part}}, [], {}, {}, [], rooms={"9": {"house_model": file, **self.BY_HAND}})
+                    self.assertEqual(any("plan" in why and "model" in why for _, why in found), wrong)
 
     def test_a_way_inside_a_house_and_a_yard_gate_opposite_its_door_are_no_fault(self):
         self.assertEqual(self.faults(opening=(1.1, 2.0), file=self.KIT, face="inside"), [])

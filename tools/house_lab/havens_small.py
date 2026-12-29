@@ -18,7 +18,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.shared import grid, map_seed
-from tools.house_lab import havens_beacons, havens_halls
+from tools.house_lab import havens_beacons, havens_halls, small_ground, small_ruts, small_ways
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL = grid.CELL_UNITS
@@ -66,6 +66,8 @@ STAIR_WIDE = 0.075
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
+
+APPROACHES = {"forlond": ("gem.grey-havens-forlond", tuple((x, z, 1.97) for x, z in ((-0.38, -20.8), (-0.3, -19.6), (-0.9, -17.5), (-1.1, -16.2), (-0.5, -14.5), (0.7, -12.7), (1.2, -11.2), (1.2, -9.6))))}
 
 LIGHTHOUSE_SPACES = {"harlond": "space:inside-the-lighthouse", "forlond": "space:lighthouse-2"}
 
@@ -135,8 +137,9 @@ def input_fingerprint(half: str) -> str:
     ):
         h.update(rel.encode("utf-8"))
         h.update((ROOT / rel).read_bytes())
-    for source in (Path(__file__), Path(havens_halls.__file__)):
+    for source in (Path(__file__), Path(havens_halls.__file__), Path(small_ways.__file__), Path(small_ground.__file__)):
         h.update(source.read_bytes().replace(b"\r\n", b"\n"))
+    h.update(small_ruts.fingerprint_parts())
     h.update(json.dumps(lighthouse_spec(half), sort_keys=True).encode())
     h.update(json.dumps(glass_colour(), sort_keys=True).encode())
     h.update(json.dumps((havens_beacons.BRONZE, havens_beacons.MARBLE, havens_beacons.CRYSTAL)).encode())
@@ -375,6 +378,13 @@ def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
     return {"tris": len(idx) // 3, "min": pmin, "max": pmax}
 
 
+def approach_of(world_dir: Path, half: str) -> tuple | None:
+    if half not in APPROACHES:
+        return None
+    gem, line = APPROACHES[half]
+    return small_ground.land_around(world_dir, gem), small_ground.painted_patch(world_dir, small_ground.socket_centre(world_dir, gem)), line
+
+
 def load_havens_data(world_dir: Path, half: str) -> dict:
     spec = HALVES[half]
     edges = json.loads(gzip.decompress((world_dir / "edges.json.gz").read_bytes()))
@@ -437,6 +447,7 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
         "grow": spec["unit"] / spec["vessel_unit"],
     }
     data["paved"] = paved_rects(data)
+    data["approach"] = approach_of(world_dir, half)
     for group in havens_halls.group_of(buildings):
         raised = any(on_paving(data, *middle_of(hall_parts(b, data))) for b in group)
         for b in group:
@@ -1160,6 +1171,13 @@ def panel(builder: MeshBuilder, frame: GateFrame, across: tuple, out: float, tal
     havens_halls.face(builder, [frame.at(a, out, y) for a, y in ((across[0], tall[0]), (across[1], tall[0]), (across[1], tall[1]), (across[0], tall[1]))], frame.facing(way), colour)
 
 
+def add_approach(builder: MeshBuilder, data: dict, lod: int) -> list[tuple[float, float]]:
+    if data["approach"] is None:
+        return []
+    land, patch, line = data["approach"]
+    return small_ruts.draw(builder, line, land, lambda x, z: small_ground.painted(patch, x, z), (0.5, 1.0)[lod])
+
+
 def add_gatehouse(builder: MeshBuilder, data: dict, lod: int) -> None:
     gate, frame = data["spec"]["gate"], GateFrame(data)
     wide, high, radius, low = gate["half"], gate["height"], gate["tower"], data["spec"]["sea_bed"]
@@ -1311,7 +1329,8 @@ def add_buildings(builder: MeshBuilder, data: dict, lod: int) -> None:
 
 
 def lod_parts(data: dict, lod: int) -> list[tuple[str, object]]:
-    parts = [("paving", lambda b: add_paving(b, data, lod))]
+    parts = [("approach", lambda b: add_approach(b, data, lod))] if lod < 2 else []
+    parts += [("paving", lambda b: add_paving(b, data, lod))]
     if lod < 2:
         parts += [("streets", lambda b: add_streets(b, data)), ("quays", lambda b: add_quays(b, data, lod)), ("green", lambda b: add_green(b, data, lod))]
     if lod == 0:
@@ -1327,6 +1346,18 @@ def build_lod(data: dict, lod: int) -> MeshBuilder:
     return b
 
 
+def write_town(path: Path, data: dict, lod: int, builder: MeshBuilder, extras: dict) -> dict:
+    track = MeshBuilder()
+    uvs = add_approach(track, data, lod) if lod < 2 else []
+    if not track.indices:
+        return write_glb(path, builder, extras)
+    raw, made = small_ground.glb_bytes(path.stem, "HavensSmall", "indemma-havens-small", builder, (len(track.verts), len(track.indices)), extras)
+    raw = small_ruts.with_picture(raw, small_ground.MATERIAL, uvs)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(raw)
+    return made
+
+
 def triangle_split(data: dict, lod: int) -> dict[str, int]:
     split = {}
     for name, draw in lod_parts(data, lod):
@@ -1336,7 +1367,7 @@ def triangle_split(data: dict, lod: int) -> dict[str, int]:
     return split
 
 
-def check_existing(out_dir: Path, half: str) -> int:
+def check_existing(out_dir: Path, half: str, world_dir: Path = ROOT / "data/world") -> int:
     expected = input_fingerprint(half)
     name = f"havens_{half}"
     for suffix in ("", "_LOD1", "_LOD2"):
@@ -1350,6 +1381,11 @@ def check_existing(out_dir: Path, half: str) -> int:
         found = doc.get("asset", {}).get("extras", {}).get("havens_small_fingerprint", "")
         if found != expected:
             print(f"FAIL: {target} fingerprint {found[:12]} != current {expected[:12]}", file=sys.stderr)
+            return 1
+    if half in APPROACHES:
+        moved = small_ground.land_moved(world_dir, APPROACHES[half][0], doc["asset"]["extras"].get("road_land", []))
+        if moved:
+            print(f"FAIL: {target}: {moved}", file=sys.stderr)
             return 1
     print(f"OK: {out_dir / name}.glb (+ LOD1/LOD2) matches current town inputs ({expected[:12]})")
     return 0
@@ -1368,15 +1404,14 @@ def main() -> int:
         out_dir = ROOT / out_dir
 
     halves = ("harlond", "forlond") if args.half == "both" else (args.half,)
-    if args.check:
-        rc = 0
-        for h in halves:
-            rc |= check_existing(out_dir, h)
-        return rc
-
     world_dir = Path(args.world)
     if not world_dir.is_absolute():
         world_dir = ROOT / world_dir
+    if args.check:
+        rc = 0
+        for h in halves:
+            rc |= check_existing(out_dir, h, world_dir)
+        return rc
 
     for h in halves:
         data = load_havens_data(world_dir, h)
@@ -1385,12 +1420,14 @@ def main() -> int:
                   "lighthouse": data["lighthouse"]["space"],
                   "glazed_halls": [b["id"] for b in data["buildings"] if b["glazing"]],
                   "vessels": harbour_vessels_meta(h)}
+        if data["approach"] is not None:
+            extras["road_land"] = small_ground.land_marks(data["approach"][0], [spot[:2] for spot in small_ways.curved(data["approach"][2], 0.5)])
         built = [build_lod(data, lod) for lod in range(3)]
         counts = [b.tri_count() for b in built]
         if any(count > limit for count, limit in zip(counts, (LOD0_LIMIT, LOD1_LIMIT, LOD2_LIMIT), strict=True)):
             print(f"FAIL: triangle budget exceeded: havens_{h} {counts} {[triangle_split(data, lod) for lod in range(3)]}", file=sys.stderr)
             return 1
-        made = [write_glb(out_dir / f"havens_{h}{suffix}.glb", b, extras) for suffix, b in zip(("", "_LOD1", "_LOD2"), built, strict=True)]
+        made = [write_town(out_dir / f"havens_{h}{suffix}.glb", data, lod, b, extras) for lod, (suffix, b) in enumerate(zip(("", "_LOD1", "_LOD2"), built, strict=True))]
         print(f"havens_{h} (buildings={len(data['buildings'])}, quays={len(data['quays'])}): size={[round(made[0]['max'][i] - made[0]['min'][i], 3) for i in range(3)]}")
         for lod in range(3):
             print(f"  LOD{lod} {counts[lod]}: {triangle_split(data, lod)}")

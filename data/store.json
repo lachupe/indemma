@@ -152,13 +152,13 @@
 		"mountain": {"folder": "assets/mountain", "store": "packs/mountain", "sha256": "875b3b2b080ea75c1307b7a2c75d6c4899fae0cd3d09d6e6ca5f3fa7ae1db375", "files": 20, "bytes": 84974308},
 		"murals": {"folder": "assets/murals", "store": "packs/murals", "sha256": "eaabb1ef97897183aa925c2ed25547f352d426be8bf1f4e6510dec815ac2788e", "files": 1129, "bytes": 385103260},
 		"nature": {"folder": "assets/nature", "store": "packs/nature", "sha256": "9350b729089694ed4db4a9429d6940cd44f4e3fdc6a658ec0c59573adeea770c", "files": 376, "bytes": 6972980},
-		"props": {"folder": "assets/props", "store": "packs/props", "sha256": "300535f80cdb8926c7037054994b19f60a025a7d2456572a4cdfad9978a9a01c", "files": 5392, "bytes": 1131514885},
+		"props": {"folder": "assets/props", "store": "packs/props", "sha256": "785e5c7d8243ad672389425fe4c12b3c1d65414cad59408aebe4c1600127419b", "files": 5444, "bytes": 1271228929},
 		"sounds": {"folder": "assets/sounds", "store": "packs/sounds", "sha256": "fae16d40e7f7d61ca4485b44d57d7f86c4acb65fc64761f40c423224aaabcdf4", "files": 843, "bytes": 22356656},
 		"texture_variants": {"folder": "assets/texture_variants", "store": "packs/texture_variants", "sha256": "39eaa34004e14fb41a75ae15ca321b1ca7786ee2a4510fff418f05670143f13d", "files": 5412, "bytes": 1976394506},
 		"town": {"folder": "assets/town", "store": "packs/town", "sha256": "e337b5920fca923d03519ef9a711c80817a8b46710b0296e8209c3fd06e1019e", "files": 142, "bytes": 60387934},
 		"wallkits": {"folder": "assets/wallkits", "store": "packs/wallkits", "sha256": "03c87b9ca20340282d933b34b1eecf63df316d45543011286a1e54d80e5af3f2", "files": 468, "bytes": 183253524},
 		"weapons": {"folder": "assets/weapons", "store": "packs/weapons", "sha256": "ecde2832a379df64d7bef935629e93309f6cfcc463a070cad4f502f0d73c7a82", "files": 141, "bytes": 15269952},
-		"world": {"folder": "data/world", "store": "packs/world-3aa480d6", "sha256": "3994583454882024da4582507733f9af2a2f3d5c468e7c348c4e998491a8b736", "files": 67, "bytes": 543746550, "branch": "world", "commit": "616dc369d216fb9a628615bcd6883b366156f57f"},
+		"world": {"folder": "data/world", "store": "packs/world-6f74a694", "sha256": "b00c99a4f4f848bb22facf54a1977693282fb383b962ca399991bbcb8bf2d5c1", "files": 67, "bytes": 550359769, "branch": "world", "commit": "985399fd0cf6a9f7088671496cd68c28819d6b4a"},
 		"zones": {"folder": "assets/zones", "store": "packs/zones", "sha256": "84a69a8578435c9e6eabba07335afed17dc6cb97ee63191ca6fb2edffed6d913", "files": 194, "bytes": 143590659}
 	}
 }

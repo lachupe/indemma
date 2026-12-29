@@ -11,7 +11,7 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
-from bake.cave_shell import aprons, brows, field as fields, joins, outline, rooms, untangle
+from bake.cave_shell import aprons, brows, chasms, field as fields, joins, outline, pits, rooms, untangle
 from bake.cave_shell import mouths as open_mouths
 from bake.cave_shell.distinct import distinct
 from bake.shared.noise import value_noise
@@ -112,6 +112,9 @@ def own_height(place, r):
 
 
 def brow_cuts(f):
+    """The storey's cuts (brows.cuts()). A patch with a way up or down found has the tiles' own, those that stand on its grid."""
+    if getattr(f, "tiles", None) is not None:
+        return f.kept("brows", lambda: [cut for cut in brow_cuts(f.tiles) if brows.on_grid(f, cut)])
     return f.kept("brows", lambda: brows.cuts(f, [room_height(f.place, r) for r in f.members]))
 
 
@@ -405,6 +408,7 @@ def massif(f, px, py):
         return f(px, py) - trunk_hollow.WALL
     grown = f.kept("massif", lambda: fields.rects([(*r.centre, r.half[0] + MASSIF_GROW, r.half[1] + MASSIF_GROW, 3.0) for r in f.members]))
     m = fields.in_blocks(lambda x, y: fields.melted(np.full(x.shape, 1e9), fields.rect_rows(grown, x, y), [3.0] * len(f.members)), *f.bent(px, py))
+    m = fields.melted_near(m, [fields.outline_rect(px, py, *box) - MASSIF_GROW for box in chasms.cells(f)], 3.0)
     for (dx, dy), (x0, y0, x1, y1), _built, _ways in fields.closing_rows(f.place, f.storey):
         far = EDGE_IN + EDGE_OUT
         sx0, sx1 = sorted((x0, x1 + dx * far))
@@ -487,7 +491,7 @@ def floor_field(f, X, Y, CF, seed):
     tunnel, across, bowl = tunnel_section(f, X, Y, CF)
     ground = base + FLOOR_OVER + free * (1.0 - tunnel) * (roll + foot + mounds + aprons.height(f, X, Y)) \
         + level * tunnel * bowl * (1.0 - across) ** 2
-    return out_of_water(f, X, Y, water_bed(f, X, Y, ground))
+    return pits.sunk(f, X, Y, out_of_water(f, X, Y, water_bed(f, X, Y, ground)), FLOOR_OVER)
 
 
 def out_of_water(f, X, Y, ground):
@@ -899,11 +903,19 @@ def lean_off_arrows(f, px, py):
 
 
 COLLAR_KEEP = 1.5
+LEAN_MOST = 10.0
 
 
 def lean_off_collars(f, px, py):
     """How far each wall point may be pushed into the cave and keep COLLAR_KEEP off every way's opening up or down of the storey (fields.collars()):
-    no wall, and no rim on its head, leans over an opening (MAPEDIT.1400: "caves cover exits almost completely")."""
+    no wall, and no rim on its head, leans over an opening (MAPEDIT.1400: "caves cover exits almost completely"). A found way's patch eases into the tiles' own at its edges."""
+    if getattr(f, "tiles", None) is not None:
+        own, theirs = (np.minimum(off_collars(g, px, py), LEAN_MOST) for g in (f, f.tiles))
+        return theirs + (own - theirs) * f.cut_share(px, py)
+    return off_collars(f, px, py)
+
+
+def off_collars(f, px, py):
     boxes = getattr(f, "collars", [])
     if not boxes:
         return np.full(np.shape(px), np.inf)
@@ -1071,7 +1083,15 @@ def seen_from(outside, part):
 
 
 def knolls(f, px, py):
-    """How much higher the hill stands over each opening up through the roof, whose lining (ways.lining()) rises past it."""
+    """How much higher the hill stands over each opening up through the roof, whose lining (ways.lining()) rises past it. A found way's patch
+    eases into the tiles' own at its edges."""
+    if getattr(f, "tiles", None) is not None:
+        own, theirs = knolled(f, px, py), knolled(f.tiles, px, py)
+        return theirs + (own - theirs) * f.cut_share(px, py)
+    return knolled(f, px, py)
+
+
+def knolled(f, px, py):
     from bake.cave_shell import ways
     boxes = [box for _k, box in ways.up_boxes(f.place, f.storey)] + [d.hole_box() for d in f.place.domes if d.storey == f.storey and d.hole]
     out = np.zeros(np.shape(px))
@@ -1939,10 +1959,16 @@ def bed_mesh(f, CX, CY, CF, M, top, floor, built, rim):
     these it stopped short of them, and a cut there looked into nothing). The rim leans out over the hollow past the floor's edge. A coarse
     corner more than BED_PAST past the cap's end is drawn back to there (onto_line()), as the cap's are: kept where the grid has it, the bed
     stood out in steps over the void. It stays where drawing it back would bare the rim (drawn_back()). Over a built room the cave passes over
-    it keeps to that room's ceiling (over_passed()), one cell of the grid further than the rest of the rock: its own cells are two wide."""
+    it keeps to that room's ceiling (over_passed()), one cell of the grid further than the rest of the rock: its own cells are two wide.
+    Where a chasm's joins opened the rock beside a room it lies on as under that rock: it stopped short there, and a look on the slant passed.
+    Under a pit or a chasm it is one basin closed all round (pits.under()): with an open edge down there, a look on the slant ran out under it."""
+    deep, floor = pits.under(f, CX, CY, CF, floor)
     jx, ix = (np.unique(np.append(np.arange(0, n, 2), n - 1)) for n in CF.shape)
     at = np.ix_(jx, ix)
-    rock = (CF > 0.0) & (M < EDGE_OUT)
+    rock = CF > 0.0
+    for x0, y0, x1, y1 in chasms.joins(f):
+        rock |= (x0 <= CX) & (x1 >= CX) & (y0 <= CY) & (y1 >= CY)
+    rock &= M < EDGE_OUT
     rock = rock[:-1, :-1] | rock[1:, :-1] | rock[:-1, 1:] | rock[1:, 1:]
     under = ((CF > -BED_INTO) & (M < -GRID))[at]
     need = np.logical_or.reduceat(np.logical_or.reduceat(rock, jx[:-1], axis=0), ix[:-1], axis=1)
@@ -1957,6 +1983,10 @@ def bed_mesh(f, CX, CY, CF, M, top, floor, built, rim):
     for _ in range(2):
         p = np.pad(low, 1, mode="edge")
         low = np.minimum.reduce([p[j:j + low.shape[0], i:i + low.shape[1]] for j in range(3) for i in range(3)])
+        p = np.pad(deep, 1, mode="edge")
+        deep = np.logical_or.reduce([p[j:j + low.shape[0], i:i + low.shape[1]] for j in range(3) for i in range(3)])
+    deep = deep[at]
+    need |= deep[:-1, :-1] | deep[1:, :-1] | deep[:-1, 1:] | deep[1:, 1:]
     low = low - BED_UNDER
     if f.passed:
         p = np.pad(over_passed(f, CX, CY), 1, mode="edge")
@@ -1994,6 +2024,7 @@ def plan_of(f):
 def build(f, seed=SEED):
     """{part: (points, normals, triangles)} of a storey. From above: floor, walls, rim, cap. From inside also: walls_high, ceiling, dark, and beside an open room
     the hill over them. Under the rock: bed.
+    A chasm's black bed lies with the ends of the walls (`end`), black from above and from inside alike.
     The hollow (floor, walls, walls_high, ceiling, dark) is closed (FIX.796 step 3, loose_edges()): the walls stand on the zero line of the
     ceiling's grid (outline.cells()), and the floor, the ceiling and the dark sheet are that grid's cells cut to the same line, their outer
     edge the walls' foot and head (hollow())."""
@@ -2022,6 +2053,10 @@ def build(f, seed=SEED):
         outdoors = in_open(f, roof[0][:, 0], -roof[0][:, 2], open_mouths.flat(f))[roof[1]].all(axis=1)
         roof, in_dark = (roof[0], roof[1][~outdoors]), in_dark[~outdoors]
     ceiling, sheet = (roof[0], roof[1][~in_dark]), (roof[0], roof[1][in_dark])
+    black = pits.in_black(f, *ground)
+    if black.any():
+        end = (np.concatenate([end[0], ground[0]]), np.concatenate([end[1], ground[1][black] + len(end[0])]))
+        ground = (ground[0], ground[1][~black])
     top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
     built = in_built(f, CX, CY)
     cap = cap_mesh(f, CX, CY, CF, top, M, lambda x, y: rock_top(f, x, y, f(x, y), seed)[0])
@@ -2039,18 +2074,19 @@ FINE_NEAR, FINE_EDGE, FINE_PASSES = 1.2, 0.4, 3
 
 
 def finer(f, pts, tri, cell, ids, loops):
-    """The storey's plan mesh cut finer round each framed opening (fields.crowns()): the rock over it rises within LINTEL_IN, which the grid
-    of GRID alone smeared over a whole cell, a slanting edge either side of every opening. The line's own points, already softened
-    (`loops`), are cut with it."""
+    """The storey's plan mesh cut finer along the edges of each pit and chasm (pits.py) and round each framed opening (fields.crowns()): the
+    rock over it rises within LINTEL_IN, which the grid of GRID alone smeared over a whole cell, a slanting edge either side of every
+    opening. The line's own points, already softened (`loops`), are cut with it."""
     boxes = [box for box, _height in getattr(f, "crowns", [])]
-    if not boxes or not len(tri):
+    if not (boxes or pits.on(f)) or not len(tri):
         return pts, tri, cell, ids, loops
     soft = pts.copy()
     for ring, line in zip(ids, loops, strict=True):
         soft[ring] = line
 
     def wanted(x, y, length):
-        return (length > FINE_EDGE) & (np.min([fields.outline_rect(x, y, *box) for box in boxes], axis=0) < FINE_NEAR)
+        near = [fields.outline_rect(x, y, *box) < FINE_NEAR for box in boxes]
+        return (length > FINE_EDGE) & np.logical_or.reduce([*near, pits.edges(f, x, y)])
 
     for _ in range(FINE_PASSES):
         pts, tri, cell, ids, parents = outline.split(pts, tri, cell, ids, wanted)
@@ -2085,7 +2121,7 @@ def hollow(f, pts, tri, mouths, feet, heads, over, seed):
     rings = np.concatenate(mouths.rings) if mouths.rings else np.zeros(0, np.int64)
     flat = np.full(len(pts), -1)
     foot, head = (np.concatenate(edge) if edge else np.zeros((0, 3)) for edge in (feet, heads))
-    ground = spread(f, pts, tri, rings, foot, flat, len(pts), lambda hx, hy, _x, _y: floor_field(f, hx, hy, f(hx, hy), seed))
+    ground = spread(f, pts, tri, rings, foot, flat, len(pts), lambda *at: ground_over(f, *at, seed), lambda *at: pits.edged(f, tri, *at))
     if not mouths.cuts:
         roof = spread(f, pts, tri, rings, head, flat, len(pts), lambda *at: roof_over(f, *at, None, seed))
         return (ground, tri[:, ::-1]), (roof, tri)
@@ -2094,13 +2130,22 @@ def hollow(f, pts, tri, mouths, feet, heads, over, seed):
     return (ground, tri[:, ::-1]), (roof, cells)
 
 
-def spread(f, pts, tri, line, to, way, first, height):
+def ground_over(f, hx, hy, x, y, seed):
+    """The ground of the floor's points: of the place the walls moved each to (hx, hy), over a pit (pits.py) of where it stands (x, y): a pit's
+    sides are too steep for the few centimetres between the two."""
+    over = pits.off(f, x, y) < 0.0
+    hx, hy = np.where(over, x, hx), np.where(over, y, hy)
+    return floor_field(f, hx, hy, f(hx, hy), seed)
+
+
+def spread(f, pts, tri, line, to, way, first, height, settle=lambda x, y, free: (x, y)):
     """The points of a floor's or a roof's plan mesh where they stand between the walls, its outline's (`line`) at `to`: drawn after the walls
-    (drag()), turned cells back (untangle.py; `first`: the points the storey's plan mesh had before a brow cut it), at the `height` of (the place the walls moved each to, where it stands)."""
+    (drag()), turned cells back (untangle.py; `first`: the points the storey's plan mesh had before a brow cut it), `settle`d there (its `free`
+    points are those off the outline), at the `height` of (the place the walls moved each to, where it stands)."""
     inner = np.ones(len(pts), bool)
     inner[line] = False
     px, py = drag(pts, inner, line, to, way)
-    x, y = untangle.untangled(pts, tri, inner, px, py, first)
+    x, y = settle(*untangle.untangled(pts, tri, inner, px, py, first), inner)
     left = in_neck(f, px, py) & ~in_neck(f, x, y)
     v = np.stack([x, height(np.where(left, x, px), np.where(left, y, py), x, y), -y], axis=1)
     v[line] = to
@@ -2227,7 +2272,7 @@ def under_built_above(f, part):
     return v, tri[~into]
 
 
-HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark", "lid", "end", "end_high")
+HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark", "lid", "sky", "end", "end_high")
 DECLARED_NEAR = 1.6    # units round a declared opening (a way's side into a built room, a void's column, a built room) an edge may end
 
 
