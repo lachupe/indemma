@@ -54,8 +54,6 @@ const NUMBER_WORDS: PackedStringArray = ["two", "three", "four", "five", "six", 
 	"twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
 const VAGUE_NUMBERS: PackedStringArray = ["several", "many"]
 
-static var _counted_line: RegEx = RegEx.create_from_string("(?i)^there are (\\d+|[a-z]+) .+ here\\b")
-
 ## The room the objects lie in: MUME's id, -1 while unknown or where MUME gave none.
 var server_id: int = -1
 ## False when the room display could not show the room (darkness, fog): the list is then empty
@@ -147,10 +145,12 @@ func count_grouped() -> void:
 			object["target"] = null
 
 static func counted(entry: Dictionary, sorter: ItemClassifier) -> Dictionary:
-	var said: RegExMatch = _counted_line.search(str(entry.get("line", "")))
-	if said == null or sorter == null or entry.get("container") == true or int(entry.get("count", 1)) != 1:
+	var words: PackedStringArray = str(entry.get("line", "")).to_lower().split(" ", false)
+	if words.size() < 5 or words[0] != "there" or words[1] != "are" or words[-1] != "here.":
 		return entry
-	var many: int = number_of(said.get_string(1).to_lower())
+	if sorter == null or entry.get("container") == true or int(entry.get("count", 1)) != 1:
+		return entry
+	var many: int = number_of(words[2])
 	if many < 2:
 		return entry
 	var one: Dictionary = entry.duplicate()
