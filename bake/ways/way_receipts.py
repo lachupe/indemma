@@ -4,8 +4,8 @@ from bake.inputs import hand_receipts
 from bake.inputs.hand_receipts import ROOM_FACT
 from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout import baked_layout
-from bake.shared import relief_height as rh
 from bake.room_rules.room_facts.catalogue import SIDES
+from bake.shared import relief_height as rh
 from bake.ways import way_encode
 from bake.ways.ground_piece import HAND_PIECES
 
