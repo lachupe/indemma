@@ -143,3 +143,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Cause, measured on the model file: Woven_Rug_Floor.glb is a pile of about 5 sheets. Over 69 % of its surface the two topmost sheets lie less than 0.001 of its length apart (24 % under 0.0002), so the graphics card shows now one, now the other. Single_Carpet_Ornate.glb is clean (1 %). It is the default piece of the kind rug, so every room with a plain rug has the fault. That 117660 carries this model is read from the picture and the default, not yet from the baked room. Cure planned: take the hidden sheets out of the model, look unchanged. Script: storage/tmp/hardening/layers.py.
+
+## Note 2026-12-29
+
+Cure built, not in a branch yet: storage/tmp/hardening/rugbuild.py makes the rug anew as one sheet from the height and colour on top at every point (rugtop.py), 1088 triangles instead of 2988 by count of the index, same outline to 0.003, no point with a second sheet; rug-compare.png shows old above new, the pattern the same. The picture of the player shows this model. Next, after the landing of integration/bake-1229-1300 (it changes the props pack too): worktree mume3d-h1639, branch fix/1639-rug-one-sheet-1229; replace the file by rename (it is hard-linked into other checkouts), the test, import, model_stand_ins, store push of props, provenance --record, review, gate. No bake.
