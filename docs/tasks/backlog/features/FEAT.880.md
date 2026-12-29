@@ -19,7 +19,7 @@ stage_note: "At 1a1405338f: gate 15 of 16; the one red, window_place_popup_smoke
 assignment: {"session": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "name": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "machine": "archalpha", "worktree": "mume3d-share-choices", "branch": "feat/share-choices-1228", "started": "2026-12-28T20:22:19Z"}
 ---
 
-# FEAT.880 — Consent split into three choices (what I discover, tickets, avatar) on a shorter, clearer page
+# FEAT.880 — Consent split into choices per kind (Send and Examine) on a shorter, clearer page
 ## Goal and scope
 
 Request: "May be we need a split choice, what they want to share and what not? Sharing mobs, exits, equipment and room data ... Sending tickets and
@@ -27,15 +27,16 @@ bug reports. Sending selected avatar (and what else) for others to see." "Also s
 collected, what may be sent." (the user, 2026-12-28)
 Outcome: one consent becomes three choices, each off until ticked, on one short page that says for each what is collected and what is sent. The guide's question page
 offers the same.
-Constraints: ADR 0580, 0581 (refined by 0584); FEAT.865.
+Widened 2026-12-29 (the user; ADR 0592): a Send switch each for rooms, exits, items, creatures, objects; an Examine switch each for items, creatures, objects, off until ticked; no automatic looks along exits; the same switches in the consent window, in Settings and under the eye.
+Constraints: ADR 0580, 0581 (refined by 0584, 0592); FEAT.865.
 
 Fact and owner: new: shared_kinds
 
 ## Acceptance
 
-- The page and the guide's question show three choices (what I discover, tickets and bug reports, my avatar), off for a new player, with Share nothing, Share everything and Share what I ticked.
+- The page and the guide's question show seven Send choices (rooms, exits, items, creatures, objects, tickets and bug reports, my avatar) and three Examine choices (items, creatures, objects), off for a new player, with Share nothing, Share everything and Share what I ticked.
 - Each choice works alone: only its kind is collected and sent; a choice taken back deletes what still waits of its kind, and the avatar from the server.
-- The auto-examine and the room comparison work only while discoveries are shared; the capture, which stays on the computer, while anything is shared.
+- Only a kind ticked under Examine, and sent, is examined; exits never; the room comparison works only while rooms are sent; the capture, which stays on the computer, while anything is shared.
 - Who agreed to the earlier page is asked once more.
 - Each choice says what is collected, what is sent, and an example, true to the code.
 

@@ -16,7 +16,7 @@ direction or examining every direction. Keep this one off for sure."; items, mob
 1. A Send switch each for rooms, exits, items, creatures and objects, beside tickets and the avatar. An Examine switch each for
    items, creatures and objects. All are off until ticked.
 2. Indemma never looks along an exit by itself; the code is removed. A look the player types is still filed, and sent if exits are.
-3. Examine needs Send for the same kind. Share everything ticks every Send and no Examine. Share nothing turns both off.
+3. Examine needs Send for the same kind; Send taken back takes its Examine back, and Send on again leaves it off. Share everything ticks every Send and no Examine. Share nothing turns both off.
 4. The switches stand on the program's page and in the guide, in Settings › Profiles & Data, and in the menu of the eye at the top
    right. While nothing is shared, a switch opens the page first, so nobody agrees without the words.
 5. Settings saved before this examine nothing: their switches were on as shipped, not chosen.
