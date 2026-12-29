@@ -73,6 +73,8 @@ const HIGH_ROUTE: StringName = &"route"
 const LITTLE_FACTOR: float = 1.25
 const HEIGHT_RATE: float = 2.5
 const WHEEL_GRACE_MS: int = 500
+const MAX_PACE_SPEED_ROOMS: float = 4.5
+const PACE_DECAY_RATE: float = 8.0
 
 ## The steps in the window: when each was taken, where it went and where it came from.
 var steps: Array[int] = []
@@ -128,6 +130,9 @@ var _here: Vector3 = NOWHERE
 var _goal_look: Vector3 = Vector3.ZERO
 var _wheel_moving: bool = false
 var _wheel_ms: int = -1
+var _last_goal: float = 1.0
+var _last_aim: float = 0.0
+var pace_velocity: Vector3 = Vector3.ZERO
 
 func goal_of(size: float, base: float) -> float:
 	var least: float = minf(base, chosen * room_scale) if by_hand() else base
@@ -147,6 +152,23 @@ func stepped(now_ms: int, to: Vector3 = NOWHERE, from: Vector3 = NOWHERE) -> voi
 	origins.append(from)
 	prune(now_ms)
 	_here = to
+	if steps.size() >= 2 and moving(now_ms) and from.is_finite():
+		var prev_from: Vector3 = origins[origins.size() - 2]
+		if prev_from.is_finite():
+			var step_vec := Vector3(to.x - from.x, 0.0, to.z - from.z)
+			var prev_to: Vector3 = places[places.size() - 2]
+			var prev_vec := Vector3(prev_to.x - prev_from.x, 0.0, prev_to.z - prev_from.z)
+			var min_step: float = 0.25 * ROOM * room_scale
+			if step_vec.length() >= min_step and prev_vec.length() >= min_step and step_vec.normalized().dot(prev_vec.normalized()) > 0.5:
+				var gap_s: float = clampf(float(steps[-1] - steps[-2]) / 1000.0, 0.12, 1.5)
+				var inst: Vector3 = (step_vec / gap_s).limit_length(MAX_PACE_SPEED_ROOMS * ROOM * room_scale)
+				pace_velocity = inst if pace_velocity.length() < 0.01 else pace_velocity.lerp(inst, 0.5)
+			else:
+				pace_velocity = Vector3.ZERO
+		else:
+			pace_velocity = Vector3.ZERO
+	else:
+		pace_velocity = Vector3.ZERO
 
 ## A relocation, or a view chosen by hand: whatever pace there was says nothing any more.
 func reset() -> void:
@@ -154,6 +176,9 @@ func reset() -> void:
 	last_ms = -1
 	scale = 1.0
 	weight = 0.0
+	_last_goal = 1.0
+	_last_aim = 0.0
+	pace_velocity = Vector3.ZERO
 	_here = NOWHERE
 	_wheel_moving = false
 	_wheel_ms = -1
@@ -161,7 +186,11 @@ func reset() -> void:
 func calm(now_ms: int) -> void:
 	beat(now_ms)
 	drop_steps()
+	pace_velocity = Vector3.ZERO
 	_here = NOWHERE
+
+func at_rest() -> bool:
+	return is_equal_approx(scale, _last_goal) and is_equal_approx(weight, _last_aim) and pace_velocity.length() < 0.01
 
 func prune(now_ms: int) -> void:
 	while steps.size() > KEPT_STEPS and now_ms - steps[0] > WINDOW_MS:
@@ -494,6 +523,12 @@ func advance(delta: float, base: float, now_ms: int) -> float:
 	weight = lerpf(weight, aim, 1.0 - exp(-(OUT_RATE if aim > weight else IN_RATE) * delta))
 	if absf(weight - aim) < 0.002:
 		weight = aim
+	_last_goal = goal
+	_last_aim = aim
+	if not moving(now_ms):
+		pace_velocity = pace_velocity.lerp(Vector3.ZERO, 1.0 - exp(-PACE_DECAY_RATE * delta))
+		if pace_velocity.length() < 0.01:
+			pace_velocity = Vector3.ZERO
 	# Where the next step starts from.
 	_here = where()
 	return base * scale

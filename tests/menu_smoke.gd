@@ -46,6 +46,7 @@ static var player_tree: PackedStringArray = [
 	"Settings › Camera & View › Third person",
 	"Settings › Camera & View › First person",
 	"Settings › Camera & View › Reset heights",
+	"Settings › Camera & View › Reduce camera movement",
 	"Settings › Camera & View › Orthographic view",
 	"Settings › Camera & View › See-through walls",
 	"Settings › Camera & View › Exit lines",

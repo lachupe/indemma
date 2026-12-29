@@ -149,6 +149,8 @@ func run() -> void:
 	wheel_place_checks(base)
 	high_mode_checks(base)
 	follow_response_checks()
+	smooth_wheel_and_rest_checks()
+	pace_follow_checks()
 	await place_checks()
 	if failed:
 		end_test(1)
@@ -649,7 +651,115 @@ func follow_response_checks() -> void:
 	rig.room_scale = 0.5
 	rig.camera.size = OrbitRig.FOLLOW_NEAR_SIZE * 0.5
 	check(is_equal_approx(rig.follow_response(), OrbitRig.FOLLOW_RESPONSE_NEAR), "follow response scales with room_scale")
+	rig.third = true
+	check(is_equal_approx(rig.follow_response(), OrbitRig.FOLLOW_RESPONSE), "third person keeps FOLLOW_RESPONSE even at near zoom: %f" % rig.follow_response())
+	rig.third = false
+	rig.follow_tighten = false
+	check(is_equal_approx(rig.follow_response(), OrbitRig.FOLLOW_RESPONSE), "follow_tighten false keeps FOLLOW_RESPONSE: %f" % rig.follow_response())
+	rig.follow_tighten = true
+	check(is_equal_approx(rig.follow_response(), OrbitRig.FOLLOW_RESPONSE_NEAR), "high view with follow_tighten tightens to FOLLOW_RESPONSE_NEAR")
 	rig.free()
+
+func smooth_wheel_and_rest_checks() -> void:
+	var rig := OrbitRig.new()
+	root.add_child(rig)
+	rig.snap_zoom(21.0)
+	rig.zoom_requested.connect(func(wanted: float, _was: float) -> void: rig.ease_zoom_to(wanted))
+	check(rig.at_rest() and not rig.zoom_easing(), "rig starts at rest with no zoom ease")
+	rig.wheel(false)
+	var first_target: float = 21.0 * 0.9
+	check(is_equal_approx(rig.zoom_target(), first_target) and is_equal_approx(rig.camera.size, 21.0),
+		"wheel notch sets zoom_target without jumping camera.size immediately: %f, %f" % [rig.zoom_target(), rig.camera.size])
+	check(rig.zoom_easing() and not rig.at_rest(), "zoom_easing is true and at_rest is false during wheel ease")
+	for _i: int in range(3):
+		rig.process_frame_work(1.0 / 60.0)
+	check(rig.camera.size < 21.0 and rig.camera.size > first_target + 0.1,
+		"wheel zoom eases smoothly over frames: %f" % rig.camera.size)
+	rig.wheel(false)
+	var second_target: float = first_target * 0.9
+	check(is_equal_approx(rig.zoom_target(), second_target),
+		"rapid second notch stacks on zoom_target: %f vs %f" % [rig.zoom_target(), second_target])
+	for _i: int in range(30):
+		rig.process_frame_work(1.0 / 60.0)
+	check(is_equal_approx(rig.camera.size, second_target) and not rig.zoom_easing() and rig.at_rest(),
+		"wheel ease settles to stacked target and restores at_rest: %f" % rig.camera.size)
+	rig.zoom_settled = false
+	check(not rig.at_rest(), "at_rest returns false while zoom_settled is false")
+	rig.zoom_settled = true
+	check(rig.at_rest(), "at_rest returns true once zoom_settled is true")
+	root.remove_child(rig)
+	rig.free()
+
+	var zoom := TravelZoom.new()
+	zoom.choose(35.0, INF)
+	walk_rooms(zoom, [room(0), room(1), room(2), room(3)], 1900000, 200)
+	zoom.advance(0.05, 21.0, 1900650)
+	check(not zoom.at_rest(), "TravelZoom.at_rest is false while easing scale or pace_velocity")
+	for i: int in range(120):
+		zoom.advance(1.0 / 30.0, 21.0, 1905000 + i * 33)
+	check(zoom.at_rest(), "TravelZoom.at_rest returns true once settled")
+
+func pace_follow_checks() -> void:
+	var zoom := TravelZoom.new()
+	zoom.stepped(2000000, room(1), room(0))
+	check(zoom.pace_velocity.length() < 0.01, "single step has zero pace_velocity")
+	zoom.stepped(2000250, room(2), room(1))
+	check(zoom.pace_velocity.x > 10.0 and absf(zoom.pace_velocity.z) < 0.01,
+		"two straight east steps compute east pace_velocity: %s" % zoom.pace_velocity)
+	var cap: float = TravelZoom.MAX_PACE_SPEED_ROOMS * TravelZoom.ROOM
+	zoom.stepped(2000260, room(3), room(2))
+	check(zoom.pace_velocity.length() <= cap + 0.01, "pace_velocity respects MAX_PACE_SPEED_ROOMS cap: %f" % zoom.pace_velocity.length())
+	zoom.stepped(2000460, room(2), room(3))
+	check(zoom.pace_velocity.length() < 0.01, "reversal drops pace_velocity to zero: %s" % zoom.pace_velocity)
+	zoom.stepped(2000660, room(3), room(2))
+	zoom.stepped(2000860, room(4), room(3))
+	check(zoom.pace_velocity.x > 10.0, "resumed straight run rebuilds pace_velocity")
+	zoom.stepped(2001060, room(4) + NORTH, room(4))
+	check(zoom.pace_velocity.length() < 0.01, "90-degree zigzag drops pace_velocity to zero: %s" % zoom.pace_velocity)
+	zoom.stepped(2001260, room(4) + NORTH * 2.0, room(4) + NORTH)
+	check(zoom.pace_velocity.z < -10.0, "straight north run builds north pace_velocity: %s" % zoom.pace_velocity)
+	for i: int in range(60):
+		zoom.advance(1.0 / 30.0, 21.0, 2005000 + i * 33)
+	check(zoom.pace_velocity.length() < 0.01 and zoom.at_rest(), "pace_velocity decays to zero after stopping")
+
+	var rig := OrbitRig.new()
+	var target := Node3D.new()
+	root.add_child(target)
+	root.add_child(rig)
+	rig.follow(target, true)
+	rig.pace_smooth_enabled = true
+	rig.follow_tighten = true
+	rig.third = false
+	rig.pace_velocity = Vector3(64.0, 0.0, 0.0)
+	var max_lead: float = OrbitRig.PACE_LEAD_MAX_ROOMS * Grid.SIZE
+	for _i: int in range(40):
+		target.global_position += Vector3(64.0 / 60.0, 0.0, 0.0)
+		rig.process_frame_work(1.0 / 60.0)
+	check(rig.pace_lead().x > 0.5 and rig.pace_lead().length() <= max_lead + 0.01 and not rig.at_rest(),
+		"pace-smoothed follow builds capped forward lead and reports not at_rest: %s" % rig.pace_lead())
+	rig.pace_velocity = Vector3.ZERO
+	for _i: int in range(120):
+		rig.process_frame_work(1.0 / 60.0)
+	check(rig.pace_lead().length() < 0.01 and rig.at_rest(),
+		"lead decays to zero and at_rest returns true after pace stops: %s" % rig.pace_lead())
+	rig.pace_smooth_enabled = false
+	rig.pace_velocity = Vector3(64.0, 0.0, 0.0)
+	for _i: int in range(10):
+		rig.process_frame_work(1.0 / 60.0)
+	check(rig.pace_lead().length() < 0.001, "pace_smooth_enabled false prevents pace lead")
+	rig.pace_smooth_enabled = true
+	for _i: int in range(20):
+		target.global_position += Vector3(64.0 / 60.0, 0.0, 0.0)
+		rig.process_frame_work(1.0 / 60.0)
+	rig.follow_enabled = false
+	check(rig.pace_lead().length() > 0.1 and not rig.at_rest(), "non-zero pace lead holds at_rest false before frame work")
+	rig.process_frame_work(1.0 / 60.0)
+	check(rig.pace_lead() == Vector3.ZERO and rig.at_rest(),
+		"unfollowing clears pace lead and restores at_rest on next frame")
+	root.remove_child(rig)
+	root.remove_child(target)
+	rig.free()
+	target.free()
 
 func place_checks() -> void:
 	var folder: String = test_path("travel_zoom_smoke")
