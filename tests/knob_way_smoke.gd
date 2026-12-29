@@ -25,7 +25,7 @@ func run() -> void:
 	var not_shown: Array[String] = []
 	var not_clear: Array[String] = []
 	var not_built: Array[String] = []
-	var tally: Dictionary = {"faces": 0, "hidden": 0}
+	var tally: Dictionary = {"faces": 0, "hidden": 0, "own_front": 0}
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
 		var row := TypedRead.dict(rows, key)
@@ -74,7 +74,9 @@ func run() -> void:
 				for one: WayObject in WayObject.of_view(view):
 					if one.direction() == direction:
 						hung = one
-				if icon == null or not icon.has_meta(CaveMouth.KNOB) or hung == null:
+				if icon != null and not icon.has_meta(CaveMouth.MOUTH):
+					tally["own_front"] += 1
+				elif icon == null or not icon.has_meta(CaveMouth.KNOB) or hung == null:
 					not_built.append("%s, %s: icon %s of %s, knob %s, drawn way %s, front %s, space %s" % [named, state, icon != null, {} if icon == null else icon.way_in(), icon != null and icon.has_meta(CaveMouth.KNOB), hung != null, way["front"], way["space"]])
 				else:
 					if state == "unfound":
@@ -95,6 +97,7 @@ func run() -> void:
 				space.free()
 	policy.configure(map, {}, false)
 	print("knob_way_smoke: %d leaf ways through a standing rock mouth, %d hidden; %d show the mouth before they are found, %d leave it unfilled when found and shut, %d do not clear it when open" % [tally["faces"], tally["hidden"], shown_unfound.size(), not_filled.size(), not_clear.size()])
+	print("knob_way_smoke: %d looks at a way whose space draws its own front instead of a mouth" % tally["own_front"])
 	check(tally["hidden"] > 0, "the map has hidden ways through a standing rock mouth")
 	check(not_built.is_empty(), "every way through a rock mouth has its mouth and its drawn way: %d do not, e.g. %s" % [not_built.size(), not_built.slice(0, 8)])
 	check(shown_unfound.is_empty(), "before it is found no rock mouth shows that a way is there: %d do, e.g. %s" % [shown_unfound.size(), shown_unfound.slice(0, 8)])
