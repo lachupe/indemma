@@ -12792,7 +12792,7 @@
   },
   {
    "id": "cave.outside_from_above",
-   "sees": "what stands round a cave's rock: its way out's sky and ground, or the dark",
+   "sees": "what stands round a cave's rock: its way out's sky and ground, or, from the raised camera in a space all under rock, the dark, with the ground left out only where the cave shell draws the rock and so leaves it a lone square",
    "stage": "game light",
    "owner": "src/runtime/render/map_lighting.gd:raised_view",
    "record": "",

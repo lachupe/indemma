@@ -156,7 +156,8 @@ func show_outside() -> void:
 		return
 	var parent: Node = map_window.get_parent()
 	var lighting: MapLighting = parent.get("lighting") as MapLighting if parent != null else null
-	var seen: bool = lighting == null or not lighting.raised_view() or counts.get(OPEN, 0) > 0 or counts.get(BakedRooms.ROOFED, 0) > 0
+	var seen: bool = lighting == null or not lighting.raised_view() or counts.get(OPEN, 0) > 0 or counts.get(BakedRooms.ROOFED, 0) > 0 \
+		or FrameLandFile.of(_catalogue).shell_plane(frame, level).is_empty()
 	for part: Node in body.get_children():
 		if part != rock:
 			(part as Node3D).visible = seen
