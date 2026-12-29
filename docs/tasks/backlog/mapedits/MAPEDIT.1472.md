@@ -166,3 +166,7 @@ Checked in the baked data of today: the data cannot decide it. squeeze half with
 > Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
 
 Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.
+
+## 2026-12-29 user decision
+
+The user: “Move the stable onto the bank and keep the river clear”. This supersedes the former direction to keep the stable on piers.
