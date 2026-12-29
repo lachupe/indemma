@@ -209,6 +209,7 @@ func link_subsystems() -> void:
 	ladder.resting_pool = resting_pool
 	ladder.reach_preload = reach_preload
 	ladder.local_spaces = local_spaces
+	ladder.wall_fade = wall_fade
 	reach_preload.resting_pool = resting_pool
 	reach_preload.local_spaces = local_spaces
 	resting_pool.reach_preload = reach_preload
@@ -220,6 +221,7 @@ func link_subsystems() -> void:
 	wall_fade.roofing = roofing
 	wall_fade.local_spaces = local_spaces
 	roofing.local_spaces = local_spaces
+	sides.roofing = roofing
 	local_spaces.roofing = roofing
 
 func _notification(what: int) -> void:
@@ -1313,6 +1315,7 @@ func hide_frame() -> FrameState:
 			resting_pool.put_to_rest(node as MapRoomView)
 	for view: MapRoomView in views.values():
 		view.visible = false
+		view.stand_solid()
 	for roof: MapRoof in roofing.roofs.values():
 		roof.set_faded(false)
 		roof.visible = false
@@ -1697,6 +1700,7 @@ func build_mass(cell: Vector3i) -> Node3D:
 		"a room of %s stood in this cell and now stands elsewhere" % ("the world" if active_frame == MapLayout.WORLD else str(active_frame)))
 
 func retire(view: MapRoomView) -> void:
+	view.let_followers_go()
 	set_rung(view, RoomRung.NONE)
 	plans.forget(view)
 	local_spaces.room_retired()
@@ -2095,11 +2099,16 @@ func lid_of(id: String) -> MapRoof:
 	var root: LocalSpaceRoot = local_spaces.space_roots.get(catalogue.layout.space_of(id)) as LocalSpaceRoot if catalogue != null else null
 	if root == null or not is_instance_valid(root):
 		return null
+	var covering: MapRoof = null
 	for lid_key: Variant in root.roofs:
 		var lid: MapRoof = root.roofs[lid_key]
-		if is_instance_valid(lid) and id in lid.rooms:
+		if not is_instance_valid(lid):
+			continue
+		if id in lid.rooms:
 			return lid
-	return null
+		if covering == null and lid.holds(id):
+			covering = lid
+	return covering
 
 func turf_walled(id: String) -> bool:
 	var lid: MapRoof = lid_of(id)

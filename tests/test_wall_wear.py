@@ -195,6 +195,13 @@ class TheVoteCutsNoTimberFromRock(unittest.TestCase):
                     mock.patch.object(wear, "state_of", return_value=""):
                 self.assertEqual(wear.renewal(w, "1", "1", "worked", "", "", "mannish")[0], drawn)
 
+    def test_dwarven_work_neither_takes_nor_gives_a_wall_by_vote(self):
+        w = World({"1": {}})
+        for mine, theirs in (("dwarven_cavern", "dwarven_hall"), ("dwarven_hewn", "dwarven_hall"), ("dwarven_hewn", "dwarven_cavern"), ("bree_stone_blind", "dwarven_hall")):
+            with mock.patch.object(wear, "renewed_alone", return_value=(mine, "", "")), mock.patch.object(wear, "joins_building", return_value=True), \
+                    mock.patch.object(wear, "building_wear", return_value=(theirs, "stone")), mock.patch.object(wear, "state_of", return_value=""):
+                self.assertEqual(wear.renewal(w, "1", "1", "worked", "", "", "mannish")[0], mine)
+
 
 class SaidStoneStays(unittest.TestCase):
     def test_dressed_stone_in_a_rooms_own_words_is_not_outvoted_by_timber_neighbours(self):

@@ -35,6 +35,7 @@ const ROOM_WALL_PARTS: Array[String] = ["tower_wall", "ashlar"]
 const ROOM_WALL: float = 2.0
 const BESIDE := "beside_the_roof"
 const WALLED := "walls_its_room"
+const ANNEX: String = "TowerAnnex"
 const WALL_BODY_PARTS: Array[String] = [
 	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
 	"pier_corner", "pier_wall", "pier_inner",
@@ -1131,14 +1132,31 @@ static func build(roof: MapRoof, anchor_id: String) -> bool:
 
 static func plans_on(roof: MapRoof, anchor_id: String, over: Array[Dictionary]) -> Array[Dictionary]:
 	var targets := (over if not over.is_empty() else crowns_on(roof, anchor_id)).duplicate()
-	var annex := TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id), "annex")
-	if roof.anchor_id == anchor_id and not annex.is_empty():
-		targets.append({"crown": {"rooms": [anchor_id], "family": "castle", "placements": annex}, "shift": Vector3.ZERO})
 	targets.append_array(bodies_beside(roof, anchor_id, over, targets))
 	if leaves_cells(roof, targets):
 		for target: Dictionary in targets:
 			target[BESIDE] = true
 	return targets
+
+
+static func annex_of(anchor_id: String) -> Array:
+	return TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id), "annex")
+
+
+static func draw_annex(roof: MapRoof, anchor_id: String) -> void:
+	var rows := annex_of(anchor_id)
+	if rows.is_empty():
+		return
+	var plan: Array[Dictionary] = [{"crown": {"rooms": [anchor_id], "family": "castle", "placements": rows}, "shift": Vector3.ZERO}]
+	var holder := Node3D.new()
+	holder.name = ANNEX
+	roof.add_child(holder)
+	for node: MeshInstance3D in HouseDraft.ready_for(null, anchor_id, HouseDraft.used_by(roof, plan), true).pour.nodes():
+		PieceSurfaces.dress(node, {&"house_shade": shade_of(anchor_id)})
+		holder.add_child(node)
+		roof.pieces.append(node)
+		roof.labels.append(ANNEX)
+		roof.annex_stands = roof.annex_stands or node.has_meta(MapRoof.STANDS_WALL)
 
 
 static func bodies_beside(roof: MapRoof, anchor_id: String, over: Array[Dictionary], primary: Array[Dictionary]) -> Array[Dictionary]:
@@ -1440,8 +1458,8 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var first: bool = true
 	for node: MeshInstance3D in pour.nodes():
 		if is_old:
-			Palette.dress(node, {&"house_age": OLD})
-		Palette.dress(node, {&"house_shade": shade_of(anchor_id)})
+			PieceSurfaces.dress(node, {&"house_age": OLD})
+		PieceSurfaces.dress(node, {&"house_shade": shade_of(anchor_id)})
 		holder.add_child(node)
 		var b: AABB = node.get_aabb()
 		bounds = b if first else bounds.merge(b)
@@ -1647,7 +1665,7 @@ class Hang:
 			return false
 		for node: MeshInstance3D in draft.pour.nodes():
 			if aged:
-				Palette.dress(node, {&"house_age": HouseKitCrown.OLD})
+				PieceSurfaces.dress(node, {&"house_age": HouseKitCrown.OLD})
 			add_child(node)
 		return true
 
@@ -1716,7 +1734,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		var node: MeshInstance3D = icon.add_piece(mesh, Transform3D.IDENTITY, body.material_of(mkey), "HouseKit")
 		DrawReach.cast(node)
 		if is_old:
-			Palette.dress(node, {&"house_age": OLD})
+			PieceSurfaces.dress(node, {&"house_age": OLD})
 	var sunk := plan_foot_depth(src)
 	for mkey: String in foot.kinds:
 		var mesh := foot.mesh_of(mkey)
@@ -1730,7 +1748,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		plinth.set_meta("label", Placement.FOOT)
 		DrawReach.cast(plinth)
 		if is_old:
-			Palette.dress(plinth, {&"house_age": OLD})
+			PieceSurfaces.dress(plinth, {&"house_age": OLD})
 		icon.add_child(plinth)
 		if sunk > 0.0:
 			plinth.set_meta(PLAN_FOOT_META, sunk)

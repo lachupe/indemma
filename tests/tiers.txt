@@ -750,6 +750,9 @@ spell_touches_smoke fast
 window_reach_smoke fast
 far_ring_smoke fast
 closer_sight_smoke fast
+stair_claims_smoke fast
+fade_orders_smoke fast
+fade_callers_smoke fast
 world_rows_smoke fast
 world_readonly_smoke fast
 far_levels_file_smoke fast
@@ -839,6 +842,7 @@ side_rock_faces_smoke fast
 foot_ground_owned_smoke fast
 house_garden_gate_smoke fast
 storey_rendering_smoke fast
+sight_thinned_smoke fast
 rock_floor_detail_smoke capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 info_window_smoke fast
 door_leaf_fit_smoke fast
@@ -957,6 +961,7 @@ emote_picker_smoke fast
 teleport_look_smoke fast
 great_house_group_smoke fast
 ingrove_walls_smoke fast
+wall_holes_smoke fast
 hidden_way_other_room_smoke map timeout=900
 char_create_wizard_smoke fast
 roofless_ceiling_smoke fast own

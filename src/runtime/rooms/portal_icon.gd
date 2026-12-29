@@ -333,7 +333,7 @@ func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 		var material: Material = part[2]
 		var piece := add_piece(mesh, turn * pose, material, label)
 		DrawReach.cast(piece)
-		Palette.dress(piece, {&"house_shade": HouseKitCrown.shade_of(str(space))})
+		PieceSurfaces.dress(piece, {&"house_shade": HouseKitCrown.shade_of(str(space))})
 	if not house.panes.poses.is_empty():
 		shell_panes = house.panes.node()
 		shell_panes.transform = turn
@@ -1372,6 +1372,8 @@ func add_piece(mesh: Mesh, placement: Transform3D, material: Material, label: St
 	view.set_meta("label", label)
 	add_child(view)
 	pieces.append(view)
+	if faded:
+		PieceSurfaces.fade(view, PieceSurfaces.IN_WAY, true, look_in_way)
 	return view
 
 func add_skin(mesh: Mesh, placement: Transform3D, label: String) -> MeshInstance3D:
@@ -1395,12 +1397,12 @@ func set_faded(value: bool) -> void:
 		shell_panes.visible = not value
 	show_glows()
 	for piece: MeshInstance3D in pieces:
-		var material: Material = piece.get_meta("opaque_material") as Material
-		if value and piece.has_meta("faded_material"):
-			piece.material_override = piece.get_meta("faded_material") as Material
-		else:
-			piece.material_override = MaterialLibrary.faded_model(material, FADE_OPACITY) if value else material
-		Palette.keep_cut(piece)
+		PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, value, look_in_way)
+
+func look_in_way(material: Material, piece: GeometryInstance3D) -> Material:
+	if piece.has_meta("faded_material"):
+		return piece.get_meta("faded_material") as Material
+	return MaterialLibrary.faded_model(material, FADE_OPACITY)
 
 func show_glows() -> void:
 	for glow: GeometryInstance3D in glows:

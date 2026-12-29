@@ -26,6 +26,7 @@ var _even_paths: Dictionary[String, bool] = {}
 var _cuts: Dictionary[String, Dictionary] = {}
 var here: String = ""
 var standing: String = ""
+var undrawn := Callable()
 
 
 static func is_kit(mesh_name: String) -> bool:
@@ -526,7 +527,7 @@ static func warm_drawn() -> Array[Dictionary]:
 		for layer: Node in holder.get_children():
 			var opaque: Material = Chamber.opaque_of(layer)
 			if faded and opaque != null:
-				(layer as GeometryInstance3D).material_override = Chamber.translucent_copy(opaque)
+				(layer as GeometryInstance3D).material_override = PieceSurfaces.translucent_copy(opaque)
 		drawn.append({"piece": holder, "bare": true})
 	return drawn
 
@@ -1306,7 +1307,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var kit_rooms := pieces.inside_rooms(catalogue, edge)
 		if not kit_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, kit_rooms)
-			holder.visible = inside_shows(holder, here)
+			mark_wall(holder, edge_rooms)
+			holder.visible = inside_shows(holder, here, "", undrawn)
 		if lines.has(edge):
 			var line: Array = lines[edge]
 			var middle: Vector3 = (line[0] as Vector3) / maxf(float(line[1]), 1.0)
@@ -1322,7 +1324,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		InsideOnly.blind(holder, reading[1], walled, reading[3])
 		if fences.has(edge) and stand_fence(holder, pieces, edge, tile, catalogue, fence_height, fence_open):
 			if fence_height > 0.0:
-				holder.visible = inside_shows(holder, here, standing)
+				holder.visible = inside_shows(holder, here, standing, undrawn)
 				node.add_child(holder)
 				made += Vector2i(2, 2)
 			else:
@@ -1332,7 +1334,8 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var upper_rooms := upper_inside(edge_rooms, finishes) if kit_rooms.is_empty() else PackedStringArray()
 		if not upper_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, upper_rooms)
-			holder.visible = inside_shows(holder, here)
+			mark_wall(holder, edge_rooms)
+			holder.visible = inside_shows(holder, here, "", undrawn)
 		var finish: ShaderMaterial = wall_finish(edge, finishes) if kit_rooms.is_empty() else null
 		if finish != null and low_side(catalogue, edge):
 			finish = null
@@ -1405,7 +1408,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				var plan := TypedRead.dict(TypedRead.dict(finishes, owner), "plan")
 				for piece: Node in holder.get_children():
 					if piece is GeometryInstance3D and TypedRead.arr(plan, "rooms").size() > 0:
-						Palette.dress(piece as GeometryInstance3D, {&"house_shade": HouseKitCrown.shade_of(str(TypedRead.arr(plan, "rooms")[0]))})
+						PieceSurfaces.dress(piece as GeometryInstance3D, {&"house_shade": HouseKitCrown.shade_of(str(TypedRead.arr(plan, "rooms")[0]))})
 			var tangent := Vector3.UP.cross(RectIndex.side_normal(int(seats[0].z)))
 			boundary.y = seats[0].x + seats[0].y * 0.5
 			holder.set_meta("plane_center", boundary)
@@ -1485,7 +1488,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			HouseKitCrown.add_course(holder, "Foundation", bases, HouseScans.material_for("stone"))
 		if not headers.is_empty():
 			HouseKitCrown.add_course(holder, "HouseFrame", headers, frame_material() if timbers.is_empty() else finish)
-		holder.visible = inside_shows(holder, here, standing)
+		holder.visible = inside_shows(holder, here, standing, undrawn)
 		node.add_child(holder)
 	return made
 
@@ -1578,14 +1581,18 @@ static func poses_of(rows: PackedFloat32Array) -> Array:
 		out.append(BatchPoses.from_rows(rows, at))
 	return out
 
-static func inside_shows(holder: Node, room: String, standing_in: String = "") -> bool:
-	return InsideOnly.shows(holder, room, standing_in)
+static func mark_wall(holder: Node, edge_rooms: PackedStringArray) -> void:
+	if not holder.has_meta(SideDraw.FRAME_EDGE_META):
+		holder.set_meta(InsideOnly.WALL, edge_rooms)
 
-static func follow_inside(built: Dictionary, room: String, standing_in: String = "") -> void:
+static func inside_shows(holder: Node, room: String, standing_in: String = "", undrawn_by: Callable = Callable()) -> bool:
+	return InsideOnly.shows(holder, room, standing_in, undrawn_by)
+
+static func follow_inside(built: Dictionary, room: String, standing_in: String = "", undrawn_by: Callable = Callable()) -> void:
 	for tile: Variant in built:
 		for holder: Node in (built[tile] as Node).get_children():
 			if holder.has_meta(InsideOnly.META) or holder.has_meta(InsideOnly.BLIND):
-				(holder as Node3D).visible = inside_shows(holder, room, standing_in)
+				(holder as Node3D).visible = inside_shows(holder, room, standing_in, undrawn_by)
 
 const FADE_OVER: Dictionary[String, Array] = {"tharbad/gate-tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)]}
 
@@ -1635,9 +1642,8 @@ static func fade_over(built: Dictionary, subject: Vector3, camera: Camera3D = nu
 				if inside == bool(layer.get_meta("over_faded", false)):
 					continue
 				layer.set_meta("over_faded", inside)
-				var opaque: Material = layer.get_meta("opaque_material") as Material
-				if opaque != null:
-					layer.material_override = Chamber.translucent_copy(opaque) if inside else opaque
+				if Chamber.opaque_of(layer) != null:
+					PieceSurfaces.fade(layer, PieceSurfaces.IN_WAY, inside)
 
 static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 	var changed: bool = false
@@ -1715,21 +1721,10 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 				elif not doubled and mesh.has_meta("crown_owns"):
 					mesh.remove_meta("crown_owns")
 					mesh.visible = not masked
-				if over:
-					if not mesh.has_meta("over_shadow"):
-						mesh.set_meta("over_shadow", int(mesh.cast_shadow))
-						DrawReach.none(mesh)
-					Palette.wear(mesh, Palette.cut_fade(WallFade.see_through(opaque, WallFade.DECK_OPACITY), cut_y))
-				else:
-					if mesh.has_meta("over_shadow"):
-						DrawReach.put_back(mesh, int(mesh.get_meta("over_shadow")))
-						mesh.remove_meta("over_shadow")
-					if faded:
-						Palette.wear(mesh, Palette.cut_fade(Chamber.translucent_copy(opaque), cut_y))
-					elif cut_active and opaque is ShaderMaterial and Palette.cuts(opaque as ShaderMaterial):
-						mesh.material_override = Palette.cut(opaque as ShaderMaterial, cut_y)
-					else:
-						mesh.material_override = opaque
+				var cuts: bool = cut_active and (over or faded or Palette.cuts(opaque as ShaderMaterial))
+				PieceSurfaces.claim(mesh, PieceSurfaces.DECK, WallFade.DECK_OPACITY if over else null)
+				PieceSurfaces.fade(mesh, PieceSurfaces.IN_WAY, faded)
+				PieceSurfaces.claim(mesh, PieceSurfaces.CUT_AT, cut_y if cuts else null)
 	return changed
 
 static func marked(holder: Node) -> bool:

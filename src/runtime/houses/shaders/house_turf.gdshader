@@ -1,5 +1,8 @@
 shader_type spatial;
 
+#include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
+uniform float over_head = 1.0;
+
 uniform sampler2DArray gs_albedo_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray gs_normal_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float crowned = 0.0;
@@ -16,6 +19,9 @@ vec4 round_about(sampler2DArray map, float layer, vec3 w) {
 }
 
 void fragment() {
+	if (over_head < 1.0 && sight_dither(FRAGCOORD.xy) >= over_head) {
+		discard;
+	}
 	vec3 w = pow(abs(normalize(way)), vec3(3.0));
 	w /= w.x + w.y + w.z;
 	float patch_ = 0.5 + 0.25 * sin(at.x * 1.3 + sin(at.z * 0.9)) + 0.25 * sin(at.z * 1.1 + 2.0 * sin(at.x * 0.5));

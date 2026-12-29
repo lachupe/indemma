@@ -149,7 +149,7 @@ static func age(house: Dictionary) -> float:
 static func dress(node: MeshInstance3D, house: Dictionary) -> void:
 	if not textured(node):
 		return
-	Palette.dress(node, {&"house_shade": float((house.get("inputs", {}) as Dictionary).get("tint", 0.0)), &"house_age": age(house)})
+	PieceSurfaces.dress(node, {&"house_shade": float((house.get("inputs", {}) as Dictionary).get("tint", 0.0)), &"house_age": age(house)})
 
 
 static func underground(house: Dictionary) -> bool:

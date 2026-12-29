@@ -58,14 +58,7 @@ static func _hold_under(node: Node, holder: Node3D, point: Vector3) -> void:
 		_hold_under(child, holder, point)
 
 static func _hold(shape: GeometryInstance3D, offset: Vector3, cap: float) -> void:
-	var piece := shape as MeshInstance3D
-	if shape.material_override != null:
-		shape.material_override = _held_or_kept(shape.material_override)
-	elif piece != null and piece.mesh != null:
-		for surface: int in range(piece.mesh.get_surface_count()):
-			var own: Material = piece.get_active_material(surface)
-			if own != null:
-				piece.set_surface_override_material(surface, _held_or_kept(own))
+	PieceSurfaces.restyle(shape, _held_or_kept)
 	shape.set_instance_shader_parameter(HELD_AT, Vector4(offset.x, offset.y, offset.z, cap))
 	shape.set_meta(HELD_AT, true)
 

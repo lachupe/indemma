@@ -427,6 +427,17 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 
 #include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 
+global uniform bool sight_all;
+uniform bool stands_free = false;
+
+float prop_amount(vec3 world) {
+	return stands_free || sight_all ? sight_amount(world) : 0.0;
+}
+
+bool prop_thinned(vec3 world, vec2 pixel) {
+	return !stands_free && !sight_all && sight_thinned(world, pixel);
+}
+
 const float LEAF_CELL = 0.3;
 const float LEAF_GROWTH = 2.5;
 const float LEAF_FINE = 0.35;
@@ -473,7 +484,7 @@ bool leaves_out(float amount, vec2 at, float pixel) {
 
 bool sight_cleared(vec3 world, vec3 point, vec3 figure, bool level) {
 	vec2 lens = lens_point(point, figure, level);
-	return leaves_out(sight_amount(world), lens, pixel_width(lens));
+	return leaves_out(prop_amount(world), lens, pixel_width(lens));
 }
 
 vec4 palette_albedo(vec2 uv) {

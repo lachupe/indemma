@@ -155,6 +155,10 @@ func model_aim() -> void:
 	check(SightCone.Model.covers([view], from, feet), "A model on the line to the figure's one middle covers it")
 	view.global_position += Vector3.UP * 0.05
 	check(not SightCone.Model.covers([view], from, feet), "A model just over that line does not cover the figure")
+	var focus: Vector3 = feet + Vector3.UP * SightCone.FOCUS_OVER
+	view.global_position = (from + feet + Vector3.UP * 0.1) * 0.5
+	check(SightCone.Model.covers_figure([view], from, focus), "A model over the figure's feet covers it")
+	check(SightCone.Model.blocks([view], sliver.get_aabb(), view.global_transform, from, focus), "A model over the figure's feet is in the way")
 	view.free()
 
 func leaves_materials() -> void:

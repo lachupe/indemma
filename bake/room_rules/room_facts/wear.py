@@ -279,6 +279,8 @@ def renewal(w, rid, source, family, kit, wall_look, people):
     if not alone[0] or "rock" in wall_family(alone[0]) or not joins_building(w, rid, alone[0]):
         return alone
     theirs, material = building_wear(w, rid)
+    if "dwarven" in (wall_kits.people_of(alone[0]), wall_kits.people_of(theirs)):
+        return alone
     if not theirs or finish_kit(theirs) or wall_family(theirs) == wall_family(alone[0]) or material_class(house_walls(w, rid)) not in ("", material):
         return alone
     if "rock" in wall_family(theirs) and re.search("board|timber|log", alone[0]):

@@ -486,7 +486,7 @@ func run() -> void:
 	for piece: MeshInstance3D in deck_pieces():
 		if piece.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and piece.visible:
 			shadows += 1
-		if not piece.has_meta("solid_materials"):
+		if not piece.has_meta(PieceSurfaces.DECK):
 			continue
 		faded += 1
 		if absf(opacity_of(piece) - WallFade.DECK_OPACITY) > 0.001:
@@ -527,7 +527,7 @@ func run() -> void:
 	var kept: int = 0
 	var casting: int = 0
 	for piece: MeshInstance3D in deck_pieces():
-		if piece.has_meta("solid_materials") or piece.has_meta("solid_shadow"):
+		if piece.has_meta(PieceSurfaces.DECK) or piece.has_meta(PieceSurfaces.HELD):
 			kept += 1
 		if piece.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			casting += 1

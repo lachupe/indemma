@@ -16,22 +16,29 @@ class Props:
 	const RADIUS: float = 1.6
 	const CORE: float = 0.75
 	const SPARE: float = 0.35
-	const FULL_BELOW: float = 0.55
-	const OFF_ABOVE: float = 0.8
+	const KNEE: float = 0.375
+	const LOOSE_WIDEST: float = 3.0
+	const LOOSE_SLENDER: float = 2.5
 
-	static func radius_for(tilt: float, scale: float, first_person: bool, third: bool = false) -> float:
-		if first_person:
-			return 0.0
-		if third:
-			return RADIUS * scale
-		return RADIUS * scale * (1.0 - smoothstep(FULL_BELOW, OFF_ABOVE, tilt))
+	static func radius_for(scale: float, first_person: bool) -> float:
+		return 0.0 if first_person else RADIUS * scale
 
 	static func amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
 		return SightCone.cone_amount(eye, target, width, point, CORE, SPARE)
 
+	static func thinned_out(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
+		if point.y < target.y - KNEE * width:
+			return 0.0
+		return (1.0 - SightCone.House.FAINT) * amount(eye, target, width, point)
+
+	static func free_standing(size: Vector3) -> bool:
+		var widest: float = maxf(absf(size.x), absf(size.z))
+		return widest <= LOOSE_WIDEST and widest <= LOOSE_SLENDER * minf(absf(size.x), absf(size.z))
+
 class Model:
 	const MARGIN: float = 0.3
 	const CAP_MARGIN: float = 1.5
+	const FIGURE_HEIGHTS: Array[float] = [0.1, SightCone.MIDDLE, 1.65]
 
 	static func covers(pieces: Array, from: Vector3, feet: Vector3) -> bool:
 		var aim: Vector3 = SightCone.figure(feet)
@@ -47,11 +54,24 @@ class Model:
 				return true
 		return false
 
+	static func covers_figure(pieces: Array, from: Vector3, focus: Vector3) -> bool:
+		var feet: Vector3 = focus + Vector3.DOWN * SightCone.FOCUS_OVER
+		for height: float in FIGURE_HEIGHTS:
+			if covers(pieces, from, feet + Vector3.UP * (height - SightCone.MIDDLE)):
+				return true
+		return false
+
 	static func blocks(pieces: Array, extent: AABB, placement: Transform3D, from: Vector3, to: Vector3) -> bool:
 		var inverse: Transform3D = placement.affine_inverse()
 		var margin: float = MARGIN / maxf(placement.basis.get_scale().x, 0.001)
 		var box := AABB(extent.position - Vector3(margin, 0.0, margin), extent.size + Vector3(margin * 2.0, 0.0, margin * 2.0))
-		return box.has_point(inverse * from) or (box.intersects_segment(inverse * from, inverse * SightCone.figure(to)) != null and covers(pieces, from, to))
+		if box.has_point(inverse * from):
+			return true
+		var feet: Vector3 = to + Vector3.DOWN * SightCone.FOCUS_OVER
+		for height: float in FIGURE_HEIGHTS:
+			if box.intersects_segment(inverse * from, inverse * (feet + Vector3.UP * height)) != null:
+				return covers_figure(pieces, from, to)
+		return false
 
 	static func blocks_box(box: AABB, from: Vector3, to: Vector3) -> bool:
 		var grown: AABB = box.grow(CAP_MARGIN)
@@ -170,8 +190,8 @@ static func cone_amount(eye: Vector3, target: Vector3, width: float, point: Vect
 static func amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
 	return cone_amount(eye, target, width, point, CORE)
 
-static func left_out(eye: Vector3, target: Vector3, width: float, point: Vector3, in_the_way: float) -> float:
-	return amount(eye, target, width, point) * (1.0 - in_the_way)
+static func left_out(eye: Vector3, target: Vector3, width: float, prop_width: float, point: Vector3, in_the_way: float) -> float:
+	return maxf(Props.amount(eye, target, prop_width, point), amount(eye, target, width, point)) * (1.0 - in_the_way)
 
 static func plate_step(height: float) -> float:
 	return ceilf(height / PLATE_STEP - 0.001) * PLATE_STEP
@@ -222,11 +242,14 @@ static func covers_span(eye: Vector3, target: Vector3, width: float, from: Vecto
 var _line := Vector4(INF, INF, INF, INF)
 var _figure := Vector3(INF, INF, INF)
 var _foliage := Vector4(INF, INF, INF, INF)
+var _all: bool = false
 
-func send(camera: Camera3D, feet: Vector3, scale: float, first_person: bool, third: bool = false) -> void:
-	var tilt: float = asin(clampf(camera.global_basis.z.y, -1.0, 1.0))
+func send(camera: Camera3D, feet: Vector3, scale: float, first_person: bool, third_person: bool) -> void:
+	if third_person != _all:
+		_all = third_person
+		RenderingServer.global_shader_parameter_set("sight_all", third_person)
 	var eye: Vector3 = camera.global_position + camera.global_basis.x * camera.h_offset + camera.global_basis.y * camera.v_offset
-	var line := Vector4(eye.x, eye.y, eye.z, Props.radius_for(tilt, scale, first_person, third))
+	var line := Vector4(eye.x, eye.y, eye.z, Props.radius_for(scale, first_person))
 	if not line.is_equal_approx(_line):
 		_line = line
 		RenderingServer.global_shader_parameter_set("sight_line", line)

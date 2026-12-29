@@ -6561,7 +6561,7 @@
   },
   {
    "id": "sight.in_the_way",
-   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35 / tilt 0.55..0.8), models/caps (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), the land cut's depth and reach (Land: 4.0 wide, widening 0.06 a unit, 2.0 times that under the parallel lens; low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2); an opened house's own shell is cut on the same line in a shape of its own (House: 1.32 wide, 1.08 tall, inside 0.90 of the radius kept at FAINT 0.24 = Palette.FADE_OPACITY of its pixels, dithered up to solid at 1.20, never cut out whole; house_shell_blocking in sight_cone.gdshaderinc)",
+   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35, on at every tilt outside first person), models/caps/way stair models (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles; WallFade.see_past_stairs), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), the land cut's depth and reach (Land: 4.0 wide, widening 0.06 a unit, 2.0 times that under the parallel lens; low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2); an opened house's own shell is cut on the same line in a shape of its own (House: 1.32 wide, 1.08 tall, inside 0.90 of the radius kept at FAINT 0.24 = Palette.FADE_OPACITY of its pixels, dithered up to solid at 1.20, never cut out whole; house_shell_blocking in sight_cone.gdshaderinc)",
    "stage": "game runtime",
    "owner": "src/runtime/ground/sight_cone.gd",
    "record": "",
@@ -20415,6 +20415,53 @@
    ],
    "drawn_check": "tests/storey_rendering_smoke.gd: lower-storey tall models and kit walls receive cut_y below the upper floor and clear on descent; upper-storey views, roofs, and kit walls over the figure are cut away or faded and restore when moving aside",
    "ticket": "FIX.1247",
+   "state": "settled"
+  },
+  {
+   "id": "material.piece_requests",
+   "sees": "what a drawn piece wears while it is cut at a storey, seen through as a deck, a side, a thing in the way, or opened as a shell: worked out from its own materials, shadow and all requests at once, so any order gives the same picture and the last request leaving gives the piece back as built",
+   "stage": "runtime",
+   "owner": "src/runtime/render/piece_surfaces.gd:claim",
+   "record": "",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/render/water_shaders.gd",
+    "src/runtime/rooms/chamber.gd",
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/prop_wall_art.gd",
+    "src/runtime/rooms/rock_held.gd",
+    "src/runtime/rooms/room_attach.gd",
+    "src/runtime/rooms/secret_dark.gd",
+    "src/runtime/world/ground_cover.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/world/wall_fade.gd",
+    "src/runtime/world/window_roofs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(solid_materials|solid_shadow|storey_cut_materials|storey_cut_fade|storey_faded|over_shadow|shell_own)\\b",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "sample": [
+      "piece.set_meta(\"solid_materials\", kept)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/fade_orders_smoke.gd",
+    "tests/fade_callers_smoke.gd",
+    "tests/stair_claims_smoke.gd"
+   ],
+   "drawn_check": "tests/fade_orders_smoke.gd: walls, a tower body, a stair, a deck, batches and lids are asked for every request in every order, and compared with how they started",
+   "ticket": "FIX.2291",
    "state": "settled"
   },
   {

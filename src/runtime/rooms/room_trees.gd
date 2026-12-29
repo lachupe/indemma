@@ -117,7 +117,7 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	model.set_meta("decorative", true)
 	tree.add_child(model)
 	var core: float = radius * CORE
-	var bark := Palette.shade(null, view.kit_tint * Color(str(row["bark"])), view.kit_saturation, 0.0, Palette.DETAIL_NONE)
+	var bark := Palette.loose(Palette.shade(null, view.kit_tint * Color(str(row["bark"])), view.kit_saturation, 0.0, Palette.DETAIL_NONE))
 	var wood := SurfaceTool.new()
 	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
 	TerrainDressing.limb(wood, Vector3.UP * foot, Vector3.UP * (stands + CORE_TIP), radius * 1.2, core)
@@ -129,7 +129,7 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	for surface: int in range(trunk.mesh.get_surface_count()):
 		var skin := trunk.mesh.surface_get_material(surface) as StandardMaterial3D
 		var lit: Color = PlantColours.lean(skin, view.kit_tint, RegionTint.of(view.region))
-		trunk.set_surface_override_material(surface, model_shade(trunk.mesh, surface, lit, view.kit_saturation, float(row["bright"])))
+		trunk.set_surface_override_material(surface, Palette.loose(model_shade(trunk.mesh, surface, lit, view.kit_saturation, float(row["bright"]))))
 	trunk.set_meta("decorative", true)
 	tree.add_child(trunk)
 

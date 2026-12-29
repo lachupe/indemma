@@ -1246,6 +1246,15 @@ static func ground_piece(cell: Vector3i, held: Dictionary, plans: RoomPlans = nu
 	view.position = RectIndex.units(cell) + Vector3(0.0, SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND), 0.0)
 	return view
 
+func lids_key() -> Array[int]:
+	var key: Array[int] = []
+	for lid: MapRoof in roofs.values():
+		key.append(lid.get_instance_id())
+		key.append(lid.pieces.size())
+	for part: Node3D in [icon, cap, shell]:
+		key.append(part.get_instance_id() if part != null else 0)
+	return key
+
 func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: String = "", over_rooms: Dictionary = {}) -> void:
 	var eye: Vector3 = camera.get_camera_transform().origin
 	for key: String in roofs:
@@ -1279,9 +1288,7 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 				var piece := part as MeshInstance3D
 				if piece == null or not piece.has_meta("opaque_material"):
 					continue
-				var material: Material = piece.get_meta("opaque_material") as Material
-				piece.material_override = Chamber.translucent_copy(material) if fade else material
-				Palette.keep_cut(piece)
+				PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, fade)
 
 func lamp_count() -> int:
 	var count: int = 0

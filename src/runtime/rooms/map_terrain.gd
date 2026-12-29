@@ -106,9 +106,9 @@ static func see_through_floor(room: MapRoomView, catalogue: MapCatalogue) -> voi
 			sheet = build_floor_water(room, catalogue)
 		else:
 			sheet.visible = true
-			(sheet.material_override as ShaderMaterial).set_shader_parameter("room_look", false)
+			(PieceSurfaces.own_override(sheet) as ShaderMaterial).set_shader_parameter("room_look", false)
 		if RoomFloor.sea_look(catalogue, room.id, room._overlay, room.sky):
-			var material := sheet.material_override as ShaderMaterial
+			var material := PieceSurfaces.own_override(sheet) as ShaderMaterial
 			material.set_shader_parameter("open_sea", 1.0)
 			material.set_shader_parameter("sea_color", RoomFloor.SEA_COLOUR)
 
@@ -131,7 +131,7 @@ static func refresh_sheet(room: MapRoomView) -> void:
 	if sheet == null or room.has_meta("see_through"):
 		return
 	var held: Dictionary = room.floor_inputs
-	WaterShaders.apply_inputs(sheet.material_override as ShaderMaterial,
+	WaterShaders.apply_inputs(PieceSurfaces.own_override(sheet) as ShaderMaterial,
 		WaterLook.sheet_inputs(held, int(held.get("terrain_type", 0)), int(held.get("floor_kind", 0))))
 
 static func water_sheet(room: MapRoomView, catalogue: MapCatalogue, mesh: Mesh, transform: Transform3D, sheet_name: String) -> MeshInstance3D:

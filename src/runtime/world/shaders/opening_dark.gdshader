@@ -20,6 +20,7 @@ uniform vec3 cut = vec3(0.0);
 uniform vec3 cut_into = vec3(0.0, 0.0, -1.0);
 uniform vec2 low = vec2(100000.0);
 global uniform float shell_low;
+uniform vec3 one_way = vec3(0.0);
 uniform vec3 floor_tint : source_color = vec3(0.5);
 uniform vec4 gate = vec4(1.0, 2.5, 0.0, 0.45);
 
@@ -130,7 +131,7 @@ bool past_opening(vec3 eye, vec3 spot) {
 }
 
 void fragment() {
-	if (past_opening(from, at)) {
+	if (past_opening(from, at) || (dot(one_way, one_way) > 0.0 && dot(at - from, one_way) <= 0.0)) {
 		discard;
 	}
 	float lit_in = -1.0;

@@ -602,6 +602,8 @@ static func dressed(kind: String, region: String, patch: Dictionary, canopy: boo
 			copy.surface_set_material(surface, Palette.crowned(Palette.canopy(shaded), source, surface))
 		else:
 			copy.surface_set_material(surface, Palette.crowned(Palette.foliage(shaded), source, surface) if kind == "crown" or NatureKit.is_tree(kind) else shaded)
+	if SightCone.Props.free_standing(source.get_aabb().size):
+		Palette.loosen(copy)
 	return copy
 
 func lay_shadows(cells: int) -> void:

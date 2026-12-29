@@ -5,6 +5,7 @@ const float SIGHT_AT_EYE = 0.15;
 const float FOLIAGE_CORE = 0.6;
 const float PROP_CORE = 0.75;
 const float PROP_SPARE = 0.35;
+const float PROP_KNEE = 0.375;
 const float HOUSE_KNEE = 0.1;
 const float HOUSE_WIDE = 1.32;
 const float HOUSE_TALL = 1.08;
@@ -34,6 +35,13 @@ float cone_amount(vec3 eye, vec3 target, float radius, vec3 world, float core, f
 
 float sight_amount(vec3 world) {
 	return cone_amount(sight_line.xyz, sight_figure, sight_line.w, world, PROP_CORE, PROP_SPARE);
+}
+
+bool sight_thinned(vec3 world, vec2 pixel) {
+	if (world.y < sight_figure.y - PROP_KNEE * sight_line.w) {
+		return false;
+	}
+	return sight_dither(pixel) >= mix(1.0, HOUSE_FAINT, sight_amount(world));
 }
 
 float foliage_share_amount(vec3 world, float share) {
