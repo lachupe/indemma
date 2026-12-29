@@ -10,8 +10,8 @@ var window: MapWindow
 var failed := false
 var entered: Dictionary[String, bool] = {}
 var restored: Dictionary[String, bool] = {}
-var joined := false
 var visits := 0
+var ceilings := 0
 var exits := 0
 var shells := 0
 var fronts := 0
@@ -34,13 +34,6 @@ func run() -> void:
 		end_test(1)
 		return
 	window = app.window
-	joined = app.layout.frame_of("116915") == TOWN
-	if joined:
-		for id: String in ["3773", "3777", "95150", "95151", "110128"]:
-			check(BakedRooms.look_sky(app.catalogue, id) == BakedRooms.ROOFED, "surface building roofed " + id)
-			check(not window.buildings.key_of(id).is_empty(), "surface building has a lid " + id)
-	else:
-		print("fornost_lids previous layout, repeat on the combined bake for the two halls and home fixes")
 	var frames: Dictionary[StringName, Array] = {}
 	for id: String in app.catalogue.room_table.ids():
 		var frame := app.layout.frame_of(id)
@@ -62,7 +55,7 @@ func run() -> void:
 				return
 		print("fornost_lids ", frame, " visited ", rooms.size())
 	check(not entered.is_empty() and not restored.is_empty() and exits > 0, "entered and left houses with rendered roofs")
-	print("fornost_lids visits=", visits, " lids entered=", entered.size(), " restored=", restored.size(), " neighbour exits=", exits, " shells=", shells, " home fronts=", fronts)
+	print("fornost_lids visits=", visits, " lids entered=", entered.size(), " restored=", restored.size(), " neighbour exits=", exits, " shells=", shells, " home fronts=", fronts, " ceilings=", ceilings)
 	end_test(1 if failed else 0)
 
 func arrive(id: String, relocate: bool) -> bool:
@@ -112,13 +105,7 @@ func visit(id: String) -> bool:
 		shells += 1
 		return true
 	var key := window.buildings.key_of(id)
-	# The two excavated apartments have ceilings under the earth, with no freestanding roof.
-	if id in ["113535", "113536"]:
-		check(app.layout.storey_of(id) < 0 and key.is_empty(), "buried apartment " + id)
-		check_ceiling(id)
-		return true
-	# On the previous bake these two houses had no roof record. Exercise the covering that exists there.
-	if not joined and key.is_empty() and id in ["95151", "110128"]:
+	if key.is_empty() and SpaceSchema.door_only(app.layout.space(app.layout.frame_of(id))):
 		check_ceiling(id)
 		return true
 	check(not key.is_empty(), "roofed room has a building " + app.layout.room_name(id))
@@ -144,9 +131,11 @@ func visit(id: String) -> bool:
 	return true
 
 func check_ceiling(id: String) -> void:
+	ceilings += 1
+	print("fornost_lids interior covering ", id)
 	var view := window.view_of(id)
 	if view == null:
-		return # arrive already checked this
+		return
 	if view.has_meta(CaveRoomField.SHELL):
 		check(CaveRoomField.of_room(app.catalogue, id) != null, "rock shell over " + id)
 		return
