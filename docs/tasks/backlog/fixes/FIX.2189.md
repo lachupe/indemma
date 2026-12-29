@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+29 Dec: no job was found that grows by its reads: a windowed walk of 50 rooms had 0 disk loads inside single jobs, 0 inside group tasks, 0 leaked instances at exit (one walk, no positive control for the counter). Review 163 finds this enough to close. The possible hang of many single jobs is FIX.2339.
