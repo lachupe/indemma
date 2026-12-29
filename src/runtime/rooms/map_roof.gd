@@ -222,7 +222,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	settle_eaves(catalogue, overlay)
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
-	elif HouseKitCrown.build(self, anchor_id):
+	elif HouseKitCrown.build(self, anchor_id) and covering != "hide":
 		if fits_wall_top:
 			seat_on_plan(RoomBuild.new(catalogue, overlay))
 	else:
