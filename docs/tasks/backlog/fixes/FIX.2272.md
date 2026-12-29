@@ -10,11 +10,12 @@ verification: {"scenario": "The acceptance bullets hold in the named test and co
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2272-2271-house-parts-1229"
 worktree: "mume3d-bf-2272"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2272", "branch": "fix/2272-2271-house-parts-1229", "started": "2026-12-29T09:46:53Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "f09743ed16e4", "verdict": "land", "check": ["house_parts_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-153.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2272 — House parts' cached shapes are changed on the main thread while workers copy them
@@ -57,3 +58,14 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 Found by House kit partner (HKP-S1-1), confirmed by reading: HouseKitParts.shapes() reads and writes mesh meta without a lock; bare() and facing_out() add keys to the shared Dictionaries that Stock.fetch() duplicates on worker threads. No crash seen yet.
+
+## Independent review 2026-12-29 · f09743ed16e4 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: f09743ed16e4
+- verdict: land
+- check: house_parts_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-153.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
