@@ -539,10 +539,13 @@ def shed(name: str, body: Body, airy: list[tuple[float, float]], pitch: float) -
     build = Build(name, body, high=max([3.4] + [hole.high + 0.45 for held in body.holes.values() for hole in held if hole.door]))
     site = build.site
     covered = lambda a: not any(low - 0.01 <= a <= high + 0.01 for low, high in airy)
+    opened = {side for side in SIDES if body.wall(side)[2] and any(not hole.leaf and hole.door and not covered(hole.at) for hole in body.holes[side])}
     roof = Roof(build, pitch, 0.0, eave=0.9, over=0.6, belly=0.0, swell=0.0)
     for side in SIDES:
         length, hand, lengthwise = body.wall(side)
         shut = (lambda t: covered(t)) if lengthwise else (lambda t, h=hand: covered(h * body.along))
+        if opened and side not in opened:
+            shut = lambda t: True
         head = lambda t: build.high - 0.12
         build.boards(side, 0.08, head, lean=0.008, skip=lambda t, s=shut: not s(t))
         if any(shut(t) for t in stretch(-length, length, 0.5)):
@@ -553,7 +556,7 @@ def shed(name: str, body: Body, airy: list[tuple[float, float]], pitch: float) -
                         site.board(f"rail/{side}", body.on(side, t, y, -0.09), body.on(side, t + 1.0, y, -0.09), 0.16, 0.08, body.outward(side), "timber", rough.LOG)
         site.pole(f"plate/{side}", body.on(side, -length - 0.15, build.high, -0.12), body.on(side, length + 0.15, build.high, -0.12), 0.15, 0.14, sides=4)
         for hole in body.holes[side]:
-            if hole.door:
+            if hole.door and side not in opened:
                 build.doorway(side, hole, 0.17)
         for t in stretch(-length + 0.12, length - 0.12, 2.9):
             if any(abs(h.at - t) < h.wide / 2 + 0.4 for h in body.holes[side]):
@@ -570,9 +573,9 @@ def shed(name: str, body: Body, airy: list[tuple[float, float]], pitch: float) -
     roof.straw("shingle", 0.09, 40.0, ragged=0.0)
     roof.ridgepole(0.1, 0.12, 0.0)
     for side in SIDES:
-        if not body.wall(side)[2] and covered(body.wall(side)[1] * body.along):
+        if not body.wall(side)[2] and (opened or covered(body.wall(side)[1] * body.along)):
             roof.gable(side)
-    for a in {edge for low, high in airy for edge in (low, high) if abs(edge) < body.along - 0.5}:
+    for a in {edge for low, high in airy if not opened for edge in (low, high) if abs(edge) < body.along - 0.5}:
         t = -body.across + 0.12
         while t < body.across - 0.1:
             wide = min(site.rng.uniform(0.2, 0.34), body.across - 0.1 - t)

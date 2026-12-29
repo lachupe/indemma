@@ -80,7 +80,7 @@ indemma-run-batch; this page says how to decide.
 - Never raise a ratchet or loosen a check.
 
 ### Before the start
-1. List every branch: board PLEASE LAND lines, the coordinator's notes, storage/laptop-channel/README.md, and an audit of
+1. List every branch: board PLEASE LAND lines, the coordinator's notes, and an audit of
    branches handed over by nobody or only on one disk. Note "replaces" and "contains": never merge a superseded tip.
 2. By git alone: origin SHA equals the handed-over SHA; `git merge-tree` chain over all of them;
    `python3 tools/land_stages.py untrailed --base=origin/main --head=TIP` prints nothing (a tip whose handed-over ticket

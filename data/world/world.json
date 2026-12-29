@@ -10,7 +10,7 @@
 		"bytes": 20151870
 	},
 	"found": {
-		"data": "read:7f14b4c0e46276f619aa0e76f2fb02294e30204154eb8b08f0e3c1915272d50a"
+		"data": "read:c8064f62a99929e52659a2b106052080f2029b745031358ffc62ffafe4b80af1"
 	},
 	"spaces_from": "found",
 	"sources": {
@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.195,
 		"max": 314.5,
-		"sha256": "6f7bb04a5dc2e209d7c0b3f5652318fed94680b49199bf777e75af8b7a64d7ed",
-		"bytes": 52351706
+		"sha256": "e9ef2ebf9101ac11277c5c505e5a737d5799ae4047d08dc3a69147cfa86f1c9c",
+		"bytes": 52351621
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -7844,8 +7844,8 @@
 				"height": 488,
 				"per_cell": 2,
 				"format": "RGBA8, deflated: the rooms' terrains as weights, blurred over a cell with a noise warp: R forest, G marsh, B stony (hills half, mountains and rock rooms whole), A brush; grass is what is left",
-				"sha256": "274bf71ddb9ac014fd55f08b06d2504af001277ff18d1342e39959207d984a4c",
-				"bytes": 210763
+				"sha256": "5c302b712f66ae2587944f0dff2868b73599541e3140c415589466e4116fafac",
+				"bytes": 210764
 			},
 			"file": "paint.bin",
 			"what": "Both over the cells `cells` [west, south, east, north] (inclusive), rows north to south: the surface's area and 2 cells round it. Snow is the shader's (height, slope, aspect); rock is rock.bin's and the cuts'.",
@@ -7855,8 +7855,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "1f44f26578c4791bce3a9e4207459df525b061393391ac1f26156fc9093be495",
-				"bytes": 2710375
+				"sha256": "7d72958fc3e3e765d50d8b74ebf112c4c2021588a4fe44725f679a9c4dba502e",
+				"bytes": 2710389
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7864,14 +7864,14 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "48d6df7afbec9c70e597d74875cb84f0e51618065db8aa67b35742f850daf311",
-				"bytes": 4318316
+				"sha256": "a75e12374c4a1dc9f71e2065760c6f753d963a21db67916347f384b0da69a9e8",
+				"bytes": 4318321
 			},
 			"stats": {
 				"plate_affinity": 0.231,
 				"plate_edges": 356396,
 				"path_affinity": 0.679,
-				"path_edges": 416378
+				"path_edges": 416376
 			},
 			"site_roads": [
 				{
@@ -7923,7 +7923,7 @@
 		"water_sheet": {
 			"file": "water_sheet.bin",
 			"runs_count": 37148,
-			"points": 144646,
+			"points": 144649,
 			"falls": 124,
 			"codec": "deflate",
 			"readers": [
@@ -267898,7 +267898,7 @@
 					"elevation": {
 						"moved": 3,
 						"taken": 4,
-						"waiting": 701
+						"waiting": 708
 					},
 					"face_line": {
 						"taken": 27,

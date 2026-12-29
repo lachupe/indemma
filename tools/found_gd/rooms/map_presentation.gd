@@ -424,15 +424,17 @@ static func earth_wall_top(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 
 const WATCH_WORDS: Array[String] = ["outlook", "lookout", "look-out", "watchtower", "watch-tower", "watch post", "watchpost"]
 const WATCH_TIMBER: Array[String] = ["timber", "timbers", "log", "logs", "plank", "planks", "wooden", "boards", "thatch",
-	"thatched", "poles", "hides"]
+	"thatched", "poles", "posts", "hides"]
 const WATCH_CLOSED: Array[String] = ["window", "windows", "crenellations", "crenellated", "battlement", "battlements",
 	"stone walls", "walls of stone", "enclosed", "tree", "branches", "leaves"]
+const ABOVE_BATTLEMENTS: String = "(?i)\\babove\\s+(?:the\\s+)?(?:\\w+\\s+)?battlements?\\b"
 const WATCH_EVIDENCE: String = "an open timber watch platform: built room under the open sky, its words a timber lookout (the user, 98356, 2026-10-25)"
 static func watch_platform(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	if catalogue == null or overlay == null or not catalogue.room_table.has(id) or catalogue.field(id, "terrain", "") != "INDOORS":
 		return false
 	var text: String = room_text(catalogue, id).to_lower()
-	if not names_word(text, WATCH_WORDS) or not names_word(text, WATCH_TIMBER) or names_word(text, WATCH_CLOSED):
+	var closed_text: String = RegEx.create_from_string(ABOVE_BATTLEMENTS).sub(text, "", true)
+	if not names_word(text, WATCH_WORDS) or not names_word(text, WATCH_TIMBER) or names_word(closed_text, WATCH_CLOSED):
 		return false
 	return SkyRule.on(catalogue, overlay).look_sky(id) == SkyRule.OPEN and not catalogue.layout.undrawn(id)
 

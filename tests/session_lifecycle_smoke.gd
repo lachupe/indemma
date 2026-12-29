@@ -11,13 +11,13 @@ extends "res://tests/test_support.gd"
 
 ## The listeners of the link's state, in the order they are called (file of the object that owns each).
 const LINK_ORDER: Array[String] = [
-	"room_chars.gd", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "session_controller.gd", "teleport_look.gd",
+	"coin_loot.gd", "room_chars.gd", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "session_controller.gd", "teleport_look.gd",
 	"account_screen.gd", "session_controller.gd", "live_capture.gd", "profiles_controller.gd", "start_controller.gd",
 	"log_off_controller.gd",
 ]
 ## The same for MMapper's session state.
 const SESSION_ORDER: Array[String] = [
-	"hold_present", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "char_level_request.gd",
+	"hold_present", "coin_loot.gd", "collector.gd", "quiet_read.gd", "transcript_filter.gd", "important_log.gd", "session_gate.gd", "char_level_request.gd",
 	"known_skills.gd",
 	"char_stat_request.gd", "teleport_look.gd", "session_controller.gd", "account_screen.gd", "session_controller.gd", "startup_watch.gd", "client_events.gd", "inventory.gd",
 	"trade_state.gd", "door_state.gd", "live_capture.gd", "profiles_controller.gd", "start_controller.gd", "log_off_controller.gd",
@@ -103,7 +103,12 @@ func run() -> void:
 	steps.append({"what": "session: MUME not there yet", "trace": session("disconnected", "unknown"), "expect": SESSION_ORDER})
 	steps.append({"what": "session: login prompt", "trace": session("connected", "menu", {"login": {"stage": "name"}}), "expect": SESSION_ORDER})
 	steps.append({"what": "session: character in the game", "trace": session("connected", "playing"), "expect": SESSION_ORDER})
+	var readers: SessionReaders = app.readers
+	var loot: GroundLoot = app.ground_loot
+	check(loot.coins == readers.coin_loot, "the loot view uses the session's coin reader")
+	loot.coins.configure("on")
 	steps.append({"what": "session: rented", "trace": session("connected", "rented"), "expect": SESSION_ORDER})
+	check(not loot.coins.enabled, "renting resets coin collection")
 	steps.append({"what": "session: quit", "trace": session("connected", "quit"), "expect": SESSION_ORDER})
 	steps.append({"what": "session: MUME gone", "trace": session("disconnected", "unknown"), "expect": SESSION_ORDER})
 	steps.append({"what": "link disconnected", "trace": link_state("disconnected"), "expect": LINK_ORDER})
