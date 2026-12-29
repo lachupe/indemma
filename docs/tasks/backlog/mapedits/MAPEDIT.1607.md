@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2df061f1b765871722a2688ca136468d"
 requested_at: "2026-12-29T00:11:52Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "In 5615 the way down is an open hole with the stair seen in it, no lid."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1607 — exit d also covered
