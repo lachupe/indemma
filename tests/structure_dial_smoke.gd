@@ -893,6 +893,17 @@ func planned_face_rule() -> void:
 			var middle := slim.get_center().dot(normal)
 			var half := slim.size.dot(normal.abs()) * 0.5
 			check(absf(middle + half - field) < 0.0001 and absf(middle - half + SideKitDraw.FIELD * 0.5) < 0.0001, "The doorway's fill lies in the plaster's planes, " + Grid.SIDES[side])
+			var held := SideKitDraw.behind_frame(header, Vector3.ZERO, normal)
+			var along := Vector3.UP.cross(normal).abs()
+			var from := held.position.dot(along)
+			var to := held.end.dot(along)
+			var lap := HouseKitCrown.LAP_STEP
+			if absf(from + to) < 0.001:
+				check(absf(held.position.y - (3.4 + lap)) < 0.0001, "The fill over a planned door stands one lap over the lintel's underside, " + Grid.SIDES[side])
+			else:
+				check(absf(minf(absf(from), absf(to)) - (1.25 + lap)) < 0.0001, "The fill beside a planned door stands one lap behind the jamb's cheek, " + Grid.SIDES[side])
+				check(absf(maxf(absf(from), absf(to)) - 2.0) < 0.0001, "The fill still meets the wall beside it, " + Grid.SIDES[side])
+				check(absf(held.end.y - (3.4 + lap)) < 0.0001, "The fill beside a planned door still meets the fill over it, " + Grid.SIDES[side])
 
 func timbers_stand_proud(wall: Node3D) -> void:
 	var frame := wall.get_node("GroundFrame") as MeshInstance3D

@@ -920,6 +920,16 @@ static func slimmed(box: AABB, normal: Vector3) -> AABB:
 	var size := box.size + normal.abs() * (FIELD - behind - box.size.dot(normal.abs()))
 	return AABB(box.get_center() - normal * behind * 0.5 - size * 0.5, size)
 
+static func behind_frame(box: AABB, line: Vector3, normal: Vector3) -> AABB:
+	var slim := slimmed(box, normal)
+	var lap := set_back(true)
+	var tangent := Vector3.UP.cross(normal).abs()
+	var beside := (slim.get_center() - line).dot(tangent)
+	if absf(beside) < 0.001:
+		return AABB(slim.position + Vector3.UP * lap, slim.size - Vector3.UP * lap)
+	var cut := minf(lap, slim.size.dot(tangent) * 0.5)
+	return AABB(slim.position + tangent * (cut if beside > 0.0 else 0.0), slim.size - tangent * cut + Vector3.UP * lap)
+
 static func along_tile(line: Vector3, normal: Vector3) -> bool:
 	var along := line.x if absf(normal.z) > 0.5 else -line.z
 	return along >= 0.0 and along < SidePieces.TILE
@@ -1390,7 +1400,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				if not timbers.is_empty():
 					framing = HouseWays.planned_framing(framing, plan_finish)
 					var set_back_by := float(plan_finish.get("recess", false))
-					headers.assign(headers.map(func(box: AABB) -> AABB: return LogWalls.set_in(slimmed(box, normal), normal, set_back_by, 0.0)))
+					headers.assign(headers.map(func(box: AABB) -> AABB: return LogWalls.set_in(behind_frame(box, boundary, normal), normal, set_back_by, 0.0)))
 					if along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 						var centre := frame_centre(catalogue.layout, owner, side, tile) - normal * HouseKitCrown.frame_out(plan_finish, owner, Grid.SIDES[side])
 						HouseKitCrown.stand_frame(holder, plan_finish, timbers, Vector3(centre.x, seats[0].x, centre.z))
@@ -1488,6 +1498,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 						BatchPoses.keep(layer, poses_of(rows))
 				holder.add_child(layer, true)
 				made += Vector2i(count, 1)
+				for name_part: String in OPEN_FORMS:
+					if str(row[0]).contains(name_part):
+						made += add_open_form(holder, layer, str(row[0]), facts, OPEN_FORMS[name_part], laid[1])
 				if not profile.is_empty():
 					var pick := HavensCarving.variant(TypedRead.text(pieces.ring_houses, edge), edge, TypedRead.flag(facts, "mirror"))
 					made += add_carving(holder, profile, pick, TypedRead.num(facts, "flat", 1.0), rows, batch_scale)
@@ -1582,6 +1595,39 @@ static func side_state(catalogue: MapCatalogue, edge: String, relied := PackedSt
 	return standing_of(catalogue, relied) + [closes_edge(catalogue, edge), blind_rooms(catalogue, edge), PaintedArch.shown_on(catalogue, edge)] \
 		+ JoinedWalls.whole_on(catalogue, edge) + HouseWays.side_state(catalogue, edge)
 
+func add_open_form(holder: Node3D, whole: MultiMeshInstance3D, mesh_name: String, facts: Dictionary, form: Dictionary, row: Array) -> Vector2i:
+	var shapes: Dictionary[String, Mesh] = {}
+	for part: String in form:
+		var own: Dictionary = facts.duplicate()
+		own["path"] = "%s-%s.glb" % [TypedRead.text(facts, "path").get_basename(), part]
+		var shape: Mesh = mesh_of("%s-%s" % [mesh_name, part], own)
+		if shape == null:
+			return Vector2i.ZERO
+		shapes[part] = shape
+	var rows: PackedFloat32Array = row[4]
+	var batch_scale := TypedRead.num_of(row[5])
+	var open: Array[MultiMeshInstance3D] = []
+	for part: String in shapes:
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = shapes[part]
+		multi.instance_count = whole.multimesh.instance_count
+		multi.buffer = rows
+		multi.visible_instance_count = 0
+		var layer: MultiMeshInstance3D = DrawReach.batch(multi, batch_scale)
+		BatchPoses.keep_rows(layer, rows, 12)
+		layer.name = "Open_" + part
+		DrawReach.far(layer, batch_scale, row[6])
+		layer.material_override = whole.material_override
+		layer.set_meta("opaque_material", whole.material_override)
+		layer.set_meta("open_part", form[part])
+		DrawReach.cast(layer)
+		layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		holder.add_child(layer, true)
+		open.append(layer)
+	whole.set_meta("open_form", open)
+	return Vector2i(whole.multimesh.instance_count * open.size(), open.size())
+
 static func poses_of(rows: PackedFloat32Array) -> Array:
 	var out: Array = []
 	for at: int in range(0, rows.size(), 12):
@@ -1602,6 +1648,15 @@ static func follow_inside(built: Dictionary, room: String, standing_in: String =
 				(holder as Node3D).visible = inside_shows(holder, room, standing_in, undrawn_by)
 
 const FADE_OVER: Dictionary[String, Array] = {"tharbad/gate-tower": [Vector3(0.74, 1.0, 1.0), Vector3(1.0, 0.46, 0.32)]}
+const OPEN_FORMS: Dictionary[String, Dictionary] = {"tharbad/gate-tower": {
+	"front": [AABB(Vector3(-11.36, 0.0, 8.9), Vector3(8.01, 10.75, 2.8)), AABB(Vector3(3.35, 0.0, 8.9), Vector3(8.01, 10.75, 2.8)),
+		AABB(Vector3(-3.35, 8.4, 8.9), Vector3(6.7, 2.35, 2.8))],
+	"back": [AABB(Vector3(-11.36, 0.0, -11.7), Vector3(8.01, 10.75, 2.8)), AABB(Vector3(3.35, 0.0, -11.7), Vector3(8.01, 10.75, 2.8)),
+		AABB(Vector3(-3.35, 8.4, -11.7), Vector3(6.7, 2.35, 2.8))],
+	"right": [AABB(Vector3(3.35, 0.0, -8.9), Vector3(8.01, 10.75, 17.8)), AABB(Vector3(10.4, 0.0, -3.67), Vector3(5.01, 7.8, 7.34))],
+	"left": [AABB(Vector3(-11.36, 0.0, -8.9), Vector3(8.01, 10.75, 17.8)), AABB(Vector3(-15.41, 0.0, -3.67), Vector3(5.01, 7.8, 7.34))],
+	"floor": [],
+}}
 
 const FADE_BODY: float = 1.0
 const FADE_ORTHO: float = 200.0
@@ -1635,6 +1690,9 @@ static func fade_over(built: Dictionary, subject: Vector3, camera: Camera3D = nu
 					continue
 				var layer := child as MultiMeshInstance3D
 				var inside: bool = false
+				var under: bool = false
+				var open: Array = TypedRead.arr_of(child.get_meta("open_form", []))
+				var sights: Array[PackedVector3Array] = []
 				var multi: MultiMesh = layer.multimesh if layer != null else null
 				var box: AABB = multi.mesh.get_aabb() if multi != null and multi.mesh != null else AABB()
 				var parts: Array[AABB] = parts_of(box, TypedRead.arr_of(child.get_meta("fades_over")))
@@ -1644,13 +1702,29 @@ static func fade_over(built: Dictionary, subject: Vector3, camera: Camera3D = nu
 				for pose: Transform3D in poses:
 					var into: Transform3D = (layer.global_transform * pose).affine_inverse()
 					var seen: Vector3 = into * eye if eye.is_finite() else eye
+					under = under or (not open.is_empty() and stands_before(parts[0], into * subject, into * body, Vector3.INF))
+					if eye.is_finite():
+						sights.append(PackedVector3Array([seen, into * body]))
 					for part: AABB in parts:
 						inside = inside or stands_before(part, into * subject, into * body, seen)
+				if not open.is_empty():
+					lift_lid(layer, open, under, sights)
+					inside = inside and not under
 				if inside == bool(layer.get_meta("over_faded", false)):
 					continue
 				layer.set_meta("over_faded", inside)
 				if Chamber.opaque_of(layer) != null:
 					PieceSurfaces.fade(layer, PieceSurfaces.IN_WAY, inside)
+
+static func lift_lid(whole: MultiMeshInstance3D, open: Array, under: bool, sights: Array[PackedVector3Array]) -> void:
+	whole.multimesh.visible_instance_count = 0 if under else -1
+	for piece: MultiMeshInstance3D in open:
+		piece.multimesh.visible_instance_count = -1 if under else 0
+		var between: bool = false
+		for box: AABB in TypedRead.arr_of(piece.get_meta("open_part")):
+			for sight: PackedVector3Array in sights:
+				between = between or under and box.intersects_segment(sight[0], sight[1]) != null
+		PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, between)
 
 static func count_faded(holder: Node, faded: bool, rooms: Dictionary) -> bool:
 	var changed: bool = false
@@ -1717,7 +1791,7 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 			var cut_active: bool = cut_y < WallFade.STOREY_UNCUT * 0.5
 			for layer: Node in holder.get_children():
 				var mesh := layer as GeometryInstance3D
-				if mesh != null and mesh.has_meta("fades_over"):
+				if mesh != null and fades_itself(mesh):
 					continue
 				var opaque: Material = Chamber.opaque_of(mesh) if mesh != null else null
 				if opaque == null:
@@ -1745,11 +1819,14 @@ static func crowned_once(holder_rooms: PackedStringArray, crowned: Dictionary) -
 			found += 1
 	return found == 1
 
+static func fades_itself(piece: Node) -> bool:
+	return piece.has_meta("fades_over") or piece.has_meta("open_part")
+
 static func side_top(holder: Node3D) -> float:
 	var held: Vector2 = holder.get_meta("side_top", Vector2(-1.0, 0.0))
 	if int(held.x) != holder.get_child_count():
 		var walls := holder.find_children("*", "GeometryInstance3D", true, false).filter(func(piece: Node) -> bool:
-			return not piece.has_meta("fades_over"))
+			return not fades_itself(piece))
 		var top: float = SightCone.Wall.top_of(walls)
 		held = Vector2(holder.get_child_count(), INF if top == INF else holder.to_local(Vector3(holder.global_position.x, top, holder.global_position.z)).y)
 		holder.set_meta("side_top", held)
