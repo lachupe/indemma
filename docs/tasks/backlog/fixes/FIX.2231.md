@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 track: "Hardening"
 verification: {"scenario": "From the map no dark panel stands above or beside a cave's way into another space, and from inside the way is dark"}
 topic_plan: "self"
 fast_check: "face_opening_smoke"
 deep_check: "landing gate"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/2231-shell-panel-1229"
+worktree: "mume3d-h2231"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2231", "branch": "fix/2231-shell-panel-1229", "started": "2026-12-29T02:30:27Z"}
 ---
 
 # FIX.2231 — A large square dark panel stands above the cave at some ways into another space (797, 3146, 18774, 113335)
