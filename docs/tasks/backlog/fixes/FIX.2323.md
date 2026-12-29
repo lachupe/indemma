@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "UX & UI track"
+verification: {"scenario": "transcript_key_smoke with the driver's key"}
+topic_plan: "self"
+fast_check: "transcript_key_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2323 — Ctrl+L focused the command line instead of opening Transcript in laptop live run
@@ -22,8 +25,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The play driver's Ctrl+L switches between Log and Transcript as a real keyboard's does.
+- Modifiers are always let go again.
 
 ## Validation
 
