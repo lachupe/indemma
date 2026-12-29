@@ -22,6 +22,13 @@ KITS = {"finish_smooth_rock": "smooth-rock", "finish_black_rock": "black-rock"}
 PIECES = ("wall", "wall-half", "corner", "gate", "leaf")
 
 
+def tones_of(data: bytes) -> np.ndarray:
+    model = Model(data)
+    held = [model.read(piece["attributes"]["COLOR_0"]) for mesh in model.doc["meshes"] for piece in mesh["primitives"]]
+    tones = np.concatenate(held)[:, :3]
+    return tones / 255 if tones.max() > 1.0 else tones
+
+
 def read(path: str) -> dict:
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
@@ -40,13 +47,12 @@ class SmoothRockTest(unittest.TestCase):
         self.assertEqual(named, {f"town_finish/black-stone-{part}" for part in parts.DRESSED})
         for part in parts.DRESSED:
             data = (FOLDER / f"black-stone-{part}.glb").read_bytes()
-            self.assertEqual(data, parts.dressed(part), part)
             light = []
             for held in (data, (FOLDER.parent / "old_stone" / f"{part}.glb").read_bytes()):
-                model = Model(held)
-                tones = [model.read(piece["attributes"]["COLOR_0"]) for mesh in model.doc["meshes"] for piece in mesh["primitives"]]
-                light.append(np.concatenate(tones)[:, :3].mean())
-            self.assertLess(light[0], light[1] / 4, part)
+                light.append(tones_of(held).mean())
+            self.assertLess(light[0], light[1] / 8, part)
+        for name, (part, white) in parts.dressed_files().items():
+            self.assertEqual((FOLDER / f"{name}.glb").read_bytes(), parts.dressed(part, white), name)
         measured = read("data/doorway_openings.json")
         opening = measured["openings"]["house_parts/town_finish/black-stone-gate"]
         self.assertEqual(opening, measured["openings"]["house_parts/old_stone/gate"])
@@ -56,6 +62,26 @@ class SmoothRockTest(unittest.TestCase):
         self.assertLess(opening["width"] - leaf["width"], 0.2)
         self.assertLess(0.0, opening["height"] - leaf["height"])
         self.assertLess(opening["height"] - leaf["height"], 0.1)
+
+    def test_black_stone_is_not_brown_and_only_its_white_mortar_is_pale(self):
+        house = read("data/house_kit/materials.json")
+        worn = house["pieces"][parts.DRESSED_FINISH]["base"]
+        red, green, blue = bytes.fromhex(worn["colour"])
+        self.assertLessEqual(red, green)
+        self.assertLessEqual(green, blue)
+        self.assertNotIn("wear_foot", house["materials"][worn["material"]])
+        for name, (part, white) in parts.dressed_files().items():
+            tones = tones_of((FOLDER / f"{name}.glb").read_bytes())
+            pale = tones[:, 0] > 0.5
+            self.assertEqual(bool(pale.any()), white, name)
+            self.assertLessEqual((tones[~pale, 0] - tones[~pale, 2]).max(), 0.005, name)
+            self.assertLess(tones[~pale].max(), 0.1, name)
+
+    def test_the_white_mortar_kit_differs_only_in_its_mortared_pieces(self):
+        kits = read("data/props/wall_kits.json")["kits"]
+        dark, white = (json.dumps(kits[kit]) for kit in ("finish_black_stone", "finish_black_stone_white_mortar"))
+        self.assertEqual(white.replace("black-stone-white-", "black-stone-"), dark)
+        self.assertEqual(set(re.findall(r"black-stone-white-([a-z-]+)", white)), set(parts.MORTARED))
 
     def test_the_rock_is_a_scan_and_black_rock_is_dark(self):
         house = read("data/house_kit/materials.json")

@@ -159,6 +159,10 @@ class RetiredKits(unittest.TestCase):
         for words in ("The black walls glisten.", "The walls are made of black rock.", "The walls are of black stone."):
             self.assertEqual("finish_black_rock", drawn(words), words)
         self.assertNotEqual("finish_black_stone", drawn("The floor is laid with black marble."))
+        for words in ("The walls consist of black stone bricks, white mortar between them.",
+                      "The tower walls are made of black stone laid in a circular fashion. White mortar was used to seal them together."):
+            self.assertEqual("finish_black_stone_white_mortar", drawn(words), words)
+        self.assertNotIn("black_stone", drawn("White mortar holds the grey walls together."))
 
     def test_rock_walls_borrowed_from_a_building_say_the_lenders_words(self):
         said = 'walls hewn_rock (building) as Cellar, 1 step away, description: "cut from the rock"'

@@ -25,6 +25,7 @@
 		"natural": {"orcish": "orc_rock", "orcish_hewn": "orc_rock"},
 		"rules": [
 			{"kit": "tharbad_town", "from": ["numenorean"], "town": ["space:tharbad"]},
+			{"kit": "finish_black_stone_white_mortar", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock", "marble"], "words": "^(?=.*\\bwhite mortar\\b)(?=.*?(?:\\b(walls?|room|chamber|corridor|passage|hall|tower)\\b[^.]{0,40}\\b(built|constructed|crafted) (of|from|with|out of) ([a-z]+ ){0,4}black (stone|marble)\\b|\\bblack (stone|marble) (blocks|bricks)\\b|\\bwalls?\\b[^.]{0,80}\\b(blocks|bricks|square pieces) of black (stone|marble)\\b|\\bwalls?\\b[^.]{0,60}\\bblack (stone|marble) laid\\b|\\bblack (stone|marble) was used in the (making|building|construction)\\b|\\A(?=.*\\btower walls?\\b).*\\bwalls (are|is) of black stone\\b))"},
 			{"kit": "finish_black_stone", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock", "marble"], "words": "\\b(walls?|room|chamber|corridor|passage|hall|tower)\\b[^.]{0,40}\\b(built|constructed|crafted) (of|from|with|out of) ([a-z]+ ){0,4}black (stone|marble)\\b|\\bblack (stone|marble) (blocks|bricks)\\b|\\bwalls?\\b[^.]{0,80}\\b(blocks|bricks|square pieces) of black (stone|marble)\\b|\\bwalls?\\b[^.]{0,60}\\bblack (stone|marble) laid\\b|\\bblack (stone|marble) was used in the (making|building|construction)\\b|^(?=.*\\btower walls?\\b).*\\bwalls (are|is) of black stone\\b"},
 			{"kit": "finish_black_rock", "from": ["mannish"], "area": ["Angmar"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"]},
 			{"kit": "finish_black_rock", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"], "words": "\\bblack stone (bricks|walls)\\b|\\bblack (stone )?walls\\b|\\bwalls?( are)?( (made|constructed|built))? of black (stone|rock|slate)\\b|\\bwalls?\\b[^.]{0,80}\\beerie black\\b|\\beerie black\\b[^.]{0,60}\\b(ceiling|walls?)\\b"},
@@ -85,6 +86,7 @@
 		"finish_smooth_rock": {"worn": "finish_smooth_rock", "ruined": "finish_smooth_rock"},
 		"finish_black_rock": {"worn": "finish_black_rock", "ruined": "finish_black_rock"},
 		"finish_black_stone": {"worn": "finish_black_stone", "ruined": "finish_black_stone"},
+		"finish_black_stone_white_mortar": {"worn": "finish_black_stone_white_mortar", "ruined": "finish_black_stone_white_mortar"},
 		"finish_old_brick": {"worn": "finish_old_brick", "ruined": "old_stone_ruined"},
 		"finish_mossy_brick": {"worn": "finish_mossy_brick", "ruined": "old_stone_ruined"},
 		"tharbad_house": {"worn": "tharbad_house", "ruined": "old_stone_ruined"},
@@ -777,6 +779,19 @@
 			"keeps_to_room": true,
 			"leaf": "stone",
 			"files": {"wall": "../house_parts/town_finish/black-stone-wall", "wall_half": "../house_parts/town_finish/black-stone-wall-half", "wall_detail": "../house_parts/town_finish/black-stone-wall", "corner": "../house_parts/town_finish/black-stone-corner", "gate": "../house_parts/town_finish/black-stone-gate"},
+			"detail_share": 0,
+			"pillar_parts": {"foot": "../house_parts/town_finish/black-stone-pillar-foot", "shaft": "../house_parts/town_finish/black-stone-pillar-shaft", "head": "../house_parts/town_finish/black-stone-pillar-head"},
+			"own_leaf": {"file": "../house_parts/mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false, "single": true}
+		},
+		"finish_black_stone_white_mortar": {
+			"people": "numenorean",
+			"dir": "numenorean",
+			"base": "worked",
+			"own_colour": true,
+			"rough": true,
+			"keeps_to_room": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/town_finish/black-stone-white-wall", "wall_half": "../house_parts/town_finish/black-stone-white-wall-half", "wall_detail": "../house_parts/town_finish/black-stone-white-wall", "corner": "../house_parts/town_finish/black-stone-corner", "gate": "../house_parts/town_finish/black-stone-white-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "../house_parts/town_finish/black-stone-pillar-foot", "shaft": "../house_parts/town_finish/black-stone-pillar-shaft", "head": "../house_parts/town_finish/black-stone-pillar-head"},
 			"own_leaf": {"file": "../house_parts/mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false, "single": true}

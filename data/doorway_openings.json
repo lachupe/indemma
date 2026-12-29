@@ -489,6 +489,12 @@
    "shape": "arch",
    "width": 2.8
   },
+  "house_parts/town_finish/black-stone-white-gate": {
+   "depth": 1.27,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.8
+  },
   "house_parts/town_finish/blue-board-gate": {
    "depth": 1.28,
    "height": 2.7,
