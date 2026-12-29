@@ -96,6 +96,20 @@ func fade_again() -> void:
 	_fade_key = []
 
 func forget_covers() -> void:
+	for id: int in _faded_decks:
+		var deck := instance_from_id(id) as MapRoomView
+		if deck != null:
+			fade_all(deck, false)
+			deck.set_meta("deck_faded", false)
+	for id: int in _cut_views:
+		var below := instance_from_id(id) as MapRoomView
+		if below != null:
+			apply_storey_cut(below, STOREY_UNCUT)
+			below.set_meta("storey_cut", false)
+	for id: int in _cut_spaces:
+		var space := instance_from_id(id) as LocalSpaceRoot
+		if space != null:
+			apply_storey_cut(space, STOREY_UNCUT)
 	_faded_decks = {}
 	_uncovered = 0
 	_tree_inside = 0
