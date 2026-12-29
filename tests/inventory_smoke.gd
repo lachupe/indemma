@@ -518,10 +518,8 @@ func run() -> void:
 	reader.quiet = 1
 	reader.playing = true
 	settle_reads_at_once(reader)
-	inventory._ground_ms = -1000000
-	inventory._asked_ground_ms = -1000000
 	var before_quiet: int = link.sent.size()
-	check(inventory.request_ground() and link.sent.size() == before_quiet and str(reader.out.get("text", "")) == inventory.room_query(),
+	check(inventory.read(inventory.room_query()) and link.sent.size() == before_quiet and str(reader.out.get("text", "")) == inventory.room_query(),
 		"the window's own room look is asked quietly, so the room is not printed into the transcript")
 	reader.stop()
 	reader.quiet = had_quiet
