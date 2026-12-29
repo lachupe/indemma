@@ -7,22 +7,22 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2326 — Five wall textures of elven and dwarven gates are read after the loading step ended
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 in the log of the same picture run (new.log and old.log), the same on main 146bda4fbd.
+Outcome: elven_house-wall.webp, elven_house-wall-plain.webp, elven-gate-open.webp, elven-corner.webp and dwarven-gate.webp (assets/wall_surfaces) are on the models list and read in the loading step.
+Depends on: none
+Constraints: ADR 0404; client only as far as known. Reached from side_fill.gd make_some over side_draw.gd _make_kit.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A start in Dunland (60185) prints no "is read after the Loading step ended"; a test covers the five (red before).
 
 ## Validation
 
