@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The discovered climb between pond and tunnel has a dry connected landing and visible return above, and stays hidden below until known."}
+topic_plan: "self"
+fast_check: "Exercise mixed ground and shell landing, both discovery states, and existing cave passage control."
+deep_check: "Compare actual floor triangles with the endpoint and approach and inspect both views."
 ---
 
 # FIX.2252 — Fornost 4020 — ground climb from 3852 ends inside rock outside the tunnel floor, hiding the return
