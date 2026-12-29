@@ -10,13 +10,14 @@ verification: {"scenario": "one_building_map_smoke and verify actual deck versus
 topic_plan: "self"
 fast_check: "Compare the solver and stored layout"
 deep_check: "Check both levels in the combined world"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
 stage: "in-progress"
 branch: "fix/rivendell-bridgecheck-1227"
 worktree: "mume3d-rivendell-bridgecheck-1227"
 stage_note: "Verify against nb3 input, no gate during package."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-bridgecheck-1227", "branch": "fix/rivendell-bridgecheck-1227", "started": "2026-12-27T10:34:23Z"}
 track: "House kit track"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
+review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "3d34eecb03a3", "verdict": "land", "check": ["one_building_map_smoke"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
 ---
 
 # FIX.2026 — one_building_map_smoke is red on main: two Rivendell rooms overlap on one storey (7988 and 8035)
@@ -63,3 +64,13 @@ Measured on main c7a5ea6b09 on 2026-12-27: storage/rented/results/probe-main-174
 ## Overlap
 
 The Rivendell sessions are changing this layout (integration/rivendell-finish-1227): ask them before work, and look again after their landing.
+
+## Independent review 2026-12-29 · 3d34eecb03a3 · closing-reviewer-1229
+
+- reviewer: closing-reviewer-1229
+- day: 2026-12-29
+- sha: 3d34eecb03a3
+- verdict: land
+- check: one_building_map_smoke
+- source: storage/topics/house-kit-tickets-1229/closing-review.md
+- recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
