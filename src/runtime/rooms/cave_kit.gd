@@ -1,22 +1,10 @@
 class_name CaveKit
 extends RefCounted
 
-const PIECES: Dictionary = {
-	"wall": WallKits.WALL_FILE,
-	"wall_half": "template-wall-half",
-	"wall_detail": "template-wall-detail-a",
-	"corner": "template-wall-corner",
-	"pillar": "template-detail",
-	"rubble": "template-floor-detail",
-	"shelf": "template-floor-layer-raised",
-	"gate": "gate",
-	"gate_hewn": "gate",
-	"gate_open": "gate-open",
-	"gate_small": "gate-small",
-	"gate_carved": "gate-carved",
-	"gate_rock": "gate-rock",
-	"stairs": "stairs",
-}
+const PIECES: Array[String] = [
+	"wall", "wall_half", "wall_detail", "corner", "pillar", "spur", "rubble", "shelf", "stairs",
+	"gate", "gate_hewn", "gate_open", "gate_small", "gate_carved", "gate_rock",
+]
 
 const FACE_DEPTH: float = 0.5
 
@@ -33,15 +21,14 @@ const FILE_KEY: String = "cave_file:"
 const OPEN_KEY: String = "cave_open:"
 
 static func path_of(piece: String, family: String) -> String:
-	var file: String = str(PIECES.get(piece, ""))
-	if file.is_empty():
+	if piece not in PIECES:
 		return ""
 	var stand: String = WallKits.stand_in(family)
-	for own: String in [piece, "gate" if file.begins_with("gate") else piece]:
-		if WallKits.has_piece(stand, own):
-			return WallKits.path_of(stand, own)
-	var pack: String = str(WallKits.packs().get(family, WallKits.packs()[WallKits.DEFAULT_FAMILY]))
-	return WallKits.CAVE_ROOT % [pack, file]
+	if WallKits.has_piece(stand, piece):
+		return WallKits.path_of(stand, piece)
+	if piece.begins_with("gate_"):
+		return WallKits.path_of(stand, "gate")
+	return WallKits.path_of(stand, "corner") if piece == "spur" else ""
 
 static func mesh(piece: String, family: String = WallKits.DEFAULT_FAMILY, kit: String = "", at: String = "") -> Mesh:
 	if not at.is_empty() and not kit.is_empty() and WallKits.stands_on(kit, family):

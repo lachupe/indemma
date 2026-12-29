@@ -194,8 +194,17 @@ func check_rule() -> void:
 	check(OverlaySchema.space_error({"walls": "dungeon"}).is_empty() and not OverlaySchema.space_error({"walls": "cellarish"}).is_empty(),
 		"A space's walls are a field of a closed vocabulary")
 
-## Every kit: its folder, its files, its base; told from the families.
 func check_registry() -> void:
+	for family: String in WallKits.packs():
+		for piece: String in CaveKit.PIECES:
+			var fallback: String = CaveKit.path_of(piece, family)
+			check(fallback.begins_with("res://assets/house_parts/") and ResourceLoader.exists(fallback),
+				"%s has an installed house part for %s: %s" % [family, piece, fallback])
+	for piece: String in ["arch", "cave_overhang"]:
+		var model: String = NatureKit.path_of(piece)
+		check(model.begins_with("res://assets/house_parts/") and ResourceLoader.exists(model), "%s uses an installed house part: %s" % [piece, model])
+		var mesh: Mesh = NatureMeshes.mesh(piece)
+		check(mesh != null and Palette.detail_of(mesh.surface_get_material(0) as StandardMaterial3D) == Palette.DETAIL_ROCK, "%s keeps the rock grain" % piece)
 	for wanted: String in ["dwarven", "dwarven_ruined", "dwarven_defiled", "elven", "elven_house"]:
 		check(WallKits.has(wanted), "The kit %s is registered" % wanted)
 	for kit: String in WallKits.kits():
@@ -204,7 +213,6 @@ func check_registry() -> void:
 		check(WallKits.packs().has(WallKits.base(kit)), "%s stands in for a family: %s" % [kit, WallKits.base(kit)])
 		check(DirAccess.dir_exists_absolute("res://assets/wallkits/" + str(entry.get("dir", ""))), "%s has its folder" % kit)
 		check(str(entry.get("leaf", "")) in ["base", "stone", "none"], "%s says what leaf hangs in its doorway" % kit)
-		# A set always has a way to show a door open: a leaf that swings, or the doorway standing open beside the shut one.
 		check(WallKits.hangs_leaf(kit) or WallKits.has_piece(kit, "gate_open"), "%s shows an open door: a leaf, or its doorway standing open" % kit)
 		var own: int = 0
 		for piece: String in entry["files"]:
@@ -216,7 +224,7 @@ func check_registry() -> void:
 		check(own > 0 or kit in GemSchema.CURTAIN_KITS, "%s has pieces of its own, in its folder or among the house parts" % kit)
 		check(WallKits.has_piece(kit, "wall") and WallKits.has_piece(kit, "wall_half") and WallKits.has_piece(kit, "wall_detail"),
 			"%s has the three wall pieces, so no face of a run is the base's" % kit)
-		check(WallKits.path_of(kit, "rubble").is_empty() and not WallKits.has_piece(kit, "gate_rock"), "and names no piece it has not")
+		check(WallKits.path_of(kit, "unknown").is_empty() and not WallKits.has_piece(kit, "unknown"), "and names no piece it has not")
 		var instead: String = str(entry.get("beside_roof", ""))
 		check(instead.is_empty() or (WallKits.has(instead) and WallKits.base(instead) == WallKits.base(kit)),
 			"%s yields beside a roof to a kit of its base" % kit)
@@ -619,7 +627,8 @@ func check_lookup() -> void:
 			var module: Vector3 = CURTAIN_MODULES.get(kit, Vector3.ZERO)
 			for piece: String in ["wall", "wall_half", "wall_detail"]:
 				var stands: AABB = CaveKit.mesh(piece, WallKits.base(kit), kit).get_aabb()
-				check(absf(stands.size.x - module.x) < 0.05 and absf(stands.size.y - module.y) < 0.05 and absf(stands.size.z - module.z) < 0.05 and absf(stands.position.y) < 0.02 and absf(stands.get_center().x) < 0.02 and absf(stands.get_center().z) < 0.02,
+				check(absf(stands.size.x - module.x) < 0.05 and absf(stands.size.y - module.y) < 0.05 and absf(stands.size.z - module.z) < 0.05
+					and absf(stands.position.y) < 0.02 and absf(stands.get_center().x) < 0.02 and absf(stands.get_center().z) < 0.02,
 					"%s's %s is a free-standing city wall's module: %s" % [kit, piece, stands])
 			continue
 		var deep: float = 0.1 if kit in linings else 0.4

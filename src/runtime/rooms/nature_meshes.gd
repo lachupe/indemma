@@ -197,7 +197,9 @@ static func _with_own_levels(full: Mesh, levels: Array[Mesh], entry: Dictionary,
 static func _stood(whole: Mesh, entry: Dictionary, shift: Vector3) -> Mesh:
 	var grown: float = float(entry.get(GROWN, 1.0))
 	var stood: Mesh = centred_by(whole, shift, grown) if bool(entry.get("centre", false)) or grown != 1.0 else whole
-	return as_rock(stood, str(entry.get("pack", "")), float(entry.get("tone", 1.0))) if bool(entry.get("rock", false)) else stood
+	if TypedRead.flag(entry, "rock") or TypedRead.flag(entry, "rock_grain"):
+		return as_rock(stood, entry)
+	return stood
 
 static func _wearing(level: Mesh, full: Mesh) -> Mesh:
 	var worn: Mesh = GpuReadback.copy(level)
@@ -547,13 +549,15 @@ static func centred_by(whole: Mesh, shift: Vector3, grown: float = 1.0) -> Mesh:
 static func centred(whole: Mesh) -> Mesh:
 	return centred_by(whole, centring_shift(whole))
 
-static func as_rock(whole: Mesh, pack: String, tone: float = 1.0) -> Mesh:
+static func as_rock(whole: Mesh, entry: Dictionary) -> Mesh:
+	var pack: String = TypedRead.text(entry, "pack")
+	var tone: float = TypedRead.num(entry, "tone", 1.0)
 	var copy: Mesh = GpuReadback.copy(whole)
 	for surface: int in range(copy.get_surface_count()):
 		var source := whole.surface_get_material(surface) as StandardMaterial3D
 		if pack == "emaceart":
 			source = TownKit.source_material()
-		if source == null or source.albedo_texture == null:
+		if source == null or (source.albedo_texture == null and not TypedRead.flag(entry, "rock_grain")):
 			continue
 		var rock := source.duplicate() as StandardMaterial3D
 		rock.set_meta("detail", Palette.DETAIL_ROCK)
