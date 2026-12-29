@@ -190,9 +190,9 @@ class TheVoteCutsNoTimberFromRock(unittest.TestCase):
         w = World({"1": {}})
         for mine, drawn in (("bree_board_blind", "bree_board_blind"), ("bree_stone_blind", "cut_rock")):
             with mock.patch.object(wear, "renewed_alone", lambda *_said, kit=mine: (kit, "", "")), \
-                    mock.patch.object(wear, "joins_building", lambda *_said: True), \
-                    mock.patch.object(wear, "building_wear", lambda *_said: ("cut_rock", "stone")), \
-                    mock.patch.object(wear, "state_of", lambda *_said: ""):
+                    mock.patch.object(wear, "joins_building", return_value=True), \
+                    mock.patch.object(wear, "building_wear", return_value=("cut_rock", "stone")), \
+                    mock.patch.object(wear, "state_of", return_value=""):
                 self.assertEqual(wear.renewal(w, "1", "1", "worked", "", "", "mannish")[0], drawn)
 
 

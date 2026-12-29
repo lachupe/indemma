@@ -6,11 +6,12 @@ from unittest import mock
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]
 
+from test_layout_spaces import joined, layout_of
+
 from bake import bake_inputs
 from bake.layout_py import godot_math as gm
 from bake.layout_py import layout_seat, map_layout, rect_index, room_words_size
 from bake.layout_py.godot_values import Vector2
-from test_layout_spaces import joined, layout_of
 
 
 def built(cells, ways=(), words=None, terrain="INDOORS", area=None, names=None):

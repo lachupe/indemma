@@ -249,10 +249,7 @@ class OuterCrownsTest(unittest.TestCase):
 
     def test_operable_outer_homes_match_both_faces_and_the_leaf_of_the_baked_way(self):
         path = way_records.path_in(outer.EDGES_PATH.parent)
-        if os.path.exists(path):
-            rows = way_records.read_sides(path)
-        else:
-            rows = way_records.sides(house_drawers.Baked.read(str(outer.EDGES_PATH)))
+        rows = way_records.read_sides(path) if os.path.exists(path) else way_records.sides(house_drawers.Baked.read(str(outer.EDGES_PATH)))
         spaces = json.loads(outer_homes.OUT_PATH.read_text(encoding="utf-8"))["spaces"]
         for space, _, _ in outer_homes.OPERABLE_HOMES:
             with self.subTest(space=space):

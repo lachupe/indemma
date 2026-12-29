@@ -6,10 +6,10 @@ import os
 import posixpath
 import re
 
-from bake.shared.common import PROJECT
 from bake.room_rules.model_pool import godot_hash
 from bake.room_rules.room_facts import reads
 from bake.shared import code_ran
+from bake.shared.common import PROJECT
 
 TABLE = "data/props/wall_kits.json"
 ROOT = "res://assets/%s.glb"
@@ -263,7 +263,7 @@ def ruling(rules, kit, look, materials, people, said):
         skipped = {"walls"} if borrowed and "words" in rule else set()
         if any(value not in rule[key] for key, value in held.items() if key in rule and key not in skipped):
             continue
-        if "name" in rule and not re.search(rule["name"], name) or "words" in rule and not re.search(rule["words"], words):
+        if ("name" in rule and not re.search(rule["name"], name)) or ("words" in rule and not re.search(rule["words"], words)):
             continue
         return str(rule["kit"])
     return ""
@@ -394,7 +394,7 @@ def aged(state):
 
 
 def state_form(kit, state):
-    if not kit or state != "ruined" and not aged(state):
+    if not kit or (state != "ruined" and not aged(state)):
         return kit
     reads.touch(part_token("forms"))
     row = part("forms").get(kit)

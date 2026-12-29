@@ -72,7 +72,7 @@ def shut_walls(plot: plots.Plot, members: list[str]) -> Callable | None:
     closed = {} if plot.parted else plot.closed
     if not (plot.low or any(closed.values())):
         return None
-    return lambda room, side, storey, _at: side in closed.get(named[room], ()) or storey == 0 and side in plot.low.get(named[room], ())
+    return lambda room, side, storey, _at: side in closed.get(named[room], ()) or (storey == 0 and side in plot.low.get(named[room], ()))
 
 
 def body_of(plot: plots.Plot) -> bree_crowns.Body | None:

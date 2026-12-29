@@ -70,7 +70,7 @@ class SmoothRockTest(unittest.TestCase):
         self.assertLessEqual(red, green)
         self.assertLessEqual(green, blue)
         self.assertNotIn("wear_foot", house["materials"][worn["material"]])
-        for name, (part, white) in parts.dressed_files().items():
+        for name, (_part, white) in parts.dressed_files().items():
             tones = tones_of((FOLDER / f"{name}.glb").read_bytes())
             pale = tones[:, 0] > 0.5
             self.assertEqual(bool(pale.any()), white, name)

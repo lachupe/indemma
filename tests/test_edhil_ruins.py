@@ -69,7 +69,7 @@ class EdhilRuins(unittest.TestCase):
                     record = edge(way_kind="door", kit_a=wear_of, kit_b=wear_of, door=door(leaf="pair", secret=secret),
                                   doorway={"piece": "gate", "of": "gate", "kit": kit, "opening": {"shape": "arch", "width": 1.7, "height": 3.6, "depth": 0.7}},
                                   discovery={"secret": secret, "secret_a": secret, "secret_b": False})
-                    with mock.patch.object(way_sides.doors, "door_read", lambda step, rid, direction: {"material": ""}):
+                    with mock.patch.object(way_sides.doors, "door_read", return_value={"material": ""}):
                         row = way_sides.row(world_of(ROOMS), record)
                     models = [row["leaf"]["per_face"][face]["model"] for face in ("a", "b")]
                     self.assertEqual([model.get("finish") for model in models], [said, said])

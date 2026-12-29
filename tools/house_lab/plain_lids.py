@@ -50,8 +50,8 @@ def read(path: Path) -> dict:
 
 class World:
     def __init__(self, world: Path, root: Path = ROOT):
-        from tools.house_drawers import dict_rows
         from bake.shared import game_file
+        from tools.house_drawers import dict_rows
 
         kit = root / "data" / "house_kit"
         self.rooms = read(world / "rooms.json.gz")["rooms"]

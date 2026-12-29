@@ -18,7 +18,7 @@ from bake.room_rules.room_facts import wear  # noqa: E402
 def switched(on):
     held = copy.deepcopy(wall_kits.table())
     held["retired"]["kept_as_main"]["on"] = on
-    return mock.patch.object(wall_kits, "table", lambda: held)
+    return mock.patch.object(wall_kits, "table", return_value=held)
 
 
 class MoriaAsMain(unittest.TestCase):

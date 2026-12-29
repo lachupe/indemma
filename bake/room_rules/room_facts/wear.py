@@ -264,7 +264,7 @@ def place_words(w, rid):
     return [room for room in members(w, group) if names_any(w.catalogue.field(room, "description", ""), said)]
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def names_any(description, patterns):
     told = description.lower().replace("\n", " ")
     return any(re.search(pattern, told) for pattern in patterns)

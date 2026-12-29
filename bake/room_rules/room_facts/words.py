@@ -6,8 +6,8 @@ import json
 import os
 import re
 
-from bake.shared.common import PROJECT
 from bake.shared import code_ran
+from bake.shared.common import PROJECT
 
 ROOM_WORDS = "data/vocab/room_words.json"
 RULE_SETTINGS = "data/world/rule_settings.json"
@@ -53,9 +53,9 @@ def said_of_damage(pattern, sentence):
         hit, before = found.group(0), sentence[:found.start()]
         thing = rx("material_rule.STATE_NOT_DAMAGE").search(sentence)
         if (rx("material_rule.STATE_DENIED").search(before) or rx("material_rule.STATE_DENIAL_WITHIN").search(hit)
-                or rx("material_rule.STATE_FROM_FALLING").search(hit) or thing and thing.start() < found.end() + 40
-                or rx("material_rule.STATE_ROAD").search(sentence) and rx("material_rule.STATE_ROAD_WEAR").search(hit)
-                or rx("material_rule.STATE_THING").search(sentence) and rx("material_rule.STATE_THING_WEAR").search(hit)
+                or rx("material_rule.STATE_FROM_FALLING").search(hit) or (thing and thing.start() < found.end() + 40)
+                or (rx("material_rule.STATE_ROAD").search(sentence) and rx("material_rule.STATE_ROAD_WEAR").search(hit))
+                or (rx("material_rule.STATE_THING").search(sentence) and rx("material_rule.STATE_THING_WEAR").search(hit))
                 or rx("material_rule.STATE_OF_A_FITTING").search(before)
                 or rx("material_rule.STATE_OF_A_HANGING").search(sentence[found.end():])):
             continue

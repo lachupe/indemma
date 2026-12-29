@@ -239,7 +239,7 @@ def gate(name):
             middle = part[0] >= -CLEAR and part[-1] <= CLEAR
             heights = [[head(x) + (TOP - head(x)) * k / 7 for k in range(8)] if middle else ys for x in part]
             points = [[place(x, heights[i][j], depth(x, heights[i][j])) for i, x in enumerate(part)] for j in range(len(heights[0]))]
-            grid(made, points, (0.0, 0.0, way), lambda j, i: stone_tone(part[i], heights[i][j], depth(part[i], heights[i][j])), seed)
+            grid(made, points, (0.0, 0.0, way), lambda j, i, part=part, heights=heights: stone_tone(part[i], heights[i][j], depth(part[i], heights[i][j])), seed)
         strokes(made, (-GATE_HALF + 0.1, 0.3), (GATE_HALF - 0.1, TOP - 0.1), depth, place, (0.0, 0.0, way), 46, seed,
                 lambda x, y: abs(x) < CLEAR + 0.12 and y < head(min(CLEAR, abs(x))) + 0.12)
         wedge_slots(made, -0.7, 0.7, 3.95, place, depth, seed)

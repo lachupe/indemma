@@ -1,5 +1,6 @@
 import types
 import unittest
+from typing import ClassVar
 
 from tools.house_lab import elven_roofs
 
@@ -16,7 +17,7 @@ def world(rooms: list[str], text: str = "a house"):
 
 
 class ElvenStraddlingRooms(unittest.TestCase):
-    ROWS = {"1": stood(WHOLE), "2": stood(ASTRIDE), "3": stood(HALL)}
+    ROWS: ClassVar[dict] = {"1": stood(WHOLE), "2": stood(ASTRIDE), "3": stood(HALL)}
 
     def test_a_room_over_two_map_cells_still_gets_its_roof(self):
         buildings = elven_roofs.roofed_rooms(world(["1", "2", "2"]), self.ROWS)

@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import hand_exits_meet as meet  # noqa: E402
+
 from bake.layout_py import overlay_check  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.shared import map_seed, paths  # noqa: E402
@@ -133,10 +134,8 @@ class DwarvenSmallPlaces(unittest.TestCase):
                 one, two = self.box(a), self.box(b)
                 self.assertTrue(meet.beside(one, two, direction), (name, a, direction, b))
                 self.assertEqual(one.storey * LEVEL_HEIGHT, two.storey * LEVEL_HEIGHT, (name, a, b))
-                if direction in ("east", "west"):
-                    shared = meet.overlap(one.south(), one.north(), two.south(), two.north())
-                else:
-                    shared = meet.overlap(one.west(), one.east(), two.west(), two.east())
+                across = direction in ("east", "west")
+                shared = meet.overlap(one.south(), one.north(), two.south(), two.north()) if across else meet.overlap(one.west(), one.east(), two.west(), two.east())
                 self.assertGreaterEqual(shared * CELL, DOOR, (name, a, b))
 
     def hand(self, id):
@@ -291,7 +290,7 @@ class DwarvenSmallPlaces(unittest.TestCase):
                 self.assertGreaterEqual(rect[i] + 0.001, -half[i] + WALKWAY, item["at"])
                 self.assertLessEqual(rect[i + 2] - 0.001, half[i] - WALKWAY, item["at"])
         boards = sorted(self.footprint(item) for item in hand if item["prop"] == "table:feast")
-        for one, two in zip(boards, boards[1:]):
+        for one, two in itertools.pairwise(boards):
             self.assertLess(abs(two[0] - one[2]), 0.05)
         self.assertGreaterEqual((boards[-1][2] - boards[0][0]) / (2 * half[0] - 2 * WALKWAY), 0.85)
         benches = [self.footprint(item) for item in hand if item["prop"] == "bench"]

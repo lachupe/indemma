@@ -12,6 +12,8 @@ sys.path.insert(0, str(ROOT))
 
 sys.path.insert(0, str(ROOT / "tests"))
 
+from test_elven_old_kit import baked_views  # noqa: E402
+
 from bake.edges import kit_face, land_ask  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import wear, words  # noqa: E402
@@ -20,7 +22,6 @@ from bake.room_rules.room_facts.layout import Layout  # noqa: E402
 from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
 from bake.room_rules.room_facts.people import People  # noqa: E402
 from bake.room_rules.room_facts.world import World  # noqa: E402
-from test_elven_old_kit import baked_views  # noqa: E402
 
 OLD_FOLDERS = ("wallkits/", "cavekit/", "dungeonkit/")
 KEPT_FOLDERS = ("wallkits/low_walls/", "wallkits/eaves/")
@@ -107,9 +108,9 @@ class RetiredKits(unittest.TestCase):
         def drawn(words, walls="hewn_rock", people="numenorean", state=""):
             return wall_kits.renewed("worked", people, "", {"walls": walls, "state": state}, people, {"description": words})[0]
 
-        for words in ("Dark rock walls surround you.", "The passages are cut from the rock of the hill.", "Hewn into the solid granite."):
+        for told in ("Dark rock walls surround you.", "The passages are cut from the rock of the hill.", "Hewn into the solid granite."):
             for people in ("mannish", "numenorean", "elven"):
-                self.assertEqual("cut_rock", drawn(words, people=people), (words, people))
+                self.assertEqual("cut_rock", drawn(told, people=people), (told, people))
         self.assertEqual("old_stone_blind", drawn("Walls of blocks cut from the rock."))
         self.assertEqual("old_stone_blind", drawn("The walls are cut from rock blocks."))
         self.assertEqual("old_stone_blind", drawn("A rocky path leads here."))
@@ -120,11 +121,11 @@ class RetiredKits(unittest.TestCase):
         def drawn(words):
             return wall_kits.renewed("worked", "numenorean", "", {"walls": "hewn_rock"}, "numenorean", {"description": words})[0]
 
-        for words in ("Roughly hewn is this passage.", "You stand in a smoothly hewn tunnel.", "The Hewn Passageway Bends.",
+        for told in ("Roughly hewn is this passage.", "You stand in a smoothly hewn tunnel.", "The Hewn Passageway Bends.",
                       "A rock cut out of the hill.", "The bare stone forming the walls is damp.", "A cellar built into the chalk."):
-            self.assertEqual("cut_rock", drawn(words), words)
-        for words in ("A cavern hewn out of the rock by the rushing water.", "A chalk-hewn tunnel of fitted blocks."):
-            self.assertNotEqual("cut_rock", drawn(words), words)
+            self.assertEqual("cut_rock", drawn(told), told)
+        for told in ("A cavern hewn out of the rock by the rushing water.", "A chalk-hewn tunnel of fitted blocks."):
+            self.assertNotEqual("cut_rock", drawn(told), told)
 
     def test_a_worked_doorway_in_cut_rock_keeps_the_hewn_gate(self):
         face = {"family": "worked", "kit": "cut_rock"}
@@ -135,8 +136,8 @@ class RetiredKits(unittest.TestCase):
         def drawn(words, walls="hewn_rock", kit="cut_rock", state=""):
             return wall_kits.renewed("natural", kit, "", {"walls": walls, "state": state}, "elven", {"description": words})[0]
 
-        for words in ("The north wall is polished smooth.", "Polished smooth the walls are."):
-            self.assertEqual("finish_smooth_rock", drawn(words), words)
+        for told in ("The north wall is polished smooth.", "Polished smooth the walls are."):
+            self.assertEqual("finish_smooth_rock", drawn(told), told)
         self.assertEqual("cut_rock", drawn("Polished handrails follow the stair."))
         self.assertEqual("cut_rock", drawn("The walls are polished.", walls="dressed_stone"))
         self.assertEqual("cut_rock", drawn("The walls are polished.", state="ruined"))
@@ -153,15 +154,15 @@ class RetiredKits(unittest.TestCase):
         def drawn(words):
             return wall_kits.renewed("worked", "mannish", "", {"walls": "dressed_stone"}, "mannish", {"description": words})[0]
 
-        for words in ("The walls are constructed of black marble.", "The walls consist of black stone bricks.", "The walls are made of black stone laid in rings.",
+        for told in ("The walls are constructed of black marble.", "The walls consist of black stone bricks.", "The walls are made of black stone laid in rings.",
                       "The room is built with small square pieces of black stone.", "The tower walls rise here. The walls are of black stone."):
-            self.assertEqual("finish_black_stone", drawn(words), words)
-        for words in ("The black walls glisten.", "The walls are made of black rock.", "The walls are of black stone."):
-            self.assertEqual("finish_black_rock", drawn(words), words)
+            self.assertEqual("finish_black_stone", drawn(told), told)
+        for told in ("The black walls glisten.", "The walls are made of black rock.", "The walls are of black stone."):
+            self.assertEqual("finish_black_rock", drawn(told), told)
         self.assertNotEqual("finish_black_stone", drawn("The floor is laid with black marble."))
-        for words in ("The walls consist of black stone bricks, white mortar between them.",
+        for told in ("The walls consist of black stone bricks, white mortar between them.",
                       "The tower walls are made of black stone laid in a circular fashion. White mortar was used to seal them together."):
-            self.assertEqual("finish_black_stone_white_mortar", drawn(words), words)
+            self.assertEqual("finish_black_stone_white_mortar", drawn(told), told)
         self.assertNotIn("black_stone", drawn("White mortar holds the grey walls together."))
 
     def test_rock_walls_borrowed_from_a_building_say_the_lenders_words(self):
@@ -263,12 +264,12 @@ class RetiredKits(unittest.TestCase):
             worn = wear.of(world, rid, patch, family)
             real[rid] = (worn, renewal(world, rid, worn["from"], family, worn["kit"], worn["look"], worn["culture"])[:2])
         faces = [(rid, side) for rid in rooms for side in range(4)]
-        with mock.patch.object(kit_face.houses, "under_model", lambda step, rid: False):
+        with mock.patch.object(kit_face.houses, "under_model", return_value=False):
             renewed_faces = [kit_face.of(world, rid, side) for rid, side in faces]
             with mock.patch.object(wear, "renewal", lambda w, rid, source, family, kit, look, people: (kit, look, "")):
                 plain_faces = [kit_face.of(world, rid, side) for rid, side in faces]
         differ = [(rid, side, real[rid][1], (face["kit"], face["look"]))
-                  for (rid, side), plain, face in zip(faces, plain_faces, renewed_faces)
+                  for (rid, side), plain, face in zip(faces, plain_faces, renewed_faces, strict=True)
                   if plain and plain.get("of") in (None, rid) and (plain["kit"], plain["look"]) == (real[rid][0]["kit"], real[rid][0]["look"])
                   and (face["kit"], face["look"]) != real[rid][1]]
         self.assertEqual([], differ[:20], len(differ))

@@ -99,7 +99,7 @@ class Scene:
     def gate_fit(self, kit, wall):
         gate = self.file(kit, "gate").removeprefix("wallkits/").removeprefix("../")
         near = self.depth(wall) * self.scale_across(wall, kit in LOOKS)
-        far = near if not (kit in LOOKS) and whole_file(wall.removeprefix("wallkits/")) else LINING_DEPTH
+        far = near if kit not in LOOKS and whole_file(wall.removeprefix("wallkits/")) else LINING_DEPTH
         scale = doorway_fit(gate, near, far)[0]
         return scale, (near - far) / 2.0 - sum(across_box(gate)) / 2.0 * scale
 

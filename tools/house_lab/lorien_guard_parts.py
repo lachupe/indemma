@@ -12,6 +12,8 @@ import numpy as np
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+import itertools
+
 from tools.house_lab import leaf_parts as F  # noqa: E402
 from tools.house_lab import lorien_parts as L  # noqa: E402
 from tools.house_lab import ring_parts as R  # noqa: E402
@@ -140,7 +142,7 @@ def door_leaf(name: str) -> R.Part:
             made.box((-half + 0.135, y, min(way * 0.04, way * 0.058)), (half - 0.135, y + 0.022, max(way * 0.04, way * 0.058)),
                      L.silver(made.rng), R.OUTER, 0.6, 0.006)
         stem = [(0.11 * math.sin(k * 0.8), 1.45 + k * 0.158, way * 0.042) for k in range(11)]
-        for a, b in zip(stem, stem[1:]):
+        for a, b in itertools.pairwise(stem):
             _raised(made, [(a[0] - 0.018, a[1]), (a[0] + 0.018, a[1]), (b[0] + 0.018, b[1]), (b[0] - 0.018, b[1])], way, 0.048, L.silver(made.rng))
         for k in range(1, 10):
             x, y, _ = stem[k]

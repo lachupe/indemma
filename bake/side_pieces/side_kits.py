@@ -53,21 +53,19 @@ import re
 
 import numpy as np
 
-from bake.side_pieces import battlements as bl
-from bake.shared import kit_ways
 from bake.coarse_plan import plan_world as pw
-from bake.surface import desolation as dz
-from bake.side_pieces import model_floor
-from bake.side_pieces import side_compose as sc
-from bake.side_pieces import side_frame as fr
-from bake.side_pieces import side_one_wall as one_wall
-from bake.side_pieces import walk_line
-from bake.side_pieces.ruined_kits import RUINED_KITS
-from bake.side_plan import side_stand as sstand
 from bake.inputs import open_air
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records import split_way
-from bake.shared import code_ran, glb, grid, side_key
+from bake.shared import code_ran, glb, grid, kit_ways, side_key
+from bake.side_pieces import battlements as bl
+from bake.side_pieces import model_floor, walk_line
+from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_frame as fr
+from bake.side_pieces import side_one_wall as one_wall
+from bake.side_pieces.ruined_kits import RUINED_KITS
+from bake.side_plan import side_stand as sstand
+from bake.surface import desolation as dz
 
 KIT = "kit_wall"
 LINING = "kit_lining"
@@ -425,7 +423,7 @@ def lone_face(world, e, way=False):
     side_compose.plan_openings()), its doorway kept, only where the room across is a full room of `world` (a way to another frame is split into
     its faces first, bake/side_pieces/side_portals.py, S4c C1)."""
     crossing_way = way and e.get("kind") in WAY_KINDS and e.get("doorway") and (e.get("doorway") or {}).get("piece") != "client"
-    if e.get("kind") not in ("closed", "void") and not crossing_way or not e.get("b") or e.get("through") and not crossing_way or e.get("dir_a") not in sc.SIDES:
+    if (e.get("kind") not in ("closed", "void") and not crossing_way) or not e.get("b") or (e.get("through") and not crossing_way) or e.get("dir_a") not in sc.SIDES:
         return None
     rooms = world["rooms"]
     full = {k: e[k] in rooms for k in ("a", "b")}
@@ -435,7 +433,7 @@ def lone_face(world, e, way=False):
     k = faced[0]
     o = "b" if k == "a" else "a"
     f = e["kit_" + k]
-    if f.get("cause", "cave") == "stone" and grounded(world, e) or not packed(f) or full[o] and e.get("kit_" + o):
+    if (f.get("cause", "cave") == "stone" and grounded(world, e)) or not packed(f) or (full[o] and e.get("kit_" + o)):
         return None
     if crossing_way and (not full[o] or not split_way.share_a_line(rooms[e["a"]], e["dir_a"], rooms[e["b"]], e.get("dir_b") or sc.opposite(e["dir_a"]))):
         return None
@@ -492,7 +490,7 @@ def record(world, e):
             faces[k]["rock_kit"] = str(f["rock_kit"])
         if f.get("roofed"):
             faces[k]["roofed"] = True
-        if f.get("inner") or not e.get("b") and (e.get("owned_by") or {}).get("room") not in (None, e.get("a")):
+        if f.get("inner") or (not e.get("b") and (e.get("owned_by") or {}).get("room") not in (None, e.get("a"))):
             faces[k]["inner"] = True
         for name in ("across", "battlement", "art", "spike_height", "glazed"):
             if f.get(name):
@@ -941,7 +939,7 @@ def own_kit(face, key, side):
     wall; the kits of wall_kits.json's retired.natural_face. A worked face with no kit, no look and no stated dungeon stops the bake."""
     row = TABLE.get(face.get("kit")) or {}
     rock = face.get("pack") == wall_kits.packs()["natural"] or (not face.get("pack") and row.get("base") == "natural")
-    natural = face.get("family") == "natural" or rock and row.get("stone") != "hewn"
+    natural = face.get("family") == "natural" or (rock and row.get("stone") != "hewn")
     if not (natural or face.get("pack") or face.get("kit")):
         raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
     return wall_kits.natural_face("", "cave" if natural else "hewn")
@@ -1067,7 +1065,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
             continue
         own = owner_of(chosen, rec)
         if paired:
-            closed = bool(no_air) or any(f.get("art") or f.get("under_rock") and i != pane for f in faces.values())
+            closed = bool(no_air) or any(f.get("art") or (f.get("under_rock") and i != pane) for f in faces.values())
             own_at = next(j for j, item in enumerate(chosen) if item is own)
             owner_face = dict(faces[own[1]], glazed=i == pane)
             own_module_here = DETAIL if i == pane else own[3]

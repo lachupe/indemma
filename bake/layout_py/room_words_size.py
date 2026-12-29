@@ -5,8 +5,9 @@ import json
 import os
 import re
 
-from bake.layout_py import map_layout as ml, rect_index, room_positions
 from bake.layout_py import godot_math as gm
+from bake.layout_py import map_layout as ml
+from bake.layout_py import rect_index, room_positions
 from bake.layout_py.godot_values import Vector2, Vector3i
 from bake.shared import code_ran, vocab
 from bake.shared.common import PROJECT
@@ -304,7 +305,7 @@ def take(layout, rid, rect):
 
 
 def restore(layout, rid, kept):
-    for held, value in zip((layout.rects.sizes, layout.rects.centres), kept):
+    for held, value in zip((layout.rects.sizes, layout.rects.centres), kept, strict=True):
         held.pop(rid, None)
         if value is not None:
             held[rid] = value

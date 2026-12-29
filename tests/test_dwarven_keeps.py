@@ -41,7 +41,7 @@ class DwarvenKeeps(unittest.TestCase):
         faces = {"1": face(kit="dwarven_hall"), "2": face(kit="dwarven_hall")}
         hand = {"1": {"doorway_kits": {"east": GREAT_GATE}}}
         record = side("open")
-        with mock.patch.object(wall_kits, "table", lambda: table), \
+        with mock.patch.object(wall_kits, "table", return_value=table), \
                 mock.patch.object(kit_face, "stated", lambda held, rid, at, narrowed=False, walled_arch=False: dict(faces[rid])):
             kit_face.annotate(world(OPEN_PAIR, PAIR, hand=hand), record)
             self.assertEqual(GREAT_GATE, record["doorway"]["kit"])
