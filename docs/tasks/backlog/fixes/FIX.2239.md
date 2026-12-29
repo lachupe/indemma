@@ -10,12 +10,13 @@ verification: {"visual": "Root treads sit in the drawn slope from either side. K
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "Inspect both approaches on the installed hillside"
-stage: "in-progress"
-branch: "fix/rv-root-stairs-29"
-worktree: "mume3d-rv-root-stairs-29"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-root-stairs-29", "branch": "fix/rv-root-stairs-29", "started": "2026-12-28T23:36:15Z"}
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 review: {"reviewer": "roots-first and roots-fresh", "model": "Codex", "day": "2026-12-29", "sha": "90118e9c5861", "verdict": "land", "check": ["way_placement_smoke"], "remaining": "Check 8044 pine steps rising to 8003 after bake.", "source": "storage/topics/rv-outdoor-28/roots-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "handed-over"
+branch: "mapedit/rv-outdoor-28"
+worktree: "mume3d-rv-outdoor-28"
+stage_note: "NB10 merge 90118e9c58614a673068eb41730d3dea933a5b60. 167 Python tests plus landing gate. Check 8044 pine steps rising to 8003 after bake."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-outdoor-28", "branch": "mapedit/rv-outdoor-28", "started": "2026-12-29T02:17:12Z"}
 ---
 
 # FIX.2239 — Rivendell pine trail lacks the root steps between 8044 and 8003
