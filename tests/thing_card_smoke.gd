@@ -1056,9 +1056,17 @@ func read_the_sign() -> void:
 	app.remote_echo = true
 	contents([thing(0, "A wooden direction sign is here.", "a wooden direction sign")])
 	await settle(5)
+	const WORDS: String = "A board points north to Westhill."
 	app.session_controller.run_line("read sign")
-	link.feed([ProtocolFrames.terminal_output("A board points north to Westhill.\r\no HP:Fine>", "mud", true)])
+	link.feed([[Protocol.MMAPPER_LOG_LINE, {"seq": 1, "about": "other", "priority": 2.0, "route": "log",
+		"plain": WORDS, "text": WORDS, "tags": ["text"], "rule": null}]])
+	await settle(1)
+	check("\n".join(app.console.lines_of("log")).contains(WORDS), "a sign's line stands in the Log before the sign's card has it")
+	link.feed([ProtocolFrames.terminal_output(WORDS + "\r\no HP:Fine>", "mud", true)])
 	await settle(3)
+	check(not "\n".join(app.console.lines_of("log")).contains(WORDS), "the card has the sign's reading and the line leaves the Log: %s"
+		% "\n".join(app.console.lines_of("log")))
+	check("\n".join(app.console.lines_of("main")).contains(WORDS), "and stays in the Transcript")
 	var reading := card.card.find_child("Reading", true, false) as Label
 	var dialogs: TextDialogs = null
 	for feature: Node in app.features:
@@ -1067,4 +1075,14 @@ func read_the_sign() -> void:
 	check(card.up() and card.kind == ThingCard.THING and reading != null and reading.text == "A board points north to Westhill."
 		and dialogs != null and not dialogs.is_reader_open() and app.readers.text_reader.docs_for("room", "sign").size() == 1,
 		"a sign's reading stands on a card by the sign, the Room Reader stays shut and keeps it: %s" % card.text())
+	card.close()
+	contents([thing(0, "A wooden direction sign is here.", "a wooden direction sign"), thing(1, "A small sign hangs here.", "a small sign")])
+	await settle(5)
+	check(card.open(ThingCard.THING, 1), "the second sign's card is up")
+	app.session_controller.run_line("read sign")
+	link.feed([ProtocolFrames.terminal_output("Mind the step.\r\no HP:Fine>", "mud", true)])
+	await settle(3)
+	var second := card.card.find_child("Reading", true, false) as Label
+	check(card.up() and card.key == 1 and second != null and second.text == "Mind the step.",
+		"with two signs in the room the reading stands on the sign whose card is up: %d %s" % [card.key, card.text()])
 	card.close()
