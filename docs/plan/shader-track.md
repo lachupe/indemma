@@ -4,6 +4,10 @@ checked: 2026-12-29
 ---
 # Shaders: looks, cost, compiling and old hardware
 
+2026-12-29 · PERF.306 fast exit 11d28518f3. On the rented RTX 5070 Ti, room 4951, Mobile ABBA, panel 641/589 to 192/233 ms and opportunities for presentation during save 11/11 to 0/0. Ending draws twice, four whole files, 69.9 MiB accepted on restart with driver disk cache off. Total quit 3337/3936 to 4103/2941 ms. Cache interval 2423/3034 to 3842/2633 ms. No demonstrated acceleration of serialization. Godot 4.7.2 main.cpp:5083 counts offscreen resource flushes too. Compare storage/rented/results/perf-quit-cache-1229-1229-023547-1886261, storage/perf/close-1229 and the laptop's separate prove-225/run-1227-051942/A trace (9.951 s before opening the file, 1.453 s writing). Next isolate driver serialization and major faults on an authorized laptop run. No extra saves in play.
+
+PERF.305 replay pacing rejected and parked after Performance's storage/topics/laptop-1228/abba-1229-0230. Same 460 kinds, 0 misses and first-use DRAW. A1 did less terrain work. Even against A2 alone the B mean made rooms usable 17.246 s later and replay took 0.745 s longer. Keep existing pacing.
+
 2026-12-29 · User “Keep going. While we wait for the laptop tests, investigate why saving the shader cache takes 13 seconds on exit. Can we speed that up without causing freezes during play? Build, test, land.” PERF.306 takes the close while PERF.305 awaits its separate laptop slot. Preserve no saves in play, the cache and the closing panel.
 
 
