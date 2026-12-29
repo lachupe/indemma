@@ -402,6 +402,15 @@ class InstanceRooms(unittest.TestCase):
         self.assertEqual(result["counts"]["coarse"], 0)
         self.assertEqual(result["counts"]["blockers"], {})
 
+    def test_a_wall_between_two_storeys_is_each_storeys_own_face(self):
+        wall = {"cause": "building", "family": "worked", "plain": False, "built": True, "kit": "rivendell_wall", "look": ""}
+        across = {"low": room(0, 0, "FIELD"), "high": room(0, 1, "FIELD")}
+        edge = closed("high", "south", "low", "north", kit_a=wall, kit_b=dict(wall, kit="", look="canvas"))
+        for rid in across:
+            world = pw.make_world({rid: across[rid]})
+            world["plates"] = {}
+            self.assertEqual(sc.compose(world, [edge])["sides"][edge["key"]], {"reason": "kit_client"}, rid)
+
     def test_coarse_marks_dropped_off_the_land_but_the_land_bodies_kept(self):
         """The coarse pass plans on every floor (an instance room still holds the land at its cell: the pits verify), but an edge with a
         face off the land keeps no mark."""
