@@ -369,7 +369,7 @@ func opacity_at(piece: GeometryInstance3D, material: Material, at: Vector3, eye:
 		notes.append("no material" if material == null else material.get_class())
 	var cutaway: Variant = piece.get_instance_shader_parameter("house_cutaway")
 	if cutaway is bool and cutaway and reads_cutaway(material):
-		var share: float = kept_share(at, eye, feet, scale)
+		var share: float = SightSurface.kept_share(at, eye, SightCone.figure(feet, scale), SightCone.radius(scale, false), app.rig.camera.global_basis.x)
 		opacity *= share
 		notes.append("house_cutaway on, pixels kept at hit %.2f" % share)
 	opacity *= 1.0 - piece.transparency
@@ -430,15 +430,12 @@ func reads_cutaway(material: Material) -> bool:
 func code_reads(path: String, limit: String) -> bool:
 	return path.contains("house") or (limit == "cut_y" and path.contains("cut"))
 
-func kept_share(at: Vector3, eye: Vector3, feet: Vector3, scale: float) -> float:
-	return SightSurface.kept_share(at, eye, SightCone.figure(feet, scale), SightCone.radius(scale, false), app.rig.camera.global_basis.x)
-
 func shader_says(piece: GeometryInstance3D, material: Material, at: Vector3, eye: Vector3, feet: Vector3, scale: float, notes: Array[String]) -> String:
 	var said: Array[String] = notes.duplicate()
 	if reads_cutaway(material):
 		var set_to: Variant = piece.get_instance_shader_parameter("house_cutaway")
 		var state: String = "unset" if not set_to is bool else ("on" if TypedRead.flag_of(set_to) else "off")
-		said.append("house_cutaway %s, oval share %.2f" % [state, kept_share(at, eye, feet, scale)])
+		said.append("house_cutaway %s, oval share %.2f" % [state, SightSurface.kept_share(at, eye, SightCone.figure(feet, scale), SightCone.radius(scale, false), app.rig.camera.global_basis.x)])
 	if material is ShaderMaterial and (material as ShaderMaterial).shader != null:
 		var code: String = (material as ShaderMaterial).shader.code
 		if code.contains("palette_opaque.gdshaderinc") or code.contains("sight_cleared(") or code.contains("prop_amount("):

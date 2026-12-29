@@ -1269,6 +1269,7 @@ func hide_frame() -> FrameState:
 			resting_pool.put_to_rest(node as MapRoomView)
 	for view: MapRoomView in views.values():
 		view.visible = false
+		view.stand_solid()
 	for roof: MapRoof in roofing.roofs.values():
 		roof.set_faded(false)
 		roof.visible = false
@@ -1382,7 +1383,6 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 		if not wanted.has(id) and not _stale.has(id):
 			views.erase(id)
 			views_changed()
-			view.stand_solid()
 			resting_pool.resting[id] = view
 			_shown_retired.append(id)
 			continue

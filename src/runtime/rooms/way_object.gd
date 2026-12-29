@@ -737,7 +737,10 @@ static func hung_leaves(node: Node) -> Array[MeshInstance3D]:
 func fade_with_side(node: Node) -> void:
 	var view: MapRoomView = room_view()
 	var side: int = Grid.SIDES.find(direction())
-	if view == null or node == null or side < 0:
+	if view == null or node == null:
+		return
+	if side < 0:
+		view.note_late_piece()
 		return
 	for piece: Node in node.find_children("*", "GeometryInstance3D", true, false):
 		view.fade_with_side(side, piece as GeometryInstance3D)

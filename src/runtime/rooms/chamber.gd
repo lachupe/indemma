@@ -82,9 +82,8 @@ func let_followers_go() -> void:
 
 func stand_solid() -> void:
 	for side: int in range(wall_groups.size()):
-		if is_wall_faded(side):
-			wall_groups[side].set_meta("faded", false)
-			_ask(wall_meshes(wall_groups[side]), side, false)
+		wall_groups[side].set_meta("faded", false)
+		_ask(wall_meshes(wall_groups[side]), side, false)
 	let_followers_go()
 
 func _ask(pieces: Array, side: int, on: bool) -> void:
@@ -119,9 +118,12 @@ func fade_with_side(side: int, piece: GeometryInstance3D) -> void:
 	# that the next pass applies it to all of them.
 	if side < wall_groups.size():
 		wall_groups[side].remove_meta("faded")
-		if fade_pass >= 0:
-			fade_pass = -1
-			piece_came_late.emit()
+		note_late_piece()
+
+func note_late_piece() -> void:
+	if fade_pass >= 0:
+		fade_pass = -1
+		piece_came_late.emit()
 
 func is_wall_faded(side: int) -> bool:
 	return bool(wall_groups[side].get_meta("faded", false))

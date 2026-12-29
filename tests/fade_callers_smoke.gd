@@ -20,6 +20,7 @@ func run() -> void:
 	camera.current = true
 	a_room_wall_in_every_order()
 	a_hedge_follows_two_rooms()
+	a_late_piece_and_then_rest()
 	a_wall_closed_for_art_takes_no_ghost()
 	a_mob_under_a_deck_keeps_its_look()
 	an_open_shell_is_not_drawn_again()
@@ -128,6 +129,19 @@ func a_hedge_follows_two_rooms() -> void:
 	check(hedge.material_override == own, "A retired room lets go of the hedge")
 	near.free()
 	layer.free()
+
+func a_late_piece_and_then_rest() -> void:
+	var own: ShaderMaterial = palette(0.45)
+	var room: MapRoomView = new_room()
+	var wall: MeshInstance3D = room.box(room.wall_groups[0], Vector3.ZERO, Vector3(1.0, 9.0, 1.0), own)
+	ask(room, "side", true)
+	check(wall.material_override != own, "The side is seen through")
+	room.fade_with_side(0, room.box(room, Vector3.ZERO, Vector3.ONE, own))
+	room.stand_solid()
+	check(wall.material_override == own and not wall.has_meta(PieceSurfaces.SIDE), "Put to rest just after a late piece, the wall is solid")
+	ask(room, "side", true)
+	check(wall.material_override != own, "Looked at again, it is seen through again")
+	room.free()
 
 func a_wall_closed_for_art_takes_no_ghost() -> void:
 	var kits: Array[String] = []

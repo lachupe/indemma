@@ -118,16 +118,20 @@ func run() -> void:
 	window.wall_fade.fade_again()
 	walls()
 	check(layout.asked == 0 and WallFade.is_cut_applied(wall, cut_y), "The walls faded again, a cut that stands is left alone (%d asks)" % layout.asked)
-	PieceSurfaces.clear_storey_cut(wall)
-	low.fade_pass = -1
-	window.wall_fade.fade_again()
-	var passed: int = low.fade_pass
-	layout.asked = 0
-	walls()
-	check(low.fade_pass != passed, "The room is in the new fade pass")
-	check(layout.asked > 0, "A room that got a late piece has its cut worked out again")
-	check(cut("1") and WallFade.is_cut_applied(wall, cut_y), "and its wall cut again")
-	settled_is_still("After the walls were faded again")
+	var late := side_piece(low, low)
+	low.fade_with_side(0, late)
+	cut_after_a_late_piece(low, wall, late, cut_y, "beside a wall")
+	var holder := Node3D.new()
+	low.add_child(holder)
+	var hatch := WayObject.new()
+	hatch.row = {"faces": {"a": {"dir": "up"}}}
+	holder.add_child(hatch)
+	var lid := Node3D.new()
+	hatch.add_child(lid)
+	var board := side_piece(low, lid)
+	hatch.fade_with_side(lid)
+	cut_after_a_late_piece(low, wall, board, cut_y, "in a way up")
+	holder.free()
 	replaced_props(low, cut_y)
 
 	layout.decked = "2"
@@ -166,7 +170,49 @@ func run() -> void:
 	print("Wall idle smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
+func side_piece(room: MapRoomView, parent: Node3D) -> MeshInstance3D:
+	var piece := room.box(parent, Vector3.ZERO, Vector3(1.0, 30.0, 1.0), Palette.shade(null, Color(0.3, 0.5, 0.3), 0.0))
+	piece.global_position = room.global_position + room.normals[0] * Grid.SIZE * 0.5
+	return piece
+
+func cut_after_a_late_piece(low: MapRoomView, wall: MeshInstance3D, late: MeshInstance3D, cut_y: float, said: String) -> void:
+	PieceSurfaces.clear_storey_cut(wall)
+	check(low.fade_pass < 0, "A late piece %s is told to its room" % said)
+	layout.asked = 0
+	walls()
+	check(low.fade_pass >= 0 and layout.asked > 0, "A room that got a late piece %s has its cut worked out again" % said)
+	check(cut("1") and WallFade.is_cut_applied(wall, cut_y) and WallFade.is_cut_applied(late, cut_y), "and is cut again with the piece %s" % said)
+	settled_is_still("After a late piece %s" % said)
+
+func fade_first_side(room: MapRoomView) -> void:
+	var out: Vector3 = room.global_basis.orthonormalized() * room.normals[0]
+	var eye := Camera3D.new()
+	root.add_child(eye)
+	eye.position = room.global_position + out * 20.0 + Vector3.UP * 2.0
+	eye.look_at(room.global_position + Vector3.UP)
+	room.transparent_walls = true
+	room.update_wall_visibility(eye, room.global_position)
+	eye.free()
+
+func hedge_let_go(room: MapRoomView, hedge: MeshInstance3D, wall: MeshInstance3D, said: String) -> void:
+	for piece: MeshInstance3D in [hedge, wall]:
+		check(not piece.has_meta(PieceSurfaces.SIDE) and piece.material_override == Chamber.opaque_of(piece), "%s, a faded side asks for nothing" % said)
+	check(not room.any_wall_faded(), "%s, no side of the room is marked faded" % said)
+
 func frame_put_away(wall: MeshInstance3D) -> void:
+	var beside: MapRoomView = window.views.get("2")
+	check(beside != null and not beside.wall_groups.is_empty(), "The room beside is drawn with its sides")
+	if beside == null or beside.wall_groups.is_empty():
+		return
+	var hedge := side_piece(beside, window)
+	var side_wall := side_piece(beside, beside.wall_groups[0])
+	beside.fade_with_side(0, hedge)
+	fade_first_side(beside)
+	check(hedge.has_meta(PieceSurfaces.SIDE) and side_wall.has_meta(PieceSurfaces.SIDE), "A side in the way fades with the hedge on it")
+	beside.fade_with_side(0, side_piece(beside, window))
+	window.resting_pool.put_to_rest(beside)
+	hedge_let_go(beside, hedge, side_wall, "Put to rest just after a late piece")
+	beside.visible = true
 	var own: Material = wall.material_override
 	var below: MapRoomView = window.views["1"]
 	var upper: MapRoomView = window.make_view("3", window.active_frame)
@@ -174,7 +220,10 @@ func frame_put_away(wall: MeshInstance3D) -> void:
 	window.show_view("3", upper)
 	walls()
 	check(cut("1") and wall.material_override != own, "A room above again cuts the one below")
+	fade_first_side(beside)
+	check(hedge.has_meta(PieceSurfaces.SIDE) and side_wall.has_meta(PieceSurfaces.SIDE), "Looked at again, the side fades again")
 	window.hide_frame()
+	hedge_let_go(beside, hedge, side_wall, "The frame put away")
 	check(not bool(below.get_meta("storey_cut", false)) and wall.material_override == own, "The frame put away, its cut rooms are whole")
 
 func replaced_props(low: MapRoomView, cut_y: float) -> void:
