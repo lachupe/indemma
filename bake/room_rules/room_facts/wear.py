@@ -23,6 +23,7 @@ Wood in a room's own words is the lining of a place's kit that has an inside par
 it (says_built_of_wood()) and its own terrain is INDOORS, a home and not a room of a larger building: a group whose wear is wood and of whose rooms more than half say so stands in wood outside too."""
 from __future__ import annotations
 
+import re
 from collections import Counter
 
 from bake.room_rules import wall_kits
@@ -32,6 +33,8 @@ from bake.room_rules.room_facts.layout import WORLD
 WALL_VOTE = "wall_vote"
 STONE_PLACE = "stone_place"
 PLACE_STONES = ("dressed_stone", "marble")
+ROCK_WALLS = ("hewn_rock", "living_rock")
+BORROWED_WALLS = re.compile(r'walls \w+ \(building\) as (.+?), (\d+) steps? away, (.+?: "[^"]*")')
 WALL_MATERIALS = {"timber": "wood", "earth": "earth", "rough_stone": "stone"}
 LOOK_MATERIALS = {look.TIMBER: "wood", look.LOGS: "wood", look.EARTH: "earth", look.ROUGH: "stone", "": "stone"}
 
@@ -222,11 +225,32 @@ def state_of(w, room):
     return str(materials.get("state") or "") if isinstance(materials, dict) else ""
 
 
+def lender(w, rid):
+    """The room whose own words gave room `rid` the walls it borrowed from its building, or "" (walls `how` building, evidence "as NAME, N steps away, label: quote")."""
+    materials = w.resolve(rid).get("materials")
+    if not isinstance(materials, dict) or (materials.get("how") or {}).get("walls") != "building" or materials.get("walls") not in ROCK_WALLS:
+        return ""
+    lent = BORROWED_WALLS.search(str(materials.get("evidence", "")))
+    if not lent:
+        return ""
+    name, steps, words_of_it = lent.group(1), int(lent.group(2)), lent.group(3)
+    seen, frontier = {rid}, [rid]
+    for _step in range(steps):
+        frontier = sorted({target for room in frontier for direction in w.catalogue.exits_of(room) for target in w.catalogue.targets(room, direction)} - seen, key=by_id)
+        seen.update(frontier)
+    for room in frontier:
+        theirs = w.resolve(room).get("materials")
+        if w.catalogue.name(room) == name and isinstance(theirs, dict) and words_of_it in str(theirs.get("evidence", "")) \
+                and (theirs.get("how") or {}).get("walls") != "building":
+            return room
+    return ""
+
+
 def renewal(w, rid, source, family, kit, wall_look, people):
     """wall_kits.renewed() for a wall of room `rid` that wears what room `source` states: the source's materials and words, so that a house is
     renewed once (rooms of a house that each wear their own, alike, by the lowest of them). The state is never another room's: a room of a house
     takes an aged kit as its base only where the whole house is aged, and the worn or ruined form of the kit follows the room's own state. A room
-    of no house also says its own words, and its own stated walls count first."""
+    of no house also says its own words, and its own stated walls count first. Walls borrowed from a room of the building say that room's words too."""
     mine = w.resolve(rid)
     own = mine.get("materials") if isinstance(mine.get("materials"), dict) else {}
     house = w.layout.house(rid) or []
@@ -240,6 +264,11 @@ def renewal(w, rid, source, family, kit, wall_look, people):
         told = list(dict.fromkeys((source, rid)))
         if own_walls(mine):
             materials["walls"] = own_walls(mine)
+            materials["how"] = {**(materials.get("how") or {}), "walls": (own.get("how") or {}).get("walls", "stated")}
+        elif lender(w, rid) and not own_walls(w.resolve(source)):
+            materials["walls"] = own["walls"]
+            materials["how"] = {**(materials.get("how") or {}), "walls": "stated"}
+    told = list(dict.fromkeys((*told, *filter(None, [lender(w, room) for room in told]))))
     materials.pop("state", None)
     if state == "ruined" or len(house) <= 1 or all(wall_kits.aged(state_of(w, room)) for room in house):
         materials["state"] = state

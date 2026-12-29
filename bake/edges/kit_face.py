@@ -624,7 +624,7 @@ def way_piece(record, family, piece):
         kits = [str(face.get("kit", "")) for face in faces if not face.get("fallback", False)]
     for wanted in wanted_pieces(record, piece):
         for kit in kits:
-            if kit and wall_kits.base(kit) == family and wall_kits.has_piece(kit, wanted):
+            if kit and (wall_kits.base(kit) == family or wall_kits.row(kit).get("stone") == "hewn") and wall_kits.has_piece(kit, wanted):
                 stands = clear_gate(record, faces, kit, wanted)
                 return {"file": model_file(wall_kits.path_of(kit, stands)), "kit": kit, "own": True, "piece": stands}
     if piece == "gate_open":

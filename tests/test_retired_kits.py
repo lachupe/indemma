@@ -117,6 +117,21 @@ class RetiredKits(unittest.TestCase):
         self.assertNotEqual("cut_rock", drawn("Dark rock walls surround you.", walls="dressed_stone"))
         self.assertEqual("old_stone_ruined", drawn("Dark rock walls surround you.", state="ruined"))
 
+    def test_a_worked_passage_the_words_call_hewn_is_cut_rock(self):
+        def drawn(words):
+            return wall_kits.renewed("worked", "numenorean", "", {"walls": "hewn_rock"}, "numenorean", {"description": words})[0]
+
+        for words in ("Roughly hewn is this passage.", "You stand in a smoothly hewn tunnel.", "The Hewn Passageway Bends.",
+                      "A rock cut out of the hill.", "The bare stone forming the walls is damp.", "A cellar built into the chalk."):
+            self.assertEqual("cut_rock", drawn(words), words)
+        for words in ("A cavern hewn out of the rock by the rushing water.", "A chalk-hewn tunnel of fitted blocks."):
+            self.assertNotEqual("cut_rock", drawn(words), words)
+
+    def test_a_worked_doorway_in_cut_rock_keeps_the_hewn_gate(self):
+        face = {"family": "worked", "kit": "cut_rock"}
+        record = {"kind": "", "kit_a": face, "kit_b": face, "side_kit": "cut_rock"}
+        self.assertEqual("cut_rock", kit_face.way_piece(record, "worked", "gate")["kit"])
+
     def test_walls_the_words_call_polished_are_drawn_smooth(self):
         def drawn(words, walls="hewn_rock", kit="cut_rock", state=""):
             return wall_kits.renewed("natural", kit, "", {"walls": walls, "state": state}, "elven", {"description": words})[0]
@@ -134,6 +149,22 @@ class RetiredKits(unittest.TestCase):
 
         self.assertEqual("finish_black_rock", drawn("building"))
         self.assertNotEqual("finish_black_rock", drawn("stated"))
+
+    def test_rock_walls_borrowed_from_a_building_say_the_lenders_words(self):
+        said = 'walls hewn_rock (building) as Cellar, 1 step away, description: "cut from the rock"'
+        rooms = {
+            "1": {"materials": {"walls": "hewn_rock", "how": {"walls": "building"}, "evidence": said}},
+            "2": {"materials": {"walls": "hewn_rock", "how": {"walls": "stated"}, "evidence": 'description: "cut from the rock"'}},
+        }
+        world = mock.Mock()
+        world.resolve.side_effect = lambda rid: rooms[rid]
+        world.catalogue.exits_of.side_effect = lambda rid: ["north"]
+        world.catalogue.targets.side_effect = lambda rid, direction: ["2" if rid == "1" else "1"]
+        world.catalogue.name.return_value = "Cellar"
+        self.assertEqual("2", wear.lender(world, "1"))
+        self.assertEqual("", wear.lender(world, "2"))
+        rooms["1"]["materials"]["walls"] = "dressed_stone"
+        self.assertEqual("", wear.lender(world, "1"))
 
     def test_tharbad_town_stone_is_for_the_rooms_of_the_town_itself(self):
         def drawn(said):
