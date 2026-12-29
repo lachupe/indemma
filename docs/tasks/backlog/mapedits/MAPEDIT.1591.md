@@ -61,3 +61,7 @@ Full-depth Grocery and integrated lane in b8c610ba1c. Roof/door checks passed. T
 - remaining: Inspect the shop after bake. Inn staircase move pending user decision. Unused-design check reports 61 unused plots both before and after.
 - source: <storage>/topics/tharbad-29/town-review2.md
 - recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
+
+## Note 2026-12-29
+
+User decision 2026-12-29 “Yes, move the staircase into the city. Sewers start N D. Keep going through the plan.” Supersedes MAPEDIT.426 for 116474. Place it directly north of 11532, with the transition down to 116475. Keep other sewer rooms in their frame.
