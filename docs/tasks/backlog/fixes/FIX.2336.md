@@ -63,3 +63,7 @@ Found while building and reviewing MAPEDIT.1578. Standing height in a cave room 
 ## Review 2026-12-29
 
 Independent review of 958fb72b5a: FIX FIRST. The upper room 109557 is not covered (its patch is keyed 109560:up); about 28 other rooms would change; the rows are gone over each frame; the player's height changes in the whole room. Back in work with a narrower rule: only walked flights, only over the opening. storage/mapedits-1229/review-2336.md
+
+## Second review 2026-12-29
+
+c7cca4ea26: LAND, on condition that cave_open_floor_smoke passes; it passed in the landing gate at this SHA. Only 109557 changes today, 5400 after the bake with MAPEDIT.1578. Gate red on props_smoke only (FIX.2232). Look at in the game: figures and free steps on the ramp of 109557, the moment of the find, 5400 after the bake. Not covered: 13415 up to 13414, a walked flight between two storeys, keeps today's height. storage/mapedits-1229/review-2336b.md
