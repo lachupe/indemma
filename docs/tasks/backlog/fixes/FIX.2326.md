@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "No gate wall texture is read after the loading step"}
+topic_plan: "self"
+fast_check: "a smoke red before"
+deep_check: "landing gate"
 ---
 
 # FIX.2326 — Five wall textures of elven and dwarven gates are read after the loading step ended
