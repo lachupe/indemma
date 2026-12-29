@@ -53,3 +53,7 @@ Request: the user, 2026-12-29: "Roofs that stick ... lack of transparency or dis
 ## 29 December: review
 
 First build fix/see-through-1229 @ 17bcf45c85 held by review (storage/topics/old-kits-1229/REVIEW-SIGHT.md): 3864 fixed by code; 11598 and 17857 not; a second lid rule for instances remains; five reports unproven. Going on as fix/see-through2-1229 on main alone, with a probe naming what stands between camera and player.
+
+## 29 December: the user widens it
+
+"The see through is a general problem for some places. Not just the ones i mentioned in the ticketa". The measure is a sweep of the whole map (tools/sight_probe.gd, sweep mode): views where something solid hides the player, and views where a building piece vanishes, grouped by cause; before and after. Acceptance: no cause left unexplained, not only the nine reports.
