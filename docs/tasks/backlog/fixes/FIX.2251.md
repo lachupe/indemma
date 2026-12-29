@@ -12,23 +12,19 @@ verification: {}
 # FIX.2251 — Rooms that are not one plain cell get no windows of their own (up to 73 rooms)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-29 while curing FIX.2203 (quay edges); no words of the user.
+Outcome: an inhabited room of another size than one cell gets its windows by the same rule as a room of one cell.
+Seen by reading and a count on the map: `room_windows` returns early unless the room is one plain cell. At most 73 inhabited rooms have an outside side that would otherwise take a window (upper bound: the walls were not checked). First ids: 744, 760, 1697, 2217, 2371, 2424, 2464, 2473, 2480, 2481.
+Not known: how many of them a player sees without windows today, since house models bring windows of their own.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The rooms that really miss windows are counted and listed; if none does, the ticket closes with that list.
+- They get windows at the right height and width, and no window stands in a door, a neighbour's wall or a hidden way.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- A check red before the cure for one named room, and pictures of three rooms before and after.
 
 ## Decisions and evidence
 
