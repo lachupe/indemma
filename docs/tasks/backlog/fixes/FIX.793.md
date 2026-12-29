@@ -562,3 +562,7 @@ Capture lines: `pillars:109774:orbit:180:0.6:30`, `cellar:6169:eyes:180`, `walls
 ## Request link 2026-12-22
 
 the ticket's own covered reports; the intake held each request for this ticket, words and room checked (requests 2e3a7c805e1a6f95ff0fca86c96a06fe, 54dfc7fff1e4ae72e65c42f198a7f8de, e15803eac2c2ab63cc319f4c1816ffed, 9e406d9044df48739ef3f5965cf7a3de, cfa23f1ed536e42c301cefbefeacdf40, 51087d2a39f3b01a9a19a9dd5d57f515, cfb5f365e6d2bc422a07ea31ba706045, 6df15fc75811adb6f3284ff911a10c16, b37e93378c46673ab796f44b93bf4900, fec4fb2dcd695288ff52be43ff48639c)
+
+## Note 2026-12-29
+
+Measured on the baked world of main (nb12), 2026-12-29: walls laid twice (python3 -m bake.tools.place_walls_census --stretches) 17 positions in 6 places: 14411 north and east (each key with itself), 109553|109559, 103262|8615, 102808|102844, 60224|60230. Dungeon kit pieces 0. Miniatures' overlap_sides 7, 4 of them at space:road-to-the-hill (2427, 2428, 2432, 2463). side_closers_census: 74 closed sides with no closer in 53 rooms, 28 partly closed. The plan's text above describes the state of 2026-12-02. Asked House kit and Bake what is still theirs; pictures ordered.
