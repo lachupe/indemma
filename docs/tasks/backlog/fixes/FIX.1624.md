@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "tests/way_rules_smoke.gd and tests/test_bridge_one_owner.py"
 deep_check: "none: only the --rules path without baked way records changes"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+track: "Bugfixing"
 ---
 
 # FIX.1624 — The found tool's own way rules let a climb lean inside a side passage

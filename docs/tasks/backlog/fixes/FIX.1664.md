@@ -12,6 +12,7 @@ fast_check: "a shipped-file-equals-tool-output test per layer"
 deep_check: "bake and look at changed water, mist, climbs, skies"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "77626eca7e", "verdict": "land", "check": ["test_readings_shipped_plain_run.py"], "remaining": "the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1664.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+track: "Bugfixing"
 ---
 
 # FIX.1664 — Five reading layers are older than the readings they are made from (materials, water, mist, climbs, skies)

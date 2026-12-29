@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
+track: "Bugfixing"
 ---
 
 # FIX.1400 — A walked path that crosses a canyon drops by the canyon's whole depth

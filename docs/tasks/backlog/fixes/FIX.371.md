@@ -9,6 +9,7 @@ owner: "unassigned"
 landed: "624ae509c11d 2026-12-20"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "1c4a0d0ef8", "verdict": "hold", "check": ["test_long_climb_ramp.py"], "source": "storage/verify-queue/review-repaired-1225.md", "holders": ["indemma-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+track: "Bugfixing"
 ---
 
 # FIX.371 — Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: needs a believable ramp or switchback

@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "own test on the branch"
 deep_check: "landing gate"
 implementers: ["144fc91b-325c-4a73-8b62-5aa2fdbf9f87", "Laptop Stabilization"]
+track: "Bugfixing"
 ---
 
 # FIX.1549 — A way down whose words say slope is shrunk to a hole when its room has no place for it (115143 down)

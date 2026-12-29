@@ -12,6 +12,7 @@ fast_check: "Rule test in tests/subviewport_jobs_smoke.gd against the engine's m
 deep_check: "One Mobile start on the test machine at the smallest window and scale 0.5, plus both dev probes on Mobile"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "fresh reviewer 1225", "model": "opus", "day": "2026-12-25", "sha": "af9597be845a", "verdict": "land", "check": ["subviewport_jobs_smoke"], "source": "storage/verify-queue/reviews-1225.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+track: "Bugfixing"
 ---
 
 # FIX.1432 — Mobile with Enhanced glow: a game window whose 3D size is under 256 px on its long side reads past the glow buffer's last mip every frame
