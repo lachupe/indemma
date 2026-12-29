@@ -9866,6 +9866,10 @@
 		"mume:4205624": {
 			"local": {"at": [368.0, -137.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [369.0, -137.0, -1.0]}
 		},
+		"mume:4207078": {
+			"door_leaves": {"east": "great doors of wrought iron"},
+			"doorway_kits": {"east": "dwarven_great_gate"}
+		},
 		"mume:4207237": {
 			"wall_kit": "bree_blind"
 		},

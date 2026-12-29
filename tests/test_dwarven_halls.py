@@ -1,11 +1,13 @@
+import json
 from pathlib import Path
 from unittest import TestCase, mock
 
-from bake.edges import kit_face, step
+from bake.edges import kit_face, step, way_sides
 from bake.room_rules import wall_kits
 from bake.room_rules.room_facts import wear
 from bake.side_pieces import side_frames
 from bake.side_pieces import side_kits as sk
+from tests.test_edges_doors import PAIR, door, emitted, world
 
 FRAME = "space:the-dwarven-halls-of-the-blue-mountains"
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +45,22 @@ class DwarvenHalls(TestCase):
                     gate = kit_face.way_piece({"side_kit": kit, "kit_a": face, "kit_b": {}}, family, piece)
                     self.assertTrue(gate["file"].startswith(FOLDER), gate)
                     self.assertEqual(gate["piece"], piece)
+
+    def test_great_gate_hangs_the_solid_iron_pair_in_both_faces(self):
+        spec = json.loads((ROOT / "tools/place_by_hand/blue_mountains_front_gate.json").read_text())
+        fields = spec["rooms"][0]["fields"]
+        hand = {"1": {"wall_kit": "dwarven_hall", **fields}, "2": {"wall_kit": "dwarven_hall"}}
+        rooms = world({"1": {"east": door(["2"])}, "2": {"west": door(["1"])}}, PAIR, hand=hand, terrain="CITY")
+        edge = emitted(rooms)["1:east|2:west"]
+        self.assertEqual(edge["doorway"]["file"], FOLDER + "gate-wide")
+        leaf = way_sides.row(rooms, edge)["leaf"]
+        self.assertEqual((leaf["face"], leaf["kind"], leaf["material"]), ("a", "kit", "iron"))
+        self.assertEqual(leaf["size"], [2.8, 3.45])
+        for side in ("a", "b"):
+            model = leaf["per_face"][side]["model"]
+            self.assertTrue(model["pair"])
+            self.assertTrue(model["file"].endswith(FOLDER + "great-gate-leaf.glb"))
+        self.assertFalse(wall_kits.leaf_of("dwarven_hall", "iron door")["pair"])
 
     def test_return_is_stone_only_outside_the_ramp(self):
         here = {"hall": {"rect": (19, -45.5, 21, -43.5), "floor": 0.0}, "ramp": {"rect": (21, -44.5, 23.5, -42.5), "floor": 0.0}}
