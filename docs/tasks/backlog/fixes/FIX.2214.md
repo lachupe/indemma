@@ -13,13 +13,12 @@ fast_check: "test_room_changes"
 deep_check: "landing gate"
 requests: []
 dropped_requests: ["MAPEDIT.1572", "MAPEDIT.1573"]
-stage: "baking"
-branch: "fix/2230-test-git-env-1229@c633a4114d92155707552b2fdec705ee763f0361"
-worktree: "mume3d-h2230"
-stage_note: "package nb15"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2230", "branch": "fix/2230-test-git-env-1229@c633a4114d92155707552b2fdec705ee763f0361", "started": "2026-12-29T02:29:54Z"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 review: {"reviewer": "indemma-reviewer (fresh agent), landing repair", "day": "2026-12-29", "sha": "7a9d403399ce", "verdict": "land", "check": ["test_room_changes.py", "test_hand_layers.py"], "source": "<storage>/tmp/hardening/review-2214b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "handed-over"
+branch: "fix/2230-test-git-env-1229@7a9d403399cee07c125fd2fc58edca1e15033fd7"
+worktree: "mume3d-h2230"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2230", "branch": "fix/2230-test-git-env-1229@7a9d403399cee07c125fd2fc58edca1e15033fd7", "started": "2026-12-29T14:26:23Z"}
 ---
 
 # FIX.2214 — The check for unchanged rooms reopens cured tickets: it does not see a changed model, texture or neighbour, nor a cure that landed one package earlier
