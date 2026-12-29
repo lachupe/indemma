@@ -10,7 +10,7 @@ request_id: "7d86ce57a8d328431778cfbe0f5fdb23"
 requested_at: "2026-12-29T01:14:06Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
-track: "House kit track"
+track: "Hardening"
 ---
 
 # MAPEDIT.1739 — there the gate below is not seen anymore
