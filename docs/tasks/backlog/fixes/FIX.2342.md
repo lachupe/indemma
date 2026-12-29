@@ -7,22 +7,21 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2342 — Entrance models stand too high or too low when the game starts in a room above or below the ground storey
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-29 by the House kit partner by reading (HKP-P4L-2, storage/topics/house-kit-proofread-1229/findings.md); not reported by a player.
+Outcome: entrance models, their foot of rock and their place at water are the same whichever room the game started in. ModelFooting mixes world heights (GroundHeight.at_local, LandPoints.ground_through) with window heights, which are shifted by the start room's storey (4.6 m each); only support_house() allows for it.
+Depends on: none
+Constraints: client only, no bake expected; LandPoints and GroundHeight are shared code and bake inputs: cure the caller side or prove the bake's results equal
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The same places started from a room at storey 0, one above and one below give the same footings.
+- First proven that the start storey really reaches this code in play; if not, the ticket is closed as no fault.
 
 ## Validation
 
