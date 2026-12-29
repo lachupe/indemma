@@ -5,13 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Both openings show a lit passage edge fading into shadow"}
 topic_plan: "self"
 fast_check: "a smoke or picture red before"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 track: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2346-passage-both-1229"
+worktree: "mume3d-bf-2346"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2346", "branch": "fix/2346-passage-both-1229", "started": "2026-12-29T21:35:51Z"}
 ---
 
 # FIX.2346 — Two open ways into the rock under bridges are flat black (11595 north, 1384 north)
