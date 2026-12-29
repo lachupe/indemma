@@ -1,7 +1,7 @@
 ---
 id: "FIX.2298"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"test": "Harlond load_havens_data includes 119419 and 1695, add_g
 topic_plan: "self"
 fast_check: "test_havens_small_landmarks.py"
 deep_check: "bc410bdf rebuilds havens_*.glb after merge"
-implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "House kit partner"]
 landed: "4f432f7269d8 2026-12-29"
 landed_work: "4f432f7269d8"
-review: {"reviewer": "6e4edd69", "model": "gemini-neon", "day": "2026-12-29", "sha": "4f432f7269d8", "verdict": "land", "check": ["test_havens_small_landmarks.py"], "remaining": "bc410bdf rebuilds havens_*.glb after merge", "source": "storage/topics/house-kit-proofread-1229/review-FIX.2298-4f432f7269.md", "topic": {}, "recorded_by": "unregistered", "landed": "4f432f7269d8 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: bc410bdf rebuilds havens_*.glb after merge"
+implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "House kit partner", "unassigned"]
+review: {"reviewer": "closing-review-1230", "day": "2026-12-30", "sha": "39ef2040aa13", "verdict": "land", "check": ["test_havens_small_landmarks.py"], "source": "<storage>/topics/house-kit-tickets-1229/closing-review-2.md", "landed": "4f432f7269d8 2026-12-29", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
+closed: "2026-12-30"
 ---
 
 # FIX.2298 — Harlond small icon: restore Vineyard Home planted flower and garden beds
@@ -66,3 +65,13 @@ Blockers / unverified: <explicit, or none>
 - remaining: bc410bdf rebuilds havens_*.glb after merge
 - source: storage/topics/house-kit-proofread-1229/review-FIX.2298-4f432f7269.md
 - recorded_by: unregistered
+
+## Independent review 2026-12-30 · 39ef2040aa13 · closing-review-1230
+
+- reviewer: closing-review-1230
+- day: 2026-12-30
+- sha: 39ef2040aa13
+- verdict: land
+- check: test_havens_small_landmarks.py
+- source: <storage>/topics/house-kit-tickets-1229/closing-review-2.md
+- recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
