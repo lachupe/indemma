@@ -539,23 +539,25 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 			roof.take_off(true)
 			follow_turf_walls(window, roof, true)
 			follow_way_lids(window.views, roof, true, window.catalogue)
-			roof.set_faded(false)
+			roof.set_faded(window.transparent_walls and roof.walls_stand() and roof.blocks(eye, focus))
 			continue
 		if not stands_in_detail(roof):
 			roof.take_off(false)
 			follow_way_lids(window.views, roof, false, window.catalogue)
-			roof.set_faded(window.transparent_walls and walls_faded(roof))
+			roof.set_faded(window.transparent_walls and covers_figure(roof, eye, focus))
 			continue
 		var inside: bool = roof.holds(window.current)
 		roof.take_off(inside)
 		follow_turf_walls(window, roof, inside)
 		follow_way_lids(window.views, roof, inside, window.catalogue)
 		if inside:
-			roof.set_faded(window.transparent_walls and roof.front_blocks(eye, focus))
+			roof.set_faded(window.transparent_walls and (roof.front_blocks(eye, focus) or roof.walls_stand() and roof.blocks(eye, focus)))
 			continue
-		var model: bool = roof.has_meta("turf_model")
-		roof.set_faded(window.transparent_walls and (roof.blocks(eye, focus) and SightCone.Model.covers(roof.pieces, eye, focus) if model
-			else roof.blocks(eye, focus) or walls_faded(roof)))
+		roof.set_faded(window.transparent_walls and covers_figure(roof, eye, focus))
+	if camera.is_inside_tree():
+		for house: Node in camera.get_tree().get_nodes_in_group(MapRoof.STANDING_HOUSE):
+			var standing := house as MapRoof
+			standing.set_faded(window.transparent_walls and standing.blocks(eye, focus))
 	update_shells(eye)
 	for cell: Vector3i in window.masses:
 		var mass: Node3D = window.masses[cell]
@@ -658,6 +660,11 @@ func over_body(roof: MapRoof) -> bool:
 		if over_rooms.has(id):
 			return true
 	return false
+
+func covers_figure(roof: MapRoof, eye: Vector3, focus: Vector3) -> bool:
+	if roof.has_meta("turf_model"):
+		return roof.blocks(eye, focus) and SightCone.Model.covers(roof.pieces, eye, focus)
+	return roof.blocks(eye, focus) or walls_faded(roof)
 
 func walls_faded(roof: MapRoof) -> bool:
 	for id: String in roof.rooms:
