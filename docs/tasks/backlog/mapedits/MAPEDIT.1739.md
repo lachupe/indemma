@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7d86ce57a8d328431778cfbe0f5fdb23"
 requested_at: "2026-12-29T01:14:06Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The reported view shows the acceptance line met"}
+topic_plan: "self"
+fast_check: "the module of the changed bake step or data file"
+deep_check: "picture of the reported view on the new bake"
 ---
 
 # MAPEDIT.1739 — there the gate below is not seen anymore
@@ -115,7 +118,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The gate below room 17857 stays visible from above
 
 ## Processing and acceptance
 
