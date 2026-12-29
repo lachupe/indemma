@@ -1516,11 +1516,12 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 				add_skirt(surface, plan, side_ends(plan, side), whole, top, uv)
 		elif str(plan.get("family", "")) == "worked" and side < walls.size() and str(walls[side]) == WALL:
 			add_skirt(surface, plan, side_ends(plan, side), float(plan["edge"]) - LIP, top, uv)
-		if side < runs.size() and not runs[side].is_empty() and TypedRead.flag(plan, "dwarven") and not TypedRead.flag(plan, "brackets_only"):
+		var side_runs: Array = runs[side] if side < runs.size() else []
+		if not side_runs.is_empty() and TypedRead.flag(plan, "dwarven") and not TypedRead.flag(plan, "brackets_only"):
 			var seams: Array = plan.get("seam_skirts", [])
 			var head := float(seams[side]) if side < seams.size() and float(seams[side]) >= 0.0 else whole
-			DwarvenHall.landing_arch(surface, side_ends(plan, side), runs[side], minf(head, top), uv)
-		for run: Vector3 in (runs[side] if side < runs.size() else []):
+			DwarvenHall.landing_arch(surface, side_ends(plan, side), side_runs, minf(head, top), uv)
+		for run: Vector3 in side_runs:
 			if run.z >= top:
 				continue
 			var ends: Array[Vector3] = side_ends(plan, side)
