@@ -12,17 +12,17 @@ verification: {}
 # FIX.2281 — An effect that ends while a long stat list waits at the pager can come back as active
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the worker and the review (151) of FIX.2120; no words of the user.
+Outcome: an effect line that arrives while a stat or info list is paused at the pager is not undone when the list ends.
+Depends on: FIX.2120 (indemma-libs)
+Constraints: indemma-libs only; the pager guard is older than FIX.2120 and on main too
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- An effect line inside the pause marks the open list partial, for stat (effects) and info (wounds, bleeding).
+- One pager test each for stat and info, red before.
 
 ## Validation
 
