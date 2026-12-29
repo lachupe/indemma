@@ -7,6 +7,8 @@ const LEFT_OUT: Dictionary[String, String] = {
 	"map": "the large map is a view of the world, not a window: it has no head to drag and Escape leaves it by the camera",
 	"characters": "the account screen fills the screen and needs a login; it is not a window over the game",
 	"profile": "the profile screen fills the screen and needs a login; it is not a window over the game",
+	"Explanation": "the frame rate and ping cards beside their figures, no head to drag: Escape proved in top_strip_smoke",
+	"ClockCard": "the calendar card beside the clock, no head to drag: Escape proved in top_strip_smoke",
 	"ZoneCard": "a card tied to a place: it stands beside the room info panel, sized to its painting, and is never over it"
 		+ " (place_beside); Escape closing it is proved by reading DialogStack.join in ZoneCard",
 	"LogOffDialog": "opens only in a live session: proved by reading only",

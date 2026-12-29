@@ -222,6 +222,11 @@ func real_strip() -> void:
 	press_at(stats.get_global_rect().get_center())
 	await settle(2)
 	check(not stats.card.visible, "a second click closes it")
+	for card: PinnedCard in [stats.card_layer, hud.map_clock.card]:
+		card.toggle()
+		await settle(2)
+		check(card.panel.visible and DialogStack.close_top(root.get_tree()) and not card.panel.visible,
+			"Close dialog closes the card beside %s" % card.anchor.name)
 	press_at(ping.get_global_rect().get_center())
 	await settle(2)
 	check(ping.card.visible and ping.card_words.text.contains("Packet loss"), "a click on the ping field explains ping and loss")
