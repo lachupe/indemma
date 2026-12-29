@@ -77,3 +77,7 @@ One general fault found and fixed on fix/see-through3-1229 @ c7060f58e6 (not run
 ## Possible holes
 
 fix/see-through3-1229 @ a52eca1cb1: Chimney tower fades, a door hung after the fade asks for a new pass, the probe judges the surface hit and names the rule that hid a wall and whether anything stands in its place. By reading, walls hidden as inside only (side_kit_draw.gd upper_inside) or put away (side_draw.gd) can leave real holes; not counted yet. In review, then sight/rest-run.sh.
+
+## The rule that hides walls
+
+fix/no-wall-holes-1229 @ c1ba56f609 (not run): an upper wall that only shows from inside stays drawn when the lid that should draw that edge is off. Open: sides with a door or way frame, and walls put away with their storey (side_draw.shown_tile), which may need the bake. In review. Counting run hk-sight-rest is queued.
