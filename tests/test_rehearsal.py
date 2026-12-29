@@ -122,6 +122,13 @@ class Verdict(OneStep):
             self.assertEqual(outcome, rehearsal.DIFFERS)
             self.assertIn("run `edited`, step 2", said)
 
+    def test_a_model_size_only_the_edited_run_remembers_is_no_difference_but_one_it_lacks_is(self):
+        size = "side_models:size box:hewn/wall"
+        held = {"pieces": {"kind k": "1", size: "1"}}
+        self.assertEqual(self.said(edited=held)[0], rehearsal.PASSED)
+        for edited in ({}, {"pieces": {"kind k": "1", size: "2"}}):
+            self.assertEqual(self.said(edited=edited, cold=held)[0], rehearsal.DIFFERS)
+
     def test_a_step_the_runner_would_run_again_differs(self):
         folder = tempfile.mkdtemp(dir=self.root)
         ran(folder)

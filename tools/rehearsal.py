@@ -90,6 +90,7 @@ KNOWN = (
     Known(("again", "edited"), "8ce", ("side_chunk.export",), "FEAT.586", POSITION),
 )
 OF_THE_RUN = (".code",)
+REMEMBERED = ("side_models:size ",)
 
 
 class Failed(RuntimeError):
@@ -492,14 +493,17 @@ def unlike(a, b):
 
 
 def differences(folder):
-    """[(run, tag, name)] where a rerun moved a piece or wrote another file, and where the edited run is not the cold one."""
+    """[(run, tag, name)] where a rerun moved a piece or wrote another file, and where the edited run is not the cold one. A piece of
+    REMEMBERED that only the edited run has is none: side_keys.finish() keeps the size of every model file an earlier run read, also of one
+    no room reads any more, so its change recomputes at most too much. One the edited run lacks, or has otherwise, is."""
     first, again, edited, cold = (notes(folder, name) for name in RUNS)
     found = []
     for tag in steps():
         if tag in first and tag in again:
             found += [("again", tag, name) for name in sorted(set(again[tag]["moved"]) | set(unlike(first[tag]["files"], again[tag]["files"])))]
         if tag in edited and tag in cold:
-            found += [("edited", tag, name) for part in ("files", "pieces") for name in unlike(edited[tag][part], cold[tag][part])]
+            found += [("edited", tag, name) for part in ("files", "pieces") for name in unlike(edited[tag][part], cold[tag][part])
+                      if name in cold[tag][part] or not name.startswith(REMEMBERED)]
     return found + [("again", tag, "the runner: " + row["why"]) for tag, row in notes(folder, "woken").items()]
 
 
