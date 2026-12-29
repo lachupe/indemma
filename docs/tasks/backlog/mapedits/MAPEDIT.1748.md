@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "cea63cdfbfc449aa52efcfa2b88386ff"
 requested_at: "2026-12-29T15:53:15Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "A bashed animal now falls on its side, and your own bash is announced in large letters"}
+topic_plan: "self"
+fast_check: "combat_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1748 — bash didnt work
