@@ -121,13 +121,7 @@ func capture_ui() -> void:
 	await take("prompt-tell")
 	leave_prompt()
 
-	link.feed([ProtocolFrames.room_chars_set([
-		{"id": 7, "name": "a big orc", "type": "npc", "position": "resting"},
-		{"id": 8, "name": "a big orc", "type": "npc", "fighting": "you"},
-	])])
-	link.feed([ProtocolFrames.char_vitals({"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})])
-	app.commands.run("#target orc")
-	await take("bar-fight")
+	await capture_fight()
 
 	link.feed([ProtocolFrames.char_vitals({"opponent": "", "position": "standing"})])
 	var door_room: String = HeadlessWorld.argument("door-room", "105224")
