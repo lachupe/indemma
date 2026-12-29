@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "65369a1e660bf81aa3cc1f4528ccbfb9"
 requested_at: "2026-12-29T16:15:06Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "An open inventory window no longer fills the transcript with repeated room descriptions"}
+topic_plan: "self"
+fast_check: "inventory_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1764 — i also do see all the look spam by inventory in the transcript. Should be hidden per my settings
