@@ -5,7 +5,7 @@ const ABOVE: String = "5045"
 const HOST: String = "3855"
 const CHAPEL: String = "17858"
 const BESIDE_CHAPEL: String = "17857"
-const TOP: String = "17860"
+const BELOW: Array[String] = ["17860", "14411", "115506", "116945"]
 
 var failed: bool = false
 
@@ -96,26 +96,28 @@ func a_hidden_body_gives_back_its_fade() -> void:
 	window.free()
 	roof.get_parent().free()
 
-func a_room_keeps_its_walls_over_a_body_that_ends_below_it() -> void:
+func a_room_keeps_its_walls_unless_the_body_walls_it() -> void:
 	var window := MapWindow.new()
-	var low := roof_over(alone(TOP, 1), TOP, 1)
-	var high := roof_over(alone(ABOVE, 2), ABOVE, 2)
-	check(HouseKitCrown.build(low, TOP) and HouseKitCrown.build(high, ABOVE), "two bodies are drawn")
-	check(low.walls_stand() and low.walls_top < 0.5, "one ends under its room's floor: %s" % low.walls_top)
-	window.roofing.roofs["low"] = low
-	window.roofing.roofs["high"] = high
+	for room: String in BELOW + ([ABOVE] as Array[String]):
+		var roof := roof_over(alone(room, 2), room, 2)
+		check(HouseKitCrown.build(roof, room), "a body is drawn at %s" % room)
+		window.roofing.roofs[room] = roof
 	var crowned := window.roofing.crowned_rooms()
-	check(not crowned.has(TOP), "so the room's own walls are not put away for it")
+	for room: String in BELOW:
+		check(window.roofing.roofs[room].walls_stand(), "the body of %s stands when the player is inside" % room)
+		check(not crowned.has(room), "a shaft, posts, rails or rubble are no wall of the room %s" % room)
 	check(crowned.has(ABOVE), "a body that walls the room itself stands for them")
+	var made: Array[MapRoof] = []
+	made.assign(window.roofing.roofs.values())
 	window.free()
-	low.get_parent().free()
-	high.get_parent().free()
+	for roof: MapRoof in made:
+		roof.get_parent().free()
 
 func run() -> void:
 	a_tower_room_has_a_building_and_walls_to_the_ground()
 	a_tower_without_a_foot_stands_beside_its_neighbour()
 	a_tower_room_above_the_ground_brings_its_own_walls_down()
 	a_hidden_body_gives_back_its_fade()
-	a_room_keeps_its_walls_over_a_body_that_ends_below_it()
+	a_room_keeps_its_walls_unless_the_body_walls_it()
 	print("tower_bodies_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

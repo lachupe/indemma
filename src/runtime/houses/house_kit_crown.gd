@@ -31,6 +31,8 @@ const GROUND_STONE: String = "home_stone"
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
 const LAP_STEP: float = 0.016
+const ROOM_WALL_PARTS: Array[String] = ["tower_wall", "ashlar"]
+const ROOM_WALL: float = 2.0
 const WALL_BODY_PARTS: Array[String] = [
 	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
 	"pier_corner", "pier_wall", "pier_inner",
@@ -897,6 +899,13 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 		_emit_piece(pour.tool_of(mat_name, colour, held, stands), p, part, kind, sz, pose, stock)
 
 
+static func walls_a_room(src: Dictionary) -> bool:
+	return TypedRead.arr(src, "placements").any(func(item: Variant) -> bool:
+		var piece := TypedRead.dict_of(item)
+		return curtain_wall(src, piece) and TypedRead.text(piece, "part") in ROOM_WALL_PARTS \
+			and _vertical_span(piece, _as_vec3(piece.get("origin"))).y >= ROOM_WALL)
+
+
 static func curtain_wall(src: Dictionary, piece: Dictionary) -> bool:
 	return TypedRead.text(src, "family") == "castle" and TypedRead.text(piece, "layer") in ["wall", "walls"]
 
@@ -1315,8 +1324,11 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var is_old: bool = false
 	var wall_top: float = 0.0
 	var grounded: bool = false
+	roof.stands_walls = false
+	roof.walls_room = false
 	for entry: Dictionary in targets:
 		var src: Dictionary = entry["crown"]
+		roof.walls_room = roof.walls_room or walls_a_room(src)
 		wall_top = maxf(wall_top, _as_float(src.get("wall_top", 0.0)))
 		roof.wall_head = TypedRead.dict(src, "wall_head")
 		var shift: Vector3 = entry["shift"]
@@ -1348,9 +1360,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		first = false
 		roof.pieces.append(node)
 		roof.labels.append("HouseKitCrown")
-		if node.has_meta(MapRoof.STANDS_WALL):
-			roof.stands_walls = true
-			roof.walls_top = maxf(roof.walls_top, b.end.y)
+		roof.stands_walls = roof.stands_walls or node.has_meta(MapRoof.STANDS_WALL)
 	for at: Vector3 in pour.lanterns:
 		roof.glows.append(PropLights.attach_porch(holder, at))
 	if not panes.poses.is_empty():
