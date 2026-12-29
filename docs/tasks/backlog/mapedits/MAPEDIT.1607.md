@@ -133,3 +133,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1607.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-29
+
+2026-12-29: the stone courses of 1604 do not reach 5615, whose shaft is a natural hole. Cause: the wall of every natural hole began 40 percent of the way into the dark (WayMouth.LIP_DEPTH), so it was black just below the lip. Set to 0.08 on mapedit/1607-natural-shaft-1229; pictures ordered, not yet judged.
