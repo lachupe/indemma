@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 request_id: "bed1bcdf4955dd55c5167097e6356a41"
 requested_at: "2026-12-29T00:30:28Z"
 reporter: "86c4c606"
@@ -14,8 +14,12 @@ verification: {"visual": "Settings rows line up on the right, and a shortcut hin
 topic_plan: "self"
 fast_check: "settings_window_smoke"
 deep_check: "none"
-implementers: ["hardening-swarm"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "03246b54fe92", "verdict": "land", "check": ["settings_window_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
+stage: "handed-over"
+branch: "fix/reports-all-1229@03246b54fe921cd0c31b2eb1cbe9394c8e279772"
+worktree: "mume3d-hs-map"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "fix/reports-all-1229@03246b54fe921cd0c31b2eb1cbe9394c8e279772", "started": "2026-12-29T18:20:18Z"}
 ---
 
 # MAPEDIT.1696 — The right side is not aligned, there is also some Ctrl+Shift+B ...
