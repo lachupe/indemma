@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 track: "Hardening"
 verification: {"scenario": "The unchanged-rooms check gives no word where a model or picture changed or an earlier landing brought the cure, and still sends a true failure back"}
 topic_plan: "self"
 fast_check: "test_room_changes"
 deep_check: "landing gate"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/2230-test-git-env-1229"
+worktree: "mume3d-h2230"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2230", "branch": "fix/2230-test-git-env-1229", "started": "2026-12-29T01:49:37Z"}
 ---
 
 # FIX.2214 — The check for unchanged rooms reopens cured tickets: it does not see a changed model, texture or neighbour, nor a cure that landed one package earlier
