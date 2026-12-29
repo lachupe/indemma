@@ -11,11 +11,12 @@ verification: {"scenario": "Entrances stand the same from any start room"}
 topic_plan: "self"
 fast_check: "a smoke red before"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/start-storey-1229"
 worktree: "mume3d-bf-1776"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1776", "branch": "fix/start-storey-1229", "started": "2026-12-29T16:39:48Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "d8241f7c18ea", "verdict": "land", "check": ["start_storey_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-168.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2342 — Entrance models stand too high or too low when the game starts in a room above or below the ground storey
@@ -56,3 +57,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec: the House kit partner reports the same mix in src/runtime/world/shaft_bottom.gd:142, 151-152, 192-194 (HKP-P4M-1): add_wall() uses world heights, add_ice() window heights, so shaft walls would part from the ice floor where the start storey is not 0. Belongs to this ticket; verify first.
+
+## Independent review 2026-12-29 · d8241f7c18ea · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: d8241f7c18ea
+- verdict: land
+- check: start_storey_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-168.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
