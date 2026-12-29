@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Findings
+
+Found by the House kit partner (HKP-S10-1, storage/topics/house-kit-proofread-1229/findings.md); read in the code by the House kit session: forlond_details.py and harlond_h2.py take srgb_hex from rivendell_landmarks, which already makes the colours linear, while the palette shader makes them linear again; the other Havens tools write plain sRGB. 15 props of Forlond and 18 of Harlond. Not seen in a picture yet: take one of each town first, since these were looked at and accepted; the lighter colours may need a judgement. Lesser: HKP-S10-3, S10-4 (flicker on the Hermit's Shack shutter 2124 and the pier barrier), S10-2, S10-6.
