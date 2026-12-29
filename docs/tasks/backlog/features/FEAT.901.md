@@ -7,6 +7,8 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
+review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-29", "sha": "0ddbc381d686", "verdict": "land", "check": ["key_presses_smoke"], "source": "review agent, delta after its hold, 2026-12-29", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e"}
 ---
 
 # FEAT.901 — A combo fires as the first of its two keys is let go; a key of a combo acts alone only when pressed alone
@@ -42,3 +44,14 @@ Implemented: `KeyPresses.release()`, `_waited()`
 Validation: landing gate PASSED and 10 key tests of 10 @ 0ddbc381d6 on the rented machine; review: land
 Next action: land
 Blockers / unverified: none
+
+## Independent review 2026-12-29 · 0ddbc381d686 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- model: opus
+- day: 2026-12-29
+- sha: 0ddbc381d686
+- verdict: land
+- check: key_presses_smoke
+- source: review agent, delta after its hold, 2026-12-29
+- recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
