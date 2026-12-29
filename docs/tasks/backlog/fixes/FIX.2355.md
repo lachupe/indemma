@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+Split from MAPEDIT.1686 (its second half); the running ahead is cured there. Waits for the user: Route at most 45, at half the speed? (recommended yes). Numbers: storage/tmp/hardening/review-cam.md finding 3
