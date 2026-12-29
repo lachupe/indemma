@@ -10,7 +10,7 @@ import unittest
 from unittest import mock
 
 from bake.edges import plots_beside
-from tools.house_lab import bree, bree_crowns, checks, laid_town, part_mesh, plan, plan_audit
+from tools.house_lab import bree, bree_crowns, checks, laid_town, plan, plan_audit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CROWNS_PATH = os.path.join(ROOT, "data", "house_kit", "bree_crowns.json")
