@@ -123,3 +123,7 @@ The version that decided the levels in step 8t is not landed: it reached into th
 - source: storage/topics/bugfixing-1224b/review-independent-67.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+2026-12-29, Bugfixing: HELD OUT of the 13:00 bake; work kept on fix/1937-wall-holds-drop-1229. A trial bake showed: (1) 116587 west, the side this ticket was opened for, is not levelled (lift 4.6 before and after), cause not looked at; (2) 34378 west is levelled although a stair from 34341 climbs there, and the stair then ends under a ceiling (storage/topics/bugfixing-1224b/1228j-trial-sheet.png). 37 sides are levelled over the map, all joined to a neighbour at another height, so "no way through" cannot be the rule. Proposal: keep the bank where the room has no exit of its own over that side but a way comes in (exactly 34378 west and 113711 west). Dry count: joint-1228b-findings.md.
