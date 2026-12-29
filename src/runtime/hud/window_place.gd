@@ -6,10 +6,11 @@ const LIFT: StringName = &"hud_popup_lift"
 
 const SIZE_CLASS: StringName = &"hud_window_class"
 const MAY_FOLD: StringName = &"hud_window_may_fold"
+const PREFERRED_HEIGHT: StringName = &"hud_window_preferred_height"
 const CLASSES: Dictionary[StringName, Dictionary] = {
-	&"compact": {"least": 320.0, "preferred": 440.0, "most": 520.0, "tall": 0.78},
-	&"list": {"least": 480.0, "preferred": 880.0, "most": 1040.0, "tall": 0.92},
-	&"workspace": {"least": 720.0, "preferred": 1160.0, "most": 1360.0, "tall": 0.94},
+	&"compact": {"least": 320.0, "preferred": 440.0, "most": 520.0, "tall": 0.78, "least_tall": 240.0},
+	&"list": {"least": 480.0, "preferred": 880.0, "most": 1040.0, "tall": 0.92, "least_tall": 360.0},
+	&"workspace": {"least": 720.0, "preferred": 1160.0, "most": 1360.0, "tall": 0.94, "least_tall": 440.0},
 }
 const LEAST_ROWS: int = 6
 
@@ -69,22 +70,48 @@ static func ask_again(panel: Control) -> void:
 	if panel.has_meta(&"layout_once"):
 		(panel.get_meta(&"layout_once") as LayoutOnce).request()
 
-static func fit(panel: Control, size_class: StringName, may_fold: bool = false) -> void:
+static func fit(panel: Control, size_class: StringName, may_fold: bool = false, preferred_height: float = 0.0) -> void:
 	assert(CLASSES.has(size_class), "WindowPlace.fit(%s): no size class %s" % [panel.name, size_class])
 	panel.set_meta(SIZE_CLASS, size_class)
 	if may_fold:
 		panel.set_meta(MAY_FOLD, true)
 	else:
 		panel.remove_meta(MAY_FOLD)
+	if preferred_height > 0.0:
+		panel.set_meta(PREFERRED_HEIGHT, preferred_height)
+	else:
+		panel.remove_meta(PREFERRED_HEIGHT)
 	apply_class(panel, Vector2.ZERO)
+
+static func set_preferred_height(panel: Control, height: float) -> void:
+	if height > 0.0:
+		panel.set_meta(PREFERRED_HEIGHT, height)
+	else:
+		panel.remove_meta(PREFERRED_HEIGHT)
+
+static func class_min_height(size_class: StringName) -> float:
+	var row: Dictionary = CLASSES.get(size_class, CLASSES[&"list"])
+	return TypedRead.num(row, "least_tall", 240.0)
+
+static func class_size(size_class: StringName, available: Vector2, preferred_height: float = 0.0, may_fold: bool = false) -> Vector2:
+	var row: Dictionary = CLASSES.get(size_class, CLASSES[&"list"])
+	var preferred_w: float = TypedRead.num(row, "preferred", 880.0)
+	var least_w: float = TypedRead.num(CLASSES[&"compact"], "least", 320.0) if may_fold else TypedRead.num(row, "least", 480.0)
+	var width: float = preferred_w if available.x <= 0.0 else clampf(preferred_w, minf(least_w, available.x), available.x)
+	var least_h: float = TypedRead.num(row, "least_tall", 240.0)
+	var tall_share: float = TypedRead.num(row, "tall", 0.92)
+	var want_h: float = preferred_height if preferred_height > 0.0 else least_h
+	var max_h: float = available.y * tall_share if available.y > 0.0 else want_h
+	var height: float = want_h if available.y <= 0.0 else clampf(want_h, minf(least_h, available.y), maxf(minf(least_h, available.y), max_h))
+	return Vector2(roundf(width), roundf(minf(height, available.y) if available.y > 0.0 else height))
 
 static func apply_class(panel: Control, room_size: Vector2) -> void:
 	if not panel.has_meta(SIZE_CLASS):
 		return
 	var size_class: Dictionary = CLASSES[StringName(panel.get_meta(SIZE_CLASS))]
-	var preferred: float = float(size_class["preferred"])
-	var least: float = float(CLASSES[&"compact"]["least"]) if panel.has_meta(MAY_FOLD) else float(size_class["least"])
-	var width: float = preferred if room_size.x <= 0.0 else clampf(room_size.x, least, preferred)
+	var preferred: float = TypedRead.num(size_class, "preferred", 880.0)
+	var least: float = TypedRead.num(CLASSES[&"compact"], "least", 320.0) if panel.has_meta(MAY_FOLD) else TypedRead.num(size_class, "least", 480.0)
+	var width: float = preferred if room_size.x <= 0.0 else clampf(room_size.x, minf(least, room_size.x), preferred)
 	panel.custom_minimum_size.x = roundf(width)
 
 static func class_width(size_class: StringName, room_size: Vector2) -> float:

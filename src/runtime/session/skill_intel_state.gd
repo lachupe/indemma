@@ -147,6 +147,14 @@ func stop_hunting() -> void:
 func asking_whois() -> bool:
 	return _mode == "whois"
 
+func whois_answered() -> String:
+	return _whois_answered
+
+func whois_pending_name() -> String:
+	if not _whois_asked.is_empty():
+		return _whois_asked[-1]
+	return _whois_answered
+
 func awaiting_reply() -> bool:
 	_drop_unanswered()
 	return not _mode.is_empty()

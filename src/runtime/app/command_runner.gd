@@ -96,6 +96,8 @@ func _init(explorer_ports: Contexts) -> void:
 	add("leave", "#leave: Leave field, the text field typed into (the command line keeps its text)", func(_a: String, _c: Dictionary) -> void: leave_field(), "Windows", "Leave field")
 	add("back", "#back: Play escape: the large map, then the first-person look, then the camera", func(_a: String, _c: Dictionary) -> void: input_controller.escape(), "Windows", "Play escape")
 	add("window", "#window NAME [on|off]: opens or closes a window", window, "Windows", "Window")
+	add("whois", "#whois [NAME]: open People to look up a player, or look up NAME at once", func(args: String, _c: Dictionary) -> void:
+		whois_command(args), "Windows", "Whois")
 	add("comms", "#comms [CHANNEL|all|only CHANNEL|pin|transparent|border|title|ornament|times WHEN|settings]: bare, open or close Communications; CHANNEL (tell, group, room, tales, songs,"
 		+ " yells, prayers, watched) shows or hides its lines, all shows every channel, only CHANNEL that one alone;"
 		+ " pin [on|off] keeps it on screen; transparent, border, title or ornament [on|off] is how it looks pinned;"
@@ -963,6 +965,12 @@ func told_by(named: String) -> void:
 	engine.vars.erase(CommandEngine.TELLERS)
 	note_candidate(clean, LastTeller.Tier.TELL)
 
+func whois_command(args: String = "") -> void:
+	for feature: Node in ports.ui.features:
+		if feature is TextDialogs:
+			(feature as TextDialogs).open_whois_command(args)
+			return
+
 func close_dialog() -> bool:
 	return DialogStack.close_top(ports.ui.viewport().get_tree())
 
@@ -971,6 +979,8 @@ func leave_field() -> bool:
 	var focused: Control = ports.ui.viewport().gui_get_focus_owner()
 	if focused == null or not (focused is LineEdit or focused is TextEdit):
 		return false
+	if ports.ui.hud != null and is_instance_valid(ports.ui.hud.skill_intel) and ports.ui.hud.skill_intel.has_lookup_focus():
+		return ports.ui.hud.skill_intel.escape_lookup()
 	focused.release_focus()
 	ports.ui.viewport().gui_release_focus()
 	return true

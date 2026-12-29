@@ -5,87 +5,99 @@ signal closed
 signal command_requested(command: String)
 signal tell_requested(named: String)
 signal open_disc_requested(title: String, disc_text: String)
-signal whois_requested
 signal tab_pressed(tab: String)
+signal refresh_requested(tab: String)
+signal whois_lookup_requested(named: String)
 
 const TAB_GROUPS: Array[String] = ["who where whois", "quests achievements", "track locate scout custom"]
-const LOCATE_HINT: String = "Cast Locate life with or without a name, Locate object with one"
 const TABS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "track", "locate", "scout", "custom"]
-const TAB_LABELS: Dictionary = {
-	"track": "Track",
-	"locate": "Locate",
+const TAB_LABELS: Dictionary[String, String] = {
 	"who": "Who",
 	"where": "Where",
 	"whois": "Whois",
 	"quests": "Quests",
 	"achievements": "Achievements",
+	"track": "Track",
+	"locate": "Locate",
 	"scout": "Scout",
 	"custom": "Custom",
 }
-const TITLES: Dictionary[String, String] = {
-	"who": "Players online",
-	"where": "Players around you",
-	"whois": "About a player",
-	"quests": "Your quests",
-	"achievements": "Your achievements",
-	"track": "Tracks here",
-	"locate": "Locate by magic",
-	"scout": "Scout a direction",
-	"custom": "Lines you watch for",
+const MODULE_SPECS: Dictionary[String, Dictionary] = {
+	"people": {"title": "People", "class": &"workspace", "preferred": Vector2(1160.0, 640.0)},
+	"journal": {"title": "Journal", "class": &"list", "preferred": Vector2(880.0, 560.0)},
+	"field": {"title": "Field", "class": &"list", "preferred": Vector2(880.0, 520.0)},
 }
-const TEXT_PAGES: Dictionary[String, Dictionary] = {
-	"whois": {"button": "Whois…", "tip": "Ask MUME about a player", "empty": "Press Whois… and pick a name"},
-	"quests": {"button": "Refresh", "tip": "Ask MUME for your quests", "empty": "Press Refresh to read your quest log", "command": "quests"},
-	"achievements": {"button": "Refresh", "tip": "Ask MUME for your achievements", "empty": "Press Refresh to read what you have achieved", "command": "achievements"},
-}
-const BODY_HEIGHT: float = 170.0
-
-var title := HudStyle.label("", HudStyle.WINDOW_SIZE, &"title")
-var close_button := Button.new()
-var reset_pos_button := Button.new()
-var head_row: HBoxContainer = null
-var tabs_row := HFlowContainer.new()
-var body_holder := VBoxContainer.new()
-
-var track_page := VBoxContainer.new()
-var track_rows_box := VBoxContainer.new()
-var track_empty := HudStyle.text("No tracks read here yet — click Track room", HudStyle.SMALL_SIZE, &"text_dim")
-var track_room_button := Button.new()
-var pursue_button := Button.new()
-
-var locate_page := VBoxContainer.new()
-var locate_rows_box := VBoxContainer.new()
-var locate_empty := HudStyle.text(LOCATE_HINT, HudStyle.SMALL_SIZE, &"text_dim")
-var locate_name := LineEdit.new()
-var locate_object_button := Button.new()
-var locate_life_button := Button.new()
-var open_disc_button := Button.new()
-var copy_locate_button := Button.new()
-
-var scout_page := VBoxContainer.new()
-var scout_view := RichTextLabel.new()
-var scout_buttons: Dictionary[String, Button] = {}
-
-var people_pages: Dictionary[String, PeoplePage] = {
-	PlayerList.WHO: PeoplePage.new(PlayerList.WHO, "Who", "List the players online"),
-	PlayerList.WHERE: PeoplePage.new(PlayerList.WHERE, "Where", "List the players in your zone or group"),
+const REFRESH_TIPS: Dictionary[String, String] = {
+	"who": "Refresh online players",
+	"where": "Refresh nearby players",
+	"whois": "Refresh player details",
+	"quests": "Refresh quests",
+	"achievements": "Refresh achievements",
+	"track": "Rebuild local tracks view",
+	"locate": "Rebuild local locate view",
+	"scout": "Rebuild local scout view",
+	"custom": "Rebuild local custom feed",
 }
 
-var text_pages: Dictionary[String, VBoxContainer] = {}
-var text_views: Dictionary[String, RichTextLabel] = {}
-var ask_buttons: Dictionary[String, Button] = {}
+var shell := WindowShell.new()
+var people_page := PeoplePage.new()
+var journal_page := JournalPage.new()
+var field_page := FieldPage.new()
 
-var custom_page := VBoxContainer.new()
-var custom_input := LineEdit.new()
-var custom_clear_button := Button.new()
-var custom_view := RichTextLabel.new()
+var title: Label:
+	get:
+		return shell.title_label
+var close_button: Button:
+	get:
+		return shell.close_button
+var reset_pos_button: Button:
+	get:
+		return shell.reset_position_button
+var refresh_button: Button:
+	get:
+		return shell.refresh_button
 
-var tab_buttons: Dictionary = {}
+# Field convenience accessors for callers and smoke tests
+var track_room_button: Button:
+	get:
+		return field_page.track_room_button
+var pursue_button: Button:
+	get:
+		return field_page.pursue_button
+var locate_name: LineEdit:
+	get:
+		return field_page.locate_name
+var locate_life_button: Button:
+	get:
+		return field_page.locate_life_button
+var locate_object_button: Button:
+	get:
+		return field_page.locate_object_button
+var open_disc_button: Button:
+	get:
+		return field_page.open_disc_button
+var scout_buttons: Dictionary[String, Button]:
+	get:
+		return field_page.scout_buttons
+var scout_view: RichTextLabel:
+	get:
+		return field_page.scout_view
+var custom_input: LineEdit:
+	get:
+		return field_page.custom_input
+var custom_view: RichTextLabel:
+	get:
+		return field_page.custom_view
+
 var state: SkillIntelState = null
 var track_state: TrackState = null
 var active_tab: String = "track"
+var active_module: String = ""
 var wanted: bool = false
 var covered: bool = false
+
+var _prior_focus: WeakRef = null
+var _state_signals_connected: bool = false
 
 func _init() -> void:
 	name = "SkillIntelWindow"
@@ -93,337 +105,136 @@ func _init() -> void:
 	set_meta(WindowFrame.ABOVE_BARS, true)
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
-	WindowPlace.fit(self, &"list", true)
+	WindowPlace.fit(self, &"list", true, 520.0)
 	HudStyle.on_theme(self, repaint)
 
-	var frame := VBoxContainer.new()
-	frame.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	add_child(frame)
+	add_child(shell)
+	add_child(people_page)
+	add_child(journal_page)
+	add_child(field_page)
 
-	HudStyle.window_button(reset_pos_button, "↺")
-	reset_pos_button.tooltip_text = "Put the window back in its own place and size"
-	reset_pos_button.custom_minimum_size.x = HudStyle.HIT
-	reset_pos_button.visible = false
-	reset_pos_button.pressed.connect(reset_position)
+	shell.close_requested.connect(close)
+	shell.reset_position_requested.connect(reset_position)
+	shell.tab_selected.connect(press_tab)
+	shell.refresh_requested.connect(_on_shell_refresh)
 
-	close_button.name = "Close"
-	close_button.tooltip_text = "Close window"
-	head_row = HudStyle.window_head(title, close, [reset_pos_button], close_button)
-	head_row.tooltip_text = "Drag to move · double-click to reset position"
-	frame.add_child(head_row)
+	people_page.whois_requested.connect(_on_people_whois_requested)
+	people_page.tell_requested.connect(func(named: String) -> void: tell_requested.emit(named))
+	people_page.escape_requested.connect(escape_lookup)
+	people_page.status_changed.connect(_sync_shell_status)
 
-	tabs_row.name = "SkillTabs"
-	tabs_row.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
-	tabs_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
-	frame.add_child(tabs_row)
-	for group: String in TAB_GROUPS:
-		for tab: String in group.split(" "):
-			var btn := Button.new()
-			HudStyle.window_button(btn, str(TAB_LABELS.get(tab, tab.capitalize())))
-			btn.name = "Tab_" + tab.capitalize()
-			btn.toggle_mode = true
-			btn.pressed.connect(press_tab.bind(tab))
-			tabs_row.add_child(btn)
-			tab_buttons[tab] = btn
+	journal_page.status_changed.connect(_sync_shell_status)
 
-	body_holder.name = "TabBody"
-	body_holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body_holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	HudStyle.shrinkable(body_holder, BODY_HEIGHT)
-	frame.add_child(body_holder)
+	field_page.command_requested.connect(_emit_cmd)
+	field_page.track_target_requested.connect(_track_keyword)
+	field_page.open_disc_requested.connect(func(disc_title: String, disc_text: String) -> void:
+		open_disc_requested.emit(disc_title, disc_text))
+	field_page.status_changed.connect(_sync_shell_status)
 
-	_build_track_page()
-	_build_locate_page()
-	_build_people_pages()
-	_build_scout_page()
-	_build_text_pages()
-	_build_custom_page()
-
-	repaint()
 	show_tab("track")
+	repaint()
 
-func _build_track_page() -> void:
-	track_page.name = "TrackPage"
-	track_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	track_page.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	body_holder.add_child(track_page)
-
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(220.0, 96.0)
-	track_page.add_child(scroll)
-
-	track_rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	track_rows_box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	scroll.add_child(track_rows_box)
-
-	track_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	track_rows_box.add_child(track_empty)
-
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	track_page.add_child(actions)
-
-	HudStyle.window_button(track_room_button, "Track room", &"primary")
-	track_room_button.tooltip_text = "Inspect all tracks in this room"
-	track_room_button.pressed.connect(func() -> void: command_requested.emit("track"))
-	actions.add_child(track_room_button)
-
-	HudStyle.window_button(pursue_button, "Pursue")
-	pursue_button.disabled = true
-	pursue_button.tooltip_text = "Pick a target track first to begin hunting"
-	pursue_button.pressed.connect(func() -> void: command_requested.emit("pursue"))
-	actions.add_child(pursue_button)
-
-func _build_locate_page() -> void:
-	locate_page.name = "LocatePage"
-	locate_page.visible = false
-	locate_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	locate_page.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	body_holder.add_child(locate_page)
-
-	locate_name.placeholder_text = "Player or object name…"
-	locate_name.text_changed.connect(func(_value: String) -> void: _sync_locate())
-	locate_page.add_child(locate_name)
-
-	var tools := HFlowContainer.new()
-	tools.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
-	tools.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
-	locate_page.add_child(tools)
-
-	HudStyle.window_button(locate_life_button, "Locate life", &"primary")
-	locate_life_button.tooltip_text = "Cast locate life, optionally with a name"
-	locate_life_button.pressed.connect(_locate.bind(true))
-	tools.add_child(locate_life_button)
-
-	HudStyle.window_button(locate_object_button, "Locate object")
-	locate_object_button.tooltip_text = "Cast locate on the named object"
-	locate_object_button.disabled = true
-	locate_object_button.pressed.connect(_locate.bind(false))
-	tools.add_child(locate_object_button)
-
-	HudStyle.window_button(open_disc_button, "Open the map")
-	open_disc_button.disabled = true
-	open_disc_button.visible = false
-	open_disc_button.tooltip_text = "Locate object gives a map"
-	open_disc_button.pressed.connect(func() -> void:
-		if state != null and not state.locate_disc.is_empty():
-			open_disc_requested.emit("Locate Vision", state.locate_disc))
-	tools.add_child(open_disc_button)
-
-	HudStyle.window_button(copy_locate_button, "Copy all")
-	copy_locate_button.disabled = true
-	copy_locate_button.visible = false
-	copy_locate_button.tooltip_text = "No locate results yet"
-	copy_locate_button.pressed.connect(_copy_locate_all)
-	tools.add_child(copy_locate_button)
-
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.custom_minimum_size = Vector2(220.0, 96.0)
-	locate_page.add_child(scroll)
-
-	locate_rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	locate_rows_box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	scroll.add_child(locate_rows_box)
-
-	locate_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	locate_rows_box.add_child(locate_empty)
-
-func _sync_locate() -> void:
-	var asking: bool = state != null and state.asking("locate")
-	HudStyle.pending(locate_life_button, asking)
-	HudStyle.pending(locate_object_button, asking)
-	if not asking:
-		locate_object_button.disabled = locate_name.text.strip_edges().is_empty()
-	locate_empty.text = PeoplePage.ASKING if asking else LOCATE_HINT
-
-func _locate(life: bool) -> void:
-	var target: String = locate_name.text.strip_edges()
-	if not life and target.is_empty():
-		return
-	var cast: String = "cast 'locate life'" if life else "cast 'locate'"
-	command_requested.emit(cast if target.is_empty() else cast + " " + target)
-
-func _build_people_pages() -> void:
-	for source: String in people_pages:
-		var page: PeoplePage = people_pages[source]
-		page.command_requested.connect(_emit_cmd)
-		page.tell_requested.connect(func(named: String) -> void: tell_requested.emit(named))
-		body_holder.add_child(page)
-
-func _build_scout_page() -> void:
-	scout_page.name = "ScoutPage"
-	scout_page.visible = false
-	scout_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scout_page.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	body_holder.add_child(scout_page)
-
-	var tools := HFlowContainer.new()
-	tools.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
-	tools.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
-	scout_page.add_child(tools)
-
-	for dir: String in SkillIntelState.DIRECTIONS:
-		var btn := Button.new()
-		HudStyle.window_button(btn, dir.capitalize())
-		btn.tooltip_text = "Scout " + dir
-		btn.pressed.connect(_emit_cmd.bind("scout " + dir))
-		scout_buttons[dir] = btn
-		tools.add_child(btn)
-
-	_setup_rich_view(scout_view, "ScoutOutput")
-	scout_page.add_child(scout_view)
-
-func _build_text_pages() -> void:
-	for tab: String in TEXT_PAGES:
-		var spec := TEXT_PAGES[tab]
-		var page := VBoxContainer.new()
-		page.name = tab.capitalize() + "Page"
-		page.visible = false
-		page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		page.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-		body_holder.add_child(page)
-		var tools := HBoxContainer.new()
-		tools.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-		page.add_child(tools)
-		var ask := Button.new()
-		HudStyle.window_button(ask, str(spec["button"]), &"primary")
-		ask.name = "Ask"
-		ask.tooltip_text = str(spec["tip"])
-		if spec.has("command"):
-			ask.pressed.connect(_emit_cmd.bind(str(spec["command"])))
-		else:
-			ask.pressed.connect(whois_requested.emit)
-		tools.add_child(ask)
-		ask_buttons[tab] = ask
-		var view := RichTextLabel.new()
-		_setup_rich_view(view, tab.capitalize() + "Output")
-		page.add_child(view)
-		text_pages[tab] = page
-		text_views[tab] = view
-		view.text = str(spec["empty"])
-
-func _build_custom_page() -> void:
-	custom_page.name = "CustomPage"
-	custom_page.visible = false
-	custom_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	custom_page.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	body_holder.add_child(custom_page)
-
-	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	custom_page.add_child(tools)
-
-	custom_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	custom_input.placeholder_text = "Match text…"
-	custom_input.text_changed.connect(func(pattern: String) -> void:
-		if state != null:
-			state.set_custom_pattern(pattern))
-	tools.add_child(custom_input)
-
-	HudStyle.window_button(custom_clear_button, "Clear")
-	custom_clear_button.tooltip_text = "Clear captured custom lines"
-	custom_clear_button.pressed.connect(func() -> void:
-		if state != null:
-			state.custom_feed.clear()
-			_rebuild_custom())
-	tools.add_child(custom_clear_button)
-
-	_setup_rich_view(custom_view, "CustomOutput")
-	custom_page.add_child(custom_view)
-
-func _setup_rich_view(view: RichTextLabel, node_name: String) -> void:
-	view.name = node_name
-	view.bbcode_enabled = true
-	view.selection_enabled = true
-	view.scroll_active = true
-	view.fit_content = false
-	view.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	view.custom_minimum_size = Vector2(220.0, 96.0)
-	view.add_theme_font_size_override("normal_font_size", HudStyle.SMALL_SIZE)
-	view.add_theme_font_override("normal_font", ShippedFonts.BOOK)
+func _exit_tree() -> void:
+	_prior_focus = null
+	state = null
+	track_state = null
 
 func bind(source: SkillIntelState) -> void:
 	state = source
+	field_page.state = source
 	if state == null:
 		return
-	state.track_room_updated.connect(func(_tracks: Array[Dictionary], _raw: PackedStringArray) -> void:
-		_rebuild_tracks())
-	state.hunting_changed.connect(func(_active: bool, _info: Dictionary) -> void:
-		_sync_pursue())
-	state.locate_updated.connect(func(_rows: Array[Dictionary], _disc: String) -> void:
-		_rebuild_locate())
-	state.scout_updated.connect(func(_dir: String, _lines: PackedStringArray) -> void:
-		_rebuild_scout())
-	state.people_read.connect(func(list: PlayerList, source: String) -> void:
-		people_pages[source].show_people(list))
-	state.whois_read.connect(func(_lines: PackedStringArray) -> void: _show_whois())
-	state.whois_card_read.connect(func(_card: WhoisCard) -> void: _show_whois())
-	state.quests_read.connect(func(_lines: PackedStringArray) -> void:
-		_rebuild_text("quests"))
-	state.achievements_read.connect(func(_lines: PackedStringArray) -> void:
-		_rebuild_text("achievements"))
-	state.custom_line_added.connect(func(_entry: Dictionary) -> void:
-		_rebuild_custom())
-	state.cleared.connect(refresh_all)
-	state.asking_changed.connect(_sync_asking)
+	if not _state_signals_connected:
+		_state_signals_connected = true
+		state.track_room_updated.connect(_on_track_room_updated)
+		state.hunting_changed.connect(_on_hunting_changed)
+		state.locate_updated.connect(_on_locate_updated)
+		state.scout_updated.connect(_on_scout_updated)
+		state.people_read.connect(_on_people_read)
+		state.whois_read.connect(_on_whois_read)
+		state.whois_card_read.connect(_on_whois_card_read)
+		state.quests_read.connect(_on_quests_read)
+		state.achievements_read.connect(_on_achievements_read)
+		state.custom_line_added.connect(_on_custom_line_added)
+		state.cleared.connect(_on_state_cleared)
+		state.asking_changed.connect(_sync_asking)
 	refresh_all()
 
 func bind_track(source: TrackState) -> void:
 	if track_state != null and track_state.changed.is_connected(_refresh_track):
 		track_state.changed.disconnect(_refresh_track)
 	track_state = source
+	field_page.track_state = source
 	if track_state != null:
 		track_state.changed.connect(_refresh_track)
 	_refresh_track()
 
-func _refresh_track() -> void:
-	_rebuild_tracks()
-	_sync_pursue()
+func set_own_name(provider: Callable) -> void:
+	people_page.own_name = provider
 
-func open(tab: String = "") -> void:
-	var beside_list: bool = state != null and state.asking_whois() and people_pages.has(active_tab)
+func open(tab: String = "", focus_lookup: bool = false) -> void:
+	var beside_list: bool = state != null and state.asking_whois() and active_tab in [PlayerList.WHO, PlayerList.WHERE] and tab == "whois" and not focus_lookup
 	if tab in TABS and not beside_list:
 		show_tab(tab)
+	if focus_lookup:
+		_capture_prior_focus()
 	wanted = true
 	visible = not covered
 	refresh_all()
+	if focus_lookup and active_module == "people" and visible:
+		_focus_people_input()
+
+func open_whois_lookup(prefill: String = "", submit: bool = false) -> void:
+	_capture_prior_focus()
+	show_tab("whois")
+	wanted = true
+	visible = not covered
+	refresh_all()
+	if not prefill.strip_edges().is_empty():
+		people_page.prefill_search(prefill)
+		if submit:
+			people_page.request_whois_for(prefill, false)
+	if visible:
+		_focus_people_input()
 
 func close() -> void:
+	var had_focus: bool = has_lookup_focus()
 	wanted = false
 	visible = false
+	if had_focus:
+		_restore_prior_focus()
+	else:
+		_prior_focus = null
 	closed.emit()
 
+func escape_lookup() -> bool:
+	if not wanted and not visible:
+		return false
+	close()
+	return true
+
+func has_lookup_focus() -> bool:
+	return visible and active_module == "people" and people_page.search_input.has_focus()
+
 func press_tab(tab: String) -> void:
+	if tab not in TABS:
+		return
 	show_tab(tab)
+	if tab == "whois" and visible:
+		_capture_prior_focus()
+		_focus_people_input()
 	tab_pressed.emit(tab)
 
 func answered(tab: String) -> bool:
 	if state == null:
 		return true
-	if people_pages.has(tab):
+	if tab in [PlayerList.WHO, PlayerList.WHERE]:
 		return state.people.has(tab)
-	return not text_pages.has(tab) or tab == "whois" or not _lines_of(tab).is_empty()
-
-func _sync_asking() -> void:
-	if state == null:
-		return
-	for source: String in people_pages:
-		people_pages[source].set_asking(state.asking(source))
-	for tab: String in ask_buttons:
-		HudStyle.pending(ask_buttons[tab], state.asking(tab))
-		if _lines_of(tab).is_empty():
-			_rebuild_text(tab)
-	HudStyle.pending(track_room_button, state.asking("track"))
-	for direction: String in scout_buttons:
-		HudStyle.pending(scout_buttons[direction], state.asking("scout"))
-	_sync_locate()
-	_rebuild_scout()
+	if tab == "quests":
+		return not state.quests_lines.is_empty()
+	if tab == "achievements":
+		return not state.achievements_lines.is_empty()
+	return true
 
 static func group_of(tab: String) -> PackedStringArray:
 	for group: String in TAB_GROUPS:
@@ -432,35 +243,124 @@ static func group_of(tab: String) -> PackedStringArray:
 			return tabs
 	return PackedStringArray()
 
+static func module_of(tab: String) -> String:
+	if tab in [PlayerList.WHO, PlayerList.WHERE, "whois"]:
+		return "people"
+	if tab in ["quests", "achievements"]:
+		return "journal"
+	return "field"
+
+func preferred_size() -> Vector2:
+	var spec: Dictionary = MODULE_SPECS.get(active_module, MODULE_SPECS["field"])
+	var pref: Variant = spec.get("preferred", Vector2(880.0, 520.0))
+	return pref as Vector2 if pref is Vector2 else Vector2(880.0, 520.0)
+
+func size_class_now() -> StringName:
+	var spec: Dictionary = MODULE_SPECS.get(active_module, MODULE_SPECS["field"])
+	var cls: Variant = spec.get("class", &"list")
+	return cls as StringName if cls is StringName else &"list"
+
 func show_tab(tab: String) -> void:
-	if not tab in TABS:
+	if tab not in TABS:
 		return
 	active_tab = tab
-	title.text = TITLES[tab]
-	for key: String in TABS:
-		var btn: Button = tab_buttons.get(key)
-		if btn != null:
-			btn.set_pressed_no_signal(key == tab)
-			btn.visible = key in group_of(tab)
-	track_page.visible = tab == "track"
-	locate_page.visible = tab == "locate"
-	for source: String in people_pages:
-		people_pages[source].visible = tab == source
-	scout_page.visible = tab == "scout"
-	for key: String in text_pages:
-		text_pages[key].visible = tab == key
-	custom_page.visible = tab == "custom"
+	var next_module: String = module_of(tab)
+	var module_changed: bool = next_module != active_module
+	active_module = next_module
+	var spec: Dictionary = MODULE_SPECS[active_module]
+	var cls: StringName = spec["class"] as StringName
+	var pref: Vector2 = spec["preferred"] as Vector2
+	shell.configure(TypedRead.text(spec, "title"), cls, true)
+	WindowPlace.fit(self, cls, true, pref.y)
+
+	var tabs_spec: Array[Dictionary] = []
+	for key: String in group_of(tab):
+		tabs_spec.append({"id": key, "label": TAB_LABELS.get(key, key.capitalize())})
+	shell.set_tabs(tabs_spec, tab)
+
+	match active_module:
+		"people":
+			if module_changed:
+				people_page.mount(shell)
+			people_page.set_tab(tab)
+		"journal":
+			if module_changed:
+				journal_page.mount(shell)
+			journal_page.set_tab(tab)
+		_:
+			field_page.set_tab(tab, shell)
+
+	_sync_refresh_button()
+	_sync_shell_status()
+	if size.x > 0.0:
+		shell.fit_width(size.x)
+
+func set_blocked_status(reason: String) -> void:
+	match active_module:
+		"people":
+			people_page.set_blocked_reason(reason)
+		"journal":
+			journal_page.set_blocked_reason(reason)
+		_:
+			field_page.set_blocked_reason(reason)
+	_sync_refresh_button()
+	_sync_shell_status()
 
 func refresh_all() -> void:
-	_rebuild_tracks()
-	_sync_pursue()
-	_rebuild_locate()
-	_rebuild_people()
-	_rebuild_scout()
-	_rebuild_text("quests")
-	_rebuild_text("achievements")
-	_rebuild_custom()
+	if state != null:
+		people_page.set_roster(PlayerList.WHO, state.people.get(PlayerList.WHO))
+		people_page.set_roster(PlayerList.WHERE, state.people.get(PlayerList.WHERE))
+		people_page.show_whois(state.whois_lines, state.whois_card, state.whois_answered())
+		journal_page.set_lines("quests", state.quests_lines)
+		journal_page.set_lines("achievements", state.achievements_lines)
+	field_page.rebuild_local()
 	_sync_asking()
+	_sync_shell_status()
+
+static func anchored_rect(area: Rect2, wanted: Vector2, margin: float, other: Rect2 = Rect2()) -> Rect2:
+	if not area.has_area():
+		return Rect2(area.position.round(), wanted.round())
+	var target_size := Vector2(minf(wanted.x, area.size.x), minf(wanted.y, area.size.y)).round()
+	var base := Rect2((area.end - target_size).round(), target_size)
+	if not other.has_area() or not other.intersects(base):
+		return base
+
+	# Choose the largest usable non-overlapping rectangle left of, above, or right of `other`.
+	var candidates: Array[Dictionary] = []
+	var left_w: float = other.position.x - margin - area.position.x
+	if left_w > 0.0:
+		var cw: float = minf(wanted.x, left_w)
+		var ch: float = minf(wanted.y, area.size.y)
+		var rect := Rect2(Vector2(other.position.x - margin - cw, area.end.y - ch).round(), Vector2(cw, ch).round())
+		candidates.append({"rect": rect, "usable": cw >= WindowPlace.CORNER_LEAST.x and ch >= WindowPlace.CORNER_LEAST.y, "rank": 0})
+	var above_h: float = other.position.y - margin - area.position.y
+	if above_h > 0.0:
+		var cw: float = minf(wanted.x, area.size.x)
+		var ch: float = minf(wanted.y, above_h)
+		var rect := Rect2(Vector2(area.end.x - cw, other.position.y - margin - ch).round(), Vector2(cw, ch).round())
+		candidates.append({"rect": rect, "usable": cw >= WindowPlace.CORNER_LEAST.x and ch >= WindowPlace.CORNER_LEAST.y, "rank": 1})
+	var right_w: float = area.end.x - (other.end.x + margin)
+	if right_w > 0.0:
+		var cw: float = minf(wanted.x, right_w)
+		var ch: float = minf(wanted.y, area.size.y)
+		var rect := Rect2(Vector2(area.end.x - cw, area.end.y - ch).round(), Vector2(cw, ch).round())
+		candidates.append({"rect": rect, "usable": cw >= WindowPlace.CORNER_LEAST.x and ch >= WindowPlace.CORNER_LEAST.y, "rank": 2})
+
+	if candidates.is_empty():
+		return base
+
+	var best: Dictionary = {}
+	var best_usable: bool = false
+	var best_area: float = -1.0
+	for cand: Dictionary in candidates:
+		var rect: Rect2 = cand["rect"] as Rect2
+		var usable: bool = TypedRead.flag(cand, "usable")
+		var r_area: float = rect.size.x * rect.size.y
+		if best.is_empty() or (usable and not best_usable) or (usable == best_usable and r_area > best_area + 1.0):
+			best = cand
+			best_usable = usable
+			best_area = r_area
+	return best["rect"] as Rect2
 
 static func default_rect(corner: Rect2, min_left: float, top_limit: float, margin: float, other: Rect2 = Rect2()) -> Rect2:
 	if other.has_area() and other.intersects(corner):
@@ -495,146 +395,111 @@ func is_open() -> bool:
 	return wanted
 
 func place_at_default(target: Rect2) -> void:
-	var room: Vector2 = WindowFrame.rect_of(self).size if WindowFrame.kept(self) else target.size
-	WindowPlace.apply_class(self, room)
-	var fit_size: Vector2 = WindowPlace.fit_content(self, room.y)
-	var tall: float = clampf(fit_size.y, minf(WindowPlace.CORNER_LEAST.y, target.size.y), target.size.y)
-	var minimum: Vector2 = get_combined_minimum_size()
-	size = Vector2(maxf(target.size.x, minimum.x), maxf(tall, minimum.y)).round()
-	position = Vector2(maxf(target.end.x - size.x, 0.0), target.end.y - size.y).round()
-	WindowFrame.settle(self, func() -> void:
-		var board: Hud = WindowPlace.hud_of(self)
-		if board != null:
-			board.queue_layout())
-	reset_pos_button.visible = WindowFrame.kept(self)
+	HudStyle.window_type(self)
+	if WindowFrame.kept(self):
+		var kept_rect: Rect2 = WindowFrame.rect_of(self)
+		custom_minimum_size.x = minf(WindowPlace.CORNER_LEAST.x, kept_rect.size.x)
+		shell.fit_width(kept_rect.size.x)
+		WindowFrame.settle(self, _queue_hud_layout)
+		shell.fit_width(size.x)
+		shell.set_reset_visible(WindowFrame.kept(self))
+		return
+	var cls: StringName = size_class_now()
+	var pref: Vector2 = preferred_size()
+	var desired: Vector2 = WindowPlace.class_size(cls, target.size, pref.y, true)
+	var final_w: float = minf(desired.x, target.size.x)
+	var final_h: float = minf(desired.y, target.size.y)
+	custom_minimum_size.x = minf(WindowPlace.CORNER_LEAST.x, final_w)
+	shell.fit_width(final_w)
+	size = Vector2(final_w, final_h).round()
+	position = Vector2(maxf(target.end.x - size.x, target.position.x), maxf(target.end.y - size.y, target.position.y)).round()
+	WindowFrame.adopt(self, _queue_hud_layout)
+	shell.set_reset_visible(WindowFrame.kept(self))
 
 func reset_position() -> void:
 	WindowFrame.forget(self)
+	shell.set_reset_visible(WindowFrame.kept(self))
 
-func _rebuild_tracks() -> void:
-	for child: Node in track_rows_box.get_children():
-		if child == track_empty:
-			continue
-		track_rows_box.remove_child(child)
-		child.queue_free()
-	if track_state != null and (track_state.received_any or (not track_state.current_room.is_empty() and track_state.room_tracks_room == track_state.current_room)):
-		var here_tracks: Array[Dictionary] = track_state.room_tracks if track_state.room_tracks_room == track_state.current_room else ([] as Array[Dictionary])
-		track_empty.visible = here_tracks.is_empty()
-		for row: Dictionary in here_tracks:
-			var line := HBoxContainer.new()
-			line.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-			var who: String = str(row.get("who", ""))
-			var dir: String = str(row.get("dir", ""))
-			var is_from: bool = bool(row.get("from", false))
-			var bloody: bool = bool(row.get("bloody", false))
-			var qual: String = str(row.get("quality", ""))
-			var age: String = str(row.get("age", ""))
-			var count: int = int(row.get("count", 0))
-			var parts: PackedStringArray = []
-			if bloody:
-				parts.append("[bloody]")
-			if count > 0:
-				parts.append("%d×" % count)
-			parts.append(who + (" (enemy)" if bool(row.get("enemy", false)) else ""))
-			if not qual.is_empty():
-				parts.append(qual)
-			if not dir.is_empty():
-				parts.append(("← %s" if is_from else "→ %s") % dir)
-			if not age.is_empty():
-				parts.append("(%s)" % age)
-			var lbl := HudStyle.text(" ".join(parts), HudStyle.SMALL_SIZE, &"danger" if bloody else &"title")
-			lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			HudStyle.cut_with_dots(lbl)
-			line.add_child(lbl)
-			var kw: String = _track_keyword_for(who)
-			var btn := Button.new()
-			HudStyle.window_button(btn, "Track")
-			btn.disabled = kw.is_empty()
-			btn.tooltip_text = "No trackable keyword" if kw.is_empty() else "Track " + kw
-			btn.pressed.connect(_track_keyword.bind(kw))
-			line.add_child(btn)
-			track_rows_box.add_child(line)
+func repaint() -> void:
+	shell.repaint()
+	people_page.repaint()
+	journal_page.repaint()
+	field_page.repaint()
+
+func _queue_hud_layout() -> void:
+	var board: Hud = WindowPlace.hud_of(self)
+	if board != null:
+		board.queue_layout()
+
+func _capture_prior_focus() -> void:
+	if not is_inside_tree():
 		return
-	var rows: Array[Dictionary] = state.room_tracks if state != null else []
-	track_empty.visible = rows.is_empty()
-	for row: Dictionary in rows:
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-		var summary_parts: PackedStringArray = []
-		if bool(row.get("smell", false)):
-			summary_parts.append("[smell]")
-		summary_parts.append("%s → %s" % [str(row.get("target", "")), str(row.get("direction", ""))])
-		var fresh: String = str(row.get("freshness", ""))
-		if not fresh.is_empty():
-			summary_parts.append("(%s)" % fresh)
-		var lbl := HudStyle.text(" ".join(summary_parts), HudStyle.SMALL_SIZE, &"title")
-		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		HudStyle.cut_with_dots(lbl)
-		line.add_child(lbl)
-		var kw: String = str(row.get("keyword", ""))
-		var btn := Button.new()
-		HudStyle.window_button(btn, "Track")
-		btn.disabled = kw.is_empty()
-		btn.tooltip_text = "No trackable keyword" if kw.is_empty() else "Track " + kw
-		btn.pressed.connect(_track_keyword.bind(kw))
-		line.add_child(btn)
-		track_rows_box.add_child(line)
+	var owner: Control = get_viewport().gui_get_focus_owner()
+	if owner != null and owner != people_page.search_input and not is_ancestor_of(owner):
+		_prior_focus = weakref(owner)
 
-static func _track_keyword_for(who: String) -> String:
-	var cleaned: String = who.strip_edges().trim_prefix("*").trim_suffix("*").strip_edges()
-	if cleaned.is_empty():
-		return ""
-	var parts: PackedStringArray = cleaned.split(" ", false)
-	return SubjectVerbs.track_target(parts[-1]) if not parts.is_empty() else ""
+func _restore_prior_focus() -> void:
+	if _prior_focus == null:
+		return
+	var prior: Control = _prior_focus.get_ref() as Control
+	_prior_focus = null
+	if prior != null and is_instance_valid(prior) and prior.is_inside_tree() and prior.is_visible_in_tree() and prior.focus_mode != Control.FOCUS_NONE:
+		prior.grab_focus()
 
-func _sync_pursue() -> void:
-	var active: bool = track_state.tracking if track_state != null and track_state.received_any else (state != null and bool(state.hunting.get("active", false)))
-	pursue_button.disabled = not active
-	pursue_button.tooltip_text = "Follow active trail toward target" if active else "Pick a target track first to begin hunting"
+func _focus_people_input() -> void:
+	if is_inside_tree():
+		shell.focus_primary()
+	else:
+		shell.focus_primary.call_deferred()
 
-func _rebuild_locate() -> void:
-	for child: Node in locate_rows_box.get_children():
-		if child == locate_empty:
-			continue
-		locate_rows_box.remove_child(child)
-		child.queue_free()
-	var rows: Array[Dictionary] = state.locate_rows if state != null else []
-	var has_disc: bool = state != null and not state.locate_disc.is_empty()
-	open_disc_button.disabled = not has_disc
-	open_disc_button.visible = has_disc
-	open_disc_button.tooltip_text = "Show the map the last Locate object gave" if has_disc else "Locate object gives a map"
-	copy_locate_button.disabled = rows.is_empty() and not has_disc
-	copy_locate_button.visible = not copy_locate_button.disabled
-	copy_locate_button.tooltip_text = "Copy all locate rows to clipboard" if not copy_locate_button.disabled else "No locate results yet"
-	locate_empty.visible = rows.is_empty() and not has_disc
-	for row: Dictionary in rows:
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-		var name_text: String = str(row.get("name", ""))
-		var loc_text: String = str(row.get("location", ""))
-		var kw: String = str(row.get("keyword", ""))
-		var lbl := HudStyle.text("%s — %s" % [name_text, loc_text], HudStyle.SMALL_SIZE, &"title")
-		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		HudStyle.cut_with_dots(lbl)
-		line.add_child(lbl)
-		for spec: Array in [
-			["Scry", "cast 'scry' " + kw, "Scry " + kw],
-			["Watch", "watch " + kw, "Watch " + kw],
-			["Path", "#path " + loc_text, "Highlight path hint for " + loc_text],
-		]:
-			var act := Button.new()
-			HudStyle.window_button(act, str(spec[0]))
-			act.tooltip_text = str(spec[2])
-			var cmd: String = str(spec[1])
-			act.pressed.connect(_emit_cmd.bind(cmd))
-			line.add_child(act)
-		var copy_row := Button.new()
-		HudStyle.window_button(copy_row, "Copy")
-		copy_row.tooltip_text = "Copy locate line"
-		var raw_line: String = str(row.get("raw", ""))
-		copy_row.pressed.connect(_copy_text.bind(raw_line))
-		line.add_child(copy_row)
-		locate_rows_box.add_child(line)
+func _sync_asking() -> void:
+	if state == null:
+		return
+	people_page.set_asking(PlayerList.WHO, state.asking(PlayerList.WHO))
+	people_page.set_asking(PlayerList.WHERE, state.asking(PlayerList.WHERE))
+	people_page.set_asking("whois", state.asking("whois"))
+	journal_page.set_asking("quests", state.asking("quests"))
+	journal_page.set_asking("achievements", state.asking("achievements"))
+	field_page.sync_asking()
+	_sync_refresh_button()
+	_sync_shell_status()
+
+func _sync_refresh_button() -> void:
+	var tip: String = REFRESH_TIPS.get(active_tab, "Refresh")
+	var pending: bool = false
+	if state != null:
+		if active_tab == "whois":
+			pending = state.asking("whois") or state.asking(PlayerList.WHO)
+		elif active_tab in [PlayerList.WHO, PlayerList.WHERE, "quests", "achievements"]:
+			pending = state.asking(active_tab)
+	shell.set_refresh_state(tip, true, pending, true)
+
+func _sync_shell_status() -> void:
+	match active_module:
+		"people":
+			shell.set_status(people_page.status_text())
+		"journal":
+			shell.set_status(journal_page.status_text())
+		_:
+			shell.set_status(field_page.status_text())
+
+func _on_shell_refresh() -> void:
+	if active_module == "field":
+		# Field header refresh only rebuilds local state; never auto-casts, scouts, or stops tracking.
+		field_page.rebuild_local()
+		_sync_shell_status()
+		return
+	if active_tab == "whois":
+		var target: String = people_page.current_whois_target()
+		if not target.is_empty():
+			people_page.request_whois_for(target, true)
+			return
+		refresh_requested.emit(PlayerList.WHO)
+		return
+	refresh_requested.emit(active_tab)
+
+func _on_people_whois_requested(named: String) -> void:
+	whois_lookup_requested.emit(named)
 
 func _emit_cmd(cmd: String) -> void:
 	command_requested.emit(cmd)
@@ -643,85 +508,45 @@ func _track_keyword(kw: String) -> void:
 	command_requested.emit("track " + kw)
 	close()
 
-func _copy_text(words: String) -> void:
-	if ConsolePanel.has_clipboard():
-		DisplayServer.clipboard_set(words)
+func _refresh_track() -> void:
+	field_page.rebuild_tracks()
+	field_page.sync_pursue()
 
-func _rebuild_people() -> void:
-	if state == null:
-		return
-	for source: String in people_pages:
-		people_pages[source].show_people(state.people.get(source))
-	_show_whois()
+func _on_track_room_updated(_tracks: Array[Dictionary], _raw: PackedStringArray) -> void:
+	field_page.rebuild_tracks()
 
-func _show_whois() -> void:
-	if state == null:
-		return
-	for source: String in people_pages:
-		people_pages[source].show_whois(state.whois_lines, state.whois_card)
-	_rebuild_text("whois")
-	if state.whois_card != null:
-		text_views["whois"].text = PeoplePage.whois_text(state.whois_lines, state.whois_card, text_views["whois"])
+func _on_hunting_changed(_active: bool, _info: Dictionary) -> void:
+	field_page.sync_pursue()
 
-func _lines_of(tab: String) -> PackedStringArray:
-	if state == null:
-		return PackedStringArray()
-	match tab:
-		"whois":
-			return state.whois_lines
-		"quests":
-			return state.quests_lines
-		_:
-			return state.achievements_lines
+func _on_locate_updated(_rows: Array[Dictionary], _disc: String) -> void:
+	field_page.rebuild_locate()
 
-func _rebuild_text(tab: String) -> void:
-	var lines: PackedStringArray = _lines_of(tab)
-	var none: String = PeoplePage.ASKING if state != null and state.asking(tab) else str(TEXT_PAGES[tab]["empty"])
-	text_views[tab].text = none if lines.is_empty() else AnsiText.escape("\n".join(lines))
+func _on_scout_updated(_dir: String, _lines: PackedStringArray) -> void:
+	field_page.rebuild_scout()
 
-func _rebuild_scout() -> void:
-	if state != null and not state.scouting().is_empty():
-		scout_view.text = "Scouting %s…" % state.scouting()
-		return
-	if state == null or state.scout_lines.is_empty():
-		scout_view.text = "Choose a direction"
-		return
-	var header: String = "Scout"
-	if not state.scout_direction.is_empty():
-		header += " (%s)" % state.scout_direction
-	scout_view.text = "[b]%s[/b]\n%s" % [header, AnsiText.escape("\n".join(state.scout_lines))]
+func _on_people_read(list: PlayerList, source: String) -> void:
+	people_page.set_roster(source, list)
 
-func _rebuild_custom() -> void:
-	if state == null:
-		return
-	if state.custom_feed.entries.is_empty():
-		custom_view.text = "Enter a substring filter to collect matching incoming lines"
-		return
-	var lines := PackedStringArray()
-	for item: Dictionary in state.custom_feed.entries:
-		lines.append(str(item.get("bbcode", "")))
-	custom_view.text = "\n".join(lines)
-	custom_view.scroll_following = true
+func _on_whois_read(_lines: PackedStringArray) -> void:
+	if state != null:
+		people_page.show_whois(state.whois_lines, state.whois_card, state.whois_answered())
 
-func _copy_locate_all() -> void:
-	if state == null or not ConsolePanel.has_clipboard():
-		return
-	var lines := PackedStringArray()
-	for row: Dictionary in state.locate_rows:
-		lines.append(str(row.get("raw", "")))
-	if not state.locate_disc.is_empty():
-		lines.append(state.locate_disc)
-	if not lines.is_empty():
-		DisplayServer.clipboard_set("\n".join(lines))
+func _on_whois_card_read(_card: WhoisCard) -> void:
+	if state != null:
+		people_page.show_whois(state.whois_lines, state.whois_card, state.whois_answered())
 
-func repaint() -> void:
-	HudStyle.tint(title, &"title")
-	HudStyle.tint(track_empty, &"text_dim")
-	HudStyle.tint(locate_empty, &"text_dim")
-	for source: String in people_pages:
-		people_pages[source].repaint()
-	scout_view.add_theme_color_override("default_color", HudStyle.ink(scout_view, &"text"))
-	custom_view.add_theme_color_override("default_color", HudStyle.ink(custom_view, &"text"))
-	for key: String in text_views:
-		text_views[key].add_theme_color_override("default_color", HudStyle.ink(text_views[key], &"text"))
-	_show_whois()
+func _on_quests_read(lines: PackedStringArray) -> void:
+	journal_page.set_lines("quests", lines)
+
+func _on_achievements_read(lines: PackedStringArray) -> void:
+	journal_page.set_lines("achievements", lines)
+
+func _on_custom_line_added(_entry: Dictionary) -> void:
+	field_page.rebuild_custom()
+
+func _on_state_cleared() -> void:
+	people_page.clear_all()
+	journal_page.clear_all()
+	field_page.rebuild_local()
+	_sync_asking()
+	_sync_shell_status()

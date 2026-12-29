@@ -242,13 +242,23 @@ func _ready() -> void:
 
 	var queries: DialogQueries = _queries()
 	queries.queue_changed.connect(_show_queued)
+	queries.query_deferred.connect(func(query: DialogQuery, reason: String) -> void:
+		if query.window_id == WIN_INTEL and skill_intel != null:
+			skill_intel.set_blocked_status(reason))
+	queries.query_completed.connect(func(query: DialogQuery, _ok: bool) -> void:
+		if query.window_id == WIN_INTEL and skill_intel != null:
+			skill_intel.set_blocked_status(""))
 	queries.query_expired.connect(func(query: DialogQuery) -> void:
 		if ctx != null:
 			ctx.ui.flash("Not sent: %s. %s" % [query.command, query.error_reason])
+		if query.window_id == WIN_INTEL and skill_intel != null:
+			skill_intel.set_blocked_status(query.error_reason)
 		if query.window_id == WIN_GLOBAL and query.command.get_slice(" ", 0) == WEATHER:
 			_clear_asking_viewed()
 		_show_queued())
 	queries.query_dispatched.connect(func(query: DialogQuery) -> void:
+		if query.window_id == WIN_INTEL and skill_intel != null:
+			skill_intel.set_blocked_status("")
 		if query.window_id == WIN_GLOBAL and query.command.get_slice(" ", 0) == WEATHER and is_news_open():
 			inputs.animate(_weather_wait_step))
 
@@ -295,14 +305,11 @@ func is_intel_group_on(group_index: int) -> bool:
 	return is_intel_open() and SkillIntelWindow.group_of(skill_intel.active_tab) == PackedStringArray(SkillIntelWindow.TAB_GROUPS[group_index].split(" "))
 
 func press_intel_group(group_index: int, default_tab: String, command: String) -> void:
-	var prompt := DialogStack.top(get_tree()) as PromptField
-	if prompt != null and prompt.command == WHOIS_COMMAND:
-		prompt.cancel()
 	if is_intel_group_on(group_index):
 		skill_intel.close()
 		return
 	_forget_waiting(WIN_INTEL)
-	open_intel(default_tab)
+	open_intel(default_tab, group_index == 0)
 	if not command.is_empty():
 		_ask(default_tab, command, true)
 
@@ -314,7 +321,7 @@ func press_intel(tab: String, command: String) -> void:
 		skill_intel.close()
 		return
 	_forget_waiting(WIN_INTEL)
-	open_intel(tab)
+	open_intel(tab, SkillIntelWindow.module_of(tab) == "people")
 	if not command.is_empty():
 		_ask(tab, command, true)
 
@@ -336,25 +343,30 @@ func _ask(tab: String, command: String, automatic: bool = true) -> void:
 
 func press_whois() -> void:
 	if is_intel_on("whois"):
-		var prompt := DialogStack.top(get_tree()) as PromptField
-		if prompt != null and prompt.command == WHOIS_COMMAND:
-			prompt.cancel()
 		skill_intel.close()
 		return
 	_forget_waiting(WIN_INTEL)
-	open_intel("whois")
-	_ask_whois()
+	open_intel("whois", true)
+	if not skill_intel.answered("who") or not _queries().is_fresh("who"):
+		_ask("who", "who", true)
 
-func _ask_whois() -> void:
-	if ctx != null:
-		ctx.commands.pick_name("whois", WHOIS_COMMAND, func(named: String) -> void:
-			_submit_query("whois " + named.strip_edges(), WIN_INTEL, "whois", false, false))
+func open_whois_command(args: String = "") -> void:
+	var clean: String = args.strip_edges()
+	if clean.is_empty():
+		_forget_waiting(WIN_INTEL)
+		open_intel("whois", true)
+		if not skill_intel.answered("who") or not _queries().is_fresh("who"):
+			_ask("who", "who", true)
+		return
+	request_whois(clean)
 
 func request_whois(named: String) -> bool:
 	var clean: String = named.strip_edges()
 	if clean.is_empty() or ctx == null:
 		return false
-	open_intel("whois")
+	ensure_skill_intel().open_whois_lookup(clean, true)
+	if ctx.ui.hud != null:
+		ctx.ui.hud.queue_layout()
 	var result: Dictionary = _submit_query_result("whois " + clean, WIN_INTEL, "whois", false, false)
 	var outcome: int = TypedRead.int_of(result, "outcome", DialogQueries.Outcome.REFUSED)
 	return outcome in [DialogQueries.Outcome.DISPATCHED, DialogQueries.Outcome.DEFERRED, DialogQueries.Outcome.ATTACHED, DialogQueries.Outcome.FRESH]
@@ -431,7 +443,8 @@ func ensure_skill_intel() -> SkillIntelWindow:
 		skill_intel.bind_track(readers.track)
 	skill_intel.command_requested.connect(_send_from_intel)
 	skill_intel.tell_requested.connect(_tell)
-	skill_intel.whois_requested.connect(_ask_whois)
+	skill_intel.refresh_requested.connect(_on_intel_refresh)
+	skill_intel.whois_lookup_requested.connect(_on_whois_lookup)
 	skill_intel.closed.connect(func() -> void:
 		_queries().cancel_window(WIN_INTEL)
 		_show_queued())
@@ -447,16 +460,28 @@ func ensure_skill_intel() -> SkillIntelWindow:
 	if ctx != null and ctx.ui.hud != null:
 		var hud: Hud = ctx.ui.hud
 		hud.skill_intel = skill_intel
-		for source: String in skill_intel.people_pages:
-			skill_intel.people_pages[source].own_name = _own_name
+		skill_intel.set_own_name(_own_name)
 		hud.mount(skill_intel, Hud.Mount.BACKGROUND, skill_intel.close)
 		skill_intel.set_meta(DialogStack.KEEPS_LOOK, true)
 		skill_intel.visibility_changed.connect(hud.queue_layout)
 		skill_intel.minimum_size_changed.connect(hud.queue_layout)
 	return skill_intel
 
+func _on_intel_refresh(tab: String) -> void:
+	if tab in ["who", "where", "quests", "achievements"]:
+		_submit_query(tab, WIN_INTEL, tab, false, true)
+
+func _on_whois_lookup(named: String) -> void:
+	var clean: String = named.strip_edges()
+	if not clean.is_empty():
+		_submit_query("whois " + clean, WIN_INTEL, "whois", false, false)
+
 func _on_tab_pressed(tab: String) -> void:
 	_forget_waiting(WIN_INTEL)
+	if tab == "whois":
+		if not skill_intel.answered("who") or not _queries().is_fresh("who"):
+			_ask("who", "who", true)
+		return
 	if skill_intel.answered(tab) and _queries().is_fresh(tab):
 		return
 	if skill_intel.answered(tab) and tab == "track":
@@ -511,8 +536,8 @@ func _stand_pinned_comms() -> void:
 	elif not in_game and is_comms_open():
 		close_comms()
 
-func open_intel(tab: String = "") -> void:
-	ensure_skill_intel().open(tab)
+func open_intel(tab: String = "", focus_lookup: bool = false) -> void:
+	ensure_skill_intel().open(tab, focus_lookup)
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.queue_layout()
 
