@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Findings
+
+Found by the House kit partner (HKP-S9-1 to S9-4, storage/topics/house-kit-proofread-1229/findings.md); measured by the House kit session on c8e0764eb1, triangles turned against their own normals: lorien/stone-fountain 124 of 1470 (longest edge 6.26 m in a 7 m model), lorien/stone-basin 24 of 734, vale_village/fountain-basin 72 of 726, lorien/gate-landing and gate-far 2 each. All are drawn from one side. Causes: Part.round() in ring_parts.py turns the second strip round where a profile runs back down; basin() in ingrove_props.py passes an unreversed ring; the S-shaped cheek of the Lorien gate is filled as a fan. S9-4 (two see-through panes in one plane in the Lorien shrine) was not measured. A test over all house_parts for triangles turned against their normals would catch the class. For the next worker on house parts, not in the 1229a bake unless it is ready.
