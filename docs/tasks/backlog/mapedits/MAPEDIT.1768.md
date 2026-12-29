@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "88f0850d72911bcd71820bcb38d3895d"
 requested_at: "2026-12-29T19:40:14Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "From 120219 the shut gate stands in its arch with the rooms beyond undiscovered"}
+topic_plan: "self"
+fast_check: "gate_unknown_beyond_smoke"
+deep_check: "landing gate of the joined client branch"
 ---
 
 # MAPEDIT.1768 — Where is the gate?
@@ -114,7 +117,9 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- With the rooms beyond undiscovered, a shut town gate shows its leaves from the side the player stands on, as Bree's gate does from 120219.
+- A gate or door never shows two sets of leaves and never none, also while the room beyond appears or leaves.
+- A hidden way that discovery does not show stays undrawn.
 
 ## Processing and acceptance
 
