@@ -10,11 +10,12 @@ verification: {"visual": "Correct NB10 old drawer and wall findings using actual
 topic_plan: "self"
 fast_check: "tests.test_house_drawers_ratchet"
 deep_check: "Inspect both approaches after bake"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/hk-drawers-29"
 worktree: "mume3d-hk-drawers-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-hk-drawers-29", "branch": "fix/hk-drawers-29", "started": "2026-12-29T08:36:50Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "House kit partner", "model": "Gemini Neon", "day": "2026-12-29", "sha": "abd708b37e", "verdict": "land", "check": ["test_house_drawers_ratchet.py", "test_house_walls_baked.py", "test_house_rail_census.py"], "remaining": "Post-merge bake and visual inspection of the 7 rooms' approaches (18766, 18809, 18818, 18822, 101436, 101438, 98356).", "source": "storage/topics/house-kit-proofread-1229/review-FIX.2266-abd708b37e.md", "topic": {}, "recorded_by": "85466093-9a85-4a40-b4b0-d794dca78c4d"}
 ---
 
 # FIX.2266 — Keep fitted roofs and open watch platforms off the legacy wall path
@@ -42,3 +43,15 @@ House kit work from chat. Intake remains with Hardening. See storage/topics/rv-o
 ## Handoff / resume
 
 Initial implementation on fix/hk-drawers-29.
+
+## Independent review 2026-12-29 · abd708b37e · House kit partner
+
+- reviewer: House kit partner
+- model: Gemini Neon
+- day: 2026-12-29
+- sha: abd708b37e
+- verdict: land
+- check: test_house_drawers_ratchet.py, test_house_walls_baked.py, test_house_rail_census.py
+- remaining: Post-merge bake and visual inspection of the 7 rooms' approaches (18766, 18809, 18818, 18822, 101436, 101438, 98356).
+- source: storage/topics/house-kit-proofread-1229/review-FIX.2266-abd708b37e.md
+- recorded_by: 85466093-9a85-4a40-b4b0-d794dca78c4d
