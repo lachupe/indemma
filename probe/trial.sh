@@ -13,6 +13,17 @@ say "found refresh exit $code"; tail -n 8 "$out/found_refresh.log"
 (( code == 0 )) || exit "$code"
 git diff --stat -- data/overlays/found.json
 cp data/overlays/found.json "$out/found.refreshed.json"
+say "sides layer"
+python3 tools/readings_sides.py --map="$PWD/data/map" > "$out/readings_sides.log" 2>&1 || exit 1
+cp data/overlays/readings_sides.json "$out/readings_sides.refreshed.json"
+git diff --stat -- data/overlays/readings_sides.json
+if ! python3 -m bake.layout_py.found_fresh --map="$PWD/data/map"; then
+  say "found refresh again"
+  tools/found_refresh.sh --map="$PWD/data/map" > "$out/found_refresh2.log" 2>&1 || exit 1
+  cp data/overlays/found.json "$out/found.refreshed.json"
+  python3 -m bake.layout_py.found_fresh --map="$PWD/data/map" || exit 1
+fi
+say "found_fresh ok"
 say "bake"
 bake/release.sh --run --out="$out/world" --no-verify 2>&1 | tee "$out/release.log"
 code=${PIPESTATUS[0]}
