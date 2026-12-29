@@ -15628,12 +15628,13 @@
   },
   {
    "id": "house.shut",
-   "sees": "whether a house shows its painted shut door: Discovery on, every external way out of all the house's rooms (a legend home's member rooms, not its entrance room alone) counts as none for the player (house.side_concealed). It goes with the first way known, wherever that is, by a find or by standing in a room that shows it, and the found side takes its door part in the same step. The painted door is part of its wall: no leaf that moves, no way, label, exit, minimap or path entry, no gap in the pavement and no rise to a threshold, as before any way the player does not know",
+   "sees": "whether a house shows its painted shut door: Discovery on, every external way out of all the house's rooms (a legend home's member rooms, not its entrance room alone) is kept from the side it is seen from (house.side_concealed): a visit to the other face of a covered, unfound way changes nothing there. It goes with a find, or with the first way openly shown to the outside, and that side takes its door part in the same step: never a painted door beside a door part, nor bare wall where the painted door stood. The painted door is part of its wall: no leaf that moves, no way, label, exit, minimap or path entry, no gap in the pavement and no rise to a threshold, as before any way the player does not know",
    "stage": "6 game",
    "owner": "src/runtime/profile/discovery_policy.gd:house_shut",
    "record": "none stored; asked of the way rows of the house's rooms (data/world/ways.json.gz#sides) and the profile's finds and visits",
    "readers": [
     "src/shared/map/map_catalogue.gd",
+    "src/runtime/rooms/house_door.gd",
     "src/runtime/houses/house_ways.gd",
     "src/runtime/world/painted_arch.gd",
     "src/runtime/world/local_spaces.gd:drawn_signature"
@@ -15645,7 +15646,7 @@
     "tests/painted_arch_smoke.gd"
    ],
    "drawn_check": "tests/house_ways_smoke.gd (painted while shut, found the walls of Discovery off, painted again for another profile)",
-   "ticket": "FIX.1503, FIX.1524 (ADR 0504)",
+   "ticket": "FIX.1503, FIX.1524, FIX.2236 (ADR 0504)",
    "state": "settled"
   },
   {
