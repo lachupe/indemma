@@ -1,0 +1,690 @@
+{
+	"name": "hand-feat.896-one-house",
+	"who": "the House kit session, 2026-12-29 (FEAT.896)",
+	"rooms": [],
+	"spaces": {
+		"space:a-dimly-lit-livingroom": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; A Dimly Lit Livingroom: room 114932 \"livingroom\" (the layout of one house)"
+		},
+		"space:a-dirty-livingroom": {
+			"one_roof": [
+				[
+					"map:5994",
+					"map:5995",
+					"map:17767",
+					"map:17768",
+					"map:17769"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; In an Old Kitchen: room 5995 \"the current owner of the tower\""
+		},
+		"space:a-flooded-escape-tunnel": {
+			"one_roof": [
+				[
+					"map:9177",
+					"map:9178",
+					"map:9179",
+					"map:9180"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Animal Pit: room 9180 \"entrance hall of a small outpost\""
+		},
+		"space:a-hunting-lodge-2": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; A Hunting Lodge: room 18859 \"the master of the house prepares his rations\""
+		},
+		"space:a-large-foyer-3": {
+			"one_roof": [
+				[
+					"map:15005",
+					"map:15006"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; The Feasting Hall: room 15006 \"inside the abandoned building\""
+		},
+		"space:a-tunnel-in-the-hills": {
+			"one_roof": [
+				[
+					"map:2778",
+					"map:2779"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Abandoned Hobbit Hole: room 2778 \"abandoned hobbit hole\""
+		},
+		"space:abandoned-farmhouse": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Abandoned Farmhouse: room 982 \"a musty part of the farmhouse\""
+		},
+		"space:angmar": {
+			"one_roof": [
+				[
+					"map:102824",
+					"map:102825",
+					"map:102826",
+					"map:102827",
+					"map:102828",
+					"map:102829",
+					"map:102830",
+					"map:102831",
+					"map:102832",
+					"map:102833",
+					"map:102834",
+					"map:102835",
+					"map:102836",
+					"map:102837",
+					"map:102838",
+					"map:102839",
+					"map:102840",
+					"map:102841",
+					"map:102842",
+					"map:102843",
+					"map:102848",
+					"map:102849",
+					"map:102850",
+					"map:103005"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Black Square: room 102797 \"the western outer wall of the castle\""
+		},
+		"space:barnyard": {
+			"one_roof": [
+				[
+					"map:117467",
+					"map:117468",
+					"map:117469",
+					"map:117471",
+					"map:117472",
+					"map:117473"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Foyer of the Farm House: room 117467 \"foyer of the farm house\""
+		},
+		"space:cluttered-tomb": {
+			"one_roof": [
+				[
+					"map:120745",
+					"map:120746",
+					"map:120748",
+					"map:120749",
+					"map:120750",
+					"map:120751"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Entrance of an Ancient Temple: room 120745 \"this ancient temple was built into the hillside\""
+		},
+		"space:colourful-study-home": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Colourful Study: room 96165 \"colourful study\" (the layout of one house)"
+		},
+		"space:cosy-farmhouse": {
+			"one_roof": [
+				[
+					"map:120950",
+					"map:120951"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Cosy Farmhouse: room 120951 \"farmhouse kitchen\""
+		},
+		"space:earthen-cottage": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Earthen Cottage: room 119749 \"like the rest of the home\""
+		},
+		"space:elven-village-2": {
+			"one_roof": [
+				[
+					"map:1592",
+					"map:1593"
+				],
+				[
+					"map:1598",
+					"map:1599",
+					"map:1600",
+					"map:1601"
+				],
+				[
+					"map:1603",
+					"map:1604"
+				],
+				[
+					"map:1958",
+					"map:1959"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; The Laughing Elf: room 1593 \"a small, cosy inn\"; Guards' Room: room 1598 \"guards' room\" (the layout of one house); A Wooden House: room 1603 \"a wooden house\"; Large Barn: room 1959 \"the barn is to the north\""
+		},
+		"space:entrance": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Entrance: room 98947 \"climb down to the old study below\""
+		},
+		"space:entranceway-home": {
+			"one_roof": [
+				[
+					"map:119960",
+					"map:119962"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Rock-covered Corridor: room 119960 \"chalk rock cut from the hill protects this hallway\" (the layout of one house)"
+		},
+		"space:entranceway-inside-a-farmhouse": {
+			"one_roof": [
+				[
+					"map:1361",
+					"map:1385",
+					"map:1387",
+					"map:1388",
+					"map:108320"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; A Living Room: room 1385 \"entranceway inside a farmhouse\""
+		},
+		"space:escape-passage": {
+			"one_roof": [
+				[
+					"map:107214",
+					"map:107216",
+					"map:107217"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Crude Kitchen: room 107217 \"inside, the shelter is dark and crude\""
+		},
+		"space:farm-track": {
+			"one_roof": [
+				[
+					"map:117828",
+					"map:117957",
+					"map:117958"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Lean-to behind a Farmhouse: room 117828 \"lean-to behind a farmhouse\""
+		},
+		"space:farmyard": {
+			"one_roof": [
+				[
+					"map:104625",
+					"map:104626"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Basketmaker's House: room 104626 \"the main part of the house\""
+		},
+		"space:front-hall": {
+			"one_roof": [
+				[
+					"map:78443",
+					"map:78444",
+					"map:78445",
+					"map:78449"
+				],
+				[
+					"map:78444",
+					"map:78445",
+					"map:78448",
+					"map:78449"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Kitchen: room 78444 \"front entry hall of the farmhouse\""
+		},
+		"space:guardpost-along-the-wall": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Guardpost along the Wall: room 18534 \"the house is built of stone\""
+		},
+		"space:gware-s-retreat-home": {
+			"one_roof": [
+				[
+					"map:17531",
+					"map:17532"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Gware's Retreat: room 17531 \"gware's retreat\" (the layout of one house)"
+		},
+		"space:hidden-orkish-outpost": {
+			"one_roof": [
+				[
+					"map:114104",
+					"map:114105"
+				],
+				[
+					"map:114108",
+					"map:114110"
+				],
+				[
+					"map:114109",
+					"map:114112"
+				],
+				[
+					"map:114114",
+					"map:115606"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Crowded Kitchen: room 114105 \"mess hall\" (the layout of one house); Sleeping Quarters: room 114110 \"the walls of the hut\"; Sleeping Quarters: room 114112 \"placed in the hut\""
+		},
+		"space:hidden-passage": {
+			"one_roof": [
+				[
+					"map:1502",
+					"map:1503"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Living Quarters: room 1503 \"the main hall of this building\""
+		},
+		"space:hidden-valley": {
+			"one_roof": [
+				[
+					"map:4811",
+					"map:4813",
+					"map:4815",
+					"map:4816",
+					"map:4819"
+				],
+				[
+					"map:4811",
+					"map:4813",
+					"map:4815",
+					"map:4816",
+					"map:4820"
+				],
+				[
+					"map:4811",
+					"map:4813",
+					"map:4815",
+					"map:4818",
+					"map:4819"
+				],
+				[
+					"map:4811",
+					"map:4813",
+					"map:4815",
+					"map:4818",
+					"map:4820"
+				],
+				[
+					"map:4812",
+					"map:4813",
+					"map:4814",
+					"map:4816",
+					"map:4819"
+				],
+				[
+					"map:4812",
+					"map:4813",
+					"map:4814",
+					"map:4816",
+					"map:4820"
+				],
+				[
+					"map:4812",
+					"map:4813",
+					"map:4814",
+					"map:4818",
+					"map:4819"
+				],
+				[
+					"map:4812",
+					"map:4813",
+					"map:4814",
+					"map:4818",
+					"map:4820"
+				],
+				[
+					"map:4812",
+					"map:4813",
+					"map:4815",
+					"map:4816",
+					"map:4819"
+				],
+				[
+					"map:4812",
+					"map:4813",
+					"map:4815",
+					"map:4816",
+					"map:4820"
+				],
+				[
+					"map:4812",
+					"map:4813",
+					"map:4815",
+					"map:4818",
+					"map:4819"
+				],
+				[
+					"map:4812",
+					"map:4813",
+					"map:4815",
+					"map:4818",
+					"map:4820"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; A Noble's House: room 4811 \"a noble's house\""
+		},
+		"space:house-12344": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Alkarambar: room 12345 \"carved out of the western wall of the temple\""
+		},
+		"space:house-15120": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; The Huge Wooden Building: room 15120 \"the huge wooden building\""
+		},
+		"space:house-17240": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Fish Farm: room 17240 \"storage shed\" (the layout of one house)"
+		},
+		"space:house-18541": {
+			"one_roof": [
+				[
+					"map:18542",
+					"map:18543"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; A Small Barn: room 18542 \"inside a small house\""
+		},
+		"space:house-2410": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; A Wooden Cabin: room 2410 \"a wooden cabin\" (the layout of one house)"
+		},
+		"space:house-2800": {
+			"one_roof": [
+				[
+					"map:2805",
+					"map:2806",
+					"map:2814"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Hobbit House: room 2805 \"hobbit house\""
+		},
+		"space:inside-the-hut": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Living Room: room 17787 \"occupants of this hut\""
+		},
+		"space:inside-the-watchtower": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Inside the Watchtower: room 96170 \"added on to the watchtower\""
+		},
+		"space:jaak-s-treehouse-among-the-living-vines-2": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Jaak's Treehouse among the Living Vines: room 119846 \"for the owner of this home\""
+		},
+		"space:jasper-s-tavern": {
+			"one_roof": [
+				[
+					"map:17798",
+					"map:17799"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Jasper's Tavern: room 17799 \"the inn at jasper's tavern\""
+		},
+		"space:large-farmhouse": {
+			"one_roof": [
+				[
+					"map:121548",
+					"map:121575",
+					"map:121581",
+					"map:121626",
+					"map:121703",
+					"map:121719"
+				],
+				[
+					"map:121548",
+					"map:121575",
+					"map:121626",
+					"map:121703",
+					"map:121719",
+					"map:123189"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Large Farmhouse: room 121626 \"farmhands' quarters\""
+		},
+		"space:living-room-5": {
+			"one_roof": [
+				[
+					"map:3148",
+					"map:3149",
+					"map:3150",
+					"map:3151",
+					"map:3155"
+				],
+				[
+					"map:3148",
+					"map:3149",
+					"map:3150",
+					"map:3152",
+					"map:3155"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Cellar: room 3148 \"the living room of farmer maggot's house\""
+		},
+		"space:minas-brethil": {
+			"one_roof": [
+				[
+					"map:3764",
+					"map:3765",
+					"map:3766",
+					"map:3780",
+					"map:3781",
+					"map:3782",
+					"map:3783"
+				],
+				[
+					"map:3764",
+					"map:3765",
+					"map:3767",
+					"map:3780",
+					"map:3781",
+					"map:3782",
+					"map:3783"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Inside the Gates: room 3771 \"the rest of the castle\""
+		},
+		"space:mines": {
+			"one_roof": [
+				[
+					"map:20783",
+					"map:20784"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Beneath the Tower: room 20784 \"the top of the tower is a cramped lookout\""
+		},
+		"space:overgrown-cart-path": {
+			"one_roof": [
+				[
+					"map:120667",
+					"map:120668",
+					"map:120672"
+				],
+				[
+					"map:120674",
+					"map:120675",
+					"map:120676",
+					"map:120677"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Sturdy Barn: room 120668 \"a lean-to is built off of the barn's main structure\"; Well Kept Stable: room 120675 \"the owner of this stable\""
+		},
+		"space:roadside-alehouse": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Roadside Alehouse: room 779 \"a pair of double doors leads into the common room\""
+		},
+		"space:rundown-entryway": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Rundown Entryway: room 110814 \"cosy riverside cottage\""
+		},
+		"space:shepherdess-home": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; Shepherdess' Home: room 581 \"shepherdess' home\""
+		},
+		"space:sylan-s-home": {
+			"one_roof": [
+				[
+					"map:18849",
+					"map:18850"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; The Foyer: room 18850 \"sylan's quarters\""
+		},
+		"space:the-entrance-dwaling-home": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; The Entrance: room 113416 \"on each side of the hole\""
+		},
+		"space:the-entrance-hall-3": {
+			"one_roof": [
+				[
+					"map:11449",
+					"map:11452"
+				],
+				[
+					"map:11453",
+					"map:11454",
+					"map:11455",
+					"map:11456",
+					"map:11460",
+					"map:11461",
+					"map:11462",
+					"map:11463",
+					"map:11464",
+					"map:17939"
+				],
+				[
+					"map:11453",
+					"map:11454",
+					"map:11455",
+					"map:11456",
+					"map:11460",
+					"map:11462",
+					"map:11463",
+					"map:11464",
+					"map:11465",
+					"map:17939"
+				],
+				[
+					"map:11453",
+					"map:11454",
+					"map:11455",
+					"map:11457",
+					"map:11460",
+					"map:11461",
+					"map:11462",
+					"map:11463",
+					"map:11464",
+					"map:17939"
+				],
+				[
+					"map:11453",
+					"map:11454",
+					"map:11455",
+					"map:11457",
+					"map:11460",
+					"map:11462",
+					"map:11463",
+					"map:11464",
+					"map:11465",
+					"map:17939"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; The Castle Stables: room 11449 \"the castle stables\"; Storage Room and Wine Cellar: room 11455 \"main entrance to the castle of minhiriath\""
+		},
+		"space:the-grey-havens": {
+			"one_roof": [
+				[
+					"map:1692",
+					"map:1693"
+				],
+				[
+					"map:1701",
+					"map:1702"
+				],
+				[
+					"map:1734",
+					"map:1735"
+				],
+				[
+					"map:1763",
+					"map:1776"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Guard's Mess Hall: room 1693 \"large undecorated building\"; The Spicy Swordfish House: room 1702 \"one of the inn's specialities\"; Garrison: room 1734 \"this very large building houses most of the town's guards\"; A Grand Foyer: room 1763 \"a smoky chamber can be seen to the north\" (the layout of one house)"
+		},
+		"space:the-old-castle-of-the-lone-lands": {
+			"one_roof": [
+				[
+					"map:5087",
+					"map:5088",
+					"map:5089",
+					"map:5091",
+					"map:5092",
+					"map:5093",
+					"map:5095",
+					"map:5096",
+					"map:5099",
+					"map:103448"
+				],
+				[
+					"map:5087",
+					"map:5088",
+					"map:5089",
+					"map:5091",
+					"map:5093",
+					"map:5095",
+					"map:5096",
+					"map:5098",
+					"map:5099",
+					"map:103448"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Corridor: room 103448 \"entrance to the castle keep\""
+		},
+		"space:the-treehouse-hallway": {
+			"one_roof": true,
+			"evidence": "FEAT.896, one house by its own words; The Treehouse Hallway: room 19817 \"this large natural hallway\" (the layout of one house)"
+		},
+		"space:tom-bombadils-house": {
+			"one_roof": [
+				[
+					"map:17337",
+					"map:17338",
+					"map:17339",
+					"map:17340",
+					"map:17341"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; The Kitchen: room 17341 \"in the house of tom bombadil\""
+		},
+		"space:trail-in-the-camp": {
+			"one_roof": [
+				[
+					"map:115523",
+					"map:115524"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Inside a Wooden Guard Tower: room 115523 \"inside a wooden guard tower\""
+		},
+		"space:village-square-of-dwaling": {
+			"one_roof": [
+				[
+					"map:17236",
+					"map:17237"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; The Waterside Inn: room 17237 \"the inn's rooms\""
+		},
+		"space:way-station-of-tower-hills": {
+			"one_roof": [
+				[
+					"map:113721",
+					"map:113722"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Way Station's Stable: room 113722 \"main room of a way station\""
+		},
+		"space:western-zones": {
+			"one_roof": [
+				[
+					"map:113224",
+					"map:113225",
+					"map:113226",
+					"map:113231"
+				]
+			],
+			"evidence": "FEAT.896, one house by its own words; Tolkien Forum: room 113224 \"the great hall connecting all of the areas\""
+		}
+	}
+}

@@ -284,11 +284,12 @@ class MapBuildings:
             for target in exit_rule.of_room(layout.rooms, room, direction):
                 if target not in found and (not inside or self.stacked(room, target)):
                     found.append(target)
-        if not inside or not space_nesting.one_roof(layout, ml.space_of(layout, room)):
+        if not inside:
             return found
+        space = ml.space_of(layout, room)
         for side in range(4):
             for other in ml.beside(layout, room, side):
-                if str(other) in layout.rooms and str(other) not in found:
+                if str(other) in layout.rooms and str(other) not in found and space_nesting.one_roof(layout, space, room, str(other)):
                     found.append(str(other))
         return found
 

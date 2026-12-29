@@ -4082,13 +4082,13 @@
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
+		"mume:12925987": {
+			"wall_kit": "finish_black_rock"
+		},
 		"mume:12932787": {
 			"materials": {"evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"sturdy stone guard house\"; floor planks (building) as Hidden Cache, 2 steps away, ground planks: \"sturdy planks\"; FEAT.753: sturdy stone guard house; a roof of hides (115493: \"a roof made of a combination of leather, straws, branches all mixed with a mud sealant\"). Undo: drop this field", "family": "worked", "floor": "planks", "how": {"floor": "building", "roof": "implied"}, "roof": "hide"},
 			"suppress": ["archway"],
 			"wall_kit": "orc_stone"
-		},
-		"mume:12925987": {
-			"wall_kit": "finish_black_rock"
 		},
 		"mume:12938685": {
 			"position": {"at": [202.0, -95.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [180.0, -124.0, 0.0]},
@@ -9791,6 +9791,9 @@
 		"mume:3706232": {
 			"wall_kit": "old_stone_ruined"
 		},
+		"mume:370796": {
+			"masonry": "natural"
+		},
 		"mume:3708183": {
 			"accents": ["stump"],
 			"canopy": 0.0,
@@ -9800,9 +9803,6 @@
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the forest has been cut and burned back all around the tower and many charred stumps dot the ground\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt",
 			"suppress": ["palisade"]
-		},
-		"mume:370796": {
-			"masonry": "natural"
 		},
 		"mume:3717915": {
 			"position": {"at": [579.0, -87.0, 1.0], "evidence": "MAPEDIT.1084 (as above): Tree-top Nest 111781 a storey over Stygian Depths 111779, its way down, which moved with the block. Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [579.0, -90.0, 0.0]}
@@ -14446,6 +14446,10 @@
 			"local": {"at": [462.0, -87.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"this narrow and scarred tunnel\". today x 461.5 y -87.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [462.0, -87.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
 		},
+		"mume:857193": {
+			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"A recently disturbed mound of earth, topped by a ring of twelve, broken spears\", \"largely covered by flat heavy stones\": a low earth mound under flat stones with twelve broken spears on it, their bright heads beside them. The spears are our own shapes.", "facing": 315, "height": 1.1, "pieces": ["rustic_cairn"], "prop": "laid_mound:spears", "tint": "none"}],
+			"suppress": ["cairn"]
+		},
 		"mume:8579348": {
 			"accents": [],
 			"canopy": 0.0,
@@ -14455,10 +14459,6 @@
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: \"the trail has seen a lot of traffic here, leaving the ground muddy and slippery\"; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt",
 			"suppress": ["archway"]
-		},
-		"mume:857193": {
-			"hand": [{"anchor": "floor", "at": [4.6, -4.6], "evidence": "\"A recently disturbed mound of earth, topped by a ring of twelve, broken spears\", \"largely covered by flat heavy stones\": a low earth mound under flat stones with twelve broken spears on it, their bright heads beside them. The spears are our own shapes.", "facing": 315, "height": 1.1, "pieces": ["rustic_cairn"], "prop": "laid_mound:spears", "tint": "none"}],
-			"suppress": ["cairn"]
 		},
 		"mume:8582754": {
 			"elevation": 0.0,
@@ -14671,6 +14671,9 @@
 		"mume:8783311": {
 			"local": {"at": [354.0, -194.0, -5.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: In the Crack (MMapper 60211): north of it, behind the crack: the crack's head", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:8784075": {
+			"wall_kit": "finish_black_rock"
+		},
 		"mume:8784294": {
 			"accents": [],
 			"canopy": 0.0,
@@ -14679,9 +14682,6 @@
 			"ground_color": "4a3b2b",
 			"note": "FEAT.753, the user: \"Surrounding terrain must be forest etc\", by the room texts: a trodden room inside the palisade; no trees, no roof of leaves and no grass here, the forest starts past the cleared strip. Undo: drop these fields",
 			"road_style": "dirt"
-		},
-		"mume:8784075": {
-			"wall_kit": "finish_black_rock"
 		},
 		"mume:8796098": {
 			"local": {"at": [379.0, -126.0, -3.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1263 (the user, 2026-11-28, at Dark, Cramped Cavern 119261: \"this room should be 1w, then the exit down may be a slope or stair going D E\"): one cell west, from (380,-126) to (379,-126), against Low Roofed Tunnel 118903 (its hidden door west); Low-ceilinged Tunnel 119256 stays below at (380,-126), so the way down is no longer stacked and is drawn as one narrow stair in the lower room climbing west to this room (ADR 0098): going down, it leads east. Undo: drop this line (spec hand-20261129-troll-caves) (the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-troll-caves)", "origin": "hand", "space": "space:the-troll-caves", "was": [379.0, -126.0, -3.0]}
@@ -16066,25 +16066,27 @@
 		},
 		"space:a-dimly-lit-livingroom": {
 			"display": "instance",
-			"evidence": "MAPEDIT.296 (the user, 2026-10-31, at A Dimly Lit Livingroom 114932: \"legendhome\"): A Dimly Lit Livingroom 114932 a legend home, 3 rooms (A Dimly Lit Livingroom 114932, Sleeping Chamber 114934, A Small Pantry 114936), entered from Path through a Field 114930 (field) by its east way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
+			"evidence": "MAPEDIT.296 (the user, 2026-10-31, at A Dimly Lit Livingroom 114932: \"legendhome\"): A Dimly Lit Livingroom 114932 a legend home, 3 rooms (A Dimly Lit Livingroom 114932, Sleeping Chamber 114934, A Small Pantry 114936), entered from Path through a Field 114930 (field) by its east way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; A Dimly Lit Livingroom: room 114932 \"livingroom\" (the layout of one house) (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:2572513 east",
 			"house_apart": true,
 			"house_model": true,
 			"icon": "hut",
 			"name": "A Dimly Lit Livingroom",
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:2572513 east": {"at": [185.3085, -63.0], "size": [0.321, 0.65]}},
 			"rooms": ["mume:8063356", "mume:8684711", "mume:12391595"]
 		},
 		"space:a-dirty-livingroom": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1203 (the user, 2026-11-25, at Outside an Old Tower 5996: \"west is some kind of tower, in sense a caslte, a fort. not just 1 tower\"); MAPEDIT.1204 (the user, 2026-11-25, at A Dirty Livingroom 5995: \"i'd make it an instance, with proper tower design and towertop\"); MAPEDIT.1202 (the user, 2026-11-25, at Forest by a Dark Tower 5993: \"this room has to be lower, on the ground literally\"): the six rooms inside are one instance entered west from 5996; outside stands the installed walled castle with its high crenellated round tower, 15.2 m a side. Forest by a Dark Tower 5993 and Up in the Canopy 17771 are the wood beside it and stay in the world. Undo: drop this line and the line of 5993 (the user, 2026-12-21 (mapedit batch 1221, wave 2, the dark tower: MAPEDIT.1202, 1203, 1204)) (tools/place_by_hand.py, mapedit-20261221-dark-tower)",
+			"evidence": "MAPEDIT.1203 (the user, 2026-11-25, at Outside an Old Tower 5996: \"west is some kind of tower, in sense a caslte, a fort. not just 1 tower\"); MAPEDIT.1204 (the user, 2026-11-25, at A Dirty Livingroom 5995: \"i'd make it an instance, with proper tower design and towertop\"); MAPEDIT.1202 (the user, 2026-11-25, at Forest by a Dark Tower 5993: \"this room has to be lower, on the ground literally\"): the six rooms inside are one instance entered west from 5996; outside stands the installed walled castle with its high crenellated round tower, 15.2 m a side. Forest by a Dark Tower 5993 and Up in the Canopy 17771 are the wood beside it and stay in the world. Undo: drop this line and the line of 5993 (the user, 2026-12-21 (mapedit batch 1221, wave 2, the dark tower: MAPEDIT.1202, 1203, 1204)) (tools/place_by_hand.py, mapedit-20261221-dark-tower); FEAT.896, one house by its own words; In an Old Kitchen: room 5995 \"the current owner of the tower\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:11479617 west",
 			"icon": "tower",
 			"into": "mume:4745612",
 			"kind": "tower",
 			"model": "res://assets/props/meshy-icons/Castle_Ruined_Broken_Road_Leaves.glb",
+			"one_roof": [["mume:12627095", "mume:4745612", "mume:3802559", "mume:8147337", "mume:1143783"]],
 			"origin": "hand",
 			"portals": {"mume:11479617 west": {"at": [346.0, -65.0], "size": [0.95, 0.95]}, "mume:1203348 up": {"evidence": "MAPEDIT.1204: the climb from Up in the Canopy 17771 to the Top of the Tower 17770 stays a plain climb with no stair head in the canopy. Undo: drop this line", "look": "none"}},
 			"rooms": ["mume:4745612", "mume:12627095", "mume:3802559", "mume:8147337", "mume:1143783", "mume:5672285"]
@@ -16133,10 +16135,11 @@
 		},
 		"space:a-flooded-escape-tunnel": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1012 and MAPEDIT.1013 (the user, 2026-11-19 list): the orc outpost (Fortress in the Plains 9180, its barracks, watchtower, animal pit, backdoor and the flooded escape tunnel under it, 12 rooms) is an instance entered east from Smelly Plains 9096, drawn as a tower; Ruined Cottage 9188 leaves it and stands on the map in its own cell north of the Cottage in the Plains 9117, whose way north meets it. The rules' cave look (\"its most common room name\") and the front 9117 north go. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.1012, 1013, 1015, 1016)) (tools/place_by_hand.py, hand-20261119-anduin-vales); MAPEDIT.1467 (the user, 2026-12-17, at Smelly Plains 9096): full 1x1 tower model Stone_Watchtower.glb at (480,-58) east of 9096 with normal entrance instead of 0.375x0.5 procedural hut with rough gate slab. Undo: drop this line (the user, 2026-12-17 (MAPEDIT.1467)) (tools/place_by_hand.py, hand-mapedit.1467-fortress-tower); MAPEDIT.1467 (the user, 2026-12-17, at Smelly Plains 9096: \"East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How comes? Study\"), joined from MAPEDIT.1012 (the user, 2026-11-19 list: \"east is a FORTRESS, not a village\"; 2026-11-20: \"noep, still not a fortress, check rendering rules for icons\"): the watchtower east of 9096 is now about 9.4 x 15.2 and 23 high; the reason and the undo are on its portal. (the user, 2026-12-21 (mapedit batch 1221, wave 2, models and UI)) (tools/place_by_hand.py, mapedit-20261221-models-ui)",
+			"evidence": "MAPEDIT.1012 and MAPEDIT.1013 (the user, 2026-11-19 list): the orc outpost (Fortress in the Plains 9180, its barracks, watchtower, animal pit, backdoor and the flooded escape tunnel under it, 12 rooms) is an instance entered east from Smelly Plains 9096, drawn as a tower; Ruined Cottage 9188 leaves it and stands on the map in its own cell north of the Cottage in the Plains 9117, whose way north meets it. The rules' cave look (\"its most common room name\") and the front 9117 north go. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.1012, 1013, 1015, 1016)) (tools/place_by_hand.py, hand-20261119-anduin-vales); MAPEDIT.1467 (the user, 2026-12-17, at Smelly Plains 9096): full 1x1 tower model Stone_Watchtower.glb at (480,-58) east of 9096 with normal entrance instead of 0.375x0.5 procedural hut with rough gate slab. Undo: drop this line (the user, 2026-12-17 (MAPEDIT.1467)) (tools/place_by_hand.py, hand-mapedit.1467-fortress-tower); MAPEDIT.1467 (the user, 2026-12-17, at Smelly Plains 9096: \"East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How comes? Study\"), joined from MAPEDIT.1012 (the user, 2026-11-19 list: \"east is a FORTRESS, not a village\"; 2026-11-20: \"noep, still not a fortress, check rendering rules for icons\"): the watchtower east of 9096 is now about 9.4 x 15.2 and 23 high; the reason and the undo are on its portal. (the user, 2026-12-21 (mapedit batch 1221, wave 2, models and UI)) (tools/place_by_hand.py, mapedit-20261221-models-ui); FEAT.896, one house by its own words; Animal Pit: room 9180 \"entrance hall of a small outpost\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:13454619 east",
 			"icon": "tower",
 			"model": "res://assets/town/meshy-mannish/Stone_Watchtower.glb",
+			"one_roof": [["mume:15174286", "mume:4206830", "mume:7963040", "mume:3895139"]],
 			"origin": "hand",
 			"portals": {"mume:13285196 down": {"evidence": "MAPEDIT.1013 (the user, 2026-11-19 list, at Ruined Cottage 9188): kept from hand-20261119-anduin-vales so the cottage's way down into 9187 stays a plain side way with no model of its own. Undo: drop this line", "look": "none"}, "mume:13454619 east": {"at": [480.0, -58.0], "evidence": "MAPEDIT.1467 (the user, 2026-12-17, at Smelly Plains 9096: \"East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How comes? Study\"): stand the outpost's tower portal in the empty full cell (480,-58) east of Smelly Plains 9096 at 1x1 size instead of 0.375x0.5 inside 9096, using Stone_Watchtower.glb so the tower model draws a normal entrance rather than falling back to a procedural hut with WayObject's wallkits/rough/gate slab (which happened because 9180 is DARK so entrance_model() returned empty). Undo: drop this line MAPEDIT.1467 (the user, 2026-12-17, at Smelly Plains 9096: \"East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How comes? Study\"), joined from MAPEDIT.1012 (the user, 2026-11-19 list: \"east is a FORTRESS, not a village\"; 2026-11-20: \"noep, still not a fortress, check rendering rules for icons\"): the size is 0.95 of a cell, as a size of a whole cell is dropped by the layout and the tower was drawn 3 x 4.9. Undo: size back to [1.0, 1.0] (spec mapedit-20261221-models-ui)", "facing": 270.0, "icon": "tower", "size": [0.95, 0.95]}},
 			"rooms": ["mume:11207919", "mume:13279264", "mume:14063690", "mume:15174286", "mume:16657813", "mume:2972866", "mume:3895139", "mume:4206830", "mume:4903838", "mume:6318089", "mume:7963040", "mume:8674386"]
@@ -16234,11 +16237,12 @@
 		},
 		"space:a-hunting-lodge-2": {
 			"display": "instance",
-			"evidence": "A Hunting Lodge (18858) a legend home: 18859 Crowded Pantry, 18860 Master Bedroom, entered from Wall Street (3879) by its west way, drawn only as a door there, taking no cell; why a legend home: \"the interior of this private home\": a hunting lodge, its pantry (\"where the master of the house prepares his rations\") and the master bedroom; drawn until now as the rules' house space:a-hunting-lodge squeezed beside Wall Street; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713) (the user, 2026-10-25 (Fornost Erain's legend homes, MAPEDIT.109)) (tools/place_by_hand.py, fornost-legend-homes)",
+			"evidence": "A Hunting Lodge (18858) a legend home: 18859 Crowded Pantry, 18860 Master Bedroom, entered from Wall Street (3879) by its west way, drawn only as a door there, taking no cell; why a legend home: \"the interior of this private home\": a hunting lodge, its pantry (\"where the master of the house prepares his rations\") and the master bedroom; drawn until now as the rules' house space:a-hunting-lodge squeezed beside Wall Street; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713) (the user, 2026-10-25 (Fornost Erain's legend homes, MAPEDIT.109)) (tools/place_by_hand.py, fornost-legend-homes); FEAT.896, one house by its own words; A Hunting Lodge: room 18859 \"the master of the house prepares his rations\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:14639368 west",
 			"name": "A Hunting Lodge",
 			"number": 1475,
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:14639368 west": {"look": "door"}},
 			"rooms": ["mm:18858", "mm:18859", "mm:18860"]
@@ -16280,8 +16284,9 @@
 			"rooms": ["mm:1649", "mm:1704", "mm:17870"]
 		},
 		"space:a-large-foyer-3": {
-			"evidence": "MAPEDIT.1273 (the user: \"the building to the east is long, rectangular, stretches to the east\"): a timber barn under thatch, its long axis running east from its door. Undo: drop this line (the user's words of MAPEDIT.1273) (tools/place_by_hand.py, mapedit-20261227-1273)",
+			"evidence": "MAPEDIT.1273 (the user: \"the building to the east is long, rectangular, stretches to the east\"): a timber barn under thatch, its long axis running east from its door. Undo: drop this line (the user's words of MAPEDIT.1273) (tools/place_by_hand.py, mapedit-20261227-1273); FEAT.896, one house by its own words; The Feasting Hall: room 15006 \"inside the abandoned building\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"model": "res://assets/props/meshy-houses/Barn.glb",
+			"one_roof": [["mume:13899006", "mume:7628983"]],
 			"origin": "hand",
 			"portals": {"front": {"at": [344.5, -157.0], "evidence": "MAPEDIT.1273 (the user: \"the building to the east is long, rectangular, stretches to the east\"): 8 units across, 14 deep, gable and doors to 14881. Undo: drop this line", "size": [0.875, 0.5]}}
 		},
@@ -16753,8 +16758,9 @@
 				"mume:15013023"
 			],
 			"display": "instance",
-			"evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719: \"this and 3 western rooms may be placed into the world outside, they fit.\"): the four Hidden Trail rooms leave the tunnel instance; its way in from the trail is then 17719 east. Undo: drop this line (the space keeps its display, name and the three Abandoned Hobbit Holes it had added by hand; this line replaces the older hand line of the space, so apply it with --force and take out the three old local lines of 2722, 2723, 2724 first) (the user, 2026-11-16 (mapedit request 886 at A Hidden Trail 17719; batch mapedit-1116)) (tools/place_by_hand.py, hand-20261116-hidden-trail)",
+			"evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719: \"this and 3 western rooms may be placed into the world outside, they fit.\"): the four Hidden Trail rooms leave the tunnel instance; its way in from the trail is then 17719 east. Undo: drop this line (the space keeps its display, name and the three Abandoned Hobbit Holes it had added by hand; this line replaces the older hand line of the space, so apply it with --force and take out the three old local lines of 2722, 2723, 2724 first) (the user, 2026-11-16 (mapedit request 886 at A Hidden Trail 17719; batch mapedit-1116)) (tools/place_by_hand.py, hand-20261116-hidden-trail); FEAT.896, one house by its own words; Abandoned Hobbit Hole: room 2778 \"abandoned hobbit hole\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"name": "A Tunnel in the Hills",
+			"one_roof": [["mume:13133838", "mume:3405010"]],
 			"origin": "hand",
 			"remove": ["mume:16295239", "mume:12682641", "mume:9291717", "mume:3180603"]
 		},
@@ -16847,7 +16853,9 @@
 			"rooms": ["mume:2887924", "mume:6542944", "mume:14681427", "mm:747", "mm:748", "mm:749", "mm:750", "mm:751", "mm:752", "mm:753", "mm:754", "mm:755", "mm:756"]
 		},
 		"space:abandoned-farmhouse": {
-			"evidence": "the Basement is part of the instance behind the Hidden Tunnel (compact:mume:10311124), by hand (2026-09-26)",
+			"evidence": "the Basement is part of the instance behind the Hidden Tunnel (compact:mume:10311124), by hand (2026-09-26); FEAT.896, one house by its own words; Abandoned Farmhouse: room 982 \"a musty part of the farmhouse\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"one_roof": true,
+			"origin": "hand",
 			"remove": ["mume:3985716"]
 		},
 		"space:abandoned-hobbit-hole": {
@@ -17105,6 +17113,11 @@
 			"portals": {"mume:3361657 north": {"at": [397, -18.5], "look": "door", "size": [1.0, 1.0]}},
 			"rooms": ["mume:13705442"]
 		},
+		"space:angmar": {
+			"evidence": "FEAT.896, one house by its own words; Black Square: room 102797 \"the western outer wall of the castle\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"one_roof": [["mume:7012933", "mume:5445886", "mume:1431875", "mume:3332181", "mume:8396078", "mume:2598186", "mume:12340400", "mume:13801221", "mume:674436", "mume:14834300", "mm:102834", "mume:12072818", "mume:11941123", "mume:9911157", "mume:13203107", "mume:1903690", "mume:12743497", "mume:15492175", "mume:16337923", "mume:8827266", "mume:3392647", "mume:11247399", "mume:16055809", "mm:103005"]],
+			"origin": "hand"
+		},
 		"space:animal-den": {
 			"display": "instance",
 			"evidence": "MAPEDIT.395 (the user, 2026-11-07, \"instance\"): the Animal Den an instance. Undo: drop this line (spec hand-20261107-greyflood) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.387-447)) (tools/place_by_hand.py, hand-20261107-greyflood)",
@@ -17321,6 +17334,11 @@
 		"space:barn-2": {
 			"add": ["mume:16492140"],
 			"evidence": "FIX.95: Under the Barn (3141), down a hidden trapdoor in the soil of the Barn (3143) on Maggot's farm, is a room of the barn's house, so that its stacking puts it a storey straight under the barn; it was a room of the farm's patch (patch:mume:4335860), not of the barn (house:mume:10489673), and stood level in the barn's cell (180,-85), a cellar open at ground level (vertical_ways_smoke: same_cell 3141|3143, rise 0.00)",
+			"origin": "hand"
+		},
+		"space:barnyard": {
+			"evidence": "FEAT.896, one house by its own words; Foyer of the Farm House: room 117467 \"foyer of the farm house\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"one_roof": [["mume:599319", "mume:16346778", "mume:12102146", "mume:2982422", "mume:4215549", "mm:117473"]],
 			"origin": "hand"
 		},
 		"space:barracks": {
@@ -17756,8 +17774,9 @@
 		},
 		"space:cluttered-tomb": {
 			"display": "instance",
-			"evidence": "MAPEDIT.363 (the user, 2026-11-07: \"we need some temple model to the west\"): the Cluttered Tomb (16 rooms from Entrance of an Ancient Temple 120745) is an instance whose front stays the ruined catacomb entrance at 120769 down; the temple model stands at its second way, west of 120738 (a stairwell_model draws only at the front, and the catacomb smoke test checks it there). Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway) MAPEDIT.524 (the user, relayed 2026-11-07): the Greenway temple's footing was a flat grey slab sticking out beyond the model; `footing` draped lays the model's ground on the land's slope with the land kept under it and no plate. Undo: drop `footing` (direct hand edit, branch mapedit/wire-models-1115)",
+			"evidence": "MAPEDIT.363 (the user, 2026-11-07: \"we need some temple model to the west\"): the Cluttered Tomb (16 rooms from Entrance of an Ancient Temple 120745) is an instance whose front stays the ruined catacomb entrance at 120769 down; the temple model stands at its second way, west of 120738 (a stairwell_model draws only at the front, and the catacomb smoke test checks it there). Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway) MAPEDIT.524 (the user, relayed 2026-11-07): the Greenway temple's footing was a flat grey slab sticking out beyond the model; `footing` draped lays the model's ground on the land's slope with the land kept under it and no plate. Undo: drop `footing` (direct hand edit, branch mapedit/wire-models-1115); FEAT.896, one house by its own words; Entrance of an Ancient Temple: room 120745 \"this ancient temple was built into the hillside\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"footing": "draped",
+			"one_roof": [["mume:9306055", "mume:3160005", "mume:4617951", "mume:4273761", "mume:12116158", "mume:6343335"]],
 			"origin": "hand",
 			"portals": {"mume:2693653 west": {"at": [202.2, -108.0], "evidence": "MAPEDIT.363 (the user, 2026-11-07: \"we need some temple model to the west\"): the ancient stone temple stands west of In Front of an Ancient Temple 120738, its doorless entrance facing the room; the cluttered tomb is an instance with two ways in: the temple here (Entrance of an Ancient Temple 120745 is its first room) and, as its front, the ruined catacomb entrance at 120769 down (a stairwell_model draws only at the front way, so the temple is the second way). Undo: drop this line (spec hand-20261107-greenway)", "facing": 90.0, "icon": "tower", "model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb", "size": [1.15, 1.1]}},
 			"stairwell_model": "res://assets/props/meshy-entrances/Ruined_Catacomb_Entrance.glb"
@@ -17777,7 +17796,7 @@
 		},
 		"space:colourful-study-home": {
 			"display": "instance",
-			"evidence": "MAPEDIT.307 (the user, 2026-10-31, at Colourful Study 96165: \"this is a legendhome\"): Colourful Study 96165 a legend home, 3 rooms (Colourful Study 96165, Cozy Kitchen 96166, Candlelit Bedroom 96167), entered from The Causeway 3168 (road) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
+			"evidence": "MAPEDIT.307 (the user, 2026-10-31, at Colourful Study 96165: \"this is a legendhome\"): Colourful Study 96165 a legend home, 3 rooms (Colourful Study 96165, Cozy Kitchen 96166, Candlelit Bedroom 96167), entered from The Causeway 3168 (road) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; Colourful Study: room 96165 \"colourful study\" (the layout of one house) (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:15760470 west",
 			"house_apart": true,
@@ -17785,6 +17804,7 @@
 			"icon": "hut",
 			"name": "Colourful Study",
 			"number": 1505,
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:15760470 west": {"at": [178.0, -92.0], "size": [1.0, 1.0]}},
 			"rooms": ["mm:96165", "mm:96166", "mm:96167"]
@@ -17854,7 +17874,7 @@
 		},
 		"space:cosy-farmhouse": {
 			"display": "instance",
-			"evidence": "MAPEDIT.375 (the user, 2026-11-07: \"there is a farm to the west, but the entrance is a cottage again and it stands right in the middle of the room\"): Cosy Farmhouse (garden, barn, farmhouse, kitchen) drawn as a small farm village at the field's west edge. Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway)",
+			"evidence": "MAPEDIT.375 (the user, 2026-11-07: \"there is a farm to the west, but the entrance is a cottage again and it stands right in the middle of the room\"): Cosy Farmhouse (garden, barn, farmhouse, kitchen) drawn as a small farm village at the field's west edge. Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway); FEAT.896, one house by its own words; Cosy Farmhouse: room 120951 \"farmhouse kitchen\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "village",
 			"footing": "draped",
 			"frame": {"base": [201, -120, 0]},
@@ -17863,6 +17883,7 @@
 			"model": "res://assets/props/meshy-mapedits/Farmstead_Mannish.glb",
 			"name": "Cosy Farmhouse",
 			"number": 1438,
+			"one_roof": [["mume:16141522", "mume:713795"]],
 			"origin": "hand",
 			"parent": "",
 			"portals": {"mume:16736248 west": {"at": [203.5, -120.0], "evidence": "MAPEDIT.375 (the user, 2026-11-07: \"there is a farm to the west, but the entrance is a cottage again and it stands right in the middle of the room\"): the farm's way in stands on the west edge of Field near a Farm 120878, not in the middle of the room, and is drawn as a small farm, not a cottage. Undo: drop this line (spec hand-20261107-greenway)", "facing": 90.0, "size": [1.1, 1.0]}},
@@ -18367,10 +18388,11 @@
 		},
 		"space:earthen-cottage": {
 			"display": "instance",
-			"evidence": "MAPEDIT.306 (the user, 2026-10-31, at Earthen Cottage 119747: \"this is a legendhome\"): Earthen Cottage 119747 a legend home, 3 rooms (Earthen Cottage 119747, Well-appointed Smial 119748, Luxurious Bedchamber 119749), entered from In Front of the River Inn 3176 (city) by its east way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
+			"evidence": "MAPEDIT.306 (the user, 2026-10-31, at Earthen Cottage 119747: \"this is a legendhome\"): Earthen Cottage 119747 a legend home, 3 rooms (Earthen Cottage 119747, Well-appointed Smial 119748, Luxurious Bedchamber 119749), entered from In Front of the River Inn 3176 (city) by its east way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; Earthen Cottage: room 119749 \"like the rest of the home\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:8986711 east",
 			"name": "Earthen Cottage",
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:8986711 east": {"look": "door"}},
 			"rooms": ["mume:11999839", "mume:16086090", "mume:5079313"]
@@ -18448,10 +18470,11 @@
 		},
 		"space:elven-village-2": {
 			"display": "instance",
-			"evidence": "MAPEDIT.268 (the user, 2026-10-31, at Elven Village 1594: \"this whole place should be an instance, it takes too much space on the map! Entrances are this room, room 1582 and room 1962\"): the Elven Hunting Camp (1582-1590, Smoking Chamber 1584 under Storage Tent 1590) and the Elven Village with its houses, the Guards' Room block, the Wooden House and the barn and hut to the east (1591-1605, 1956-1960, 1962, 116627), 30 rooms, ONE instance laid out by its own exits instead of taking the map's cells; three ways in: the front Hidden Path 1597 north to Elven Village 1594, and Portals Entrance to the Elven Hunting Camp 1581 north to Fireplace 1582 and Road to the Grey Havens 1845 north to Abandoned Hut 1962. This supersedes MAPEDIT.265-267 (squeeze the pairs into normal rooms) and covers MAPEDIT.264 (the Smoking Chamber a storey below Storage Tent 1590: by the up and down ways inside the instance). The rule houses of the Guards' Room, the Wooden House, the Council Room, the Laughing Elf and the Storage Tent are rejected below, their rooms being this instance's. Undo: drop this line (spec hand-20261101-shire-west) (the user, 2026-10-31 (mapedit batch 2026-11-01, group C)) (tools/place_by_hand.py, hand-20261101-shire-west); MAPEDIT.1449 (the user, 2026-12-12, at Portals Entrance to the Elven Hunting Camp 1581: \"the village to the north is missing, no icon, no entrance\"): the way north from 1581 drew nothing (look none); it now ends at a fenced camp of tents on the free cell (99,-83), the one gap of its fence south to 1581, after the room's words \"behind the gate is a fireplace, a couple of tents and a paddock\". The other two ways in stay as MAPEDIT.268 left them. The village icon is model request icon:elven-village. Undo: set this portal's look back to none (the user, 2026-12-02 and 2026-12-12 (MAPEDIT.1351, MAPEDIT.1449); mapedit batch lhun-b, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-lhun-b)",
+			"evidence": "MAPEDIT.268 (the user, 2026-10-31, at Elven Village 1594: \"this whole place should be an instance, it takes too much space on the map! Entrances are this room, room 1582 and room 1962\"): the Elven Hunting Camp (1582-1590, Smoking Chamber 1584 under Storage Tent 1590) and the Elven Village with its houses, the Guards' Room block, the Wooden House and the barn and hut to the east (1591-1605, 1956-1960, 1962, 116627), 30 rooms, ONE instance laid out by its own exits instead of taking the map's cells; three ways in: the front Hidden Path 1597 north to Elven Village 1594, and Portals Entrance to the Elven Hunting Camp 1581 north to Fireplace 1582 and Road to the Grey Havens 1845 north to Abandoned Hut 1962. This supersedes MAPEDIT.265-267 (squeeze the pairs into normal rooms) and covers MAPEDIT.264 (the Smoking Chamber a storey below Storage Tent 1590: by the up and down ways inside the instance). The rule houses of the Guards' Room, the Wooden House, the Council Room, the Laughing Elf and the Storage Tent are rejected below, their rooms being this instance's. Undo: drop this line (spec hand-20261101-shire-west) (the user, 2026-10-31 (mapedit batch 2026-11-01, group C)) (tools/place_by_hand.py, hand-20261101-shire-west); MAPEDIT.1449 (the user, 2026-12-12, at Portals Entrance to the Elven Hunting Camp 1581: \"the village to the north is missing, no icon, no entrance\"): the way north from 1581 drew nothing (look none); it now ends at a fenced camp of tents on the free cell (99,-83), the one gap of its fence south to 1581, after the room's words \"behind the gate is a fireplace, a couple of tents and a paddock\". The other two ways in stay as MAPEDIT.268 left them. The village icon is model request icon:elven-village. Undo: set this portal's look back to none (the user, 2026-12-02 and 2026-12-12 (MAPEDIT.1351, MAPEDIT.1449); mapedit batch lhun-b, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-lhun-b); FEAT.896, one house by its own words; The Laughing Elf: room 1593 \"a small, cosy inn\"; Guards' Room: room 1598 \"guards' room\" (the layout of one house); A Wooden House: room 1603 \"a wooden house\"; Large Barn: room 1959 \"the barn is to the north\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "compact",
 			"front": "mume:1415460 north",
 			"name": "Elven Village",
+			"one_roof": [["mume:2117307", "mume:12093608"], ["mume:14832254", "mume:9896072", "mume:7093754", "mume:3369052"], ["mume:14387887", "mume:10837836"], ["mume:5691754", "mume:14783884"]],
 			"origin": "hand",
 			"portals": {"mume:1415460 north": {"look": "none"}, "mume:1496424 north": {"at": [99.0, -83.0], "facing": 270.0, "look": "model", "model": "res://assets/props/meshy-icons/Tent_Camp_Eregion.glb", "sized": 14.0}, "mume:4223991 north": {"look": "door"}},
 			"rooms": ["mume:1529001", "mume:756424", "mm:1584", "mume:2861203", "mume:3278963", "mume:5869407", "mume:4175127", "mume:10316540", "mume:5779774", "mume:3099066", "mume:2117307", "mume:12093608", "mume:15430841", "mume:5176", "mume:9207999", "mume:14832254", "mume:9896072", "mume:7093754", "mume:3369052", "mume:11475129", "mume:14387887", "mume:10837836", "mume:7524041", "mume:13562046", "mume:2900806", "mume:5691754", "mume:14783884", "mume:10584603", "mume:13809097", "mume:16051141"]
@@ -18659,11 +18682,12 @@
 		},
 		"space:entrance": {
 			"display": "instance",
-			"evidence": "Entrance (98947) a legend home: 98948 A Quaint Living Room, 98949 A Small Bedroom, entered from Mage Guild (8048) by its up way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "Entrance (98947) a legend home: 98948 A Quaint Living Room, 98949 A Small Bedroom, entered from Mage Guild (8048) by its up way, drawn only as a door there; the user, 2026-10-18: \"109998 legendhome 110065 legendhome 115659 legendhome 95142, 18151, 18150, 119852, 119837, 97482, 95139 97483, 98947, 97484 and rooms behind all legendhome 17943, 97487 and all rooms behind legendhomes 97481, 97480 legendhomes 8074 legendhome 8072 and eastr i think also legendhome\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); FEAT.896, one house by its own words; Entrance: room 98947 \"climb down to the old study below\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:405728 up",
 			"name": "Entrance",
 			"number": 1068,
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:405728 up": {"look": "door"}},
 			"rooms": ["mm:98947", "mm:98948", "mm:98949"]
@@ -18770,7 +18794,7 @@
 		},
 		"space:entranceway-home": {
 			"display": "instance",
-			"evidence": "MAPEDIT.272 (the user, 2026-10-31, at Entranceway 119959: \"also a legend home\"): Entranceway 119959 a legend home, 4 rooms (Entranceway 119959, Rock-covered Corridor 119960, Secluded Bedroom 119961, A Large Banquet Hall 119962), entered from Far Downs 2005 (hills) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
+			"evidence": "MAPEDIT.272 (the user, 2026-10-31, at Entranceway 119959: \"also a legend home\"): Entranceway 119959 a legend home, 4 rooms (Entranceway 119959, Rock-covered Corridor 119960, Secluded Bedroom 119961, A Large Banquet Hall 119962), entered from Far Downs 2005 (hills) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; Rock-covered Corridor: room 119960 \"chalk rock cut from the hill protects this hallway\" (the layout of one house) (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:11727206 west",
 			"house_apart": true,
@@ -18778,16 +18802,18 @@
 			"icon": "hut",
 			"name": "Entranceway",
 			"number": 1501,
+			"one_roof": [["mm:119960", "mm:119962"]],
 			"origin": "hand",
 			"portals": {"mume:11727206 west": {"at": [114.6915, -92.0], "size": [0.321, 0.65]}},
 			"rooms": ["mm:119959", "mm:119960", "mm:119961", "mm:119962"]
 		},
 		"space:entranceway-inside-a-farmhouse": {
 			"display": "instance",
-			"evidence": "MAPEDIT.39 (the user, 2026-10-16: \"108320 should be an instance, together with 108301. And can take two room, 108301 and room (space) west of 1358\"): the farmhouse entered west from An Open Courtyard (1358) -- Entranceway, Kitchen (108320), Living Room and the rest -- with A Garden of Herbs and Flowers (108301) beside the kitchen, one instance, one house from outside over two cells: the free cell west of the courtyard (63,-81) and the garden's own (63,-80); it was a miniature at a quarter scale in the one cell with the garden apart north of it, the kitchen's way east not meeting it; MAPEDIT.134 (the user, 2026-10-26): the garden back in the world, the house one cell (63,-81); MAPEDIT.247 + 248 (the user, 2026-10-31, of A Garden of Herbs and Flowers 108301: \"this house to the west, i mean the instance entrance, may also take much more space. there is at least 1 full room to the west for it\"; of An Open Courtyard 1358: \"same with the second entrance to the west here - it could also take one full room\"; the user's answer, 2026-11-01: \"at least a 1-room house, not just an entrance-icon house\"): the house is one real building, two cells wide: the free cell (63,-81) and the full room west of it (62,-81), where An Overgrown Quarry 108325 stood (its words end in a building across the cell \"which roof is overgrown with vines\", Sandy Field 108297: \"The rear of a wooden building stands directly east\", A Sand Pit 108299: \"solid wooden buildings\" to its north). Both ways in, the courtyard's west door and the garden's west door, lead into this one house (the user, 2026-10-16) (tools/place_by_hand.py, mapedit39-farmhouse)",
+			"evidence": "MAPEDIT.39 (the user, 2026-10-16: \"108320 should be an instance, together with 108301. And can take two room, 108301 and room (space) west of 1358\"): the farmhouse entered west from An Open Courtyard (1358) -- Entranceway, Kitchen (108320), Living Room and the rest -- with A Garden of Herbs and Flowers (108301) beside the kitchen, one instance, one house from outside over two cells: the free cell west of the courtyard (63,-81) and the garden's own (63,-80); it was a miniature at a quarter scale in the one cell with the garden apart north of it, the kitchen's way east not meeting it; MAPEDIT.134 (the user, 2026-10-26): the garden back in the world, the house one cell (63,-81); MAPEDIT.247 + 248 (the user, 2026-10-31, of A Garden of Herbs and Flowers 108301: \"this house to the west, i mean the instance entrance, may also take much more space. there is at least 1 full room to the west for it\"; of An Open Courtyard 1358: \"same with the second entrance to the west here - it could also take one full room\"; the user's answer, 2026-11-01: \"at least a 1-room house, not just an entrance-icon house\"): the house is one real building, two cells wide: the free cell (63,-81) and the full room west of it (62,-81), where An Overgrown Quarry 108325 stood (its words end in a building across the cell \"which roof is overgrown with vines\", Sandy Field 108297: \"The rear of a wooden building stands directly east\", A Sand Pit 108299: \"solid wooden buildings\" to its north). Both ways in, the courtyard's west door and the garden's west door, lead into this one house (the user, 2026-10-16) (tools/place_by_hand.py, mapedit39-farmhouse); FEAT.896, one house by its own words; A Living Room: room 1385 \"entranceway inside a farmhouse\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:8784039 west",
 			"model": "res://assets/town/meshy-mannish/Cozy_Cottage.glb",
 			"model_height": 9,
+			"one_roof": [["mume:1891063", "mume:6230369", "mume:8880623", "mume:12812909", "mume:3069718"]],
 			"origin": "hand",
 			"portals": {"mume:6785199 west": {"evidence": "MAPEDIT.247 (the user, 2026-10-31, \"this house to the west, i mean the instance entrance\"): the garden's west door into A Kitchen 108320 is a plain way in on the same house (the garden \"ends at a houses's wall\" to the south: the house's north wall), no second model or icon beside the garden. Undo: drop this entry (spec mapedit39-farmhouse)", "look": "none"}, "mume:8784039 west": {"at": [62.5, -81.0], "evidence": "MAPEDIT.134 (the user, 2026-10-26, of A Garden of Herbs and Flowers 108301 in the farmhouse's instance: \"I think this exact room may actually be place \\\"in the world\\\"\"): the farmhouse one cell, the free cell west of An Open Courtyard (63,-81); the garden (\"To the south, the garden ends at a houses's wall\") back in the world in its own cell north of it (63,-80), its way west through the door into A Kitchen 108320 a way into the instance. Was at [63.0, -80.5], size [1.0, 2.0] with the garden in the instance (MAPEDIT.39). Undo: put back that at and size, `add` [mume:6785199] and the garden's local line (tools/place_by_hand/mapedit39_farmhouse.json at the commit before) MAPEDIT.247/248 (the user, 2026-11-01): then two cells, (62,-81) and (63,-81), [62.5, -81.0] size [2.0, 1.0], the wide cottage (Cozy_Cottage, capped at 9 high, as MAPEDIT.203's farmhouse); Undo: put back at [63.0, -81.0] size [1.0, 1.0], drop the model and model_height, and the quarry's lines of hand-20261107-e2-harlond", "size": [2.0, 1.0]}}
 		},
@@ -18804,9 +18830,10 @@
 		},
 		"space:escape-passage": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1067 (the user, 2026-11-18, at Hidden Courtyard 107213: \"norther in entrance into instance, not just hallway N\") and MAPEDIT.1068 (there: \"east too. Possibly the best way is to either makle a 2x2 miniature of instance starting with this exact room\"): the orcs' rooms round the Hidden Courtyard (Dirty Guardroom 107217, Barracks 107216, Crude Kitchen 107214 and the Rough Tunnel down to the Escape Passage, 10 rooms, the rule's cave) one instance, drawn as a crude hut; entered north from the courtyard (the guardroom's door), east from it (the kitchen's door) and from Gloomy Forest 107224 down (the escape passage). Read: the courtyard stays a room of the forest, the instance's doors on two of its sides (the first of the user's two ways). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)",
+			"evidence": "MAPEDIT.1067 (the user, 2026-11-18, at Hidden Courtyard 107213: \"norther in entrance into instance, not just hallway N\") and MAPEDIT.1068 (there: \"east too. Possibly the best way is to either makle a 2x2 miniature of instance starting with this exact room\"): the orcs' rooms round the Hidden Courtyard (Dirty Guardroom 107217, Barracks 107216, Crude Kitchen 107214 and the Rough Tunnel down to the Escape Passage, 10 rooms, the rule's cave) one instance, drawn as a crude hut; entered north from the courtyard (the guardroom's door), east from it (the kitchen's door) and from Gloomy Forest 107224 down (the escape passage). Read: the courtyard stays a room of the forest, the instance's doors on two of its sides (the first of the user's two ways). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east); FEAT.896, one house by its own words; Crude Kitchen: room 107217 \"inside, the shelter is dark and crude\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:5119876 north",
 			"icon": "hut",
+			"one_roof": [["mume:2502048", "mume:9084336", "mume:16398850"]],
 			"origin": "hand",
 			"portals": {"mume:5119876 east": {"icon": "hut"}}
 		},
@@ -18884,19 +18911,21 @@
 		},
 		"space:farm-track": {
 			"display": "instance",
-			"evidence": "MAPEDIT.836 (the user, 2026-11-17: \"It should be merged into one. One icon placed in the middle\"): the whole farm of nine rooms (the rules' displaced patch space:farm-track with the farmhouse nested in it) is one instance with two entrances, 117421 east (front) and 117432 west, drawn as one two-entranced piece between them. Undo: drop this line (spec hand-20261116-fallow-farmhouse) (the user, 2026-11-15 and 2026-11-17 (MAPEDIT.836; batch mapedit-1116, pack-1119)) (tools/place_by_hand.py, hand-20261116-fallow-farmhouse)",
+			"evidence": "MAPEDIT.836 (the user, 2026-11-17: \"It should be merged into one. One icon placed in the middle\"): the whole farm of nine rooms (the rules' displaced patch space:farm-track with the farmhouse nested in it) is one instance with two entrances, 117421 east (front) and 117432 west, drawn as one two-entranced piece between them. Undo: drop this line (spec hand-20261116-fallow-farmhouse) (the user, 2026-11-15 and 2026-11-17 (MAPEDIT.836; batch mapedit-1116, pack-1119)) (tools/place_by_hand.py, hand-20261116-fallow-farmhouse); FEAT.896, one house by its own words; Lean-to behind a Farmhouse: room 117828 \"lean-to behind a farmhouse\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:5591875 east",
 			"model": "res://assets/props/meshy-mapedit-models/Village_Hamlet_Two_Entrances.glb",
+			"one_roof": [["mume:5835860", "mume:5252810", "mume:1763185"]],
 			"origin": "hand",
 			"portals": {"mume:5591875 east": {"at": [216.5, -64.0], "evidence": "MAPEDIT.836 (the user, 2026-11-17 at the picture: \"we even have 2 icons. Could it be that this place consists of two instances? It should be merged into one. One icon placed in the middle\"; 2026-11-15: \"117432 ... could stand right in the middle of two rooms ... two entrances\"): the farm (Farm Track 117422, Farm Track before a Farmhouse 117423, the crops 117424 117427, the barn 117425, Back Fields 117426 and the farmhouse 117957 117958 117828) is entered from Farm Track 117421 (east, the track) and Fallow Fields 117432 (west, the lean-to); the two rooms stand side by side (216,-64 and 217,-64) and both ways point at the line between them, so one piece with two opposite entrances (Village_Hamlet_Two_Entrances) stands on that line (216.5,-64), a cell across. Undo: drop this line (spec hand-20261116-fallow-farmhouse)", "size": [1.0, 1.0]}, "mume:836551 west": {"evidence": "MAPEDIT.836 (the user, 2026-11-15/17): Fallow Fields' way west into the lean-to is the second entrance of the same one piece, no model or icon of its own. Undo: drop this line (spec hand-20261116-fallow-farmhouse)", "look": "none"}}
 		},
 		"space:farmyard": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): the farm (Farmyard 104579, the Wooden Barn 104629 north, the Farm House 104627 south with its Musty Cellar 104628 down, Open Space 104580 east, the Basketmaker's House 104625 and Bedroom 104626 south of it) one instance; MMapper drew it ten cells south of its three ways in (Compost Pit 104576 east, Pasture and Fields 104573 south, Trail near a Village 104581 west), which all touch the empty cell (498,-79): the way in is drawn there. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)",
+			"evidence": "MAPEDIT.1038 (the user, 2026-11-19, at Farmyard 104579: \"instance, togehter with N, S, S D, E, E S, E S S\"): the farm (Farmyard 104579, the Wooden Barn 104629 north, the Farm House 104627 south with its Musty Cellar 104628 down, Open Space 104580 east, the Basketmaker's House 104625 and Bedroom 104626 south of it) one instance; MMapper drew it ten cells south of its three ways in (Compost Pit 104576 east, Pasture and Fields 104573 south, Trail near a Village 104581 west), which all touch the empty cell (498,-79): the way in is drawn there. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands); FEAT.896, one house by its own words; Basketmaker's House: room 104626 \"the main part of the house\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "village",
 			"front": "mume:2962357 east",
 			"name": "Farmyard",
 			"number": 1549,
+			"one_roof": [["mume:7019991", "mume:13701639"]],
 			"origin": "hand",
 			"portals": {"mume:2962357 east": {"at": [498.0, -79.0], "size": [0.8, 0.8]}},
 			"rooms": ["mume:11588525", "mume:16177595", "mume:11894622", "mume:3821180", "mume:6794714", "mume:7019991", "mume:13701639"]
@@ -19057,6 +19086,11 @@
 			"origin": "hand",
 			"portals": {"mume:3009579 east": {"look": "door"}},
 			"rooms": ["mume:14298464", "mume:9880430", "mume:854723", "mume:5216557", "mume:11770172", "mume:1444530", "mume:1071835", "mume:6443311", "mume:473317", "mume:8064419", "mume:12437398", "mume:826486", "mume:14842494", "mume:6239944", "mume:524380", "mume:11340651", "mm:113535", "mm:113536", "mm:116164"]
+		},
+		"space:front-hall": {
+			"evidence": "FEAT.896, one house by its own words; Kitchen: room 78444 \"front entry hall of the farmhouse\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"one_roof": [["mume:13408172", "mume:13107156", "mume:5707488", "mume:14666315"], ["mume:13107156", "mume:5707488", "mume:786863", "mume:14666315"]],
+			"origin": "hand"
 		},
 		"space:gabildum-home": {
 			"display": "instance",
@@ -19241,9 +19275,10 @@
 			"state": "rejected"
 		},
 		"space:guardpost-along-the-wall": {
-			"evidence": "MAPEDIT.81 (the user, 2026-10-20: \"18516 1n of it are the gates of isengard / 1w n is the entrace to its guardtower or so / We need an isengard tower model\"): one west of Before the Gates of Isengard 18516 is Bushy and Rocky Plains 18525, and north of it stands the Guardpost along the Wall 18534. FEAT.633 (House kit, 2026-12-28): the house kit draws its own tower there (data/house_kit/forts.json, isengard-guardtower), a square house of dark stone with the watchtower on it, 5.5 across and 11.6 high. Undo: put back model res://assets/props/meshy-p1/Tower_Intact.glb and drop the place from forts.json",
+			"evidence": "MAPEDIT.81 (the user, 2026-10-20: \"18516 1n of it are the gates of isengard / 1w n is the entrace to its guardtower or so / We need an isengard tower model\"): one west of Before the Gates of Isengard 18516 is Bushy and Rocky Plains 18525, and north of it stands the Guardpost along the Wall 18534. FEAT.633 (House kit, 2026-12-28): the house kit draws its own tower there (data/house_kit/forts.json, isengard-guardtower), a square house of dark stone with the watchtower on it, 5.5 across and 11.6 high. Undo: put back model res://assets/props/meshy-p1/Tower_Intact.glb and drop the place from forts.json; FEAT.896, one house by its own words; Guardpost along the Wall: room 18534 \"the house is built of stone\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:734416 north",
 			"into": "mume:12463269",
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:2836638 south": {"evidence": "MAPEDIT.81 (the user, 2026-10-20: \"18516 1n of it are the gates of isengard / 1w n is the entrace to its guardtower or so / We need an isengard tower model\"): the guardpost is one tower, drawn at 18525 north; its back door from Mountainside 18826 stays a plain way. Undo: drop this line (spec mapedit-20261221-models-ui)", "look": "none"}, "mume:734416 north": {"size": [0.35, 0.35]}}
 		},
@@ -19282,7 +19317,7 @@
 		},
 		"space:gware-s-retreat-home": {
 			"display": "instance",
-			"evidence": "MAPEDIT.276 (the user, 2026-10-31, at Gware's Retreat 17531: \"legendhome\"): Gware's Retreat 17531 a legend home, 3 rooms (Gware's Retreat 17531, A Cozy Bedroom 17532, A Horse Corral 17533), entered from Grassy Hilltop 2101 (hills) by its north way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
+			"evidence": "MAPEDIT.276 (the user, 2026-10-31, at Gware's Retreat 17531: \"legendhome\"): Gware's Retreat 17531 a legend home, 3 rooms (Gware's Retreat 17531, A Cozy Bedroom 17532, A Horse Corral 17533), entered from Grassy Hilltop 2101 (hills) by its north way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; Gware's Retreat: room 17531 \"gware's retreat\" (the layout of one house) (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:6599110 north",
 			"house_apart": true,
@@ -19290,6 +19325,7 @@
 			"icon": "house",
 			"name": "Gware's Retreat",
 			"number": 1502,
+			"one_roof": [["mume:6271569", "mume:4165258"]],
 			"origin": "hand",
 			"portals": {"mume:6599110 north": {"at": [121.0, -82.0], "size": [1.0, 1.0]}},
 			"rooms": ["mume:6271569", "mume:4165258", "mume:10230801"]
@@ -19390,9 +19426,15 @@
 				"mume:3006608",
 				"mume:647885"
 			],
-			"evidence": "MAPEDIT.1002 (the user, 2026-11-18, at Labour Yard 114102: \"this and western room also in the instance\") and MAPEDIT.1003 (at Giant Pile of Garbage 114101: \"this one too\"): Labour Yard 114102 (\"the logs lie to the west\", its door to Storage Room 114103), Storage Room 114103 and Giant Pile of Garbage 114101 (\"almost tipping over the edge of the palisade to the north\") are rooms of the Hidden Orkish Outpost instance, entered by Brush Maze 114027's hidden door north and Falling Ridge 114098's door south; its entrance in the free half cell between the two (483,-154.75, MAPEDIT.1004). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur)",
+			"evidence": "MAPEDIT.1002 (the user, 2026-11-18, at Labour Yard 114102: \"this and western room also in the instance\") and MAPEDIT.1003 (at Giant Pile of Garbage 114101: \"this one too\"): Labour Yard 114102 (\"the logs lie to the west\", its door to Storage Room 114103), Storage Room 114103 and Giant Pile of Garbage 114101 (\"almost tipping over the edge of the palisade to the north\") are rooms of the Hidden Orkish Outpost instance, entered by Brush Maze 114027's hidden door north and Falling Ridge 114098's door south; its entrance in the free half cell between the two (483,-154.75, MAPEDIT.1004). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur); FEAT.896, one house by its own words; Crowded Kitchen: room 114105 \"mess hall\" (the layout of one house); Sleeping Quarters: room 114110 \"the walls of the hut\"; Sleeping Quarters: room 114112 \"placed in the hut\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"one_roof": [["mume:1063970", "mume:14590882"], ["mume:10166670", "mume:1129053"], ["mume:12528624", "mume:8202136"], ["mume:14023191", "mume:3832069"]],
 			"origin": "hand",
 			"portals": {"mume:14343860 north": {"at": [483.0, -154.75], "size": [0.4375, 0.4375]}}
+		},
+		"space:hidden-passage": {
+			"evidence": "FEAT.896, one house by its own words; Living Quarters: room 1503 \"the main hall of this building\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"one_roof": [["mume:12675491", "mume:2796879"]],
+			"origin": "hand"
 		},
 		"space:hidden-path": {
 			"add": [
@@ -19451,6 +19493,11 @@
 			"origin": "hand",
 			"portals": {"mume:7295594 west": {"at": [68.625, -69.0], "evidence": "MAPEDIT.218 round 2 (the user: \"The paved tile is gone, but there is some other strange tile. What is it?\"): the flat plate of the entrance's own cell; the entrance now stands inside Old Ruins 1020 against its west side (a spot 0.25 x 0.375 at 68.625,-69, as the Mine Entrance and the Warm Cave do), like a cave mouth in a hill, taking no cell and laying no ground. Undo: drop this line (spec hand-20261031-east-lhun)", "size": [0.25, 0.375]}},
 			"remove": ["mume:7295594"]
+		},
+		"space:hidden-valley": {
+			"evidence": "FEAT.896, one house by its own words; A Noble's House: room 4811 \"a noble's house\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"one_roof": [["mume:6472865", "mume:6123819", "mume:6343306", "mume:10401678", "mume:10661997"], ["mume:6472865", "mume:6123819", "mume:6343306", "mume:10401678", "mume:8253891"], ["mume:6472865", "mume:6123819", "mume:6343306", "mume:15539048", "mume:10661997"], ["mume:6472865", "mume:6123819", "mume:6343306", "mume:15539048", "mume:8253891"], ["mume:5451379", "mume:6123819", "mume:2267485", "mume:10401678", "mume:10661997"], ["mume:5451379", "mume:6123819", "mume:2267485", "mume:10401678", "mume:8253891"], ["mume:5451379", "mume:6123819", "mume:2267485", "mume:15539048", "mume:10661997"], ["mume:5451379", "mume:6123819", "mume:2267485", "mume:15539048", "mume:8253891"], ["mume:5451379", "mume:6123819", "mume:6343306", "mume:10401678", "mume:10661997"], ["mume:5451379", "mume:6123819", "mume:6343306", "mume:10401678", "mume:8253891"], ["mume:5451379", "mume:6123819", "mume:6343306", "mume:15539048", "mume:10661997"], ["mume:5451379", "mume:6123819", "mume:6343306", "mume:15539048", "mume:8253891"]],
+			"origin": "hand"
 		},
 		"space:hidden-valley-2": {
 			"evidence": "MAPEDIT.937 (the user, 2026-11-19 list): the Hidden Valley's one-room instance is drawn as a small cave (its tunnel), not a door; see the portal. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.937, 938)) (tools/place_by_hand.py, hand-20261119-lower-pass); MAPEDIT.937 (the user, 2026-11-17, at Road through the Lower Pass 8301: \"the entrance north is not great. almost unrecognizable\"; 2026-11-20: \"Nope, totally unrecognisable and nothing opens on open exit\"): the way north stated as the free rock entrance at its own size, 7.5 wide and 5.2 high with an opening 2.7 high (was drawn at 0.7: 5.2 wide and 3.6 high, no taller than the boulder of 2.4 x 3.5 that closes it, its opening 1 wide and 1.9 high). The portal's hand place (`at` 464.0, -57.6875, `size` 0.375, `facing` 180) is dropped, so the bake seats the mouth at the side itself; read, not seen: at the hand place the rock's front lay about 4.9 north of the room's middle while the boulder leaf is at 8.0, inside the closed rock. The hidden boulder stays. Undo: drop `model` and this evidence, and give the portal its `at`, `size` and `facing` back. (the user, 2026-10-05 to 2026-12-08 (map-edit batch 1221 wave 2, moria-pass: MAPEDIT.9, 325, 937, 1005, 1350)) (tools/place_by_hand.py, mapedit-20261221-moria-pass)",
@@ -20109,12 +20156,13 @@
 		},
 		"space:house-12344": {
 			"display": "instance",
-			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12344 Alkarambar is a Temple_Ancient_Stone outside on a level pad at its main way's floor (smaller), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12344 Alkarambar is a Temple_Ancient_Stone outside on a level pad at its main way's floor (smaller), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); FEAT.896, one house by its own words; Alkarambar: room 12345 \"carved out of the western wall of the temple\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:12526473 north",
 			"house_model": true,
 			"icon": "chapel",
 			"name": "Alkarambar",
 			"number": 1741,
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:12526473 north": {"at": [285.875, -172.1719], "claim": true, "size": [0.7, 0.656]}},
 			"rooms": ["mume:16271220", "mume:2304897"]
@@ -20278,12 +20326,13 @@
 		},
 		"space:house-15120": {
 			"display": "instance",
-			"evidence": "FIX.1364: 15120 The Huge Wooden Building is the house kit's own two-room timber hall (data/house_kit/outer_crowns.json, the house of the pictures MAPEDIT.1272 was closed on), 2 x 1 cells over 15120 and 15121, outside on a level pad at its main way's floor, its inside an instance (MAPEDIT.1272, the user: \"We need a new long 2x room model\")",
+			"evidence": "FIX.1364: 15120 The Huge Wooden Building is the house kit's own two-room timber hall (data/house_kit/outer_crowns.json, the house of the pictures MAPEDIT.1272 was closed on), 2 x 1 cells over 15120 and 15121, outside on a level pad at its main way's floor, its inside an instance (MAPEDIT.1272, the user: \"We need a new long 2x room model\"); FEAT.896, one house by its own words; The Huge Wooden Building: room 15120 \"the huge wooden building\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:12999277 south",
 			"house_model": true,
 			"icon": "house",
 			"name": "The Huge Wooden Building",
 			"number": 1750,
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:12999277 south": {"offset": [8.0, -16.0], "size": [2.0, 1.0]}},
 			"rooms": ["mume:5438541", "mume:8996269"]
@@ -20314,12 +20363,13 @@
 		},
 		"space:house-17240": {
 			"display": "instance",
-			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 17240 Fish Farm is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 17240 Fish Farm is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); FEAT.896, one house by its own words; Fish Farm: room 17240 \"storage shed\" (the layout of one house) (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:14860182 north",
 			"house_model": true,
 			"icon": "hut",
 			"name": "Fish Farm",
 			"number": 1631,
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:14860182 north": {"claim": true, "size": [0.45, 0.416]}},
 			"rooms": ["mume:6841668", "mume:4917511"]
@@ -20363,12 +20413,13 @@
 		},
 		"space:house-18541": {
 			"display": "instance",
-			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18541 A Small Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18541 A Small Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); FEAT.896, one house by its own words; A Small Barn: room 18542 \"inside a small house\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:2097167 west",
 			"house_model": true,
 			"icon": "house",
 			"name": "A Small Barn",
 			"number": 1755,
+			"one_roof": [["mume:3914986", "mume:11190163"]],
 			"origin": "hand",
 			"portals": {"mume:2097167 west": {"claim": true, "size": [0.7, 0.402]}},
 			"rooms": ["mume:4097591", "mume:3914986", "mume:11190163"]
@@ -20484,12 +20535,13 @@
 		},
 		"space:house-2410": {
 			"display": "instance",
-			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2410 A Wooden Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2410 A Wooden Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); FEAT.896, one house by its own words; A Wooden Cabin: room 2410 \"a wooden cabin\" (the layout of one house) (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:11673690 north",
 			"house_model": true,
 			"icon": "hut",
 			"name": "A Wooden Cabin",
 			"number": 1620,
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:11673690 north": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:16655318", "mume:1646662"]
@@ -20508,12 +20560,13 @@
 		},
 		"space:house-2800": {
 			"display": "instance",
-			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2800 Small Hobbit Farm is a Hobbit_Long_Burrow outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2800 Small Hobbit Farm is a Hobbit_Long_Burrow outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); FEAT.896, one house by its own words; Hobbit House: room 2805 \"hobbit house\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:4912132 south",
 			"house_model": true,
 			"icon": "house",
 			"name": "Small Hobbit Farm",
 			"number": 1622,
+			"one_roof": [["mume:9264197", "mume:3683365", "mume:13868506"]],
 			"origin": "hand",
 			"portals": {"mume:4912132 south": {"claim": true, "size": [0.65, 0.291]}},
 			"rooms": ["mume:561336", "mume:11281330", "mume:9264197", "mume:3683365", "mume:15033643", "mume:13868506"]
@@ -21138,11 +21191,12 @@
 		},
 		"space:inside-the-hut": {
 			"display": "instance",
-			"evidence": "MAPEDIT.876 (the user, 2026-11-16, at Rocky Path 8291: \"this room completelly lacks floor. Is totally transparent\"): the hut's way in (MAPEDIT.793: middle 461.19,-56.75, 0.625 across) reached 0.06 of a cell over the north edge of the Rocky Path 8291 cell (461,-56), so the instance footprint claimed that cell too (found.json bake: footprint cells (461,-57) and (461,-56)) and the land of the room was laid level/left out under it; the way in is moved 0.09 south (middle 461.19,-56.84, same 0.625 size, still against the west side of End of the Path 8344) so it keeps to its own cell (461,-57). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.876 at Rocky Path 8291)) (tools/place_by_hand.py, hand-20261116-hut-rocky-path); MAPEDIT.1366 (the user, 2026-12-06, at Animal Pen 8343: \"this small room should be placed a bit more to the west or left. It is almost on the brink of falling down otherwise\"): the hut's way in a quarter cell west with End of the Path 8344 (middle 461.1875 to 460.9375), so its east edge stays on the room's west edge (MAPEDIT.793: \"it got to be right there with the door\"); north and south as MAPEDIT.876 set them, still inside the cell (461,-57). Undo: drop this line, with the 8343 and 8344 lines of this spec. (the user, 2026-12-06 (MAPEDIT.1366) and 2026-12-02 (MAPEDIT.1349)) (tools/place_by_hand.py, mapedit-20261221-animal-pen)",
+			"evidence": "MAPEDIT.876 (the user, 2026-11-16, at Rocky Path 8291: \"this room completelly lacks floor. Is totally transparent\"): the hut's way in (MAPEDIT.793: middle 461.19,-56.75, 0.625 across) reached 0.06 of a cell over the north edge of the Rocky Path 8291 cell (461,-56), so the instance footprint claimed that cell too (found.json bake: footprint cells (461,-57) and (461,-56)) and the land of the room was laid level/left out under it; the way in is moved 0.09 south (middle 461.19,-56.84, same 0.625 size, still against the west side of End of the Path 8344) so it keeps to its own cell (461,-57). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.876 at Rocky Path 8291)) (tools/place_by_hand.py, hand-20261116-hut-rocky-path); MAPEDIT.1366 (the user, 2026-12-06, at Animal Pen 8343: \"this small room should be placed a bit more to the west or left. It is almost on the brink of falling down otherwise\"): the hut's way in a quarter cell west with End of the Path 8344 (middle 461.1875 to 460.9375), so its east edge stays on the room's west edge (MAPEDIT.793: \"it got to be right there with the door\"); north and south as MAPEDIT.876 set them, still inside the cell (461,-57). Undo: drop this line, with the 8343 and 8344 lines of this spec. (the user, 2026-12-06 (MAPEDIT.1366) and 2026-12-02 (MAPEDIT.1349)) (tools/place_by_hand.py, mapedit-20261221-animal-pen); FEAT.896, one house by its own words; Living Room: room 17787 \"occupants of this hut\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:11187317 west",
 			"house_apart": true,
 			"house_model": true,
 			"icon": "house",
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:11187317 west": {"at": [460.9375, -56.84], "size": [0.625, 0.625]}}
 		},
@@ -21185,6 +21239,11 @@
 			"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
 			"origin": "hand",
 			"portals": {"mume:13592386 east": {"look": "none"}, "mume:4823071 west": {"at": [247.333, -165.0], "size": [0.333, 0.333]}}
+		},
+		"space:inside-the-watchtower": {
+			"evidence": "FEAT.896, one house by its own words; Inside the Watchtower: room 96170 \"added on to the watchtower\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"one_roof": true,
+			"origin": "hand"
 		},
 		"space:intersection-between-fields": {
 			"add": [
@@ -21241,11 +21300,12 @@
 		},
 		"space:jaak-s-treehouse-among-the-living-vines-2": {
 			"display": "instance",
-			"evidence": "Jaak's Treehouse among the Living Vines (119846) a legend home: 119850 Tie's Living Dungeon, 119847 Jaak's Smoking Lounge, 119848 Aurora's Brilliant Prism among the Clouds, 119849 Ayl's Hall of Elven Treasures and Trinkets, entered from Clearing among the Pine Trees (101336) by its up way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "Jaak's Treehouse among the Living Vines (119846) a legend home: 119850 Tie's Living Dungeon, 119847 Jaak's Smoking Lounge, 119848 Aurora's Brilliant Prism among the Clouds, 119849 Ayl's Hall of Elven Treasures and Trinkets, entered from Clearing among the Pine Trees (101336) by its up way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); FEAT.896, one house by its own words; Jaak's Treehouse among the Living Vines: room 119846 \"for the owner of this home\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:1799422 up",
 			"name": "Jaak's Treehouse among the Living Vines",
 			"number": 1042,
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:1799422 up": {"look": "door"}},
 			"rooms": ["mm:119846", "mm:119850", "mm:119847", "mm:119848", "mm:119849"]
@@ -21258,8 +21318,9 @@
 		},
 		"space:jasper-s-tavern": {
 			"display": "instance",
-			"evidence": "MAPEDIT.412 (the user, 2026-11-07, \"two rooms W and W N got to be a house, representing an instance, or may be a small village with 3 entrances\"): Jasper's Tavern with its stables (6 rooms) one instance, entered east from Outside a Noisy Tavern as before and west from Trail by the Stables (11964). Its model is a row for the model requests. Model at the stables' way in: building:stables-wooden-hamlet (pack meshy-mapedits-b, Stables_Wooden_Hamlet.glb, \"tall two-storey wooden stables, keeper's house ..., paddock fence\"), made for this place. Undo: drop this line (spec hand-20261107-greyflood) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.387-447)) (tools/place_by_hand.py, hand-20261107-greyflood)",
+			"evidence": "MAPEDIT.412 (the user, 2026-11-07, \"two rooms W and W N got to be a house, representing an instance, or may be a small village with 3 entrances\"): Jasper's Tavern with its stables (6 rooms) one instance, entered east from Outside a Noisy Tavern as before and west from Trail by the Stables (11964). Its model is a row for the model requests. Model at the stables' way in: building:stables-wooden-hamlet (pack meshy-mapedits-b, Stables_Wooden_Hamlet.glb, \"tall two-storey wooden stables, keeper's house ..., paddock fence\"), made for this place. Undo: drop this line (spec hand-20261107-greyflood) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.387-447)) (tools/place_by_hand.py, hand-20261107-greyflood); FEAT.896, one house by its own words; Jasper's Tavern: room 17799 \"the inn at jasper's tavern\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "village",
+			"one_roof": [["mume:10588086", "mume:13994944"]],
 			"origin": "hand",
 			"portals": {"mume:15112848 west": {"icon": "house", "look": "model", "model": "res://assets/props/meshy-mapedits-b/Stables_Wooden_Hamlet.glb"}}
 		},
@@ -21360,12 +21421,13 @@
 				"mm:123190"
 			],
 			"display": "instance",
-			"evidence": "MAPEDIT.948 (the user, 2026-11-19 list, at Large Farm 110311: \"add this two to the instance south and place the icon properly in the world. it should get a farm icon though. field, two houses or so\") and MAPEDIT.949 (at Farmhands' Quarters 121626: \"Add this compound to the same instance. Even though they are not quite connected, they ar ethe same\"): the Large Farm 110311 and its Spacious Barn 110385 east of it join the farmhouse's instance (the farmhouse, kitchen, loft, the farmhands' quarters and the two rooms behind); the whole farm is one instance entered south from Rocky Valley 110310, drawn as a farmstead (the Farmstead_Mannish model, as the Cosy Farmhouse, MAPEDIT.375), its second way the quarters' door east from Rocky Slope 110312. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.948, 949)) (tools/place_by_hand.py, hand-20261119-large-farm)",
+			"evidence": "MAPEDIT.948 (the user, 2026-11-19 list, at Large Farm 110311: \"add this two to the instance south and place the icon properly in the world. it should get a farm icon though. field, two houses or so\") and MAPEDIT.949 (at Farmhands' Quarters 121626: \"Add this compound to the same instance. Even though they are not quite connected, they ar ethe same\"): the Large Farm 110311 and its Spacious Barn 110385 east of it join the farmhouse's instance (the farmhouse, kitchen, loft, the farmhands' quarters and the two rooms behind); the whole farm is one instance entered south from Rocky Valley 110310, drawn as a farmstead (the Farmstead_Mannish model, as the Cosy Farmhouse, MAPEDIT.375), its second way the quarters' door east from Rocky Slope 110312. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.948, 949)) (tools/place_by_hand.py, hand-20261119-large-farm); FEAT.896, one house by its own words; Large Farmhouse: room 121626 \"farmhands' quarters\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "village",
 			"front": "mume:2811693 south",
 			"house_join": ["mm:123189", "mm:123190"],
 			"icon": "village",
 			"model": "res://assets/props/meshy-mapedits/Farmstead_Mannish.glb",
+			"one_roof": [["mume:3744772", "mume:3427432", "mume:15029078", "mume:9663280", "mume:4805701", "mume:4307822"], ["mume:3744772", "mume:3427432", "mume:9663280", "mume:4805701", "mume:4307822", "mm:123189"]],
 			"origin": "hand",
 			"portals": {"mume:10535279 east": {"at": [220.0, -89.0], "evidence": "MAPEDIT.949 (the user, 2026-11-19 list: \"Add this compound to the same instance\"): the farmhands' quarters' door east from Rocky Slope 110312 goes into the same farmstead mark (one icon, not two). Pack-1119, 2026-11-19. Undo: drop this line", "look": "none", "size": [0.9, 0.9]}, "mume:2811693 south": {"at": [220.0, -89.0], "evidence": "MAPEDIT.948 (the user, 2026-11-19 list: \"place the icon properly in the world. it should get a farm icon though. field, two houses or so\"): the farmstead stands in the free cell (220,-89) south of Rocky Valley 110310 (the farm's way in, its way south) and east of Rocky Slope 110312 (the farmhands' door, its way east), 0.9 a side, facing the valley; the Large Farm's own cell is left to the instance. Pack-1119, 2026-11-19. Undo: drop this line", "facing": 0.0, "icon": "village", "size": [0.9, 0.9]}},
 			"rooms": ["mume:15029078", "mume:4307822", "mume:3427432", "mume:3744772", "mume:4805701", "mume:9663280", "mume:5844336", "mume:15142619"]
@@ -21438,10 +21500,11 @@
 		},
 		"space:living-room-5": {
 			"display": "instance",
-			"evidence": "MAPEDIT.305 (the user, 2026-10-31, at Living Room 3148: \"this is a legendhome\"): Living Room 3148 a legend home, 9 rooms (Living Room 3148, Dining Room 3149, Kitchen 3150, Cellar 3147, Hallway 3152, Bedroom 3151, Master Bedroom 3153, Closet 3154, Private Vault 3155), entered from Maggot's Farm 3144 (field) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
+			"evidence": "MAPEDIT.305 (the user, 2026-10-31, at Living Room 3148: \"this is a legendhome\"): Living Room 3148 a legend home, 9 rooms (Living Room 3148, Dining Room 3149, Kitchen 3150, Cellar 3147, Hallway 3152, Bedroom 3151, Master Bedroom 3153, Closet 3154, Private Vault 3155), entered from Maggot's Farm 3144 (field) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; Cellar: room 3148 \"the living room of farmer maggot's house\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:10489673 west",
 			"name": "Living Room",
+			"one_roof": [["mume:11172262", "mume:10018549", "mume:15802418", "mume:10007780", "mume:8009250"], ["mume:11172262", "mume:10018549", "mume:15802418", "mume:7483250", "mume:8009250"]],
 			"origin": "hand",
 			"portals": {"mume:10489673 west": {"look": "door"}},
 			"rooms": ["mume:11172262", "mume:10018549", "mume:15802418", "mume:11088531", "mume:7483250", "mume:10007780", "mume:15794479", "mume:9158549", "mume:8009250"]
@@ -21644,12 +21707,13 @@
 		},
 		"space:minas-brethil": {
 			"display": "instance",
-			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton): Minas Brethil, the Narrow Path east of the Eastern End of Market Square (116913, 223,-8) and the 23 rooms of the castle beyond it, which MMapper drew from 228,-8, four cells east of the square: one place on the square's east side, an instance (a crowded castle), its door in the free cell straight east of the square; as a miniature at full size it does not fit beside the square, and shifted whole it would land on five rooms of the town (the user, 2026-10-03) (tools/place_by_hand.py, fornost)",
+			"evidence": "FIX.52 (the user's answer 6, streets are the skeleton): Minas Brethil, the Narrow Path east of the Eastern End of Market Square (116913, 223,-8) and the 23 rooms of the castle beyond it, which MMapper drew from 228,-8, four cells east of the square: one place on the square's east side, an instance (a crowded castle), its door in the free cell straight east of the square; as a miniature at full size it does not fit beside the square, and shifted whole it would land on five rooms of the town (the user, 2026-10-03) (tools/place_by_hand.py, fornost); FEAT.896, one house by its own words; Inside the Gates: room 3771 \"the rest of the castle\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "quarter",
 			"frame": {"base": [228, -8, 0]},
 			"front": "mume:5328134 east",
 			"name": "Minas Brethil",
 			"number": 1274,
+			"one_roof": [["mume:184276", "mume:9494431", "mume:10281782", "mume:1583265", "mume:6774078", "mume:13485669", "mm:3783"], ["mume:184276", "mume:9494431", "mm:3767", "mume:1583265", "mume:6774078", "mume:13485669", "mm:3783"]],
 			"origin": "hand",
 			"parent": "space:fornost-erain",
 			"portals": {"mume:5328134 east": {"at": [224.0, -8.0], "size": [1.0, 1.0]}},
@@ -21665,7 +21729,8 @@
 		},
 		"space:mines": {
 			"display": "instance",
-			"evidence": "the orc mines down from the Mountain Pass in Fangorn: an instance by hand. the user chose from the list of the larger caves standing in the world (2026-09-29, TODO 1.18): \"as you recommended\" -- ten of them instances, Rocky Ledge and the Brush-filled Valley left as they are; \"bigger cities should be instances. Bigger cities, bigger zones, or heavy underground zones. All should be instances. If there are miniatures in them, they can be parts of that zone.\" (the user, 2026-09-29, TODO 1.18)",
+			"evidence": "the orc mines down from the Mountain Pass in Fangorn: an instance by hand. the user chose from the list of the larger caves standing in the world (2026-09-29, TODO 1.18): \"as you recommended\" -- ten of them instances, Rocky Ledge and the Brush-filled Valley left as they are; \"bigger cities should be instances. Bigger cities, bigger zones, or heavy underground zones. All should be instances. If there are miniatures in them, they can be parts of that zone.\" (the user, 2026-09-29, TODO 1.18); FEAT.896, one house by its own words; Beneath the Tower: room 20784 \"the top of the tower is a cramped lookout\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"one_roof": [["mume:7867603", "mume:15431693"]],
 			"origin": "hand"
 		},
 		"space:mineshaft": {
@@ -23183,11 +23248,12 @@
 		},
 		"space:overgrown-cart-path": {
 			"display": "instance",
-			"evidence": "MAPEDIT.362 (the user, 2026-11-07: \"and again, to the south ius not a cottage, but a small village or city like settlement\"): Overgrown Cart Path (25 rooms: the cart path, farmyard, tent, stable, barn, porch and windmill) is one instance entered south from Secluded Hills 9744613, drawn as a small village outside (a settlement model is wanted, model request); MAPEDIT.357-361 below put the nested houses' rooms into it. Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway)",
+			"evidence": "MAPEDIT.362 (the user, 2026-11-07: \"and again, to the south ius not a cottage, but a small village or city like settlement\"): Overgrown Cart Path (25 rooms: the cart path, farmyard, tent, stable, barn, porch and windmill) is one instance entered south from Secluded Hills 9744613, drawn as a small village outside (a settlement model is wanted, model request); MAPEDIT.357-361 below put the nested houses' rooms into it. Undo: drop this line (spec hand-20261107-greenway) (the user, 2026-11-07 (MAPEDIT batch A, Greenway)) (tools/place_by_hand.py, hand-20261107-greenway); FEAT.896, one house by its own words; Sturdy Barn: room 120668 \"a lean-to is built off of the barn's main structure\"; Well Kept Stable: room 120675 \"the owner of this stable\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"footing": "draped",
 			"front": "mume:9744613 south",
 			"icon": "village",
 			"model": "res://assets/props/meshy-mapedits/Village_Small_Cluster_Mannish.glb",
+			"one_roof": [["mume:1152980", "mume:11743224", "mume:9289831"], ["mume:10468610", "mume:3610193", "mume:15481159", "mume:7103607"]],
 			"origin": "hand",
 			"portals": {"mume:9744613 south": {"at": [210.0, -101.15], "evidence": "MAPEDIT.521 (the user, 2026-11-07: \"this room is to half covered by the village icon, which is not correct\"): the small village model covered half of Sloping Hills 120455 (210,-102); it now stands inside Secluded Hills 120663's own south half, 1.2 wide, 0.7 deep (y -101.5 to -100.8), clear of 120455. Undo: drop this line (spec hand-20261107-greenway)", "facing": 0.0, "size": [1.2, 0.7]}}
 		},
@@ -23514,11 +23580,12 @@
 		},
 		"space:roadside-alehouse": {
 			"display": "instance",
-			"evidence": "MAPEDIT.202 (the user, 2026-10-31: \"make this an instance, looks too big on the map\"): Roadside Alehouse 778 and its Kitchen 779 an instance entered east from In Front of a Wooden Building 157 (the user, 2026-10-31). Undo: drop this line (spec hand-20261031-west-lhun) (the user, 2026-10-31 (mapedit batch, west Lhun valley)) (tools/place_by_hand.py, hand-20261031-west-lhun)",
+			"evidence": "MAPEDIT.202 (the user, 2026-10-31: \"make this an instance, looks too big on the map\"): Roadside Alehouse 778 and its Kitchen 779 an instance entered east from In Front of a Wooden Building 157 (the user, 2026-10-31). Undo: drop this line (spec hand-20261031-west-lhun) (the user, 2026-10-31 (mapedit batch, west Lhun valley)) (tools/place_by_hand.py, hand-20261031-west-lhun); FEAT.896, one house by its own words; Roadside Alehouse: room 779 \"a pair of double doors leads into the common room\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "house",
 			"front": "mume:6787953 east",
 			"icon": "house",
 			"name": "Roadside Alehouse",
+			"one_roof": true,
 			"origin": "hand",
 			"rooms": ["mume:5244861", "mume:16112799"]
 		},
@@ -23664,6 +23731,11 @@
 			"origin": "hand",
 			"portals": {"mume:8358962 north": {"look": "door"}},
 			"rooms": ["mm:119422"]
+		},
+		"space:rundown-entryway": {
+			"evidence": "FEAT.896, one house by its own words; Rundown Entryway: room 110814 \"cosy riverside cottage\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"one_roof": true,
+			"origin": "hand"
 		},
 		"space:sandstone-tunnel": {
 			"display": "instance",
@@ -23837,11 +23909,12 @@
 		},
 		"space:shepherdess-home": {
 			"display": "instance",
-			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 581 Shepherdess' Home is a Village_Timber outside on a level pad at its main way's floor (smaller), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
+			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 581 Shepherdess' Home is a Village_Timber outside on a level pad at its main way's floor (smaller), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); FEAT.896, one house by its own words; Shepherdess' Home: room 581 \"shepherdess' home\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:8346773 south",
 			"house_apart": true,
 			"house_model": true,
 			"icon": "house",
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:8346773 south": {"at": [34.0, -56.7379], "claim": true, "size": [0.569, 0.476]}}
 		},
@@ -24137,11 +24210,12 @@
 		},
 		"space:sylan-s-home": {
 			"display": "instance",
-			"evidence": "The Foyer (18849) a legend home: 18850 Hall of Trophies, 18851 Sylan's Quarters, entered from The Small, Well-tended Gardens (3893) by its north way, drawn only as a door there, taking no cell; why a legend home: Sylan's home: a statue of Sylan's father, his hall of honour and his quarters (\"this elegant home\"); drawn until now as space:the-foyer's squeezed front (the south half of 222,-4, the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713) (the user, 2026-10-25 (Fornost Erain's legend homes, MAPEDIT.109)) (tools/place_by_hand.py, fornost-legend-homes)",
+			"evidence": "The Foyer (18849) a legend home: 18850 Hall of Trophies, 18851 Sylan's Quarters, entered from The Small, Well-tended Gardens (3893) by its north way, drawn only as a door there, taking no cell; why a legend home: Sylan's home: a statue of Sylan's father, his hall of honour and his quarters (\"this elegant home\"); drawn until now as space:the-foyer's squeezed front (the south half of 222,-4, the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713) (the user, 2026-10-25 (Fornost Erain's legend homes, MAPEDIT.109)) (tools/place_by_hand.py, fornost-legend-homes); FEAT.896, one house by its own words; The Foyer: room 18850 \"sylan's quarters\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:14610018 north",
 			"name": "The Foyer",
 			"number": 1450,
+			"one_roof": [["mm:18849", "mm:18850"]],
 			"origin": "hand",
 			"portals": {"mume:14610018 north": {"look": "door"}},
 			"rooms": ["mm:18849", "mm:18850", "mm:18851"]
@@ -24477,7 +24551,7 @@
 		},
 		"space:the-entrance-dwaling-home": {
 			"display": "instance",
-			"evidence": "MAPEDIT.292 (the user, 2026-10-31, at The Entrance 113416: \"legendhome\"): The Entrance 113416 a legend home, 3 rooms (The Entrance 113416, Fastolph's Lounge 113417, Fastolph's Master Bedroom 119454), entered from Path to Dwaling 108546 (road) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
+			"evidence": "MAPEDIT.292 (the user, 2026-10-31, at The Entrance 113416: \"legendhome\"): The Entrance 113416 a legend home, 3 rooms (The Entrance 113416, Fastolph's Lounge 113417, Fastolph's Master Bedroom 119454), entered from Path to Dwaling 108546 (road) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; The Entrance: room 113416 \"on each side of the hole\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:2810970 west",
 			"house_apart": true,
@@ -24485,6 +24559,7 @@
 			"icon": "hut",
 			"name": "The Entrance",
 			"number": 1503,
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:2810970 west": {"at": [171.0, -65.0], "size": [1.0, 1.0]}},
 			"rooms": ["mume:15687766", "mume:7450887", "mume:13984541"]
@@ -24505,9 +24580,10 @@
 				"mume:2380186"
 			],
 			"display": "instance",
-			"evidence": "MAPEDIT.894 (the user, 2026-11-16, at At the Outer Castlegate 11446: \"actually the castle may also start here, including this room, room south, N E N etc\"): the castle instance (the keep, MAPEDIT.409/816) now begins at the outer gate: At the Outer Castlegate 11446, Old Guardpost 11451 and Atop the Tower 11450 south of it, Path to the Castle Keep 11447, Gate to the Castle Keep 11448, Old Barracks 11458 and Prison Cells 11459 north of the gate, the Castle Stables 11449 and the Forges 11452 south of it join the keep's 12 rooms; its way in is east from At the Old Well 99279 (the castle model now stands over the ward and the keep, 5 by 5 cells from 230.5 to 235.5, centre 233,-174). MAPEDIT.816 (coordinator, 2026-11-19): the whole-castle model Minhiriath_Castle_Whole (about 60 m, gatehouse on its front) stands over the ward and the keep, its gatehouse toward the way in. Undo: drop this line MAPEDIT.1297/1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms\"; answering the Cities Icons session: \"3 rooms are taken out, the others stay in the instance and build a 2 room icon for the castle ... place the castle next to the entrance and let me live-check\"): At the Outer Castlegate 11446, Old Guardpost 11451 and Atop the Tower 11450 leave the instance and are world rooms again, east of At the Old Well 99279; the castle's way in is now north from 11446 into Path to the Castle Keep 11447, and its outside is the two-cell icon gem.minhiriath-castle on the cells north of the road (231..232,-174), built from parts; the whole-castle model is no longer the icon (kept in the catalogue). MAPEDIT.1298 (the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): the island moves (+4,+4) beside the castle wall rooms (hand_mapedit.1298_castle_island_east.json), so this space's portal at the gate is now at (235.5,-170) and the icon on (235..236,-170). (the user, 2026-11-16 (MAPEDIT.894 at At the Outer Castlegate)) (tools/place_by_hand.py, hand-20261116-castle-gate)",
+			"evidence": "MAPEDIT.894 (the user, 2026-11-16, at At the Outer Castlegate 11446: \"actually the castle may also start here, including this room, room south, N E N etc\"): the castle instance (the keep, MAPEDIT.409/816) now begins at the outer gate: At the Outer Castlegate 11446, Old Guardpost 11451 and Atop the Tower 11450 south of it, Path to the Castle Keep 11447, Gate to the Castle Keep 11448, Old Barracks 11458 and Prison Cells 11459 north of the gate, the Castle Stables 11449 and the Forges 11452 south of it join the keep's 12 rooms; its way in is east from At the Old Well 99279 (the castle model now stands over the ward and the keep, 5 by 5 cells from 230.5 to 235.5, centre 233,-174). MAPEDIT.816 (coordinator, 2026-11-19): the whole-castle model Minhiriath_Castle_Whole (about 60 m, gatehouse on its front) stands over the ward and the keep, its gatehouse toward the way in. Undo: drop this line MAPEDIT.1297/1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms\"; answering the Cities Icons session: \"3 rooms are taken out, the others stay in the instance and build a 2 room icon for the castle ... place the castle next to the entrance and let me live-check\"): At the Outer Castlegate 11446, Old Guardpost 11451 and Atop the Tower 11450 leave the instance and are world rooms again, east of At the Old Well 99279; the castle's way in is now north from 11446 into Path to the Castle Keep 11447, and its outside is the two-cell icon gem.minhiriath-castle on the cells north of the road (231..232,-174), built from parts; the whole-castle model is no longer the icon (kept in the catalogue). MAPEDIT.1298 (the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): the island moves (+4,+4) beside the castle wall rooms (hand_mapedit.1298_castle_island_east.json), so this space's portal at the gate is now at (235.5,-170) and the icon on (235..236,-170). (the user, 2026-11-16 (MAPEDIT.894 at At the Outer Castlegate)) (tools/place_by_hand.py, hand-20261116-castle-gate); FEAT.896, one house by its own words; The Castle Stables: room 11449 \"the castle stables\"; Storage Room and Wine Cellar: room 11455 \"main entrance to the castle of minhiriath\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:12314225 north",
 			"kind": "keep",
+			"one_roof": [["mume:104542", "mume:6283647"], ["mume:14957943", "mume:8812838", "mume:14707629", "mume:6326687", "mume:15171373", "mume:1650603", "mume:14898107", "mume:2658156", "mume:4839264", "mume:2721265"], ["mume:14957943", "mume:8812838", "mume:14707629", "mume:6326687", "mume:15171373", "mume:14898107", "mume:2658156", "mume:4839264", "mume:4625539", "mume:2721265"], ["mume:14957943", "mume:8812838", "mume:14707629", "mume:14286168", "mume:15171373", "mume:1650603", "mume:14898107", "mume:2658156", "mume:4839264", "mume:2721265"], ["mume:14957943", "mume:8812838", "mume:14707629", "mume:14286168", "mume:15171373", "mume:14898107", "mume:2658156", "mume:4839264", "mume:4625539", "mume:2721265"]],
 			"origin": "hand",
 			"portals": {"mume:12314225 north": {"at": [235.5, -170.0], "size": [2, 1]}}
 		},
@@ -24659,31 +24735,14 @@
 				"mume:5870874",
 				"mume:12314609"
 			],
-			"evidence": "the Grey Havens, one instance of both halves by hand: Harlond, entered from Harlond East Gate, and Forlond, whose rooms are added here and which is entered from Before the North Gate of Forlond as a second way in (TODO 1.18). \"bigger cities should be instances. Bigger cities, bigger zones, or heavy underground zones. All should be instances. If there are miniatures in them, they can be parts of that zone.\" (the user, 2026-09-29, TODO 1.18) FIX.70: its outside drawn as a city miniature (the town model, icon town, not a gate) in the cell west of Harlond East Gate (1122, 62,-76), at 61,-76, freed by Near a Dock (104402), which went into the watery cave's place one cell north; still the one instance entered from the gate and from Forlond (TODO 1.18) (the user, 2026-10-04)",
+			"evidence": "the Grey Havens, one instance of both halves by hand: Harlond, entered from Harlond East Gate, and Forlond, whose rooms are added here and which is entered from Before the North Gate of Forlond as a second way in (TODO 1.18). \"bigger cities should be instances. Bigger cities, bigger zones, or heavy underground zones. All should be instances. If there are miniatures in them, they can be parts of that zone.\" (the user, 2026-09-29, TODO 1.18) FIX.70: its outside drawn as a city miniature (the town model, icon town, not a gate) in the cell west of Harlond East Gate (1122, 62,-76), at 61,-76, freed by Near a Dock (104402), which went into the watery cave's place one cell north; still the one instance entered from the gate and from Forlond (TODO 1.18) (the user, 2026-10-04); FEAT.896, one house by its own words; Guard's Mess Hall: room 1693 \"large undecorated building\"; The Spicy Swordfish House: room 1702 \"one of the inn's specialities\"; Garrison: room 1734 \"this very large building houses most of the town's guards\"; A Grand Foyer: room 1763 \"a smoky chamber can be seen to the north\" (the layout of one house) (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:10231973 west",
 			"icon": "town",
 			"model": "res://assets/town/meshy-elven/Grey_Havens_City.glb",
+			"one_roof": [["mume:8089891", "mume:6539914"], ["mume:7693954", "mume:2738595"], ["mume:4433931", "mume:11932516"], ["mm:1763", "mm:1776"]],
+			"origin": "hand",
 			"portals": {"mume:10231973 west": {"at": [61.0, -76.0], "size": [1.0, 1.0]}, "mume:10287257 south": {"evidence": "FEAT.4: Forlond's own town outside its North Gate (the user, 2026-10-05: \"place farlond city icon where it belongs on the map!\"): a second outside of the one Grey Havens instance, a town in the cell south of Before the North Gate of Forlond (146), where its hidden door leads in to Forlond's North Gate (1752); the model's file goes here as `model` (the user, 2026-10-08, of an elven town model: \"Yes, and one for other elven places too\")", "icon": "town", "look": "model", "model": "res://assets/town/meshy-elven/Grey_Havens_City.glb"}},
-			"ring_course": [
-				{
-					"open": true,
-					"parts": [
-						{"kind": "stone", "points": [[47.5, -81.5], [47.5, -91.5]], "assembly": "harlond", "reason": "our reading (FEAT.633): the city wall stands on the outer sides of the town, straight (the user, 2026-12-23: \"Have you actually straightened city walls? Fornost, bree? GH also fits well\"), and starts at the gulf. 1612 Path along the City Wall: \"To the east the north-east corner of the city wall can be seen with a staircase leading up to the top of it\"; 1610 Rampart Road: \"following the city wall that separates The Grey Havens from the wilderness\"; the gate, 1607 Inside the Grey Havens: \"You are just inside the city walls of Harlond\", \"Through the gate to the east lies outdoor adventure\"; 1622: \"following the great wall surrounding the city\", \"some twenty feet high\"; 1623 Havens Park: \"The solid city wall lies directly to your east\"; 1624: \"the city wall lies to the south and east\". North of 1611 and 1612 lies the gulf: open"},
-						{"kind": "stone", "points": [[47.5, -91.5], [39.5, -91.5], [39.5, -89.5]], "assembly": "harlond", "reason": "our reading (FEAT.633): the south wall runs straight on one line, one cell of park south of 1624 (\"the city wall lies to the south and east\": it does), outside the houses and gardens of the town: 1692 Guard's Mess Hall (\"feeds the town guards\"), 1694 A Dense Grove (\"a grove this dense in the city\"), 101436 Doyok's Sanctuary, 101437 Musical Garden, 119419 Limp's Serene Garden, 101438 Sihir's Winery; its west corner turns north to 1642's south-west corner"},
-						{"kind": "stone", "points": [[39.5, -89.5], [37.5, -89.5]], "assembly": "harlond", "reason": "1642 Valinor Street: \"Connected to the city wall to the south is a spiral staircase leading up to a tower\"; our reading (FEAT.633): from the corner at its south-west the wall runs behind 1643 and 1644, \"not far from the Harlond quay\", to the corner of the stone tower 1649 (\"the main floor of a small tower\"); the quays stay open"}
-					],
-					"towers": [
-						{"at": [39.5, -89.5], "reason": "1642 Valinor Street: \"Connected to the city wall to the south is a spiral staircase leading up to a tower\"; 1703 Watchtower, over it: \"This tower rises about ten feet above the city wall and gives a commanding view of the surrounding area\". Our reading (FEAT.633): it stands on the wall's corner at 1642's south-west, an inner corner the assembly gives no tower"}
-					]
-				},
-				{
-					"open": true,
-					"parts": [
-						{"kind": "stone", "points": [[21.5, -74.5], [24.5, -74.5], [24.5, -73.5], [25.5, -73.5], [25.5, -74.5], [28.5, -74.5]], "assembly": "forlond", "reason": "the gate, 146 Before the North Gate of Forlond: \"The great, white stone walls that surround the city break only here, and in that gap stands a huge, iron gate\"; 1752 Forlond's North Gate: \"The gate is high and made of solid oak and banded with strips of iron\"; 1757 Outdoor Meeting Grounds: \"bounded on the north by the city wall and the imposing mountains of Ered Luin\"; 1751 Post Office: \"a circular stairway leads to the top of the city wall\"; 1750 over it: \"a small stone platform on top of the city wall\". Our reading (FEAT.633): one straight line along the north sides of 1757, 1751 and 1748, from the shore west of the town to Osse's Temple 1773, the gate's room 1752 alone in front of it as a gatehouse (the user, 2026-12-23: \"Have you actually straightened city walls?\")"},
-						{"kind": "stone", "points": [[28.5, -74.5], [33.5, -74.5]], "assembly": "forlond", "reason": "the user, 2026-12-23: \"Walls on the land only\", of the choice \"the wall runs on the land side only, and the water sides stay open\": on behind Osse's Temple 1773, the pond and the beach 1770 to the shore of the gulf; the sides toward the gulf, the beaches, the cove and the pond are open"}
-					]
-				}
-			]
+			"ring_course": [{"open": true, "parts": [{"assembly": "harlond", "kind": "stone", "points": [[47.5, -81.5], [47.5, -91.5]], "reason": "our reading (FEAT.633): the city wall stands on the outer sides of the town, straight (the user, 2026-12-23: \"Have you actually straightened city walls? Fornost, bree? GH also fits well\"), and starts at the gulf. 1612 Path along the City Wall: \"To the east the north-east corner of the city wall can be seen with a staircase leading up to the top of it\"; 1610 Rampart Road: \"following the city wall that separates The Grey Havens from the wilderness\"; the gate, 1607 Inside the Grey Havens: \"You are just inside the city walls of Harlond\", \"Through the gate to the east lies outdoor adventure\"; 1622: \"following the great wall surrounding the city\", \"some twenty feet high\"; 1623 Havens Park: \"The solid city wall lies directly to your east\"; 1624: \"the city wall lies to the south and east\". North of 1611 and 1612 lies the gulf: open"}, {"assembly": "harlond", "kind": "stone", "points": [[47.5, -91.5], [39.5, -91.5], [39.5, -89.5]], "reason": "our reading (FEAT.633): the south wall runs straight on one line, one cell of park south of 1624 (\"the city wall lies to the south and east\": it does), outside the houses and gardens of the town: 1692 Guard's Mess Hall (\"feeds the town guards\"), 1694 A Dense Grove (\"a grove this dense in the city\"), 101436 Doyok's Sanctuary, 101437 Musical Garden, 119419 Limp's Serene Garden, 101438 Sihir's Winery; its west corner turns north to 1642's south-west corner"}, {"assembly": "harlond", "kind": "stone", "points": [[39.5, -89.5], [37.5, -89.5]], "reason": "1642 Valinor Street: \"Connected to the city wall to the south is a spiral staircase leading up to a tower\"; our reading (FEAT.633): from the corner at its south-west the wall runs behind 1643 and 1644, \"not far from the Harlond quay\", to the corner of the stone tower 1649 (\"the main floor of a small tower\"); the quays stay open"}], "towers": [{"at": [39.5, -89.5], "reason": "1642 Valinor Street: \"Connected to the city wall to the south is a spiral staircase leading up to a tower\"; 1703 Watchtower, over it: \"This tower rises about ten feet above the city wall and gives a commanding view of the surrounding area\". Our reading (FEAT.633): it stands on the wall's corner at 1642's south-west, an inner corner the assembly gives no tower"}]}, {"open": true, "parts": [{"assembly": "forlond", "kind": "stone", "points": [[21.5, -74.5], [24.5, -74.5], [24.5, -73.5], [25.5, -73.5], [25.5, -74.5], [28.5, -74.5]], "reason": "the gate, 146 Before the North Gate of Forlond: \"The great, white stone walls that surround the city break only here, and in that gap stands a huge, iron gate\"; 1752 Forlond's North Gate: \"The gate is high and made of solid oak and banded with strips of iron\"; 1757 Outdoor Meeting Grounds: \"bounded on the north by the city wall and the imposing mountains of Ered Luin\"; 1751 Post Office: \"a circular stairway leads to the top of the city wall\"; 1750 over it: \"a small stone platform on top of the city wall\". Our reading (FEAT.633): one straight line along the north sides of 1757, 1751 and 1748, from the shore west of the town to Osse's Temple 1773, the gate's room 1752 alone in front of it as a gatehouse (the user, 2026-12-23: \"Have you actually straightened city walls?\")"}, {"assembly": "forlond", "kind": "stone", "points": [[28.5, -74.5], [33.5, -74.5]], "reason": "the user, 2026-12-23: \"Walls on the land only\", of the choice \"the wall runs on the land side only, and the water sides stay open\": on behind Osse's Temple 1773, the pond and the beach 1770 to the shore of the gulf; the sides toward the gulf, the beaches, the cove and the pond are open"}]}]
 		},
 		"space:the-guardroom-by-the-covered-bridge": {
 			"display": "instance",
@@ -24877,12 +24936,13 @@
 		},
 		"space:the-old-castle-of-the-lone-lands": {
 			"display": "instance",
-			"evidence": "MAPEDIT.685 (the user, 2026-11-13, at Before the Castle Gate 5049: \"i guess the whole place south should be an instance, otherwise it takes too much space on the map\"; MAPEDIT.683: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin\"): everything south of the broken portcullis 5049: the Old Castle Gate 5048, the Castle Yard 5047 with the walls 5046 and the tower 5045 up from it, the Old Stone Building 5094, the Castle Square 5086 and the keep (Entrance to the Castle Keep 103448 and the 12 rooms of its halls, kitchen, throne-hall, dungeon and prison cell), one ruined Numenorean castle. Its look (ruined Numenorean walls, floor, stairs up) waits on the ruin kit: docs/model-requests.md. Undo: drop this entry and the two rejections (spec hand-20261114-ruined-castles), then apply castle-lonelands again. (the user, 2026-11-13 (mapedit requests 671, 685 of the evening walk; batch 5 of 2026-11-14)) (tools/place_by_hand.py, hand-20261114-ruined-castles)",
+			"evidence": "MAPEDIT.685 (the user, 2026-11-13, at Before the Castle Gate 5049: \"i guess the whole place south should be an instance, otherwise it takes too much space on the map\"; MAPEDIT.683: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin\"): everything south of the broken portcullis 5049: the Old Castle Gate 5048, the Castle Yard 5047 with the walls 5046 and the tower 5045 up from it, the Old Stone Building 5094, the Castle Square 5086 and the keep (Entrance to the Castle Keep 103448 and the 12 rooms of its halls, kitchen, throne-hall, dungeon and prison cell), one ruined Numenorean castle. Its look (ruined Numenorean walls, floor, stairs up) waits on the ruin kit: docs/model-requests.md. Undo: drop this entry and the two rejections (spec hand-20261114-ruined-castles), then apply castle-lonelands again. (the user, 2026-11-13 (mapedit requests 671, 685 of the evening walk; batch 5 of 2026-11-14)) (tools/place_by_hand.py, hand-20261114-ruined-castles); FEAT.896, one house by its own words; Corridor: room 103448 \"entrance to the castle keep\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "space",
 			"front": "mume:7301378 south",
 			"icon": "gate",
 			"name": "the Old Castle of the Lone-lands",
 			"number": 1526,
+			"one_roof": [["mume:14515731", "mume:12546118", "mume:15813364", "mume:13545989", "mume:571581", "mume:1578808", "mume:6762244", "mume:2215798", "mume:7671155", "mume:14088939"], ["mume:14515731", "mume:12546118", "mume:15813364", "mume:13545989", "mume:1578808", "mume:6762244", "mume:2215798", "mume:10195447", "mume:7671155", "mume:14088939"]],
 			"origin": "hand",
 			"rooms": ["mume:481690", "mume:15499915", "mume:2997092", "mume:14768360", "mume:5498344", "mume:14532427", "mume:14515731", "mume:12546118", "mume:15813364", "mume:13545989", "mume:571581", "mume:1578808", "mume:6762244", "mume:2215798", "mume:8448576", "mume:10195447", "mume:7671155", "mume:777224", "mume:14088939"]
 		},
@@ -25056,10 +25116,11 @@
 		},
 		"space:the-treehouse-hallway": {
 			"display": "instance",
-			"evidence": "MAPEDIT.274 (the user, 2026-10-31, at The Treehouse Hallway 19817: \"legendhome\"): The Treehouse Hallway 19817 a legend home, 3 rooms (The Treehouse Hallway 19817, The Training Yard 19818, Gaulgon's Headquarters 19819), entered from A Small Lonely Hill 2109 (hills) by its up way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes)",
+			"evidence": "MAPEDIT.274 (the user, 2026-10-31, at The Treehouse Hallway 19817: \"legendhome\"): The Treehouse Hallway 19817 a legend home, 3 rooms (The Treehouse Hallway 19817, The Training Yard 19818, Gaulgon's Headquarters 19819), entered from A Small Lonely Hill 2109 (hills) by its up way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; The Treehouse Hallway: room 19817 \"this large natural hallway\" (the layout of one house) (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "legend",
 			"front": "mume:4679535 up",
 			"name": "The Treehouse Hallway",
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:4679535 up": {"look": "door"}},
 			"rooms": ["mume:12656293", "mume:7201019", "mume:4614520"]
@@ -25468,13 +25529,14 @@
 		},
 		"space:tom-bombadils-house": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, mapedit-20261225-tom-bombadil)",
+			"evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, mapedit-20261225-tom-bombadil); FEAT.896, one house by its own words; The Kitchen: room 17341 \"in the house of tom bombadil\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "house",
 			"front": "mume:12850683 south",
 			"icon": "house",
 			"model": "res://assets/props/meshy-houses/Timbered_House.glb",
 			"name": "Tom Bombadil's House",
 			"number": 1840,
+			"one_roof": [["mume:7026646", "mume:8908382", "mume:13171365", "mume:4047634", "mume:11936869"]],
 			"origin": "hand",
 			"portals": {"mume:11739602 east": {"evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line", "look": "none"}, "mume:12850683 south": {"at": [200.5, -92.0], "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line", "facing": 0.0, "size": [2.0, 3.0]}, "mume:14113966 north": {"evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line", "look": "none"}, "mume:14544031 east": {"evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line", "look": "none"}, "mume:821522 south": {"evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line", "look": "none"}},
 			"rooms": ["mume:9004985", "mume:12771354", "mume:8695404", "mume:12112135", "mume:2195702", "mume:6933192", "mume:5524577", "mume:8908382", "mume:7026646", "mume:13171365", "mume:4047634", "mume:11936869"]
@@ -25492,9 +25554,10 @@
 				"mume:15320792",
 				"mume:113719"
 			],
-			"evidence": "MAPEDIT.994 (the user, 2026-11-18, at Trail to a Camp 115248: \"I do not quite like the idea, but lets add this room, rooms NW, NE, NN to the instance of the camp, instance NNN. This will allow us to place the other piece of the puzzle into the world\"): Trail to a Camp 115248, Blackened Trail near a Camp 115249 (N, the way between), Burning Knoll 115250 (NW), Small Knoll 115252 (NE) and Trail before a Bloody Gate 115251 (NN) are rooms of the orc camp's instance; its way in is now north from Road before a Large Camp 115247. It keeps MAPEDIT.73 G's walled-town icon (the user, 2026-10-18: \"Both icons on fifth screenshot should be actual towers,city or village - city better\"). Undo: drop this line (and put back the MAPEDIT.73 G entry: icon town) (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur); FEAT.776 the big camp's palisade as the rooms describe it, one gate, south at 115477 (study-outposts section 3). No orc gate model exists: the timber gate and palisade of assembly bree-west stand in. (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale)",
+			"evidence": "MAPEDIT.994 (the user, 2026-11-18, at Trail to a Camp 115248: \"I do not quite like the idea, but lets add this room, rooms NW, NE, NN to the instance of the camp, instance NNN. This will allow us to place the other piece of the puzzle into the world\"): Trail to a Camp 115248, Blackened Trail near a Camp 115249 (N, the way between), Burning Knoll 115250 (NW), Small Knoll 115252 (NE) and Trail before a Bloody Gate 115251 (NN) are rooms of the orc camp's instance; its way in is now north from Road before a Large Camp 115247. It keeps MAPEDIT.73 G's walled-town icon (the user, 2026-10-18: \"Both icons on fifth screenshot should be actual towers,city or village - city better\"). Undo: drop this line (and put back the MAPEDIT.73 G entry: icon town) (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-dol-guldur); FEAT.776 the big camp's palisade as the rooms describe it, one gate, south at 115477 (study-outposts section 3). No orc gate model exists: the timber gate and palisade of assembly bree-west stand in. (the user, 2026-12-26) (tools/place_by_hand.py, trail-in-the-camp-scale); FEAT.896, one house by its own words; Inside a Wooden Guard Tower: room 115523 \"inside a wooden guard tower\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:6557031 north",
 			"icon": "town",
+			"one_roof": [["mume:8569214", "mume:9038079"]],
 			"origin": "hand",
 			"ring_course": [{"parts": [{"assembly": "bree-west", "kind": "palisade", "points": [[506.5, -170.5], [506.5, -168.5], [507.5, -168.5], [507.5, -167.5], [508.5, -167.5], [508.5, -165.5]], "reason": "115512 \"A massive wooden guard tower looms above, on top of a buttress in the palisade\"; 115538 \"the chaotic noise of the camp still penetrates the thin walls\": the line goes round the barracks"}, {"assembly": "bree-west", "kind": "palisade", "points": [[508.5, -165.5], [515.5, -165.5]], "reason": "115511 \"The trail comes to an abrupt stop at the wooden palisade\"; 115488 \"a crude but effective palisade has been built to the north\""}, {"assembly": "bree-west", "kind": "palisade", "points": [[515.5, -165.5], [515.5, -173.5]], "reason": "the east side of the camp, closing the line from 115488's north palisade to the gate's side"}, {"assembly": "orc-camp-logs", "kind": "palisade", "points": [[515.5, -173.5], [508.5, -173.5]], "reason": "115477 \"a broad gate to the south, consisting of two swinging doors, reinforced with strips of charred metal\" and \"A palisade has been built on both sides of the trail\"; 115481 \"The rugged palisade lies to the south\"; 115251 \"two spiked metal wings ... held up by two enormous twisted stone pillars\": the gate is the orc camp's, the wall the same logs"}, {"assembly": "bree-west", "kind": "palisade", "points": [[508.5, -173.5], [508.5, -170.5], [506.5, -170.5]], "reason": "115515 \"a crude but effective palisade built to the west of here\""}]}],
 			"wood_round": {"band": 4, "clear": 1, "evidence": "FEAT.769, the user, 2026-12-24: \"Surrounding terrain must be forest etc\". The approach is a trail under the trees of southern Mirkwood: past one open cell round the camp and its way in its region's own wood stands (regions.json, filler). Undo: drop this line"}
@@ -25717,11 +25780,12 @@
 		},
 		"space:village-square-of-dwaling": {
 			"display": "instance",
-			"evidence": "MAPEDIT.880 (the user, 2026-11-16, at the Fish Market of Dwaling 17242: \"north could be a better icon\"): the Dwaling square's instance stood in the world as a plain small cottage with one door; a village stands there, so the village icon (TownModel.village(): the Shire's hobbit houses, in_shire) replaces it. Undo: drop this line (the user, 2026-11-16 (MAPEDIT.878, 879, 880 at Dwaling)) (tools/place_by_hand.py, hand-20261116-dwaling)",
+			"evidence": "MAPEDIT.880 (the user, 2026-11-16, at the Fish Market of Dwaling 17242: \"north could be a better icon\"): the Dwaling square's instance stood in the world as a plain small cottage with one door; a village stands there, so the village icon (TownModel.village(): the Shire's hobbit houses, in_shire) replaces it. Undo: drop this line (the user, 2026-11-16 (MAPEDIT.878, 879, 880 at Dwaling)) (tools/place_by_hand.py, hand-20261116-dwaling); FEAT.896, one house by its own words; The Waterside Inn: room 17237 \"the inn's rooms\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"front": "mume:2918554 north",
 			"icon": "village",
 			"name": "Village Square of Dwaling",
 			"number": 1528,
+			"one_roof": [["mume:14384241", "mume:2776598"]],
 			"origin": "hand",
 			"rooms": ["mume:1965948", "mume:8224734", "mume:11945071", "mume:12152538", "mume:14384241", "mume:2776598", "mume:10117232"]
 		},
@@ -25779,11 +25843,12 @@
 		},
 		"space:way-station-of-tower-hills": {
 			"display": "instance",
-			"evidence": "MAPEDIT.228 (the user, 2026-10-31, of Way Station of Tower Hills 113722: \"make this 3 indoor tower rooms an instance, house type\") + MAPEDIT.229 (the user, 2026-10-31, \"place like L shaped house in the norther west corner of the room? wide one west side and north sides are entrances, house takes W NW and N sides of the room. Wide in west and north side, but not taking too much of the room\"): the three indoor rooms (the stable 113720, the storage room 113721 and the main room 113722) are one instance, house family, entered from the Wagon Trail by Wagon Trail by a Way Station 113719's north and west ways, a house taking its west, north-west and north sides (the L shape is FEAT.172's model; the footprint here is the trail's whole cell). Replaces the miniature. Undo: drop this line (tools/place_by_hand/hand_20261031_tower_hills.json) (the user, 2026-10-31 (the Tower Hills playtest, MAPEDIT.228-231)) (tools/place_by_hand.py, hand-20261031-tower-hills)",
+			"evidence": "MAPEDIT.228 (the user, 2026-10-31, of Way Station of Tower Hills 113722: \"make this 3 indoor tower rooms an instance, house type\") + MAPEDIT.229 (the user, 2026-10-31, \"place like L shaped house in the norther west corner of the room? wide one west side and north sides are entrances, house takes W NW and N sides of the room. Wide in west and north side, but not taking too much of the room\"): the three indoor rooms (the stable 113720, the storage room 113721 and the main room 113722) are one instance, house family, entered from the Wagon Trail by Wagon Trail by a Way Station 113719's north and west ways, a house taking its west, north-west and north sides (the L shape is FEAT.172's model; the footprint here is the trail's whole cell). Replaces the miniature. Undo: drop this line (tools/place_by_hand/hand_20261031_tower_hills.json) (the user, 2026-10-31 (the Tower Hills playtest, MAPEDIT.228-231)) (tools/place_by_hand.py, hand-20261031-tower-hills); FEAT.896, one house by its own words; Way Station's Stable: room 113722 \"main room of a way station\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
 			"family": "house",
 			"front": "mume:15022359 north",
 			"icon": "house",
 			"name": "Way Station of Tower Hills",
+			"one_roof": [["mume:13206422", "mume:2755589"]],
 			"origin": "hand",
 			"portals": {"mume:15022359 north": {"at": [83.0, -66.0], "evidence": "MAPEDIT.228 (the user, 2026-10-31, of Way Station of Tower Hills 113722: \"make this 3 indoor tower rooms an instance, house type\") + MAPEDIT.229 (the user, 2026-10-31, \"place like L shaped house in the norther west corner of the room? wide one west side and north sides are entrances, house takes W NW and N sides of the room. Wide in west and north side, but not taking too much of the room\"): the L-shaped house (its model FEAT.172) stands in the north-west corner of the Wagon Trail 113719's cell, its north arm over the way north into the main room 113722. Undo: drop this line (tools/place_by_hand/hand_20261031_tower_hills.json)", "size": [1.0, 1.0], "stands": "room"}, "mume:15022359 west": {"evidence": "MAPEDIT.228 (the user, 2026-10-31, of Way Station of Tower Hills 113722: \"make this 3 indoor tower rooms an instance, house type\") + MAPEDIT.229 (the user, 2026-10-31, \"place like L shaped house in the norther west corner of the room? wide one west side and north sides are entrances, house takes W NW and N sides of the room. Wide in west and north side, but not taking too much of the room\"): the stable's double doors (113720 east) open on the house's west arm, the same house, no second model. Undo: drop this line (tools/place_by_hand/hand_20261031_tower_hills.json)", "look": "none"}},
 			"rooms": ["mume:3996611", "mume:13206422", "mume:2755589"]
@@ -25931,6 +25996,11 @@
 			"origin": "hand",
 			"portals": {"mume:16114030 east": {"look": "door"}},
 			"rooms": ["mm:116492", "mm:119855"]
+		},
+		"space:western-zones": {
+			"evidence": "FEAT.896, one house by its own words; Tolkien Forum: room 113224 \"the great hall connecting all of the areas\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"one_roof": [["mume:6825820", "mume:7108864", "mume:8740083", "mume:3319748"]],
+			"origin": "hand"
 		},
 		"space:white-square": {
 			"display": "miniature",

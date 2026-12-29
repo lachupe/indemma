@@ -37,7 +37,7 @@ func run() -> void:
 			for other: Variant in layout.beside(id, side):
 				var theirs: String = index.key_of(str(other))
 				if not key.is_empty() and not theirs.is_empty() and theirs != key and layout.space_of(str(other)) == layout.space_of(id) \
-						and SpaceNesting.one_roof(layout, layout.space_of(id)):
+						and SpaceNesting.one_roof(layout, layout.space_of(id), id, str(other)):
 					split.append("%s and %s beside it: buildings %s and %s" % [id, other, key, theirs])
 		for side: int in RoomPositions.MEET_SIDES:
 			gaps.append_array(gap_to(layout, id, side))

@@ -193,7 +193,7 @@ const SPACE_FIELDS: Dictionary = {
 	"stairwell_model": "model",
 	"footing": "space_footing",
 	"model_rim": "model_rim",
-	"model_ruins": "space_flag", "house_model": "space_flag", "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag",
+	"model_ruins": "space_flag", "house_model": "space_flag", "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "one_roof",
 	"town_gate": "town_gate",
 	"earthworks": "earthworks",
 	"hillside": "hillside",
@@ -371,6 +371,21 @@ static func valid_model(value: Variant) -> bool:
 		return FileAccess.file_exists(path)
 	return path.begins_with(MODEL_PREFIX) and path.to_lower().ends_with(MODEL_SUFFIX) and ResourceLoader.exists(path)
 
+static func valid_room_groups(value: Variant) -> bool:
+	if not value is Array or (value as Array).is_empty():
+		return false
+	for group: Variant in value:
+		if not group is Array or (group as Array).size() < 2:
+			return false
+		var named: Dictionary = {}
+		for key: Variant in group:
+			if not valid_room_key(key):
+				return false
+			named[str(key)] = true
+		if named.size() != (group as Array).size():
+			return false
+	return true
+
 static func valid_space_value(kind: String, value: Variant) -> bool:
 	if kind in ["display", "icon", "space_scale"] and value is String and value == AUTO:
 		return true
@@ -442,6 +457,8 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 			return value is String and value in TOWN_GATES
 		"space_flag":
 			return value is bool
+		"one_roof":
+			return value is bool or valid_room_groups(value)
 		"space_walls":
 			return value in SPACE_WALLS
 		"model_rim":
