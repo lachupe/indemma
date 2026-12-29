@@ -112,3 +112,7 @@ The user: 'high view. Actually third person is way better in exactly handling of
 - check: travel_zoom_smoke, menu_smoke, map_smoke, body_scale_smoke, view_modes_smoke, first_person_smoke, third_person_camera_smoke
 - source: storage/small-fixes-1225/review-726-final.md
 - recorded_by: unregistered
+
+## Handover 2026-12-29
+
+Published ADR 0594 (The high view does not go out by itself). Applied Fable review (storage/small-fixes-1225/review-726-fable.md) P2-1/P2-2/P2-3 fixes; fresh review (storage/small-fixes-1225/review-726-final.md) LAND on a7b8d6d8ea; landing gate PASSED in 271 s. Deferred Fable follow-ups for after in-game trial: explicit wheel intent + single zoom owner (enables smooth wheel zoom), zoom/look weight in OrbitRig.at_rest(), pace-smoothed follow, and one Reduce camera movement switch.
