@@ -20,15 +20,15 @@
    "room": "map:4816",
    "frame": "space:hidden-valley",
    "at": [
-    241,
-    -56.75,
+    241.75,
+    -57.25,
     0
    ],
    "size": [
-    1,
+    0.5,
     0.5
    ],
-   "evidence": "FIX.2249: the stone platform \"near the northern end\" of the dome, \"about five yards wide\"; it stood east of the dome. Undo: drop this line"
+   "evidence": "FIX.2249: the stone platform stands \"near the northern end\" of the dome, \"about five yards wide\"; it is entered from the dome going east, so it stands against the dome's east side at that end. Undo: drop this line"
   },
   {
    "room": "map:4819",
@@ -54,11 +54,15 @@
    "room": "map:4818",
    "frame": "space:hidden-valley",
    "at": [
-    241,
-    -57,
+    241.5,
+    -57.25,
     1
    ],
-   "evidence": "FIX.2249: the basket hangs over the platform, north of the balcony; 4815's words: \"a basket of sorts hangs down from the rope above the platform\". Undo: drop this line"
+   "evidence": "FIX.2249: the small basket hangs over the platform's edge and the dome, north of the balcony it is reached from; 4815's words: \"a basket of sorts hangs down from the rope above the platform\". Undo: drop this line",
+   "size": [
+    0.5,
+    0.5
+   ]
   },
   {
    "room": "map:113304",
