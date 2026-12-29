@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The recount on the baked map finds no visible wall side, door or corner of an old kit"}
+topic_plan: "self"
+fast_check: "tests/test_retired_kits.py"
+deep_check: "storage/topics/old-kits-1229/census.py on the baked world"
 ---
 
 # FIX.2246 — Retire the old wall kits where a kit is chosen: every people and material resolves to house parts, no place falls back to assets/wallkits
