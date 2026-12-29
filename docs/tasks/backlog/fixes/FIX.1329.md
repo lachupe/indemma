@@ -1,20 +1,18 @@
 ---
 id: "FIX.1329"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "an impossible date line changes nothing and timers keep running"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["650beea8-1922-568e-b4e9-39c31cd8a06e", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume-c6"]
-stage: "in-progress"
-branch: "fix/1329-date-line-1229"
-worktree: "mume3d-bf-1329"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1329", "branch": "fix/1329-date-line-1229", "started": "2026-12-29T21:58:21Z"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1329 — A date line that any player can write closes the link and stops the core's timers until the game restarts
@@ -59,3 +57,9 @@ Blockers / unverified: none
 ## Checked against the old code and upstream 2026-12-21
 
 Both new tests fail on the code before the fix (df7222c) and pass after it. Unmodified upstream MMapper 4e53da7b has the same fault: the year-2800 line gives month -3 and toTimeOfDay throws array::at. Not tried on live MUME.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
