@@ -110,3 +110,15 @@ On request of the Rivendell/Tharbad session (MAPEDIT.1593, report 84): 11596 und
 ## Reports joined 29 December
 
 The user's words by room, each to be looked at after the fix. Stays solid over the figure: 11593 'cannot see my char now due to the upper room', 11599 'also cannot see through the room here', 11596 'this building is also not going transparent', 3856 'the wall is not transparent either', 17855 'the char is fully covered by non-trnsparent wall', 102574 'new buildings are not transprent though'. Vanishes whole: 11598 'the walls disappear completelly in this case though', 3864 'but this wall goes away completely', 11543 'When entering the nice, massive gate. The actual gate disappears. Feels awkward. Lets discuss'. Roofs: 5093 'All this houses are treated as separate units, the roofs are hidden even for the nearest of them', 5704 'the roofs could also open up completelly', 3764 'again, no other roofs open up'. Former tickets MAPEDIT.1677, 1684, 1704, 1710, 1712, 1713, 1722, 1735, 1736, 1737, 1740, 1742 (pictures under these numbers in keep/finds/request-pictures).
+
+## 29 December, evening: pictures of the reports on tonight's package
+
+integration/bake-1229-1300 @ db18f09153, rented machine, 17 views, no script error; the world data is still the old bake. Pictures: storage/rented/results/integration-bake-1229-1300-1229-174322-3759115/pics.
+
+- The figure is clearly seen at 5093, 5704, 11596, 11598, 11599, 3856, 3864, 17855, 17857, 102574 and 3764; the wall in the way stays as a faint one.
+- 11593 (MAPEDIT.1710) is not solved: the storey above is see-through, but its layers add up to a white slab and the figure is hardly seen.
+- 11543 (MAPEDIT.1704): the gate stays, but the figure under it is hidden by the front of the gate; only the edge of its ring shows. How the gate should behave is the user's to say.
+- 5093 and 3764 (MAPEDIT.1677, 1742): neighbouring roofs stay closed here. Tonight's bake joins these rooms into one building; look again on the new bake. 5704 (MAPEDIT.1684) is not in the list of joined buildings.
+- At 11598 water stands inside the room.
+
+Next: the same views on the new bake, then 11593.
