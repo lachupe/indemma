@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1615.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Acceptance
+
+- In 118067 the trunk goes through the middle of the platform; the way down and the nest stay free.
