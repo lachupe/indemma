@@ -40,7 +40,7 @@ from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_fallen, side_frame as fr, side_canopy as cn, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals
 from bake.planes import front_rules as bf
-from bake.shared import call_cache, lexicon
+from bake.shared import lexicon
 from bake.side_plan.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs
 from bake.side_pieces import side_houses as sh, side_miniature
 from bake.side_pieces.hold_proofs import OPEN_HELD
@@ -1488,15 +1488,10 @@ def planned(map_path, table, ground, overlays_dir):
 
 
 def write_plan(map_path, table, ground, overlays_dir, out_dir):
+    """Release step 7's plan, on the edges the land answered (bake/edge_land/answered_sides.py): sides.json into `out_dir`, the report text returned."""
     result = planned(map_path, table, ground, overlays_dir)
     write_sides(result, os.path.join(out_dir, "sides.json"), off_of(ground))
     return report_text(result, table["edges"])
-
-
-def extras(map_path, edges_path, ground, overlays_dir, out_dir):
-    """The bake's call: step 5's own plan, on the edges the land is laid by (world_bake.fine_field_stage), and step 7's, on the edges the land
-    answered (bake/edge_land/answered_sides.py). Writes sides.json into `out_dir` and returns the report text."""
-    return write_plan(map_path, pw.read_edges(edges_path), ground, overlays_dir, out_dir)
 
 
 def main(argv=None):
@@ -1523,13 +1518,6 @@ def main(argv=None):
     if args.out:
         write_sides(result, args.out, off_of(ground))
     return 0
-
-
-def side_plan(map_path, edges_path, ground, overlays_dir, out_dir):
-    """extras() (world_bake.fine_field_stage), kept: sides.json written into `out_dir`, the report returned."""
-    return call_cache.kept("side_compose", [ground], [os.path.join(out_dir, "sides.json")],
-                           lambda: extras(map_path, edges_path, ground, overlays_dir, out_dir),
-                           call_cache.roots(map_path=map_path, edges_path=edges_path, overlays_dir=overlays_dir, out_dir=out_dir))
 
 
 if __name__ == "__main__":

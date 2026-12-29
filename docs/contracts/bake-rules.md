@@ -160,7 +160,8 @@ the recipe, the versions of Python and numpy, and for a step with Godot the engi
 **4.2 Nothing else wakes it.** Not a comment, not a file that was only imported, not a row of a table that the unit does not use. Code counts by
 file: a file counts as soon as one of its functions ran. So a file holds one subject, and a helper for many steps stays small. A step's row
 names no file and no kind that the step does not use, and no file of `keyed_table.TABLES`, which counts by the parts read: `python3 -m bake.tools.step_contract TAG --run=FOLDER` prints what a finished bake
-did not use. A row is cut only by a run that worked everything out: one that took kept results opens less.
+did not use. A row is cut only by a run that worked everything out: one that took kept results opens less. A step that takes one small answer from
+much code asks for it in a process of its own (`step_record.asked()`): a change of that code asks again, and only another answer wakes the step.
 *Held in part by* `test_step_ran_keys.RanKeys.test_an_edit_of_a_file_the_step_imported_and_never_ran_keeps_it_done`,
 `test_code_ran.Sums`, for the table files `test_keyed_table`; the size of a file and what else a row names, by review. *From* 0459, 0525.
 

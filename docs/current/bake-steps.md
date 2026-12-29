@@ -57,10 +57,12 @@ begin (the map, overlays, readings into the store)
 `bake/release.sh` lists the steps and their commands. Each step runs through `python3 -m bake.step_folders run TAG`
 (`bake/step_folders.py`), which does the same for every step:
 
-1. **Is it done?** `why_not()` (`bake/step_folders.py:599`) reads the step's `done.json` and answers "" (done, skip) or the
+1. **Is it done?** `why_not()` (`bake/step_folders.py:695`) reads the step's `done.json` and answers "" (done, skip) or the
    reason to run: not done here, its arguments changed, a knob changed, its sources changed (the map, the data files it
    names), an asset it read changed, its code changed, a step it reads ran again, a piece kind it wrote or read moved, or
-   its `out/` lost a file.
+   its `out/` lost a file. When all of that holds and only the code of a question the step asks moved
+   (`step_record.asked()`), `run` asks that question again and compares: the same answer leaves the step done
+   (`bake/step_asks.py`), any other outcome runs it.
 2. **Prepare.** `prepare()` (`:366`) empties `<work>/<tag>/`, makes `in/` (read-only relative links to the declared files of
    earlier steps' `out/`, from `Code.reads`), `out/` and `tmp/`, and records a listing of everything outside the folder.
 3. **Run.** The command runs with `TMPDIR` and `SCRATCH` set to the step's `tmp/`. A Python step is started through
@@ -403,13 +405,16 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   (`land_keep.*`, `bake/shared/surface_resume.py`). Read by every step after it.
 - **Hands over** at its end (`world_bake.hand_over()`): the land's rasters and tables for the layout (`land_surface.land`), the surface's
   inputs for 7p, `world.json` and `surface.json` for the paint, the cover and the sides (`world_meta.world`, `surface_doc.world`), the
-  story's receipt book for 7s, each room's ground and the coarse marks for 7's side plan (`side_ground`, `coarse_mark`).
+  story's receipt book for 7s. Each room's ground and the coarse marks for 7's side plan (`side_ground`, `coarse_mark`) are put earlier, before its own.
 - **Hard part**: the planes tiles depend on their neighbours, so they run nearly as a chain; the whole must be
   byte-reproducible for any worker count (fixed tile order, solved in float64 and rounded to float16 once, `PYTHONHASHSEED=0`).
 - **Redo**: every stage runs; inside, surface, mountain, planes and paint tiles are read back where their input hash is
   unchanged. The global solves always run.
+- **Its own side plan is a question** (`world_bake.ask_land_sides()`): a process of its own (`bake/side_pieces/land_sides.py`) composes it and writes
+  what the land takes of it (`side_land.taken_of()`: which sides are secret, on a plate, or have an entrance and where). The plan's code is not
+  step 5's code. When that code changed, the runner asks again before it wakes the step (`bake/step_asks.py`); the same answer leaves the land asleep (BAKE.170).
 - **The tiles of the planes stage**: what one reads, what its kept result holds and when it is read back: [below](#the-tiles-of-the-planes-stage).
-- **Traps**: it lays the land by the edge table before the land's answers and by its own side plan. Both leave its folder at the end:
+- **Traps**: it lays the land by the edge table before the land's answers and by its own side plan. Both leave its folder:
   the release's are 7's, with the answers. `world.json` leaves too (7c writes the final pair), and `corridors.bin` (7p writes it).
 
 #### The tiles of the planes stage
@@ -514,7 +519,7 @@ for the whole map each run; the log has a line for each part. To see what a tile
 time, for the notches under the ledges' lanes (ADR 0523).
 
 - **Does**: loads the edge table with 6e's answers, sets the building fronts (`gem_fronts.apply()`), marks the edges a coarse body
-  stands under (5's `coarse_mark`), and composes the side plan on that table (`side_compose.extras()`), a room's floor, landform, hill
+  stands under (5's `coarse_mark`), and composes the side plan on that table (`side_compose.write_plan()`), a room's floor, landform, hill
   and storey read from 5's `side_ground`.
 - **Writes**: `edges.json.gz` with its twin and as `world_edges.world` (7s, 7k, 8o, 8i and 8f read the piece), `sides.json`.
 - **Redo**: the whole map each time it runs.
