@@ -65,3 +65,7 @@ tools/sight_probe.gd on main and on fix/see-through2-1229 @ d7e2da1013, 138 room
 ## Engine run on the fix
 
 b6c4bc3320: 8 of 8 smokes pass. The probe reached about 130 of 200 sampled rooms in its time. Still blocked: house walls at 107061 and 107062, roofs at 9188 and 1020, cave tops at 22633, 37350, 37377, 41080, 115425, a chimney shaft at 111035, some props. The same run on main is under way for the comparison. Causes of the rest are being traced on fix/see-through3-1229.
+
+## Causes of the rest
+
+One general fault found and fixed on fix/see-through3-1229 @ c7060f58e6 (not run in the engine): the great tower of the Chimney in Moria was never tested against the line of sight. The cave tops may be a fault of the probe, which takes the highest opacity of a whole mesh; roofs 9188 and 1020, the soil at 3141 and the wall at 14424 are open. The probe is being made exact, then one run over these rooms with pictures. Details: storage/topics/old-kits-1229/SIGHT-REST.md.
