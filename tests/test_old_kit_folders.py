@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OLD = re.compile(r"^(wallkits/(?!low_walls/|eaves/)|cavekit/|dungeonkit/)")
 ALLOWED = {"dwarven", "dwarven_ruined", "dwarven_defiled", "dwarven_cut", "numenorean", "mannish", "mannish_ruined", "numenorean_ruined", "orcish",
            "orcish_hewn", "elven", "elven_ruined", "elven_house", "elven_house_ruined"}
+UNMADE = {"pillar", "rubble", "shelf", "stairs"}
 
 
 def files_of(value):
@@ -57,6 +58,19 @@ class OldKitFolders(unittest.TestCase):
                     self.assertIsNone(OLD.match(wall_kits.kit_file(file)), (people, words, piece))
         for file in (*wall_kits.natural_gates(), *(wall_kits.natural_way(piece, words) for piece in ("gate", "gate_rock", "gate_open") for words in ("", "cave"))):
             self.assertIsNone(OLD.match(file), file)
+
+    def test_the_client_falls_back_on_new_parts_but_for_the_unmade_pieces(self):
+        with open(os.path.join(HERE, "src", "runtime", "rooms", "cave_kit.gd"), encoding="utf-8") as handle:
+            pieces = re.findall(r'"(\w+)":', handle.read().split("const PIECES: Dictionary = {", 1)[1].split("}", 1)[0])
+        with open(os.path.join(HERE, "data", "props", "wall_kits.json"), encoding="utf-8") as handle:
+            table = json.load(handle)
+        self.assertEqual(set(table["packs"]), set(table["stand_ins"]))
+        for family, kit in table["stand_ins"].items():
+            files = wall_kits.row(kit)["files"]
+            self.assertEqual(family, wall_kits.row(kit)["base"])
+            self.assertEqual(UNMADE, {piece for piece in pieces if piece not in files and not (piece.startswith("gate") and "gate" in files)}, kit)
+            for file in files.values():
+                self.assertIsNone(OLD.match(wall_kits.kit_file(file)), (kit, file))
 
 
 if __name__ == "__main__":

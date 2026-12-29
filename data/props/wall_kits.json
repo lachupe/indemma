@@ -230,6 +230,7 @@
 		"../house_parts/town_finish/pale-wood-wall-window": 1.0},
 	"solid_for_art": ["whole_wall"],
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
+	"stand_ins": {"natural": "dwarven_cavern", "worked": "old_stone"},
 	"wide_open_ways": false,
 	"way_files": {"gate": "gate", "gate_open": "gate-open", "gate_rock": "gate-rock", "gate_small": "gate-small", "gate_carved": "gate-carved"},
 	"supports": {"default": {"post": "rustic_post_banded", "beam": "rustic_post_banded"}, "orc": {"post": "orc_support_post", "beam": "orc_support_beam"}, "dwarven": null},

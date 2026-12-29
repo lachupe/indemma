@@ -288,6 +288,20 @@ def natural_gates():
     return found
 
 
+def course_kits():
+    held = table().get("retired")
+    if not held:
+        return set()
+    found = {str(kit) for choices in (*held["kits"].values(), *held["looks"].values()) for kit in choices.values()}
+    found |= {str(rule["kit"]) for rule in held["rules"]}
+    found |= {str(kit) for kit in table().get("dwarven_default", {}).values()}
+    for kits_of in (held["natural_face"], *held["natural_face"]["people"].values()):
+        found |= {str(kits_of["worked"]), str(kits_of["rough"])}
+    reads.touch(part_token("retired"))
+    reads.touch(part_token("dwarven_default"))
+    return {kit for kit in found if built(kit)}
+
+
 def stand_in_walls():
     found = {}
     for family, words in (("worked", ""), ("natural", "cave")) if table().get("retired", {}).get("natural_face") else ():

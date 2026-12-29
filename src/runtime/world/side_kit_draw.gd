@@ -239,21 +239,20 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 			outward = RectIndex.side_normal(int(face[1]))
 	if rock.is_empty() or outward == Vector3.ZERO:
 		return groups
-	var cave_folder: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY).get_base_dir()
 	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
-	var ways: Array = WallKits.way_files().values()
 	var out: Dictionary = {}
 	for group: String in groups:
 		var row: Array = groups[group]
 		var path: String = TypedRead.text(row_facts(row, meshes), "path")
-		if path.get_base_dir() != cave_folder:
+		var file: String = path.trim_prefix("res://assets/").get_basename()
+		if not WallKits.bare_rock(file):
 			out[group] = row
 			continue
-		var way: bool = ways.has(path.get_file().get_basename())
+		var way: bool = path.get_file().begins_with("gate")
 		var towards: Array = []
 		var away: Array = []
 		for pose: Transform3D in poses_of(row[4]):
-			var into: float = (line - pose.origin).dot(outward) if path == spur else pose.basis.z.dot(outward)
+			var into: float = (line - pose.origin).dot(outward) if path == spur or path.get_file() == "cave-detail.glb" else pose.basis.z.dot(outward)
 			(towards if way or into > 0.0 else away).append(pose)
 		if not away.is_empty():
 			out[group] = ClosedBays.laid(row, str(row[0]), away)

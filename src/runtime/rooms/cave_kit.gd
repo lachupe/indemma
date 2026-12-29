@@ -34,8 +34,14 @@ const OPEN_KEY: String = "cave_open:"
 
 static func path_of(piece: String, family: String) -> String:
 	var file: String = str(PIECES.get(piece, ""))
+	if file.is_empty():
+		return ""
+	var stand: String = WallKits.stand_in(family)
+	for own: String in [piece, "gate" if file.begins_with("gate") else piece]:
+		if WallKits.has_piece(stand, own):
+			return WallKits.path_of(stand, own)
 	var pack: String = str(WallKits.packs().get(family, WallKits.packs()[WallKits.DEFAULT_FAMILY]))
-	return "" if file.is_empty() else WallKits.CAVE_ROOT % [pack, file]
+	return WallKits.CAVE_ROOT % [pack, file]
 
 static func mesh(piece: String, family: String = WallKits.DEFAULT_FAMILY, kit: String = "", at: String = "") -> Mesh:
 	if not at.is_empty() and not kit.is_empty() and WallKits.base(kit) == family:
