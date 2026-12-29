@@ -157,6 +157,9 @@ func props_replaced(view: MapRoomView) -> void:
 		return
 	_roofs_for = []
 	_fade_fresh.append(view.id)
+	ask_again(view)
+
+func ask_again(view: MapRoomView) -> void:
 	var vid: int = view.get_instance_id()
 	if _faded_decks.has(vid):
 		fade_all(view, true)
@@ -324,16 +327,14 @@ func crowned_rooms() -> Dictionary[String, bool]:
 func fade_room(id: String, view: MapRoomView, camera: Camera3D, focus: Vector3) -> void:
 	if view.fade_pass == _fade_pass:
 		return
+	if view.fade_pass < 0:
+		ask_again(view)
 	view.fade_pass = _fade_pass
 	var was_faded: bool = faded_rooms.get(id, 0) == view.get_instance_id()
 	if not was_faded and not may_fade(view):
 		return
 	view.transparent_walls = window.transparent_walls
 	view.update_wall_visibility(camera, focus)
-	var vid: int = view.get_instance_id()
-	if _cut_views.has(vid):
-		_cut_views[vid] = Vector2(STOREY_UNCUT, -1.0)
-		_cuts_for = []
 	if view.any_wall_faded():
 		faded_rooms[id] = view.get_instance_id()
 	elif was_faded:

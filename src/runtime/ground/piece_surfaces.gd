@@ -29,16 +29,16 @@ static func claim(piece: GeometryInstance3D, name: StringName, value: Variant) -
 			return
 		piece.remove_meta(name)
 	else:
-		if not piece.has_meta(FAINT_LOOK) and claims(piece, name, value):
+		if claims(piece, name, value):
 			return
 		piece.set_meta(name, value)
 	var held: Held = held_of(piece)
 	_draw(piece, held, _own_of(piece, held))
 
-static func fade(piece: GeometryInstance3D, name: StringName, on: bool, faint_look: Callable = Callable()) -> void:
+static func fade(piece: GeometryInstance3D, name: StringName, on: bool, faint_look: Callable = Callable(), key: Variant = true) -> void:
 	if on and faint_look.is_valid():
 		piece.set_meta(FAINT_LOOK, faint_look)
-	claim(piece, name, true if on else null)
+	claim(piece, name, key if on else null)
 
 static func ask_side(piece: GeometryInstance3D, asker: int, side: int, on: bool) -> void:
 	var asked: Dictionary[int, int] = {}
@@ -54,7 +54,10 @@ static func ask_side(piece: GeometryInstance3D, asker: int, side: int, on: bool)
 	claim(piece, SIDE, null if asked.is_empty() else asked)
 
 static func claims(piece: GeometryInstance3D, name: StringName, value: Variant) -> bool:
-	return piece.has_meta(name) and is_same(piece.get_meta(name), value) and _stands(piece, held_of(piece))
+	if not piece.has_meta(name):
+		return false
+	var before: Variant = piece.get_meta(name)
+	return typeof(before) == typeof(value) and before == value and _stands(piece, held_of(piece))
 
 static func redress(piece: GeometryInstance3D, change: Callable) -> void:
 	var held: Held = held_of(piece)

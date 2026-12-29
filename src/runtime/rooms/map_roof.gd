@@ -1585,7 +1585,7 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	pieces.append(view)
 	labels.append(label)
 	if faded:
-		PieceSurfaces.fade(view, PieceSurfaces.IN_WAY, true, look_in_way)
+		fade_piece(view, true)
 
 var stands_walls: bool = false
 var walls_room: bool = false
@@ -1650,17 +1650,23 @@ func set_faded(value: bool) -> void:
 	_worn_top = top
 	show_windows()
 	for piece: MeshInstance3D in pieces:
-		PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, value, look_in_way)
+		fade_piece(piece, value)
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D
 			if stack != null and stack.has_meta("opaque_material"):
-				PieceSurfaces.fade(stack, PieceSurfaces.IN_WAY, value, look_in_way)
+				fade_piece(stack, value)
+
+func fade_piece(piece: MeshInstance3D, on: bool) -> void:
+	PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, on, look_in_way, top_of(piece))
+
+func top_of(piece: GeometryInstance3D) -> float:
+	return _worn_top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE
 
 func look_in_way(material: Material, piece: GeometryInstance3D) -> Material:
 	var shaded := material as ShaderMaterial
 	if shaded != null and shaded.shader == HouseScans.RELIEF_SHADER:
 		return Palette.with_values(shaded, {&"house_cutaway": true})
-	return seen_through(material, _worn_top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE)
+	return seen_through(material, top_of(piece))
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	if pieces.is_empty():

@@ -114,13 +114,18 @@ func run() -> void:
 	var low: MapRoomView = window.views["1"]
 	var cut_y: float = window.wall_fade.cut_rooms["1"]
 	check(WallFade.is_cut_applied(wall, cut_y), "The room's wall is cut at the floor above (%.2f)" % cut_y)
+	layout.asked = 0
+	window.wall_fade.fade_again()
+	walls()
+	check(layout.asked == 0 and WallFade.is_cut_applied(wall, cut_y), "The walls faded again, a cut that stands is left alone (%d asks)" % layout.asked)
 	PieceSurfaces.clear_storey_cut(wall)
+	low.fade_pass = -1
 	window.wall_fade.fade_again()
 	var passed: int = low.fade_pass
 	layout.asked = 0
 	walls()
 	check(low.fade_pass != passed, "The room is in the new fade pass")
-	check(layout.asked > 0, "A room faded again has its cut worked out again")
+	check(layout.asked > 0, "A room that got a late piece has its cut worked out again")
 	check(cut("1") and WallFade.is_cut_applied(wall, cut_y), "and its wall cut again")
 	settled_is_still("After the walls were faded again")
 	replaced_props(low, cut_y)
