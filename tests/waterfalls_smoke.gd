@@ -68,6 +68,7 @@ func made_up() -> Array:
 	return [map, overlay]
 
 func run() -> void:
+	connected_cascade()
 	await synthetic()
 	await secret_arch()
 	var map_path: String = ""
@@ -110,6 +111,39 @@ func rock_past_a_side() -> void:
 	var pool := Waterfalls.pool_mesh({"profile": PackedVector3Array([foot]), "width": 9.6, "scale": 1.0, "basin": 10.0, "out": Vector3.LEFT, "tint": Color.WHITE})
 	var extent := pool.get_aabb()
 	check(extent.position.x >= edge.x - 0.001 and extent.end.y < edge.y, "Even the near shore is clear of the dry path")
+
+func connected_cascade() -> void:
+	var upper := {"side": "east", "partner": "wall", "drop": 36.0, "basin": 9.0, "cascade": "gorge"}
+	var lower := {"side": "east", "partner": "wall", "drop": 6.0, "behind": "opening", "cascade": "gorge"}
+	check(OverlaySchema.valid_value("waterfall", upper) and OverlaySchema.valid_value("waterfall", lower), "The basin can sit below a high cliff")
+	check(not OverlaySchema.valid_value("waterfall", lower.merged({"drop": 36.0}, true)), "The outlet stays at the ordinary wall scale")
+	check(not OverlaySchema.valid_value("waterfall", upper.merged({"cascade": ""}, true)), "A tall fall names its connected course")
+	var map := MapCatalogue.new()
+	var entries: Dictionary[String, Dictionary] = {"1": upper, "2": lower, "3": lower.merged({"cascade": "other"}, true)}
+	var sources := Waterfalls.cascade_sources(entries, map.layout)
+	check(sources.size() == 1 and sources.get("2") == "1", "Only the named lower fall draws the upper cataract with it")
+	var foot := Vector3(44.0, 3.8, -48.0)
+	var lip := Vector3(0.0, 2.0, 0.0)
+	upper["profile"] = PackedVector3Array([foot + Vector3.UP * 36.0, foot])
+	upper["out"] = Vector3.LEFT
+	var path := Waterfalls.cascade_line(upper, lip, Vector3.LEFT)
+	check(Waterfalls.cascade_line(upper, lip + Vector3.UP * 4.0, Vector3.LEFT).is_empty(), "A spillway never runs uphill")
+	check(path.size() > 2, "A winding course leaves the basin")
+	if path.size() < 3:
+		return
+	check(path[0].distance_to(foot) < 9.0 and is_equal_approx(path[0].y, foot.y), "The channel starts inside the pool at water level")
+	check(path[path.size() - 1].is_equal_approx(lip), "The channel and lower curtain share a lip")
+	lower.merge({"fed": true, "scale": 1.0, "profile": PackedVector3Array([lip, lip + Vector3.DOWN * 6.0]), "out": Vector3.LEFT})
+	var curtain := Waterfalls.path_of(lower)
+	lower.erase("behind")
+	check(curtain[0].is_equal_approx(lip) and Waterfalls.path_of(lower) == curtain, "Discovering the door leaves the joined curtain in place")
+	var previous := path[0]
+	for k: int in range(1, path.size()):
+		check(previous.y >= path[k].y and path[k].distance_to(previous) > 0.0, "Each step continues downstream")
+		previous = path[k]
+	var river := Waterfalls.cascade_mesh(path, 9.0, 8.0, Vector3.LEFT)
+	var extent := river.get_aabb()
+	check(is_equal_approx(extent.end.y, foot.y) and is_equal_approx(extent.position.y, lip.y), "The stream stays between its pool and the final plunge")
 
 func secret_arch() -> void:
 	var map := MapCatalogue.new()

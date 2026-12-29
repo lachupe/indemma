@@ -144,7 +144,7 @@ BAKED_KEYS = ("prop", "origin", "evidence", "n", "where", "builder", "source", "
 AMOUNT_WORDS = ("one", "few", "many", "covers", "littered")
 WATERFRONT_KINDS = ("pier", "jetty", "dock", "landing", "quay", "vessel")
 WATERFRONT_PARTS = ("kind", "deck", "water_sides", "ruined", "evidence", "hull")
-WATERFALL_PARTS = ("side", "partner", "role", "basis", "origin", "evidence", "corner", "behind")
+WATERFALL_PARTS = ("side", "partner", "role", "basis", "origin", "evidence", "corner", "behind", "cascade")
 HEX = "0123456789abcdefABCDEF"
 
 
@@ -962,8 +962,11 @@ def valid_waterfall(value):
         return False
     if "drop" in value and "hole" in value:
         return False
+    if "cascade" in value and ("drop" not in value or not isinstance(value["cascade"], str) or not value["cascade"].strip()):
+        return False
     height = "drop" if "drop" in value else "hole"
-    if height in value and (partner != "wall" or not finite_number(value[height]) or not 1.0 <= float(value[height]) <= grid.CELL_UNITS):
+    limit = grid.CELL_UNITS * (4 if "cascade" in value and "basin" in value else 1)
+    if height in value and (partner != "wall" or not finite_number(value[height]) or not 1.0 <= float(value[height]) <= limit):
         return False
     if "basin" in value and ("drop" not in value or "behind" in value or not finite_number(value["basin"])
                              or not 1.0 <= float(value["basin"]) <= grid.CELL_UNITS):
