@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "An effect that ends during a paged stat list stays ended"}
+topic_plan: "self"
+fast_check: "a library test red before"
+deep_check: "landing gate"
 ---
 
 # FIX.2281 — An effect that ends while a long stat list waits at the pager can come back as active
