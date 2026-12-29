@@ -17,7 +17,7 @@ worktree: "mume3d-consent-ui"
 stage_note: "Split consent dialog and guide page into General info + Selections | Explanation with Send/Tickets/Profile ON and auto-examine OFF by default"
 assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-consent-ui", "branch": "fix/consent-dialog-split-1229", "started": "2026-12-29T15:25:00Z"}
 implementers: ["92f36bc5", "Guide update"]
-review: {"reviewer": "indemma-reviewer (3ffa46df)", "day": "2026-12-29", "sha": "a765232b9157", "verdict": "land", "check": ["finds_share_smoke", "guide_smoke", "window_place_popup_smoke"], "source": "subagent 3ffa46df-6442-4b7a-a5ff-887aa5975076", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer (3ffa46df)", "day": "2026-12-29", "sha": "1de9f20cd5de", "verdict": "land", "check": ["finds_share_smoke", "guide_smoke", "window_place_popup_smoke"], "source": "subagent 3ffa46df-6442-4b7a-a5ff-887aa5975076", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.2337 — Consent dialog: split into General info + Selections | Explanation, default Send/Tickets/Profile ON and auto-examine OFF
@@ -79,6 +79,16 @@ Blockers / unverified: <explicit, or none>
 - reviewer: indemma-reviewer (3ffa46df)
 - day: 2026-12-29
 - sha: a765232b9157
+- verdict: land
+- check: finds_share_smoke, guide_smoke, window_place_popup_smoke
+- source: subagent 3ffa46df-6442-4b7a-a5ff-887aa5975076
+- recorded_by: unregistered
+
+## Independent review 2026-12-29 · 1de9f20cd5de · indemma-reviewer (3ffa46df)
+
+- reviewer: indemma-reviewer (3ffa46df)
+- day: 2026-12-29
+- sha: 1de9f20cd5de
 - verdict: land
 - check: finds_share_smoke, guide_smoke, window_place_popup_smoke
 - source: subagent 3ffa46df-6442-4b7a-a5ff-887aa5975076
