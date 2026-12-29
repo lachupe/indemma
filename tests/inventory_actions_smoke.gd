@@ -1161,7 +1161,7 @@ func check_sync() -> void:
 	answer("hold torch", "observed", [{"action": "hold", "item": "a torch", "text": "You hold a torch."}])
 	check(in_hands() == ["a torch"] and carried() == ["a dagger"], "sync: and settles: %s %s" % [in_hands(), carried()])
 	await drain()
-	inventory.dispatch("inventory", false)
+	inventory.dispatch("equipment", false)
 	window.transfer(drag_of("equipment", 0), {"role": "inventory", "index": -1})
 	check(in_hands().is_empty() and carried() == ["a torch?", "a dagger"], "sync: a removal queued behind a read shows at once: %s %s" % [in_hands(), carried()])
 	inventory.ctx.session.gate.question_asked.emit()
