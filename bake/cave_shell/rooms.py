@@ -186,6 +186,20 @@ def spot_ways(place, doc, hidden, index=None):
     place.passages = [laid(*row) for row in records.shell_passages(doc, shell, hidden)]
     place.hidden_passages = {(k, d): laid(*row) for k, d in sorted(hidden) if k in shell and d in (doc["ends"].get(k) or {})
                              for row in records.shell_passages({"ends": {k: {d: doc["ends"][k][d]}}}, [k], ())}
+    for k in shell:
+        end = doc["ends"].get(k, {}).get("down")
+        if not end or end.get("branch") != "ground" or end.get("far") not in place.open_land:
+            continue
+        ground = records.ground_way(end)
+        if not ground or not ground.get("face"):
+            continue
+        room = place.rooms[k]
+        lip = max((ground["profile"][i] for i in ground["face"]), key=lambda p: p[1])
+        passage = (k, end["far"], (*room.centre, room.floor), (lip[0], -lip[2], room.floor))
+        if (k, "down") in hidden:
+            place.hidden_passages[k, "down"] = passage
+        else:
+            place.passages.append(passage)
 
 
 
