@@ -16,7 +16,7 @@ worktree: "mume3d-havens-detail-1228"
 stage_note: "Coordinator accepted dd54b1daab into post-nb4 non-bake queue (437205cda942), merged gate to check fresh world. Rented gate only found_fresh_smoke and small_town_smoke (117690) red. Two Havens views queued."
 assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "House Kit Grey Havens", "machine": "archalpha", "worktree": "mume3d-havens-detail-1228", "branch": "feat/havens-elven-detail-1228", "started": "2026-12-28T01:38:13Z"}
 implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "House Kit Grey Havens"]
-review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "dd54b1daab87", "verdict": "land", "check": ["test_havens_small_landmarks.py"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
+review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "dd54b1daab87", "verdict": "land", "check": ["test_elven_dress.py", "test_havens_small_landmarks.py"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
 ---
 
 # FEAT.843 — Grey Havens houses wear a coastal version of Rivendell's elven ornament
@@ -77,5 +77,15 @@ Pushed dd54b1daab. Both reviews passed before verification. Slim eaves bring pea
 - sha: dd54b1daab87
 - verdict: land
 - check: test_havens_small_landmarks.py
+- source: storage/topics/house-kit-tickets-1229/closing-review.md
+- recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
+
+## Independent review 2026-12-29 · dd54b1daab87 · closing-reviewer-1229
+
+- reviewer: closing-reviewer-1229
+- day: 2026-12-29
+- sha: dd54b1daab87
+- verdict: land
+- check: test_elven_dress.py, test_havens_small_landmarks.py
 - source: storage/topics/house-kit-tickets-1229/closing-review.md
 - recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
