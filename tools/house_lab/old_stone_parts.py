@@ -8,6 +8,7 @@ from itertools import pairwise
 
 import numpy as np
 
+from tools.house_lab import pillar_parts as P
 from tools.house_lab import ring_parts as R
 
 FINISH = "old_stone"
@@ -249,7 +250,7 @@ def battlement_ruined(name):
 
 
 PARTS = {"wall": wall, "wall-half": half_wall, "wall-slit": slit, "wall-broken": broken_high, "gate": gate, "corner": corner,
-         "battlement": battlement, "battlement-ruined": battlement_ruined}
+         "battlement": battlement, "battlement-ruined": battlement_ruined, **P.PARTS}
 
 
 def main():

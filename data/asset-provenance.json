@@ -33707,7 +33707,7 @@
 			],
 			"added": "2026-12-26",
 			"notes": [
-				"No picture; wears scans of assets/house_materials (data/house_kit/materials.json pieces fornost_ashlar). Remake: python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost"
+				"No picture; wears scans of assets/house_materials (data/house_kit/materials.json pieces fornost_ashlar). Remake: python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost (the pillar-* parts are modelled in tools/house_lab/pillar_parts.py)"
 			]
 		},
 		{
@@ -34013,7 +34013,7 @@
 			],
 			"added": "2026-12-24",
 			"notes": [
-				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.old_stone_parts --out assets/house_parts/old_stone"
+				"No part carries a picture; they wear the scans of assets/house_materials in the game (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.old_stone_parts --out assets/house_parts/old_stone (the pillar-* parts are modelled in tools/house_lab/pillar_parts.py)"
 			]
 		},
 		{

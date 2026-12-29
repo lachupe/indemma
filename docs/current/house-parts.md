@@ -191,6 +191,10 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 
 `python3 -m tools.house_lab.post_parts --out assets/house_parts/bree` models the post of the Bree and Mannish halls in three parts that stack (`post-foot` 0.3 high on a padstone, `post-shaft` 2.2, `post-head` 1.35 with its crossed bolsters and four knee braces, 1.96 across): hewn oak with chamfered edges, finish `bree_timber`. Every kit's `pillar_parts` and `LOOK_PILLARS` in `wall_kits.gd` name it. A part whose one material names a finish of `data/house_kit/materials.json` is drawn in that finish wherever a kit's mesh is drawn (`RoomTone.kit_surface`).
 
+## The stone pillar
+
+`tools/house_lab/pillar_parts.py` models the pillar of the Dunedain's stone, which `old_stone_parts` and `fornost_wall_parts` each write in their own finish: `pillar-foot` (0.6 high, a square plinth under rounded mouldings), `pillar-shaft` (3.0 high, three fluted drums, stretched to the ceiling), `pillar-head` (0.6, a bell with eight carved tongues under a square abacus), 1.13 across at foot and head, and a `-worn` form of each with broken corners and bitten drums. The `old_stone` and `fornost_*` kits, Tharbad's street walls and the `finish_*` kits of stone and metal name it.
+
 ## The inside walls of Fornost
 
 `python3 -m tools.house_lab.fornost_wall_parts --out assets/house_parts/fornost` models the pale ashlar of the inhabited houses of Fornost: even courses over a plinth, a string course, a square doorway (2.4 wide, 2.55 high). Triangles: `wall` 502, `wall-half` 286, `wall-patched` 790 (newer blocks, two holes filled with rubble), `wall-window` 976 (small, high, barred), `wall-worn` 1,258, `wall-broken` 970, `corner` 426, `gate` 1,000.

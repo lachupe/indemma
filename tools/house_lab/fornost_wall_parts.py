@@ -7,6 +7,7 @@ from itertools import pairwise
 import numpy as np
 
 from tools.house_lab import old_stone_parts as O
+from tools.house_lab import pillar_parts as P
 from tools.house_lab import ring_parts as R
 
 FINISH = "fornost_ashlar"
@@ -199,7 +200,7 @@ def gate(name):
     return made
 
 
-PARTS = {"wall": wall, "wall-half": half_wall, "wall-patched": patched, "wall-window": window, "wall-worn": worn, "wall-broken": broken, "corner": corner, "gate": gate}
+PARTS = {"wall": wall, "wall-half": half_wall, "wall-patched": patched, "wall-window": window, "wall-worn": worn, "wall-broken": broken, "corner": corner, "gate": gate, **P.PARTS}
 
 
 def main():

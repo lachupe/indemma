@@ -19,14 +19,8 @@ OLD_KIT_ROWS = DWARVEN_WAITING | CAVE_ROCK | {
     "elven", "elven_edhil_blind_ruined", "elven_edhil_hall_ruined", "elven_edhil_ruined", "elven_house", "elven_house_ruined",
     "elven_ruined", "mannish", "mannish_ruined", "numenorean", "numenorean_ruined", "orcish", "orcish_hewn"}
 HAND_ROWS_LEFT_TO_THEIR_PLACE = {"mm:3777", "mume:2496138", "mume:3814097", "mume:8944781"}
-NUMENOREAN_PILLAR_TO_MODEL = {
-    "finish_black_rock", "finish_mossy_brick", "finish_mould", "finish_old_brick", "finish_rust_tube", "finish_smooth_rock",
-    "fornost_blind", "fornost_house", "fornost_mended", "fornost_ruined", "old_stone", "old_stone_blind", "old_stone_ruined",
-    "tharbad_house", "tharbad_town"}
 ELVEN_PILLAR_TO_MODEL = {"lorien_guard"}
-BORROWED_WHILE_UNMODELLED = {
-    **{"numenorean/pillar-%s" % part: NUMENOREAN_PILLAR_TO_MODEL for part in ("foot", "shaft", "head")},
-    **{"elven/pillar-%s" % part: ELVEN_PILLAR_TO_MODEL for part in ("foot", "shaft", "head")}}
+BORROWED_WHILE_UNMODELLED = {"elven/pillar-%s" % part: ELVEN_PILLAR_TO_MODEL for part in ("foot", "shaft", "head")}
 DWARF_BUILT_ROOMS_STILL_OLD = {"5128"}
 
 
