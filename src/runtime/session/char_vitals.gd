@@ -284,6 +284,9 @@ func hit_points() -> float:
 func max_hit_points() -> float:
 	return number(vitals.get("maxhp"), -1.0)
 
+func heard_live(pool: String) -> bool:
+	return str(_pool_source.get(pool, "")) == Protocol.CHAR_VITALS
+
 func advance_pool(pool: String) -> void:
 	pool_updates[pool] = int(pool_updates.get(pool, 0)) + 1
 
