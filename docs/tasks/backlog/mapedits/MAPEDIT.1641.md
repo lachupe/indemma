@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d7da48428bef72c26bb8a2dfce160c89"
 requested_at: "2026-12-29T14:11:07Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The reported view shows the acceptance line met"}
+topic_plan: "self"
+fast_check: "the module of the changed bake step or data file"
+deep_check: "picture of the reported view on the new bake"
 ---
 
 # MAPEDIT.1641 — this window has nothing behind it, no house of anything
@@ -117,7 +120,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- In room 117664 every window belongs to a house body with something behind it, or the false front is gone
 
 ## Processing and acceptance
 
