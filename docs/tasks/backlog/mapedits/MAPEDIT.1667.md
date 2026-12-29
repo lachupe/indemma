@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "80dfd4210e35c6c6e309093f537a2b39"
 requested_at: "2026-12-28T17:22:21Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Who and Where now refresh by themselves while open, and their Tell and Whois controls are lighter"}
+topic_plan: "self"
+fast_check: "wave4_dialogs_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1667 — refresh button is huge. Do we even need it, we could just refresh every X seconds? The tell and whoi
