@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 verification: {"scenario": "A long Route run and its stop, then a third-person run across the screen"}
 topic_plan: "self"
 fast_check: "travel_zoom_smoke"
 deep_check: "third_person_camera_smoke"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/walk-zoom-2355-1229"
+worktree: "mume3d-hs-fight2"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fight2", "branch": "fix/walk-zoom-2355-1229", "started": "2026-12-29T20:31:47Z"}
 ---
 
 # FIX.2355 — The camera zooms out too far and too fast while walking (Route up to 69, Two heights at 59 a second)
