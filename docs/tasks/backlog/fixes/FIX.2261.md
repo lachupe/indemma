@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Rule, need and order
+
+fix/open-tower-tops-1229: five tower tops (11450, 14035, 14351, 116130, 116945) are baked open by their words. Need: a room open to the sky but dark on the roof even by day, with the surrounding lands still visible. 75960: 'some magical force has managed to cloak the roof in darkness, even in the full light of day. oddly enough, you can still see the surrounding lands.' No existing rule draws this, so 75960 stays roofed and dark until one does. Before the bake: found.json has no sky entry for these rooms, so tools/found_refresh.sh runs first. After the bake the client's unceiled list can go, except for 75960.
