@@ -196,7 +196,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		_fade_fresh.clear()
 	update_bridge()
 	update_storey_cuts()
-	var lids_for: Array = [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_rooms.hash()]
+	var lids_for := [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_rooms.hash(), MapRoof.standing_stood]
 	window.budget.open(MapWindow.WALLS_LIDS)
 	if lids_for != _roofs_for:
 		_roofs_for = lids_for
@@ -247,6 +247,10 @@ func fade_reach(camera: Camera3D) -> float:
 			var corner: float = upright * sqrt(1.0 + aspect * aspect)
 			return tall * 2.0 * (2.0 + corner) / (2.0 * maxf(upright, 0.001) * SightCone.Wall.SCREEN_SHARE) + tall
 	return INF
+
+func crowned_rooms() -> Dictionary[String, bool]:
+	var none: Dictionary[String, bool] = {}
+	return roofing.crowned_rooms() if roofing != null else none
 
 ## Looks at one room's walls for the fade pass, unless it has been (update_walls()).
 func fade_room(id: String, view: MapRoomView, camera: Camera3D, focus: Vector3) -> void:
@@ -468,9 +472,10 @@ static func clear_storey_cut(piece: MeshInstance3D) -> void:
 		piece.remove_meta("storey_cut_fade")
 	if piece.has_meta("storey_cut_y"):
 		piece.remove_meta("storey_cut_y")
-	if piece.has_meta("storey_hidden"):
-		piece.visible = true
-		piece.remove_meta("storey_hidden")
+	if piece.has_meta("storey_faded"):
+		var record: Array[Array] = piece.get_meta("storey_faded")
+		Chamber.restore_surfaces(piece, record)
+		piece.remove_meta("storey_faded")
 
 static func is_fade_material(mat: Material) -> bool:
 	var shaded := mat as ShaderMaterial
@@ -479,6 +484,9 @@ static func is_fade_material(mat: Material) -> bool:
 static func is_cut_applied(piece: MeshInstance3D, cut_y: float) -> bool:
 	if not piece.has_meta("storey_cut_y") or not is_equal_approx(float(piece.get_meta("storey_cut_y")), cut_y):
 		return false
+	if piece.has_meta("storey_faded"):
+		var record: Array[Array] = piece.get_meta("storey_faded")
+		return Chamber.surfaces_faded(piece, record)
 	if is_fade_material(piece.material_override):
 		return piece.has_meta("storey_cut_fade")
 	if piece.material_override is ShaderMaterial:
@@ -502,15 +510,12 @@ static func apply_storey_cut(node: Node, cut_y: float) -> void:
 			continue
 		if is_cut_applied(piece, cut_y):
 			continue
-		if piece.has_meta("storey_cut_materials"):
+		if piece.has_meta("storey_cut_materials") or piece.has_meta("storey_faded"):
 			clear_storey_cut(piece)
 		if is_fade_material(piece.material_override):
 			piece.set_instance_shader_parameter(&"cut_y", cut_y)
 			piece.set_meta("storey_cut_fade", true)
 			piece.set_meta("storey_cut_y", cut_y)
-			if piece.has_meta("storey_hidden"):
-				piece.visible = true
-				piece.remove_meta("storey_hidden")
 		elif supports_cut_y(piece):
 			var kept: Array = [piece.material_override]
 			for index: int in range(piece.get_surface_override_material_count()):
@@ -528,12 +533,9 @@ static func apply_storey_cut(node: Node, cut_y: float) -> void:
 						else:
 							piece.set_surface_override_material(index, Palette.cut(mat, cut_y))
 			piece.set_meta("storey_cut_y", cut_y)
-			if piece.has_meta("storey_hidden"):
-				piece.visible = true
-				piece.remove_meta("storey_hidden")
 		elif piece.visible:
-			piece.set_meta("storey_hidden", true)
-			piece.visible = false
+			piece.set_meta("storey_faded", Chamber.fade_surfaces(piece))
+			piece.set_meta("storey_cut_y", cut_y)
 
 static func supports_cut_y(piece: MeshInstance3D) -> bool:
 	if piece.material_override != null:

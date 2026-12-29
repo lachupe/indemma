@@ -17,6 +17,11 @@ func run() -> void:
 	roof(Vector3(8, 1, 8), "a lid over the figure")
 	roof(Vector3(4, 12, 4), "a tower between camera and figure")
 	ring_house()
+	crown_owns_side()
+	below_the_floor()
+	lid_rule()
+	storey_cut()
+	between_samples()
 	camera.free()
 	window.free()
 	end_test()
@@ -42,6 +47,59 @@ func look(at: Vector3, aside: float) -> void:
 	window.roofing.update_roofs(camera, at - Vector3(0, 6, 20) + off)
 
 
+func opacity(piece: MeshInstance3D) -> float:
+	if not piece.visible:
+		return 0.0
+	var plain := piece.material_override as BaseMaterial3D
+	if plain != null:
+		return 1.0 if plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED else plain.albedo_color.a
+	var shaded := piece.material_override as ShaderMaterial
+	if shaded == null:
+		return 1.0
+	var told: Variant = piece.get_instance_shader_parameter("house_cutaway")
+	if shaded.shader == HouseScans.RELIEF_SHADER and told == true:
+		return SightCone.House.FAINT
+	var given: Variant = shaded.get_shader_parameter("opacity")
+	if given is float:
+		var value: float = given
+		return value
+	return 1.0
+
+
+func faint(piece: MeshInstance3D) -> bool:
+	var drawn_at := opacity(piece)
+	return drawn_at > 0.0 and drawn_at < 0.5
+
+
+func solid(piece: MeshInstance3D) -> bool:
+	return is_equal_approx(opacity(piece), 1.0)
+
+
+func side(tile: Node3D, base: float, ids: PackedStringArray) -> MeshInstance3D:
+	var from := Vector3(-8.0, base, 8.0)
+	var to := Vector3(8.0, base, 8.0)
+	var holder := Node3D.new()
+	tile.add_child(holder)
+	holder.set_meta("rooms", ids)
+	holder.set_meta("plane_center", (from + to) * 0.5)
+	holder.set_meta("plane_normal", Vector3.BACK)
+	holder.set_meta("plane_span", [from, to])
+	var piece := MeshInstance3D.new()
+	piece.mesh = ShapeLibrary.make_box(Vector3(16.0, 3.0, 0.3))
+	piece.position = (from + to) * 0.5 + Vector3.UP * 1.5
+	var stone: StandardMaterial3D = MaterialLibrary.standard(Color(0.5, 0.45, 0.4), Chamber.PLAIN_ROUGHNESS)
+	piece.material_override = stone
+	piece.set_meta("opaque_material", stone)
+	holder.add_child(piece)
+	return piece
+
+
+func fade_sides(tile: Node3D, focus: Vector3, crowned: Dictionary[String, bool]) -> void:
+	camera.position = focus + Vector3(0, 14, 18)
+	camera.look_at(focus)
+	SideKitDraw.fade({0: tile}, camera, focus, true, {}, null, {}, {}, crowned)
+
+
 func middle(of: MapRoof) -> Vector3:
 	return of.global_transform * of.extent.get_center()
 
@@ -65,6 +123,9 @@ func wall() -> void:
 	window.current = CASTLE
 	look(middle(castle), 0.0)
 	check(castle.pieces.any(func(piece: MeshInstance3D) -> bool: return piece.visible and cut(piece)), "A wall before the figure fades from inside")
+	for piece: MeshInstance3D in castle.pieces:
+		if piece.has_meta(MapRoof.STANDS_WALL):
+			check(faint(piece), "A crown wall before the figure is drawn faint, not gone: %s at %.2f" % [piece.name, opacity(piece)])
 	look(middle(castle), 200.0)
 	check(not castle.pieces.any(cut), "The wall comes back")
 	castle.take_off(false)
@@ -113,10 +174,86 @@ func roof(size: Vector3, said: String) -> void:
 func ring_house() -> void:
 	var holder := Node3D.new()
 	root.add_child(holder)
+	var stood := MapRoof.standing_stood
 	HouseKitCrown.stand_house(holder, "white_house", Vector3.ZERO, "edge")
+	check(MapRoof.standing_stood > stood, "A house stood while the camera rests asks for a new pass")
 	var house := holder.find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool: return node is MapRoof).front() as MapRoof
 	look(middle(house), 0.0)
 	check(house.visible and house.pieces.all(cut), "A house that is only scenery fades like any other")
 	look(middle(house), 200.0)
 	check(not house.pieces.any(cut), "It comes back")
 	holder.free()
+
+
+func crown_owns_side() -> void:
+	var castle := drawn(CASTLE)
+	castle.rooms.append("3864")
+	castle.rooms.append("3865")
+	window.roofing.roofs["castle"] = castle
+	var crowned := window.roofing.crowned_rooms()
+	check(crowned.has("3864"), "A crown with walls of its own names its rooms")
+	var tile := Node3D.new()
+	root.add_child(tile)
+	var outer := side(tile, 0.0, ["3864"])
+	var between := side(tile, 0.0, ["3864", "3865"])
+	var focus := Vector3(0.0, 0.7, 0.0)
+	fade_sides(tile, focus, crowned)
+	check(opacity(outer) == 0.0, "The side the crown's own wall stands on is left to the crown")
+	check(faint(between), "A wall between two rooms of the castle fades: %.2f" % opacity(between))
+	fade_sides(tile, focus + Vector3(200.0, 0.0, 0.0), crowned)
+	check(solid(outer) and solid(between), "Both sides come back")
+	fade_sides(tile, focus, {})
+	check(faint(outer), "Without a crown the side fades: %.2f" % opacity(outer))
+	window.roofing.roofs.clear()
+	tile.free()
+	castle.free()
+
+
+func below_the_floor() -> void:
+	var tile := Node3D.new()
+	root.add_child(tile)
+	var gate := side(tile, 0.0, ["17854"])
+	var here := side(tile, 8.0, ["17857"])
+	fade_sides(tile, Vector3(0.0, 8.7, 0.0), {})
+	check(solid(gate), "A gate a storey under the figure stays solid: %.2f" % opacity(gate))
+	check(faint(here), "A wall on the figure's own floor fades: %.2f" % opacity(here))
+	check(is_equal_approx(SightCone.FOCUS_OVER, OrbitRig.FOLLOW_OFFSET.y), "The floor is reckoned from the point the camera follows")
+	tile.free()
+
+
+func lid_rule() -> void:
+	var lid := MapRoof.new()
+	root.add_child(lid)
+	var box := BoxMesh.new()
+	box.size = Vector3(8, 1, 8)
+	lid.add_mesh(box, StandardMaterial3D.new(), "Lid")
+	var piece := lid.pieces.front() as MeshInstance3D
+	var focus := Vector3(0.0, 0.7, 0.0)
+	var eye := focus + Vector3(0, 14, 18)
+	WindowRoofs.open_lid(lid, false, false, true, eye, focus, true)
+	check(lid.visible and faint(piece), "A lid in the way is drawn faint: %.2f" % opacity(piece))
+	WindowRoofs.open_lid(lid, true, false, true, eye, focus, false)
+	check(not lid.visible, "A lid over the figure's head comes off")
+	WindowRoofs.open_lid(lid, false, false, true, eye, focus, false)
+	check(lid.visible and solid(piece), "A lid out of the way is solid")
+	lid.free()
+
+
+func storey_cut() -> void:
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var piece := MeshInstance3D.new()
+	piece.mesh = BoxMesh.new()
+	piece.position = Vector3(0, 10, 0)
+	piece.material_override = MaterialLibrary.standard(Color(0.5, 0.45, 0.4), Chamber.PLAIN_ROUGHNESS)
+	holder.add_child(piece)
+	WallFade.apply_storey_cut(holder, 5.0)
+	check(piece.visible and faint(piece), "A piece above the cut that cannot be cut is drawn faint: %.2f" % opacity(piece))
+	WallFade.apply_storey_cut(holder, WallFade.STOREY_UNCUT)
+	check(solid(piece), "It is solid again without the cut")
+	holder.free()
+
+
+func between_samples() -> void:
+	var lid := AABB(Vector3(-1.0, 9.95, 19.0), Vector3(2.0, 0.1, 2.0))
+	check(SightCone.covers_box(Vector3(0, 20, 40), Vector3.ZERO, SightCone.RADIUS, lid), "A thin lid between two samples of the line is in the way")

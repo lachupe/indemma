@@ -619,6 +619,7 @@ const TURF_MODEL: String = "TurfModel"
 const MODEL_FOOT: String = "model_foot"
 const STANDS_WALL: StringName = &"stands_wall"
 const STANDING_HOUSE: StringName = &"standing_house"
+static var standing_stood: int = 0
 
 var named_model: String = ""
 var house: Dictionary = {}
@@ -1589,12 +1590,16 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	pieces.append(view)
 	labels.append(label)
 
+var stands_walls: bool = false
+
 func walls_stand() -> bool:
-	return pieces.any(func(piece: MeshInstance3D) -> bool: return piece.has_meta(STANDS_WALL))
+	return stands_walls
 
 func take_off(inside: bool) -> void:
 	if walls_stand():
 		visible = true
+		taken_inside = inside
+		show_windows()
 		for piece: MeshInstance3D in pieces:
 			piece.visible = not inside or piece.has_meta(STANDS_WALL)
 		return

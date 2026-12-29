@@ -1187,6 +1187,7 @@ static func stand_house(holder: Node3D, design: String, centre: Vector3, edge: S
 				piece.erase("colour")
 	holder.add_child(house)
 	house.add_to_group(MapRoof.STANDING_HOUSE)
+	MapRoof.standing_stood += 1
 	draw_plans(house, edge, [{"crown": plan, "shift": Vector3.ZERO}])
 
 
@@ -1330,6 +1331,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 		first = false
 		roof.pieces.append(node)
 		roof.labels.append("HouseKitCrown")
+		roof.stands_walls = roof.stands_walls or node.has_meta(MapRoof.STANDS_WALL)
 	for at: Vector3 in pour.lanterns:
 		roof.glows.append(PropLights.attach_porch(holder, at))
 	if not panes.poses.is_empty():

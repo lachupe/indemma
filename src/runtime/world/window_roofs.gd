@@ -536,24 +536,18 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
 		if over_body(roof):
-			roof.take_off(true)
+			open_lid(roof, true, false, window.transparent_walls, eye, focus, false)
 			follow_turf_walls(window, roof, true)
 			follow_way_lids(window.views, roof, true, window.catalogue)
-			roof.set_faded(window.transparent_walls and roof.walls_stand() and roof.blocks(eye, focus))
 			continue
 		if not stands_in_detail(roof):
-			roof.take_off(false)
+			open_lid(roof, false, false, window.transparent_walls, eye, focus, covers_figure(roof, eye, focus))
 			follow_way_lids(window.views, roof, false, window.catalogue)
-			roof.set_faded(window.transparent_walls and covers_figure(roof, eye, focus))
 			continue
 		var inside: bool = roof.holds(window.current)
-		roof.take_off(inside)
+		open_lid(roof, false, inside, window.transparent_walls, eye, focus, not inside and covers_figure(roof, eye, focus))
 		follow_turf_walls(window, roof, inside)
 		follow_way_lids(window.views, roof, inside, window.catalogue)
-		if inside:
-			roof.set_faded(window.transparent_walls and (roof.front_blocks(eye, focus) or roof.walls_stand() and roof.blocks(eye, focus)))
-			continue
-		roof.set_faded(window.transparent_walls and covers_figure(roof, eye, focus))
 	if camera.is_inside_tree():
 		for house: Node in camera.get_tree().get_nodes_in_group(MapRoof.STANDING_HOUSE):
 			var standing := house as MapRoof
@@ -661,10 +655,28 @@ func over_body(roof: MapRoof) -> bool:
 			return true
 	return false
 
+static func open_lid(roof: MapRoof, over: bool, inside: bool, see_through: bool, eye: Vector3, focus: Vector3, in_way: bool) -> void:
+	roof.take_off(over or inside)
+	var fade: bool = in_way
+	if over:
+		fade = not roof.walls_stand() or roof.blocks(eye, focus)
+	elif inside:
+		fade = roof.front_blocks(eye, focus) or roof.walls_stand() and roof.blocks(eye, focus)
+	roof.set_faded(see_through and fade)
+
+func crowned_rooms() -> Dictionary[String, bool]:
+	var found: Dictionary[String, bool] = {}
+	for roof: MapRoof in roofs.values():
+		if roof.walls_stand():
+			for id: String in roof.rooms:
+				found[id] = true
+	return found
+
+static func lid_covers(roof: MapRoof, eye: Vector3, focus: Vector3) -> bool:
+	return roof.blocks(eye, focus) and (not roof.has_meta("turf_model") or SightCone.Model.covers(roof.pieces, eye, focus))
+
 func covers_figure(roof: MapRoof, eye: Vector3, focus: Vector3) -> bool:
-	if roof.has_meta("turf_model"):
-		return roof.blocks(eye, focus) and SightCone.Model.covers(roof.pieces, eye, focus)
-	return roof.blocks(eye, focus) or walls_faded(roof)
+	return lid_covers(roof, eye, focus) or not roof.has_meta("turf_model") and walls_faded(roof)
 
 func walls_faded(roof: MapRoof) -> bool:
 	for id: String in roof.rooms:
