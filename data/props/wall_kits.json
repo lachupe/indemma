@@ -233,6 +233,7 @@
 	"supports": {"default": {"post": "rustic_post_banded", "beam": "rustic_post_banded"}, "orc": {"post": "orc_support_post", "beam": "orc_support_beam"}, "dwarven": null},
 	"kits": {
 		"dwarven_hall": {
+			"people": "dwarven",
 			"return_walls": true,
 			"dir": "dwarven",
 			"base": "worked",
@@ -248,6 +249,7 @@
 			"rough": true
 		},
 		"dwarven_hall_ruined": {
+			"people": "dwarven",
 			"return_walls": true,
 			"dir": "dwarven",
 			"base": "worked",
@@ -262,6 +264,7 @@
 			"rough": true
 		},
 		"dwarven_cavern": {
+			"people": "dwarven",
 			"dir": "hewn",
 			"base": "natural",
 			"stone": "rock",
@@ -270,6 +273,7 @@
 			"detail_share": 0.3
 		},
 		"dwarven_hewn": {
+			"people": "dwarven",
 			"dir": "hewn",
 			"base": "natural",
 			"stone": "hewn",
