@@ -7,12 +7,13 @@ area: "fix"
 renamed_from: []
 owner: "Caves check"
 landed: "a3a89605d117 2026-12-27"
-implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
 stage: "in-progress"
 branch: "fix/639-chasm-edges-1228"
 worktree: "mume3d-chasm-edges"
 stage_note: "straight shaft edges; fix/639-chasm-bottom-1228 @ 391ef7532f is with the coordinator"
 assignment: {"session": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "name": "Caves check", "machine": "archalpha", "worktree": "mume3d-chasm-edges", "branch": "fix/639-chasm-edges-1228", "started": "2026-12-28T11:12:30Z"}
+implementers: ["Caves check", "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
+review: {"reviewer": "indemma-reviewer a2e75f54f2e3b4b71", "model": "opus", "day": "2026-12-29", "sha": "a9919a00ef9d", "verdict": "land", "check": ["test_shaft_edge.py", "shaft_edge_smoke"], "remaining": "the user's look at the edge in a baked release; an eyes view from 60190 that shows the lower turns and the lit floor; the hole of 60833 ends 0.01 from the drop", "source": "<storage>/topics/chasm-light/edges/review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
 ---
 
 # FIX.639 — Chasm of Unqalome: see the spiral down the shaft (cave shell)
@@ -125,3 +126,15 @@ Asked: "which way should the ragged edge go? 1. Rock juts out into the drop (rec
 ## Straight edges: state 2026-12-28
 
 Bake half done on fix/639-chasm-edges-1228: bake/cave_shell/shaft_edge.py is the one edge (juts up to 2.4 into the drop, bites up to 1.4 into the ledge), read by the field, the cut, by_void() and declared(). The six cave shell test modules pass (183 tests). Dunland built in memory: loose_edges 0 on all seven storeys; stand points at least 3.2 from the edge, no walking line nearer than 3, the way down at 60833 touches it (0.01, still on rock). Pictures: <storage>/topics/chasm-light/edges/. Left: the game half. ShaftLiner and ShaftBottom still stand on the cell line; they need the same outline from the bake (proposed: the loops a storey in the cave_shell.bin header), never a second noise. Then the review points of 5f1c6f1771, the facts row, bake/tools/cave_shell_census.py (three reads of open_over()), one review, a world bake.
+
+## Independent review 2026-12-29 · a9919a00ef9d · indemma-reviewer a2e75f54f2e3b4b71
+
+- reviewer: indemma-reviewer a2e75f54f2e3b4b71
+- model: opus
+- day: 2026-12-29
+- sha: a9919a00ef9d
+- verdict: land
+- check: test_shaft_edge.py, shaft_edge_smoke
+- remaining: the user's look at the edge in a baked release; an eyes view from 60190 that shows the lower turns and the lit floor; the hole of 60833 ends 0.01 from the drop
+- source: <storage>/topics/chasm-light/edges/review.md
+- recorded_by: ecfab2e5-2453-5c19-84f4-d6d3b7ae532a
