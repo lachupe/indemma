@@ -267,14 +267,14 @@ class Work extends RefCounted:
 	func even(sheet: GreatWay.Sheet, corners: Array[Vector3], toward: Vector3, paint: Color, tone: float) -> void:
 		face(sheet, corners, toward, paint, Vector4.ONE * tone)
 
-	func spot_on(wall: Dictionary, along: float, high: float, out: float) -> Vector3:
+	func spot_on(wall: Dictionary[String, Vector2], along: float, high: float, out: float) -> Vector3:
 		var from: Vector2 = wall["from"]
 		var run: Vector2 = wall["run"]
 		var into: Vector2 = wall["into"]
 		var here := from + run * along + into * out
 		return at(here.x, here.y, ground(here.x - into.x * out) + high)
 
-	func wall_tone(wall: Dictionary, along: float) -> float:
+	func wall_tone(wall: Dictionary[String, Vector2], along: float) -> float:
 		var from: Vector2 = wall["from"]
 		var run: Vector2 = wall["run"]
 		var here := from + run * along
@@ -282,7 +282,7 @@ class Work extends RefCounted:
 			return 1.0 - smoothstep(10.0, 26.0, absf(here.y))
 		return pool(here.x)
 
-	func toward_room(wall: Dictionary) -> Vector3:
+	func toward_room(wall: Dictionary[String, Vector2]) -> Vector3:
 		var into: Vector2 = wall["into"]
 		return Vector3(into.x, 0.0, -into.y)
 
@@ -292,13 +292,13 @@ class Work extends RefCounted:
 				return lerpf(PROFILE[i], PROFILE[i + 1], (high - ROWS[i]) / (ROWS[i + 1] - ROWS[i]))
 		return 0.0
 
-	func pane(wall: Dictionary, a: float, b: float, low: float, high: float, out: float, paint: Color, shade: float) -> void:
+	func pane(wall: Dictionary[String, Vector2], a: float, b: float, low: float, high: float, out: float, paint: Color, shade: float) -> void:
 		var tones := Vector4(wall_tone(wall, a), wall_tone(wall, b), wall_tone(wall, b), wall_tone(wall, a))
 		tones *= Vector4(profile(low), profile(low), profile(high), profile(high)) * shade
 		face(built.dressed, [spot_on(wall, a, low, out), spot_on(wall, b, low, out), spot_on(wall, b, high, out),
 			spot_on(wall, a, high, out)], toward_room(wall), paint, tones)
 
-	func stretch(wall: Dictionary, a: float, b: float, first: int) -> void:
+	func stretch(wall: Dictionary[String, Vector2], a: float, b: float, first: int) -> void:
 		for row: int in range(first, ROWS.size() - 1):
 			var course := floori(ROWS[row] / 6.0)
 			var shade := 0.85 + 0.25 * noise(course, floorf((a + 4.0 * posmod(course, 2)) / 8.0))
@@ -308,8 +308,8 @@ class Work extends RefCounted:
 			if posmod(floori((a + 4.0 * posmod(course, 2)) / 4.0), 2) == 0:
 				pane(wall, a, a + 0.08, ROWS[row], ROWS[row + 1], 0.02, colour("joint"), 1.0)
 
-	func wall_line(from: Vector2, to: Vector2, into: Vector2, breaks: PackedFloat32Array) -> Dictionary:
-		var wall: Dictionary = {"from": from, "run": (to - from).normalized(), "into": into}
+	func wall_line(from: Vector2, to: Vector2, into: Vector2, breaks: PackedFloat32Array) -> Dictionary[String, Vector2]:
+		var wall: Dictionary[String, Vector2] = {"from": from, "run": (to - from).normalized(), "into": into}
 		var long := from.distance_to(to)
 		var marks := PackedFloat32Array(breaks)
 		for i: int in ceili(long / 4.0):
@@ -333,7 +333,7 @@ class Work extends RefCounted:
 		var door := TypedRead.dict(data, "throat")
 		var near := TypedRead.num(door, "x") - TypedRead.num(door, "width") * 0.5 - west
 		var far := near + TypedRead.num(door, "width")
-		var south: Dictionary = {"from": Vector2(west, -half), "run": Vector2(1, 0), "into": Vector2(0, 1)}
+		var south: Dictionary[String, Vector2] = {"from": Vector2(west, -half), "run": Vector2(1, 0), "into": Vector2(0, 1)}
 		var marks := PackedFloat32Array(ramp)
 		marks.append_array(PackedFloat32Array([near, far, east - west]))
 		for i: int in ceili((east - west) / 4.0):
@@ -352,7 +352,7 @@ class Work extends RefCounted:
 				stretch(south, a, b, 0)
 		var back := wall_line(Vector2(west, -half), Vector2(west, half), Vector2(1, 0), PackedFloat32Array())
 		var front := wall_line(Vector2(east, half), Vector2(east, -half), Vector2(-1, 0), PackedFloat32Array())
-		for wall: Dictionary in [north, south]:
+		for wall: Dictionary[String, Vector2] in [north, south]:
 			panels(wall, east - west, near, far)
 		carvings(north, TypedRead.num(stair, "top") - west + 2.0, east - west - 2.0)
 		carvings(front, 8.0, half * 2.0 - 8.0)
@@ -363,21 +363,21 @@ class Work extends RefCounted:
 			lamp(back, half + 10.0 * hand, 6.0)
 		window(back, half)
 
-	func line(wall: Dictionary, a: Vector2, b: Vector2, thick: float, paint: Color, tone: float, out: float) -> void:
+	func line(wall: Dictionary[String, Vector2], a: Vector2, b: Vector2, thick: float, paint: Color, tone: float, out: float) -> void:
 		var side := (b - a).normalized().orthogonal() * thick * 0.5
 		var corners: Array[Vector3] = []
 		for point: Vector2 in [a + side, b + side, b - side, a - side]:
 			corners.append(spot_on(wall, point.x, point.y, out))
 		even(built.dressed, corners, toward_room(wall), paint, tone)
 
-	func frame(wall: Dictionary, along: float, low: float, wide: float, tall: float) -> void:
+	func frame(wall: Dictionary[String, Vector2], along: float, low: float, wide: float, tall: float) -> void:
 		var tone := maxf(wall_tone(wall, along), 0.25) * 0.3
 		var corners := PackedVector2Array([Vector2(along, low), Vector2(along + wide, low), Vector2(along + wide, low + tall),
 			Vector2(along, low + tall)])
 		for i: int in 4:
 			line(wall, corners[i], corners[(i + 1) % 4], 0.22, colour("rune"), tone, 0.05)
 
-	func panels(wall: Dictionary, long: float, near: float, far: float) -> void:
+	func panels(wall: Dictionary[String, Vector2], long: float, near: float, far: float) -> void:
 		var into: Vector2 = wall["into"]
 		var count := floori(long / 8.0)
 		for i: int in count:
@@ -399,14 +399,14 @@ class Work extends RefCounted:
 			if i < 5:
 				lamp(wall, along + 4.5, 6.5)
 
-	func sconce(wall: Dictionary, along: float, high: float) -> void:
+	func sconce(wall: Dictionary[String, Vector2], along: float, high: float) -> void:
 		var tone := maxf(wall_tone(wall, along) * 0.3, 0.04)
 		var at_wall := spot_on(wall, along, high, 0.0)
 		var tip := spot_on(wall, along, high + 0.25, 0.6)
 		limb(built.dressed, at_wall, tip, 0.09, 0.09, 4, colour("wall"), tone)
 		limb(built.dressed, tip, tip + Vector3.UP * 0.45, 0.12, 0.34, 6, colour("wall"), tone)
 
-	func lamp(wall: Dictionary, along: float, high: float) -> void:
+	func lamp(wall: Dictionary[String, Vector2], along: float, high: float) -> void:
 		var tone := maxf(wall_tone(wall, along) * 0.3, 0.04)
 		var held := spot_on(wall, along, high, 0.7)
 		limb(built.dressed, spot_on(wall, along, high + 1.0, 0.0), held + Vector3.UP * 0.9, 0.05, 0.05, 3, colour("wall"), tone)
@@ -414,7 +414,7 @@ class Work extends RefCounted:
 		limb(built.dressed, held + Vector3.UP * 0.45, held, 0.1, 0.3, 6, colour("wall"), tone * 1.2)
 		limb(built.dressed, held, held + Vector3.DOWN * 0.25, 0.3, 0.05, 6, colour("wall"), tone * 0.7)
 
-	func hole(wall: Dictionary, along: float, high: float) -> void:
+	func hole(wall: Dictionary[String, Vector2], along: float, high: float) -> void:
 		var middle := spot_on(wall, along, high, 0.03)
 		var rim := PackedVector3Array()
 		for i: int in 7:
@@ -424,7 +424,7 @@ class Work extends RefCounted:
 		for i: int in 7:
 			tri(built.dressed, middle, rim[i], rim[(i + 1) % 7], toward_room(wall), Color.BLACK, Vector3.ZERO)
 
-	func carvings(wall: Dictionary, from: float, to: float) -> void:
+	func carvings(wall: Dictionary[String, Vector2], from: float, to: float) -> void:
 		var along := from
 		while along + 7.0 <= to:
 			var tone := maxf(wall_tone(wall, along + 3.5), 0.25) * 0.2
@@ -438,7 +438,7 @@ class Work extends RefCounted:
 					last = here
 			along += 8.0
 
-	func doors(wall: Dictionary, axis: float) -> void:
+	func doors(wall: Dictionary[String, Vector2], axis: float) -> void:
 		var paint := colour("door")
 		var shape: Array[PackedVector2Array] = [
 			PackedVector2Array([Vector2(-3.5, 0.05), Vector2(-3.5, 6.0), Vector2(-2.9, 7.6), Vector2(-1.7, 8.7), Vector2(0, 9.2),
@@ -459,7 +459,7 @@ class Work extends RefCounted:
 				var ray := Vector2.from_angle(TAU * i / 8.0) * (0.85 if i % 2 == 0 else 0.45)
 				line(wall, heart, heart + ray, 0.08, paint, 0.5, 0.05)
 
-	func window(wall: Dictionary, axis: float) -> void:
+	func window(wall: Dictionary[String, Vector2], axis: float) -> void:
 		var outline := PackedVector2Array([Vector2(-4.0, 13.0), Vector2(4.0, 13.0), Vector2(4.0, 19.0), Vector2(2.8, 21.4),
 			Vector2(0, 23.0), Vector2(-2.8, 21.4), Vector2(-4.0, 19.0)])
 		var glass := GreatWay.Sheet.new()
@@ -535,7 +535,7 @@ class Work extends RefCounted:
 				even(built.dressed, [at(x + wide * hand, n0, y0 - deep), at(x + wide * hand, n1, y1 - deep), at(x + wide * hand, n1, y1),
 					at(x + wide * hand, n0, y0)], Vector3(hand, 0, 0), paint, tone * 0.6)
 		for hand: float in [-1.0, 1.0]:
-			var wall: Dictionary = {"from": Vector2(x, half * hand), "run": Vector2(1, 0), "into": Vector2(0, -hand)}
+			var wall: Dictionary[String, Vector2] = {"from": Vector2(x, half * hand), "run": Vector2(1, 0), "into": Vector2(0, -hand)}
 			var top := TypedRead.num(ribs, "spring") - ground(x)
 			for edge: float in [-1.0, 1.0]:
 				pane(wall, wide * edge - 0.06, wide * edge + 0.06, 1.0, 12.0, deep + 0.02, colour("rune"), 0.7)
@@ -571,7 +571,7 @@ class Work extends RefCounted:
 		var end := -half - long
 		even(built.dressed, [at(x - wide, end, 0), at(x + wide, end, 0), at(x + wide, end, high), at(x - wide, end, high)],
 			Vector3.FORWARD, Color.BLACK, 0.0)
-		var mouth: Dictionary = {"from": Vector2(x - wide, -half), "run": Vector2(1, 0), "into": Vector2(0, 1)}
+		var mouth: Dictionary[String, Vector2] = {"from": Vector2(x - wide, -half), "run": Vector2(1, 0), "into": Vector2(0, 1)}
 		for stroke: Array in [[Vector2(-0.25, 0), Vector2(-0.25, high + 0.25)], [Vector2(-0.25, high + 0.25), Vector2(wide * 2 + 0.25, high + 0.25)],
 				[Vector2(wide * 2 + 0.25, high + 0.25), Vector2(wide * 2 + 0.25, 0)]]:
 			line(mouth, stroke[0], stroke[1], 0.5, paint, 0.16, 0.05)
