@@ -32,6 +32,7 @@ doorway_openings_smoke fast
 hidden_house_side_smoke fast
 lane_bend_smoke fast
 fornost_crowns_smoke fast
+fornost_lids_smoke map own
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
@@ -295,6 +296,7 @@ timber_doorway_smoke fast
 scripts_compile_smoke fast
 geo_tool_smoke@render capture -- --render
 chasm_smoke map
+shaft_edge_smoke map
 door_ways_down_smoke map
 ice_coat_smoke map
 chimney_shaft_smoke map
@@ -871,6 +873,7 @@ room_table_parts_smoke fast
 room_table_smoke map
 crowd_wells_smoke fast
 fight_wells_smoke fast
+log_house_inside_smoke map timeout=900
 plot_house_smoke fast
 village_lids_smoke fast
 lids_ahead_smoke fast
@@ -984,6 +987,7 @@ wall_piece_rock_smoke fast
 town_ground_smoke fast
 comms_look_smoke fast
 comms_pin_smoke fast
+ways_up_down_smoke map
 dwarven_hall_smoke fast
 way_stands_smoke fast
 set_numbers_smoke fast
@@ -1007,4 +1011,8 @@ see_through_smoke fast
 painted_hall_outside_smoke fast
 dwarven_galleries_smoke fast
 plain_lids_smoke fast
+painted_hall_outside_smoke fast
+tower_passages_smoke fast
+dwarven_galleries_smoke fast
+cave_stream_smoke fast
 pocket_leaf_smoke map timeout=900

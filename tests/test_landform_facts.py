@@ -90,6 +90,11 @@ class Relief(unittest.TestCase):
         _, info = facts_of(self.mm, {1: r})
         self.assertEqual(info["counts"]["relief cliff/drop with no compass side (waits for a sides reading)"], 1)
 
+    def test_the_excepted_side_is_no_side(self):
+        self.assertEqual(lf.sides_of('drops on all sides but north'), [])
+        self.assertEqual(lf.sides_of('steep drop-off all round except south'), [])
+        self.assertEqual(lf.sides_of('north, all sides but east'), ['n'])
+
     def test_a_name_is_no_side(self):
         self.assertEqual(lf.sides_of("southwest, edge of the South Downs"), [])
         self.assertEqual(lf.sides_of("North and west"), ["n", "w"])

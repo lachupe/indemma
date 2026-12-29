@@ -40,6 +40,10 @@ def relief_of(view, layout, rid, hills=True, found_ways=False, lift=None):
             ]
     if lift is None:
         lift = map_elevation.controls(view, layout, rid, found_ways)
+    stairs = map_elevation.street_stairs(view, layout, rid)
+    built = bool(lift or stairs) and built_floor.built(view, rid, street_stair=bool(stairs))
+    if stairs and built:
+        lift = (lift or [0.0] * 9) + stairs
     if max(controls) <= 0.0 and not lift:
         return []
     result = [v32.r(cell[0] * SIZE), v32.r(-cell[1] * SIZE)]
@@ -48,7 +52,7 @@ def relief_of(view, layout, rid, hills=True, found_ways=False, lift=None):
     result.extend(v32.r(value) for value in controls)
     bits = ((land_cells_round(layout, rid) | land_sides_round(layout, rid)) & rm.LAND_MASK) \
         | ((bank_sides(layout, rid) & rm.BANK_MASK) << rm.BANK_AT) | ((way_sides(view, layout, rid) & rm.WAY_MASK) << rm.WAY_AT)
-    if lift and built_floor.built(view, rid):
+    if built:
         bits |= 1 << rm.BUILT_AT
     result.append(v32.r(float(bits)))
     if lift:

@@ -4,8 +4,10 @@ bridge), and a hand statement `held` only when every part of it holds (bake/land
 
     python3 -m unittest tests.test_statement_intent
 """
+import json
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -13,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared.grid import STEP_MAX  # noqa: E402
 from bake.land.settle import Settling, bank_steps, deck_banks, settle_surface  # noqa: E402
 from bake.land.story import statement_held
+from bake.land.hand import hand_floors
 from bake.verification.checks import deck_end_faults, deck_side_faults, verify_deck_ends  # noqa: E402
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE  # noqa: E402
 
@@ -229,6 +232,38 @@ class HeldEveryPart(unittest.TestCase):
 
     def test_a_room_without_a_floor_does_not_hold(self):
         self.assertFalse(statement_held({"kind": "level", "rooms": ["1", "2"], "anchor": "1"}, [2.0, None])["held"])
+
+
+class StatedDecks(unittest.TestCase):
+    def causeway(self, stated):
+        rooms = {"u": room(0, 0, "ROAD", [("east", "b")]), "b": room(1, 0, "ROAD", [("west", "u"), ("east", "v")]),
+                 "v": room(2, 0, "ROAD", [("west", "b")])}
+        cell = {k: (v["x"], v["y"], 0) for k, v in rooms.items()}
+        st = Settling(rooms, cell, {"surface_ids": list(rooms), "bridges": ["b"]}, lambda x, y: 2.0)
+        return settle_surface(st, None, stated)
+
+    def test_a_stated_deck_stands_there_and_its_ends_follow(self):
+        result = self.causeway({"b": 5.0})
+        surface = result["surface"]
+        self.assertEqual(surface["b"], 5.0)
+        self.assertEqual(result["stated"], {"b": (2.0, 5.0)})
+        self.assertTrue(within_a_step(surface, "b", ("u", "v")), surface)
+        self.assertAlmostEqual(surface["u"], 5.0 - STEP_MAX)
+
+    def test_a_statement_on_a_room_that_is_no_deck_is_left_to_the_specs(self):
+        result = self.causeway({"u": 9.0})
+        self.assertEqual((result["stated"], result["surface"]["u"]), ({}, 2.0))
+
+    def test_the_deck_s_statement_reads_back_as_held(self):
+        rooms = {"1": room(1, 0, "ROAD")}
+        row = {"id": "T.1", "kind": "at", "rooms": ["1"], "height": 5.0, "reason": "made up", "author": "test", "made": "2000-01-01"}
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "heights_hand.json")
+            with open(path, "w") as out:
+                json.dump({"schema": 1, "statements": [row]}, out)
+            rows = hand_floors([], rooms, path, {"lakes": []}, {"1": (2.0, 5.0)})
+        held = [r for r in rows if r.get("id") == "T.1"]
+        self.assertEqual([(r["held"], r["was"], r["now"]) for r in held], [(True, 2.0, 5.0)])
 
 
 if __name__ == "__main__":

@@ -396,6 +396,51 @@ class LoneWallBesideHigherLand(unittest.TestCase):
                     self.assertTrue(10.0 - drop - 0.02 <= min(at)[0] <= 10.02, (u, at))
                     self.assertGreaterEqual(max(top for _, top in at), 14.0, (u, at))
 
+    def test_where_a_segment_stands_in_front_of_the_next_the_step_between_them_is_closed(self):
+        rooms = {"h": room(0, 0, "INDOORS")}
+        face = stone("building", "dwarven", built=False)
+        edges = [closed("h", s, kit_a=face, side_kit="dwarven", outside_kit="dwarven") for s in ("north", "east", "south", "west")]
+        _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where((Y > CELL * 0.5) & (X > CELL * 0.2), 7.0, 10.0)))
+        walls = [p for p in result["pieces"]["h:north|"] if p.role == "kit_wall"]
+        along = [p for p in walls if abs(math.sin(p.yaw)) < 0.2]
+        cross = [p for p in walls if abs(math.cos(p.yaw)) < 0.2]
+        steps = 0
+        for a, b in itertools.product(along, along):
+            if abs(a.v) < 0.5 < abs(b.v) and abs(abs(a.u - b.u) - (a.ar + b.ar)) < 0.5:
+                steps += 1
+                joint = (a.u + b.u) / 2.0
+                low, high = max(a.z, b.z), min(a.z + a.h, b.z + b.h)
+                closing = [p for p in cross if abs(p.u - joint) < 0.5 and p.z <= low + 0.01 and p.z + p.h >= high - 0.01]
+                self.assertTrue(closing, (joint, low, high))
+                self.assertLessEqual(min(p.v - p.ar for p in closing), min(a.v, b.v))
+                self.assertGreaterEqual(max(p.v + p.ar for p in closing), max(a.v, b.v))
+        self.assertTrue(steps)
+
+    def test_a_step_that_seating_opens_between_two_segments_is_closed(self):
+        rooms = {"h": room(0, 0, "INDOORS")}
+        face = stone("building", "dwarven", built=False)
+        _, result = laid(rooms, [closed("h", "north", kit_a=face, side_kit="dwarven", outside_kit="dwarven")], ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        g = result["geos"]["h:north|"]
+        file = next(p.mesh for p in result["pieces"]["h:north|"] if p.role == sk.KIT)[len("kit:"):].removesuffix(":m")
+
+        def module(u, v, foot, tall, lifted):
+            p = sk.piece(sp, g, sk.mesh_name(file), sk.KIT, u, v, 4.0, tall, 0.0, 0, 1, foot, lifted, 1.0)
+            p.held_up = lifted
+            return p
+
+        class Flat:
+            def of(self, key):
+                return self
+
+            def at(self, X, Y):
+                return np.zeros(np.shape(X))
+        left = [module(2.0, 0.0, 0.0, 4.0, False), module(2.0, -1.0, 1.1, 5.0, True)]
+        right = [module(6.0, 0.0, 0.0, 4.0, False), module(6.0, -1.0, 1.95, 5.0, True)]
+        pieces = {"k": left + right + sk.returns(sp, g, [(0.0, 4.0, left, file), (4.0, 8.0, right, file)])}
+        sk.seat(pieces, Flat())
+        made = [p for p in pieces["k"] if p not in left + right]
+        self.assertEqual([(round(p.u, 2), round(p.z, 2), round(p.z + p.h, 2)) for p in made], [(4.0, 1.45, 1.95)])
+
     def test_beside_a_higher_room_with_no_wall_of_its_own_it_stands_on_both_floors(self):
         rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1)}
         face = stone("building", "dwarven", built=True)
@@ -1360,13 +1405,15 @@ class DoorwayBesideItsCourse(unittest.TestCase):
         sk.use({"edges": [], "kit_table": KIT_TABLE})
         self.addCleanup(sk.use, {"edges": []})
 
-    def gate(self, edge_of, fn, file="dungeonkit/gate", door=False, built=True):
+    def gate(self, edge_of, fn, file="dungeonkit/gate", door=False, built=True, flight=("", "")):
         rooms, edges = house_map()
         at = next(i for i, e in enumerate(edges) if e["key"] == edge_of)
         edges[at] = dict(edges[at], kind="opening", way_kind="door" if door else "open", discovery={"secret": False}, exit_a=True, exit_b=True,
                          doorway={"piece": "gate", "file": file, "family": "worked", "opening": dict(OPENING, depth=0.9)})
         if door:
             edges[at]["door"] = {"family": "", "flags": [], "secret": False, "size": 1.0, "leaf": "kit"}
+        if any(flight):
+            edges[at].update(exit_a=False, exit_b=False, flight_a=flight[0], flight_b=flight[1])
         if not built:
             edges[at].update({k: dict(edges[at][k], built=False) for k in ("kit_a", "kit_b") if k in edges[at]})
         composed, result = laid(rooms, edges, ground_of(fn))
@@ -1461,6 +1508,17 @@ class DoorwayBesideItsCourse(unittest.TestCase):
                 self.assertAlmostEqual(door.z, walls[0].z + sk.TIER_SINK, places=3)
                 self.assertAlmostEqual(door.v - walls[0].v, shift, places=3)
                 self.assertAlmostEqual(door.h, sk.bounds(door.mesh[4:])[1], places=3)
+
+    def test_a_stairs_door_stands_on_the_lower_floor_where_its_flight_begins(self):
+        for high in (3.0, 6.0):
+            ground = lambda X, Y, high=high: np.where(Y > 0.5 * CELL, 0.0, high)
+            raised = self.gate("h:north|", ground, door=True)[0]
+            for flight in (("down", ""), ("", "up")):
+                door = self.gate("h:north|", ground, door=True, flight=flight)[0]
+                with self.subTest(high=high, flight=flight):
+                    self.assertGreater(raised.z, high - 2.0 * sk.TIER_SINK)
+                    self.assertAlmostEqual(door.z, 0.0, places=3)
+                    self.assertAlmostEqual(door.h, sk.bounds(door.mesh[4:])[1], places=3)
 
     def test_below_the_foot_of_every_course_it_takes_the_lowest_ones_foot_and_offset(self):
         for opened in (True, False):

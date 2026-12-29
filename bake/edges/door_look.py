@@ -466,6 +466,9 @@ def found_of(facts, leaf, by):
     if str(read_of(facts).get("family", "")) in SEEN_FAMILIES:
         by["found_leaf"] = "D4: a door the words name as one anyone sees, drawn as itself once found (FIX.475, FIX.512)"
         return {}
+    if leaf == "slab" and words.rx("door_look.WOOD_BOARD").search(str(door.get("named", "")).lower()):
+        by["found_leaf"] = "a slab of the wall named for wood: found, it is a board (door_look.WOOD_BOARD)"
+        return {"leaf": "board", "material": "timber"}
     family = str(door.get("family", ""))
     cover = str(door.get("cover", ""))
     kind = str(facts.get("side_kind", ""))

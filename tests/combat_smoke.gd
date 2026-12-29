@@ -609,9 +609,18 @@ func director_checks() -> void:
 	await process_frame
 
 	# Char.Vitals says who the player is fighting; that is what "engaged" is.
+	var foe_view: EntityView = occupants.views[10]
+	var to_foe: Vector3 = foe_view.global_position - actor.global_position
+	actor.rotation.y = wrapf(atan2(to_foe.x, to_foe.z) + PI, -PI, PI)
+	foe_view.rotation.y = wrapf(atan2(-to_foe.x, -to_foe.z) + PI, -PI, PI)
 	vitals.receive("Char.Vitals", {"opponent": "the one-eyed orc", "opponent-hits": "hurt"})
 	check(actor.engaged, "the player's figure goes on guard")
 	check(director.targets.selected == 10, "the opponent becomes the target")
+	await create_timer(EntityView.TURN_SECONDS + 0.1).timeout
+	check(absf(wrapf(actor.rotation.y - atan2(to_foe.x, to_foe.z), -PI, PI)) < 0.1,
+		"the player turns to face the opponent on engagement")
+	check(absf(wrapf(foe_view.rotation.y - atan2(-to_foe.x, -to_foe.z), -PI, PI)) < 0.1,
+		"the opponent turns to face the player on engagement")
 	# `== "kill orc" or begins_with("kill ")` until 2026-10-08: the first was never so (the word is counted, "1.orc"),
 	# and the second held for a kill aimed at anything.
 	check(director.targets.command("kill") == "kill 1.orc", "a kill is aimed at it: %s" % director.targets.command("kill"))

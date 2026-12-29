@@ -26,7 +26,6 @@ func run() -> void:
 	high_span()
 	open_marble_span()
 	side_ways()
-	mud_crossing()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -420,7 +419,7 @@ func side_ways() -> void:
 		holder.name = "bridge"
 		holder.rotation.y = PI / 2.0
 		props.add_child(holder)
-		var deck: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, [], openings)
+		var deck: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, openings)
 		carved_once(PIECE, openings, deck, name)
 		holder.add_child(deck)
 		BridgeArch.settle(room, map)
@@ -504,7 +503,7 @@ func carved_once(piece: String, openings: Array[Vector3], first: Node3D, name: S
 		if node is MeshInstance3D:
 			known.append((node as MeshInstance3D).mesh)
 	var built: Array[Node3D] = []
-	var build: Callable = func() -> void: built.append(BridgeModel.make(piece, 1.0, 0.0, true, 0.0, [], openings))
+	var build: Callable = func() -> void: built.append(BridgeModel.make(piece, 1.0, 0.0, true, 0.0, openings))
 	var reads: int = reads_of_a_build(source, build)
 	check(reads == 0, "%s: a second build does not read the model to carve it again (%d surfaces read)" % [name, reads])
 	check(new_meshes(built[0], known) == 0, "%s: a second build draws the first one's meshes (%d new)" % [name, new_meshes(built[0], known)])
@@ -596,25 +595,3 @@ func drawn_top(pieces: Array[Array], at: Vector3) -> float:
 			var point: Vector3 = hit["position"]
 			top = maxf(top, (frame * point).y)
 	return top
-
-func mud_crossing() -> void:
-	var slot := {}
-	var look := PropLooks.catalogue_look("mume:1395213", "plank_ruined", slot)
-	check(look == BridgeModel.LOOK + BridgeModel.BOARDWALK and BridgeModel.stands(look, slot), "Small Bridge has a built deck")
-	var holder := Node3D.new()
-	var deck := BridgeModel.stand(look, holder, 0, {"bed_drop": 6.1, "landings": [Vector2(-4, 8)]})
-	holder.add_child(deck)
-	var treads := deck.get_node("Treads") as MeshInstance3D
-	WallFade.fade_all(deck, true)
-	for part: Node in deck.find_children("*", "MeshInstance3D", true, false):
-		check(part.has_meta(PieceSurfaces.DECK), "The boardwalk opens over a swimmer: %s" % part.name)
-	WallFade.fade_all(deck, false)
-	var walk := (deck.get_node("BridgeModel") as MeshInstance3D).get_aabb().merge(treads.get_aabb())
-	check(walk.position.x < -8 and walk.end.x > 8, "planks reach both banks")
-	check(walk.end.z > 8 and walk.position.z > -3, "walk reaches the east quay only")
-	check(TypedRead.num_of(holder.get_meta(ObjectBridges.WIDTH_META)) > 4.9, "wider usable walk")
-	check((deck.get_node("Piles") as MeshInstance3D).get_aabb().position.y < -6.1, "piles reach bed")
-	for p: Vector3 in treads.mesh.get_faces():
-		if p.z > 3.0:
-			check(absf(p.x + 4.0) < 1.21, "alley joins off centre")
-	holder.free()

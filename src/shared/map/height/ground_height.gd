@@ -553,7 +553,7 @@ func drawn_ring0(x: float, z: float, snap: bool = true) -> float:
 			var lq: Vector2 = quad_index(centre.x, centre.y).floor()
 			var tris: Array = [[0, 1, 3], [0, 3, 2]] if ((int(lq.x) + int(lq.y)) & 1) == 0 else [[0, 1, 2], [1, 3, 2]]
 			for tri: Array in tris:
-				var h: float = _in_triangle(corners[tri[0]], corners[tri[1]], corners[tri[2]], Vector2(x, z))
+				var h: float = height_in_triangle(corners[tri[0]], corners[tri[1]], corners[tri[2]], Vector2(x, z))
 				if not is_nan(h) and (is_nan(best) or absf(h - target) < absf(best - target)):
 					best = h
 	return best
@@ -618,7 +618,7 @@ func drawn_tiled(x: float, z: float, snap: bool = true) -> float:
 					if not cache.has(p):
 						cache[p] = ring0_vertex(p.x, p.y, snap)
 					made.append(cache[p])
-				var h: float = _in_triangle(made[0], made[1], made[2], Vector2(x, z))
+				var h: float = height_in_triangle(made[0], made[1], made[2], Vector2(x, z))
 				if not is_nan(h) and (is_nan(best) or absf(h - target) < absf(best - target)):
 					best = h
 	return best
@@ -646,7 +646,7 @@ func ring0_at(x: float, z: float) -> float:
 					return drawn if not is_nan(drawn) else land_at_point(x, z)
 	return land_at_point(x, z)
 
-static func _in_triangle(a: Vector3, b: Vector3, c: Vector3, at: Vector2) -> float:
+static func height_in_triangle(a: Vector3, b: Vector3, c: Vector3, at: Vector2) -> float:
 	var v0 := Vector2(b.x - a.x, b.z - a.z)
 	var v1 := Vector2(c.x - a.x, c.z - a.z)
 	var v2 := Vector2(at.x - a.x, at.y - a.z)

@@ -35,6 +35,7 @@ uniform vec4 wall_feet = vec4(0.0);
 uniform vec4 entry_centres = vec4(0.0);
 uniform vec4 entry_half_widths = vec4(0.0);
 uniform vec4 street_widths = vec4(0.0);
+uniform bool worn_lane = false;
 uniform vec4 kept_sides = vec4(0.0);
 uniform vec2 street_bend = vec2(0.0);
 uniform vec4 wall_grime_sides = vec4(0.0);
@@ -241,8 +242,13 @@ vec3 street_soil(vec2 real, vec2 p) {
 	float verge = across - 0.5 * width * bent.y - opening * 3.0 + (wobble - 0.5) * 0.6;
 	int side = east_west ? (from_street < 0.0 ? 1 : 3) : (from_street < 0.0 ? 0 : 2);
 	float gap = max(entry_half_widths[side], 0.85 * (1.0 - wall_grime_sides[side]));
+	if (worn_lane) {
+		float mouth = abs(entry_half_widths[side]);
+		float flare = smoothstep(0.5 * width, extent.y, abs(line.y));
+		gap = mix(min(mouth, 0.5 * width), mouth, flare);
+	}
 	float access = gap > 0.0 ? smoothstep(gap, gap + 0.85, abs(line.x - entry_centres[side])) : 1.0;
-	float margin = (1.0 - kept_sides[side]) * smoothstep(-0.15, 0.25, verge) * (1.0 - opening) * access * smoothstep(0.0, 0.8, extent.y - abs(line.y));
+	float margin = (worn_lane ? 1.0 : 1.0 - kept_sides[side]) * smoothstep(-0.15, 0.25, verge) * (1.0 - opening) * access * smoothstep(0.0, 0.8, extent.y - abs(line.y));
 	float growth = smoothstep(0.55, 2.8, verge) * smoothstep(0.27, 0.8, wobble);
 	return mix(vec3(1.0), mix(vec3(0.68, 0.56, 0.42), vec3(0.48, 0.58, 0.34), growth), margin);
 }
@@ -337,7 +343,8 @@ void fragment() {
 		}
 	}
 	if (street_widths.y > 0.0) {
-		albedo *= mix(street_soil(real, p), vec3(1.0), road);
+		vec3 soil = street_soil(real, p);
+		albedo *= worn_lane ? mix(soil, vec3(1.0), 0.38 * paved) : mix(soil, vec3(1.0), road);
 	}
 	if (wall_grime) {
 		float grime = grime_at(real, p);

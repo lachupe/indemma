@@ -123,6 +123,7 @@ const FIELDS: Dictionary = {
 	"waterfall": "waterfall",
 	"mist": "mist",
 	"lamp": "lamp",
+	"open_over_water": "flag",
 	"waterfront": "waterfront",
 	"stands_on": "stands_on",
 	"particles": "reading_kind",
@@ -139,6 +140,7 @@ const FIELDS: Dictionary = {
 	"ceiling_unseen": "flag",
 	"dome": "flag",
 	"roof_state": "roof_state",
+	"roof_open_side": "roof_side",
 	"daylight": "flag",
 	"house_words": "house_words",
 	"envelope": "envelope",
@@ -167,6 +169,7 @@ const BOUNDARY_KINDS: Array[String] = ["stone", "rock", "hedge", "none"]
 const TOWN_EDGE_KINDS: Array[String] = ["stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall"]
 const ELVEN_ROOFS: Array[String] = ["white_tile", "weathered_shingle"]
 const ROOF_STATES: Array[String] = ["whole", "holed", "half", "gone", "unknown"]
+const ROOF_SIDES: Array[String] = ["west", "north", "east", "south"]
 const SIDE_KINDS: Array[String] = ["sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence",
 	"bank", "hedge", "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing"]
 const RAIL_MAKES: Array[String] = ["rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen", "orc_rail"]
@@ -548,6 +551,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			return value is String and value in ELVEN_ROOFS
 		"roof_state":
 			return value is String and value in ROOF_STATES
+		"roof_side":
+			return value is String and value in ROOF_SIDES
 		"culture":
 			return value is String and value in MATERIAL_CULTURES
 		"road_style":
@@ -817,8 +822,11 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			if value.has("basin") and (not value.has("drop") or value.has("behind") or not finite_number(value["basin"])
 					or TypedRead.num(value, "basin") < 1.0 or TypedRead.num(value, "basin") > Grid.SIZE):
 				return false
+			if value.has("hole_high") and (not value.has("hole") or not finite_number(value["hole_high"])
+					or float(value["hole_high"]) < 1.0 or float(value["hole_high"]) > Grid.SIZE):
+				return false
 			for part: Variant in value:
-				if part in [height, "basin"]:
+				if part in [height, "hole_high", "basin"]:
 					continue
 				if part in ["width", "along"]:
 					if not finite_number(value[part]) or (part == "width" and (float(value[part]) <= 0.0 or float(value[part]) > Grid.SIZE)) \
@@ -936,8 +944,11 @@ static func valid_envelope_side(value: Variant) -> bool:
 static func valid_materials(value: Variant) -> bool:
 	if not value is Dictionary:
 		return false
+	if (value as Dictionary).has("floor_finish") and (value as Dictionary).get("floor") != "rock":
+		return false
 	var lists: Dictionary = {"walls": MATERIAL_WALLS, "floor": MATERIAL_FLOORS, "family": MASONRY, "tone": MATERIAL_TONES,
 		"culture": MATERIAL_CULTURES, "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES,
+		"floor_finish": ["smooth"],
 		"floor_look": ["grand", "common", "ruby", "homes", "shrine", "market", "temple", "temple_panels"]}
 	for part: Variant in value:
 		if lists.has(part):

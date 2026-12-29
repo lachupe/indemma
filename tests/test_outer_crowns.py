@@ -184,6 +184,23 @@ class OuterCrownsTest(unittest.TestCase):
         door, = [p for p in house["placements"] if p["part"] == "door" and p["key"].startswith("east/")]
         self.assertGreater(door["yaw"] % 360, 0)
 
+    def test_mansion_and_yard_wall_close_the_street_side(self) -> None:
+        house = self._yard()
+        half = abs(house["door_foot"][2])
+        spans = []
+        for piece in house["placements"]:
+            x, y, z = piece["origin"]
+            width, height, depth = piece["size"]
+            if piece["yaw"] % 180 == 90:
+                width, depth = depth, width
+            if x - width / 2 <= -half + 1e-6 and y - height / 2 <= 0.0 and y + height / 2 >= 3.5:
+                spans.append((z - depth / 2, z + depth / 2))
+        end = -half
+        for start, stop in sorted(spans):
+            self.assertLessEqual(start, end + 1e-6)
+            end = max(end, stop)
+        self.assertAlmostEqual(end, half)
+
     def test_inner_yard_fountain_stands_in_the_yard_clear_of_the_house_and_the_opening(self) -> None:
         house = self._yard()
         fountain, = house["props"]

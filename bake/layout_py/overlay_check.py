@@ -45,10 +45,11 @@ FIELDS = {
     "curated": "flag", "landmark": "landmark", "note": "text", "server_id": "text", "ways": "ways", "elevation": "elevation",
     "instance_grade": "instance_grade",
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
-    "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront", "stands_on": "stands_on",
+    "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp",
+    "open_over_water": "flag", "waterfront": "waterfront", "stands_on": "stands_on",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "by": "text", "house_group": "text", "house_inside": "flag",
-    "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "daylight": "flag",
+    "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "roof_open_side": "roof_side", "daylight": "flag",
     "house_words": "house_words", "envelope": "envelope", "path_course": "path_course", "trodden": "trodden", "way_stands": "way_stands",
 }
 SPACE_FIELDS = {
@@ -91,6 +92,7 @@ BOUNDARY_KINDS = ("stone", "rock", "hedge", "none")
 TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall")
 ELVEN_ROOFS = ("white_tile", "weathered_shingle")
 ROOF_STATES = ("whole", "holed", "half", "gone", "unknown")
+ROOF_SIDES = ("west", "north", "east", "south")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
               "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
 SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make", "end_gaps")
@@ -651,8 +653,10 @@ def envelope_fault(value):
 def valid_materials(value):
     if not isinstance(value, dict):
         return False
+    if "floor_finish" in value and value.get("floor") != "rock":
+        return False
     lists = {"walls": MATERIAL_WALLS, "floor": MATERIAL_FLOORS, "family": MASONRY, "tone": MATERIAL_TONES, "culture": MATERIAL_CULTURES,
-             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES, "floor_look": FLOOR_LOOKS}
+             "state": MATERIAL_STATES, "roof": MATERIAL_ROOFS, "roof_stone": MATERIAL_ROOF_STONES, "floor_finish": ("smooth",), "floor_look": FLOOR_LOOKS}
     for part, said in value.items():
         if part in lists:
             if not among(said, lists[part]):
@@ -992,8 +996,10 @@ def valid_waterfall(value):
     if "basin" in value and ("drop" not in value or "behind" in value or not finite_number(value["basin"])
                              or not 1.0 <= float(value["basin"]) <= grid.CELL_UNITS):
         return False
+    if "hole_high" in value and ("hole" not in value or not finite_number(value["hole_high"]) or not 1.0 <= float(value["hole_high"]) <= grid.CELL_UNITS):
+        return False
     for part, said in value.items():
-        if part in (height, "basin"):
+        if part in (height, "hole_high", "basin"):
             continue
         if part in ("width", "along"):
             if not finite_number(said) or (part == "width" and not 0.0 < float(said) <= grid.CELL_UNITS) \
@@ -1084,6 +1090,7 @@ CHECKS = {
     "town_edge": lambda value: among(value, TOWN_EDGE_KINDS),
     "elven_roof": lambda value: among(value, ELVEN_ROOFS),
     "roof_state": lambda value: among(value, ROOF_STATES),
+    "roof_side": lambda value: among(value, ROOF_SIDES),
     "culture": lambda value: among(value, MATERIAL_CULTURES),
     "road_style": lambda value: among(value, ROAD_STYLES),
     "streets": lambda value: among(value, STREET_FLOORS),

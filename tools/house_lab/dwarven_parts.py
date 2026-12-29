@@ -130,6 +130,37 @@ def niche(made, outer):
     made.box((-1.02, 0.71, -1.0), (1.02, 0.87, -0.42), (0.95,) * 3, STONE, 0, 0.035)
 
 
+def wall_pier(made):
+    foot, head = 0.56, 0.85
+    levels = [(0.0, 1.0), (foot * 0.62, 1.0), (foot * 0.64, 0.91), (foot * 0.75, 0.91),
+              (foot * 0.77, 0.81), (foot, 0.81), (foot + 0.02, 0.72), (HIGH - head - 0.02, 0.72),
+              (HIGH - head, 0.81), (HIGH - head * 0.75, 0.81), (HIGH - head * 0.73, 0.91),
+              (HIGH - head * 0.42, 0.91), (HIGH - head * 0.40, 1.0), (HIGH, 1.0)]
+    previous = None
+    for level, scale in levels:
+        x, z = 0.68 * scale, 0.75 * scale
+        shoulder = x * 0.22
+        outline = clipped(-x, -z, x, z, shoulder)
+        cuts = []
+        for sign in (1, -1):
+            axis = sign * x * 0.55
+            depth = shoulder * 0.34 if scale == 0.72 else 0
+            cuts.extend([(axis + x * u, z - depth * v) for u, v in [(0.065, 0), (0.055, 1), (-0.055, 1), (-0.065, 0)]])
+        outline[5:5] = cuts
+        ring = [(a, level, -0.80 - b) for a, b in outline]
+        if previous is None:
+            lid(made, ring[::-1], 0.72)
+        else:
+            for i in range(len(ring)):
+                shade = 0.9 if previous[0][1] + 0.03 < level else 0.62
+                if scale == 0.72 and i in (7, 11):
+                    shade *= 0.55
+                face(made, (previous[i - 1], previous[i], ring[i]), shade)
+                face(made, (previous[i - 1], ring[i], ring[i - 1]), shade)
+        previous = ring
+    lid(made, previous, 0.94)
+
+
 def wall(made):
     name = made.name
     half = 1.0 if name in ("wall-half", "wall-half-course") else 2.0
@@ -156,13 +187,11 @@ def wall(made):
         points = [(-half, y, back), (half, y, back), (half, y, -depth), (-half, y, -depth)]
         face(made, points if y else points[::-1], 0.92)
     if name == "wall-half-column":
-        pier(made, support(0, HIGH, 0.68, 0.56, 0.88), z=-0.80, stretch=0.75 / 0.68)
-        diamond(made, 0, 3.55, 0.105, 0.80 + 0.75 * 0.88)
+        wall_pier(made)
     if name == "wall-band":
         made.box((-2, 2.71, -0.937), (2, 3.27, -0.82), (0.62,) * 3, STONE, 0, 0.038)
-        for x in (-1.5, -0.5, 0.5, 1.5):
-            chevron(made, x, 2.8, 0.435, 0.32, 0.043, 0.937, -1)
-            diamond(made, x, 2.9, 0.075, 0.937)
+        for y in (2.79, 3.14):
+            made.box((-2, y, -0.968), (2, y + 0.045, -0.925), (0.91,) * 3, STONE, 0, 0.009)
 
 
 def gate(made):
@@ -225,6 +254,27 @@ def leaf(made):
         diamond(made, 0, 1.355, 0.32, 0.084, sign)
         for y, rise in ((1.79, 0.35), (0.87, -0.35)):
             chevron(made, 0, y, 0.445, rise, 0.045, 0.084, sign)
+
+
+def great_leaf(made):
+    outline = [(-0.7, 0), (0.7, 0), (0.7, 2.88), (0.64, 2.88), (0.515, 3.17),
+               (0.49, 3.17), (0.36, 3.45), (-0.7, 3.45)]
+    hall, walk = [[(x, y, z) for x, y in outline] for z in (-0.1, 0.1)]
+    join(made, hall, walk, 0.7, IRON)
+    lid(made, hall[::-1], 0.78, IRON)
+    lid(made, walk, 0.83, STONE)
+    for y in (0.13, 2.63):
+        tablet(made, clipped(-0.68, y, 0.685, y + 0.19, 0.055), -0.145, -0.095, 0.97, IRON)
+        for x in (-0.55, 0.53):
+            tablet(made, clipped(x - 0.045, y + 0.05, x + 0.045, y + 0.14, 0.025), -0.17, -0.14, 0.86, BRONZE)
+    for x in (-0.61, 0.55):
+        tablet(made, clipped(x - 0.04, 0.31, x + 0.04, 2.64, 0.025), -0.138, -0.095, 0.93, IRON)
+    for a, b in ((2.5, 1.53), (0.45, 1.42)):
+        tablet(made, [(-0.7, a), (0.51, b), (0.51, b + 0.055), (-0.7, a + 0.055)], -0.127, -0.095, 0.94, BRONZE)
+    tablet(made, [(-0.7, 0.85), (-0.25, 1.5), (-0.7, 2.15)], -0.16, -0.095, 0.88, IRON)
+    tablet(made, [(-0.7, 1.06), (-0.39, 1.5), (-0.7, 1.94)], -0.18, -0.155, 0.85, BRONZE)
+    tablet(made, [(-0.7, 1.19), (-0.49, 1.5), (-0.7, 1.81)], -0.2, -0.175, 0.98, IRON)
+    chevron(made, -0.14, 2.925, 0.39, 0.29, 0.047, 0.1, -1)
 
 
 ROCK = {
@@ -323,6 +373,7 @@ PARTS = {name: build for build, names in [
     (corner, ("corner", "corner-broken")),
     (gate, ("gate", "gate-ruined", "gate-hewn", "gate-cave", "gate-cave-rock")),
     (leaf, ("door-leaf", "door-leaf-iron")),
+    (great_leaf, ("great-gate-leaf",)),
     (rock_wall, ROCK),
     (outcrop, ("cave-detail", "cave-corner")),
 ] for name in names}

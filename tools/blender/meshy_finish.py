@@ -44,6 +44,8 @@ def arguments():
     p.add_argument("--height", type=float, default=0.0,
                    help="scale the whole model to stand this tall: Meshy's remesh hands a model back about 2 units "
                         "high whatever went in (a kit's item at the kit's own size again)")
+    p.add_argument("--tall", type=float, default=1.0,
+                   help="stretch the model upwards by this about its origin, after --height; its footprint stays")
     p.add_argument("--recolor", default="",
                    help="HUE0:HUE1:RRGGBB: base-colour pixels of that hue (degrees) and some saturation take the colour, "
                         "their shading kept (the Azure Crest Knight's cyan plume)")
@@ -389,6 +391,12 @@ def main():
                 ob.rotation_euler.z += math.radians(args.turn)
         bpy.context.view_layer.update()
     bpy.ops.object.transform_apply(location=bool(args.height > 0.0), rotation=bool(args.turn), scale=True)
+    if args.tall != 1.0:
+        for ob in bpy.data.objects:
+            if ob.parent is None:
+                ob.scale = (1.0, 1.0, args.tall)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+        report["tall"] = args.tall
     report["scales"] = {ob.name: [round(v, 4) for v in ob.matrix_world.to_scale()] for ob in bpy.data.objects}
     report.update({"tris": tris, "bones": bones})
     # Tripo names its texture after the task ("Color_<id>"); Godot extracts a texture under the image's name, so every

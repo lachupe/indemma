@@ -766,7 +766,7 @@ def _segment_solids(b: Builder, line, result: Fit, index: int, doors: dict, door
           variant=variant, storey=storey)
 
     def box(name, part_key, role, a, c, z0, z1, y0, y1, layer="walls", src=None, var=variant):
-        if line.kind != "exterior" or role not in ("exterior", "frame") or P.material(part_key) == "stone":
+        if line.kind != "exterior" or role not in ("exterior", "frame") or P.material(part_key) in ("stone", "glass"):
             b.box_on_run(line, f"{key}/{name}", part_key, role, layer, src or source, a, c, z0, z1, base + y0, base + y1, var,
                          storey)
             return

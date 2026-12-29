@@ -236,6 +236,7 @@ static func paved(catalogue: MapCatalogue, id: String) -> Array:
 static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 	var rect := search.rect
 	var street := HouseKitCrown.street_widths(view.id) if view.terrain == "CITY" else Vector4.ZERO
+	var profile := HouseKitCrown.street_profile(view.id) if street.y > 0.0 else {}
 	var paths: Array = []
 	var spans: Array = [[], [], [], []]
 	var centres := Vector4.ZERO
@@ -265,19 +266,23 @@ static func frontage(view: MapRoomView, search: WallSearch) -> Dictionary:
 		spans[side] = runs
 		found = found or not runs.is_empty() or access.y > 0.0
 		var flank: int = 2 if street.w > 0.5 else 0
-		var kept := side % 2 == int(street.w) and StreetDressing.keeps_width(HouseKitCrown.street_profile(view.id), street, flank, signf(RectIndex.side_normal(side)[flank]), search.units[side % 2])
+		var kept := street.y > 0.0 and side % 2 == int(street.w) and StreetDressing.keeps_width(profile, street, flank, signf(RectIndex.side_normal(side)[flank]), search.units[side % 2])
 		kept_sides[side] = 1.0 if kept else 0.0
 		feet[side] = wall_foot(side, paths[side], street, search.units[side % 2], kept) * search.scale
 	if not found and street.y == 0.0:
 		return {}
 	var params := {"wall_runs": RoadLines.span_vectors(spans), "wall_feet": feet, "entry_centres": centres, "entry_half_widths": widths, "has_frontage": found}
 	if street.y > 0.0:
-		var bend := StreetDressing.lane_bend(search.catalogue, view.id)
-		params["kept_sides"] = kept_sides
-		if kept_sides.dot(Vector4.ONE) < 2.0 or bend != Vector2.ZERO:
-			params["street_widths"] = street
-			params["street_bend"] = bend
+		street_surface(params, profile, street, StreetDressing.lane_bend(search.catalogue, view.id), kept_sides)
 	return params
+
+static func street_surface(params: Dictionary, profile: Dictionary, street: Vector4, bend: Vector2, kept_sides: Vector4) -> void:
+	params["kept_sides"] = kept_sides
+	var worn := TypedRead.flag(profile, "worn_lane")
+	if worn or kept_sides.dot(Vector4.ONE) < 2.0 or bend != Vector2.ZERO:
+		params["street_widths"] = street
+		params["street_bend"] = bend
+		params["worn_lane"] = worn
 
 static func floor_shader(cut: bool = false) -> Shader:
 	return LAND_CUT_FLOOR if cut else LAND_FLOOR

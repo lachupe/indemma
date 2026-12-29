@@ -476,7 +476,9 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 		KNOB_LOOK:
 			build_knob(icon, look, bool(mouth["whole"]))
 		ABUTMENT:
-			build_abutment_opening(icon, BridgeFace.over(catalogue, str(EntranceModels.way_of(catalogue, record, way).get("room", "")), ABUT_OPENING))
+			var front: Dictionary = EntranceModels.way_of(catalogue, record, way)
+			var opening: Vector2 = abutment_size(catalogue, str(front.get("room", "")), str(front.get("dir", "")))
+			build_abutment_opening(icon, BridgeFace.over(catalogue, str(front.get("room", "")), opening), opening)
 		FALLS, NONE:
 			pass    # the waterfall draws the way in (the falling water and its dark opening, Waterfalls); `none`: the bake's reason
 		HOLE:
@@ -497,15 +499,23 @@ static func at_water(icon: Node) -> bool:
 	return str(icon.get_meta(MOUTH, "")) == "bank" or str(icon.get_meta(LOOK, "")) in [BANK, ABUTMENT]
 
 
-static func build_abutment_opening(icon: PortalIcon, depth: float) -> void:
+static func abutment_size(catalogue: MapCatalogue, room: String, direction: String) -> Vector2:
+	var row: Dictionary = WayRecords.side_row(catalogue, room, direction) if catalogue != null else {}
+	var cut: Dictionary = TypedRead.dict(row, "opening")
+	if str(cut.get("shape", "")) != "open" or WayRecords.shuts(row):
+		return ABUT_OPENING
+	return Vector2(float(cut.get("width", 0.0)), float(cut.get("height", 0.0))).max(ABUT_OPENING)
+
+
+static func build_abutment_opening(icon: PortalIcon, depth: float, opening: Vector2 = ABUT_OPENING) -> void:
 	var stone: Color = BridgeAbutment.colour_for("stone")
-	var wide: float = ABUT_OPENING.x + 2.0 * ABUT_STONE_MARGIN
+	var wide: float = opening.x + 2.0 * ABUT_STONE_MARGIN
 	var block := BoxMesh.new()
-	block.size = Vector3(wide, ABUT_OPENING.y + ABUT_STONE_MARGIN + BridgeAbutment.FOOT, depth - ABUT_RECESS)
-	var centre := Vector3(0.0, (ABUT_OPENING.y + ABUT_STONE_MARGIN - BridgeAbutment.FOOT) * 0.5, (depth + ABUT_RECESS) * 0.5)
+	block.size = Vector3(wide, opening.y + ABUT_STONE_MARGIN + BridgeAbutment.FOOT, depth - ABUT_RECESS)
+	var centre := Vector3(0.0, (opening.y + ABUT_STONE_MARGIN - BridgeAbutment.FOOT) * 0.5, (depth + ABUT_RECESS) * 0.5)
 	icon.add_piece(block, Transform3D(Basis(), centre), Palette.shade(null, stone, Palette.SATURATION, 0.0, Palette.DETAIL_ROCK), "Abutment")
-	var fan: ArrayMesh = OpeningDark.arch_fan(Vector3(0.0, -ABUT_SILL_UNDER, ABUT_RECESS - ABUT_OFF), Vector3.FORWARD, ABUT_OPENING.x * 0.5,
-		ABUT_OPENING.y + ABUT_SILL_UNDER)
+	var fan: ArrayMesh = OpeningDark.arch_fan(Vector3(0.0, -ABUT_SILL_UNDER, ABUT_RECESS - ABUT_OFF), Vector3.FORWARD, opening.x * 0.5,
+		opening.y + ABUT_SILL_UNDER)
 	var dark: MeshInstance3D = icon.add_piece(fan, Transform3D(), OpeningDark.fan(stone), "Opening")
 	DrawReach.none(dark)
 	icon.set_meta(WATER, true)

@@ -5,8 +5,9 @@ is a step off an edge), shipped by bake/room_rules/settle_input.py as `fall_cell
   exit_rule.walk_kind()      what an exit is: "walk", "climb", or "death" (into a deathtrap): a step into a fall is no walk (side_facts.py,
                    land_features.py: no face and no order on that side, the fall's lip owns it);
   fall_groups()    the fall cells that touch on the grid, one chasm each: the rooms that step into it (`above`) and the floor below it
-                   (`below`: the rooms beside its cells, not stepping in, whose names share a word with the chasm's and do not place them above it: the Canyon Floor
-                   under the Canyon Trail's Canyon), and its depth by its words (DROP_DEPTH, the lexicon's fall_depths);
+                   (`below`: the rooms beside its cells, not stepping in, whose names share a word with the chasm's and do not place them above
+                   it: the Canyon Floor under the Canyon Trail's Canyon, and which the hand's absolute floors do not hold level with the lip
+                   or over it), and its depth by its words (DROP_DEPTH, the lexicon's fall_depths);
   fall_edges()     the story's inequalities: every room that steps into a chasm stands its depth over the floor below it (what the
                    hand said in HS.34 and HS.35 for the Canyon Trail, now the rule's);
 the lips and the bed: a fall in a canyon is its body's cell (tools/land_trench.py, bake/planes/canyon_planes.py: held walls and bed); a
@@ -33,9 +34,11 @@ def name_words(name):
     return {w for w in NAME_WORD.findall((name or "").lower()) if w not in NOT_A_NAME_WORD}
 
 
-def fall_groups(rooms, fall_cells):
+def fall_groups(rooms, fall_cells, floors=None):
     """The chasms: [{"cells", "above", "below", "kind", "depth"}], each the fall cells that touch on the grid (at a side or a
-    corner, one storey; the floor below beside a side). `rooms`: {id: {"name", "desc", "x", "y", "z", "exits"}} (the map's, the bake's); `fall_cells`: the client's falls."""
+    corner, one storey; the floor below beside a side). `rooms`: {id: {"name", "desc", "x", "y", "z", "exits"}} (the map's, the bake's);
+    `fall_cells`: the client's falls; `floors`: {id: the hand's absolute floor}, where the hand set one."""
+    floors = floors or {}
     falls = {str(i) for i in fall_cells if str(i) in rooms}
     at = {}
     for i, r in rooms.items():
@@ -66,8 +69,10 @@ def fall_groups(rooms, fall_cells):
             r = rooms[c]
             for dx, dy in COMPASS.values():
                 beside.update(j for j in at.get((r["x"] + dx, r["y"] + dy, r["z"]), ()) if j not in falls)
+        lip = min((floors[i] for i in above if i in floors), default=None)
         below = sorted((j for j in beside if j not in above and words & name_words(rooms[j]["name"])
-                        and not NAMED_ABOVE.search(rooms[j]["name"])), key=int)
+                        and not NAMED_ABOVE.search(rooms[j]["name"])
+                        and not (lip is not None and j in floors and floors[j] >= lip)), key=int)
         kinds = [drop_kind(rooms[c]["name"] + " " + rooms[c].get("desc", "")) for c in cells]
         kind = max(kinds, key=lambda k: DROP_DEPTH[k])
         groups.append({"cells": cells, "above": above, "below": below, "kind": kind, "depth": DROP_DEPTH[kind]})

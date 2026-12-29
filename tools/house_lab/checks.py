@@ -1103,7 +1103,7 @@ def stone_faults(doc: dict) -> list[str]:
     for p in doc["placements"]:
         faced = p["layer"] == "walls" and p["role"] in ("exterior", "frame") and p["source"].get("run") in exterior
         post = p["source"].get("outer", False) and p["part"] != "anchor"
-        if not (faced or post):
+        if not (faced or post) or P.material(p["part"]) == "glass":
             continue
         b = _local_box(p)
         if b is None:

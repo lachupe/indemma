@@ -337,8 +337,8 @@ static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:
 ## The lids of a way up or down (the bake's lid leaves): the plank lid between rails (hatch over a way up, trapdoor over a way down),
 ## a carpet, growth, a boulder, a coffin, an altar.
 const LIDS: Array[String] = ["hatch", "trapdoor", "carpet", "growth", "boulder", "coffin", "altar"]
-## What a found secret's `found_leaf` hangs as (D4): cut branches, a boulder of the bank, the rock's own face, a slab flush with the wall.
-const FOUND_AS: Dictionary = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab"}
+## What a found secret's `found_leaf` hangs as (D4): cut branches, a boulder of the bank, the rock's own face, a slab flush with the wall, a wooden board.
+const FOUND_AS: Dictionary = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab", "board": "plank"}
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
 const STONY: Array[String] = ["stone", "rock", "marble", "granite"]
 

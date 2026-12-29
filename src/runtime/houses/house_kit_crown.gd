@@ -827,15 +827,21 @@ class Panes:
 	var all_lit: bool = false
 	var house: String
 	var use := WindowLight.Use.HOME
+	var glass_rooms: Dictionary[String, String] = {}
 
 	func _init(name: String, lit: bool) -> void:
 		rng.seed = (name + "|kitwin").hash()
 		all_lit = lit
 		house = name
 
+	func lodge(crown: Dictionary, fallback: String, wanted: WindowLight.Use) -> void:
+		house = WindowLight.house_name(crown, fallback)
+		use = wanted
+		glass_rooms = WindowLight.rooms_of(crown)
+
 	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
-		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row)
+		var light: Color = Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row, glass_rooms)
 		data.append(light)
 
 	func node() -> MultiMeshInstance3D:
@@ -1415,14 +1421,14 @@ static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: 
 	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
 	for node: MeshInstance3D in pour.nodes():
 		node.name = label
-		holder.add_child(node)
+		holder.add_child(node, true)
 
 
 static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary]) -> bool:
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
-	var draft := HouseDraft.ready_for(roof.draft, anchor_id, HouseDraft.used_by(roof, targets), not HouseKitRoofs.stays_inside(roof, targets))
+	var draft := HouseDraft.ready_under(roof, anchor_id, targets)
 	var pour := draft.pour
 	var panes := draft.panes
 	var is_old: bool = false

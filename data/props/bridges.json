@@ -22,7 +22,7 @@
   },
   "plank": {
    "title": "Plank bridge",
-   "rooms": 32,
+   "rooms": 31,
    "builds": [
     "bridge (default: planks on two beams, posts and a rail)",
     "build_ruined_planks() and build_pilings() (piers only today)"
@@ -930,28 +930,6 @@
    "said": "The bridge has many boards tied together tightly, creating a very sturdy, and well made bridge.",
    "today": "bridge:rope@east",
    "note": "same words as 11316"
-  },
-  "mume:1395213": {
-   "map_id": 11526,
-   "name": "A Small Bridge",
-   "kind": "plank",
-   "role": "span",
-   "material": "wood",
-   "rails": "none",
-   "arch": "flat",
-   "condition": "rotten",
-   "width": "small",
-   "features": [
-    "over mud, not water",
-    "planks half sunk"
-   ],
-   "said": "You find yourself on a small bridge of rotten planks crossing a muddy street section.",
-   "today": "bridge@north",
-   "note": "rotten planks across a muddy street",
-   "built_model": "mud_boardwalk",
-   "model_swapped_out": "br1219_plank_rotten",
-   "dropped_by_user": "Yes, replace the old Tharbad bridge with the new timber walk and east landing.",
-   "model_origin": "Weathered plank crossing with a landing at the actual alley opening"
   },
   "mume:1529262": {
    "map_id": 11530,
@@ -3351,6 +3329,11 @@
    "map_id": 118832,
    "name": "Under a Covered Bridge",
    "why": "under"
+  },
+  "mume:1395213": {
+   "map_id": 11526,
+   "name": "A Small Bridge",
+   "why": "named for the land"
   }
  }
 }

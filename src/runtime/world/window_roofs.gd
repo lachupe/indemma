@@ -591,6 +591,7 @@ func update_shells(eye: Vector3) -> void:
 		open_shell(shell, true, floor_y)
 	hidden_shells = hidden
 
+const TowerPassages = preload("res://src/runtime/rooms/tower_passages.gd")
 const LID_OVER: float = 3.4
 const BASE_UNDER: float = 0.25
 const SHELL_FLOOR_STEP: float = 0.05
@@ -600,7 +601,8 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 	var values: Dictionary[StringName, Variant] = {&"cut_y": floor_step + LID_OVER, &"cut_below": floor_step + BASE_UNDER,
 		&"shell_middle": Vector2(middle.x, middle.z)}
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
-		PieceSurfaces.claim(node as MeshInstance3D, PieceSurfaces.SHELL, values if open else null)
+		if not node.has_meta(TowerPassages.LINING):
+			PieceSurfaces.claim(node as MeshInstance3D, PieceSurfaces.SHELL, values if open else null)
 
 const SHELLS: StringName = &"shells"
 static func shells_of(view: MapRoomView) -> Array[Node3D]:

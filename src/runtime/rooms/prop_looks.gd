@@ -126,8 +126,6 @@ static func bridge_look(catalogue: MapCatalogue, id: String, key: String, kind: 
 		look = catalogue_look(key, look, slot)
 		if BridgeModel.piece_of(look) in BridgeModel.BUILT:
 			var fit: Dictionary = slot[BridgeModel.FIT_SLOT]
-			if BridgeModel.piece_of(look) == BridgeModel.BOARDWALK:
-				fit["landings"] = BridgeModel.Boardwalk.landings(catalogue, id, TypedRead.num(slot, "yaw"))
 			var layout := catalogue.layout
 			var space := layout.frame_of(id)
 			var land := FrameLandFile.of(catalogue)

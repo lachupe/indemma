@@ -82,6 +82,41 @@ static func return_wall(tool: SurfaceTool, ends: Array[Vector3], bottom: float, 
 			support(tool, foot, tall, 0.74, 0.48, true, -across)
 
 
+static func landing_arch(tool: SurfaceTool, ends: Array[Vector3], runs: Array, head: float, uv: Vector2) -> void:
+	var half := Grid.SIZE * 0.5
+	var low := -half
+	var high := half
+	for run: Vector3 in runs:
+		if run.z >= 0.0:
+			return
+		if is_equal_approx(run.x, -half):
+			low = run.y
+		elif is_equal_approx(run.y, half):
+			high = run.x
+		else:
+			return
+	var span := high - low
+	var cut := minf(span * 0.21, head - 3.75)
+	if runs.is_empty() or span < 4.0 or cut < 0.7:
+		return
+	var along := (ends[1] - ends[0]) / Grid.SIZE
+	var inward := -ends[2]
+	var centre := (ends[0] + ends[1]) * 0.5 + Vector3.UP * head
+	tool.set_uv(uv)
+	block(tool, centre + along * ((low + high) * 0.5) + inward * 0.24, along.abs() * (span + 0.36) + inward.abs() * 0.72 + Vector3.UP * 0.38, 0.94)
+	for left: bool in [true, false]:
+		var shoulder := centre + along * (low if left else high)
+		var toward := along if left else -along
+		var front := shoulder + inward * 0.54
+		var foot := front - Vector3.UP * cut
+		var tip := front + toward * cut
+		var back := inward * 0.64
+		RoomCeiling.triangle(tool, front, foot, tip, inward, Color(0.82, 0.82, 0.82), uv)
+		RoomCeiling.triangle(tool, front - back, foot - back, tip - back, -inward, Color(0.76, 0.76, 0.76), uv)
+		RoomCeiling.quad(tool, foot, tip, tip - back, foot - back, toward - Vector3.UP, Color(0.66, 0.66, 0.66), uv)
+		block(tool, foot - back * 0.5, along.abs() * 0.56 + inward.abs() * 0.8 + Vector3.UP * 0.26, 0.9)
+
+
 static func panel(bounds: AABB, pilaster: bool) -> Mesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -94,26 +129,12 @@ static func panel(bounds: AABB, pilaster: bool) -> Mesh:
 	var bed := size.y * 0.12
 	var crown := size.y * 0.15
 	var field := size.y - bed - crown
-	block(tool, Vector3(x, y + bed + field * 0.5, back - depth * 0.45), Vector3(size.x, field, depth * 0.9), 0.68)
-	var course := field / 4.0
-	for row: int in 4:
-		var low := y + bed + (row + 0.5) * course
-		var cut := size.x * (0.34 if row % 2 == 0 else 0.66)
-		for span: Vector2 in [Vector2(0, cut), Vector2(cut, size.x)]:
-			var centre := bounds.position.x + (span.x + span.y) * 0.5
-			var tone := 0.88 + 0.09 * sin(row * 2.4 + span.x)
-			block(tool, Vector3(centre, low, front + depth * 0.1), Vector3(span.y - span.x - 0.025, course - 0.024, depth * 0.15), tone)
+	block(tool, Vector3(x, y + bed + field * 0.5, back - depth * 0.46), Vector3(size.x, field, depth * 0.92), 0.89)
 	block(tool, Vector3(x, y + bed * 0.5, back - depth * 0.5), Vector3(size.x, bed, depth), 0.79)
 	for step: int in 3:
 		var reach := depth * (0.94 if step == 1 else 1.0)
 		var level := bounds.end.y - (step + 0.5) * crown / 3.0
 		block(tool, Vector3(x, level, back - reach * 0.5), Vector3(size.x, crown / 3.0, reach), 0.77 if step == 1 else 1.0)
-	var frieze := Vector3(x, bounds.end.y - crown * 0.5, back - depth * 0.94)
-	var repeats := roundi(size.x / 0.5)
-	for i: int in repeats:
-		var along := size.x * ((i + 0.5) / repeats - 0.5)
-		if not pilaster or absf(along) > PILASTER_WIDTH * 0.5 + crown / 6.0:
-			lozenge(tool, frieze + Vector3.RIGHT * along, Vector3.FORWARD, crown / 3.0)
 	if pilaster:
 		support(tool, Vector3(x, y, front + 0.08), size.y, PILASTER_WIDTH, 2.0 * (size.z - depth + 0.08), true)
 	return GpuReadback.made(tool)
@@ -131,31 +152,51 @@ static func lozenge(tool: SurfaceTool, face: Vector3, normal: Vector3, band: flo
 static func support(tool: SurfaceTool, foot: Vector3, height: float, width: float, depth: float, attached: bool, facing: Vector3 = Vector3.FORWARD) -> void:
 	var end := end_height(height, attached)
 	var shaft := height - end * 2.0
-	var middle := foot + Vector3.UP * height * 0.5
 	var core := 0.72 if attached else CORE
-	block(tool, middle, Vector3(width * core, shaft, depth * core), 0.78)
-	var faces: Array[Vector3] = [facing]
-	if not attached:
-		faces.append_array([Vector3.BACK, Vector3.LEFT, Vector3.RIGHT])
-	for normal: Vector3 in faces:
-		var frame := Basis(Vector3.UP.cross(normal), Vector3.UP, normal)
-		var radius := (depth if normal.x == 0.0 else width) * core * 0.5
-		for hand: float in [-1.0, 1.0]:
-			var rail := middle + normal * (radius + 0.014) + frame.x * width * hand * (0.25 if attached else 0.18)
-			tool.set_color(Color(0.96, 0.91, 0.8))
-			HouseKitCrown.append_box(tool, Vector3(width * (0.09 if attached else 0.04), shaft, 0.04), Transform3D(frame, rail))
-	for hand: float in [1.0, -1.0]:
-		var origin := foot if hand > 0 else foot + Vector3.UP * height
+	var bottom := foot + Vector3.UP * end
+	var span := Vector3(width, 0.0, depth) * core
+	var bevel := minf(span.x, span.z) * 0.11
+	for normal: Vector3 in [Vector3.BACK, Vector3.RIGHT, Vector3.FORWARD, Vector3.LEFT]:
+		var across := Vector3.UP.cross(normal)
+		var half := span.dot(across.abs()) * 0.5
+		var face := bottom + normal * span.dot(normal.abs()) * 0.5
+		var a := face - across * (half - bevel)
+		var b := face + across * (half - bevel)
+		if not attached or normal == facing:
+			channel_face(tool, face, across, normal, half, bevel, shaft)
+		else:
+			shaft_face(tool, a, b, shaft, 0.78)
+		shaft_face(tool, b, b + (across - normal) * bevel, shaft, 0.93)
+	for top: bool in [false, true]:
+		var base := foot + Vector3.UP * (height if top else 0.0)
 		var at := 0.0
-		var collar := Vector3(0.34, 0.8 if attached else 0.86, 0.62)
-		for course: Vector3 in [Vector3(0.32, 1.0, 0.81), Vector3(0.19, 0.91, 0.97), collar, Vector3(0.15, 0.86 if attached else 0.91, 1.0)]:
-			var centre := origin + Vector3.UP * (hand * end * (at + course.x * 0.5))
-			var size := Vector3(width * course.y, end * course.x, depth * course.y)
-			block(tool, centre, size, course.z)
-			if course == collar:
-				for normal: Vector3 in faces:
-					lozenge(tool, centre + normal * size * 0.5, normal, size.y)
-			at += course.x
+		var portions := Vector3(0.42, 0.33, 0.25) if top else Vector3(0.62, 0.13, 0.25)
+		for step: int in 3:
+			var rise := end * portions[step]
+			var centre := base + Vector3.UP * (at + rise * 0.5) * (-1.0 if top else 1.0)
+			var scale := lerpf(1.0, core, step / 3.0)
+			block(tool, centre, Vector3(width * scale, rise, depth * scale), 0.97 - step * 0.11)
+			at += rise
+
+
+static func channel_face(tool: SurfaceTool, face: Vector3, across: Vector3, normal: Vector3, half: float, bevel: float, height: float) -> void:
+	var last := face - across * (half - bevel)
+	for sign_x: float in [-1.0, 1.0]:
+		var axis := face + across * (half * 0.55 * sign_x)
+		var edge := across * half * 0.065
+		var recess := normal * bevel * 0.34
+		shaft_face(tool, last, axis - edge, height, 0.82)
+		shaft_face(tool, axis - edge, axis - edge - recess, height, 0.64)
+		shaft_face(tool, axis - edge - recess, axis + edge - recess, height, 0.46)
+		shaft_face(tool, axis + edge - recess, axis + edge, height, 0.64)
+		last = axis + edge
+	shaft_face(tool, last, face + across * (half - bevel), height, 0.82)
+
+
+static func shaft_face(tool: SurfaceTool, a: Vector3, b: Vector3, height: float, shade: float) -> void:
+	var rise := Vector3.UP * height
+	tool.set_color(Color(shade, shade, shade))
+	HouseKitCrown.emit_quad(tool, a, b, b + rise, a + rise, (b - a).cross(Vector3.UP).normalized())
 
 
 static func jambs(plan: Dictionary, side: int) -> bool:
@@ -279,7 +320,11 @@ static func inlay(mesh: ArrayMesh, height: float, finish: int) -> void:
 			var bend := across * swing * (hand if finish == Finish.OBSIDIAN else 1.0)
 			var low := centre + bend + Vector3.UP * start
 			for i: int in steps:
-				bend = -bend
+				if finish == Finish.OBSIDIAN:
+					var drift := sin(i * 1.7 + hand) * 0.62 + sin(i * 0.77) * 0.31
+					bend = across * swing * drift
+				else:
+					bend = -bend
 				var high := centre + bend + Vector3.UP * (start + rise * (i + 1))
 				var ridge := normal * 0.012
 				for side: float in [-1.0, 1.0]:

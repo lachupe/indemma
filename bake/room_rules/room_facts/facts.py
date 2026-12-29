@@ -77,7 +77,7 @@ def room_of(w, rid):
         "look": patch,
         "kit": kit,
         "kit_roofed": wears["roofed"],
-        "roof_state": kit_house.roof_fact(w, rid),
+        "roof_state": kit_house.roof_fact(w, rid), "roof_open_side": kit_house.roof_open_side(w, rid),
         "natural_ground": natural_ground(w, rid, floor_terrain),
         "masonry": family,
         "cave": look.hollow_room(w, rid),

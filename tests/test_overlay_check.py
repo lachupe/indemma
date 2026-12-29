@@ -36,6 +36,7 @@ PATCH_VALUES = {
     "town_edge": ("town_wall", "moat"),
     "elven_roof": ("white_tile", "slate"),
     "roof_state": ("holed", "leaking"),
+    "roof_side": ("west", "up"),
     "house_words": ({"from": "mume:1", "walls": "timber", "walls_quote": "q"}, {"from": "mume:1", "walls": "timber"}),
     "culture": ("hobbit", "goblin"),
     "road_style": ("paved", "tar"),
@@ -239,6 +240,13 @@ class PatchChecks(unittest.TestCase):
         self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall", "hole": 4.6}))
         for wrong in ({"partner": "across"}, {"partner": "wall", "hole": 0.2}, {"partner": "wall", "hole": 40.0}, {"partner": "wall", "hole": "high"}):
             self.assertFalse(oc.valid_waterfall({"side": "west", "hole": 4.6, **wrong}))
+
+    def test_a_holes_height_is_said_only_of_a_hole(self):
+        fall = {"side": "west", "partner": "wall", "hole": 4.6}
+        self.assertTrue(oc.valid_waterfall({**fall, "hole_high": 6.5}))
+        for wrong in (0.2, 40.0, "high"):
+            self.assertFalse(oc.valid_waterfall({**fall, "hole_high": wrong}))
+        self.assertFalse(oc.valid_waterfall({"side": "west", "partner": "wall", "hole_high": 2.0}))
 
     def test_a_hand_roof_may_say_it_is_unknown(self):
         self.assertTrue(oc.valid_value("roof_state", "unknown"))

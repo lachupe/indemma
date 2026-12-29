@@ -156,7 +156,7 @@ class Floors(unittest.TestCase):
         self.addCleanup(patch.stop)
 
     def test_an_indoor_lane_keeps_the_stated_slope_and_meets_both_landings(self):
-        reads = SimpleNamespace(sky=SimpleNamespace(indoor=lambda _rid: True), catalogue=SimpleNamespace(rooms={}))
+        reads = SimpleNamespace(sky=SimpleNamespace(indoor=lambda _rid: True), catalogue=SimpleNamespace(rooms={}, reads=SimpleNamespace(overlay=None)))
         with mock.patch.object(map_layout, "has_land", return_value=False), \
                 mock.patch.object(town_hill.ground_choice, "room_floor", lambda _layout, rid: self.rows[rid][5]):
             relief, edge = ground_records.ground_shape(reads, self.layout, "lane")

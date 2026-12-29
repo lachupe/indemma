@@ -267,19 +267,29 @@ def inside_landing(w, rid):
 
 
 def wall_top_under(w, rid):
-    found = [o for o in w.layout.under(rid) if w.catalogue.drawn(o)]
-    own = w.layout.floor(rid)
-    found.extend(o for o, f in w.layout.level(rid) if w.catalogue.drawn(o) and float(f) < own - 0.01)
-    return found
+    if terrain(w, rid) != "CITY" or not words.names_word(text(w, rid).lower(), WALL_TOP_WORDS):
+        return []
+    if is_indoor(w, rid) or w.encloses(rid):
+        return []
+    layout = w.layout
+    under = layout.under(rid)
+    found = [o for o in under if w.catalogue.drawn(o)]
+    own = layout.floor(rid)
+    found.extend(o for o, f in layout.level(rid) if w.catalogue.drawn(o) and float(f) < own - 0.01)
+    if found or under:
+        return found
+    lower = far_end(w, rid, "down")
+    if not lower or far_end(w, lower, "up") != rid or not w.catalogue.drawn(lower) or not w.encloses(lower):
+        return []
+    x, y, z = layout.cell_of(rid)
+    if layout.cell_of(lower) != (x, y, z - 2) or layout.frame_of(lower) != layout.frame_of(rid):
+        return []
+    if any(layout.of(rid).get(field) != layout.of(lower).get(field) for field in ("centre", "size")):
+        return []
+    return [lower] if layout.way(rid, "down")["kind"] == "ladder" else []
 
 
 def wall_top(w, rid):
-    if terrain(w, rid) != "CITY":
-        return False
-    if not words.names_word(text(w, rid).lower(), WALL_TOP_WORDS):
-        return False
-    if is_indoor(w, rid) or w.encloses(rid):
-        return False
     return bool(wall_top_under(w, rid))
 
 

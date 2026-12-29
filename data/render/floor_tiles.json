@@ -807,6 +807,42 @@
     ]
    }
   },
+  "smooth_rock": {
+   "scale": 1.0,
+   "slope_scale": 0.035,
+   "wet": null,
+   "base": {
+    "ground": 0.0,
+    "colour": [
+     0.23,
+     0.245,
+     0.26
+    ]
+   },
+   "tint": {
+    "ground": 0.0,
+    "colour": [
+     0.075,
+     0.075,
+     0.075
+    ]
+   },
+   "march": 0.0,
+   "rocky": 0.04,
+   "layer": 11,
+   "period": 16.0,
+   "level": 0.6456,
+   "stain": -1,
+   "stain2": -1,
+   "mean": {
+    "ground": 0.0,
+    "colour": [
+     0.29467,
+     0.30904,
+     0.32343
+    ]
+   }
+  },
   "trail": {
    "scale": 1.0,
    "slope_scale": 1.0,

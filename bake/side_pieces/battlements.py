@@ -253,13 +253,13 @@ def edge_named(text, side):
     if side in gone:
         return "low", gone[side]
     for sentence in sentences:
-        seen = " ".join(c for c in words.clauses_of(sentence) if not words.ELSEWHERE.search(c))
-        found = "low" if NO_EDGE.search(sentence) else next((what for what, rx in EDGE_WORDS if rx.search(seen)), None)
-        if found and side in {m.group(1).lower() for m in BUT_SIDE.finditer(sentence)}:
-            return "low", sentence
+        here = " ".join(c for c in words.clauses_of(sentence) if not words.ELSEWHERE.search(c))
+        found = "low" if NO_EDGE.search(here) else next((what for what, rx in EDGE_WORDS if rx.search(here)), None)
+        if found and side in {m.group(1).lower() for m in BUT_SIDE.finditer(here)}:
+            return "low", here
         if found:
-            towards = {d for d in SIDES if re.search(TOWARDS % (d, d), sentence, re.I)}
-            said.append((found, towards, sentence))
+            towards = {d for d in SIDES if re.search(TOWARDS % (d, d), here, re.I)}
+            said.append((found, towards, here))
     mine = [s for s in said if side in s[1]] or [s for s in said if not s[1]]
     order = [what for what, _ in EDGE_WORDS]
     return min(((order.index(what), what, sentence) for what, _, sentence in mine), default=(None, None, ""))[1:]

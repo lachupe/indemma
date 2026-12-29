@@ -31,6 +31,7 @@ var vegetation: float = 1.0
 var variant: int = 0
 var region: String = ""
 var banned_styles: Array = []
+var water_runs: bool = false
 var masonry: String = WallKits.DEFAULT_FAMILY
 var cave: bool = false
 var hewn: bool = false
@@ -392,7 +393,7 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		return
 	FrameBudget.begin(&"room.tail")
 	var in_city: bool = MallornFrames.laid(id)
-	if not in_city:
+	if not in_city and not TypedRead.flag(_patch, "open_over_water"):
 		RoomCliffs.build_corner_masses(self)
 		ChasmWell.build(self, catalogue)
 		RoomPlinths.build_terrace(self, catalogue, overlay)
@@ -417,7 +418,7 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var stepped := roof_walk == null or (roof_walk.walked() and not beside.is_finite())
 		if stepped and spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
-			build_vertical_exit(direction, RoomExits.hidden_down(self, catalogue, entry, direction))
+			build_vertical_exit(direction)
 			RoomExits.build_vertical_door(self, catalogue, entry, direction)
 		else:
 			var arrow: Label3D = way_arrow(direction)
@@ -721,6 +722,8 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 				result[side]["openings"] = openings
 			if not blind.is_empty():
 				result[side]["blind"] = blind
+			if bool(result[side].get("ledge", false)):
+				result[side]["stairs"] = FaceDressing.stairs_at(catalogue, id, side)
 	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, layout.in_open_space(id))
 	RoomTrees.mark_tree_steps(result, catalogue, aloft)
 	RoomFaces.stand_on_walls(result, catalogue, id)
@@ -921,7 +924,7 @@ static func shell_depth(catalogue: MapCatalogue, id: String, side: int) -> float
 
 static func shell_blind(catalogue: MapCatalogue, id: String, side: int) -> Array[Vector3]:
 	var blind: Array[Vector3] = []
-	if WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+	if HouseDoor.kept_from(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]), id):
 		return blind
 	var layout: MapLayout = catalogue.layout
 	var rows: Dictionary = WayRecords.sides(catalogue)
@@ -967,7 +970,7 @@ static func gate_hold(layout: MapLayout, id: String, side: int, gate: Dictionary
 static func way_well_name(direction: String) -> String:
 	return "Ascent" if direction == "up" else "Descent"
 
-func build_vertical_exit(direction: String, hidden: bool = false) -> void:
+func build_vertical_exit(direction: String) -> void:
 	var well := Node3D.new()
 	well.name = way_well_name(direction)
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
@@ -982,7 +985,6 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	well.add_child(stairs)
 	if WayShape.drawn_room_end(anchor) or (anchor.has("ground_way") and not WayShape.arrow_only(anchor)):
 		stair_frames[direction] = stairs
-	well.visible = not hidden
 	if direction == "up" and BankMouth.from_room(room_build.catalogue, id):
 		return
 	var arrow: Label3D = way_arrow(direction)

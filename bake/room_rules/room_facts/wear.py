@@ -50,10 +50,14 @@ def own(w, rid, patch, family, side=""):
     kit = hand_side or str(patch.get("wall_kit", ""))
     if roofed:
         kit = look.under_roof(kit)
-    wall = look.wall_look(patch.get("materials"))
     hand = bool(hand_side or look.hand_kit(w.overlay.data["rooms"].get(rid)))
+    wall = look.wall_look(patch.get("materials"))
     if hand and wall in wall_kits.made_of(kit):
         wall = ""
+    if wall and hand and wall_kits.base(kit) == family:
+        place = wall_kits.place_row(w.layout.spaces_round(rid))
+        if isinstance(place, str) and wall_kits.part("stand_ins")[place].get("hand_panels"):
+            wall = ""
     culture = look.kit_culture(w.catalogue, w.overlay, w.people, w.sky, rid)
     stated, default = "", False
     fallback = family == "worked" and not kit and not wall

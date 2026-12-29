@@ -827,6 +827,9 @@ def front_stair_boxes(world_dir, rooms, at_face=False):
     return out
 
 
+POST_APART = 0.05
+
+
 def follows_up(end):
     """Whether a way down's end stands under the way up it is seen from and moves with it (RoomWays.linked(), the shell's `shell_linked`):
     one column. An end whose spot is kept (`keep_spot`) follows nothing."""
@@ -862,7 +865,18 @@ def shell_spots(doc, rooms, hidden):
             if (end.get("support") or {}).get("normal"):
                 a["support"] = dict(end["support"])
             out[(k, d)] = a
+    for (k, d), a in out.items():
+        if d == "up" and post_goes_on(doc, members, k):
+            a["pinned"] = True
     return out
+
+
+def post_goes_on(doc, members, k):
+    over = str(((doc["ends"].get(k) or {}).get("up") or {}).get("far", ""))
+    ends = (doc["ends"].get(over) if over and over not in members else None) or {}
+    up, down = ends.get("up"), ends.get("down")
+    return bool(up and down and follows_up(down) and str(down.get("far", "")) == k
+                and math.dist(up["at"][:2], down["at"][:2]) < POST_APART)
 
 
 PASSAGE = "side passage"
@@ -883,6 +897,19 @@ def shell_passages(doc, rooms, hidden):
             if len(p) == 6:
                 out.append((k, str(end.get("far", "")), tuple(p[:3]), tuple(p[3:])))
     return out
+
+
+WALKED_PIECES = ("steps", "path")
+
+
+def flight_run(end):
+    way = ground_way(end) if end.get("branch") != PASSAGE else None
+    if way is None or str(way.get("piece")) not in WALKED_PIECES:
+        return None
+    foot, head = sorted((way["a"], way["b"]), key=lambda p: p[1])
+    if head[1] - foot[1] < 1e-6:
+        return None
+    return (foot[0], -foot[2]), (head[0], -head[2]), head[1] - foot[1]
 
 
 SEATED_BY = "seated_by"
@@ -926,6 +953,8 @@ def set_shell(doc, seated):
             end[FLOOR_RISE] = round(float(a.get(FLOOR_RISE) or 0.0), 2)
         end["shell_cut"] = True
         end[SEATED_BY] = "shell"
+        if a.get("column_apart"):
+            end["column_apart"] = a["column_apart"]
     for _k, d, end in ends(doc):
         if d == "down" and follows_up(end) and end.get("far") in moved:
             end["at"] = list(moved[end["far"]]) + list(end["at"][2:])

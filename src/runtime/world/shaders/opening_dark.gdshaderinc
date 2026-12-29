@@ -41,6 +41,12 @@ vec3 opening_shaft_colour(float depth, vec2 p, vec3 tint, vec3 deep) {
 	return mix(wall, opening_deep_colour(depth, p, tint, deep), fall);
 }
 
+vec3 opening_coursed_colour(float depth, float joint, vec2 p, vec3 tint, vec3 deep) {
+	float n = opening_dark_noise(p * 1.4) * 0.6 + opening_dark_noise(p * 4.3 + 17.0) * 0.4;
+	vec3 wall = tint * (0.8 + 0.3 * n) * (1.0 - 0.45 * joint);
+	return mix(wall, opening_deep_colour(depth, p, tint, deep), smoothstep(0.05, 0.7, depth));
+}
+
 // `path` 0..1: how much of a floor going in shows here (the shader works it out from the opening's own UV: a wedge from the sill
 // narrowing to where the way vanishes), or 0 where the opening has no floor to show (a hole, a pit, a fan).
 vec3 opening_dark_colour(float edge, float depth, vec2 p, vec3 tint, float path, vec3 deep_colour, vec3 haze_colour) {

@@ -267,6 +267,39 @@ func check_finishes() -> void:
 	check(cut.surface_get_array_len(0) > original.surface_get_array_len(0), "Facet the high solid wall")
 
 
+func check_jewel_fruit() -> void:
+	const JewelFruit = preload("res://src/runtime/rooms/jewel_fruit.gd")
+	var sockets: Array[Array] = [[-0.21, 0.6, 0.0], [0.21, 0.5, 0.12]]
+	var first := MeshInstance3D.new()
+	var second := MeshInstance3D.new()
+	JewelFruit.hang(first, "test_tree", sockets)
+	JewelFruit.hang(second, "test_tree", sockets)
+	var fruit := first.get_child(0) as MeshInstance3D
+	check(fruit.mesh == (second.get_child(0) as MeshInstance3D).mesh, "Share one cut fruit mesh across all copies")
+	var bounds := fruit.mesh.get_aabb()
+	check(is_equal_approx(bounds.end.y, 0.6) and bounds.position.y > 0.3 and bounds.position.y < 0.4, "Hang each fruit below the bough and above the base")
+	var vertices: PackedVector3Array = GpuReadback.arrays(fruit.mesh, 0)[Mesh.ARRAY_VERTEX]
+	var attached: Array[bool] = [false, false]
+	var clear := true
+	for point: Vector3 in vertices:
+		var hand := 0 if point.x < 0.0 else 1
+		var bough := Vector3(-0.21, 0.6, 0.0) if hand == 0 else Vector3(0.21, 0.5, 0.12)
+		attached[hand] = attached[hand] or is_equal_approx(point.y, bough.y)
+		clear = clear and absf(point.x - bough.x) < 0.03 and absf(point.z - bough.z) < 0.03
+	check(attached.all(func(value: bool) -> bool: return value) and clear, "Each pendant meets its own socket within the tree silhouette")
+	first.free()
+	second.free()
+	for piece: String in ImportedPieces.column("jewel_sockets"):
+		var model := MapProps.kit_piece({"piece": piece}, null)
+		check(model != null and model.get_child_count() > 0, "Mount fruit on the installed carving " + piece)
+		if model != null:
+			for child: Node in model.get_children():
+				if child is MeshInstance3D:
+					var cluster := child as MeshInstance3D
+					check(model.get_aabb().merge(cluster.transform * cluster.get_aabb()).is_equal_approx(model.get_aabb()), "Preserve exact height and footprint for " + piece)
+			model.free()
+
+
 func check_returns() -> void:
 	var ramp := Rect2(21, -44.5, 2.5, 2)
 	var landing := Rect2(19, -45.5, 2, 2)
@@ -275,8 +308,29 @@ func check_returns() -> void:
 	check(Ceiling.returns_at(ramp, Rect2(19, -44.5, 2, 2), 0).is_empty(), "Keep the whole width of an aligned descent")
 	check(Ceiling.returns_at(ramp, Rect2(17, -45.5, 2, 2), 0).is_empty(), "Leave a distant portal alone")
 
+	for side: int in 4:
+		var stone := SurfaceTool.new()
+		stone.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var ends := Ceiling.side_ends({"turn": 1}, side)
+		Hall.landing_arch(stone, ends, [Vector3(0, 8, -0.15)], 6.5, Vector2.ZERO)
+		var points: PackedVector3Array = stone.commit_to_arrays()[Mesh.ARRAY_VERTEX]
+		var along := (ends[1] - ends[0]).normalized()
+		var seats: Array[bool] = [false, false]
+		for point: Vector3 in points:
+			check(point.y >= 3.6, "Leave headroom on the way up")
+			var u := along.dot(point)
+			if point.y < 5.0:
+				if absf(u) < 0.3:
+					seats[0] = true
+				elif absf(u + 8.0) < 0.3:
+					seats[1] = true
+				else:
+					check(false, "Only the masonry at the sides carries the arch")
+		check(seats.all(func(seat: bool) -> bool: return seat), "Both corners bear on stone at the actual opening")
+
 
 func run() -> void:
+	check_jewel_fruit()
 	check_returns()
 	check_finishes()
 	check_mixed_site()
@@ -301,6 +355,8 @@ func run() -> void:
 	check(is_equal_approx(lining.get_aabb().size.z, 0.15), "Carve the reverse lining within its own seat")
 	check(Hall.finish_of("a marble floor, an obsidian throne and stone pillars") == Hall.Finish.STONE, "Keep other furnishings separate")
 	check(Hall.finish_of("dotted with marble pillars") == Hall.Finish.MARBLE, "Read pillar stone")
+	check(Hall.finish_of("a large hall of black stone streaked with gold") == Hall.Finish.OBSIDIAN, "Carry the hall stone and gold through the pillars")
+	check(Hall.finish_of("a throne of black stone streaked with gold") == Hall.Finish.STONE, "Restrict the streaks to the named object")
 	check(Hall.finish_of("tall obsidian pillars rise") == Hall.Finish.OBSIDIAN, "Read volcanic glass")
 	check(Hall.finish_of("pillars spun with glittering threads of metal") == Hall.Finish.THREADED, "Read metal inlay")
 	var radius := float(PropNames.kind_row("column")["footprint"])
@@ -308,6 +364,13 @@ func run() -> void:
 		var extent := Hall.column(height).get_aabb()
 		check(is_zero_approx(extent.position.y) and is_equal_approx(extent.end.y, height), "Fit column to measured vault")
 		check(extent.size.x <= 1.8 and extent.size.z <= 1.8, "Respect original column foot")
+		var half := Hall.SHAFT_WIDTH * Hall.CORE * 0.5
+		var vertices: PackedVector3Array = GpuReadback.arrays(Hall.column(height), 0)[Mesh.ARRAY_VERTEX]
+		var cuts: Dictionary[float, bool] = {}
+		for point: Vector3 in vertices:
+			if absf(point.x) < half * 0.7 and point.z > half * 0.8 and point.z < half - 0.01:
+				cuts[signf(point.x)] = true
+		check(cuts.has(-1.0) and cuts.has(1.0), "Cut a shadow channel on each side of the shaft face")
 		for finish: int in [Hall.Finish.MARBLE, Hall.Finish.THREADED, Hall.Finish.OBSIDIAN]:
 			var mesh := Hall.column(height, finish)
 			check(mesh != Hall.column(height) and mesh == Hall.column(height, finish), "Share only matching finishes")

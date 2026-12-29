@@ -291,7 +291,7 @@ static func describe(ports: Contexts, hud: Hud, thing_card: ThingCard, kind: Str
 			var title: String = RoomChars.bare_name(who)
 			if title.is_empty():
 				title = TypedRead.text(context, kind)
-			return "%s · L select · 2×L target · R examine" % title if not title.is_empty() else ""
+			return "%s · L examine · R target · 2×L label" % title if not title.is_empty() else ""
 		"door":
 			var dir: String = TypedRead.text(context, "dir")
 			var door_word: String = TypedRead.text(context, "door", DoorRow.ANY_DOOR)

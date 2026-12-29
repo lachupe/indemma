@@ -114,7 +114,7 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
     size = (max(r.x1 for r in rooms.values()), max(r.z1 for r in rooms.values()))
     shared = tuple(Shared(rooms[cell].key, rooms[other].key, "open", source="one house")
                    for cell in rooms for other in ((cell[0] + 1, cell[1]), (cell[0], cell[1] + 1)) if other in rooms)
-    ridge = {"across": "x", "deep": "z"}[kind["ridge"]] if wide == deep else ("x" if wide > deep else "z")
+    ridge = design.ridge()
     covering, pitch, ends = kind["roof"] or ("shingle", 46.0, "gable")
     along = size[0] if ridge == "x" else size[1]
     chimney = (along - q("2.2"), size[1 if ridge == "x" else 0] / 2 - q("1.6"))
@@ -212,6 +212,18 @@ def framed(design: kit_house.Design, doc: dict, fixture: plan.Fixture, middle: t
     return rows + build.site.rows
 
 
+def fallen_of(design: kit_house.Design, body: rough_houses.Body, fixture: plan.Fixture, middle: tuple[float, float]) -> tuple[tuple[int, float, float], ...]:
+    axis = 1 if body.turned else 0
+    ends = {(int(r.key[1]), int(r.key[2])): tuple(float(v) - middle[axis] for v in ((r.z0, r.z1) if body.turned else (r.x0, r.x1)))
+            for r in fixture.rooms if r.storey == 0}
+    first, last = min(low for low, _ in ends.values()), max(high for _, high in ends.values())
+    out = []
+    for cell, face in sorted(design.fallen):
+        low, high = ends[cell]
+        out.append((body.wall(kit_house.FACE_SIDES[face])[1], -rough_houses.BEYOND if low == first else low, rough_houses.BEYOND if high == last else high))
+    return tuple(out)
+
+
 def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, middle: tuple[float, float], leaves: list[dict]) -> list[dict]:
     dress = kit_house.kinds()["walls"][design.wall]
     form = "ramshackle" if design.state == "ramshackle" else kind.get("form", "")
@@ -226,7 +238,7 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
     if form == "ruin" and design.wall == "plank":
         return burnt.house(design.name, body)
     if form == "ruin":
-        return ruins.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed", design.state == COTTAGE)
+        return ruins.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed", design.state == COTTAGE, fallen_of(design, body, fixture, middle))
     if form == "hall":
         return rough_houses.hall(design.name, body, design.wall, colour or DAUB, infill, design.kind == "hall")
     if form == "roundhouse":

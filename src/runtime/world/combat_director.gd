@@ -212,6 +212,7 @@ var _released: Dictionary = {}
 var landings := SpellLandings.new()
 ## MUME's word for the player's position as last applied to their figure: see on_vitals().
 var _actor_position: String = ""
+var _faced_opponent: int = -1
 ## When the text last knocked the player's figure down, in seconds on the ticks clock, or -1.
 var _knocked_at: float = -1.0
 ## Char.Vitals' yes-or-no flags as last seen (CharVitals.flag): 1, 0, or -1 for not said.
@@ -362,11 +363,13 @@ func on_figure_drawn(id: int) -> void:
 		occupants.views[id].marks.set_targeted(true)
 	if id == targets.shown:
 		occupants.views[id].marks.set_chosen(true)
+	face_engaged()
 
 func on_room_reset() -> void:
 	_pairs_stale = true
 	_plates.clear()
 	_plates_stale = true
+	_faced_opponent = -1
 	if targets.selected >= 0 and chars.occupants.has(targets.selected):
 		var view: EntityView = occupants.view_of(targets.selected) if occupants != null else null
 		if view != null:
@@ -387,6 +390,20 @@ func pick_opponent() -> void:
 		var id: int = targets.opponent_id()
 		if id >= 0:
 			targets.select(id, false)
+	face_engaged()
+
+func face_engaged() -> void:
+	if vitals == null or not vitals.engaged():
+		_faced_opponent = -1
+		return
+	var id: int = targets.opponent_id()
+	if id < 0 or id == _faced_opponent:
+		return
+	var foe: EntityView = occupants.view_of(id) if occupants != null else null
+	if foe == null or actor == null or not actor.is_inside_tree() or not foe.is_inside_tree():
+		return
+	_faced_opponent = id
+	CombatBlows.face_off(self, actor, foe, true)
 
 # -- The group in the fight (moved) ----------
 

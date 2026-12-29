@@ -4,17 +4,20 @@ made up (tools/room_fingerprint.gd writes them in a package); plain git in a scr
     python3 -m unittest tests/test_room_changes.py
 """
 import json
+import shutil
 import struct
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 import accept  # noqa: E402
+import land_stages  # noqa: E402
 import room_changes  # noqa: E402
 from test_accept import write_record  # noqa: E402
 
@@ -52,6 +55,113 @@ class RoomChangesTest(unittest.TestCase):
         git(work, "fetch", "-q", "origin")
         planned = room_changes.plan(work, base, ["fix/spring"])
         self.assertEqual(planned, {"MAPEDIT.1119": ["8469", "8467"]}, "a ticket without a room is left out")
+
+    def landings(self, body: str = "Room 8467.\n") -> tuple[Path, str]:
+        work = self.root / "landings"
+        work.mkdir()
+        git(work, "init", "-q", "-b", "main")
+        for key, value in (("user.email", "t@example.invalid"), ("user.name", "t")):
+            git(work, "config", key, value)
+        write_record(work, "FIX.7", "fix", body=body)
+        git(work, "add", "-A")
+        git(work, "commit", "-qm", "records")
+        return work, git(work, "rev-parse", "HEAD")
+
+    def reason(self, work: Path, base: str, *files: str) -> str:
+        with mock.patch.object(land_stages, "not_baked", return_value=""):
+            return land_stages.unjudged(work, base, "HEAD", "FIX.7", set(files))
+
+    def test_a_changed_model_or_picture_gives_no_word(self):
+        work, base = self.landings()
+        self.assertIn("a model, a picture or a landmark", self.reason(work, base, "assets/house_parts/log-a.glb", "tools/log_houses.py"))
+        self.assertIn("a model, a picture or a landmark", self.reason(work, base, "data/render/floor_tiles.json"))
+        self.assertIn("a model, a picture or a landmark", self.reason(work, base, "data/render/material_kinds/standard_0.tres"))
+
+    def test_a_cure_the_base_already_holds_gives_no_word(self):
+        work, _ = self.landings()
+        git(work, "commit", "-q", "--allow-empty", "-m", "cure\n\nFixes: FIX.7")
+        self.assertIn("earlier landing", self.reason(work, git(work, "rev-parse", "HEAD"), "bake/edges/rule.py"))
+
+    def commit(self, work: Path, message: str, hour: int, *args: str) -> str:
+        at = f"2026-12-28T{hour:02d}:00:00+0000"
+        with mock.patch.dict("os.environ", {"GIT_COMMITTER_DATE": at, "GIT_AUTHOR_DATE": at}):
+            git(work, "commit", "-q", "--allow-empty", *args, "-m", message)
+        return git(work, "rev-parse", "HEAD")
+
+    def say(self, work: Path, heading: str, hour: int) -> None:
+        path = next(work.rglob("FIX.7.md"))
+        path.write_text(path.read_text() + f"\n{heading}\n\nNothing changed.\n")
+        git(work, "add", "-A")
+        self.commit(work, "a look", hour)
+
+    def cure(self, work: Path, hour: int) -> str:
+        return self.commit(work, "cure\n\nFixes: FIX.7", hour)
+
+    def test_a_second_try_after_a_failed_look_is_judged(self):
+        for heading in ("## Verification 2026-12-28: failed", "## Verification 2026-12-28: failed (the user)",
+                        "## Acceptance 2026-12-28: broken", "## Reopened 2026-12-28: not drawn"):
+            with self.subTest(heading):
+                work, _ = self.landings()
+                base = self.cure(work, 1)
+                self.say(work, heading, 3)
+                self.assertEqual(self.reason(work, base, "bake/edges/rule.py"), "")
+                shutil.rmtree(work)
+
+    def test_a_cure_in_the_landing_that_failed_is_judged_again(self):
+        for note in ("## Verification 2026-12-28: failed\n\nThe landing {0} names it in a `Fixes:` trailer.",
+                     "## Verification 2026-12-28: failed\n\nBake {0} did not hold these statements.", "## Verification {0} failed"):
+            with self.subTest(note):
+                work, _ = self.landings()
+                landing = self.cure(work, 1)
+                self.say(work, note.format(landing[:12]), 0)
+                self.assertEqual(self.reason(work, git(work, "rev-parse", "HEAD"), "bake/edges/rule.py"), "")
+                shutil.rmtree(work)
+
+    def test_a_cure_the_failed_landing_did_not_hold_gives_no_word(self):
+        work, first = self.landings()
+        base = self.cure(work, 1)
+        self.say(work, f"## Verification 2026-12-28: failed\n\nThe landing {first[:12]} names it in a `Fixes:` trailer.", 3)
+        self.assertIn("earlier landing", self.reason(work, base, "bake/edges/rule.py"))
+
+    def test_a_voided_failure_does_not_count(self):
+        for void in ("## Note 2026-12-28: the failed verification above is void",
+                     "## Closed 2026-12-28\n\nThe 'Verification 2026-12-28: failed' above is void. It baked nothing."):
+            with self.subTest(void):
+                work, _ = self.landings()
+                base = self.cure(work, 1)
+                self.say(work, "## Verification 2026-12-28: failed", 3)
+                self.say(work, void, 4)
+                self.assertIn("earlier landing", self.reason(work, base, "bake/edges/rule.py"))
+                shutil.rmtree(work)
+
+    def test_a_failure_not_committed_yet_counts(self):
+        work, _ = self.landings()
+        base = self.cure(work, 1)
+        path = next(work.rglob("FIX.7.md"))
+        path.write_text(path.read_text() + "\n## Verification 2026-12-28: failed\n")
+        self.assertEqual(self.reason(work, base, "bake/edges/rule.py"), "")
+
+    def test_a_moved_landmark_gives_no_word(self):
+        work, base = self.landings()
+        for path in ("data/landmarks.json", "data/overlays/landmarks_hand.json", "data/render/placed_models.json"):
+            self.assertIn("a model, a picture or a landmark", self.reason(work, base, path, "bake/edges/rule.py"))
+
+    def test_a_cure_under_a_former_id_gives_no_word(self):
+        work, _ = self.landings()
+        path = next(work.rglob("FIX.7.md"))
+        text = path.read_text()
+        path.write_text(text.replace("renamed_from: []", 'renamed_from: ["FIX.3"]'))
+        base = self.commit(work, "cure\n\nFixes: FIX.3", 1, "-a")
+        self.assertIn("earlier landing", self.reason(work, base, "bake/edges/rule.py"))
+
+    def test_a_first_cure_that_changed_nothing_is_judged(self):
+        work, _ = self.landings()
+        git(work, "commit", "-q", "--allow-empty", "-m", "names FIX.7 in its text\n\nFixes: FIX.77")
+        base = git(work, "rev-parse", "HEAD")
+        self.assertEqual(self.reason(work, base, "bake/edges/rule.py"), "")
+        rooms = room_changes.judge({"FIX.7": ["8467"]}, {"8467": ["same"]}, {"8467": ["same"]}, "abc", self.out,
+                                   unjudged=lambda ident: self.reason(work, base, "bake/edges/rule.py"))
+        self.assertEqual(rooms, {"FIX.7": False})
 
     def test_judge_per_room_and_only_what_landed(self):
         planned = {"MAPEDIT.1119": ["8469", "8467"], "MAPEDIT.1": ["11"], "MAPEDIT.9": ["99"], "MAPEDIT.3": ["3"]}
