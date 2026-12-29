@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "aa7932fd4840077aed0c3941780cf4a3"
 requested_at: "2026-12-28T17:30:41Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "In Slots & Quick you can edit what a slot runs, choose its icon and set its key"}
+topic_plan: "self"
+fast_check: "client_settings_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1675 — cannot select an icon here?
