@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "routes of the 126 ends start on the drawn steps"}
 topic_plan: "self"
 fast_check: "a route test red before the cure"
 deep_check: "landing gate and the bake"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2314-stair-route-1229-bake"
+worktree: "mume3d-bf-2251"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2251", "branch": "fix/2314-stair-route-1229-bake", "started": "2026-12-29T13:07:38Z"}
 ---
 
 # FIX.2314 — On long and very short stairs the figure walks beside the steps or through the far floor
