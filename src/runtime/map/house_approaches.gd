@@ -120,7 +120,8 @@ func _hear(room: String, recipient: String) -> void:
 
 func _relief_of(room: String) -> PackedFloat32Array:
 	var ground := _catalogue.layout.ground
-	var doorways: Array = _doorways.get(room, []).filter(func(doorway: Doorway) -> bool: return not _keeps(doorway.row, room))
+	var every: Array = _doorways.get(room, [])
+	var doorways := every.filter(func(doorway: Doorway) -> bool: return not _keeps(doorway.row, room))
 	var ramps := _found_ramps(room) if _ramped.has(room) else PackedFloat32Array()
 	if doorways.is_empty() and ramps.is_empty():
 		return PackedFloat32Array()
