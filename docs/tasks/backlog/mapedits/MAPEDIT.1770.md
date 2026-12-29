@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "a4db5d3319dcd2f41757b28800d3c9a1"
 requested_at: "2026-12-29T19:42:37Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "Walk through Bree and read the Log"}
 topic_plan: "self"
 fast_check: "room_card_smoke"
 deep_check: "room_card_smoke"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/npcs-stay-1769-1229"
+worktree: "mume3d-hs-size"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-size", "branch": "fix/npcs-stay-1769-1229", "started": "2026-12-29T22:16:14Z"}
 ---
 
 # MAPEDIT.1770 — This message about position tracked by MMapper - it is not correct and it is not very much needed
