@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "477be4b1bc74f2be92a25ae0993bc266"
 requested_at: "2026-12-28T17:25:58Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Opening the stat details now fetches every ability set and your training choices"}
+topic_plan: "self"
+fast_check: "character_sheet_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1672 — We should fetch all additional stats and train status on press of details button
