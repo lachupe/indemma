@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Close the apparent west gaps at 11512 and 11603, support the floating windows visible from 11540. Preserve the open city gates, roads, lower stairs and roof walk."}
+topic_plan: "self"
+fast_check: "Offline map and geometry checks"
+deep_check: "Inspect whole rooms and approaches after bake"
 ---
 
 # MAPEDIT.1598 — Tharbad — Support the dark windows and close two west gaps
