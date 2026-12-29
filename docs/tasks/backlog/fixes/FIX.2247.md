@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and evidence
+
+Request: the user, 2026-12-29: "Roofs that stick ... lack of transparency or disappearing walls"; reports that night at 3856 ("the wall is not transparent either"), 3864 ("but this wall goes away completely"), 17855 ("the char is fully covered by non-trnsparent wall"), 17857, 5093 ("the roofs are hidden even for the nearest of them"), 11543. Measured counts, cause and split: storage/topics/old-kits-1229/PLAN.md (census.py, visible.py, OLD-KITS.tsv).
