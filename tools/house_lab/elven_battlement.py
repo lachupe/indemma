@@ -8,8 +8,8 @@ from itertools import pairwise
 import numpy as np
 
 from tools.house_lab import ring_parts as R
+from tools.house_lab import stone_skin
 
-FINISH = "rivendell_stone"
 HALF_LONG, BODY, FOOT_HIGH = 2.0, 0.15, 0.16
 EMBRASURE, DIP, PEAK, MERLON_HALF = 0.9, 0.04, 1.305, 0.58
 OPENINGS = tuple(-1.75 + 0.5 * k for k in range(8))
@@ -209,9 +209,10 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     for name, make in PARTS.items():
         rows, order = make(name).arrays()
+        data, triangles, low, high = stone_skin.glb(name, rows, order)
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
-            handle.write(R.glb(name, FINISH, rows, order))
-        print("elven_battlement: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 3).tolist(), np.round(rows[:, :3].max(0), 3).tolist()))
+            handle.write(data)
+        print("elven_battlement: %s %d triangles %s %s" % (name, triangles, np.round(low, 3).tolist(), np.round(high, 3).tolist()))
 
 
 if __name__ == "__main__":

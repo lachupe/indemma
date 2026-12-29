@@ -186,11 +186,11 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 
 ## The elven battlement
 
-`python3 -m tools.house_lab.elven_battlement --out assets/house_parts/rivendell` models the parapet of the Elves' stone towers and wall walks: `battlement` and `battlement-ruined`, 4 long, 1.35 high, 0.6 thick, with eight pointed lights, a colonnette between them, curved merlons under a swept coping and a leaf on each. `bake/side_pieces/battlements.py` gives it to the elven, Rivendell and Havens kits; Caras Galadhon keeps its own.
+`python3 -m tools.house_lab.elven_battlement --out assets/house_parts/rivendell` models the parapet of the Elves' stone towers and wall walks: `battlement` and `battlement-ruined`, 4 long, 1.35 high, 0.6 thick, with eight pointed lights, a colonnette between them, curved merlons under a swept coping and a leaf on each. They are closed and carry the stone picture and relief of the Rivendell `band` (`tools/house_lab/stone_skin.py`). `bake/side_pieces/battlements.py` gives it to the elven, Rivendell and Havens kits; Caras Galadhon keeps its own.
 
 ## The ruined carved walls
 
-`python3 -m tools.house_lab.edhil_ruins --out assets/house_parts/rivendell` models the Elves' walls of Ost-in-Edhil after the fall, in pale weathered `rivendell_stone`: `ruin-wall` (cracked, with its arcade and frieze), `ruin-wall-broken` (the top fallen in the middle, both ends whole), `ruin-wall-window`, `ruin-wall-half`, `ruin-gate` (a pointed arch 1.7 wide and 3.6 high) and `ruin-corner`, each in the measures of the Rivendell bays. The three `elven_edhil_*ruined` kits wear them.
+`python3 -m tools.house_lab.edhil_ruins --out assets/house_parts/rivendell` models the Elves' walls of Ost-in-Edhil after the fall, in the stone of the Rivendell houses (`tools/house_lab/stone_skin.py`): `ruin-wall` (cracked, with its arcade and frieze), `ruin-wall-broken` (the top fallen in the middle, both ends whole), `ruin-wall-window`, `ruin-wall-half`, `ruin-gate` (a pointed arch 1.7 wide and 3.6 high) and `ruin-corner`, each in the measures of the Rivendell bays. The three `elven_edhil_*ruined` kits wear them.
 
 ## The inside walls of Bree
 

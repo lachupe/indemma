@@ -8,9 +8,9 @@ from itertools import pairwise
 import numpy as np
 
 from tools.house_lab import ring_parts as R
+from tools.house_lab import stone_skin
 from tools.house_lab.post_parts import sweep
 
-FINISH = "rivendell_stone"
 TOP = 4.15
 BACK, FACE, SUNK = -0.6, -0.05, 0.075
 FOOT = ((-0.02, 0.0), (0.0, 0.02), (0.0, 0.27), (-0.022, 0.3), (-0.022, 0.325), (FACE, 0.34))
@@ -417,9 +417,10 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     for name, make in PARTS.items():
         rows, order = make(name).arrays()
+        data, triangles, low, high = stone_skin.glb(name, rows, order)
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
-            handle.write(R.glb(name, FINISH, rows, order))
-        print("edhil_ruins: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 3).tolist(), np.round(rows[:, :3].max(0), 3).tolist()))
+            handle.write(data)
+        print("edhil_ruins: %s %d triangles %s %s" % (name, triangles, np.round(low, 3).tolist(), np.round(high, 3).tolist()))
 
 
 if __name__ == "__main__":
