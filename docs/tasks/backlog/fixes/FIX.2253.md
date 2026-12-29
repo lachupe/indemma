@@ -12,9 +12,9 @@ verification: {}
 # FIX.2253 — The map requests page opens 8 pixels too short (window_place_popup_smoke red on main since nb10)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
+Request: found by the landing gate of feat/share-choices-1228 (2026-12-29); not a player report.
+Outcome: the dialog opens as tall as its words need. On main 00cbffb4b0 MapRequestsPage opens 560x587 while its contents need 595, at 1280x720 and 1600x900; it passed on a branch from before nb10 (17a4e87aea). Runs: storage/rented/results/main-1229-041153-3818124 and feat-share-choices-1228-1229-041153-3818130. No theme, font or WindowPlace change lies between the two; the cause is not known.
+Depends on: none
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
