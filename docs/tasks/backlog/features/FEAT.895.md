@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "wave4_dialogs_smoke, info_window_smoke, comms_window_move_smoke"
 deep_check: "landing gate"
 track: "UX & UI track"
-implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
 stage: "in-progress"
 branch: "feat/lookup-window-right-1229"
 worktree: "mume3d-lookup-right"
 assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-lookup-right", "branch": "feat/lookup-window-right-1229", "started": "2026-12-29T09:48:56Z"}
+implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI", "UX & UI (140bbc14)"]
+review: {"reviewer": "indemma-reviewer-d555cba9", "day": "2026-12-29", "sha": "5b74f27e13ab", "verdict": "land", "check": ["wave4_dialogs_smoke", "info_window_smoke"], "source": "storage/topics/ux-ui/review-lookup-right-1229.md", "topic": {}, "recorded_by": "140bbc14-855d-4f52-bd66-7b31a4632148"}
 ---
 
 # FEAT.895 — Open the lookup window beside the right column like Communications, without overlap
@@ -60,3 +61,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · 5b74f27e13ab · indemma-reviewer-d555cba9
+
+- reviewer: indemma-reviewer-d555cba9
+- day: 2026-12-29
+- sha: 5b74f27e13ab
+- verdict: land
+- check: wave4_dialogs_smoke, info_window_smoke
+- source: storage/topics/ux-ui/review-lookup-right-1229.md
+- recorded_by: 140bbc14-855d-4f52-bd66-7b31a4632148
