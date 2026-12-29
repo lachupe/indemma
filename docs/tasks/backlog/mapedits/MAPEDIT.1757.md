@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1757"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,6 +11,8 @@ requested_at: "2026-12-29T16:05:42Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+user_word: {"quote": "As for 2 - OK. For now at least.", "day": "2026-12-29", "source": "Hardening session chat, answer to 'Keep good effects only under your portrait?'", "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-29"
 ---
 
 # MAPEDIT.1757 — shield is not shown in effect on the rigt lower side
@@ -131,3 +133,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-29
 
 Left as it is on purpose. The question was: keep good effects only under your portrait? A new concept for effects is being talked over with the user (no lasting effects lower right, only notifications).
+
+## Closed by the user, 2026-12-29
+
+> As for 2 - OK. For now at least.
+
+Source: Hardening session chat, answer to 'Keep good effects only under your portrait?'. Recorded by 46f91bd7-5e26-53a3-a65b-c0a9a926bf40.
