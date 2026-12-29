@@ -6386,6 +6386,10 @@
 		"mume:15491885": {
 			"position": {"at": [601.0, -82.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Depression in the Forest 111833 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -84.0, 0.0]}
 		},
+		"mume:1549380": {
+			"local": {"at": [215.0, -193.25, 0.0], "evidence": "MAPEDIT.1630 “Move the stable onto the bank and keep the river clear”: Keep an eight-metre alley between the stable and the market house, meeting 11524 west and 11498 east. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-bank)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -193.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1630 “Move the stable onto the bank and keep the river clear”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-bank)", "in": "local", "origin": "hand"}
+		},
 		"mume:15496063": {
 			"elevation": 2.0
 		},
@@ -11660,6 +11664,10 @@
 			"local": {"at": [451.5, -91.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 4 (the user, 2026-12-25, on letting the treasure chamber grow: \"yes\"): Treasure Chamber (116282), its words: \"The door the west is dwarfed by the enormity of this room\". today x 450.5 y -91.5 1x1 storey 0 floor 0; after x 450.5 y -91.5 2x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [451.0, -91.0, 0.0]},
 			"region": "goblin_caves",
 			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 goblin-town layout fix 4 (the user, 2026-12-25, on letting the treasure chamber grow; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
+		},
+		"mume:6157068": {
+			"local": {"at": [215.0, -192.75, 0.0], "evidence": "MAPEDIT.1630 “Move the stable onto the bank and keep the river clear”: Put the stable against the south bank of the Greyflood (11593), with its hidden south door on Black Moon Street. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-bank)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -192.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1630 “Move the stable onto the bank and keep the river clear”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-bank)", "in": "local", "origin": "hand"}
 		},
 		"mume:6167114": {
 			"boundaries": {"east": "none"},
