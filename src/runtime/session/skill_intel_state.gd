@@ -20,6 +20,7 @@ const UNCLAIMED_TAG: String = "text"
 const QUESTS: String = "quests"
 const ACHIEVEMENTS: String = "achievements"
 const RAW_MODES: PackedStringArray = ["locate_obj", PlayerList.WHO, PlayerList.WHERE, QUESTS, ACHIEVEMENTS]
+const REPLY_WAIT: float = 5.0
 const SHORT_DIRS: Dictionary = {"n": "north", "e": "east", "s": "south", "w": "west", "u": "up", "d": "down"}
 
 var default_clock := SessionClock.new()
@@ -27,6 +28,7 @@ var clock: Callable = default_clock.wall:
 	set(value):
 		clock = value
 		custom_feed.clock = value
+var wait_clock: Callable = default_clock.seconds
 
 var room_tracks: Array[Dictionary] = []
 var track_raw: PackedStringArray = []
@@ -46,15 +48,10 @@ var achievements_lines: PackedStringArray = []
 var custom_pattern: String = ""
 var custom_feed := TextFeed.new()
 
-var dismissed: bool = false:
-	set(value):
-		dismissed = value
-		if dismissed and _waiting_for_content and _buf.is_empty():
-			_mode = ""
-			_waiting_for_content = false
+var dismissed: bool = false
 var commands: InfoCommands = InfoCommands.shipped()
 var shown: Callable = Callable()
-var _waiting_for_content: bool = false
+var _asked_at: float = 0.0
 var _mode: String = "":
 	set(value):
 		var was: String = _mode
@@ -93,7 +90,7 @@ func _still_asked(asked: String) -> bool:
 
 func forget() -> void:
 	dismissed = false
-	_waiting_for_content = false
+	_asked_at = 0.0
 	var was_hunting: bool = bool(hunting.get("active", false))
 	room_tracks.clear()
 	track_raw.clear()
@@ -132,7 +129,15 @@ func asking_whois() -> bool:
 	return _mode == "whois"
 
 func awaiting_reply() -> bool:
+	_drop_unanswered()
 	return not _mode.is_empty()
+
+func _drop_unanswered() -> void:
+	if _mode.is_empty() or not _buf.is_empty():
+		return
+	if float(wait_clock.call()) - _asked_at > REPLY_WAIT:
+		_whois_asked.clear()
+		_mode = ""
 
 func asking(tab: String) -> bool:
 	return queued_tab == tab or (awaiting_reply() and _asked_tab == tab)
@@ -147,8 +152,8 @@ func note_command(raw_command: String) -> void:
 	var trimmed: String = raw_command.strip_edges()
 	var rest: String = trimmed.substr(trimmed.find(" ") + 1).strip_edges() if trimmed.find(" ") >= 0 else ""
 	dismissed = false
-	_waiting_for_content = false
 	_buf.clear()
+	_asked_at = float(wait_clock.call())
 	_asked_tab = hit.tab
 	if hit.mode != "whois":
 		_whois_asked.clear()
@@ -236,11 +241,9 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 		_flush_mode()
 
 func _flush_mode() -> void:
-	if not dismissed and _mode in [PlayerList.WHO, PlayerList.WHERE, "whois", QUESTS, ACHIEVEMENTS] and "".join(_buf).strip_edges().is_empty():
+	if _mode in [PlayerList.WHO, PlayerList.WHERE, "whois", QUESTS, ACHIEVEMENTS] and "".join(_buf).strip_edges().is_empty():
 		_buf.clear()
-		_waiting_for_content = true
 		return
-	_waiting_for_content = false
 	if _mode == "track_room":
 		var parsed: Array[Dictionary] = []
 		var raw_copy: PackedStringArray = _buf.duplicate()

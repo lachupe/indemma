@@ -100,11 +100,16 @@ func people_listed() -> void:
 	window.command_requested.connect(func(command: String) -> void: asked.append(command))
 	window.tell_requested.connect(func(named: String) -> void: told.append(named))
 	DialogStack.join(window, window.close)
+	var fake_time: Array[float] = [100.0]
+	intel.wait_clock = func() -> float: return fake_time[0]
 	intel.note_command("who")
 	intel.feed_terminal("", true)
 	check(intel.awaiting_reply(), "an empty go-ahead before Who leaves the request open")
 	intel.dismissed = true
-	check(not intel.awaiting_reply(), "dismissing a still-empty request after a prompt releases the next command")
+	check(intel.awaiting_reply(), "closing the window after a bare prompt keeps waiting for Who")
+	fake_time[0] += SkillIntelState.REPLY_WAIT + 0.1
+	check(not intel.awaiting_reply(), "an unanswered dismissed request releases after REPLY_WAIT")
+	intel.wait_clock = intel.default_clock.seconds
 	intel.note_command("who")
 	intel.feed_terminal(WHO_REPLY, false)
 	intel.feed_terminal("o HP:Fine>", true)

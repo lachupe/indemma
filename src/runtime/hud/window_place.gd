@@ -215,6 +215,8 @@ static func _fit_autowrap_width(window: Window, target_w: int) -> void:
 	var inner_w: float = float(maxi(target_w - pad, 1))
 	label.custom_minimum_size.x = inner_w
 	label.reset_size()
+	label.get_line_count()
+	label.update_minimum_size()
 
 static func _restore_autowrap_width(window: Window) -> void:
 	if not window is AcceptDialog or not window.has_meta(BASE_LABEL_MIN_X):
@@ -223,6 +225,8 @@ static func _restore_autowrap_width(window: Window) -> void:
 	if label != null:
 		label.custom_minimum_size.x = float(window.get_meta(BASE_LABEL_MIN_X))
 		label.reset_size()
+		label.get_line_count()
+		label.update_minimum_size()
 
 static func menu_at(menu: PopupMenu, point: Vector2) -> void:
 	menu.reset_size()
