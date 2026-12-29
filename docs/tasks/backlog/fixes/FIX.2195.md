@@ -60,3 +60,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec: independent reviews 162, 164 and 165: LAND for the one library branch indemma-libs fix/quiet-rest-1229 @ 0a6c00395f4257df67547957c45dc54a4df58cc0 (library main 59e58cf merged, suite 41 of 41, storage/rented/results/main-1229-165727-3234626). Live check ordered from Live testing (f2b3fbf8ccd2, ae92c168b4ea).
+
+## Decisions and evidence
+
+29 Dec 19:57-20:04, tried live by the Live testing session (client 13cd8ce2c8, library 0a6c00395f, room 117091; board 32cd60ad277b): no automatic info, stat or score in the transcript in 60 s and at login; typed info and stat once and whole, with the war fame line.
