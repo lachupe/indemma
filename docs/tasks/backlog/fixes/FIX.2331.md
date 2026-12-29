@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+29 Dec: the 16 mouths with land before the opening, counted by rock_door_clear_smoke (whole map, 16 of 83; was 26): 780:w, 8598:e, 14674:e, 106158:n, 106628:e, 107238:e, 108027:w, 111475:e, 111713:s, 111713:n, 111856:e, 112226:w, 113099:n, 114131:w, 119310:n, 119318:e. mouth_seats.json gives a reason for 14 (no plate 8, raised alone on flat land 4, a walk across 1, would tear the land 1); 112226 west and 119310 north are untried. Review 166. Lower the bound in the smoke with each cure.
