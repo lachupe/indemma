@@ -985,6 +985,8 @@ def compose(world, edges):
                 if kit:
                     sides[e["key"]] = kit
                     kits[kit["kit"]] += 1
+                elif sk.decide(world, e) == "client" and sk.lone_face(world, e):
+                    sides[e["key"]] = {"reason": "kit_client"}
                 else:
                     reason(e, "local_space")
             elif e.get("coarse") and sk.decide(world, e) in ("lay", "client"):
