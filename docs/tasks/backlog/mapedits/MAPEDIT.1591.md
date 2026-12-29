@@ -10,13 +10,13 @@ verification: {"visual": "Use the free space north of the Grocery without blocki
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-review: {"reviewer": "innreview-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "44c1d04bd576", "verdict": "land", "check": ["test_roof_walk.py", "test_tharbad_small_baked.py"], "remaining": "After bake regenerate the miniature and inspect the Grocery, inn, stair, alley, cellar and north approach.", "source": "storage/topics/tharbad-29/inn-review1.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
-implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 stage: "handed-over"
 branch: "mapedit/tharbad-inn-29"
 worktree: "mume3d-tharbad-inn-29"
 stage_note: "Combined Tharbad branch. Verify after bake per <storage>/topics/tharbad-29/postbake.md. Grocery and inn entrances, cellar transition, grate, regeneration of the miniature on baked inputs."
 assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-inn-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T08:43:11Z"}
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+review: {"reviewer": "secondtown29-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "9ac244c13505", "verdict": "land", "check": ["test_roof_walk.py", "test_tharbad_small_baked.py", "test_specs_apply.py"], "remaining": "Post-bake inspection. Grocery and inn entrances, cellar transition, grate, regeneration of the miniature on baked inputs.", "source": "storage/topics/tharbad-29/second-town29.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 ---
 
 # MAPEDIT.1591 — Tharbad — Grocery north wall and inn staircase to the cellars
@@ -76,4 +76,16 @@ User decision 2026-12-29 “Yes, move the staircase into the city. Sewers start 
 - check: test_roof_walk.py, test_tharbad_small_baked.py
 - remaining: After bake regenerate the miniature and inspect the Grocery, inn, stair, alley, cellar and north approach.
 - source: storage/topics/tharbad-29/inn-review1.md
+- recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
+
+## Independent review 2026-12-29 · 9ac244c13505 · secondtown29-codex
+
+- reviewer: secondtown29-codex
+- model: gpt-6.3-astra
+- day: 2026-12-29
+- sha: 9ac244c13505
+- verdict: land
+- check: test_roof_walk.py, test_tharbad_small_baked.py, test_specs_apply.py
+- remaining: Post-bake inspection. Grocery and inn entrances, cellar transition, grate, regeneration of the miniature on baked inputs.
+- source: storage/topics/tharbad-29/second-town29.md
 - recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
