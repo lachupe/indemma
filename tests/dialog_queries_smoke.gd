@@ -58,7 +58,7 @@ func check_freshness_and_cooldown() -> void:
 	# First automatic Who dispatches; completing marks fresh.
 	var q1: DialogQuery = queries.build_query("who", "who", {"origin": DialogQuery.Origin.DIALOG_AUTO, "window_id": "skill_intel", "page_id": "who"})
 	var r1: Dictionary = queries.request(q1)
-	check(TypedRead.int_of(r1, \"outcome\", -1) == DialogQueries.Outcome.DISPATCHED and sent == ["who"], "first Who dispatches once")
+	check(TypedRead.int_of(r1, "outcome", -1) == DialogQueries.Outcome.DISPATCHED and sent == ["who"], "first Who dispatches once")
 	queries.complete_active(true)
 	check(queries.is_fresh("who"), "completed Who is fresh")
 
@@ -66,21 +66,21 @@ func check_freshness_and_cooldown() -> void:
 	t[0] = 110.0
 	var q2: DialogQuery = queries.build_query("who", "who", {"origin": DialogQuery.Origin.DIALOG_AUTO, "window_id": "skill_intel", "page_id": "who"})
 	var r2: Dictionary = queries.request(q2)
-	check(TypedRead.int_of(r2, \"outcome\", -1) == DialogQueries.Outcome.FRESH and sent == ["who"], "fresh Who returns cache hit without sending")
+	check(TypedRead.int_of(r2, "outcome", -1) == DialogQueries.Outcome.FRESH and sent == ["who"], "fresh Who returns cache hit without sending")
 
 	# Manual refresh bypasses freshness, but respects 2s cooldown on repeat.
 	var q3: DialogQuery = queries.build_query("who", "who", {"origin": DialogQuery.Origin.DIALOG_EXPLICIT, "manual": true, "window_id": "skill_intel", "page_id": "who"})
 	var r3: Dictionary = queries.request(q3)
-	check(TypedRead.int_of(r3, \"outcome\", -1) == DialogQueries.Outcome.DISPATCHED and sent.size() == 2, "manual refresh bypasses freshness")
+	check(TypedRead.int_of(r3, "outcome", -1) == DialogQueries.Outcome.DISPATCHED and sent.size() == 2, "manual refresh bypasses freshness")
 	queries.complete_active(true)
 	t[0] = 111.0
 	var q4: DialogQuery = queries.build_query("who", "who", {"origin": DialogQuery.Origin.DIALOG_EXPLICIT, "manual": true, "window_id": "skill_intel", "page_id": "who"})
 	var r4: Dictionary = queries.request(q4)
-	check(TypedRead.int_of(r4, \"outcome\", -1) == DialogQueries.Outcome.COOLDOWN and sent.size() == 2, "repeat manual refresh within 2s is throttled")
+	check(TypedRead.int_of(r4, "outcome", -1) == DialogQueries.Outcome.COOLDOWN and sent.size() == 2, "repeat manual refresh within 2s is throttled")
 	t[0] = 112.5
 	var q5: DialogQuery = queries.build_query("who", "who", {"origin": DialogQuery.Origin.DIALOG_EXPLICIT, "manual": true, "window_id": "skill_intel", "page_id": "who"})
 	var r5: Dictionary = queries.request(q5)
-	check(TypedRead.int_of(r5, \"outcome\", -1) == DialogQueries.Outcome.DISPATCHED and sent.size() == 3, "manual refresh succeeds after 2s cooldown")
+	check(TypedRead.int_of(r5, "outcome", -1) == DialogQueries.Outcome.DISPATCHED and sent.size() == 3, "manual refresh succeeds after 2s cooldown")
 	queries.complete_active(true)
 
 	# Room invalidation clears Where/room_board/local_map/local_weather but preserves Who.
@@ -98,7 +98,7 @@ func check_freshness_and_cooldown() -> void:
 	check(not queries.is_fresh("who"), "Who expires after 30s")
 	var q6: DialogQuery = queries.build_query("who", "who", {"origin": DialogQuery.Origin.DIALOG_AUTO, "window_id": "skill_intel", "page_id": "who"})
 	var r6: Dictionary = queries.request(q6)
-	check(TypedRead.int_of(r6, \"outcome\", -1) == DialogQueries.Outcome.DISPATCHED and sent.size() == 4, "stale Who dispatches again")
+	check(TypedRead.int_of(r6, "outcome", -1) == DialogQueries.Outcome.DISPATCHED and sent.size() == 4, "stale Who dispatches again")
 	# Failure/timeout never marks fresh.
 	queries.complete_active(false, "timeout")
 	check(not queries.is_fresh("who"), "failed/timed-out query is never marked fresh")
@@ -116,7 +116,7 @@ func check_dedup_priority_and_replacement() -> void:
 	var r1: Dictionary = queries.request(q1)
 	var q1_dup: DialogQuery = queries.build_query("who", "who", {"window_id": "skill_intel", "page_id": "who"})
 	var r1_dup: Dictionary = queries.request(q1_dup)
-	check(TypedRead.int_of(r1, \"outcome\", -1) == DialogQueries.Outcome.DISPATCHED and TypedRead.int_of(r1_dup, \"outcome\", -1) == DialogQueries.Outcome.ATTACHED
+	check(TypedRead.int_of(r1, "outcome", -1) == DialogQueries.Outcome.DISPATCHED and TypedRead.int_of(r1_dup, "outcome", -1) == DialogQueries.Outcome.ATTACHED
 		and sent == ["who"], "in-flight duplicate attaches to existing query")
 
 	# While Who is in flight, speculative Where queues in global_reader/skill_intel, then explicit Whois takes priority over speculative news.
@@ -132,7 +132,7 @@ func check_dedup_priority_and_replacement() -> void:
 		"args": "bramur", "origin": DialogQuery.Origin.DIALOG_EXPLICIT, "priority": DialogQuery.Priority.EXPLICIT,
 		"window_id": "skill_intel", "page_id": "whois"})
 	var r_whois: Dictionary = queries.request(q_whois)
-	check(TypedRead.int_of(r_news, \"outcome\", -1) == DialogQueries.Outcome.DEFERRED and TypedRead.int_of(r_whois, \"outcome\", -1) == DialogQueries.Outcome.DEFERRED,
+	check(TypedRead.int_of(r_news, "outcome", -1) == DialogQueries.Outcome.DEFERRED and TypedRead.int_of(r_whois, "outcome", -1) == DialogQueries.Outcome.DEFERRED,
 		"concurrent terminal queries defer while Who is in flight")
 	check(queries.queued_tab_for("skill_intel") == "whois",
 		"explicit Whois replaces older unsent Where selection in same window")
@@ -171,7 +171,7 @@ func check_combat_deferral_and_consequential_guard() -> void:
 	for bad_cmd: String in ["track", "track orc", "pursue", "cast 'locate' ring", "scout north", "tell Bob hi", "news catchup", "change language khuzdul"]:
 		var bad: DialogQuery = queries.build_query("track", bad_cmd, {"origin": DialogQuery.Origin.DIALOG_AUTO})
 		var res: Dictionary = queries.request(bad)
-		check(TypedRead.int_of(res, \"outcome\", -1) == DialogQueries.Outcome.REFUSED, "automatic consequential command refused: %s" % bad_cmd)
+		check(TypedRead.int_of(res, "outcome", -1) == DialogQueries.Outcome.REFUSED, "automatic consequential command refused: %s" % bad_cmd)
 	check(not DialogQueries.is_consequential("track", false) and DialogQueries.is_consequential("track", true),
 		"track is consequential only while hunting")
 	check(not DialogQueries.is_consequential("change language", false) and DialogQueries.is_consequential("change language westron", false),
@@ -182,7 +182,7 @@ func check_combat_deferral_and_consequential_guard() -> void:
 	queries.query_deferred.connect(func(_q: DialogQuery, why: String) -> void: deferred_reasons.append(why))
 	var q_who: DialogQuery = queries.build_query("who", "who", {"origin": DialogQuery.Origin.DIALOG_AUTO, "window_id": "skill_intel", "page_id": "who"})
 	var r_who: Dictionary = queries.request(q_who)
-	check(TypedRead.int_of(r_who, \"outcome\", -1) == DialogQueries.Outcome.DEFERRED and deferred_reasons == ["Waiting until combat ends"] and sent.is_empty(),
+	check(TypedRead.int_of(r_who, "outcome", -1) == DialogQueries.Outcome.DEFERRED and deferred_reasons == ["Waiting until combat ends"] and sent.is_empty(),
 		"automatic Who defers during combat: %s" % [deferred_reasons])
 	# Waiting in combat does not spuriously expire after 8s.
 	t[0] = 315.0
@@ -415,7 +415,7 @@ func check_review_edge_cases() -> void:
 	# 1. Non-captured command where neither reader arms capture does not hang _active_terminal.
 	var q_unarmed: DialogQuery = queries.build_query("doc", "ignore", {"reader": "text_reader", "window_id": "comms"})
 	var r_unarmed: Dictionary = queries.request(q_unarmed)
-	check(TypedRead.int_of(r_unarmed, \"outcome\", -1) == DialogQueries.Outcome.DISPATCHED and queries.active_terminal() == null
+	check(TypedRead.int_of(r_unarmed, "outcome", -1) == DialogQueries.Outcome.DISPATCHED and queries.active_terminal() == null
 		and q_unarmed.state == DialogQuery.State.COMPLETED,
 		"non-captured command completes immediately without hanging _active_terminal")
 
@@ -457,7 +457,7 @@ func check_review_edge_cases() -> void:
 	var q_weather2: DialogQuery = queries.build_query("local_weather", "weather local", {
 		"reader": "text_reader", "window_id": "global_reader", "page_id": "viewed", "manual": true})
 	var r_weather2: Dictionary = queries.request(q_weather2)
-	check(TypedRead.int_of(r_weather2, \"outcome\", -1) == DialogQueries.Outcome.DISPATCHED and queries.active_terminal() == q_weather2,
+	check(TypedRead.int_of(r_weather2, "outcome", -1) == DialogQueries.Outcome.DISPATCHED and queries.active_terminal() == q_weather2,
 		"after clear_reader, next weather request dispatches cleanly instead of attaching to stale DISMISSED query")
 
 	reader.free()
