@@ -381,6 +381,7 @@ def storey_world(base, frame_rooms, rids, models=(), stands=None):
                  over={r: k for r, k in (base.get("over") or {}).items() if r in rooms},
                  buildings=base.get("buildings") or {},
                  model_paths=base.get("model_paths") or {},
+                 model_off=base.get("model_off") or frozenset(),
                  shells=base.get("shells") or {},
                  way_sides=base.get("way_sides") or {},
                  gem_walls=base.get("gem_walls") or {},
@@ -819,6 +820,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["over"] = side_small.table_over(table)
     base["buildings"] = side_small.table_buildings(table)
     base["model_paths"] = table.get("models") or {}
+    base["model_off"] = side_small.model_off(table)
     base["shells"] = table.get("shells") or {}
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
@@ -1092,6 +1094,7 @@ def table_rooms(world, table, map_path, overlays_dir):
                  over=side_small.table_over(table),
                  buildings=side_small.table_buildings(table),
                  model_paths=table.get("models") or {},
+                 model_off=side_small.model_off(table),
                  shells=table.get("shells") or {},
                  hand_sides=side_hand.hand_sides(overlays_dir), hand_faces=side_rim.face_ways(overlays_dir))
     world["ring"] = town_ring.towns(table, dict(world.get("plates") or {}, **world["rooms"]), world["town_edge"])
