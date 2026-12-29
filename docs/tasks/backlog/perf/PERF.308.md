@@ -10,12 +10,13 @@ verification: {"scenario": "Online, quiet and uncapped, waiting side tiles and r
 topic_plan: "self"
 fast_check: "frame_budget_smoke and room_ladder_smoke, red before"
 deep_check: "a laptop session in Bree and the Grey Havens: side_jobs and prop_queue return to 0"
-stage: "in-progress"
-branch: "perf/308-fill-at-30"
-worktree: "mume3d-perf-308"
-assignment: {"session": "a97944b2-de05-5010-968c-04ccf9c2847a", "name": "Performance slow build", "machine": "archalpha", "worktree": "mume3d-perf-308", "branch": "perf/308-fill-at-30", "started": "2026-12-29T19:40:01Z"}
-implementers: ["Performance slow build", "a97944b2-de05-5010-968c-04ccf9c2847a"]
 review: {"reviewer": "indemma-reviewer (fresh context)", "model": "opus", "day": "2026-12-29", "sha": "49eeb86da941", "verdict": "land", "check": ["frame_budget_smoke", "room_ladder_smoke"], "measured": "before: in online frames of 45 ms a waiting room gets no time in 30 frames; after: it is built (room_ladder_smoke). Not measured in the game", "remaining": "the laptop session in Bree and the Grey Havens, with the before/after; four drawers in PERF.309", "source": "storage/topics/laptop-1228/slow-build-1229/review-PERF.308.md", "topic": {}, "recorded_by": "a97944b2-de05-5010-968c-04ccf9c2847a"}
+implementers: ["Performance slow build", "a97944b2-de05-5010-968c-04ccf9c2847a"]
+stage: "handed-over"
+branch: "perf/308-fill-at-30@49eeb86da9"
+worktree: "mume3d-perf-308"
+stage_note: "ready for coordinator"
+assignment: {"session": "a97944b2-de05-5010-968c-04ccf9c2847a", "name": "Performance slow build", "machine": "archalpha", "worktree": "mume3d-perf-308", "branch": "perf/308-fill-at-30@49eeb86da9", "started": "2026-12-29T20:44:48Z"}
 ---
 
 # PERF.308 — Online, side tiles and room props stop being drawn while frames run past their target
