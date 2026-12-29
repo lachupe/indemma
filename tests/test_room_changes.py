@@ -73,9 +73,9 @@ class RoomChangesTest(unittest.TestCase):
 
     def test_a_changed_model_or_picture_gives_no_word(self):
         work, base = self.landings()
-        self.assertIn("model or a picture", self.reason(work, base, "assets/house_parts/log-a.glb", "tools/log_houses.py"))
-        self.assertIn("model or a picture", self.reason(work, base, "data/render/floor_tiles.json"))
-        self.assertIn("model or a picture", self.reason(work, base, "data/render/material_kinds/standard_0.tres"))
+        self.assertIn("a model, a picture or a landmark", self.reason(work, base, "assets/house_parts/log-a.glb", "tools/log_houses.py"))
+        self.assertIn("a model, a picture or a landmark", self.reason(work, base, "data/render/floor_tiles.json"))
+        self.assertIn("a model, a picture or a landmark", self.reason(work, base, "data/render/material_kinds/standard_0.tres"))
 
     def test_a_cure_the_base_already_holds_gives_no_word(self):
         work, _ = self.landings()
@@ -94,49 +94,57 @@ class RoomChangesTest(unittest.TestCase):
         git(work, "add", "-A")
         self.commit(work, "a look", hour)
 
-    def merged(self, work: Path, committed: int, landed: int) -> str:
-        git(work, "checkout", "-q", "-b", f"cure{committed}")
-        self.commit(work, "cure\n\nFixes: FIX.7", committed)
-        git(work, "checkout", "-q", "main")
-        at = f"2026-12-28T{landed:02d}:00:00+0000"
-        with mock.patch.dict("os.environ", {"GIT_COMMITTER_DATE": at, "GIT_AUTHOR_DATE": at}):
-            git(work, "merge", "-q", "--no-ff", "-m", "landing", f"cure{committed}")
-        return git(work, "rev-parse", "HEAD")
+    def cure(self, work: Path, hour: int) -> str:
+        return self.commit(work, "cure\n\nFixes: FIX.7", hour)
 
     def test_a_second_try_after_a_failed_look_is_judged(self):
         for heading in ("## Verification 2026-12-28: failed", "## Verification 2026-12-28: failed (the user)",
-                        "## Verification 0123456789ab failed"):
+                        "## Acceptance 2026-12-28: broken", "## Reopened 2026-12-28: not drawn"):
             with self.subTest(heading):
                 work, _ = self.landings()
-                base = self.merged(work, 1, 2)
+                base = self.cure(work, 1)
                 self.say(work, heading, 3)
                 self.assertEqual(self.reason(work, base, "bake/edges/rule.py"), "")
                 shutil.rmtree(work)
 
-    def test_a_cure_that_landed_after_the_failed_look_gives_no_word(self):
-        work, _ = self.landings()
-        git(work, "branch", "cure1")
-        git(work, "checkout", "-q", "cure1")
-        self.commit(work, "cure\n\nFixes: FIX.7", 1)
-        git(work, "checkout", "-q", "main")
-        self.say(work, "## Verification 2026-12-28: failed", 3)
-        with mock.patch.dict("os.environ", {"GIT_COMMITTER_DATE": "2026-12-28T04:00:00+0000"}):
-            git(work, "merge", "-q", "--no-ff", "-m", "landing", "cure1")
-        self.assertIn("earlier landing", self.reason(work, git(work, "rev-parse", "HEAD"), "bake/edges/rule.py"))
+    def test_a_cure_in_the_landing_that_failed_is_judged_again(self):
+        for note in ("## Verification 2026-12-28: failed\n\nThe landing {0} names it in a `Fixes:` trailer.",
+                     "## Verification 2026-12-28: failed\n\nBake {0} did not hold these statements.", "## Verification {0} failed"):
+            with self.subTest(note):
+                work, _ = self.landings()
+                landing = self.cure(work, 1)
+                self.say(work, note.format(landing[:12]), 0)
+                self.assertEqual(self.reason(work, git(work, "rev-parse", "HEAD"), "bake/edges/rule.py"), "")
+                shutil.rmtree(work)
+
+    def test_a_cure_the_failed_landing_did_not_hold_gives_no_word(self):
+        work, first = self.landings()
+        base = self.cure(work, 1)
+        self.say(work, f"## Verification 2026-12-28: failed\n\nThe landing {first[:12]} names it in a `Fixes:` trailer.", 3)
+        self.assertIn("earlier landing", self.reason(work, base, "bake/edges/rule.py"))
 
     def test_a_voided_failure_does_not_count(self):
-        work, _ = self.landings()
-        base = self.merged(work, 1, 2)
-        self.say(work, "## Verification 2026-12-28: failed", 3)
-        self.say(work, "## Note 2026-12-28: the failed verification above is void", 4)
-        self.assertIn("earlier landing", self.reason(work, base, "bake/edges/rule.py"))
+        for void in ("## Note 2026-12-28: the failed verification above is void",
+                     "## Closed 2026-12-28\n\nThe 'Verification 2026-12-28: failed' above is void. It baked nothing."):
+            with self.subTest(void):
+                work, _ = self.landings()
+                base = self.cure(work, 1)
+                self.say(work, "## Verification 2026-12-28: failed", 3)
+                self.say(work, void, 4)
+                self.assertIn("earlier landing", self.reason(work, base, "bake/edges/rule.py"))
+                shutil.rmtree(work)
 
     def test_a_failure_not_committed_yet_counts(self):
         work, _ = self.landings()
-        base = self.merged(work, 1, 2)
+        base = self.cure(work, 1)
         path = next(work.rglob("FIX.7.md"))
         path.write_text(path.read_text() + "\n## Verification 2026-12-28: failed\n")
         self.assertEqual(self.reason(work, base, "bake/edges/rule.py"), "")
+
+    def test_a_moved_landmark_gives_no_word(self):
+        work, base = self.landings()
+        for path in ("data/landmarks.json", "data/overlays/landmarks_hand.json", "data/render/placed_models.json"):
+            self.assertIn("a model, a picture or a landmark", self.reason(work, base, path, "bake/edges/rule.py"))
 
     def test_a_cure_under_a_former_id_gives_no_word(self):
         work, _ = self.landings()

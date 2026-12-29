@@ -29,7 +29,7 @@ in one print and not the other), for the tickets the landed commits' trailers na
 package dropped judges nothing. tools/verify_tickets.py capture shows it to the verifier; apply refuses a pass on a
 ticket whose rooms did not change ("unchanged room: cannot pass"). Unchanged counts only against work the bake can show:
 a landing without a new bake, or a ticket whose branch changed nothing the bake reads (windows, log, light, shaders), gets
-no word (land_stages.not_baked(), FIX.1571); nor does one whose work changed a model or a picture, or whose cure the base
+no word (land_stages.not_baked(), FIX.1571); nor does one whose work changed a model, a picture or a landmark, or whose cure the base
 already holds (land_stages.unjudged(), FIX.2214). A ticket with no room, or none printed, gets no file:
 its pass is the pictures' alone. On 2026-12-01, 32 tickets reached the user as fixed whose rooms nothing had touched.
 """
