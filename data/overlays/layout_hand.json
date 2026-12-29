@@ -1251,7 +1251,8 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "18141 Balcony over the River; the size its position's evidence gives (tools/place_by_hand.py, mapedit854-rivendell-shift)", "in": "local", "origin": "hand"}
 		},
 		"mume:10221596": {
-			"elevation": -1.0
+			"elevation": -1.0,
+			"water_dry": {"ground": "water", "origin": "hand", "evidence": "MAPEDIT.1612 (the user): \"Seriously, where is the pond? Where is fishing?\"; 117626 Placid Pond, its words: \"The water is deep and calm\""}
 		},
 		"mume:10223843": {
 			"position": {"at": [602.0, -80.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Corrugated Wooded Terrain 111828 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -82.0, 0.0]}
@@ -5395,7 +5396,8 @@
 			"door_leaves": {"west": "kit"}
 		},
 		"mume:14551021": {
-			"elevation": -1.0
+			"elevation": -1.0,
+			"water_dry": {"ground": "water", "origin": "hand", "evidence": "MAPEDIT.1612 (the user): \"Seriously, where is the pond? Where is fishing?\"; 117627 Pier upon a Small Pond, its words: \"A large dock has been built on pilings\", \"Clear water laps against the sides of the dock\""}
 		},
 		"mume:14559107": {
 			"wall_kit": "fornost_blind",

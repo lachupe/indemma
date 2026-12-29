@@ -212,12 +212,12 @@ def dry_receipts(book, lines, rooms):
         if room is None or room not in rooms:
             note(book, name, key, dry_ground.FIELD, "waiting", "no room of the bake's rooms has the key (tests/test_hand_room_keys.py)")
             continue
-        got = rooms[room].get("dry_ground") or dry_ground.WATER
+        got = rooms[room].get("dry_ground") or (dry_ground.WATER if rooms[room]["terrain"] in dry_ground.WATERS else "")
         if ground == got:
             note(book, name, key, dry_ground.FIELD, "taken")
         else:
             note(book, name, key, dry_ground.FIELD, "moved", "the line states %s, the room is laid as %s (%s)" % (
-                ground or "no ground", got if got != dry_ground.WATER else "no dry ground", rooms[room]["terrain"]))
+                ground or "no ground", {dry_ground.WATER: "no dry ground", "": "its own land"}.get(got, got), rooms[room]["terrain"]))
 
 
 def set_in_receipts(book, file, raw, results):
