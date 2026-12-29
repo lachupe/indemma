@@ -56,3 +56,7 @@ HEAD TICKET of the parked Moria work (the plan names no single head; FEAT.451 is
 ## Correction to the hand-over, 2026-12-24
 
 Stage 1b (broken stair, FEAT.755) is further than written above: feat/moria-broken-stair-1224 @ a19f243606 places the stair in 37489; it has never run in the game. State and first step in FEAT.755's last note.
+
+## Note 2026-12-29
+
+Foot of the Long Stair (session Moria, 29 Dec, paper only), answering the layout brief in moria-junctions.md: recommended foot 37885 at -20.6 level with Hwain's Way, 38024 at -16.8, and the Sloping Passage raised (37886 -21.2 and 6 deep, 37915 -20.4, 37914 -19.2, 38269 -16.8, 37916 -23.8, 37917 -25.7). The words of 37915 say the tunnel south plunges down; today it climbs 1.4. No new bent link, jump or collision outside the shaft. Drawing, options and weak points: <storage>/moria-foot-1229/foot.md. Waits for the architect.
