@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Narrow lane, green climb, south steps, north landing closed, all exits preserved"}
+topic_plan: "self"
+fast_check: "Offline map and geometry checks"
+deep_check: "Inspect lane, roof and landing after bake"
 ---
 
 # MAPEDIT.1589 — Tharbad — narrow Chapman’s Lane, climb the inn vine, step down to the landing
