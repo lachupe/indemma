@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1568"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 request_id: "1a4aca670fedc3cbb0499488df010bf3"
 requested_at: "2026-12-27T00:19:18Z"
 verification: {"visual": "8020 vineyard north versus up and down"}
@@ -13,11 +13,8 @@ topic_plan: "self"
 fast_check: "Compare room text, exits and hand placements for 8020 vineyard north versus up and down"
 deep_check: "Inspect both directions of 8020 vineyard north versus up and down against the combined layout"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "in-progress"
-branch: "integration/rivendell-finish-1227"
-worktree: "mume3d-rivendell-finish-1227"
-stage_note: "Investigate remaining routes against room descriptions and nb3. Separate from the pending descent and guild landing."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rivendell-finish-1227", "branch": "integration/rivendell-finish-1227", "started": "2026-12-27T08:21:14Z"}
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1693"
 ---
 
 # MAPEDIT.1568 — This north and up/down exits need a better solution, up sould lead higher, not behind the door. nort
@@ -162,3 +159,7 @@ integration/rivendell-routes-1227 @ 4f87647172 includes timber cottage, grapevin
 ## Note 2026-12-28
 
 NB5 walk, storage/topics/rivendell-final-1228/checks/04-vineyard.png and 05-climb.png. A small house now marks the north way, separate from the path up. Direct return is visible. Need open-door and overhead checks.
+
+## Superseded 2026-12-29 by MAPEDIT.1693
+
+A fresh request on the same room (MAPEDIT.1693, 2026-12-29) carries its ask; the page shows the new one only (FIX.791 step 6).

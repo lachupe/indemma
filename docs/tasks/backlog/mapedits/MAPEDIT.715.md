@@ -1,19 +1,16 @@
 ---
 id: "MAPEDIT.715"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "c186e84e4f2198ac48eaac7f3f7536d9"
 requested_at: "2026-11-14T10:18:32Z"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "849e01b1-de1d-4347-9b67-c973a29c7fbd", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "House kit", "Mapedits", "mapedit-714"]
-stage: "in-progress"
-branch: "feat/house-kit-all-1223"
-worktree: "mume3d-fornost-walls-1223"
-stage_note: "Reserved by House kit (agreed with Mapedits and Stabilize, 2026-12-24); work starts after the cities package has landed"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-fornost-walls-1223", "branch": "feat/house-kit-all-1223", "started": "2026-12-23T23:56:20Z"}
+closed: "2026-12-29"
+superseded_by: "MAPEDIT.1738"
 ---
 
 # MAPEDIT.715 — this room should be this battlement when we finish battlements
@@ -117,3 +114,7 @@ Held. Same as MAPEDIT.714 (room 17860, same code and picture): needs the Numenor
 ## 29 December: new battlement
 
 The tower top wears house_parts/old_stone/battlement-ruined, about 1.33 m above the floor, all four closed sides; exits and 17857 unchanged. fix/fornost-tower-tops-1229 @ fb6fe5a765, merged into integration/house-kit-bake-1229a. Waits for the bake and a look.
+
+## Superseded 2026-12-29 by MAPEDIT.1738
+
+A fresh request on the same room (MAPEDIT.1738, 2026-12-29) carries its ask; the page shows the new one only (FIX.791 step 6).

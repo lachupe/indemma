@@ -116,7 +116,8 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The wimpy line on the health bar is seen at a glance on every colour of the bar, in a colour of its own.
+- It covers neither the figures nor the character's name.
 
 ## Processing and acceptance
 

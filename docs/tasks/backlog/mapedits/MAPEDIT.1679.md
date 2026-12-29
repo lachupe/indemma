@@ -1,0 +1,133 @@
+---
+id: "MAPEDIT.1679"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "152a605b3ccc8860bd6fdadaca5223bd"
+requested_at: "2026-12-29T00:01:56Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1679 — and this should be a cave. But it uses the old cave wall kit, which should be retired
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "5102",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "5102"
+  },
+  "created_at": "2026-12-29T00:01:56Z",
+  "description": "and this should be a cave. But it uses the old cave wall kit, which should be retired",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 123248,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 349.3,
+      "looking_down_degrees": 15.2,
+      "position": [
+        3851.42,
+        14.92,
+        977.23
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "152a605b3ccc8860bd6fdadaca5223bd",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          266,
+          -94
+        ],
+        "frame": "space:a-great-dirty-cave",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:weathertop-2",
+        "position": [
+          266,
+          -93,
+          0
+        ]
+      },
+      "key": "mume:16553788",
+      "map_id": "5102",
+      "mmapper_cell": [
+        266,
+        -94,
+        0
+      ],
+      "name": "A Great, Dirty Cave"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T00:02:02.967Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands low in the cave, looking north with a heading of about 349° (slightly west of north), tilted down about 15°. The viewed room is 5102, "A Great, Dirty Cave", which is also the current room. The client is offline, so the 3D view is the only live output.
+
+**What is drawn:**
+- **Floor:** Brown packed earth or dirt, with a rough, uneven surface toward the middle and the far side of the room.
+- **Far (north) wall:** Brown rock with rounded, pillar-like stalagmite shapes standing along it, plus a dark recess at the top.
+- **Left (west) side:** A pale grey stone block wall and a low battlement-style wall with crenellations sitting on the ground, with lit gaps near its base.
+- **Right (east) side:** A similar grey crenellated wall section running along the right edge, with a grey slab-like block at the far right.
+- **Near (south) side:** The room opens toward the viewer; a grey crenellated wall segment sits in the lower middle.
+- **Figure:** A small figure stands in the middle of the floor, with a glowing orange-yellow base.
+- **Labels:** A yellow "E" floats on the right wall, a yellow "S" floats near the lower left, and "↑ A Break in the Great Hedge" sits to the right with an upward arrow. This last label is most likely a neighbouring room.
+
+**What looks wrong against the request:** The request says this should be a cave, but the walls are the old grey stone/crenellated cave wall kit, the one to be retired. This applies to the left wall, the right wall, and the low segment near the viewer. The rough brown rock at the back is the cave look the request wants.
+
+**Also seen:**
+- The "E" label sits on the east side, but the room's exits are listed as south, up and down only, with no east exit. This may be a stray marker.
+- The grey slab at the far left edge looks like a floating or misplaced wall piece (a guess).
+- The "S" arrow is consistent with the south exit.
+
+**Likely target:** Room 5102 (map id 5102, "A Great, Dirty Cave"). I am highly confident of this, since it is the only captured room and the current and viewed room. The wall kit pieces are on this room. Lower confidence applies to the "A Break in the Great Hedge" neighbour, which is not captured.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1679.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

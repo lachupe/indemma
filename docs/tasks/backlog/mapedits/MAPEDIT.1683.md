@@ -1,0 +1,135 @@
+---
+id: "MAPEDIT.1683"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "6047f570148b34ae2891b15f43bdfc71"
+requested_at: "2026-12-29T00:06:21Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1683 — again, old wall kit
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "4978",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "4978"
+  },
+  "created_at": "2026-12-29T00:06:21Z",
+  "description": "again, old wall kit",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 176408,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 7.3,
+      "looking_down_degrees": 22.1,
+      "position": [
+        3740.62,
+        11.53,
+        856.82
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "6047f570148b34ae2891b15f43bdfc71",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          260,
+          -87
+        ],
+        "frame": "space:weathertop-2",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:weathertop-2",
+        "position": [
+          260,
+          -87,
+          0
+        ]
+      },
+      "key": "mume:4022350",
+      "map_id": "4978",
+      "mmapper_cell": [
+        255,
+        -71,
+        0
+      ],
+      "name": "The Watery Chute"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T00:06:27.797Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View**
+The camera stands above and behind the player, looking north-northeast (heading 7.3°, about 0° north) and tilted down about 22°, at a 40° field of view. The player stands near the centre of room 4978, The Watery Chute, facing away from the camera.
+
+**What is drawn**
+- **Ground:** a broad, cracked, grey-brown rock floor with a hexagonal-looking pattern, filling the centre of the view. Beyond it, a sandy-brown plain runs to the horizon.
+- **Walls:** a ring of tall, rounded rock columns and slabs surrounds the floor on the north, west and east. They are brown-tan with dark shading, and the tops of the columns are uneven. The near (south) side is open toward the camera.
+- **Far wall, north:** a row of several pillars of varying heights, some tall and thin, some stubby.
+- **Stairs, water, doors:** none visible in this view.
+- **Grating:** a flat grey panel hangs high over the middle of the north side, above a thin column. This is probably the metal grating from the room description.
+- **Exit arrow:** a small white up-arrow floats above the player, standing for the "up" exit.
+- **Figures:** the player, with a cyan ring on the floor under them.
+- **Labels:** "→ The Source of the Nen-i-Sul" in the 3D view, east of the room.
+- **Right side:** a long, separate tan slab stands along the east edge, and an orange line runs along the ground to the right.
+
+**What looks wrong against the request**
+The request says "again, old wall kit", which I read as the walls should use the older wall kit. The walls here are tall, rounded rock columns, which may be the wrong kit (guess). The room text describes a narrow tunnel that opens to the east, but the walls form a closed ring with no visible east opening. The east exit is not clearly shown.
+
+Also seen: the grey grating panel floats above the walls, and the east wall slab looks detached from the others.
+
+**Likely target**
+Room 4978, The Watery Chute, is the only captured room. I am fairly sure (about 80%) it is the room the request refers to, but I cannot confirm which wall piece is meant.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1683.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

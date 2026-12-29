@@ -1,0 +1,133 @@
+---
+id: "MAPEDIT.1726"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "5602c2460a3e992d054278faf0fa6098"
+requested_at: "2026-12-29T01:08:10Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1726 — anyways the city must be closer to the west. the tower on the hill to the west got to be smaller. th
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "3373",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "3373"
+  },
+  "created_at": "2026-12-29T01:08:10Z",
+  "description": "anyways the city must be closer to the west. the tower on the hill to the west got to be smaller. they have to be well sized to build one harmonic picture",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 255624,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 347.4,
+      "looking_down_degrees": 22.1,
+      "position": [
+        3083.37,
+        33.15,
+        -45.13
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "5602c2460a3e992d054278faf0fa6098",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          218,
+          -29
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          218,
+          -29,
+          2.4634850025177
+        ]
+      },
+      "key": "mume:1685212",
+      "map_id": "3373",
+      "mmapper_cell": [
+        218,
+        -29,
+        0
+      ],
+      "name": "Before the Gates of Fornost"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T01:08:16.437Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands south-east of the scene and looks north, slightly west (heading 347.4°), tilted about 22° down. It is well above the ground. The viewed room is 3373, "Before the Gates of Fornost", which is also the current room. The player seems to stand on the cobbled road at the bottom centre, where a cyan ring marks a spot.
+
+**What is drawn:**
+- **Left-centre, far:** a tall square stone tower with battlements, on a grassy hill. This is the tower the request means.
+- **Left, middle distance:** a long rubble wall running down a slope toward the foreground, with a ruined dark-roofed building further left.
+- **Centre-right, middle distance:** a tan walled fortification with crenellations and a small gatehouse. It is much smaller than the tower.
+- **Centre:** a cobbled road running from the bottom of the view up toward the fortification.
+- **Background:** distant grey-green hills with scattered boulders and ruins on the skyline.
+- **Mid-ground:** a band of dark conifers on the right and a large round-crowned tree at lower right.
+- **Labels:** a "Fornost" label floats over the left wall. The minimap at top right shows "Old Fornost" and "Fornost".
+- **Ground:** pale dirt and sand with grass patches.
+
+**What looks wrong against the request:**
+- The tower on the west hill is too large. The request says it should be smaller, so it should be scaled down to fit the city's scale.
+- The walled city and gate sit well east of the tower. The request says the city must be closer to the west, so the fortification should move toward the tower.
+
+**Also seen:** the bug report box at the bottom contains the typed text that the request is written from. The rubble wall on the left slope seems to end abruptly near the tower base, which may be a seam or overlap, but I cannot confirm this from the image.
+
+**Likely target:** room 3373, "Before the Gates of Fornost" (map id 3373). Confidence is high that the request concerns the west tower. Confidence is moderate that the city and gate position is the part to move. I cannot tell from the picture whether a separate city room is involved, and no other room was captured.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1726.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
