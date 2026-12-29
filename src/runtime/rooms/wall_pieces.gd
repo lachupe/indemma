@@ -59,11 +59,6 @@ const LID_SAG: float = 0.35
 const LID_RIDGE_SAG: float = 0.2
 const LID_DIPS: Array[float] = [0.0, 0.0, 1.0, 0.45, 1.0, 0.0, 0.0]
 
-## Models that stand for the built pieces where they are installed (docs/current/assets-and-models.md, "Semantic kits"):
-## look -> piece -> file, house parts since FIX.2246. Each is fitted to the built piece's own module, so RoomMaterials swaps
-## it in as it swaps the built one. A piece with no file, or whose file is not there, is built. The doorway ("gate") is
-## not here: which look's doorway is a model is DoorwayOpenings.look_models() alone (FIX.922 review F1), the list its leaf
-## is sized from.
 const MODELS: Dictionary = {
 	"timber": {"wall": "res://assets/house_parts/bree/board-wall.glb", "wall_half": "res://assets/house_parts/bree/board-wall-half.glb",
 		"wall_detail": "res://assets/house_parts/bree/board-wall.glb"},
@@ -72,8 +67,6 @@ const MODELS: Dictionary = {
 	"earth": {"wall": "res://assets/house_parts/earth_walls/wall.glb", "wall_half": "res://assets/house_parts/earth_walls/wall-half.glb",
 		"wall_detail": "res://assets/house_parts/earth_walls/wall-roots.glb"},
 }
-## A look's plain upper course by piece, what a wall raised with its ceiling is carried up in (course()): the house
-## parts' plain wall itself.
 const COURSES: Dictionary = {
 	"timber": {"wall": "res://assets/house_parts/bree/board-wall.glb", "wall_half": "res://assets/house_parts/bree/board-wall-half.glb"},
 	"rough": {"wall": "res://assets/house_parts/old_stone/wall.glb"},

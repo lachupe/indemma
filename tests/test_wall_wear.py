@@ -16,6 +16,13 @@ from bake.room_rules.room_facts.layout import WORLD  # noqa: E402
 class Catalogue:
     def __init__(self, terrains, words):
         self.said = {"terrain": terrains, "description": words}
+        self.rooms = dict.fromkeys(terrains)
+
+    def name(self, rid):
+        return ""
+
+    def exits_of(self, rid):
+        return ()
 
     def field(self, rid, name, fallback):
         return self.said.get(name, {}).get(rid, fallback)
@@ -176,6 +183,17 @@ class OrcsBuildNoMensWalls(unittest.TestCase):
         rooms = {"1": {"materials": {"roof": "stone"}}, "2": {"materials": {"roof": "stone"}}, "3": {"materials": {"roof": "timber"}}}
         got = orcs(rooms, spaces={"space:keep": ("1", "2", "3")})
         self.assertEqual({kit for kit, _, _ in got.values()}, {look.under_roof(look.INDOOR_KIT)})
+
+
+class TheVoteCutsNoTimberFromRock(unittest.TestCase):
+    def test_a_wooden_wall_keeps_its_boards_beside_neighbours_cut_in_rock(self):
+        w = World({"1": {}})
+        for mine, drawn in (("bree_board_blind", "bree_board_blind"), ("bree_stone_blind", "cut_rock")):
+            with mock.patch.object(wear, "renewed_alone", lambda *_said, kit=mine: (kit, "", "")), \
+                    mock.patch.object(wear, "joins_building", lambda *_said: True), \
+                    mock.patch.object(wear, "building_wear", lambda *_said: ("cut_rock", "stone")), \
+                    mock.patch.object(wear, "state_of", lambda *_said: ""):
+                self.assertEqual(wear.renewal(w, "1", "1", "worked", "", "", "mannish")[0], drawn)
 
 
 class SaidStoneStays(unittest.TestCase):

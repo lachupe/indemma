@@ -8,7 +8,7 @@ import numpy as np
 from bake.shared import gate_tower, keyed_table, kit_ways, outer_crowns, walk_opening
 from bake.room_rules import wall_kits, wall_packs
 from bake.edges import doors, doorway_openings, houses
-from bake.room_rules.room_facts import look, wear as room_wear
+from bake.room_rules.room_facts import look, wear as room_wear, words
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import GRID_SIZE, WORLD
@@ -827,6 +827,35 @@ def filled_with_art(step, rid, side):
                for art in keyed_table.value(walls, step.catalogue.keys[rid], "pieces", default=()))
 
 
+def way_between_sides(step, rid, side, beside):
+    def leads(room, direction, to=""):
+        entry = step.catalogue.exits_of(room).get(direction, {})
+        return p.visible_exit(entry) and bool(entry.get("outgoing")) and (not to or to in entry.get("outgoing", ()))
+
+    return leads(rid, SIDES[side]) or any(other in step.catalogue.rooms and leads(other, SIDES[(side + 2) % 4], rid) for other in beside)
+
+
+def takes_a_window(step, rid, side):
+    beside = step.layout.beside(rid, side)
+    if way_between_sides(step, rid, side, beside):
+        return False
+    face = of(step, rid, side)
+    if not face.get("roofed") or any(other in step.catalogue.rooms and stated(step, other, (side + 2) % 4).get("roofed") for other in beside):
+        return False
+    return bool(wall_kits.window_file(wall_kits.face_kit(str(face["kit"]), False))) and not filled_with_art(step, rid, SIDES[side])
+
+
+def window_stated(step, record, face, other, rid, side):
+    if rid not in step.catalogue.rooms or not face.get("roofed") or other.get("roofed") or record.get("exit_a") or record.get("exit_b"):
+        return False
+    said = words.windows_said(step.catalogue.field(rid, "description", ""))
+    if not said or not wall_kits.window_file(face["face_kit"]):
+        return False
+    if said & {"one", "many", "each"}:
+        return side in words.windows_chosen(said, [name for i, name in enumerate(SIDES[:4]) if takes_a_window(step, rid, i)])
+    return side in said
+
+
 def wear(step, record, narrowing):
     c = step.catalogue
     a_id, b_id = str(record.get("a", "")), str(record.get("b", ""))
@@ -854,8 +883,13 @@ def wear(step, record, narrowing):
             face["face_kit"] = kit if paired else wall_kits.face_kit(kit, bool(other.get("roofed", False)))
             face["pack"] = face_pack(face)
     for face, rid, side in ((a, a_id, str(record.get("dir_a", ""))), (b, b_id, str(record.get("dir_b", "")))):
-        if face and wall_kits.windowed(face["face_kit"]) and filled_with_art(step, rid, side):
+        if not face:
+            continue
+        glazed = window_stated(step, record, face, b if face is a else a, rid, side)
+        if (glazed or wall_kits.windowed(face["face_kit"])) and filled_with_art(step, rid, side):
             face["art"] = True
+        elif glazed:
+            face["glazed"] = True
     if not b_id and a and (a["kit"] or a["roofed"]) and "outside_kit" not in record:
         record["outside_kit"] = wall_kits.outside_kit(str(a["kit"]))
         record["outside_bare"] = wall_kits.bare_outside(str(a["kit"]))

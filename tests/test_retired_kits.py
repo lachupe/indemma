@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 from bake.edges import kit_face, land_ask  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.room_rules.room_facts import wear  # noqa: E402
+from bake.room_rules.room_facts import wear, words  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import Layout  # noqa: E402
 from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
@@ -284,6 +284,11 @@ class RetiredKits(unittest.TestCase):
         self.assertEqual({}, {key: found for key, found in houses.items() if len({kit for kit, _drawn, _state in found.values()}) > 1})
         self.assertEqual({}, {rid: (kit, drawn, state) for found in houses.values() for rid, (kit, drawn, state) in found.items()
                               if drawn not in (kit, wall_kits.state_form(kit, "worn"))})
+        second = {rid: (unaged[rid], drawn[0]) for rid, (worn, drawn) in real.items()
+                  if world.layout.house(rid) and not worn["hand"] and drawn[0] != unaged[rid]}
+        self.assertTrue(second)
+        self.assertEqual({}, {rid: kits for rid, kits in second.items()
+                              if not words.damage_said(world.catalogue.name(rid), str(world.catalogue.field(rid, "description", "")))})
 
         stateless = [rid for rid in real if not (world.resolve(rid).get("materials") or {}).get("state")]
         resolve = world.resolve

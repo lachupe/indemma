@@ -692,6 +692,20 @@ class Buildings(unittest.TestCase):
         self.assertNotIn("front", sk.record(pw.make_world(rooms), inner))
         self.assertTrue(sk.record(pw.make_world(rooms), edges[0])["front"])
 
+    def test_a_wall_with_a_stated_window_lays_one_window_panel_on_its_side_and_under_the_rock_too(self):
+        rooms, edges = house_map("elven_house")
+        detail = wall_kits.kit_file(KIT_TABLE["elven_house"]["files"]["wall_detail"])
+        sk.use({"edges": [], "kit_table": dict(KIT_TABLE, elven_house=dict(KIT_TABLE["elven_house"], front=[], share=0.0))})
+        glazed = [dict(e, kit_a=dict(e["kit_a"], glazed=True)) if e["key"] == "h:north|" else e for e in edges]
+        for below in ((), ("h",)):
+            world = pw.make_world(rooms)
+            world["plates"], world["underground"] = {}, set(below)
+            composed = sc.compose(world, glazed)
+            doc = {"sides": composed["sides"], "runs": composed["runs"]}
+            result = sp.run(world, glazed, doc, ground_of(lambda X, Y: 10.0 + 0.0 * X))
+            shown = {key: sum(p.mesh[4:].partition(":")[0] == detail for p in ps) for key, ps in result["pieces"].items()}
+            self.assertEqual({key: n for key, n in shown.items() if n}, {"h:north|": 1}, below)
+
     def test_a_kit_with_no_share_of_details_lays_them_only_on_a_front(self):
         rooms, edges = house_map("elven_house")
         detail = wall_kits.kit_file(KIT_TABLE["elven_house"]["files"]["wall_detail"])

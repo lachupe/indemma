@@ -162,7 +162,6 @@ def people_of(room):
 
 
 def current(facts):
-    """`facts` of a face the edge bake gave none, its people's kit turned into the house part kit that stands for it now (wall_kits.renewed())."""
     kit = facts["kit"]
     new, _, ruined = wall_kits.renewed("worked", kit, "", {}, wall_kits.people_of(kit))
     facts["kit"] = facts["face_kit"] = new

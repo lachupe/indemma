@@ -96,6 +96,15 @@ class Form(unittest.TestCase):
         beyond = (2.62 * 3.4 / 3.36 * (1 + door_fit.ASPECT_TOLERANCE * 1.1), 3.4)
         self.assertIn("aspect", door_fit.distortion(made("kit", beyond)[0]), "past the tolerance")
 
+    def test_a_gate_lifted_in_its_town_is_built_to_its_opening_not_stretched(self):
+        from unittest import mock
+        row, edge = made("iron_gate", (4.2, 3.4), "open", opening_size=(4.2, 3.4))
+        row["key"] = "1:north|2:south"
+        row["faces"] = {"a": {"frame": "world"}, "b": {"frame": "space:town"}}
+        self.assertIn("aspect", door_fit.distortion(row))
+        with mock.patch.object(door_fit, "gate_models", return_value={row["key"]: {"lift_frame": "space:town", "bars": 7}}):
+            self.assertEqual((door_fit.distortion(row), door_fit.misfit(row, edge)), ("", ""))
+
     def test_an_arched_leaf_out_of_shape_in_an_arch_waits_on_its_model_in_view(self):
         """The plain arched leaf in the rock's narrow arch (2.0 x 3.65): the form is right, the shape waits on module:door-leaf-arched-narrow;
         report() names it, misfits() does not count it. A board there would be a square leaf in an arch."""

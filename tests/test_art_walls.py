@@ -59,7 +59,7 @@ def surface(points, x, y):
     with np.errstate(all="ignore"):
         u = ((b[:, 1] - c[:, 1]) * (x - c[:, 0]) + (c[:, 0] - b[:, 0]) * (y - c[:, 1])) / d
         v = ((c[:, 1] - a[:, 1]) * (x - c[:, 0]) + (a[:, 0] - c[:, 0]) * (y - c[:, 1])) / d
-        hit = (u >= -1e-9) & (v >= -1e-9) & (u + v <= 1 + 1e-9)
+        hit = (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)
         depth = (u * a[:, 2] + v * b[:, 2] + (1 - u - v) * c[:, 2])[hit]
     return depth.min() if len(depth) else np.nan
 
