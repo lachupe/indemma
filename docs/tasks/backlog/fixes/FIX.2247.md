@@ -57,3 +57,7 @@ First build fix/see-through-1229 @ 17bcf45c85 held by review (storage/topics/old
 ## 29 December: the user widens it
 
 "The see through is a general problem for some places. Not just the ones i mentioned in the ticketa". The measure is a sweep of the whole map (tools/sight_probe.gd, sweep mode): views where something solid hides the player, and views where a building piece vanishes, grouped by cause; before and after. Acceptance: no cause left unexplained, not only the nine reports.
+
+## 29 December: first measurement
+
+tools/sight_probe.gd on main and on fix/see-through2-1229 @ d7e2da1013, 138 rooms: building causes identical before and after, so the branch does not yet solve the general problem. Proven causes: floors of the storey above stay solid (11593, 11599), some crown finishes ignore the cut-out (11596, and 3864 on the branch), side walls hidden though not in the way (14 of 138 rooms). Results: storage/rented/results/fix-see-through2-1229-1229-035443-3437426/probe.
