@@ -14,6 +14,8 @@ verification: {"visual": "In the game menu World stands above Exit Indemma."}
 topic_plan: "self"
 fast_check: "offline_world_smoke"
 deep_check: "none"
+implementers: ["ui-session"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e454077efda9", "verdict": "land", "check": ["offline_world_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-who.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1744 — in main menu, move worlf higher, above exit
@@ -138,3 +140,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Validation
 
 Already answered by ed2af0edc3, in integration/bake-1229-1300; `offline_world_smoke`.
+
+## Independent review 2026-12-29 · e454077efda9 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: e454077efda9
+- verdict: land
+- check: offline_world_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-who.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
