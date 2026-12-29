@@ -957,6 +957,7 @@ def compose(world, edges):
         reasons[code] += 1
 
     closed, fine, coarse = [], [], {}
+    enclosures = set()
     for e in edges:
         if e["key"] in sides:
             continue
@@ -973,7 +974,12 @@ def compose(world, edges):
                 reason(e, "diagonal")
             elif any((rid, sd) in (world.get("sea_cliffs") or ()) for rid, _, sd in faces_of(world, e)): reason(e, "sea_cliff")
             elif _course_open_ground(world, e):
-                reason(e, sh.OPEN)
+                hand = hand_of(world.get("hand_sides"), faces_of(world, e))
+                if hand and hand[0] in BUILT:
+                    enclosures.add(e["key"])
+                    fine.append(e)
+                else:
+                    reason(e, sh.OPEN)
             elif e["a"] not in rooms or (e.get("b") and e["b"] not in rooms):
                 kit = kit_of(world, e)
                 if kit:
@@ -1051,6 +1057,7 @@ def compose(world, edges):
             if aloft:
                 kind, back, by, plate = cn.CANOPY, False, "aloft", False
             elif hand_kind:
+                plate = plate and e["key"] not in enclosures
                 tries = [hand_kind] + [k for k in stand_ins(hand_kind) if k != hand_kind]
                 kind = next((k for k in tries if fits(k, avail, drop, plate)), None)
                 if kind is None:
