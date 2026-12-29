@@ -121,6 +121,8 @@ func check_own_rock() -> void:
 		"Catacombs are a rock word: the run of them stays one")
 	check(rocked("Dank Dungeon", "No care was taken to smooth the wall, carved out in the rock of the mountains.", "living_rock") == "rough",
 		"Living rock carved out is rough")
+	check(str(MasonryRule.drawer({"hewn": true}, "INDOORS", "The Dark Mine", "", true, false, "dwarven_cut", "natural", "", false,
+		"natural")["finish"]) == "finished", "A room the shell already draws keeps its finish")
 	check(rocked("Cellar", "Far from any cave, a tidy room.", "", "", "mannish", "worked") == "built", "A mention of a cave is no cave")
 
 func check_hollow() -> void:

@@ -119,20 +119,19 @@ static func drawer(answer: Dictionary, terrain: String, name: String, descriptio
 	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
 	if said_a_building or kit.begins_with(HOUSE_FINISH):
 		return built
-	if not rock.is_empty():
-		return {"drawer": SHELL, "finish": rock}
+	var unclaimed: Dictionary = built if rock.is_empty() else {"drawer": SHELL, "finish": rock}
 	var woven: bool = up_a_tree and CaveRule.applies_to(terrain)
 	var has_walls: bool = not kit.is_empty() or look in BUILT_LOOKS
 	var city_cave: bool = terrain == "CITY" and under_rock and _has("masonry_rule.INDOOR_CAVE", name) \
 			and (bool(answer.get("hewn", false)) or kit.begins_with("orcish") or family == "natural")
 	if not wet(terrain) and not cave_terrain(terrain) and not city_cave:
-		return built
+		return unclaimed
 	if terrain == "INDOORS":
 		if not has_walls and not _has("masonry_rule.INDOOR_CAVE", name) \
 				and not (under_rock and family == "natural" and _has("masonry_rule.INDOOR_CAVE_DESC", name + "\n" + description)):
-			return built
+			return unclaimed
 	elif not under_rock and not woven and not _has("masonry_rule.INDOOR_CAVE", name):
-		return built
+		return unclaimed
 	var finish: String = ""
 	if not has_walls:
 		finish = "natural"
@@ -143,7 +142,7 @@ static func drawer(answer: Dictionary, terrain: String, name: String, descriptio
 	if finish.is_empty() and terrain in ["CAVERN", "TUNNEL"] and _has("masonry_rule.CAVE_WATER", description):
 		return {"drawer": SHELL, "finish": "rough" if _has("masonry_rule.HAND_WORKED", description) else "natural"}
 	if finish.is_empty():
-		return built
+		return unclaimed
 	if finish == "natural" and _has("masonry_rule.ROAD_NAME", name):
 		finish = "finished"
 	elif finish == "natural" and _has("masonry_rule.HAND_WORKED", name):
