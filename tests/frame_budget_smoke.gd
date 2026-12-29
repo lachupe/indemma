@@ -289,6 +289,10 @@ func check_quiet_budget() -> void:
 	Engine.max_fps = 60
 	budget.begin_frame(FrameBudget.Mode.REST, true)
 	check(budget.cap() == 9666, "a 60 fps target leaves less spare time")
+	budget.base_held_usec = 14700
+	budget.begin_frame(FrameBudget.Mode.REST, true)
+	check(budget.frame_target() == 16666, "a frame that meets its target keeps it, however little it has to spare")
+	budget.base_held_usec = 5000
 	Engine.max_fps = 0
 	budget.begin_frame(FrameBudget.Mode.REST, true)
 	check(budget.cap() == 5000 and budget.frame_target() == 12000, "with nothing missing uncapped play uses the preset target")

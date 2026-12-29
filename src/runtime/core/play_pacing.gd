@@ -71,7 +71,7 @@ func least_turn() -> int:
 	return mini(limit, LEAST_TURN_USEC) if quiet() else 0
 
 func frame_usec(period: int, base: int, filling: bool) -> int:
-	return maxi(period, FILL_FRAME_USEC) if filling or base + MARGIN_USEC >= period else period
+	return maxi(period, FILL_FRAME_USEC) if filling or base >= period else period
 
 func allowance(target: int, base: int, still: bool, floor_usec: int, filling: bool) -> int:
 	var ceiling: int = WALK_USEC

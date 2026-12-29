@@ -102,7 +102,7 @@ returns once nothing is missing. A lower cap the player chose stays. A quiet fra
 target anyway also aims at 33 ms, so rooms built ahead go on. Uncapped play otherwise, and play under
 pressure, use the detail preset's main thread target. Subtract the smoothed non-streaming cost and a
 2 ms margin. In quiet play the queue whose turn it is gets up to 2 ms even past the deadline: no queue
-waits for good (PERF.308).
+that claims a turn waits for good (PERF.308).
 The normal 4 ms scheduling floor still yields to recovery, pressure and the actual
 elapsed deadline. Combat and traffic also have a shorter wall clock limit.
 An admitted task can overrun. The player's FPS setting stays unchanged.

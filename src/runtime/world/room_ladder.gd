@@ -31,7 +31,7 @@ class Tail:
 		if window.layout_pending or window.catalogue == null or window.stepped_now():
 			return
 		var started: int = Time.get_ticks_usec()
-		var left: int = window.budget.take(&"fill.ahead", MapWindow.PRIORITY_PREFETCH if ladder.background_waiting() else -1)
+		var left: int = window.budget.take(&"fill.ahead", MapWindow.PRIORITY_PREFETCH if window.budget.pacing.quiet() and ladder.background_waiting() else -1)
 		if left <= 0:
 			return
 		window.budget.open(&"fill.ahead")

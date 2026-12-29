@@ -636,6 +636,10 @@ func stream(delta: float) -> void:
 			budget.take(FILL, ladder_priority())
 		if stand_in_renew.waiting() > 0:
 			budget.take(REPLACE, PRIORITY_FILL)
+		if not stepped and not roofing.ceilings_pending.is_empty():
+			budget.take(CEILINGS, PRIORITY_ROOFS)
+		if not stepped and roofing.lids_waiting():
+			budget.take(ROOFS, PRIORITY_ROOFS)
 		return
 	follow_reach()
 	local_spaces.apply_shells()
