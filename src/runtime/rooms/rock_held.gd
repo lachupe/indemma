@@ -41,7 +41,7 @@ static func hold(holder: Node3D, room: MapRoomView) -> void:
 static func overlay(shape: GeometryInstance3D, over: ShaderMaterial) -> ShaderMaterial:
 	if not shape.has_meta(HELD_AT):
 		return over
-	var values: Dictionary = {HELD_AT: shape.get_meta(HELD_AT)}
+	var values: Dictionary[StringName, Variant] = {HELD_AT: shape.get_meta(HELD_AT)}
 	if _loose(shape):
 		values[HELD_LOOSE] = true
 	return Palette.with_values(_twin(over), values)
