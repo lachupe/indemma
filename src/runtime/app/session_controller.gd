@@ -273,6 +273,8 @@ func setup_link() -> void:
 	sink.player_sent = auto_gate.player_sent
 	auto_gate.reading_source = quiet.reading
 	quiet.gate = auto_gate
+	auto_gate.question_asked.connect(quiet.drop_waiting)
+	auto_gate.question_asked.connect(navigator.stop_for_question)
 	console.set_source(important_log, &"line_added", "log")
 	important_log.availability_changed.connect(console.use_log)
 	console.use_log(important_log.available())
@@ -402,6 +404,7 @@ func setup_link() -> void:
 	ports.ui.account_screen().bind(PackageRouter.of(ports.session.link_now()), sink.send, func() -> bool:
 		return sink.driving() and not account_gated())
 	ports.ui.account_screen().note = sink.note_auto
+	ports.ui.account_screen().asking = ports.session.gate.question_open
 	ports.ui.account_screen().tell = func(words: String) -> void: sink.notice.call(words, CommandSink.AMBER)
 	ports.ui.account_screen().profile_of = profiles_controller.profile_name_for
 	ports.ui.account_screen().last_played = profiles_controller.last_played_character
@@ -429,7 +432,8 @@ func setup_link() -> void:
 		var readable: String = AnsiText.folded(text)
 		var hiding: bool = source in ["mud", "simulated-output"] and readers != null \
 			and ((readers.skill_intel != null and readers.skill_intel.hides_transcript()) \
-				or (readers.text_reader != null and readers.text_reader.hides_transcript()))
+				or (readers.text_reader != null and readers.text_reader.hides_transcript())) \
+			and not (go_ahead and TextReaderState.is_lone_line(text))
 		if hiding:
 			if go_ahead and ExamineCapture.is_prompt(AnsiText.plain(text)):
 				var cut: int = text.rfind("\n")

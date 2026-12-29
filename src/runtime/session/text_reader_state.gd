@@ -615,7 +615,11 @@ func _drop_unanswered_doc() -> void:
 	var asked_at: float = _doc_asked_at if _capturing_mode == "doc" else _list_asked_at
 	if float(clock.call()) - asked_at <= REPLY_WAIT:
 		return
-	if not _trimmed_capture_pair()[0].is_empty():
+	if _trimmed_capture_pair()[0].is_empty():
+		end_wait()
+
+func end_wait() -> void:
+	if pager_active or not _capturing_mode in ["doc", "board_list", "help_subjects"]:
 		return
 	var scope: String = _pending_scope
 	var section: String = _pending_section
@@ -699,6 +703,14 @@ func update_room_fixtures(objects: GroundItems) -> void:
 		room_fixture = next
 		room_board_changed.emit(bool(next["available"]), str(next["label"]), str(next["target"]), str(next["kind"]))
 
+static func is_lone_line(chunk: String) -> bool:
+	var lines: PackedStringArray = AnsiText.plain(chunk.replace("\r", "")).split("\n", false)
+	var said: PackedStringArray = []
+	for line: String in lines:
+		if not line.strip_edges().is_empty():
+			said.append(line)
+	return said.size() == 1 and not ExamineCapture.is_prompt(said[0]) and not bool(parse_pager_line(said[0].strip_edges()).get("active", false))
+
 func feed_terminal(text: String, go_ahead: bool = false) -> void:
 	_drop_unanswered_doc()
 	var raw_text: String = text.replace("\r", "")
@@ -709,6 +721,7 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 		raw_lines.resize(raw_lines.size() - 1)
 	var saw_pager_prompt: bool = false
 	var prompt_at: int = raw_lines.size() - 1 if go_ahead and ExamineCapture.is_prompt(AnsiText.plain(raw_text)) else -1
+	var asking: bool = go_ahead and _from_dialog and is_lone_line(raw_text)
 	for index: int in range(raw_lines.size()):
 		var raw_line: String = raw_lines[index]
 		var line: String = AnsiText.plain(raw_line)
@@ -731,10 +744,12 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 		if index == prompt_at:
 			_finish_capture_on_prompt()
 			continue
+		if asking:
+			continue
 		if _capturing_mode in ["board_list", "doc", "help_subjects"] or pager_active:
 			_capture_lines.append(line)
 			_capture_raw_lines.append(raw_line)
-	if go_ahead:
+	if go_ahead and not (asking and _capture_lines.is_empty()):
 		if _in_unread_block:
 			_flush_unread_block()
 		var can_finish_on_ga: bool = not pager_active or (not saw_pager_prompt and not _capture_lines.is_empty())

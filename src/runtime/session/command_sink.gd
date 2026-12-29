@@ -59,6 +59,8 @@ func driving() -> bool:
 	return refusal().is_empty()
 
 func send(text: String, echo_line: bool = true) -> bool:
+	if rule_held(text):
+		return false
 	var went: bool = _send(text, echo_line)
 	if went and player_sent.is_valid() and not _sending_auto and sending_rule().is_empty():
 		player_sent.call(text)
@@ -78,6 +80,14 @@ func send_dialog(text: String, echo_line: bool = true) -> bool:
 
 func sending_rule() -> String:
 	return str(rule_source.call()) if rule_source.is_valid() else ""
+
+func rule_held(text: String) -> bool:
+	var rule: String = sending_rule()
+	if rule.is_empty() or auto_refusal() != SessionGate.QUESTION:
+		return false
+	if notice.is_valid():
+		notice.call("Not sent while MUME asks its question: %s (%s)" % [one_line(text), rule], AMBER)
+	return true
 
 static func one_line(text: String) -> String:
 	return text.replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
