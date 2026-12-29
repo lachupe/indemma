@@ -10,12 +10,13 @@ verification: {"scenario": "As shipped a run leaves the height alone; a wheel tu
 topic_plan: "self"
 fast_check: "tests/travel_zoom_smoke.gd"
 deep_check: "tests/menu_smoke.gd, tests/map_smoke.gd, tests/third_person_camera_smoke.gd"
-implementers: ["Camera 726"]
 stage: "in-progress"
 branch: "feat/726-high-view-moving-camera"
 worktree: "mume3d-cam-726"
 stage_note: "Implementing FEAT.726 high-view moving camera setting, two heights, wheel grace window, and tighter near follow"
 assignment: {"session": "Camera 726", "name": "Camera 726", "machine": "archalpha", "worktree": "mume3d-cam-726", "branch": "feat/726-high-view-moving-camera", "started": "2026-12-29T09:50:55Z"}
+implementers: ["Camera 726"]
+review: {"reviewer": "indemma-reviewer-medium (e323b79e-a60d-4f3d-aa4a-e58aec8c5593)", "model": "inherit", "day": "2026-12-29", "sha": "d53518a305", "verdict": "land", "check": ["travel_zoom_smoke", "menu_smoke", "map_smoke", "body_scale_smoke", "view_modes_smoke", "first_person_smoke", "third_person_camera_smoke"], "source": "storage/small-fixes-1225/review-726-pre2.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.726 — High view: a setting for the camera on the move, with a resting height and a moving height
@@ -89,3 +90,14 @@ Blockers / unverified: the numbers are computed, nobody has felt them in the gam
 ## Request and proposal 2026-12-22
 
 The user: 'high view. Actually third person is way better in exactly handling of the moving or running camera. Somehow I am never satisfied with the height. ... It zooms out too much. Do we have a setting for that? In the global menu?' Today there is none; a run goes to size 68.6 whatever the own zoom (3.3 times from 21). Proposal, not decided: Settings > Camera & View > 'Moving camera in the high view': My two heights (default; the wheel sets the resting or the moving height, whichever is active), One height, Out a little (1.25 times), Frame the route (as today). Trial: resting 26, moving 21. Waits for the user's answer. FEAT.309 left the high view open ('ask'). Study: <storage>/topics/ux-review-1221/camera-study.md
+
+## Independent review 2026-12-29 · d53518a305 · indemma-reviewer-medium (e323b79e-a60d-4f3d-aa4a-e58aec8c5593)
+
+- reviewer: indemma-reviewer-medium (e323b79e-a60d-4f3d-aa4a-e58aec8c5593)
+- model: inherit
+- day: 2026-12-29
+- sha: d53518a305
+- verdict: land
+- check: travel_zoom_smoke, menu_smoke, map_smoke, body_scale_smoke, view_modes_smoke, first_person_smoke, third_person_camera_smoke
+- source: storage/small-fixes-1225/review-726-pre2.md
+- recorded_by: unregistered
