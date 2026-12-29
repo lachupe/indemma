@@ -15,10 +15,11 @@ topic_plan: "self"
 fast_check: "wave4_dialogs_smoke"
 deep_check: "TestQuestionLines in indemma-libs, landing gate"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "in-progress"
-branch: "fix/question-card-1651-1229"
+stage: "handed-over"
+branch: "integration/reports-client-1230@352c23dcf0"
 worktree: "mume3d-hs-cam"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-cam", "branch": "fix/question-card-1651-1229", "started": "2026-12-29T19:45:05Z"}
+stage_note: "needs indemma-libs fix/question-1651-1229@74114b8842 first"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-cam", "branch": "integration/reports-client-1230@352c23dcf0", "started": "2026-12-29T23:55:05Z"}
 ---
 
 # MAPEDIT.1651 — Oh, this quistion did NOT appear on my screen, this needs a raise and be shown as selection
