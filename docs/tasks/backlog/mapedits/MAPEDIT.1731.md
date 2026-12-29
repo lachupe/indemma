@@ -10,7 +10,7 @@ request_id: "0523240116a176b786d460ce3dfd3c15"
 requested_at: "2026-12-29T01:10:08Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
-track: "House kit track"
+track: "Hardening"
 ---
 
 # MAPEDIT.1731 — exit north is missing
