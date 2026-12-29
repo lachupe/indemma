@@ -74,18 +74,11 @@ static func warm_drawn() -> Array[Dictionary]:
 	return [{"piece": fanned}, {"piece": floor_quad}, {"piece": box},
 		{"material": Palette.faded(fan()), "on": [OpeningDarkShader.resource_path]}]
 
-static func arch_fan(base: Vector3, out: Vector3, half: float, high: float, lit_from: Vector3 = Vector3.ZERO) -> ArrayMesh:
-	var along := Vector3(-out.z, 0.0, out.x)
-	var shoulder: float = high * 0.55
-	var points := PackedVector3Array([base, base + along * half])
-	var steps: int = 12
-	for k: int in range(steps + 1):
-		var a: float = PI * float(k) / steps
-		var wander: float = 1.0 + (ValueHash.cell(int(roundf(base.x * 4.0)), int(roundf(base.z * 4.0)), 700 + k) - 0.5) * WANDER
-		points.append(base + along * cos(a) * half * wander + Vector3.UP * (shoulder + sin(a) * (high - shoulder) * wander))
-	points.append(base - along * half)
+static func arch_fan(base: Vector3, out: Vector3, half: float, high: float) -> ArrayMesh:
+	var points := PackedVector3Array([base])
+	points.append_array(arch_outline(base, out, half, high))
 	var indices := PackedInt32Array()
-	for k: int in range(1, steps + 3):
+	for k: int in range(1, points.size() - 1):
 		indices.append_array([0, k, k + 1])
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
@@ -95,11 +88,56 @@ static func arch_fan(base: Vector3, out: Vector3, half: float, high: float, lit_
 		rim.append(Color.BLACK if k == 0 else Color.WHITE)
 	arrays[Mesh.ARRAY_COLOR] = rim
 	arrays[Mesh.ARRAY_INDEX] = indices
-	if lit_from != Vector3.ZERO:
-		var normals := PackedVector3Array()
-		normals.resize(points.size())
-		normals.fill(lit_from)
-		arrays[Mesh.ARRAY_NORMAL] = normals
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+static func arch_outline(base: Vector3, out: Vector3, half: float, high: float) -> PackedVector3Array:
+	var along := Vector3(-out.z, 0.0, out.x)
+	var shoulder: float = high * 0.55
+	var points := PackedVector3Array([base + along * half])
+	var steps: int = 12
+	for k: int in range(steps + 1):
+		var a: float = PI * float(k) / steps
+		var wander: float = 1.0 + (ValueHash.cell(int(roundf(base.x * 4.0)), int(roundf(base.z * 4.0)), 700 + k) - 0.5) * WANDER
+		points.append(base + along * cos(a) * half * wander + Vector3.UP * (shoulder + sin(a) * (high - shoulder) * wander))
+	points.append(base - along * half)
+	return points
+
+const FADE_INSET: Array[float] = [1.0, 0.82, 0.62, 0.4]
+const FADE_LIGHT: Array[float] = [0.75, 0.45, 0.18, 0.05]
+const FADE_END: float = 0.03
+
+static func fading_arch(base: Vector3, out: Vector3, half: float, high: float) -> ArrayMesh:
+	var outline := arch_outline(base, out, half, high)
+	outline.append(base)
+	var middle: Vector3 = base + Vector3.UP * high * 0.4
+	var count: int = outline.size()
+	var points := PackedVector3Array()
+	var colours := PackedColorArray()
+	for ring: int in range(FADE_INSET.size()):
+		for point: Vector3 in outline:
+			points.append(middle.lerp(point, FADE_INSET[ring]))
+			colours.append(Color(FADE_LIGHT[ring], FADE_LIGHT[ring], FADE_LIGHT[ring]))
+	points.append(middle)
+	colours.append(Color(FADE_END, FADE_END, FADE_END))
+	var indices := PackedInt32Array()
+	var last: int = FADE_INSET.size() - 1
+	for k: int in range(count):
+		var next: int = (k + 1) % count
+		for ring: int in range(last):
+			var inner: int = (ring + 1) * count
+			indices.append_array([inner + k, ring * count + k, ring * count + next, inner + k, ring * count + next, inner + next])
+		indices.append_array([points.size() - 1, last * count + k, last * count + next])
+	var normals := PackedVector3Array()
+	normals.resize(points.size())
+	normals.fill(out)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colours
+	arrays[Mesh.ARRAY_INDEX] = indices
 	var mesh := ArrayMesh.new()
 	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh

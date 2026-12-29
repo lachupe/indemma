@@ -220,25 +220,7 @@ func abutment_opening_rule() -> void:
 		check(is_equal_approx(front, BridgeAbutment.DEPTH) and absf(dark.position.z) < 0.1,
 			"The dark stands on the face, never out in the water, mouth_front behind it to the side line: %s, %.2f" % [dark, front])
 		check(dark.position.y < 0.0, "The dark goes under the water: %s" % dark)
-		var drawn := darks[0].material_override as ShaderMaterial
-		check(drawn != null and drawn.get_shader_parameter("shape") == OpeningDark.PASSAGE, "The open way is the short passage fading into shadow (FIX.1985)")
-		if drawn != null and drawn.get_shader_parameter("gate") != null:
-			var gate: Vector4 = drawn.get_shader_parameter("gate")
-			var spring: float = gate.y - gate.x
-			var outside: Array[Vector3] = []
-			for point: Vector3 in darks[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
-				var high: float = point.y - gate.z
-				if absf(point.x) > gate.x + 0.001 or high < -0.001 or (high > spring and Vector2(point.x, high - spring).length() > gate.x + 0.001):
-					outside.append(point)
-			check(outside.is_empty(), "The passage fills the whole outline, no flat black round it: %s" % [outside])
-			var normals: Variant = darks[0].mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
-			var lit_out: bool = normals != null and not (normals as PackedVector3Array).is_empty()
-			if lit_out:
-				for normal: Vector3 in normals as PackedVector3Array:
-					lit_out = lit_out and normal.dot(Vector3.UP) > 0.99
-			check(lit_out, "The passage is lit from above as its floor, alike whichever way the opening faces (FIX.2346): %s" % [normals])
-			var far_end: Variant = drawn.get_shader_parameter("far_end")
-			check(far_end != null and float(far_end) > 0.0, "The passage's far end keeps some of the rock's colour, never pure black in shade (FIX.2346): %s" % [far_end])
+		passage_is_the_rings_stone(darks[0])
 	check(icon.has_meta(CaveMouth.WATER) and icon.has_meta(CaveMouth.KNOB) and labelled(icon, BankMouth.LEDGE).is_empty() \
 		and labelled(icon, "Knob").is_empty(), "The abutment's opening is stood at the water (knob_on_land()) and draws no rock at the waterline")
 	icon.free()
@@ -249,6 +231,51 @@ func abutment_opening_rule() -> void:
 	var hole: AABB = wide.transform * wide.mesh.get_aabb()
 	check(absf(hole.size.x - 8.0) < 0.9 and absf(hole.end.y - 4.4) < 0.5, "A river's opening is as wide and high as its way is cut: %s" % hole)
 	river.free()
+
+func passage_is_the_rings_stone(dark: MeshInstance3D) -> void:
+	var bridge: Node3D = BridgeModel.make(BridgeModel.HIGH)
+	var ring := (bridge.get_node(BridgeAbutment.NODE_NAME) as MeshInstance3D).material_override as ShaderMaterial
+	var drawn := dark.material_override as ShaderMaterial
+	var same: bool = drawn != null and drawn.shader == ring.shader
+	if same:
+		for field: String in ["albedo_height", "layer", "metres", "tint"]:
+			same = same and drawn.get_shader_parameter(field) == ring.get_shader_parameter(field)
+	check(same, "The passage is drawn with the stone and light of the bridge's abutment round it (FIX.2346)")
+	bridge.free()
+	var arrays: Array = dark.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: Variant = arrays[Mesh.ARRAY_NORMAL]
+	var colours: Variant = arrays[Mesh.ARRAY_COLOR]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	if normals == null or colours == null:
+		check(false, "The passage gives its material normals and a fade (FIX.2346)")
+		return
+	var out_of_face: bool = true
+	for normal: Vector3 in normals as PackedVector3Array:
+		out_of_face = out_of_face and normal.dot(Vector3.FORWARD) > 0.99
+	check(out_of_face, "The passage is lit as the face it is cut in, by the sun and the sky alike (FIX.2346)")
+	var box: AABB = dark.mesh.get_aabb()
+	var middle := Vector3(box.get_center().x, box.position.y + box.size.y * 0.4, box.get_center().z)
+	var front: Array[float] = []
+	var deepest: float = 1.0
+	var nearest: float = INF
+	for k: int in points.size():
+		var share: float = (colours as PackedColorArray)[k].r
+		if absf(points[k].x - box.position.x) < 0.001 or absf(points[k].x - box.end.x) < 0.001 or absf(points[k].y - box.end.y) < 0.001:
+			front.append(share)
+		if points[k].distance_to(middle) < nearest:
+			nearest = points[k].distance_to(middle)
+			deepest = share
+	check(not front.is_empty() and front.min() >= 0.5 and front.max() < 1.0,
+		"The front of the passage reads as its stone, never black and never lighter than the rock round it (FIX.2346): %s" % [front])
+	check(not front.is_empty() and deepest > 0.0 and deepest < 0.25 * float(front.min()),
+		"The open way is the short passage fading into shadow (FIX.1985): %.2f behind %s" % [deepest, front])
+	var turned: int = 0
+	for k: int in range(0, indices.size(), 3):
+		var a: Vector3 = points[indices[k]]
+		if (points[indices[k + 1]] - a).cross(points[indices[k + 2]] - a).dot(Vector3.FORWARD) > 0.0:
+			turned += 1
+	check(turned == 0, "Every face of the passage is turned to who looks into it: %d turned away" % turned)
 
 func bridge_leaves_the_way_open() -> void:
 	var sill: float = -Grid.LEVEL_HEIGHT
