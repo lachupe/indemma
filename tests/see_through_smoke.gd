@@ -40,8 +40,7 @@ func drawn(anchor: String) -> MapRoof:
 
 
 func cut(piece: MeshInstance3D) -> bool:
-	var told: Variant = piece.get_instance_shader_parameter("house_cutaway")
-	return told == true or piece.material_override != piece.get_meta("opaque_material")
+	return piece.material_override != piece.get_meta("opaque_material")
 
 
 func look(at: Vector3, aside: float) -> void:
@@ -59,7 +58,7 @@ func opacity(piece: MeshInstance3D) -> float:
 	var shaded := piece.material_override as ShaderMaterial
 	if shaded == null:
 		return 1.0
-	var told: Variant = piece.get_instance_shader_parameter("house_cutaway")
+	var told: Variant = shaded.get_shader_parameter("house_cutaway")
 	if shaded.shader == HouseScans.RELIEF_SHADER and told == true:
 		return SightCone.House.FAINT
 	var given: Variant = shaded.get_shader_parameter("opacity")
@@ -337,7 +336,7 @@ func rails() -> void:
 	var drawn_rails := deck.find_children("*", "MultiMeshInstance3D", true, false)
 	check(not drawn_rails.is_empty(), "The deck has rails")
 	for node: Node in drawn_rails:
-		var told: Variant = (node as MultiMeshInstance3D).get_instance_shader_parameter("house_cutaway")
+		var told: Variant = ((node as MultiMeshInstance3D).material_override as ShaderMaterial).get_shader_parameter("house_cutaway")
 		check(told == true, "A rail between camera and figure fades: %s" % node.name)
 	deck.free()
 
