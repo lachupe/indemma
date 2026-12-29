@@ -14,11 +14,12 @@ verification: {"visual": "From 120219 the shut gate stands in its arch with the 
 topic_plan: "self"
 fast_check: "gate_unknown_beyond_smoke"
 deep_check: "landing gate of the joined client branch"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/bree-gate-client-1768-1229"
 worktree: "mume3d-hs-walls"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-walls", "branch": "fix/bree-gate-client-1768-1229", "started": "2026-12-29T23:26:18Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "2222124ed5ea", "verdict": "land", "check": ["gate_unknown_beyond_smoke"], "remaining": "none", "source": "<storage>/tmp/hardening/review-1768b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1768 — Where is the gate?
@@ -137,3 +138,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1768.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-30 · 2222124ed5ea · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-30
+- sha: 2222124ed5ea
+- verdict: land
+- check: gate_unknown_beyond_smoke
+- remaining: none
+- source: <storage>/tmp/hardening/review-1768b.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
