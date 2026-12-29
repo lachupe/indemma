@@ -161,23 +161,53 @@ func late_kit_house() -> void:
 	check(ModelMeshes.under(bare).size() > 1, "A house drawn from a plan waits for its walls and roof, not for its door alone")
 	early.append(bare)
 	reader.done = true
-	for i: int in 10000:
-		if KitLoad.in_flight() == 0:
-			break
-		KitLoad.poll()
+	var built: Array[Node3D] = []
 	for space: String in spaces:
-		var icon := PortalIcon.new()
-		check(HouseKitCrown.build_portal(icon, space) and ModelMeshes.under(icon).is_empty() and not icon.pieces.is_empty(),
-			"Once the parts are in the kit house stands whole: " + space)
-		icon.free()
-	var whole := named_roof(catalogue, plan)
-	check(ModelMeshes.under(whole).is_empty() and whole.pieces.size() > bare.pieces.size(), "So does the house drawn from a plan")
-	whole.free()
+		built.append(renewed_until_whole(kit_front.bind(space)))
+	built.append(renewed_until_whole(named_roof.bind(catalogue, plan)))
 	for node: Node3D in early:
 		node.free()
 	KitLoad.settle(false)
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
+	for i: int in built.size():
+		var name_of: String = spaces[i] if i < spaces.size() else plan
+		check(built[i] != null, "Renewed as its files arrive, the house ends with nothing to wait for: " + name_of)
+		if built[i] == null:
+			continue
+		var at_once: Node3D = kit_front(spaces[i]) if i < spaces.size() else named_roof(catalogue, plan)
+		check(MapProps.extent_of(built[i]).is_equal_approx(MapProps.extent_of(at_once)) and drawn_pieces(built[i]) == drawn_pieces(at_once),
+			"And it is the house built with every part in from the start: " + name_of)
+		at_once.free()
+		built[i].free()
+
+
+func kit_front(space: String) -> PortalIcon:
+	var icon := PortalIcon.new()
+	HouseKitCrown.build_portal(icon, space)
+	return icon
+
+
+func drawn_pieces(node: Node3D) -> int:
+	return node.find_children("*", "GeometryInstance3D", true, false).size()
+
+
+func renewed_until_whole(build: Callable) -> Node3D:
+	for turn: int in 8:
+		var node: Node3D = build.call()
+		var waits := ModelMeshes.under(node)
+		if waits.is_empty():
+			return node
+		node.free()
+		var arrived: Array[bool] = []
+		KitLoad.when_in(waits, func() -> void: arrived.append(true))
+		for i: int in 10000:
+			if not arrived.is_empty():
+				break
+			KitLoad.poll()
+		if arrived.is_empty():
+			return null
+	return null
 
 
 func late_house() -> void:
