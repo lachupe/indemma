@@ -401,6 +401,7 @@ func on_package(package: String, payload: Variant) -> void:
 			build_sorts()
 		Protocol.MMAPPER_ACCOUNT_CHARS:
 			chars = fields
+			HudStyle.pending(refresh_account, false)
 			build_rows()
 			if _awaiting_create:
 				if paging() and not answer_pager("q", true):
@@ -454,6 +455,7 @@ func _enter_play() -> void:
 	notice.visible = false
 	hide_info()
 	clear_waiting()
+	HudStyle.pending(refresh_account, false)
 
 func forget() -> void:
 	game = ""
@@ -474,6 +476,7 @@ func forget() -> void:
 	notice.visible = false
 	hide_info()
 	build_sorts()
+	HudStyle.pending(refresh_account, false)
 	build_rows()
 	update_visible()
 
@@ -613,7 +616,6 @@ func build_rows() -> void:
 	row_panels.clear()
 	more_button.disabled = false
 	stop_button.disabled = false
-	HudStyle.pending(refresh_account, false)
 	viewing_line.text = viewing_words()
 	var account: String = str(chars.get("account", ""))
 	account_label.text = "· %s" % account if not account.is_empty() else ""
@@ -660,7 +662,8 @@ func shown_entries() -> Array[Dictionary]:
 	return roster.filtered(all_entries())
 
 static func rent_cell(entry: Dictionary) -> String:
-	var word: String = str(entry.get("rent", "")).strip_edges()
+	var raw: Variant = entry.get("rent")
+	var word: String = str(raw).strip_edges() if raw != null else ""
 	return short_age(word) if not word.is_empty() else "—"
 
 func cells_of(entry: Dictionary) -> Array[String]:
@@ -671,7 +674,7 @@ func column_widths() -> Array[float]:
 	var font: Font = get_theme_font(&"font", &"Label")
 	var widths: Array[float] = [0.0]
 	for at: int in range(1, COLUMN_TITLES.size()):
-		var widest: float = text_width(font, COLUMN_TITLES[at] + " ▾", HudStyle.WINDOW_META_SIZE)
+		var widest: float = text_width(font, COLUMN_TITLES[at], HudStyle.WINDOW_META_SIZE)
 		for entry: Dictionary in shown_entries():
 			widest = maxf(widest, text_width(font, cells_of(entry)[at], HudStyle.WINDOW_CONTROL_SIZE))
 		widths.append(ceilf(widest))

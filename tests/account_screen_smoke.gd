@@ -214,11 +214,14 @@ func run() -> void:
 	var gjurza_row: ListRow = (screen.get("row_panels") as Dictionary)["Gjurza"]
 	var status_col: int = AccountScreenScript.COLUMN_TITLES.size() - 1
 	check((screen.get("list_head") as ListRow.Head).columns.any(func(col: Dictionary) -> bool: return str(col.get("title", "")) == "Rent")
+		and (screen.get("list_head") as ListRow.Head).columns[4].get("align") == HORIZONTAL_ALIGNMENT_RIGHT
+		and AccountScreenScript.rent_cell({}) == "—"
+		and AccountScreenScript.rent_cell({"rent": null}) == "—"
 		and (gjurza_row.cells()[4] as Label).text == "9 mo"
 		and (gjurza_row.cells()[status_col] as Label).text == "● in the game"
 		and (gjurza_row.cells()[status_col] as Label).get_theme_color("font_color") == HudStyle.ink(gjurza_row, AccountScreenScript.PLAYING)
 		and (gjurza_row.cells()[4] as Label).get_theme_color("font_color") != HudStyle.ink(gjurza_row, AccountScreenScript.PLAYING),
-		"Rent has its own column and Status keeps the tint on the last column")
+		"Rent has its own right-aligned column, handles blank/null rent, and Status keeps the tint on the last column")
 	var order: Array = (screen.get("row_panels") as Dictionary).keys()
 	check(order == ["Porien", "Azazello", "Gjurza"] and ((screen.get("row_panels") as Dictionary)["Azazello"] as ListRow).state != &"text_dim",
 		"MUME's order kept, its \"retired\" neither sorted last nor dimmed (a rent state, 2026-12-03): %s" % [order])
@@ -350,8 +353,9 @@ func run() -> void:
 	check(not screen.visible, "it hides when the character is in the game")
 	state("menu")
 	await settle()
-	check(screen.visible and rows.get_child_count() == 3 and sent_count("list") == 2,
-		"back at the menu it keeps the rows visible and asks MUME for a fresh `list`: %s" % [link.sent])
+	var refresh_button: Button = screen.get("refresh_account")
+	check(screen.visible and rows.get_child_count() == 3 and sent_count("list") == 2 and refresh_button.disabled,
+		"back at the menu it keeps the rows visible, asks MUME for a fresh `list`, and keeps refresh pending: %s" % [link.sent])
 	var updated: Dictionary = {"account": "dmitry", "chars": [
 		{"name": "Porien", "lvl": "Mc", "logon": "8 days", "playing": false, "area": "Valinor", "rent": "free", "delete": "never"},
 		{"name": "Azazello", "race": "orc", "lvl": "100", "level": 100, "logon": "1 days", "playing": false, "area": "DolGldr",
@@ -361,6 +365,7 @@ func run() -> void:
 	]}
 	link.feed([["MMapper.Account.Chars", updated]])
 	await settle()
+	check(not refresh_button.disabled, "refresh pending clears when Account.Chars arrives")
 	var az_row: ListRow = (screen.get("row_panels") as Dictionary)["Azazello"]
 	screen.call("select", "Azazello")
 	var az_details: String = str(screen.call("details_text"))
@@ -399,6 +404,20 @@ func run() -> void:
 	await settle()
 	check(screen.visible and sent_count("list") == 5,
 		"returning to rented after Char.Name play asks for a fresh `list`: %s" % [link.sent])
+	var paged: Dictionary = updated.duplicate()
+	paged["more"] = true
+	paged["percent"] = 50
+	link.feed([["MMapper.Account.Chars", paged]])
+	await settle()
+	check(bool(screen.call("paging")), "paged Account.Chars sets paging state")
+	state("void")
+	await settle()
+	check(not screen.visible and not bool(screen.call("paging")) and not refresh_button.disabled,
+		"void state hides the screen, clears paging, and clears pending refresh")
+	state("rented")
+	await settle()
+	check(screen.visible and sent_count("list") == 6 and not (screen.get("more_row") as Control).visible and refresh_button.disabled,
+		"returning to rented after void asks for a fresh `list`, keeps more_row hidden, and marks refresh pending: %s" % [link.sent])
 	state("playing")
 	await settle()
 	check(not screen.visible, "a character playing again hides it: %s" % screen.game)
@@ -411,6 +430,20 @@ func run() -> void:
 	await settle()
 	state("menu")
 	await settle()
-	check(sent_count("list") == 6,
+	check(sent_count("list") == 7,
 		"replayed Account.Chars before the menu does not block asking MUME for a fresh `list`: %s" % [link.sent])
+
+	screen.call("forget")
+	var orig_may_send: Callable = screen.get("may_send")
+	screen.set("may_send", func() -> bool: return false)
+	screen.call("set_held", true)
+	state("menu")
+	await settle()
+	check(not screen.visible and sent_count("list") == 7,
+		"held menu with may_send false stays hidden and does not send `list`: %s" % [link.sent])
+	screen.set("may_send", orig_may_send)
+	screen.call("set_held", false)
+	await settle()
+	check(screen.visible and sent_count("list") == 8 and refresh_button.disabled,
+		"releasing hold sends `list` once and marks refresh pending: %s" % [link.sent])
 	end_test(0)
