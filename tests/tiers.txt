@@ -995,3 +995,4 @@ heap_door_smoke map timeout=900
 auto_transcript_smoke fast
 painted_hall_outside_smoke fast
 pocket_leaf_smoke map timeout=900
+quiet_room_smoke fast
