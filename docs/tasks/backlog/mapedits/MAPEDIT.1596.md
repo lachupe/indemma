@@ -10,11 +10,12 @@ verification: {"visual": "Check every long Rivendell side street for continuity,
 topic_plan: "self"
 fast_check: "arrival_spots_smoke"
 deep_check: "Inspect both approaches after bake"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-lanefronts-29"
 worktree: "mume3d-rv-lanefronts-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-lanefronts-29", "branch": "fix/rv-lanefronts-29", "started": "2026-12-29T08:35:03Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["way_placement_smoke"], "remaining": "Check long lanes, private houses, Naron roof and garden stop after integrated roof refresh and bake.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # MAPEDIT.1596 — Seat Rivendell lane frontages and side entrances on long rooms
@@ -48,3 +49,15 @@ House kit work from chat. Intake remains with Hardening. See storage/topics/rv-o
 ## Handoff / resume
 
 Initial implementation on fix/rv-lanefronts-29.
+
+## Independent review 2026-12-29 · b8874723946f · fallsfirst and fallshigh
+
+- reviewer: fallsfirst and fallshigh
+- model: Codex
+- day: 2026-12-29
+- sha: b8874723946f
+- verdict: land
+- check: way_placement_smoke
+- remaining: Check long lanes, private houses, Naron roof and garden stop after integrated roof refresh and bake.
+- source: storage/topics/rv-outdoor-28/fallshigh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
