@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 verification: {"measurement": "place_walls_census --stretches reports 0 double positions, or each one left is named with its reason"}
 topic_plan: "self"
 fast_check: "tests.test_side_stretches"
 deep_check: "place_walls_census --stretches and --miniatures on the baked world, pictures of the rooms"
 requests: ["MAPEDIT.1319"]
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "mapedit/last-1229"
+worktree: "mume3d-last-mapedits-1229"
+stage_note: "measure again after the bake of 2026-12-29"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229", "started": "2026-12-29T14:50:10Z"}
 ---
 
 # FIX.2333 — The last doubled walls after FIX.793: six places and the Hobbiton overlap
