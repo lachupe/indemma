@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 track: "UX & UI track"
-verification: {"test": "Windows opened on top of each other now step aside so each title stays visible"}
+verification: {"scenario": "Windows opened on top of each other now step aside so each title stays visible"}
 topic_plan: "self"
 fast_check: "window_place_popup_smoke"
 deep_check: "none"
