@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Fornost reshaping"
 verification: {"visual": "Follow moving water north and east to grate"}
 topic_plan: "self"
 fast_check: "cave_stream_smoke"
 deep_check: "Sample actual course, corners, room joins and climb clearance"
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "in-progress"
+branch: "fix/fornost-stream-29"
+worktree: "mume3d-fornost-stream"
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-stream", "branch": "fix/fornost-stream-29", "started": "2026-12-29T08:50:43Z"}
 ---
 
 # FIX.2269 — Fornost — carry moving water through the two dry tunnels to the grate
