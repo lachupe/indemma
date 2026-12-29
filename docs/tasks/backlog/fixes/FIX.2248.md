@@ -52,3 +52,7 @@ Blockers / unverified: <explicit, or none>
 ## Request and evidence
 
 Request: the user, 2026-12-29: "towers, old layout ... unfinished readings ... Old layout still being in use"; reports that night at 5046 ("just some hanging floors, there is no building around") and 17860. Measured counts, cause and split: storage/topics/old-kits-1229/PLAN.md (census.py, visible.py, OLD-KITS.tsv).
+
+## Note 2026-12-29
+
+I take the duplicate tower boxes reported by Arch alongside 5046 and 17860. Check 17858/17860, 1494/114537, 11454/11466, 117448/117452, 11491/11586. Preserve each floor's exposed architecture and openings while eliminating duplicate geometry.
