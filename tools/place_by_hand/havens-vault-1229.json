@@ -1,0 +1,20 @@
+{
+	"name": "havens-vault-1229",
+	"who": "House Kit Grey Havens, 2026-12-29, MAPEDIT.1581 follow-up",
+	"rooms": [
+		{
+			"room": "map:17870",
+			"frame": "space:a-large-foyer-2",
+			"fields": {
+				"wall_kit": "havens_house",
+				"wall_kits_by_side": {
+					"north": "havens_wall",
+					"east": "havens_wall",
+					"south": "havens_wall",
+					"west": "havens_wall"
+				}
+			},
+			"evidence": "MAPEDIT.1581 follow-up, Grey Havens, 2026-12-29. The user asked “Have you eradicated he old wall kit?” A Vaulted Chamber of Stone has “rough and irregular stone walls” and only an upward stair to the foyer. Keep the tower’s Havens house kit for the building vote. Use solid Havens stone bays on all four sides of this windowless underground chamber so the foyer and observatory keep their windows. Undo: drop this line (spec havens-vault-1229)."
+		}
+	]
+}

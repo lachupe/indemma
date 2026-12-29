@@ -292,9 +292,10 @@ def _battlement(side: str, runs: list[tuple[float, float]], depth: float, height
         key = f"battlement/{side}/" + (f"{n}/" if n else "")
         out.append(_edge_box(key + "parapet", "parapet", (lo + hi) / 2, hi - lo, height, low, z))
         if side == "south":
-            merlon, crenel = float(P.MERLON), float(P.CRENEL)
-            count = max(1, int((hi - lo + crenel) // (merlon + crenel)))
-            gap = (hi - lo - count * merlon) / (count + 1)
+            span = hi - lo
+            merlon, crenel = min(float(P.MERLON), span), float(P.CRENEL)
+            count = max(1, int((span + crenel) // (merlon + crenel)))
+            gap = (span - count * merlon) / (count + 1)
             out += [_edge_box(f"{key}merlon-{i}", "merlon", lo + gap + i * (merlon + gap) + merlon / 2, merlon, height + low, float(P.MERLON_HIGH), z)
                     for i in range(count)]
     return out
@@ -923,10 +924,11 @@ def build_fornost_crowns() -> dict:
             anchor = comp[0]
             if anchor in FORNOST_SKIP:
                 continue
-            cells = _roof_cells(comp, frooms) if _whole_cells(comp, frooms) is not None else _component_cells(comp, rooms)
+            whole = _whole_cells(comp, frooms)
+            cells = _roof_cells(comp, frooms) if whole is not None else _component_cells(comp, rooms)
             if not cells:
                 continue
-            anchor_cell = _room_cell(frooms[anchor]) if anchor in frooms else cells[0]
+            anchor_cell = _room_cell(frooms[anchor]) if whole is not None and anchor in frooms else cells[0]
             door_side, door_cell = _open_door(comp, rooms, frooms)
             fix, _axz, stone_tone, shutter_tone = _fornost_spec(anchor, _stable_key(anchor, rooms), cells, door_side, door_cell=door_cell)
             axz = _anchor_at(cells, anchor_cell)

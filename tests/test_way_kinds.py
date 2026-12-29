@@ -35,6 +35,18 @@ class WayKinds(unittest.TestCase):
         got = kinds.way_of(w, "1", "up")
         self.assertEqual((got["kind"], got["origin"], got["material"], got["side"], got["side_room"]), ("ladder", "words", "wood", "north", "1"))
 
+    def test_a_vine_climbed_by_the_player_is_the_material_at_both_ends(self):
+        for text in ("You could climb the thick green vine to the roof.", "A vine grows up the stone wall and it may be possible to climb it."):
+            w = world(pair("A Street", "A Roof", "CITY", "CITY", low_text=text))
+            for rid, direction in (("1", "up"), ("2", "down")):
+                got = kinds.way_of(w, rid, direction)
+                self.assertEqual((got["kind"], got["material"]), ("climb", "vine"))
+
+    def test_vines_climbing_a_wall_do_not_replace_the_climb(self):
+        for text in ("Vines climb the stone wall.", "Climbing vines cover the stone wall."):
+            w = world(pair("A Street", "A Roof", "CITY", "CITY", low_text=text))
+            self.assertEqual(kinds.way_of(w, "1", "up")["material"], "stone")
+
     def test_the_far_room_speaks_for_the_way(self):
         w = world(pair("A Yard", "A Loft", "CITY", "INDOORS", high_text="Narrow stone stairs lead down to the yard."))
         got = kinds.way_of(w, "1", "up")

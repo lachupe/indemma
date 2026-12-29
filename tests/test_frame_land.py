@@ -995,8 +995,7 @@ class FrontWaterShore(unittest.TestCase):
 
 
 class CoastFile(unittest.TestCase):
-    """frame_coast.read(): the hand's file is refused where a statement is broken, and every space it states a coast for is a space with a
-    gulf."""
+    """frame_coast.read(): a coast has a gulf or an inland stream. Broken statements are refused."""
 
     def read(self, coast, reason="r"):
         with tempfile.TemporaryDirectory() as folder:
@@ -1009,9 +1008,37 @@ class CoastFile(unittest.TestCase):
         self.assertEqual(out["gulf"], [[0.5, 0.5, 1], [1.5, 0.5, 1]])
         self.assertEqual(out["streams"][0]["under"], [[3.5, 4.5]])
 
+    def test_an_inland_stream_crosses_the_deck_between_dry_approaches(self):
+        stream = {"line": [[-2, 0.6, 0.18], [-0.5, 0.36, 0.16], [0, 0, 0.21], [2, -0.3, 0.18]],
+                  "level": -0.75, "current": "east", "under": [[0, 0]], "reason": "A river under the wooden bridge."}
+        rows = {"path": row(-5, 0.3125, 0, w=5, h=0.375), "bridge": row(0, 0, 0), "gate": row(0, 1, 0)}
+        table = {"frames": {"f": {"rooms": rows}}}
+        coasts = self.read({"streams": [stream]})
+        lands = fl.make_all(table, coasts=coasts)
+        land = fl.decode(fl.encode(lands))[1]["f"]
+        self.assertEqual([body["kind"] for body in land.bodies], ["river"])
+        x, y = np.meshgrid(*game_axes(land))
+        wet = land.water == land.bodies[0]["id"]
+        centre = (x > 0) & (x < 1 / fl.PER) & (y < 0) & (y > -1 / fl.PER)
+        self.assertTrue((wet & centre).any())
+        np.testing.assert_array_equal(fc.flood(centre, wet), wet)
+        for beyond in (x < -0.5, x > 0.5):
+            self.assertTrue((wet & beyond & (land.kind == fl.WATER)).any())
+        self.assertTrue((land.height[wet] < stream["level"]).all())
+        bridge = mask(land, rows["bridge"])
+        self.assertTrue((land.kind[bridge] == fl.ROOM).all())
+        self.assertFalse(wet[bridge & (x < -0.5 + 1 / fl.PER) & (abs(y) < 1 / fl.PER)].any())
+        self.assertFalse(wet[bridge & (y > 0.5 - 1 / fl.PER) & (abs(x) < 1 / fl.PER)].any())
+        for name in ("path", "gate"):
+            approach = mask(land, rows[name])
+            self.assertFalse(wet[approach].any())
+            self.assertTrue((land.height[approach] == top(rows[name])).all())
+
     def test_broken_statements_are_refused(self):
         gulf = [[0, 0, 1], [1, 0, 1]]
-        for coast in ({"gulf": gulf[:1]}, {"keeps": []},
+        streams = [{"line": gulf, "reason": "r"}]
+        for coast in ({"gulf": gulf[:1]}, {"keeps": []}, {"streams": []}, {"streams": streams, "gulf": []},
+                      {"streams": streams, "cliffs": [{"line": gulf, "reason": "r"}]}, {"streams": [{"line": gulf[:1], "reason": "r"}]},
                       {"gulf": gulf, "keeps": [{"line": gulf}]}, {"gulf": gulf, "rocks": [{"line": gulf[:1], "top": 0, "reason": "r"}]}):
             with self.subTest(coast=coast), self.assertRaises(ValueError):
                 self.read(coast)

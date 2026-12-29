@@ -326,7 +326,7 @@ def patches(place, storey, grown=(), main=None, which=None):
     for some in wanted(place, storey, main) if which is None else which:
         f, box, far, sharp = field_with(place, some, main if main is not None else StoreyField(place, storey))
         f.aprons = grown
-        whole = mesh.open_voids(mesh.build(f), place.open_over(storey))
+        whole = mesh.open_voids(mesh.build(f), f)
         if main is not None and "floor" in whole:
             whole["floor"] = meet_floor(whole["floor"], f, main, box, far)
         parts = crop(ways.opened(whole, f.place, storey), box, sharp)

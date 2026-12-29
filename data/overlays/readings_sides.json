@@ -4,7 +4,7 @@
   "Only the kinds the client draws today: rock (cliffs, rock, slopes), hedge (hedges, thorns, woods, fences), stone (built walls only). No side with a way through it. A quoted rock or cliff closes its side wherever it is; the land follows the closed side (bake/land/landform_field.py). Each room's `note` is its provenance.",
   "Sea edges (FIX.69(a)): `side_kinds` sea_edge with `boundaries` none, a land room's side onto open water from the reading's water beside it, the room's words of the sea on that side, or a waterfront's water side.",
   "Finer kinds (Y.10): `side_kinds` cliff, crag, scree, ruin_wall, thorns, wood_edge, brush, fence, bank beside the coarse `boundaries` kind of the same side (cliff/crag/scree rock, ruin_wall stone, the rest hedge), with `height` low or high and `along` (a part of the side) only where the words say so; a cliff where the words say cliff, a crag word a cliff too; a bank (a soft earthen rise, no rock, no drop) where they say slope or bank. A door in open country its name or words call a gate, wicket or fence: `side_kinds` fence or hedge with `gate` true and `boundaries` hedge, on both rooms of the door.",
-  "Sides per kind: hedge 1273, rock 2296, sea_edge 86, stone 100.",
+  "Sides per kind: hedge 1273, rock 2296, sea_edge 84, stone 100.",
   "Finer kinds: cliff 1873, wood_edge 450, thorns 391, scree 132, bank 76, brush 75, fence 66, fence with a gate 59, ruin_wall 5, hedge with a gate 2."
  ],
  "areas": {},
@@ -25002,23 +25002,6 @@
      "evidence": "rubble (stated) \"a tall mound of rocks and\"",
      "height": "high",
      "kind": "scree"
-    }
-   }
-  },
-  "mume:525943": {
-   "boundaries": {
-    "north": "none",
-    "south": "none"
-   },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north sea edge | south sea edge",
-   "side_kinds": {
-    "north": {
-     "evidence": "waterfront: dock water side (readings_place.json)",
-     "kind": "sea_edge"
-    },
-    "south": {
-     "evidence": "waterfront: dock water side (readings_place.json)",
-     "kind": "sea_edge"
     }
    }
   },

@@ -239,6 +239,7 @@ func run() -> void:
 	check_clear(src)
 	check_grass(noise)
 	check_meadow(noise)
+	check_tall_grass(noise)
 	check_wheat(noise)
 	check_water_edge_reeds()
 	check_bare_beds()
@@ -844,6 +845,24 @@ func check_meadow(noise: Image) -> void:
 		"growing wheat ignores unmarked corridors and absent paint")
 	check(not CoverSettle.wheat_path_open(p_way, WEST, NORTH, marked, Vector2i.ZERO, null, wheat_foot),
 		"growing wheat keeps off a marked road's centre")
+
+func check_tall_grass(noise: Image) -> void:
+	var cover := Image.create(3 * CoverCodecs.TEXELS_PER_CELL, 3, false, Image.FORMAT_RGBA8)
+	for x: int in range(3):
+		for y: int in range(3):
+			put(cover, Vector2i(x, y), base("tall_grass", "tall_grass", 1.0, "growing", 0, 0))
+	var rows: Array = CoverPlan.plan_grass_cell(source(cover, noise, "tall_grass"), Vector2i(1, 1), CoverPlan.DETAIL["normal"], DistanceDial.numbers())
+	var counts: Dictionary[String, int] = {"fine_grass": 0, "fine_tall": 0}
+	var sums: Dictionary[String, float] = {"fine_grass": 0.0, "fine_tall": 0.0}
+	for row: Array in rows:
+		if counts.has(row[0]):
+			counts[row[0]] += 1
+			sums[row[0]] += float(row[3])
+	check(counts["fine_grass"] > 40 and counts["fine_tall"] > 40,
+		"overgrown ground grows short grass and tall grass (%d and %d)" % [counts["fine_grass"], counts["fine_tall"]])
+	var short: float = sums["fine_grass"] / maxi(counts["fine_grass"], 1)
+	var tall: float = sums["fine_tall"] / maxi(counts["fine_tall"], 1)
+	check(tall > short * 2.2, "on overgrown ground the tall grass stands clearly above the short (%.2f against %.2f)" % [tall, short])
 
 func check_wheat(noise: Image) -> void:
 	var cover := Image.create(4 * CoverCodecs.TEXELS_PER_CELL, 2, false, Image.FORMAT_RGBA8)

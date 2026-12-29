@@ -60,6 +60,34 @@ class TharbadDetailsTest(unittest.TestCase):
                 boxes.extend(rivendell_landmarks.exact_item_world_aabbs(item, size, self.bounds, self.rules_kinds, self.imported))
         return boxes
 
+    def test_buried_boards_clear_the_floor_and_leave_a_path_to_the_side(self) -> None:
+        plank = "town_sewer_landing"
+        path = ROOT / self.imported[plank]["path"].removeprefix("res://")
+        self.bounds[plank] = part_mesh.bounds(part_mesh.read(path))
+        key = "mume:1395213"
+        self.assertIn("bridge", self.readings[key]["suppress"])
+        self.assertNotIn(key, _load("data/props/bridges.json")["rooms"])
+        boxes = self._world_boxes(key, [1.0, 2.0])
+        boards = sorted(((lo, hi) for name, lo, hi in boxes if name == plank), key=lambda box: box[0][2])
+        self.assertTrue(boards)
+        self.assertLessEqual(boards[0][0][2], -15.5)
+        self.assertGreaterEqual(boards[-1][1][2], 15.5)
+        end = -16.0
+        for lo, hi in boards:
+            self.assertTrue(lo[0] < -1.5 < 1.5 < hi[0])
+            self.assertTrue(lo[1] < 0 < hi[1] < 0.03)
+            self.assertTrue(0 <= lo[2] - end < 0.5)
+            end = hi[2]
+        self.assertLessEqual(end, 16.0)
+        right = max(hi[0] for _, hi in boards)
+        tracks = sorted(((lo, hi) for name, lo, hi in boxes if name == "tharbad_mud_tracks"), key=lambda box: box[0][0])
+        for lo, hi in tracks:
+            self.assertTrue(0 <= lo[0] - right < 0.25)
+            self.assertTrue(lo[2] < 8 < hi[2])
+            self.assertTrue(lo[1] <= 0 < hi[1] < 0.1)
+            right = hi[0]
+        self.assertTrue(7.5 <= right <= 8.0)
+
     def test_glbs_are_deterministic_watertight_single_node_with_zero_floor_clear(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = Path(tmp)

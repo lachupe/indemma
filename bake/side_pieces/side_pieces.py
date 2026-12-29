@@ -339,7 +339,7 @@ def geo_of(world, e, rec, runs):
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
-    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "k", "shut", "most", "deep", "held_up", "moved")
+    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "k", "shut", "most", "deep", "held_up", "moved", "floor", "joins")
 
     def __init__(self, g, mesh, role, u, v, r, ar, h, yaw, col, blo, bhi, kind, lift=0.0, wr=None):
         self.mesh, self.role, self.u, self.v, self.r, self.ar, self.h, self.yaw, self.tint = mesh, role, u, v, r, ar, h, yaw, col
@@ -352,6 +352,8 @@ class Piece:
         self.deep = 1.0
         self.held_up = False
         self.moved = 0.0
+        self.floor = None
+        self.joins = None
 
 
 def piece_height(kind, w, scale=1.0):
@@ -2248,7 +2250,7 @@ def reliefs_in(store_path):
     return {rid: list(baked_layout.plain(row).get("rl") or ()) for rid, row in held.items()}
 
 
-def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset(), house_doorways=frozenset(), laid=None, take=None):
+def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None, miniature_rooms=None, shell_rooms=frozenset(), house_doorways=frozenset(), laid=None, take=None, passages=None):
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
     take = take or shell_take(frozenset(), {})
@@ -2428,6 +2430,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             through_wall = max(a["through"] for a in stands.values())
             screened_seat = hinge is not None and walls[hinge] == "course:city" and str(faces[hinge].get("room", "")) in screened
             cut = house_doorway(row, through_wall) if key in house_doorways else cut_of(row, entrances, pieces, through_wall, gate_cuts, screened_seat)
+            cut = passage_cut(row, cut, passages or {})
             if cut:
                 answers[key]["opening"] = cut
     result["concealed_frames"], result["frame_ways"], result["shell_take"] = concealed_frames, frame_ways, take
@@ -2442,6 +2445,14 @@ def house_doorway(row, depth):
     """The opening of a way into a plot house (plot_doorways()): the doorway the house was built with, the edge step's window, square."""
     window = next(iter(row["faces"].values()))["window"]
     return {"width": round(float(window["width"]), 2), "height": round(float(window["height"]), 2), "shape": SQUARE, "depth": round(depth, 3)}
+
+
+def passage_cut(row, cut, passages):
+    """`cut` (cut_of()) as wide as the hand-told cave passage (`passages` {room: width}, shell_members.record()) a way with no leaf runs into."""
+    told = [passages[room] for face in (row.get("faces") or {}).values() if (room := str(face.get("room", ""))) in passages]
+    if not cut or not told or leaf_row(row):
+        return cut
+    return dict(cut, width=round(max(told), 2))
 
 
 def cut_of(row, entrances, pieces, depth, gate_cuts=None, screened=False):
@@ -2521,6 +2532,9 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     from bake.side_pieces import side_variants
     world["places"] = side_variants.places_of(world.get("desolation"), people, overlays_dir)
     side_hand.check_housed_rooms(world["places"]["housed"], set(world["rooms"]) | {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]})
+    off = sf.off_storeys(heights["rooms"])
+    ground.under = piece_footing.rooms_under({rid: sf.world_row(world["rooms"][rid], n) for rid, n in off.items() if rid in world["rooms"]}, 0)
+    ground.drawn = piece_footing.rooms_at({rid: sf.world_row(r, 0) for rid, r in world["rooms"].items() if rid not in off}, 0)
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(folder), sb.steps_of(out_dir), memo), world, edges, doc, ground)
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell, reliefs)
     result["way_through"] = through
@@ -2529,7 +2543,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
                                                                     model_doors.Faces(table), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()),
                                                                     plot_doorways(table.get("plots") or (), world["way_sides"]), world["building_laid"],
-                                                                    shell_take(set((shell or {}).get("rooms") or ()), told))
+                                                                    shell_take(set((shell or {}).get("rooms") or ()), told), (shell or {}).get("passages"))
     result["seat_unlaid"] = unlaid
     result["rock_unlaid"] = sorted(e["key"] for e in table["edges"] if (f := bf.fronts_of([e])) and f[0]["piece"] == bf.ROCK_DOOR and not bf.rock_laid(e, world["building_laid"]))
     result["failures"]["T0"] += city_ring.towerless([(r.get("ring") or {}).get("plan") or {} for r in [result] + [f["result"] for f in framed]], table["edges"])
