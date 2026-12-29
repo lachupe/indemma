@@ -12,17 +12,17 @@ verification: {}
 # FIX.2309 — Three houses are made a second time after they were built in steps (1704, 8015, 8058): plot_house_smoke is red on main
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-29 by the worker of FIX.2271; red on main 7faf72b0cd and 146bda4fbd alike, so not from FIX.2243.
+Outcome: a house drawn after it was laid in steps uses the meshes made in those steps.
+Depends on: none
+Constraints: client only, no bake
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- plot_house_smoke is green without a change of its check; the landing that made it red is named.
+- It is said whether the player notices it (a longer frame when such a house appears).
 
 ## Validation
 
