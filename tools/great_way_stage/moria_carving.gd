@@ -300,7 +300,7 @@ class Carver extends RefCounted:
 		var wide := TypedRead.num(held, "wide")
 		var joint := TypedRead.num(held, "joint") * 0.5
 		var lift := floor_at + 0.004
-		var rows := ceili(half * 2.0 / wide)
+		var rows := ceili(half * 2.0 / wide) | 1
 		for row: int in rows:
 			var n := -wide * rows * 0.5 + wide * row
 			var next := minf(n + wide, half)

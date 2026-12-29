@@ -147,13 +147,13 @@ def marble(x, y):
 
 def plaza(x, y):
     pick, edge = grains(x, y, 1100, 311)
-    colour = mixed(flat(x, (58, 65, 61)), (92, 99, 93), pick)
+    colour = mixed(flat(x, (74, 81, 77)), (104, 110, 105), pick)
     rose = clouds(*warped(x, y, 361, 1.8), 20, 4, 363)
-    colour = mixed(colour, (134, 108, 102), step(0.5, 0.74, rose) * 0.75)
+    colour = mixed(colour, (134, 108, 102), step(0.48, 0.8, rose) * 0.6)
     black = clouds(*warped(x, y, 391, 1.8), 24, 4, 393)
-    colour = mixed(colour, (34, 36, 38), step(0.52, 0.74, black) * 0.8)
+    colour = mixed(colour, (34, 36, 38), step(0.52, 0.82, black) * 0.5)
     band = step(0.52, 0.74, streaks(x, y, 371))
-    colour = mixed(colour, (158, 157, 151), band * 0.65)
+    colour = mixed(colour, (158, 157, 151), band * 0.4)
     speck, _ = grains(x, y, 800, 321)
     colour = mixed(colour, (30, 32, 34), step(0.9, 0.93, speck) * 0.6)
     colour = mixed(colour, (150, 121, 114), step(0.1, 0.07, speck) * 0.6)

@@ -5,7 +5,7 @@ const GreatWay = preload("res://src/runtime/rooms/great_way.gd")
 const _Carving = preload("res://tools/great_way_stage/moria_carving.gd")
 const _Corner = preload("res://tools/great_way_stage/corner_place.gd")
 const _Stones = preload("res://tools/great_way_stage/moria_stones.gd")
-const JOINT := 0.012
+const JOINT := 0.02
 const ROWS: Array[float] = [0.0, 1.0, 3.0, 6.0, 9.0, 12.0, 16.0, 20.0, 25.0, 30.0]
 const PROFILE: Array[float] = [0.0, 0.02, 0.18, 0.28, 0.28, 0.2, 0.12, 0.05, 0.0, 0.0]
 const RUNES: Array[Array] = [
@@ -637,7 +637,7 @@ class Work extends RefCounted:
 
 	func tree(x: float, n: float, seeds: int) -> void:
 		var paint := colour("tree")
-		var tone := seen(x) * 0.24
+		var tone := seen(x) * 0.75
 		var base := at(x, n, level(x))
 		var height := 7.0 + 2.5 * noise(seeds, 1.0)
 		limb(built.stone, base, base + Vector3.UP * 0.5, 1.1, 0.8, 8, paint, tone * 0.5)
