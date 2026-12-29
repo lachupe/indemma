@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 The other half of FIX.2221 (Codex), which holds space:house-1396 and space:house-973. Here: space:a-large-foyer-3, space:entranceway-inside-a-farmhouse, space:shepherdess-home, space:wooden-foyer-home, from entrance_models_smoke on main 00cbffb4b0 after the nb10 bake. All four draw their kit outside; the test misjudged them (hand line with a kit outside, two meshes of one leaf counted as two leaves, a tree with no doorway of its own asked for one). Branch fix/places-without-house-1229.
+
+## Note 2026-12-29, seen
+
+entrance_models_smoke on fix/places-without-house-1229 @ 39d918e594: the four places pass; the smoke stays red only for house-1396 and house-973 (FIX.2221). Pictures storage/topics/house-kit-1228/pictures-four-homes.jpg: barn, farmhouse, shepherdess's home and hollow tree all stand drawn. Merged into integration/house-kit-bake-1229a.
