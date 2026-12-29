@@ -83,7 +83,7 @@ func _on_menu_id(id: int) -> void:
 	if id == MENU_DEVELOPER:
 		collector.switch_developer()
 	elif id >= MENU_EXAMINE_BASE:
-		collector.switch_kind(Collector.KINDS[id - MENU_EXAMINE_BASE])
+		share.switch_examine(Collector.KINDS[id - MENU_EXAMINE_BASE])
 	else:
 		share.switch_part(FindsShare.FINDS[id - MENU_SEND_BASE])
 	if not share.enabled:

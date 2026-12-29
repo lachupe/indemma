@@ -595,7 +595,7 @@ the room is done. It never looks along an exit (ADR 0592); a `look <direction>` 
 - **Consent** (FEAT.865, FEAT.880, ADR 0584, ADR 0592): `FindsShare.shares` holds one Send switch per part (`PARTS`), each off
   until ticked: `rooms`, `exits`, `items`, `mobs`, `objects`, `tickets`, `look` (the avatar). `part_of(store, key)` names a
   record's part: the items store holds items by name and objects as `line:…`. `consent_changed` tells every reader. A kind not
-  sent is not examined either (`Collector.set_allowed()`); the room comparison follows `rooms`. The capture, never sent, is
+  sent is not examined either (`Collector.set_allowed()`), and Send taken back clears its Examine; the room comparison follows `rooms`. The capture, never sent, is
   allowed while anything is shared. A switch taken back deletes what waits of its kind (`drop_unshared()`), and only shared
   kinds are sent (`may_go()`). Send and Examine stand in three places over the same owners: the program's page and the guide
   (`ShareTable`), Settings › Profiles & Data (`ShareSwitches`), and the menu of the eye in the top strip (`CollectorPill`).

@@ -432,8 +432,11 @@ func place_rows() -> Dictionary[String, Array]:
 		"cycle": [{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "transcript"},
 			{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "log"}, {"line": "#cycle nope", "bad": true}],
 		"menu": [{"line": "#menu", "before": watch_the_menu, "holds": menu_asked}],
-		"scouting": [{"line": "#scouting Bree", "before": func() -> void: app.session_controller.scout.directory = ROOT.path_join("scout"),
-			"holds": func() -> bool: return app.session_controller.scout.active() and app.session_controller.scout.zone == "Bree"},
+		"scouting": [{"line": "#scouting Bree", "before": func() -> void:
+				app.session_controller.scout.directory = ROOT.path_join("scout")
+				app.collector.restore({"mode": Collector.CAREFUL, "last": Collector.CAREFUL, "kinds": {"items": true, "mobs": false, "objects": false}})
+				app.collector.set_allowed(DataProgramDialog.all_of(false)),
+			"holds": func() -> bool: return app.collector.mode == Collector.DISABLED and app.session_controller.scout.active() and app.session_controller.scout.zone == "Bree"},
 			{"line": "#scouting stop", "holds": func() -> bool: return not app.session_controller.scout.active()}],
 		"audio": [{"line": "#audio volume music 40", "holds": func() -> bool: return is_equal_approx(app.contexts.ui.sound.settings.level(SoundSettings.MUSIC), 0.4)},
 			{"line": "#audio nope", "bad": true}],

@@ -52,7 +52,7 @@ extends Node
 #   developer  as careful, but it goes on as soon as the fight is over
 #
 # and one switch per kind (KINDS). The mode is disabled exactly while no kind is chosen; `collect on` brings the kinds
-# chosen last back, or every kind that may go.
+# chosen last back, or every kind sent when none was ever chosen; a chosen kind no longer sent stays off.
 
 signal status_changed(text: String)
 ## The mode or a switch changed, by any means: the explorer keeps the choice.
@@ -260,8 +260,10 @@ func set_allowed(shares: Dictionary[String, bool]) -> void:
 func set_mode(chosen: String, announce: bool = true) -> void:
 	if not chosen in MODES or (chosen == mode and (chosen == DISABLED or active())) or (chosen != DISABLED and not allowed):
 		return
-	if chosen != DISABLED and not Array(KINDS).any(func(kind: String) -> bool: return kinds[kind] and sendable[kind]):
+	if chosen != DISABLED and not true in kinds.values():
 		kinds = sendable.duplicate()
+	if chosen != DISABLED and not Array(KINDS).any(func(kind: String) -> bool: return kinds[kind] and sendable[kind]):
+		return
 	take_mode(chosen)
 	if announce and ctx != null:
 		ctx.ui.collecting_changed(mode)
@@ -1031,7 +1033,7 @@ func on_replied(target: Dictionary, command: String, text: String) -> void:
 
 ## A look that got no reply to file: tried for the session all the same. A look along an exit that
 ## MUME answered with its prompt alone is an answer: MUME has nothing to show that way, and that is
-## filed so the exit is not asked again (30 of 34 looks in the live test of 2026-10-03, FIX.27).
+## filed (30 of 34 looks in the live test of 2026-10-03, FIX.27).
 func on_given_up(target: Dictionary, command: String, why: String) -> void:
 	_tried[target_id(target)] = true
 	_stale = true
@@ -1088,5 +1090,7 @@ func report() -> String:
 	var state: String = "on (%s), %d waiting" % [pill_text(), queue.size()] if active() else "off"
 	if not allowed:
 		state = "off until you send items, creatures or objects (Settings, Profiles & Data, Data collection program)"
+	elif not active() and true in kinds.values() and not Array(KINDS).any(func(kind: String) -> bool: return kinds[kind] and sendable[kind]):
+		state = "off: what you chose to examine is not sent now"
 	return "Collecting is %s: %d looks sent this session; filed %d exits, %d objects, %d items, %d mobs." % [
 		state, sent, filed["exit"], filed["object"], filed["item"], filed["mob"]]

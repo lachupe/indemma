@@ -242,9 +242,6 @@ func set_examined(wanted: Dictionary[String, bool]) -> void:
 	if collector != null:
 		collector.set_kinds(wanted)
 
-func finds_on() -> bool:
-	return FINDS.any(func(part: String) -> bool: return shares[part])
-
 func switch_part(part: String) -> void:
 	if not enabled:
 		open_program()
@@ -252,6 +249,11 @@ func switch_part(part: String) -> void:
 	var wanted: Dictionary[String, bool] = shares.duplicate()
 	wanted[part] = not shares[part]
 	set_shares(wanted)
+	dialog.ticks[part].set_pressed(shares[part])
+
+func switch_examine(kind: String) -> void:
+	collector.switch_kind(kind)
+	dialog.table.looks[kind].set_pressed(collector.kind_on(kind))
 
 static func part_of(store: String, key: String) -> String:
 	if store == ITEMS and ItemDatabase.is_object(key):
@@ -265,6 +267,9 @@ func set_contact(text: String) -> void:
 func set_shares(wanted: Dictionary[String, bool]) -> void:
 	for part: String in PARTS:
 		shares[part] = wanted.get(part, false)
+	for kind: String in Collector.KINDS:
+		if collector != null and not shares[kind]:
+			collector.set_kind(kind, false)
 	_choice += 1
 	asked = true
 	wait = SOON

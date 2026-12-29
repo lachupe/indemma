@@ -1077,7 +1077,7 @@ func scouting(args: String) -> void:
 	var said: String = scout.command("scouting " + args)
 	if not said.is_empty():
 		console.write_notice(said, "#7f956a")
-	if scout.active() and not was_active and collector.active():
+	if scout.active() and not was_active and collector.mode != Collector.DISABLED:
 		collector.set_mode(Collector.DISABLED)
 		console.write_notice("The collector is off while scouting: it looks by itself, and MUME's rules forbid scripts that act on what they perceive. `#collect on` turns it on again.", "#c4a000")
 

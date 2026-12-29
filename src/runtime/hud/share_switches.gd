@@ -21,7 +21,7 @@ static func register(registry: MenuRegistry, share: FindsShare) -> void:
 	registry.add_separator(data, 50, EXAMINE_GROUP)
 	for index: int in Collector.KINDS.size():
 		var kind: String = Collector.KINDS[index]
-		registry.add_check(StringName("game.examine." + kind), data, EXAMINE_LABELS[kind], collector.switch_kind.bind(kind),
+		registry.add_check(StringName("game.examine." + kind), data, EXAMINE_LABELS[kind], share.switch_examine.bind(kind),
 			collector.kind_on.bind(kind), 51 + index).when(collector.kind_allowed.bind(kind), "Needs \"%s\"." % SEND_LABELS[kind])
 	registry.add_check(&"game.examine.developer", data, DEVELOPER_WORDS, collector.switch_developer,
 		func() -> bool: return collector.mode == Collector.DEVELOPER, 60).when(

@@ -313,7 +313,7 @@ func capture_checks() -> void:
 	app.send_to_mume("look west")
 	collector.capture.output_received("* HP:Fine> ", "mud", true)
 	var plain: Dictionary = collector.exits.filed_exit("mume:401", "west")
-	check(plain.get("description") == "" and bool(plain.get("nothing", false)) and collector.exits.known("mume:401", "west"),
+	check(plain.get("description") == "" and bool(plain.get("nothing", false)) and plain.has("description"),
 		"A look answered with the prompt alone is filed as nothing to see: %s" % str(plain))
 	# A look sent while MUME's pager waits is the pager's to read: the collector holds back until a prompt.
 	collector.capture.output_received("\r\n", "mud", false)
@@ -374,7 +374,7 @@ func aside_checks() -> void:
 	app.send_to_mume("look east")
 	tick_lines()
 	prompt()
-	check(not collector.capture.examining() and not collector.exits.known("mume:410", "east"),
+	check(not collector.capture.examining() and not collector.exits.filed_exit("mume:410", "east").has("description"),
 		"An answer's block with nothing but minute lines ends the look and files nothing: %s" % str(collector.exits.filed_exit("mume:410", "east")))
 
 	app.send_to_mume("look west")
@@ -415,7 +415,7 @@ func mistaken_checks() -> void:
 		store.path = ""
 		store.local_path = file_name
 		store.load_file()
-		check(not store.known("mume:4242926", "south") and store.known("mume:4242926", "north") == kept.has("north") and store.dirty,
+		check(not store.filed_exit("mume:4242926", "south").has("description") and store.filed_exit("mume:4242926", "north").has("description") == kept.has("north") and store.dirty,
 			"The minute lines filed for one exit are dropped on load: %s" % str(store.entries))
 		check(store.save_file() == OK, "and the file is written again")
 		var stored: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file_name))
@@ -657,7 +657,16 @@ func mode_checks() -> void:
 	check(not share.shares[FindsShare.MOBS] and share.shares[FindsShare.ITEMS] and not collector.kind_on("mobs")
 		and pill.menu.is_item_disabled(pill.menu.get_item_index(examine_mobs)), "Send off for creatures: they are not examined, and Examine waits")
 	pill.menu.id_pressed.emit(send_mobs)
-	check(collector.kind_on("mobs"), "Send on again brings its Examine back")
+	check(not collector.kind_on("mobs") and collector.kind_on("items"), "Send on again does not examine by itself")
+	pill.menu.id_pressed.emit(examine_mobs)
+	collector.set_kinds({"items": false, "mobs": true, "objects": false})
+	collector.set_allowed({"items": true, "mobs": false, "objects": true})
+	var told: String = collector.command("collect on")
+	check(not collector.active() and collector.kinds == ({"items": false, "mobs": true, "objects": false} as Dictionary[String, bool]),
+		"collect on examines nothing the player did not choose: " + told)
+	check(told.contains("not sent now"), "and says why: " + told)
+	collector.set_allowed(share.shares)
+	collector.set_kinds({"items": true, "mobs": true, "objects": true})
 	# Without consent (FEAT.865) nothing goes out, and a click asks for it instead of opening the menu.
 	share.set_shares(DataProgramDialog.all_of(false))
 	pill.refresh()
@@ -670,6 +679,8 @@ func mode_checks() -> void:
 	collector.toggle()
 	check(asked[0] == 1, "nor does the command turn it on")
 	share.set_shares(DataProgramDialog.all_of(true))
+	check(not collector.active(), "sharing again examines nothing until it is ticked")
+	collector.set_kinds({"items": true, "mobs": true, "objects": true})
 	# A player of the other side in the room, no fight yet: nothing goes out in any mode.
 	var there: Dictionary = collector.chars.occupants.duplicate()
 	collector.chars.occupants[990] = {"id": 990, "name": "*an Orc*", "type": RoomChars.TYPE_ENEMY}
