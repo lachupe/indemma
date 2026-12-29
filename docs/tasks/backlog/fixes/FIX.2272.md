@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+Found by House kit partner (HKP-S1-1), confirmed by reading: HouseKitParts.shapes() reads and writes mesh meta without a lock; bare() and facing_out() add keys to the shared Dictionaries that Stock.fetch() duplicates on worker threads. No crash seen yet.
