@@ -1935,6 +1935,48 @@
 			"ceiling_rise": 3.4,
 			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The broad, tall tunnel continues to the marble staircase."
 		},
+		"mm:13166": {
+			"ceiling_rise": 4.0,
+			"note": "FEAT.897: The Dark Hall crossing in 13166 keeps the flanking mural vaults higher. The shaft room has its own ceiling.",
+			"suppress": ["torch", "column"],
+			"hand": [
+				{"prop": "column", "at": [-4, -4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, -4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [-4, 4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, 4], "facing": 0, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [-3.62, -4], "facing": 90, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [3.62, -4], "facing": 270, "evidence": "FEAT.897: 13166, \"crude torches attached to the pillars\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."}
+			]
+		},
+		"mm:13167": {
+			"ceiling_hall": "h13167", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the eastern mural hall. Keep the painted walls and stop short of the crossing."
+		},
+		"mm:13168": {
+			"ceiling_hall": "h13168", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the western mural hall. Keep the painted walls and stop short of the crossing."
+		},
+		"mm:13169": {
+			"ceiling_hall": "h13168", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the western mural hall. Keep the painted walls and stop short of the crossing."
+		},
+		"mm:13170": {
+			"ceiling_rise": 4.0,
+			"note": "FEAT.897: The Dark Hall crossing in 13170 keeps the flanking mural vaults higher. The shaft room has its own ceiling.",
+			"suppress": ["torch", "column"],
+			"hand": [
+				{"prop": "column", "at": [-4, -4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, -4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [-4, 4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "column", "at": [4, 4], "facing": 0, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Continue the paired piers at the vault ribs, keeping both crossing paths clear. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [-3.62, 4], "facing": 90, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."},
+				{"prop": "torch:dwarven", "at": [3.62, 4], "facing": 270, "evidence": "FEAT.897: 13170, \"sparsely lit on either side by torches\". Seat the iron bracket on the aisle face of the pier, accounting for its hanging offset. Undo by removing this row."}
+			]
+		},
+		"mm:13171": {
+			"ceiling_hall": "h13167", "ceiling_rise": 6.0,
+			"note": "FEAT.897: One high vault above both halves of the eastern mural hall. Keep the painted walls and stop short of the crossing."
+		},
 		"mm:17678": {
 			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a lantern by the bed"}, {"prop": "shield", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the trophies hanging from the walls"}, {"prop": "weapon_rack:axes", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: trophy axes"}, {"prop": "armour_display", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a trophy armour in a corner"}, {"prop": "chest", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the owner's chest"}],
 			"curated": true
@@ -3329,10 +3371,11 @@
 			"note": "hand entry, 2026-10-09 (the user: \"We need the graven throne, in balrogs throne room. At least some throne put in the room for now.\"): The Graven Throne (96694), the throne at the hall's middle where the words put it, larger; since the same day its own model (Meshy, Graven_Throne.glb, the throne's `graven` look); the rule's throne stood at a wall."
 		},
 		"mm:17812": {
+			"ceiling_rise": 6.0,
 			"curated": true,
 			"hand": [{"prop": "statue:dwarven", "at": [0, 2.6], "facing": 180, "scale": 1.35, "evidence": "by hand: \"one larger statue honouring the god Thoiram is the focal point of this area\""}],
 			"remove": ["baked:statue#0"],
-			"note": "hand entry, 2026-10-08 (the prominent statues; the user, 2026-10-08: \"This were players, if there is no desc, better place some common dwarf or troll statue\"; docs/statues/prominent-statues.md): Hall of Heroes (17812), Thoiram, a name of the game's with no look in the text: the common dwarf statue, larger (3.0 m, under the hall's ceiling), by the room's middle. The many small figurines are not drawn (no piece for them)."
+			"note": "hand entry, 2026-10-08 (the prominent statues; the user, 2026-10-08: \"This were players, if there is no desc, better place some common dwarf or troll statue\"; docs/statues/prominent-statues.md): Hall of Heroes (17812), Thoiram, a name of the game's with no look in the text: the common dwarf statue, larger (3.0 m, under the hall's ceiling), by the room's middle. The many small figurines are not drawn (no piece for them). FEAT.897: the hall extends above and below the focal statue. Raise its ceiling without moving the figure."
 		},
 		"mm:95615": {
 			"curated": true,
@@ -9996,6 +10039,137 @@
 				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [2.8, -4.4], "facing": 270.0, "height": 0.45, "tint": "#7a7974", "evidence": "FEAT.753: Long, Narrow Tunnel (116243): \"Piles of fine rubble and shale line the floor\": fine rubble and shale. Undo: drop this line"},
 				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [-1.6, 3.2], "facing": 90.0, "height": 0.4, "tint": "#7a7974", "evidence": "FEAT.753: Long, Narrow Tunnel (116243): \"Piles of fine rubble and shale line the floor\": fine rubble and shale. Undo: drop this line"},
 				{"prop": "rubble", "pieces": ["m1121_scree"], "anchor": "floor", "at": [3.2, 1.2], "facing": 241.0, "height": 0.35, "tint": "#7a7974", "evidence": "FEAT.753: Long, Narrow Tunnel (116243): \"Piles of fine rubble and shale line the floor\": fine rubble and shale. Undo: drop this line"}
+			]
+		},
+		"mume:2494080": {
+			"ceiling_rise": 14.0,
+			"ceiling_unseen": true,
+			"note": "FEAT.897 (14197): The great pillars reach into darkness. Keep the four directions open under a high dark crown.",
+			"suppress": ["column"],
+			"hand": [
+				{"prop": "column", "at": [-4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (14197): Great pillars with air shafts at their feet flank the crossing."},
+				{"prop": "column", "at": [4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (14197): Great pillars with air shafts at their feet flank the crossing."},
+				{"prop": "column", "at": [-4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (14197): Great pillars with air shafts at their feet flank the crossing."},
+				{"prop": "column", "at": [4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (14197): Great pillars with air shafts at their feet flank the crossing."}
+			]
+		},
+		"mume:16244617": {
+			"ceiling_rise": 8.0,
+			"note": "FEAT.897 (14201): The Gathering Hall must hold a large host. Raise the roof over the stone tables beyond the narrow passage."
+		},
+		"mume:7491179": {
+			"ceiling_rise": 16.0,
+			"ceiling_unseen": true,
+			"note": "FEAT.897 (113342): Massive pillars rise into murky darkness. Four stand, two have broken off among the rubble.",
+			"suppress": ["column"],
+			"hand": [
+				{"prop": "column", "at": [-4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (113342): Standing pillars on either side of the west approach."},
+				{"prop": "column", "at": [4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (113342): Standing pillars on either side of the west approach."},
+				{"prop": "column", "at": [-4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (113342): Standing pillars on either side of the west approach."},
+				{"prop": "column", "at": [4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (113342): Standing pillars on either side of the west approach."},
+				{"prop": "ruins", "pieces": ["urgent_column_stump_ruin"], "anchor": "floor", "at": [0.0, -4.6], "facing": 0.0, "height": 2.4, "tint": "none", "evidence": "FEAT.897 (113342): “Many pillars are broken” between the standing shafts. Keep the stumps below the roof."},
+				{"prop": "ruins", "pieces": ["urgent_column_stump_ruin"], "anchor": "floor", "at": [0.0, 4.6], "facing": 180.0, "height": 3.1, "tint": "none", "evidence": "FEAT.897 (113342): “Many pillars are broken” between the standing shafts. Keep the stumps below the roof."}
+			]
+		},
+		"mume:11491636": {
+			"ceiling_rise": 8.0,
+			"ceiling_hall": "h113373",
+			"note": "FEAT.897 (113373): The long, wide tomb has one high ceiling from the western end through the centre to the eastern end."
+		},
+		"mume:6036273": {
+			"ceiling_rise": 8.0,
+			"ceiling_hall": "h113373",
+			"note": "FEAT.897 (113379): The long, wide tomb has one high ceiling from the western end through the centre to the eastern end."
+		},
+		"mume:14810448": {
+			"ceiling_rise": 8.0,
+			"ceiling_hall": "h113373",
+			"note": "FEAT.897 (113376): The long, wide tomb has one high ceiling from the western end through the centre to the eastern end."
+		},
+		"mm:17807": {
+			"ceiling_rise": 8.0,
+			"note": "FEAT.897 (17807): The gem-laden ceiling of the long approach leads into the massive arch of the next hall."
+		},
+		"mm:17808": {
+			"ceiling_rise": 10.0,
+			"note": "FEAT.897 (17808): The massive arched ceiling spans the long passage, with the marble statue at the centre.",
+			"suppress": ["column"],
+			"hand": [
+				{"prop": "column", "at": [-5.2, -4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
+				{"prop": "column", "at": [5.2, -4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
+				{"prop": "column", "at": [-5.2, 0.0], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
+				{"prop": "column", "at": [5.2, 0.0], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
+				{"prop": "column", "at": [-5.2, 4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
+				{"prop": "column", "at": [5.2, 4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."}
+			]
+		},
+		"mm:17809": {
+			"ceiling_rise": 8.0,
+			"note": "FEAT.897 (17809): A lofty vault above the ring of seats and great round table."
+		},
+		"mm:17811": {
+			"ceiling_rise": 9.0,
+			"note": "FEAT.897 (17811): The vestibule below the Hall of Heroes needs headroom for the large central statue."
+		},
+		"mm:18913": {
+			"ceiling_rise": 8.0,
+			"dome": true,
+			"note": "FEAT.897 (18913): An echoing dome over polished black marble walls and crystal lamps."
+		},
+		"mume:1885590": {
+			"ceiling_rise": 0.3,
+			"dome": true,
+			"note": "FEAT.897 (102625): the marble blocks form a shallow dome in the basement. The hall above leaves only a single storey."
+		},
+		"mume:3900428": {
+			"ceiling_rise": 8.0,
+			"dome": true,
+			"note": "FEAT.897 (95150): The large blocks meet in a dome of dark and light marble."
+		},
+		"mume:14955150": {
+			"ceiling_rise": 7.0,
+			"note": "FEAT.897 (102623): Jewelled pillars reach the smooth marble roof of this large hall.",
+			"suppress": ["column"],
+			"hand": [
+				{"prop": "column", "at": [-4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (102623): Paired jewelled pillars leave room for the carpets and the west entry."},
+				{"prop": "column", "at": [4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (102623): Paired jewelled pillars leave room for the carpets and the west entry."},
+				{"prop": "column", "at": [-4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (102623): Paired jewelled pillars leave room for the carpets and the west entry."},
+				{"prop": "column", "at": [4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (102623): Paired jewelled pillars leave room for the carpets and the west entry."}
+			]
+		},
+		"mume:2850209": {
+			"ceiling_rise": 7.0,
+			"ceiling_hall": "h800",
+			"note": "FEAT.897 (800): The four corners form a single large hall beneath a painted blue ceiling. Keep the same vault across the internal edges."
+		},
+		"mume:8306987": {
+			"ceiling_rise": 7.0,
+			"ceiling_hall": "h800",
+			"note": "FEAT.897 (801): The four corners form a single large hall beneath a painted blue ceiling. Keep the same vault across the internal edges."
+		},
+		"mume:10492541": {
+			"ceiling_rise": 7.0,
+			"ceiling_hall": "h800",
+			"note": "FEAT.897 (802): The four corners form a single large hall beneath a painted blue ceiling. Keep the same vault across the internal edges."
+		},
+		"mume:2719216": {
+			"ceiling_rise": 7.0,
+			"ceiling_hall": "h800",
+			"note": "FEAT.897 (803): The four corners form a single large hall beneath a painted blue ceiling. Keep the same vault across the internal edges."
+		},
+		"mume:706440": {
+			"ceiling_rise": 8.0,
+			"note": "FEAT.897 (119143): A generous vault over the large square feasting hall and its rows of carved stone tables."
+		},
+		"mume:12701170": {
+			"ceiling_rise": 7.0,
+			"note": "FEAT.897 (119178): Enormous pillars frame the centre stair in the partly collapsed chamber.",
+			"suppress": ["column"],
+			"hand": [
+				{"prop": "column", "at": [-4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (119178): Keep the enormous pillars off the central stairs and away from the three approaches."},
+				{"prop": "column", "at": [4.6, -4.6], "facing": 0, "evidence": "FEAT.897 (119178): Keep the enormous pillars off the central stairs and away from the three approaches."},
+				{"prop": "column", "at": [-4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (119178): Keep the enormous pillars off the central stairs and away from the three approaches."},
+				{"prop": "column", "at": [4.6, 4.6], "facing": 0, "evidence": "FEAT.897 (119178): Keep the enormous pillars off the central stairs and away from the three approaches."}
 			]
 		},
 		"mume:2990595": {

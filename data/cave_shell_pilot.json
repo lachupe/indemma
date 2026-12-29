@@ -89,6 +89,8 @@
     "space:sloping-corridor": "4f4a47"
   },
   "ceiling": {
+    "8136": 8.0,
+    "8137": 8.0,
     "15318": 7.0,
     "15317": 7.0,
     "15319": 7.0,
@@ -229,6 +231,8 @@
     "109581": 4.3
   },
   "ceiling_why": {
+    "8136": "FEAT.897. ‘A large domed chamber stretches off to the south.’ Continue the spring of the same vault from 8137 across the northern half. Undo by removing both ceiling entries, their reasons and the Handsome Cavern dome.",
+    "8137": "FEAT.897. ‘The arch of the entranceway is only half as tall as the dome above you’. Start the vault at the approximate height of the Grand Entranceway roof, with 4 m of rise above its wall. Undo with 8136.",
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
     "9232": "FEAT.776 (the user, 2026-12-25, as 9417): one hall, its roof the words of 9236: \"The roof vaults up to dizzying heights\"; 9236 highest, 9237 keeps its unseen roof (\"The roof is still beyond vision\"). 9233 is a chiselled square forge room off 9232 and keeps its own. Undo: drop these rooms from ceiling and this line.",
     "9234": "FEAT.776 (the user, 2026-12-25, as 9417): one hall, its roof the words of 9236: \"The roof vaults up to dizzying heights\"; 9236 highest, 9237 keeps its unseen roof (\"The roof is still beyond vision\"). 9233 is a chiselled square forge room off 9232 and keeps its own. Undo: drop these rooms from ceiling and this line.",
@@ -384,6 +388,12 @@
     }
   },
   "domes": {
+    "the Handsome Cavern": {
+      "rooms": ["8136", "8137"],
+      "height": 16.0,
+      "hole": 0.0,
+      "why": "FEAT.897. One dome over both halves of the Handsome Cavern, twice the height of the arch at 8139. Light enters through the east opening and wall shafts, so the crown stays closed. Undo with the ceiling entries for 8136 and 8137."
+    },
     "the Chieftain's Throneroom": {
       "rooms": [
         "119278"
