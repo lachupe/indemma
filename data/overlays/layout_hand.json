@@ -2011,7 +2011,7 @@
 		"mume:10979848": {
 			"local": {"at": [333.0, -162.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Burned Workshop 13405 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-160) to (333,-162), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -160.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
-			"wall_kit": "elven_edhil_blind_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:10982019": {
 			"local": {"at": [428.8125, -68.1875, 0.0], "evidence": "FEAT.776 room scale: its words: \"is small and confined\". today x 428.5 y -68.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, demolished-gate-in-a-rockwall)", "origin": "hand", "space": "space:demolished-gate-in-a-rockwall", "was": [429.0, -68.0, 0.0]},
@@ -2177,7 +2177,7 @@
 			"note": "from ways reading C001 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:11116614": {
-			"wall_kit": "elven"
+			"wall_kit": "rivendell_wall"
 		},
 		"mume:11118874": {
 			"local": {"at": [313.0, -248.5, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): the Stables re-seated half a cell south (full size): north to Trail through an Ancient Monument (14428), east to Training Ground (14421), which stays in its cell under Trail before the Gates (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [313.0, -248.0, 0.0]}
@@ -2262,7 +2262,7 @@
 			"wall_kit": "finish_grimy_board"
 		},
 		"mume:11222818": {
-			"wall_kit": "elven_edhil_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:11240880": {
 			"position": {"at": [188.0, -96.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [165.0, -123.0, 0.0]},
@@ -3535,7 +3535,7 @@
 		"mume:12442799": {
 			"elven_roof": "white_tile",
 			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile",
-			"wall_kits_by_side": {"east": "elven_edhil_blind_ruined", "north": "elven_edhil_ruined", "south": "elven_edhil_ruined", "west": "elven_edhil_hall_ruined"}
+			"wall_kits_by_side": {"east": "old_stone_ruined", "north": "old_stone_ruined", "south": "old_stone_ruined", "west": "old_stone_ruined"}
 		},
 		"mume:12445060": {
 			"local": {"at": [354.5, -20.0, -5.0], "evidence": "MAPEDIT.1221 (the user, 2026-11-25, at Rancid Pond 109832: \"place where it belongs, below up exit\"): the tunnel \"makes its way from south to north\" between the two stacked ends of the strip, three cells long, half under each, so that both ways up stack and none has to slope. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [366.0, -3.0, -5.0]},
@@ -3697,7 +3697,7 @@
 			"position": {"at": [402.0, -58.0, 0.0], "evidence": "Branch of the Bruinen (7610) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [403.0, -58.0, 0.0]}
 		},
 		"mume:12609965": {
-			"wall_kit": "mannish_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:12618018": {
 			"local": {"at": [385.5, -14, 0.0], "evidence": "MAPEDIT.33: A Slopy Trail over the Bruinen two cells, filling the empty cell west to The Path over the Bruinen (111193) (MAPEDIT.33, the user, 2026-10-15: \"rivendell seems to be a total mess. Arrows, jumps, strange layouts all over the place\") (tools/place_by_hand.py, rivendell-mapedit33)", "origin": "hand", "space": "space:the-path-over-the-bruinen", "was": [386.0, -14.0, 0.0]},
@@ -3868,7 +3868,7 @@
 		"mume:1278328": {
 			"local": {"at": [332.0, -160.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Hall of Celebration 13399 moves with the Obsidian Room line, one cell east and two south in the instance, from local (331,-158) to (332,-160), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [331.0, -158.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
-			"wall_kit": "elven_edhil_blind_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:12784833": {
 			"position": {"at": [51.0, -87.0, 1.0], "evidence": "MAPEDIT.568: Narrow Pier (110713, \"meeting it at right angles ... extends out over the Gulf of Lhun, standing high above its surface\") out of the village miniature, in the world over Shallow Shoreline (110704, 51,-87), which its way down leads to; its way east meets Broad Pier (the user, 2026-11-12: \"The pier is above 110704\"); a storey over it, its way down leading down into it (FIX.593: on the shoreline's own storey the two stood in one cell) (the user, 2026-10-04) (tools/place_by_hand.py, lhun-village-bridge)", "origin": "hand", "was": [49.0, -94.0, 0.0]}
@@ -3989,7 +3989,7 @@
 		"mume:12888745": {
 			"local": {"at": [334.0, -161.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Throne Room 13403 moves with the Obsidian Room line, one cell east and two south in the instance, from local (333,-159) to (334,-161), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [333.0, -159.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
-			"wall_kit": "elven_edhil_blind_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:12891184": {
 			"position": {"at": [93.0, -54.5, 0.0], "evidence": "MAPEDIT.1351 (the user, 2026-12-02, at 112685: \"Fix the road 2w, it twists unexpectedly\"): two cells west of 112685 is the empty cell (93,-54), which the road from Inside Black Hill Village 112716 (93,-55) north to 112717 (93,-53) crosses with no room under it. 112716 takes both cells (centre 93,-54.5, 1x2), so the road runs straight through rooms; its ways north and south keep their directions. Undo: drop this line (the user, 2026-12-02 and 2026-12-12 (MAPEDIT.1351, MAPEDIT.1449); mapedit batch lhun-b, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-lhun-b)", "origin": "hand", "was": [93.0, -55.0, 0.0]},
@@ -4103,7 +4103,7 @@
 		"mume:12984728": {
 			"local": {"at": [332.0, -161.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Hall of Celebration 13402 moves with the Obsidian Room line, one cell east and two south in the instance, from local (331,-159) to (332,-161), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [331.0, -159.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
-			"wall_kit": "elven_edhil_blind_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:12988406": {
 			"local": {"at": [337.5, -192.5, -1.0], "evidence": "FEAT.776 room scale: its words: \"A large cavern, excavated recently without much skill, extends north and east\". today x 337.5 y -192.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, natural-cavern-2)", "origin": "hand", "space": "space:natural-cavern-2", "was": [337.0, -194.0, 2.0]},
@@ -4404,7 +4404,7 @@
 		"mume:13273723": {
 			"elven_roof": "white_tile",
 			"local": {"at": [293.0, -194.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Venerable Rotunda, the shaft west of 13326 (537) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -194.0, 1.0]},
-			"wall_kits_by_side": {"east": "elven_edhil_hall_ruined", "north": "elven_edhil_blind_ruined", "south": "elven_edhil_hall_ruined", "west": "elven_edhil_hall_ruined"}
+			"wall_kits_by_side": {"east": "old_stone_ruined", "north": "old_stone_ruined", "south": "old_stone_ruined", "west": "old_stone_ruined"}
 		},
 		"mume:13274441": {
 			"elevation": -9.2,
@@ -4732,7 +4732,7 @@
 		"mume:13658174": {
 			"local": {"at": [333.0, -155.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Obsidian Room 13413 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-153) to (333,-155), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -153.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
-			"wall_kit": "elven_house_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:13669522": {
 			"position": {"at": [190.0, -94.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [167.0, -121.0, 0.0]},
@@ -5710,7 +5710,7 @@
 			"local": {"at": [355.0, -32.0, -5.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -21.0, -5.0]}
 		},
 		"mume:14670484": {
-			"wall_kit": "elven_house"
+			"wall_kit": "rivendell_wall"
 		},
 		"mume:14674440": {
 			"local": {"at": [499.0, -174.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Old Mineshaft 115330. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [510.0, -142.0, 0.0]}
@@ -6521,7 +6521,7 @@
 		"mume:15421591": {
 			"local": {"at": [333.0, -157.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Friendship Hall 13411 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-155) to (333,-157), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -155.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
-			"wall_kit": "elven_edhil_blind_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:15422431": {
 			"local": {"at": [333.0, -154.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Obsidian Room 13414 from local (332,-152) to (333,-154), a storey over Dank Passageway 13415 (334,-154, its way down) and one cell west of it; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -152.0, -1.0]},
@@ -7833,7 +7833,7 @@
 			"road_style": "dirt"
 		},
 		"mume:16717939": {
-			"wall_kit": "mannish_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:16723394": {
 			"local": {"at": [340.0, -70.0, 0.0], "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): the slide stays straight over Sinister-looking Cave 6919 (its way down) and stands level with the Dip it is entered from; its words: \"slopes steeply into the dark inside of the hill\". Undo: drop this line and the space's line (spec mapedit-20261221-dark-dip) together, and apply tools/place_by_hand/arrows.json again for 6923's old place (the user, 2026-12-05) (tools/place_by_hand.py, mapedit-20261221-dark-dip)", "origin": "hand", "space": "space:entrance-to-a-dreadful-cave", "was": [341.0, -70.0, 0.0]}
@@ -7869,7 +7869,7 @@
 		"mume:16731636": {
 			"local": {"at": [333.0, -158.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Entrance of the Friendship Hall 13410 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-156) to (333,-158), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -156.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
-			"wall_kit": "elven_edhil_blind_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:16737188": {
 			"local": {"at": [43.75, -88, 0.0], "evidence": "FIX.78: The Courier Service, east of Central Street (1682), in the west half of the free cell 44,-88 between Central Street and Main Road (1630), so it stands in the town as a room of it (the user: \"1633 and its easter rooms cannot be separate instances. They got to be part of the city\"); the rules' house had drawn it and Deeds and Apportions as a separate instance at a fifth of a cell (the user, 2026-10-04) (tools/place_by_hand.py, grey-havens-city)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -88.0, 0.0]},
@@ -8191,7 +8191,7 @@
 		"mume:1984166": {
 			"local": {"at": [333.0, -161.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Hall of Celebration 13401 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-159) to (333,-161), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -159.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
-			"wall_kit": "elven_edhil_blind_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:1985686": {
 			"local": {"at": [337.0, -221.0, 0.0], "evidence": "The Supported Passage (14181) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432) (the user, 2026-12-26) (tools/place_by_hand.py, the-grey-tiled-tunnel)", "origin": "hand", "space": "space:the-grey-tiled-tunnel", "was": [337.0, -220.0, 1.0]}
@@ -8689,7 +8689,7 @@
 			"wall_kit": "old_stone_ruined"
 		},
 		"mume:2635586": {
-			"wall_kit": "numenorean_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:2636163": {
 			"wall_kit": "havens_wall"
@@ -8822,7 +8822,7 @@
 		"mume:2824012": {
 			"elven_roof": "white_tile",
 			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile",
-			"wall_kits_by_side": {"east": "elven_edhil_ruined", "north": "elven_edhil_blind_ruined", "south": "elven_edhil_ruined", "west": "elven_edhil_ruined"}
+			"wall_kits_by_side": {"east": "old_stone_ruined", "north": "old_stone_ruined", "south": "old_stone_ruined", "west": "old_stone_ruined"}
 		},
 		"mume:2825336": {
 			"local": {"at": [29.0, -46.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [27.0, -46.0, 0.0]}
@@ -9387,7 +9387,7 @@
 			"position": {"at": [393.0, -57.0, 0.0], "evidence": "Bend in the Path (7540) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [394.0, -57.0, 0.0]}
 		},
 		"mume:3391712": {
-			"wall_kit": "mannish_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:3395378": {
 			"position": {"at": [311.0, -175.0, -1.0], "evidence": "arrow census A043 (2026-10-10): the part shifted by [-2, -5, -1] into free cells [arrow:A043, move; removes 2 arrows (12926 down->12929, 12929 up->12926); undo: take the lines tagged arrow:A043 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [313.0, -170.0, 0.0]}
@@ -10892,7 +10892,7 @@
 		"mume:4922335": {
 			"local": {"at": [331.0, -160.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Ruined Kitchen 13398 moves with the Obsidian Room line, one cell east and two south in the instance, from local (330,-158) to (331,-160), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [330.0, -158.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
-			"wall_kit": "elven_edhil_blind_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:492590": {
 			"position": {"at": [233.0, -168.0, 0.0], "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99266 moves (+4,+4) from its MMapper cell (229,-172) to (233,-168), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line (the user, 2026-11-30 (MAPEDIT.1298 follow-up: \"Why is the forest patch and the castle NOT moved east, close to the entrance\")) (tools/place_by_hand.py, hand-mapedit.1298-castle-island-east)", "origin": "hand", "was": [229.0, -172.0, 0.0]},
@@ -11881,7 +11881,7 @@
 		"mume:5948995": {
 			"elven_roof": "white_tile",
 			"local": {"at": [293.0, -193.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): A Dismantled Shop, straight over the Armoury (13318), between 13331 and 13325 (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -193.0, 1.0]},
-			"wall_kits_by_side": {"east": "elven_edhil_ruined", "north": "elven_edhil_blind_ruined", "south": "elven_edhil_blind_ruined", "west": "elven_edhil_ruined"}
+			"wall_kits_by_side": {"east": "old_stone_ruined", "north": "old_stone_ruined", "south": "old_stone_ruined", "west": "old_stone_ruined"}
 		},
 		"mume:5949803": {
 			"local": {"at": [313.0, -247.5, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): Trail through an Ancient Monument re-seated half a cell south (full size), between the moved quarter and 14429: its east side meets Trail before the Gates, its west Remnants of Paving (14427), north the Grocer's Tent (14432), south the Stables (14420) (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [313.0, -247.0, 0.0]}
@@ -12746,7 +12746,7 @@
 		"mume:6863385": {
 			"local": {"at": [333.0, -160.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Hall of Celebration 13400 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-158) to (333,-160), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -158.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
-			"wall_kit": "elven_edhil_blind_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:6871743": {
 			"wall_kit": "fornost_house"
@@ -12769,7 +12769,7 @@
 		"mume:6885436": {
 			"elven_roof": "white_tile",
 			"note": "FEAT.766 (2026-12-24): only the houses of Rivendell wear shingles; the ruins of Ost-in-Edhil share its region and keep their white tile",
-			"wall_kits_by_side": {"east": "elven_edhil_ruined", "north": "elven_edhil_ruined", "south": "elven_edhil_blind_ruined", "west": "elven_edhil_ruined"}
+			"wall_kits_by_side": {"east": "old_stone_ruined", "north": "old_stone_ruined", "south": "old_stone_ruined", "west": "old_stone_ruined"}
 		},
 		"mume:6890226": {
 			"local": {"at": [366.0, -137.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [367.0, -137.0, -1.0]}
@@ -13404,7 +13404,7 @@
 			"position": {"at": [429.0, -52.0, 0.0], "evidence": "TRIAL 2026-10-08 (MAPEDIT.19; the user: \"Move the climb one north\"): 7649 Foothills one row north of MMapper's cell, so that a free row lies between the climb and the river and the land carries the slope", "origin": "hand"}
 		},
 		"mume:7597057": {
-			"wall_kit": "mannish"
+			"wall_kit": "bree_stone_blind"
 		},
 		"mume:7600984": {
 			"house_model": "res://src/runtime/houses/sentry_box.tscn",
@@ -14309,7 +14309,7 @@
 		"mume:8533530": {
 			"elven_roof": "white_tile",
 			"local": {"at": [293.0, -194.0, 0.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Raided Lower Gallery, the shaft under the Rotunda, in the free cell between the Emporium (13313) and the steps (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -194.0, 0.0]},
-			"wall_kits_by_side": {"east": "elven_edhil_hall_ruined", "north": "elven_edhil_blind_ruined", "south": "elven_edhil_blind_ruined", "west": "elven_edhil_blind_ruined"}
+			"wall_kits_by_side": {"east": "old_stone_ruined", "north": "old_stone_ruined", "south": "old_stone_ruined", "west": "old_stone_ruined"}
 		},
 		"mume:8540828": {
 			"elevation": 4.301,
@@ -15308,7 +15308,7 @@
 		"mume:9482105": {
 			"local": {"at": [333.0, -156.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Friendship Hall 13412 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-154) to (333,-156), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -154.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"},
-			"wall_kit": "elven_edhil_blind_ruined"
+			"wall_kit": "old_stone_ruined"
 		},
 		"mume:9486205": {
 			"local": {"at": [285.0, -168.0, -1.0], "evidence": "MAPEDIT.768 (the user, 2026-11-14, at Flooded Underground Chamber 12339: \"add 12340 to this instance\"): the Underground Sluice 12340 (\"A strong current pulls you quickly through an underwater passage\", its way west into the chamber) in the hidden village's instance, east of the Flooded Underground Chamber on its storey a storey under the village; its MMapper cell in the world (285,-168) is left empty (FIX.442 if the bake leaves a hollow there). Pack-1119. Undo: drop this line (the user, 2026-11-09 (mapedit requests 531, 532, 534, 535; batch B1 of 2026-11-10)) (tools/place_by_hand.py, hand-20261110-eregion-village)", "origin": "hand", "space": "space:hidden-village", "was": [285.0, -167.0, -1.0]}
@@ -15366,7 +15366,7 @@
 			"position": {"at": [401.0, -60.0, 0.0], "evidence": "Stream Crossing (7687) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [402.0, -60.0, 0.0]}
 		},
 		"mume:9538585": {
-			"wall_kit": "mannish"
+			"wall_kit": "bree_stone_blind"
 		},
 		"mume:9545381": {
 			"elevation": 1.4,
@@ -15419,7 +15419,7 @@
 		"mume:957287": {
 			"elven_roof": "white_tile",
 			"local": {"at": [293.0, -194.0, 2.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Forsaken Council Chamber, the shaft over the Rotunda (FIX.125: stacked the right way round) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -192.0, 2.0]},
-			"wall_kits_by_side": {"east": "elven_edhil_blind_ruined", "north": "elven_edhil_blind_ruined", "south": "elven_edhil_blind_ruined", "west": "elven_edhil_blind_ruined"}
+			"wall_kits_by_side": {"east": "old_stone_ruined", "north": "old_stone_ruined", "south": "old_stone_ruined", "west": "old_stone_ruined"}
 		},
 		"mume:9584891": {
 			"position": {"at": [569.0, -81.0, 0.0], "evidence": "MAPEDIT.63 item 7 (the user, 2026-10-18: \"107265 must be an instance 1n and free space for 107315 connecting to normal placed 107316\"; \"Also to the previous point 106715 must be squeezed into 107235 instead\"): Dead Forest along the Road the whole cell 106715 freed: north side on 107259, east side on 107316, south on 106233 (the user, 2026-10-18 (MAPEDIT.63, the Mirkwood batch)) (tools/place_by_hand.py, mapedit63-mirkwood)", "origin": "hand", "was": [569.0, -81.0, 0.0]},

@@ -1,5 +1,32 @@
 {
 	"schema": 1,
+	"dwarven_default": {"dwarven": "dwarven", "dwarven_ruined": "dwarven_ruined", "dwarven_defiled": "dwarven_defiled", "dwarven_cut": "dwarven_cut"},
+	"retired": {
+		"families": ["worked"],
+		"kept_people": ["dwarven"],
+		"aged": ["worn", "neglected", "abandoned", "forgotten"],
+		"kits": {
+			"mannish": {"": "bree_stone_blind", "timber": "bree_board_blind", "living_wood": "bree_board_blind", "wattle": "bree_blind", "brick": "bree_brick", "logs": "finish_log_post", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined"},
+			"numenorean": {"": "fornost_blind", "timber": "bree_board_blind", "living_wood": "bree_board_blind", "wattle": "bree_blind", "brick": "bree_brick", "logs": "finish_log_post", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined", "aged": "old_stone_blind"},
+			"mannish_ruined": {"": "old_stone_ruined"},
+			"elven_edhil_ruined": {"": "old_stone_ruined"},
+			"elven_edhil_hall_ruined": {"": "old_stone_ruined"},
+			"elven_edhil_blind_ruined": {"": "old_stone_ruined"},
+			"numenorean_ruined": {"": "old_stone_ruined"},
+			"elven": {"": "rivendell_wall", "timber": "havens_timber", "living_wood": "havens_timber", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined"},
+			"elven_house": {"": "rivendell_wall", "timber": "havens_timber", "living_wood": "havens_timber", "desolated": "old_stone_ruined", "ruined": "old_stone_ruined"},
+			"elven_ruined": {"": "old_stone_ruined"},
+			"elven_house_ruined": {"": "old_stone_ruined"},
+			"orcish": {"": "orc_stone", "timber": "orc_logs", "logs": "orc_logs", "hide": "orc_hides"},
+			"orcish_hewn": {"": "orc_stone", "timber": "orc_logs", "logs": "orc_logs", "hide": "orc_hides"}
+		},
+		"looks": {
+			"timber": {"": "bree_board_blind", "orcish": "orc_logs", "silvan": "havens_timber", "elven": "havens_timber"},
+			"logs": {"": "finish_log_post", "orcish": "orc_logs"},
+			"rough": {"": "old_stone_blind", "orcish": "orc_stone"}
+		},
+		"natural": {"orcish": "orc_rock", "orcish_hewn": "orc_rock"}
+	},
 	"roofed": {"elven": "elven_house", "elven_ruined": "elven_house_ruined"},
 	"places": {
 		"space:airy-house": {"elven_house": "havens_house"},
@@ -325,7 +352,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_red_plaster": {
-			"outside": "numenorean",
+			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -556,7 +583,7 @@
 			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
 		},
 		"finish_rust_tube": {
-			"outside": "numenorean",
+			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -568,7 +595,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_mould": {
-			"outside": "numenorean",
+			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -580,7 +607,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-stone", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_smooth_rock": {
-			"outside": "numenorean",
+			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -593,7 +620,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/smooth-rock-leaf", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_black_rock": {
-			"outside": "numenorean",
+			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -606,7 +633,7 @@
 			"own_leaf": {"file": "../house_parts/town_finish/black-rock-leaf", "size": [0.53, 2.55, 0.12], "pair": true}
 		},
 		"finish_old_brick": {
-			"outside": "numenorean",
+			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -619,7 +646,7 @@
 			"named_leaves": [{"has": ["green wood"], "file": "../house_parts/town_finish/tharbad-leaf-green", "size": [1.1, 2.6, 0.12], "pair": false}, {"has": ["black wood"], "file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": false}]
 		},
 		"finish_mossy_brick": {
-			"outside": "numenorean",
+			"outside": "fornost_blind",
 			"dir": "mannish",
 			"base": "worked",
 			"own_colour": true,
@@ -638,7 +665,7 @@
 			"files": {"wall": "../house_parts/tharbad/street-wall", "wall_half": "../house_parts/tharbad/street-wall-half", "wall_detail": "../house_parts/tharbad/street-wall-window", "corner": "../house_parts/tharbad/street-corner", "gate": "../house_parts/tharbad/street-gate"},
 			"detail_share": 0.17,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"tharbad_town": {
 			"dir": "numenorean",
@@ -649,7 +676,7 @@
 			"files": {"wall": "../house_parts/tharbad/street-wall", "wall_half": "../house_parts/tharbad/street-wall-half", "wall_detail": "../house_parts/tharbad/street-wall", "corner": "../house_parts/tharbad/street-corner", "gate": "../house_parts/tharbad/street-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"grey-castle": {
 			"dir": "numenorean",
@@ -907,7 +934,7 @@
 			"detail_share": 0.2,
 			"variants": {"wall_detail": ["../house_parts/fornost/wall-patched", "../house_parts/fornost/wall-window"]},
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"fornost_blind": {
 			"dir": "numenorean",
@@ -917,7 +944,7 @@
 			"files": {"wall": "../house_parts/fornost/wall", "wall_half": "../house_parts/fornost/wall-half", "wall_detail": "../house_parts/fornost/wall", "corner": "../house_parts/fornost/corner", "gate": "../house_parts/fornost/gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"fornost_mended": {
 			"dir": "numenorean",
@@ -928,7 +955,7 @@
 			"detail_share": 0.2,
 			"variants": {"wall_detail": ["../house_parts/fornost/wall-patched"]},
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"fornost_ruined": {
 			"dir": "numenorean",
@@ -939,7 +966,7 @@
 			"detail_share": 0.2,
 			"variants": {"wall_detail": ["../house_parts/fornost/wall-broken"]},
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"old_stone": {
 			"dir": "numenorean",
@@ -951,7 +978,7 @@
 			"detail_share": 0,
 			"front": ["wall", "wall_detail"],
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"old_stone_blind": {
 			"dir": "numenorean",
@@ -962,7 +989,7 @@
 			"files": {"wall": "../house_parts/old_stone/wall", "wall_half": "../house_parts/old_stone/wall-half", "wall_detail": "../house_parts/old_stone/wall", "gate": "../house_parts/old_stone/gate", "corner": "../house_parts/old_stone/corner"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"old_stone_ruined": {
 			"dir": "numenorean",
@@ -974,7 +1001,7 @@
 			"detail_share": 0.2,
 			"variants": {"wall_detail": ["../house_parts/old_stone/wall-broken"]},
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
+			"own_leaf": {"file": "../house_parts/town_finish/tharbad-leaf-black", "size": [1.1, 2.6, 0.12], "pair": true}
 		},
 		"elven_ruined": {
 			"dir": "elven_ruined",
@@ -1062,7 +1089,7 @@
 			"detail_share": 0.25,
 			"front": ["wall", "wall_detail"],
 			"pillar_parts": {"foot": "elven/pillar-foot", "shaft": "elven/pillar-shaft", "head": "elven/pillar-head"},
-			"own_leaf": {"file": "elven/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
+			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
 },
 		"orc_logs": {
 			"dir": "orcish",
@@ -1098,6 +1125,15 @@
 		"orc_stone": {
 			"dir": "orcish",
 			"base": "worked",
+			"own_colour": true,
+			"leaf": "base",
+			"files": {"wall": "../house_parts/orc_camp/bay-stone", "wall_half": "../house_parts/orc_camp/bay-stone-half", "wall_detail": "../house_parts/orc_camp/bay-stone-slit", "gate": "../house_parts/orc_camp/gate-way-stone"},
+			"detail_share": 0.3,
+			"own_leaf": {"file": "../house_parts/orc_camp/door-leaf", "size": [2.75, 3.4, 0.21], "pair": false}
+		},
+		"orc_rock": {
+			"dir": "orcish",
+			"base": "natural",
 			"own_colour": true,
 			"leaf": "base",
 			"files": {"wall": "../house_parts/orc_camp/bay-stone", "wall_half": "../house_parts/orc_camp/bay-stone-half", "wall_detail": "../house_parts/orc_camp/bay-stone-slit", "gate": "../house_parts/orc_camp/gate-way-stone"},

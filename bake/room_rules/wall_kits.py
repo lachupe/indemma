@@ -247,6 +247,32 @@ def under_roof(kit):
     return str(part("roofed").get(kit, kit))
 
 
+def renewed(family, kit, look, materials, people):
+    reads.touch(part_token("retired"))
+    reads.touch(part_token("dwarven_default"))
+    held, dwarven = table().get("retired"), table().get("dwarven_default", {})
+    said = materials if isinstance(materials, dict) else {}
+    if kit in dwarven:
+        return str(dwarven[kit]), look, ""
+    if not held:
+        return kit, look, ""
+    if people in held["kept_people"] or look and look not in held["looks"]:
+        return kit, look, ""
+    worked = family in held["families"]
+    if not worked and not look and kit in held["natural"]:
+        return str(held["natural"][kit]), look, ""
+    choices = held["kits"].get(kit)
+    if choices:
+        state = str(said.get("state", ""))
+        keys = [state if state == "ruined" else "", str(said.get("walls", "")), look, "aged" if state in held["aged"] else ""]
+        new = next((choices[key] for key in keys if key and key in choices), choices[""])
+        return new, "", str(choices.get("desolated", ""))
+    if not look or not worked:
+        return kit, look, ""
+    looks = held["looks"][look]
+    return kit or str(looks.get(people, looks[""])), "", ""
+
+
 def place_row(spaces):
     places = part("places")
     return next((places[space] for space in spaces if space in places), {})

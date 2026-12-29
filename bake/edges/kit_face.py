@@ -532,6 +532,19 @@ def one_wall(record, a, b):
     return street_kit
 
 
+def renew(step, face, rid):
+    if not face:
+        return
+    materials = step.resolve(str(face.get("of") or rid)).get("materials")
+    kit, wall, razed = wall_kits.renewed(str(face.get("family", "")), str(face.get("kit", "")), str(face.get("look", "")), materials,
+                                        str(face.get("culture", "")))
+    if (kit, wall) == (face.get("kit"), face.get("look")):
+        return
+    set_finish(face, kit, wall)
+    if razed:
+        face["ruin_kit"] = razed
+
+
 def of(step, rid, side, narrowed=False, walled_arch=False):
     mine = stated(step, rid, side, narrowed, walled_arch)
     if not mine:
@@ -540,8 +553,9 @@ def of(step, rid, side, narrowed=False, walled_arch=False):
         theirs = stated(step, other, (side + 2) % 4, narrowed, walled_arch) if other in step.catalogue.rooms else {}
         if theirs:
             one_wall({"a": rid, "b": other}, mine, theirs)
-            return mine
+            break
     mine.pop(STANDS, None)
+    renew(step, mine, rid)
     return mine
 
 
@@ -818,6 +832,8 @@ def wear(step, record, narrowing):
     if not a and not b:
         return False
     street_kit = one_wall(record, a, b)
+    renew(step, a, a_id)
+    renew(step, b, b_id)
     for face, other in ((a, b), (b, a)):
         if face:
             kit = str(face["kit"])

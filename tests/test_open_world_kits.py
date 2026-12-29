@@ -220,7 +220,7 @@ class CityArchChain(unittest.TestCase):
     def test_a_small_arch_no_one_named_keeps_its_own_wall_and_gate(self):
         record, doorway = self.laid("8045", "8013", "west", "space:rivendell-2")
         self.assertEqual(record["arch"]["form"], "small")
-        self.assertEqual((doorway["kit"], doorway["file"]), ("elven", "wallkits/elven/gate-open"))
+        self.assertEqual((doorway["kit"], doorway["file"]), ("rivendell_wall", "house_parts/rivendell/gate"))
 
 
 class CityKitRows(unittest.TestCase):

@@ -1,6 +1,7 @@
 """One room's record, the `room_fact` piece (RoomFactRules.room_of): everything about the room, its four sides and its exits."""
 from __future__ import annotations
 
+from bake.room_rules import wall_kits
 from bake.room_rules.room_facts import look, presentation as p, water, wear, words
 from bake.room_rules.side_records import boundary, door_models, kit_house, side_records
 from bake.shared import way_shape
@@ -71,9 +72,11 @@ def room_of(w, rid):
     family = wear.family_of(w, rid, patch)
     wears = wear.of(w, rid, patch, family)
     materials = w.resolve(wears["from"]).get("materials")
+    worn_by = wears["culture"]
+    kit = wall_kits.renewed(family, wears["kit"], wears["look"], materials, worn_by)[0]
     facts = {
         "look": patch,
-        "kit": wears["kit"],
+        "kit": kit,
         "kit_roofed": wears["roofed"],
         "roof_state": kit_house.roof_fact(w, rid),
         "natural_ground": natural_ground(w, rid, floor_terrain),

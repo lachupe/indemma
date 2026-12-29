@@ -78,6 +78,11 @@ def wear_of_every_room(lines):
     return worn
 
 
+def retired(wears):
+    kit, look = wears[:2]
+    return (wall_kits.renewed("worked", kit, look, {}, "")[0], *wears[1:])
+
+
 class ElvenOldKit(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -104,7 +109,7 @@ class ElvenOldKit(unittest.TestCase):
         before, after = wear_of_every_room(self.lines)
         changed = {room for room in before if before[room] != after[room]}
         self.assertEqual({}, {room: (before[room], after[room]) for room in changed - set(self.lines)})
-        self.assertEqual(set(), changed & self.pins)
+        self.assertEqual(set(), {room for room in changed & self.pins if retired(before[room]) != retired(after[room])})
 
 
 if __name__ == "__main__":

@@ -453,7 +453,7 @@
 			"room": "map:102076",
 			"frame": "",
 			"fields": {
-				"wall_kit": "mannish"
+				"wall_kit": "bree_stone_blind"
 			},
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A room keeps the wall it has today; our choice. Undo: drop this line (spec small-places-walls-b2-1228)."
 		}
