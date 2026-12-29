@@ -20,6 +20,9 @@ data, showing the data and commands going in the opposite direction." "The goal 
 instantly. Incoming data is NOT slowed down by anything and if possible is rendered in at least 2 things ASAP: Log / Transcript
 and Room Info. This two must be almost detached from the rest. The rest may be rendering lazily (almost, not realy, just lower
 prio)". "(actually avatar would be great second candidate)".
+The user, 2026-12-29, on the measures: "We should care about metrics: signal arrived, how fast is it on the screen; button
+pressed, how fast does it leave the application (users machine)". These two, end to end, are what this ticket is judged by; the
+stages in between only explain them.
 Outcome: a key's command is on the wire at once, and MUME's answer shows in the Log, the Transcript, Room Info and the avatar's
 step before the rest of the world reacts to it. The rest follows within a few frames.
 Not here: the cost of single world pieces (PERF.205, PERF.206, PERF.50), which stays with their owners.
