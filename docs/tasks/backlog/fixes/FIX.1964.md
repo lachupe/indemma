@@ -178,3 +178,7 @@ The far-parts fault found on the way is FIX.2038. The flicker of the door at 123
 ## Note 2026-12-29
 
 The user, 2026-12-29, asked whether to add an edge-smoothing option (MSAA, off by default, cost measured) or accept the faint shimmer: "What is this edge smoothening option? If easy to add, ok". It is easy: one more choice in the Anti-aliasing row that exists. So it is built; the default stays as it is.
+
+## Note 2026-12-29
+
+Frame cost, 2026-12-29, RTX 3060 Ti, 1920x1080, Forward+, tip cbc94e9bf5, SMAA against MSAA 4x, graphics card time per frame: 123232 3.98 -> 4.27 ms, 117089 5.01 -> 5.45 ms, 118141 10.2 -> 11.4 ms, so 7 to 12 % more. One full pair; the repeated SMAA run agreed within 0.03 ms in the first two rooms, then the second round was cut off before 118141 and before its MSAA run. Not measured on a weaker card. Results: storage/tmp/hardening/1964cost.
