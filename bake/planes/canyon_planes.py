@@ -94,9 +94,9 @@ def fall_bed(ctx, body, i):
     return min(below + least) if below or least else None
 
 
-def bed_halves(bodies):
+def bed_halves(bodies, hand=None):
     """{member id: the bed's half width in units} of the canyons' bodies (tools/land_trench.py bed_half)."""
-    return {str(i): float(r["bed_half"]) for b in bodies or () for i, r in (b.get("rooms") or {}).items() if r.get("bed_half")}
+    return {**{str(i): float(r["bed_half"]) for b in bodies or () for i, r in (b.get("rooms") or {}).items() if r.get("bed_half")}, **(hand or {})}
 
 
 def channel(members, halves, default, other):
