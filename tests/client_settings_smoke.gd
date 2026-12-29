@@ -301,7 +301,7 @@ func press_in(dialog: KeysDialog, code: Key) -> void:
 	key.keycode = code
 	key.physical_keycode = code
 	key.pressed = true
-	dialog._input(key)
+	dialog.get_viewport().push_input(key)
 
 func check_release(path: String) -> void:
 	var commands: CommandRunner = app.commands
