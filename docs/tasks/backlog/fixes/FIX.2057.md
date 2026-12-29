@@ -10,12 +10,13 @@ verification: {"scenario": "the dry run and the test hold the acceptance lines"}
 topic_plan: "self"
 fast_check: "tests/test_side_compose.py"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2057-side-words-1227"
-worktree: "mume3d-bf-2029"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2029", "branch": "fix/2057-side-words-1227", "started": "2026-12-27T18:03:15Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "2998efb3ba98", "verdict": "land", "check": ["test_built_frames.py"], "remaining": "the bake; pictures of 115013, 11336 west, 116797 north", "source": "storage/topics/bugfixing-1224b/review-independent-105.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c"
+worktree: "mume3d-bf-2029"
+stage_note: "trial bake and gate passed on the same tree; bake 13:00"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2029", "branch": "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c", "started": "2026-12-29T09:01:13Z"}
 ---
 
 # FIX.2057 — Side words: a sentence about elsewhere hides the room's own railing (115013), and six wordings about far things still choose an edge
