@@ -52,3 +52,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+29 Dec, first look: red only when the test shared a process with others (2 of 4 such runs: integration-nonbake-1229g-1229-203742-1482983 and -222655-2753509; green -204719-1597745 and fix-bugfixing-nobake-1229s-1229-192714-412020), 0 of 6 alone. _props_view() in room_ladder.gd skips a nearer room that waits for faces, a deck or web seats from a worker thread, so a farther one goes on. The same pair both times speaks against pure chance. The PERF.308 commits (e82d008a03 and after) came later than the first red.
