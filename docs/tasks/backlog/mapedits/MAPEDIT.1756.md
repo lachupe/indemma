@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "580646b91197ce4d872e82c6e11f3b18"
 requested_at: "2026-12-29T16:06:14Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The transcript keeps the size you drag it to and no longer covers the room description panel"}
+topic_plan: "self"
+fast_check: "hud_resize_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1756 — transcript should not cover room info
