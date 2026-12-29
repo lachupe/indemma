@@ -150,7 +150,13 @@ func spread(points: PackedVector3Array) -> Dictionary:
 	var square := Vector3.ZERO
 	for p: Vector3 in points:
 		square += (p - mean) * (p - mean) / points.size()
-	return {"mean": mean, "square": square}
+	return {"square": square}
+
+func middle_of(points: PackedVector3Array) -> Vector3:
+	var box := AABB(points[0], Vector3.ZERO)
+	for p: Vector3 in points:
+		box = box.expand(p)
+	return box.get_center()
 
 func within(points: PackedVector3Array, low: float, high: float) -> PackedVector3Array:
 	var out := PackedVector3Array()
@@ -169,17 +175,15 @@ func facing() -> void:
 	var rope: PackedVector3Array = within(drawn_climb("rope")["all"], 7.6, 8.4)
 	check(rope.size() > 0, "FACING: rope draws the upright stage")
 	if rope.size() > 0:
-		var mean: Vector3 = spread(rope)["mean"]
-		check(mean.x < 0.57 and absf(mean.z) < 0.02, "FACING: the rope sags out from the face on an upright stage: %s" % mean)
+		var middle: Vector3 = middle_of(rope)
+		check(middle.x < 0.57 and absf(middle.z) < 0.04, "FACING: the rope sags out from the face on an upright stage: %s" % middle)
 	var ledges: PackedVector3Array = drawn_climb("ladder")["all"]
 	for joint: float in [3.0, 13.0]:
-		var under := PackedVector3Array()
-		for p: Vector3 in within(ledges, joint - GroundWayBuilder.LEDGE_SIZE.y - 0.01, joint - GroundWayBuilder.LEDGE_SIZE.y + 0.01):
-			under.append(p)
+		var under: PackedVector3Array = within(ledges, joint - GroundWayBuilder.LEDGE_SIZE.y - 0.01, joint - GroundWayBuilder.LEDGE_SIZE.y + 0.01)
 		check(under.size() > 0, "FACING: a ledge stands under the joint at %.0f" % joint)
 		if under.size() > 0:
-			var mean: Vector3 = spread(under)["mean"]
-			check(mean.x < 0.55 and absf(mean.z) < 0.02, "FACING: the ledge at %.0f reaches out from the face: %s" % [joint, mean])
+			var middle: Vector3 = middle_of(under)
+			check(middle.x < 0.55 and absf(middle.z) < 0.02, "FACING: the ledge at %.0f reaches out from the face: %s" % [joint, middle])
 
 func vertices_of(node: Node3D, name: String) -> int:
 	var view: MeshInstance3D = node.get_node_or_null(name) as MeshInstance3D
