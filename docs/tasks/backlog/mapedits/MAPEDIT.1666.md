@@ -14,6 +14,8 @@ verification: {"visual": "The lower right windows show only the open group's tab
 topic_plan: "self"
 fast_check: "info_window_smoke"
 deep_check: "none"
+implementers: ["ui-session"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e454077efda9", "verdict": "land", "check": ["info_window_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-who.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1666 — we should split this windows into groups already now.
@@ -133,3 +135,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Validation
 
 Already answered by 0f83eeb3aa, in integration/bake-1229-1300; `info_window_smoke`.
+
+## Independent review 2026-12-29 · e454077efda9 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: e454077efda9
+- verdict: land
+- check: info_window_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-who.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
