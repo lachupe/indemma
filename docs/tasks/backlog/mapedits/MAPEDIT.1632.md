@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "in-progress"
-branch: "mapedit/tharbad-east-29"
-worktree: "mume3d-tharbad-east-29"
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-east-29", "branch": "mapedit/tharbad-east-29", "started": "2026-12-29T11:28:27Z"}
+stage: "handed-over"
+branch: "mapedit/tharbad-inn-29"
+worktree: "mume3d-tharbad-inn-29"
+stage_note: "Combined Tharbad branch. Verify after bake per <storage>/topics/tharbad-29/postbake.md. East gate from both sides, pipe, tracks and stair landing."
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-inn-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T11:47:45Z"}
 ---
 
 # MAPEDIT.1632 — Tharbad — Clear the east water gate beneath the city wall
