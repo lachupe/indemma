@@ -923,6 +923,38 @@
    "origin": "hand",
    "evidence": "FEAT.660, Hidden Orkish Outpost 114113: thick sharp logs tied with vines form the southern palisade. Keep the latched wooden gate and stand the scorched logs beside it.",
    "model": "orc_palisade_run"
+  },
+  "mapedit1643-fornost-fighting-ground": {
+   "kind": "fence",
+   "sides": [
+    "3930 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. Fence the Cockfighting Grounds on the blind side beside the stable. Its ways run south and east. Undo: drop this line."
+  },
+  "mapedit1643-fornost-garden-north": {
+   "kind": "wall",
+   "sides": [
+    "119733 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. The concealed Tranquil Garden keeps the low wall against the pond, with no passage through it (MAPEDIT.911). Undo: drop this line."
+  },
+  "mapedit1643-fornost-garden-south": {
+   "kind": "wall",
+   "sides": [
+    "119733 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. Return the low wall to the cliff on the south of the Tranquil Garden, clear of its eastern door (MAPEDIT.911). Undo: drop this line."
+  },
+  "mapedit1643-fornost-park": {
+   "kind": "hedge",
+   "sides": [
+    "3851 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. End the Ruined Park in a hedge before the south wall. The park looks out onto that wall but has no southern exit. Undo: drop this line."
   }
  }
 }
