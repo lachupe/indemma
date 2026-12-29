@@ -7,22 +7,21 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2344 — Holds, ropes and cracks of tall climbs turn away from the cliff in their middle part
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-29 by the House kit partner by reading (HKP-P4H-1 and HKP-P4H-2, storage/topics/house-kit-proofread-1229/findings.md); not reported by a player.
+Outcome: every stage of a climb faces the same cliff. ground_way_builder.gd takes the direction from each stage's own lean and falls back to north for an upright stage; the finder counts 10 stages in 9 climbs over 12 m, and 26 climbs of several faces drawn double.
+Depends on: none
+Constraints: client only, no bake
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The upright middle stages face as their neighbours or the way's own normal say.
+- No face of a climb is drawn twice.
 
 ## Validation
 
