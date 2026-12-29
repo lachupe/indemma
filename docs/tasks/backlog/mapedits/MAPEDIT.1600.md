@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Fornost reshaping"
 verification: {"visual": "East from market through the arch and north over bridge, plus view from battlements"}
 topic_plan: "self"
 fast_check: "test_specs_apply.py"
 deep_check: "Compare all rooms and arch, bridge and gate route before and after"
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "in-progress"
+branch: "mapedit/fornost-minas-29"
+worktree: "mume3d-fornost-minas"
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-minas-29", "started": "2026-12-29T09:19:08Z"}
 ---
 
 # MAPEDIT.1600 — Fornost — place Minas Brethil beyond the east arch in the town instance
