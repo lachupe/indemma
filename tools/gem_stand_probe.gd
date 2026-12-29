@@ -1,12 +1,14 @@
 extends "res://tools/long_frames_probe.gd"
 
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+
 func run() -> void:
 	create_timer(float(HeadlessWorld.argument("limit", "900"))).timeout.connect(func() -> void:
 		push_error("gem_stand_probe: out of time")
 		quit(2))
 	if not await load_world(HeadlessWorld.argument("start", local_reference("1578"))):
 		return
-	var surface: WorldSurface = app.catalogue.layout.ground.land.surface
+	var surface: WorldSurfaceScript = app.catalogue.layout.ground.land.surface
 	for row: Dictionary in surface.sockets:
 		cold_row(row)
 		await process_frame
@@ -88,14 +90,14 @@ func cold_row(row: Dictionary) -> void:
 	again.free()
 	var words: PackedStringArray = []
 	var total: float = 0.0
-	for step: String in steps:
-		words.append("%s=%.1f" % [step, steps[step]])
-		total += float(steps[step])
+	for part_name: String in steps:
+		words.append("%s=%.1f" % [part_name, steps[part_name]])
+		total += float(steps[part_name])
 	print("GEM gem=%s room=%s pieces=%d parts=%d meshes_ms=%.1f cold_ms=%.1f warm_stand_ms=%.1f %s" % [name, id, pieces.size(), parts.size(), meshes_ms, total, warm_ms, " ".join(words)])
 
-static func lap(steps: Dictionary, step: String, from: int) -> int:
+static func lap(steps: Dictionary, part_name: String, from: int) -> int:
 	var now: int = Time.get_ticks_usec()
-	steps[step] = float(steps.get(step, 0.0)) + (now - from) / 1000.0
+	steps[part_name] = float(steps.get(part_name, 0.0)) + (now - from) / 1000.0
 	return now
 
 func colours(name: String, piece: String, mesh: Mesh) -> void:
