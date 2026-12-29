@@ -1,0 +1,42 @@
+{
+	"name": "mapedit-20261229-tharbad-east",
+	"who": "the user, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:11573",
+			"frame": "space:tharbad",
+			"at": [
+				217.0,
+				-191.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1632 \"Also the gate to the east should clear\": Keep Back Alley beside the eastward footprints on A Small Bridge, with the whole north edge at the wall stairs. Leave the southern half clear over the water. Undo: drop this line (spec mapedit-20261229-tharbad-east)"
+		},
+		{
+			"room": "map:11590",
+			"frame": "space:tharbad",
+			"at": [
+				217.0,
+				-192.25,
+				-1.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1632 \"Also the gate to the east should clear\": Run the narrow channel under the arched city wall south of the landing, between Under a Small Bridge and the hidden eastern gate. Keep the river below the city per MAPEDIT.425. Undo: drop this line (spec mapedit-20261229-tharbad-east)"
+		}
+	],
+	"watch": [
+		11526,
+		11574,
+		11575,
+		11591,
+		11592,
+		11497
+	]
+}

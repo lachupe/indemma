@@ -4748,8 +4748,8 @@
 				{"prop": "wall_relief", "pieces": ["town_sewer_landing"], "anchor": "wall", "side": "south", "along": 0.5, "off": 7.33, "up": -0.092, "facing": -1, "height": 0.106, "tint": "none", "state": "worn", "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11526: “The planks, half-way sunken in the mud”. Worn boards measured from Black Moon Street. Undo: drop this line."},
 				{"prop": "wall_relief", "pieces": ["town_sewer_landing"], "anchor": "wall", "side": "south", "along": 0.505, "off": 11.81, "up": -0.089, "facing": 181, "height": 0.104, "tint": "none", "state": "worn", "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11526: “The planks, half-way sunken in the mud”. Worn boards measured from Black Moon Street. Undo: drop this line."},
 				{"prop": "wall_relief", "pieces": ["town_sewer_landing"], "anchor": "wall", "side": "south", "along": 0.5, "off": 13.63, "up": -0.091, "facing": 0, "height": 0.106, "tint": "none", "state": "worn", "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11526: “The planks, half-way sunken in the mud”. Worn boards measured from Black Moon Street. Undo: drop this line."},
-				{"prop": "wall_relief", "pieces": ["tharbad_mud_tracks"], "anchor": "floor", "at": [3.3, -4.0], "facing": 90.0, "height": 0.089, "tint": "none", "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11526: “A track of foot- prints leads off to the east through the mud.” Undo: drop this line."},
-				{"prop": "wall_relief", "pieces": ["tharbad_mud_tracks"], "anchor": "floor", "at": [6.35, -4.0], "facing": 90.0, "height": 0.089, "tint": "none", "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11526: “A track of foot- prints leads off to the east through the mud.” Undo: drop this line."}
+				{"prop": "wall_relief", "pieces": ["tharbad_mud_tracks"], "anchor": "floor", "at": [3.3, -2.0], "facing": 90.0, "height": 0.089, "tint": "none", "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11526: “A track of foot- prints leads off to the east through the mud.” MAPEDIT.1632 (2026-12-29) aligns the prints with the narrower Back Alley. Undo: restore -4.0."},
+				{"prop": "wall_relief", "pieces": ["tharbad_mud_tracks"], "anchor": "floor", "at": [6.35, -2.0], "facing": 90.0, "height": 0.089, "tint": "none", "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11526: “A track of foot- prints leads off to the east through the mud.” MAPEDIT.1632 (2026-12-29) aligns the prints with the narrower Back Alley. Undo: restore -4.0."}
 			],
 			"note": "MAPEDIT.1590 (the user, 2026-12-29): “Its planks on the mud”. The street runs north from Black Moon Street to Old Tower Street. The footprints turn east to Back Alley in the southern cell. Undo: restore bridge@north."
 		},
@@ -4759,7 +4759,7 @@
 				"north": {"kind": "parapet", "height": "low", "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11573: “Stone stairs, built into the city wall itself”. Keep the view down to the stair foot. Undo: drop this line."},
 				"east": {"kind": "parapet", "height": "low", "evidence": "MAPEDIT.1590 (the user, 2026-12-29): “THis must be a section ofthe wall?” The block ends here above the gate. Undo: drop this line."}
 			},
-			"note": "MAPEDIT.1590: Open landing above the East Gate. The armoury stands south, the prints approach from the west and the stone stairs descend to Chapman’s Lane."
+			"note": "MAPEDIT.1590, MAPEDIT.1632: Open landing north of the East Gate. The armoury stands south, the prints approach from the west and the stone stairs descend to Chapman’s Lane."
 		},
 		"mume:13998700": {
 			"environment": "interior",
