@@ -70,3 +70,7 @@ The black square at 14677 is gone (a cleft with a small seated door stands there
 ## Boulders on the cliff, 2026-12-25
 
 The pale boulders behind 14677 are side pieces (14677 north, 14679 south, 14676, 14678 east) on land of 45 to 75 degrees. bake/side_pieces/piece_footing.py footing() has no slope limit; it sinks a piece until its ring is buried. The class is large: of 146,744 stones on the map 29,969 lie on land steeper than 45 degrees, 8,246 steeper than 65. Refusing them would thin the cliffs everywhere, so it is a choice of look for the user (recommended: seat tall stones flat into faces over 45 degrees, tried on one place first). Not started. Findings: storage/topics/bugfixing-1224b/1352-findings.md
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: user's choice on the boulders is still unasked or unanswered. A fault seen again becomes a new ticket.
