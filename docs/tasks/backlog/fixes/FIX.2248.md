@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.2248 — Indoor places still on the old automatic layout, and towers drawn as hanging floors: census, order, then place by hand
