@@ -53,3 +53,7 @@ feat/tower-bodies-1229 @ a01d1f6e91: 37 of 101 towers get a body from ground to 
 ## Refactor under the allowances
 
 feat/tower-bodies-1229 @ 059ccc5af4 holds the see-through branch b6c4bc3320 and main 7faf72b0cd. The see-through helpers moved so that no file is over its allowance, and seven open tower tops lose the room ceiling. Not yet run in the engine; a fresh review is under way, then one engine run and one landing gate for both tickets.
+
+## Second review
+
+Findings mended, second look passed; engine run hk-towers2 ordered for towers and see-through (13 smokes, 31 views). Then one landing gate for both, no bake.
