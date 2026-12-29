@@ -426,7 +426,47 @@ static func stair_feet(catalogue: MapCatalogue, court: String, above: Rect2, bel
 				feet.append(foot)
 	return feet
 
-static func landing_arcade(surface: SurfaceTool, heads: Array[Vector3], extent: Vector2, height: float, clear: Rect2, daylight: int) -> void:
+static func distant_gallery(catalogue: MapCatalogue, upper: String, lower: String, stair: bool) -> MeshInstance3D:
+	var layout := catalogue.layout
+	var frame := layout.frame_of(lower)
+	var above := layout.rect_of(upper)
+	var below := layout.rect_of(lower)
+	var rise := SpaceRead.floor_in_frame(layout, upper, frame) - SpaceRead.floor_in_frame(layout, lower, frame)
+	var gap := terrace_gap(catalogue, upper, [])
+	if gap <= 0.0 or rise <= gap:
+		return null
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_color(GALLERY_IVORY)
+	surface.set_uv(Vector2.ZERO)
+	var shift := (above.get_center() - below.get_center()) * Grid.SIZE
+	var deck := Vector3(shift.x, rise - gap * 0.5, -shift.y)
+	HouseKitCrown._append_box(surface, Vector3(above.size.x * Grid.SIZE, gap, above.size.y * Grid.SIZE), Transform3D(Basis.IDENTITY, deck))
+	var span := below.size * Grid.SIZE
+	var inset := span * 0.5 - Vector2.ONE * GALLERY_SETBACK if stair else span * 0.40
+	var heads: Array[Vector3] = []
+	for x: float in [-inset.x, inset.x]:
+		for z: float in [-inset.y, inset.y]:
+			heads.append(Vector3(x, rise - gap, z))
+	if stair:
+		for foot: Vector2 in stair_feet(catalogue, lower, above, below):
+			var offset := (foot - below.get_center()) * Grid.SIZE
+			var head := Vector3(offset.x, rise - gap, -offset.y)
+			if not heads.has(head):
+				heads.append(head)
+	for head: Vector3 in heads:
+		var centre := head - Vector3.UP * head.y * 0.5
+		HouseKitCrown._append_box(surface, Vector3(0.64, head.y, 0.64), Transform3D(Basis.IDENTITY, centre))
+		HouseKitCrown._append_box(surface, Vector3(1.13, 0.48, 1.13), Transform3D(Basis.IDENTITY, head - Vector3.UP * 0.24))
+	if stair:
+		var daylight := Grid.SIDES.find(TypedRead.text(frame_gallery(frame), "stair_daylight"))
+		landing_arcade(surface, heads, span, rise - gap, Rect2(), daylight, true)
+	var node := MeshInstance3D.new()
+	node.mesh = GpuReadback.commit(surface)
+	node.material_override = MaterialLibrary.standard(Color.WHITE, 0.82, MaterialLibrary.VERTEX_COLOURS)
+	return node
+
+static func landing_arcade(surface: SurfaceTool, heads: Array[Vector3], extent: Vector2, height: float, clear: Rect2, daylight: int, distant := false) -> void:
 	var spring := minf(1.63, height - 2.5)
 	if spring < 0.75:
 		return
@@ -447,10 +487,14 @@ static func landing_arcade(surface: SurfaceTool, heads: Array[Vector3], extent: 
 			if area.merge(Rect2(area.position + Vector2(normal.x, normal.z) * outset, area.size)).grow(ARCH_CHEEK).intersects(clear):
 				continue
 			var crown := 0.18 if side == daylight else 0.44
-			landing_arch(surface, start, finish, normal, spring, crown, outset)
+			if distant:
+				var lift := Vector3.UP * height
+				landing_arch(surface, start + lift, finish + lift, normal, spring, crown, outset, true)
+			else:
+				landing_arch(surface, start, finish, normal, spring, crown, outset)
 
-static func landing_arch(surface: SurfaceTool, start: Vector3, finish: Vector3, normal: Vector3, spring: float, crown: float, outset: float) -> void:
-	var count := 24
+static func landing_arch(surface: SurfaceTool, start: Vector3, finish: Vector3, normal: Vector3, spring: float, crown: float, outset: float, distant := false) -> void:
+	var count := 8 if distant else 24
 	var axis := (finish - start).normalized()
 	var bed := normal * 0.28
 	var cheek := normal * 0.34
@@ -471,6 +515,9 @@ static func landing_arch(surface: SurfaceTool, start: Vector3, finish: Vector3, 
 			var face := normal * side
 			var left := low + face * 0.28
 			var right := high + face * 0.28
+			if distant:
+				RoomCeiling.quad(surface, left, right, b + face * 0.34, a + face * 0.34, face, GALLERY_IVORY, Vector2.ZERO)
+				continue
 			for step: Vector2 in [Vector2(0.045, 0.36), Vector2(0.085, ARCH_CHEEK), Vector2(0.11, 0.34), Vector2(0.14, 0.34)]:
 				var offset := face * step.y + Vector3.UP * step.x
 				var tint := GALLERY_IVORY

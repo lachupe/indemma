@@ -668,9 +668,8 @@ static func open_lid(roof: MapRoof, over: bool, inside: bool, see_through: bool,
 func crowned_rooms() -> Dictionary[String, bool]:
 	var found: Dictionary[String, bool] = {}
 	for roof: MapRoof in roofs.values():
-		if roof.walls_room:
-			for id: String in roof.rooms:
-				found[id] = true
+		for id: String in roof.rooms if roof.walls_room else roof.walled_rooms:
+			found[id] = true
 	return found
 
 static func lid_covers(roof: MapRoof, eye: Vector3, focus: Vector3) -> bool:

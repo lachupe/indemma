@@ -81,6 +81,40 @@ func courtyard_roofline(map_data: MapCatalogue, index: BuildingIndex) -> void:
 		check(window.house_top() == window.horizon.level and window.levels_drawn(body).max() == window.horizon.level, "The map still cuts at the player's floor from " + body)
 	window.free()
 
+func distant_stair_gallery(map_data: MapCatalogue, index: BuildingIndex) -> void:
+	var window := MapWindow.new()
+	window.catalogue = map_data
+	window.buildings = index
+	window.regime = ViewRegime.EYES
+	window.current = "7996"
+	window.active_frame = map_data.layout.frame_of(window.current)
+	window.horizon.level = window.shown_storey(window.current)
+	window.hillside_top = window.hillside_above(window.current)
+	window.look_far(10)
+	var rooms := window.window_rooms(window.current, window.reach_for(window.current) * Grid.SIZE)
+	for upper: String in ["8058", "8050", "8046"]:
+		var lower := "8050" if upper == "8058" else ("8037" if upper == "8050" else "8007")
+		check(not rooms.has(upper) and window.far_galleries.has(upper), "The distant house has supports without loading " + upper)
+		if not window.far_galleries.has(upper):
+			continue
+		var stand := window.far_galleries[upper]
+		var bounds := stand.transform * stand.get_aabb()
+		var base := SpaceRead.floor_in_frame(map_data.layout, lower, window.active_frame)
+		var deck := SpaceRead.floor_in_frame(map_data.layout, upper, window.active_frame)
+		check(stand.visible and is_equal_approx(bounds.position.y, base) and is_equal_approx(bounds.end.y, deck), "The distant gallery joins both floors under " + upper)
+		check(stand.mesh.get_surface_count() == 1, "The distant gallery uses one surface at " + upper)
+		var view := MapRoomView.new()
+		window.show_view(upper, view)
+		check(not stand.visible, "The detailed supports replace the distant gallery at " + upper)
+		window.erase_view(upper)
+		view.free()
+		check(stand.visible, "Backing away restores the distant gallery at " + upper)
+	check(not window.far_galleries.has("8006"), "No distant deck is added over the fountain")
+	window.current = ""
+	window.set_view_regime(ViewRegime.MAP)
+	check(window.far_galleries.is_empty(), "Leaving first person drops the galleries before any room refresh")
+	window.free()
+
 func private_stair(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var view := MapRoomView.new()
 	view.begin_build(laid.catalogue, laid.overlay, "8060", index)
@@ -421,6 +455,7 @@ func run() -> void:
 	var index := BuildingIndex.new()
 	index.configure(laid.catalogue)
 	courtyard_roofline(laid.catalogue, index)
+	distant_stair_gallery(laid.catalogue, index)
 	var railings := 0
 	private_stair(laid, index)
 	entrance_stairs(laid, index)

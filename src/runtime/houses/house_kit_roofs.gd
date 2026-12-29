@@ -3,6 +3,7 @@ extends RefCounted
 
 const PATH: String = "res://data/house_kit/elven_roofs.json"
 const STANDALONE_PATH: String = "res://data/house_kit/shack_roofs.json"
+const LIDS_PATH: String = "res://data/house_kit/plain_lids.json"
 const NEAR: float = 0.002
 
 
@@ -13,6 +14,12 @@ static func table(section: String) -> Dictionary:
 static func read_ahead() -> void:
 	JsonFile.fixed(PATH)
 	JsonFile.fixed(STANDALONE_PATH)
+	JsonFile.fixed(LIDS_PATH)
+
+
+static func lid_plan(room: String) -> Dictionary:
+	var table_of := TypedRead.dict_of(JsonFile.fixed(LIDS_PATH))
+	return TypedRead.dict(TypedRead.dict(table_of, "roofs"), TypedRead.text(TypedRead.dict(table_of, "of"), room))
 
 
 static func standalone_plan(room: String) -> Dictionary:
@@ -233,6 +240,10 @@ static func over(roof: MapRoof) -> Array[Dictionary]:
 	if roof.map_catalogue == null or roof.map_catalogue.layout == null:
 		return targets
 	var standalone := roof.covering != MapRoof.ELVEN_CULTURE
+	var lid := plain_lid(roof) if standalone else {}
+	if not lid.is_empty():
+		targets.append(lid)
+		return targets
 	if standalone and standalone_plan(roof.anchor_id).is_empty():
 		return targets
 	if roof.cells.size() != roof.rooms.size() or not roof.rooms.has(roof.anchor_id):
@@ -264,6 +275,42 @@ static func over(roof: MapRoof) -> Array[Dictionary]:
 	return targets
 
 
+static func plain_lid(roof: MapRoof) -> Dictionary:
+	if roof.cells.size() != roof.rooms.size() or not roof.rooms.has(roof.anchor_id) or roof.model_over or roof.dug_in or not roof.named_model.is_empty():
+		return {}
+	var plan := {}
+	for room: String in roof.rooms:
+		plan = lid_plan(room)
+		if not plan.is_empty():
+			break
+	if plan.is_empty() or not lid_fits(roof, plan):
+		return {}
+	var layout := roof.map_catalogue.layout
+	var base := TypedRead.text(plan, "block")
+	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
+	var moved := LidPlacement.drawn_over(layout, roof.rooms, roof.cells, anchor).position
+	var from_origin := layout.centre_of(base) - Vector2(anchor.x, anchor.y) - moved
+	var up := MapRoof.offset(roof.cells[roof.rooms.find(base)] - anchor).y
+	return {"crown": HouseKitCrown.shut_plan(roof.map_catalogue, plan, roof.rooms),
+			"shift": Vector3(from_origin.x * Grid.SIZE, up, -from_origin.y * Grid.SIZE)}
+
+
+static func lid_fits(roof: MapRoof, plan: Dictionary) -> bool:
+	var layout := roof.map_catalogue.layout
+	var frame := StringName(TypedRead.text(plan, "frame"))
+	var base := TypedRead.text(plan, "block")
+	var at := TypedRead.dict(plan, "at")
+	for room: String in at:
+		var own := TypedRead.arr(at, room)
+		if not roof.rooms.has(room) or layout.frame_of(room) != frame or not same(layout.dims_of(room), Vector2(TypedRead.num_of(own[2]), TypedRead.num_of(own[3]))) \
+				or not same(layout.centre_of(room) - layout.centre_of(base), Vector2(TypedRead.num_of(own[0]), TypedRead.num_of(own[1]))):
+			return false
+	var bare := TypedRead.arr(plan, "bare")
+	return roof.covered_cells.all(func(cell: Vector3i) -> bool:
+		var room := roof.rooms[roof.cells.find(cell)]
+		return at.has(room) or bare.has(room))
+
+
 static func span_of(plan: Dictionary) -> Vector2:
 	var size := TypedRead.arr(plan, "size")
 	return Vector2(TypedRead.num_of(size[0], 1.0), TypedRead.num_of(size[1], 1.0)) if size.size() == 2 else Vector2.ONE
@@ -281,6 +328,16 @@ static func keep_true(roof: MapRoof, targets: Array[Dictionary]) -> void:
 	if targets.is_empty():
 		return
 	var plan := TypedRead.dict(targets[0], "crown")
+	if TypedRead.flag(plan, "true_size"):
+		var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
+		var stretch := LidPlacement.drawn_over(roof.map_catalogue.layout, roof.rooms, roof.cells, anchor).size
+		roof.own_tall = 1.0
+		roof.own_measure = Vector3(1.0 / stretch.x, 1.0, 1.0 / stretch.y)
+		for piece: MeshInstance3D in roof.pieces:
+			piece.scale = roof.own_measure
+		if roof.window_panes != null:
+			roof.window_panes.scale = roof.own_measure
+		return
 	var span := span_of(plan)
 	var boxed := boxed_rect(roof).size if single_multi_cell(roof) else Vector2.ONE
 	if boxed.x <= 0.0 or boxed.y <= 0.0:

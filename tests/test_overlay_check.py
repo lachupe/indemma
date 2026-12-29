@@ -118,6 +118,7 @@ SPACE_VALUES = {
     "space_footing": ("cut", "dug"),
     "model_rim": (0.0, 1.5),
     "space_flag": (False, "yes"),
+    "one_roof": ([["mume:1", "mume:2"]], [["mume:1"]]),
     "town_gate": ("great", "small"),
     "earthworks": ({"bank": {"line": [[0.0, 0.0], [1.0, 1.0]], "top": 2.0}, "storey": 1.0}, {"bank": {"line": [[0.0, 0.0]], "top": 2.0}}),
     "hillside": ({"storey": 0, "area": [0.0, 0.0, 2.0, 4.0], "lines": [{"x": 0.0, "points": [[0.0, 0.0], [4.0, 9.2]]}], "rooms": ["mume:1"],
