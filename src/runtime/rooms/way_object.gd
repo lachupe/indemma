@@ -142,14 +142,39 @@ static func seats_face(row_in: Dictionary, f: String) -> bool:
 const APART: String = "apart"
 
 static func placed(catalogue: MapCatalogue, row_in: Dictionary) -> Dictionary:
+	return standing_apart(row_in, apart_faces(catalogue, row_in))
+
+static func apart_faces(catalogue: MapCatalogue, row_in: Dictionary) -> Array:
 	var faces := TypedRead.dict(row_in, "faces")
-	var apart: Array = faces.keys().filter(func(f: String) -> bool: return WayRecords.conceals(TypedRead.dict(faces, f)) and in_built_wall(faces, f) and far_room_apart(catalogue, faces, f))
-	if apart.is_empty():
+	return faces.keys().filter(func(f: String) -> bool:
+		return hinge_undrawn(catalogue, row_in, f) or (WayRecords.conceals(TypedRead.dict(faces, f)) and in_built_wall(faces, f) and far_room_apart(catalogue, faces, f)))
+
+static func hinge_undrawn(catalogue: MapCatalogue, row_in: Dictionary, f: String) -> bool:
+	var faces := TypedRead.dict(row_in, "faces")
+	var hinge := hinge_of(row_in)
+	return TypedRead.text(row_in, "drawer") == DRAWER and not DiscoveryPolicy.row_conceals(row_in) and hinge != f and faces.has(hinge) and not catalogue.drawn(TypedRead.text(TypedRead.dict(faces, hinge), "room"))
+
+static func standing_apart(row_in: Dictionary, apart: Array) -> Dictionary:
+	var faces := TypedRead.dict(row_in, "faces")
+	if faces.keys().all(func(f: String) -> bool: return stands_apart(row_in, f) == (f in apart)):
 		return row_in
 	var local := row_in.duplicate(true)
-	for f: String in apart:
-		local["faces"][f][APART] = true
+	for f: String in faces:
+		if f in apart:
+			local["faces"][f][APART] = true
+		else:
+			(local["faces"][f] as Dictionary).erase(APART)
 	return local
+
+func reseat() -> void:
+	var next := standing_apart(row, apart_faces(_catalogue, row))
+	if is_same(next, row):
+		return
+	row = next
+	redraw()
+	var view := room_view()
+	if view != null:
+		frame_node(Placement.view_ground(view))
 
 static func in_built_wall(faces: Dictionary, f: String) -> bool:
 	var wall := TypedRead.text(TypedRead.dict(faces, f), "wall")
@@ -1156,7 +1181,12 @@ func follow(catalogue: MapCatalogue, doors: Node, discovery: DiscoveryPolicy) ->
 		_doors.call(&"watch", self, _watched)
 	if _discovery != null and not _discovery.secrets_changed.is_connected(_on_secrets):
 		_discovery.secrets_changed.connect(_on_secrets)
+	if _discovery != null and WayRecords.shuts(row) and not _discovery.changing.is_connected(_on_knowledge):
+		_discovery.changing.connect(_on_knowledge)
 	refresh()
+
+func _on_knowledge() -> void:
+	reseat.call_deferred()
 
 func _on_secrets(_id: String, _direction: String) -> void:
 	refresh()

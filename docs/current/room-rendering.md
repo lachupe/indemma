@@ -259,6 +259,9 @@ leaf is sized to its clear opening, hinged on the inside of a jamb, and hung shu
 the body's room's leaves from Room.Info, and the room across's copy with them: a leaf swings `DOOR_SWING` (80°) into the
 room, a DELAYED door slowly. A leaf is a `MeshInstance3D` named `DoorLeaf*` carrying a `Door` (`Door.of()`).
 
+**Which face hangs it.** A way with one hinge hangs its leaf from the hinge face's room. While that room is not drawn (Discovery, not yet known), the other face
+hangs it (a secret way keeps its own rules), so a door or gate never stands open for want of the room behind it (`WayObject.hinge_undrawn()`, `reseat()`; MAPEDIT.1768).
+
 **A door secret from one room only.** With Discovery on and the way not found, the room it is secret from has the cover and the other room the leaf
 (ADR 0504). Many leaves are built for both rooms (a slab as deep as the wall, a boulder, a bookcase on each face), so while the way is shut
 and unfound `WayObject.keep_to_own_room()` keeps the leaf on its own side of the line between the rooms: it is set back as far as its own wall's
