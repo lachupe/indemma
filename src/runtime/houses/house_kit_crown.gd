@@ -682,9 +682,6 @@ class Pour:
 class Sheet:
 	extends RefCounted
 
-	const MIDDLE_ERROR: float = 0.02
-	const FAR_ERROR: float = 0.045
-
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var coords := PackedVector2Array()
@@ -693,6 +690,8 @@ class Sheet:
 	var arrays: Array = []
 	var levels: Dictionary = {}
 	var lod: float = 1.0
+	var middle_error: float = 0.0
+	var far_error: float = 0.0
 
 	func _init(pour: Pour, key: String) -> void:
 		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key) or pour.only_near.has(key) or pour.near_middle.has(key)):
@@ -712,6 +711,10 @@ class Sheet:
 			GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays, [], levels)
 		return made
 
+	func reach(errors: Array[float]) -> void:
+		middle_error = maxf(middle_error, errors[0])
+		far_error = maxf(far_error, errors[1])
+
 	func boxes(held: Dictionary[String, SurfaceTool], key: String) -> PackedInt32Array:
 		var from := vertices.size()
 		if held.has(key):
@@ -727,6 +730,7 @@ class Sheet:
 				marks.append_array(courses)
 				coords.append_array(slides)
 				tones.append_array(painted)
+				reach(HouseKitParts.LEVEL_ERRORS)
 		return PackedInt32Array(range(from, vertices.size()))
 
 	static func drawable(index: PackedInt32Array) -> PackedInt32Array:
@@ -752,6 +756,7 @@ class Sheet:
 			tones.append_array(laid.tones)
 			match laid.only:
 				"near":
+					reach(laid.errors)
 					for at: int in laid.index:
 						near.append(from + at)
 					continue
@@ -763,6 +768,7 @@ class Sheet:
 					for at: int in laid.index:
 						far.append(from + at)
 					continue
+			reach(laid.errors)
 			for at: int in laid.index:
 				near.append(from + at)
 			for at: int in laid.bold:
@@ -787,7 +793,7 @@ class Sheet:
 		arrays[Mesh.ARRAY_COLOR] = tones
 		arrays[Mesh.ARRAY_INDEX] = drawable(near)
 		var under := drawable(near).size()
-		for level: Array in [[MIDDLE_ERROR * lod, drawable(middle)], [FAR_ERROR * lod, drawable(far)]]:
+		for level: Array in [[middle_error * lod, drawable(middle)], [far_error * lod, drawable(far)]]:
 			var index: PackedInt32Array = level[1]
 			if index.size() < under:
 				levels[level[0]] = index
@@ -931,7 +937,7 @@ static func shut_bays(catalogue: MapCatalogue, crown: Dictionary) -> Dictionary:
 	var homes: Dictionary[String, bool] = {}
 	for twin: Dictionary in TypedRead.arr(crown, "shut"):
 		var way := TypedRead.arr(twin, "way")
-		if way.size() == 2 and WayRecords.side_concealed(catalogue, str(way[0]), str(way[1])):
+		if way.size() == 2 and HouseDoor.kept_from_outside(catalogue, str(way[0]), str(way[1])):
 			homes[TypedRead.text(twin, "key").get_base_dir()] = false
 	if homes.is_empty():
 		return crown
@@ -1076,7 +1082,9 @@ static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB
 		return openings
 	var dims := catalogue.layout.dims_of(room) if catalogue.layout != null else Vector2.ONE
 	for side: String in Grid.SIDES:
-		var face := HouseDoor.drawn_face(catalogue, room, side)
+		if HouseDoor.kept_from_outside(catalogue, room, side):
+			continue
+		var face := HouseDoor.entry_face(catalogue, room, side)
 		var window := TypedRead.dict(face, "window")
 		var size := Vector2(TypedRead.num(window, "width"), TypedRead.num(window, "height"))
 		if size.x > 0.0 and size.y > 0.0:
@@ -1284,7 +1292,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
-	var draft := HouseDraft.ready_for(roof.draft, anchor_id, HouseDraft.used_by(roof, targets), true)
+	var draft := HouseDraft.ready_for(roof.draft, anchor_id, HouseDraft.used_by(roof, targets), not HouseKitRoofs.stays_inside(roof, targets))
 	var pour := draft.pour
 	var panes := draft.panes
 	var is_old: bool = false
