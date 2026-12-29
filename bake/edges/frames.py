@@ -110,7 +110,7 @@ def world_water(step, rid):
 
 
 def row_of(step, rid):
-    c, layout = step.catalogue, step.layout
+    layout = step.layout
     x, y, w, h = geometry.piece_rect(layout, rid)
     walls = "".join(wall_of(step, rid, side) for side in range(len(SIDES)))
     return [*laid_rect(x, y, w, h), layout.storey_of(rid), snapped(layout.floor(rid)), laid(layout.scale_of(rid)), walls,
