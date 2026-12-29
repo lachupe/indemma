@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Hardening"
 verification: {"scenario": "a long walk through Bree and a shell cave prints no instance_buffer_pos and no too-many-instances line on either renderer"}
 topic_plan: "self"
 fast_check: "a count of slot holders, red before the cure"
 deep_check: "landing gate and before/after pictures"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2243-shader-slots-1229"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2243-shader-slots-1229", "started": "2026-12-29T01:23:54Z"}
 ---
 
 # FIX.2243 — The table for per-object shader values overflows: endless instance_buffer_pos errors in the console, and cuts, lamps and house shades go wrong
