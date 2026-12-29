@@ -15,6 +15,7 @@ from tests.test_edges_doors import PAIR, way, world  # noqa: E402
 KITS = {
     "schema": 1, "roofed": {"hall": "hall_roofed"}, "places": {}, "streets": {}, "varied_share": 0.5, "windows": {}, "solid_for_art": [], "whole_files": "../whole/", "leaves": {}, "look_leaves": {},
     "packs": {"natural": "rockpack", "worked": "hallpack"},
+    "pack_stand_ins": {"natural": "rock", "worked": "hall"},
     "way_files": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"},
     "look_gates": {"clear_half": 1.25, "clear_top": 3.0, "depth": 0.5, "models": {}},
     "retired": {"families": [], "kept_people": [], "natural": {}, "kits": {}, "looks": {}, "rules": [], "aged": [],
