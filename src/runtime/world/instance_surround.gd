@@ -149,6 +149,17 @@ func process_frame_work(_delta: float) -> void:
 	update_views()
 	follow_floors()
 	_jobs.poll(1)
+	show_outside()
+
+func show_outside() -> void:
+	if body == null or map_window == null:
+		return
+	var parent: Node = map_window.get_parent()
+	var lighting: MapLighting = parent.get("lighting") as MapLighting if parent != null else null
+	var seen: bool = lighting == null or not lighting.raised_view() or counts.get(OPEN, 0) > 0 or counts.get(BakedRooms.ROOFED, 0) > 0
+	for part: Node in body.get_children():
+		if part != rock:
+			(part as Node3D).visible = seen
 
 func follow_floors() -> void:
 	if not visible or map_window == null or _catalogue == null or map_window.catalogue != _catalogue or frame != map_window.active_frame:
@@ -1041,6 +1052,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 	tufts.add_cover({} if bool(job.get("frame_land", false)) else kept["cover"])
 	add_views(job.get("views", []))
 	faded = false
+	show_outside()
 	var started: int = int(job.get("started", Time.get_ticks_usec()))
 	stats = {"ms": (Time.get_ticks_usec() - started) / 1000.0, "rooms_ms": job.get("gathered", 0.0), "make_ms": kept["make_ms"],
 		"take_ms": (Time.get_ticks_usec() - taking) / 1000.0,
@@ -1199,6 +1211,7 @@ func update_view(camera: Camera3D, focus: Vector3, see_through: bool) -> void:
 			tufts.fill_cover(focus)
 		for material: ShaderMaterial in tufts.tuft_materials:
 			material.set_shader_parameter("tuft_focus", focus)
+		show_outside()
 	var eye: Vector3 = camera.get_camera_transform().origin
 	var blocking: bool = false
 	if see_through:
