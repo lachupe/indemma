@@ -128,11 +128,13 @@ func check_miniature_foot_left_to_land(map: MapCatalogue, layout: MapLayout) -> 
 		"empty cell outside miniature rooms is not left to the land by this rule")
 	check(GroundTextures.foot_cells_left_to_land(layout, mini_id, held, hidden_floor, Rect2(20.0, 20.0, 4.0, 4.0)).is_empty(),
 		"a member outside the detail box is not looked at")
-	check_detail_bytes(layout, mini_id)
+	check_detail_bytes(map, mini_id)
 
-func check_detail_bytes(layout: MapLayout, mini_id: StringName) -> void:
+func check_detail_bytes(map: MapCatalogue, mini_id: StringName) -> void:
+	var window := MapWindow.new()
+	window.catalogue = map
 	var land := WorldTerrainScript.new()
-	land.surface = make_surface(Vector2i(0, 0))
+	land.configure(make_surface(Vector2i(0, 0)), window, [])
 	land.materials.append(ShaderMaterial.new())
 	var inputs := LandInputsFile.new()
 	var held: Dictionary[String, bool] = {"10": true}
@@ -142,24 +144,25 @@ func check_detail_bytes(layout: MapLayout, mini_id: StringName) -> void:
 	land.takeup.base.space_cells[mini_id] = cells
 	var horizon := MapHorizon.new()
 	horizon.hidden_tiles[mini_id] = true
-	var textures: GroundTextures = land.textures
-	textures.prepare_detail(horizon, layout)
-	check_eq(cell_bytes(textures, Vector3i(1, 0, 0)), 0, "floor hidden: the held miniature cell stays on the land")
-	var window := MapWindow.new()
 	var view := MapRoomView.new()
 	view.id = "10"
 	var ground := Node3D.new()
 	var floor_node := Node3D.new()
 	floor_node.name = RoomAttach.GROUND_NODE
+	floor_node.visible = false
 	ground.add_child(floor_node)
 	view.add_child(ground)
 	view.ground = ground
 	root.add_child(view)
 	window.views["10"] = view
-	land._window = weakref(window)
+	var textures: GroundTextures = land.textures
+	check(not land.floor_drawn("10"), "the fixture floor starts hidden")
+	textures.prepare_detail(horizon, map.layout)
+	check_eq(cell_bytes(textures, Vector3i(1, 0, 0)), 0, "floor hidden: the held miniature cell stays on the land")
+	floor_node.visible = true
 	check(land.floor_drawn("10"), "the fixture floor is drawn")
 	horizon.detail_revision += 1
-	textures.prepare_detail(horizon, layout)
+	textures.prepare_detail(horizon, map.layout)
 	check_eq(cell_bytes(textures, Vector3i(1, 0, 0)), GroundRaster.MASK_TEXELS * GroundRaster.MASK_TEXELS,
 		"floor drawn: the miniature cell cuts the land")
 	view.free()
