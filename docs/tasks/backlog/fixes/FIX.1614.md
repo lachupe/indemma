@@ -73,3 +73,7 @@ The sewer rooms 4018, 4019 and 4020 were placed by hand one storey over the pond
 - check: waterfalls_smoke, ways_ends_smoke, test_fornost_cliff.py
 - source: storage/topics/feat-633/review-43/claude-1221/review-fornost-cliff-1224.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Note 2026-12-29
+
+The 91 m cliff west of Fornost's gate becomes 30 m on fix/reports-fornost-1229 (MAPEDIT.1728, the user: "Oww, this is way too high!"). 30 m is the builder's number; the sewer still lies in rock (test_fornost_cliff).
