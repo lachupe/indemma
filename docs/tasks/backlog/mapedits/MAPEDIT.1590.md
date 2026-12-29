@@ -13,10 +13,10 @@ deep_check: "Inspect whole rooms and approaches after bake"
 review: {"reviewer": "secondtown-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "332b5a844ae5", "verdict": "land", "check": ["test_tharbad_details.py", "test_vacated_cells.py"], "remaining": "Inspect boards, stone landing, lower stairs and south market house in package. Refresh town miniature on new baked world.", "source": "<storage>/topics/tharbad-29/town-review2.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 stage: "handed-over"
-branch: "mapedit/tharbad-mud-29"
+branch: "mapedit/tharbad-inn-29"
 worktree: "mume3d-tharbad-mud-29"
-stage_note: "Combined Tharbad handover for Chapman\u2019s Lane, muddy crossing, Black Moon Street, open wall stairs and full-depth Grocery. Verify views in package, refresh town model on baked inputs. MAPEDIT.1591 remains open for pending inn decision."
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-mud-29", "branch": "mapedit/tharbad-mud-29", "started": "2026-12-29T02:44:46Z"}
+stage_note: "Replacement handover includes previous d1402365e5 and newer main covered-bridge rule. No further changes to lane, crossing or docks. Visual acceptance remains open pending package bake and approaches per <storage>/topics/tharbad-29/postbake.md."
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-mud-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T09:06:35Z"}
 ---
 
 # MAPEDIT.1590 — Tharbad — rotten planks over mud and Black Moon Street’s missing southern block
