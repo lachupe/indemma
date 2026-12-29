@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance lines hold in a picture of 105229"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "Bugfixing", "House kit Rivendell", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/rv-highspan-29"
 worktree: "mume3d-rv-highspan-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-highspan-29", "branch": "fix/rv-highspan-29", "started": "2026-12-29T08:40:14Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "Bugfixing", "House kit Rivendell", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["bridge_arch_smoke"], "remaining": "Check hedge rails and landing harp after bake.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2064 — Bridge 105229: its words name dense green hedges along both sides of the path in place of banisters; the bridge shows none
@@ -53,3 +54,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-29 · b8874723946f · fallsfirst and fallshigh
+
+- reviewer: fallsfirst and fallshigh
+- model: Codex
+- day: 2026-12-29
+- sha: b8874723946f
+- verdict: land
+- check: bridge_arch_smoke
+- remaining: Check hedge rails and landing harp after bake.
+- source: storage/topics/rv-outdoor-28/fallshigh.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
