@@ -19,7 +19,7 @@ branch: "mapedit/1583-pond-hall-1228"
 worktree: "mume3d-bf-1583"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1583", "branch": "mapedit/1583-pond-hall-1228", "started": "2026-12-28T18:18:59Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "edf4b0008ada", "verdict": "land", "check": ["test_gate_of_its_wall.py"], "source": "storage/topics/bugfixing-1224b/review-independent-142.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "ce7601a6321a", "verdict": "land", "check": ["test_gate_of_its_wall.py"], "source": "storage/topics/bugfixing-1224b/review-independent-143.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # MAPEDIT.1585 — The archway is not dwarven and does not fit the doorway
@@ -159,4 +159,15 @@ The new rule (a kit's own gate frames a way where a kit wall lines the far room)
 - check: test_gate_of_its_wall.py
 - source: storage/topics/bugfixing-1224b/review-independent-142.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-29 · ce7601a6321a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: ce7601a6321a
+- verdict: land
+- check: test_gate_of_its_wall.py
+- source: storage/topics/bugfixing-1224b/review-independent-143.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
