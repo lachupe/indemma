@@ -12,23 +12,23 @@ verification: {}
 # FIX.2298 — Harlond small icon: restore Vineyard Home planted flower and garden beds
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Grey Havens (`01a2ba48`, msg `05940d572c68`) handed `HKP-S10-2` to House kit partner; `bc410bdf` (`1d8fcc8a8a95`) asked for source-only change off `integration/house-kit-bake-1229a` without `havens_*.glb`.
+Outcome: Restore planted flower and garden beds for rooms `119419` and `1695` (moved into `space:the-vineyard-home` by `MAPEDIT.1563`) inside `havens_small.load_havens_data()` without including child `legendhome` rooms in `read_halls()`. Excludes regenerating `havens_*.glb` (`bc410bdf` rebuilds once after merge).
+Depends on: `integration/house-kit-bake-1229a`.
+Constraints: Keep triangle counts within `LOD0_LIMIT`/`LOD1_LIMIT`/`LOD2_LIMIT` and do not touch any `.glb`.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `tools/house_lab/havens_small.py` (Grey Havens, handed to House kit partner).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- All 3 `PLANTED` rooms (`119419`, `1695`, `1698`) appear in `load_havens_data(WORLD, "harlond")["rooms"]` with `ground_at() == spec["quay_top"]` for `119419` and `1695`.
+- `add_green()` emits `FLOWERS`-coloured vertices above `spec["quay_top"]`.
+- `build_lod(data, lod).tri_count()` stays within `LOD0_LIMIT`, `LOD1_LIMIT`, and `LOD2_LIMIT`.
+- Only `tools/house_lab/havens_small.py` and `tests/test_havens_small_landmarks.py` change (zero `.glb` files modified).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Named checks: test_havens_small_landmarks.py
 
 ## Decisions and evidence
 
