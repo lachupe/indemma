@@ -5841,6 +5841,9 @@
 			"local": {"at": [105.0, -208.0, -6.0], "evidence": "from ways reading S07 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S07 (flat today): \"smooth and gradually descending into the darkness.\" (stated: down gentle, mume:11696290 east mume:11679076) [from (105, -208) at -27.6 to (105, -208) at -18.4, units over the main floor; Pandora's line: pandora:mume2015:4108]", "origin": "reading", "space": "space:moria", "was": [105.0, -208.0, -6.0]},
 			"note": "from ways reading S07 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:14986711": {
+			"local": {"at": [228.0, -187.0, 1.0], "evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Sewers start N D.\" Keep The Cellar in its existing dungeon cell when it becomes the first room below the city staircase. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-inn)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [229.0, -187.0, 0.0]}
+		},
 		"mume:14991184": {
 			"culture": "dunlending",
 			"materials": {"culture": "dunlending", "evidence": "MAPEDIT.573 (the user, 2026-11-13: \"This is a dunlending place\"): A Small Chicken Coop 12857, \"patched wooden walls\": a coop of the Dunlending camp (the corral 12856 east of it reads dunlending already), its reading as before plus the culture. FIX.1569: the floor planks, a timber coop's own (floor implied from \"patched wooden walls\"), which a row over the reading loses. Undo: drop this line (spec hand-20261113-dunland-camp)", "floor": "planks", "how": {"floor": "implied", "roof": "implied", "state": "stated", "walls": "stated"}, "roof": "timber", "state": "neglected", "walls": "timber"}
@@ -7696,6 +7699,9 @@
 		},
 		"mume:1810333": {
 			"local": {"at": [236.0, -81.0, 0.0], "evidence": "MAPEDIT.725 (the user, 2026-11-14, at Crypts of a Citadel 4599: \"move this room E N, together with rooms E and E N of it\"): Deep inside the Crypts 4601, east and north of 4599, moved with it one cell east and one north (235,-82 to 236,-81). Undo: drop this line (the user, 2026-11-14 (mapedit request 725 at the Cellar of a Citadel; batch mreq-1114)) (tools/place_by_hand.py, hand-20261114-mreq-citadel-crypts)", "origin": "hand", "space": "space:cellar-of-a-citadel", "was": [235.0, -82.0, 0.0]}
+		},
+		"mume:1810617": {
+			"local": {"at": [215.0, -189.0, 0.0], "evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Yes, move the staircase into the city. Sewers start N D.\" Place The Staircase north of the bar (11532) beneath the roof (11582), with the cellar down. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-inn)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -190.0, 0.0]}
 		},
 		"mume:1828878": {
 			"elevation": 4.6,
@@ -23678,15 +23684,15 @@
 		"space:the-dungeons-of-tharbad": {
 			"add": [
 				"mume:11595836",
-				"mume:1810617",
 				"mume:14986711",
 				"mume:14306091"
 			],
-			"evidence": "FIX.52 V: the Shadow Crypt, up from the Guild of Assassins (11707), is a room of the guild's keep, so that its stacking puts it straight over the guild; it stood alone in the town's frame at 224,-182, beside the guild MAPEDIT.426 (the user, 2026-11-07: \"this room should for sure already be part of the sewers, so this and all doors below belog to the tharbad sewers, which is sort of different zone\") and 438 (\"this is the beginning of tharbad sewers, this room and all rooms below up to a few exits should be part of the sewers\"): The Staircase and The Cellar, and the stone building at the north gate with its cellar, join the dungeons' space, which holds the sewers (storey 3) and is entered by the staircase north of the inn and by the stone building; a separate sewer zone is not a thing the layout has yet Undo: drop this line (spec tharbad) MAPEDIT.486 (\"this room should be part of the southern instance\"): the Muddy Cellar (93650) is a room of this space; the stone building above it (93651) is a room of the world (474). (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)",
-			"front": "mume:4289277 north",
+			"evidence": "FIX.52 V: the Shadow Crypt, up from the Guild of Assassins (11707), is a room of the guild's keep, so that its stacking puts it straight over the guild; it stood alone in the town's frame at 224,-182, beside the guild MAPEDIT.426 (the user, 2026-11-07: \"this room should for sure already be part of the sewers, so this and all doors below belog to the tharbad sewers, which is sort of different zone\") and 438 (\"this is the beginning of tharbad sewers, this room and all rooms below up to a few exits should be part of the sewers\"): The Staircase and The Cellar, and the stone building at the north gate with its cellar, join the dungeons' space, which holds the sewers (storey 3) and is entered by the staircase north of the inn and by the stone building; a separate sewer zone is not a thing the layout has yet Undo: drop this line (spec tharbad) MAPEDIT.486 (\"this room should be part of the southern instance\"): the Muddy Cellar (93650) is a room of this space; the stone building above it (93651) is a room of the world (474). (the user, 2026-10-03) (tools/place_by_hand.py, tharbad); MAPEDIT.1591 (the user, 2026-12-29): \"Yes, move the staircase into the city. Sewers start N D.\" Supersedes MAPEDIT.426 for The Staircase only. Keep The Cellar in the dungeons and the second entrance below the stone building. Undo: drop this line and restore the tharbad spec. (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-inn)",
+			"front": "mume:1810617 down",
+			"into": "mume:14986711",
 			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"origin": "hand",
-			"portals": {"mume:4289277 north": {"evidence": "MAPEDIT.426: the way into the sewers is The Staircase (116474) north of the inn; no model at it until the sewers are looked at Undo: drop this line (spec tharbad)", "look": "none"}, "mume:7600984 down": {"evidence": "MAPEDIT.474/438: the second way in, down from the stone building (93651, now in the world beside Approaching the North Gate) into its Muddy Cellar (93650); no model at it yet Undo: drop this line (spec tharbad)", "look": "none"}},
+			"portals": {"mume:1810617 down": {"evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Yes, move the staircase into the city. Sewers start N D.\" Enter The Cellar from The Staircase. Undo: drop this line", "look": "none"}, "mume:7600984 down": {"evidence": "MAPEDIT.474/438: the second way in, down from the stone building (93651, now in the world beside Approaching the North Gate) into its Muddy Cellar (93650); no model at it yet Undo: drop this line (spec tharbad)", "look": "none"}},
 			"walls": "dungeon"
 		},
 		"space:the-dwarven-halls-of-the-blue-mountains": {
