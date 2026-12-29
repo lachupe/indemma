@@ -83,3 +83,7 @@ Cause: the mannish wall, wall-half and wall-buttress models held plinth and copi
 ## Verification 2026-12-29: failed
 
 The landing 7faf72b0cd28 names it in a `Fixes:` trailer, but its rooms (103155 119746 5616) printed the same before and after the package (tools/room_changes.py show FIX.1469): an unchanged room cannot pass, so it is open again.
+
+## Decisions and evidence
+
+2026-12-29, Bugfixing: the automatic verification failed only because it compares baked room rows. This cure changes how the client draws (or a wall model), so those rows cannot change. It was judged by an independent review and by tests or pictures before landing in 7faf72b0cd (storage/topics/bugfixing-1224b).
