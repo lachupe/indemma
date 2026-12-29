@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Check lids open and restore across Fornost rooms and houses including Minas"}
+topic_plan: "self"
+fast_check: "Check every roof cluster and its room membership"
+deep_check: "Godot map cutaway sweep"
 ---
 
 # FIX.2327 — Fornost — verify roof cutaways across new houses and rooms including Minas
