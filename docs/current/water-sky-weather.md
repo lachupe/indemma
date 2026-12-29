@@ -103,6 +103,9 @@ ground. The minimap, the move cautions and the layout keep MUME's own terrain. C
 `BakedRooms.water_terrain()`, a bake reader of the map file `dry_ground.laid()`; `docs/contracts/facts.json` (`room.water`) forbids
 asking the map's terrain for it.
 
+**Rooms stated wet.** The converse, by hand only: `water_dry` `water` on a room MUME calls land lays it as `WATER` for the whole bake and
+the client (a pond the map types `FIELD`, a pier on pilings over it). Its exits and the map's terrain stay as they are.
+
 **Sea level and the sea mask.**
 
 - `SeaLevel.open_water()`: WATER or SHALLOW under the open sky that is the sea's. It counts by its words

@@ -184,6 +184,7 @@ func check_put_to_use() -> void:
 	check_first_props()
 	check_batch_three()
 	check_statues()
+	check_statue_fountain()
 	check_from_images()
 	check_downloads_1011()
 	check_drawn_plants()
@@ -488,7 +489,8 @@ func check_memorials(map_path: String) -> void:
 				found.append(child as Node3D)
 			if str(child.get_meta("kind", "")) == "statue" and (str(child.get_meta("appearance", "")) in ["", "built"] or not child.find_children("*", "RoomObjectView", true, false).is_empty()):
 				built += 1
-		check(found.size() == int(want.get("count", 1)) and built == 0, "%s draws %s, %d of it, and no built or nameless statue: %d, %d" % [label, want["prop"], int(want.get("count", 1)), found.size(), built])
+		check(found.size() == int(want.get("count", 1)) and built == 0,
+			"%s draws %s, %d of it, and no built or nameless statue: %d, %d" % [label, want["prop"], int(want.get("count", 1)), found.size(), built])
 		check(not view.lidded, "%s is under no building's lid, so nothing shrinks its statue" % label)
 		var tallest: float = 0.0
 		var models: Array[String] = [str(want["model"])]
@@ -580,6 +582,37 @@ func check_way_through(view: MapRoomView, statue: Node3D, label: String) -> void
 					lowest_over = minf(lowest_over, at.y if at.y > 0.3 else INF)
 	print("the way between the colossus' legs: %.2f clear each side of the line up to 2.4 m, the lowest stone over it at %.2f" % [nearest, lowest_over])
 	check(nearest >= 1.25 and lowest_over >= 2.4, "%s: the way between the colossus' legs is clear for a figure: %.2f each side, %.2f overhead" % [label, nearest, lowest_over])
+
+func check_statue_fountain() -> void:
+	var holder: Node3D = stood("fountain", "ulmo")
+	var basin := AABB()
+	var waterline: float = INF
+	var gems: Array[AABB] = []
+	var streams: Array[AABB] = []
+	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
+		var drawn := child as MeshInstance3D
+		var placement: Transform3D = NatureMeshes.relative_transform(drawn, holder)
+		var bounds: AABB = placement * drawn.mesh.get_aabb()
+		if drawn.mesh == NatureMeshes.mesh("fountain_basin"):
+			basin = bounds
+			for i: int in drawn.mesh.get_surface_count():
+				var pool := drawn.mesh.surface_get_material(i) as StandardMaterial3D
+				if pool != null and pool.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+					var points: PackedVector3Array = GpuReadback.arrays(drawn.mesh, i)[Mesh.ARRAY_VERTEX]
+					for vertex: Vector3 in points:
+						waterline = minf(waterline, (placement * vertex).y)
+		elif drawn.get_parent() is RoomObjectView:
+			var surface := drawn.material_override as StandardMaterial3D
+			if (surface != null and surface.emission_enabled and surface.emission != Color.BLACK and surface.emission_energy_multiplier > 0.0
+					and surface.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and surface.albedo_color.a < 1.0):
+				gems.append(bounds)
+			else:
+				streams.append(bounds)
+	check(basin.has_volume() and gems.size() == 1 and gems[0].position.y < basin.end.y and gems[0].end.y > basin.end.y,
+		"One translucent, radiant crystal rests on the fountain's central drum")
+	check(streams.size() == 1 and absf(streams[0].position.y - waterline) < 0.04 and streams[0].end.y > basin.end.y
+		and streams[0].size.x < basin.size.x and streams[0].size.z < basin.size.z, "Water falls from above the drum into the basin")
+	holder.get_parent().free()
 
 ## A statue's look is who it shows and its state (PropLooks.faceted(), the kind's `facets`; the user, 2026-10-08): by
 ## the room's words where they say, else by who built the place; whole, broken or fallen by the words, else by the

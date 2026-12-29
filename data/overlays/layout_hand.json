@@ -179,6 +179,10 @@
 			"roof_state": "unknown",
 			"wall_kit": "rivendell_house"
 		},
+		"mm:11496": {
+			"local": {"at": [217.375, -189.25, 1.0], "evidence": "MAPEDIT.1597: The 'tiny room' behind the library's niche fits in the south-east corner over the hall. Its only door faces west. Undo: drop this line. (Tharbad reshaping, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "origin": "hand", "space": "space:the-illusionist-s-laboratory", "was": [218.0, -192.0, 0.0]},
+			"size": {"cells": [0.25, 0.5], "evidence": "MAPEDIT.1597; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "in": "local", "origin": "hand"}
+		},
 		"mm:11585": {
 			"local": {"at": [216.0, -188.0, 3.0], "evidence": "FEAT.692: Off the Tower-roof 11585 (west of the Tower-Roof 11586) moves with it, over the Old Tower Street 11529, where its fall ends. Takes the place of MAPEDIT.567. Undo: drop this line (the user, 2026-12-21 (FEAT.692)) (tools/place_by_hand.py, hand-20261224-tharbad-roof-walk)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -183.0, 1.0]}
 		},
@@ -1255,7 +1259,8 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "18141 Balcony over the River; the size its position's evidence gives (tools/place_by_hand.py, mapedit854-rivendell-shift)", "in": "local", "origin": "hand"}
 		},
 		"mume:10221596": {
-			"elevation": -1.0
+			"elevation": -1.0,
+			"water_dry": {"ground": "water", "origin": "hand", "evidence": "MAPEDIT.1612 (the user): \"Seriously, where is the pond? Where is fishing?\"; 117626 Placid Pond, its words: \"The water is deep and calm\""}
 		},
 		"mume:10223843": {
 			"position": {"at": [602.0, -80.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Corrugated Wooded Terrain 111828 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [602.0, -82.0, 0.0]}
@@ -1830,6 +1835,10 @@
 		"mume:10872380": {
 			"position": {"at": [439.0, -53.0, 0.0], "evidence": "MAPEDIT.49 (the user, 2026-10-17, of the stone bridge 8088 A Sloping Bridge): \"The ledge is located in a wrong place. If possible let it sit under the bridge, where the empty river cell flows. Like for a half room on the west side. The room 8194 should be south of the bridge and 8195 east of it.\" 8194 On a River goes from the bridge's cell (439,-52) to the cell south of it, (439,-53) (the user, 2026-10-17 (the walk of the height-field re-bake at 8207 Ledge)) (tools/place_by_hand.py, mapedit49-bridge-ledge)", "origin": "hand", "was": [439.0, -52.0, 0.0]}
 		},
+		"mume:10875463": {
+			"local": {"at": [265.0, -96.0, 0.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137: \"not so long, is it?\"): its words say \"The passageway seems hundreds of paces in length\", so it takes three cells north of the bend (5104) (the user, 2026-12-29) (tools/place_by_hand.py, long-tunnel-1229)", "origin": "hand", "space": "space:weathertop-2", "was": [265.0, -95.0, 0.0]},
+			"size": {"cells": [1.0, 3.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137; the size its position's evidence gives (tools/place_by_hand.py, long-tunnel-1229)", "in": "local", "origin": "hand"}
+		},
 		"mume:10878440": {
 			"position": {"at": [192.0, -93.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [169.0, -120.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -2158,6 +2167,7 @@
 		},
 		"mume:11206464": {
 			"local": {"at": [22.5, -36.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Barazinbar 72 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [23.0, -39.0, -1.0]},
+			"place": {"exit:up": {"at": [0.4, 2.1], "facing": 270.0}},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:11207919": {
@@ -2287,6 +2297,7 @@
 		},
 		"mume:11341479": {
 			"local": {"at": [22.5, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Zirakzigil 119449 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [23.0, -40.0, -1.0]},
+			"place": {"exit:up": {"at": [0.8, 2.7], "facing": 270.0}},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:11345623": {
@@ -2814,6 +2825,7 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1304 (the user, 2026-11-28; the size its position's evidence gives (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand"}
 		},
 		"mume:11830608": {
+			"place": {"exit:up": {"at": [-3.75, 0.0], "facing": 90.0, "scale": 3.75}},
 			"local": {"at": [22.5, -42.0, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Base of a Spiral Staircase 18059 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); the place of MAPEDIT.569 (the user, 2026-11-02) kept; its \"two storeys, two levels\" now street over cavern, not a lifted stair top over the street; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [23.0, -42.0, -1.0]},
 			"size": {"cells": [2.0, 1.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
@@ -2997,7 +3009,8 @@
 			"wall_kit": "rivendell_wall"
 		},
 		"mume:12054246": {
-			"local": {"at": [217.0, -192.0, -1.0], "evidence": "MAPEDIT.425 \"all this rooms east and west should be BELOW the city. THis rooms are actually the river below the bridges\" (the user, MAPEDIT.425, 2026-11-07) and 420 (\"you should actually draw a river to the west and east down this bridge as well as bridge 11526\"): the Greyflood's rooms run under the city one storey down along y=-192, Under the Bridge 11595 under On the Bridge 11530 (213,-192) and Under a Small Bridge 11592 under A Small Bridge 11526 (216,-192); the gates at its ends Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [222.0, -200.0, 0.0]}
+			"local": {"at": [217.0, -192.25, -1.0], "evidence": "MAPEDIT.1632 \"Also the gate to the east should clear\": Run the narrow channel under the arched city wall south of the landing, between Under a Small Bridge and the hidden eastern gate. Keep the river below the city per MAPEDIT.425. Undo: drop this line (spec mapedit-20261229-tharbad-east) (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-east)", "origin": "hand", "space": "space:tharbad", "was": [222.0, -200.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1632 \"Also the gate to the east should clear\"; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-east)", "in": "local", "origin": "hand"}
 		},
 		"mume:12065688": {
 			"position": {"at": [59.0, -88.75, 0.0], "evidence": "MAPEDIT.256: Promontory above the Ruins 110552 keeps the north half of its cell, its east way to Jagged Plains 110551 and its west way down to the Ancient Ruins 110553 meeting it as before; Atop a Stone Pile 110597 (its up way, a ladder: the user, 2026-11-01) takes the south half (the user, 2026-10-31). Undo: drop this line (spec hand-20261101-harlond) (the user, 2026-10-31 (mapedit batch 2026-11-01, group B)) (tools/place_by_hand.py, hand-20261101-harlond)", "origin": "hand", "was": [59.0, -89.0, 0.0]},
@@ -4369,8 +4382,9 @@
 		},
 		"mume:13375": {
 			"boundaries": {"east": "stone", "south": "none", "west": "stone"},
-			"local": {"at": [209.0, -193.0, 0.0], "evidence": "MAPEDIT.480 \"draw water to the south and a wall to the west\" (the user, MAPEDIT.480, 2026-11-07) and 481 (\"and actually a wall to the east\"): On the Docks: open water on its south side (a side kind, no bank), a built wall on its west and east sides; MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [208.0, -193.0, 0.0]},
-			"side_kinds": {"south": {"evidence": "MAPEDIT.480 \"draw water to the south and a wall to the west\" (the user, MAPEDIT.480, 2026-11-07)", "kind": "open_water"}}
+			"local": {"at": [209.0, -191.75, 0.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Lead the wooden pier south from the bank over the Greyflood to open water. Carry side:119659.W with the deck and keep the east wall. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:tharbad", "was": [208.0, -193.0, 0.0]},
+			"side_kinds": {"south": {"evidence": "MAPEDIT.480 \"draw water to the south and a wall to the west\" (the user, MAPEDIT.480, 2026-11-07)", "kind": "open_water"}},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
 		},
 		"mume:13388453": {
 			"position": {"at": [544.0, -74.0, 0.0], "evidence": "MAPEDIT.64: the user, 2026-10-18, \"we need place reading of 107788 and its rooms. this subarea starts at 107778, 107805, 107493, 106369 ... It needs reading and attempt to lay it out correctly, as descriptions suggest. Goal - integrate it into the main landmass of the forest south\", the reading docs/tasks/backlog/mapedits/MAPEDIT.64-reading.json; Forested Hills (\"slope downwards to the east\"), the hills' row; storey 0 (outdoor: heights by land, not storeys) (the user, 2026-10-18 (MAPEDIT.64)) (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand", "was": [545.0, -69.0, 0.0]}
@@ -4838,6 +4852,10 @@
 		"mume:13939595": {
 			"local": {"at": [393.0, -24.0, -1.0], "evidence": "8073 Private Cubicle 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -24.0, -1.0]}
 		},
+		"mume:13947197": {
+			"local": {"at": [209.5, -191.25, 1.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the inn room over the bar behind its hidden door. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -192.0, 1.0]},
+			"size": {"cells": [2.0, 0.5], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
+		},
 		"mume:1395213": {
 			"local": {"at": [216.0, -191.5, 0.0], "evidence": "MAPEDIT.499 \"extend the bridge one more north, make the bridge span 2 rooms\" (the user, MAPEDIT.499, 2026-11-07): A Small Bridge is a room of 1 x 2 cells over the Greyflood, 216,-192 and the cell north of it (216,-191, the ledge's Chapman's Lane 11575 below), meeting the Black Moon Street (11498) in the south and the Old Tower Street (11527, 216,-190) in the north; 500 (\"the bridge needs some connection to the east though. three way bridge or something?\") its east way to the Back Alley (11573) leaves the bridge's long side, a third arm of the one room Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -192.0, 0.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.499 \"extend the bridge one more north, make the bridge span 2 rooms\" (the user, MAPEDIT.499, 2026-11-07); the size its position's evidence gives (tools/place_by_hand.py, tharbad)", "in": "local", "origin": "hand"}
@@ -5038,8 +5056,8 @@
 			"local": {"at": [355.0, -31.0, -5.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -20.0, -5.0]}
 		},
 		"mume:14200787": {
-			"local": {"at": [210.0, -194.0, -1.0], "evidence": "MAPEDIT.1593 \"the river to the west and south is missing\": Run the inner reach along the south of the docks so the north way lands on the wooden deck. Keep the river below the city per MAPEDIT.425. Undo: drop this line (spec mapedit-20261229-tharbad-docks) (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -200.0, 0.0]},
-			"size": {"cells": [3.0, 1.0], "evidence": "MAPEDIT.1593 \"the river to the west and south is missing\"; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
+			"local": {"at": [209.0, -192.25, -1.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Leave eight metres of open water along the south of the pier, with its north way onto the deck. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -200.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
 		},
 		"mume:14202008": {
 			"position": {"at": [310.0, -174.0, -1.0], "evidence": "arrow census A043 (2026-10-10): the part shifted by [-2, -5, -1] into free cells [arrow:A043, move; removes 2 arrows (12926 down->12929, 12929 up->12926); undo: take the lines tagged arrow:A043 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [312.0, -169.0, 0.0]}
@@ -5187,6 +5205,10 @@
 			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood_blind: \"A Wooden House\", no window in its words; culture elven (implied) the Elven Village; floor planks and roof timber (implied) a wooden house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied"}, "roof": "timber"},
 			"wall_kit": "finish_pale_wood_blind"
 		},
+		"mume:14389366": {
+			"local": {"at": [216.875, -189.25, 1.0], "evidence": "MAPEDIT.1597: The small library south of the laboratory shares the southern half under walked roof 11583 with its hidden shelves to the east. Undo: drop this line. (Tharbad reshaping, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "origin": "hand", "space": "space:the-illusionist-s-laboratory", "was": [217.0, -192.0, 0.0]},
+			"size": {"cells": [0.75, 0.5], "evidence": "MAPEDIT.1597; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "in": "local", "origin": "hand"}
+		},
 		"mume:14392795": {
 			"local": {"at": [390.0, -29.0, -1.0], "evidence": "104122 A Graceful Terrace 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -29.0, -1.0]},
 			"ways": {"down": "stairs"}
@@ -5225,8 +5247,8 @@
 			"local": {"at": [583.0, -57.0, 0.0], "evidence": "MAPEDIT.1136 (the user, 2026-12-11): move Dark Burrow 111727 next to its parent 111726 (the Sleeping Barrack) and move the room below, 111728, with it so the way down stays straight: Collapsed Dead-end 111839 moves with it so that every way of the tunnel still meets. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:roughly-hewn-tunnel", "was": [585.0, -57.0, 0.0]}
 		},
 		"mume:14409953": {
-			"local": {"at": [212.0, -193.0, -1.0], "evidence": "MAPEDIT.1593 \"the river to the west and south is missing\": Turn north to meet Under the Bridge on the east while the west end meets the inner reach. Keep the river below the city per MAPEDIT.425. Undo: drop this line (spec mapedit-20261229-tharbad-docks) (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -200.0, 0.0]},
-			"size": {"cells": [1.0, 3.0], "evidence": "MAPEDIT.1593 \"the river to the west and south is missing\"; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
+			"local": {"at": [211.0, -192.0, -1.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Run straight west from the stone bridge between the Golden Knife and the guild and shops. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -200.0, 0.0]},
+			"size": {"cells": [3.0, 1.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
 		},
 		"mume:14415208": {
 			"local": {"at": [354.0, -23.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -11.0, -2.0]}
@@ -5291,7 +5313,8 @@
 			"local": {"at": [365.0, -132.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [366.0, -132.0, -2.0]}
 		},
 		"mume:14459666": {
-			"local": {"at": [209.0, -192.0, 0.0], "evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [208.0, -192.0, 0.0]}
+			"local": {"at": [209.0, -191.25, 0.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Meet the pier at the south end of West Alley. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:tharbad", "was": [208.0, -192.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
 		},
 		"mume:14464807": {
 			"position": {"at": [248.0, -66.75, 0.0], "evidence": "MAPEDIT.928 (the user, 2026-11-17, at Hidden Trail 3505: \"let this room take 0.5 room to the north as well\") and MAPEDIT.929 (the user, 2026-11-17, at Hilltop Plateau 17761: \"this room should take only 0.5 room to the north and let southern 3505 take half of the room\"): Hidden Trail 3505 takes its own cell and the south half of the row north of it (248,-66), east of it Cleft in the Weather Hills 17765. Undo: drop this line (the user, 2026-11-14 and 2026-11-17 (MAPEDIT.755, 925, 926, 928, 929; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand", "was": [248.0, -67.0, 0.0]},
@@ -5409,7 +5432,8 @@
 			"door_leaves": {"west": "kit"}
 		},
 		"mume:14551021": {
-			"elevation": -1.0
+			"elevation": -1.0,
+			"water_dry": {"ground": "water", "origin": "hand", "evidence": "MAPEDIT.1612 (the user): \"Seriously, where is the pond? Where is fishing?\"; 117627 Pier upon a Small Pond, its words: \"A large dock has been built on pilings\", \"Clear water laps against the sides of the dock\""}
 		},
 		"mume:14559107": {
 			"wall_kit": "fornost_blind",
@@ -5855,6 +5879,9 @@
 			"elevation": 9.2,
 			"local": {"at": [105.0, -208.0, -6.0], "evidence": "from ways reading S07 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S07 (flat today): \"smooth and gradually descending into the darkness.\" (stated: down gentle, mume:11696290 east mume:11679076) [from (105, -208) at -27.6 to (105, -208) at -18.4, units over the main floor; Pandora's line: pandora:mume2015:4108]", "origin": "reading", "space": "space:moria", "was": [105.0, -208.0, -6.0]},
 			"note": "from ways reading S07 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:14986711": {
+			"local": {"at": [228.0, -187.0, 1.0], "evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Sewers start N D.\" Keep The Cellar in its existing dungeon cell when it becomes the first room below the city staircase. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-inn)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [229.0, -187.0, 0.0]}
 		},
 		"mume:14991184": {
 			"culture": "dunlending",
@@ -6333,8 +6360,8 @@
 			"position": {"at": [394.0, -55.0, 0.0], "evidence": "Rocky Plain (7557) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [395.0, -55.0, 0.0]}
 		},
 		"mume:15428556": {
-			"boundaries": {"west": "none"},
-			"note": "MAPEDIT.1505 (the user, 2026-12-20, remove the unnecessary walls on the southern approach): the west side of The North-South Road 11603 is the causeway's edge over the open quay of Tharbad's south-west cell, no wall and no course on it. Undo: drop this line."
+			"boundaries": {"west": "stone"},
+			"note": "MAPEDIT.1598, 2026-12-29. Supersedes MAPEDIT.1505 on the west edge of 11603 only. Keep the quay open below the low parapet. Undo: restore west none and the MAPEDIT.1505 note."
 		},
 		"mume:15432210": {
 			"elevation": 4.9,
@@ -6390,6 +6417,10 @@
 		},
 		"mume:15491885": {
 			"position": {"at": [601.0, -82.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Depression in the Forest 111833 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [601.0, -84.0, 0.0]}
+		},
+		"mume:1549380": {
+			"local": {"at": [215.0, -193.25, 0.0], "evidence": "MAPEDIT.1630 “Move the stable onto the bank and keep the river clear”: Keep an eight-metre alley between the stable and the market house, meeting 11524 west and 11498 east. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-bank)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -193.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1630 “Move the stable onto the bank and keep the river clear”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-bank)", "in": "local", "origin": "hand"}
 		},
 		"mume:15496063": {
 			"elevation": 2.0
@@ -6519,6 +6550,10 @@
 		"mume:15605219": {
 			"elevation": 9.2,
 			"local": {"at": [449.0, -92.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9320), its words: \"The hall rises to a crescendo on all sides.\". today x 448.5 y -92.5 1x1 storey 0 floor 0; after x 448.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [449.0, -92.0, 0.0]}
+		},
+		"mume:15605618": {
+			"local": {"at": [209.5, -190.75, 0.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the entrance and its stair at the hidden door from the square. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -191.0, 0.0]},
+			"size": {"cells": [2.0, 0.5], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
 		},
 		"mume:15614459": {
 			"local": {"at": [603.0, -58.0, -2.0], "evidence": "FEAT.776 Nether Route layout (the user, 2026-12-26: \"start work on other orcish places too\"): Fungal Cavern (112162), its words: \"numerous shrubs are visible outside the cavern entrance to the east\", Lumbering Oaks (112161): \"The undergrowth has been flattened and trampled in the western part of the forest, at the feet of steep cliffs\". today x 610.5 y -60.5 1x1 storey -2 floor 0; after x 602.5 y -58.5 1x1 storey -2 floor 0 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, nether-route)", "origin": "hand", "space": "space:nether-route", "was": [611.0, -60.0, -2.0]},
@@ -6733,8 +6768,8 @@
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:15847432": {
-			"local": {"at": [210.0, -195.25, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07) and (\"i would squeeze this and souther room\"): the two rooms of the street column share one cell, Shadows' Street (11518/11511) and Main Street (11517/11512), so that the block south of them can move one north without landing on Shadows' Street 11519 and Main Street 11521 Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [210.0, -196.0, 0.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07) and (\"i would squeeze this and souther room\"); the size its position's evidence gives (tools/place_by_hand.py, tharbad)", "in": "local", "origin": "hand"}
+			"local": {"at": [210.25, -195.25, 0.0], "evidence": "MAPEDIT.1633 “look at bree for inspiration” and “playable area should be well placed”: Narrow north of Master Road to eight metres beside the Inner Yard. Keep the south bend open. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "origin": "hand", "space": "space:tharbad", "was": [210.0, -196.0, 0.0]},
+			"size": {"cells": [0.5, 0.5], "evidence": "MAPEDIT.1633 “look at bree for inspiration” and “playable area should be well placed”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "in": "local", "origin": "hand"}
 		},
 		"mume:15852753": {
 			"position": {"at": [543.0, -74.0, 0.0], "evidence": "MAPEDIT.64: the user, 2026-10-18, \"we need place reading of 107788 and its rooms. this subarea starts at 107778, 107805, 107493, 106369 ... It needs reading and attempt to lay it out correctly, as descriptions suggest. Goal - integrate it into the main landmass of the forest south\", the reading docs/tasks/backlog/mapedits/MAPEDIT.64-reading.json; Stony Hills, east of the Steep Hillside, the hills' row a cell north of the ravine's head; storey 0 (outdoor: heights by land, not storeys) (the user, 2026-10-18 (MAPEDIT.64)) (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand", "was": [544.0, -69.0, 0.0]}
@@ -6998,6 +7033,10 @@
 			"local": {"at": [441.125, -57.0, 0.0], "evidence": "FEAT.776 room scale: its words: \"crowd this small room\". today x 440.5 y -57.5 1x1 storey 0. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, mine-entrance)", "origin": "hand", "space": "space:mine-entrance", "was": [440.0, -58.0, 1.0]},
 			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mine-entrance)", "in": "local", "origin": "hand"}
 		},
+		"mume:16134547": {
+			"local": {"at": [209.5, -190.75, 1.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep reception above the entrance with the window to the north. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -191.0, 1.0]},
+			"size": {"cells": [2.0, 0.5], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
+		},
 		"mume:16140467": {
 			"position": {"at": [581.0, -85.0, 0.0], "evidence": "MAPEDIT.1084 (as above): 111768 two cells north (581,-85). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [581.0, -87.0, 0.0]}
 		},
@@ -7115,6 +7154,10 @@
 		},
 		"mume:16257659": {
 			"masonry": "hewn"
+		},
+		"mume:16258831": {
+			"local": {"at": [211.0, -189.875, 0.0], "evidence": "MAPEDIT.1633 “look at bree for inspiration” and “playable area should be well placed”: Give the Snake Alley turn twelve metres. Carry side:11564.S with the south edge and keep the north way full width between the two shops. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "origin": "hand", "space": "space:tharbad", "was": [211.0, -190.0, 0.0]},
+			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1633 “look at bree for inspiration” and “playable area should be well placed”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "in": "local", "origin": "hand"}
 		},
 		"mume:16266128": {
 			"position": {"at": [89.0, -66.0, 0.0], "evidence": "MAPEDIT.230 (the user, 2026-10-31: \"squeeze it between this two rooms\"; 2026-11-15, acceptance: \"113156 is the room the bridge (113774) should be squeezed in\"): Barren Hills 113155 takes its whole cell (89,-66) again, the bridge no longer in its west half. Undo: drop this line (tools/place_by_hand/hand_20261031_tower_hills.json) (the user, 2026-10-31 (the Tower Hills playtest, MAPEDIT.228-231)) (tools/place_by_hand.py, hand-20261031-tower-hills)", "origin": "hand", "was": [89.0, -66.0, 0.0]},
@@ -7721,6 +7764,9 @@
 		"mume:1810333": {
 			"local": {"at": [236.0, -81.0, 0.0], "evidence": "MAPEDIT.725 (the user, 2026-11-14, at Crypts of a Citadel 4599: \"move this room E N, together with rooms E and E N of it\"): Deep inside the Crypts 4601, east and north of 4599, moved with it one cell east and one north (235,-82 to 236,-81). Undo: drop this line (the user, 2026-11-14 (mapedit request 725 at the Cellar of a Citadel; batch mreq-1114)) (tools/place_by_hand.py, hand-20261114-mreq-citadel-crypts)", "origin": "hand", "space": "space:cellar-of-a-citadel", "was": [235.0, -82.0, 0.0]}
 		},
+		"mume:1810617": {
+			"local": {"at": [215.0, -189.0, 0.0], "evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Yes, move the staircase into the city. Sewers start N D.\" Place The Staircase north of the bar (11532) beneath the roof (11582), with the cellar down. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-inn)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -190.0, 0.0]}
+		},
 		"mume:1828878": {
 			"elevation": 4.6,
 			"local": {"at": [112.0, -203.0, 0.0], "evidence": "from ways reading C038 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C038 (mume:1474402 east mume:1828878): The text is plain on both sides: the tunnel climbs to the east from Sloping Passage and from End of the Sloping Passage it descends rapidly to the west, yet both maps draw them level (z -98). Fix: Raise End of the Sloping Passage from Pandora (315,-75,-98) to -96, a storey over Sloping Passage; its jagged opening east into Bronze Hall then steps down to the hall or the hall comes with it; with item 54 the bend lies half a storey under Sloping Passage, so the whole passage climbs east. [from (112, -203) at +0.0 to (112, -203) at +4.6, units over the main floor; Pandora's line: pandora:mume2015:4035]", "origin": "reading", "space": "space:moria", "was": [112.0, -203.0, 0.0]},
@@ -8054,6 +8100,10 @@
 		},
 		"mume:2258431": {
 			"local": {"at": [365.0, -134.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [366.0, -134.0, -2.0]}
+		},
+		"mume:2260676": {
+			"local": {"at": [265.0, -99.0, 0.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137: \"not so long, is it?\"): the Secret Chamber moves two cells north with the dressed stone wall it lies behind, still meeting 5138 (the user, 2026-12-29) (tools/place_by_hand.py, long-tunnel-1229)", "origin": "hand", "space": "space:weathertop-2", "was": [265.0, -97.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137; the size its position's evidence gives (tools/place_by_hand.py, long-tunnel-1229)", "in": "local", "origin": "hand"}
 		},
 		"mume:2264877": {
 			"local": {"at": [216.0, -196.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -197.0, 0.0]}
@@ -9960,8 +10010,8 @@
 			"local": {"at": [217.0, -13.0, 1.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Above the Gate of Fornost 17857 west of the stair 17855 on its storey, 217,-13: over Under the Wall, between the Gates (3855) at the gate itself; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [217.0, -14.0, 1.0]}
 		},
 		"mume:430298": {
-			"local": {"at": [208.0, -193.5, -1.0], "evidence": "MAPEDIT.1593 \"the river to the west and south is missing\": Run the gate north beside the low west wall, with the hidden door facing the outer reach. Keep the river below the city per MAPEDIT.425. Undo: drop this line (spec mapedit-20261229-tharbad-docks) (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -200.0, 0.0]},
-			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.1593 \"the river to the west and south is missing\"; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
+			"local": {"at": [208.0, -192.0, -1.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the west gate across the river and water beside the pier. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -200.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
 		},
 		"mume:4306242": {
 			"position": {"at": [209.0, -87.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [187.0, -116.0, 0.0]},
@@ -10014,6 +10064,10 @@
 			"place": {"spot:player": {"at": [0.0, 7.2727272727272725]}},
 			"size": {"cells": [0.5, 5.5], "evidence": "101329 Path Bordered by Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
+		"mume:4370258": {
+			"local": {"at": [209.5, -191.25, 0.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Stretch the bar east along the bank, keeping its floor area. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -192.0, 0.0]},
+			"size": {"cells": [2.0, 0.5], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
+		},
 		"mume:437789": {
 			"local": {"at": [399.0, -28.0, -2.0], "evidence": "8021 Fields: 400.5, -28.5, 1x1 -> 398.5, -28.5, 1x1 (cells x, y south-west corner, width x depth). With the fields block. \"To the north is the entrance to a small house\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (tools/place_by_hand.py, rivendell-plan-8-fields-four-cells)", "origin": "hand", "space": "space:rivendell-2", "was": [404.0, -28.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "8021 Fields; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-8-fields-four-cells)", "in": "local", "origin": "hand"}
@@ -10058,8 +10112,8 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.1532, the user, 2026-12-25; the size its position's evidence gives (tools/place_by_hand.py, bree-road-line)", "in": "local", "origin": "hand"}
 		},
 		"mume:4431368": {
-			"local": {"at": [210.0, -194.75, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07) and (\"i would squeeze this and souther room\"): the two rooms of the street column share one cell, Shadows' Street (11518/11511) and Main Street (11517/11512), so that the block south of them can move one north without landing on Shadows' Street 11519 and Main Street 11521 Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [210.0, -195.0, 0.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07) and (\"i would squeeze this and souther room\"); the size its position's evidence gives (tools/place_by_hand.py, tharbad)", "in": "local", "origin": "hand"}
+			"local": {"at": [210.25, -194.75, 0.0], "evidence": "MAPEDIT.1633 “look at bree for inspiration” and “playable area should be well placed”: Keep the red marks on the same east wall of the eight metre alley and open out at the north bend. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "origin": "hand", "space": "space:tharbad", "was": [210.0, -195.0, 0.0]},
+			"size": {"cells": [0.5, 0.5], "evidence": "MAPEDIT.1633 “look at bree for inspiration” and “playable area should be well placed”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "in": "local", "origin": "hand"}
 		},
 		"mume:4435262": {
 			"position": {"at": [206.0, -87.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [184.0, -116.0, 0.0]},
@@ -10419,6 +10473,10 @@
 			"ceiling_rise": 1.0,
 			"materials": {"culture": "mannish", "evidence": "5614 Winding Stairwell cut through the rock under the temple (the user, 2026-12-10: \"There are like 5 rooms on the lower floor - do the same looksmaxing\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "walls": "stated"}, "walls": "hewn_rock"}
 		},
+		"mume:4839105": {
+			"local": {"at": [265.0, -98.0, 0.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137: \"not so long, is it?\"): the End of the Long Tunnel moves two cells north to the end of the lengthened passage, still meeting 5137 (the user, 2026-12-29) (tools/place_by_hand.py, long-tunnel-1229)", "origin": "hand", "space": "space:weathertop-2", "was": [265.0, -96.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137; the size its position's evidence gives (tools/place_by_hand.py, long-tunnel-1229)", "in": "local", "origin": "hand"}
+		},
 		"mume:4843434": {
 			"local": {"at": [338.0, -200.0, -2.0], "evidence": "MAPEDIT.966 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"this room shall be below room 1u\") and MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): At the Bottom of a Long Shaft 13743 straight under Half-way Up a Natural Fissure 13751 (its way up), the bottom level. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [336.0, -203.0, 0.0]}
 		},
@@ -10702,7 +10760,8 @@
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:5147125": {
-			"local": {"at": [207.0, -194.0, -1.0], "evidence": "MAPEDIT.1593 \"the river to the west and south is missing\": Keep the outer reach west of the hidden gate and its way out to the Greyflood. Keep the river below the city per MAPEDIT.425. Undo: drop this line (spec mapedit-20261229-tharbad-docks) (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -200.0, 0.0]}
+			"local": {"at": [207.0, -192.0, -1.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the outer reach in line with the hidden gate and the Greyflood to the west. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -200.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
 		},
 		"mume:5149611": {
 			"position": {"at": [572.75, -82.0, 0.0], "evidence": "arrow census A060 (2026-10-10): 112485 squashed into the west half of 111339's cell [573, -82, 0] (as 7515/7516 share (398,-62)) [arrow:A060, squash; removes 2 arrows (106242 east->112485, 112485 west->106242); undo: take the lines tagged arrow:A060 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [571.0, -88.0, 0.0]},
@@ -11040,6 +11099,10 @@
 		"mume:5483806": {
 			"local": {"at": [354.0, -26.0, -3.0], "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): stands over the Narrow Shaft 109755, its way down, and half a cell north of it. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -14.0, -3.0]}
 		},
+		"mume:5496786": {
+			"local": {"at": [217.0, -188.75, 1.0], "evidence": "MAPEDIT.1597: Keep the upper floor in its own instance. The north half over 11493 takes the stairs from its north-east corner. The laboratory's small wooden door leads south. Undo: drop this line. (Tharbad reshaping, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "origin": "hand", "space": "space:the-illusionist-s-laboratory", "was": [217.0, -191.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1597; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-illusion)", "in": "local", "origin": "hand"}
+		},
 		"mume:5497418": {
 			"region": "goblin_caves"
 		},
@@ -11074,7 +11137,8 @@
 			"local": {"at": [178.0, -121.0, 0.0], "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, mapedit-20261225-tom-bombadil)", "origin": "hand", "space": "space:tom-bombadils-house", "was": [178.0, -122.0, 0.0]}
 		},
 		"mume:5527363": {
-			"local": {"at": [209.0, -191.0, 0.0], "evidence": "MAPEDIT.421 (the user, 2026-11-07: \"actually squeeze this room into the western one. And then move all room west of here one east. I mean move the 1ws and following that also 2w 3s and also ww nn e. Move like this western block one east. This will close the gaps in the city internal and the jump between rooms next to the north gate\"): the western block of the city one cell east (the column x=208 and 209 from the Docks to the Northwest Corner), the Mail Office (11566) squeezed into the cell of the Small Square (11565); the Old Tower Street's two rooms at the block's north end share a cell Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [208.0, -191.0, 0.0]}
+			"local": {"at": [209.0, -190.75, 0.0], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”: Keep the full width of West Alley between the coach and the river bank. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "origin": "hand", "space": "space:tharbad", "was": [208.0, -191.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1631 “the river should clear the pier should be leading to the water as well”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-docks)", "in": "local", "origin": "hand"}
 		},
 		"mume:5528819": {
 			"elevation": 1.0,
@@ -11680,6 +11744,10 @@
 			"local": {"at": [451.5, -91.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 4 (the user, 2026-12-25, on letting the treasure chamber grow: \"yes\"): Treasure Chamber (116282), its words: \"The door the west is dwarfed by the enormity of this room\". today x 450.5 y -91.5 1x1 storey 0 floor 0; after x 450.5 y -91.5 2x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [451.0, -91.0, 0.0]},
 			"region": "goblin_caves",
 			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 goblin-town layout fix 4 (the user, 2026-12-25, on letting the treasure chamber grow; the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
+		},
+		"mume:6157068": {
+			"local": {"at": [215.0, -192.75, 0.0], "evidence": "MAPEDIT.1630 “Move the stable onto the bank and keep the river clear”: Put the stable against the south bank of the Greyflood (11593), with its hidden south door on Black Moon Street. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-bank)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -192.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1630 “Move the stable onto the bank and keep the river clear”; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-bank)", "in": "local", "origin": "hand"}
 		},
 		"mume:6167114": {
 			"boundaries": {"east": "none"},
@@ -12559,7 +12627,8 @@
 			"local": {"at": [354.0, -24.5, -1.0], "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Accessway 109786 over the Stone Stairs 109780 and the Slanting Burrow 109788 over 109790, half a cell each; 109789 and Before a Great Portal 119701 stay beside and over them. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [365.0, -13.0, -1.0]}
 		},
 		"mume:7119690": {
-			"local": {"at": [217.0, -192.0, 0.0], "evidence": "MAPEDIT.431 \"this room should sit in the city, exactly next to the bridge\" (the user, MAPEDIT.431, 2026-11-07): Back Alley in the city exactly east of A Small Bridge 11526 (216,-192), whose east exit it is Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [222.0, -198.0, 0.0]}
+			"local": {"at": [217.0, -191.75, 0.0], "evidence": "MAPEDIT.1632 \"Also the gate to the east should clear\": Keep Back Alley beside the eastward footprints on A Small Bridge, with the whole north edge at the wall stairs. Leave the southern half clear over the water. Undo: drop this line (spec mapedit-20261229-tharbad-east) (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-east)", "origin": "hand", "space": "space:tharbad", "was": [222.0, -198.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1632 \"Also the gate to the east should clear\"; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-east)", "in": "local", "origin": "hand"}
 		},
 		"mume:7122024": {
 			"boundaries": {"east": "none"},
@@ -23739,15 +23808,15 @@
 		"space:the-dungeons-of-tharbad": {
 			"add": [
 				"mume:11595836",
-				"mume:1810617",
 				"mume:14986711",
 				"mume:14306091"
 			],
-			"evidence": "FIX.52 V: the Shadow Crypt, up from the Guild of Assassins (11707), is a room of the guild's keep, so that its stacking puts it straight over the guild; it stood alone in the town's frame at 224,-182, beside the guild MAPEDIT.426 (the user, 2026-11-07: \"this room should for sure already be part of the sewers, so this and all doors below belog to the tharbad sewers, which is sort of different zone\") and 438 (\"this is the beginning of tharbad sewers, this room and all rooms below up to a few exits should be part of the sewers\"): The Staircase and The Cellar, and the stone building at the north gate with its cellar, join the dungeons' space, which holds the sewers (storey 3) and is entered by the staircase north of the inn and by the stone building; a separate sewer zone is not a thing the layout has yet Undo: drop this line (spec tharbad) MAPEDIT.486 (\"this room should be part of the southern instance\"): the Muddy Cellar (93650) is a room of this space; the stone building above it (93651) is a room of the world (474). (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)",
-			"front": "mume:4289277 north",
+			"evidence": "FIX.52 V: the Shadow Crypt, up from the Guild of Assassins (11707), is a room of the guild's keep, so that its stacking puts it straight over the guild; it stood alone in the town's frame at 224,-182, beside the guild MAPEDIT.426 (the user, 2026-11-07: \"this room should for sure already be part of the sewers, so this and all doors below belog to the tharbad sewers, which is sort of different zone\") and 438 (\"this is the beginning of tharbad sewers, this room and all rooms below up to a few exits should be part of the sewers\"): The Staircase and The Cellar, and the stone building at the north gate with its cellar, join the dungeons' space, which holds the sewers (storey 3) and is entered by the staircase north of the inn and by the stone building; a separate sewer zone is not a thing the layout has yet Undo: drop this line (spec tharbad) MAPEDIT.486 (\"this room should be part of the southern instance\"): the Muddy Cellar (93650) is a room of this space; the stone building above it (93651) is a room of the world (474). (the user, 2026-10-03) (tools/place_by_hand.py, tharbad); MAPEDIT.1591 (the user, 2026-12-29): \"Yes, move the staircase into the city. Sewers start N D.\" Supersedes MAPEDIT.426 for The Staircase only. Keep The Cellar in the dungeons and the second entrance below the stone building. Undo: drop this line and restore the tharbad spec. (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-inn)",
+			"front": "mume:1810617 down",
+			"into": "mume:14986711",
 			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"origin": "hand",
-			"portals": {"mume:4289277 north": {"evidence": "MAPEDIT.426: the way into the sewers is The Staircase (116474) north of the inn; no model at it until the sewers are looked at Undo: drop this line (spec tharbad)", "look": "none"}, "mume:7600984 down": {"evidence": "MAPEDIT.474/438: the second way in, down from the stone building (93651, now in the world beside Approaching the North Gate) into its Muddy Cellar (93650); no model at it yet Undo: drop this line (spec tharbad)", "look": "none"}},
+			"portals": {"mume:1810617 down": {"evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Yes, move the staircase into the city. Sewers start N D.\" Enter The Cellar from The Staircase. Undo: drop this line", "look": "none"}, "mume:7600984 down": {"evidence": "MAPEDIT.474/438: the second way in, down from the stone building (93651, now in the world beside Approaching the North Gate) into its Muddy Cellar (93650); no model at it yet Undo: drop this line (spec tharbad)", "look": "none"}},
 			"walls": "dungeon"
 		},
 		"space:the-dwarven-halls-of-the-blue-mountains": {

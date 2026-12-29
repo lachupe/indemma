@@ -142,7 +142,6 @@ static func apartment(stone: SurfaceTool, panes: SurfaceTool, at: Vector3, width
 	Hall.block(stone, rail + Vector3.UP * 0.69, Vector3(width, 0.16, 0.29), 1.0)
 	for offset: float in [-0.42, 0.0, 0.42]:
 		Hall.block(stone, rail + Vector3(offset * width, 0.305, 0), Vector3(0.20, 0.61, 0.22), 0.76)
-	Hall.lozenge(stone, rail + Vector3(0, 0.305, 0.11), Vector3.BACK, 0.23)
 	var door := at + Vector3.RIGHT * hand * 0.35
 	Hall.block(stone, door + Vector3(0, 0.77, 0.045), Vector3(0.92, 1.54, 0.09), 0.18)
 	for sign_x: float in [-1.0, 1.0]:

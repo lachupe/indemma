@@ -432,6 +432,27 @@ class Spiral(unittest.TestCase):
 
 
 class Placed(unittest.TestCase):
+    def test_wide_spiral_keeps_one_opening_at_both_ends(self):
+        hand = {"at": [-3.75, 0.0], "facing": 90.0, "scale": 3.75}
+        up = placed_ways.by_hand("exit:up", {"way": "winding"}, hand)
+        down = dict(rs.linked(up, "winding"), way="winding")
+        for direction, end in (("up", up), ("down", down)):
+            self.assertEqual(ws.size_of(end), (12.0, 12.0))
+            frame = RoomFrame((0, 0), (2, 1))
+            self.assertAlmostEqual(ws.in_room(direction, end, ws.mouth(end), frame=frame)[0], -1.25)
+            self.assertEqual(tuple(round(float(x), 4) for x in ws.stairwell_rect(direction, end, frame=frame)), (-13.5, -6.0, 12.0, 12.0))
+            self.assertIsNotNone(way_encode.encode(direction, end).get("arrive_off"))
+        self.assertNotIn("size", placed_ways.by_hand("exit:up", {"way": "ladder"}, hand))
+
+    def test_broad_stairs_keep_the_centre_aisle_open(self):
+        for direction in ("up", "down"):
+            hand = {"at": [0.0, 4.0], "facing": 270.0, "scale": 1.8}
+            stair = placed_ways.by_hand("exit:" + direction, {"way": "stairs"}, hand)
+            row = way_encode.encode(direction, stair)
+            self.assertEqual(row["size"], [3.24, 9.0])
+            self.assertIsNotNone(row.get("arrive_off"))
+            self.assertLess(ws.rect_end(ws.stairwell_rect(direction, stair))[1], -2.0)
+
     def test_a_hand_spot_is_bare_only_with_at_alone(self):
         self.assertEqual(placed_ways.bare_point({"exit:up": {"at": [1.5, 2.0], "by_hand": True}}, "up"), (1.5, 2.0))
         self.assertIsNone(placed_ways.bare_point({"exit:up": {"at": [1.5, 2.0], "facing": 90.0}}, "up"))

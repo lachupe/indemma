@@ -1,6 +1,7 @@
 class_name MapProps
 extends RefCounted
 
+const TowerPassages = preload("res://src/runtime/rooms/tower_passages.gd")
 const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
@@ -20,6 +21,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	room.set_meta(PropFates.META, fates)
 	room.remove_meta(DialRanks.THINNED)
 	room.banned_styles = PropLooks.banned_styles(catalogue.layout.space_of(room.id))
+	var said: Dictionary = RoomWords.room_texts(catalogue, room.id)
+	room.water_runs = WordLists.rx("fountain.RUNS").search("%s. %s" % [said["description"], ". ".join(PackedStringArray(said["contents"]))]) != null
 	var items: Array[Dictionary] = overlay.room_items(catalogue, room.id)
 	var exact: Array[Dictionary] = []
 	var loose: Array[Dictionary] = []
@@ -974,12 +977,49 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 		parts.assign(holder.get_meta("pillar_parts"))
 		stand_parts(holder, room, parts, tall)
 		return
+	top = lowest_ceiling(holder, extent, room, catalogue, overlay) - holder.position.y
 	var ratio: float = (top + CEILING_INTO) / (extent.end.y * holder.scale.y)
 	if room.sky != BakedRooms.OPEN and BakedRooms.flag(catalogue, room.id, "encloses"):
 		ratio = minf(ratio, 1.0)
 	holder.scale = Vector3(holder.scale.x, holder.scale.y * ratio, holder.scale.z)
 
 const CEILING_INTO: float = 0.15
+const FOOTPRINT_STEPS := Vector2i(4, 2)
+const DRAWN_FROM: float = 1.5
+const DRAWN_TO: float = 30.0
+
+static func footprint_points(holder: Node3D, extent: AABB) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	for i: int in range(FOOTPRINT_STEPS.x + 1):
+		for j: int in range(FOOTPRINT_STEPS.y + 1):
+			var local := Vector3(lerpf(extent.position.x, extent.end.x, float(i) / FOOTPRINT_STEPS.x), 0.0,
+				lerpf(extent.position.z, extent.end.z, float(j) / FOOTPRINT_STEPS.y))
+			var at: Vector3 = holder.transform * local
+			points.append(Vector3(at.x, holder.position.y, at.z))
+	return points
+
+static func lowest_ceiling(holder: Node3D, extent: AABB, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> float:
+	var field: CaveRoomField = CaveRoomField.of(room)
+	if field != null and field.rock.is_valid():
+		var drawn: float = lowest_drawn(field, footprint_points(holder, extent))
+		if drawn < INF:
+			return drawn - CEILING_INTO
+		return RoomCeiling.height_over(room, catalogue, overlay, holder.position)
+	var lowest: float = INF
+	for point: Vector3 in footprint_points(holder, extent):
+		lowest = minf(lowest, RoomCeiling.height_over(room, catalogue, overlay, point))
+	return lowest
+
+static func lowest_drawn(field: CaveRoomField, points: Array[Vector3]) -> float:
+	var lowest: float = INF
+	var back: Transform3D = field.to_rock.affine_inverse()
+	for point: Vector3 in points:
+		if field.depth_at(point.x, point.z) < 0.0:
+			continue
+		var met: Variant = field.rock.call(field.to_rock * (point + Vector3.UP * DRAWN_FROM), field.to_rock * (point + Vector3.UP * DRAWN_TO))
+		if met != null:
+			lowest = minf(lowest, (back * (met as Vector3)).y)
+	return lowest
 
 const MOUNTED_OFF: float = 0.25
 
@@ -1251,6 +1291,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			piece.erase("piece")
 		if bool(piece.get("fire", false)) and piece.has("procedural") and PropLooks.unlit(item_state):
 			continue
+		if bool(piece.get("runs", false)) and (room == null or not room.water_runs or PropLooks.unlit(item_state)):
+			continue
 		var offset := Vector3(float(piece.get("dx", 0.0)), float(piece.get("dy", 0.0)), float(piece.get("dz", 0.0)))
 		if PropLooks.bare(item_state):
 			if piece.has("hang"):
@@ -1289,6 +1331,9 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 				node = stand_in
 			if node == null:
 				continue
+		var tower := room != null and node is MeshInstance3D and TypedRead.flag(piece, "tower_passages")
+		if tower:
+			offset.y -= TowerPassages.FOUNDATION
 		node.rotation.y = float(piece.get("yaw", 0.0)) + turn
 		node.rotation.z = float(piece.get("roll", 0.0))
 		node.position = offset + Vector3(0.0, node.position.y + (FloorClear.lift(node, offset.y + node.position.y) if FloorClear.applies(spec) else 0.0), 0.0)
@@ -1300,6 +1345,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			var middle: Vector3 = Basis(Vector3.UP, node.rotation.y) * ((node as MeshInstance3D).mesh.get_aabb().get_center() * node.scale)
 			node.position.x = offset.x - middle.x
 			node.position.z = offset.z - middle.z
+		if tower:
+			TowerPassages.fit(room, holder, node as MeshInstance3D)
 		laid.append(laid_name(piece, node, smial != null))
 		if tint == "none" and piece.get("tint") is String:
 			tint = str(piece["tint"])
@@ -1443,6 +1490,7 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 		node.position.y = top - hung_box.end.y * scale
 		node.set_meta("hung", maxf(hung_box.size.x, hung_box.size.z) * scale * 0.5 + PropSlots.HANG_GAP)
 		node.set_meta("hung_top", top)
+	var model := NatureKit.entry_of(name)
 	if room != null:
 		var dyed: bool = piece.get("tint") is String and PlantColours.takes_dye(mesh.surface_get_material(0) as StandardMaterial3D)
 		var dye: Color = Color(str(piece["tint"])) if dyed else Color.WHITE
@@ -1455,8 +1503,8 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 			saturation *= clampf(float(accent["saturation"]) - vary, 0.0, 1.0)
 		var of_walls: bool = bool(piece.get("of_walls", false)) and room.in_rock() and WallKits.packs().has(room.masonry) \
 			and CaveKit.mesh("wall", room.masonry, room.wall_kit) != null
-		var keep_emission: bool = TypedRead.flag(NatureKit.entry_of(name), "keep_emission")
-		var land_skin: ShaderMaterial = LandRock.skin_of(LandRock.under(room)) if TypedRead.flag(NatureKit.entry_of(name), "land_rock") else null
+		var keep_emission: bool = TypedRead.flag(model, "keep_emission")
+		var land_skin: ShaderMaterial = LandRock.skin_of(LandRock.under(room)) if TypedRead.flag(model, "land_rock") else null
 		for surface: int in range(mesh.get_surface_count()):
 			var source := mesh.surface_get_material(surface) as StandardMaterial3D
 			if keep_emission and source != null and source.emission_enabled:
@@ -1472,7 +1520,10 @@ static func kit_piece(piece: Dictionary, room: MapRoomView, item_state: String =
 				continue
 			node.set_surface_override_material(surface, room.kit_surface_material(mesh, surface) if tint == room.kit_tint and saturation == room.kit_saturation
 				else Palette.shade(source, PlantColours.lean(source, tint, RegionTint.of(room.region)), saturation))
-	var burns: Variant = FIRE_PIECES.get(name, NatureKit.entry_of(name).get("fire"))
+	if model.has("jewel_sockets") and not ModelMeshes.is_stand_in(mesh):
+		const JewelFruit = preload("res://src/runtime/rooms/jewel_fruit.gd")
+		JewelFruit.hang(node, name, TypedRead.arr(model, "jewel_sockets"))
+	var burns: Variant = FIRE_PIECES.get(name, model.get("fire"))
 	if burns is Dictionary and not PropLooks.unlit(item_state):
 		var box: AABB = mesh.get_aabb()
 		var spec: Dictionary = burns

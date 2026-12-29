@@ -11890,6 +11890,18 @@
 			"item": 11,
 			"what": "a rack of hard round dwarven loaves with a peel (82 Frar's Bread Forge: \"bread that looks like stone\")"
 		},
+		"felak_jewel_tree": {
+			"path": "res://assets/props/felak-jewel-tree/Felak_Tree.glb",
+			"width": 3.6587,
+			"depth": 3.6926,
+			"height": 4.6867,
+			"centre": false,
+			"lod": [
+				"res://assets/props/felak-jewel-tree/Felak_Tree_LOD1.glb",
+				"res://assets/props/felak-jewel-tree/Felak_Tree_LOD2.glb"
+			],
+			"what": "Carved dwarven stone tree with hanging sapphire, opal and diamond fruit on a stepped plinth"
+		},
 		"bmh_stone_jewel_tree": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Stone_Jewel_Tree.glb",
 			"width": 0.6978,
@@ -11898,6 +11910,12 @@
 			"centre": true,
 			"kit": "bm-halls",
 			"item": 26,
+			"jewel_sockets": [
+				[0.300, 0.457, 0.000], [0.296, 0.482, 0.122], [0.226, 0.574, 0.226],
+				[0.000, 0.599, 0.320], [-0.119, 0.574, 0.286], [-0.226, 0.583, 0.226],
+				[-0.320, 0.535, 0.000], [-0.296, 0.481, -0.122], [-0.226, 0.570, -0.226],
+				[0.000, 0.601, -0.320], [0.122, 0.580, -0.296], [0.226, 0.577, -0.226]
+			],
 			"what": "a tree carved of stone, round crown as deep as wide, with jewel fruit (Felak Khazad: \"lined with trees of stone ... fruit carved from fine opals, sapphires, diamonds\")"
 		},
 		"bmh_travel_gear_wall": {

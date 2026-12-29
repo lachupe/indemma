@@ -1,7 +1,7 @@
 # mume3d-finds: the Worker that gathers players' map requests and play updates (FEAT.125 stage 2, FEAT.417)
 
 A Cloudflare Worker over one D1 database, the one queue of players' map requests (FEAT.279). Clients whose player
-joined the data collection program (FEAT.281) upload their `mrequest`s (the only place a request goes, FEAT.280) and
+ticked a part of the data collection program (FEAT.281, FEAT.880) upload their `mrequest`s (the only place a request goes, FEAT.280) and
 play updates; Claude reads them with `tools/finds.py`, files the requests it accepts after review as MAPEDIT tickets, and each
 record is deleted on the Worker once processed (`POST /v1/admin/done`). The plan,
 the record format and the limits are in `docs/tasks/backlog/features/FEAT.125.md` (Stage 2 plan).
@@ -70,14 +70,14 @@ error"}`, its cause in `npx wrangler tail uploads` (FIX.822, ADR 0223). Only `GE
 
 ## Looks (FEAT.872)
 
-The avatar a player chose, for every other player who uses Indemma and joined the data collection program. Each route takes
+The avatar a player chose, for every other player who uses Indemma and shares theirs. Each route takes
 the install token.
 
 | Route | What |
 |---|---|
 | `GET /v1/looks` | `{looks: {name: avatar}}`, the newest 3000, without those of blocked installs |
 | `PUT /v1/looks` | `{name, avatar}`: the newest word on a name wins, whichever install says it |
-| `DELETE /v1/looks` | every look this install gave (Opt out) |
+| `DELETE /v1/looks` | every look this install gave (the avatar unticked) |
 
 `name` is 32 hex characters of the SHA-256 of `indemma-look|` and the character's name in lower case, never the name itself.
 Who already knows a name can check it, so this hides names from a reader of the list and is no secret. The game takes

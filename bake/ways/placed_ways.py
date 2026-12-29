@@ -47,6 +47,8 @@ def bare_point(hand, direction):
 def by_hand(key, anchor, hand):
     result = dict(anchor)
     result.update(hand)
+    if anchor.get("way") in ("stairs", "winding") and float(hand.get("scale", 1.0)) > 1.0:
+        result["size"] = [float(side) * float(hand["scale"]) for side in ws.size(anchor["way"])]
     result["by_hand"] = True
     if key == "exit:down":
         result["facing"] = fposmod(snapped(float(result.get("facing", 180.0)), 90.0), 360.0)

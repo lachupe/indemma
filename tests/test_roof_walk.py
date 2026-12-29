@@ -110,12 +110,16 @@ class RoofWalkTest(unittest.TestCase):
             design = plot_houses.built(name)
             self.assertTrue(design["walked"])
             rise = self.walks[walk].get("rise", 0.0)
+            ladder = self.walks[walk].get("ladder", {})
             for piece in design["placements"]:
                 self.assertNotEqual(piece["part"], "roof_parapet")
                 self.assertFalse(piece["part"].startswith("chimney"), piece["key"])
                 if piece["layer"] != "roof":
                     continue
                 for x, y, z in corners(piece):
+                    if ladder.get("side") == "west":
+                        rail_face = -8.0 - ladder["out"] + 0.07
+                        self.assertGreater(x + east, rail_face, (home, piece["key"]))
                     out = max(abs(x + east), abs(z + south)) / 8.0
                     if out <= 1.0:
                         self.assertLess(y, FLOOR + LIFT + rise * (1.0 - out), (home, piece["key"]))

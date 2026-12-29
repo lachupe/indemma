@@ -1167,6 +1167,7 @@
     "src/runtime/rooms/room_walls.gd",
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_sides.gd",
+    "src/runtime/rooms/tower_passages.gd",
     "src/runtime/rooms/room_materials.gd",
     "src/runtime/rooms/room_town.gd",
     "src/runtime/rooms/room_hedges.gd",
@@ -1192,6 +1193,25 @@
    "drawn_check": "tests/room_tiles_smoke.gd fill_prepares_shell_facts (switched on, the fill prepares the facts, the build takes them, they equal the ones made on demand, also after a secret found and after new knowledge, which make them anew) and finds_change_the_facts (a room entered or a secret door found changes the facts of the rooms beside it) and columns_hold_changed_rooms (a changed room answers its new facts, the others keep theirs)",
    "ticket": "FEAT.664",
    "state": "open"
+  },
+  {
+   "id": "prop.tower_passages",
+   "sees": "where a hollow mountain tower opens onto its hall. The model stands over the shared floor with passages cut in every open side of the room shell. Both faces of each cut carry stone jambs and a lintel fitted to the depth of the rock",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/tower_passages.gd:fit",
+   "record": "data/props/rules.json tower_passages on a statue appearance",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/world/window_roofs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/tower_passages_smoke.gd"
+   ],
+   "drawn_check": "tests/tower_passages_smoke.gd checks both directions through the carved mesh and its lining, the stone above and at closed sides, and separation of cached shells",
+   "ticket": "FEAT.844",
+   "state": "settled"
   },
   {
    "id": "performance.switches",
@@ -17359,7 +17379,7 @@
   },
   {
    "id": "room.floor_laid",
-   "sees": "what ground a room is laid as: a built floor, the land (its natural terrain, a place's ground), or the land beside it where MUME calls it water and its words or the hand state it dry (water_dry: land, or a river's dry bed); a room whose materials name a floor look (the hand's or the reading's floor_look) stands on that laid floor in any space, never the land; else the place-floor reading (its name, its neighbours' terrain, a built space); a room stated natural masonry is laid on the rock floor (CAVERN) unless it is water and laid as water",
+   "sees": "what ground a room is laid as: a built floor, the land (its natural terrain, a place's ground), or the land beside it where MUME calls it water and its words or the hand state it dry (water_dry: land, or a river's dry bed), or water where MUME calls it land and the hand states it wet (water_dry: water); a room whose materials name a floor look (the hand's or the reading's floor_look) stands on that laid floor in any space, never the land; else the place-floor reading (its name, its neighbours' terrain, a built space); a room stated natural masonry is laid on the rock floor (CAVERN) unless it is water and laid as water",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/room_facts/floor.py:natural_terrain",
    "record": "data/world/rooms.json.gz rooms.*.floor_terrain, natural_terrain, natural_ground; data/world/heights.json dry_ground (the dry rooms, for the bake's readers of the map file)",
@@ -21552,6 +21572,25 @@
    "state": "settled"
   },
   {
+   "id": "prop.jewel_fruit",
+   "sees": "where cut jewels hang under the boughs of a carved tree, following the model at its own scale and within its existing bounds",
+   "stage": "game runtime",
+   "owner": "data/props/imported_pieces.json",
+   "record": "pieces.jewel_sockets holds attachment points in the centred model's local coordinates",
+   "readers": [
+    "src/runtime/rooms/map_props.gd:kit_piece",
+    "src/runtime/rooms/jewel_fruit.gd:hang"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/dwarven_hall_smoke.gd"
+   ],
+   "drawn_check": "tests/dwarven_hall_smoke.gd check_jewel_fruit() checks each pendant against its own bough and the carving's bounds",
+   "ticket": "FEAT.844",
+   "state": "settled"
+  },
+  {
    "id": "prop.painted_light",
    "sees": "whether a model carries a flame or glow painted into it, so that it never stands for an unlit thing: declared on the model's record (painted_light), asked of every model of a lit kind",
    "stage": "game runtime",
@@ -21923,6 +21962,55 @@
    ],
    "drawn_check": "tests/face_opening_smoke.gd (no upright face of a room beside stands in the doorway of a way that crosses it)",
    "ticket": "FIX.2005",
+   "state": "settled"
+  },
+  {
+   "id": "share.kinds",
+   "sees": "which kinds (rooms, exits, items, creatures, objects, tickets, avatar) this install sends",
+   "stage": "game runtime",
+   "owner": "src/runtime/features/finds_share.gd:shares",
+   "record": "",
+   "readers": [
+    "src/runtime/app/explorer_root.gd:take_consent",
+    "src/runtime/features/look_exchange.gd:next_job",
+    "src/runtime/hud/collector_pill.gd:tick_menu",
+    "src/runtime/hud/share_switches.gd:register"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/finds_share_smoke.gd"
+   ],
+   "drawn_check": "tests/finds_share_smoke.gd",
+   "ticket": "FEAT.880",
+   "state": "settled"
+  },
+  {
+   "id": "item.words",
+   "sees": "which words of a reply to examining a thing are the thing's own, kept and sent",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/thing_words.gd:of",
+   "record": "",
+   "readers": [
+    "src/runtime/session/item_database.gd:record_object",
+    "src/runtime/session/json_store.gd:drop_mistaken",
+    "src/runtime/features/finds_share.gd:may_go",
+    "src/runtime/features/collector.gd:object_targets"
+   ],
+   "mirrors": [
+    {
+     "file": "tools/finds_updates.py",
+     "of": "src/runtime/session/thing_words.gd",
+     "parity": "tests/test_finds_updates.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/collector_smoke.gd",
+    "tests/test_finds_updates.py"
+   ],
+   "drawn_check": "tests/collector_smoke.gd",
+   "ticket": "FIX.2224",
    "state": "settled"
   },
   {

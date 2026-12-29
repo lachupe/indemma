@@ -1,7 +1,7 @@
 {
 	"dwarven_galleries.APARTMENTS": "(?s)\\bdwarven apartments\\b.*\\bbalconies\\b",
 	"dwarven_hall.MARBLE": "\\bmarble (?:pillars?|columns?)\\b",
-	"dwarven_hall.OBSIDIAN": "\\bobsidian (?:pillars?|columns?)\\b",
+	"dwarven_hall.OBSIDIAN": "\\b(?:obsidian (?:pillars?|columns?)|hall of black stone streaked with gold)\\b",
 	"dwarven_hall.THREADED": "\\b(?:pillars?|columns?) spun with (?:glittering )?threads of metal\\b",
 	"cellar.HOUSE_NAMES": "(?i)\\b(?:houses?|home|farmhouse|cottage|cabin|huts?|shack|shed|hovel|barn|inn|tavern|mill|building|shop|smithy|workshop)\\b",
 	"cellar.DUG_WORDS": "(?i)\\b(?:roughly|crudely)[- ]carved\\b[^.]*\\bwalls?\\b|\\bdug out\\b[^.]*\\b(?:rooms?|chambers?|cellars?)\\b|\\b(?:hacked|hewed)\\b[^.]*\\bwalls?\\b|\\bwalls?\\b[^.]*\\b(?:hacked|hewed)\\b|\\b(?:dirt|soil|earth)\\b[^.]*\\bfall(?:s|ing)\\b[^.]*\\bceiling\\b",
@@ -196,6 +196,7 @@
 	"room_borders.SIDE_WEST": "(?<![a-z-])west(?:ern|wards?)?\\b",
 	"room_ceiling.LARGE_WORDS": "\\b(?:vast|huge|enormous|immense|cavernous|great (?:hall|cavern|chamber|cave)|high (?:ceiling|roof|vault)|lofty (?:ceiling|roof|hall|chamber))\\b",
 	"room_doors.CLOTH_FLAT": "tapestr|banner|picture|painting|web|carpet|rug|mat",
+	"door_look.WOOD_BOARD": "wood|timber|plank|board|lumber|slat",
 	"room_doors.LOG_BIG_WORDS": "(?i)\\b(?:old|ancient|huge|great|massive|giant|enormous|mighty|towering|immense)\\b",
 	"room_exits.COFFIN": "coffin|sarcophag|tomb",
 	"room_facts.ALOFT_NAME": "\\b(?:atop|top|up|high|above|over|platform|lookout|canopy|branch(?:es)?|boughs?|flets?|talans?|nest|perch|post|crowns?)\\b",
@@ -287,5 +288,6 @@
 	"ice.THERE": "\\b(?:(?<!\\blike\\s)(?<!\\bas\\s)(?<!\\bfrom\\s)(?<!\\bancient\\s)(?:glaciers?(?![-\\s]capped)|ice(?![-\\s](?:cold|blue|melts?|water|cycle|floes?)\\b)(?![-\\s](?:covered|capped)\\s+(?:peaks?|mountains?|summits?)\\b)|(?:icy|frozen)(?=\\s+(?:[a-z]+\\s+)?(?:walls?|rocks?|cliffs?|faces?(?!\\s+of\\b)|slopes?|ledges?|boulders?|crags?|ridge|waterfall|falls|curtains?|stalactites|stalagmites)\\b)))\\b",
 	"ice.HERE": "\\b(?:ground|floors?|rocks?|rockfaces?|stones?|walls?|slopes?|ledges?|ridge|cleft|gorge|cavern|cave|chamber|room|tunnel|alcove|cliffs?|faces?|boulders?|ceiling|edges|sides|path|trail|pit|crawlspace|landscape|world|everything|surrounding|peak|bridge|portion|here|footprints|go further|snow and ice)\\b|\\b(?:on|off|inside|in|across) (?:the surface of )?(?:a|the|this) glacier\\b",
 	"ice.AWAY": "\\b(?:peaks(?! of\\b)|mountain tops|overlooks?|looms?|peaked|floats?|floating|afar|far to|far distant|below you|further down|in the distance|view to|looks? (?:[a-z]+ )?like|sounds? like|like an? (?:[a-z-]+ ){0,2}glacier|resembl\\w*|as though|expecting|ravages|toll|eroded|shattering|shattered by|pried|sculpted|melting of|once housed|formed these|carved by|built up by|originating|sheltered|hidden from|lead you|take you to|ignoring|not to mention|let alone|past glacier|gone glacier|withdrawn|retreat\\w*)\\b|\\bglaciers?\\b.*\\bago\\b|\\bago\\b.*\\b(?:glaciers?|ice slide)\\b",
-	"denial.OF_A_SORT": "[a-z](?<!\\ba)(?<!\\ban)(?<!\\bany)(?<!\\bsingle)(?<!\\bsuch)(?![a-z'-])"
+	"denial.OF_A_SORT": "[a-z](?<!\\ba)(?<!\\ban)(?<!\\bany)(?<!\\bsingle)(?<!\\bsuch)(?![a-z'-])",
+	"fountain.RUNS": "\\bpour(s|ing)? (forth )?water\\b|\\bwater (is )?(pouring|flows?|flowing|splashing|falling|coming from|within the fountain)\\b|\\bflowing water\\b|\\btrickl(es|ing)\\b|\\bsplash(es|ing)?\\b|\\bsprays?\\b|\\bfountain water\\b|\\b(babbling|sparkling noise) of the fountain\\b|\\bstill functioning\\b"
 }

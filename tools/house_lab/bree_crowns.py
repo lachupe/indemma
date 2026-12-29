@@ -662,28 +662,6 @@ def ground_frames(doc: dict, anchor_xz: tuple[float, float], rooms: tuple[Ground
 SIGN_BESIDE, SIGN_HIGH, SIGN_REACH = 1.1, 4.0, 1.1
 
 
-def inn_sign(crown: dict, room: str, side: str, picture: str) -> dict:
-    frame = crown["frames"][room][side]
-    doors = [p for p in (crown["placements"][at] for at in frame["rows"]) if p["part"] == "door" and p["key"].endswith("/lintel")]
-    if len(doors) != 1:
-        raise ValueError(f"{room}: a sign hangs beside the one door of its side")
-    door = doors[0]
-    yaw = math.radians(door["yaw"])
-    along, away = (math.cos(yaw), -math.sin(yaw)), (math.sin(yaw), math.cos(yaw))
-    x, z = crown["offsets"][crown["rooms"].index(room)]
-    aside = door["size"][0] / 2 + SIGN_BESIDE
-    middle = (P.CELL * x, -P.CELL * z)
-    reach = sum((o - m) * a for o, m, a in zip((door["origin"][0], door["origin"][2]), middle, along, strict=False)) + aside + SIGN_REACH
-    half = [float(P.CELL) / 2 * v for v in crown["size"]]
-    level = side in ("north", "south")
-    if reach > half[not level]:
-        raise ValueError(f"{room}: no wall beside the door for a sign")
-    face = half[level] + frame["out"]
-    at = [m + a * (face) + s * (reach - SIGN_REACH) for m, a, s in zip(middle, away, along, strict=False)]
-    return {"key": f"sign/{side}", "part": "inn_sign", "shape": "anchor", "role": "detail", "layer": "wall",
-            "origin": [round(at[0], 4), SIGN_HIGH, round(at[1], 4)], "size": [0.0, 0.0, 0.0], "yaw": door["yaw"], "pitch": 0.0, "material": picture}
-
-
 def outer_rows(doc: dict, anchor_xz: tuple[float, float], foot: Foot | None = None, foot_doc: dict | None = None) -> list[dict]:
     ox, oz = anchor_xz
     foot_xz = foot.anchor_xz if foot else anchor_xz
@@ -964,9 +942,6 @@ def build_crowns() -> dict:
         own = LOOKS["own"].get(crown["rooms"][0], {})
         if "dome" in own:
             bree_dome.replace_roof(crown, own["dome"])
-        sign = own.get("sign")
-        if sign:
-            crown["placements"].append(inn_sign(dict(crown, placements=crown["miniature_ground"]), *sign))
         crown["small"] = small_form(crown["miniature_ground"] + crown["placements"])
     return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
             "gate_models": {"11507:south|11602:north": {"gatehouse": "south-gatehouse", "leaves": {"left": "south-gate-leaf-left", "right": "south-gate-leaf-right", "half": hand_gatehouse.read()["11507:south|11602:north"]["passage_half"], "at": 1.4, "high": 5.4}},

@@ -924,7 +924,8 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
     doc, index = run["records"], run["index"]
     if doc is not None:
         sides = {key for k in keys for key in index.get(str(k), ())}
-        out["records"] = {"ends": Strict("way ends", doc["ends"], keys), "sides": {"rows": Strict("way sides", records.sides(doc), sides)}}
+        over = [str(e["far"]) for k in keys for d, e in (doc["ends"].get(k) or {}).items() if d == "up" and e.get("far")]
+        out["records"] = {"ends": Strict("way ends", doc["ends"], keys + over), "sides": {"rows": Strict("way sides", records.sides(doc), sides)}}
         out["index"] = Strict("way index", index, [str(k) for k in keys])
     return out
 

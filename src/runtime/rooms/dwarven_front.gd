@@ -121,5 +121,4 @@ static func front(tool: SurfaceTool, side: int, edge: float, top: float) -> void
 	DwarvenHall.block(tool, plane + Vector3.UP * (head + 0.35), along * Grid.SIZE + thick * 1.1 + Vector3.UP * 0.7, 0.85)
 	DwarvenHall.block(tool, plane + Vector3.UP * (top - 0.15), along * Grid.SIZE + thick * 1.2 + Vector3.UP * 0.4, 1.0)
 	for face: Vector3 in [normal, -normal]:
-		for i: int in roundi(Grid.SIZE):
-			DwarvenHall.lozenge(tool, plane + face * 0.55 + along * (i + 0.5 - half) + Vector3.UP * (head + 0.35), face, 0.45)
+		DwarvenHall.lozenge(tool, plane + face * 0.55 + Vector3.UP * (head + 0.35), face, 0.45)

@@ -58,7 +58,7 @@ def row(depth, half, walls, bank=None):
     return {"depth": depth, "bed_half": half, "walls": walls, "bank": bank, "fall": False}
 
 
-def crevice(east_room=False, corridors=(), bank=None):
+def crevice(east_room=False, corridors=(), bank=None, hand=None):
     """A crevice of three rooms running north-south at x = 2 (floors 10, depth 5, bed half 2); the east side of the middle one faces
     room 10 (floor 20) where `east_room`; the south end leaves by an exit to 12."""
     members = {"1": (2, 8, 10.0), "2": (2, 7, 10.0), "3": (2, 6, 10.0)}
@@ -69,6 +69,8 @@ def crevice(east_room=False, corridors=(), bank=None):
             "2": row(5.0, 2.0, {"n": "along", "e": "wall", "w": "wall", "s": "along"}, bank),
             "3": row(5.0, 2.0, {"n": "along", "e": "wall", "w": "wall", "s": "exit"}, bank)}
     ctx = window(members, others, rows, [["1", "2"], ["2", "3"]], corridors)
+    if hand:
+        ctx.pc.bed_half = hand
     cp.canyon_step(ctx)
     return ctx
 
@@ -136,6 +138,11 @@ class CanyonStep(unittest.TestCase):
             between = [k for k in side if p[k] == af.WALL]
             self.assertLessEqual(len(between), math.ceil(5.0 / math.tan(math.radians(af.ANGLE_SHEER)) / UNIT))   # sharp: no slope
             self.assertTrue(all(v[k] >= 15.0 - 0.3 for k in lip))
+
+    def test_the_hands_bed_width_is_where_the_walls_stand(self):
+        v, p = across(crevice(hand={"1": 5.0, "2": 5.0, "3": 5.0}), 7)
+        bed = np.flatnonzero(p == af.BED)
+        self.assertLessEqual(abs(len(bed) * UNIT - 2 * 5.0), UNIT)
 
     def test_the_room_across_is_the_rim_and_its_stand_is_never_taken(self):
         ctx = crevice(east_room=True)
