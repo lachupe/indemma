@@ -70,11 +70,24 @@ func run() -> void:
 	for line: String in LINES:
 		link.feed([ProtocolFrames.terminal_output(line + "\r\n", "mud", false)])
 	await loading_gone()
-	if which_set != "world":
-		await capture_ui()
-	if which_set != "ui":
-		await capture_world(room)
+	if which_set == "fight":
+		await capture_fight()
+	else:
+		if which_set != "world":
+			await capture_ui()
+		if which_set != "ui":
+			await capture_world(room)
 	quit(0)
+
+
+func capture_fight() -> void:
+	link.feed([ProtocolFrames.room_chars_set([
+		{"id": 7, "name": "a big orc", "type": "npc", "position": "resting"},
+		{"id": 8, "name": "a big orc", "type": "npc", "fighting": "you"},
+	])])
+	link.feed([ProtocolFrames.char_vitals({"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})])
+	app.commands.run("#target orc")
+	await take("bar-fight")
 
 
 func capture_ui() -> void:
@@ -83,6 +96,7 @@ func capture_ui() -> void:
 	app.commands.run("#select Gandalf")
 	await take("target-card")
 	app.commands.run("#select")
+	app.commands.run("#dismiss")
 
 	app.commands.run("#mode transcript")
 	await take("transcript")
