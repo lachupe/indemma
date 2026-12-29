@@ -9109,6 +9109,21 @@
 			"item": 27,
 			"what": "light wattle fence run"
 		},
+		"light_wattle": {
+			"path": "res://assets/props/light-886/Light_Wattle_Near.glb",
+			"lod": [
+				"res://assets/props/light-886/Light_Wattle_Far.glb"
+			],
+			"light_levels": true,
+			"stand_in": "fence",
+			"width": 2.2026,
+			"depth": 0.1313,
+			"height": 1.3,
+			"centre": true,
+			"kit": "light-886",
+			"item": 4,
+			"what": "a woven wattle fence panel"
+		},
 		"m1121l_gate_field": {
 			"path": "res://assets/props/meshy-models-1121-light/Light_Gate_Field.glb",
 			"width": 2.2304,
@@ -9189,6 +9204,21 @@
 			"item": 12,
 			"what": "light thicket"
 		},
+		"light_thicket": {
+			"path": "res://assets/props/light-886/Light_Thicket_Near.glb",
+			"lod": [
+				"res://assets/props/light-886/Light_Thicket_Far.glb"
+			],
+			"light_levels": true,
+			"stand_in": "bush",
+			"width": 3.8075,
+			"depth": 3.3975,
+			"height": 1.4,
+			"centre": true,
+			"kit": "light-886",
+			"item": 3,
+			"what": "leafy thicket around a dense centre"
+		},
 		"m1121l_tree_ancient_giant": {
 			"path": "res://assets/props/meshy-models-1121-light/Light_Tree_Ancient_Giant.glb",
 			"width": 21.2581,
@@ -9198,6 +9228,39 @@
 			"kit": "models-1121-light",
 			"item": 2,
 			"what": "light ancient giant (ancient giant, Mirkwood oak)",
+			"tree": true
+		},
+		"light_oak": {
+			"path": "res://assets/props/light-886/Light_Oak_Near.glb",
+			"lod": [
+				"res://assets/props/light-886/Light_Oak_Far.glb"
+			],
+			"light_levels": true,
+			"stand_in": "broadleaf",
+			"width": 13.6638,
+			"depth": 9.2964,
+			"height": 12.0,
+			"centre": true,
+			"kit": "light-886",
+			"item": 1,
+			"what": "broad oak with an open crown",
+			"tree": true
+		},
+		"light_beech": {
+			"path": "res://assets/props/light-886/Light_Beech_Near.glb",
+			"lod": [
+				"res://assets/props/light-886/Light_Beech_Far.glb"
+			],
+			"light_levels": true,
+			"stand_in": "broadleaf",
+			"grown": 0.8,
+			"width": 7.1508,
+			"depth": 6.8492,
+			"height": 12.0,
+			"centre": true,
+			"kit": "light-886",
+			"item": 2,
+			"what": "slender beech with layered leaf sprays",
 			"tree": true
 		},
 		"m1121l_tree_broadleaf": {

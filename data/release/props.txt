@@ -29,6 +29,15 @@ leaf-crowns/light_broadleaf.png
 leaf-crowns/needles.png
 leaf-crowns/oak.png
 leaf-crowns/willow.png
+light-886/Light_Beech_Far.glb
+light-886/Light_Beech_Near.glb
+light-886/Light_Oak_Far.glb
+light-886/Light_Oak_Near.glb
+light-886/Light_Thicket_Far.glb
+light-886/Light_Thicket_Near.glb
+light-886/Light_Wattle_Far.glb
+light-886/Light_Wattle_Near.glb
+light-886/Light_Wattle_Near_Image_0.jpg
 meshy-alchemists-works/Alchemy_Bench_Laboratory.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Bench_Laboratory_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Bench_Laboratory_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)

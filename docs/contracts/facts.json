@@ -18913,11 +18913,13 @@
    "sees": "which installed model represents a kit piece at the selected graphics detail",
    "stage": "prop rules",
    "owner": "data/props/rules.json:model_set",
-   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their light variants; a full piece with own levels is drawn from its middle level at its light variant's height and at its own width (NatureMeshes.drawn_width_of(), drawn_depth_of(), drawn_radius_of())",
+   "record": "model_set.replaced maps kit roles to installed pieces and model_set.light_of maps full pieces to their Light placement variants. model_set.light_pairs substitutes only the drawn model for a species or a shared Light variant. A pair marked light_levels draws its own near and distant meshes. Otherwise a full piece with installed levels starts at its middle level at the Light height and its own scaled width (NatureMeshes.drawn_width_of(), drawn_depth_of(), drawn_radius_of())",
    "readers": [
-    "src/shared/rooms/model_set.gd:entry",
+    "src/shared/rooms/model_set.gd:entry_in",
+    "src/runtime/rooms/nature_meshes.gd:drawn_piece",
     "src/shared/rooms/nature_kit.gd:entry_of",
-    "src/runtime/rooms/nature_meshes.gd:light_from_own_levels"
+    "src/runtime/rooms/nature_meshes.gd:light_from_own_levels",
+    "tools/asset_census.py:add_piece_aliases"
    ],
    "mirrors": [],
    "forbid": [
@@ -18959,9 +18961,11 @@
    ],
    "guards": [
     "tests/graphics_settings_smoke.gd",
-    "tests/reed_beds_smoke.gd"
+    "tests/reed_beds_smoke.gd",
+    "tests/tree_foliage_smoke.gd",
+    "tests/test_asset_census.py"
    ],
-   "drawn_check": "tests/reed_beds_smoke.gd (the selected reed mesh loads from the release pack and fits its bed height)",
+   "drawn_check": "tests/reed_beds_smoke.gd (the selected reed mesh fits its bed height), tests/tree_foliage_smoke.gd (dedicated Light pairs draw both meshes with the near materials)",
    "ticket": "FIX.1117",
    "state": "open"
   },

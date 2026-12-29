@@ -6,6 +6,71 @@
 		"records which pack currently answers. Replacing a pack is a change in one place."
 	],
 	"packs": [
+		{
+			"id": "light-886",
+			"name": "Indemma Light oak, beech, thicket and woven fence",
+			"author": "Indemma, derived from the user's Meshy tree and wattle kits and the Indemma leaf atlases",
+			"license": "Original procedural foliage and geometry with elements from paid Meshy outputs. The user checks licence before publication.",
+			"redistribution_allowed": false,
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-29",
+			"notes": [
+				"FEAT.886. Oak and beech retain bark from meshy-trees-1119 and use the oak and broadleaf atlases from leaf-crowns. The thicket uses its light_broadleaf atlas.",
+				"The panel texture projects the weave of meshy-models-1121/Fence_Wattle_Run.glb onto an opaque fence. Distant meshes share the near materials and contain no images."
+			],
+			"imported": "assets/props/light-886",
+			"files": [
+				{
+					"path": "assets/props/light-886/Light_Beech_Far.glb",
+					"bytes": 32796,
+					"sha256": "bc226d3a17d5e32a92979465ed73f9c33eae579be1f5a1408f2ba2fe299d7d2d"
+				},
+				{
+					"path": "assets/props/light-886/Light_Beech_Near.glb",
+					"bytes": 149908,
+					"sha256": "6e4be1e4146f6fd5b6c70568a086e3772f19e21132f5cfcd11a28f8d24534b11"
+				},
+				{
+					"path": "assets/props/light-886/Light_Oak_Far.glb",
+					"bytes": 32668,
+					"sha256": "f9d6c88c6f8f1efacc7686f7b4076609e836a969f431eccf7d915ebf4e201f67"
+				},
+				{
+					"path": "assets/props/light-886/Light_Oak_Near.glb",
+					"bytes": 91040,
+					"sha256": "315019b75a02ba3c6737861efcae74bd25ce64d1e7369dfe15d57ab4ff4e8f1f"
+				},
+				{
+					"path": "assets/props/light-886/Light_Thicket_Far.glb",
+					"bytes": 12548,
+					"sha256": "3f5dd33f137128f965c1ee8877d8246fbacd721f6e12ae6a1f11a4a43d107a59"
+				},
+				{
+					"path": "assets/props/light-886/Light_Thicket_Near.glb",
+					"bytes": 18096,
+					"sha256": "d17690e1cb7d9b184abc5decce2f36cf9af3e2c7f87f7d24a00994bf03fa3257"
+				},
+				{
+					"path": "assets/props/light-886/Light_Wattle_Far.glb",
+					"bytes": 5336,
+					"sha256": "7ef0c58b15b351f53fbe0bdf217b4e041c00bf21bc7f35aac40161aa48ad6933"
+				},
+				{
+					"path": "assets/props/light-886/Light_Wattle_Near.glb",
+					"bytes": 86644,
+					"sha256": "b6ad9b04cec8da42a5df7637757b1dca5bdbc630e5c88e546433901ec13c81e4"
+				},
+				{
+					"path": "assets/props/light-886/Light_Wattle_Near_Image_0.jpg",
+					"bytes": 76000,
+					"sha256": "df6e5b202c5d31ddacbbc06e424f43402fc7d4f345c602dd6173276b0e7c4025"
+				}
+			]
+		},
 		{"id": "alkarambar", "name": "Alkarambar marble doors, columns and sanctuary carvings", "author": "Project geometry from tools/house_lab/alkarambar_parts.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/alkarambar", "imported_formats": ["glb"], "added": "2026-12-28", "notes": ["Original geometry from the descriptions of rooms 12343, 12344 and 12345. Regenerate with python3 -m tools.house_lab.alkarambar_parts."]},
 		{"id": "vale-stable-interiors-1226", "name": "Ingrove saddle, bucket and stable door sign models", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured saddle and coiled whip, hanging open-bucket-and-brush, and wooden door-sign models from the Fine Stables (9560) room description."]},
 		{"id": "vale-smith-interiors-1226", "name": "Ingrove bronze sword-bear and smithy wall hooks", "author": "project geometry, tools/house_lab/ingrove_interiors.py", "url": "", "license": "Indemma: the user's own work", "attribution_required": false, "redistribution_allowed": true, "imported": "assets/house_parts/vale_village", "imported_formats": ["glb"], "added": "2026-12-26", "notes": ["Original deterministic closed vertex-coloured geometry for Blacksmith’s Home (9552), with bronze, sword and shield plates modelled from the room description."]},
