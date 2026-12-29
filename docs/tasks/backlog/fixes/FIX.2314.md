@@ -1,23 +1,21 @@
 ---
 id: "FIX.2314"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "routes of the 126 ends start on the drawn steps"}
 topic_plan: "self"
 fast_check: "a route test red before the cure"
 deep_check: "landing gate and the bake"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "57b5de319fa5", "verdict": "land", "check": ["way_mouth_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-158.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/2314-stair-route-1229-bake@57b5de319fa572e4645fdd0a47d840f92bb76298"
-worktree: "mume3d-bf-2251"
-stage_note: "Bake: way_shape.gd is in the code lists of steps 8g and 8t; neither calls route(), output does not change. Gate --landing passed on this SHA. Review 158 LAND."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2251", "branch": "fix/2314-stair-route-1229-bake@57b5de319fa572e4645fdd0a47d840f92bb76298", "started": "2026-12-29T13:35:00Z"}
+landed: "57b5de319fa5 2026-12-29"
+landed_work: "57b5de319fa5"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "57b5de319fa5", "verdict": "land", "check": ["way_mouth_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-158.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "57b5de319fa5 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FIX.2314 — On long and very short stairs the figure walks beside the steps or through the far floor

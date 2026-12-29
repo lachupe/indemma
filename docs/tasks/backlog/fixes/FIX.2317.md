@@ -1,22 +1,20 @@
 ---
 id: "FIX.2317"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
+owner: "unassigned"
 verification: {"scenario": "Fountain Square 8006 shows water and a soft glow from a central clear crystal."}
 topic_plan: "self"
 fast_check: "tests/test_fountain_water.py"
 deep_check: "Check the fountain in the square and from the courtyard."
-review: {"reviewer": "ulmocheck", "model": "Codex", "day": "2026-12-29", "sha": "e198203bbb22", "verdict": "land", "check": ["test_fountain_water.py", "meshy_looks_smoke"], "source": "storage/topics/rv-outdoor-28/ulmo-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
-stage: "handed-over"
-branch: "fix/rv-ulmo-map-29"
-worktree: "mume3d-rv-ulmo-map-29"
-stage_note: "Reviewed tree 358fa99632 combines 9345926161 with the two corrected lint names and Long Tunnel on 7a0509cf91. Landing gate for e198203bbb supersedes the earlier candidate."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rv-ulmo-map-29", "branch": "fix/rv-ulmo-map-29", "started": "2026-12-29T13:05:57Z"}
+landed: "9345926161a0 2026-12-29"
+landed_work: "e198203bbb22"
+review: {"reviewer": "ulmocheck", "model": "Codex", "day": "2026-12-29", "sha": "e198203bbb22", "verdict": "land", "check": ["test_fountain_water.py", "meshy_looks_smoke"], "source": "storage/topics/rv-outdoor-28/ulmo-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "9345926161a0 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FIX.2317 — Restore the water and soft crystal glow to Ulmo's fountain in Rivendell

@@ -1,21 +1,20 @@
 ---
 id: "FIX.2247"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 track: "House kit track"
 verification: {"scenario": "At the 12 reported rooms the figure is seen, what stands in the way is faint, nothing goes away whole"}
 topic_plan: "self"
 fast_check: "tests/see_through_smoke.gd"
 deep_check: "17 views of reports-run.sh on the rented machine"
 implementers: ["House kit", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
-stage: "in-progress"
-branch: "fix/see-through4-1229"
-worktree: "mume3d-hk-sight-1229"
-assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-hk-sight-1229", "branch": "fix/see-through4-1229", "started": "2026-12-29T18:42:10Z"}
+landed: "7b72cea6457f 2026-12-29"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.2247 names MAPEDIT.1677; say whose request it is with task_index.py set FIX.2247 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 At the 12 reported rooms the figure is seen, what stands in the way is faint, nothing goes away whole"
 ---
 
 # FIX.2247 — One rule for what stands between camera and player: new house walls, crowns and roofs fade as the old walls did, none stays solid and none vanishes whole

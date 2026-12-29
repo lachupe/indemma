@@ -1,22 +1,21 @@
 ---
 id: "FIX.2000"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "before and after pictures of 115023"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "4cc0cfd53327", "verdict": "land", "check": ["cover_plan_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-122.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c"
-worktree: "mume3d-bf-1770"
-stage_note: "trial bake and gate passed on the same tree; bake 13:00"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1770", "branch": "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c", "started": "2026-12-29T09:01:29Z"}
+landed: "e54702266c1d 2026-12-29"
+landed_work: "e54702266c1d"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "4cc0cfd53327", "verdict": "land", "check": ["cover_plan_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-122.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "e54702266c1d 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged 4cc0cfd53327, the work is e54702266c1d) \u00b7 planned: scenario \u00b7 before and after pictures of 115023"
 ---
 
 # FIX.2000 — Tall grass ground draws fewer and shorter blades than meadow, so overgrown rooms read short

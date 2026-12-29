@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1607"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "2df061f1b765871722a2688ca136468d"
 requested_at: "2026-12-29T00:11:52Z"
 reporter: "86c4c606"
@@ -14,11 +14,9 @@ topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "handed-over"
-branch: "mapedit/1607-built-opening-1229@7bb70f4b01c3f0bc965bf976caff2e4a58ba2c23"
-worktree: "mume3d-last-mapedits-1229"
-stage_note: "pictures right; gate red on FIX.2232 only"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/1607-built-opening-1229@7bb70f4b01c3f0bc965bf976caff2e4a58ba2c23", "started": "2026-12-29T15:38:39Z"}
+landed: "db18f0915337 2026-12-29"
+stage: "shots"
+stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1607 — exit d also covered

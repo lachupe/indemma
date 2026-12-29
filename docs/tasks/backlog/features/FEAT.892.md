@@ -1,22 +1,21 @@
 ---
 id: "FEAT.892"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 verification: {"visual": "Extend the valley leaf, star and lancet motifs to columns while preserving the original kit dimensions, entrances, wall fit, cutaways and performance."}
 topic_plan: "self"
 fast_check: "tests.test_rivendell_parts"
 deep_check: "Inspect both approaches after bake"
-review: {"reviewer": "stonefirst and stonehigh", "model": "Codex", "day": "2026-12-29", "sha": "c8e0764eb1db", "verdict": "land", "check": ["test_rivendell_parts.py"], "remaining": "Look for daylight through the joints and repeated shaft relief.", "source": "storage/topics/rv-outdoor-28/stonehigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "feat/rv-stone-29"
-worktree: "mume3d-rv-stone-29"
-stage_note: "For Arch House Kit combined 1229a gate. c8e0764eb1dbd8aceae854f90c05935019dc86f1. 18 parts tests and two pillar joint checks passed, 16 textures verified. Merged into Arch 1229a. Miniature requires roof refresh. Look for daylight through the joints and repeated shaft relief."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stone-29", "branch": "feat/rv-stone-29", "started": "2026-12-29T09:39:10Z"}
+landed: "0368abb2fe2d 2026-12-29"
+landed_work: "c8e0764eb1db"
+review: {"reviewer": "stonefirst and stonehigh", "model": "Codex", "day": "2026-12-29", "sha": "c8e0764eb1db", "verdict": "land", "check": ["test_rivendell_parts.py"], "remaining": "Look for daylight through the joints and repeated shaft relief.", "source": "storage/topics/rv-outdoor-28/stonehigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "0368abb2fe2d 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Look for daylight through the joints and repeated shaft relief."
 ---
 
 # FEAT.892 — Give Rivendell columns distinct Elven relief and variation

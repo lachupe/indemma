@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1600"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Fornost reshaping"
+owner: "unassigned"
 verification: {"visual": "East from market through the arch and north over bridge, plus view from battlements"}
 topic_plan: "self"
 fast_check: "test_specs_apply.py"
 deep_check: "Compare all rooms and arch, bridge and gate route before and after"
-review: {"reviewer": "minaslook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "40272ca1c7c7", "verdict": "land", "check": ["test_specs_apply.py"], "measured": "24 rooms in Fornost, five level links via the east arch and a 6 m wide path", "remaining": "Check approach and reverse after package bake", "source": "storage/fornost-city29/minas-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
-stage: "handed-over"
-branch: "mapedit/fornost-minas-29@40272ca1c7c74ea8c3cad9c1dbeaae40c64479ab"
-worktree: "mume3d-fornost-minas"
-stage_note: "24 rooms in Fornost, five level links via the east arch and a 6 m wide path. Package MAPEDIT.1600 and FIX.2275 together. See storage/fornost-city29/minas-combined.log"
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-minas-29@40272ca1c7c74ea8c3cad9c1dbeaae40c64479ab", "started": "2026-12-29T09:33:32Z"}
+landed: "9e4cf998b4d8 2026-12-29"
+landed_work: "40272ca1c7c7"
+review: {"reviewer": "minaslook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "40272ca1c7c7", "verdict": "land", "check": ["test_specs_apply.py"], "measured": "24 rooms in Fornost, five level links via the east arch and a 6 m wide path", "remaining": "Check approach and reverse after package bake", "source": "storage/fornost-city29/minas-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "9e4cf998b4d8 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check approach and reverse after package bake"
 ---
 
 # MAPEDIT.1600 — Fornost — place Minas Brethil beyond the east arch in the town instance

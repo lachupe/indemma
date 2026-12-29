@@ -1,22 +1,20 @@
 ---
 id: "FEAT.900"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "world/camera"
 renamed_from: []
-owner: "Camera 900"
+owner: "unassigned"
 verification: {"scenario": "Wheel zoom eases smoothly, at_rest waits on zoom and lead, pace-smoothed follow cuts 4 Hz ripple, Reduce camera movement disables automatic camera motion"}
 topic_plan: "self"
 fast_check: "travel_zoom_smoke,view_modes_smoke,menu_smoke"
 deep_check: "map_smoke,body_scale_smoke,first_person_smoke,third_person_camera_smoke"
-review: {"reviewer": "indemma-reviewer-medium (3e796cb4-8bd3-4137-938d-ba6d2a1ce50b)", "model": "inherit", "day": "2026-12-29", "sha": "41f4cb8124", "verdict": "land", "check": ["travel_zoom_smoke", "view_modes_smoke", "menu_smoke", "map_smoke", "body_scale_smoke", "wave5_ux_smoke", "input_routing_smoke", "architecture_smoke"], "source": "storage/small-fixes-1225/review-900-pre2.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Camera 900"]
-stage: "handed-over"
-branch: "feat/camera-smoothness-1229@41f4cb8124dba59af156887f7aef85a64543c2f6"
-worktree: "mume3d-cam-smooth"
-stage_note: "Two pre-Godot reviews LAND, landing gate PASSED in 139 s (11/11 smokes, 12/12 Python)"
-assignment: {"session": "Camera 900", "name": "Camera 900", "machine": "archalpha", "worktree": "mume3d-cam-smooth", "branch": "feat/camera-smoothness-1229@41f4cb8124dba59af156887f7aef85a64543c2f6", "started": "2026-12-29T15:52:58Z"}
+landed: "41f4cb8124db 2026-12-29"
+landed_work: "41f4cb8124db"
+review: {"reviewer": "indemma-reviewer-medium (3e796cb4-8bd3-4137-938d-ba6d2a1ce50b)", "model": "inherit", "day": "2026-12-29", "sha": "41f4cb8124", "verdict": "land", "check": ["travel_zoom_smoke", "view_modes_smoke", "menu_smoke", "map_smoke", "body_scale_smoke", "wave5_ux_smoke", "input_routing_smoke", "architecture_smoke"], "source": "storage/small-fixes-1225/review-900-pre2.md", "topic": {}, "recorded_by": "unregistered", "landed": "41f4cb8124db 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FEAT.900 — Camera smoothness: explicit wheel zoom, at_rest coverage, pace-smoothed follow, and Reduce camera movement

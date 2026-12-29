@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1585"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 request_id: "9e067617116d30cf683e9b06dd224ae4"
 requested_at: "2026-12-28T17:06:47Z"
 reporter: "86c4c606"
@@ -14,13 +14,11 @@ verification: {"visual": "the user's view, before and after, shows the acceptanc
 topic_plan: "self"
 fast_check: "map-edit checks"
 deep_check: "landing gate and pictures"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "ce7601a6321a", "verdict": "land", "check": ["test_gate_of_its_wall.py"], "source": "storage/topics/bugfixing-1224b/review-independent-143.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "mapedit/1584-1585-bake-1229@1cf5c12c5971970ec640dbcc1b2b53bd09b3d5e4"
-worktree: "mume3d-bf-1583"
-stage_note: "gate 21/22, known red shackles 118890; bake 13:00"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1583", "branch": "mapedit/1584-1585-bake-1229@1cf5c12c5971970ec640dbcc1b2b53bd09b3d5e4", "started": "2026-12-29T03:09:45Z"}
+landed: "db18f0915337 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "ce7601a6321a", "verdict": "land", "check": ["test_gate_of_its_wall.py"], "source": "storage/topics/bugfixing-1224b/review-independent-143.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "db18f0915337 2026-12-29"}
+stage: "shots"
+stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (80 commit(s) with changes after the judged ce7601a6321a); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1585 — The archway is not dwarven and does not fit the doorway

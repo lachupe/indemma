@@ -1,19 +1,18 @@
 ---
 id: "MAPEDIT.1019"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "7c9c9544-631c-59f0-8b4a-404938212f80"
+owner: "unassigned"
 request_id: "acc070f17580a3870d5c908fc4c00aed"
 requested_at: "2026-11-18T23:46:05Z"
-review: {"reviewer": "Carrock second review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "a9c86c96a9d3", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "bake; pictures; step 2 (flat top, climb, cave mouth, two walks round the rock)", "source": "<storage>/mapedits-1227/ten/review-1019-b.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227", "d168e386-1efa-4b99-888d-e750baee4f8e", "mapedit-1019"]
-stage: "handed-over"
-branch: "mapedit/1019-carrock-1228@12db41d7c521a49bac181e7482406c151bce97ec"
-worktree: "mume3d-mapedit-1019-carrock-1228"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-mapedit-1019-carrock-1228", "branch": "mapedit/1019-carrock-1228@12db41d7c521a49bac181e7482406c151bce97ec", "started": "2026-12-29T06:19:51Z"}
+landed: "db18f0915337 2026-12-29"
+review: {"reviewer": "Carrock second review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "a9c86c96a9d3", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "bake; pictures; step 2 (flat top, climb, cave mouth, two walks round the rock)", "source": "<storage>/mapedits-1227/ten/review-1019-b.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "db18f0915337 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the answer to its open question; the rest of the work: bake; pictures; step 2 (flat top, climb, cave mouth, two walks round the rock); a review of what landed (68 commit(s) with changes after the judged a9c86c96a9d3)"
 ---
 
 # MAPEDIT.1019 — mmm, landmarks, this needds to be much, much higher and special

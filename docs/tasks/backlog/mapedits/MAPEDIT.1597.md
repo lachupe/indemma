@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1597"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tharbad reshaping"
+owner: "unassigned"
 verification: {"visual": "The Illusionist\u2019s House, laboratory, library and hidden shelves read as two storeys. Retain the hidden entrances, stair, concealed niche and library door, roof walks and dungeon link."}
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-stage: "handed-over"
-branch: "mapedit/tharbad-inn-29"
-worktree: "mume3d-tharbad-inn-29"
-stage_note: "Combined Tharbad branch. Verify after bake per <storage>/topics/tharbad-29/postbake.md. Illusionist roof, 30 cm west jetty and descent, hidden doors, niche, turnback."
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-inn-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T09:12:20Z"}
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-review: {"reviewer": "secondtown29-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "9ac244c13505", "verdict": "land", "check": ["test_roof_walk.py", "test_plots.py", "test_specs_apply.py"], "remaining": "Post-bake inspection. Illusionist roof, 30 cm west jetty and descent, hidden doors, niche, turnback.", "source": "storage/topics/tharbad-29/second-town29.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
+landed: "e443d4f385c1 2026-12-29"
+landed_work: "0b2085230250"
+review: {"reviewer": "secondtown29-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "9ac244c13505", "verdict": "land", "check": ["test_roof_walk.py", "test_plots.py", "test_specs_apply.py"], "remaining": "Post-bake inspection. Illusionist roof, 30 cm west jetty and descent, hidden doors, niche, turnback.", "source": "storage/topics/tharbad-29/second-town29.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "e443d4f385c1 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Post-bake inspection. Illusionist roof, 30 cm west jetty and descent, hidden doors, niche, turnback.; a review of what landed (10 commit(s) with changes after the judged 9ac244c13505)"
 ---
 
 # MAPEDIT.1597 — Tharbad — Illusionist’s House, laboratory and hidden shelves

@@ -1,13 +1,16 @@
 ---
 id: "FIX.2291"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
+landed: "5c6abc8295a9 2026-12-29"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2291 --session=ID"
 ---
 
 # FIX.2291 — A tall model that loads late around the player stays closed, or keeps the size of its stand-in

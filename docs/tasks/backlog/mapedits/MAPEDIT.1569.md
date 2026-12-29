@@ -1,24 +1,22 @@
 ---
 id: "MAPEDIT.1569"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 request_id: "85cd922a73356552b60d149eb3564f26"
 requested_at: "2026-12-27T00:22:56Z"
 verification: {"visual": "115621 northern connection and return toward 105225"}
 topic_plan: "self"
 fast_check: "Compare room text, exits and hand placements for 115621 northern connection and return toward 105225"
 deep_check: "Inspect both directions of 115621 northern connection and return toward 105225 against the combined layout"
-review: {"reviewer": "review_bays and review_bays_fresh", "model": "Codex", "day": "2026-12-28", "sha": "4278fb7b8aa0", "verdict": "land", "check": ["test_layout_py_placement.py"], "remaining": "Check 105227 north and both doorways in the next bake.", "source": "storage/topics/rivendell-final-1228/ramp-review.md and ramp-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "integration/rv-stairs-1228"
-worktree: "mume3d-rv-stairs-1228"
-stage_note: "Gate passed 0a0de7898f. Painted arch and gallery supports seen in storage/topics/rivendell-final-1228/painted. Check staggered western trails and northern path in next package, including 115621 north, 105227 north, 105225 south and the two source doors."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stairs-1228", "branch": "integration/rv-stairs-1228", "started": "2026-12-28T16:57:41Z"}
+landed: "4278fb7b8aa0 2026-12-29"
+review: {"reviewer": "review_bays and review_bays_fresh", "model": "Codex", "day": "2026-12-28", "sha": "4278fb7b8aa0", "verdict": "land", "check": ["test_layout_py_placement.py"], "remaining": "Check 105227 north and both doorways in the next bake.", "source": "storage/topics/rivendell-final-1228/ramp-review.md and ramp-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "4278fb7b8aa0 2026-12-29"}
+stage: "shots"
+stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Check 105227 north and both doorways in the next bake.; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1569 — This connection to the north is ... broken, special, is it even really needed like this?

@@ -1,22 +1,20 @@
 ---
 id: "FIX.2244"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 verification: {"visual": "Fit new Rivendell parts to the visible neighbours and vineyard fronts. Preserve openings, intended finishes and home privacy."}
 topic_plan: "self"
 fast_check: "wall_kits_smoke"
 deep_check: "Inspect both approaches after bake"
-review: {"reviewer": "firsttown and highdistrict", "model": "Codex", "day": "2026-12-29", "sha": "90118e9c5861", "verdict": "land", "check": ["wall_kits_smoke"], "remaining": "Inspect 1.70m vineyard gates and northern fronts after bake.", "source": "storage/topics/rv-outdoor-28/town-high.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "mapedit/rv-outdoor-28"
-worktree: "mume3d-rv-outdoor-28"
-stage_note: "NB10 merge 90118e9c58614a673068eb41730d3dea933a5b60. 167 Python tests plus landing gate. Inspect 1.70m vineyard gates and northern fronts after bake."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-outdoor-28", "branch": "mapedit/rv-outdoor-28", "started": "2026-12-29T02:17:18Z"}
+landed: "784190372a1c 2026-12-29"
+review: {"reviewer": "firsttown and highdistrict", "model": "Codex", "day": "2026-12-29", "sha": "90118e9c5861", "verdict": "land", "check": ["wall_kits_smoke"], "remaining": "Inspect 1.70m vineyard gates and northern fronts after bake.", "source": "storage/topics/rv-outdoor-28/town-high.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "784190372a1c 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Inspect 1.70m vineyard gates and northern fronts after bake."
 ---
 
 # FIX.2244 — Replace legacy exterior panels around the Northern Last Homely Home

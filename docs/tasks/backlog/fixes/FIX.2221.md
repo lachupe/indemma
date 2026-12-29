@@ -1,21 +1,21 @@
 ---
 id: "FIX.2221"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 track: "House kit track"
 verification: {"test": "Opening and leaf match current baked ways for every registered outer home."}
 topic_plan: "self"
 fast_check: "tests.test_outer_crowns"
 deep_check: "entrance_models_smoke"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "in-progress"
-branch: "fix/hk-home-ways-29"
-worktree: "mume3d-hk-home-ways-29"
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-hk-home-ways-29", "branch": "fix/hk-home-ways-29", "started": "2026-12-29T01:48:56Z"}
+landed: "0bef66d470ec 2026-12-29"
+landed_work: "0bef66d470ec"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2221 — Outer kit homes lose their model when a bake changes their way: nothing keeps homes.json in step

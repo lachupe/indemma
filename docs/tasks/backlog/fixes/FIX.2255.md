@@ -1,13 +1,16 @@
 ---
 id: "FIX.2255"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {"test": "entrance_models_smoke passes the four places once it runs, and still fails a place with neither its model nor its outside"}
 worker_size: "small"
+landed: "39d918e594c5 2026-12-29"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2255 --session=ID"
 ---
 
 # FIX.2255 — Four places built as house kit outsides read as drawn nowhere in entrance_models_smoke

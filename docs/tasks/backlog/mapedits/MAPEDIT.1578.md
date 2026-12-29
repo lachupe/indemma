@@ -1,21 +1,19 @@
 ---
 id: "MAPEDIT.1578"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 verification: {"visual": "Once the secret is found the stair is seen from the upper rooms 5400 and 109557 as a ramped cut in the floor; before that the floor is whole"}
 topic_plan: "self"
 fast_check: "cave shell tests"
 deep_check: "cave secret smokes and pictures after a bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "handed-over"
-branch: "mapedit/1578-secret-trench-1229@48f2ec5dbff8a259bd6abe3b529e4fb8d713d1c3"
-worktree: "mume3d-last-mapedits-1229"
-stage_note: "reviewed LAND; gate red on FIX.2232 only; pictures after the bake"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/1578-secret-trench-1229@48f2ec5dbff8a259bd6abe3b529e4fb8d713d1c3", "started": "2026-12-29T15:24:08Z"}
+landed: "db18f0915337 2026-12-29"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # MAPEDIT.1578 — Open the floor above a doored stair once its secret is found (5400 over 5424, 109557 over 109560)

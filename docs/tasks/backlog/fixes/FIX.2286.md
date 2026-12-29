@@ -1,12 +1,15 @@
 ---
 id: "FIX.2286"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "5d8354430f5c 2026-12-29"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2286 --session=ID"
 ---
 
 # FIX.2286 — Chimney pots of ten Beorning house plans are flat grey: their material does not exist

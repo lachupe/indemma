@@ -1,22 +1,21 @@
 ---
 id: "FEAT.890"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 verification: {"visual": "Keep the Elven roof silhouette, echo the Havens craft in a valley palette, add visible relief to eligible fronts, vary houses by whole building, leave hidden ways and clearance alone and verify triangle budgets."}
 topic_plan: "self"
 fast_check: "tests.test_elven_dress"
 deep_check: "Inspect both approaches after bake"
-review: {"reviewer": "filfirst and filhigh", "model": "Codex", "day": "2026-12-29", "sha": "76ee260a551b", "verdict": "land", "check": ["test_elven_dress.py"], "remaining": "Inspect on the combined roofs from the valley and vineyard.", "source": "storage/topics/rv-outdoor-28/filhigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "feat/rv-filagree-29"
-worktree: "mume3d-rv-filagree-29"
-stage_note: "For Arch roof refresh. 76ee260a55. 22 tests on regenerated data. Review the installed lane gables."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-filagree-29", "branch": "feat/rv-filagree-29", "started": "2026-12-29T09:19:26Z"}
+landed: "76ee260a551b 2026-12-29"
+landed_work: "76ee260a551b"
+review: {"reviewer": "filfirst and filhigh", "model": "Codex", "day": "2026-12-29", "sha": "76ee260a551b", "verdict": "land", "check": ["test_elven_dress.py"], "remaining": "Inspect on the combined roofs from the valley and vineyard.", "source": "storage/topics/rv-outdoor-28/filhigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "76ee260a551b 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Inspect on the combined roofs from the valley and vineyard."
 ---
 
 # FEAT.890 — Give Rivendell coherent carved gables and distinct Elven ornamental details

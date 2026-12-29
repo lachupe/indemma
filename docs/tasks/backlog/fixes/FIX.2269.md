@@ -1,24 +1,23 @@
 ---
 id: "FIX.2269"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Fornost reshaping"
+owner: "unassigned"
 verification: {"visual": "Follow moving water north and east to grate"}
 topic_plan: "self"
 fast_check: "cave_stream_smoke"
 deep_check: "Sample actual course, corners, room joins and climb clearance"
 requests: []
 dropped_requests: ["FIX.1652"]
-review: {"reviewer": "streamlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "7aa05438a95c", "verdict": "land", "check": ["cave_stream_smoke"], "measured": "3045 samples on floor with 2252, 0.67 m bank to climb line", "remaining": "Check moving water and first load with discovered landing in next package with FIX.2252", "source": "storage/fornost-city29/stream-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
-stage: "handed-over"
-branch: "fix/fornost-stream-29@e115b633092a8d8a67366a2ad8a63ad7fd68aec5"
-worktree: "mume3d-fornost-stream"
-stage_note: "e115b63309 adds metadata only to reviewed 7aa05438a9. Identical tree. Package with FIX.2252 tunnel landing."
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-stream", "branch": "fix/fornost-stream-29@e115b633092a8d8a67366a2ad8a63ad7fd68aec5", "started": "2026-12-29T09:55:01Z"}
+landed: "7aa05438a95c 2026-12-29"
+landed_work: "e115b633092a"
+review: {"reviewer": "streamlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "7aa05438a95c", "verdict": "land", "check": ["cave_stream_smoke"], "measured": "3045 samples on floor with 2252, 0.67 m bank to climb line", "remaining": "Check moving water and first load with discovered landing in next package with FIX.2252", "source": "storage/fornost-city29/stream-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "7aa05438a95c 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check moving water and first load with discovered landing in next package with FIX.2252"
 ---
 
 # FIX.2269 — Fornost — carry moving water through the two dry tunnels to the grate

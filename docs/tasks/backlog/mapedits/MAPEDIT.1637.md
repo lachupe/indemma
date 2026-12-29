@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1637"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Fornost reshaping"
+owner: "unassigned"
 verification: {"visual": "Inspect the gate through courtyard and 10 by 30 m hall, with tower stacks aligned"}
 topic_plan: "self"
 fast_check: "test_specs_apply.py"
 deep_check: "Compare solved footprints and doorway runs"
-review: {"reviewer": "reviewminas29", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "d8d248d19deb", "verdict": "land", "check": ["test_specs_apply.py"], "measured": "21 rooms reshaped, square court and full-height stacks, all 117 river points connected with dry abutments and the passage clear of water.", "remaining": "Inspect 3764, 3769, 3773, 3777 and 3779 after combined bake and run fornost_lids_smoke", "source": "storage/fornost-castle29/review-minas1.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
-stage: "handed-over"
-branch: "mapedit/fornost-castle-29@4fac1a4f8bb0eb913bc061e7cf651a57926fbd4e"
-worktree: "mume3d-fornost-minas"
-stage_note: "Board ecae8d3355a8, handed over by coordinator direction c44800fd4f3f. 182 targeted checks, 44 Python modules and 5/6 Godot checks passed, only inherited architecture_smoke dressing_site.gd:175 pending Bugfixing. fornost_lids_smoke ran 7924 checks in 228 rooms, including 11 street houses. After the combined found refresh and bake repeat both lid and upper-storey checks. See storage/fornost-castle29/release.md, Fornost-coverage.csv and gate-4fac1a4f8b.log."
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-castle-29@4fac1a4f8bb0eb913bc061e7cf651a57926fbd4e", "started": "2026-12-29T14:31:32Z"}
+landed: "1c7d936e999f 2026-12-29"
+landed_work: "4fac1a4f8bb0"
+review: {"reviewer": "reviewminas29", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "d8d248d19deb", "verdict": "land", "check": ["test_specs_apply.py"], "measured": "21 rooms reshaped, square court and full-height stacks, all 117 river points connected with dry abutments and the passage clear of water.", "remaining": "Inspect 3764, 3769, 3773, 3777 and 3779 after combined bake and run fornost_lids_smoke", "source": "storage/fornost-castle29/review-minas1.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "1c7d936e999f 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Inspect 3764, 3769, 3773, 3777 and 3779 after combined bake and run fornost_lids_smoke; a review of what landed (2 commit(s) with changes after the judged d8d248d19deb)"
 ---
 
 # MAPEDIT.1637 — Fornost — reshape Minas Brethil inside its walls

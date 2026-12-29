@@ -1,25 +1,24 @@
 ---
 id: "MAPEDIT.1565"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
 renamed_from: []
-owner: "7c9c9544-631c-59f0-8b4a-404938212f80"
+owner: "unassigned"
 request_id: "5021787ae47b7c365f5951adbda931f9"
 requested_at: "2026-12-27T00:10:23Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 topic_plan: "self"
 fast_check: "focused test of the changed rule"
 deep_check: "fresh review, and the stored camera view after the bake"
-landed: "38a3e6f7af00 2026-12-28"
-review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "9fccad7c4f6b", "verdict": "land", "check": ["test_cave_passages.py"], "source": "<storage>/mapedits-1227/ten/review-1565-river-2.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Havens mapedits", "Ten map edits 1227", "dde89bf7-a5a8-4a42-b994-209da2021bfc"]
-stage: "handed-over"
-branch: "bake/ten-mapedits-1229@ba7c104bc80f8cc5b60833a00a0977ce9e55a9b5"
-worktree: "mume3d-mapedit-1565-river-1228"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-mapedit-1565-river-1228", "branch": "bake/ten-mapedits-1229@ba7c104bc80f8cc5b60833a00a0977ce9e55a9b5", "started": "2026-12-29T06:06:53Z"}
+landed: "453ea1a01a5f 2026-12-29"
+landed_work: "0443c7f06cf0"
+review: {"reviewer": "independent Sonnet review", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "9fccad7c4f6b", "verdict": "land", "check": ["test_cave_passages.py"], "source": "<storage>/mapedits-1227/ten/review-1565-river-2.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "453ea1a01a5f 2026-12-29"}
+stage: "shots"
+stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: a review of what landed (2 commit(s) with changes after the judged 9fccad7c4f6b); the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1565 — This is not a city-walls tunnel, this is a natural passage for the river

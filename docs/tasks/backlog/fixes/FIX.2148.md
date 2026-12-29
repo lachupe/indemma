@@ -1,22 +1,20 @@
 ---
 id: "FIX.2148"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "no built room shows a hidden way up before it is found"}
 topic_plan: "self"
 fast_check: "a smoke over all such rooms, red first"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "3813465dd9e2", "verdict": "land", "check": ["ways_up_down_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-161.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-bake-1229p@569df749d093adf7d2997a372b458ab565e7e1ad"
-worktree: "mume3d-bf-2017"
-stage_note: "In the one bugfixing bake branch of 29 Dec; gate 52 of 53 plus 6 of 6 named; reds inherited from the combined branch (found.json, archway bytes, shaft edge)."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/bugfixing-bake-1229p@569df749d093adf7d2997a372b458ab565e7e1ad", "started": "2026-12-29T15:36:47Z"}
+landed: "db18f0915337 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "3813465dd9e2", "verdict": "land", "check": ["ways_up_down_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-161.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "db18f0915337 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (22 commit(s) with changes after the judged 3813465dd9e2) \u00b7 planned: scenario \u00b7 no built room shows a hidden way up before it is found"
 ---
 
 # FIX.2148 — A hidden way up shows its stair or ladder, and the hole in the ceiling, before it is found

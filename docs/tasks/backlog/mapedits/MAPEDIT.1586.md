@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1586"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 verification: {"visual": "Walk the entrance to observatory via a return landing. Inspect each floor and the view through to the courtyard"}
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "elven_lids_map_smoke and game views"
-review: {"reviewer": "railcheck and northfresh", "model": "Codex", "day": "2026-12-28", "sha": "c1ebf983118a", "verdict": "land", "check": ["way_placement_smoke"], "remaining": "Inspect both approaches, open centre and arch after package bake", "source": "storage/topics/elven-stairs-28/hallfirst.md and hallfresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "mapedit/rv-hall-28"
-worktree: "mume3d-rv-hall-28"
-stage_note: "Both ends of 2.4 x 5.6 m return flights verified. Zero layout conflicts or drift, 49 Python tests and landing gate passed. Visual check needs package bake."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-hall-28", "branch": "mapedit/rv-hall-28", "started": "2026-12-28T19:26:19Z"}
+landed: "c1ebf983118a 2026-12-29"
+landed_work: "c1ebf983118a"
+review: {"reviewer": "railcheck and northfresh", "model": "Codex", "day": "2026-12-28", "sha": "c1ebf983118a", "verdict": "land", "check": ["way_placement_smoke"], "remaining": "Inspect both approaches, open centre and arch after package bake", "source": "storage/topics/elven-stairs-28/hallfirst.md and hallfresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "c1ebf983118a 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Inspect both approaches, open centre and arch after package bake"
 ---
 
 # MAPEDIT.1586 — Rivendell — plan the entrance, stair hall and observatory around a shared landing

@@ -1,22 +1,20 @@
 ---
 id: "FIX.2196"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 verification: {"scenario": "8036 eyes 90 pitch 0.11 clear 12.5 shows supported gallery, carved stone, readable shaded arch and finished stair with open access. Verify 8058 footing outside."}
 topic_plan: "self"
 fast_check: "geometry and material checks"
 deep_check: "matched views after bake"
-review: {"reviewer": "entry_review and entry_fresh", "model": "Codex", "day": "2026-12-28", "sha": "032d87e020ea", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Verify matched post-bake view and check supports on descent.", "source": "storage/topics/rivendell-final-1228/entry-review.md and entry-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "fix/rv-light-28"
-worktree: "mume3d-rv-light-28"
-stage_note: "Both stair galleries, carved stone, daylight. All 7 Godot checks passed. Preview in storage/topics/rivendell-final-1228/entry-x. Repeat entry.views after new package."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-light-28", "branch": "fix/rv-light-28", "started": "2026-12-28T17:11:42Z"}
+landed: "032d87e020ea 2026-12-29"
+review: {"reviewer": "entry_review and entry_fresh", "model": "Codex", "day": "2026-12-28", "sha": "032d87e020ea", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Verify matched post-bake view and check supports on descent.", "source": "storage/topics/rivendell-final-1228/entry-review.md and entry-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "032d87e020ea 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Verify matched post-bake view and check supports on descent. \u00b7 planned: scenario \u00b7 8036 eyes 90 pitch 0.11 clear 12.5 shows supported gallery, carved stone, readable shaded arch and finished stair with open access. Verify 8058 footing outside."
 ---
 
 # FIX.2196 — Rivendell entrance gallery ceiling, carved stone, stair and shadow under the observatory

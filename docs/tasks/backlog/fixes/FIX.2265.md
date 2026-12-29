@@ -1,22 +1,21 @@
 ---
 id: "FIX.2265"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 verification: {"visual": "Show a higher continuous waterfall from the upper river down to the pool. Keep paths, water and terrain joined."}
 topic_plan: "self"
 fast_check: "tests.test_hillside"
 deep_check: "Inspect both approaches after bake"
-review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["waterfalls_smoke"], "remaining": "Check linked falls both ways after bake, discovery of lower entrance.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "fix/rv-lanefronts-29"
-worktree: "mume3d-rv-lanefronts-29"
-stage_note: "For Arch House Kit combined 1229a gate. b8874723946f99205c72866183f4e94e6654f048. 335 Python tests passed, zero separated exits across 20 route rooms. Check linked falls both ways after bake, discovery of lower entrance."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-lanefronts-29", "branch": "fix/rv-lanefronts-29", "started": "2026-12-29T09:04:04Z"}
+landed: "b8874723946f 2026-12-29"
+landed_work: "f4a70705efa7"
+review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["waterfalls_smoke"], "remaining": "Check linked falls both ways after bake, discovery of lower entrance.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "b8874723946f 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check linked falls both ways after bake, discovery of lower entrance.; a review of what landed (3 commit(s) with changes after the judged b8874723946f)"
 ---
 
 # FIX.2265 — Give the Bruinen waterfall a high visible plunge into the lower gorge

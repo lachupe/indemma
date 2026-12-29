@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1593"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tharbad reshaping"
+owner: "unassigned"
 verification: {"visual": "Show the Greyflood below the wooden docks, keep both playable directions and the east wall, and check the west edge against the November instruction."}
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-review: {"reviewer": "seconddock-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "5fe6a9abacc2", "verdict": "hold", "check": ["test_frame_land.py", "test_hand_exits_meet.py", "test_edges_records.py"], "remaining": "HOLD visual acceptance only. Ready for coordinator package bake. Inspect water W/S from 119659 and headroom beneath gate, street and shop.", "source": "<storage>/topics/tharbad-29/docks-review2.md", "holders": ["seconddock-codex"], "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "handed-over"
-branch: "mapedit/tharbad-inn-29"
-worktree: "mume3d-tharbad-docks-29"
-stage_note: "Replacement handover includes previous d1402365e5 and newer main covered-bridge rule. No further changes to lane, crossing or docks. Visual acceptance remains open pending package bake and approaches per <storage>/topics/tharbad-29/postbake.md."
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-docks-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T09:06:40Z"}
+landed: "5fe6a9abacc2 2026-12-29"
+landed_work: "0b2085230250"
+review: {"reviewer": "seconddock-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "5fe6a9abacc2", "verdict": "hold", "check": ["test_frame_land.py", "test_hand_exits_meet.py", "test_edges_records.py"], "remaining": "HOLD visual acceptance only. Ready for coordinator package bake. Inspect water W/S from 119659 and headroom beneath gate, street and shop.", "source": "<storage>/topics/tharbad-29/docks-review2.md", "holders": ["seconddock-codex"], "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "5fe6a9abacc2 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: HOLD visual acceptance only. Ready for coordinator package bake. Inspect water W/S from 119659 and headroom beneath gate, street and shop.; a closing verdict (the review of 2026-12-29 by seconddock-codex says hold); camera unclear: the text of MAPEDIT.1593 names request 11895a6dc8bf3b50b3ea5513ab4ebd7e; say whose request it is with task_index.py set MAPEDIT.1593 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # MAPEDIT.1593 — Tharbad — Greyflood water around the wooden docks

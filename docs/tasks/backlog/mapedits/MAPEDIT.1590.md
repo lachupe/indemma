@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1590"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tharbad reshaping"
+owner: "unassigned"
 verification: {"visual": "Show rotten planks sunk in the muddy street, tracks east to an open stone Back Alley landing at the city wall, a full house block south of Black Moon Street, and no spurious eastern building. Preserve every exit and clearance below."}
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-review: {"reviewer": "secondtown-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "332b5a844ae5", "verdict": "land", "check": ["test_tharbad_details.py", "test_vacated_cells.py"], "remaining": "Inspect boards, stone landing, lower stairs and south market house in package. Refresh town miniature on new baked world.", "source": "<storage>/topics/tharbad-29/town-review2.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "handed-over"
-branch: "mapedit/tharbad-inn-29"
-worktree: "mume3d-tharbad-mud-29"
-stage_note: "Replacement handover includes previous d1402365e5 and newer main covered-bridge rule. No further changes to lane, crossing or docks. Visual acceptance remains open pending package bake and approaches per <storage>/topics/tharbad-29/postbake.md."
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-mud-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T09:06:35Z"}
+landed: "312faa99b0b7 2026-12-29"
+landed_work: "0b2085230250"
+review: {"reviewer": "secondtown-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "332b5a844ae5", "verdict": "land", "check": ["test_tharbad_details.py", "test_vacated_cells.py"], "remaining": "Inspect boards, stone landing, lower stairs and south market house in package. Refresh town miniature on new baked world.", "source": "<storage>/topics/tharbad-29/town-review2.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "312faa99b0b7 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Inspect boards, stone landing, lower stairs and south market house in package. Refresh town miniature on new baked world.; a review of what landed (17 commit(s) with changes after the judged 332b5a844ae5); camera unclear: the text of MAPEDIT.1590 names request 34cc3d97c707dbd900a190b754ecca91, request 1fa8a09ec1ba391578bcd754aa71bfea, request ac74b0cd83a29ae325160c650a886966, request 000daaf2e1d759eb1894044cfa954e9f; say whose request it is with task_index.py set MAPEDIT.1590 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # MAPEDIT.1590 — Tharbad — rotten planks over mud and Black Moon Street’s missing southern block

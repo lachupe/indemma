@@ -1,7 +1,7 @@
 ---
 id: "FEAT.883"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 verification: {"test": "The new pieces and the placements are proved against main's data", "visual": "Pictures of the eight places from the shots script"}
 worker_size: "medium"
 topic_plan: "self"
+landed: "130838d0d079 2026-12-29"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FEAT.883 --session=ID"
 ---
 
 # FEAT.883 — Small camps, first group: the outsides of two outposts and six room camps drawn from their words

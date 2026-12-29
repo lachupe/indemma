@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1604"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "4c9c0cbdbbad53378717b3dc3b11fa01"
 requested_at: "2026-12-29T00:04:38Z"
 reporter: "86c4c606"
@@ -14,11 +14,9 @@ topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "handed-over"
-branch: "mapedit/shaft-walls-1229@41a28bc8f42091ae38c87fead616d5d9a019570b"
-worktree: "mume3d-last-mapedits-1229"
-stage_note: "handed over, needs no bake"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/shaft-walls-1229@41a28bc8f42091ae38c87fead616d5d9a019570b", "started": "2026-12-29T14:21:57Z"}
+landed: "db18f0915337 2026-12-29"
+stage: "shots"
+stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1604 — Exit down covered, should be open

@@ -1,22 +1,21 @@
 ---
 id: "FEAT.844"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "01a2ba4d-b192-75e2-bff2-b749acf4a276"
+owner: "unassigned"
 verification: {"visual": "Hall of Rubies, Felak Mahal and west descent have height, supports and clear ways"}
 topic_plan: "self"
 fast_check: "dwarven_hall_smoke"
 deep_check: "ceilings_smoke, ceiling_halls_smoke and post-bake hall and route views"
-landed: "4b01d1d581a6 2026-12-28"
-review: {"reviewer": "city_review_high", "model": "Codex", "day": "2026-12-29", "sha": "a759e3af39bc", "verdict": "land", "check": ["test_way_placement.py", "tower_passages_smoke", "way_mouth_smoke", "dwarven_hall_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "remaining": "Release bake, placed wall census, route and stair clearance and views including crown and column bearings", "source": "Independent reviews storage/ered1228/city-independent.md and city-high.md through a759e3af39", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
-stage: "handed-over"
-branch: "feat/dwarf-city-1229"
-worktree: "mume3d-dwarf-sites-1228"
-assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "feat/dwarf-city-1229", "started": "2026-12-29T09:56:53Z"}
+landed: "03c9c11dd787 2026-12-29"
+landed_work: "b128c3b0ee7d"
+review: {"reviewer": "city_review_high", "model": "Codex", "day": "2026-12-29", "sha": "a759e3af39bc", "verdict": "land", "check": ["test_way_placement.py", "tower_passages_smoke", "way_mouth_smoke", "dwarven_hall_smoke", "ceilings_smoke", "ceiling_halls_smoke"], "remaining": "Release bake, placed wall census, route and stair clearance and views including crown and column bearings", "source": "Independent reviews storage/ered1228/city-independent.md and city-high.md through a759e3af39", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "landed": "03c9c11dd787 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Release bake, placed wall census, route and stair clearance and views including crown and column bearings; a review of what landed (1 commit(s) with changes after the judged a759e3af39bc)"
 ---
 
 # FEAT.844 — Blue Mountains second pass on dwarven hall supports, cavern height, routes and furnishing

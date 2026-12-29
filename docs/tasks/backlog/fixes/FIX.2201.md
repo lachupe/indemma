@@ -1,22 +1,20 @@
 ---
 id: "FIX.2201"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 verification: {"scenario": "Carry tree cover down Rivendell's slopes from rim to river in groups. Preserve water, roads and the sightlines to the dome, bridge and falls."}
 topic_plan: "self"
 fast_check: "Check distribution across heights and exclusions"
 deep_check: "7995 and 8036 matching camera captures"
-review: {"reviewer": "boughreview and boughfresh", "model": "Codex", "day": "2026-12-28", "sha": "a16d33e19be9", "verdict": "land", "check": ["test_hillside.py"], "remaining": "Inspect the baked descent, bridge, gallery plaque and rim on the combined map.", "source": "storage/topics/rivendell-final-1228/bough-review.md and bough-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "integration/rv-groves-28"
-worktree: "mume3d-rv-groves-28"
-stage_note: "Both reviewed. Gate 7/7 and 43 Python modules passed. Inspect post-bake forest and supports via storage/topics/rivendell-final-1228/arcade.views. Arch-only preview available in arcade-preview."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-groves-28", "branch": "integration/rv-groves-28", "started": "2026-12-28T18:24:32Z"}
+landed: "a16d33e19be9 2026-12-29"
+review: {"reviewer": "boughreview and boughfresh", "model": "Codex", "day": "2026-12-28", "sha": "a16d33e19be9", "verdict": "land", "check": ["test_hillside.py"], "remaining": "Inspect the baked descent, bridge, gallery plaque and rim on the combined map.", "source": "storage/topics/rivendell-final-1228/bough-review.md and bough-fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "a16d33e19be9 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Inspect the baked descent, bridge, gallery plaque and rim on the combined map. \u00b7 planned: scenario \u00b7 Carry tree cover down Rivendell's slopes from rim to river in groups. Preserve water, roads and the sightlines to the dome, bridge and falls."
 ---
 
 # FIX.2201 — Carry Rivendell tree cover down the valley from rim to river

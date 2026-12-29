@@ -1,22 +1,21 @@
 ---
 id: "FIX.2264"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Fornost reshaping"
+owner: "unassigned"
 verification: {"visual": "Follow Craftsmen\u2019s Alley past the tailor to Jester\u2019s Corner"}
 topic_plan: "self"
 fast_check: "test_open_air.py"
 deep_check: "test_street_fronts.py and measure actual lane join and tailor clearance"
-review: {"reviewer": "craftlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "7206eb56e773", "verdict": "land", "check": ["test_open_air.py", "test_street_fronts.py"], "measured": "3.6 m shared join, 2.4 m tailor door, 5.51 m east plot", "remaining": "Check drawn shops and turn at Jester\u2019s Corner in the release build", "source": "storage/fornost-city29/crafts-review.md and scratch test_crafts_join.py (parent failed, tip passed)", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
-stage: "handed-over"
-branch: "fix/fornost-crafts-29@7206eb56e7735fbf777e46fec24759362b252644"
-worktree: "mume3d-fornost-crafts"
-stage_note: "Godot space_dump identical, 3/10 room fingerprints changed (3921, 3922, 3874), east foundation present, west open, 32 tests and differential check passed. Evidence storage/fornost-city29/crafts-*. Release look pending."
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-crafts", "branch": "fix/fornost-crafts-29@7206eb56e7735fbf777e46fec24759362b252644", "started": "2026-12-29T08:37:24Z"}
+landed: "7206eb56e773 2026-12-29"
+landed_work: "7206eb56e773"
+review: {"reviewer": "craftlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "7206eb56e773", "verdict": "land", "check": ["test_open_air.py", "test_street_fronts.py"], "measured": "3.6 m shared join, 2.4 m tailor door, 5.51 m east plot", "remaining": "Check drawn shops and turn at Jester\u2019s Corner in the release build", "source": "storage/fornost-city29/crafts-review.md and scratch test_crafts_join.py (parent failed, tip passed)", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "7206eb56e773 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check drawn shops and turn at Jester\u2019s Corner in the release build"
 ---
 
 # FIX.2264 — Fornost — keep Craftsmen’s Alley narrow through the tailor’s shop

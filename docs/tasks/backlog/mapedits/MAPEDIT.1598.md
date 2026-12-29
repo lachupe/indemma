@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1598"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tharbad reshaping"
+owner: "unassigned"
 verification: {"visual": "Close the apparent west gaps at 11512 and 11603, support the floating windows visible from 11540. Preserve the open city gates, roads, lower stairs and roof walk."}
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
-stage: "handed-over"
-branch: "mapedit/tharbad-inn-29"
-worktree: "mume3d-tharbad-inn-29"
-stage_note: "Combined Tharbad branch. Verify after bake per <storage>/topics/tharbad-29/postbake.md. Main Street and Inner Yard joint, causeway west parapet and upper windows with roof visible and hidden."
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-inn-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T09:12:28Z"}
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-review: {"reviewer": "secondtown29-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "9ac244c13505", "verdict": "land", "check": ["test_outer_crowns.py", "test_tharbad_details.py", "test_side_hand.py"], "remaining": "Post-bake inspection. Main Street and Inner Yard joint, causeway west parapet and upper windows with roof visible and hidden.", "source": "storage/topics/tharbad-29/second-town29.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
+landed: "14cb748f8059 2026-12-29"
+landed_work: "0b2085230250"
+review: {"reviewer": "secondtown29-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "9ac244c13505", "verdict": "land", "check": ["test_outer_crowns.py", "test_tharbad_details.py", "test_side_hand.py"], "remaining": "Post-bake inspection. Main Street and Inner Yard joint, causeway west parapet and upper windows with roof visible and hidden.", "source": "storage/topics/tharbad-29/second-town29.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "14cb748f8059 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Post-bake inspection. Main Street and Inner Yard joint, causeway west parapet and upper windows with roof visible and hidden.; a review of what landed (10 commit(s) with changes after the judged 9ac244c13505); camera unclear: the text of MAPEDIT.1598 names request 4f095fc0336966b8446c69dcb1e52cb6, request 6bdbc62ddb6603807e8371ecef565691, request deac315b15cba26d6d6d1fc49ef1d9d9; say whose request it is with task_index.py set MAPEDIT.1598 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # MAPEDIT.1598 — Tharbad — Support the dark windows and close two west gaps

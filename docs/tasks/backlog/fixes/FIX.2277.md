@@ -1,22 +1,20 @@
 ---
 id: "FIX.2277"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit partner"
-review: {"reviewer": "fa24a7e5", "model": "gemini-neon", "day": "2026-12-29", "sha": "88a4a704a21e", "verdict": "land", "check": ["test_city_crowns.py", "test_homes.py", "test_old_tower.py"], "source": "storage/topics/house-kit-proofread-1229/review-FIX.2277-88a4a704a2.md", "topic": {}, "recorded_by": "unregistered"}
+owner: "unassigned"
 verification: {"test": "fornost_crowns and ring_houses have 0 stone or duplicate /glass rows; fallback anchor_cell uses component grid; battlement merlon clamped to span; ramshackle barn door aligns with door_foot; old_tower hull faces outward"}
 topic_plan: "self"
 fast_check: "test_city_crowns.py, test_homes.py, test_old_tower.py"
 deep_check: "quick_gate.sh --landing"
 implementers: ["85466093-9a85-4a40-b4b0-d794dca78c4d", "House kit partner"]
-stage: "handed-over"
-branch: "fix/2277-fornost-crowns-1229@88a4a704a21e4b08124c1e26c554839294ab2179"
-worktree: "mume3d"
-stage_note: "gate passed; independent review LAND"
-assignment: {"session": "85466093-9a85-4a40-b4b0-d794dca78c4d", "name": "House kit partner", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/2277-fornost-crowns-1229@88a4a704a21e4b08124c1e26c554839294ab2179", "started": "2026-12-29T11:03:02Z"}
+landed: "88a4a704a21e 2026-12-29"
+landed_work: "88a4a704a21e"
+review: {"reviewer": "fa24a7e5", "model": "gemini-neon", "day": "2026-12-29", "sha": "88a4a704a21e", "verdict": "land", "check": ["test_city_crowns.py", "test_homes.py", "test_old_tower.py"], "source": "storage/topics/house-kit-proofread-1229/review-FIX.2277-88a4a704a2.md", "topic": {}, "recorded_by": "unregistered", "landed": "88a4a704a21e 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FIX.2277 — Fornost and ring houses: upper windows are drawn as stone; a ramshackle barn's door may stand outside its wall

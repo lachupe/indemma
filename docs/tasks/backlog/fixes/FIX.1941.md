@@ -1,22 +1,21 @@
 ---
 id: "FIX.1941"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "104256 west shows no black gap"}
 topic_plan: "self"
 fast_check: "a red test at the cause"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "c1f1c59bed3c", "verdict": "land", "check": ["test_side_kits.py"], "source": "storage/topics/bugfixing-1224b/review-independent-106.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c"
-worktree: "mume3d-bf-1784"
-stage_note: "trial bake and gate passed on the same tree; bake 13:00"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c", "started": "2026-12-29T09:01:25Z"}
+landed: "e54702266c1d 2026-12-29"
+landed_work: "e54702266c1d"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "c1f1c59bed3c", "verdict": "land", "check": ["test_side_kits.py"], "source": "storage/topics/bugfixing-1224b/review-independent-106.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "e54702266c1d 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged c1f1c59bed3c, the work is e54702266c1d) \u00b7 planned: scenario \u00b7 104256 west shows no black gap"
 ---
 
 # FIX.1941 — 104256 west: a black upright gap stands open between the wall right of the stair and the wall piece in front of it

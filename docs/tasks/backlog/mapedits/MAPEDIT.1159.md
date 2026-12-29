@@ -1,21 +1,20 @@
 ---
 id: "MAPEDIT.1159"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "d319c3c8cbf85d4a4156c9104a3825a1"
 requested_at: "2026-11-23T00:13:31Z"
 covered_by: "FIX.798"
-landed: "369596246582 2026-12-21"
-review: {"reviewer": "independent Sonnet review 1580 and 1159", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "83d2c19d1a09", "verdict": "land", "check": ["test_summit_land.py"], "remaining": "pictures after the bake: 112047 east and south-east, 16333, 18523, 119105, 16513, lakes at 8248 and 8260", "source": "<storage>/mapedits-1227/ten/review-1159.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "98eadd96-ad25-5797-8023-ee0843e66119", "AGY mapedits+fixes", "Ten map edits 1227", "Tickets Verification", "a9a91e17-df8f-46ad-abdc-539d15cf2989"]
-stage: "handed-over"
-branch: "bake/ten-mapedits-1229@ba7c104bc80f8cc5b60833a00a0977ce9e55a9b5"
-worktree: "mume3d-mapedit-1159-1228"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-mapedit-1159-1228", "branch": "bake/ten-mapedits-1229@ba7c104bc80f8cc5b60833a00a0977ce9e55a9b5", "started": "2026-12-29T06:07:03Z"}
+landed: "83d2c19d1a09 2026-12-29"
+landed_work: "0443c7f06cf0"
+review: {"reviewer": "independent Sonnet review 1580 and 1159", "model": "claude-sonnet-5-5", "day": "2026-12-28", "sha": "83d2c19d1a09", "verdict": "land", "check": ["test_summit_land.py"], "remaining": "pictures after the bake: 112047 east and south-east, 16333, 18523, 119105, 16513, lakes at 8248 and 8260", "source": "<storage>/mapedits-1227/ten/review-1159.md", "topic": {}, "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80", "landed": "83d2c19d1a09 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures after the bake: 112047 east and south-east, 16333, 18523, 119105, 16513, lakes at 8248 and 8260"
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this

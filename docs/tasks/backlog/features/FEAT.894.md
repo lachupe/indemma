@@ -1,22 +1,20 @@
 ---
 id: "FEAT.894"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Models"
+owner: "unassigned"
 verification: {"scenario": "View the stone tree beside the 1.6 m pedestal lamp and check clearance at the four Felak Khazad stations and the Nordri display."}
 topic_plan: "self"
 fast_check: "Validate GLB topology, dimensions, materials and triangle counts"
 deep_check: "Compare the four avenue placements and the shop against the original and the kit"
-stage: "handed-over"
-branch: "models/894-felak-tree-1229"
-worktree: "mume3d-felak894"
-stage_note: "Approved four Felak Khazad stone trees and one at Nordri\u2019s Treasure Chest. Bake required. Verified both rooms\u2019 inputs, scene references and all three levels."
-assignment: {"session": "01a2bf06-b9d7-7ae2-abd0-0a239a0e2934", "name": "Models", "machine": "archalpha", "worktree": "mume3d-felak894", "branch": "models/894-felak-tree-1229", "started": "2026-12-29T09:43:02Z"}
 implementers: ["01a2bf06-b9d7-7ae2-abd0-0a239a0e2934", "Models"]
-review: {"reviewer": "felak_review2", "model": "GPT-6", "day": "2026-12-29", "sha": "8153485de525", "verdict": "land", "check": ["test_plant_levels.py"], "source": "storage/stone-tree-felak/review2.md", "topic": {}, "recorded_by": "01a2bf06-b9d7-7ae2-abd0-0a239a0e2934"}
+landed: "8153485de525 2026-12-29"
+landed_work: "8153485de525"
+review: {"reviewer": "felak_review2", "model": "GPT-6", "day": "2026-12-29", "sha": "8153485de525", "verdict": "land", "check": ["test_plant_levels.py"], "source": "storage/stone-tree-felak/review2.md", "topic": {}, "recorded_by": "01a2bf06-b9d7-7ae2-abd0-0a239a0e2934", "landed": "8153485de525 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FEAT.894 — Refine the carved jewel trees of Felak Khazad to match the dwarven hall kit

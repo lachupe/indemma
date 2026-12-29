@@ -1,12 +1,15 @@
 ---
 id: "FIX.2280"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "8f59f5a22b0f 2026-12-29"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2280 --session=ID"
 ---
 
 # FIX.2280 — Fountains and basins of Lorien and the Ingrove have faces turned inside out: bits of the bowl are missing

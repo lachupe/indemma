@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1595"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 verification: {"visual": "Align the two bridge halves and both landings with the actual exits. Keep the deck continuous through its turn, with no freestanding wall."}
 topic_plan: "self"
 fast_check: "bridge_arch_smoke"
 deep_check: "Inspect both approaches after bake"
-review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["bridge_arch_smoke"], "remaining": "Check high garden curve, joints and both flights after bake.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "fix/rv-lanefronts-29"
-worktree: "mume3d-rv-lanefronts-29"
-stage_note: "For Arch House Kit combined 1229a gate. b8874723946f99205c72866183f4e94e6654f048. 335 Python tests passed, zero separated exits across 20 route rooms. Check high garden curve, joints and both flights after bake."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-lanefronts-29", "branch": "fix/rv-lanefronts-29", "started": "2026-12-29T09:04:17Z"}
+landed: "e972a80287d0 2026-12-29"
+landed_work: "f4a70705efa7"
+review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["bridge_arch_smoke"], "remaining": "Check high garden curve, joints and both flights after bake.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "e972a80287d0 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check high garden curve, joints and both flights after bake.; a review of what landed (3 commit(s) with changes after the judged b8874723946f)"
 ---
 
 # MAPEDIT.1595 — Join the two northern high bridge rooms into one turning white span

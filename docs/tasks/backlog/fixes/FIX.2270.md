@@ -1,23 +1,21 @@
 ---
 id: "FIX.2270"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Guide update"
+owner: "unassigned"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; all 9 refreshed guide slides visually verified"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "landing gate with guide_smoke.gd"
-review: {"reviewer": "indemma-reviewer (557ee8c1)", "day": "2026-12-29", "sha": "6a6a0ed45b62", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 557ee8c1-48b2-497c-bb77-4bedcfbafa5c", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["92f36bc5", "Guide update"]
-stage: "handed-over"
-branch: "fix/guide-refresh-1229@6a6a0ed45b62e31410054241405d524303daff45"
-worktree: "mume3d-guide-refresh"
-stage_note: "All guide slides re-rendered with solid Man body (no spirit ghost), world_hover.gd fixed for FEAT.797, reviewed (557ee8c1 PASS), and landing-gated"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-refresh", "branch": "fix/guide-refresh-1229@6a6a0ed45b62e31410054241405d524303daff45", "started": "2026-12-29T14:37:07Z"}
+landed: "6a6a0ed45b62 2026-12-29"
+landed_work: "6a6a0ed45b62"
+review: {"reviewer": "indemma-reviewer (557ee8c1)", "day": "2026-12-29", "sha": "6a6a0ed45b62", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 557ee8c1-48b2-497c-bb77-4bedcfbafa5c", "topic": {}, "recorded_by": "unregistered", "landed": "6a6a0ed45b62 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FIX.2270 — Guide: refresh outdated slides, fix inverted click_on_anyone, F11/slots, fighting tooltip, and two_keyboards

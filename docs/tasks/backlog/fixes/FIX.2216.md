@@ -1,22 +1,20 @@
 ---
 id: "FIX.2216"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 verification: {"scenario": "Inspect stairs in Rivendell from both ends and compare Blue Mountains"}
 topic_plan: "self"
 fast_check: "kit_stair_smoke"
 deep_check: "elven_lids_map_smoke and game views"
-review: {"reviewer": "railcheck and railfresh", "model": "Codex", "day": "2026-12-28", "sha": "7e06bd631ff4", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Check new landing after MAPEDIT.1586 bake. Preview reports SightCone roof mesh readback.", "source": "storage/topics/elven-stairs-28/first.md and fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "integration/elven-stairs-28"
-worktree: "mume3d-elven-stairs-28"
-stage_note: "Elven stair rails and timber stair, landing gate passed. Roll up with MAPEDIT.1586 return flights for the next bake."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-elven-stairs-28", "branch": "integration/elven-stairs-28", "started": "2026-12-28T18:50:11Z"}
+landed: "7e06bd631ff4 2026-12-29"
+review: {"reviewer": "railcheck and railfresh", "model": "Codex", "day": "2026-12-28", "sha": "7e06bd631ff4", "verdict": "land", "check": ["kit_stair_smoke"], "remaining": "Check new landing after MAPEDIT.1586 bake. Preview reports SightCone roof mesh readback.", "source": "storage/topics/elven-stairs-28/first.md and fresh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "7e06bd631ff4 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check new landing after MAPEDIT.1586 bake. Preview reports SightCone roof mesh readback. \u00b7 planned: scenario \u00b7 Inspect stairs in Rivendell from both ends and compare Blue Mountains"
 ---
 
 # FIX.2216 — Give important Elven stairs continuous ornament and readable landings from both directions

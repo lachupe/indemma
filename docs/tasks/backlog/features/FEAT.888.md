@@ -1,12 +1,15 @@
 ---
 id: "FEAT.888"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "c0ef92c338ab 2026-12-29"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FEAT.888 --session=ID"
 ---
 
 # FEAT.888 — House parts the new kits still borrow from the old ones: posts, pillars, leaves, gates, hewn rock, earth, an elven battlement

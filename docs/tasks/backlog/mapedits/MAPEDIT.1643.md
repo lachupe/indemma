@@ -1,21 +1,20 @@
 ---
 id: "MAPEDIT.1643"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "01a2bf6d-e61c-7123-83cc-695339a64851"
+owner: "unassigned"
 verification: {"visual": "Check west returns, the joined gatehouse, street and doorway clearance and wall finishes in the new world"}
 topic_plan: "self"
 fast_check: "test_specs_apply.py and targeted house kit and layout tests"
 deep_check: "Walk the city in the release build"
-stage: "handed-over"
-branch: "mapedit/fornost-rest-29"
-worktree: "mume3d-fornost-rest"
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "01a2bf6d-e61c-7123-83cc-695339a64851", "machine": "archalpha", "worktree": "mume3d-fornost-rest", "branch": "mapedit/fornost-rest-29", "started": "2026-12-29T15:24:01Z"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "fornost"]
-review: {"reviewer": "restreview2", "model": "Codex", "day": "2026-12-29", "sha": "d2bb2f2bfc39", "verdict": "land", "check": ["test_side_compose.py", "test_fornost_round2.py", "test_wall_wear.py", "test_street_fronts.py", "structure_dial_smoke"], "source": "storage/fornost-castle29/rest-review2.md and rest-review1.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
+landed: "d2bb2f2bfc39 2026-12-29"
+landed_work: "d2bb2f2bfc39"
+review: {"reviewer": "restreview2", "model": "Codex", "day": "2026-12-29", "sha": "d2bb2f2bfc39", "verdict": "land", "check": ["test_side_compose.py", "test_fornost_round2.py", "test_wall_wear.py", "test_street_fronts.py", "structure_dial_smoke"], "source": "storage/fornost-castle29/rest-review2.md and rest-review1.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "d2bb2f2bfc39 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # MAPEDIT.1643 — Fornost — western perimeter, gatehouse, street widths and remaining legacy walls

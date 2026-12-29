@@ -1,22 +1,20 @@
 ---
 id: "FIX.2336"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 verification: {"scenario": "With the secret found, a figure crossing the cut in 5400 and 109557 stands on the ramp; unfound it stands on the whole floor"}
 topic_plan: "self"
 fast_check: "a smoke for DrawnGround.in_room over a known cut"
 deep_check: "pictures of a figure on the open cut in 5400 and 109557 after the bake with MAPEDIT.1578"
 requests: ["MAPEDIT.1578"]
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "handed-over"
-branch: "fix/2336-cut-height-1229@c7cca4ea26fc54ba8becc6079fca5fe6640f0fe9"
-worktree: "mume3d-last-mapedits-1229"
-stage_note: "second review LAND; gate red on FIX.2232 only"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "fix/2336-cut-height-1229@c7cca4ea26fc54ba8becc6079fca5fe6640f0fe9", "started": "2026-12-29T16:00:51Z"}
+landed: "db18f0915337 2026-12-29"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 With the secret found, a figure crossing the cut in 5400 and 109557 stands on the ramp; unfound it stands on the whole floor"
 ---
 
 # FIX.2336 — Figures crossing a found secret's floor cut hover at the closed floor's height

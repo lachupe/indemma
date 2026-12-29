@@ -1,23 +1,20 @@
 ---
 id: "FIX.2151"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "101673 n, 5521 w, 14150 w and 117822 n read as their words say, no other side made worse"}
 topic_plan: "self"
 fast_check: "the new regression test"
 deep_check: "landing gate"
-landed: "7c6f715720a0 2026-12-29"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "6f593549c8ca", "verdict": "land", "check": ["test_terrain_facts_readings.py"], "source": "storage/topics/bugfixing-1224b/review-independent-161.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "Bugfixing Ten 1227", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "handed-over"
-branch: "fix/bugfixing-bake-1229p@569df749d093adf7d2997a372b458ab565e7e1ad"
-worktree: "mume3d-bf-875"
-stage_note: "In the one bugfixing bake branch of 29 Dec; gate 52 of 53 plus 6 of 6 named; reds inherited from the combined branch (found.json, archway bytes, shaft edge)."
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-875", "branch": "fix/bugfixing-bake-1229p@569df749d093adf7d2997a372b458ab565e7e1ad", "started": "2026-12-29T15:36:51Z"}
+landed: "db18f0915337 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "6f593549c8ca", "verdict": "land", "check": ["test_terrain_facts_readings.py"], "source": "storage/topics/bugfixing-1224b/review-independent-161.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "db18f0915337 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (20 commit(s) with changes after the judged 6f593549c8ca) \u00b7 planned: scenario \u00b7 101673 n, 5521 w, 14150 w and 117822 n read as their words say, no other side made worse"
 ---
 
 # FIX.2151 — Four walls are still read up or down wrongly by the word rule: 101673 north, 5521 west, 14150 west, 117822 north

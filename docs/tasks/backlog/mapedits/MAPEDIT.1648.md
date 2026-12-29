@@ -1,25 +1,25 @@
 ---
 id: "MAPEDIT.1648"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "geometry/presentation"
 renamed_from: []
-owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
+owner: "unassigned"
 request_id: "3e1d117014c95355924f1b80cba96dcc"
 requested_at: "2026-12-29T15:29:38Z"
 reporter: "86c4c606"
 track: "Hardening"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "f81f27f04ea5", "verdict": "land", "check": ["status_line_smoke"], "remaining": "With a wimpy between about 40 and 60 percent the line runs under the figures and only the head's top stays bright", "source": "<storage>/tmp/hardening/review-1648.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 verification: {"visual": "The player's frame rendered with the line on green, orange and red bars"}
 topic_plan: "self"
 fast_check: "unit_frame_smoke"
 deep_check: "wimpy_bar_smoke"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
-stage: "handed-over"
-branch: "fix/hud-reports-1229@f81f27f04ea51246795be3025b6ada7d63ebe1fd"
-worktree: "mume3d-h2254"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-h2254", "branch": "fix/hud-reports-1229@f81f27f04ea51246795be3025b6ada7d63ebe1fd", "started": "2026-12-29T16:24:46Z"}
+landed: "6c67347e1f93 2026-12-29"
+landed_work: "f81f27f04ea5"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "f81f27f04ea5", "verdict": "land", "check": ["status_line_smoke"], "remaining": "With a wimpy between about 40 and 60 percent the line runs under the figures and only the head's top stays bright", "source": "<storage>/tmp/hardening/review-1648.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "6c67347e1f93 2026-12-29"}
+stage: "shots"
+stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: With a wimpy between about 40 and 60 percent the line runs under the figures and only the head's top stays bright; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1648 — the wimpy line on the HP bar is not very visible. I also do not like the colour that much.

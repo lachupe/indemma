@@ -1,21 +1,20 @@
 ---
 id: "FEAT.886"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Models"
+owner: "unassigned"
 verification: {"scenario": "Light draws the approved two-level replacements with intact bark and cutouts and Full stays unchanged"}
 topic_plan: "self"
 fast_check: "tree_foliage_smoke tree_kit_switch_smoke"
 deep_check: "Green Fields 3017 Light and Full model selection, material and level checks"
-stage: "in-progress"
-branch: "feat/886-light-models-1229"
-worktree: "mume3d-light886"
-assignment: {"session": "01a2bf06-b9d7-7ae2-abd0-0a239a0e2934", "name": "Models", "machine": "archalpha", "worktree": "mume3d-light886", "branch": "feat/886-light-models-1229", "started": "2026-12-29T01:23:41Z"}
 implementers: ["01a2bf06-b9d7-7ae2-abd0-0a239a0e2934", "Models"]
-review: {"reviewer": "review886b", "model": "GPT-6", "day": "2026-12-29", "sha": "875aa738443c", "verdict": "land", "check": ["tree_foliage_smoke", "far_levels_smoke", "tree_kit_switch_smoke", "barrier_preload_smoke", "test_plant_colours.py", "test_plant_levels.py", "test_asset_census.py"], "source": "storage/models3017/review2.md", "topic": {}, "recorded_by": "01a2bf06-b9d7-7ae2-abd0-0a239a0e2934"}
+landed: "c7043a3f873b 2026-12-29"
+landed_work: "875aa738443c"
+review: {"reviewer": "review886b", "model": "GPT-6", "day": "2026-12-29", "sha": "875aa738443c", "verdict": "land", "check": ["tree_foliage_smoke", "far_levels_smoke", "tree_kit_switch_smoke", "barrier_preload_smoke", "test_plant_colours.py", "test_plant_levels.py", "test_asset_census.py"], "source": "storage/models3017/review2.md", "topic": {}, "recorded_by": "01a2bf06-b9d7-7ae2-abd0-0a239a0e2934", "landed": "c7043a3f873b 2026-12-29"}
+closed: "2026-12-29"
 ---
 
 # FEAT.886 — Ship the approved Light oak, beech, woven fence and thicket with their distant levels

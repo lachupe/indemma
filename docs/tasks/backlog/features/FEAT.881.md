@@ -1,7 +1,7 @@
 ---
 id: "FEAT.881"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,6 +11,9 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_mound_outsides"
 deep_check: "tests/mound_smoke.gd and pictures of each mound after the bake"
+landed: "391ccb19339f 2026-12-29"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FEAT.881 --session=ID"
 ---
 
 # FEAT.881 — The mounds and cairns of the tombs group look as their rooms' words say

@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1599"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 verification: {"visual": "Restore the west threshold from 104131 to 119764. Avoid the rejected rock hill, stray world model and any overlaps. Keep the chamber hewn, the balcony white, and preserve the original exits."}
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "Inspect both approaches after bake"
-review: {"reviewer": "fallsfirst and pinehigh", "model": "Codex", "day": "2026-12-29", "sha": "f4a70705efa7", "verdict": "land", "check": ["way_placement_smoke"], "remaining": "Verify white outside, hewn interior and door sidedness, no stray world model beside Bridge Overlook.", "source": "storage/topics/rv-outdoor-28/pinehigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
-stage: "handed-over"
-branch: "fix/rv-lanefronts-29"
-worktree: "mume3d-rv-lanefronts-29"
-stage_note: "For Arch House Kit combined 1229a gate. f4a70705efa7ca84613dc446e44536ca90007b4c. 335 Python and 58 house wave tests passed on follow-up, sampled 1089 heights under west home, verified no separated exits. Verify white outside, hewn interior and door sidedness, no stray world model beside Bridge Overlook."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-lanefronts-29", "branch": "fix/rv-lanefronts-29", "started": "2026-12-29T09:15:25Z"}
+landed: "9d8052d6de3e 2026-12-29"
+landed_work: "f4a70705efa7"
+review: {"reviewer": "fallsfirst and pinehigh", "model": "Codex", "day": "2026-12-29", "sha": "f4a70705efa7", "verdict": "land", "check": ["way_placement_smoke"], "remaining": "Verify white outside, hewn interior and door sidedness, no stray world model beside Bridge Overlook.", "source": "storage/topics/rv-outdoor-28/pinehigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "9d8052d6de3e 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Verify white outside, hewn interior and door sidedness, no stray world model beside Bridge Overlook."
 ---
 
 # MAPEDIT.1599 — Reconnect the Chamber of Secrets at the Bridge Overlook

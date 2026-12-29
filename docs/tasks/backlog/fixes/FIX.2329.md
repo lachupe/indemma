@@ -1,22 +1,21 @@
 ---
 id: "FIX.2329"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
+owner: "unassigned"
 verification: {"scenario": "Living wood follows the room descriptions without replacing cut timber, stone or open platforms."}
 topic_plan: "self"
 fast_check: "tests/test_elven_living_wood.py"
 deep_check: "Replay actual kit selection on room frames."
-review: {"reviewer": "treesreview", "model": "Codex", "day": "2026-12-29", "sha": "f3f48653e5c8", "verdict": "land", "check": ["test_elven_living_wood.py", "test_living_faces.py"], "source": "storage/topics/rv-outdoor-28/trees-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
-stage: "handed-over"
-branch: "fix/trees-fit-29"
-worktree: "mume3d-trees-fit-29"
-stage_note: "Eleven whole rooms and four individual walls in two homes. Canonical overlay applied without drift. Eolo keeps its west window. Reviewed and pushed at a1bb949ad2 for the Arch house-kit combined gate. 170 Python checks passed."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-trees-fit-29", "branch": "fix/trees-fit-29", "started": "2026-12-29T13:57:19Z"}
+landed: "e4f46de622b8 2026-12-29"
+landed_work: "a1bb949ad2fa"
+review: {"reviewer": "treesreview", "model": "Codex", "day": "2026-12-29", "sha": "f3f48653e5c8", "verdict": "land", "check": ["test_elven_living_wood.py", "test_living_faces.py"], "source": "storage/topics/rv-outdoor-28/trees-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "e4f46de622b8 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged f3f48653e5c8) \u00b7 planned: scenario \u00b7 Living wood follows the room descriptions without replacing cut timber, stone or open platforms."
 ---
 
 # FIX.2329 — Give Elven dwellings grown from living trees the bark and bough wall kit

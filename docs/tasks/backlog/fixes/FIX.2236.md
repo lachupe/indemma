@@ -1,21 +1,20 @@
 ---
 id: "FIX.2236"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "a covered, unfound way shows and lights nothing on its covered side after a visit to the open side"}
 topic_plan: "self"
 fast_check: "hidden_house_side_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/kept-side-callers-1229"
-worktree: "mume3d-bf-drawnface"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-drawnface", "branch": "fix/kept-side-callers-1229", "started": "2026-12-28T23:02:57Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "af1f99580c66", "verdict": "land", "check": ["house_ways_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-144.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "1b903844a04a 2026-12-29"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "af1f99580c66", "verdict": "land", "check": ["house_ways_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-144.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "1b903844a04a 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged af1f99580c66, the work is 1b903844a04a) \u00b7 planned: scenario \u00b7 a covered, unfound way shows and lights nothing on its covered side after a visit to the open side"
 ---
 
 # FIX.2236 — Other places still take a visit indoors for a found secret way

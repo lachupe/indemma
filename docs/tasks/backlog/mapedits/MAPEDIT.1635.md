@@ -1,22 +1,21 @@
 ---
 id: "MAPEDIT.1635"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Tharbad reshaping"
+owner: "unassigned"
 verification: {"visual": "Move mansion and arch 16 m west and south per Southwest.png. Keep gate, existing routes and playable bends, fill new home sites, straighten southern wall."}
 topic_plan: "self"
 fast_check: "Compare solved layout, water and route geometry"
 deep_check: "Inspect full approaches after package bake"
-stage: "handed-over"
-branch: "mapedit/tharbad-south-29"
-worktree: "mume3d-tharbad-south-29"
-stage_note: "Combined branch for approved Tharbad changes. Verify after bake per storage/topics/tharbad-29/south-postbake.md. Shadows west facades and bent approaches, guard hut, arch and yard, lettering, regenerated miniature."
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-south-29", "branch": "mapedit/tharbad-south-29", "started": "2026-12-29T14:15:31Z"}
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-review: {"reviewer": "secondlook-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "69b71ea75bcd", "verdict": "land", "check": ["test_hand_face_lines.py", "test_town_room_parts.py", "test_tharbad_details.py"], "remaining": "Post-bake inspection. Shadows west facades and bent approaches, guard hut, arch and yard, lettering, regenerated miniature.", "source": "storage/topics/tharbad-29/south-review2.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
+landed: "28809f97aee1 2026-12-29"
+landed_work: "6cdd932d4bfd"
+review: {"reviewer": "secondlook-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "69b71ea75bcd", "verdict": "land", "check": ["test_hand_face_lines.py", "test_town_room_parts.py", "test_tharbad_details.py"], "remaining": "Post-bake inspection. Shadows west facades and bent approaches, guard hut, arch and yard, lettering, regenerated miniature.", "source": "storage/topics/tharbad-29/south-review2.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "28809f97aee1 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Post-bake inspection. Shadows west facades and bent approaches, guard hut, arch and yard, lettering, regenerated miniature.; a review of what landed (2 commit(s) with changes after the judged 69b71ea75bcd)"
 ---
 
 # MAPEDIT.1635 — Tharbad mansion southwest and straight south wall

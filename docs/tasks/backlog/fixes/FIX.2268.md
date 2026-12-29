@@ -1,22 +1,21 @@
 ---
 id: "FIX.2268"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Fornost reshaping"
+owner: "unassigned"
 verification: {"visual": "Garden at 119733 from its east gate, and west edge"}
 topic_plan: "self"
 fast_check: "exact_hand_smoke"
 deep_check: "prop_floor_clear_smoke and measure garden beds and gate"
-review: {"reviewer": "gardenlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "8c1bfdf71aae", "verdict": "land", "check": ["exact_hand_smoke", "fixture_verbs_smoke", "prop_floor_clear_smoke"], "remaining": "Check ground contact, swinging gate and garden from both sides in release", "source": "storage/fornost-city29/garden-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
-stage: "handed-over"
-branch: "fix/fornost-garden-29@8c1bfdf71aae2c31f0269b285e5118a5ba207380"
-worktree: "mume3d-fornost-garden"
-stage_note: "Godot runtime fixture drew 6 exact props in 119733. Stock dump unchanged as reads package. Checked static disjoint bounds, central 6m clear, full visual pending. See storage/fornost-city29/garden-fixture.log."
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-garden", "branch": "fix/fornost-garden-29@8c1bfdf71aae2c31f0269b285e5118a5ba207380", "started": "2026-12-29T09:00:02Z"}
+landed: "8c1bfdf71aae 2026-12-29"
+landed_work: "8c1bfdf71aae"
+review: {"reviewer": "gardenlook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "8c1bfdf71aae", "verdict": "land", "check": ["exact_hand_smoke", "fixture_verbs_smoke", "prop_floor_clear_smoke"], "remaining": "Check ground contact, swinging gate and garden from both sides in release", "source": "storage/fornost-city29/garden-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "8c1bfdf71aae 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check ground contact, swinging gate and garden from both sides in release"
 ---
 
 # FIX.2268 — Fornost Tranquil Garden — restore the flower and herb beds with a small fountain

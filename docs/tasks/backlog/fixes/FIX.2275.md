@@ -1,22 +1,21 @@
 ---
 id: "FIX.2275"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Fornost reshaping"
+owner: "unassigned"
 verification: {"visual": "Over the plank bridge from the east market arch and looking back from gate"}
 topic_plan: "self"
 fast_check: "test_frame_land.py"
 deep_check: "deck_one_walk_smoke and measure wet span and dry abutments"
-review: {"reviewer": "minaslook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "40272ca1c7c7", "verdict": "land", "check": ["test_frame_land.py", "deck_one_walk_smoke"], "measured": "117 connected water samples, 13 under planks, both approaches level and dry", "remaining": "Check approach and reverse after package bake", "source": "storage/fornost-city29/minas-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851"}
 implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
-stage: "handed-over"
-branch: "mapedit/fornost-minas-29@40272ca1c7c74ea8c3cad9c1dbeaae40c64479ab"
-worktree: "mume3d-fornost-minas"
-stage_note: "117 connected water samples, 13 under planks, both approaches level and dry. Package MAPEDIT.1600 and FIX.2275 together. See storage/fornost-city29/minas-combined.log"
-assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-minas", "branch": "mapedit/fornost-minas-29@40272ca1c7c74ea8c3cad9c1dbeaae40c64479ab", "started": "2026-12-29T09:33:40Z"}
+landed: "40272ca1c7c7 2026-12-29"
+landed_work: "40272ca1c7c7"
+review: {"reviewer": "minaslook", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "40272ca1c7c7", "verdict": "land", "check": ["test_frame_land.py", "deck_one_walk_smoke"], "measured": "117 connected water samples, 13 under planks, both approaches level and dry", "remaining": "Check approach and reverse after package bake", "source": "storage/fornost-city29/minas-review.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "40272ca1c7c7 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check approach and reverse after package bake"
 ---
 
 # FIX.2275 — Minas Brethil — carry the local river under the plank bridge outside the east wall
