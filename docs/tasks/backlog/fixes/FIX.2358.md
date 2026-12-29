@@ -10,6 +10,7 @@ verification: {"scenario": "each cause of a switch shows one notice with its rea
 topic_plan: "self"
 fast_check: "a smoke over each cause of a switch"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2358 — Discovery mode switches on or off without a clear notice, its reason or a way back
