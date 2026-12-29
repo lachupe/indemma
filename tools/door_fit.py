@@ -24,7 +24,7 @@ TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # What WayLooks / WayObject draw for a leaf kind (the checker's own reading of the drawer, not the decider's): a model (file under assets/,
 # one leaf of a pair where `pair`), a board built to the opening (square, any size), or a leaf with no outline to fit (growth, rock, cloth,
 # furniture, an inlay: they stand in or before the opening whatever its shape: no form). "kit" draws its seat's model where the row names one.
-PLAIN_LEAF = "dungeonkit/gate-door"          # CaveKit.door_leaf(), drawn single (WayLid.hang_kit_leaf())
+PLAIN_LEAF = "house_parts/mannish/door-leaf"
 KIND_MODELS = {"kit": (PLAIN_LEAF, False), "timber_gate": ("house_parts/timber/gate-leaf", True),
                "iron_gate": ("house_parts/mannish/gate-leaf-iron", True), "portcullis": ("house_parts/mannish/gate-leaf-iron", True)}
 BOARDS = ("plank", "pair", "slab", "field_gate", "palisade_gate")
@@ -107,7 +107,8 @@ def distortion(row):
     got = leaf_models().get(name)
     if not name or not got or len(size) != 2:
         return ""
-    ratio = aspect(got, float(size[0]), float(size[1]), pair, name != PLAIN_LEAF)
+    hung = str(((row.get("leaf") or {}).get("hung") or {}).get("path", ""))
+    ratio = aspect(got, float(size[0]), float(size[1]), pair, name != PLAIN_LEAF or bool(hung))
     if abs(ratio - 1.0) > ASPECT_TOLERANCE:
         return "model %s drawn %.2f of its aspect" % (name, ratio)
     return ""

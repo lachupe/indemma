@@ -63,7 +63,7 @@ class Form(unittest.TestCase):
     def test_the_leaf_models_are_measured_with_their_form(self):
         leaves = door_fit.leaf_models()
         self.assertEqual(leaves[door_fit.PLAIN_LEAF]["shape"], "arch")
-        self.assertEqual((leaves[door_fit.PLAIN_LEAF]["width"], leaves[door_fit.PLAIN_LEAF]["height"]), (3.0, 3.6), "CaveKit.LEAF_WIDTH x LEAF_HEIGHT")
+        self.assertEqual((leaves[door_fit.PLAIN_LEAF]["width"], leaves[door_fit.PLAIN_LEAF]["height"]), (2.62, 3.36), "the plain leaf's row in wall_kits.json")
         self.assertEqual(leaves["house_parts/timber/gate-leaf"]["shape"], "square")
         self.assertEqual(leaves["house_parts/mannish/gate-leaf-iron"]["shape"], "arch")
 
@@ -91,9 +91,9 @@ class Form(unittest.TestCase):
         self.assertIn("aspect", door_fit.misfit(*made("timber_gate", (2.1, 3.15), "square", opening_size=(2.1, 3.15))))
         for size in ((5.0, 1.0), (0.6, 4.0)):
             self.assertEqual(door_fit.misfit(*made("plank", size, "square", opening_size=size)), "", "a board is built to any size")
-        within = (3.0 * 3.4 / 3.6 * (1 + door_fit.ASPECT_TOLERANCE * 0.9), 3.4)
+        within = (2.62 * 3.4 / 3.36 * (1 + door_fit.ASPECT_TOLERANCE * 0.9), 3.4)
         self.assertEqual(door_fit.distortion(made("kit", within)[0]), "", "within the tolerance")
-        beyond = (3.0 * 3.4 / 3.6 * (1 + door_fit.ASPECT_TOLERANCE * 1.1), 3.4)
+        beyond = (2.62 * 3.4 / 3.36 * (1 + door_fit.ASPECT_TOLERANCE * 1.1), 3.4)
         self.assertIn("aspect", door_fit.distortion(made("kit", beyond)[0]), "past the tolerance")
 
     def test_an_arched_leaf_out_of_shape_in_an_arch_waits_on_its_model_in_view(self):

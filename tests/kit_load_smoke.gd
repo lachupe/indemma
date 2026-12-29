@@ -78,7 +78,7 @@ class CountingReader:
 		return ResourceLoader.load(resolved)
 
 const MISSING: String = "res://assets/no-such-kit/none.glb"
-const ANIMATED: String = CaveKit.LEAF_FILE
+const ANIMATED: String = "res://assets/creatures/tripo/Snake_Tripo.glb"
 const FRAMES_MOST_S: float = 60.0
 const BODY_SOURCES: Array[String] = ["res://data/mobs/made_for.json", "res://data/mobs/notables.json",
 	"res://data/mobs/mobs.json", "res://data/mobs/zone_models.json", "res://data/races.json"]
@@ -370,7 +370,7 @@ func never_waits(pieces: Array[String], reader: HeldReader) -> void:
 			var path: String = CaveKit.path_of(piece, family)
 			if not path.is_empty() and ResourceLoader.exists(path):
 				check(CaveKit.mesh(piece, family) != null, "cave %s/%s: a mesh while its file is being read" % [family, piece])
-	if ResourceLoader.exists(CaveKit.LEAF_FILE):
+	if ResourceLoader.exists(WallKits.plain_leaf().path):
 		check(CaveKit.door_leaf() != null, "the door leaf: a mesh while its file is being read")
 	if TownKit.available():
 		for piece: String in TownKit.PIECES:

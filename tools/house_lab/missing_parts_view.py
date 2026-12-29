@@ -19,7 +19,7 @@ STATIONS = (("bree", "bree_house"), ("bree-board", "bree_board"), ("old-stone", 
             ("edhil-ruin", "elven_edhil_ruined"))
 ROOMS = (("room-post", "bree_house"), ("room-old-stone", "old_stone"), ("room-old-stone-worn", "old_stone_ruined"),
          ("room-fornost", "fornost_house"), ("room-fornost-worn", "fornost_ruined"))
-LATER = (("hewn", "cut_rock", "wall_detail"), ("hewn-orc-leaf", "cut_orc", "wall"), ("earth", "earth", "wall"),
+LATER = (("hewn", "cut_rock", "wall_detail"), ("stone-leaf", "cut_stone", "wall"), ("hewn-orc-leaf", "cut_orc", "wall"), ("earth", "earth", "wall"),
          ("timber-gate", "timber", "wall"), ("rough-gate", "rough", "wall"), ("iron-gate", "iron", "wall"), ("lorien", "lorien_guard", "wall_detail"))
 LATER_ROOMS = (("room-hewn", "cut_rock"), ("room-earth", "earth"), ("room-lorien", "lorien_guard"))
 
@@ -37,13 +37,14 @@ class Scene:
         self.held = {}
 
     def lent(self, leaves, plain):
-        earth = {name: "../house_parts/earth_walls/" + name.replace("_", "-") for name in ("wall", "wall_half", "gate", "corner")}
+        earth = {name: "../house_parts/earth_walls/" + name.replace("_", "-") for name in ("wall", "wall_half", "gate")}
         self.kits["earth"] = {"files": earth, "own_leaf": plain["mannish"]}
-        for look, gate in (("timber", "gate"), ("rough", "gate-rough")):
-            files = {"wall": look + "/wall", "wall_half": look + "/wall-half", "gate": "../house_parts/timber/" + gate}
+        for look, wall, gate in (("timber", "bree/board-wall", "timber/gate"), ("rough", "old_stone/wall", "old_stone/gate")):
+            files = {"wall": "../house_parts/" + wall, "wall_half": "../house_parts/%s-half" % wall, "gate": "../house_parts/" + gate}
             self.kits[look] = {"files": files, "own_leaf": leaves["timber_gate"]}
         self.kits["cut_orc"] = dict(self.kits["cut_rock"], own_leaf=plain["orc_camp"])
-        self.kits["cut_rock"] = dict(self.kits["cut_rock"], own_leaf=plain["mannish"])
+        self.kits["cut_stone"] = dict(self.kits["cut_rock"], own_leaf=leaves["plain_stone"])
+        self.kits["cut_rock"] = dict(self.kits["cut_rock"], own_leaf=leaves["plain"])
         self.kits["iron"] = dict(self.kits["old_stone"], own_leaf=leaves["iron_gate"])
 
     def bounds(self, file):
@@ -146,7 +147,8 @@ class Scene:
                 self.put(wall, (x + MODULE, 0.0, z + side), -math.pi / 2)
             out = MODULE + self.depth(kit) / 2
             for sx in (-1.0, 1.0):
-                self.corner(kit, x + sx * out, z - out)
+                if "corner" in self.kits[kit]["files"]:
+                    self.corner(kit, x + sx * out, z - out)
                 for pz in (-1.8, 1.2):
                     self.pillar(kit, x + sx * 1.9, z + pz)
             self.view(name, x, z + 7.5, (x, 1.9, z - 1.5), 25.0, 0.5)
@@ -188,7 +190,8 @@ class Scene:
                 self.put(wall, (x + MODULE, 0.0, z + side), -math.pi / 2)
             out = MODULE + self.reach(kit)
             for sx in (-1.0, 1.0):
-                self.corner(kit, x + sx * out, z - out)
+                if "corner" in self.kits[kit]["files"]:
+                    self.corner(kit, x + sx * out, z - out)
                 for pz in (-1.8, 1.2):
                     self.pillar(kit, x + sx * 1.9, z + pz)
             self.view(name, x, z + 7.5, (x, 1.9, z - 1.5), 25.0, 0.5)

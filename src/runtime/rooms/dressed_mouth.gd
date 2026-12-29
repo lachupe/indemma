@@ -112,9 +112,6 @@ static func leaf_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 	way = EntranceModels.way_of(catalogue, record, way)
 	return str(BakedEdges.portal_on(catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(record.get("id", ""))).get("leaf", ""))
 
-## Stands the leaf `leaf` (leaf_of()) in the opening of `icon`'s model, `size` across and high, its foot's middle `foot`: a
-## Meshy shut door in its rough frame (LEAF_PIECES) as wide as the opening, at most as high, else the cave kit's door leaf in
-## the rock's stone or in dark iron, a fringe of roots (roots()), or PortalIcon.inset_leaf()'s timber.
 static func shut(icon: PortalIcon, leaf: String, foot: Vector3, size: Vector2, rock: Color) -> void:
 	var before: int = icon.pieces.size()
 	var made: Mesh = NatureMeshes.mesh(str(LEAF_PIECES.get(leaf, "")))
@@ -126,11 +123,12 @@ static func shut(icon: PortalIcon, leaf: String, foot: Vector3, size: Vector2, r
 		icon.add_piece(made, Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(stretch), Vector3.ZERO) * Transform3D(Basis(), -at),
 			icon.model_material(made.surface_get_material(0)), "DoorLeaf")
 	elif leaf == "stone" or leaf == "iron":
-		var door: Mesh = CaveKit.door_leaf()
+		var door: Mesh = CaveKit.door_leaf(leaf == "stone")
 		if door == null:
 			return
-		var tint: Color = rock * Color(1.2, 1.2, 1.16) if leaf == "stone" else Color(0.2, 0.2, 0.22)
-		icon.add_piece(door, CaveKit.leaf_fit(door, size, LEAF_DEEP), Palette.shade(door.surface_get_material(0) as StandardMaterial3D, tint, 0.0, 0.08), "DoorLeaf")
+		var shade: Material = HouseScans.piece_material(door) if leaf == "stone" \
+			else Palette.shade(door.surface_get_material(0) as StandardMaterial3D, Color(0.2, 0.2, 0.22), 0.0, 0.08)
+		icon.add_piece(door, CaveKit.leaf_fit(door, size, LEAF_DEEP), shade, "DoorLeaf")
 	elif leaf == "roots":
 		roots(icon, size)
 	else:
@@ -162,14 +160,10 @@ static func roots(icon: PortalIcon, size: Vector2) -> void:
 		icon.add_piece(ShapeLibrary.make_cylinder(thick * 0.3, thick, hang, 4), Transform3D(lean,
 			Vector3(x, top - hang * 0.5, 0.1 * PortalIcon.face_hash01(i * 3))), bark, "DoorLeaf")
 
-## The leaf in an inset's opening: a curtain of long roots hanging from the lintel (a growth door: "longroots"), a shut leaf of
-## stone (CaveKit's), a rough timber leaf of planks, or nothing (the dark).
 static func inset_leaf(icon: PortalIcon, leaf: String, wide: float, spring: float, rock: Color) -> void:
 	match leaf:
 		"roots":
 			var bark: Material = PortalIcon.plain_material(PortalIcon.ROOT_BARK)
-			# a curtain that shuts the opening: roots side by side across all of it, each hanging to the floor (the user, 2026-11-29:
-			# "door leafs smaller than the opening they hide")
 			var count: int = maxi(13, ceili(wide / 0.11))
 			for i: int in range(count):
 				var x: float = (float(i) / float(count - 1) - 0.5) * (wide - 0.1)
@@ -180,11 +174,10 @@ static func inset_leaf(icon: PortalIcon, leaf: String, wide: float, spring: floa
 				var lean := Basis(Vector3.BACK, (PortalIcon.face_hash01(i * 5 + 2) - 0.5) * 0.18) * Basis(Vector3.RIGHT, (PortalIcon.face_hash01(i * 11) - 0.5) * 0.12)
 				icon.add_piece(root, Transform3D(lean, Vector3(x, top - hang * 0.5, 0.3 + 0.15 * PortalIcon.face_hash01(i * 3))), bark, "DoorLeaf")
 		"stone":
-			var door: Mesh = CaveKit.door_leaf()
+			var door: Mesh = CaveKit.door_leaf(true)
 			if door != null:
-				var stone: ShaderMaterial = Palette.shade(door.surface_get_material(0) as StandardMaterial3D, rock * Color(1.2, 1.2, 1.16), 0.0, 0.08)
 				icon.add_piece(door, Transform3D(Basis(), Vector3(0.0, 0.0, PortalIcon.INSET_DARK - 0.15)) * CaveKit.leaf_fit(door, Vector2(wide, spring + wide * 0.5), 0.32),
-					stone, "DoorLeaf")
+					HouseScans.piece_material(door), "DoorLeaf")
 		"timber":
 			var wood: Material = PortalIcon.plain_material(PortalIcon.TIMBER_LEAF)
 			var planks: int = 4

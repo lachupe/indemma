@@ -126,6 +126,42 @@ def mannish_leaf(name):
     return made
 
 
+def mannish_stone_leaf(name):
+    made = R.Part(name)
+    made.dirt = R.foot_dirt(0.5, 0.1, 0.85)
+    rng = made.rng
+    half, spring, crown, face, joint = 1.31, 2.42, 3.36, 0.125, 0.007
+
+    def top(x):
+        return spring + (crown - spring) * math.sqrt(max(0.0, 1.0 - (x / half) ** 2 * 0.985))
+
+    def reach(y):
+        rise = max(0.0, (y - spring) / (crown - spring))
+        return min(half, half * math.sqrt(max(0.0, 1.0 - rise * rise) / 0.985))
+
+    def block(x0, x1, y0, y1, deep):
+        wide = reach(y0 + 0.12)
+        left, right = max(x0, -wide), min(x1, wide)
+        left, right = left + joint * (left > -half), right - joint * (right < half)
+        low = y0 + joint * (y0 > 0)
+        ragged = lambda: rng.uniform(0.0, 0.014)
+        under = [(x, low + ragged() * (0 < i < 3) * (y0 > 0)) for i, x in enumerate(np.linspace(left, right, 4))]
+        over = [(x, min(y1 - joint * (y1 < crown - 0.01), top(x)) - ragged() * (0 < i < 5) * (y1 < crown - 0.01)) for i, x in enumerate(np.linspace(right, left, 6 if y1 < crown - 0.01 else 7))]
+        ends = [(right - ragged() * (right < half), (low + over[0][1]) / 2)], [(left + ragged() * (left > -half), (low + over[-1][1]) / 2)]
+        tone = R.muted(rng, 0.84, 0.11, 0.035)
+        slab(made, under + ends[0] + over + ends[1], -deep, deep, tone, R.BASE, rng.uniform(0, 8), rng.uniform(0.022, 0.034))
+
+    core = [(-half + 0.02, 0.01), (half - 0.02, 0.01), *((x, top(x) - 0.03) for x in np.linspace(half - 0.02, 0.02 - half, 15))]
+    slab(made, core, -0.075, 0.075, (0.5, 0.48, 0.45), R.BASE, 1.3, 0.006)
+    low = 0.0
+    courses = ((0.52, (0.18,)), (0.46, (-0.52, 0.66)), (0.5, (-0.08,)), (0.44, (-0.7, 0.44)), (0.5, (0.3,)), (0.46, (-0.4, 0.5)), (0.48, ()))
+    for row, (high, cuts) in enumerate(courses):
+        for i, (x0, x1) in enumerate(pairwise((-half, *cuts, half))):
+            block(x0, x1, low, low + high, face if (row, i) == (0, 0) else face - rng.uniform(0.004, 0.022))
+        low += high
+    return made
+
+
 def iron_gate_leaf(name):
     made = R.Part(name)
     made.dirt = R.foot_dirt(0.4, 0.05, 0.5)
@@ -257,50 +293,12 @@ def timber_gate(name):
     return made
 
 
-def rough_gate(name):
-    made = R.Part(name)
-    made.dirt = R.foot_dirt(0.6, 0.12, 0.9)
-    rng, half, top = made.rng, 1.05, 3.15
-
-    def bark(rng):
-        return tuple(c * rng.uniform(0.66, 0.92) for c in R.oak(rng))
-
-    def log(low, high, radius, sharp, seed):
-        low, high = np.asarray(low, float), np.asarray(high, float)
-        east = (1.0, 0.0, 0.0) if abs(high[0] - low[0]) < 0.5 * np.linalg.norm(high - low) else (0.0, 0.0, 1.0)
-        rings = []
-        for i, t in enumerate(np.linspace(0.0, 1.0, 5)):
-            swell = radius * (1.0 - 0.1 * t + rng.uniform(-0.06, 0.06))
-            rings.append((low + (high - low) * t + ((rng.uniform(-0.012, 0.012),) * 3 if 0 < i < 4 else (0, 0, 0)), swell, [rng.uniform(0.9, 1.08) for _ in range(9)]))
-        if sharp:
-            rings.append((high + R.unit(high - low) * sharp, 0.0, [1.0] * 9))
-        made.round(rings, bark(rng), R.BASE, seed, 9, east=east, capped=True)
-
-    for way in (1, -1):
-        post_parts.sweep(made, [(way * (half + 0.19), 0.0, 0.0), (way * (half + 0.19), top + 0.04, 0.0)], ACROSS, 0.19, 0.338, bark(rng), 1.5, 0.06)
-        for k, x in enumerate((1.56, 1.8, 2.06)):
-            radius = (0.135, 0.13, 0.14)[k]
-            high = 3.82 - rng.uniform(0.0, 0.2)
-            log((way * x, 0.0, rng.uniform(-0.03, 0.03)), (way * x, high, 0.0), radius, 0.3, 2.0 + k)
-        for y in (0.75, 2.45):
-            for z in (-0.19, 0.19):
-                log((way * 1.38, y, z), (way * 2.19, y + rng.uniform(-0.05, 0.05), z), 0.075, 0.0, 4.0 + y)
-    post_parts.sweep(made, [(-1.62, top + 0.19, 0.0), (0.0, top + 0.205, 0.0), (1.62, top + 0.19, 0.0)], UP, 0.19, 0.345, bark(rng), 5.5, 0.08)
-    for k, x in enumerate(np.linspace(-1.28, 1.28, 10)):
-        high = 3.88 - rng.uniform(0.0, 0.14)
-        log((x, top + 0.3, 0.0), (x, high, 0.0), 0.128, 4.15 - high if k in (2, 7) else 0.22, 6.0 + k)
-    for x in (-1.24, 1.24):
-        for way in (1, -1):
-            post_parts.peg(made, (x, top + 0.2, 0.31 * way), (0.0, 0.0, way), R.oak(rng), 0.06)
-    return made
-
-
 PARTS = {
     "mannish/door-leaf": (mannish_leaf, "bree_timber"),
+    "mannish/door-leaf-stone": (mannish_stone_leaf, "old_stone"),
     "mannish/gate-leaf-iron": (iron_gate_leaf, "bree_timber"),
     "timber/gate-leaf": (timber_gate_leaf, "bree_timber"),
     "timber/gate": (timber_gate, "bree_timber"),
-    "timber/gate-rough": (rough_gate, "bree_timber"),
     "old_stone/door-leaf": (old_stone_leaf, "bree_timber"),
     "orc_camp/door-leaf-narrow": (orc_leaf, "orc_timber"),
 }
