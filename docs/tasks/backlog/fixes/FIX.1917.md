@@ -16,7 +16,7 @@ branch: "fix/bugfixing-joint-1228a"
 worktree: "mume3d-bf-1787"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-joint-1228a", "started": "2026-12-28T08:22:07Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "c3424cb99478", "verdict": "hold", "check": ["kit_box_piece_smoke"], "remaining": "unseen box shape still prepared; first build of the cut module not measured; turf crest waits for a bake", "source": "storage/topics/bugfixing-1224b/review-independent-117.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "74fcc2ee8c5d", "verdict": "land", "check": ["kit_box_piece_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-145.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1917 — Roof terraces, tower tops and wall walks have bare edges where the words name a railing, parapet or battlements (117647, 117951, 18807, 18813, 120177)
@@ -121,4 +121,16 @@ Cause: lay_all() takes the built rooms from the land pass, which holds no framed
 - remaining: unseen box shape still prepared; first build of the cut module not measured; turf crest waits for a bake
 - source: storage/topics/bugfixing-1224b/review-independent-117.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-29 · 74fcc2ee8c5d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 74fcc2ee8c5d
+- verdict: land
+- check: kit_box_piece_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-145.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
