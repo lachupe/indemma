@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 request_id: "b00df5ac08151e33d5fea3815f6e236c"
 requested_at: "2026-12-29T15:27:10Z"
 reporter: "86c4c606"
@@ -14,8 +14,12 @@ verification: {"visual": "The character sheet shows which of the seven ages you 
 topic_plan: "self"
 fast_check: "character_sheet_smoke"
 deep_check: "none"
-implementers: ["hardening-swarm"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "130edb333136", "verdict": "land", "check": ["character_sheet_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1647.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
+stage: "handed-over"
+branch: "fix/reports-all-1229@130edb33313638832d51e178a79125eb2a2732b9"
+worktree: "mume3d-hs-map"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "fix/reports-all-1229@130edb33313638832d51e178a79125eb2a2732b9", "started": "2026-12-29T19:21:30Z"}
 ---
 
 # MAPEDIT.1647 — age may get an uplift, take help files, race and show which AGE the char is in and how far in it. In
