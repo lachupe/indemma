@@ -22,7 +22,7 @@ from tests.test_side_kits import closed, ground_of, laid, room, stone  # noqa: E
 
 PAIR_KITS = {
     **KITS,
-    "retired": {"families": [], "kept_people": [], "natural": {}, "carved_ruins": {"kit": "", "kits": []}, "kits": {}, "looks": {}, "rules": [], "aged": []},
+    "retired": {"families": [], "kept_people": [], "natural": {}, "kits": {}, "looks": {}, "rules": [], "aged": []},
     "kits": {
         **KITS["kits"],
         "stone_house": {"base": "worked", "inside": "wood_panel", "files": {"wall": "stone_house/wall", "gate": "stone_house/gate"}},
@@ -44,7 +44,7 @@ LOAD_TABLE = {
     "leaves": {},
     "look_leaves": {},
     "windows": {},
-    "retired": {"families": [], "kept_people": [], "natural": {}, "carved_ruins": {"kit": "", "kits": []}, "kits": {}, "looks": {}, "rules": [], "aged": []},
+    "retired": {"families": [], "kept_people": [], "natural": {}, "kits": {}, "looks": {}, "rules": [], "aged": []},
     "kits": {
         "stone_house": {"base": "worked", "inside": "wood_panel", "files": {"wall": "elven_house/wall-plain"}},
         "wood_panel": {"base": "worked", "files": {"wall": "elven_house/wall"}},

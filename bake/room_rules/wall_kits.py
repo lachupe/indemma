@@ -272,9 +272,6 @@ def renewed(family, kit, look, materials, people, said=None):
     worked = family in held["families"]
     if not worked and not look and kit in held["natural"]:
         return str(held["natural"][kit]), look, ""
-    carved = held["carved_ruins"]
-    if kit in carved["kits"]:
-        return str(carved["kit"]), "", ""
     choices = held["kits"].get(kit)
     looks = held["looks"].get(look) if worked else None
     if not choices and (kit or not looks):

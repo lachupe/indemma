@@ -23,7 +23,6 @@
 			"rough": {"": "old_stone_blind", "orcish": "orc_stone"}
 		},
 		"natural": {"orcish": "orc_rock", "orcish_hewn": "orc_rock"},
-		"carved_ruins": {"kit": "old_stone_ruined", "kits": ["elven_edhil_ruined", "elven_edhil_hall_ruined", "elven_edhil_blind_ruined"]},
 		"rules": [
 			{"kit": "finish_black_rock", "from": ["mannish"], "area": ["Angmar"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"]},
 			{"kit": "finish_black_rock", "from": ["mannish", "numenorean", "elven", "elven_house"], "walls": ["", "dressed_stone", "rough_stone", "hewn_rock"], "words": "\\bblack stone (bricks|walls)\\b|\\bblack (stone )?walls\\b|\\bwalls? of black (stone|rock)\\b"},

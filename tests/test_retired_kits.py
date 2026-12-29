@@ -72,7 +72,7 @@ def names_in(node, wanted):
 
 def targets(held):
     by_kit = {kit for choices in [*held["kits"].values(), *held["looks"].values()] for kit in choices.values()}
-    return by_kit | {rule["kit"] for rule in held["rules"]} | set(held["natural"].values()) | {held["carved_ruins"]["kit"]}
+    return by_kit | {rule["kit"] for rule in held["rules"]} | set(held["natural"].values())
 
 
 def baked_world(baked):
