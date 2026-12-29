@@ -16,7 +16,7 @@ branch: "feat/dwarf-overhaul-1229"
 worktree: "mume3d-dwarf-sites-1228"
 assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "feat/dwarf-overhaul-1229", "started": "2026-12-29T02:28:34Z"}
 implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
-review: {"reviewer": "stone_review", "model": "Codex", "day": "2026-12-29", "sha": "20504590e8a9", "verdict": "land", "check": ["test_dwarven_halls.py", "dwarven_hall_smoke", "dwarven_galleries_smoke", "ceiling_halls_smoke"], "remaining": "Gate, new bake and rendered wall census and whole-room views. Confirm the ramp shoulders, balconies, mountain interiors and stair sightlines.", "source": "Independent reviews in storage/ered1228/stone-independent.md and vault-independent.md at 20504590e8", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
+review: {"reviewer": "stone_review", "model": "Codex", "day": "2026-12-29", "sha": "829135d35701", "verdict": "land", "check": ["test_dwarven_halls.py", "dwarven_hall_smoke", "dwarven_galleries_smoke", "ceiling_halls_smoke"], "remaining": "Release bake and placed mesh census, whole room camera checks. Confirm the ramp shoulders, balconies, mountain interiors and stair sightlines.", "source": "Independent reviews in storage/ered1228/stone-independent.md and vault-independent.md including the ramp returns and gate fixes at 829135d357", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276"}
 ---
 
 # FEAT.844 — Blue Mountains second pass on dwarven hall supports, cavern height, routes and furnishing
@@ -90,4 +90,16 @@ User, 29 December: “Please, give it abproper another overhaul. Deep one, remov
 - check: test_dwarven_halls.py, dwarven_hall_smoke, dwarven_galleries_smoke, ceiling_halls_smoke
 - remaining: Gate, new bake and rendered wall census and whole-room views. Confirm the ramp shoulders, balconies, mountain interiors and stair sightlines.
 - source: Independent reviews in storage/ered1228/stone-independent.md and vault-independent.md at 20504590e8
+- recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
+
+## Independent review 2026-12-29 · 829135d35701 · stone_review
+
+- reviewer: stone_review
+- model: Codex
+- day: 2026-12-29
+- sha: 829135d35701
+- verdict: land
+- check: test_dwarven_halls.py, dwarven_hall_smoke, dwarven_galleries_smoke, ceiling_halls_smoke
+- remaining: Release bake and placed mesh census, whole room camera checks. Confirm the ramp shoulders, balconies, mountain interiors and stair sightlines.
+- source: Independent reviews in storage/ered1228/stone-independent.md and vault-independent.md including the ramp returns and gate fixes at 829135d357
 - recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
