@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1575"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "geometry/presentation"
@@ -15,6 +15,8 @@ fast_check: "rule test"
 deep_check: "space dump"
 implementers: ["01a2b849-5b39-7700-85b4-8a0a16b65ae4", "Room 69 opening down", "UX toolbox", "a8358f32-4336-57b9-99e6-a54794557bfe"]
 landed: "96d05de74006 2026-12-29"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # MAPEDIT.1575 — What is this green carped? there should be exit d, opening
@@ -168,3 +170,9 @@ The landing 00cbffb4b0b4 names it in a `Fixes:` trailer, but its rooms (69) prin
 ## Decisions and evidence
 
 2026-12-29, Bugfixing: the automatic check reopened it because the baked room prints the same. The cure is in the client (land_holes.gd, instance_surround.gd, room_floor.gd: the land is cut at every drawn room's way down), so the baked room cannot change; e430c924ad and 96d05de740 are in main. Not looked at in a picture by this session.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

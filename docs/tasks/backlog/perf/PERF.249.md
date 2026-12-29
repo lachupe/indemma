@@ -1,7 +1,7 @@
 ---
 id: "PERF.249"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 track: "Hardening"
 area: "perf"
@@ -13,6 +13,8 @@ fast_check: "fixture_verbs_smoke, minimap_lines_smoke, minimap_smoke, inventory_
 deep_check: "tools/minimap_probe.gd before and after, then the laptop walk"
 review: {"reviewer": "Independent reviewer (step work)", "model": "opus", "day": "2026-12-27", "sha": "663001a28d", "verdict": "land", "check": ["hud_corners_smoke", "minimap_lines_smoke", "fixture_verbs_smoke"], "remaining": "The user's walk on the laptop with step timers: link.read.room_contents under 5 ms, draw.minimap_parts median under 3 ms", "source": "subagent report to Live session bugs, 2026-12-27 04:00", "topic": {}, "recorded_by": "1d3cc1f5-008d-4257-be83-b46dd4ebb562"}
 implementers: ["1d3cc1f5-008d-4257-be83-b46dd4ebb562", "Live session bugs"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # PERF.249 — A step does no work twice: room contents, minimap labels and marks, HUD corners
@@ -72,3 +74,9 @@ Tip 8df3a122b3, gate PASSED (5 of 5). Codex gave me the HUD corners too (board d
 ## Audit against git 2026-12-27
 
 Checked against git: 663001a28d (perf/step-work-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Live session bugs, who can pick it up again for what is left. Its last stage note was: ready for coordinator, no bake
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1269"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "indemma-libs mumetext TestTradeLines"
 deep_check: "indemma-libs ctest; live prac after the rebuild"
 implementers: ["59cb7517-d512-4f8d-9794-05545f1cfb0b", "FIX.1269: dashed line in the transcript", "agy-ca702afd"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1269 — Unexpected white line in the log window
@@ -81,3 +83,9 @@ Blockers / unverified: not checked in a live session after the rebuild.
 ## Note 2026-12-20
 
 Waiting for the user (decided 2026-12-20: will test later). The fix (indemma-libs 841c82ab, a table rule in box-drawing characters counts as the table's line) is in the core of main 9f36876955, coordinator-confirmed. To close: the user types prac once in Indemma outside a guild; then the transcript excerpt and client SHA from that capture go to the coordinator. No stage could be set: the landing came through the core rebuild, not a Fixes: trailer.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

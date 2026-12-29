@@ -1,7 +1,7 @@
 ---
 id: "FIX.1802"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "ceiling_halls_smoke"
 deep_check: "ceilings_smoke"
 implementers: ["64b7a994-05e7-4325-9ca1-d27dbb25f694", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-26", "sha": "b80818b535", "verdict": "land", "check": ["ceilings_smoke", "ceiling_halls_smoke"], "remaining": "Picture of 34382 from the cave; the piece's tone there (acceptance 2), cause unproven.", "source": "<storage>/bugfix-1226/review-1802-b80818b535.md", "topic": {}, "recorded_by": "64b7a994-05e7-4325-9ca1-d27dbb25f694"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1802 — A smooth pale panel stands above the doorway at 54 seams between a cave and a masonry room, seen from the cave
@@ -93,3 +95,9 @@ Lip over the seam face and the corner slit it opened are cured on fix/1802-lip-o
 ## Note 2026-12-26
 
 26 Dec: this ticket's finished part is merged in fix/bugfixing-laptop-1226d @ 14946d5e74810aee0706fcd5e777e9e8ba2e6358, handed to Bake maintenance for the next bake. The ticket stays open for the rest. Its first working branches were deleted after the merge.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
