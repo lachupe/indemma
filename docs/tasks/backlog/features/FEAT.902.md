@@ -12,36 +12,31 @@ verification: {}
 # FEAT.902 — Gates you walk through open like houses: a ceiling and a lid that comes off while you stand inside
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-29, asked what the gate of Tharbad should do when they stand under it (front faint and the rest solid; the whole gate faint; all solid): "I think we need to handle such places as other homes. There should be a ceiling, a lid, which then "hides"". Before: MAPEDIT.1704, 2026-12-29, room 11543: "When entering the nice, massive gate. The actual gate disappears. Feels awkward. Lets discuss". This replaces the earlier wish of MAPEDIT.485 ("make it transpared whe char enters it") for the gate as a whole.
+Outcome: a gate or gatehouse one walks through behaves as a house does. From outside it stands whole. With the figure inside, its lid (what stands above the ceiling of the passage) is taken off, and its walls stay: solid, and faint only where they stand between camera and figure, by the one rule for walls. On leaving, the lid is back. The gate leaves stay visible.
+Places: Tharbad's north gate (11543) first, as the only one drawn as a tower that fades whole; then every other gate room with something built over the way, found by a count of the map.
+Constraints: ADR 0311 (one sight rule for all closers), ADR 0501 (which rooms are one building), FIX.2247 (no wall goes whole). No second lid mechanism: the lid follows the rule house lids follow.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the gate tower's shape is bake/shared/gate_tower.py; its model is built by tools/house_lab/city_towers.py; its fading is SideKitDraw.FADE_OVER.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 11543 with the figure inside, camera from the south and from the north: the figure is seen, the lid is off, the gate still reads as a massive gate with its walls and leaves.
+- 11543 from the rooms before and behind it: the gate stands whole and solid, but for what stands in the way of the camera.
+- Each other place found by the count is listed with what it does today and what is changed.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/gate_tower_smoke.gd (lid off inside, back outside, body never goes whole); pictures of the views above; a look by the user.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-29, the user: as homes, a ceiling and a lid that hides (quoted above). The ADR goes with the landing.
+- Picture of today's state on the package of the evening: the front of the gate hides the figure (storage/rented/results/integration-bake-1229-1300-1229-174322-3759115/pics/1704-11543.png).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 18:45 CET
+Implemented: nothing yet
+Next action: split the gate tower into body and lid, then the count of other gates
+Blockers / unverified: whether the split needs a bake is open
