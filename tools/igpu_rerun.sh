@@ -28,7 +28,7 @@
 #   groups being b76cf65..10d794d's shader edits (no .gd of world_terrain/world_surface changed in that range):
 #   r-terrain   terrain.gdshader (the rooms' floors)
 #   r-world     world_terrain.gdshader, world_surface.gdshaderinc (the land round the rooms)
-#   r-palette   palette.gdshader, palette.gdshaderinc, palette_both/_canopy/_fade.gdshader (colour_space.gdshaderinc
+#   r-palette   palette.gdshader, palette.gdshaderinc, palette_both/_canopy.gdshader (colour_space.gdshaderinc
 #               is new in 10d794d and every other group includes it, so it stays)
 #   r-sky       sky.gdshader, horizon.gdshader, horizon_relief.gdshader
 #   r-water     water_surface.gdshader
@@ -89,7 +89,7 @@ revert_from=b76cf65 revert_base=10d794d sh=src/world/shaders
 declare -A revert=(
   [r-terrain]="$sh/terrain.gdshader"
   [r-world]="$sh/world_terrain.gdshader $sh/world_surface.gdshaderinc"
-  [r-palette]="$sh/palette.gdshader $sh/palette.gdshaderinc $sh/palette_both.gdshader $sh/palette_canopy.gdshader $sh/palette_fade.gdshader"
+  [r-palette]="$sh/palette.gdshader $sh/palette.gdshaderinc $sh/palette_both.gdshader $sh/palette_canopy.gdshader"
   [r-sky]="$sh/sky.gdshader $sh/horizon.gdshader $sh/horizon_relief.gdshader"
   [r-water]="$sh/water_surface.gdshader"
   [r-fx]="$sh/eyes.gdshader $sh/fire.gdshader $sh/spirit.gdshader"

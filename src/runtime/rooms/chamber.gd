@@ -19,7 +19,6 @@ signal piece_came_late
 ## onto the side between the camera and the character as the wall faded (FIX.110; EdgeLayer's batches).
 var side_followers: Dictionary[int, Array] = {}
 
-## The material a piece shows when its wall is solid (the fade swaps it for a see-through one and back), or null.
 static func opaque_of(node: Node) -> Material:
 	return TypedRead.meta(node, &"opaque_material") as Material
 
@@ -109,9 +108,6 @@ static func wall_meshes(group: Node3D) -> Array[Node]:
 			found.append_array(child.get_children())
 	return found
 
-## Makes `piece`, which stands outside side `side`'s wall group, fade with that side's wall (update_wall_visibility()):
-## see-through, surface by surface where it has no `material_override`; only a batch of plants without one is hidden
-## while the wall is faded, as a side's band of trees is. Its state now is the side's.
 func fade_with_side(side: int, piece: GeometryInstance3D) -> void:
 	var own: Material = PieceSurfaces.own_override(piece)
 	if own != null:

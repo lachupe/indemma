@@ -5,9 +5,6 @@
 // that, because multiplication can darken a hue but never remove it. This pulls each texel
 // towards its own brightness first, then tints what is left, so a region can actually say
 // what colour its world is.
-//
-// Shared by the opaque shader and the see-through one the walls fade to, so both agree on
-// what a room's colour is.
 
 #include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 
