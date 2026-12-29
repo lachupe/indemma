@@ -85,13 +85,15 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
   frame (`process_priority` `FrameMarks.FIRST`, `link.heartbeat`, ADR 0313), and its readers set the Log, the room and the
   bars in that call, before any streaming, so it is drawn with that frame. The minute line's `heartbeat_gap_worst_ms` is
   the longest gap between two drains. `DelayMeter`
-  (`src/runtime/core/delay_meter.gd`, held by the shared `FrameBudget`) times both: from the window's input event to
-  `CommandSink`'s send returning, and from the link thread's arrival stamp (or the package's hand-in, on the WebSocket) to `RenderingServer.frame_post_draw`. The last 512 samples' median,
-  95th and worst go into the minute line of `user://logs/frames.jsonl` (`send_*`, `show_*`, `send_late`) and the perf
-  tour's columns of the same names; a 95th over 33 ms, or a send that left a frame after its input, prints a `WARNING`
-  line and fails nothing. Not in the figures: the wait before the game looks (a key or a package that arrives while a frame
-  runs or sleeps at its cap waits for the next frame's input pump and drain: at most one frame, the tour's frame
-  times; MUME's bytes themselves never wait for a frame on the embedded link), and what MMapper holds inside itself.
+  (`src/runtime/core/delay_meter.gd`, held by the shared `FrameBudget`) times both ends inside the user's machine. **Button to wire**: from the last time the game
+  looked for input before the press (Godot gives a press no time stamp, so this is the most it can have been) to the command's bytes
+  written to MUME's socket, stamped by the link's thread (`Told.SENT`); the WebSocket ends it as `CommandSink`'s send returns.
+  **MUME's bytes to screen**: from the link thread's read of the socket, before the core parses (the package's hand-in, on the
+  WebSocket), to `RenderingServer.frame_post_draw`, for anything read, the first text and the first position apart (`show_*`,
+  `text_*`, `room_*`). The last 512 samples' median, 95th and worst go into the minute line of `user://logs/frames.jsonl` and
+  the perf tour's line; a 95th over 33 ms, or a send that left a frame after its input, prints a `WARNING` line and fails
+  nothing. Not in the figures: the display's own refresh after the draw, up to a millisecond before the link's thread looks at
+  the socket, and what a separate MMapper holds inside itself.
 - **Choosing** (`LinkChoice`, once at start): the user argument `--link=embedded|websocket` (after `--`), else the
   setting `"link"` in `user://map-loader.json` (kept as written, never set by the flag), else `websocket`. The web
   export always takes the WebSocket. One start-log line says which and why, e.g.

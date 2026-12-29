@@ -60,7 +60,7 @@ func arithmetic() -> void:
 	check(meter.count(DelayMeter.SEND) == 100 and meter.ms_at(DelayMeter.SEND, 0.5) == 50.0
 		and meter.ms_at(DelayMeter.SEND, 0.95) == 95.0 and meter.ms_at(DelayMeter.SEND, 1.0) == 100.0 and meter.late == 0,
 		"the median, the 95th and the worst of 1..100 ms: %s" % [meter.summary()])
-	check(meter.warning().contains("input to send p95 95.0 ms"), "a 95th over 33 ms is warned of: %s" % meter.warning())
+	check(meter.warning().contains("button to wire p95 95.0 ms"), "a 95th over 33 ms is warned of: %s" % meter.warning())
 	meter.clear()
 	meter.input(1000, 7)
 	meter.sent(3000, 7)
@@ -109,6 +109,37 @@ func arithmetic() -> void:
 		and summary.has("send_skipped") and int(summary["show_n"]) == DelayMeter.WINDOW,
 		"the summary names both paths: %s" % [summary])
 
+	both_ends()
+
+func both_ends() -> void:
+	var meter := DelayMeter.new()
+	meter.looked(1000)
+	meter.input(41000, 5)
+	check(meter.leaving(5) == 1000, "a press counts from the last time the game looked, so the wait for the look is in it")
+	meter.sent(43000, 5)
+	check(meter.count(DelayMeter.SEND) == 0 and meter.take_recent()["handle_us"] == 2000,
+		"a transport that tells when the bytes left is waited for, and the handling is told apart")
+	check(meter.leaving(5) == -1, "one press, one sample: the line's second command opens none")
+	meter.input(50000, 6)
+	meter.delivering(true)
+	check(meter.leaving(6) == -1, "an answer to a package is no press")
+	meter.delivering(false)
+	check(meter.leaving(9) == -1, "nor is a send many frames later")
+	meter.clear()
+	meter.looked(1000)
+	meter.input(41000, 5)
+	meter.sent(43000, 5)
+	check(meter.ms_at(DelayMeter.SEND, 1.0) == 42.0, "a transport that sends in the call is timed from the last look to the call's end")
+	meter.clear()
+	meter.arrived(100000)
+	meter.arrived(130000, true)
+	meter.delivering(true)
+	meter.received_text(5, 170000)
+	meter.delivering(false)
+	meter.drawn(200000)
+	check(meter.ms_at(DelayMeter.SHOW, 1.0) == 100.0 and meter.ms_at(DelayMeter.ROOM, 1.0) == 70.0
+		and meter.ms_at(DelayMeter.TEXT, 1.0) == 70.0, "each is timed from the read that brought it: %s" % [meter.summary()])
+
 func play_windows() -> void:
 	var probe := FrameBudget.new()
 	probe.log_path = "user://play-delay-%d.jsonl" % OS.get_process_id()
@@ -133,7 +164,7 @@ func play_windows() -> void:
 		"a backed up read spans both draws and a long poll gap survives the following short frame")
 	check(sample["stream_us"] == 17500 and sample["budget_us"] == 7500 and sample["held_us"] == 44000,
 		"the heaviest streaming frame keeps its own allowance")
-	check(sample["packages"] == 1 and sample["output_chars"] == 12 and sample["text_us"] == 600 and sample["backlogs"] == 1
+	check(sample["packages"] == 1 and sample["output_chars"] == 12 and sample["text_us"] == 1000 and sample["backlogs"] == 1
 		and sample["enemy_here"] == ActionFacts.UNSAID,
 		"the release sample keeps text timing separate and leaves unknown threats unknown")
 	check(FrameStats.play_tip(sample).contains("47.0") and FrameStats.play_tip(sample).contains("44.5"),

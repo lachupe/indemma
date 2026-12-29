@@ -127,9 +127,10 @@ These records contain counts, state flags and timings. They omit commands and ou
 
 | Field | What the interval measures |
 |---|---|
-| `send_us` | Worst matched input event to link handoff. Time before Godot handles the key and network transit are outside this figure. `unmatched` counts sends too far from the last input to match. |
-| `show_us` | Worst output to frame draw, including packages held over. The embedded core timestamps its read. The WebSocket path starts at delivery after polling, so stutters before that need the poll gap. |
-| `text_us` | First nonempty terminal output signal in a frame to post-draw, worst in the interval. This measures a draw opportunity. Text may be filtered, buffered or off screen. |
+| `send_us` | Button to wire, worst: from the last time the game looked for input before the press to MUME's bytes written to the socket. Godot gives a press no time stamp, so this is the most it can have been. On the WebSocket it ends as the frame is handed to the socket. `unmatched` counts sends too far from the last input to match. |
+| `handle_us` | The part of `send_us` from the game seeing the press to the command handed to the link. |
+| `show_us` | MUME's bytes to screen, worst: from the link thread's read of the socket to the frame drawn with them, including packages held over. The WebSocket path starts at delivery after polling, so stutters before that need the poll gap. The display's own refresh comes on top. |
+| `text_us`, `room_us` | The same from the read that brought the first text, and the first position, of a frame. This measures a draw opportunity. Text may be filtered or off screen. |
 | `poll_gap_us` | Longest gap between main thread link polls. This includes the normal frame period. |
 | `packages`, `output_chars`, `backlogs` | Packages entering decode, terminal characters and reports of more packages waiting. Divide by the actual span for rates. |
 | `wait_frames`, `wait_queue` | Longest continuous wait for a positive offer among participating queues and the queue name. Counts frames since a denial. |

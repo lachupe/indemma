@@ -2,7 +2,7 @@ class_name LinkThread
 extends RefCounted
 
 enum Ask { OPEN, CLOSE, SEND, SYNC, FEED, MUD_CLOSED, HOLD, CALL, FENCE, KEEP_WIRE, CLOCK }
-enum Told { PACKAGE, CLOSED, SYNC, WRITTEN, WIRE, READ }
+enum Told { PACKAGE, CLOSED, SYNC, WRITTEN, WIRE, READ, SENT }
 
 const IDLE_USEC: int = 1000
 
@@ -32,6 +32,7 @@ var _tls: StreamPeerTLS = null
 var _mud_open: bool = false
 var _write_error: Error = OK
 var _reports_faults: bool = false
+var _read_at: int = -1
 var _sync_path: String = ""
 var _sync_number: int = 0
 var _keeps_wire: bool = false
@@ -176,7 +177,8 @@ func _handle(entry: Array) -> void:
 		Ask.SEND:
 			if _core != null and _active:
 				_core.call(&"send_from_frontend", str(entry[1]), str(entry[2]))
-				_write_to_mud()
+				if _write_to_mud() and int(entry[3]) >= 0:
+					_tell([Told.SENT, _generation, int(entry[3]), clock.usec()])
 		Ask.KEEP_WIRE:
 			_keep_wire(bool(entry[1]))
 		Ask.SYNC:
@@ -274,9 +276,10 @@ func _pump() -> void:
 
 func _take_packages() -> void:
 	var made: Array = _core.call(&"take_packages")
+	var at: int = _read_at if _read_at >= 0 else clock.usec()
+	_read_at = -1
 	if made.is_empty():
 		return
-	var at: int = clock.usec()
 	var wall: float = clock.wall()
 	for pair: Array in made:
 		var origin: Dictionary = pair[2] if pair.size() > 2 else {}
@@ -284,12 +287,12 @@ func _take_packages() -> void:
 			origin["t"] = wall
 		_queue([Told.PACKAGE, _generation, str(pair[0]), str(pair[1]), at, origin])
 
-func _write_to_mud() -> void:
+func _write_to_mud() -> bool:
 	if not _mud_open:
-		return
+		return false
 	var out: PackedByteArray = _core.call(&"take_to_mud")
 	if out.is_empty():
-		return
+		return false
 	var peer: StreamPeer = _peer()
 	if peer == null:
 		_tell([Told.WRITTEN, _generation, out])
@@ -297,6 +300,7 @@ func _write_to_mud() -> void:
 		_write_error = peer.put_data(out)
 	if _keeps_wire and _write_error == OK:
 		_note_wire(MumeLink.TO_MUME, _passed.get(MumeLink.TO_MUME, 0), out)
+	return peer != null and _write_error == OK
 
 func _ended(why: String) -> void:
 	if _mud_open:
@@ -403,6 +407,7 @@ func _poll_stream() -> bool:
 	return true
 
 func _feed(bytes: PackedByteArray) -> void:
+	_read_at = clock.usec()
 	var came: float = clock.wall()
 	_core.call(&"feed_from_mud", bytes)
 	if not _keeps_wire:

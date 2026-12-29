@@ -116,6 +116,7 @@ var map: MapCatalogue = null
 ## The one gate every package passes before a reader sees it (receive_package()); its counts are the session's drops.
 var decoder := ProtocolDecoder.new()
 var origin: Dictionary = {}
+var read_at: int = -1
 var _keeps_wire: bool = false
 
 var _dialog_reads: Dictionary = {}
@@ -290,7 +291,7 @@ func receive(frame: String) -> void:
 		receive_package(frame, "")
 
 func receive_package(package: String, body: String) -> void:
-	DelayMeter.note_package_begins()
+	DelayMeter.note_package_begins(read_at, package == Protocol.MMAPPER_MAP_POSITION)
 	var kept: bool = decoder.decode(package, body)
 	package_judged.emit(package, body, "" if kept else decoder.last_drop)
 	if kept:

@@ -113,7 +113,7 @@ func _sync_answered(state: String, number: int) -> void:
 func send(package: String, payload: Variant) -> bool:
 	if _link_thread == null or not _active:
 		return false
-	_link_thread.ask(LinkThread.Ask.SEND, [package, "" if payload == null else JSON.stringify(payload)])
+	_link_thread.ask(LinkThread.Ask.SEND, [package, "" if payload == null else JSON.stringify(payload), DelayMeter.note_leaving()])
 	return true
 
 func keep_wire(on: bool) -> void:
@@ -188,20 +188,18 @@ func _deliver(budget: bool) -> void:
 	var dropped: int = _link_thread.take_dropped()
 	if dropped > 0 and link != null:
 		link.decoder.drop(ProtocolDecoder.DROP_FLOOD, "%d packages over the queue's %d" % [dropped, LinkLimits.QUEUE_CAP], dropped)
-	var arrival_noted: bool = false
 	for told: Array in _link_thread.take(_generation, budget):
 		match int(told[0]):
 			LinkThread.Told.PACKAGE:
 				if not _active or link == null:
 					continue
-				if not arrival_noted:
-					DelayMeter.note_read(int(told[4]))
-					arrival_noted = true
 				if tap.is_valid():
 					tap.call(told[2], told[3])
 				link.origin = told[5]
+				link.read_at = int(told[4])
 				link.receive_package(str(told[2]), str(told[3]))
 				link.origin = {}
+				link.read_at = -1
 			LinkThread.Told.CLOSED:
 				if link != null:
 					link.last_error = str(told[2])
@@ -216,6 +214,8 @@ func _deliver(budget: bool) -> void:
 			LinkThread.Told.WIRE:
 				if _active and link != null:
 					link.wire_passed.emit(str(told[2]), int(told[3]), told[4] as PackedByteArray)
+			LinkThread.Told.SENT:
+				DelayMeter.note_left(int(told[2]), int(told[3]))
 			LinkThread.Told.WRITTEN:
 				written.append_array(told[2] as PackedByteArray)
 	if budget and _active and _link_thread.waiting() > 0:

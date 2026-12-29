@@ -99,7 +99,7 @@ static func percentile(times: Array[float], share: float) -> float:
 static func warns(times: Array[float], play: Dictionary) -> bool:
 	if not times.is_empty() and times[times.size() - 1] > LONG_MS:
 		return true
-	for path: String in ["send_us", "show_us", "text_us"]:
+	for path: String in ["send_us", "show_us", "text_us", "room_us"]:
 		if not play.is_empty() and TypedRead.int_of(play, path) > DelayMeter.LIMIT_USEC:
 			return true
 	return false
@@ -126,8 +126,9 @@ static func ms(usec: int) -> String:
 static func play_tip(sample: Dictionary) -> String:
 	var lines: PackedStringArray = [
 		"Peaks over %.2f s (ms) · — means no sample" % (TypedRead.int_of(sample, "span_us") / 1000000.0),
-		"Input to link %s · Output to draw %s · Poll gap %s" % [ms(TypedRead.int_of(sample, "send_us")), ms(TypedRead.int_of(sample, "show_us")), ms(TypedRead.int_of(sample, "poll_gap_us"))],
-		"Terminal text to draw %s" % ms(TypedRead.int_of(sample, "text_us")),
+		"Button to wire, at most %s · handled in %s" % [ms(TypedRead.int_of(sample, "send_us")), ms(TypedRead.int_of(sample, "handle_us", -1))],
+		"MUME's bytes to screen %s · Poll gap %s" % [ms(TypedRead.int_of(sample, "show_us")), ms(TypedRead.int_of(sample, "poll_gap_us"))],
+		"Text %s · Room %s" % [ms(TypedRead.int_of(sample, "text_us")), ms(TypedRead.int_of(sample, "room_us", -1))],
 		"Main thread %s · Streaming %s / %s budget" % [ms(TypedRead.int_of(sample, "held_us")), ms(TypedRead.int_of(sample, "stream_us")), ms(TypedRead.int_of(sample, "budget_us"))],
 		"%d packages · %d text characters · %d backlogs" % [sample["packages"], sample["output_chars"], sample["backlogs"]]
 	]

@@ -5,13 +5,23 @@ const LIMIT_USEC: int = 33333
 const WINDOW: int = 512
 const SEND: String = "send"
 const SHOW: String = "show"
-const PATHS: PackedStringArray = [SEND, SHOW]
-const SAID: Dictionary[String, String] = {SEND: "input to send", SHOW: "output to screen"}
+const TEXT: String = "text"
+const ROOM: String = "room"
+const PATHS: PackedStringArray = [SEND, SHOW, TEXT, ROOM]
+const SAID: Dictionary[String, String] = {SEND: "button to wire", SHOW: "MUME's bytes to screen", TEXT: "text to screen",
+	ROOM: "room to screen"}
 
 var late: int = 0
 var skipped: int = 0
-var _samples: Dictionary[String, PackedInt64Array] = {SEND: PackedInt64Array(), SHOW: PackedInt64Array()}
-var _next: Dictionary[String, int] = {SEND: 0, SHOW: 0}
+var _samples: Dictionary[String, PackedInt64Array] = {SEND: PackedInt64Array(), SHOW: PackedInt64Array(),
+	TEXT: PackedInt64Array(), ROOM: PackedInt64Array()}
+var _next: Dictionary[String, int] = {SEND: 0, SHOW: 0, TEXT: 0, ROOM: 0}
+var _peaks: Dictionary[String, int] = {SEND: -1, SHOW: -1, TEXT: -1, ROOM: -1}
+var _looked_at: int = -1
+var _pressed_at: int = -1
+var _leaving: bool = false
+var _package_at: int = -1
+var _handle_peak: int = -1
 var _input_at: int = -1
 var _input_frame: int = -1
 var _arrived_at: int = -1
@@ -22,13 +32,11 @@ var gap_worst_usec: int = 0
 var activity_at: int = -1000000
 var poll_packages: int = 0
 var backed_up: bool = false
-var _send_peak: int = -1
-var _show_peak: int = -1
 var _gap_peak: int = -1
 var _packages: int = 0
 var _output_chars: int = 0
 var _text_at: int = -1
-var _text_peak: int = -1
+var _room_at: int = -1
 var _backlogs: int = 0
 var _unmatched: int = 0
 
@@ -41,20 +49,24 @@ static func note_sent() -> void:
 	if meter != null:
 		meter.sent(Time.get_ticks_usec(), Engine.get_process_frames())
 
-static func note_read(at_usec: int) -> void:
+static func note_leaving() -> int:
+	var meter: DelayMeter = of_frame()
+	return meter.leaving(Engine.get_process_frames()) if meter != null else -1
+
+static func note_left(pressed_usec: int, wrote_usec: int) -> void:
 	var meter: DelayMeter = of_frame()
 	if meter != null:
-		meter.arrived(at_usec)
+		meter.add(SEND, wrote_usec - pressed_usec)
 
 static func note_drain() -> void:
 	var meter: DelayMeter = of_frame()
 	if meter != null:
 		meter.drained(Time.get_ticks_usec())
 
-static func note_package_begins() -> void:
+static func note_package_begins(read_usec: int, room: bool) -> void:
 	var meter: DelayMeter = of_frame()
 	if meter != null:
-		meter.arrived(Time.get_ticks_usec())
+		meter.arrived(read_usec if read_usec >= 0 else Time.get_ticks_usec(), room)
 		meter.delivering(true)
 
 static func note_package_ends() -> void:
@@ -67,10 +79,21 @@ static func note_backlog() -> void:
 	if meter != null:
 		meter.waits()
 
+func looked(now_usec: int) -> void:
+	_looked_at = now_usec
+
 func input(now_usec: int, frame: int) -> void:
 	activity_at = now_usec
 	_input_at = now_usec
 	_input_frame = frame
+	_pressed_at = _looked_at if _looked_at >= 0 else now_usec
+	_leaving = false
+
+func leaving(frame: int) -> int:
+	if _input_at < 0 or _delivering > 0 or frame - _input_frame > 1:
+		return -1
+	_leaving = true
+	return _pressed_at
 
 func sent(now_usec: int, frame: int) -> void:
 	activity_at = now_usec
@@ -79,15 +102,20 @@ func sent(now_usec: int, frame: int) -> void:
 	var frames_apart: int = frame - _input_frame
 	if frames_apart == 0 or frames_apart == 1:
 		late += frames_apart
-		add(SEND, now_usec - _input_at)
+		_handle_peak = maxi(_handle_peak, now_usec - _input_at)
+		if not _leaving:
+			add(SEND, now_usec - _pressed_at)
 	elif frames_apart > 1:
 		skipped += 1
 		_unmatched += 1
 	_input_at = -1
 
-func arrived(now_usec: int) -> void:
+func arrived(read_usec: int, room: bool = false) -> void:
+	_package_at = read_usec
 	if _arrived_at < 0:
-		_arrived_at = now_usec
+		_arrived_at = read_usec
+	if room and _room_at < 0:
+		_room_at = read_usec
 
 func terminal_output(text: String, _source: String, _go_ahead: bool) -> void:
 	received_text(text.length(), Time.get_ticks_usec())
@@ -97,7 +125,7 @@ func received_text(length: int, now_usec: int) -> void:
 	if length > 0:
 		activity_at = now_usec
 	if length > 0 and _text_at < 0:
-		_text_at = now_usec
+		_text_at = _package_at if _delivering > 0 else now_usec
 
 func delivering(on: bool) -> void:
 	if on:
@@ -120,8 +148,11 @@ func waits() -> void:
 
 func drawn(now_usec: int) -> void:
 	if _text_at >= 0:
-		_text_peak = maxi(_text_peak, now_usec - _text_at)
+		add(TEXT, now_usec - _text_at)
 		_text_at = -1
+	if _room_at >= 0:
+		add(ROOM, now_usec - _room_at)
+		_room_at = -1
 	if _arrived_at < 0:
 		return
 	if now_usec - _arrived_at > LIMIT_USEC:
@@ -133,14 +164,12 @@ func drawn(now_usec: int) -> void:
 
 func unseen() -> void:
 	_text_at = -1
+	_room_at = -1
 	_arrived_at = -1
 	_backlog = false
 
 func add(path: String, usec: int) -> void:
-	if path == SEND:
-		_send_peak = maxi(_send_peak, usec)
-	else:
-		_show_peak = maxi(_show_peak, usec)
+	_peaks[path] = maxi(_peaks[path], usec)
 	var samples: PackedInt64Array = _samples[path]
 	if samples.size() < WINDOW:
 		samples.append(usec)
@@ -154,12 +183,13 @@ func count(path: String) -> int:
 
 func take_recent() -> Dictionary:
 	var sample: Dictionary = {
-		"send_us": _send_peak, "show_us": _show_peak, "text_us": _text_peak, "poll_gap_us": _gap_peak,
+		"send_us": _peaks[SEND], "show_us": _peaks[SHOW], "text_us": _peaks[TEXT], "room_us": _peaks[ROOM],
+		"handle_us": _handle_peak, "poll_gap_us": _gap_peak,
 		"packages": _packages, "output_chars": _output_chars, "backlogs": _backlogs, "unmatched": _unmatched
 	}
-	_send_peak = -1
-	_show_peak = -1
-	_text_peak = -1
+	for path: String in PATHS:
+		_peaks[path] = -1
+	_handle_peak = -1
 	_gap_peak = -1
 	_packages = 0
 	_output_chars = 0
@@ -173,6 +203,7 @@ func clear() -> void:
 	poll_packages = 0
 	backed_up = false
 	_drained_at = -1
+	_looked_at = -1
 	for path: String in PATHS:
 		_samples[path] = PackedInt64Array()
 		_next[path] = 0

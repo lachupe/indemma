@@ -143,6 +143,7 @@ func unwatch() -> void:
 
 func _on_process_frame() -> void:
 	roll()
+	delays.looked(Time.get_ticks_usec())
 	mark_flush_begin.call_deferred()
 	if not RenderingServer.render_loop_enabled:
 		delays.unseen()
