@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Evidence
 
 props_smoke is red on main 53af619a02 and on 73a015a387 (FIX.2182, the dwarven pier rule): shackles of 118890 hang at -0.48 and -0.59 off the rock. On its parent 08830d8261 these two pass, but the lamp of 784 (Glittering Caves) fails at -0.31. So the seat of hung things in shell caves shifts with the slot order; look at HungOnRock and the slot chosen, not at the piers (the cave has none). Runs: storage/rented/results/probe-hk-props-*.
+
+## Validation
+
+props_smoke checks the seat of shackles in 118890 and the lamp of 784 within the existing wall clearances.
