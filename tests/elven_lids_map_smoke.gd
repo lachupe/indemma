@@ -238,6 +238,32 @@ func landing_tracery(view: MapRoomView, opening: Rect2, slab: AABB, rise: float,
 			check(false, "Carving crosses the stair or the cut through the landing at " + view.id)
 			break
 
+func bank_bay(laid: BakedMapLoad.Loaded, index: BuildingIndex, upper: String) -> void:
+	var map_data := laid.catalogue
+	var layout := map_data.layout
+	var frame := layout.frame_of(upper)
+	var centre := layout.rect_of(upper).get_center()
+	var floor_y := SpaceRead.floor_in_frame(layout, upper, frame)
+	var land := FrameLandFile.of(map_data)
+	var view := MapRoomView.new()
+	view.begin_build(map_data, laid.overlay, upper, index)
+	RoomPlinths.build_terrace(view, map_data, laid.overlay)
+	check(view.find_children("Terrace", "MeshInstance3D", true, false).size() == 1, "The gallery has one uninterrupted slab at " + upper)
+	check(view.find_child("GalleryTracery", true, false) != null, "Arches join the supports under " + upper)
+	var columns := view.find_children("GalleryColumn*", "Node3D", true, false)
+	check(columns.size() == 4, "All four corners meet the bank at " + upper)
+	columns.append_array(view.find_children("GalleryPier*", "Node3D", true, false))
+	var dims := layout.dims_of(upper)
+	check(columns.size() == (6 if dims.x > 1.0 or dims.y > 1.0 else 4), "Long gallery spans have intermediate supports at " + upper)
+	for column: Node in columns:
+		var post := column as Node3D
+		var foot := centre + Vector2(post.position.x, -post.position.z) / Grid.SIZE
+		var rise := floor_y - land.bed_at(frame, foot)
+		var bounds := post.transform * MapProps.extent_of(post)
+		check(absf(bounds.position.y + rise) < 0.01 and absf(bounds.end.y + RoomPlinths.BANK_SLAB_DEPTH) < 0.01, "The support joins the bank to the slab under " + upper)
+	view.end_build()
+	view.free()
+
 func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var map_data := laid.catalogue
 	var layout := map_data.layout
@@ -245,6 +271,8 @@ func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> voi
 	var covered := 0
 	for frame: String in places:
 		var gallery := TypedRead.dict(TypedRead.dict(places, frame), "gallery")
+		for bay_key: String in TypedRead.arr(gallery, "bank_bays"):
+			bank_bay(laid, index, map_data.room_of_key(bay_key))
 		for key: String in TypedRead.arr(gallery, "courts"):
 			var court := map_data.room_of_key(key)
 			var posts := 0
