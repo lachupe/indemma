@@ -235,8 +235,8 @@ func abutment_opening_rule() -> void:
 			var lit_out: bool = normals != null and not (normals as PackedVector3Array).is_empty()
 			if lit_out:
 				for normal: Vector3 in normals as PackedVector3Array:
-					lit_out = lit_out and normal.dot(Vector3.FORWARD) > 0.99
-			check(lit_out, "The passage is lit as the face it stands on: its normals look out of the opening (FIX.2346): %s" % [normals])
+					lit_out = lit_out and normal.dot(Vector3.UP) > 0.99
+			check(lit_out, "The passage is lit from above as its floor, alike whichever way the opening faces (FIX.2346): %s" % [normals])
 			var far_end: Variant = drawn.get_shader_parameter("far_end")
 			check(far_end != null and float(far_end) > 0.0, "The passage's far end keeps some of the rock's colour, never pure black in shade (FIX.2346): %s" % [far_end])
 	check(icon.has_meta(CaveMouth.WATER) and icon.has_meta(CaveMouth.KNOB) and labelled(icon, BankMouth.LEDGE).is_empty() \

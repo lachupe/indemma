@@ -545,7 +545,7 @@ static func abutment_size(catalogue: MapCatalogue, room: String, direction: Stri
 
 static func build_abutment_opening(icon: PortalIcon, depth: float, opening: Vector2 = ABUT_OPENING) -> void:
 	var fan: ArrayMesh = OpeningDark.arch_fan(Vector3(0.0, -ABUT_SILL_UNDER, ABUT_RECESS - ABUT_OFF), Vector3.FORWARD, opening.x * 0.5,
-		opening.y + ABUT_SILL_UNDER, true)
+		opening.y + ABUT_SILL_UNDER, Vector3.UP)
 	var gate := Vector4(opening.x * 0.5 * (1.0 + OpeningDark.WANDER * 0.5), opening.y * (1.0 + OpeningDark.WANDER * 0.5) + ABUT_SILL_UNDER,
 		-ABUT_SILL_UNDER, ABUT_OFF - ABUT_RECESS)
 	var dark: MeshInstance3D = icon.add_piece(fan, Transform3D(), OpeningDark.passage(Vector3.BACK, gate, OpeningDark.ROCK, OpeningDark.ROCK,

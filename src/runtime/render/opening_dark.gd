@@ -74,7 +74,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	return [{"piece": fanned}, {"piece": floor_quad}, {"piece": box},
 		{"material": Palette.faded(fan()), "on": [OpeningDarkShader.resource_path]}]
 
-static func arch_fan(base: Vector3, out: Vector3, half: float, high: float, faced: bool = false) -> ArrayMesh:
+static func arch_fan(base: Vector3, out: Vector3, half: float, high: float, lit_from: Vector3 = Vector3.ZERO) -> ArrayMesh:
 	var along := Vector3(-out.z, 0.0, out.x)
 	var shoulder: float = high * 0.55
 	var points := PackedVector3Array([base, base + along * half])
@@ -95,10 +95,10 @@ static func arch_fan(base: Vector3, out: Vector3, half: float, high: float, face
 		rim.append(Color.BLACK if k == 0 else Color.WHITE)
 	arrays[Mesh.ARRAY_COLOR] = rim
 	arrays[Mesh.ARRAY_INDEX] = indices
-	if faced:
+	if lit_from != Vector3.ZERO:
 		var normals := PackedVector3Array()
 		normals.resize(points.size())
-		normals.fill(out)
+		normals.fill(lit_from)
 		arrays[Mesh.ARRAY_NORMAL] = normals
 	var mesh := ArrayMesh.new()
 	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
