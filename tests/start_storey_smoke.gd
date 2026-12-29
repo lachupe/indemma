@@ -65,7 +65,7 @@ func foundation_rooms() -> Array[String]:
 	for key: String in clusters:
 		var cluster := app.window.buildings.building(key)
 		if TypedRead.flag(TypedRead.dict(TypedRead.dict(cluster, "roof"), "house"), "masonry_foundation"):
-			var inside: Array = TypedRead.arr(cluster, "rooms")
+			var inside := TypedRead.arr(cluster, "rooms")
 			if inside.size() == 1 and app.catalogue.placed(str(inside[0])) and app.catalogue.layout.frame_of(str(inside[0])) == MapLayout.WORLD:
 				rooms.append(str(inside[0]))
 	print("Houses of one room with a masonry foundation: %d" % rooms.size())
