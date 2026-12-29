@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1676"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "f82ae37794a027fbb169912504342b7a"
 requested_at: "2026-12-28T23:59:23Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+closed: "2026-12-29"
+superseded_by: "FIX.2248"
 ---
 
 # MAPEDIT.1676 — We need better kit for towers? This is just some hanging floors, there is no building around
@@ -131,3 +133,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1676.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-29 by FIX.2248
+
+Towers drawn as hanging floors is that ticket's subject; the room is named in it
