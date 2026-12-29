@@ -1,0 +1,128 @@
+---
+id: "MAPEDIT.1768"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "88f0850d72911bcd71820bcb38d3895d"
+requested_at: "2026-12-29T19:40:14Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1768 — Where is the gate?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "120219",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "120219"
+  },
+  "created_at": "2026-12-29T19:40:14Z",
+  "description": "Where is the gate?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 124258,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 92.2,
+      "looking_down_degrees": -8.8,
+      "position": [
+        3536,
+        1.55,
+        1264
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "88f0850d72911bcd71820bcb38d3895d",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          247,
+          -114
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          247,
+          -114,
+          0
+        ]
+      },
+      "key": "mume:4543235",
+      "map_id": "120219",
+      "mmapper_cell": [
+        247,
+        -114,
+        0
+      ],
+      "name": "East Gate of Bree"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T19:40:20.444Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands at the eastern-facing side of the room, heading about 92° (east), tilted down about 9°, at a height of about 1.5. The player (Idwar) is in the viewed room, East Gate of Bree (map id 120219), which is the current room.
+
+**What is drawn:**
+- **Ahead (east):** A large grey stone wall with a central round-topped archway. Through the arch is a dark night sky and a dim, dark ground area.
+- **Ground:** Dark, worn paving in the foreground, with a faint circular pattern near the bottom centre.
+- **Figures:** Several guards in red-brown tabards and helmets stand in the foreground, left and right. A bearded man in a brown cloak stands centre, likely the player's avatar. Further back, figures are placed within the arch.
+- **Labels in the 3D view:** "Gatekeeper of Bree" (left of centre), "Guard of Bree" (two, centre), and "Bree guard" (three, left and right).
+- **Other:** A small minimap in the top right shows nearby rooms, including Guard Tower and Lodging Foyer. The room text lists exits north, east (in brackets, meaning closed), south and west.
+
+**What looks wrong against the request:** The request asks where the gate is. The archway is visible, but no gate leaf or door panel is drawn in the opening; it shows only night sky. The chat says "The gate seems to be closed" and the exit "east" is bracketed, so a closed gate should be drawn in the arch. This is a guess from the picture.
+
+**Also seen:** Figure labels float in mid-air over the wall and archway, and the foreground guards overlap the camera's view of the ground.
+
+**Likely pieces:** The room East Gate of Bree (map id 120219), with the east exit and its gate door, is the most likely target. Confidence is high for the room and moderate for the missing gate door.
+
+_Read at intake on 2026-12-29 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1768.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
