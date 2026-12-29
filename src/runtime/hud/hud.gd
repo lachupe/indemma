@@ -31,7 +31,6 @@ static func hero_bars(height: float) -> float:
 	return roundf(UnitFrame.portrait_for(height) * UnitFrame.HERO_BARS)
 var frame_bottom: float = 0.0
 const READER_SHARE: float = 0.48
-const READER_ROOM_SHARE: float = 0.4
 const END_SHARE: float = 0.01
 const DOCK_GAP: float = 6.0
 const NOTICE_SECONDS: float = 6.0
@@ -1521,7 +1520,7 @@ func room_kept_height() -> float:
 	if console == null or not console.expanded:
 		return least
 	var wanted: float = info.wanted_height() if info.autoresize else screen.y * room_height_share
-	return maxf(least, minf(wanted, screen.y * READER_ROOM_SHARE))
+	return maxf(least, minf(wanted, screen.y * (1.0 - DOCK_HEIGHT) - frame_bottom - EDGE_PAD * 2.0))
 
 func drag_to(y: float) -> void:
 	if screen.y <= 0.0:
