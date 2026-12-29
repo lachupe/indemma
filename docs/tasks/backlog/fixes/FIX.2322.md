@@ -22,14 +22,12 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Windows opened on top of each other now step aside so each title stays visible.
+- A tall window opened over another no longer covers the action bar.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`window_place_popup_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.
 
 ## Decisions and evidence
 

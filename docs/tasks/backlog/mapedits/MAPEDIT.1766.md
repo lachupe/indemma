@@ -94,7 +94,7 @@ track: "Hardening"
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- A resting character now sits cross-legged on the ground.
 
 ## Processing and acceptance
 
@@ -103,3 +103,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Validation
+
+`animation_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.

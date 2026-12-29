@@ -114,7 +114,9 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- In Slots & Quick you can edit what a slot runs, choose its icon and set its key.
+- The key of an action bar slot can be set in Slots & Quick.
+- Setting a slot's key no longer removes the slot's other keys.
 
 ## Processing and acceptance
 
@@ -127,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1658.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+`client_settings_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.

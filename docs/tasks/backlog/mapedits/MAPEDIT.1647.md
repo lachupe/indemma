@@ -118,7 +118,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The character sheet shows which of the seven ages you are in and how far into it.
 
 ## Processing and acceptance
 
@@ -131,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1647.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+`character_sheet_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.

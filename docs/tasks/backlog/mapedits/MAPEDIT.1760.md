@@ -115,7 +115,8 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Looking at your score no longer plays the hurt sound.
+- In a fight your hit points show MUME's word instead of an outdated figure once a hit has landed that MUME gave no new count for.
 
 ## Processing and acceptance
 
@@ -128,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1760.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+`fight_sounds_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.

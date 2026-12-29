@@ -119,7 +119,8 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Your mana and moves bars now show their numbers.
+- The frame under your portrait stays compact while showing mana and moves.
 
 ## Processing and acceptance
 
@@ -132,3 +133,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1657.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+`hud_top_band_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.

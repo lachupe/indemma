@@ -117,7 +117,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Searching in a room with a sign no longer opens the Room Reader.
 
 ## Processing and acceptance
 
@@ -130,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1654.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+`wave4_text_core_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.

@@ -119,7 +119,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- What a sign says now appears on a small card next to the sign.
 
 ## Processing and acceptance
 
@@ -132,3 +132,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1649.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+`thing_card_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.

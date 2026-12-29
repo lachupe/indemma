@@ -120,7 +120,8 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- News and sign readings no longer fill the Log once their window shows them.
+- With several signs in a room, a sign's words now stay on the sign whose card is open.
 
 ## Processing and acceptance
 
@@ -133,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1752.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+`thing_card_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.

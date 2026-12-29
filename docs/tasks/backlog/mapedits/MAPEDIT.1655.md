@@ -111,7 +111,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Searching in a room with a sign no longer opens the Room Reader.
 
 ## Processing and acceptance
 
@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Superseded 2026-12-29 by MAPEDIT.1654
 
 The same event reported twice: Alt+1 is bound to search quick, which opened the Room Reader
+
+## Validation
+
+`wave4_text_core_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.

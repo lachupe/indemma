@@ -116,7 +116,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The frame rate and ping cards now show just the figures.
 
 ## Processing and acceptance
 
@@ -133,3 +133,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Superseded 2026-12-29 by MAPEDIT.1670
 
 The same ping dialog
+
+## Validation
+
+`link_quality_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.

@@ -114,7 +114,9 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- In Slots & Quick you can edit what a slot runs, choose its icon and set its key.
+- Buttons past the twelve action cells stay on the same line when there is room.
+- A wide Log no longer pushes the last action button onto a second line.
 
 ## Processing and acceptance
 
@@ -127,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1646.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Validation
+
+`bottom_bars_smoke` holds the new check; the joined client branch fix/reports-all-1229 carries the change.
