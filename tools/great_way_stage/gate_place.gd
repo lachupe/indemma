@@ -17,11 +17,9 @@ const RUNES: Array[Array] = [
 	[Vector2(0.0, 0.32), Vector2(0.2, 0.5), Vector2(0.0, 0.32), Vector2(-0.2, 0.5)]]
 
 
-static var _looks: Dictionary[String, Material] = {}
-static var _figure: _Carving.Figure
-
-
 class Work extends RefCounted:
+	static var _looks: Dictionary[String, Material] = {}
+	static var _figure: _Carving.Figure
 	var built := _Place.Built.new()
 	var data: Dictionary
 	var stair: Dictionary
