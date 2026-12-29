@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
 implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
-stage: "in-progress"
-branch: "mapedit/tharbad-streets-29"
-worktree: "mume3d-tharbad-streets-29"
-assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-streets-29", "branch": "mapedit/tharbad-streets-29", "started": "2026-12-29T11:31:32Z"}
+stage: "handed-over"
+branch: "mapedit/tharbad-inn-29"
+worktree: "mume3d-tharbad-inn-29"
+stage_note: "Combined Tharbad branch. Verify after bake per <storage>/topics/tharbad-29/postbake.md. PK retreats around Snake and Shadows, concealed doors, north fronts and room_materials_smoke."
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-inn-29", "branch": "mapedit/tharbad-inn-29", "started": "2026-12-29T11:47:55Z"}
 ---
 
 # MAPEDIT.1633 — Tharbad — Give side streets varied widths while keeping combat routes open
