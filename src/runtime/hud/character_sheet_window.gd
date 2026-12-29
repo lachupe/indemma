@@ -67,7 +67,60 @@ class Dot extends Control:
 			return
 		draw_circle(centre, 4.0, colour, true, -1.0, true)
 
+class AgeGauge extends HBoxContainer:
+	const BAR: Vector2 = Vector2(6, 8)
+	const SEAM: float = 2.0
+	var words := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+	var bars := Control.new()
+	var stage: int = 0
+	var share: float = 0.0
+
+	func _init() -> void:
+		name = "AgeGauge"
+		visible = false
+		add_theme_constant_override("separation", HudStyle.GAP_ROW)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		add_child(words)
+		var count: int = CharSheet.AGE_STARTS.size()
+		bars.custom_minimum_size = Vector2(count * BAR.x + (count - 1) * SEAM, BAR.y)
+		bars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bars.draw.connect(draw_bars)
+		add_child(bars)
+		HudStyle.on_theme(self, bars.queue_redraw)
+
+	func show_age(age: Dictionary, people: String) -> void:
+		visible = not age.is_empty()
+		if age.is_empty():
+			return
+		stage = int(age["stage"])
+		share = float(age["share"])
+		var ancient: bool = stage > CharSheet.AGE_STARTS.size()
+		words.text = "ancient" if ancient else "%s age" % ordinal(stage)
+		tooltip_text = ("Ancient: past %d years for %s." % [int(age["from"]), people] if ancient
+			else "%s of %d ages for %s: %d to %d years, %d%% through it." % [ordinal(stage), CharSheet.AGE_STARTS.size(),
+				people, int(age["from"]), int(age["to"]), int(share * 100.0)])
+		bars.queue_redraw()
+
+	func draw_bars() -> void:
+		var full: Color = HudStyle.ink(self, &"accent")
+		var empty: Color = HudStyle.ink(self, &"text_dim")
+		empty.a = 0.3
+		for index: int in range(CharSheet.AGE_STARTS.size()):
+			var at := Vector2(index * (BAR.x + SEAM), 0.0)
+			bars.draw_rect(Rect2(at, BAR), empty)
+			var filled: float = 1.0 if index < stage - 1 else (share if index == stage - 1 else 0.0)
+			if filled > 0.0:
+				bars.draw_rect(Rect2(at + Vector2(0.0, BAR.y * (1.0 - filled)), Vector2(BAR.x, BAR.y * filled)), full)
+
+	static func ordinal(number: int) -> String:
+		var endings: Array[String] = ["st", "nd", "rd"]
+		return "%d%s" % [number, endings[number - 1] if number <= endings.size() else "th"]
+
 var head: HBoxContainer
+var age_gauge := AgeGauge.new()
 var close_button := Button.new()
 var window_title := HudStyle.text("Character", HudStyle.WINDOW_SIZE, &"title")
 var refresh_button := Button.new()
@@ -212,6 +265,7 @@ func build_lead() -> Control:
 	renown_label.custom_minimum_size.x = 120.0
 	renown_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	renown_row.add_child(renown_label)
+	renown_row.add_child(age_gauge)
 	block.add_child(identity)
 	bodies["who"] = identity
 	var top_right := HBoxContainer.new()
@@ -813,6 +867,8 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	bio_line.text = " · ".join(bio_parts)
 	bio_line.visible = not bio_line.text.is_empty()
 	show_portrait(profile, race)
+	age_gauge.show_age(CharSheet.age_stage(about.get("age"), race, subrace),
+		race + ((" (%s)" % subrace) if not subrace.is_empty() else ""))
 
 	var pool_lines: PackedStringArray = []
 	var any_pool: bool = false

@@ -390,6 +390,10 @@ func run() -> void:
 	check(not window.abilities_details.visible and not (window.cells["dex:unaffected"] as Control).visible,
 		"toggling details again collapses comparison rows")
 	check(link.sent.size() == typed_before and quiet_asked(quiet_before).is_empty(), "and closing them asks nothing")
+	check(int(CharSheet.age_stage({"years": 36}, "Dwarf", "")["stage"]) == 1, "a Dwarf of 36 is in his 1st age")
+	check(int(CharSheet.age_stage({"years": 196}, "Man", "Dúnadan")["stage"]) == 8, "a Dúnadan of 196 is ancient")
+	check(int(CharSheet.age_stage({"years": 41}, "Man", "Eriadorian")["stage"]) == 4, "a Man of 41 is in the 4th age")
+	check(CharSheet.age_stage({"years": 41}, "Elf", "").is_empty(), "an elf of unknown kindred has no age shown")
 	check(window.part_text("burden") == "—", "the burden is a dash before info")
 	for part: String in ["fight", "abilities", "progress", "purse", "skills", "effects", "wounds", "burden", "who", "pools"]:
 		check(window.dot_state(part) == "never", "%s's dot is hollow before anything came" % part)
@@ -596,6 +600,13 @@ func run() -> void:
 		await settle()
 	else:
 		check(false, "the first-person view could not be entered")
+
+	link.receive('MMapper.Char.Score {"reply":"info","age":{"years":56,"months":0,"days":0}}')
+	feature.open()
+	check(window.age_gauge.visible and window.age_gauge.words.text == "2nd age" and is_equal_approx(window.age_gauge.share, 0.5),
+		"the sheet draws the age of a Dwarf of 56: %s %s" % [window.age_gauge.words.text, window.age_gauge.share])
+	feature.close()
+	answer_quiet()
 
 	# -- The link goes: nothing known is claimed --
 	app.char_sheet.clear()
