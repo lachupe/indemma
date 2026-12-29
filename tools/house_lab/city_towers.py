@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from functools import partial
 from itertools import pairwise
 
 import numpy as np
@@ -20,6 +21,7 @@ SLIT_AT, SLIT = 7.4, (0.17, 7.4, 9.3)
 PATCH = (5.95, 4.75, 8.85, 6.9)
 SLOT = (0.26, 10.3, 11.95)
 LEDGES = (0.64, 6.24, 11.72, 12.12)
+CUT, COPING, SIDE_FACES = 10.55, 0.2, 1.5
 
 
 def weathered(at, tone, slot):
@@ -119,7 +121,7 @@ def arch_y(x, radius):
     return SPRING + math.sqrt(max(0.0, radius * radius - x * x))
 
 
-def gate_front(made, index):
+def gate_front(made, index, top_at=WALL_TOP):
     put, half = side_of(index, plan_at)
     rng, outer = made.rng, RADIUS + RING
     slit, sill, head = SLIT
@@ -128,7 +130,7 @@ def gate_front(made, index):
             made.panel(put, *((u0, v0, u1, v1) if way > 0 else (-u1, v0, -u0, v1)))
         lean = lambda v: half(v) - half(WALL_TOP)
         top = half(WALL_TOP)
-        rows = [FOOT_TOP, 4.4, sill, head, WALL_TOP]
+        rows = [FOOT_TOP, 4.4, sill, head, top_at]
         for v0, v1 in pairwise(rows):
             u0 = max(PIER if v1 <= IMPOST[1] else 0.0, outer)
             if v0 == sill:
@@ -141,7 +143,7 @@ def gate_front(made, index):
             made.face([put(u, v, 0.0) for u, v in ring], ring)
         spots = [outer * math.cos(math.pi / 2 * k / 10) for k in range(11)]
         for a, b in pairwise(spots):
-            ring = [(b, arch_y(b, outer - 0.05)), (a, arch_y(a, outer - 0.05)), (a, WALL_TOP), (b, WALL_TOP)]
+            ring = [(b, arch_y(b, outer - 0.05)), (a, arch_y(a, outer - 0.05)), (a, top_at), (b, top_at)]
             ring = ring if way > 0 else [(-u, v) for u, v in ring][::-1]
             made.face([put(u, v, 0.0) for u, v in ring], ring)
         at = SLIT_AT * way
@@ -156,15 +158,17 @@ def gate_front(made, index):
         for low, high in pairwise((1.9, 3.15, 4.3, IMPOST[0])):
             block(made, put, *sorted_box(way * (JAMB - 0.05), low + 0.005, way * PIER, high - 0.005), -0.3, 0.3, bevel=0.03)
         block(made, put, *sorted_box(way * (JAMB - 0.12), IMPOST[0], way * (PIER + 0.15), IMPOST[1]), -0.3, 0.42, bevel=0.05)
-        near, far, low, high = LEDGES
-        reach = HALF_DEEP - plan_at(high)[1]
-        for a, b in pairwise((near, (near + far) / 2 + 0.2, far)):
-            block(made, put, *sorted_box(way * a, low, way * b, high), -0.05, reach, bevel=0.04)
-        for at_corbel, wide in ((4.24, 0.98), (1.12, 0.5)):
-            tone, seed, foot = tone_of(rng), rng.uniform(0, 8), 10.05 if wide > 0.6 else 10.75
-            u0, u1 = sorted((way * (at_corbel - wide / 2), way * (at_corbel + wide / 2)))
-            deep = 0.28 if wide > 0.6 else 0.2
-            made.hexa([put(u0, foot, deep), put(u1, foot, deep), put(u1, foot, -0.05), put(u0, foot, -0.05), put(u0, low, reach - 0.3), put(u1, low, reach - 0.3), put(u1, low, -0.05), put(u0, low, -0.05)], tone, BASE, seed, 0.04, skip=("top",))
+        if top_at == WALL_TOP:
+            near, far, low, high = LEDGES
+            reach = HALF_DEEP - plan_at(high)[1]
+            for a, b in pairwise((near, (near + far) / 2 + 0.2, far)):
+                block(made, put, *sorted_box(way * a, low, way * b, high), -0.05, reach, bevel=0.04)
+            for at_corbel, wide in ((4.24, 0.98), (1.12, 0.5)):
+                tone, seed, foot = tone_of(rng), rng.uniform(0, 8), 10.05 if wide > 0.6 else 10.75
+                u0, u1 = sorted((way * (at_corbel - wide / 2), way * (at_corbel + wide / 2)))
+                deep = 0.28 if wide > 0.6 else 0.2
+                made.hexa([put(u0, foot, deep), put(u1, foot, deep), put(u1, foot, -0.05), put(u0, foot, -0.05),
+                           put(u0, low, reach - 0.3), put(u1, low, reach - 0.3), put(u1, low, -0.05), put(u0, low, -0.05)], tone, BASE, seed, 0.04, skip=("top",))
     count = 15
     for k in range(count):
         a, b = math.pi * (1 - k / count), math.pi * (1 - (k + 1) / count)
@@ -174,15 +178,20 @@ def gate_front(made, index):
         heart = np.mean(ring, axis=0)
         made.quad([put(u, v, 0.06) for u, v in ring], MORTAR, BASE, 0.0)
         made.stone([tuple(heart + (np.array(p) - heart) * 0.988) for p in ring], put, tone_of(rng, 0.88, 0.06), rng.uniform(0, 8), bevel=0.045, proud=0.2 + (0.08 if key else rng.uniform(0.0, 0.03)), rough=0.008)
+    if top_at == WALL_TOP:
+        slot_window(made, put)
+    footing(made, index, ((-half(FOOT_TOP), -PIER - 0.15), (PIER + 0.15, half(FOOT_TOP))))
+
+
+def slot_window(made, put):
     wide, low, high = SLOT
     recess(made, lambda u, v, d: put(u, v, d + 0.012), wide, low, high, 0.7)
     for hand in (-1, 1):
         block(made, put, *sorted_box(hand * wide, low, hand * (wide + 0.3), high), -0.05, 0.12)
     for u in (-0.11, 0.11):
-        block(made, put, u - 0.035, low + 0.05, u + 0.035, high, -0.42, -0.35, OUTER, tone=iron_tone(rng), bevel=0.008)
+        block(made, put, u - 0.035, low + 0.05, u + 0.035, high, -0.42, -0.35, OUTER, tone=iron_tone(made.rng), bevel=0.008)
     for v in (10.7, 11.15, 11.6):
-        block(made, put, -wide, v, wide, v + 0.07, -0.35, -0.31, OUTER, tone=iron_tone(rng), bevel=0.008)
-    footing(made, index, ((-half(FOOT_TOP), -PIER - 0.15), (PIER + 0.15, half(FOOT_TOP))))
+        block(made, put, -wide, v, wide, v + 0.07, -0.35, -0.31, OUTER, tone=iron_tone(made.rng), bevel=0.008)
 
 
 def repair(made, put, way):
@@ -233,32 +242,61 @@ def breastwork(made, index):
         block(made, put, at - wide, BREAST_TOP - 0.1, at + wide, MERLON_TOP - made.rng.uniform(0.0, 0.05), -0.93 if index % 2 else -0.8, -0.02, bevel=0.075, skip=("under",))
 
 
-def passage(made):
-    deep = lambda y: plan_at(y)[1] + 0.05
+def deep(y):
+    return plan_at(y)[1] + 0.05
+
+
+def inner_end(y):
+    return plan_at(y)[1] - SIDE_FACES
+
+
+def turned_to(made, ring, spots, way, tone=STONE, soil=0.0):
+    if ring_faces(ring, way) < 0:
+        ring, spots = ring[::-1], spots[::-1]
+    made.face(ring, spots, tone, soil)
+
+
+def jambs(made, near, far, lifts, x=JAMB):
     for way in (-1, 1):
-        for low, high in pairwise((0.0, 2.7, SPRING)):
-            z0, z1 = deep(low), deep(high)
-            ring = [(way * JAMB, low, -z0), (way * JAMB, low, z0), (way * JAMB, high, z1), (way * JAMB, high, -z1)]
-            ring = ring if ring_faces(ring, (-way, 0, 0)) > 0 else ring[::-1]
-            made.face(ring, [(p[2], p[1]) for p in ring])
-    count = 20
-    turns = [math.pi * k / count for k in range(count + 1)]
-    made.quad([(-RADIUS, SPRING, deep(SPRING)), (-JAMB, SPRING, deep(SPRING)), (-JAMB, SPRING, -deep(SPRING)), (-RADIUS, SPRING, -deep(SPRING))], STONE, BASE, 0.0)
-    made.quad([(JAMB, SPRING, deep(SPRING)), (RADIUS, SPRING, deep(SPRING)), (RADIUS, SPRING, -deep(SPRING)), (JAMB, SPRING, -deep(SPRING))], STONE, BASE, 0.0)
-    for a, b in pairwise(turns):
+        for low, high in pairwise(lifts):
+            ring = [(way * x, low, near(low)), (way * x, low, far(low)), (way * x, high, far(high)), (way * x, high, near(high))]
+            turned_to(made, ring, [(p[2], p[1]) for p in ring], (-way, 0, 0))
+
+
+def ledges(made, near, far):
+    made.quad([(-RADIUS, SPRING, far(SPRING)), (-JAMB, SPRING, far(SPRING)), (-JAMB, SPRING, near(SPRING)), (-RADIUS, SPRING, near(SPRING))], STONE, BASE, 0.0)
+    made.quad([(JAMB, SPRING, far(SPRING)), (RADIUS, SPRING, far(SPRING)), (RADIUS, SPRING, near(SPRING)), (JAMB, SPRING, near(SPRING))], STONE, BASE, 0.0)
+
+
+def vault_turns():
+    return [math.pi * k / 20 for k in range(21)]
+
+
+def vault(made, near, far):
+    for a, b in pairwise(vault_turns()):
         pa, pb = ((RADIUS * math.cos(t), SPRING + RADIUS * math.sin(t)) for t in (a, b))
-        za, zb = deep(pa[1]) + 0.05, deep(pb[1]) + 0.05
-        ring = [(*pa, za), (*pa, -za), (*pb, -zb), (*pb, zb)]
-        spots = [(za, a * RADIUS), (-za, a * RADIUS), (-zb, b * RADIUS), (zb, b * RADIUS)]
+        ring = [(*pa, far(pa[1])), (*pa, near(pa[1])), (*pb, near(pb[1])), (*pb, far(pb[1]))]
+        spots = [(ring[0][2], a * RADIUS), (ring[1][2], a * RADIUS), (ring[2][2], b * RADIUS), (ring[3][2], b * RADIUS)]
         ways = [np.array((-math.cos(t), -math.sin(t), 0.0)) for t in (a, a, b, b)]
         if ring_faces(ring, ways[0]) < 0:
             ring, spots, ways = ring[::-1], spots[::-1], ways[::-1]
         made.face(ring, spots, (0.8, 0.8, 0.79), 0.1, ways)
+
+
+def floor(made):
     z = FOOT_PLAN[1] - 0.1
     made.face([(-JAMB, FLOOR, z), (JAMB, FLOOR, z), (JAMB, FLOOR, -z), (-JAMB, FLOOR, -z)], [(-JAMB * 0.7, z * 0.7), (JAMB * 0.7, z * 0.7), (JAMB * 0.7, -z * 0.7), (-JAMB * 0.7, -z * 0.7)], (0.72, 0.71, 0.69), 0.3)
     for way in (-1, 1):
         ring = [(-JAMB * way, 0.0, z * way), (JAMB * way, 0.0, z * way), (JAMB * way, FLOOR, z * way), (-JAMB * way, FLOOR, z * way)]
         made.quad(ring, (0.7, 0.69, 0.67), BASE, 0.0, soil=0.4)
+
+
+def passage(made):
+    near, far = lambda y: -deep(y), deep
+    jambs(made, near, far, (0.0, 2.7, SPRING))
+    ledges(made, near, far)
+    vault(made, lambda y: -(deep(y) + 0.05), lambda y: deep(y) + 0.05)
+    floor(made)
 
 
 def ring_faces(ring, way):
@@ -332,19 +370,106 @@ def masonry_damp(top):
     return lambda p: max(0.1, 0.8 * math.exp(-max(p[1], 0.0) / 1.1), 0.4 * math.exp(-abs(top - p[1]) / 0.6))
 
 
-def gate_tower(name):
+def tower_stone(name):
     made = Coursed(name)
     made.weather = True
     made.dirt = masonry_damp(WALL_TOP)
     made.hold = (HALF_WIDE, HALF_DEEP)
+    return made
+
+
+def plain_face(made, index, top):
+    put, half = side_of(index, plan_at)
+    for v0, v1 in pairwise(np.linspace(FOOT_TOP, top, 5)):
+        a, b = half(v0), half(v1)
+        made.face([put(-a, v0, 0.0), put(a, v0, 0.0), put(b, v1, 0.0), put(-b, v1, 0.0)], [(-a, v0), (a, v0), (b, v1), (-b, v1)])
+    footing(made, index, ((-half(FOOT_TOP), half(FOOT_TOP)),))
+
+
+def cross_wall(made, along, side, facing):
+    way = (0, 0, facing)
+    for low, high in pairwise((0.0, FOOT_TOP, SPRING, CUT)):
+        inner = JAMB if high <= SPRING else RADIUS
+        ring = [(side * inner, low, along * inner_end(low)), (side * plan_at(low)[0], low, along * inner_end(low)),
+                (side * plan_at(high)[0], high, along * inner_end(high)), (side * inner, high, along * inner_end(high))]
+        turned_to(made, ring, [(p[0], p[1]) for p in ring], way)
+
+
+def arch_wall(made, along, facing):
+    spots = [RADIUS * math.cos(t) for t in vault_turns()]
+    for a, b in pairwise(spots):
+        ring = [(x, y, along * inner_end(y)) for x, y in ((a, arch_y(a, RADIUS)), (b, arch_y(b, RADIUS)), (b, CUT), (a, CUT))]
+        turned_to(made, ring, [(p[0], p[1]) for p in ring], (0, 0, facing))
+
+
+def coping(made, corners):
+    (x0, z0), (x1, z1), (x2, z2), (x3, z3) = corners
+    low, high = CUT, CUT + COPING - made.rng.uniform(0.0, 0.03)
+    made.hexa([(x0, low, z0), (x1, low, z1), (x2, low, z2), (x3, low, z3),
+               (x0, high, z0), (x1, high, z1), (x2, high, z2), (x3, high, z3)], tone_of(made.rng, 0.9), BASE, made.rng.uniform(0, 8), 0.05, skip=("under",))
+
+
+def gate_end(name, along):
+    made = tower_stone(name)
+    front_face = 1 if along > 0 else 5
+    gate_front(made, front_face, CUT)
+    for index in (front_face - 1, front_face + 1):
+        plain_face(made, index, CUT)
+    near, far = (inner_end, deep) if along > 0 else (lambda y: -deep(y), lambda y: -inner_end(y))
+    jambs(made, near, far, (0.0, 2.7, SPRING))
+    ledges(made, near, far)
+    vault(made, near if along > 0 else lambda y: -(deep(y) + 0.05), far if along < 0 else lambda y: deep(y) + 0.05)
+    for side in (-1, 1):
+        cross_wall(made, along, side, -along)
+    arch_wall(made, along, -along)
+    x, z, cut = plan_at(CUT)
+    zi = z - cut
+    made.quad([(x3, CUT, z3 * along) for x3, z3 in ((-x, zi), (x, zi), (x - cut, z), (-x + cut, z))][::-int(along)], MORTAR, BASE, 0.0)
+    over, flat = 0.1, x - cut
+    far_at = lambda u: z + over - max(0.0, abs(u) - flat)
+    for a, b in [(-x - over, -flat), *lengths(made.rng, -flat, flat, 4.6), (flat, x + over)]:
+        a, b = a + JOINT, b - JOINT
+        ring = [(a, far_at(a)), (b, far_at(b)), (b, zi), (a, zi)]
+        coping(made, ring if along > 0 else [(u, -v) for u, v in ring][::-1])
+    return made
+
+
+def gate_side(name, side):
+    made = tower_stone(name)
+    plain_face(made, 7 if side > 0 else 3, CUT)
+    near, far = lambda y: -inner_end(y), inner_end
+    for low, high, x in ((0.0, SPRING, JAMB), (SPRING, CUT, RADIUS)):
+        for a, b in pairwise((low, 2.7, high) if x == JAMB else (low, high)):
+            ring = [(side * x, a, near(a)), (side * x, a, far(a)), (side * x, b, far(b)), (side * x, b, near(b))]
+            turned_to(made, ring, [(p[2], p[1]) for p in ring], (-side, 0, 0))
+    ring = [(side * a, SPRING, z) for a, z in ((JAMB, far(SPRING)), (RADIUS, far(SPRING)), (RADIUS, near(SPRING)), (JAMB, near(SPRING)))]
+    turned_to(made, ring, [(p[0], p[2]) for p in ring], (0, 1, 0))
+    for along in (-1, 1):
+        cross_wall(made, along, side, along)
+    x, z, cut = plan_at(CUT)
+    zi = z - cut
+    ring = [(side * a, CUT, b) for a, b in ((RADIUS, -zi), (x, -zi), (x, zi), (RADIUS, zi))]
+    made.quad(ring if ring_faces(ring, (0, 1, 0)) > 0 else ring[::-1], MORTAR, BASE, 0.0)
+    for a, b in lengths(made.rng, RADIUS, x + 0.1, 3.9):
+        x0, x1 = sorted((side * a, side * b))
+        for c, d in lengths(made.rng, -zi, zi, 3.9):
+            coping(made, [(x0 + JOINT, d - JOINT), (x1 - JOINT, d - JOINT), (x1 - JOINT, c + JOINT), (x0 + JOINT, c + JOINT)])
+    stub(made, side)
+    return made
+
+
+def gate_floor(name):
+    made = tower_stone(name)
+    floor(made)
+    return made
+
+
+def gate_tower(name):
+    made = tower_stone(name)
     for index in (1, 5):
         gate_front(made, index)
     for index in (0, 2, 3, 4, 6, 7):
-        put, half = side_of(index, plan_at)
-        for v0, v1 in pairwise(np.linspace(FOOT_TOP, WALL_TOP, 5)):
-            a, b = half(v0), half(v1)
-            made.face([put(-a, v0, 0.0), put(a, v0, 0.0), put(b, v1, 0.0), put(-b, v1, 0.0)], [(-a, v0), (a, v0), (b, v1), (-b, v1)])
-        footing(made, index, ((-half(FOOT_TOP), half(FOOT_TOP)),))
+        plain_face(made, index, WALL_TOP)
     for index in range(8):
         breastwork(made, index)
     x, z = BREAST_PLAN[0] - 0.9, BREAST_PLAN[1] - 0.9
@@ -450,7 +575,14 @@ def corner_tower(name):
     return made
 
 
-PARTS = {"gate-tower": gate_tower, "corner-tower": corner_tower}
+OPEN_PARTS = {
+    "gate-tower-front": partial(gate_end, along=1),
+    "gate-tower-back": partial(gate_end, along=-1),
+    "gate-tower-right": partial(gate_side, side=1),
+    "gate-tower-left": partial(gate_side, side=-1),
+    "gate-tower-floor": gate_floor,
+}
+PARTS = {"gate-tower": gate_tower, **OPEN_PARTS, "corner-tower": corner_tower}
 
 
 if __name__ == "__main__":

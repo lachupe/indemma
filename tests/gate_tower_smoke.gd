@@ -5,7 +5,8 @@ const EDGE: String = "1:north|2:south"
 const OPENING: Vector2 = Vector2(2.86, 3.46)
 const LEGS: Dictionary = {"inner": 3.2, "outer": 11.4, "deep": 12.0, "back": 10.17}
 const PASSAGE: Dictionary = {"half": 3.6, "soffit": [[0.0, 9.19], [1.0, 9.08], [2.0, 8.6], [2.5, 8.15], [3.0, 7.55], [3.4, 6.4]]}
-const BODY: Vector3 = Vector3(30.83, 17.5, 23.94)
+const TOWER: String = "kit:house_parts/tharbad/gate-tower"
+const TOWER_FILE: String = "res://assets/house_parts/tharbad/gate-tower.glb"
 const BODY_AT: Vector3 = Vector3(100.0, 0.0, -40.0)
 const OPAQUE: StringName = &"opaque_material"
 const FADES: StringName = &"fades_over"
@@ -100,35 +101,56 @@ func check_ground() -> void:
 func check_fade() -> void:
 	var tile := Node3D.new()
 	var holder := Node3D.new()
+	var kit := SideKitDraw.new()
+	var facts: Dictionary = {"path": TOWER_FILE}
+	var rows := PackedFloat32Array([1.0, 0.0, 0.0, BODY_AT.x, 0.0, 1.0, 0.0, BODY_AT.y, 0.0, 0.0, 1.0, BODY_AT.z])
 	var layer := MultiMeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = BODY
 	layer.multimesh = MultiMesh.new()
 	layer.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	layer.multimesh.mesh = mesh
+	layer.multimesh.mesh = kit.mesh_of(TOWER, facts)
+	layer.multimesh.instance_count = 1
+	layer.multimesh.buffer = rows
 	var stone := StandardMaterial3D.new()
 	layer.material_override = stone
 	layer.set_meta(OPAQUE, stone)
 	layer.set_meta(FADES, SideKitDraw.FADE_OVER["tharbad/gate-tower"])
-	BatchPoses.keep(layer, [Transform3D(Basis.IDENTITY, BODY_AT + Vector3.UP * BODY.y * 0.5)])
+	BatchPoses.keep_rows(layer, rows, 12)
 	holder.add_child(layer)
+	var form: Dictionary = SideKitDraw.OPEN_FORMS["tharbad/gate-tower"]
+	var made: Vector2i = kit.add_open_form(holder, layer, TOWER, facts, form, [null, null, null, null, rows, 1.0, Rect2(BODY_AT.x - 16.0, BODY_AT.z - 12.0, 32.0, 24.0)])
+	check(made == Vector2i(form.size(), form.size()), "every part of the open tower hangs beside it: %s" % made)
 	tile.add_child(holder)
 	root.add_child(tile)
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	await process_frame
 	var built: Dictionary = {Vector2i.ZERO: tile}
-	for probe: Array in [[Vector3(0.0, 0.0, 8.0), Vector3.INF, true, "in the room behind the gate"], [Vector3(0.0, 0.0, -8.0), Vector3.INF, true, "before the gate, in its passage"],
-			[Vector3(14.0, 0.0, 11.0), Vector3.INF, false, "at the empty corner beside the body"],
+	var under: Array = [[Vector3(0.0, 0.0, 8.0), Vector3.INF, [], "in the room behind the gate"], [Vector3(0.0, 0.0, -8.0), Vector3.INF, [], "before the gate, in its passage"],
+			[Vector3.ZERO, Vector3(30.0, 8.0, 0.0), ["right"], "the camera to the right"], [Vector3.ZERO, Vector3(-30.0, 8.0, 0.0), ["left"], "the camera to the left"],
+			[Vector3(0.0, 0.0, 8.0), Vector3(0.0, 30.0, 20.0), ["front"], "the front arch before the camera"],
+			[Vector3(0.0, 0.0, -8.0), Vector3(0.0, 30.0, -20.0), ["back"], "the back arch before the camera"], [Vector3.ZERO, Vector3(0.0, 60.0, 10.0), [], "looked down on"]]
+	var outside: Array = [[Vector3(14.0, 0.0, 11.0), Vector3.INF, false, "at the empty corner beside the body"],
 			[Vector3(14.0, 0.0, 0.0), Vector3.INF, true, "in a stub"], [Vector3(0.0, 0.0, 24.0), Vector3.INF, false, "a room away"],
 			[Vector3(0.0, 0.0, -20.0), Vector3(0.0, 11.0, 24.0), true, "outside, the tower before the camera"],
 			[Vector3(0.0, 0.0, 20.0), Vector3(0.0, 11.0, 44.0), false, "inside, the tower behind"], [Vector3(0.0, 0.0, 24.0), Vector3(0.0, 5.0, 4.0), true, "the camera in the tower"],
-			[Vector3(13.0, 0.0, -12.0), Vector3(13.0, 30.0, 12.0), false, "the sight line in the air over a stub"]]:
-		var where: Vector3 = probe[0]
-		var eye: Vector3 = probe[1]
-		if eye.is_finite():
-			camera.global_position = BODY_AT + eye
-		SideKitDraw.fade_over(built, BODY_AT + where, camera if eye.is_finite() else null)
+			[Vector3(13.0, 0.0, -12.0), Vector3(13.0, 30.0, 12.0), false, "the sight line in the air over a stub"]]
+	for probe: Array in under:
+		look_at_tower(built, camera, probe[0], probe[1])
+		check(layer.multimesh.visible_instance_count == 0, "the lid is off: %s" % probe[3])
+		for piece: MultiMeshInstance3D in holder.get_children().slice(1):
+			var part: String = str(piece.name).trim_prefix("Open_")
+			check(piece.multimesh.visible_instance_count == -1, "the %s stays drawn: %s" % [part, probe[3]])
+			check((piece.material_override != stone) == (probe[2] as Array).has(part), "the %s is see-through only in the way: %s" % [part, probe[3]])
+	for probe: Array in outside:
+		look_at_tower(built, camera, probe[0], probe[1])
+		check(layer.multimesh.visible_instance_count == -1, "the whole tower stands: %s" % probe[3])
 		check((layer.material_override != stone) == bool(probe[2]), "the tower is %s: %s" % ["see-through" if bool(probe[2]) else "solid", probe[3]])
+		for piece: MultiMeshInstance3D in holder.get_children().slice(1):
+			check(piece.multimesh.visible_instance_count == 0, "no part is drawn over the whole tower: %s" % probe[3])
 	tile.free()
 	camera.free()
+
+func look_at_tower(built: Dictionary, camera: Camera3D, where: Vector3, eye: Vector3) -> void:
+	if eye.is_finite():
+		camera.global_position = BODY_AT + eye
+	SideKitDraw.fade_over(built, BODY_AT + where, camera if eye.is_finite() else null)
