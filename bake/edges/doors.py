@@ -158,6 +158,10 @@ def town_gate(step, edge):
     return town if town and course_gate(step, edge[town], edge["dir_" + town]) else ""
 
 
+def on_course_gate(step, edge):
+    return any(course_gate(step, str(edge[face]), edge.get("dir_" + face)) for face in ("a", "b") if edge.get(face))
+
+
 def leafless(step, edge, face):
     rid, direction = edge.get(face), edge.get("dir_" + face)
     if not rid or direction not in SIDES:
