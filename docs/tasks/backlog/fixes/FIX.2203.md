@@ -1,23 +1,22 @@
 ---
 id: "FIX.2203"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Hardening"
 verification: {"scenario": "Herb Quay shows its planks, wharf edge and bollards along the water at its new width"}
 topic_plan: "self"
 fast_check: "waterfront_smoke"
 deep_check: "landing gate and pictures"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "dc2d126c3075", "verdict": "land", "check": ["waterfront_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-148.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-nobake-1229e@72fa9de07a60677260905c9ebf10d0742ed62b25"
-worktree: "mume3d-bf-1787"
-stage_note: "package nb14"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1787", "branch": "fix/bugfixing-nobake-1229e@72fa9de07a60677260905c9ebf10d0742ed62b25", "started": "2026-12-29T05:07:13Z"}
+landed: "72fa9de07a60 2026-12-29"
+landed_work: "72fa9de07a60"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "dc2d126c3075", "verdict": "land", "check": ["waterfront_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-148.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "72fa9de07a60 2026-12-29"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged dc2d126c3075, the work is 72fa9de07a60) \u00b7 planned: scenario \u00b7 Herb Quay shows its planks, wharf edge and bollards along the water at its new width"
 ---
 
 # FIX.2203 — Herb Quay 1662 has lost its timber planks and wharf edge since the room was widened
