@@ -217,9 +217,9 @@ def lowest_alike(w, house, rid):
     return next((room for room in sorted(house, key=by_id) if worn(room) == mine), rid)
 
 
-def renewal(w, rid, source, family, kit, look, people):
+def renewal(w, rid, source, family, kit, wall_look, people):
     """wall_kits.renewed() for a wall of room `rid` that wears what room `source` states: the source's materials and words, so that a house is
-    renewed once (rooms of a house that each wear their own, alike, by the lowest of them), except that only a room's own ruin is ruined. A room of no house also says its own
+    renewed once (rooms of a house that each wear their own, alike, by the lowest of them), except that only a room's own ruin is ruined; the worn or ruined form of the kit follows the room's own state first. A room of no house also says its own
     words, and its own stated walls and state count first."""
     mine = w.resolve(rid)
     own = mine.get("materials") if isinstance(mine.get("materials"), dict) else {}
@@ -243,7 +243,10 @@ def renewal(w, rid, source, family, kit, look, people):
     area = next((str(found) for found in (w.catalogue.field(room, "area", "") for room in near) if found), "")
     said = {"area": area, "name": " ".join(str(w.catalogue.name(room)) for room in told),
             "description": " ".join(str(w.catalogue.field(room, "description", "")) for room in told)}
-    return wall_kits.renewed(family, kit, look, materials, people, said)
+    new, wall, desolated = wall_kits.renewed(family, kit, wall_look, materials, people, said)
+    if not (any(look.hand_kit(w.overlay.data["rooms"].get(room)) for room in (rid, source)) or kit in (mine.get("wall_kits_by_side") or {}).values()):
+        new = wall_kits.state_form(new, str(own.get("state") or materials.get("state", "")))
+    return new, wall, desolated
 
 
 def of(w, rid, patch, family, street="", side=""):

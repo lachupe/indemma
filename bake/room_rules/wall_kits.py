@@ -288,6 +288,15 @@ def renewed(family, kit, look, materials, people, said=None):
     return ruled or str(looks.get(people, looks[""])), "", ""
 
 
+def state_form(kit, state):
+    """The kit `kit` is drawn as in a room in `state` (wall_kits.json `forms`: its worn or ruined form, itself or a stated neighbour)."""
+    if not kit or state != "ruined" and state not in part("retired")["aged"]:
+        return kit
+    reads.touch(part_token("forms"))
+    row = part("forms").get(kit)
+    return str(row.get(state, row["worn"])) if row else kit
+
+
 def place_row(spaces):
     places = part("places")
     return next((places[space] for space in spaces if space in places), {})
