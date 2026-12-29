@@ -88,3 +88,7 @@ Five sides whose rooms name a hedge get a hand line on fix/1547-hand-sides-lay-1
 ## 2026-12-27
 
 Released by the mapedit-orphans session: the room-hedge part (MAPEDIT.679) is on branch claude/mapedit-orphans-1227-abd506; the one drawn dike body of this ticket is not started.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: the drawn dike body, not started. A fault seen again becomes a new ticket.
