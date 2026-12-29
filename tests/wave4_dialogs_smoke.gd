@@ -243,7 +243,7 @@ func check_dialogs_and_layouts() -> void:
 		global_reader.viewed_buttons[0].pressed.emit()
 		check(sent[-1] == "map", "Viewed quick Map button emits map")
 		var viewed_buttons: Dictionary = {}
-		for child: Node in global_reader.viewed_row.get_children():
+		for child: Node in global_reader.tabs_row.get_children():
 			if child is Button:
 				viewed_buttons[(child as Button).text] = child
 		for pair: Array in [["Warlords", "view warlords"], ["Explorers", "view explorers"]]:
