@@ -63,3 +63,7 @@ Read on main 95d38da78b, nothing run. The stated cause is only half. pool_shape(
 ## Finding 2026-12-25 (Bugfixing)
 
 No code changed, nothing rendered. No existing part pond on a land floor gives drawing, wading and sound from one fact, so this is the same choice as FIX.692 (real pools in dry rooms). Proposal: decide both together, then one ticket: a part pond in pool_shape(), land.frag and ground_field.gd, the fall's fan dropped where the floor has a pond, a bake. A town rule by name would reach 12 rooms, and most of them want another shape than a round pond. Details: storage/topics/bugfixing-1224b/1652-findings.md. Waits for the user.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: Real pools on land floors, with FIX.692. A fault seen again becomes a new ticket.
