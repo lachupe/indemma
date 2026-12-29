@@ -142,7 +142,7 @@ func check_full(piece: String, source: String, file: String) -> void:
 func check_light(piece: String) -> void:
 	var entry := NatureMeshes.making_entry(piece)
 	check(not entry.has(TREES.PATH), "%s never requests the Full crown on Laptop" % piece)
-	if NatureMeshes.light_levels(NatureKit.entry_of(piece, true)):
+	if ModelSet.drawn_piece(piece) != piece:
 		check(NatureMeshes.light_levels(entry), "%s uses a dedicated Light crown" % piece)
 		return
 	var levels := NatureMeshes.lod_paths_of(NatureKit.entry_of(piece, false))
@@ -160,14 +160,18 @@ func check_light_models() -> void:
 	var mapped := TypedRead.dict(PropNames.model_set(), "light_of")
 	var checked: Dictionary[String, bool] = {}
 	for piece: String in mapped:
-		var light := NatureKit.entry_of(piece, true)
-		if not NatureMeshes.light_levels(light):
+		var drawn := ModelSet.drawn_piece(piece, true)
+		if drawn == piece:
 			continue
 		ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, "full")
 		var source := NatureKit.path_of(piece, false)
 		check_eq(NatureMeshes.model_path(piece), source, "%s keeps its Full model" % piece)
 		ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, "light")
-		var path := NatureKit.path_of(piece, true)
+		var placed := TypedRead.text(mapped, piece)
+		check_eq(NatureKit.path_of(piece), NatureKit.path_of(placed, false), "%s keeps the mapped placement model" % piece)
+		check_eq(NatureKit.radius_of(piece), NatureKit.radius_of(placed, false), "%s preserves the crowd radius" % piece)
+		check_eq(NatureKit.depth_of(piece), NatureKit.depth_of(placed, false), "%s preserves the placement depth" % piece)
+		var path := NatureKit.path_of(drawn, false)
 		check(path != source and NatureMeshes.model_path(piece) == path, "%s selects the Light pair" % piece)
 		var entry := NatureMeshes.making_entry(piece)
 		check_eq(TypedRead.text(entry, "path"), path, "%s preloads the same Light pair" % piece)
@@ -197,6 +201,8 @@ func check_light_pair(piece: String, entry: Dictionary, path: String) -> void:
 	if distant == null or distant.get_surface_count() != shape.get_surface_count():
 		return
 	var height := NatureKit.height_of(piece)
+	var size := original.get_aabb().size * TypedRead.num(entry, NatureMeshes.GROWN, 1.0)
+	check(absf(NatureMeshes.drawn_width_of(piece) - size.x) < 0.01 and absf(NatureMeshes.drawn_depth_of(piece) - size.z) < 0.01, "%s fits the visible model" % piece)
 	check(absf(shape.get_aabb().size.y - height) < 0.01 and absf(shape.get_aabb().position.y) < 0.01, "%s stands at its placed height" % piece)
 	var tree := TypedRead.flag(entry, "tree")
 	var leafy := tree or TypedRead.text(entry, "stand_in") == "bush"

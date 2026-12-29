@@ -76,7 +76,10 @@ func judge(kit: String, when: String) -> void:
 
 func path_in(kind: String, kit_light: bool) -> String:
 	var levels: Array[String] = NatureMeshes.lod_paths_of(NatureKit.entry_of(kind, false))
-	if kit_light and not levels.is_empty() and not NatureMeshes.light_levels(NatureKit.entry_of(kind, true)):
+	var drawn := ModelSet.drawn_piece(kind, kit_light)
+	if drawn != kind:
+		return NatureKit.path_of(drawn, kit_light)
+	if kit_light and not levels.is_empty():
 		return levels[0]
 	return NatureKit.path_of(kind, kit_light)
 

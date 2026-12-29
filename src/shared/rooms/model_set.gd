@@ -11,6 +11,15 @@ static func entry_in(piece: String, kit_light: bool) -> Dictionary:
 			name = light_of[name]
 	return {} if name == piece else ImportedPieces.row(name)
 
+static func drawn_piece(piece: String, light: bool = GraphicsWords.light()) -> String:
+	if not light:
+		return piece
+	var models := PropNames.model_set()
+	var full := TypedRead.text(TypedRead.dict(models, "replaced"), piece, piece)
+	var placed := TypedRead.text(TypedRead.dict(models, "light_of"), full, full)
+	var pairs := TypedRead.dict(models, "light_pairs")
+	return TypedRead.text(pairs, full, TypedRead.text(pairs, placed, piece))
+
 const LEAF_CROWN: String = "m1121_leaf_crown"
 
 static func crown_source(piece: String) -> String:

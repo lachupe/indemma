@@ -61,9 +61,15 @@
 			"timbering": "trw_timber_supports",
 			"chest": "chest_wooden"
 		},
-		"light_of": {
+		"light_pairs": {
 			"trees_1119_broad_oak": "light_oak",
 			"trees_1119_beech": "light_beech",
+			"m1121l_thicket": "light_thicket",
+			"m1121l_fence_wattle": "light_wattle"
+		},
+		"light_of": {
+			"trees_1119_broad_oak": "m1121l_tree_broadleaf",
+			"trees_1119_beech": "m1121l_tree_broadleaf",
 			"trees_1119_elm": "m1121l_tree_broadleaf",
 			"m1121_ash": "m1121l_tree_broadleaf",
 			"trees_1119_ancient_giant": "m1121l_tree_ancient_giant",
