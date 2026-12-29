@@ -19,7 +19,7 @@ branch: "mapedit/1583-pond-hall-1228"
 worktree: "mume3d-bf-1583"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1583", "branch": "mapedit/1583-pond-hall-1228", "started": "2026-12-28T18:18:53Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "38e6029b305b", "verdict": "hold", "check": ["test_hand_lines_legacy.py"], "source": "storage/topics/bugfixing-1224b/review-independent-141.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "edf4b0008ada", "verdict": "hold", "check": ["test_hand_lines_legacy.py"], "source": "storage/topics/bugfixing-1224b/review-independent-142.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # MAPEDIT.1584 — this model has to go
@@ -138,5 +138,17 @@ Room 76 at 169.1 degrees. The green cones belong to the baked drying_herbs rack.
 - verdict: hold
 - check: test_hand_lines_legacy.py
 - source: storage/topics/bugfixing-1224b/review-independent-141.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-29 · edf4b0008ada · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: edf4b0008ada
+- verdict: hold
+- check: test_hand_lines_legacy.py
+- source: storage/topics/bugfixing-1224b/review-independent-142.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
