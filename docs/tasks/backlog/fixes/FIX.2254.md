@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+Found while measuring PERF.303 (independent review, 29 Dec). SkyRule.sunless_water() (tools/found_gd/rooms/sky_rule.gd) and Sky._fill_water() (bake/room_rules/room_facts/sky.py) walk the water from one room along its ways and write the answer for every room met. Where a way leads one way only, the walk begun in A meets B but not the other way round, so B's answer is whichever walk came last. Known case: 112394 leads nowhere; 112397 (beside a tunnel) and 112410 lead into it. The bake fills in a fixed order, so it always gives the same answer, but by order and not by rule; the Godot pass gave two answers in one run. Not traced by a run; not counted how many rooms are concerned. Acceptance: a water room's answer does not depend on the order of asking, in both languages; the rooms whose answer changes are listed and looked at. Bake input.
