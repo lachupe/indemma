@@ -139,6 +139,11 @@ class House:
 	const SOLID: float = 1.2
 	const SOLID_SQUARED: float = 1.44
 	const FAINT: float = 0.24
+	const SILL: float = 0.15
+
+	static func under_sill(eye: Vector3, target: Vector3, width: float, point: Vector3) -> bool:
+		var sill: float = target.y - SILL * width
+		return point.y < sill and eye.y > sill
 
 class Land:
 	const RADIUS: float = 4.0
