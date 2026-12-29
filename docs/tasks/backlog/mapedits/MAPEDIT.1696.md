@@ -10,6 +10,7 @@ request_id: "bed1bcdf4955dd55c5167097e6356a41"
 requested_at: "2026-12-29T00:30:28Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1696 — The right side is not aligned, there is also some Ctrl+Shift+B ...

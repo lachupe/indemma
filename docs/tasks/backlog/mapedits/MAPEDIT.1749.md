@@ -10,6 +10,7 @@ request_id: "bdb257081164cac4480b68ea1e014062"
 requested_at: "2026-12-29T15:54:06Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1749 — bash did not show any animation or success message otherwise then in log

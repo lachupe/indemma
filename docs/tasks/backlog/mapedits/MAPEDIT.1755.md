@@ -10,6 +10,7 @@ request_id: "0ee21cc0274997b0ff981f76d60942fd"
 requested_at: "2026-12-29T16:02:06Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1755 — no tooltip on effects at avatar

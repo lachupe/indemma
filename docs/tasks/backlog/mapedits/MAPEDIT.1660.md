@@ -10,6 +10,7 @@ request_id: "3cde4047b3d25bb7a286a074ab9ff92a"
 requested_at: "2026-12-28T17:15:13Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1660 — cannot resize the window in lower direction

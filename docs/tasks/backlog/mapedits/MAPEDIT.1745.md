@@ -10,6 +10,7 @@ request_id: "ba49a8d648f5d69e12e7b61a92160000"
 requested_at: "2026-12-29T15:48:35Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1745 — this north terrain is broken.

@@ -10,6 +10,7 @@ request_id: "de114b3ef2931347dda8abc9d5b33b41"
 requested_at: "2026-12-29T00:05:30Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1682 — why is this part suddenly old cave kit??

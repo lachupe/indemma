@@ -10,6 +10,7 @@ request_id: "a330cca1cf123771d78209481f168511"
 requested_at: "2026-12-29T16:16:19Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1765 — standing riiight in the very ugly model of the fountain

@@ -10,6 +10,7 @@ request_id: "6047f570148b34ae2891b15f43bdfc71"
 requested_at: "2026-12-29T00:06:21Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1683 — again, old wall kit

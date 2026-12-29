@@ -10,6 +10,7 @@ request_id: "08eca2007b52072e297a54e0c35f312b"
 requested_at: "2026-12-28T17:30:00Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1674 — How do I easilly set the command here?

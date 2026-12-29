@@ -10,6 +10,7 @@ request_id: "74127d743f2e13324f764168edd950a9"
 requested_at: "2026-12-28T17:17:02Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1662 — weather tab does not work, there are options, we need buttons

@@ -10,6 +10,7 @@ request_id: "093a14c24c590f9bfd41216b2f4fe992"
 requested_at: "2026-12-29T00:45:20Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1702 — this room is still kinda off

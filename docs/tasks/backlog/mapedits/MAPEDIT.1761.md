@@ -10,6 +10,7 @@ request_id: "25bed250b2139ef1ee7d99a5436f5533"
 requested_at: "2026-12-29T16:12:57Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1761 — two potatoes on the groud, but I have to get potatoe so get does NOT work when i click on the button

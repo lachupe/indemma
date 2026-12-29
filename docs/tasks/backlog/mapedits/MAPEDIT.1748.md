@@ -10,6 +10,7 @@ request_id: "cea63cdfbfc449aa52efcfa2b88386ff"
 requested_at: "2026-12-29T15:53:15Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1748 — bash didnt work

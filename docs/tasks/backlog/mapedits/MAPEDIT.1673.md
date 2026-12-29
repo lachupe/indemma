@@ -10,6 +10,7 @@ request_id: "d58dc9c626a77b0f72682e035dd4d958"
 requested_at: "2026-12-28T17:29:24Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1673 — What are all this switch key45454 in the holds section here? Is this part of the global config too?

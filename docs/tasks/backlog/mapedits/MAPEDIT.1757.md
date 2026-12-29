@@ -10,6 +10,7 @@ request_id: "6bad4d7b9264c6a1b9f82928134e1a13"
 requested_at: "2026-12-29T16:05:42Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1757 — shield is not shown in effect on the rigt lower side

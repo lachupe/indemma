@@ -10,6 +10,7 @@ request_id: "3c914ac597640a604a53811a4efb4a40"
 requested_at: "2026-12-28T17:18:38Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1664 — Clicked on where section right after using whois in "who" section. Whois stayed in the lower part of

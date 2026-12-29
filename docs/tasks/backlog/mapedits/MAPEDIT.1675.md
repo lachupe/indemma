@@ -10,6 +10,7 @@ request_id: "aa7932fd4840077aed0c3941780cf4a3"
 requested_at: "2026-12-28T17:30:41Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1675 — cannot select an icon here?

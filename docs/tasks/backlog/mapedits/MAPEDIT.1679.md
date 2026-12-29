@@ -10,6 +10,7 @@ request_id: "152a605b3ccc8860bd6fdadaca5223bd"
 requested_at: "2026-12-29T00:01:56Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1679 — and this should be a cave. But it uses the old cave wall kit, which should be retired

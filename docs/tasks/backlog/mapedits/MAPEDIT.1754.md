@@ -10,6 +10,7 @@ request_id: "48820a423b5229c22b9f3ed01bf33c35"
 requested_at: "2026-12-29T16:00:35Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1754 — dead mobs should not still have the name of original mob, but corpse of

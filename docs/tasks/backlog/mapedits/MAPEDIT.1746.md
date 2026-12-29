@@ -10,6 +10,7 @@ request_id: "336bfdcf855558000d934f98a4e45dba"
 requested_at: "2026-12-29T15:48:56Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1746 — make this place an instance I guess

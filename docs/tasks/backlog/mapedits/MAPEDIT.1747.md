@@ -10,6 +10,7 @@ request_id: "bbb6db9a87f48eed6b899ca4f9274c03"
 requested_at: "2026-12-29T15:49:33Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1747 — remove the mark as friend do not anger not a friend etc

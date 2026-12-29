@@ -10,6 +10,7 @@ request_id: "5c7755edee1c193035a895246d17c674"
 requested_at: "2026-12-29T00:04:02Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1680 — room name states fissure - this is a cave too

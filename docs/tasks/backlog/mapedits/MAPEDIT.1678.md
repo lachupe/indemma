@@ -10,6 +10,7 @@ request_id: "7fbdba79f0103e08da9a2fa13560f52d"
 requested_at: "2026-12-29T00:01:36Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1678 — is this a troll home? This should be a cave

@@ -10,6 +10,7 @@ request_id: "3e03bd65c926c97e0349224bf5b4aa9c"
 requested_at: "2026-12-29T00:04:20Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1681 — also cave, roughly hewn says the description

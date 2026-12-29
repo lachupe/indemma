@@ -10,6 +10,7 @@ request_id: "bad04f0a7aa7eef5a220a647ee4563d9"
 requested_at: "2026-12-29T16:14:37Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1763 — i already ate onion, but it is still showing in inventory like 30 seconds later

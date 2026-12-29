@@ -10,6 +10,7 @@ request_id: "c00c65ad913b0177ab04614ad3ec64a6"
 requested_at: "2026-12-28T17:16:35Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1661 — sized like this the tabs could be in one line

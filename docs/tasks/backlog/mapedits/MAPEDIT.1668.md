@@ -10,6 +10,7 @@ request_id: "96be711d9357f2c00c5f65d133883102"
 requested_at: "2026-12-28T17:23:08Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1668 — time dialog wont close by pressing escape

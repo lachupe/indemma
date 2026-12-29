@@ -10,6 +10,7 @@ request_id: "1d943e18269888c8f6650a5d6e835533"
 requested_at: "2026-12-29T16:00:14Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1753 — my HP is shown real BAD in the lower fight panel it should be the same slots setup as with werewolf

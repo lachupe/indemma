@@ -10,6 +10,7 @@ request_id: "f243f8f2030032d3e64127dbee8000d4"
 requested_at: "2026-12-29T00:15:35Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1686 — when moving west or east, the camera allows the char to run ahead, and almost reach the border. So I
