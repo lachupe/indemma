@@ -1229,8 +1229,6 @@ func set_ceiling(on: bool) -> void:
 		const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 		var visuals: MapOverlay = holder.get("overlay") as MapOverlay if holder != null else null
 		ceiling = RoomCeiling.build(self, map, visuals)
-		const DwarvenGalleries = preload("res://src/runtime/rooms/dwarven_galleries.gd")
-		DwarvenGalleries.build(ceiling, self, map)
 		if sky == BakedRooms.UNDERGROUND:
 			RenderLayers.set_rock(ceiling, true)
 		add_child(ceiling)

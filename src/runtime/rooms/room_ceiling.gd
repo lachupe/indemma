@@ -128,6 +128,9 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		DrawReach.none(hung)
 		hung.sorting_offset = VEIL_AFTER
 		node.add_child(hung)
+	if TypedRead.flag(plan, "dwarven"):
+		const DwarvenGalleries = preload("res://src/runtime/rooms/dwarven_galleries.gd")
+		DwarvenGalleries.build(node, view, catalogue, plan)
 	return node
 
 static func refresh_columns(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:

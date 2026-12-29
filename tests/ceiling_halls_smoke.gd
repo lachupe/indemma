@@ -196,8 +196,10 @@ func high_cavern() -> void:
 		map.layout.rects.centres[id] = Vector2(int(id), 0)
 		map.layout.rects.sizes[id] = Vector2(1, 2)
 		rooms[id] = {"sky": BakedRooms.UNDERGROUND, "look_sky": BakedRooms.UNDERGROUND, "masonry": "natural"}
-		overlay.set_room_entry(id, {"ceiling_hall": "h1", "ceiling_rise": 17.0, "masonry": "natural"})
+		rooms[id]["look"] = {"ceiling_hall": "h1", "ceiling_rise": 17.0, "masonry": "natural"}
+		overlay.set_room_entry(id, rooms[id]["look"])
 	BakedFixture.room_rows(map, rooms)
+	overlay.looks = BakedRooms.looks(map)
 	map.set_meta(BakedEdges.HELD, BakedEdges.new())
 	var west := RoomCeiling.outline_of(map, overlay, "1", ["wall", "wall", "none", "wall"])
 	var east := RoomCeiling.outline_of(map, overlay, "2", ["none", "wall", "wall", "wall"])

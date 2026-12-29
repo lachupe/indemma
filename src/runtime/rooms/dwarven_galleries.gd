@@ -15,10 +15,9 @@ static func inhabited(words: String) -> bool:
 	return WordLists.rx("dwarven_galleries.APARTMENTS").search(words) != null
 
 
-static func build(ceiling: MeshInstance3D, room: MapRoomView, catalogue: MapCatalogue) -> void:
-	if ceiling.mesh == null or not Hall.fitted(room, catalogue) or not inhabited(RoomWords.description_of(catalogue, room.id)):
+static func build(ceiling: MeshInstance3D, room: MapRoomView, catalogue: MapCatalogue, plan: Dictionary) -> void:
+	if ceiling.mesh == null or not inhabited(RoomWords.description_of(catalogue, room.id)):
 		return
-	var plan: Dictionary = ceiling.get_meta("ceiling_plan")
 	if not Ceiling.ribbed(plan) or TypedRead.flag(plan, "brackets_only") or (plan["hole"] as Rect2).has_area():
 		return
 	var dims := catalogue.layout.dims_of(room.id)

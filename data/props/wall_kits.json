@@ -2,6 +2,10 @@
 	"schema": 1,
 	"roofed": {"elven": "elven_house", "elven_ruined": "elven_house_ruined"},
 	"places": {
+		"space:barazinbar-mazurbul": "dwarven_homes",
+		"space:zirakzigil-mazurbul": "dwarven_homes",
+		"space:fenuln-s-hall-home": "dwarven_homes",
+		"space:escape-route": "dwarven_homes",
 		"space:durin-s-hall-home": "dwarven_homes",
 		"space:emissary-of-durin-s-house-home": "dwarven_homes",
 		"space:gabildum-home": "dwarven_homes",
@@ -101,6 +105,7 @@
 	"supports": {"default": {"post": "rustic_post_banded", "beam": "rustic_post_banded"}, "orc": {"post": "orc_support_post", "beam": "orc_support_beam"}, "dwarven": null},
 	"kits": {
 		"dwarven_hall": {
+			"return_walls": true,
 			"dir": "dwarven",
 			"base": "worked",
 			"own_colour": true,
@@ -115,6 +120,7 @@
 			"rough": true
 		},
 		"dwarven_hall_ruined": {
+			"return_walls": true,
 			"dir": "dwarven",
 			"base": "worked",
 			"own_colour": true,
