@@ -123,6 +123,7 @@ func run() -> void:
 	check(layout.asked > 0, "A room faded again has its cut worked out again")
 	check(cut("1") and WallFade.is_cut_applied(wall, cut_y), "and its wall cut again")
 	settled_is_still("After the walls were faded again")
+	replaced_props(low, cut_y)
 
 	layout.decked = "2"
 	walls()
@@ -158,3 +159,50 @@ func run() -> void:
 	settled_is_still("With nothing above")
 	print("Wall idle smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func replaced_props(low: MapRoomView, cut_y: float) -> void:
+	var props := low.get_node_or_null("Props") as Node3D
+	var made: bool = props == null
+	if made:
+		props = Node3D.new()
+		props.name = "Props"
+		low.add_child(props)
+	var holder := Node3D.new()
+	props.add_child(holder)
+	var stand_in: MeshInstance3D = prop_piece(holder, low, 1.0)
+	window.wall_fade.props_replaced(low)
+	walls()
+	check(not holder in WindowRoofs.shells_of(low) and not stand_in.has_meta(PieceSurfaces.SHELL), "A small stand-in is no shell round the room")
+	stand_in.free()
+	var tall: MeshInstance3D = prop_piece(holder, low, 60.0)
+	window.wall_fade.props_replaced(low)
+	walls()
+	check(holder in WindowRoofs.shells_of(low) and tall.has_meta(PieceSurfaces.SHELL), "Its tall model is opened round the body without another step")
+	check(WallFade.is_cut_applied(tall, cut_y), "and is cut at the floor above, as the room is")
+	tall.free()
+	var again: MeshInstance3D = prop_piece(holder, low, 50.0)
+	window.wall_fade.props_replaced(low)
+	walls()
+	var box: AABB = holder.get_meta("shell_box")
+	check(again.has_meta(PieceSurfaces.SHELL) and is_equal_approx(box.size.y, (again.global_transform * again.get_aabb()).size.y),
+		"An opened shell that is replaced stays open, its box the new model's")
+	again.free()
+	prop_piece(holder, low, 1.0)
+	window.wall_fade.props_replaced(low)
+	walls()
+	check(not holder in window.roofing.hidden_shells, "A shell replaced by a small model is one no longer")
+	holder.free()
+	low.remove_meta(WindowRoofs.SHELLS)
+	if made:
+		props.free()
+	settled_is_still("After the props were replaced")
+
+func prop_piece(holder: Node3D, low: MapRoomView, height: float) -> MeshInstance3D:
+	var piece := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = Vector3(12.0, height, 12.0)
+	piece.mesh = shape
+	piece.material_override = Palette.shade(null, Color(0.4, 0.4, 0.4), 0.0)
+	holder.add_child(piece)
+	piece.global_position = low.global_position + Vector3.UP * height * 0.4
+	return piece
