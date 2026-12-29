@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 verification: {"visual": "Replace remaining legacy walls on this yard and its buildings. Preserve interior finishes and existing doors."}
 topic_plan: "self"
 fast_check: "wall_kits_smoke"
 deep_check: "Inspect both approaches after bake"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/th-yard-29"
+worktree: "mume3d-th-yard-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-th-yard-29", "branch": "fix/th-yard-29", "started": "2026-12-29T01:30:47Z"}
 ---
 
 # FIX.2245 — Use Tharbad house parts in the Inner Yard instance
