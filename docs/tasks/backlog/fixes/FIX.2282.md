@@ -53,3 +53,7 @@ Found by the House kit partner (HKP-S10-1, storage/topics/house-kit-proofread-12
 ## Same class elsewhere
 
 HKP-S11-3: tharbad_details.py (13 props) and tharbad_vessel.py use the same doubly converted colours; sent to the Tharbad session. The partner counts ten more tools that import that function.
+
+## Tharbad part taken over
+
+The Tharbad session asked House kit to take HKP-S11-3 (13 props, merchant vessel): colours only, geometry and anchors stay as they are.
