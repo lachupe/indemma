@@ -133,7 +133,7 @@ def icon_rooms(rooms: dict, plan: dict) -> dict:
     for rid, row in rooms.items():
         foot = plan["footprints"].get(rid, row[:4])
         if any(ring_course.inside(outline, *centre(foot)) for outline in outlines):
-            result[rid] = [*foot, *row[4:]]
+            result[rid] = [*foot, *row[len(foot):]]
     return result
 
 
