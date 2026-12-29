@@ -11,12 +11,13 @@ verification: {"scenario": "Lamps and columns meet the ceiling in rough-cut room
 topic_plan: "self"
 fast_check: "a smoke red before"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/loading-faults-1229"
-worktree: "mume3d-bf-2311"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2311", "branch": "fix/loading-faults-1229", "started": "2026-12-29T15:48:49Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "47bb8d75ef25", "verdict": "land", "check": ["ceilings_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-170.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/2338-cut-ceilings-1229@5227828e8922f824e895c6327b39955b3d0afbab"
+worktree: "mume3d-bf-2311"
+stage_note: "No bake. Review 170 LAND, 3 of 3 on the merged tree. For the landing after fix/bugfixing-nobake-1229s."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2311", "branch": "fix/2338-cut-ceilings-1229@5227828e8922f824e895c6327b39955b3d0afbab", "started": "2026-12-29T19:27:10Z"}
 ---
 
 # FIX.2338 — Lamps hang below and columns stop short of the ceiling in rough-cut cave rooms
