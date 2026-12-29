@@ -91,7 +91,7 @@ func a_hidden_body_gives_back_its_fade() -> void:
 	window.roofing.roofs["tower"] = roof
 	window.hide_frame()
 	check(not roof.visible and not roof.faded and roof.pieces.all(func(piece: MeshInstance3D) -> bool:
-		return piece.material_override == piece.get_meta("opaque_material") or piece.get_instance_shader_parameter("house_cutaway") == false),
+		return piece.material_override == piece.get_meta("opaque_material")),
 		"a hidden tower body drops its fade")
 	window.free()
 	roof.get_parent().free()

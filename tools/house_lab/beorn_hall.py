@@ -29,7 +29,7 @@ HALL_NORTH, HALL_SOUTH = -2.0, 8.0
 HALL_MIDDLE = (HALL_NORTH + HALL_SOUTH) / 2
 HALL_HALF = (HALL_SOUTH - HALL_NORTH) / 2 + 0.7
 WING_OUT, WING_IN = 12.0, 8.0
-WING_EAVE_OUT = WING_OUT
+WING_EAVE_OUT = WING_OUT - 0.22
 WING_HALF = (WING_OUT - WING_IN) / 2
 PORCH_FRONT = 11.0
 DECK_TOP = 0.6
@@ -56,6 +56,7 @@ TAN = math.tan(math.radians(PITCH))
 COS, SIN = math.cos(math.radians(PITCH)), math.sin(math.radians(PITCH))
 TOP = LOG_FIRST + (COURSES - 1) * LOG_STEP + LOG_RADIUS
 RIDGE_WING = EAVE + WING_HALF * TAN
+WING_EAVE = EAVE + (WING_OUT - WING_EAVE_OUT) * TAN
 RIDGE_HALL = EAVE + HALL_HALF * TAN
 
 HEARTH = {"centre": (3.0, HALL_MIDDLE), "size": (3.0, 2.0)}
@@ -261,7 +262,7 @@ def boards(rows: Rows, key: str, side: int, ridge_u: float, eave_u: float, eave_
         origin = (middle, at_y, at_u) if axis == "x" else (at_u, at_y, middle)
         size = (width * 0.97, 0.03, run) if axis == "x" else (run, 0.03, width * 0.97)
         rows.add(f"{key}/strip/{k}", "roof_strip", "box", origin, size, 0.0, "plank", STRIPS[(k + rng.randrange(2)) % len(STRIPS)], role="cutaway", layer="roof", detail=MIDDLE,
-                 pitch=(side * PITCH if axis == "x" else 0.0), roll=(side * PITCH if axis == "z" else 0.0))
+                 pitch=(side * PITCH if axis == "x" else 0.0), roll=(-side * PITCH if axis == "z" else 0.0))
     x = lo + rng.uniform(0.0, 0.1)
     column = 0
     while x < hi - 0.12:
@@ -281,7 +282,7 @@ def boards(rows: Rows, key: str, side: int, ridge_u: float, eave_u: float, eave_
             origin = (middle, at_y, at_u) if axis == "x" else (at_u, at_y, middle)
             size = (width * 0.93, 0.045, length) if axis == "x" else (length, 0.045, width * 0.93)
             rows.add(f"{key}/{column}/{course}", "roof_board", "box", origin, size, rng.uniform(-1.5, 1.5) if axis == "x" else 0.0, "plank", rng.choice(("2a251e", "332c23", "3b3328", "28221b", "453b2e")),
-                     role="cutaway", layer="roof", detail=NEAR, pitch=(side * PITCH if axis == "x" else 0.0), roll=(side * PITCH if axis == "z" else 0.0))
+                     role="cutaway", layer="roof", detail=NEAR, pitch=(side * PITCH if axis == "x" else 0.0), roll=(-side * PITCH if axis == "z" else 0.0))
             if end >= run:
                 break
             s = end - 0.1
@@ -307,10 +308,10 @@ def wing_roof(rows: Rows, side: int) -> None:
     name = "west" if side < 0 else "east"
     ridge_x = side * (WING_OUT + WING_IN) / 2
     z0, z1 = -WING_OUT, HALL_SOUTH + LOG_RADIUS
-    slope_slab(rows, f"roof/wing-{name}/outer", -side, ridge_x, side * WING_EAVE_OUT, EAVE, RIDGE_WING, "z", z0, z1)
-    slope_slab(rows, f"roof/wing-{name}/inner", side, ridge_x, side * WING_IN, EAVE, RIDGE_WING, "z", z0, z1)
-    boards(rows, f"roof/wing-{name}/outer-board", -side, ridge_x, side * WING_EAVE_OUT, EAVE, "z", z0, z1)
-    boards(rows, f"roof/wing-{name}/inner-board", side, ridge_x, side * WING_IN, EAVE, "z", z0, z1)
+    slope_slab(rows, f"roof/wing-{name}/outer", side, ridge_x, side * WING_EAVE_OUT, WING_EAVE, RIDGE_WING, "z", z0, z1)
+    slope_slab(rows, f"roof/wing-{name}/inner", -side, ridge_x, side * WING_IN, EAVE, RIDGE_WING, "z", z0, z1)
+    boards(rows, f"roof/wing-{name}/outer-board", side, ridge_x, side * WING_EAVE_OUT, WING_EAVE, "z", z0, z1)
+    boards(rows, f"roof/wing-{name}/inner-board", -side, ridge_x, side * WING_IN, EAVE, "z", z0, z1)
     rows.log(f"roof/wing-{name}-ridge", (ridge_x, RIDGE_WING + 0.1, (z0 + z1) / 2), z1 - z0, 90.0, 0.5, DARK_LOG, layer="roof", role="cutaway")
 
 

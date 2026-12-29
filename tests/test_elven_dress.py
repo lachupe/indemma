@@ -9,7 +9,7 @@ from pathlib import Path
 from bake.room_rules import wall_kits
 from tools.house_lab import block_roof as B
 from tools.house_lab import elven_dress as D
-from tools.house_lab import elven_roofs, part_mesh
+from tools.house_lab import elven_fitted, elven_roofs, part_mesh
 
 ROOT = Path(__file__).resolve().parents[1]
 LOOKS = elven_roofs.read(elven_roofs.LOOKS_PATH)
@@ -75,6 +75,17 @@ def made(file: str) -> tuple[int, int]:
 
 
 class ElvenDress(unittest.TestCase):
+    def test_chimney_foot_follows_distance_across_the_ridge(self):
+        place = LOOKS["places"][RIVENDELL]
+        local = elven_roofs.looks_for(LOOKS, place)
+        shape = elven_roofs.shape_for(local, place, D.worn(place, ""), "")
+        profile = B.Profile(**shape["profile"])
+        for size, across in (((8, 16), 1), ((16, 8), 3), ((8, 8), 3)):
+            with self.subTest(size=size):
+                foot = dict(part="chimney_foot", layer="roof", material="stone", origin=[-1, 0, -3])
+                rows = elven_fitted.dress("1", size, {"place": RIVENDELL}, [foot])
+                self.assertEqual(rows[0]["origin"], [-1, round(profile.height(across, 4), 4), -3])
+
     def test_a_rooms_roof_takes_precedence_over_the_town_covering(self):
         names = elven_roofs.Names({"1": "bridge", "2": "slate", "3": "house"})
         place = {"shape": "broad", "wears": {"white_tile": "weathered_shingle"}, "own": {"bridge": "white_tile", "slate": ""}}

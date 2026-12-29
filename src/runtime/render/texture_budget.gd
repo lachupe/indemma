@@ -4,6 +4,7 @@ const FALLBACK: int = 2944 << 20
 const GUARD: int = 128 << 20
 const RECOVERY: int = 128 << 20
 const SAMPLE_MS: int = 1000
+const EVERYTHING: int = 8 << 30
 
 var target: int = FALLBACK
 var capacity: int = -1
@@ -34,6 +35,12 @@ static func card_limit(size: int) -> int:
 		return FALLBACK
 	var margin: int = maxi(3 * (size >> 4), mini(1152 << 20, 9 * (size >> 5)))
 	return size - margin
+
+func holds_everything() -> bool:
+	if shared or heap == null:
+		return false
+	var reading: PackedInt64Array = heap.call(&"sample")
+	return reading.size() == 3 and card_limit(reading[0]) >= EVERYTHING and reading[1] - reading[2] >= EVERYTHING
 
 func update(used: int, texture_bytes: int, buffer_bytes: int, device: PackedInt64Array, free_ram: int) -> void:
 	buffers = buffer_bytes

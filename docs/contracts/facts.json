@@ -20390,20 +20390,20 @@
     {
      "pattern": "\\binstance\\s+uniform\\b",
      "paths": [
-      "src/runtime/world/shaders/palette.gdshaderinc",
-      "src/runtime/world/shaders/palette_opaque.gdshaderinc",
-      "src/runtime/world/shaders/palette.gdshader",
-      "src/runtime/world/shaders/palette_both.gdshader",
-      "src/runtime/world/shaders/palette_cutout.gdshader",
-      "src/runtime/world/shaders/palette_canopy.gdshader",
-      "src/runtime/world/shaders/palette_cut.gdshader",
-      "src/runtime/world/shaders/palette_scan.gdshaderinc",
-      "src/runtime/world/shaders/palette_scan.gdshader",
-      "src/runtime/world/shaders/palette_scan_cut.gdshader",
-      "src/runtime/world/shaders/way_piece.gdshader"
+      "src/**/*.gdshader",
+      "src/**/*.gdshaderinc"
      ],
      "allow": [],
-     "known": [],
+     "known": [
+      "src/runtime/world/shaders/cave_shell_top.gdshader",
+      "src/runtime/world/shaders/inlay_lines.gdshader",
+      "src/runtime/world/shaders/lamp_glow.gdshader",
+      "src/runtime/world/shaders/rock_held.gdshaderinc",
+      "src/runtime/world/shaders/shell_cells.gdshaderinc",
+      "src/runtime/world/shaders/stand_in.gdshaderinc",
+      "src/runtime/world/shaders/window_glow.gdshader"
+     ],
+     "removed_by": "FIX.2243 stage B",
      "sample": [
       "instance uniform float cut_y = 1.0e6;"
      ]
@@ -20416,6 +20416,45 @@
    ],
    "drawn_check": "tests/storey_rendering_smoke.gd: lower-storey tall models and kit walls receive cut_y below the upper floor and clear on descent; upper-storey views, roofs, and kit walls over the figure are cut away or faded and restore when moving aside",
    "ticket": "FIX.1247",
+   "state": "settled"
+  },
+  {
+   "id": "material.piece_values",
+   "sees": "how one drawn piece differs from others wearing the same material (house shade, age, cut heights, see-through cut): held in plain uniforms of a shared copy of the material, so drawn pieces take no slot of the engine's instance table",
+   "stage": "runtime",
+   "owner": "src/runtime/ground/palette.gd:with_values",
+   "record": "",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/world/wall_fade.gd",
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/render/material_library.gd",
+    "tools/lib/house_lab_looks.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "set_instance_shader_parameter\\(&?\"(house_|cut_|shell_middle)",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "sample": [
+      "piece.set_instance_shader_parameter(&\"cut_y\", cut_y)"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/house_roof_detail_smoke.gd",
+    "tests/shader_compile_smoke.gd"
+   ],
+   "drawn_check": "tests/house_roof_detail_smoke.gd: pieces wearing the same values share one material, one piece's cut leaves the shared material whole, and taking a value off returns the material worn before",
+   "ticket": "FIX.2243",
    "state": "settled"
   },
   {
@@ -21116,6 +21155,31 @@
    ],
    "drawn_check": "tests/test_cave_tunnels.py (the built parts of a tunnel are measured: width, arch and bowl)",
    "ticket": "FEAT.776",
+   "state": "open"
+  },
+  {
+   "id": "cave.rock_top",
+   "sees": "how high the low rock round a cave stands on the map, and where the dark panel behind its opening ends",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "rooms.Place.top, set by bake/cave_shell/rooms.py",
+   "readers": [
+    "bake/cave_shell/rooms.py",
+    "src/runtime/rooms/map_room_view.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/runtime/rooms/map_room_view.gd",
+     "of": "data/cave_shell_pilot.json",
+     "parity": "tests/test_cave_rock_top_parity.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_rock_top_parity.py"
+   ],
+   "drawn_check": "tests/face_opening_smoke.gd (no cave's panel shows above the rock beside its opening)",
+   "ticket": "FIX.2231",
    "state": "open"
   },
   {

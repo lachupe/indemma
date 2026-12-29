@@ -1,4 +1,5 @@
 {
+	"dwarven_galleries.APARTMENTS": "(?s)\\bdwarven apartments\\b.*\\bbalconies\\b",
 	"dwarven_hall.MARBLE": "\\bmarble (?:pillars?|columns?)\\b",
 	"dwarven_hall.OBSIDIAN": "\\bobsidian (?:pillars?|columns?)\\b",
 	"dwarven_hall.THREADED": "\\b(?:pillars?|columns?) spun with (?:glittering )?threads of metal\\b",

@@ -48,7 +48,8 @@ static func fitted_edge(catalogue: MapCatalogue, rooms: PackedStringArray) -> bo
 
 
 static func fitted(room: MapRoomView, catalogue: MapCatalogue) -> bool:
-	return room != null and room.wall_kit in ["dwarven", "dwarven_ruined"] and room.masonry == "worked" and selected(catalogue, room.id, WallKits.row("dwarven"))
+	return room != null and room.masonry == "worked" and room.wall_kit in ["dwarven", "dwarven_ruined", "dwarven_hall", "dwarven_hall_ruined"] \
+			and selected(catalogue, room.id, WallKits.row("dwarven"))
 
 
 static func panel_kind(path: String) -> String:
@@ -65,6 +66,20 @@ static func stone() -> ShaderMaterial:
 static func block(tool: SurfaceTool, centre: Vector3, size: Vector3, shade: float) -> void:
 	tool.set_color(Color(shade, shade, shade))
 	HouseKitCrown.append_box(tool, size, Transform3D(Basis.IDENTITY, centre))
+
+
+static func return_wall(tool: SurfaceTool, ends: Array[Vector3], bottom: float, top: float) -> void:
+	var along := ends[1] - ends[0]
+	var across := ends[2]
+	var centre := (ends[0] + ends[1]) * 0.5
+	var tall := top - bottom
+	block(tool, centre + Vector3.UP * (bottom + tall * 0.5), along.abs() + Vector3.UP * tall + across.abs() * 0.52, 0.82)
+	for level: float in [bottom + 0.32, top - 0.28]:
+		block(tool, centre + Vector3.UP * level, along.abs() + Vector3.UP * 0.44 + across.abs() * 0.81, 0.94)
+	if along.length() > 2.4:
+		for end: Vector3 in [ends[0], ends[1]]:
+			var foot := end.move_toward(centre, 0.61) - across * 0.33 + Vector3.UP * bottom
+			support(tool, foot, tall, 0.74, 0.48, true, -across)
 
 
 static func panel(bounds: AABB, pilaster: bool) -> Mesh:
