@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "The three doors in pictures shut and open"}
 topic_plan: "self"
 fast_check: "a check red before"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2312-rock-doors-1229"
+worktree: "mume3d-bf-1352"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1352", "branch": "fix/2312-rock-doors-1229", "started": "2026-12-29T12:05:19Z"}
 ---
 
 # FIX.2312 — Found doors in rock: 7349 south shows bare rock and a plank, the brushwood door of 107235 west and 107238 east hangs in the air when open
