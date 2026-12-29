@@ -104,13 +104,14 @@ static func own_rock(patch: Dictionary, terrain: String, name: String, descripti
 		return ""
 	var materials: Dictionary = TypedRead.dict_of(patch.get("materials"))
 	var walls: String = str(materials.get("walls", ""))
-	var said: bool = str(TypedRead.dict_of(materials.get("how")).get("walls", "")) in ROOM_SAID
-	var named: bool = _has("masonry_rule.ROCK_NAME", name)
-	var rock: bool = said and walls == "living_rock" and kit.is_empty() and family == "natural"
-	if under_rock and not said and (named or _has("masonry_rule.SAYS_CAVE", description)):
-		rock = true
-	if rock:
-		return "rough" if _has("masonry_rule.HAND_WORKED", name) else "natural"
+	var how: String = str(TypedRead.dict_of(materials.get("how")).get("walls", ""))
+	var said: bool = how in ROOM_SAID
+	var bare: bool = said and walls == "living_rock" and kit.is_empty() and family == "natural" \
+			and (how != "implied" or _has("masonry_rule.SAYS_ROCK", name + "\n" + description))
+	var cave: bool = under_rock and not said and not _has("masonry_rule.SAYS_SQUARED", description) \
+			and (_has("masonry_rule.ROCK_NAME", name) or _has("masonry_rule.SAYS_CAVE", description))
+	if bare or cave:
+		return "rough" if _has("masonry_rule.HAND_WORKED", name) or _has("masonry_rule.CARVED_OUT", description) else "natural"
 	return "rough" if under_rock and said and walls == "hewn_rock" and _has("masonry_rule.SAYS_ROUGH_HEWN", description) else ""
 
 static func drawer(answer: Dictionary, terrain: String, name: String, description: String, under_rock: bool, up_a_tree: bool, kit: String,

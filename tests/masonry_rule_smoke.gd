@@ -111,6 +111,16 @@ func check_own_rock() -> void:
 		"Walls the room states stand over its name")
 	check(rocked("Chasm Trail", "The trail winds down into the dark.", "", "", "dwarven", "worked") == "built", "A chasm is no walls of rock")
 	check(rocked("Mine Shaft", "One of the shafts in this cave complex.", "", "", "dwarven", "worked") == "built", "A room in a cave complex is no cave")
+	check(rocked("A Freezing Cave", "This freezing-cold cavern is just a small room neatly chiselled from the surrounding granite.", "", "",
+		"dwarven", "worked") == "built", "A chiselled room keeps its people's walls, though it calls itself a cavern")
+	check(rocked("Cave of Scars", "This small foursquare room was a storage room. There is a firepit in the cave's centre.", "", "",
+		"dwarven", "worked") == "built", "A foursquare room keeps its people's walls, though it is named a cave")
+	check(rocked("A Dark and Rank Landing", "A shallow pool extends, except to the south where a narrow dark tunnel can be seen.",
+		"living_rock", "implied") == "built", "Implied rock needs a rock or cave word of the room's own")
+	check(rocked("Inside the Catacombs", "The ground here is sticky to walk on.", "living_rock", "implied") == "natural",
+		"Catacombs are a rock word: the run of them stays one")
+	check(rocked("Dank Dungeon", "No care was taken to smooth the wall, carved out in the rock of the mountains.", "living_rock") == "rough",
+		"Living rock carved out is rough")
 	check(rocked("Cellar", "Far from any cave, a tidy room.", "", "", "mannish", "worked") == "built", "A mention of a cave is no cave")
 
 func check_hollow() -> void:
