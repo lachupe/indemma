@@ -78,16 +78,13 @@
 		"mume:4985331": {"house_words": {"from": "mume:4502522", "walls": "brick", "walls_quote": "a large brick building"}},
 		"mume:11583915": {
 			"add": [{"prop": "pottery", "origin": "hand", "evidence": "by hand, MAPEDIT.1584 (the user 2026-12-28: \"this model has to go\"); room text: Jars for herbs and spices line the shelf over a stove."}],
-			"suppress": ["drying_herbs"],
-			"curated": true
+			"suppress": ["drying_herbs"]
 		},
 		"mume:11894622": {
-			"suppress": ["drying_herbs"],
-			"curated": true
+			"suppress": ["drying_herbs"]
 		},
 		"mume:12391595": {
-			"suppress": ["drying_herbs"],
-			"curated": true
+			"suppress": ["drying_herbs"]
 		},
 		"mume:15896248": {
 			"curated": true,
@@ -151,21 +148,16 @@
 		"mume:8548524": {"curated": true, "suppress": ["hut"], "hand": [{"prop": "hut", "pieces": ["vale_beorn_shed"], "anchor": "floor", "at": [6.0, 5.0], "facing": 270.0, "height": 4.79, "tint": "none", "evidence": "by hand: FEAT.633 (study of Beorn's farm, 2026-12-25); a shed east of the track of 9700, its door to the track; the words: \"a group of small wooden buildings\""}], "note": "hand entry, 2026-12-26: Beorn's farm outbuildings (9700): FEAT.633, the study of 2026-12-25. Undo: drop this entry"},
 		"mume:11188952": {"curated": true, "suppress": ["next_dunland_granary_raised"], "note": "FEAT.633 (Beorn farm whole-farm review, 2026-12-26): room 9704 is the building itself, with its fitted log walls and roof. Suppress the generic whole-building floor item.", "ceiling_rise": 1.05},
 		"mume:2499445": {
-			"suppress": ["drying_herbs"],
-			"curated": true
+			"suppress": ["drying_herbs"]
 		},
 		"mume:4296223": {
-			"suppress": ["drying_herbs"],
-			"curated": true
+			"suppress": ["drying_herbs"]
 		},
 		"mume:5014262": {
-			"suppress": ["drying_herbs"],
-			"curated": true
+			"suppress": ["drying_herbs"]
 		},
 		"mume:5141210": {
-			"add": [{"prop": "hay", "origin": "hand", "evidence": "by hand, MAPEDIT.1584 (the user 2026-12-28: \"this model has to go\"); room text: wooden frames with patches of grass drying in the wind"}],
-			"suppress": ["drying_herbs"],
-			"curated": true
+			"suppress": ["drying_herbs"]
 		},
 		"mume:6345230": {
 			"suppress": ["shackles"],
@@ -187,8 +179,7 @@
 			]
 		},
 		"mume:9028567": {
-			"suppress": ["drying_herbs"],
-			"curated": true
+			"suppress": ["drying_herbs"]
 		},
 		"mume:9151319": {
 			"hand": [
@@ -1995,9 +1986,9 @@
 				{"prop": "barrel", "at": [-4.6, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."},
 				{"prop": "barrel", "at": [-2.5, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."},
 				{"prop": "barrel", "at": [2.5, 5.9], "facing": 180, "scale": 0.8, "evidence": "by hand, FEAT.844: Small barrels along the side walls of the pipeweed shop."},
-				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-4.6, 5.9], "facing": 180.0, "height": 0.768, "tint": "none", "evidence": "by hand, MAPEDIT.1584; room text: small barrels are stacked around the side walls; the door is west, so both north and south are side walls"},
-				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-2.5, 5.9], "facing": 180.0, "height": 0.768, "tint": "none", "evidence": "by hand, MAPEDIT.1584; room text: small barrels are stacked around the side walls"},
-				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [2.5, 5.9], "facing": 180.0, "height": 0.768, "tint": "none", "evidence": "by hand, MAPEDIT.1584; room text: small barrels are stacked around the side walls"}
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-4.6, -5.9], "facing": 0.0, "height": 0.768, "tint": "none", "evidence": "by hand, MAPEDIT.1584; room text: small barrels are stacked around the side walls; the door is west, so both north and south are side walls"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-2.5, -5.9], "facing": 0.0, "height": 0.768, "tint": "none", "evidence": "by hand, MAPEDIT.1584; room text: small barrels are stacked around the side walls"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [2.5, -5.9], "facing": 0.0, "height": 0.768, "tint": "none", "evidence": "by hand, MAPEDIT.1584; room text: small barrels are stacked around the side walls"}
 			],
 			"curated": true,
 			"suppress": ["barrel"]
