@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9baaa21fa501346d8c4d7301411194fb"
 requested_at: "2026-12-29T15:34:15Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The question about leaving retirement stands as a card with yes and no"}
+topic_plan: "self"
+fast_check: "wave4_dialogs_smoke"
+deep_check: "TestQuestionLines in indemma-libs, landing gate"
 ---
 
 # MAPEDIT.1651 — Oh, this quistion did NOT appear on my screen, this needs a raise and be shown as selection
@@ -115,7 +118,10 @@ _Read at intake on 2026-12-29 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- When MUME waits for an answer to a question with listed choices, a card with the question and one button per choice stands over the other windows
+- A press sends that choice once; the card closes when the question is answered in any way or the connection ends
+- Nothing is answered by itself; Escape hides the card and sends nothing
+- The core's automatic reads wait while a question is open
 
 ## Processing and acceptance
 
