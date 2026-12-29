@@ -229,6 +229,11 @@ def work_files(root: Path, base: str, head: str, shas: list[str]) -> set[str]:
 
 
 BAKED_WORLD = "data/world/manifest.json"
+LOOKS = ("assets/", "data/render/floor_tiles.json", "data/render/material_kinds/", "data/render/placed_models.json",
+         "data/landmarks.json", "data/overlays/landmarks_hand.json")
+FAILED = re.compile(r"^## (?:Verification \S+ failed\b|Acceptance \S+ broken\b|Reopened \d{4}-)")
+VOID = re.compile(r"^(?:## Note \S+ the failed verification above|The 'Verification \S+ failed' above) is void")
+JUDGED = re.compile(r"^(?:## Verification ([0-9a-f]{7,40}) failed|(?:The landing|Bake) ([0-9a-f]{7,40}) (?:names it|did not hold))")
 
 
 def not_baked(root: Path, base: str, head: str, files: set[str]) -> str:
@@ -241,6 +246,50 @@ def not_baked(root: Path, base: str, head: str, files: set[str]) -> str:
     if landing_kind.decide(rows, bake_kind=landing_kind.bake_kinds(root), rule_files=landing_kind.rules(root))["bake"]:
         return ""
     return "its work changes nothing the bake reads"
+
+
+def last_failure(path: Path) -> tuple[str, float] | None:
+    """The record's last failed look that no later line voids: the landing it judged ("" where it names none) and when it
+    was committed (endless when it is not yet). The line's own commit counts, through renames of the record."""
+    path = path.resolve()
+    lines = path.read_text().splitlines()
+    at = max((number for number, line in enumerate(lines) if FAILED.match(line)), default=-1)
+    if at < 0 or any(VOID.match(line) for line in lines[at:]):
+        return None
+    end = next((number for number in range(at + 1, len(lines)) if lines[number].startswith("## ")), len(lines))
+    named = next((match[1] or match[2] for line in lines[at:end] if (match := JUDGED.match(line))), "")
+    blame = git(path.parent, "blame", "--porcelain", "-L", f"{at + 1},{at + 1}", "--", path.name)
+    if blame.startswith("0" * 40):
+        return named, float("inf")
+    return named, int(re.search(r"^committer-time (\d+)$", blame, re.M)[1])
+
+
+def landed_before(root: Path, base: str, ident: str) -> bool:
+    """Whether `base` holds a cure of the ticket, under its id or a former one, that its last failed look did not judge:
+    one outside the landing that look names, or, where it names none, one committed later."""
+    row = task_index.by_id(task_index.load(root)).get(ident)
+    names = {ident, *(ticket_ids.former(row) if row else [])}
+    held = [sha for sha, values in trailers.log(root, base, "Fixes", "--fixed-strings", *(f"--grep={name}" for name in names))
+            if names & set(IDS.findall(" ".join(values)))]
+    failure = last_failure(root / row["path"]) if row else None
+    if not held or failure is None:
+        return bool(held)
+    landing, when = failure
+    if landing and _commit(root, landing):
+        return any(not task_index.is_ancestor(root, sha, landing) for sha in held)
+    return any(int(git(root, "show", "-s", "--format=%ct", sha)) > when for sha in held)
+
+
+def unjudged(root: Path, base: str, head: str, ident: str, files: set[str]) -> str:
+    """Why unchanged room prints say nothing against the ticket, "" when they do: not_baked()'s reasons, and what a print
+    cannot show (FIX.2214): it names a model or a picture without reading it and leaves out a neighbour's landmark, and the base
+    may hold the cure already."""
+    reason = not_baked(root, base, head, files)
+    if reason:
+        return reason
+    if any(path.startswith(LOOKS) for path in files):
+        return "its work changes a model, a picture or a landmark, which a room's print does not show"
+    return "an earlier landing already brought its work into the base" if landed_before(root, base, ident) else ""
 
 
 def test_only(root: Path, row: dict, base: str, sha: str) -> list[str]:
