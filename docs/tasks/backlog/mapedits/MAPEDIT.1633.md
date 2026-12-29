@@ -13,48 +13,27 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
-
+2026-12-29, Tharbad reshaping. “So, start reshaping Tharbad. Start with Chapman's Lane and work through the plan.”
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Give Shadows’ Street, Snake Alley, Black Blood and Sharp Knife a mix of narrow approaches and wider turns inspired by Bree. Keep combat movement, hidden ways, corners, squares and main approaches clear.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 11510 11511 11518 11519 11502 11503 11515 11500 11514 11548 11549 11564 11563 11565 11535
+Inspect the whole rooms and approaches after bake.
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
+“Move the stable onto the bank and keep the river clear”
 
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+“Also the gate to the east should clear, The western part also needs a reshape, the river should clear the pier should be leading to the water as well.
 
-## Result and handoff
+The city needs a reshape!”
 
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
+“But also look at the narrowness of the street, look at bree for inspiration. 
 
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+At the same time - this is an important PK city, used to be. So playable area should be well placed”
+
+Use room words and measured widths in Bree. Preserve all exits, full squares and junctions. Keep frontage, door and corner clearance, including the Inner Yard edge, and do not move the riverside or main roads.
+Undo by reverting the ticket change.
