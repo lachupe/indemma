@@ -229,8 +229,8 @@ def work_files(root: Path, base: str, head: str, shas: list[str]) -> set[str]:
 
 
 BAKED_WORLD = "data/world/manifest.json"
-LOOKS = ("assets/", "data/render/floor_tiles.json")
-FAILED_LOOK = re.compile(r"^## Verification (\d{4}-\d\d-\d\d): failed", re.M)
+LOOKS = ("assets/", "data/render/floor_tiles.json", "data/render/material_kinds/")
+VERDICT = re.compile(r"^## (?:Verification \S+?:? (failed)\b|Note \S+ the failed verification above is void)")
 
 
 def not_baked(root: Path, base: str, head: str, files: set[str]) -> str:
@@ -245,15 +245,36 @@ def not_baked(root: Path, base: str, head: str, files: set[str]) -> str:
     return "its work changes nothing the bake reads"
 
 
+def failed_at(path: Path) -> float:
+    """When the record's last failed look was committed: 0 without one or when a later note voids it, endless when it is not
+    committed yet. The line's own commit counts, through renames of the record."""
+    path = path.resolve()
+    said = [(number, match[1]) for number, line in enumerate(path.read_text().splitlines(), 1) if (match := VERDICT.match(line))]
+    if not said or not said[-1][1]:
+        return 0
+    blame = git(path.parent, "blame", "--porcelain", "-L", f"{said[-1][0]},{said[-1][0]}", "--", path.name)
+    if blame.startswith("0" * 40):
+        return float("inf")
+    return int(re.search(r"^committer-time (\d+)$", blame, re.M)[1])
+
+
+def landed_at(root: Path, base: str, sha: str) -> int:
+    """When `sha` came into `base`: the commit time of the first commit on base's own line that holds it."""
+    own = git(root, "rev-list", "--first-parent", base).split()
+    after = set(git(root, "rev-list", "--ancestry-path", f"{sha}..{base}").split()) | {sha}
+    return int(git(root, "show", "-s", "--format=%ct", [one for one in own if one in after][-1]))
+
+
 def landed_before(root: Path, base: str, ident: str) -> bool:
-    """Whether `base` already holds a commit whose `Fixes:` trailer names the ticket and no look has failed since that day."""
-    held = [sha for sha, values in trailers.log(root, base, "Fixes", "--fixed-strings", f"--grep={ident}")
-            if ident in IDS.findall(" ".join(values))]
+    """Whether `base` holds a cure of the ticket, under its id or a former one, that landed after its last failed look."""
+    row = task_index.by_id(task_index.load(root)).get(ident)
+    names = {ident, *(ticket_ids.former(row) if row else [])}
+    held = [sha for sha, values in trailers.log(root, base, "Fixes", "--fixed-strings", *(f"--grep={name}" for name in names))
+            if names & set(IDS.findall(" ".join(values)))]
     if not held:
         return False
-    row = task_index.by_id(task_index.load(root)).get(ident)
-    failed = FAILED_LOOK.findall((root / row["path"]).read_text()) if row else []
-    return max(failed, default="") < git(root, "show", "-s", "--format=%cs", held[0]).strip()
+    failed = failed_at(root / row["path"]) if row else 0
+    return any(landed_at(root, base, sha) > failed for sha in held)
 
 
 def unjudged(root: Path, base: str, head: str, ident: str, files: set[str]) -> str:
