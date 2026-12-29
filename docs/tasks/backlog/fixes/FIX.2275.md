@@ -12,36 +12,24 @@ verification: {}
 # FIX.2275 — Minas Brethil — carry the local river under the plank bridge outside the east wall
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+User “Ok, keep minas part of the fornost instance, but layout it properly, as the texts suggest - outside of the east wall, over the bridge etc” and “Fixed the plank bridge and how it goes?” With MAPEDIT.1600 bringing the castle into the town frame, carry the local stream beneath Wooden Bridge 116915 only, outside the eastern wall. No overworld river, castle icon or new game exit.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 116914 west approach, 116915 wooded crossing, 116916 north bank towards the beech gate at 3764. Sound timber deck along the actual west and north ways, solid turn, no extra leg or dead end. Preserve the walking level.
+- A small clear stream crosses UNDER that deck and continues into open land on both sides. Keep the two abutments dry. No unrelated sea, course or nearby room changes.
+- Use the existing frame_land.lay_streams, frame_coast input, and shared deck owner. No fake gulf, new water room, duplicated deck or alternate floor.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 116913, 116914, 116915, 116916, 3764, 3779
+
+Test test_frame_land.py for inland streams and a measured crossing on this layout. Include deck_one_walk_smoke. Visuals along route from the town and from the battlements after package.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+18 December streets section N, layout section 2.8, and room 116915 name a small clear river and a strong wooden bridge. The October nested space moves inside the city frame by user decision. Lead design turns north before crossing. The local stream course is an inference. No mapped river in the overworld around Fornost, see storage/fornost-city29/overworld.txt.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implement and verify with MAPEDIT.1600.
