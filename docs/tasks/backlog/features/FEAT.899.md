@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "6 right-column buttons open their windows, dialog queries filter cleanly, News unread updates on read"}
+topic_plan: "self"
+fast_check: "wave4_dialogs_smoke,wave4_text_core_smoke,info_window_smoke"
+deep_check: "landing gate + live check"
 ---
 
 # FEAT.899 — Trim right column to 6 window buttons, sync News unread on read, and filter dialog queries
