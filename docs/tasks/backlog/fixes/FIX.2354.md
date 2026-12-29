@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "an item operation ending during the refresh's read asks the carried list again"}
 topic_plan: "self"
 fast_check: "quiet_room_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2354-item-refresh-1229"
+worktree: "mume3d-bf-2354"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2354", "branch": "fix/2354-item-refresh-1229", "started": "2026-12-29T22:59:55Z"}
 ---
 
 # FIX.2354 — An item action during a hidden room read can leave the carried list unrefreshed
