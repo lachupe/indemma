@@ -67,3 +67,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec 21:30: fourth try rejected by picture (2346-passage-shade.png): with the ambient share and the rock's colour at the front, 7349 is good by day, 11595 and 1384 stay pure black. So two causes stand together: the shader's cut (cured on fix/2346-passage-shade-1229 @ 8ea6e18050) and the fan's missing normals (round 1: with real normals joints showed in shade, but with the cut still in, 7349 was dark). Not tried: both cures together. Waits for the user's word; never land fix/2346-passage-shade-1229 or fix/2346-black-openings-1229 as they are.
+
+## Decisions and evidence
+
+29 Dec, the user on 2346-passage-shade.png (7349 with its lit passage, 11595 and 1384 black in the bridge's shade): "Looks good to me". Read as: the look is accepted, no further try. The game keeps the drawing it has, which differs from the picture only in the slightly paler front ring at 7349; neither fix/2346 branch is landed.
