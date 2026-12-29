@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ae4f0f5f2967aada797277f3b14519b4"
 requested_at: "2026-12-29T00:02:44Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "In 5115 the timber support stands whole under the ceiling, no part inside the rock."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1603 — the upper part of this support hides in the rock
