@@ -13,23 +13,26 @@ def shot_path(shots_dir, name):
     return candidate if os.path.isfile(candidate) else None
 
 
-def finding_your_way(shots_dir, _by_cmd):
+def finding_your_way(shots_dir, by_cmd):
     s = g.blank(73)
+    k_map = g.key_for_command(by_cmd, lambda c: c == "#window map", "M")
     src = shot_path(shots_dir, "hud-calm.png")
     if src:
-        g.pin(s, src, (1440, 0, 1920, 440), 392, 42, 470, 430, -0.6, "minimap: find, grid, pan & travel", 2, true_colour=True)
+        g.pin(s, src, (1440, 0, 1920, 440), 392, 42, 470, 430, -0.6, "map: find, grid, pan & travel", 2, true_colour=True)
 
-    g.note(s, (44, 62), "double click a room\non the map to\ntravel there", 25, 1.5)
-    g.arrow(s, (268, 126), (706, 232), -20, 3)
+    b_m = g.key_combo(s, 48, 56, k_map, size=46, seed=2)
+    g.note(s, (b_m[2] + 14, 64), "large map", 24, 1.2)
+    g.note(s, (44, 124), "click a room on the\nmain map to\ntravel there", 24, 1.2)
+    g.arrow(s, (268, 174), (706, 232), -18, 3)
 
-    g.note(s, (44, 286), "drag to pan;\nright click for\nMinimap menu &\nReset view", 24, -1.5)
+    g.note(s, (44, 296), "drag to pan;\nright click for\nMinimap menu &\nReset view", 24, -1.5)
     g.arrow(s, (266, 366), (646, 296), 18, 4)
 
     g.note(s, (924, 72), "magnifying glass:\nFind a room by name", 24, -1.5)
-    g.arrow(s, (916, 114), (850, 122), 12, 5)
+    g.arrow(s, (916, 114), (824, 120), 10, 5)
 
     g.note(s, (924, 214), "grid icon:\ntoggle room grid", 24, 1.5)
-    g.arrow(s, (916, 236), (822, 134), -16, 6)
+    g.arrow(s, (916, 236), (778, 134), -18, 6)
 
     g.mascot(s, 1100, 540, 1.0, "point", seed=7)
     return s
@@ -64,15 +67,18 @@ def fighting(shots_dir, by_cmd):
     return s
 
 
-def report_a_problem(shots_dir, _by_cmd):
+def report_a_problem(shots_dir, by_cmd):
     s = g.blank(79)
+    k_bug = g.key_for_command(by_cmd, lambda c: "#createticket" in c, "F11")
     src = shot_path(shots_dir, "hud-calm.png")
     if src:
         g.pin(s, src, (1240, 0, 1920, 220), 210, 56, 860, 278, -0.5, "top-right strip: click the flag to report a map problem", 2, true_colour=True)
 
-    g.note(s, (64, 412), "or type on the command line:", 25, 1.2)
-    s.rrect((64, 464, 460, 524), 8, fill=g.DARK, outline=g.INK, width=2.6, seed=3)
-    s.text((88, 482), "#createticket", g.MONO, 22, g.GOLD)
+    b_bug = g.key_combo(s, 64, 386, k_bug, size=48, seed=6)
+    g.note(s, (b_bug[2] + 16, 396), "opens the bug report prompt", 24, 1.0)
+    g.note(s, (64, 456), "or type on the command line:", 23, -0.8)
+    s.rrect((64, 496, 440, 550), 8, fill=g.DARK, outline=g.INK, width=2.6, seed=3)
+    s.text((88, 512), "#createticket", g.MONO, 22, g.GOLD)
 
     g.note(s, (520, 412), "Captures the room ID and your note\nso builders can fix walls, doors,\nmodels or descriptions.", 24, -1.0)
     g.arrow(s, (1126, 214), (1028, 108), -18, 4)
@@ -103,14 +109,14 @@ def sound(shots_dir, _by_cmd):
     s = g.blank(93)
     src = shot_path(shots_dir, "hud-calm.png")
     if src:
-        g.pin(s, src, (1120, 0, 1920, 170), 190, 52, 920, 196, -0.4, "top-right strip: music, sound, status, link, flag & gear", 2, true_colour=True)
+        g.pin(s, src, (1460, 0, 1920, 140), 190, 52, 920, 210, -0.4, "top-right strip: sound, consent, status, link, flag & gear", 2, true_colour=True)
 
     g.note(s, (64, 344), "Sound & music", 26, 1.0, path=g.HEADING)
     g.note(s, (64, 386), "The speaker on the top-right strip mutes\nor adjusts music and effects on the fly.\nFull sliders live in Settings > Sound & Alerts.", 23, -0.6)
 
     g.note(s, (664, 344), "Bring your own sounds", 26, -1.0, path=g.HEADING)
     g.note(s, (664, 386), "Drop your own .ogg or .wav files into\nuser://sounds to override music, ambient\nbeds, combat hits or alerts.", 23, 0.6)
-    g.arrow(s, (260, 336), (344, 100), -18, 3)
+    g.arrow(s, (260, 336), (496, 114), -16, 3)
     g.mascot(s, 1150, 550, 0.95, "wave", seed=4)
     return s
 
