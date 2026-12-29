@@ -1173,6 +1173,11 @@ func check_sync() -> void:
 	window.enter_give({"id": 7, "name": "the cityguard", "word": "cityguard"}, {})
 	if not window.give_item.is_connected(inventory.give_item):
 		window.give_item.connect(inventory.give_item)
+	inventory.dispatch("equipment", false)
+	window.select_item(window.cell_for("inventory", 0))
+	inventory.ctx.session.gate.question_asked.emit()
+	check(window.give_receipt.text.begins_with("Not sent") and carried() == ["a dagger"], "sync: MUME asks a question: the queued gift is not called sent: %s %s" % [window.give_receipt.text, carried()])
+	await drain()
 	window.select_item(window.cell_for("inventory", 0))
 	check(last_sent() == "give dagger cityguard", "sync: give mode gives the dagger: %s" % last_sent())
 	check(carried().is_empty(), "sync: the given dagger leaves the list at once: %s" % [carried()])

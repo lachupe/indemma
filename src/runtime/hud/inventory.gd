@@ -217,6 +217,8 @@ func use_classifier(shared: ItemClassifier) -> void: # the session's one table i
 func drop_for_question() -> void:
 	var asked_for: bool = not _queued_move.is_empty() or (not _queued_look.is_empty() and _queued_look_source.is_empty())
 	if not _queued_move.is_empty():
+		if str(_queued_move["target"].get("role", "")) == "give":
+			window.give_receipt.refused("Not sent: MUME asks a question.")
 		_queued_move.clear()
 		model.revert()
 		refresh_if_open()
