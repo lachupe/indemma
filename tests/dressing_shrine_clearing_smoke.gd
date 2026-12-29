@@ -16,6 +16,8 @@ func left_of(id: String, group: String, at: Vector3) -> int:
 	var map := MapCatalogue.new()
 	map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [0, 0, 0],
 		"fields": {"terrain": ["FOREST"], "description": [""], "area": ["Lorien"]}, "exits": {}})
+	map.layout.ground = GroundHeight.new(map.layout)
+	map.layout.take_grounds({id: {"f": 0.0}})
 	var groups: Dictionary[String, Array] = {group: [Transform3D(Basis.IDENTITY, at)]}
 	DressingKeepOuts.of(map, id, [], {}).apply(groups, false)
 	return groups[group].size()
