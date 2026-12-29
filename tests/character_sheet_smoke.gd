@@ -470,15 +470,6 @@ func run() -> void:
 	app.hud.windows.place(window)
 	await settle(3)
 	var sheet_scroll := window.find_child("ScrollBody", true, false) as ScrollContainer
-	var tall: Array = []
-	for part: Node in window.find_children("*", "Control", true, false):
-		if part is PanelContainer or part.name in ["ScrollBody", "Columns", "MidColumns"]:
-			tall.append("%s=%d" % [part.name, (part as Control).size.y])
-	print("SHEETDIAG window %s floor %s page %s content %s hud %s bars %s parts %s" % [window.get_global_rect(), app.hud.window_floor(),
-		sheet_scroll.size.y, sheet_scroll.get_child(0).get_combined_minimum_size().y, app.hud.screen, app.hud.bars.get_global_rect(), tall])
-	for part: Node in window.find_children("*", "Label", true, false):
-		if (part as Label).is_visible_in_tree() and (part as Label).size.y > 26.0:
-			print("SHEETDIAG label %s %s '%s'" % [part.get_path().get_concatenated_names().right(90), (part as Label).size, (part as Label).text])
 	check(sheet_scroll != null and not sheet_scroll.get_v_scroll_bar().visible,
 		"at 1280x800 with full data the character sheet fits on one page without vertical scrolling: page %s, content %s" % [
 			sheet_scroll.size.y, sheet_scroll.get_child(0).get_combined_minimum_size().y])
