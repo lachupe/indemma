@@ -225,7 +225,6 @@ func answer_out() -> void:
 		link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": str(quiet.out["id"]), "text": str(quiet.out["text"]), "status": "done", "lines": []}]])
 	await settle(3)
 
-## FIX.2293: MUME's answer to the level check, with the automatic commands shown in the Transcript: words, never the MMXP line.
 func answer_level() -> void:
 	var console: ConsolePanel = app.console
 	var quiet: QuietRead = app.session_controller.quiet
@@ -239,6 +238,8 @@ func answer_level() -> void:
 	check(not "MMXP 7" in written, "and not MUME's marked line: %s" % [written])
 	var named: Dictionary = {"status": "done", "lines": [line]}
 	check(AutoFilter.answer_lines(QuietRead.LEVEL_REQUEST, named, false).is_empty(), "a marked line with no figures heard is not written")
+	var set_read: Dictionary = {"status": "done", "lines": ["MMAB reference Str:17 Int:14 Wis:11 Dex:15 Con:18 Wil:11 Per:10"]}
+	check(AutoFilter.answer_lines("info MMAB reference %B", set_read, false).is_empty(), "nor the marked line of an ability set")
 
 ## Every other sender of FIX.213's inventory through its own path: one labelled line each.
 func other_senders() -> void:

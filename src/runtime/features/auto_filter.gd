@@ -12,14 +12,19 @@ var _log_shown: bool = false
 var _transcript_shown: bool = false
 var _hidden_sources: Dictionary[String, bool] = {}
 
-static func answer_lines(command: String, reply: Dictionary, named: bool) -> PackedStringArray:
+static func answer_lines(command: String, reply: Dictionary, named: bool, level: Dictionary = {}) -> PackedStringArray:
 	var written := PackedStringArray()
 	var sheet: Variant = reply.get("sheet")
 	if sheet is Dictionary:
 		written = sheet_lines(sheet)
 	else:
 		for line: Variant in TypedRead.arr_of(reply.get("lines", [])):
-			written.append(ExamineCapture.clean(str(line)).trim_suffix("\n"))
+			var said: String = ExamineCapture.clean(str(line)).trim_suffix("\n")
+			if said.begins_with("MMXP "):
+				if said.strip_edges() == str(level.get("text", "")).strip_edges():
+					written.append(level_words(level))
+			elif not said.begins_with("MMAB "):
+				written.append(said)
 	var status: String = str(reply.get("status", ""))
 	if status != "done":
 		var reason: String = str(reply.get("reason", ""))
@@ -28,6 +33,12 @@ static func answer_lines(command: String, reply: Dictionary, named: bool) -> Pac
 	if not named and not written.is_empty():
 		written.insert(0, "> " + command)
 	return written
+
+static func level_words(level: Dictionary) -> String:
+	var words: String = "level %d" % int(level.get("level", 0))
+	if level.has("neededXp"):
+		words += ", %s experience to go" % CharVitals.grouped(maxf(CharVitals.number(level["neededXp"], 0.0), 0.0))
+	return words
 
 static func sheet_lines(sheet: Dictionary) -> PackedStringArray:
 	var pools := PackedStringArray()
