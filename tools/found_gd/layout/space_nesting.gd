@@ -67,7 +67,7 @@ static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 		packed_storeys.append(layout.storey_of(str(members[0])))
 	var found: Array[Vector3i] = []
 	for cell: Vector3i in candidates:
-		if not layout.rooms_at(frame, cell).is_empty() or layout.covered(frame, cell):
+		if not layout.rooms_at(frame, cell).is_empty() or layout.covered(frame, cell) or street_ascent(layout, frame, cell):
 			continue
 		var in_group: bool = false
 		for index: int in range(packed.size()):
@@ -89,6 +89,18 @@ static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 	found.sort()
 	layout.claimed.holes[frame] = found
 	return found.duplicate()
+
+static func street_ascent(layout: MapLayout, frame: StringName, cell: Vector3i) -> bool:
+	for room: String in layout.rooms_at(frame, cell - Vector3i(0, 0, 1)):
+		if layout.terrain_of(room) not in ["CITY", "ROAD"]:
+			continue
+		for above: String in layout.room_table.leads(room, "up"):
+			if layout.terrain_of(above) not in ["CITY", "ROAD"]:
+				continue
+			for side: int in range(4):
+				if above in layout.rooms_at(frame, cell + Grid.OFFSETS[side]):
+					return true
+	return false
 
 static func left_for_another_frame(layout: MapLayout, frame: StringName, room: String) -> bool:
 	var space: StringName = layout.space_of(room)

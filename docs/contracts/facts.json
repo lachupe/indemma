@@ -9498,9 +9498,9 @@
   },
   {
    "id": "frame.vacated_cell",
-   "sees": "what stands at a cell of a frame (the world or a space) that a room left on MMapper's grid: a closed building only where the room was taken into a frame of its own (an instance) in a town; the frame's open ground where the frame itself draws the room elsewhere (moved, or a miniature's realised into it)",
+   "sees": "what stands at a cell of a frame (the world or a space) that a room left on MMapper's grid: a closed building only where the room was taken into a frame of its own (an instance) in a town and no street climbs from below it to an adjoining street. The frame's open ground where the frame itself draws the room elsewhere (moved, or a miniature's realised into it)",
    "stage": "shared rule",
-   "owner": "tools/found_gd/layout/space_nesting.gd:left_for_another_frame",
+   "owner": "tools/found_gd/layout/space_nesting.gd:holes",
    "record": "",
    "readers": [
     "tools/found_gd/layout/space_nesting.gd",
@@ -9509,7 +9509,13 @@
     "src/runtime/rooms/discovery_neighbours.gd",
     "tools/edit/map_measures.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/layout_py/map_layout.py",
+     "of": "tools/found_gd/layout/space_nesting.gd",
+     "parity": "tests/test_vacated_cells.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/moved_room_no_trace_smoke.gd",
