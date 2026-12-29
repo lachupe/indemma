@@ -10,11 +10,12 @@ verification: {"scenario": "The acceptance bullets hold in the named test and co
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2273-2170-hill-cavekit-1229"
 worktree: "mume3d-bf-2273"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2273", "branch": "fix/2273-2170-hill-cavekit-1229", "started": "2026-12-29T09:47:17Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "6974fc0ea4cc", "verdict": "land", "check": ["house_approaches_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-153.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2273 — A hilly room with a house door loses its hill and is drawn flat
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 Found by House kit partner (HKP-S2-1, storage/topics/house-kit-proofread-1229/findings.md), confirmed by reading: HouseApproaches._relief_of() sets relief[2] = -1.0, the mark for no hill, whenever it lengthens a baked relief, also one that holds a hill (12 numbers). Should set it only when the relief was empty. Second case there: the zero-filled lifts are copied over the found relief. How many rooms are hit is not counted; not seen in the game yet. HKP-S2-2 and S2-3 (low) stay in the findings file.
+
+## Independent review 2026-12-29 · 6974fc0ea4cc · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 6974fc0ea4cc
+- verdict: land
+- check: house_approaches_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-153.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
