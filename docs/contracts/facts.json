@@ -21629,7 +21629,8 @@
     "src/runtime/rooms/map_roof.gd:smoke_at",
     "src/runtime/rooms/map_roof.gd:add_chimney",
     "src/runtime/rooms/map_roof.gd:smoke_smithy",
-    "src/runtime/rooms/portal_icon.gd:hearth"
+    "src/runtime/rooms/portal_icon.gd:hearth",
+    "src/runtime/rooms/portal_icon.gd:place_shell"
    ],
    "mirrors": [],
    "forbid": [],

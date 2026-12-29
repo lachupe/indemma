@@ -21,7 +21,7 @@ void vertex() {
 	at.x += sin(own * 6.283 + age * 4.0) * 0.45 * age;
 	at.z += cos(own * 6.283 + age * 3.0) * 0.45 * age;
 	float scale = length(MODEL_MATRIX[1].xyz);
-	float across = mix(SMALL, WIDE * (0.7 + 0.3 * own), sqrt(age));
+	float across = mix(SMALL, WIDE * (0.7 + 0.3 * own), sqrt(age)) * (0.5 + smoke_look.x);
 	float turn = own * 6.283 + age * (own - 0.5) * 2.0;
 	vec2 corner = (UV - vec2(0.5)) * mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn)));
 	vec4 seen = VIEW_MATRIX * vec4(MODEL_MATRIX[3].xyz + at * scale, 1.0);

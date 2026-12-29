@@ -9,7 +9,7 @@ const LABEL: StringName = &"ChimneySmoke"
 const PUFFS: int = 20
 const RISE: float = 9.0
 const DRIFT: float = 4.5
-const PUFF_MOST: float = 2.6
+const PUFF_MOST: float = 3.8
 const REACH: float = 150.0
 const REACH_MARGIN: float = 25.0
 const SAME_STACK: float = 1.2
@@ -20,7 +20,7 @@ const SMITH_WORDS: Array[String] = ["forge", "smithy", "blacksmith", "weaponsmit
 const EMPTY_WORDS: Array[String] = ["ruin", "ruins", "ruined", "abandoned", "deserted", "burned", "burnt", "haunted", "collapsed", "wreck", "wrecked", "desolate", "charred"]
 const UNHEATED_NAMES: Array[String] = ["crypt", "crypts", "tomb", "tombs", "barrow", "catacomb", "catacombs", "mausoleum", "grave", "shed", "outhouse", "barn", "cellar", "dungeon", "prison", "sewer", "sewers"]
 const CLOTH_WORDS: Array[String] = ["tailor", "tailors", "clothes"]
-const LOOKS: Dictionary[Hearth, Vector2] = {Hearth.HOME: Vector2(0.52, 0.74), Hearth.SMITHY: Vector2(0.78, 0.2)}
+const LOOKS: Dictionary[Hearth, Vector2] = {Hearth.HOME: Vector2(0.52, 0.74), Hearth.SMITHY: Vector2(0.92, 0.07)}
 
 static var _plume: ArrayMesh = null
 
@@ -65,6 +65,7 @@ static func smithy_told(services: PackedStringArray, title: String) -> bool:
 
 static func mouths(plan: Dictionary) -> PackedVector3Array:
 	var tops := PackedVector3Array()
+	var built_in := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MOUTHS_PATH)), "parts")
 	for item: Variant in TypedRead.arr(plan, "placements"):
 		var row := TypedRead.dict_of(item)
 		var part := TypedRead.text(row, "part")
@@ -75,6 +76,9 @@ static func mouths(plan: Dictionary) -> PackedVector3Array:
 		elif part == STANDING_FLUE:
 			top.y += size.y
 		else:
+			var seat := Transform3D(Basis(Vector3.UP, deg_to_rad(TypedRead.num(row, "yaw"))), top)
+			for told: Variant in TypedRead.arr(built_in, part):
+				tops.append(seat * SmialModel.as_vector(told))
 			continue
 		var held := -1
 		for at: int in tops.size():

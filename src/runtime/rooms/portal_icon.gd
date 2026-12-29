@@ -334,6 +334,7 @@ func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 		shell_panes = house.panes.node()
 		shell_panes.transform = turn
 		add_child(shell_panes)
+	glows.append_array(ChimneySmoke.of_plan(self, plan, turn, ChimneySmoke.hearth_of(catalogue_of(), TypedRead.arr(plan, "rooms")), look_seed()))
 	set_meta(HouseKitCrown.DOOR_FOOT_META, turn * HouseKitCrown.plan_foot(plan))
 	set_meta(HouseKitCrown.DOOR_SIDE_META, "north")
 	set_meta("model", path)

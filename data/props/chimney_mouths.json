@@ -18,5 +18,10 @@
 		"res://assets/props/meshy-mapedits/Farmstead_Mannish.glb": [[-6.977, 6.498, -4.401]],
 		"res://assets/props/meshy-next/Dunland_Round_House.glb": [[0.176, 4.498, 0.044]],
 		"res://assets/town/meshy-mannish/Cozy_Cottage.glb": [[-0.913, 0.714, 0.255]]
+	},
+	"parts": {
+		"hobbit/great-house-walls-near": [[1.8, 7.75, 5.2], [-4.2, 7.2, 7.2], [0.6, 6.9, -8.0]],
+		"hobbit/stone-cottage-walls-near": [[2.3, 4.9, -0.7]],
+		"hobbit/stone-hall-walls-near": [[-4.4, 6.6, -0.8]]
 	}
 }

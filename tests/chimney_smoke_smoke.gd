@@ -24,6 +24,8 @@ func run() -> void:
 	reseated()
 	hills()
 	models()
+	built_in()
+	shells()
 	end_test(1 if failed else 0)
 
 func told() -> void:
@@ -131,3 +133,26 @@ func models() -> void:
 			bounds = pose * mesh.get_aabb() if bounds.size == Vector3.ZERO else bounds.merge(pose * mesh.get_aabb())
 		for mouth: Vector3 in ChimneySmoke.model_mouths(path, Transform3D.IDENTITY):
 			check(bounds.grow(0.05).has_point(mouth) and mouth.y > bounds.position.y + bounds.size.y * 0.8, "%s smokes from its top: %s in %s" % [path, mouth, bounds])
+
+func built_in() -> void:
+	for row: Array in [["great-house", 3], ["stone-cottage", 1], ["stone-hall", 1]]:
+		var plan: Dictionary = JsonFile.fixed("res://data/house_kit/hobbit/%s.json" % row[0])
+		var tops := ChimneySmoke.mouths(plan)
+		var box := HouseKitCrown.plan_box(plan)
+		check(tops.size() == int(row[1]), "%s smokes from each of its chimneys: %d" % [row[0], tops.size()])
+		for top: Vector3 in tops:
+			check(box.grow(0.05).has_point(top) and top.y > box.position.y + box.size.y * 0.8, "%s: %s is a chimney's top in %s" % [row[0], top, box])
+
+func shells() -> void:
+	for known: MapCatalogue in [map, null]:
+		var holder := Holder.new()
+		holder.catalogue = known
+		root.add_child(holder)
+		var icon := PortalIcon.new()
+		holder.add_child(icon)
+		check(icon.place_shell(HouseKitCrown.SHELL_FOLDER + "bree-east-gate-tower.json", null, "Shell"), "the gate tower's shell stands")
+		check(icon.glows.size() == (0 if known == null else 1), "its one chimney smokes when its rooms are known: %d" % icon.glows.size())
+		holder.free()
+
+class Holder extends Node3D:
+	var catalogue: MapCatalogue = null
