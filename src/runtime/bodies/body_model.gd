@@ -228,7 +228,8 @@ static func bind_clips(view: EntityView) -> void:
 	for pose: String in EntityView.POSE_FALLBACK:
 		var fallback: String = EntityView.POSE_FALLBACK[pose]
 		var tried: Array[String] = [pose]
-		while not view.clips.has(pose) and not fallback.is_empty() and not fallback in tried:
+		while not view.clips.has(pose) and not fallback.is_empty() and not fallback in tried \
+				and (not pose in BodyFade.FALLEN_POSES or fallback in EntityView.LYING_POSES):
 			if view.clips.has(fallback):
 				view.clips[pose] = view.clips[fallback]
 			tried.append(fallback)

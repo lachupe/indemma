@@ -45,7 +45,7 @@ func run() -> void:
 	word_checks()
 	target_checks()
 	weight_word_checks()
-	await SideBySide.play(self, [short_checks, bash_checks, own_blow_checks, exchange_checks, fix16_checks, fix16_step2_checks,
+	await SideBySide.play(self, [short_checks, beast_bash_checks, bash_checks, own_blow_checks, exchange_checks, fix16_checks, fix16_step2_checks,
 		fix16_step3_checks, fix16_rest_checks] as Array[Callable])
 	await director_checks()
 	await ring_view_checks()
@@ -843,6 +843,19 @@ func bash_line_checks() -> void:
 		check(occupants.line.is_hit(12), "%s counts as a blow on the one it was aimed at: he stands in front" % what)
 		check(not occupants.line.is_hit(11), "%s gives the one who bashes no line" % what)
 		await end_fight(room)
+
+func beast_bash_checks() -> void:
+	var room: Dictionary = await fight_room(["a grey wolf"])
+	var occupants: RoomOccupants = room["occupants"]
+	var director: CombatDirector = room["director"]
+	var view: EntityView = occupants.view_of(10)
+	await until_idle(view)
+	room["feed"].receive("MMapper.Combat.Event", {"kind": "bash", "actor": "you", "target": "a grey wolf"})
+	var word: FloatingText = text_of(director, "Bashed!")
+	check(word != null and is_equal_approx(word.size, FloatingText.LARGE), "the player's own bash is said large")
+	await until_idle(view)
+	check(view.fader.toppled(), "a beast with no clip to lie by falls onto its side when bashed: %s" % view.shown)
+	await end_fight(room)
 
 func bash_checks() -> void:
 	var room: Dictionary = await fight_room(["a burly orc"])
