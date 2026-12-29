@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request and split
+
+The user, 29 December 2026: "Ask dwarven kit codex session if you take over some dwarven kit installations. Align". Agreed with the dwarven session (01a2ba4d) the same morning: House kit fits the small places (Lhun Valley, Grey Havens tunnels and road, Dunland, Eregion, dwarven halls near Fornost, the Troll Caves' worked halls, single rooms; Bree only with its owner); the dwarven session keeps the Blue Mountains city, its homes, the old mine and all part models; Moria stays with 01a2bd47. Pattern: Mahal room 22 for grand, room 69 for craft proportions; docs/current/dwarven-architecture.md at a759e3af39; one high faceted crown per hall, half and free piers under the ribs, stations of 8 m, 14-20 m high when grand, 4-6 m craft; floors by ADR 0074 and 0186 and the words; lamps at occupied work or thresholds, dead in ruins. Base 829135d357. Rooms already on the kit and the exclusions: storage/ered1228/sites/coverage.md.
