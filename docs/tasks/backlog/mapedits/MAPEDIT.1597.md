@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The Illusionist\u2019s House, laboratory, library and hidden shelves read as two storeys. Retain the hidden entrances, stair, concealed niche and library door, roof walks and dungeon link."}
+topic_plan: "self"
+fast_check: "Offline map and geometry checks"
+deep_check: "Inspect whole rooms and approaches after bake"
 ---
 
 # MAPEDIT.1597 — Tharbad — Illusionist’s House, laboratory and hidden shelves
