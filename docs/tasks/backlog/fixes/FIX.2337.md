@@ -65,14 +65,12 @@ Mark proposals and name who decided each change.>
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 16:50 +01:00
+Commit: fix/consent-dialog-split-1229 @ 1de9f20cd5de669ffb7a16ea6c87e9f628f29eff
+Implemented: Replaced the long text wall in `DataProgramDialog` and the Guide's consent page (`GuidePageView`) with a shared `DataProgramDialog.ConsentPane` (`General info` on top, `Selections | Explanation` two-column split below where clicking any selection or detail item shows its explanation on the right). Defaulted a new unasked player's checkboxes to `default_shares()` (Send ON for all 5 finds, Tickets ON, Avatar & Profile ON; auto-examine OFF) while keeping `FindsShare.shares` off until confirmed and preserving all 3 action buttons (`Share nothing`, `Share everything`, `Share what I ticked`).
+Validation: PASS — independent review `3ffa46df` (LAND/PASS at `1de9f20cd5`); `rented.sh gate fix/consent-dialog-split-1229 --landing --add-test=finds_share_smoke.gd --add-test=guide_smoke.gd --add-test=window_place_popup_smoke.gd` PASSED (7/7 Godot smokes incl. `finds_share_smoke`, `guide_smoke`, `window_place_popup_smoke`, `architecture_smoke`; 12/12 Python modules; `gdlint` 0; gate record on arch).
+Next action: Coordinator lands `fix/consent-dialog-split-1229 @ 1de9f20cd5de669ffb7a16ea6c87e9f628f29eff`.
+Blockers / unverified: none
 
 ## Independent review 2026-12-29 · a765232b9157 · indemma-reviewer (3ffa46df)
 
