@@ -110,8 +110,9 @@ static func kept(kind: String) -> bool:
 
 static func make(kind: String) -> Array:
 	var model: Array = from_model(kind)
-	if not model.is_empty():
-		return model
+	return model if not model.is_empty() else stand_in(kind)
+
+static func stand_in(kind: String) -> Array:
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
