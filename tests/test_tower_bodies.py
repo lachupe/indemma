@@ -61,9 +61,7 @@ class TowerRule(unittest.TestCase):
 
     def test_what_is_left_out_says_why(self):
         for why, fields in (("tree or platform", {"tree": True}), ("cave or rock", {"cave": True}),
-                            ("already has a body", {"bodied": True}), ("Moria or Rivendell", {"area": "Moria"}),
-                            ("rooms off their cells", {"straight": False}),
-                            ("has its own closed outside", {"elsewhere": True})):
+                            ("already has a body", {"bodied": True}), ("Moria or Rivendell", {"area": "Moria"})):
             made, refused = towers.plans(laid(room(2, "A Watchtower", 1, **fields)))
             self.assertEqual((made, list(refused.values())), ({}, [why]))
         made, refused = towers.plans(laid(room(2, "On the Tower Wall", 1, ways=frozenset({"east"}))))
@@ -84,12 +82,51 @@ class TowerRule(unittest.TestCase):
         made, _ = towers.plans(laid(house, above, room(2, "A Tower Chapel", 1, roofed=True)))
         self.assertAlmostEqual(foot(made["2"]), -LEVEL - towers.DEEP, places=2)
 
-    def test_a_whole_fortress_or_a_tower_house_is_built_elsewhere(self):
-        places = {"space:keep|7:east": {"shapes": [{"kind": "fortress"}]}, "space:camp": {"shapes": [{"kind": "fenced_camp"}]}}
-        self.assertTrue(towers.built_elsewhere("space:keep", "chapel", places))
-        self.assertTrue(towers.built_elsewhere("space:house-7", "tower", places))
-        self.assertFalse(towers.built_elsewhere("space:house-7", "house", places))
-        self.assertFalse(towers.built_elsewhere("space:camp", "tower", places))
+    def test_the_walls_go_round_the_floor_the_room_is_drawn_with(self):
+        def reach(rect):
+            rows = towers.plans(laid(room(2, "A Tower Room", 1, roofed=True, rect=rect)))[0]["2"]["placements"]
+            walls = [row for row in rows if row["part"] == "tower_wall"]
+            return tuple(round(edge(row["origin"][i] + sign * row["size"][i] / 2 for row in walls), 2)
+                         for i in (0, 2) for edge, sign in ((min, -1), (max, 1)))
+
+        self.assertEqual(reach(towers.UNIT), (-towers.OUTER, towers.OUTER) * 2)
+        wide = 0.25 * towers.CELL_UNITS
+        self.assertEqual(reach((-0.75, -0.75, 0.75, 0.75)), (-towers.OUTER - wide, towers.OUTER + wide) * 2)
+        self.assertEqual(towers.drawn((1.0, 2.25), (1.5, 1.5), (1, 2, 0)), (-0.75, -0.5, 0.75, 1.0))
+
+    def test_drawn_floors_that_touch_share_one_outline(self):
+        pair = laid(room(2, "A Tower Room", 1, roofed=True, key="2", rect=(-0.5, -0.5, 0.5, 1.5)), room(3, "A Tower Room", 1, x=1, roofed=True, key="2"))
+        rows = towers.plans(pair)[0]["2"]["placements"]
+        inside = [row for row in rows if row["part"] == "tower_wall" and abs(row["origin"][0] - towers.HALF) < 1.0 and abs(row["origin"][2]) < towers.HALF / 2]
+        self.assertEqual(inside, [])
+
+    def test_a_roofed_tower_on_the_ground_is_a_one_storey_body(self):
+        made = towers.plans(laid(room(2, "An Old Watchtower", 0, roofed=True)))[0]["2"]
+        self.assertIn("tower_roof", parts(made))
+        self.assertAlmostEqual(foot(made), -towers.DEEP, places=2)
+        broken = towers.plans(laid(room(2, "A Ruined Tower", 0, roofed=True)))[0]["2"]
+        self.assertLessEqual({"tower_wall", "tower_broken"}, set(parts(broken)))
+        for name, roofed in (("A Ruined Tower", False), ("A Gatehouse", True), ("A Path to the Tower", True)):
+            self.assertEqual(towers.plans(laid(room(2, name, 0, roofed=roofed))), ({}, {}), name)
+
+    def test_a_lighthouse_and_a_floor_of_a_tower_are_towers(self):
+        for name, text in (("Inside the Lighthouse", ""), ("A Large Foyer", "you have entered the main floor of a small tower.")):
+            made = towers.plans(laid(room(2, name, 0, roofed=True, text=text)))[0]
+            self.assertEqual(sorted(made), ["2"], name)
+        foyer = room(2, "A Large Foyer", 0, roofed=True, text="you can see the upper floor of the houses from here.")
+        self.assertEqual(towers.plans(laid(foyer)), ({}, {}))
+
+    def test_a_room_of_no_house_under_a_tower_is_its_ground_storey(self):
+        made, _ = towers.plans(laid(room(1, "A Guard Room", 0, roofed=True), room(2, "In the Tower", 1, roofed=True)))
+        self.assertEqual(sorted(made), ["1", "2"])
+        self.assertAlmostEqual(foot(made["1"]), -towers.DEEP, places=2)
+
+    def test_open_battlements_over_tower_floors_leave_the_floors_their_body(self):
+        top = room(3, "The Battlements", 2, ways=frozenset({"east"}))
+        made, refused = towers.plans(laid(room(2, "A Tower Room", 1, roofed=True), top))
+        self.assertEqual((sorted(made), refused), (["2", "3"], {}))
+        made, refused = towers.plans(laid(room(1, "A Yard", 0), top))
+        self.assertEqual((made, list(refused.values())), ({}, ["a wall top"]))
 
     def test_no_rail_on_the_side_the_words_leave_bare(self):
         def west(text):
@@ -140,6 +177,7 @@ class TowerRule(unittest.TestCase):
         self.assertEqual(open_over("You are standing on the roof."), ["2"])
         self.assertEqual(open_over("The battlements around you are crumbling."), ["2"])
         self.assertEqual(open_over("The ceiling is low below the battlements."), [])
+        self.assertEqual(open_over("The partial roof above lies under old battlements."), [])
         self.assertEqual(open_over("A lantern hangs here."), [])
         for roof in ("half", "holed"):
             self.assertEqual(open_over("Parts of the roof have fallen in.", roof), [], roof)
