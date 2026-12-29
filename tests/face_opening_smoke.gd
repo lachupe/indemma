@@ -393,7 +393,8 @@ func own_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if absf(point.x - opening.x) < opening.y - 0.1 and point.y > 0.3 and point.y < opening.z - 0.1:
 				held += 1
 		check(rows.drawn() and held == 0, "the face stands beside the doorway and not in it: %d points" % held)
-	for door: Array in [["38009", 0], ["104156", 2]]:
+	sloped_doorway("104156:east|104157:west")
+	for door: Array in [["38009", 0]]:
 		var doored: Dictionary = step_at(catalogue, overlay, str(door[0]), int(door[1]))
 		check(float(doored.get("rise", 0.0)) > 0.5 and doored.has("openings"), "a way with a door that nothing hides opens its face, room %s: %s" % [door[0], doored])
 
@@ -665,6 +666,14 @@ func shared_walls(catalogue: MapCatalogue) -> void:
 
 func step_at(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> Dictionary:
 	return MapRoomView.steps_of(catalogue, overlay, id, catalogue.layout.realised(id), false)[0][side]
+
+## A pavilion on a baked slope has no step face; its doorway must still be on the side.
+func sloped_doorway(key: String) -> void:
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes("res://data/world/edges.json.gz")
+	var world: Dictionary = JSON.parse_string(bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8())
+	var sides: Array = (world["edges"] as Array).filter(func(edge: Dictionary) -> bool: return edge.get("key", "") == key)
+	check(sides.size() == 1 and sides[0]["door"] != null and str((sides[0]["doorway"] as Dictionary).get("file", "")) != "",
+		"the sloped room's door keeps its doorway, side %s" % key)
 
 func overlapping() -> void:
 	var both: Array[Vector3] = [Vector3(0.0, 4.0, 3.0), Vector3(2.0, 6.0, 5.0)]
