@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Fornost reshaping"
 verification: {"visual": "Garden at 119733 from its east gate, and west edge"}
 topic_plan: "self"
 fast_check: "exact_hand_smoke"
 deep_check: "prop_floor_clear_smoke and measure garden beds and gate"
+implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
+stage: "in-progress"
+branch: "fix/fornost-garden-29"
+worktree: "mume3d-fornost-garden"
+assignment: {"session": "01a2bf6d-e61c-7123-83cc-695339a64851", "name": "Fornost reshaping", "machine": "archalpha", "worktree": "mume3d-fornost-garden", "branch": "fix/fornost-garden-29", "started": "2026-12-29T08:47:36Z"}
 ---
 
 # FIX.2268 — Fornost Tranquil Garden — restore the flower and herb beds with a small fountain
