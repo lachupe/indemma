@@ -61,9 +61,7 @@ func check_slow_frames(window: MapWindow) -> void:
 		await process_frame
 		frames += 1
 	check(built == [ahead], "online, in frames of 45 ms, a room built ahead is still finished (%d frames)" % frames)
-	window.budget.play_turn = Callable()
 	slow.queue_free()
-	window.settle_now()
 
 func check_order(window: MapWindow) -> void:
 	var body: String = at(Vector2i(-6, -6))
