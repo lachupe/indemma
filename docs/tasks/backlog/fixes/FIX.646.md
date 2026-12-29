@@ -61,3 +61,7 @@ is there a closed wall, a stair or shaft landing, or does it look out over the v
 ## Decisions and evidence
 
 2026-12-26, Bugfixing: still so on main 608a33c999. bank_of() in bake/planes/instance_rules.py gives the bank side, but only the outside reads it; the shell takes the map's exit direction (down) and cuts a floor shaft. A design piece, not a small fix. Notes: storage/topics/bugfixing-1224b/646-findings.md.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 13237 has floor shaft, no opening to the river.. A fault seen again becomes a new ticket.
