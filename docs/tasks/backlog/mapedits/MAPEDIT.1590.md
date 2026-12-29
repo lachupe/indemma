@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tharbad reshaping"
 verification: {"visual": "Show rotten planks sunk in the muddy street, tracks east to an open stone Back Alley landing at the city wall, a full house block south of Black Moon Street, and no spurious eastern building. Preserve every exit and clearance below."}
 topic_plan: "self"
 fast_check: "Offline map and geometry checks"
 deep_check: "Inspect whole rooms and approaches after bake"
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+stage: "in-progress"
+branch: "mapedit/tharbad-mud-29"
+worktree: "mume3d-tharbad-mud-29"
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-mud-29", "branch": "mapedit/tharbad-mud-29", "started": "2026-12-29T02:44:46Z"}
 ---
 
 # MAPEDIT.1590 — Tharbad — rotten planks over mud and Black Moon Street’s missing southern block
