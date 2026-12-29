@@ -58,7 +58,10 @@ func run() -> void:
 	var room: String = HeadlessWorld.argument("room", "117089")
 	var which_set: String = HeadlessWorld.argument("set", "all")
 	await stand_in(room)
-	app.hud.frame.set_profile("man", "Tester")
+	app.contexts.session.set_profile({"name": "Tester", "race": "man", "sex": "male", "class": "ranger"})
+	app.actor.marks.set_spirit(false)
+	app.profiles_controller.apply_appearance(true)
+	app.actor.marks.set_spirit(false)
 	link.feed([ProtocolFrames.char_name("Tester")])
 	link.feed([ProtocolFrames.char_status_vars({"name": "Tester", "level": 10, "next-level-xp": 250})])
 	link.feed([ProtocolFrames.char_vitals({"hp": 94, "maxhp": 120, "mana": 30, "maxmana": 60, "mp": 44, "maxmp": 44,

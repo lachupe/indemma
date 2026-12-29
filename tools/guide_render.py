@@ -189,16 +189,16 @@ def click_on_anyone(shots_dir, by_cmd):
     g.mouse(s, 96, 136, 1.0, "left", seed=3)
     g.note(s, (36, 254), "examines them &\nopens the actions", 24, -1.5)
     g.note(s, (36, 334), "double click gives\nthem a new label", 24, 1.5, fill=g.RED)
-    g.arrow(s, (186, 194), (492, 294), -22, 4)
+    g.arrow(s, (186, 162), (534, 148), -18, 4)
 
     b_tab = g.key_combo(s, 72, 464, k_tab, size=50, seed=5)
     g.note(s, (46, 532), "the next target,\nin MUME's order", 24, -1.0)
-    g.arrow(s, (b_tab[2] + 12, 490), (618, 356), 24, 6)
+    g.arrow(s, (b_tab[2] + 12, 490), (602, 344), 20, 6)
 
     g.note(s, (1016, 152), "right click", 27, -1.5)
     g.mouse(s, 1054, 268, 1.0, "right", seed=7)
     g.note(s, (1000, 392), "makes them\nyour target", 24, 1.5)
-    g.arrow(s, (1044, 316), (692, 336), 18, 8)
+    g.arrow(s, (1044, 316), (712, 368), 16, 8)
 
     g.note(s, (390, 494), "double click loot to pick it up; click a door to make it your current door", 24, 0.5)
     return s
