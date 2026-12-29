@@ -82,3 +82,7 @@ The user, 2026-12-29 13:20, on the reference corner (picture c1/together-eye.png
 ## Note 2026-12-29
 
 Architect (Moria Crossroads), 29 Dec 15:15, on the reference corner: keep pier sizes 1.44 / 2 / 2.7 m and the 1.9x Gate trial if sightlines stay clear; large granite flags where dwarves laid a floor, continuous cut stone for hewn surfaces, gabbro bases, marble highlights on steps; keep the grain, quieten the strongest veins; check ceiling cutaway and palette shader before transferring. The Gate's stair and hall floor stay marble because rooms 34355 and 34357 name it.
+
+## Note 2026-12-29
+
+Prepared 29 Dec, nothing run: (1) neighbours: Cargo Road 34358 at (83.75, -209.25, 0) 3.5 x 2.5 touches the hall and keeps the way south straight, the reviewed place would bend it; tunnel bend 34354 at 7.1; <storage>/durins-gate-1229/neighbours/neighbours.md. (2) The game's plain surface kind holds the polish without a shader change when asked for 0.37 / 0.18 / 0.38; its highlight is weaker; <storage>/durins-gate-1229/shader-and-cutaway.md. (3) Commits d54cb5b7d9 and 58f688619b are untested. Next step: <storage>/durins-gate-1229/RESUME.md.
