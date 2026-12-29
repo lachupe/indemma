@@ -10,11 +10,12 @@ verification: {"scenario": "The acceptance bullets hold in the named test and co
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2251-2234-house-windows-cottage-1229"
 worktree: "mume3d-bf-2251"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2251", "branch": "fix/2251-2234-house-windows-cottage-1229", "started": "2026-12-29T09:46:36Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-29", "sha": "083f34b1f797", "verdict": "land", "check": ["house_parts_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-153.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2234 — A hobbit cottage is sometimes drawn as its old boulder model instead of the house kit's green roofed one
@@ -61,3 +62,14 @@ Seen at 1882 looking at the Pawn Shop (space:house-110144, front 1881 south), Fu
 ## Note 2026-12-28
 
 Correction of the counts: main drew the kit cottage in three starts, not two (rented Full, laptop settings here, Full here) and the old model in one (Full here); the branch drew the old model in all three Full starts here and the kit cottage with laptop settings. So the old model has only been seen with Full on the desktop, four of five starts, and main does it too.
+
+## Independent review 2026-12-29 · 083f34b1f797 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-29
+- sha: 083f34b1f797
+- verdict: land
+- check: house_parts_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-153.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
