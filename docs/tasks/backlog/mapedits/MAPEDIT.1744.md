@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f9b5cc27af65d52c7be4439c985e0223"
 requested_at: "2026-12-29T01:17:50Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "In the game menu World stands above Exit Indemma."}
+topic_plan: "self"
+fast_check: "offline_world_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1744 — in main menu, move worlf higher, above exit
