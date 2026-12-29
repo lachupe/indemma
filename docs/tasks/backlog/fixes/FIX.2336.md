@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause 2026-12-29
 
 Found while building and reviewing MAPEDIT.1578. Standing height in a cave room is the closed floor (CaveRoomField.floor_at, baked); the cut's patch carries no heights. Hover up to about 3 in 5400 and 4.6 in 109557 (109557 has it already today). No set spot stands on a cut, and the player taking the way follows the ramp (walker.gd:898); other figures are lifted at each step (room_occupants.gd:1249, entity_view.gd:1012, drawn_ground.gd:12). Reviewer's smallest fix, not tried: DrawnGround.in_room gives the route's height inside a known cut, and Walker.on_drawn_ground (walker.gd:704) asks it for cave rooms. Reports: storage/mapedits-1229/review-1578.md and work-1578.md.
+
+## Review 2026-12-29
+
+Independent review of 958fb72b5a: FIX FIRST. The upper room 109557 is not covered (its patch is keyed 109560:up); about 28 other rooms would change; the rows are gone over each frame; the player's height changes in the whole room. Back in work with a narrower rule: only walked flights, only over the opening. storage/mapedits-1229/review-2336.md
