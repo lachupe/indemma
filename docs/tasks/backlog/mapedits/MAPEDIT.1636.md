@@ -61,3 +61,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Acceptance
+
+Capture rooms: 11526 11527 11573 11575 11592 11590 User approved the drawn concept on 29 December, “Ok, lets go with this concept!” See storage/topics/tharbad-29/state.md.
