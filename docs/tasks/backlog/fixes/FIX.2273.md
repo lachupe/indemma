@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause
+
+Found by House kit partner (HKP-S2-1, storage/topics/house-kit-proofread-1229/findings.md), confirmed by reading: HouseApproaches._relief_of() sets relief[2] = -1.0, the mark for no hill, whenever it lengthens a baked relief, also one that holds a hill (12 numbers). Should set it only when the relief was empty. Second case there: the zero-filled lifts are copied over the found relief. How many rooms are hit is not counted; not seen in the game yet. HKP-S2-2 and S2-3 (low) stay in the findings file.
