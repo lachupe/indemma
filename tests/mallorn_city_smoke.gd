@@ -143,9 +143,50 @@ func check_table() -> void:
 		check(rail.is_empty() or MallornFlet.PIECES.has(rail), "%s: a rail the kit has" % id)
 		check(rail.is_empty() or not TypedRead.text(row, "said").is_empty(), "%s: a rail only where the room's words give one" % id)
 		check(TypedRead.arr(row, "trunk").size() == 2, "%s: a bole stands at a corner of the flet" % id)
+		if not TypedRead.text(row, "living_wall").is_empty():
+			check_living_walls(row)
 		var standing := TypedRead.text(row, "stands")
 		check(standing.is_empty() or TreeDeck.mesh_of(MallornFlet.FOLDER + standing) != null, "%s: what stands on the flet is in the kit" % id)
 		check(frames.has(TypedRead.text(row, "frame")), "%s: in a frame the city is drawn round" % id)
+
+
+func check_living_walls(row: Dictionary) -> void:
+	var wall := TreeDeck.mesh_of(MallornFlet.LIVING_WALL)
+	var drape := TreeDeck.mesh_of(MallornFlet.FOLDER + MallornFlet.DRAPE)
+	var screen := TreeDeck.mesh_of(MallornFlet.FOLDER + MallornFlet.PIECES[MallornFlet.SCREEN])
+	for opening: int in 4:
+		var view := MapRoomView.new()
+		view.shell_facts = RoomWalls.new()
+		for side: int in 4:
+			view.shell_facts.sides.append({ShellFacts.OPENING: side == opening})
+		MallornFlet.build(view, row, [])
+		var panels: int = 0
+		var hanging: int = 0
+		var lattice: int = 0
+		var ahead := TreeDeck.AHEAD[opening]
+		var along := Vector2(-ahead.y, ahead.x)
+		var gap: float = TypedRead.num(MallornFrames.screen_opening(), "width") * 0.5
+		for child: Node in view.get_children():
+			var batch := child as MultiMeshInstance3D
+			if batch == null:
+				continue
+			var many := batch.multimesh
+			if many.mesh == wall:
+				panels += many.instance_count
+			elif many.mesh == drape:
+				hanging += many.instance_count
+			elif many.mesh == screen:
+				lattice += many.instance_count
+			for i: int in many.instance_count:
+				var bounds: AABB = many.get_instance_transform(i) * many.mesh.get_aabb()
+				var mid := Vector2(bounds.get_center().x, bounds.get_center().z)
+				var reach := Vector2(bounds.size.x, bounds.size.z) * 0.5
+				check(mid.dot(ahead) < 0.0 or absf(mid.dot(along)) - reach.dot(along.abs()) >= gap - 0.1, "the way through the screens stays open")
+				if many.mesh == wall:
+					check(is_equal_approx(bounds.position.y, TreeDeck.TOP), "the living wood rests on the deck")
+					check(maxf(absf(mid.x) + reach.x, absf(mid.y) + reach.y) <= Grid.SIZE * 0.5, "the panel stays inside its deck")
+		check(panels == 3 and hanging == 6 and lattice == 11, "three closed sides with paired drapes, screens to either side and around the clear corners")
+		view.free()
 
 
 func check_city() -> void:
