@@ -136,3 +136,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1615.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Picture check 2026-12-29
+
+Picture check on mapedit/last-1229, 2026-12-29 (storage/rented/results/mapedit-last-1229-1229-115807-946422/f118067.png): the trunk stands in the middle of the deck, beside the hatch and the nest.
