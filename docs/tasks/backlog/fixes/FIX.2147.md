@@ -10,12 +10,13 @@ verification: {"scenario": "774 unfound has a whole floor, found an open well"}
 topic_plan: "self"
 fast_check: "a smoke unfound and found, red first"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2147-hidden-floor-hole-1228"
-worktree: "mume3d-bf-2017"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/2147-hidden-floor-hole-1228", "started": "2026-12-28T05:22:14Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "953a1245cfd6", "verdict": "land", "check": ["door_ways_down_smoke"], "remaining": "Measure 774, 480 and 728 on the main thread before it lands and after the bake (limit 15 ms); the walker's stairwell box and doors, tree and hedge gaps go with FIX.2148.", "source": "storage/topics/bugfixing-1224b/review-independent-99.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c"
+worktree: "mume3d-bf-2017"
+stage_note: "trial bake and gate passed on the same tree; bake 13:00"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2017", "branch": "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c", "started": "2026-12-29T09:01:02Z"}
 ---
 
 # FIX.2147 — A hidden way down leaves an open hole in the room's floor before it is found (774 down)
