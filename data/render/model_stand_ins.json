@@ -364,7 +364,7 @@
     "res://assets/house_parts/havens_harbour/harlond-beacon_LOD2.glb": ["block",[-0.8977,0.0,-0.8977],[1.7954,2.7,1.7954],"d9686879e7f51efc"],
     "res://assets/house_parts/havens_harbour/light-court-tree.glb": ["broadleaf",[-1.57,0.0,-1.0869],[3.04,4.95,2.5739],"897635559301b382"],
     "res://assets/house_parts/havens_harbour/mooring-loop.glb": ["block",[-0.26,0.0,-0.26],[0.52,0.448,0.52],"d230c216cec78767"],
-    "res://assets/house_parts/havens_harbour/pier-barrier.glb": ["deck",[-1.22,0.0,-0.12],[2.44,1.08,0.24],"9605877f0dd2b5f7"],
+    "res://assets/house_parts/havens_harbour/pier-barrier.glb": ["deck",[-1.22,0.0,-0.12],[2.44,1.08,0.24],"180580e54eed6121"],
     "res://assets/house_parts/havens_landmarks/drying-nets.glb": ["panel",[-2.3,0.0,-0.52],[4.6,2.44,1.04],"62107381ff3cd414"],
     "res://assets/house_parts/havens_landmarks/fishing-boat-masts.glb": ["ship",[-5.16,0.0,-1.08],[10.32,7.1,2.16],"4a7d0ed36264da0b"],
     "res://assets/house_parts/havens_landmarks/hunters-guild-ceiling.glb": ["arch",[-4.8,0.0,-4.76],[9.6,1.8,9.52],"cfa4f51e38ed6282"],
