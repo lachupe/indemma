@@ -292,20 +292,21 @@ static func route(anchor: Dictionary, direction: String) -> PackedVector3Array:
 		return points
 	if kind in climbed() or kind == "water":
 		var at: Vector2 = stand(anchor, direction)
-		points.append(Vector3(at.x, sign_y * _number("emerge_climb"), at.y))
+		points.append(Vector3(at.x, sign_y * minf(_number("emerge_climb"), reach_of(anchor, direction)), at.y))
 		points.append(Vector3(at.x, 0.0, at.y))
 	elif kind == "winding":
 		var steps: int = winding_steps()
 		var radius: float = float(_rows("routes")["winding_radius"])
-		var rise: float = reach(direction) / steps
+		var rise: float = reach_of(anchor, direction) / steps
 		var sx: float = 1.0 if up else -1.0
 		for i: int in range(steps >> 1, -1, -1):
 			var angle: float = (i + 0.5) * TAU / steps
 			points.append(Vector3(sx * sin(angle) * radius, sign_y * (i + 1) * rise, -cos(angle) * radius))
 	else:
 		var start: float = -back if up else -back + float(_rows("routes")["walk_down_start"])
-		var emerge: float = _number("emerge_walk")
-		points.append(Vector3(0.0, sign_y * emerge, lerpf(start, back, emerge / reach(direction))))
+		var tall: float = reach_of(anchor, direction)
+		var emerge: float = minf(_number("emerge_walk"), tall)
+		points.append(Vector3(0.0, sign_y * emerge, lerpf(start, back, emerge / tall)))
 		points.append(Vector3(0.0, 0.0, start))
 	points.append(mouth(anchor))
 	return points
