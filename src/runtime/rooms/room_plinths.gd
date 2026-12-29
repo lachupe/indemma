@@ -474,12 +474,22 @@ static func dress_landing(holder: Node3D, bay: Rect2, span: Vector2, gap: float,
 				var centre := edge.get_center()
 				landing_frieze(surface, Vector3(centre.x, 0.0, centre.y) + normal * 0.005, normal, along, width, gap + TERRACE_TOP)
 	landing_arcade(surface, heads, extent, height, clear, daylight)
+	var ribs := tracery(surface)
+	ribs.position = Vector3.DOWN * gap
+	holder.add_child(ribs)
+
+static func tracery(surface: SurfaceTool) -> MeshInstance3D:
 	var ribs := MeshInstance3D.new()
 	ribs.name = "GalleryTracery"
 	ribs.mesh = GpuReadback.commit(surface)
 	ribs.material_override = MaterialLibrary.standard(Color.WHITE, 0.82, MaterialLibrary.VERTEX_COLOURS)
-	ribs.position = Vector3.DOWN * gap
-	holder.add_child(ribs)
+	return ribs
+
+static func warm_drawn() -> Array[Dictionary]:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	landing_panel(surface, Rect2(-2.0, -2.0, 4.0, 4.0))
+	return [{"piece": tracery(surface)}]
 
 static func landing_panel(surface: SurfaceTool, panel: Rect2) -> void:
 	var centre := panel.get_center()

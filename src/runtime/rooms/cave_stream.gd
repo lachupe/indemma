@@ -104,25 +104,37 @@ func build(field: CaveRoomField, centre: Vector2, offset: Vector2, start: Array,
 	var direction := previous[2] - first
 	var flow := (Vector2(direction.x, direction.z) * field.stretch).normalized() * PACE
 	var corners := Vector4(flow.x, flow.y, flow.x, flow.y)
-	var normals := PackedVector3Array()
-	normals.resize(_faces.size())
-	normals.fill(Vector3.UP)
-	var arrays: Array
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = _faces
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	var made := ArrayMesh.new()
-	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh = made
+	mesh = ribbon(_faces)
 	name = "CaveStream"
 	layers = RenderLayers.ROCK_LAYER
 	set_meta(StandClear.WALKABLE, true)
 	DrawReach.none(self)
-	WaterShaders.bind_surface(self, MaterialLibrary.shaded_with(WaterShaders.surface_shader(), {
-		"map_origin": centre, "room_scale": field.stretch, "flow_north": corners, "flow_south": corners,
-		"room_look": true, "shallow_share": 0.4, "depth_reach": 32.0, "foam_gain": 1.0, "caustics": 0.25
-	}))
+	WaterShaders.bind_surface(self, water(centre, field.stretch, corners))
 	return true
+
+static func ribbon(faces: PackedVector3Array) -> ArrayMesh:
+	var normals := PackedVector3Array()
+	normals.resize(faces.size())
+	normals.fill(Vector3.UP)
+	var arrays: Array
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = faces
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	var made := ArrayMesh.new()
+	GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return made
+
+static func water(centre: Vector2, stretch: Vector2, flow: Vector4) -> ShaderMaterial:
+	return MaterialLibrary.shaded_with(WaterShaders.surface_shader(), {
+		"map_origin": centre, "room_scale": stretch, "flow_north": flow, "flow_south": flow,
+		"room_look": true, "shallow_share": 0.4, "depth_reach": 32.0, "foam_gain": 1.0, "caustics": 0.25
+	})
+
+static func warm_drawn() -> Array[Dictionary]:
+	var piece := MeshInstance3D.new()
+	piece.mesh = ribbon(PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.BACK]))
+	WaterShaders.bind_surface(piece, water(Vector2.ZERO, Vector2.ONE, Vector4.ZERO))
+	return [{"piece": piece}]
 
 static func water_y(view: MapRoomView, at: Vector2) -> float:
 	if not view.has_meta(META):
