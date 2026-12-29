@@ -69,7 +69,7 @@ func build() -> void:
 	single("PaletteWall", [plain(0.1)], palette(0.2))
 	single("PlainWall", [plain(0.1)], plain(0.3))
 	single("HouseWall", [plain(0.1)], MaterialLibrary.shaded(Palette.HOUSE_WALL))
-	single("FaintHouseWall", [plain(0.1)], Palette.faded(MaterialLibrary.shaded(Palette.HOUSE_WALL)))
+	single("LensedHouseWall", [plain(0.1)], Palette.lensed(MaterialLibrary.shaded(Palette.HOUSE_WALL)))
 	single("ReliefWall", [plain(0.1)], MaterialLibrary.shaded(HouseScans.RELIEF_SHADER))
 	single("TowerBody", [palette(0.4), plain(0.5)], null)
 	var dressed: MeshInstance3D = single("DressedBody", [plain(0.6), plain(0.7)], null)
@@ -159,17 +159,17 @@ func single_requests() -> void:
 			var piece: GeometryInstance3D = pieces[k]
 			if piece is MultiMeshInstance3D and step in ["cut", "open"]:
 				continue
-			var kept: bool = step in ["deck", "side", "way"] and piece.name == "FaintHouseWall"
+			var kept: bool = step in ["deck", "side", "way"] and piece.name == "LensedHouseWall"
 			check((picture(piece) == start[k]) == kept, "Asked for %s, %s shows it" % [step, piece.name])
 			if step == "deck" and not kept:
-				check(piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "%s over the figure casts no shadow" % piece.name)
+				check(int(piece.cast_shadow) == int(start[k][1]), "%s over the figure casts its shadow as built" % piece.name)
 		if step == "deck":
-			check(piece_named("Row").visible, "A batch of one look over the figure is seen through")
+			check(piece_named("Row").visible and wears_lens(piece_named("Row").material_override), "A batch of one look over the figure takes the lens")
 			check(piece_named("Planting").material_override == null and not piece_named("Planting").visible,
 				"A batch of two looks over the figure is put away, not painted with its first")
 		if step == "cut":
-			var faint := piece_named("FaintHouseWall").material_override as ShaderMaterial
-			check(faint.shader == Palette.HOUSE_WALL_FADE, "A faint house wall under a cut keeps its look")
+			var worn := piece_named("LensedHouseWall").material_override as ShaderMaterial
+			check(worn.shader == Palette.HOUSE_WALL_CUT and wears_lens(worn), "A house wall wearing the lens keeps it under a cut")
 		ask(step, false)
 		as_built("After %s alone" % step)
 

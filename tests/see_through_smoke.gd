@@ -22,7 +22,7 @@ func run() -> void:
 	below_the_floor()
 	lid_rule()
 	storey_cut()
-	faded_twice()
+	lensed_twice()
 	stretched_room()
 	later_surface_over_head()
 	between_samples()
@@ -49,7 +49,7 @@ func drawn(anchor: String) -> MapRoof:
 	return made
 
 
-func cut(piece: MeshInstance3D) -> bool:
+func changed(piece: MeshInstance3D) -> bool:
 	return piece.material_override != piece.get_meta("opaque_material")
 
 
@@ -59,32 +59,12 @@ func look(at: Vector3, aside: float) -> void:
 	window.roofing.update_roofs(camera, at - Vector3(0, 6, 20) + off)
 
 
-func opacity(piece: MeshInstance3D) -> float:
-	if not piece.visible:
-		return 0.0
-	var plain := piece.material_override as BaseMaterial3D
-	if plain != null:
-		return 1.0 if plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED else plain.albedo_color.a
-	var shaded := piece.material_override as ShaderMaterial
-	if shaded == null:
-		return 1.0
-	var told: Variant = shaded.get_shader_parameter("house_cutaway")
-	if shaded.shader == HouseScans.RELIEF_SHADER and told == true:
-		return SightCone.House.FAINT
-	var given: Variant = shaded.get_shader_parameter("opacity")
-	if given is float:
-		var value: float = given
-		return value
-	return 1.0
-
-
-func faint(piece: MeshInstance3D) -> bool:
-	var drawn_at := opacity(piece)
-	return drawn_at > 0.0 and drawn_at < 0.5
+func lensed(piece: MeshInstance3D) -> bool:
+	return piece.visible and wears_lens(piece.material_override)
 
 
 func solid(piece: MeshInstance3D) -> bool:
-	return is_equal_approx(opacity(piece), 1.0)
+	return piece.visible and piece.material_override == piece.get_meta("opaque_material")
 
 
 func side(tile: Node3D, base: float, ids: PackedStringArray) -> MeshInstance3D:
@@ -134,12 +114,15 @@ func wall() -> void:
 	window.near_houses[CASTLE] = true
 	window.current = CASTLE
 	look(middle(castle), 0.0)
-	check(castle.pieces.any(func(piece: MeshInstance3D) -> bool: return piece.visible and cut(piece)), "A wall before the figure fades from inside")
+	var low: float = SightCone.low_wall(middle(castle) - Vector3(0, 6, 20), 1.0)
+	check(castle.pieces.any(func(piece: MeshInstance3D) -> bool: return piece.visible and changed(piece)), "A wall of the own building is cut from inside")
 	for piece: MeshInstance3D in castle.pieces:
 		if piece.has_meta(MapRoof.STANDS_WALL):
-			check(faint(piece), "A crown wall before the figure is drawn faint, not gone: %s at %.2f" % [piece.name, opacity(piece)])
+			var own: Material = piece.get_meta("opaque_material")
+			check(piece.visible and not wears_lens(piece.material_override) and piece.material_override == Palette.cut_to(own, low),
+				"A wall of the own building before the figure is cut low and solid: %s" % piece.name)
 	look(middle(castle), 200.0)
-	check(not castle.pieces.any(cut), "The wall comes back")
+	check(not castle.pieces.any(changed), "The wall comes back")
 	castle.take_off(false)
 	check(castle.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.visible), "The whole crown returns outside")
 	window.current = ""
@@ -156,9 +139,9 @@ func crown() -> void:
 	house.take_off(false)
 	window.roofing.roofs["house"] = house
 	look(middle(house), 0.0)
-	check(house.visible and house.pieces.all(cut), "A crown out of detail fades when it covers the figure")
+	check(house.pieces.all(lensed), "A crown out of detail wears the lens when it covers the figure")
 	look(middle(house), 200.0)
-	check(not house.pieces.any(cut), "The crown comes back")
+	check(not house.pieces.any(changed), "The crown comes back")
 	window.roofing.roofs.clear()
 	house.free()
 
@@ -175,8 +158,7 @@ func roof(size: Vector3, said: String) -> void:
 	var piece := lid.pieces.front() as MeshInstance3D
 	var own := piece.material_override
 	look(lid.position, 0.0)
-	var worn := piece.material_override as BaseMaterial3D
-	check(piece.visible and worn != own and worn.albedo_color.a > 0.0, "See-through and still drawn: " + said)
+	check(lensed(piece) and piece.material_override != own, "Solid with the lens, still drawn: " + said)
 	look(lid.position, 200.0)
 	check(piece.material_override == own, "Solid again: " + said)
 	window.roofing.roofs.clear()
@@ -191,9 +173,9 @@ func ring_house() -> void:
 	check(get_nodes_in_group(MapRoof.STANDING_HOUSE).hash() != stood, "A house stood while the camera rests asks for a new pass")
 	var house := holder.find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool: return node is MapRoof).front() as MapRoof
 	look(middle(house), 0.0)
-	check(house.visible and house.pieces.all(cut), "A house that is only scenery fades like any other")
+	check(house.pieces.all(lensed), "A house that is only scenery wears the lens like any other")
 	look(middle(house), 200.0)
-	check(not house.pieces.any(cut), "It comes back")
+	check(not house.pieces.any(changed), "It comes back")
 	holder.free()
 
 
@@ -210,12 +192,12 @@ func crown_owns_side() -> void:
 	var between := side(tile, 0.0, ["3864", "3865"])
 	var focus := Vector3(0.0, 0.7, 0.0)
 	fade_sides(tile, focus, crowned)
-	check(opacity(outer) == 0.0, "The side the crown's own wall stands on is left to the crown")
-	check(faint(between), "A wall between two rooms of the castle fades: %.2f" % opacity(between))
+	check(not outer.visible, "The side the crown's own wall stands on is left to the crown")
+	check(lensed(between), "A wall between two rooms of the castle wears the lens")
 	fade_sides(tile, focus + Vector3(200.0, 0.0, 0.0), crowned)
 	check(solid(outer) and solid(between), "Both sides come back")
 	fade_sides(tile, focus, {})
-	check(faint(outer), "Without a crown the side fades: %.2f" % opacity(outer))
+	check(lensed(outer), "Without a crown the side wears the lens")
 	window.roofing.roofs.clear()
 	tile.free()
 	castle.free()
@@ -231,7 +213,7 @@ func hidden_sides() -> void:
 	for way: int in 3:
 		var rooms: Dictionary = {}
 		fade_sides(tile, focus, none, rooms)
-		check(faint(piece) and rooms.size() == 1, "The side fades and counts its room")
+		check(lensed(piece) and rooms.size() == 1, "The side takes the lens and counts its room")
 		put_away(tile, holder, way, true)
 		fade_sides(tile, focus, none, rooms)
 		check(piece.material_override == piece.get_meta("opaque_material") and rooms.is_empty() and not bool(holder.get_meta("faded", false)), "A hidden side gives back its mark, material and count (%d)" % way)
@@ -264,8 +246,8 @@ func below_the_floor() -> void:
 	var gate := side(tile, 0.0, ["17854"])
 	var here := side(tile, 8.0, ["17857"])
 	fade_sides(tile, Vector3(0.0, 8.7, 0.0), {})
-	check(solid(gate), "A gate a storey under the figure stays solid: %.2f" % opacity(gate))
-	check(faint(here), "A wall on the figure's own floor fades: %.2f" % opacity(here))
+	check(solid(gate), "A gate a storey under the figure stays solid")
+	check(lensed(here), "A wall on the figure's own floor wears the lens")
 	check(is_equal_approx(SightCone.FOCUS_OVER, OrbitRig.FOLLOW_OFFSET.y), "The floor is reckoned from the point the camera follows")
 	tile.free()
 
@@ -280,7 +262,7 @@ func lid_rule() -> void:
 	var focus := Vector3(0.0, 0.7, 0.0)
 	var eye := focus + Vector3(0, 14, 18)
 	WindowRoofs.open_lid(lid, false, false, true, eye, focus, true)
-	check(lid.visible and faint(piece), "A lid in the way is drawn faint: %.2f" % opacity(piece))
+	check(lensed(piece), "A lid in the way is solid and wears the lens")
 	WindowRoofs.open_lid(lid, true, false, true, eye, focus, false)
 	check(not lid.visible, "A lid over the figure's head comes off")
 	WindowRoofs.open_lid(lid, false, false, true, eye, focus, false)
@@ -294,23 +276,24 @@ func storey_cut() -> void:
 	var piece := MeshInstance3D.new()
 	piece.mesh = BoxMesh.new()
 	piece.position = Vector3(0, 10, 0)
-	piece.material_override = MaterialLibrary.standard(Color(0.5, 0.45, 0.4), Chamber.PLAIN_ROUGHNESS)
+	var own: Material = MaterialLibrary.standard(Color(0.5, 0.45, 0.4), Chamber.PLAIN_ROUGHNESS)
+	piece.material_override = own
+	piece.set_meta("opaque_material", own)
 	holder.add_child(piece)
 	WallFade.apply_storey_cut(holder, 5.0)
-	check(piece.visible and faint(piece), "A piece above the cut that cannot be cut is drawn faint: %.2f" % opacity(piece))
+	check(piece.visible and not wears_lens(piece.material_override) and piece.material_override == Palette.cut_to(own, 5.0) and changed(piece),
+		"A plain piece above the cut is cut, not drawn faint")
 	WallFade.apply_storey_cut(holder, WallFade.STOREY_UNCUT)
 	check(solid(piece), "It is solid again without the cut")
 	holder.free()
 
 
-func faded_twice() -> void:
+func lensed_twice() -> void:
 	var wall: ShaderMaterial = MaterialLibrary.shaded(Palette.HOUSE_WALL)
-	var ghost: ShaderMaterial = Palette.faded(wall)
-	check(ghost.shader == Palette.HOUSE_WALL_FADE and Palette.faded(ghost) == ghost, "A faded house wall faded again keeps its look")
-	check(PieceSurfaces.is_fade_material(ghost), "A faded house wall is known as see-through")
-	var turf: ShaderMaterial = Palette.faded(MaterialLibrary.shaded(Palette.TURF_SHADER))
-	var left: float = turf.get_shader_parameter("over_head")
-	check(turf.shader == Palette.TURF_SHADER and is_equal_approx(left, Palette.FADE_OPACITY), "A faded turf roof keeps the turf")
+	var worn := Palette.lensed(wall) as ShaderMaterial
+	check(worn.shader == Palette.HOUSE_WALL and wears_lens(worn) and Palette.lensed(worn) == worn, "A house wall keeps its own look under the lens, given once or twice")
+	var turf := Palette.lensed(MaterialLibrary.shaded(Palette.TURF_SHADER)) as ShaderMaterial
+	check(turf.shader == Palette.TURF_SHADER and wears_lens(turf), "A turf roof in the way keeps the turf, with the lens")
 
 
 func stretched_room() -> void:
@@ -345,7 +328,7 @@ func later_surface_over_head() -> void:
 	above.add_child(piece)
 	WallFade.fade_all(above, true)
 	check(piece.get_surface_override_material(1) != null and piece.get_surface_override_material(0) == null,
-		"A plain surface behind a shader of its own is seen through, the shader is left")
+		"A plain surface behind a shader of its own takes the lens, the shader is left")
 	WallFade.fade_all(above, false)
 	check(piece.get_surface_override_material(1) == null, "And is solid again")
 	above.free()
@@ -375,12 +358,7 @@ func floor_over_head() -> void:
 	WallFade.fade_all(above, true)
 	var both: Array[GeometryInstance3D] = [ground, row]
 	for piece: GeometryInstance3D in both:
-		var worn := piece.material_override as ShaderMaterial
-		var told: Variant = worn.get_shader_parameter("over_head") if worn != null else null
-		var left: float = 1.0
-		if told is float:
-			left = told
-		check(piece.visible and left > 0.0 and left < 0.5, "A floor over the figure's head is see-through and still drawn: %s at %.2f" % [piece.get_class(), left])
+		check(piece.visible and wears_lens(piece.material_override), "A floor over the figure's head is solid and wears the lens: %s" % piece.get_class())
 	WallFade.fade_all(above, false)
 	check(ground.material_override == floor_look and row.material_override == null, "The floor is solid again")
 	above.free()
@@ -394,8 +372,7 @@ func rails() -> void:
 	var drawn_rails := deck.find_children("*", "MultiMeshInstance3D", true, false)
 	check(not drawn_rails.is_empty(), "The deck has rails")
 	for node: Node in drawn_rails:
-		var told: Variant = ((node as MultiMeshInstance3D).material_override as ShaderMaterial).get_shader_parameter("house_cutaway")
-		check(told == true, "A rail between camera and figure fades: %s" % node.name)
+		check(wears_lens((node as MultiMeshInstance3D).material_override), "A rail between camera and figure wears the lens: %s" % node.name)
 	deck.free()
 
 
@@ -408,8 +385,6 @@ func shaft_tower() -> void:
 	var box := BoxMesh.new()
 	box.size = Vector3(4, 16, 4)
 	var stone: StandardMaterial3D = MaterialLibrary.standard(Color(0.5, 0.48, 0.45), 1.0, MaterialLibrary.MATTE)
-	var looks: Array[Material] = [stone]
-	tower.set_meta("looks", looks)
 	var lit := MeshInstance3D.new()
 	lit.mesh = box
 	lit.set_surface_override_material(0, stone)
@@ -418,20 +393,17 @@ func shaft_tower() -> void:
 	dim.mesh = box
 	dim.position = Vector3(0, -16, 0)
 	dim.material_override = stone
-	dim.set_meta("dim", stone)
 	tower.add_child(dim)
 	var focus := Vector3(0.0, 0.7, -8.0)
 	camera.position = focus + Vector3(0, 14, 18)
 	shaft.see_past(camera, focus, true)
-	var worn := lit.get_surface_override_material(0) as BaseMaterial3D
-	var under := dim.material_override as BaseMaterial3D
-	check(lit.visible and worn != stone and worn.albedo_color.a < 0.5, "A tower between camera and figure is drawn faint")
-	check(under != stone and under.albedo_color.a < 0.5, "The whole tower fades, its dark sections with it")
+	check(lit.visible and wears_lens(lit.get_surface_override_material(0)), "A tower between camera and figure is solid and wears the lens")
+	check(wears_lens(dim.material_override), "The whole tower opens, its dark sections with it")
 	shaft.see_past(camera, focus + Vector3(200.0, 0.0, 0.0), true)
 	check(lit.get_surface_override_material(0) == stone and dim.material_override == stone, "The tower is solid again out of the way")
 	shaft.see_past(camera, focus, true)
 	shaft.see_past(camera, focus, false)
-	check(lit.get_surface_override_material(0) == stone, "No see-through, no faded tower")
+	check(lit.get_surface_override_material(0) == stone, "No see-through, no lens on the tower")
 	shaft.free()
 
 
@@ -466,16 +438,17 @@ func cutaway_at_the_hit() -> void:
 	var eye := Vector3(0, 10, 20)
 	var figure := Vector3.ZERO
 	var width: float = SightCone.radius(1.0, false)
-	var inside: float = SightSurface.kept_share(eye.lerp(figure, 0.5), eye, figure, width, Vector3.RIGHT)
-	var outside: float = SightSurface.kept_share(eye.lerp(figure, 0.5) + Vector3.RIGHT * 30.0, eye, figure, width, Vector3.RIGHT)
-	var feet := figure + Vector3.DOWN * SightCone.MIDDLE * width / SightCone.RADIUS
-	var low := feet + (eye - figure).slide(Vector3.UP).normalized() * width * 0.3
-	check(SightSurface.kept_share(low + Vector3.UP * width * 0.02, eye, figure, width, Vector3.RIGHT) < 1.0, "A wall opens down to the figure's feet")
-	check(is_equal_approx(SightSurface.kept_share(low + Vector3.DOWN * width * 0.05, eye, figure, width, Vector3.RIGHT), 1.0), "The wall under the figure's floor stays whole")
-	check(SightSurface.kept_share(low.lerp(low + Vector3.DOWN * width, 0.5), low + Vector3.DOWN * width * 2.0, figure, width, Vector3.RIGHT) < 1.0,
-		"Seen from below the wall under the floor opens")
-	check(is_equal_approx(inside, Palette.FADE_OPACITY), "A point on the line to the figure is inside the cutaway: %.2f" % inside)
-	check(is_equal_approx(outside, 1.0), "A point far aside is outside the cutaway: %.2f" % outside)
+	var inside: float = SightSurface.kept_share(eye.lerp(figure, 0.5), eye, figure, width)
+	var outside: float = SightSurface.kept_share(eye.lerp(figure, 0.5) + Vector3.RIGHT * 30.0, eye, figure, width)
+	var sill: float = figure.y - SightCone.KNEE * width
+	var near := (eye - figure).slide(Vector3.UP).normalized() * width * 0.3
+	check(is_zero_approx(SightSurface.kept_share(Vector3(near.x, sill + 0.02, near.z), eye, figure, width)), "A wall opens down to the sill over the floor")
+	check(is_equal_approx(SightSurface.kept_share(Vector3(near.x, sill - 0.02, near.z), eye, figure, width), 1.0), "The wall under the sill stays whole")
+	var below: Vector3 = figure + Vector3.DOWN * width * 2.0
+	check(is_equal_approx(SightSurface.kept_share(Vector3(near.x, sill - width * 0.5, near.z), below, figure, width), 1.0),
+		"From an eye below as from above, nothing under the sill opens")
+	check(is_zero_approx(inside), "A point on the line to the figure is wholly open: %.2f" % inside)
+	check(is_equal_approx(outside, 1.0), "A point far aside is whole: %.2f" % outside)
 
 
 func wall_samples() -> void:
@@ -544,8 +517,6 @@ func tower_over_part_of_the_figure() -> void:
 	var box := BoxMesh.new()
 	box.size = Vector3(4, 0.2, 1)
 	var stone: StandardMaterial3D = MaterialLibrary.standard(Color(0.5, 0.48, 0.45), 1.0, MaterialLibrary.MATTE)
-	var looks: Array[Material] = [stone]
-	tower.set_meta("looks", looks)
 	var part := MeshInstance3D.new()
 	part.mesh = box
 	part.set_surface_override_material(0, stone)
@@ -554,9 +525,9 @@ func tower_over_part_of_the_figure() -> void:
 	camera.position = Vector3(0.0, SightCone.MIDDLE, 10.0)
 	for case: Array in [[0.43, true, "the feet"], [1.29, true, "the head"], [2.0, false, "nothing"]]:
 		var height: float = case[0]
-		var faint: bool = case[1]
+		var hides: bool = case[1]
 		var what: String = case[2]
 		part.position = Vector3(0.0, height, 0.0)
 		shaft.see_past(camera, focus, true)
-		check((part.get_surface_override_material(0) != stone) == faint, "A tower that hides %s is judged by it" % what)
+		check((part.get_surface_override_material(0) != stone) == hides, "A tower that hides %s is judged by it" % what)
 	shaft.free()

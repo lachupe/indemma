@@ -20,13 +20,11 @@ func run() -> void:
 	WindowRoofs.open_shell(shell, true, 4.1)
 	check(shell.visible, "an opened shell stays drawn")
 	var faded := meshes[0].material_override as ShaderMaterial
-	check(faded != null and faded.shader == Palette.SHELL_SHADER, "a palette mesh of an opened shell wears its shell twin, its own stone colours, without the lining")
-	check(worn(meshes[0], &"shell_middle") == Vector2(4.0, 8.0), "the lining is told by the middle of the shell's box")
-	check(faded != null and float(faded.get_shader_parameter("opacity")) < 1.0, "an opened shell's walls are see-through")
+	check(faded != null and faded.shader == Palette.CUT_SHADER and wears_lens(faded), "a palette mesh of an opened shell is solid, cut to the floor's band, with the lens")
 	check(is_equal_approx(float(worn(meshes[0], &"cut_y")), 4.1 + WindowRoofs.LID_OVER), "an opened shell is cut above the floor's lid height")
 	check(is_equal_approx(float(worn(meshes[0], &"cut_below")), 4.1 + WindowRoofs.BASE_UNDER), "an opened shell's base over the floor is cut away")
-	check(meshes[1].material_override is BaseMaterial3D and (meshes[1].material_override as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED,
-		"a plain mesh of an opened shell is see-through")
+	var bare := meshes[1].material_override as ShaderMaterial
+	check(bare != null and bare.shader == Palette.CUT_SHADER and wears_lens(bare), "a plain mesh of an opened shell is solid and opened the same way")
 	WindowRoofs.open_shell(shell, true, 7.6)
 	check(is_equal_approx(float(worn(meshes[0], &"cut_y")), 7.6 + WindowRoofs.LID_OVER), "the cut follows the character's floor")
 	WindowRoofs.open_shell(shell, false, 0.0)

@@ -45,7 +45,10 @@ func check_blocking() -> void:
 	var outward: Vector3 = (corner - icon.global_transform * icon.extent.get_center()) * Vector3(1.0, 0.0, 1.0)
 	check(not icon.blocks(corner + outward.normalized() * 20.0 + Vector3.UP * 20.0, corner),
 		"A body in the corner of the model's box, beside the model, seen from outside that corner, is not hidden by it")
-	check(PortalIcon.FADE_OPACITY >= 0.4 and PortalIcon.FADE_OPACITY < 1.0, "A faded model stays well visible")
+	icon.set_faded(true)
+	check(icon.pieces.all(func(piece: MeshInstance3D) -> bool: return piece.material_override == Palette.lensed(piece.get_meta("opaque_material") as Material)),
+		"A model in the way stays solid: its own material with the lens")
+	icon.set_faded(false)
 	icon.free()
 
 func check_faded_turf_hill() -> void:
@@ -60,12 +63,12 @@ func check_faded_turf_hill() -> void:
 			turf = piece
 	check(turf != null, "A miniature hill has its turf")
 	if turf != null:
-		var flat: ShaderMaterial = Palette.faded(Palette.shade(null, colour, 1.0, 0.0, Palette.DETAIL_NONE))
+		var flat: ShaderMaterial = Palette.lensed(Palette.shade(null, colour, 1.0, 0.0, Palette.DETAIL_NONE)) as ShaderMaterial
 		var seen := turf.material_override as ShaderMaterial
-		check(seen != null and seen.shader == flat.shader, "A faded miniature hill is drawn by the fade shader")
+		check(seen != null and wears_lens(seen), "A miniature hill in the way wears the lens")
 		if seen != null:
-			check_eq(seen.get_shader_parameter("tint"), flat.get_shader_parameter("tint"), "A faded miniature hill keeps its turf colour")
-			check_eq(seen.get_shader_parameter("use_texture"), flat.get_shader_parameter("use_texture"), "A faded miniature hill is not a white veil")
+			check_eq(seen.get_shader_parameter("tint"), flat.get_shader_parameter("tint"), "A miniature hill in the way keeps its turf colour")
+			check_eq(seen.get_shader_parameter("use_texture"), flat.get_shader_parameter("use_texture"), "A miniature hill in the way is not a white veil")
 	icon.set_faded(false)
 	icon.free()
 

@@ -81,23 +81,11 @@ func report_diff(shipped: String, generated: String) -> void:
 func fade_follows_every_source() -> void:
 	var sources: Array[String] = Palette.fade_sources()
 	sources.append(HouseScans.RELIEF_SHADER.resource_path)
-	var held: Array[Dictionary] = ShaderWarmup.read_file(ShaderWarmup.SHIPPED)
-	for twin: Shader in [Palette.FADE_SHADER, Palette.SHELL_SHADER]:
-		var twin_path: String = twin.resource_path
-		var present: Dictionary[String, bool] = {}
-		var wanted: Dictionary[String, Dictionary] = {}
-		for kind: Dictionary in held:
-			var shape: Dictionary = {"m": twin_path, "f": kind["f"], "p": kind["p"], "i": kind["i"]}
-			if str(kind["m"]) == twin_path:
-				present[ShaderWarmup.kind_id(kind)] = true
-			elif sources.has(str(kind["m"])):
-				wanted[ShaderWarmup.kind_id(shape)] = shape
-		var missing: PackedStringArray = []
-		for id: String in wanted:
-			if not present.has(id):
-				missing.append(id)
-		check(not wanted.is_empty(), "the shaders a wall, a shell or a portal piece may be handed to %s are held on formats" % twin_path)
-		check(missing.is_empty(), "every format a source of Palette.fade_sources() is held on has a %s kind: %s" % [twin_path, ", ".join(missing)])
+	for path: String in sources:
+		var material := ShaderMaterial.new()
+		material.shader = load(path) as Shader
+		var worn := Palette.lensed(material) as ShaderMaterial
+		check(worn.shader == material.shader, "the lens is a value of %s itself: a piece in the way needs no kind of a shader it was not held in" % path)
 
 
 func walks_expire() -> void:
@@ -242,9 +230,9 @@ func drawn_as_declared(census: Census, mesh: Mesh, material: Material, what: Str
 	piece.material_override = material
 	all_declared(census, piece, what)
 	var shaded := material as ShaderMaterial
-	if Palette.fades(shaded) or (shaded != null and shaded.shader == OpeningDark.OpeningDarkShader):
-		piece.material_override = Palette.faded(shaded)
-		all_declared(census, piece, what + ", faded")
+	if shaded != null and Palette.lensed(shaded) != shaded:
+		piece.material_override = Palette.lensed(shaded)
+		all_declared(census, piece, what + ", with the lens")
 	piece.free()
 
 

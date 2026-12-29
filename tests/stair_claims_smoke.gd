@@ -35,7 +35,7 @@ func way_then_cut(plain: ShaderMaterial) -> void:
 	var stair: MeshInstance3D = stair_of(holder, plain)
 	WallFade.fade_stair(stair, true)
 	PieceSurfaces.claim(stair, PieceSurfaces.CUT_AT, CUT)
-	wears(stair, Palette.cut_fade(PieceSurfaces.translucent_copy(plain), CUT), "In the way and then cut, the stair is see-through and cut")
+	wears(stair, Palette.lensed(Palette.cut(plain, CUT)), "In the way and then cut, the stair is cut and wears the lens")
 	WallFade.fade_stair(stair, false)
 	wears(stair, Palette.cut(plain, CUT), "Out of the way first, the cut stays")
 	PieceSurfaces.clear_storey_cut(stair)
@@ -47,15 +47,15 @@ func cut_then_way(plain: ShaderMaterial) -> void:
 	var stair: MeshInstance3D = stair_of(holder, plain)
 	PieceSurfaces.claim(stair, PieceSurfaces.CUT_AT, CUT)
 	WallFade.fade_stair(stair, true)
-	wears(stair, Palette.cut_fade(PieceSurfaces.translucent_copy(plain), CUT), "Cut and then in the way, the stair is see-through and cut")
+	wears(stair, Palette.lensed(Palette.cut(plain, CUT)), "Cut and then in the way, the stair is cut and wears the lens")
 	PieceSurfaces.clear_storey_cut(stair)
-	wears(stair, PieceSurfaces.translucent_copy(plain), "The cut leaves first, the stair stays see-through")
+	wears(stair, Palette.lensed(plain), "The cut leaves first, the stair keeps the lens")
 	WallFade.fade_stair(stair, false)
 	wears(stair, null, "Then out of the way, it is as built")
 	holder.free()
 
 func deck_and_way(plain: ShaderMaterial) -> void:
-	var deck: ShaderMaterial = Palette.faded(plain, WallFade.DECK_OPACITY)
+	var deck: Material = Palette.lensed(plain)
 	for way_first: bool in [true, false]:
 		var holder := Node3D.new()
 		var stair: MeshInstance3D = stair_of(holder, plain)
@@ -65,14 +65,14 @@ func deck_and_way(plain: ShaderMaterial) -> void:
 		else:
 			WallFade.fade_all(holder, true)
 			WallFade.fade_stair(stair, true)
-		wears(stair, deck, "Under a deck and in the way, the deck's opacity shows (way first %s)" % way_first)
+		wears(stair, deck, "Under a deck and in the way, the stair wears the one lens (way first %s)" % way_first)
 		if way_first:
 			WallFade.fade_stair(stair, false)
-			wears(stair, deck, "Out of the way first, the deck's fade stays")
+			wears(stair, deck, "Out of the way first, the deck's lens stays")
 			WallFade.fade_all(holder, false)
 		else:
 			WallFade.fade_all(holder, false)
-			wears(stair, PieceSurfaces.translucent_copy(plain), "The deck's fade leaves first, the way's stays")
+			wears(stair, Palette.lensed(plain), "The deck's claim leaves first, the way's stays")
 			WallFade.fade_stair(stair, false)
 		wears(stair, null, "Both gone, the stair is as built (way first %s)" % way_first)
 		holder.free()
@@ -86,7 +86,7 @@ func remeshed(plain: ShaderMaterial) -> void:
 	mesh.material = other
 	stair.mesh = mesh
 	WallFade.fade_stair(stair, true)
-	wears(stair, PieceSurfaces.translucent_copy(other), "Re-meshed while faded, the new mesh fades")
+	wears(stair, Palette.lensed(other), "Re-meshed while in the way, the new mesh takes the lens")
 	WallFade.fade_stair(stair, false)
 	wears(stair, null, "And comes back as built, nothing of the old mesh kept")
 	holder.free()

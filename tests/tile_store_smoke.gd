@@ -301,7 +301,7 @@ func run() -> void:
 	file.surface_of["7"] = "hewn"
 	var walled: ShaderMaterial = RockMass.shell_face(walls, "7")
 	check(walled.shader == RockMass.SHELL_SHADER and int(walled.get_shader_parameter("one_surface")) == 2, "a shell room's built face is its shell rock, in its own surface")
-	check(Palette.fades(walled) and Palette.cuts(walled), "a shell room's built face fades as a wall in the way and is cut with its storey")
+	check(wears_lens(Palette.lensed(walled)) and Palette.cuts(walled), "a shell room's built face takes the lens as a wall in the way and is cut with its storey")
 	var marked_path: String = folder.path_join("marked.bin")
 	write(marked_path, shell_file(batch(3, [0, 1, 2], 1, 10, 200), fields_of(7, 3, 3)))
 	var marked: TileStore = TileStore.read(marked_path)

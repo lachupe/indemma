@@ -40,8 +40,8 @@ func look_under(node: Node, place: String, see_through: bool) -> void:
 		if opaque == null:
 			continue
 		var before: Material = piece.material_override
-		piece.material_override = PieceSurfaces.translucent_copy(opaque)
-		look_at(piece, place + ", see-through")
+		piece.material_override = Palette.lensed(opaque)
+		look_at(piece, place + ", with the lens")
 		piece.material_override = before
 
 func side_pieces(catalogue: MapCatalogue) -> void:

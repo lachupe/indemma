@@ -268,8 +268,8 @@ func check_rock_grain(stone: Mesh) -> void:
 				break
 	check(rock != null, "The bank's drawn fieldstones carry their rock texture")
 	if rock != null:
-		check(Palette.faded(rock).get_shader_parameter("source_texture") == rock.get_shader_parameter("source_texture"),
-			"The fieldstones keep their texture when faded")
+		check((Palette.lensed(rock) as ShaderMaterial).get_shader_parameter("source_texture") == rock.get_shader_parameter("source_texture"),
+			"The fieldstones keep their texture with the lens")
 
 func check_hedge() -> void:
 	check_room_stands_down(HEDGE_ROOM, HEDGE_SIDE, "hedge")
@@ -623,18 +623,18 @@ func rock_albedo(mesh: Mesh) -> float:
 		Palette.SATURATION)
 	if mesh == NatureMeshes.mesh("grey_boulder"):
 		var texture: Texture2D = material.get_shader_parameter("source_texture")
-		check(texture != null and Palette.faded(material).get_shader_parameter("source_texture") == texture,
-			"The textured grey boulder keeps its surface when faded")
+		check(texture != null and (Palette.lensed(material) as ShaderMaterial).get_shader_parameter("source_texture") == texture,
+			"The textured grey boulder keeps its surface with the lens")
 		var stone := StandardMaterial3D.new()
 		stone.resource_name = "stone"
 		var plain := Palette.shade(stone, Palette.COUNTRY, Palette.SATURATION)
 		check(int(plain.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK, "The palette adds procedural grain to kit stone")
-		check(int(Palette.faded(plain).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
-			"The palette keeps the kit stone's grain when faded")
+		check(int((Palette.lensed(plain) as ShaderMaterial).get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
+			"The palette keeps the kit stone's grain with the lens")
 		var rock: ShaderMaterial = RockSkin.material(Palette.COUNTRY)
-		for twin: ShaderMaterial in [Palette.cut(rock, 4.5), Palette.faded(rock)]:
+		for twin: ShaderMaterial in [Palette.cut(rock, 4.5), Palette.lensed(rock) as ShaderMaterial]:
 			check(int(twin.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
-				"A rock keeps its grain when cut or faded: its twin has none of its pictures")
+				"A rock keeps its grain when cut or opened: its twin has none of its pictures")
 	return shaded_albedo(mesh, surface, material)
 
 func luminance(colour: Color) -> float:

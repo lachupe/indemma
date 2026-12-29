@@ -19,6 +19,10 @@ var _started_msec: int = Time.get_ticks_msec()
 const RUNNER_META: StringName = &"indemma_shared_runner"
 var _no_ping: bool = _keep_ping_off()
 
+static func wears_lens(material: Material) -> bool:
+	var shaded := material as ShaderMaterial
+	return shaded != null and shaded.get_shader_parameter(Palette.LENS_ON) == true
+
 func _keep_ping_off() -> bool:
 	OS.set_environment("INDEMMA_NO_PING", "1")
 	return true

@@ -21,8 +21,8 @@ func materials() -> void:
 	var closer: ShaderMaterial = Palette.foliage(plain, true)
 	check(closer.shader == CANOPY_SHADER and closer.get_shader_parameter("from_above") == false,
 		"A closing leaf is drawn by the leaves' shader, never opened from above")
-	check(is_equal_approx(float(closer.get_shader_parameter("in_the_way")), float(Palette.faded(plain).get_shader_parameter("opacity"))),
-		"A closing leaf in the cone keeps what a faded wall shows (%s, %s)" % [closer.get_shader_parameter("in_the_way"), Palette.faded(plain).get_shader_parameter("opacity")])
+	check(is_equal_approx(float(closer.get_shader_parameter("in_the_way")), Palette.FADE_OPACITY),
+		"A closing leaf in the cone keeps its set share (%s, %s)" % [closer.get_shader_parameter("in_the_way"), Palette.FADE_OPACITY])
 	check(float(leaves.get_shader_parameter("in_the_way")) == 0.0, "A leaf that closes nothing keeps nothing of itself in the cone")
 	check(Palette.foliage(plain, true) == closer and closer != leaves, "Closing leaves of one material share one twin, apart from the plain leaves")
 	check(float(Palette.canopy(plain).get_shader_parameter("in_the_way")) == 0.0, "A dark wood's crowns keep their rule")
@@ -51,7 +51,7 @@ func cone(rng: RandomNumberGenerator) -> void:
 		if is_equal_approx(SightCone.left_out(eye, figure, radius, props, point, 0.0), 1.0):
 			cleared_tree += 1
 	check(in_prop_cone == cases, "Every case is also wholly inside the props' cone (%d of %d)" % [in_prop_cone, cases])
-	check(kept_closer == cases, "A closing leaf between the eye and the figure is drawn at the walls' opacity, never left out (%d of %d)" % [kept_closer, cases])
+	check(kept_closer == cases, "A closing leaf between the eye and the figure is drawn at its set share, never left out (%d of %d)" % [kept_closer, cases])
 	check(cleared_tree == cases, "A leaf that closes nothing between the eye and the figure is still left out (%d of %d)" % [cleared_tree, cases])
 
 func loose_copies() -> void:
@@ -60,7 +60,7 @@ func loose_copies() -> void:
 	check(loose != plain and loose.get_shader_parameter("stands_free") == true, "A free-standing prop's material is a copy of its own, marked")
 	check(plain.get_shader_parameter("stands_free") != true, "What walls are drawn with stays unmarked")
 	check(Palette.loose(plain) == loose and Palette.loose(loose) == loose, "One marked copy per material")
-	check(Palette.faded(loose).get_shader_parameter("stands_free") == true, "The mark stays on the see-through twin")
+	check((Palette.lensed(loose) as ShaderMaterial).get_shader_parameter("stands_free") == true, "The mark stays on the copy with the lens")
 	Palette.lay_scan(plain, {"scan_layers": Vector3(1.0, 2.0, 0.0)})
 	check(loose.shader == plain.shader and loose.get_shader_parameter("scan_layers") == Vector3(1.0, 2.0, 0.0),
 		"A scan laid after the copy was made reaches the copy")

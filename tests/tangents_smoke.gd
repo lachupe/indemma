@@ -158,11 +158,8 @@ func made_up() -> void:
 	warm_up_shipped()
 	fade_twins()
 
-## The see-through twins a fade swaps in while a wall, lid or mound stands in the way (PieceSurfaces.translucent_copy(),
-## Palette.faded(), MaterialLibrary.see_through()) ask the mesh for nothing the material they replace did not: the walk
-## above sees only the opaque materials, and the palette's twin goes onto any shader's pieces (a barrow's mound drawn in
-## the ground's shader, a chamber piece of another shader). palette_fade wrote NORMAL_MAP, and the user's play logs
-## had "palette_fade.gdshader requires tangents with a mesh that doesn't contain tangents" as walls and lids faded.
+## The copies a wall, lid or mound in the way wears (Palette.lensed()) ask the mesh for nothing the material they
+## replace did not: a plain material's palette copy goes onto meshes the game builds without tangents.
 func fade_twins() -> void:
 	var image := Image.create(2, 2, false, Image.FORMAT_RGBA8)
 	image.fill(Color(0.5, 0.5, 1.0))
@@ -177,12 +174,9 @@ func fade_twins() -> void:
 	normal_mapped.normal_enabled = true
 	var opaque: Array[Material] = [Palette.shade(null, Color.WHITE), palette_mapped, ground, StandardMaterial3D.new(), normal_mapped]
 	for material: Material in opaque:
-		var twin: Material = PieceSurfaces.translucent_copy(material)
-		check(twin != null and (not ShaderWarmup.needs_tangents(twin) or ShaderWarmup.needs_tangents(material)),
-			"The fade's twin of %s asks for no tangents the material itself does not" % _named(material))
-		if material is ShaderMaterial:
-			check(not ShaderWarmup.needs_tangents(Palette.faded(material as ShaderMaterial)),
-				"The palette's see-through twin of %s asks for no tangents at all: it goes onto any shader's pieces" % _named(material))
+		var worn: Material = Palette.lensed(material)
+		check(worn != null and (not ShaderWarmup.needs_tangents(worn) or ShaderWarmup.needs_tangents(material)),
+			"The lens copy of %s asks for no tangents the material itself does not" % _named(material))
 
 ## The warm-up's own set (ShaderWarmup.twins()): a material met on no piece (a kept tinted copy of a model's) is drawn on
 ## the commonest formats of the plain kinds; where it asks for tangents only on those that carry them. The game's

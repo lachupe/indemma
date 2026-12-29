@@ -25,18 +25,17 @@ func look(scale: float, tilt: float, yaw: float) -> void:
 	var eye: Vector3 = figure + (flat * cos(tilt) + Vector3.UP * sin(tilt)) * AWAY * scale
 	var width: float = SightCone.Props.radius_for(scale, false)
 	var said: String = "scale %.1f tilt %.1f yaw %.2f" % [scale, tilt, yaw]
-	var floors: float = 0.0
+	var floors: bool = false
 	for height: float in HEIGHTS:
 		for x: int in range(-REACH, REACH + 1):
 			for z: int in range(-REACH, REACH + 1):
 				var at: Vector3 = FEET + Vector3(x * STEP, height, z * STEP) * scale
-				floors = maxf(floors, SightCone.Props.thinned_out(eye, figure, width, at))
-	check(floors == 0.0, "The floor, steps and a plinth round the feet stay whole, %s" % said)
+				floors = floors or SightCone.Props.opens(eye, figure, width, at)
+	check(not floors, "The floor, steps and a plinth round the feet stay whole, %s" % said)
 	var behind: Vector3 = figure - (eye - figure).normalized() * width
-	check(SightCone.Props.thinned_out(eye, figure, width, behind) == 0.0, "What stands behind the figure stays whole, %s" % said)
+	check(not SightCone.Props.opens(eye, figure, width, behind), "What stands behind the figure stays whole, %s" % said)
 	var between: Vector3 = figure.lerp(eye, 0.3)
-	check(is_equal_approx(SightCone.Props.thinned_out(eye, figure, width, between), 1.0 - SightCone.House.FAINT),
-		"What stands on the line to the figure is thinned to the faded wall's share, %s" % said)
+	check(SightCone.Props.opens(eye, figure, width, between), "What stands on the line to the figure opens, %s" % said)
 	var aside: Vector3 = between + flat.rotated(Vector3.UP, PI * 0.5) * width * 3.0
-	check(SightCone.Props.thinned_out(eye, figure, width, aside) == 0.0, "What stands beside the line stays whole, %s" % said)
-	check(SightCone.Props.thinned_out(eye, figure, SightCone.Props.radius_for(scale, true), between) == 0.0, "First person thins nothing")
+	check(not SightCone.Props.opens(eye, figure, width, aside), "What stands beside the line stays whole, %s" % said)
+	check(not SightCone.Props.opens(eye, figure, SightCone.Props.radius_for(scale, true), between), "First person opens nothing")

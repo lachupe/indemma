@@ -1,9 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# One fade rule for every wall (FIX.415 follow-up, the cave walls that read nearly solid): a wall between the camera and the focus
-# fades to the same see-through twin, whatever it is made of (a cave kit's rock, a house's plain wall, a plain material): the one
-# shader and the one opacity, and a wall that is not between them stays solid. Needs no map.
+# One rule for every wall (FIX.415 follow-up, the cave walls that read nearly solid): a wall between the camera and the focus
+# keeps its own solid material and takes the one lens, whatever it is made of (a cave kit's rock, a house's plain wall, a plain
+# material), and a wall that is not between them is left as built. Needs no map.
 #
 #   ./run.sh --headless --script tests/wall_fade_same_smoke.gd
 
@@ -36,16 +36,11 @@ func run() -> void:
 	room.normals = [Vector3.RIGHT, Vector3.RIGHT, Vector3.RIGHT]
 	room.transparent_walls = true
 	room.update_wall_visibility(camera, Vector3(3.0, 0.0, 0.0))
-	var opacity: float = -1.0
 	for k: int in range(2):
-		var twin := pieces[k].material_override as ShaderMaterial
-		check(room.is_wall_faded(k), "wall %d between the camera and the focus is faded" % k)
-		check(twin != null and twin.shader == Palette.FADE_SHADER, "wall %d fades to the palette's see-through shader" % k)
-		if twin != null:
-			var seen: float = float(twin.get_shader_parameter("opacity"))
-			check(opacity < 0.0 or is_equal_approx(opacity, seen), "wall %d fades to the same opacity as the others (%.2f)" % [k, seen])
-			opacity = seen
-	check(is_equal_approx(opacity, Palette.FADE_OPACITY), "the opacity is the palette's wall opacity (%.2f)" % opacity)
+		var worn := pieces[k].material_override as ShaderMaterial
+		check(room.is_wall_faded(k), "wall %d between the camera and the focus is in the way" % k)
+		check(worn == Palette.lensed(materials[k]) and wears_lens(worn) and worn.shader == (materials[k] as ShaderMaterial).shader,
+			"wall %d keeps its own shader and takes the one lens" % k)
 	check(room.is_wall_faded(2) and pieces[2].material_override != materials[2], "a plain wall fades too")
 	# The focus on the camera's side of the walls: none fades.
 	room.update_wall_visibility(camera, Vector3(-9.0, 0.0, 0.0))

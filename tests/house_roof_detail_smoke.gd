@@ -13,10 +13,10 @@ func run() -> void:
 	roof.add_mesh(BoxMesh.new(), surface, "HouseKitCrown")
 	var piece := roof.pieces.front() as MeshInstance3D
 	roof.set_faded(true)
-	var cut := piece.material_override as ShaderMaterial
-	check(cut != surface and cut.shader == (surface as ShaderMaterial).shader and cut.get_shader_parameter(&"house_cutaway") == true,
-		"Cut only foreground fragments on the original roof")
-	check((surface as ShaderMaterial).get_shader_parameter(&"house_cutaway") != true, "One roof's cut leaves the shared material whole")
+	var worn := piece.material_override as ShaderMaterial
+	check(worn != surface and worn.shader == (surface as ShaderMaterial).shader and wears_lens(worn),
+		"A roof in the way wears the lens on its own shader")
+	check(not wears_lens(surface), "One roof's lens leaves the shared material whole")
 	roof.set_faded(false)
 	check(piece.material_override == surface, "Restore the solid roof when sight clears")
 	roof.free()
@@ -39,19 +39,19 @@ func worn_values(surface: ShaderMaterial) -> void:
 	var aged: ShaderMaterial = Palette.with_values(surface, {&"house_age": 0.5})
 	check(aged == Palette.with_values(surface, {&"house_age": 0.5}), "Pieces wearing the same values share one material")
 	var resources: float = Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)
-	check(Palette.with_values(aged, {&"house_age": 0.5}) == aged and Palette.with_values(aged, {&"house_cutaway": null}) == aged
+	check(Palette.with_values(aged, {&"house_age": 0.5}) == aged and Palette.with_values(aged, {Palette.LENS_ON: null}) == aged
 		and Palette.with_values(surface, {&"house_age": null}) == surface, "Asking for the values a material wears returns it")
 	check(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT) == resources, "Asking again creates no material")
-	var both: ShaderMaterial = Palette.with_values(aged, {&"house_cutaway": true})
-	check(both.get_shader_parameter(&"house_age") == 0.5 and aged.get_shader_parameter(&"house_cutaway") != true,
+	var both: ShaderMaterial = Palette.with_values(aged, {Palette.LENS_ON: true})
+	check(both.get_shader_parameter(&"house_age") == 0.5 and not wears_lens(aged),
 		"A further value makes its own material and keeps the first")
-	check(Palette.with_values(both, {&"house_cutaway": null}) == aged, "Taking a value off returns the material worn before")
+	check(Palette.with_values(both, {Palette.LENS_ON: null}) == aged, "Taking a value off returns the material worn before")
 	check(Palette.with_values(aged, {&"house_age": null}) == surface, "Taking the last value off returns the plain material")
 	var wall := HouseScans.material_for("stone", "", Palette.HOUSE_WALL) as ShaderMaterial
 	var aged_wall: ShaderMaterial = Palette.with_values(wall, {&"house_age": 0.5})
-	var see_through := MaterialLibrary.faded_model(aged_wall, 0.5) as ShaderMaterial
-	check(see_through.get_shader_parameter(&"house_age") == 0.5, "A see-through wall keeps the piece's values")
-	check(Palette.with_values(see_through, {&"house_age": 0.5}) == see_through, "A see-through look stays see-through when dressed again")
+	var opened := Palette.lensed(aged_wall) as ShaderMaterial
+	check(opened.get_shader_parameter(&"house_age") == 0.5 and wears_lens(opened), "A wall with the lens keeps the piece's values")
+	check(Palette.with_values(opened, {&"house_age": 0.5}) == opened, "A look with the lens keeps it when dressed again")
 
 
 func boards_meet() -> void:

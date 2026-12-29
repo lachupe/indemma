@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # The shared materials (src/runtime/render/material_library.gd, package 1.9a): the same configuration gives the same
 # material and another gives another; two built props of a kind hold the very same materials; and a piece faded
-# as the game fades one (PieceSurfaces.translucent_copy(), WallFade.fade_all(), PortalIcon and MapRoof set_faded())
+# as the game fades one (Palette.lensed(), WallFade.fade_all(), PortalIcon and MapRoof set_faded())
 # takes a copy, leaving the shared material, and so every other piece drawn in it, as it was; the copy is the library's
 # see-through twin, one per material and opacity and kept, one material of each combination of features is kept for
 # its shader, and a figure's scene pinned stays (MaterialLibrary's header: shaders that never die). Needs no map.
@@ -33,10 +33,6 @@ func run() -> void:
 static func solid(material: StandardMaterial3D, albedo: Color) -> bool:
 	return material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and material.albedo_color == albedo
 
-static func see_through(material: Material) -> bool:
-	if material is ShaderMaterial:
-		return not Palette.fades(material as ShaderMaterial)
-	return (material as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
 
 func check_library() -> void:
 	var tan := Color(0.36, 0.23, 0.12)
@@ -57,19 +53,18 @@ func check_library() -> void:
 		"flags combine")
 	check(MaterialLibrary.standard(Color.BLACK, 1.0, MaterialLibrary.UNSHADED).shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED,
 		"UNSHADED takes no light")
-	# The fade's copy of a shared material leaves it as it was.
-	var faded: Material = PieceSurfaces.translucent_copy(a)
-	check(faded != a and (faded as StandardMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA,
-		"a faded wall piece takes a see-through copy")
-	check(solid(a, tan), "the shared material stays solid after a piece is faded")
+	# The lens copy of a shared material leaves it as it was.
+	var opened: Material = Palette.lensed(a)
+	check(opened != a and wears_lens(opened), "a wall piece in the way takes a solid copy with the lens")
+	check(solid(a, tan), "the shared material stays solid after a piece is opened")
+	check(Palette.lensed(a) == opened, "a second lens of the same material takes the same copy")
 	# The see-through twin is the library's, one per material and opacity and kept (the long frames of 2026-10-01:
 	# a copy made and dropped at every fade made and destroyed the see-through shader as the camera moved).
-	check(PieceSurfaces.translucent_copy(a) == faded and MaterialLibrary.see_through(a, PieceSurfaces.PLAIN_FADE_OPACITY) == faded,
-		"a second fade of the same material takes the same twin")
+	var faded: Material = MaterialLibrary.see_through(a, Palette.FADE_OPACITY)
+	check(MaterialLibrary.see_through(a, Palette.FADE_OPACITY) == faded, "a second fade of the same material takes the same twin")
 	var deck: Material = MaterialLibrary.see_through(a, 0.17)
-	check(deck != faded and deck == PieceSurfaces.see_through(a, 0.17) and is_equal_approx((deck as BaseMaterial3D).albedo_color.a, 0.17),
-		"another opacity is another twin, and the window's see-through is the library's")
-	check(MaterialLibrary.see_through(MaterialLibrary.standard(tan, 0.4), PieceSurfaces.PLAIN_FADE_OPACITY) != faded,
+	check(deck != faded and is_equal_approx((deck as BaseMaterial3D).albedo_color.a, 0.17), "another opacity is another twin")
+	check(MaterialLibrary.see_through(MaterialLibrary.standard(tan, 0.4), Palette.FADE_OPACITY) != faded,
 		"another material has a twin of its own")
 	check(solid(a, tan) and MaterialLibrary.twins() == 3, "the base stays as it was; three twins held (%d)" % MaterialLibrary.twins())
 	var lone := ShaderMaterial.new()
@@ -173,12 +168,12 @@ func check_props() -> void:
 	var faded: Array[Material] = materials_of(deck)
 	var copies: bool = true
 	for index: int in range(faded.size()):
-		copies = copies and faded[index] != before[index] and see_through(faded[index])
-	check(copies, "a faded bridge is drawn in see-through copies")
+		copies = copies and faded[index] != before[index] and wears_lens(faded[index])
+	check(copies, "a bridge in the way is drawn in copies with the lens")
 	check(materials_of(other) == before, "the other bridge still holds the shared materials")
 	var untouched: bool = true
 	for index: int in range(before.size()):
-		untouched = untouched and not see_through(before[index]) and (not (before[index] is StandardMaterial3D) or solid(before[index] as StandardMaterial3D, colours[index]))
+		untouched = untouched and not wears_lens(before[index]) and (not (before[index] is StandardMaterial3D) or solid(before[index] as StandardMaterial3D, colours[index]))
 	check(untouched, "the shared materials stay solid and their colour while a bridge is faded")
 	WallFade.fade_all(deck, false)
 	check(materials_of(deck) == before, "the faded bridge gets the shared materials back")
@@ -261,13 +256,12 @@ func check_chamber() -> void:
 	var kept_before: int = MaterialLibrary.kept()
 	WallFade.fade_all(rooms[0], true)
 	var twin: Material = wall.material_override
-	check(twin != first and (twin as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA, "a faded wall piece takes a twin")
+	check(twin != first and wears_lens(twin), "a wall piece in the way takes a copy with the lens")
 	check(other.material_override == first and solid(first, stone), "the other room's piece and the base stay solid, as they were")
 	check(is_equal_approx(first.roughness, 0.95) and first.cull_mode == BaseMaterial3D.CULL_BACK, "the base's switches are as they were")
 	WallFade.fade_all(rooms[0], false)
 	check(wall.material_override == first, "un-fading gives the shared base back")
-	check(MaterialLibrary.see_through(first, WallFade.DECK_OPACITY) == twin, "another fade of a piece of the same colour takes the same twin")
-	check(PieceSurfaces.translucent_copy(first) != twin and solid(first, stone), "a wall's own fade is another opacity, another twin, the base still solid")
+	check(Palette.lensed(first) == twin and solid(first, stone), "another piece of the same colour takes the same copy, the base still solid")
 	check(MaterialLibrary.kept() >= kept_before, "the kept materials are not fewer after a fade")
 	# The switches a mark wants are configurations of their own, shared too.
 	var paint: StandardMaterial3D = MaterialLibrary.standard(stone, Chamber.PLAIN_ROUGHNESS, MaterialLibrary.UNSHADED)
@@ -284,10 +278,10 @@ func check_palette_pbr() -> void:
 	check(is_equal_approx(float(iron_shaded.get_shader_parameter("base_roughness")), 0.42)
 		and is_equal_approx(float(iron_shaded.get_shader_parameter("base_metallic")), 0.65),
 		"Palette.shade passes authored roughness and metallic to palette.gdshader")
-	var faded_iron: ShaderMaterial = Palette.faded(iron_shaded, 0.3)
+	var faded_iron := Palette.lensed(iron_shaded) as ShaderMaterial
 	check(is_equal_approx(float(faded_iron.get_shader_parameter("base_roughness")), 0.42)
 		and is_equal_approx(float(faded_iron.get_shader_parameter("base_metallic")), 0.65),
-		"Palette.faded preserves PBR parameters on see-through twins")
+		"Palette.lensed preserves PBR parameters")
 	var art_a: ShaderMaterial = RoomCeiling.art_material(null, true, false)
 	var art_b: ShaderMaterial = RoomCeiling.art_material(null, true, false)
 	check(is_same(art_a, art_b), "RoomCeiling.art_material shares the same ShaderMaterial")
@@ -311,12 +305,13 @@ func check_wall_surfaces() -> void:
 		check(laid.get_shader_parameter("source_texture") == source.albedo_texture, "%s keeps its own picture" % model)
 		var layers: Vector3 = laid.get_shader_parameter("scan_layers")
 		check(minf(layers.x, minf(layers.y, layers.z)) >= 0.0, "%s names three layers of the pack" % model)
-		check(Palette.cuts(laid) and Palette.fades(laid) and Palette.opens(laid), "%s is cut, faded and opened as any kit wall" % model)
+		check(Palette.cuts(laid) and Palette.opens(laid), "%s is cut and opened as any kit wall" % model)
 		var cut: ShaderMaterial = Palette.cut(laid, 3.0)
 		check(cut.shader == Palette.SCAN_CUT_SHADER and cut.get_shader_parameter("surface_map") == laid.get_shader_parameter("surface_map")
 			and is_equal_approx(float(cut.get_shader_parameter("cut_y")), 3.0), "%s keeps its scan when it is cut" % model)
-		var faded: ShaderMaterial = Palette.faded(laid)
-		check(faded.shader == Palette.FADE_SHADER and faded.get_shader_parameter("source_texture") == source.albedo_texture, "%s fades to its picture" % model)
+		var opened := Palette.lensed(laid) as ShaderMaterial
+		check(opened.shader == Palette.SCAN_SHADER and wears_lens(opened) and opened.get_shader_parameter("source_texture") == source.albedo_texture,
+			"%s in the way keeps its scan and picture" % model)
 
 	check_fine_ground_off()
 

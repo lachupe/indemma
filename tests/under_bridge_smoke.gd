@@ -42,16 +42,12 @@ func deck_pieces() -> Array[MeshInstance3D]:
 			found.append(child as MeshInstance3D)
 	return found
 
-static func opacity_of(piece: MeshInstance3D) -> float:
-	var material: Material = piece.material_override
+static func lensed_all(piece: MeshInstance3D) -> bool:
+	var worn: Array[Material] = [piece.material_override]
 	for index: int in range(piece.get_surface_override_material_count()):
-		if material == null:
-			material = piece.get_surface_override_material(index)
-	if material is ShaderMaterial:
-		return float((material as ShaderMaterial).get_shader_parameter("opacity"))
-	if material is BaseMaterial3D:
-		return (material as BaseMaterial3D).albedo_color.a
-	return 1.0
+		worn.append(piece.get_surface_override_material(index))
+	var given: Array[Material] = worn.filter(func(material: Material) -> bool: return material != null)
+	return not given.is_empty() and given.all(wears_lens)
 
 static func clip_halfspace(points: Array[Vector3], normal: Vector3, bound: float) -> Array[Vector3]:
 	var result: Array[Vector3] = []
@@ -479,7 +475,7 @@ func run() -> void:
 					if hit.is_empty() or (model_drawn.transform * (hit["position"] as Vector3)).y < -0.6:
 						lost += 1
 			check(probes > 0 and lost == 0, "and its walkable deck remains under the landing: %d of %d probes missed" % [lost, probes])
-	check(view != null and bool(view.get_meta("deck_faded", false)), "Under it, its deck is seen through")
+	check(view != null and bool(view.get_meta("deck_faded", false)), "Under it, its deck takes the lens")
 	var faded: int = 0
 	var shadows: int = 0
 	var opaque: int = 0
@@ -489,11 +485,11 @@ func run() -> void:
 		if not piece.has_meta(PieceSurfaces.DECK):
 			continue
 		faded += 1
-		if absf(opacity_of(piece) - WallFade.DECK_OPACITY) > 0.001:
+		if not lensed_all(piece):
 			opaque += 1
 	check(faded > 0, "Its pieces are faded: %d" % faded)
-	check(opaque == 0, "all at the deck's opacity, %.2f: %d are not" % [WallFade.DECK_OPACITY, opaque])
-	check(shadows == 0, "and nothing of it casts a shadow on the water or the swimmer: %d pieces do" % shadows)
+	check(opaque == 0, "all solid with the lens: %d are not" % opaque)
+	check(shadows > 0, "and the solid deck still casts its shadow outside the opening")
 	var abutments := view.get_node_or_null("Ground/" + BridgeAbutment.NODE_NAME) if view != null else null
 	print("under_bridge: abutments %s" % ("built" if abutments != null else "not built"))
 	check(app.walker.room_water(RIVER) == "float" and app.actor.water == "float", "A swimmer under the deck floats: '%s'" % app.actor.water)

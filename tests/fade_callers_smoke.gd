@@ -41,13 +41,6 @@ func new_room() -> MapRoomView:
 	view.transparent_walls = true
 	return view
 
-func shows(piece: GeometryInstance3D, shader: Shader, opacity: float, said: String) -> void:
-	var worn := piece.material_override as ShaderMaterial
-	check(worn != null and worn.shader == shader, "%s: the right shader" % said)
-	if worn != null and opacity > 0.0:
-		var told: Variant = worn.get_shader_parameter("opacity")
-		check(told is float and is_equal_approx(TypedRead.num_of(told), opacity), "%s: at %.2f (%s)" % [said, opacity, told])
-
 func cut_at(piece: GeometryInstance3D) -> float:
 	var worn := piece.material_override as ShaderMaterial
 	var told: Variant = worn.get_shader_parameter("cut_y") if worn != null else null
@@ -77,29 +70,23 @@ func a_room_wall_in_every_order() -> void:
 			var said: String = "%s, %s, %s" % [first, second, third]
 			ask(room, first, true)
 			match first:
-				"side":
-					shows(wall, Palette.FADE_SHADER, Palette.FADE_OPACITY, "A wall in the way")
-					check(is_equal_approx(alpha(bare), PieceSurfaces.PLAIN_FADE_OPACITY), "A plain wall in the way is as faint")
+				"side", "deck":
+					check(wears_lens(wall.material_override) and (wall.material_override as ShaderMaterial).shader == own.shader, "%s: a wall in the way wears the lens on its own shader" % first)
+					check(wears_lens(bare.material_override), "%s: a plain wall in the way wears the lens too" % first)
 				"cut":
-					shows(wall, Palette.CUT_SHADER, 0.0, "A wall under a storey")
+					var worn := wall.material_override as ShaderMaterial
+					check(worn != null and worn.shader == Palette.CUT_SHADER and not wears_lens(worn), "A wall under a storey is cut, with no lens")
 					check(is_equal_approx(cut_at(wall), CUT), "It is cut at the storey")
-				"deck":
-					shows(wall, Palette.FADE_SHADER, WallFade.DECK_OPACITY, "A wall over the figure")
-					check(is_equal_approx(alpha(bare), WallFade.DECK_OPACITY), "A plain wall over the figure is as faint")
 			ask(room, second, true)
 			ask(room, third, true)
-			shows(wall, Palette.FADE_SHADER, WallFade.DECK_OPACITY, "All three (%s)" % said)
-			check(is_equal_approx(cut_at(wall), CUT) and wall.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "All three (%s): cut, without shadow" % said)
+			check(wears_lens(wall.material_override) and wears_lens(bare.material_override), "All three (%s): the lens" % said)
+			check(is_equal_approx(cut_at(wall), CUT) and wall.cast_shadow == casts, "All three (%s): cut, its shadow as built" % said)
 			ask(room, first, false)
 			ask(room, second, false)
 			check(wall.material_override != own and bare.material_override != plain, "Only %s left (%s), it still shows" % [third, said])
 			ask(room, third, false)
 			check(wall.material_override == own and bare.material_override == plain and wall.cast_shadow == casts, "None left (%s), the walls are as built" % said)
 	room.free()
-
-func alpha(piece: GeometryInstance3D) -> float:
-	var worn := piece.material_override as BaseMaterial3D
-	return worn.albedo_color.a if worn != null else -1.0
 
 func a_hedge_follows_two_rooms() -> void:
 	var own: ShaderMaterial = palette(0.35)
@@ -115,7 +102,7 @@ func a_hedge_follows_two_rooms() -> void:
 	far.fade_with_side(0, hedge)
 	ask(near, "side", true)
 	ask(far, "side", false)
-	check(hedge.material_override != own, "One room asks and the other then does not: the hedge stays see-through")
+	check(hedge.material_override != own, "One room asks and the other then does not: the hedge keeps the lens")
 	ask(near, "side", false)
 	check(hedge.material_override == own, "No room asks: the hedge is solid")
 	ask(far, "side", true)
@@ -136,12 +123,12 @@ func a_late_piece_and_then_rest() -> void:
 	var room: MapRoomView = new_room()
 	var wall: MeshInstance3D = room.box(room.wall_groups[0], Vector3.ZERO, Vector3(1.0, 9.0, 1.0), own)
 	ask(room, "side", true)
-	check(wall.material_override != own, "The side is seen through")
+	check(wall.material_override != own, "The side takes the lens")
 	room.fade_with_side(0, room.box(room, Vector3.ZERO, Vector3.ONE, own))
 	room.stand_solid()
 	check(wall.material_override == own and not wall.has_meta(PieceSurfaces.SIDE), "Put to rest just after a late piece, the wall is solid")
 	ask(room, "side", true)
-	check(wall.material_override != own, "Looked at again, it is seen through again")
+	check(wall.material_override != own, "Looked at again, it takes the lens again")
 	room.free()
 
 func a_wall_closed_for_art_takes_no_ghost() -> void:
@@ -163,7 +150,7 @@ func a_wall_closed_for_art_takes_no_ghost() -> void:
 	ask(room, "cut", true)
 	PropWallArt.close_windows(room, 0)
 	check(window_piece.mesh == wall.mesh, "The window is closed with the plain wall")
-	check(window_piece.material_override == wall.material_override and wall.material_override != own, "Closed while faded and cut, it shows as the wall beside it")
+	check(window_piece.material_override == wall.material_override and wall.material_override != own, "Closed while in the way and cut, it shows as the wall beside it")
 	ask(room, "side", false)
 	ask(room, "cut", false)
 	check(wall.material_override == own and window_piece.material_override == own, "Out of the way, both are solid")
@@ -180,7 +167,7 @@ func a_shadow_sheet_over_the_figure_stays_unseen() -> void:
 	for turn: int in 2:
 		WallFade.fade_all(above, true)
 		PieceSurfaces.claim(sheet, PieceSurfaces.CUT_AT, 50.0 if turn == 1 else null)
-		check(is_zero_approx(alpha(sheet)) and sheet.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "A sheet that only shades the room over the figure is not seen, nor its shadow")
+		check(sheet.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "A sheet that only shades the room over the figure is never drawn")
 		PieceSurfaces.claim(sheet, PieceSurfaces.CUT_AT, null)
 		WallFade.fade_all(above, false)
 		check(sheet.material_override == own and sheet.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "Gone from over the figure, it shades again")
@@ -203,7 +190,7 @@ func a_mob_under_a_deck_keeps_its_look() -> void:
 	skin.material_override = own
 	body.add_child(skin)
 	WallFade.fade_all(deck, true)
-	check(road.material_override != own and skin.material_override == own, "The deck fades, the mob on it is left to its own veil")
+	check(road.material_override != own and skin.material_override == own, "The deck takes the lens, the mob on it is left to its own veil")
 	mob.fader.veil(true)
 	check(skin.material_override != own, "The mob is veiled")
 	WallFade.fade_all(deck, false)

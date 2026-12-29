@@ -28,28 +28,20 @@ var scratch: Array[String] = []
 func check_one_layer(icon: PortalIcon, what: String) -> void:
 	check(not icon.pieces.is_empty(), "%s is drawn" % what)
 	icon.set_faded(true)
+	var opened: int = 0
 	for piece: MeshInstance3D in icon.pieces:
-		var seen: Material = piece.material_override
+		var own: Material = piece.get_meta("opaque_material")
+		var worn: Material = piece.material_override
+		check(worn == Palette.lensed(own) and (worn == null or worn.next_pass == null or worn == own),
+			"in the way, the %s of %s is its own solid material, with the lens where it can take one" % [piece.name, what])
 		if piece.mesh.has_meta(Palette.CANOPY_CUTOUT):
-			var veil := seen as ShaderMaterial
-			var solid := piece.get_meta("opaque_material") as ShaderMaterial
-			check(veil != null and veil.shader == Palette.LEAF_CARDS_SHADER and veil.next_pass == null, "Faded foliage keeps its two-sided mask without a solid depth rectangle")
-			if veil != null and solid != null:
-				check(veil != solid and is_equal_approx(float(veil.get_shader_parameter("veil")), 1.0 - PortalIcon.FADE_OPACITY), "Only the veiled copy thins the foliage")
-				check(veil.get_shader_parameter("alpha_cut") == solid.get_shader_parameter("alpha_cut"), "The leaf mask stays intact")
-			continue
-		var depth := seen.next_pass as BaseMaterial3D
-		check(depth != null and depth.depth_draw_mode == BaseMaterial3D.DEPTH_DRAW_ALWAYS and is_zero_approx(depth.albedo_color.a)
-			and depth.render_priority < seen.render_priority, "seen through, the %s of %s lays its depth unseen before its colour, so one layer shows" % [piece.name, what])
-		check(depth != null and depth.render_priority > SeeThroughOrder.FIGURE_COLOUR, "a veiled figure is drawn before the depth of %s, never lost behind it" % what)
-		check(seen.render_priority < SeeThroughOrder.WORD_OUTLINE, "names are drawn over %s" % what)
-		var plain := seen as BaseMaterial3D
-		if plain != null and depth != null:
-			check(plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS and plain.cull_mode == depth.cull_mode, "%s blends and still casts its shadow, its depth of the same faces" % what)
+			check(worn == own, "the leaves of %s keep their own tuft edge: no veil" % what)
+		elif wears_lens(worn):
+			opened += 1
+	check(opened > 0, "something of %s opens" % what)
 	icon.set_faded(false)
 	for piece: MeshInstance3D in icon.pieces:
 		check(piece.material_override == piece.get_meta("opaque_material"), "%s is solid again after" % what)
-
 
 func check_platform_oak() -> void:
 	var before: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING)

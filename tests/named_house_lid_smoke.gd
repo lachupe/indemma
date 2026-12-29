@@ -156,16 +156,16 @@ func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 				var drawn := piece.material_override as ShaderMaterial
 				check(drawn.shader == Palette.BOTH_SHADER and drawn.get_shader_parameter("opens") == true,
 					"a house drawn round the figure opens in the line of sight and never fades whole, %s" % label)
-			check(SightCone.house_amount(eye, figure, radius, ahead * 7.0 + Vector3.UP * 3.0) > 0.5, "the wall towards the eye opens, %s" % label)
+			check(SightCone.Lens.opens(eye, figure, radius, ahead * 7.0 + Vector3.UP * 3.0), "the wall towards the eye opens, %s" % label)
 			for height: float in [0.5, 2.0, 4.0]:
 				for along: float in [-6.0, 0.0, 6.0]:
-					check_eq(SightCone.house_amount(eye, figure, radius, ahead * -7.0 + across * along + Vector3.UP * height), 0.0,
+					check(not SightCone.Lens.opens(eye, figure, radius, ahead * -7.0 + across * along + Vector3.UP * height),
 						"the wall behind the figure stays solid, %s" % label)
 				for hand: float in [-7.0, 7.0]:
-					check_eq(SightCone.house_amount(eye, figure, radius, across * hand + Vector3.UP * height), 0.0,
+					check(not SightCone.Lens.opens(eye, figure, radius, across * hand + Vector3.UP * height),
 						"the walls beside the figure stay solid, %s" % label)
 			for step: float in [0.0, 2.0, 5.0]:
-				check_eq(SightCone.house_amount(eye, figure, radius, ahead * step + Vector3.UP * 0.1), 0.0, "the floor stays under the figure, %s" % label)
+				check(not SightCone.Lens.opens(eye, figure, radius, ahead * step + Vector3.UP * 0.1), "the floor stays under the figure, %s" % label)
 			for piece: MeshInstance3D in roof.pieces:
 				var held: Variant = (piece.material_override as ShaderMaterial).get_shader_parameter("plate_top")
 				var top: float = held if held != null else 0.0
@@ -190,8 +190,8 @@ func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 		house.set_faded(true)
 		for piece: MeshInstance3D in house.pieces:
 			var drawn := piece.material_override as ShaderMaterial
-			check((drawn.shader == Palette.BOTH_SHADER) == kept and (drawn.shader == Palette.FADE_SHADER) != kept,
-				"a model that keeps its inside opens, one put away inside fades from outside as before: %s" % drawn.shader.resource_path)
+			check((drawn.shader == Palette.BOTH_SHADER and drawn.get_shader_parameter("opens") == true) == kept and wears_lens(drawn) != kept,
+				"a model that keeps its inside opens, one put away inside wears the lens from outside: %s" % drawn.shader.resource_path)
 		house.free()
 
 func _a_built_model_marks_its_plate_where_it_stands() -> void:
