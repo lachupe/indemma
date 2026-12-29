@@ -136,3 +136,7 @@ Bake half done on fix/639-chasm-edges-1228: bake/cave_shell/shaft_edge.py is the
 - remaining: the user's look at the edge in a baked release; an eyes view from 60190 that shows the lower turns and the lit floor; the hole of 60833 ends 0.01 from the drop
 - source: <storage>/topics/chasm-light/edges/review.md
 - recorded_by: ecfab2e5-2453-5c19-84f4-d6d3b7ae532a
+
+## Straight edges: handed over 2026-12-29
+
+fix/639-chasm-edges-1228 @ 051c8b64de, needs the cave shell bake (6c, 7k). The landed commit is the reviewed a9919a00ef rebased, with its two baked-data checks moved to shaft_edge_smoke; no bake or game file differs. shaft_edge_smoke is red until the bake; with a trial bake it passes (storage/topics/chasm-light/edges/trial-6.log, pictures-6). The bake must bring cave_shell.bin and play_zones.json together: the drop bites into the trail and the play zones keep 0.6 off it. Left: the user's look; the eyes view of the acceptance; the hole of 60833, 0.01 from the drop. The black opening north of 60819 is no fault: it is the way to 60843, four storeys down, drawn as a cleft.
