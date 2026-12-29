@@ -60,10 +60,6 @@ static func made(values: Dictionary) -> ShaderMaterial:
 	values["haze"] = CaveLight.OPENING_HAZE
 	return MaterialLibrary.shaded_with(OpeningDarkShader, values)
 
-## THE drawing of a dark opening standing upright in a face (the one drawer: behind a waterfall, Waterfalls.opening_mesh(); in a bridge's
-## abutment, CaveMouth.build_abutment_opening(), FIX.904): straight sides under a round top, `half` wide either side of its foot's
-## middle `base`, `high` tall, facing `out` (horizontal), its outline wandering by a hash of where it stands (as Waterfalls.hashed()). A fan drawn with fan(): its
-## vertex colour's red 0 at its foot, the middle of its sill, 1 round its outline.
 static func warm_drawn() -> Array[Dictionary]:
 	var fanned := MeshInstance3D.new()
 	fanned.mesh = arch_fan(Vector3.ZERO, Vector3.BACK, 1.0, 2.0)
@@ -84,7 +80,7 @@ static func arch_fan(base: Vector3, out: Vector3, half: float, high: float) -> A
 	var steps: int = 12
 	for k: int in range(steps + 1):
 		var a: float = PI * float(k) / steps
-		var wander: float = 1.0 + (ValueHash.cell(int(roundf(base.x * 4.0)), int(roundf(base.z * 4.0)), 700 + k) - 0.5) * 0.24
+		var wander: float = 1.0 + (ValueHash.cell(int(roundf(base.x * 4.0)), int(roundf(base.z * 4.0)), 700 + k) - 0.5) * WANDER
 		points.append(base + along * cos(a) * half * wander + Vector3.UP * (shoulder + sin(a) * (high - shoulder) * wander))
 	points.append(base - along * half)
 	var indices := PackedInt32Array()

@@ -191,13 +191,13 @@ static func abutment_to_shore(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	var spots := PackedVector3Array()
 	for across: float in [-0.5, 0.0, 0.5]:
 		spots.append(Vector3(across * CaveMouth.ABUT_OPENING.x, 0.0, face))
-	CaveMouth.lengthen_abutment(root.icon, move_to_shore(root, origin, spots, door_floor(root, origin)))
+	move_to_shore(root, origin, spots, door_floor(root, origin))
 
-static func move_to_shore(root: LocalSpaceRoot, origin: Vector3i, spots: PackedVector3Array, highest: float) -> float:
+static func move_to_shore(root: LocalSpaceRoot, origin: Vector3i, spots: PackedVector3Array, highest: float) -> void:
 	var icon: PortalIcon = root.icon
 	var layout: MapLayout = root.catalogue.layout
 	if layout.ground == null or is_nan(highest):
-		return 0.0
+		return
 	var placed: Transform3D = root.transform * icon.transform
 	var back: float = 0.0
 	while back < SHORE_REACH:
@@ -211,7 +211,6 @@ static func move_to_shore(root: LocalSpaceRoot, origin: Vector3i, spots: PackedV
 	if back > 0.0:
 		icon.position -= icon.transform.basis * Vector3(0.0, 0.0, back)
 		icon.set_meta("shore_back", back)
-	return back
 
 ## The model's bounds, in the icon's own frame, without its foot.
 static func bounds(icon: PortalIcon) -> AABB:
