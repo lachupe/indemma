@@ -174,7 +174,7 @@ def refusal(rooms: list[Room], column: list[Room]) -> str:
     if any(OUT_AREAS.search(r.area) for r in rooms):
         return "Moria or Rivendell"
     buried = top.cave and not any(r.kit for r in rooms)
-    if rooms[0].cave and not tower_room(rooms[0]) or buried:
+    if (rooms[0].cave and not tower_room(rooms[0])) or buried:
         return "cave or rock"
     if any(r.tree for r in rooms) or TREE.search(words) or (not top.roofed and PLATFORM.search(top.name)):
         return "tree or platform"
@@ -202,7 +202,7 @@ def towers(at: dict) -> tuple[dict[tuple, list[Room]], dict[tuple, str]]:
     towered = {(spot_of(r), r.key) for r in at.values() if r.key and tower_room(r)}
     halls -= {r.id for r in at.values() if (spot_of(r), r.key) in towered}
     for room in sorted(at.values(), key=lambda r: int(r.id)):
-        if (room.cell[2] > 0 or room.cell[2] == 0 and room.roofed) and not room.air and tower_room(room):
+        if (room.cell[2] > 0 or (room.cell[2] == 0 and room.roofed)) and not room.air and tower_room(room):
             spot = spot_of(room)
             found[spot].update({r.cell[2]: r for r in stack(held[spot], room, halls)})
     taken: dict[tuple, list[Room]] = {}
