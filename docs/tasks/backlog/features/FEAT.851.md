@@ -96,3 +96,7 @@ Landed 00cbffb4b0 with props and street fixes. warm_kinds_smoke and 24 landmark 
 ## Note 2026-12-29
 
 User requests 32 replacement models and review before placement. Approved up to 450 Meshy credits at 15 each, free references via TripoAI board. User: Approved, but also try to get proper quality. The images above look somewhat smeary. No straight lines. Review geometry and textures, no placement until shown.
+
+## Note 2026-12-29
+
+User correction: It is not acceptance criteria. Its just this models are somehow not really nice. I might be wording this wrondly. Use overall visual judgment against approved fish counter, no straightness test.
