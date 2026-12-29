@@ -57,3 +57,7 @@ feat/tower-bodies-1229 @ 059ccc5af4 holds the see-through branch b6c4bc3320 and 
 ## Second review
 
 Findings mended, second look passed; engine run hk-towers2 ordered for towers and see-through (13 smokes, 31 views). Then one landing gate for both, no bake.
+
+## Engine run
+
+feat/tower-bodies-1229 @ 43161205ee with the see-through fix: 13 of 13 smokes, 31 pictures good (storage/topics/house-kit-1228/pictures-towers-2a.jpg and -2b.jpg). Tops 11450, 14035, 14351, 75960, 116130, 116945 have no ceiling now but keep indoor light (75960 a black sky), as on main: the bake says look_sky roofed. Landing gate hk-towers-gate ordered.
