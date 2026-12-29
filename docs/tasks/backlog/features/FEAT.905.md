@@ -6,42 +6,40 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "dialog queries auto-refresh when stale, defer in combat, and produce zero visible Log lines"}
+topic_plan: "self"
+fast_check: "dialog_queries_smoke.gd and wave4_dialogs_smoke.gd"
+deep_check: "landing gate (8/8 Godot smokes, 12/12 Python) + live check with People/News/RoomReader"
 ---
 
 # FEAT.905 — Unified dialog query contract: automatic refresh, freshness/dedup, combat safety, and zero Log leakage
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: "Put the refresh button on the tools bar, near the close button. Do refreshes automatically. Do not write output into the log. Invent and follow ONE system..." (the user, 2026-12-29; Branch 1 of `storage/ux-redesign/DESIGN.md`).
+Outcome: Introduce `DialogQuery` and `DialogQueries` (session-scoped freshness/dedup/cooldown/combat-deferral/timeout/cancellation) and seal all remaining dialog Log-leakage paths (dialog echoes in `ConsolePanel`, silent `send_to_mume()` fallback in `Contexts`, explicit origin/reply ownership across `CommandSink`/`SessionController`/`SkillIntelState`/`TextReaderState`, `thing_card.gd` Whois, `character_sheet.gd` language list, `ground_loot.gd`/`examine_popup.gd`/`trade_windows.gd`/`comms_drawer.gd`).
+Depends on: FEAT.899 (on `origin/main`).
+Constraints: ADR 0595, ADR 0565, Godot 4.7.2 strict typing (`TypedRead`), zero exit leaks.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Dialog queries auto-refresh when missing/stale, deduplicate in-flight requests, enforce 2 s manual-refresh cooldown, defer during combat, and never auto-run consequential commands.
+- Dialog queries (including command echoes and mixed terminal chunks) produce zero visible Log lines while keeping unrelated tells/combat/movement visible.
+- `tests/dialog_queries_smoke.gd` and `tests/wave4_dialogs_smoke.gd` pass with zero leaks.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `rented.sh gate feat/dialog-query-contract-1229 --landing --add-test=dialog_queries_smoke.gd --add-test=wave4_dialogs_smoke.gd --add-test=dialog_transcript_smoke.gd --add-test=important_log_smoke.gd` PASSED (8/8 Godot smokes, 12/12 Python modules, `gdlint` 0, gate record on arch).
+- Independent review `334dcc67` checked all fixes (`d5db5f7d6a` -> `46637bc49f` -> `3b49fdf309`).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Design spec: `storage/ux-redesign/DESIGN.md` (Sections 3, 4, 8, 9 Branch 1).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-29 +01:00
+Commit: `feat/dialog-query-contract-1229` @ `3b49fdf309faa89fce7b7ce266ff64f97e208eef`
+Implemented: `DialogQuery`, `DialogQueries`, full Log-suppression audit, `tests/dialog_queries_smoke.gd`.
+Validation: Landing gate PASSED (8/8 Godot smokes, 12/12 Python, gate record on arch).
+Next action: Coordinator lands `feat/dialog-query-contract-1229` @ `3b49fdf309faa89fce7b7ce266ff64f97e208eef` (no-bake).
+Blockers / unverified: none
