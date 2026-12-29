@@ -218,6 +218,70 @@ func check_reader_state() -> void:
 	reader.feed_terminal("Next post body.\no HP:Fine>", true)
 	check(int(reader.global_unread["news"]) == 0, "news next ticks global_unread down cleanly")
 
+	var sync_requests: Array[String] = []
+	reader.unread_sync_needed.connect(func(sec: String) -> void: sync_requests.append(sec))
+	reader.forget()
+	reader.global_unread["news"] = 2
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n701 : First (Elrond)\n702 : Second (Manwe)\no HP:Fine>", true)
+	reader.note_command("news next")
+	reader.feed_terminal("Message 701 : First (Elrond)\nBody text.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and reader.next_unread("news") == 702 and sync_requests.is_empty(),
+		"news next parses Message N header and keeps next_unread accurate without extra sync: %d %s" % [reader.next_unread("news"), sync_requests])
+
+	reader.note_command("news next")
+	reader.feed_terminal("There are no unread messages.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 0 and not reader.posts_for("global", "news").any(func(row: Dictionary) -> bool: return bool(row["unread"])),
+		"news next with no unread messages clears count instead of leaving a dummy post")
+
+	reader.forget()
+	sync_requests.clear()
+	reader.global_unread["news"] = 3
+	reader.note_command("news 801")
+	reader.feed_terminal("Message 801 : Direct (Elrond)\nBody.\no HP:Fine>", true)
+	check(sync_requests == ["news"], "reading a post by number before listing queues unread sync: %s" % [sync_requests])
+
+	reader.forget()
+	reader.global_unread["news"] = 2
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n810 : Old (Elrond)\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", true)
+	reader.note_command("q")
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n820 : New (Manwe)\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", true)
+	reader.feed_terminal("821 : Newer (Varda)\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 2 and reader.next_unread("news") == 820,
+		"restarted paged unread list resets stale unread numbers: %d %d" % [int(reader.global_unread["news"]), reader.next_unread("news")])
+
+	var list_updates: Array[int] = []
+	reader.board_list_updated.connect(func(_s: String, _sec: String, posts: Array[Dictionary], _t: String) -> void: list_updates.append(posts.size()))
+	list_updates.clear()
+	reader.note_command("news catchup")
+	check(not list_updates.is_empty() and int(reader.global_unread["news"]) == 0,
+		"catchup emits board_list_updated and clears unread count")
+
+	sync_requests.clear()
+	reader.note_command("news catchup -5")
+	reader.feed_terminal("Marked caught up.\no HP:Fine>", true)
+	reader.note_command("news reset")
+	reader.feed_terminal("Reset done.\no HP:Fine>", true)
+	check(sync_requests == ["news", "news"], "partial catchup and reset queue unread sync after prompt: %s" % [sync_requests])
+
+	reader.global_unread["news"] = 1
+	reader.note_command("map global")
+	reader.feed_terminal("Map legend mentions unread news 99 here.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and str(reader.docs_for("global", "viewed")[0].get("body", "")).contains("unread news 99"),
+		"doc capture does not consume lines matching unread news text")
+
+	var fake_time: Array[float] = [100.0]
+	reader.clock = func() -> float: return fake_time[0]
+	var expired_events: Array[String] = []
+	reader.reply_expired.connect(func(scope: String, sec: String) -> void: expired_events.append(scope + ":" + sec))
+	reader.note_command("news")
+	fake_time[0] = 100.0 + TextReaderState.REPLY_WAIT + 1.0
+	check(not reader.awaiting_reply() and expired_events == ["global:news"],
+		"unanswered board_list expires and emits reply_expired: %s" % [expired_events])
+	reader.clock = reader.default_clock.wall
+
 	reader.note_command("help subjects")
 	reader.feed_terminal("The following help topics are available:\n  ACCOUNT   ARCHERY   TRACK\n  WEATHER   BOARDS\no HP:Fine>", true)
 	check(Array(reader.help_subjects) == ["account", "archery", "track", "weather", "boards"],

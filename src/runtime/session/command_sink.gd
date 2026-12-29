@@ -22,6 +22,7 @@ var world_wait: Callable
 var link_wait: Callable
 var withheld: Callable
 var _sending_auto: bool = false
+var _sending_dialog: bool = false
 
 static func over(link: MumeLink) -> CommandSink:
 	var sink := CommandSink.new()
@@ -63,6 +64,16 @@ func send(text: String, echo_line: bool = true) -> bool:
 		player_sent.call(text)
 	return went
 
+func sending_dialog() -> bool:
+	return _sending_dialog or _sending_auto
+
+func send_dialog(text: String) -> bool:
+	var outer: bool = _sending_dialog
+	_sending_dialog = true
+	var went: bool = send(text, true)
+	_sending_dialog = outer
+	return went
+
 func sending_rule() -> String:
 	return str(rule_source.call()) if rule_source.is_valid() else ""
 
@@ -76,7 +87,7 @@ func _send(given: String, echo_line: bool) -> bool:
 	if not link().send_command(text):
 		return false
 	var echoing: bool = remote_echo.is_valid() and bool(remote_echo.call())
-	var shower: Callable = echo_auto if _sending_auto and echo_auto.is_valid() else echo
+	var shower: Callable = echo_auto if (_sending_auto or _sending_dialog) and echo_auto.is_valid() else echo
 	if echoing and echo_line and shower.is_valid():
 		var source: String = sending_rule()
 		shower.call("> " + text + (" (%s)" % source if not source.is_empty() else ""))

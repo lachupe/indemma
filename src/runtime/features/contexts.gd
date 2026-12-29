@@ -453,6 +453,7 @@ class Commands extends RefCounted:
 	var _press: Callable
 	var stop_reason: Callable
 	var _send_auto: Callable
+	var _send_dialog: Callable
 	var _run: Callable
 	var host_pick_name: Callable
 	var host_prompt_opener: Callable
@@ -483,6 +484,9 @@ class Commands extends RefCounted:
 
 	func send_to_mume(text: String, echo: bool = true) -> bool:
 		return _send_to_mume.is_valid() and bool(_send_to_mume.call(text, echo))
+
+	func send_dialog(text: String) -> bool:
+		return bool(_send_dialog.call(text)) if _send_dialog.is_valid() else send_to_mume(text)
 
 	func send_auto(text: String, source: String, said: String = "", echo: bool = false) -> bool:
 		return _send_auto.is_valid() and bool(_send_auto.call(text, source, said, echo))

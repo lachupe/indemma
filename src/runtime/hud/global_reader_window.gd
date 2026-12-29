@@ -173,7 +173,10 @@ func _init() -> void:
 		HudStyle.window_button(qbtn, str(entry[0]))
 		qbtn.tooltip_text = str(entry[2])
 		var qcmd: String = str(entry[1])
-		qbtn.pressed.connect(func() -> void: command_requested.emit(qcmd))
+		qbtn.pressed.connect(func() -> void:
+			command_requested.emit(qcmd)
+			if state != null and state.awaiting_reply():
+				pane.show_empty(PeoplePage.ASKING))
 		viewed_row.add_child(qbtn)
 
 	split.name = "SplitBody"
@@ -246,6 +249,9 @@ func bind(source: TextReaderState) -> void:
 		if scope == TextReaderState.SCOPE_GLOBAL and str(doc.get("id", "")) == selected_doc_id:
 			pane.show_document(doc)
 			_sync_post_nav())
+	state.reply_expired.connect(func(scope: String, _section: String) -> void:
+		if scope == TextReaderState.SCOPE_GLOBAL and pane.doc_title.text == PeoplePage.ASKING:
+			select_section(active_section, {}, false))
 	state.help_subjects_updated.connect(func(_subjects: PackedStringArray) -> void:
 		if active_section == "help":
 			rebuild_index())
@@ -279,12 +285,15 @@ func open() -> void:
 
 func close() -> void:
 	if state != null:
+		if visible and state.pager_active and state.pager_scope == TextReaderState.SCOPE_GLOBAL:
+			command_requested.emit("q")
 		state.dismiss_request(TextReaderState.SCOPE_GLOBAL)
 	pane.stop_auto_load()
 	visible = false
 	closed.emit()
 
 func forget() -> void:
+	visible = false
 	close()
 	board_query.clear()
 	help_input.clear()

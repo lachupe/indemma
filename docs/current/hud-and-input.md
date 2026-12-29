@@ -163,20 +163,22 @@ transcript is open or the lines are read back, a reading bar stands over them (F
 tab), "Live" or "N lines behind", and Return to live (as Escape: the split closes at the newest line); the compact
 three lines keep no header. The command row stays at the bottom in both modes.
 
-**The toolbox column (FEAT.832, FEAT.801).** `SideColumn` stands on the right edge above the system buttons: Who, Where,
-Whois, Comms; Quests, Achievements, News & Help, Maps, Weather; Track, Locate, Scout. Maps opens the news window's
-Viewed & Maps section and sends nothing; the buttons there ask `map`, `map global` and `map global darkness`. Weather
-opens the same section and sends `weather`. A typed `map` or `weather` is read into that section too (`TextReaderState`):
-as MUME wrote it, with its colours, monospaced and unwrapped. A read ends at the first prompt that follows some text of
-the reply; one with no text after 5 seconds (`REPLY_WAIT`) is dropped, so the next button can ask. A second press on Maps or Weather closes the window.
-A question to MUME (Who, Where, Whois, Quests, Achievements, Weather) pressed while another reply is awaited waits its
-turn (`TextDialogs.WAITS`): the last one pressed is sent when that reply ends, dropped when its window closes or another tab
-is pressed, and given up with a notice after 8 seconds. Meanwhile its page says "Asking MUME…"
-(`SkillIntelState.queued_tab`). Everything else, a cast or
-a scout above all, is refused at once and never sent late. Inside the lookup window a pressed tab asks by itself only while
+**The toolbox column (FEAT.832, FEAT.801, FEAT.899, ADR 0595).** `SideColumn` stands on the right edge above the system
+buttons with six window-level buttons in two groups: People (Who, Where, Whois), Journal (Quests, Achievements) and Field
+(Track, Locate, Scout, Custom); Comms, Group and News (News, Justice, FAQ, Help, Viewed & Maps). Inside `GlobalReaderWindow`,
+the Viewed & Maps tab provides quick actions for `map`, `map global`, `map global darkness`, `weather local`,
+`weather global`, `view war` and `view conquerors`. A typed `map` or `weather` is read into that section too
+(`TextReaderState`): as MUME wrote it, with its colours, monospaced and unwrapped. A read ends at the first prompt that
+follows some text of the reply; one with no text after 5 seconds (`REPLY_WAIT`) is dropped (emitting `reply_expired` so
+"Asking MUME…" clears), so the next button can ask. Closing a reader window during an active pager sends `q` so later
+buttons are not blocked. A question to MUME (Who, Where, Whois, Quests, Achievements, Weather) pressed while another
+reply is awaited waits its turn (`TextDialogs.WAITS`): the last one pressed is sent when that reply ends, dropped when
+its window closes (matching `weather` and its sub-commands alike) or another tab is pressed, and given up with a notice
+after 8 seconds. Meanwhile its page says "Asking MUME…" (`SkillIntelState.queued_tab`). Everything else, a cast or a
+scout above all, is refused at once and never sent late. Inside the lookup window a pressed tab asks by itself only while
 it holds no answer; the window is titled for the open tab and shows the tabs of that tab's group only
-(`SkillIntelWindow.TAB_GROUPS`). Whois asks for its name in one box
-(`CommandRunner.pick_name()`): the name picked, or typed when no listed name begins with it, waits its turn like the rest.
+(`SkillIntelWindow.TAB_GROUPS`). Whois asks for its name in one box (`CommandRunner.pick_name()`): the name picked, or
+typed when no listed name begins with it, waits its turn like the rest.
 
 ### Illustrated places
 

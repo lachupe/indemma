@@ -268,6 +268,7 @@ func show_empty(message: String) -> void:
 	_nav_position_hint = ""
 	doc_meta.visible = false
 	doc_meta.text = ""
+	set_mono(false)
 	_render_body()
 	body_label.custom_minimum_size.x = 0.0
 	see_also_box.visible = false
@@ -345,7 +346,9 @@ func _sync_body_width() -> void:
 	var sz: int = TEXT_SIZES[_text_size_idx]
 	var max_w: float = 0.0
 	for raw_line: String in plain_body.split("\n", false):
-		var line_w: float = ShippedFonts.BOOK.get_string_size(raw_line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, sz).x
+		var expanded: String = raw_line.replace("\t", "        ")
+		var line_w: float = maxf(ShippedFonts.BOOK.get_string_size(expanded, HORIZONTAL_ALIGNMENT_LEFT, -1.0, sz).x,
+			ShippedFonts.BOLD.get_string_size(expanded, HORIZONTAL_ALIGNMENT_LEFT, -1.0, sz).x)
 		if line_w > max_w:
 			max_w = line_w
 	body_label.custom_minimum_size.x = max_w + 24.0 if max_w > 0.0 else 0.0

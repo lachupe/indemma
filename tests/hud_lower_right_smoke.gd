@@ -227,13 +227,12 @@ func run() -> void:
 	check(line.color.is_equal_approx(HudStyle.ink(line, &"text")) and line.get_global_rect().position.x - before.end.x >= HudStyle.GAP_ROW
 		and after.position.x - line.get_global_rect().end.x >= HudStyle.GAP_ROW,
 		"the divider is as light as the icons and stands clear of both groups: %s in %s..%s" % [line.get_global_rect(), before, after])
-	for pair: Array in [["Divider2", "Scout", "Quests"], ["Divider1", "Weather", "Who"]]:
-		var lying := hud.toolbox.get_node("%s/Line" % pair[0]) as ColorRect
-		var above: Rect2 = (hud.toolbox.get_node(str(pair[1])) as Button).get_global_rect()
-		var below: Rect2 = (hud.toolbox.get_node(str(pair[2])) as Button).get_global_rect()
-		var drawn: Rect2 = lying.get_global_rect()
-		check(lying.color.is_equal_approx(HudStyle.ink(lying, &"text")) and drawn.size.x > drawn.size.y and drawn.position.y - above.end.y >= HudStyle.GAP_ROW
-			and below.position.y - drawn.end.y >= HudStyle.GAP_ROW, "the column's divider lies clear between %s and %s: %s" % [pair[1], pair[2], drawn])
+	var lying := hud.toolbox.get_node("Divider1/Line") as ColorRect
+	var above: Rect2 = (hud.toolbox.get_node("Field") as Button).get_global_rect()
+	var below: Rect2 = (hud.toolbox.get_node("Comms") as Button).get_global_rect()
+	var drawn: Rect2 = lying.get_global_rect()
+	check(lying.color.is_equal_approx(HudStyle.ink(lying, &"text")) and drawn.size.x > drawn.size.y and drawn.position.y - above.end.y >= HudStyle.GAP_ROW
+		and below.position.y - drawn.end.y >= HudStyle.GAP_ROW, "the column's divider lies clear between Field and Comms: %s" % drawn)
 	check(hud.system.position.y > purse_rect.end.y and purse_rect.position.y > progress_rect.end.y and progress_rect.position.y > hud.stats.get_rect().end.y
 		and hud.stats.position.y > hud.mode_row.get_rect().end.y,
 		"bottom up: system strip, XP gain and purse, bars, OB/DB/PB/Arm, modes")
