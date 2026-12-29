@@ -3,12 +3,16 @@ from __future__ import annotations
 import argparse
 import itertools
 import math
+import sys
 from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import numpy as np
 
-from bake.shared import grid
-from tools.house_lab.rivendell_landmarks import (
+from bake.shared import grid  # noqa: E402
+from tools.house_lab.rivendell_landmarks import (  # noqa: E402
     ROOT,
     STAND_TOO_WIDE,
     WatertightMesh,

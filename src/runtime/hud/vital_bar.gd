@@ -64,7 +64,7 @@ const MARK_TOKEN: StringName = &"mood_cool"
 const MARK_WIDTH: float = 3.0
 const MARK_CASE: float = 2.0
 const MARK_HEAD := Vector2(6.0, 8.0)
-const MARK_LIFT: float = 2.0
+const MARK_RISE: float = 2.0
 const MARK_HEAD_CASE: float = 1.0
 const MARK_CASING := Color(0.02, 0.03, 0.03, 0.95)
 const GHOST_ALPHA: float = 0.45
@@ -366,8 +366,8 @@ func mark_rect(share: float) -> Rect2:
 func mark_head(share: float, grown: float = 0.0) -> PackedVector2Array:
 	var line: Rect2 = mark_rect(share)
 	var middle: float = line.get_center().x
-	return PackedVector2Array([Vector2(middle - MARK_HEAD.x - grown, -MARK_LIFT - grown),
-		Vector2(middle + MARK_HEAD.x + grown, -MARK_LIFT - grown), Vector2(middle, MARK_HEAD.y - MARK_LIFT + grown)])
+	return PackedVector2Array([Vector2(middle - MARK_HEAD.x - grown, -MARK_RISE - grown),
+		Vector2(middle + MARK_HEAD.x + grown, -MARK_RISE - grown), Vector2(middle, MARK_HEAD.y - MARK_RISE + grown)])
 
 func beside_mark(at: float) -> bool:
 	return shown_mark() >= 0.0 and absf(at - mark_rect(shown_mark()).get_center().x) <= MARK_WIDTH * 0.5 + MARK_CASE * 2.0
