@@ -148,6 +148,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0451 — A walked path across a canyon dips a little, it does not drop to the canyon's floor](0451-a-walked-path-across-a-canyon-dips-a-little-it-does-not-drop-to-the-ca.md) · accepted · land, canyons, bake, heights
 - [0567 — Long rooms share a stopping place from opposite ends](0567-long-rooms-share-a-stopping-place-from-opposite-ends.md) · accepted · layout, movement
 - [0586 — Rooms joined by up and down in the open stand side by side with a proper stair](0586-rooms-joined-by-up-and-down-in-the-open-stand-side-by-side-with-a-prop.md) · accepted · layout, heights, ways
+- [0596 — A gate is as tall as the fence it stands in](0596-a-gate-is-as-tall-as-the-fence-it-stands-in.md) · accepted · bake, sides, doors
 
 ## Ground, cover and roads
 
@@ -344,7 +345,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538, 0563, 0585, 0589, 0590
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489, 0540
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568
+- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568, 0596
 - **blue-mountains**: 0087, 0479, 0490
 - **bridges**: 0332, 0506, 0557
 - **bugs**: 0019
@@ -370,7 +371,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **distribution**: 0475, 0537, 0572
 - **docs**: 0514
 - **documentation**: 0367
-- **doors**: 0083, 0129, 0380, 0396, 0439, 0481, 0493, 0504, 0558
+- **doors**: 0083, 0129, 0380, 0396, 0439, 0481, 0493, 0504, 0558, 0596
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150, 0456, 0589
 - **edges**: 0461, 0493
@@ -461,7 +462,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **settings**: 0372, 0393, 0489, 0491, 0554, 0569, 0571, 0574, 0579, 0580, 0581, 0584, 0592, 0594
 - **shaders**: 0312, 0350, 0465, 0478, 0527, 0536, 0539, 0553, 0561, 0576
 - **sheet**: 0246
-- **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505, 0531
+- **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505, 0531, 0596
 - **sight**: 0311
 - **signs**: 0570
 - **skills**: 0161, 0253, 0507, 0528
