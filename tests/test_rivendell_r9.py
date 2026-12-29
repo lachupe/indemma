@@ -151,6 +151,9 @@ class RivendellR9Test(unittest.TestCase):
         self.assertAlmostEqual(plan["wall_top"], 4.15)
 
         glass_rows = [p for p in plan["placements"] if p["material"] == "clear_glass"]
+        frame_rows = [p for p in plan["placements"] if p["part"] == "glass_frame"]
+        self.assertEqual(len(frame_rows), 72)
+        self.assertEqual([p["key"] for p in frame_rows if "detail" in p], [])
         self.assertGreaterEqual(len(glass_rows), 48)
         for p in plan["placements"]:
             self.assertIn(p["material"], mats, p["key"])
