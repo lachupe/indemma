@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "A found secret opening is open at once"}
 topic_plan: "self"
 fast_check: "a smoke red before"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/cave-climbs-secrets-1229"
+worktree: "mume3d-bf-2342"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2342", "branch": "fix/cave-climbs-secrets-1229", "started": "2026-12-29T16:40:03Z"}
 ---
 
 # FIX.2343 — A found secret opening in a cave can stay covered by rock until you walk on
