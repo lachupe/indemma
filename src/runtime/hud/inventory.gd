@@ -1059,6 +1059,8 @@ func schedule_recovery(result: String = "", ground_operation: bool = false, open
 	_read_failures = 0
 	_carried_sought = false
 	_automatic_refresh_failed = false
+	if not operations.active:
+		_recovery_command = ""
 	if not window.visible:
 		_recovery_commands.clear()
 		_refresh_due_ms = 0
