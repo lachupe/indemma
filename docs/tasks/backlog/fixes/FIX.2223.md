@@ -1,7 +1,7 @@
 ---
 id: "FIX.2223"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -11,6 +11,8 @@ verification: {"test": "exit_lines_smoke run alone leaves 0 objects"}
 topic_plan: "self"
 fast_check: "exit_lines_smoke"
 deep_check: "six direct runs"
+closed: "2026-12-29"
+superseded_by: "FIX.2175"
 ---
 
 # FIX.2223 — exit_lines_smoke ends with about 60 leaked RefCounted objects
@@ -48,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 Cured by FIX.2175 (1f62bf01ac), the client's fault and not the test's. The engine leaves one RefCounted with count 0 for every resource a worker task reads from disk; a house draft's worker read part files itself. The 60 have that signature: all plain RefCounted, count 0. Measured 29 Dec on the rented machine, exit_lines_smoke with the cure in: through run_all alone 0 at 1c8cc2bb31, 4baee52b47 and twice at c3dd84469f; started directly, six runs with 0. Before: 60 (runs 202138-2642926, 204355-2928541). The limit was not raised.
+
+## Superseded 2026-12-29 by FIX.2175
+
+the same leak from the same cause, cured by FIX.2175 (1f62bf01ac, on main); measured 0 objects in four runs alone through the runner and six direct ones
