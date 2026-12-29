@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1d943e18269888c8f6650a5d6e835533"
 requested_at: "2026-12-29T16:00:14Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Your hit-point bar in the fight line is drawn in the same slots as your opponent's and is easier to read"}
+topic_plan: "self"
+fast_check: "fight_prompt_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1753 — my HP is shown real BAD in the lower fight panel it should be the same slots setup as with werewolf
