@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Shaders track"
 verification: {"measurement": "Close with no redundant presents during save, no writes added during play, unchanged stamp and next start"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "closing_panel_smoke, unseen_window_smoke and shader_warmup_smoke"
 deep_check: "Vulkan final save, next load and matched quit timing"
+implementers: ["01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "Shaders track"]
+stage: "in-progress"
+branch: "perf/quit-cache-1229"
+worktree: "mume3d-quit-cache-1229"
+assignment: {"session": "01a2b4c5-aa10-7630-bc22-aa529cc8c9ac", "name": "Shaders track", "machine": "archalpha", "worktree": "mume3d-quit-cache-1229", "branch": "perf/quit-cache-1229", "started": "2026-12-29T00:42:06Z"}
 ---
 
 # PERF.306 — Avoid redundant rendering while the final pipeline cache is saved
