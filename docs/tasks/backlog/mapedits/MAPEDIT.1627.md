@@ -100,7 +100,7 @@ _Read at intake on 2026-12-29 from the player's picture of the view (Codex); the
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- At Dum Khazdul 97327 the south opening reads as part of the continuous vaulted hall with seated piers and apartment galleries. Keep both exits clear.
 
 ## Processing and acceptance
 
@@ -108,7 +108,9 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: pending.
+The room extends west and south. Check the hall opening and gallery returns together before adding a frame.
+
+Pre-bake report of 29 December 2026. Compare the recorded camera and the whole room after the Blue Mountains bake. Keep open until verified.
 
 ## Request picture
 
