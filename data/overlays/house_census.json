@@ -1184,8 +1184,8 @@
 		},
 		"mume:9844192": {
 			"house_in_place": {"icon": "house", "with": "mume:9844192"},
-			"house_model": "res://data/house_kit/plain/cottage-plank-kept-0.0.front.json",
-			"note": "FEAT.633: \"the house's furniture is plain and simple\", \"above you is the sleeping chamber and a small storage room\", \"the shutters are closed\": a plain cottage with shutters and a chimney; the plank walls and the thatch are our choice"
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Shed here"
 		},
 		"mume:9865260": {
 			"house_in_place": {"icon": "house", "with": "mume:14543394"},
