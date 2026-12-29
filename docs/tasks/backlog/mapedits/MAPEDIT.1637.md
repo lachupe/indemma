@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Inspect the gate through courtyard and 10 by 30 m hall, with tower stacks aligned"}
+topic_plan: "self"
+fast_check: "test_specs_apply.py"
+deep_check: "Compare solved footprints and doorway runs"
 ---
 
 # MAPEDIT.1637 — Fornost — reshape Minas Brethil inside its walls
