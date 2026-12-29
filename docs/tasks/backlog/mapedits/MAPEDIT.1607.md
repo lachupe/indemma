@@ -14,10 +14,11 @@ topic_plan: "self"
 fast_check: "tests of the changed module"
 deep_check: "landing gate and pictures after the bake"
 implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
-stage: "in-progress"
-branch: "mapedit/last-1229"
+stage: "handed-over"
+branch: "mapedit/1607-built-opening-1229@7bb70f4b01c3f0bc965bf976caff2e4a58ba2c23"
 worktree: "mume3d-last-mapedits-1229"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229", "started": "2026-12-29T09:45:37Z"}
+stage_note: "pictures right; gate red on FIX.2232 only"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/1607-built-opening-1229@7bb70f4b01c3f0bc965bf976caff2e4a58ba2c23", "started": "2026-12-29T15:38:39Z"}
 ---
 
 # MAPEDIT.1607 — exit d also covered
