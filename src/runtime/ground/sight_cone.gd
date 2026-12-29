@@ -2,6 +2,8 @@ class_name SightCone
 extends RefCounted
 
 const MIDDLE: float = 0.85
+const FOCUS_OVER: float = 0.7
+const FLOOR_SLOP: float = 0.15
 const RADIUS: float = 6.0
 const AT_EYE: float = 0.15
 const CORE: float = 0.6
@@ -75,13 +77,40 @@ class Wall:
 			return false
 		return SightCone.covers_span(eye, subject, SightCone.radius(scale, false), from, to)
 
+	static func top_of(pieces: Array) -> float:
+		var top: float = -INF
+		for piece: Variant in pieces:
+			if not is_instance_valid(piece):
+				continue
+			if piece is MeshInstance3D:
+				var single: MeshInstance3D = piece
+				if single.mesh != null:
+					top = maxf(top, (single.global_transform * single.mesh.get_aabb()).end.y)
+			elif piece is MultiMeshInstance3D:
+				var batch: MultiMeshInstance3D = piece
+				var multi: MultiMesh = batch.multimesh
+				if multi == null or multi.mesh == null or multi.instance_count == 0:
+					continue
+				if BatchPoses.has(batch):
+					var shape: AABB = multi.mesh.get_aabb()
+					for pose: Transform3D in BatchPoses.of(batch):
+						top = maxf(top, (batch.global_transform * (pose * shape)).end.y)
+					continue
+				var box: AABB = batch.custom_aabb
+				if box.size == Vector3.ZERO:
+					box = batch.get_aabb()
+				if box.size == Vector3.ZERO:
+					return INF
+				top = maxf(top, (batch.global_transform * box).end.y)
+		return INF if top == -INF else top
+
 class House:
 	const WIDE: float = 1.32
 	const TALL: float = 1.08
 	const CLEAR: float = 0.9
 	const SOLID: float = 1.2
-	const CLEAR_SQUARED: float = 0.81
 	const SOLID_SQUARED: float = 1.44
+	const FAINT: float = 0.24
 
 class Land:
 	const RADIUS: float = 4.0
@@ -142,19 +171,23 @@ static func plate_step(height: float) -> float:
 static func plate_out(back_face: bool, faces_up: bool, height: float, plate_top: float) -> bool:
 	return back_face and faces_up and height < plate_top
 
+static func under_feet(top: float, subject: Vector3, scale: float) -> bool:
+	return top <= subject.y - (FOCUS_OVER - FLOOR_SLOP) * scale
+
 static func house_amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
 	return 0.0 if point.y < target.y - KNEE * width else amount(eye, target, width, point)
 
 static func covers_box(eye: Vector3, target: Vector3, width: float, box: AABB) -> bool:
 	var length: float = eye.distance_to(target)
-	if width <= 0.0 or length < 0.001:
+	if width <= 0.0 or length < 0.001 or under_feet(box.end.y, target, width / RADIUS):
 		return false
 	var steps: int = clampi(ceili(length / 2.0), 2, 64)
-	for step: int in range(steps + 1):
-		var share: float = float(step) / steps
-		var reach: float = width * (AT_EYE + share)
+	for step: int in range(steps):
+		var near: Vector3 = eye.lerp(target, float(step) / steps)
+		var far: Vector3 = eye.lerp(target, float(step + 1) / steps)
+		var reach: float = width * (AT_EYE + float(step + 1) / steps)
 		var widened := AABB(box.position - Vector3(reach, 0.0, reach), box.size + Vector3(reach, 0.0, reach) * 2.0)
-		if widened.has_point(eye.lerp(target, share)):
+		if widened.has_point(near) or widened.has_point(far) or widened.intersects_segment(near, far) != null:
 			return true
 	return false
 
