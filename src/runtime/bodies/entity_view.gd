@@ -62,8 +62,7 @@ const POSE_CLIPS: Array[Array] = [
 	# chair row below is used only where the figure is known to have a seat (set_seat).
 	["sit", "pose_sit", "sitting_idle", "sit", "sitting", "duck", "crouch"],
 	["chair", "sitting_idle"],
-	# Resting: reclining on the hands, or an animal standing with its head low.
-	["rest", "pose_rest", "idle_headlow", "idle_2_headlow", "eating"],
+	["rest", "pose_sit", "idle_headlow", "idle_2_headlow", "eating"],
 	["die", "die", "death", "death01", "dead"],
 	# Engaged and between blows. Only packs with a real guard have one; the rest stay in idle.
 	["combat", "sword_idle", "idle_shield"],
@@ -117,16 +116,15 @@ const LYING_POSES: PackedStringArray = ["sleep", "bashed", "down", "die"]
 ## crossfaded.
 const TRANSITIONS: Array[Array] = [
 	["idle", "sit", "laytoidle", -1.0, 0.5], ["sit", "idle", "laytoidle", 0.5, -1.0],
-	["idle", "rest", "laytoidle", -1.0, 0.4], ["rest", "idle", "laytoidle", 0.4, -1.0],
+	["idle", "rest", "laytoidle", -1.0, 0.5], ["rest", "idle", "laytoidle", 0.5, -1.0],
 	["idle", "sleep", "laytoidle", -1.0, 0.0],
-	["sit", "sleep", "laytoidle", 0.5, 0.0], ["rest", "sleep", "laytoidle", 0.4, 0.0],
-	["sit", "rest", "laytoidle", 0.5, 0.4], ["rest", "sit", "laytoidle", 0.4, 0.5],
+	["sit", "sleep", "laytoidle", 0.5, 0.0], ["rest", "sleep", "laytoidle", 0.5, 0.0],
 	["sleep", "idle", "laytoidle", 0.0, -1.0], ["bashed", "idle", "laytoidle", 0.0, -1.0],
 	["down", "idle", "laytoidle", 0.0, -1.0],
 	["sleep", "sit", "laytoidle", 0.0, 0.5], ["bashed", "sit", "laytoidle", 0.0, 0.5],
 	["down", "sit", "laytoidle", 0.0, 0.5],
-	["sleep", "rest", "laytoidle", 0.0, 0.4], ["bashed", "rest", "laytoidle", 0.0, 0.4],
-	["down", "rest", "laytoidle", 0.0, 0.4],
+	["sleep", "rest", "laytoidle", 0.0, 0.5], ["bashed", "rest", "laytoidle", 0.0, 0.5],
+	["down", "rest", "laytoidle", 0.0, 0.5],
 	["idle", "bashed", "hit_knockback", 0.0, -1.0], ["idle", "down", "hit_knockback", 0.0, -1.0],
 	["idle", "kneel", "fixing_kneeling", 0.0, 0.8], ["kneel", "idle", "fixing_kneeling", 4.2, -1.0],
 	["idle", "chair", "sitting_enter", 0.0, -1.0], ["chair", "idle", "sitting_exit", 0.0, -1.0],

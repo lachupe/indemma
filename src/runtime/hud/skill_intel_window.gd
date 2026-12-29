@@ -39,6 +39,9 @@ const TEXT_PAGES: Dictionary[String, Dictionary] = {
 	"achievements": {"button": "Refresh", "tip": "Ask MUME for your achievements", "empty": "Press Refresh to read what you have achieved", "command": "achievements"},
 }
 const BODY_HEIGHT: float = 170.0
+const TALL_BODY_HEIGHT: float = 420.0
+const TALL_TABS: PackedStringArray = ["who", "where", "whois", "quests", "achievements"]
+const PREFERRED_WIDTH: float = 600.0
 
 var title := HudStyle.label("", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
@@ -67,8 +70,8 @@ var scout_view := RichTextLabel.new()
 var scout_buttons: Dictionary[String, Button] = {}
 
 var people_pages: Dictionary[String, PeoplePage] = {
-	PlayerList.WHO: PeoplePage.new(PlayerList.WHO, "Who", "List the players online"),
-	PlayerList.WHERE: PeoplePage.new(PlayerList.WHERE, "Where", "List the players in your zone or group"),
+	PlayerList.WHO: PeoplePage.new(PlayerList.WHO, "Who"),
+	PlayerList.WHERE: PeoplePage.new(PlayerList.WHERE, "Where"),
 }
 
 var text_pages: Dictionary[String, VBoxContainer] = {}
@@ -86,6 +89,7 @@ var track_state: TrackState = null
 var active_tab: String = "track"
 var wanted: bool = false
 var covered: bool = false
+var _whois_beside: String = ""
 
 func _init() -> void:
 	name = "SkillIntelWindow"
@@ -362,8 +366,8 @@ func bind(source: SkillIntelState) -> void:
 		_rebuild_scout())
 	state.people_read.connect(func(list: PlayerList, source: String) -> void:
 		people_pages[source].show_people(list))
-	state.whois_read.connect(func(_lines: PackedStringArray) -> void: _show_whois())
-	state.whois_card_read.connect(func(_card: WhoisCard) -> void: _show_whois())
+	state.whois_read.connect(func(_lines: PackedStringArray) -> void: _whois_arrived())
+	state.whois_card_read.connect(func(_card: WhoisCard) -> void: _whois_arrived())
 	state.quests_read.connect(func(_lines: PackedStringArray) -> void:
 		_rebuild_text("quests"))
 	state.achievements_read.connect(func(_lines: PackedStringArray) -> void:
@@ -397,6 +401,8 @@ func open(tab: String = "") -> void:
 func close() -> void:
 	wanted = false
 	visible = false
+	_whois_beside = ""
+	_show_whois()
 	closed.emit()
 
 func press_tab(tab: String) -> void:
@@ -450,6 +456,10 @@ func show_tab(tab: String) -> void:
 	for key: String in text_pages:
 		text_pages[key].visible = tab == key
 	custom_page.visible = tab == "custom"
+	HudStyle.shrinkable(body_holder, TALL_BODY_HEIGHT if tab in TALL_TABS else BODY_HEIGHT)
+	if tab != _whois_beside:
+		_whois_beside = ""
+		_show_whois()
 
 func refresh_all() -> void:
 	_rebuild_tracks()
@@ -654,11 +664,17 @@ func _rebuild_people() -> void:
 		people_pages[source].show_people(state.people.get(source))
 	_show_whois()
 
+func _whois_arrived() -> void:
+	if wanted and people_pages.has(active_tab):
+		_whois_beside = active_tab
+	_show_whois()
+
 func _show_whois() -> void:
 	if state == null:
 		return
 	for source: String in people_pages:
-		people_pages[source].show_whois(state.whois_lines, state.whois_card)
+		var here: bool = source == _whois_beside
+		people_pages[source].show_whois(state.whois_lines if here else PackedStringArray(), state.whois_card if here else null)
 	_rebuild_text("whois")
 	if state.whois_card != null:
 		text_views["whois"].text = PeoplePage.whois_text(state.whois_lines, state.whois_card, text_views["whois"])

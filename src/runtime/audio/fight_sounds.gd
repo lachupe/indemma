@@ -500,7 +500,7 @@ static func hurt_of(kind: Hurt, since_blow: float) -> Hurt:
 func on_vitals() -> void:
 	var now_hp: float = vitals.hit_points()
 	var now_max: float = vitals.max_hit_points()
-	var kind: Hurt = fall_kind(held_hp, now_hp, now_max) if now_max == held_max else Hurt.NONE
+	var kind: Hurt = fall_kind(held_hp, now_hp, now_max) if now_max == held_max and vitals.heard_live("hp") else Hurt.NONE
 	held_hp = now_hp
 	held_max = now_max
 	if kind != Hurt.NONE and (hurt_due == INF or kind > hurt_kind):

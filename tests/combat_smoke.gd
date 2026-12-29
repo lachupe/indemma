@@ -45,7 +45,7 @@ func run() -> void:
 	word_checks()
 	target_checks()
 	weight_word_checks()
-	await SideBySide.play(self, [short_checks, bash_checks, own_blow_checks, exchange_checks, fix16_checks, fix16_step2_checks,
+	await SideBySide.play(self, [short_checks, beast_bash_checks, bash_checks, own_blow_checks, exchange_checks, fix16_checks, fix16_step2_checks,
 		fix16_step3_checks, fix16_rest_checks] as Array[Callable])
 	await director_checks()
 	await ring_view_checks()
@@ -63,6 +63,7 @@ func short_checks() -> void:
 	await flee_checks()
 	await death_checks()
 	await unarmed_checks()
+	await dead_figure_checks()
 	await bash_line_checks()
 
 func feed_checks() -> void:
@@ -699,7 +700,7 @@ func director_checks() -> void:
 	# Char.Vitals says how the player stands, and the figure follows it when MUME's word changes --
 	# not on every message, which would undo a bash the text reported a moment before.
 	vitals.receive("Char.Vitals", {"position": "resting"})
-	check(actor.target() == "rest", "resting reclines the player's figure, apart from sitting")
+	check(actor.target() == "rest", "resting sits the player's figure down")
 	vitals.receive("Char.Vitals", {"position": "standing"})
 	check(actor._pose == "idle", "and standing gets it up")
 	feed.bash.emit({"kind": "bash", "actor": "the one-eyed orc", "target": "you"})
@@ -842,6 +843,19 @@ func bash_line_checks() -> void:
 		check(occupants.line.is_hit(12), "%s counts as a blow on the one it was aimed at: he stands in front" % what)
 		check(not occupants.line.is_hit(11), "%s gives the one who bashes no line" % what)
 		await end_fight(room)
+
+func beast_bash_checks() -> void:
+	var room: Dictionary = await fight_room(["a grey wolf"])
+	var occupants: RoomOccupants = room["occupants"]
+	var director: CombatDirector = room["director"]
+	var view: EntityView = occupants.view_of(10)
+	await until_idle(view)
+	room["feed"].receive("MMapper.Combat.Event", {"kind": "bash", "actor": "you", "target": "a grey wolf"})
+	var word: FloatingText = text_of(director, "Bashed!")
+	check(word != null and is_equal_approx(word.size, FloatingText.LARGE), "the player's own bash is said large")
+	await until_idle(view)
+	check(view.fader.toppled(), "a beast with no clip to lie by falls onto its side when bashed: %s" % view.shown)
+	await end_fight(room)
 
 func bash_checks() -> void:
 	var room: Dictionary = await fight_room(["a burly orc"])
@@ -1246,6 +1260,26 @@ func death_checks() -> void:
 		"after the relocation to the death hall the pose is Char.Vitals' again: %s" % actor.target())
 	vitals.receive("Char.Vitals", {"position": "standing"})
 	check(actor.target() == "idle", "and follows it from there")
+	await end_fight(room)
+
+func dead_figure_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var chars: RoomChars = room["chars"]
+	var occupants: RoomOccupants = room["occupants"]
+	var director: CombatDirector = room["director"]
+	var view: EntityView = occupants.views[10]
+	director.on_picked(-1, 10)
+	director.on_shown(-1, 10)
+	check(view.marks.target_ring.visible and view.marks.chosen_ring.visible, "the living target wears its rings")
+	room["feed"].receive("MMapper.Combat.Event", {"kind": "death", "actor": "a burly orc", "text": "A burly orc is dead! R.I.P."})
+	check(view.plate.title == "corpse of %s" % RoomChars.plate_title(chars.occupants[10]), "the dead are named a corpse: %s" % view.plate.title)
+	check(not view.marks.target_ring.visible and not view.marks.chosen_ring.visible, "and lose the rings at once")
+	director.on_figure_drawn(10)
+	director.on_shown(-1, 10)
+	chars.apply_update({"id": 10, "labels": ["a"]})
+	await process_frame
+	check(not view.marks.target_ring.visible and not view.marks.chosen_ring.visible, "which do not come back")
+	check(view.plate.title.begins_with("corpse of "), "nor does the living name: %s" % view.plate.title)
 	await end_fight(room)
 
 func unarmed_checks() -> void:

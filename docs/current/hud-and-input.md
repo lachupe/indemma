@@ -130,7 +130,8 @@ their offers are ranked from the fight's state and can be armed, which no place 
 
 The fight bar (`TargetBar`, `target_bar.gd`; FEAT.480, FEAT.592) is the MUME fight prompt and nothing else: in a fight it
 reads left to right the player's own hit points (a small bar and "66/66", or MUME's word where it gave no figures;
-`CharVitals`), the target and its condition (Char.Vitals `opponent-hits`, the six-step bar and MUME's word), the tank
+`CharVitals`; MUME counts hit points only when their word changes, so a hit on the player that came with no count makes the last
+count old, and the word stands alone until the next one), the target and its condition (Char.Vitals `opponent-hits`, the six-step bar and MUME's word), the tank
 (`buffer`, `buffer-hits`): "→ Gandalf wounded", or "→ you" in the `danger` colour, then Rescue (the rescue pill, and Rescue
 for a group member close to death), Flee and Look. Look sends one `look` a press, as its key does (`F`, Keypad 9); nothing sends one
 by itself (FEAT.759). The opponent's and the tank's health are MUME's words only; no figure is made

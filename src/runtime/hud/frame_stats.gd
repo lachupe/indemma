@@ -105,17 +105,15 @@ static func warns(times: Array[float], play: Dictionary) -> bool:
 	return false
 
 static func explanation(frames: Array[Vector2], play: Dictionary) -> String:
-	var said: PackedStringArray = [
-		"Frames per second: how many pictures are drawn each second, averaged over the last %d s." % (WINDOW_MS / 1000),
-		"The number in ms is the slow frame: 99 of every 100 frames were ready sooner than this. It says more than FPS, "
-		+ "because an average hides the short stutters you feel."
-	]
-	if not frames.is_empty():
+	var said: PackedStringArray = []
+	if frames.is_empty():
+		said.append("No frames yet")
+	else:
 		var times: Array[float] = sorted_times(frames)
 		var mean: float = mean_of(times)
-		said.append("Average %.0f fps · frame time: average %.1f ms, median %.1f ms, 99th percentile %.1f ms, slowest %.1f ms (%d frames)" % [
-			1000.0 / mean if mean > 0.0 else 0.0, mean, percentile(times, 0.5), percentile(times, SLOW_SHARE), times[times.size() - 1],
-			times.size()])
+		said.append("%.0f fps · %d frames, %d s" % [1000.0 / mean if mean > 0.0 else 0.0, times.size(), WINDOW_MS / 1000])
+		said.append("Frame ms: avg %.1f · median %.1f · 99%% %.1f · max %.1f" % [
+			mean, percentile(times, 0.5), percentile(times, SLOW_SHARE), times[times.size() - 1]])
 	if not play.is_empty():
 		said.append(play_tip(play))
 	return "\n".join(said)
@@ -125,15 +123,14 @@ static func ms(usec: int) -> String:
 
 static func play_tip(sample: Dictionary) -> String:
 	var lines: PackedStringArray = [
-		"Peaks over %.2f s (ms) · — means no sample" % (TypedRead.int_of(sample, "span_us") / 1000000.0),
-		"Input to link %s · Output to draw %s · Poll gap %s" % [ms(TypedRead.int_of(sample, "send_us")), ms(TypedRead.int_of(sample, "show_us")), ms(TypedRead.int_of(sample, "poll_gap_us"))],
-		"Terminal text to draw %s" % ms(TypedRead.int_of(sample, "text_us")),
-		"Main thread %s · Streaming %s / %s budget" % [ms(TypedRead.int_of(sample, "held_us")), ms(TypedRead.int_of(sample, "stream_us")), ms(TypedRead.int_of(sample, "budget_us"))],
-		"%d packages · %d text characters · %d backlogs" % [sample["packages"], sample["output_chars"], sample["backlogs"]]
+		"Peak ms over %.2f s" % (TypedRead.int_of(sample, "span_us") / 1000000.0),
+		"Input→link %s · output→draw %s · text→draw %s" % [ms(TypedRead.int_of(sample, "send_us")), ms(TypedRead.int_of(sample, "show_us")), ms(TypedRead.int_of(sample, "text_us"))],
+		"Poll gap %s · main %s · stream %s / %s" % [ms(TypedRead.int_of(sample, "poll_gap_us")), ms(TypedRead.int_of(sample, "held_us")), ms(TypedRead.int_of(sample, "stream_us")), ms(TypedRead.int_of(sample, "budget_us"))],
+		"Packages %d · chars %d · backlogs %d" % [sample["packages"], sample["output_chars"], sample["backlogs"]]
 	]
 	if sample.has("pacing"):
-		lines.append("Scenery · %s · %s ms allowance" % [sample["pacing"], ms(TypedRead.int_of(sample, "allowance_us"))])
+		lines.append("Scenery %s · %s ms" % [sample["pacing"], ms(TypedRead.int_of(sample, "allowance_us"))])
 	if sample.has("rooms_pending"):
-		lines.append("Queues · Rooms %d · Shells %d · Props %d · Models in flight %d" % [
+		lines.append("Queued: rooms %d · shells %d · props %d · models %d" % [
 			sample["rooms_pending"], sample["shell_queue"], sample["prop_queue"], sample["models_in_flight"]])
 	return "\n".join(lines)

@@ -81,6 +81,25 @@ func run() -> void:
 		await ctrl_tap(KEY_L)
 		check(hud.view_mode == "log", "full %s: a tap goes back: %s" % [full, hud.view_mode])
 
+	var usual: Vector2i = root.size
+	root.size = Vector2i(950, 1153)
+	hud.layout(Vector2(950.0, 1153.0))
+	await settle(3)
+	for typing: bool in [false, true]:
+		if typing:
+			app.console.input.grab_focus()
+		else:
+			root.gui_release_focus()
+		await settle(2)
+		await ctrl_tap(KEY_L)
+		check(hud.view_mode == "transcript" and app.console.visible,
+			"on a narrow upright window, typing %s, Ctrl+L opens the Transcript: %s" % [typing, hud.view_mode])
+		await ctrl_tap(KEY_L)
+		check(hud.view_mode == "log", "typing %s: and back: %s" % [typing, hud.view_mode])
+	root.size = usual
+	hud.layout()
+	await settle(3)
+
 	typed("#mode transcript")
 	await settle()
 	check(hud.view_mode == "transcript", "#mode transcript opens it: %s" % hud.view_mode)
