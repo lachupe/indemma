@@ -33,7 +33,7 @@ func room_of(own: bool, material: Material) -> MapRoomView:
 		view.box(group, Vector3(x, 0.0, 0.0), Vector3(1.0, 9.0, 1.0), material)
 	view.normals = [Vector3.RIGHT, Vector3.RIGHT]
 	view.transparent_walls = true
-	view.own_building = own
+	view.own_floor = view.global_position.y if own else Palette.STOREY_UNCUT
 	return view
 
 func wall(view: MapRoomView, side: int) -> MeshInstance3D:
@@ -48,6 +48,8 @@ func own_walls() -> void:
 	check(near != null and near.shader == Palette.CUT_SHADER and not wears_lens(near), "The near wall of the own building is cut solid, with no lens")
 	if near != null:
 		check_eq(near.get_shader_parameter("cut_y"), low, "It is cut to the low edge over the floor")
+		check_eq(near.get_shader_parameter(Palette.CUT_TOP), true, "and closed with a stone top")
+		check((Palette.cut(material, low) as ShaderMaterial).get_shader_parameter(Palette.CUT_TOP) == false, "A storey cut has none")
 	check(wall(view, 1).material_override == material, "The far wall of the own building stays whole")
 	view.update_wall_visibility(camera, FOCUS + Vector3.UP * 1.3)
 	check(wall(view, 0).material_override == near, "A figure on a step or in a jump keeps the edge over the room's floor")
@@ -71,9 +73,9 @@ func lid(material: Material) -> MapRoof:
 func own_lid() -> void:
 	var material: ShaderMaterial = stone(0.3)
 	var roof: MapRoof = lid(material)
-	WindowRoofs.open_lid(roof, false, true, true, camera, FOCUS, false)
+	WindowRoofs.open_lid(roof, false, true, true, camera, FOCUS, false, -INF)
 	check(not roof.visible, "The lid of the building the figure is in is not drawn")
-	WindowRoofs.open_lid(roof, false, false, true, camera, FOCUS, false)
+	WindowRoofs.open_lid(roof, false, false, true, camera, FOCUS, false, -INF)
 	check(roof.visible and roof.pieces[0].material_override == material, "Left behind, the lid is back as built")
 	roof.free()
 
@@ -113,6 +115,7 @@ func own_house_of_one_mesh() -> void:
 		box_row("backing", [8.0, 2.0, 0.0], [0.3, 4.0, 16.0]),
 		box_row("backing", [-8.0, 2.0, 0.0], [0.3, 4.0, 16.0]),
 		box_row("jamb", [2.0, 1.0, 7.7], [0.3, 2.0, 0.5]),
+		{"part": "blind_glass", "shape": "box", "layer": "window", "material": "glass", "origin": [-2.0, 2.0, 7.8], "size": [0.6, 1.0, 0.1], "yaw": 0.0},
 	]
 	var roof := MapRoof.new()
 	roof.rooms = ["1"]
@@ -124,25 +127,41 @@ func own_house_of_one_mesh() -> void:
 	var own: Material = joined[0].material_override
 	var focus := Vector3(0.0, SightCone.FOCUS_OVER, 0.0)
 	look_from(Vector3(0.0, 14.0, 18.0), focus)
-	WindowRoofs.open_lid(roof, false, true, true, camera, focus, false)
+	WindowRoofs.open_lid(roof, false, true, true, camera, focus, false, -INF)
 	check_eq(roof.side_walls.size(), 4, "Inside, the walls stand one piece a side")
 	check(not joined[0].visible, "and the joined mesh gives way to them")
 	check_eq(cut_sides(roof), ["south"] as Array[String], "Camera south: the south wall is low, north, east and west are whole")
 	var worn: Array[Material] = worn_by_sides(roof)
+	check(not roof.window_panes.visible, "The joined panes give way to the sides' own")
+	var low_panes: int = 0
 	for side: Dictionary in roof.side_walls:
-		for piece: MeshInstance3D in side["pieces"]:
-			var given: Material = piece.material_override
+		for piece: GeometryInstance3D in side["pieces"]:
+			if piece is MultiMeshInstance3D:
+				low_panes += 1 if piece.has_meta(PieceSurfaces.LOW_WALL) else 0
+				continue
+			var given := piece.material_override as ShaderMaterial
 			if piece.has_meta(PieceSurfaces.LOW_WALL):
-				check(given == Palette.cut_to(piece.get_meta("opaque_material") as Material, roof.low_edge()) and not wears_lens(given),
+				check(given == Palette.cut_to(piece.get_meta("opaque_material") as Material, roof.low_edge(-INF), true) and not wears_lens(given),
 					"The low side is cut solid at the edge over the floor")
+				check(given.shader == Palette.RELIEF_CUT and given.get_shader_parameter(Palette.CUT_TOP) == true, "A crown wall is closed with a stone top")
 			else:
 				check(given == piece.get_meta("opaque_material"), "A far side wears its own material")
-	WindowRoofs.open_lid(roof, false, true, true, camera, focus + Vector3.UP * 1.3, false)
+	check_eq(low_panes, 1, "The pane in the near wall is cut with it")
+	WindowRoofs.open_lid(roof, false, true, true, camera, focus + Vector3.UP * 1.3, false, -INF)
 	check(worn_by_sides(roof) == worn, "A figure on a step or in a jump makes no new cut material")
+	WindowRoofs.open_lid(roof, false, true, true, camera, focus, false, 2.0)
+	for side: Dictionary in roof.side_walls:
+		for piece: GeometryInstance3D in side["pieces"]:
+			if piece is MeshInstance3D and piece.has_meta(PieceSurfaces.LOW_WALL):
+				check_eq((piece.material_override as ShaderMaterial).get_shader_parameter("cut_y"), SightCone.low_wall(2.0, 1.0),
+					"On an upper storey the edge is over its floor and the wall under it stays whole")
+	WindowRoofs.open_lid(roof, false, true, false, camera, focus, false, -INF)
+	check(cut_sides(roof).is_empty() and joined[0].visible and roof.window_panes.visible,
+		"With see-through off inside, the walls and panes stand whole")
 	look_from(Vector3(18.0, 14.0, 0.0), focus)
-	WindowRoofs.open_lid(roof, false, true, true, camera, focus, false)
+	WindowRoofs.open_lid(roof, false, true, true, camera, focus, false, -INF)
 	check_eq(cut_sides(roof), ["east"] as Array[String], "Turned to the east, the east wall is low and the others whole")
-	WindowRoofs.open_lid(roof, false, false, true, camera, focus, false)
+	WindowRoofs.open_lid(roof, false, false, true, camera, focus, false, -INF)
 	check(joined[0].visible and joined[0].material_override == own, "Outside, the house is one mesh as built")
 	check(cut_sides(roof).is_empty(), "and no side stays cut")
 	for side: Dictionary in roof.side_walls:
@@ -157,7 +176,7 @@ func only_the_lens(material: Material, said: String) -> void:
 func one_lens_for_others() -> void:
 	var material: ShaderMaterial = stone(0.4)
 	var roof: MapRoof = lid(material)
-	WindowRoofs.open_lid(roof, false, false, true, camera, FOCUS, true)
+	WindowRoofs.open_lid(roof, false, false, true, camera, FOCUS, true, -INF)
 	check(roof.visible, "Another house's roof stays drawn")
 	only_the_lens(roof.pieces[0].material_override, "Another house's roof")
 	var view: MapRoomView = room_of(false, material)
@@ -169,7 +188,7 @@ func one_lens_for_others() -> void:
 	root.add_child(model)
 	PieceSurfaces.fade(model, PieceSurfaces.IN_WAY, true)
 	only_the_lens(model.material_override, "A model")
-	WindowRoofs.open_lid(roof, false, false, true, camera, FOCUS, false)
+	WindowRoofs.open_lid(roof, false, false, true, camera, FOCUS, false, -INF)
 	view.update_wall_visibility(camera, AWAY)
 	PieceSurfaces.fade(model, PieceSurfaces.IN_WAY, false)
 	for piece: MeshInstance3D in [roof.pieces[0], wall(view, 0), model]:

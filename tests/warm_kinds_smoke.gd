@@ -81,11 +81,26 @@ func report_diff(shipped: String, generated: String) -> void:
 func fade_follows_every_source() -> void:
 	var sources: Array[String] = Palette.fade_sources()
 	sources.append(HouseScans.RELIEF_SHADER.resource_path)
+	sources.append(Palette.WAY_SHADER.resource_path)
+	var lens_twins: Dictionary[Shader, Shader] = {Palette.ROCK_SHADER: Palette.ROCK_LENS_SHADER, Palette.WAY_SHADER: Palette.WAY_LENS_SHADER}
 	for path: String in sources:
 		var material := ShaderMaterial.new()
 		material.shader = load(path) as Shader
 		var worn := Palette.lensed(material) as ShaderMaterial
-		check(worn.shader == material.shader, "the lens is a value of %s itself: a piece in the way needs no kind of a shader it was not held in" % path)
+		check(worn.shader == lens_twins.get(material.shader, material.shader),
+			"the lens is a value of the shader itself, or its own lens twin: %s" % path)
+	var cut_twins: Dictionary[Shader, Shader] = {Palette.HOUSE_WALL: Palette.HOUSE_WALL_CUT, HouseScans.RELIEF_SHADER: Palette.RELIEF_CUT}
+	var declared: Dictionary[String, Array] = {}
+	for kind: Dictionary in TypedRead.arr_of(TypedRead.dict_of(JsonFile.read("res://data/render/warm_kinds.json")).get("kinds", [])):
+		var of: String = TypedRead.text(kind, "m")
+		if not declared.has(of):
+			declared[of] = []
+		declared[of].append([kind.get("f"), kind.get("p"), kind.get("i")])
+	for twins: Dictionary[Shader, Shader] in [lens_twins, cut_twins]:
+		for base: Shader in twins:
+			var held: Array = declared.get(twins[base].resource_path, [])
+			for format: Array in declared.get(base.resource_path, []):
+				check(format in held, "%s is held on every format of %s: %s" % [twins[base].resource_path, base.resource_path, format])
 
 
 func walks_expire() -> void:

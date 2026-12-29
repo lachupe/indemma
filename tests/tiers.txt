@@ -1017,3 +1017,4 @@ cave_stream_smoke fast
 pocket_leaf_smoke map timeout=900
 cave_open_floor_smoke fast
 one_lens_smoke fast
+own_building_smoke fast

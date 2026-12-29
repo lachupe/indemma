@@ -6847,7 +6847,7 @@
   },
   {
    "id": "sight.own_building",
-   "sees": "which rooms count as the building the figure is in, and each one's floor: their lid is not drawn, a wall of theirs whose plane parts the camera from the figure (SightCone.Wall.fades) is cut to a low solid edge (SightCone.low_wall: WALL_LOW 0.6 times the scale over that room's floor, a lid's own walls over the building's floor) and never opened by the lens; its other walls stand whole",
+   "sees": "which rooms count as the building the figure is in (a lid that does not keep its walls drawn holds the figure's room, a shell's space holds it, or the room is baked indoor; outdoors there is none, and a smial keeps the lens), and the floor of the figure's storey, never below a room's or lid's own: their lid is not drawn, a wall of theirs whose plane parts the camera from the figure (SightCone.Wall.fades) is cut to a low solid edge (SightCone.low_wall: WALL_LOW 0.6 times the scale over that floor), closed with a stone top (cut_top, set by a low-wall cut only), counted per asker (PieceSurfaces.ask_low: the lowest wins, and it beats the lens); its other walls stand whole",
    "stage": "game runtime",
    "owner": "src/runtime/world/window_roofs.gd:own_building",
    "record": "",
@@ -6861,9 +6861,10 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/own_building_smoke.gd",
     "tests/one_lens_smoke.gd"
    ],
-   "drawn_check": "tests/one_lens_smoke.gd: the own building's near wall is cut and its far wall whole, for chambers and for a one-mesh wall crown; another building's lid and wall are not cut",
+   "drawn_check": "tests/one_lens_smoke.gd: the own building's near wall is cut and its far wall whole, for chambers and for a one-mesh wall crown; another building's lid and wall are not cut; tests/own_building_smoke.gd: outdoors and indoors, a shared piece, see-through off and first person, an upper storey",
    "ticket": "FEAT.903",
    "state": "settled"
   },
@@ -13064,7 +13065,7 @@
   },
   {
    "id": "sight.deck_over_body",
-   "sees": "what stands over the body's room and is seen through while the body is there: the bridge over the river it runs under or a deck in its cell well over its floor (LayoutLand.deck_over()), and every room of a storey drawn over the body's (MapWindow.shown_storey(), read only) whose rectangle shares area with the body's room: the deck over the Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks (FIX.908 R6); seen through at DECK_OPACITY, solid again once the body leaves, and solid with the roofs and walls of those rooms while the view is the character's own eyes (ViewRegime.EYES, FIX.1535)",
+   "sees": "what stands over the body's room and is seen through while the body is there: the bridge over the river it runs under or a deck in its cell well over its floor (LayoutLand.deck_over()), and every room of a storey drawn over the body's (MapWindow.shown_storey(), read only) whose rectangle shares area with the body's room: the deck over the Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks (FIX.908 R6); solid with the one lens (PieceSurfaces.DECK), solid again once the body leaves, and solid with the roofs and walls of those rooms while the view is the character's own eyes (ViewRegime.EYES, FIX.1535)",
    "stage": "game runtime",
    "owner": "src/runtime/world/wall_fade.gd:decks_over",
    "record": "",
@@ -21935,14 +21936,13 @@
     {
      "pattern": "TRANSPARENCY_ALPHA_DEPTH_PRE_PASS",
      "allow": [
-      "src/runtime/render/material_library.gd",
       "tools/frame_cost_probe.gd"
      ],
      "known": [],
      "sample": [
       "twin.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS"
      ],
-     "removed_by": "FIX.2033 (the engine's pre-pass keeps the shadow but writes no depth at a fade's opacity: only faded_model() may use it, with a depth pass of its own)"
+     "removed_by": "FIX.2033 (the engine's pre-pass keeps the shadow but writes no depth at a fade's opacity: no model is drawn with it, a model in the way wears the lens)"
     }
    ],
    "guards": [

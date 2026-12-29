@@ -140,7 +140,12 @@ func check_fade() -> void:
 		for piece: MultiMeshInstance3D in holder.get_children().slice(1):
 			var part: String = str(piece.name).trim_prefix("Open_")
 			check(piece.multimesh.visible_instance_count == -1, "the %s stays drawn: %s" % [part, probe[3]])
-			check((piece.material_override != stone) == (probe[2] as Array).has(part), "the %s is see-through only in the way: %s" % [part, probe[3]])
+			var worn := piece.material_override as ShaderMaterial
+			if (probe[2] as Array).has(part):
+				check(piece.has_meta(PieceSurfaces.LOW_WALL) and worn != null and worn.shader == Palette.CUT_SHADER and not wears_lens(worn),
+					"the %s in the way is cut low, solid: %s" % [part, probe[3]])
+			else:
+				check(piece.material_override == stone and not piece.has_meta(PieceSurfaces.LOW_WALL), "the %s is whole: %s" % [part, probe[3]])
 	for probe: Array in outside:
 		look_at_tower(built, camera, probe[0], probe[1])
 		check(layer.multimesh.visible_instance_count == -1, "the whole tower stands: %s" % probe[3])
