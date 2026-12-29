@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Garden at 119733 from its east gate, and west edge"}
+topic_plan: "self"
+fast_check: "exact_hand_smoke"
+deep_check: "prop_floor_clear_smoke and measure garden beds and gate"
 ---
 
 # FIX.2268 — Fornost Tranquil Garden — restore the flower and herb beds with a small fountain
