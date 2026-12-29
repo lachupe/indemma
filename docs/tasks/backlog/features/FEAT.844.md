@@ -70,3 +70,7 @@ User update superseding the hold on Moria — We already are starting up moria, 
 > Yes
 
 Source: chat with the session Bugfixing; the question was: shall I also close the 352 landed tickets that belong to other sessions or to nobody. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
+
+## Blue Mountains after nb10, 29 December
+
+Main 00cbffb4b0 contains 45f4cf83b6 and 6c5f6d8b35. Arch bm-nb10-views-1229b 14/14 reviewed. See storage/ered1228/city-review.md, city-plan.png, nb10-landed.txt and Blue-Mountains-nb10.zip. 108 city footprints, no positive same-storey overlaps. 123 ramp height checks and reciprocal circuit passed. Columns now under ribs. City keeps eight coffins, four lamps, zero skeletons, forgotten tomb six. Visual acceptance stays open. East return still black above partial wall, tower 119449 translucent, neither stair view establishes spiral. User asked about narrow streets, legacy wall kit and solid stone. House Kit FIX.2246 census confirmed 199 old sides, 168 referencing dwarven, 167 possible runtime fitted substitutions. Dwarven session owns full replacements starting with Blue Mountains. Preserve market shop split MAPEDIT.182 and true cavern rock. Moria team owns activation and kept the level landing on their ramp.
