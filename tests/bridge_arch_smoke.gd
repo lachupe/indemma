@@ -22,6 +22,7 @@ func run() -> void:
 	arch_checks()
 	imported_profile()
 	white_bridge()
+	garden_span()
 	high_span()
 	open_marble_span()
 	side_ways()
@@ -270,7 +271,7 @@ func imported_profile() -> void:
 func white_bridge() -> void:
 	var key := "mume:5066816"
 	check(bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false)), "The Graceful Bridge rises between its banks")
-	check(not PropLooks.bridge_fit("mume:1211593").has(BridgeModel.FIT_ARCH), "The High, White Bridge keeps its fit")
+
 	var piece: String = PropLooks.bridge_model(key)
 	check(piece == "lorien_stone_bridge", "The Graceful Bridge is the city's white bridge: %s" % piece)
 	if NatureMeshes.mesh(piece) == null:
@@ -281,6 +282,43 @@ func white_bridge() -> void:
 		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE)
 		check(absf(profile[0]) < 0.03 and absf(profile[-1]) < 0.03 and profile[BridgeModel.INTERVALS >> 1] > 0.8, "Both ends rest on the banks, the crown stands over them: %s" % str(profile))
 	deck.free()
+
+func garden_span() -> void:
+	var deck := BridgeModel.make(BridgeModel.GARDEN)
+	var pieces := drawn_pieces(deck)
+	for i: int in 33:
+		var t := (i + 0.25) / 33.0
+		var point := Vector3(lerpf(-16.0 / 3.0, 4.0, t), 0.0, 0.0)
+		check(is_zero_approx(drawn_top(pieces, point)), "The turn to the stair carries the full walk at %s" % point)
+		point = Vector3(-16.0 / 3.0, 0.0, lerpf(-4.0, 0.0, t))
+		check(is_zero_approx(drawn_top(pieces, point)), "West entry joins the bend at %s" % point)
+	for side: float in [-1.0, 1.0]:
+		check(drawn_top(pieces, Vector3(0, 0, 1.8 * side)) > 1.0, "Both hedges follow the deck")
+		check(drawn_top(pieces, Vector3(3.9, 0, 2.6 * side)) > 1.0, "The hedges widen around the landing")
+	deck.free()
+	var key := "mume:1211593"
+	var arch := bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false))
+	check(arch, "The High, White Bridge rests on both stair thresholds")
+	var piece := PropLooks.bridge_model(key)
+	if NatureMeshes.mesh(piece) == null:
+		return
+	var props := Node3D.new()
+	var model := BridgeModel.make(piece, 1.0, 0.0, arch)
+	props.add_child(model)
+	check(model.has_meta(BridgeModel.PROFILE), "The carved road supplies a walking profile")
+	if model.has_meta(BridgeModel.PROFILE):
+		model.scale = Vector3.ONE * 0.43
+		var profile := BridgeArch.drawn_profile(model, 0.43)
+		var full: PackedFloat32Array = model.get_meta(BridgeModel.PROFILE)
+		check(absf(profile[0]) < 0.03 and absf(profile[-1]) < 0.03, "Both stair thresholds meet the tips")
+		var crest := BridgeModel.INTERVALS >> 1
+		check(profile[crest] > 0.8 and is_equal_approx(profile[crest], full[crest] * 0.43), "Feet follow the scaled crown")
+		var harp := Node3D.new()
+		harp.set_meta(MapProps.ANCHOR_META, "floor")
+		props.add_child(harp)
+		BridgeArch.seat_floor_items(props, model, profile)
+		check(is_equal_approx(harp.position.y, profile[crest] - 0.43 * BridgeModel.SINK), "Floor ornaments rest on the measured deck")
+	props.free()
 
 func high_span() -> void:
 	var slot := {}
