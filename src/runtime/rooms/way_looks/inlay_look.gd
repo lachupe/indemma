@@ -297,7 +297,7 @@ static func split_strokes(lines: Array[PackedVector2Array]) -> Array:
 static func set_glow(root: Node, value: float) -> void:
 	var shine: float = snappedf(clampf(value, 0.0, 1.0), GLOW_STEP)
 	for found: Node in root.find_children(LINES_NODE, "MeshInstance3D", true, false):
-		Palette.dress(found as GeometryInstance3D, {&"glow": shine if shine > 0.0 else null})
+		PieceSurfaces.dress(found as GeometryInstance3D, {&"glow": shine if shine > 0.0 else null})
 
 ## The picture's strokes: polylines in the face's plane, x across (0 the middle), y up from the picture's foot.
 static func strokes() -> Array[PackedVector2Array]:
