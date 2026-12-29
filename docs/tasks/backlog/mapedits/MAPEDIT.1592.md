@@ -57,3 +57,7 @@ Pending verification.
 - remaining: Input spec only. Engine apply and visual inspection pending. Check shifted south edge of 3885, 102596 north door from 3895, both squares and street props.
 - source: storage/fornost-city29/review.md (reviewed spec SHA-256 decdd3f0c508422a84f9b76479827858518033beb5873bc091bd7f6e244f7547, exact contents of b9f0a52551)
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Engine comparison, 29 December
+
+The room_fingerprint.gd comparison with the same textures loaded on both sides shows 12 changed rooms, all in Fornost. 3918 north and south x offsets are both 0 m, formerly +4 and -4. The Library 3917, Council 3884 and Traveller's Shop 3925 match exactly. No changed room outside the city in the shared sample. One uninstalled house design warning common to both runs, distinct from those frontages. See storage/fornost-city29/alley-final.log and verified.log. Inspect the 119803 north approach after the package bake.
