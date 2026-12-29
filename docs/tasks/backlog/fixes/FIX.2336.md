@@ -25,8 +25,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the way found, every figure and the player's free steps over the cut in 5400 and 109557 stand on the ramp.
+- With the way not found, the standing height is that of the whole floor, so nothing gives the secret away.
+- Standing heights in all other rooms stay as they are.
 
 ## Validation
 
