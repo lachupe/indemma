@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1588"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Inspect both approaches after bake"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "08f50c2182a1 2026-12-29"
 review: {"reviewer": "junctionreview and junctionhigh", "model": "Codex", "day": "2026-12-29", "sha": "08f50c2182a1", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "Inspect 101329,101335,105212 from both ends and west study door from the arch.", "source": "storage/topics/rv-outdoor-28/junction-high.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "08f50c2182a1 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Inspect 101329,101335,105212 from both ends and west study door from the arch."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1588 — Stand at northern Rivendell junctions in the long rooms
@@ -79,3 +79,9 @@ Keep the existing layout. Update the player anchors in the hand layer with place
 - remaining: Inspect 101329,101335,105212 from both ends and west study door from the arch.
 - source: storage/topics/rv-outdoor-28/junction-high.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

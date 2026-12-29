@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1594"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "abea8b6019a9 2026-12-29"
 landed_work: "f4a70705efa7"
 review: {"reviewer": "fallsfirst and fallshigh", "model": "Codex", "day": "2026-12-29", "sha": "b8874723946f", "verdict": "land", "check": ["elven_lids_map_smoke"], "remaining": "Check ledges 8026-29 and river bank gallery posts after bake.", "source": "storage/topics/rv-outdoor-28/fallshigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "abea8b6019a9 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check ledges 8026-29 and river bank gallery posts after bake.; a review of what landed (3 commit(s) with changes after the judged b8874723946f)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1594 — Step the eastern Bruinen platforms uphill and support the ledges
@@ -59,3 +59,9 @@ Initial implementation on fix/rv-platform-29.
 - remaining: Check ledges 8026-29 and river bank gallery posts after bake.
 - source: storage/topics/rv-outdoor-28/fallshigh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

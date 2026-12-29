@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1648"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
 landed: "6c67347e1f93 2026-12-29"
 landed_work: "f81f27f04ea5"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "f81f27f04ea5", "verdict": "land", "check": ["status_line_smoke"], "remaining": "With a wimpy between about 40 and 60 percent the line runs under the figures and only the head's top stays bright", "source": "<storage>/tmp/hardening/review-1648.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "6c67347e1f93 2026-12-29"}
-stage: "shots"
-stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: With a wimpy between about 40 and 60 percent the line runs under the figures and only the head's top stays bright; the picture check (the request stores a camera)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1648 — the wimpy line on the HP bar is not very visible. I also do not like the colour that much.
@@ -153,3 +153,9 @@ The user, 2026-12-29, on this ticket: "Oh, especially the last ticket" and "With
 - remaining: With a wimpy between about 40 and 60 percent the line runs under the figures and only the head's top stays bright
 - source: <storage>/tmp/hardening/review-1648.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

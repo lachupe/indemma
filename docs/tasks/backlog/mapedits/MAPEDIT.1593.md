@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1593"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 landed: "5fe6a9abacc2 2026-12-29"
 landed_work: "0b2085230250"
 review: {"reviewer": "seconddock-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "5fe6a9abacc2", "verdict": "hold", "check": ["test_frame_land.py", "test_hand_exits_meet.py", "test_edges_records.py"], "remaining": "HOLD visual acceptance only. Ready for coordinator package bake. Inspect water W/S from 119659 and headroom beneath gate, street and shop.", "source": "<storage>/topics/tharbad-29/docks-review2.md", "holders": ["seconddock-codex"], "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "5fe6a9abacc2 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: HOLD visual acceptance only. Ready for coordinator package bake. Inspect water W/S from 119659 and headroom beneath gate, street and shop.; a closing verdict (the review of 2026-12-29 by seconddock-codex says hold); camera unclear: the text of MAPEDIT.1593 names request 11895a6dc8bf3b50b3ea5513ab4ebd7e; say whose request it is with task_index.py set MAPEDIT.1593 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1593 — Tharbad — Greyflood water around the wooden docks
@@ -57,3 +57,9 @@ Lead proposal, no wall reversal. Retain the existing low west wall (MAPEDIT.480)
 - source: <storage>/topics/tharbad-29/docks-review2.md
 - holders: seconddock-codex
 - recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

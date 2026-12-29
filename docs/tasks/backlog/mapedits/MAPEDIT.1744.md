@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1744"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ deep_check: "none"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "ui-session"]
 landed: "0e1d9289dc7b 2026-12-29"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e454077efda9", "verdict": "land", "check": ["offline_world_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-who.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "0e1d9289dc7b 2026-12-29"}
-stage: "shots"
-stage_note: "landed 2026-12-29; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; a review of what landed (5 commit(s) with changes after the judged e454077efda9); the picture check (the request stores a camera)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1744 — in main menu, move worlf higher, above exit
@@ -154,3 +154,9 @@ Already answered by ed2af0edc3, in integration/bake-1229-1300; `offline_world_sm
 - remaining: none
 - source: storage/tmp/hardening/review-who.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

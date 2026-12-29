@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1640"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ deep_check: "landing gate"
 track: "Hardening"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 landed: "838cbc568f13 2026-12-30"
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1640 — the door frame also flickers a bit
@@ -159,3 +159,9 @@ Arch House kit took it (20:15): cure written on fix/see-through4-1229 with a reg
 ## Note 2026-12-29
 
 structure_dial_smoke green at 8a559241d7. The still pictures from inside 117660 do not show the reported frame closely, so the flicker itself is not yet confirmed as gone; needs the reported camera in motion.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

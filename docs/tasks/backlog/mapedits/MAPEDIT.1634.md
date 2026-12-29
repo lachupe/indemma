@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1634"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 landed: "71dad2c927dd 2026-12-29"
 landed_work: "decab31a044c"
 review: {"reviewer": "revieweast", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "04677a3146ab", "verdict": "land", "check": ["test_specs_apply.py", "test_fornost_small.py"], "measured": "Full-scale temple, glade and stair occupy 8 m plots. Straight wall, 14 full house fronts, no change to projected map marker geometry.", "remaining": "Inspect 116183, 108503 and tower views after combined bake", "source": "storage/fornost-city29/review-1634-2.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "71dad2c927dd 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Inspect 116183, 108503 and tower views after combined bake; a review of what landed (1 commit(s) with changes after the judged 04677a3146ab)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1634 — Fornost straight east wall, Dreary Glade and matching high gate towers
@@ -50,3 +50,9 @@ Check the new wall and fronts and the landing to roof climb after the package ba
 - remaining: Inspect 116183, 108503 and tower views after combined bake
 - source: storage/fornost-city29/review-1634-2.md
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

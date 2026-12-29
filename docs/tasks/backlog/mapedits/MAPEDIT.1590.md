@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1590"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 landed: "312faa99b0b7 2026-12-29"
 landed_work: "0b2085230250"
 review: {"reviewer": "secondtown-codex", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "332b5a844ae5", "verdict": "land", "check": ["test_tharbad_details.py", "test_vacated_cells.py"], "remaining": "Inspect boards, stone landing, lower stairs and south market house in package. Refresh town miniature on new baked world.", "source": "<storage>/topics/tharbad-29/town-review2.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "landed": "312faa99b0b7 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Inspect boards, stone landing, lower stairs and south market house in package. Refresh town miniature on new baked world.; a review of what landed (17 commit(s) with changes after the judged 332b5a844ae5); camera unclear: the text of MAPEDIT.1590 names request 34cc3d97c707dbd900a190b754ecca91, request 1fa8a09ec1ba391578bcd754aa71bfea, request ac74b0cd83a29ae325160c650a886966, request 000daaf2e1d759eb1894044cfa954e9f; say whose request it is with task_index.py set MAPEDIT.1590 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1590 — Tharbad — rotten planks over mud and Black Moon Street’s missing southern block
@@ -64,3 +64,9 @@ Undo by reverting the ticket change.
 - remaining: Inspect boards, stone landing, lower stairs and south market house in package. Refresh town miniature on new baked world.
 - source: <storage>/topics/tharbad-29/town-review2.md
 - recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

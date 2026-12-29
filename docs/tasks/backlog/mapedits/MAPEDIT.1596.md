@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1596"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "f4a70705efa7 2026-12-29"
 landed_work: "f4a70705efa7"
 review: {"reviewer": "fallsfirst and pinehigh", "model": "Codex", "day": "2026-12-29", "sha": "f4a70705efa7", "verdict": "land", "check": ["arrival_spots_smoke"], "remaining": "Inspect pine clearing with 3 house fronts, vineyard lane and garden after integrated roof refresh and bake.", "source": "storage/topics/rv-outdoor-28/pinehigh.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "f4a70705efa7 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Inspect pine clearing with 3 house fronts, vineyard lane and garden after integrated roof refresh and bake."
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1596 — Seat Rivendell lane frontages and side entrances on long rooms
@@ -73,3 +73,9 @@ Initial implementation on fix/rv-lanefronts-29.
 - remaining: Inspect pine clearing with 3 house fronts, vineyard lane and garden after integrated roof refresh and bake.
 - source: storage/topics/rv-outdoor-28/pinehigh.md
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1637"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2bf6d-e61c-7123-83cc-695339a64851", "Fornost reshaping"]
 landed: "1c7d936e999f 2026-12-29"
 landed_work: "4fac1a4f8bb0"
 review: {"reviewer": "reviewminas29", "model": "gpt-6.3-astra", "day": "2026-12-29", "sha": "d8d248d19deb", "verdict": "land", "check": ["test_specs_apply.py"], "measured": "21 rooms reshaped, square court and full-height stacks, all 117 river points connected with dry abutments and the passage clear of water.", "remaining": "Inspect 3764, 3769, 3773, 3777 and 3779 after combined bake and run fornost_lids_smoke", "source": "storage/fornost-castle29/review-minas1.md", "topic": {}, "recorded_by": "01a2bf6d-e61c-7123-83cc-695339a64851", "landed": "1c7d936e999f 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Inspect 3764, 3769, 3773, 3777 and 3779 after combined bake and run fornost_lids_smoke; a review of what landed (2 commit(s) with changes after the judged d8d248d19deb)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1637 — Fornost — reshape Minas Brethil inside its walls
@@ -80,3 +80,9 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 - remaining: Inspect 3764, 3769, 3773, 3777 and 3779 after combined bake and run fornost_lids_smoke
 - source: storage/fornost-castle29/review-minas1.md
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
