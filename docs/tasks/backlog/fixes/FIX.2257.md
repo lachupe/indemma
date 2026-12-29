@@ -12,23 +12,20 @@ verification: {}
 # FIX.2257 — Test runs without a window can crash (exit 134) when many threads read models at once
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found 2026-12-29 while curing the leak of FIX.2203; no words of the user.
+Outcome: a headless run that reads many models from the pool threads ends without a crash.
+Seen: 320 models read from 32 pool threads at once, headless, abort with exit 134 and dummy-renderer RID or null errors: 6 of 12 runs with plain loads, 7 of 12 with the helper thread of FIX.2203, so that cure is not the cause.
+Not known: whether the windowed game can do the same, and whether any real test run reaches this load. A flaky red test with exit 134 would be a sign of it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The abort is traced to the engine or to our code, with the call that fails.
+- The windowed renderer is tried with the same load.
+- If only the dummy renderer is affected: test runs read models in a way that cannot abort, or the case is recorded as an engine fault that no test reaches.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- The benchmark of the rented run fix-2203-quay-edge-1228-1229-055247-1044277, twelve repeats without an abort.
 
 ## Decisions and evidence
 
