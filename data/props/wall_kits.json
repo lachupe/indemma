@@ -125,6 +125,19 @@
 	},
 	"roofed": {"elven": "elven_house", "elven_ruined": "elven_house_ruined"},
 	"places": {
+		"space:barazinbar-mazurbul": "dwarven_homes",
+		"space:zirakzigil-mazurbul": "dwarven_homes",
+		"space:fenuln-s-hall-home": "dwarven_homes",
+		"space:escape-route": "dwarven_homes",
+		"space:durin-s-hall-home": "dwarven_homes",
+		"space:emissary-of-durin-s-house-home": "dwarven_homes",
+		"space:gabildum-home": "dwarven_homes",
+		"space:ippo-s-home": "dwarven_homes",
+		"space:iror-s-private-halls-home": "dwarven_homes",
+		"space:nainn-s-quarters-home": "dwarven_homes",
+		"space:the-cloister-home": "dwarven_homes",
+		"space:the-entrance-home": "dwarven_homes",
+		"space:the-dwarven-halls-of-the-blue-mountains": "dwarven_halls",
 		"space:airy-house": {"elven_house": "havens_house"},
 		"space:centre-of-a-village": {"elven_house": "rivendell_house"},
 		"space:cobblestone-street": {"elven_house": "havens_house"},
@@ -157,6 +170,8 @@
 		"space:middle-of-a-camp": {}
 	},
 	"stand_ins": {
+		"dwarven_homes": {"kits": {}, "faces": {"worked": {"dwarven": "dwarven_hall", "dwarven_ruined": "dwarven_hall_ruined"}}},
+		"dwarven_halls": {"kits": {}, "faces": {"worked": {"dwarven": "dwarven_hall", "dwarven_ruined": "dwarven_hall_ruined"}, "natural": {"": "dwarven_cavern", "dwarven_cut": "dwarven_hewn"}}},
 		"old_stone": {"open": true, "kits": {"numenorean": "old_stone", "numenorean_ruined": "old_stone_ruined", "mannish": "old_stone", "mannish_ruined": "old_stone_ruined"}},
 		"old_stone_blind": {"open": true, "kits": {"numenorean": "old_stone_blind", "numenorean_ruined": "old_stone_blind"}},
 		"old_stone_ruins": {"open": true, "kits": {"numenorean": "old_stone_ruined", "numenorean_ruined": "old_stone_ruined", "mannish_ruined": "old_stone_ruined"}}
@@ -177,7 +192,7 @@
 		"timber_gate": {"file": "../house_parts/timber/gate-leaf", "size": [1.43, 3.46, 0.2], "pair": true}
 	},
 	"stepped_heads": {
-		"files": ["house_parts/dwarven/gate-wide", "house_parts/dwarven/gate-wide-ruined", "wallkits/dwarven/gate", "wallkits/dwarven/gate-ruined", "wallkits/dwarven_defiled/gate"],
+		"files": ["house_parts/dwarven/gate-wide", "house_parts/dwarven/gate-wide-ruined", "house_parts/dwarven/gate", "house_parts/dwarven/gate-ruined", "wallkits/dwarven/gate", "wallkits/dwarven/gate-ruined", "wallkits/dwarven_defiled/gate"],
 		"arched_in": {"areas": ["Moria"], "spaces": ["space:moria"]}
 	},
 	"plain_leaves": [
@@ -214,6 +229,51 @@
 	"way_files": {"gate": "gate", "gate_open": "gate-open", "gate_rock": "gate-rock", "gate_small": "gate-small", "gate_carved": "gate-carved"},
 	"supports": {"default": {"post": "rustic_post_banded", "beam": "rustic_post_banded"}, "orc": {"post": "orc_support_post", "beam": "orc_support_beam"}, "dwarven": null},
 	"kits": {
+		"dwarven_hall": {
+			"return_walls": true,
+			"dir": "dwarven",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/dwarven/wall", "wall_half": "../house_parts/dwarven/wall-half", "wall_detail": "../house_parts/dwarven/wall", "corner": "../house_parts/dwarven/corner", "gate": "../house_parts/dwarven/gate", "gate_hewn": "../house_parts/dwarven/gate-wide", "pillar": "../house_parts/dwarven/pillar"},
+			"variants": {"wall_detail": ["../house_parts/dwarven/wall-half-column", "../house_parts/dwarven/wall-niche", "../house_parts/dwarven/wall-band"]},
+			"detail_share": 0.2,
+			"pillar_parts": {"foot": "../house_parts/dwarven/pillar-foot", "shaft": "../house_parts/dwarven/pillar-shaft", "head": "../house_parts/dwarven/pillar-head"},
+			"own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
+			"named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
+			"course": {"wall": "../house_parts/dwarven/wall-course", "wall_half": "../house_parts/dwarven/wall-half-course"},
+			"rough": true
+		},
+		"dwarven_hall_ruined": {
+			"return_walls": true,
+			"dir": "dwarven",
+			"base": "worked",
+			"own_colour": true,
+			"leaf": "stone",
+			"files": {"wall": "../house_parts/dwarven/wall", "wall_half": "../house_parts/dwarven/wall-half", "wall_detail": "../house_parts/dwarven/wall-ruined", "corner": "../house_parts/dwarven/corner", "gate": "../house_parts/dwarven/gate", "gate_hewn": "../house_parts/dwarven/gate-wide", "pillar": "../house_parts/dwarven/pillar"},
+			"variants": {"wall_detail": ["../house_parts/dwarven/wall-ruined", "../house_parts/dwarven/wall-ruined-b"], "gate": ["../house_parts/dwarven/gate", "../house_parts/dwarven/gate-ruined"], "gate_hewn": ["../house_parts/dwarven/gate-wide", "../house_parts/dwarven/gate-wide-ruined"], "corner": ["../house_parts/dwarven/corner", "../house_parts/dwarven/corner", "../house_parts/dwarven/corner-broken"]},
+			"pillar_parts": {"foot": "../house_parts/dwarven/pillar-foot", "shaft": "../house_parts/dwarven/pillar-shaft", "head": "../house_parts/dwarven/pillar-head"},
+			"own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false},
+			"named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
+			"course": {"wall": "../house_parts/dwarven/wall-course", "wall_half": "../house_parts/dwarven/wall-half-course"},
+			"rough": true
+		},
+		"dwarven_cavern": {
+			"dir": "hewn",
+			"base": "natural",
+			"stone": "rock",
+			"leaf": "base",
+			"files": {"wall": "../house_parts/dwarven/cave-wall", "wall_half": "../house_parts/dwarven/cave-wall-half", "wall_detail": "../house_parts/dwarven/cave-wall-detail", "gate": "../house_parts/dwarven/gate-cave", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"},
+			"detail_share": 0.3
+		},
+		"dwarven_hewn": {
+			"dir": "hewn",
+			"base": "natural",
+			"stone": "hewn",
+			"leaf": "base",
+			"files": {"wall": "../house_parts/dwarven/hewn-wall", "wall_half": "../house_parts/dwarven/hewn-wall-half", "wall_detail": "../house_parts/dwarven/hewn-wall-band", "gate": "../house_parts/dwarven/gate-hewn", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"},
+			"detail_share": 0.3
+		},
 		"dwarven": {
 			"people": "dwarven",
 			"dir": "dwarven",

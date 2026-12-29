@@ -130,6 +130,9 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		DrawReach.none(hung)
 		hung.sorting_offset = VEIL_AFTER
 		node.add_child(hung)
+	if TypedRead.flag(plan, "dwarven"):
+		const DwarvenGalleries = preload("res://src/runtime/rooms/dwarven_galleries.gd")
+		DwarvenGalleries.build(node, view, catalogue, plan)
 	DwarvenFront.close(node, view, catalogue, overlay, plan)
 	return node
 
@@ -270,6 +273,9 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var columns: Array[Dictionary] = []
 	if fitted and mapped:
 		columns = overlay.room_items(catalogue, view.id, false)
+		for side: int in 4:
+			if room_sides[side] != WALL and run_skirts[side].is_empty():
+				run_skirts[side] = grade_returns(catalogue, view.id, side)
 	var stations: Array[float] = []
 	if fitted:
 		stations = DwarvenHall.column_stations(columns, turn, view.loose_hall_columns)
@@ -301,6 +307,36 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"roof": BakedRooms.roof_state(catalogue, view.id) if mapped else "",
 		"painted": vaulted and mapped and not ceiling_picture(view, catalogue, bool(outline.get("unseen", false))).is_empty(),
 	}
+
+static func grade_returns(catalogue: MapCatalogue, id: String, side: int) -> Array:
+	var layout := catalogue.layout
+	var leads := catalogue.room_table.leads(id, Grid.SIDES[side])
+	if leads.size() != 1 or layout.ground == null:
+		return []
+	var other: String = leads[0]
+	if not catalogue.room_table.has(other) or layout.frame_of(other) != layout.frame_of(id) or layout.storey_of(other) == layout.storey_of(id):
+		return []
+	if not (layout.ground.on_slope(id) or layout.ground.on_slope(other)):
+		return []
+	return returns_at(layout.rect_of(id), layout.rect_of(other), side)
+
+static func returns_at(here: Rect2, there: Rect2, side: int) -> Array:
+	var runs: Array[Vector3] = []
+	if not is_equal_approx(RectIndex.side_line(here, side), RectIndex.side_line(there, (side + 2) % 4)):
+		return runs
+	var span := RectIndex.side_span(here, side)
+	var passable := RectIndex.overlap_along(here, there, side)
+	if passable.y <= passable.x or span.y <= span.x:
+		return runs
+	var half := Grid.SIZE * 0.5
+	var hole := (passable - Vector2.ONE * span.x) * Grid.SIZE / (span.y - span.x) - Vector2.ONE * half
+	if side >= 2:
+		hole = Vector2(-hole.y, -hole.x)
+	if hole.x > -half + 0.01:
+		runs.append(Vector3(-half, hole.x, -0.15))
+	if hole.y < half - 0.01:
+		runs.append(Vector3(hole.y, half, -0.15))
+	return runs
 
 static func same_span(a: Rect2, b: Rect2, side: int) -> bool:
 	var opposite := (side + 2) % 4
@@ -496,7 +532,9 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		var share: float = ROCK_SHARE if rocky else VAULT_SHARE
 		var form: float = 0.0 if kind == TIMBER else minf(total, clampf(total * share, float(RISE.get(ROCK if rocky else kind, 0.0)), ROCK_MOST if rocky else VAULT_MOST))
 		var most: float = LIFT_MOST_UNDER if kind == ROCK or kind == HEWN or kind == CUT else LIFT_MOST_ROOFED
-		var apart: bool = unseen and catalogue.layout != null and catalogue.layout.frame_of(id) != MapLayout.WORLD
+		var high_rock := kind == ROCK and not hall.is_empty() and total - form > most \
+			and str(catalogue.layout.space_of(id)) in TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")
+		var apart := (unseen or high_rock) and catalogue.layout != null and catalogue.layout.frame_of(id) != MapLayout.WORLD
 		if unseen:
 			form = 0.0
 			if not apart:
@@ -1427,18 +1465,23 @@ static func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Ve
 static func crag(surface: SurfaceTool, ends: Array[Vector3], bottom: float, top: float, uv: Vector2, seed: int) -> void:
 	var inward := -ends[2]
 	var tangent := (ends[1] - ends[0]).normalized()
-	var levels := clampi(ceili((top - bottom) / 1.65), 3, 8)
+	var width := ends[0].distance_to(ends[1])
+	var bays := clampi(ceili(width / 1.2), 3, 16)
+	var levels := clampi(ceili((top - bottom) / 1.35), 3, 12)
+	var shift := minf(0.38, width / bays * 0.3)
+	var heave := minf(0.34, (top - bottom) / levels * 0.3)
 	var last: Array[Vector3] = []
 	for row: int in levels + 1:
 		var points: Array[Vector3] = []
 		var rise := float(row) / levels
-		for i: int in 13:
-			var point := ends[0].lerp(ends[1], i / 12.0) + Vector3.UP * lerpf(bottom, top, rise)
-			if row > 0 and row < levels and i > 0 and i < 12:
-				var ridge := lattice(seed, i, 0)
+		for i: int in bays + 1:
+			var ridge := lattice(seed, i, 0)
+			var foot := maxf(0.0, bottom - 0.55 - 0.4 * ridge)
+			var point := ends[0].lerp(ends[1], float(i) / bays) + Vector3.UP * lerpf(foot, top, rise)
+			if row > 0 and row < levels and i > 0 and i < bays:
 				var variation := lattice(seed, i, row)
 				var depth := (0.78 + 0.48 * ridge + 0.25 * variation) * sin(PI * rise)
-				point += inward * depth + tangent * variation * 0.38 + Vector3.UP * lattice(seed + 1, i, row) * 0.31
+				point += inward * depth + tangent * variation * shift + Vector3.UP * lattice(seed + 1, i, row) * heave
 			points.append(point)
 			if row > 0 and i > 0:
 				var tone := Color(0.62, 0.7, 0.82) * (0.95 + 0.17 * lattice(seed + 2, i, row))
@@ -1459,10 +1502,12 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 	for side: int in range(mini(4, skirts.size())):
 		var top: float = maxf(base_top, float(tops[side]) + 0.05) if side < tops.size() else base_top
 		var whole: float = float(skirts[side])
+		var rocky := TypedRead.flag(plan, "crags") and not TypedRead.flag(plan, "unseen")
+		var seed := TypedRead.int_of(plan, "variant") * 7919 + side
 		if whole >= 0.0 and whole < top:
 			var solid := side_of(plan, posmod(side + int(plan["turn"]), 4)) == WALL
-			if bool(plan.get("crags", false)) and solid and not bool(plan.get("unseen", false)) and top - whole > 1.5:
-				crag(surface, side_ends(plan, side), maxf(0.0, whole - 0.6), top, uv, int(plan["variant"]) * 7919 + side)
+			if rocky and solid and top - whole > 1.5:
+				crag(surface, side_ends(plan, side), whole, top, uv, seed)
 			else:
 				add_skirt(surface, plan, side_ends(plan, side), whole, top, uv)
 		elif str(plan.get("family", "")) == "worked" and side < walls.size() and str(walls[side]) == WALL:
@@ -1473,7 +1518,13 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			var ends: Array[Vector3] = side_ends(plan, side)
 			var along: Vector3 = (ends[1] - ends[0]) / Grid.SIZE
 			var middle: Vector3 = (ends[0] + ends[1]) * 0.5
-			add_skirt(surface, plan, [middle + along * run.x, middle + along * run.y, ends[2]], run.z, top, uv)
+			var section: Array[Vector3] = [middle + along * run.x, middle + along * run.y, ends[2]]
+			if run.z < 0.0 and TypedRead.flag(plan, "dwarven"):
+				DwarvenHall.return_wall(surface, section, run.z, top)
+			elif rocky and whole < 0.0 and top - run.z > 1.5 and run.y - run.x > 2.4:
+				crag(surface, section, run.z, top, uv, seed + roundi(run.x * 100))
+			else:
+				add_skirt(surface, plan, section, run.z, top, uv)
 
 static func add_skirt(surface: SurfaceTool, plan: Dictionary, ends: Array[Vector3], bottom: float, top: float, uv: Vector2) -> void:
 	var kind: String = str(plan["kind"])
@@ -1879,11 +1930,14 @@ static func rock_height(plan: Dictionary, x: float, z: float) -> float:
 	var rough: float = noise(seed, x, z, 4.5) * (0.35 + 0.12 * minf(rise, float(LARGE_RISE[ROCK]))) + noise(seed + 1, x, z, 1.7) * 0.22
 	var reach: Array[float] = [1.0 + u, 1.0 + v, 1.0 - u, 1.0 - v]
 	var droop: float = 0.0
+	var rock_lip := DROOP
+	if TypedRead.flag(plan, "crags"):
+		rock_lip *= 1.8 + 1.25 * noise(seed + 2, x, z, 2.4)
 	var keep: float = 1.0
 	for side: int in range(4):
 		var near: float = 1.0 - smoothstep(0.0, 1.0, clampf(reach[side] / DROOP_REACH, 0.0, 1.0))
 		match side_of(plan, side):
-			WALL: droop = maxf(droop, near * DROOP)
+			WALL: droop = maxf(droop, near * rock_lip)
 			MOUTH: droop = maxf(droop, near * MOUTH_DROOP)
 			_: keep = minf(keep, 1.0 - near)
 	if str(plan["kind"]) == CUT:
@@ -1909,7 +1963,7 @@ static func grid_lines(steps: int, from: float, to: float, cut: bool) -> PackedF
 static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
 	var hole: Rect2 = plan["hole"]
 	var cut: bool = hole.has_area()
-	var steps: int = 10
+	var steps := 16 if TypedRead.flag(plan, "crags") else 10
 	var xs: PackedFloat32Array = grid_lines(steps, hole.position.x, hole.end.x, cut)
 	var zs: PackedFloat32Array = grid_lines(steps, hole.position.y, hole.end.y, cut)
 	var seed: int = int(plan["variant"]) * 7919 + 17
