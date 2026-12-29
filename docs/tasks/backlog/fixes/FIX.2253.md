@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "UX & UI"
 verification: {"test": "window_place_popup_smoke passes at 1280x720 and 1600x900"}
 topic_plan: "self"
 fast_check: "window_place_popup_smoke, window_move_resize_smoke"
 deep_check: "landing gate"
+implementers: ["140bbc14-855d-4f52-bd66-7b31a4632148", "UX & UI"]
+stage: "in-progress"
+branch: "fix/ux-open-tickets-1229"
+worktree: "mume3d-ux-fixes"
+assignment: {"session": "140bbc14-855d-4f52-bd66-7b31a4632148", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-ux-fixes", "branch": "fix/ux-open-tickets-1229", "started": "2026-12-29T09:10:23Z"}
 ---
 
 # FIX.2253 — The map requests page opens 8 pixels too short (window_place_popup_smoke red on main since nb10)
