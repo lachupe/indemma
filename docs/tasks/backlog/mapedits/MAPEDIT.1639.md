@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "02c0cbfa55d9a42ded003530d64cf18b"
 requested_at: "2026-12-29T14:08:51Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "In 117660 the rug does not flicker while the camera turns, and looks the same in a still picture"}
+topic_plan: "self"
+fast_check: "a test that no two upward sheets of the rug model lie closer than 0.002 of its length, red on today's file"
+deep_check: "landing gate"
 ---
 
 # MAPEDIT.1639 — the "teppich" flickers a bit when i move the mouse
