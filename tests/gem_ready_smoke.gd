@@ -25,6 +25,9 @@ func run() -> void:
 	check(cold > 0, "at least one gem room was built from cold (%d units)" % cold)
 	app.window.ladder.settle()
 	await Probe.settle(self, app)
+	app.queue_free()
+	for frame: int in range(4):
+		await process_frame
 	end_test(1 if failed else 0)
 
 func stand_one(row: Dictionary, id: String) -> int:
