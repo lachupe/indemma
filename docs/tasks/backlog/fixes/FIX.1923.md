@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "cave walls at 8610, 118598, 109840 and 9397 show no streaks from close by"}
+topic_plan: "self"
+fast_check: "pictures before and after"
+deep_check: "landing gate"
 ---
 
 # FIX.1923 — Cave rock looks smeared and full of black flecks (all caves)
@@ -21,8 +24,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Cave walls at 8610, 118598, 109840 and 9397 show no smeared streaks from close by, before and after pictures.
+- The frame time does not get worse.
+
+Capture rooms: 8610, 118598, 109840, 9397
 
 ## Validation
 
