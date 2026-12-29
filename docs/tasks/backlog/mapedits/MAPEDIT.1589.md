@@ -50,3 +50,7 @@ Inspect the whole route and climb in both directions after bake.
 ## Edit and acceptance
 
 11578 (214,-190,0) wide to enclosed. 11577 (214,-191,-1) descent to stone stairs. 11576 (215,-191,-1) false north opening to bank. 11579 (214,-190,2) stays beside 11584. Undo by reverting the ticket change.
+
+## Note 2026-12-29
+
+Set workshop 11580 back to the southern half, centre (214,-190.25,1), size 1 by 0.5. Vine at (214.38125,-189.75) now clears its north wall by 4m. Keep all exits. Layout 3l and steps 3, 3r, sides, ways and seat change. Estimate 3l about one minute, downstream in package. Existing controls, unchanged street shapes, exits and unrelated climb materials must match. Compare in package. 165 Python tests passed, 73 stair checks after fixes. Visual verification pending.
