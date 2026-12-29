@@ -6,6 +6,78 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-29 — Long walks through several towns no longer fill the console with endless errors.
+
+## 2026-12-29 — Widened quays have their planks, stone edges and bollards again.
+
+## 2026-12-29 — On the map a cave's way into another place no longer has a large dark panel standing over it.
+
+## 2026-12-29 — On graphics cards with plenty of memory the game needs about 3 GB less main memory.
+
+## 2026-12-29 — Low walls and roof edges that were plain grey boxes now show stonework.
+
+## 2026-12-29 — With "Shift steps about in the room" on, Shift with W, A, S and D always walks, and the game says why when it cannot.
+
+## 2026-12-29 — Houses with an openly described entrance keep their lamp and lit windows.
+
+## 2026-12-29 — The paving of town streets now runs clean up to the houses and through framed doorways, without brown stains across it.
+
+## 2026-12-29 — A painted hall now has stone walls and a roof seen from outside, and its painted ceiling shows only through its open front.
+
+## 2026-12-29 — Indoors, the hover label no longer names things hidden behind a wall.
+
+## 2026-12-29 — Shallow water around you no longer turns invisible.
+
+## 2026-12-29 — An opened heap of stones now lies as loose stones beside the way, no longer hanging in the air or stuck into the cave wall.
+
+## 2026-12-29 — Thin slivers of daylight along the tops of walls indoors are gone.
+
+## 2026-12-29 — Houses with an openly described entrance keep their gate and lamp again, and house fronts no longer change after a visit indoors.
+
+## 2026-12-29 — A wall torch no longer stands in the mouth of the way beside it.
+
+## 2026-12-29 — Open doors and ways into a part of the world drawn elsewhere now show a short passage that fades into shadow, not a stone wall or a flat black panel.
+
+## 2026-12-29 — The lookup window shows only the tabs that belong together, Whois asks for the name in one box, scrolling up in Communications holds your place while new lines are counted, and the unread news notice no longer covers the group.
+
+## 2026-12-29 — The trim on the stone walls of Men is now unbroken cut stone, with no more slits you could see through.
+
+## 2026-12-29 — none needed, test only
+
+## 2026-12-29 — Rose bushes and other planted beds no longer disappear inside the hedge beside them, for example in the Rose Garden.
+
+## 2026-12-29 — Covered bridges in Rivendell no longer carry a second roof floating above them.
+
+## 2026-12-29 — The pale strip of paving along palisades, for example at the Orkish Outpost, is gone.
+
+## 2026-12-29 — Dialogs dragged by their title stop beside the button column on the right.
+
+## 2026-12-29 — Tree trunks and branches keep their shape when you zoom in and out.
+
+## 2026-12-29 — Who, Where, Quests and the other lookup buttons wait their turn instead of being refused, their windows show when they are asking, and scout directions are written out.
+
+## 2026-12-29 — The thatched roofs of hobbit houses keep their layers of straw when you zoom out.
+
+## 2026-12-29 — No change for players.
+
+## 2026-12-29 — Quick actions keep their places, and a click on one that has just moved sends nothing.
+
+## 2026-12-29 — Quick actions keep their places, and a click on one that has just moved sends nothing.
+
+## 2026-12-29 — Quick action buttons keep their order, and a click on one that has just appeared or moved does nothing, so you do not rescue the wrong friend.
+
+## 2026-12-29 — Quick buttons offer to open, unlock or call at a shut door, to escape a fight, and to rescue each group member who is fighting, always on the same key.
+
+## 2026-12-29 — A quick button that changes its wording keeps its number.
+
+## 2026-12-29 — Each group member now has a rescue button that keeps its number, door buttons name their direction and offer Pick, and Escape is offered in a fight.
+
+## 2026-12-29 — The quick Rescue button now appears as soon as a group member in the room is fighting, and not at all if you lack the rescue skill.
+
+## 2026-12-29 — The rescue buttons are worked out only when something around you changes, not every frame.
+
+## 2026-12-29 — The quick buttons now offer to open a shut door or call at a gate, and to rescue a group member who is being fought.
+
 ## 2026-12-29 — none needed, merge repair
 
 ## 2026-12-29 — On Avallone, in the Tangled Forest and in the Thorny Valley, the way up now climbs beside the lower room.
@@ -225,75 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-28 — The High Moors around Rivendell have thicker scrub and greener slopes into the valley.
 
 ## 2026-12-28 — The butchery and the abandoned store in Dol Guldur keep only the pieces their descriptions place there.
-
-## 2026-12-28 — Dol Guldur's orc camp, tunnels and caves show the racks, bones, rubbish, bedding and tools their descriptions name.
-
-## 2026-12-28 — Dark caves whose descriptions speak of stalactites now have them, above all under Dol Guldur.
-
-## 2026-12-28 — Fitted stonework, wall piers and vaults now extend to smaller dwarven halls, homes and tombs from the Blue Mountains to the Misty Mountains.
-
-## 2026-12-28 — More huts and small houses in the wilds and in Honburg show the wooden or log walls their words tell of.
-
-## 2026-12-28 — The garden path up to Rivendell's northern entrance climbs the hill, and its doors stand on it.
-
-## 2026-12-28 — A house with a kitchen in disorder shows its own outside again.
-
-## 2026-12-28 — The gate at the foot of Rivendell's vineyard path stands on the ground again.
-
-## 2026-12-28 — Town houses with new walls get doors that fit them, and the ruined tavern and a small house show plank walls.
-
-## 2026-12-28 — A roadside alehouse and one more lone house get an outside of their own, with a door that opens.
-
-## 2026-12-28 — House doors that open onto a fenced yard are recorded at their full height, so these houses can get a new outside.
-
-## 2026-12-28 — Eight more lone farms, barns, huts and ruins stand as houses of the same kit as the villages, by what their rooms say.
-
-## 2026-12-28 — Fornost and Tharbad seen from outside have cobbled streets, soft ground, gardens or quays, and many more houses and ruins.
-
-## 2026-12-28 — Blue Mountains halls gain carved inner walls, high vaults, fitted columns and new furnishings. Felak Mahal opens into a larger rock cavern, and Dum Khazdul slopes down to the apartments.
-
-## 2026-12-28 — Closed a possible cause of a rare crash while the land is being built.
-
-## 2026-12-28 — The kitchen of the elven shepherdess' cabin now lies right beside her living room.
-
-## 2026-12-28 — The shepherdess' cabin and its kitchen are now both made of logs with plank floors, as small elven places should be.
-
-## 2026-12-28 — The elven village by the road to the Havens has houses of pale boarded wood under weathered shingles.
-
-## 2026-12-28 — Woodland hedges have fuller individual leaves and distinct fir, mixed and dark shapes with cheaper distance levels.
-
-## 2026-12-28 — Rough and ruined rooms in old towers, castles and cellars no longer wear the grey city wall: 46 rooms get old stone, and a village forge grimy boards (FEAT.633)
-
-## 2026-12-28 — Homes in Fornost, cellars and lone houses no longer wear the grey city wall: 59 more rooms get pale ashlar, old stone, fieldstone or boards that suit the building (FEAT.633)
-
-## 2026-12-28 — Farmhouses, inns, huts and ruins outside the towns no longer wear the grey city wall: 173 rooms get boards, plaster, fieldstone, old stone, brick or logs that suit the building, and five cellars walls of earth (FEAT.633)
-
-## 2026-12-28 — Bree, Ingrove and Caras Galadhon now have roads leading in, their gates and bridges, and Bree's green wall closes all round.
-
-## 2026-12-28 — The small models of Bree, the Vale village and Caras Galadhon now blend into the land around them.
-
-## 2026-12-28 — The High Moors framing Rivendell now follow its taller northern crest and lower southern saddle.
-
-## 2026-12-28 — The sloping paths into Rivendell keep the terrain beneath the road across storey changes.
-
-## 2026-12-28 — The upper galleries around Rivendell’s fountain stand on carved columns and solid stone floors.
-
-## 2026-12-28 — The wooded banks and vineyard ridge rise around the open approaches to Rivendell.
-
-## 2026-12-28 — The steep ground beside the Bruinen follows the slope instead of breaking into stepped vertical faces.
-
-## 2026-12-28 — Fixed a possible shadow rendering crash when crossing a valley and changing levels of detail.
-
-## 2026-12-28 — Bound rock sculpt offsets without flattening highlights.
-
-## 2026-12-28 — The Bruinen flows west through Rivendell, with white water by the bridge and misty falls in the eastern gorge.
-
-## 2026-12-28 — A western ridge encloses the Bruinen valley and two south spurs flank the paths down to the bridge.
-
-## 2026-12-28 — Restore Rivendell’s green valley slopes and river surface from the approach and courtyard.
-
-## 2026-12-28 — Ingrove now begins right at the edge of the rooms around it instead of a stretch away.
-
-## 2026-12-28 — The north exit in Rivendell’s vineyard now leads into a timber cottage beside the open climb.
-
-## 2026-12-28 — North and west on the High Moors stay on the moors. The minimap no longer marks a return from Rivendell as a way in.

@@ -15,6 +15,7 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 	overlay = with_overlay
 	var map: MapLayout = layout()
 	var result: Dictionary = {}
+	var blends: Dictionary = {}
 	for key: Variant in map.room_table.ids():
 		var id: String = str(key)
 		var record: Dictionary = {"f": room_floor(id)}
@@ -84,7 +85,7 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		var faces: Array = [0, 1, 2, 3].map(func(side: int) -> float: return FaceDepth.face_depth(map.catalogue(), id, side, map))
 		if faces.any(func(depth: float) -> bool: return depth != 0.0):
 			record["fd"] = faces
-		record.merge(ground_facts(id))
+		record.merge(ground_facts(id, blends))
 		result[id] = record
 	holes_in(MapLayout.WORLD)
 	for space: StringName in map.frames.spaces:
@@ -160,7 +161,7 @@ func rim_of(catalogue: MapCatalogue, space: StringName, cell: Vector3i, claimed:
 	return {"s": sides, "o": owners, "j": joins, "l": levels, "r": rooms,
 		"g": GroundEdges.foot_cell_grounds(catalogue, overlay, space, cell, memo)}
 
-func ground_facts(id: String) -> Dictionary:
+func ground_facts(id: String, blends: Dictionary = {}) -> Dictionary:
 	var catalogue: MapCatalogue = layout().catalogue()
 	var kind: int = GroundEdges.ground_type(catalogue, id)
 	var open: bool = GroundEdges.lies_open(catalogue, overlay, id)
@@ -172,16 +173,16 @@ func ground_facts(id: String) -> Dictionary:
 		record["lo"] = true
 	if GroundEdges.world_grid(layout(), id):
 		record["wg"] = true
-	var grounds: PackedColorArray = GroundEdges.cell_grounds(catalogue, overlay, id)
+	var grounds: PackedColorArray = GroundEdges.cell_grounds(catalogue, overlay, id, blends)
 	if not grounds.is_empty():
 		record["cg"] = grounds
 	var spans: Array = GroundEdges.land_spans(catalogue, id, kind, open, overlay)
 	if spans.any(func(side: Array) -> bool: return not side.is_empty()):
 		record["sp"] = spans
-	var rects: Dictionary = GroundEdges.ground_rects(catalogue, overlay, id)
+	var rects: Dictionary = GroundEdges.ground_rects(catalogue, overlay, id, blends)
 	if not rects.is_empty():
 		record["gr"] = rects
-	var blend: Array = GroundEdges.blend_ground(catalogue, overlay, id)
+	var blend: Array = GroundEdges.blend_ground(catalogue, overlay, id, blends)
 	if not blend.is_empty():
 		record["bg"] = blend
 	var around := PackedStringArray()

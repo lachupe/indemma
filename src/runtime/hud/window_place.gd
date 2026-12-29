@@ -194,6 +194,8 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO, kept_as: Str
 	var placed_rect := Rect2i(placed)
 	if window.is_embedded():
 		WindowFrame.watch_dialog(window, board, kept_as, placed_rect.position)
+		if board != null:
+			WindowFrame.hold_dialog(window, board)
 	window.popup(placed_rect)
 	if explicit_both:
 		window.position = placed_rect.position

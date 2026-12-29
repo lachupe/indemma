@@ -376,7 +376,7 @@ func check_feet() -> void:
 	check(is_equal_approx(StreetDressing.lane_edge(Vector4(0, 7.5, 0, 1), StreetDressing.HALF), 6.21), "The land shader's kerb at an open lane end is the drawn one")
 
 func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0, "owned": 0, "kerbs": 0, "small kerbs": 0, "lane kerbs": 0, "lane ends": 0, "bare doors": 0, "passages": 0, "lanes joined": 0, "bare secrets": 0, "open rooms joined": 0}
+	var seen := {"walls": 0, "bare": 0, "fans": 0, "secret": 0, "far secret": 0, "carried": 0, "stopped": 0, "owned": 0, "kerbs": 0, "small kerbs": 0, "lane kerbs": 0, "lane ends": 0, "bare doors": 0, "framed flanks": 0, "passages": 0, "framed passages": 0, "lanes joined": 0, "bare secrets": 0, "open rooms joined": 0}
 	var passed := {"openings miss": [], "framed ways": []}
 	BuildingIndex.new().configure(map, HouseKitCrown.wall_plans(map), SideKitDraw.site_facts)
 	var secret: Array[String] = []
@@ -508,6 +508,13 @@ func check_openings(view: MapRoomView, map: MapCatalogue, search: RoomAttach.Wal
 				door = minf(door, StreetDressing.open_edge(beyond, (side + 2) % 4, StreetDressing.breadth(map, far)[1 - side % 2]) * MapLayout.room_scale(map.layout, far))
 			check(absf(half - door) < KERB_SLACK, "Room %s side %d wears its ground as wide as the door drawn there: %.3f, %.3f" % [view.id, side, half, door])
 			seen["bare doors"] += 1
+		elif lane.y > 0.0 and not RoomAttach.unframed(map, view.id, side):
+			var face := HouseDoor.known_face(map, view.id, Grid.SIDES[side])
+			if face.is_empty():
+				continue
+			var door := TypedRead.num(TypedRead.dict(face, "window"), "width") * 0.5 * search.scale
+			check(half <= door + KERB_SLACK, "Lane %s opens its side %d no wider than the gate or door there: %.3f, %.3f" % [view.id, side, half, door])
+			seen["framed flanks"] += 1
 
 func check_passages(map: MapCatalogue, overlay: MapOverlay, id: String, site: Dictionary, seen: Dictionary, passed: Dictionary) -> void:
 	var lane := HouseKitCrown.street_widths(id).y > 0.0
@@ -526,8 +533,13 @@ func check_passages(map: MapCatalogue, overlay: MapOverlay, id: String, site: Di
 			if across == 0.0:
 				(passed["openings miss"] as Array).append(way if int(id) < int(far) else "%s-%s" % [far, id])
 			continue
+		var here := on_map(map, id, side, (site["entry_centres"] as Vector4)[side])
+		var there := on_map(map, far, back, (beyond["entry_centres"] as Vector4)[back]) if not beyond.is_empty() else INF
 		if not RoomAttach.unframed(map, id, side):
-			(passed["framed ways"] as Array).append("%s %.3f/%.3f" % [way, half, across])
+			if half > 0.0 and absf(half - across) < KERB_SLACK and absf(here - there) < KERB_SLACK:
+				seen["framed passages"] += 1
+			else:
+				(passed["framed ways"] as Array).append("%s %.3f/%.3f" % [way, half, across])
 			continue
 		if not lane and HouseKitCrown.street_widths(far).y <= 0.0 and KnownExits.closure_on(map, id, side)["kind"] == "none":
 			check(half < 0.0 and across <= 0.0, "Open rooms %s, with no wall between them, draw no fan on their line: %.3f, %.3f" % [way, half, across])
@@ -538,8 +550,6 @@ func check_passages(map: MapCatalogue, overlay: MapOverlay, id: String, site: Di
 			(passed["openings miss"] as Array).append(way if int(id) < int(far) else "%s-%s" % [far, id])
 			continue
 		check(absf(half - across) < KERB_SLACK, "Rooms %s wear their ground equally wide on both sides of their line: %.3f, %.3f" % [way, half, across])
-		var here := on_map(map, id, side, (site["entry_centres"] as Vector4)[side])
-		var there := on_map(map, far, back, (beyond["entry_centres"] as Vector4)[back]) if not beyond.is_empty() else INF
 		check(absf(here - there) < KERB_SLACK, "Rooms %s wear their ground at one place of their line: %.3f, %.3f" % [way, here, there])
 		seen["passages"] += 1
 		if (beyond["wall_runs"][back] as Vector4).y <= (beyond["wall_runs"][back] as Vector4).x and lane and HouseKitCrown.street_widths(far).y <= 0.0:
