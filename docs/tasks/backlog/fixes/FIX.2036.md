@@ -114,3 +114,7 @@ Bark covers of hollow trees and the leaf covers at 1191 and 11446 accepted from 
 - source: storage/tmp/hardening/review-2036.md
 - holders: indemma-reviewer (fresh agent)
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Note 2026-12-29
+
+29 Dec: main merged, branch fix/2036-seat-rework-1229 @ b55415eec7. Review HOLD. Waits on the user: the tall plank gate of the second way into the same building (104714 w, 118228 e) stands free before the barn's and the stable's own door; low field gate, none, or as it is. Then pictures, gate, review, and a planned bake.
