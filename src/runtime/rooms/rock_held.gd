@@ -11,6 +11,7 @@ const ICE: Shader = preload("res://src/runtime/world/shaders/ice_coat_held.gdsha
 const LAMP: Shader = preload("res://src/runtime/world/shaders/lamp_glow.gdshader")
 const STAND_IN: Shader = preload("res://src/runtime/world/shaders/stand_in_held.gdshader")
 const HELD_AT: StringName = &"held_at"
+const HELD_LOOSE: StringName = &"held_loose"
 const TWIN: StringName = &"held_twin"
 const IS_TWIN: StringName = &"held_twin_self"
 const LOOSE_STEP: float = 0.05
@@ -40,8 +41,10 @@ static func hold(holder: Node3D, room: MapRoomView) -> void:
 static func overlay(shape: GeometryInstance3D, over: ShaderMaterial) -> ShaderMaterial:
 	if not shape.has_meta(HELD_AT):
 		return over
-	var at: Vector4 = shape.get_meta(HELD_AT)
-	return _at(_twin(over), at)
+	var values: Dictionary = {HELD_AT: shape.get_meta(HELD_AT)}
+	if _loose(shape):
+		values[HELD_LOOSE] = true
+	return Palette.with_values(_twin(over), values)
 
 static func warm_drawn() -> Array[Dictionary]:
 	var fire: FireView = FireView.make("brazier", 1.0, 1.0)
@@ -65,11 +68,14 @@ static func _hold_under(node: Node, holder: Node3D, top: Vector3) -> void:
 
 static func _point_of(shape: GeometryInstance3D, holder: Node3D, top: Vector3) -> Vector3:
 	var from: Transform3D = NatureMeshes.relative_transform(shape, holder)
-	if shape is CPUParticles3D or shape is GPUParticles3D or shape is MultiMeshInstance3D:
+	if _loose(shape):
 		return (holder.basis * (top - from.origin)).snappedf(LOOSE_STEP)
 	if is_zero_approx(from.basis.determinant()):
 		return Vector3.ZERO
 	return (from.affine_inverse() * top).snappedf(MODEL_STEP)
+
+static func _loose(shape: GeometryInstance3D) -> bool:
+	return shape is CPUParticles3D or shape is GPUParticles3D or shape is MultiMeshInstance3D
 
 static func _hold(shape: GeometryInstance3D, at: Vector4) -> void:
 	var piece := shape as MeshInstance3D
