@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "68fad32a43fcc2370a5e5741baee11d6"
 requested_at: "2026-12-29T10:47:01Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "Compare the saved report-1627 camera with the complete baked room and inspect adjoining exits from both sides"}
+topic_plan: "docs/tasks/backlog/features/FEAT.844.md"
+fast_check: "dwarven_hall_smoke and overlay validation"
+deep_check: "ceilings_smoke and ceiling_halls_smoke with two-way route and prop clearance after bake"
 ---
 
 # MAPEDIT.1627 — very square opening
