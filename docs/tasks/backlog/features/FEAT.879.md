@@ -105,3 +105,7 @@ Yes, let Claude work on these with dwarven kit. Less diamonds, much bigger guard
 ## Note 2026-12-29
 
 The user, 29 December 2026: "Also this square tile set used everywhere is NOT correct. Moria walls are hewn, polished and porcessed stone - align as well" (ADR 0589). Applies to this fork: road floors, wall blocks and the hall's square flags.
+
+## Five guardian views and shared Moria guide
+
+Fork guardians/ruin preview feat/moria-fork-r5-1229 @ 997b43c743, five High views including 34347 east in storage/moria-fork-1228/shots/r6. 111 smoke checks pass. Preserve the 4m landing at +4.6. Hold map integration. Follow docs/plan/moria-art.md ledger 58a98f9ed04f and matched kit proof before changing stone. Remove floor seams, give charcoal breaks rough lighter facets, expose falling floor before darkness, seat weapons and refine cutaway/attachments. See storage/moria-fork-1228/r6/shots.md. Prior integration blockers stand.
