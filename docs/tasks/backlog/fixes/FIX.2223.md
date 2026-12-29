@@ -41,3 +41,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+Cured by FIX.2175 (1f62bf01ac), the client's fault and not the test's. The engine leaves one RefCounted with count 0 for every resource a worker task reads from disk; a house draft's worker read part files itself. The 60 have that signature: all plain RefCounted, count 0. Measured 29 Dec on the rented machine, exit_lines_smoke with the cure in: through run_all alone 0 at 1c8cc2bb31, 4baee52b47 and twice at c3dd84469f; started directly, six runs with 0. Before: 60 (runs 202138-2642926, 204355-2928541). The limit was not raised.
