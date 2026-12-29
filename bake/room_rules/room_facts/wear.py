@@ -267,9 +267,14 @@ def renewal(w, rid, source, family, kit, wall_look, people):
     if not alone[0] or "rock" in wall_family(alone[0]) or not joins_building(w, rid, alone[0]):
         return alone
     theirs, material = building_wear(w, rid)
-    if not theirs or finish_kit(theirs) or wall_family(theirs) == wall_family(alone[0]) or material_class(own_walls(w.resolve(rid))) not in ("", material):
+    if not theirs or finish_kit(theirs) or wall_family(theirs) == wall_family(alone[0]) or material_class(house_walls(w, rid)) not in ("", material):
         return alone
     return wall_kits.state_form(theirs, state_of(w, rid)), alone[1], alone[2]
+
+
+def house_walls(w, rid):
+    mates = sorted(w.layout.house(rid) or [], key=by_id)
+    return next((walls for walls in (own_walls(w.resolve(room)) for room in (rid, *mates)) if walls), "")
 
 
 def wall_family(kit):
