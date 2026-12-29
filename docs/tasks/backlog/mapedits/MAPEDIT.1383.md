@@ -144,3 +144,7 @@ Stays with Mapedits; claude/me-793-walls-0939a7 does not change 118095.
 ## 2026-12-27
 
 Released: waits on FIX.793, which House kit owns. No work of its own here.
+
+## Note 2026-12-29
+
+FIX.793 is closed. On main (nb12) the thick whitish walls at 118095 are gone: a log yard with one plank wall (v1383a, v1383b). A closer picture is ordered; then the user's word.
