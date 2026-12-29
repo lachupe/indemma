@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2b484-7cd8-7d62-942e-dcd483625d8a"
 verification: {"scenario": "The closed sides of the Great Library use living wood with screens and an unobstructed east opening."}
 topic_plan: "self"
 fast_check: "tests/test_lorien_flet_dressing.py"
 deep_check: "mallorn_city_smoke"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
+stage: "in-progress"
+branch: "fix/trees-lorien-29"
+worktree: "mume3d-trees-lorien-29"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-trees-lorien-29", "branch": "fix/trees-lorien-29", "started": "2026-12-29T13:57:12Z"}
 ---
 
 # FIX.2328 — Weave living mallorn wood into the Great Library's screened walls in Lórien
