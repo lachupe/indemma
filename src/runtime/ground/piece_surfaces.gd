@@ -10,7 +10,8 @@ static func clear_storey_cut(piece: MeshInstance3D) -> void:
 			piece.material_override = kept[0]
 		for index: int in range(mini(kept.size() - 1, piece.get_surface_override_material_count())):
 			if Palette.is_cut(piece.get_surface_override_material(index)):
-				piece.set_surface_override_material(index, kept[index + 1])
+				var solid: Material = kept[index + 1]
+				piece.set_surface_override_material(index, solid)
 		piece.remove_meta("storey_cut_materials")
 	if piece.has_meta("storey_cut_fade"):
 		piece.set_instance_shader_parameter(&"cut_y", STOREY_UNCUT)
