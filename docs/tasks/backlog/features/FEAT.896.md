@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A design with proof of which rooms stand as one building and how one fitted roof covers them; no grouping code lands without its proof table"}
+topic_plan: "self"
+fast_check: "python3 -m pytest tests/test_one_building_rule.py"
+deep_check: "bake of one place with shots, by the coordinator"
 ---
 
 # FEAT.896 — A house is one building: rooms of one house share walls and one fitted roof, ruins get a broken body instead of nothing
@@ -21,8 +24,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A design with proof says which generator covers a cluster of rooms with one fitted roof, what every censused building becomes under the proposed grouping rule, what named ruins get, and a build plan whose steps can each be baked alone.
+- No grouping code lands without its proof table, and none reverses ADR 0501 without the user's own word.
+- A roof never betrays an unknown hidden room; open-sky rooms inside a house stay open.
+- The four cities' rows are not changed by this ticket's first round.
 
 ## Validation
 
