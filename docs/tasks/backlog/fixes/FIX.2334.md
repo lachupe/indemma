@@ -11,13 +11,13 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/combat_smoke.gd"
 deep_check: "rented.sh gate --landing --add-test=combat_smoke.gd"
-stage: "in-progress"
-branch: "fix/combat-face-on-engage-1229"
-worktree: "mume3d-combat-face"
-stage_note: "Face player and opponent toward each other as soon as combat engagement starts"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-combat-face", "branch": "fix/combat-face-on-engage-1229", "started": "2026-12-29T14:57:56Z"}
-implementers: ["92f36bc5", "Guide update"]
 review: {"reviewer": "indemma-reviewer (2118575a)", "day": "2026-12-29", "sha": "180339e66ab7", "verdict": "land", "check": ["combat_smoke"], "source": "subagent 2118575a-aea3-4ff3-bc6c-331f499057e8", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["92f36bc5", "Guide update"]
+stage: "handed-over"
+branch: "fix/combat-face-on-engage-1229@180339e66ab7c55767e4c484d4afb7c0b8b4fb4f"
+worktree: "mume3d-combat-face"
+stage_note: "Combat facing on engagement implemented, reviewed (2118575a PASS), and landing-gated with combat_smoke"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-combat-face", "branch": "fix/combat-face-on-engage-1229@180339e66ab7c55767e4c484d4afb7c0b8b4fb4f", "started": "2026-12-29T15:16:17Z"}
 ---
 
 # FIX.2334 — Combat: face player and opponent toward each other as soon as engagement starts
