@@ -5,16 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "01a2ba4d-b192-75e2-bff2-b749acf4a276"
-implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
-stage: "in-progress"
-branch: "fix/shackles-2232"
-worktree: "mume3d-shackles-2232"
-assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-shackles-2232", "branch": "fix/shackles-2232", "started": "2026-12-29T08:54:07Z"}
+owner: "01a2c100-e535-7072-8621-61f15c1e2549"
 verification: {"test": "props_smoke checks 118890 chains and 784 lamp within existing shell wall clearances"}
 topic_plan: "self"
 fast_check: "props_smoke"
 deep_check: "hung_rock_smoke and hung_ways_smoke check drawn rock and way clearance"
+implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276", "01a2c100-e535-7072-8621-61f15c1e2549"]
+stage: "in-progress"
+branch: "fix/shackles-2232"
+worktree: "mume3d-shackles-2232"
+assignment: {"session": "01a2c100-e535-7072-8621-61f15c1e2549", "name": "01a2c100-e535-7072-8621-61f15c1e2549", "machine": "archalpha", "worktree": "mume3d-shackles-2232", "branch": "fix/shackles-2232", "started": "2026-12-29T08:54:58Z"}
 ---
 
 # FIX.2232 — The chains in the troll cave 118890 hang half a metre inside the rock
