@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "01a2ba4d-b192-75e2-bff2-b749acf4a276"
 request_id: "12ac9f36c064ad2f13d2ecad6a06c2da"
 requested_at: "2026-12-29T10:44:59Z"
 reporter: "86c4c606"
@@ -13,6 +13,11 @@ verification: {"visual": "Compare the saved report-1622 camera with the complete
 topic_plan: "docs/tasks/backlog/features/FEAT.844.md"
 fast_check: "dwarven_hall_smoke and overlay validation"
 deep_check: "ceilings_smoke and ceiling_halls_smoke with two-way route and prop clearance after bake"
+implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276"]
+stage: "in-progress"
+branch: "feat/dwarf-bm-reports-1229"
+worktree: "mume3d-dwarf-sites-1228"
+assignment: {"session": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "name": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "machine": "archalpha", "worktree": "mume3d-dwarf-sites-1228", "branch": "feat/dwarf-bm-reports-1229", "started": "2026-12-29T10:58:25Z"}
 ---
 
 # MAPEDIT.1622 — This is still the same cavern or cave kit!!!
