@@ -411,7 +411,7 @@ func bind(items: CharItemsScript) -> void:
 		refresh_if_open())
 	items.inventory_cut.connect(func() -> void: _carried_cut = true)
 	items.item_used_up.connect(func(named: String) -> void:
-		model.apply_event({"action": "eat", "item": named})
+		model.confirm({"action": "eat", "item": named})
 		refresh_if_open())
 	items.inventory_changed.connect(func(listed: Array) -> void:
 		_carried_cut = false
