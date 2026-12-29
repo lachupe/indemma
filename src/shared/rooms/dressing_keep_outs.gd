@@ -107,8 +107,8 @@ static func ladder_of(catalogue: MapCatalogue, flet: String) -> Rect2:
 		return Rect2()
 	if WayShape.has_down_opening(anchor):
 		return RoomSpots.hole_rect(anchor)
-	var at: Vector2 = WayShape.point(anchor)
-	return Rect2(at, Vector2.ZERO).grow(DECK_LANE)
+	var at: Vector3 = WayShape.point(anchor)
+	return Rect2(Vector2(at.x, at.z), Vector2.ZERO).grow(DECK_LANE)
 
 static func trunk_radius(height: float) -> float:
 	return height * TRUNK_SHARE + BARK_GAP
