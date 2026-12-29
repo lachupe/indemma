@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ec3837cf400431d60cd3f06144ac7ec9"
 requested_at: "2026-12-28T17:23:52Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "The frame rate and ping cards now show just the figures"}
+topic_plan: "self"
+fast_check: "top_strip_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1670 — this ping dialog is WAY too slopy. Just print more data. with minimal text.
