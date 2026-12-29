@@ -68,7 +68,7 @@ func configure(direction: Vector2) -> void:
 		Control.CURSOR_HSIZE if axes.x != 0 else Control.CURSOR_VSIZE
 
 func offer_auto(take_auto: Callable) -> void:
-	tooltip_text = "Drag to resize this window; double-click to let it resize itself"
+	tooltip_text = "Drag to resize, double-click for automatic size"
 	double_clicked.connect(take_auto)
 
 static func place_edges(handles: Array[DockGrip], rect: Rect2, bottom_up: bool, shown: bool) -> void:
