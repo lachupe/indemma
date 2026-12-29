@@ -11,11 +11,12 @@ verification: {"scenario": "A test helper run with GIT_DIR and GIT_WORK_TREE set
 topic_plan: "self"
 fast_check: "test_git_env"
 deep_check: "landing gate"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/2230-test-git-env-1229"
 worktree: "mume3d-h2230"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2230", "branch": "fix/2230-test-git-env-1229", "started": "2026-12-29T01:38:59Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "7c63b91bb997", "verdict": "land", "check": ["test_git_env.py"], "source": "storage/tmp/hardening/review-2230-2214.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2230 — Python tests run with GIT_DIR set write core.worktree into the shared git config and break every worktree
@@ -59,3 +60,13 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 Scope of acceptance 1, set by the session Hardening after the review of 29 Dec: covered is every start the repository's own runners and the manual use (python3 -m unittest tests.X, tests/py_tests.sh, the quick gate), the reported case among them. NOT covered: python3 tests/test_x.py and unittest discover -s tests, which never import the tests package; no runner uses them, and covering them would need a line in about 900 test files. Counted: 91 test files call git, 72 make a repository.
+
+## Independent review 2026-12-29 · 7c63b91bb997 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- day: 2026-12-29
+- sha: 7c63b91bb997
+- verdict: land
+- check: test_git_env.py
+- source: storage/tmp/hardening/review-2230-2214.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
