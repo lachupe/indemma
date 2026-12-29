@@ -12,23 +12,40 @@ verification: {}
 # FIX.2337 — Consent dialog: split into General info + Selections | Explanation, default Send/Tickets/Profile ON and auto-examine OFF
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-29):
+> "The consent dialog is still quite an ass. I it HUGE text wall.
+> Split in into 2 sections - selections and info to them, when you click on them.
+> Also pull agreement to share profile (on by default)
+> And agreement to push tickets (on by default)
+> General info
+> Selections | explanation"
+> "The rest is off to auto examine by default, but on to send"
+> "And yes, keep the All on, all of, selection buttons"
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome:
+- Replace the long scrolling text wall in `DataProgramDialog` (and the Guide's `help_the_map_grow` consent page via shared `DataProgramDialog.ConsentPane`) with a compact 2-section layout: General info at the top, and a side-by-side `Selections | Explanation` split below where clicking any selection or detail item displays its explanation on the right.
+- Keep all three action buttons (`Share nothing`, `Share everything`, `Share what I ticked`).
+- Default a first-time unasked player's checkboxes to `DataProgramDialog.default_shares()` (Send ON for all 5 discovery kinds, tickets ON, avatar/profile ON; auto-examine OFF for all collector kinds) while keeping `FindsShare.shares` off until the player explicitly confirms.
+- Update `tests/finds_share_smoke.gd` and `tests/guide_smoke.gd` to cover the new defaults and topic-click explanation switching.
+
+Depends on: none
+Constraints: Preserve existing `DataProgramDialog` and `GuidePageView` public properties (`ticks`, `table`, `contact`, `chosen()`, `nothing_button`, `everything_button`, `chosen_button`); no comments in code; no new `.gd` files requiring `.uid`.
+
+Fact and owner: `src/runtime/hud/data_program_dialog.gd`, `src/runtime/features/finds_share.gd`, `src/runtime/hud/guide/guide_page_view.gd`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Both `DataProgramDialog` and the Guide's consent page display General info above a `Selections | Explanation` two-column layout; clicking any selection or detail item updates the right-hand explanation pane.
+- First-time offer starts with Send (rooms, exits, items, creatures, objects), tickets, and avatar/profile ticked ON, and auto-examine ticked OFF.
+- Reopening after a saved choice displays the player's actual saved state.
+- All three buttons (`Share nothing`, `Share everything`, `Share what I ticked`) remain present and functional.
+- `tests/finds_share_smoke.gd`, `tests/guide_smoke.gd`, and `rented.sh gate --landing --add-test=finds_share_smoke.gd --add-test=guide_smoke.gd` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/finds_share_smoke.gd`
+- `tests/guide_smoke.gd`
+- `rented.sh gate fix/consent-dialog-split-1229 --landing --add-test=finds_share_smoke.gd --add-test=guide_smoke.gd`
 
 ## Decisions and evidence
 
