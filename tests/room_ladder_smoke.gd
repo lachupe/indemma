@@ -65,9 +65,12 @@ func check_lay_order(window: MapWindow, spot: Vector2i, behind: bool) -> void:
 		before[id] = true
 	var said: String = "in the background's turn" if behind else "in the step"
 	window.refresh(body)
-	while window.ladder._build_piece(false):
-		pass
 	var limit: int = Time.get_ticks_msec() + 30000
+	while (window.ladder.rooms_building() > 0 or not window.pending.is_empty()) and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 100000)
+	for id: String in window.desired:
+		if id != body and laid_rung(window, id) >= RoomRung.SHELL:
+			before[id] = true
 	while window.plans.ready.size() < window.plans.waiting.size() and Time.get_ticks_msec() < limit:
 		OS.delay_msec(1)
 		window.plans.poll()
