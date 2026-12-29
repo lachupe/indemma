@@ -368,6 +368,36 @@ class Plan(unittest.TestCase):
         self.assertNotIn('walls', below('Dark Basement').get('k:1', {}).get('materials', {}))
         self.assertEqual(below('Lower Hall')['k:1']['materials']['walls'], 'earth')
 
+    def test_no_walls_or_floor_through_an_underground_passage(self):
+        def linked(i, **ways):
+            return dict(room(**ways.pop('as_')), exs={d: [t] for d, t in ways.items()}, xf={d: set() for d in ways})
+        mm = {1: linked(1, as_={'name': 'Barn'}, s=2),
+              2: linked(2, as_={'name': 'Store'}, n=1, d=3),
+              3: linked(3, as_={'name': 'Passage', 'terrain': 'TUNNEL'}, u=2, w=4),
+              4: linked(4, as_={'name': 'Stairs'}, e=3, u=5),
+              5: linked(5, as_={'name': 'Hut'}, d=4)}
+        silent = reading(ground=('x', 'guess'))
+        hut = reading([('built', 'walls_inside', 'dressed stone', 'stated', 'walls of dressed stone'),
+                       ('built', 'floor_material', 'flagstones', 'stated', 'a floor of flagstones')], ground=('x', 'guess'))
+        rooms, _ = self.run_plan(mm, {1: silent, 2: silent, 3: silent, 4: silent, 5: hut})
+        for i in (1, 2):
+            materials = rooms.get('k:%d' % i, {}).get('materials', {})
+            self.assertNotIn('walls', materials)
+            self.assertNotIn('floor', materials)
+        self.assertEqual(rooms['k:4']['materials']['walls'], 'dressed_stone')
+        rooms, _ = self.run_plan(mm, {1: hut, 2: silent, 3: silent, 4: silent, 5: silent})
+        self.assertEqual(rooms['k:2']['materials']['walls'], 'dressed_stone')
+        for i in (4, 5):
+            self.assertNotIn('walls', rooms.get('k:%d' % i, {}).get('materials', {}))
+
+    def test_a_cellar_of_the_house_takes_the_house_walls(self):
+        house = dict(room(name='Farmhouse'), exs={'d': [2]}, xf={'d': set()})
+        cellar = dict(room(name='Cellar'), exs={'u': [1]}, xf={'u': set()})
+        rooms, _ = self.run_plan({1: house, 2: cellar}, {
+            1: reading([('built', 'walls_inside', 'brick', 'stated', 'brick walls')], ground=('x', 'guess')),
+            2: reading(ground=('x', 'guess'))})
+        self.assertEqual(rooms['k:2']['materials']['walls'], 'brick')
+
     def test_building_floor_fill(self):
         stated = [('built', 'floor_material', 'planks', 'stated', 'a floor of planks')]
         mm = {1: room([2, 3], name='The Front Room'), 2: room([1, 4, 5]), 3: room([1]),

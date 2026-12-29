@@ -14,7 +14,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.room_rules.side_records import kit_house
-from tools.house_lab import bree_crowns, plan, rough, rough_houses, ruins
+from tools.house_lab import bree_crowns, burnt, elven_fitted, plan, rough, rough_houses, ruins
 from tools.house_lab import parts as P
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
@@ -96,8 +96,14 @@ def lookouts(upper: tuple) -> tuple[Opening, ...]:
                  for r in upper for side in OUTWARD)
 
 
+def kind_of(design: kit_house.Design) -> dict:
+    """The design's type, with what that type says of its wall over it."""
+    kind = kit_house.kinds()["types"][design.kind]
+    return kind | kind.get(design.wall, {})
+
+
 def fixture_of(design: kit_house.Design) -> plan.Fixture:
-    kind, dress = kit_house.kinds()["types"][design.kind], kit_house.kinds()["walls"][design.wall]
+    kind, dress = kind_of(design), kit_house.kinds()["walls"][design.wall]
     wide, deep = design.spread()
     body = tuple(q(str(v)) for v in (sorted(kind["body"], reverse=wide > deep) if wide != deep else kind["body"]))
     rooms = body_rooms(design, body)
@@ -110,9 +116,13 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
     covering, pitch, ends = kind["roof"] or ("shingle", 46.0, "gable")
     along = size[0] if ridge == "x" else size[1]
     chimney = (along - q("2.2"), size[1 if ridge == "x" else 0] / 2 - q("1.6"))
+    bays = openings(design, kind, rooms)
+    only = dress.get("elven", {}).get("window_side")
+    if only:
+        bays = tuple(bay for bay in bays if bay.kind != "window" or bay.side == only)
     return plan.Fixture(
         design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared,
-        (*openings(design, kind, rooms), *lookouts(tuple(r for r in upper if r.key not in blind))), size, ridge,
+        (*bays, *lookouts(tuple(r for r in upper if r.key not in blind))), size, ridge,
         chimney=(chimney if ridge == "x" else chimney[::-1]) if kind["chimney"] else None,
         family=P.COUNTRY_FAMILY, roof_ends=ends, look=Look(pitch=pitch, covering=covering),
         face=Face(pattern="" if dress["infill"] == "stone" else kind["pattern"], infill=dress["infill"], paint=dress["paint"],
@@ -211,6 +221,8 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
         wall = design.wall if design.wall in ("sod", "plank") else "daub"
         return rough_houses.ramshackle(design.name, body, wall, rough.SOD if wall == "sod" else colour, infill,
                                        {"sod": "sod", "plank": "boards"}.get(wall, "thatch"), kind["chimney"])
+    if form == "ruin" and design.wall == "plank":
+        return burnt.house(design.name, body)
     if form == "ruin":
         return ruins.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed", design.state == COTTAGE)
     if form == "hall":
@@ -227,7 +239,7 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
 
 def built(name: str) -> dict:
     design = kit_house.Design.read(name)
-    kind = kit_house.kinds()["types"][design.kind]
+    kind = kind_of(design)
     fixture = fixture_of(design)
     middle = tuple(float(v) / 2 for v in fixture.size)
     doc = plan.build(fixture, 0)
@@ -236,6 +248,9 @@ def built(name: str) -> dict:
     doc["placements"] = [dict(p, part=p["part"].replace("_country", "")) for p in doc["placements"]]
     leaves = leaf_rows(doc, middle, "ruined" if design.state == COTTAGE else "")
     rows = hand_built(design, kind, fixture, middle, leaves) or framed(design, doc, fixture, middle, leaves)
+    elven = kit_house.kinds()["walls"][design.wall].get("elven")
+    if elven:
+        rows = elven_fitted.dress(name, fixture.size, elven, rows)
     leaves = [leaf for leaf in leaves if (leaf_cell(leaf), leaf["face"]) not in design.gaps]
     solid = [row for row in rows + leaves if row["shape"] != "anchor"]
     held = [at for row in solid if row["part"] not in OVERHANG for at in corners_of(row)]
@@ -244,6 +259,11 @@ def built(name: str) -> dict:
     yard = (kit_house.kinds()["yard"], 0.0, kit_house.kinds()["yard"])
     low = [round(min(at[k] for at in held) - yard[k], 3) if yard[k] else 0.0 for k in range(3)]
     size = [round((max(at[k] for at in held) if yard[k] else crest) + yard[k] - low[k], 3) for k in range(3)]
+    if "plot" in kind:
+        for axis, side in zip((0, 2), kind["plot"], strict=True):
+            if low[axis] + yard[axis] < -side / 2 or low[axis] + size[axis] - yard[axis] > side / 2:
+                raise ValueError(f"{name}: its walls do not fit its plot")
+            low[axis], size[axis] = -side / 2, side
     openings_by = {}
     for leaf in leaf_rows(doc, middle):
         found = openings_by.setdefault(leaf["face"], {"leaves": [], "opening": {"width": leaf["size"][0], "height": leaf["size"][1], "depth": leaf["size"][2], "sill": 0.0, "shape": "square"}})

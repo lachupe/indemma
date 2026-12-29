@@ -34,6 +34,23 @@ class NorthInTwoParts extends SidePieces:
 	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
 		return WAY if id == "home" and side == 1 else ""
 
+class SplitSide extends SidePieces:
+	var side: int
+	var keys: PackedStringArray
+
+	func _init(of_side: int, split: float) -> void:
+		side = of_side
+		keys = ["hall:%s|near:%s" % [Grid.SIDES[side], Grid.SIDES[(side + 2) % 4]], "rest:%s/hall#0" % Grid.SIDES[side]]
+		loaded = true
+		edges = keys
+		edge_index = {keys[0]: 0, keys[1]: 1}
+		closed = PackedByteArray([1, 1])
+		rests = {keys[0]: [4.0, split], keys[1]: [split, 6.0]}
+		_walls = PackedInt32Array([-1, -1])
+
+	func key_of(_ways: BakedEdges, id: String, of_side: int) -> String:
+		return keys[0] if id == "hall" and of_side == side else ""
+
 class PostedSides extends RoomBuild:
 	const RUN: Array = [{"kind": "wall", "from": -8.0, "to": 8.0}]
 
@@ -132,6 +149,7 @@ func run() -> void:
 	border_corner_rule()
 	planned_face_rule()
 	glazed_bays()
+	window_over_split_side()
 	sentry_box()
 	house_skirt_rule()
 	causeway_rule()
@@ -330,6 +348,7 @@ func glazed_bays() -> void:
 	check_eq(TypedRead.arr(BuildingIndex.ground_windows(wide, [0,0]), side).size(), 1, "A larger plan keeps the window on its own wall")
 	check(BuildingIndex.ground_windows(wide.merged({"size":[1,1]}, true), [0,0]).is_empty(), "The plan's size says where its walls stand")
 	rooms_of_two_sizes(item)
+	window_over_two_edges()
 	var spans := [{"kind":"wall","from":-8.0,"to":8.0}]
 	var gate := [{"kind":"wall","from":-8.0,"to":-0.8}, {"kind":"gate","from":-0.8,"to":8.0}]
 	var floor_y := 2.3
@@ -361,6 +380,72 @@ func glazed_bays() -> void:
 		check(glazed and channels.has(Vector2(-1,0)) and channels.has(Vector2.ZERO), "Glass, timber and lining share one mesh")
 	check_eq(panes.size(), 6, "All six panes survive across a panel joint")
 	check_eq(count, 2, "Both halves of a window straddling a panel joint are drawn")
+
+func window_over_two_edges() -> void:
+	var near := [{"kind":"wall","from":-8.0,"to":8.0}]
+	var far := [{"kind":"wall","from":-2.0,"to":2.0}]
+	var reach := near + SideKitDraw.shifted_spans(far, 10.0)
+	var windows := [Rect2(7.2, 1.17, 1.56, 1.86)]
+	var seats: Array[Vector3] = [Vector3(2.3, 4.6, Grid.SIDES.find("south"))]
+	var bases: Array[AABB] = []
+	var halves := 0
+	for spans: Array in [near, SideKitDraw.shifted_spans(far, 10.0)]:
+		for pose: Transform3D in SideKitDraw.panel_runs(spans, seats, Vector3.ZERO, 2.3, bases, false):
+			check(not SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, spans).has_area(), "One edge alone does not carry a window across the join")
+			if SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, reach).has_area():
+				halves += 1
+	check_eq(halves, 2, "Two joined edges carry the window between them, each its own part")
+	var apart := near + SideKitDraw.shifted_spans(far, 10.5)
+	for pose: Transform3D in SideKitDraw.panel_runs(near, seats, Vector3.ZERO, 2.3, bases, false):
+		check(not SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, apart).has_area(), "A gap between two edges carries no window")
+
+func window_over_split_side() -> void:
+	var split := 4.75
+	for side: int in Grid.SIDES.size():
+		var pieces := SplitSide.new(side, split)
+		var town := MapCatalogue.new()
+		for id: String in ["hall", "near"]:
+			town.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [5 if id == "hall" else 0, 5, 0],
+				"fields": {"terrain": ["INDOORS" if id == "hall" else "CITY"]}, "exits": {}})
+		BakedFixture.room_rows(town, {"hall": {"sky": BakedRooms.ROOFED}, "near": {"sky": BakedRooms.OPEN}})
+		town.layout.take_grounds({"hall": {"f": 0.0}, "near": {"f": 0.0}})
+		town.layout.rects.sizes["hall"] = Vector2(2.0, 2.0)
+		town.layout.rects.centres["hall"] = Vector2(5.0, 5.0)
+		var ways := BakedEdges.new()
+		ways.bake_pieces = pieces
+		town.set_meta(BakedEdges.HELD, ways)
+		town.set_meta(&"way_records", WayRecords.new())
+		var rect := town.layout.rect_of("hall")
+		var span := RectIndex.side_span(rect, side)
+		var join := RectIndex.stretch_middle(rect, side, Vector2(split, split))
+		var offset := (join - RectIndex.stretch_middle(rect, side, span)).dot(Vector3.UP.cross(RectIndex.side_normal(side)))
+		var windows := {side: [Rect2(offset - 0.78, 1.17, 1.56, 1.86)]}
+		var courses := {}
+		var groups := {}
+		for key: String in pieces.keys:
+			var stretch := pieces.stretch_of(town.layout, key, "hall")
+			var half := (stretch.y - stretch.x) * Grid.SIZE * 0.5
+			courses[key] = {"spans": [{"kind": "wall", "from": -half, "to": half}], "way": {}}
+			groups[key] = {}
+		town.derived_set(BuildingIndex.PLANS, &"current", {"owners": {"hall": "hall"}, "sockets": {"hall": Vector2(0.0, 4.15)},
+			"finishes": {"hall": {"material": "plaster", "lining": "plaster", "colour": "4e8a4e", "offset": [0.0, 0.0], "windows": windows}}, "courses": courses})
+		var tile := Node3D.new()
+		SideKitDraw.new().build(pieces, tile, {"groups": groups, "lines": {}, "locals": {}, "tile": Vector4i(0, 0, 1, 1)}, town)
+		check_eq(tile.get_child_count(), 2, "Both parts of the %s side have their wall" % Grid.SIDES[side])
+		for holder: Node in tile.get_children():
+			check_eq(glazed_panels(holder), 1, "The %s side's window across the join is drawn on %s" % [Grid.SIDES[side], holder.name])
+		tile.free()
+
+func glazed_panels(holder: Node) -> int:
+	var glazed := 0
+	for layer: Node in holder.get_children():
+		if not layer is MultiMeshInstance3D or not layer.has_meta("house_panels"):
+			continue
+		var multi := (layer as MultiMeshInstance3D).multimesh
+		var channels: PackedVector2Array = GpuReadback.arrays(multi.mesh, 0)[Mesh.ARRAY_TEX_UV2]
+		if Array(channels).any(func(channel: Vector2) -> bool: return channel.x < -1.5):
+			glazed += multi.instance_count
+	return glazed
 
 func rooms_of_two_sizes(glass: Dictionary) -> void:
 	var plan := {"rooms": ["nook", "den", "hall"], "size": [0.5, 0.5], "offsets": [[0, 0], [0, -1], [1, -0.5]], "spans": [[1, 1], [1, 1], [1, 2]],

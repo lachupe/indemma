@@ -236,6 +236,15 @@ static func is_home(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) 
 static func hobbit_house(catalogue: MapCatalogue, overlay: MapOverlay, icon: String, rooms: Array) -> bool:
 	return icon in ["house", "hut"] and (is_smial(catalogue, overlay, rooms) or is_home(catalogue, overlay, rooms))
 
+const HOUSE_PLANS: Array[String] = ["res://data/house_kit/plain/", "res://data/house_kit/hobbit/"]
+
+static func is_house_plan(path: String) -> bool:
+	return HOUSE_PLANS.any(func(folder: String) -> bool: return path.begins_with(folder))
+
+static func named_a_built_house(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> bool:
+	return rooms.any(func(id: Variant) -> bool:
+		return catalogue.room_table.has(str(id)) and is_house_plan(str(overlay.resolve(catalogue, str(id)).get("house_model", ""))))
+
 static func is_smial(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> bool:
 	if catalogue == null or overlay == null or rooms.is_empty():
 		return false
@@ -247,7 +256,7 @@ static func is_smial(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array)
 			text += " " + MapPresentation.room_text(catalogue, str(id))
 	if WordLists.rx("smial.HOLE_WORDS").search(text) != null:
 		return true
-	if WordLists.rx("smial.HOUSE_WORDS").search(text) != null:
+	if WordLists.rx("smial.HOUSE_WORDS").search(text) != null or named_a_built_house(catalogue, overlay, rooms):
 		return false
 	return rooms.size() <= SMALL_HOUSE
 

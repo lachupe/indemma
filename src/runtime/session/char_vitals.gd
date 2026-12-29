@@ -3,6 +3,7 @@ extends Node
 
 signal vitals_changed
 signal status_changed
+signal character_switched
 
 const POOLS: PackedStringArray = ["hp", "mana", "mp"]
 const SCORE_FIGURES: PackedStringArray = ["hp", "maxhp", "mana", "maxmana", "mp", "maxmp"]
@@ -142,6 +143,7 @@ func name_heard(name: String) -> void:
 		return
 	if _named and not character.is_empty() and name.to_lower() != character.to_lower():
 		drop_character()
+		character_switched.emit()
 		vitals_changed.emit()
 	_named = true
 

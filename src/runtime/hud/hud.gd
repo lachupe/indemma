@@ -678,7 +678,7 @@ func _process(delta: float) -> void:
 	FrameBudget.end()
 
 func process_frame_work(delta: float) -> void:
-	status_corner.stat.process_frame_work(delta)
+	status_corner.process_frame_work(delta)
 	notice_left = maxf(notice_left - delta, 0.0)
 	refresh_console()
 	step_room(delta)
@@ -866,7 +866,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	fight_keys().bind(bindings, target, stats.badges, skill_buttons, spell_buttons, targets, session_gate, extra_buttons)
 	orders.bind(targets, send, session_gate, group_state, group)
 	orders.bind_keys(bindings)
-	doors.bind(send, session_gate)
+	doors.bind(send, session_gate, null, quick)
 	doors.chars = targets.chars if targets != null else null
 	variables.bind(targets, doors, session_gate)
 	smart.bind(self, targets, send, session_gate, group_state)
@@ -1169,7 +1169,7 @@ func place_text_overlays(log_right: float, corner_left: float, bars_top: float, 
 		var ban_min: Vector2 = unread_banner.get_combined_minimum_size()
 		var ban_w: float = minf(ban_min.x, max_w)
 		var ban_x: float = clampf(screen.x * 0.5 - ban_w * 0.5, awareness_right + MARGIN, maxf(awareness_right + MARGIN, right_cap - ban_w))
-		unread_banner.position = Vector2(roundf(ban_x), roundf(below_line(top_bar_end)))
+		unread_banner.position = Vector2(roundf(ban_x), roundf(maxf(below_line(top_bar_end), window_top())))
 		unread_banner.size = Vector2(roundf(ban_w), roundf(ban_min.y))
 
 func place_transcript(screen_rect: Rect2, left: float, right: float, top: float, bottom: float) -> void:

@@ -74,6 +74,15 @@ class SideWay(unittest.TestCase):
         fact = south(FLUME, CUT_OFF, hand=CUT_OFF)
         self.assertEqual((fact["source"], fact["way"]), ("hand", "down"))
 
+    def test_a_sentence_that_ends_on_every_side_but_this_one_says_nothing_of_it(self):
+        words = "The land descends sharply in all directions but south."
+        self.assertIsNone(sf.way_of(words, "", None, None, "south"))
+        self.assertEqual(sf.way_of(words, "", None, None, "east"), "down")
+
+    def test_a_sentence_that_goes_on_about_the_side_it_excepts_is_read(self):
+        words = "There is easy access in all directions but the south, where the valley wall is too dangerous."
+        self.assertEqual(sf.way_of(words, "", None, None, "south"), "up")
+
     def test_a_reading_of_an_older_text_says_nothing(self):
         self.assertEqual(south(FLUME, CUT_OFF, [row("up")], read_of="before")["way"], "down")
 
