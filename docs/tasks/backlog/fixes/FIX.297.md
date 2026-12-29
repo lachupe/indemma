@@ -83,3 +83,7 @@ Verdict c (failed verification, still open): Rule landed (1a66d7370, FIX.292: 76
 ## Look 2026-12-25
 
 Not decided by the pictures of the 10:15 bake: see storage/topics/bugfixing-1224b/look-findings.md for what is still to be looked at.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: stepped notch and white blocks at 7658, not rechecked. A fault seen again becomes a new ticket.
