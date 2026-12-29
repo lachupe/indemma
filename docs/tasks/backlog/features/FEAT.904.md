@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-29
+
+The user, 2026-12-29: "Pick up the smallest cases cases - simple houses, single places where the walls show up. Assign 5 workers to work on all of them." Five branches feat/small-{lowwalls,homes,farms,hobbit,walls}-1229 from edaa4de377; lists, brief and notes in storage/topics/small-houses-1229. Recount on the wide1229b world: 0 old wall sides, 177 low wall sides in 11 places; 152 simple buildings of one to four rooms without a house of our kit. Not in the lists: player homes drawn as legend homes, the old mine, natural trees, places the census calls hidden or without a building (about 150, next round).
