@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause as far as proven, and the check
+
+Seen: rented pictures of fix/havens-roofs-1229 (slab-south 1683 west, slab-east 1635 north, street-1634): a plain cream box with blocky dark dots on top and side. Drawn by: kit havens_wall, edge side low 1.6 town -> side_kits.parapet() lays one box kit:house_parts/grey_havens/bay-plain:box (role kit_plain) -> SideKitDraw.plain_box(). 25 sides of the map have this havens box (data/world side_pieces.bin of the landing checkout, 29 Dec 05:34). main (7faf72b0cd) has the same code. Proven from the files: one box per side, no second side piece in the same place on 1683 west or 1635 north; the one UV the box reads is plain plaster in bay-plain_stone.jpg and flat in bay-plain_relief.jpg. So not two pieces, not a missing texture, not a wrong material row. Not proven (no Godot): every vertex of the box has the same UV, while the palette shader takes mapped_normal() and rock_relief_uv() from UV screen derivatives, which are then rounding noise. FIX.1917 (fix/bugfixing-nobake-1229e@72fa9de07a, commit 24358a58e6) removes plain_box() and cuts the box from the kit's own module, with real UVs. Do not fix twice: after it lands, render slab-south (1683:orbit:0:1.1:14) and slab-east (1635:orbit:0:1.1:14) at noon, clear. Clean: close this. Still speckled: render once with use_normal_map off and once with relief 0 on that material to tell which read it is.
