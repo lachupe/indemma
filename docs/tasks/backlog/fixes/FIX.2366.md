@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 requests: ["MAPEDIT.1578"]
 verification: {"visual": "With the stair found, 5400 looking west shows the ramp and steps down to the door and no grass; unfound the floor is whole"}
 topic_plan: "self"
 fast_check: "tests/cave_open_floor_smoke.gd"
 deep_check: "pictures of 5400 and 109557 unfound and found"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "fix/2366-grass-in-cut-1230"
+worktree: "mume3d-last-mapedits-1229"
+stage_note: "starts when the worker on FIX.2333 is done"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "fix/2366-grass-in-cut-1230", "started": "2026-12-29T23:46:19Z"}
 ---
 
 # FIX.2366 — Grass shows through the open stair cut in 5400's floor once 5424's stair is found
