@@ -13,10 +13,10 @@ deep_check: "Inspect visible furnishings against room texts and new street plate
 review: {"reviewer": "Codex propsreview and propssecond", "model": "Codex", "day": "2026-12-28", "sha": "597971b91d9a", "verdict": "land", "check": ["test_harlond_landmarks.py"], "remaining": "Check new furnishings and stairs in rooms after shared bake.", "source": "storage/readings/havensprops/review.md and second.md, independent static reviews", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
 implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"]
 stage: "handed-over"
-branch: "feat/havens-props-1228"
-worktree: "mume3d-havens-props-1228"
-stage_note: "feat/havens-props-1228 @ c9ce127f00 passed landing gate in 291s, 3 Godot and 36 Python modules. Handed to Bake 551ee6482abf for shared bake. In-room views pending."
-assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "machine": "archalpha", "worktree": "mume3d-havens-props-1228", "branch": "feat/havens-props-1228", "started": "2026-12-28T09:57:20Z"}
+branch: "feat/havens-replacement-review-1229"
+worktree: "mume3d-havens-replacement-1229"
+stage_note: "64 Grey Havens placements reviewed, store props 74bbe37e. Awaiting gate and bake, then 12 street views."
+assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "machine": "archalpha", "worktree": "mume3d-havens-replacement-1229", "branch": "feat/havens-replacement-review-1229", "started": "2026-12-29T20:11:36Z"}
 ---
 
 # FEAT.851 — Furnish special buildings and trades in Harlond and Forlond
