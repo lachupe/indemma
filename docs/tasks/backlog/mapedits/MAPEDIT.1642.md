@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 verification: {"visual": "Compare the wall faces below the battlements with the walk above and check each crowded room from its entrances"}
 topic_plan: "self"
 fast_check: "test_specs_apply.py and test_hand_exits_meet.py"
 deep_check: "Verify wall alignment in plan and full-room views, walk gates and stairs after bake"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "mapedit/1642-last-bridge-1229"
+worktree: "mume3d-last-mapedits-1229"
+stage_note: "review of the layout on the world of tonight's bake, then a before/after table for the user before anything moves"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/1642-last-bridge-1229", "started": "2026-12-29T21:36:42Z"}
 ---
 
 # MAPEDIT.1642 — Last Bridge Fortress — realign walls with battlements and give crowded rooms space
