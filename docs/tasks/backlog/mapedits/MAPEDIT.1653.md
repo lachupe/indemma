@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "74d79b8cf3fb348354af0f8bedc2f327"
 requested_at: "2026-12-29T15:36:14Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "A quick button whose number key you bound yourself now says so in its hint"}
+topic_plan: "self"
+fast_check: "quick_buttons_smoke"
+deep_check: "none"
 ---
 
 # MAPEDIT.1653 — first quick action has no hotkey?
