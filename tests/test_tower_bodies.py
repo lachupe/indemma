@@ -2,6 +2,7 @@
 # guards: tools/house_lab/tower_bodies.py data/house_kit/tower_bodies.json
 import json
 import unittest
+from unittest.mock import patch
 
 from tools.house_lab import tower_bodies as towers
 
@@ -129,8 +130,8 @@ class TowerRule(unittest.TestCase):
         self.assertNotIn("tower_roof", parts(made))
 
     def test_a_top_the_words_open_to_the_sky_gets_no_room_ceiling(self):
-        def open_over(text, roof=""):
-            at = laid(room(2, "Atop the Tower", 1, roofed=True, text=text, roof=roof))
+        def open_over(text, roof="", opened=True):
+            at = laid(room(2, "Atop the Tower", 1, roofed=True, text=text, roof=roof, opened=opened))
             return towers.unceiled(towers.plans(at)[0], at)
 
         self.assertEqual(open_over("You are standing on the roof."), ["2"])
@@ -140,6 +141,65 @@ class TowerRule(unittest.TestCase):
         for roof in ("half", "holed"):
             self.assertEqual(open_over("Parts of the roof have fallen in.", roof), [], roof)
         self.assertEqual(open_over("Parts of the roof have fallen in.", "whole"), ["2"])
+        self.assertEqual(open_over("You are standing on the roof.", opened=False), [])
+        self.assertEqual(open_over("The battlements hide the roof in deep darkness."), [])
+
+    def test_a_hide_room_has_no_body_until_the_canopy_stays_over_one(self):
+        at = laid(room(2, "A Guard Tower", 1, roofed=True, hide=True))
+        with patch.object(towers, "canopy_kept", return_value=False):
+            self.assertNotIn("2", towers.plans(at)[0])
+        with patch.object(towers, "canopy_kept", return_value=True):
+            self.assertIn("2", towers.plans(at)[0])
+
+    @patch.object(towers, "canopy_kept", lambda: True)
+    def test_a_hide_roof_stays_the_only_roof(self):
+        for fields in ({"hide": True}, {"text": "A leather canopy shades the floor."}):
+            made = towers.plans(laid(room(2, "A Guard Tower", 1, roofed=True, **fields)))[0]["2"]
+            self.assertIn("tower_wall", parts(made))
+            self.assertFalse(set(parts(made)) & {"tower_roof", "tower_parapet", "tower_merlon", "tower_corbel"}, fields)
+
+    def test_an_open_yard_gets_no_walls(self):
+        yard = room(1, "A Palisade Yard", 0, roofed=True)
+        yard = towers.replace(yard, yard=towers.open_yard(yard, "dirt"))
+        self.assertTrue(yard.yard)
+        made = towers.plans(laid(yard, room(2, "A Watch Tower", 1, roofed=True)))[0]
+        self.assertNotIn("1", made["2"]["rooms"])
+        self.assertIn("tower_post", parts(made["2"]))
+        self.assertNotIn("tower_wall", parts(made["2"]))
+
+    def test_timber_has_merlons_and_slits_only_when_the_words_say_so(self):
+        def built(text, kit):
+            return set(parts(towers.plans(laid(room(2, "A Watch Tower", 1, roofed=True, kit=kit, text=text)))[0]["2"]))
+
+        trim = {"tower_merlon", "tower_corbel", "tower_slit"}
+        self.assertFalse(built("Small cracks litter the boards.", "orc_watch") & trim)
+        self.assertEqual(built("Arrow slits look out below the battlements.", "orc_watch") & trim, {"tower_merlon", "tower_slit"})
+        self.assertEqual(built("Cold air.", "orc_stone") & trim, trim)
+
+    def test_the_rooms_own_kit_comes_before_the_kit_below(self):
+        def material(below, above):
+            at = laid(room(1, "A Tower Room", 0, roofed=True, kit=below), room(2, "A Tower Room", 1, roofed=True, kit=above))
+            return {row["material"] for row in towers.plans(at)[0]["1"]["placements"]}
+
+        self.assertEqual(towers.stuff_of([room(1, "A", 0, kit="orc_stone")], [room(2, "B", 1, kit="orc_watch")])[0], "timber")
+        self.assertEqual(towers.stuff_of([room(1, "A", 0, kit="orc_stone")], [room(2, "B", 1, kit="unlisted")])[0], "rock")
+        self.assertEqual(material("orc_watch", "orc_stone") - {"paint"}, {"timber"})
+        self.assertEqual(material("orc_stone", "orc_watch") - {"paint"}, {"rock"})
+
+    def test_a_room_under_a_roof_plan_gets_no_second_body(self):
+        made = towers.plans(laid(room(2, "A Guard Tower", 1, roofed=True, crowned=True)))[0]
+        self.assertFalse(made.get("2", {}).get("placements"))
+
+    def test_the_trim_stops_short_of_a_wall_face(self):
+        made = towers.plans(laid(room(2, "A Tower Room", 1, roofed=True)))[0]["2"]
+        walls = [towers.extent(row) for row in made["placements"] if row["part"] == "tower_wall"]
+        for row in made["placements"]:
+            if row["part"] not in towers.TRIM:
+                continue
+            box = towers.extent(row)
+            for axis in (0, 2):
+                for end in (0, 1):
+                    self.assertFalse([w for w in walls if abs(w[axis][end] - box[axis][end]) < 0.002 and towers.meets(box, w, axis)], row["key"])
 
     def test_a_tower_on_poles_gets_posts_and_no_walls(self):
         made = towers.plans(laid(room(2, "A Guard Tower", 1, roofed=True, text="It rests on four wooden poles.")))[0]["2"]
@@ -180,6 +240,31 @@ class TowerTable(unittest.TestCase):
             self.assertLessEqual(towers.triangles(rows), 6000, anchor)
             for row in rows:
                 self.assertEqual((row["shape"], row["part"].startswith("tower_"), min(row["size"]) > 0.0), ("box", True, True), anchor)
+
+    def test_no_two_boxes_of_one_body_share_a_face_that_shows(self):
+        def shows(boxes, a, b, axis, end):
+            others = [i for i in range(3) if i != axis]
+            spans = [(max(a[i][0], b[i][0]), min(a[i][1], b[i][1])) for i in others]
+            if any(high - low <= 0.002 for low, high in spans):
+                return False
+            for u in (0.02, 0.5, 0.98):
+                for v in (0.02, 0.5, 0.98):
+                    point = [a[axis][end] + (0.005 if end else -0.005)] * 3
+                    for i, (low, high), share in zip(others, spans, (u, v), strict=True):
+                        point[i] = low + (high - low) * share
+                    if not any(all(box[i][0] <= point[i] <= box[i][1] for i in range(3)) for box in boxes):
+                        return True
+            return False
+
+        for anchor, entry in self.table.items():
+            for key in ("placements", "annex"):
+                boxes = [towers.extent(row) for row in entry.get(key, [])]
+                for n, a in enumerate(boxes):
+                    for b in boxes[n + 1:]:
+                        for axis in range(3):
+                            for end in (0, 1):
+                                if abs(a[axis][end] - b[axis][end]) < 0.002:
+                                    self.assertFalse(shows(boxes, a, b, axis, end), (anchor, "xyz"[axis], a, b))
 
     def test_a_body_carries_room_numbers_and_boxes_and_no_words(self):
         boxes = {"key", "part", "shape", "role", "layer", "origin", "size", "yaw", "pitch", "material", "colour"}
