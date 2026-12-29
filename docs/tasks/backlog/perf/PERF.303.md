@@ -11,11 +11,12 @@ verification: {"measurement": "GroundChoice.records() over the whole map before 
 topic_plan: "self"
 fast_check: "found_equivalence_smoke"
 deep_check: "layout_pipeline_smoke"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "perf/303-ground-choice-1229"
 worktree: "mume3d-h303"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h303", "branch": "perf/303-ground-choice-1229", "started": "2026-12-29T03:13:49Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "da693e8c4020", "verdict": "land", "check": ["found_equivalence_smoke", "layout_pipeline_smoke"], "measured": "GroundChoice.records() 69.5 s before, 46.7 s after", "source": "storage/tmp/hardening/review-303.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # PERF.303 — The choice of grounds takes about 60 s on every load that lays the map out anew (bake and layout tests)
@@ -52,3 +53,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 Measured: records() 69.5 s before, 46.7 s after over 30057 rooms; the largest steps were cell_grounds 19.0 s and ground_shape 17.1 s. Accepted exception to 'the same for every room': 112394 now has the shallows' ground it lacked, as the shipped bake has it; every other key of every room is the same to the byte. The cause is the order dependence of SkyRule.sunless_water(), its own ticket. No bake: bake/layout_py/ground_records.py makes the bake's grounds and has the same memory. Evidence: storage/tmp/hardening/303-measured.md.
+
+## Independent review 2026-12-29 · da693e8c4020 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- day: 2026-12-29
+- sha: da693e8c4020
+- verdict: land
+- check: found_equivalence_smoke, layout_pipeline_smoke
+- measured: GroundChoice.records() 69.5 s before, 46.7 s after
+- source: storage/tmp/hardening/review-303.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
