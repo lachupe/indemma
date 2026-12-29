@@ -1,15 +1,15 @@
 ---
 id: "FIX.2267"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "c9f41e44148b 2026-12-29"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2267 --session=ID"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2267 — A black panel stands in front of a house whose wall is see-through
@@ -43,3 +43,9 @@ The dark drawn behind an opening (32a69d4a28, FIX.1985) is also drawn from its b
 ## Seen
 
 Room 111185, before and after (storage/topics/house-kit-1228/pictures-black-panel.jpg): the black panel is gone, the doorway shows faintly through the wall. face_opening_smoke passed. The inside picture there has a shut door, so the dark seen from inside is ordered with open doors at 111187 and 111188 (hk-black-inside). Gate hk-black-gate2 waits.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

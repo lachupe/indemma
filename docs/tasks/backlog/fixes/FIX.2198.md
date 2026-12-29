@@ -1,7 +1,7 @@
 ---
 id: "FIX.2198"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ implementers: ["005b2e50-c771-5afe-acc0-00004e09fa6d", "UX & UI"]
 landed: "ae905d2e84ba 2026-12-28"
 landed_work: "45d88ad5db21"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-28", "sha": "45d88ad5db21", "verdict": "land", "check": ["thing_card_smoke", "examine_popup_smoke"], "remaining": "Not tried live.", "source": "storage/topics/ux-ui/review-ui-reports-1228.md", "topic": {}, "recorded_by": "005b2e50-c771-5afe-acc0-00004e09fa6d", "landed": "ae905d2e84ba 2026-12-28"}
-stage: "shots"
-stage_note: "landed 2026-12-28; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Not tried live.; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 see acceptance"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2198 — Right-click on a carp highlights it but leaves the player with No target at A Big Pond
@@ -55,3 +55,9 @@ The first of two carp has a yellow ring and the HUD says target Carp. Chat has t
 - remaining: Not tried live.
 - source: storage/topics/ux-ui/review-ui-reports-1228.md
 - recorded_by: 005b2e50-c771-5afe-acc0-00004e09fa6d
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

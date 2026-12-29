@@ -1,11 +1,13 @@
 ---
 id: "FIX.832"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.832 — A hand row has a receipt: every hand line ends each bake taken, moved, waiting or dropped (Fable H2, 2026-12-03)
@@ -118,3 +120,9 @@ FIX.832 closes when all of these are done; each child takes one field family per
 - FIX.1301 (P1): the Godot layout answers the elevation lines of rooms in spaces.
 - FIX.1302 (P2): the other hand layers' rows and the space lines.
 - FIX.1303 (P2): hand_edits_hold_smoke reads the receipts (acceptance 3).
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

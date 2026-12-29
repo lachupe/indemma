@@ -1,11 +1,13 @@
 ---
 id: "FIX.791"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.791 — Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it (root cause, 2026-12-02)
@@ -354,3 +356,9 @@ Left (next slices):
 ## Gap found 2026-12-20
 
 Room prints (tools/room_fingerprint.gd --rooms via tools/room_prints.sh) walk only the MapRoomView, never the LocalSpaceRoot whose PortalIcon draws a way into a local space; FIX.1000's landed rim at 10037 printed unchanged though its space changed (measured on the test machine). Filed FIX.1313: the room print must cover the way's local-space icon, or the feed must print a ticket's spaces too.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

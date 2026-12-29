@@ -1,21 +1,19 @@
 ---
 id: "FIX.2189"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "The acceptance bullets hold in the named test and count"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2257-2189-pool-reads-1229"
-worktree: "mume3d-bf-2257"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2257", "branch": "fix/2257-2189-pool-reads-1229", "started": "2026-12-29T09:47:59Z"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2189 — Background jobs that read files leave one small object per file in memory (engine fault): find ours that still do
@@ -56,3 +54,9 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec: no job was found that grows by its reads: a windowed walk of 50 rooms had 0 disk loads inside single jobs, 0 inside group tasks, 0 leaked instances at exit (one walk, no positive control for the counter). Review 163 finds this enough to close. The possible hang of many single jobs is FIX.2339.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

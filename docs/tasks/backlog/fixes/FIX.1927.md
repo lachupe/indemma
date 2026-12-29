@@ -1,12 +1,14 @@
 ---
 id: "FIX.1927"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1927 — Wall pieces laid by rule sink into bulging cave rock (forge hood 8618, shackles 9241)
@@ -69,3 +71,9 @@ Fix 147a51aefb2c56f93690ad6b52b3eb1e603e1187 is on main (package r050e, bake 8e3
 ## Correction 2026-12-27
 
 The 13 before and after views were looked at before the landing and were good. What is still open is only a look at 8618 and 9241 in the landed build.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

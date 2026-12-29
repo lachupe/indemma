@@ -1,11 +1,13 @@
 ---
 id: "FIX.730"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "release"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.730 — Release build on Wayland (Hyprland, Intel): the restart into the Mobile renderer freezes before its first frame
@@ -91,3 +93,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - Wanted: the laptop (Hyprland on Wayland, Intel), a current release build, `./play.sh -- --room=110` from fresh user data,
   twice: Forward+ start, the switch to Mobile and the restart, room 110 drawn, one question at most and only after the
   world is drawn.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

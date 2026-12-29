@@ -1,7 +1,7 @@
 ---
 id: "FIX.2232"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2ba4d-b192-75e2-bff2-b749acf4a276", "01a2c100-e535-7072-8621-
 landed: "d112c8969164 2026-12-29"
 landed_work: "01eca710ecfd"
 review: {"reviewer": "rock_high", "model": "Codex", "day": "2026-12-29", "sha": "01eca710ecfd", "verdict": "land", "check": ["props_smoke", "hung_rock_smoke", "hung_ways_smoke"], "remaining": "Visual check after package", "source": "Independent reviews storage/ered1228/shackle-first.md and shackle-second.md", "topic": {}, "recorded_by": "01a2ba4d-b192-75e2-bff2-b749acf4a276", "landed": "d112c8969164 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Visual check after package"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2232 — The chains in the troll cave 118890 hang half a metre inside the rock
@@ -64,3 +64,9 @@ props_smoke is red on main 53af619a02 and on 73a015a387 (FIX.2182, the dwarven p
 - remaining: Visual check after package
 - source: Independent reviews storage/ered1228/shackle-first.md and shackle-second.md
 - recorded_by: 01a2ba4d-b192-75e2-bff2-b749acf4a276
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

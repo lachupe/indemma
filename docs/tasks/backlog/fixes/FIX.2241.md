@@ -1,7 +1,7 @@
 ---
 id: "FIX.2241"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,6 +14,8 @@ implementers: ["ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"]
 landed_work: "6d5cfbd46989"
 review: {"reviewer": "indemma-reviewer a0cd3d0ace7452482", "model": "opus", "day": "2026-12-29", "sha": "6d5cfbd46989", "verdict": "land", "check": ["room_steps_smoke"], "remaining": "the user confirms that Shift and W walk on their own machine: the cause is likely, not proven", "source": "<storage>/topics/chasm-light/keys-review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a", "landed": "6d5cfbd46989 2026-12-29"}
 landed: "6d5cfbd46989 2026-12-29"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2241 — Shift stepping gives way to a player's own Shift+letter binding and refuses without a word
@@ -68,3 +70,9 @@ The user, 2026-12-29, release 0.5.1, switch on, Observatory in Rivendell (8058):
 - remaining: the user confirms that Shift and W walk on their own machine: the cause is likely, not proven
 - source: <storage>/topics/chasm-light/keys-review.md
 - recorded_by: ecfab2e5-2453-5c19-84f4-d6d3b7ae532a
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

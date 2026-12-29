@@ -1,7 +1,7 @@
 ---
 id: "FIX.1123"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1123 — Place automatic props using the room's sky, terrain and reading
@@ -310,3 +312,9 @@ Skies, 2026-12-25 (Bugfixing). 99390 (a stone-vaulted culvert under the East Roa
 ## 116024 A Damp Cave stays under open sky for now (2026-12-25)
 
 Dropping its hand row sky=open would, after a found refresh, most likely make it a one-room cave instance (find_caves), which the user ruled out for this place (MAPEDIT.158: 'No need to make it an instance'). Tried as 6d3004a624, not landed. Way out to try: a look-only underground reading as 17155 has it, and map:116024 out of tools/place_by_hand/world_caves.json. Review: storage/topics/bugfixing-1224b/review-independent-1123.md.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

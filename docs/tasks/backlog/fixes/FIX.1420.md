@@ -1,20 +1,18 @@
 ---
 id: "FIX.1420"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Game UX/UI"
+owner: "unassigned"
 verification: {"scenario": "Reset bindings asks first; after confirming, the earlier rules of Core and the character stand in their backups; a failing backup clears nothing"}
 topic_plan: "self"
 fast_check: "the ticket's new headless test"
 deep_check: "tests/client_settings_smoke.gd"
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI"]
-stage: "in-progress"
-branch: "fix/settings-rules-1222"
-worktree: "mume3d-rules1222"
-assignment: {"session": "96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "name": "Game UX/UI", "machine": "archalpha", "worktree": "mume3d-rules1222", "branch": "fix/settings-rules-1222", "started": "2026-12-22T02:34:04Z"}
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1420 — Copy / Reset rules: Reset bindings asks first and keeps a backup of every file it clears
@@ -76,3 +74,9 @@ Repaired after the second review: held edits are carried over every replaced fil
 ## Note 2026-12-22
 
 fix/settings-rules-1222 does not land: Client's merge/client-1222 rebuilds the same saving and covers this ticket (comparison: <storage>/topics/ux-review-1221/rules-overlap.md, by reading). Small remainders went to Client on the board. Close when that branch has landed and the remainders are done.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

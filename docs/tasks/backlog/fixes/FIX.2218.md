@@ -1,7 +1,7 @@
 ---
 id: "FIX.2218"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 landed: "6b7495efe7fb 2026-12-29"
 landed_work: "6b7495efe7fb"
 review: {"reviewer": "roofreadfirst29 and roofreadfresh29", "model": "Codex", "day": "2026-12-29", "sha": "6b7495efe7fb", "verdict": "land", "check": ["elven_lids_map_smoke"], "remaining": "Check 8050 to 8058 on installed observatory walk for roof fade and no READBACK shown mesh. Earlier log could not distinguish individual sheets.", "source": "storage/topics/rv-outdoor-28/roof-first.md and roof-fresh.md. Identical reviewed patch per git range-diff 259ba8389f..47633329a3 acb377a72b..6b7495efe7.", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "landed": "6b7495efe7fb 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Check 8050 to 8058 on installed observatory walk for roof fade and no READBACK shown mesh. Earlier log could not distinguish individual sheets. \u00b7 planned: scenario \u00b7 Inspect the roof visibility path on entering Observatory from Stairway and verify no GPU readback"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2218 — Rivendell observatory capture triggers a mesh readback during roof visibility checks
@@ -55,3 +55,9 @@ Keep this out of the landing package at 259ba8389f. That tip passed and was hand
 - remaining: Check 8050 to 8058 on installed observatory walk for roof fade and no READBACK shown mesh. Earlier log could not distinguish individual sheets.
 - source: storage/topics/rv-outdoor-28/roof-first.md and roof-fresh.md. Identical reviewed patch per git range-diff 259ba8389f..47633329a3 acb377a72b..6b7495efe7.
 - recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

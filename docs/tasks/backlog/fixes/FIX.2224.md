@@ -1,7 +1,7 @@
 ---
 id: "FIX.2224"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["f4f9633d-52e8-5090-b45b-3bb6686d665e"]
 landed: "1a1405338f97 2026-12-29"
 landed_work: "960f40e5c463"
 review: {"reviewer": "indemma-reviewer", "model": "opus", "day": "2026-12-28", "sha": "6dfe65a23457", "verdict": "land", "check": ["test_finds_updates.py"], "source": "review agent, two passes, 2026-12-28", "topic": {}, "recorded_by": "f4f9633d-52e8-5090-b45b-3bb6686d665e", "landed": "1a1405338f97 2026-12-29"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged 6dfe65a23457)"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.2224 — Examined bulletin boards are kept and sent as items, with the names and headings players wrote
@@ -47,3 +47,9 @@ promises that the players somebody met and what is said are never sent.
 - check: test_finds_updates.py
 - source: review agent, two passes, 2026-12-28
 - recorded_by: f4f9633d-52e8-5090-b45b-3bb6686d665e
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,11 +1,13 @@
 ---
 id: "FIX.811"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.", "day": "2026-12-28", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.811 — terrain.class: one owner for the terrain's class (walled, built or dug, plate, who draws a room); the 25 copies the room.sky forbid still knows
@@ -84,3 +86,9 @@ Pushed fix/terrain-class-811 @ 443c74ff2736843055e92fb6887b28032e380788. Shared 
 ## Audit against git 2026-12-27
 
 Checked against git: 0e31ab8ba1 (fix/terrain-class-811) is part of origin/main da3e28cd31, so the stage package was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays needs-verification: its acceptance is still to be judged. Its last stage note was: Queued for 13:00 CET on 2026-12-21. Keep the terrain classification branch separate per landing_kind.
+
+## Closed by the user, 2026-12-28
+
+> Close them right now. We need to just get down to 0, i will get to testing, people will get to testing and we will just recreate new tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
