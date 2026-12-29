@@ -199,7 +199,7 @@ func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 		_fade_fresh.clear()
 	update_bridge()
 	update_storey_cuts()
-	var standing: Array[Node] = camera.get_tree().get_nodes_in_group(MapRoof.STANDING_HOUSE) if camera.is_inside_tree() else []
+	var standing: Array[Node] = camera.get_tree().get_nodes_in_group(MapRoof.STANDING_HOUSE)
 	var lids_for := [_fade_pass, window.current, roofing.roof_changes, kit_fades, roofing.roofs.size(), over_rooms.hash(), standing.hash()]
 	window.budget.open(MapWindow.WALLS_LIDS)
 	if lids_for != _roofs_for:

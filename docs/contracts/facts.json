@@ -11804,13 +11804,16 @@
   },
   {
    "id": "house.tower_body",
-   "sees": "the walls, floors' courses, slits, crown or parapet that hold up an upper tower room, or the timber posts, decks and rails under one that stands on poles, so that no tower room hangs in the air, or why a tower gets none (a tree, a wall top, a cave, a body of its own)",
+   "sees": "the walls, floors' courses, slits, crown or parapet that hold up an upper tower room, or the timber posts, decks and rails under one that stands on poles, so that no tower room hangs in the air, or why a tower gets none (a tree, a wall top, a cave, a body of its own); and which tower tops the words open to the sky (the table's unceiled list), which with a roof baked gone makes a room roofless for its ceiling, its roof's shade and its daylight (BuildingIndex.roofless, the one place asked)",
    "stage": "3 bake Python",
    "owner": "tools/house_lab/tower_bodies.py:plans",
    "record": "data/house_kit/tower_bodies.json (ordinary house-kit rows per storey anchor, written by the owner from the laid map)",
    "readers": [
     "src/runtime/map/building_index.gd",
-    "src/runtime/houses/house_kit_crown.gd"
+    "src/runtime/houses/house_kit_crown.gd",
+    "src/runtime/rooms/room_ceiling.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/render/map_lighting.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -11897,7 +11900,7 @@
     "src/runtime/rooms/map_room_view.gd:takes_shade",
     "src/runtime/rooms/room_ceiling.gd:left_out",
     "src/runtime/rooms/room_ceiling.gd:broken_stone",
-    "src/runtime/rooms/room_ceiling.gd:roofless",
+    "src/runtime/map/building_index.gd:roofless",
     "bake/room_rules/side_records/plot_house.py:part",
     "bake/edges/plots.py:roof_mark",
     "bake/props/word_rules.py:derive",

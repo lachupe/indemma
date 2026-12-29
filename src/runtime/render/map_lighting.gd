@@ -535,7 +535,7 @@ static func own_daylight(wanted: String, catalogue: MapCatalogue, overlay: MapOv
 	if told is bool:
 		return Daylight.FULL if told else Daylight.NONE
 	var roof: String = BakedRooms.roof_state(catalogue, id)
-	if not roof.is_empty() and roof != BakedRooms.WHOLE:
+	if BuildingIndex.roofless(catalogue, id) or not roof.is_empty() and roof != BakedRooms.WHOLE:
 		return Daylight.FULL
 	return Daylight.WINDOW if windows.is_valid() and bool(windows.call(catalogue, overlay, id)) else Daylight.NONE
 
