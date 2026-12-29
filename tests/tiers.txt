@@ -1017,3 +1017,4 @@ cave_stream_smoke fast
 pocket_leaf_smoke map timeout=900
 quiet_room_smoke fast
 cave_open_floor_smoke fast
+rock_door_clear_smoke map timeout=900
