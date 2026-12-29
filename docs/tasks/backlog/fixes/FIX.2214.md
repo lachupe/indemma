@@ -11,15 +11,15 @@ verification: {"scenario": "The unchanged-rooms check gives no word where a mode
 topic_plan: "self"
 fast_check: "test_room_changes"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "892d3373f213", "verdict": "land", "check": ["test_room_changes.py"], "source": "storage/tmp/hardening/review-2230-2214.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 requests: []
 dropped_requests: ["MAPEDIT.1572", "MAPEDIT.1573"]
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "baking"
 branch: "fix/2230-test-git-env-1229@c633a4114d92155707552b2fdec705ee763f0361"
 worktree: "mume3d-h2230"
 stage_note: "package nb15"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2230", "branch": "fix/2230-test-git-env-1229@c633a4114d92155707552b2fdec705ee763f0361", "started": "2026-12-29T02:29:54Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+review: {"reviewer": "indemma-reviewer (fresh agent), landing repair", "day": "2026-12-29", "sha": "7a9d403399ce", "verdict": "land", "check": ["test_room_changes.py", "test_hand_layers.py"], "source": "<storage>/tmp/hardening/review-2214b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2214 — The check for unchanged rooms reopens cured tickets: it does not see a changed model, texture or neighbour, nor a cure that landed one package earlier
@@ -89,3 +89,13 @@ only quoted as an example of a wrongly reopened ticket (requests none. dropped M
 ## Request link 2026-12-29
 
 only quoted as an example of a wrongly reopened ticket (requests none. dropped MAPEDIT.1573, which held camera in room 9548 at 7808:1.55:480:21.3:1.1)
+
+## Independent review 2026-12-29 · 7a9d403399ce · indemma-reviewer (fresh agent), landing repair
+
+- reviewer: indemma-reviewer (fresh agent), landing repair
+- day: 2026-12-29
+- sha: 7a9d403399ce
+- verdict: land
+- check: test_room_changes.py, test_hand_layers.py
+- source: <storage>/tmp/hardening/review-2214b.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
