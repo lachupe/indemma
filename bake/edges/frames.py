@@ -83,9 +83,13 @@ def water_words(name, said):
     return "lake"
 
 
+def terrain_of(step, rid):
+    return step.floors.water_terrain(rid) if step.floors.wet(rid) else step.catalogue.field(rid, "terrain", "")
+
+
 def water_kind(step, rid):
     c = step.catalogue
-    terrain = c.field(rid, "terrain", "")
+    terrain = terrain_of(step, rid)
     if terrain not in vocab.terrain("water"):
         return ""
     if terrain == "RAPIDS":
@@ -110,7 +114,7 @@ def row_of(step, rid):
     x, y, w, h = geometry.piece_rect(layout, rid)
     walls = "".join(wall_of(step, rid, side) for side in range(len(SIDES)))
     return [*laid_rect(x, y, w, h), layout.storey_of(rid), snapped(layout.floor(rid)), laid(layout.scale_of(rid)), walls,
-            step.sky.sky(rid), c.field(rid, "terrain", ""), water_kind(step, rid), world_water(step, rid)]
+            step.sky.sky(rid), terrain_of(step, rid), water_kind(step, rid), world_water(step, rid)]
 
 
 def models_of(step, rooms):
