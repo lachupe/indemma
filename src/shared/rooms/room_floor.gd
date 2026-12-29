@@ -61,7 +61,7 @@ func read() -> void:
 	down_round = not down_anchor.is_empty() and WayShape.round_hole(down_anchor)
 
 func down_hole_anchor(patch: Dictionary) -> Dictionary:
-	if not cuts_down(catalogue, id, patch) or knowledge.way_hidden(catalogue, id, "down"):
+	if not cuts_down(catalogue, id, patch) or knowledge.vertical_way_hidden(catalogue, id, "down"):
 		return {}
 	var downs: Array[String] = ["down"]
 	var anchor: Dictionary = (RoomAnchors.resolve(catalogue, overlay, id, downs) as Dictionary).get("exit:down", {})

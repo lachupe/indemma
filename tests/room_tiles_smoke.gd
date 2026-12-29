@@ -502,7 +502,7 @@ class Contrary extends WayKnowledge:
 	func way_unknown(_map: MapCatalogue, _id: String, _direction: String) -> bool:
 		return true
 
-	func way_hidden(_map: MapCatalogue, _id: String, _direction: String) -> bool:
+	func vertical_way_hidden(_map: MapCatalogue, _id: String, _direction: String) -> bool:
 		return true
 
 	func way_shown(_map: MapCatalogue, _from: String, _to: String, _direction: String) -> bool:

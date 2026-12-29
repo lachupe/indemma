@@ -20,8 +20,8 @@ class HiddenKnowledge extends RecordingKnowledge:
 		note([RecordingKnowledge.UNKNOWN, true, way, room, ""])
 		return true
 
-	func way_hidden(map: MapCatalogue, room: String, way: String) -> bool:
-		var answer: bool = super.way_hidden(map, room, way)
+	func vertical_way_hidden(map: MapCatalogue, room: String, way: String) -> bool:
+		var answer: bool = super.vertical_way_hidden(map, room, way)
 		if room != id or way != direction:
 			return answer
 		note([RecordingKnowledge.HIDDEN, true, way, room, ""])
@@ -155,7 +155,7 @@ func plain_and_both(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for id: String in catalogue.room_table.ids():
 		if plain.is_empty() and BakedRooms.visible(catalogue, id, "down") and not KnownWays.secret_of(catalogue, id, "down"):
 			plain = id
-		if both.is_empty() and ["up", "down"].all(func(way: String) -> bool: return BakedRooms.visible(catalogue, id, way) and policy.way_hidden(catalogue, id, way)) \
+		if both.is_empty() and ["up", "down"].all(func(way: String) -> bool: return BakedRooms.visible(catalogue, id, way) and policy.vertical_way_hidden(catalogue, id, way)) \
 				and not RoomEmit.entry(catalogue, overlay, id, RecordingKnowledge.new(), {}, {}).is_empty():
 			both = id
 		if not plain.is_empty() and not both.is_empty():
@@ -169,8 +169,8 @@ func plain_and_both(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		check(row["asks"].has([RecordingKnowledge.HIDDEN, false, way, both, ""]), "%s: its row keeps the question of the way %s" % [both, way])
 	check(refuses(row, policy, catalogue), "%s: its row with both ways shown is refused while they are unfound" % both)
 	var recorder := RecordingKnowledge.new()
-	recorder.way_hidden(catalogue, both, "up")
-	recorder.way_hidden(catalogue, both, "down")
+	recorder.vertical_way_hidden(catalogue, both, "up")
+	recorder.vertical_way_hidden(catalogue, both, "down")
 	recorder.sees_room(catalogue, both)
 	check_eq(recorder.take().size(), 3, "%s: both ways and the room itself stay three questions" % both)
 

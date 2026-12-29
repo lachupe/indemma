@@ -459,7 +459,7 @@ static func unfound_ways(catalogue: MapCatalogue, id: String) -> PackedStringArr
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var unfound: PackedStringArray = []
 	for direction: String in catalogue.room_table.exits(id):
-		if policy.way_hidden(catalogue, id, direction):
+		if policy.vertical_way_hidden(catalogue, id, direction):
 			unfound.append(direction)
 	return unfound
 

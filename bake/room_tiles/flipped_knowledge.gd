@@ -19,7 +19,7 @@ func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	var answer: bool = super(map, id, direction)
 	return answered([UNKNOWN, answer, direction, id, ""], answer)
 
-func way_hidden(map: MapCatalogue, id: String, direction: String) -> bool:
+func vertical_way_hidden(map: MapCatalogue, id: String, direction: String) -> bool:
 	var answer: bool = super(map, id, direction)
 	return answered([HIDDEN, answer, direction, id, ""], answer)
 

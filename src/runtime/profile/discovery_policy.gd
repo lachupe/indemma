@@ -341,7 +341,7 @@ func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 		return true
 	return KnownWays.secret_of(map, id, direction) and not secret_known(map, id, direction)
 
-func way_hidden(map: MapCatalogue, id: String, direction: String) -> bool:
+func vertical_way_hidden(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not way_unknown(map, id, direction):
 		return false
 	var owner: BakedEdges = BakedEdges.of(map)

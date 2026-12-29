@@ -172,7 +172,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 
 static func anchors_of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, vertical: Array[String]) -> Dictionary:
 	for direction: String in ["up", "down"]:
-		if BakedRooms.visible(catalogue, room, direction) and not catalogue.way_hidden(room, direction):
+		if BakedRooms.visible(catalogue, room, direction) and not catalogue.vertical_way_hidden(room, direction):
 			vertical.append(direction)
 	var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, room, vertical)
 	for direction: String in vertical.duplicate():

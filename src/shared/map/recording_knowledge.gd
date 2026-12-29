@@ -13,7 +13,7 @@ func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	note([UNKNOWN, answer, direction, id, ""])
 	return answer
 
-func way_hidden(map: MapCatalogue, id: String, direction: String) -> bool:
+func vertical_way_hidden(map: MapCatalogue, id: String, direction: String) -> bool:
 	var answer: bool = super(map, id, direction)
 	note([HIDDEN, answer, direction, id, ""])
 	return answer
@@ -57,7 +57,7 @@ static func same(known: WayKnowledge, map: MapCatalogue, kind: int, answer: bool
 		UNKNOWN:
 			return known.way_unknown(map, id, direction) == answer
 		HIDDEN:
-			return known.way_hidden(map, id, direction) == answer
+			return known.vertical_way_hidden(map, id, direction) == answer
 		SHOWN:
 			return known.way_shown(map, id, to, direction) == answer
 		SEES:
