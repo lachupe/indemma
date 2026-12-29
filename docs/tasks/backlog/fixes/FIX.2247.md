@@ -85,3 +85,7 @@ fix/no-wall-holes-1229 @ c1ba56f609 (not run): an upper wall that only shows fro
 ## Review of the rule
 
 fix/no-wall-holes-1229 @ c1ba56f609 is ready for the engine run: no walls appear over a figure in the lower room, no double walls. The baked world has 942 inside-only edges in 488 rooms. Still open: walls put away with their storey, seen from a stair below; needs a baked fact per edge.
+
+## Before and after
+
+Before: hk-sight-rest on 817b7fc5c1. After: hk-holes-after on fix/no-wall-holes-1229 @ 903fac3e44, the same 100 rooms, with 18 pictures and timings in Bree. Compare with storage/topics/old-kits-1229/sight/compare-holes.py. Walls put away with their storey: at most 13,088 upper edges in 5,249 rooms, likely about 3,840 in 1,119; design in SIGHT-REST.md, not built; decide after the count.
