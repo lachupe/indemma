@@ -20416,6 +20416,7 @@
    ],
    "guards": [
     "tests/fade_orders_smoke.gd",
+    "tests/fade_callers_smoke.gd",
     "tests/stair_claims_smoke.gd"
    ],
    "drawn_check": "tests/fade_orders_smoke.gd: walls, a tower body, a stair, a deck, batches and lids are asked for every request in every order, and compared with how they started",

@@ -63,6 +63,7 @@ func unlink() -> void:
 	resting_pool = null
 	reach_preload = null
 	local_spaces = null
+	wall_fade = null
 
 func rung_of(id: String) -> int:
 	var view: MapRoomView = window.views.get(id)

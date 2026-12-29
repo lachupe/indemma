@@ -162,8 +162,20 @@ func run() -> void:
 	walls()
 	check(not cut("1") and not bool(window.views["1"].get_meta("storey_cut", false)), "The room above gone, the one below is whole")
 	settled_is_still("With nothing above")
+	frame_put_away(wall)
 	print("Wall idle smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func frame_put_away(wall: MeshInstance3D) -> void:
+	var own: Material = wall.material_override
+	var below: MapRoomView = window.views["1"]
+	var upper: MapRoomView = window.make_view("3", window.active_frame)
+	upper.visible = true
+	window.show_view("3", upper)
+	walls()
+	check(cut("1") and wall.material_override != own, "A room above again cuts the one below")
+	window.hide_frame()
+	check(not bool(below.get_meta("storey_cut", false)) and wall.material_override == own, "The frame put away, its cut rooms are whole")
 
 func replaced_props(low: MapRoomView, cut_y: float) -> void:
 	var props := low.get_node_or_null("Props") as Node3D
@@ -197,10 +209,31 @@ func replaced_props(low: MapRoomView, cut_y: float) -> void:
 	walls()
 	check(not holder in window.roofing.hidden_shells, "A shell replaced by a small model is one no longer")
 	holder.free()
+	mountain_arrives(props, low)
 	low.remove_meta(WindowRoofs.SHELLS)
 	if made:
 		props.free()
 	settled_is_still("After the props were replaced")
+
+func mountain_arrives(props: Node3D, low: MapRoomView) -> void:
+	var holder := Node3D.new()
+	props.add_child(holder)
+	var children: Array[int] = [prop_piece(holder, low, 1.0).get_instance_id()]
+	window.wall_fade.props_replaced(low)
+	walls()
+	check(not holder in WindowRoofs.shells_of(low), "A mountain's stand-in is no shell")
+	check(MapProps.redress(low, holder.get_instance_id(), children, PropNames.kind_row("statue"), "bm_barazinbar", {"position": Vector3.ZERO, "yaw": 0.0}, 1.0),
+		"The mountain is dressed when its model arrives")
+	window.wall_fade.props_replaced(low)
+	walls()
+	var meshes: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false)
+	check(holder in WindowRoofs.shells_of(low) and not meshes.is_empty() and meshes.all(func(mesh: Node) -> bool: return mesh.has_meta(PieceSurfaces.SHELL)),
+		"and is opened round the body without another step")
+	for child: Node in holder.get_children():
+		child.free()
+	window.wall_fade.props_replaced(low)
+	walls()
+	holder.free()
 
 func prop_piece(holder: Node3D, low: MapRoomView, height: float) -> MeshInstance3D:
 	var piece := MeshInstance3D.new()
