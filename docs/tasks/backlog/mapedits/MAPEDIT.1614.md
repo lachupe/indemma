@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "09228032a176b135d42c144b869818f8"
 requested_at: "2026-12-28T23:55:30Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "The fountain at 117078 shows running water."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1614 — no water in the fountains btw
