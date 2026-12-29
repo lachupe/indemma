@@ -92,3 +92,7 @@ Resume plan landed on indemma-knowledge main @ 0d413a5 studies/grey-havens-2026-
 ## Note 2026-12-29
 
 Landed 00cbffb4b0 with props and street fixes. warm_kinds_smoke and 24 landmark checks passed. Private knowledge main 9ff6a53 nb10.md contains 27 views. Forlond 1761 relief buried. Corrected source in 3463e95282, gate passed 92s. Recheck after next bake. Shipped look in rooms.json.gz still has 0.116 so existing baked data cannot show new offset.
+
+## Note 2026-12-29
+
+User requests 32 replacement models and review before placement. Approved up to 450 Meshy credits at 15 each, free references via TripoAI board. User: Approved, but also try to get proper quality. The images above look somewhat smeary. No straight lines. Review geometry and textures, no placement until shown.
