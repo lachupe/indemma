@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import math
 from pathlib import Path
 
@@ -562,7 +563,7 @@ def build_lane_front() -> WatertightMesh:
     outline = [(-7.45, 0.01), (7.45, 0.01), (7.45, -grid.LEVEL_HEIGHT), (7, -grid.LEVEL_HEIGHT),
                *arch, (-7, -grid.LEVEL_HEIGHT), (-7.45, -grid.LEVEL_HEIGHT)]
     mesh.add_extruded_zy(outline, -1.04, 1.0, STONE_DARK, STONE_SOOT)
-    for i, (start, end) in enumerate(zip(arch, arch[1:])):
+    for i, (start, end) in enumerate(itertools.pairwise(arch)):
         outer = [(z * 1.05, y + 0.24 * (1.0 - (z / 7.0) ** 2)) for z, y in (end, start)]
         mesh.add_extruded_zy([start, end, *outer], -1.09, 1.05, STONE * (0.83 + 0.06 * (i % 3)))
     mesh.verts = [(x, y + grid.LEVEL_HEIGHT, z) for x, y, z in mesh.verts]
