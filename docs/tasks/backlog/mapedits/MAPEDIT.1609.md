@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c2de16147a440d4e328f06be0b099abe"
 requested_at: "2026-12-29T00:08:39Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "The exit south of 5630 lines up with the stair of the next room."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1609 — E S, the exit, is not adjuoint to the stair. The stair sits a bit more to the right
