@@ -155,6 +155,7 @@ func run() -> void:
 	smooth_wheel_and_rest_checks()
 	pace_follow_checks()
 	walk_in_view_checks()
+	new_target_checks()
 	await place_checks()
 	if failed:
 		end_test(1)
@@ -799,6 +800,33 @@ func walk_in_view_checks() -> void:
 					if view.has("calm"):
 						continue
 					check(float(walked["mean"]) <= 0.02, "with more of the view ahead of it than behind: " + told)
+
+func new_target_checks() -> void:
+	for size: float in [8.0, 21.0]:
+		var rig := OrbitRig.new()
+		var figure := Node3D.new()
+		var other := Node3D.new()
+		root.add_child(figure)
+		root.add_child(other)
+		root.add_child(rig)
+		other.position = Vector3(TravelZoom.ROOM, 0.0, 0.0)
+		rig.snap_zoom(size)
+		rig.follow(figure, true)
+		for _frame: int in 30:
+			rig.process_frame_work(1.0 / 60.0)
+		var before: Vector3 = rig.look_point()
+		rig.follow(other)
+		var turned: float = rig.look_point().distance_to(before)
+		check(turned < 0.01, "at size %.0f a new thing to follow does not move the view by itself: %.2f" % [size, turned])
+		rig.process_frame_work(1.0 / 60.0)
+		var first: float = rig.look_point().distance_to(before)
+		check(first < TravelZoom.ROOM * 0.4, "and the first frame only starts toward it: %.2f" % first)
+		for _frame: int in 180:
+			rig.process_frame_work(1.0 / 60.0)
+		check(rig.look_point().distance_to(other.position + rig.follow_offset()) < 0.05, "and the view ends on it")
+		for node: Node in [rig, other, figure]:
+			root.remove_child(node)
+			node.free()
 
 func walked_in_view(view: Dictionary, way: Vector3, gaps: Array, frame_ms: int) -> Dictionary:
 	var zoom := TravelZoom.new()
