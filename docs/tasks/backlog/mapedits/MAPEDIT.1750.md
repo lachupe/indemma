@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 request_id: "f294e35ac270d9e232f07d3fe8fdf28d"
 requested_at: "2026-12-29T15:54:17Z"
 reporter: "86c4c606"
@@ -14,8 +14,12 @@ verification: {"visual": "A creature that dies is at once named as a corpse and 
 topic_plan: "self"
 fast_check: "combat_smoke"
 deep_check: "none"
-implementers: ["hardening-swarm"]
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "03246b54fe92", "verdict": "land", "check": ["combat_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-all.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
+stage: "handed-over"
+branch: "fix/reports-all-1229@03246b54fe921cd0c31b2eb1cbe9394c8e279772"
+worktree: "mume3d-hs-map"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-map", "branch": "fix/reports-all-1229@03246b54fe921cd0c31b2eb1cbe9394c8e279772", "started": "2026-12-29T18:20:45Z"}
 ---
 
 # MAPEDIT.1750 — after targets died, they ar estill marked red
