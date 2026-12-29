@@ -6,10 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "View the stone tree beside the 1.6 m pedestal lamp and check clearance at the four Felak Khazad stations and the Nordri display."}
 topic_plan: "self"
-fast_check: "Check the trial GLB bounds, surface, material and level cost"
-deep_check: "Compare the avenue and Nordri\u2019s shop against the original models at their own placements"
+fast_check: "Validate GLB topology, dimensions, materials and triangle counts"
+deep_check: "Compare the four avenue placements and the shop against the original and the kit"
 ---
 
 # FEAT.894 — Refine the carved jewel trees of Felak Khazad to match the dwarven hall kit
