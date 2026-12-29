@@ -13,6 +13,7 @@ fast_check: "headless rule tests for the changed rule"
 deep_check: "quick_gate landing on the tip; pictures of the room after the bake"
 implementers: ["Homestead map edits: Ingrove, log walls, floors", "Homestead mapedits", "d0b81525-ae09-41a5-8f2f-9af3ea661568"]
 landed: "79b03fa24b36 2026-12-28"
+track: "House kit track"
 ---
 
 # FIX.1994 — Ingrove house panels show old surfaces and gaps

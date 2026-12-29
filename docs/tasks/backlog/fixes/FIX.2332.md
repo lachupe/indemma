@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-track: "Bugfixing"
+track: "House kit track"
 ---
 
 # FIX.2332 — Dwaling village seen from the fish market (17242 north): a castle wall in front, a large house standing on two hobbit holes

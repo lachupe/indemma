@@ -17,6 +17,7 @@ branch: "fix/rv-shells-1228"
 worktree: "mume3d-rv-shells-1228"
 stage_note: "Verify remaining defects against NB5, fix only demonstrated issues and capture after landing."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-shells-1228", "branch": "fix/rv-shells-1228", "started": "2026-12-28T12:36:08Z"}
+track: "House kit track"
 ---
 
 # FIX.1991 — Rivendell shows floating upper boxes and a neighbouring instance on the pine approach

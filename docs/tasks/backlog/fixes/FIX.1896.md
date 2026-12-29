@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "house_door_point_smoke"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+track: "House kit track"
 ---
 
 # FIX.1896 — Ten house fronts in Bree are missing: the house's frame and its space disagree

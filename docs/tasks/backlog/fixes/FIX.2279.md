@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.2279 — Hobbit houses seen from afar have wood-tinted window panes; three lesser faults in the Hobbit and Bree tools

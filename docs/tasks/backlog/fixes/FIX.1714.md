@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.1714 — A miniature house stands with its back to the way that enters it: the ruined cottage 2227 blocks its own entrance from 2224

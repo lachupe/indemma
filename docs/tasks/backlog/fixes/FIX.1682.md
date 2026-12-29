@@ -7,7 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "House kit"
 requests: ["4329683b6fabf8210fca4ba1e028da4f"]
-track: "House kit"
 topic_plan: "self"
 verification: {"visual": "11473 west: the hut stands with its own door in scale; unfound a closed wall"}
 fast_check: "python3 -m unittest tests.test_gem_part_leaves"
@@ -17,6 +16,7 @@ stage: "in-progress"
 branch: "fix/hut-door-1682-1225"
 worktree: "mume3d-hut-door-1682"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-hut-door-1682", "branch": "fix/hut-door-1682-1225", "started": "2026-12-25T03:53:32Z"}
+track: "House kit track"
 ---
 
 # FIX.1682 — 11794 Brushy Grassland: the hut's door is far too big for the hut

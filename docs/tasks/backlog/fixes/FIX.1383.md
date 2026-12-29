@@ -15,6 +15,7 @@ stage: "in-progress"
 branch: "fix/me1223-small-street"
 worktree: "mume3d-me1223-street"
 assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-street", "branch": "fix/me1223-small-street", "started": "2026-12-23T16:14:59Z"}
+track: "House kit track"
 ---
 
 # FIX.1383 — A stone wall course is laid in front of the hobbit holes on Small Street

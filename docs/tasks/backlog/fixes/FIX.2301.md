@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.2301 — side_city stacked_town: integer cell check falsely suppresses outer edges on disjoint fractional rooms

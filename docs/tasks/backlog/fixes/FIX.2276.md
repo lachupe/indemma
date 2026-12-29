@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.2276 — House builder: steps stand off the wall, a battlement and a rock ceiling can overlap

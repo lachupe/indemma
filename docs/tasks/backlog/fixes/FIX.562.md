@@ -13,6 +13,7 @@ branch: "main"
 worktree: "mume3d-homes-1444"
 stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:54:55Z"}
+track: "House kit track"
 ---
 
 # FIX.562 — Three elven tower fronts are unlaid: 1647 north, 1732 south, 1838 east ('the room has no plate on the land'), so the elven tower model never stands there

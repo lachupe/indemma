@@ -17,6 +17,7 @@ branch: "fix/vale-scale-1227"
 worktree: "mume3d-vale-scale-1227"
 stage_note: "Investigate independently from the Homestead panels. No character or camera scale changes unless supported by evidence."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Vale scale", "machine": "archalpha", "worktree": "mume3d-vale-scale-1227", "branch": "fix/vale-scale-1227", "started": "2026-12-27T10:41:59Z"}
+track: "House kit track"
 ---
 
 # FIX.1993 — Ingrove figures and scenery appear to scale differently at distance

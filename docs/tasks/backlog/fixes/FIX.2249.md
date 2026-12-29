@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.2249 — A room takes its size from its own words: huge halls and long corridors no longer fill one cell

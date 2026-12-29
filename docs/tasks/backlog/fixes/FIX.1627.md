@@ -15,6 +15,7 @@ landed: "2aeb2886a570 2026-12-28"
 landed_work: "b82f689a8921"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+track: "House kit track"
 ---
 
 # FIX.1627 — Dainty Home 117660 tells of four wide windows, the house kit draws two gable windows

@@ -15,6 +15,7 @@ stage: "in-progress"
 branch: "fix/cave-joins-game-1676-1224"
 worktree: "mume3d-cave-joins"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-cave-joins", "branch": "fix/cave-joins-game-1676-1224", "started": "2026-12-24T23:15:34Z"}
+track: "House kit track"
 ---
 
 # FIX.1676 — Ancient Broken Road: 118667's west wall and 118668's east wall are not drawn from inside; gaps between the wall pieces of 118675

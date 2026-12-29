@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.2250 — Read but not drawn: ruined, worn and forgotten rooms, cave floors, marble and brick walls get what their words say

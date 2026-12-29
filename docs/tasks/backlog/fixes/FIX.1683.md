@@ -11,6 +11,7 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Picture check of 8048 east and 1709 west from the views in the Origin section"
 deep_check: "The same two views after the fix, read as a pair"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-1683"]
+track: "House kit track"
 ---
 
 # FIX.1683 — Small faults seen in the closing pictures of 25 Dec

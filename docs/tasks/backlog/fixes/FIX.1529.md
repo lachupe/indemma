@@ -16,6 +16,7 @@ branch: "feat/city-miniatures-1224"
 worktree: "mume3d-bree-line-1223"
 stage_note: "Assigned to House kit on the user's word (2026-12-24); in work"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-bree-line-1223", "branch": "feat/city-miniatures-1224", "started": "2026-12-24T21:54:39Z"}
+track: "House kit track"
 ---
 
 # FIX.1529 — Small Bree draws no house for the taphouse and Mantra's chamber (117718, 119723)

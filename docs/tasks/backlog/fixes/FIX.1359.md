@@ -17,6 +17,7 @@ branch: "fix/1359-legend-home-1223"
 worktree: "mume3d"
 stage_note: "Reverted in bake2 (8693debfff): not on main. Comes back with FIX.1545 (house kit draws legend homes)."
 assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d", "branch": "fix/1359-legend-home-1223", "started": "2026-12-23T10:37:26Z"}
+track: "House kit track"
 ---
 
 # FIX.1359 — A legend home on a two-cell room gets only a door, not its house

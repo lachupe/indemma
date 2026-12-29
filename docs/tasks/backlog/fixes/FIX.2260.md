@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.2260 — The numenorean wall, its half and the numenorean-ashlar wall show their flat back to the room

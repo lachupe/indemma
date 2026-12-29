@@ -15,6 +15,7 @@ landed: "4fdd55aef4f8 2026-12-29"
 landed_work: "8c1d66cec580"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+track: "House kit track"
 ---
 
 # FIX.1545 — Legend homes 17260 and 103023 drawn the new way (house kit), then FIX.1359 comes back

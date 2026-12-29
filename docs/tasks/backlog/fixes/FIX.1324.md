@@ -16,6 +16,7 @@ worktree: "mume3d-refix-c"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1324-huts-1224", "started": "2026-12-24T19:48:32Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "2b7d98ec42", "verdict": "land", "check": ["test_edges_houses.py"], "remaining": "bake, then pictures of 13233-13235: two round huts facing west, no door piece between", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+track: "House kit track"
 ---
 
 # FIX.1324 — Dunlending village 13233 and 13234 lost their house models and 13235 has no building: round huts in the player's picture, square rooms today

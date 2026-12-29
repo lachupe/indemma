@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-track: "Bugfixing"
+track: "House kit track"
 ---
 
 # FIX.2178 — Cream pillars and thin slabs stand on the street before a house (3895 south)

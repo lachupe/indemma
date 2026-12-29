@@ -12,6 +12,7 @@ fast_check: "way_models_walk_smoke porch lamp line"
 deep_check: "a map-wide rule test that the window and the door leaf are at one spot, after the bake"
 implementers: ["02145e90-a40a-4b1b-9bf0-f117c511578b", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 review: {"reviewer": "fresh Opus subagent", "model": "opus", "day": "2026-12-26", "sha": "9d54eeb03f", "verdict": "land", "check": ["way_models_walk_smoke"], "remaining": "the bake's window at the door leaf (85 of 167 leafed fronts differ): leaf offset per model in data/model_doors.json, the window keeps its one writer, the seat stands the model so the leaf lands on it; 105226, 8020, 8344 green after the bake; do not close", "source": "independent review 2026-12-26, run fix-1757-1792-fronts-1226-1226-103752-1429816", "topic": {}, "recorded_by": "02145e90-a40a-4b1b-9bf0-f117c511578b"}
+track: "House kit track"
 ---
 
 # FIX.1792 — The bake puts a house front's window at the middle of the model's box, the game walks to its door leaf; and the porch lamp hangs at the box's middle

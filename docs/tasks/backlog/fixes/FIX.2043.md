@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+track: "House kit track"
 ---
 
 # FIX.2043 — The arm of a crossing bridge runs to the room's edge and sticks through a kit wall where no way leads (116587 west)

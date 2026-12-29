@@ -16,6 +16,7 @@ branch: "fix/rivendell-bridgecheck-1227"
 worktree: "mume3d-rivendell-bridgecheck-1227"
 stage_note: "Verify against nb3 input, no gate during package."
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-rivendell-bridgecheck-1227", "branch": "fix/rivendell-bridgecheck-1227", "started": "2026-12-27T10:34:23Z"}
+track: "House kit track"
 ---
 
 # FIX.2026 — one_building_map_smoke is red on main: two Rivendell rooms overlap on one storey (7988 and 8035)

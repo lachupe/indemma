@@ -18,6 +18,7 @@ branch: "merge/bake-night-1224"
 worktree: "indemma-landing"
 stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "indemma-landing", "branch": "merge/bake-night-1224", "started": "2026-12-24T21:47:38Z"}
+track: "House kit track"
 ---
 
 # FIX.1614 — Two Fornost homes push their roofs through the sewer rooms over them (119733 under 4018, 119734 beside 4019 and 4020)

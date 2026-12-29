@@ -15,6 +15,7 @@ stage: "in-progress"
 branch: "fix/1553-doorway-shelf-1224"
 worktree: "mume3d-refix-g"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "fix/1553-doorway-shelf-1224", "started": "2026-12-24T18:06:33Z"}
+track: "House kit track"
 ---
 
 # FIX.1553 — A bread shelf stands in the middle of the only doorway of The Bakery, Rivendell (7991): wall props in front of a drawn opening

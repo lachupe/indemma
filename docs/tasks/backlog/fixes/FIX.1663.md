@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "test_ground_ways"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+track: "House kit track"
 ---
 
 # FIX.1663 — A plank bridge moved by hand under another bridge keeps its old floor: 12833 stands 3.3 and 4.3 over its two banks

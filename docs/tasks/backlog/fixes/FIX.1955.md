@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.1955 — Inside a tent the ceiling is of planks and the floor of paving: no cloth ceiling look exists

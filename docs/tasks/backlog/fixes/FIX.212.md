@@ -12,6 +12,7 @@ branch: "feat/lorien-city-1224"
 worktree: "mume3d-lorien"
 stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-lorien", "branch": "feat/lorien-city-1224", "started": "2026-12-24T21:47:29Z"}
+track: "House kit track"
 ---
 
 # FIX.212 — Caras Galadhon's green earth wall and its fosse (Lorien's wall rooms drawn as stone boxes)
