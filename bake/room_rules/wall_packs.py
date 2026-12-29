@@ -3,18 +3,15 @@ from __future__ import annotations
 from bake.room_rules import wall_kits
 from bake.room_rules.side_records import door_models
 
-PACK_FILE = "res://assets/%s/%s.glb"
 DEFAULT_FAMILY = "natural"
 
 
-def pack_of(family):
-    packs = wall_kits.packs()
-    return str(packs.get(family, packs[DEFAULT_FAMILY]))
-
-
-def has(pack, piece):
-    return door_models.exists(PACK_FILE % (pack, piece))
+def has(family, piece):
+    stands = wall_kits.part("pack_stand_ins")
+    kit = stands.get(family, stands[DEFAULT_FAMILY])
+    path = wall_kits.path_of(kit, piece)
+    return bool(path) and door_models.exists(path)
 
 
 def available(family):
-    return has(pack_of(family), wall_kits.PACK_WALL)
+    return has(family, wall_kits.PLAIN)

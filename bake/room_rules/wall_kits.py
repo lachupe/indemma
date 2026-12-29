@@ -15,7 +15,6 @@ TABLE = "data/props/wall_kits.json"
 ROOT = "res://assets/%s.glb"
 FOLDER = "wallkits/"
 PLAIN = "wall"
-PACK_WALL = "template-wall"
 LEADING_NUMBER = re.compile(r"\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?")
 
 

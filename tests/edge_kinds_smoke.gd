@@ -196,6 +196,10 @@ func outdoors_faces() -> void:
 	check(marked >= 4, "B4: the fall's four closed sides are marked (%d)" % marked)
 
 
+func natural_gate(kind: String, piece: String) -> String:
+	var natural := TypedRead.dict(TypedRead.dict(WallKits.table(), "retired"), "natural_face")
+	return WallKits.path_of(TypedRead.text(natural, kind), piece).trim_prefix("res://assets/").trim_suffix(".glb")
+
 func kit_doorways() -> void:
 	var rock_kits: Array[String] = [""]
 	for kit: String in WallKits.kits():
@@ -233,7 +237,7 @@ func kit_doorways() -> void:
 	var stated: Dictionary = bare.duplicate()
 	stated["walls"] = "dungeon"
 	var dungeon: Dictionary = KitFace.doorway({"kind": EdgeWay.OPENING, "door": door, "kit_a": stated, "kit_b": bare, "side_kit": ""})
-	check_eq(str(dungeon.get("file", "")), "dungeonkit/gate", "T2: a place stating dungeon stands the dungeon kit's doorway")
+	check_eq(str(dungeon.get("file", "")), natural_gate("worked", "gate"), "T2: a place stating dungeon stands the worked rock doorway")
 	var timber: Dictionary = bare.duplicate()
 	timber["look"] = "timber"
 	var looked: Dictionary = KitFace.doorway({"kind": EdgeWay.OPENING, "door": door, "kit_a": timber, "kit_b": bare, "side_kit": ""})
@@ -242,11 +246,11 @@ func kit_doorways() -> void:
 	var mouth: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": orcs, "kit_b": orcs, "side_kit": "orcish"})
 	check_eq(str(mouth.get("file", "")), "wallkits/orcish/gate", "D3b: a rock's mouth in a kit with its own doorway is that doorway")
 	var cave: Dictionary = orcs.duplicate()
-	cave["kit"] = "cut_rock"
-	mouth = KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": cave, "kit_b": cave, "side_kit": "cut_rock"})
-	check_eq(str(mouth.get("file", "")), "cavekit/gate-rock", "a rock kit with no doorway keeps the cave kit's mouth")
-	var rock_mouth: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": cave, "kit_b": cave, "side_kit": "cut_rock"})
-	check_eq(CaveKit.way_source(rock_mouth), {"piece": "gate_rock", "family": "natural", "kit": ""}, "w7a: a cave mouth's piece is the cave kit's")
+	cave["kit"] = ""
+	var rock_mouth := KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": cave, "kit_b": cave})
+	var rough := natural_gate("rough", "gate_rock")
+	check_eq(rock_mouth.get("file"), rough, "a cave without a kit takes the rough rock mouth")
+	check_eq(CaveKit.way_source(rock_mouth), {"piece": "gate_rock", "family": "natural", "kit": "", "file": rough}, "a cave mouth keeps the selected rock file")
 	var orc_mouth: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": orcs, "kit_b": orcs, "side_kit": "orcish"})
 	check_eq(CaveKit.way_source(orc_mouth), {"piece": "gate", "family": "natural", "kit": "orcish", "file": "wallkits/orcish/gate"}, "w7a: an orcs' mouth is their own doorway")
 	var ruin: Dictionary = {"cause": "building", "family": "worked", "kit": "dwarven_ruined", "look": "", "roofed": true}
@@ -295,7 +299,7 @@ func doorway_owner() -> void:
 	var stated: Dictionary = bare.duplicate()
 	stated["walls"] = "dungeon"
 	var walled: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "kit_a": stated, "kit_b": bare, "side_kit": "", "closure_a": {"kind": "stone"}})
-	check_eq([walled.get("piece"), walled.get("file")], ["gate", "dungeonkit/gate"], "r8a: an open way through stone is the side's arch")
+	check_eq([walled.get("piece"), walled.get("file")], ["gate", natural_gate("worked", "gate")], "r8a: an open way through stone is the side's arch")
 	for kit: String in WallKits.kits():
 		if WallKits.has_piece(kit, "gate_open") and not WallKits.hangs_leaf(kit) and WallKits.base(kit) == "worked":
 			var face: Dictionary = {"cause": "building", "family": "worked", "kit": kit, "look": "", "roofed": true}
