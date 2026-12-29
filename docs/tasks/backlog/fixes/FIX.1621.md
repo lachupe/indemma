@@ -58,3 +58,7 @@ Seen 2026-12-23 in the FIX.1485 pictures (laptop storage/topics/stabilize-1223/p
 ## Cause 2026-12-24
 
 By reading code and data (findings: <storage>/topics/bugfixing-1223/b6-1621-findings.md): 110627 is its own instance frame (space:inside-a-farmhouse, display portal, front 110430 north). MapWindow draws one frame at a time, so 110430's plants, fence, trees and cliffs do not exist while the body is in the house; InstanceSurround draws only bare land and tufts in their place. No ADR asks for that. The cure draws about five rooms of the world around the front room while the body is in the instance: a second drawn frame, which SideDraw, MapFiller, ForestBand, RoomCliffs and the room ladder do not know. That is a feature with a cost in speed, not a small fix. Needs the user's decision.
+
+## Closed as old 2026-12-29
+
+Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: needs a user decision. A fault seen again becomes a new ticket.
