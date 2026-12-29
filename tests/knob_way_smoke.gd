@@ -3,7 +3,7 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
-const WORDS: Array[String] = ["knob", "free_rock", "water_rock"]
+const WORDS: Array[String] = ["knob", "free_rock", "water_rock", "abutment_opening"]
 const MOUTH_DEEP: float = 2.5
 const FILLS: float = 0.9
 const FOOT_ABOVE: float = 0.1
@@ -24,7 +24,8 @@ func run() -> void:
 	var not_filled: Array[String] = []
 	var not_shown: Array[String] = []
 	var not_clear: Array[String] = []
-	var tally: Dictionary = {"faces": 0, "hidden": 0}
+	var not_built: Array[String] = []
+	var tally: Dictionary = {"faces": 0, "hidden": 0, "own_front": 0}
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
 		var row := TypedRead.dict(rows, key)
@@ -34,7 +35,8 @@ func run() -> void:
 			var room := TypedRead.text(face, "room")
 			var direction := TypedRead.text(face, "dir")
 			var word := TypedRead.text(CaveMouth.drawn_of(map, {}, {"room": room, "dir": direction}), "drawn")
-			if not word in WORDS or not WayObject.hangs_leaf(row, f) or not map.room_table.has(room):
+			var kind := TypedRead.text(TypedRead.dict(row, "leaf"), "kind")
+			if not word in WORDS or kind in ["", "none"] or not WayRecords.shuts(row) or WayObject.leafless(row, f) or not map.room_table.has(room):
 				continue
 			var way: Dictionary = {}
 			for each: Dictionary in map.layout.portals_from(room):
@@ -72,7 +74,11 @@ func run() -> void:
 				for one: WayObject in WayObject.of_view(view):
 					if one.direction() == direction:
 						hung = one
-				if icon != null and icon.has_meta(CaveMouth.KNOB) and hung != null:
+				if icon != null and not icon.has_meta(CaveMouth.MOUTH):
+					tally["own_front"] += 1
+				elif icon == null or not icon.has_meta(CaveMouth.KNOB) or hung == null:
+					not_built.append("%s, %s: icon %s of %s, knob %s, drawn way %s, front %s, space %s" % [named, state, icon != null, {} if icon == null else icon.way_in(), icon != null and icon.has_meta(CaveMouth.KNOB), hung != null, way["front"], way["space"]])
+				else:
 					if state == "unfound":
 						if icon.visible:
 							shown_unfound.append(named)
@@ -91,7 +97,9 @@ func run() -> void:
 				space.free()
 	policy.configure(map, {}, false)
 	print("knob_way_smoke: %d leaf ways through a standing rock mouth, %d hidden; %d show the mouth before they are found, %d leave it unfilled when found and shut, %d do not clear it when open" % [tally["faces"], tally["hidden"], shown_unfound.size(), not_filled.size(), not_clear.size()])
+	print("knob_way_smoke: %d looks at a way whose space draws its own front instead of a mouth" % tally["own_front"])
 	check(tally["hidden"] > 0, "the map has hidden ways through a standing rock mouth")
+	check(not_built.is_empty(), "every way through a rock mouth has its mouth and its drawn way: %d do not, e.g. %s" % [not_built.size(), not_built.slice(0, 8)])
 	check(shown_unfound.is_empty(), "before it is found no rock mouth shows that a way is there: %d do, e.g. %s" % [shown_unfound.size(), shown_unfound.slice(0, 8)])
 	check(not_shown.is_empty(), "found, the mouth stands: %s" % [not_shown.slice(0, 8)])
 	check(not_filled.is_empty(), "found and shut, the leaf stands in the drawn mouth and fills it: %d do not, e.g. %s" % [not_filled.size(), not_filled.slice(0, 8)])
@@ -101,13 +109,13 @@ func run() -> void:
 func unfilled(icon: PortalIcon, hung: WayObject) -> String:
 	var piece: MeshInstance3D = null
 	for one: MeshInstance3D in icon.pieces:
-		if str(one.name).begins_with("Frame"):
+		if str(one.name).begins_with("Frame") or str(one.name).begins_with("Opening"):
 			piece = one
 	if piece == null:
 		return ""
 	var box := AABB()
 	var first: bool = true
-	for leaf: MeshInstance3D in WayObject.hung_leaves(hung):
+	for leaf: MeshInstance3D in drawn_leaf(hung):
 		var here: AABB = icon.global_transform.affine_inverse() * leaf.global_transform * leaf.mesh.get_aabb()
 		box = here if first else box.merge(here)
 		first = false
@@ -117,6 +125,10 @@ func unfilled(icon: PortalIcon, hung: WayObject) -> String:
 	var deep: float = box.get_center().z
 	if deep < -0.6 or deep > MOUTH_DEEP:
 		return "its middle stands %.2f behind the mouth's front" % deep
+	if str(piece.name).begins_with("Opening"):
+		var dark: AABB = piece.transform * piece.mesh.get_aabb()
+		if box.position.z >= dark.position.z:
+			return "leaf hidden behind the dark at %.2f, its front at %.2f" % [dark.position.z, box.position.z]
 	var sill: float = TypedRead.num_of(icon.get_meta(BankMouth.SILL, 0.0))
 	if box.size.x < opening.x * FILLS or box.end.y < sill + opening.y * FILLS:
 		return "leaf %.2f wide up to %.2f in an opening %.2f wide from %.2f to %.2f" % [box.size.x, box.end.y, opening.x, sill, sill + opening.y]
@@ -145,4 +157,15 @@ func uncleared(icon: PortalIcon, hung: WayObject, view: MapRoomView) -> String:
 		var solid := shape as CollisionShape3D
 		if str(solid.get_parent().get_parent().name) == WayObject.LEAF_NODE and not solid.disabled:
 			return "its collider still stands"
+	var node := hung.get_node_or_null(WayObject.LEAF_NODE) as Node3D
+	if WayObject.hung_leaves(hung).is_empty() and node != null and node.visible:
+		return "it still hangs there"
 	return ""
+
+func drawn_leaf(hung: WayObject) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = WayObject.hung_leaves(hung)
+	var node: Node = hung.get_node_or_null(WayObject.LEAF_NODE)
+	if out.is_empty() and node != null:
+		for mesh: Node in node.find_children("*", "MeshInstance3D", true, false):
+			out.append(mesh as MeshInstance3D)
+	return out

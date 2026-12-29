@@ -1,4 +1,4 @@
-instance uniform vec4 tint : source_color = vec4(1.0);
+uniform vec4 tint : source_color = vec4(1.0);
 
 void fragment() {
 	ALBEDO = COLOR.rgb * tint.rgb;

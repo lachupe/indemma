@@ -24,6 +24,9 @@ var follow_enabled: bool = false
 ## How far over the feet of what it follows the camera looks, at full size (follow_offset()).
 const FOLLOW_OFFSET := Vector3(0, 0.7, 0)
 const FOLLOW_RESPONSE: float = 12.0
+const FOLLOW_RESPONSE_NEAR: float = 22.0
+const FOLLOW_NEAR_SIZE: float = 21.0
+const FOLLOW_FAR_SIZE: float = 36.0
 ## The closest the wheel takes the high view, at full size (room_scale); third person's is ThirdPersonCamera.CLOSEST
 ## (closest()).
 const CLOSEST: float = 8.0
@@ -262,6 +265,9 @@ func at_rest() -> bool:
 func follow_offset() -> Vector3:
 	return FOLLOW_OFFSET * room_scale
 
+func follow_response() -> float:
+	return clampf(remap(camera.size / maxf(room_scale, 0.001), FOLLOW_NEAR_SIZE, FOLLOW_FAR_SIZE, FOLLOW_RESPONSE_NEAR, FOLLOW_RESPONSE), FOLLOW_RESPONSE, FOLLOW_RESPONSE_NEAR)
+
 func resume_follow() -> void:
 	follow_enabled = is_instance_valid(follow_target)
 
@@ -283,7 +289,7 @@ func process_frame_work(delta: float) -> void:
 			if through >= 1.0:
 				_glide_seconds = 0.0
 		else:
-			focus = focus.lerp(desired, 1.0 - exp(-FOLLOW_RESPONSE * delta))
+			focus = focus.lerp(desired, 1.0 - exp(-follow_response() * delta))
 		update_camera()
 	elif easing:
 		update_camera()

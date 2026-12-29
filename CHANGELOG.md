@@ -6,6 +6,60 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-29 — Autowrapped dialogs such as Map requests open tall enough for their text.
+
+## 2026-12-29 — Weather no longer leaves Asking MUME behind after closing or timing out.
+
+## 2026-12-29 — Chains and lamps follow bends in cave walls.
+
+## 2026-12-29 — Closing the game takes its window away sooner.
+
+## 2026-12-29 — The world loads faster.
+
+## 2026-12-29 — Cobwebs and hung things stay where they hang when their models finish loading.
+
+## 2026-12-29 — The hobbit holes of a Shire village show their round doors to the green.
+
+## 2026-12-29 — The game now knows more creatures, objects and views through exits that players met while playing, many of them in the dwarven halls and Bree.
+
+## 2026-12-29 — With automatic commands shown, the Transcript says your level and experience to go instead of a raw data line.
+
+## 2026-12-29 — High view now defaults to Two heights for the moving camera (staying at resting height until you scroll while moving, with One height, Out a little, and Frame the route also available under Settings > Camera & View > Moving camera in the high view).
+
+## 2026-12-29 — Autowrapped dialogs such as Map requests now open tall enough for their text instead of clipping the bottom lines.
+
+## 2026-12-29 — Cave walls and gates are no longer darker than the rock around them.
+
+## 2026-12-29 — A hillside beside a house no longer goes flat.
+
+## 2026-12-29 — Lived-in rooms that are larger or smaller than usual now have windows too.
+
+## 2026-12-29 — Kit houses and forts no longer sometimes show as an old model or a bare door just after the game starts.
+
+## 2026-12-29 — A door in a rock opening or under a bridge stands in that opening.
+
+## 2026-12-29 — The lookup window (Who, Where, Quests, Track, Locate, Scout) now opens beside the right button column like Communications, avoids overlapping Communications when both are open, and keeps the Whois name box clear of its title.
+
+## 2026-12-29 — Harlond and Forlond have honed stone, carved window surrounds, and silver and blue-green wave patterns along Crab Alley.
+
+## 2026-12-29 — Weather no longer leaves Asking MUME behind after closing or timing out, and lookup waits stay consistent across closed windows and bound Whois keys.
+
+## 2026-12-29 — Seen from above, a cave no longer has blue sky and flat squares of land around it.
+
+## 2026-12-29 — Small limestone blocks now support the corners of the Harlond window surrounds.
+
+## 2026-12-29 — Chains and lamps follow bends in cave walls at their own hanging points.
+
+## 2026-12-29 — The window ledges now turn the corners above honed grey limestone bases in Harlond.
+
+## 2026-12-29 — The dark behind a doorway no longer shows as a black panel when the wall in front of you is see-through.
+
+## 2026-12-29 — Harlond’s Well Passage now has level stone footings, honed walls, and sea-green leaf tracery around the windows.
+
+## 2026-12-29 — No more endless "instance_buffer_pos" errors after visiting towns and caves.
+
+## 2026-12-29 — Smoke rises from house chimneys and over weaponsmiths' and armourers' workshops.
+
 ## 2026-12-29 — Long walks through several towns no longer fill the console with endless errors.
 
 ## 2026-12-29 — Widened quays have their planks, stone edges and bollards again.
@@ -243,57 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-28 — With your consent, Indemma notices when a room's name, description, area or terrain has changed in MUME and tells the project, so the map can follow.
 
 ## 2026-12-28 — "Introduce myself" in the Group window tells your group which avatar you chose; other Indemma players in the group then see your portrait and body.
-
-## 2026-12-28 — Capture and auto-examine need your consent, and their icons open a menu with on, off and what to keep or look at. The consent page now explains everything that is collected, with examples.
-
-## 2026-12-28 — Workers and the API reading tools use the newer Opus and Sonnet
-
-## 2026-12-28 — Group cards moved near the lower right corner can be clicked and dragged again; the empty room for effect notices no longer blocks them
-
-## 2026-12-28 — A creature killed while you are zoomed far out no longer leaves an oversized corpse when you zoom back in.
-
-## 2026-12-28 — Windows no longer cover the toolbox buttons at the right edge, wherever you drag them or left them last time; with the toolbox hidden they may use the whole width.
-
-## 2026-12-28 — Check container and shop replies against marked info boundaries on supported connections.
-
-## 2026-12-28 — The room details window no longer names ways you have not found.
-
-## 2026-12-28 — Walls and gate arches seen from inside a cave next to a building are now rock instead of flat colour.
-
-## 2026-12-28 — Broken stone ceilings now show ragged gaps with sky through them, and fallen stones below.
-
-## 2026-12-28 — Landings clear finished worktrees (FEAT.864)
-
-- After a landing, idle worktrees whose work is on main are removed with their local branch; the ones that still hold work are named.
-
-## 2026-12-28 — Modern room view (gear of the room card): shorter lines in MUME's order with names, states and opponents set apart, marks for attackers, target and selection, and identical mobs folded to one row. The room card no longer shows a finished fight, and a left click on a known death trap exit asks for a second click.
-
-## 2026-12-28 — The lines between the three sections of the button column at the right are brighter and stand clear of the buttons.
-
-## 2026-12-28 — Looking into the Chasm of Unqalome you now see the glowing ice at its bottom instead of a black hole.
-
-## 2026-12-28 — Hidden cave doors in free-standing rocks no longer show an open mouth: nothing until found, then the boulder or door fills it.
-
-## 2026-12-28 — Walls and gate arches seen from inside a cave next to a building are now rock instead of flat colour.
-
-## 2026-12-28 — The Great Hall of the Durghash shows one Red Eye behind the throne, and cave murals leave objects in front of the rock unpainted.
-
-## 2026-12-28 — Rooms described as daylit, and rooms with their roof open, are no longer dimmer by day than a room with a window.
-
-## 2026-12-28 — The mallorns of Lórien have golden crowns again instead of white ones.
-
-## 2026-12-28 — Cave wall art, hung and mounted props and painted ceilings sharpen up close on every graphics preset.
-
-## 2026-12-28 — Model textures follow four preset levels. Visible characters take priority for detail.
-
-## 2026-12-28 — Mobile frees dedicated shadow meshes when sun shadows are disabled.
-
-## 2026-12-28 — The gates of two orc outposts are flanked by sharpened logs.
-
-## 2026-12-28 — The road to Fornost now leads all the way to the town's gate.
-
-## 2026-12-28 — The rock slab above the Burned Valley has a real stone surface, and the secret door at the Stone Staircase is a stone door instead of boulders.
-
-## 2026-12-28 — The High Moors around Rivendell have thicker scrub and greener slopes into the valley.
-
-## 2026-12-28 — The butchery and the abandoned store in Dol Guldur keep only the pieces their descriptions place there.

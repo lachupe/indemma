@@ -1788,13 +1788,22 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for label: String in rooms:
 		var ids: Array = rooms[label]
 		var step: int = maxi(1, ids.size() / 12)
-		for index: int in range(0, ids.size(), step):
+		var sample: Array[int] = []
+		sample.assign(range(0, ids.size(), step))
+		var caves: Array[String] = ["118890", "784"]
+		for cave: String in caves:
+			var at: int = ids.find(cave)
+			if at >= 0 and at not in sample:
+				sample.append(at)
+		for index: int in sample:
 			var id: String = ids[index]
 			var view := MapRoomView.new()
 			root.add_child(view)
 			view.build_map_room(catalogue, overlay, id)
 			MapProps.build(view, catalogue, overlay)
 			built += 1
+			if id in caves:
+				print("hung at a wall, built cave %s for %s" % [id, label])
 			check_shell_wall_slots(view, id)
 			if view.has_node("Props"):
 				for name: Variant in view.get_node("Props").get_meta("unplaced", []):

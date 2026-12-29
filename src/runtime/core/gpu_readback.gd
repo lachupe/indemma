@@ -65,6 +65,18 @@ static func _entries(mesh: Mesh, key: StringName) -> Array:
 	_lock.unlock()
 	return result
 
+static func shared(mesh: Mesh, key: StringName) -> Array:
+	return _entries(mesh, key)
+
+static func share(mesh: Mesh, key: StringName, rows: Array) -> Array:
+	_lock.lock()
+	if not mesh.has_meta(key):
+		rows.make_read_only()
+		mesh.set_meta(key, rows)
+	var result: Array = mesh.get_meta(key)
+	_lock.unlock()
+	return result
+
 static func _slot(mesh: Mesh, key: StringName, surface: int) -> Array:
 	var entries: Array = _entries(mesh, key)
 	return entries[surface] if surface < entries.size() and entries[surface] is Array else []
@@ -686,6 +698,13 @@ static func shadow_for(source: ArrayMesh, drawn: PackedInt32Array) -> ArrayMesh:
 		if drawn[surface] > (cast[surface] if surface < cast.size() else 0):
 			return null
 	return shadow
+
+static func held_levels(mesh: ArrayMesh, surface: int) -> Dictionary:
+	var whole: Array = _entries(mesh, WHOLE)
+	if surface >= whole.size() or not whole[surface] is Dictionary:
+		return {}
+	var held: Dictionary = whole[surface]
+	return held.duplicate()
 
 static func level_counts(mesh: ArrayMesh) -> PackedInt32Array:
 	var surfaces: int = mesh.get_surface_count()

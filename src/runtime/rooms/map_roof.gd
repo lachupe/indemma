@@ -239,6 +239,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 			else:
 				build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
 			add_domes(covered, anchor, look)
+		smoke_smithy()
 	HouseKitCrown.draw_annex(self, anchor_id)
 	darken_secret_front(covered, catalogue)
 	refresh_extent()
@@ -248,6 +249,22 @@ func darken_secret_front(covered: Array[Vector3i], catalogue: MapCatalogue) -> v
 	var front: Array = BuildingIndex.front_of(roof_facts, covered)
 	if not front.is_empty():
 		SecretDark.hang(self, catalogue, str(front[2]), Grid.SIDES[(TypedRead.int_val(front[1]) + 2) % 4])
+
+func smoke_smithy() -> void:
+	if pieces.is_empty() or ChimneySmoke.hearth_of(map_catalogue, rooms) != ChimneySmoke.Hearth.SMITHY \
+			or glows.any(func(glow: MeshInstance3D) -> bool: return ChimneySmoke.is_smoke(glow)):
+		return
+	var top: AABB = pieces[0].transform * pieces[0].get_aabb()
+	var over := Vector3(top.get_center().x, top.end.y, top.get_center().z)
+	var nearest := Vector3.INF
+	for cell: Vector3i in covered_cells:
+		var middle := offset(cell - _anchor_cell)
+		middle.y = over.y
+		if nearest == Vector3.INF or middle.distance_squared_to(over) < nearest.distance_squared_to(over):
+			nearest = middle
+	if maxf(absf(nearest.x - over.x), absf(nearest.z - over.z)) > Grid.SIZE * 0.5 + 0.1:
+		over = nearest
+	glows.append(ChimneySmoke.rise(self, over, ChimneySmoke.Hearth.SMITHY, anchor_id))
 
 func lid_kit() -> String:
 	if covering == "elven":
@@ -358,6 +375,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 			var stack := Smial.hillside_chimney(specs, edges, anchor_id, level)
 			if stack != null:
 				add_mesh(stack, HouseScans.material_for("stone"), "SmialChimney")
+				smoke_at(Smial.chimney_top(specs, anchor_id, level))
 		if not turf_open.is_empty():
 			var trim := Smial.eaves_mesh(specs, edges, level)
 			if trim != null:
@@ -398,6 +416,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		if str(part[2]) in FRONT_PARTS and material is ShaderMaterial:
 			material = Palette.both(material as ShaderMaterial)
 		add_mesh(part[0], material, str(part[2]))
+	smoke_at(Smial.chimney_top(specs, anchor_id, level))
 	turf_extent = AABB()
 	for spec: Dictionary in specs:
 		var rect: Rect2 = (spec["rect"] as Rect2).grow(Smial.WALL_OUT)
@@ -475,6 +494,14 @@ func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level
 	add_mesh(hill[0], Smial.turf_material(turf_colour), "Turf")
 	add_mesh(hill[1], HouseScans.material_for("stone"), "Eaves")
 	add_mesh(hill[2], HouseScans.material_for("stone"), "SmialChimney")
+	var stack: AABB = hill[2].get_aabb()
+	if stack.size.y > 0.0:
+		smoke_at(Vector3(stack.get_center().x, stack.end.y, stack.get_center().z))
+
+func smoke_at(at: Vector3) -> void:
+	var hearth := ChimneySmoke.hearth_of(map_catalogue, rooms)
+	if at != Vector3.INF and hearth != ChimneySmoke.Hearth.COLD:
+		glows.append(ChimneySmoke.rise(self, at, hearth, anchor_id))
 
 func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -> bool:
 	var drawn := Rect2()
@@ -558,7 +585,11 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			window_panes.transform = seat
 			add_child(window_panes)
 			show_windows()
+		glows.append_array(ChimneySmoke.of_plan(self, plan, seat, ChimneySmoke.hearth_of(map_catalogue, rooms), anchor_id))
 		if plan.is_empty():
+			var file := TypedRead.text(TypedRead.dict(SmialModel.models(), name), "path") if named_model.is_empty() else name
+			for mouth: Vector3 in ChimneySmoke.model_mouths(file, seat):
+				smoke_at(mouth)
 			dress_windows(seat)
 		return true
 	return false
@@ -840,6 +871,9 @@ func seat_on(height: float, lowest: float) -> void:
 			moving.append(piece)
 	if fits_wall_top and window_panes != null:
 		moving.append(window_panes)
+	for glow: Node3D in glows:
+		if ChimneySmoke.is_smoke(glow as MeshInstance3D) and glow.get_parent() in [self, get_node_or_null("HouseKitCrown")]:
+			moving.append(glow)
 	for part: Node3D in moving:
 		part.position.y += amount
 	if not bearings.is_empty():
@@ -1168,7 +1202,8 @@ func add_chimney(covered: Array, anchor: Vector3i, ridge_x: bool, eaves: Diction
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("chimney:" + anchor_id).hash()
-	if rng.randf() > CHIMNEY_CHANCE:
+	var hearth := ChimneySmoke.hearth_of(map_catalogue, rooms)
+	if rng.randf() > CHIMNEY_CHANCE and hearth != ChimneySmoke.Hearth.SMITHY:
 		return
 	var cell: Vector3i = covered[rng.randi() % covered.size()]
 	var footprint: Rect2 = cell_footprint(eaves.get(cell, [true, true, true, true]))
@@ -1201,6 +1236,8 @@ func add_chimney(covered: Array, anchor: Vector3i, ridge_x: bool, eaves: Diction
 	var roof: MeshInstance3D = pieces[0]
 	view.position = offset(cell - anchor) + place + Vector3(0.0, bottom, 0.0) - roof.position
 	roof.add_child(view)
+	if hearth != ChimneySmoke.Hearth.COLD:
+		glows.append(ChimneySmoke.rise(view, Vector3(0.0, top - bottom + 0.1, 0.0), hearth, anchor_id))
 
 func build_fascia(cells: Array, present: Dictionary[Vector3i, bool],
 		eaves: Dictionary[Vector3i, Array], anchor: Vector3i, look: Dictionary, out: float = FASCIA_OUT) -> void:

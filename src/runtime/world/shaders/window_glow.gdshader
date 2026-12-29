@@ -6,7 +6,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley;
 #include "res://src/runtime/houses/shaders/house_cutaway.gdshaderinc"
 
 global uniform float night_glow;
-instance uniform float house_dark = 0.0;
+uniform float house_dark = 0.0;
 varying vec3 pane_position;
 
 varying vec4 pane_meta;

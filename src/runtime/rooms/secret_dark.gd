@@ -43,7 +43,7 @@ func follow() -> void:
 			continue
 		var panes := PieceSurfaces.own_override(drawn) as ShaderMaterial if drawn is MultiMeshInstance3D else null
 		if panes != null and panes.shader == HouseKitCrown.WINDOW_SHADER:
-			drawn.set_instance_shader_parameter(PANE_PARAMETER, 1.0 if _dark else 0.0)
+			PieceSurfaces.dress(drawn, {PANE_PARAMETER: 1.0 if _dark else null})
 
 func _on_secrets(_id: String, _way: String) -> void:
 	follow()

@@ -305,6 +305,8 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		model_path = path
 		model_seat = seat
 		mark_door_leaf(path, found, seat)
+		for mouth: Vector3 in ChimneySmoke.model_mouths(path, seat * Transform3D(Basis(Vector3.UP, PI))):
+			smoke_at(mouth)
 	return true
 
 func mark_door_leaf(path: String, found: Array[Array], seat: Transform3D) -> void:
@@ -338,6 +340,7 @@ func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 		shell_panes = house.panes.node()
 		shell_panes.transform = turn
 		add_child(shell_panes)
+	glows.append_array(ChimneySmoke.of_plan(self, plan, turn, ChimneySmoke.hearth_of(catalogue_of(), TypedRead.arr(plan, "rooms")), look_seed()))
 	set_meta(HouseKitCrown.DOOR_FOOT_META, turn * HouseKitCrown.plan_foot(plan))
 	set_meta(HouseKitCrown.DOOR_SIDE_META, "north")
 	set_meta("model", path)
@@ -470,6 +473,9 @@ func add_smial_parts(placed: Dictionary) -> bool:
 		piece.set_meta("faded_material", MaterialLibrary.faded_model(each[2], FADE_OPACITY))
 		if each.size() > 3 and not str(each[3]).is_empty():
 			piece.set_meta(HouseDoor.LEAF, str(each[3]))
+	var seat: Transform3D = placed["transform"]
+	for mouth: Vector3 in ChimneySmoke.model_mouths(TypedRead.text(placed, "path"), seat):
+		smoke_at(mouth)
 	set_meta("smial_model", str(placed["name"]))
 	set_meta("smial_door", placed["door"])
 	set_meta("smial_size", placed["size"])
@@ -502,6 +508,17 @@ func build_smial(across: float, deep: float, look: Dictionary) -> void:
 		var piece: MeshInstance3D = add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
 		if str(part[2]) == "Turf":
 			piece.set_meta("faded_material", MaterialLibrary.faded_model(Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), Palette.FADE_OPACITY))
+
+	smoke_at(Smial.chimney_top([spec], look_seed(), 0.0))
+
+func hearth() -> ChimneySmoke.Hearth:
+	var known := catalogue_of()
+	return ChimneySmoke.hearth_of(known, SpaceRead.members_of(known.layout, space) if known != null and known.layout != null else [])
+
+func smoke_at(at: Vector3) -> void:
+	var lived := hearth()
+	if at != Vector3.INF and lived != ChimneySmoke.Hearth.COLD:
+		glows.append(ChimneySmoke.rise(self, at, lived, look_seed()))
 
 static func front_aside(record: Dictionary, across: float) -> float:
 	var placement: Transform3D = record.get("placement", Transform3D.IDENTITY)
