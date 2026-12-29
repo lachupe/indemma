@@ -249,6 +249,9 @@ func reset() -> void:
 ## Follows `target`, easing onto it (FOLLOW_RESPONSE), or with `snap` there at once: a cut. Either takes over
 ## from a glide under way.
 func follow(target: Node3D, snap: bool = false) -> void:
+	if not snap and target != follow_target:
+		focus = kept_in_view(focus)
+		_view_hold = 0.0
 	follow_target = target
 	follow_enabled = true
 	_glide_seconds = 0.0
