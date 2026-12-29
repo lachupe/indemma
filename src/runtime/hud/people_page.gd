@@ -27,6 +27,7 @@ func _init(command: String, words: String, hint: String) -> void:
 	head.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	add_child(head)
 	HudStyle.window_button(ask_button, "Refresh", &"primary")
+	ask_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	ask_button.tooltip_text = hint
 	ask_button.pressed.connect(func() -> void: command_requested.emit(source))
 	head.add_child(ask_button)
@@ -99,6 +100,7 @@ func _row(person: PlayerList.Person, own: bool) -> HBoxContainer:
 	line.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	var named := HudStyle.text(person.name, HudStyle.SMALL_SIZE, &"title")
 	named.custom_minimum_size.x = NAME_WIDTH
+	named.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	line.add_child(named)
 	var words: PackedStringArray = []
 	if not person.mark.is_empty():
@@ -109,16 +111,20 @@ func _row(person: PlayerList.Person, own: bool) -> HBoxContainer:
 		words.append("(%s)" % person.state.to_lower())
 	var about := HudStyle.text(" ".join(words), HudStyle.SMALL_SIZE, &"text_dim")
 	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	HudStyle.cut_with_dots(about)
 	line.add_child(about)
 	if own:
 		return line
-	var tell := HudStyle.window_button(null, "Tell", &"", tell_requested.emit.bind(person.name))
-	tell.name = "Tell"
-	tell.tooltip_text = "Write a tell to " + person.name
-	line.add_child(tell)
-	var whois := HudStyle.window_button(null, "Whois", &"", command_requested.emit.bind("whois " + person.name))
-	whois.name = "Whois"
-	whois.tooltip_text = "Ask the game about " + person.name
-	line.add_child(whois)
+	line.add_child(_row_button("Tell", "Write a tell to " + person.name, tell_requested.emit.bind(person.name)))
+	line.add_child(_row_button("Whois", "Ask the game about " + person.name, command_requested.emit.bind("whois " + person.name)))
 	return line
+
+static func _row_button(words: String, tip: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.name = words
+	HudStyle.exit_pill(button, words)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.tooltip_text = tip
+	button.pressed.connect(action)
+	return button
