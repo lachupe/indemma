@@ -148,3 +148,7 @@ The change now rides in the house kit branch as 7f15ec2fcd (integration/house-ki
 ## Note 2026-12-29
 
 Checked by Hardening 2026-12-29 21:25: every commit of mapedit/last-1229@7a0509cf91 is contained in integration/bake-1229-1300; waits for that bake's landing and a look.
+
+## Note 2026-12-30
+
+Picture of main 39ef2040aa, room 7996 (orbit 24, distance 44): the glass dome is drawn in the distance with its ribs, partly behind a tree. A clear view at the reported camera (eyes, heading 24, a few steps apart) is still to be taken before this can be closed.
