@@ -1,13 +1,15 @@
 ---
 id: "FIX.2319"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Hardening"
+closed: "2026-12-29"
+superseded_by: "FIX.2195"
 ---
 
 # FIX.2319 — Wrapped quiet info reply leaks I<hex> marker lines to Log when war fame has no number
@@ -50,3 +52,7 @@ Blockers / unverified: <explicit, or none>
 ## Live test 2026-12-29
 
 Found in laptop live test 2026-12-29 (Idwar, feat/899-ux-phase2-1229 @ 8de3a7263d, board ba18de5198b0), USER REPORT: marker lines appear in the Log about once a minute. MUME wraps the marked quiet info reply at ~80 cols into 2 lines (I<hex>[ Fornost| unknown at war| ... | 66 / | 66 | 127 | 127 ]I<hex>); core passes both as Terminal.Output + Log.Line and fails Input.Reply with no reply. Root cause inspected in mume3d-libs/mumetext/src/mumetext/MarkedInfo.cpp:133: fame regex requires (-?\d[\d,]*) so "unknown at war" makes marked_info::parse() return {}, causing QuietCapture::readMarkedLine() (QuietCapture.cpp:292-320) to release both lines unmasked. Needs indemma-libs C++ fix extending FEAT.819 (also check wrap boundaries without |). Do not hack in GDScript.
+
+## Superseded 2026-12-29 by FIX.2195
+
+Duplicate of FIX.2195, which already fixed 'unknown at war' and token-based marked-info hiding in indemma-libs origin/main @ d2c5ab7 (merged 2026-12-29 12:01). Laptop live run used a pre-d2c5ab7 libmumecore_godot.so.
