@@ -60,3 +60,7 @@ From the review of indemma-libs land/libs-joint-1227b (<storage>/readings/libs-j
 ## Decisions and evidence
 
 29 Dec: the wording for the protocol document is in fix/bugfixing-nobake-1229n (next no-bake branch); the cure itself is the library branch fix/2120-ended-effects-1228 @ 14687a1995.
+
+## Decisions and evidence
+
+29 Dec: independent reviews 162, 164 and 165: LAND for the one library branch indemma-libs fix/quiet-rest-1229 @ 0a6c00395f4257df67547957c45dc54a4df58cc0 (library main 59e58cf merged, suite 41 of 41, storage/rented/results/main-1229-165727-3234626). Live check ordered from Live testing (f2b3fbf8ccd2, ae92c168b4ea).
