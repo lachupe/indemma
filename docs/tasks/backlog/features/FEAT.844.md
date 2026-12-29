@@ -107,3 +107,7 @@ User, 29 December: “Please, give it abproper another overhaul. Deep one, remov
 ## Overhaul builds and views
 
 Pushed feat/dwarf-overhaul-1229 @ 829135d357. Gate passed 9/9 with ceilings and stair included. Both reviews cover the tip. Handover passed, coordinator request bae704055b76. Local evidence storage/ered1228/overhaul-preview/Readme.md and Blue-Mountains-overhaul-preview.zip. Five views taken over nb10 confirm vaulted apartment galleries and filled ramp shoulders. Old lower walls still visible in this bake. After release run PYTHONPATH=. python3 ../storage/ered1228/installed-stone.py data/world and inspect old and OTHER rows, both ramp views, Mahal statue clearance and six tips, the pool, top tower rooms, lower tower shells, Rubies and stair. Compare storage/ered1228/installed-before.txt. Await the coordinator package, no trial bake.
+
+## Package accepted
+
+Coordinator accepted 829135d357 in the 13:00 set on 29 December, board f4a060398433, preserving both wall kit rows with FIX.2246. Release notification requested. Pre-bake proof on nb10 shows four tiers at 97328 and the dark hole filled from both ends of the grade. Three low legacy walls still visible in the preview are the three generic rest sections covered by this bake change.
