@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec: cause: the passage behind a bridge opening (OpeningDark.arch_fan, called by build_abutment_opening in cave_mouth.gd) had no normals under a lit material and faded to black. Cure on fix/2346-black-openings-1229 @ bc0f564178; its first version left 7349 too dark, the last one is not pictured yet. 1384's width is old baked data: data/cave_shell_pilot.json asks for 8.0 (MAPEDIT.1565, the user's ruling), so the next side bake makes it wider, not narrower.
+
+## Decisions and evidence
+
+29 Dec 21:05: three tries rejected by picture (2346-before-after.png, 2346-tip.png, 2346-third.png in storage/topics/bugfixing-1224b): fan normals out of the face, normals up, and the bridge's rubble with a fade in the vertex colour. The cause is in opening_dark.gdshader shape 5, which cuts the ambient light (AO 0.3) and the colour, so in a bridge's shadow nothing is left. Last try: the original drawing, only the ambient share at the front corrected, on fix/2346-passage-shade-1229. Never land fix/2346-black-openings-1229.
