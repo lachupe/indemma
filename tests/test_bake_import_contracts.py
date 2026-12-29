@@ -1,7 +1,7 @@
 """The contracts the bake's executed-code key relies on (tests/import_contracts_support.py), each a ratchet at 0 over the code the release
 steps run (their declared files, bake/ and tools/ alike), each pinned on
 small sources: no module body mutates another project module at import; no module is read by a computed name; a module value comes only
-from an import binding or the module naming itself; every Python process a step starts is step_record.command()'s; no bake module or tools
+from an import binding or the module naming itself; every Python process a step starts is step_record.command()'s or asked()'s; no bake module or tools
 library opens a project data file at import before bake.shared.code_ran is loaded (run, each module in a fresh process).
 
     python3 -m unittest tests/test_bake_import_contracts.py
@@ -293,7 +293,7 @@ class PythonStarts(unittest.TestCase):
 
     def test_the_launcher_another_program_and_an_own_restart_are_no_start(self):
         said = started("import os, subprocess, sys\nfrom bake.shared import step_record\n"
-                       "def f(out):\n    subprocess.run(step_record.command('bake.x', out))\n    subprocess.run(['git', 'rev-parse'])\n"
+                       "def f(out):\n    subprocess.run(step_record.command('bake.x', out))\n    subprocess.run(step_record.asked('bake.x', out))\n    subprocess.run(['git', 'rev-parse'])\n"
                        "    os.execv(sys.executable, [sys.executable] + sys.orig_argv[1:])\n"
                        "def g():\n    command = ['tools/godot_slot.sh', './run.sh']\n    subprocess.call(command)\n")
         self.assertEqual(said, [])

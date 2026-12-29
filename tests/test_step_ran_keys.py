@@ -22,7 +22,7 @@ ENTRY = """\
 import os
 import subprocess
 import sys
-from {pkg} import helpers, idle, tables, guard
+from {pkg} import helpers, idle, tables, guard, put
 from {pkg}.tables import LIMIT
 
 
@@ -46,6 +46,12 @@ def main(out):
     value += memo.filled(1) + memo.filled(1)
     from bake.shared import step_record
     subprocess.run(step_record.command("{pkg}.child"), check=True)
+    answer = os.path.join(os.path.dirname(os.path.dirname(out)), "tmp", "answer.txt")
+    subprocess.run(step_record.asked("{pkg}.question", answer, "3"), check=True)
+    with open(answer) as handle:
+        value += int(handle.read())
+    if os.environ.get("ASK_THEN_PUT"):
+        put.put(2)
     if len(sys.argv) > 2:
         with open(sys.argv[2]) as handle:
             value += len(handle.read())
@@ -57,6 +63,42 @@ if __name__ == "__main__":
     from {pkg} import late_vals
     main(sys.argv[1] + guard.SUFFIX)
 """
+QUESTION = """\
+import sys
+from . import asked_more, put
+
+
+def answer(x):
+    return x + asked_more.more() + put.seen()
+
+
+if __name__ == "__main__":
+    with open(sys.argv[1], "w") as handle:
+        handle.write("%d" % answer(int(sys.argv[2])))
+"""
+PUT = """\
+import os
+from bake.shared import paths, store
+
+
+def seen():
+    if not os.environ.get("ASK_THEN_PUT"):
+        return 0
+    held = store.Store(paths.bake_store())
+    try:
+        return len(dict(held.reader().all("thing")))
+    finally:
+        held.close()
+
+
+def put(value):
+    held = store.Store(paths.bake_store())
+    try:
+        with held.tx() as tx:
+            tx.put("thing", "one", {"value": value}, by="fixture")
+    finally:
+        held.close()
+"""
 FILES = {
     "__init__.py": "",
     "helpers.py": "def used():\n    return 1\n\n\ndef unused():\n    return 2\n",
@@ -67,6 +109,9 @@ FILES = {
     "worker.py": "def work():\n    return 5\n",
     "fill.py": "def fill(x):\n    return x + 6\n",
     "memo.py": "from bake.shared import code_ran\nfrom . import fill\n\n\n@code_ran.memo()\ndef filled(x):\n    return fill.fill(x)\n",
+    "put.py": PUT,
+    "question.py": QUESTION,
+    "asked_more.py": "def more():\n    return 9\n",
     "child.py": "def run():\n    return 7\n\n\nif __name__ == '__main__':\n    run()\n",
 }
 
@@ -258,6 +303,81 @@ class RanKeys(unittest.TestCase):
         self.edit("helpers.py", "return 2", "return 22")
         self.run_step("a")
         self.assertIn("a step it reads ran again: done:a", step_folders.why_not(self.work, "m"))
+
+    def ran(self, *more):
+        """run() again: whether the step ran, by its output's mtime; its done.json must hold either way."""
+        out = os.path.join(self.work, "a", "out", "one.txt")
+        before = os.stat(out).st_mtime_ns
+        self.run_step("a", *more)
+        return os.stat(out).st_mtime_ns != before
+
+    def held(self):
+        with open(os.path.join(self.work, "a", step_folders.DONE)) as handle:
+            return json.load(handle)
+
+    def test_a_questions_code_stands_apart_from_the_steps(self):
+        self.run_step()
+        held = self.held()
+        [row] = held["asked"]
+        self.assertEqual((row["entry"], row["args"]), (self.pkg + ".question", ["3"]))
+        self.assertIn(self.name("asked_more.py"), row["code"])
+        self.assertNotIn(self.name("asked_more.py"), held["code"])
+        self.assertIn(self.name("child.py"), held["code"])
+        self.assertEqual(step_folders.ran_of(held)["asked"], held["asked"])
+
+    def test_a_question_that_gives_the_same_answer_keeps_the_step_done(self):
+        self.run_step()
+        first = self.held()
+        self.edit("asked_more.py", "return 9", "return 4 + 5")
+        self.assertIn(self.name("asked_more.py"), self.why())
+        self.assertEqual([names for _what, names in step_folders.moved_parts("a", first)], [[self.name("asked_more.py")]], "needs.py and the manifest see it")
+        self.assertFalse(self.ran())
+        second = self.held()
+        self.assertNotEqual(first["asked"][0]["code"], second["asked"][0]["code"])
+        self.assertEqual(dict(first, asked=0), dict(second, asked=0))
+        self.assertFalse(os.path.exists(os.path.join(self.work, "a", "tmp")))
+        self.assertNotEqual(step_folders._ran_sum(first), step_folders._ran_sum(second), "the manifest step records the new code")
+
+    def test_a_question_that_gives_another_answer_runs_the_step(self):
+        self.run_step()
+        self.edit("asked_more.py", "return 9", "return 10")
+        self.assertTrue(self.ran())
+
+    def test_a_question_that_reads_a_new_file_runs_the_step(self):
+        self.run_step()
+        self.edit("asked_more.py", "return 9", "return 9 + 0 * len(open(%r).read())" % self.data)
+        self.assertTrue(self.ran())
+        self.edit("asked_more.py", "return 9 + 0", "return 9 - 0")
+        self.assertFalse(self.ran(), "the file is watched now")
+
+    def test_a_question_that_reads_the_steps_own_output_runs_the_step(self):
+        self.run_step()
+        out = os.path.join(self.work, "a", "out")
+        self.edit("asked_more.py", "return 9", "return 9 + 0 * len(__import__('os').listdir(%r))" % out)
+        self.assertTrue(self.ran())
+
+    def test_a_question_that_fails_runs_the_step(self):
+        self.run_step()
+        self.edit("asked_more.py", "return 9", "raise SystemExit(3)")
+        with self.assertRaises(AssertionError):
+            self.ran()
+        self.edit("asked_more.py", "raise SystemExit(3)", "return 9")
+        self.run_step()
+
+    def test_a_question_over_a_kind_the_step_writes_afterwards_is_an_ordinary_child(self):
+        self.steps["a"] = self.steps["a"]._replace(writes=("one.txt", "thing"))
+        with mock.patch.dict(os.environ, {"ASK_THEN_PUT": "1"}), mock.patch.object(step_folders, "kind_writes", lambda tag: ("thing",) if tag == "a" else ()), \
+                mock.patch.object(step_folders, "file_writes", lambda tag: ("one.txt",)):
+            self.run_step()
+            self.assertNotIn("asked", self.held(), "the step wrote the kind after it asked: the question cannot be asked again over the same store")
+            self.assertIn(self.name("asked_more.py"), self.held()["code"])
+
+    def test_the_steps_own_code_moving_with_the_questions_runs_the_step(self):
+        self.run_step()
+        self.edit("asked_more.py", "return 9", "return 4 + 5")
+        self.edit("helpers.py", "return 2", "return 22")
+        self.assertIn(self.name("helpers.py"), self.why())
+        self.assertTrue(self.ran())
 
 
 if __name__ == "__main__":

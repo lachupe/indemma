@@ -617,6 +617,36 @@ class GarrisonBodiesTest(unittest.TestCase):
         self.assertTrue(any(p["part"] in ("portal", "gate_arch") for p in crown["placements"]))
         self.assertEqual([p["way"] for p in crown["shut"] if "way" in p], [["1", "north"]])
 
+    def wall_row_under_an_upper_way(self, secret: bool):
+        from tools.house_lab import city_crowns
+        frooms = {"1": self.row(9.5, -0.5, 1, 1), "3": self.row(10.5, -0.5, 1, 1), "5": self.row(9.5, -0.5, 1, 1, 1), "6": self.row(8.5, -0.5, 1, 1, 1),
+                  "7": self.row(9.5, -0.5, 1, 1, 3), "8": self.row(8.5, -0.5, 1, 1, 3)}
+        rooms = {"5": {"exits": {"west": {"target": "6"}}}, "7": {"exits": {"west": {"target": "8"}}}}
+        way = hidden_way("5", "west", "6", "east") if secret else {"a": "5", "b": "6", "dir_a": "west", "dir_b": "east"}
+        cells, body = [(10, 0), (11, 0)], ["1", "3"]
+        gaps = city_crowns._upper_gaps(cells, frooms, rooms, {"edges": [{**way, "doorway": {"opening": {"width": 2.8, "height": 3.4}}}]})
+        return city_crowns._extract_crown(
+            city_crowns._wall_fixture(cells), city_crowns._anchor_at(cells, cells[0]), body, stone_colour=city_crowns.FORNOST_WALL_TONE,
+            placements_of=lambda rows: city_crowns._wall_placements(cells, rows, gaps=gaps))
+
+    def west_solids(self, crown: dict, height: float) -> list[tuple[float, float]]:
+        from tools.house_lab import city_crowns
+        boxes = [box_of(p) for p in crown["placements"] if p["shape"] == "box" and p["layer"] != "roof"]
+        at = height - float(city_crowns.P.LEVEL)
+        return sorted((low[2], high[2]) for low, high in boxes if low[0] < -7.5 and low[1] < at < high[1])
+
+    def test_a_wall_row_leaves_the_way_of_a_room_standing_over_it_open(self):
+        crown = self.wall_row_under_an_upper_way(False)
+        for height, shut in ((2.0, True), (4.5, True), (5.0, False), (7.9, False), (8.2, True)):
+            self.assertEqual(any(low < 0.0 < high or -1.3 < low < 1.3 for low, high in self.west_solids(crown, height)), shut, height)
+        self.assertEqual([p["part"] for p in crown["placements"] if p["part"] == "blind_glass"], [])
+        feet = [(p["origin"], p["size"]) for p in crown["placements"] if p["part"] == "plinth"]
+        self.assertEqual(len(feet), len({str(foot) for foot in feet}))
+
+    def test_a_hidden_way_over_a_wall_row_is_never_walled_in_silence(self):
+        with self.assertRaises(ValueError):
+            self.wall_row_under_an_upper_way(True)
+
     def test_window_words_name_the_room_sides_and_not_neighbouring_doors(self):
         from tools.house_lab import city_crowns
         self.assertEqual(city_crowns._window_sides("Small windows high on the northern wall."), {"north"})

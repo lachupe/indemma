@@ -191,12 +191,12 @@ func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: 
 
 func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary, hone: bool = false) -> ShaderMaterial:
 	KitLoad.note_stand_ins(KitLoad.paths_of(mesh))
+	var colours: Array = SideFinish.look_colour(look)
+	if natural_look(look):
+		return RockSkin.shared(colours[0], NATURAL_STONE)
 	var scanned := HouseScans.piece_material(mesh)
 	if scanned != null:
 		return scanned
-	var colours: Array = SideFinish.look_colour(look)
-	if look.size() > 4 and str(look[4]) == NATURAL_STONE:
-		return RockSkin.shared(colours[0], NATURAL_STONE)
 	var path: String = TypedRead.text(facts, "path")
 	if not _even_paths.has(path):
 		_even_paths[path] = WallKits.even_file(path)
@@ -224,8 +224,11 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary, hone
 		made = SideFinish.face_material(mesh, path, stone, tint * step * tone, saturation)
 	return made
 
+static func natural_look(look: Array) -> bool:
+	return look.size() > 4 and str(look[4]) == NATURAL_STONE
+
 static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:
-	if rock.is_empty() or WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():
+	if rock.is_empty() or natural_look(look) or WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():
 		return look
 	return worn_look(look, rock)
 
@@ -258,7 +261,7 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 		var towards: Array = []
 		var away: Array = []
 		for pose: Transform3D in poses_of(row[4]):
-			var into: float = (line - pose.origin).dot(outward) if path == spur or path.get_file() == "cave-detail.glb" else pose.basis.z.dot(outward)
+			var into: float = (line - pose.origin).dot(outward) if path == spur or path.get_file() in FREE_STANDING else body_back(pose, path).dot(outward)
 			(towards if way or into > 0.0 else away).append(pose)
 		if not away.is_empty():
 			out[group] = ClosedBays.laid(row, str(row[0]), away)
@@ -269,6 +272,9 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 			made[1] = worn
 			out[group + "|cave"] = made
 	return out
+
+static func body_back(pose: Transform3D, path: String) -> Vector3:
+	return pose.basis.z + pose.basis.x if path.get_file().contains("corner") else pose.basis.z
 
 static func row_facts(row: Array, meshes: Dictionary) -> Dictionary:
 	return row[8] if row.size() > 8 else meshes.get(str(row[0]), {})
@@ -1605,6 +1611,7 @@ const FADE_OVER: Dictionary[String, Array] = {"tharbad/gate-tower": [Vector3(0.7
 
 const FADE_BODY: float = 1.0
 const FADE_ORTHO: float = 200.0
+const FREE_STANDING: Array[String] = ["cave-detail.glb", "corner-stone.glb"]
 
 static func stands_before(box: AABB, subject: Vector3, body: Vector3, eye: Vector3) -> bool:
 	if subject.x >= box.position.x and subject.x <= box.end.x and subject.z >= box.position.z and subject.z <= box.end.z and subject.y <= box.end.y:
