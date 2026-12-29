@@ -12,17 +12,17 @@ verification: {}
 # FIX.2327 — Fornost — verify roof cutaways across new houses and rooms including Minas
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
+Request: “Ok, reshape Minas Brethil properly and check lids unpacking in all the new rooms and houses in Fornost as well. Fix issues as you go, work in parallel.” “And prepare your work for handing over, we need this in the coming release”
+Outcome: identify missing coverings and check cutaways on entry and exit.
+Depends on: MAPEDIT.1637
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Check the opening and restoration of lids across Fornost houses and rooms including Minas.
+- Preserve intentionally open streets, wall walks and outdoor courtyards.
 
 ## Validation
 

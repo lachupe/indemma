@@ -13,9 +13,9 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: “Ok, reshape Minas Brethil properly and check lids unpacking in all the new rooms and houses in Fornost as well. Fix issues as you go, work in parallel.” “And prepare your work for handing over, we need this in the coming release”
+Rooms: 24 Minas rooms in storage/fornost-castle29/castle.md.
+Expected result: continuous gate axis and full square court.
 
 Small compatible requests share one batch owner/worktree and validation report;
 follow the batch workflow in `docs/agent-workflow.md`.
@@ -24,7 +24,7 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Keep the 24 rooms, exits and approach. Widen the court to 16 m square, align the tower stacks and size the Hall of Ancient Tales to 10 by 30 m.
 
 ## Validation
 
