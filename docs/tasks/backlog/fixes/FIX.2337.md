@@ -11,13 +11,13 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/finds_share_smoke.gd and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing --add-test=finds_share_smoke.gd --add-test=guide_smoke.gd"
-stage: "in-progress"
-branch: "fix/consent-dialog-split-1229"
-worktree: "mume3d-consent-ui"
-stage_note: "Split consent dialog and guide page into General info + Selections | Explanation with Send/Tickets/Profile ON and auto-examine OFF by default"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-consent-ui", "branch": "fix/consent-dialog-split-1229", "started": "2026-12-29T15:25:00Z"}
-implementers: ["92f36bc5", "Guide update"]
 review: {"reviewer": "indemma-reviewer (3ffa46df)", "day": "2026-12-29", "sha": "1de9f20cd5de", "verdict": "land", "check": ["finds_share_smoke", "guide_smoke", "window_place_popup_smoke"], "source": "subagent 3ffa46df-6442-4b7a-a5ff-887aa5975076", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["92f36bc5", "Guide update"]
+stage: "handed-over"
+branch: "fix/consent-dialog-split-1229@1de9f20cd5de669ffb7a16ea6c87e9f628f29eff"
+worktree: "mume3d-consent-ui"
+stage_note: "Consent dialog and guide page redesigned into General info + Selections | Explanation with Send/Tickets/Profile ON and auto-examine OFF by default; reviewed (3ffa46df PASS) and landing-gated"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-consent-ui", "branch": "fix/consent-dialog-split-1229@1de9f20cd5de669ffb7a16ea6c87e9f628f29eff", "started": "2026-12-29T15:49:41Z"}
 ---
 
 # FIX.2337 — Consent dialog: split into General info + Selections | Explanation, default Send/Tickets/Profile ON and auto-examine OFF
