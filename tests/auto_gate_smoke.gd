@@ -81,10 +81,11 @@ func out() -> int:
 		return one[0] in ["MMapper.Trade.Request", "MMapper.Input.Quiet"]).size()
 
 func ready() -> void:
+	dialogs.forget()
+	dialogs.open_intel("who")
 	app.readers.text_reader.forget()
 	app.readers.skill_intel.forget()
-	dialogs._waiting_ask = ""
-	dialogs._pending_unread_sync = ""
+	app.readers.char_items.forget()
 	at += 10.0
 
 func senders() -> Dictionary[String, Callable]:
@@ -99,15 +100,9 @@ func senders() -> Dictionary[String, Callable]:
 			coins.looking = true
 			coins.command = "get all.coins"
 			app.ground_loot.try_coins(),
-		"the news": func() -> void:
-			dialogs._pending_unread_sync = "news"
-			dialogs._unread_sync_step(0.0),
-		"the people window": func() -> void:
-			app.readers.skill_intel._last_asked.clear()
-			dialogs.refresh_people(),
-		"the carried listing": func() -> void:
-			app.readers.char_items._asking = false
-			app.readers.char_items.ask_carried(),
+		"the news": func() -> void: app.readers.text_reader.unread_sync_needed.emit("news"),
+		"the people window": func() -> void: dialogs.refresh_people(),
+		"the carried listing": func() -> void: app.readers.char_items.ask_carried(),
 		"the collector": func() -> void: app.collector.send_look({"kind": "object", "word": "orc"}, "look orc"),
 		"the inventory window": func() -> void: inventory.read("inventory"),
 		"an action": func() -> void: engine.run_rule("action test", "flee", {}),
@@ -137,6 +132,7 @@ func all_send(when: String) -> void:
 		ready()
 		var before: int = out()
 		every[named].call()
+		await settle(3)
 		check(out() > before, "%s: %s goes" % [when, named])
 
 func none_sends(when: String) -> void:
@@ -146,6 +142,7 @@ func none_sends(when: String) -> void:
 		ready()
 		var before: int = out()
 		every[named].call()
+		await settle(3)
 		check(out() == before, "%s: %s sends nothing: %s %s" % [when, named, wire.sent.slice(-2), wire.packages.slice(-1)])
 	forget_trade()
 
@@ -184,24 +181,22 @@ func the_question() -> void:
 	session.clock = func() -> float: return at
 	session.answered_source = func() -> bool: return true
 	enter()
-	dialogs.open_intel("who")
-	await settle(3)
-	at += 10.0
+	ready()
 	check(session.auto_wait().is_empty(), "in the explorer, quiet and known: open: %s" % session.auto_wait())
-	all_send("no question")
+	await all_send("no question")
 
 	question(true)
 	at += 60.0
 	check(session.auto_wait() == ASKED and session.read_wait() == ASKED and session.read_wait(true) == ASKED,
 		"an open question shuts the gate however long: %s" % session.auto_wait())
-	none_sends("a question open")
+	await none_sends("a question open")
 	presses_go("a question open")
 	await key_press(KEY_ESCAPE)
 	check(not dialogs.question_card.card.visible, "Escape hides the card")
 	at += 60.0
-	none_sends("the card hidden by Escape")
+	await none_sends("the card hidden by Escape")
 	question(false)
-	all_send("the question closed")
+	await all_send("the question closed")
 
 	question(true)
 	wire.close()
@@ -209,45 +204,57 @@ func the_question() -> void:
 	wire.attached = true
 	wire.set_state("connected")
 	enter()
-	all_send("after a new connection")
+	await all_send("after a new connection")
 
 	question(true)
 	wire.feed([["MMapper.Session.State", PLAYING.merged({"upstream": "disconnected", "game": "unknown", "quiet": 0}, true)]])
 	enter()
-	all_send("after MUME's link went and came")
+	await all_send("after MUME's link went and came")
 	await what_waited()
 
 func what_waited() -> void:
 	var reader: TextReaderState = app.readers.text_reader
 	ready()
-	dialogs._waiting_ask = "who"
 	dialogs.open_reader()
 	await settle(2)
-	dialogs.room_reader.pane.auto_loading = true
-	inventory._queued_look = "floor"
+	wire.sent.clear()
+	dialogs.room_reader.pane.load_all_button.button_pressed = true
 	var steps: Array = [func() -> Dictionary: return {"command": "open chest"}, func() -> Dictionary: return {"command": "get all chest"}]
 	inventory.operations.start(steps, Time.get_ticks_msec())
-	var before: int = wire.sent.size()
+	check(wire.sent == ["open chest"], "a press's first step goes: %s" % [wire.sent])
 	question(true)
-	check(dialogs._waiting_ask.is_empty(), "a queued window command is dropped, not sent as the answer")
+	await settle(3)
 	check(not dialogs.room_reader.pane.auto_loading, "Load all stops turning pages")
-	check(inventory._queued_look.is_empty() and not inventory.operations.active, "the inventory's later steps are dropped")
+	check(not inventory.operations.active, "the inventory's later steps are dropped")
 	reader.silent_sync = true
 	reader.pager_changed.emit(true, "", -1, false)
-	check(wire.sent.size() == before, "nothing leaves a silent pager while asked: %s" % [wire.sent.slice(before)])
+	check(wire.sent == ["open chest"], "nothing leaves a silent pager while asked: %s" % [wire.sent])
 	reader.silent_sync = false
 	question(false)
-	dialogs.room_reader.close()
+
+	ready()
+	wire.sent.clear()
+	dialogs.skill_intel.command_requested.emit("who")
+	dialogs.skill_intel.command_requested.emit("where")
+	check(wire.sent == ["who"], "a second window command waits for the first reply: %s" % [wire.sent])
+	wire.sent.clear()
+	question(true)
+	await settle(3)
+	check(wire.sent.is_empty(), "and is dropped when MUME asks, not sent as the answer: %s" % [wire.sent])
+	question(false)
 
 	enter({"quiet": 1})
 	var quiet: QuietRead = app.contexts.session.quiet
 	ready()
+	quiet.queue.clear()
+	quiet.held.clear()
+	quiet.out = {}
 	await create_timer(1.0).timeout
 	check(quiet.ask("stat", Callable(), "", "", true) == QuietRead.Way.QUIET and quiet.ask("score", Callable(), "", "", true) == QuietRead.Way.QUIET
-		and quiet.queue.size() == 1, "a second read of the player's waits behind the first")
+		and quiet.queue.size() == 1, "a second read of the player's waits behind the first: %s %s" % [quiet.out.get("text"), quiet.queue.size()])
 	question(true)
 	check(quiet.queue.is_empty(), "and is dropped when MUME asks")
-	before = out()
+	var before: int = out()
 	quiet.ask("prac", Callable(), AutoCommands.SOURCE_SKILLS)
 	check(out() == before and quiet.holds("prac"), "an automatic read is held")
 	quiet.out = {}
