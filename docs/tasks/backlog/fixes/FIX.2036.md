@@ -118,3 +118,7 @@ Bark covers of hollow trees and the leaf covers at 1191 and 11446 accepted from 
 ## Note 2026-12-29
 
 29 Dec: main merged, branch fix/2036-seat-rework-1229 @ b55415eec7. Review HOLD. Waits on the user: the tall plank gate of the second way into the same building (104714 w, 118228 e) stands free before the barn's and the stable's own door; low field gate, none, or as it is. Then pictures, gate, review, and a planned bake.
+
+## Note 2026-12-29
+
+The user, 2026-12-29, asked about the tall timber gate standing free before the barn door (104711 e; low field gate, no gate, or leave it): "1 FIX, we need gate as tall as the fence and standing together with the fence". So: the gate is as high as the fence it belongs to and joins it; no tall gate stands free.
