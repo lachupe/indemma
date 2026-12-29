@@ -7,22 +7,21 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2356 — A farther room can overtake a nearer one while the land fills (room_ladder_smoke red in full gates)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: Orga Small, 2026-12-29: room_ladder_smoke failed twice in full rented gates of integration/nonbake-1229g ("nearest first (ADR 0317) ... 67 before 89") and passes alone; find out whether it is a real order fault under load or a timing flaw in the test.
+Outcome: it is known which of the two it is; the game builds the nearer room first wherever it can, and the check is red only for a real fault.
+Depends on: none
+Constraints: not for the landing of 29 Dec. The check is not loosened to make it green: if waiting for a worker thread is a permitted reason to go on with the next room, the check names that reason and still fails for any other.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The reason of "67 before 89" is shown by a log line of the ladder in a red run (which rung, what room 89 waited for), not by reading alone.
+- Ten runs in one process with the tests that ran before it in the red gates: green after, at least one red before.
 
 ## Validation
 
