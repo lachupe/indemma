@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FIX.2251 — Rooms that are not one plain cell get no windows of their own (up to 73 rooms)
