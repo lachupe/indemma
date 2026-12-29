@@ -222,6 +222,8 @@ func abutment_opening_rule() -> void:
 		check(dark.position.y < 0.0, "The dark goes under the water: %s" % dark)
 		var drawn := darks[0].material_override as ShaderMaterial
 		check(drawn != null and drawn.get_shader_parameter("shape") == OpeningDark.PASSAGE, "The open way is the short passage fading into shadow (FIX.1985)")
+		check(drawn != null and drawn.get_shader_parameter("open_front") == 1.0,
+			"Under a bridge only the sky lights the passage: its front takes all of it and the stone's own colour (FIX.2346)")
 		if drawn != null and drawn.get_shader_parameter("gate") != null:
 			var gate: Vector4 = drawn.get_shader_parameter("gate")
 			var spring: float = gate.y - gate.x

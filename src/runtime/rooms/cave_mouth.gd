@@ -548,7 +548,8 @@ static func build_abutment_opening(icon: PortalIcon, depth: float, opening: Vect
 		opening.y + ABUT_SILL_UNDER)
 	var gate := Vector4(opening.x * 0.5 * (1.0 + OpeningDark.WANDER * 0.5), opening.y * (1.0 + OpeningDark.WANDER * 0.5) + ABUT_SILL_UNDER,
 		-ABUT_SILL_UNDER, ABUT_OFF - ABUT_RECESS)
-	var dark: MeshInstance3D = icon.add_piece(fan, Transform3D(), OpeningDark.passage(Vector3.BACK, gate, OpeningDark.ROCK, OpeningDark.ROCK), "Opening")
+	var dark: MeshInstance3D = icon.add_piece(fan, Transform3D(), OpeningDark.passage(Vector3.BACK, gate, OpeningDark.ROCK, OpeningDark.ROCK,
+		0.0, {"open_front": 1.0}), "Opening")
 	DrawReach.none(dark)
 	icon.set_meta(WATER, true)
 	icon.set_meta(KNOB, true)

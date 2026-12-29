@@ -47,6 +47,40 @@ def near_black(text: str, consts: dict[str, str]) -> bool:
     return max(float(red), float(green), float(blue)) < NEAR_BLACK and (alpha is None or float(alpha) > 0.0)
 
 
+PASSAGE_SHADER = RUNTIME / "world" / "shaders" / "opening_dark.gdshader"
+
+
+def mix(a: float, b: float, t: float) -> float:
+    return a + (b - a) * t
+
+
+def smoothstep(low: float, high: float, x: float) -> float:
+    t = min(max((x - low) / (high - low), 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def passage_shares(code: str, depth: float, open_front: float) -> tuple[float, float, list[float]]:
+    """The passage's ambient share, the share of its stone's colour against the dark, and each face's factor on that colour, worked
+    from the shader's own lines at a depth down the passage."""
+    def line(pattern: str) -> str:
+        found = re.search(pattern, code)
+        if not found:
+            raise AssertionError("the passage shader has no line %s" % pattern)
+        return found.group(1)
+
+    names = {"mix": mix, "smoothstep": smoothstep, "u": depth, "open_front": open_front}
+    for name in ("PASSAGE_LONG", "FRONT_REACH"):
+        names[name] = float(line(r"const float %s = ([0-9.]+);" % name))
+    lit = eval(line(r"float lit = ([^;]+);"), names)
+    front = eval(line(r"near_front = (open_front [^;]+);"), names)
+    names.update(lit_in=lit, front_in=front, near_front=front)
+    factors = []
+    for level, shade in re.findall(r"level = ([0-9.]+);\s*shade = \(([0-9.]+) \+", code):
+        names["level"] = float(level)
+        factors.append(float(shade) * eval(line(r"shade \*= ([^;]+);"), names))
+    return eval(line(r"AO = lit_in >= 0\.0 \? (.+?) : \(shape"), names), lit, factors
+
+
 def offenders() -> list[str]:
     out = []
     for path in sorted(RUNTIME.rglob("*.gd")):
@@ -77,6 +111,18 @@ def offenders() -> list[str]:
 class OpeningDarkRule(unittest.TestCase):
     def test_no_unlit_near_black_fill_outside_opening_dark(self):
         self.assertEqual(offenders(), [], "an opening's dark is OpeningDark's (FIX.715): ask OpeningDark.volume/arch/flat/fan")
+
+    def test_an_open_fronted_passage_is_lit_by_the_sky_at_its_front_only(self):
+        code = PASSAGE_SHADER.read_text(encoding="utf-8")
+        ambient, stone, factors = passage_shares(code, 0.0, 1.0)
+        self.assertEqual((ambient, stone, len(factors)), (1.0, 1.0, 3))
+        for factor in factors:
+            self.assertAlmostEqual(factor, 1.0)
+        ambient, stone, _factors = passage_shares(code, 3.0, 1.0)
+        self.assertEqual((ambient, stone), (0.3, 0.0))
+        ambient, _stone, factors = passage_shares(code, 0.0, 0.0)
+        self.assertEqual(ambient, 1.0)
+        self.assertEqual(factors, [0.95, 0.62, 0.45])
 
     def test_the_rule_sees_the_old_way(self):
         # the forms it forbids, read as the scan reads a file
