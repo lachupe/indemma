@@ -49,3 +49,7 @@ Compare approaches from both sides, wall returns and whole rooms in the next pac
 - check: test_side_compose.py, test_fornost_round2.py, test_wall_wear.py, test_street_fronts.py, structure_dial_smoke
 - source: storage/fornost-castle29/rest-review2.md and rest-review1.md
 - recorded_by: 01a2bf6d-e61c-7123-83cc-695339a64851
+
+## Release evidence for the city pass
+
+Branch mapedit/fornost-rest-29 at d2bb2f2bfc, based on the integrated Minas pass 4fac1a4f8b. Four hand enclosure sides plus the restored Ancient Gardens wall, a 6 m stone gate passage with two 2.8 m end openings and the west tower foot. 34 outdoor street profiles, seven new blind frontages and visible road wear on retained kerbs. Profiles change travelled width, existing plots remain. Measurements in storage/fornost-castle29/streets.md, west.md, gate.md and remaining-walls.md. The gate grilles are surface detail. The 228-room audit finds no legacy model path on 641 distinct projected horizontal edges, including the modern curved arch from 3777 north. It uses pre-refresh sky inputs. Recheck the live package with verify-package.py and verify-walls.py in that folder, then inspect the west crossing, gate, road and Short Street in the same capture batch as Minas. Verify 45 resized openings, secret access and grouped lids. Shared door leaves and pillar components remain.
