@@ -13,6 +13,7 @@ const PLACES: int = 4
 const MISSING_ALPHA: float = 0.45
 const ADD_ALPHA: float = 0.6
 const ADD_WORD: String = "+"
+const ART_PREFIX: String = "art:"
 const EMPTY_WORDS: String = "Empty this slot"
 const EMPTY_ID: int = 1000
 const REFRESH_WORDS: String = "Refresh skills"
@@ -295,8 +296,8 @@ func cell_style(button: Button, empty: bool) -> void:
 
 func make_cell(button: Button, entry: Dictionary) -> void:
 	var picture: Texture2D = null
-	if bool(entry.get("custom", false)):
-		picture = AliasButtons.icon_texture(str(entry.get("icon", "")))
+	if is_command(entry):
+		picture = picture_of(str(entry.get("icon", "")) if not str(entry.get("icon", "")).is_empty() else ART_PREFIX + skill_run(entry))
 	elif icons != null:
 		picture = icons.texture(str(entry.get("name", "")), "spell" if kind == "spells" else "skill")
 	button.text = "" if picture != null else short_of(entry) + ("…" if not str(entry.get("ask", "")).is_empty() else "")
@@ -308,6 +309,19 @@ func make_cell(button: Button, entry: Dictionary) -> void:
 	button.clip_text = true
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cell_style(button, false)
+
+func picture_of(icon: String) -> Texture2D:
+	if not icon.begins_with(ART_PREFIX):
+		return AliasButtons.icon_texture(icon)
+	var skill: String = icon.trim_prefix(ART_PREFIX)
+	if icons == null or skill.is_empty():
+		return null
+	return icons.texture(skill, "spell" if is_spell({"name": skill}) else "skill")
+
+func skill_run(entry: Dictionary) -> String:
+	var line: String = str(entry.get("command", "")).strip_edges().to_lower()
+	var named: String = line.trim_prefix("cast '").trim_suffix("'") if line.begins_with("cast '") else line
+	return named if table.has(named) and command_for({"name": named}, "") == line else ""
 
 func place_empties() -> void:
 	for empty: Button in empties:
@@ -583,15 +597,15 @@ func hint_of(place: int) -> String:
 static func key_in(keys: InputBindings, entry: Dictionary, number: int) -> String:
 	if keys == null:
 		return ""
+	var slot_cmd: String = FightKeys.slot_command(number) if number > 0 else ""
+	var own_slot: String = keys.own_hint(slot_cmd)
+	if not own_slot.is_empty():
+		return own_slot
 	if is_command(entry):
 		var own: String = keys.own_hint(str(entry["command"]))
 		if not own.is_empty():
 			return own
 	if number > 0:
-		var slot_cmd: String = FightKeys.slot_command(number)
-		var own_slot: String = keys.own_hint(slot_cmd)
-		if not own_slot.is_empty():
-			return own_slot
 		var slot_key: String = keys.hint(slot_cmd)
 		if not slot_key.is_empty():
 			return slot_key

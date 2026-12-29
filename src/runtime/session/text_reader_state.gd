@@ -332,9 +332,9 @@ func note_command(raw_command: String, from_dialog: bool = false) -> void:
 		var count: String = " (%s)" % words[1] if words.size() >= 2 and words[1].is_valid_int() else ""
 		_begin_room_list(section, "tail", "Recent" + count)
 		return
-	if head == "search" and words.size() >= 2 and (_matches_any(words, BOARD_KEYWORDS) or bool(room_fixture.get("available", false))):
+	if head == "search" and words.size() >= 2 and _matches_any(PackedStringArray([words[1]]), BOARD_KEYWORDS):
 		var room_query: String = rest
-		if words.size() >= 3 and _matches_any(PackedStringArray([words[1]]), BOARD_KEYWORDS):
+		if words.size() >= 3:
 			var sp_idx: int = rest.find(" ")
 			room_query = rest.substr(sp_idx + 1).strip_edges() if sp_idx >= 0 else rest
 		_begin_room_list("board", "search", "Search: %s" % room_query if not room_query.is_empty() else "Search")
