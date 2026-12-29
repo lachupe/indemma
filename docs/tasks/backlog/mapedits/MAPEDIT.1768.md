@@ -17,9 +17,9 @@ deep_check: "landing gate of the joined client branch"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "2222124ed5ea", "verdict": "land", "check": ["gate_unknown_beyond_smoke"], "remaining": "none", "source": "<storage>/tmp/hardening/review-1768b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 stage: "handed-over"
-branch: "integration/reports-client-1230@5b34cdf2e6"
+branch: "integration/reports-client-1230@352c23dcf0"
 worktree: "mume3d-hs-walls"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-walls", "branch": "integration/reports-client-1230@5b34cdf2e6", "started": "2026-12-29T23:26:24Z"}
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-walls", "branch": "integration/reports-client-1230@352c23dcf0", "started": "2026-12-29T23:55:08Z"}
 ---
 
 # MAPEDIT.1768 — Where is the gate?
