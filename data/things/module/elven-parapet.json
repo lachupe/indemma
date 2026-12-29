@@ -11,18 +11,17 @@
    "installed": {
     "asset": "assets/house_parts/rivendell/battlement.glb"
    },
-   "judged_by": "render",
    "names": [
     "elven parapet",
     "parapet",
     "city wall top"
    ],
    "shows": "low crenellated parapet of pale Rivendell stone, curved merlons over a row of pointed openings",
-   "verdict": "accepted"
+   "verdict": "candidate"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "installed",
+ "status": "modelled",
  "subject": {}
 }
