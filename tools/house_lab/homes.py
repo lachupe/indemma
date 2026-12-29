@@ -276,7 +276,7 @@ class Build:
     def __post_init__(self) -> None:
         self.half = halves(self.look)
         self.wide = {"zp": self.look.length, "zn": self.look.length, "xp": self.look.depth, "xn": self.look.depth}
-        self.span = "narrow" if self.look.depth <= 5.0 else table()["types"][self.look.kind]["span"]
+        self.span = "narrow" if self.look.depth <= 5.0 else "wide"
         self.scale = self.look.depth / table()["spans"][self.span]
         self.rise = self.look.depth / 2 * PITCH
         self.front = front_of(self.look)

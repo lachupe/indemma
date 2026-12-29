@@ -80,7 +80,7 @@ def leaf(shape: dict) -> dict:
     door = shape["door"]
     wide, tall, y0, front = door["wide"], door["tall"], door.get("y", 0.0), round(-shape["across"] / 2 + LEAF_BACK, 4)
     mid_y = round(y0 + tall / 2, 4)
-    return {"key": f"door/{shape['file']}", "part": "door_leaf", "shape": "box", "role": "detail", "layer": "wall", "origin": [0.0, mid_y, front],
+    return {"key": f"door/{shape['file']}", "part": "door_leaf", "shape": "box", "role": door.get("role", "detail"), "layer": "wall", "origin": [0.0, mid_y, front],
             "size": [wide, tall, LEAF_DEEP], "yaw": 180.0, "pitch": 0.0, **OAK, "pivot": [round(-wide / 2, 4), mid_y, front], "axis": -1.0}
 
 

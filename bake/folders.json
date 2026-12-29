@@ -243,6 +243,7 @@
     "bake.layout_py.relief_scale",
     "bake.layout_py.road_offsets",
     "bake.layout_py.room_positions",
+    "bake.layout_py.room_words_size",
     "bake.layout_py.rule_settings",
     "bake.layout_py.rule_views",
     "bake.layout_py.space_doors",

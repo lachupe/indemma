@@ -40,7 +40,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-438", "hut", {}),
     ("space:an-old-decaying-farmhouse", "cabin", {}),
     ("space:house-113070", "barn", {}),
-    ("space:house-112678", "cabin", {"depth": 7.2, "chimney": "left", "note": "its fireplace is east; as deep as that is our choice, so the west way leaves by its side"}),
+    ("space:house-112678", "cabin", {"depth": 6.9, "chimney": "left", "note": "its fireplace is east; as deep as that is our choice, so the west way leaves by its side"}),
     ("space:house-108540", "barn", {"window_sides": ("left", "back"), "note": "from outside it may look like a place where someone lives; shuttered windows are our way to show that"}),
     ("space:house-113683", "barn", {}),
     ("space:house-11106", "barn", {"fallen": "west", "note": "one side has collapsed, as its words say; that it is the west side, which has no way, is our choice"}),
@@ -81,6 +81,8 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-11935", "barn", {"wear": homes.WORN_BARN, "note": "its way in says it stands in a state of disrepair; which parts show it is our choice"}),
     ("space:flimsy-hut", "hut", {"wall": "board"}),
     ("space:rundown-entryway", "cabin", {"wall": "board", "sag": True, "note": "walls not stated: boards are our choice"}),
+    ("space:house-878", "cabin", {"wall": "board", "depth": 6.4, "porch": False, "footing": False, "chimney": "",
+                                  "note": "a large inside and many windows, as its words say; plank walls, thatch on the timber roof, and no stone foot, porch or chimney, to keep the triangles low, are our choice; no hearth is in its words"}),
 )
 
 
@@ -191,6 +193,7 @@ def overridden(look: homes.Look, overrides: dict, space: str, door_side: str) ->
         look = replace(look, trim=overrides["trim"])
     if "open_window" in overrides:
         look = replace(look, wear=look.wear + (f"open_window:{homes.compass_to_local(overrides['open_window'], door_side)}",))
+    look = replace(look, porch=overrides.get("porch", look.porch), footing=overrides.get("footing", look.footing))
     if "window_sides" in overrides:
         look = replace(look, window_sides=overrides["window_sides"], dormer=False)
     if "fallen" in overrides:

@@ -18565,6 +18565,16 @@
 			"kit": "harlond-h2-1226",
 			"item": 18,
 			"what": "ornate carved marble and pale-timber listening bench for Starlight Square (1679)"
+		},
+		"single_double_axe": {
+			"path": "res://assets/weapons/meshy/Runed_Double_Axe.glb",
+			"width": 0.3695,
+			"depth": 0.0876,
+			"height": 0.9991,
+			"centre": true,
+			"kit": "weapons",
+			"item": 1,
+			"what": "a steel double-bladed axe with runes on both blades, the weapon model, standing head up"
 		}
 	}
 }

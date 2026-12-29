@@ -156,6 +156,7 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A059 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
 		"mm:113304": {
+			"local": {"at": [-10.0, -111.0, -1.0], "evidence": "FIX.2249: the chamber stands under 113305; its words: \"the stairs disappear beyond sight above\" and \"this chamber is only a small space within the Halls of Doom\". Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:antti-s-summer-cottage-near-warrens", "was": [-12.0, -110.0, -1.0]},
 			"note": "Vestige of Numenor 113304: the stair rises \"where a blazing light enters the room\"",
 			"roof_state": "unknown"
 		},
@@ -372,6 +373,10 @@
 			"instance_grade": 0.2,
 			"local": {"at": [245.0, -100.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further south, up to the lane. Undo: set `at` back to [245, -100], where FIX.52 put this room, and drop the size; without the line FIX.52 is undone too (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [245.0, -99.0, 0.0]},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.1490, the user, 2026-12-19; the size its position's evidence gives (tools/place_by_hand.py, bree-street-fronts)", "in": "local", "origin": "hand"}
+		},
+		"mm:119962": {
+			"local": {"at": [114.0, -98.5, 0.0], "evidence": "FIX.2249: \"This room is easily double the size of all the other rooms combined\": three rooms of one cell, so six cells. Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:entranceway-home", "was": [114.0, -99.0, 0.0]},
+			"size": {"cells": [3.0, 2.0], "evidence": "FIX.2249; the size its position's evidence gives (tools/place_by_hand.py, stairs-fix.2249)", "in": "local", "origin": "hand"}
 		},
 		"mm:12": {
 			"local": {"at": [31.0, -35.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Cobblers Market 12 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [29.0, -38.0, -2.0]},
@@ -1012,6 +1017,12 @@
 			"note": "Small, Cramped Library 97416: \"a small windowed hole in the ceiling\"",
 			"roof_state": "unknown"
 		},
+		"mm:98606": {
+			"local": {"at": [466.0, -174.0, -1.0], "evidence": "FIX.2249: the flooded chamber stands under the passage, one cell north of the round hall its stair climbs to (101339), so that 98607 keeps its own climb beside it. Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:steep-gravel-passageway", "was": [467.0, -173.0, -1.0]}
+		},
+		"mm:98607": {
+			"local": {"at": [465.0, -174.0, -1.0], "evidence": "FIX.2249: stays west of 98606, whose water it drains into (\"flows down towards the eastern end of the corridor\"), and beside and under 119770, its way up; its words: \"Far above on the western wall, the entrance to a dark tunnel\". Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:steep-gravel-passageway", "was": [466.0, -173.0, -1.0]}
+		},
 		"mm:98654": {
 			"wall_kit": "fornost_house"
 		},
@@ -1424,6 +1435,10 @@
 			],
 			"suppress": ["ruins"]
 		},
+		"mume:10401678": {
+			"local": {"at": [241.75, -57.25, 0.0], "evidence": "FIX.2249: the stone platform stands \"near the northern end\" of the dome, \"about five yards wide\"; it is entered from the dome going east, so it stands against the dome's east side at that end. Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:hidden-valley", "was": [242.0, -58.0, 0.0]},
+			"size": {"cells": [0.5, 0.5], "evidence": "FIX.2249; the size its position's evidence gives (tools/place_by_hand.py, stairs-fix.2249)", "in": "local", "origin": "hand"}
+		},
 		"mume:10406210": {
 			"elevation": null,
 			"local": {"at": [103.0, -218.0, -7.0], "evidence": "from the ways reading (readings_ways.json, retired 2026-10-24): readings:moria-ways: DERIVED D-UNDERWATER (worker \"ledger\", 2026-10-09, from C020 and C026; not the reader's own move, undo with --skip-derived=D-UNDERWATER): the fix says \"Lower Underwater Torrent (1447882) a storey under Underwater Tunnel ... with its east and west neighbours (Underwater Torrent 10406210, Underwater Tunnel 1668469); if item 52 moves the Underwater Tunnel under the Whirlpool, this one goes a storey under it there.\"; laid as: east of the torrent, level with it, as it stood [from (113.5, -201.5) at -36.8 to (103, -218) at -32.2, units over the main floor; Pandora's line: pandora:mume2015:~none:east; no Pandora room; a cell east of mume:1447882]", "origin": "reading", "space": "space:moria", "was": [113.5, -201.5, -8.0]},
@@ -1661,6 +1676,9 @@
 		"mume:1066162": {
 			"elevation": 9.2,
 			"local": {"at": [447.0, -93.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9309), its words: \"The entire hall vaults up to a cunningly crafted dome that seems to draw smoke away from any fires that may be lit here.\". today x 446.5 y -93.5 1x1 storey 0 floor 0; after x 446.5 y -93.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [447.0, -93.0, 0.0]}
+		},
+		"mume:10661997": {
+			"local": {"at": [241.0, -59.0, 1.0], "evidence": "FIX.2249: the upper hall one storey up from 4811, whose words say \"a large stairway leads up to the second floor\", beside it to the north; its own words say \"Above the stairs leading down south\". Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:hidden-valley", "was": [243.0, -60.0, 1.0]}
 		},
 		"mume:10662735": {
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
@@ -6655,6 +6673,10 @@
 			"position": {"at": [208.0, -94.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [186.0, -123.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:15539048": {
+			"local": {"at": [241.5, -57.25, 1.0], "evidence": "FIX.2249: the small basket hangs over the platform's edge and the dome, north of the balcony it is reached from; 4815's words: \"a basket of sorts hangs down from the rope above the platform\". Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:hidden-valley", "was": [243.0, -58.0, 1.0]},
+			"size": {"cells": [0.5, 0.5], "evidence": "FIX.2249; the size its position's evidence gives (tools/place_by_hand.py, stairs-fix.2249)", "in": "local", "origin": "hand"}
+		},
 		"mume:15539556": {
 			"local": {"at": [29.0, -43.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [27.0, -43.0, 0.0]}
 		},
@@ -8648,6 +8670,13 @@
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"Beautiful paintings covers the stonewall to the west\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
 		},
 		"mume:2600327": {
+			"hand": [
+				{"anchor": "floor", "at": [0.0, 0.0], "evidence": "by hand: \"a large sharpening wheel in the centre of the room ... a stone wheel, powered by a crank on one side\"", "facing": 0.0, "height": 1.4, "pieces": ["bmh_grinding_wheel"], "prop": "grinding_wheel", "tint": "none"},
+				{"anchor": "floor", "at": [-2.4, 3.2], "evidence": "by hand: \"a table sits in the corner, along with two chairs and a footstool\": the footstool; which corner is our choice", "facing": 0.0, "height": 0.45, "pieces": ["single_stool_timber"], "prop": "chair", "tint": "none"},
+				{"along": 0.5, "anchor": "wall", "evidence": "by hand: \"the double edged axe that hangs from the wall\"; the wall across from the door is our choice", "facing": 0.0, "height": 1.1, "off": 0.3, "pieces": ["single_double_axe"], "prop": "weapon_rack", "side": "west", "tint": "none", "up": 1.3}
+			],
+			"local": {"at": [61.0, -55.0, 0.0], "evidence": "878's words name a sharpening wheel, a footstool and a double edged axe on the wall; the table and two chairs are read from them already. Its place is set by hand to fit the cabin outside: 6.4 m by 8 m is our choice for \"the interior of the cabin is large\" (House kit, 2026-12-29) (tools/place_by_hand.py, house-kit-places2-1228)", "origin": "hand", "space": "space:house-878", "was": [61.0, -55.0, 0.0]},
+			"size": {"cells": [0.4, 0.5], "evidence": "878's words name a sharpening wheel, a footstool and a double edged axe on the wall; the table and two chairs are read from them already. Its place is set by hand to fit the cabin outside; the size its position's evidence gives (tools/place_by_hand.py, house-kit-places2-1228)", "in": "local", "origin": "hand"},
 			"wall_kit": "finish_pale_wood_blind"
 		},
 		"mume:2602442": {
@@ -8888,6 +8917,10 @@
 			"elevation": -4.6,
 			"local": {"at": [434.5, -87.5, -5.0], "evidence": "FEAT.776 goblin-town layout fix 9 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Hall of the Arcane (9443), its words: \"Tall pillars of smooth carved stone stretch upwards into the rock above you\". today x 435.5 y -87.5 1x1 storey -5 floor 0; after x 433.5 y -88.5 2x2 storey -5 floor -4.6 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [436.0, -88.0, -5.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "FEAT.776 goblin-town layout fix 9 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")); the size its position's evidence gives (tools/place_by_hand.py, goblin-town)", "in": "local", "origin": "hand"}
+		},
+		"mume:2901992": {
+			"local": {"at": [267.0, -62.75, 0.0], "evidence": "FIX.2249: \"This hall connects the shadowy dome to the north to a large hall that runs east-west\": it stands between 80012 and 95812, not three cells west. Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:weathertop", "was": [264.0, -62.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.2249; the size its position's evidence gives (tools/place_by_hand.py, stairs-fix.2249)", "in": "local", "origin": "hand"}
 		},
 		"mume:2920292": {
 			"local": {"at": [14.0, -40.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: A Marble Hall 97396 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [18.0, -41.0, -1.0]},
@@ -12237,6 +12270,10 @@
 			"local": {"at": [448.0, -69.0, -2.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Vast Cavern (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:sloping-corridor", "was": [449.0, -69.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
+		"mume:6343306": {
+			"local": {"at": [241.0, -57.75, 0.0], "evidence": "FIX.2249: the dome is \"almost thirty yards long and twenty yards wide\", so long from its south door to its north end. Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:hidden-valley", "was": [241.0, -58.0, 0.0]},
+			"size": {"cells": [1.0, 1.5], "evidence": "FIX.2249; the size its position's evidence gives (tools/place_by_hand.py, stairs-fix.2249)", "in": "local", "origin": "hand"}
+		},
 		"mume:6360918": {
 			"local": {"at": [355.0, -31.0, -6.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [363.0, -20.0, -6.0]}
 		},
@@ -13481,6 +13518,11 @@
 			"local": {"at": [112.125, -206.0, -6.0], "evidence": "from ways reading R036 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R036 (flat today): \"The third tunnel descends steeply to the east.\" (stated: down steep, mume:573587 east mume:2303562) [from (112.125, -206) at -27.6 to (112.125, -206) at -23.6, units over the main floor; Pandora's line: pandora:mume2015:4351]", "origin": "reading", "space": "space:moria", "was": [112.125, -206.0, -6.0]},
 			"note": "from ways reading R036 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:7686856": {
+			"local": {"at": [327.0, -169.0, 1.0], "evidence": "\"you enter the remains of what must have been the town's watchtower\": the upper storey over the guard house, the same 7 m square, broken stone walls round it (House kit, 2026-12-29) (tools/place_by_hand.py, house-kit-places2-1228)", "origin": "hand", "space": "space:house-12969", "was": [327.0, -169.0, 1.0]},
+			"size": {"cells": [0.4375, 0.4375], "evidence": "\"you enter the remains of what must have been the town's watchtower\"; the size its position's evidence gives (tools/place_by_hand.py, house-kit-places2-1228)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone_ruined"
+		},
 		"mume:768729": {
 			"local": {"at": [297.0, -201.0, -2.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the piers and the Empty Harbour, south of the causeway row (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [297.0, -199.0, -2.0]}
 		},
@@ -14027,6 +14069,9 @@
 		},
 		"mume:8253386": {
 			"local": {"at": [456.0, -65.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Steaming Lake (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "space": "space:dark-cave-2", "was": [456.0, -69.0, 0.0]}
+		},
+		"mume:8253891": {
+			"local": {"at": [241.0, -58.0, 1.0], "evidence": "FIX.2249: the balcony hangs over the south of the dome; its words: \"A large wooden dome lies northwards and beneath you\", and 4815's: \"A small balcony hangs out from the southern wall about ten yards up\". Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:hidden-valley", "was": [243.0, -59.0, 1.0]}
 		},
 		"mume:8255297": {
 			"local": {"at": [163.5, -64.5, 0.0], "space": "space:the-green-dragon", "was": [163.0, -64.0, 0.0]},
@@ -15410,6 +15455,10 @@
 			"position": {"at": [383.25, -74.0, 0.0], "evidence": "MAPEDIT.153: Gravelly River Bank 6973 squeezed to half a cell between the river 6763 and the cliff 6976 (\"A wide stretch of terrain lies between the river and the cliff\"). Undo: drop this line (tools/place_by_hand/mapedit150_158.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit150-158)", "origin": "hand", "was": [383.0, -74.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.153; the size its position's evidence gives (tools/place_by_hand.py, mapedit150-158)", "origin": "hand"}
 		},
+		"mume:9600064": {
+			"local": {"at": [267.0, -63.25, 0.0], "evidence": "FIX.2249: the Long Hallway runs east-west south of 80015 and gives it half its cell; its side halls still meet it. Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:weathertop", "was": [267.0, -63.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.2249; the size its position's evidence gives (tools/place_by_hand.py, stairs-fix.2249)", "in": "local", "origin": "hand"}
+		},
 		"mume:9605579": {
 			"sky": "open"
 		},
@@ -15429,6 +15478,11 @@
 		},
 		"mume:9622723": {
 			"wall_kit": "old_stone_ruined"
+		},
+		"mume:9623216": {
+			"local": {"at": [327.0, -169.0, 0.0], "evidence": "\"a small guard house\", \"built only for a couple of guards\": the closed ground storey of the tower, 7 m square, whole stone walls; the stone is our choice (House kit, 2026-12-29) (tools/place_by_hand.py, house-kit-places2-1228)", "origin": "hand", "space": "space:house-12969", "was": [327.0, -169.0, 0.0]},
+			"size": {"cells": [0.4375, 0.4375], "evidence": "\"a small guard house\", \"built only for a couple of guards\"; the size its position's evidence gives (tools/place_by_hand.py, house-kit-places2-1228)", "in": "local", "origin": "hand"},
+			"wall_kit": "old_stone"
 		},
 		"mume:9628124": {
 			"wall_kit": "finish_log_post",
@@ -20037,8 +20091,9 @@
 			"rooms": ["mume:10259622", "mume:8178697"]
 		},
 		"space:house-12969": {
+			"by": "hand",
 			"display": "instance",
-			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12969 A Ruined Watchtower is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12969 A Ruined Watchtower is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); by hand: \"a ruined watchtower ... what must have been the town's watchtower\" over \"the guard house\": outside it stands as a square broken stone tower with one door to the east; the square plan and the stone are our choice (House kit, 2026-12-29) (tools/place_by_hand.py, house-kit-places2-1228)",
 			"front": "mume:3736581 west",
 			"house_model": true,
 			"icon": "tower",

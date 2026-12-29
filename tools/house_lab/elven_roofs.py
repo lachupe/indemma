@@ -64,6 +64,10 @@ def words(name: str) -> re.Pattern:
     return re.compile(held(read(WORDS_PATH)))
 
 
+def larger_than_a_cell(row: list | None) -> bool:
+    return bool(row) and (row[2] > 1.0 or row[3] > 1.0)
+
+
 def roofed_rooms(world, rows: dict) -> dict[str, dict]:
     open_kind = words("map_roof.PAVILION_NAMES")
     out = {}
@@ -73,10 +77,10 @@ def roofed_rooms(world, rows: dict) -> dict[str, dict]:
             continue
         if any(open_kind.search(world.words(room)[0]) for room in cluster["rooms"]):
             continue
-        many, capped = collections.Counter(cluster["rooms"]), dict(zip(cluster["rooms"], cluster["capped"], strict=True))
-        for room, count in many.items():
-            if count == 1 and world.rooms.get(str(room), {}).get("wall_look") not in (CANVAS, LEATHER):
-                out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": bool(capped.get(room, False))}
+        capped = {room for room, held in zip(cluster["rooms"], cluster["capped"], strict=True) if held}
+        for room in dict.fromkeys(cluster["rooms"]):
+            if not larger_than_a_cell(rows.get(str(room))) and world.rooms.get(str(room), {}).get("wall_look") not in (CANVAS, LEATHER):
+                out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": room in capped}
     return out
 
 
