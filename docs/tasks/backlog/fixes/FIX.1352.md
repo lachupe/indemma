@@ -6,12 +6,12 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "116749 east: the leaf opens, and no rock or slab floats"}
-topic_plan: "self"
-fast_check: "a made-up side with a mouth pocket and a door"
-deep_check: "landing gate and the picture or count named in the verification"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "d00b5fc5cbc3", "verdict": "land", "check": ["stones_buried_smoke"], "remaining": "bake 8t; the shadow before the gate at 116749; a few casters on the south wall; buried stumps, logs and bushes", "source": "storage/topics/bugfixing-1224b/review-independent-1352.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+verification: {"scenario": "The acceptance bullets hold in the named test and count"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.1352 — One cave opening drawn twice: a gate-rock with a plank leaf and a mouth pocket stand in the same side
