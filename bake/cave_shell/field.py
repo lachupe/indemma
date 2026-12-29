@@ -415,6 +415,25 @@ def opening_rows(place, storey):
             if side is not None and (k, str(other)) not in seen:
                 seen.add((k, str(other)))
                 out.append((k, str(other), side))
+    for k, other, side, _at in passage_openings(place):
+        if place.rooms[k].storey == storey and (k, other) not in seen:
+            seen.add((k, other))
+            out.append((k, other, side))
+    return out
+
+
+def passage_openings(place):
+    out = []
+    for k, other, foot, head in getattr(place, "passages", []):
+        a, b = place.rooms[k], place.rooms.get(str(other))
+        if b is None or b.shell or b.storey != a.storey:
+            continue
+        side = R.shared_side(a, b)
+        if side is None:
+            continue
+        x0, y0, x1, y1 = side
+        near = min((foot, head), key=lambda p: np.hypot(p[0] - min(max(p[0], x0), x1), p[1] - min(max(p[1], y0), y1)))
+        out.append((k, b.id, side, near[:2]))
     return out
 
 
@@ -441,6 +460,9 @@ def crossings(place, k, other, side):
     for room, step, _kind, to in list(place.stubs) + [(r, s, "secret", o) for r, s, _d, o in place.secrets]:
         if room == k and str(to) == str(other):
             bx, by = R.side_point(place.rooms[k], step)
+            out.append(float((bx - x0) * ux + (by - y0) * uy))
+    for room, to, _side, (bx, by) in passage_openings(place):
+        if room == k and to == str(other):
             out.append(float((bx - x0) * ux + (by - y0) * uy))
     return tuple(out)
 
@@ -1098,6 +1120,7 @@ class StoreyField:
         ways = self.stubs + self.cuts
         self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
+        self.openings += [side for k, _other, side, _at in passage_openings(place) if k in ids]
         blind = [(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
         self.way_ends = [way_end(r, d) for r, d in blind]
         self.blind_ends = [(R.side_point(r, d), d, end_half(r)) for r, d in blind]

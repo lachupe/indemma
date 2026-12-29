@@ -186,6 +186,22 @@ def spot_ways(place, doc, hidden, index=None):
     place.passages = [laid(*row) for row in records.shell_passages(doc, shell, hidden)]
     place.hidden_passages = {(k, d): laid(*row) for k, d in sorted(hidden) if k in shell and d in (doc["ends"].get(k) or {})
                              for row in records.shell_passages({"ends": {k: {d: doc["ends"][k][d]}}}, [k], ())}
+    place.hidden_passages.update(hidden_flights(place, doc, hidden, records.flight_run))
+
+
+def hidden_flights(place, doc, hidden, run_of):
+    out = {}
+    for k, d in sorted(hidden):
+        upper, end = place.rooms.get(k), (doc["ends"].get(k) or {}).get(d)
+        lower = place.rooms.get(str(end.get("far", ""))) if end else None
+        if d != "down" or upper is None or lower is None or not upper.shell or lower.shell or lower.storey != upper.storey \
+                or shared_side(upper, lower) is None:
+            continue
+        run = run_of(end)
+        if run is not None:
+            foot, head, rise = run
+            out[(k, d)] = (k, lower.id, (*foot, upper.floor - rise), (*head, upper.floor))
+    return out
 
 
 

@@ -1352,6 +1352,59 @@ class SidePassage(unittest.TestCase):
         self.assertEqual(p.passages, [])
 
 
+class HiddenFlight(unittest.TestCase):
+    RISE = 3.0
+
+    def pair(self, hidden=True, storey=0, piece="steps"):
+        upper = R.Room("1", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        lower = R.Room("2", "Cellar", "INDOORS", 9.5, 9.5, 1.0, 1.0, storey, -self.RISE, "", "built", False)
+        p = R.Place("test", {"1": upper, "2": lower})
+        side = R.shared_side(upper, lower)
+        foot, head = (side[0], 160.0), (side[0] + 6.0, 160.0)
+        way = {"a": [foot[0], -self.RISE, -foot[1]], "b": [head[0], 0.0, -head[1]], "piece": piece}
+        end = {"far": "2", "ground": True, "branch": "ground", "place": {"ground_way": way}}
+        doc = {"schema": 1, "ends": {"1": {"down": end}}}
+        R.spot_ways(p, doc, {("1", "down")} if hidden else set())
+        return p, foot, head
+
+    def test_unfound_the_upper_rooms_shell_is_the_same_to_the_byte(self):
+        with_way, _foot, _head = self.pair()
+        without, _foot, _head = self.pair(hidden=False)
+        self.assertEqual(list(with_way.hidden_passages), [("1", "down")])
+        self.assertEqual(without.hidden_passages, {})
+        self.assertEqual((with_way.passages, without.passages), ([], []))
+        self.assertEqual(self.tiles(with_way), self.tiles(without))
+
+    def tiles(self, place):
+        built = mesh.build(StoreyField(place, 0))
+        return {name: [np.asarray(part).tobytes() for part in parts] for name, parts in built.items()}
+
+    def test_found_its_patch_ramps_from_the_foot_to_the_head(self):
+        p, foot, head = self.pair()
+        way = ("1", "down")
+        self.assertEqual(secrets.wanted(p, 0), [(way,)])
+        main = StoreyField(p, 0)
+        f, _box, _far, _sharp = secrets.field_with(p, (way,), main)
+        t = np.linspace(0.1, 1.0, 13)
+        x, y = foot[0] + (head[0] - foot[0]) * t, np.full(13, foot[1])
+        ground = mesh.floor_field(f, x, y, f(x, y), mesh.SEED)
+        self.assertLess(float(np.abs(ground - mesh.FLOOR_OVER + self.RISE * (1.0 - t)).max()), 0.05)
+        [(key, row, _raw)] = secrets.patches(p, 0, main=main)
+        self.assertEqual((key, row["other"], row["storey"]), ("1:down", "2", 0))
+
+    def test_the_built_rooms_side_opens_in_the_found_place_only(self):
+        p, _foot, _head = self.pair()
+        main = StoreyField(p, 0)
+        self.assertEqual((fields.passage_openings(p), main.openings), ([], []))
+        f, _box, _far, _sharp = secrets.field_with(p, (("1", "down"),), main)
+        self.assertEqual(len(f.openings), 1)
+
+    def test_a_ladder_or_a_flight_to_another_storey_has_no_ramp(self):
+        for other in ({"piece": "ladder"}, {"storey": -1}):
+            p, _foot, _head = self.pair(**other)
+            self.assertEqual(p.hidden_passages, {}, other)
+
+
 class FloorStep(unittest.TestCase):
     """FIX.1355: two shell rooms side by side on one storey with a step between their floors, their records as the ways step writes them."""
 
