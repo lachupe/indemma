@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Live test 2026-12-29
+
+Found in laptop live test 2026-12-29 (board ba18de5198b0 + correction 03cfb95585d3), USER REPORT: "he did not automatically learn the very first room". Login 13:47:37, room 117080 learned only at 13:47:59 after a typed look. Also pre-login start room 1 shows "Undiscovered" via MapExplorer.update_room_details() (map_explorer.gd:601-616) while game_away is empty. Live testing code read (likely, not proven): DiscoveryController.note_live_visit() empties _room_info_pending before discovery_character_matches(); a position arriving before the start profile is replaced by the character profile (check_observed deferred) uses up MUME Room.Info and apply_profile() does not count the room again. Check: start on another profile, log in without look -> first room must be learned.
