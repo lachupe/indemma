@@ -1,19 +1,17 @@
 ---
 id: "MAPEDIT.1383"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ten map edits 1227"
+owner: "unassigned"
 request_id: "bd41b2c41028103e60b6abe26f1af824"
 requested_at: "2026-12-08T21:15:51Z"
 landed: "62ba87491e16 2026-12-09"
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "7c9c9544-631c-59f0-8b4a-404938212f80", "Mapedit orphans", "Mapedits", "Ten map edits 1227", "db435289-2b2c-4487-84a3-18a69660c81f"]
-stage: "in-progress"
-branch: "mapedit/last-1229"
-worktree: "mume3d-last-mapedits-1229"
-assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/last-1229", "started": "2026-12-29T14:49:57Z"}
+user_word: {"quote": "Close it", "day": "2026-12-29", "source": "chat with the session Ten map edits 1227; the question was: may I close 1383, the whitish walls at the log yard", "recorded_by": "7c9c9544-631c-59f0-8b4a-404938212f80"}
+closed: "2026-12-29"
 ---
 
 # MAPEDIT.1383 — and what is this set of walls? Thick, double. whitish
@@ -156,3 +154,9 @@ FIX.793 is closed. On main (nb12) the thick whitish walls at 118095 are gone: a 
 ## Note 2026-12-29
 
 Closer pictures on main 146bda4fbd: 118095 is a log yard with one plank wall round it; no thick or whitish wall. Waits for the user's word. /home/aza/mume/storage/rented/results/main-1229-154820-2349092/y118095.png, y118095b.png
+
+## Closed by the user, 2026-12-29
+
+> Close it
+
+Source: chat with the session Ten map edits 1227; the question was: may I close 1383, the whitish walls at the log yard. Recorded by 7c9c9544-631c-59f0-8b4a-404938212f80.
