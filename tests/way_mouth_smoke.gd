@@ -17,6 +17,7 @@ func run() -> void:
 	round_stairwell_checks()
 	surfaced_down_checks()
 	outdoor_free_climb_checks()
+	route_checks()
 	end_test(1 if failed else 0)
 
 func anchor_of(kind: String, variant: int, finish: String = WayMouth.NATURAL) -> Dictionary:
@@ -216,6 +217,34 @@ func surfaced_down_checks() -> void:
 				and aabb.position.z <= land_cut.position.y + 0.001 and aabb.end.z >= land_cut.end.y - 0.001,
 				"surfaced %s down well (%s) seals past the land cut (%s)" % [kind, aabb, land_cut])
 		view.queue_free()
+
+func route_checks() -> void:
+	for kind: String in ["stairs", "slope", "winding", "ladder"]:
+		for direction: String in ["up", "down"]:
+			for reach: float in [0.75, WayShape.reach(direction), 9.2]:
+				var anchor: Dictionary = anchor_of(kind, 0)
+				anchor[WayShape.REACH] = reach
+				var said: String = "%s %s, %.2f high" % [kind, direction, reach]
+				var walk: PackedVector3Array = WayShape.route(anchor, direction)
+				walk.resize(walk.size() - 1)
+				check(absf(walk[0].y) <= reach + 0.01, "%s: the figure starts no further off than the far floor: %s" % [said, walk[0]])
+				if kind == "ladder":
+					continue
+				var faces := PackedVector3Array()
+				var m: RoomWaysBuilder.Mesher = built(kind, direction, anchor)
+				for mesh: ArrayMesh in [m.solid_mesh(), m.rough_mesh(), m.timber_mesh(), m.plain_mesh()]:
+					if mesh != null:
+						faces.append_array(mesh.get_faces())
+				for p: Vector3 in walk:
+					if absf(p.y) < 0.01:
+						continue
+					var off: float = INF
+					for k: int in range(0, faces.size(), 3):
+						var hit: Variant = Geometry3D.segment_intersects_triangle(p + Vector3.UP * 20.0, p + Vector3.DOWN * 20.0,
+							faces[k], faces[k + 1], faces[k + 2])
+						if hit != null:
+							off = minf(off, absf((hit as Vector3).y - p.y))
+					check(off <= reach / RoomWaysBuilder.FLIGHT_STEPS + 0.1, "%s: the walk is on the drawn steps at %s (%.2f off)" % [said, p, off])
 
 func outdoor_free_climb_checks() -> void:
 	check(WayMouth.free_standing({"branch": "free"}), "branch=free is free-standing")
