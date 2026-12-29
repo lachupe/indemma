@@ -177,8 +177,8 @@ last seen, age, build, fellowship, resets, then every other line as written (`Wh
 there. MMapper sends no Log line for the reply of a whois it reads, so it stays out of the Log with the window closed too.
 The window is a background window: in the Log's canvas layer, under every pop-up (tells, the group tell, tickets),
 closed by Escape like the other windows (the user, 2026-12-27; before that it was none of Escape's) and never taking the
-keyboard; it stands between the Log and the stat corner, 3/4 of the Log's
-width and height, its foot on the Log's line above the bars, and hides while the Transcript covers the screen. Watching
+keyboard; it opens in the lower-right corner beside the toolbox column (`Hud.corner_region()`, like Communications), shifts
+clear of Communications when both are open (ADR 0593), and hides while the Transcript covers the screen. Watching
 from a watch tower has no row: no capture shows its reply.
 
 **Quiet reads.** `QuietRead.ask()` sends the client's read-only requests, including the figure dialog's

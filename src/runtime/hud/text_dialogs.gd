@@ -332,6 +332,8 @@ func ensure_comms_drawer() -> CommsDrawer:
 		var hud: Hud = ctx.ui.hud
 		hud.comms_drawer = comms_drawer
 		hud.add_popup(comms_drawer)
+		comms_drawer.visibility_changed.connect(hud.queue_layout)
+		comms_drawer.resized.connect(hud.queue_layout)
 		DialogStack.join(comms_drawer, comms_drawer.close, comms_drawer.is_dialog)
 		comms_drawer.wear(hud.comms_look)
 		comms_drawer.set_pinned(hud.comms_pinned)
