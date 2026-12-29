@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 verification: {"scenario": "views of the converted places and the 177 sides on the baked world"}
 topic_plan: "self"
 fast_check: "recount.py: 0 sides on wallkits"
 deep_check: "walk into ten of the homes: roof off inside, door at the way"
+implementers: ["House kit", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "feat/small-homes-1229"
+worktree: "mume3d-small-homes"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-small-homes", "branch": "feat/small-homes-1229", "started": "2026-12-29T21:47:27Z"}
 ---
 
 # FEAT.904 — Small houses: the last single homes, huts, ruins and low walls take our own kit
