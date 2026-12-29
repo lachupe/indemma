@@ -122,3 +122,7 @@ Bark covers of hollow trees and the leaf covers at 1191 and 11446 accepted from 
 ## Note 2026-12-29
 
 The user, 2026-12-29, asked about the tall timber gate standing free before the barn door (104711 e; low field gate, no gate, or leave it): "1 FIX, we need gate as tall as the fence and standing together with the fence". So: the gate is as high as the fence it belongs to and joins it; no tall gate stands free.
+
+## Note 2026-12-29
+
+The user, 2026-12-29, asked whether "as tall as the fence" holds for all gates in a fence, wall or hedge (148 more stand at 1.4, lower than their course) or only the 11 tall ones: "1 All of them". So every gate in a course is as tall as the course beside it; the cap of 1.4 goes where the course is measured, and no timber gate keeps its tall leaves in stone.
