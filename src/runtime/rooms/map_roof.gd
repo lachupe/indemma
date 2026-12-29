@@ -1671,7 +1671,7 @@ func low_edge(storey_floor: float) -> float:
 func open_walls(camera: Camera3D, focus: Vector3, on: bool, storey_floor: float) -> void:
 	if on and side_walls.is_empty():
 		lay_sides()
-	if window_panes != null and not wall_sources.is_empty():
+	if window_panes != null and has_wall_panes():
 		window_panes.visible = not on
 	if side_walls.is_empty():
 		return
@@ -1692,6 +1692,11 @@ func open_walls(camera: Camera3D, focus: Vector3, on: bool, storey_floor: float)
 			piece.transform = at.transform
 			piece.visible = on
 			PieceSurfaces.ask_low(piece, low if cut else Palette.STOREY_UNCUT)
+
+func has_wall_panes() -> bool:
+	return wall_sources.any(func(source: Dictionary) -> bool:
+		var plan: HouseKitCrown.SidePlan = source["side"]
+		return not plan.panes.poses.is_empty())
 
 func lay_sides() -> void:
 	for source: Dictionary in wall_sources:
