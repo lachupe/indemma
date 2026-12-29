@@ -1259,6 +1259,8 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		+ ("|open %d %d" % [plan["open_side"], plan["turn"]] if int(plan.get("open_side", -1)) >= 0 else "")
 	if bool(plan.get("dwarven", false)):
 		key += "|%s|%s" % [DwarvenHall.interior_ribs(plan), DwarvenHall.full_piers(plan)]
+		if skirted:
+			key += str(plan.get("seam_skirts", []))
 		key += "|dwarven|%s|%s|%s" % [plan.get("dwarven_openings", 0), plan.get("ruby", false), plan.get("brackets_only", false)]
 	if bool(plan.get("crags", false)):
 		key += "|crags"
@@ -1514,6 +1516,10 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 				add_skirt(surface, plan, side_ends(plan, side), whole, top, uv)
 		elif str(plan.get("family", "")) == "worked" and side < walls.size() and str(walls[side]) == WALL:
 			add_skirt(surface, plan, side_ends(plan, side), float(plan["edge"]) - LIP, top, uv)
+		if side < runs.size() and not runs[side].is_empty() and TypedRead.flag(plan, "dwarven") and not TypedRead.flag(plan, "brackets_only"):
+			var seams: Array = plan.get("seam_skirts", [])
+			var head := float(seams[side]) if side < seams.size() and float(seams[side]) >= 0.0 else whole
+			DwarvenHall.landing_arch(surface, side_ends(plan, side), runs[side], minf(head, top), uv)
 		for run: Vector3 in (runs[side] if side < runs.size() else []):
 			if run.z >= top:
 				continue

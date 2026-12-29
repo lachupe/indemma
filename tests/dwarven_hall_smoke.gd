@@ -308,6 +308,26 @@ func check_returns() -> void:
 	check(Ceiling.returns_at(ramp, Rect2(19, -44.5, 2, 2), 0).is_empty(), "Keep the whole width of an aligned descent")
 	check(Ceiling.returns_at(ramp, Rect2(17, -45.5, 2, 2), 0).is_empty(), "Leave a distant portal alone")
 
+	for side: int in 4:
+		var stone := SurfaceTool.new()
+		stone.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var ends := Ceiling.side_ends({"turn": 1}, side)
+		Hall.landing_arch(stone, ends, [Vector3(0, 8, -0.15)], 6.5, Vector2.ZERO)
+		var points: PackedVector3Array = stone.commit_to_arrays()[Mesh.ARRAY_VERTEX]
+		var along := (ends[1] - ends[0]).normalized()
+		var seats := [false, false]
+		for point: Vector3 in points:
+			check(point.y >= 3.6, "Leave headroom on the way up")
+			var u := along.dot(point)
+			if point.y < 5.0:
+				if absf(u) < 0.3:
+					seats[0] = true
+				elif absf(u + 8.0) < 0.3:
+					seats[1] = true
+				else:
+					check(false, "Only the masonry at the sides carries the arch")
+		check(seats.all(func(seat: bool) -> bool: return seat), "Both corners bear on stone at the actual opening")
+
 
 func run() -> void:
 	check_jewel_fruit()
