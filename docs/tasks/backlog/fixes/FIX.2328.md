@@ -10,11 +10,12 @@ verification: {"scenario": "The closed sides of the Great Library use living woo
 topic_plan: "self"
 fast_check: "tests/test_lorien_flet_dressing.py"
 deep_check: "mallorn_city_smoke"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
 stage: "in-progress"
 branch: "fix/trees-lorien-29"
 worktree: "mume3d-trees-lorien-29"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "machine": "archalpha", "worktree": "mume3d-trees-lorien-29", "branch": "fix/trees-lorien-29", "started": "2026-12-29T13:57:12Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
+review: {"reviewer": "treesreview", "model": "Codex", "day": "2026-12-29", "sha": "f3f48653e5c8", "verdict": "land", "check": ["test_lorien_flet_dressing.py", "mallorn_city_smoke"], "source": "storage/topics/rv-outdoor-28/trees-review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2328 — Weave living mallorn wood into the Great Library's screened walls in Lórien
@@ -34,3 +35,14 @@ Run tests/test_lorien_flet_dressing.py and mallorn_city_smoke. Check actual wall
 ## Decisions and evidence
 
 Reuse the approved full and half wall models in 3cb32ec695. Retain the layout, exits and material distinctions in the room descriptions.
+
+## Independent review 2026-12-29 · f3f48653e5c8 · treesreview
+
+- reviewer: treesreview
+- model: Codex
+- day: 2026-12-29
+- sha: f3f48653e5c8
+- verdict: land
+- check: test_lorien_flet_dressing.py, mallorn_city_smoke
+- source: storage/topics/rv-outdoor-28/trees-review.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
