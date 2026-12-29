@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4187054fa9e37048378701fc033db945"
 requested_at: "2026-12-28T23:50:32Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "In 118067 the trunk goes through the middle of the platform; the way down and the nest stay free."}
+topic_plan: "self"
+fast_check: "tests of the changed module"
+deep_check: "landing gate and pictures after the bake"
 ---
 
 # MAPEDIT.1615 — hmm, shouldthe trunk be in the center?
