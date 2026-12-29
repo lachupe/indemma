@@ -16,6 +16,15 @@ ROOT = Path(__file__).resolve().parents[1]
 WORLD = ROOT / "data/world"
 
 
+def gem_row(ident: str) -> dict:
+    return next(g for g in f.load(ROOT / "data/overlays/gems_hand.json")["gems"] if g["id"] == ident)
+
+
+def stands_at(row: dict) -> tuple[float, float]:
+    offset = row.get("offset", (0.0, 0.0))
+    return tuple(sum(cell[axis] for cell in row["cells"]) / len(row["cells"]) * small_ground.CELL + offset[axis] for axis in (0, 1))
+
+
 def geometry(path: Path) -> tuple[dict, np.ndarray, np.ndarray, np.ndarray]:
     doc, verts, normals, _, indices = small_ground.read_glb(path.read_bytes())
     return doc, verts, normals, indices
@@ -131,7 +140,11 @@ class FornostSmallTests(unittest.TestCase):
     def test_the_paved_road_runs_from_the_real_one_to_the_gate(self):
         if not (WORLD / "surface.json").is_file():
             self.skipTest("no baked world")
-        record, land = f.load(f.PIECES)["pieces"]["fornost_small"], small_ground.land_around(WORLD, f.GEM)
+        record, baked = f.load(f.PIECES)["pieces"]["fornost_small"], small_ground.socket_row(WORLD, f.GEM)
+        heights, (east, north) = small_ground.load_world_height_fine(WORLD), stands_at(gem_row(f.GEM))
+
+        def land(x: float, z: float) -> float:
+            return small_ground.sample_world_height(heights, (east + x) / small_ground.CELL, (north - z) / small_ground.CELL) - baked["level"]
         for path, above in zip([record["path"], *record["lod"]], (0.13, 0.15, 0.27), strict=True):
             _, verts, _, indices = geometry(ROOT / path.removeprefix("res://"))
             corners = verts[indices] * np.array([-1.0, 1.0, -1.0])
@@ -152,6 +165,22 @@ class FornostSmallTests(unittest.TestCase):
                 top = (a[:, 1] + second * (b[:, 1] - a[:, 1]) + third * (c[:, 1] - a[:, 1]))[under].max()
                 self.assertGreater(top, land(x, z), (path, x, z, "the road lies under the land"))
                 self.assertLess(top, land(x, z) + above, (path, x, z, "the road floats"))
+
+    def test_the_castle_and_its_tower_stand_beside_the_town_as_one_picture(self):
+        town, castle = gem_row(f.GEM), gem_row("gem.fornost-old-castle")
+        records = f.load(f.PIECES)["pieces"]
+        _, verts, _, _ = geometry(ROOT / records["fornost_small"]["path"].removeprefix("res://"))
+        east = stands_at(town)[0]
+        west_wall = east + float(min(verts[:, 0]))
+        castle_side = stands_at(castle)[0] + castle["size"][0] / 2.0
+        self.assertGreaterEqual(west_wall, castle_side)
+        self.assertLessEqual(west_wall - castle_side, 1.0)
+        self.assertAlmostEqual(east + f.APPROACH[0][0], 218 * small_ground.CELL - 1.3)
+        tower = next(p for p in castle["parts"] if p["piece"] == "fr1128_citadel_tower")
+        tall = records[tower["piece"]]["height"] * tower["scale"]
+        self.assertLessEqual(tall, 2.5 * records["fornost_small"]["height"])
+        self.assertGreater(tall, records["fornost_small"]["height"])
+        self.assertLess(castle["size"][0], records["fornost_small"]["width"])
 
     def test_the_icon_keeps_its_outline_when_the_town_shares_the_minas_approach(self):
         plan = f.load(f.ICON_PLAN)
