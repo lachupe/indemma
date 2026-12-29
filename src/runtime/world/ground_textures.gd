@@ -38,6 +38,8 @@ class Patch:
 	var cell: int = 0
 	var bytes := PackedByteArray()
 	var partial: Dictionary = {}
+	var left_of: int = -1
+	var left: Dictionary[Vector2i, bool] = {}
 
 var _patch: Patch
 
@@ -185,22 +187,23 @@ func seen_marks(rects: Array[Rect2]) -> Dictionary[int, int]:
 static func left_to_land(land_draws: bool, held: Dictionary[String, bool], id: String, floor_drawn: Callable) -> bool:
 	return land_draws or (held.has(id) and not bool(floor_drawn.call(id)))
 
-static func foot_cell_left_to_land(layout: MapLayout, space: StringName, cell: Vector3i,
-		held: Dictionary[String, bool], floor_drawn: Callable, has_shell: bool = false) -> bool:
+static func foot_cells_left_to_land(layout: MapLayout, space: StringName, held: Dictionary[String, bool],
+		floor_drawn: Callable, box: Rect2, has_shell: bool = false) -> Dictionary[Vector2i, bool]:
+	var left: Dictionary[Vector2i, bool] = {}
 	if has_shell or layout.ground == null or not layout.miniature_space(space):
-		return false
-	var cell_rect: Rect2 = RectIndex.cell_rect(cell)
-	var covered: bool = false
+		return left
 	for member: Variant in layout.space(space).get("members", []):
 		var id: String = str(member)
 		if not layout.room_table.has(id) or not layout.realised(id) or layout.storey_of(id) != 0:
 			continue
-		if not RectIndex.rects_overlap(layout.rect_of(id), cell_rect):
+		var rect: Rect2 = layout.rect_of(id)
+		if not box.intersects(rect):
 			continue
-		covered = true
-		if not left_to_land(layout.ground.land_draws(id), held, id, floor_drawn):
-			return false
-	return covered
+		var stays: bool = left_to_land(layout.ground.land_draws(id), held, id, floor_drawn)
+		for cell: Vector3i in RectIndex.rect_cells(rect, 0):
+			var at := Vector2i(cell.x, cell.y)
+			left[at] = stays and bool(left.get(at, true))
+	return left
 
 func update_detail(budget: FrameBudget = null) -> void:
 	if terrain._horizon == null or terrain.surface == null or not terrain.surface.loaded or terrain.materials.is_empty():
@@ -273,13 +276,18 @@ func advance_detail(layout: MapLayout, centre: Vector2i, until: int) -> void:
 			var space: StringName = _patch.spaces[_patch.space]
 			var cells: Array = takeup.base.space_cells.get(space, [])
 			if _patch.cell > 0 or not surfaced or not FootRead.land_owns_foot(layout, space, cells):
-				var has_shell: bool = terrain.space_has_shell(space)
+				if _patch.left_of != _patch.space:
+					_patch.left_of = _patch.space
+					_patch.left.clear()
+					if surfaced:
+						_patch.left = foot_cells_left_to_land(layout, space, held, terrain.floor_drawn, box, terrain.space_has_shell(space))
 				while _patch.cell < cells.size():
 					if until >= 0 and Time.get_ticks_usec() >= until:
 						return
 					var cell: Vector3i = cells[_patch.cell]
-					if not surfaced or not foot_cell_left_to_land(layout, space, cell, held, terrain.floor_drawn, has_shell):
-						GroundRaster.mark_in(bytes, RectIndex.cell_rect(cell), partial, west, north, DETAIL_CELLS, DETAIL_CELLS)
+					var rect: Rect2 = RectIndex.cell_rect(cell)
+					if box.intersects(rect) and not _patch.left.get(Vector2i(cell.x, cell.y), false):
+						GroundRaster.mark_in(bytes, rect, partial, west, north, DETAIL_CELLS, DETAIL_CELLS)
 					_patch.cell += 1
 			_patch.cell = 0
 			_patch.space += 1

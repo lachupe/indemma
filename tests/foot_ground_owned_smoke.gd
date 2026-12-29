@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
@@ -91,6 +92,7 @@ func run() -> void:
 	unowned_root.free()
 	check_miniature_foot_left_to_land(map, layout)
 	check_turf_walled_props_and_serial(map, overlay)
+	check_covered_room_follows(map, overlay)
 	for path: String in scratch:
 		DirAccess.remove_absolute(path)
 	print("Foot ground owned smoke: " + ("FAILED" if failed else "ok"))
@@ -114,14 +116,67 @@ func check_miniature_foot_left_to_land(map: MapCatalogue, layout: MapLayout) -> 
 	var held: Dictionary[String, bool] = {"10": true}
 	var hidden_floor := func(_id: String) -> bool: return false
 	var shown_floor := func(_id: String) -> bool: return true
-	check(GroundTextures.foot_cell_left_to_land(layout, mini_id, Vector3i(1, 0, 0), held, hidden_floor, false),
+	var box := Rect2(-48.0, -48.0, 96.0, 96.0)
+	var at := Vector2i(1, 0)
+	check(GroundTextures.foot_cells_left_to_land(layout, mini_id, held, hidden_floor, box).get(at, false),
 		"miniature cell with held room and hidden floor stays on the land")
-	check(not GroundTextures.foot_cell_left_to_land(layout, mini_id, Vector3i(1, 0, 0), held, shown_floor, false),
+	check(not GroundTextures.foot_cells_left_to_land(layout, mini_id, held, shown_floor, box).get(at, false),
 		"miniature cell with drawn floor cuts the land")
-	check(not GroundTextures.foot_cell_left_to_land(layout, mini_id, Vector3i(1, 0, 0), held, hidden_floor, true),
+	check(not GroundTextures.foot_cells_left_to_land(layout, mini_id, held, hidden_floor, box, true).get(at, false),
 		"miniature cell under a shell keeps its cutout")
-	check(not GroundTextures.foot_cell_left_to_land(layout, mini_id, Vector3i(2, 0, 0), held, hidden_floor, false),
+	check(not GroundTextures.foot_cells_left_to_land(layout, mini_id, held, hidden_floor, box).has(Vector2i(2, 0)),
 		"empty cell outside miniature rooms is not left to the land by this rule")
+	check(GroundTextures.foot_cells_left_to_land(layout, mini_id, held, hidden_floor, Rect2(20.0, 20.0, 4.0, 4.0)).is_empty(),
+		"a member outside the detail box is not looked at")
+	check_detail_bytes(layout, mini_id)
+
+func check_detail_bytes(layout: MapLayout, mini_id: StringName) -> void:
+	var land := WorldTerrainScript.new()
+	land.surface = make_surface(Vector2i(0, 0))
+	land.materials.append(ShaderMaterial.new())
+	var inputs := LandInputsFile.new()
+	var held: Dictionary[String, bool] = {"10": true}
+	inputs.held_rooms[str(MapLayout.WORLD)] = held
+	land.land_inputs = inputs
+	var cells: Array[Vector3i] = [Vector3i(1, 0, 0)]
+	land.takeup.base.space_cells[mini_id] = cells
+	var horizon := MapHorizon.new()
+	horizon.hidden_tiles[mini_id] = true
+	var textures: GroundTextures = land.textures
+	textures.prepare_detail(horizon, layout)
+	check_eq(cell_bytes(textures, Vector3i(1, 0, 0)), 0, "floor hidden: the held miniature cell stays on the land")
+	var window := MapWindow.new()
+	var view := MapRoomView.new()
+	view.id = "10"
+	var ground := Node3D.new()
+	var floor_node := Node3D.new()
+	floor_node.name = RoomAttach.GROUND_NODE
+	ground.add_child(floor_node)
+	view.add_child(ground)
+	view.ground = ground
+	root.add_child(view)
+	window.views["10"] = view
+	land._window = weakref(window)
+	check(land.floor_drawn("10"), "the fixture floor is drawn")
+	horizon.detail_revision += 1
+	textures.prepare_detail(horizon, layout)
+	check_eq(cell_bytes(textures, Vector3i(1, 0, 0)), GroundRaster.MASK_TEXELS * GroundRaster.MASK_TEXELS,
+		"floor drawn: the miniature cell cuts the land")
+	view.free()
+	window.free()
+	horizon.free()
+	land.free()
+
+func cell_bytes(textures: GroundTextures, cell: Vector3i) -> int:
+	var texels: int = GroundRaster.MASK_TEXELS
+	var side: int = GroundTextures.DETAIL_CELLS * texels
+	var west: int = -GroundTextures.DETAIL_CELLS / 2
+	var north: int = GroundTextures.DETAIL_CELLS / 2 - 1
+	var cut: int = 0
+	for j: int in range(texels):
+		for i: int in range(texels):
+			cut += int(textures.detail_bytes[((north - cell.y) * texels + j) * side + (cell.x - west) * texels + i] == 255)
+	return cut
 
 func check_turf_walled_props_and_serial(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var window := MapWindow.new()
@@ -169,6 +224,39 @@ func check_turf_walled_props_and_serial(map: MapCatalogue, overlay: MapOverlay) 
 	window.props_piece(view, &"room.props")
 	var props_node: Node3D = view.get_node_or_null("Props") as Node3D
 	check(props_node != null and not props_node.visible, "Props built after turf_walled lid hides Ground starts hidden")
+	roof.free()
+	root_space.free()
+	view.free()
+	window.free()
+
+func check_covered_room_follows(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var window := MapWindow.new()
+	window.catalogue = map
+	window.overlay = overlay
+	window.current = "1"
+	var view := MapRoomView.new()
+	view.id = "2"
+	var ground := Node3D.new()
+	ground.name = "Ground"
+	view.add_child(ground)
+	for i: int in range(4):
+		var wall := Node3D.new()
+		view.wall_shells.append(wall)
+		view.add_child(wall)
+	window.views["2"] = view
+	var root_space := LocalSpaceRoot.new()
+	root_space.space = &"space:test-apart-hut"
+	var roof := MapRoof.new()
+	roof.capped_by = ["2"]
+	roof.rooms = ["4"]
+	roof.set_meta("turf_model", true)
+	root_space.roofs["4"] = roof
+	window.local_spaces.space_roots[&"space:test-apart-hut"] = root_space
+	window.update_owners("2")
+	check(not ground.visible, "a room held by a lid hides Ground from outside")
+	window.current = "2"
+	WindowRoofs.follow_turf_walls(window, roof, true)
+	check(ground.visible, "a room held by a lid shows Ground when the body goes in")
 	roof.free()
 	root_space.free()
 	view.free()
