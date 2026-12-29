@@ -2,7 +2,10 @@ extends RefCounted
 
 const _Place = preload("res://tools/great_way_stage/place.gd")
 const GreatWay = preload("res://src/runtime/rooms/great_way.gd")
-const JOINT := 0.03
+const _Carving = preload("res://tools/great_way_stage/moria_carving.gd")
+const _Corner = preload("res://tools/great_way_stage/corner_place.gd")
+const _Stones = preload("res://tools/great_way_stage/moria_stones.gd")
+const JOINT := 0.012
 const ROWS: Array[float] = [0.0, 1.0, 3.0, 6.0, 9.0, 12.0, 16.0, 20.0, 25.0, 30.0]
 const PROFILE: Array[float] = [0.0, 0.02, 0.18, 0.28, 0.28, 0.2, 0.12, 0.05, 0.0, 0.0]
 const RUNES: Array[Array] = [
@@ -12,7 +15,10 @@ const RUNES: Array[Array] = [
 	[Vector2(-0.16, 0.34), Vector2(0.16, 0.18)],
 	[Vector2(0.26, 0.0), Vector2(0.26, 0.5), Vector2(0.0, 0.5), Vector2(0.26, 0.24)],
 	[Vector2(0.0, 0.32), Vector2(0.2, 0.5), Vector2(0.0, 0.32), Vector2(-0.2, 0.5)]]
-const ARMS: Array[String] = ["Arm", "ForeArm", "Hand"]
+
+
+static var _looks: Dictionary[String, Material] = {}
+static var _figure: _Carving.Figure
 
 
 class Work extends RefCounted:
@@ -21,6 +27,10 @@ class Work extends RefCounted:
 	var stair: Dictionary
 	var bounds: Dictionary
 	var colours: Dictionary
+	var plaza := GreatWay.Sheet.new()
+	var lines := GreatWay.Sheet.new()
+	var cheek := GreatWay.Sheet.new()
+	var carver: _Carving.Carver
 	var pool_at := 0.0
 	var pool_west := Vector2.ZERO
 	var pool_east := Vector2.ZERO
@@ -30,6 +40,7 @@ class Work extends RefCounted:
 		built.data = from
 		stair = TypedRead.dict(from, "stair")
 		bounds = TypedRead.dict(from, "bounds")
+		carver = _Carving.Carver.new(built.root, looks())
 		colours = TypedRead.dict(from, "colours")
 		for entry: Variant in TypedRead.arr(from, "pools"):
 			var held := TypedRead.dict_of(entry)
@@ -91,17 +102,9 @@ class Work extends RefCounted:
 		found.append(n1)
 		return found
 
-	func pieces(row: int) -> PackedVector2Array:
-		var stone := TypedRead.num(stair, "stone")
+	func cut_step() -> Vector2:
 		var half := TypedRead.num(stair, "width") * 0.5
-		var found := PackedVector2Array()
-		var from := -half
-		var to := -half + (stone * 0.5 if row % 2 == 1 else stone)
-		while from < half - 0.01:
-			found.append(Vector2(from, minf(to, half)))
-			from = to
-			to += stone
-		return found
+		return Vector2(-half, half)
 
 	func stair_floor() -> void:
 		var tread := TypedRead.num(stair, "tread")
@@ -115,25 +118,16 @@ class Work extends RefCounted:
 			for k: int in steps:
 				var x0 := from + tread * k
 				step(x0, x0 + tread, base + rise * k, base + rise * (k + 1), flight * steps + k)
-		var row := 2 * steps
 		var x := foot + flight_long()
 		var deep := TypedRead.num(stair, "landing") / 4.0
 		for i: int in 4:
-			for piece: Vector2 in pieces(row + i):
-				slab_top(x + deep * i, x + deep * (i + 1), piece, rise * steps, noise(row + i, piece.x))
+			slab_top(x + deep * i, x + deep * (i + 1), cut_step(), rise * steps)
 		cheeks()
 
-	func slab_top(x0: float, x1: float, piece: Vector2, y: float, grain: float, share: float = 1.0, joint: float = JOINT) -> void:
-		var paint := colour("stair")
-		var shade := (0.9 + 0.14 * grain) * share
+	func slab_top(x0: float, x1: float, piece: Vector2, y: float, share: float = 1.0) -> void:
 		var spans := cuts(piece.x, piece.y)
 		for i: int in spans.size() - 1:
-			var n0 := spans[i]
-			var n1 := spans[i + 1]
-			if i == 0 and joint > 0.0:
-				sloped(x0, x1, n0, n0 + joint, y, paint, shade * TypedRead.num(stair, "joint_tone"))
-				n0 += joint
-			sloped(x0, x1, n0, n1, y, paint, shade)
+			sloped(x0, x1, spans[i], spans[i + 1], y, colour("stair"), share)
 
 	func sloped(x0: float, x1: float, n0: float, n1: float, y: float, paint: Color, shade: float) -> void:
 		flat(built.paving, at(x0, n0, y - wear_at(n0)), at(x1, n0, y - wear_at(n0)), at(x1, n1, y - wear_at(n1)),
@@ -143,53 +137,44 @@ class Work extends RefCounted:
 		var nose := TypedRead.num(stair, "nose")
 		var lip := TypedRead.num(stair, "lip")
 		var paint := colour("stair")
-		var stones := pieces(row)
-		for part: Vector3 in chipped(stones, row):
+		for part: Vector3 in chipped(cut_step(), row):
 			var piece := Vector2(part.x, part.y)
-			var grain := noise(row, stone_of(stones, piece.x))
 			var broken := part.z > 0.0
-			var joint := JOINT if is_equal_approx(stone_of(stones, piece.x), piece.x) else 0.0
 			var front := x0 + 0.09 if broken else x0 - nose
 			var drop := 0.1 if broken else lip
-			slab_top(front, front + TypedRead.num(stair, "edge"), piece, y, grain, 1.0, joint)
-			slab_top(front + TypedRead.num(stair, "edge"), x1, piece, y, grain, TypedRead.num(stair, "tread_tone"), joint)
+			slab_top(front, front + TypedRead.num(stair, "edge"), piece, y)
+			slab_top(front + TypedRead.num(stair, "edge"), x1, piece, y, TypedRead.num(stair, "tread_tone"))
 			var spans := cuts(piece.x, piece.y)
 			for i: int in spans.size() - 1:
 				var n0 := spans[i]
 				var n1 := spans[i + 1]
 				var high0 := y - wear_at(n0)
 				var high1 := y - wear_at(n1)
-				var shade := 0.9 + 0.14 * grain
 				if broken:
 					flat(built.paving, at(front, n0, high0), at(x0, n0, high0 - drop), at(x0, n1, high1 - drop), at(front, n1, high1),
-						Vector3(-1, 1, 0), paint, shade * 0.75)
+						Vector3(-1, 1, 0), paint, 0.75)
 				else:
 					flat(built.paving, at(front, n0, high0), at(front, n0, high0 - drop), at(front, n1, high1 - drop), at(front, n1, high1),
-						Vector3.LEFT, paint, shade * 1.1)
+						Vector3.LEFT, paint, 1.0)
 					flat(built.paving, at(front, n0, high0 - drop), at(x0, n0, high0 - drop), at(x0, n1, high1 - drop),
-						at(front, n1, high1 - drop), Vector3.DOWN, paint, shade * 0.3)
+						at(front, n1, high1 - drop), Vector3.DOWN, paint, 0.3)
 				flat(built.paving, at(x0, n0, under - wear_at(n0)), at(x0, n1, under - wear_at(n1)), at(x0, n1, high1 - drop),
-					at(x0, n0, high0 - drop), Vector3.LEFT, paint, shade * 0.55)
+					at(x0, n0, high0 - drop), Vector3.LEFT, paint, 0.55)
 
-	func stone_of(stones: PackedVector2Array, n: float) -> float:
-		for stone: Vector2 in stones:
-			if n < stone.y - 0.001:
-				return stone.x
-		return n
-
-	func chipped(stones: PackedVector2Array, row: int) -> PackedVector3Array:
+	func chipped(piece: Vector2, row: int) -> PackedVector3Array:
 		var clear := TypedRead.num(stair, "lane") * 0.5
 		var found := PackedVector3Array()
-		for stone: Vector2 in stones:
-			var outside := stone.x >= clear or stone.y <= -clear
-			var wide := 0.5 + 1.1 * noise(stone.y, row)
-			if not outside or stone.y - stone.x < wide + 1.0 or noise(stone.x, row) > 0.3:
-				found.append(Vector3(stone.x, stone.y, 0.0))
-				continue
-			var from := lerpf(stone.x + 0.4, stone.y - 0.4 - wide, noise(row, stone.y))
-			found.append(Vector3(stone.x, from, 0.0))
-			found.append(Vector3(from, from + wide, 1.0))
-			found.append(Vector3(from + wide, stone.y, 0.0))
+		var from := piece.x
+		var reach := piece.x
+		while reach < piece.y - 6.0:
+			var wide := 0.5 + 1.1 * noise(reach, row)
+			var here := reach + 0.4 + (5.0 - wide) * noise(row, reach)
+			if noise(reach + 1.0, row) < 0.3 and (here > clear or here + wide < -clear):
+				found.append(Vector3(from, here, 0.0))
+				found.append(Vector3(here, here + wide, 1.0))
+				from = here + wide
+			reach += 6.0
+		found.append(Vector3(from, piece.y, 0.0))
 		return found
 
 	func cheeks() -> void:
@@ -206,34 +191,21 @@ class Work extends RefCounted:
 			for hand: float in [-1.0, 1.0]:
 				var inner := half * hand
 				var outer := (half + wide) * hand
-				flat(built.paving, at(run.x, inner, run.z + over), at(run.y, inner, run.w + over), at(run.y, outer, run.w + over),
+				flat(cheek, at(run.x, inner, run.z + over), at(run.y, inner, run.w + over), at(run.y, outer, run.w + over),
 					at(run.x, outer, run.z + over), Vector3.UP, paint, 1.0)
-				flat(built.paving, at(run.x, inner, 0.0), at(run.y, inner, 0.0), at(run.y, inner, run.w + over),
+				flat(cheek, at(run.x, inner, 0.0), at(run.y, inner, 0.0), at(run.y, inner, run.w + over),
 					at(run.x, inner, run.z + over), Vector3(0, 0, hand), paint, 0.8)
 		for hand: float in [-1.0, 1.0]:
-			flat(built.paving, at(foot, half * hand, 0.0), at(foot, (half + wide) * hand, 0.0), at(foot, (half + wide) * hand, over),
+			flat(cheek, at(foot, half * hand, 0.0), at(foot, (half + wide) * hand, 0.0), at(foot, (half + wide) * hand, over),
 				at(foot, half * hand, over), Vector3.LEFT, paint, 0.8)
 
 	func hall_floor() -> void:
-		var size := TypedRead.num(data, "slab")
 		var west := TypedRead.num(bounds, "west")
 		var foot := TypedRead.num(stair, "foot")
 		var half := TypedRead.num(bounds, "half")
-		var paint := colour("hall")
-		for i: int in roundi((foot - west) / size):
-			var x0 := west + size * i
-			var from := -half - (size * 0.5 if i % 2 == 1 else 0.0)
-			while from < half:
-				var n0 := maxf(from, -half)
-				var n1 := minf(from + size, half)
-				var shade := 0.86 + 0.2 * noise(i, from)
-				patch(built.paving, x0, x0 + JOINT, n0, n1, 0.0, paint, shade * 0.55)
-				patch(built.paving, x0 + JOINT, x0 + size, n0, n0 + JOINT, 0.0, paint, shade * 0.55)
-				for u: int in 2:
-					for v: int in 2:
-						patch(built.paving, x0 + lerpf(JOINT, size, u * 0.5), x0 + lerpf(JOINT, size, (u + 1) * 0.5),
-							lerpf(n0 + JOINT, n1, v * 0.5), lerpf(n0 + JOINT, n1, (v + 1) * 0.5), 0.0, paint, shade)
-				from += size
+		for i: int in roundi((foot - west) / 2.0):
+			for j: int in roundi(half):
+				patch(built.paving, west + 2.0 * i, west + 2.0 * i + 2.0, 2.0 * j - half, 2.0 * j - half + 2.0, 0.0, colour("hall"), 1.0)
 
 	func plaza_floor() -> void:
 		var flats := TypedRead.num(data, "hex")
@@ -243,11 +215,10 @@ class Work extends RefCounted:
 		var east := TypedRead.num(bounds, "east")
 		var y := top_height()
 		var rect := PackedVector2Array([Vector2(west, -half), Vector2(east, -half), Vector2(east, half), Vector2(west, half)])
-		var hexes := TypedRead.arr(colours, "hex")
 		for i: int in roundi((east - west) / 2.0):
 			for j: int in roundi(half):
 				var n := -half + 2.0 * j
-				patch(built.paving, west + 2.0 * i, west + 2.0 * i + 2.0, n, n + 2.0, y - 0.012, colour("joint"), 1.0)
+				patch(plaza, west + 2.0 * i, west + 2.0 * i + 2.0, n, n + 2.0, y - 0.012, colour("joint"), 1.0)
 		var rows := ceili(half / (radius * 1.5)) + 1
 		for row: int in range(-rows, rows + 1):
 			for column: int in range(0, ceili((east - west) / flats) + 1):
@@ -255,9 +226,6 @@ class Work extends RefCounted:
 				var hex := PackedVector2Array()
 				for corner: int in 6:
 					hex.append(centre + Vector2.from_angle(PI / 2.0 + PI / 3.0 * corner) * (radius - JOINT))
-				var pick := int(noise(row, column) * hexes.size()) % hexes.size()
-				var paint := rgb(TypedRead.arr_of(hexes[pick]))
-				var shade := 0.9 + 0.15 * noise(column, row)
 				for piece: PackedVector2Array in Geometry2D.intersect_polygons(hex, rect):
 					var middle := Vector2.ZERO
 					for point: Vector2 in piece:
@@ -266,7 +234,7 @@ class Work extends RefCounted:
 					for e: int in piece.size():
 						var a := at(piece[e].x, piece[e].y, y)
 						var b := at(piece[(e + 1) % piece.size()].x, piece[(e + 1) % piece.size()].y, y)
-						tri(built.paving, heart, a, b, Vector3.UP, paint, Vector3(dim(heart), dim(a), dim(b)) * shade)
+						tri(plaza, heart, a, b, Vector3.UP, colour("plaza"), Vector3(dim(heart), dim(a), dim(b)))
 
 	func ground(x: float) -> float:
 		var foot := TypedRead.num(stair, "foot")
@@ -338,13 +306,7 @@ class Work extends RefCounted:
 
 	func stretch(wall: Dictionary[String, Vector2], a: float, b: float, first: int) -> void:
 		for row: int in range(first, ROWS.size() - 1):
-			var course := floori(ROWS[row] / 6.0)
-			var shade := 0.85 + 0.25 * noise(course, floorf((a + 4.0 * posmod(course, 2)) / 8.0))
-			pane(wall, a, b, ROWS[row], ROWS[row + 1], 0.0, colour("wall"), shade)
-			if ROWS[row] > 0.0 and is_zero_approx(fmod(ROWS[row], 6.0)):
-				pane(wall, a, b, ROWS[row], ROWS[row] + 0.08, 0.02, colour("joint"), 1.0)
-			if posmod(floori((a + 4.0 * posmod(course, 2)) / 4.0), 2) == 0:
-				pane(wall, a, a + 0.08, ROWS[row], ROWS[row + 1], 0.02, colour("joint"), 1.0)
+			pane(wall, a, b, ROWS[row], ROWS[row + 1], 0.0, colour("wall"), 1.0)
 
 	func wall_line(from: Vector2, to: Vector2, into: Vector2, breaks: PackedFloat32Array) -> Dictionary[String, Vector2]:
 		var wall: Dictionary[String, Vector2] = {"from": from, "run": (to - from).normalized(), "into": into}
@@ -399,14 +361,13 @@ class Work extends RefCounted:
 		for hand: float in [-1.0, 1.0]:
 			sconce(back, half + 6.0 * hand, 7.0)
 			lamp(back, half + 10.0 * hand, 6.0)
-		window(back, half)
 
 	func line(wall: Dictionary[String, Vector2], a: Vector2, b: Vector2, thick: float, paint: Color, tone: float, out: float) -> void:
 		var side := (b - a).normalized().orthogonal() * thick * 0.5
 		var corners: Array[Vector3] = []
 		for point: Vector2 in [a + side, b + side, b - side, a - side]:
 			corners.append(spot_on(wall, point.x, point.y, out))
-		even(built.dressed, corners, toward_room(wall), paint, tone)
+		even(lines, corners, toward_room(wall), paint, tone)
 
 	func frame(wall: Dictionary[String, Vector2], along: float, low: float, wide: float, tall: float) -> void:
 		var tone := maxf(wall_tone(wall, along), 0.25) * 0.3
@@ -499,29 +460,6 @@ class Work extends RefCounted:
 				var ray := Vector2.from_angle(TAU * i / 8.0) * (0.85 if i % 2 == 0 else 0.45)
 				line(wall, heart, heart + ray, 0.08, paint, 0.5, 0.05)
 
-	func window(wall: Dictionary[String, Vector2], axis: float) -> void:
-		var outline := PackedVector2Array([Vector2(-4.0, 13.0), Vector2(4.0, 13.0), Vector2(4.0, 19.0), Vector2(2.8, 21.4),
-			Vector2(0, 23.0), Vector2(-2.8, 21.4), Vector2(-4.0, 19.0)])
-		var glass := GreatWay.Sheet.new()
-		var heart := spot_on(wall, axis, 17.5, 0.03)
-		var rim := PackedVector3Array()
-		for point: Vector2 in outline:
-			rim.append(spot_on(wall, axis + point.x, point.y, 0.03))
-		for i: int in rim.size():
-			tri(glass, heart, rim[i], rim[(i + 1) % rim.size()], toward_room(wall), Color.WHITE, Vector3.ONE)
-		var day := TypedRead.flag_of(data["day"])
-		var instance := hang(glass, MaterialLibrary.standard(colour("day" if day else "night"), 1.0, MaterialLibrary.UNSHADED), "window")
-		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		built.own_count += glass.count()
-		for i: int in outline.size():
-			var a := outline[i] + Vector2(axis, 0)
-			var b := outline[(i + 1) % outline.size()] + Vector2(axis, 0)
-			line(wall, a, b, 0.5, colour("wall"), 0.22, 0.08)
-		for x: float in [-2.0, 0.0, 2.0]:
-			line(wall, Vector2(axis + x, 13.0), Vector2(axis + x, 21.5 if x != 0.0 else 23.0), 0.22, colour("wall"), 0.1, 0.07)
-		for y: float in [16.0, 19.0]:
-			line(wall, Vector2(axis - 4.0, y), Vector2(axis + 4.0, y), 0.22, colour("wall"), 0.1, 0.07)
-
 	func limb(sheet: GreatWay.Sheet, a: Vector3, b: Vector3, from: float, to: float, sides: int, paint: Color, tone: float) -> void:
 		var axis := (b - a).normalized()
 		var right := axis.cross(Vector3.RIGHT if absf(axis.x) < 0.9 else Vector3.BACK).normalized()
@@ -574,17 +512,15 @@ class Work extends RefCounted:
 			for hand: float in [-1.0, 1.0]:
 				even(built.dressed, [at(x + wide * hand, n0, y0 - deep), at(x + wide * hand, n1, y1 - deep), at(x + wide * hand, n1, y1),
 					at(x + wide * hand, n0, y0)], Vector3(hand, 0, 0), paint, tone * 0.6)
+		var pier := TypedRead.dict(ribs, "pier")
+		var grow := TypedRead.num(pier, "grow")
+		var stand := ground(x - TypedRead.num(pier, "foot") * grow)
+		carver.light = pier_light
 		for hand: float in [-1.0, 1.0]:
-			var wall: Dictionary[String, Vector2] = {"from": Vector2(x, half * hand), "run": Vector2(1, 0), "into": Vector2(0, -hand)}
-			var top := TypedRead.num(ribs, "spring") - ground(x)
-			for edge: float in [-1.0, 1.0]:
-				pane(wall, wide * edge - 0.06, wide * edge + 0.06, 1.0, 12.0, deep + 0.02, colour("rune"), 0.7)
-			for part: Vector2 in [Vector2(0.0, 3.0), Vector2(3.0, 9.0), Vector2(9.0, 16.0), Vector2(16.0, top)]:
-				pane(wall, -wide, wide, part.x, part.y, deep, paint, 1.1)
-				for edge: float in [-1.0, 1.0]:
-					var tones := Vector4(profile(part.x), profile(part.x), profile(part.y), profile(part.y)) * wall_tone(wall, 0.0) * 0.7
-					face(built.dressed, [spot_on(wall, wide * edge, part.x, 0.0), spot_on(wall, wide * edge, part.x, deep),
-						spot_on(wall, wide * edge, part.y, deep), spot_on(wall, wide * edge, part.y, 0.0)], Vector3(edge, 0, 0), paint, tones)
+			carver.pier(x, half * hand, stand, TypedRead.num(ribs, "spring") + 0.5, pier, grow)
+
+	func pier_light(spot: Vector3) -> float:
+		return minf(1.0, pool(spot.x) * profile(maxf(0.0, spot.y - ground(spot.x))) * colour("wall").r)
 
 	func throat() -> void:
 		var door := TypedRead.dict(data, "throat")
@@ -733,132 +669,64 @@ class Work extends RefCounted:
 	func statues() -> void:
 		var held := TypedRead.dict(data, "statues")
 		var base := TypedRead.dict(held, "base")
-		var size := TypedRead.num(base, "size")
-		var high := TypedRead.num(base, "high") * 0.5
+		var size := TypedRead.num(base, "size") * 0.5
+		var high := TypedRead.num(base, "high")
 		var y := top_height()
-		var figure := Figure.new(held)
+		carver.light = dim
 		var places := TypedRead.arr(held, "stand")
 		for i: int in places.size():
 			var spot := TypedRead.arr_of(places[i])
 			var x := TypedRead.num_of(spot[0])
 			var n := TypedRead.num_of(spot[1])
-			var tone := dim(at(x, n, y))
-			block(x, n, y, Vector3(size, high, size), 0.0, colour("wall"), tone)
-			block(x, n, y + high, Vector3(size - 0.6, high, size - 0.6), 0.0, colour("wall"), tone * 1.15)
-			var seat := Transform3D(Basis(Vector3.UP, -PI / 2.0), at(x, n, y + high * 2.0))
+			carver.solid("dark", Vector3(x - size, n - size, y), Vector3(x + size, n + size, y + high * 0.5), 0.07)
+			carver.solid("dark", Vector3(x - size + 0.3, n - size + 0.3, y + high * 0.5), Vector3(x + size - 0.3, n + size - 0.3, y + high), 0.07)
+			var seat := Transform3D(Basis(Vector3.UP, -PI / 2.0), at(x, n, y + high))
 			if i != TypedRead.int_of(held, "broken"):
-				stand_figure(figure, seat, 0.0, INF, tone, "statue")
+				carver.stand(_figure, seat, Plane(Vector3.UP, 1000.0), "statue")
 				continue
-			var knee := TypedRead.num(held, "knee") * TypedRead.num(held, "high")
-			stand_figure(figure, seat, 0.0, knee, tone, "stump")
+			var tilt := TypedRead.arr(held, "tilt")
+			var normal := Vector3(TypedRead.num_of(tilt[0]), 1.0, TypedRead.num_of(tilt[1])).normalized()
+			var plane := Plane(normal, normal.y * TypedRead.num(held, "knee") * TypedRead.num(held, "high"))
+			carver.stand(_figure, seat, plane, "stump")
 			var lies := TypedRead.arr(held, "fallen")
-			var there := at(TypedRead.num_of(lies[0]), TypedRead.num_of(lies[1]), y)
-			var laid := Basis(Vector3.UP, PI + 0.12) * Basis(Vector3.RIGHT, -PI / 2.0)
-			var down := Transform3D(laid, Vector3.ZERO)
-			var box := figure.bounds(down, knee, INF)
-			down.origin = there - Vector3(box.get_center().x, box.position.y, box.get_center().z)
-			stand_figure(figure, down, knee, INF, dim(there), "fallen")
+			var down := Transform3D(Basis(Vector3.UP, PI + 0.12) * Basis(Vector3.RIGHT, -PI / 2.0), Vector3.ZERO)
+			var parts := carver.half_of(_figure, -plane)
+			var box := AABB(down * parts[0], Vector3.ZERO)
+			for point: Vector3 in parts:
+				box = box.expand(down * point)
+			down.origin = at(TypedRead.num_of(lies[0]), TypedRead.num_of(lies[1]), y - 0.05) \
+					- Vector3(box.get_center().x, box.position.y, box.get_center().z)
+			carver.stand(_figure, down, -plane, "fallen")
 			for j: int in 9:
 				var turn := TAU * j / 9.0
-				lump(x + cos(turn) * 0.7, n + sin(turn) * 0.7, y + high * 2.0 + knee - 0.25, 0.4, j + 700, tone)
-				lump(x + minf(1.8, cos(turn) * (2.3 + noise(j, 2.0))), n + sin(turn) * (2.3 + noise(j, 4.0)) - 1.0, y, 0.45, j + 800, tone)
+				lump(x + minf(1.8, cos(turn) * (2.3 + noise(j, 2.0))), n + sin(turn) * (2.3 + noise(j, 4.0)) - 1.0, y, 0.45, j + 800, dim(at(x, n, y)))
 
-	func stand_figure(figure: Figure, seat: Transform3D, low: float, high: float, tone: float, name: String) -> void:
-		var tool := SurfaceTool.new()
-		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var chosen := figure.cut(low, high)
-		var count := floori(chosen.size() / 3.0)
-		for i: int in range(0, chosen.size(), 3):
-			for corner: int in 3:
-				var index := chosen[i + corner]
-				tool.set_color(Color(tone, tone, tone))
-				tool.set_uv(figure.uvs[index])
-				tool.set_normal(seat.basis * figure.normals[index])
-				tool.add_vertex(seat * figure.points[index])
-		built.add_instance(GpuReadback.made(tool), figure.material)
-		built.root.get_child(built.root.get_child_count() - 1).name = name
-		built.own_count += count
+	func looks() -> Dictionary[String, Material]:
+		var held := TypedRead.dict(data, "statues")
+		if _figure == null:
+			_figure = _Carving.Figure.new(held)
+		if _looks.is_empty():
+			var stones: Dictionary[String, StandardMaterial3D] = {}
+			var rough := TypedRead.dict(data, "roughness")
+			for name: String in rough:
+				stones[name] = _Stones.stone(OS.get_environment("MORIA_STONES"), name, TypedRead.num(rough, name))
+			var carved := StandardMaterial3D.new()
+			if not OS.get_environment("MORIA_STONES").is_empty():
+				carved = _Corner.carved(TypedRead.text(held, "model"))
+			_looks = _Corner.looks(stones, {"body": "granite", "dark": "gabbro", "pale": "marble"}, carved)
+			_looks["plaza"] = stones["plaza"]
+		return _looks
 
 	func finish() -> void:
-		var material := built.look().wall_material()
-		hang(built.paving, material, "floors")
-		hang(built.stone, material, "things")
-		hang(built.dressed, material, "shell").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-
-class Figure extends RefCounted:
-	var points := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var order := PackedInt32Array()
-	var material: Material
-
-	func _init(held: Dictionary) -> void:
-		var model := BodyModel.load_scene(TypedRead.text(held, "model")).instantiate()
-		var instance := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-		var skeleton := model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-		var faces := GpuReadback.arrays(instance.mesh, 0)
-		points = faces[Mesh.ARRAY_VERTEX]
-		normals = faces[Mesh.ARRAY_NORMAL]
-		uvs = faces[Mesh.ARRAY_TEX_UV]
-		order = faces[Mesh.ARRAY_INDEX]
-		lower_arms(instance.skin, skeleton, faces, deg_to_rad(TypedRead.num(held, "arms_down")))
-		var source := instance.mesh.surface_get_material(0) as StandardMaterial3D
-		material = Palette.shade(source, Color.WHITE)
-		var low := INF
-		var top := -INF
-		for point: Vector3 in points:
-			low = minf(low, point.y)
-			top = maxf(top, point.y)
-		var grow := TypedRead.num(held, "high") / (top - low)
-		for i: int in points.size():
-			points[i] = (points[i] - Vector3.UP * low) * grow
-		model.free()
-
-	func lower_arms(skin: Skin, skeleton: Skeleton3D, faces: Array, angle: float) -> void:
-		var bones: PackedInt32Array = faces[Mesh.ARRAY_BONES]
-		var weights: PackedFloat32Array = faces[Mesh.ARRAY_WEIGHTS]
-		var per := weights.size() / points.size()
-		for side: String in ["Left", "Right"]:
-			var chain := PackedInt32Array()
-			var pivot := Vector3.ZERO
-			for bind: int in skin.get_bind_count():
-				var bone := String(skin.get_bind_name(bind))
-				if bone.is_empty():
-					bone = skeleton.get_bone_name(skin.get_bind_bone(bind))
-				for part: String in ARMS:
-					if bone == side + part:
-						chain.append(bind)
-						if part == "Arm":
-							pivot = skin.get_bind_pose(bind).affine_inverse().origin
-			var turn := angle * -signf(pivot.x)
-			for i: int in points.size():
-				var share := 0.0
-				for k: int in per:
-					if bones[i * per + k] in chain:
-						share += weights[i * per + k]
-				if share <= 0.0:
-					continue
-				var bent := Basis(Vector3.BACK, turn * share)
-				points[i] = pivot + bent * (points[i] - pivot)
-				normals[i] = bent * normals[i]
-
-	func cut(low: float, high: float) -> PackedInt32Array:
-		var chosen := PackedInt32Array()
-		for i: int in range(0, order.size(), 3):
-			var middle := (points[order[i]].y + points[order[i + 1]].y + points[order[i + 2]].y) / 3.0
-			if middle >= low and middle < high:
-				chosen.append_array(order.slice(i, i + 3))
-		return chosen
-
-	func bounds(seat: Transform3D, low: float, high: float) -> AABB:
-		var box := AABB()
-		var first := true
-		for index: int in cut(low, high):
-			var point := points[index]
-			box = AABB(seat * point, Vector3.ZERO) if first else box.expand(seat * point)
-			first = false
-		return box
+		var plain := built.look().wall_material()
+		hang(built.paving, carver.materials["pale"], "floors")
+		hang(plaza, carver.materials["plaza"], "plaza")
+		hang(cheek, carver.materials["body"], "cheeks")
+		hang(built.stone, plain, "things")
+		hang(built.dressed, carver.materials["body"], "shell").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hang(lines, plain, "lines").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		carver.hang_all()
+		built.own_count += plaza.count() + cheek.count() + lines.count() + carver.triangles
 
 
 static func build(data: Dictionary, room: int) -> _Place.Built:

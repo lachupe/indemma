@@ -8,7 +8,7 @@ from PIL import Image
 SIZE = 4096
 METRES = 24.0
 ROWS = 256
-STONES = ("granite", "gabbro", "marble")
+STONES = ("granite", "gabbro", "marble", "plaza")
 
 
 def hashed(x, y, seed):
@@ -143,6 +143,24 @@ def marble(x, y):
     for cells, seed, wide, deep, gate in ((4, 261, 0.009, 0.62, 0.36), (8, 271, 0.007, 0.42, 0.46), (18, 281, 0.008, 0.2, 0.5)):
         colour = mixed(colour, (92, 96, 102), veins(x, y, cells, seed, wide, gate) * deep)
     return colour
+
+
+def plaza(x, y):
+    pick, edge = grains(x, y, 1100, 311)
+    colour = mixed(flat(x, (58, 65, 61)), (92, 99, 93), pick)
+    rose = clouds(*warped(x, y, 361, 1.8), 20, 4, 363)
+    colour = mixed(colour, (134, 108, 102), step(0.5, 0.74, rose) * 0.75)
+    black = clouds(*warped(x, y, 391, 1.8), 24, 4, 393)
+    colour = mixed(colour, (34, 36, 38), step(0.52, 0.74, black) * 0.8)
+    band = step(0.52, 0.74, streaks(x, y, 371))
+    colour = mixed(colour, (158, 157, 151), band * 0.65)
+    speck, _ = grains(x, y, 800, 321)
+    colour = mixed(colour, (30, 32, 34), step(0.9, 0.93, speck) * 0.6)
+    colour = mixed(colour, (150, 121, 114), step(0.1, 0.07, speck) * 0.6)
+    colour = colour * (0.92 + 0.08 * step(0.0, 0.14, edge))[..., None]
+    colour = mixed(colour, (176, 176, 170), laths(x, y, 330, 341, 0.5, 0.055, 0.016) * 0.7)
+    colour = mixed(colour, (184, 183, 177), laths(x, y, 140, 345, 0.35, 0.11, 0.032) * 0.75)
+    return mixed(colour, (186, 184, 178), veins(x, y, 9, 381, 0.006, 0.46) * 0.4)
 
 
 def drawn(name):

@@ -1,8 +1,9 @@
 extends "res://tools/capture_console.gd"
 
 const _Place = preload("res://tools/great_way_stage/place.gd")
-const _Gate = preload("res://tools/great_way_stage/gate_place.gd")
+const _Carving = preload("res://tools/great_way_stage/moria_carving.gd")
 const _Corner = preload("res://tools/great_way_stage/corner_place.gd")
+const _Stones = preload("res://tools/great_way_stage/moria_stones.gd")
 const AWAY := Vector3(-9.0, 0.0, 0.0)
 const EYE_FOV := 70.0
 
@@ -19,12 +20,12 @@ func serve(map_path: String, plan: Dictionary, out: String, fixed: bool, _booted
 		await console.run(order)
 	var data := _Place.read("corner")
 	var statue := TypedRead.dict(data, "statue")
-	var figure := _Gate.Figure.new(statue)
+	var figure := _Carving.Figure.new(statue)
 	var carving := _Corner.carved(TypedRead.text(statue, "model"))
 	var stones: Dictionary[String, StandardMaterial3D] = {}
 	var rough := TypedRead.dict(data, "roughness")
 	for name: String in rough:
-		stones[name] = _Corner.stone(OS.get_environment("MORIA_STONES"), name, TypedRead.num(rough, name))
+		stones[name] = _Stones.stone(OS.get_environment("MORIA_STONES"), name, TypedRead.num(rough, name))
 	await console.run("#goto %d" % TypedRead.int_of(data, "room"))
 	var home := app.actor.global_position
 	app.window.visible = false

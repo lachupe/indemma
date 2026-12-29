@@ -83,6 +83,8 @@ func run() -> void:
 	var floors := Soup.new()
 	var laid := built.root.get_node(^"floors") as MeshInstance3D
 	_pour(floors, laid.mesh as ArrayMesh, laid.transform)
+	var cheeks := built.root.get_node(^"cheeks") as MeshInstance3D
+	_pour(floors, cheeks.mesh as ArrayMesh, cheeks.transform)
 	_check_steps(floors)
 	_check_clear(built)
 	_check_walks(soup)
