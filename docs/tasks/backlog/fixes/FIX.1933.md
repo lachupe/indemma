@@ -1,12 +1,14 @@
 ---
 id: "FIX.1933"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1933 — Buildings whose door is painted on or modelled half open look the same shut and open: give the models a real leaf
@@ -57,3 +59,9 @@ Split from FIX.1894 (two-frame model ways without a listed leaf, data/model_door
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 52 outer faces of shutting ways without a leaf.. A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

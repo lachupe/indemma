@@ -1,12 +1,14 @@
 ---
 id: "FIX.692"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.692 — Zaram Durinul's pool: a basin of water in a dry room, not a pale raised patch
@@ -69,3 +71,9 @@ Root cause: the reading of room 66 says water.kind pool ("a wide clear pool"), b
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: No basin in room 66 or other dry pool rooms.. A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,12 +1,14 @@
 ---
 id: "FIX.297"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.297"
 owner: "unassigned"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.297 — 7658 A Washed-out Trail: a way over the water the map calls SHALLOW is land, not a pond of its square
@@ -87,3 +89,9 @@ Not decided by the pictures of the 10:15 bake: see storage/topics/bugfixing-1224
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: stepped notch and white blocks at 7658, not rechecked. A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

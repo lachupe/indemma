@@ -1,12 +1,14 @@
 ---
 id: "FIX.646"
 kind: "fix"
-status: "needs-decision"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-646"]
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.646 — Cave in the Cliff 13237: an opening in its shell wall towards the river (FIX.636 inside)
@@ -65,3 +67,9 @@ is there a closed wall, a stair or shaft landing, or does it look out over the v
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 13237 has floor shaft, no opening to the river.. A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,20 +1,18 @@
 ---
 id: "FIX.1577"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bug fix tickets"
+owner: "unassigned"
 verification: {"measurement": "how far each listed bridge end closes the way, before and after"}
 topic_plan: "self"
 fast_check: "cave_mouths_smoke"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
-stage: "in-progress"
-branch: "fix/1577-bridge-end-in-way-1224"
-worktree: "mume3d-bf-1577"
-assignment: {"session": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "name": "Bug fix tickets", "machine": "archalpha", "worktree": "mume3d-bf-1577", "branch": "fix/1577-bridge-end-in-way-1224", "started": "2026-12-24T13:27:06Z"}
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1577 — A bridge's solid end may stand in an ordinary way out of the room under it (12826, 12833, 38154, 96425, 98125)
@@ -76,3 +74,9 @@ Blockers / unverified: whether any of these sides is really blocked
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 12833 via FIX.1663; 12826, 38154 undecided. A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

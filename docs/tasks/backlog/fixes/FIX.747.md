@@ -1,7 +1,7 @@
 ---
 id: "FIX.747"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "test_room_floors"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 track: "Shaders track"
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.747 — The cave shell lays no floor its words state: 123 shell rooms draw raw rock under stated flagstones, planks or tiles (119135, 119136, 2454)
@@ -99,3 +101,9 @@ The Shader session takes it after PERF.216. terrain_body.gdshaderinc goes with p
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 100 cave rooms draw rock over a stated floor; walkway 118667, deck 118677 notes.. A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

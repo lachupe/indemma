@@ -1,7 +1,7 @@
 ---
 id: "FIX.1576"
 kind: "fix"
-status: "parked"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "test_side_compose"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1576 — Side pieces still take a room named beside a hill as hill land
@@ -61,3 +63,9 @@ Parked without a change by the Bugfixing session, 2026-12-24. Two facts were mix
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: nothing planned. A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

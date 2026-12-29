@@ -1,7 +1,7 @@
 ---
 id: "FIX.1915"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,7 +11,8 @@ topic_plan: "self"
 fast_check: "the new test of the cure"
 deep_check: "pictures after the bake"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-blocked_on: "user"
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1915 — Three houses with an open door also show a painted shut door at their hidden way (2477 west, 2479 west, 3175 west)
@@ -70,3 +71,9 @@ The independent reviewer agrees: no fault, inn and stables are two houses. Sourc
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: nothing named. A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

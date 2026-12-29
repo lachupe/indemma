@@ -1,7 +1,7 @@
 ---
 id: "FIX.1886"
 kind: "fix"
-status: "parked"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "the named tests"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1886 — A square block of earth stands along a house wall where the ground beside it is lower
@@ -69,3 +71,9 @@ Nothing of fix/1886-house-margin-1226 @ 2041d0f5f9 lands. The earth box at 11597
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: nothing named. A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.679"
 kind: "fix"
-status: "needs-decision"
+status: "done"
 priority: "P2"
 area: "render/caves"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "test_no_outside_water_in_cave.py"
 deep_check: "capture 110036"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.679 — Smugglers Burrow 110036: the outside stream (6326) is drawn into the cave view as dark flat wings
@@ -72,3 +74,9 @@ No code changed. No outside water in any of eight pictures of 110035 and 110036 
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: Plain ground seen outside, if anyone wants it changed.. A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

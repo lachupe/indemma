@@ -1,12 +1,14 @@
 ---
 id: "FIX.1715"
 kind: "fix"
-status: "parked"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1715 — A tent's door is only painted on: Large_Tent at 14432 has no opening behind its flap, so the way in from 14428 is walled
@@ -57,3 +59,9 @@ Not a niche: depth 0.08 in data/model_doors.json is the door leaf's thickness; b
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: Cut a bigger flap or other choice; not decided.. A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

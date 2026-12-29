@@ -1,21 +1,19 @@
 ---
 id: "FIX.1619"
 kind: "fix"
-status: "parked"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"measurement": "Places with level doors more than 2.4 m apart fall from 34 of 110, and every one left has a slope its rooms' words or the land name"}
 topic_plan: "self"
 fast_check: "Unit test: two doors of one place on level ground solve to within the land's slope of each other"
 deep_check: "Solve the whole map and count places whose level doors stand more than 2.4 m apart, before and after"
-stage: "in-progress"
-branch: "fix/1619-refix-1224"
-worktree: "mume3d-refix-b"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "fix/1619-refix-1224", "started": "2026-12-24T18:29:53Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ff10363427", "verdict": "hold", "check": ["test_door_heights.py", "test_window_problem.py"], "remaining": "acceptance 1-3 measured on whole-map heights", "source": "storage/topics/bugfixing-1224b/review-independent-1619.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+user_word: {"quote": "If the ticket is old, before the cave reshaping or during it - close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-29"
 ---
 
 # FIX.1619 — The height solver ties no two doors of one place to each other
@@ -84,3 +82,9 @@ Review 2026-12-25 of ff10363427, left out of the bake: HOLD. It moves floors acr
 ## Closed as old 2026-12-29
 
 Closed by the user's rule for faults reported before or during the cave reshaping (up to 26 Dec), not because a cure was proven. Not done: 7 faults left to map edits; census tool unlanded (0cf5e0ce10). A fault seen again becomes a new ticket.
+
+## Closed by the user, 2026-12-29
+
+> If the ticket is old, before the cave reshaping or during it - close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
