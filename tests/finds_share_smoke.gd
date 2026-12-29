@@ -72,6 +72,8 @@ func examine_switches(root_folder: String) -> void:
 	var table: ShareTable = share.dialog.table
 	share.open_program()
 	check(table.looks.keys() == Array(Collector.KINDS) and table.sends.keys() == FindsShare.FINDS, "Send for five kinds, Examine for three")
+	check(not table.looks[FindsShare.MOBS].button_pressed, "Examine starts off while Send starts on")
+	table.sends[FindsShare.MOBS].button_pressed = false
 	check(table.looks[FindsShare.MOBS].disabled, "no Examine without Send")
 	share.dialog.everything_button.pressed.emit()
 	check(share.shares == DataProgramDialog.all_of(true) and not share.collector.active(), "Share everything sends every kind and examines none")
@@ -117,6 +119,13 @@ func run() -> void:
 	var waiting: Dictionary = share.queue_request(request(first))
 	check(share.outbox().is_empty() and share.held.size() == 1 and str(waiting["message"]).contains("tick"),
 		"without tickets shared a request is held, nothing is queued, and the player is asked")
+	check(share.dialog.chosen() == DataProgramDialog.default_shares() and share.dialog.contact.editable,
+		"first offer defaults Send, tickets, and avatar/profile ON")
+	check(share.dialog.table.examined() == {"items": false, "mobs": false, "objects": false},
+		"first offer defaults auto-examine OFF")
+	share.dialog.pane.select_topic(FindsShare.LOOK)
+	check(share.dialog.pane.explanation_body.text == DataProgramDialog.LOOK_WORDS,
+		"selecting a topic updates the right-hand explanation pane")
 	share.dialog.contact.text = "typed, then Not now"
 	share.dialog.canceled.emit()
 	check(share.contact.is_empty(), "Not now keeps no contact")
