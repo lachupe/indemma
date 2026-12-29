@@ -10,12 +10,13 @@ verification: {"scenario": "The named sides read right in a picture and the same
 topic_plan: "self"
 fast_check: "a unit test on the rule"
 deep_check: "views before and after"
-stage: "in-progress"
-branch: "fix/1986-lone-posts-1227"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/1986-lone-posts-1227", "started": "2026-12-27T08:24:10Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-28", "sha": "7e46cf6b8a43", "verdict": "land", "check": ["test_post_foot.py"], "source": "storage/topics/bugfixing-1224b/review-independent-106.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "answers": "review 88: the ground rule of piece_footing.surface() no longer reads the slope between two heights as ground; pictures of 111188 and 111186 seen", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c"
+worktree: "mume3d-bf-1784"
+stage_note: "trial bake and gate passed on the same tree; bake 13:00"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-bake-1229k@e54702266c1d35946b26b29a1982da910069d18c", "started": "2026-12-29T09:01:21Z"}
 ---
 
 # FIX.1986 — Rivendell 111188 north: a corner pilaster of the room above hangs down in front of the door
