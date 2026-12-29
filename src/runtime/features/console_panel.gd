@@ -704,8 +704,9 @@ func add_auto(text: String, color: String = "") -> void:
 	if auto_filter.transcript_shown() and channel == "main":
 		queue_render()
 
-func write_auto_answer(command: String, reply: Dictionary, named: bool) -> void:
-	for line: String in AutoFilter.answer_lines(command, reply, named):
+func write_auto_answer(command: String, reply: Dictionary, named: bool, heard: CharVitals = null) -> void:
+	var level: Dictionary = heard.level_reply if heard != null else {}
+	for line: String in AutoFilter.answer_lines(command, reply, named, level):
 		add_auto(line)
 
 func set_source(feed: Object, signal_name: StringName = &"line_added", tab: String = "main") -> void:

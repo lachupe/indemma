@@ -999,3 +999,4 @@ auto_transcript_smoke fast
 painted_hall_outside_smoke fast
 dwarven_galleries_smoke fast
 cave_stream_smoke fast
+pocket_leaf_smoke map timeout=900
