@@ -262,7 +262,7 @@ func _check_lintel(built: _Place.Built) -> void:
 	var stumps := Soup.new()
 	stumps.pour_all(built.root.get_node(^"stumps"))
 	for x: float in SOUTH_PIERS:
-		var level := stumps.top(Vector3(x + 0.013, 30.0, 32.0 - 0.2))
+		var level := stumps.top(Vector3(x + 0.013, 30.0, 31.3))
 		var floor_at := STOPS[2].y if x > 32.0 else 0.0
 		check(level > floor_at + 2.0 and level < floor_at + 7.0, "the cut pier at %.2f ends at %.2f" % [x, level])
 
