@@ -692,7 +692,6 @@ func write_echo_log(line: String, text: String) -> void:
 func echo_auto(text: String) -> void:
 	line_shown.emit(text)
 	add_auto(text)
-	write_echo_log(dim_line(text), text)
 
 func add_auto(text: String, color: String = "") -> void:
 	if auto_filter.transcript_shown():
@@ -766,6 +765,7 @@ var _last_log_source: String = ""
 var _last_log_count: int = 0
 
 const ECHO_TAG: String = "echo"
+const DIALOG_TAG: String = "dialog"
 const TAKEN: String = "taken"
 const TAKEN_BEFORE: float = 30.0
 const TAKEN_AFTER: float = 5.0
@@ -807,7 +807,10 @@ func _claim(entry: Dictionary) -> bool:
 func log_hides(entry: Dictionary) -> bool:
 	if str(entry.get("route", "")) == ImportantLog.INFO_ROUTE or bool(entry.get(TAKEN, false)):
 		return true
-	if ECHO_TAG in entry.get("tags", []):
+	var tags: Variant = entry.get("tags", [])
+	if DIALOG_TAG in tags:
+		return true
+	if ECHO_TAG in tags:
 		return not echo_in_log
 	return auto_filter.hides_from_log(entry)
 

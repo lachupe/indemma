@@ -460,7 +460,15 @@ func place_rows() -> Dictionary[String, Array]:
 			{"line": "#goto 1", "holds": func() -> bool: return app.body_view.current == "1"}],
 		"travel": [{"line": "#travel 2", "before": func() -> void: app.body_view.confirm_body(true), "sends": ["east"],
 			"holds": func() -> bool: return app.navigator.stop_route(Navigator.ESCAPE)}],
+		"whois": [{"line": "#whois Sam", "sends": ["whois Sam"], "holds": whois_looked_up}],
 	}
+
+func whois_looked_up() -> bool:
+	var people: SkillIntelWindow = app.hud.skill_intel
+	if people == null or not people.visible or people.active_tab != "whois" or people.people_page.search_input.text != "Sam":
+		return false
+	people.close()
+	return true
 
 func let_go() -> bool:
 	var held: HeldKeys.Hold = commands.holding

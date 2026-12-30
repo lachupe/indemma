@@ -84,6 +84,7 @@ var _queued_look_source: String = ""
 var _external_ground_pending: bool = false
 var _recovery_commands: Array[String] = []
 var _recovery_command: String = ""
+var refresh_round: int = 0
 var _recovery_retry_ms: int = 0
 var _read_failures: int = 0
 var _recovery_result: String = ""
@@ -1211,6 +1212,7 @@ func schedule_recovery(result: String = "", ground_operation: bool = false, open
 	_pressed.clear()
 	if not operations.active:
 		_recovery_command = ""
+	refresh_round += 1
 	if not window.visible:
 		_recovery_commands.clear()
 		_refresh_due_ms = 0
@@ -1414,20 +1416,23 @@ func may_take_turn(command: String, by_press: bool = false) -> bool:
 	var reader: QuietRead = ctx.session.quiet
 	return by_press or (_opening_read and command in _recovery_commands) or (not reader.reading() and reader.settled())
 
+func answers_refresh(command: String, asked_in: int) -> bool:
+	return command in _recovery_commands and (_opening_read or asked_in == refresh_round)
+
 func read_equipment(by_press: bool) -> bool:
 	var reader: QuietRead = ctx.session.quiet
 	if (reader.waiting_for("equipment") and not (by_press and reader.holds("equipment"))) or not may_take_turn("equipment", by_press):
 		return false
 	var prior: int = char_items.equipment_received
-	if reader.ask("equipment", equipment_reply.bind(prior), AutoCommands.SOURCE_INVENTORY, "", false, self, Callable(), "inventory" not in _recovery_commands, by_press) != QuietRead.Way.QUIET:
+	if reader.ask("equipment", equipment_reply.bind(prior, refresh_round), AutoCommands.SOURCE_INVENTORY, "", false, self, Callable(), "inventory" not in _recovery_commands, by_press) != QuietRead.Way.QUIET:
 		return false
 	_asked_equipment_ms = Time.get_ticks_msec()
 	return true
 
-func equipment_reply(reply: Dictionary, prior: int) -> void:
+func equipment_reply(reply: Dictionary, prior: int, asked_in: int) -> void:
 	if not window.visible or reply.get("status") == "stopped":
 		return
-	var recovery: bool = "equipment" in _recovery_commands
+	var recovery: bool = answers_refresh("equipment", asked_in)
 	if _recovery_command == "equipment":
 		_recovery_command = ""
 	if reply.get("local") == true and reply.get("status") == "refused":
@@ -1455,13 +1460,13 @@ func read_room(command: String, by_press: bool) -> bool:
 	if operations.active or (reader.waiting_for(command) and not (by_press and reader.holds(command))) or not may_take_turn(command, by_press):
 		return false
 	var asked: int = Time.get_ticks_msec()
-	if reader.ask(command, room_reply.bind(command, asked), AutoCommands.SOURCE_INVENTORY, "", false, self, Callable(), false, by_press) != QuietRead.Way.QUIET:
+	if reader.ask(command, room_reply.bind(command, asked, refresh_round), AutoCommands.SOURCE_INVENTORY, "", false, self, Callable(), false, by_press) != QuietRead.Way.QUIET:
 		return false
 	_asked_ground_ms = asked
 	return true
 
-func room_reply(reply: Dictionary, command: String, asked: int) -> void:
-	var recovery: bool = command in _recovery_commands
+func room_reply(reply: Dictionary, command: String, asked: int, asked_in: int) -> void:
+	var recovery: bool = answers_refresh(command, asked_in)
 	if _recovery_command == command:
 		_recovery_command = ""
 	if not window.visible:

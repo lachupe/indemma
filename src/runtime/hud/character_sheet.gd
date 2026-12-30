@@ -25,6 +25,7 @@ const QUIET_SAID: Dictionary = {
 	"info MMAB unmodified %b": "info MMAB unmodified",
 	"info MMAB unaffected %G": "info MMAB unaffected",
 	"info MMAB reference %B": "info MMAB reference",
+	"change language": "change language",
 }
 
 ## What is read of the explorer, typed; set by its add_feature() through bind_contexts(), before

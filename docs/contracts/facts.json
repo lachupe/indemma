@@ -18981,7 +18981,7 @@
    "id": "reader.window_send",
    "sees": "text window actions use the session gate and the shared command sender, including pager steps",
    "stage": "game runtime",
-   "owner": "src/runtime/hud/text_dialogs.gd:_try_send",
+   "owner": "src/runtime/hud/text_dialogs.gd:_submit_query_result",
    "record": "",
    "readers": [
     "src/runtime/hud/global_reader_window.gd",
@@ -21580,7 +21580,7 @@
     "src/runtime/hud/minimap.gd:draw_track_marks",
     "src/runtime/world/track_marks.gd:refresh",
     "src/runtime/hud/text_dialogs.gd:_sync_track_pill",
-    "src/runtime/hud/skill_intel_window.gd:_rebuild_tracks"
+    "src/runtime/hud/field_page.gd:rebuild_tracks"
    ],
    "mirrors": [],
    "forbid": [],
