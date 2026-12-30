@@ -12,10 +12,9 @@ topic_plan: "self"
 fast_check: "tests/test_landing.py"
 deep_check: "landing gate"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/tools-small-1231"
 worktree: "mume3d-bf-964"
-stage_note: "W3 tools-small"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/tools-small-1231", "started": "2026-12-30T23:25:31Z"}
 ---
 
