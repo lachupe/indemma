@@ -6,23 +6,22 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The acceptance's click or press acts at once on what the player aimed at"}
+topic_plan: "self"
+fast_check: "click_views_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2375 — Clicking picks a figure in front of a nearer thing: no depth order between figures and things
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: a session, 2026-12-30, from reading the code and a test (details in the notes below).
+Outcome: a click takes the thing under the pointer; a figure near the pointer wins only when no nearer thing is hit.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- At the default third person zoom a click on a sword beside an orc takes the sword, a click on the orc takes the orc; a check red before.
+- A small or far figure stays as easy to hit as today where nothing else is hit.
 
 ## Validation
 
