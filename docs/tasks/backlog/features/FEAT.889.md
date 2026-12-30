@@ -118,3 +118,7 @@ Gate trial, 30 December: first and independent second review done (storage/durin
 ## Note 2026-12-30
 
 Gate trial @ dca77893e5: great_way_gate_smoke passed (15 checks), one picture batch of 20 done. storage/durins-gate-1229/pictures-4.md and shots/g4/. Four piers and marble flags read well both ways. Faults: open groove bottoms on the shafts, brass-like shine on the piers, a glowing back wall in the hall's south passage, far joints dashed at eye level, 65,712 triangles against 60,000. plaza-south is the before view, the plaza mouth is still a wall. With the architect.
+
+## Note 2026-12-30
+
+Order of 10:55 built on feat/moria-durins-gate-1229 @ 414dc5ed69: plaza south mouth with paired load piers and flush dark courses, grooves closed, softer polish, passages end black, rubble off the opening and picture stands. Not parsed or run by the engine (no run ordered). Open: far joints, lit outlines in High, about 67,700 triangles estimated against 60,000, lintel may hide plaza floor from the south High view.
