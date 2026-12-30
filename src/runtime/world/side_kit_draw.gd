@@ -28,6 +28,7 @@ var _cuts: Dictionary[String, Dictionary] = {}
 var here: String = ""
 var standing: String = ""
 var undrawn := Callable()
+var frame_cuts := HouseKitParts.Cuts.new()
 
 
 static func is_kit(mesh_name: String) -> bool:
@@ -1424,12 +1425,12 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 					headers.assign(headers.map(func(box: AABB) -> AABB: return LogWalls.set_in(behind_frame(box, boundary, normal), normal, set_back_by, 0.0)))
 					if along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 						var centre := frame_centre(catalogue.layout, owner, side, tile) - normal * HouseKitCrown.frame_out(plan_finish, owner, Grid.SIDES[side])
-						HouseKitCrown.stand_frame(holder, plan_finish, timbers, Vector3(centre.x, seats[0].x, centre.z))
+						HouseKitCrown.stand_frame(holder, plan_finish, timbers, Vector3(centre.x, seats[0].x, centre.z), frame_cuts)
 				if plan_finish.has("part") and along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 					var spot := frame_centre(catalogue.layout, owner, side, tile) - normal * TypedRead.num(TypedRead.dict(plan_finish, "part"), "out")
 					HouseWays.hang_front(holder, plan_finish, owner, Vector3(spot.x, seats[0].x, spot.z))
 			if owners == 2:
-				var logged := LogWalls.log_wall(holder, pieces, catalogue, edge, finishes, seats, boundary, tile, spans, opening, headers)
+				var logged := LogWalls.log_wall(holder, pieces, catalogue, edge, finishes, seats, boundary, tile, spans, opening, headers, frame_cuts)
 				if not logged.is_empty():
 					framing = logged
 					timbers = logged
