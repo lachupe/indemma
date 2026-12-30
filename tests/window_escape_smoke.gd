@@ -15,6 +15,7 @@ const LEFT_OUT: Dictionary[String, String] = {
 	"logoff": "opens only in a live session: proved by reading only",
 	"CommsDrawer": "proved by comms_window_move_smoke: its drag, its place, Escape and the double-click",
 	"UnreadBanner": "a strip of the log, not a window",
+	"DiscoveryNotice": "the same strip as UnreadBanner, no head to drag: Escape proved in discovery_notice_smoke",
 	"PromptField": "the command line's own prompt, not a window",
 	"DoorActions": "a menu tied to a door in the room",
 	"StartupDetails": "the start screen's own details, closed with it",

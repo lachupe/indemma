@@ -840,7 +840,12 @@ completion) follows the option "Door commands use the door's name for" (`door_na
 found, *Never, always 'exit'* puts `exit` for every door; with the mode off the map's name stands, secret doors too.
 
 The switch is the profile's `mode` ("explorer" for on), set in Settings › Gameplay & Discovery, the minimap's Map › Discovery
-mode or at creation. `DiscoveryOptions` keeps per-profile options under `prefs.discovery`: `deathtraps` (on),
+mode or at creation. Every switch, by a click, the profile dialog or another profile being taken up, shows one notice
+(`Hud.mode_notice`, an `UnreadBanner`): on or off, what the map shows, the reason, and one button that restores the
+mode from before for the same profile. No switch, no notice; the first profile taken up away from the game is not a
+switch.
+
+`DiscoveryOptions` keeps per-profile options under `prefs.discovery`: `deathtraps` (on),
 `minimap` (`off`, `discovered`, `everything`), `secrets_early` (off), `signs_early` (off), `door_names` (`found`,
 `never`; found). While on, the overlay and
 geometry editors' commands stay closed. MMapper's own window and commands still show the whole map. The Zone found
