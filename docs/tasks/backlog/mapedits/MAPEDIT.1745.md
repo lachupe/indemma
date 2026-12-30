@@ -18,8 +18,9 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
 landed: "a57f12f06472 2026-12-30"
 landed_work: "3fb26f34a68f"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["test_trunk_hollow.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "a57f12f06472 2026-12-30"}
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: pictures after the next bake; the picture check (the request stores a camera)"
+visual_proof: {"landed": "a57f12f06472 2026-12-30", "scope": "dbb3eb5b3ddb2e2a0a7812d554b568f2697326755e377c63dcee056e273d66af", "cameras": ["1891|1888:57.97:864.88:0:45.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1745/a8b463b91b323268272fdc392b990044b134d7bd52144b3977da3266d5ee4449-2026-12-30-1891-player.png", "<keep>/finds/after-pictures/MAPEDIT.1745/a95f7736a5c54b2aca7d8181d5dc94808e77c7687651fae06914988ac9184c32-2026-12-30-1891-side-north.png", "<keep>/finds/after-pictures/MAPEDIT.1745/2126086f9f7b9895a1d4e08eb765a89baaf620b396d0adcf8faaad240e53dfaa-2026-12-30-1891-overview.png"], "condition": "The land north of the reported room joins without a break", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "1891-player: the flat grey square north of the road is gone, one grass surface runs from the road to the great tree."}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures after the next bake"
 ---
 
 # MAPEDIT.1745 — this north terrain is broken.
@@ -151,3 +152,10 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: pictures after the next bake
 - source: storage/tmp/hardening/review-map.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-30: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1745/a8b463b91b323268272fdc392b990044b134d7bd52144b3977da3266d5ee4449-2026-12-30-1891-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1745/a95f7736a5c54b2aca7d8181d5dc94808e77c7687651fae06914988ac9184c32-2026-12-30-1891-side-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1745/2126086f9f7b9895a1d4e08eb765a89baaf620b396d0adcf8faaad240e53dfaa-2026-12-30-1891-overview.png

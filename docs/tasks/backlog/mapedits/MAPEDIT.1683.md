@@ -18,8 +18,9 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
 landed: "f1b9edd9ca61 2026-12-30"
 landed_work: "3fb26f34a68f"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["masonry_rule_smoke"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map2.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "f1b9edd9ca61 2026-12-30"}
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: pictures after the next bake; the picture check (the request stores a camera)"
+visual_proof: {"landed": "f1b9edd9ca61 2026-12-30", "scope": "6239d9e8d725cafba3fa04ad92ce491308b01a4713e92b3ee298ff2c8554d989", "cameras": ["4978|3740.62:11.53:856.82:7.3:22.1"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1683/8b4c747189951ce43146cba175ead716aaba0716224f7c20a7668216bbcdb517-2026-12-30-4978-player.png", "<keep>/finds/after-pictures/MAPEDIT.1683/f00d454c3011b8d8f391a8e08eabfdc8d35d4baa6eb7b6ea074fe14f66ae9988-2026-12-30-4978-overview.png"], "condition": "The reported room is drawn as a cave, with no built wall kit", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "4978-player: the chute is a rock hollow with a rock shaft up, the brown wall pieces are gone."}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures after the next bake"
 ---
 
 # MAPEDIT.1683 — again, old wall kit
@@ -154,3 +155,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: pictures after the next bake
 - source: storage/tmp/hardening/review-map2.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-30: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1683/8b4c747189951ce43146cba175ead716aaba0716224f7c20a7668216bbcdb517-2026-12-30-4978-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1683/f00d454c3011b8d8f391a8e08eabfdc8d35d4baa6eb7b6ea074fe14f66ae9988-2026-12-30-4978-overview.png

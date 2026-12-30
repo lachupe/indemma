@@ -16,8 +16,9 @@ deep_check: "landing gate and pictures after the bake"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "7c9c9544-631c-59f0-8b4a-404938212f80", "85466093-9a85-4a40-b4b0-d794dca78c4d", "Hardening", "House kit partner", "Ten map edits 1227", "hardening-swarm"]
 landed: "2d52a76ea1d7 2026-12-30"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "327227ec57af", "verdict": "land", "check": ["named_house_lid_smoke"], "remaining": "none", "source": "<storage>/tmp/hardening/review-1611b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "2d52a76ea1d7 2026-12-30"}
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; a review of what landed (3 commit(s) with changes after the judged 327227ec57af); the picture check (the request stores a camera)"
+visual_proof: {"landed": "2d52a76ea1d7 2026-12-30", "scope": "e60ebac2e668ae94670255c255fcaf132b377d746dda0301587ad9c0f1d654e7", "cameras": ["5944|5130.47:20.91:705.54:203.9:25.5"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1611/3936ae225355507cede53a7a509fad9891ce0cdbef96f5aab80f98d11d8be517-2026-12-30-5944-player.png", "<keep>/finds/after-pictures/MAPEDIT.1611/306b26e3166b65185f6b1b56fcf164c510f349e8d2b2ceb3a27ea4bd99b4844d-2026-12-30-5944-up.png", "<keep>/finds/after-pictures/MAPEDIT.1611/0166bae3ade334f59ae091c7810e327db0ea667ce9a217f331a59d1d9b4b0979-2026-12-30-5944-overview.png"], "condition": "No blue square of ground north of 5944; the house stands where the request says.", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "5944-player, 5944-overview: the blue square is gone, grass runs through; the house stands two west and two south of 5944, on 6164. A plank door left alone in the grass is filed on its own."}
+stage: "live"
+stage_note: "Missing to close: finished work (status open); the rest of the work: none; a review of what landed (3 commit(s) with changes after the judged 327227ec57af)"
 ---
 
 # MAPEDIT.1611 — the ground is still fucked up, the house is not sitting where it should, like W W S S
@@ -162,3 +163,10 @@ Ground half reviewed LAND: fix/caravanserai-ground-1611-1229@15ad4862f2, joined 
 ## Seen 2026-12-30
 
 Main b144201cd4, pictures storage/rented/results/main-1230-054448-4067215/pics (cv-*). Good: no blue square of ground north of 5944; the house stands on the grass two west and two south of 5944. Not right: (1) a plank door leaf stands alone in the grass where the old house was, expected to be 6161's pinedoor to 6165 (caravanserai-house-report.md, 'loose leaf'; not traced in the data); it has to go or move to the house, which needs data and the next bake. (2) The house casts no shadow while trees beside it do; cause not looked into. Stays open for these two.
+
+## Verification 2026-12-30: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1611/3936ae225355507cede53a7a509fad9891ce0cdbef96f5aab80f98d11d8be517-2026-12-30-5944-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1611/306b26e3166b65185f6b1b56fcf164c510f349e8d2b2ceb3a27ea4bd99b4844d-2026-12-30-5944-up.png
+- <keep>/finds/after-pictures/MAPEDIT.1611/0166bae3ade334f59ae091c7810e327db0ea667ce9a217f331a59d1d9b4b0979-2026-12-30-5944-overview.png

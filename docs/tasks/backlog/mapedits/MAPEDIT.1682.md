@@ -18,8 +18,9 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
 landed: "b19e037f35f1 2026-12-30"
 landed_work: "3fb26f34a68f"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["masonry_rule_smoke"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map2.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "b19e037f35f1 2026-12-30"}
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: pictures after the next bake; the picture check (the request stores a camera)"
+visual_proof: {"landed": "b19e037f35f1 2026-12-30", "scope": "acf271ae46bec2a351bad6206d44ae9eb3abf9f0a4fab29e6507824f58a71f70", "cameras": ["116351|3704.65:20.87:871.9:10.3:32.7"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1682/a0ce1445056a866418991ad6f3ecf8ac106b59301b2d2174d1ceedc88637bc5c-2026-12-30-116351-player.png", "<keep>/finds/after-pictures/MAPEDIT.1682/95826f02d3d061e5095e881d0fd7c7bcea9af9837d5b6f56a050fd34d1ae17a4-2026-12-30-116351-overview.png"], "condition": "The reported room is drawn as a cave, with no built wall kit", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "116351-player: the end of the ledge is rock joined to the ledge to the west, the brown wall pieces are gone."}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures after the next bake"
 ---
 
 # MAPEDIT.1682 — why is this part suddenly old cave kit??
@@ -148,3 +149,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: pictures after the next bake
 - source: storage/tmp/hardening/review-map2.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-30: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1682/a0ce1445056a866418991ad6f3ecf8ac106b59301b2d2174d1ceedc88637bc5c-2026-12-30-116351-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1682/95826f02d3d061e5095e881d0fd7c7bcea9af9837d5b6f56a050fd34d1ae17a4-2026-12-30-116351-overview.png

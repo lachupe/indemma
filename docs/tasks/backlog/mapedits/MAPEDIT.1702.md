@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1702"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,6 @@ deep_check: "Regenerate Tharbad miniature on fresh world, check test_tharbad_sma
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 track: "House kit track"
 landed: "ebc5a13ce769 2026-12-30"
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1702 — this room is still kinda off
@@ -149,3 +147,13 @@ Reviewed by House kit by reading (builder: Hardening). On branch house-kit/after
 ## Note 2026-12-30
 
 Gate of house-kit/after-bake2-1230 @ c8214242b8 on the old world: red (7 Python modules, 5 smokes, none names a file of these three fixes). To be gated again once Bake 2 is on main; not handed over for landing before that.
+
+## Verification 2026-12-30: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> 93651-player: the street no longer covers the floor, but a brown beam still lies across the floor of the sentry house, from the south wall to the middle of the room.
+
+Pictures:
+- <storage>/topics/mapfix-1230/shots/MAPEDIT.1702/93651-player.png
+- <storage>/topics/mapfix-1230/shots/MAPEDIT.1702/93651-overview.png

@@ -18,8 +18,9 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-s
 landed: "e398ef2c61b6 2026-12-30"
 landed_work: "e398ef2c61b6"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["gate_from_above_smoke"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-fornost.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "e398ef2c61b6 2026-12-30"}
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: pictures after the next bake; the picture check (the request stores a camera)"
+visual_proof: {"landed": "e398ef2c61b6 2026-12-30", "scope": "92c0aea7e6c44d78b7f137ff30882ea6434b7a470c1601b39ff4b33ed3786646", "cameras": ["17857|3060.14:44.53:-314.19:349.3:45.6"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1739/f96b26929a219e2c795941e7d31a028554b0570cc1f84aea810331dc1e1de6d3-2026-12-30-17857-player.png", "<keep>/finds/after-pictures/MAPEDIT.1739/23ac481669a41f96a9068e4b67ca972237f8eb43677529c9366e92022d02ec40-2026-12-30-17857-down.png", "<keep>/finds/after-pictures/MAPEDIT.1739/29fcaef8bdce0bb7bd76b31be71995e3c31125d18fc576da8ffb1b5627272a8e-2026-12-30-17857-overview.png"], "condition": "The gate below room 17857 stays visible from above", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "17857-player: the barred gate stands in the opening of the wall below the room, where the request picture shows it empty."}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures after the next bake"
 ---
 
 # MAPEDIT.1739 — there the gate below is not seen anymore
@@ -148,3 +149,10 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: pictures after the next bake
 - source: storage/tmp/hardening/review-fornost.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-30: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1739/f96b26929a219e2c795941e7d31a028554b0570cc1f84aea810331dc1e1de6d3-2026-12-30-17857-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1739/23ac481669a41f96a9068e4b67ca972237f8eb43677529c9366e92022d02ec40-2026-12-30-17857-down.png
+- <keep>/finds/after-pictures/MAPEDIT.1739/29fcaef8bdce0bb7bd76b31be71995e3c31125d18fc576da8ffb1b5627272a8e-2026-12-30-17857-overview.png

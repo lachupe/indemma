@@ -149,3 +149,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: none
 - source: <storage>/tmp/hardening/review-1768b.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Retake 2026-12-30
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): 120219-player shows the shut gate in its arch, but the picture was taken with every room known; the request was made with the rooms beyond undiscovered.
+Missing view: 120219, the reported camera facing east at eye height, with discovery on and the rooms east of the gate undiscovered
+Capture plan: 19de7acac8958fad93e058fd9159f9d1f61a03177d5caa2bb694bd4aa23475f6
