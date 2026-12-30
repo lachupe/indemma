@@ -16,7 +16,7 @@ signal config_imported(files: PackedStringArray)
 #   a click               mouse() from InputController._input(), ahead of the view: "Left on mob" first, then "Left"
 #
 # The built-ins, by group (spec, "Built-in commands"): Things #target #assist #rescue #select #card #take #examine; Moving #walk #ghost #goto; Camera #view #turn
-# Windows #window #dismiss #leave #back #menu; Text
+# Windows #window #dismiss #leave #back #roommenu; Text
 # #print #notice #banner #status #prompt #send; Rules #alias #action #gag #bind #var #button #import #export #reload #rules #help (and their #un...);
 # Slots #slot #unslot; Project #createticket; Developer #dev #collect #scouting #socials.
 
@@ -129,7 +129,7 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = ports.ui.hud.peeks.watch(args.strip_edges().to_lower(), holding)
 		if not why.is_empty():
 			engine.said.emit("#peek: " + why, true), "Windows", "Peek")
-	add("camera", "#camera zoom-in|zoom-out, or on a mouse button: orbit (room menu on click), pan (recentre on click), primary (map drag)",
+	add("camera", "#camera zoom-in|zoom-out, or on a mouse button: orbit (target on click), pan (recentre on click), primary (map drag)",
 		func(args: String, _c: Dictionary) -> void:
 			if args in ["zoom-in", "zoom-out"]:
 				ports.body.rig.wheel(args == "zoom-out")
@@ -202,7 +202,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("examine", "#examine [WORD]: a figure (the clicked one or WORD's) opens its details dialog; a thing of the room is examined as typed", examine, "Things", "Examine")
 	add("place", "#place: open the current place picture and lore", show_place, "Windows", "Place")
 	add("way", "#way toggle|menu [DIR]: open or close a door, or open its actions menu", way, "Things", "Door")
-	add("menu", "#menu: the room menu at the pointer", func(_a: String, context: Dictionary) -> void:
+	add("roommenu", "#roommenu: the room menu at the pointer", func(_a: String, context: Dictionary) -> void:
 		var point: Vector2 = context.get("point", ports.ui.viewport().get_mouse_position())
 		room_menu.show_room_context(point), "Windows", "Room menu")
 	add("reload", "#reload: read the rules files again", func(_a: String, _c: Dictionary) -> void: reload(true), "Rules", "Reload the rules")
@@ -1028,10 +1028,12 @@ func mouse(button: InputEventMouseButton) -> bool:
 	var looking: bool = ports.body.look.looking
 	var point: Vector2 = ports.ui.viewport().get_visible_rect().get_center() if looking else button.position
 	var context: Dictionary = {"point": point}
+	if looking:
+		context["crosshair"] = true
 	var on: String = str(first["on"]) if not first.is_empty() else thing_at(point, looking, context)
 	if not first.is_empty():
 		context = first["context"]
-	elif button.button_index == MOUSE_BUTTON_LEFT and context.has("figure"):
+	elif button.button_index == MOUSE_BUTTON_LEFT and (context.has("figure") or looking and not on.is_empty()):
 		_first_click = {"on": on, "context": context}
 	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
 		land_zones.open_card(TypedRead.text(context, "zone"))
@@ -1077,6 +1079,8 @@ func select(args: String, context: Dictionary) -> void:
 		input_controller.select_figure(id)
 	elif context.has("loot") or context.has("thing"):
 		card("", context)
+	elif context.has("fallen"):
+		examine(str(context["item"]), context)
 	else:
 		engine.said.emit("#select: no such figure here.", true)
 
@@ -1163,11 +1167,11 @@ func label_figure(args: String, context: Dictionary) -> void:
 func card(args: String, context: Dictionary) -> void:
 	var id: int = figure_of(args, context) if not args.strip_edges().is_empty() or context.has("figure") else -1
 	if id >= 0:
-		thing_card.click_figure(id)
+		thing_card.click_figure(id, context.has("crosshair"))
 	elif context.has("loot"):
 		ground_loot.open()
 	elif context.has("thing"):
-		thing_card.click_thing(TypedRead.int_val(context["thing"]))
+		thing_card.click_thing(TypedRead.int_val(context["thing"]), context.has("crosshair"))
 	else:
 		engine.said.emit("#card: nothing to show a card of here.", true)
 
@@ -1301,8 +1305,11 @@ func _on_way_menu_item(id: int) -> void:
 	run_bound(cmd, _way_place if cmd == "#place" else {})
 
 func right_click(point: Vector2) -> bool:
+	var looking: bool = ports.body.look.looking
 	var context: Dictionary = {"point": point}
-	var on: String = thing_at(point, false, context)
+	if looking:
+		context["crosshair"] = true
+	var on: String = thing_at(point, looking, context)
 	if on not in ["mob", "player", "door"] and not (on == "item" and not str(context.get("item", "")).is_empty()):
 		return false
 	var press := InputEventMouseButton.new()
@@ -1325,7 +1332,16 @@ func thing_press(thing_index: int, press: InputEventMouseButton) -> bool:
 			word = str(obj.get("target", obj.get("keyword", "")))
 			if word.is_empty():
 				word = InfoBar.thing_name(obj)
-	var context: Dictionary = {"point": ports.ui.viewport().get_mouse_position(), "thing": thing_index, "item": word}
+	return item_press({"point": ports.ui.viewport().get_mouse_position(), "thing": thing_index, "item": word}, press)
+
+func ground_press(thing_index: int, press: InputEventMouseButton) -> bool:
+	for row: Dictionary in ground_loot.view.rows:
+		if not TypedRead.flag(row, "own_model") and TypedRead.arr(row, "indices").has(thing_index):
+			var target: String = str(row.get("target", ""))
+			return item_press({"point": ports.ui.viewport().get_mouse_position(), "item": target, "loot": row}, press)
+	return thing_press(thing_index, press)
+
+func item_press(context: Dictionary, press: InputEventMouseButton) -> bool:
 	for input: String in [InputBindings.of_mouse(press, "item"), InputBindings.of_mouse(press)]:
 		if input.is_empty():
 			continue
@@ -1402,7 +1418,7 @@ func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		context[kind] = ports.session.room_chars.exact_for(figure)
 		context["figure"] = figure
 		return kind
-	var loot: Dictionary = ground_loot.loot_at(point) if not looking else {}
+	var loot: Dictionary = ground_loot.loot_at(point)
 	if camera != null and not looking and not loot.has("row") and own_figure_at(point, camera):
 		return OWN_FIGURE
 	if not loot.is_empty():
@@ -1410,12 +1426,17 @@ func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		context["item"] = str(row.get("target", ""))
 		context["loot"] = row
 		return "item"
-	var thing: int = thing_card.container_at(point) if not looking else -1
+	var thing: int = thing_card.container_at(point)
 	if thing >= 0:
 		context["item"] = str(thing_card.containers.contents.call("target_for", thing)) if thing_card.containers != null else ""
 		context["thing"] = thing
 		return "item"
-	var door: Dictionary = door_at(point, camera) if not looking else {}
+	var fallen: Dictionary = thing_card.fallen_at(point)
+	if not fallen.is_empty():
+		context["item"] = str(fallen["word"])
+		context["fallen"] = str(fallen["title"])
+		return "item"
+	var door: Dictionary = door_at(point, camera)
 	if not door.is_empty():
 		context["door"] = DoorRow.word_of(door)
 		context["dir"] = str(door["dir"])

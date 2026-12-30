@@ -197,10 +197,18 @@ def lidded(cluster, lids):
     return bool(under_sky) and all(room in lids for room in under_sky)
 
 
+def crowned(cluster, world):
+    return not modelled(cluster.get("roof", {})) and lidded(cluster, {room for plan in world.room_crowns.values() for room in plan["rooms"]})
+
+
+def modelled(roof):
+    return bool(roof.get("smial") or roof.get("model_over") or (roof.get("house") or {}).get("model"))
+
+
 def plain_lidded(cluster, table, frames):
     roof = cluster.get("roof", {})
     key = next((table["of"][room] for room in cluster["rooms"] if room in table["of"]), None)
-    if key is None or roof.get("smial") or roof.get("model_over") or (roof.get("house") or {}).get("model"):
+    if key is None or modelled(roof):
         return False
     plan = table["roofs"][key]
     rows = frames.get(plan["frame"], {}).get("rooms", {})
@@ -383,7 +391,7 @@ def roofed_by_kit(world, record):
         if fitted_plan(world, cluster["roof"]):
             if frame is None or any(world.drawn_in.get(room) != frame for room in cluster["rooms"]):
                 return False
-        elif not lidded(cluster, world.lids):
+        elif not (lidded(cluster, world.lids) or plain_lidded(cluster, world.plain_lids, world.plain_frames) or crowned(cluster, world)):
             return False
     return bool(held) and all(world.lids[room]["frame"] == frame for room in rooms & world.lids.keys())
 

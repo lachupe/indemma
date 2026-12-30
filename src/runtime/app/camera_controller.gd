@@ -1034,7 +1034,8 @@ func keep_map_pointer(tree: SceneTree = null) -> void:
 func pointer_wanted(tree: SceneTree) -> bool:
 	if _free_hold != null and not _free_hold.ended:
 		return true
-	return tree != null and DialogStack.needs_pointer(tree)
+	return tree != null and (DialogStack.needs_pointer(tree) or ports.ui.viewport().get_embedded_subwindows().any(
+		func(window: Window) -> bool: return window is PopupMenu and window.visible))
 
 ## Puts the first-person camera in this figure's eyes, and hides that figure and only that one:
 ## during a peek the body stays in sight where it was left.

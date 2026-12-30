@@ -353,8 +353,9 @@ figures right-aligned over or beside it ("94 / 120") and its state word after ("
 moves, experience and travel points to the next level, a skill's knowledge, a trophy's knowledge, the burden, the
 start-up bar. One component in windows (`Meter.new(fill_token)`, `set_value(now, most, word)`, `set_percent(percent)`); the frame's
 `VitalBar` draws the same bar.
-The own health bar takes a colour per level (`VitalBar.TIER_INKS`) and a dark plate behind its figures, so that they read on
-the green and the yellow.
+The own health bar takes a colour per level (`VitalBar.TIER_INKS`). In the player's frame the figures of hit points, mana
+and moves stand on a dark plate (`VitalBar.plate_shown()`) with an opaque `shadow` outline, so that they read on full and
+empty bars; the fight line's two bars have no plate (`plated`).
 
 10.3 **A headline figure is a tile**: the figure at TITLE bold over its name at TINY `text_dim`, 64 wide, in a row
 (OB, DB, PB, Armour; the seven abilities). A figure that moved since the last reading flashes (6.6) and shows the

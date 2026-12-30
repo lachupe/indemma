@@ -67,6 +67,7 @@ func follow_doors(doors: Node) -> void:
 
 func _enter_tree() -> void:
 	add_to_group(GROUP)
+	add_to_group(key_group())
 	var doors: Node = doors_in(get_tree())
 	if _catalogue != null and doors != null:
 		follow_doors(doors)
@@ -76,8 +77,10 @@ func _enter_tree() -> void:
 	announce(true)
 
 func _exit_tree() -> void:
-	if holds_hinge():
-		announce(false)
+	announce(false)
+
+func key_group() -> StringName:
+	return StringName("way_faces_%s" % row.get("key"))
 
 func meet_knob() -> void:
 	if _catalogue == null or CaveMouth.knob_of(self, own_face()) == null:
@@ -168,7 +171,8 @@ static func standing_apart(row_in: Dictionary, apart: Array) -> Dictionary:
 	return local
 
 func reseat() -> void:
-	if _catalogue == null or not is_inside_tree():
+	var holder := get_parent() as Node3D
+	if _catalogue == null or not is_inside_tree() or (holder != null and not holder.is_visible_in_tree()):
 		return
 	var stands := stands_in_for_hinge()
 	var apart := apart_faces(_catalogue, row)
@@ -208,9 +212,9 @@ func stands_in_for_hinge() -> bool:
 
 func other_faces() -> Array[WayObject]:
 	var out: Array[WayObject] = []
-	for node: Node in get_tree().get_nodes_in_group(GROUP):
+	for node: Node in get_tree().get_nodes_in_group(key_group()):
 		var way := node as WayObject
-		if way != null and way != self and way.row.get("key") == row.get("key") and way.get_world_3d() == get_world_3d():
+		if way != null and way != self and way.get_world_3d() == get_world_3d():
 			out.append(way)
 	return out
 
@@ -221,16 +225,17 @@ func tell_other_faces() -> void:
 func announce(stands: bool) -> void:
 	if not shares_leaf():
 		return
-	if not holds_hinge():
-		reseat.call_deferred()
-		return
 	var holder := get_parent() as Node3D
-	if holder != null and stands != holder.visibility_changed.is_connected(tell_other_faces):
+	var heard := tell_other_faces if holds_hinge() else reseat
+	if holder != null and stands != holder.visibility_changed.is_connected(heard):
 		if stands:
-			holder.visibility_changed.connect(tell_other_faces)
+			holder.visibility_changed.connect(heard, 0 if holds_hinge() else CONNECT_DEFERRED)
 		else:
-			holder.visibility_changed.disconnect(tell_other_faces)
-	tell_other_faces()
+			holder.visibility_changed.disconnect(heard)
+	if holds_hinge():
+		tell_other_faces()
+	elif stands:
+		reseat.call_deferred()
 
 static func in_built_wall(faces: Dictionary, f: String) -> bool:
 	var wall := TypedRead.text(TypedRead.dict(faces, f), "wall")
@@ -1769,7 +1774,7 @@ func leaf_node(found: bool = false) -> Node3D:
 				board.x = float(span["to"]) - float(span["from"])
 				board.y = TypedRead.num(span, "top", board.y)
 				break
-	var middle := Vector3(0.0, board.y * 0.5, 0.0 if lift else size.z * 0.5)
+	var middle := Vector3(0.0, board.y * 0.5, TypedRead.num(TypedRead.dict(leaf, "model"), "at") if lift else size.z * 0.5)
 	var file: String = str(leaf.get("file", ""))
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
 	var view: MapRoomView = room_view()

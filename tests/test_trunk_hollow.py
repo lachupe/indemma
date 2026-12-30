@@ -1,5 +1,6 @@
 # tier: fast
 """The inside of a tree's trunk (MAPEDIT.891): which space is one, who draws it, what is over it, and the round wooden hollow, on made-up rooms."""
+import json
 import os
 import sys
 import unittest
@@ -54,6 +55,15 @@ class WhichSpaceIsATrunk(unittest.TestCase):
     def test_a_space_without_a_trunk_says_nothing_of_one(self):
         frame = framed({})
         self.assertFalse({"trunks", "hollow"} & set(frame))
+
+
+class TheChamberByTheEastRoad(unittest.TestCase):
+    def test_the_chamber_inside_the_tree_is_an_instance_of_its_own_under_ground(self):
+        with open(os.path.join(ROOT, "data/overlays/layout_hand.json"), encoding="utf-8") as handle:
+            layer = json.load(handle)
+        space = layer["spaces"]["space:at-the-base-of-a-large-tree"]
+        self.assertEqual(("instance", ["mume:8322764"]), (space["display"], space["rooms"]))
+        self.assertEqual("underground", layer["rooms"]["mume:8322764"]["sky"])
 
 
 class WhoDrawsIt(unittest.TestCase):

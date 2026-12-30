@@ -1,11 +1,11 @@
 class_name OrbitRig
 extends Node3D
 
-signal room_context_requested(screen_position: Vector2)
+signal right_clicked(screen_position: Vector2)
 signal middle_clicked(point: Vector2)
 signal zoom_requested(wanted_size: float, was_size: float)
 var pointer: CameraPointer
-var room_context_enabled: bool = false
+var right_click_enabled: bool = false
 var look: MouseLook = null
 var touchpad_gestures: bool = true
 var alt_left_orbit: bool = true
@@ -1061,7 +1061,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			return
 		if (mouse.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0:
-			if room_context_enabled:
+			if right_click_enabled:
 				if not drags(MOUSE_BUTTON_RIGHT): return
 				_drag_path += mouse.relative.length()
 				if not _drag_dragged and _drag_path < CONTEXT_DRAG_THRESHOLD: return
@@ -1096,7 +1096,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if is_inside_tree():
 					get_viewport().set_input_as_handled()
 				return
-		if room_context_enabled and button.button_index == MOUSE_BUTTON_RIGHT:
+		if right_click_enabled and button.button_index == MOUSE_BUTTON_RIGHT:
 			if button.pressed:
 				begin_drag(MOUSE_BUTTON_RIGHT, button.position)
 			else:
@@ -1106,7 +1106,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if clicked:
 					if is_inside_tree():
 						get_viewport().set_input_as_handled()
-					room_context_requested.emit(button.position)
+					right_clicked.emit(button.position)
 			return
 		if (button.button_index == MOUSE_BUTTON_WHEEL_UP or button.button_index == MOUSE_BUTTON_WHEEL_DOWN) \
 				and is_inside_tree() and WorldPointer.covered(get_viewport()):

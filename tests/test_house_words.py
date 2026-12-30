@@ -4,7 +4,6 @@ words do not say otherwise, and the inside's walls are built as quoted.
 
     python3 -m unittest tests.test_house_words
 """
-# reads: world
 import json
 import os
 import unittest

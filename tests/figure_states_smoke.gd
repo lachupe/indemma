@@ -148,13 +148,8 @@ func calls_of(name: String, args: Array, figure: EntityView) -> Array[Array]:
 			for light: Dictionary in lights():
 				carried.append([light])
 			return carried
-		"set_ring_tint":
-			return [[Color.RED]]
 		"set_hover":
 			return [[WorldHover.rim()], [null]]
-		"set_prop_overlay":
-			var pieces: Array[Node] = figure.find_children("*", "MeshInstance3D", true, false)
-			return [[pieces[0], WorldHover.rim()], [pieces[0], null]]
 		"set_bond":
 			var bonds: Array[Array] = []
 			for bond: int in EntityView.Bond.values():

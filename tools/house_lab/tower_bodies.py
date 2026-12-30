@@ -612,7 +612,7 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
                 shift = shift_to(plan, anchor)
                 at_side = (shift[0] + STEPS[side][0] * grow, shift[1] - STEPS[side][1] * grow)
                 beside = [ground_plan(under.get(storey, under[level])) for column, under in near if covered(column, level, storey)]
-                runs = crosses(side, plan, open_runs(side, plan, run_of(side, plan, own), own + beside), floors.get((room.frame, storey), []))
+                runs = crosses(side, plan, open_runs(side, plan, run_of(side, plan, own + beside), own + beside), floors.get((room.frame, storey), []))
                 laid[storey] = (teller, plan, at_side, runs, gaps_on(doors, room.frame, storey, side, plan))
 
             for storey in range(base, high + 1 if walled else high):

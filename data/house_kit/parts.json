@@ -294,7 +294,7 @@
     "takes": ["home_window"], "surfaces": {"body": {"material": "home_timber"}, "trim": {"material": "iron"}}},
   "home_door_frame": {"files": ["homestead/home-door"], "made": [1.9, 2.8, 1.8], "hold": [0.0, 0.0, 0.0], "size": [[1.9, 2.8, 1.8], [1.9, 2.8, 1.8]],
     "takes": ["home_door_frame"], "surfaces": {"trim": {"material": "home_stone"}}},
-  "home_barn_door_frame": {"files": ["homestead/barn-door"], "made": [3.7, 3.4, 1.4], "hold": [0.0, 0.0, 0.0], "size": [[3.7, 3.4, 1.4], [3.7, 3.4, 1.4]],
+  "home_barn_door_frame": {"files": ["homestead/barn-door"], "made": [3.7, 3.4, 1.4], "hold": [0.0, 0.0, 0.0], "size": [[2.7, 3.4, 1.4], [3.7, 3.4, 1.4]],
     "takes": ["barn_door_frame"], "surfaces": {"trim": {"material": "home_stone"}}},
   "home_hatch": {"files": ["homestead/loft-hatch"], "made": [1.3, 2.0, 2.0], "hold": [0.0, 0.0, 0.0], "size": [[1.3, 2.0, 2.0], [1.3, 2.0, 2.0]],
     "takes": ["home_hatch"], "surfaces": {"body": {"material": "home_timber"}, "trim": {"material": "iron"}}},

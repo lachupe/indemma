@@ -54,6 +54,8 @@ var mark := Label3D.new()
 var _colour := Color(0.92, 0.91, 0.86)
 ## How much of the plate is drawn, 0 to 1, besides its fade with distance: its figure's (EntityView.fade).
 var shown: float = 1.0
+## Off for a thing's words until it is hovered or revealed (ThingOutlines).
+var told: bool = true
 ## How tall a line stands on the screen, in pixels: TARGET_PIXELS, or NAME_PIXELS for a figure's name (wrap_names()).
 var pixels: float = TARGET_PIXELS
 ## How many lines the text may wrap onto; 1 keeps it on one line, as given.
@@ -116,13 +118,22 @@ func wrap_names(of: StringName = LabelKinds.FIGURES) -> void:
 func set_title(text: String) -> void:
 	title = text
 	label.text = "\n".join(wrapped(text, label_font(), most_lines)) if most_lines > 1 else text
-	visible = not text.is_empty()
+	visible = told and not text.is_empty()
 	place_mark()
 	LabelKinds.words_changed()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_EXIT_TREE or what == NOTIFICATION_VISIBILITY_CHANGED:
 		LabelKinds.words_changed()
+
+func tell(on: bool) -> void:
+	if told == on:
+		return
+	told = on
+	visible = on and not title.is_empty()
+	if not on:
+		drawn = 0.0
+	LabelKinds.words_changed()
 
 ## Shows the mark after the name, or hides it.
 func set_marked(on: bool) -> void:
@@ -205,7 +216,7 @@ func frame(delta: float) -> void:
 	var distance: float = camera.global_position.distance_to(global_position)
 	scale = Vector3.ONE * correction(camera, global_position) * LabelKinds.size_factor(kind) / maxf(held, 0.0001)
 	clear = move_toward(clear, 0.0 if under_cells(camera) else 1.0, delta / COVER_SECONDS)
-	drawn = (1.0 - clampf((distance - FADE_NEAR) / maxf(FADE_FAR - FADE_NEAR, 0.001), 0.0, 1.0)) * shown * clear * LabelKinds.share(kind, global_position)
+	drawn = (1.0 - clampf((distance - FADE_NEAR) / maxf(FADE_FAR - FADE_NEAR, 0.001), 0.0, 1.0)) * shown * clear * LabelKinds.share(kind, global_position) * float(told)
 	var alpha: float = drawn * LabelKinds.room(self)
 	visible = alpha > 0.02
 	var per_unit: float = LabelKinds.pixels_per_unit(camera, label) if not camera.is_position_behind(global_position) else 0.0

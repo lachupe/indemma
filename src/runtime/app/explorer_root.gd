@@ -33,6 +33,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.add_feature(explorer.thing_card.containers)
 	var inventory: Node = preload("res://src/runtime/hud/inventory.gd").new()
 	explorer.add_feature(inventory)
+	inventory.set("world_press", explorer.commands.ground_press)
 	var char_items: CharItemsScript = inventory.get("char_items")
 	explorer.contexts.ui.sound.things.bind_items(char_items.item_event)
 	explorer.contexts.ui.sound.things.bind_commands(char_items.command_observed)

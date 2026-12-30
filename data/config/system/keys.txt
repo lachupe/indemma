@@ -181,12 +181,13 @@
 #bind text:Escape=#leave
 # The keys and aliases window is also reachable by mouse from Settings.
 #bind global:Ctrl+Shift+Escape=#window keys
-# Alt held alone reveals: the times of the Transcript's and the Log's lines at once (FEAT.485), the keys and notes of
-# the HUD's controls after Game › Key hints' time (Peeks; another key spoils it, and AltGr counts for nothing).
+# Alt held alone reveals: the silhouettes and words of everything usable in the room after 0.3 s (FEAT.909), the times
+# of the Transcript's and the Log's lines at 0.2 s (FEAT.485), and the keys and notes of the HUD's controls after
+# Game › Key hints' time (Peeks; another key spoils it, and AltGr counts for nothing).
 #bind Alt=#peek reveal
 # Ctrl held frees the pointer while the view looks (first person), to click a window.
 #bind hold:Ctrl=#pointer
-# Camera gestures. A tap on the orbit button opens the room menu. The pan button recentres on a tap.
+# Camera gestures. A tap on the orbit button targets what it points at. The pan button recentres on a tap.
 #bind Mouse Right=#camera orbit
 #bind Mouse Left=#camera primary
 #bind Shift+Mouse Left=#camera pan
