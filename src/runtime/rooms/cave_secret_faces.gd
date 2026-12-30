@@ -49,15 +49,27 @@ static func openings(store: TileStore, catalogue: MapCatalogue, id: String, stor
 	held.map = weakref(catalogue)
 	held.frame = store.frame_of[id]
 	var rows: Dictionary = (store.frames[held.frame] as Dictionary).get("secrets", {})
+	for way: String in floor_ways(store, id, storey):
+		if not walked(catalogue, way):
+			continue
+		held.ways.append(way)
+		held.rects.append(floor_rect(store, id, way))
+		held.blocks.append((rows[way] as Dictionary)["block"])
+	return Callable() if held.ways.is_empty() else shown_floors.bind(held)
+
+static func floor_ways(store: TileStore, id: String, storey: int) -> Array[String]:
+	var ways: Array[String] = []
+	var rows: Dictionary = (store.frames[store.frame_of[id]] as Dictionary).get("secrets", {})
 	for way: String in rows:
 		var row: Dictionary = rows[way]
-		if row.has("ways") or int(row["storey"]) != storey or upper_of(way, row) != id or not walked(catalogue, way):
-			continue
-		var rect: Array = row["rect"]
-		held.ways.append(way)
-		held.rects.append(Rect2(float(rect[0]), float(rect[1]), float(rect[2]) - float(rect[0]), float(rect[3]) - float(rect[1])))
-		held.blocks.append(row["block"])
-	return Callable() if held.ways.is_empty() else shown_floors.bind(held)
+		if not row.has("ways") and int(row["storey"]) == storey and upper_of(way, row) == id:
+			ways.append(way)
+	return ways
+
+static func floor_rect(store: TileStore, id: String, way: String) -> Rect2:
+	var rows: Dictionary = (store.frames[store.frame_of[id]] as Dictionary)["secrets"]
+	var rect: Array = (rows[way] as Dictionary)["rect"]
+	return Rect2(float(rect[0]), float(rect[1]), float(rect[2]) - float(rect[0]), float(rect[3]) - float(rect[1]))
 
 static func upper_of(way: String, row: Dictionary) -> String:
 	if way.ends_with(":down"):

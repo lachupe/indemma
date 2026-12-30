@@ -2870,6 +2870,26 @@
    "state": "settled"
   },
   {
+   "id": "way.hill_lane",
+   "sees": "the lane a hand's `path_course.up` lays up a town's hillside in place of the arrow at the seam: its line eased at the bends, the ground under both edges of its gravel, each stair's treads, the walk from either end and the floor both rooms keep clear",
+   "stage": "8s ways seated on the final land",
+   "owner": "bake/ways/hill_lane.py:way_of",
+   "record": "data/world/ways.json.gz (the ground way's `profile`, `width`, `stairs` and `gravel`, each end's `lane_kept`; exported by bake/ways/way_export.py)",
+   "readers": [
+    "src/runtime/rooms/hill_lane_builder.gd:build",
+    "src/shared/map/room_spots.gd:route_kept",
+    "bake/ways/way_receipts.py:hill_course"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_hill_lane.py"
+   ],
+   "drawn_check": "tests/hill_lane_smoke.gd",
+   "ticket": "MAPEDIT.1800",
+   "state": "settled"
+  },
+  {
    "id": "way.ground_piece",
    "sees": "which piece draws a way over the ground between two rooms: the hand's kind, a ladder or ledge the pair's words name, else the profile (a face taller than a ladder climbs, ground_piece.ladder_most(), a ledge: the switchback cut up it, never one tall ladder; a sheer face a ladder can climb, or rooms too narrow for a ledge, a ladder; a steep face with room a ledge; no face a path or steps)",
    "stage": "6w ways on the land",
@@ -4010,6 +4030,36 @@
    ],
    "drawn_check": "tests/way_object_smoke.gd check_half_covered_door() (the room that names the door sees its leaf, the other its cover; found, the one leaf stands for both)",
    "ticket": "FIX.1508",
+   "state": "settled"
+  },
+  {
+   "id": "face.unseen",
+   "sees": "a way into a legend home of which nothing is drawn from one side (the portal look unseen): no gate, leaf, frame, label, click target, collision or wall strip there; the exit, its door and the inside face stay",
+   "stage": "4 edges",
+   "owner": "bake/edges/way_sides.py:face_of",
+   "record": "data/world/edges.json.gz#sides rows[].faces.a|b.unseen (the edge row keeps portal.look unseen)",
+   "readers": [
+    "bake/shared/edge_way.py:unseen_face",
+    "bake/side_pieces/side_compose.py:plan_openings",
+    "bake/side_pieces/side_pieces.py:face_walls",
+    "bake/ways/way_records.py:set_walls",
+    "bake/verification/way_rules.py:door_parts",
+    "src/shared/map/way_records.gd:unseen",
+    "src/runtime/rooms/way_object.gd:seats_face",
+    "src/runtime/rooms/way_seat.gd:waits",
+    "src/runtime/rooms/house_door.gd:entry_face",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/side_pieces.gd:window_spot",
+    "src/runtime/world/side_kit_draw.gd:course_spans"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_unseen_portal.py",
+    "tests/unseen_portal_smoke.gd"
+   ],
+   "drawn_check": "tests/unseen_portal_smoke.gd run() (the outer face makes no way object, the inside face keeps its door)",
+   "ticket": "MAPEDIT.1799",
    "state": "settled"
   },
   {
@@ -6516,7 +6566,7 @@
   },
   {
    "id": "render.anti_aliasing",
-   "sees": "how the edges of the main view are smoothed (Graphics > Anti-aliasing: Auto, Off, FXAA or SMAA, set by the presets) and that its gradients are debanded",
+   "sees": "how the edges of the main view are smoothed (Graphics > Anti-aliasing: Auto, Off, FXAA or SMAA, set by the presets, or MSAA 4x, only ever the player's own choice) and that its gradients are debanded",
    "stage": "game runtime",
    "owner": "src/runtime/render/anti_aliasing.gd:lay",
    "record": "",
@@ -12677,7 +12727,7 @@
   },
   {
    "id": "way.land_hole",
-   "sees": "a way down in a room whose ground the land draws (a surfaced room) seen through a hole the land cuts at the way's opening: the real well, its lining and its stairs or ladder under it, no painting on the land (ADR 0247); and any other cut of the land by a rectangle (a plate drawn off its cells); and a frame's land cut by the opening of a drawn room's way down on the shown storey, a cave shell room's or a built hall room's (the room cuts its own floor there, so the land draws none under it: the lining, lid and top steps show), cut over whole land points (2 units each at the baked density) that the opening touches, so up to one point wider on each side than the opening (105603: 6 x 4 for its 4.0 x 2.7); made only for a room drawn now, with its way down not secret-and-unfound, and not standing in a water body (the water's sheet stays whole)",
+   "sees": "a way down in a room whose ground the land draws (a surfaced room) seen through a hole the land cuts at the way's opening: the real well, its lining and its stairs or ladder under it, no painting on the land (ADR 0247); and any other cut of the land by a rectangle (a plate drawn off its cells); and a frame's land cut by the opening of a drawn room's way down on the shown storey, a cave shell room's or a built hall room's (the room cuts its own floor there, so the land draws none under it: the lining, lid and top steps show), cut over whole land points (2 units each at the baked density) that the opening touches, so up to one point wider on each side than the opening (105603: 6 x 4 for its 4.0 x 2.7); a way down laid as steps, a path or a ladder in the ground of a cave shell room cuts the same land: under the whole known floor cut of a hidden way (whichever of its two rooms lays the piece), else, between two rooms of one shell, along the way's course as wide as the shell's passage; made only for a room drawn now, with its way down not secret-and-unfound, and not standing in a water body (the water's sheet stays whole)",
    "stage": "6 game",
    "owner": "src/runtime/world/world_terrain.gd:set_cuts",
    "record": "",
@@ -12703,9 +12753,10 @@
    ],
    "guards": [
     "tests/land_holes_smoke.gd",
-    "tests/door_ways_down_smoke.gd"
+    "tests/door_ways_down_smoke.gd",
+    "tests/cave_open_floor_smoke.gd"
    ],
-   "drawn_check": "tests/land_holes_smoke.gd (a covered way down's opening marked on its view is among the land's cuts handed to its materials, at the opening's place, in plan units; a hidden one is not cut) and tests/door_ways_down_smoke.gd (12926's way down on the real map: its well built, marked, cut by the land, no painted Mouth/Way) and tests/land_holes_smoke.gd (the frame-land cut at a cave shell room's and a built hall room's way down: gathered by InstanceSurround.gather_some, handed on by land_of and made by SurroundMesh.make_all: cut at a drawn room, none at an undrawn room, a secret way not found, or a room in a water body, whose sheet stays)",
+   "drawn_check": "tests/land_holes_smoke.gd (a covered way down's opening marked on its view is among the land's cuts handed to its materials, at the opening's place, in plan units; a hidden one is not cut) and tests/door_ways_down_smoke.gd (12926's way down on the real map: its well built, marked, cut by the land, no painted Mouth/Way) and tests/land_holes_smoke.gd (the frame-land cut at a cave shell room's and a built hall room's way down: gathered by InstanceSurround.gather_some, handed on by land_of and made by SurroundMesh.make_all: cut at a drawn room, none at an undrawn room, a secret way not found, or a room in a water body, whose sheet stays) and tests/cave_open_floor_smoke.gd (a hidden ramp in a cave shell floor: no cut of the land while the way is not found, the floor cut's own rectangle once it is, keyed from the upper and from the lower room)",
    "ticket": "FIX.879 (ADR 0247)",
    "state": "settled"
   },
@@ -14001,7 +14052,7 @@
   },
   {
    "id": "sound.world_source",
-   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a blade's miss, a missile's miss the sound of an arrow passing (blow.miss.missile) 1.5 m beyond the target at the landing strike's delay (from blow_timed; a miss never reaches blow_contact), a stranger's dropped while more than four fight voices sound; a missile blow also as its flight, halfway between shooter and target where both have a figure, for the same time; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, a missile's as the arrow striking in place of the plain hit, begun as much earlier as its flight lasts (the plain hit in a burst catching up), louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; the player's own death with a falling scream only when MUME had named the room the character stands in at the death and the map marks it as a deathtrap (SoundEngine.in_deathtrap), at no other death; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier is silent and a spell lands with one sound, its own row's first, else its group's, else spell.land: at the impact for a spell that is thrown or takes hold as an effect (its affect line; a refresh or a resisted line sounds nothing), at the MUME prompt after the cast's done for any other that had no such line (CombatDirector.on_element, SpellLandings.take, cue cast/land; done names no target, so it is placed at the caster), never at the release, so a missed blow is silent; at the target where one is named, with no place when it lands on the player; another's cast is 6 dB quieter; kill and ended have no sound; a landing is at most 2.5 s (tools/sound_spells.py makes them); a lost armour, shield or sanctuary rings through its effect.spell.lost.* reaction; silent in an agent's or a test's game run",
+   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a blade's miss, a missile's miss the sound of an arrow passing (blow.miss.missile) 1.5 m beyond the target at the landing strike's delay (from blow_timed; a miss never reaches blow_contact), a stranger's dropped while more than four fight voices sound; a missile blow also as its flight, halfway between shooter and target where both have a figure, for the same time; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, a missile's as the arrow striking in place of the plain hit, begun as much earlier as its flight lasts (the plain hit in a burst catching up), louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; the player's own death with a falling scream only when MUME had named the room the character stands in at the death and the map marks it as a deathtrap (SoundEngine.in_deathtrap), at no other death; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier is silent and a spell lands with one sound, its own row's first, else its group's, else spell.land: at the impact for a spell that is thrown or takes hold as an effect (its affect line, the refresh of a good one too; a resisted line sounds nothing), and for any other that had no such line at the done itself for your own cast, which follows the prompt, and at the MUME prompt after the done for another's (CombatDirector.play_landings, SpellLandings.owe and take, cue cast/land; done names no target, so it is placed at the caster), never at the release, so a missed blow is silent; at the target where one is named, with no place when it lands on the player; another's cast is 6 dB quieter; kill and ended have no sound; a landing is at most 2.5 s (tools/sound_spells.py makes them); a lost armour, shield or sanctuary rings through its effect.spell.lost.* reaction; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/fight_sounds.gd:contact_shots",
    "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.*; data/config/system/reactions.txt (the sound of each event); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
@@ -14139,7 +14190,7 @@
   },
   {
    "id": "sound.skill",
-   "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>: hiding a rustle of leaves, tracking a scuff of the ground, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
+   "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who staggers, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>: hiding a rustle of leaves, tracking a scuff of the ground, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
    "stage": "game runtime",
    "owner": "src/runtime/audio/skill_sounds.gd:skill_shot",
    "record": "data/audio/sound_catalogue.json skill.*; data/config/system/reactions.txt skill.* (the sound of each event); assets/sounds/skill (store pack sounds)",
@@ -18981,7 +19032,7 @@
    "id": "reader.window_send",
    "sees": "text window actions use the session gate and the shared command sender, including pager steps",
    "stage": "game runtime",
-   "owner": "src/runtime/hud/text_dialogs.gd:_try_send",
+   "owner": "src/runtime/hud/text_dialogs.gd:_submit_query_result",
    "record": "",
    "readers": [
     "src/runtime/hud/global_reader_window.gd",
@@ -19499,7 +19550,6 @@
       "src/runtime/bodies/fire_view.gd",
       "src/runtime/bodies/social_billboard.gd",
       "src/runtime/data/creature_catalogue.gd",
-      "src/runtime/features/container_view.gd",
       "src/runtime/ground/palette.gd",
       "src/runtime/render/weather_view.gd",
       "src/runtime/rooms/terrain_dressing.gd",
@@ -19535,7 +19585,6 @@
       "src/runtime/bodies/body_props.gd",
       "src/runtime/bodies/fire_view.gd",
       "src/runtime/bodies/social_billboard.gd",
-      "src/runtime/features/container_view.gd",
       "src/runtime/ground/palette.gd",
       "src/runtime/render/weather_view.gd",
       "src/runtime/rooms/terrain_dressing.gd",
@@ -19562,7 +19611,6 @@
       "src/runtime/render/material_library.gd"
      ],
      "known": [
-      "src/runtime/bodies/body_marks.gd",
       "src/runtime/bodies/body_props.gd",
       "src/runtime/bodies/fire_view.gd",
       "src/runtime/bodies/social_billboard.gd",
@@ -21583,7 +21631,7 @@
     "src/runtime/hud/minimap.gd:draw_track_marks",
     "src/runtime/world/track_marks.gd:refresh",
     "src/runtime/hud/text_dialogs.gd:_sync_track_pill",
-    "src/runtime/hud/skill_intel_window.gd:_rebuild_tracks"
+    "src/runtime/hud/field_page.gd:rebuild_tracks"
    ],
    "mirrors": [],
    "forbid": [],

@@ -39,6 +39,7 @@ func run() -> void:
 	var lighting := MapLighting.new()
 	root.add_child(lighting)
 	await process_frame
+	lighting.first_person = true
 	check(BakedRooms.sky(catalogue, "2") == BakedRooms.UNDERGROUND and BakedRooms.look_sky(catalogue, "1") == BakedRooms.OPEN,
 		"a tunnel leads to a field")
 	lighting.enter(catalogue, overlay, "3", true)
@@ -66,6 +67,12 @@ func run() -> void:
 
 	lighting.enter(catalogue, overlay, "11", true)
 	check(shows_sky(lighting), "beside a field drawn right there the sky is not mixed with the rock: %s of %s" % [lighting.current["horizon"], lighting.outdoor()["horizon"]])
+
+	lighting.first_person = false
+	for at: String in ["2", "9"]:
+		lighting.enter(catalogue, overlay, at, true)
+		for key: String in ["background", "zenith", "horizon", "fog_color"]:
+			check((lighting.current[key] as Color).is_equal_approx(CaveLight.BACKDROP), "from above the dark stands round the rock of room %s, %s: %s" % [at, key, lighting.current[key]])
 
 	end_test(1 if failed else 0)
 

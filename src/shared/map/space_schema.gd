@@ -12,6 +12,8 @@ const DISPLAYS: Dictionary[String, String] = {
 const LOOK_NONE: String = "none"
 const LOOK_DOOR: String = "door"
 const LOOK_MODEL: String = "model"
+const LOOK_UNSEEN: String = "unseen"
+const DOOR_ONLY_LOOKS: Array[String] = [LOOK_DOOR, LOOK_UNSEEN]
 const UNITS: float = Grid.SIZE
 const MAIN_WAY: String = "front"
 const OFFSET: String = "offset"
@@ -53,7 +55,7 @@ static func front_said(entry: Dictionary) -> Dictionary:
 	return both
 
 static func said_display(entry: Dictionary) -> String:
-	if str(front_said(entry).get("look", "")) == LOOK_DOOR:
+	if str(front_said(entry).get("look", "")) in DOOR_ONLY_LOOKS:
 		return LEGEND_HOME
 	if not entry.has("display"):
 		return ""
@@ -66,7 +68,7 @@ static func said_word(file_word: String) -> String:
 	return file_word
 
 static func says_display(entry: Dictionary) -> bool:
-	return entry.has("display") or str(front_said(entry).get("look", "")) == LOOK_DOOR
+	return entry.has("display") or str(front_said(entry).get("look", "")) in DOOR_ONLY_LOOKS
 
 static func written_display(display: String) -> String:
 	return DISPLAYS.get(display, display)

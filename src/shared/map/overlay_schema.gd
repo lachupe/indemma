@@ -267,7 +267,7 @@ static func without_auto(entry: Dictionary) -> Dictionary:
 			result.erase(field)
 	return result
 const FOOTPRINT_REACH: float = 256.0
-const PORTAL_LOOKS: Array[String] = ["none", "door", "model"]
+const PORTAL_LOOKS: Array[String] = ["none", "door", "model", "unseen"]
 
 static func space_error(patch: Dictionary) -> String:
 	if patch.has("members") and not SpaceIds.is_rejected(patch):
@@ -328,7 +328,7 @@ static func valid_portals(value: Variant) -> bool:
 					if not across or not finite_number(given) or float(given) <= 0.0 or float(given) > FOOTPRINT_REACH or not said.has("size"):
 						return false
 				"look":
-					if not given in PORTAL_LOOKS:
+					if not given in PORTAL_LOOKS or (str(given) == SpaceSchema.LOOK_UNSEEN and not across):
 						return false
 				"stands":
 					if not (given is String and given == "room"):
@@ -723,6 +723,10 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			if not value is Dictionary or (value as Dictionary).is_empty():
 				return false
 			for side: Variant in value:
+				if str(side) == "up":
+					if not valid_hill_course(value[side]):
+						return false
+					continue
 				if not side in BOUNDARY_SIDES:
 					return false
 				if value[side] is Array:
@@ -731,7 +735,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					for cell: Variant in value[side]:
 						if not cell is Array or (cell as Array).size() != 2:
 							return false
-				elif not value[side] in PATH_COURSES:
+				elif not value[side] is String or not value[side] in PATH_COURSES:
 					return false
 			return true
 		"instance_grade":
@@ -1538,6 +1542,32 @@ static func ring_same_point(a: Array, b: Array) -> bool:
 
 static func ring_axis_side(a: Array, b: Array) -> bool:
 	return (absf(float(a[0]) - float(b[0])) <= RING_EPS) != (absf(float(a[1]) - float(b[1])) <= RING_EPS)
+
+const HILL_COURSE_WIDTH := Vector2(1.6, 8.0)
+
+static func valid_hill_course(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	var course: Dictionary = value
+	for key: Variant in course:
+		if not str(key) in ["points", "width", "stairs"]:
+			return false
+	if not course.get("points") is Array or not course.get("stairs", []) is Array or not finite_number(course.get("width")):
+		return false
+	var points: Array = course["points"]
+	if points.size() < 2 or float(course["width"]) < HILL_COURSE_WIDTH.x or float(course["width"]) > HILL_COURSE_WIDTH.y:
+		return false
+	for i: int in points.size():
+		if not points[i] is Array or (points[i] as Array).size() != 2 or not finite_number(points[i][0]) or not finite_number(points[i][1]):
+			return false
+		if i > 0 and points[i] == points[i - 1]:
+			return false
+	var last: float = -1.0
+	for at: Variant in course.get("stairs", []):
+		if not finite_number(at) or float(at) != floorf(float(at)) or float(at) <= last or float(at) >= points.size() - 1:
+			return false
+		last = float(at)
+	return true
 
 static func finite_number(value: Variant) -> bool:
 	return (value is float or value is int) and is_finite(float(value))

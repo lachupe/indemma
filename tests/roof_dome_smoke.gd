@@ -42,6 +42,48 @@ func build_cluster(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array, c
 	roof.build(cluster, {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY})
 	return roof
 
+func check_stone_surfaces(roof: MapRoof) -> void:
+	for faded: bool in [false, true, false]:
+		roof.set_faded(faded)
+		for label: String in ["StoneRoof", "StoneDeck", "Fascia"]:
+			var one: MeshInstance3D = piece(roof, label)
+			if one == null:
+				check(label == "Fascia" and (MapRoof.wall_height() <= 0.0 or roof.base - MapRoof.wall_height() < MapRoof.FASCIA_MIN),
+					"the stone roof has its %s" % label)
+				continue
+			var worn := one.material_override as ShaderMaterial
+			check(worn != null and worn.shader == HouseScans.RELIEF_SHADER
+				and worn.get_shader_parameter("albedo_height") != null
+				and int(worn.get_shader_parameter("layer")) == HouseScans.material_layer(StoneRoof.KIND),
+				"%s of the flat stone roof is drawn with the scanned stone (in the way: %s)" % [label, faded])
+			check(worn != null and (worn.get_shader_parameter("house_cutaway") == true) == faded,
+				"%s opens round the figure only when it is in the way (in the way: %s)" % [label, faded])
+	for label: String in ["StoneRoof", "StoneDeck", "Fascia"]:
+		var one: MeshInstance3D = piece(roof, label)
+		if one != null:
+			check(front_faces_match_normals(one.mesh), "%s shows its front face where its normal points" % label)
+
+func check_slab_edge(roof: MapRoof) -> void:
+	var one: Array[Vector3i] = [Vector3i.ZERO]
+	var both: Dictionary[Vector3i, bool] = {Vector3i.ZERO: true, Vector3i(1, 0, 0): true}
+	var reach: Dictionary[Vector3i, Array] = {Vector3i.ZERO: [true, true, true, true]}
+	var held: int = roof.pieces.size()
+	StoneRoof.build(roof, one, both, reach, Vector3i.ZERO, {"tint": Palette.COUNTRY})
+	var arrays: Array = GpuReadback.arrays(roof.pieces[held + 1].mesh, 0)
+	var closed: bool = false
+	for normal: Vector3 in arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array:
+		closed = closed or absf(normal.y) < 0.1
+	check(closed, "the deck's edge is closed beside a cell of the lid that is drawn as something else")
+
+func front_faces_match_normals(mesh: Mesh) -> bool:
+	var arrays: Array = GpuReadback.arrays(mesh, 0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	for at: int in range(0, points.size(), 3):
+		if (points[at + 1] - points[at]).cross(points[at + 2] - points[at]).dot(normals[at]) >= 0.0:
+			return false
+	return not points.is_empty()
+
 func run() -> void:
 	for words: String in ["Domed Chamber . The chamber is covered with a low ornamented dome.",
 			"far above it in the domed roof of the hall there is a louver", "The ceiling is a great dome, decorated with frescoes",
@@ -97,9 +139,8 @@ func run() -> void:
 		var box: AABB = parapet.mesh.get_aabb()
 		check(is_equal_approx(box.position.y, temple.base) and is_equal_approx(box.end.y, temple.base + temple.rise),
 			"stone parapet spans base to base + rise: %s" % box)
-		var mat := parapet.material_override as ShaderMaterial
-		check(mat != null and int(mat.get_shader_parameter("detail_kind")) == Palette.DETAIL_ROCK,
-			"stone roof uses rock detail grain")
+	check_stone_surfaces(temple)
+	check_slab_edge(temple)
 	var before_y: float = temple.base
 	temple.seat_on(before_y + 0.5, before_y - 0.5)
 	check(is_equal_approx(temple.base, before_y + 0.5), "stone roof seats cleanly on wall height")

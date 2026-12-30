@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import unittest
+from typing import ClassVar
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -306,6 +307,24 @@ class SpaceChecks(unittest.TestCase):
         self.assertEqual(oc.space_error({"name": "x", "walls": "dungeon"}), "")
         self.assertEqual(oc.space_error({"size": 2.0}), "Unknown field 'size'")
         self.assertEqual(oc.space_error({"model": "res://x.glb"}), "Invalid value for 'model': res://x.glb is not the res:// path of an existing .glb or shell plan")
+
+
+class HillCourse(unittest.TestCase):
+    COURSE: ClassVar = {"points": [[0.0, 0.0], [0.5, 1.0], [0.0, 2.0]], "width": 3.2, "stairs": [0.0]}
+
+    def test_a_course_up_a_hill_names_its_points_width_and_stairs(self):
+        for said in (self.COURSE, dict(self.COURSE, stairs=[]), {"points": self.COURSE["points"], "width": 2.0}, dict(self.COURSE, stairs=[0, 1])):
+            self.assertTrue(oc.valid_path_course({"up": said, "east": "straight"}), said)
+
+    def test_a_course_no_lane_can_follow_is_refused(self):
+        for change in ({"points": [[0.0, 0.0]]}, {"points": [[0.0, 0.0], [0.0, float("nan")]]}, {"points": [[0.0, 0.0], [0.0, 0.0]]},
+                       {"width": 0.5}, {"width": "wide"}, {"stairs": [2]}, {"stairs": [1, 0]}, {"stairs": [0.5]}, {"stairs": [-1]},
+                       {"heights": [1.0]}):
+            with self.subTest(change=change):
+                self.assertFalse(oc.valid_path_course({"up": dict(self.COURSE, **change)}))
+        for value in ({"down": self.COURSE}, {"up": "straight"}, {"up": [[0.0, 1.0]]}, {"north": self.COURSE}, {"up": {}}):
+            with self.subTest(value=value):
+                self.assertFalse(oc.valid_path_course(value))
 
 
 class LayerRead(unittest.TestCase):

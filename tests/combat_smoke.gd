@@ -161,7 +161,6 @@ func feed_reason_checks() -> void:
 	check(CombatFeed.refusal_words("sitting") == "Get up first" and CombatFeed.refusal_words("x").is_empty(),
 		"refusal words by reason")
 
-	# A dodged bash floors the one who tried it; it must not reach the knockdown handler.
 	link.receive('MMapper.Combat.Event {"actor":"an ugly forest troll","kind":"bash","phase":"dodged",' +
 		'"target":"you","text":"You dodge a bash from an ugly forest troll who loses his balance."}')
 	link.receive('MMapper.Combat.Event {"kind":"bash","phase":"recovered","target":"you",' +
@@ -912,22 +911,22 @@ func bash_checks() -> void:
 	check(actor.target() == "idle", "and up once the hold is past and MUME still says fighting")
 	await until_idle(actor)
 
-	# The bash variants: the one who tried and missed is the one on the ground.
 	var orc: EntityView = occupants.views[10]
 	await until_idle(orc)
 	feed.receive("MMapper.Combat.Event", {"kind": "bash", "phase": "dodged", "actor": "a burly orc", "target": "you"})
-	check(orc.has_action("lunge"), "the body of `orc` has the clip lunge")
+	check(orc.has_action("lunge") and orc.has_action("stagger"), "the body of `orc` has the clips lunge and stagger")
 	check(orc.actions.acting == "lunge", "an orc whose bash misses lunges: %s" % orc.actions.acting)
-	await create_timer(CombatDirector.LUNGE_FALL_SECONDS + 0.15).timeout
-	check(orc.target() == "bashed", "and falls a moment later")
+	await create_timer(0.55).timeout
+	check(orc.actions.acting == "stagger", "and loses its balance a moment later: %s" % orc.actions.acting)
+	check(orc.target() != "bashed", "and stays on its feet: %s" % orc.target())
 	check(actor.target() == "idle", "and the player stays up")
 	await until_idle(actor)
 	feed.receive("MMapper.Combat.Event", {"kind": "bash", "phase": "dodged", "actor": "you", "target": "a burly orc"})
 	check(actor.actions.acting == "lunge", "the player whose bash misses lunges: %s" % actor.actions.acting)
-	await create_timer(CombatDirector.LUNGE_FALL_SECONDS + 0.15).timeout
-	check(actor.target() == "bashed", "the player toppling over their own missed bash falls")
-	check("Toppled" in words_of(director), "and says so: %s" % str(words_of(director)))
-	vitals.receive("Char.Vitals", {"position": "standing"})
+	await create_timer(0.55).timeout
+	check(actor.actions.acting == "stagger", "the player staggers after their own missed bash: %s" % actor.actions.acting)
+	check(actor.target() == "idle", "and neither falls nor sits: %s" % actor.target())
+	check("Off balance" in words_of(director), "and says so: %s" % str(words_of(director)))
 	await until_idle(actor)
 
 	# A flight attempt panics and a refused move balks -- never a hit clip, never the knockback

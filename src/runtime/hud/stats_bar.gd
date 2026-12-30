@@ -533,14 +533,14 @@ func describe() -> String:
 	var lines: PackedStringArray = []
 	for figure: String in FIGURES:
 		var age: float = figure_age(figure)
-		lines.append("%s: %s" % [figure_label(figure), "not said yet (stat)" if age < 0.0 else "from stat/info %s ago" % span(age)])
+		lines.append("%s: %s" % [figure_label(figure), "not said yet (stat)" if age < 0.0 else "from stat/info %s ago" % CharAffects.span(age)])
 	var said: String = effort_now()
 	lines.append("Spellcasting: %s" % (said if not said.is_empty() else "?"))
 	return "\n".join(lines)
 
 func figure_tooltip(figure: String) -> String:
 	var age: float = figure_age(figure)
-	return "%s · %s" % [str(LONG_NAMES.get(figure, figure_label(figure))), "not said yet" if age < 0.0 else "from stat, %s ago" % span(age)]
+	return "%s · %s" % [str(LONG_NAMES.get(figure, figure_label(figure))), "not said yet" if age < 0.0 else "from stat, %s ago" % CharAffects.span(age)]
 
 func effort_now() -> String:
 	return modes.word("spell-effort") if modes != null else ""
@@ -566,13 +566,6 @@ static func figure_alpha(age: float, doubtful: bool = false) -> float:
 	if age <= STALE:
 		return ALPHA_AGING
 	return ALPHA_OLD
-
-static func span(seconds: float) -> String:
-	if seconds < 60.0:
-		return "%d s" % int(seconds)
-	if seconds < 3600.0:
-		return "%d min" % int(seconds / 60.0)
-	return "%d h" % int(seconds / 3600.0)
 
 func now() -> float:
 	return Time.get_ticks_msec() / 1000.0

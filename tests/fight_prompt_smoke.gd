@@ -105,7 +105,7 @@ func gandalf_tanks() -> void:
 	check(bar.own_health.figures == "66/66" and is_equal_approx(bar.own_health.target, 1.0),
 		"your HP from CharVitals, a bar and its figures: %s" % bar.own_health.figures)
 	check(bar.own_health.segments == bar.health.segments and bar.own_health.custom_minimum_size == bar.health.custom_minimum_size
-		and not bar.own_health.plated, "your health has the opponent's slots, with no plate over them")
+		and not bar.own_health.plated and not bar.health.plated, "your health has the opponent's slots, with no plate over either")
 	check(bar.target.text == "Orc" and bar.health.word == "Hurt", "the target and MUME's word: %s %s" % [bar.target.text, bar.health.word])
 	check(bar.health.figures.is_empty(), "the opponent's health has no figures: MUME gives none")
 	check(bar.buffer.text == "→ Gandalf wounded" and not has_figure(bar.buffer.text),

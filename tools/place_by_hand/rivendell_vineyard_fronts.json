@@ -1,0 +1,19 @@
+{
+  "name": "rivendell-vineyard-fronts",
+  "who": "the user, 2026-12-30: \"I want the keys North and south in this place to be ignored. This up and down connection does not fit the terrain.\" and \"Keep the lower one. Just override the information about the exit S there, leading into the legendhome.\"",
+  "rooms": [
+    {
+      "room": "map:101335",
+      "frame": "space:rivendell-2",
+      "drop": {"wall_kits_by_side": {"south": "rivendell_wall"}},
+      "evidence": "MAPEDIT.1799, MAPEDIT.1800: the wall strip on the south side goes with the gate of the legend home, which is no longer drawn from outside. Undo: state wall_kits_by_side south rivendell_wall on 101335 again"
+    }
+  ],
+  "spaces": {
+    "space:crazy-wizard-s-hut": {
+      "front": "mume:11512999 south",
+      "portals": {"mume:11512999 south": {"look": "unseen"}},
+      "evidence": "MAPEDIT.1799, MAPEDIT.1800: the way south from 101335 keeps its command, door and inside, and nothing of the home is drawn from outside. Undo: state the portal's look door again"
+    }
+  }
+}

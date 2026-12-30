@@ -10,6 +10,7 @@ var play_zone: Dictionary = {}
 var people_floor: Dictionary = {}
 var edge_layer: EdgeLayer = null
 var drawn_view_of: Callable
+var placed_in: StringName = MapLayout.WORLD
 var queue_prop: Callable
 var model_walled: Callable
 var course_stones: Callable
@@ -866,7 +867,7 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != facing or not window.has("at") or not window.has("width"):
 			continue
 		var far: String = str(face.get("far", ""))
-		if not TypedRead.flag(face, "exit") \
+		if not TypedRead.flag(face, "exit") or WayRecords.unseen(face) \
 				or not (WayRecords.shuts(row) or leads_elsewhere(layout, owner, facing, far) or passes_under(layout, owner, facing, far)) or HouseDoor.kept_from(catalogue, row, owner):
 			continue
 		var centre: float = opening_centre(layout, pieces, ways, id, owner, side, window)
@@ -918,7 +919,7 @@ static func shell_depth(catalogue: MapCatalogue, id: String, side: int) -> float
 	var rows: Dictionary = WayRecords.sides(catalogue)
 	for pair: Variant in WayRecords.sides_of(catalogue, id):
 		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str((pair as Array)[0])), "faces"), str((pair as Array)[1]))
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) == side:
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) == side and not WayRecords.unseen(face):
 			deepest = maxf(deepest, TypedRead.num(TypedRead.dict(face, "window"), "depth"))
 	return deepest
 
@@ -934,7 +935,7 @@ static func shell_blind(catalogue: MapCatalogue, id: String, side: int) -> Array
 		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str((pair as Array)[0])), "faces"), str((pair as Array)[1]))
 		var window: Dictionary = TypedRead.dict(face, "window")
 		var far: String = str(face.get("far", ""))
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") \
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") or WayRecords.unseen(face) \
 				or not window.has("at") or not window.has("width") or not layout.room_table.has(far) or not shell_ends_open(catalogue, id, side, far):
 			continue
 		var opening := Vector3(opening_centre(layout, pieces, ways, id, id, side, window), float(window["width"]) * 0.5 + SHELL_MOUTH, float(window.get("height", 0.0)) + SHELL_MOUTH)

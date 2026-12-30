@@ -385,6 +385,16 @@ func spell_words() -> void:
 	put(root, "config/include/mine.txt", before)
 	check(RulesMigration.migrate_spell_words(root).is_empty() and read(root, "config/include/mine.txt") == before, "it runs once")
 
+func room_menu_word() -> void:
+	var root: String = ROOT.path_join("room-menu")
+	var before: String = "#bind F4=#menu\n#alias rm=#menu\n#alias menus=say #menus\n"
+	put(root, "config/include/mine.txt", before)
+	var said: PackedStringArray = RulesMigration.run(root)
+	check(said.size() >= 1 and read(root, "config/include/mine.txt") == "#bind F4=#roommenu\n#alias rm=#roommenu\n#alias menus=say #menus\n",
+		"a saved key and alias keep the room menu under its new name: %s %s" % [said, read(root, "config/include/mine.txt")])
+	check(read(root, "config/include/mine.txt.bak") == before, "the file before #roommenu is kept")
+	check(RulesMigration.migrate_room_menu(root).is_empty(), "the room menu pass runs once")
+
 func new_character() -> void:
 	var root: String = ROOT.path_join("new")
 	DirAccess.make_dir_recursive_absolute(root)
@@ -522,6 +532,7 @@ func run() -> void:
 	mirror()
 	move()
 	spell_words()
+	room_menu_word()
 	new_character()
 	template_shape()
 	shipped_files()

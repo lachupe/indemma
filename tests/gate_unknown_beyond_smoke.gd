@@ -29,6 +29,7 @@ func run() -> void:
 	await inner_doors_seen_from_beyond()
 	await house_doors_seen_from_the_street()
 	await secret_ways_unfound()
+	await doors_between_unlike_rooms()
 	if not failed:
 		print("PASS: a way hangs one set of leaves, from its hinge where that stands and else from the known face, and an unfound secret hangs none")
 	end_test(1 if failed else 0)
@@ -105,8 +106,10 @@ func gate_round(gate: Dictionary, face: Dictionary) -> void:
 	await swung()
 	var open_far := centres(key)
 	check(all_open(key) and not same_places(shut_far, open_far), said + " swings open")
+	await whole_map_switched(key, said + ", the far room unknown")
 	await learn_watching(key, beyond, true, said + ", learnt while open")
 	check(all_open(key), said + ": the leaves handed over stand open")
+	await whole_map_switched(key, said + ", both rooms known")
 	check(same_places(centres(key), open_far), "%s: open, the hinge's leaves stand where the far face's stood: %s / %s" % [said, centres(key), open_far])
 	set_door(face, false)
 	await swung()
@@ -116,6 +119,12 @@ func gate_round(gate: Dictionary, face: Dictionary) -> void:
 	await stand_knowing(room)
 	one_set(key, leaves, said + ", the far room hidden again")
 	check(all_open(key), said + ": hidden again, still open")
+	window.set_details_shown(false)
+	await stand_knowing(room)
+	check(standing(key).is_empty(), said + ": built again in the whole-map view, no leaf shows")
+	window.set_details_shown(true)
+	await swung()
+	one_set(key, leaves, said + ", shown after being built unseen")
 	await stand_knowing(far_from(room))
 	check(window.view_of(room) == null and standing(key).is_empty(), said + ": unloaded, nothing of it stands")
 	await stand_knowing(room)
@@ -133,6 +142,25 @@ func gate_round(gate: Dictionary, face: Dictionary) -> void:
 	set_door(face, false)
 	await swung()
 	check(same_places(centres(key), shut_far), said + ": loaded again and shut, in its old place")
+
+func whole_map_switched(key: String, said: String) -> void:
+	var before := builds(key)
+	window.set_details_shown(false)
+	await swung()
+	check_eq(builds(key), before, said + ": the whole-map view builds no leaf that is not shown")
+	window.set_details_shown(true)
+	await swung()
+	check_eq(builds(key), before, said + ": back from it, the leaves stand as built")
+	one_set(key, 0, said + ", back from the whole-map view")
+
+func builds(key: String) -> Array[String]:
+	var out: Array[String] = []
+	for node: Node in get_nodes_in_group(WayObject.GROUP):
+		var way := node as WayObject
+		if way != null and way.row.get("key") == key and not way.is_queued_for_deletion():
+			out.append("%s %d %d %s" % [way.name, way.get_instance_id(), way.made, way.standing_in])
+	out.sort()
+	return out
 
 func house_doors_seen_from_the_street() -> void:
 	var houses := BuildingIndex.resolved(app.catalogue, "houses")
@@ -175,6 +203,58 @@ func secret_ways_unfound() -> void:
 		if seen >= 3:
 			break
 	check(seen >= 1, "an unfound secret way was looked at")
+
+func doors_between_unlike_rooms() -> void:
+	var layout := app.catalogue.layout
+	await unlike_pair("of another size", func(_key: String, house: String, near: String) -> bool:
+		return absf(MapLayout.room_scale(layout, house) / MapLayout.room_scale(layout, near) - 1.0) > 0.25)
+	await unlike_pair("on another floor", func(_key: String, house: String, near: String) -> bool:
+		return not (layout.ground.surfaced(house) and layout.ground.surfaced(near)) \
+			and absf(RectIndex.room_transform(layout, house).origin.y - RectIndex.room_transform(layout, near).origin.y) > 1.0)
+	await unlike_pair("on another floor of the same space", func(_key: String, house: String, near: String) -> bool:
+		var frame := layout.frame_of(house)
+		return frame != MapLayout.WORLD and layout.frame_of(near) == frame \
+			and absf(layout.ground.room_floor(house) - layout.ground.room_floor(near)) > 0.25)
+	await unlike_pair("beyond a gate with leaves of its own", func(key: String, _house: String, _near: String) -> bool:
+		return not TypedRead.dict(HouseKitCrown.gate_model(key), "leaves").is_empty())
+	await unlike_pair("beyond the gate of a city", func(key: String, _house: String, _near: String) -> bool:
+		return not MallornFrames.gate_of(key).is_empty())
+
+func unlike_pair(how: String, unlike: Callable) -> void:
+	var seen := false
+	for row: Dictionary in leaf_rows(false):
+		var face := other_face(row)
+		var house := hinge_room(row)
+		var near := TypedRead.text(face, "room")
+		if face.is_empty() or not TypedRead.dict(TypedRead.dict(row, "leaf"), "hung").is_empty() or not unlike.call(TypedRead.text(row, "key"), house, near):
+			continue
+		var key := TypedRead.text(row, "key")
+		var said := "%s from %s, the far room %s" % [key, near, how]
+		await stand_knowing(near)
+		if app.catalogue.drawn(house) or standing(key).size() != 1:
+			continue
+		seen = true
+		var stood := bounds(key)
+		await learn_watching(key, house, false, said)
+		await stand_knowing(house)
+		var ways := standing(key)
+		check(ways.size() == 1 and ways[0].face == WayObject.hinge_of(row), said + ": the hinge face hangs it from its own room")
+		var hung := bounds(key)
+		check(stood.size.distance_to(hung.size) < POSE, "%s: the leaf has the hinge's size: %s / %s" % [said, stood.size, hung.size])
+		check(absf(stood.position.y - hung.position.y) < POSE, "%s: the leaf has the hinge's foot: %.2f / %.2f" % [said, stood.position.y, hung.position.y])
+		check(stood.get_center().distance_to(hung.get_center()) < POSE, "%s: the leaf has the hinge's place: %s / %s" % [said, stood.get_center(), hung.get_center()])
+		break
+	check(seen, "a door to a room %s is seen from the known side" % how)
+
+func bounds(key: String) -> AABB:
+	var out := AABB()
+	var begun := false
+	for way: WayObject in standing(key):
+		for leaf: MeshInstance3D in shown_leaves(way):
+			var box := leaf.global_transform * leaf.get_aabb()
+			out = out.merge(box) if begun else box
+			begun = true
+	return out
 
 func stand_knowing(room: String) -> void:
 	var policy := DiscoveryPolicy.of(app.catalogue)

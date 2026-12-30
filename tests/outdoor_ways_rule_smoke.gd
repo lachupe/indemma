@@ -68,6 +68,23 @@ func run() -> void:
 	catalogue.index_room(room("21", "TUNNEL", [-100, 0, 0], {}))
 	catalogue.index_room(room("51", "CAVERN", [-260, 0, 0], {"east": "52"}))
 	catalogue.index_room(room("52", "FIELD", [-259, 0, 0], {"west": "51"}))
+	catalogue.index_room(room("53", "CAVERN", [-279, 0, 0], {"west": "55", "east": "54"}))
+	catalogue.index_room(room("54", "FIELD", [-278, 0, 0], {"west": "53"}))
+	catalogue.index_room(room("55", "CAVERN", [-280, 0, 0], {"east": "53"}))
+	catalogue.index_room(room("56", "CAVERN", [-299, 0, 0], {"west": "58", "east": "57"}))
+	catalogue.index_room(room("57", "UNDERWATER", [-298, 0, 0], {"west": "56"}))
+	catalogue.index_room(room("58", "CAVERN", [-300, 0, 0], {"east": "56"}))
+	catalogue.index_room(room("59", "CAVERN", [-320, 0, 0], {"east": "60"}, "east"))
+	catalogue.index_room(room("60", "CAVERN", [-319, 0, 0], {"west": "59", "east": "61"}, "west"))
+	catalogue.index_room(room("61", "FIELD", [-318, 0, 0], {"west": "60"}))
+	catalogue.index_room(room("62", "CAVERN", [-340, 0, 0], {"east": "63"}))
+	catalogue.index_room(room("63", "CAVERN", [-339, 0, 0], {"west": "62", "north": "65"}, "north"))
+	catalogue.index_room(room("65", "FIELD", [-339, 1, 0], {"south": "63"}, "south"))
+	catalogue.index_room(room("66", "CAVERN", [-360, 0, 0], {"east": "67"}))
+	catalogue.index_room(room("67", "CAVERN", [-359, 0, 0], {"west": "66"}))
+	catalogue.index_room(room("69", "FIELD", [-359, 1, 0], {}))
+	catalogue.room_table.set_exit("67", "north", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["69"]})
+	catalogue.room_table.set_exit("69", "south", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": ["67"]})
 	var overlay := MapOverlay.new()
 	bake_made_up(catalogue, overlay)
 	var spaces: Dictionary = {}
@@ -77,6 +94,10 @@ func run() -> void:
 	spaces["space:28"] = {"rooms": ["28", "29"], "front": "30 west", "origin": "hand", "display": "instance"}
 	spaces["space:44"] = {"rooms": ["44", "45", "47"], "front": "46 west", "origin": "hand", "display": "instance"}
 	spaces["space:51"] = {"rooms": ["51"], "front": "52 west", "origin": "hand", "display": "instance"}
+	spaces["space:53"] = {"rooms": ["53", "55"], "front": "54 west", "origin": "hand", "display": "instance"}
+	spaces["space:56"] = {"rooms": ["56", "58"], "front": "57 west", "origin": "hand", "display": "instance"}
+	spaces["space:62"] = {"rooms": ["62", "63"], "front": "65 south", "origin": "hand", "display": "instance"}
+	spaces["space:66"] = {"rooms": ["66", "67"], "front": "69 south", "origin": "hand", "display": "instance"}
 	spaces["space:33"] = {"rooms": ["33"], "front": "34 west", "origin": "hand", "display": "instance", "below": "shown"}
 	LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
 	check(catalogue.layout.frame_of("2") != catalogue.layout.frame_of("1") and catalogue.layout.frame_of("11") == catalogue.layout.frame_of("12"),
@@ -191,7 +212,7 @@ func run() -> void:
 	check(lighting.over_void and shows_sky(lighting), "far down the same storey, where the shaft is out of sight, the way out shows the sky")
 
 	var doors: Dictionary[String, bool] = {"open": false}
-	lighting.door_open = func(_id: String, _direction: String) -> bool: return doors["open"]
+	lighting.door_open = func(id: String, _direction: String) -> bool: return doors["open"] and id == lighting.room
 	lighting.enter(catalogue, overlay, "3", true)
 	var deep_sky: Color = lighting.current["background"]
 	lighting.enter(catalogue, overlay, "5", true)
@@ -211,6 +232,8 @@ func run() -> void:
 	check(shows_sky(lighting) and is_zero_approx(lighting.mouth) and lighting.sun.light_energy > 0.0,
 		"and open, the sky and the sun outside, though the room has no mouth")
 	doors["open"] = false
+
+	check_behind_a_mouth(lighting, catalogue, overlay, doors)
 
 	check_from_above(lighting, catalogue, overlay)
 
@@ -274,7 +297,7 @@ func check_from_above(lighting: MapLighting, catalogue: MapCatalogue, overlay: M
 	lighting.apply()
 	var walled: Dictionary = lighting.current.duplicate()
 	var walled_fog: float = lighting.environment.fog_sky_affect
-	for id: String in ["2", "51"]:
+	for id: String in ["2", "51", "55"]:
 		lighting.enter(catalogue, overlay, id, true)
 		lighting.apply()
 		for key: String in ["background", "zenith", "horizon", "fog_color", "mist"]:
@@ -286,6 +309,76 @@ func check_from_above(lighting: MapLighting, catalogue: MapCatalogue, overlay: M
 	check(lighting.current["horizon"] != walled["horizon"] and not shows_sky(lighting), "stepping into first person the sky comes in, not at once")
 	settle_light(lighting)
 	check(shows_sky(lighting), "and in first person the way out shows the sky")
+
+func check_behind_a_mouth(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay, doors: Dictionary[String, bool]) -> void:
+	lighting.enter(catalogue, overlay, "3", true)
+	var black: Color = lighting.current["background"]
+	lighting.enter(catalogue, overlay, "53", true)
+	check(shows_sky(lighting), "a mouth beside the land shows the sky")
+	var at_the_mouth: Dictionary = dome_sky(lighting)
+	check(float(at_the_mouth["presence"]) > 0.9, "and the dome stands there: %s" % [at_the_mouth["presence"]])
+	lighting.enter(catalogue, overlay, "58", true)
+	check(lighting.mouth > 0.0 and not lighting.way_out and dome_sky(lighting) != at_the_mouth
+		and not (lighting.current["background"] as Color).is_equal_approx(black),
+		"behind a mouth that shows no sky the room keeps its dim light and is not black")
+	var dim: Dictionary = room_light(lighting)
+	lighting.enter(catalogue, overlay, "55", true)
+	check(lighting.mouth > 0.0 and lighting.open_sides().is_empty(), "one room behind it has the mouth's light and no way out of its own")
+	check(dome_sky(lighting) == at_the_mouth, "through the neighbour's mouth is the sky of the mouth: %s, at the mouth %s" % [dome_sky(lighting), at_the_mouth])
+	var lit: Dictionary = room_light(lighting)
+	for key: String in dim:
+		check(lit[key] == dim[key], "and nothing else of the room changes: %s is %s, without the way out %s" % [key, lit[key], dim[key]])
+	lighting.enter(catalogue, overlay, "53")
+	lighting.advance(0.2)
+	check(dome_sky(lighting) == at_the_mouth, "walking to the mouth the sky does not dim on the way")
+	lighting.enter(catalogue, overlay, "55")
+	lighting.advance(0.2)
+	check(dome_sky(lighting) == at_the_mouth, "nor walking back")
+	lighting.enter(catalogue, overlay, "59", true)
+	check(lighting.mouth > 0.0 and float(dome_sky(lighting)["presence"]) == 0.0, "no sky shows through a shut door to the mouth")
+	doors["open"] = true
+	settle_light(lighting)
+	check(dome_sky(lighting) == at_the_mouth, "and through the open door it does")
+	doors["open"] = false
+	settle_light(lighting)
+	check(float(dome_sky(lighting)["presence"]) == 0.0, "and shut again, not")
+	doors["open"] = true
+	lighting.enter(catalogue, overlay, "62", true)
+	check(MapLighting.ways_beyond(catalogue, "62", lighting.closed_behind).size() == 1
+		and float(dome_sky(lighting)["presence"]) == 0.0,
+		"a door on the neighbour's way out is never known open from here, so no sky shows through it")
+	doors["open"] = false
+
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	policy.configure(catalogue, {}, true)
+	policy.visit("66")
+	policy.visit("67")
+	check(OutdoorWays.stands_beside(catalogue, "66", "east", "67"), "the room further on is drawn")
+	check(MapLighting.ways_beyond(catalogue, "66", lighting.closed_behind).is_empty(), "a hidden way one room further is no way out from here")
+	lighting.enter(catalogue, overlay, "66", true)
+	check(float(dome_sky(lighting)["presence"]) == 0.0, "and shows no sky")
+	policy.learn("67", "north")
+	check(MapLighting.ways_beyond(catalogue, "66", lighting.closed_behind).size() == 1, "while the same way, once found, is one")
+	policy.configure(catalogue, {}, false)
+
+func dome_sky(lighting: MapLighting) -> Dictionary:
+	var out: Dictionary = {}
+	for key: String in ["zenith_color", "horizon_color", "ground_color", "presence", "haze"]:
+		out[key] = lighting.dome.values[key]
+	return out
+
+func room_light(lighting: MapLighting) -> Dictionary:
+	var out: Dictionary = {}
+	for key: String in ["exposure", "tint", "mist", "ambient", "ambient_color", "fog", "fog_color", "background", "zenith", "horizon"]:
+		out[key] = lighting.current[key]
+	lighting.flash = 1.0
+	lighting.apply()
+	out["flash on the sun"] = lighting.sun.light_energy
+	out["flash on the fill"] = lighting.environment.ambient_light_energy
+	out["flash behind"] = lighting.environment.background_color
+	lighting.flash = 0.0
+	lighting.apply()
+	return out
 
 func stands_recess(catalogue: MapCatalogue, id: String, word: String) -> bool:
 	var view := MapRoomView.new()

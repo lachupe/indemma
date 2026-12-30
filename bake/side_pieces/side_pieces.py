@@ -1037,6 +1037,8 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     side_hand.check_housed_ways(housed, by_key, face_key)
     for key, rec in list(sides.items()):
         e = by_key.get(key)
+        if rec.get("reason") == edge_way.UNSEEN_LOOK:
+            held[key] = edge_way.UNSEEN_LOOK; counts["unseen_way_faces"] += 1; continue
         if housed and e and not rec.get("same_as") and (faces := side_key.sides_of(key)) and all(f in housed for f in faces):
             held[key] = HOUSE_HELD; counts["house_sides_held"] += 1; continue
         if key in city and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)):
@@ -2103,7 +2105,7 @@ def gap_covers(faces, answers, gaps):
     for f, face in faces.items():
         info = gaps.get("%s:%s|" % (face.get("room", ""), face.get("dir", "")))
         own = answers[f].get("cover") or {}
-        if not info or (answers[f]["wall"] != "none" and own.get("of") != "course"):
+        if face.get("unseen") or not info or (answers[f]["wall"] != "none" and own.get("of") != "course"):
             continue
         if concealing(faces) and abs(info["off_middle"]) > 0.05:
             unfit.append("%s:%s: the ring's gap is %.2f off the way's window" % (face.get("room"), face.get("dir"), info["off_middle"]))
@@ -2406,7 +2408,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             continue
         own_gates = {f: course_face.get("%s:%s|" % (face.get("room", ""), face.get("dir", ""))) or course_face.get(key) for f, face in faces.items()}
         gate = next((info for info in own_gates.values() if info), None)
-        gates = {f: info or gate for f, info in own_gates.items() if not faces[f].get("leafless")} if gate else {}
+        seen = {f: face for f, face in faces.items() if not face.get("unseen")}
+        gates = {f: info or gate for f, info in own_gates.items() if not faces[f].get("leafless") and f in seen} if gate else {}
         ways_through = {info["gate"] for info in gates.values()} - {""}
         frame_ways.update(dict.fromkeys(ways_through, key))
         concealed = concealing(faces)
@@ -2424,11 +2427,14 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             for f in faces:
                 if walls[f] == "none" and not faces[f].get("leafless"):
                     walls[f], fams[f], own[f] = walls[first], fams[first], own[first]
+        for f in faces.keys() - seen.keys():
+            walls[f], fams[f], own[f] = "none", "", None
         hinge = None
         if leaf_row(row):
             word = ((edges_by_key.get(key) or {}).get("door") or {}).get("face")
             holder = gate_tower.held_by(edges_by_key.get(key)) if key in tower_gate else ""
-            hinge = next((f for f, face in faces.items() if holder and str(face.get("room", "")) == holder), None) or stretches.seat(walls, word, leaf_owner(faces, walls, miniature_rooms or {}))
+            drawn = {f: walls[f] for f in seen}
+            hinge = next((f for f, face in seen.items() if holder and str(face.get("room", "")) == holder), None) or stretches.seat(drawn, word, leaf_owner(seen, drawn, miniature_rooms or {}))
             if walls[hinge] == "none":
                 unseated.append((key, hinge))
                 rec = recs.get(own[hinge] or "") or {}
@@ -2436,7 +2442,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
                     unlaid.append((own[hinge], "seat unlaid"))
         flanked, framed, lower, laid_at = {}, False, {}, {}
         if leaf_row(row) and key not in tower_gate:
-            for f, face in faces.items():
+            for f, face in seen.items():
                 fk = "%s:%s|" % (face.get("room", ""), face.get("dir", ""))
                 keys = [key, fk] if not key.endswith("|") else [key]
                 flanks, own_frame, tallest = flanks_of(keys, [over[k] for k in keys if over.get(k) and over[k] != k], recs, home)
@@ -2460,7 +2466,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         spans = {f: covered_span(row, faces[f], own[f] or key, pieces, recs, home) for f in faces}
         kit_stands = any(p.role in stretches.KIT_ROLES for p in pieces.get(key, ()))
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": stands[f]["depth"], **({"near": stands[f]["near"]} if "near" in stands[f] else {}),
-                                      "cover": cover_of(faces[f], f, walls[f], fams[f], ring_recs.get(own[f] or "") or recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
+                                      "cover": None if f not in seen else cover_of(faces[f], f, walls[f], fams[f], ring_recs.get(own[f] or "") or recs.get(own[f] or "") or {}, shell_rooms, own[f] or "",
                                                         max(flanked[f]) if flanked.get(f) else None, stands[f]["reach"], lower.get(f), spans.get(f), face_leaf(row, f, hinge))} for f in faces},
                         "hinge": hinge, "shell": take(key, kit_stands, key in entrances) == TAKEN_SHELL}
         if ring_faces:
@@ -2472,8 +2478,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             answers[key]["frame"] = {"kind": "none", "file": "", "piece": ""}
         ring_covers(faces, answers[key]["faces"], gates, own_bays(key, faces, pieces, recs, home, entrances) if gates else {})
         result.setdefault("unfit_covers", []).extend(gap_covers(faces, answers[key]["faces"], gaps))
-        hung_on = ring_course.hung_faces(row, {f: bool(info["row"].get("hung")) for f, info in own_gates.items() if info})
-        hung = ring_gate(faces, {f: gates[f] for f in hung_on}) if hung_on else None
+        hung_on = ring_course.hung_faces(row, {f: bool(info["row"].get("hung")) for f, info in own_gates.items() if info and f in seen})
+        hung = ring_gate(faces, {f: gates[f] for f in hung_on if f in gates}) if hung_on else None
         if hung:
             answers[key]["hung"] = hung
         if gates:

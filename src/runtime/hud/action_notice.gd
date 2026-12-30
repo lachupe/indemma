@@ -42,6 +42,7 @@ const BLOCKED_ALPHA: float = 0.45
 const USELESS_ALPHA: float = 0.72
 const FLASH_SECONDS: float = 0.35
 const FLASH_TINT := Color(1.0, 0.55, 0.4, 0.55)
+const LIT_SECONDS: float = 0.9
 
 var hud: Hud
 var model: ActionModel
@@ -164,11 +165,9 @@ static func alpha_of(answer: Dictionary) -> float:
 			return USELESS_ALPHA
 	return 1.0
 
-## The button whose press was stopped flashes: its own drawing goes warm and thin, and comes back. `modulate`,
-## which says how dimmed it is, is left alone.
-static func flash(control: Control) -> void:
+static func flash(control: Control, tint: Color = FLASH_TINT, seconds: float = FLASH_SECONDS) -> void:
 	if control == null or not control.is_inside_tree():
 		return
-	control.self_modulate = FLASH_TINT
+	control.self_modulate = tint
 	control.set_meta(&"action_flash", Time.get_ticks_msec())
-	control.create_tween().tween_property(control, "self_modulate", HudStyle.fade(1.0), FLASH_SECONDS)
+	control.create_tween().tween_property(control, "self_modulate", HudStyle.fade(1.0), seconds)

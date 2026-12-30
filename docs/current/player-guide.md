@@ -90,7 +90,7 @@ a moment. Escape frees it until you press Escape again. A crosshair marks the mi
 
 **Drag with the left mouse button** to pan the main view. Middle drag and Shift + left drag also pan.
 Choose **Reset view** on the quick-action bar to follow your character again. You can also use the minimap’s
-View menu or type `#view reset`. A right click away from figures opens the room menu, right drag orbits and the wheel zooms.
+View menu or type `#view reset`. A right click targets the thing under the pointer (on bare ground it does nothing), right drag orbits and the wheel zooms.
 In high view the wheel sets two heights. Turned while you walk or run without pausing, it sets how far out the camera is on the move, for the
 rest of the session. Turned while you stand, it sets the zoom at rest. Reset view puts both back.
 
@@ -179,6 +179,7 @@ shows its hover card.
 
 Loot on the ground shows as small pictures: a left click lists everything lying here with Grab all, a right click
 gets that thing. Double click a thing in the room to take it.
+On the Ground tab of Equipment & inventory a click and a double click on a row do the same as on the thing in the room.
 
 ## Inventory and the character
 
