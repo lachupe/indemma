@@ -58,3 +58,7 @@ The user, 2026-12-30, on the silhouettes and labels part: "Let fable review it. 
 ## Note 2026-12-30
 
 Fable review of f2ccf3f8c2 (2026-12-30): HOLD for missing proof, no logic defect found. Asked for: more test cases, warm-up proof, repaint only on real changes, measurements with Alt held. Full text: storage/tmp/hardening/review-909-fable.md.
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "The highlight should appear after a brief delay, i guess. Like 300ms or 400ms". Set to 300 ms after Alt goes down, so Alt+W and the like do not flash; hover stays instant.
