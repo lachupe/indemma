@@ -693,7 +693,26 @@ func arrival_side(from: String, to: String) -> String:
 	return str(RectIndex.crossing(ports.map.catalogue().layout, from, to).get("arrive", ""))
 
 func player_spot(id: String, came_from: String) -> Vector3:
-	return on_drawn_ground(cleared_spot(id, came_from, spot_in_room(id, came_from)), id)
+	return on_drawn_ground(cleared_spot(id, came_from, off_ways(id, spot_in_room(id, came_from))), id)
+
+func off_ways(id: String, point: Vector3) -> Vector3:
+	var window: MapWindow = ports.map.window()
+	if ports.map.catalogue() == null or window == null:
+		return point
+	var places: Dictionary = window.places(id)
+	var local: Vector3 = window.placement(id).affine_inverse() * point
+	if not RoomSpots.in_way_well(local, places):
+		return point
+	var moved: Vector3 = window.in_room(id, RoomArea.walked_in(ports.map.catalogue().layout, places, id, local, on_play_zone(id)))
+	moved.y = point.y
+	return moved
+
+func on_play_zone(id: String) -> Callable:
+	var outline: PackedVector2Array = PlayZone.outline_of(PlayZone.of(ports.map.catalogue(), id))
+	if outline.is_empty():
+		return Callable()
+	var area: ActiveArea = ActiveArea.zoned(outline, Vector3.ZERO, 1.0, [])
+	return func(at: Vector2) -> bool: return area.holds(Vector3(at.x, 0.0, -at.y), RoomOccupantsFloor.FEET_RADIUS * FigureFloor.HALF_SHARE)
 
 func cleared_spot(id: String, came_from: String, point: Vector3) -> Vector3:
 	var view: MapRoomView = ports.map.window().view_of(id) if ports.map.window() != null else null
@@ -709,6 +728,13 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 	if roof != null:
 		var centre := ports.map.window().center(room)
 		point.y = centre.y + roof.height(point - centre)
+		return point
+	var cave: CaveRoomField = CaveRoomField.of(view)
+	if cave != null and not cave.open_floors().is_empty() and not view.ground_facts.has_relief():
+		var local: Vector3 = view.to_local(point)
+		var opened: float = cave.opened_at(local.x, local.z)
+		var level: float = view.global_transform.origin.y
+		point.y = maxf(point.y, level) if is_nan(opened) else level + opened
 		return point
 	if view != null and view.ground_facts.has_relief():
 		point.y = view.global_transform.origin.y + DrawnGround.in_room(view, view.to_local(point))

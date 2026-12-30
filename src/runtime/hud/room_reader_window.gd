@@ -226,13 +226,16 @@ func show_document(doc: Dictionary) -> void:
 	_select_doc(doc)
 
 func close() -> void:
-	if state != null:
-		state.dismiss_request(TextReaderState.SCOPE_ROOM)
 	pane.stop_auto_load()
+	if state != null:
+		if visible and state.pager_active and state.pager_scope == TextReaderState.SCOPE_ROOM:
+			command_requested.emit("q")
+		state.dismiss_request(TextReaderState.SCOPE_ROOM)
 	visible = false
 	closed.emit()
 
 func forget() -> void:
+	visible = false
 	close()
 	pane.forget()
 	_reset_board()

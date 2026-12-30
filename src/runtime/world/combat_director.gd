@@ -19,7 +19,7 @@ extends Node3D
 # events come from the text, through MMapper.
 #
 # MUME's basic states are shown on the figures as EntityView's poses: sleeping lying down, resting
-# reclined apart from sitting, stunned, incapacitated and mortally wounded down on the ground (not a
+# sitting on the ground, stunned, incapacitated and mortally wounded down on the ground (not a
 # stagger), bashed knocked over and held on the ground until MUME gets the figure up, riding in the
 # saddle, casting held until the spell goes off, is broken or refused, and running away sprinting.
 # The player's own come from Char.Vitals -- its position and, where MUME sends them, its bashed,
@@ -212,6 +212,7 @@ var _released: Dictionary = {}
 var landings := SpellLandings.new()
 ## MUME's word for the player's position as last applied to their figure: see on_vitals().
 var _actor_position: String = ""
+var _faced_opponent: int = -1
 ## When the text last knocked the player's figure down, in seconds on the ticks clock, or -1.
 var _knocked_at: float = -1.0
 ## Char.Vitals' yes-or-no flags as last seen (CharVitals.flag): 1, 0, or -1 for not said.
@@ -342,7 +343,7 @@ func on_picked(old: int, id: int) -> void:
 	_pairs_stale = true
 	if occupants != null:
 		RoomOccupantsDrawn.settle(occupants)
-	var fresh: EntityView = occupants.view_of(id) if occupants != null else null
+	var fresh: EntityView = living_view(id)
 	if fresh != null:
 		fresh.marks.set_targeted(true)
 
@@ -350,25 +351,30 @@ func on_shown(old: int, id: int) -> void:
 	var was: EntityView = occupants.view_of(old) if occupants != null else null
 	if was != null:
 		was.marks.set_chosen(false)
-	var fresh: EntityView = occupants.view_of(id) if occupants != null else null
+	var fresh: EntityView = living_view(id)
 	if fresh != null:
 		fresh.marks.set_chosen(true)
+
+func living_view(id: int) -> EntityView:
+	return occupants.view_of(id) if occupants != null and not occupants.is_dead(id) else null
 
 func on_figure_drawn(id: int) -> void:
 	_pairs_stale = true
 	_plates.erase(id)
 	_plates_stale = true
-	if id == targets.selected:
-		occupants.views[id].marks.set_targeted(true)
-	if id == targets.shown:
-		occupants.views[id].marks.set_chosen(true)
+	if id == targets.selected and living_view(id) != null:
+		living_view(id).marks.set_targeted(true)
+	if id == targets.shown and living_view(id) != null:
+		living_view(id).marks.set_chosen(true)
+	face_engaged()
 
 func on_room_reset() -> void:
 	_pairs_stale = true
 	_plates.clear()
 	_plates_stale = true
+	_faced_opponent = -1
 	if targets.selected >= 0 and chars.occupants.has(targets.selected):
-		var view: EntityView = occupants.view_of(targets.selected) if occupants != null else null
+		var view: EntityView = living_view(targets.selected)
 		if view != null:
 			view.marks.set_targeted(true)
 	elif targets.selected >= 0:
@@ -387,6 +393,20 @@ func pick_opponent() -> void:
 		var id: int = targets.opponent_id()
 		if id >= 0:
 			targets.select(id, false)
+	face_engaged()
+
+func face_engaged() -> void:
+	if vitals == null or not vitals.engaged():
+		_faced_opponent = -1
+		return
+	var id: int = targets.opponent_id()
+	if id < 0 or id == _faced_opponent:
+		return
+	var foe: EntityView = occupants.view_of(id) if occupants != null else null
+	if foe == null or actor == null or not actor.is_inside_tree() or not foe.is_inside_tree():
+		return
+	_faced_opponent = id
+	CombatBlows.face_off(self, actor, foe, true)
 
 # -- The group in the fight (moved) ----------
 

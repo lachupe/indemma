@@ -31,7 +31,7 @@ class Tail:
 		if window.layout_pending or window.catalogue == null or window.stepped_now():
 			return
 		var started: int = Time.get_ticks_usec()
-		var left: int = window.budget.take(&"fill.ahead")
+		var left: int = window.budget.take(&"fill.ahead", MapWindow.PRIORITY_PREFETCH if window.budget.pacing.quiet() and ladder.background_waiting() else -1)
 		if left <= 0:
 			return
 		window.budget.open(&"fill.ahead")
@@ -42,6 +42,7 @@ var window: MapWindow
 var resting_pool: RestingPool
 var reach_preload: ReachPreload
 var local_spaces: LocalSpaces
+var wall_fade: WallFade
 var _building: Dictionary[String, Piecework] = {}
 var _ahead: Array[Piecework] = []
 var _props: Array[int] = []
@@ -62,6 +63,7 @@ func unlink() -> void:
 	resting_pool = null
 	reach_preload = null
 	local_spaces = null
+	wall_fade = null
 
 func rung_of(id: String) -> int:
 	var view: MapRoomView = window.views.get(id)
@@ -83,6 +85,12 @@ func window_whole() -> bool:
 		if view != null and window.views.get(view.id) == view:
 			return false
 	return true
+
+func rooms_building() -> int:
+	return _building.size()
+
+func background_waiting() -> bool:
+	return not _ahead.is_empty() or props_waiting() > 0
 
 func shells_waiting() -> int:
 	return _building.size() + _ahead.size()
@@ -139,6 +147,7 @@ func _replace_prop(nearest: MapRoomView) -> bool:
 	FrameBudget.begin(&"room.replace", nearest.id)
 	if draw.call(nearest):
 		props_replaced += 1
+		wall_fade.props_replaced(nearest)
 	FrameBudget.end(&"room.replace")
 	_note_piece(nearest.id, RoomRung.PROPS, started)
 	return true
@@ -207,6 +216,9 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 	for stage: StringName in PROP_STAGES:
 		window.props_piece(job.view, stage)
 	window.set_rung(job.view, RoomRung.PROPS)
+	var key: int = job.view.get_instance_id()
+	_props.erase(key)
+	_props_step.erase(key)
 	return job.view
 
 func build_planned(id: String, frame: StringName) -> MapRoomView:

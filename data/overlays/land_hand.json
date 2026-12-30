@@ -1159,6 +1159,13 @@
 			"author": "the user",
 			"made": "2026-12-27",
 			"request": "MAPEDIT.941"
+		},
+		{
+			"id": "LF.2",
+			"room": "21915",
+			"reason": "The woodland shrine: a ring of white paving with a rail stands round the altar; the tilted ground rose through half the floor and the rail on its north-west side. Its own words pave the circle, so its floor is level. Undo: drop this row",
+			"author": "Claude Code",
+			"made": "2026-12-29"
 		}
 	],
 	"not_hill": [
@@ -1234,6 +1241,12 @@
 			"made": "2026-12-23",
 			"request": "FIX.1385"
 		}
+	],
+	"bed_half": [
+		{"room": "6969", "half": 3.5, "reason": "MAPEDIT.1619 (the user, 2026-12-29, at High Moors 7487: \"the bridge still does not touche the other side of the valley\", \"the building also is hanging in the air. the river and the bottom are far below\", \"the valley needs to be adjusted. river narrowed, raised a bit more, make it look the same as the new inner one\"): the Bruinen's bed under Rivendell is a ravine's 7 units, not the gorge's 10, so the bridge lands on both banks as the inner valley's does. Undo: delete this row and bake again.", "author": "the user", "made": "2026-12-29", "request": "MAPEDIT.1619"},
+		{"room": "6945", "half": 3.5, "reason": "MAPEDIT.1619 (the user, 2026-12-29, at High Moors 7487: \"the bridge still does not touche the other side of the valley\", \"the building also is hanging in the air. the river and the bottom are far below\", \"the valley needs to be adjusted. river narrowed, raised a bit more, make it look the same as the new inner one\"): the Bruinen's bed under Rivendell is a ravine's 7 units, not the gorge's 10, so the bridge lands on both banks as the inner valley's does. Undo: delete this row and bake again.", "author": "the user", "made": "2026-12-29", "request": "MAPEDIT.1619"},
+		{"room": "6944", "half": 3.5, "reason": "MAPEDIT.1619 (the user, 2026-12-29, at High Moors 7487: \"the bridge still does not touche the other side of the valley\", \"the building also is hanging in the air. the river and the bottom are far below\", \"the valley needs to be adjusted. river narrowed, raised a bit more, make it look the same as the new inner one\"): the Bruinen's bed under Rivendell is a ravine's 7 units, not the gorge's 10, so the bridge lands on both banks as the inner valley's does. Undo: delete this row and bake again.", "author": "the user", "made": "2026-12-29", "request": "MAPEDIT.1619"},
+		{"room": "6941", "half": 3.5, "reason": "MAPEDIT.1619 (the user, 2026-12-29, at High Moors 7487: \"the bridge still does not touche the other side of the valley\", \"the building also is hanging in the air. the river and the bottom are far below\", \"the valley needs to be adjusted. river narrowed, raised a bit more, make it look the same as the new inner one\"): the Bruinen's bed under Rivendell is a ravine's 7 units, not the gorge's 10, so the bridge lands on both banks as the inner valley's does. Undo: delete this row and bake again.", "author": "the user", "made": "2026-12-29", "request": "MAPEDIT.1619"}
 	],
 	"walks": [
 		{

@@ -655,6 +655,60 @@ class GarrisonBodiesTest(unittest.TestCase):
             stored = json.load(handle)
         self.assertEqual(stored, json.loads(json.dumps(city_crowns.build_fornost_crowns())))
 
+    def test_upper_glass_stays_glass_without_duplicate_keys(self):
+        from tools.house_lab import city_crowns, plan
+        for path in (FORNOST_PATH, os.path.join(ROOT, "data", "house_kit", "ring_houses.json")):
+            with open(path, encoding="utf-8") as handle:
+                doc = json.load(handle)
+            entries = doc.get("crowns", doc)
+            for name, entry in entries.items():
+                keys = [p["key"] for p in entry["placements"]]
+                self.assertEqual(len(keys), len(set(keys)), f"{path}:{name}")
+                for p in entry["placements"]:
+                    if p["key"].endswith("/glass"):
+                        self.assertEqual(p["part"], "blind_glass", f"{path}:{name}:{p['key']}")
+                        self.assertEqual(p["material"], "glass", f"{path}:{name}:{p['key']}")
+        fix, _axz = city_crowns._build_fixture("glass-check", "Glass check", [(0, 0)], 2, "x", "gable", "shingle", 40, door_side="south", old=True)
+        built = plan.build(fix, 0)
+        glass = [p for p in built["placements"] if p["key"].endswith("/glass")]
+        self.assertTrue(glass)
+        for p in glass:
+            self.assertEqual(p["part"], "blind_glass")
+            self.assertEqual(p["material"], "glass")
+
+    def test_fornost_fallback_anchor_uses_component_grid(self):
+        from tools.house_lab import city_crowns
+        frooms = {"1": [100.5, -50.5, 1.0, 1.0, 0, 0.0, 0.0, "", "closed"]}
+        rooms = {"1": {"exits": {}}}
+        real_fix = city_crowns._fornost_spec("1", "k", [(0, 0)], "south")[0]
+        with (
+            mock.patch.object(city_crowns, "_collect_components", return_value=(frooms, [["1"]])),
+            mock.patch.object(city_crowns, "_split_bodies", return_value=[("house", ["1"], [])]),
+            mock.patch.object(city_crowns, "_whole_cells", return_value=None),
+            mock.patch.object(city_crowns, "_component_cells", return_value=[(0, 0)]),
+            mock.patch.object(city_crowns, "_anchor_at", wraps=city_crowns._anchor_at) as anchor_at,
+            mock.patch.object(city_crowns, "_fornost_spec", return_value=(real_fix, (8.0, 8.0), "", "")),
+            mock.patch.object(city_crowns, "higher_rooms", return_value=()),
+            mock.patch.object(city_crowns, "_extract_crown", return_value={"key": "k", "rooms": ["1"], "placements": [{"part": "wall", "ground": True, "origin": [0.0, 0.0, 0.0], "size": [1.0, 3.0, 1.0]}]}),
+            mock.patch.object(city_crowns.laid_town, "laid", return_value=(None, mock.MagicMock(catalogue=mock.MagicMock(keys={"1": "mume:1"})))),
+            mock.patch.object(city_crowns, "_load_rooms", return_value=rooms),
+            mock.patch.object(city_crowns.kit_house, "roof_over", return_value=None),
+            mock.patch.object(city_crowns.plots, "roof_mark", return_value=None),
+            mock.patch.object(city_crowns.ring_course, "read", return_value={}),
+        ):
+            city_crowns.build_fornost_crowns()
+        anchor_at.assert_called_once_with([(0, 0)], (0, 0))
+
+    def test_battlement_clamps_merlon_to_short_run(self):
+        from tools.house_lab import city_crowns
+        rows = city_crowns._battlement("south", [(0.0, 0.5)], 16.0, 12.0)
+        merlons = [p for p in rows if p["part"] == "merlon"]
+        self.assertEqual(len(merlons), 1)
+        low, high = box_of(merlons[0])
+        self.assertLessEqual(merlons[0]["size"][0], 0.5 + 1e-6)
+        self.assertGreaterEqual(low[0], -1e-6)
+        self.assertLessEqual(high[0], 0.5 + 1e-6)
+
 
 if __name__ == "__main__":
     unittest.main()

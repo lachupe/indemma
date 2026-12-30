@@ -241,13 +241,20 @@ func _init() -> void:
 
 	repaint()
 
+static func has_box_drawing(text: String) -> bool:
+	for index: int in text.length():
+		var code: int = text.unicode_at(index)
+		if code >= 0x2500 and code <= 0x257F:
+			return true
+	return false
+
 func show_document(doc: Dictionary) -> void:
 	var doc_id: String = str(doc.get("id", ""))
 	var is_new_doc: bool = doc_id != str(current_doc.get("id", ""))
 	current_doc = doc.duplicate(true)
 	doc_title.text = str(doc.get("title", "Document"))
 	_sync_doc_meta()
-	set_mono(bool(doc.get("mono", false)))
+	set_mono(bool(doc.get("mono", false)) or has_box_drawing(str(doc.get("body", ""))))
 	_render_body()
 	_rebuild_see_also(doc.get("see_also", PackedStringArray()))
 	copy_button.disabled = str(doc.get("body", "")).is_empty()
@@ -268,6 +275,7 @@ func show_empty(message: String) -> void:
 	_nav_position_hint = ""
 	doc_meta.visible = false
 	doc_meta.text = ""
+	set_mono(false)
 	_render_body()
 	body_label.custom_minimum_size.x = 0.0
 	see_also_box.visible = false
@@ -345,7 +353,9 @@ func _sync_body_width() -> void:
 	var sz: int = TEXT_SIZES[_text_size_idx]
 	var max_w: float = 0.0
 	for raw_line: String in plain_body.split("\n", false):
-		var line_w: float = ShippedFonts.BOOK.get_string_size(raw_line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, sz).x
+		var expanded: String = raw_line.replace("\t", "        ")
+		var line_w: float = maxf(ShippedFonts.BOOK.get_string_size(expanded, HORIZONTAL_ALIGNMENT_LEFT, -1.0, sz).x,
+			ShippedFonts.BOLD.get_string_size(expanded, HORIZONTAL_ALIGNMENT_LEFT, -1.0, sz).x)
 		if line_w > max_w:
 			max_w = line_w
 	body_label.custom_minimum_size.x = max_w + 24.0 if max_w > 0.0 else 0.0

@@ -17,12 +17,12 @@
 			"room": "map:105228",
 			"frame": "space:northern-entrance-of-the-last-homely-home",
 			"at": [
-				396.75,
+				396.9375,
 				-5.25,
 				1.0
 			],
 			"size": [
-				0.5,
+				0.375,
 				0.5
 			],
 			"was": [
@@ -30,18 +30,39 @@
 				0.0,
 				1.0
 			],
-			"evidence": "MAPEDIT.33 step 2: A High, White Bridge a storey over the west half of The High Garden (105221), whose words say \"To the east, the archway transforms into narrow stairs which lead steeply upwards. The ground below ... is at least twenty yards below\": its way down meets the garden; MMapper drew it five cells north (397,0). Undo: drop this line"
+			"evidence": "MAPEDIT.1595, the user, 2026-12-29, \"one bridge\" and \"Realign, relayout\": Allow four metres west for the eastward flight from the High Garden. The east tip meets the bend at its southern end. Undo: restore MAPEDIT.33 step 2",
+			"fields": {
+				"place": {
+					"exit:down": {
+						"at": [
+							-6.0,
+							0.0
+						],
+						"facing": 270.0,
+						"size": [
+							2.0,
+							3.0
+						]
+					},
+					"spot:player": {
+						"at": [
+							0.0,
+							0.0
+						]
+					}
+				}
+			}
 		},
 		{
 			"room": "map:105229",
 			"frame": "space:northern-entrance-of-the-last-homely-home",
 			"at": [
-				397.25,
+				397.3125,
 				-4.75,
 				1.0
 			],
 			"size": [
-				0.5,
+				0.375,
 				1.5
 			],
 			"was": [
@@ -49,7 +70,28 @@
 				0.0,
 				1.0
 			],
-			"evidence": "MAPEDIT.33 step 2: The Curving Bridge east of A High, White Bridge (105228), a storey up, running north over the garden's east half and Elsurion's Ivy-draped Balcony to the south half of the Winding Building (105224), where its stair comes down (\"The bridge descends a bit while curving towards the north until it finally ends at a small, flowered platform where a relatively steep stair leads downwards\"; the building: \"A steep stair rises towards the south ... towards a curving bridge\"); MMapper drew it four cells further north (398,0). Undo: drop this line"
+			"evidence": "MAPEDIT.1595, the user, 2026-12-29, \"one bridge\" and \"Realign, relayout\": Enter from the west over the High Garden, turn north between two hedges and end at the stair rising south from the Winding Building. Undo: restore MAPEDIT.33 step 2",
+			"fields": {
+				"place": {
+					"exit:down": {
+						"at": [
+							0.0,
+							5.333333333333333
+						],
+						"facing": 0.0,
+						"size": [
+							2.533333333333333,
+							5.333333333333333
+						]
+					},
+					"spot:player": {
+						"at": [
+							0.0,
+							-5.333333333333333
+						]
+					}
+				}
+			}
 		},
 		{
 			"room": "map:110148",
@@ -69,6 +111,46 @@
 				1.0
 			],
 			"evidence": "MAPEDIT.33 step 2: Sylvari's House of Meditation keeps the north half of the storey over the Winding Building (105224), still west of The Tower of the North (110119) it opens to; the south half is the Curving Bridge's (105229) landing. Undo: drop this line"
+		},
+		{
+			"room": "map:105221",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"evidence": "MAPEDIT.1595, the user, 2026-12-29, realign the bridge. The garden stair rises east to the white span. Leave a metre for the western threshold. Undo: drop this line",
+			"fields": {
+				"place": {
+					"exit:up": {
+						"at": [
+							-5.5,
+							0.0
+						],
+						"facing": 270.0,
+						"size": [
+							2.4,
+							4.24264
+						]
+					}
+				}
+			}
+		},
+		{
+			"room": "map:105224",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"evidence": "MAPEDIT.1595, the user, 2026-12-29, realign the bridge. The last step rising south from the Winding Building meets the flowered landing. Undo: drop this line",
+			"fields": {
+				"place": {
+					"exit:up": {
+						"at": [
+							5.0,
+							-4.0
+						],
+						"facing": 0.0,
+						"size": [
+							1.9,
+							4.0
+						]
+					}
+				}
+			}
 		}
 	],
 	"watch": [

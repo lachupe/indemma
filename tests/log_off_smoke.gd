@@ -282,6 +282,22 @@ func run() -> void:
 	await settle()
 	check(typed() == ["quit"] and not dialog.visible, "confirmed twice: `quit` goes: %s" % [link.sent])
 
+	link.sent.clear()
+	now[0] += 500
+	var windows: TradeWindows = app.contexts.ui.trade_windows() as TradeWindows
+	windows.open_inn("The innkeeper")
+	await settle()
+	windows.inn.quit_button.pressed.emit()
+	await settle()
+	check(windows.inn.quit_button.text == "Quit now" and not windows.inn.visible and dialog.visible and dialog.step == "quit1"
+		and dialog.text.text == LogOffDialog.QUIT_WARNING and typed().is_empty(),
+		"the inn's Quit now asks the first confirmation and sends nothing: '%s' %s" % [dialog.step, link.sent])
+	dialog.quit_button.pressed.emit()
+	check(dialog.step == "quit1", "a double click does not pass the warning")
+	dialog.cancel_button.pressed.emit()
+	await settle()
+	check(typed().is_empty(), "and cancelled, nothing is sent")
+
 	# -- Drop the link --
 	link.sent.clear()
 	quiet()

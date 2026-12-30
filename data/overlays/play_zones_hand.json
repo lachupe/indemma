@@ -49,6 +49,34 @@
 			"reason": "FEAT.633 (104157): the room is circular, with solid polished oak walls without windows; keep standing and walking inside the lining, centered clear of the authored table and chairs.",
 			"author": "Indemma worker for FEAT.633",
 			"made": "2026-12-26"
+		},
+		{
+			"id": "PZ.tharbad-planks",
+			"place": "A Small Bridge",
+			"scale": 1.0,
+			"rooms": {
+				"mume:1395213": {
+					"zone": {
+						"rect": {
+							"at": [
+								0.0,
+								0.9
+							],
+							"size": [
+								6.5,
+								4.8
+							]
+						}
+					},
+					"stand": [
+						0.0,
+						0.0
+					]
+				}
+			},
+			"reason": "MAPEDIT.1636 (the user, 2026-12-29): Keep the standing group on the dry fork above the river, clear of the houses, leaving all three ways open.",
+			"author": "Indemma",
+			"made": "2026-12-29"
 		}
 	]
 }

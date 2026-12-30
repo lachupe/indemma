@@ -427,6 +427,31 @@ def slab_leaf(name: str, kind: Kind) -> Build:
 PARTS = {"wall": wall, "wall-half": half_wall, "wall-window": window, "corner": corner, "gate": gate, "leaf": slab_leaf}
 
 
+DRESSED = ("wall", "wall-half", "gate", "corner", "pillar-foot", "pillar-shaft", "pillar-head")
+DRESSED_FINISH = "black_stone"
+DRESSED_STONE = np.array((0.055, 0.055, 0.057)) / 0.84
+BLACK_MORTAR, WHITE_MORTAR = (0.024, 0.024, 0.025), (0.95, 0.94, 0.9)
+MORTARED = ("wall", "wall-half", "gate")
+
+
+def dressed(part: str, white_mortar: bool = False) -> bytes:
+    rows, order = O.PARTS[part](part).arrays()
+    mortar = np.isclose(rows[:, 6:9], R.MORTAR, atol=1e-4).all(1)
+    behind_joints = mortar & (np.abs(rows[:, 5]) > 0.9) & (np.abs(rows[:, 2]) > 0.05)
+    rows[:, 6:9] = rows[:, 6:9].mean(1, keepdims=True) * DRESSED_STONE
+    rows[behind_joints, 6:9] = WHITE_MORTAR if white_mortar else BLACK_MORTAR
+    rows[:, 9] = 1.0
+    return R.glb(dressed_name(part, white_mortar), DRESSED_FINISH, rows, order)
+
+
+def dressed_name(part: str, white_mortar: bool = False) -> str:
+    return "black-stone-%s%s" % ("white-" if white_mortar else "", part)
+
+
+def dressed_files() -> dict:
+    return {dressed_name(part, white): (part, white) for white in (False, True) for part in (MORTARED if white else DRESSED)}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Models the painted, hung and working walls of single houses and the pale wood walls of the elven village (docs/current/house-parts.md)")
     parser.add_argument("--out", required=True)
@@ -441,6 +466,10 @@ def main() -> None:
             with open(os.path.join(args.out, full + ".glb"), "wb") as handle:
                 handle.write(R.glb(full, kind.finish, rows, order))
             print("town_finish_parts: %s %d triangles %s %s" % (full, len(order), np.round(rows[:, :3].min(0), 3).tolist(), np.round(rows[:, :3].max(0), 3).tolist()))
+
+    for name, (part, white) in dressed_files().items():
+        with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
+            handle.write(dressed(part, white))
 
 
 if __name__ == "__main__":

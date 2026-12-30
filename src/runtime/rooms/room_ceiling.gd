@@ -9,11 +9,11 @@ const HEWN: String = "hewn"
 const CUT: String = "cut"
 const VAULT: String = "vault"
 const TIMBER: String = "timber"
+const ROCKY: Array[String] = [ROCK, CUT]
 const SEAM_LEAST: float = 0.06
 
 const WALL: String = "wall"
 const OPEN: String = "open"
-const GONE: String = "gone"
 const HOLED: String = "holed"
 const HALF: String = "half"
 const MOUTH: String = "mouth"
@@ -130,6 +130,9 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		DrawReach.none(hung)
 		hung.sorting_offset = VEIL_AFTER
 		node.add_child(hung)
+	if TypedRead.flag(plan, "dwarven"):
+		const DwarvenGalleries = preload("res://src/runtime/rooms/dwarven_galleries.gd")
+		DwarvenGalleries.build(node, view, catalogue, plan)
 	DwarvenFront.close(node, view, catalogue, overlay, plan)
 	return node
 
@@ -148,7 +151,8 @@ static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 	var own: Vector3 = Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * point
 	var height: float = float(plan["edge"])
 	if not bool(plan.get("unseen", false)):
-		match str(plan["kind"]):
+		var kind: String = str(plan["kind"])
+		match ROCK if ROCKY.has(kind) else kind:
 			ROCK:
 				height = rock_height(plan, own.x, own.z)
 			HEWN, VAULT:
@@ -188,7 +192,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			if not kit:
 				their_top = minf(their_top, standard_edge() * scale + floor_of(catalogue, beyond) - floor_of(catalogue, view.id))
 			if kit and not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
-					and (str(theirs["kind"]) in [ROCK, CUT]) == (kind in [ROCK, CUT]) and drawn_alike(catalogue, view.id, beyond, side):
+					and (str(theirs["kind"]) in ROCKY) == (kind in ROCKY) and drawn_alike(catalogue, view.id, beyond, side):
 				room_through[side] = true
 			elif their_top < float(outline["tops"][side]) * scale - SEAM_LEAST:
 				lower[side] = their_top / scale
@@ -218,7 +222,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 				room_through[side] = str(theirs["kind"]) == TIMBER and int(theirs.get("beams", -1)) == beams \
 					and is_equal_approx(float(theirs["edge"]), edge) and drawn_alike(catalogue, view.id, beyond, side)
 	var look: String = str(outline.get("look", ""))
-	var family: String = "natural" if kind == ROCK or kind == CUT else "worked"
+	var family: String = "natural" if ROCKY.has(kind) else "worked"
 	var room_hole := Rect2()
 	var up: Dictionary = view.anchors.get("exit:up", {})
 	if "up" in view.vertical_exits and WayShape.drawn_room_end(up) and WayShape.top_of(up, "up") > edge - 0.4:
@@ -270,6 +274,9 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var columns: Array[Dictionary] = []
 	if fitted and mapped:
 		columns = overlay.room_items(catalogue, view.id, false)
+		for side: int in 4:
+			if room_sides[side] != WALL and run_skirts[side].is_empty():
+				run_skirts[side] = grade_returns(catalogue, view.id, side)
 	var stations: Array[float] = []
 	if fitted:
 		stations = DwarvenHall.column_stations(columns, turn, view.loose_hall_columns)
@@ -288,7 +295,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"crags": crags, "dwarven": fitted, "dwarven_openings": openings, "ruby": ruby, "brackets_only": view.ground_facts.on_slope,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"column_stations": stations, "loose_columns": loose,
-		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
+		"variant": seed % (VARIANTS if ROCKY.has(kind) else BUILT_VARIANTS), "turn": turn,
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
 		"hole": turn_rect(room_hole, -turn), "room_hole": room_hole,
 		"large": outline["large"], "cap": outline["cap"],
@@ -299,8 +306,39 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"hall": turn_rect(outline["hall"], -turn), "hall_id": hall_id,
 		"domed": bool(outline.get("domed", false)),
 		"roof": BakedRooms.roof_state(catalogue, view.id) if mapped else "",
+		"open_side": OverlaySchema.ROOF_SIDES.find(BakedRooms.roof_open_side(catalogue, view.id)) if mapped else -1,
 		"painted": vaulted and mapped and not ceiling_picture(view, catalogue, bool(outline.get("unseen", false))).is_empty(),
 	}
+
+static func grade_returns(catalogue: MapCatalogue, id: String, side: int) -> Array:
+	var layout := catalogue.layout
+	var leads := catalogue.room_table.leads(id, Grid.SIDES[side])
+	if leads.size() != 1 or layout.ground == null:
+		return []
+	var other: String = leads[0]
+	if not catalogue.room_table.has(other) or layout.frame_of(other) != layout.frame_of(id) or layout.storey_of(other) == layout.storey_of(id):
+		return []
+	if not (layout.ground.on_slope(id) or layout.ground.on_slope(other)):
+		return []
+	return returns_at(layout.rect_of(id), layout.rect_of(other), side)
+
+static func returns_at(here: Rect2, there: Rect2, side: int) -> Array:
+	var runs: Array[Vector3] = []
+	if not is_equal_approx(RectIndex.side_line(here, side), RectIndex.side_line(there, (side + 2) % 4)):
+		return runs
+	var span := RectIndex.side_span(here, side)
+	var passable := RectIndex.overlap_along(here, there, side)
+	if passable.y <= passable.x or span.y <= span.x:
+		return runs
+	var half := Grid.SIZE * 0.5
+	var hole := (passable - Vector2.ONE * span.x) * Grid.SIZE / (span.y - span.x) - Vector2.ONE * half
+	if side >= 2:
+		hole = Vector2(-hole.y, -hole.x)
+	if hole.x > -half + 0.01:
+		runs.append(Vector3(-half, hole.x, -0.15))
+	if hole.y < half - 0.01:
+		runs.append(Vector3(hole.y, half, -0.15))
+	return runs
 
 static func same_span(a: Rect2, b: Rect2, side: int) -> bool:
 	var opposite := (side + 2) % 4
@@ -492,11 +530,13 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 						break
 		if outline["cap"] != INF:
 			total = clampf(total, 0.0, float(outline["cap"]) - float(outline["edge"]))
-		var rocky: bool = kind == ROCK or kind == CUT
+		var rocky: bool = ROCKY.has(kind)
 		var share: float = ROCK_SHARE if rocky else VAULT_SHARE
 		var form: float = 0.0 if kind == TIMBER else minf(total, clampf(total * share, float(RISE.get(ROCK if rocky else kind, 0.0)), ROCK_MOST if rocky else VAULT_MOST))
-		var most: float = LIFT_MOST_UNDER if kind == ROCK or kind == HEWN or kind == CUT else LIFT_MOST_ROOFED
-		var apart: bool = unseen and catalogue.layout != null and catalogue.layout.frame_of(id) != MapLayout.WORLD
+		var most: float = LIFT_MOST_UNDER if rocky or kind == HEWN else LIFT_MOST_ROOFED
+		var high_rock := kind == ROCK and not hall.is_empty() and total - form > most \
+			and str(catalogue.layout.space_of(id)) in TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")
+		var apart := (unseen or high_rock) and catalogue.layout != null and catalogue.layout.frame_of(id) != MapLayout.WORLD
 		if unseen:
 			form = 0.0
 			if not apart:
@@ -679,7 +719,7 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 
 static func hall_kind(hall: Dictionary, own: String) -> String:
 	var make: Array = []
-	for family: Array in [[HEWN, VAULT], [ROCK, CUT]]:
+	for family: Array in [[HEWN, VAULT], ROCKY]:
 		if own in family:
 			make = family
 	if make.is_empty():
@@ -897,9 +937,6 @@ static func stronghold(catalogue: MapCatalogue, space: StringName) -> bool:
 	catalogue.derived_set(STRONGHOLDS, space, stone)
 	return stone
 
-static func roofless(catalogue: MapCatalogue, id: String) -> bool:
-	return BakedRooms.roof_state(catalogue, id) == GONE
-
 static func base_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
 	var key: String = "base:" + id
 	freshen(catalogue, overlay)
@@ -915,7 +952,7 @@ static func base_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) 
 	var kind: String = kind_of(sky, BakedRooms.word(catalogue, id, "masonry"), stated, str(roof[0]), bool(roof[1]), framed)
 	if bool(patch.get("hewn", false)) and kind in [ROCK, HEWN]:
 		kind = ROCK if patch.get("ceiling_hall") is String else CUT
-	if StoreyRead.open_above(catalogue.layout, id) or roofless(catalogue, id):
+	if StoreyRead.open_above(catalogue.layout, id) or BuildingIndex.roofless(catalogue, id):
 		kind = ""
 	_outlines[key] = {"kind": kind}
 	return kind
@@ -1109,7 +1146,7 @@ static func stone_named(materials: Variant) -> bool:
 static func roof_of(materials: Variant) -> Array:
 	if not materials is Dictionary:
 		return ["", false]
-	var roof: String = {"timber": TIMBER, "stone": VAULT}.get(str(materials.get("roof", "")), "")
+	var roof: String = {"timber": TIMBER, "hide": TIMBER, "stone": VAULT}.get(str(materials.get("roof", "")), "")
 	var how: Variant = materials.get("how", {})
 	return [roof, how is Dictionary and str((how as Dictionary).get("roof", "")) in ROOF_SAID]
 
@@ -1216,9 +1253,12 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		plan.get("skirts", []), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
 		plan.get("tops", []) if skirted else "-"] + ("|unseen" if bool(plan.get("unseen", false)) else "") \
 		+ ("|domed" if bool(plan.get("domed", false)) else "") \
-		+ ("|painted" if bool(plan.get("painted", false)) else "") + "|" + str(plan.get("roof", "")) + (str(runs) if skirted else "")
+		+ ("|painted" if bool(plan.get("painted", false)) else "") + "|" + str(plan.get("roof", "")) + (str(runs) if skirted else "") \
+		+ ("|open %d %d" % [plan["open_side"], plan["turn"]] if int(plan.get("open_side", -1)) >= 0 else "")
 	if bool(plan.get("dwarven", false)):
 		key += "|%s|%s" % [DwarvenHall.interior_ribs(plan), DwarvenHall.full_piers(plan)]
+		if skirted:
+			key += str(plan.get("seam_skirts", []))
 		key += "|dwarven|%s|%s|%s" % [plan.get("dwarven_openings", 0), plan.get("ruby", false), plan.get("brackets_only", false)]
 	if bool(plan.get("crags", false)):
 		key += "|crags"
@@ -1228,7 +1268,8 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var uv: Vector2 = swatch(str(plan["family"]))
 	var flat: bool = bool(plan.get("unseen", false)) and not hole.has_area()
-	match "" if flat else str(plan["kind"]):
+	var shape: String = "" if flat else str(plan["kind"])
+	match ROCK if ROCKY.has(shape) else shape:
 		"":
 			var half: float = Grid.SIZE / 2.0
 			var level: float = float(plan["edge"])
@@ -1265,7 +1306,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 						CaveLight.lost_tone(lift * 0.7), sheet, uv)
 					toned_quad(surface, b0, b1, Vector3(b1.x, level, b1.z + flank), Vector3(b0.x, level, b0.z + flank),
 						CaveLight.lost_tone(lift * 0.55), sheet, uv)
-		ROCK, CUT:
+		ROCK:
 			build_rock(surface, plan, uv)
 		HEWN, VAULT:
 			if bool(plan.get("domed", false)):
@@ -1371,7 +1412,7 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 		if wall != null:
 			return view.kit_material(wall)
 	var base: Color = Color.WHITE
-	if kind == ROCK or kind == CUT:
+	if ROCKY.has(kind):
 		base = PLAIN_ROCK
 	elif kind != TIMBER:
 		base = PLAIN_STONE
@@ -1427,18 +1468,23 @@ static func quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Ve
 static func crag(surface: SurfaceTool, ends: Array[Vector3], bottom: float, top: float, uv: Vector2, seed: int) -> void:
 	var inward := -ends[2]
 	var tangent := (ends[1] - ends[0]).normalized()
-	var levels := clampi(ceili((top - bottom) / 1.65), 3, 8)
+	var width := ends[0].distance_to(ends[1])
+	var bays := clampi(ceili(width / 1.2), 3, 16)
+	var levels := clampi(ceili((top - bottom) / 1.35), 3, 12)
+	var shift := minf(0.38, width / bays * 0.3)
+	var heave := minf(0.34, (top - bottom) / levels * 0.3)
 	var last: Array[Vector3] = []
 	for row: int in levels + 1:
 		var points: Array[Vector3] = []
 		var rise := float(row) / levels
-		for i: int in 13:
-			var point := ends[0].lerp(ends[1], i / 12.0) + Vector3.UP * lerpf(bottom, top, rise)
-			if row > 0 and row < levels and i > 0 and i < 12:
-				var ridge := lattice(seed, i, 0)
+		for i: int in bays + 1:
+			var ridge := lattice(seed, i, 0)
+			var foot := maxf(0.0, bottom - 0.55 - 0.4 * ridge)
+			var point := ends[0].lerp(ends[1], float(i) / bays) + Vector3.UP * lerpf(foot, top, rise)
+			if row > 0 and row < levels and i > 0 and i < bays:
 				var variation := lattice(seed, i, row)
 				var depth := (0.78 + 0.48 * ridge + 0.25 * variation) * sin(PI * rise)
-				point += inward * depth + tangent * variation * 0.38 + Vector3.UP * lattice(seed + 1, i, row) * 0.31
+				point += inward * depth + tangent * variation * shift + Vector3.UP * lattice(seed + 1, i, row) * heave
 			points.append(point)
 			if row > 0 and i > 0:
 				var tone := Color(0.62, 0.7, 0.82) * (0.95 + 0.17 * lattice(seed + 2, i, row))
@@ -1459,21 +1505,34 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 	for side: int in range(mini(4, skirts.size())):
 		var top: float = maxf(base_top, float(tops[side]) + 0.05) if side < tops.size() else base_top
 		var whole: float = float(skirts[side])
+		var rocky := TypedRead.flag(plan, "crags") and not TypedRead.flag(plan, "unseen")
+		var seed := TypedRead.int_of(plan, "variant") * 7919 + side
 		if whole >= 0.0 and whole < top:
 			var solid := side_of(plan, posmod(side + int(plan["turn"]), 4)) == WALL
-			if bool(plan.get("crags", false)) and solid and not bool(plan.get("unseen", false)) and top - whole > 1.5:
-				crag(surface, side_ends(plan, side), maxf(0.0, whole - 0.6), top, uv, int(plan["variant"]) * 7919 + side)
+			if rocky and solid and top - whole > 1.5:
+				crag(surface, side_ends(plan, side), whole, top, uv, seed)
 			else:
 				add_skirt(surface, plan, side_ends(plan, side), whole, top, uv)
 		elif str(plan.get("family", "")) == "worked" and side < walls.size() and str(walls[side]) == WALL:
 			add_skirt(surface, plan, side_ends(plan, side), float(plan["edge"]) - LIP, top, uv)
-		for run: Vector3 in (runs[side] if side < runs.size() else []):
+		var side_runs: Array = runs[side] if side < runs.size() else []
+		if not side_runs.is_empty() and TypedRead.flag(plan, "dwarven") and not TypedRead.flag(plan, "brackets_only"):
+			var seams: Array = plan.get("seam_skirts", [])
+			var head := float(seams[side]) if side < seams.size() and float(seams[side]) >= 0.0 else whole
+			DwarvenHall.landing_arch(surface, side_ends(plan, side), side_runs, minf(head, top), uv)
+		for run: Vector3 in side_runs:
 			if run.z >= top:
 				continue
 			var ends: Array[Vector3] = side_ends(plan, side)
 			var along: Vector3 = (ends[1] - ends[0]) / Grid.SIZE
 			var middle: Vector3 = (ends[0] + ends[1]) * 0.5
-			add_skirt(surface, plan, [middle + along * run.x, middle + along * run.y, ends[2]], run.z, top, uv)
+			var section: Array[Vector3] = [middle + along * run.x, middle + along * run.y, ends[2]]
+			if run.z < 0.0 and TypedRead.flag(plan, "dwarven"):
+				DwarvenHall.return_wall(surface, section, run.z, top)
+			elif rocky and whole < 0.0 and top - run.z > 1.5 and run.y - run.x > 2.4:
+				crag(surface, section, run.z, top, uv, seed + roundi(run.x * 100))
+			else:
+				add_skirt(surface, plan, section, run.z, top, uv)
 
 static func add_skirt(surface: SurfaceTool, plan: Dictionary, ends: Array[Vector3], bottom: float, top: float, uv: Vector2) -> void:
 	var kind: String = str(plan["kind"])
@@ -1638,7 +1697,11 @@ static func left_out(plan: Dictionary) -> Array[Rect2]:
 			for p: int in range(PLANKS):
 				var broken: float = lattice(seed, p / 4, 0) * 1.1 + lattice(seed, p, 1) * 0.5
 				var z: float = -half + p * row
-				gaps.append(Rect2(broken, z, half - broken, row) if variant == 0 else Rect2(-half, z, broken + half, row))
+				var side: int = int(plan.get("open_side", -1))
+				if side < 0:
+					gaps.append(Rect2(broken, z, half - broken, row) if variant == 0 else Rect2(-half, z, broken + half, row))
+				else:
+					gaps.append(turn_rect(side_gap(side, z, row, broken), -int(plan["turn"])))
 		HOLED:
 			for spot: Vector3i in HOLES[variant]:
 				for p: int in range(spot.z):
@@ -1647,6 +1710,14 @@ static func left_out(plan: Dictionary) -> Array[Rect2]:
 					var to: float = spot.x + reach + lattice(seed, spot.y + p, 3) * 0.5
 					gaps.append(Rect2(from, -half + (spot.y + p) * row, to - from, row))
 	return gaps
+
+static func side_gap(side: int, at: float, width: float, broken: float) -> Rect2:
+	var half: float = Grid.SIZE / 2.0
+	match side:
+		0: return Rect2(-half, at, broken + half, width)
+		1: return Rect2(at, -half, width, broken + half)
+		2: return Rect2(broken, at, half - broken, width)
+		_: return Rect2(at, broken, width, half - broken)
 
 static func broken_stone(plan: Dictionary) -> bool:
 	return (str(plan["kind"]) == VAULT or str(plan["kind"]) == HEWN) and str(plan.get("roof", "")) in [HALF, HOLED] \
@@ -1879,11 +1950,14 @@ static func rock_height(plan: Dictionary, x: float, z: float) -> float:
 	var rough: float = noise(seed, x, z, 4.5) * (0.35 + 0.12 * minf(rise, float(LARGE_RISE[ROCK]))) + noise(seed + 1, x, z, 1.7) * 0.22
 	var reach: Array[float] = [1.0 + u, 1.0 + v, 1.0 - u, 1.0 - v]
 	var droop: float = 0.0
+	var rock_lip := DROOP
+	if TypedRead.flag(plan, "crags"):
+		rock_lip *= 1.8 + 1.25 * noise(seed + 2, x, z, 2.4)
 	var keep: float = 1.0
 	for side: int in range(4):
 		var near: float = 1.0 - smoothstep(0.0, 1.0, clampf(reach[side] / DROOP_REACH, 0.0, 1.0))
 		match side_of(plan, side):
-			WALL: droop = maxf(droop, near * DROOP)
+			WALL: droop = maxf(droop, near * rock_lip)
 			MOUTH: droop = maxf(droop, near * MOUTH_DROOP)
 			_: keep = minf(keep, 1.0 - near)
 	if str(plan["kind"]) == CUT:
@@ -1909,7 +1983,7 @@ static func grid_lines(steps: int, from: float, to: float, cut: bool) -> PackedF
 static func build_rock(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> void:
 	var hole: Rect2 = plan["hole"]
 	var cut: bool = hole.has_area()
-	var steps: int = 10
+	var steps := 16 if TypedRead.flag(plan, "crags") else 10
 	var xs: PackedFloat32Array = grid_lines(steps, hole.position.x, hole.end.x, cut)
 	var zs: PackedFloat32Array = grid_lines(steps, hole.position.y, hole.end.y, cut)
 	var seed: int = int(plan["variant"]) * 7919 + 17
@@ -2112,29 +2186,19 @@ static func dome_height(plan: Dictionary, x: float, z: float) -> float:
 
 static func dome_uv(plan: Dictionary, x: float, z: float) -> Vector2:
 	var half: float = Grid.SIZE / 2.0
-	var p := Vector2(clampf(x / half, -1.0, 1.0), clampf(z / half, -1.0, 1.0))
-	var t: float = maxf(absf(p.x), absf(p.y))
-	if t < 0.0001:
-		return Vector2(0.5, 0.5)
-	if float(plan["rise"]) <= 0.0001:
-		return Vector2(0.5, 0.5) + p * 0.5
-	var q: Vector2 = p / t
+	var at := Vector2(clampf(x, -half, half), clampf(z, -half, half))
+	var whole: float = dome_arc(plan, Vector2(half, 0.0))
+	return Vector2(0.5, 0.5) + at.normalized() * (0.5 * dome_arc(plan, at) / whole)
+
+static func dome_arc(plan: Dictionary, to: Vector2) -> float:
 	var total: float = 0.0
-	var reached: float = 0.0
 	var prev := Vector3(0.0, dome_height(plan, 0.0, 0.0), 0.0)
 	for k: int in range(1, DOME_ARC_STEPS + 1):
-		var s0: float = float(k - 1) / DOME_ARC_STEPS
-		var s1: float = float(k) / DOME_ARC_STEPS
-		var at := Vector3(q.x * half * s1, dome_height(plan, q.x * half * s1, q.y * half * s1), q.y * half * s1)
-		var seg: float = prev.distance_to(at)
-		if t >= s1:
-			reached += seg
-		elif t > s0:
-			reached += seg * ((t - s0) / (s1 - s0))
-		total += seg
+		var flat: Vector2 = to * (float(k) / DOME_ARC_STEPS)
+		var at := Vector3(flat.x, dome_height(plan, flat.x, flat.y), flat.y)
+		total += prev.distance_to(at)
 		prev = at
-	var w: float = reached / total if total > 0.0001 else t
-	return Vector2(0.5, 0.5) + q * (0.5 * w)
+	return total
 
 static func dome_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3,
 		ua: Vector2, ub: Vector2, uc: Vector2, colour: Color) -> void:

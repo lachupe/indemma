@@ -87,7 +87,7 @@ static func has(key: String) -> bool:
 	return _m.made.has(key) and not _m.waits_on.has(key)
 
 static func is_stand_in(mesh: Mesh) -> bool:
-	return mesh != null and mesh.has_meta(KitLoad.STAND_IN)
+	return mesh != null and GpuReadback.marked(mesh, KitLoad.STAND_IN)
 
 static func mark(mesh: Mesh, paths: PackedStringArray) -> void:
 	if mesh == null or paths.is_empty():

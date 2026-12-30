@@ -368,6 +368,8 @@ func stairwell(window: MapWindow, id: String, direction: String) -> Vector3:
 		return Vector3.ZERO
 	var key: String = id + ":" + direction
 	var anchors: Dictionary = {}
+	if DiscoveryPolicy.of(window.catalogue).vertical_way_hidden(window.catalogue, id, direction):
+		return Vector3.ZERO
 	if window.views.has(id):
 		anchors = window.views[id].anchors
 	elif _wells.has(key):

@@ -46,7 +46,7 @@ about first and kept as a `.bak` file.
 | Top left | Your frame: portrait, hit points, mana and moves with MUME's words ("hurt", "tired"), experience as a hairline, the effects on you. A bar says "—" until MUME has reported; a word without figures shows over a hatched estimate |
 | Under it | The **room card**: name, kind of place, who and what is here, the exits as MUME writes them (`[east]` shut, `(east)` open) and secret doors' names on their own line. The icons at the name's end copy the room number and open **Details** |
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
-| Top right | One strip along the top edge: the sound button; the **capture** dot (lit while what MUME sends is kept) and the **eye** (a click opens the switches for what is sent and what Indemma examines by itself); frames per second with the slow-frame time under it; ping with packet loss under it; the link mark (a click connects, or cancels a waiting connection; while you are connected it offers **Disconnect**), the report flag and, in the corner, the gear of the **game menu**. Point at either pair of numbers for what they mean, click to keep that open. The minimap lies under it, with the room grid and the magnifier (find a room) in its upper right corner, right below the gear, MUME's time and moon in its lower right corner, and the place picture under it (offline the time, weather and ground buttons stand left of the picture) |
+| Top right | One strip along the top edge: the sound button; the auto-examine and consent **eye** (a click opens the switches for what is sent and what Indemma examines by itself, or the data collection program page while you share nothing); frames per second with the slow-frame time under it; ping with packet loss under it; the link mark (a click connects, or cancels a waiting connection; while you are connected it offers **Disconnect**), the report flag and, in the corner, the gear of the **game menu**. Point at either pair of numbers for what they mean, click to keep that open. The minimap lies under it, with the room grid and the magnifier (find a room) in its upper right corner, right below the gear, MUME's time and moon in its lower right corner, and the place picture under it (offline the time, weather and ground buttons stand left of the picture) |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
 | Bottom middle | The target's line (in a fight: Flee, Look), the target and door you have selected, twelve slots for skills, spells, commands and aliases (F1 to F10 and F12 as shipped), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
@@ -56,7 +56,7 @@ no key labels and play has no tooltips except the creature and item cards.
 
 The **Log** shows recent lines flowing up over the command line; **Ctrl+L** switches between the Log and the transcript.
 Scrolling back splits the view: history above, live lines below; Escape joins them.
-Click the gear beside the command line to switch **Full screen transcript**, room descriptions, boards and viewed texts,
+Click the gear beside the command line to switch **Full screen transcript**, **Auto-resize Log**, **Auto-resize Transcript**, room descriptions, boards and viewed texts,
 timestamps, or the Log’s own and automatic commands on or off. Choose **More settings…** for text size, backgrounds
 and scrollback. Gags, levels and marks are at the bottom of that window. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
@@ -84,7 +84,7 @@ position is known the figure is a pale **spirit**. If another client plays the s
 follows it and the link mark says **Watching**. Offline you walk freely. `#goto ID` on the command line moves the
 view to a room by its map id.
 
-In **first person** the mouse looks around. Looking at the way up or down, W takes it. The keypad keeps its compass in
+From the high view, **first person** opens looking the way your character faces. Going into or out of first person leaves the people in the room standing as they were, also those outside the picture. In first person the mouse looks around. Looking at the way up or down, W takes it. The keypad keeps its compass in
 every view. Hold Ctrl to free the pointer for
 a moment. Escape frees it until you press Escape again. A crosshair marks the middle; a left click examines whoever is under it.
 
@@ -167,8 +167,8 @@ A secret door's name is used as the [Discovery setting](#discovery-mode) allows.
 
 ## Cards and keepers
 
-The **details dialog** of a figure (a left click) has its verbs as buttons: Ask, Say, Tell, Follow, Protect and the
-friend marks for people. Ask, Say and Tell put words on the command line and send nothing. A keeper's dialog has his
+The **details dialog** of a figure (a left click) has its verbs as buttons: Ask, Say, Tell, Follow and Protect.
+Ask, Say and Tell put words on the command line and send nothing. A keeper's dialog has his
 role's verbs first: **Trade** (shop), **Practise** (guild) and **Rent** at an inn, which asks the price and then reads
 **Rent now**.
 
@@ -189,6 +189,13 @@ if it says no. Moves go out in a fight too. After something you carry changes, t
 wait a moment while the window says "Reading your inventory again…"; a thing with a word of its own works on. **P** (or Info) opens the character sheet from `stat`, `score` and
 `info`; Skills opens your skills and spells in any room. Trading, Inn and Guild open the keepers' windows where a
 keeper stands.
+
+## When MUME asks
+
+A question from MUME with listed answers, such as `[yes/no]`, shows as a card over the other windows, one button for each
+answer. A press sends that answer as written. The card closes when the question is over. **Escape** hides it and sends
+nothing; you can still type the answer. Nothing is answered for you: while the question is open the game sends nothing
+by itself, your actions, timers and scripts do not send, and a #travel walk stops.
 
 ## Typing commands
 
@@ -243,6 +250,9 @@ Press **Shift+/** to see the keymap. To change a key, open **Client Settings…*
 and **Reset to built-in** restores the default. The command line has its own context so a history key can have
 a different job in play. Search for `#edit` to find these shortcuts or `#camera` to change zoom and drag controls.
 You can reopen the editor from the game menu if you change its shortcut.
+
+Two keys can make a combo: `#bind W+E=we` runs `we` when you hold W and tap E, once for each tap. W and E alone then act
+when you let them go, and only if you pressed no other key meanwhile.
 
 **From** in each list names the file a line comes from. Choose a file to read it in its own order, or tick
 **Show overridden** to see the lines another file replaces. **Copy file path** shows its path and copies it, and **Setup…** shows the

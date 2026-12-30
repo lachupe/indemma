@@ -12,6 +12,7 @@ var failed: bool = false
 func run() -> void:
 	check_levels()
 	check_kits()
+	check_light_models()
 	end_test(1 if failed else 0)
 
 func check_levels() -> void:
@@ -170,6 +171,9 @@ func extent(points: PackedVector3Array, indices: PackedInt32Array) -> AABB:
 func check_light(piece: String) -> void:
 	var entry := NatureMeshes.making_entry(piece)
 	check(not entry.has(TREES.PATH), "%s never requests the Full crown on Laptop" % piece)
+	if NatureMeshes.drawn_piece(piece) != piece:
+		check(NatureMeshes.light_levels(entry), "%s uses a dedicated Light crown" % piece)
+		return
 	var levels := NatureMeshes.lod_paths_of(NatureKit.entry_of(piece, false))
 	var source := NatureKit.path_of(piece, levels.is_empty())
 	check_eq(NatureMeshes.model_path(piece), source, "%s keeps its original Laptop model" % piece)
@@ -179,3 +183,75 @@ func check_light(piece: String) -> void:
 	check(tree != null and not tree.has_meta(Palette.CANOPY_CUTOUT), "%s draws the stock Laptop tree" % piece)
 	if not levels.is_empty():
 		check(NatureMeshes.starts_reduced(entry), "%s starts at the authored middle level on Laptop" % piece)
+
+func check_light_models() -> void:
+	var before: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING, null)
+	var mapped := TypedRead.dict(PropNames.model_set(), "light_of")
+	var checked: Dictionary[String, bool] = {}
+	for piece: String in mapped:
+		var drawn := NatureMeshes.drawn_piece(piece, true)
+		if drawn == piece:
+			continue
+		ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, "full")
+		var source := NatureKit.path_of(piece, false)
+		check_eq(NatureMeshes.model_path(piece), source, "%s keeps its Full model" % piece)
+		ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, "light")
+		var placed := TypedRead.text(mapped, piece)
+		check_eq(NatureKit.path_of(piece), NatureKit.path_of(placed, false), "%s keeps the mapped placement model" % piece)
+		check_eq(NatureKit.radius_of(piece), NatureKit.radius_of(placed, false), "%s preserves the crowd radius" % piece)
+		check_eq(NatureKit.depth_of(piece), NatureKit.depth_of(placed, false), "%s preserves the placement depth" % piece)
+		var path := NatureKit.path_of(drawn, false)
+		check(path != source and NatureMeshes.model_path(piece) == path, "%s selects the Light pair" % piece)
+		var entry := NatureMeshes.making_entry(piece)
+		check_eq(TypedRead.text(entry, "path"), path, "%s preloads the same Light pair" % piece)
+		check(not NatureMeshes.starts_reduced(NatureMeshes.making_entry(piece, true)), "%s never skips its Light near mesh" % piece)
+		if not checked.has(path):
+			checked[path] = true
+			check_light_pair(piece, entry, path)
+	ProjectSettings.set_setting(GraphicsWords.KIT_SETTING, before)
+	for piece: String in ImportedPieces.column("light_levels"):
+		check(checked.has(NatureKit.path_of(piece, false)), "%s is selected by a Light mapping" % piece)
+	check(not checked.is_empty(), "the Light kit has dedicated model pairs")
+
+func check_light_pair(piece: String, entry: Dictionary, path: String) -> void:
+	var inputs := inputs_for(entry)
+	var scene := inputs.get(path) as PackedScene
+	var shape := NatureMeshes.from_scene(scene, entry, inputs) as ArrayMesh
+	check(shape != null, "%s builds its Light mesh" % piece)
+	if shape == null:
+		return
+	var original := NatureMeshes.geometry_of_scene(scene) as ArrayMesh
+	var paths := NatureMeshes.lod_paths_of(entry)
+	check_eq(paths.size(), 1, "%s has one distant model" % piece)
+	if paths.size() != 1:
+		return
+	var distant := NatureMeshes.geometry_of_scene(inputs.get(paths[0]) as PackedScene) as ArrayMesh
+	check(distant != null and distant.get_surface_count() == shape.get_surface_count(), "%s preserves all surfaces at distance" % piece)
+	if distant == null or distant.get_surface_count() != shape.get_surface_count():
+		return
+	var height := NatureKit.height_of(piece)
+	var size := original.get_aabb().size * TypedRead.num(entry, NatureMeshes.GROWN, 1.0)
+	check(absf(NatureMeshes.drawn_width_of(piece) - size.x) < 0.01 and absf(NatureMeshes.drawn_depth_of(piece) - size.z) < 0.01, "%s fits the visible model" % piece)
+	check(absf(shape.get_aabb().size.y - height) < 0.01 and absf(shape.get_aabb().position.y) < 0.01, "%s stands at its placed height" % piece)
+	var tree := TypedRead.flag(entry, "tree")
+	var leafy := tree or TypedRead.text(entry, "stand_in") == "bush"
+	check_eq(shape.has_meta(Palette.CANOPY_CUTOUT), leafy, "%s preserves the Light material type" % piece)
+	check_eq(shape.get_surface_count(), 2 if tree else 1, "%s keeps the expected Light surfaces" % piece)
+	var near_count := 0
+	var far_count := 0
+	for surface: int in shape.get_surface_count():
+		var own := shape.surface_get_material(surface) as StandardMaterial3D
+		check(own != null and own.albedo_texture != null, "%s has a textured near material" % piece)
+		if own != null and leafy:
+			var leaves := Palette.is_leaves(shape, surface)
+			check(PlantColours.natural(own), "%s keeps its plant colour group" % piece)
+			check_eq(own.has_meta(Palette.CANOPY_CUTOUT), leaves, "%s marks cutout leaves separately from bark" % piece)
+		var levels := FarLevels.own_levels(shape, surface)
+		check_eq(levels.size(), 1, "%s loads the far surface" % piece)
+		for key: float in levels:
+			var indices: PackedInt32Array = levels[key]
+			check_eq(indices.size(), distant.surface_get_array_index_len(surface), "%s draws the authored far indices" % piece)
+			far_count += indices.size()
+		near_count += shape.surface_get_array_index_len(surface)
+		check_eq(shape.surface_get_array_index_len(surface), original.surface_get_array_index_len(surface), "%s starts with its authored near surface" % piece)
+	check(far_count > 0 and far_count < near_count and far_count <= 900, "%s has a smaller distant draw within the triangle budget" % piece)

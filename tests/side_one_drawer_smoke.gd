@@ -217,12 +217,10 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 		check(false, "(n) the bake has side chunks")
 		draw.free()
 		return
-	var cave_folder: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY).get_base_dir()
 	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
 	var kits := SideKitDraw.new()
 	var seams: Dictionary[String, bool] = {}
 	var gates: Dictionary[String, bool] = {}
-	var ways: Array = WallKits.way_files().values()
 	var flat: Array[String] = []
 	var spilt: Array[String] = []
 	for tile: Vector4i in chunks.where:
@@ -247,10 +245,10 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 			for row: Array in (prepared["groups"][edge] as Dictionary).values():
 				var facts: Dictionary = pieces.kit_meshes.get(str(row[0]), {})
 				var path: String = TypedRead.text(facts, "path")
-				if path.get_base_dir() == cave_folder and path != spur:
+				if WallKits.bare_rock(path.trim_prefix("res://assets/").get_basename()) and path != spur:
 					var shape: Mesh = kits.mesh_of(str(row[0]), facts)
 					ours[shape] = str(row[0])
-					both_rooms[shape] = ways.has(path.get_file().get_basename())
+					both_rooms[shape] = path.get_file().begins_with("gate")
 			if ours.is_empty():
 				continue
 			var holder := Node3D.new()

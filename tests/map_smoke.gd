@@ -322,7 +322,7 @@ func moving_wheel_checks() -> void:
 	app.rig.wheel(false)
 	await process_frame
 	await process_frame
-	var turned_to: float = app.rig.camera.size
+	var turned_to: float = app.rig.zoom_target()
 	for id: String in ["5", "1"]:
 		app.navigator.confirm_room(id)
 	await create_timer(0.4).timeout
@@ -351,7 +351,10 @@ func moving_wheel_checks() -> void:
 	app.travel_zoom.choose(18.0, INF)
 	for id: String in ["5", "1", "5", "1"]:
 		app.navigator.confirm_room(id)
-	await create_timer(0.8).timeout
+	await create_timer(0.6).timeout
+	for id: String in ["5", "1"]:
+		app.navigator.confirm_room(id)
+	await create_timer(0.6).timeout
 	check(absf(app.rig.camera.size - 18.0) < 1.5, "With the resting zoom further out, a run goes in to its own size: %f" % app.rig.camera.size)
 	app.rig.wheel(false)
 	await process_frame

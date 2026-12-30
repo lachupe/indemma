@@ -81,6 +81,7 @@ from bake.shared.paths import ROOT
 from bake.cave_shell import checks, mesh, packing, rooms as R, secrets
 from bake.tiles import pack
 from bake.cave_shell.field import MOUTH_REACH, STUB_PAST, StoreyField, inward, opening_rows, openings, way_end
+from bake.cave_shell.shaft_edge import BITE, ShaftEdge
 
 CLASSES = ("no_hollow", "open_edge", "in_built", "way_uncut", "cut_end_gap", "rim_step", "stray_shard", "lid_hole", "exit_uncut",
            "water_tunnel", "over_jamb", "way_seam", "way_covered", "frame_gap", "way_out_rock")
@@ -486,9 +487,9 @@ def open_edges(place, storey, view, cuts=()):
     mid = ends.mean(axis=1)
     x, z = mid[:, 0], mid[:, 2]
     fine = np.zeros(len(mid), bool)
-    rects = [(a, -d, c, -b) for a, b, c, d in place.open_over(storey)]
-    rects += [(x0 - CUT_KEEP, z0 - CUT_KEEP, x1 + CUT_KEEP, z1 + CUT_KEEP) for x0, z0, x1, z1 in
-              (plan(o) for o in place.rooms.values() if o.storey > storey and not o.shell and o not in place.voids)]
+    fine |= ShaftEdge(place.open_over(storey))(x, -z) < CUT_KEEP
+    rects = [(x0 - CUT_KEEP, z0 - CUT_KEEP, x1 + CUT_KEEP, z1 + CUT_KEEP) for x0, z0, x1, z1 in
+             (plan(o) for o in place.rooms.values() if o.storey > storey and not o.shell and o not in place.voids)]
     rects += [(min(a, c) - SEAM_NEAR, min(b, d) - SEAM_NEAR, max(a, c) + SEAM_NEAR, max(b, d) + SEAM_NEAR) for a, b, c, d in cuts]
     rects += [(min(x0, x1) - OPEN_KEEP, min(-y0, -y1) - OPEN_KEEP, max(x0, x1) + OPEN_KEEP, max(-y0, -y1) + OPEN_KEEP)
               for x0, y0, x1, y1 in openings(place, storey)]
@@ -676,7 +677,8 @@ def lid_holes(place, storey, view):
     """{shell room id: {lines, through, back}} (the class lid_hole), LID_LEAST lines or more: `through` meet no face and end under no lid,
     `back` see a face's back first (a band of the wall or rim hanging over the walked area, seen from behind)."""
     keep_out = [plan(o) for o in place.rooms.values() if not o.shell and o.storey >= storey and o not in place.voids]
-    keep_out += [(a, -d, c, -b) for a, b, c, d in place.open_over(storey)] + way_ends(place, storey)
+    keep_out += way_ends(place, storey)
+    shaft = ShaftEdge(place.open_over(storey))
     out = {}
     for r in place.on(storey):
         p0, d = lid_lines(place, r, view)
@@ -688,7 +690,7 @@ def lid_holes(place, storey, view):
         back, through = int((np.isfinite(far) & ~seen).sum()), 0
         for i in np.flatnonzero(~np.isfinite(far)):        # through nothing: is a lid over where it ends?
             e = p0[i] + d[i]
-            if any(min(a, c) < e[0] < max(a, c) and min(b, f) < e[2] < max(b, f) for a, b, c, f in keep_out):
+            if shaft(e[:1], -e[2:])[0] < 0.0 or any(min(a, c) < e[0] < max(a, c) and min(b, f) < e[2] < max(b, f) for a, b, c, f in keep_out):
                 continue
             up = np.array([(0.0, r.floor + mesh.UNSEEN_HEIGHT + LID_OVER + LID_ROOF - e[1], 0.0)])
             k, f = first_of(e[None], up, view, LID_SEEN, (e[0], e[2], e[0], e[2]), 0.5)
@@ -1035,7 +1037,7 @@ def highest_under(px, pz, view, batches, cell=4.0):
 def kept_cuts(place, storey):
     """Rects (x0, z0, x1, z1) round what the shell's rock is cut at on purpose: open shafts, built rooms of this storey or one above, ways'
     openings into built rooms."""
-    rects = [(a, -d, c, -b) for a, b, c, d in place.open_over(storey)]
+    rects = [(a - BITE, -d - BITE, c + BITE, -b + BITE) for a, b, c, d in place.open_over(storey)]
     rects += [(x0 - CUT_KEEP, z0 - CUT_KEEP, x1 + CUT_KEEP, z1 + CUT_KEEP) for x0, z0, x1, z1 in
               (plan(o) for o in place.rooms.values() if o.storey >= storey and not o.shell and o not in place.voids)]
     rects += [(min(x0, x1) - OPEN_KEEP, min(-y0, -y1) - OPEN_KEEP, max(x0, x1) + OPEN_KEEP, max(-y0, -y1) + OPEN_KEEP)

@@ -249,43 +249,10 @@ static func door_open(view: MapRoomView, direction: String) -> bool:
 		return Door.of(leaf).open
 	return false
 
-## The kit's own leaf, in the kit's arch.
-##
-## The leaf is modelled three units by 3.6, wider and taller than the arch's clear opening of
-## 2.7 by 3.41, which is the rebate a shut door rests on; open, it has to have come through
-## that opening, so it is cut to it. Thinned to half, as a leaf standing free reads as a slab at
-## the kit's thickness.
-## A secret door is the same leaf in grey stone: a piece of the wall that turns. Hinged on the
-## +X jamb of the side's frame; the leaf reaches from there along -X, as the kit models it.
-## In a cave's mouth it hangs in the hole of the rock, cut to what that leaves clear (`clear`, as
-## WayOpening gives it: half the width, the leaf's top, and half the depth).
-static func hang_kit_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D, secret: bool,
-		clear: Vector3, own_colour: bool = false) -> void:
-	var mesh: Mesh = CaveKit.door_leaf()
-	# Shut, jamb to jamb and up to the crown of the opening (shut_clear()): a rebate's width of gap at every edge showed as
-	# a lit slot round the door (FIX.261); an arched opening's round keeps the leaf's top corners in its stone.
-	var width: float = 2.0 * clear.x
-	var stretch := Vector3(width / CaveKit.LEAF_WIDTH, clear.y / CaveKit.LEAF_HEIGHT, 0.5)
-	# Hinged on the jamb at the room's face of the arch, at the corner of the leaf's room face, so
-	# that shut it lies in the mouth of the opening and open it turns into the room, its thickness
-	# towards the middle of the way.
-	var hinge := Vector3(clear.x, 0.0, -clear.z)
-	# Warmed a little, so a timber door is not the same grey as the arch round it. Warmed
-	# rather than given more of the pack's own colour: seen edge on, what shows of the leaf is
-	# its iron banding, which the pack colours lavender.
-	var source := mesh.surface_get_material(0) as StandardMaterial3D
-	var material: ShaderMaterial = Palette.shade(source, view.kit_tint * Color(1.0, 0.88, 0.74), view.kit_saturation)
-	if secret:
-		material = Palette.shade(source, (WallKits.OWN_COLOUR if own_colour else view.kit_tint) * Color(0.74, 0.80, 0.80), 0.0)
-	var leaf := MeshInstance3D.new()
-	leaf.name = "DoorLeaf"
-	leaf.mesh = mesh
-	leaf.material_override = material
-	leaf.set_meta("opaque_material", material)
-	surface.add_child(leaf)
-	# The mesh is centred on its thickness; carried out by half of it, its room face is on the hinge.
-	hang_leaf(view, leaf, turn, Vector3.DOWN, hinge, stretch,
-		Transform3D(Basis(), Vector3(0.0, 0.0, CaveKit.LEAF_THICKNESS / 2.0)), DOOR_SWING)
+static func hang_kit_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D, stony: bool, clear: Vector3) -> void:
+	var mesh: Mesh = CaveKit.door_leaf(stony)
+	if mesh != null:
+		hang_own_leaf(view, surface, turn, false, clear, WallKits.plain_leaf(stony), mesh)
 
 static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D, secret: bool, clear: Vector3,
 		own: WallKits.Leaf, mesh: Mesh, finish: Array = []) -> void:
@@ -301,7 +268,7 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		push_warning("WayLid: the door leaf %s is %s as modelled, its entry says %s" % [own.path, bounds.size, own.size])
 	var material: ShaderMaterial = view.kit_material(mesh)
 	if finish.size() == 3:
-		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(finish[0], finish[1], finish[2]), 0.0)
+		material = finished(mesh, finish)
 	elif secret:
 		material = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, WallKits.OWN_COLOUR * Color(0.74, 0.80, 0.80), 0.0)
 	var corner := Transform3D(Basis(), -Vector3(bounds.end.x, bounds.position.y, bounds.position.z))
@@ -319,6 +286,9 @@ static func hang_own_leaf(view: MapRoomView, surface: Node3D, turn: Transform3D,
 		var hinge := Vector3(-hinge_x if left else hinge_x, 0.0, -clear.z)
 		hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, hinge,
 			Vector3(-scale.x if left else scale.x, scale.y, scale.z), corner, DOOR_SWING)
+
+static func finished(mesh: Mesh, finish: Array) -> ShaderMaterial:
+	return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(finish[0], finish[1], finish[2]), 0.0)
 
 ## A door made of what its name says (the record's leaf): a clump of the hedge's own plants
 ## for growth, a boulder of the banks' rocks for rock, `width` across and `height` tall, its room face
@@ -367,8 +337,8 @@ static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:
 ## The lids of a way up or down (the bake's lid leaves): the plank lid between rails (hatch over a way up, trapdoor over a way down),
 ## a carpet, growth, a boulder, a coffin, an altar.
 const LIDS: Array[String] = ["hatch", "trapdoor", "carpet", "growth", "boulder", "coffin", "altar"]
-## What a found secret's `found_leaf` hangs as (D4): cut branches, a boulder of the bank, the rock's own face, a slab flush with the wall.
-const FOUND_AS: Dictionary = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab"}
+## What a found secret's `found_leaf` hangs as (D4): cut branches, a boulder of the bank, the rock's own face, a slab flush with the wall, a wooden board.
+const FOUND_AS: Dictionary = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab", "board": "plank"}
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
 const STONY: Array[String] = ["stone", "rock", "marble", "granite"]
 
@@ -436,6 +406,6 @@ static func hang_way_leaf(view: MapRoomView, lid: Dictionary, surface: Node3D, t
 			if own != null and mesh != null:
 				hang_own_leaf(view, surface, turn, secret, clear, own, mesh)
 			elif CaveKit.door_leaf() != null:
-				hang_kit_leaf(view, surface, turn, secret or stony, clear, stony)
+				hang_kit_leaf(view, surface, turn, secret or stony, clear)
 		"":
 			count(view, UNBAKED)

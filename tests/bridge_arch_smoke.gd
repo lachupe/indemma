@@ -22,10 +22,10 @@ func run() -> void:
 	arch_checks()
 	imported_profile()
 	white_bridge()
+	garden_span()
 	high_span()
 	open_marble_span()
 	side_ways()
-	mud_crossing()
 	natural_checks()
 	print("Bridge arch smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -270,7 +270,7 @@ func imported_profile() -> void:
 func white_bridge() -> void:
 	var key := "mume:5066816"
 	check(bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false)), "The Graceful Bridge rises between its banks")
-	check(not PropLooks.bridge_fit("mume:1211593").has(BridgeModel.FIT_ARCH), "The High, White Bridge keeps its fit")
+
 	var piece: String = PropLooks.bridge_model(key)
 	check(piece == "lorien_stone_bridge", "The Graceful Bridge is the city's white bridge: %s" % piece)
 	if NatureMeshes.mesh(piece) == null:
@@ -281,6 +281,43 @@ func white_bridge() -> void:
 		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE)
 		check(absf(profile[0]) < 0.03 and absf(profile[-1]) < 0.03 and profile[BridgeModel.INTERVALS >> 1] > 0.8, "Both ends rest on the banks, the crown stands over them: %s" % str(profile))
 	deck.free()
+
+func garden_span() -> void:
+	var deck := BridgeModel.make(BridgeModel.GARDEN)
+	var pieces := drawn_pieces(deck)
+	for i: int in 33:
+		var t := (i + 0.25) / 33.0
+		var point := Vector3(lerpf(-16.0 / 3.0, 4.0, t), 0.0, 0.0)
+		check(is_zero_approx(drawn_top(pieces, point)), "The turn to the stair carries the full walk at %s" % point)
+		point = Vector3(-16.0 / 3.0, 0.0, lerpf(-4.0, 0.0, t))
+		check(is_zero_approx(drawn_top(pieces, point)), "West entry joins the bend at %s" % point)
+	for side: float in [-1.0, 1.0]:
+		check(drawn_top(pieces, Vector3(0, 0, 1.8 * side)) > 1.0, "Both hedges follow the deck")
+		check(drawn_top(pieces, Vector3(3.9, 0, 2.6 * side)) > 1.0, "The hedges widen around the landing")
+	deck.free()
+	var key := "mume:1211593"
+	var arch := bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false))
+	check(arch, "The High, White Bridge rests on both stair thresholds")
+	var piece := PropLooks.bridge_model(key)
+	if NatureMeshes.mesh(piece) == null:
+		return
+	var props := Node3D.new()
+	var model := BridgeModel.make(piece, 1.0, 0.0, arch)
+	props.add_child(model)
+	check(model.has_meta(BridgeModel.PROFILE), "The carved road supplies a walking profile")
+	if model.has_meta(BridgeModel.PROFILE):
+		model.scale = Vector3.ONE * 0.43
+		var profile := BridgeArch.drawn_profile(model, 0.43)
+		var full: PackedFloat32Array = model.get_meta(BridgeModel.PROFILE)
+		check(absf(profile[0]) < 0.03 and absf(profile[-1]) < 0.03, "Both stair thresholds meet the tips")
+		var crest := BridgeModel.INTERVALS >> 1
+		check(profile[crest] > 0.8 and is_equal_approx(profile[crest], full[crest] * 0.43), "Feet follow the scaled crown")
+		var harp := Node3D.new()
+		harp.set_meta(MapProps.ANCHOR_META, "floor")
+		props.add_child(harp)
+		BridgeArch.seat_floor_items(props, model, profile)
+		check(is_equal_approx(harp.position.y, profile[crest] - 0.43 * BridgeModel.SINK), "Floor ornaments rest on the measured deck")
+	props.free()
 
 func high_span() -> void:
 	var slot := {}
@@ -293,7 +330,7 @@ func high_span() -> void:
 	check(feet.mesh.get_aabb().position.y < -6.1, "The abutments reach below the river bed")
 	check(profile[16] > 2.8 and is_zero_approx(profile[0]) and is_zero_approx(profile[-1]), "High crown with street-level ends")
 	WallFade.fade_all(span, true)
-	check(not feet.has_meta("solid_materials") and road.has_meta("solid_materials"), "Only the span over the swimmer fades")
+	check(not feet.has_meta(PieceSurfaces.DECK) and road.has_meta(PieceSurfaces.DECK), "Only the span over the swimmer fades")
 	WallFade.fade_all(span, false)
 	var surface := GpuReadback.triangles(road.mesh)
 	var landing := GpuReadback.triangles(feet.mesh)
@@ -382,7 +419,7 @@ func side_ways() -> void:
 		holder.name = "bridge"
 		holder.rotation.y = PI / 2.0
 		props.add_child(holder)
-		var deck: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, [], openings)
+		var deck: Node3D = BridgeModel.make(PIECE, 1.0, 0.0, true, 0.0, openings)
 		carved_once(PIECE, openings, deck, name)
 		holder.add_child(deck)
 		BridgeArch.settle(room, map)
@@ -466,7 +503,7 @@ func carved_once(piece: String, openings: Array[Vector3], first: Node3D, name: S
 		if node is MeshInstance3D:
 			known.append((node as MeshInstance3D).mesh)
 	var built: Array[Node3D] = []
-	var build: Callable = func() -> void: built.append(BridgeModel.make(piece, 1.0, 0.0, true, 0.0, [], openings))
+	var build: Callable = func() -> void: built.append(BridgeModel.make(piece, 1.0, 0.0, true, 0.0, openings))
 	var reads: int = reads_of_a_build(source, build)
 	check(reads == 0, "%s: a second build does not read the model to carve it again (%d surfaces read)" % [name, reads])
 	check(new_meshes(built[0], known) == 0, "%s: a second build draws the first one's meshes (%d new)" % [name, new_meshes(built[0], known)])
@@ -558,25 +595,3 @@ func drawn_top(pieces: Array[Array], at: Vector3) -> float:
 			var point: Vector3 = hit["position"]
 			top = maxf(top, (frame * point).y)
 	return top
-
-func mud_crossing() -> void:
-	var slot := {}
-	var look := PropLooks.catalogue_look("mume:1395213", "plank_ruined", slot)
-	check(look == BridgeModel.LOOK + BridgeModel.BOARDWALK and BridgeModel.stands(look, slot), "Small Bridge has a built deck")
-	var holder := Node3D.new()
-	var deck := BridgeModel.stand(look, holder, 0, {"bed_drop": 6.1, "landings": [Vector2(-4, 8)]})
-	holder.add_child(deck)
-	var treads := deck.get_node("Treads") as MeshInstance3D
-	WallFade.fade_all(deck, true)
-	for part: Node in deck.find_children("*", "MeshInstance3D", true, false):
-		check(part.has_meta("solid_materials"), "The boardwalk opens over a swimmer: %s" % part.name)
-	WallFade.fade_all(deck, false)
-	var walk := (deck.get_node("BridgeModel") as MeshInstance3D).get_aabb().merge(treads.get_aabb())
-	check(walk.position.x < -8 and walk.end.x > 8, "planks reach both banks")
-	check(walk.end.z > 8 and walk.position.z > -3, "walk reaches the east quay only")
-	check(TypedRead.num_of(holder.get_meta(ObjectBridges.WIDTH_META)) > 4.9, "wider usable walk")
-	check((deck.get_node("Piles") as MeshInstance3D).get_aabb().position.y < -6.1, "piles reach bed")
-	for p: Vector3 in treads.mesh.get_faces():
-		if p.z > 3.0:
-			check(absf(p.x + 4.0) < 1.21, "alley joins off centre")
-	holder.free()

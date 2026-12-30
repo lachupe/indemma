@@ -309,6 +309,8 @@ static func clear_floor(occ: RoomOccupants, point: Vector3, floor_pass: FloorPas
 		var spot: Variant = occ.role_spots[role]
 		if spot is Vector3 and RoomOccupants.flat_distance(point, spot) < RoomOccupants.ROLE_CLEARANCE * s:
 			return false
+	if not StandClear.is_free(StandClear.models(built_view(occ)), point):
+		return false
 	if floor_pass != null:
 		return FigureFloor.allows(floor_pass.view, point, body_radius(occ), floor_pass.obstacles, floor_pass.doors, floor_pass.to_view, true, s)
 	var view: MapRoomView = built_view(occ)

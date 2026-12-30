@@ -385,7 +385,7 @@ func build_flight(node: Node3D, view: MapRoomView, side: int, door: Vector3, ris
 		lay_rising(flight, view, side, wide)
 	else:
 		lay_falling(flight, view, wide)
-	var waits: PackedStringArray = KitLoad.paths_of(KitStair.step_of(view.wall_kit))
+	var waits: PackedStringArray = KitLoad.paths_of(KitStair.step_of(view.stair_kit()))
 	if not waits.is_empty():
 		KitLoad.when_in(waits, draw_again)
 
@@ -397,23 +397,23 @@ func lay_rising(flight: Node3D, view: MapRoomView, side: int, wide: float) -> vo
 	var size := Vector2(wide, PASSAGE_FROM - PASSAGE_TO)
 	var foot: float = floor_span(flight.transform, view, wide, -PASSAGE_FROM, -PASSAGE_FROM).y
 	var sunk: float = foot - floor_span(flight.transform, view, wide, -PASSAGE_FROM, 0.0).x + PASSAGE_SUNK
-	var of_kit: bool = KitStair.draws(view.wall_kit, "stairs", "stone", WayShape.FINISHED, PASSAGE_RISE, size, true)
-	var step: Mesh = KitStair.step_of(view.wall_kit)
+	var of_kit: bool = KitStair.draws(view.stair_kit(), "stairs", "stone", WayShape.FINISHED, PASSAGE_RISE, size, true)
+	var step: Mesh = KitStair.step_of(view.stair_kit())
 	var count: int = KitStair.steps(PASSAGE_RISE, size.y)
 	var courses: int = ceili(sunk / (PASSAGE_RISE / count))
 	var body: String = "body|%s|%.3f|%d" % [of_kit, wide, courses]
 	var solid: ArrayMesh = ModelMeshes.keep(_laid, body, func() -> ArrayMesh:
-		return KitStair.solid_flight(KitStair.step_of(view.wall_kit), PASSAGE_RISE, size, PASSAGE_TO, courses, of_kit))
+		return KitStair.solid_flight(KitStair.step_of(view.stair_kit()), PASSAGE_RISE, size, PASSAGE_TO, courses, of_kit))
 	add_part(flight, "Body", solid, Vector3(0.0, foot, -PASSAGE_FROM), Palette.as_colour(step, 0, KitStair.stone_of(view)))
 	if not of_kit:
 		return
 	var broken: bool = KitStair.broken_at(view.id, Grid.SIDES[side])
-	var key: String = "%s|%.3f|%s" % [view.wall_kit, wide, broken]
-	var laid: ArrayMesh = ModelMeshes.keep(_laid, key, func() -> ArrayMesh: return KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size, false, false, broken))
+	var key: String = "%s|%.3f|%s" % [view.stair_kit(), wide, broken]
+	var laid: ArrayMesh = ModelMeshes.keep(_laid, key, func() -> ArrayMesh: return KitStair.laid(view.stair_kit(), true, PASSAGE_RISE, size, false, false, broken))
 	add_part(flight, "StairParts", laid, Vector3(0.0, foot, -(PASSAGE_FROM + PASSAGE_TO) * 0.5), view.kit_material(step))
 
 func lay_falling(flight: Node3D, view: MapRoomView, wide: float) -> void:
-	var step: Mesh = KitStair.step_of(view.wall_kit)
+	var step: Mesh = KitStair.step_of(view.stair_kit())
 	var stone: Color = KitStair.stone_of(view)
 	var tread: float = PASSAGE_FROM / PASSAGE_STEPS
 	for index: int in range(PASSAGE_STEPS):
@@ -422,8 +422,8 @@ func lay_falling(flight: Node3D, view: MapRoomView, wide: float) -> void:
 		var colour: Color = stone.lerp(STEP_DARK, TREAD_SHADE * index / (PASSAGE_STEPS - 1.0))
 		var bed := AABB(Vector3(-wide * 0.5, level.x - PASSAGE_SUNK, from - TREAD_JOINT), Vector3(wide, level.y - level.x + PASSAGE_SUNK + TREAD_TOP * 0.5, tread + TREAD_JOINT))
 		var slab := AABB(Vector3(-wide * 0.5, level.y - TREAD_TOP, from), Vector3(wide, TREAD_TOP * 2.0, tread - TREAD_JOINT))
-		DrawReach.none(add_part(flight, "Bed", block(view.wall_kit, bed.size), bed.get_center(), Palette.as_colour(step, 0, colour.lerp(STEP_DARK, TREAD_SHADE))))
-		DrawReach.none(add_part(flight, "Tread", block(view.wall_kit, slab.size), slab.get_center(), Palette.as_colour(step, 0, colour)))
+		DrawReach.none(add_part(flight, "Bed", block(view.stair_kit(), bed.size), bed.get_center(), Palette.as_colour(step, 0, colour.lerp(STEP_DARK, TREAD_SHADE))))
+		DrawReach.none(add_part(flight, "Tread", block(view.stair_kit(), slab.size), slab.get_center(), Palette.as_colour(step, 0, colour)))
 
 func block(kit: String, size: Vector3) -> ArrayMesh:
 	var held: Vector3 = size.snappedf(0.01)

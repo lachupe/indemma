@@ -72,6 +72,8 @@ func examine_switches(root_folder: String) -> void:
 	var table: ShareTable = share.dialog.table
 	share.open_program()
 	check(table.looks.keys() == Array(Collector.KINDS) and table.sends.keys() == FindsShare.FINDS, "Send for five kinds, Examine for three")
+	check(not table.looks[FindsShare.MOBS].button_pressed, "Examine starts off while Send starts on")
+	table.sends[FindsShare.MOBS].button_pressed = false
 	check(table.looks[FindsShare.MOBS].disabled, "no Examine without Send")
 	share.dialog.everything_button.pressed.emit()
 	check(share.shares == DataProgramDialog.all_of(true) and not share.collector.active(), "Share everything sends every kind and examines none")
@@ -117,6 +119,13 @@ func run() -> void:
 	var waiting: Dictionary = share.queue_request(request(first))
 	check(share.outbox().is_empty() and share.held.size() == 1 and str(waiting["message"]).contains("tick"),
 		"without tickets shared a request is held, nothing is queued, and the player is asked")
+	check(share.dialog.chosen() == DataProgramDialog.default_shares() and share.dialog.contact.editable,
+		"first offer defaults Send, tickets, and avatar/profile ON")
+	check(share.dialog.table.examined() == {"items": false, "mobs": false, "objects": false},
+		"first offer defaults auto-examine OFF")
+	share.dialog.pane.select_topic(FindsShare.LOOK)
+	check(share.dialog.pane.explanation_body.text == DataProgramDialog.LOOK_WORDS,
+		"selecting a topic updates the right-hand explanation pane")
 	share.dialog.contact.text = "typed, then Not now"
 	share.dialog.canceled.emit()
 	check(share.contact.is_empty(), "Not now keeps no contact")
@@ -190,8 +199,8 @@ func run() -> void:
 	share.batch = share.outbox()
 	share.took_records(429, {"accepted": [], "duplicate": [], "rejected": [{"id": first, "reason": "rate limit", "retry": true}]})
 	check(share.outbox().size() == 2 and share.wait == FindsShare.BACKOFF[0], "over the rate limit: kept, and a wait")
-	check(share.said[-1].contains("busy") and share.said[-1].contains("2 map request(s)"),
-		"FEAT.464: the log says why (busy) and what waits: %s" % share.said[-1])
+	check(share.said[-1].contains("limit") and not share.said[-1].contains("busy") and share.said[-1].contains("2 map request(s)"),
+		"FEAT.464: the log says why (a limit) and what waits: %s" % share.said[-1])
 	var told: int = share.said.size()
 	share.batch = share.outbox()
 	share.took_records(429, {"accepted": [], "duplicate": [], "rejected": []})
@@ -221,6 +230,7 @@ func run() -> void:
 	again.free()
 	share.free()
 	answers(root + "-answers")
+	reports_first(test_path("reports_first"))
 
 	for folder: String in ["outbox", "rejected", ""]:
 		var path: String = root.path_join(folder)
@@ -229,6 +239,74 @@ func run() -> void:
 		DirAccess.remove_absolute(path)
 	print("finds_share_smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
+
+func send_shared(share: FindsShare, code: int, takes_requests: bool, takes_updates: bool) -> void:
+	share.batch = share.shared_batch()
+	share.batch_requests.clear()
+	var accepted: Array[String] = []
+	var rejected: Array[Dictionary] = []
+	for path: String in share.batch:
+		var id: String = path.get_file().get_basename()
+		var is_request: bool = str(JsonFile.read(path)["kind"]) == "request"
+		if is_request:
+			share.batch_requests.append(id)
+		if takes_requests if is_request else takes_updates:
+			accepted.append(id)
+		else:
+			rejected.append({"id": id, "reason": "rate limit", "retry": true})
+	share.took_records(code, {"accepted": accepted, "duplicate": [], "rejected": rejected})
+
+func batch_kinds(share: FindsShare) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for path: String in share.shared_batch():
+		out.append(str(JsonFile.read(path)["kind"]))
+	return out
+
+func pass_time(share: FindsShare, seconds: float) -> void:
+	share.busy = "records"
+	share.process_frame_work(seconds)
+	share.busy = ""
+
+## FIX.2345: the player's reports go before the learned finds, and a limit on the finds does not hold them back.
+func reports_first(folder: String) -> void:
+	var share := FindsShare.new()
+	share.root = folder
+	share.shares = DataProgramDialog.all_of(true)
+	share.set_picture_mode(FindsShare.PICTURE_NEVER)
+	share.install_id = "e".repeat(32)
+	share.token = "t"
+	for number: int in FindsShare.BATCH + 5:
+		share.queue_update("mobs", "orc %d" % number, {"text": "x"}, "")
+	share.queue_request(request("f".repeat(32)))
+	share.queue_request(request("e".repeat(32)))
+	var first: PackedStringArray = batch_kinds(share)
+	check(first.size() == FindsShare.BATCH and first.slice(0, 3) == PackedStringArray(["request", "request", "update"]),
+		"reports go first in a batch: %s" % str(first.slice(0, 3)))
+
+	send_shared(share, 429, true, false)
+	check(share.waiting_counts() == Vector2i(0, FindsShare.BATCH + 5), "the reports were taken, the finds wait")
+	check(share.shared_batch().is_empty() and share.wait >= FindsShare.BACKOFF[0], "the refused finds are held back for a while")
+	check(share.said[-1].contains("limit") and share.said[-1].contains("Your reports waiting: 0") and not share.said[-1].contains("busy"),
+		"it says a limit was reached and that no report waits: %s" % share.said[-1])
+	share.queue_request(request("d".repeat(32)))
+	check(share.wait <= FindsShare.SOON and batch_kinds(share) == PackedStringArray(["request"]),
+		"a new report is sent soon, without the held finds: %s" % str(batch_kinds(share)))
+
+	send_shared(share, 429, false, false)
+	check(share.wait == FindsShare.BACKOFF[0] and share.said[-1].contains("limit") and share.said[-1].contains("1 map request(s)"),
+		"a server that refuses the report too: it waits and says so: %s" % share.said[-1])
+	send_shared(share, 200, true, true)
+	pass_time(share, FindsShare.BACKOFF[-1])
+	check(share.wait <= FindsShare.SOON and share.shared_batch().size() == FindsShare.BATCH, "the finds are tried again after their wait")
+
+	send_shared(share, 429, true, false)
+	check_eq(share.wait, FindsShare.BACKOFF[1], "finds refused again wait longer")
+	pass_time(share, FindsShare.BACKOFF[1])
+	send_shared(share, 200, true, true)
+	share.queue_update("mobs", "a late orc", {"text": "x"}, "")
+	send_shared(share, 429, true, false)
+	check_eq(share.wait, FindsShare.BACKOFF[0], "after finds were taken the wait starts short again")
+	share.free()
 
 ## Engine errors (not script errors, not a failed check) printed while it listens: JSON.parse_string()'s
 ## "Parse JSON failed" and the like.

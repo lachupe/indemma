@@ -418,13 +418,19 @@ func run() -> void:
 	frame("MMapper.Char.Item", {"action": "drop", "item": "the wafer", "text": "You drop the wafer."})
 	await settle()
 	check(inventory.model.find_in(inventory.model.inventory, "a lembas wafer") < 0, "a wafer dropped is gone")
+	var carried_before: int = inventory.model.inventory.size()
+	frame("MMapper.Char.Command", {"id": "eaten", "command": "eat flask", "action": "eat", "status": "pending"})
+	frame("MMapper.Char.Command", {"id": "eaten", "command": "eat flask", "action": "eat", "status": "observed", "successes": 1})
+	await settle()
+	check(inventory.model.inventory.size() == carried_before - 1 and inventory.model.find_in(inventory.model.inventory, "a flask of orkish draught") < 0,
+		"what was eaten leaves the window at once")
 	frame("MMapper.Char.Item", {"action": "refused", "reason": "slot-taken", "slot": "legs", "place": "legs",
 		"text": "You are already wearing something on your legs."})
 	await settle()
 	check(window.status.text == "You are already wearing something on your legs.", "a refusal is said in the status line")
 	check(items.carried_asked() and (items.quiet == null or items.quiet.quiet < 1), "the direct listing sent after dragging is outstanding")
 	frame("MMapper.Char.Inventory", inventory_payload(INVENTORY))
-	check(items.carried_doubted and inventory.model.inventory.front().name == "a flask of orkish draught"
+	check(items.carried_doubted and inventory.model.inventory.front().name == "a diamond ring"
 		and inventory.model.find_in(inventory.model.inventory, "a lembas wafer") < 0, "the older listing cannot undo the gain or restore the dropped wafer")
 	var before_fresh: int = link.sent.size()
 	items.process_frame_work(CharItemsScript.ASK_RETRY_S)
@@ -512,6 +518,18 @@ func run() -> void:
 	var before_poll: int = link.sent.size()
 	inventory.process_frame_work(0)
 	check(link.sent.size() == before_poll + 1 and link.sent.back() == "look", "open inventory polls stale room contents")
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var had_quiet: int = reader.quiet
+	var was_playing: bool = reader.playing
+	reader.quiet = 1
+	reader.playing = true
+	settle_reads_at_once(reader)
+	var before_quiet: int = link.sent.size()
+	check(inventory.read(inventory.room_query()) and link.sent.size() == before_quiet and str(reader.out.get("text", "")) == inventory.room_query(),
+		"the window's own room look is asked quietly, so the room is not printed into the transcript")
+	reader.stop()
+	reader.quiet = had_quiet
+	reader.playing = was_playing
 	inventory._asked_ground_ms = -1000000
 	app.vitals.vitals["opponent"] = "an orc"
 	check(not inventory.request_ground(), "ground polling pauses during combat")

@@ -139,8 +139,15 @@ past 10.25 they would leave the vault. The wall ends in the tower's body (`cover
 other side the footprint crosses lays round it; no side piece stands on the gate's side, and a room outside the gate that is no room of the
 town keeps no wall of its own. The timber leaves and the planks and bars round them are the way object's (`WayObject.TowerGate`) and hang on
 the face of the room that holds the tower, so Discovery shows tower and gate together. Props and figures of every room under it keep out of
-its two legs (`KeptClear.tower_legs()`), and it is see-through while the character stands in its body or a stub or behind one for the camera
-(`SideKitDraw.fade_over()`). `GATES` names the room by its stable key; the edge step writes the room into the gate's record (`doorway.holds`)
+its two legs (`KeptClear.tower_legs()`). Seen from outside it is the whole tower, solid, and see-through only while the character stands in a
+stub, the camera is in it, or it stands between the camera and the character. While the character stands in its body (under it) it opens like a
+house (ADR 0600, `SideKitDraw.fade_over()`): the whole tower is not drawn and its open form (`OPEN_FORMS`: front wall, back wall, the two side
+masses with the passage's walls, the floor; `city_towers.OPEN_PARTS`, one GLB each at the tower's origin) stands at the same pose. Those parts
+end at `city_towers.CUT` = 10.55 m, under a coping: above the vault's soffit (9.19) and the arch's ring of stones, so each arch still reads
+whole, below the corbels and ledges, which are lid with the vault, the deck, the breastwork and the hut. A part is see-through only while it
+stands between the camera and the character (the camera's see-through setting, as for house walls); the others stay solid, and the gate's
+leaves and ironwork are the way object's and do not change. The lid is per tower model on a tile, not per tower: the world has one gate
+tower. `GATES` names the room by its stable key; the edge step writes the room into the gate's record (`doorway.holds`)
 and stops the bake when the game's map lacks the room or its door (`checks.gate_problems()`), and a gate in no stone ring is a T0 failure
 of the side stage (`city_ring.towerless()`). The pieces
 are the side's own: an open street's side gets the ring in place of FIX.530's room-high town wall, a building's keeps its wall with the
@@ -238,7 +245,8 @@ Where two rooms side by side stand at different heights, the higher room builds 
 rock (`build_cliff()`, `RoomFaces.face_look()`): columns that tone from the bank's rock to the land's own (`CLIFF_TONE` 5 to 10
 units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `RELIEF_GAIN`), with waves and streaks
 along the row. `RoomAttach.floor_shader()` picks `terrain_floor.gdshader`, or `terrain_floor_cut.gdshader` where the room cuts land away
-(`land_sides`), for every terrain type: dry ground (0 to 3), the bed and bank of water, shallows and rapids (4 to 6, slot 0 the bed
+(`land_sides`), for every terrain type (an uncut floor seen through over the character is a copy with `terrain_floor_over.gdshader`,
+`Palette.faded()`, which follows its source's parameters): dry ground (0 to 3), the bed and bank of water, shallows and rapids (4 to 6, slot 0 the bed
 by `FloorSlots.bed_material()`, `where.a` the shore margin that masks snow, ice and wet) and the sea bottom (7, `bottom_pebbles`).
 The water itself is a sheet of `water_surface.gdshader` (`MapTerrain.build_floor_water()`): the floor's own mesh plus 0.04 for a room of water,
 hidden until the room's `FloorPicture` settles and then reading the same shore texture as the floor (full water to the edge when the
@@ -257,6 +265,12 @@ wall is kit stone the arch already stands in it (`CaveKit` segments); elsewhere 
 leaf is sized to its clear opening, hinged on the inside of a jamb, and hung shut. `DoorState` opens
 the body's room's leaves from Room.Info, and the room across's copy with them: a leaf swings `DOOR_SWING` (80°) into the
 room, a DELAYED door slowly. A leaf is a `MeshInstance3D` named `DoorLeaf*` carrying a `Door` (`Door.of()`).
+
+**Which face hangs it.** A way with one hinge hangs its leaf from the hinge face, in that room's view or on the front of
+its unknown house. With Discovery on, while neither stands, the other face of the same frame hangs it, so a door or gate
+never stands open for want of the room behind it, and never twice. The ways decide this among themselves as they enter,
+leave, show and hide (`WayObject.stands_in_for_hinge()`, `reseat()`), not from what is known; a secret way keeps its own
+rules (MAPEDIT.1768).
 
 **A door secret from one room only.** With Discovery on and the way not found, the room it is secret from has the cover and the other room the leaf
 (ADR 0504). Many leaves are built for both rooms (a slab as deep as the wall, a boulder, a bookcase on each face), so while the way is shut
@@ -343,7 +357,9 @@ buildings with a party wall. Inside an instance only a way between rooms standin
 other, with or without a door between them, are separate buildings (the user, 2026-12-19, MAPEDIT.1471: two separate huts or
 buildings are joined only where a hand states it). A hand's `one_roof` on an instance's space line makes its roofed rooms standing
 beside each other one building, one roof over them (`joined()`, `SpaceNesting.one_roof()`; the Last Bridge Fortress, MAPEDIT.1427:
-The Entrance Hall of the Temple under Dark Hallway's choked end). An instance's indoor rooms
+The Entrance Hall of the Temple under Dark Hallway's choked end). Where only some rooms of an instance are one house,
+`one_roof` is a list of room groups instead, and only rooms of one group are joined (FEAT.896; never two rooms that only a hidden
+way links). An instance's indoor rooms
 on neighbouring cells meet, a room a hand drew narrower keeping its size while its neighbour comes to it
 (`RoomPositions.meet_neighbours()`, MAPEDIT.1437); a room inside an instance is drawn at full height whatever its
 rectangle (`MapLayout.scale_of()`), so one building's rooms stand one height under one lid. The building's key is its lowest room id. Every roofed group has a lid whatever its size, except a group in

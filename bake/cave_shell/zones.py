@@ -2,7 +2,7 @@
 
 The cave step hands bake/play_zones.py one entry a room (OUT/play_zones_cave.json, play_zones.cave_row()): a floor mask in the room's
 own frame (x east, z south of its middle, a unit a cell, row 0 the northmost), "1" where the hollow is open at least CLEAR units from its
-rock and from the rim of a pit or a chasm (pits.py), and the stand point on the deepest of that floor. Scale 1: the user, 2026-11-24,
+rock and from the rim of a pit, a chasm (pits.py) or an open shaft (shaft_edge.py), and the stand point on the deepest of that floor. Scale 1: the user, 2026-11-24,
 would rather grow rooms than draw people small, so the cave keeps its people at their size and only says where its floor is. A room of water, or one whose floor is too small to hold
 a figure, gets no entry and keeps today's area."""
 from __future__ import annotations
@@ -25,7 +25,7 @@ def floor_mask(f, r):
     ax = np.arange(-hx + 0.5, hx, 1.0)
     az = np.arange(-hy + 0.5, hy, 1.0)
     LX, LZ = np.meshgrid(ax, az)
-    depth = np.minimum(-f(cx + LX, cy - LZ), pits.off(f, cx + LX, cy - LZ))
+    depth = np.minimum.reduce([-f(cx + LX, cy - LZ), pits.off(f, cx + LX, cy - LZ), f.shaft(cx + LX, cy - LZ)])
     open_ = depth >= CLEAR
     piece = largest_piece(open_)
     if piece.sum() < LEAST:

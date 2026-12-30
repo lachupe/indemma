@@ -15,7 +15,7 @@ gentle 1.0 grade only toward the side its `rises_toward` / `falls_toward` row na
 """
 import re
 
-from bake.shared import vocab
+from bake.shared import vocab, words
 from bake.shared.grid import STEP_MAX
 
 COMPASS = re.compile(r'\b(north|south|east|west)(?:ern)?\b', re.I)
@@ -62,7 +62,14 @@ def sides_of(text):
     South Downs': a capitalised compass word before a capitalised word)."""
     text = text or ''
     return sorted({m.group(1)[0].lower() for m in COMPASS.finditer(text)
-                   if not (m.group(0)[0].isupper() and NAMED.match(text, m.end()))})
+                   if not (m.group(0)[0].isupper() and NAMED.match(text, m.end()))
+                   and not words.excepts(text, m.group(1))})
+
+
+def excepted_sides(reading, basis_ok):
+    """The compass sides, as letters, that a relief cliff or drop row of the room excepts ("all sides but south")."""
+    return {letter for row in (reading or {}).get('features') or [] if is_relief_cliff(row) and basis_ok(row[3])
+            for letter, word in SIDE_WORD.items() if words.excepts(row[2], word)}
 
 
 def verdict(reading, name):
@@ -188,12 +195,18 @@ def no_side(reading):
                if is_relief_cliff(row) and row[3] in QUOTED and not sides_of(row[2]))
 
 
-def way_rows(rows, soft, rank, counts):
+def way_rows(rows, soft, rank, counts, open_from=frozenset()):
     """reading_facts()'s rows of one exit pair, (value, basis, text, room, source 'rises'/'relief'), and its landform
     rows `soft`, before the better basis is chosen: (rows, soft) less what does not speak of this way. A way quoted
     level (stated or compared) beside a cliff row of that side keeps the cliff off it: the cliff runs along the side.
+    A room of `open_from` excepts from its cliffs the side this way leaves it by, so the other room's cliff row is
+    not about this way.
     A ring speaks of the room's whole round, the way's own rows (even context ones) of this way: where they say the
     other way, the ring is not this way's statement. `rank(rows)`: the best basis' place in the order."""
+    shut = [r for r in rows if r[4] == 'relief' and open_from - {r[3]}]
+    if shut:
+        rows = [r for r in rows if r not in shut]
+        counts["a neighbour's cliff rows on a side the room excepts (that way is open)"] += 1
     reliefs = [r for r in rows if r[4] == 'relief']
     level = [r for r in rows if r[4] == 'rises' and r[0] == 0 and r[1] in ('stated', 'compared')]
     if reliefs and level and rank(level) <= rank(reliefs):
@@ -213,18 +226,22 @@ class Hints:
 
     def __init__(self, readings, ids, mm, basis_ok, counts, enclosed, water, aloft):
         self.mm, self.enclosed, self.water, self.aloft = mm, enclosed, water, aloft
-        self.reliefs, self.rings, self.gentles = {}, {}, {}
+        self.reliefs, self.rings, self.gentles, self.excepted = {}, {}, {}, {}
         for i in sorted(ids):
             r = readings.get(i)
             if r is None:
                 continue
             self.reliefs[i], skipped = side_rows(r, basis_ok)
+            self.excepted[i] = excepted_sides(r, basis_ok)
             for why, _row in skipped:
                 counts[why] += 1
             ring = ring_of(r)
             if ring and basis_ok(ring[2]) and mm[i]['terrain'] not in enclosed:
                 self.rings[i] = ring
             self.gentles[i] = {side: [x for x in got if basis_ok(x[1])] for side, got in gentle_rows(r).items()}
+
+    def excepts(self, i, letter):
+        return letter in self.excepted.get(i, ())
 
     def relief(self, i, letter):
         return self.reliefs.get(i, {}).get(letter, [])

@@ -32,7 +32,7 @@ def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, hel
     for r in doc["reaches"]:
         levels[r["id"]] = r["level"]
     dried = wet_under_decks(fine, final, meta["box"], surface_doc["plates"], levels, per_cell, held=held,
-                            sheet_of=lambda labels: water_verdict.sheet_grid(labels, doc, sheets), pieces=pieces)
+                            sheet_of=lambda labels: water_verdict.sheet_grid(labels, doc, sheets), pieces=pieces, floors=floors)
     if dried:
         print("planes and faces: dry bed under the decks made water: %s" % dried, flush=True)
     made = water_verdict.decks(fine, final, meta["box"], surface_doc["plates"], doc)

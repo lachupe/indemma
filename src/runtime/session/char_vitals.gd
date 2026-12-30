@@ -7,8 +7,10 @@ signal character_switched
 
 const POOLS: PackedStringArray = ["hp", "mana", "mp"]
 const SCORE_FIGURES: PackedStringArray = ["hp", "maxhp", "mana", "maxmana", "mp", "maxmp"]
-const MOVES_OLD: String = "mp-old"
+const OLD: String = "-old"
+const MOVES_OLD: String = "mp" + OLD
 const MOVES_KEEP_SECONDS: float = 60.0
+const PULSE_SECONDS: float = 0.25
 const XpFloorsScript = preload("res://src/runtime/profile/profile_xp_floors.gd")
 
 ## MUME's prompt words, best first, each with the lowest share of the pool it still describes.
@@ -39,9 +41,10 @@ var floor_from_mume: bool = false
 ## The last MMapper.Char.Level as it came: level, and those of xp, neededXp, tp and neededTp that MUME
 ## printed as numbers (the others, likely at the highest level, are left out); empty before one came.
 var level_reply: Dictionary = {}
-## The travel points Char.Vitals said when level_reply came, or -1: what has been gained since is
-## taken off its neededTp (tp_to_level()).
+## The experience and travel points Char.Vitals said when level_reply came, or -1: what has been
+## gained since is taken off neededXp (xp_to_level()) and neededTp (tp_to_level()).
 var _tp_at_reply: float = -1.0
+var _xp_at_reply: float = -1.0
 ## Where each level begins, as this session's MMapper.Char.Level replies gave it: level -> xp. The
 ## profile keeps them between sessions (`floors`).
 var level_starts: Dictionary = {}
@@ -67,13 +70,15 @@ var _room_id: float = -1.0
 var _pool_heard_at: Dictionary[String, float] = {}
 var _pool_source: Dictionary[String, String] = {}
 var _pool_time: Dictionary[String, String] = {}
+var _late_counts: Dictionary[String, bool] = {}
 var _moves_heard_at: float = -1.0
 var default_clock := SessionClock.new()
 var clock: Callable = default_clock.seconds
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.CHAR_VITALS, Protocol.CHAR_STATUS_VARS,
-		Protocol.MMAPPER_CHAR_LEVEL, Protocol.CHAR_NAME, Protocol.MMAPPER_CHAR_SCORE, Protocol.ROOM_INFO], receive)
+		Protocol.MMAPPER_CHAR_LEVEL, Protocol.CHAR_NAME, Protocol.MMAPPER_CHAR_SCORE, Protocol.ROOM_INFO,
+		Protocol.MMAPPER_COMBAT_EVENT], receive)
 
 func now() -> float:
 	return float(clock.call())
@@ -88,7 +93,7 @@ func expire_stale_moves() -> void:
 	if _moves_heard_at < 0.0 or not count_is_stale(_moves_heard_at, now()):
 		return
 	_moves_heard_at = -1.0
-	if outdate(vitals):
+	if outdate(vitals, "mp"):
 		vitals_changed.emit()
 
 func receive(package: String, payload: Variant) -> void:
@@ -128,8 +133,11 @@ func receive(package: String, payload: Variant) -> void:
 			_room_id = room
 			if moved:
 				advance_pool("mp")
-				if outdate(vitals):
+				if outdate(vitals, "mp"):
 					vitals_changed.emit()
+		Protocol.MMAPPER_COMBAT_EVENT:
+			if hits_you(fields) and now() - float(_pool_heard_at.get("hp", -INF)) >= PULSE_SECONDS and outdate(vitals, "hp"):
+				vitals_changed.emit()
 		Protocol.MMAPPER_CHAR_LEVEL:
 			level_heard(fields)
 		Protocol.CHAR_NAME:
@@ -137,6 +145,10 @@ func receive(package: String, payload: Variant) -> void:
 			character = str(fields.get("name", character))
 			note_floor()
 			status_changed.emit()
+
+static func hits_you(event: Dictionary) -> bool:
+	return event.get("kind") == Protocol.COMBAT_KIND_BLOW and event.get("outcome") == "hit" \
+		and CombatFeed.is_you(str(event.get("target", "")))
 
 func name_heard(name: String) -> void:
 	if name.is_empty():
@@ -155,6 +167,7 @@ func level_heard(fields: Dictionary) -> void:
 	if at < 0:
 		return
 	level_reply = fields.duplicate()
+	_xp_at_reply = number(vitals.get("xp"), -1.0)
 	_tp_at_reply = number(vitals.get("tp"), -1.0)
 	var xp: float = number(fields.get("xp"), -1.0)
 	var xp_now: float = number(vitals.get("xp"), -1.0)
@@ -282,19 +295,29 @@ func hit_points() -> float:
 func max_hit_points() -> float:
 	return number(vitals.get("maxhp"), -1.0)
 
+func heard_live(pool: String) -> bool:
+	return str(_pool_source.get(pool, "")) == Protocol.CHAR_VITALS and not _late_counts.has(pool)
+
 func advance_pool(pool: String) -> void:
 	pool_updates[pool] = int(pool_updates.get(pool, 0)) + 1
 
+static func says_count(fields: Dictionary, pool: String) -> bool:
+	return number(fields.get(pool), -INF) != -INF
+
+static func says_word(fields: Dictionary, pool: String) -> bool:
+	var said: Variant = fields.get(pool + "-string")
+	return said is String and not str(said).is_empty()
+
 static func reconcile_pool(pools: Dictionary, fields: Dictionary, pool: String) -> void:
 	var label: String = pool + "-string"
-	var counted: bool = fields.has(pool) and number(fields[pool], -INF) != -INF
-	var worded: bool = fields.get(label) is String and not str(fields[label]).is_empty()
+	var counted: bool = says_count(fields, pool)
+	var worded: bool = says_word(fields, pool)
 	if counted and not worded:
 		pools.erase(label)
 	elif worded and not counted:
 		pools.erase(pool)
-	if pool == "mp" and (counted or worded):
-		pools.erase(MOVES_OLD)
+	if counted or worded:
+		pools.erase(pool + OLD)
 
 func note_pools(fields: Dictionary, source: String) -> void:
 	for pool: String in POOLS:
@@ -303,10 +326,14 @@ func note_pools(fields: Dictionary, source: String) -> void:
 				advance_pool(pool)
 			continue
 		advance_pool(pool)
+		if is_old(vitals, pool) and says_count(fields, pool) and not says_word(fields, pool):
+			_late_counts[pool] = true
+		else:
+			_late_counts.erase(pool)
 		reconcile_pool(vitals, fields, pool)
 		_pool_source[pool] = source
 		_pool_time[pool] = Time.get_time_string_from_system()
-		if number(fields.get(pool), -INF) != -INF:
+		if says_count(fields, pool):
 			_pool_heard_at[pool] = now()
 		else:
 			_pool_heard_at.erase(pool)
@@ -353,6 +380,7 @@ func drop_character() -> void:
 	_pool_heard_at.clear()
 	_pool_source.clear()
 	_pool_time.clear()
+	_late_counts.clear()
 	vitals.clear()
 	_room_id = -1.0
 	_moves_heard_at = -1.0
@@ -360,6 +388,7 @@ func drop_character() -> void:
 	_level = -1
 	level_reply = {}
 	_tp_at_reply = -1.0
+	_xp_at_reply = -1.0
 	level_starts.clear()
 	level_floor_xp = -1.0
 	floor_exact = false
@@ -382,7 +411,7 @@ func clear() -> void:
 ## said where this level begins (level_start(), from MMapper.Char.Level at the level below), that is
 ## the floor, exact, whatever was seen -- as long as the experience now is not below it.
 func note_floor() -> void:
-	var xp: float = number(vitals.get("xp"), -1.0)
+	var xp: float = experience()
 	var at: int = level()
 	if xp < 0.0 or at < 0:
 		return
@@ -424,10 +453,13 @@ func level() -> int:
 static func count_is_stale(heard_at: float, at: float) -> bool:
 	return at - heard_at >= MOVES_KEEP_SECONDS
 
-static func outdate(pools: Dictionary) -> bool:
-	if pools.has(MOVES_OLD) or not pools.has("mp"):
+static func is_old(pools: Dictionary, pool: String) -> bool:
+	return pools.has(pool + OLD)
+
+static func outdate(pools: Dictionary, pool: String) -> bool:
+	if is_old(pools, pool) or not says_count(pools, pool):
 		return false
-	pools[MOVES_OLD] = true
+	pools[pool + OLD] = true
 	return true
 
 func fraction(pool: String) -> float:
@@ -438,7 +470,7 @@ static func pool_fraction(pools: Dictionary, pool: String) -> float:
 	var maximum: float = number(pools.get("max" + pool), -1.0)
 	var said: String = str(pools.get(pool + "-string", "")).to_lower()
 	if current > -INF and maximum > 0.0:
-		if pool != "mp" or not pools.has(MOVES_OLD):
+		if not is_old(pools, pool):
 			return clampf(current / maximum, 0.0, 1.0)
 		if said.is_empty():
 			said = word_for(pool, current, maximum)
@@ -456,10 +488,13 @@ func word(pool: String) -> String:
 
 ## "94/120" where MUME has given the pool's current figure and its maximum, otherwise "".
 func figures(pool: String) -> String:
-	if pool == "mp" and vitals.has(MOVES_OLD):
+	return pool_figures(vitals, pool)
+
+static func pool_figures(pools: Dictionary, pool: String) -> String:
+	if is_old(pools, pool):
 		return ""
-	var current: float = number(vitals.get(pool), -INF)
-	var maximum: float = number(vitals.get("max" + pool), -1.0)
+	var current: float = number(pools.get(pool), -INF)
+	var maximum: float = number(pools.get("max" + pool), -1.0)
 	if current == -INF or maximum <= 0.0:
 		return ""
 	return "%d/%d" % [roundi(current), roundi(maximum)]
@@ -476,7 +511,7 @@ func describe(pool: String) -> String:
 	var parts: PackedStringArray = [title]
 	if current > -INF and maximum > 0.0:
 		var counted: String = "%d / %d" % [roundi(current), roundi(maximum)]
-		if pool == "mp" and vitals.has(MOVES_OLD):
+		if is_old(vitals, pool):
 			counted += " at the last count (%s)" % str(_pool_time.get(pool, "")).left(5)
 		parts.append(counted)
 	var said: String = word(pool)
@@ -488,17 +523,31 @@ func describe(pool: String) -> String:
 		parts.append("%s at %s" % [_pool_source[pool], _pool_time[pool]])
 	return " · ".join(parts)
 
-## The experience still needed for the next level, or -1 when MUME has not said. MUME's
-## `next-level-xp` is "experience needed for next level", read here as what is still to earn,
-## the way its `info` command puts it.
+## The experience still needed for the next level, or -1 when MUME has not said. Prefers
+## MMapper.Char.Level's neededXp less what Char.Vitals gained since; otherwise Char.StatusVars'
+## next-level-xp.
 func xp_to_level() -> float:
-	return number(status.get("next-level-xp"), -1.0)
+	var reply: Dictionary = current_level_reply()
+	var needed: float = number(reply.get("neededXp"), -INF)
+	if needed != -INF:
+		var current: float = number(vitals.get("xp"), -1.0)
+		if needed > 0.0 and current >= 0.0 and _xp_at_reply >= 0.0:
+			needed -= maxf(current - _xp_at_reply, 0.0)
+		return maxf(needed, 0.0)
+	var status_needed: float = number(status.get("next-level-xp"), -INF)
+	if status_needed == -INF:
+		return -1.0
+	return maxf(status_needed, 0.0)
 
 ## How far through the level the character is, 0..1, or -1 when it cannot be told.
 func xp_progress() -> float:
-	var xp: float = number(vitals.get("xp"), -1.0)
 	var needed: float = xp_to_level()
-	if xp < 0.0 or needed < 0.0 or level_floor_xp < 0.0:
+	if needed < 0.0:
+		return -1.0
+	if needed <= 0.0:
+		return 1.0
+	var xp: float = experience()
+	if xp < 0.0 or level_floor_xp < 0.0:
 		return -1.0
 	var span: float = xp + needed - level_floor_xp
 	if span <= 0.0:
@@ -506,18 +555,20 @@ func xp_progress() -> float:
 	return clampf((xp - level_floor_xp) / span, 0.0, 1.0)
 
 func describe_xp() -> String:
-	var xp: float = number(vitals.get("xp"), -1.0)
+	var xp: float = experience()
 	var needed: float = xp_to_level()
 	var parts: PackedStringArray = []
 	if level() >= 0:
 		parts.append("Level %d" % level())
 	if xp >= 0.0:
 		parts.append("%s xp" % grouped(xp))
-	if needed >= 0.0:
+	if needed > 0.0:
 		parts.append("%s xp to the next level" % grouped(needed))
+	elif needed == 0.0:
+		parts.append("experience enough for the next level")
 	var progress: float = xp_progress()
 	if progress >= 0.0:
-		parts.append("%d%% since %s" % [roundi(progress * 100.0), floor_origin()])
+		parts.append("%d%% since %s" % [roundi(progress * 100.0), floor_origin()] if level_floor_xp >= 0.0 else "%d%%" % roundi(progress * 100.0))
 	var tp: float = travel_points()
 	var tp_needed: float = tp_to_level()
 	if lacks_tp():
@@ -531,9 +582,13 @@ func describe_xp() -> String:
 	return " · ".join(parts) if not parts.is_empty() else "Experience not reported yet"
 
 func tp_progress() -> float:
-	var tp: float = travel_points()
 	var needed: float = tp_to_level()
-	if tp < 0.0 or needed < 0.0:
+	if needed < 0.0:
+		return -1.0
+	if needed <= 0.0:
+		return 1.0
+	var tp: float = travel_points()
+	if tp < 0.0:
 		return -1.0
 	var total: float = tp + needed
 	if total <= 0.0:
@@ -565,6 +620,10 @@ func current_level_reply() -> Dictionary:
 	var at: int = level()
 	return level_reply if at < 0 or int(number(level_reply.get("level"), -1.0)) == at else {}
 
+func experience() -> float:
+	var said: float = number(vitals.get("xp"), -1.0)
+	return said if said >= 0.0 else number(current_level_reply().get("xp"), -1.0)
+
 ## The character's travel points: Char.Vitals' where it says them, else the last MMapper.Char.Level's;
 ## -1 while neither has.
 func travel_points() -> float:
@@ -586,14 +645,12 @@ func tp_to_level() -> float:
 
 ## True when the experience for the next level is there and the travel points are not: MUME levels a
 ## character only when both are met. Needs both figures from MMapper.Char.Level for this level; either
-## missing is unknown, and false. The experience is taken as met while MUME's reply said so and
-## Char.StatusVars does not say more is needed now.
+## missing is unknown, and false. Checks xp_to_level() <= 0.0 and tp_to_level() > 0.0.
 func lacks_tp() -> bool:
 	var reply: Dictionary = current_level_reply()
-	var xp_needed: float = number(reply.get("neededXp"), INF)
-	if xp_needed == INF or not reply.has("neededTp"):
+	if number(reply.get("neededXp"), INF) == INF or not reply.has("neededTp"):
 		return false
-	return xp_needed <= 0.0 and xp_to_level() <= 0.0 and tp_to_level() > 0.0
+	return xp_to_level() <= 0.0 and tp_to_level() > 0.0
 
 ## Where the experience line counts from, as the tooltip words it: the level's own start where it is
 ## exact, a figure an earlier session saw (with its date where known), or this session's first.

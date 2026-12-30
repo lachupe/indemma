@@ -1,6 +1,30 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+class ThreadNote:
+	extends ResourceFormatLoader
+
+	var threads: Dictionary[String, int] = {}
+	var lock := Mutex.new()
+
+	func _get_recognized_extensions() -> PackedStringArray:
+		return ["threadnote"]
+
+	func _handles_type(_type: StringName) -> bool:
+		return true
+
+	func _get_resource_type(path: String) -> String:
+		return "Resource" if path.get_extension() == "threadnote" else ""
+
+	func _exists(_path: String) -> bool:
+		return true
+
+	func _load(path: String, _original: String, _sub_threads: bool, _cache_mode: int) -> Variant:
+		lock.lock()
+		threads[path] = OS.get_thread_caller_id()
+		lock.unlock()
+		return Resource.new()
+
 class HeldReader:
 	extends KitLoad.Reader
 
@@ -20,6 +44,15 @@ class HeldReader:
 		if not done and resolved != ready:
 			waited += 1
 		return ResourceLoader.load(resolved)
+
+class RefusingReader:
+	extends KitLoad.Reader
+
+	func ask(_resolved: String) -> bool:
+		return false
+
+	func ask_after(_resolved: String) -> bool:
+		return false
 
 class FailingReader:
 	extends KitLoad.Reader
@@ -78,7 +111,7 @@ class CountingReader:
 		return ResourceLoader.load(resolved)
 
 const MISSING: String = "res://assets/no-such-kit/none.glb"
-const ANIMATED: String = CaveKit.LEAF_FILE
+const ANIMATED: String = "res://assets/creatures/tripo/Snake_Tripo.glb"
 const FRAMES_MOST_S: float = 60.0
 const BODY_SOURCES: Array[String] = ["res://data/mobs/made_for.json", "res://data/mobs/notables.json",
 	"res://data/mobs/mobs.json", "res://data/mobs/zone_models.json", "res://data/races.json"]
@@ -170,9 +203,31 @@ func run() -> void:
 	KitLoad.reader = was
 	await reads_beside_a_busy_pool()
 	await reader_reopened_for_a_session()
+	refused_reads_told()
+	await forgotten_reads_dropped()
+	missing_picture_left_empty()
 	late_reads_watched()
 	await rig_pool_reads_through_kit_load()
+	pool_reads_load_where_they_may()
 	end_test(1 if failed else 0)
+
+func pool_reads_load_where_they_may() -> void:
+	var note := ThreadNote.new()
+	ResourceLoader.add_resource_format_loader(note)
+	var ran: Dictionary[String, int] = {}
+	var read := func(path: String) -> void:
+		ran[path] = OS.get_thread_caller_id()
+		KitLoad.loaded(path)
+	var group: int = WorkerThreadPool.add_group_task(func(_index: int) -> void: read.call("user://in_group.threadnote"), 1)
+	WorkerThreadPool.wait_for_group_task_completion(group)
+	var task: int = WorkerThreadPool.add_task(read.bind("user://in_task.threadnote"))
+	WorkerThreadPool.wait_for_task_completion(task)
+	ResourceLoader.remove_resource_format_loader(note)
+	check_eq(note.threads.size(), 2, "both pool reads reach the loader")
+	check_eq(note.threads.get("user://in_group.threadnote", -1), ran.get("user://in_group.threadnote", -2),
+		"a group task reads on its own pool thread: a thread of its own per read hangs a windowed game whose whole pool waits")
+	check(note.threads.get("user://in_task.threadnote", -1) != ran.get("user://in_task.threadnote", -2),
+		"a single pool task reads on a thread of its own, which leaves no object behind")
 
 func land_bound_before_its_pictures() -> void:
 	var pictures: PackedStringArray = LandMaterials.pictures()
@@ -252,6 +307,57 @@ func reader_reopened_for_a_session() -> void:
 	check(reader.join(), "the idle reader is joined")
 	KitLoad.mode = KitLoad.Mode.OFFLINE
 	KitLoad.reader = was
+
+func refused_reads_told() -> void:
+	var paths: Array[String] = []
+	for file: String in ModelPreload.model_files():
+		if file.begins_with("res://assets/") and not ResourceLoader.has_cached(file) and not ResourceLoader.has_cached(ModelTextures.resolve(file)):
+			paths.append(file)
+		if paths.size() == 2:
+			break
+	if paths.size() < 2:
+		skip("fewer than two files not in memory yet")
+		return
+	var was: KitLoad.Reader = KitLoad.reader
+	KitLoad.close()
+	KitLoad.open()
+	KitLoad.reader = RefusingReader.new()
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var heard: Array[Resource] = []
+	KitLoad.late(paths[0], func(got: Resource) -> void: heard.append(got))
+	check_eq(heard, [null], "a caller waiting on a read the reader refuses hears it once")
+	check_eq(KitLoad.pending(), 0, "and nothing stays pending")
+	var told: Array[String] = []
+	KitLoad.when_in(PackedStringArray([paths[1]]), func() -> void: told.append("in"), func() -> void: told.append("failed"))
+	check_eq(told, ["failed"], "a caller waiting for all of its files hears the refusal once")
+	check_eq(KitLoad.pending(), 0, "and leaves nothing pending")
+	KitLoad.open()
+	KitLoad.close()
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
+
+func forgotten_reads_dropped() -> void:
+	var path: String = uncached("res://assets/")
+	if path.is_empty():
+		skip("every model file is in memory already")
+		return
+	var resolved: String = ModelTextures.resolve(path)
+	var reader := KitLoad.Reader.new()
+	check(reader.ask(resolved), "the reader takes the read")
+	check(await await_frames_until(func() -> bool:
+		return reader.status(resolved) != ResourceLoader.THREAD_LOAD_IN_PROGRESS, FRAMES_MOST_S), "the read ends")
+	reader.forget()
+	check_eq(reader.status(resolved), ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "a finished read nobody keeps is forgotten with the others")
+	check(await await_frames_until(func() -> bool: return reader.idle(), FRAMES_MOST_S), "the reader ends")
+	check(reader.stop(), "and is joined")
+
+func missing_picture_left_empty() -> void:
+	var was: KitLoad.Mode = KitLoad.mode
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var material := StandardMaterial3D.new()
+	KitLoad.into(material, &"albedo_texture", "res://assets/no-such-kit/none.webp")
+	check(material.albedo_texture == null, "a picture that is not installed leaves the slot empty, as offline")
+	KitLoad.mode = was
 
 func late_reads_watched() -> void:
 	var path: String = uncached("res://assets/")
@@ -370,7 +476,7 @@ func never_waits(pieces: Array[String], reader: HeldReader) -> void:
 			var path: String = CaveKit.path_of(piece, family)
 			if not path.is_empty() and ResourceLoader.exists(path):
 				check(CaveKit.mesh(piece, family) != null, "cave %s/%s: a mesh while its file is being read" % [family, piece])
-	if ResourceLoader.exists(CaveKit.LEAF_FILE):
+	if ResourceLoader.exists(WallKits.plain_leaf().path):
 		check(CaveKit.door_leaf() != null, "the door leaf: a mesh while its file is being read")
 	if TownKit.available():
 		for piece: String in TownKit.PIECES:
@@ -823,6 +929,24 @@ func models_listed_and_loaded() -> void:
 	check(missed_rock.is_empty(), "every cave, rock and mural picture is preloaded before play (%d missed, first %s)" % [missed_rock.size(), missed_rock.slice(0, 3)])
 	var land_pictures: Array = Array(LandMaterials.pictures()).filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
 	check(not LandMaterials.pictures().is_empty() and land_pictures.is_empty(), "the land's material arrays are preloaded before play (%d missed)" % land_pictures.size())
+	var walls: Dictionary = TypedRead.dict_of(JsonFile.read(WallSurfaces.TABLE))
+	var pack: Dictionary = TypedRead.dict(walls, "pack")
+	var wall_folder: String = "res://%s/" % TypedRead.text(pack, "folder")
+	var wall_pictures: Array[String] = [wall_folder + TypedRead.text(pack, "albedo"), wall_folder + TypedRead.text(pack, "normals")]
+	for name: String in TypedRead.dict(walls, "maps"):
+		wall_pictures.append(wall_folder + name + ".webp")
+	var missed_walls: Array = wall_pictures.filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
+	check(wall_pictures.size() > 2 and missed_walls.is_empty(), "every wall surface picture is loaded before play (%d missed, first %s)" % [missed_walls.size(), missed_walls.slice(0, 3)])
+	var far_pictures: Array[String] = []
+	for row: Dictionary in TypedRead.dict(MallornFrames.table(), "frames").values():
+		var forest: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.read(TypedRead.text(row, MallornFrames.CITY))), "forest")
+		var picture: String = TypedRead.text(forest, "picture")
+		if not picture.is_empty():
+			far_pictures.append_array(["res://assets/%s.png" % picture, "res://assets/%s-normal.png" % picture])
+	var missed_far: Array = far_pictures.filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
+	check(not far_pictures.is_empty() and missed_far.is_empty(), "every far tree picture of a city is loaded before play (%d missed)" % missed_far.size())
+	var missed_ground: Array = LandTable.GROUND_MAPS.values().filter(func(path: String) -> bool: return ResourceLoader.exists(path) and not path in listed)
+	check(missed_ground.is_empty(), "every ground map is loaded before play (%d missed)" % missed_ground.size())
 	var placed: PackedStringArray = ModelPreload.listed_placed()
 	check(not listed.is_empty(), "the Loading step has models to load")
 	check(placed.is_empty() or listed.slice(0, 1) == placed.slice(0, 1), "the placed models come first")

@@ -214,12 +214,27 @@ func use_classifier(shared: ItemClassifier) -> void: # the session's one table i
 	window.classifier = shared
 	window.doll.classifier = shared
 
+func drop_for_question() -> void:
+	var asked_for: bool = not _queued_move.is_empty() or (not _queued_look.is_empty() and _queued_look_source.is_empty())
+	if not _queued_move.is_empty():
+		if str(_queued_move["target"].get("role", "")) == "give":
+			window.give_receipt.refused("Not sent: MUME asks a question.")
+		_queued_move.clear()
+		model.revert()
+		refresh_if_open()
+	_queued_look = ""
+	if asked_for:
+		window.say("Not sent: MUME asks a question. Answer it, then try again.", HudStyle.ink(null, &"warning"))
+	if operations.has_more():
+		operations.cancel("MUME asks a question: remaining commands cancelled.")
+
 func _ready() -> void:
 	if ctx == null:
 		return
 	if ctx.session.readers != null:
 		window.item_stats = ctx.session.readers.stats()
 		use_classifier(ctx.session.readers.classifier())
+	ctx.session.gate.question_asked.connect(drop_for_question)
 	char_items = ctx.session.readers.char_items
 	# The registry made it; it joins the explorer's features here (a host without add_feature() gets it as a plain child).
 	if char_items.get_parent() == null:
@@ -410,6 +425,9 @@ func bind(items: CharItemsScript) -> void:
 		_equipment_dirty = false
 		refresh_if_open())
 	items.inventory_cut.connect(func() -> void: _carried_cut = true)
+	items.item_used_up.connect(func(named: String) -> void:
+		model.confirm({"action": "eat", "item": named})
+		refresh_if_open())
 	items.inventory_changed.connect(func(listed: Array) -> void:
 		_carried_cut = false
 		model.set_inventory(listed)
@@ -961,9 +979,8 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 	window.say("Waiting for MUME…" if confirmed_mode else "")
 	return true
 
-## Asks MUME what is in a tab's container, and sends the answer to that tab.
 func room_query() -> String:
-	return "examine" if separate_room_queries else "look"
+	return RoomContentsScript.READ_COMMAND if separate_room_queries else "look"
 
 func container_query(selector: String) -> String:
 	return ("examine " if confirmed_mode else "look in ") + selector
@@ -1187,6 +1204,8 @@ func request_recovery() -> bool:
 		return check_next_container()
 	if _recovery_commands[0] == "inventory":
 		return recover_carried()
+	if _recovery_command == _recovery_commands[0] and ctx != null and ctx.session.quiet != null and ctx.session.quiet.waiting_for(_recovery_command):
+		return false
 	_recovery_command = _recovery_commands[0]
 	window.say("Refreshing state: " + _recovery_command + "…")
 	if read(_recovery_command):
@@ -1258,9 +1277,45 @@ func equipment_reply(reply: Dictionary, prior: int) -> void:
 		_recovery_commands.pop_front()
 		_recovery_retry_ms = Time.get_ticks_msec()
 
+func read_room(command: String) -> bool:
+	var reader: QuietRead = ctx.session.quiet
+	if operations.active or reader.waiting_for(command) or reader.reading() or not reader.settled():
+		return false
+	var asked: int = Time.get_ticks_msec()
+	if reader.ask(command, room_reply.bind(command, asked), AutoCommands.SOURCE_INVENTORY, "", false, self) != QuietRead.Way.QUIET:
+		return false
+	_asked_ground_ms = asked
+	return true
+
+func room_reply(reply: Dictionary, command: String, asked: int) -> void:
+	var recovery: bool = _recovery_command == command
+	if recovery:
+		_recovery_command = ""
+	if not window.visible:
+		return
+	if _ground_ms < asked and QuietRead.unsent_for(reply) in QuietRead.PASSING_REFUSALS:
+		if recovery:
+			_recovery_retry_ms = Time.get_ticks_msec() + ASK_GAP_MS
+		else:
+			_ground_dirty = true
+		return
+	if reply.get("status") == "stopped":
+		return
+	if reply.get("status") != "done" and _ground_ms < asked:
+		read_again(command, str(reply.get("reason", "Busy.")))
+		return
+	_read_failures = 0
+	if recovery and not _recovery_commands.is_empty() and _recovery_commands[0] == command:
+		_recovery_commands.pop_front()
+		_recovery_retry_ms = Time.get_ticks_msec()
+		if _recovery_commands.is_empty() and not _unverified_tabs:
+			window.say("State refreshed. " + _recovery_result)
+
 func read(command: String) -> bool:
 	if command == "equipment" and ctx != null and ctx.session.quiet != null and ctx.session.quiet.quiet >= 4:
 		return read_equipment()
+	if command == room_query() and ctx != null and ctx.session.quiet != null and ctx.session.quiet.quiet >= 1:
+		return read_room(command)
 	if ctx == null:
 		return dispatch(command, false)
 	return ctx.sink().send_auto_by(command, AutoCommands.SOURCE_INVENTORY, func() -> bool: return dispatch(command, false))

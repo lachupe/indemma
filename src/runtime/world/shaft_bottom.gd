@@ -4,6 +4,8 @@ extends WindowHook
 const STEP: float = 2.0
 const ICE_STEP: float = 1.0
 const ICE_EDGE: float = 7.0
+const HALF: float = Grid.SIZE * 0.5
+const PAST: float = 2.0
 const DOWN: float = 3.0
 const INSET: float = 0.6
 const WANDER: float = 0.5
@@ -114,7 +116,7 @@ func ask(window: MapWindow, layout: MapLayout) -> bool:
 			open[cell] = Vector2(minf(ends[cell].x, body), ends[cell].y)
 	if open.is_empty():
 		return false
-	var key: String = "%s|%s|%s" % [window.active_frame, window.origin, open]
+	var key: String = "%s|%s|%d|%s" % [window.active_frame, window.origin, layout.version, open]
 	if key != _key:
 		_key = key
 		build(layout, window.active_frame, open, window.origin)
@@ -132,16 +134,22 @@ func build(layout: MapLayout, frame: StringName, open: Dictionary[Vector2i, Vect
 	tool.set_normal(Vector3.UP)
 	tool.set_tangent(Plane(1.0, 0.0, 0.0, 1.0))
 	tool.set_uv(Vector2.ZERO)
+	var cells: Array[Vector2i] = []
+	cells.assign(open.keys())
+	var edge: ShaftOutline = ShaftOutline.about(layout.catalogue(), frame, cells)
+	var shift := Vector2(RectIndex.units(origin).x, RectIndex.units(origin).z)
 	for cell: Vector2i in open:
 		var middle: Vector3 = ChimneyShaft.in_window(Vector2(cell), 0.0, origin)
-		var walled: Array[Vector3] = []
+		var walled := Rect2(-HALF, -HALF, Grid.SIZE, Grid.SIZE)
 		for side: Vector2i in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 			var beside: Vector2i = cell + side
 			if not open.has(beside):
-				walled.append(Vector3(side.x, 0.0, -side.y))
+				var out := Vector2(side.x, -side.y)
 				var top: float = minf(open[cell].x, StoreyRead.shaft_side_top(layout, frame, beside, open[cell]))
-				add_wall(tool, noise, middle, Vector3(side.x, 0.0, -side.y), top, open[cell].y)
-		add_ice(tool, noise, middle, open[cell].y, walled)
+				if top - open[cell].y >= STEP:
+					walled = walled.expand(out * (HALF + PAST))
+					add_wall(tool, noise, middle, out, Vector2(top, open[cell].y), edge, shift)
+		add_ice(tool, noise, middle + Vector3.UP * open[cell].y, walled, edge, shift)
 	var node := MeshInstance3D.new()
 	node.name = "Bottom"
 	node.mesh = GpuReadback.made(tool)
@@ -149,41 +157,47 @@ func build(layout: MapLayout, frame: StringName, open: Dictionary[Vector2i, Vect
 	DrawReach.none(node)
 	add_child(node)
 
-static func add_ice(tool: SurfaceTool, noise: FastNoiseLite, middle: Vector3, floor_y: float, walled: Array[Vector3]) -> void:
-	var count: int = int(Grid.SIZE / ICE_STEP)
-	var half: float = Grid.SIZE * 0.5
-	for ix: int in range(count):
-		for iz: int in range(count):
-			var quad: Array[Vector3] = []
-			for step: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
-				quad.append(Vector3((ix + step.x) * ICE_STEP - half, 0.0, (iz + step.y) * ICE_STEP - half))
-			for t: int in [0, 1, 2, 0, 2, 3]:
-				var at: Vector3 = middle + quad[t] + Vector3.UP * floor_y
-				tool.set_color(ICE_DIM.lerp(ICE_LIT, ice_light(noise, at, quad[t], half, walled)))
-				tool.add_vertex(at)
+static func add_ice(tool: SurfaceTool, noise: FastNoiseLite, middle: Vector3, over: Rect2, edge: ShaftOutline, shift: Vector2) -> void:
+	var columns: int = int(over.size.x / ICE_STEP)
+	var rows: int = int(over.size.y / ICE_STEP)
+	var points := PackedVector3Array()
+	var colours := PackedColorArray()
+	for iz: int in range(rows + 1):
+		for ix: int in range(columns + 1):
+			var at: Vector3 = middle + Vector3(over.position.x + ix * ICE_STEP, 0.0, over.position.y + iz * ICE_STEP)
+			points.append(at)
+			colours.append(ICE_DIM.lerp(ICE_LIT, ice_light(noise, at, edge.inside(Vector2(at.x, at.z) + shift))))
+	for iz: int in range(rows):
+		for ix: int in range(columns):
+			var first: int = iz * (columns + 1) + ix
+			for corner: int in [first, first + 1, first + columns + 2, first, first + columns + 2, first + columns + 1]:
+				tool.set_color(colours[corner])
+				tool.add_vertex(points[corner])
 
-static func ice_light(noise: FastNoiseLite, at: Vector3, local: Vector3, half: float, walled: Array[Vector3]) -> float:
-	var light: float = 1.0
-	for out: Vector3 in walled:
-		light *= smoothstep(0.0, ICE_EDGE, half - local.dot(out) + 2.0 * noise.get_noise_2d(at.x * 2.0, at.z * 2.0))
+static func ice_light(noise: FastNoiseLite, at: Vector3, within: float) -> float:
+	var light: float = smoothstep(0.0, ICE_EDGE, within + 2.0 * noise.get_noise_2d(at.x * 2.0, at.z * 2.0))
 	var vein: float = 1.0 - absf(noise.get_noise_2d(at.x * 4.0 + 90.0, at.z * 4.0))
 	return clampf(light * (0.35 + 0.65 * pow(vein, 4.0)), 0.0, 1.0)
 
-static func add_wall(tool: SurfaceTool, noise: FastNoiseLite, middle: Vector3, out: Vector3, top: float, foot: float) -> void:
-	if top - foot < STEP:
-		return
-	var along := Vector3(-out.z, 0.0, out.x)
+static func add_wall(tool: SurfaceTool, noise: FastNoiseLite, middle: Vector3, out: Vector2, heights: Vector2, edge: ShaftOutline, shift: Vector2) -> void:
+	var along := Vector2(-out.y, out.x)
 	var columns: int = int(Grid.SIZE / STEP)
-	var rows: int = ceili((top - foot) / DOWN)
+	var rows: int = ceili((heights.x - heights.y) / DOWN)
+	var points := PackedVector3Array()
+	for c: int in range(columns + 1):
+		var line: Vector2 = Vector2(middle.x, middle.z) + shift + out * HALF + along * (c * STEP - HALF)
+		var foot: Vector2 = edge.onto(line, out, 0.0)
+		var inward: Vector2 = edge.onto(line, out, -1.0) - foot
+		for r: int in range(rows + 1):
+			var height: float = lerpf(heights.x, heights.y, float(r) / rows)
+			var stand: Vector2 = foot + inward * (INSET + WANDER * noise.get_noise_3d(foot.x * 3.0, height * 3.0, foot.y * 3.0)) - shift
+			points.append(Vector3(stand.x, height, stand.y))
 	for c: int in range(columns):
 		for r: int in range(rows):
-			var quad: Array[Vector3] = []
-			for pair: Vector2i in [Vector2i(c, r), Vector2i(c + 1, r), Vector2i(c + 1, r + 1), Vector2i(c, r + 1)]:
-				var at: Vector3 = middle + out * Grid.SIZE * 0.5 + along * (pair.x * STEP - Grid.SIZE * 0.5)
-				at.y = lerpf(top, foot, float(pair.y) / rows)
-				quad.append(at - out * (INSET + WANDER * noise.get_noise_3d(at.x * 3.0, at.y * 3.0, at.z * 3.0)))
-			for t: int in [0, 1, 2, 0, 2, 3]:
-				var near: float = clampf(1.0 - (quad[t].y - foot) / GLOW_REACH, 0.0, 1.0)
-				var grain: float = 0.85 + 0.7 * noise.get_noise_3d(quad[t].x * 5.0, quad[t].y * 5.0, quad[t].z * 5.0)
+			var first: int = c * (rows + 1) + r
+			for corner: int in [first, first + rows + 1, first + rows + 2, first, first + rows + 2, first + 1]:
+				var at: Vector3 = points[corner]
+				var near: float = clampf(1.0 - (at.y - heights.y) / GLOW_REACH, 0.0, 1.0)
+				var grain: float = 0.85 + 0.7 * noise.get_noise_3d(at.x * 5.0, at.y * 5.0, at.z * 5.0)
 				tool.set_color(ROCK_DIM.lerp(ROCK_LIT, pow(near, 1.6)) * grain)
-				tool.add_vertex(quad[t])
+				tool.add_vertex(at)

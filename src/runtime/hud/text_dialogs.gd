@@ -7,12 +7,16 @@ const WHOIS_COMMAND: String = "whois $0"
 const WHOIS_PROMPT: String = "#prompt -pick=tellers whois: " + WHOIS_COMMAND
 const WEATHER: String = "weather"
 const TOOLBOX_PATH: String = "HUD/Toolbox"
-const ASKS: Array[Array] = [["Who", &"toolbox.who", "who", "who"], ["Where", &"toolbox.where", "where", "where"],
-	["Quests", &"toolbox.quests", "quests", "quests"], ["Achievements", &"toolbox.achievements", "achievements", "achievements"],
-	["Track", &"toolbox.track", "track", "track"]]
+const ASKS: Array[Array] = [["who", "who"], ["where", "where"], ["quests", "quests"], ["achievements", "achievements"], ["track", "track"]]
+const INTEL_GROUPS: Array[Array] = [
+	["People", &"toolbox.people", 0, "who", "who"],
+	["Journal", &"toolbox.journal", 1, "quests", "quests"],
+	["Field", &"toolbox.field", 2, "track", "track"],
+]
 const WAITS: PackedStringArray = ["who", "where", "whois", "quests", "achievements", "weather"]
 const WAIT_SECONDS: float = 8.0
-const OPENS: Array[Array] = [["Locate", &"toolbox.locate", "locate"], ["Scout", &"toolbox.scout", "scout"]]
+const PEOPLE_SECONDS: float = 30.0
+const PEOPLE_BEAT_SECONDS: float = 1.0
 
 var ctx: Contexts = null
 var global_reader: GlobalReaderWindow = null
@@ -21,11 +25,12 @@ var comms_drawer: CommsDrawer = null
 var skill_intel: SkillIntelWindow = null
 var track_pill := TrackPill.new()
 var unread_banner := UnreadBanner.new()
+var question_card := QuestionCard.new()
 var _hunting_active: bool = false
 var _hunting_info: Dictionary = {}
-var _viewed_by: StringName = &""
 var _waiting_ask: String = ""
 var _waited: float = 0.0
+var _pending_unread_sync: String = ""
 var inputs := HudInputs.new(&"hud.text_dialogs")
 
 func _init() -> void:
@@ -34,6 +39,9 @@ func _init() -> void:
 
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts
+
+func _waiting_is_weather() -> bool:
+	return _waiting_ask.get_slice(" ", 0) == WEATHER
 
 func _wait_step(delta: float) -> bool:
 	if _waiting_ask.is_empty():
@@ -46,15 +54,15 @@ func _wait_step(delta: float) -> bool:
 		var command: String = _waiting_ask
 		_waiting_ask = ""
 		_show_queued()
-		if command != WEATHER or is_viewed_on(&"toolbox.weather"):
-			if _send(command) and command == WEATHER:
+		if command.get_slice(" ", 0) != WEATHER or (is_news_open() and global_reader.active_section == "viewed"):
+			if _send(command) and command.get_slice(" ", 0) == WEATHER:
 				inputs.animate(_weather_wait_step)
 	return not _waiting_ask.is_empty()
 
 func _weather_wait_step(_delta: float) -> bool:
 	if global_reader == null or not global_reader.visible or global_reader.active_section != "viewed":
 		return false
-	if global_reader.pane.doc_title.text != PeoplePage.ASKING or _waiting_ask == WEATHER:
+	if global_reader.pane.doc_title.text != PeoplePage.ASKING or _waiting_is_weather():
 		return false
 	var reader: TextReaderState = ctx.session.readers.text_reader
 	if reader == null or not reader.awaiting_reply():
@@ -63,15 +71,50 @@ func _weather_wait_step(_delta: float) -> bool:
 	return true
 
 func _clear_asking_viewed() -> void:
-	if global_reader != null and global_reader.pane.doc_title.text == PeoplePage.ASKING and _waiting_ask != WEATHER:
+	if global_reader != null and global_reader.pane.doc_title.text == PeoplePage.ASKING and not _waiting_is_weather():
 		global_reader.select_section("viewed", {}, false)
 
 func _forget_waiting() -> void:
-	var weather: bool = _waiting_ask == WEATHER
+	var weather: bool = _waiting_is_weather()
 	_waiting_ask = ""
 	_show_queued()
-	if weather and is_viewed_on(&"toolbox.weather"):
+	if weather and is_news_open() and global_reader.active_section == "viewed" and global_reader.pane.doc_title.text == PeoplePage.ASKING:
 		global_reader.select_section("viewed", {}, false)
+
+func _queue_unread_sync(section: String) -> void:
+	if section.is_empty() or not section in TextReaderState.GLOBAL_BOARDS:
+		return
+	_pending_unread_sync = section
+	inputs.animate(_unread_sync_step)
+
+func _unread_sync_step(_delta: float) -> bool:
+	if _pending_unread_sync.is_empty() or ctx == null or not ctx.session.gate.playing():
+		_pending_unread_sync = ""
+		return false
+	var text_reader: TextReaderState = ctx.session.readers.text_reader if ctx.session.readers != null else null
+	if text_reader == null:
+		_pending_unread_sync = ""
+		return false
+	if not ctx.session.gate.auto_wait().is_empty() or _reply_awaited(_pending_unread_sync) or text_reader.pager_active:
+		return true
+	var section: String = _pending_unread_sync
+	_pending_unread_sync = ""
+	text_reader.silent_sync = true
+	if not ctx.commands.send_auto(section, AutoCommands.SOURCE_NEWS):
+		text_reader.silent_sync = false
+	return false
+
+func refresh_people() -> void:
+	if skill_intel == null or not skill_intel.is_visible_in_tree() or not _waiting_ask.is_empty():
+		return
+	var tab: String = skill_intel.active_tab
+	var intel: SkillIntelState = ctx.session.readers.skill_intel
+	if not skill_intel.people_pages.has(tab) or intel.since_asked(tab) < PEOPLE_SECONDS or _reply_awaited(tab):
+		return
+	var reader: TextReaderState = ctx.session.readers.text_reader
+	if not ctx.session.gate.playing() or (reader != null and reader.pager_active):
+		return
+	ctx.commands.send_auto(tab, AutoCommands.SOURCE_PEOPLE)
 
 func _show_queued() -> void:
 	if ctx != null and ctx.session.readers != null and ctx.session.readers.skill_intel != null:
@@ -81,6 +124,11 @@ func _ready() -> void:
 	if ctx == null:
 		return
 	add_child(inputs, false, Node.INTERNAL_MODE_FRONT)
+	var beat := Timer.new()
+	beat.wait_time = PEOPLE_BEAT_SECONDS
+	beat.autostart = true
+	beat.timeout.connect(refresh_people)
+	add_child(beat)
 	var readers: SessionReaders = ctx.session.readers
 	var text_reader: TextReaderState = readers.text_reader
 	var comms_feed: CommsFeed = readers.comms_feed
@@ -109,6 +157,7 @@ func _ready() -> void:
 	hud.unread_banner = unread_banner
 	hud.mount(track_pill, Hud.Mount.OVERLAY)
 	hud.mount(unread_banner, Hud.Mount.OVERLAY, unread_banner.dismiss)
+	_stand_question_card(hud)
 
 	for overlay: Control in [track_pill, unread_banner]:
 		overlay.visibility_changed.connect(hud.queue_layout)
@@ -127,7 +176,9 @@ func _ready() -> void:
 			if text_reader.total_global_unread() == 0:
 				unread_banner.dismiss())
 		text_reader.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
-			if text_reader.dismissed or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
+			if _read_by_the_sign(scope, doc):
+				return
+			if text_reader.dismissed or text_reader.silent_sync or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
 				return
 			var sec: String = str(doc.get("section", "viewed"))
 			var is_view: bool = str(doc.get("source", "")) == "view"
@@ -143,7 +194,7 @@ func _ready() -> void:
 					if created:
 						global_reader.select_section(sec, doc))
 		text_reader.board_list_updated.connect(func(scope: String, section: String, _posts: Array[Dictionary], _title: String) -> void:
-			if text_reader.dismissed or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
+			if text_reader.dismissed or text_reader.silent_sync or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
 				return
 			if scope == TextReaderState.SCOPE_ROOM or _boards_hidden_in_transcript():
 				if scope == TextReaderState.SCOPE_ROOM:
@@ -153,6 +204,13 @@ func _ready() -> void:
 		text_reader.help_subjects_updated.connect(func(subjects: PackedStringArray) -> void:
 			if not text_reader.dismissed and not subjects.is_empty() and _can_auto_open(global_reader):
 				open_news_section("help"))
+		text_reader.unread_sync_needed.connect(_queue_unread_sync)
+		text_reader.taken.connect(func(scope: String, lines: PackedStringArray) -> void:
+			if _took_in_sight(scope, lines) and _boards_hidden_in_transcript() and ctx.ui.console != null:
+				ctx.ui.console.take_from_log(lines))
+		text_reader.pager_changed.connect(func(active: bool, _prompt: String, _pct: int, _narrow: bool) -> void:
+			if active and text_reader.silent_sync and not ctx.session.gate.question_open():
+				ctx.commands.send_dialog("q", false))
 		text_reader.reply_expired.connect(func(scope: String, section: String) -> void:
 			if scope == TextReaderState.SCOPE_GLOBAL and section == "viewed" and global_reader != null and global_reader.active_section == "viewed":
 				_clear_asking_viewed())
@@ -211,45 +269,71 @@ func _ready() -> void:
 	if "--skill-intel" in args:
 		call_deferred("open_intel", "track")
 
+func _stand_question_card(hud: Hud) -> void:
+	hud.add_child(question_card)
+	DialogStack.join(question_card.card, question_card.dismiss)
+	question_card.answered.connect(func(choice: String) -> void:
+		if not ctx.commands.send_to_mume(choice):
+			question_card.stay())
+	var router: PackageRouter = ctx.session.router(ctx.session.link_now())
+	if router == null:
+		return
+	router.on(Protocol.MMAPPER_QUESTION_STATE, _on_question)
+	router.on_link_state(func(state: String) -> void:
+		if state == "disconnected":
+			question_card.forget())
+	router.on_session_state(func(payload: Dictionary) -> void:
+		if SessionState.of(payload).upstream == "disconnected":
+			question_card.forget())
+
+func _on_question(_package: String, payload: Variant) -> void:
+	var fields: Dictionary = TypedRead.dict_of(payload)
+	if not TypedRead.flag(fields, "open"):
+		question_card.forget()
+		return
+	question_card.ask(TypedRead.int_of(fields, "id"), TypedRead.text(fields, "text"), TypedRead.strings(fields, "choices"))
+	_drop_for_question()
+	var reader: TextReaderState = ctx.session.readers.text_reader if ctx.session.readers != null else null
+	if reader != null:
+		reader.end_wait()
+
+func _drop_for_question() -> void:
+	if not _waiting_ask.is_empty():
+		ctx.ui.flash("Not sent: %s. MUME asks a question." % _waiting_ask)
+		_forget_waiting()
+	if global_reader != null:
+		global_reader.pane.stop_auto_load()
+	if room_reader != null:
+		room_reader.pane.stop_auto_load()
+
 func _register_toolbox(registry: MenuRegistry, windows: WindowRegistry) -> void:
 	registry.add_submenu("HUD", "Toolbox", 26)
 	var playing: Callable = func() -> bool: return ctx.session.gate.playing()
 	var reason: String = "Not connected to MUME"
 	var order: int = 1
-	for ask: Array in ASKS:
-		var command: String = str(ask[3])
-		registry.add_check(ask[1], TOOLBOX_PATH, str(ask[0]), press_intel.bind(str(ask[2]), command), is_intel_on.bind(str(ask[2])), order,
-			command).when(playing, reason)
+	for group: Array in INTEL_GROUPS:
+		var group_index: int = int(group[2])
+		var default_tab: String = str(group[3])
+		var command: String = str(group[4])
+		registry.add_check(group[1], TOOLBOX_PATH, str(group[0]), press_intel_group.bind(group_index, default_tab, command),
+			is_intel_group_on.bind(group_index), order, command).when(playing, reason)
 		order += 1
-	registry.add_check(&"toolbox.whois", TOOLBOX_PATH, "Whois…", press_whois, is_intel_on.bind("whois"), order, WHOIS_PROMPT).when(playing, reason)
-	order += 1
-	for opens: Array in OPENS:
-		registry.add_check(opens[1], TOOLBOX_PATH, str(opens[0]), press_intel.bind(str(opens[2]), ""), is_intel_on.bind(str(opens[2])), order,
-			"#window intel")
-		order += 1
-	registry.add_check(&"toolbox.maps", TOOLBOX_PATH, "Maps", press_viewed.bind(&"toolbox.maps", ""), is_viewed_on.bind(&"toolbox.maps"), order,
-		"#window news")
-	order += 1
-	registry.add_check(&"toolbox.weather", TOOLBOX_PATH, "Weather", press_viewed.bind(&"toolbox.weather", "weather"), is_viewed_on.bind(&"toolbox.weather"),
-		order, "weather").when(playing, reason)
-	order += 1
 	registry.add_check(&"toolbox.group", TOOLBOX_PATH, "Group", windows.toggle.bind("group"), windows.is_open.bind("group"), order, "#window group")
 
-func is_viewed_on(id: StringName) -> bool:
-	return _viewed_by == id and is_news_open() and global_reader.active_section == "viewed"
+func is_intel_group_on(group_index: int) -> bool:
+	return is_intel_open() and SkillIntelWindow.group_of(skill_intel.active_tab) == PackedStringArray(SkillIntelWindow.TAB_GROUPS[group_index].split(" "))
 
-func press_viewed(id: StringName, command: String) -> void:
-	if is_viewed_on(id):
-		global_reader.close()
+func press_intel_group(group_index: int, default_tab: String, command: String) -> void:
+	var prompt := DialogStack.top(get_tree()) as PromptField
+	if prompt != null and prompt.command == WHOIS_COMMAND:
+		prompt.cancel()
+	if is_intel_group_on(group_index):
+		skill_intel.close()
 		return
-	open_news_section("viewed")
-	_viewed_by = id
-	if not command.is_empty() and (_send(command) or _waiting_ask == command):
-		global_reader.pane.show_empty(PeoplePage.ASKING)
-		if command == WEATHER and _waiting_ask != WEATHER:
-			inputs.animate(_weather_wait_step)
-	elif global_reader.pane.doc_title.text == PeoplePage.ASKING:
-		global_reader.select_section("viewed", {}, false)
+	_forget_waiting()
+	open_intel(default_tab)
+	if not command.is_empty():
+		_ask(default_tab, command)
 
 func is_intel_on(tab: String) -> bool:
 	return is_intel_open() and skill_intel.active_tab == tab
@@ -291,12 +375,11 @@ func ensure_global_reader() -> GlobalReaderWindow:
 	global_reader = GlobalReaderWindow.new()
 	if ctx != null and ctx.session.readers != null:
 		global_reader.bind(ctx.session.readers.text_reader)
-	global_reader.command_requested.connect(_send)
+	global_reader.command_requested.connect(_send_from_global)
 	global_reader.closed.connect(func() -> void:
 		if global_reader.pane.doc_title.text == PeoplePage.ASKING:
-			global_reader.select_section("viewed", {}, false)
-		_viewed_by = &""
-		if _waiting_ask == WEATHER:
+			global_reader.select_section(global_reader.active_section, {}, false)
+		if _waiting_is_weather():
 			_forget_waiting())
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.add_popup(global_reader)
@@ -357,7 +440,7 @@ func ensure_skill_intel() -> SkillIntelWindow:
 	skill_intel.tell_requested.connect(_tell)
 	skill_intel.whois_requested.connect(_ask_whois)
 	skill_intel.closed.connect(func() -> void:
-		if _waiting_ask != WEATHER:
+		if not _waiting_is_weather():
 			_forget_waiting())
 	skill_intel.tab_pressed.connect(_on_tab_pressed)
 	skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
@@ -384,8 +467,8 @@ func _on_tab_pressed(tab: String) -> void:
 	if skill_intel.answered(tab):
 		return
 	for ask: Array in ASKS:
-		if ask[2] == tab:
-			_ask(tab, str(ask[3]))
+		if ask[0] == tab:
+			_ask(tab, str(ask[1]))
 
 func is_news_open() -> bool:
 	return global_reader != null and global_reader.visible
@@ -439,6 +522,7 @@ func open_intel(tab: String = "") -> void:
 		ctx.ui.hud.queue_layout()
 
 func forget() -> void:
+	_pending_unread_sync = ""
 	_forget_waiting()
 	if global_reader != null:
 		global_reader.forget()
@@ -452,6 +536,20 @@ func forget() -> void:
 	_hunting_info = {}
 	track_pill.hide()
 	unread_banner.dismiss()
+
+func _took_in_sight(scope: String, lines: PackedStringArray) -> bool:
+	if scope != TextReaderState.SCOPE_ROOM:
+		return is_news_open()
+	var card: ThingCard = ctx.ui.hud.thing_card
+	return is_reader_open() or (card != null and card.reads(lines))
+
+func _read_by_the_sign(scope: String, doc: Dictionary) -> bool:
+	var reader: TextReaderState = ctx.session.readers.text_reader
+	var card: ThingCard = ctx.ui.hud.thing_card
+	if scope != TextReaderState.SCOPE_ROOM or str(doc.get("section", "")) != "sign" or bool(doc.get("paged", false)) \
+			or card == null or is_reader_open() or reader.dismissed or reader.silent_sync:
+		return false
+	return card.show_reading(str(doc.get("body", "")))
 
 func _can_auto_open(window: Control) -> bool:
 	if ctx == null:
@@ -475,6 +573,13 @@ func _own_name() -> String:
 func _tell(named: String) -> void:
 	if ctx != null:
 		ctx.commands.run(TELL_PROMPT % named)
+
+func _send_from_global(cmd: String) -> void:
+	var sent: bool = _send(cmd)
+	if cmd.get_slice(" ", 0) in ["map", "weather", "view"] and (sent or _waiting_ask == cmd) and is_news_open():
+		global_reader.pane.show_empty(PeoplePage.ASKING)
+		if cmd.get_slice(" ", 0) == WEATHER and not _waiting_is_weather():
+			inputs.animate(_weather_wait_step)
 
 func _send(cmd: String) -> bool:
 	var sent: bool = _try_send(cmd)
@@ -519,7 +624,7 @@ func _try_send(cmd: String) -> bool:
 		else:
 			ctx.ui.flash("Wait for the current reply before sending another command.")
 		return false
-	return ctx.commands.send_to_mume(cmd)
+	return ctx.commands.send_dialog(cmd)
 
 func _reply_awaited(cmd: String) -> bool:
 	var reader: TextReaderState = ctx.session.readers.text_reader

@@ -1,0 +1,75 @@
+{
+ "name": "hand-20261229-fornost-alley",
+ "who": "the user, 2026-12-29 (MAPEDIT.1592, Fornost reshaping)",
+ "rooms": [
+  {
+   "room": "map:3895",
+   "frame": "space:fornost-erain",
+   "at": [
+    219.75,
+    -5,
+    0
+   ],
+   "size": [
+    0.5,
+    1
+   ],
+   "evidence": "MAPEDIT.1592, the user, 2026-12-29: \"There is a great twisted street, for example.\" Guild Street keeps the full frontage of the Great Library to the south (3917, x 219.5 to 220) and the northern garden door. Its eastern half joins Arnor Square. Undo: drop this line and restore the four previous plot boundaries together."
+  },
+  {
+   "room": "map:3894",
+   "frame": "space:fornost-erain",
+   "at": [
+    220.75,
+    -5,
+    0
+   ],
+   "size": [
+    1.5,
+    1
+   ],
+   "evidence": "MAPEDIT.1592, the user, 2026-12-29: \"There is a great twisted street, for example.\" Arnor Square has a street to the south. Extend its west edge to 220 so the shared edge with Narrow Alley (3918) spans 220 to 221, centred on 220.5. Undo: drop this line and restore the four previous plot boundaries together."
+  },
+  {
+   "room": "map:3919",
+   "frame": "space:fornost-erain",
+   "at": [
+    220.25,
+    -7,
+    0
+   ],
+   "size": [
+    1.5,
+    1
+   ],
+   "evidence": "MAPEDIT.1592, the user, 2026-12-29: \"There is a great twisted street, for example.\" The western end of Market Square has a very narrow alley north to Arnor Square. Extend its east edge to 221 to meet the same span of 3918 as Arnor Square, with the Traveller's Shop still on the west. Undo: drop this line and restore the four previous plot boundaries together."
+  },
+  {
+   "room": "map:3885",
+   "frame": "space:fornost-erain",
+   "at": [
+    221.25,
+    -7,
+    0
+   ],
+   "size": [
+    0.5,
+    1
+   ],
+   "evidence": "MAPEDIT.1592, the user, 2026-12-29: \"There is a great twisted street, for example.\" Market Square keeps the full council frontage to the north (3884, x 221 to 221.5) and a half-cell opening towards the inn to the south. Its western half joins 3919. Undo: drop this line and restore the four previous plot boundaries together."
+  }
+ ],
+ "watch": [
+  3896,
+  102596,
+  3917,
+  104201,
+  3918,
+  3893,
+  3920,
+  3925,
+  3884,
+  119803,
+  108514
+ ]
+}

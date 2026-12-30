@@ -252,8 +252,14 @@ reply. `QuietRead` asks `read_wait()`, the same gate without its own read, so th
 **Automatic commands.** An automatic sender writes one muted line through `AutoCommands.note()`
 ("· examining the hardened ranger (auto: collector)"), repeats counted. The Transcript and the Log each hide it, with
 the answer in the Transcript, until the player switches those lines on (`AutoFilter`; ADR 0565). Each quiet read that
-went has an answer there: MUME's lines, the named figures of a marked sheet read, or `not read: <reason>`. A typed look
-still uses the public reply stream. FIX.1064 routes the figure menu and card's Examine replies through the quiet request back to
+went has an answer there: MUME's lines, the named figures of a marked sheet read, or `not read: <reason>`. Dialog-button
+queries sent through `CommandSink.send_dialog()` (`TextDialogs._try_send()`) are likewise held out of the Log
+(`SkillIntelState.holds()` and `TextReaderState.holds()`, even if the window closes mid-reply) and tagged
+`AutoCommands.TAG` in the Transcript while preserving ANSI colours and keeping MUME's prompt visible, so they follow
+`AutoFilter.transcript_shown()` (ADR 0595); commands typed by the player always stay in the Transcript. When unread News
+tracking cannot be resolved locally (a post read by number before listing, an unparsed `news next`, `reset`, or partial
+`catchup`), `TextReaderState.unread_sync_needed` queues a gated `send_auto(section, AutoCommands.SOURCE_NEWS)` check
+that never auto-opens `GlobalReaderWindow`. A typed look still uses the public reply stream. FIX.1064 routes the figure menu and card's Examine replies through the quiet request back to
 the details dialog.
 
 **What is carried, and its words (FIX.1512).** MUME counts namesakes by their place in its own list ("2.helm") and puts
@@ -636,6 +642,23 @@ A social line raises a stamp over the actor that flies to the target. `SocialFee
 smaller, faster, never over a figure mid-blow (waits `WAIT_SECONDS` 1), one stamp per actor every 2 s, a queue of 3.
 `socials on|quiet|off`, saved as `socials`. Packages naming a social the table lacks count in `SocialFeed.unknown`.
 
+## MUME's questions
+
+MMapper (the embedded core) reads a question with listed choices and publishes the state `MMapper.Question.State`
+(spec section 39); the client reads no MUME text for it. `TextDialogs` routes it to `QuestionCard`
+(`hud/question_card.gd`), a card over all windows with one button for each choice. A press sends the choice as written,
+once, through the command path; if the line cannot be sent the card stays. `open: false`, another `id` or a lost
+connection (to MMapper or MUME) closes it; leaving or entering the game does not. Escape hides it and sends nothing. An
+open question ends the reader's wait for a sign, document or list. Without the package there is no card. A read asked by a
+window also lets a go-ahead chunk of one line that is no prompt through to the Transcript instead of taking it as the
+reply (`TextReaderState.is_lone_line()`).
+
+While a question is open nothing leaves that the player did not type or press. `SessionGate` holds the state (shut until
+`open: false` or a lost connection, whether or not the card is hidden) and answers `question open` to `auto_wait()` and
+`read_wait()`, so every automatic command and read waits. `CommandSink.send()` refuses a line of the player's rules,
+timers and scripts and says so. `question_asked` drops what an earlier press had still to send: later steps and queued
+moves of the inventory, a waiting window command, Load all, a queued quiet read and a #travel walk.
+
 ## Shops and guilds
 
 ### The protocol
@@ -680,7 +703,8 @@ per character shows until MUME's comes and never makes a skill known for the act
 ### The inn dialog and the trophies window
 
 The inn: Offer (`inn.offer`), Rent (asks first), Retire (explained from help's thirty days of rent; `rent retire`
-twice). The trophies: `char.trophies` as one table, sortable and searchable, players marked.
+twice), Quit now (the inn closes and the log off dialog stands at the first of its two quit confirmations; nothing is sent
+before the second). The trophies: `char.trophies` as one table, sortable and searchable, players marked.
 
 ## Item stats
 
@@ -726,7 +750,7 @@ hears that one alone. `mount_pairs()` is worked out once per change of who is th
 
 ### Friend guard and exact targets
 
-`FriendRules.judge()`: the one fighting the player is neither; the profile's hand list (`friends`); the group,
+`FriendRules.judge()`: the one fighting the player is neither; the group,
 followers and own mount are friends; players by MUME's `type`; NPCs by `data/mobs/mobs.json` `side`, `aggro_group`,
 `do_not_anger` and keeper flags, then by name words (`data/ui/friends.json`). Attacks on a friend or one not to be
 angered take the deliberate pause (`pause_seconds` 0.4-1.2: only a second press in that window sends). Tab
@@ -775,7 +799,7 @@ the keys and Tab completion all read it.
 ## Capture mode and the wishlist
 
 `LiveCapture` (Settings › Profiles & Data › "Capture everything MUME sends"; only with the player's
-consent, then on unless the profile says no; the icon's menu chooses text, commands, game data and wordings) writes
+consent, then on unless the profile says no) writes
 every MUME line, command and package with its time to `user://captures/live/all-<date>-<time>.log` (50 MB a file,
 1 GB in all; a pass phrase as `> [not recorded]`), and windows of lines round the triggers of
 `data/ui/capture_wishlist.json` (`need`, `do`, `trigger`, `known`, `before`/`after`, `package`, `status`) to

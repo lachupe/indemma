@@ -47,7 +47,7 @@ static func lid_box(roof: MapRoof) -> AABB:
 	var lid := AABB()
 	var first: bool = true
 	for piece: MeshInstance3D in roof.pieces:
-		if piece == roof.fascia or piece.mesh == null:
+		if piece == roof.fascia or piece.mesh == null or roof.label_of(piece) == HouseKitCrown.ANNEX:
 			continue
 		var box: AABB = piece.global_transform * piece.mesh.get_aabb()
 		lid = box if first else lid.merge(box)
@@ -76,6 +76,7 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 	var placements: Array = authored["placements"]
 	var panes: Array = authored["panes"]
 	var grounded: bool = bool(authored["grounded"])
+	var tower: Array = tower_rows(roof) if crown else []
 	var floors := AABB()
 	var walls_top: float = -INF
 	var built: Array[String] = []
@@ -89,7 +90,7 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		var floor_box: AABB = view.global_transform * AABB(Vector3(-half, 0.0, -half), Vector3(Grid.SIZE, 0.0, Grid.SIZE))
 		floors = floor_box if built.is_empty() else floors.merge(floor_box)
 		built.append(roof.rooms[i])
-		if not grounded:
+		if not grounded and tower.is_empty():
 			for shell: Node3D in view.wall_shells:
 				for child: Node in shell.find_children("*", "MeshInstance3D", true, false):
 					var mesh_view := child as MeshInstance3D
@@ -148,10 +149,17 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 				var plinth_top: float = ((roof.global_transform * Vector3(0.0, plinth_max, 0.0)).y - floors.position.y) / scale
 				if not (plinth_bottom < 0.0 and plinth_top > 0.0):
 					faults.append("plinth %.2f..%.2f" % [plinth_bottom, plinth_top])
+	elif not tower.is_empty():
+		faults.append_array(standing_faults(tower) + drawn_faults(roof, tower, "HouseKitCrown"))
+		walls_top = (roof.global_transform * Vector3(0.0, box_of(tower.filter(is_wall_row)).end.y, 0.0)).y
 	else:
 		var eaves: float = (roof.global_transform * Vector3(0.0, roof.base, 0.0)).y
 		gap = NAN if walls_top == -INF else (eaves - walls_top) / scale
 	faults.append_array(side_faults(sides))
+	var annex: Array = HouseKitCrown.annex_of(roof.anchor_id)
+	if not annex.is_empty():
+		for fault: String in annex_faults(annex) + drawn_faults(roof, annex, HouseKitCrown.ANNEX):
+			faults.append("annex " + fault)
 	if not is_nan(gap) and gap > FLOAT:
 		faults.append("floats %.2f" % gap)
 	elif not is_nan(gap) and gap < -SUNK:
@@ -161,6 +169,85 @@ static func measure_lid(window: MapWindow, catalogue: MapCatalogue, roof: MapRoo
 		"rooms": built, "sides": sides, "gap": gap, "faults": faults, "base": roof.base, "covering": roof.covering,
 		"walls": NAN if walls_top == -INF else (walls_top - floors.position.y) / scale,
 		"grounded": grounded, "panes": panes.size(), "planned": planned}
+
+const TOUCH: float = 0.06
+const TOWER_WALL: float = 0.9
+const OFF_PLAN: float = 0.3
+
+static func tower_rows(roof: MapRoof) -> Array:
+	var rows: Array = TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), roof.anchor_id), "placements")
+	if rows.is_empty() or roof.map_catalogue == null or not HouseKitCrown.roofs_over(roof, roof.anchor_id).is_empty():
+		return []
+	var stood: Array[Dictionary] = HouseKitCrown.crowns_on(roof, roof.anchor_id)
+	return rows if stood.size() == 1 and TypedRead.arr(TypedRead.dict(stood[0], "crown"), "placements") == rows else []
+
+static func is_wall_row(row: Dictionary) -> bool:
+	return TypedRead.text(row, "layer") == "wall" and TypedRead.text(row, "part") != "tower_curtain"
+
+static func is_roof_row(row: Dictionary) -> bool:
+	return TypedRead.text(row, "layer") == "roof"
+
+static func row_box(row: Dictionary) -> AABB:
+	var size: Vector3 = _v3(row.get("size"))
+	return AABB(_v3(row.get("origin")) - size * 0.5, size)
+
+static func box_of(rows: Array) -> AABB:
+	var whole := AABB()
+	for at: int in rows.size():
+		var box: AABB = row_box(TypedRead.dict_of(rows[at]))
+		whole = box if at == 0 else whole.merge(box)
+	return whole
+
+static func standing_faults(rows: Array) -> Array[String]:
+	var held: Array = rows.filter(is_wall_row).map(row_box)
+	var roofs: Array = rows.filter(is_roof_row).map(row_box)
+	roofs.sort_custom(func(one: AABB, other: AABB) -> bool: return one.position.y < other.position.y)
+	var worst: float = -INF
+	for box: AABB in roofs:
+		var gap: float = INF
+		for under: AABB in held:
+			var near: AABB = under.grow(TOUCH)
+			if near.position.x < box.end.x and box.position.x < near.end.x and near.position.z < box.end.z and box.position.z < near.end.z \
+					and under.position.y < box.end.y:
+				gap = minf(gap, box.position.y - under.end.y)
+		if gap <= FLOAT:
+			held.append(box)
+		else:
+			worst = maxf(worst, gap)
+	var faults: Array[String] = []
+	if worst > FLOAT:
+		faults.append("floats %.2f" % worst if worst < INF else "roof over no wall")
+	return faults
+
+static func annex_faults(rows: Array) -> Array[String]:
+	var faults: Array[String] = standing_faults(rows)
+	var roofs: Array = rows.filter(is_roof_row)
+	if roofs.is_empty():
+		return faults
+	var sides: Array[float] = edge_gaps(box_of(roofs), box_of(rows.filter(is_wall_row)), Vector3.ONE)
+	for side: int in range(4):
+		if sides[side] > OVER:
+			faults.append("over %s %.2f" % [Grid.SIDES[side], sides[side]])
+		elif sides[side] < -TOWER_WALL - SHORT:
+			faults.append("short %s %.2f" % [Grid.SIDES[side], -sides[side]])
+	return faults
+
+static func drawn_faults(roof: MapRoof, rows: Array, label: String) -> Array[String]:
+	var drawn := AABB()
+	var inverse: Transform3D = roof.global_transform.affine_inverse()
+	for piece: MeshInstance3D in roof.pieces:
+		if piece.mesh != null and roof.label_of(piece) == label:
+			var box: AABB = inverse * piece.global_transform * piece.mesh.get_aabb()
+			drawn = box if drawn.size == Vector3.ZERO else drawn.merge(box)
+	return off_plan(drawn, box_of(rows))
+
+static func off_plan(drawn: AABB, plan: AABB) -> Array[String]:
+	var off: float = maxf((drawn.end - plan.end).abs()[(drawn.end - plan.end).abs().max_axis_index()],
+		maxf(absf(drawn.position.x - plan.position.x), absf(drawn.position.z - plan.position.z)))
+	var faults: Array[String] = []
+	if off > OFF_PLAN:
+		faults.append("drawn %.2f off its plan" % off)
+	return faults
 
 static func settle_bare(found: Array[Dictionary]) -> void:
 	var group: Dictionary = {}

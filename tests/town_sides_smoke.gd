@@ -400,6 +400,34 @@ func lid_flags_rule() -> void:
 	check(roofless_faults(short, stand, true).size() > 0, "A home's roof too short over a room it covers is found")
 	check_eq(roofless_faults(cell.grow(eave), Rect2(5.0, 5.0, 1.0, 1.0), true).size(), 1, "A home standing elsewhere is no roof over the room")
 
+func tower_row(part: String, layer: String, low: Vector3, high: Vector3) -> Dictionary:
+	var middle: Vector3 = (low + high) * 0.5
+	var size: Vector3 = high - low
+	return {"part": part, "layer": layer, "origin": [middle.x, middle.y, middle.z], "size": [size.x, size.y, size.z]}
+
+func tower_box(walls_top: float, roof_foot: float, roof_shift: float = 0.0) -> Array:
+	return [tower_row("tower_wall", "wall", Vector3(-8.2, -1.5, -8.2), Vector3(8.2, walls_top, -7.3)),
+		tower_row("tower_wall", "wall", Vector3(-8.2, -1.5, 7.3), Vector3(8.2, walls_top, 8.2)),
+		tower_row("tower_wall", "wall", Vector3(-8.2, -1.5, -7.3), Vector3(-7.3, walls_top, 7.3)),
+		tower_row("tower_wall", "wall", Vector3(7.3, -1.5, -7.3), Vector3(8.2, walls_top, 7.3)),
+		tower_row("tower_roof", "roof", Vector3(-7.3 + roof_shift, roof_foot, -7.3), Vector3(7.3 + roof_shift, roof_foot + 0.3, 7.3))]
+
+func tower_lid_rule() -> void:
+	var parapet := tower_row("tower_parapet", "roof", Vector3(-8.2, 9.2, -8.2), Vector3(8.2, 9.5, -7.3))
+	var merlon := tower_row("tower_merlon", "roof", Vector3(-7.0, 9.5, -8.2), Vector3(-5.0, 10.4, -7.3))
+	check_eq(RoofFit.standing_faults(tower_box(9.2, 9.15) + [parapet, merlon]).size(), 0, "A tower's roof between its own walls, its parapet and merlons on them, stands")
+	check_eq(RoofFit.standing_faults(tower_box(4.15, 4.55) + [parapet]), ["floats 5.05"] as Array[String], "A tower's roof and parapet over the top of its walls float")
+	check_eq(RoofFit.standing_faults(tower_box(4.15, 4.55)), ["floats 0.40"] as Array[String], "A tower's roof a little over its walls floats")
+	check_eq(RoofFit.standing_faults(tower_box(4.6, 4.25, 40.0)), ["roof over no wall"] as Array[String], "A tower's roof beside its walls is found")
+	check_eq(RoofFit.standing_faults(tower_box(4.6, 4.25).slice(0, 4)).size(), 0, "An open tower has no roof to float")
+	check_eq(RoofFit.annex_faults(tower_box(4.6, 4.25)).size(), 0, "An annex is measured against its own walls")
+	check_eq(RoofFit.annex_faults(tower_box(4.6, 4.25, 4.0)).size(), 2, "An annex whose roof is shifted off its walls is over one side and short on the other")
+	var curtain := tower_row("tower_curtain", "wall", Vector3(-24.0, -1.5, -8.2), Vector3(-8.2, 4.6, -7.3))
+	check_eq(RoofFit.annex_faults(tower_box(4.6, 4.25) + [curtain]).size(), 0, "A wall running on past an annex is no part it must roof")
+	var plan: AABB = RoofFit.box_of(tower_box(4.6, 4.25))
+	check_eq(RoofFit.off_plan(plan, plan).size(), 0, "A body drawn as planned is on its plan")
+	check_eq(RoofFit.off_plan(AABB(plan.position + Vector3.UP * 2.0, plan.size), plan).size(), 1, "A body drawn two metres too high is off it")
+
 func roofless_faults(lid: AABB, stand: Rect2, with_home: bool) -> Array:
 	var bare_cell := AABB(Vector3(0.0, 0.0, -Grid.SIZE), Vector3(Grid.SIZE, 0.0, Grid.SIZE))
 	var found: Array[Dictionary] = [{"space": "", "bare": true, "centres": [Vector2(0.5, 0.5)] as Array[Vector2], "floors": bare_cell,
@@ -412,6 +440,7 @@ func roofless_faults(lid: AABB, stand: Rect2, with_home: bool) -> Array:
 func lid_checks(lids: Dictionary) -> void:
 	lid_measure_rule()
 	lid_flags_rule()
+	tower_lid_rule()
 	var faults: Array[String] = []
 	var known: Array[String] = []
 	var grounded: int = 0

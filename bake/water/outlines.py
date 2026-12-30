@@ -138,6 +138,49 @@ def channel_guard(wet, drop, links):
         kept += len(worse)
 
 
+def _let_go(land, final, sheet, drop):
+    """The points of `drop` turned to dry land, each at the highest sheet beside it and OUTLINE_RISE over; returns how many."""
+    from bake.shared.common import f16_up
+    js, is_ = np.nonzero(drop)
+    want = np.array([np.nanmax(np.where(final[max(j - 1, 0):j + 2, max(i - 1, 0):i + 2] > 0, sheet[max(j - 1, 0):j + 2, max(i - 1, 0):i + 2], np.nan))
+                     for j, i in zip(js.tolist(), is_.tolist())], np.float32) + OUTLINE_RISE
+    want = np.where(np.isfinite(want), want, land[js, is_].astype(np.float32))
+    land[js, is_] = np.maximum(land[js, is_].astype(np.float32), f16_up(want)).astype(land.dtype)
+    final[js, is_] = 0
+    return len(js)
+
+
+def break_left(land, final, sheet, keep, exempt, links=None):
+    """A straight run the passes left is one whose wet side they would not give up beside a step, its dry side lying outside the step: break it
+    by one point, the nearest its middle that has no other water beside it and OUTLINE_LEFT points of its own water behind, never a `keep`
+    point. Returns (points let go, links kept)."""
+    rows, cols = final.shape
+    total = guarded = 0
+    for _ in range(OUTLINE_PASSES):
+        wet = final > 0
+        drop = np.zeros(wet.shape, bool)
+        for axis, line, start, length in outline_faults(wet, exempt=exempt)["runs"]:
+            for k in sorted(range(start, start + length), key=lambda k: (abs(2 * (k - start) - length + 1), k)):
+                near, far = ((k, line - 1), (k, line)) if axis == "v" else ((line - 1, k), (line, k))
+                inward = 1 if wet[far] else -1
+                j, i = far if wet[far] else near
+                dj, di = (0, inward) if axis == "v" else (inward, 0)
+                behind = [(j + dj * m, i + di * m) for m in range(1, OUTLINE_LEFT + 1)]
+                if not all(0 <= y < rows and 0 <= x < cols and final[y, x] == final[j, i] for y, x in behind):
+                    continue
+                beside = final[max(j - 1, 0):j + 2, max(i - 1, 0):i + 2]
+                if keep[j, i] or ((beside > 0) & (beside != final[j, i])).any() or not sheet[j, i] - land[j, i] <= OUTLINE_RAISE_MOST:
+                    continue
+                drop[j, i] = True
+                break
+        if links:
+            guarded += channel_guard(wet, drop, links)
+        if not drop.any():
+            break
+        total += _let_go(land, final, sheet, drop)
+    return total, guarded
+
+
 def polish(land, final, sheet, keep, exempt=None, say=None, links=None):
     """The outline rule's polish (water track S7), the last change to the water's shape: a straight run of STRAIGHT_RUN shore edges on a cell
     line, or a square convex corner on a cell corner, is broken by letting the water go OUTLINE_DEPTH (or one more, with the world noise) points
@@ -146,7 +189,6 @@ def polish(land, final, sheet, keep, exempt=None, say=None, links=None):
     other water touches the strip. Never parts two rooms of water side by side nor narrows their channel (channel_guard(), `links`:
     water_verdict.water_links(), R10). `land` (float16) and `final` (reach ids) change in place; `sheet` as water_verdict.sheet_grid() before.
     Returns {"runs": the runs found, "points": the points let go, "left": the runs and corners it could not break, "guarded": links kept}."""
-    from bake.shared.common import f16_up
     from bake.shared.noise import value_noise
     rows, cols = final.shape
     total = 0
@@ -209,13 +251,10 @@ def polish(land, final, sheet, keep, exempt=None, say=None, links=None):
             guarded += channel_guard(wet, drop, links)
         if not drop.any():
             continue
-        js, is_ = np.nonzero(drop)
-        want = np.array([np.nanmax(np.where(final[max(j - 1, 0):j + 2, max(i - 1, 0):i + 2] > 0, sheet[max(j - 1, 0):j + 2, max(i - 1, 0):i + 2], np.nan))
-                         for j, i in zip(js.tolist(), is_.tolist())], np.float32) + OUTLINE_RISE
-        want = np.where(np.isfinite(want), want, land[js, is_].astype(np.float32))
-        land[js, is_] = np.maximum(land[js, is_].astype(np.float32), f16_up(want)).astype(land.dtype)
-        final[js, is_] = 0
-        total += len(js)
+        total += _let_go(land, final, sheet, drop)
+    more, kept = break_left(land, final, sheet, keep | thin_water(final), exempt, links)
+    total += more
+    guarded += kept
     found = outline_faults(final > 0, exempt=exempt)
     return {"runs": first or 0, "points": total, "left": len(found["runs"]) + len(found["corners"]), "guarded": guarded}
 

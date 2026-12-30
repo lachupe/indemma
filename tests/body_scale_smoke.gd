@@ -343,6 +343,7 @@ func nook_camera_checks() -> void:
 	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
 	wheel.pressed = true
 	app.rig._unhandled_input(wheel)
+	await await_frames_until(func() -> bool: return not app.rig.zoom_easing(), 1.0)
 	check(app.rig.camera.size < 6.0 and app.rig.camera.size >= OrbitRig.CLOSEST * 0.5 - 0.01,
 		"The wheel closes in from 6 in the nook, under its full-size floor: %.2f" % app.rig.camera.size)
 	app.camera_controller.focus_room()

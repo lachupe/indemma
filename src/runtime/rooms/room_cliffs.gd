@@ -343,6 +343,12 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 	var land: bool = str(step.get("room", "")).is_empty()
 	var over_fall: bool = not cliffed and not land and input.catalogue != null and not input.id.is_empty() \
 		and StoreyRead.fall_across(input.catalogue.layout, input.id, str(step["room"]))
+	var shaft: ShaftOutline = null
+	var stands: Vector3i = input.piece_cell()
+	var centre := Vector2(input.cell().x, -input.cell().y) * Grid.SIZE
+	if over_fall:
+		shaft = ShaftOutline.beside(input.catalogue, input.catalogue.layout.frame_of(input.id), stands, normal)
+		points = points.duplicate()
 	var look: String = RoomFaces.face_look(step, height)
 	if look.is_empty():
 		look = "crag"
@@ -574,6 +580,9 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 			column.append(Vector3(back_at.x, RoomFaces.face_ground_near(input, side, step, rise, back_at, gone) - 0.1 * full if full > 0.0 else high, back_at.z))
 		if first:
 			shades.append_array([1.0, 1.0, 1.0])
+		if falls:
+			column = shaft.bent(column, at, toward, centre)
+			points[index] = shaft.bent([at], at, toward, centre)[0]
 		columns.append(FaceDressing.held_back(column, plane, toward, side, step["gate_hold"]) if step.has("gate_hold") else column)
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)

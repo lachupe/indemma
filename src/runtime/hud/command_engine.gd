@@ -75,7 +75,7 @@ const BUILT_INS: Dictionary[String, String] = {
 	"var": "#var name=value (this session) · #var name=($name + 1): worked out · #var -core|-char name=value (also its starting value) · #var lists them",
 	"unvar": "#unvar [-core|-char] name",
 	"bind": "#bind [-char] [context:]input=command · contexts: dialog, text, play, global · press:KEY, release:KEY, hold:KEY:"
-		+ " when it runs (none: on press; on release when a combo names the key) · W+E: both keys, run once all are up · #bind lists them",
+		+ " when it runs (none: on press; on release, pressed alone, when a combo names the key) · W+E: hold one, tap the other, run as it is let go · #bind lists them",
 	"unbind": "#unbind [-char] [context:]input",
 	"list": "#list [-char] name=option, option ...: the options a key's #cycle NAME steps through (view, mood, cast,"
 		+ " alert belong to their settings) · #list lists them",

@@ -156,7 +156,7 @@ const MADE_UP_DECKS: Array[Array] = [
 	["no known way west", {"west_room": ""}, [2]],
 	["a road that arches", {"arch": 2.0}, []],
 	["a stone model fitted as an arch", {"catalogued": {"model": "br1219_stone_arch", "kind": "stone_arch", "role": "span"}}, [0, 2]],
-	["a model with its own landings", {"catalogued": {"built_model": "mud_boardwalk"}}, []],
+	["a model with its own landings", {"catalogued": {"built_model": BridgeModel.HIGH}}, []],
 	["a model of a level trunk", {"catalogued": {"model": "br1219_fallen_trunk"}}, [0, 2]],
 	["a landing stage", {"deck_facts": {"waterfront_deck": {"kind": "pier", "deck": "planks"}}}, []],
 	["a drawbridge", {"prop": "drawbridge@north"}, []],
@@ -340,7 +340,7 @@ func check_model_arms() -> void:
 		var plain: Node3D = BridgeModel.make(piece)
 		check(plain.get_child_count() == 1, "%s: a model with no way across has no arm" % piece)
 		plain.free()
-		var deck: Node3D = BridgeModel.make(piece, 1.0, 0.0, false, 0.0, [], arm_rows([1.0, -1.0], 8.0))
+		var deck: Node3D = BridgeModel.make(piece, 1.0, 0.0, false, 0.0, arm_rows([1.0, -1.0], 8.0))
 		root.add_child(deck)
 		check(str(deck.get_child(0).name) == "BridgeModel" and deck.get_child_count() == 3, "%s: the model keeps its place and has two arms" % piece)
 		var width: float = float(deck.get_meta(ObjectBridges.WIDTH_META))

@@ -597,7 +597,7 @@ func _exit_tree() -> void:
 	if _history_dirty:
 		save_history()
 
-func write(text: String, go_ahead: bool = false) -> void:
+func write(text: String, go_ahead: bool = false, kind: String = "mud") -> void:
 	shown.emit(text, go_ahead)
 	var body: String = text.replace("\r", "")
 	if _ended_at_ga and not body.is_empty():
@@ -619,9 +619,9 @@ func write(text: String, go_ahead: bool = false) -> void:
 		else:
 			_pending += _ansi.to_bbcode(part)
 		if index < parts.size() - 1:
-			commit_line()
+			commit_line(kind)
 	if go_ahead and not _pending.is_empty() and not body.ends_with(char(8)):
-		commit_line()
+		commit_line(kind)
 		_ended_at_ga = true
 	_main.trim(scrollback_lines)
 	if channel == "main":
@@ -766,9 +766,46 @@ var _last_log_source: String = ""
 var _last_log_count: int = 0
 
 const ECHO_TAG: String = "echo"
+const TAKEN: String = "taken"
+const TAKEN_BEFORE: float = 30.0
+const TAKEN_AFTER: float = 5.0
+var _taken: Dictionary[String, int] = {}
+var _taken_until: float = 0.0
+
+func take_from_log(lines: PackedStringArray) -> void:
+	_taken.clear()
+	_taken_until = now() + TAKEN_AFTER
+	for line: String in lines:
+		var plain: String = AnsiText.folded(line).strip_edges()
+		if not plain.is_empty():
+			_taken[plain] = _taken.get(plain, 0) + 1
+	var removed: bool = false
+	for index: int in range(_log_all.size() - 1, -1, -1):
+		if _taken.is_empty() or float(_log_all[index]["time"]) < now() - TAKEN_BEFORE:
+			break
+		var entry: Dictionary = _log_all[index]["entry"]
+		if _claim(entry):
+			entry[TAKEN] = true
+			removed = true
+	if removed:
+		refilter_log()
+
+func _claim(entry: Dictionary) -> bool:
+	if bool(entry.get("local", false)) or bool(entry.get(TAKEN, false)):
+		return false
+	for tag: Variant in TypedRead.arr_of(entry.get("tags", [])):
+		if str(tag).begins_with("comm") or str(tag).begins_with("combat"):
+			return false
+	var plain: String = AnsiText.folded(str(entry.get("plain", ""))).strip_edges()
+	if not _taken.has(plain):
+		return false
+	_taken[plain] -= 1
+	if _taken[plain] <= 0:
+		_taken.erase(plain)
+	return true
 
 func log_hides(entry: Dictionary) -> bool:
-	if str(entry.get("route", "")) == ImportantLog.INFO_ROUTE:
+	if str(entry.get("route", "")) == ImportantLog.INFO_ROUTE or bool(entry.get(TAKEN, false)):
 		return true
 	if ECHO_TAG in entry.get("tags", []):
 		return not echo_in_log
@@ -792,6 +829,8 @@ func write_log(line: String, entry: Dictionary) -> void:
 	var plain: String = str(entry.get("plain", "")).strip_edges()
 	if plain.is_empty():
 		plain = strip_bbcode(line).strip_edges()
+	if not _taken.is_empty() and now() < _taken_until and _claim(entry):
+		entry[TAKEN] = true
 	var src: String = str(entry.get("source", ""))
 	var collapsible: bool = not plain.is_empty() and not bool(entry.get("local", false)) and not (ECHO_TAG in entry.get("tags", []))
 	if collapsible and not log_hides(entry) and _store["log"].size() > 0 and plain == _last_log_plain and src == _last_log_source:
@@ -1098,19 +1137,19 @@ func echo_answered(reply: String) -> int:
 		number -= 1
 	return found
 
-func commit_line() -> void:
+func commit_line(kind: String = "mud") -> void:
 	var linked: String = linkify_bbcode(_pending)
 	var time: float = _pending_time if _pending_time > 0.0 else now()
-	var echoed: int = echo_answered(strip_bbcode(_pending))
+	var echoed: int = echo_answered(strip_bbcode(_pending)) if kind == "mud" else -1
 	if echoed >= 0:
-		_main.set_at(echoed, linked, time, "mud")
+		_main.set_at(echoed, linked, time, kind)
 		var view: TabView = _views["main"]
 		if echoed == _main.dropped + _main.size() - 1:
 			view.last_replaced = true
 		else:
 			view.written = false
 	else:
-		_main.add(linked, time, "mud")
+		_main.add(linked, time, kind)
 	_pending = ""
 	_pending_time = 0.0
 

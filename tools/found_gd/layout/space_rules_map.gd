@@ -214,6 +214,13 @@ static func counted(n: int, noun: String, plural: String = "") -> String:
 	var many: String = plural if not plural.is_empty() else noun + "s"
 	return ("no " if n == 0 else str(n) + " ") + many
 
+func led_up(i: int) -> Array:
+	var found: Array = []
+	for e: int in range(_out_start[i], _out_start[i + 1]):
+		if _out_dir[e] == UP:
+			found.append(_out_to[e])
+	return found
+
 func text_of(i: int) -> String:
 	if _text.has(i):
 		return _text[i]
@@ -332,21 +339,9 @@ class GridSky extends SkyRule:
 	func _init(owner: SpaceRules) -> void:
 		settings = owner.settings
 		_rules = weakref(owner)
-		# The one step of the sky rule the rules do not take yet: water whose body lies under the rock is
-		# open sky to them, as it always was. Taken, it reads 155 more rooms of adra.xml under rock -- the
-		# underground lakes and streams the light already lights so -- and then 41 of the rules' spaces go,
-		# 22 new ones come and 28 more change their rooms. One gone is cave:mume:3162265, whose hand entry
-		# in data/overlays/spaces.json (the Watery Chute) would then stand alone as a hidden space holding
-		# the whole of Weathertop's underground. It waits for space ids that survive a change of rule
-		# (docs/current/editor-and-map-edits.md, "Hand positions the map moved") and for a decision (CHANGELOG, 2026-09-28).
 		reads_water = false
-		# Nor the sun flag's (the proofreading's B1, 2026-10-03): the light, the raised rooms and indoor() take a room
-		# MMapper flags SUNDEATH as under the open sky, the rules not yet. Taken here, the 63 such rooms of adra.xml
-		# the rules roof or put under rock (tower tops, Zirakzigil's peak, a stable) change the spaces the rules find:
-		# the found tool's run proposed 203 entries against data/overlays/found.json -- 9 spaces gone, 12 added, 15
-		# with other rooms, 10 other anchors, 29 placements, 66 skies. That is a review of the spaces for the user
-		# (tools/found.gd review), not part of the rule's fix; until it is decided the rules read the sky as before.
 		reads_sun = false
+		reads_tops = false
 
 	func rules() -> SpaceRules:
 		return _rules.get_ref() as SpaceRules
@@ -392,6 +387,9 @@ class GridSky extends SkyRule:
 				if map._out_dir[e] == code:
 					found.append(map._out_to[e])
 		return found
+
+	func above(room: Variant) -> Array:
+		return rules().led_up(int(room))
 
 	func every_way(room: Variant) -> Array:
 		var map: SpaceRules = rules()

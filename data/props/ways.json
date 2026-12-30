@@ -6,7 +6,7 @@
 		{"kind": "rope_ladder", "built": true, "words": "\\brope[- ]ladders?\\b|\\bladders? of rope\\b"},
 		{"kind": "ladder", "built": true, "words": "\\bladders?\\b|\\brungs?\\b"},
 		{"kind": "rope", "built": true, "words": "\\bropes? (?:hangs?|hanging|dangles?|dangling|leads?|leading|is tied|tied|descends?|descending|goes|runs? (?:up|down)|disappears|sways?)\\b|\\b(?:knotted|hanging|dangling|climbing) ropes?\\b|\\bclimb(?:s|ing)? (?:up |down )?(?:the |a )ropes?\\b|\\bropes? (?:up|down)\\b|\\bby (?:a|the) ropes?\\b|\\bold rope\\b"},
-		{"kind": "winding", "built": true, "words": "\\b(?:spiral(?:ling)?|winding|twisting|circular|curving|helical) (?:stone |wooden |narrow |stairs?|stairwells?|staircases?|stairways?|steps|flights?)|\\b(?:stairs?|staircases?|stairways?|steps)\\b[^.;]{0,50}\\b(?:winds?|winding|spirals?|spiralling|coils?|curves? (?:up|down|around|round))\\b|\\bnewel\\b"},
+		{"kind": "winding", "built": true, "words": "\\b(?:spiral(?:ling)?|winding|twisting|circular|curving|helical) (?:stone |wooden |narrow |stairs?|stairwells?|staircases?|stairways?|steps|flights?)|\\b(?:stairs?|staircases?|stairways?|steps)\\b[^.;]{0,50}\\b(?:winds?|winding|spirals?|spiralling|coils?|curves? (?:up|down|around|round))\\b|(?<=\\bspiral rich[- ]carved )wooden stairs?\\b|\\bnewel\\b"},
 		{"kind": "stairs", "built": true, "words": "\\bstair(?:s|case|cases|way|ways|well|wells)?\\b|\\bflights? of (?:stone |wooden |narrow |worn )?steps\\b|\\b(?:stone|wooden|worn|narrow|steep|broad|wide|rough|crude|marble|carved|few|rickety|hewn|rock|granite|slippery|crumbling|ancient|uneven|shallow) steps\\b|\\bsteps (?:lead|leading|go|going|climb|climbing|descend|descending|rise|rising|run|running|wind|winding|ascend|ascending|are cut|cut)\\b|\\bsteps (?:up|down)\\b"},
 		{"kind": "trapdoor", "built": true, "words": "\\btrap-? ?doors?\\b|\\bhatch(?:way|es)?\\b"},
 		{"kind": "tree", "words": "\\bclimb(?:s|ing|ed)? (?:up |down )?(?:into |up )?(?:the |a |an )?(?:\\w+ )?(?:trees?|trunk|branches|boughs)\\b|\\b(?:up|high|higher) (?:in|into|among) (?:the |a )?(?:trees?|branches|boughs|canopy)\\b|\\btree-?tops?\\b|\\btree ?house\\b|\\bflets?\\b|\\btalans?\\b|\\b(?:lowest|lower|low|thick|sturdy|stout|great|huge|massive) (?:branch|branches|boughs?)\\b|\\b(?:trunk|branches) (?:of|to) (?:the|a|an) \\w+ ?(?:tree|oak|mallorn|beech)\\b|\\bbranches\\b[^.;]{0,40}\\b(?:climb|up|down|ladder)\\b|\\bthe trunk\\b"},
@@ -33,6 +33,7 @@
 		"wood": "\\b(?:wooden|wood|timber|timbered|planks?|oak|oaken|pine|beams?)\\b",
 		"stone": "\\b(?:stone|stones|marble|granite|hewn|carved|masonry|brick|flagstones?)\\b",
 		"rock": "\\b(?:rock|rocky)\\b",
+		"vine": "\\b(?:climb(?:ed)? (?:up |down )?(?:the |a |these )?(?:\\w+ ){0,2}vines?|vines?\\b[^.;]{0,100}\\bclimb (?:it|them))\\b",
 		"iron": "\\b(?:iron|metal|steel)\\b"
 	}
 }

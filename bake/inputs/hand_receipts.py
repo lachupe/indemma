@@ -55,6 +55,7 @@ ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
     "way_stands": ("held", "tests/test_way_stands.py"),
+    "open_over_water": ("held", "tests/built_floor_smoke.gd"),
     "note": ("words", "a note for people: applies nothing"),
     "by": ("words", "names who chose the model: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),
@@ -71,6 +72,7 @@ ROOM_FIELD_ANSWERS = {
     "wall_kits_by_side": ("held", "tests/test_wall_wear.py"),
     "doorway_kits": ("held", "tests/test_doorway_kits_baked.py"),
     "roof_state": ("held", "tests/test_hand_roofs.py"),
+    "roof_open_side": ("held", "tests/test_hand_roofs.py"),
     "house_words": ("held", "tests/test_house_words.py"),
     "climb": ("receipt", FRAME_RECEIPTS),
     dry_ground.FIELD: ("receipt", "bake/land/story.py"),
@@ -212,12 +214,12 @@ def dry_receipts(book, lines, rooms):
         if room is None or room not in rooms:
             note(book, name, key, dry_ground.FIELD, "waiting", "no room of the bake's rooms has the key (tests/test_hand_room_keys.py)")
             continue
-        got = rooms[room].get("dry_ground") or dry_ground.WATER
+        got = rooms[room].get("dry_ground") or (dry_ground.WATER if rooms[room]["terrain"] in dry_ground.WATERS else "")
         if ground == got:
             note(book, name, key, dry_ground.FIELD, "taken")
         else:
             note(book, name, key, dry_ground.FIELD, "moved", "the line states %s, the room is laid as %s (%s)" % (
-                ground or "no ground", got if got != dry_ground.WATER else "no dry ground", rooms[room]["terrain"]))
+                ground or "no ground", {dry_ground.WATER: "no dry ground", "": "its own land"}.get(got, got), rooms[room]["terrain"]))
 
 
 def set_in_receipts(book, file, raw, results):

@@ -120,13 +120,7 @@ func press_quit() -> void:
 	_quit_step_at = now
 	match step:
 		"elsewhere":
-			step = "quit1"
-			text.text = QUIT_WARNING
-			text.add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
-			detail.text = ""
-			quit_button.text = QUIT_SECOND
-			show_buttons([quit_button, cancel_button])
-			focus_cancel()
+			ask_quit()
 		"quit1":
 			step = "quit2"
 			text.text = QUIT_AGAIN
@@ -137,6 +131,17 @@ func press_quit() -> void:
 			step = ""
 			visible = false
 			quit_confirmed.emit()
+
+func ask_quit() -> void:
+	_quit_step_at = int(clock_ms.call())
+	step = "quit1"
+	text.text = QUIT_WARNING
+	text.add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
+	detail.text = ""
+	quit_button.text = QUIT_SECOND
+	show_buttons([quit_button, cancel_button])
+	visible = true
+	focus_cancel()
 
 func focus_cancel() -> void:
 	cancel_button.focus_mode = Control.FOCUS_ALL

@@ -279,6 +279,36 @@ class Dress:
         high = self.under(0.0) - beam - inset
         self.put(f"tracery/{side}", self.choice("tracery"), side, 0.0, beam + high / 2, line, (2 * (tie - inset * 1.4), high, 0.12), (0.12, high, 0.1))
 
+        motif = self.look.get("motif")
+        if motif:
+            front = line + (0.1 if side in self.cover.over else 0.06)
+            self.inlay(side, beam - 0.1, front, motif)
+
+    def inlay(self, side: str, y: float, front: float, motif: dict) -> None:
+        finish = {**self.look["trim"], "colour": motif["inlay"]}
+        self.plain.rows = []
+        for i, leaf in enumerate(motif["leaves"]):
+            start, width, rise, breadth = leaf
+            for sign in (-1, 1) if start or width else (1,):
+                made = self.leaf(side, y, front, sign * start, sign * width, rise, breadth)
+                self.plain.hull(f"inlay/{side}-{i}-{sign}", "gable_inlay", made, finish)
+        self.rows.extend(self.plain.rows)
+
+    def leaf(self, side: str, y: float, front: float, start: float, width: float, rise: float, breadth: float) -> tuple:
+        length = math.hypot(width, rise)
+        dx, dy = -rise * breadth / length, width * breadth / length
+
+        def corners(shrink: float, depth: float) -> list:
+            points = []
+            for t, cross in ((-0.5, 0), (0, 1), (0.5, 0), (0, -1)):
+                along = start + width * 0.5 + shrink * (width * t + dx * cross)
+                up = rise * 0.5 + shrink * (rise * t + dy * cross)
+                x, z = self.spot(side, along, front + depth)
+                points.append((x, y + up, z))
+            return points
+
+        return H.bridge(corners(0.56, 0.076), corners(1.0, -0.024))
+
     def arcade(self, side: str, door: float) -> None:
         said, reach = self.said["arcade"], self.cover.cell.reach(side)
         if abs(door) > CENTRED or not any((side, wall) in self.wearer.walls for wall in said["walls"]):
@@ -309,4 +339,9 @@ def rows_of(cover: B.Cover, profile: B.Profile, look: dict, inner: set[tuple[str
     deep = round(profile.eave + look["root"] - LIP, B.ROUND)
     sizes = {**look["sizes"], "eave_run": [*look["sizes"]["eave_run"][:2], deep], "eave_corner": [deep, look["sizes"]["eave_corner"][1], deep]}
     own = {**coloured(look, wearer.name), "sizes": sizes}
+    if dress.get("motifs"):
+        motif = dress["motifs"][pick(wearer.name, "tracery", dress["tracery"])]
+        own["motif"] = motif
+        for key in ("trim", "patina"):
+            own[key] = {**own[key], "colour": motif[key]}
     return Dress(cover, profile, own, wearer, B.rows_of(cover, profile, own, inner)).build()

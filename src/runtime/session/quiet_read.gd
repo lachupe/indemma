@@ -19,6 +19,8 @@ const LEVEL_REQUEST: String = "info MMXP %l %x %X %t %T"
 const BURST_SECONDS: float = 5.0
 const BURST_LIMIT: int = 3
 const ID_PREFIX: String = "indemma-"
+const ROOM_QUIET: int = 6
+const ROOM_QUERIES: PackedStringArray = ["look", "examine"]
 ## The sources whose reads wait for the gate rather than being dropped (FIX.714): each is owed once and not asked again.
 const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SKILLS, AutoCommands.SOURCE_LEVEL,
 	AutoCommands.SOURCE_CHARACTER_SHEET, AutoCommands.SOURCE_TELEPORT]
@@ -125,6 +127,14 @@ func cancel_pending(window: Node) -> void:
 				pending.remove_at(index)
 	for request: Dictionary in cancelled:
 		end_unsent(request, "stopped", "window closed", false)
+
+func drop_waiting() -> void:
+	var waiting: Array[Dictionary] = []
+	for index: int in range(queue.size() - 1, -1, -1):
+		if not bool(queue[index]["auto"]):
+			waiting.push_front(queue.pop_at(index))
+	for request: Dictionary in waiting:
+		end_unsent(request, "refused", SessionGate.QUESTION, true)
 
 func withdraw(source: String) -> void:
 	var sent: Dictionary = out.get("request", {})
@@ -245,6 +255,8 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var limited: bool = bool(request["auto"]) and instant_read(text)
 	if quiet >= 3 and bool(request["auto"]):
 		payload["auto"] = true
+		if quiet >= ROOM_QUIET and text in ROOM_QUERIES:
+			payload["room"] = true
 	request.erase("bracket")
 	var slots: int = marker_slots(request)
 	if slots > 0:

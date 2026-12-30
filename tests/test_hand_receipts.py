@@ -117,6 +117,13 @@ class Dry(unittest.TestCase):
         self.assertEqual(got["layout_hand.json", "k2"]["verdict"], "taken")
         self.assertEqual(got["layout_hand.json", "k1"]["verdict"], "moved")
 
+    def test_a_hand_line_that_floods_a_room_of_land(self):
+        self.rooms.update({"5": {"terrain": "WATER", "dry_ground": "water"}, "6": {"terrain": "FIELD"}})
+        self.ids.update({"k5": "5", "k6": "6"})
+        got = self.answered({"layout_hand.json": {"rooms": {"k5": {"water_dry": {"ground": "water"}}, "k6": {"water_dry": {"ground": "water"}}}}})
+        self.assertEqual((got["layout_hand.json", "k5"]["verdict"], got["layout_hand.json", "k6"]["verdict"]), ("taken", "moved"))
+        self.assertIn("its own land", got["layout_hand.json", "k6"]["why"])
+
     def test_the_water_readings_are_asked(self):
         with tempfile.TemporaryDirectory() as folder:
             with open(os.path.join(folder, "readings_water.json"), "w", encoding="utf-8") as handle:

@@ -63,11 +63,14 @@ def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
     natural, dry, deck_fronts = {}, {}, {}
     for rid in catalogue.rooms:
         rf = rfacts[rid]
+        ground = dry_ground.ground_of(rf.get("look"))
+        terrain = catalogue.field(rid, "terrain", "FIELD")
         if rf.get("natural_terrain"):
             natural[rid] = rf["natural_terrain"]
-            ground = dry_ground.ground_of(rf.get("look"))
-            if ground and dry_ground.laid_dry(catalogue.field(rid, "terrain", "FIELD"), natural[rid]):
+            if ground in dry_ground.DRY and dry_ground.laid_dry(terrain, natural[rid]):
                 dry[rid] = ground
+        if dry_ground.laid_wet(ground, terrain):
+            dry[rid] = ground
         wf = rf.get("waterfront_deck")
         if wf:
             deck_fronts[rid] = str(wf.get("kind", ""))

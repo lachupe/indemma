@@ -27,6 +27,8 @@ from tools.house_lab.past_walls import NEAR, Higher, enters, higher_rooms, in_un
 LOOKS_PATH = ROOT / "data" / "house_kit" / "elven_looks.json"
 OUT_PATH = ROOT / "data" / "house_kit" / "elven_roofs.json"
 WORDS_PATH = ROOT / "data" / "vocab" / "room_words.json"
+BRIDGES_PATH = ROOT / "data" / "props" / "bridges.json"
+BOARD_HUT = "bree_board"
 PEOPLE = elven_homes.PEOPLE
 
 
@@ -64,6 +66,24 @@ def words(name: str) -> re.Pattern:
     return re.compile(held(read(WORDS_PATH)))
 
 
+def larger_than_a_cell(row: list | None) -> bool:
+    return bool(row) and (row[2] > 1.0 or row[3] > 1.0)
+
+
+@functools.cache
+def bridge_roofed() -> frozenset[str]:
+    return frozenset(str(row["map_id"]) for row in _bridges().values() if row.get("kind") == "covered")
+
+
+def _bridges() -> dict[str, dict]:
+    held = read(BRIDGES_PATH)
+    return {key: row for key, row in held.get("rooms", held).items() if isinstance(row, dict) and "map_id" in row}
+
+
+def roofed_otherwise(world, room: str) -> bool:
+    return room in bridge_roofed() or str(world.rooms.get(room, {}).get("kit", "")).startswith(BOARD_HUT)
+
+
 def roofed_rooms(world, rows: dict) -> dict[str, dict]:
     open_kind = words("map_roof.PAVILION_NAMES")
     out = {}
@@ -73,10 +93,10 @@ def roofed_rooms(world, rows: dict) -> dict[str, dict]:
             continue
         if any(open_kind.search(world.words(room)[0]) for room in cluster["rooms"]):
             continue
-        many, capped = collections.Counter(cluster["rooms"]), dict(zip(cluster["rooms"], cluster["capped"], strict=True))
-        for room, count in many.items():
-            if count == 1 and world.rooms.get(str(room), {}).get("wall_look") not in (CANVAS, LEATHER):
-                out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": bool(capped.get(room, False))}
+        capped = {room for room, held in zip(cluster["rooms"], cluster["capped"], strict=True) if held}
+        for room in dict.fromkeys(cluster["rooms"]):
+            if not roofed_otherwise(world, str(room)) and not larger_than_a_cell(rows.get(str(room))) and world.rooms.get(str(room), {}).get("wall_look") not in (CANVAS, LEATHER):
+                out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": room in capped}
     return out
 
 

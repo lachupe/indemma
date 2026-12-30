@@ -7,6 +7,8 @@ const LEFT_OUT: Dictionary[String, String] = {
 	"map": "the large map is a view of the world, not a window: it has no head to drag and Escape leaves it by the camera",
 	"characters": "the account screen fills the screen and needs a login; it is not a window over the game",
 	"profile": "the profile screen fills the screen and needs a login; it is not a window over the game",
+	"Explanation": "the frame rate and ping cards beside their figures, no head to drag: Escape proved in top_strip_smoke",
+	"ClockCard": "the calendar card beside the clock, no head to drag: Escape proved in top_strip_smoke",
 	"ZoneCard": "a card tied to a place: it stands beside the room info panel, sized to its painting, and is never over it"
 		+ " (place_beside); Escape closing it is proved by reading DialogStack.join in ZoneCard",
 	"LogOffDialog": "opens only in a live session: proved by reading only",
@@ -19,6 +21,7 @@ const LEFT_OUT: Dictionary[String, String] = {
 	"LoginDialog": "needs a server to reach; the first window of a run",
 	"AccountScreen": "needs a login",
 	"OfflineScreen": "the first window of a run",
+	"QuestionCard": "MUME's question, up only while it waits for an answer, with no head to drag: Escape proved in question_card_smoke",
 	"ExaminePopup": "a card tied to a point (FEAT.684)",
 	"ThingCard": "a card tied to a point (FEAT.684)",
 	"HoverCard": "a card tied to a point (FEAT.684)",
@@ -246,8 +249,8 @@ func mobs_grip_and_bounds() -> void:
 	var placed: Rect2 = panel.get_global_rect()
 	check(placed.position.x >= app.hud.window_left() - 0.5,
 		"Mobs: dragged far to the left it stops at the Avatar, Room Info and Log edge %s: %s" % [app.hud.window_left(), placed])
-	check(placed.end.y <= app.hud.window_floor() + 0.5,
-		"Mobs: dragged far down it stays above the bottom bars %s: %s" % [app.hud.window_floor(), placed])
+	check(placed.end.y <= app.hud.window_floor(placed.position.x, placed.end.x) + 0.5,
+		"Mobs: dragged far down it stays above the bottom bars %s: %s" % [app.hud.window_floor(placed.position.x, placed.end.x), placed])
 	app.hud.layout()
 	await settle()
 	check(panel.get_global_rect().is_equal_approx(placed), "Mobs: a layout of the HUD leaves it where it was dragged")
@@ -308,10 +311,31 @@ func place_card_closes() -> String:
 	check(not card.visible and card.zone.is_empty() and top_dialog() != card, "the place card: Escape closes it")
 	return String(card.name)
 
+func grip_reaches_below_the_status_corner() -> void:
+	app.hud.menu.windows.open("intel")
+	await settle(5)
+	var intel: SkillIntelWindow = app.hud.skill_intel
+	var narrow := Vector2(360.0, 200.0)
+	var beside := Vector2(app.hud.window_left(), 120.0)
+	check(beside.x + narrow.x < app.hud.status_corner.left(), "there is room left of the status corner: %s of %s" % [beside.x + narrow.x, app.hud.status_corner.left()])
+	WindowFrame.keep(intel, Rect2(beside, narrow))
+	WindowFrame.replace_now(intel)
+	await settle(3)
+	var bottom: DockGrip = WindowFrame.grips_of(intel)[1]
+	var at: Vector2 = bottom.get_global_rect().get_center()
+	await drag(at, Vector2(at.x, app.hud.screen.y))
+	await settle(3)
+	check(intel.get_global_rect().end.y > app.hud.status_corner.window_top() + 0.5,
+		"a window clear of the status corner resizes down past its top %s: %s" % [app.hud.status_corner.window_top(), intel.get_global_rect()])
+	WindowFrame.forget(intel)
+	intel.close()
+	await settle(2)
+
 func run() -> void:
 	root.size = Vector2i(1600, 900)
 	app = await start_app()
 	app.commands.join_known()
+	await grip_reaches_below_the_status_corner()
 	for named: String in LEFT_OUT:
 		check(not str(LEFT_OUT[named]).is_empty(), "%s says why it is left out" % named)
 

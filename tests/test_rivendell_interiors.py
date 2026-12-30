@@ -264,6 +264,53 @@ class RivendellInteriors(unittest.TestCase):
         self.assertGreater(bounds[1][0] - bounds[0][2], 2.0)
 
 
+    def test_entrance_carving_meets_the_wall_and_leaves_the_arch_and_stairs_clear(self):
+        faces = {"105225:south": "mume:14834", "105227:north": "mume:11839563"}
+        authored = data("data/overlays/readings.json")["rooms"]
+        for key in faces.values():
+            for item in authored[key]["hand"]:
+                self.assertEqual(overlay_check.exact_hand_error(item), "")
+        if not all((WORLD / name).is_file() for name in ("edges.json.gz", "side_pieces.bin", "ways.json.gz")):
+            self.skipTest("no baked doorway and stair geometry")
+        edges = json.loads(gzip.decompress((WORLD / "edges.json.gz").read_bytes()))
+        ends = json.loads(gzip.decompress((WORLD / "ways.json.gz").read_bytes()))["ends"]
+        parts = packed_sides(WORLD / "side_pieces.bin", set(faces))
+        aperture = edges["sides"]["rows"]["|".join(faces)]["opening"]["width"] / 2
+        for face, key in faces.items():
+            rid, side = face.split(":")
+            room = edges["frames"]["space:rivendell-2"]["rooms"][rid]
+            centre = np.array([(room[0] + room[2] / 2) * 16, -(room[1] + room[3] / 2) * 16])
+            stair = ends[rid]["up"]
+            x, north = np.array(stair["at"]) * room[2:4]
+            x0, n0, x1, n1 = np.array(stair["opening_off"]) * room[6]
+            excluded = [(centre + [x + x0, -north - n1], centre + [x + x1, -north - n0])]
+            gate, = [origin for role, _, origin, _ in parts[face] if role == "kit_door"]
+            for role, rotation, origin, triangles in parts[face]:
+                if role == "kit_post":
+                    post = (triangles @ rotation.T + origin).reshape(-1, 3)[:, [0, 2]]
+                    excluded.append((post.min(axis=0), post.max(axis=0)))
+            for item in authored[key]["hand"]:
+                self.assertEqual(item["side"], side)
+                row, path = installed(item["pieces"][0])
+                doc, _ = glb_share_picture.read(path.read_bytes())
+                bounds = [doc["accessors"][p["attributes"]["POSITION"]] for p in doc["meshes"][0]["primitives"]]
+                corners = np.array([a[k] for a in bounds for k in ("min", "max")])
+                points = placed_wall_points(item, room, corners, corners[:, 1].min(), row["height"])
+                low, high = points.min(axis=0), points.max(axis=0)
+                self.assertTrue(high[0] < gate[0] - aperture or low[0] > gate[0] + aperture)
+                for start, finish in excluded:
+                    self.assertTrue((high[[0, 2]] < start).any() or (low[[0, 2]] > finish).any())
+                excluded.append((low[[0, 2]], high[[0, 2]]))
+                middle = (low + high) / 2
+                mounted = False
+                for role, rotation, origin, triangles in parts[face]:
+                    if role not in ("kit_door", "kit_wall", "kit_lining"):
+                        continue
+                    a, b = plane_depths((triangles @ rotation.T + origin), middle[None, :])
+                    if low[2] < (a[0] if side == "south" else b[0]) < high[2]:
+                        mounted = True
+                self.assertTrue(mounted, (face, item))
+
     def test_cliff_alcoves_fit_actual_north_lining_without_occupying_gate_or_posts(self):
         authored = data("data/overlays/readings.json")["rooms"]["mume:11934536"]
         self.assertEqual(set(authored["suppress"]), {"statue", "fence_run"})

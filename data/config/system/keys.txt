@@ -11,9 +11,9 @@
 # verb: Ctrl opens, Alt closes, Shift sets $door, Ctrl+Shift escapes.
 # "Physical NAME" is the key that stands where NAME stands on a US keyboard, whatever your layout prints on it.
 #
-# When a key runs (FEAT.478): on press, unless a bound combo (W+E) names the key; then on release, and the combo once
-# all its keys are up. An event word overrides it: press:KEY, release:KEY, hold:KEY (on press, and the command is told
-# the release).
+# When a key runs (FEAT.478): on press, unless a bound combo (W+E) names the key; then on release, if no other key
+# was pressed meanwhile. The combo runs as the first of its two keys is let go: hold W, tap E. An event word overrides
+# it: press:KEY, release:KEY, hold:KEY (on press, and the command is told the release).
 #
 # Walking: the keypad by compass, the letters by the camera (first and third person).
 #bind Keypad 8=north

@@ -656,6 +656,21 @@ class HavensMiniatureSites(unittest.TestCase):
             beyond = np.abs(corners.reshape(-1, 3)[:, [0, 2]]) - np.array(rows) / 2
             self.assertGreater(beyond.max(), 2.0, (half, "quays stand past the bed over the sea"))
 
+    def test_harlond_restores_vineyard_home_planted_beds_within_budget(self):
+        data = small.load_havens_data(WORLD, "harlond")
+        for rid in small.PLANTED:
+            self.assertIn(rid, data["rooms"], rid)
+        for rid in ("119419", "1695"):
+            self.assertEqual(small.ground_at(data, rid), data["spec"]["quay_top"], rid)
+        mesh = small.MeshBuilder()
+        small.add_green(mesh, data, 0)
+        verts = np.asarray(mesh.verts, dtype=np.float64)
+        cols = np.asarray(mesh.cols, dtype=np.float64)[:, :3]
+        flowers = (np.max(np.abs(cols - small.FLOWERS), axis=1) < 1e-4) & (verts[:, 1] > data["spec"]["quay_top"])
+        self.assertTrue(np.any(flowers))
+        for lod, limit in ((0, small.LOD0_LIMIT), (1, small.LOD1_LIMIT), (2, small.LOD2_LIMIT)):
+            self.assertLessEqual(small.build_lod(data, lod).tri_count(), limit, lod)
+
 
 if __name__ == "__main__":
     unittest.main()

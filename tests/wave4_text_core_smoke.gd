@@ -218,6 +218,104 @@ func check_reader_state() -> void:
 	reader.feed_terminal("Next post body.\no HP:Fine>", true)
 	check(int(reader.global_unread["news"]) == 0, "news next ticks global_unread down cleanly")
 
+	var sync_requests: Array[String] = []
+	reader.unread_sync_needed.connect(func(sec: String) -> void: sync_requests.append(sec))
+	reader.forget()
+	reader.global_unread["news"] = 2
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n701 : First (Elrond)\n702 : Second (Manwe)\no HP:Fine>", true)
+	reader.note_command("news next")
+	reader.feed_terminal("Message 701 : First (Elrond)\nBody text.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and reader.next_unread("news") == 702 and sync_requests.is_empty(),
+		"news next parses Message N header and keeps next_unread accurate without extra sync: %d %s" % [reader.next_unread("news"), sync_requests])
+
+	reader.note_command("news next")
+	reader.feed_terminal("There are no unread messages.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 0 and sync_requests == ["news"],
+		"news next with unknown post number requests quiet unread sync without prose heuristic: %s" % [sync_requests])
+
+	reader.forget()
+	sync_requests.clear()
+	reader.global_unread["news"] = 3
+	reader.note_command("news 801")
+	reader.feed_terminal("Message 801 : Direct (Elrond)\nBody.\no HP:Fine>", true)
+	check(sync_requests == ["news"], "reading a post by number before listing queues unread sync: %s" % [sync_requests])
+
+	reader.forget()
+	reader.global_unread["news"] = 2
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n810 : Old (Elrond)\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", true)
+	reader.note_command("q")
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n820 : New (Manwe)\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", true)
+	reader.feed_terminal("821 : Newer (Varda)\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 2 and reader.next_unread("news") == 820,
+		"restarted paged unread list resets stale unread numbers: %d %d" % [int(reader.global_unread["news"]), reader.next_unread("news")])
+
+	var list_updates: Array[int] = []
+	reader.board_list_updated.connect(func(_s: String, _sec: String, posts: Array[Dictionary], _t: String) -> void: list_updates.append(posts.size()))
+	list_updates.clear()
+	reader.note_command("news catchup")
+	check(not list_updates.is_empty() and int(reader.global_unread["news"]) == 0,
+		"catchup emits board_list_updated and clears unread count")
+
+	sync_requests.clear()
+	reader.note_command("news catchup -5")
+	reader.feed_terminal("Marked caught up.\no HP:Fine>", true)
+	reader.note_command("news reset")
+	reader.feed_terminal("Reset done.\no HP:Fine>", true)
+	check(sync_requests == ["news", "news"], "partial catchup and reset queue unread sync after prompt: %s" % [sync_requests])
+
+	reader.global_unread["news"] = 1
+	reader.note_command("map global")
+	reader.feed_terminal("Map legend mentions unread news 99 here.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and str(reader.docs_for("global", "viewed")[0].get("body", "")).contains("unread news 99"),
+		"doc capture does not consume lines matching unread news text")
+
+	var fake_time: Array[float] = [100.0]
+	reader.clock = func() -> float: return fake_time[0]
+	var expired_events: Array[String] = []
+	reader.reply_expired.connect(func(scope: String, sec: String) -> void: expired_events.append(scope + ":" + sec))
+	reader.note_command("news")
+	fake_time[0] = 100.0 + TextReaderState.REPLY_WAIT + 1.0
+	check(not reader.awaiting_reply() and expired_events == ["global:news"],
+		"unanswered board_list expires and emits reply_expired: %s" % [expired_events])
+	reader.clock = reader.default_clock.wall
+
+	reader.forget()
+	sync_requests.clear()
+	reader.global_unread["news"] = 2
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n701 : First (Elrond)\n702 : Second (Manwe)\no HP:Fine>", true)
+	reader.note_command("news tail 20")
+	reader.feed_terminal("News of Arda\n600 : Old post (Varda)\n701 : First (Elrond)\no HP:Fine>", true)
+	reader.note_command("news 600")
+	reader.feed_terminal("Message 600 : Old post (Varda)\nOld body.\no HP:Fine>", true)
+	check(sync_requests.is_empty() and int(reader.global_unread["news"]) == 2,
+		"reading an old post when unread list matches count triggers no sync: %s" % [sync_requests])
+
+	reader.global_unread["news"] = 1
+	reader.note_command("news next")
+	reader.feed_terminal("No new events this week.\no HP:Fine>", true)
+	check(not reader.docs_for("global", "news").is_empty() and str(reader.docs_for("global", "news")[0].get("body", "")) == "No new events this week.",
+		"short post containing 'no new' is not swallowed as missing")
+
+	reader.forget()
+	reader.global_unread["news"] = 2
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n701 : First (Elrond)\n702 : Second (Manwe)\no HP:Fine>", true)
+	reader.note_command("news next")
+	reader.feed_terminal("1) intro line\nBody.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 1 and reader.next_unread("news") == -1,
+		"numbered body line is not mistaken for a post header")
+	reader.note_command("news next")
+	reader.feed_terminal("Post 1st edition\nBody.\no HP:Fine>", true)
+	check(reader.next_unread("news") == -1 and int(reader.global_unread["news"]) == 0,
+		"ordinal after Post is not mistaken for a post number")
+
+	check(ReaderPane.has_box_drawing("─── ═══ ┼") and not ReaderPane.has_box_drawing("A normal prose paragraph."),
+		"Unicode box-drawing characters trigger monospace detection")
+
 	reader.note_command("help subjects")
 	reader.feed_terminal("The following help topics are available:\n  ACCOUNT   ARCHERY   TRACK\n  WEATHER   BOARDS\no HP:Fine>", true)
 	check(Array(reader.help_subjects) == ["account", "archery", "track", "weather", "boards"],
@@ -278,6 +376,12 @@ func check_reader_state() -> void:
 	reader.update_room_fixtures(ground)
 	check(bool(reader.room_fixture["available"]) and reader.refresh_command_for_room() == "check",
 		"room fixture mailbox prepares check command")
+	ground.take_contents([{"line": "A large sign is posted upon the wall.", "name": "a sign"}])
+	reader.update_room_fixtures(ground)
+	for command: String in ["search quick", "search exit"]:
+		reader.note_command(command)
+		check(str(reader.room_fixture["kind"]) == "sign" and not reader.awaiting_reply(),
+			"a search that names no board is not read as a board's: %s" % command)
 	ground.free()
 	reader.free()
 
@@ -306,6 +410,14 @@ func check_unanswered_read() -> void:
 	reader.feed_terminal("Alder tells you 'hello'\no HP:Fine>", true)
 	check(not reader.awaiting_reply() and opened.size() == 1 and reader.docs_for("global", "viewed").size() == 1,
 		"a read with no reply takes no later text: %s" % [opened])
+
+	reader.note_command("map global", true)
+	reader.feed_terminal("Are you sure you want to leave retirement? [yes/no]\n", true)
+	check(reader.awaiting_reply() and opened.size() == 1, "a window's read does not take a lone line that is no prompt as its reply: %s" % [opened])
+	reader.feed_terminal("  ##\no HP:Fine>", true)
+	check(opened.size() == 2 and str(opened[1]["body"]) == "  ##", "and takes the reply that follows alone: %s" % [opened])
+	opened.pop_back()
+	reader.forget()
 
 	var readers := SessionReaders.new()
 	readers.text_reader = reader
@@ -625,4 +737,37 @@ func check_skill_intel() -> void:
 	intel.set_custom_pattern("ringwraith")
 	intel.feed_terminal("You shiver as a Ringwraith passes nearby.\n", true)
 	check(intel.custom_feed.count() == 1, "custom substring filter collects matching lines")
+
+	intel.shown = func() -> bool: return true
+	intel.note_command("track", true)
+	check(intel.holds({"tags": ["combat.skill"], "plain": "You carefully examine the ground around you, looking for tracks..."}),
+		"dialog track holds the combat.skill track-start line out of Log")
+	check(not intel.holds({"tags": ["combat.skill"], "plain": "You attempt to hide yourself."})
+		and not intel.holds({"tags": ["comm", "comm.tell"], "plain": "Elrond tells you 'hi'"}),
+		"dialog track does not hold unrelated skill or tell lines")
+	var before_no_tracks: int = room_updates.size()
+	var track_link := OfflineLink.new()
+	intel.listen(track_link)
+	track_link.feed([[Protocol.MMAPPER_CHAR_TRACK, {"kind": "none"}]])
+	check(room_updates.size() == before_no_tracks + 1 and (room_updates[-1][0] as Array).is_empty() and intel.room_tracks.is_empty(),
+		"Char.Track kind none clears room tracks")
+	track_link.free()
+	intel.note_command("track", false)
+	check(not intel.holds({"tags": ["combat.skill"], "plain": "You carefully examine the ground around you, looking for tracks..."}),
+		"typed track does not hold the combat.skill line")
 	intel.free()
+
+	var reader := TextReaderState.new()
+	var opened_docs: Array[Dictionary] = []
+	reader.document_opened.connect(func(_scope: String, doc: Dictionary) -> void: opened_docs.append(doc))
+	reader.note_command("view war", true)
+	reader.feed_terminal("The War of the Ring rages across Middle-earth with long prose paragraphs describing the struggle.\no HP:Fine>", true)
+	check(not opened_docs.is_empty() and not bool(opened_docs[-1].get("mono", true)),
+		"view war prose is not forced into monospace")
+	reader.note_command("view conquerors", true)
+	reader.feed_terminal("Rank  Name    Points\n1     Hero    100\no HP:Fine>", true)
+	check(bool(opened_docs[-1].get("mono", false)), "view conquerors stays monospace")
+	reader.note_command("weather global", true)
+	reader.feed_terminal("Arda Weather Map\no HP:Fine>", true)
+	check(bool(opened_docs[-1].get("mono", false)), "weather global stays monospace")
+	reader.free()

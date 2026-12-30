@@ -567,7 +567,8 @@ def resolve(catalogue, overlay, people, floors, sky, rid):
     said = outside_walls(said, room_patch.get("house_words") if isinstance(room_patch, dict) else None, description)
     if said is not result.get("materials"):
         result["materials"] = said
-    kit = kit_for(str(result.get("culture", "")), str(said.get("state", "")) if isinstance(said, dict) else "",
+    state = str(said.get("state", "")) if isinstance(said, dict) and words.damage_said(name, description) else ""
+    kit = kit_for(str(result.get("culture", "")), state,
                   family_of(result, terrain, trees.up_a_tree(catalogue, overlay, rid)),
                   roofed(terrain, result), wall_look(said),
                   str(said.get("walls", "")) if isinstance(said, dict) else "")

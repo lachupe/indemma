@@ -175,9 +175,40 @@ def town_cells(meta):
     return {(int(c[0]), int(c[1])) for d in doors if d.get("icon") in TOWN_ICONS for c in d.get("cells") or ()}
 
 
-def laid_keys(edges, rooms):
-    """The keys of the sides of `rooms`, whose floor, walls and gate a dressed city draws itself (aloft_tree.laid_rooms())."""
-    return {e["key"] for e in edges if e.get("a") in rooms or e.get("b") in rooms}
+def keep_rings(sp, world, edges, rings, pieces, geos, support, ways, counts):
+    """The paved ring of a walled room (aloft_tree.walled_rings()) stays clear: the pieces that close a side of it without an exit stand on the
+    neighbour's side of the line and wholly outside the ring, moved straight out across the side; one then on unfit ground or in a way goes."""
+    for e in edges:
+        key = e["key"]
+        rid, side = next(((e[f], e["dir_" + f]) for f in ("a", "b") if e.get(f) in rings), ("", ""))
+        g = geos.get(key)
+        if not rid or e.get("exit_a") or e.get("exit_b") or g is None or not pieces.get(key):
+            continue
+        room, (nx, ny) = world["rooms"][rid], sp.pw.SIDES[side]
+        turn = 1.0 if rid == e.get("a") else -1.0
+        keep, moved = [], []
+        for p in pieces[key]:
+            out = (p.x - room["x"] * CELL) * nx + (p.y - room["y"] * CELL) * ny
+            short = max(CELL / 2.0, rings[rid] + p.wr) - out
+            if short > 0.0:
+                p.v += turn * short
+                p.x, p.y = g.xy(p.u, p.v)
+                moved.append(p)
+            else:
+                keep.append(p)
+        stood, _ = sp.stand(support.of(key), moved, side=g)
+        stood, _ = sp.clear_ways(stood, ways, support.of(key))
+        counts["moved_off_ring"] += len(stood)
+        counts["dropped_at_ring"] += len(moved) - len(stood)
+        pieces[key] = keep + stood
+
+
+def laid_keys(edges, rooms, walled=frozenset()):
+    """The keys of the sides of `rooms`, whose floor, walls and gate a dressed city draws itself (aloft_tree.laid_rooms()), and of the sides with
+    an exit of the `walled` rooms, whose standing parts are their wall (aloft_tree.walled_rooms()): a side of those without an exit keeps its
+    closing piece, so it never looks walkable."""
+    return {e["key"] for e in edges
+            if e.get("a") in rooms or e.get("b") in rooms or ((e.get("a") in walled or e.get("b") in walled) and (e.get("exit_a") or e.get("exit_b")))}
 
 
 def footprints(world, out_dir):

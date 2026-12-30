@@ -4,12 +4,15 @@ from bake.inputs import hand_receipts
 from bake.inputs.hand_receipts import ROOM_FACT
 from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout import baked_layout
+from bake.room_rules.room_facts.catalogue import SIDES
+from bake.shared import relief_height as rh
 from bake.ways import way_encode
 from bake.ways.ground_piece import HAND_PIECES
 
 SEAT_FIELD = baked_layout.kind_of(baked_layout.FIELD, baked_layout.SEAT)
 PATHS = "layout/paths"
-INPUTS = (ROOM_FACT, SEAT_FIELD, hand_receipts.book_kind(hand_receipts.SIDES))
+SEAT_GROUND = baked_layout.kind_of(baked_layout.GROUND, baked_layout.SEAT)
+INPUTS = (ROOM_FACT, SEAT_FIELD, SEAT_GROUND, hand_receipts.book_kind(hand_receipts.SIDES))
 STREET, PAVED, COBBLES, STRAIGHT = "CITY", "paved", "cobbles", "straight"
 TAKEN = ("taken", "")
 MODEL_TAKEN = ("taken", "the way stands and carries the line; whether its model is drawn is the game's choice")
@@ -30,6 +33,12 @@ def _exit_road(room, direction):
 
 
 def way(asked, direction, room, ends, paths):
+    if direction in SIDES and asked == "stairs":
+        relief = room.get("stair_relief", [])
+        for k in range(rh.LIFT_AT + 10, len(relief) - 5, 6):
+            if relief[k] >= rh.RAMP_CODE and int(relief[k]) % rh.ABUTMENT_CODE == SIDES.index(direction) and rh.stair_gap(relief[k + 3]):
+                return TAKEN
+        return "moved", "no stair rises to the %s" % direction
     end = ends.get(direction)
     if end is None:
         return "moved", "no way %s stands" % direction
@@ -152,4 +161,8 @@ def carry(tx, ends, book):
     layers = hand_receipts.room_layers()
     wanted = {key for field in FIELDS for _name, key in hand_receipts.room_field_rows(layers, field)}
     rooms = {key: room for key, (_held, room) in hand_receipts.rooms_of(tx, wanted).items()}
+    for name, key in hand_receipts.room_field_rows(layers, "ways"):
+        if key in rooms and any(side in layers[name]["rooms"][key]["ways"] for side in SIDES):
+            ground = baked_layout.plain(tx.get(SEAT_GROUND, str(rooms[key]["id"])) or {})
+            rooms[key] = dict(rooms[key], stair_relief=ground.get("rl", []))
     return note_lines(book, layers, rooms, ends, paths_of(tx))

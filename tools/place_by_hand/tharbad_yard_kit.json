@@ -3,12 +3,56 @@
 	"who": "the user, 2026-12-24, FEAT.633",
 	"rooms": [
 		{
+			"room": "map:11567",
+			"frame": "space:the-inner-yard",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "tharbad_town",
+					"west": "tharbad_town",
+					"south": "tharbad_town"
+				}
+			},
+			"evidence": "FIX.2245 (House kit, 2026-12-29). Tharbad stone encloses the paved square and flanks the arch to Master Road. Leave the eastern entrance to the mansion. Undo: drop this line (spec tharbad-yard-kit)."
+		},
+		{
 			"room": "map:11568",
 			"frame": "space:the-inner-yard",
 			"fields": {
 				"wall_kit": "tharbad_town"
 			},
-			"evidence": "FEAT.633 (the user, 2026-12-24: the Chief of Thieves' mansion is two storeys of old grey stone, its own wall the only wall between the yard and its door, no timber wall or timber gate in front of it): the mansion's rooms (11568-11572, one house) wear the Tharbad stone kit tharbad_town, whose gate is the square stone street-gate of the mansion's door; the yard keeps its own wall. Undo: drop this line (spec tharbad-yard-kit)."
+			"evidence": "FEAT.633 (the user, 2026-12-24: the Chief of Thieves' mansion is two storeys of old grey stone, its own wall the only wall between the yard and its door, no timber wall or timber gate in front of it): the Waiting Room behind the yard entrance wears the Tharbad stone kit tharbad_town, whose gate is the square stone street-gate of the mansion's door; the yard keeps its own wall. Undo: drop this line (spec tharbad-yard-kit)."
+		},
+		{
+			"room": "map:11569",
+			"frame": "space:the-inner-yard",
+			"fields": {
+				"wall_kit": "tharbad_town"
+			},
+			"evidence": "FIX.2245 (House kit, 2026-12-29). The Dining Hall says “Heavy grey stones cool this room”. Keep the concealed eastern wall blind. Undo: drop this line (spec tharbad-yard-kit)."
+		},
+		{
+			"room": "map:11570",
+			"frame": "space:the-inner-yard",
+			"fields": {
+				"wall_kit": "tharbad_town"
+			},
+			"evidence": "FIX.2245 (House kit, 2026-12-29). The cistern held water for “this small palace” and was cut into from the Dining Hall. Continue its stone without windows. Undo: drop this line (spec tharbad-yard-kit)."
+		},
+		{
+			"room": "map:11571",
+			"frame": "space:the-inner-yard",
+			"fields": {
+				"wall_kit": "tharbad_town"
+			},
+			"evidence": "FIX.2245 (House kit, 2026-12-29). The office belongs to the stone mansion. Its timber reading comes from the Waiting Room’s panels and stays inside. Undo: drop this line (spec tharbad-yard-kit)."
+		},
+		{
+			"room": "map:11572",
+			"frame": "space:the-inner-yard",
+			"fields": {
+				"wall_kit": "tharbad_town"
+			},
+			"evidence": "FIX.2245 (House kit, 2026-12-29). The vault above the office shares the mansion’s blind walls. Its timber reading also comes from the Waiting Room. Undo: drop this line (spec tharbad-yard-kit)."
 		}
 	]
 }

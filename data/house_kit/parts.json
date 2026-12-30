@@ -142,7 +142,7 @@
    "surfaces": {"body": {"material": "earth"}, "trim": {"material": "ashlar", "colour": "8f9a5e"}, "accent": {"material": "mud_brick", "colour": "a8937c"}}
   },
   "fort_river_fort": {
-   "files": ["fort/river-fort"], "made": [8.523, 1.746, 6.754], "hold": [0.0, 0.0, 0.0], "size": [[8.523, 1.746, 6.754], [8.523, 1.746, 6.754]], "takes": ["fort_river_fort"],
+   "files": ["fort/river-fort"], "made": [8.508, 7.997, 6.639], "hold": [0.0, 0.0, 0.0], "size": [[8.508, 7.997, 6.639], [8.508, 7.997, 6.639]], "takes": ["fort_river_fort"],
    "surfaces": {"body": {"material": "ashlar_small", "colour": "c2bcae"}, "trim": {"material": "ashlar_small", "colour": "858f58"}, "accent": {"material": "timber"}}
   },
   "fort_ettenmoors_gate": {
@@ -213,6 +213,10 @@
   "fort_isengard_guardtower": {
    "files": ["fort/isengard-guardtower"], "made": [5.428, 11.639, 5.427], "hold": [0.0, 0.0, 0.0], "size": [[5.428, 11.639, 5.427], [5.428, 11.639, 5.427]], "takes": ["fort_isengard_guardtower"],
    "surfaces": {"body": {"material": "cut_stone", "colour": "6a7079"}, "trim": {"material": "cut_stone", "colour": "80858d"}, "accent": {"material": "oak", "colour": "6b523b"}}
+  },
+  "fort_ruined_watchtower": {
+   "files": ["fort/ruined-watchtower"], "made": [9.939, 9.284, 9.665], "hold": [0.0, 0.0, 0.0], "size": [[9.939, 9.284, 9.665], [9.939, 9.284, 9.665]], "takes": ["fort_ruined_watchtower"],
+   "surfaces": {"body": {"material": "ashlar", "colour": "bdb8aa"}, "trim": {"material": "oak", "colour": "8a7358"}, "accent": {"material": "ashlar", "colour": "4d6134"}}
   },
   "fort_dark_tower": {
    "files": ["fort/dark-tower"], "made": [10.727, 14.782, 10.932], "hold": [0.0, 0.0, 0.0], "size": [[10.727, 14.782, 10.932], [10.727, 14.782, 10.932]], "takes": ["fort_dark_tower"],

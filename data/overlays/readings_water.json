@@ -4,7 +4,7 @@
   "Quoted rows only (still 0.15, slow 0.6, fast 1.4, torrent 2.0, never against the terrain's way), smoothed along the water. The direction is never the reading's: FLOW exits and solve() decide it.",
   "Waterfalls (TODO Y.15): per room whose quoted `water.feature` says waterfall a `waterfall` {side, partner, role, basis}: where its sheet and spray stand; src/runtime/world/waterfalls.gd draws them only over a drawn drop.",
   "Dry rooms (FIX.1347): `water_dry` {ground land or bed} of data/world/readings/water_dry.json; the room is laid as land, never water.",
-  "Rooms: 1892."
+  "Rooms: 1891."
  ],
  "areas": {},
  "regions": {},
@@ -3571,14 +3571,6 @@
     "evidence": "reading (tools/readings_water.py, Y.9): torrent (implied) \"continually being thrown about by strong waves\"",
     "origin": "reading",
     "pace": 1.59
-   },
-   "waterfall": {
-    "basis": "drop",
-    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (implied) \"gushes out of a hole halfway\"",
-    "origin": "reading",
-    "partner": "across",
-    "role": "",
-    "side": ""
    }
   },
   "mume:1359307": {
@@ -5004,13 +4996,6 @@
     "evidence": "reading (tools/readings_water.py, Y.9): still (stated) \"black and undisturbed\"",
     "origin": "reading",
     "pace": 0.15
-   }
-  },
-  "mume:15222853": {
-   "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): fast (implied) \"Rushing water leads west\"",
-    "origin": "reading",
-    "pace": 1.52
    }
   },
   "mume:15232968": {

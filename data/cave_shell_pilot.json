@@ -1,5 +1,5 @@
 {
-  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit). ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence. tunnels: cave rooms run as one round tube: width and height in units, bowl how far the floor rises from the middle of the tube to its walls. top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). pits: a pit in a room's floor: at, units east and north of the room's middle; radius, one number for a round pit or the two half-axes of an oval, the first along east; turn, degrees the oval is turned from east to north (left out: 0); depth under the floor. chasms: a drop beside rooms: sides, room -> the sides of it that fall away; wide, how many cells out from each; depth under the floor. Map-wide, the reading data supplies these. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
+  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit). ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence. tunnels: cave rooms run as one round tube: width and height in units, bowl how far the floor rises from the middle of the tube to its walls. top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). passages: a room whose ways and hollow run as one passage of a hand width (units) and height: width, height, why. pits: a pit in a room's floor: at, units east and north of the room's middle; radius, one number for a round pit or the two half-axes of an oval, the first along east; turn, degrees the oval is turned from east to north (left out: 0); depth under the floor. chasms: a drop beside rooms: sides, room -> the sides of it that fall away; wide, how many cells out from each; depth under the floor. Map-wide, the reading data supplies these. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
   "frames": [
     "space:the-old-orc-caves",
     "space:sloping-corridor"
@@ -89,6 +89,8 @@
     "space:sloping-corridor": "4f4a47"
   },
   "ceiling": {
+    "8136": 8.0,
+    "8137": 8.0,
     "15318": 7.0,
     "15317": 7.0,
     "15319": 7.0,
@@ -229,6 +231,8 @@
     "109581": 4.3
   },
   "ceiling_why": {
+    "8136": "FEAT.897. ‘A large domed chamber stretches off to the south.’ Continue the spring of the same vault from 8137 across the northern half. Undo by removing both ceiling entries, their reasons and the Handsome Cavern dome.",
+    "8137": "FEAT.897. ‘The arch of the entranceway is only half as tall as the dome above you’. Start the vault at the approximate height of the Grand Entranceway roof, with 4 m of rise above its wall. Undo with 8136.",
     "9417": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Immense by any standards\". Undo: drop 9417 from ceiling and this line.",
     "9232": "FEAT.776 (the user, 2026-12-25, as 9417): one hall, its roof the words of 9236: \"The roof vaults up to dizzying heights\"; 9236 highest, 9237 keeps its unseen roof (\"The roof is still beyond vision\"). 9233 is a chiselled square forge room off 9232 and keeps its own. Undo: drop these rooms from ceiling and this line.",
     "9234": "FEAT.776 (the user, 2026-12-25, as 9417): one hall, its roof the words of 9236: \"The roof vaults up to dizzying heights\"; 9236 highest, 9237 keeps its unseen roof (\"The roof is still beyond vision\"). 9233 is a chiselled square forge room off 9232 and keeps its own. Undo: drop these rooms from ceiling and this line.",
@@ -383,7 +387,20 @@
       "why": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); wider than the Burrow, by the words: \"smooth walls and wide berth allow the passage of companies of orcs simultaneously\" (9415), \"Wide and smooth\" (9410). Undo: drop this row."
     }
   },
+  "passages": {
+    "100528": {
+      "width": 8.0,
+      "height": 6.5,
+      "why": "MAPEDIT.1565 (the user, 2026-12-28, on the picture of the room: \"the passage should be bigger it think. The whole river flows through it\"): as wide as the river under the bridge at 1384, 4 fine rows of 2 units in its water reach, and about twice as high as before. Undo: drop this row."
+    }
+  },
   "domes": {
+    "the Handsome Cavern": {
+      "rooms": ["8136", "8137"],
+      "height": 16.0,
+      "hole": 0.0,
+      "why": "FEAT.897. One dome over both halves of the Handsome Cavern, twice the height of the arch at 8139. Light enters through the east opening and wall shafts, so the crown stays closed. Undo with the ceiling entries for 8136 and 8137."
+    },
     "the Chieftain's Throneroom": {
       "rooms": [
         "119278"

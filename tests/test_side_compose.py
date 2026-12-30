@@ -402,6 +402,15 @@ class InstanceRooms(unittest.TestCase):
         self.assertEqual(result["counts"]["coarse"], 0)
         self.assertEqual(result["counts"]["blockers"], {})
 
+    def test_a_wall_between_two_storeys_is_each_storeys_own_face(self):
+        wall = {"cause": "building", "family": "worked", "plain": False, "built": True, "kit": "rivendell_wall", "look": ""}
+        across = {"low": room(0, 0, "FIELD"), "high": room(0, 1, "FIELD")}
+        edge = closed("high", "south", "low", "north", kit_a=wall, kit_b=dict(wall, kit="", look="canvas"))
+        for rid in across:
+            world = pw.make_world({rid: across[rid]})
+            world["plates"] = {}
+            self.assertEqual(sc.compose(world, [edge])["sides"][edge["key"]], {"reason": "kit_client"}, rid)
+
     def test_coarse_marks_dropped_off_the_land_but_the_land_bodies_kept(self):
         """The coarse pass plans on every floor (an instance room still holds the land at its cell: the pits verify), but an edge with a
         face off the land keeps no mark."""
@@ -598,6 +607,49 @@ class RoofRooms(unittest.TestCase):
         for text in ("Below you, the city lies quietly, with the ruined western part and the rebuilt eastern part.",
                      "To the far south small fences surrounding cultivated fields can be spotted."):
             self.assertEqual({rec.get("blocker") for rec in self.upper(text=text)}, {"kit_wall"}, text)
+
+    def test_a_view_below_leaves_the_rooms_own_railing_on_every_side(self):
+        here = {"text": "A small table stands here. A railing of brightly polished steel surrounds the patio, and below you can see the courtyard."}
+        for side in ("north", "east", "south", "west"):
+            self.assertIn("railing", sc.sentences_for(here, side, sc.words.ELSEWHERE), side)
+
+    def test_a_far_clause_leaves_the_rooms_own_railing_on_every_side(self):
+        here = {"text": "A railing surrounds the patio, and in the distance a tower stands."}
+        for side in ("north", "east", "south", "west"):
+            said = sc.sentences_for(here, side, sc.words.ELSEWHERE)
+            self.assertIn("railing", said, side)
+            self.assertNotIn("tower", said, side)
+
+    def test_a_thing_seen_from_afar_is_no_course_of_this_room(self):
+        for side, text in (("south", "A ruined village of some kind can be seen just to the south of here, bordering the river."),
+                           ("south", "Looking south you see a ruined shack that seems to have been the home of a farmer once."),
+                           ("north", "North of here you see an old and partly ruined shack."),
+                           ("west", "However, beyond this slope, to the west, a high hedge can be seen, beyond which a garden has been laid out."),
+                           ("north", "The road bends to avoid an outcrop to the north atop which can be seen the crumbling walls of an ancient castle.")):
+            said = sc.sentences_for({"text": text}, side, sc.words.ELSEWHERE)
+            self.assertEqual([kind for kind, rx in sc.WORD_RES if kind in sc.BUILT and rx.search(said)], [], text)
+
+    def test_words_about_elsewhere_are_known_across_a_line_break(self):
+        here = {"text": "To the north a ruined wall can be seen in the\ndistance."}
+        said = sc.sentences_for(here, "north", sc.words.ELSEWHERE)
+        self.assertNotIn("ruined", said)
+
+    def test_a_wood_seen_far_off_does_not_make_a_bare_field_an_enclosure(self):
+        text = ("At low points in the landscape the horizon is limited to the surrounding grasses; on the high points one could see little\n"
+                "to break the unchanging plains other than the hazy shadow of a large forest far\nto the northwest.")
+        self.assertFalse(sc.is_place({"text": text}))
+
+    def test_the_crumbling_wood_of_a_stump_is_no_ruined_wall(self):
+        said = "others have little left besides a ring of crumbling wood\nrising from the edges of a small depression."
+        self.assertEqual([kind for kind, rx in sc.WORD_RES if kind in sc.BUILT and rx.search(said)], [])
+
+    def test_a_wall_seen_here_is_still_this_rooms(self):
+        for side, kind, text in (("north", "ruined_wall", "To the north you see a crumbling stone wall."),
+                                 ("north", "ruined_wall", "A crumbling stone wall can be seen to the north, on top of the bank."),
+                                 ("north", "ruined_wall", "A ruined cottage stands to the north."),
+                                 ("west", "hedgerow", "To the west a tall hedge can be seen.")):
+            said = sc.sentences_for({"text": text}, side, sc.words.ELSEWHERE)
+            self.assertIn(kind, [name for name, rx in sc.WORD_RES if rx and rx.search(said)], text)
 
     def test_what_runs_far_from_here_still_stands_here(self):
         recs = self.upper(text="A hedge stretches far to the north.")
@@ -1077,6 +1129,21 @@ class FieldRules(unittest.TestCase):
                         self.assertTrue("blocker" in rec or "coarse" in rec or "kit" in rec, (terrain, form, step, e["key"], rec))
                         if "blocker" in rec:
                             self.assertIn(rec["blocker"], sc.CATALOGUE)
+
+    def test_a_town_setback_keeps_its_stated_enclosure(self):
+        world = pw.make_world({"r": room(10, 10, "CITY")})
+        world["plates"] = {}
+        world["ring"] = {"town": {"r": "space:town"}, "frame": {"r": "space:town"}}
+        wall = {"kind": "stone", "points": [[8, 8], [8, 12], [12, 12], [12, 8], [8, 8]], "reason": "town wall"}
+        world["ring_courses"] = {"space:town": [{"parts": [wall]}]}
+        edges = [closed("r", "west", kit_a={"built": True, "roofed": False}), closed("r", "east")]
+        for kind in sc.BUILT:
+            with self.subTest(kind=kind):
+                world["hand_sides"] = {("r", "west"): (kind, "yard")}
+                sides = sc.compose(world, edges)["sides"]
+                self.assertEqual(sides["r:west|"].get("blocker"), kind)
+                self.assertFalse(sides["r:west|"]["plate"])
+                self.assertEqual(sides["r:east|"]["reason"], sc.sh.OPEN)
 
     def test_a_hand_line_decides_the_side(self):
         """MAPEDIT.902 (the user, 2026-11-17: "Exit not blocked!"): a hand line of data/overlays/sides_hand.json decides the side in the fine pass,

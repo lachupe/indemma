@@ -3,6 +3,23 @@ extends RefCounted
 ## Which face of a cave shell's hidden way the character knows (DiscoveryPolicy), for the rooms that hang its door and the shell that draws it
 ## (CaveSecretDraw). Room code asks here; nothing here draws.
 
+const MOST_OPEN: int = 16
+const WALKED_PIECES: Array[String] = ["steps", "path"]
+
+class OpenFloors:
+	extends RefCounted
+
+	var file: WeakRef
+	var map: WeakRef
+	var frame: String = ""
+	var ways: Array[String] = []
+	var rects: Array[Rect2] = []
+	var blocks: Array[Array] = []
+	var shown: Array[Array] = []
+	var mask: int = 0
+	var revision: int = -1
+	var discovering: bool = false
+
 ## Which face of the side a door stands on while only one is known: 1 the room across (+Z of the side's frame), -1 `view`'s own, 0 both.
 ## `catalogue`: the map, where the view's build is over (a WayObject draws again after it).
 static func face_of(view: MapRoomView, side: int, catalogue: MapCatalogue = null) -> int:
@@ -25,3 +42,59 @@ static func back_of(view: MapRoomView, side: int, catalogue: MapCatalogue = null
 ## Whether the character may know this end ("room:direction"): always with Discovery off.
 static func known(map: MapCatalogue, key: String) -> bool:
 	return not DiscoveryPolicy.of(map).way_unknown(map, key.get_slice(":", 0), key.get_slice(":", 1))
+
+static func openings(store: TileStore, catalogue: MapCatalogue, id: String, storey: int) -> Callable:
+	var held := OpenFloors.new()
+	held.file = weakref(store)
+	held.map = weakref(catalogue)
+	held.frame = store.frame_of[id]
+	var rows: Dictionary = (store.frames[held.frame] as Dictionary).get("secrets", {})
+	for way: String in rows:
+		var row: Dictionary = rows[way]
+		if row.has("ways") or int(row["storey"]) != storey or upper_of(way, row) != id or not walked(catalogue, way):
+			continue
+		var rect: Array = row["rect"]
+		held.ways.append(way)
+		held.rects.append(Rect2(float(rect[0]), float(rect[1]), float(rect[2]) - float(rect[0]), float(rect[3]) - float(rect[1])))
+		held.blocks.append(row["block"])
+	return Callable() if held.ways.is_empty() else shown_floors.bind(held)
+
+static func upper_of(way: String, row: Dictionary) -> String:
+	if way.ends_with(":down"):
+		return way.get_slice(":", 0)
+	return str(row.get("other", "")) if way.ends_with(":up") else ""
+
+static func walked(catalogue: MapCatalogue, way: String) -> bool:
+	var anchor: Dictionary = WayRecords.of(catalogue).anchor_of(way.get_slice(":", 0), way.get_slice(":", 1))
+	return TypedRead.text(TypedRead.dict(anchor, "ground_way"), "piece") in WALKED_PIECES
+
+static func shown_floors(held: OpenFloors) -> Array[Array]:
+	var store: TileStore = held.file.get_ref()
+	var catalogue: MapCatalogue = held.map.get_ref()
+	if store == null or catalogue == null:
+		return CaveRoomField.NO_FLOORS
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	if policy.map_revision == held.revision and policy.enabled == held.discovering:
+		return held.shown
+	held.revision = policy.map_revision
+	held.discovering = policy.enabled
+	var mask: int = 0
+	for i: int in range(held.ways.size()):
+		if known(catalogue, held.ways[i]):
+			mask |= 1 << i
+	if mask == held.mask:
+		return held.shown
+	held.mask = mask
+	var shown: Array[Array] = []
+	for i: int in range(held.ways.size()):
+		if mask & (1 << i):
+			shown.append([held.rects[i], store.kept_faces("open|%s|%s" % [held.frame, held.ways[i]], MOST_OPEN, floor_faces.bind(store, held.blocks[i]))])
+	held.shown = shown
+	return shown
+
+static func floor_faces(store: TileStore, block: Array) -> TriangleMesh:
+	var batches: Array[Array] = []
+	for batch: Array in CaveShellMeshes.batches_of(store, block):
+		if int(batch[0]) == CaveShellMeshes.FLOOR:
+			batches.append(batch[1])
+	return GpuReadback.triangles_of(batches)

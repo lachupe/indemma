@@ -1,0 +1,78 @@
+{
+	"name": "hand-mapedit.1586-rivendell-stair-hall",
+	"who": "the user, 2026-12-28, MAPEDIT.1586: \"I'd plan staricases in, as in actual buildings. Play around with the layout to place them, make sure they have their say in the architecture\"",
+	"note": "North return with a shared landing on the white gallery. The two flights frame the route from the terrace to the northern arch. No room moves.",
+	"rooms": [
+		{
+			"room": "map:8037",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"place": {
+					"exit:up": {
+						"at": [
+							-3.0,
+							4.3
+						],
+						"facing": 180.0,
+						"size": [
+							2.4,
+							5.6
+						]
+					}
+				}
+			},
+			"evidence": "MAPEDIT.1586, the user, 2026-12-28, plan stairs into the architecture. Start northward beyond the painted arch pier. Leave the courtyard axis and north field lane clear. Undo: drop this line"
+		},
+		{
+			"room": "map:8050",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"place": {
+					"exit:down": {
+						"at": [
+							-3.0,
+							-1.85
+						],
+						"facing": 180.0,
+						"size": [
+							2.4,
+							5.6
+						]
+					},
+					"exit:up": {
+						"at": [
+							3.0,
+							-1.85
+						],
+						"facing": 0.0,
+						"size": [
+							2.4,
+							5.6
+						]
+					}
+				}
+			},
+			"evidence": "MAPEDIT.1586, the user, 2026-12-28, plan stairs into the architecture. Turn on the same landing with the carpeted hallway to the east. Leave a 3.6 m aisle between flights for the north arch and south terrace. Undo: drop this line"
+		},
+		{
+			"room": "map:8058",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"place": {
+					"exit:down": {
+						"at": [
+							-2.5,
+							-1.85
+						],
+						"facing": 0.0,
+						"size": [
+							2.4,
+							5.6
+						]
+					}
+				}
+			},
+			"evidence": "MAPEDIT.1586, the user, 2026-12-28, plan stairs into the architecture. Meet the return stair under the glass dome. Account for the two-cell span and the observatory centre eight metres farther east. Undo: drop this line"
+		}
+	]
+}

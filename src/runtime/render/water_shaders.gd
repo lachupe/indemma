@@ -38,13 +38,16 @@ static func bind_reach(node: Node, material: ShaderMaterial) -> ShaderMaterial:
 	node.add_to_group(REACH_GROUP)
 	return material
 
+static func reach_of(node: Node) -> ShaderMaterial:
+	return bind_reach(node, MaterialLibrary.fresh())
+
 static func sync_tree(tree: SceneTree, ssr: bool) -> void:
 	if tree == null:
 		return
 	var surface: Shader = SURFACE_SSR if ssr else SURFACE_PLAIN
 	for node: Node in tree.get_nodes_in_group(SURFACE_GROUP):
 		var mesh := node as MeshInstance3D
-		var mat: ShaderMaterial = mesh.material_override as ShaderMaterial if mesh != null else null
+		var mat: ShaderMaterial = PieceSurfaces.own_override(mesh) as ShaderMaterial if mesh != null else null
 		if mat != null and mat.shader != surface:
 			mat.shader = surface
 	var reach: Shader = REACH_SSR if ssr else REACH_PLAIN

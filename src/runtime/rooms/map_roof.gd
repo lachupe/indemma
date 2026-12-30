@@ -34,6 +34,7 @@ const STONE_DECK_HEIGHT: float = 0.28
 const STONE_PARAPET_HEIGHT: float = 0.85
 const STONE_PARAPET_THICK: float = 0.45
 const STONE_CORNICE: float = 0.22
+const HIDE_COVERING: Dictionary = {"tint": Color(0.5, 0.42, 0.34), "detail": 2, "rise": Vector2(3.4, 4.2)}
 const ELVEN: Dictionary = {"tint": Color(0.95, 1.0, 1.12), "detail": 4, "rise": Vector2(4.6, 5.2)}
 const ELVEN_LOOKS: Dictionary = {
 	"slate": ELVEN,
@@ -75,6 +76,12 @@ const LID_KITS: Dictionary = {
 		"end": {"piece": "rv1129_pavilion_roof_span", "lean": 0.165, "alternate": true},
 		"single": {"piece": "rv1129_pavilion_roof_square", "ridge_share": 0.73, "eave_y": 0.093},
 	},
+	"hide": {
+		"own_colour": true, "saturation": 1.0,
+		"span": {"piece": "orc_lid_span", "ridge_share": 0.89},
+		"end": {"piece": "orc_lid_end", "ridge_share": 0.89, "out": 1},
+		"single": {"piece": "orc_lid_single", "ridge_share": 0.74},
+	},
 }
 const KIT_SHADE: float = 0.2
 const CLEAR_OF_EDGES := Vector2(4.0, 4.0)
@@ -101,6 +108,12 @@ const FRONT_GUESSED: StringName = &"model_front_guessed"
 
 func holds(room: String) -> bool:
 	return room in rooms or room in capped_by or room in drawn_with
+
+func holding() -> PackedStringArray:
+	var found := PackedStringArray(rooms)
+	found.append_array(PackedStringArray(capped_by))
+	found.append_array(drawn_with)
+	return found
 var covering: String = "thatch"
 var elven_look: String = ""
 var cloth_look: String = ""
@@ -215,10 +228,12 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	settle_eaves(catalogue, overlay)
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
-	elif HouseKitCrown.build(self, anchor_id):
+	elif HouseKitCrown.build(self, anchor_id) and covering != "hide":
 		if fits_wall_top:
 			seat_on_plan(RoomBuild.new(catalogue, overlay))
 	else:
+		if not bodied.is_empty():
+			covered = covered.filter(func(cell: Vector3i) -> bool: return not bodied.has(rooms[cells.find(cell)]))
 		cover_from_walls()
 		if covering == CLOTH_COVERING:
 			build_cloth_roof(covered, present, anchor, ridge_x, look)
@@ -231,6 +246,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 				build_plain_roof(covered, present, eaves, anchor, ridge_x, look)
 			add_domes(covered, anchor, look)
 		smoke_smithy()
+	HouseKitCrown.draw_annex(self, anchor_id)
 	darken_secret_front(covered, catalogue)
 	refresh_extent()
 	draft = null
@@ -259,6 +275,8 @@ func smoke_smithy() -> void:
 func lid_kit() -> String:
 	if covering == "elven":
 		return elven_look if LID_KITS.has(elven_look) else ""
+	if covering == "hide":
+		return covering
 	return "town" if COVERINGS.has(covering) else ""
 
 func drawn_eaves(catalogue: MapCatalogue, room: String, cell: Vector3i,
@@ -556,9 +574,9 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 				view.set_meta(HouseDoor.OUT, (seat.basis * out).normalized())
 			if not plan.is_empty():
 				DrawReach.cast(view)
-				Palette.dress(view, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
+				PieceSurfaces.dress(view, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
 				if TypedRead.flag(plan, "old"):
-					Palette.dress(view, {&"house_age": HouseKitCrown.OLD})
+					PieceSurfaces.dress(view, {&"house_age": HouseKitCrown.OLD})
 			var box: AABB = view.transform * (part[0] as Mesh).get_aabb()
 			turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
@@ -593,9 +611,10 @@ func show_windows() -> void:
 	for glow: MeshInstance3D in glows:
 		glow.visible = not taken_inside and not faded
 	if window_panes != null:
-		if window_panes.material_override is ShaderMaterial and (window_panes.material_override as ShaderMaterial).shader == HouseKitCrown.WINDOW_SHADER:
+		var panes := PieceSurfaces.own_override(window_panes) as ShaderMaterial
+		if panes != null and panes.shader == HouseKitCrown.WINDOW_SHADER:
 			window_panes.visible = not taken_inside
-			Palette.dress(window_panes, {&"house_cutaway": true if faded else null})
+			PieceSurfaces.dress(window_panes, {&"house_cutaway": true if faded else null})
 		else:
 			window_panes.visible = not taken_inside and not faded
 
@@ -648,6 +667,8 @@ func drop_piece(piece: MeshInstance3D) -> void:
 
 const TURF_MODEL: String = "TurfModel"
 const MODEL_FOOT: String = "model_foot"
+const STANDS_WALL: StringName = &"stands_wall"
+const STANDING_HOUSE: StringName = &"standing_house"
 
 var named_model: String = ""
 var house: Dictionary = {}
@@ -804,12 +825,7 @@ func fit_bearings() -> void:
 		var finish := HouseScans.material_for(TypedRead.text(wall_head, "material", "timber"), TypedRead.text(wall_head, "colour"))
 		add_mesh(mesh, finish, "WallHead")
 		bearing = pieces.back()
-		Palette.dress(bearing, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
-		if faded:
-			if finish is ShaderMaterial and (finish as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
-				Palette.dress(bearing, {&"house_cutaway": true})
-			else:
-				bearing.material_override = Chamber.translucent_copy(finish)
+		PieceSurfaces.dress(bearing, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
 	else:
 		bearing.mesh = mesh
 	if bearing != null:
@@ -848,7 +864,7 @@ static func over_face(piece: Node, node: Node) -> bool:
 	return false
 
 func seat_on(height: float, lowest: float) -> void:
-	if covering == "turf" or (not fits_wall_top and get_node_or_null("HouseKitCrown") != null):
+	if covering == "turf" or (not fits_wall_top and bodied.is_empty() and get_node_or_null("HouseKitCrown") != null):
 		return
 	var amount: float = height - base
 	base = height
@@ -856,12 +872,16 @@ func seat_on(height: float, lowest: float) -> void:
 		finials[i].y += amount
 	var moving: Array[Node3D] = []
 	for piece: MeshInstance3D in pieces:
-		if piece != fascia and piece != bearing:
+		var kept: bool = not bodied.is_empty() and piece.get_parent().name == &"HouseKitCrown" and (not fits_wall_top or piece.has_meta(HouseKitCrown.BESIDE))
+		if piece != fascia and piece != bearing and label_of(piece) != HouseKitCrown.ANNEX and not kept:
 			moving.append(piece)
 	if fits_wall_top and window_panes != null:
 		moving.append(window_panes)
+	var holders: Array[Node] = [self]
+	if bodied.is_empty() or fits_wall_top:
+		holders.append(get_node_or_null("HouseKitCrown"))
 	for glow: Node3D in glows:
-		if ChimneySmoke.is_smoke(glow as MeshInstance3D) and glow.get_parent() in [self, get_node_or_null("HouseKitCrown")]:
+		if ChimneySmoke.is_smoke(glow as MeshInstance3D) and glow.get_parent() in holders:
 			moving.append(glow)
 	for part: Node3D in moving:
 		part.position.y += amount
@@ -926,6 +946,10 @@ func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 			continue
 		if bool(slots.get("coursed", false)):
 			add_mesh(coursed(built), course_material(kit_name), "Roof")
+			continue
+		var scanned := HouseScans.piece_material(meshes[piece])
+		if scanned != null:
+			add_mesh(built, scanned, "Roof")
 			continue
 		add_mesh(built, slated(meshes[piece], kit_name) if bool(slots.get("slates", false))
 			else kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
@@ -1007,6 +1031,11 @@ func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapO
 		var steep: Vector2 = covering_kind()["rise"]
 		rise = snappedf(rng.randf_range(steep.x, steep.y), 0.05)
 		return
+	if cluster_is_hide(cluster, catalogue, overlay):
+		covering = "hide"
+		var pitch: Vector2 = HIDE_COVERING["rise"]
+		rise = snappedf(rng.randf_range(pitch.x, pitch.y), 0.05)
+		return
 	if cluster_is_stone(cluster, catalogue, overlay):
 		covering = "stone"
 		rise = STONE_PARAPET_HEIGHT
@@ -1065,7 +1094,19 @@ func covering_kind() -> Dictionary:
 		return ELVEN_LOOKS.get(elven_look, ELVEN)
 	if covering == "stone":
 		return STONE_COVERING
+	if covering == "hide":
+		return HIDE_COVERING
 	return COVERINGS.get(covering, COVERINGS["thatch"])
+
+static func cluster_is_hide(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
+	if catalogue == null or overlay == null or (not overlay.looks.is_valid() and not overlay.look_rule.is_valid()):
+		return false
+	var hides: int = 0
+	var rooms_read: Array = cluster.get("rooms", [])
+	for room: Variant in rooms_read:
+		if catalogue.room_table.has(str(room)):
+			hides += int(TypedRead.text(TypedRead.dict(overlay.resolve(catalogue, str(room)), "materials"), "roof") == "hide")
+	return hides > 0 and hides * 2 >= rooms_read.size()
 
 static func cluster_is_stone(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
 	if not TypedRead.arr_of((cluster.get("roof", {}) as Dictionary).get("domes", [])).is_empty():
@@ -1166,7 +1207,7 @@ func weathering() -> Color:
 	return steps[absi(("weather:" + anchor_id).hash()) % steps.size()]
 
 func add_chimney(covered: Array, anchor: Vector3i, ridge_x: bool, eaves: Dictionary[Vector3i, Array]) -> void:
-	if covering == "slate" or covering == "elven" or rooms.size() > 3 or pieces.is_empty() or covered.is_empty():
+	if covering in ["slate", "elven", "hide"] or rooms.size() > 3 or pieces.is_empty() or covered.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("chimney:" + anchor_id).hash()
@@ -1588,7 +1629,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var board: ArrayMesh = GpuReadback.made(surface)
 	var drawn: Array[Dictionary] = []
 	var solid: Material = fascia_material({})
-	for look: Material in [solid, Chamber.translucent_copy(solid)]:
+	for look: Material in [solid, PieceSurfaces.translucent_copy(solid)]:
 		var view := MeshInstance3D.new()
 		view.mesh = board
 		view.material_override = look
@@ -1611,7 +1652,9 @@ func add_surface(surface: SurfaceTool, material: Material, label: String) -> voi
 		return
 	add_mesh(mesh, material, label)
 
-func label_of(piece: Node) -> String: return labels[pieces.find(piece)] if pieces.has(piece) else str(piece.name)
+func label_of(piece: Node) -> String:
+	var at: int = pieces.find(piece)
+	return labels[at] if at >= 0 and at < labels.size() else str(piece.name)
 
 func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	var view := MeshInstance3D.new()
@@ -1623,10 +1666,39 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	add_child(view)
 	pieces.append(view)
 	labels.append(label)
+	if faded:
+		fade_piece(view, true)
+
+var stands_walls: bool = false
+var walls_room: bool = false
+var walled_rooms: Array[String] = []
+var bodied: Array[String] = []
+var annex_stands: bool = false
+
+func walls_stand() -> bool:
+	return stands_walls or annex_stands
+
+func draws_walls() -> bool:
+	return walls_room if stands_walls else visible and not taken_inside
+
+func draws_walls_of(id: String) -> bool:
+	if bodied.is_empty():
+		return draws_walls()
+	if bodied.has(id):
+		return walled_rooms.has(id)
+	return walls_room or (visible and not taken_inside)
 
 func take_off(inside: bool) -> void:
+	if walls_stand():
+		visible = true
+		taken_inside = inside
+		show_windows()
+		for piece: MeshInstance3D in pieces:
+			piece.visible = not inside or piece.has_meta(STANDS_WALL)
+		return
 	if keeps_inside or turf_front.is_empty():
 		visible = keeps_inside or not inside
+		taken_inside = false
 		return
 	visible = true
 	taken_inside = inside
@@ -1636,7 +1708,7 @@ func take_off(inside: bool) -> void:
 
 func front_blocks(eye: Vector3, focus: Vector3) -> bool:
 	if keeps_inside or turf_front.is_empty():
-		return keeps_inside and SightCone.Model.covers(pieces, eye, focus)
+		return keeps_inside and SightCone.Model.covers_figure(pieces, eye, focus)
 	var at: Vector3 = global_transform * _front_at
 	var out: Vector3 = (global_transform.basis * _front_out).normalized()
 	return (eye - at).dot(out) > 0.0 and (focus - at).dot(out) < 0.0
@@ -1647,10 +1719,10 @@ func both_faces(material: Material) -> Material:
 
 func seen_through(material: Material, plate_top: float) -> Material:
 	var plain := material as BaseMaterial3D
-	if plain != null and plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and plain.albedo_color.a <= Chamber.PLAIN_FADE_OPACITY:
+	if plain != null and plain.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and plain.albedo_color.a <= PieceSurfaces.PLAIN_FADE_OPACITY:
 		return material
 	var shaded := material as ShaderMaterial
-	return Palette.opened(shaded, plate_top) if keeps_inside and Palette.opens(shaded) else Chamber.translucent_copy(material)
+	return Palette.opened(shaded, plate_top) if keeps_inside and Palette.opens(shaded) else PieceSurfaces.translucent_copy(material)
 
 var _worn_top: float = SightCone.NO_PLATE
 
@@ -1670,18 +1742,23 @@ func set_faded(value: bool) -> void:
 	_worn_top = top
 	show_windows()
 	for piece: MeshInstance3D in pieces:
-		var material: Material = piece.get_meta("opaque_material") as Material
-		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
-			Palette.wear(piece, Palette.with_values(material as ShaderMaterial, {&"house_cutaway": true if value else null}))
-			continue
-		piece.material_override = seen_through(material, top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE) if value else material
-		Palette.keep_cut(piece)
+		fade_piece(piece, value)
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D
 			if stack != null and stack.has_meta("opaque_material"):
-				var own: Material = stack.get_meta("opaque_material") as Material
-				stack.material_override = seen_through(own, SightCone.NO_PLATE) if value else own
-				Palette.keep_cut(stack)
+				fade_piece(stack, value)
+
+func fade_piece(piece: MeshInstance3D, on: bool) -> void:
+	PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, on, look_in_way, top_of(piece))
+
+func top_of(piece: GeometryInstance3D) -> float:
+	return _worn_top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE
+
+func look_in_way(material: Material, piece: GeometryInstance3D) -> Material:
+	var shaded := material as ShaderMaterial
+	if shaded != null and shaded.shader == HouseScans.RELIEF_SHADER:
+		return Palette.with_values(shaded, {&"house_cutaway": true})
+	return seen_through(material, top_of(piece))
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	if pieces.is_empty():

@@ -316,7 +316,7 @@ func house_parted(map: MapCatalogue, rooms: Array) -> bool:
 				return true
 	return false
 
-func house_shut(map: MapCatalogue, rooms: Array) -> bool:
+func house_shut(map: MapCatalogue, rooms: Array, kept: Callable) -> bool:
 	if not enabled or map == null:
 		return false
 	var outer := 0
@@ -329,7 +329,7 @@ func house_shut(map: MapCatalogue, rooms: Array) -> bool:
 					or ends.all(func(face: Dictionary) -> bool: return rooms.has(TypedRead.text(face, "room"))) \
 					or not ends.any(func(face: Dictionary) -> bool: return TypedRead.flag(face, "exit")):
 				continue
-			if not side_concealed(row):
+			if kept.call(row, room) != true:
 				return false
 			outer += 1
 	return outer > 0
@@ -340,6 +340,12 @@ func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	if map == null or not map.room_table.has(id):
 		return true
 	return KnownWays.secret_of(map, id, direction) and not secret_known(map, id, direction)
+
+func vertical_way_hidden(map: MapCatalogue, id: String, direction: String) -> bool:
+	if not way_unknown(map, id, direction):
+		return false
+	var owner: BakedEdges = BakedEdges.of(map)
+	return owner == null or not owner.described(id, direction)
 
 static func secret_either(map: MapCatalogue, id: String, side: int, beside: Array) -> bool:
 	var direction := Grid.SIDES[side]

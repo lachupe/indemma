@@ -103,10 +103,10 @@ static func blind_mesh(into: Vector3, size: Vector3, lift: float) -> PrimitiveMe
 	return front
 
 static func in_piece(step: Dictionary, span: Vector2) -> Dictionary:
-	if span.y <= 0.0 or not (step.has("openings") or step.has("footing")):
+	if span.y <= 0.0 or not (step.has("openings") or step.has("footing") or step.has("stairs")):
 		return step
 	var piece: Dictionary = step.duplicate()
-	for key: String in ["openings", "footing", "blind", "passage"]:
+	for key: String in ["openings", "footing", "blind", "passage", "stairs"]:
 		if not step.has(key):
 			continue
 		var moved: Array[Vector3] = []
@@ -252,7 +252,7 @@ static func attach(view: MapRoomView, surface: Node3D, side: int, plane: Vector3
 			crest.name = "Crest"
 			holder.add_child(crest)
 	if not rows.rocks.is_empty():
-		build_face_rocks(view, holder, side, plane, rows.rocks[0], rows.rocks[1], rows.rocks[2], rows.key)
+		build_face_rocks(view, holder, side, plane, rows.rocks[0], rows.rocks[1], rows.rocks[2], rows.key, rows.rocks[3])
 
 static func joined(arrays: Array, more: Array) -> Array:
 	var copy := arrays.duplicate()
@@ -329,6 +329,7 @@ static func face_rows(input: FaceInput, side: int, plane: Vector3, step: Diction
 	var lows: Array[float] = []
 	var highs: Array[float] = []
 	var opened: Array[Vector3] = face_openings(step, plane, tangent)
+	var stairs: Array[Vector3] = face_openings(step, plane, tangent, "stairs")
 	for step_along: int in range(17):
 		var at: Vector3 = points[step_along]
 		var jamb: float = face_jamb(opened, (at - plane).dot(tangent))
@@ -361,7 +362,7 @@ static func face_rows(input: FaceInput, side: int, plane: Vector3, step: Diction
 			var crest_rng := RandomNumberGenerator.new()
 			crest_rng.seed = ("%s:crest:%d" % [key, roundi(map_along)]).hash()
 			var horn: float = 0.0
-			var crest: float = crest_rng.randf_range(0.1, RoomCliffs.FACE_CREST)
+			var crest: float = crest_rng.randf_range(0.1, RoomCliffs.FACE_CREST) if not face_in_opening(stairs, along) else 0.0
 			var ended: float = clampf(minf(step_along, 16 - step_along) / 1.0, 0.0, 1.0)
 			column.append(Vector3(at.x, high + (crest if ended > 0.0 else 0.0), at.z) - toward * (RoomCliffs.FACE_CREST_BACK.x + crest_rng.randf_range(-0.12, 0.12) + 0.2 * horn) * ended)
 			column.append(Vector3(at.x, high - 0.05 * ended, at.z) - toward * RoomCliffs.FACE_CREST_BACK.y * ended)
@@ -413,7 +414,7 @@ static func face_rows(input: FaceInput, side: int, plane: Vector3, step: Diction
 		made.arrays = tool.commit_to_arrays()
 	made.metas = {&"face_rise": face_gap(step, rise, grounds), &"face_line": points}
 	if climbed:
-		made.rocks = [lows, highs, normal if rise < 0.0 else -normal]
+		made.rocks = [lows, highs, normal if rise < 0.0 else -normal, stairs]
 	return made
 
 static func face_facts(catalogue: MapCatalogue, overlay: MapOverlay, id: String, result: Array[Dictionary], open: bool) -> Array:
@@ -960,7 +961,7 @@ static func face_row(input: FaceInput, side: int) -> Array:
 	return ["h:%d:%d" % [cell.y + (1 if side == 1 else 0), cell.z], cell.x * Grid.SIZE]
 
 static func build_face_rocks(view: MapRoomView, holder: Node3D, side: int, plane: Vector3, lows: Array[float], highs: Array[float], toward: Vector3,
-		key: String) -> void:
+		key: String, stairs: Array[Vector3]) -> void:
 	if not NatureKit.available():
 		return
 	var normal: Vector3 = view.normals[side]
@@ -991,6 +992,9 @@ static func build_face_rocks(view: MapRoomView, holder: Node3D, side: int, plane
 			rock.scale = Vector3.ONE * minf(height / maxf(NatureKit.height_of(piece), 0.01), 2.4 / maxf(NatureKit.width_of(piece), 0.01))
 			if at_rim:
 				off = maxf(off, NatureKit.width_of(piece) * rock.scale.x * 0.5 + RoomCliffs.FACE_CREST_BACK.x)
+			if FaceDressing.on_stair(stairs, here, NatureKit.width_of(piece) * rock.scale.x * 0.5):
+				rock.free()
+				continue
 			rock.rotation = Vector3(0.0, turn, 0.0)
 			rock.position = plane + tangent * here + toward * (-off if at_rim else off) \
 				+ Vector3.UP * ((highs[column] if at_rim else lows[column]) - height * 0.2)

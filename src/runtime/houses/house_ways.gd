@@ -1,6 +1,7 @@
 class_name HouseWays
 extends RefCounted
 
+const RECESS: float = 0.28
 const DOORS := "doors"
 const PAINTED := "painted"
 
@@ -30,7 +31,7 @@ static func house_rooms(plan: Dictionary) -> Array:
 
 static func painted_on(catalogue: MapCatalogue, plan: Dictionary, side: String) -> Dictionary:
 	var part := TypedRead.dict(plan, PAINTED)
-	return part if TypedRead.text(part, "side") == side and catalogue.house_shut(house_rooms(plan)) else {}
+	return part if TypedRead.text(part, "side") == side and HouseDoor.house_shut(catalogue, house_rooms(plan)) else {}
 
 static func known_on(catalogue: MapCatalogue, plan: Dictionary, side: String) -> Array[String]:
 	var known: Array[String] = []
@@ -38,7 +39,7 @@ static func known_on(catalogue: MapCatalogue, plan: Dictionary, side: String) ->
 		if TypedRead.text(part, "side") != side:
 			continue
 		for room: String in TypedRead.arr(part, "ways"):
-			if not known.has(room) and not WayRecords.side_concealed(catalogue, room, side):
+			if not known.has(room) and not HouseDoor.kept_from_outside(catalogue, room, side):
 				known.append(room)
 	return known
 
@@ -130,3 +131,16 @@ static func hang_front(holder: Node3D, finish: Dictionary, room: String, centre:
 	var part := TypedRead.dict(finish, "part")
 	if TypedRead.text(part, "front") == room:
 		HouseKitCrown.stand_rows(holder, finish, TypedRead.arr(part, "hung"), centre, "PaintedDoor" if TypedRead.arr(part, "ways").is_empty() else "HouseTrade")
+
+static func lined(pose: Transform3D, framing: Array) -> Transform3D:
+	var near := float("recessed" in framing)
+	var far := float("behind" in framing)
+	if "halved" in framing:
+		near = 2.0
+		far = 0.0
+	if near + far == 0.0:
+		return pose
+	return pose.translated(pose.basis.z * RECESS * 0.5 * (near - far)).scaled_local(Vector3(1.0, 1.0, 1.0 - RECESS * (near + far)))
+
+static func planned_framing(framing: Array, finish: Dictionary) -> Array:
+	return framing + (["planned", "recessed"] if finish.get("recess", false) else ["planned"])

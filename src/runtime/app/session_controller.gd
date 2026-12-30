@@ -91,7 +91,6 @@ var relayed_unread: Dictionary[String, int] = {}
 var actions: ActionModel = null
 var _facts_due: bool = false
 var friends := FriendRules.new()
-var _friends_store: ProfileStore
 var skills: KnownSkills = null
 var flee_marks := FleeMarks.new()
 var track_marks := TrackMarks.new()
@@ -236,7 +235,9 @@ func setup_link() -> void:
 	if readers.skill_intel != null:
 		ports.ui.add_node(readers.skill_intel)
 		readers.skill_intel.listen(ports.session.link_now())
-		important_log.held_for_info = readers.skill_intel.holds
+		important_log.held_for_info = func(entry: Dictionary) -> bool:
+			return (readers.skill_intel != null and readers.skill_intel.holds(entry)) \
+				or (readers.text_reader != null and readers.text_reader.holds(entry))
 		readers.skill_intel.people_read.connect(func(list: PlayerList, _source: String) -> void:
 			commands.note_people(list.names()))
 	if readers.track != null:
@@ -272,6 +273,8 @@ func setup_link() -> void:
 	sink.player_sent = auto_gate.player_sent
 	auto_gate.reading_source = quiet.reading
 	quiet.gate = auto_gate
+	auto_gate.question_asked.connect(quiet.drop_waiting)
+	auto_gate.question_asked.connect(navigator.stop_for_question)
 	console.set_source(important_log, &"line_added", "log")
 	important_log.availability_changed.connect(console.use_log)
 	console.use_log(important_log.available())
@@ -307,10 +310,6 @@ func setup_link() -> void:
 		func(id: String) -> MapRoomView: return ports.map.window().view_of(id),
 		func(id: String) -> Vector3: return ports.map.window().center(id),
 		occupants.way_point)
-	hud.info.track_requested.connect(func() -> void:
-		if actions == null or actions.press(&"track"):
-			sink.send("track"))
-	sync_track_affordance()
 	ports.ui.add_node(stat_request)
 	stat_request.reader = quiet
 	stat_request.listen(ports.session.link_now())
@@ -405,6 +404,7 @@ func setup_link() -> void:
 	ports.ui.account_screen().bind(PackageRouter.of(ports.session.link_now()), sink.send, func() -> bool:
 		return sink.driving() and not account_gated())
 	ports.ui.account_screen().note = sink.note_auto
+	ports.ui.account_screen().asking = ports.session.gate.question_open
 	ports.ui.account_screen().tell = func(words: String) -> void: sink.notice.call(words, CommandSink.AMBER)
 	ports.ui.account_screen().profile_of = profiles_controller.profile_name_for
 	ports.ui.account_screen().last_played = profiles_controller.last_played_character
@@ -429,11 +429,30 @@ func setup_link() -> void:
 	PackageRouter.of(ports.session.link_now()).on_position(on_remote_position)
 	PackageRouter.of(ports.session.link_now()).on_terminal(func(text: String, source: String, go_ahead: bool) -> void:
 		FrameBudget.begin(&"session.terminal")
-		console.write(text, go_ahead)
+		var readable: String = AnsiText.folded(text)
+		var hiding: bool = source in ["mud", "simulated-output"] and readers != null \
+			and ((readers.skill_intel != null and readers.skill_intel.hides_transcript()) \
+				or (readers.text_reader != null and readers.text_reader.hides_transcript())) \
+			and not (go_ahead and TextReaderState.is_lone_line(text))
+		if hiding:
+			if go_ahead and ExamineCapture.is_prompt(AnsiText.plain(text)):
+				var cut: int = text.rfind("\n")
+				if cut >= 0:
+					var body_part: String = text.substr(0, cut + 1)
+					var prompt_part: String = text.substr(cut + 1)
+					if not body_part.is_empty():
+						console.write(body_part, false, AutoCommands.TAG)
+					if not prompt_part.is_empty():
+						console.write(prompt_part, true, "mud")
+				else:
+					console.write(text, true, "mud")
+			else:
+				console.write(text, go_ahead, AutoCommands.TAG)
+		else:
+			console.write(text, go_ahead)
 		if source in ["mmapper", "simulated-output"]:
 			console.write_to("info", text)
 		collector.capture.output_received(text, source, go_ahead)
-		var readable: String = AnsiText.folded(text)
 		hear_text(readable)
 		if source in ["mud", "simulated-output"]:
 			if readers != null:
@@ -561,6 +580,8 @@ func setup_log_settings() -> void:
 	log_settings.region = hud.full_dialog_region
 	log_settings.full_screen = func() -> bool: return hud.full_transcript
 	log_settings.set_full_screen = hud.set_full_transcript
+	log_settings.auto_sized = hud.auto_sized
+	log_settings.set_auto_sized = hud.set_auto_sized
 	log_settings.reported.connect(func(text: String) -> void: console.write_notice(text))
 	log_settings.changed.connect(ports.ui.remember_settings)
 	hud.mount(log_settings, Hud.Mount.OVERLAY, log_settings.close)
@@ -620,20 +641,14 @@ func setup_friends() -> void:
 	friends.database = mob_db
 	combat.friends = friends
 	friends.changed.connect(queue_facts)
-	friends.marked.connect(save_friends)
 	vitals.status_changed.connect(update_side)
 	profiles_controller.follow_profiles()
 	open_friends(ports.session.profiles(), ports.session.profile())
 
-func open_friends(store: ProfileStore, profile: Dictionary) -> void:
-	_friends_store = store
+func open_friends(_store: ProfileStore, profile: Dictionary) -> void:
 	_friends_profile = profile
-	friends.hand = ProfileFriends.list_of(profile)
 	update_side()
 	queue_facts()
-
-func save_friends() -> void:
-	ProfileFriends.save(_friends_store, _friends_profile, friends.hand)
 
 func update_side() -> void:
 	var table: ProfileRaces = ports.session.race_table() as ProfileRaces
@@ -827,10 +842,6 @@ func feed_minimap_tracks() -> void:
 	if hud == null or hud.minimap == null:
 		return
 	hud.minimap.show_tracks(readers.track.map_snapshot() if readers != null and readers.track != null else {})
-
-func sync_track_affordance() -> void:
-	if hud != null and hud.info != null:
-		hud.info.set_can_track(sink.driving() and ports.session.game_away().is_empty())
 
 func on_member_updated(id: int, member: Dictionary, changed: PackedStringArray) -> void:
 	if "name" in changed or "type" in changed:
@@ -1159,10 +1170,11 @@ func install_sink() -> void:
 		func(text: String) -> void: model.line_sent(text),
 		func(text: String) -> void: walking.move_sent(text),
 		func(text: String) -> void:
+			var from_dialog: bool = sink.sending_dialog()
 			if readers != null and readers.text_reader != null:
-				readers.text_reader.note_command(text)
+				readers.text_reader.note_command(text, from_dialog)
 			if readers != null and readers.skill_intel != null:
-				readers.skill_intel.note_command(text),
+				readers.skill_intel.note_command(text, from_dialog),
 		func(text: String) -> void:
 			note_group_tell_sent(text)
 			note_tell_sent(text),
@@ -1242,7 +1254,6 @@ func on_link_state(state: String) -> void:
 		if not ports.session.game_away().is_empty():
 			ports.session.set_game_away("")
 			show_body()
-	sync_track_affordance()
 
 func forget_features() -> void:
 	tell_receipts.forget()
@@ -1299,7 +1310,6 @@ func on_session_state(payload: Dictionary) -> void:
 		leave_game(game)
 	elif game == "playing" or (upstream == "connected" and ports.session.game_away() == "gone"):
 		return_to_game()
-	sync_track_affordance()
 
 func leave_game(why: String) -> void:
 	if ports.session.game_away() == why:
@@ -1324,7 +1334,6 @@ func leave_game(why: String) -> void:
 	var words: Array = AwayWords.of(why)
 	hud.reaction_places.tell("%s. %s" % [words[0], words[1]], Reactions.LINK_AWAY)
 	ports.ui.tell(str(words[0]) + ".")
-	sync_track_affordance()
 
 func return_to_game() -> void:
 	if ports.session.game_away().is_empty():
@@ -1335,7 +1344,6 @@ func return_to_game() -> void:
 	if from_void and not ports.session.last_position().is_empty() and ports.map.catalogue() != null and not ports.map.loading():
 		apply_remote_position()
 	ports.ui.update_room_details()
-	sync_track_affordance()
 
 func show_body() -> void:
 	actor.visible = not ports.body_view.body_room.is_empty()
@@ -1447,11 +1455,8 @@ func place_remote_position() -> bool:
 	ports.body_view.place_synced(how)
 	update_body_look()
 	var stood: bool = id == ports.body_view.body_room
-	if navigator.confirm_room(id) and was != how:
-		if how == MapMatch.GUESS:
-			ports.ui.tell("Position guessed: %d rooms fit; the likeliest is shown." % TypedRead.int_of(placed, "count"))
-		else:
-			ports.ui.tell("Position tracked by MMapper (no room id)." if how == MapMatch.TRACKED else "Live position from MMapper.")
+	if navigator.confirm_room(id) and was != how and how == MapMatch.GUESS:
+		ports.ui.tell("Position guessed: %d rooms fit; the likeliest is shown." % TypedRead.int_of(placed, "count"))
 	if readers != null and readers.track != null:
 		readers.track.note_room(id)
 	if stood and how == MapMatch.CONFIRMED:

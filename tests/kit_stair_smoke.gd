@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const DWARVEN: String = "dwarven"
-const ELVEN_KITS: Array[String] = ["elven", "elven_house", "elven_ruined", "elven_house_ruined"]
+const ELVEN_KITS: Array[String] = ["elven", "elven_house", "elven_ruined", "elven_house_ruined", "rivendell_wall", "rivendell_house"]
 const OVER: float = 0.04
 
 var failed: bool = false
@@ -14,6 +14,10 @@ func run() -> void:
 	chosen_checks()
 	worded_checks()
 	ledge_checks()
+	tracery_checks()
+	spiral_checks()
+	engraving_checks()
+	return_checks()
 	landing_checks()
 	broken_checks()
 	for size: Vector2 in [Vector2(1.8, 3.4), Vector2(1.8, 4.15), Vector2(1.8, 5.0)]:
@@ -22,6 +26,134 @@ func run() -> void:
 				for kit: String in [DWARVEN, "elven", "elven_house"]:
 					laid_checks(kit, size, reach, up)
 	end_test(1 if failed else 0)
+
+func return_checks() -> void:
+	var size := Vector2(3.6, 6.9)
+	var words := "a marble staircase"
+	var hand := {"placed_by": "hand"}
+	check(KitStair.has_return(DWARVEN, size, "up", hand, words), "The planned marble flight climbs into a return")
+	check(not KitStair.has_return(DWARVEN, size, "down", hand, words), "The well stays open")
+	check(not KitStair.has_return(DWARVEN, size, "up", {}, words), "An unplanned stair keeps its footprint")
+	check(not KitStair.has_return(DWARVEN, Vector2(1.8, 4.15), "up", hand, words), "A utility stair has no return")
+	check(not KitStair.has_return(DWARVEN, size, "up", hand, "a stair"), "A broad plain flight has no return")
+	var m := RoomWaysBuilder.Mesher.new(true, Vector2.ZERO)
+	m.height = 4.6
+	KitStair.return_landing(m, size)
+	var faces := GpuReadback.faces(m.solid_mesh())
+	var entry := Vector3(0.0, m.height + 1.8, size.y * 0.5 - 0.5)
+	var inside := entry + Vector3.BACK * 1.6
+	check(not crosses(faces, entry, inside), "The head of the flight is clear")
+	check(crosses(faces, inside, inside + Vector3.BACK * 2.0), "The back of the turn is closed")
+	check(crosses(faces, inside, inside + Vector3.RIGHT * 2.0), "The east reveal is backed by stone")
+	check(crosses(GpuReadback.faces(m.dark_mesh()), inside, inside + Vector3.RIGHT * 2.0), "The return opens into shadow on the east")
+	check(crosses(faces, inside, inside - Vector3.UP * 1.85), "The landing meets the last tread")
+	check(crosses(faces, inside - Vector3.UP * 2.0, inside - Vector3.UP * 7.0), "The landing support reaches the room floor")
+
+func engraving_checks() -> void:
+	for up: bool in [true, false]:
+		for width: float in [1.8, 3.6]:
+			var size := Vector2(width, 6.9 if up else 7.2)
+			laid_checks(DWARVEN, size, 4.6, up)
+			var mesh := KitStair.laid(DWARVEN, up, 4.6, size)
+			if mesh == null:
+				continue
+			var arrays := GpuReadback.arrays(mesh, 0)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var left: Dictionary[int, bool] = {}
+			var right: Dictionary[int, bool] = {}
+			var clear := true
+			for i: int in points.size():
+				if not uvs[i].is_equal_approx(KitStair.GRANITE):
+					continue
+				var point := points[i]
+				var row := floori(absf(point.y) / 0.2)
+				clear = clear and absf(point.x) > width * 0.5 - 0.7 and absf(point.x) < width * 0.5 - KitStair.number("cheek", "wide")
+				if point.x < 0.0:
+					left[row] = true
+				else:
+					right[row] = true
+			var expected := (23 if up else 22) if width > 3.0 else 0
+			check(clear and left.size() == expected and right.size() == expected, "Only the broad flight has engraving on both edges of each riser")
+
+func tracery_checks() -> void:
+	var size := Vector2(1.8, 4.15)
+	for kit: String in [DWARVEN, "elven_ruined", "elven_house_ruined", "elven_house", "rivendell_wall", "rivendell_house"]:
+		var maintained := kit in ["elven_house", "rivendell_wall", "rivendell_house"]
+		check(KitStair.has_tracery(kit, size, true) == maintained, "%s keeps its own finish" % kit)
+		check(not KitStair.has_tracery(kit, Vector2(1.6, 4.15), true), "narrow %s stairs keep the walking strip" % kit)
+	for up: bool in [true, false]:
+		for kit: String in ["rivendell_wall", "rivendell_house"]:
+			laid_checks(kit, size, 4.6, up)
+		var rails := KitStair.balustrade(up, 4.6, size)
+		check(rails != null and rails.get_surface_count() == 1, "wooden stairs have railings available")
+		if rails != null:
+			var points: PackedVector3Array = GpuReadback.arrays(rails, 0)[Mesh.ARRAY_VERTEX]
+			var nearest := INF
+			for point: Vector3 in points:
+				nearest = minf(nearest, absf(point.x))
+			check(nearest >= 0.58, "standalone rails leave the timber stair clear")
+	var distant := KitStair.laid("elven", true, 4.6, size, false)
+	check(distant != null and distant.get_aabb().end.y < 4.61, "distant steps keep the simple silhouette")
+
+func spiral_checks() -> void:
+	var size := WayShape.size("winding")
+	var half_step := 0.5 / WayShape.winding_steps()
+	for kit: String in [DWARVEN, "elven_ruined", "elven_house", "rivendell_wall", "rivendell_house"]:
+		for material: String in ["wood", "stone", "iron"]:
+			var carved := kit == "rivendell_house" and material != "iron"
+			check(KitStair.carved_rail(kit, "winding", material, size, true, "", 4.6, false) == carved, "Only the house spirals get leaf rails in " + kit)
+	check(not KitStair.carved_rail("rivendell_house", "winding", "wood", Vector2(3.2, 2.8), true, "", 4.6, false), "Short wells keep their existing stair")
+	check(not KitStair.carved_rail("rivendell_house", "winding", "wood", size, true, "", 4.6, true), "A covered spiral keeps its existing stair")
+	var reach := 4.6
+	for up: bool in [true, false]:
+		var stair := Vector2(1.8, 4.15)
+		for low: float in [0.0, 0.1, 1.8, 1.9]:
+			check(KitStair.balustrade(up, low, stair, true) == null, "A low lid leaves no room for a rail")
+		var covered := KitStair.balustrade(up, reach, stair, true)
+		check(KitStair.carved_rail("rivendell_house", "stairs", "wood", stair, up, "", reach, true) == up, "Only the lower flight receives rails under a lid")
+		if up:
+			check(covered != null and covered.get_aabb().end.y < reach - 0.4, "Covered rails stop below the closed temple hatch")
+		else:
+			check(covered == null, "A lined shaft keeps the timber kerb without rails behind the lining")
+		var rail := KitStair.spiral_balustrade(up, reach)
+		var points: PackedVector3Array = GpuReadback.arrays(rail, 0)[Mesh.ARRAY_VERTEX]
+		var clear := true
+		var sectors := 0
+		var turn := 1.0 if up else -1.0
+		for point: Vector3 in points:
+			var radius := Vector2(point.x, point.z).length()
+			var arc := fposmod(atan2(point.x * turn, -point.z), TAU) / TAU
+			var above := point.y - (arc + half_step) * turn * reach
+			clear = clear and radius >= 1.24 and radius <= 1.56 and (point.z >= 0.0 or absf(point.x) >= 0.58)
+			if above > 0.9 and above < 1.3:
+				sectors |= 1 << floori(arc * 8.0)
+		check(clear and sectors == 255, "The rail follows the spiral, clearing the walking circle, both approaches and the well")
+
+func rail_checks(what: String, mesh: ArrayMesh, size: Vector2, reach: float, up: bool, highest: float) -> void:
+	var run := KitStair.run_of(size, up)
+	var points: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
+	var left := 0
+	var right := 0
+	var top := -INF
+	var over := 0
+	for point: Vector3 in points:
+		var t := (point.z - KitStair.start_of(size, up)) / run
+		var above := point.y - (reach if up else -reach) * t
+		if absf(point.x) < 0.58 - 0.001:
+			top = maxf(top, point.y)
+			if above > 0.4:
+				over += 1
+		elif above > 0.9:
+			var section := 1 << clampi(floori(t * 3.0), 0, 2)
+			if point.x < 0.0:
+				left |= section
+			else:
+				right |= section
+	check(mesh.get_surface_count() == 1, "%s: stonework and ornament share a single surface" % what)
+	check(left == 7 and right == 7, "%s: both rails span foot, middle and head" % what)
+	check(over == 0 and absf(top - highest) < 0.01, "%s: walking strip is 1.16 m clear and reaches the highest tread" % what)
+	check(mesh.get_aabb().end.y <= highest + 1.45, "%s: finials stay at rail height" % what)
 
 func landing_checks() -> void:
 	for size: Array in [[3.2, 3.2], [2.4, 3.0]]:
@@ -167,6 +299,7 @@ func chosen_checks() -> void:
 		check(not KitStair.draws(kit, "stairs", "stone", WayShape.FINISHED, 4.6, size, true), "the kit '%s' lays no kit stair" % kit)
 	for kit: String in ELVEN_KITS:
 		check(KitStair.draws(kit, "stairs", "stone", WayShape.FINISHED, 4.6, size, true), "a finished room of the kit '%s' lays its stair from the elven parts" % kit)
+		check(KitStair.draws(kit, "stairs", "stone", WayShape.FINISHED, 4.6, size, false), "the kit '%s' also dresses a descending stair" % kit)
 		check(KitStair.files(kit).all(func(path: String) -> bool: return path.begins_with("res://assets/house_parts/elven/")), "the kit '%s' stands on elven parts only" % kit)
 	check(KitStair.files(DWARVEN).all(func(path: String) -> bool: return path.begins_with("res://assets/house_parts/dwarven/")), "the dwarven kit keeps its parts")
 	for kind: String in ["winding", "slope", "ladder", "hole"]:
@@ -205,7 +338,11 @@ func laid_checks(kit: String, size: Vector2, reach: float, up: bool) -> void:
 	var box := mesh.get_aabb()
 	check(box.position.x >= -size.x / 2.0 - 0.001 and box.end.x <= size.x / 2.0 + 0.001, "%s: no wider than the way: %s" % [what, box])
 	check(box.position.z >= -size.y / 2.0 - OVER and box.end.z <= size.y / 2.0 + OVER, "%s: no longer than the way: %s" % [what, box])
-	check(absf(box.end.y - (reach if up else -reach / count)) < 0.01, "%s: the highest tread at its height: %s" % [what, box])
+	var highest := reach if up else -reach / count
+	if kit in ["elven", "elven_house", "rivendell_wall", "rivendell_house"]:
+		rail_checks(what, mesh, size, reach, up, highest)
+	else:
+		check(absf(box.end.y - highest) < 0.01, "%s: the highest tread at its height: %s" % [what, box])
 	check(box.position.y >= -0.2 if up else absf(box.position.y + reach) < 0.01, "%s: from the floor: %s" % [what, box])
 	var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 	var anchor := {"way": "stairs", "size": [size.x, size.y], WayShape.REACH: reach, KitStair.KIT: kit}
@@ -244,7 +381,8 @@ func texture_checks(what: String, kit: String, held: Dictionary, size: Vector2) 
 	check(joints == not (patch["joint"] as Dictionary).is_empty(), "%s: the core has joint strips where its stone has no joints of its own, and only there" % what)
 	var per_metre := drawn / maxf(metres, 0.0001)
 	var wanted := spread.x * spread.y / (block.x * block.y)
-	check(per_metre > 0.01 and absf(per_metre - wanted) < wanted * 0.05, "%s: the core's faces carry the stone at the wall's course size: %.4f of the picture per square metre, wanted %.4f" % [what, per_metre, wanted])
+	check(per_metre > 0.01 and absf(per_metre - wanted) < wanted * 0.05,
+		"%s: the core's faces carry the stone at the wall's course size: %.4f of the picture per square metre, wanted %.4f" % [what, per_metre, wanted])
 	check(outside == 0, "%s: the core's texture stays inside the stone patches: %d points out" % [what, outside])
 	check(block.y > 0.4 and block.y < 0.7 and block.x > 1.0 and block.x < 1.7, "%s: a course is as high and a block as long as the wall's: %s" % [what, block])
 	var wide := KitStair.core_width(size)

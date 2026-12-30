@@ -22,7 +22,10 @@ from tests.test_side_kits import closed, ground_of, laid, room, stone  # noqa: E
 
 PAIR_KITS = {
     **KITS,
+    "retired": {"families": [], "kept_people": [], "natural": {}, "kits": {}, "looks": {}, "rules": [], "aged": [],
+                "natural_face": {"worked": "cut", "rough": "rock", "people": {}, "rough_words": "cave"}},
     "kits": {
+        "cut": {"base": "natural", "files": {"wall": "../hallpack/wall", "gate": "../hallpack/arch", "gate_open": "../hallpack/arch-open"}}, "rock": {"base": "natural", "files": {"wall": "../rockpack/wall", "gate": "../rockpack/arch", "gate_open": "../rockpack/arch-open", "gate_rock": "../rockpack/arch-rock"}},
         **KITS["kits"],
         "stone_house": {"base": "worked", "inside": "wood_panel", "files": {"wall": "stone_house/wall", "gate": "stone_house/gate"}},
         "wood_panel": {"base": "worked", "files": {"wall": "wood_panel/wall"}},
@@ -43,7 +46,10 @@ LOAD_TABLE = {
     "leaves": {},
     "look_leaves": {},
     "windows": {},
+    "retired": {"families": [], "kept_people": [], "natural": {}, "kits": {}, "looks": {}, "rules": [], "aged": [],
+                "natural_face": {"worked": "cut", "rough": "rock", "people": {}, "rough_words": "cave"}},
     "kits": {
+        "cut": {"base": "natural", "files": {"wall": "../house_parts/hewn/wall", "wall_half": "../house_parts/hewn/wall-half", "wall_detail": "../house_parts/hewn/wall-seam", "gate": "../house_parts/hewn/gate", "corner": "../house_parts/hewn/corner"}}, "rock": {"base": "natural", "files": {"wall": "../house_parts/dwarven/cave-wall", "wall_half": "../house_parts/dwarven/cave-wall-half", "wall_detail": "../house_parts/dwarven/cave-wall-detail", "gate": "../house_parts/dwarven/gate-cave", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"}},
         "stone_house": {"base": "worked", "inside": "wood_panel", "files": {"wall": "elven_house/wall-plain"}},
         "wood_panel": {"base": "worked", "files": {"wall": "elven_house/wall"}},
     },
@@ -528,6 +534,7 @@ BAY_TABLE = {
     **LOAD_TABLE,
     "windows": {"elven_house/wall": 0.4},
     "kits": {
+        **{kit: LOAD_TABLE["kits"][kit] for kit in ("cut", "rock")},
         "stone_house": {"base": "worked", "inside": "wood_panel", "front": ["wall_detail"],
                         "files": {"wall": "elven_house/wall-plain", "wall_detail": "elven_house/wall"}},
         "wood_panel": {"base": "worked", "files": {"wall": "elven_house/wall-plain", "wall_detail": "elven_house/wall"}},
@@ -596,6 +603,7 @@ class SamePieceBay(unittest.TestCase):
 VARIANT_TABLE = {
     **LOAD_TABLE,
     "kits": {
+        **{kit: LOAD_TABLE["kits"][kit] for kit in ("cut", "rock")},
         "stone_house": {"base": "worked", "inside": "wood_panel", "front": ["wall_detail"], "detail_share": 0.25,
                         "files": {"wall": "mannish/wall", "wall_detail": "elven_house/wall"},
                         "variants": {"wall_detail": ["dwarven/wall-niche", "dwarven/wall-band"]}},

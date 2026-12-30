@@ -6,6 +6,7 @@ const LEAVES: StringName = &"inside_only_leaves"
 const STANDING: StringName = &"inside_only_standing"
 const BLIND: StringName = &"inside_only_blind"
 const FACING: StringName = &"inside_only_facing"
+const WALL: StringName = &"inside_only_wall"
 
 var layout: MapLayout
 var owner: String
@@ -68,7 +69,7 @@ static func face_exit(node: Node3D, catalogue: MapCatalogue, room: String, way: 
 		node.set_meta(FACING, face)
 		node.add_to_group(LEAVES)
 
-static func shows(node: Node, room: String, standing: String = "") -> bool:
+static func shows(node: Node, room: String, standing: String = "", undrawn: Callable = Callable()) -> bool:
 	var here := room if standing.is_empty() else standing
 	var behind_face := node.has_meta(FACING) and (node.get_meta(FACING) as InsideOnly).behind(here)
 	if node.has_meta(BLIND):
@@ -77,7 +78,12 @@ static func shows(node: Node, room: String, standing: String = "") -> bool:
 			return false
 	elif behind_face:
 		return false
-	return not node.has_meta(META) or room in (node.get_meta(META) as PackedStringArray)
+	if not node.has_meta(META) or room in (node.get_meta(META) as PackedStringArray):
+		return true
+	if not node.has_meta(WALL) or not undrawn.is_valid():
+		return false
+	var holed: bool = undrawn.call(node.get_meta(WALL))
+	return holed
 
 static func blind(node: Node3D, rooms: PackedStringArray, inside: bool, facing: InsideOnly = null) -> void:
 	if facing != null:
@@ -95,9 +101,17 @@ static func blind(node: Node3D, rooms: PackedStringArray, inside: bool, facing: 
 
 static func tag_leaves(view: MapRoomView, side: int) -> void:
 	var walled: PackedStringArray = view.room_build.inside_only(view.id, side) if view.room_build != null else PackedStringArray()
+	var edge_rooms: PackedStringArray = view.room_build.wall_rooms(view.id, side) if not walled.is_empty() else PackedStringArray()
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == Grid.SIDES[side]:
-			tag(way, viewers(way.row, way.face, walled, roofed(view.catalogue_of(), view.id)))
+			var seen: PackedStringArray = viewers(way.row, way.face, walled, roofed(view.catalogue_of(), view.id))
+			tag(way, seen)
+			if not WayObject.behind_model(way.row, way.face):
+				mark_leaf(way, seen, walled, edge_rooms)
+
+static func mark_leaf(leaf: Node, seen: PackedStringArray, walled: PackedStringArray, edge_rooms: PackedStringArray) -> void:
+	if not walled.is_empty() and seen == walled and not edge_rooms.is_empty():
+		leaf.set_meta(WALL, edge_rooms)
 
 static func viewers(row: Dictionary, face: String, walled: PackedStringArray, own_house: PackedStringArray) -> PackedStringArray:
 	if WayObject.behind_model(row, face):
@@ -121,9 +135,9 @@ static func roofed(catalogue: MapCatalogue, room: String) -> PackedStringArray:
 	rooms.append_array(SidePieces.taken_off_with(catalogue, own))
 	return rooms
 
-static func follow(tree: SceneTree, room: String, standing: String = "") -> void:
+static func follow(tree: SceneTree, room: String, standing: String = "", undrawn: Callable = Callable()) -> void:
 	var here: String = room if standing.is_empty() else standing
 	for leaf: Node in tree.get_nodes_in_group(LEAVES):
-		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room, here)
+		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room, here, undrawn)
 		if (leaf as Node3D).visible != shown:
 			(leaf as Node3D).visible = shown

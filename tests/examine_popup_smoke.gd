@@ -382,9 +382,7 @@ func run() -> void:
 	check(ask != null, "Ask is among the buttons")
 	var say: Button = popup.actions.get_node_or_null("say") as Button
 	check(say != null and not say.disabled, "Say is a button")
-	var friend: Button = popup.foot.get_node_or_null("mark_friend") as Button
-	check(friend != null and popup.actions.get_node_or_null("mark_friend") == null,
-		"the marks stand in the foot, not by the subject (FEAT.437): %s" % [popup.foot.get_children().map(func(n: Node) -> String: return str(n.name))])
+	check(popup.actions.get_node_or_null("mark_friend") == null, "no friend mark is offered")
 	check(popup.condition_line.get_parent() == popup.column and popup.stats_box.get_parent() == popup.info
 		and popup.stats_box.get_index() < popup.description_line.get_index(),
 		"the condition on the left, the facts then the prose in the info bar")
@@ -396,9 +394,6 @@ func run() -> void:
 	check(not popup.stacked and popup.actions.get_parent() == popup.info and popup.info.get_parent() == popup.body
 		and popup.info.size_flags_horizontal == Control.SIZE_EXPAND_FILL and popup.info.get_index() > popup.column.get_index(),
 		"and beside it again where there is room, the info bar taking the width the card gains")
-	if friend != null:
-		friend.pressed.emit()
-		check(app.thing_card.friends.mark_of("a big orc") == FriendRules.FRIEND, "a mark button does what the menu item did")
 	# FEAT.58 step 2, Consider: a button only, never sent by itself; MUME's verdict stands under the health.
 	var order: PackedStringArray = []
 	for child: Node in popup.actions.get_children():
@@ -509,7 +504,7 @@ func run() -> void:
 	mud(PROMPT, true)
 	var keeper_first: Array[Dictionary] = SubjectVerbs.keeper(["shopkeeper"] as Array[String])
 	keeper_first.append_array(SubjectVerbs.mount("pony"))
-	var ordered: Array[Dictionary] = SubjectVerbs.figure({"name": "a pony"}, "pony", [], "", "", true, keeper_first)
+	var ordered: Array[Dictionary] = SubjectVerbs.figure({"name": "a pony"}, "pony", [], true, keeper_first)
 	check(ordered[0]["id"] == &"trade" and ordered[1]["id"] == &"lead" and ordered[2]["id"] == &"ride", "after a keeper's verbs: %s" % [ordered.map(func(v: Dictionary) -> String: return str(v["id"]))])
 	check(not bool(SubjectVerbs.mount("pony", false)[0]["enabled"]) and not bool(SubjectVerbs.mount("")[1]["enabled"]),
 		"off while observing, or with no sure word")

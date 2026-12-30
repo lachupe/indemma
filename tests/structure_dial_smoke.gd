@@ -893,6 +893,17 @@ func planned_face_rule() -> void:
 			var middle := slim.get_center().dot(normal)
 			var half := slim.size.dot(normal.abs()) * 0.5
 			check(absf(middle + half - field) < 0.0001 and absf(middle - half + SideKitDraw.FIELD * 0.5) < 0.0001, "The doorway's fill lies in the plaster's planes, " + Grid.SIDES[side])
+			var held := SideKitDraw.behind_frame(header, Vector3.ZERO, normal)
+			var along := Vector3.UP.cross(normal).abs()
+			var from := held.position.dot(along)
+			var to := held.end.dot(along)
+			var lap := HouseKitCrown.LAP_STEP
+			if absf(from + to) < 0.001:
+				check(absf(held.position.y - (3.4 + lap)) < 0.0001, "The fill over a planned door stands one lap over the lintel's underside, " + Grid.SIDES[side])
+			else:
+				check(absf(minf(absf(from), absf(to)) - (1.25 + lap)) < 0.0001, "The fill beside a planned door stands one lap behind the jamb's cheek, " + Grid.SIDES[side])
+				check(absf(maxf(absf(from), absf(to)) - 2.0) < 0.0001, "The fill still meets the wall beside it, " + Grid.SIDES[side])
+				check(absf(held.end.y - (3.4 + lap)) < 0.0001, "The fill beside a planned door still meets the fill over it, " + Grid.SIDES[side])
 
 func timbers_stand_proud(wall: Node3D) -> void:
 	var frame := wall.get_node("GroundFrame") as MeshInstance3D
@@ -1456,6 +1467,16 @@ func check_plates() -> void:
 	check(not StreetDressing.is_plated(Vector4(0.0, 12.0, 0.0, 1.0), 1.0), "A road that fills its room leaves none")
 	check(not StreetDressing.is_plated(Vector4(0.0, 4.11, 0.0, 1.0), 0.5), "A room trimmed to its lane leaves none")
 	check(StreetDressing.keeps_width(bare, lane, 2, north, 1.0) and StreetDressing.keeps_width(bare, lane, 2, south, 1.0), "Both flanks without a house keep the ordinary strip")
+	var shoulders := Vector4(0.0, 1.0, 0.0, 1.0)
+	var surface: Dictionary[String, Variant] = {}
+	RoomAttach.street_surface(surface, bare, lane, straight, shoulders)
+	check(not surface.has("street_widths"), "Two kept strips leave an ordinary paved road untouched")
+	var worn := bare.merged({"worn_lane": true})
+	RoomAttach.street_surface(surface, worn, lane, straight, shoulders)
+	var widths: Vector4 = surface["street_widths"]
+	var strips: Vector4 = surface["kept_sides"]
+	check(widths == lane and strips == shoulders and TypedRead.flag(surface, "worn_lane"), "A worn road keeps its profile between two ordinary strips")
+	check(is_equal_approx(StreetDressing.flank_edge(worn, lane, straight, north_side, 0.0, Vector2.ONE), ordinary), "The narrow track leaves its kerb in place")
 	var housed := {"axis": "ew", "centre": 5.5, "fronts": {"north": "house"}}
 	check(not StreetDressing.keeps_width(housed, lane, 2, north, 1.0) and StreetDressing.keeps_width(housed, lane, 2, south, 1.0), "A flank with a house at the lane follows the lane, the other keeps the strip")
 	check(is_equal_approx(StreetDressing.flank_edge(bare, lane, straight, north_side, 0.0, Vector2.ONE), ordinary), "The kept kerb stands where the ordinary one does, mid room")

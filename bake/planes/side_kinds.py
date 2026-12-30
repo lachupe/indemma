@@ -63,7 +63,7 @@ HAND_COMMENT = [
     'side facts hold (FIX.798 call C).',
 ]
 WORLD = os.path.join(rr.ROOT, 'data', 'world')
-KINDS = bw.KIND_ORDER + ['reeds', 'shore', 'rapids', 'palisade']
+KINDS = bw.KIND_ORDER + ['reeds', 'shore', 'rapids', 'palisade', 'gully']
 CLASS = {'MOUNTAINS': 'mountain', 'HILLS': 'hills', 'WATER': 'water', 'RAPIDS': 'water', 'UNDERWATER': 'water',
          'SHALLOW': 'shallow', 'FOREST': 'forest', 'BRUSH': 'brush', 'FIELD': 'open', 'ROAD': 'open', 'CITY': 'town',
          'INDOORS': 'built', 'TUNNEL': 'under', 'CAVERN': 'under'}
@@ -602,15 +602,19 @@ def add_line(path, name, kind, sides, evidence, way=None, by_at_least=None):
         raise ValueError('a %s line states its way (--way %s): which side of it stands higher' % (kind, ' or '.join(side_hand.FACE_WAYS)))
     if not face and (way is not None or by_at_least is not None):
         raise ValueError('only a face line (%s) states a way or a height' % ', '.join(k for k, v in side_hand.HAND_KINDS.items() if v in side_hand.FACE_KINDS))
-    data = {'_comment': HAND_COMMENT, 'lines': {}}
-    if os.path.exists(path):
-        with open(path, encoding='utf-8') as f:
-            data = json.load(f)
     line = {'kind': kind, 'sides': list(sides), 'origin': 'hand', 'evidence': evidence}
     if face:
         line['way'] = way
         if by_at_least is not None:
             line['by_at_least'] = float(by_at_least)
+    write_line(path, name, line)
+
+
+def write_line(path, name, line):
+    data = {'_comment': HAND_COMMENT, 'lines': {}}
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            data = json.load(f)
     data.setdefault('lines', {})[name] = line
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
@@ -628,9 +632,6 @@ def remove_line(path, name):
 
 
 def drop_sides(path, sides, evidence):
-    """Take `sides` ("<map room id> <direction>") out of the hand lines at `path`, through add_line() and remove_line(): a line
-    left with no side goes, one that keeps others is written again with what left it in its evidence (tools/hand_move.py --drop,
-    FIX.791). The names of the lines changed."""
     with open(path, encoding='utf-8') as f:
         lines = json.load(f).get('lines', {})
     changed = []
@@ -641,9 +642,8 @@ def drop_sides(path, sides, evidence):
         changed.append(name)
         kept = [side for side in line['sides'] if side not in sides]
         if kept:
-            add_line(path, name, line['kind'], kept,
-                     '%s Dropped %s: %s' % (line.get('evidence', '').rstrip(), ', '.join(gone), evidence),
-                     line.get('way'), line.get('by_at_least'))
+            said = '%s Dropped %s: %s' % (line.get('evidence', '').rstrip(), ', '.join(gone), evidence)
+            write_line(path, name, {**line, 'sides': kept, 'evidence': said})
         else:
             remove_line(path, name)
     return changed

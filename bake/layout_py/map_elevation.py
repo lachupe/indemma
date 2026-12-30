@@ -206,6 +206,36 @@ def controls(view, layout, rid, found_ways=False):
     return kept_controls(result + ramps, raised)
 
 
+def street_stairs(view, layout, rid):
+    overlay = view.reads.overlay
+    ways = overlay.rooms().get(rid, {}).get("ways") if overlay is not None else None
+    if not ways or map_layout.frame_of(layout, rid) == map_layout.WORLD:
+        return []
+    ramps = []
+    for side, direction in enumerate(map_layout.HORIZONTAL):
+        if ways.get(direction) != "stairs":
+            continue
+        targets = map_layout.of_room(layout, rid, direction)
+        if len(targets) != 1:
+            continue
+        other = targets[0]
+        if map_layout.frame_of(layout, rid) != map_layout.frame_of(layout, other) or secret_side(view, rid, side, other):
+            continue
+        rect, far = map_layout.rect_of(layout, rid), map_layout.rect_of(layout, other)
+        if not rect_index.stair_across(layout, rid, other, side) or rect_index.rects_overlap(rect, far):
+            continue
+        gap = ground_choice.stand_height(layout, other) - ground_choice.stand_height(layout, rid)
+        if not rm.stair_gap(gap):
+            continue
+        axis = side % 2
+        span = rect_index.overlap_along(rect, far, side)
+        along = [SIZE * ((point - rect[1 - axis]) / rect[3 - axis] - 0.5) for point in span]
+        if not axis:
+            along = [-along[1], -along[0]]
+        ramps.extend(v32.r(value) for value in (side + rm.STRAIGHT_CODE + rm.RAMP_CODE, *along, gap, 0.0, 0.0))
+    return ramps
+
+
 def ramp_row(layout, rid, side, other, ends, heights):
     gap = room_floor(layout, other) - room_floor(layout, rid)
     return [v32.r(value) for value in (side + rm.STRAIGHT_CODE + rm.RAMP_CODE, ends[0], ends[1], gap, heights[0], heights[1])]

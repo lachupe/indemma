@@ -328,6 +328,7 @@ func _ready() -> void:
 	ui.host_add_node = add_child
 	contexts.commands.sink = session_controller.sink
 	contexts.commands._send_to_mume = session_controller.sink.send
+	contexts.commands.send_dialog_through(session_controller.sink.send_dialog)
 	contexts.commands._send_auto = session_controller.sink.send_auto
 	contexts.commands._press = session_controller.actions.press
 	contexts.commands.stop_reason = func() -> String: return str(session_controller.actions.last_notice.get("line", ""))
@@ -993,6 +994,7 @@ func setup_ui() -> void:
 			session_controller.run_line("exits"))
 	hud.info.row_pressed.connect(input_controller.row_pressed)
 	hud.add_overlay(thing_card)
+	hud.thing_card = thing_card
 	thing_card.bind(contexts, occupants, combat.targets, session_controller.friends, console.propose)
 	hud.add_overlay(own_card)
 	own_card.bind(contexts, thing_card, func(command: String) -> void: commands.run(command))
