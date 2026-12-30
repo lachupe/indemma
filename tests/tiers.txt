@@ -1019,3 +1019,4 @@ quiet_room_smoke fast
 cave_open_floor_smoke fast
 rock_door_clear_smoke map timeout=900
 start_storey_smoke map
+gem_ready_smoke map own
