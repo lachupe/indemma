@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "After a headless import in a fresh worktree the two mural import files are unchanged"}
+topic_plan: "self"
+fast_check: "one import on the rented machine"
+deep_check: "store check after the import"
 ---
 
 # FIX.2446 — Every Godot run rewrites the settings files of two mural pictures, and the store check then refuses the hand-over
