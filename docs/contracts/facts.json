@@ -12988,6 +12988,26 @@
    "state": "open"
   },
   {
+   "id": "render.palette_detail",
+   "sees": "how palette prop/roof/masonry/ashlar/rock surface detail patterns are supplied: baked offline into a lossless 256x256x9 CompressedTexture2DArray (assets/render/palette_detail.png, bound via project.godot shader_globals/palette_detail) rather than procedural detail_noise() in surface_detail(); foliage/tuft/cutout shaders define PALETTE_NO_DETAIL",
+   "stage": "tools",
+   "owner": "tools/palette_detail_atlas.py:build_atlas",
+   "record": "assets/render/palette_detail.png and palette_detail.png.import (documented in assets/render/README.md)",
+   "readers": [
+    "src/runtime/world/shaders/palette.gdshaderinc",
+    "src/runtime/ground/palette.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_palette_detail_atlas.py",
+    "tests/variance_smoke.gd"
+   ],
+   "drawn_check": "tests/variance_smoke.gd rock_albedo (9-layer 256px TextureLayered + shader_globals/palette_detail binding) and tests/test_palette_detail_atlas.py",
+   "ticket": "PERF.313",
+   "state": "settled"
+  },
+  {
    "id": "cave.outside_from_above",
    "sees": "what stands round a cave's rock: its way out's sky and ground, or, from the raised camera in a space all under rock, the dark, with the ground left out only where the cave shell draws the rock and so leaves it a lone square",
    "stage": "game light",
