@@ -89,6 +89,7 @@ INPUTS = {
     "data/house_kit/outer/forts.json": "planes",
     "data/house_kit/outer/homes.json": "planes",
     "data/house_kit/outer/hobbit.json": "planes",
+    "data/house_kit/outer/rock_homes.json": "planes",
     "data/house_kit/outer/ruins.json": "planes",
     "data/house_kit/roof_walks.json": "fine_field",
     "data/house_kit/street_widths.json": "planes",

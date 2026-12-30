@@ -93,7 +93,11 @@ POINT = 2.0
 AIR_KEEP = 0.5
 CLASS_WET_LARGEST = 12.0
 CLASS_WATER = 127
-OUTER_PLANS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "house_kit", "outer", "forts.json")
+PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUTER_PLANS = tuple(os.path.join(PROJECT, "data", "house_kit", *name.split("/")) for name in
+                    ("outer_crowns.json", "outer/forts.json", "outer/homes.json", "outer/hobbit.json", "outer/rock_homes.json", "outer/ruins.json"))
+DOOR_TURN = {"north": (1, 0), "south": (-1, 0), "east": (0, 1), "west": (0, -1)}
+ALONG_OF_PLAN_X = {"n": -1.0, "s": 1.0, "e": 1.0, "w": -1.0}
 WATER_UNDER = "water under the model"
 NO_SPOT = "no spot outside its doorway along the side"
 AT_ITS_SIDE = "stood at its side in its room's own frame, no land laid"
@@ -199,10 +203,42 @@ def smial_paths(path=None):
     return frozenset(str(m.get("path", "")) for m in models.values() if m.get("path") and "pool_only" not in m)
 
 
-def plan_boxes(path=OUTER_PLANS):
-    with open(path, encoding="utf-8") as handle:
-        spaces = json.load(handle)["spaces"]
-    return {space: (row["size"][0], row["size"][2]) for space, row in spaces.items() if row.get("door_foot")}
+def plan_span(plan):
+    if "low" in plan and "size" in plan:
+        (x, _, z), (w, _, d) = plan["low"], plan["size"]
+        return x, z, x + w, z + d
+    xs, zs = [], []
+    for part in plan["placements"]:
+        x, _, z = part["origin"]
+        w, _, d = part["size"]
+        turn = math.radians(part.get("yaw", 0.0))
+        c, t = abs(math.cos(turn)), abs(math.sin(turn))
+        hx, hz = (c * w + t * d) / 2.0, (t * w + c * d) / 2.0
+        xs += [x - hx, x + hx]
+        zs += [z - hz, z + hz]
+    return min(xs), min(zs), max(xs), max(zs)
+
+
+def plan_box(plan):
+    """(width, depth, lateral) of a house kit plan as the game stands it (HouseDoor.on_threshold(): full size, its door's foot on the side
+    line's middle, its door turned to the room): the width across, the depth past the door, and how far the middle of the width lies off the
+    door along the model's +X. Pure."""
+    cos, sin = DOOR_TURN[plan["door_side"]]
+    fx, _, fz = plan["door_foot"]
+    x0, z0, x1, z1 = plan_span(plan)
+    turned = [(cos * (x - fx) + sin * (z - fz), cos * (z - fz) - sin * (x - fx)) for x in (x0, x1) for z in (z0, z1)]
+    xs, zs = [t[0] for t in turned], [t[1] for t in turned]
+    return round(max(xs) - min(xs), 2), round(max(zs), 2), round((max(xs) + min(xs)) / 2.0, 2) + 0.0
+
+
+def plan_boxes(paths=OUTER_PLANS):
+    """{space: plan_box()} of every outer plan the game draws at a way in (HouseKitCrown.OUTER_FILES, those with a door)."""
+    out = {}
+    for path in paths:
+        with open(path, encoding="utf-8") as handle:
+            spaces = json.load(handle)["spaces"]
+        out.update({space: plan_box(row) for space, row in spaces.items() if row.get("door_foot")})
+    return out
 
 
 def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, culture_of=None, plans=None):
@@ -213,7 +249,8 @@ def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, cultur
     (the watermill at 9686 E by six), the side pass counting open land beside it closed (FEAT.271 plot). Written to the hand's width and depth,
     as entrance_fronts.fit_fronts() writes a piece's fit. A course gate's hut (no model), a hand that grows its model, a hobbit's house
     (smial_paths(): stood at its own size), a house kit plan (model_doors.SHELLS: the same) and a model with no geometry keep their box. A place built
-    outside as a house kit plan (`plans`, plan_boxes()) takes that plan's own box. Pure but for reading the files (`measure`: building_size.model_size)."""
+    outside as a house kit plan (`plans`, plan_boxes()) takes that plan's own box and its `plan` offset: the game stands it at full size on its
+    door, so lay() seats it there and nowhere else. Pure but for reading the files (`measure`: building_size.model_size)."""
     from bake.planes import entrance_fronts
     caps = hand_caps() if caps is None else caps
     measure = building_size.model_size if measure is None else measure
@@ -222,8 +259,8 @@ def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, cultur
     out = []
     for f in fronts:
         if f.get("space") in plans:
-            w, d = plans[f["space"]]
-            out.append(dict(f, hand=dict(f.get("hand") or {}, width=w, depth=d)))
+            w, d, lateral = plans[f["space"]]
+            out.append(dict(f, plan=lateral, hand=dict(f.get("hand") or {}, width=w, depth=d)))
             continue
         path, space = f.get("model_file"), f.get("space") or ""
         fitted = path and path not in smials and not path.startswith(model_doors.SHELLS) and not f.get("course") and caps.get(space, math.inf) is not None
@@ -455,7 +492,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     hd = h.astype(np.float64)
     width, depth = size_of(m)
     ground = approach(floor - rise, floor, out, (plate.get("part") or [ml.CELL, ml.CELL])[0 if m["side"] in "ew" else 1] / 2.0)
-    if width < ml.CELL:
+    plan = m.get("plan")
+    if plan is None and width < ml.CELL:
         width = min(width, max(run * 2.0, LEAST))
 
     def grounded(new, row, laid):
@@ -468,7 +506,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     hand = m.get("hand") or {}
     if hand:
         row["hand"] = dict(hand)
-    at0 = along_of(m, run, width)
+    at0 = along_of(m, run, width) if plan is None else ALONG_OF_PLAN_X[m["side"]] * plan
+    shares = SHRINK if plan is None else SHRINK[:1]
 
     def over(trial):
         """What another house the front's box `trial` (a row's width, depth, along, gap or inside, back) lies over, or None (a rock door has no box)."""
@@ -496,7 +535,9 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     if m.get("course"):
         row["course"] = True
     spots = (at0,) if m.get("course") else slides_of(at0, run)
-    tries = [(g, k, at) for g in gaps for at in spots for k in range(len(SHRINK))]
+    if plan is not None:
+        gaps, spots = GAPS[:1], (at0,)
+    tries = [(g, k, at) for g in gaps for at in spots for k in range(len(shares))]
     for gap, k, at in tries:
         if rock_door:
             if not rock_at(hd, out, along, floor, at, width):
@@ -505,7 +546,7 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
             face = round(face_of(hd, out, along, at, width, depth, floor), 2)
             up_most, down_most = rim_of(m.get("set_into"), face)
         size, said = seat(hd, out - gap, along, floor, held | (seen if seen is not None else False), width, depth,
-                          at=at, shares=SHRINK[k:k + 1], pad=(2.0 * SIDE_PAD, BACK_PAD), free=house_doors)
+                          at=at, shares=shares[k:k + 1], pad=(2.0 * SIDE_PAD, BACK_PAD), free=house_doors)
         if size is None:
             why = why if why and said == "no footprint" else said
             continue
@@ -549,7 +590,7 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         row.update(fill_most=round(float(max(moved.max(), 0.0)), 2) + 0.0, cut_most=round(float(max(-moved.min(), 0.0)), 2) + 0.0)
         return grounded(new, row, laid)
     outside = why or "no footprint"
-    if not rock_door and not m.get("course"):
+    if not rock_door and not m.get("course") and plan is None:
         got = rim_seat(hd, out, along, floor, held, width, depth, run, slides_of(at0, run), core, wet, over)
         if got[0] is not None:
             new, laid, w, d, at, back = got
@@ -571,11 +612,11 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
             row["along"] = round(at0, 2)
         return None, row, None
     if not rock_door and not m.get("course"):
-        w, d = width * SHRINK[-1], depth * SHRINK[-1]
+        w, d = width * shares[-1], depth * shares[-1]
         row.update(width=round(w, 2), depth=round(d, 2), moved="%s: %s" % (NO_SPOT, outside), outside=outside, unlaid=outside)
         if at0:
             row["along"] = round(at0, 2)
-        back = before_face(hd, out, along, floor, w, d, at0, core, over)
+        back = None if plan is not None else before_face(hd, out, along, floor, w, d, at0, core, over)
         if back is not None:
             row.update(inside=True, back=back, moved="%s: %s; inside before the face beyond the line" % (NO_SPOT, outside))
         if ground_of(hd, wet, out, along, floor, row):

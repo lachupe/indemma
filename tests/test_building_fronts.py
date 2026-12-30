@@ -8,6 +8,7 @@ away far the footprint shrinks, or the front is `unlaid` with the reason (nothin
 """
 import json
 import os
+import re
 import sys
 import types
 import unittest
@@ -708,10 +709,10 @@ class ModelFit(unittest.TestCase):
     def test_a_place_built_as_a_plan_is_levelled_under_that_plans_own_box(self):
         fronts = [{"key": "a", "room": "1", "piece": "house", "space": "space:plan", "hand": {"width": 10.0, "depth": 4.0, "along": 1.0}},
                   {"key": "b", "room": "2", "piece": "tower", "space": "space:other", "hand": {"width": 10.0, "depth": 8.0}}]
-        out = bf.fit_models(fronts, caps={}, smials=(), plans={"space:plan": (7.0, 7.5)})
+        out = bf.fit_models(fronts, caps={}, smials=(), plans={"space:plan": (7.0, 7.5, 0.0)})
         self.assertEqual([front_rules.size_of(front) for front in out], [(7.0, 7.5), (10.0, 8.0)])
         self.assertEqual(out[0]["hand"]["along"], 1.0)
-        self.assertTrue(all(min(box) > 0.0 for box in bf.plan_boxes().values()))
+        self.assertTrue(all(min(box[:2]) > 0.0 for box in bf.plan_boxes().values()))
 
     def test_the_hand_models_file_reaches_the_front(self):
         e = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
@@ -1142,3 +1143,42 @@ class Outside(unittest.TestCase):
         with self.assertRaises(ValueError):
             front_rules.fronts_of(edges)
         self.assertNotIn("inside", front_rules.HAND_KEYS)
+
+
+class Plans(unittest.TestCase):
+    """A front whose outside is a house kit plan: the game stands the plan full size on its door, so the bake seats it there or not at all."""
+
+    def front(self, land_at=None):
+        m = {"key": "100:e|2:x", "room": "100", "side": "e", "piece": "hut", "space": "space:x", "hand": {"along": 4.0}}
+        m = bf.fit_models([m], caps={}, smials=frozenset(), plans={"space:x": (9.0, 6.0, 1.0)})[0]
+        win = bf.window(PLATE, m, BOX)
+        j0, j1, i0, i1 = win
+        ex, ny = _whole()
+        land = np.full(SHAPE, 15.0, np.float32) if land_at is None else land_at(ex, ny).astype(np.float32)
+        core = ex[j0:j1, i0:i1] < -100.0
+        return bf.lay(m, PLATE, land[j0:j1, i0:i1], win, BOX, np.zeros(core.shape, bool), m["key"], None, None, core)[1]
+
+    def test_it_is_seated_at_its_door_at_full_size(self):
+        row = self.front()
+        self.assertEqual((row["width"], row["depth"], row["along"]), (9.0, 6.0, 1.0))
+        self.assertNotIn("slid", row)
+
+    def test_it_is_never_shrunk_slid_or_stood_inside(self):
+        row = self.front(lambda ex, ny: np.where(ex > ex.mean(), -40.0, 15.0))
+        self.assertIn("unlaid", row)
+        self.assertEqual((row["width"], row["depth"]), (9.0, 6.0))
+        self.assertNotIn("inside", row)
+
+    def test_the_box_is_measured_from_the_door(self):
+        plan = {"door_side": "west", "door_foot": [-2.0, 0.0, 1.0], "low": [-2.0, 0.0, -3.0], "size": [5.0, 3.0, 6.0]}
+        self.assertEqual(bf.plan_box(plan), (6.0, 5.0, 1.0))
+
+    def test_every_plan_file_the_game_draws_is_read(self):
+        with open(os.path.join(ROOT, "src", "runtime", "houses", "house_kit_crown.gd"), encoding="utf-8") as handle:
+            source = handle.read()
+        files = re.search(r"const OUTER_FILES[^=]*= \[(.*?)\]", source, re.S).group(1)
+        drawn = set(re.findall(r'res://data/house_kit/([\w/]+\.json)', files))
+        drawn.add(re.search(r'const OUTER_PATH[^=]*= "res://data/house_kit/([\w/]+\.json)"', source).group(1))
+        read = {os.path.relpath(p, os.path.join(ROOT, "data", "house_kit")).replace(os.sep, "/") for p in bf.OUTER_PLANS}
+        self.assertTrue(drawn)
+        self.assertEqual(drawn, read)
