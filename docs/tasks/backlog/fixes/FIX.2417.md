@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "No look from a cave under a raised hall's floor ends on nothing"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead"
 deep_check: "every shell storey before and after, in memory"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/cave-shell-bake-1231"
+worktree: "mume3d-bf-2143"
+stage_note: "W4 works the step under a raised hall floor"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-bake-1231", "started": "2026-12-30T23:25:29Z"}
 ---
 
 # FIX.2417 — A cave a storey below a built hall of its own storey shows nothing under the hall's floor (Moria 41094 beside 41091)
