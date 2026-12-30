@@ -553,14 +553,15 @@ func run() -> void:
 			old_lids += 1
 			if not wears_courses(roof, roof.elven_look):
 				unlike.append(key)
-		var over := HouseKitRoofs.over(roof)
-		for at: int in over.size():
-			var room := roof.rooms[roof.cells.find(roof.covered_cells[at])]
-			drawn[room] = true
-			var share := TypedRead.dict(TypedRead.dict(plans, room), "joined")
-			var crown := TypedRead.dict(over[at], "crown")
-			if share.keys().any(func(field: String) -> bool: return crown[field] != share[field]):
-				parted.append(room)
+		for target: Dictionary in HouseKitRoofs.over(roof):
+			var crown := TypedRead.dict(target, "crown")
+			for room: String in roof.rooms:
+				if TypedRead.arr(HouseKitRoofs.known_plan(roof.map_catalogue, room), "placements") != TypedRead.arr(crown, "placements"):
+					continue
+				drawn[room] = true
+				var share := TypedRead.dict(TypedRead.dict(plans, room), "joined")
+				if share.keys().any(func(field: String) -> bool: return crown[field] != share[field]):
+					parted.append(room)
 		roof.queue_free()
 	print("elven buildings: %d; not elven: %d" % [elven_buildings, wrong.size()])
 	for line: String in wrong:

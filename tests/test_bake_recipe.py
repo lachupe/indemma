@@ -270,7 +270,9 @@ class StubRelease(unittest.TestCase):
             "bake/tools/__init__.py": "",
             "bake/room_tiles/__init__.py": "",
             "bake/floor_pictures/__init__.py": "",
-            "bake/bake_store_driver.py": "",
+            "bake/bake_store_driver.py": "import os, sys\nwork = next((word[7:] for word in sys.argv if word.startswith('--work=')), '')\n"
+                                         "if sys.argv[1] == 'begin':\n    os.makedirs(work + '/.store', exist_ok=True)\n"
+                                         "    open(work + '/.store/begin.json', 'w').write('{}')\n",
             "bake/layout_py/found_fresh.py": "",
             "bake/stub.py": STUB,
             "bake/recipe.py": STUB_RECIPE,
@@ -507,6 +509,58 @@ class ReleaseResume(StubRelease):
         self.assertEqual(self.kept(), [folder])
         self.assertEqual(self.failed(folder)["tag"], "3")
         self.assertEqual(self.traced(), ["3l", "3"])
+
+    def refuse_before_the_first_step(self):
+        with open(os.path.join(self.project, "bake/layout_py/found_fresh.py"), "w") as handle:
+            handle.write("raise SystemExit('found_fresh: made from other inputs')\n")
+
+    def test_a_bake_refused_before_its_first_step_is_not_kept_and_the_record_still_names_the_run_before(self):
+        folder, record = self.fail_at_3l()
+        self.refuse_before_the_first_step()
+        done = self.release("--kept-record=" + record)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.traced(), [])
+        self.assertEqual((self.kept(), self.scratch_left()), ([folder], []), done.stderr)
+        with open(record) as handle:
+            self.assertEqual(handle.read().strip(), folder)
+        self.assertIn("holds nothing and is not kept", done.stderr)
+
+    def test_a_resume_refused_before_its_first_step_leaves_the_failed_run_as_it_was(self):
+        folder, record = self.fail_at_3l()
+        before = self.failed(folder)
+        started = len(self.looked())
+        self.refuse_before_the_first_step()
+        done = self.release("--resume=" + folder, "--kept-record=" + record)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual((self.kept(), self.failed(folder)), ([folder], before))
+        self.assertEqual(self.looked()[started:], ["stop"], "a look-ahead has no failed step to start behind")
+        self.assertIn("--resume=" + folder, done.stderr)
+        self.assertNotIn("the failed run is kept in", done.stderr)
+
+    def test_a_finished_run_whose_restart_is_refused_stays_the_kept_good_run(self):
+        folder, record = self.fail_at_3l()
+        self.assertEqual(self.release("--resume=" + folder, "--kept-record=" + record).returncode, 0)
+        good = Path(record).read_text()
+        self.refuse_before_the_first_step()
+        done = self.release("--resume=" + good.strip(), "--from=8", "--kept-record=" + record)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertTrue(os.path.isdir(good.strip()), done.stderr)
+        self.assertEqual((self.kept(), Path(record).read_text()), ([], good))
+        self.assertNotIn("the failed run is kept in", done.stderr)
+
+    def test_a_bake_that_cannot_make_its_work_folder_ends_there_and_removes_nothing(self):
+        folder, record = self.fail_at_3l()
+        self.refuse_before_the_first_step()
+        stubs = os.path.join(self.tmp, "stubs")
+        os.makedirs(stubs)
+        with open(os.path.join(stubs, "mktemp"), "w") as handle:
+            handle.write('#!/usr/bin/env bash\n[[ "$*" != *release-bake.* ]] || exit 1\nexec /usr/bin/mktemp "$@"\n')
+        os.chmod(os.path.join(stubs, "mktemp"), 0o755)
+        with mock.patch.dict(os.environ, {"PATH": stubs + os.pathsep + os.environ["PATH"]}):
+            done = self.release("--kept-record=" + record)
+        self.assertTrue(os.path.isfile(os.path.join(self.project, "bake/release.sh")), done.stderr)
+        self.assertEqual((done.returncode, self.kept()), (5, [folder]), done.stdout + done.stderr)
+        self.assertIn("cannot make a work folder", done.stderr)
 
     def test_a_changed_early_file_runs_that_step_again(self):
         folder, _ = self.fail_at_3l()

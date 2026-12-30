@@ -6,7 +6,7 @@
 		"kinds: above (rooms [X, Y]: X at least by_at_least over Y, default 2.0; with storey true X is a whole storey over Y, which is the storey reason (c) of SPEC section 4), level (rooms [X, Y]: the floors within 0.05), share (two or more rooms on one level).",
 		"Required in each: id (HS.n, reserved with tools/hand_ids.py new HS), kind, rooms (MMapper room ids), reason, author, made (a date). A statement missing reason, author or made is listed held false, why 'no reason'; an unknown room id, why 'no such room'. Optional: by_at_least, storey, request (the map-edit request).",
 		"Example, left out of the list: {\"id\": \"HS.1\", \"kind\": \"above\", \"rooms\": [\"8254\", \"8253\"], \"by_at_least\": 5.0, \"storey\": false, \"reason\": \"the ledge looks down on the camp\", \"author\": \"the user\", \"made\": \"2026-10-20\", \"request\": \"MAPEDIT.60\"}",
-		"kind `at` (rooms [X], height H, units): the floor is stated, not relative. The bake sets it after the story's solve and before the grid is stamped, so a peak stands where the hand says (the exits' steps are then checked: heights.json `unmet`, `hand_floors`). Use it for a floor the user named in units.",
+		"kind `at` (rooms [X], height H, units): the floor is stated, not relative. The bake sets it after the story's solve and before the grid is stamped, so a peak stands where the hand says (the exits' steps are then checked: heights.json `unmet`, `hand_floors`). Use it for a floor the user named in units. Optional ground [space ids]: the footprint of each space named is laid at the room's floor (a town drawn beside its gate).",
 		"kind `top` (rooms [X], by_at_least B): X stands over every room round it (rects touching) by B at least, raised after the story's solve and never lowered (bake/hand.py top_floors()). Use it where the ask is the local top, a peak or a hilltop, not a number (FIX.798 step 5).",
 		"kind `set_in` (rooms [X...], sides [north|east|south|west...], by_at_least B): the rooms are set into the land, which rises round them on those sides by at least B as a face (a hillside cut back round them). The bake makes each room across a named side `above` X by B (heights.json `statements`, ids <id>/<room><side letter>/<across>) and a hand cliff up B on each named side (tools/side_facts.py set_in_facts()), which also lays the land where no room is across. A hand exception to a rule, such as a miniature's flat terrace (surface_bake.miniature_terraces()); required as for the others, by_at_least too."
 	],
@@ -6474,6 +6474,17 @@
 			"reason": "MAPEDIT.1582 (the user, 2026-12-28: \"the waterline at the Great Causeway is very straight\"): The Great Causeway 12139 (\"Sixty feet above the mud flats of the Forglanduin the great old dwarven road marches on columns of stone\") stands 4.7 over the river (0.36), so that the water stands under its arches over a floor just below it and the 5.0 of HS.161-164 stays over the rooms under it. Undo: drop this statement and bake again.",
 			"author": "mapedit-1582 session (2026-12-28)",
 			"made": "2026-12-28"
+		},
+		{
+			"id": "HS.1113",
+			"kind": "at",
+			"rooms": ["1122"],
+			"height": 5.2266,
+			"ground": ["space:the-grey-havens"],
+			"request": "MAPEDIT.1782",
+			"reason": "MAPEDIT.1782 (the user, 2026-12-30, at the Bridge before the Grey Havens 14772747: \"grey havens is still in some hole, it has to be higher, it has to be on par with this bridge. both rooms\"): the Harlond East Gate 1122 and the town drawn in the cell west of it stand on the level of the deck of 257 (5.2266); both lay at 0.1, because a bridge end never moves a built room. Undo: drop this statement and bake again.",
+			"author": "mapedit-1782 session (2026-12-30)",
+			"made": "2026-12-30"
 		}
 	]
 }
