@@ -106,7 +106,8 @@ class FixtureStep(StepStore, unittest.TestCase):
         self.assertFalse(self.run_step())
         self.write("b.py", "def other():\n    return 22\n")
         self.assertFalse(self.run_step(), "B was imported, its function never ran: its pieces read back")
-        self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key * 3\n" % self.name)
+        self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
+        importlib.reload(self.a)
         self.assertTrue(self.run_step(), "A ran: its pieces are redone")
         self.assertFalse(self.run_step())
 

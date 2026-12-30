@@ -1,0 +1,8 @@
+{
+ "name": "storey-down-1230",
+ "who": "the House kit session, 2026-12-30",
+ "rooms": [
+  {"room": "map:3146", "frame": "space:maggot-s-farm", "at": [181, -96, -1],
+   "evidence": "FIX.2386: one storey down, at a measured free cell. Undo: drop this line"}
+ ]
+}

@@ -501,6 +501,24 @@ class UnderRock(unittest.TestCase):
 
 
 
+class Spurs(unittest.TestCase):
+    """A natural wall's spurs stand at the joins four units either side of its middle, never past the side's own ends."""
+
+    def spurs(self, length):
+        found = []
+        for i in range(40):
+            g = SimpleNamespace(key="rest:west/%d#0" % i, L=length, xy=lambda u, v: (u, v), uv=lambda x, y: (x, y))
+            with mock.patch.object(sk, "piece", side_effect=lambda P, g, mesh, role, u, *more: u):
+                found += sk.seams(None, g, ground_of(lambda x, y: x * 0.0), {0: None, 1: None}, None, {"a": "orc_rock"})
+        return found
+
+    def test_a_side_too_short_to_reach_a_join_has_none(self):
+        self.assertEqual(self.spurs(3.0), [])
+
+    def test_a_whole_side_keeps_both_joins(self):
+        self.assertEqual(set(self.spurs(12.0)), {2.0, 10.0})
+
+
 class RockBehind(unittest.TestCase):
     """FIX.816 (the user, 2026-12-03: "hewn-35 seems to have double walls"): under the rock a wall with nobody across is its room's one block;
     its outer face lays no module, since nothing but rock looks at it. Under the sky the outer face stays (the land looks at it)."""
@@ -802,6 +820,46 @@ class RailSeat(unittest.TestCase):
                 for rail in rails:
                     self.assertAlmostEqual(rail.h, sk.CRESTS[crest][1])
                     self.assertAlmostEqual(rail.z, floor - sk.PARAPET_SINK)
+
+
+class LowWallSeat(unittest.TestCase):
+    FLOOR = 1.2
+
+    def laid(self, drop, under=(), slab=None):
+        from bake.side_pieces import side_frames as sf
+
+        side = sp.Geo("upper:south|", (0.0, 0.0), (CELL, 0.0), (0, -1), -0.5, 0.5, {})
+        rooms = {"upper": {"rect": [0.5, 0.5, 1.5, 1.5], "floor": self.FLOOR}, "lower": {"rect": [0.5, -0.5, 1.5, 0.5], "floor": self.FLOOR - drop}}
+        ground, _ = sf.side_grounds(rooms, under=under)
+        faces = {"a": dict({"crest": sk.ELVEN_LOW}, **({} if slab is None else {"slab": slab}))}
+        walls = sk.parapet(sp, side, faces, 0, 0.0, 1.0, ground.of(side.key))
+        self.assertTrue(walls)
+        sk.seat({side.key: walls}, ground)
+        return sorted(walls, key=lambda p: p.x)
+
+    def assert_kept(self, wall):
+        self.assertAlmostEqual(wall.h, sk.CRESTS[sk.ELVEN_LOW][1])
+        self.assertAlmostEqual(wall.z, self.FLOOR - sk.PARAPET_SINK)
+
+    def test_a_gallery_over_a_lower_room_carries_its_low_wall(self):
+        for wall in self.laid(4.6, [(0.5, 0.5, 1.5, 1.5, self.FLOOR - 4.6, self.FLOOR - 0.4)]):
+            self.assert_kept(wall)
+
+    def test_a_low_wall_on_open_land_still_reaches_down_the_slope(self):
+        for under in ([], [(4.5, 4.5, 5.5, 5.5, -9.0, -5.0)], [(0.5, 0.5, 1.5, 1.5, self.FLOOR, self.FLOOR + 4.0)], [(0.5, -0.5, 1.5, 0.5, -9.0, -5.0)]):
+            for wall in self.laid(4.6, under):
+                self.assertLess(wall.z, self.FLOOR - 1.0, under)
+                self.assertAlmostEqual(wall.z + wall.h, self.FLOOR - sk.PARAPET_SINK + sk.CRESTS[sk.ELVEN_LOW][1])
+
+    def test_only_the_stretch_over_the_lower_room_is_carried(self):
+        walls = self.laid(4.6, [(0.5, 0.5, 0.74, 1.5, self.FLOOR - 4.6, self.FLOOR - 0.4)])
+        self.assert_kept(walls[0])
+        self.assertLess(walls[-1].z, self.FLOOR - 1.0)
+
+    def test_a_low_wall_on_level_ground_is_as_it_was(self):
+        for under in ([], [(0.5, 0.5, 1.5, 1.5, -5.0, -1.0)]):
+            for wall in self.laid(0.0, under):
+                self.assert_kept(wall)
 
 
 class Drops(unittest.TestCase):

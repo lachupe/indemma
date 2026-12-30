@@ -27,7 +27,8 @@ CENTRED_WINDOW = re.compile(r"\bpopup_centered\w*\(")
 ## Developer windows, not in-game ones: the file pickers and the props report (FEAT.256).
 CENTRED_WINDOW_ALLOWED = re.compile(r"_picker\.popup_centered_ratio\(|props_report\.popup_centered\(")
 
-WINDOW_CALL = re.compile(r"WindowPlace\.popup\(|add_popup\(|(?<!\bTreeDeck)(?<!\bSubjectVerbs)\.mount\(")
+## people_page and journal_page are pages laid into the People and Journal windows, not windows of their own.
+WINDOW_CALL = re.compile(r"WindowPlace\.popup\(|add_popup\(|(?<!\bTreeDeck)(?<!\bSubjectVerbs)(?<!\bpeople_page)(?<!\bjournal_page)\.mount\(")
 ## Every file that stands a window up, with how many calls it makes (FIX.2088). A new call makes the test fail until
 ## tests/window_escape_smoke.gd opens that window (Escape, head drag, place kept) or lists it in LEFT_OUT with a reason.
 WINDOW_CALLS = {

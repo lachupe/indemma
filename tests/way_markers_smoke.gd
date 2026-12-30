@@ -104,9 +104,8 @@ func run() -> void:
 	check_eq(arrows(secret, "down"), 0, "and no arrow")
 	var descent: Node3D = secret.find_child("Descent", true, false) as Node3D
 	check(descent == null or not descent.is_visible_in_tree(), "and no piece of the way")
-	DiscoveryPolicy.of(map).learn(SECRET[0], "down")
-	await process_frame
-	await process_frame
+	app.discovery.learn_discovery_secret(SECRET[0], "down", "searched")
+	secret = await go(SECRET[0])
 	check(secret.get_node_or_null("Hatch_down/DoorLeaf") != null, "found, its lid lies there at once")
 	one_arrow_each(secret, "found")
 	lid_lies(secret, "found")
