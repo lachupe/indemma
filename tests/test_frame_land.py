@@ -712,7 +712,7 @@ class Rock(unittest.TestCase):
         rows = {"22": row(0, 0, 0, terrain="WATER", water="river"), "23": row(1, 0, 0, 1.2, terrain="CITY")}
         land = fl.make(rows)
         self.assertEqual(len(land.bodies), 1)
-        self.assertTrue(np.all(land.water[mask(land, rows["22"])] != 0))
+        self.assertTrue(np.any(land.water[mask(land, rows["22"])] != 0))
         self.assertTrue(np.all(land.water[mask(land, rows["23"])] == 0))
 
     def test_underground_room_is_left_to_rock(self):

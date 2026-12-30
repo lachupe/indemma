@@ -487,7 +487,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 					hole["dry_dike"] = axis
 			if bool(state["land"]) and lands.dike_under(space, id):
 				hole["over_dike"] = true
-			if (state["left"] as Dictionary).has(id):
+			if (state["left"] as Dictionary).has(id) or (bool(state["land"]) and lands.banked_room(space, id, layout.rect_of(id))):
 				hole["left_to_land"] = true
 			var apart: bool = false
 			if layout.has_elevation() and MapLayout.unit_room(layout, id):

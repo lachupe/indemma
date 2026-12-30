@@ -290,6 +290,16 @@ func bed_at(frame: StringName, middle: Vector2) -> float:
 	var index := index_of(frame, middle + Vector2(0.5, 0.5))
 	return height_at_index(frame, index) if index >= 0 else NAN
 
+func spot_at(frame: StringName, middle: Vector2) -> Dictionary:
+	var index := index_of(frame, middle + Vector2(0.5, 0.5))
+	if index < 0:
+		return {}
+	var body := body_at(frame, middle)
+	return {"wet": not body.is_empty(), "y": height_at_index(frame, index) if body.is_empty() else float(body["level"])}
+
+func banked_room(frame: StringName, id: String, rect: Rect2) -> bool:
+	return has_frame(frame) and sheet_of(frame, id, rect) and body_at(frame, rect.get_center()).has("course")
+
 func body_at(frame: StringName, middle: Vector2) -> Dictionary:
 	var index: int = index_of(frame, middle + Vector2(0.5, 0.5))
 	if index < 0:

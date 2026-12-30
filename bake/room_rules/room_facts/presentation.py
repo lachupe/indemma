@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from bake.shared import keyed_table, vocab
+from bake.shared import crossing_words, keyed_table, vocab
 from bake.shared import words as shared_words
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.room_rules import model_doors
@@ -166,7 +166,10 @@ def over_lava(w, rid):
 def over_water(w, rid):
     if water_terrain(w, rid) in WATERY:
         return True
-    return any(water_terrain(w, n) in WATERY for side in range(4) for n in w.layout.beside(rid, side))
+    if any(water_terrain(w, n) in WATERY for side in range(4) for n in w.layout.beside(rid, side)):
+        return True
+    said = words.room_words(w.catalogue, rid)
+    return is_bridge(w, rid) and crossing_words.on_a_bridge(said["name"]) and crossing_words.crosses_water(said["description"])
 
 
 def water_kind(w, rid):

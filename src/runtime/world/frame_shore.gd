@@ -41,6 +41,25 @@ static func contour(corners: PackedFloat32Array, heights: PackedFloat32Array, ki
 			corners[k + j] = level
 	return offsets
 
+static func falls(waters: PackedByteArray, kinds: PackedByteArray, wide: int, deep: int, levels: Dictionary) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if levels.size() < 2:
+		return found
+	for k: int in range(wide * deep):
+		var here := waters[k]
+		if not levels.has(here) or kinds[k] == FrameLandFile.ROCK:
+			continue
+		for step: int in [1, wide]:
+			var next := k + step
+			if next >= wide * deep or (step == 1 and (k + 1) % wide == 0):
+				continue
+			var beside := waters[next]
+			if not levels.has(beside) or kinds[next] == FrameLandFile.ROCK or is_equal_approx(levels[here], levels[beside]):
+				continue
+			found.append({"cell": Vector2i(k % wide, floori(float(k) / wide)), "down": step != 1,
+				"body": here if levels[here] > levels[beside] else beside, "from": levels[here], "to": levels[beside]})
+	return found
+
 static func bank(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, points: Array[Vector3],
 		shades: Array[Color], center: Vector3, shade: Color) -> void:
 	for i: int in 4:

@@ -11103,16 +11103,18 @@
   },
   {
    "id": "frame.water_body",
-   "sees": "which rooms of an instance's frame are one body of water and its kind and level: every room of water under the open sky and the underground ones the water runs through (a water gate's arch), never cut by a lid or dammed by the street over it; a room under the water is the body's bed, not its footing; a body the world's water enters at two ends runs (a river); a river or lake has banks over it and runs on past the rooms in a wandering course to the land's edge (the instance study's R1-R5, FIX.908)",
+   "sees": "which rooms of an instance's frame are one body of water and its kind and level: every room of water under the open sky and the underground ones the water runs through (a water gate's arch), never cut by a lid or dammed by the street over it; a room under the water is the body's bed, not its footing; a body the world's water enters at two ends runs (a river); a river that comes in from the open world has banks over it and runs on past the rooms in a wandering course to the land's edge (the instance study's R1-R5, FIX.908); a river whose rooms all lie inside the frame is no square: a winding course 5 to 8 m wide with banks and a bed, half a metre under the floor beside it and lower room by room downstream, or a rounded basin where the words tell of a pool, lake, bog or swamp, one body a room under one `course`; a bridge whose sides across its way touch such water, or whose words say it crosses water, has it under its deck whatever the deck's height, and a room of water in a bridge's shadow is that course's bed (frame_course.py, MAPEDIT.1818, 1819, 1823)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/frame_land.py:water_members",
    "record": "data/world/frame_land.bin#frames.bodies",
    "readers": [
     "bake/side_pieces/frame_land.py:bodies_of",
     "bake/side_pieces/frame_land.py:make",
+    "bake/side_pieces/frame_course.py:lay",
     "bake/side_pieces/side_frames.py:flat_ground",
     "src/shared/map/frame_land_file.gd:body_at",
-    "src/runtime/world/frame_land.gd"
+    "src/runtime/world/frame_land.gd",
+    "src/runtime/rooms/ground_field.gd:sheet_ground"
    ],
    "mirrors": [],
    "forbid": [
@@ -11128,7 +11130,8 @@
     }
    ],
    "guards": [
-    "tests/test_frame_land.py"
+    "tests/test_frame_land.py",
+    "tests/test_frame_course.py"
    ],
    "drawn_check": "bake/verification/checks.py verify_frame_water() (in every bake: every frame of frame_land.bin keeps the five rule checks, frame_land.water_faults())",
    "ticket": "FIX.908",

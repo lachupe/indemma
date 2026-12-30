@@ -266,6 +266,17 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, begun, retaining, levels.get(retaining, lo))
 			i = run
+	for drop: Dictionary in Shore.falls(waters, kinds, wide, deep, levels):
+		var cell: Vector2i = drop["cell"]
+		var body_id: int = drop["body"]
+		var from_y: float = drop["from"]
+		var to_y: float = drop["to"]
+		var near := Vector2(window_x(e, per, origin, cell.x), window_z(e, per, origin, cell.y))
+		var past := Vector2(window_x(e, per, origin, cell.x + 1), window_z(e, per, origin, cell.y + 1))
+		if bool(drop["down"]):
+			sheet_patch(sheets, body_id, Vector3(near.x, from_y, past.y), Vector3(past.x, from_y, past.y), Vector3(past.x, to_y, past.y), Vector3(near.x, to_y, past.y))
+		else:
+			sheet_patch(sheets, body_id, Vector3(past.x, from_y, near.y), Vector3(past.x, to_y, near.y), Vector3(past.x, to_y, past.y), Vector3(past.x, from_y, past.y))
 	add_far(e, per, origin, border_profile(heights, kinds, waters, corners, beside, far, e, per, origin, blocked, floors), ground, bed, [verts, norms, cols],
 		sheets, shown, cut + lift, lift, voids)
 	var water: Dictionary = {}

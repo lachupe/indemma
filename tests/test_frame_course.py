@@ -1,0 +1,152 @@
+# tier: fast
+# guards: bake/side_pieces/frame_course.py, bake/shared/crossing_words.py
+import os
+import sys
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from bake.shared import crossing_words  # noqa: E402
+from bake.side_pieces import frame_land as fl  # noqa: E402
+
+CELL = 16.0
+
+
+def row(x, y, storey=0, floor=0.0, terrain="FIELD", water="", opens=""):
+    return [x - 0.5, y - 0.5, 1.0, 1.0, storey, floor, 1.0, "----", "open", terrain, water, opens]
+
+
+def stream(x, y, storey=0, opens=""):
+    return row(x, y, storey, terrain="WATER", water="river", opens=opens)
+
+
+def axes(land):
+    high, wide = land.height.shape
+    return land.west + (np.arange(wide) + 0.5) / fl.PER - 0.5, land.north + 0.5 - (np.arange(high) + 0.5) / fl.PER
+
+
+def mask(land, r, inset=0.0):
+    px, py = axes(land)
+    held = np.zeros(land.height.shape, bool)
+    held[np.ix_((py >= r[1] + inset) & (py <= r[1] + r[3] - inset), (px >= r[0] + inset) & (px <= r[0] + r[2] - inset))] = True
+    return held
+
+
+def middle(land, r):
+    return mask(land, r, 0.5 - 1.0 / fl.PER)
+
+
+def level(land, rid):
+    return next(body["level"] for body in land.bodies if rid in body["rooms"])
+
+
+def garden(name="A Small Stream", **more):
+    rows = {"1": stream(0, 2), "2": stream(0, 1), "3": row(0, 0, terrain="CITY"), "4": stream(0, -1)}
+    rows.update({str(10 + n): row(x, y) for n, (x, y) in enumerate((x, y) for x in (-1, 1) for y in (-1, 0, 1, 2))})
+    facts = {rid: {"name": name, "text": ""} for rid in ("1", "2", "4")}
+    facts["3"] = {"name": "A White Bridge", "text": "", "bridge": True}
+    facts.update(more)
+    return rows, facts
+
+
+class Course(unittest.TestCase):
+    def setUp(self):
+        self.rows, self.facts = garden()
+        self.land = fl.make(self.rows, self.facts)
+
+    def test_a_stream_is_narrower_than_its_room_and_runs_through_its_middle(self):
+        for rid in ("1", "2", "4"):
+            here = mask(self.land, self.rows[rid])
+            wide = (self.land.water[here] > 0).mean() * CELL
+            self.assertTrue(4.0 < wide < 10.0, (rid, wide))
+            self.assertTrue(np.all(self.land.water[middle(self.land, self.rows[rid])] > 0), rid)
+
+    def test_the_water_lies_under_the_floor_beside_it_and_falls_downstream(self):
+        heights = [level(self.land, rid) for rid in ("1", "2", "4")]
+        self.assertLessEqual(heights[0], -0.4)
+        self.assertTrue((heights[0] >= heights[1] >= heights[2] and heights[0] > heights[2]) or (heights[0] <= heights[1] <= heights[2] and heights[0] < heights[2]))
+
+    def test_a_bed_lies_under_all_water_and_no_bank_stands_over_the_rooms(self):
+        wet = self.land.water > 0
+        levels = np.zeros(self.land.height.shape)
+        for body in self.land.bodies:
+            levels[self.land.water == body["id"]] = body["level"]
+        self.assertTrue(np.all(self.land.height[wet] < levels[wet]))
+        for rid in ("1", "2", "4"):
+            self.assertLessEqual(float(self.land.height[mask(self.land, self.rows[rid])].max()), 0.02)
+
+    def test_a_flush_bridge_across_the_stream_has_it_under_its_deck(self):
+        here = mask(self.land, self.rows["3"])
+        self.assertTrue(np.all(self.land.water[middle(self.land, self.rows["3"])] > 0))
+        self.assertLess(float((self.land.water[here] > 0).mean()), 0.8)
+        self.assertEqual(len({body["course"] for body in self.land.bodies}), 1)
+
+    def test_the_rooms_beside_keep_their_floor(self):
+        for rid in map(str, range(10, 18)):
+            here = mask(self.land, self.rows[rid])
+            self.assertTrue(np.all(self.land.water[here] == 0), rid)
+            self.assertTrue(np.allclose(self.land.height[here], 0.0, atol=0.05), rid)
+
+    def test_the_bakes_own_check_finds_no_fault(self):
+        self.assertFalse({key: found for key, found in fl.water_faults(self.land, self.rows).items() if found})
+
+
+class Kinds(unittest.TestCase):
+    def test_a_pool_is_one_level_round_water_with_a_dry_rim(self):
+        rows, facts = {"1": stream(0, 0), "2": row(1, 0), "3": row(-1, 0)}, {"1": {"name": "A Still Pool", "text": "A dark pool."}}
+        land = fl.make(rows, facts)
+        here = mask(land, rows["1"])
+        corners = here & ~mask(land, [-0.5, -0.4, 1.0, 0.8]) & ~mask(land, [-0.4, -0.5, 0.8, 1.0])
+        self.assertTrue(np.all(land.water[middle(land, rows["1"])] > 0))
+        self.assertFalse(np.any(land.water[corners] > 0))
+        self.assertNotIn("current", next(body for body in land.bodies if "1" in body["rooms"]))
+
+    def test_a_bridge_whose_words_cross_a_stream_has_one(self):
+        for text, wet in (("The bridge crosses a small stream.", True), ("The bridge spans a deep chasm.", False)):
+            rows = {"1": row(-1, 0), "2": row(0, 0, terrain="CITY"), "3": row(1, 0), "4": row(0, 0, -1), "5": row(3, 3, -1)}
+            del rows["4"]
+            facts = {"2": {"name": "A Wooden Bridge", "text": text, "bridge": True}}
+            land = fl.make(rows, facts)
+            self.assertEqual(bool(np.all(land.water[middle(land, rows["2"])] > 0)), wet, text)
+
+    def test_a_water_room_in_a_bridges_shadow_is_the_courses_bed(self):
+        rows, facts = garden()
+        rows["5"] = stream(0, 0, -1)
+        facts["5"] = {"name": "In the Shadow of a Bridge", "text": "The stream trickles."}
+        land = fl.make(rows, facts)
+        self.assertFalse(any("5" in body["rooms"] for body in land.bodies))
+        self.assertTrue(np.all(land.water[middle(land, rows["3"])] > 0))
+        self.assertGreater(float(land.height[mask(land, rows["3"])].min()), -3.0)
+
+    def test_waters_side_by_side_without_a_way_between_them_do_not_run_together(self):
+        rows = {"1": stream(0, 1), "2": stream(1, 1), "3": stream(1, 0), "4": stream(0, 0), "5": row(3, 0)}
+        facts = {rid: {"name": "A Small River", "text": ""} for rid in "1234"}
+        seam = [-0.4, 0.4, 0.8, 0.2]
+        open_, parted = fl.make(rows, facts), fl.make(rows, facts, parted=(("1", "4"),))
+        self.assertTrue(np.any(open_.water[mask(open_, seam)] > 0))
+        self.assertFalse(np.any(parted.water[mask(parted, seam)] > 0))
+
+    def test_only_closed_sides_without_an_exit_part_two_waters(self):
+        rooms = {"1": stream(0, 0), "2": stream(1, 0), "3": row(2, 0)}
+        edges = [{"a": "2", "b": "1", "kind": "closed", "kind_by": "no exit"}, {"a": "2", "b": "3", "kind": "closed", "kind_by": "no exit"}]
+        self.assertEqual(fl.parted_waters({"frames": {"f": {"rooms": rooms}}, "edges": edges}), {"f": (("1", "2"),)})
+
+
+class Words(unittest.TestCase):
+    def test_a_name_says_whether_one_stands_on_the_bridge(self):
+        for name in ("A Graceful Bridge", "The Great Causeway", "Bridge over the Brook"):
+            self.assertTrue(crossing_words.on_a_bridge(name), name)
+        for name in ("Under the Bridge", "Path near a Bridge", "The Bridge Inn", "In the Shadow of a Bridge", "A Meadow"):
+            self.assertFalse(crossing_words.on_a_bridge(name), name)
+
+    def test_only_water_right_below_is_crossed(self):
+        for text in ("The bridge crosses the river.", "Water rushes below the planks.", "It hangs across the fast flowing water."):
+            self.assertTrue(crossing_words.crosses_water(text), text)
+        for text in ("The bridge spans a deep ravine with a stream.", "It crosses a gully where water collects in rainstorms.", "A dry river bed lies below.", "Birds sing."):
+            self.assertFalse(crossing_words.crosses_water(text), text)
+
+
+if __name__ == "__main__":
+    unittest.main()
