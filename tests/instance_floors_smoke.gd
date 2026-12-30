@@ -184,7 +184,7 @@ func check_land_under_drawn_floors(world: BakedMapLoad.Loaded) -> void:
 	print("instance_floors_smoke: %d claimed cells cut from a frame's land; %d rooms and claimed cells lose their ground %s; %d claimed cells stand under land %s" % [
 		claims, lost.size(), lost.slice(0, 12), buried.size(), buried.slice(0, 12)])
 	check(claims > 0, "Some frame with a land has a space's claimed cells cut from it")
-	check(lost.is_empty(), "A room or claimed cell on the land keeps it within a step of its floor, unless something lower stands there: %s" % [lost.slice(0, 12)])
+	check(lost.is_empty(), "A room or claimed cell on the land loses no more than a step of the land under its floor, unless something lower stands there: %s" % [lost.slice(0, 12)])
 	check(buried.is_empty(), "The land under a claimed cell is cut to the height its space stands at: %s" % [buried.slice(0, 12)])
 
 func check_ground_kept(world: BakedMapLoad.Loaded, state: Dictionary, floors: Array, lost: Array[String], buried: Array[String]) -> int:
@@ -240,9 +240,9 @@ func check_ground_kept(world: BakedMapLoad.Loaded, state: Dictionary, floors: Ar
 			var k: int = column.y * size.x + column.x
 			over = maxf(over, kept[k] - floor)
 			if baked[k] >= floor - GROUND_STEP and lowest[k] >= floor - 0.01:
-				fall = maxf(fall, floor - kept[k])
+				fall = maxf(fall, minf(baked[k], floor) - kept[k])
 		if fall > GROUND_STEP:
-			lost.append("%s storey %d %s (land %.2f under its floor)" % [frame, shown, thing["name"], fall])
+			lost.append("%s storey %d %s (%.2f of its land gone)" % [frame, shown, thing["name"], fall])
 		if over > 0.01 and bool(thing["claimed"]):
 			buried.append("%s storey %d %s (land %.2f over its floor)" % [frame, shown, thing["name"], over])
 	return claims
