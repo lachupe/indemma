@@ -89,3 +89,7 @@ Blockers / unverified: see the proof levels under Cause
 ## Note 2026-12-23
 
 Reverted out of bake2 (8693debfff): its only effect was legend houses for 17260/103023, drawn by the old drawer. Returns with FIX.1545 (house kit draws legend homes).
+
+## House kit check 2026-12-30
+
+Stays open. FIX.1545 is done, but 101329 north is still only a door in tonight's world.
