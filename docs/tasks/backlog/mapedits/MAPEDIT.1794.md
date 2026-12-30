@@ -10,6 +10,7 @@ request_id: "cff683555967c23a0b7c2104c96f9c0a"
 requested_at: "2026-12-30T00:18:36Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1794 — could not click on the corpse until i looked in the room. The yellow marker is also not really requi
