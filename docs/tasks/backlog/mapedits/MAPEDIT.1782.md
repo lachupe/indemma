@@ -116,7 +116,8 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The outside rooms of the Grey Havens city model and its gate stand level with the deck of bridge 257 ("it has to be on par with this bridge. both rooms").
+- Their exits stay walkable and no water is lifted.
 
 ## Processing and acceptance
 

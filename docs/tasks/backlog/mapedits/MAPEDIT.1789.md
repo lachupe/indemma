@@ -117,7 +117,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The up exit named path of room 108250 reads as a path going up the scarp, not a door panel on level ground.
 
 ## Processing and acceptance
 

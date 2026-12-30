@@ -113,7 +113,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Well Passage (1670) has no pale pier blocks standing into the lane.
 
 ## Processing and acceptance
 
