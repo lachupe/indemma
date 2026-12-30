@@ -189,3 +189,7 @@ Next merge of main (Performance, 5a17bd545181): FIX.1498 (30c69bac44) lands firs
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing, from the review of FIX.1497): reach_preload_smoke only prints its door check now (63 of 90 on the last run); it must become a held check again with PERF.206.
+
+## Note 2026-12-30
+
+Standing work, branch perf/206-standing-leaves-1230 @ 59ba215ad2 handed over (off main 0fc22a6308; NOT the old perf/206-forest-standing). Every door, gate, hatch, exit mark and window with rooms of its own was judged again in every frame, those of rooms kept from earlier stops too. Now all are judged when the room, the place stood in or the roofs' state changes, otherwise only those that asked. side_draw.follow in the settled last 20 s, headless on the rented machine, whole map known, one run a side over the same four stops: 8778 0.43 to 0.03 ms, 6321 0.80 to 0.03, 117078 1.01 to 0.05, 1607 1.65 to 0.10. 21,000 walked frames compared with a full judging: no difference (on the code before the last commit, which adds one more asking). Review: land, twice (<storage>/topics/perf-triage-1230/review-leaves.md). Next lead for the settling after arrival, by reading only: GroundField.shaped_version() builds the whole SurfaceIndex again after every room made, and RoomOccupants.settle_heights() asks it every frame; the crowd scope is 3 ms a frame at 6321 for the first minute with nobody in the room. To be measured apart first.
