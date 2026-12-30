@@ -7,6 +7,7 @@ import collections
 
 import numpy as np
 
+from bake.shared import ctx
 from bake.shared.grid import FINE
 from bake.surface.corridor_rows import corridor_rows
 from bake.surface.surface_plates import rim_of
@@ -41,7 +42,20 @@ def rock_channels(C, h):
     return np.stack([share, drop], axis=-1)
 
 
-def surface_documents(C, mode, rivers_report):
+def _rim_chunk(places):
+    plates = ctx.fork_context().plates
+    return [rim_of(plates[k]) for k in places]
+
+
+def plate_rims(C, workers):
+    """{plate id: rim_of()} of every plate surface_documents() writes a rim of. C: the fork context, its plates final."""
+    beds = getattr(C, "beds", {})
+    places = [k for k, p in enumerate(C.plates) if p["kind"] != "bridge" and p["id"] not in beds]
+    return {C.plates[k]["id"]: rim for k, rim in zip(places, ctx.pmap(_rim_chunk, places, workers))}
+
+
+def surface_documents(C, mode, rivers_report, rims):
+    """(surface.json's document, the corridors' rows). `rims`: plate_rims(), kept with the solved surface."""
     plates = {}
     beds = getattr(C, "beds", {})
     for p in C.plates:
@@ -50,7 +64,7 @@ def surface_documents(C, mode, rivers_report):
         if p["kind"] == "bridge":
             plates[p["id"]] = {"kind": "bridge", "f": round(p["f"], 3), "c": [round(p["cx"], 3), round(p["cy"], 3)], "along": p["along"]}
             continue
-        plates[p["id"]] = {"f": round(p["f"], 3), "c": [round(p["cx"], 3), round(p["cy"], 3)], "class": p["cls"], "rim": rim_of(p),
+        plates[p["id"]] = {"f": round(p["f"], 3), "c": [round(p["cx"], 3), round(p["cy"], 3)], "class": p["cls"], "rim": rims[p["id"]],
                            "tilt": [round(p["tilt"][0], 4), round(p["tilt"][1], 4)], "part": [round(p["w"], 1), round(p["h"], 1)]}
         if p["kind"] in ("built", "floor"):
             plates[p["id"]]["kind"] = p["kind"]

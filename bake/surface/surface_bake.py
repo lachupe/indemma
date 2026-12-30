@@ -80,7 +80,7 @@ from bake.surface.surface_borders import (BORDER_BED, BORDER_CLEAR, BORDER_CODES
                                   WET_NAMES, _border_chunk, _border_corridors, border_class, border_kind, border_relief,
                                   border_side, on_cells, EDGE_FIELDS, edge_keys, edge_records)
 from bake.surface.paint_classes import paint_classes_layer  # noqa: E402
-from bake.surface.surface_outputs import rock_channels, surface_documents  # noqa: E402,F401
+from bake.surface.surface_outputs import plate_rims, rock_channels, surface_documents  # noqa: E402,F401
 from bake.surface.owned_cells import owned_cells  # noqa: E402
 
 
@@ -695,6 +695,10 @@ def solved_surface(inputs, mode, workers, say, tiles, cache, keep=None):
         pieces.done(say)
     timing["crags, unblade"] = round(time.time() - t, 1)
     laps.lap("crags, unblade")
+    t = time.time()
+    rims = plate_rims(C, workers)
+    timing["rims"] = round(time.time() - t, 1)
+    laps.lap("rims")
     timing["tiles_cached"] = sum(1 for s_ in stats if s_.get("cached"))
     timing["tile_seconds_sum"] = round(sum(s["seconds"] for s in stats), 1)
     if mode == "release":
@@ -702,7 +706,7 @@ def solved_surface(inputs, mode, workers, say, tiles, cache, keep=None):
         timing["cg_residual_max"] = max((s.get("residual", 0.0) for s in stats), default=0.0)
     for name in ("timing", "cpu", "solved_water"):
         vars(C).pop(name, None)
-    return ({"h": h, "cutbits": cutbits, "tiles": [s["tile"] for s in stats], "borders": borders, "rivers_report": rivers_report,
+    return ({"h": h, "cutbits": cutbits, "tiles": [s["tile"] for s in stats], "borders": borders, "rivers_report": rivers_report, "rims": rims,
              "water": {"runs": water["runs"], "document": water["document"], "label": water.get("label")}}, timing, laps.cpu)
 
 
@@ -745,7 +749,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     laps.lap("paint")
     timing["total"] = round(time.time() - t0, 1)
     timing["tiles"] = len(solved_tiles)
-    doc, corridors = surface_documents(C, mode, state["rivers_report"])
+    doc, corridors = surface_documents(C, mode, state["rivers_report"], state["rims"])
     doc["lips"] = getattr(C, "lips", [])
     doc["borders"] = {"what": "FEAT.67: what borders each room side (n e s w), by the land: R ridge, S step, B bank, G gully, V stream bed; else X an exit (the gap), "
                               "W water, T a town, F a feature (a deathtrap, a bridge, a portal, a place of a space), P a place sharing its cell, N no room for it, - none",
@@ -780,7 +784,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
             "; conjugate gradient %.1f iterations a tile, residual at most %g" % (timing["cg_iterations_mean"], timing["cg_residual_max"])
             if mode == "release" else ""))
     shown = ("read_back",) if read_back else ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
-                                              "crags, unblade")
+                                              "crags, unblade", "rims")
     say(durations_line("surface (%s; %s)" % (mode, "read back" if read_back else "%d of %d tiles solved" % (len(solved_tiles) - timing["tiles_cached"], len(C.active))), {
         k: timing.get(k) for k in shown + ("outputs", "paint")}, timing["total"], laps.cpu, None))
     return {"fine": fine, "cuts": cutbits, "rock": rock, "owned": owned, "paint": paint, "document": doc, "corridors": corridors, "timing": timing,
