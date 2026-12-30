@@ -1129,7 +1129,7 @@ func first_open_turns() -> void:
 	from = link.packages.size()
 	reader.ask("examine eldinor", Callable(), AutoCommands.SOURCE_COLLECTOR)
 	inventory.open()
-	for step: int in 3:
+	for step: int in 4:
 		turn(reader, collector, clock)
 	check(quiet_texts(from) == ["examine eldinor", "equipment", "inventory", inventory.room_query()],
 		"a stale Ground follows in the same run of turns, each read once: %s" % [quiet_texts(from)])
