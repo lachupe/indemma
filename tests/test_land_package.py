@@ -250,14 +250,15 @@ class LandPackage(unittest.TestCase):
 
     def test_a_held_probe_and_rehearsal_reach_the_preflight_and_are_recorded_with_their_reason(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
-        for flag in ("--sides-probe=warn", "--rehearsal=warn"):
+        for flag in ("--sides-probe=warn", "--checks-probe=warn", "--rehearsal=warn"):
             done, calls = self.run_package("pkg", "--alone", flag, "feat/a")
             self.assertEqual((done.returncode, calls), (5, []), "%s without a reason" % flag)
-        done, _calls = self.run_package("pkg", "--alone", "--sides-probe=warn:new rooms", "--rehearsal=warn:a false red", "feat/a")
+        done, _calls = self.run_package("pkg", "--alone", "--sides-probe=warn:new rooms", "--checks-probe=warn:the land edit", "--rehearsal=warn:a false red", "feat/a")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertLess({"--sides-probe=warn", "--rehearsal=warn"}, set((self.tmp / "preflight-args").read_text().splitlines()))
+        self.assertLess({"--sides-probe=warn", "--checks-probe=warn", "--rehearsal=warn"}, set((self.tmp / "preflight-args").read_text().splitlines()))
         steps = (self.storage / "packages/pkg/steps.log").read_text()
         self.assertIn("(--sides-probe=warn): new rooms", steps)
+        self.assertIn("(--checks-probe=warn): the land edit", steps)
         self.assertIn("(--rehearsal=warn): a false red", steps)
 
     def test_a_resume_starts_at_the_failed_phase_when_the_merge_brings_nothing(self):
@@ -308,6 +309,16 @@ class LandPackage(unittest.TestCase):
             self.assertIn(f"--since={passed_at}", self.args("preflight"), "while parts are owed, the last whole pass is what counts")
             self.assertIn(f"--bake-first={passed_at}", self.args("land"))
             self.assertIn(f"--owed-preflight={owed}", self.args("land"))
+
+    def test_the_checks_override_reaches_the_owed_run_before_the_landing_and_is_recorded(self):
+        self.package_with_a_kept_bake()
+        (self.pkg / "preflight-owed.txt").write_text("checks\n")
+        self.branch("fix/one", **{"tools/one.py": "x = 1\n"})
+        done, calls = self.run_package("--resume", "pkg", "--checks-probe=warn:the land edit", "fix/one")
+        self.assertIn("land", calls, done.stdout + done.stderr)
+        self.assertIn("--checks-probe=warn", self.args("land"))
+        self.assertIn("the owed bake checks' red is held as a warning by the coordinator (--checks-probe=warn): the land edit",
+                      (self.pkg / "steps.log").read_text())
 
     def test_a_fix_after_a_finished_bake_asks_what_it_changed_and_owes_the_rest(self):
         passed_at = self.package_with_a_kept_bake()

@@ -11,6 +11,8 @@ before tools/land.sh and its bake, so a red that needs no bake costs a minute, n
     python3 tools/preflight.py map-lineage [--map=PATH]   refuse a map of another lineage before a bake
     python3 tools/preflight.py sides [--map=PATH] [--world=DIR] [--scratch=DIR]   the side rules with this tree's code on the shipped world
                                                        (exit 0 hold, 1 red, 2 not run)
+    python3 tools/preflight.py checks [--map=PATH] [--world=DIR] [--scratch=DIR]   the bake's checks with this tree's code on the shipped world
+                                                       (exit 0 hold, 1 red, 2 not run, 3 layout changed)
     python3 tools/preflight.py sides-save [DIR]          keep DIR's bake-only files for the probe (release.sh, after its verify)
 
 THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rule):
@@ -35,6 +37,7 @@ MAP-BOUND FILES (made from one map; a new map needs each made again, COORDINATOR
 """
 import argparse
 import ast
+import contextlib
 import glob
 import gzip
 import json
@@ -327,22 +330,78 @@ def renew_kits(world, table=None):
     return len(differ), renewed
 
 
-def sides_probe(map_path, world, scratch):
-    """Prints the probe's lines; 0 when the side rules hold, 1 when one fails (or the stage stops), NOT_RUN when it could not run (a line
-    `sides: NOT RUN: why`)."""
-    began = time.time()
+def probe_copy(part, rules, world, scratch):
+    """(the probe's copy of `world` under `scratch`, the check-only outputs it lacks, 0), or NOT_RUN or LAYOUT for the 0 after the line
+    `PART: NOT RUN: why` or `PART: LAYOUT CHANGED: ...`: the kept world cannot be asked."""
     copy = os.path.join(scratch, "world")
     left = kept_world(world, copy)
     from bake import needs
     from bake.shared import manifest
     needed = sorted(set(left) - manifest.CHECK_ONLY)
     if needed:
-        print("sides: NOT RUN: the world lacks %s (%s does not hold the recorded bytes)" % (", ".join(needed), sides_store()))
-        return NOT_RUN
+        print("%s: NOT RUN: the world lacks %s (%s does not hold the recorded bytes)" % (part, ", ".join(needed), sides_store()))
+        return copy, left, NOT_RUN
     changes = layout_changes(copy, needs.record(world) or {})
     if changes:
-        print("sides: LAYOUT CHANGED: the kept world predates %s; the side rules run in the bake, on the world it lays out" % "; ".join(changes))
+        print("%s: LAYOUT CHANGED: the kept world predates %s; %s run in the bake, on the world it lays out" % (part, "; ".join(changes), rules))
+        return copy, left, LAYOUT
+    return copy, left, 0
+
+
+def checks_probe(map_path, world, scratch):
+    """Prints the probe's lines; 0 when the bake's checks hold on the shipped world, 1 when one fails (or the verify stops), NOT_RUN and
+    LAYOUT as probe_copy(). The verify's own output goes to SCRATCH/check-report.txt; its piece store is SCRATCH's, never the checkout's."""
+    began = time.time()
+    copy, left, code = probe_copy("checks", "the bake checks", world, scratch)
+    if code:
+        return code
+    from bake import needs
+    from bake.shared import paths as store_paths
+    from bake.verification import shipped_checks
+    record = needs.record(world) or {}
+    named = world_named(copy, record)
+    report = os.path.join(scratch, "check-report.txt")
+    held_environment = dict(os.environ)
+    os.environ.update({store_paths.STORE_ENV: os.path.join(scratch, "store.sqlite"), "MUME_MAP": map_path})
+    try:
+        renew_kits(copy)
+        with open(report, "w", encoding="utf-8") as handle, contextlib.redirect_stdout(handle):
+            held, red, unjudged = shipped_checks.judge(copy, left, shipped_checks.moved_inputs(record, map_path))
+    except Exception:   # noqa: BLE001  (the bake's verify would stop on it too: a red, with its traceback)
+        import traceback
+        print("checks: FAILED: the verify stopped with this code on %s:" % named)
+        for line in traceback.format_exc().splitlines()[-8:]:
+            print("checks:   " + line)
+        return 1
+    finally:
+        os.environ.clear()
+        os.environ.update(held_environment)
+    reasons = {}
+    for name, why in unjudged.items():
+        reasons.setdefault(why, []).append(name)
+    for why, names in reasons.items():
+        print("checks: note: not judged: %s: %s" % (", ".join(names), why))
+    if red:
+        print("checks: FAILED: %s with this code on %s (the bake's verify would stop; %s)" % (", ".join(red), named, report))
+        for name, lines in red.items():
+            for line in lines:
+                print("checks:   %s: %s" % (name, line[:240]))
+        return 1
+    if not held:
+        print("checks: LAYOUT CHANGED: no check can be judged on the kept world; the bake checks run in the bake")
         return LAYOUT
+    print("checks: %d checks hold with this code on %s, %d not judged (%.0f s)" % (len(held), named, len(unjudged), time.time() - began))
+    return 0
+
+
+def sides_probe(map_path, world, scratch):
+    """Prints the probe's lines; 0 when the side rules hold, 1 when one fails (or the stage stops), NOT_RUN when it could not run (a line
+    `sides: NOT RUN: why`)."""
+    began = time.time()
+    copy, left, code = probe_copy("sides", "the side rules", world, scratch)
+    if code:
+        return code
+    from bake import needs
     if left:
         print("sides: note: %d check-only outputs not in the world nor the keep (the side stage reads none): %s" % (len(left), ", ".join(left)))
     named = world_named(copy, needs.record(world) or {})
@@ -426,6 +485,10 @@ def main(argv=None):
     sides.add_argument("--map", default="")
     sides.add_argument("--world", default=os.path.join(ROOT, "data", "world"))
     sides.add_argument("--scratch", default="")
+    judged = sub.add_parser("checks")
+    judged.add_argument("--map", default="")
+    judged.add_argument("--world", default=os.path.join(ROOT, "data", "world"))
+    judged.add_argument("--scratch", default="")
     saving = sub.add_parser("sides-save")
     saving.add_argument("world", nargs="?", default=os.path.join(ROOT, "data", "world"))
     args = parser.parse_args(argv)
@@ -452,14 +515,14 @@ def main(argv=None):
         from bake.shared import keys
         keys.require_map_lineage(map_path)
         return 0
-    if args.command == "sides":
+    if args.command in ("sides", "checks"):
         if not os.path.isfile(os.path.join(args.world, "side_pieces.bin")):
-            print("sides: NOT RUN: %s holds no baked world (no side_pieces.bin): run tools/sync_checkout.sh" % args.world)
+            print("%s: NOT RUN: %s holds no baked world (no side_pieces.bin): run tools/sync_checkout.sh" % (args.command, args.world))
             return NOT_RUN
-        scratch = args.scratch or tempfile.mkdtemp(prefix="indemma-sides-probe-")
+        scratch = args.scratch or tempfile.mkdtemp(prefix="indemma-%s-probe-" % args.command)
         os.makedirs(scratch, exist_ok=True)
         try:
-            return sides_probe(map_path, args.world, scratch)
+            return {"sides": sides_probe, "checks": checks_probe}[args.command](map_path, args.world, scratch)
         finally:
             shutil.rmtree(os.path.join(scratch, "world"), ignore_errors=True)
     problems = map_bound(map_path)

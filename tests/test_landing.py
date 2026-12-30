@@ -1251,6 +1251,12 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         self.assertTrue(self.owed.exists())
         self.assertFalse(moved)
 
+    def test_the_checks_override_reaches_the_owed_checks(self):
+        done, _ = self.bake_first("--dry-run", "--checks-probe=warn", STUB_OWED_RED="")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 0, said)
+        self.assertRegex(said, r"stub preflight --owed=.* --checks-probe=warn")
+
     def test_a_red_owed_check_pushes_nothing(self):
         done, moved = self.bake_first(STUB_OWED_RED="1")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)

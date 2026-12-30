@@ -221,6 +221,130 @@ class MapBound(unittest.TestCase):
         self.assertIn(preflight.COVERED[0][1], {rel for rel, _ in preflight.map_bound(MAP, self.root, self.tier)})
 
 
+class ShippedChecks(unittest.TestCase):
+    """preflight.py checks on a made-up world: made-up checks run as verify_fine() runs this tree's, one stage at a time."""
+
+    def setUp(self):
+        from bake.shared import manifest
+        from bake.verification import checks
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        self.world = os.path.join(self.root, "world")
+        os.makedirs(self.world)
+        self.input = os.path.join(self.root, "land_hand.json")
+        self.put(self.input, "{}")
+        self.heights = os.path.join(self.world, "heights.json")
+        self.put(self.heights, json.dumps({"tallest": 5}))
+        self.outputs = {name: {"sha256": "x"} for name in manifest.OUTPUTS if name != "manifest.json" and name not in manifest.CHECK_ONLY}
+        self.made_up = {}
+        self.moved = {}
+        self.absent = []
+        for target, value in (("kept_world", self.kept), ("layout_changes", lambda *a: []), ("world_named", lambda *a: "the release K1"),
+                              ("renew_kits", lambda *a: (0, 0))):
+            patch = mock.patch.object(preflight, target, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        from bake.verification import shipped_checks
+        for owner, target, value in ((checks, "verify_fine", self.verify), (shipped_checks, "moved_inputs", lambda *a: self.moved)):
+            patch = mock.patch.object(owner, target, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def put(self, path, text):
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def kept(self, world, out, store=None):
+        shutil.copytree(world, out)
+        return list(self.absent)
+
+    def verify(self, folder, pieces=None):
+        pieces.folder, records = folder, []
+        if pieces.stage == "land":
+            for name, check in self.made_up.items():
+                pieces.run(name, lambda check=check: records.append(check(folder)), records)
+        return records
+
+    def under(self, limit, *also):
+        def check(folder):
+            for path in also:
+                with open(path, encoding="utf-8") as handle:
+                    handle.read()
+            with open(os.path.join(folder, "heights.json"), encoding="utf-8") as handle:
+                tallest = json.load(handle)["tallest"]
+            return {"check": None, "ok": tallest <= limit, "count": None, "line": "tallest %d, at most %d" % (tallest, limit)}
+        return check
+
+    def probe(self):
+        with mock.patch("builtins.print") as said:
+            code = preflight.checks_probe("map", self.world, os.path.join(self.root, "scratch"))
+        shutil.rmtree(os.path.join(self.root, "scratch", "world"), ignore_errors=True)
+        return code, "\n".join(str(c.args[0]) for c in said.call_args_list)
+
+    def test_a_tightened_check_the_shipped_world_breaks_fails_by_name(self):
+        self.made_up = {"roofs": self.under(9), "towers": self.under(4)}
+        code, said = self.probe()
+        self.assertEqual(code, 1, said)
+        self.assertIn("checks: FAILED: towers with this code on the release K1", said)
+        self.assertIn("checks:   towers: tallest 5, at most 4", said)
+        self.made_up = {"roofs": self.under(9)}
+        code, said = self.probe()
+        self.assertEqual(code, 0, said)
+        self.assertIn("checks: 1 checks hold", said)
+
+    def test_the_checks_never_use_the_checkouts_piece_store(self):
+        from bake.shared import paths as store_paths
+        seen = []
+        self.made_up = {"store": lambda folder: seen.append(store_paths.bake_store()) or {"ok": True, "line": ""}}
+        before = store_paths.bake_store()
+        self.probe()
+        self.assertEqual((seen, store_paths.bake_store()), ([os.path.join(self.root, "scratch", "store.sqlite")], before))
+
+    def test_a_world_that_lacks_an_output_this_code_writes_is_a_layout_change_and_no_check_runs(self):
+        from bake.shared import manifest
+        new = next(n for n in sorted(manifest.OUTPUTS) if n != "manifest.json" and n not in manifest.CHECK_ONLY)
+        self.made_up = {"towers": self.under(4)}
+        with mock.patch.object(preflight, "layout_changes", return_value=["%s (this code's bake writes it)" % new]):
+            code, said = self.probe()
+        self.assertEqual(code, preflight.LAYOUT, said)
+        self.assertIn("checks: LAYOUT CHANGED: the kept world predates %s" % new, said)
+        self.assertNotIn("towers", said)
+
+    def test_what_the_shipped_world_cannot_answer_is_left_out_by_name(self):
+        def asks_a_new_field(folder):
+            with open(os.path.join(folder, "heights.json"), encoding="utf-8") as handle:
+                return json.load(handle)["spires"]
+
+        self.absent = ["rock.bin"]
+        self.moved = {self.input: "data/overlays/land_hand.json"}
+        self.made_up = {"rock": lambda folder: open(os.path.join(folder, "rock.bin"), "rb"), "spires": asks_a_new_field,
+                        "statements": self.under(4, self.input), "roofs": self.under(9, self.input),
+                        "far_levels": self.under(0)}
+        code, said = self.probe()
+        self.assertEqual(code, 0, said)
+        self.assertIn("not judged: rock: the world lacks rock.bin", said)
+        self.assertIn("not judged: spires: the world's files hold no 'spires'", said)
+        self.assertIn("not judged: statements: data/overlays/land_hand.json changed since the world's bake", said)
+        self.assertIn("not judged: far_levels: judged against the bake's piece store", said)
+        self.assertIn("checks: 1 checks hold", said)
+
+    def test_a_check_that_breaks_of_itself_is_red(self):
+        self.made_up = {"broken": lambda folder: 1 / 0}
+        code, said = self.probe()
+        self.assertEqual(code, 1, said)
+        self.assertIn("checks: FAILED: broken", said)
+
+    def test_the_moved_inputs_are_the_trees_but_never_the_checks_own_limits(self):
+        from bake import needs
+        from bake.verification import shipped_checks
+        mock.patch.stopall()
+        record = {"inputs": {"data/overlays/land_hand.json": "old", "data/count_bands.json": "old", "data/model_doors.json": "same", "arg:map": "old"}}
+        now = {"inputs": {"data/overlays/land_hand.json": "new", "data/count_bands.json": "new", "data/model_doors.json": "same", "arg:map": "new"}}
+        with mock.patch.object(needs, "now", return_value=now):
+            moved = shipped_checks.moved_inputs(record, "/m/map", "/p")
+        self.assertEqual(moved, {"/p/data/overlays/land_hand.json": "data/overlays/land_hand.json", "/m/map": "the map"})
+
+
 class Concerned(unittest.TestCase):
     MODULES: ClassVar = {"test_imports.py": "from tools import census\n", "test_names.py": "RUN = 'tools/census.py'\n", "test_dotted.py": "RUN = ['-m', 'tools.census']\n",
                "test_data.py": "PATH = 'data/roofs.json'\n", "test_other.py": "import json\nCENSUSES = 'my_census.py'\n"}
@@ -249,7 +373,9 @@ class Owed(unittest.TestCase):
     PART = "import sys\nopen('calls', 'a').write('%s\\n')\nsys.exit('%s' in open('red').read().split())\n"
     TIER = ("import sys\nif sys.argv[1] == 'modules': print('test_a.py\\ntest_b.py' if '--bake' in sys.argv else 'test_a.py')\n"
             "elif sys.argv[1] == 'concerned': print('\\n'.join(n for n in ('test_a.py', 'test_b.py') if 'tests/' + n in sys.argv))\n"
-            "else:\n    open('calls', 'a').write(sys.argv[1] + '\\n')\n    sys.exit(sys.argv[1] in open('red').read().split())\n")
+            "else:\n    open('calls', 'a').write(sys.argv[1] + '\\n')\n    red = open('red').read().split()\n"
+            "    if sys.argv[1] == 'checks' and 'layout' in red: print('checks: LAYOUT CHANGED: the kept world predates x'); sys.exit(3)\n"
+            "    if sys.argv[1] in red: print('checks: FAILED: deck_ends with this code on the release K1')\n    sys.exit(sys.argv[1] in red)\n")
     RUNNER = ('#!/usr/bin/env bash\nout="$1"; shift; mkdir -p "$out"; code=0\n'
               'for m in "$@"; do echo "$m" >> calls; if grep -qx "$m" red; then echo "$m" >> "$out/failed.txt"; code=1; fi; done\n'
               'echo "py_tests.sh: $# modules"; exit "$code"\n')
@@ -302,7 +428,7 @@ class Owed(unittest.TestCase):
                 left = handle.read().splitlines()
         return done.returncode, calls, left, done.stdout + done.stderr
 
-    ALL: ClassVar = ["map-bound", "python test_a.py", "python test_b.py", "rehearsal", "spec one.json", "spec two.json"]
+    ALL: ClassVar = ["checks", "map-bound", "python test_a.py", "python test_b.py", "rehearsal", "spec one.json", "spec two.json"]
     FIX = ("--owe=owed", "one.json", "two.json")
 
     def fix(self):
@@ -328,17 +454,50 @@ class Owed(unittest.TestCase):
 
     def test_an_unknown_commit_gets_the_whole_preflight(self):
         code, calls, _, said = self.run_it("--since=" + "0" * 40, *self.FIX)
-        self.assertEqual(calls, ["guards", "map-bound", "one.json", "rehearsal", "sides", "test_a.py", "test_b.py", "two.json"], said)
+        self.assertEqual(calls, ["checks", "guards", "map-bound", "one.json", "rehearsal", "sides", "test_a.py", "test_b.py", "two.json"], said)
         self.assertEqual(code, 0, said)
 
     def test_what_is_owed_runs_and_only_what_passed_is_taken_off(self):
         self.put("owed", "\n".join(self.ALL) + "\n")
         code, calls, owed, said = self.run_it("--owed=owed", red="test_b.py two.json rehearsal")
         self.assertEqual(code, 1, said)
-        self.assertEqual(calls, ["map-bound", "one.json", "rehearsal", "test_a.py", "test_b.py", "two.json"], said)
+        self.assertEqual(calls, ["checks", "map-bound", "one.json", "rehearsal", "test_a.py", "test_b.py", "two.json"], said)
         self.assertEqual(owed, ["python test_b.py", "rehearsal", "spec two.json"], said)
         code, calls, owed, said = self.run_it("--owed=owed")
         self.assertEqual((code, calls, owed), (0, ["rehearsal", "test_b.py", "two.json"], []), said)
+
+    def test_the_bake_checks_run_only_when_a_bake_follows_and_their_red_fails_by_name(self):
+        code, calls, _, said = self.run_it(red="checks")
+        self.assertIn("checks", calls, said)
+        self.assertEqual(code, 1, said)
+        self.assertIn("preflight: FAILED: the bake checks", said)
+        self.assertIn("checks: FAILED: deck_ends", said)
+        os.remove(os.path.join(self.root, "stale"))
+        code, calls, _, said = self.run_it(red="checks")
+        self.assertEqual((code, "checks" in calls), (0, False), said)
+        self.assertIn("checks: no bake needed", said)
+
+    def test_the_coordinators_override_holds_a_red_of_the_checks_as_a_warning(self):
+        code, _, _, said = self.run_it("--checks-probe=warn", red="checks")
+        self.assertEqual(code, 0, said)
+        self.assertIn("preflight: WARN: the bake checks are red", said)
+        self.assertIn("checks: FAILED: deck_ends", said)
+        self.put("owed", "checks\n")
+        code, _, owed, said = self.run_it("--owed=owed", "--checks-probe=warn", red="checks")
+        self.assertEqual((code, owed), (0, []), said)
+
+    def test_a_kept_world_of_another_layout_passes_the_checks_and_says_so(self):
+        code, _, _, said = self.run_it(red="layout")
+        self.assertEqual(code, 0, said)
+        self.assertIn("preflight: checks: LAYOUT CHANGED", said)
+        self.assertIn("checks: layout changed: the bake checks run in the bake", said.splitlines()[-1])
+
+    def test_owed_checks_run_before_the_landing_and_a_red_one_stays_owed(self):
+        self.put("owed", "checks\n")
+        code, calls, owed, said = self.run_it("--owed=owed", red="checks")
+        self.assertEqual((code, calls, owed), (1, ["checks"], ["checks"]), said)
+        code, calls, owed, said = self.run_it("--owed=owed")
+        self.assertEqual((code, calls, owed), (0, ["checks"], []), said)
 
     def test_a_map_bound_red_stays_owed(self):
         self.put("owed", "map-bound\n")
