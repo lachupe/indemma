@@ -89,3 +89,7 @@ A smoke on the filing and the outbox; tests/test_finds_updates.py for old client
   recommendation; the user was asked twice on 2026-12-30 and has not answered. It must be easy to switch off.
 - One splitter in GDScript, beside ThingWords, serves the filing and the examine window (the session, 2026-12-30: ThingWords already does this
   for things; the shared C++ libraries are not touched here).
+
+## Review 2026-12-30
+
+Independent review of d31e19bfc2: hold. Split records are split again on load, a bad old examine hides the shipped one, an unlisted condition wording loses the examine, a reply can be rejected wrongly. Round two also takes the wear words out of the equipment, and stops an update for changed clothes alone. Findings: storage/intake-1230/review-2400.md
