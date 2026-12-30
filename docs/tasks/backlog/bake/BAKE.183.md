@@ -72,3 +72,7 @@ The helper way_trace.units() was renamed way_trace.decided_on_pool(): the regist
 - remaining: narrowing on a code change is not built; seconds in a real bake
 - source: <storage>/bake-review-1221/checks/morning/REVIEW-183.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Audit 2026-12-30
+
+Edits are met: 6w and 8s decided 24 of 30057 rooms in the kept wide1230 bake. Not built: after a change of the layout code all 30057 rooms are decided, about 19 s wall per step on 12 workers. Recommended to close without that part, since a room wrongly left out would keep an old way in silence.
