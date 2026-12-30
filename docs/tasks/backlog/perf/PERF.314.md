@@ -6,42 +6,40 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "In the laptop's next play log no long frame of props.nodes waits for the graphics card"}
+topic_plan: "self"
+fast_check: "batch_poses_smoke, gpu_readback_smoke"
+deep_check: "the laptop's play log before and after"
 ---
 
 # PERF.314 — The game never waits for the graphics card to read back what it wrote itself: plants moved in a batch, points of basic shapes
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30: "We had cases of unnecessary readbacks in unpredictable places. Review the code, i guess.
+trace usage of gpu"
+Outcome: nothing the game wrote itself is asked back from the graphics card. Two hidden kinds were left after FIX.1001
+(mesh and picture reads go through GpuReadback, which counts them):
+- a batch filled whole (`MultiMesh.buffer`) has no copy on the CPU in the renderer; the first read or write of ONE piece
+  of it finishes every frame in flight and copies the batch back (`MeshStorage::_multimesh_make_local`). Props clearing
+  the plants under them, a play zone's dressing and rooms drawn stretched did it, uncounted;
+- the points of a basic shape (`PrimitiveMesh.get_mesh_arrays()`) are read from the graphics card too, uncounted.
+Not here: waits for uploads while the world fills in (`fill.room_tiles`), and pictures decoded on the CPU
+(`readback.source`, PERF.205).
+Constraints: ADR 0404, PERF.154 (loaded before play); no limit for blocking calls is raised; nothing drawn changes.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `mesh.arrays`, src/runtime/core/gpu_readback.gd, src/runtime/core/batch_poses.gd and
+src/runtime/core/shape_points.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Pieces of a batch filled whole are moved in the kept rows, given to the renderer once; no reader or writer of a single
+  piece is left outside the owner (a rule in facts.json).
+- The points of box, cylinder, sphere, plane, prism, capsule and torus equal the engine's and are not read back.
+- The same plants, shapes and window lights are drawn as before; in a stretched room the window lights follow the night.
+- In a play log of the laptop the `props.nodes` frames no longer wait for the graphics card.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- tests/batch_poses_smoke.gd, tests/gpu_readback_smoke.gd, tests/window_light_smoke.gd; tools/facts.py check.
+- The next real play log of the laptop: long frames with `props.nodes` and their wait for the graphics card, against
+  28 and 29 December (0.35 to 0.58 s at almost every start, about half of it waiting).
