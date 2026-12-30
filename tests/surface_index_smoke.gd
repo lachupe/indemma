@@ -11,7 +11,8 @@ func _initialize() -> void:
 
 func run() -> void:
 	random.seed = 206
-	a_growing_list_answers_like_a_fresh_one()
+	a_growing_list_answers_like_a_plain_look()
+	a_room_shown_or_taken_is_told()
 	a_room_added_leaves_the_others_as_they_lie()
 	a_room_listed_before_it_stands_is_found_once_it_does()
 	print("surface_index_smoke: %s" % ("FAILED" if failed else "ok"))
@@ -25,7 +26,33 @@ func room_at(place: Vector3, turn: float = 0.0) -> MapRoomView:
 func some_point() -> Vector3:
 	return Vector3(random.randf_range(-REACH, REACH), random.randi_range(0, 2) * Grid.LEVEL_HEIGHT, random.randf_range(-REACH, REACH))
 
-func a_growing_list_answers_like_a_fresh_one() -> void:
+func plain_look(standing: Array[MapRoomView], point: Vector3) -> MapRoomView:
+	var found: MapRoomView = null
+	var nearest: float = Grid.LEVEL_HEIGHT * 0.5 + 0.5
+	for k: int in range(standing.size() - 1, -1, -1):
+		var local: Vector3 = standing[k].transform.affine_inverse() * point
+		if maxf(absf(local.x), absf(local.z)) > Grid.SIZE * 0.5 or absf(local.y) >= nearest:
+			continue
+		found = standing[k]
+		nearest = absf(local.y)
+		if nearest <= 0.5:
+			break
+	return found
+
+func a_room_shown_or_taken_is_told() -> void:
+	var window := MapWindow.new()
+	var room := room_at(Vector3.ZERO)
+	room.id = "room"
+	var before: int = window.shaped.version()
+	window.show_view(room.id, room)
+	var shown: int = window.shaped.version()
+	check(shown > before, "a room that takes its place is told to who stands on the ground")
+	window.erase_view(room.id)
+	check(window.shaped.version() > shown, "a room taken away is told too")
+	room.free()
+	window.free()
+
+func a_growing_list_answers_like_a_plain_look() -> void:
 	var growing := ShapedRooms.new()
 	var standing: Array[MapRoomView] = []
 	var answered: int = 0
@@ -38,18 +65,14 @@ func a_growing_list_answers_like_a_fresh_one() -> void:
 		if step % 3 == 2:
 			var gone: MapRoomView = standing.pop_at(random.randi_range(0, standing.size() - 1))
 			gone.free()
-		var fresh := ShapedRooms.new()
-		for one: MapRoomView in standing:
-			fresh.rooms.append(weakref(one))
 		for look: int in 12:
 			var point := some_point()
-			var found: Dictionary = growing.surface_room(point)
-			var wanted: Dictionary = fresh.surface_room(point)
-			answered += 1 if wanted.has("room") else 0
-			if found != wanted or growing.shaped_top_on(point) != fresh.shaped_top_on(point) and not is_nan(fresh.shaped_top(point)):
+			var wanted: MapRoomView = plain_look(standing, point)
+			answered += 1 if wanted != null else 0
+			if growing.surface_room(point).get("room") != wanted:
 				differing += 1
 	check(answered > 200, "the points looked at stand on rooms: %d" % answered)
-	check_eq(differing, 0, "a list that grew room by room answers like one listed anew")
+	check_eq(differing, 0, "a list that grew room by room answers like a look at every room, newest first")
 	check(growing.rooms.size() < 200, "freed rooms are let go of as the list grows: %d entries for %d rooms" % [growing.rooms.size(), standing.size()])
 	for room: MapRoomView in standing:
 		room.free()

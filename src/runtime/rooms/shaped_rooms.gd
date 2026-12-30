@@ -4,8 +4,7 @@ extends RefCounted
 # The shaped rooms a window has built, and the lookups of the ground over them in world space (ARCH.27 part 3): it was
 # MapTerrain's static list and index, one for the process and every window; a MapWindow holds one now (`shaped`), each room it
 # makes is handed it (MapRoomView.shaped), and what looks the ground up goes through the window. The main thread alone
-# builds rooms and asks (Threads.assert_main in the writers), so nothing is locked. Rooms are held weakly: a freed room is
-# let go at the next lookup.
+# builds rooms and asks (Threads.assert_main in the writers), so nothing is locked.
 
 
 ## Every built room of the window whose ground is shaped, for the world-space lookup below.
@@ -28,7 +27,6 @@ func surface_at(point: Vector3, otherwise: float) -> float:
 ## GroundField.surface() stands on (R.3 P1).
 func surface_room(point: Vector3) -> Dictionary:
 	Threads.assert_main("ShapedRooms is the main thread's")
-	# A floor this near the point's own height is the one it is on, and the look goes no further.
 	const ON: float = 0.5
 	var result: Dictionary = {}
 	var nearest: float = INF
