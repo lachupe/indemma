@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedit and small map fixes"
 verification: {"visual": "The rooms' pictures after the next bake"}
 topic_plan: "self"
 fast_check: "tests/test_side_kits.py"
 deep_check: "landing gate"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
+stage: "in-progress"
+branch: "fix/2240-2258-stairs-patches-1230"
+worktree: "mume3d-me-hedge"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-hedge", "branch": "fix/2240-2258-stairs-patches-1230", "started": "2026-12-30T08:24:04Z"}
 ---
 
 # FIX.2258 — Dark four-cornered patches on the rock slope beside room 580, and a black pit beside 2016
