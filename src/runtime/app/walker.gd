@@ -307,9 +307,15 @@ func climb_model(figure: EntityView, climb: PackedVector3Array, to: String, dura
 	var path := ground_path(figure.position, climb[0]) if top_of(to) != null else PackedVector3Array()
 	path.append_array(climb)
 	path.append_array(PackedVector3Array([spot]) if top_of(to) != null else ground_path(climb[-1], spot))
-	size_at_door(figure, to, duration)
+	var walked: float = 0.0
+	var at := figure.position
+	for point: Vector3 in path:
+		walked += at.distance_to(point)
+		at = point
+	var seconds := path_seconds(walked, duration)
+	size_at_door(figure, to, seconds)
 	figure.face_towards(towards)
-	figure.move_path(path, duration)
+	figure.move_path(path, seconds)
 	return towards.normalized()
 
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
