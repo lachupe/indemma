@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — The sloping hall of Dum Khazdul has whole stone walls, columns that stand on its floor and a ceiling level with the halls beside it.
+
 ## 2026-12-30 — A door no longer stands alone in the grass by a house.
 
 ## 2026-12-30 — A door you have found in a tower wall now stands in an opening in the stone.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — Fornost’s south gate now has a six-metre stone passage, a supported west tower and aligned overhead grilles.
 
 ## 2026-12-29 — The lane arches keep the same stonework and generated geometry.
-
-## 2026-12-29 — Fornost has narrower shop-lined streets, a broader gate approach and distinct turns through the trade quarter.
