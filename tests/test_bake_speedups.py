@@ -1,6 +1,7 @@
 """The bake's B7 speedups give the same bytes as the code they replaced (docs/tasks/optimize/B7.md): box_radii kept per size, and the Arda cache's key and
 copies (bake/land/arda_cache.py); the planes tiles side by side (FEAT.107, planes_faces_stage.tiles_side_by_side). The whole bake's proof is bake/baseline.sh check fast|full; these are the small cases."""
 # reads: world
+import importlib
 import inspect
 import json
 import os
@@ -24,7 +25,7 @@ from bake.planes import planes_faces as pf  # noqa: E402
 from bake.land import warp
 from bake.land import arda_cache
 from bake.land import arda
-from bake.shared import shapefile  # noqa: E402
+from bake.shared import shapefile, surface_resume  # noqa: E402
 
 
 class SheetBedsInParts(unittest.TestCase):
@@ -221,7 +222,7 @@ class ArdaCache(unittest.TestCase):
                 self.assertEqual(fetch(records[1], 3), ({"value": 2}, "disk"))
                 listed.write_bytes(first)
                 self.assertEqual(fetch(records[0], 1), ({"value": 1}, "made"))
-                listed.write_text(json.dumps({owner: records[0][owner]}), encoding="utf-8")
+                listed.write_text(json.dumps({"code": {owner: records[0][owner]}, "reads": []}), encoding="utf-8")
                 self.assertEqual(fetch(records[0], 1), ({"value": 1}, "made"))
                 self.assertEqual(fetch(records[0], 3), ({"value": 1}, "disk"))
 
@@ -238,8 +239,41 @@ class ArdaCache(unittest.TestCase):
             self.assertEqual(len(entries), 2)
             for path in entries:
                 held = json.loads(path.read_text(encoding="utf-8"))
-                self.assertIn("bake/land/arda_cache.py", held)
-                self.assertNotIn("bake/land/fit_stage.py", held)
+                self.assertIn("bake/land/arda_cache.py", held["code"])
+                self.assertNotIn("bake/land/fit_stage.py", held["code"])
+
+    def test_a_table_read_at_an_import_makes_the_entry_again_and_a_read_back_names_it(self):
+        self.addCleanup(arda_cache._MEMORY.clear)
+        with tempfile.TemporaryDirectory(dir=ROOT, prefix=".arda-made-up-") as folder, \
+                mock.patch.dict(os.environ, {"MUME_CACHE": os.path.join(folder, "cache")}):
+            os.mkdir(os.path.join(folder, "cache"))
+            table = pathlib.Path(folder, "table.json")
+            table.write_text('{"v": 1}', encoding="utf-8")
+            name = "made_up_%s" % os.path.basename(folder)[-8:]
+            pathlib.Path(folder, name + ".py").write_text(
+                "import json\nwith open(%r) as handle:\n    TABLE = json.load(handle)\n\n\ndef build():\n    return dict(TABLE)\n" % str(table),
+                encoding="utf-8")
+            importlib.invalidate_caches()
+            with mock.patch.object(sys, "path", [folder] + sys.path):
+                module = importlib.import_module(name)
+            self.addCleanup(sys.modules.pop, name, None)
+
+            def fetch():
+                with surface_resume.making("asker") as (recording, _record):
+                    got = arda_cache._fetch("warp", "a" * 64, os.path.join(folder, "cache"), module.build)
+                return got, [row[1] for row in recording.fingerprint()]
+
+            for source in ("made", "memory", "disk"):
+                if source == "disk":
+                    arda_cache._MEMORY.clear()
+                got, named = fetch()
+                self.assertEqual(got, ({"v": 1}, source))
+                self.assertIn(str(table), named, source)
+            table.write_text('{"v": 22}', encoding="utf-8")
+            self.assertEqual(fetch()[0][1], "made", "the entry in memory")
+            table.write_text('{"v": 333}', encoding="utf-8")
+            arda_cache._MEMORY.clear()
+            self.assertEqual(fetch()[0][1], "made", "the entry on disk")
 
     def test_the_fit_shuffles_on_a_local_random(self):
         curve = list(range(40))

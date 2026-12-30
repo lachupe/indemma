@@ -200,6 +200,7 @@ imported, one that came from memory, and those of another kept result it took. W
 the value stands in the key (4.1). A result that is read back hands the same files on, as if it had been made here. A result whose list of
 files is missing is not read back. So a making is recorded with `making()` in `bake/shared/surface_resume.py`, and where `reads.unchanged()`
 said yes `reads.hand_on()` follows (`bake/shared/reads.py`). Two callers do all this by themselves: `TaskStore` and `call_cache.kept()`.
+A record that takes code alone (`code_ran.span()` without its data) keeps no result; the test names the three that are the record of a step or of kept pieces.
 The runner compares the files of a whole step (`bake/step_folders.py`) and the verdicts those of a check by their own digest
 (`bake/verification/checks.py`); no kept result lies around either, so they hand nothing on.
 *Held by* `test_bake_rules_page.KeptResults`, `test_bake_replay_keeps.KeyHoldsEveryInput`,
@@ -489,7 +490,6 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 4.3 | One index of the store, of the rooms in a space and in a frame, is made again after a change of its code only when somebody raises its `index_version`; the test names it | FEAT.586 |
 | 4.6 | The height data, the floor shifts, the bake calls and the surface state have caches with rules of their own | FEAT.586 |
 | 4.8 | Kinds that nobody writes any more stay in the store | BAKE.139 |
-| 4.9 | The kept ground of Arda (`bake/land/arda_cache.py`) records only the code of its making. The one table it takes stands in its key, so nothing old comes back today | BAKE.159 |
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
 | 5.3 | Two modules still import a tool; the test names them | FEAT.586 |
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |

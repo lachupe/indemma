@@ -47,6 +47,11 @@ OWN_PROCESSES = {"bake/planes/planes_faces_stage.py", "bake/shared/piece_runner.
 STARTS = ("Process", "fork", "forkpty", "Pool", "ThreadPool", "ProcessPoolExecutor", "ThreadPoolExecutor", "Thread")
 MAKING = "bake/shared/surface_resume.py"
 RUNNER = "bake/step_folders.py"
+CODE_ALONE = {
+    "bake/floor_pictures/produce.py run": "the record of step 8u itself: each picture is kept by its stamp",
+    "bake/shared/step_record.py begin": "the record of a whole release step, whose files the runner compares",
+    "bake/surface/surface_bake.py solve_all": "the code of the tiles joins the records running: a tile is kept by its digest",
+}
 NAMES_A_DAY = {
     "bake/inputs/room_reading.py": "who read a room, and when",
     "bake/layout_py/found_review.py": "when a person looked at a place",
@@ -229,6 +234,12 @@ class KeptResults(unittest.TestCase):
     def test_the_making_of_a_kept_result_is_recorded_one_way(self):
         found = sorted(rel for rel, tree in bake_modules() if called(tree, "reads.recording"))
         self.assertEqual(found, [MAKING], "rule 4.9: record it with surface_resume.making(), which also names the files that came from memory")
+
+    def test_no_kept_result_is_recorded_by_its_code_alone(self):
+        alone = {"%s %s" % (rel, node.name) for rel, tree in bake_modules() if rel != MAKING for node in functions(tree)
+                 if called(node, "code_ran.span") and ".data_sums()" not in ast.unparse(node)}
+        self.assertEqual(sorted(alone - set(CODE_ALONE)), [], "rule 4.9: a kept result is recorded with surface_resume.making(), which names its files too")
+        self.assertEqual(sorted(set(CODE_ALONE) - alone), [], "gone: take it out of CODE_ALONE")
 
     def test_a_result_read_back_hands_its_files_on(self):
         silent = sorted("%s %s" % (rel, node.name) for rel, tree in bake_modules() if rel != RUNNER for node in functions(tree)
