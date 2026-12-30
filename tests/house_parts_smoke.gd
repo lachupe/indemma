@@ -566,13 +566,20 @@ func hung_signs() -> void:
 	var painting := HouseScans.material_for("prancing_pony") as StandardMaterial3D
 	check_eq(painting.albedo_texture.resource_path, TypedRead.text(TypedRead.dict(TypedRead.dict(JsonFile.fixed(HouseScans.MATERIALS_PATH), "materials"), "prancing_pony"), "picture"),
 		"The board's picture is the one the table names")
+	var worn: Array[PackedInt64Array] = []
 	for time: String in ["first", "second"]:
 		var holder := Node3D.new()
 		MapProps.dress(holder, spec, "prancing_pony", {"position": Vector3.ZERO}, null, false)
 		var painted := 0
+		var ids := PackedInt64Array()
 		for found: Node in holder.find_children("*", "MeshInstance3D", true, false):
 			var board := found as MeshInstance3D
 			for surface: int in board.get_surface_override_material_count():
-				painted += int(board.get_surface_override_material(surface) == painting)
+				var material: Material = board.get_surface_override_material(surface)
+				painted += int(material == painting)
+				if material != null:
+					ids.append(material.get_instance_id())
 		check_eq(painted, 1, "The %s inn sign in a street shows its painting" % time)
+		worn.append(ids)
 		holder.free()
+	check_eq(worn[1], worn[0], "Two signs of one emblem wear the same materials, not a copy each")

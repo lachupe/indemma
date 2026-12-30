@@ -96,6 +96,11 @@ func run() -> void:
 			"on a narrow upright window, typing %s, Ctrl+L opens the Transcript: %s" % [typing, hud.view_mode])
 		await ctrl_tap(KEY_L)
 		check(hud.view_mode == "log", "typing %s: and back: %s" % [typing, hud.view_mode])
+		for wanted: String in ["transcript", "log"]:
+			await app.game_hands.press_keys("Ctrl+L")
+			await settle(3)
+			check(hud.view_mode == wanted and not Input.is_key_pressed(KEY_CTRL),
+				"typing %s, the driver's key Ctrl+L goes to %s as a keyboard's does, and lets Ctrl go: %s" % [typing, wanted, hud.view_mode])
 	root.size = usual
 	hud.layout()
 	await settle(3)
