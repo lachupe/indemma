@@ -133,3 +133,7 @@ Checked by Hardening 2026-12-29 21:25: every commit of feat/dwarf-bm-reports-122
 > Close all landed tickets.
 
 Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
+
+## Note 2026-12-30
+
+Not solved by what landed; the user rejected the repair on 2026-12-30. Carried on in FEAT.912 (the cavern built with the cave code).
