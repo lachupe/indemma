@@ -316,7 +316,7 @@ static func hang_clump_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D
 		depth: float, side: int) -> void:
 	var pool: Array[String] = NatureKit.HEDGE_PLANTS if made == "growth" else NatureKit.BANK_ROCKS
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(side) + ":leaf").hash()
+	rng.seed = (WayLookSide.of(view, holder, side).edge + ":leaf").hash()
 	var piece: String = pool[rng.randi() % pool.size()]
 	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
