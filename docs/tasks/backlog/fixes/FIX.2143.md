@@ -55,3 +55,7 @@ Blockers / unverified: none
 ## Question for the user
 
 - On 16 Dec you ruled that a one-face door is no door and no secret. Six such ways are flagged hidden and Discovery mode shows them openly. May they be hidden until found again, still without a door?
+
+## Decision 2026-12-30 (the user)
+
+Asked: 'May I hide those five ways until they are found, and leave 4599 east open?' (option 1 of 2). The user: '1 hide'. So 113385 north, 119251 east, 105442 west, 17342 south and 17860 down are hidden until found, still without a door; going through from either end finds them. 4599 east stays open: its hidden flag is treated as a probable map error and comes off the seed row with the room's words as evidence. ADR 0396 is amended. Changes what the bake writes: next bake, no bake of its own. Acceptance reads so: no exit with the hidden flag is without secret in the baked edges, 4599 east having lost its flag.
