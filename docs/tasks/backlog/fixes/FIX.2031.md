@@ -10,12 +10,12 @@ verification: {"scenario": "buildings_smoke green or each line named"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "6e3bd00c4fa6", "verdict": "hold", "check": ["buildings_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2031-lid-checks-1230"
 worktree: "mume3d-bf-2031"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2031", "branch": "fix/2031-lid-checks-1230", "started": "2026-12-30T10:12:18Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "de24401b010c", "verdict": "hold", "check": ["buildings_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-184.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2031 — buildings_smoke is red on main: parts of rooms reach into the roof of the building they stand in (tree house 107263 and others, 38 lines)
@@ -80,5 +80,17 @@ The survey in buildings_smoke measured things in small rooms at full size; it no
 - verdict: hold
 - check: buildings_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-174.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-30 · de24401b010c · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: de24401b010c
+- verdict: hold
+- check: buildings_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-184.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
