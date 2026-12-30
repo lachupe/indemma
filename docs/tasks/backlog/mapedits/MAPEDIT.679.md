@@ -124,3 +124,7 @@ Its work is on claude/mapedit-orphans-1227-abd506 at ba7ff617707a34f188d30e35756
 ## Note 2026-12-30
 
 Picture check 2026-12-30 (main 595e56391a, storage/topics/mapfix-1230/shots2/MAPEDIT.679): not fixed. The hedge north of 104164 covers only the western half of the side; the eastern half is an open grass bank one can see and walk over (104164-side-north.png, 104164-close.png). The fox half stays done.
+
+## Note 2026-12-30
+
+Round 2 at a01bfa1043 on mapedit/679-great-hedge-1230: tall pieces widened, corner steps closed, 104198 north a hedge by a hand line (found.json needs a refresh with the bake). Second review and landing gate running.
