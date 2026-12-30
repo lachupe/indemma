@@ -98,18 +98,17 @@ def _room_cell(row: list) -> tuple[int, int]:
     return round((x - 0.5) * 2) // 2 + 1, round((y - 0.5) * 2) // 2 + 1
 
 
-def _open_door(comp: list[str], rooms: dict, frooms: dict) -> tuple[str, tuple[int, int] | None]:
+def _open_door(comp: list[str], rooms: dict, frooms: dict, ed: dict) -> tuple[str, tuple[int, int] | None]:
+    hidden = set()
     for rid in comp:
         exs = (rooms.get(rid) or {}).get("exits") or {}
+        secret = _hidden_outer_sides([rid], ed)
+        hidden |= secret
         for side in ("south", "north", "east", "west"):
             target = str((exs.get(side) or {}).get("target", ""))
-            if target in frooms and frooms[target][8] == "open":
+            if side not in secret and target in frooms and frooms[target][8] == "open":
                 return side, _room_cell(frooms[rid])
-    return "south", None
-
-
-def _open_door_side(comp: list[str], rooms: dict, frooms: dict) -> str:
-    return _open_door(comp, rooms, frooms)[0]
+    return "" if "south" in hidden else "south", None
 
 
 def _whole_cells(comp: list[str], frooms: dict) -> list[tuple[int, int]] | None:
@@ -808,10 +807,12 @@ def _collect_components(ed: dict, rooms: dict, space_id: str, whole_cells: bool 
                     seen.add(t)
                     q_bfs.append(t)
         comp.sort(key=int)
+        if _whole_cells(comp, frooms) is None or any((rooms.get(m) or {}).get("under_rock") for m in comp):
+            continue
         if all(frooms[m][2] >= 0.99 and frooms[m][3] >= 0.99 for m in comp):
             components.append(comp)
             continue
-        if whole_cells and _whole_cells(comp, frooms) is not None and not any(_stable_key(m, rooms) in blocked for m in comp):
+        if whole_cells and not any(_stable_key(m, rooms) in blocked for m in comp):
             extra.append(comp)
     components.extend(extra)
     return frooms, components
@@ -977,12 +978,11 @@ def build_fornost_crowns() -> dict:
             anchor = comp[0]
             if anchor in FORNOST_SKIP:
                 continue
-            whole = _whole_cells(comp, frooms)
-            cells = _roof_cells(comp, frooms) if whole is not None else _component_cells(comp, rooms)
+            cells = _roof_cells(comp, frooms)
             if not cells:
                 continue
-            anchor_cell = _room_cell(frooms[anchor]) if whole is not None and anchor in frooms else cells[0]
-            door_side, door_cell = _open_door(comp, rooms, frooms)
+            anchor_cell = _room_cell(frooms[anchor])
+            door_side, door_cell = _open_door(comp, rooms, frooms, ed)
             fix, _axz, stone_tone, shutter_tone = _fornost_spec(anchor, _stable_key(anchor, rooms), cells, door_side, door_cell=door_cell)
             axz = _anchor_at(cells, anchor_cell)
             fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz),
@@ -1042,7 +1042,7 @@ def build_tharbad_crowns() -> dict:
         if anchor in THARBAD_SKIP:
             continue
         cells = _component_cells(comp, rooms)
-        door_side = _open_door_side(comp, rooms, frooms)
+        door_side = _open_door(comp, rooms, frooms, ed)[0]
         fix, axz, stone_tone, roof_tone, shutter_tone = _tharbad_spec(anchor, idx, cells, door_side)
         fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz))
         crowns[anchor] = _extract_crown(

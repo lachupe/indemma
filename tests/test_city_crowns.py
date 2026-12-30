@@ -356,6 +356,32 @@ class FilledComponentsTest(unittest.TestCase):
         low, high = roof[0]
         self.assertGreater(high[0] - low[0], 16.0)
 
+    def test_a_room_under_rock_takes_no_roof(self):
+        from tools.house_lab import city_crowns
+        ed, rooms = self.frame({"1": self.row(217.5, -13.5, 1.0, 1.0)}, {"1": {}})
+        rooms["1"]["under_rock"] = True
+        _, kept = city_crowns._collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
+        self.assertEqual(kept, [])
+
+    def test_a_hall_that_is_not_whole_cells_takes_no_roof(self):
+        from tools.house_lab import city_crowns
+        ed, rooms = self.frame({"1": self.row(217.5, -13.5, 1.75, 1.0)}, {"1": {}})
+        _, kept = city_crowns._collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
+        self.assertEqual(kept, [])
+
+    def test_no_door_is_hung_on_a_hidden_way(self):
+        from tools.house_lab import city_crowns
+        ed, rooms = self.frame(
+            {"1": self.row(217.5, -13.5, 1.0, 1.0), "2": self.row(217.5, -14.5, 1.0, 1.0, sky="open"),
+             "3": self.row(218.5, -13.5, 1.0, 1.0, sky="open")},
+            {"1": {"south": "2"}},
+        )
+        ed["edges"] = [hidden_way("1", "south", "2", "north")]
+        frooms = ed["frames"]["space:fornost-erain"]["rooms"]
+        self.assertEqual(city_crowns._open_door(["1"], rooms, frooms, ed), ("", None))
+        rooms["1"]["exits"]["east"] = {"target": "3"}
+        self.assertEqual(city_crowns._open_door(["1"], rooms, frooms, ed)[0], "east")
+
 
 class GarrisonBodiesTest(unittest.TestCase):
     def row(self, x, y, w, h, storey=0, sky="roofed"):
@@ -705,29 +731,6 @@ class GarrisonBodiesTest(unittest.TestCase):
         for p in glass:
             self.assertEqual(p["part"], "blind_glass")
             self.assertEqual(p["material"], "glass")
-
-    def test_fornost_fallback_anchor_uses_component_grid(self):
-        from tools.house_lab import city_crowns
-        frooms = {"1": [100.5, -50.5, 1.0, 1.0, 0, 0.0, 0.0, "", "closed"]}
-        rooms = {"1": {"exits": {}}}
-        real_fix = city_crowns._fornost_spec("1", "k", [(0, 0)], "south")[0]
-        with (
-            mock.patch.object(city_crowns, "_collect_components", return_value=(frooms, [["1"]])),
-            mock.patch.object(city_crowns, "_split_bodies", return_value=[("house", ["1"], [])]),
-            mock.patch.object(city_crowns, "_whole_cells", return_value=None),
-            mock.patch.object(city_crowns, "_component_cells", return_value=[(0, 0)]),
-            mock.patch.object(city_crowns, "_anchor_at", wraps=city_crowns._anchor_at) as anchor_at,
-            mock.patch.object(city_crowns, "_fornost_spec", return_value=(real_fix, (8.0, 8.0), "", "")),
-            mock.patch.object(city_crowns, "higher_rooms", return_value=()),
-            mock.patch.object(city_crowns, "_extract_crown", return_value={"key": "k", "rooms": ["1"], "placements": [{"part": "wall", "ground": True, "origin": [0.0, 0.0, 0.0], "size": [1.0, 3.0, 1.0]}]}),
-            mock.patch.object(city_crowns.laid_town, "laid", return_value=(None, mock.MagicMock(catalogue=mock.MagicMock(keys={"1": "mume:1"})))),
-            mock.patch.object(city_crowns, "_load_rooms", return_value=rooms),
-            mock.patch.object(city_crowns.kit_house, "roof_over", return_value=None),
-            mock.patch.object(city_crowns.plots, "roof_mark", return_value=None),
-            mock.patch.object(city_crowns.ring_course, "read", return_value={}),
-        ):
-            city_crowns.build_fornost_crowns()
-        anchor_at.assert_called_once_with([(0, 0)], (0, 0))
 
     def test_battlement_clamps_merlon_to_short_run(self):
         from tools.house_lab import city_crowns

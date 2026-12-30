@@ -1495,6 +1495,8 @@ func check_plates() -> void:
 	var followed := StreetDressing.shape(Vector2.ONE, lane, straight, housed, false, at, inward, true, flat)
 	check(is_equal_approx(absf(kept[5].z), ordinary) and is_equal_approx(absf(kept[2].z), ordinary + StreetDressing.CURB_WIDTH), "A kept strip is the ordinary 1.65 m wide and 0.14 m kerb deep")
 	check(absf(followed[5].z) < 4.0, "A strip beside a housed lane runs to the lane's kerb")
+	var mitred := StreetDressing.shape(Vector2.ONE, lane, straight, housed, false, at, inward + Vector3.RIGHT, true, flat)
+	check(is_equal_approx(absf(mitred[5].z), StreetDressing.flank_edge(housed, lane, straight, north_side, mitred[5].x, Vector2.ONE)), "A mitred kerb stands on the lane's edge where it lies")
 	check(kept[0].y == 0.0 and is_equal_approx(kept[1].y, StreetDressing.SIDEWALK_HEIGHT) and is_equal_approx(kept[2].y, StreetDressing.SIDEWALK_HEIGHT), "A kept strip lies flat on level ground")
 	var lamp := StreetDressing.lamp_edge(bare, lane, straight, north_side, 0.0, 0.3 / 16.0, Vector2.ONE)
 	check(is_equal_approx(lamp, ordinary), "A lamp beside a kept strip stands by the ordinary kerb")

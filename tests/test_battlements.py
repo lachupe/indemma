@@ -302,6 +302,13 @@ class EarthCrest(unittest.TestCase):
         for rule in ("T0", "T1", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
 
+    def test_a_wall_the_rule_reads_as_a_walk_keeps_its_earth_crest(self):
+        from bake.edges import kit_face
+        world, edges = fort(name="Battlements of the Northern Wall", storey=1)
+        walk = dict(stone(kit="elven"), low=kit_face.CREST_LOW, crest=kit_face.EARTH_CREST)
+        for e in edges:
+            self.assertEqual(bl.with_facts(world, dict(e, kit_a=walk))["kit_a"], walk)
+
     def test_a_rail_crest_is_its_kits_balustrade_from_corner_to_corner(self):
         from bake.edges import kit_face
         rails = [str(row["rail"]) for row in wall_kits.kits().values() if row.get("rail")]
