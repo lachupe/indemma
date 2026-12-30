@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "A node freed before its deferred call logs no engine error"}
 topic_plan: "self"
 fast_check: "ui_sounds_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2394-deferred-calls-1230"
+worktree: "mume3d-bf-2394"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2394", "branch": "fix/2394-deferred-calls-1230", "started": "2026-12-30T10:13:15Z"}
 ---
 
 # FIX.2394 — A control or room view freed before its deferred call logs an engine error: four more places
