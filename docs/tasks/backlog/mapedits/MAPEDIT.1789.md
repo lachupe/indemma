@@ -155,3 +155,7 @@ Independent review of aa9a6deb1f (the fix of 839db404e6 on its own branch): FIX 
 ## Note 2026-12-30
 
 Second review: FIX FIRST only for the test's call of a hover helper main had removed; fixed on fda46bebda, gate running. The three points of the first review are solved; an unfound path has no hit, hover or name from either room. Not covered by a test: that no plank stand-in lid is built for leaf none (room_exits.gd build_vertical_door). After the bake take pictures, found: 108250 up, 108251 down, 2004/2005, and look for a lid there. The door 7430 north / 7457 south loses its rock face once found; a hand entry says that way is walked through.
+
+## Note 2026-12-30
+
+Handed over for the next bake: fda46bebda, gate passed. Pictures after the bake.
