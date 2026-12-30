@@ -17,9 +17,9 @@ deep_check: "tools/quick_gate.sh --landing"
 landed: "692456620b88 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "hold", "check": ["loot_dialog_smoke"], "remaining": "A single click on a thing on the Ground tab only opens the \"On the ground\" list and picks up nothing.", "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "692456620b88 2026-12-30", "holders": ["indemma-reviewer (fresh, landed state)"], "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "51e29bbe18b3", "verdict": "land", "check": ["inventory_actions_smoke", "loot_dialog_smoke"], "source": "storage/topics/hardening-1230/review-1784.md", "landed": "692456620b88 2026-12-30", "held_by": ["indemma-reviewer (fresh, landed state)"], "answers": "ground_press deleted, clicks wired to thing_press; ground stacks queued during a read; same reviewer read 51e29bbe18 and says land", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 stage: "shots"
-stage_note: "Missing to close: the rest of the work: A single click on a thing on the Ground tab only opens the \"On the ground\" list and picks up nothing.; a closing verdict (the review of 2026-12-30 by indemma-reviewer (fresh, landed state) says hold); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Click a thing on the Ground tab: it is picked up, as by a click in the world"
+stage_note: "Missing to close: a review of what landed (it judged 51e29bbe18b3, the work is 9438b8589138); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Click a thing on the Ground tab: it is picked up, as by a click in the world"
 ---
 
 # MAPEDIT.1784 — clickin here should try to LOOT
@@ -160,4 +160,16 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: A single click on a thing on the Ground tab only opens the "On the ground" list and picks up nothing.
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - holders: indemma-reviewer (fresh, landed state)
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-30 · 51e29bbe18b3 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-30
+- sha: 51e29bbe18b3
+- verdict: land
+- check: inventory_actions_smoke, loot_dialog_smoke
+- source: storage/topics/hardening-1230/review-1784.md
+- held_by: indemma-reviewer (fresh, landed state)
+- answers: ground_press deleted, clicks wired to thing_press; ground stacks queued during a read; same reviewer read 51e29bbe18 and says land
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
