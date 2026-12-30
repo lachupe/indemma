@@ -5113,6 +5113,29 @@
    "state": "open"
   },
   {
+   "id": "space.standing_height",
+   "sees": "how high a space stands in the frame it is entered from: its seat on the land there and its front room's relief lift its placement, and the frame's own land is cut under the space's claimed cells to that height, never to the bare storey",
+   "stage": "3 bake Python",
+   "owner": "bake/layout_py/layout_placement.py:stand",
+   "record": "data/world/layout.var spaces `placement`, read by src/shared/map/rect_index.gd:footprint_transform",
+   "readers": [
+    "src/shared/map/rect_index.gd",
+    "src/runtime/world/instance_surround.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/rooms/palisade_ring.gd",
+    "src/shared/rooms/kept_clear.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_layout_py_placement.py",
+    "tests/instance_floors_smoke.gd"
+   ],
+   "drawn_check": "tests/instance_floors_smoke.gd (in every frame with a land, by the cuts the game makes: no room or claimed cell on the land loses more than a step of it, and no claimed cell stands under it)",
+   "ticket": "FIX.2431",
+   "state": "settled"
+  },
+  {
    "id": "space.ground_level",
    "sees": "how high a space standing in the world draws its ground and stands: a miniature on its FIX.366 level, a space by its front room on that room's floor, a footprint with a hand's ground room (a non-front Portal with stands room) on that room's floor, else a footprint on the land where rooms meet it openly (the front room's floor where it stands on the footprint or is open toward it, else the open rooms' median where they agree within a step), never a mean of the land across a face",
    "stage": "planes",
