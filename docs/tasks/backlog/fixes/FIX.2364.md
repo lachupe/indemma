@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-30
 
 Request: the user, 2026-12-30: "I want them ticketed". From the red tests of package wide1229b (FIX.2357). room_materials_smoke: the side's dirt does not begin at the foot of the kerb drawn there.
+
+## Decisions and evidence
+
+30 Dec, measured on main a4ff71d72f, rented run main-1230-084650-1136930: green: room_materials_smoke, 3142 checks. Left: an independent review that the check still means the same and that the place is cured.
