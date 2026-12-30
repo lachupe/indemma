@@ -14,12 +14,13 @@ verification: {"scenario": "Set a target or a door: its button lights up briefly
 topic_plan: "self"
 fast_check: "door_row_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "handed-over"
 branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
 worktree: "mume3d-hs-key"
 stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:38Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "1ada1afa6cc2", "verdict": "land", "check": ["door_row_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1795 — we need s sort of message for the moment when we set target or set door, or the variable blinking
@@ -138,3 +139,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1795.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-30 · 1ada1afa6cc2 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-30
+- sha: 1ada1afa6cc2
+- verdict: land
+- check: door_row_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-1230-b.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
