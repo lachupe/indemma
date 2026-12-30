@@ -6,7 +6,6 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const NODE := "HallStair"
 const RECORD := "sr"
 const TINT := "f6f1df"
-const LIFT := 0.02
 const PIECE := 2.0
 const UNDER := 0.06
 const KERB_HIGH := 0.25
@@ -62,7 +61,7 @@ static func walked(local: Vector3, stair: Dictionary) -> float:
 				var going := (float(flight[1]) - float(flight[0])) / int(flight[4])
 				var tread := floori((local.x - float(flight[0])) / going)
 				return tread_top(stair, flight, tread)
-	return ramp(stair, local.x) + LIFT
+	return ramp(stair, local.x) + SurfaceRank.offset(SurfaceRank.Layer.APRON)
 
 
 static func on_kerb(stair: Dictionary, local: Vector3) -> bool:
@@ -72,7 +71,7 @@ static func on_kerb(stair: Dictionary, local: Vector3) -> bool:
 
 
 static func tread_top(stair: Dictionary, flight: Array, tread: int) -> float:
-	return lerpf(float(flight[2]), float(flight[3]), float(tread + 1) / int(flight[4])) + float(stair["off"]) + LIFT
+	return lerpf(float(flight[2]), float(flight[3]), float(tread + 1) / int(flight[4])) + float(stair["off"]) + SurfaceRank.offset(SurfaceRank.Layer.APRON)
 
 
 static func standing(stair: Dictionary) -> Vector3:
@@ -188,21 +187,22 @@ static func paving(stair: Dictionary) -> ArrayMesh:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var half := Grid.SIZE * 0.5
 	var flights: Array = stair["flights"]
+	var lift := SurfaceRank.offset(SurfaceRank.Layer.APRON)
 	for metre: int in int(Grid.SIZE):
 		var from := -half + metre
 		var shade := 0.9 if metre % 2 == 0 else 0.82
 		if not stair["landings"].any(func(landing: Array) -> bool:
 				return at_the_end(landing) and from >= float(landing[0]) and from < float(landing[1])):
-			slab(tool, stair, from, from + 1.0, stair["road"], LIFT - PAVING, LIFT, shade, 2)
+			slab(tool, stair, from, from + 1.0, stair["road"], lift - PAVING, lift, shade, 2)
 		if from >= float(flights.front()[0]) and from < float(flights.back()[1]):
 			slab(tool, stair, from, from + 1.0, stair["kerb"], -UNDER, KERB_HIGH, 0.88, 1)
 		for beside: Array in beside_the_way(stair):
 			var parts := maxi(1, roundi((float(beside[1]) - float(beside[0])) / PIECE))
-			slab(tool, stair, from, from + 1.0, beside, LIFT - PAVING, LIFT, SIDE_SHADE, parts)
+			slab(tool, stair, from, from + 1.0, beside, lift - PAVING, lift, SIDE_SHADE, parts)
 	for landing: Array in stair["landings"]:
 		var strip: Array = across_all(stair) if at_the_end(landing) else stair["stair"]
 		var pieces := maxi(1, roundi((float(strip[1]) - float(strip[0])) / PIECE))
-		slab(tool, stair, float(landing[0]), float(landing[1]), strip, LIFT - PAVING, LIFT, 0.95, pieces)
+		slab(tool, stair, float(landing[0]), float(landing[1]), strip, lift - PAVING, lift, 0.95, pieces)
 	return GpuReadback.made(tool)
 
 

@@ -61,5 +61,7 @@
  "src/shared/map/ledge_shelf.gd LIFT": "the step a walker takes over a ledge's rock: a height test and a cap on that rock, not a drawn surface",
  "src/runtime/world/instance_surround.gd WAY_ROAD_UNDER": "how far a way's road laps in plan under the room it leaves: a length on the map, not a height",
  "src/runtime/rooms/graded_hall.gd HEAD_UNDER": "how far an opening's beam hangs under the vault's springing, far over a head: not a walked surface",
- "src/shared/map/height/surface_rank.gd LAND_UNDER": "the owner"
+ "src/shared/map/height/surface_rank.gd LAND_UNDER": "the owner",
+ "src/runtime/rooms/hall_stair.gd UNDER": "how deep a tread's block and the kerb reach down: a body, not a walked surface",
+ "src/runtime/rooms/hall_stair.gd CREST_UNDER": "a height tolerance that picks the vault's points from its springing up, not a surface"
 }

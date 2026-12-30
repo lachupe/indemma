@@ -23,14 +23,14 @@ func treads_and_landings(stair: Dictionary) -> void:
 		var riser := (float(flight[3]) - float(flight[2])) / int(flight[4])
 		for tread: int in int(flight[4]):
 			var x := float(flight[0]) + going * (tread + 0.5)
-			var top := float(flight[2]) + riser * (tread + 1) + HallStair.LIFT
+			var top := float(flight[2]) + riser * (tread + 1) + SurfaceRank.offset(SurfaceRank.Layer.APRON)
 			check(absf(height_at(stair, x, middle) - top) < NEAR, "Tread %d from %.1f stands at %.2f" % [tread, flight[0], top])
 	for landing: Array in stair["landings"]:
 		var x := (float(landing[0]) + float(landing[1])) * 0.5
-		check(absf(height_at(stair, x, middle) - float(landing[2]) - HallStair.LIFT) < NEAR, "The landing at %.1f is level" % x)
-	check(absf(height_at(stair, 6.5, 0.75) - RISE - HallStair.LIFT) < NEAR, "No kerb stands on the top landing")
-	check(height_at(stair, 0.0, 0.75) > HallStair.ramp(stair, 0.0) + HallStair.LIFT, "The kerb stands beside the flights")
-	check(absf(height_at(stair, 0.0, -1.0) - HallStair.ramp(stair, 0.0) - HallStair.LIFT) < NEAR, "The road runs on the ramp")
+		check(absf(height_at(stair, x, middle) - float(landing[2]) - SurfaceRank.offset(SurfaceRank.Layer.APRON)) < NEAR, "The landing at %.1f is level" % x)
+	check(absf(height_at(stair, 6.5, 0.75) - RISE - SurfaceRank.offset(SurfaceRank.Layer.APRON)) < NEAR, "No kerb stands on the top landing")
+	check(height_at(stair, 0.0, 0.75) > HallStair.ramp(stair, 0.0) + SurfaceRank.offset(SurfaceRank.Layer.APRON), "The kerb stands beside the flights")
+	check(absf(height_at(stair, 0.0, -1.0) - HallStair.ramp(stair, 0.0) - SurfaceRank.offset(SurfaceRank.Layer.APRON)) < NEAR, "The road runs on the ramp")
 
 
 func climbed(points: PackedVector3Array, up: float, what: String) -> void:
@@ -60,7 +60,7 @@ func stops_both_ways(stair: Dictionary) -> void:
 	check_eq(in_from_east[0].x, half, "The way in from the east starts at the east side")
 	check_eq(out_to_east[out_to_east.size() - 1].x, half, "The way out to the east ends at the east side")
 	var rest := HallStair.standing(stair)
-	check(absf(rest.y - MID - HallStair.LIFT) < NEAR and absf(rest.x + 1.5) < NEAR, "One stands on the middle landing")
+	check(absf(rest.y - MID - SurfaceRank.offset(SurfaceRank.Layer.APRON)) < NEAR and absf(rest.x + 1.5) < NEAR, "One stands on the middle landing")
 
 
 func paved_from_side_to_side(stair: Dictionary) -> void:
