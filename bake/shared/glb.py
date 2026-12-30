@@ -53,26 +53,18 @@ def container_json(handle, size):
     return json.loads(body)
 
 
+def measure(path, bounds):
+    os.stat(path)
+    return _measured(path, bounds)
+
+
 @code_ran.memo()
-def read_again(path):
-    with open(path, "rb"):
-        return path
-
-
-def measured(path, key, cache, take):
-    if key in cache:
-        read_again(path)
-        return cache[key]
+def _measured(path, bounds):
     with open(path, "rb") as handle:
         try:
-            cache[key] = take(handle)
+            return bounds(container_json(handle, os.fstat(handle.fileno()).st_size))
         except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
             raise ValueError(f"Cannot measure model {path}: {error}") from error
-    return cache[key]
-
-
-def measure(path, key, cache, bounds):
-    return measured(path, key, cache, lambda handle: bounds(container_json(handle, os.fstat(handle.fileno()).st_size)))
 
 
 def binary_chunk(data):
@@ -108,9 +100,17 @@ def corners(doc, binary, mesh):
     return np.concatenate(out)
 
 
-def measure_corners(path, key, cache, mesh_of, take):
-    def read(handle):
-        doc = container_json(handle, os.fstat(handle.fileno()).st_size)
-        handle.seek(0)
-        return take(corners(doc, binary_chunk(handle.read()), mesh_of(doc)))
-    return measured(path, key, cache, read)
+def measure_corners(path, mesh_of, take):
+    os.stat(path)
+    return _measured_corners(path, mesh_of, take)
+
+
+@code_ran.memo()
+def _measured_corners(path, mesh_of, take):
+    with open(path, "rb") as handle:
+        try:
+            doc = container_json(handle, os.fstat(handle.fileno()).st_size)
+            handle.seek(0)
+            return take(corners(doc, binary_chunk(handle.read()), mesh_of(doc)))
+        except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
+            raise ValueError(f"Cannot measure model {path}: {error}") from error

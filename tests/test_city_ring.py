@@ -242,6 +242,35 @@ class AHiddenGateStandsNoModel(unittest.TestCase):
         self.assertEqual(ring.gate_model_of(row, (row["side"], self.DECLARED)), self.DECLARED)
 
 
+class ASideRunningBehindABuildingCutsNoGate(unittest.TestCase):
+    """FIX.2300: where the ring goes round the building a way enters, its doorway line carries no ring, so no gate is cut, stood or covered."""
+
+    def lay(self, kind, concealed, gate_model=None):
+        import numpy as np
+
+        from bake.side_pieces import side_pieces as sp
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        line = sp.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course("a:north|", 1, 3.2))
+        row = {"kind": kind, "out": 1, "gate": True, "into": True, "concealed": concealed, "ruined": False, "side": "north", "front": (0.0, 7.0, 6.0)}
+        way = {"key": "a:north|", "u": 8.0, "w": 3.2, "cx": 8.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hl": 1.6, "hw": 1.6, "h": 2.5}
+        with mock.patch.object(sp, "leaf_way", return_value=False):
+            pieces = ring.lay_side(sp, {"rooms": {}}, {"key": "a:north|", "a": "a", "dir_a": "north"}, row, line, (0.0, 0.0), ground, [way], gate_model)
+        return row, pieces
+
+    def test_no_gate_is_claimed_at_the_doorway_line(self):
+        for kind in (ring.PALISADE, ring.STONE, ring.LOW_WALL):
+            for concealed in (False, True):
+                with self.subTest(kind=kind, concealed=concealed):
+                    row, pieces = self.lay(kind, concealed)
+                    self.assertTrue(pieces)
+                    self.assertIsNone(row.get("cut"))
+                    self.assertNotIn("gate_cover", row)
+
+    def test_no_gate_model_stands_across_the_doorway(self):
+        _, pieces = self.lay(ring.PALISADE, False, ring.palisade_gate_model())
+        self.assertFalse([p for p in pieces if p.role == "kit_door"])
+
+
 class Exceptions(unittest.TestCase):
     def test_no_ring_on_a_pier_a_stated_open_side_or_where_the_words_state_a_way_out(self):
         world, edges = town({"t1": (0, 0), "t2": (1, 0), "t3": (2, 0), "t4": (3, 0)}, names={"t1": "On the Long Pier"},

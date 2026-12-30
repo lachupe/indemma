@@ -3769,7 +3769,7 @@
   },
   {
    "id": "face.wall",
-   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: the face of an in-place miniature's room, the one face no cover hides where the two rooms are in one frame, so the room that sees a door sees its leaf, whatever the leaf is made of (FIX.1508, FIX.1513; the game keeps it on that room's side while the other is covered, fact way.side_drawn), the kit doorway of a house whose model the other room sees, a model's face, the one face that closes, the door's word, face a); and on an outer face of a building model's own door (a model: row with a leaf, a closed state and two frames), its seat there (faces.*.seat, way_records.seat_faces()): front, the row's leaf on the building front, the one value on which the client hangs that leaf, only where the building shows no door there (no front leaf in its model, no door modelled or painted on it (fact model.shown_door), no hole, no crown, no leaf of a gem in its socket: way_records.gem_doors() of surface.json sockets); line, the gate in the line, where the way's words or the course ask for one (door.read gate) and the face has a course: the face's leaf is then a field gate as high as the course (fact gate.height), with a square opening and no model, never the house door (line_gate()); behind, on the outer face of another way standing on the same stretch against that gate (side_pieces.line_backs()): the face is leafless, so one leaf stands in the gap (hang_nothing_behind()); open, an open gap, the building's own door staying its door. A building's own door never stands in a low course line. A hidden way takes no seat (ADR 0504), nor a doorless, gem, hung, leafless or falls face, nor a way with no model at it (except the gate in the line)",
+   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: the face of an in-place miniature's room, the one face no cover hides where the two rooms are in one frame, so the room that sees a door sees its leaf, whatever the leaf is made of (FIX.1508, FIX.1513; the game keeps it on that room's side while the other is covered, fact way.side_drawn), the kit doorway of a house whose model the other room sees, a model's face, the one face that closes, the door's word, face a); and on an outer face of a building model's own door (a model: row with a leaf, a closed state and two frames), its seat there (faces.*.seat, way_records.seat_faces()): front, the row's leaf on the building front, the one value on which the client hangs that leaf, only where the building shows no door there (no front leaf in its model, no door modelled or painted on it (fact model.shown_door), no hole, no crown, no leaf of a gem in its socket: way_records.gem_doors() of surface.json sockets); line, the gate in the line, where the way's words or the course ask for one (door.read gate) and the face has a course: the face's leaf is then a field gate as high as the course (fact gate.height), with a square opening and no model, never the house door (line_gate()). line also where no model stands at the way, so nothing else could show its door: the leaf hangs in the way itself, as that field gate where the face stands in a yard course, else as the row's leaf; behind, on the outer face of another way standing on the same stretch against that gate (side_pieces.line_backs()): the face is leafless, so one leaf stands in the gap (hang_nothing_behind()); a face whose door a building model draws (open, front) does not stand against it; open, an open gap, the building's own door staying its door. A building's own door never stands in a low course line. A hidden way takes no seat (ADR 0504), nor a doorless, gem, hung, leafless or falls face",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_pieces.py:face_walls",
    "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, in a kit wall faces.*.window.near (fact side.wall_span), faces.*.flanks (the course's top either side of a leaf's window), leaf.hinge, and frame kind posts where no course flanks a built leaf, ADR 0297; written by bake/ways/way_records.py:set_walls, after the side stage)",
@@ -22083,6 +22083,56 @@
    ],
    "drawn_check": "tests/hover_behind_windows_smoke.gd (the pointer over the Transcript, full screen or not, a window or a menu hovers nothing of the world; beside them it does)",
    "ticket": "FIX.2078",
+   "state": "settled"
+  },
+  {
+   "id": "pointer.free",
+   "sees": "whether the mouse is free or held for looking: in first person, or third person with the mouse turning the camera, any window the player must answer (a dialog, a menu, a popup that takes the keyboard) frees it and looking resumes when the last one closes; a window that takes no keyboard (a tooltip) does not",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/dialog_stack.gd:needs_pointer",
+   "record": "",
+   "readers": [
+    "src/runtime/app/camera_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "Input\\.mouse_mode\\s*=[^=]|window is PopupMenu and window\\.visible",
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/mouse_look.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.2426: the camera's own list of popup menus deleted; MouseLook alone sets the mouse's mode",
+     "sample": [
+      "Input.mouse_mode = Input.MOUSE_MODE_CAPTURED",
+      "func(window: Window) -> bool: return window is PopupMenu and window.visible))"
+     ]
+    },
+    {
+     "pattern": "force_native\\s*=\\s*true|gui_embed_subwindows\\s*=\\s*false|embed_subwindows=false|use_native_dialog\\s*=\\s*true",
+     "files": [
+      "project.godot",
+      "src/**/*.gd",
+      "src/**/*.tscn"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.2426: a native window is not among the viewport's embedded ones and would leave the pointer held",
+     "sample": [
+      "window.force_native = true",
+      "window/subwindows/embed_subwindows=false",
+      "dialog.use_native_dialog = true"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/dialog_pointer_smoke.gd"
+   ],
+   "drawn_check": "tests/dialog_pointer_smoke.gd (in the game while looking: the consent and picture dialogs opened and closed, the pointer asked and the look read back)",
+   "ticket": "FIX.2426",
    "state": "settled"
   },
   {

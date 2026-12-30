@@ -228,7 +228,7 @@ line used.
 *Held by* `test_bake_import_contracts`, `test_bake_folders.BakeFolders.test_no_star_import_in_bake_code`,
 `test_bake_layering.BakeLayering.test_bake_code_leaves_the_search_path_alone`. *From* 0459, 0460.
 
-**5.5 A value kept in memory goes through `code_ran.memo`.** No `lru_cache`, no table of a module that fills while it runs. What is the state of a
+**5.5 A value kept in memory goes through `code_ran.memo`.** No `lru_cache`, no module global set at its first use, no table of a module that fills while it runs. What is the state of a
 run and no kept value stands in the test by name, with its reason.
 *Held by* `test_code_ran.Memos`. *From* 0459.
 
@@ -500,6 +500,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
 | 5.3 | Two modules still import a tool; the test names them | FEAT.586 |
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
+| 5.5 | `WATER_TERRAIN` of `map_layout` and `_PICTURES` of `produce` are still kept in a module global. Neither can bring back something old today; the test names both and says why | FIX.2395 |
 | 6.2 | 59 of the 77 fields that a room's hand line may carry end the bake without an answer (`open` in `ROOM_FIELD_ANSWERS`) | FIX.832 |
 | 7.2 | No check judges what `3l` and `3r` decide, and the game opens a release only after step `11` | FEAT.709 |
 | 7.5 | 19 counts still stop `7y` when they pass a number, and one stops `props` | FIX.737 |

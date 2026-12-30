@@ -781,6 +781,12 @@ STATE_NOT_MEMOS = {
     ("bake/surface/cover_field.py", "SOLVING"): "the window handed to the tile jobs",
     ("bake/side_pieces/side_kits.py", "LOOKS"): "the look rows of one run",
     ("bake/side_pieces/side_kits.py", "TABLE"): "the kit table of the edge file in hand",
+    ("bake/layout_py/map_layout.py", "WATER_TERRAIN"): "the names of the water terrains; the module's body reads the same table at import, so every record holds it",
+    ("bake/floor_pictures/produce.py", "_PICTURES"): "the drawer of the floor pictures; filled only in a worker forked for step 8u, so its record holds all it read",
+    ("bake/side_pieces/side_kits.py", "_BOXES"): "the boxes this run read, for side_keys.Memo.finish(); no reader answers from it",
+    ("bake/side_pieces/side_kits.py", "_SHORT"): "the shortfalls this run read, for side_keys.Memo.finish(); no reader answers from it",
+    ("bake/planes/building_size.py", "BOUNDS"): "the sizes this run read, for side_keys.Memo.finish(); no reader answers from it",
+    ("bake/side_pieces/side_pieces.py", "PLACES"): "the places of the world in hand (side_fallen fills it)",
 }
 
 
@@ -810,6 +816,7 @@ def memo_sites(path):
         tree = ast.parse(handle.read(), path)
     found = []
     named = {}
+    unset = {}
     for node in tree.body:
         if isinstance(node, (ast.Assign, ast.AnnAssign)):
             target = node.targets[0] if isinstance(node, ast.Assign) else node.target
@@ -818,6 +825,8 @@ def memo_sites(path):
             empty = empty or (isinstance(value, ast.Call) and getattr(value.func, "id", "") in ("dict", "list", "set") and not value.args)
             if isinstance(target, ast.Name) and empty:
                 named[target.id] = node.lineno
+            if isinstance(target, ast.Name) and isinstance(value, ast.Constant) and value.value is None:
+                unset[target.id] = node.lineno
     for function in ast.walk(tree):
         if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
             for decorator in function.decorator_list:
@@ -834,14 +843,61 @@ def memo_sites(path):
                     held = node.func.value.id
                 elif isinstance(node, ast.Global):
                     for global_name in node.names:
-                        if global_name in named:
-                            found.append((named[global_name], global_name))
+                        if global_name in named or global_name in unset:
+                            found.append(({**unset, **named}[global_name], global_name))
                 if held in named:
                     found.append((named[held], held))
+                if isinstance(node, ast.Call):
+                    for given in [*node.args, *(keyword.value for keyword in node.keywords)]:
+                        if isinstance(given, ast.Name) and given.id in named:
+                            found.append((named[given.id], given.id))
     return sorted(set(found))
 
 
 class Memos(unittest.TestCase):
+    def found_in(self, source):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "held.py")
+            write(path, source)
+            return [what for _, what in memo_sites(path)]
+
+    def test_a_value_kept_in_a_global_that_starts_as_none_is_a_memo(self):
+        self.assertEqual(self.found_in("""\
+            KEPT = None
+            TYPED: list | None = None
+            FIXED = None
+
+
+            def kept():
+                global KEPT, TYPED
+                if KEPT is None:
+                    KEPT, TYPED = 1, []
+                return KEPT
+
+
+            def fixed():
+                return FIXED
+            """), ["KEPT", "TYPED"])
+
+    def test_a_module_table_handed_to_a_call_is_a_memo(self):
+        self.assertEqual(self.found_in("""\
+            BY_PLACE: dict = {}
+            BY_NAME = {}
+            FULL = {"a": 1}
+
+
+            def placed(path, measure):
+                return measure(path, BY_PLACE)
+
+
+            def named(path, measure):
+                return measure(path, cache=BY_NAME)
+
+
+            def full(path, measure):
+                return measure(path, FULL)
+            """), ["BY_PLACE", "BY_NAME"])
+
     def test_no_bare_lru_cache_and_no_module_level_memo_in_the_bake(self):
         rule = []
         folders = folder_modules()

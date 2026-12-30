@@ -78,6 +78,7 @@ func _a_joined_house_keeps_every_tower_body() -> void:
 	for house: Array in HOUSES_WITH_TOWERS:
 		var roof := MapRoof.new()
 		roof.map_catalogue = MapCatalogue.new()
+		roof.map_catalogue.set_meta(WayRecords.HELD, WayRecords.new())
 		roof.anchor_id = house[0]
 		var bodied: Dictionary[String, bool] = {}
 		for i: int in house.size():

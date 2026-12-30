@@ -128,8 +128,6 @@ def is_ring_piece(p):
 
 
 KIT_PIECES = ("wall", "tower", "gate")
-_KIT_FILES = None
-_ASSEMBLY_FILES = None
 
 
 def mesh_path(record):
@@ -143,26 +141,22 @@ def curtain_records():
     return gem_layout.pieces()
 
 
+@code_ran.memo()
 def kit_ring_files():
-    global _KIT_FILES
-    if _KIT_FILES is None:
-        records = curtain_records()
-        files = set()
-        for kit in WALL_KITS.values():
-            for key in KIT_PIECES:
-                file = mesh_path(records.get(kit.get(key) or ""))
-                if file:
-                    files.add(file)
-        _KIT_FILES = sorted(files)
-    return _KIT_FILES
+    records = curtain_records()
+    files = set()
+    for kit in WALL_KITS.values():
+        for key in KIT_PIECES:
+            file = mesh_path(records.get(kit.get(key) or ""))
+            if file:
+                files.add(file)
+    return sorted(files)
 
 
+@code_ran.memo()
 def assembly_files():
-    global _ASSEMBLY_FILES
-    if _ASSEMBLY_FILES is None:
-        from bake.inputs import gate_assembly
-        _ASSEMBLY_FILES = sorted({*gate_assembly.files(), *town_hedge.files()})
-    return _ASSEMBLY_FILES
+    from bake.inputs import gate_assembly
+    return sorted({*gate_assembly.files(), *town_hedge.files()})
 
 
 def curtain_wall(spec):
@@ -1336,7 +1330,8 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
     """The ring's pieces of one side of the outline (`row`: plan()'s) on side frame `g`. `ends`: ends_of()'s
     pair; `ways`: the corridors near (side_pieces.corridors_near()); `ceded` [(u0, u1)] the stretches of the side another key or a gate tower owns:
     the modules tile up to each, one that reaches the side's end takes the ring's corner there with it. A gate under a tower (stand_tower()) cuts
-    nothing of its own: the tower is the gate, the ring runs into its stubs."""
+    nothing of its own: the tower is the gate, the ring runs into its stubs. Nor does a side that runs behind a building (row's `front`): its
+    doorway line carries no ring."""
     import numpy as np  # noqa: I001
     from bake.side_pieces import side_stretches as stretches, way_clear
     k = P.sm.scale_of(world, e)
@@ -1364,7 +1359,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
     reach = [reach_of(row, kind, t, abs(g.dx) > abs(g.dy)) for t in ends]
     lo, hi = -reach[0] * k, g.L + reach[1] * k
     spans, pieces, hidden_gap, stood = [(lo, hi)], [], None, {}
-    if row["gate"] and not row.get("tower") and (not row.get("into") or kind in (STONE, RUINED, LOW_WALL) or gate_model or row.get("concealed")):
+    if row["gate"] and not row.get("tower") and not row.get("front") and (not row.get("into") or kind in (STONE, RUINED, LOW_WALL) or gate_model or row.get("concealed")):
         own = [w for w in ways if w["key"] == e["key"]]
         at = own[0]["u"] if own and "u" in own[0] else g.L / 2.0
         wide = (float((gate_model or {}).get("width") or 0.0) or GATE[kind]) * k
@@ -1422,12 +1417,12 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, ceded=())
         for a, b in stretches.minus([(lo, hi)], others):
             course(g.xy(a, far), g.xy(b, far), out, "^")
         course(g.xy(hi, far), g.xy(hi, off), (g.dx, g.dy), ">")
-        return clear(pieces, ways, ground)
-    if kind == LOW_WALL:
-        others = stretches.merged(others + way_spans(g, off, ways, MODULE[LOW_WALL][2] * k))
-    runs = stretches.minus(spans, others)
-    for a, b in runs:
-        course(g.xy(a, off), g.xy(b, off), out)
+    else:
+        if kind == LOW_WALL:
+            others = stretches.merged(others + way_spans(g, off, ways, MODULE[LOW_WALL][2] * k))
+        runs = stretches.minus(spans, others)
+        for a, b in runs:
+            course(g.xy(a, off), g.xy(b, off), out)
     kept = clear(pieces, ways, ground)
     if hidden_gap:
         at, wide, way_at = hidden_gap
