@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "No slit over the lip into the rock"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead"
 deep_check: "every shell storey before and after, in memory"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/cave-shell-bake-1231"
+worktree: "mume3d-bf-2143"
+stage_note: "W4 cave shell"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/cave-shell-bake-1231", "started": "2026-12-30T23:28:48Z"}
 ---
 
 # FIX.2443 — Over the opening from a cave into a hall the rock lip's head stops short of the cave's ceiling
