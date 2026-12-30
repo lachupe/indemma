@@ -15,6 +15,19 @@ func closed_over(grade: Dictionary, level: float, side: int, along: float, top: 
 		return field[0] == side and field[1] <= along and along <= field[2] and field[3] <= level and field[4] >= top)
 
 
+func hall_vault_runs_level(room: String, map: MapCatalogue, overlay: MapOverlay) -> void:
+	var own := Ceiling.outline_of(map, overlay, room)
+	for beyond: String in own["across"]:
+		if beyond.is_empty():
+			continue
+		var theirs := Ceiling.outline_of(map, overlay, beyond)
+		if theirs["hall_id"] != own["hall_id"] or Graded.edge_of(map, beyond).size() > 0:
+			continue
+		var here := Ceiling.floor_of(map, room) + TypedRead.num(own, "edge") * MapLayout.room_scale(map.layout, room)
+		var there := Ceiling.floor_of(map, beyond) + TypedRead.num(theirs, "edge") * MapLayout.room_scale(map.layout, beyond)
+		check(absf(here - there) < 0.05, "One vault runs level from %s to %s: %.2f, %.2f" % [room, beyond, here, there])
+
+
 func hall_on_a_ramp(room: String, plan: Dictionary, edge: PackedFloat32Array, map: MapCatalogue) -> void:
 	var grade := TypedRead.dict(plan, "grade")
 	var scale := TypedRead.num(plan, "scale", 1.0)
@@ -68,6 +81,7 @@ func run() -> void:
 		view.free()
 		if plan.has("grade"):
 			ramps += 1
+			hall_vault_runs_level(room, laid.catalogue, laid.overlay)
 			hall_on_a_ramp(room, plan, edge, laid.catalogue)
 	check(ramps > 0, "A dwarven hall on a ramp is measured from its floor")
 	end_test()

@@ -15,7 +15,7 @@ const HEAD_ROOM := 3.6
 const OVER := 0.05
 const POST := Vector2(0.74, 0.48)
 const POST_IN := 0.61
-const POST_OUT := 0.33
+const POST_OUT := 0.36
 const POSTED := 2.4
 const BAY := 1.6
 const PLINTH := 0.55
@@ -42,6 +42,18 @@ static func reach(edge: PackedFloat32Array, from: Vector3, to: Vector3) -> Vecto
 
 static func lowest(edge: PackedFloat32Array, from: Vector3, to: Vector3) -> float:
 	return reach(edge, from, to).x
+
+
+static func high_end(catalogue: MapCatalogue, id: String, outline: Dictionary) -> float:
+	var edge := edge_of(catalogue, id)
+	if edge.is_empty() or not DwarvenHall.selected(catalogue, id, WallKits.row("dwarven")):
+		return 0.0
+	var high := 0.0
+	for side: int in 4:
+		for hole: Vector2 in passages(catalogue, id, side):
+			high = maxf(high, reach(edge, at(side, hole.x, Grid.SIZE * 0.5), at(side, hole.y, Grid.SIZE * 0.5)).y)
+	return clampf(high / MapLayout.room_scale(catalogue.layout, id), 0.0,
+		maxf(TypedRead.num(outline, "cap") - TypedRead.num(outline, "edge") - TypedRead.num(outline, "rise"), 0.0))
 
 
 static func measure(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary) -> Dictionary:
@@ -118,11 +130,16 @@ static func lay(plan: Dictionary, edge: PackedFloat32Array, openings: Array[Arra
 			if not bears and run.y - run.x > POSTED:
 				for along: float in [run.x + POST_IN, run.y - POST_IN]:
 					posts.append([side, along, foot(edge, side, Vector2(along, along) + Vector2(-0.5, 0.5) * POST.x, scale), top])
-		if bears:
-			for hole: Vector2 in openings[side]:
+		var beyond := TypedRead.num_of(TypedRead.arr(plan, "skirts")[side])
+		if not bears and beyond < 0.0:
+			continue
+		for hole: Vector2 in openings[side]:
+			var under := beyond
+			if bears:
 				var clear := reach(edge, at(side, hole.x, half), at(side, hole.y, half)).y / scale + HEAD_ROOM
-				var under := minf(maxf(springing(plan, local) - HEAD_UNDER, clear), top - CROWN_DOWN - CROWN_TALL * 0.5)
-				heads.append([side, hole.x, hole.y, snappedf(under, 0.01), top])
+				var beam := minf(maxf(springing(plan, local) - HEAD_UNDER, clear), top - CROWN_DOWN - CROWN_TALL * 0.5)
+				under = beam if beyond < 0.0 else minf(beam, beyond)
+			heads.append([side, hole.x, hole.y, snappedf(under, 0.01), top])
 	return {"feet": feet, "fields": fields, "heads": heads, "crowns": crowns, "posts": posts, "plinths": plinths}
 
 

@@ -558,6 +558,8 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		outline["lift"] = snappedf(total - form, 0.05)
 		outline["edge"] = snappedf(float(outline["edge"]) + float(outline["lift"]), 0.01)
 		outline["rise"] = snappedf(form, 0.05)
+	if overlay != null and kind in [HEWN, VAULT]:
+		outline["edge"] = snappedf(float(outline["edge"]) + GradedHall.high_end(catalogue, id, outline), 0.01)
 	outline["hall"] = Rect2()
 	outline["hall_id"] = ""
 	if not hall.is_empty() and not kind.is_empty() and kind != TIMBER:

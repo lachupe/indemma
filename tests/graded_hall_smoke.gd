@@ -8,6 +8,8 @@ const SpaceFixture = preload("res://tests/space_fixture.gd")
 const MeshRays = preload("res://tests/mesh_rays.gd")
 
 const ORIGIN := 1.5333
+const EDGE := 6.56
+const OVER_97325 := 5.2
 const ALONG_51 := Vector2(-8.0, -1.6)
 
 
@@ -24,18 +26,18 @@ func ramp() -> PackedFloat32Array:
 
 
 func hall_plan(turn: int = 0) -> Dictionary:
-	var hall := Rect2(-24, -15.84, 40, 31.68)
+	var hall := Rect2(-8, -16, 28.8, 24)
 	var tops: Array = []
 	for side: int in 4:
 		var middle := Ceiling.NORMALS[side] * Grid.SIZE * 0.5
-		tops.append(Ceiling.profile(5.03, 1.3, hall, 0, middle.x, middle.z) if side % 2 == 1 else 5.03)
+		tops.append(Ceiling.profile(EDGE, 1.3, hall, 0, middle.x, middle.z) if side % 2 == 1 else EDGE)
 	var room_sides: Array[String] = ["open", "wall", "open", "open"]
 	var sides: Array[String] = []
 	for m: int in 4:
 		sides.append(room_sides[posmod(m - turn, 4)])
-	return {"kind": Ceiling.HEWN, "family": "worked", "variant": 0, "edge": 5.03, "rise": 1.3, "dwarven": true, "large": false, "turn": turn,
+	return {"kind": Ceiling.HEWN, "family": "worked", "variant": 0, "edge": EDGE, "rise": 1.3, "dwarven": true, "large": true, "turn": turn,
 		"hole": Rect2(), "sides": sides, "room_sides": room_sides, "through": [false, false, false, false], "tops": tops,
-		"hall": Ceiling.turn_rect(hall, -turn), "skirts": [-1.0, 3.7, -1.0, -1.0], "run_skirts": [[], [], [], []], "scale": 1.0,
+		"hall": Ceiling.turn_rect(hall, -turn), "skirts": [OVER_97325, 3.7, -1.0, -1.0], "run_skirts": [[], [], [], []], "scale": 1.0,
 		"dwarven_openings": 0, "brackets_only": false}
 
 
@@ -88,10 +90,11 @@ func check_sides() -> void:
 				height += 0.1
 			along += 0.1
 	check(plan["grade"]["fields"].all(func(field: Array) -> bool: return field[0] != 0 or field[1] >= 0.0), "The passage to 97325 stays open")
-	for head: Array in plan["grade"]["heads"]:
-		check(head[0] == 3 and ALONG_51.is_equal_approx(Vector2(head[1], head[2])), "Only the passage to 51 has a beam over it")
-		check(head[3] - ORIGIN >= 3.62, "The way to 51 keeps its head room: %.2f" % [head[3] - ORIGIN])
-	check(plan["grade"]["heads"].size() == 1 and plan["grade"]["posts"].size() == 2, "One beam and the two posts of the west wall")
+	var heads: Array = plan["grade"]["heads"]
+	check(heads.size() == 2 and plan["grade"]["posts"].size() == 2, "A beam over the way to 51, one over the way to 97325 and the two posts of the west wall")
+	check(heads[0][0] == 0 and heads[0][3] == OVER_97325 and heads[0][4] >= plan["tops"][0], "The stone over the way to 97325 starts at the vault behind it: %s" % [heads[0]])
+	check(heads[1][0] == 3 and ALONG_51.is_equal_approx(Vector2(heads[1][1], heads[1][2])), "The passage to 51 has a beam over it")
+	check(heads[1][3] - ORIGIN >= 3.62, "The way to 51 keeps its head room: %.2f" % [heads[1][3] - ORIGIN])
 	for post: Array in plan["grade"]["posts"]:
 		check(post[0] == 0 and post[2] <= floor_of(-8.0) and post[2] > floor_of(-8.0) - 0.2, "The west posts stand on the low floor")
 
@@ -99,10 +102,10 @@ func check_sides() -> void:
 func check_high_passage() -> void:
 	var raised := ramp()
 	for i: int in range(ReliefMaths.GRID_AT, raised.size()):
-		raised[i] += 0.3
+		raised[i] += 0.6
 	var plan := hall_plan()
-	var head: Array = Graded.lay(plan, raised, openings(), 1.0)["heads"][0]
-	check(head[3] >= ORIGIN + 0.3 + 3.59 and head[3] < head[4], "The beam rises to leave head room: %.2f" % [head[3] - ORIGIN - 0.3])
+	var head: Array = Graded.lay(plan, raised, openings(), 1.0)["heads"].back()
+	check(head[3] >= ORIGIN + 0.6 + 3.59 and head[3] < head[4], "The beam rises to leave head room: %.2f" % [head[3] - ORIGIN - 0.6])
 
 
 func check_mesh() -> void:
