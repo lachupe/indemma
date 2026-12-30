@@ -140,3 +140,7 @@ Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: 6cc0c8073
 ## Seen on main 2026-12-30 (Bugfixing)
 
 Picture of main bfe3f8e1bf from 1838 looking east (pics-main-bfe3f8e1bf/mindon.png): a white marble tower with arched door and steps, no grey watchtower. This answers the failed look of 2026-12-19 for 1838. The two lighthouses keep their elven lighthouse model (ruled right in the note of 2026-12-17). Left: an independent review with a named check.
+
+## House kit check 2026-12-30
+
+Fix 6cc0c80734 is on main. A picture of 30 December shows the white tower at 1838 east; the lighthouses were ruled right.
