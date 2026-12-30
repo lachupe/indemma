@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "The named Python tests are red before and green after"}
+topic_plan: "self"
+fast_check: "tests/test_code_ran.py tests/test_city_ring.py tests/test_entrance_fronts.py"
+deep_check: "landing gate"
 ---
 
 # FIX.2307 — entrance_fronts ways_of: skip gem-fronted ways instead of seating/carving pads
