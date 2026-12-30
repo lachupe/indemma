@@ -1067,9 +1067,22 @@ func check_waiting_look() -> void:
 	fighting = true
 	var before: int = link.sent.size()
 	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
-	check(link.sent.size() == before and inventory.window.container_note.text == "Contents not loaded · waiting to look inside",
-		"a tab opened while the client may not send says it waits: %s" % inventory.window.container_note.text)
+	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "),
+		"a tab the player opens in a fight is looked into at once: %s" % str(link.sent.slice(before)))
+	inventory.process_frame_work(0.1)
+	check(inventory.operations.active, "and the fight does not cancel the player's look")
+	inventory.operations.cancel("")
 	fighting = false
+	inventory.window.choose_tab(0, false)
+	inventory.model.invalidate_contents("carried|sack|1")
+	inventory.dispatch("inventory", false)
+	check(inventory.operations.active, "a read of the window's own is out")
+	feed("MMapper.Char.Command", {"id": "beforesack", "command": "inventory", "status": "pending"})
+	before = link.sent.size()
+	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
+	check(link.sent.size() == before and inventory.window.container_note.text == "Contents not loaded · waiting to look inside",
+		"a tab opened while a read is out says it waits: %s" % inventory.window.container_note.text)
+	feed("MMapper.Char.Command", {"id": "beforesack", "status": "observed"})
 	inventory.process_frame_work(0.1)
 	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and looks by itself once it may: %s" % str(link.sent.slice(before)))
 	check(inventory.window.container_note.text == "Contents not loaded · looking inside…",
