@@ -26,15 +26,7 @@ func run() -> void:
 			outside.append(id)
 	check(members > 0, "the map has rooms under shared vaults")
 	check(outside.is_empty(), "every room of a shared vault stands under it, not: %s" % ", ".join(outside))
-	var halls := "h5|1236|-3 h97309 h13399 h34367 h34393 h34431 h37246 h37929 h41099 h96469 h97395 h109675 h112173 h116201 h118592 h17840".split(" ")
-	var left := "7 9 51 13404 34366 34399 34430 37257 37929 37931 42142 42156 96689 96692 97405 99008 109674 109677 112190 112191 116203 116204 118594 118595".split(" ")
-	for id: String in laid.catalogue.room_table.ids():
-		var hall_id := str(Ceiling.hall_of(laid.catalogue, laid.overlay, id).get("id", ""))
-		var named := ""
-		for head: String in halls:
-			if hall_id == head or hall_id.begins_with(head + "|"):
-				named = head
-		if not named.is_empty() or id in left:
-			print("PROBE look %s hall %s left %s own '%s' drawn '%s'" % [id, named, id in left, Ceiling.own_look(laid.catalogue, laid.overlay, id),
-				Ceiling.ceiling_look(laid.catalogue, laid.overlay, id)])
+	for id: String in "7 9 51 13404 34366 34399 34430 37257 37929 37931 42142 42156 96689 96692 97405 99008 109674 109677 112190 112191 116203 116204 118594 118595".split(" "):
+		print("PROBE ways %s %s up %s down %s" % [id, laid.catalogue.room_table.name_of(id), KnownExits.drawn(laid.catalogue, id, "up"),
+			KnownExits.drawn(laid.catalogue, id, "down")])
 	end_test()
