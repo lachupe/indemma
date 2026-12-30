@@ -158,6 +158,9 @@ class HouseDrawersRules(unittest.TestCase):
         self.assertTrue(taken(room_crowns={"3": {"rooms": ["3"]}}))
         self.assertFalse(taken())
         self.assertFalse(taken(room_crowns={"3": {"rooms": ["3"]}}, plain_lids=BARE["plain_lids"]))
+        for over in ({"smial": True}, {"model_over": True}):
+            hill = {"1": court, "3": dict(inner, roof={"house": {}, **over})}
+            self.assertFalse(taken(room_crowns={"3": {"rooms": ["3"]}}, clusters=hill))
 
     def test_a_fitted_miniature_stands_only_in_its_drawn_frame(self):
         plan = "res://data/house_kit/plain/cottage.json"
