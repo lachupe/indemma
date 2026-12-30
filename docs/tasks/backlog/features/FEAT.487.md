@@ -1,7 +1,7 @@
 ---
 id: "FEAT.487"
 kind: "feature"
-status: "open"
+status: "parked"
 priority: "P2"
 area: "gameplay/magic"
 renamed_from: []
