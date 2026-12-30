@@ -5,6 +5,7 @@ const TRUNKS: StringName = &"flet_trunks"
 const DECKS: StringName = &"flet_decks"
 const SIDES: int = 8
 const FELLED: float = 0.001
+const CROWDING: Array[String] = ["flowers", "beehive"]
 
 static func trunks_of(catalogue: MapCatalogue, room: String, site: DressingSite, laid: Array[DressingRows]) -> PackedVector4Array:
 	var out := PackedVector4Array()
@@ -25,6 +26,11 @@ static func trunks_of(catalogue: MapCatalogue, room: String, site: DressingSite,
 			var top: float = floor_height + rows.laid[offset + 7] + tall
 			out.append(Vector4(point.x, point.y, DressingKeepOuts.trunk_radius(tall), top))
 	return out
+
+static func spared_by(catalogue: MapCatalogue, room: String, kind: String) -> String:
+	if not CROWDING.has(kind) or catalogue.layout.frame_of(room) != MapLayout.WORLD:
+		return ""
+	return "" if DressingKeepOuts.flets_above(catalogue, room).is_empty() else DressingKeepOuts.THROUGH_DECKS
 
 static func note(catalogue: MapCatalogue, room: String, trunks: PackedVector4Array) -> void:
 	var known: Dictionary = catalogue.get_meta(TRUNKS, {})

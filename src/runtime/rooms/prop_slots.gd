@@ -232,12 +232,14 @@ static func on_named_side(slot: Dictionary, toward: String) -> bool:
 	var point: Vector3 = slot["position"]
 	return Vector3(point.x, 0.0, point.z).normalized().dot(direction) > 0.6
 
-static func clear_scatter(room: MapRoomView, circles: Array[Vector3]) -> void:
+static func clear_scatter(room: MapRoomView, circles: Array[Vector3], spared: String = "") -> void:
 	for child: Node in room.get_children():
 		var batch := child as MultiMeshInstance3D
 		if batch == null or not bool(batch.get_meta("decorative", false)) or bool(batch.get_meta("overhead", false)):
 			continue
 		var kind: String = scatter_kind(batch)
+		if not spared.is_empty() and kind.contains(spared):
+			continue
 		var reach: float = NatureMeshes.drawn_radius_of(kind) if NatureKit.has(kind) else 1.0
 		var placements: Array = BatchPoses.of(batch)
 		for i: int in range(placements.size()):

@@ -277,7 +277,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				var cleared: Dictionary = PropAmounts.room_for(room, sides, spec, firm, rng, side, toward, item, key, spaced_memo)
 				if not cleared.is_empty() and (slot.is_empty() or PropSlots.on_named_side(cleared, toward)):
 					slot = cleared
-					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
+					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot), FletOpenings.spared_by(catalogue, room.id, kind))
 		var flank: Dictionary = stand.awaited(items, item) if on_host.is_empty() and not floats and place_kind in PropAmounts.STREWN_PLACES and not measured else {}
 		if not flank.is_empty():
 			slot = stand.between(slot, spec, toward, flank, taken, firm)

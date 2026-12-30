@@ -84,6 +84,11 @@ func felled(deck: float) -> void:
 	FletOpenings.note(map, "1", trunks)
 	check_eq(FletOpenings.holes_of(map, "2").size(), 2, "Each standing trunk opens the deck")
 	batch.set_meta("decorative", true)
+	for kind: String in FletOpenings.CROWDING:
+		PropSlots.clear_scatter(view, [Vector3(5.5, 5.5, 0.5)], FletOpenings.spared_by(map, "1", kind))
+	FletOpenings.fell(map, view)
+	check_eq(FletOpenings.holes_of(map, "2").size(), 2, "Flowers and a beehive leave a mallorn under a flet standing")
+	check(FletOpenings.spared_by(map, "1", "ladder").is_empty(), "A ladder still takes a mallorn")
 	PropSlots.clear_scatter(view, [Vector3(5.5, 5.5, 0.5)])
 	FletOpenings.fell(map, view)
 	check_eq(FletOpenings.holes_of(map, "2").size(), 1, "A tree a prop took leaves no opening")
