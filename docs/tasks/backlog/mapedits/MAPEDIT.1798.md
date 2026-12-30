@@ -14,12 +14,12 @@ verification: {"scenario": "Hover an effect's icon: the tooltip says how long it
 topic_plan: "self"
 fast_check: "effects_strip_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "8314b275b6e3 2026-12-30"
 landed_work: "9438b8589138"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "9438b8589138", "verdict": "land", "check": ["effects_strip_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "8314b275b6e3 2026-12-30"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["effects_strip_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "8314b275b6e3 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Hover an effect's icon: the tooltip says how long it has been on and about how long is left"
+stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Hover an effect's icon: the tooltip says how long it has been on and about how long is left"
 ---
 
 # MAPEDIT.1798 — dont we have spells timers? Why dont we show them in the tooltip at least?
@@ -147,4 +147,14 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: effects_strip_smoke
 - remaining: none
 - source: storage/tmp/hardening/review-1230-c.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-30 · dd87acf460a3 · indemma-reviewer (fresh, landed state)
+
+- reviewer: indemma-reviewer (fresh, landed state)
+- day: 2026-12-30
+- sha: dd87acf460a3
+- verdict: land
+- check: effects_strip_smoke
+- source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
