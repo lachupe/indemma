@@ -43,7 +43,6 @@ const USELESS_ALPHA: float = 0.72
 const FLASH_SECONDS: float = 0.35
 const FLASH_TINT := Color(1.0, 0.55, 0.4, 0.55)
 const LIT_SECONDS: float = 0.9
-const LIT_TINT := Color(2.4, 2.1, 1.3)
 
 var hud: Hud
 var model: ActionModel

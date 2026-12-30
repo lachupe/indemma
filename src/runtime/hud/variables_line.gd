@@ -95,7 +95,7 @@ func light(value: Button, now: String) -> void:
 	var before: String = str(_said.get(value, ""))
 	_said[value] = now if visible else ""
 	if visible and not before.is_empty() and now != before and now != NONE:
-		ActionNotice.flash(value, ActionNotice.LIT_TINT, ActionNotice.LIT_SECONDS)
+		ActionNotice.flash(value, HudStyle.LIT_TINT, ActionNotice.LIT_SECONDS)
 
 func button_pad(button: Button) -> float:
 	var box: StyleBox = button.get_theme_stylebox(&"normal")
