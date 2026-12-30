@@ -72,3 +72,7 @@ Blockers / unverified: <explicit, or none>
 - check: test_readings_materials.py, test_kit_house.py
 - source: storage/topics/house-kit-tickets-1229/closing-review.md
 - recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
+
+## House kit check 2026-12-30
+
+Fixes 73d3f1d8b6 and 1975294f31 are on main. Farmhouse 120682 has its log walls in tonight's world; two independent reviews said land.
