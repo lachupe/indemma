@@ -12,13 +12,17 @@ Every automatic command waits for one gate (FIX.714). The reads an inventory win
 so a first opening could take 5 s or more. Nothing read the equipment or the inventory before that first opening.
 
 ## Decision
-1. Opening the inventory is the player's own command. Its equipment, inventory and ground reads are all sent in the
-   frame of the press, in that order, ahead of queued automatic reads. No quiet time, fight or unanswered command holds
-   them; an open question and a session that cannot send still do.
+1. Opening the inventory is the player's own command. Its equipment, inventory and ground reads are queued at the
+   press, in that order, ahead of queued automatic reads. The core runs one quiet command at a time: `equipment` is
+   sent in the frame of the press, `inventory` and the ground each on the reply before it; with a background read out,
+   `equipment` goes right after its reply. No quiet time, fight or unanswered command holds them; an open question and
+   a session that cannot send still do. With a window operation active or an item command unanswered, they go in the
+   frame it ends.
 2. Each of the two lists is read once after login, automatically, owed until the gate opens. A reconnect that kept the
    lists asks nothing, and a core without quiet commands asks nothing.
 3. A pressed read goes without `auto`: from `quiet` 3 on the core queues it until MUME is idle and does not refuse it
-   for a fight (protocol spec section 36). A refusal as `not idle` or `fight` is retried a bounded number of times.
+   for a fight (protocol spec section 36). A read refused as `not idle`, `fight` or `busy` stays pressed at the queue's front and goes again after the settle
+   until it is answered, fails otherwise, the window closes or a question opens.
 4. Pressed reads go without the listing bracket, which the core gives only to `auto` reads. From `quiet` 3 on one
    follows another without the client's settle.
 5. Contents the window already knows stay shown while they are read again.
