@@ -185,6 +185,8 @@ func leads_next_door(catalogue: MapCatalogue, id: String, side: int, opening: Ve
 		var far: String = str(face.get("far", ""))
 		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not TypedRead.flag(face, "exit") or far.is_empty() or not layout.room_table.has(far):
 			continue
+		if TypedRead.text(face, "stands") == "up" and StairRun.seen(catalogue, id, far):
+			return true
 		if is_equal_approx(float(TypedRead.dict(face, "window").get("width", 0.0)) * 0.5, opening.y) and catalogue.drawn(far) \
 				and (MapRoomView.abuts(layout, id, side, far) and absf(layout.ground.floor_gap(far, id)) <= MapRoomView.OPENING_SLACK \
 					or MapRoomView.passes_under(layout, id, side, far) and MapRoomView.stands_above(layout, id, far)):

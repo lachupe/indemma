@@ -152,6 +152,8 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 			RoomFaces.build_face(view, surface, side, plane, step)
 	if not face and view.catalogue_of() != null:
 		RoomFaces.stand_blind(view, surface, side, plane, RoomFaces.in_piece(MapRoomView.level_step(view.catalogue_of(), view.id, side), view.piece_span))
+	if view.catalogue_of() != null and not view.surfaced:
+		StairPocket.stand(view, side)
 	FrameBudget.end(&"side.face")
 	FrameBudget.begin(&"side.lips", view.id)
 	RoomCliffs.build_corner_lips(view, side)
