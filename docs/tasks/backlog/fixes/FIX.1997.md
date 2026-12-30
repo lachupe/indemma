@@ -10,9 +10,9 @@ verification: {"scenario": "the acceptance lines hold in a test and in pictures 
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-review: {"reviewer": "fresh Opus subagent (join review)", "model": "opus", "day": "2026-12-28", "sha": "3f25bb513667", "verdict": "land", "check": ["outdoor_ways_rule_smoke", "face_opening_smoke"], "remaining": "Part: 37498 east, 111354 west", "source": "storage/bugfix-1226/1909-join-review.md", "topic": {}, "recorded_by": "9a7686a1-03f3-4834-8fb2-e72fd2753a33"}
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 track: "Bugfixing"
+implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "7c56d1c657a7", "verdict": "land", "check": ["outdoor_ways_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-176.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1997 — Underground rooms beside open land show a sky mixed with rock, or a black one
@@ -106,3 +106,14 @@ The built part has landed (3f25bb5136 is in main). Left: 37498 east (open shaft 
 ## Decisions and evidence
 
 30 Dec, Bugfixing: outdoor_ways_smoke was a stale test since FIX.2176, corrected on fix/1997-ways-smoke-1229 @ 7c56d1c657 (review 176). Room 37498 keeps its mixed sky, because its open shaft would show the full sky too. Room 111354: fix/1997-cave-sky-1229 @ 6a32eaddfd HELD: north and up are better, but west, into the cave, open sky shows and no mouth; find out first why the mouth is not seen there.
+
+## Independent review 2026-12-30 · 7c56d1c657a7 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 7c56d1c657a7
+- verdict: land
+- check: outdoor_ways_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-176.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
