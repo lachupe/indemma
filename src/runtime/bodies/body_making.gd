@@ -58,7 +58,8 @@ func drop() -> void:
 	Workers.let_go(_task)
 	_task = NO_TASK
 	if is_instance_valid(_body):
-		(_body as Node3D).free()
+		var left: Node3D = _body
+		left.free()
 	_body = null
 	state = State.FAILED
 
