@@ -221,6 +221,13 @@ func led_up(i: int) -> Array:
 			found.append(_out_to[e])
 	return found
 
+func led_from(i: int) -> Array:
+	var found: Array = []
+	for k: int in range(_in_start[i], _in_start[i + 1]):
+		if _out_dir[_in_exit[k]] in GridSky.WAY_CODES:
+			found.append(_out_from[_in_exit[k]])
+	return found
+
 func text_of(i: int) -> String:
 	if _text.has(i):
 		return _text[i]
@@ -389,14 +396,7 @@ class GridSky extends SkyRule:
 		return found
 
 	func water_ways(room: Variant) -> Array:
-		var map: SpaceRules = rules()
-		var i: int = int(room)
-		var found: Array = ways(room)
-		for k: int in range(map._in_start[i], map._in_start[i + 1]):
-			var e: int = map._in_exit[k]
-			if map._out_dir[e] in WAY_CODES:
-				found.append(map._out_from[e])
-		return found
+		return ways(room) + rules().led_from(int(room))
 
 	func above(room: Variant) -> Array:
 		return rules().led_up(int(room))
