@@ -204,6 +204,27 @@ The user, 29 December: "this square tile set used everywhere is NOT correct. Mor
 ([0589](../adr/0589-moria-is-hewn-and-polished-stone-square-tiles-only-where-a-room-names.md)). Worked walls are the mountain itself, dressed and polished, without a tile grid or block courses. Tiles and slabs
 appear where a room names them.
 
+## Age over the good work
+
+The user, 30 December, on the Gate and Crossroads pictures: "You have brand new halls, yellowish (is this correct?) and lights in the walls, working and
+functional. But moria is abandoned orc inhabited place. Who does the lights? Who fixes the things? It should be dirty, dark, covered with dust and may be a
+little cobwebs. (very little, dust is better) I mean figuratively, not extactly \"do this\"". And: "What you do right now is the brand new look, and it
+looks great."
+
+The words agree. Inside Durin's Gate (34357): "Sconces and lamps, unused now for centuries". Durin's Way (34284): grey granite and white marble, "the
+lanterns, hanging from rings in the ceiling, are broken and useless". By a plain word search over the 1,247 Moria rooms, about 74 name dust and about a
+dozen name cobwebs.
+
+*How to do it is a proposal, not the user's order:*
+
+- **The new look is what the dwarves built.** Keep its shapes and stone. Age goes over it as a second layer, so one hall can be cleaner or fouler than the next.
+- **Nobody tends the lamps.** Dwarven lamps, niches and sconces are dark, some broken or gone. Light is what you carry, daylight, and fires where the words
+  give someone who keeps them.
+- **Dust first.** Grey and dull, thick in corners, on ledges and at pier feet, thin where feet pass. The polish shows only on the worn way.
+- **Neglect.** Chips, fallen pieces, stains. Soot, bones and filth where orcs or trolls live, not everywhere.
+- **Cobwebs almost never:** where the words name them, and a rare corner.
+- **Colour.** The stone is grey, white and black. Yellow comes only from the flame you carry.
+
 ## Fog and air
 
 Today one thin, nearly black haze covers everything underground. It is right for corridors and too thin for depth: at a distance of 100 units it hides
@@ -261,3 +282,4 @@ Walls by the December reading (FIX.1407) run beside this and change more of what
 
 - **Daylight in rooms the game calls dark** (28 December): yes, by day, wherever there is a window or shaft to the outside. See [Daylight](#daylight).
 - **The trial at Durin's Bridge and the Endless Stair** (28 December): it waits for the [junction plan](moria-junctions.md).
+- **Moria looks abandoned, not new** (30 December): dark, dirty, dusty, hardly any cobwebs; meant as a direction, not a list. See [Age](#age-over-the-good-work).
