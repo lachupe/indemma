@@ -5,13 +5,18 @@ status: "open"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-bc"
 requests: ["6e352f4533d7dbb3017ff37a7a25872a"]
 verification: {"live": "In first person #createticket opens the consent dialog with a free mouse, it can be answered and the ticket is sent"}
 topic_plan: "self"
 fast_check: "smoke: a real dialog window frees the pointer and closing gives it back"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
+stage: "in-progress"
+branch: "fix/2426-dialog-frees-mouse-1230"
+worktree: "mume3d-bf-2426"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/2426-dialog-frees-mouse-1230", "started": "2026-12-30T18:51:10Z"}
 ---
 
 # FIX.2426 — #createticket in first person: the consent dialog opens without the mouse, so it cannot be answered
