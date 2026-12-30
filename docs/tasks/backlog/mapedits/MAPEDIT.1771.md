@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1771"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "db5c6ea1a7be263e5e772d0c08072f70"
 requested_at: "2026-12-29T19:43:15Z"
 reporter: "86c4c606"
@@ -14,12 +14,12 @@ verification: {"visual": "Open the picker without pointing at a cell"}
 topic_plan: "self"
 fast_check: "emote_picker_smoke"
 deep_check: "emote_picker_smoke"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "81492117f3b2", "verdict": "land", "check": ["emote_picker_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-evening.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/npcs-stay-1769-1229@81492117f3b2ef4da2ad0ee53b7cd1760ead249f"
-worktree: "mume3d-hs-size"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-size", "branch": "fix/npcs-stay-1769-1229@81492117f3b2ef4da2ad0ee53b7cd1760ead249f", "started": "2026-12-29T22:16:45Z"}
+landed: "19bdf8cc6496 2026-12-30"
+landed_work: "81492117f3b2"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "81492117f3b2", "verdict": "land", "check": ["emote_picker_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-evening.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "19bdf8cc6496 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1771 — why is there "beckon" in the lower left corner of the smiley selector?

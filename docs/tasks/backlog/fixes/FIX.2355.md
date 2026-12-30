@@ -1,21 +1,21 @@
 ---
 id: "FIX.2355"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 verification: {"scenario": "A long Route run and its stop, then a third-person run across the screen"}
 topic_plan: "self"
 fast_check: "travel_zoom_smoke"
 deep_check: "third_person_camera_smoke"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3b51652d2659", "verdict": "land", "check": ["travel_zoom_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-zoom.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-stage: "handed-over"
-branch: "fix/walk-zoom-2355-1229@3b51652d2659cb63610ef5d5d60f9cc109c47009"
-worktree: "mume3d-hs-fight2"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-fight2", "branch": "fix/walk-zoom-2355-1229@3b51652d2659cb63610ef5d5d60f9cc109c47009", "started": "2026-12-29T20:31:54Z"}
+landed: "cc957c354044 2026-12-30"
+landed_work: "3b51652d2659"
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3b51652d2659", "verdict": "land", "check": ["travel_zoom_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-zoom.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "cc957c354044 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: none; camera unclear: the text of FIX.2355 names MAPEDIT.1686; say whose request it is with task_index.py set FIX.2355 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 A long Route run and its stop, then a third-person run across the screen"
 ---
 
 # FIX.2355 — The camera zooms out too far and too fast while walking (Route up to 69, Two heights at 59 a second)

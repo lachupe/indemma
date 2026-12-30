@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1651"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 request_id: "9baaa21fa501346d8c4d7301411194fb"
 requested_at: "2026-12-29T15:34:15Z"
 reporter: "86c4c606"
@@ -15,11 +15,10 @@ topic_plan: "self"
 fast_check: "wave4_dialogs_smoke"
 deep_check: "TestQuestionLines in indemma-libs, landing gate"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "handed-over"
-branch: "integration/reports-client-1230@352c23dcf0"
-worktree: "mume3d-hs-cam"
-stage_note: "needs indemma-libs fix/question-1651-1229@74114b8842 first"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-cam", "branch": "integration/reports-client-1230@352c23dcf0", "started": "2026-12-29T23:55:05Z"}
+landed: "5eb503d3d610 2026-12-30"
+landed_work: "352c23dcf063"
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1651 — Oh, this quistion did NOT appear on my screen, this needs a raise and be shown as selection
