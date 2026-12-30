@@ -220,8 +220,7 @@ func slots_and_orders() -> void:
 	for verb: String in ["hit", "kill"]:
 		clock_now += 5.0
 		tell()
-		if orders.buttons.has(verb):
-			check(click(orders.buttons[verb]) == ["order followers %s guard" % verb], "the followers' %s at the guard is sent at once: %s" % [verb, sent])
+		check(orders.buttons.has(verb) and click(orders.buttons[verb]) == ["order followers %s guard" % verb], "the followers' %s at the guard is sent at once: %s" % [verb, sent])
 	clock_now += 5.0
 
 func a_help_spell() -> void:
@@ -230,6 +229,10 @@ func a_help_spell() -> void:
 	for id: int in aimed:
 		director.targets.select(id)
 		check(hud.spell_buttons.aim_of(cure) == aimed[id], "a help spell is aimed at one of our side only, %s: '%s'" % [chars.occupants[id]["name"], hud.spell_buttons.aim_of(cure)])
+	say("Room.Chars.Add", {"id": 32, "name": "a Bree guard", "type": "npc"})
+	director.targets.select(32)
+	check(not director.targets.target_word().is_empty() and hud.spell_buttons.aim_of(cure) == director.targets.target_word(), "a guard of our side among them: '%s'" % hud.spell_buttons.aim_of(cure))
+	say("Room.Chars.Remove", 32)
 	director.targets.select(-1)
 
 func the_ally_key() -> void:

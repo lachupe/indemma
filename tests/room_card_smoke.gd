@@ -227,6 +227,7 @@ func rows_alone() -> void:
 		"a follower or the own mount": [{"name": "a black wolf", "type": "npc", "company": true}, InfoBar.COMPANY],
 		"a follower fighting you": [{"name": "a black wolf", "type": "npc", "company": true, "fighting": "you"}, InfoBar.HOSTILE],
 		"a keeper": [{"name": "Barliman Butterbur", "type": "npc", "role": "innkeeper"}, InfoBar.KEEPER],
+		"a keeper in one's own company": [{"name": "Barliman Butterbur", "type": "npc", "role": "innkeeper", "company": true}, InfoBar.KEEPER],
 		"a keeper of the other side": [{"name": "an orkish innkeeper", "type": "npc", "role": "innkeeper", "other_side": true}, InfoBar.HOSTILE],
 		"a keeper fighting you": [{"name": "Barliman Butterbur", "type": "npc", "role": "innkeeper", "fighting": "you"}, InfoBar.HOSTILE],
 		"a neutral player": [{"name": "Radagast", "type": "neutral"}, InfoBar.NEUTRAL],
