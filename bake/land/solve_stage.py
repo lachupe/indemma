@@ -32,8 +32,9 @@ def solve_stage(ctx):
     all_spaces = ctx.spaces
     begun = solve_prepare.begin(ctx, body, clock)
     layer, story, spaces, solve_out = begun.layer, begun.story, begun.spaces, begun.solve_out
-    height, rh_height, neighbours, height_report, solve, story_solved = solve_regions.merged(rooms, regions.take(), story, len(begun.land.hills))
     members = begun.solve_body - solve_out
+    height, rh_height, neighbours, height_report, solve, story_solved = solve_regions.merged(
+        rooms, regions.take(), members, story, len(begun.land.hills))
     ids = [i for i, r in rooms.items() if r["z"] == 0 and i in members and i not in layer["absent"]]
     in_areas = set().union(*[area["mask"] for area in layer["surface"]])
     for area in layer["surface"]:
