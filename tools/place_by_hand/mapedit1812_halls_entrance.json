@@ -91,20 +91,7 @@
 						]
 					},
 					{
-						"x": 31.625,
-						"points": [
-							[
-								-45.5,
-								4.6
-							],
-							[
-								-44.5,
-								4.6
-							]
-						]
-					},
-					{
-						"x": 32.0,
+						"x": 31.875,
 						"points": [
 							[
 								-45.5,
@@ -117,7 +104,7 @@
 						]
 					},
 					{
-						"x": 32.0625,
+						"x": 31.9375,
 						"points": [
 							[
 								-45.5,
@@ -130,7 +117,7 @@
 						]
 					},
 					{
-						"x": 32.4375,
+						"x": 32.3125,
 						"points": [
 							[
 								-45.5,
@@ -160,32 +147,28 @@
 					"map:97313",
 					"map:86"
 				],
-				"evidence": "FEAT.844, the user, 2026-12-28, “some kind of ramp going down slowly to a lower level”. The homes street floor drops 4.6 m west over 30 m to the grand hall. Its eastern 10 m stay level at the doors to 50 and 51. Undo: drop this hillside with the six moves. MAPEDIT.1812, the user, 2026-12-30, “Keep it in the mountain, in the instance and add the stairs etc.”: Marble Staircase (86) falls 4.6 m west from the front arch in two flights of 14 and 15 treads with a landing between, down to 85. The stair lies 6 m wide on the arch's axis, a 0.5 m kerb and a 3.5 m paved road north of it; the lines stand on whole metres of the room so the drawn floor keeps them. Undo: drop the six lines from x 31.5, the stair and 86.",
+				"evidence": "FEAT.844, the user, 2026-12-28, “some kind of ramp going down slowly to a lower level”. The homes street floor drops 4.6 m west over 30 m to the grand hall. Its eastern 10 m stay level at the doors to 50 and 51. Undo: drop this hillside with the six moves. MAPEDIT.1812, the user, 2026-12-30, “Keep it in the mountain, in the instance and add the stairs etc.”: Marble Staircase (86) falls 4.6 m west from the front arch in two flights of 14 and 15 treads with a landing between, down to 85. The top is one paved floor across stair and road, 3 m deep before the arch wall, so that a cart comes up the road, turns there and leaves by the arch. The stair lies 6 m wide on the arch's axis, a 0.5 m kerb and a 3.5 m paved road north of it; the lines stand on whole metres of the room so the drawn floor keeps them. Undo: drop the five lines from x 31.5, the stair and 86.",
 				"stairs": {
 					"map:86": {
 						"flights": [
 							{
-								"from": 31.625,
-								"to": 32.0,
+								"from": 31.5,
+								"to": 31.875,
 								"treads": 14
 							},
 							{
-								"from": 32.0625,
-								"to": 32.4375,
+								"from": 31.9375,
+								"to": 32.3125,
 								"treads": 15
 							}
 						],
 						"landings": [
 							{
-								"from": 31.5,
-								"to": 31.625
+								"from": 31.875,
+								"to": 31.9375
 							},
 							{
-								"from": 32.0,
-								"to": 32.0625
-							},
-							{
-								"from": 32.4375,
+								"from": 32.3125,
 								"to": 32.5
 							}
 						],

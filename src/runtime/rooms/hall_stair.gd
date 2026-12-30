@@ -23,8 +23,8 @@ static func of(catalogue: MapCatalogue, id: String) -> Dictionary:
 	stair["off"] = 0.0
 	var edge := catalogue.layout.ground.edge(id) if catalogue.layout.ground != null else PackedFloat32Array()
 	if edge.size() == ReliefMaths.GRID_SIZE:
-		var foot: Array = record["landings"][0]
-		stair["off"] = ReliefMaths.grid_height(edge, Vector2(float(foot[0]) + 0.5, 0.0)) - float(foot[2])
+		var rest: Array = record["landings"][0]
+		stair["off"] = ReliefMaths.grid_height(edge, Vector2(float(rest[0]) + 0.5, 0.0)) - float(rest[2])
 	return stair
 
 
@@ -62,15 +62,14 @@ static func tread_top(stair: Dictionary, flight: Array, tread: int) -> float:
 
 
 static func standing(stair: Dictionary) -> Vector3:
-	var landing: Array = stair["landings"][1]
+	var landing: Array = stair["landings"][0]
 	var local := Vector3((float(landing[0]) + float(landing[1])) * 0.5, 0.0, middle(stair))
 	local.y = walked(local, stair)
 	return local
 
 
 static func route(stair: Dictionary, way: String, spot: Vector3, entering: bool) -> PackedVector3Array:
-	var foot: Array = stair["landings"][0]
-	var gate := Grid.SIZE * 0.5 if way == "east" else (float(foot[0]) + float(foot[1])) * 0.5
+	var gate := Grid.SIZE * (0.5 if way == "east" else -0.5)
 	var from := gate if entering else spot.x
 	var to := spot.x if entering else gate
 	var stations: Array[float] = []
@@ -143,19 +142,28 @@ static func paving(stair: Dictionary) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var half := Grid.SIZE * 0.5
+	var flights: Array = stair["flights"]
 	for metre: int in int(Grid.SIZE):
 		var from := -half + metre
 		var shade := 0.9 if metre % 2 == 0 else 0.82
-		slab(tool, stair, from, from + 1.0, stair["road"], LIFT - PAVING, LIFT, shade, 2)
-	for landing: Array in stair["landings"]:
-		slab(tool, stair, float(landing[0]), float(landing[1]), stair["stair"], LIFT - PAVING, LIFT, 0.95, 3)
-	var foot: Array = stair["landings"][0]
-	var last: Array = stair["flights"].back()
-	for metre: int in int(Grid.SIZE):
-		var from := -half + metre
-		if from >= float(foot[1]) and from < float(last[1]):
+		if not stair["landings"].any(func(landing: Array) -> bool:
+				return at_the_end(landing) and from >= float(landing[0]) and from < float(landing[1])):
+			slab(tool, stair, from, from + 1.0, stair["road"], LIFT - PAVING, LIFT, shade, 2)
+		if from >= float(flights.front()[0]) and from < float(flights.back()[1]):
 			slab(tool, stair, from, from + 1.0, stair["kerb"], -UNDER, KERB_HIGH, 0.88, 1)
+	for landing: Array in stair["landings"]:
+		var strip: Array = across_all(stair) if at_the_end(landing) else stair["stair"]
+		var pieces := maxi(1, roundi((float(strip[1]) - float(strip[0])) / PIECE))
+		slab(tool, stair, float(landing[0]), float(landing[1]), strip, LIFT - PAVING, LIFT, 0.95, pieces)
 	return GpuReadback.made(tool)
+
+
+static func at_the_end(landing: Array) -> bool:
+	return float(landing[0]) <= -Grid.SIZE * 0.5 or float(landing[1]) >= Grid.SIZE * 0.5
+
+
+static func across_all(stair: Dictionary) -> Array:
+	return [minf(float(stair["stair"][0]), float(stair["road"][0])), maxf(float(stair["stair"][1]), float(stair["road"][1]))]
 
 
 static func slab(tool: SurfaceTool, stair: Dictionary, from: float, to: float, strip: Array, bottom: float, top: float,

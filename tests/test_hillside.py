@@ -411,6 +411,15 @@ class Shipped(unittest.TestCase):
         self.assertEqual(self.steep(hillside_spec.Hillside(hall(stairs={"down": stair()})), rects), [])
         self.assertEqual([found[:2] for found in self.steep(hillside_spec.Hillside(hall()), rects)], [("down", "east")])
 
+    def test_a_stair_with_a_road_tops_out_on_one_floor_a_cart_can_turn_on(self):
+        for space, stated in self.hills.items():
+            for key, said in stated.get("stairs", {}).items():
+                top = max(said["landings"], key=lambda landing: landing["to"])
+                self.assertGreaterEqual((top["to"] - top["from"]) * CELL, 2.5, "%s %s" % (space, key))
+                self.assertGreater(top["from"], max(flight["from"] for flight in said["flights"]))
+                for flight in said["flights"]:
+                    self.assertGreaterEqual((flight["to"] - flight["from"]) * CELL / flight["treads"], 0.38, "%s %s" % (space, key))
+
     def test_ramp_segments_respect_walk_and_climb_limits(self):
         for space, stated in self.hills.items():
             hill = hillside_spec.Hillside(stated)
