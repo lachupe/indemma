@@ -99,7 +99,7 @@ func run() -> void:
 	check(told.is_empty() and not link.broken(), "two pings lost: the link still stands")
 	quality.take(LinkQuality.BLOCKED)
 	check(told == [true] and link.broken() and link.words() == "MUME does not answer" and link.colour() == HudStyle.ink(link, &"danger")
-		and link.tooltip_text.contains("for 15 seconds"), "three in a row after an answer: a broken link in red, '%s'" % link.tooltip_text)
+		and link.tooltip_text.contains("the last 3 pings"), "three in a row after an answer: a broken link in red, '%s'" % link.tooltip_text)
 	for i: int in range(LinkQuality.WINDOW):
 		quality.take(LinkQuality.BLOCKED)
 	check(told == [true] and link.broken(), "said once, and it stays while nothing answers")

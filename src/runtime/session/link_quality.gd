@@ -136,7 +136,7 @@ func silent() -> bool:
 	return _answered and _unanswered >= SILENT_AFTER
 
 func silence_words() -> String:
-	return "No reply from %s for %d seconds" % [host, roundi(_unanswered * INTERVAL)]
+	return "No reply from %s to the last %d pings" % [host, _unanswered]
 
 func replies() -> Array[float]:
 	var out: Array[float] = []

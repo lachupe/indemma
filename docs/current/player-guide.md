@@ -28,8 +28,8 @@ The keys below are the ones the game ships with. You can change every one of the
    character… at the list's head is its own step. Each character plays its own profile; one without a profile gets one
    made first. Opened while playing, the window names the character in the game and only shows.
 4. If the connection closes, the start window shows the reason, and it stays in Communications under **System**. If the
-   network stops answering while you play, after about 15 seconds the ping reads **no reply** in red, the link mark breaks
-   and turns red, and a line above the bars and under **System** says so.
+   network stops answering while you are connected, after about 20 seconds the ping reads **no reply** in red, the link mark
+   breaks and turns red, and a line above the bars and under **System** says so.
 
 An online **profile** uses the MUME character's name. It stores sex, side, race and subrace, class (warrior, ranger,
 scout, healer, mage), a body chosen in a turning preview, and the map mode. A click on the portrait top left opens

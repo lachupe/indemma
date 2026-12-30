@@ -21,6 +21,10 @@ const WORDS: Dictionary = {
 static func of(why: String) -> Array:
 	return WORDS.get(why, [why.capitalize(), ""])
 
+static func closed(why: String) -> String:
+	var said: String = why.trim_suffix(".") if not why.is_empty() else "MUME closed the connection"
+	return said.left(1).to_upper() + said.substr(1) + "."
+
 ## The status pill's word for MMapper's `game`: "" while playing or unsaid, else the title in lower case ("in the void").
 static func pill(game: String) -> String:
 	return "" if game.is_empty() or game == "playing" else str(of(game)[0]).to_lower()

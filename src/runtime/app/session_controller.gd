@@ -127,7 +127,6 @@ var _corpse_room: String = ""
 var _room_before: String = ""
 var _session_upstream: String = ""
 var _minimum_said: bool = false
-var _link_up: bool = false
 var _login_ended: bool = false
 var _connect_held: bool = false
 var _hold_said: bool = false
@@ -1271,7 +1270,6 @@ func on_link_state(state: String) -> void:
 	hud.link.use(ports.session.link_now().current_transport())
 	hud.link.show_state(state, "", "", "", ports.session.link_now().last_error)
 	if state == "connected":
-		_link_up = true
 		_minimum_said = false
 		hud.reaction_places.tell("Connected to " + ports.session.link_now().target() + ".", Reactions.LINK_CONNECTED)
 		ports.body_view.confirm_body(false)
@@ -1279,7 +1277,8 @@ func on_link_state(state: String) -> void:
 	elif state == "disconnected":
 		var lost: String = ports.session.link_now().last_error
 		hud.reaction_places.tell(lost if not lost.is_empty() else "Disconnected.", Reactions.LINK_LOST)
-		tell_link_closed(lost)
+		if _session_upstream == "connected":
+			tell_closed(lost, not lost.is_empty())
 		set_remote_echo(true)
 		ports.ui.login_dialog().end()
 		hud.gate.set_terminal_login(false)
@@ -1302,14 +1301,12 @@ func on_link_state(state: String) -> void:
 			ports.session.set_game_away("")
 			show_body()
 
-func tell_link_closed(why: String) -> void:
-	if not _link_up:
-		return
-	_link_up = false
-	if not why.is_empty():
-		tell_lost("Disconnected: %s." % why.trim_suffix("."))
-	elif ports.session.game_away() != "gone":
-		ports.ui.tell("Disconnected.")
+func tell_closed(why: String, by_itself: bool) -> void:
+	var words: String = "Disconnected. " + AwayWords.closed(why) if by_itself else "Disconnected."
+	if by_itself and ports.session.game_away() in ["", "void"]:
+		tell_lost(words)
+	else:
+		ports.ui.tell(words)
 
 func tell_lost(words: String) -> void:
 	ports.ui.status.say(words, HudStyle.markup_colour(&"danger"))
@@ -1370,6 +1367,7 @@ func on_session_state(payload: Dictionary) -> void:
 	if upstream == "disconnected":
 		commands.engine.forget_partial()
 		if was == "connected":
+			tell_closed(ports.session.link_now().last_error, true)
 			leave_game("gone")
 	elif game in ["rented", "quit", "menu", "void"]:
 		leave_game(game)
@@ -1397,11 +1395,8 @@ func leave_game(why: String) -> void:
 		hud.gauges.clear()
 	ports.ui.show_away()
 	var words: Array = AwayWords.of(why)
-	var said: String = "%s. %s" % [words[0], words[1]]
-	hud.reaction_places.tell(said, Reactions.LINK_AWAY)
-	if why == "gone":
-		tell_lost(said)
-	else:
+	hud.reaction_places.tell("%s. %s" % [words[0], words[1]], Reactions.LINK_AWAY)
+	if why != "gone":
 		ports.ui.tell(str(words[0]) + ".")
 
 func return_to_game() -> void:

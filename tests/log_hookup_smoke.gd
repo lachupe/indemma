@@ -188,25 +188,38 @@ func lost_connection() -> void:
 	quality.take(30.0)
 	check((said_since.call(before) as PackedStringArray).size() == 2, "and so is its return")
 	before += 2
+	var upstream: Callable = func(state: String, game: String = "playing") -> void:
+		link.feed([["MMapper.Session.State", {"role": "driving", "upstream": state, "game": game, "echo": true}]])
 	controller.on_link_state("connected")
+	upstream.call("connected")
 	link.last_error = "Connection closed (code 1006)"
 	controller.on_link_state("disconnected")
-	controller.on_link_state("connecting")
+	controller.on_link_state("connected")
 	controller.on_link_state("disconnected")
-	check(said_since.call(before) == PackedStringArray(["Disconnected: Connection closed (code 1006)."]),
-		"a closed connection is said with its reason, a try that never connected is not: %s" % [said_since.call(before)])
+	check(said_since.call(before) == PackedStringArray(["Disconnected. Connection closed (code 1006)."])
+		and app.contexts.ui.status.text_colour == HudStyle.markup_colour(&"danger"),
+		"a closed connection is said in red with its reason, a try that never reached MUME is not: %s" % [said_since.call(before)])
 	before += 1
 	link.last_error = ""
 	controller.on_link_state("connected")
+	upstream.call("connected")
 	controller.on_link_state("disconnected")
-	check(said_since.call(before) == PackedStringArray(["Disconnected."]), "one the player closed is said without a reason")
+	check(said_since.call(before) == PackedStringArray(["Disconnected."]) and app.contexts.ui.status.text_colour.is_empty(),
+		"one the player closed is said plainly, without a reason")
 	before += 1
 	controller.on_link_state("connected")
-	for upstream: String in ["connected", "disconnected"]:
-		link.feed([["MMapper.Session.State", {"role": "driving", "upstream": upstream, "game": "playing", "echo": true}]])
+	upstream.call("connected")
+	upstream.call("disconnected")
 	controller.on_link_state("disconnected")
-	var gone: PackedStringArray = said_since.call(before)
-	check(gone.size() == 1 and gone[0].contains("MUME has closed the connection"), "MUME going, and the link closed after it, is said once: %s" % [gone])
+	check(said_since.call(before) == PackedStringArray(["Disconnected. MUME closed the connection."]),
+		"MUME going, and the link closed after it, is said once: %s" % [said_since.call(before)])
+	controller.on_link_state("connected")
+	upstream.call("connected")
+	upstream.call("connected", "rented")
+	upstream.call("disconnected", "unknown")
+	check(app.contexts.ui.status.text.contains("MUME closed the connection") and app.contexts.ui.status.text_colour.is_empty(),
+		"MUME closing after a rent is no alarm")
+	controller.on_link_state("disconnected")
 
 func run() -> void:
 	root.size = Vector2i(1280, 800)

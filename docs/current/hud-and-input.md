@@ -438,8 +438,8 @@ shows them). `#notice` writes beside the player frame (`HighlightNotice`), `#ban
 (`GroupCalls.show_banner()`), `#fight` on the smaller line over the fight band (`GroupCalls.show_line()`), `#tells`
 in the floating tells area (`FloatingMessages`), and `#status` to the client's status words (`StatusNotice`: failures,
 results, data collection and position, never a confirmation of a view or mode; they go to
-Communications under System, and show for `ActionNotice.STATUS_SECONDS` in the `ActionNotice` line in the text colour, also with no
-game connected). `#gauge` manages lasting player-made pills (`GaugesRow`) stacked above the target/door row inside
+Communications under System, and show for `ActionNotice.STATUS_SECONDS` in the `ActionNotice` line in the text colour,
+also with no game connected). `#gauge` manages lasting player-made pills (`GaugesRow`) stacked above the target/door row inside
 `StatusCorner` (cleared when leaving the game or at link down; `NAME=` removes one, `-clear` empties all, bare `#gauge`
 lists them). `bubble` (over the speaker) has no place yet. A zone only shows.
 
