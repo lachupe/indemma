@@ -1422,6 +1422,9 @@ func set_faded(value: bool) -> void:
 	show_glows()
 	for piece: MeshInstance3D in pieces:
 		PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, value, look_in_way)
+	var passage := get_node_or_null(HallPassage.NODE) as Node3D
+	if passage != null:
+		HallPassage.fade(passage, value, look_in_way)
 
 func look_in_way(material: Material, piece: GeometryInstance3D) -> Material:
 	if piece.has_meta("faded_material"):
@@ -1433,4 +1436,5 @@ func show_glows() -> void:
 		glow.visible = not faded and not unlit
 
 func blocks(from: Vector3, to: Vector3) -> bool:
-	return not pieces.is_empty() and SightCone.Model.blocks(pieces, extent, global_transform, from, to)
+	return HallPassage.blocks(self, from, to) or (not pieces.is_empty()
+		and SightCone.Model.blocks(pieces, extent, global_transform, from, to))

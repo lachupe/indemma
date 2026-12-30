@@ -11,7 +11,6 @@ extends RefCounted
 ## The view's meta key: the opening's four corners in the view's frame (x east, z south), cut OpeningMargin past the way's hole.
 const META: StringName = &"land_hole"
 const PASSAGE_HALF: float = 2.6
-## Bumped whenever a view's mark is set or dropped: the land gathers the marks again only then (or when the window's rooms change).
 static var version: int = 0
 
 static func mark(view: MapRoomView, frame: Transform3D, anchor: Dictionary) -> void:

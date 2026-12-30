@@ -9,6 +9,9 @@ const RISERS_PAST_THE_GATE := 28
 const NEAR := 0.001
 const PASSAGE_FOOT := -2.0
 const PASSAGE_JOG := 5.0
+const PASSAGE_THROAT := 6.31
+const PASSAGE_OPENING := 7.53
+const ARCH := "dwarven_great_arch"
 
 
 func front_stair() -> Dictionary:
@@ -90,8 +93,10 @@ func stopped(faces: PackedVector3Array, from: Vector3, toward: Vector3) -> bool:
 func closed_round(stair: Dictionary, passage: Node3D) -> void:
 	var faces := faces_of(passage)
 	var across := HallPassage.sides(stair)
-	for x: float in [PASSAGE_FOOT + 0.37, 1.13, PASSAGE_JOG - 0.41]:
-		for z: float in [across.x + 0.53, HallStair.middle(stair) + 0.17, across.y - 0.47]:
+	var narrow := HallPassage.throat(stair)
+	for x: float in [PASSAGE_FOOT + 0.37, 1.13, PASSAGE_JOG - 0.41, PASSAGE_THROAT, PASSAGE_OPENING]:
+		var within := narrow if x > PASSAGE_JOG else across
+		for z: float in [within.x + 0.53, HallStair.middle(stair) + 0.17, within.y - 0.47]:
 			var from := Vector3(x, HallStair.ramp(stair, x) + 1.63, z)
 			for ahead: float in [-1.0, -0.413, -0.071]:
 				for up: float in [-1.0, -0.213, 0.031, 0.397, 1.0]:
@@ -122,10 +127,61 @@ func the_passage(stair: Dictionary) -> void:
 	host.free()
 
 
+func stair_map(stair: Dictionary) -> MapCatalogue:
+	var map := made_up_catalogue({"1": {"exits": {"east": "2"}}, "2": {"cell": Vector3i(1, 0, 0), "exits": {"west": "1"}}})
+	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
+	BakedFixture.rooms(map, overlay)
+	map.layout.grounds["2"] = {HallStair.RECORD: stair}
+	return map
+
+
+func drawn(passage: Node3D, faded: bool) -> void:
+	for child: Node in passage.get_children():
+		if child is GeometryInstance3D:
+			check_eq(PieceSurfaces.seen_through(child as GeometryInstance3D), faded, "%s fades with the arch" % child.name)
+		elif child is Node3D:
+			check_eq((child as Node3D).visible, not faded, "%s goes with the arch" % child.name)
+
+
+func hung_on_the_arch(stair: Dictionary) -> void:
+	var map := stair_map(stair)
+	var icon := PortalIcon.new()
+	icon.build_inset({}, true, false, {"model": ARCH, "scale": MouthFrame.row_of(ARCH)["scale"]})
+	root.add_child(icon)
+	var way := {"room": "1", "dir": "east"}
+	HallPassage.hang(icon, map, MapOverlay.new(), way)
+	HallPassage.hang(icon, map, MapOverlay.new(), way)
+	var hung := icon.get_children().filter(func(child: Node) -> bool: return child.is_in_group(HallPassage.GROUP))
+	check_eq(hung.size(), 1, "Hanging again leaves one passage on the arch")
+	var passage := icon.get_node(HallPassage.NODE) as Node3D
+	closed_round(stair, passage)
+	for corner: Vector3 in passage.get_meta(HallPassage.CUT) as PackedVector3Array:
+		var at := passage.transform * corner
+		check(icon.extent.grow(NEAR).has_point(at), "The land is cut only under the arch's own stone: %s in %s" % [at, icon.extent])
+	check(not icon.blocks(Vector3(0.0, 3.0, -15.0), Vector3(0.0, 1.0, -6.0)), "Nothing stands before one seen from in front of the arch")
+	check(icon.blocks(Vector3(14.0, 4.0, 5.0), Vector3(0.0, 1.0, 5.0)), "The passage's outside counts as standing in the way")
+	icon.set_faded(true)
+	drawn(passage, true)
+	HallPassage.hang(icon, map, MapOverlay.new(), way)
+	passage = icon.get_node(HallPassage.NODE) as Node3D
+	drawn(passage, true)
+	icon.set_faded(false)
+	drawn(passage, false)
+	var passages: Array[Node] = [passage]
+	var version := LandHoles.version
+	icon.visible = false
+	check(LandHoles.version > version, "Hiding the arch has the land's cuts gathered again")
+	check_eq((HallPassage.open_cuts(passages)["rects"] as Array).size(), 0, "and the hidden passage cuts none")
+	root.remove_child(icon)
+	icon.free()
+
+
 func run() -> void:
 	var stair := front_stair()
 	treads_and_landings(stair)
 	stops_both_ways(stair)
 	paved_from_side_to_side(stair)
 	the_passage(stair)
+	hung_on_the_arch(stair)
 	end_test()

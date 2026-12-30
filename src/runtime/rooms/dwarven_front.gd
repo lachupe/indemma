@@ -88,8 +88,7 @@ static func jambs(tool: SurfaceTool, gates: Array, facing: Vector3, out: float, 
 static func step_back(tool: SurfaceTool, catalogue: MapCatalogue, overlay: MapOverlay, id: String, other: String,
 		plan: Dictionary, side: int) -> bool:
 	var theirs := RoomCeiling.outline_of(catalogue, overlay, other)
-	var climb := RoomCeiling.floor_of(catalogue, other) - RoomCeiling.floor_of(catalogue, id) \
-		+ GradedHall.side_rise(catalogue, other, (side + 2) % 4) - GradedHall.side_rise(catalogue, id, side)
+	var climb := RoomCeiling.climb_between(catalogue, id, other, side)
 	var scale := float(plan["scale"])
 	var top := ((float(theirs["edge"]) + float(theirs["rise"])) * MapLayout.room_scale(catalogue.layout, other) + climb) / scale \
 		+ RoomCeiling.FACE_OVER

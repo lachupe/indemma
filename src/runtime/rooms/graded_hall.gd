@@ -273,12 +273,24 @@ static func shear_instance(node: MeshInstance3D, edge: PackedFloat32Array, place
 static func shift_instances(node: MultiMeshInstance3D, edge: PackedFloat32Array, place: Transform3D) -> void:
 	if node.multimesh == null:
 		return
-	var moved := node.multimesh.duplicate() as MultiMesh
-	for index: int in moved.instance_count:
-		var here := moved.get_instance_transform(index)
+	var held := node.multimesh
+	var moved := MultiMesh.new()
+	moved.transform_format = held.transform_format
+	moved.use_colors = held.use_colors
+	moved.use_custom_data = held.use_custom_data
+	moved.mesh = held.mesh
+	moved.custom_aabb = held.custom_aabb
+	moved.instance_count = held.instance_count
+	moved.visible_instance_count = held.visible_instance_count
+	for index: int in held.instance_count:
+		var here := held.get_instance_transform(index)
 		var seen := place * here.origin
 		here.origin = place.affine_inverse() * (seen + Vector3.UP * floor_at(edge, seen))
 		moved.set_instance_transform(index, here)
+		if held.use_colors:
+			moved.set_instance_color(index, held.get_instance_color(index))
+		if held.use_custom_data:
+			moved.set_instance_custom_data(index, held.get_instance_custom_data(index))
 	node.multimesh = moved
 
 

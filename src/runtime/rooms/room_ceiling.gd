@@ -195,8 +195,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			if beyond.is_empty() or (GradedHall.stepped(catalogue, view.id) and BakedRooms.look_sky(catalogue, beyond) == BakedRooms.OPEN):
 				continue
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond)
-			var step: float = floor_of(catalogue, beyond) - floor_of(catalogue, view.id) \
-				+ GradedHall.side_rise(catalogue, beyond, (side + 2) % 4) - GradedHall.side_rise(catalogue, view.id, side)
+			var step := climb_between(catalogue, view.id, beyond, side)
 			var their_top: float = float(theirs["tops"][(side + 2) % 4]) * MapLayout.room_scale(catalogue.layout, beyond) + step
 			var kit: bool = kit_roofed(catalogue, beyond)
 			if not kit:
@@ -391,6 +390,10 @@ static func skirts_of_runs(runs: Array, storeyed: bool, meets: float, scale: flo
 		if whole < 0.0 or bottom < whole:
 			made.append(Vector3(float(run[0]), float(run[1]), bottom))
 	return made
+
+static func climb_between(catalogue: MapCatalogue, id: String, other: String, side: int) -> float:
+	return floor_of(catalogue, other) - floor_of(catalogue, id) \
+		+ GradedHall.side_rise(catalogue, other, (side + 2) % 4) - GradedHall.side_rise(catalogue, id, side)
 
 static func floor_of(catalogue: MapCatalogue, id: String) -> float:
 	return catalogue.layout.ground.stand_height(id) if catalogue.layout.ground != null else 0.0

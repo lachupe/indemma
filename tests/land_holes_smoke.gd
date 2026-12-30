@@ -175,6 +175,12 @@ func check_ceiling(land: WorldTerrainScript, under: Rect2) -> void:
 	land.set_cuts(&"ways", rects, false, ceilings)
 	land.set_cuts(&"plates", [] as Array[Rect2])
 	var held: LandCutGrid = land.cuts_for_shader()
+	var stored := PackedFloat32Array()
+	for at: int in range(held.count):
+		var value := held.records[at * LandCutGrid.ENTRY + 5]
+		if value != no_ceiling:
+			stored.append(value)
+	check_eq(stored, PackedFloat32Array([9.5]), "the cut's ceiling is packed sixth in its record, at its world height")
 	check(held.cuts_at(under.get_center(), 9.0).size() == 1, "below a cut's ceiling the land is cut")
 	check(held.cuts_at(under.get_center(), 10.0).is_empty(), "above it the land is kept")
 	land.position.y = 0.0

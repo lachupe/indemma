@@ -15,7 +15,8 @@ const THROAT_DEEP := 3.0
 const DEEP := 10.0
 const CUT_FROM := 0.3
 const CUT_HIGH := 7.3
-const SPRING := 5.4
+const ARCH_DEEP := 2.5
+const SPRING := 5.8
 const CROWN := 7.2
 const THICK := 0.2
 const BELOW := 0.3
@@ -58,6 +59,29 @@ static func hang(icon: PortalIcon, catalogue: MapCatalogue, overlay: MapOverlay,
 	icon.add_child(passage)
 	light(passage, stair, culture)
 	carve(passage, stair)
+	if icon.faded:
+		fade(passage, true, icon.look_in_way)
+
+
+static func changed() -> void:
+	LandHoles.version += 1
+
+
+static func fade(passage: Node3D, on: bool, look: Callable) -> void:
+	for child: Node in passage.get_children():
+		var stone := child as GeometryInstance3D
+		if stone != null:
+			PieceSurfaces.fade(stone, PieceSurfaces.IN_WAY, on, look)
+		elif child is Node3D:
+			(child as Node3D).visible = not on
+
+
+static func blocks(icon: Node3D, from: Vector3, to: Vector3) -> bool:
+	var stone := icon.get_node_or_null(NODE + "/Rock") as MeshInstance3D
+	if stone == null:
+		return false
+	var passage := stone.get_parent() as Node3D
+	return SightCone.Model.blocks([stone], passage.transform * stone.mesh.get_aabb(), icon.global_transform, from, to)
 
 
 static func top(stair: Dictionary) -> float:
@@ -187,11 +211,14 @@ static func shell(stair: Dictionary, kit: String, material: Material) -> Node3D:
 	passage.add_child(HallStair.treads(kit, material, steps))
 	var corners := PackedVector3Array()
 	var narrow := throat(stair)
-	for x: float in [end(stair) - THROAT_DEEP, end(stair) - CUT_FROM]:
+	for x: float in [end(stair) - ARCH_DEEP, end(stair) - CUT_FROM]:
 		for z: float in [narrow.x, narrow.y]:
 			corners.append(Vector3(x, top(stair) + CUT_HIGH, z))
 	passage.set_meta(CUT, corners)
 	passage.add_to_group(GROUP)
+	passage.tree_entered.connect(changed)
+	passage.tree_exiting.connect(changed)
+	passage.visibility_changed.connect(changed)
 	return passage
 
 
