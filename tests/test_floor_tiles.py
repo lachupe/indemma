@@ -165,11 +165,8 @@ class Committed(unittest.TestCase):
         want_shape = (rows * floor_tiles.TEXELS, floor_tiles.COLUMNS * floor_tiles.TEXELS, 4)
         self.assertEqual(self.albedo.shape, want_shape)
         self.assertEqual(self.normals.shape, want_shape)
-        names = list(floor_tiles.MATERIALS)
-        sample = ("street_flags", "dwarven_tiles", "grass", "setts")
         packed_layers = []
-        for name in sample:
-            index = names.index(name)
+        for index, name in enumerate(floor_tiles.MATERIALS):
             look, slope = floor_tiles.encode(floor_tiles.tile_channels(name), floor_tiles.TEXELS)
             packed_layers.append((look, slope))
             got_a = floor_tiles.unpack(self.albedo, index, floor_tiles.TEXELS)
