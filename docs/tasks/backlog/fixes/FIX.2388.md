@@ -11,11 +11,12 @@ track: "House kit track"
 verification: {"visual": "22020 and 22021 have clear furniture and usable approaches while the mallorn still surrounds the talan."}
 fast_check: "tests/test_lorien_flet_dressing.py measures mallorn triangles against the two rooms"
 deep_check: "mallorn_city_smoke and eye views of 22020 and 22021 against the same published base"
-implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
 stage: "in-progress"
 branch: "fix/2388-library-foliage-1230"
 worktree: "mume3d-hk-library"
 assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d-hk-library", "branch": "fix/2388-library-foliage-1230", "started": "2026-12-30T17:51:41Z"}
+implementers: ["House kit worker's subagent", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "day": "2026-12-30", "sha": "1d12e244041b", "verdict": "land", "check": ["mallorn_city_smoke"], "remaining": "beyond 48 m the simpler crown still reaches into the rooms; four findings of the review mended afterwards in e6cac2afc1 and 05b2375859", "source": "storage/topics/house-kit-1228/library/REVIEW-2388.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
 ---
 
 # FIX.2388 — Lórien, keep mallorn foliage clear of the Great Library and adjoining hall
@@ -50,3 +51,14 @@ Built 1d12e244041b on fix/2388-library-foliage-1230, not landed. Words relied on
 ## Decisions and evidence
 
 30 Dec 19:32, House kit: branch fix/2388-library-foliage-1230 @ 05b2375859, no bake input. Pictures before/after judged clear (storage/topics/house-kit-1228/library/sheet1.jpg, sheet2.jpg). Independent review LAND at 1d12e24404 (REVIEW-2388.md); its two findings fixed after it (clearing in a job and kept; smoke counts leaves left in the rooms), and the packed vertex format kept, which warm_kinds_smoke asked for. Next: when bake1230e has landed, merge main, quick_gate --landing, hand over. Known: beyond 48 m the simpler crown reaches into the rooms again; test_lorien_small_landmarks red on the rented machine by rounding, to be run on arch.
+
+## Independent review 2026-12-30 · 1d12e244041b · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- day: 2026-12-30
+- sha: 1d12e244041b
+- verdict: land
+- check: mallorn_city_smoke
+- remaining: beyond 48 m the simpler crown still reaches into the rooms; four findings of the review mended afterwards in e6cac2afc1 and 05b2375859
+- source: storage/topics/house-kit-1228/library/REVIEW-2388.md
+- recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
