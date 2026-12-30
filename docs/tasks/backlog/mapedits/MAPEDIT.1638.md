@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1638"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,13 +14,12 @@ verification: {"visual": "In room 117076 every wall face the camera can see has 
 topic_plan: "self"
 fast_check: "test_side_kits.py"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "a9085d8c5e98 2026-12-30"
 landed_work: "a9085d8c5e98"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "a9085d8c5e98", "verdict": "land", "check": ["test_side_kits.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-houses.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "a9085d8c5e98 2026-12-30"}
 visual_proof: {"landed": "a9085d8c5e98 2026-12-30", "scope": "16bdb87d5e9d8607fbf903184d524fe0cc6b0cc971e20dbd82fd57991416d91a", "cameras": ["117076|3492:2.45:1232:246.6:-13.7"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1638/1da294755487963deebc697919921e5dcb6c463366cff37bda379af028ccd4ab-2026-12-30-117076-player.png", "<keep>/finds/after-pictures/MAPEDIT.1638/aa96af662bab517003f06994b2624727990cc25d3c6a0229d860c2d7ee47fce3-2026-12-30-117076-overview.png"], "condition": "In room 117076 every wall face the camera can see has its plaster; no face is missing", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "117076-player: the house front opposite Old East Road is closed, every field between the timbers has plaster, windows and door in place."}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures after the next bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "a9085d8c5e98", "verdict": "land", "check": ["test_side_kits.py"], "source": "storage/tmp/hardening/review-houses.md", "landed": "a9085d8c5e98 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1638 — Am i stil loading or is the house broken?
@@ -172,3 +171,13 @@ Hardening, from the picture (the machine reading above misses it): seen from the
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1638/1da294755487963deebc697919921e5dcb6c463366cff37bda379af028ccd4ab-2026-12-30-117076-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1638/aa96af662bab517003f06994b2624727990cc25d3c6a0229d860c2d7ee47fce3-2026-12-30-117076-overview.png
+
+## Independent review 2026-12-29 · a9085d8c5e98 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: a9085d8c5e98
+- verdict: land
+- check: test_side_kits.py
+- source: storage/tmp/hardening/review-houses.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
