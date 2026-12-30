@@ -46,3 +46,7 @@ Blockers / unverified: evidence lines read on main 2b7852a4e1; callers not opene
 ## Refresh 2026-12-22
 
 One step left: the empty `watch` value is written at bake/layout_py/ground_model.py:63 only, and nothing reads it. The GDScript twin moved to tools/found_gd/ground/ and is used by tests, no bake step. Delete the key.
+
+## Audit 2026-12-30
+
+Done by 2dbbd2160b (FIX.1625): the watch list is filled and ground_discovery.gd reads it. Do NOT delete the key as the refresh of 2026-12-22 says. <storage>/bake-improve-1230/audit/C.md
