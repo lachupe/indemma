@@ -71,3 +71,7 @@ fix/2392-map-reds-1230 @ eefd1af393, pushed, not landed. All four remaining caus
 - source: <storage>/coordinator/FIX.2392-review.md
 - holders: indemma-reviewer (fresh read-only agent)
 - recorded_by: 927ad807-151c-5fc8-8bcf-b5815dc2ebac
+
+## Note 2026-12-30
+
+2026-12-30: the hand scale 1.0 for 2217/110143 (7cff42809c) is taken out of the branch: the user chose on FIX.2208 to measure a named house model by its own walls and roof; FIX.2208's branch cures that red.
