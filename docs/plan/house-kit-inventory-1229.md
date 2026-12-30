@@ -4,7 +4,27 @@
 
 The user asked on 29 December, “Add this report to the house kit track, we need to continue with this mundaine task and switch all sides.”
 
-## Published world, 30 December 2026
+## Latest verified pack, 30 December 2026
+
+[Current migration plan](house-kit-migration-1230.md). Arch checkout ba3f8c9c9b and main a4ff71d72f pin world-237857c2. The room, cave shell and side files matched all three Git blobs at world commit 3d11c681c17e. Of 30,057 rooms, 3,847 belong to shells. Zero old full-height sides, zero old shell-only records and zero unresolved side keys. **174 low sides remain**, 158 elven and 16 earth. No eaves in this side table. Audit client loading separately.
+
+The only removed keys since world-b57018b5 were south 111185, west 114373 and west 8044. Check what now occupies those edges before sign-off. Arch evidence is in `storage/topics/rv-outdoor-28/dec30/check-237857c2/`.
+
+| Frame | Low sides |
+|---|---:|
+| space:valinor | 37 |
+| space:rivendell-2 | 36 |
+| space:antti-s-summer-cottage-near-warrens | 36 |
+| space:the-coastal-path | 21 |
+| space:the-path-over-the-bruinen | 13 |
+| space:lorien | 12 |
+| space:western-zones | 6 |
+| space:a-space-in-rohan-1 | 4 |
+| space:the-vestibule | 3 |
+| space:magica-s-home | 3 |
+| space:orodreth-s-private-bedroom | 3 |
+
+## Previous pack, 30 December 2026
 
 The first recount after wide1229b used the Git objects of world-b57018b5 at store 0cd24f8b41
 as pinned by main df6f5363f5. The shared Arch checkout still pointed to the earlier world at the time.

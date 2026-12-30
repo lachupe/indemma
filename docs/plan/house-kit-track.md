@@ -9,21 +9,15 @@ reaffirmed the worldwide repair of ordinary buildings and the exterior miniature
 Use [ADR 0448](../adr/0448-track-the-player-outcome-from-discussion-through-review.md) at every checkpoint
 and [ADR 0449](../adr/0449-settlement-studies-prove-relationships-across-views.md) for settlement evidence.
 
-## Architecture and implementation, 30 December 2026
+## Current migration order, 30 December 2026
 
-The user directed “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!”
+The user asked “Revise the complete migration plan with the Arch House Kit session and keep working” and “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!”
 
-The lead owns design, decisions, interfaces, review and handover. House kit workers implement all game changes, including corrections and integration edits. Give each worker a written scope, the exact request, owned files, dependencies, before and after, acceptance tests, required views and stop conditions. Review the actual diff and measurements. Send defects back to the worker. A fresh independent review and matched visual checks still apply.
+Use the [consolidated migration plan](house-kit-migration-1230.md) for assignments, dependencies, exceptions and acceptance. This replaces the earlier work queues below. The [verified inventory](house-kit-inventory-1229.md) records zero old full-height sides and 174 remaining low sides on world-237857c2. The Rivendell walk was delivered. Keep its unresolved crossing views and visual defects open.
 
-The active Rivendell pair is [the lower vineyard cottage and stair](../tasks/backlog/mapedits/MAPEDIT.1799.md) and [the upper return and hut](../tasks/backlog/mapedits/MAPEDIT.1800.md). Arch House kit owns the home frontages and keeps the existing cottage. The route worker owns the two stair flights and the winding lane. Keep one reciprocal UP/DOWN connection. The lead checks their shared boundary before integration. See the Arch work order in `storage/topics/rv-outdoor-28/dec30/vineyard/execution.md`. The ongoing worldwide inventory and Rivendell walk remain in scope.
+Arch House Kit owns integration of the vineyard amendments, the bridge hedge trial, remaining low walls, eaves, runtime audit, buildings and scattered sites. Arch High owns the entrance masonry after the Havens. The partner owns Lórien Library clearance. Rivendell lead reviews the combined work and tower evidence. Keep Moria layout and Ost-in-Edhil outside this queue.
 
-## Current priority, 29 December 2026
-
-The user asked to “switch all sides”. Continue [worldwide side replacement and inventory](house-kit-inventory-1229.md)
-under [FIX.2246, retiring old wall kits](../tasks/backlog/fixes/FIX.2246.md). Check every exterior, shared edge,
-interior and upper floor. Keep low walls and eaves as a separate follow-up through zero, including any outside the
-site register. Continue the Rivendell walk when the bake lands. Use the recount to direct conversion work ahead
-of further cosmetic passes. Keep existing holds on Moria layout work and Ost-in-Edhil edits.
+## Historical checkpoints
 
 ## Previous check, 28 December 2026
 
@@ -32,7 +26,7 @@ on the new Rivendell bake (MAPEDIT.1586 and FIX.2216), then verify the Blue Moun
 screened landing (FIX.2217). Check the observatory roof readback (FIX.2218). The earlier NB3 hold is historical.
 The track continues with Rivendell first, then Fornost, Tharbad and the Vale. Moria stays at study preparation.
 
-## Roadmap, 24 December 2026 (the user; wins over every older order in this file)
+## Historical roadmap, 24 December 2026
 
 The user: "Start 2 parallel sessions on lorien city and vale city (near beorn)"; "one more session on the dol guldurs settlement!";
 "This would cover all outside cities I think. There are some bigger places, still. Some towers and forts. Add them to the track.
@@ -70,7 +64,7 @@ They follow the reviews in `<storage>/topics/feat-633/review-43/claude-1221/READ
 
 Reading of 5 and 6 together (House kit lead): the map has open ways at 11846 west and 11262 east, and the doors stand one room further in, at 11591 west and 11599 east. Both outside grilles go and a dark open mouth stands in their place. The west entrance keeps its place and stays simple: no portal building, no walls.
 
-## Current direction
+## Earlier direction
 
 ### First visit to Rivendell, 27 December 2026
 
