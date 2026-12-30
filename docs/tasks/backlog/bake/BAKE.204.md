@@ -61,3 +61,7 @@ Branch perf/bake-204-1225 @ 59ce9c57cf8ced110b4a1fb7577cf59fff6cc01a (base 7f443
 Judged 59ce9c57cf: land after fixes. Three modules no longer run the tool they test (test_readings_shipped_plain_run and test_floor_tiles hold copies of its code, test_map_rekey replaces its file list);
 three faults red on the base are green on the branch. The other five modules catch what they caught, apart from test_task_index's real command line and two tests of test_bree_crowns.
 The two changed files that are no tests give the same results. Rule for the fixes: share the loading, never copy the code under test.
+
+## Note 2026-12-30
+
+2026-12-30: merged on origin/land/bake-improve-1230, both conflicts resolved with main's newer tests kept; the seven modules pass (260 module-seconds beside two workers, load 18). The fix commit a482260d64 still needs its second look.
