@@ -1,7 +1,7 @@
 ---
 id: "FIX.2229"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,10 @@ verification: {"scenario": "A plain world line beside a quiet look's answer show
 topic_plan: "self"
 fast_check: "TestTradeLines"
 deep_check: "ctest of indemma-libs"
-review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "indemma-libs:df73a9e78b04", "verdict": "land", "check": ["indemma-libs:TestTradeLines"], "source": "storage/tmp/hardening/review-2229.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+landed: "indemma-libs:df73a9e78b04 2026-12-30"
+review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "indemma-libs:df73a9e78b04", "verdict": "land", "check": ["indemma-libs:TestTradeLines"], "source": "storage/tmp/hardening/review-2229.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "indemma-libs:df73a9e78b04 2026-12-30"}
+closed: "2026-12-30"
 ---
 
 # FIX.2229 — An unmarked line of the world in the same block as a quiet read's answer is taken as part of the answer and not shown
