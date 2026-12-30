@@ -347,8 +347,9 @@ func hint_of(effect: String) -> String:
 		"off": return KeyHints.worded(effect, "off")
 	if str(place["source"]) == "stat" and float(place["told"]) < 0.0:
 		return KeyHints.worded(effect, "from stat")
-	if float(place["told"]) >= 0.0:
-		return KeyHints.worded(effect, "on %s" % CharAffects.span(maxf(affects.now() - float(place["told"]), 0.0)))
+	var began: float = CharAffects.began_at(entry_of(effect))
+	if began >= 0.0:
+		return KeyHints.worded(effect, "on %s" % CharAffects.span(maxf(affects.now() - began, 0.0)))
 	return KeyHints.worded(effect, "on")
 
 func record(effect: String, seconds: float) -> void:

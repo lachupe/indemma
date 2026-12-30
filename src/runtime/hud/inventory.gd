@@ -1292,11 +1292,15 @@ func say_unnamed(otherwise: String, source: Dictionary, target: Dictionary = {})
 	var held: String = held_words(source, target)
 	window.say(held if not held.is_empty() else otherwise, HudStyle.ink(null, &"warning"))
 
+func may_take_turn(command: String) -> bool:
+	var reader: QuietRead = ctx.session.quiet
+	return (_opening_read and command in _recovery_commands) or (not reader.reading() and reader.settled())
+
 ## A listing the window asks for by itself (stale, the poll, a refresh after a move, a gift): not echoed, and said in
 ## the Log, "· inventory (auto: inventory window)" (FIX.213). Whether it went.
 func read_equipment() -> bool:
 	var reader: QuietRead = ctx.session.quiet
-	if reader.waiting_for("equipment") or reader.reading() or not reader.settled():
+	if reader.waiting_for("equipment") or not may_take_turn("equipment"):
 		return false
 	var prior: int = char_items.equipment_received
 	if reader.ask("equipment", equipment_reply.bind(prior), AutoCommands.SOURCE_INVENTORY, "", false, self, Callable(), "inventory" not in _recovery_commands) != QuietRead.Way.QUIET:
@@ -1310,6 +1314,11 @@ func equipment_reply(reply: Dictionary, prior: int) -> void:
 	var recovery: bool = _recovery_command == "equipment"
 	if recovery:
 		_recovery_command = ""
+	if reply.get("local") == true and reply.get("status") == "refused":
+		_equipment_dirty = true
+		if recovery:
+			_recovery_retry_ms = Time.get_ticks_msec() + ASK_GAP_MS
+		return
 	if reply.get("status") != "done" or reply.get("complete") != true or char_items.equipment_received <= prior:
 		_equipment_dirty = true
 		if reply.get("status") == "refused" and reply.get("processed") != true:
@@ -1325,7 +1334,7 @@ func equipment_reply(reply: Dictionary, prior: int) -> void:
 
 func read_room(command: String) -> bool:
 	var reader: QuietRead = ctx.session.quiet
-	if operations.active or reader.waiting_for(command) or reader.reading() or not reader.settled():
+	if operations.active or reader.waiting_for(command) or not may_take_turn(command):
 		return false
 	var asked: int = Time.get_ticks_msec()
 	if reader.ask(command, room_reply.bind(command, asked), AutoCommands.SOURCE_INVENTORY, "", false, self) != QuietRead.Way.QUIET:
@@ -1339,7 +1348,8 @@ func room_reply(reply: Dictionary, command: String, asked: int) -> void:
 		_recovery_command = ""
 	if not window.visible:
 		return
-	if _ground_ms < asked and QuietRead.unsent_for(reply) in QuietRead.PASSING_REFUSALS:
+	var never_left: bool = reply.get("local") == true and reply.get("status") == "refused"
+	if _ground_ms < asked and (never_left or QuietRead.unsent_for(reply) in QuietRead.PASSING_REFUSALS):
 		if recovery:
 			_recovery_retry_ms = Time.get_ticks_msec() + ASK_GAP_MS
 		else:

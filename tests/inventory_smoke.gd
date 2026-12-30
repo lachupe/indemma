@@ -1070,6 +1070,7 @@ func run() -> void:
 	check(window.carried_note.text == "Not known yet" and window.slot_cell("wielded").is_empty(), "and the window says so")
 	inventory.close()
 
+	await first_open_turns()
 
 	if failed:
 		print("inventory smoke FAILED")
@@ -1077,3 +1078,81 @@ func run() -> void:
 	else:
 		print("inventory smoke OK")
 		end_test(0)
+
+func first_open_turns() -> void:
+	app.session_controller.on_link_state("connected")
+	frame("MMapper.Session.State", {"game": "playing", "upstream": "connected", "role": "driving", "echo": true, "itemCommands": 8, "quiet": 6})
+	await settle()
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = [1000.0]
+	reader.clock = func() -> float: return clock[0]
+	reader.set_process(false)
+	inventory.set_process(false)
+	var collector: Collector = app.get("collector")
+	collector.set_process(false)
+	collector.settle_ms = 0
+	collector.interval_ms = 0
+	collector.player_quiet_ms = 0
+	frame("MMapper.Room.Contents", {"serverId": 1, "seen": true, "objects": [
+		{"index": 0, "name": "a metal helmet", "line": "A metal helmet lies here.", "count": 1}]})
+	check(collector.ready_to_speak(), "the background reader may speak while nothing is wanted")
+
+	var from: int = link.packages.size()
+	check(reader.ask("examine eldinor", Callable(), AutoCommands.SOURCE_COLLECTOR) == QuietRead.Way.QUIET, "a background examine is out")
+	inventory.open()
+	check(inventory.window.ground_items.size() == 1, "the Ground tab shows what is already known as the window opens")
+	turn(reader, collector, clock)
+	frame("MMapper.Char.Equipment", {"owner": "Eldinor the bartender", "items": []})
+	check(not inventory.model.equipment_known, "a person's equipment is not taken for your own while yours is asked")
+	turn(reader, collector, clock)
+	check(quiet_texts(from) == ["examine eldinor", "equipment", "inventory"],
+		"the window's reads take the next two turns: %s" % [quiet_texts(from)])
+	turn(reader, collector, clock)
+	check(quiet_texts(from) == ["examine eldinor", "equipment", "inventory", "examine bulletin"],
+		"the background examine goes once the window has what it asked for: %s" % [quiet_texts(from)])
+	turn(reader, collector, clock)
+	inventory.close()
+
+	inventory._ground_dirty = true
+	inventory.model.equipment_known = false
+	inventory.model.inventory_ms = -1000000
+	from = link.packages.size()
+	reader.ask("examine eldinor", Callable(), AutoCommands.SOURCE_COLLECTOR)
+	inventory.open()
+	for step: int in 3:
+		turn(reader, collector, clock)
+	check(quiet_texts(from) == ["examine eldinor", "equipment", "inventory", inventory.room_query()],
+		"a stale Ground follows in the same run of turns, each read once: %s" % [quiet_texts(from)])
+	inventory.close()
+
+	inventory.model.equipment_known = false
+	inventory.open()
+	for attempt: int in 3:
+		inventory.equipment_reply({"id": "", "text": "equipment", "status": "refused", "reason": "held back",
+			"complete": false, "local": true}, 0)
+	check(not inventory._automatic_refresh_failed and "equipment" in inventory._recovery_commands,
+		"a read that never left is not counted as a failed one")
+	inventory.close()
+	reader.stop()
+
+func quiet_texts(from: int) -> Array:
+	return link.packages.slice(from).filter(func(one: Array) -> bool: return one[0] == Protocol.MMAPPER_INPUT_QUIET).map(
+		func(one: Array) -> String: return str(one[1].text))
+
+func turn(reader: QuietRead, collector: Collector, clock: Array[float]) -> void:
+	var id: String = str(reader.out.get("id", ""))
+	var text: String = str(reader.out.get("text", ""))
+	if text == "equipment":
+		frame("MMapper.Char.Equipment", equipment_payload())
+	elif text == "inventory":
+		frame("MMapper.Char.Inventory", inventory_payload(INVENTORY))
+	elif text == inventory.room_query():
+		frame("MMapper.Room.Contents", {"serverId": 1, "seen": true, "objects": []})
+	if not id.is_empty():
+		frame("MMapper.Input.Reply", {"id": id, "text": text, "status": "done", "reason": "", "lines": [], "paged": false, "complete": true})
+	inventory.process_frame_work(0)
+	clock[0] += QuietRead.SETTLE_SECONDS
+	if collector.ready_to_speak():
+		reader.ask("examine bulletin", Callable(), AutoCommands.SOURCE_COLLECTOR)
+	reader.tick()
+	inventory.process_frame_work(0)
