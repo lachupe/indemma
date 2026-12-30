@@ -924,7 +924,7 @@ func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 	lighting.in_instance = false
 
 const JUDGED_TOO_DIM := Vector2(1.8, 0.31)
-const CLEARLY_BRIGHTER: float = 1.5
+const CLEARLY_BRIGHTER: float = 2.0
 const HOUSE_LANTERN := Vector2(1.6, 0.9325)
 
 func lantern_on_floor(lighting: MapLighting, light: Vector2, bodies: float) -> float:
