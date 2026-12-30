@@ -171,3 +171,7 @@ Outcome / batch / undo / visual acceptance: pending.
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - holders: indemma-reviewer (fresh, landed state)
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Decision 2026-12-30
+
+The user, 2026-12-30, asked whether a click on a fresh corpse should examine it or open the card: "Why do we even care about fresh and non-fresh corpse? Corpses should be the same. Someone died - he fell down in animation and lies on the group. This is the corpse. Until it decays. We enter the room, there is a corpse of a X. Take model of X, lay it down (render already on the ground, i mean) This solves the whole issue with corpses." So: one kind of corpse. It is a thing of the room from the moment of death (card, click, hover, Ground tab, label as any other); no second path for a body the room has not listed.
