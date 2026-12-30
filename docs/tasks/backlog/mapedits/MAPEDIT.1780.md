@@ -10,6 +10,7 @@ request_id: "fe15adf50061b22e17be1bb9d8b13b7a"
 requested_at: "2026-12-29T23:59:21Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1780 — the dialog sometimes zooms in on drag and drop
