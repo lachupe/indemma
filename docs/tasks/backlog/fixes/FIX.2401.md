@@ -21,7 +21,7 @@ straight over it. A built room a level exit joins at nearly the same height is a
 Every other built room over a cave has a closed rock roof under it and no rock through its floor.
 Not in it: the move of the Ost-in-Edhil workshops (its hand entries come after the review of this), the water's fall at the
 chute 13379, the flight of steps, any bake.
-Depends on: none
+Depends on: none. The topic's plan is docs/plan/ost-in-edhil.md.
 Constraints: ADR 0095, FIX.1769 (the roof stands under the floor of the room above), the rules of the bake 1.4, 1.8, 2.6 and
 3.4. The two-dimensional field, the ribs and the walked ways stay as they are.
 
@@ -30,7 +30,6 @@ Fact and owner: `cave.under_built` (bake/cave_shell/mesh.py:under) changes; it r
 
 ## Acceptance
 
-- Topic acceptance: `docs/plan/ost-in-edhil.md`.
 - Under a bridge straight over a cave's water nothing of the rock stands between the deck and the water in the water's cell.
 - A level exit between a cave and a built room of the next storey, less than half a storey apart in height, is an open way with
   rock closed round it, as between two rooms of one storey. Further apart it stays as it was.
