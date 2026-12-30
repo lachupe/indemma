@@ -1095,6 +1095,9 @@ func first_open_turns() -> void:
 	collector.player_quiet_ms = 0
 	reader.gate.clock = reader.clock
 	collector.capture.abort()
+	frame("MMapper.Char.Inventory", inventory_payload(INVENTORY))
+	inventory.model.inventory_ms = -1000000
+	check(not inventory.char_items.carried_asked(), "no listing from before is still awaited as the window first opens")
 	link.receive("Room.Chars.Set []")
 	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "standing", "opponent": null})
 	clock[0] += reader.gate.quiet_seconds
