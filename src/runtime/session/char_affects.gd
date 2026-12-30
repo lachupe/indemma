@@ -193,12 +193,13 @@ func timing_of(entry: Dictionary, timer: Dictionary) -> PackedStringArray:
 		lines.append(left.left(1).to_upper() + left.substr(1))
 	return lines
 
-func tooltip_of(name: String, entry: Dictionary = {}, timer: Dictionary = {}) -> String:
+func tooltip_of(name: String, entry: Dictionary = {}, timer: Dictionary = {}, usual: PackedStringArray = []) -> String:
 	var title: String = wound_label(entry) if name == "wound" and not entry.is_empty() else name.capitalize()
 	var lines: PackedStringArray = [title]
 	var about: String = str(look_of(name).get("about", ""))
 	if not about.is_empty():
 		lines.append(about)
+	lines.append_array(usual)
 	lines.append_array(timing_of(entry, timer))
 	return "\n".join(lines)
 
