@@ -33,7 +33,7 @@ from collections import Counter, defaultdict
 
 from bake.room_rules.room_facts import death_kind
 from bake.inputs import side_words
-from bake.shared import vocab
+from bake.shared import edge_way, vocab
 from bake.ways import way_records
 from bake.land import landform_field, side_ground
 from bake.coarse_plan import plan_world as pw
@@ -1279,6 +1279,10 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
     rooms, drops = world["rooms"], fc.drop_sides(edges, lambda e: faces_of(world, e))
     bodies = model_bodies(rooms, edges)
     for e in edges:
+        if e.get("across") and edge_way.unseen_face(e) == "a":
+            sides[e["key"]] = {"reason": edge_way.UNSEEN_LOOK}
+            reasons[edge_way.UNSEEN_LOOK] += 1
+            continue
         walled = sk.decide(world, e) if e.get("doorway") else None
         lone = sk.lone_face(world, e, way=True) if walled == "client" and e["key"] not in sides else None
         if lone:

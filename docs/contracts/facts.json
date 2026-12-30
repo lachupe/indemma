@@ -3749,7 +3749,7 @@
   },
   {
    "id": "face.wall",
-   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: the face of an in-place miniature's room, the one face no cover hides where the two rooms are in one frame, so the room that sees a door sees its leaf, whatever the leaf is made of (FIX.1508, FIX.1513; the game keeps it on that room's side while the other is covered, fact way.side_drawn), the kit doorway of a house whose model the other room sees, a model's face, the one face that closes, the door's word, face a); and on an outer face of a building model's own door (a model: row with a leaf, a closed state and two frames), its seat there (faces.*.seat, way_records.seat_faces()): front, the row's leaf on the building front, the one value on which the client hangs that leaf, only where the building shows no door there (no front leaf in its model, no door modelled or painted on it (fact model.shown_door), no hole, no crown, no leaf of a gem in its socket: way_records.gem_doors() of surface.json sockets); line, the gate in the line, where the way's words or the course ask for one (door.read gate) and the face has a course: the face's leaf is then a field gate as high as the course (fact gate.height), with a square opening and no model, never the house door (line_gate()); behind, on the outer face of another way standing on the same stretch against that gate (side_pieces.line_backs()): the face is leafless, so one leaf stands in the gap (hang_nothing_behind()); open, an open gap, the building's own door staying its door. A building's own door never stands in a low course line. A hidden way takes no seat (ADR 0504), nor a doorless, gem, hung, leafless or falls face, nor a way with no model at it (except the gate in the line)",
+   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: the face of an in-place miniature's room, the one face no cover hides where the two rooms are in one frame, so the room that sees a door sees its leaf, whatever the leaf is made of (FIX.1508, FIX.1513; the game keeps it on that room's side while the other is covered, fact way.side_drawn), the kit doorway of a house whose model the other room sees, a model's face, the one face that closes, the door's word, face a); and on an outer face of a building model's own door (a model: row with a leaf, a closed state and two frames), its seat there (faces.*.seat, way_records.seat_faces()): front, the row's leaf on the building front, the one value on which the client hangs that leaf, only where the building shows no door there (no front leaf in its model, no door modelled or painted on it (fact model.shown_door), no hole, no crown, no leaf of a gem in its socket: way_records.gem_doors() of surface.json sockets); line, the gate in the line, where the way's words or the course ask for one (door.read gate) and the face has a course: the face's leaf is then a field gate as high as the course (fact gate.height), with a square opening and no model, never the house door (line_gate()). line also where no model stands at the way, so nothing else could show its door: the leaf hangs in the way itself, as that field gate where the face stands in a yard course, else as the row's leaf; behind, on the outer face of another way standing on the same stretch against that gate (side_pieces.line_backs()): the face is leafless, so one leaf stands in the gap (hang_nothing_behind()); a face whose door a building model draws (open, front) does not stand against it; open, an open gap, the building's own door staying its door. A building's own door never stands in a low course line. A hidden way takes no seat (ADR 0504), nor a doorless, gem, hung, leafless or falls face",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_pieces.py:face_walls",
    "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, in a kit wall faces.*.window.near (fact side.wall_span), faces.*.flanks (the course's top either side of a leaf's window), leaf.hinge, and frame kind posts where no course flanks a built leaf, ADR 0297; written by bake/ways/way_records.py:set_walls, after the side stage)",
@@ -4010,6 +4010,36 @@
    ],
    "drawn_check": "tests/way_object_smoke.gd check_half_covered_door() (the room that names the door sees its leaf, the other its cover; found, the one leaf stands for both)",
    "ticket": "FIX.1508",
+   "state": "settled"
+  },
+  {
+   "id": "face.unseen",
+   "sees": "a way into a legend home of which nothing is drawn from one side (the portal look unseen): no gate, leaf, frame, label, click target, collision or wall strip there; the exit, its door and the inside face stay",
+   "stage": "4 edges",
+   "owner": "bake/edges/way_sides.py:face_of",
+   "record": "data/world/edges.json.gz#sides rows[].faces.a|b.unseen (the edge row keeps portal.look unseen)",
+   "readers": [
+    "bake/shared/edge_way.py:unseen_face",
+    "bake/side_pieces/side_compose.py:plan_openings",
+    "bake/side_pieces/side_pieces.py:face_walls",
+    "bake/ways/way_records.py:set_walls",
+    "bake/verification/way_rules.py:door_parts",
+    "src/shared/map/way_records.gd:unseen",
+    "src/runtime/rooms/way_object.gd:seats_face",
+    "src/runtime/rooms/way_seat.gd:waits",
+    "src/runtime/rooms/house_door.gd:entry_face",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/side_pieces.gd:window_spot",
+    "src/runtime/world/side_kit_draw.gd:course_spans"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_unseen_portal.py",
+    "tests/unseen_portal_smoke.gd"
+   ],
+   "drawn_check": "tests/unseen_portal_smoke.gd run() (the outer face makes no way object, the inside face keeps its door)",
+   "ticket": "MAPEDIT.1799",
    "state": "settled"
   },
   {

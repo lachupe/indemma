@@ -13,7 +13,7 @@ HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twi
                "open": WAY, "open_way": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
                "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY, "gate_tower": OPEN_BY, "course_wall": OPEN_BY,
                TOWN_OPEN: OPEN_GROUND,
-               "bridge": SPANS, "miniature": DRAWER, aloft_tree.FLET: DRAWER, crown_cells.HELD: DRAWER, "house": HAND}
+               "bridge": SPANS, "miniature": DRAWER, aloft_tree.FLET: DRAWER, crown_cells.HELD: DRAWER, "house": HAND, edge_way.UNSEEN_LOOK: HAND}
 HOLD_TICKETS = {}
 OPEN_HELD = "open"
 ROOM_DRAWN = ("sea_cliff",)
