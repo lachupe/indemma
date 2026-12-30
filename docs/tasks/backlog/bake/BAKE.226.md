@@ -55,3 +55,7 @@ Measured in real bakes on arch, 2026-12-27, nb2 (02:48) against nb3 (15:06), bot
 ## Audit against git 2026-12-27
 
 Checked against git: 7e14542b9d (perf/bake-227-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bake improvements, who can pick it up again for what is left. Its last stage note was: Lands inside BAKE.227's branch. Every task of Goblin-town and Moria equal, old against new. Open: step 7k's time in the bake that carries it.
+
+## Audit 2026-12-30
+
+Done: bd15cb3bae; 7k 894 to 358 s together with 227 and 228. <storage>/bake-improve-1230/audit/D.md
