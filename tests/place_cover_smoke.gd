@@ -252,12 +252,15 @@ func drawn_frost(cover: Node) -> PackedVector3Array:
 class Uneven extends ShapedRooms:
 	var window: MapWindow
 	func surface_room(point: Vector3) -> Dictionary:
+		var nearest: MapRoomView = null
 		for view: MapRoomView in window.views.values():
-			var local: Vector3 = view.global_transform.affine_inverse() * point
-			if maxf(absf(local.x), absf(local.z)) <= Grid.SIZE * 0.5:
-				var floor_y: float = view.global_position.y + GroundField.floor_offset(view)
-				return {"y": floor_y + 0.4 * sin(point.x * 1.5) * cos(point.z * 1.2), "room": view}
-		return {}
+			if view.is_inside_tree() and (nearest == null
+					or point.distance_squared_to(view.global_position) < point.distance_squared_to(nearest.global_position)):
+				nearest = view
+		if nearest == null:
+			return {}
+		var floor_y: float = nearest.global_position.y + GroundField.floor_offset(nearest)
+		return {"y": floor_y + 0.4 * sin(point.x * 1.5) * cos(point.z * 1.2), "room": nearest}
 
 func frost_lies_on_the_ground() -> void:
 	var map := MapCatalogue.new()
