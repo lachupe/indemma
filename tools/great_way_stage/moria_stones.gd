@@ -1,5 +1,6 @@
 extends RefCounted
 
+const LAMP_HIGH := 2.0
 const METRES := 24.0
 const AGED = preload("res://tools/great_way_stage/moria_age.gdshader")
 const AGED_CARVED = preload("res://tools/great_way_stage/moria_age_carved.gdshader")
@@ -64,6 +65,10 @@ static func loose_spread(held: Dictionary, found: Dictionary[String, Variant]) -
 	var spill := TypedRead.arr(held, "spill")
 	lit["spill"] = Vector3(TypedRead.num_of(spill[0]), TypedRead.num_of(spill[1]), TypedRead.num_of(spill[2]))
 	return lit
+
+
+static func hang_lamp(stairs: Material, floor_at: float) -> void:
+	(stairs as ShaderMaterial).set_shader_parameter("lamp_high", floor_at + LAMP_HIGH)
 
 
 static func stair_spread(held: Dictionary, found: Dictionary[String, Variant], from: float, to: float) -> Dictionary[String, Variant]:

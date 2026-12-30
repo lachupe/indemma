@@ -104,7 +104,7 @@ class Carver extends RefCounted:
 		if low + cut < top:
 			var open := ring(centre, Vector2.ONE * shaft, clip, low + cut)
 			for i: int in open.size():
-				tri("body", at(x, n, low + cut), open[i], open[(i + 1) % open.size()], Vector3.UP, 0.6)
+				tri("break", at(x, n, low + cut), open[i], open[(i + 1) % open.size()], Vector3.UP)
 			return
 		var over: Array[Vector3] = [Vector3(top, shaft, clip)]
 		var y := top

@@ -18,7 +18,8 @@ void fragment() {
 	float rising = on_climb(place.x);
 	EMISSION = ALBEDO * (spill + bounce * rising);
 	vec3 slope = (VIEW_MATRIX * vec4(-0.7071, 0.7071, 0.0, 0.0)).xyz;
-	NORMAL = normalize(mix(NORMAL, slope, lean * rising));
+	float above = smoothstep(lamp_high - 1.0, lamp_high + 0.5, place.y);
+	NORMAL = normalize(mix(NORMAL, slope, lean * rising * max(1.0 - step(0.5, out_of.y), above)));
 	ROUGHNESS = mix(rough, 0.95, lies);
 	SPECULAR = mix(shine, 0.1, lies) * tone;
 }

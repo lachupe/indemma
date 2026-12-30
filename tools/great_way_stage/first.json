@@ -11,7 +11,7 @@
   "iron_door": {"half":2.5,"high":6.0,"deep":1.0},
   "east_door": {"half":2.6,"high":6.5,"long":5.0},
   "shafts": {"off":[-6.0,0.0,6.0],"low":19.6,"half":0.9,"high":3.0,"long":5.0,"climb":3.2},
-  "sun": {"energy":200.0,"range":48.0,"angle":5.0,"reach":11.0,"colour":[1.0,0.95,0.86]},
+  "sun": {"energy":100.0,"range":48.0,"angle":5.0,"reach":11.0,"colour":[1.0,0.95,0.86]},
   "light": {"near":9.0,"far":24.0,"low":10.0,"high":30.0,"day_from":12.0,"day_full":50.0,"day":0.9},
   "slabs": {"long":3.2,"wide":1.9,"joint":0.06,"tone":0.133},
   "hall_tone": 0.85,

@@ -17,6 +17,7 @@ uniform float pocket = 0.0;
 uniform vec3 spill = vec3(0.0);
 uniform vec3 bounce = vec3(0.0);
 uniform float lean = 0.0;
+uniform float lamp_high = 1000000.0;
 uniform vec2 climb = vec2(0.0);
 uniform vec2 wander = vec2(0.22, 2.2);
 uniform vec4 lanes[4];

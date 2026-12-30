@@ -7,6 +7,7 @@ const _Corner = preload("res://tools/great_way_stage/corner_place.gd")
 const _Stones = preload("res://tools/great_way_stage/moria_stones.gd")
 const JOINT := 0.02
 const STUMP := 0.7
+const BRACKETS: Array[int] = [1, 3, 5, 7, 10]
 const ROWS: Array[float] = [0.0, 1.0, 3.0, 6.0, 9.0, 12.0, 16.0, 20.0, 25.0, 30.0]
 const PROFILE: Array[float] = [0.17, 0.2, 0.26, 0.28, 0.28, 0.2, 0.12, 0.05, 0.0, 0.0]
 const RUNES: Array[Array] = [
@@ -64,6 +65,7 @@ class Work extends RefCounted:
 			pool_east.y = maxf(pool_east.y, minf(widest, pool_east.y - moved))
 			pool_at = carrier.x
 			pool_north = carrier.y
+		_Stones.hang_lamp(carver.materials["pale"], ground(pool_at))
 
 	func aside(name: String) -> _Carving.Carver:
 		var place := Node3D.new()
@@ -473,10 +475,8 @@ class Work extends RefCounted:
 						var tail: Vector2 = rune[stroke]
 						var tip: Vector2 = rune[stroke + 1]
 						line(wall, here + tail, here + tip, 0.06, colour("rune"), tone * 0.32, 0.045)
-			if i % 2 == 0:
+			if i in BRACKETS:
 				sconce(wall, along + 5.5, 7.0)
-			if noise(i, into.y) < 0.3:
-				hole(wall, along + 5.5, 4.0 + 5.0 * noise(into.y, i))
 
 	func sconce(wall: Dictionary[String, Vector2], along: float, high: float) -> void:
 		var tone := maxf(wall_tone(wall, along) * 0.8, 0.04)
@@ -647,7 +647,9 @@ class Work extends RefCounted:
 		var y := ground(x)
 		var lit := pool(x)
 		high += y
-		var cut := y + STUMP + TypedRead.num(TypedRead.dict(TypedRead.dict(data, "ribs"), "pier"), "foot_high")
+		var pier := TypedRead.dict(TypedRead.dict(data, "ribs"), "pier")
+		var grow := TypedRead.num(TypedRead.dict(data, "mouth"), "pier") * 0.5 / TypedRead.num(pier, "foot")
+		var cut := y + STUMP + TypedRead.num(pier, "foot_high") * grow
 		for i: int in 4:
 			var n0 := -half - long * i / 4.0
 			var n1 := -half - long * (i + 1) / 4.0
