@@ -9,7 +9,6 @@ const LENGTH_SCALE := 0.5
 const WALK := 1.52
 const LEAF := 0.56
 const GREEN := "res://assets/house_parts/rivendell_green/green-wall-ivy.glb"
-const GREEN_KEY := "house_parts/rivendell_green/green-wall-ivy"
 const LIGHTER := Color(1.18, 1.18, 1.1)
 const SHEET := 1024.0
 const SPRAY := Vector2(206, 280)
@@ -104,11 +103,19 @@ static func build(deck: Node3D) -> void:
 		grow_body(body, line, half)
 		grow_leaves(leaves, line, half)
 	part(deck, "Hedges", body, MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE | MaterialLibrary.CULL_OFF))
-	var green := CaveKit.loaded(GREEN_KEY, GREEN)
+	var id := deck.get_instance_id()
+	KitLoad.late(GREEN, func(real: Resource) -> void: leaf_out(instance_from_id(id) as Node3D, leaves, real as PackedScene))
+
+static func warm_drawn() -> Array[Dictionary]:
+	var deck := Node3D.new()
+	build(deck)
+	return [{"piece": deck}]
+
+static func leaf_out(deck: Node3D, leaves: Growth, model: PackedScene) -> void:
+	var green := CaveKit.from_scene(model) if deck != null else null
 	var painted := green.surface_get_material(0) as StandardMaterial3D if green != null else null
 	if painted != null:
-		var shown := part(deck, "Leaves", leaves, MaterialLibrary.darkened(painted, LIGHTER))
-		DrawReach.none(shown)
+		DrawReach.none(part(deck, "Leaves", leaves, MaterialLibrary.darkened(painted, LIGHTER)))
 
 static func part(deck: Node3D, label: String, growth: Growth, material: Material) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
