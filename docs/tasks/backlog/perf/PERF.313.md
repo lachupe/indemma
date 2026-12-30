@@ -6,10 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {"measurement": "All 17 palette shaders drop by ~3000+ SIMD8 instructions on Mesa Intel compiler", "test": "shader_compile_smoke and variance_smoke pass with detail_kind snow and PBR behaviour preserved"}
+verification: {"measurement": "All 17 palette shaders drop by ~2800-3200 SIMD8 instructions on Mesa 26.2.7", "scenario": "shader_compile_smoke and variance_smoke pass across Forward+, Mobile and Compatibility with snow and PBR preserved"}
 topic_plan: "docs/plan/shader-track.md"
-fast_check: "shader_compile_smoke, variance_smoke, test_shader_inputs, Mesa Intel SIMD8 measurement across all 17 palette shaders"
-deep_check: "All three renderers (Forward+, Mobile, Compatibility) shader compile + Claude Fable independent review"
+fast_check: "test_shader_inputs, shader_compile_smoke, variance_smoke, Mesa Intel SIMD8 measurement"
+deep_check: "quick_gate --landing, Forward+/Mobile/Compatibility compile, Claude Fable independent review"
 ---
 
 # PERF.313 — Bake palette surface_detail patterns offline into a Texture2DArray and gate foliage shaders
