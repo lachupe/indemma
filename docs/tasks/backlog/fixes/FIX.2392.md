@@ -84,3 +84,7 @@ Land part taken out of bake1230e (4ba35e2d58 on fix/one-roof-keys-1230 restores 
 ## Note 2026-12-30
 
 On main dd87acf460 lid_height_map, lamp_spacing, place_people_drawn and instance_floors are green. Left: entrances and rules_build. Four portal models float over the ground: Abandoned Mountain Cabin 8228 east by 1.92, Elostirion 1191 north by 6.60, Rundown Entryway 110813 south by 9.17, Remains of an Inn 14400 north by 1.53; and the Guardroom by the Covered Bridge stands on water.
+
+## Note 2026-12-31
+
+2026-12-31, no code change. Left: floats 8228 E 1.92, 1191 N 6.60, 110813 S 9.17, 14400 N 1.53 and the Guardroom by the Covered Bridge on water. No full-size seat at any of the four (the earlier try cured none). Proposals, a user decision: a stone plinth under each (low at 8228 E and 14400 N, tall at 1191 N and 110813 S), or a smaller or moved outside. Guardroom: the bake would state on_water for a house its words call pontooned; proof only on a bake.
