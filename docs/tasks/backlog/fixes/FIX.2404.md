@@ -21,3 +21,7 @@ Not decided: whether the baked wall changed or the smoke's room no longer fits i
 - 38534 south shows no rock face over its wall.
 
 Capture rooms: 38534
+
+## Note 2026-12-30
+
+2026-12-30: FIX.2390 (e8766e7417) no longer pins room 38534 in face_rows_smoke; it picks short walls by rule. Its reviewer read the quoted failures as a stale check, not a wall fault; this was not checked in game. Look at 38534 south before closing either way.
