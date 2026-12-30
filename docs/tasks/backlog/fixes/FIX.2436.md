@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["513cf17fa4141b9c23927a655da790b3"]
+verification: {"scenario": "From 8206 the small camp is open and reads as a camp"}
+topic_plan: "self"
+fast_check: "a check of the rule that fails before the fix"
+deep_check: "landing gate and a picture from the stored camera"
 ---
 
 # FIX.2436 — Misty Mountains: the small camp by the Source of the River is a solid block covered in dark rock
