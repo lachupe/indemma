@@ -105,6 +105,7 @@ var _recall_tab: String = ""
 var _recall_at: int = 0
 var _typed: String = ""
 var _render_queued: bool = false
+var _written_in: int = -1
 var _history_dirty: bool = false
 var _history_save_queued: bool = false
 
@@ -124,6 +125,7 @@ func _init() -> void:
 	inputs.fact(func() -> Variant: return [visible, expanded, split, channel])
 
 func _ready() -> void:
+	set_process(false)
 	var monospace: Font = HudStyle.monospace()
 	ground_style()
 
@@ -899,7 +901,7 @@ func _line_index_at(tab: String, point: Vector2, on: RichTextLabel = null) -> in
 	var store: ConsoleLines = _store[tab]
 	var lines: int = store.size()
 	var counts: PackedInt32Array = view.paragraphs
-	var first: int = 0
+	var first: int = view.from - store.dropped
 	if label == live and tab == channel:
 		first = _live_first
 		counts = PackedInt32Array()
@@ -1226,7 +1228,38 @@ func paragraph_times(label: RichTextLabel, first: int, count: int) -> PackedFloa
 		out[paragraph - first] = _pending_time
 	return out
 
+func overdue_lines() -> int:
+	var view: TabView = _views[channel]
+	return maxi(_store[channel].dropped - view.from, 0) if view.written else 0
+
+func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.console")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.console")
+
+func process_frame_work(_delta: float) -> void:
+	if _render_queued or _written_in == Engine.get_process_frames():
+		return
+	drop_oldest()
+	set_process(overdue_lines() > 0)
+
+func drop_oldest() -> void:
+	var view: TabView = _views[channel]
+	if overdue_lines() == 0 or view.label.get_selection_from() >= 0:
+		return
+	if view.paragraphs[0] != 1:
+		view.written = false
+		render()
+		return
+	view.label.remove_paragraph(0, true)
+	view.paragraphs.remove_at(0)
+	view.total -= 1
+	view.from += 1
+	view.edited = true
+	gutter.redraw()
+
 func queue_render() -> void:
+	_written_in = Engine.get_process_frames()
 	if _render_queued:
 		return
 	_render_queued = true
@@ -1245,6 +1278,7 @@ func render() -> void:
 	var view: TabView = _views[channel]
 	if not render_new(view):
 		render_all(view)
+	set_process(overdue_lines() > 0)
 
 func render_all(view: TabView) -> void:
 	var lines: PackedStringArray = lines_of(channel)
@@ -1282,13 +1316,9 @@ func render_new(view: TabView) -> bool:
 	var open: bool = not view.pending.is_empty()
 	var keep: bool = drop < scrollback_lines and label.get_selection_from() >= 0
 	if not view.written or shown <= 0 or shown != view.paragraphs.size() or drop < 0 or add < 0 \
-			or drop >= shown or (not keep and drop + add > scrollback_lines / 2):
+			or drop >= shown or (not keep and (drop > ConsoleLines.SPARE or add > scrollback_lines / 2)):
 		return false
-	var paragraphs: int = view.total + (1 if open else 0)
-	var dropped_paragraphs: int = 0
-	for index: int in drop:
-		dropped_paragraphs += view.paragraphs[index]
-	if label.get_paragraph_count() != paragraphs or (not keep and dropped_paragraphs != drop):
+	if label.get_paragraph_count() != view.total + (1 if open else 0):
 		return false
 	if open:
 		var continued: String = store.line_at(view.to - first) if add > 0 else pending
@@ -1320,14 +1350,6 @@ func render_new(view: TabView) -> bool:
 		text += pending.substr(view.pending.length()) if open else "\n" + pending
 	if not text.is_empty():
 		label.append_text(EmoteMarks.pictured(text, line_height()))
-		view.edited = true
-	if drop > 0 and not keep:
-		label.deselect()
-		for _index: int in dropped_paragraphs:
-			label.remove_paragraph(0, true)
-		view.paragraphs = view.paragraphs.slice(drop)
-		view.total -= dropped_paragraphs
-		view.from = first
 		view.edited = true
 	view.to = last
 	view.pending = pending

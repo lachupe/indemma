@@ -43,6 +43,7 @@ func run() -> void:
 	await settle(2)
 	store_keeps_times()
 	await settle(2)
+	await text_waits_for_no_old_line()
 	await gutter_blends()
 	await short_label()
 	setting_round_trip()
@@ -80,6 +81,44 @@ func store_keeps_times() -> void:
 	check_eq(console.transcript.get_paragraph_count(), console.lines_of("main").size() + (0 if console.shown_pending().is_empty() else 1),
 		"the label shows exactly the lines the store keeps")
 	check(stamp.search(console.transcript.get_parsed_text()) == null, "no time in the label's text")
+
+func text_waits_for_no_old_line() -> void:
+	var label: RichTextLabel = console.transcript
+	await settle(3)
+	var full: int = label.get_paragraph_count()
+	check_eq(full, console.lines_of("main").size(), "the log is full and at rest")
+	for n: int in range(1200, 1206):
+		now = BASE + float(n)
+		console.write("line %d\n" % n)
+	console.flush_render()
+	check_eq(label.get_paragraph_count(), full + 6, "new lines are in the label before any old one is taken out")
+	check_eq(console.lines_of("main").size(), full, "while the store keeps to its length")
+	var times: PackedFloat64Array = console.paragraph_times(label, 0, full + 6)
+	var own: bool = true
+	var words: PackedStringArray = label.get_parsed_text().split("\n")
+	for at: int in times.size():
+		own = own and is_equal_approx(times[at], BASE + float(number_of(words[at])))
+	check(own, "a line still shown past the store's length has its own time")
+	await process_frame
+	label.get_content_height()
+	var newest: float = label.get_paragraph_offset(label.get_paragraph_count() - 1) - label.get_v_scroll_bar().value
+	check(console.overdue_lines() > 0 and str(console.main_entry_at(Vector2(4.0, newest + 2.0)).get("plain", "")) == "line 1205",
+		"a line under the pointer is that line while old ones wait: %s with %d waiting" % [console.main_entry_at(Vector2(4.0, newest + 2.0)), console.overdue_lines()])
+	var most: int = 0
+	var last: int = label.get_paragraph_count()
+	for frame: int in 12:
+		await process_frame
+		most = maxi(most, last - label.get_paragraph_count())
+		last = label.get_paragraph_count()
+	check(last == full and most == 1, "the old lines go one a frame once no text comes: %d left, %d at most in a frame" % [last, most])
+	check(not console.is_processing(), "and then nothing is asked every frame")
+	check(number_of(label.get_parsed_text().split("\n")[0]) == number_of(console.lines_of("main")[0]), "the oldest line shown is the oldest kept")
+	console.show_channel("log")
+	for n: int in range(1206, 1206 + ConsoleLines.SPARE + 50):
+		now = BASE + float(n)
+		console.write("line %d\n" % n)
+	console.show_channel("main")
+	check_eq(label.get_paragraph_count(), full, "a tab left for long is written anew and not line by line")
 
 func gutter_blends() -> void:
 	var gutter: TimeGutter = console.gutter
