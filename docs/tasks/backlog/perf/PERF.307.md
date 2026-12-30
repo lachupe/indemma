@@ -145,3 +145,7 @@ Measured again from what there is, 2026-12-30 (the user: "RTT from the key press
 ## Note 2026-12-30
 
 2026-12-30: ADR 0611. The step's world work now waits behind the first picture. Headless walk of 22 steps on arch, same walk before and after the split: MUME's text drawn 24.5 -> 14.1 ms into the frame at the median, 72 -> 20.5 at the 90th percentile, 1189 -> 191 worst (its whole frame 1557). Keys looked for three times a frame: noticed after 66 ms instead of 143 on average in made-slow frames (12 presses each, virtual screen). Not measured: a real screen, the laptop, the cost of the second drawn picture on its graphics chip. Branch @ 0f8bcb8cae, review running.
+
+## Note 2026-12-30
+
+2026-12-30, review of 0f8bcb8cae: HOLD. Answered on the branch: a left room's waiting people are dropped instead of drawn before the new room's text; client pictures wait for the whole drawing; facts row corrected; tests for two steps read together, the room card in the early picture, the second key look. The second picture under VSync, measured on a virtual 60 Hz screen (arch, Forward+, VSync on, an empty scene): it does not wait for the display, 2.4 ms a draw, a 100 ms frame 103.2 -> 105.7 ms. map_smoke fails on Space stack:119840, which is FIX.2393. Open: the walk on the laptop, before and after, and what the second drawing of a full scene costs its graphics chip.
