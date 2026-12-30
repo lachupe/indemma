@@ -335,7 +335,9 @@ func refresh_discovery(full: bool = false, visited: Array[String] = [], learned:
 func refresh_discovery_now(full: bool = false, visited: Array[String] = [], learned: Array[String] = []) -> void:
 	_discovery_refresh_queued = false
 	if full:
+		FrameBudget.begin(&"x.d.reset")
 		knowledge_reset.emit()
+		FrameBudget.end(&"x.d.reset")
 		apply_options()
 	if ports.map.catalogue() == null or ports.session.knowledge() == null:
 		return
@@ -347,9 +349,13 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 	policy.found_doors_only = found_doors_only()
 	apply_sign_options(policy)
 	if full:
+		FrameBudget.begin(&"x.d.configure")
 		policy.configure(ports.map.catalogue(), ports.session.knowledge().data, discovery_enabled())
+		FrameBudget.end(&"x.d.configure")
 		# The Zones of the rooms found before count silently (FEAT.6, decision 8).
+		FrameBudget.begin(&"x.d.zones")
 		zones.count_found(ports.map.catalogue(), ports.session.knowledge())
+		FrameBudget.end(&"x.d.zones")
 		mob_panel.discovery_mode = policy.enabled
 		if mob_panel.visible:
 			mob_panel.show_selected()
@@ -359,21 +365,31 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 	var changed: Array[String] = visited.duplicate()
 	changed.append_array(learned)
 	if full and (was_enabled or policy.enabled):
+		FrameBudget.begin(&"x.d.minimap")
 		ports.ui.hud.minimap.invalidate()
+		FrameBudget.end(&"x.d.minimap")
 	elif not changed.is_empty():
 		ports.ui.hud.minimap.reveal(changed)
 	if ports.body_view.current.is_empty() or ports.map.window().catalogue == null:
 		return
 	if full:
+		FrameBudget.begin(&"x.d.reload")
 		settle_discovery_view()
 		if was_enabled or policy.enabled:
 			ports.map.window().reload_visuals(true)
+		FrameBudget.end(&"x.d.reload")
 	else:
+		FrameBudget.begin(&"x.d.horizon")
 		ports.map.window().horizon.apply_discovery(ports.map.catalogue())
+		FrameBudget.end(&"x.d.horizon")
 		var behind: Array[String] = DiscoveryNeighbours.behind_hidden_ways(ports.map.catalogue(), visited, learned)
 		if not (behind.is_empty() and learned.is_empty()):
+			FrameBudget.begin(&"x.d.house_ground")
 			ports.map.window().renew_house_ground()
+			FrameBudget.end(&"x.d.house_ground")
+		FrameBudget.begin(&"x.d.covers")
 		ports.map.window().roofing.follow_covers()
+		FrameBudget.end(&"x.d.covers")
 		# A room drawn now that the window has not built: seen from the eyes, or entered with no step.
 		if sight_changed or changed.any(func(id: String) -> bool: return ports.map.catalogue().drawn(id) and ports.map.window().view_of(id) == null):
 			ports.map.window().refresh(ports.body_view.current)
@@ -395,10 +411,14 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 			if not rebuild.has(id) and ports.map.window().view_of(id) != null:
 				rebuild.append(id)
 		if not rebuild.is_empty():
+			FrameBudget.begin(&"x.d.rebuild")
 			ports.map.window().rebuild_rooms(rebuild)
+			FrameBudget.end(&"x.d.rebuild")
+	FrameBudget.begin(&"x.d.terrain")
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
 	if full:
 		ports.map.terrain.prepare_base(ports.map.catalogue(), ports.map.window())
+	FrameBudget.end(&"x.d.terrain")
 	ports.ui.update_room_details()
 
 ## The rooms built beside the rooms `visited`, or leading into them, that speak of them now they are

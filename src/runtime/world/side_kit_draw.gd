@@ -1298,7 +1298,10 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 	var lines: Dictionary = prepared["lines"]
 	var locals: Dictionary = prepared["locals"]
 	var made := Vector2i.ZERO
-	for reading: Array in readings(catalogue, by_edge.keys()):
+	FrameBudget.begin(&"x.readings")
+	var x_readings := readings(catalogue, by_edge.keys())
+	FrameBudget.end(&"x.readings")
+	for reading: Array in x_readings:
 		var edge: String = reading[0]
 		var walled: bool = reading[2]
 		var holder := Node3D.new()
@@ -1309,9 +1312,13 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta(SideDraw.FRAME_EDGE_META, str(pieces.frame_ways[edge]))
 			holder.set_meta(InsideOnly.STANDING, true)
 		var edge_rooms := PackedStringArray(SidePieces.sides_of(edge).map(func(face: Array) -> String: return str(face[0])))
+		FrameBudget.begin(&"x.hall_fitted")
 		var hall := DwarvenHall.fitted_edge(catalogue, edge_rooms)
+		FrameBudget.end(&"x.hall_fitted")
 		holder.set_meta("rooms", edge_rooms)
+		FrameBudget.begin(&"x.inside_rooms")
 		var kit_rooms := pieces.inside_rooms(catalogue, edge)
+		FrameBudget.end(&"x.inside_rooms")
 		if not kit_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, kit_rooms)
 			mark_wall(holder, edge_rooms)
@@ -1337,13 +1344,17 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			else:
 				holder.free()
 			continue
+		FrameBudget.begin(&"x.finishes_on")
 		var finishes := HouseWays.finishes_on(catalogue, edge, house_finishes)
+		FrameBudget.end(&"x.finishes_on")
 		var upper_rooms := upper_inside(edge_rooms, finishes) if kit_rooms.is_empty() else PackedStringArray()
 		if not upper_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, upper_rooms)
 			mark_wall(holder, edge_rooms)
 			holder.visible = inside_shows(holder, here, "", undrawn)
+		FrameBudget.begin(&"x.wall_finish")
 		var finish: ShaderMaterial = wall_finish(edge, finishes) if kit_rooms.is_empty() else null
+		FrameBudget.end(&"x.wall_finish")
 		if finish != null and low_side(catalogue, edge):
 			finish = null
 		var paired := false
@@ -1356,14 +1367,22 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		var headers: Array[AABB] = []
 		var timbers: Array = []
 		var course := TypedRead.dict(BuildingIndex.resolved(catalogue, "courses"), edge)
+		FrameBudget.begin(&"x.edge_spans")
 		var spans := edge_spans(catalogue, pieces, edge, walled) if not seats.is_empty() else []
+		FrameBudget.end(&"x.edge_spans")
+		FrameBudget.begin(&"x.hides_way")
 		var hides_way := seats.is_empty() and pieces.entrances.has(edge) and (walled or not hidden_ways(catalogue, edge).is_empty())
+		FrameBudget.end(&"x.hides_way")
 		var paints := seats.is_empty() and not holder.has_meta(InsideOnly.META) and not PaintedArch.face_on(catalogue, edge).is_empty()
 		var joins := seats.is_empty() and JoinedWalls.joined_on(edge)
+		FrameBudget.begin(&"x.side_state")
 		if not seats.is_empty() or hides_way or paints or joins:
 			holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge), PackedStringArray()])
+		FrameBudget.end(&"x.side_state")
 		if not spans.is_empty():
+			FrameBudget.begin(&"x.wall_bed")
 			var bed := wall_bed(catalogue, edge_rooms, tile.y, seats[0].x)
+			FrameBudget.end(&"x.wall_bed")
 			var way := TypedRead.dict(WayRecords.sides(catalogue), edge) if course.is_empty() else TypedRead.dict(course, "way")
 			var faces := TypedRead.dict(way, "faces")
 			var opening := {}
@@ -1387,10 +1406,14 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			if owners == 1:
 				windows = along_side(catalogue.layout, owner, int(seats[0].z), boundary, tile, windows)
 				if not windows.is_empty():
+					FrameBudget.begin(&"x.beside")
 					beside = spans_beside(pieces, catalogue, edge, owner, int(seats[0].z), boundary, tile)
+					FrameBudget.end(&"x.beside")
 			if owners == 1 and seats.size() == 1 and upper_rooms.is_empty():
+				FrameBudget.begin(&"x.join_corner")
 				var relied := join_corner(holder, pieces, catalogue, owner, seats[0], boundary, line_at.w,
 					pieces.stretch_of(catalogue.layout, edge, owner), spans, bed, tile, bases, TypedRead.dict(finishes, owner))
+				FrameBudget.end(&"x.join_corner")
 				if not relied.is_empty():
 					holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge, relied), relied])
 					follow_edges(pieces, relied, tile)
@@ -1418,7 +1441,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				if not logged.is_empty():
 					framing = logged
 					timbers = logged
+			FrameBudget.begin(&"x.panels")
 			made += planned_panels(holder, spans, seats, boundary, bed, finish, bases, framing, windows if owners == 1 else [], beside)
+			FrameBudget.end(&"x.panels")
 			if owners == 1:
 				var plan := TypedRead.dict(TypedRead.dict(finishes, owner), "plan")
 				for piece: Node in holder.get_children():
@@ -1430,7 +1455,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			holder.set_meta("plane_span", [boundary - tangent * line_at.w, boundary + tangent * line_at.w])
 			holder.set_meta("plane_normal", RectIndex.side_normal(int(seats[0].z)))
 			if upper_rooms.is_empty():
+				FrameBudget.begin(&"x.rail_brow")
 				rail_brow(holder, catalogue, edge, sockets, seats[0], line_at, tile)
+				FrameBudget.end(&"x.rail_brow")
 		elif finish != null:
 			paired = paired_panels(by_edge[edge], pieces.kit_meshes)
 		var groups := TypedRead.dict(by_edge, edge)
@@ -1444,14 +1471,18 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			groups = JoinedWalls.of_side(pieces, catalogue, edge, tile).over(groups)
 		if spans.is_empty() and not holder.has_meta(InsideOnly.META):
 			var ring := TypedRead.arr(pieces.ring_faces, edge)
+			FrameBudget.begin(&"x.pave")
 			for run: AABB in wall_runs(groups, pieces, paired, not ring.is_empty()):
 				var apron := pave_wall(catalogue, edge, tile, run, holder, TypedRead.text(pieces.ring_houses, edge), ring, pieces)
 				if apron.has_volume():
 					bases.append(apron)
+			FrameBudget.end(&"x.pave")
 		if not cave_rock.is_empty():
 			var shells := TileStore.of(catalogue)
 			var run := wall_line(pieces, edge, shells.owned, catalogue.layout, tile)
+			FrameBudget.begin(&"x.cave_faces")
 			groups = cave_faces(groups, pieces.kit_meshes, edge, shells, cave_rock, Vector3(run.x, run.y, run.z))
+			FrameBudget.end(&"x.cave_faces")
 		for group: String in groups:
 			var row: Array = groups[group]
 			var facts: Dictionary = row_facts(row, pieces.kit_meshes)
@@ -1493,7 +1524,9 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 					if str(row[0]).begins_with("kit:house_parts/") and not ModelMeshes.is_stand_in(shape):
 						profile = HavensCarving.profile(facts, catalogue.layout, edge_rooms)
 					var hone := not profile.is_empty() and TypedRead.text(facts, "path").begins_with(HavensCarving.STONE)
+					FrameBudget.begin(&"x.material_of")
 					material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts, hone)
+					FrameBudget.end(&"x.material_of")
 				layer.material_override = material
 				layer.set_meta("opaque_material", material)
 				DrawReach.cast(layer)

@@ -380,6 +380,7 @@ func renew_walls(tiles: Array) -> void:
 	for tile: Vector4i in tiles:
 		var node: Node3D = built.get(tile)
 		if node != null and SideKitDraw.outdated(node, catalogue):
+			print("XRELEASE ", Engine.get_process_frames(), " ", tile)
 			release(tile)
 			_ring_dirty = true
 
@@ -670,6 +671,7 @@ func draw_under_body(centre: Vector2, budget: FrameBudget) -> void:
 	while at < _wanted.size():
 		var tile: Vector4i = _wanted[at]
 		if tile_rect(tile).intersects(body):
+			print("XTILE ", Engine.get_process_frames(), " ", tile, " kits ", (posed_of(tile)["kits"] as Array).size())
 			_wanted.remove_at(at)
 			if not built.has(tile):
 				upload(tile)
@@ -773,7 +775,9 @@ func upload_steps(tile: Vector4i) -> Array[Callable]:
 	node.set_meta(&"side_posed", posed)
 	add_child(node)
 	built[tile] = node
+	FrameBudget.begin(&"x.mask_of")
 	masks[tile] = mask_of(tile, posed)
+	FrameBudget.end(&"x.mask_of")
 	var steps: Array[Callable] = []
 	var made: Dictionary = posed["layers"]
 	for key: String in made:
@@ -782,7 +786,9 @@ func upload_steps(tile: Vector4i) -> Array[Callable]:
 	for bank: Array in posed["banks"] as Array:
 		if bank[1] != null:
 			steps.append(_add_bank.bind(tile, node, bank))
+	FrameBudget.begin(&"x.kit_prepared")
 	var prepared: Dictionary = kit_prepared(posed)
+	FrameBudget.end(&"x.kit_prepared")
 	var courses := BuildingIndex.resolved(catalogue, "courses")
 	if not courses.is_empty():
 		var edges := PackedInt32Array(posed["edges"])
@@ -860,15 +866,19 @@ func _add_bank(tile: Vector4i, node: Node3D, bank: Array) -> int:
 	return int(bank[3])
 
 func _add_kits(node: Node3D, prepared: Dictionary) -> int:
+	FrameBudget.begin(&"x.kits_build")
 	var made: Vector2i = _kits.build(pieces, node, prepared, catalogue)
+	FrameBudget.end(&"x.kits_build")
 	instances += made.x
 	layers += made.y
 	return 0
 
 func _finish_upload(tile: Vector4i, node: Node3D) -> int:
 	mask_kits(node, masks[tile])
+	FrameBudget.begin(&"x.style_frames")
 	style_frames(node)
 	node.visible = shown_tile(tile)
+	FrameBudget.end(&"x.style_frames")
 	KitLoad.when_in(ModelMeshes.under(node), _renew_tile.bind(tile, node.get_instance_id()))
 	tiles_version += 1
 	return 0
