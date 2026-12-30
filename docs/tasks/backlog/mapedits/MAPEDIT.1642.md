@@ -61,3 +61,7 @@ Build table (middle, size). 5588 (320,-70) 1x1 to (319.5,-69) 2x1; 5587 (321,-70
 ## Note 2026-12-30
 
 Built at 374ba16977 (30 rooms), gate passed, but the review held it: the stair from 5587 would end under 5630's floor and 5630's south door would open on air. Amended by me, within the user's aligned plan: 5588 1.5x1 at (319.25,-69), 5587 1.5x0.5 at (320.75,-69.25) two storeys high with the engine's own stair, 5630 1.5x0.5 at (320.75,-68.75), 5631 1.5x1 at (319.25,-69) over 5588. All outer walls stay flush.
+
+## Note 2026-12-30
+
+The amended tower fits and the engine makes the stair, but the stairwell's outer walls stop at the first storey and the stair may be too steep in half a cell. A worker closes both (hand pieces first, a small rule only if needed). Not in the next bake unless it is ready.
