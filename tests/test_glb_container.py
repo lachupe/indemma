@@ -32,7 +32,7 @@ class GlbContainerTest(unittest.TestCase):
             path = os.path.join(folder, "m.glb")
             with open(path, "wb") as handle:
                 handle.write(data)
-            return glb.measure(path, "k", {}, lambda doc: doc["a"])
+            return glb.measure(path, lambda doc: doc["a"])
 
     def test_valid_container_is_measured(self):
         self.assertEqual(self.measure(build()), 1)
@@ -71,11 +71,13 @@ class GlbContainerTest(unittest.TestCase):
             path = os.path.join(folder, "m.glb")
             with open(path, "wb") as handle:
                 handle.write(build())
-            cache = {}
-            glb.measure(path, "k", cache, lambda doc: doc["a"])
+            def first(doc):
+                return doc["a"]
+
+            glb.measure(path, first)
             os.remove(path)
             with self.assertRaises(FileNotFoundError):
-                glb.measure(path, "k", cache, lambda doc: doc["a"])
+                glb.measure(path, first)
 
     def test_missing_key_raises_value_error(self):
         with self.assertRaises(ValueError):

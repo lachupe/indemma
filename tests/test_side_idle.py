@@ -28,6 +28,10 @@ def model(path, value):
         handle.write(struct.pack("<4sII", b"glTF", 2, 20 + len(body)) + struct.pack("<II", len(body), glb.JSON_CHUNK) + body)
 
 
+def taken(doc):
+    return doc["a"]
+
+
 def recorded(call):
     with code_ran.span("a later piece") as run:
         call()
@@ -39,10 +43,9 @@ class AModelIsOpenedOnce(unittest.TestCase):
         self.folder = self.enterContext(tempfile.TemporaryDirectory())
         self.path = os.path.realpath(os.path.join(self.folder, "wall.glb"))
         model(self.path, 7)
-        self.cache = {}
 
     def measure(self):
-        return glb.measure(self.path, "wall", self.cache, lambda doc: doc["a"])
+        return glb.measure(self.path, taken)
 
     def test_many_askers_do_not_open_the_file_again(self):
         self.measure()
@@ -65,8 +68,12 @@ class AModelIsOpenedOnce(unittest.TestCase):
             self.assertIn("bake/shared/glb.py", code)
 
     def test_a_size_that_came_from_the_store_still_records_the_model(self):
-        self.cache["wall"] = 7
-        self.assertIn(self.path, recorded(self.measure)[0])
+        os.mkdir(os.path.join(self.folder, "assets"))
+        path = os.path.realpath(os.path.join(self.folder, "assets", "wall.glb"))
+        model(path, 7)
+        with mock.patch.multiple(side_kits, HERE=self.folder, _BOXES={"wall": 7}, _first_mesh_box=taken):
+            for _ in range(3):
+                self.assertIn(path, recorded(lambda: side_kits.box("wall"))[0])
 
 
 class KitsAreSortedIntoLinesOnce(unittest.TestCase):
