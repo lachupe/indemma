@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-30
+
+The rule is in stale() (6d42ecf1b6), but taking '_stood.has_area()' out keeps every smoke green. Add to thing_card_smoke: open by the mark on a thing with no drawn model or pile, turn the camera, expect it closed. Review: storage/tmp/hardening/review-1230-c.md, item 3.
