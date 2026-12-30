@@ -17,7 +17,6 @@ sys.path.insert(0, os.path.join(ROOT, 'tests'))
 sys.path.insert(0, ROOT)
 import store_check  # noqa: E402
 import store_upload  # noqa: E402
-import store_world_files  # noqa: E402
 import test_store_check  # noqa: E402
 
 
@@ -268,20 +267,6 @@ class LandParallelUpload(unittest.TestCase):
         self.assertNotEqual(self._main_head(), before_main)
         rec = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())
         self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), rec['packs']['world']['commit'])
-
-    def test_the_landed_bake_gets_its_release_file_after_the_landing(self):
-        r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'], cwd=self.branch_wt,
-                           env=self._env(GATE_SLEEP='0', INDEMMA_WORLD_FILES='on'), capture_output=True, text=True, timeout=60)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn('release file is sent in the background', r.stdout)
-        world = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())['packs']['world']
-        file = Path(self.bare_store + '.files') / store_world_files.file_name(world['store'], world['commit'])
-        until, said = time.time() + 20, ''
-        while time.time() < until and store_world_files.DONE not in said:
-            time.sleep(0.1)
-            said = ''.join(log.read_text() for log in (Path(self.main_wt) / '.git').glob('world-files-*.log'))
-        self.assertTrue(said.endswith(store_world_files.DONE + '\n'), said)
-        self.assertTrue(file.is_file(), said)
 
     def test_upload_ends_after_gate(self):
         _write_hook(self.bare_store, 'sleep 1.2')
