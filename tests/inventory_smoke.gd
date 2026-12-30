@@ -1095,6 +1095,10 @@ func first_open_turns() -> void:
 	collector.interval_ms = 0
 	collector.player_quiet_ms = 0
 	reader.gate.clock = reader.clock
+	collector.capture.abort()
+	frame("MMapper.Char.Inventory", inventory_payload(INVENTORY))
+	inventory.model.inventory_ms = -1000000
+	check(not inventory.char_items.carried_asked(), "no listing from before is still awaited as the window first opens")
 	link.receive("Room.Chars.Set []")
 	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "standing", "opponent": null})
 	clock[0] += reader.gate.quiet_seconds
@@ -1119,14 +1123,14 @@ func first_open_turns() -> void:
 	turn(reader, collector, clock)
 	inventory.close()
 
-	frame("MMapper.Map.Position", {"serverId": 2})
+	frame("MMapper.Map.Position", {"serverId": 2, "name": "A Narrow Street"})
 	clock[0] += reader.gate.quiet_seconds
 	inventory.model.equipment_known = false
 	inventory.model.inventory_ms = -1000000
 	from = link.packages.size()
 	reader.ask("examine eldinor", Callable(), AutoCommands.SOURCE_COLLECTOR)
 	inventory.open()
-	for step: int in 3:
+	for step: int in 4:
 		turn(reader, collector, clock)
 	check(quiet_texts(from) == ["examine eldinor", "equipment", "inventory", inventory.room_query()],
 		"a stale Ground follows in the same run of turns, each read once: %s" % [quiet_texts(from)])
