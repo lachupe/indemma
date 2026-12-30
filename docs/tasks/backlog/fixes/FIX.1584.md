@@ -1,7 +1,7 @@
 ---
 id: "FIX.1584"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "hand-built case in tests/test_landform_field.py for the rule that changes"
 deep_check: "step 5h floors of all rooms compared, then the baked rooms in pictures"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+user_word: {"quote": "Yes", "day": "2026-12-30", "source": "Bugfixing session chat, answering: May I accept the hills as they are and close FIX.1584? (pictures 101725, 101728, 21637 sent before)", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-30"
 ---
 
 # FIX.1584 — Lifted hills leave a few odd steps beside valley floors and paths
@@ -67,3 +69,9 @@ Read from data/world in the bake that holds FIX.1385 (heights.json floors are st
 ## Note 2026-12-24
 
 The user to the verification session, 2026-12-24, answering "a": leave this until they can see pictures after a bake, then decide (cap steps beside lifted hills, or accept as hillside). Rooms to picture: 101725/101726, 21636/21637.
+
+## Closed by the user, 2026-12-30
+
+> Yes
+
+Source: Bugfixing session chat, answering: May I accept the hills as they are and close FIX.1584? (pictures 101725, 101728, 21637 sent before). Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.
