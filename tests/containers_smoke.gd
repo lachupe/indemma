@@ -438,6 +438,16 @@ func fallen_checks() -> void:
 	press.position = aim(fowl)
 	link.sent.clear()
 	check(app.commands.mouse(press) and link.sent == ["examine corpse"], "and a left click examines it: %s" % [link.sent])
+	app.camera_controller.third_person()
+	app.camera_controller.set_third_mouse_look(true)
+	await settle()
+	press.position = aim(fowl)
+	link.sent.clear()
+	check(app.camera_controller.look.looking and app.commands.mouse(press) and link.sent == ["examine corpse"],
+		"so does a left click at the mark in third person: %s" % [link.sent])
+	app.camera_controller.set_third_mouse_look(false)
+	app.camera_controller.focus_room()
+	await settle()
 	var corpse_line: String = "The corpse of a rooster is lying here."
 	feed(room, [chest(0, corpse_line, "corpse", {})])
 	await settle()

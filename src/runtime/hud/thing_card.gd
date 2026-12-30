@@ -541,8 +541,8 @@ func may_open(wanted: StringName, crosshair: bool = false) -> bool:
 		return false
 	return wanted == THING or not ctx.session.gate.in_fight_self()
 
-func click_figure(id: int) -> bool:
-	return click(FIGURE, id)
+func click_figure(id: int, crosshair: bool = false) -> bool:
+	return click(FIGURE, id, crosshair)
 
 func select_figure(id: int) -> void:
 	close()

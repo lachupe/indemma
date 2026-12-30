@@ -134,6 +134,8 @@ func ground_hit(origin: Vector3, direction: Vector3) -> Dictionary:
 func show_room_context(point: Vector2) -> void:
 	if ports.ui.hud != null and not ports.ui.hud.gate.in_game:
 		return
+	if ports.body.look.looking:
+		point = ports.ui.viewport().get_visible_rect().get_center()
 	if commands.right_click(point):
 		return
 	room_id = room_at_screen(point)

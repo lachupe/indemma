@@ -1167,7 +1167,7 @@ func label_figure(args: String, context: Dictionary) -> void:
 func card(args: String, context: Dictionary) -> void:
 	var id: int = figure_of(args, context) if not args.strip_edges().is_empty() or context.has("figure") else -1
 	if id >= 0:
-		thing_card.click_figure(id)
+		thing_card.click_figure(id, context.has("crosshair"))
 	elif context.has("loot"):
 		ground_loot.open()
 	elif context.has("thing"):
@@ -1305,8 +1305,11 @@ func _on_way_menu_item(id: int) -> void:
 	run_bound(cmd, _way_place if cmd == "#place" else {})
 
 func right_click(point: Vector2) -> bool:
+	var looking: bool = ports.body.look.looking
 	var context: Dictionary = {"point": point}
-	var on: String = thing_at(point, false, context)
+	if looking:
+		context["crosshair"] = true
+	var on: String = thing_at(point, looking, context)
 	if on not in ["mob", "player", "door"] and not (on == "item" and not str(context.get("item", "")).is_empty()):
 		return false
 	var press := InputEventMouseButton.new()

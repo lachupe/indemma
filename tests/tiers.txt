@@ -1021,3 +1021,4 @@ cave_open_floor_smoke fast
 rock_door_clear_smoke map timeout=900
 start_storey_smoke map
 question_card_smoke fast
+click_views_smoke fast
