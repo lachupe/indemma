@@ -92,11 +92,35 @@ func run() -> void:
 	window.close()
 	check(not window.visible, "and it closes")
 	numeric_label_member_through_link(window, state)
+	await row_freed_before_shown(window, state, list)
 	window.queue_free()
 	view.queue_free()
 	state.queue_free()
 	await settle()
 	end_test(1 if failed else 0)
+
+func row_freed_before_shown(window: GroupWindow, state: GroupState, list: Array) -> void:
+	state.receive(Protocol.GROUP_SET, list)
+	window.open(11)
+	await settle()
+	var errors := EngineErrors.new()
+	OS.add_logger(errors)
+	window.refresh()
+	var row: Control = window.controls["member:11"]
+	row.free()
+	await process_frame
+	await process_frame
+	OS.remove_logger(errors)
+	check(errors.lines.is_empty(), "A member row freed before it is scrolled to logs no engine error: %s" % [errors.lines])
+	errors = EngineErrors.new()
+	OS.add_logger(errors)
+	window.refresh()
+	window.refresh()
+	await process_frame
+	await process_frame
+	OS.remove_logger(errors)
+	check(errors.lines.is_empty(), "A member row rebuilt before it is scrolled to logs no engine error: %s" % [errors.lines])
+	window.close()
 
 func numeric_label_member_through_link(window: GroupWindow, state: GroupState) -> void:
 	var link := MumeLink.new()
@@ -129,3 +153,11 @@ func numeric_label_member_through_link(window: GroupWindow, state: GroupState) -
 			"Group window shows member name and stats, not someone: %s / %s" % [row.words.text if row != null else "", row.note.text if row != null and row.note != null else ""])
 	window.close()
 	link.free()
+
+class EngineErrors extends Logger:
+	var lines: PackedStringArray = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+			_editor_notify: bool, _error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if not rationale.begins_with("FAIL: ") and not code.begins_with("FAIL: "):
+			lines.append("%s %s" % [code, rationale])

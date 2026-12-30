@@ -746,20 +746,20 @@ var _followed: bool = false
 
 var lid_covers: Dictionary[String, Array] = {}
 
-var lid_boards: Dictionary[String, bool] = {}
+var lid_known: Dictionary[String, Array] = {}
 
 func lids_seen() -> BuildingIndex.Seen:
 	return window.lids_seen() if window != null else null
 
-func boarded(key: String) -> bool:
-	return roofs.has(key) and HouseKitCrown.boarded(catalogue, roofs[key].rooms)
+func known_over(key: String) -> Array:
+	return [HouseKitCrown.boarded(catalogue, roofs[key].rooms), HouseKitCrown.ways_seen(catalogue, roofs[key].rooms)]
 
-func board_outdated(key: String) -> bool:
-	return roofs.has(key) and lid_boards.has(key) and lid_boards[key] != boarded(key)
+func knowledge_outdated(key: String) -> bool:
+	return roofs.has(key) and lid_known.has(key) and lid_known[key] != known_over(key)
 
 func covers_changed() -> bool:
-	for key: String in lid_boards:
-		if board_outdated(key):
+	for key: String in lid_known:
+		if knowledge_outdated(key):
 			return true
 	for key: String in lid_covers:
 		if BuildingIndex.covers(buildings.building(key), catalogue.layout, lids_seen()) != lid_covers[key]:
@@ -931,7 +931,7 @@ func drop_lid(key: String) -> void:
 	old.queue_free()
 	roofs.erase(key)
 	lid_covers.erase(key)
-	lid_boards.erase(key)
+	lid_known.erase(key)
 
 func stand_lid(key: String, made: HouseDraft = null) -> void:
 	var id: String = lids_waiting[key]
@@ -949,8 +949,8 @@ func take_over(old: LocalSpaceRoot) -> void:
 			roofs[key] = lid
 			if old.lid_covers.has(key):
 				lid_covers[key] = old.lid_covers[key]
-			if old.lid_boards.has(key):
-				lid_boards[key] = old.lid_boards[key]
+			if old.lid_known.has(key):
+				lid_known[key] = old.lid_known[key]
 
 func settle_lids() -> void:
 	for key: String in lids_waiting.keys():
@@ -965,7 +965,7 @@ func stand_over_body() -> void:
 
 func clear_covered() -> void:
 	for key: String in lids_waiting.keys():
-		if board_outdated(key) or (roofs.has(key) and buildings.building(key).has("over") and BuildingIndex.under_rooms(lid_cluster(key))):
+		if knowledge_outdated(key) or (roofs.has(key) and buildings.building(key).has("over") and BuildingIndex.under_rooms(lid_cluster(key))):
 			stand_lid(key)
 
 func lid_cluster(key: String) -> Dictionary:
@@ -993,7 +993,7 @@ func add_lid_for(id: String, made: HouseDraft = null) -> void:
 			"roof": Color(0.63, 0.47, 0.33) * wash, "gable": Color(0.58, 0.53, 0.45) * wash})
 		fit_lid(roof, cluster)
 		roofs[key] = roof
-		lid_boards[key] = boarded(key)
+		lid_known[key] = known_over(key)
 		if buildings.building(key).has("over"):
 			lid_covers[key] = BuildingIndex.covers(buildings.building(key), catalogue.layout, lids_seen())
 		if window != null:

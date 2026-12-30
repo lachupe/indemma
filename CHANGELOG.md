@@ -6,6 +6,22 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — The dark behind a waterfall that pours from a hole now follows the rock and no longer stands in the air.
+
+## 2026-12-30 — The water that pours from a hole in a cliff now falls in front of the rock and meets the pool.
+
+## 2026-12-30 — Less stutter when a cave's carved stone wall pieces first come into view.
+
+## 2026-12-30 — Spells and other effects on you now also stand at the lower right with a running timer against their usual time.
+
+## 2026-12-30 — The sloping hall of Dum Khazdul has whole stone walls, columns that stand on its floor and a ceiling level with the halls beside it.
+
+## 2026-12-30 — A door no longer stands alone in the grass by a house.
+
+## 2026-12-30 — A door you have found in a tower wall now stands in an opening in the stone.
+
+## 2026-12-30 — The rail of a stair no longer stands through the ceiling of a low room.
+
 ## 2026-12-30 — Walking into the Dusty Barn no longer carries your figure past its front, and a doorway no longer gets a second door leaf.
 
 ## 2026-12-30 — Cloths, thickets and rubble across a way now stand in their place, not beside it, while the room beyond is not yet drawn.
@@ -281,19 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — none needed, a test's id only
 
 ## 2026-12-29 — In a cave, figures and your own steps now go down the ramp of a secret stair once you have found it, instead of hovering over the opening.
-
-## 2026-12-29 — Redesigned the data-sharing consent dialog and guide page into a compact two-column Selections | Explanation layout (no text wall), with Send, Tickets, and Avatar & Profile ticked on by default and auto-examine off by default.
-
-## 2026-12-29 — The travelled strips of Fornost roads stay distinct where the buildings recede.
-
-## 2026-12-29 — Fornost’s south gate now has a six-metre stone passage, a supported west tower and aligned overhead grilles.
-
-## 2026-12-29 — The lane arches keep the same stonework and generated geometry.
-
-## 2026-12-29 — Fornost has narrower shop-lined streets, a broader gate approach and distinct turns through the trade quarter.
-
-## 2026-12-29 — The short plank bridge, riverside arches and moved mansion appear together as Tharbad loads.
-
-## 2026-12-29 — A winding stair going down from a cave or cellar floor has a round stone rim and a shaft of stone courses.
-
-## 2026-12-29 — On stairs behind a door you now climb evenly, instead of rising all at once halfway up.

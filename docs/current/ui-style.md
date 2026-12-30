@@ -428,7 +428,8 @@ The lines above the bottom bars (`ActionNotice`, `GroupCalls`) keep to the bars'
 13.2 **The lower right is one container** (`StatusCorner`): right-aligned, bottom-anchored, 8 from the screen's edges,
 rows 24 high with 4 between, one rule (4.5) between figures and modes; it reports its top and left so the action
 block and the side panels keep clear. Its rows keep their order and right edge whatever shows; a row that is hidden
-leaves no gap. The troubles' column grows upward from the figures to 12 under the minimap, then folds into "+N".
+leaves no gap. The troubles' column grows upward from the figures to 12 under the minimap, then folds into "+N"; good effects
+with a timer stand over the troubles while there is room (ADR 0609).
 
 13.3 **The avatar's bar is one component**: the good effects' row is a child of `UnitFrame`, sized by it; the frame
 is laid out once per layout and reports its height.
@@ -453,7 +454,7 @@ outline; over daylight sand (#c2b28c) `text` reads 7:1 at a 0.78-or-stronger gro
 words, the log 4.5:1; `text_dim` only where it reaches 4.5:1 (on 0.75 or more). Effects stay coloured words (no chips; the
 user, 2026-11-12), and all four C·R·S·W letters stay shown.
 
-13.4 Effects stay as ADR 0191 has them; a good effect and a trouble use the same icon size (20), ring and state
+13.4 Effects stay as ADR 0191 has them, with ADR 0609's timed rows; a good effect and a trouble use the same icon size (20), ring and state
 shapes (11.3) in both places.
 
 ## 14. Words

@@ -20,6 +20,7 @@ const FAN: int = 3
 const SHAFT: int = 4
 const PASSAGE: int = 5
 const WANDER: float = 0.24
+const BEND_PARTS: int = 12
 
 static func volume(mesh: Mesh, facing: Vector3, tint: Color = ROCK, lift: float = 0.0, cut: Dictionary = {}) -> ShaderMaterial:
 	var bounds: AABB = mesh.get_aabb()
@@ -74,7 +75,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	return [{"piece": fanned}, {"piece": floor_quad}, {"piece": box},
 		{"material": Palette.faded(fan()), "on": [OpeningDarkShader.resource_path]}]
 
-static func arch_fan(base: Vector3, out: Vector3, half: float, high: float) -> ArrayMesh:
+static func arch_fan(base: Vector3, out: Vector3, half: float, high: float, bend: Callable = Callable()) -> ArrayMesh:
 	var along := Vector3(-out.z, 0.0, out.x)
 	var shoulder: float = high * 0.55
 	var points := PackedVector3Array([base, base + along * half])
@@ -95,9 +96,53 @@ static func arch_fan(base: Vector3, out: Vector3, half: float, high: float) -> A
 		rim.append(Color.BLACK if k == 0 else Color.WHITE)
 	arrays[Mesh.ARRAY_COLOR] = rim
 	arrays[Mesh.ARRAY_INDEX] = indices
+	if bend.is_valid():
+		divide(arrays, bend)
 	var mesh := ArrayMesh.new()
 	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
+
+static func divide(arrays: Array, bend: Callable) -> void:
+	var from: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var tones: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var points := PackedVector3Array()
+	var colours := PackedColorArray()
+	var indices := PackedInt32Array()
+	var kept := PackedInt32Array()
+	for face: int in range(0, corners.size(), 3):
+		var a: int = corners[face]
+		var b: int = corners[face + 1]
+		var c: int = corners[face + 2]
+		var first: int = points.size()
+		for i: int in range(BEND_PARTS + 1):
+			for j: int in range(BEND_PARTS + 1 - i):
+				var u: float = float(i) / BEND_PARTS
+				var v: float = float(j) / BEND_PARTS
+				points.append(bend.call(from[a] + (from[b] - from[a]) * u + (from[c] - from[a]) * v))
+				colours.append(tones[a] + (tones[b] - tones[a]) * u + (tones[c] - tones[a]) * v)
+		var row: int = first
+		for i: int in range(BEND_PARTS):
+			var next: int = row + BEND_PARTS + 1 - i
+			for j: int in range(BEND_PARTS - i):
+				indices.append_array([row + j, next + j, row + j + 1])
+				if j < BEND_PARTS - i - 1:
+					indices.append_array([row + j + 1, next + j, next + j + 1])
+			row = next
+	var moved := PackedInt32Array()
+	var held := PackedVector3Array()
+	var tinted := PackedColorArray()
+	for i: int in points.size():
+		moved.append(held.size() if points[i].is_finite() else -1)
+		if points[i].is_finite():
+			held.append(points[i])
+			tinted.append(colours[i])
+	for face: int in range(0, indices.size(), 3):
+		if moved[indices[face]] >= 0 and moved[indices[face + 1]] >= 0 and moved[indices[face + 2]] >= 0:
+			kept.append_array([moved[indices[face]], moved[indices[face + 1]], moved[indices[face + 2]]])
+	arrays[Mesh.ARRAY_VERTEX] = held
+	arrays[Mesh.ARRAY_COLOR] = tinted
+	arrays[Mesh.ARRAY_INDEX] = kept
 
 static func snapped_vector(v: Vector3) -> Vector3:
 	return Vector3(snappedf(v.x, 0.001), snappedf(v.y, 0.001), snappedf(v.z, 0.001))
