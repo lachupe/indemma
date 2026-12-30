@@ -10,12 +10,13 @@ verification: {"visual": "cave walls at 8610, 118598, 109840 and 9397 show no st
 topic_plan: "self"
 fast_check: "pictures before and after"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1923-cave-stone-1229"
-worktree: "mume3d-bf-1923"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1923", "branch": "fix/1923-cave-stone-1229", "started": "2026-12-29T22:08:09Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "97e5c994e065", "verdict": "land", "check": ["test_rock_parallax.py"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59"
+worktree: "mume3d-bf-1923"
+stage_note: "In the no-bake branch, landing gate green; PLEASE LAND sent 2026-12-30"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1923", "branch": "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59", "started": "2026-12-30T02:08:54Z"}
 ---
 
 # FIX.1923 — Cave rock looks smeared and full of black flecks (all caves)
