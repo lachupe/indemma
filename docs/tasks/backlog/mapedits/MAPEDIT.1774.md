@@ -86,3 +86,7 @@ Before and after, middle of each house in cells: 2247 (139.281, -87.0) to (139.2
 ## Note 2026-12-30
 
 Landing gate passed on mapedit/next-1230 @ 443d021697 (2 Godot tests, 25 python modules). MAPEDIT.1775 follows on the same branch; one review and one hand-over for both.
+
+## Note 2026-12-30
+
+Reviewed (land with notes) and handed over for the next bake: mapedit/next-1230 @ 443d021697. The found refresh dry run on the final positions has 0 open entries. After the bake: place_walls_census --miniatures without overlap_sides for the four rooms, pictures of 2237 and 18258 with the yard's cart, the camp's props and the houses' doors.
