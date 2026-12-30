@@ -146,6 +146,11 @@ class TharbadSmall(unittest.TestCase):
                 self.assertEqual(np.count_nonzero(normals[:, 1] > .1), 4)
                 top = points[np.isclose(points[:, 1], 4)]
                 self.assertEqual(np.ptp(top[:, 0 if along_x else 2]), 3 if along_x else 5)
+                tones = np.array(mesh.cols)[np.array(mesh.indices).reshape(-1, 3)][:, :, :3]
+                for face, normal, seen in zip(faces, normals, tones, strict=True):
+                    for point, tone in zip(face, seen, strict=True):
+                        wanted = wall if abs(normal[1]) < 1e-6 else roof if point[1] > 0 else (0.5142, 0.2583, 0.1762)
+                        np.testing.assert_allclose(tone, wanted, atol=1e-3)
 
     def test_river_frontages_follow_full_size_bank_models_at_near_lods(self):
         gems = hand_layers.gems()

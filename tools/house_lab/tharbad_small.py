@@ -20,6 +20,7 @@ from bake.shared import channel, map_seed
 from bake.sockets.curtain_walls import ring_edges
 from tools.house_lab import small_ground, small_streets
 from tools.house_lab import tharbad_river_bank as river
+from tools.house_lab.bree_small import to_linear
 from tools.house_lab.havens_small import MeshBuilder, anchor_val, srgb_hex
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -48,6 +49,7 @@ PAVING = np.array([0.52, 0.49, 0.43])
 LOD_LIMITS = (19500, 4900, 300)
 BLOCK_WASTE = 10.0
 FAR_BLOCKS = 16
+EAVE_WALL = 0.7
 STREET_HEIGHT = .30
 GROUND = 0.035
 GROUND_STEP = (0.5, 1.0)
@@ -443,14 +445,23 @@ def far_solids(plans: list[dict], houses: list[dict], gem: dict) -> list:
     return solids
 
 
+def eave_tone(wall, roof) -> np.ndarray:
+    light = EAVE_WALL * to_linear(np.asarray(wall)) + (1.0 - EAVE_WALL) * to_linear(np.asarray(roof))
+    return np.where(light <= 0.0031308, light * 12.92, 1.055 * light ** (1 / 2.4) - 0.055)
+
+
 def add_ridge(mesh: MeshBuilder, rect, ridge: float, wall, roof, along_x: bool) -> None:
     x0, y0, x1, y1 = rect
     start, end, left, right = (x0, x1, -y1, -y0) if along_x else (-y1, -y0, x0, x1)
     first, last = ([np.array([a, h, across] if along_x else [across, h, a])
                     for h, across in ((0.0, left), (0.0, right), (ridge, (left + right) / 2))] for a in (start, end))
-    for face, colour in ((first, wall), (last[::-1], wall), ([first[1], last[1], last[2], first[2]], roof),
-                         ([first[2], last[2], last[0], first[0]], roof)):
-        mesh.add_fan(face if along_x else face[::-1], colour)
+    eave = eave_tone(wall, roof)
+    for face, tones in ((first, [wall] * 3), (last[::-1], [wall] * 3), ([first[1], last[1], last[2], first[2]], [eave, eave, roof, roof]),
+                        ([first[2], last[2], last[0], first[0]], [roof, roof, eave, eave])):
+        corners = list(zip(face, tones, strict=True))[::1 if along_x else -1]
+        for i in range(1, len(corners) - 1):
+            (a, a_tone), (b, b_tone), (c, c_tone) = corners[0], corners[i], corners[i + 1]
+            mesh.add_tri(a, b, c, a_tone, b_tone, c_tone)
 
 
 def spans(lo: float, hi: float, cuts: list[tuple[float, float]]) -> list[tuple[float, float]]:
