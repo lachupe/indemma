@@ -66,6 +66,40 @@ each with an `.import` that holds our compression settings and the uid. The unpa
 settings, `tools/texture_imports.py`; `full_textures.gd` and `wall_surfaces.gd` read them by path). The store copies whole
 folders, so it holds a second copy it does not need.
 
+## Checked and tried 2026-12-30 (session "Repository sizes")
+
+Step 1 is built on `fix/2397-store-duplicates`. Scripts and logs: `<storage>/fix2397/`. Everything ran against local bare copies of the real
+store; nothing went to GitHub.
+
+**The ticket's facts, checked**
+- 1570 MB of duplicate pictures: right, all of them inside a `.glb` of the SAME pack (3836 files; 3833 beside their own `.glb`).
+- Fresh repository: 4006 MB measured, not 4391. The difference is the two bakes, which pack from 1101 to 691 MB when packed together. Bakes
+  pushed later will not pack like that, so count on about 4.4 GB after two more releases.
+- Growth is not a steady 430 MB a week: 2610 MB came in from 2026-12-14 to 12-30, of which 718 MB duplicate pictures. At that pace
+  a fresh repository passes 5 GB in one to two weeks, at the average of the ten weeks in about three.
+  Of the 2610 MB, 826 MB are already superseded: 955 MB went into `texture_variants/characters` (412 superseded), 482 MB into the Havens kits.
+- Medium and High bodies: 563 MB of repeated geometry is before compression. In git it is about 310 MB (285 of it in `texture_variants`).
+- GitHub's pages: "less than 5 GB is strongly recommended" (about large files), 10 GB is the recommended maximum (repository limits), 2 GB a push and 100 MB
+  a file are enforced. Release assets: under 2 GiB a file, no limit on the total size or bandwidth.
+- GitHub's API gives 6.55 GB for the repository today.
+- The bundle of 2026-10-29 is not in `keep/archive/` (which is a link to the external drive), nor in the archive folders looked at there.
+- Not on the ticket's list of readers: `tools/release/macapp/app_data.py` reads the store's git directly. It would have left pictures out
+  without a word (its three packs hold none today). Repaired on the branch. The other listed readers read manifests or the checkout only.
+
+**The untested ideas**
+- The index beside the manifest (`packs/<pack>.inside.json`): works, the manifests' sha256 do not change.
+- The archive ref: works (`refs/archive/main`, found by `git log --all`). A clone that has the old history needs only the ref; a new clone
+  would fetch 6.4 GB for it, so do not make every clone take it.
+- Better for main: a fresh repository made from the newest store content ALONE breaks `pull` on today's main, because main names the `props`
+  before FEAT.851 (pushed, not landed). Two first commits (the versions main names, then the newest) cure it at no cost in size: tried, a new
+  clone pulls main's own record. 6 of 139 worktrees name a version that is neither; only they need the archive ref.
+
+**Results on the real store's content**
+- Library checkout: 24504 files, every sha256 the same as a pull by today's tool from today's store. Release checkout: 19635 files, the same.
+- Pull time 243 s against 259 s. A push of two changed props from a release checkout: 1.3 MB, the picture that differs by one byte stored.
+- Today's tool still pulls from a store whose duplicates were taken out, as long as the old history is there (0.3 s more a picture). From a
+  fresh repository it cannot rebuild them: every branch must have the new tool before it pulls from there.
+
 ## Plan (proposals, not decisions)
 
 1. **Push leaves the duplicates out, pull writes them back.** In `tools/store_check.py`:
