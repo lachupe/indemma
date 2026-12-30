@@ -89,3 +89,7 @@ User decision 2026-12-29 “Yes, move the staircase into the city. Sewers start 
 - remaining: Post-bake inspection. Grocery and inn entrances, cellar transition, grate, regeneration of the miniature on baked inputs.
 - source: storage/topics/tharbad-29/second-town29.md
 - recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
+
+## Note 2026-12-30
+
+30 Dec, Bugfixing: test_sites is red on main since this edit's 6577154abb. The entrance row 11532 n of space:the-dungeons-of-tharbad in data/overlays/instances_hand.json still names the inn's stair, but 116474 stands in the city since the user's decision, so the sewers begin at 116474 d. The row should move there (room 116474, side d); it needs a bake. Best done with this ticket or MAPEDIT.1811; Bugfixing does not take it.
