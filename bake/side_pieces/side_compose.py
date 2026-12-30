@@ -33,7 +33,7 @@ from collections import Counter, defaultdict
 
 from bake.room_rules.room_facts import death_kind
 from bake.inputs import side_words
-from bake.shared import vocab
+from bake.shared import edge_way, hand_front, vocab
 from bake.ways import way_records
 from bake.land import landform_field, side_ground
 from bake.coarse_plan import plan_world as pw
@@ -509,7 +509,7 @@ def town_courses(world, edges):
 
 
 def low_town_walls(world, edges):
-    """`edges` with each stone side on a town's stated low edge in a place of elven people (a kit face's `culture`) given the low wall of their own
+    """`edges` with each stone side on a town's stated low edge in a place of elven people (a kit face's or a rest's `culture`) given the low wall of their own
     make, as its faces' `crest` and `low` (side_kits.CRESTS): the closed side is that run (side_kits.parapet()), no course and no ring stands on
     it (side_kits.railed()). These are the sides the town's course would close (town_courses()) and those of a room under a roof that would get
     the low field wall (side_kits.decide() "field"). Any other people's low wall stays the course."""
@@ -521,10 +521,11 @@ def low_town_walls(world, edges):
     outer, out = side_city.outer_faces(world, edges), []
     for e in edges:
         given = [k for k in ("kit_a", "kit_b") if e.get(k)]
-        if any(e[k].get("culture") == "elven" for k in given) and (town.get(e["key"]) == course or (e["key"] not in town and e["key"] in outer
+        bare = ["kit_" + s for s in "ab" if e.get("culture_" + s) == "elven" and not e.get("kit_" + s)]
+        if (bare or any(e[k].get("culture") == "elven" for k in given)) and (town.get(e["key"]) == course or (e["key"] not in town and e["key"] in outer
                 and e.get("kind") in ("closed", "void") and any(stated.get(area_of.get(e.get(s))) == "low_wall" for s in "ab")
                 and not any(sk.railed(e[k]) for k in given) and not sh.town_side(world, e) and sk.decide(world, e) == "field")):
-            e = dict(e, **{k: dict(e[k], crest=sk.ELVEN_LOW, low=high) for k in given})
+            e = dict(e, **{k: dict(e.get(k) or {"cause": "stone", "family": "worked", "culture": "elven"}, crest=sk.ELVEN_LOW, low=high) for k in given + bare})
         out.append(e)
     return out
 
@@ -1263,6 +1264,25 @@ def along_of(room, side, at):
     return round(at[k] - (p[k] + q[k]) / 2.0 * CELL, 3)
 
 
+def front_shift(world, e, middle, length, width):
+    portal = e.get("portal") or {}
+    face = portal.get("face")
+    if face not in ("a", "b") or not hand_front.moves_way(portal, e.get("door")):
+        return 0.0
+    rid, side = e.get(face), e.get("dir_" + face)
+    room = world["rooms"].get(rid) or (world.get("plates") or {}).get(rid)
+    faces = ((world.get("way_sides") or {}).get(e.get("edge") or e["key"]) or {}).get("faces") or {}
+    stood = next((f for f in faces.values() if str(f.get("room")) == str(rid)), {})
+    entered = [f for f in faces.values() if str(f.get("room")) != str(rid)]
+    if room is None or side not in SIDES or stood.get("frame") != "world" or not entered or any(f.get("frame") == "world" for f in entered):
+        return 0.0
+    k = 0 if side in ("north", "south") else 1
+    p, q = pw.corners_of(room, side)
+    at = (p[k] + q[k]) / 2.0 * CELL + stood["window"]["at"][k] * (q[k] - p[k])
+    reach = max(0.0, (length - width) / 2.0)
+    return round(max(-reach, min(reach, at - middle[k])), 3)
+
+
 def model_bodies(rooms, edges):
     return {(pw.corners_of(rooms[f["room"]], f["dir"]), rooms[f["room"]].get("z", 0), f["space"]): f["room"]
             for f in bf.fronts_of(edges)
@@ -1279,6 +1299,10 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
     rooms, drops = world["rooms"], fc.drop_sides(edges, lambda e: faces_of(world, e))
     bodies = model_bodies(rooms, edges)
     for e in edges:
+        if e.get("across") and edge_way.unseen_face(e) == "a":
+            sides[e["key"]] = {"reason": edge_way.UNSEEN_LOOK}
+            reasons[edge_way.UNSEEN_LOOK] += 1
+            continue
         walled = sk.decide(world, e) if e.get("doorway") else None
         lone = sk.lone_face(world, e, way=True) if walled == "client" and e["key"] not in sides else None
         if lone:
@@ -1358,8 +1382,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         if bare:
             flank, free = None, True
         width = small.front_width(world, e, width, length)
-        jitter = 0.0
         mx, my = (p[0] + q[0]) / 2.0 * CELL, (p[1] + q[1]) / 2.0 * CELL
+        jitter = 0.0 if secret or free else front_shift(world, e, (mx, my), length, width)
         ax, ay = (0.0, 1.0) if side in ("east", "west") else (1.0, 0.0)
         at = [round(mx + ax * jitter, 3), round(my + ay * jitter, 3)]
 

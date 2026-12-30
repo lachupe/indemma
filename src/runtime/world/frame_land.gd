@@ -528,20 +528,45 @@ static func join_slope(corners: PackedFloat32Array, heights: PackedFloat32Array,
 	var reach: Rect2 = rect.grow(spacing)
 	var beside: Array = floors.filter(func(other: Dictionary) -> bool:
 		return not other.has("socket") and not other.has("channel") and reach.intersects(other["rect"]))
+	var cells: int = roundi(Grid.SIZE / ReliefMaths.RELIEF_STEP)
+	var met: Dictionary[Vector2i, float] = {}
 	for j: int in range(maxi(1, first.y), mini(last.y + 1, deep)):
 		for i: int in range(maxi(1, first.x), mini(last.x + 1, wide)):
 			if i != first.x and i != last.x and j != first.y and j != last.y:
 				continue
-			var point: Vector2 = start + Vector2(i, j) * spacing
-			var y: float = floor_at(plot, point)
-			for other: Dictionary in beside:
-				if (other["rect"] as Rect2).grow(SLIVER).has_point(point):
-					y = minf(y, floor_at(other, point))
+			var y: float = seam_at(plot, beside, start + Vector2(i, j) * spacing)
 			var meets: bool = true
 			for k: int in [(j - 1) * wide + i - 1, (j - 1) * wide + i, j * wide + i - 1, j * wide + i]:
 				meets = meets and kinds[k] != ROCK and waters[k] == 0 and absf(heights[k] - y) <= minf(spacing, 2.0)
 			if meets:
-				corners[j * (wide + 1) + i] = y
+				met[Vector2i(i, j)] = y
+	var sunk: Dictionary[Vector2i, float] = {}
+	for from: Vector2i in met:
+		for axis: int in 2:
+			var along: int = 1 - axis
+			var to: Vector2i = from
+			to[axis] += 1
+			if not met.has(to) or (from[along] != first[along] and from[along] != last[along]):
+				continue
+			var a: Vector2 = start + Vector2(from) * spacing
+			var over: float = 0.0
+			for node: int in range(1, cells):
+				var at: Vector2 = a
+				at[axis] = rect.position[axis] + rect.size[axis] * node / cells
+				var share: float = (at[axis] - a[axis]) / spacing
+				if share > 0.0 and share < 1.0:
+					over = maxf(over, lerpf(met[from], met[to], share) - seam_at(plot, beside, at))
+			sunk[from] = maxf(sunk.get(from, 0.0), over)
+			sunk[to] = maxf(sunk.get(to, 0.0), over)
+	for at: Vector2i in met:
+		corners[at.y * (wide + 1) + at.x] = met[at] - sunk.get(at, 0.0)
+
+static func seam_at(plot: Dictionary, beside: Array, point: Vector2) -> float:
+	var y: float = floor_at(plot, point)
+	for other: Dictionary in beside:
+		if (other["rect"] as Rect2).grow(SLIVER).has_point(point):
+			y = minf(y, floor_at(other, point))
+	return y
 
 static func floor_at(plot: Dictionary, at: Vector2) -> float:
 	var level: float = float(plot["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)

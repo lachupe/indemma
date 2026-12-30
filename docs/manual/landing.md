@@ -152,14 +152,15 @@ finish, means every test again.
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
 from main: `origin/main` (when it moved) is merged first, then the listed branches' new commits (the fixes); the shared lists (`tests/tiers.txt`, the facts table) are regenerated after every merge (FIX.1212), and the run starts at the first phase not done
 (`<storage>/packages/NAME/phases`: sync, specs, found, preflight, props, bands, land; FIX.1074). A merge that brings new commits changed
-the inputs: each phase after it runs for what they changed, and on a kept failed bake the preflight is narrow ([checks owed](#checks-owed-bake171)); a specs phase done before applies only the listed branches' new specs, never main's. `--bake-manual` is refused (exit 5) when main brings commits.
+the inputs: each phase after it runs for what they changed, and once a bake was kept, failed or finished, the preflight is narrow ([checks owed](#checks-owed-bake171)); a specs phase done before applies only the listed branches' new specs, never main's. `--bake-manual` is refused (exit 5) when main brings commits.
 `--drop=BRANCH` takes a merged branch out again (FIX.1213): the rest are merged beside `land/NAME`, at the commits they had, and the package switches
 to the result only when it is whole. A conflict (its files are named), a kept branch built on the dropped one, or a kill before the switch leaves the package as it was; a kill
 inside the switch is finished at the start of the next `--resume`. The top of a stack can be dropped alone, its bottom only together with the top. `land.sh` merges `origin/main` again if it moved since, `bake/needs.py`
 decides whether that needs a bake (a test, ticket or docs fix: none; a data or bake-code fix: a release), then the gate and the landing.
 A failed bake is kept: `<storage>/packages/NAME/bake-kept` names its folder (`release.sh --kept-record`), and the resume's bake continues
 it (`land.sh --bake-resume`): every step whose folder still holds (its done.json) is not run again; `--resume NAME --bake-from=TAG`
-runs TAG and every later step from nothing, and `--bake-manual` with it takes the steps before TAG as the kept folder holds them. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake"). A phase
+runs TAG and every later step from nothing, and `--bake-manual` with it takes the steps before TAG as the kept folder holds them. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake").
+A bake refused before its first step (found layout out of date) keeps nothing and leaves `bake-kept` as it was, so the next resume goes on from the run before it (BAKE.239). A phase
 that never finished (`<storage>/packages/NAME/failed-phase` names where it stopped) checks the whole package. No `land/NAME`: exit 5. `--dry-run` prints the steps and the
 branch's new commits and changes nothing. A plain run (no `--resume`) starts again from `origin/main`, as before; use it to drop a package.
 A release that verified but whose store push failed (a GitHub timeout; FIX.671) is published before the resume's sync:
@@ -170,8 +171,9 @@ The fact registry is checked on the merged package (`tools/facts.py check`, FIX.
 ceiling and fail it together) before found, the preflight and a bake, and land.sh checks it again after each merge of main.
 
 <a id="checks-owed-bake171"></a>
-**Checks owed (BAKE.171).** A resume with a kept failed bake whose preflight has passed once goes back to the failed bake step first and
-runs what it left out after the bake. The commit the whole preflight passed at stands in `<storage>/packages/NAME/preflight-at`. When a
+**Checks owed (BAKE.171, BAKE.239).** A resume with a kept bake whose preflight has passed once asks first only what the fix concerns and
+runs what it left out at the end. After a failed bake it goes back to the failed step first; after a finished one it goes on to the gate, or to a
+bake that takes the finished steps over when the fix needs one. The commit the whole preflight passed at stands in `<storage>/packages/NAME/preflight-at`. When a
 fix is merged, sync, specs and found look only at what the merge changed, and `tools/preflight.sh --since=SHA --owe=FILE` runs the input guards,
 the map-bound check, the applied specs that changed, and the Python modules that changed or that import or name a changed file
 (`tools/preflight.py concerned`). That choice is an early look, never a proof: before it runs, every module, every spec, the map-bound check and the
