@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+The user, 2026-12-30, on storage/topics/house-kit-1228/colours/sheet.jpg: 'I hope all on the right als lower model on the left are gone? They are too cartoonish, not fitting the style'. Counted: 246 code-built models with flat faces and flat colours under the town, landmark and elven room folders of house_parts, 242 of them placed, 517 placements in data/overlays/readings.json. Census with a verdict per model (keep, swap for an existing model, textured materials, new model needed): storage/topics/house-kit-1228/cartoon/CENSUS.md, in work. First: harlond_seagull_bar_counter, rivendell_arcade_window, bree_road_oak_tree, lorien_book_case. No paid generation without the user.
