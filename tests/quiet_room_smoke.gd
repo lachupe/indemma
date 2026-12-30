@@ -200,6 +200,14 @@ func refresh_runs() -> void:
 		if out == "equipment" or out == "examine":
 			await old_answer(out)
 
+func observe_end(named: String) -> void:
+	var command: String = inventory.operations.command
+	listed += 1
+	var id: String = "action %d" % listed
+	inventory.on_command_observed({"id": id, "status": "pending", "command": command})
+	inventory.on_command_observed({"id": id, "status": "observed", "replies": [{"item": "a ruby ring"}]})
+	check(not inventory.operations.active, "%s ends: %s" % [named, command])
+
 func actions_ending_during_a_read() -> void:
 	await state(6, 7)
 	await drain()
@@ -210,12 +218,7 @@ func actions_ending_during_a_read() -> void:
 			var went: bool = inventory.perform("wear ring", held(0), {"role": "equipment", "slot": "finger"}) if action == "wear" \
 				else inventory.fill_lantern(held(2), held(1))
 			check(went and inventory.operations.active, "%s goes: %s" % [named, inventory.window.status.text])
-			var command: String = inventory.operations.command
-			listed += 1
-			var id: String = "action %d" % listed
-			inventory.on_command_observed({"id": id, "status": "pending", "command": command})
-			inventory.on_command_observed({"id": id, "status": "observed", "replies": [{"item": "a ruby ring"}]})
-			check(not inventory.operations.active, "%s ends: %s" % [named, command])
+			observe_end(named)
 			forget_sent()
 			await old_answer(step)
 			await refresh_runs()
@@ -225,14 +228,17 @@ func actions_ending_during_a_read() -> void:
 					"%s: the answer asked before it does not count: %s" % [named, link.packages])
 			pack()
 			await drain()
-		await refresh_begins(step)
-		var went: bool = inventory.use_item(held(3)) or inventory.item_action("eat", held(3)) \
-			or inventory.pour_liquid(held(2), held(1))
-		check(not went and link.sent.is_empty(), "use, eat and pour wait while the %s read is out: %s" % [step, link.sent])
-		await old_answer(step)
-		await refresh_runs()
-		pack()
-		await drain()
+		for action: String in ["use", "eat", "pour"]:
+			await refresh_begins(step)
+			var named: String = "%s during the %s read" % [action, step]
+			var went: bool = inventory.use_item(held(3)) if action == "use" else \
+				inventory.item_action("eat", held(3)) if action == "eat" else inventory.pour_liquid(held(2), held(1))
+			check(went and inventory.operations.active, "%s goes at once: %s" % [named, inventory.window.status.text])
+			observe_end(named)
+			await old_answer(step)
+			await refresh_runs()
+			pack()
+			await drain()
 
 func older_mmapper() -> void:
 	await state(5, 0)
