@@ -1078,20 +1078,21 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                 pieces[key] = ps
                 keys.append(key)
             for gate in run["gates"]:
-                if not keys:
-                    continue
+                edge = gate["edge"]
+                plan_rows[edge] = gate["row"]
                 mid = run["geo"].xy(gate["at"], 0.0)
-                best = min(keys, key=lambda k: min((p.x - mid[0]) ** 2 + (p.y - mid[1]) ** 2 for p in pieces[k]))
-                plan_rows[gate["edge"]] = gate["row"]
-                apart[gate["edge"]] = best
+                if keys:
+                    apart[edge] = min(keys, key=lambda k: min((p.x - mid[0]) ** 2 + (p.y - mid[1]) ** 2 for p in pieces[k]))
                 if gate["pieces"]:
                     room = room_beside_piece(*mid)
                     key = ring_key(room, key_counts.get(room, 0), "course")
                     key_counts[room] = key_counts.get(room, 0) + 1
                     geos[key] = P.Geo(key, run["p"], run["q"], run["out"], 0.0, run["band"], P.sc.run_course(key, 1, run["band"]))
                     pieces[key] = gate["pieces"]
-                    gate_ways[key] = gate["edge"]
-    if not pieces:
+                    gate_ways[key] = edge
+                    if not keys:
+                        apart[edge] = key
+    if not pieces and not plan_rows:
         return None
     return {"pieces": pieces, "geos": geos, "plan": plan_rows, "apart": apart, "gate_ways": gate_ways}
 
