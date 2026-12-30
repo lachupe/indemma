@@ -81,3 +81,7 @@ Slice 1 (rooms and heights) on mapedit/1812-halls-entrance-1230 @ ffaf3bcec1: 86
 ## Note 2026-12-30
 
 85's inlaid floor stays for the next round. Land with --changelog=TEXT, because an older commit trailer on the branch says more than a visitor sees; use: 'At the dwarves' door in the Blue Mountains an open stone archway replaces the iron door, and a great marble stair with a paved road beside it leads down into the mountain.'
+
+## Decisions and evidence
+
+30 Dec 19:43, House kit: branch mapedit/1812-halls-entrance-1230 @ 79a596a7e7. A name clash had kept the passage from being built at all; mended. Engine: hall_stair (2578 checks, closed all round), architecture, portal_icons, gate_head green at this SHA; 12 further smokes green at cadbab21ac except entrance_models (waits for bake1230e). Before landing: merge main after bake1230e, rebuild the small Fornost and Bree with their stand-ins, a baked world of the branch, the pictures of REVIEW-PASSAGE.md, the user's look.
