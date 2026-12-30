@@ -202,10 +202,9 @@ func check_ground_kept(world: BakedMapLoad.Loaded, state: Dictionary, floors: Ar
 		if layout.frame_of(id) != frame or not catalogue.drawn(id) or BakedRooms.flag(catalogue, id, "bridge"):
 			continue
 		var floor: float = RectIndex.room_transform(layout, id, frame, Vector3i.ZERO).origin.y
-		var relief: PackedFloat32Array = RoomFloor.of(catalogue, world.overlay, id, WayKnowledge.new()).facts.relief \
-			if not layout.ground.relief(id).is_empty() else PackedFloat32Array()
-		for height: float in relief:
-			floor = minf(floor, RectIndex.room_transform(layout, id, frame, Vector3i.ZERO).origin.y + height)
+		var drawn: Array[PackedFloat32Array] = RoomFloor.drawn_relief(catalogue, id)
+		if not drawn.is_empty():
+			floor += minf(ReliefHeight.lowest_drawn(ReliefHeight.drawn_lattice(drawn[0], drawn[1]), Rect2(Vector2.ZERO, Vector2.ONE)), 0.0)
 		stands.append({"name": id, "rect": SurroundMesh.window_rect(layout.rect_of(id), Vector3i.ZERO), "floor": floor, "claimed": false})
 	var claimed: Dictionary = SpaceRead.footprints(layout, frame)
 	var claims: int = 0
