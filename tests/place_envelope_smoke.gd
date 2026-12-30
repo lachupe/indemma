@@ -80,6 +80,7 @@ static func made_up_overlay() -> Dictionary:
 func run() -> void:
 	fast_rooms_off() # a whole explorer load with the band body off.
 	check_builder()
+	check_shell_takes_over()
 	check_surround()
 	check_schema()
 	await check_explorer()
@@ -146,7 +147,8 @@ func check_builder() -> void:
 		up = up and (points[i + 1] - points[i]).cross(points[i + 2] - points[i]).y <= 0.0
 	check(over == 0, "No face of the apron lies over a room's rectangle, the tunnel's or the cavern's: %d do" % over)
 	check(up, "Every face of the apron faces up")
-	check(near_rooms_not_of_it(points, [TUNNEL], group) == 0, "The apron lies round the cavern's own rooms, stopping short of the tunnel's: %d points do not" % near_rooms_not_of_it(points, [TUNNEL], group))
+	var near_tunnel: int = near_rooms_not_of_it(points, [TUNNEL], group)
+	check(near_tunnel == 0, "The apron lies round the cavern's own rooms, stopping short of the tunnel's: %d points do not" % near_tunnel)
 	var brighter: int = 0
 	var at_reach: int = 0
 	var farthest_rim: float = 0.0
@@ -228,6 +230,16 @@ func check_builder() -> void:
 	check_straight_lines(plan, made)
 	check_brows()
 	check(not ((made["track"] as Dictionary)["points"] as PackedVector3Array).is_empty(), "A trodden track across the floor")
+
+func check_shell_takes_over() -> void:
+	var store := TileStore.new()
+	store.owned[ORDER[0]] = true
+	var catalogue := MapCatalogue.new()
+	catalogue.set_meta(TileStore.SHELL_META, store)
+	var made: Dictionary = PlaceEnvelopeShell.make(PlaceEnvelopeShell.fit(plan_of(true), catalogue, "cave", ORDER, Vector3i.ZERO))
+	var sheet: PackedVector3Array = made["points"]
+	check(sheet.is_empty() and (made["canopy"] as Dictionary).is_empty() and (made["brows"] as Dictionary).is_empty()
+		and (made["pieces"] as Dictionary).is_empty(), "A place the shell draws keeps no sheet, canopy, brow or dressing of its own")
 
 func check_tall_canopy(plan: Dictionary) -> void:
 	var spec := {"hand": [{"prop": "statue:dwarven_stalagmite"}]}
