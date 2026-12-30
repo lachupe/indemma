@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const ID: String = "1"
+const ROOMS: int = 8
 
 var failed: bool = false
 
@@ -10,9 +11,11 @@ func _initialize() -> void:
 
 func run() -> void:
 	var catalogue := MapCatalogue.new()
-	catalogue.index_room({"room_id": ID, "server_id": "", "map_position_enu": [0, 0, 0]})
+	for number: int in range(1, ROOMS + 1):
+		catalogue.index_room({"room_id": str(number), "server_id": "", "map_position_enu": [number * 2, 0, 0]})
 	check_files()
 	check_rubble()
+	check_floor(catalogue)
 	check_columns(catalogue)
 	end_test(1 if failed else 0)
 
@@ -46,6 +49,21 @@ func check_rubble() -> void:
 			rock_kits += int(rock)
 			room.free()
 	check(rock_kits > 0, "some walls are natural rock")
+
+func check_floor(catalogue: MapCatalogue) -> void:
+	for kit: String in ["dwarven_cavern", "dwarven_hall", ""]:
+		var heaps: int = 0
+		for number: int in range(1, ROOMS + 1):
+			var room := room_of(kit, "worked")
+			room.id = str(number)
+			TerrainDressing.build_cave_details(room, catalogue)
+			for child: Node in room.get_children():
+				var batch := child as MultiMeshInstance3D
+				check(batch.name == &"CaveFloor" and batch.multimesh.mesh == LooseStone.rubble_of(room),
+					"a cave floor under %s walls takes only the rubble of its stone: %s" % [kit, batch.name])
+				heaps += BatchPoses.of(batch).size()
+			room.free()
+		check(heaps > 0, "cave floors under %s walls get rubble" % kit)
 
 func check_columns(catalogue: MapCatalogue) -> void:
 	var spots: Array[Transform3D] = []
