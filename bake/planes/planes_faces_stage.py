@@ -839,7 +839,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     if join_case:
         say("planes and faces: join case: %d files in %s" % (len(write_join_case(join_case, folder, joining)), join_case))
     report["joined"] = kept_pass(keep, "join", folder, {name: value for name, value in joining.items() if name not in JOIN_RUN_ARGS},
-                                 functools.partial(planes_join.join_tiles, pf, sb, folder, **joining), say)
+                                 lambda: planes_join.join_tiles(pf, sb, folder, **joining), say)
     report["mouth_land"] = report["joined"].pop("mouth_land", None)
     say("planes and faces: doors: %(doors)d portal doors, %(held)d thresholds held at their floors (%(points_moved)d points, the most "
         "%(most).2f)" % report["joined"]["doors"])
