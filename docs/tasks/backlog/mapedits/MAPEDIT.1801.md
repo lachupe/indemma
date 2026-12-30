@@ -131,3 +131,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1801.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-30
+
+The user, 2026-12-30, on the hedge pictures of fix/reports-models-1230 @ c45eb0940f (asked: stay out until fuller and lighter, or land as is): "I guess make it lighter and fit together better"
