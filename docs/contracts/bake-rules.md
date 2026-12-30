@@ -228,8 +228,9 @@ line used.
 *Held by* `test_bake_import_contracts`, `test_bake_folders.BakeFolders.test_no_star_import_in_bake_code`,
 `test_bake_layering.BakeLayering.test_bake_code_leaves_the_search_path_alone`. *From* 0459, 0460.
 
-**5.5 A value kept in memory goes through `code_ran.memo`.** No `lru_cache`, no table of a module that fills while it runs. What is the state of a
-run and no kept value stands in the test by name, with its reason.
+**5.5 A value kept in memory goes through `code_ran.memo`.** No `lru_cache`, no module global set at its first use, no table of a module that fills while it runs. What is the state of a
+run and no kept value stands in the test by name, with its reason. So does a kept value whose turn into a memo waits until its file changes anyway, because the change alone would
+redo steps for no changed value.
 *Held by* `test_code_ran.Memos`. *From* 0459.
 
 **5.6 Python that a step starts goes through `bake/shared/step_record.py`,** so that its reads and its code count for the step.
