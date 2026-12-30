@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1741"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,13 +14,12 @@ verification: {"visual": "The east exit of room 17857 is an opening, not a wall"
 topic_plan: "self"
 fast_check: "test_city_crowns.py"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "67343d8ff4c5 2026-12-30"
 landed_work: "e398ef2c61b6"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["test_city_crowns.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-fornost.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "67343d8ff4c5 2026-12-30"}
 visual_proof: {"landed": "67343d8ff4c5 2026-12-30", "scope": "94b0beb3a514ef099e66ad431c9026044c459f7f5e735e91e69be555bce5b92d", "cameras": ["17857|3049.02:10.31:-346.22:59.9:23.5"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1741/99c50dccac42504ec826bb51f8d36319c1bb81130c8c3f20b02bf3df695e1925-2026-12-30-17857-player.png", "<keep>/finds/after-pictures/MAPEDIT.1741/4176a93a936f1ade9f3dfdb6b12ea2e392e0c6344ea5685d7476b29d34f5cad5-2026-12-30-17857-side-east.png", "<keep>/finds/after-pictures/MAPEDIT.1741/08c2fd51539f2ba6521d068cb5bbcc0724c0e4e76af0d22ac7f27379ebee774a-2026-12-30-17857-overview.png"], "condition": "The east exit of room 17857 is an opening, not a wall", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "17857-player and 17857-side-east: the east side is an open arch into the next room."}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures after the next bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["test_city_crowns.py"], "source": "storage/tmp/hardening/review-fornost.md", "landed": "67343d8ff4c5 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1741 — no exit east as well, a wall
@@ -159,3 +158,13 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1741/99c50dccac42504ec826bb51f8d36319c1bb81130c8c3f20b02bf3df695e1925-2026-12-30-17857-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1741/4176a93a936f1ade9f3dfdb6b12ea2e392e0c6344ea5685d7476b29d34f5cad5-2026-12-30-17857-side-east.png
 - <keep>/finds/after-pictures/MAPEDIT.1741/08c2fd51539f2ba6521d068cb5bbcc0724c0e4e76af0d22ac7f27379ebee774a-2026-12-30-17857-overview.png
+
+## Independent review 2026-12-29 · e398ef2c61b6 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: e398ef2c61b6
+- verdict: land
+- check: test_city_crowns.py
+- source: storage/tmp/hardening/review-fornost.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
