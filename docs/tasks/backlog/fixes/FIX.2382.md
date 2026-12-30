@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "A card with no place on screen closes when the camera moves"}
+topic_plan: "self"
+fast_check: "thing_card_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2382 — thing_card: no check that a card opened with the mark closes when its subject has no place on screen
