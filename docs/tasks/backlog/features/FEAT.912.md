@@ -49,3 +49,7 @@ Updated: 2026-12-30
 ## Note 2026-12-30
 
 The user, 2026-12-30: "Keep the black higher then the peaks". The vault and the darkness lie above the tops of all three carved mountains; every peak is seen whole and none is shrunk for it.
+
+## Note 2026-12-30
+
+Measured plan and scale drawings: storage/topics/gabil-felak-1230/design-912 (PLAN-912.md). Black at 36 m, air over every tip; street at +9.2 m waits for the user (MAPEDIT.176 set its storey) and the design for the architect. No code yet.
