@@ -70,6 +70,12 @@ func check_without() -> void:
 	check(fixed.is_inert({"line": "There is some snow on the ground.", "name": null}) and not fixed.is_inert({"line": "A marble fountain stands here.", "name": "a marble fountain"})
 		and not fixed.is_inert({"line": "A wooden chest stands in the corner.", "name": "a wooden chest", "container": true}), "snow is inert, a fountain is not, a container is not fixed")
 
+	var keeper: Dictionary = {"line": "One of the strong town gatekeepers is standing here.", "name": null}
+	check(fixed.is_fixed(keeper) and fixed.without([keeper]).is_empty() and not fixed.is_inert(keeper),
+		"a person MMapper did not match to Room.Chars is no loot, and stays on the room card")
+	check(not fixed.is_fixed({"line": "A broken spear is lying here.", "name": null}) and not fixed.is_fixed({"line": "A shield is standing here.", "name": "a shield"}),
+		"a thing that lies, or one MUME names as an object, is still loot")
+
 ## A container opens like a chest; a water source is drunk from and fills the drink containers carried (the user, 2026-11-03).
 func check_kinds(fixed: FixedObjects) -> void:
 	var sorter: ItemClassifier = SessionReaders.bare_classifier()
