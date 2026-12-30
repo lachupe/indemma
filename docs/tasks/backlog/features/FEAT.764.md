@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"
 verification: {"scenario": "Each of the eight places' ways shows its own small outside, no toy hut ring or stone town"}
 topic_plan: "self"
 fast_check: "tests/test_camp_outsides.py"
 deep_check: "portal_icons_smoke and pictures from shots.sh"
+implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "feat/764-village-symbol-1231"
+worktree: "mume3d-hk-village"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d-hk-village", "branch": "feat/764-village-symbol-1231", "started": "2026-12-30T23:47:05Z"}
 ---
 
 # FEAT.764 — Village icon: replace the procedural village symbol with something better (seen at 12112, the hidden village)
