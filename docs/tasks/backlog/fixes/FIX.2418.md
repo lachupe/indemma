@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-7c"
 verification: {"scenario": "The steps from 5424 up to 5400 show through 5424's east doorway once found; unfound nothing gives the way away"}
 topic_plan: "self"
 fast_check: "a test on the cave shell's floor over a stair's run"
 deep_check: "pictures of 5424 east and 5400 west"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
+stage: "in-progress"
+branch: "fix/2418-2381-cave-floor-cuts-1230"
+worktree: "mume3d-me-cavecut"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-cavecut", "branch": "fix/2418-2381-cave-floor-cuts-1230", "started": "2026-12-30T14:50:16Z"}
 ---
 
 # FIX.2418 — Rock of the cave passage 5400 hides most of the steps behind 5424's east door
