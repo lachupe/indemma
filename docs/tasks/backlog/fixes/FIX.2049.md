@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the acceptance lines hold in the count and in pictures of the named doors"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/door-ground-bake-1231"
+worktree: "mume3d-bf-2300"
+stage_note: "W7: ground at doors, bake branch"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/door-ground-bake-1231", "started": "2026-12-30T23:25:34Z"}
 ---
 
 # FIX.2049 — Doors whose foot is far from the ground before them: sort a list of 150 (117802 east, 120663 south, 120878 west, 11993 north)
