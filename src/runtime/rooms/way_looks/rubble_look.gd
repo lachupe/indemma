@@ -6,17 +6,21 @@ const DEPTH: float = 1.1
 const MAX_DEPTH: float = 2.0
 const DEPTH_RATIO: float = 0.38
 const SINK: float = 0.9
-const STACK_STONE: float = 1.15
-const STACK_STEP: float = 0.5
-const STACK_LAYERS: int = 2
-const STACK_APART: float = 0.4
-const STACK_JITTER: float = 0.2
-const STACK_TILT: float = 0.35
+const HEAP_STONES: Array[String] = ["grey_boulder", "cobble_a", "cobble_b"]
+const HEAP_KINDS: int = 3
+const HEAP_BASE: float = 0.08
+const HEAP_SIZE := Vector2(0.6, 1.5)
+const HEAP_CELL: float = 0.14
+const HEAP_RISE: float = 0.8
+const HEAP_CORE: float = 0.55
+const HEAP_FACE: float = 0.66
+const HEAP_BULGE: float = 0.57
+const HEAP_FILLERS: int = 7
+const HEAP_KEY: String = "heap_stone:"
 const TINT: float = 1.05
 const LIFT: float = 0.02
 const TALL: float = 3.0
 const WIDEN: float = 0.12
-const FOOT_STONES: int = 5
 const STONE_SIZE := Vector2(0.75, 1.35)
 const PILE: String = "DoorPile"
 const PILE_GROUND: int = 6
@@ -32,29 +36,25 @@ const LANE: float = 0.7
 
 static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0,
 		catalogue: MapCatalogue = null) -> bool:
-	var pool: Array[String] = NatureKit.present(WayLooks.DOOR_BOULDERS)
+	var pool: Array[String] = NatureKit.present(HEAP_STONES)
 	if pool.is_empty():
 		pool = NatureKit.present(NatureKit.BANK_ROCKS)
 	if pool.is_empty():
 		return false
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (WayLookSide.of(view, holder, side).edge + ":stack").hash()
-	var stone: Mesh = NatureMeshes.mesh(pool[rng.randi() % pool.size()], true)
-	if stone == null:
-		return false
 	var half: float = clear.x + LIP + WIDEN * maxf(clear.y - TALL, 0.0)
 	var ground: float = lowest_floor(view, holder, turn, half) - SINK
 	var tall: float = clear.y + LIP - ground
-	var depth: float = clampf(tall * DEPTH_RATIO, DEPTH, MAX_DEPTH)
-	var rock: Material = tinted(stone, colour)
+	var heap: ArrayMesh = heaped(pool, half, tall, face != 0, colour, rng)
+	if heap == null:
+		return false
 	var leaf := MeshInstance3D.new()
 	leaf.name = WayLooks.PIECE
-	leaf.mesh = stacked(stone, half, tall, face != 0, rng)
-	leaf.material_override = rock
-	leaf.set_meta("opaque_material", rock)
+	leaf.mesh = heap
+	leaf.set_meta("opaque_material", heap.surface_get_material(0))
 	leaf.set_meta("made", "rock")
 	holder.add_child(leaf)
-	foot_stones(view, leaf, side, clear, ground, depth, colour, face)
 	var toward: float = -1.0 if face < 0 else 1.0
 	var rot := Basis(Vector3.UP, 0.0 if toward > 0.0 else PI)
 	var whole: AABB = WayLid.leaf_bounds(leaf, Transform3D(rot, Vector3(0.0, ground, 0.0)))
@@ -64,31 +64,249 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 	lay(view, holder, turn, leaf, side, clear.x, tall, colour, catalogue)
 	return true
 
-static func stacked(stone: Mesh, half: float, tall: float, one_sided: bool, rng: RandomNumberGenerator) -> ArrayMesh:
-	var own: AABB = stone.get_aabb()
-	var scale: float = STACK_STONE / maxf(maxf(own.size.x, own.size.z), 0.01)
-	var high: float = minf(own.size.y * scale, STACK_STONE)
-	var columns: int = maxi(ceili((2.0 * half - STACK_STONE) / (STACK_STONE * STACK_STEP)) + 1, 2)
-	var rows: int = maxi(ceili((tall - high) / (high * STACK_STEP)) + 1, 2)
-	var tool := SurfaceTool.new()
-	for layer: int in range(STACK_LAYERS):
-		var shift: float = layer / float(STACK_LAYERS)
-		for row: int in range(rows):
-			for column: int in range(columns):
-				var basis: Basis = Basis(Vector3.RIGHT, rng.randf_range(-STACK_TILT, STACK_TILT)) \
-						* Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3.ONE * scale)
-				var box: AABB = Transform3D(basis, Vector3.ZERO) * own
-				var across: float = clampf((column + shift + rng.randf_range(-STACK_JITTER, STACK_JITTER)) / (columns - 1), 0.0, 1.0)
-				var up: float = clampf((row + shift + rng.randf_range(-STACK_JITTER, STACK_JITTER)) / (rows - 1), 0.0, 1.0)
-				var deep: float = layer * STACK_APART - box.position.z if one_sided \
-						else (layer - 0.5 * (STACK_LAYERS - 1)) * STACK_APART - box.get_center().z
-				var at := Vector3(lerpf(-half + box.size.x * 0.5, half - box.size.x * 0.5, across) - box.get_center().x,
-						lerpf(0.0, maxf(tall - box.size.y, 0.0), up) - box.position.y, deep)
-				for surface: int in range(stone.get_surface_count()):
-					tool.append_from(stone, surface, Transform3D(basis, at))
-	var out: ArrayMesh = tool.commit()
-	out.surface_set_material(0, stone.surface_get_material(0))
+static func heaped(pool: Array[String], half: float, tall: float, one_sided: bool, colour: Color, rng: RandomNumberGenerator) -> ArrayMesh:
+	var left: Array[String] = pool.duplicate()
+	var stones: Array[Mesh] = []
+	var places: Array[Array] = []
+	while not left.is_empty() and stones.size() < HEAP_KINDS:
+		var stone: Mesh = whole_stone(left.pop_at(rng.randi() % left.size()) as String)
+		if stone != null:
+			stones.append(stone)
+			places.append([])
+	if stones.is_empty():
+		return null
+	scatter_heap(places, half, tall, one_sided, rng)
+	var out := ArrayMesh.new()
+	for kind: int in range(stones.size()):
+		var placed: Array = places[kind]
+		if placed.is_empty():
+			continue
+		if one_sided:
+			for index: int in range(placed.size()):
+				var at: Transform3D = placed[index]
+				at.origin.z -= minf((at * stones[kind].get_aabb()).position.z, 0.0)
+				placed[index] = at
+		GpuReadback.add_held(out, Mesh.PRIMITIVE_TRIANGLES, merged(GpuReadback.arrays(stones[kind], 0), placed))
+		out.surface_set_material(out.get_surface_count() - 1, tinted(stones[kind], colour))
 	return out
+
+static func scatter_heap(places: Array[Array], half: float, tall: float, one_sided: bool, rng: RandomNumberGenerator) -> void:
+	var depth: float = clampf(tall * DEPTH_RATIO, DEPTH, MAX_DEPTH)
+	scatter(places, half, tall, HEAP_CORE, PackedFloat32Array(), Vector3(0.0, 0.4 if one_sided else -0.1, 0.5 if one_sided else 0.1), 0.0, rng)
+	var faces: Array[float] = [1.0, -1.0]
+	if one_sided:
+		faces = [1.0]
+	var back: float = 0.35 if one_sided else 0.0
+	for face: float in faces:
+		var outline := PackedFloat32Array([half, half * 0.3])
+		for _step: int in range(5):
+			outline.append(SINK + (tall - SINK) * rng.randf_range(0.55, 0.92))
+		for _lean: int in range(2):
+			outline.append(rng.randf_range(-0.18, 0.18))
+		outline.append(rng.randf_range(0.0, TAU))
+		var bulge: float = depth * HEAP_BULGE
+		scatter(places, half, tall, HEAP_FACE, outline, Vector3(bulge, back, back + 0.2), face, rng)
+		for _filler: int in range(HEAP_FILLERS):
+			var up: float = pow(rng.randf(), 1.4) * 0.7
+			var y: float = SINK + (tall - SINK) * up
+			var x: float = rng.randf_range(-1.0, 1.0) * heap_wide(outline, tall, y, 1.0)
+			var deep: float = bulge * pow(1.0 - up, 0.9) + back + rng.randf_range(0.45, 0.65)
+			put_stone(places, Vector3(x, y, deep * face), rng.randf_range(HEAP_SIZE.x, 0.8), rng)
+
+static func scatter(places: Array[Array], half: float, tall: float, core: float, outline: PackedFloat32Array, depth: Vector3,
+		face: float, rng: RandomNumberGenerator) -> void:
+	var low: float = SINK - 0.25
+	var columns: int = ceili(2.0 * half / HEAP_CELL)
+	var rows: int = ceili((tall - low) / HEAP_CELL)
+	var cells := PackedVector3Array()
+	for column: int in range(columns):
+		for row: int in range(rows):
+			var x: float = -half + (column + 0.5) * 2.0 * half / columns
+			var y: float = low + (row + 0.5) * (tall - low) / rows
+			if face == 0.0 or (absf(x) < heap_wide(outline, tall, y, x) and y < heap_top(outline, half, x)):
+				cells.append(Vector3(y + rng.randf() * HEAP_RISE, x, y))
+	cells.sort()
+	var disks := PackedVector3Array()
+	for cell: Vector3 in cells:
+		var spot := Vector2(cell.y, cell.z)
+		var taken: bool = false
+		for disk: Vector3 in disks:
+			if spot.distance_squared_to(Vector2(disk.x, disk.y)) < disk.z * disk.z:
+				taken = true
+				break
+		if taken:
+			continue
+		var up: float = clampf((spot.y - low) / (tall - low), 0.0, 1.0)
+		var size: float = clampf(1.45 - 0.75 * up + rng.randf_range(-0.18, 0.18), HEAP_SIZE.x, HEAP_SIZE.y)
+		var radius: float = core * size
+		var at := Vector2(spot.x + rng.randf_range(-0.3, 0.3) * radius, spot.y + rng.randf_range(0.0, 0.55) * radius)
+		at = Vector2(clampf(at.x, -half + radius * 0.8, half - radius * 0.8), minf(at.y, tall - radius * 0.6))
+		if spot.distance_squared_to(at) >= radius * radius:
+			at = spot
+		disks.append(Vector3(at.x, at.y, radius))
+		var deep: float = rng.randf_range(depth.y, depth.z)
+		if face != 0.0:
+			deep = (depth.x * pow(1.0 - up, 0.9) + deep) * face
+		put_stone(places, Vector3(at.x, at.y, deep), size, rng)
+
+static func heap_wide(outline: PackedFloat32Array, tall: float, y: float, x: float) -> float:
+	var up: float = (y - SINK) / (tall - SINK)
+	var lean: float = outline[7] if x < 0.0 else outline[8]
+	return outline[0] - (outline[0] - outline[1]) * pow(maxf(up, 0.0), 1.2) + lean * sin(3.1 * up + outline[9])
+
+static func heap_top(outline: PackedFloat32Array, half: float, x: float) -> float:
+	var along: float = (x / half + 1.0) * 2.0
+	var step: int = clampi(int(along), 0, 3)
+	return lerpf(outline[2 + step], outline[3 + step], along - step)
+
+static func put_stone(places: Array[Array], at: Vector3, size: float, rng: RandomNumberGenerator) -> void:
+	var first: float = rng.randf()
+	var second: float = rng.randf() * TAU
+	var third: float = rng.randf() * TAU
+	var turn := Quaternion(sqrt(1.0 - first) * sin(second), sqrt(1.0 - first) * cos(second), sqrt(first) * sin(third), sqrt(first) * cos(third))
+	places[rng.randi() % places.size()].append(Transform3D(Basis(turn.normalized()) * Basis.from_scale(Vector3.ONE * size), at))
+
+static func merged(read: Array, placed: Array) -> Array:
+	var points: PackedVector3Array = read[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = read[Mesh.ARRAY_NORMAL]
+	var tangents := PackedFloat32Array()
+	if read[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
+		tangents = read[Mesh.ARRAY_TANGENT]
+	var uvs: PackedVector2Array = read[Mesh.ARRAY_TEX_UV]
+	var index: PackedInt32Array = read[Mesh.ARRAY_INDEX]
+	var out_points := PackedVector3Array()
+	var out_normals := PackedVector3Array()
+	var out_tangents := PackedFloat32Array()
+	var out_uvs := PackedVector2Array()
+	var out_index := PackedInt32Array()
+	for at: Transform3D in placed:
+		var turn := Transform3D(at.basis.orthonormalized(), Vector3.ZERO)
+		var start: int = out_points.size()
+		out_points.append_array(at * points)
+		out_normals.append_array(turn * normals)
+		out_uvs.append_array(uvs)
+		for slot: int in range(0, tangents.size(), 4):
+			var tangent: Vector3 = turn.basis * Vector3(tangents[slot], tangents[slot + 1], tangents[slot + 2])
+			out_tangents.append(tangent.x)
+			out_tangents.append(tangent.y)
+			out_tangents.append(tangent.z)
+			out_tangents.append(tangents[slot + 3])
+		for corner: int in index:
+			out_index.append(start + corner)
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = out_points
+	out[Mesh.ARRAY_NORMAL] = out_normals
+	if not out_tangents.is_empty():
+		out[Mesh.ARRAY_TANGENT] = out_tangents
+	out[Mesh.ARRAY_TEX_UV] = out_uvs
+	out[Mesh.ARRAY_INDEX] = out_index
+	return out
+
+static func whole_stone(piece: String) -> Mesh:
+	return ModelMeshes.of(HEAP_KEY + piece, make_whole_stone.bind(piece))
+
+static func make_whole_stone(piece: String) -> Mesh:
+	var source: Mesh = NatureMeshes.mesh(piece, true)
+	if source == null:
+		return null
+	var read: Array = GpuReadback.arrays(source, 0)
+	var points: PackedVector3Array = read[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = read[Mesh.ARRAY_NORMAL]
+	var tangents := PackedFloat32Array()
+	if read[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
+		tangents = read[Mesh.ARRAY_TANGENT]
+	var uvs := PackedVector2Array()
+	if read[Mesh.ARRAY_TEX_UV] is PackedVector2Array:
+		uvs = read[Mesh.ARRAY_TEX_UV]
+	uvs.resize(points.size())
+	var index := PackedInt32Array()
+	if read[Mesh.ARRAY_INDEX] is PackedInt32Array:
+		index = read[Mesh.ARRAY_INDEX]
+	if index.is_empty():
+		index = PackedInt32Array(range(points.size()))
+	var rock: PackedInt32Array = largest_part(points, index)
+	var box := AABB(points[rock[0]], Vector3.ZERO)
+	for corner: int in rock:
+		box = box.expand(points[corner])
+	var base: float = box.position.y + HEAP_BASE * box.size.y
+	var mean: float = maxf((box.size.x + 2.0 * box.size.y + box.size.z) / 3.0, 0.01)
+	var middle := Vector3(box.get_center().x, box.position.y, box.get_center().z)
+	var upper := PackedInt32Array()
+	for k: int in range(0, rock.size(), 3):
+		if maxf(maxf(points[rock[k]].y, points[rock[k + 1]].y), points[rock[k + 2]].y) > base:
+			upper.append_array(rock.slice(k, k + 3))
+	var out_points := PackedVector3Array()
+	var out_normals := PackedVector3Array()
+	var out_tangents := PackedFloat32Array()
+	var out_uvs := PackedVector2Array()
+	var out_index := PackedInt32Array()
+	for hand: float in [1.0, -1.0]:
+		var flip := Vector3(1.0, hand, 1.0)
+		var moved: Dictionary[int, int] = {}
+		for k: int in range(upper.size()):
+			var corner: int = upper[k if hand > 0.0 else k - k % 3 + 2 - k % 3]
+			if not moved.has(corner):
+				moved[corner] = out_points.size()
+				var point: Vector3 = (points[corner] - middle) / mean
+				var normal: Vector3 = normals[corner]
+				if points[corner].y <= base:
+					point.y = 0.0
+					normal.y = 0.0
+				out_points.append(point * flip)
+				out_normals.append((normal * flip).normalized())
+				out_uvs.append(uvs[corner])
+				if not tangents.is_empty():
+					out_tangents.append(tangents[corner * 4])
+					out_tangents.append(tangents[corner * 4 + 1] * hand)
+					out_tangents.append(tangents[corner * 4 + 2])
+					out_tangents.append(tangents[corner * 4 + 3] * hand)
+			out_index.append(moved[corner])
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_VERTEX] = out_points
+	out[Mesh.ARRAY_NORMAL] = out_normals
+	if not out_tangents.is_empty():
+		out[Mesh.ARRAY_TANGENT] = out_tangents
+	out[Mesh.ARRAY_TEX_UV] = out_uvs
+	out[Mesh.ARRAY_INDEX] = out_index
+	var stone := ArrayMesh.new()
+	GpuReadback.add_held(stone, Mesh.PRIMITIVE_TRIANGLES, out)
+	stone.surface_set_material(0, source.surface_get_material(0))
+	return stone
+
+static func largest_part(points: PackedVector3Array, index: PackedInt32Array) -> PackedInt32Array:
+	var welded: Dictionary[Vector3, int] = {}
+	var joined := PackedInt32Array()
+	var of := PackedInt32Array()
+	for point: Vector3 in points:
+		var key: Vector3 = point.snappedf(0.0001)
+		if not welded.has(key):
+			welded[key] = joined.size()
+			joined.append(joined.size())
+		of.append(welded[key])
+	for k: int in range(0, index.size(), 3):
+		for corner: int in range(1, 3):
+			var first: int = of[index[k]]
+			while joined[first] != first:
+				first = joined[first]
+			var other: int = of[index[k + corner]]
+			while joined[other] != other:
+				other = joined[other]
+			joined[other] = first
+	var parts: Dictionary[int, PackedInt32Array] = {}
+	var best := PackedInt32Array()
+	for k: int in range(0, index.size(), 3):
+		var root: int = of[index[k]]
+		while joined[root] != root:
+			root = joined[root]
+		var part: PackedInt32Array = parts.get(root, PackedInt32Array())
+		part.append_array(index.slice(k, k + 3))
+		parts[root] = part
+	for part: PackedInt32Array in parts.values():
+		if part.size() > best.size():
+			best = part
+	return best
 
 static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, side: int, half: float, tall: float,
 		colour: Variant = null, catalogue: MapCatalogue = null) -> void:
@@ -223,40 +441,6 @@ static func to_view(view: MapRoomView, holder: Node3D) -> Transform3D:
 			out = (node as Node3D).transform * out
 		node = node.get_parent()
 	return out
-
-static func foot_stones(view: MapRoomView, leaf: MeshInstance3D, side: int, clear: Vector3, ground: float, depth: float,
-		colour: Color, face: int) -> void:
-	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
-	if stones.is_empty():
-		return
-	var rng := RandomNumberGenerator.new()
-	rng.seed = (WayLookSide.of(view, leaf.get_parent(), side).edge + ":rubble").hash()
-	var faces: Array[float] = [1.0, -1.0]
-	if face != 0:
-		faces = [1.0]
-	for local_face: float in faces:
-		for index: int in range(FOOT_STONES):
-			var stone_mesh: Mesh = NatureMeshes.mesh(stones[rng.randi() % stones.size()])
-			if stone_mesh == null:
-				continue
-			var own: AABB = stone_mesh.get_aabb()
-			var size: float = rng.randf_range(STONE_SIZE.x, STONE_SIZE.y)
-			var scale: float = size / maxf(maxf(own.size.x, own.size.z), 0.01)
-			var radius: float = maxf(own.size.x, own.size.z) * scale * 0.5
-			var sx: float = lerpf(-0.72, 0.72, (index + rng.randf_range(0.15, 0.85)) / float(FOOT_STONES)) * clear.x
-			var upper: bool = index % 2 == 1
-			var sy: float = minf(clear.y * 0.35, 1.1) * rng.randf_range(0.55, 1.0) if upper else rng.randf_range(-0.1, 0.12)
-			var out: float = maxf(depth * (rng.randf_range(0.32, 0.56) if upper else rng.randf_range(0.55, 0.82)), radius + 0.05)
-			var at := Vector3(sx, sy - ground, local_face * out)
-			var stone := MeshInstance3D.new()
-			stone.name = "DoorHeap"
-			stone.mesh = stone_mesh
-			var material: Material = tinted(stone_mesh, colour)
-			stone.material_override = material
-			stone.set_meta("opaque_material", material)
-			stone.transform = Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3.ONE * scale), at) \
-					* Transform3D(Basis(), -Vector3(own.get_center().x, own.position.y, own.get_center().z))
-			leaf.add_child(stone, true)
 
 static func lowest_floor(view: MapRoomView, holder: Node3D, turn: Transform3D, half: float) -> float:
 	var field: CaveRoomField = CaveRoomField.of(view)
