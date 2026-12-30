@@ -156,7 +156,7 @@ func happened() -> Dictionary:
 		for index: int in range(menu.item_count):
 			words.append(menu.get_item_text(index))
 		opened.append("menu " + ", ".join(words))
-	return {"sent": Array(link.sent), "opened": Array(opened), "target": app.combat.targets.selected,
+	return {"sent": link.sent.duplicate(), "opened": Array(opened), "target": app.combat.targets.selected,
 		"shown": app.combat.targets.shown, "door": str(app.commands.engine.vars.get("door", ""))}
 
 func clear_up() -> void:
