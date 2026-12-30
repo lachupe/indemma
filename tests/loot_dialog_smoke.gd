@@ -371,7 +371,10 @@ func ground_tab_clicks() -> void:
 	inventory.window.show_tab(inventory.window.GROUND_TAB)
 	await settle(4)
 	link.sent.clear()
+	await snap("MAPEDIT.1784-1-ground-tab-before")
 	await click_at(row_point(inventory, "long sword"))
+	print("SNAPINFO sent ", link.sent)
+	await snap("MAPEDIT.1784-2-sword-row-clicked")
 	check(link.sent == ["get 2.sword"] and not loot.dialog.visible,
 		"a click on the long sword's Ground tab row takes it, with no list in between: %s" % [link.sent])
 	await click_at(row_point(inventory, "long sword"), MOUSE_BUTTON_LEFT, true)
@@ -380,6 +383,7 @@ func ground_tab_clicks() -> void:
 	await settle(2)
 	link.sent.clear()
 	await click_at(row_point(inventory, "chest"))
+	await snap("MAPEDIT.1784-3-chest-row-clicked")
 	check(app.thing_card.up() and app.thing_card.kind == ThingCard.THING and app.thing_card.key == 3 and link.sent.is_empty(),
 		"a click on the chest's row opens the card a click on the chest opens: %s %s" % [app.thing_card.kind, app.thing_card.key])
 	app.thing_card.close()
@@ -442,6 +446,10 @@ func in_the_game() -> void:
 		check(screen.encloses(rect) and absf(rect.size.y - (GroundItemsView.NAME_PIXELS + 1.1 * GroundItemsView.ICON_PIXELS)) < 10.0
 			and not label.text.is_empty(), "the picture of %s is in the window, about %d px high with its name under it (%s): %s"
 			% [(icon.get_meta("loot_row") as Dictionary)["name"], int(GroundItemsView.ICON_PIXELS), label.text, rect])
+	if not OS.get_environment("SNAP_DIR").is_empty():
+		await create_timer(20.0).timeout
+		await ground_tab_clicks()
+		return
 	var long_at: Vector2 = icon_point("a long sword")
 	check(long_at.x >= 0.0 and (loot.loot_at(long_at).get("row", {}) as Dictionary).get("target") == "2.sword",
 		"under the long sword's picture is its row, taken as `2.sword`")

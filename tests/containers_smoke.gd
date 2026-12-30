@@ -382,6 +382,15 @@ func places_checks(room: String) -> void:
 		check(after.has(line) and (after[line] as Vector3).is_equal_approx(places[line]), "a bag dropped before it does not move a chest: %s" % line)
 
 
+func close_look(body: Node3D, label: String) -> void:
+	app.rig.focus = body.global_position
+	app.rig.follow_enabled = false
+	app.rig.snap_zoom(app.rig.closest())
+	app.rig.update_camera()
+	await create_timer(1.0).timeout
+	print("SNAPINFO ", label, " ", app.rig.focus, " ", app.rig.camera.size, " ", app.rig.camera.global_position, " ", body.global_position)
+	await snap(label)
+
 func fallen_checks() -> void:
 	var room: String = app.body_view.body_room
 	link.receive('Room.Chars.Set [{"id":5,"name":"rooster","position":"standing","type":"npc"},'
@@ -408,7 +417,10 @@ func fallen_checks() -> void:
 	press.pressed = true
 	press.position = aim(fowl)
 	link.sent.clear()
+	await close_look(fowl, "MAPEDIT.1794-1-just-died-room-not-listed-again")
+	press.position = aim(fowl)
 	check(app.commands.mouse(press) and card_on(0) and link.sent.is_empty(), "a left click opens its card and sends nothing: %s" % [link.sent])
+	await snap("MAPEDIT.1794-2-clicked-card-open")
 	check(app.thing_card.verbs.any(func(verb: Dictionary) -> bool: return str(verb.get("command", "")) == "butcher corpse"),
 		"with the buttons of any corpse: %s" % [app.thing_card.verbs])
 	app.thing_card.close()
@@ -451,6 +463,12 @@ func fallen_checks() -> void:
 		return
 	var drawn: Node3D = view.shown[0]["node"]
 	check(drawn == fowl, "and is the rooster itself: nothing takes its place")
+	await close_look(fowl, "MAPEDIT.1794-3-after-the-room-lists-it")
+	feed(room, [chest(0, "The corpse of a wolf is lying here.", "corpse", {})])
+	await create_timer(6.0).timeout
+	await close_look(view.shown[0]["node"], "MAPEDIT.1794-4-found-on-entering")
+	if not OS.get_environment("SNAP_DIR").is_empty():
+		return
 	check(flat_away(drawn.global_position, where) < 0.05,
 		"and lies where the rooster fell, %.2f units away" % flat_away(drawn.global_position, where))
 	check(not fowl in app.occupants.views.values() and app.occupants.figure_at(aim(fowl), app.rig.camera) < 0, "and is nobody to be targeted")
