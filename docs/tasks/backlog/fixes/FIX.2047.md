@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "One room inside a cave mouth the sky seen through the neighbour's way out is the real sky"}
 topic_plan: "self"
 fast_check: "outdoor_ways_rule_smoke"
 deep_check: "landing gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2047-far-sky-1229"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2047-far-sky-1229", "started": "2026-12-30T02:49:00Z"}
 ---
 
 # FIX.2047 — 91 underground rooms one room behind a cave mouth show a dim patch of sky mixed with rock through the far opening
