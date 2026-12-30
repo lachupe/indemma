@@ -5,19 +5,19 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Repository sizes"
+owner: "mume-4d"
 worker_size: "large"
 verification: {"scenario": "A push leaves out a picture only when a .glb of the same pack holds the same bytes, and a pull into an empty checkout gives every pack file with the sha256 it had before", "measurement": "The new repository's reachable size by storage/store-size/measure.py, against 7414 MB on 2026-12-30"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_store_check tests.test_store_pack_push tests.test_store_upload"
 deep_check: "Pull into an empty checkout from a trial store without the duplicate pictures and compare every pack file's sha256 with a checkout pulled today"
-stage: "in-progress"
-branch: "fix/2397-store-duplicates"
-worktree: "mume3d-fix-2397"
-stage_note: "Step 1 only: push leaves duplicate pictures out, pull writes them back. Tested against a local bare repository, never GitHub."
-assignment: {"session": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "name": "Repository sizes", "machine": "archalpha", "worktree": "mume3d-fix-2397", "branch": "fix/2397-store-duplicates", "started": "2026-12-30T11:25:04Z"}
-implementers: ["Repository sizes", "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"]
 review: {"reviewer": "indemma-reviewer (fresh context)", "day": "2026-12-30", "sha": "d6f5ca18fb07", "verdict": "land", "check": ["test_store_inside.py"], "source": "<storage>/fix2397/review/findings.md", "topic": {}, "recorded_by": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"}
+implementers: ["Repository sizes", "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "mume-4d"]
+stage: "handed-over"
+branch: "fix/2397-store-duplicates@d6f5ca18fb"
+worktree: "mume3d-fix-2397"
+stage_note: "Step 1 only, ready for the next bake that runs anyway; the ticket stays open for steps 2 to 4"
+assignment: {"session": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "name": "mume-4d", "machine": "archalpha", "worktree": "mume3d-fix-2397", "branch": "fix/2397-store-duplicates@d6f5ca18fb", "started": "2026-12-30T13:42:21Z"}
 ---
 
 # FIX.2397 — The store repository is 7.4 GB and growing: stop storing pictures twice, start a fresh repository, guard its size
