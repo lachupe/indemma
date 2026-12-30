@@ -55,9 +55,8 @@ ADR 0612. The user decided the removal; the interface session decided what stays
 
 Updated: 2026-12-30
 Implemented: code, data, tests and docs on the branch
-Validation: review 2026-12-30 "land" @ 67ab18fcaf (`<storage>/topics/no-friend-guard-1230/review.md`), if the last smokes pass; four small gaps in the
-tests named there are left
-Next action: the last smokes, merge of main, quick gate, hand over
+Validation: review 2026-12-30 "land" @ c70c210ce2 (`<storage>/topics/no-friend-guard-1230/review.md`, fourth look); landing gate on the same SHA
+Next action: landing by the coordinator; no bake
 Blockers / unverified: none
 
 ## Independent review 2026-12-30 · 67ab18fcafb3 · independent reviewer agent
