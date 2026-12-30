@@ -11,11 +11,10 @@ verification: {"scenario": "No released file is unused: the census no longer tak
 topic_plan: "self"
 fast_check: "tests/test_asset_list.py tests/test_asset_census.py tests/test_release_closure.py"
 deep_check: "landing gate"
-landed: "df6e65653bcb 2026-12-30"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)"]
-review: {"reviewer": "Opus reviewer a97998145d632aa84 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "db4221e26af2", "verdict": "land", "check": ["test_asset_census.py"], "source": "storage/topics/bugfixing-1230/review-312.md", "landed": "df6e65653bcb 2026-12-30", "held_by": ["Opus reviewer a97998145d632aa84 (independent, read only)"], "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "db4221e26af2 2026-12-30"
 stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged db4221e26af2, the work is df6e65653bcb) \u00b7 planned: scenario \u00b7 No released file is unused: the census no longer takes a list of all models as a use"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 No released file is unused: the census no longer takes a list of all models as a use"
 ---
 
 # FIX.964 — 186 installed models are drawn by nothing (the asset list counts them as named): place, mark superseded or reject, by kit
