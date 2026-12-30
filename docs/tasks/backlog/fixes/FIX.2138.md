@@ -10,12 +10,13 @@ verification: {"scenario": "the acceptance lines hold in the running game"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2138-soft-rime-1230"
-worktree: "mume3d-bf-2138"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2138", "branch": "fix/2138-soft-rime-1230", "started": "2026-12-30T10:12:22Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "f71f9a698711", "verdict": "land", "check": ["place_cover_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-189.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1230f@4d0272e392fdb1261bbb9731551764efd92cf405"
+worktree: "mume3d-bf-2138"
+stage_note: "User's yes to the look on 2026-12-30 (\"Land\"). Review 189 LAND. Gate passed. Rest, not held: two unexplained frames of 18 to 21 ms at 7556; shimmer in motion not seen; a neighbour leaving the window between set-up and reads is not noted again."
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2138", "branch": "fix/bugfixing-nobake-1230f@4d0272e392fdb1261bbb9731551764efd92cf405", "started": "2026-12-30T16:11:29Z"}
 ---
 
 # FIX.2138 — Frost lies as pale translucent discs cut by the ground's facets
