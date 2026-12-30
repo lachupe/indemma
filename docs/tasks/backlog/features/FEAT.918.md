@@ -11,11 +11,12 @@ verification: {"scenario": "One click on War in the right-hand column opens the 
 topic_plan: "self"
 fast_check: "tests/menu_smoke.gd"
 deep_check: "tests/wave4_dialogs_smoke.gd"
-implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX & UI"]
 stage: "in-progress"
 branch: "feat/918-war-button-1230"
 worktree: "mume3d-war-button-1230"
 assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-war-button-1230", "branch": "feat/918-war-button-1230", "started": "2026-12-30T19:16:26Z"}
+implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX & UI"]
+review: {"reviewer": "independent reviewer (fresh context)", "day": "2026-12-30", "sha": "210c01f3f9ba", "verdict": "land", "check": ["wave4_dialogs_smoke", "menu_smoke"], "source": "<storage>/topics/war-button-1230/review.md", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713"}
 ---
 
 # FEAT.918 — War button in the right-hand column: war page, Warlords, Conquerors, Explorers one click away
@@ -55,3 +56,13 @@ Implemented: nothing yet
 Validation: none
 Next action: the UX & UI track takes it
 Blockers / unverified: none
+
+## Independent review 2026-12-30 · 210c01f3f9ba · independent reviewer (fresh context)
+
+- reviewer: independent reviewer (fresh context)
+- day: 2026-12-30
+- sha: 210c01f3f9ba
+- verdict: land
+- check: wave4_dialogs_smoke, menu_smoke
+- source: <storage>/topics/war-button-1230/review.md
+- recorded_by: 46d34696-f2b1-5ba7-8bc7-c8618efef713
