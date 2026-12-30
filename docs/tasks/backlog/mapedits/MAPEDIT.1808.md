@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1808"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 verification: {"visual": "From the western approach the masonry courses and mouldings meet above the arch, with the stairs and courtyard clear."}
 topic_plan: "docs/plan/house-kit-track.md"
+landed: "972d1fba14e7 2026-12-30"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1808 --session=ID"
 ---
 
 # MAPEDIT.1808 — Rivendell, match the front stone panels over the entrance arch

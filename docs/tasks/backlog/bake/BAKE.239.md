@@ -1,12 +1,15 @@
 ---
 id: "BAKE.239"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "b8d84d807dac 2026-12-30"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 name the builder with ticket_review.py attribute BAKE.239 --session=ID"
 ---
 
 # BAKE.239 — A bake refused before its first step is kept as an empty failed run, and the next resume starts from nothing

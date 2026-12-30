@@ -1,7 +1,7 @@
 ---
 id: "FIX.2246"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,6 +11,9 @@ topic_plan: "self"
 fast_check: "tests/test_retired_kits.py"
 deep_check: "storage/topics/old-kits-1229/census.py on the baked world"
 track: "House kit track"
+landed: "a47be53f51d9 2026-12-30"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The recount on the baked map finds no visible wall side, door or corner of an old kit \u00b7 name the builder with ticket_review.py attribute FIX.2246 --session=ID"
 ---
 
 # FIX.2246 — Retire the old wall kits where a kit is chosen: every people and material resolves to house parts, no place falls back to assets/wallkits

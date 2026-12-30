@@ -1,22 +1,22 @@
 ---
 id: "FIX.2377"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "98918 north hangs one leaf"}
 topic_plan: "self"
 fast_check: "tests/test_way_sides_carried.py"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/doors-bake-1230"
-worktree: "mume3d-bf-2377"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/doors-bake-1230", "started": "2026-12-30T08:12:46Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)"]
-review: {"reviewer": "Opus reviewer a8fe2488076eb60cc (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "8d1d7c3e9566", "verdict": "land", "check": ["test_way_sides_carried.py"], "remaining": "after the bake: 98918 north open and closed, from both sides, beside the ruined house", "source": "storage/topics/bugfixing-1230/review-305.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "6858fc9dea35 2026-12-30"
+landed_work: "e7424a7aa643"
+review: {"reviewer": "Opus reviewer a8fe2488076eb60cc (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "8d1d7c3e9566", "verdict": "land", "check": ["test_way_sides_carried.py"], "remaining": "after the bake: 98918 north open and closed, from both sides, beside the ruined house", "source": "storage/topics/bugfixing-1230/review-305.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "6858fc9dea35 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: after the bake: 98918 north open and closed, from both sides, beside the ruined house; a review of what landed (1 commit(s) with changes after the judged 8d1d7c3e9566) \u00b7 planned: scenario \u00b7 98918 north hangs one leaf"
 ---
 
 # FIX.2377 — small_world test map: the west house door has no leaf

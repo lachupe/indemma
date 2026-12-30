@@ -1,21 +1,22 @@
 ---
 id: "FIX.2413"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"test": "plain_lids_smoke passes on the landing branch"}
 topic_plan: "self"
 fast_check: "tests/plain_lids_smoke.gd"
 deep_check: "tests/buildings_smoke.gd"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2413-plain-lids-1230"
-worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2413-plain-lids-1230", "started": "2026-12-30T16:02:36Z"}
+landed: "008bbce7bd98 2026-12-30"
+landed_work: "008bbce7bd98"
+stage: "shots"
+stage_note: "test-only: python3 tools/verify_tickets.py prove FIX.2413 \u00b7 Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+prove_by: "buildings_smoke,plain_lids_smoke"
 ---
 
 # FIX.2413 — buildings_smoke is red on main: a trunk reaches into the lid of 110034 and an uncovered cell has no lid

@@ -1,22 +1,21 @@
 ---
 id: "FEAT.851"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"
+owner: "unassigned"
 verification: {"visual": "Both harbours show distinct trades with routes open"}
 topic_plan: "self"
 fast_check: "Check placement ids, models and clearances at both harbours"
 deep_check: "Inspect visible furnishings against room texts and new street plate after shared bake"
-review: {"reviewer": "Codex propsreview and propssecond", "model": "Codex", "day": "2026-12-28", "sha": "597971b91d9a", "verdict": "land", "check": ["test_harlond_landmarks.py"], "remaining": "Check new furnishings and stairs in rooms after shared bake.", "source": "storage/readings/havensprops/review.md and second.md, independent static reviews", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"}
 implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f"]
-stage: "handed-over"
-branch: "feat/havens-replacement-review-1229"
-worktree: "mume3d-havens-replacement-1229"
-stage_note: "64 Grey Havens placements reviewed, store props 74bbe37e. Awaiting gate and bake, then 12 street views."
-assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "machine": "archalpha", "worktree": "mume3d-havens-replacement-1229", "branch": "feat/havens-replacement-review-1229", "started": "2026-12-29T20:11:36Z"}
+landed: "0e7a4eaacb52 2026-12-30"
+landed_work: "0e7a4eaacb52"
+review: {"reviewer": "Codex propsreview and propssecond", "model": "Codex", "day": "2026-12-28", "sha": "597971b91d9a", "verdict": "land", "check": ["test_harlond_landmarks.py"], "remaining": "Check new furnishings and stairs in rooms after shared bake.", "source": "storage/readings/havensprops/review.md and second.md, independent static reviews", "topic": {}, "recorded_by": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "landed": "0e7a4eaacb52 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: Check new furnishings and stairs in rooms after shared bake.; a review of what landed (it judged 597971b91d9a, the work is 0e7a4eaacb52)"
 ---
 
 # FEAT.851 — Furnish special buildings and trades in Harlond and Forlond

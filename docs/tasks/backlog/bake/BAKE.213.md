@@ -1,21 +1,19 @@
 ---
 id: "BAKE.213"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "Performance height reduction"
+owner: "unassigned"
 verification: {"measurement": "Less wall construction CPU with identical ordered surfaces, folds and packed geometry"}
 topic_plan: "self"
 fast_check: "tests/test_cave_shell.py and tests/test_cave_shell_ways.py including sharp bends, jambs and alternating directions"
 deep_check: "Compare all wall and rim arrays, feet and heads on real inputs. Check cave_shell.bin identity, openings and elapsed time."
 implementers: ["01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "Performance height reduction"]
-stage: "in-progress"
-branch: "perf/213-1226"
-worktree: "mume3d-perf213-1226"
-stage_note: "Coordinator acknowledged withdrawal 5a69a5385cbb. Reapply after the cave owner designates the FEAT.754 openings base and compare packed tiles on that base before handing over again."
-assignment: {"session": "01a2af9c-ef8c-7b53-ac10-5eaf4ee8c18d", "name": "Performance height reduction", "machine": "archalpha", "worktree": "mume3d-perf213-1226", "branch": "perf/213-1226", "started": "2026-12-26T11:19:38Z"}
+landed: "6c18a8594cb5 2026-12-30"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 Less wall construction CPU with identical ordered surfaces, folds and packed geometry"
 ---
 
 # BAKE.213 — Reuse the two cave rim measurements when choosing mixed wall normals in step 7k

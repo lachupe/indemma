@@ -1,22 +1,22 @@
 ---
 id: "FIX.2143"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "no hidden exit is without secret in the baked edges"}
 topic_plan: "self"
 fast_check: "a test over the baked edges, red first"
 deep_check: "landing gate"
 track: "Bugfixing"
-stage: "in-progress"
-branch: "fix/hidden-and-clefts-bake-1230"
-worktree: "mume3d-bf-2143"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/hidden-and-clefts-bake-1230", "started": "2026-12-30T11:16:36Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a14256e208ebc4061 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "8c79174a27c5", "verdict": "land", "check": ["test_hidden_is_secret.py"], "remaining": "after the bake: pictures of the five ways, unfound and found, from both ends", "source": "storage/topics/bugfixing-1230/review-303.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "b783004f7cb7 2026-12-30"
+landed_work: "8c79174a27c5"
+review: {"reviewer": "Opus reviewer a14256e208ebc4061 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "8c79174a27c5", "verdict": "land", "check": ["test_hidden_is_secret.py"], "remaining": "after the bake: pictures of the five ways, unfound and found, from both ends", "source": "storage/topics/bugfixing-1230/review-303.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "b783004f7cb7 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: the answer to its open question; the rest of the work: after the bake: pictures of the five ways, unfound and found, from both ends \u00b7 planned: scenario \u00b7 no hidden exit is without secret in the baked edges"
 ---
 
 # FIX.2143 — Five hidden ways are not marked secret, so Discovery mode shows them openly

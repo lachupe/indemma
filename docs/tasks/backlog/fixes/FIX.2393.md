@@ -1,21 +1,21 @@
 ---
 id: "FIX.2393"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
+owner: "unassigned"
 verification: {"scenario": "big_places, map_smoke, hut_frontage, hand_lines_fresh and readings_places smokes on a bake of the branch; pass=all five pass"}
 topic_plan: "self"
 fast_check: "tests.test_place_by_hand"
 deep_check: "map-smokes"
-stage: "handed-over"
-branch: "fix/2393-map-reds-1230"
-worktree: "mume3d-red-2393"
-assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-red-2393", "branch": "fix/2393-map-reds-1230", "started": "2026-12-30T08:14:04Z"}
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
-review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-30", "sha": "f7c24ad7c9ea", "verdict": "land", "check": ["test_place_by_hand.py"], "remaining": "map smokes (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places) unrun until the branch bakes; bruinen_shift.json still states the removed map:7972 line", "source": "subagent review before the bake, 2026-12-30: hand removals, hut evidence, Cold Entryway sky and place_by_hand fix checked; 96 tests OK (test_place_by_hand, test_readings_places, test_place_readings_apply); no bake rule broken", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+landed: "02b6a92d350c 2026-12-30"
+landed_work: "f7c24ad7c9ea"
+review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-30", "sha": "f7c24ad7c9ea", "verdict": "land", "check": ["test_place_by_hand.py"], "remaining": "map smokes (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places) unrun until the branch bakes; bruinen_shift.json still states the removed map:7972 line", "source": "subagent review before the bake, 2026-12-30: hand removals, hut evidence, Cold Entryway sky and place_by_hand fix checked; 96 tests OK (test_place_by_hand, test_readings_places, test_place_readings_apply); no bake rule broken", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "landed": "02b6a92d350c 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: map smokes (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places) unrun until the branch bakes; bruinen_shift.json still states the removed map:7972 line \u00b7 planned: scenario \u00b7 big_places, map_smoke, hut_frontage, hand_lines_fresh and readings_places smokes on a bake of the branch; pass=all five pass"
 ---
 
 # FIX.2393 — Map test reds after 0.6.0, next bake: stale layout record 119840, a hut evidence text, a hand line frame, Cold Entryway masonry (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places)
