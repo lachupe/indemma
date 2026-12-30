@@ -10,11 +10,12 @@ verification: {"scenario": "buildings_smoke green or each line named"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2031-roof-parts-1229"
 worktree: "mume3d-bf-2031"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2031", "branch": "fix/2031-roof-parts-1229", "started": "2026-12-29T21:58:42Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "6e3bd00c4fa6", "verdict": "hold", "check": ["buildings_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2031 — buildings_smoke is red on main: parts of rooms reach into the roof of the building they stand in (tree house 107263 and others, 38 lines)
@@ -69,3 +70,15 @@ The survey in buildings_smoke measured things in small rooms at full size; it no
 ## Decisions and evidence
 
 28 Dec: the rule 'a line counts only when a triangle of the piece is inside the lid' was built and measured (fix/2031-parts-under-roof-1227 @ 1ce61bdeca, test only, still red): it removes none of the 33 lines, so the guess that the box measure alone caused them is refuted. Open: whether the roof or ceiling hides those triangles, the four citadel lines, the four guard keep street lines, the slot at 123231. The lines of 2480 and 17722 belong to FIX.2084. Released to the free list.
+
+## Independent review 2026-12-30 · 6e3bd00c4fa6 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 6e3bd00c4fa6
+- verdict: hold
+- check: buildings_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-174.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
