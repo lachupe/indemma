@@ -15,7 +15,7 @@ assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-
 verification: {"scenario": "No look from a doorway or a bank beside an opening into a built room ends on nothing between the floor, the jamb and the cut end of the wall; no rock before a framed doorway"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_corners tests.test_cave_joins"
-deep_check: "storage/topics/edhil-1230/f2408_map.py and f2408_valid2.py over every frame, in memory"
+deep_check: "storage/topics/edhil-1230/f2408_final.py, f2408_origin.py and f2408_hash.py over every frame, f2408_banks2.py at the banks, in memory"
 ---
 
 # FIX.2408 — At the corners of every cave opening into a built room a strip of the floor is missing
