@@ -271,9 +271,20 @@ func pool_lies_level_and_faces_up() -> void:
 		var a: Vector3 = points[at * 3]
 		check(is_equal_approx(a.y, -0.6) and Plane(a, points[at * 3 + 1], points[at * 3 + 2]).normal.y > 0.99, "level, its front up")
 
+func a_pool_stands_at_its_place_on_arrival() -> void:
+	var store := TileStore.new()
+	store.frames = {"space:a": {"storeys": {}, "pools": {"0": [[[2.0, -0.6, 0.0], [0.0, -0.6, -1.0], [-2.0, -0.6, 0.0]]]}}}
+	var draw := CaveShellDraw.new()
+	draw.follow(store, "space:a", [0], Vector3i(3, -2, 1), Vector3.ZERO, null)
+	var water := draw.get_node_or_null("Pools_0") as Node3D
+	check(water != null and water.visible and water.position.is_equal_approx(Vector3(-3.0 * Grid.SIZE, -Grid.LEVEL_HEIGHT, -2.0 * Grid.SIZE)),
+		"a pool stands at its frame's place from the first follow")
+	draw.free()
+
 func run() -> void:
 	parapet_stands_on_its_line()
 	pool_lies_level_and_faces_up()
+	a_pool_stands_at_its_place_on_arrival()
 	var errors := Errors.new()
 	OS.add_logger(errors)
 	var folder: String = ProjectSettings.globalize_path(test_path("tile_store"))

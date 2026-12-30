@@ -153,6 +153,7 @@ func stand_pools(frame: String, storeys: Array[int]) -> void:
 			node.add_child(face)
 		_built[key] = node
 		add_child(node)
+		place(key)
 
 static func pool_face(ring: PackedVector3Array) -> ArrayMesh:
 	var middle := Vector3.ZERO
