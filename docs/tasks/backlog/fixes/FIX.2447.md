@@ -11,13 +11,13 @@ verification: {"scenario": "A window closed before its model arrives leaves no s
 topic_plan: "self"
 fast_check: "kit_load_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/client-small-1230"
-worktree: "mume3d-bf-2300"
-stage_note: "Built, in test"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/client-small-1230", "started": "2026-12-30T22:41:42Z"}
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-30", "sha": "c6f6974a5cec", "verdict": "land", "check": ["kit_load_smoke"], "source": "<storage>/topics/bugfixing-1230/review-317.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "handed-over"
+branch: "fix/client-small-1230@ce0862e640"
+worktree: "mume3d-bf-2300"
+stage_note: "gate passed, PLEASE LAND sent"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/client-small-1230@ce0862e640", "started": "2026-12-30T23:07:33Z"}
 ---
 
 # FIX.2447 — A model that arrives after its window closed prints a script error
