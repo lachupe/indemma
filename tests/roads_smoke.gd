@@ -386,6 +386,7 @@ func walk_crossing(xml_path: String) -> void:
 	var doors: PackedVector3Array = app.walker.doorways(from, to, "east", app.actor.position, app.walker.player_spot(to, "west"))
 	check(doors.size() == 1 and RectIndex.flat(doors[0] - point, false).length() < 0.01,
 		"A step east from %s goes through the crossing %s: %s" % [from, point, doors])
+	walks_the_bank(app, from, to, point)
 	app.navigator.request_room(to)
 	var nearest: float = INF
 	var furthest: float = 0.0
@@ -408,6 +409,40 @@ func walk_crossing(xml_path: String) -> void:
 	app.queue_free()
 	await process_frame
 	SeedMaps.remove(xml_path)
+
+const BANK_OFF: float = 4.0
+
+func walks_the_bank(app: Node, from: String, to: String, crossing: Vector3) -> void:
+	var catalogue: MapCatalogue = app.catalogue
+	check(WayRecords.ours(catalogue), "The road's own way records are read")
+	var records: WayRecords = WayRecords.of(catalogue)
+	var baked: Dictionary = records.side_rows
+	var moved: Dictionary = baked.duplicate(true)
+	records.side_rows = moved
+	var row: Dictionary = WayRecords.side_row(catalogue, from, "east")
+	var faces: Dictionary = TypedRead.dict(row, "faces")
+	check_eq(faces.size(), 2, "The way between the two rooms has a record with both its faces")
+	var middle: Vector3 = app.window.center(from)
+	var north: float = BANK_OFF if crossing.z > middle.z else -BANK_OFF
+	for face: Dictionary in faces.values():
+		var at: Array = TypedRead.arr(TypedRead.dict(face, "window"), "at")
+		check(TypedRead.flag(face, "exit") and at.size() == 2, "Each face has an opening to pass: %s" % [face])
+		if at.size() == 2:
+			at[1] = north
+	var opening := Vector3(crossing.x, 0.0, middle.z - north)
+	for walk: Array in [[from, to, "east", app.actor.position, app.walker.player_spot(to, "west")],
+			[to, from, "west", app.walker.player_spot(to, "west"), app.walker.player_spot(from, "east")]]:
+		records.side_rows = baked
+		var plain: PackedVector3Array = app.walker.doorways.callv(walk)
+		check(plain.is_empty() or RectIndex.flat(plain[0] - opening, false).length() >= BANK_OFF, "The plain way %s keeps off the bank: %s" % [walk[2], plain])
+		records.side_rows = moved
+		row["on_bank"] = false
+		check_eq(app.walker.doorways.callv(walk), plain, "A way %s without the bank's mark is walked as before" % walk[2])
+		row["on_bank"] = true
+		var doors: PackedVector3Array = app.walker.doorways.callv(walk)
+		check(doors.size() == 1 and RectIndex.flat(doors[0] - opening, false).length() < 0.01,
+			"A step %s from %s goes through the opening on the dry bank %s: %s" % [walk[2], walk[0], opening, doors])
+	records.side_rows = baked
 
 static func road_off(view: Node, local: Vector3) -> float:
 	var record: Dictionary = view.ground_facts.road_lines
