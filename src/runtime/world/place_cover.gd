@@ -237,11 +237,11 @@ func lay_rime() -> void:
 		if not stepped and (not _rimed.has(id) or _outdated.has(id)):
 			if not _drapes.has(id):
 				var reached: Array[String] = reached_by(window, id)
-				if reached.any(func(other: String) -> bool: return coming(window, other)):
+				if reached.any(func(other: String) -> bool: return window.coming(other)):
 					waiting = true
 				else:
 					var on_ice: bool = str(_entries[id]["kind"]).split("_").has("ice")
-					_lacked[id] = reached.filter(func(other: String) -> bool: return not standing(window, other))
+					_lacked[id] = reached.filter(func(other: String) -> bool: return not window.standing(other))
 					_drapes[id] = PlaceRime.new(_pieces[id], RIME_ON_ICE if on_ice else 1.0)
 					stepped = true
 			elif not _drapes[id].read_whole():
@@ -275,15 +275,9 @@ func reached_by(window: MapWindow, id: String) -> Array[String]:
 	found.erase(id)
 	return found
 
-static func standing(window: MapWindow, id: String) -> bool:
-	return window.views.has(id) and not window.ladder.building(id)
-
-static func coming(window: MapWindow, id: String) -> bool:
-	return window.ladder.building(id) or (not window.views.has(id) and (window.pending.has(id) or window.resting_pool.waking.has(id)))
-
 func drop_outdated_rime(window: MapWindow) -> void:
 	for id: String in _lacked.keys():
-		if _lacked[id].any(func(other: String) -> bool: return standing(window, other)):
+		if _lacked[id].any(func(other: String) -> bool: return window.standing(other)):
 			_lacked.erase(id)
 			_drapes.erase(id)
 			_outdated[id] = true

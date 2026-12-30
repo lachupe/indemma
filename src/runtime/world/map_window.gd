@@ -126,6 +126,12 @@ func hidden_view(id: String) -> MapRoomView:
 func waking_count() -> int:
 	return resting_pool.waking.size()
 
+func standing(id: String) -> bool:
+	return views.has(id) and not ladder.building(id)
+
+func coming(id: String) -> bool:
+	return ladder.building(id) or (not views.has(id) and (pending.has(id) or resting_pool.waking.has(id)))
+
 func fade_walls(camera: Camera3D, focus: Vector3) -> void:
 	wall_fade.update_walls(camera, focus)
 const PLANS_WAITING_MOST: int = 24
