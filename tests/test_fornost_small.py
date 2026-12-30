@@ -242,6 +242,22 @@ class FornostSmallTests(unittest.TestCase):
         self.assertIn("gem.fornost-old-castle", seen)
         self.assertEqual({}, hanging)
 
+    def test_the_castle_deck_runs_from_the_gate_over_the_dike(self):
+        row, boxes, pieces = gem_row("gem.fornost-old-castle"), f.load(STAND_INS)["models"], gem_layout.pieces()
+        parts = {part["piece"]: part for part in row["parts"]}
+        gate, deck = parts["fr1128_old_castle_gate"], parts["single_rope_bridge_mossy"]
+        reach = {part["piece"]: boxes[pieces[part["piece"]]["path"]][2][2] * part["scale"] / 2.0 for part in (gate, deck)}
+        between = deck["at"][1] - reach[deck["piece"]] - (gate["at"][1] + reach[gate["piece"]])
+        self.assertTrue(-0.05 <= between <= 0.15, between)
+        if not (WORLD / "surface.json").is_file():
+            self.skipTest("no baked world")
+        heights = small_ground.load_world_height_fine(WORLD)
+        record, baked = pieces[deck["piece"]], small_ground.socket_row(WORLD, row["id"])
+        gap = foot_over_land(deck, baked, record, boxes[record["path"]], lambda x, y: small_ground.sample_world_height(heights, x, y))
+        along = gap.reshape(41, 41).mean(axis=1)
+        self.assertLess(max(along[0], along[-1]), 0.4)
+        self.assertGreater(along[20], 1.0)
+
     def test_the_icon_keeps_its_outline_when_the_town_shares_the_minas_approach(self):
         plan = f.load(f.ICON_PLAN)
         rows = {"17856": [217.5, -13.5, 1, 1, 3], "116184": [223.0, -5.5, 0.5, 1, 0], "116914": [223.5, -8.1875, 5, 0.375, 0],
