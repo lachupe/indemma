@@ -185,7 +185,7 @@ func _init() -> void:
 			_recovery_retry_ms = Time.get_ticks_msec()
 			if _relook.is_empty():
 				finish_container_checks()
-		elif not _recovery_command.is_empty():
+		elif not _recovery_command.is_empty() and _read_command == _recovery_command:
 			if status == "observed" and not _recovery_commands.is_empty() and _recovery_commands[0] == _recovery_command:
 				_recovery_commands.pop_front()
 				if _recovery_commands.is_empty() and not _unverified_tabs:
@@ -1209,6 +1209,8 @@ func schedule_recovery(result: String = "", ground_operation: bool = false, open
 	_automatic_refresh_failed = false
 	var owed: PackedStringArray = PackedStringArray(_recovery_commands) if opening else PackedStringArray()
 	_pressed.clear()
+	if not operations.active:
+		_recovery_command = ""
 	if not window.visible:
 		_recovery_commands.clear()
 		_refresh_due_ms = 0

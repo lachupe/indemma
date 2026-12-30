@@ -1132,12 +1132,13 @@ func face_over(view: MapRoomView, kind: String, x: float, z: float) -> float:
 
 func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
 	var named: Array[String] = ["36", "105602", "109555", "111213"]
-	var wanted: Dictionary = {RoomCeiling.CUT: named.duplicate(), RoomCeiling.HEWN: [], RoomCeiling.VAULT: []}
+	var wanted: Dictionary = {RoomCeiling.ROCK: ["37756", "37323", "42147"], RoomCeiling.CUT: named.duplicate(),
+		RoomCeiling.HEWN: [], RoomCeiling.VAULT: []}
 	for id: String in named:
 		check(laid.catalogue.room_table.has(id) and str(RoomCeiling.outline_of(laid.catalogue, laid.overlay, id)["kind"]) == RoomCeiling.CUT,
 			"%s has a rough-cut ceiling" % id)
 	for key: Variant in laid.overlay.data["rooms"]:
-		if not laid.catalogue.room_table.has(str(key)) or named.has(str(key)):
+		if not laid.catalogue.room_table.has(str(key)) or wanted.values().any(func(ids: Array) -> bool: return ids.has(str(key))):
 			continue
 		var outline: Dictionary = RoomCeiling.outline_of(laid.catalogue, laid.overlay, str(key))
 		if wanted.has(str(outline["kind"])) and not bool(outline.get("unseen", false)):
@@ -1145,11 +1146,9 @@ func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
 	var shells: TileStore = TileStore.of(laid.catalogue)
 	print("Rough-cut rooms the cave shell draws, so their own ceiling is not the one seen: %s" % [named.filter(shells.owns)])
 	for kind: String in wanted:
-		var sampled: int = 0
-		var apart: float = 0.0
-		var apart_at: String = ""
+		var flat: Dictionary = {"points": 0, "apart": 0.0, "at": "", "by_room": {}}
+		var slope: Dictionary = {"points": 0, "apart": 0.0, "at": "", "by_room": {}}
 		var used: Array[String] = []
-		var each: Dictionary = {}
 		var built: int = 0
 		for id: String in wanted[kind]:
 			if used.size() >= 3 or built >= 60:
@@ -1167,29 +1166,57 @@ func heights_under_the_drawn(laid: LayoutPipeline.LayoutResult) -> void:
 			var view: MapRoomView = near.views.get(id)
 			if view != null and drawn_ceiling(view):
 				used.append(id)
-				var into: Transform3D = view.ceiling.transform.affine_inverse()
-				var opening: Rect2 = RoomCeiling.plan_for(view, laid.catalogue, laid.overlay)["hole"]
-				for x: int in range(-2, 3):
-					for z: int in range(-2, 3):
-						var at := Vector3(x * 2.9 + 0.13, 0.0, z * 2.9 + 0.21)
-						var local: Vector3 = into * at
-						if opening.has_area() and opening.grow(0.01).has_point(Vector2(local.x, local.z)):
-							continue
-						var face: float = face_over(view, kind, local.x, local.z)
-						if face == -INF:
-							continue
-						var drawn: float = (view.ceiling.transform * Vector3(local.x, face, local.z)).y - GroundHeight.room_lift_at(view.ground_facts.relief, Vector2(at.x, at.z))
-						var told: float = RoomCeiling.height_over(view, laid.catalogue, laid.overlay, at)
-						sampled += 1
-						var off: float = absf(told - drawn)
-						each[id] = maxf(float(each.get(id, 0.0)), off)
-						if off > apart:
-							apart = off
-							apart_at = "%s at %s: told %.2f, drawn %.2f" % [id, Vector2(at.x, at.z), told, drawn]
+				if kind == RoomCeiling.ROCK:
+					draw_facets_alone(view, laid)
+				measure_heights(view, laid, kind, flat)
+				if kind == RoomCeiling.ROCK:
+					lay_on_a_slope(view, laid)
+					measure_heights(view, laid, kind, slope)
 			near.queue_free()
 			await process_frame
-		print("Heights under %s ceilings of %s: %d points, furthest apart %.3f (%s), by room %s" % [kind, used, sampled, apart, apart_at, each])
-		check(used.size() >= 2 and sampled >= 20 and apart <= HEIGHT_TOLD, "height_over() is the drawn %s ceiling: %d points in %s, %s" % [kind, sampled, used, apart_at])
+		for told: Array in [["", flat], [" on sloping ground", slope]] if kind == RoomCeiling.ROCK else [["", flat]]:
+			var found: Dictionary = told[1]
+			print("Heights under %s ceilings%s of %s: %d points, furthest apart %.3f (%s), by room %s" % [kind, told[0], used, found["points"], found["apart"], found["at"], found["by_room"]])
+			check(used.size() >= 2 and int(found["points"]) >= 20 and float(found["apart"]) <= HEIGHT_TOLD, "height_over() is the drawn %s ceiling%s: %d points in %s, %s" % [kind, told[0], found["points"], used, found["at"]])
+
+func lay_on_a_slope(view: MapRoomView, laid: LayoutPipeline.LayoutResult) -> void:
+	var sloping := PackedFloat32Array()
+	sloping.resize(ReliefMaths.LIFT_AT + 9)
+	for entry: Array in [[1, -1.5], [3, 1.5], [5, -1.5], [6, 1.0], [7, 1.5], [8, -1.0]]:
+		sloping[ReliefMaths.LIFT_AT + int(entry[0])] = float(entry[1])
+	view.ground_facts.relief = sloping
+	draw_facets_alone(view, laid)
+
+func draw_facets_alone(view: MapRoomView, laid: LayoutPipeline.LayoutResult) -> void:
+	var plan: Dictionary = RoomCeiling.plan_for(view, laid.catalogue, laid.overlay)
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	RoomCeiling.rock_facets(surface, plan, Vector2.ZERO)
+	view.ceiling.mesh = RoomCeiling.lifted(GpuReadback.made(surface), view.ground_facts.relief, int(plan["turn"]), float(plan["scale"]))
+
+func measure_heights(view: MapRoomView, laid: LayoutPipeline.LayoutResult, kind: String, found: Dictionary) -> void:
+	var into: Transform3D = view.ceiling.transform.affine_inverse()
+	var opening: Rect2 = RoomCeiling.plan_for(view, laid.catalogue, laid.overlay)["hole"]
+	var reach: int = 11 if kind == RoomCeiling.ROCK else 2
+	var apart_by: Dictionary = found["by_room"]
+	for x: int in range(-reach, reach + 1):
+		for z: int in range(-reach, reach + 1):
+			var step: float = 0.68 if kind == RoomCeiling.ROCK else 2.9
+			var at := Vector3(x * step + 0.13, 0.0, z * step + 0.21)
+			var local: Vector3 = into * at
+			if opening.has_area() and opening.grow(0.01).has_point(Vector2(local.x, local.z)):
+				continue
+			var face: float = face_over(view, kind, local.x, local.z)
+			if face == -INF:
+				continue
+			var drawn: float = (view.ceiling.transform * Vector3(local.x, face, local.z)).y - GroundHeight.room_lift_at(view.ground_facts.relief, Vector2(at.x, at.z))
+			var told: float = RoomCeiling.height_over(view, laid.catalogue, laid.overlay, at)
+			var off: float = absf(told - drawn)
+			found["points"] = int(found["points"]) + 1
+			apart_by[view.id] = maxf(float(apart_by.get(view.id, 0.0)), off)
+			if off > float(found["apart"]):
+				found["apart"] = off
+				found["at"] = "%s at %s: told %.2f, drawn %.2f" % [view.id, Vector2(at.x, at.z), told, drawn]
 
 func drawn_ceiling(view: MapRoomView) -> bool:
 	return view.ceiling != null and view.ceiling.mesh != null

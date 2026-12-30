@@ -33,6 +33,7 @@ tools/play_server.py do "watch from=mume holds=Room.Info limit=5" "stop"
 ```
 
 - `click X Y` and the places `buttons` tells are pixels of the picture `shot` saves. `press` and `buttons` reach popup windows.
+- `key Ctrl+L` presses the modifiers, then the key, and lets them go, as a keyboard does.
 - A test session uploads nothing: its `INDEMMA_FINDS_URL` is a dead local address unless the caller sets one.
 - `do` runs its commands in order and stops at the first that fails (exit 1). `tools/play_server.py --help` lists them.
 - A session waits for a Godot slot like any other run; `status` shows the wait and `ready` waits it out. While the machine

@@ -146,6 +146,7 @@ var track_pill: Control = null
 var thing_card: ThingCard = null
 var window_rects: Dictionary = {}
 var unread_banner: Control = null
+var mode_notice := UnreadBanner.new()
 
 func line_sent(text: String) -> void:
 	var change: Array[String] = CharModes.change_of(text)
@@ -312,6 +313,10 @@ func _ready() -> void:
 	variables.visibility_changed.connect(queue_layout)
 	gauges.changed.connect(queue_layout)
 	mount(doors, Mount.OVERLAY, doors.hide)
+	mode_notice.name = "DiscoveryNotice"
+	mode_notice.dismiss_button.tooltip_text = "Dismiss"
+	mount(mode_notice, Mount.OVERLAY, mode_notice.dismiss)
+	mode_notice.visibility_changed.connect(queue_layout)
 	doors.visibility_changed.connect(place_door_actions)
 	doors.minimum_size_changed.connect(place_door_actions)
 	status_corner.stat.shown_changed.connect(func(on: bool) -> void:
@@ -1252,16 +1257,20 @@ func place_text_overlays(log_right: float, corner_left: float, bars_top: float, 
 			prompt_field.offset_top = want_top
 			prompt_field.offset_bottom = bottom_offset
 			prompt_field.reset_size()
-	if is_instance_valid(unread_banner) and unread_banner.visible:
+	var banner_top: float = maxf(below_line(top_bar_end), window_top())
+	for banner: Control in [unread_banner, mode_notice]:
+		if not is_instance_valid(banner) or not banner.visible:
+			continue
 		var right_cap: float = map_corner.position.x - MARGIN if minimap.visible and not map_large else right_edge(screen)
 		var max_w: float = maxf(right_cap - awareness_right - MARGIN, 240.0)
-		if unread_banner.has_method("fit_width"):
-			unread_banner.call("fit_width", max_w)
-		var ban_min: Vector2 = unread_banner.get_combined_minimum_size()
+		if banner.has_method("fit_width"):
+			banner.call("fit_width", max_w)
+		var ban_min: Vector2 = banner.get_combined_minimum_size()
 		var ban_w: float = minf(ban_min.x, max_w)
 		var ban_x: float = clampf(screen.x * 0.5 - ban_w * 0.5, awareness_right + MARGIN, maxf(awareness_right + MARGIN, right_cap - ban_w))
-		unread_banner.position = Vector2(roundf(ban_x), roundf(maxf(below_line(top_bar_end), window_top())))
-		unread_banner.size = Vector2(roundf(ban_w), roundf(ban_min.y))
+		banner.position = Vector2(roundf(ban_x), roundf(banner_top))
+		banner.size = Vector2(roundf(ban_w), roundf(ban_min.y))
+		banner_top += roundf(ban_min.y) + MARGIN
 
 func place_transcript(screen_rect: Rect2, left: float, right: float, top: float, bottom: float) -> void:
 	transcript_ground.position = screen_rect.position
