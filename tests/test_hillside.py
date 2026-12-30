@@ -290,6 +290,21 @@ class Land(unittest.TestCase):
         climb = (py > 0.6) & (py < 5.4)
         self.assertTrue(np.allclose(column[climb], (py[climb] - 0.5) * 2.0, atol=0.01))
 
+    def beside_the_tower(self, storey, under):
+        """The ground 3 units west of a room of `storey` on the slope, off its floor, down the length of its wall."""
+        tower = row(1.5, 2.5, storey=storey)
+        ground = side_frames.flat_ground({"tower": {"rect": fl.lattice_rect(tower), "floor": 0.0}}, 0, self.land, storey, under=under)
+        px = (ground.west - 0.5) + (np.arange(ground.wide * fl.PER) + 0.5) / fl.PER
+        py = (ground.north + 0.5) - (np.arange(ground.deep * fl.PER) + 0.5) / fl.PER
+        return ground.fine[(py > 2.5) & (py < 3.5), int(np.abs(px - (1.5 - 3.0 / CELL)).argmin())]
+
+    def test_a_wall_over_a_lower_room_stands_level_on_a_slope_a_storey_down(self):
+        x0, y0, x1, y1 = fl.lattice_rect(row(1.5, 2.5))
+        lower = [(x0, y0, x1, y1, -LEVEL_HEIGHT, -0.45)]
+        self.assertTrue(np.allclose(self.beside_the_tower(3, lower), 0.0))
+        self.assertTrue((self.beside_the_tower(3, []) < -LEVEL_HEIGHT).all())
+        np.testing.assert_array_equal(self.beside_the_tower(1, lower), self.beside_the_tower(1, []))
+
 
 class OtherTowns(unittest.TestCase):
     def test_a_town_without_a_hillside_keeps_every_byte(self):
