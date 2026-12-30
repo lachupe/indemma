@@ -325,6 +325,9 @@ static func vertical_leaf(family: String, name: String, direction: String, by: D
 			if lowered.contains("altar"):
 				by["leaf"] = "a way under an altar"
 				return "altar"
+	if WordLists.rx("ground_ways.PATH_NAMES").search(lowered) != null:
+		by["leaf"] = "a way up or down the door calls a path: the way itself, no lid over it"
+		return "none"
 	by["leaf"] = "the plank lid between rails over a way %s" % direction
 	return "hatch" if direction == "up" else "trapdoor"
 
@@ -488,7 +491,7 @@ static func described_openly(facts: Dictionary, by: Dictionary = {}) -> bool:
 
 static func found_of(facts: Dictionary, by: Dictionary, leaf: String = "") -> Dictionary:
 	var door: Dictionary = facts.get("door", {})
-	if not bool(door.get("secret", false)) or bool(facts.get("city_gate", false)):
+	if leaf == "none" or not bool(door.get("secret", false)) or bool(facts.get("city_gate", false)):
 		return {}
 	if leaf in BANK_LEAVES:
 		by["found_leaf"] = "D4: a %s leaf is of the bank's own rock: found, it stays itself (BANK_LEAVES)" % leaf

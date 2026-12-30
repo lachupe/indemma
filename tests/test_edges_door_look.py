@@ -31,6 +31,11 @@ class TheLidOfAWayUpOrDown(unittest.TestCase):
             for direction in ("up", "down"):
                 self.assertEqual(leaf(facts({"called": name, "secret": True}, vertical=direction)), "none", (name, direction))
 
+    def test_a_secret_way_with_no_lid_shows_no_leaf_once_found(self):
+        for direction in ("up", "down"):
+            look = door_look.of(facts({"called": "path", "secret": True}, vertical=direction))
+            self.assertEqual((look["found_leaf"], look["found_material"]), ("", ""), direction)
+
     def test_any_other_name_keeps_the_plank_lid(self):
         self.assertEqual(leaf(facts({"called": "hatch"}, vertical="up")), "hatch")
         self.assertEqual(leaf(facts({"called": ""}, vertical="down")), "trapdoor")
