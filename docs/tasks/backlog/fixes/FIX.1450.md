@@ -73,3 +73,7 @@ Held for hand-over until Shader's perf/18 branches, which rework terrain_body.gd
 - source: storage/topics/bugfixing-1224b/review-independent-174.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+30 Dec: dark band cured @ 0fbf84a95a; judged by Bugfixing on pictures of 17798 (boards) and 17795 (rushes): clean floor, no band. Review 175 under way. The baked pictures of these streets still show paving from far: next bake.
