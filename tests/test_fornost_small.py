@@ -207,7 +207,7 @@ class FornostSmallTests(unittest.TestCase):
         west_wall = east + float(f.drawn(verts)[:, 0].min())
         castle_side = stands_at(castle)[0] + castle["size"][0] / 2.0
         self.assertGreaterEqual(west_wall, castle_side)
-        self.assertLessEqual(west_wall - castle_side, 1.05)
+        self.assertLessEqual(west_wall - castle_side, small_ground.CELL / 2)
         town_bed = east - records["fornost_small"]["gem"]["size"][0] / 2.0 - socket_bed.BORDER
         self.assertGreaterEqual(town_bed, castle_side + socket_bed.BORDER)
         self.assertLess(abs(east + f.APPROACH[0][0] - 218 * small_ground.CELL), small_ground.CELL / 2)
