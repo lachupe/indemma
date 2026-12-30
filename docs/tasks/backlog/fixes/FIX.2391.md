@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- One owner for each door face (101771 east, 21270 west): way_object_rows_smoke passes.
+- No front is walked into at 99313 north: way_models_walk_smoke passes.
+- The Earthen Cottage's roof model stands over its rooms: smial_roofs_smoke passes.
 
 ## Validation
 
