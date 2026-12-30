@@ -1,21 +1,19 @@
 ---
 id: "FIX.1931"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 requests: ["FEAT.633"]
 verification: {"scenario": "far models of Beorn's farm within budget and true to width"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 implementers: ["01a2b318-4a37-79e0-95ef-ec1dca0e0de5", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/1931-beorn-far-1229"
-worktree: "mume3d-bf-1931"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1931", "branch": "fix/1931-beorn-far-1229", "started": "2026-12-29T21:58:31Z"}
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.1931 — Beorn farm far models exceed the triangle budget and lose furniture width
@@ -72,3 +70,9 @@ Independent static recheck passed at 2216b9b137. Integrated de32399151 for the n
 - remaining: Lands as fix/far-models-1227b with its stand-in rows
 - source: storage/topics/bugfixing-1224b/review-independent-53.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
