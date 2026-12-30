@@ -450,13 +450,18 @@ def wears_the_houses_wall(edge, f, held):
 
 def rest_edge(key, line, low, high, faces_left):
     """The closed edge `key` along `low` to `high` of line (axis, place), with the facts of each (room, side, its edge) of `faces_left` as its
-    faces a and b. An open room's face that is the front of the house it shares its edge with ends with that house (MAPEDIT.1641)."""
+    faces a and b. An open room's face that is the front of the house it shares its edge with ends with that house (MAPEDIT.1641);
+    its people stay (`culture_a`, `culture_b`), by which side_compose.low_town_walls() knows whose low wall stands there."""
     (k, place), rest = line, {"key": key, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)"}
     rest["stretch"] = [[low, place], [high, place]] if k == 1 else [[place, low], [place, high]]
     for to, (room, side, face) in zip("ab", faces_left, strict=False):
         f = "a" if face.get("a") == room and face.get("dir_a") == side else "b"
         rest.update({to: room, "dir_" + to: side})
-        names = ("closure", "outdoors") if wears_the_houses_wall(face, f, [room for room, _, _ in faces_left]) else ("kit", "closure", "outdoors")
+        names = ("kit", "closure", "outdoors")
+        if wears_the_houses_wall(face, f, [room for room, _, _ in faces_left]):
+            names = ("closure", "outdoors")
+            if (face.get("kit_" + f) or {}).get("culture"):
+                rest["culture_" + to] = face["kit_" + f]["culture"]
         for name in names:
             if face.get(name + "_" + f) is not None:
                 rest[name + "_" + to] = face[name + "_" + f]
