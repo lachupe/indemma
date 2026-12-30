@@ -53,3 +53,7 @@ Reviewed on main 39ef2040aa, plan and pictures. Nothing moved. 1. The tower's up
 ## Note 2026-12-30
 
 The user decided, 2026-12-30, asked to choose between A (put the whole tower in one line) and B (move no rooms, add stonework): "I'd prefer a relayout, but with aligned plan." So the rooms move, proposal A, and every level is checked to stand on the one below, the cellars under the towers included.
+
+## Note 2026-12-30
+
+Build table (middle, size). 5588 (320,-70) 1x1 to (319.5,-69) 2x1; 5587 (321,-70) to (321,-69); 5581 and 5584 1x2 to 1x1 in row -68; armoury 5638 and roof 5637 0.5x1 to 0.5x2 at (319.25,-67.5), over the guard room too; cellar 5599 to (320,-69) under 5588; 5598 to (321.5,-69) 2x1, reaching under 5586; 5591 to 5595, 5596, 5597, 5600 and 123172 to 123187 three cells north with them. Gatehouse, battlements, temple and crypt stay. Looks: no grass on 5633 and 5637, less rubble in 5635, 5631 and 5704.
