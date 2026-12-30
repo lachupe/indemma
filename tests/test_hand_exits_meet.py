@@ -99,6 +99,25 @@ class Rule(unittest.TestCase):
         self.assertEqual(meet.newly_separated(before, after, {"3"}, trio, MEMBERS), [("2", "3", "east")])
 
 
+class Members(unittest.TestCase):
+    def test_a_room_the_hand_adds_to_a_space_leaves_the_larger_one(self):
+        spaces = {"space:farm": {"rooms": ["mm:1", "mm:2", "mm:3"]}, "space:barn": {"rooms": ["mm:4"], "add": ["mm:2"]}}
+        members = meet.members_of(spaces)
+        self.assertEqual(members, {"mm:1": {"space:farm"}, "mm:2": {"space:barn"}, "mm:3": {"space:farm"}, "mm:4": {"space:barn"}})
+        moved = layer(r1=line((7, 14, 0), (10, 10, 0), frame="space:farm"))
+        self.assertEqual(meet.separated(PAIR, moved, members), [])
+
+    def test_a_room_the_hand_removes_from_a_space_is_not_its_room(self):
+        self.assertEqual(meet.members_of({SPACE: {"rooms": ["mm:1", "mm:2"], "remove": ["mm:2"]}}), {"mm:1": {SPACE}})
+
+    def test_the_smallest_space_that_claims_a_room_holds_it(self):
+        spaces = {"space:a-town": {"rooms": ["mm:1", "mm:2", "mm:3"]}, "space:house": {"rooms": ["mm:1", "mm:2"]}}
+        self.assertEqual(meet.members_of(spaces), {"mm:1": {"space:house"}, "mm:2": {"space:house"}, "mm:3": {"space:a-town"}})
+
+    def test_a_group_holds_no_room(self):
+        self.assertEqual(meet.members_of({SPACE: {"rooms": ["mm:1"], "display": "group"}}), {})
+
+
 class Seeded(unittest.TestCase):
     def newly(self, seed, after):
         with tempfile.TemporaryDirectory() as folder:

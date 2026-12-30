@@ -598,7 +598,7 @@ def seat_faces(row, ans):
     line = bool(ans.get("asks_gate")) and any(face_yard(face) for face in faces.values())
     own = ans.get("own_door") or {}
     for f, face in faces.items():
-        if f in own and face.get("frame") != drawer[len("model:"):] and not face.get("leafless") and not face.get("falls"):
+        if f in own and face.get("frame") != drawer[len("model:"):] and not face.get("leafless") and not face.get("falls") and not face.get("unseen"):
             if line:
                 face["seat"] = SEAT_LINE
                 line_gate(row, f)
@@ -636,7 +636,7 @@ def set_walls(doc, answers):
             if not wall_ok(wall) or depth < 0.0:
                 raise ValueError("%s face %s: wall %r depth %r is not face.wall's shape" % (key, f, wall, depth))
             cover = got.get("cover")
-            shut = face.get("covered", cover) or (isinstance(cover, dict) and cover.get("of") == "ring" and conceals)
+            shut = not face.get("unseen") and (face.get("covered", cover) or (isinstance(cover, dict) and cover.get("of") == "ring" and conceals))
             if not cover_ok(cover, wall) or bool(cover) != bool(shut):
                 raise ValueError("%s face %s: cover %r is not face.cover's shape" % (key, f, cover))
             face["wall"] = wall

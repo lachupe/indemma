@@ -23,6 +23,9 @@ static func build_ground(view: MapRoomView, well: Node3D, direction: String, anc
 		roots.material_override = WayMaterial.plain(view.kit_tint, WayMaterial.TIMBER)
 		DrawReach.none(roots)
 		frame.add_child(roots)
+	elif TypedRead.text(planned, "piece") == HillLaneBuilder.PIECE:
+		if TypedRead.flag(anchor, "drawn_here"):
+			HillLaneBuilder.build(view, RoomGroundFrame.land_frame(view, well), planned)
 	elif bool(anchor.get("drawn_here", false)):
 		var points: PackedVector3Array = WayShape.local_profile(catalogue.layout, view.id, planned)
 		var from: float = float(anchor.get("landing_from", 0.0))
