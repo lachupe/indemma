@@ -75,7 +75,7 @@ static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var shown: String = str(record.get("display", "portal"))
 	if shown == "miniature":
 		if shelled(record, shown):
-			var shell_path: String = str(record["model"])
+			var shell_path: String = str(record.get("model", ""))
 			if not HouseKitCrown.is_shell(shell_path) and shell_path.begins_with("res://") and ResourceLoader.exists(shell_path):
 				files.append(shell_path)
 		return files
@@ -830,8 +830,17 @@ var shell: PortalIcon = null
 const UNDER_SHELL: String = "UnderShell"
 
 static func shelled(space_record: Dictionary, shown_as: String) -> bool:
+	if stood_by_kit(space_record, shown_as):
+		return true
 	var path: String = str(space_record.get("model", ""))
 	return shown_as == "miniature" and not path.is_empty() and path != EntranceModels.BUILT
+
+static func stood_by_kit(space_record: Dictionary, shown_as: String) -> bool:
+	if shown_as != "miniature" or not PortalIcon.named_model(space_record).is_empty():
+		return false
+	var covered: Array = TypedRead.arr(HouseKitCrown.portal_plan(str(space_record.get("id", ""))), "rooms")
+	var members: Array = space_record.get("members", [])
+	return not members.is_empty() and members.all(func(id: String) -> bool: return covered.has(id))
 
 func want_drawn() -> void:
 	var houses := BuildingIndex.standing(catalogue)
@@ -859,6 +868,14 @@ func build_shell() -> void:
 	made.space = space
 	add_child(made)
 	made.transform = layout.frame_transform(space).affine_inverse() * RectIndex.footprint_transform(layout, space)
+	if stood_by_kit(record, display):
+		made.kind = str(record.get("icon", record.get("family", "house")))
+		if HouseKitCrown.build_portal(made, str(space)):
+			stand_shell(made)
+		else:
+			remove_child(made)
+			made.free()
+		return
 	if HouseKitCrown.is_shell(path):
 		if made.place_shell(path, window.shell_draft(space) if window != null else null, "Shell"):
 			stand_shell(made)
