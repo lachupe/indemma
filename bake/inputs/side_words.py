@@ -4,7 +4,7 @@ import re
 
 from bake.shared import words
 
-DIRECTION_WORDS = {"north": ("north", "northern"), "south": ("south", "southern"), "east": ("east", "eastern"), "west": ("west", "western")}
+DIRECTION_WORDS = {side: (side, side + "ern", side + "ward", side + "wards") for side in ("north", "south", "east", "west")}
 ALL_SIDES = re.compile(r"\b(?:on (?:either|both|all|every) sides?|(?:either|both|all|every) sides? of|all (?:a)?round|on all hands)\b")
 
 
@@ -20,6 +20,10 @@ def side_sentences(text, side, whole=None, without=None):
     if without is not None:
         out = [" ".join(c for c in words.clauses_of(piece) if not without.search(c)) if without.search(piece) else piece for piece in out]
     return " ".join(piece for piece in out if piece)
+
+
+def near_sentences(text, side):
+    return side_sentences(text, side, without=words.ELSEWHERE)
 
 
 def without_clauses(text, without):

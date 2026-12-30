@@ -35,7 +35,7 @@ from bake.surface import desolation
 from bake.land import landform_field
 from bake.coarse_plan.ridge_raise import RAISE
 from bake.coarse_plan.plan_world import DROP_CLOSES, SIDES, WET_TERRAINS, WORDS, apart, both_say_hedge, chains_of, load_world, plate_half, read_edges, segments
-from bake.inputs.side_words import side_sentences
+from bake.inputs.side_words import near_sentences, side_sentences
 from bake.shared import call_cache
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
@@ -254,9 +254,10 @@ def read_behind(world, chain):
     terr = Counter(rooms[r].get("terrain", "") for r in fronts_a(chain))
     total = max(1, sum(terr.values()))
     words = " ".join(side_words(world, s) for s in chain)
+    near = " ".join(near_sentences(rooms[s["a"]].get("text"), s["side"]) for s in chain)
     relief = relief_behind(world, chain)
     return {"edges": n, "free": free, "mapped": mapped, "drop": drop, "depth": sorted(depth), "near_way": near_way, "wet": wet, "road": road,
-            "gap_min": min(gaps) if gaps else None, "terrain": dict(terr), "total": total, "words": words, "relief": relief,
+            "gap_min": min(gaps) if gaps else None, "terrain": dict(terr), "total": total, "words": words, "near": near, "relief": relief,
             "free_share": free / n, "reach": reach_of(depth, near_way, n)}
 
 
@@ -367,7 +368,7 @@ def chooser(world, chain, behind, shape):
     if share(("CITY",)) >= TOWN_SHARE:
         return "town_wall", "city rooms along the chain"
     fronts, states = fronts_a(chain), world.get("desolation")
-    if WORDS["wall"].search(words) and any(desolation.ruined(states, r) for r in fronts) \
+    if WORDS["wall"].search(behind["near"]) and any(desolation.ruined(states, r) for r in fronts) \
             and sum(desolation.desolated(states, r) for r in fronts) * 2 >= len(fronts):
         return "ruin", "the desolation record calls the fronts' rooms overgrown or worse, one of them ruined (FEAT.318), and the words name a wall"
     free = behind["free_share"] >= 0.5
