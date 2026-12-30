@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Findings
+
+From the independent review of FEAT.918 at 210c01f3f9, read from the code, not reproduced. 1: refresh a War tab that has a page, click another tab before the reply: the reply pulls the window back (global_reader_window.gd:322, text_dialogs.gd:215-235). 2: click a second empty tab before the first reply: refused with a flash, never asked again by itself (global_reader_window.gd:328, text_dialogs.gd:829). 3: the mark for a tab the player left can outlive its request, so one later typed view of that topic is stored but not shown. Also: a short error reply is kept as the tab's page; one empty army, a longer dark list, paged and coloured replies have no test.
