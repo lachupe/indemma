@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-30
+
+GroundItemsView.loot_at() gives a marker without a row, so CommandRunner has no item and stops. A right click on the thing's own picture works. Decide: open the list as a left click does, or stay silent. Source: analyse-aiming.md, section 3.
