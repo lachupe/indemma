@@ -138,3 +138,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-30
 
 Goes into the bake after Bake 2 (package wide1230 was frozen before this report).
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "Tickets and send to corresponding sessions". Goes to the session Mapedit tickets. Fix written by Hardening, not reviewed, needs a bake: commit 839db404e6 on origin/mapedit/reports-map-1230 (every up or down way named path is cut as a path up the face; two pairs change, 108250/108251 and 2004/2005). Tests and views: storage/tmp/hardening/swarm/map-1230-report.md. Before the bake: one independent review.
