@@ -4,11 +4,8 @@
 # drawn. tools/asset_census.py check fails on a used file missing here.
 meshy-dwarven/Blue_Mountains_Hold.glb
 meshy-dwarven/Blue_Mountains_Hold_Image_0.jpg
-meshy-dwarven/Dwarven_Guard_Tower.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-meshy-dwarven/Dwarven_Guard_Tower_low_color.png  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-meshy-dwarven/Dwarven_Guard_Tower_low_normal.png  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-meshy-elven/Caras_Galadhon.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-meshy-elven/Caras_Galadhon_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-elven/Caras_Galadhon.glb  # reserved: tests/entrance_models_smoke.gd loads it (ADR 0457 rule 4); nothing draws it
+meshy-elven/Caras_Galadhon_Image_0.jpg  # reserved: tests/entrance_models_smoke.gd loads it (ADR 0457 rule 4); nothing draws it
 meshy-elven/Elven_Cottage.glb
 meshy-elven/Elven_Cottage_Image_0.png
 meshy-elven/Elven_House.glb
@@ -25,12 +22,12 @@ meshy-elven/Valinor_Swan_Haven.glb
 meshy-elven/Valinor_Swan_Haven_Image_0.jpg
 meshy-mannish/Bree_East_Gate_Tower.glb
 meshy-mannish/Bree_East_Gate_Tower_Image_0.jpg
-meshy-mannish/Bree_Village.glb
-meshy-mannish/Bree_Village_Image_0.jpg
+meshy-mannish/Bree_Village.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+meshy-mannish/Bree_Village_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy-mannish/Cozy_Cottage.glb
 meshy-mannish/Cozy_Cottage_Image_0.jpg
-meshy-mannish/Gabled_Timber_House.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-meshy-mannish/Gabled_Timber_House_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mannish/Gabled_Timber_House.glb
+meshy-mannish/Gabled_Timber_House_Image_0.jpg
 meshy-mannish/Medieval_Cottage.glb
 meshy-mannish/Medieval_Cottage_Image_0.jpg
 meshy-mannish/Moss_Cottage.glb
@@ -39,8 +36,6 @@ meshy-mannish/Overgrown_Watchtower.glb
 meshy-mannish/Overgrown_Watchtower_Image_0.jpg
 meshy-mannish/Prancing_Pony_Inn.glb
 meshy-mannish/Prancing_Pony_Inn_Image_0.jpg
-meshy-mannish/Residential_House.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-meshy-mannish/Residential_House_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-mannish/Stone_Watchtower.glb
 meshy-mannish/Stone_Watchtower_Image_0.jpg
 meshy-mannish/Stonewatch_Tower.glb
