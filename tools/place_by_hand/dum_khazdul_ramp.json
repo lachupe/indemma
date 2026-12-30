@@ -81,8 +81,8 @@
 				"storey": -1,
 				"area": [
 					21.0,
-					-44.5,
-					23.5,
+					-45.5,
+					32.5,
 					-42.5
 				],
 				"lines": [
@@ -124,12 +124,91 @@
 								0.0
 							]
 						]
+					},
+					{
+						"x": 31.5,
+						"points": [
+							[
+								-45.5,
+								4.6
+							],
+							[
+								-44.5,
+								4.6
+							]
+						]
+					},
+					{
+						"x": 31.625,
+						"points": [
+							[
+								-45.5,
+								4.6
+							],
+							[
+								-44.5,
+								4.6
+							]
+						]
+					},
+					{
+						"x": 31.975,
+						"points": [
+							[
+								-45.5,
+								6.8207
+							],
+							[
+								-44.5,
+								6.8207
+							]
+						]
+					},
+					{
+						"x": 32.075,
+						"points": [
+							[
+								-45.5,
+								6.8207
+							],
+							[
+								-44.5,
+								6.8207
+							]
+						]
+					},
+					{
+						"x": 32.45,
+						"points": [
+							[
+								-45.5,
+								9.2
+							],
+							[
+								-44.5,
+								9.2
+							]
+						]
+					},
+					{
+						"x": 32.5,
+						"points": [
+							[
+								-45.5,
+								9.2
+							],
+							[
+								-44.5,
+								9.2
+							]
+						]
 					}
 				],
 				"rooms": [
-					"map:97313"
+					"map:97313",
+					"map:86"
 				],
-				"evidence": "FEAT.844, the user, 2026-12-28, “some kind of ramp going down slowly to a lower level”. The homes street floor drops 4.6 m west over 30 m to the grand hall. Its eastern 10 m stay level at the doors to 50 and 51. Undo: drop this hillside with the six moves."
+				"evidence": "FEAT.844, the user, 2026-12-28, “some kind of ramp going down slowly to a lower level”. The homes street floor drops 4.6 m west over 30 m to the grand hall. Its eastern 10 m stay level at the doors to 50 and 51. Undo: drop this hillside with the six moves. MAPEDIT.1812, the user, 2026-12-30, “Keep it in the mountain, in the instance and add the stairs etc.”: Marble Staircase (86) falls 4.6 m west from the front arch in two flights of 14 and 15 treads with a landing between, down to 85. Undo: drop the six lines from x 31.5 and 86."
 			},
 			"evidence": "FEAT.844, 2026-12-28. Grade the westbound homes street to the lower apartment hall. Undo: drop hillside with the six moves."
 		}

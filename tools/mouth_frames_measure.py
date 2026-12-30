@@ -43,6 +43,8 @@ MODELS = {
     "urgent_dwarven_tunnel_portal": ("res://assets/props/meshy-urgent/Dwarven_Tunnel_Portal.glb", 2),
     # the carved dwarven doorway in its rock block: the knotwork lintel and pilasters are turn 2, the plain back 0
     "opening_rockface_doorway_dwarven": ("res://assets/props/meshy-openings/Rockface_Doorway_Dwarven.glb", 2),
+    # the dwarven house's wide hewn gate, open right through, the same both ways: a great archway in a hill's face (MAPEDIT.1812)
+    "dwarven_great_arch": ("res://assets/house_parts/dwarven/gate-wide.glb", 0),
 }
 
 

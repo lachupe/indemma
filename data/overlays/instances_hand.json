@@ -3,16 +3,16 @@
  "what": "The hand's sites per space (FEAT.224 package 5): what a place is and how its ways in look, over the rule pass (bake/sites.py reads it through bake/hand_layers.py; the bake writes sites.json). A row names the space; `sites` splits it into several places (each with its own entrances, by room outside and side; `inner`: a way between two rooms of the space); without `sites` the row's fields go over the rule's one site. `rest`: what the ways no hand site names get, the rule's site (rule, the default) or none. Every row has a `why` in plain words and a `source`.",
  "spaces": {
   "space:the-dwarven-halls-of-the-blue-mountains": {
-   "why": "The gate of the dwarves' halls under Ered Luin at the head of the Worn Trail is carved into the mountain: the rock rises across Marble Staircase's west side and the gate is cut into that face, one face with the mountain behind it, never a gate standing on the grass before a ridge.",
-   "source": "the user, MAPEDIT.162 (2026-10-28) and MAPEDIT.330 (2026-11-04; 2026-11-12 from End of the Worn Trail 87: \"the mountains must come closer, so that the gate is part of the ridge to the west, carved into one continuous face with no dark slot\")",
-   "by": "fix/blue-mountains worker", "date": "2026-11-12", "rest": "rule",
+   "why": "The gate of the dwarves' halls under Ered Luin at the head of the Worn Trail is carved into the mountain: the rock rises across End of the Worn Trail's west side and the way in is cut into that face, one face with the mountain behind it, never a gate standing on the grass before a ridge.",
+   "source": "the user, MAPEDIT.162 (2026-10-28) and MAPEDIT.330 (2026-11-04; 2026-11-12 from End of the Worn Trail 87: \"the mountains must come closer, so that the gate is part of the ridge to the west, carved into one continuous face with no dark slot\"); MAPEDIT.1812 (2026-12-30: \"remove the doorleaf outside, make the entrance have an opening, sort of like archway\")",
+   "by": "fix/blue-mountains worker", "date": "2026-12-30", "rest": "rule",
    "sites": [
     {"name": "The Dwarven Halls of the Blue Mountains", "type": "underground_hall", "culture": "dwarven", "recipe": "rock_mouth",
-     "why": "The halls' front gate from Marble Staircase; their other ways keep the rule's site.",
-     "source": "the user, MAPEDIT.162/330",
+     "why": "The halls' front way from End of the Worn Trail, an open arch in the hill over Marble Staircase; their other ways keep the rule's site.",
+     "source": "the user, MAPEDIT.162/330/1812",
      "entrances": [
-      {"room": 86, "side": "w", "kind": "gate", "set_into": "cliff", "door": "leaf", "leaf": "iron", "frame": "stone", "size": "gate", "mouth": "rock_face",
-       "why": "a marble stair down into the mountain and two huge iron doors (the gri-3b reading, conf 0.7): the dwarven gate cut into a rock face the bake raises across 86's west side"}
+      {"room": 87, "side": "w", "kind": "archway", "set_into": "cliff", "door": "none", "frame": "stone", "size": "gate", "mouth": "rock_face",
+       "why": "the crack in the hill with the marble stair leading down (End of the Worn Trail 87): an open hewn arch with no door leaf, in a rock face the bake raises across 87's west side; the halls' iron doors stand inside, west of An Inlaid Stone Walkway"}
      ]}
    ]
   },

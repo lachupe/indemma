@@ -45,6 +45,7 @@ INTO_BACK = 0.3
 WORKED_KIND = "worked"
 DWARVEN_KIND = "dwarven"
 DWARF_WORDS = re.compile(r"\b(dwar(f|fs|ves|ven|vish)|khazad\w*|mines?|mining|mineshaft)\b")
+GREAT_ARCH_KIND = "great_arch"
 CARVED_WORDS = re.compile(r"\b(carv(ed|ing|ings)|hewn|chisell?ed)\b")
 DWARF_TYPES = ("mine", "underground_hall")
 DEN = {"type": ("lair", "nest"), "kind": ("lair_mouth", "burrow", "nest_hole")}
@@ -71,10 +72,12 @@ def style(look):
     dwarven way: the way's own words dwarven or mine, or a mine or an underground hall (its type) whose culture is dwarven; a place's
     dwarven culture alone is none (the coordinator, 2026-11-16, MAPEDIT.887: "this massive dwarven entrance into the cave does not really
     fit in shire": only the way's own dwarven words make a dwarven gate there), nor are carved, hewn or stair words; never a natural den's
-    (DEN); "" for the rest (the mouth's kind decides)."""
+    (DEN); "" for the rest (the mouth's kind decides). A dwarven place's doorless archway into a cliff is GREAT_ARCH_KIND (MAPEDIT.1812)."""
     look = look or {}
     words = str(look.get("words", "")).lower().replace("_", " ")
     culture, typ = look.get("culture", ""), look.get("type", "")
+    if culture == "dwarven" and (look.get("kind"), look.get("set_into"), look.get("door")) == ("archway", "cliff", "none"):
+        return GREAT_ARCH_KIND
     if culture in HALL_CULTURES and (CARVED_WORDS.search(words) or (typ in HALL_TYPES and look.get("frame") in ("stone", "rock")
                                                                      and look.get("door") not in ("", "none"))):
         return WORKED_KIND
@@ -99,7 +102,8 @@ def fit(row, face, crawl=False, over=OVER_FACE, least=None, fill=None):
     it; a worked doorway WORKED_WIDEST and WORKED_SPAN_LEAST), its height within OPEN_HEIGHT (its least `least` where given; stretched
     against the width at most STRETCH), the whole model no more than `over` over the face, a deep model squeezed to DEEPEST, a shallow
     one drawn out to FILL_DEPTH (the pocket's depth); `fill` (fill_of(): the laid pocket's back row) where measured, whatever STRETCH:
-    every model reaches into the rock behind its pocket, its back never before the land's ramp up to it."""
+    every model reaches into the rock behind its pocket, its back never before the land's ramp up to it. A row with a `scale` of its own
+    (a gate built at a size, no cave mouth fitted to a pocket) is that or nothing: None where it would stand over `over` above the face."""
     o, b = row["opening"], row["bounds"]
     span = float(o["x"][1]) - float(o["x"][0])
     high = float(o["top"]) - float(o["sill"])
@@ -108,6 +112,8 @@ def fit(row, face, crawl=False, over=OVER_FACE, least=None, fill=None):
     deep = float(b["z"][1]) - float(b["z"][0])
     if span <= 0.0 or high <= 0.0:
         return None
+    if "scale" in row:
+        return list(row["scale"]) if tall * float(row["scale"][1]) <= face + over else None
     target = CRAWL_WIDTH if crawl else POCKET_WIDTH
     door = bool({WORKED_KIND, DWARVEN_KIND} & set(row.get("kinds", ())))
     widest, span_least = (WORKED_WIDEST, WORKED_SPAN_LEAST) if door else (WIDEST, SPAN_LEAST)

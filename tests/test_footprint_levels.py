@@ -70,6 +70,10 @@ class FootprintLevels(unittest.TestCase):
         w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 20.0)
         self.assertEqual(w.level({"footprint": FOOT, "front_at": (1.2, 0.4)})[:2], (20.0, "open nearest the front Portal"))
 
+    def test_a_stated_front_rise_puts_the_place_that_far_under_the_outside_floor(self):
+        w = World().room("1", 0, 0, 10.0)
+        self.assertEqual(w.level({"footprint": FOOT, "front": "1", "rise": 4.6})[:2], (5.4, "front open"))
+
     def test_shut_all_round_the_far_end_of_the_front_rooms_face_up_or_down(self):
         w = World().room("1", 0, 0, 10.0, sides="CFFF", end=7.0).room("2", 1, 0, 12.0, sides="CFFF", end=2.0)
         self.assertEqual(w.level({"footprint": FOOT, "front": "1"})[:2], (17.0, "face of the front room"))

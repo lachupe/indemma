@@ -200,6 +200,7 @@ const SPACE_FIELDS: Dictionary = {
 	"town_gate": "town_gate",
 	"earthworks": "earthworks",
 	"hillside": "hillside",
+	"front_rise": "front_rise",
 	"ring_course": "ring_course",
 	"wood_round": "wood_round",
 	"frame": "frame", "parent": "space_parent",
@@ -476,6 +477,8 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 			return value is Array and (value as Array).size() == 2 and finite_number(value[0]) and finite_number(value[1])
 		"earthworks":
 			return valid_earthworks(value)
+		"front_rise":
+			return finite_number(value) and float(value) > 0.0 and float(value) <= 10.0 * Grid.LEVEL_HEIGHT
 		"hillside":
 			return valid_hillside(value)
 		"ring_course":

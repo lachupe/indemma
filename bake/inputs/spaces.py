@@ -8,7 +8,7 @@ import math
 import os
 import sys
 
-from bake.shared import dry_ground, found_layer
+from bake.shared import dry_ground, found_layer, hand_layer_files
 from bake.shared.common import PROJECT, log
 from bake.inputs.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
 
@@ -94,14 +94,34 @@ def client_spaces(map_path, given, rooms, found_path=FOUND_PATH, allow_stale=Fal
         bake, said = found_bake(map_path, found_path, allow_stale)
         source["from"] = "found"
         source["found"] = said
-        return spaces_of(bake, rooms, source)
+        return with_rises(spaces_of(bake, rooms, source), source)
     source["from"] = "file"
     try:
         with open(given) as handle:
             answer = json.load(handle)
     except (OSError, ValueError):
         return None, {}, {}
-    return spaces_of(answer, rooms, source)
+    return with_rises(spaces_of(answer, rooms, source), source)
+
+
+def front_rises(overlays_dir=hand_layer_files.OVERLAYS):
+    """{space id: metres} of every `front_rise` the hand's layout states: how far the way in climbs from a place's floor to the floor
+    outside its front."""
+    try:
+        with open(os.path.join(overlays_dir, hand_layer_files.LAYERS["layout"][0]), encoding="utf-8") as handle:
+            spaces = json.load(handle).get("spaces") or {}
+    except FileNotFoundError:
+        return {}
+    return {str(space): float(entry["front_rise"]) for space, entry in spaces.items() if isinstance(entry, dict) and entry.get("front_rise")}
+
+
+def with_rises(made, source, overlays_dir=hand_layer_files.OVERLAYS):
+    """`made` (spaces_of()) as given, each of source["space_levels"] with its stated `front_rise` as `rise`."""
+    levels = source.get("space_levels") or {}
+    for space, rise in front_rises(overlays_dir).items():
+        if space in levels:
+            levels[space]["rise"] = rise
+    return made
 
 
 def ground_of(entry, rooms):

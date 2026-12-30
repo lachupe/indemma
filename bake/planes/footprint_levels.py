@@ -30,6 +30,7 @@ rule, is neither C nor L, and whose floor is within LAND_STEP of its level, neve
 "level") and never a room off its ground (the answer's `levels` `rooms` lift past LIFT_OFF_LAND: miniature_levels.on_ground(), the bake's
 mirror of the owner MapLayout.on_its_ground(), facts row room.on_ground). A miniature's footprint meets none. The game's
 GroundEdges.room_meets_foot() reads that list and nothing else.
+A space whose hand entry states `front_rise` (the stair from its front down into it) lies that far under the level the rules give.
 """
 from __future__ import annotations
 
@@ -83,7 +84,7 @@ def nearest(rooms_at, blocks, spot):
 
 
 def level_of(space, rooms, blocks, at, face_end, land_at, fixed=None):
-    """(the level of a space of the answer's `levels` `spaces` {"by", "front", "display", "footprint", "front_at"} that is no miniature, or
+    """(the level of a space of the answer's `levels` `spaces` {"by", "front", "display", "footprint", "front_at", "rise"} that is no miniature, or
     None, the rule that gave it). `face_end(room, side)`: closed_sides.face_ends() of one side; `land_at(east, north)`: the final land;
     `fixed`: heights.json `fixed`."""
     front = space.get("front") or ""
@@ -147,7 +148,7 @@ def levels(spec, rooms, blocks, box, storeys, miniatures, face_end, land_at, fix
             if spec[sid].get("footprint") or spec[sid].get("by") == "room":
                 unlevelled[sid] = how
             continue
-        out[sid] = {"level": level}
+        out[sid] = {"level": round(level - float(spec[sid].get("rise", 0.0)), 4)}
         by[sid] = how
     return out, by, unlevelled
 

@@ -2732,9 +2732,15 @@
 			"note": "FEAT.844 (Blue Mountains study, 2026-12-23): The huge armour forge needs room for smoke above the furnaces."
 		},
 		"mume:1817127": {
-			"sky": "open",
+			"sky": "underground",
+			"ceiling_rise": 8.0,
 			"curated": true,
-			"note": "sky open by hand, 2026-11-30 (FEAT.285; the user, of the Blue Mountains halls: \"Some house roofs when looking from above look silly in underground BM\"; the Coordinator agreed, the lid and sky only, its portal and gate untouched): An Inlaid Stone Walkway (85) is the paved track outside the halls' gate (\"the loose gravel and rocks give way to tight fitting stones ... The walkway ends in front of a smooth wall\"), under the open sky, not a building: it read roofed and drew a lid. Undo: drop this entry."
+			"note": "MAPEDIT.1812, 2026-12-30 (the user, of 85's gate and stair: \"Keep it in the mountain, in the instance and add the stairs etc.\"): An Inlaid Stone Walkway (85) is the foot of the halls' entrance stair inside the mountain, closed overhead and high. Replaces the open sky of FEAT.285. Undo: \"sky\": \"open\" and no ceiling_rise."
+		},
+		"mume:9349375": {
+			"sky": "underground",
+			"curated": true,
+			"note": "MAPEDIT.1812, 2026-12-30 (the user: \"Keep it in the mountain, in the instance and add the stairs etc.\"): Marble Staircase (86) is inside the halls, under a closed vault. Undo: drop this entry."
 		},
 		"mume:10958360": {
 			"hand": [

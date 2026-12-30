@@ -119,6 +119,7 @@ SPACE_VALUES = {
     "model_shift": ([1.0, 2.0], [1.0]),
     "space_footing": ("cut", "dug"),
     "model_rim": (0.0, 1.5),
+    "front_rise": (4.6, 0.0),
     "space_flag": (False, "yes"),
     "one_roof": ([["mume:1", "mume:2"]], [["mume:1"]]),
     "town_gate": ("great", "small"),

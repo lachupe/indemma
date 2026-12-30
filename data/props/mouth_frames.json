@@ -357,6 +357,47 @@
 				"dwarven"
 			],
 			"face_least": 0
+		},
+		{
+			"id": "dwarven_great_arch",
+			"path": "res://assets/house_parts/dwarven/gate-wide.glb",
+			"turn": 0,
+			"bounds": {
+				"x": [
+					-2.2,
+					2.2
+				],
+				"y": [
+					0.0,
+					4.15
+				],
+				"z": [
+					-0.7,
+					0.7
+				]
+			},
+			"opening": {
+				"x": [
+					-1.4,
+					1.4
+				],
+				"clear": 2.8,
+				"centre": -0.0,
+				"sill": 0.0,
+				"top": 3.45,
+				"depth": 1.4,
+				"through": true
+			},
+			"kinds": [
+				"great_arch"
+			],
+			"scale": [
+				1.8,
+				1.8,
+				1.8
+			],
+			"hollow": true,
+			"own": true
 		}
 	]
 }

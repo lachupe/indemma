@@ -77,6 +77,16 @@ class MouthFrames(unittest.TestCase):
         self.assertEqual(mf.style({"culture": "natural", "type": "cave", "words": "a dark hole under the rocks"}), "")
         self.assertEqual(mf.style({}), "")
 
+    def test_a_dwarven_doorless_archway_in_a_cliff_takes_the_great_arch_at_its_own_size(self):
+        look = {"culture": "dwarven", "type": "underground_hall", "kind": "archway", "set_into": "cliff", "door": "none"}
+        self.assertEqual(mf.style(look), mf.GREAT_ARCH_KIND)
+        for other in ({"door": "leaf"}, {"set_into": "hillside"}, {"culture": "mannish"}):
+            self.assertNotEqual(mf.style(dict(look, **other)), mf.GREAT_ARCH_KIND, other)
+        rows = mf.table()
+        got = mf.pick(rows, "rock_face", "1", 12.0, styled=mf.style(look))
+        self.assertEqual(got, {"model": "dwarven_great_arch", "scale": [1.8, 1.8, 1.8]})
+        self.assertNotEqual(mf.pick(rows, "rock_face", "1", 6.0, styled=mf.style(look))["model"], got["model"], "never proud of its face")
+
     def test_the_table_measures_every_row(self):
         for r in mf.table():
             o = r["opening"]

@@ -95,6 +95,14 @@ class BakeAnswerContract(unittest.TestCase):
             shape = SCHEMA[kind]
             self.assertEqual(set(record), set(shape["keys"]) | set(shape.get("optional", [])), kind)
 
+    def test_a_hands_front_rise_reaches_the_level_of_its_space_alone(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, spaces.hand_layer_files.LAYERS["layout"][0]), "w", encoding="utf-8") as handle:
+                spaces.json.dump({"spaces": {"s": {"front_rise": 4.6}, "other": {"front_rise": 2.0}}}, handle)
+            source = {"space_levels": {"s": {}, "t": {}}}
+            spaces.with_rises(None, source, folder)
+        self.assertEqual(source["space_levels"], {"s": {"rise": 4.6}, "t": {}})
+
     def test_spaces_reads_only_schema_keys(self):
         asked = {}
         answer = fixture(asked)
