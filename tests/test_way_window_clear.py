@@ -14,6 +14,7 @@ from tools import house_drawers  # noqa: E402
 
 SPACE = "space:made-up"
 LAYOUT = os.path.join(ROOT, "data", "world", "layout.var")
+OVERLAYS = os.path.join(ROOT, "data", "overlays")
 UNITS = os.path.join(ROOT, "tests", "fixtures", "parity", "house_units.json")
 NORMALS = {"west": (-1.0, 0.0), "north": (0.0, 1.0), "east": (1.0, 0.0), "south": (0.0, -1.0)}
 SIDES = ("west", "north", "east", "south")
@@ -75,6 +76,9 @@ class TheHouseStandingBeforeAWay(unittest.TestCase):
         entry = placed(layout).props["way_fronts"]["1"][SIDES.index("north")]
         for found_value, expected in ((entry["at"].x, 0.0), (entry["at"].y, 0.4), (entry["size"].x, 0.25), (entry["size"].y, 0.2)):
             self.assertAlmostEqual(found_value, expected * grid.CELL_UNITS, places=5)
+
+    def test_a_house_on_half_the_far_edge_leaves_the_way_to_the_shared_side(self):
+        self.assertEqual(placed(made_up((0.875, 1.125), (1.75, 1.25))).props.get("way_fronts", {}), {})
 
     def test_a_small_room_wholly_inside_a_house_has_no_front(self):
         layout = made_up((0.0, 0.05))
@@ -153,6 +157,55 @@ def drawn_house(spaces, front_ways, record):
 
 def side_keyed(table):
     return {(str(room), int(side)) for room, sides in table.items() for side in sides}
+
+
+def overlay(name):
+    with open(os.path.join(OVERLAYS, name), encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def hand_rect(row):
+    at, size = (row.get("local") or row["position"])["at"], row.get("size", {}).get("cells", (1.0, 1.0))
+    return at[0] - size[0] * 0.5, at[1] - size[1] * 0.5, at[0] + size[0] * 0.5, at[1] + size[1] * 0.5
+
+
+def full_size_plots(hand, found):
+    for space, record in sorted(hand["spaces"].items()):
+        front = str(record.get("front", ""))
+        plot = record.get("portals", {}).get(front, {})
+        if record.get("display") == "miniature" and record.get("scale") == 1.0 and "at" in plot and "size" in plot:
+            held = [row for row in hand["rooms"].values() if row.get("local", {}).get("space") == space]
+            members = set(found["spaces"].get(space, {}).get("rooms", ()))
+            yield space, front, plot, held, members
+
+
+class ThePlotAHandStatesForAHouse(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.hand, cls.found = overlay("layout_hand.json"), overlay("found.json")
+
+    def test_a_house_at_full_size_stands_on_the_plot_its_rooms_fill(self):
+        for space, _front, plot, held, members in full_size_plots(self.hand, self.found):
+            if not members or len(held) != len(members):
+                continue
+            with self.subTest(space):
+                rects = [hand_rect(row) for row in held]
+                filled = (max(r[2] for r in rects) - min(r[0] for r in rects), max(r[3] for r in rects) - min(r[1] for r in rects))
+                for stated, own in zip(plot["size"], filled, strict=True):
+                    self.assertAlmostEqual(stated, own, places=4)
+
+    def test_a_house_at_full_size_begins_where_the_room_before_it_ends(self):
+        for space, front, plot, _held, _members in full_size_plots(self.hand, self.found):
+            room, direction = front.rsplit(" ", 1)
+            before = self.hand["rooms"].get(room, {})
+            if direction not in NORMALS or not (before.get("local") or before.get("position")):
+                continue
+            with self.subTest(space):
+                normal, rect = NORMALS[direction], hand_rect(before)
+                axis = 0 if normal[0] else 1
+                edge = max(rect[axis] * normal[axis], rect[axis + 2] * normal[axis])
+                near = plot["at"][axis] * normal[axis] - plot["size"][axis] * 0.5
+                self.assertGreaterEqual(near, edge - EPSILON)
 
 
 class EveryWayIntoAHouseOnTheMap(unittest.TestCase):

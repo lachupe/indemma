@@ -76,8 +76,8 @@
 			"room": "map:11558",
 			"frame": "space:the-entrance",
 			"at": [
-				209.875,
-				-191.1875,
+				210.0,
+				-191.4375,
 				1.0
 			],
 			"size": [
@@ -90,8 +90,8 @@
 			"room": "map:11559",
 			"frame": "space:the-entrance",
 			"at": [
-				209.875,
-				-190.5625,
+				210.0,
+				-190.8125,
 				1.0
 			],
 			"size": [
@@ -104,8 +104,8 @@
 			"room": "map:11560",
 			"frame": "space:the-entrance",
 			"at": [
-				209.875,
-				-191.1875,
+				210.0,
+				-191.4375,
 				0.0
 			],
 			"size": [
@@ -118,8 +118,8 @@
 			"room": "map:11561",
 			"frame": "space:the-entrance",
 			"at": [
-				209.875,
-				-190.5625,
+				210.0,
+				-190.8125,
 				0.0
 			],
 			"size": [
@@ -296,17 +296,17 @@
 			"portals": {
 				"map:11565 south": {
 					"at": [
-						211.0,
-						-190.5
+						210.875,
+						-190.875
 					],
 					"size": [
-						3.0,
-						2.0
+						1.75,
+						1.25
 					]
 				}
 			},
 			"scale": 1.0,
-			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west”: The Golden Knife stands at its full size in Tharbad on a 28 by 20 m plot off the whole cells, so the three by two cells it touches are stated here. Undo: drop this line"
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west”: The Golden Knife stands at its full size in Tharbad on a 28 by 20 m plot off the whole cells, so that plot is stated here. Its north wall is the south edge of Small Square. Undo: drop this line"
 		}
 	}
 }

@@ -5215,7 +5215,7 @@
 			"local": {"at": [393.0, -24.0, -1.0], "evidence": "8073 Private Cubicle 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -24.0, -1.0]}
 		},
 		"mume:13947197": {
-			"local": {"at": [209.875, -191.1875, 1.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the guest room above the bar with its hidden door to reception. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -192.0, 1.0]},
+			"local": {"at": [210.0, -191.4375, 1.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the guest room above the bar with its hidden door to reception. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -192.0, 1.0]},
 			"size": {"cells": [1.75, 0.625], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "in": "local", "origin": "hand"}
 		},
 		"mume:1395213": {
@@ -7026,7 +7026,7 @@
 			"local": {"at": [449.0, -92.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9320), its words: \"The hall rises to a crescendo on all sides.\". today x 448.5 y -92.5 1x1 storey 0 floor 0; after x 448.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [449.0, -92.0, 0.0]}
 		},
 		"mume:15605618": {
-			"local": {"at": [209.875, -190.5625, 0.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Move the Knife entrance east, keeping eight metres of frontage on the square. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -191.0, 0.0]},
+			"local": {"at": [210.0, -190.8125, 0.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Move the Knife entrance east, keeping eight metres of frontage on the square. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -191.0, 0.0]},
 			"size": {"cells": [1.75, 0.625], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "in": "local", "origin": "hand"}
 		},
 		"mume:15605691": {
@@ -7561,7 +7561,7 @@
 			"size": {"cells": [0.75, 0.75], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, mine-entrance)", "in": "local", "origin": "hand"}
 		},
 		"mume:16134547": {
-			"local": {"at": [209.875, -190.5625, 1.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the reception window over the hidden entrance from the square. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -191.0, 1.0]},
+			"local": {"at": [210.0, -190.8125, 1.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the reception window over the hidden entrance from the square. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -191.0, 1.0]},
 			"size": {"cells": [1.75, 0.625], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "in": "local", "origin": "hand"}
 		},
 		"mume:16140467": {
@@ -10780,7 +10780,7 @@
 			"size": {"cells": [0.5, 5.5], "evidence": "101329 Path Bordered by Pine Trees; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
 		"mume:4370258": {
-			"local": {"at": [209.875, -191.1875, 0.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Shift the bar with the entrance to clear half a room for the pier. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -192.0, 0.0]},
+			"local": {"at": [210.0, -191.4375, 0.0], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Shift the bar with the entrance to clear half a room for the pier. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "origin": "hand", "space": "space:the-entrance", "was": [209.0, -192.0, 0.0]},
 			"size": {"cells": [1.75, 0.625], "evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)", "in": "local", "origin": "hand"}
 		},
 		"mume:437789": {
@@ -24979,10 +24979,10 @@
 		},
 		"space:the-entrance": {
 			"display": "miniature",
-			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west”: The Golden Knife stands at its full size in Tharbad on a 28 by 20 m plot off the whole cells, so the three by two cells it touches are stated here. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)",
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west”: The Golden Knife stands at its full size in Tharbad on a 28 by 20 m plot off the whole cells, so the three by two cells it touches are stated here. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay); MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west”: The Golden Knife stands at its full size in Tharbad on a 28 by 20 m plot off the whole cells, so that plot is stated here. Its north wall is the south edge of Small Square. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)",
 			"front": "mume:7672139 south",
 			"origin": "hand",
-			"portals": {"mume:7672139 south": {"at": [211.0, -190.5], "size": [3.0, 2.0]}},
+			"portals": {"mume:7672139 south": {"at": [210.875, -190.875], "size": [1.75, 1.25]}},
 			"scale": 1.0
 		},
 		"space:the-entrance-dwaling-home": {
