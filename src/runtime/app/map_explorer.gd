@@ -257,6 +257,7 @@ func _ready() -> void:
 	session.collector = collector
 	session.vitals = vitals
 	vitals.status_changed.connect(discovery.follow_race)
+	vitals.character_named.connect(discovery.count_room_stood_in.bind(false))
 	session.char_sheet = char_sheet
 	session.char_modes = char_modes
 	session.skills = session_controller.skills
