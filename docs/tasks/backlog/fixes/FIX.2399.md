@@ -34,3 +34,7 @@ Capture rooms: 5944 6164
 
 - <storage>/topics/mapfix-1230/shots/MAPEDIT.1611/5944-player.png
 - The note of 2026-12-30 on MAPEDIT.1611.
+
+## Note 2026-12-30
+
+Not the cause (read in the code, 12-30): a missing DrawReach.cast() in PortalIcon.place_model; a new MeshInstance3D casts by default. Seen: storage/rented/results/main-1230-054448-4067215/pics/cv-wide-ne.png, the house has no shadow while the loose door leaf and the trees beside it do. Next: a probe on scratch/shadow-probe-2399 lists the house's pieces with cast_shadow, layers and material.
