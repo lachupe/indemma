@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1768"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "2222124ed5ea 2026-12-30"
 landed_work: "352c23dcf063"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "fresh indemma-reviewer aff4eb5032755f767", "model": "opus", "day": "2026-12-30", "sha": "67464d597f4b", "verdict": "land", "check": ["gate_unknown_beyond_smoke"], "source": "storage/topics/mapfix-1230/review-1611-1768.md", "landed": "2222124ed5ea 2026-12-30", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+visual_proof: {"landed": "2222124ed5ea 2026-12-30", "scope": "2254fb8d70554fdfbf7c313df0a457e85c7b93b53b65846b8b0466725e7d8d4b", "cameras": ["120219|3536:1.55:1264:92.2:-8.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1768/b5e9b0a69bb8498a7afff25406d6bb8d903e163c5b02921138d76e89afcf5c5d-2026-12-30-120219-player.png", "<keep>/finds/after-pictures/MAPEDIT.1768/a0d7f27daccd7c21d84343c197090aa9a8f60477f837884389fb779cf620768f-2026-12-30-120219-play-east.png", "<keep>/finds/after-pictures/MAPEDIT.1768/1406f25def3768950439c6b0b8115a4e8965ad6d6378f6d2e60c0e8a3a56a18d-2026-12-30-120219-side-east.png", "<keep>/finds/after-pictures/MAPEDIT.1768/753b86b21efbfb2e52ef4898a377ec04c84f098046cf748586459823597c3037-2026-12-30-120219-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1768/dffa941a96b70b9d111932553c37bc94536b078a4d2292cae20d53c543b59831-2026-12-30-120219-close.png"], "condition": "From 120219 the shut gate stands in its arch with the rooms beyond undiscovered", "head": "67464d597f4b343dfd0630fc2d883b69fdd11f14", "reason": "120219-player: from the reported camera both leaves of the shut gate stand in the east arch. Taken with a discovery profile that knows only the rooms inside the gate; 120219-overview shows the rooms east of it undrawn."}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1768 — Where is the gate?
@@ -166,3 +166,12 @@ Capture plan: 19de7acac8958fad93e058fd9159f9d1f61a03177d5caa2bb694bd4aa23475f6
 - check: gate_unknown_beyond_smoke
 - source: storage/topics/mapfix-1230/review-1611-1768.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Verification 2026-12-30: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1768/b5e9b0a69bb8498a7afff25406d6bb8d903e163c5b02921138d76e89afcf5c5d-2026-12-30-120219-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1768/a0d7f27daccd7c21d84343c197090aa9a8f60477f837884389fb779cf620768f-2026-12-30-120219-play-east.png
+- <keep>/finds/after-pictures/MAPEDIT.1768/1406f25def3768950439c6b0b8115a4e8965ad6d6378f6d2e60c0e8a3a56a18d-2026-12-30-120219-side-east.png
+- <keep>/finds/after-pictures/MAPEDIT.1768/753b86b21efbfb2e52ef4898a377ec04c84f098046cf748586459823597c3037-2026-12-30-120219-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1768/dffa941a96b70b9d111932553c37bc94536b078a4d2292cae20d53c543b59831-2026-12-30-120219-close.png
