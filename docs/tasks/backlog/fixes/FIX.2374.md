@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-30
+
+WayLid.door_parts() does not ask HouseFronts, where an unvisited house stands in Discovery mode. Read from the code, not yet seen in play.
