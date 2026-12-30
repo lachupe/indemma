@@ -307,7 +307,7 @@ func check_unstamped(rows: Dictionary) -> void:
 	for f: String in ["a", "b"]:
 		open_land["faces"][f]["wall"] = "none"
 		open_land["faces"][f]["window"]["depth"] = 0.0
-	var own: WallKits.Leaf = WallKits.leaf_of("dwarven", "")
+	var own: WallKits.Leaf = WallKits.leaf_of("dwarven_hall", "")
 	if own == null:
 		return
 	open_land["leaf"]["file"] = own.path.trim_prefix("res://assets/").trim_suffix(".glb")

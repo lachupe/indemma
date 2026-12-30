@@ -46,9 +46,9 @@ def entered(secret=False, models=(), world_terrain="FIELD", scale=1.0, hidden_fr
     table["edges"].append({"a": "w", "b": "h0r0", "dir_a": "west", "dir_b": "east", "kind": "drawn", "key": PAIR, "way_kind": "portal",
                            "kind_by": "a Portal's way in", "exit_a": True, "exit_b": True, "discovery": discovery,
                            "closure_a": {"kind": "hedge", "opening": True, "door": True}, "closure_b": {"kind": "stone", "opening": True, "door": True},
-                           "kit_b": tk.stone("building", "dwarven", roofed=True), "side_kit": "dwarven",
+                           "kit_b": tk.stone("building", "dwarven_hall", roofed=True), "side_kit": "dwarven_hall",
                            "door": {"family": "", "flags": [], "secret": secret, "size": 1.0, "names": ["", ""], "leaf": leaf},
-                           "doorway": {"family": "worked", "file": "wallkits/dwarven/gate", "kit": "dwarven", "piece": "gate"}})
+                           "doorway": {"family": "worked", "file": "house_parts/dwarven/gate", "kit": "dwarven_hall", "piece": "gate"}})
     table["frames"][tf.HOUSE]["models"] = list(models)
     world = pw.make_world({"w": dict(tf.fact(world_terrain), x=0, y=0, floor=10.0)})
     world["plates"] = {"h0r0": dict(facts["h0r0"])}
@@ -71,7 +71,7 @@ class Split(unittest.TestCase):
         self.assertEqual((w["a"], w["dir_a"], w["across"], w["edge"]), ("w", "west", "h0r0", PAIR))
         self.assertEqual((h["a"], h["dir_a"], h["across"], h["edge"]), ("h0r0", "east", "w", PAIR))
         self.assertNotIn("kit_a", w)                      # the field's face has no kit facts; the house's face its own
-        self.assertEqual(h["kit_a"]["kit"], "dwarven")
+        self.assertEqual(h["kit_a"]["kit"], "dwarven_hall")
         self.assertEqual((w["closure_a"]["kind"], h["closure_a"]["kind"]), ("hedge", "stone"))
         self.assertTrue(all("b" not in e and not any(k.endswith("_b") for k in e) for e in (w, h)))
         self.assertEqual(sf.face_key("w", "west"), portals.face_key("w", "west"))
@@ -221,7 +221,7 @@ class EachFaceInItsFrame(unittest.TestCase):
             if one:
                 head, _ = tf.decoded(sp.encode(tf.land_result(), framed))
                 faces = head["entrances"][key][4]["secret_faces"]
-                self.assertEqual(faces["h0r0:east"], {"room": "h0r0", "secret": True, "cover": "dwarven", "found_leaf": "stonedoor", "found_material": "stone"})
+                self.assertEqual(faces["h0r0:east"], {"room": "h0r0", "secret": True, "cover": "dwarven_hall", "found_leaf": "stonedoor", "found_material": "stone"})
                 self.assertFalse(faces["h0r1:west"]["secret"])
 
     def test_a_door_hidden_from_one_face_whose_seen_face_holds_no_door_is_a_secret_of_both_faces(self):
@@ -241,7 +241,7 @@ class EachFaceInItsFrame(unittest.TestCase):
         way in through such a side is the building's front too, FEAT.211: tests/test_side_kits.py WayIn.)"""
         table, facts, world = entered()
         pair = next(e for e in table["edges"] if e["key"] == PAIR)
-        pair["kit_a"], pair["kit_b"] = tk.stone("building", "dwarven", roofed=True), tk.stone()     # the house's face now the open room's
+        pair["kit_a"], pair["kit_b"] = tk.stone("building", "dwarven_hall", roofed=True), tk.stone()     # the house's face now the open room's
         edges = portals.split(world, table)
         ps = sf.lay_frames(pw.make_world(facts), table, edges=edges)[0]["result"]["pieces"][portals.face_key("h0r0", "east")]
         self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1)
@@ -263,11 +263,11 @@ def storeyed(kind="open", faceless=()):
     table["edges"] = [e for e in table["edges"] if e["key"] not in ("h0r1:east|", "h1r0:west|")]
     e = {"a": "h0r1", "b": "h1r0", "dir_a": "east", "dir_b": "west", "kind": kind, "key": "h0r1:east|h1r0:west", "way_kind": "open",
          "exit_a": True, "exit_b": True, "discovery": {}, "closure_a": {"kind": "stone", "opening": True}, "closure_b": {"kind": "stone", "opening": True},
-         "doorway": {"piece": "gate", "file": "wallkits/dwarven/gate", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate", "of": "gate"},
-         "side_kit": "dwarven"}      # the edge bake's doorway (KitFace.doorway(): an open way through a kit with its own arch is that arch, FIX.793 T2, r8a)
+         "doorway": {"piece": "gate", "file": "house_parts/dwarven/gate", "family": "worked", "kit": "dwarven_hall", "arch": "house_parts/dwarven/gate", "of": "gate"},
+         "side_kit": "dwarven_hall"}      # the edge bake's doorway (KitFace.doorway(): an open way through a kit with its own arch is that arch, FIX.793 T2, r8a)
     for k, rid in (("kit_a", "h0r1"), ("kit_b", "h1r0")):
         if rid not in faceless:
-            e[k] = tk.stone("building", "dwarven", roofed=True)
+            e[k] = tk.stone("building", "dwarven_hall", roofed=True)
     table["edges"].append(e)
     return table, facts, e
 
@@ -394,7 +394,7 @@ class ApartInOneFrame(unittest.TestCase):
         sides.json records it and side_pieces.plan_of() reads it back, so both split alike: a way from the land to a world room off storey 0 is two faces (world_storeys_apart()), the
         land pass laying one, side_frames.world_storeys() the other."""
         e = {"a": "hall", "b": "river", "dir_a": "north", "dir_b": "south", "kind": "opening", "key": "hall:north|river:south", "exit_a": True,
-             "kit_a": tk.stone("building", "dwarven"), "closure_a": {"kind": "stone"}, "closure_b": {"kind": "none", "opening": True}}
+             "kit_a": tk.stone("building", "dwarven_hall"), "closure_a": {"kind": "stone"}, "closure_b": {"kind": "none", "opening": True}}
         table = {"edges": [e], "frames": {}}
         hall = dict(tf.fact("FIELD"), x=0, y=0, floor=10.0)
         land = pw.make_world({"hall": hall})
@@ -439,8 +439,8 @@ class ApartInOneFrame(unittest.TestCase):
         table, facts = tf.house_frame(n=2, storeys=(0, 1), floors={"h1r0": 4.6, "h1r1": 4.6})
         table["edges"] = [x for x in table["edges"] if x["key"] != "h1r1:east|"]
         e = {"a": "h1r1", "b": "h0r1", "dir_a": "east", "dir_b": "west", "kind": "open", "key": "h1r1:east|h0r1:west", "way_kind": "open",
-             "exit_a": True, "discovery": {}, "kit_a": tk.stone("building", "dwarven", roofed=True), "kit_b": tk.stone("building", "dwarven", roofed=True),
-             "doorway": {"piece": "", "file": "", "family": "worked", "kit": "dwarven"}, "side_kit": "dwarven"}
+             "exit_a": True, "discovery": {}, "kit_a": tk.stone("building", "dwarven_hall", roofed=True), "kit_b": tk.stone("building", "dwarven_hall", roofed=True),
+             "doorway": {"piece": "", "file": "", "family": "worked", "kit": "dwarven_hall"}, "side_kit": "dwarven_hall"}
         table["edges"].append(e)
         keys = [x["key"] for x in portals.split(pw.make_world({}), table)]
         self.assertNotIn(e["key"], keys)

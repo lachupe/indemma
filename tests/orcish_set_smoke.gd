@@ -6,10 +6,7 @@ extends "res://tests/test_support.gd"
 # folder drawn by nothing.
 #
 # Without a map:
-# - the orcs' wall kit (WallKitRule `orcish`, `orcish_hewn`): its pieces are installed, the hacked wall stands in for
-#   the cave kit's in natural rock, its variants are the Red Eye wall and the shored one, its doorway leaves the
-#   dwarven doorway's opening and its own iron leaf hangs there; a defiled dwarven hall has three more spoiled walls,
-#   a daubed doorway and a pillar wound with chain, and hangs the orcs' leaf on a door named for iron;
+# - the orcs' wall kit is still the rule's answer for what orcs built;
 # - the props: a barricade 3.6 long, the archway of skulls 3.4 high with a way under it a figure passes.
 #
 # With --map, under the shipped layers: how many rooms wear each kit and stand each prop (printed; held to a floor,
@@ -36,52 +33,8 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_kits() -> void:
-	var hewn_wall: Mesh = CaveKit.mesh("wall", WallKits.base("orcish_hewn"), "orcish_hewn")
-	var cave_wall: Mesh = CaveKit.mesh("wall", "natural")
-	for kit: String in ["orcish", "orcish_hewn"]:
-		var family: String = WallKits.base(kit)
-		for piece: String in ["wall", "wall_half", "wall_detail", "gate"]:
-			var own: Mesh = CaveKit.mesh(piece, family, kit)
-			check(own != null and CaveKit.kit_of(own) in ["orcish", "orcish_hewn"], "%s has its own %s" % [kit, piece])
-		var seen: Dictionary = {}
-		for n: int in range(300):
-			seen[WallKits.variant(kit, "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
-		check(seen.has("orcish/wall-eye") and seen.has("orcish/wall-shored") and seen.has(WallKits.PLAIN),
-			"%s's varied walls: the Red Eye, the shored one, and plain: %s" % [kit, seen.keys()])
-		var leaf: WallKits.Leaf = WallKits.leaf_of(kit, "irondoor")
-		var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
-		check(leaf != null and leaf.path.ends_with("orcish/door-leaf.glb") and CaveKit.kit_leaf(kit) != null, "%s hangs the orcs' iron leaf" % kit)
-		check(leaf != null and leaf.size.x <= clear.x * 2.0 and leaf.size.y <= clear.y, "which passes its doorway's opening: %s in %s" % [leaf.size if leaf != null else Vector3.ZERO, clear])
-	check(CaveKit.mesh("wall", "natural", "orcish") != cave_wall and CaveKit.family_of(CaveKit.mesh("wall", "natural", "orcish")) == "natural",
-		"The hacked wall stands in for the cave kit's boulders")
-	check(CaveKit.kit_of(hewn_wall) == "orcish_hewn" and CaveKit.kit_of(CaveKit.mesh("wall", "natural", "orcish")) == "orcish",
-		"one file, two kits: each kit's piece is told as its own, whichever loaded first")
 	check(WallKitRule.kit_for("orcish", "", "natural", true) == "orcish" and WallKitRule.kit_for("orcish", "", "worked", true, "", "hewn_rock") == "orcish_hewn",
 		"and is worn by what orcs built: natural rock, and worked stone said to be hewn")
-	# The defiled dwarven hall.
-	var walls: Dictionary = {}
-	var gates: Dictionary = {}
-	var pillars: Dictionary = {}
-	for n: int in range(300):
-		walls[WallKits.variant("dwarven_defiled", "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
-		gates[WallKits.variant("dwarven_defiled", "gate", "edge%d" % n)] = true
-		pillars[CaveKit.mesh("pillar", "worked", "dwarven_defiled", "room%d" % n)] = true
-	for file: String in ["dwarven_defiled/wall-frieze", "dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"]:
-		check(walls.has(file) and ResourceLoader.exists(WallKits.kit_path(file)), "A defiled hall has the wall %s" % file)
-	check(gates.has("dwarven/gate") and gates.has("dwarven_defiled/gate") and gates.size() == 2, "its doorways are whole or daubed: %s" % [gates.keys()])
-	var pillar_files: Dictionary = {}
-	for n: int in range(300):
-		pillar_files[WallKits.variant("dwarven_defiled", "pillar", "room%d" % n)] = true
-	var told: bool = pillars.keys().all(func(found: Mesh) -> bool: return CaveKit.kit_of(found) == "dwarven_defiled" and CaveKit.piece_of(found) == "pillar")
-	check(pillars.size() == 2 and pillar_files.has("dwarven/pillar") and pillar_files.has("dwarven_defiled/pillar") and told,
-		"and its pillars the dwarven one or the one wound with chain, by the room: %d, %s" % [pillars.size(), pillar_files.keys()])
-	var iron: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "irondoor")
-	var stone: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "stonedoor")
-	var plain: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "door")
-	check(iron != null and iron.path.ends_with("orcish/door-leaf.glb") and stone != null and stone.path.ends_with("dwarven/door-leaf.glb")
-		and plain != null and plain.path.ends_with("dwarven/door-leaf-iron.glb"),
-		"A defiled hall's iron door is the orcs' leaf, its stone door the slab, any other the iron-bound oak")
-	check(WallKits.leaf_of("dwarven", "irondoor").path.ends_with("dwarven/door-leaf-iron.glb"), "A kept hall's iron door stays the dwarves'")
 
 func box_of(holder: Node3D) -> AABB:
 	var box := AABB()

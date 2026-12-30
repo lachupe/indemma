@@ -242,29 +242,29 @@ func kit_doorways() -> void:
 	timber["look"] = "timber"
 	var looked: Dictionary = KitFace.doorway({"kind": EdgeWay.OPENING, "door": door, "kit_a": timber, "kit_b": bare, "side_kit": ""})
 	check_eq(str(looked.get("file", "")), "look/timber/gate", "T2: a face with a look stands its look's doorway")
-	var orcs: Dictionary = {"cause": "cave", "family": "natural", "kit": "orcish", "look": "", "roofed": true}
-	var mouth: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": orcs, "kit_b": orcs, "side_kit": "orcish"})
-	check_eq(str(mouth.get("file", "")), "wallkits/orcish/gate", "D3b: a rock's mouth in a kit with its own doorway is that doorway")
+	var orcs: Dictionary = {"cause": "cave", "family": "natural", "kit": "orc_rock", "look": "", "roofed": true}
+	var mouth: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": orcs, "kit_b": orcs, "side_kit": "orc_rock"})
+	check_eq(str(mouth.get("file", "")), WallKits.path_of("orc_rock", "gate").trim_prefix("res://assets/").trim_suffix(".glb"), "D3b: a rock's mouth in a kit with its own doorway is that doorway")
 	var cave: Dictionary = orcs.duplicate()
 	cave["kit"] = ""
 	var rock_mouth := KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": cave, "kit_b": cave})
 	var rough := natural_gate("rough", "gate_rock")
 	check_eq(rock_mouth.get("file"), rough, "a cave without a kit takes the rough rock mouth")
 	check_eq([rock_mouth.get("of"), rock_mouth.get("family"), rock_mouth.get("kit")], ["gate_rock", "natural", ""], "a cave mouth uses the natural rock gate")
-	check_eq([mouth.get("of"), mouth.get("family"), mouth.get("kit")], ["gate", "natural", "orcish"], "w7a: an orcs' mouth is their own doorway")
+	check_eq([mouth.get("of"), mouth.get("family"), mouth.get("kit")], ["gate", "natural", "orc_rock"], "w7a: an orcs' mouth is their own doorway")
 	var cut: Dictionary = orcs.duplicate()
 	cut["kit"] = "cut_rock"
 	var hewn := KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": cut, "kit_b": cut, "side_kit": "cut_rock"})
 	check_eq([hewn.get("of"), hewn.get("family"), hewn.get("kit"), hewn.get("file")], ["gate", "natural", "cut_rock", "house_parts/hewn/gate"],
 		"w7a: a hewn rock's mouth is its own doorway")
-	var ruin: Dictionary = {"cause": "building", "family": "worked", "kit": "dwarven_ruined", "look": "", "roofed": true}
+	var ruin: Dictionary = {"cause": "building", "family": "worked", "kit": "dwarven_hall_ruined", "look": "", "roofed": true}
 	var ruin_files: Dictionary = {}
 	for n: int in range(40):
 		var ruined: Dictionary = KitFace.doorway({"key": "%d:east|%d:west" % [n, n + 1], "kind": EdgeWay.OPENING, "door": door, "kit_a": ruin,
-			"kit_b": ruin, "side_kit": "dwarven_ruined"})
+			"kit_b": ruin, "side_kit": "dwarven_hall_ruined"})
 		ruin_files[str(ruined.get("file", ""))] = true
 		check_eq(ruined.get("opening"), DoorwayOpenings.of(str(ruined.get("file", ""))), "F4: the opening is of the variant that stands (%d)" % n)
-	check(ruin_files.size() == WallKits.variants_of("dwarven_ruined", "gate").size(),
+	check(ruin_files.size() == WallKits.variants_of("dwarven_hall_ruined", "gate").size(),
 		"F4: a ruined hall's doorways are whole or cracked, each by its edge: %s" % [ruin_files.keys()])
 	check_eq([none.get("piece"), none.get("file")], ["", ""], "w7a: a worked face with no kit, look or stated dungeon leaves a bare gap")
 	check_eq([looked.get("of"), looked.get("family"), looked.get("kit")], ["gate", "worked", ""], "w7a: a look dresses the family arch")
@@ -279,22 +279,22 @@ func kit_doorways() -> void:
 
 
 func doorway_owner() -> void:
-	var dwarven: Dictionary = {"cause": "building", "family": "worked", "kit": "dwarven", "look": "", "roofed": true}
-	var elven: Dictionary = {"cause": "building", "family": "worked", "kit": "elven", "look": "", "roofed": true}
+	var dwarven: Dictionary = {"cause": "building", "family": "worked", "kit": "dwarven_hall", "look": "", "roofed": true}
+	var elven: Dictionary = {"cause": "building", "family": "worked", "kit": "rivendell_wall", "look": "", "roofed": true}
 	var bare: Dictionary = {"cause": "building", "family": "worked", "kit": "", "look": "", "roofed": true}
-	var orcs: Dictionary = {"cause": "cave", "family": "natural", "kit": "orcish", "look": "", "roofed": true}
+	var orcs: Dictionary = {"cause": "cave", "family": "natural", "kit": "orc_rock", "look": "", "roofed": true}
 	var prop: Dictionary = {"kind": "archway", "dropped": false}
 	for kind: String in [EdgeWay.OPEN, EdgeWay.OPENING, EdgeWay.DRAWN]:
-		var road: Dictionary = KitFace.doorway({"kind": kind, "kit_a": dwarven, "kit_b": dwarven, "side_kit": "dwarven"})
-		check_eq([road.get("piece"), road.get("file")], ["gate", WallKits.path_of("dwarven", "gate").trim_prefix("res://assets/").trim_suffix(".glb")], "r8a: a road (%s) through a dwarven wall is its arch" % kind)
-		for faces: Array in [[dwarven, "dwarven", "gate"], [elven, "elven", "gate_open"], [orcs, "orcish", "gate"]]:
+		var road: Dictionary = KitFace.doorway({"kind": kind, "kit_a": dwarven, "kit_b": dwarven, "side_kit": "dwarven_hall"})
+		check_eq([road.get("piece"), road.get("file")], ["gate", WallKits.path_of("dwarven_hall", "gate").trim_prefix("res://assets/").trim_suffix(".glb")], "r8a: a dwarven road arch (%s)" % kind)
+		for faces: Array in [[dwarven, "dwarven_hall", "gate"], [elven, "rivendell_wall", "gate_open"], [orcs, "orc_rock", "gate"]]:
 			var propped: Dictionary = KitFace.doorway({"kind": kind, "kit_a": faces[0], "kit_b": faces[0], "side_kit": faces[1], "doorway_prop": prop})
 			check_eq(str(propped.get("piece", "?")), str(faces[2]), "archway prop in a %s way through %s's wall takes the kit's arch" % [kind, faces[1]])
 			var bars: Dictionary = KitFace.doorway({"kind": kind, "kit_a": faces[0], "kit_b": faces[0], "side_kit": faces[1], "doorway_prop": {"kind": "portcullis", "dropped": false}})
 			check_eq(str(bars.get("piece", "?")), "", "a portcullis in a %s way through %s's wall leaves the gap for RoomArches" % [kind, faces[1]])
-		var mouthed: Dictionary = KitFace.doorway({"kind": kind, "narrows": true, "kit_a": orcs, "kit_b": orcs, "side_kit": "orcish", "doorway_prop": prop})
+		var mouthed: Dictionary = KitFace.doorway({"kind": kind, "narrows": true, "kit_a": orcs, "kit_b": orcs, "side_kit": "orc_rock", "doorway_prop": prop})
 		check_eq(str(mouthed.get("piece", "?")), "gate_rock", "an archway prop in a mouth (%s) still stands its mouth piece" % kind)
-		var dropped: Dictionary = KitFace.doorway({"kind": kind, "kit_a": dwarven, "kit_b": dwarven, "side_kit": "dwarven",
+		var dropped: Dictionary = KitFace.doorway({"kind": kind, "kit_a": dwarven, "kit_b": dwarven, "side_kit": "dwarven_hall",
 			"doorway_prop": {"kind": "archway", "dropped": true}})
 		check_eq(str(dropped.get("piece", "")), "gate", "r8a: a dropped prop leaves the kit's arch (%s)" % kind)
 	var stone: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "kit_a": bare, "kit_b": bare, "side_kit": "", "closure_a": {"kind": "stone"}})
@@ -318,14 +318,14 @@ func doorway_owner() -> void:
 
 func baked_kit_facts() -> void:
 	var parsed: EdgeWay = EdgeWay.from_dict({"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "kind": EdgeWay.OPENING,
-		"doorway": {"piece": "gate", "file": "wallkits/dwarven/gate"}, "side_kit": "dwarven", "kit_a": {"kit": "dwarven", "pack": ""}})
-	check(parsed.annotated and parsed.kit_facts.get("doorway", {}).get("file", "") == "wallkits/dwarven/gate" and parsed.kit_facts.has("kit_a"),
+		"doorway": {"piece": "gate", "file": "house_parts/dwarven/gate"}, "side_kit": "dwarven_hall", "kit_a": {"kit": "dwarven_hall", "pack": ""}})
+	check(parsed.annotated and parsed.kit_facts.get("doorway", {}).get("file", "") == "house_parts/dwarven/gate" and parsed.kit_facts.has("kit_a"),
 		"r8a: a baked edge keeps its doorway and kit facts: %s" % parsed.kit_facts)
 
 
 func elven_arch_owner() -> void:
-	var elven: Dictionary = {"cause": "building", "family": "worked", "kit": "elven", "look": "", "roofed": true}
-	var street: Dictionary = {"kit": "elven", "family": "worked", "door": false, "mouth": false, "climbs": false, "wide": false, "city": true,
+	var elven: Dictionary = {"cause": "building", "family": "worked", "kit": "rivendell_wall", "look": "", "roofed": true}
+	var street: Dictionary = {"kit": "rivendell_wall", "family": "worked", "door": false, "mouth": false, "climbs": false, "wide": false, "city": true,
 		"exit_here": true, "rooms": [{"wet": false, "text": "A quiet street of white stone.", "side": "east"}]}
 	var cases: Dictionary = {
 		"in a city": [street, true],
@@ -339,7 +339,7 @@ func elven_arch_owner() -> void:
 		var arch: Dictionary = DoorLook.elven_open(cases[said][0])
 		check_eq(not arch.is_empty(), cases[said][1], "r8b: the user's rule (%s): %s" % [said, arch])
 		for kind: String in [EdgeWay.OPEN, EdgeWay.OPENING]:
-			var got: Dictionary = KitFace.doorway({"kind": kind, "kit_a": elven, "kit_b": elven, "side_kit": "elven", "arch": arch})
+			var got: Dictionary = KitFace.doorway({"kind": kind, "kit_a": elven, "kit_b": elven, "side_kit": "rivendell_wall", "arch": arch})
 			if cases[said][1]:
 				check(str(got.get("piece", "")) == "gate_open" and not str(got.get("file", "")).is_empty(),
 					"r8b: %s (%s): the elven archway stands: %s" % [said, kind, got])
@@ -347,7 +347,7 @@ func elven_arch_owner() -> void:
 				check_eq([str(got.get("piece", "?")), str(got.get("file", "?"))], ["", ""], "r8b: %s (%s): no arch stands" % [said, kind])
 	var hewn: Dictionary = elven.merged({"hewn": true}, true)
 	for way: Dictionary in [{"kind": EdgeWay.OPENING, "door": {"family": "", "flags": []}}, {"kind": EdgeWay.OPEN, "arch": DoorLook.elven_open(street)}]:
-		var wide: Dictionary = KitFace.doorway(way.merged({"kit_a": hewn, "kit_b": hewn, "side_kit": "elven"}))
+		var wide: Dictionary = KitFace.doorway(way.merged({"kit_a": hewn, "kit_b": hewn, "side_kit": "rivendell_wall"}))
 		check_eq([wide.get("of"), wide.get("file")], ["gate_hewn", "house_parts/elven/gate-wide"], "FEAT.730: an elven hall in rock keeps a wide arch: %s" % [wide])
 
 func run_closures() -> void:

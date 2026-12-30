@@ -71,7 +71,7 @@ func an_unknown_house_stands(map: MapCatalogue) -> void:
 	check_eq(window.roofing.roofs[window.buildings.key_of("5")].get_instance_id(), before, "the visit changes nothing on the known house beside it")
 
 func pier_name() -> String:
-	return ClosedBays.KIT + WallKits.kit_file(TypedRead.text(TypedRead.dict(WallKits.row("elven_house"), "files"), "corner"))
+	return ClosedBays.KIT + WallKits.kit_file(TypedRead.text(TypedRead.dict(WallKits.row("rivendell_house"), "files"), "corner"))
 
 func wall_groups(map: MapCatalogue) -> Dictionary:
 	var line := SideKitDraw.wall_line(sides, INNER, {"1": true}, map.layout, HOME_TILE)
@@ -153,7 +153,7 @@ func run() -> void:
 	join_pair(map)
 	part_houses(map)
 	sides.kit_meshes = facts()
-	sides.kit_meshes[pier_name()] = {"path": WallKits.kit_path(TypedRead.text(TypedRead.dict(WallKits.row("elven_house"), "files"), "corner")), "width": 1.2, "height": 4.15, "depth": 1.0}
+	sides.kit_meshes[pier_name()] = {"path": WallKits.kit_path(TypedRead.text(TypedRead.dict(WallKits.row("rivendell_house"), "files"), "corner")), "width": 1.2, "height": 4.15, "depth": 1.0}
 	app.startup_watch.finish_load(StartupWatch.load_result(map, overlay, "synthetic.xml", ""))
 	await settle(4)
 	app.vitals.character = "Seeker"

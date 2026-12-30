@@ -59,12 +59,12 @@ def closed(a, side, b="", dir_b="", **more):
 # A wall kit table as the edge bake writes it (KitFace.table()): the files are the installed ones.
 JOINT_ROWS = 5
 KIT_TABLE = {
-    "dwarven": {"base": "worked", "files": {"wall": "dwarven/wall", "wall_detail": "dwarven/wall", "corner": "dwarven/corner"},
-                "variants": {"wall_detail": ["dwarven/wall-half-column", "dwarven/wall-niche", "dwarven/wall-band"]}, "share": 0.2 / 0.35,
+    "dwarven_hall": {"base": "worked", "files": {"wall": "../house_parts/dwarven/wall", "wall_detail": "../house_parts/dwarven/wall", "corner": "../house_parts/dwarven/corner"},
+                "variants": {"wall_detail": ["../house_parts/dwarven/wall-half-column", "../house_parts/dwarven/wall-niche", "../house_parts/dwarven/wall-band"]}, "share": 0.2 / 0.35,
                 "own": [1.0, 1.0, 1.0]},
-    "dwarven_ruined": {"base": "worked", "files": {"wall": "dwarven/wall", "wall_detail": "dwarven/wall-ruined", "corner": "dwarven/corner"},
-                       "variants": {"corner": ["dwarven/corner", "dwarven/corner", "dwarven/corner-broken"]}, "share": 1.0, "own": [1.0, 1.0, 1.0]},
-    "elven_house": {"base": "worked", "files": {"wall": "elven_house/wall-plain", "wall_detail": "elven_house/wall"}, "variants": {}, "share": 1.0,
+    "dwarven_hall_ruined": {"base": "worked", "files": {"wall": "../house_parts/dwarven/wall", "wall_detail": "../house_parts/dwarven/wall-ruined", "corner": "../house_parts/dwarven/corner"},
+                       "variants": {"corner": ["../house_parts/dwarven/corner", "../house_parts/dwarven/corner", "../house_parts/dwarven/corner-broken"]}, "share": 1.0, "own": [1.0, 1.0, 1.0]},
+    "rivendell_wall": {"base": "worked", "files": {"wall": "../house_parts/rivendell/bay-plain", "wall_detail": "../house_parts/rivendell/bay-window"}, "variants": {}, "share": 1.0,
                     "own": [1.0, 1.0, 1.0]},
 }
 
@@ -125,18 +125,14 @@ def installed_kits():
         kits = json.load(handle)["kits"]
     for kit in sorted(kits):
         files = kits[kit].get("files") or {}
-        folder = kits[kit].get("dir", "?") + "/"
-        wall = str(files.get("wall", ""))
-        details = [files.get("wall_detail", ""), *kits[kit].get("variants", {}).get("wall_detail", ())]
-        mixed = wall.startswith("../house_parts/") and any(detail.startswith(folder) for detail in details)
-        if not wall.startswith(folder) and not mixed:
+        if not str(files.get("wall", "")).startswith("../house_parts/"):
             continue
         pieces = {"wall": files["wall"], "wall_detail": files.get("wall_detail", files["wall"]), **{k: files[k] for k in ("corner", "wall_half") if k in files}}
         variants = {k: v for k, v in (kits[kit].get("variants") or {}).items() if k in pieces}
         yield kit, {"edges": [], "kit_table": {kit: {"base": "worked", "files": pieces, "variants": variants, "share": 1.0, "own": [1.0, 1.0, 1.0]}}}
 
 
-def house_map(kit="dwarven", look=""):
+def house_map(kit="dwarven_hall", look=""):
     """A house (h, INDOORS) of one cell in a field (f) west of it, with its other three sides walled to nobody: four kit sides meeting at four
     corners. The field's other sides are closed with no facts."""
     rooms = {"f": room(0, 0), "h": room(1, 0, "INDOORS")}
@@ -363,8 +359,8 @@ class LoneWallBesideHigherLand(unittest.TestCase):
 
     def lay(self, rise, **north):
         rooms = {"h": room(0, 0, "INDOORS")}
-        face = stone("building", "dwarven", built=False)
-        edges = [closed("h", s, kit_a=face, side_kit="dwarven", outside_kit="dwarven", **(north if s == "north" else {}))
+        face = stone("building", "dwarven_hall", built=False)
+        edges = [closed("h", s, kit_a=face, side_kit="dwarven_hall", outside_kit="dwarven_hall", **(north if s == "north" else {}))
                  for s in ("north", "east", "south", "west")]
         _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(Y > CELL * 0.5, 10.0 + rise, 10.0)))
         return result["pieces"]["h:north|"]
@@ -398,8 +394,8 @@ class LoneWallBesideHigherLand(unittest.TestCase):
 
     def test_where_a_segment_stands_in_front_of_the_next_the_step_between_them_is_closed(self):
         rooms = {"h": room(0, 0, "INDOORS")}
-        face = stone("building", "dwarven", built=False)
-        edges = [closed("h", s, kit_a=face, side_kit="dwarven", outside_kit="dwarven") for s in ("north", "east", "south", "west")]
+        face = stone("building", "dwarven_hall", built=False)
+        edges = [closed("h", s, kit_a=face, side_kit="dwarven_hall", outside_kit="dwarven_hall") for s in ("north", "east", "south", "west")]
         _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where((Y > CELL * 0.5) & (X > CELL * 0.2), 7.0, 10.0)))
         walls = [p for p in result["pieces"]["h:north|"] if p.role == "kit_wall"]
         along = [p for p in walls if abs(math.sin(p.yaw)) < 0.2]
@@ -418,8 +414,8 @@ class LoneWallBesideHigherLand(unittest.TestCase):
 
     def test_a_step_that_seating_opens_between_two_segments_is_closed(self):
         rooms = {"h": room(0, 0, "INDOORS")}
-        face = stone("building", "dwarven", built=False)
-        _, result = laid(rooms, [closed("h", "north", kit_a=face, side_kit="dwarven", outside_kit="dwarven")], ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        face = stone("building", "dwarven_hall", built=False)
+        _, result = laid(rooms, [closed("h", "north", kit_a=face, side_kit="dwarven_hall", outside_kit="dwarven_hall")], ground_of(lambda X, Y: np.full(X.shape, 10.0)))
         g = result["geos"]["h:north|"]
         file = next(p.mesh for p in result["pieces"]["h:north|"] if p.role == sk.KIT)[len("kit:"):].removesuffix(":m")
 
@@ -443,12 +439,12 @@ class LoneWallBesideHigherLand(unittest.TestCase):
 
     def test_beside_a_higher_room_with_no_wall_of_its_own_it_stands_on_both_floors(self):
         rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1)}
-        face = stone("building", "dwarven", built=True)
+        face = stone("building", "dwarven_hall", built=True)
         for rise in (1.0, 3.2, 8.0):
             with self.subTest(rise=rise):
                 rooms["n"]["floor"] = 10.0 + rise
-                edges = [closed("h", "north", "n", "south", kit_a=face, side_kit="dwarven", outside_kit="dwarven")]
-                edges += [closed("h", s, kit_a=face, side_kit="dwarven", outside_kit="dwarven") for s in ("east", "south", "west")]
+                edges = [closed("h", "north", "n", "south", kit_a=face, side_kit="dwarven_hall", outside_kit="dwarven_hall")]
+                edges += [closed("h", s, kit_a=face, side_kit="dwarven_hall", outside_kit="dwarven_hall") for s in ("east", "south", "west")]
                 _, result = laid(rooms, edges, ground_of(lambda X, Y, rise=rise: np.where(Y > CELL * 0.5, 10.0 + rise, 10.0)))
                 spans = {}
                 for p in result["pieces"]["h:north|n:south"]:
@@ -461,12 +457,12 @@ class LoneWallBesideHigherLand(unittest.TestCase):
 
     def test_under_a_higher_house_the_street_wall_is_whole_from_the_street_floor(self):
         rooms = {"h": room(0, 0, "CITY"), "n": room(0, 1, "INDOORS")}
-        street = stone("building", "dwarven", built=True)
+        street = stone("building", "dwarven_hall", built=True)
         for rise in (3.2, 5.8, 6.8):
             with self.subTest(rise=rise):
                 rooms["n"]["floor"] = 10.0 + rise
-                edges = [closed("h", "north", "n", "south", kit_a=street, kit_b=dict(street, roofed=True), side_kit="dwarven")]
-                edges += [closed("h", s, kit_a=street, side_kit="dwarven", outside_kit="dwarven") for s in ("east", "south", "west")]
+                edges = [closed("h", "north", "n", "south", kit_a=street, kit_b=dict(street, roofed=True), side_kit="dwarven_hall")]
+                edges += [closed("h", s, kit_a=street, side_kit="dwarven_hall", outside_kit="dwarven_hall") for s in ("east", "south", "west")]
                 _, result = laid(rooms, edges, ground_of(lambda X, Y, rise=rise: np.where(Y > CELL * 0.5, 10.0 + rise, 10.0)))
                 spans = {}
                 for p in result["pieces"]["h:north|n:south"]:
@@ -484,18 +480,19 @@ class LoneWallBesideHigherLand(unittest.TestCase):
 class UnderRock(unittest.TestCase):
     def test_no_window_panel_under_the_rock_but_the_kits_solid_wall(self):
         # Block B2 rule c (MAPEDIT.1289, 13399 Hall of Celebration): a house kit under the rock lays its solid panel, never a window
-        row = {"base": "worked", "files": {"wall": "elven_house/wall-plain", "wall_detail": "elven_house/wall"}, "variants": {}}
-        ruin = {"base": "worked", "files": {"wall": "elven_house_ruined/wall-ruined"}, "variants": {"wall_detail": ["elven_house_ruined/wall-window-empty"]}}
-        self.assertEqual(sk.solid_panel(row, "elven_house/wall", True), "elven_house/wall-plain")
-        self.assertEqual(sk.solid_panel(row, "elven_house/wall", False), "elven_house/wall")        # under the sky its windows stay
-        self.assertEqual(sk.solid_panel(ruin, "elven_house_ruined/wall-window-empty", True), "elven_house_ruined/wall-ruined")
+        plain, window, ruined, empty = ("../house_parts/rivendell/" + name for name in ("bay-plain", "bay-window", "ruin-wall", "ruin-wall-window"))
+        row = {"base": "worked", "files": {"wall": plain, "wall_detail": window}, "variants": {}}
+        ruin = {"base": "worked", "files": {"wall": ruined}, "variants": {"wall_detail": [empty]}}
+        self.assertEqual(sk.solid_panel(row, window, True), plain)
+        self.assertEqual(sk.solid_panel(row, window, False), window)
+        self.assertEqual(sk.solid_panel(ruin, empty, True), ruined)
         for kit in (row, ruin):
             self.assertNotIn(kit["files"]["wall"], wall_kits.windows())            # every kit with a window panel has a solid one
-        sk.use({"edges": [], "kit_table": {"elven_house": row}})
+        sk.use({"edges": [], "kit_table": {"rivendell_wall": row}})
         try:
-            face = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "elven_house", "under_rock": True, "family": "worked"}
+            face = {"look": ["", -1.0, "", [1.0, 1.0, 1.0]], "kit": "rivendell_wall", "under_rock": True, "family": "worked"}
             files = {sk.file_of(sk.DETAIL, face, "k", "a", i) for i in range(20)}
-            self.assertEqual(files, {wall_kits.kit_file("elven_house/wall-plain")})
+            self.assertEqual(files, {wall_kits.kit_file("../house_parts/rivendell/bay-plain")})
         finally:
             sk.use({"edges": []})
 
@@ -603,7 +600,7 @@ class Buildings(unittest.TestCase):
             self.assertAlmostEqual(abs((pair[0].yaw - pair[1].yaw) % (2 * math.pi) - math.pi), 0.0, delta=1e-6)
         face = math.atan2(1.0, 0.0)
         house = [p for p in walls if abs((p.yaw - face) % (2 * math.pi) - math.pi) < 1e-6]
-        self.assertTrue(house and all(p.mesh.startswith("kit:wallkits/dwarven/") and p.role == sk.KIT for p in house))
+        self.assertTrue(house and all(p.mesh.startswith("kit:house_parts/dwarven/") and p.role == sk.KIT for p in house))
         field = [p for p in walls if p not in house]
         self.assertTrue(all(p.mesh.startswith("kit:house_parts/hewn/") and p.mesh.endswith(":" + sk.LINED) and p.role == sk.LINING for p in field))
         row = sk.table(sk.names(field))["meshes"][field[0].mesh]
@@ -624,7 +621,7 @@ class Buildings(unittest.TestCase):
                         looked.add(kit)
                         with self.subTest(kit=kit, side=key, role=role):
                             self.assertLess(open_joint(panels, result["geos"][key], heights), 0.005)
-        self.assertLessEqual({"dwarven", "orcish", "numenorean", "mannish", "elven_house_ruined"}, looked)
+        self.assertLessEqual({"dwarven_hall", "orc_stone", "old_stone", "bree_stone_blind", "rivendell_house"}, looked)
 
     def test_no_panel_stands_in_one_plane_with_the_next_of_its_course(self):
         for kit, table in installed_kits():
@@ -670,7 +667,7 @@ class Buildings(unittest.TestCase):
         run = "../props/meshy-desolation-models/Ruin_Wall_Mannish_Run"
         sk.use({"edges": [], "kit_table": dict(KIT_TABLE, mannish_ruined={"base": "worked", "files": {"wall": run, "wall_detail": run},
                                                                           "variants": {}, "share": 1.0, "own": [1.0, 1.0, 1.0], "whole": ["wall", "wall_detail"]})})
-        for kit, wall in (("dwarven", "wallkits/dwarven/"), ("mannish_ruined", wall_kits.kit_file(run))):
+        for kit, wall in (("dwarven_hall", "house_parts/dwarven/wall"), ("mannish_ruined", wall_kits.kit_file(run))):
             hall, cave = dict(stone("cave", kit), inner=True), face()
             for on_a, on_b, owner in ((hall, cave, "c"), (cave, hall, "f")):
                 with self.subTest(kit=kit, owner=owner):
@@ -688,7 +685,7 @@ class Buildings(unittest.TestCase):
                         self.assertEqual(sum(wall in mesh for mesh in stood), 1, stood)
 
     def test_every_closed_kit_side_is_closed_on_both_faces(self):
-        for kit, look in (("dwarven", ""), ("", "timber"), ("elven_house", ""), ("", "")):
+        for kit, look in (("dwarven_hall", ""), ("", "timber"), ("rivendell_wall", ""), ("", "")):
             composed, result = self.flat(house_map(kit, look))
             for key, rec in composed["sides"].items():
                 if rec.get("blocker") != sk.KIT:
@@ -713,7 +710,7 @@ class Buildings(unittest.TestCase):
         self.assertTrue(all(len(row) == 4 for row in table["looks"]))
 
     def test_one_post_per_corner_stood_by_its_middle(self):
-        for kit in ("dwarven", "dwarven_ruined"):
+        for kit in ("dwarven_hall", "dwarven_hall_ruined"):
             _, result = self.flat(house_map(kit))
             posts = [(key, p) for key, ps in result["pieces"].items() for p in ps if p.role == "kit_post"]
             self.assertEqual(len(posts), 4, kit)                                    # the house's four corners, once each
@@ -732,33 +729,33 @@ class Buildings(unittest.TestCase):
         """MAPEDIT.602: a street's side whose pieces are the town ring's own stands no post of the room's kit alone at its corners."""
         from bake.side_pieces import city_ring
         with mock.patch.object(city_ring, "is_ring_piece", lambda p: True):
-            _, result = self.flat(house_map("dwarven"))
+            _, result = self.flat(house_map("dwarven_hall"))
         self.assertFalse([p for ps in result["pieces"].values() for p in ps if p.role == "kit_post"])
-        _, result = self.flat(house_map("dwarven"))
+        _, result = self.flat(house_map("dwarven_hall"))
         self.assertTrue([p for ps in result["pieces"].values() for p in ps if p.role == "kit_post"])
 
     def test_no_post_where_the_side_kit_has_none(self):
-        _, result = self.flat(house_map("elven_house"))
+        _, result = self.flat(house_map("rivendell_wall"))
         self.assertFalse([p for ps in result["pieces"].values() for p in ps if p.role == "kit_post"])
 
     def test_a_front_lays_its_kits_bays_from_both_corners_and_an_inner_wall_does_not(self):
-        rooms, edges = house_map("elven_house")
-        plain, windowed = (wall_kits.kit_file(KIT_TABLE["elven_house"]["files"][piece]) for piece in ("wall", "wall_detail"))
+        rooms, edges = house_map("rivendell_wall")
+        plain, windowed = (wall_kits.kit_file(KIT_TABLE["rivendell_wall"]["files"][piece]) for piece in ("wall", "wall_detail"))
         for front, wanted in ((["wall_detail"], [windowed] * 4), (["wall", "wall_detail"], [plain, windowed, windowed, plain])):
-            table = dict(KIT_TABLE, elven_house=dict(KIT_TABLE["elven_house"], front=front))
+            table = dict(KIT_TABLE, rivendell_wall=dict(KIT_TABLE["rivendell_wall"], front=front))
             sk.use({"edges": [], "kit_table": table})
             _, result = self.flat((rooms, edges))
             for key in ("h:north|", "f:east|h:west"):
-                walls = sorted((p for p in result["pieces"][key] if p.role == sk.KIT and "elven_house" in p.mesh), key=lambda p: (p.x, p.y))
+                walls = sorted((p for p in result["pieces"][key] if p.role == sk.KIT and "rivendell/bay" in p.mesh), key=lambda p: (p.x, p.y))
                 self.assertEqual([p.mesh[4:].partition(":")[0] for p in walls], wanted, (key, front))
         inner = dict(edges[0], kit_a=edges[0]["kit_b"])
         self.assertNotIn("front", sk.record(pw.make_world(rooms), inner))
         self.assertTrue(sk.record(pw.make_world(rooms), edges[0])["front"])
 
     def test_a_wall_with_a_stated_window_lays_one_window_panel_on_its_side_and_under_the_rock_too(self):
-        rooms, edges = house_map("elven_house")
-        detail = wall_kits.kit_file(KIT_TABLE["elven_house"]["files"]["wall_detail"])
-        sk.use({"edges": [], "kit_table": dict(KIT_TABLE, elven_house=dict(KIT_TABLE["elven_house"], front=[], share=0.0))})
+        rooms, edges = house_map("rivendell_wall")
+        detail = wall_kits.kit_file(KIT_TABLE["rivendell_wall"]["files"]["wall_detail"])
+        sk.use({"edges": [], "kit_table": dict(KIT_TABLE, rivendell_wall=dict(KIT_TABLE["rivendell_wall"], front=[], share=0.0))})
         glazed = [dict(e, kit_a=dict(e["kit_a"], glazed=True)) if e["key"] == "h:north|" else e for e in edges]
         for below in ((), ("h",)):
             world = pw.make_world(rooms)
@@ -766,14 +763,14 @@ class Buildings(unittest.TestCase):
             composed = sc.compose(world, glazed)
             doc = {"sides": composed["sides"], "runs": composed["runs"]}
             result = sp.run(world, glazed, doc, ground_of(lambda X, Y: 10.0 + 0.0 * X))
-            shown = {key: sum(p.mesh[4:].partition(":")[0] == detail for p in ps) for key, ps in result["pieces"].items()}
+            shown = {key: sum(p.role == sk.KIT and p.mesh[4:].partition(":")[0] == detail for p in ps) for key, ps in result["pieces"].items()}
             self.assertEqual({key: n for key, n in shown.items() if n}, {"h:north|": 1}, below)
 
     def test_a_kit_with_no_share_of_details_lays_them_only_on_a_front(self):
-        rooms, edges = house_map("elven_house")
-        detail = wall_kits.kit_file(KIT_TABLE["elven_house"]["files"]["wall_detail"])
+        rooms, edges = house_map("rivendell_wall")
+        detail = wall_kits.kit_file(KIT_TABLE["rivendell_wall"]["files"]["wall_detail"])
         for share, some in ((0.0, False), (0.35, True)):
-            table = dict(KIT_TABLE, elven_house=dict(KIT_TABLE["elven_house"], front=[], share=share))
+            table = dict(KIT_TABLE, rivendell_wall=dict(KIT_TABLE["rivendell_wall"], front=[], share=share))
             sk.use({"edges": [], "kit_table": table})
             _, result = self.flat((rooms, edges))
             self.assertEqual(any(p.mesh[4:].partition(":")[0] == detail for ps in result["pieces"].values() for p in ps), some, share)
@@ -788,8 +785,8 @@ class Buildings(unittest.TestCase):
         self.assertFalse([p for p in result["pieces"].get("f:east|g:west", []) if p.role in sk.ROLES])
 
     def test_seeded_the_same_every_bake(self):
-        one = [(k, p.mesh, p.x, p.y, p.z, p.yaw, p.ar, p.h, p.tint) for k, ps in sorted(self.flat(house_map("dwarven_ruined"))[1]["pieces"].items()) for p in ps]
-        two = [(k, p.mesh, p.x, p.y, p.z, p.yaw, p.ar, p.h, p.tint) for k, ps in sorted(self.flat(house_map("dwarven_ruined"))[1]["pieces"].items()) for p in ps]
+        one = [(k, p.mesh, p.x, p.y, p.z, p.yaw, p.ar, p.h, p.tint) for k, ps in sorted(self.flat(house_map("dwarven_hall_ruined"))[1]["pieces"].items()) for p in ps]
+        two = [(k, p.mesh, p.x, p.y, p.z, p.yaw, p.ar, p.h, p.tint) for k, ps in sorted(self.flat(house_map("dwarven_hall_ruined"))[1]["pieces"].items()) for p in ps]
         self.assertEqual(one, two)
 
 
@@ -932,8 +929,8 @@ class Drops(unittest.TestCase):
         sk.use({"edges": [], "kit_table": KIT_TABLE})
         for rise in (5.8, 9.2, 11.5):
             rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1, "INDOORS", floor=10.0 + rise)}
-            face = stone("building", "dwarven", built=True, roofed=True)
-            edges = [closed("h", "north", "n", "south", kit_a=face, kit_b=face, side_kit="dwarven")]
+            face = stone("building", "dwarven_hall", built=True, roofed=True)
+            edges = [closed("h", "north", "n", "south", kit_a=face, kit_b=face, side_kit="dwarven_hall")]
             _, result = laid(rooms, edges, ground_of(lambda X, Y, high=10.0 + rise: np.where(Y > CELL * 0.5, high, 10.0)))
             corners = {}
             for p in result["pieces"]["h:north|n:south"]:
@@ -949,8 +946,8 @@ class Drops(unittest.TestCase):
 
     def test_two_roofed_rooms_a_drop_apart_get_no_housed_course(self):
         rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1, "INDOORS", floor=15.8)}
-        face = stone("building", "dwarven", built=True, roofed=True)
-        edges = [closed("h", "north", "n", "south", kit_a=face, kit_b=face, side_kit="dwarven")]
+        face = stone("building", "dwarven_hall", built=True, roofed=True)
+        edges = [closed("h", "north", "n", "south", kit_a=face, kit_b=face, side_kit="dwarven_hall")]
         _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where(Y > CELL * 0.5, 15.8, 10.0)))
         walls = [p for p in result["pieces"]["h:north|n:south"] if p.role == sk.KIT]
         self.assertTrue(walls)
@@ -1186,7 +1183,7 @@ class InAWay(unittest.TestCase):
         composed, result = laid(*house_map(), self.ground)
         key = "f:east|h:west"
         g = result["geos"][key]
-        rec = dict(composed["sides"][key], doorway={"piece": "", "file": "", "family": "building", "kit": "dwarven"})
+        rec = dict(composed["sides"][key], doorway={"piece": "", "file": "", "family": "building", "kit": "dwarven_hall"})
         free = sk.lay(sp, g, rec, self.ground, {})
         reach = max(sk.thin_of(p) for p in free if p.role == "kit_wall")
         for u in (2.0, g.L / 2.0, g.L - 2.0):
@@ -1370,8 +1367,8 @@ class Ways(unittest.TestCase):
     def test_a_road_through_a_dwarven_wall_is_laid_as_the_edge_gives_it(self):
         # S4b B11b: a way with no leaf through a kit's wall is the KIT's arch, a doorway prop's gap the prop alone: KitFace.doorway() decides both
         # (tests/edge_kinds_smoke.gd doorway_owner()); the side stage reads the edge's doorway and decides neither again (r8a)
-        for way in ({"piece": "gate", "file": "wallkits/dwarven/gate", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate", "of": "gate"},
-                    {"piece": "", "file": "", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate"}):
+        for way in ({"piece": "gate", "file": "house_parts/dwarven/gate", "family": "worked", "kit": "dwarven_hall", "arch": "house_parts/dwarven/gate", "of": "gate"},
+                    {"piece": "", "file": "", "family": "worked", "kit": "dwarven_hall", "arch": "house_parts/dwarven/gate"}):
             for extra in ({}, {"through": True}, {"doorway_prop": {"kind": "archway", "dropped": False}}):
                 e = {"kind": "open", "door": False, "doorway": dict(way), **extra}
                 self.assertEqual(sk.doorless(e), way, extra)
@@ -1380,7 +1377,7 @@ class Ways(unittest.TestCase):
         """FEAT.217: the door's baked look (DoorLook: a kit leaf) hangs in the kit's doorway at the size of its clear opening, never wider than the gap;
         the header row carries it; the opening is the edge's doorway.opening (FIX.922)."""
         rooms, edges = way_map()
-        edges[0]["door"].update(leaf="kit", kit="dwarven", material="stone")
+        edges[0]["door"].update(leaf="kit", kit="dwarven_hall", material="stone")
         composed, result = self.flat((rooms, edges))
         ent = composed["sides"][self.KEY]["entrance"]
         self.assertEqual((ent["frame"], ent["leaf"], ent["material"]), ("kit_doorway", "kit", "stone"))
@@ -1388,7 +1385,7 @@ class Ways(unittest.TestCase):
         self.assertLessEqual(ent["opening"][0], ent["width"])
         self.assertEqual(result["entrances"][self.KEY][4], {"frame": "kit_doorway", "opening": ent["opening"]})
         # FIX.922: the opening is the edge's (KitFace.doorway() writes WayOpening's), read as it is; none written, none made up
-        own = {"doorway": {"piece": "gate", "file": "wallkits/dwarven/gate", "kit": "dwarven", "opening": {"width": 1.5, "height": 3.05, "shape": "arch"}}}
+        own = {"doorway": {"piece": "gate", "file": "house_parts/dwarven/gate", "kit": "dwarven_hall", "opening": {"width": 1.5, "height": 3.05, "shape": "arch"}}}
         self.assertEqual(sk.clear_of(own), [1.5, 3.05])
         self.assertEqual(sk.clear_of({"doorway": {"piece": "gate_rock", "kit": ""}}), [])
 
@@ -1736,7 +1733,7 @@ class LaidDoorway(unittest.TestCase):
     def test_every_laid_doorways_middle_is_the_middle_of_the_wall_beside_it(self):
         sk.use({"edges": [], "kit_table": KIT_TABLE})
         self.addCleanup(sk.use, {"edges": []})
-        for file in ("dungeonkit/gate", "wallkits/dwarven/gate", "wallkits/dwarven/gate-ruined", "wallkits/elven/gate-open", "wallkits/timber/gate"):
+        for file in ("dungeonkit/gate", "house_parts/dwarven/gate", "house_parts/dwarven/gate-ruined", "wallkits/elven/gate-open", "wallkits/timber/gate"):
             _, result = laid(*way_map(file=file), ground_of(lambda X, Y: np.full(X.shape, 10.0)))
             key = "f:east|h:west"
             ps, g = result["pieces"][key], result["geos"][key]
@@ -1761,7 +1758,7 @@ if __name__ == "__main__":
 OPENING = {"width": 2.7, "height": 3.4, "shape": "arch"}       # a doorway's opening as KitFace.doorway() writes it (WayOpening, FIX.922)
 
 
-def way_map(kind="opening", door=True, piece="gate", file="dungeonkit/gate", secret=False, kit="dwarven", leaf="kit"):
+def way_map(kind="opening", door=True, piece="gate", file="dungeonkit/gate", secret=False, kit="dwarven_hall", leaf="kit"):
     """house_map() with a way through the field's side of the house (KitFace.annotate()'s `doorway`, S3.3 C): a door, an open way or a secret."""
     rooms, edges = house_map(kit)
     way = dict(edges[0], kind=kind, way_kind="door" if door else "open",

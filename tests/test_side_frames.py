@@ -150,9 +150,9 @@ class Frames(unittest.TestCase):
 
     def test_a_walked_roof_has_no_wall_and_its_neighbour_keeps_its_own(self):
         table, facts = frame_table(n=3, storeys=(0,))
-        wall = tk.stone("building", "dwarven")
+        wall = tk.stone("building", "dwarven_hall")
         for e in table["edges"]:
-            e.update(kit_a=wall, side_kit="dwarven", outside_kit="dwarven")
+            e.update(kit_a=wall, side_kit="dwarven_hall", outside_kit="dwarven_hall")
         base = pw.make_world(facts)
         walled = {k for f in sf.lay_frames(dict(base), table) for k, ps in f["result"]["pieces"].items() if ps}
         self.assertEqual(walled, {e["key"] for e in table["edges"]})
@@ -460,7 +460,7 @@ def house_frame(n=3, storeys=(0,), floors=None, scale=None, door=True, faceless=
     rooms, edges, facts = {}, [], {}
 
     def face(rid):
-        return None if rid in faceless else tk.stone("building", "dwarven", roofed=True)
+        return None if rid in faceless else tk.stone("building", "dwarven_hall", roofed=True)
 
     for s in storeys:
         ids = ["h%dr%d" % (s, i) for i in range(n)]
@@ -469,13 +469,13 @@ def house_frame(n=3, storeys=(0,), floors=None, scale=None, door=True, faceless=
             rooms[rid] = [200 + i - 0.5, 80 - 0.5, size, size, s, (floors or {}).get(rid, 0.0), size, "kkkk"]
             facts[rid] = fact("INDOORS")
             for side in ("north", "south") + (("west",) if i == 0 else ()) + (("east",) if i == n - 1 else ()):
-                edges.append(dict(closed(rid, side), kit_a=face(rid), side_kit="dwarven", outside_kit="dwarven"))
+                edges.append(dict(closed(rid, side), kit_a=face(rid), side_kit="dwarven_hall", outside_kit="dwarven_hall"))
         for i in range(n - 1):
             a, b = ids[i], ids[i + 1]
-            e = dict(closed(a, "east", b, "west"), kit_a=face(a), kit_b=face(b), side_kit="dwarven")
+            e = dict(closed(a, "east", b, "west"), kit_a=face(a), kit_b=face(b), side_kit="dwarven_hall")
             if i == 0:
                 e.update(kind="opening", way_kind="door" if door else "open", exit_a=True, exit_b=True, discovery={},
-                         doorway={"piece": "gate" if door else "", "file": "dungeonkit/gate" if door else "", "family": "worked", "kit": "dwarven"})
+                         doorway={"piece": "gate" if door else "", "file": "dungeonkit/gate" if door else "", "family": "worked", "kit": "dwarven_hall"})
                 if door:
                     e["door"] = {"family": "", "flags": [], "secret": False, "size": 1.0}
             edges.append(e)
@@ -740,7 +740,7 @@ class KitWalls(unittest.TestCase):
             self.assertEqual(sorted(p.role for p in pair), sorted((sk.KIT, sk.LINING)))
             self.assertAlmostEqual(abs((pair[0].yaw - pair[1].yaw) % (2 * math.pi) - math.pi), 0.0, delta=1e-6)
             self.assertAlmostEqual(pair[0].x, (201 + 0.5) * CELL, delta=sk.SEAM_STEP + 1e-6)
-        self.assertTrue(all(p.mesh.startswith("kit:wallkits/dwarven/") for p in walls))
+        self.assertTrue(all(p.mesh.startswith("kit:house_parts/dwarven/") for p in walls))
         posts = [p for ps in kit_pieces(framed).values() for p in ps if p.role == "kit_post"]
         corners = {(round(p.x, 1), round(p.y, 1)) for p in posts}
         self.assertEqual(len(corners), len(posts))                                 # one post a corner
@@ -939,8 +939,8 @@ class KitWalls(unittest.TestCase):
             table["edges"].remove(west)
             table["edges"].append(dict(closed("up", "east", "h0r0", "west"), kind="opening", way_kind="door", exit_a=True,
                                        exit_b=bool(door.get("secret")), discovery={}, door=dict({"family": "", "flags": [], "secret": False, "size": 1.0}, **door), kit_a=stone,
-                                       kit_b=stone, side_kit="dwarven",
-                                       doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "kit": "dwarven"}))
+                                       kit_b=stone, side_kit="dwarven_hall",
+                                       doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "kit": "dwarven_hall"}))
         return table, facts
 
     def west_of_h0r0(self, table, framed):
@@ -965,7 +965,7 @@ class KitWalls(unittest.TestCase):
 
         world = {"rooms": {"low": {"rect": [0, 0, 1, 2], "floor": 0.0, "sky": "underground"},
                            "high": {"rect": [-1, 0, 0, 2], "floor": 4.0, "sky": "underground"}}}
-        edge = dict(closed("low", "west"), kit_a=tk.stone("stone", "dwarven"))
+        edge = dict(closed("low", "west"), kit_a=tk.stone("stone", "dwarven_hall"))
         g = foot_course._frame("high:east|", pw.stretch_of(world["rooms"], {"key": "", "a": "low", "dir_a": "west"}), "west")
         above = [sk.piece(sp, g, "above", sk.KIT, u, 1.0, g.L / 2.0, 8.0 - foot, g.face_yaw, 0, 1, foot, True, 1.0)
                  for u, foot in ((g.L / 4.0, left), (3.0 * g.L / 4.0, right))]
@@ -1035,7 +1035,7 @@ class KitWalls(unittest.TestCase):
         hall[3] = 2.0
         path[1] += 1.0
         facts["tower"] = fact("INDOORS")
-        table["edges"].append(dict(closed("tower", "east"), kit_a=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven"))
+        table["edges"].append(dict(closed("tower", "east"), kit_a=tk.stone("building", "dwarven_hall", roofed=True), side_kit="dwarven_hall"))
 
         framed = laid(table, facts)
         self.assertEqual(sf.failures(framed), [])
@@ -1075,7 +1075,7 @@ class KitWalls(unittest.TestCase):
         rooms = table["frames"][HOUSE]["rooms"]
         rooms["top"] = list(rooms["h0r2"][:5]) + [4.6] + list(rooms["h0r2"][6:])
         facts["top"] = fact("INDOORS")
-        table["edges"] += [dict(closed("top", side), kit_a=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven", outside_kit="dwarven")
+        table["edges"] += [dict(closed("top", side), kit_a=tk.stone("building", "dwarven_hall", roofed=True), side_kit="dwarven_hall", outside_kit="dwarven_hall")
                            for side in ("north", "east", "south")]
         framed = laid(table, facts)
         self.assertEqual(sf.failures(framed), [])
@@ -1098,10 +1098,10 @@ class KitWalls(unittest.TestCase):
         rooms = table["frames"][HOUSE]["rooms"]
         rooms["top"] = list(rooms["h0r2"][:5]) + [rise] + list(rooms["h0r2"][6:])
         facts["top"] = fact("INDOORS")
-        table["edges"] += [dict(closed("top", side), kit_a=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven", outside_kit="dwarven")
+        table["edges"] += [dict(closed("top", side), kit_a=tk.stone("building", "dwarven_hall", roofed=True), side_kit="dwarven_hall", outside_kit="dwarven_hall")
                            for side in ("north", "east", "south")]
-        table["edges"].append(dict(closed("top", "west", "h0r1", "east"), kit_a=tk.stone("building", "dwarven", roofed=True),
-                                   kit_b=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven"))
+        table["edges"].append(dict(closed("top", "west", "h0r1", "east"), kit_a=tk.stone("building", "dwarven_hall", roofed=True),
+                                   kit_b=tk.stone("building", "dwarven_hall", roofed=True), side_kit="dwarven_hall"))
         framed = sf.lay_frames(pw.make_world(facts), table)
         self.assertEqual(sf.failures(framed), [])
         pieces = kit_pieces(framed)
@@ -1302,9 +1302,9 @@ class WorldStoreys(unittest.TestCase):
                  "att": dict(fact("INDOORS"), x=20, y=5, z=1, floor=14.0), "land": dict(fact("FIELD"), x=0, y=0, floor=10.0)}
         world = pw.make_world(rooms)
         world.update(aloft=set(), small=set())
-        wall = tk.stone("building", "dwarven", roofed=True)
-        edges = [dict(closed(r, s), kit_a=wall, side_kit="dwarven", outside_kit="dwarven") for r in ("cel", "cel2", "att")
-                 for s in ("north", "south")] + [dict(closed("cel", "east", "cel2", "west"), kit_a=wall, kit_b=wall, side_kit="dwarven")]
+        wall = tk.stone("building", "dwarven_hall", roofed=True)
+        edges = [dict(closed(r, s), kit_a=wall, side_kit="dwarven_hall", outside_kit="dwarven_hall") for r in ("cel", "cel2", "att")
+                 for s in ("north", "south")] + [dict(closed("cel", "east", "cel2", "west"), kit_a=wall, kit_b=wall, side_kit="dwarven_hall")]
         return world, edges, {"cel": -1, "cel2": -1, "att": 1}
 
     def test_a_room_off_storey_0_has_its_kit_walls_at_its_storey_off_its_level(self):
@@ -1629,7 +1629,7 @@ class RailsOnACourseWall(unittest.TestCase):
     def test_only_an_upper_storeys_rail_below_the_top_of_a_walkless_wall_is_not_laid(self):
         table, facts = frame_table(n=2, storeys=(0, 1, 2))
         for e in table["edges"]:
-            e["kit_a"] = dict(tk.stone("building", "dwarven"), low=1.6)
+            e["kit_a"] = dict(tk.stone("building", "dwarven_hall"), low=1.6)
         world = pw.make_world(facts)
         world["ring_courses"] = {FRAME: [{"open": True, "parts": [{"kind": "stone", "points": [[99.5, 50.5], [101.5, 50.5]], "reason": "the city wall",
                                                                     "assembly": "harlond"}]}]}
