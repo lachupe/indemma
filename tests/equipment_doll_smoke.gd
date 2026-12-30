@@ -364,6 +364,36 @@ func picking_leaves_the_doll() -> void:
 	check(window.action_bar.visible and doll.get_global_rect() == still,
 		"picking a thing and MUME's answers leave the doll its size: %s, was %s" % [doll.get_global_rect(), still])
 	await snap("MAPEDIT.1780-2-row-chosen-and-messages")
+	if not OS.get_environment("SNAP_DIR").is_empty():
+		var cell: Control = window.cell_for("inventory", 0)
+		var carried_name := Label.new()
+		carried_name.text = "a loaf of bread"
+		var data: Variant = cell._get_drag_data(Vector2.ZERO)
+		cell.force_drag(data, carried_name)
+		for spot: float in [0.2, 0.5, 0.8]:
+			var motion := InputEventMouseMotion.new()
+			motion.position = root.get_final_transform() * (still.position + still.size * Vector2(0.5, spot))
+			motion.global_position = motion.position
+			motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+			Input.parse_input_event(motion)
+			for i: int in range(8):
+				await process_frame
+			print("SNAPINFO doll ", doll.get_global_rect(), " was ", still, " dragging ", root.gui_is_dragging())
+			await snap("MAPEDIT.1780-3-dragging-over-the-figure-%d" % int(spot * 10))
+		var up := InputEventMouseButton.new()
+		up.button_index = MOUSE_BUTTON_LEFT
+		up.pressed = false
+		up.position = root.get_final_transform() * (still.position + still.size * 0.5)
+		up.global_position = up.position
+		Input.parse_input_event(up)
+		for i: int in range(8):
+			await process_frame
+		window.feedback.add("You can't wear a loaf of bread.")
+		window.say("You can't wear a loaf of bread.")
+		for i: int in range(12):
+			await process_frame
+		print("SNAPINFO doll dropped ", doll.get_global_rect(), " was ", still, " dragging ", root.gui_is_dragging())
+		await snap("MAPEDIT.1780-4-dropped-and-refused")
 	window.clear_selection()
 	window.feedback.clear()
 	window.say("")

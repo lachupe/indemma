@@ -193,6 +193,22 @@ func mob_checks(app: Node3D, studio: DemoStudio) -> void:
 	await frames(2)
 	check(other.target() == "bashed" and view.target() != "bashed", "Broghha bashes the orc: %s, %s" % [view.target(), other.target()])
 	studio.act_on("get_up", orc)
+	if not OS.get_environment("SNAP_DIR").is_empty():
+		app.hud.visible = false
+		await create_timer(15.0).timeout
+		app.rig.follow_enabled = false
+		app.rig.pitch = 0.12
+		app.rig.yaw = atan2(other.global_position.x - view.global_position.x, other.global_position.z - view.global_position.z) + PI * 0.5
+		app.rig.focus = other.global_position + Vector3.UP
+		app.rig.snap_zoom(app.rig.closest())
+		app.rig.update_camera()
+		await frames(20)
+		await snap("MAPEDIT.1791-side-0-before")
+		studio.act_on("bash_fail_by", broghha, orc)
+		for moment: int in 8:
+			await create_timer(0.2).timeout
+			await snap("MAPEDIT.1791-side-%d-after" % (moment + 1))
+		return
 	studio.act_on("bash_fail_by", broghha, orc)
 	await create_timer(0.25).timeout
 	await snap("MAPEDIT.1791-1")

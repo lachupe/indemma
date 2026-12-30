@@ -31,11 +31,87 @@ func run() -> void:
 	if not await SmallWorld.load_into(self, app):
 		return
 	await stand()
+	if not OS.get_environment("SNAP_DIR").is_empty():
+		await extras()
+		end_test(0)
+		return
 	if place("plant") != Vector3.INF and place("door") != Vector3.INF:
 		await compare()
 		await doors_and_the_enemy()
 	print("click views smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
+
+func double_at(at: Vector2) -> void:
+	for twice: bool in [false, true]:
+		for pressed: bool in [true, false]:
+			var event := InputEventMouseButton.new()
+			event.position = root.get_final_transform() * at
+			event.global_position = event.position
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+			event.pressed = pressed
+			event.double_click = twice and pressed
+			Input.parse_input_event(event)
+			await settle(1)
+	await settle(4)
+
+func log_line(words: String) -> void:
+	link.package_received.emit("MMapper.Log.Line", {"about": "other", "plain": words, "text": words, "priority": 4.0, "route": "log", "rule": "comm.say", "count": 1, "time": 1767100000})
+
+func extras() -> void:
+	await create_timer(5.0).timeout
+	app.hud.set_view_mode("log", false)
+	log_line("Kili says 'before the walk'")
+	for lap: int in 3:
+		for how: String in [MapMatch.TRACKED, MapMatch.CONFIRMED]:
+			app.session_controller.on_remote_position({"sync": {"how": how, "room": "1", "count": 1}, "serverId": SERVER})
+			await settle(3)
+		log_line("Kili says 'step %d'" % (lap + 1))
+	await settle(10)
+	await snap("MAPEDIT.1770-log-with-lines-after-six-position-changes")
+	await look_from(FIRST)
+	await clear_up()
+	app.occupants.process_mode = Node.PROCESS_MODE_DISABLED
+	var orc: Node3D = app.occupants.view_of(ORC)
+	var eye: Vector3 = root.get_camera_3d().global_position
+	var found: bool = false
+	for turn: int in 16:
+		var way := Vector3(sin(turn * TAU / 16.0), 0.0, cos(turn * TAU / 16.0))
+		orc.global_position = Vector3(eye.x, app.actor.global_position.y, eye.z) + way * 3.0
+		var at: Vector2 = await aim_at(orc.global_position + Vector3(0.0, 1.0, 0.0), FIRST)
+		var query := PhysicsRayQueryParameters3D.create(eye, orc.global_position + Vector3.UP)
+		var kind: String = app.commands.object_at(at, true, {})
+		print("SNAPINFO turn ", turn, " ", kind, " ", root.get_world_3d().direct_space_state.intersect_ray(query).size())
+		await snap("person-turn-%02d" % turn)
+		if kind == "mob" and not found:
+			found = true
+			await snap("MAPEDIT.1786-person-%02d-before" % turn)
+			await press_at(at, MOUSE_BUTTON_RIGHT)
+			print("SNAPINFO ", happened())
+			await snap("MAPEDIT.1786-person-%02d-right-clicked" % turn)
+			await clear_up()
+			await press_at(at, MOUSE_BUTTON_LEFT)
+			await snap("MAPEDIT.1783-person-%02d-left-clicked" % turn)
+			await clear_up()
+	var at: Vector2 = await aim("door", FIRST)
+	await snap("MAPEDIT.1783-door-1-before")
+	await double_at(at)
+	print("SNAPINFO door ", happened())
+	await snap("MAPEDIT.1783-door-2-double-clicked")
+	await clear_up()
+	at = await aim("plant", FIRST)
+	await press_at(at, MOUSE_BUTTON_LEFT)
+	print("SNAPINFO plant ", happened())
+	await snap("MAPEDIT.1783-plant-left-clicked")
+	await clear_up()
+	await look_from(HIGH)
+	link.feed([[Protocol.CHAR_VITALS, {"hp": 394, "maxhp": 394, "mana": 31, "maxmana": 93, "mp": 148, "maxmp": 148}]])
+	await set_fight(true)
+	await create_timer(2.0).timeout
+	await snap("MAPEDIT.1790-fight-strip-full-hits")
+	link.feed([[Protocol.CHAR_VITALS, {"hp": 212}]])
+	await create_timer(3.0).timeout
+	await snap("MAPEDIT.1790-fight-strip-half-hits")
 
 func stand() -> void:
 	link.feed([ProtocolFrames.char_name("Tester")])

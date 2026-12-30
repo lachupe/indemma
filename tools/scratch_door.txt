@@ -1,15 +1,41 @@
 #hour 12.5
 #weather clear
 #goto 123232
-#cam pose 1232 15.79 222.65 0 45.8
 #graphics anti_aliasing smaa
-#shot FIX.1964-smaa
+#cam pose 1232.00 15.79 222.65 0.0 45.8
+#shot FIX.1964-move-smaa-0
+#cam pose 1232.03 15.79 222.65 0.1 45.8
+#shot FIX.1964-move-smaa-1
+#cam pose 1232.06 15.79 222.65 0.2 45.8
+#shot FIX.1964-move-smaa-2
+#cam pose 1232.09 15.79 222.65 0.3 45.8
+#shot FIX.1964-move-smaa-3
+#cam pose 1232.12 15.79 222.65 0.4 45.8
+#shot FIX.1964-move-smaa-4
+#cam pose 1232.15 15.79 222.65 0.5 45.8
+#shot FIX.1964-move-smaa-5
+#cam pose 1232.18 15.79 222.65 0.6 45.8
+#shot FIX.1964-move-smaa-6
+#cam pose 1232.21 15.79 222.65 0.7 45.8
+#shot FIX.1964-move-smaa-7
 #graphics anti_aliasing msaa
-#shot FIX.1964-msaa
-#cam pose 1232.05 15.79 222.65 0 45.8
-#shot FIX.1964-msaa-step
-#graphics anti_aliasing smaa
-#shot FIX.1964-smaa-step
+#cam pose 1232.00 15.79 222.65 0.0 45.8
+#shot FIX.1964-move-msaa-0
+#cam pose 1232.03 15.79 222.65 0.1 45.8
+#shot FIX.1964-move-msaa-1
+#cam pose 1232.06 15.79 222.65 0.2 45.8
+#shot FIX.1964-move-msaa-2
+#cam pose 1232.09 15.79 222.65 0.3 45.8
+#shot FIX.1964-move-msaa-3
+#cam pose 1232.12 15.79 222.65 0.4 45.8
+#shot FIX.1964-move-msaa-4
+#cam pose 1232.15 15.79 222.65 0.5 45.8
+#shot FIX.1964-move-msaa-5
+#cam pose 1232.18 15.79 222.65 0.6 45.8
+#shot FIX.1964-move-msaa-6
+#cam pose 1232.21 15.79 222.65 0.7 45.8
+#shot FIX.1964-move-msaa-7
+#graphics anti_aliasing msaa
 #hud show
 #open settings graphics
-#shot FIX.1964-settings
+#shot FIX.1964-settings-msaa
