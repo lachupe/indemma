@@ -66,6 +66,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 from bake.shared import paths  # noqa: E402
 import release_set  # noqa: E402
+from asset_list import CATALOGUE_FILES  # noqa: E402
 
 SCHEMA = 1
 STATUSES = ("used", "listed-only", "unreferenced", "import-sidecar", "licence/readme")
@@ -868,10 +869,10 @@ def chain_of(census, rel, limit=12):
     return out
 
 
-def census_of(root, packs, world=(), not_in=(), tracked=None, asset_list=None, library=None, unread=()):
+def census_of(root, packs, world=(), not_in=(), tracked=None, asset_list=None, library=None, unread=CATALOGUE_FILES):
     """The rows {rel: {pack, path, bytes, status, reason, chain}} of every pack file, and the run's notes. `library`:
     (files, where) of library_files(), the library's files beside this checkout's (a release checkout lacks most).
-    `unread`: data files whose naming of a model does not count (asset_list.CATALOGUE_FILES, for what is really drawn)."""
+    `unread`: data files whose naming of a model does not count (asset_list.CATALOGUE_FILES: lists of all models)."""
     files, where = pack_files(root, packs, not_in), {}
     if library:
         lib_files, where = library
