@@ -420,7 +420,7 @@ func check_wall_side(plan: Dictionary, id: String, side: String) -> void:
 		var cross: Vector3 = (points[i + 1] - points[i]).cross(points[i + 2] - points[i])
 		for k: int in range(3):
 			var at: Vector2 = along_side(points[i + k], id, side)
-			if absf(at.x) < 6.0:
+			if absf(at.x) < 5.5:
 				var lane: int = roundi(at.x)
 				feet[lane] = minf(TypedRead.num(feet, lane, INF), points[i + k].y)
 			lowest_y = minf(lowest_y, normals[i + k].y)
@@ -627,17 +627,20 @@ func lights_in(node: Node) -> int:
 		count += 1
 	return count
 
+func open_app() -> void:
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	root.add_child(app)
+	current_scene = app
+
 func check_explorer() -> void:
 	var xml_path: String = "user://place-envelope-test-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://place-envelope-test-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
 	SeedMaps.write(xml_path, made_up_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up_overlay())) == OK, "The made-up overlay is written")
-	app = load("res://scenes/world.tscn").instantiate()
-	app.auto_load = false
-	app.persist_settings = false
-	root.add_child(app)
-	current_scene = app
+	open_app()
 	var baked_folder: String = BakedFixture.folder_for("place_envelope")
 	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
 	await BakedFixture.within(baked_folder, explore.bind(xml_path, overlay_path))
@@ -668,6 +671,7 @@ func check_gathered_roofs() -> void:
 	await BakedFixture.within(baked_folder, gathered_roofs.bind(xml_path, overlay_path))
 
 func gathered_roofs(xml_path: String, overlay_path: String) -> void:
+	open_app()
 	app.startup_watch.begin_load(xml_path, overlay_path)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the hall's load"):
 		return
@@ -685,6 +689,8 @@ func gathered_roofs(xml_path: String, overlay_path: String) -> void:
 	check(TypedRead.num(roofs, north) > Grid.LEVEL_HEIGHT + 3.5,
 		"An open way's rock starts above the whole stair over it, not the room beside alone: %s" % [roofs])
 	check(not roofs.has(Grid.SIDES.find("east")), "and a way with a door keeps its rock over the door: %s" % [roofs])
+	app.queue_free()
+	await process_frame
 
 func check_queued_work(window: MapWindow) -> void:
 	var envelope_node: PlaceEnvelope = window.place_envelope
