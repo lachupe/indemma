@@ -88,3 +88,7 @@ found by a code review of FIX.998; no player reported it (requests none. dropped
 ## Request link 2026-12-22
 
 these requests belong to FIX.998; only the note of the first drop brought their ids into this record (requests none. dropped c4a630448ffc72babc4c5b0b47c6e246, which held camera in room 5942 at 5074.58:34.96:692.6:159.2:32.7. dropped 63fa2b3d0611567a8ebb38ea1e6986c7, which held camera in room 3906 at 3044.73:38.05:-403.11:1.5:52.4)
+
+## House kit check 2026-12-30
+
+Fix 1d18760072 is on main and its rule was read as right by the review of 29 December. Closed on the landed fix: the look on the landed build that the review asked for was not made.
