@@ -46,3 +46,7 @@ Capture rooms: 22020, 22021
 ## Note 2026-12-30
 
 Built 1d12e244041b on fix/2388-library-foliage-1230, not landed. Words relied on: 22020 "Great boughs arch high above, forming a vast dome", "Bookshelves and tables stand in ranks"; 22021 "Chairs enough for many elves", "canopied by a living bough stand two thrones". Cause: both rooms are one storey up (floor 22.6 city), where the crown and sprays of the trunk tree at their shared corner hang; living walls are not the cause. Fix: tools/house_lab/lorien_city.py:clearings writes trees[].clear, city_batches.gd drops whole clumps in it; fact city.mallorn_clearings (needs architecture review). Measured triangles at 0-3.6 m: crown 290/432 -> 0, sprays 812/1088 -> 0 (22020/22021). Tree 0 loses 26% crown, 22% sprays; other trees untouched. No bake. Rollback: revert the commit. Left: independent review, mallorn_city_smoke, gate, pictures.
+
+## Decisions and evidence
+
+30 Dec 19:32, House kit: branch fix/2388-library-foliage-1230 @ 05b2375859, no bake input. Pictures before/after judged clear (storage/topics/house-kit-1228/library/sheet1.jpg, sheet2.jpg). Independent review LAND at 1d12e24404 (REVIEW-2388.md); its two findings fixed after it (clearing in a job and kept; smoke counts leaves left in the rooms), and the packed vertex format kept, which warm_kinds_smoke asked for. Next: when bake1230e has landed, merge main, quick_gate --landing, hand over. Known: beyond 48 m the simpler crown reaches into the rooms again; test_lorien_small_landmarks red on the rented machine by rounding, to be run on arch.
