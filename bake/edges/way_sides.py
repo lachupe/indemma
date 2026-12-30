@@ -168,7 +168,7 @@ def hand_holds(step, edge, f, faces, rect, side, stretch):
 
 def dry_stretch(step, faces, side, rects, low, high):
     spans = [(low, high)]
-    for f, rect in zip(FACES, rects):
+    for f, rect in zip(FACES, rects, strict=True):
         rid = faces[f]["room"]
         if not (step.overlay.rooms().get(rid) or {}).get("open_over_water"):
             continue
@@ -202,14 +202,14 @@ def centre_windows(step, edge, faces, placed, *, check_water=False):
         if dry != (low, high) and float(dry[1] - dry[0]) * float(geometry.GRID_SIZE) >= walk_opening.CLEAR_WAY:
             low, high = dry
             on_bank = True
-    held = {f for f, rect in zip(FACES, rects) if placed and hand_holds(step, edge, f, faces, rect, side, (low, high))}
+    held = {f for f, rect in zip(FACES, rects, strict=True) if placed and hand_holds(step, edge, f, faces, rect, side, (low, high))}
     if natural and not held:
         length = float(high - low) * float(geometry.GRID_SIZE)
         scale = min(step.layout.scale_of(face["room"]) for face in faces.values())
         for face in faces.values():
             if face["window"]["width"] * scale > length + WINDOW_STEP:
                 raise BadRow(f"{edge['key']}: opening exceeds shared stretch {length}")
-    for f, rect in zip(FACES, rects):
+    for f, rect in zip(FACES, rects, strict=True):
         if f in held:
             continue
         start, end = geometry.side_span(rect, side)
