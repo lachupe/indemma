@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "UX & UI"
 track: "UX & UI"
 verification: {"scenario": "One click on War in the right-hand column opens the war pages, Warlords at most one more click away"}
 topic_plan: "self"
 fast_check: "tests/menu_smoke.gd"
 deep_check: "tests/wave4_dialogs_smoke.gd"
+implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX & UI"]
+stage: "in-progress"
+branch: "feat/918-war-button-1230"
+worktree: "mume3d-war-button-1230"
+assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-war-button-1230", "branch": "feat/918-war-button-1230", "started": "2026-12-30T19:16:26Z"}
 ---
 
 # FEAT.918 — War button in the right-hand column: war page, Warlords, Conquerors, Explorers one click away
