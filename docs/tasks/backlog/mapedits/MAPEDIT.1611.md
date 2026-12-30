@@ -181,3 +181,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 - check: foot_ground_owned_smoke, named_house_lid_smoke
 - source: storage/topics/mapfix-1230/review-1611-1768.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Note 2026-12-30
+
+2026-12-30: the two remarks that kept this open have their own tickets: the loose door is FIX.2396 (fixed on fix/2389-found-doors-1230, not landed), the missing shadow is FIX.2399. The request itself, ground and place of the house, passed its pictures and a review of everything landed.
