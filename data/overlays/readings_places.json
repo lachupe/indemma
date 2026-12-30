@@ -6178,7 +6178,7 @@
   },
   "mume:8231176": {
    "sky": "underground",
-   "note": "place reading (tools/readings_places.py, batch P1): stone-hallway-1264144, pr-1 Cold Entryway: under_rock, hewn; implied \"The bare stone walls and trodden floor\" | place reading (tools/readings_places.py, batch P1): stone-hallway-1264144, pr-1 Cold Entryway: under_rock, hewn; implied \"The bare stone walls and trodden floor\"; walls hewn",
+   "note": "place reading (tools/readings_places.py, batch FIX.2393): stone-hallway-1264144, pr-1 Cold Entryway: under_rock, hewn; implied \"The bare stone walls and trodden floor\"; the masonry row accepted it under rock; no other layer states its sky and the rules found it roofed | place reading (tools/readings_places.py, batch P1): stone-hallway-1264144, pr-1 Cold Entryway: under_rock, hewn; implied \"The bare stone walls and trodden floor\"; walls hewn",
    "masonry": "hewn"
   },
   "mume:8242394": {
