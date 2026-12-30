@@ -98,9 +98,18 @@ The stand-in MUME crashes on an exit whose target is no room number (tools/play_
 
 ## Handoff / resume
 
-Updated: 2026-12-29 CET
-Commit: perf/307-fast-link-1229 @ 94211f3094 (step 1)
+Handed over by the user's word, 2026-12-30, to the session "Optimize" (mume-9d, 8378c501, the other Claude account on arch).
+The user, 2026-12-30: "Handover to Optimiza session on the other claude agent".
+
+Updated: 2026-12-30 CET
+Commit: perf/307-fast-link-1229 @ 94211f3094, pushed; worktree `mume3d-fast-link`, clean, set up, goes with the ticket
 Implemented: step 1, the two measures
-Validation: quick gate passed on 94211f3094 (4 smokes, 6 Python modules); not reviewed, not landed
-Next action: step 2, readers only record state and drawing reactions go through one late queue
-Blockers / unverified: the live baseline walk needs the user (asked of the session Live testing)
+Validation: quick gate passed on 94211f3094 (4 smokes, 6 Python modules). No independent review, no landing gate, not landed
+Next action: step 2 of "Proposed order"
+Blockers / unverified:
+- The user was asked twice whether to build steps 2 to 4 and answered with the two measures, then with this handover; no plain yes is
+  on record. His first message does ask for it: "The rest may be rendering lazily (almost, not realy, just lower prio)".
+- The targets (button to wire 8 ms median, 16 ms 95th; bytes to screen 33 and 66) are Claude's proposal, not confirmed by the user.
+- The baseline walk is queued with the session Live testing on 94211f3094; it needs the user and has no date. Take it before step 2 lands.
+- No drawn figure exists for today's main; the table above is from 2026-12-27 code.
+- Not looked at: the all-log's own cost in play, and Windows and macOS.
