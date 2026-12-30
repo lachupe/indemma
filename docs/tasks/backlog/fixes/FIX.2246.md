@@ -104,3 +104,7 @@ The user to the Moria session, 30 December: "Tell all sessions to stop using the
 ## Note 2026-12-30
 
 Hewn wall rooms before the removal: up to 2,035 (1,122 dwarven_hewn, 1,016 of them in Moria; 913 cut_rock), list storage/hewn-out-1230/rooms.json; rooms the cave shell draws are not taken out. Removal asked of the house kit session (bc410bdf); the Moria split asked of the architect.
+
+## Note 2026-12-30
+
+Hewn walls (dwarven_hewn, dwarven_cut, cut_rock), counted on world-237857c2: 2,035 rooms listed, 852 already drawn by the cave shell, 1,183 left, 991 of them in Moria's frame (Moria session with the architect), the rest in about 100 places (House kit). Way: cave shell for dug and natural rock, house parts where the words say built walls; the kit rules go last, when each place has its walls. storage/topics/hewn-out-1230 (count.py, by-frame.json, PLACES.md in work). Not in bake1230e.
