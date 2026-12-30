@@ -158,3 +158,7 @@ Ground half reviewed LAND: fix/caravanserai-ground-1611-1229@15ad4862f2, joined 
 - remaining: none
 - source: <storage>/tmp/hardening/review-1611b.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Seen 2026-12-30
+
+Main b144201cd4, pictures storage/rented/results/main-1230-054448-4067215/pics (cv-*). Good: no blue square of ground north of 5944; the house stands on the grass two west and two south of 5944. Not right: (1) a plank door leaf stands alone in the grass where the old house was, expected to be 6161's pinedoor to 6165 (caravanserai-house-report.md, 'loose leaf'; not traced in the data); it has to go or move to the house, which needs data and the next bake. (2) The house casts no shadow while trees beside it do; cause not looked into. Stays open for these two.
