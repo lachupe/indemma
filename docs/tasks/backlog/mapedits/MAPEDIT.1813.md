@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Ost-in-Edhil worker"
+owner: "mume-e7"
 verification: {"visual": "From both banks and both bridges one stretch of water is seen with the workshops on both sides, and nothing overlaps", "scenario": "The four ways between the banks and the water meet and every other way leads where it did"}
 topic_plan: "self"
 fast_check: "tests.test_specs_apply"
 deep_check: "place_by_hand.py check on the applied spec; routes, overlaps and rock looks in memory"
-stage: "in-progress"
-branch: "mapedit/edhil-workshops"
-worktree: "mume3d-edhil-workshops"
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-workshops", "branch": "mapedit/edhil-workshops", "started": "2026-12-30T17:23:36Z"}
-implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
 review: {"reviewer": "edhil_c2_review", "model": "Codex GPT-6.3 high", "day": "2026-12-30", "sha": "5a45d561bf11", "verdict": "land", "check": ["test_specs_apply.py", "test_hand_exits_meet.py", "test_cave_shell_corners.py", "open_rock_sights_smoke"], "source": "storage/topics/edhil-1230/c2-independent.md and storage/jobs/joined-gate-edhil.log", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f"}
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "mume-e7"]
+stage: "handed-over"
+branch: "mapedit/edhil-workshops@5a45d561bf"
+worktree: "mume3d-edhil-workshops"
+stage_note: "Joined branch with FIX.2401 and FIX.2412, on main of 2026-12-30 22:05. Gate 6 of 6 Godot tests and 46 Python modules passed; handover_check ok. Held for a normal bake; found.json is refreshed by the coordinator on the landing map."
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "mume-e7", "machine": "archalpha", "worktree": "mume3d-edhil-workshops", "branch": "mapedit/edhil-workshops@5a45d561bf", "started": "2026-12-30T21:45:25Z"}
 ---
 
 # MAPEDIT.1813 — Ost-in-Edhil: the workshops stand on both banks of the water (13359 to 13374 five cells south, one storey up)
