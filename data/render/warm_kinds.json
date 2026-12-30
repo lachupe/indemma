@@ -327,6 +327,7 @@
 		{"m":"res://src/runtime/world/shaders/plain_held_two_sided.gdshader","f":9,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/rock_mass.gdshader","f":15,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/rock_mass.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
+		{"m":"res://src/runtime/world/shaders/rock_mass.gdshader","f":63,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/rock_mass.gdshader","f":7,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/sea_surround.gdshader","f":31,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/side_piece.gdshader","f":15,"p":3,"i":false,"s":"catalogue"},

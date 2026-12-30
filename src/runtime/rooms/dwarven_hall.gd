@@ -1,6 +1,7 @@
 extends RefCounted
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const GradedHall = preload("res://src/runtime/rooms/graded_hall.gd")
 const WALLS := ["wall", "wall-half", "wall-half-column", "wall-course", "wall-half-course"]
 const STATIONS: Array[float] = [-4.0, 4.0]
 const PIER_FACE := Grid.SIZE * 0.5 - 1.18
@@ -207,6 +208,16 @@ static func jambs(plan: Dictionary, side: int) -> bool:
 	return plan["sides"][side] == "wall" and (int(plan.get("dwarven_openings", 0)) & (1 << side)) == 0
 
 
+static func bears(plan: Dictionary, side: int) -> bool:
+	return GradedHall.springs(plan, side) if plan.has("grade") else jambs(plan, side)
+
+
+static func pier_foot(plan: Dictionary, side: int, rib: float) -> float:
+	if plan.has("grade"):
+		return GradedHall.foot_of(plan, side, rib)
+	return 0.0 if jambs(plan, side) and full_piers(plan) else NAN
+
+
 static func full_piers(plan: Dictionary) -> bool:
 	return not TypedRead.flag(plan, "brackets_only") and not TypedRead.flag(plan, "painted") and not TypedRead.flag(plan, "loose_columns")
 
@@ -276,8 +287,8 @@ static func interior_ribs(plan: Dictionary) -> Array[float]:
 static func piers(plan: Dictionary, side: int) -> Array[Dictionary]:
 	var parts: Array[Dictionary] = []
 	var local := posmod(side + TypedRead.int_of(plan, "turn"), 4)
-	if jambs(plan, local) and full_piers(plan):
-		for rib: float in interior_ribs(plan):
+	for rib: float in interior_ribs(plan):
+		if not is_nan(pier_foot(plan, local, rib)):
 			var station := rib if local == 1 else -rib
 			parts.append({"from": station - PILASTER_WIDTH * 0.5, "to": station + PILASTER_WIDTH * 0.5,
 				"face": PIER_FACE, "kind": "pier"})
