@@ -30,7 +30,7 @@ static func remove_occupant(occ: RoomOccupants, id: int, mob: Dictionary) -> voi
 		occ.forget(id)
 		occ._held[partner] = {"id": id, "view": view, "mob": mob, "direction": direction, "at": Time.get_ticks_msec()}
 		if occ.is_inside_tree():
-			occ.get_tree().create_timer(RoomOccupants.PAIR_WAIT_SECONDS).timeout.connect(leave_alone.bind(occ, partner))
+			Later.after(occ, RoomOccupants.PAIR_WAIT_SECONDS, leave_alone.bind(occ, partner))
 		return
 	occ.views.erase(id)
 	occ.forget(id)

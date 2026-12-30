@@ -13,7 +13,7 @@ extends "res://tests/test_support.gd"
 #   - cached == fresh: the window's digest is that of a second window made at the same room, once a case in the map
 #     tier (8 windows) and at all 24 states with --digest-all (some 6 s each; the nightly variant's). Each of the 24
 #     stands for a state of its own -- the first way back, the tenth, a town, a miniature, a storey, the mode on;
-#   - a nested visit (the world, Fornost, Minas Brethil, and out): no room built on either way out;
+#   - a nested visit (the world, a town, an instance inside it, and out): no room built on either way out;
 #   - a miniature walked in place (the Prancing Pony in Bree; a miniature of the world, world_miniature()): no room built on
 #     a step back;
 #   - a way up or down within a frame: the storey left is kept, and nothing is built coming back;
@@ -34,13 +34,9 @@ extends "res://tests/test_support.gd"
 # itself, so it is not serial.
 
 const MapSource = preload("res://tests/map_source.gd")
-## A room of each space the test names, which finds it (space_holding()); set when the map is loaded.
 const BREE_ROOM: String = "mume:5449420"
 const HOST_ROOM: String = "mume:2205711"
-const NESTED_ROOM: String = "mume:8299340"
-## The nested visit's town and the instance inside it, entered by a door in the town: Fornost and Minas Brethil (a hand
-## instance, TODO FIX.52), for the nested, bounded and edited cases. It was Bree and Seer's Lodging until FIX.78 (towns)
-## drew the lodging in Bree's frame, which left Bree no instance inside it.
+const NESTED_ROOM: String = "95150"
 ## A street of Bree beside the Prancing Pony's door, and the room inside it (tests/local_spaces_smoke.gd).
 const PONY_STREET: String = "117078"
 const PONY_ROOM: String = "117079"
@@ -316,7 +312,7 @@ func run() -> void:
 	check(layout.frame_of(gate) == MapLayout.WORLD and layout.frame_of(inside) == bree and layout.frame_of(PONY_ROOM) == bree
 		and layout.space_of(PONY_ROOM) == bree and layout.frame_of(host_gate) == MapLayout.WORLD and layout.frame_of(host_inside) == host
 		and layout.frame_of(nested_door) == host and layout.frame_of(nested_room) == minas and layout.frame_of(elsewhere) != host,
-		"Bree, the Prancing Pony, Fornost and Minas Brethil are where the test takes them to be (%s, %s, %s, %s, %s, %s)" % [
+		"Bree, the Prancing Pony, the town and the instance inside it are where the test takes them to be (%s, %s, %s, %s, %s, %s)" % [
 		gate, inside, host_gate, host_inside, nested_door, nested_room])
 	print("  ", MemoryBudget.words(MemoryBudget.read()), "; the cache: ", window.cache.counters())
 	# Only with --cases=a,b: those alone (for working on one, by hand); all of them otherwise, as the suite runs it.
@@ -397,9 +393,8 @@ func in_and_out(gate: String, inside: String) -> void:
 	go(gate)
 	await settle_scene()
 
-## The world, Bree, Seer's Lodging, and out again: nothing is built on either way out.
 func nested(gate: String, inside: String, nested_door: String, nested_room: String) -> void:
-	print("Two deep: the world, Fornost, Minas Brethil")
+	print("Two deep: the world, a town, an instance inside it")
 	for round: int in range(2):
 		go(inside)
 		await settle_scene()
@@ -408,16 +403,16 @@ func nested(gate: String, inside: String, nested_door: String, nested_room: Stri
 		go(nested_room)
 		await settle_scene()
 		check(window.active_frame == minas and window.cache.has(host, 0) and window.cache.has(MapLayout.WORLD, 0),
-			"in Minas Brethil the town and the world are kept: %s" % [window.cache.order()])
+			"in the nested instance the town and the world are kept: %s" % [window.cache.order()])
 		if round == 1:
-			same_as_fresh("in Minas Brethil", true)
+			same_as_fresh("in the nested instance", true)
 		var built: int = window.created_count
 		go(nested_door)
-		check(window.created_count == built and window.active_frame == host, "out into Fornost: no room built (%d)" % (window.created_count - built))
+		check(window.created_count == built and window.active_frame == host, "out into the town: no room built (%d)" % (window.created_count - built))
 		await settle_scene()
 		check(window.created_count == built, "nor in the frames after (%d)" % (window.created_count - built))
 		if round == 1:
-			same_as_fresh("in Fornost at Minas Brethil's door")
+			same_as_fresh("in the town at the nested instance's door")
 		built = window.created_count
 		go(gate, true)
 		check(window.created_count == built and window.active_frame == MapLayout.WORLD, "out to the world: no room built (%d)" % (window.created_count - built))
@@ -564,7 +559,6 @@ func far(gate: String) -> void:
 	go(gate, true)
 	await settle_scene()
 
-## The tour the next cases take: into Fornost, into Minas Brethil, and out to the gate again.
 func tour(gate: String, inside: String, nested_door: String, nested_room: String) -> void:
 	go(inside)
 	await settle_scene()
@@ -607,13 +601,13 @@ func bounded(gate: String, inside: String, nested_door: String, nested_room: Str
 	await settle_scene()
 	var nodes: int = node_count()
 	await tour(gate, inside, nested_door, nested_room)
-	check(cache.entries.size() >= 2, "a tour leaves the town and Minas Brethil kept: %s" % [cache.order()])
+	check(cache.entries.size() >= 2, "a tour leaves the town and the nested instance kept: %s" % [cache.order()])
 	var held: int = cache.rooms_held
 	# Into another instance by a jump: the town is no longer the frame last left, nor on the way out.
 	go(elsewhere, true)
 	await settle_scene()
 	check(window.active_frame != MapLayout.WORLD and window.active_frame != host and cache.has(host, 0) and cache.has(MapLayout.WORLD, 0),
-		"elsewhere (%s) the town, Minas Brethil and the world are kept: %s" % [window.active_frame, cache.order()])
+		"elsewhere (%s) the town, the nested instance and the world are kept: %s" % [window.active_frame, cache.order()])
 	# Too small for anything but what is never evicted (pin()): every frame left is a pinned one. Whether the world is
 	# among them follows the storey this instance's way out comes to, which is the map's, not the rule's (FIX.746).
 	var evicted: int = cache.evicted
@@ -661,7 +655,7 @@ func bounded(gate: String, inside: String, nested_door: String, nested_room: Str
 	go(nested_room)
 	await settle_scene()
 	within = within and within_budget()
-	check(cache.has(host, 0) and cache.has(MapLayout.WORLD, 0), "in Minas Brethil the way out is kept whatever the budget: %s" % [cache.order()])
+	check(cache.has(host, 0) and cache.has(MapLayout.WORLD, 0), "in the nested instance the way out is kept whatever the budget: %s" % [cache.order()])
 	var built: int = window.created_count
 	go(nested_door)
 	await settle_scene()
