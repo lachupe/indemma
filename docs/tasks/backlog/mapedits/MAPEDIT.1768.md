@@ -14,12 +14,12 @@ verification: {"visual": "From 120219 the shut gate stands in its arch with the 
 topic_plan: "self"
 fast_check: "gate_unknown_beyond_smoke"
 deep_check: "landing gate of the joined client branch"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "2222124ed5ea 2026-12-30"
 landed_work: "352c23dcf063"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "2222124ed5ea", "verdict": "land", "check": ["gate_unknown_beyond_smoke"], "remaining": "none", "source": "<storage>/tmp/hardening/review-1768b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "2222124ed5ea 2026-12-30"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "fresh indemma-reviewer aff4eb5032755f767", "model": "opus", "day": "2026-12-30", "sha": "67464d597f4b", "verdict": "land", "check": ["gate_unknown_beyond_smoke"], "source": "storage/topics/mapfix-1230/review-1611-1768.md", "landed": "2222124ed5ea 2026-12-30", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; a review of what landed (1 commit(s) with changes after the judged 2222124ed5ea); the picture check (the request stores a camera)"
+stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1768 — Where is the gate?
@@ -155,3 +155,14 @@ Outcome / batch / undo / visual acceptance: pending.
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): 120219-player shows the shut gate in its arch, but the picture was taken with every room known; the request was made with the rooms beyond undiscovered.
 Missing view: 120219, the reported camera facing east at eye height, with discovery on and the rooms east of the gate undiscovered
 Capture plan: 19de7acac8958fad93e058fd9159f9d1f61a03177d5caa2bb694bd4aa23475f6
+
+## Independent review 2026-12-30 · 67464d597f4b · fresh indemma-reviewer aff4eb5032755f767
+
+- reviewer: fresh indemma-reviewer aff4eb5032755f767
+- model: opus
+- day: 2026-12-30
+- sha: 67464d597f4b
+- verdict: land
+- check: gate_unknown_beyond_smoke
+- source: storage/topics/mapfix-1230/review-1611-1768.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
