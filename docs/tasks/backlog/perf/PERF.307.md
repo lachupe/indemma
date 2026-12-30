@@ -167,3 +167,7 @@ Measured again from what there is, 2026-12-30 (the user: "RTT from the key press
 ## Note 2026-12-30
 
 2026-12-30, the same walk of 22 steps with the full map drawn (arch, RTX 3060 Ti, VSync on a hidden 60 Hz screen, stand-in MUME), one run each, MUME's bytes to the drawn picture, every package: main 9bd4964454 median 39.3 ms, 95th 150.0, worst 176.6 (n 33); this branch 38.2, 57.6, 58.9 (n 28; frames with a position 38.0, 55.6, 57.6, n 21). The median holds many packages without a step, which were quick before too. The early picture costs 9.8 ms a step. Reviewer's third look at 2afd43b64b: LAND, ticket OPEN for the laptop. Logs <storage>/jobs/perf307-drawn0b.log and perf307-drawn1.log; reader <storage>/perf/late-1230/drawn.py.
+
+## What the early picture costs a step (2026-12-30)
+
+One client, full map, hidden 60 Hz output on the test machine under heavy load, the early picture switched on and off in turn, 13 recorded steps each way. With it: text drawn 64 ms into the frame (p90 77), whole frame 160 ms (p90 191). Without it: whole frame 136 ms (p90 153), the text only with that picture. Own CPU work 55 against 53 ms. The cost is the one extra picture (31 ms avg here, about 10 ms on a quieter machine) and its wait; no other hidden work was found. This is the trade ADR 0611 chose, so nothing was changed. Small sample, loaded machine: the laptop walk after landing decides.
