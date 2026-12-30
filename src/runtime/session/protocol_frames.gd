@@ -232,6 +232,12 @@ static func account_chars(account: String, chars: Array, more: bool = false, per
 			payload["percent"] = percent
 	return frame(Protocol.MMAPPER_ACCOUNT_CHARS, payload)
 
+static func question_state(id: int, text: String = "", choices: Array = []) -> Array:
+	var payload: Dictionary = {"open": not choices.is_empty(), "id": id}
+	if not choices.is_empty():
+		payload.merge({"text": text, "choices": choices})
+	return frame(Protocol.MMAPPER_QUESTION_STATE, payload)
+
 ## makeAccountReply(): kind and text always; seconds and command only when given.
 static func account_reply(kind: String, text: String, seconds: int = -1, command: String = "") -> Array:
 	var payload: Dictionary = {"kind": kind, "text": text}

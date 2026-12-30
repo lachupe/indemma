@@ -10,7 +10,8 @@ const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const OUTER_FILES: Array[String] = [OUTER_PATH, "res://data/house_kit/outer/forts.json", "res://data/house_kit/outer/homes.json",
-	"res://data/house_kit/outer/hobbit.json", "res://data/house_kit/outer/rock_homes.json"]
+	"res://data/house_kit/outer/hobbit.json", "res://data/house_kit/outer/rock_homes.json",
+	"res://data/house_kit/outer/ruins.json"]
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const HOBBIT_FOLDER: String = "res://data/house_kit/hobbit/"
 const PLAN_FOLDERS: Array[String] = [PLAIN_FOLDER, HOBBIT_FOLDER]

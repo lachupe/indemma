@@ -456,7 +456,8 @@
 			"files": {"wall": "../house_parts/bree/stone-wall", "wall_half": "../house_parts/bree/stone-wall-half", "wall_detail": "../house_parts/bree/stone-wall-window", "corner": "../house_parts/bree/stone-corner", "gate": "../house_parts/bree/stone-gate"},
 			"detail_share": 0.17,
 			"pillar_parts": {"foot": "../house_parts/bree/post-foot", "shaft": "../house_parts/bree/post-shaft", "head": "../house_parts/bree/post-head"},
-			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true},
+			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
 		},
 		"bree_stone_blind": {
 			"glazed": "../house_parts/bree/stone-wall-window", "people": "mannish",
@@ -468,7 +469,8 @@
 			"files": {"wall": "../house_parts/bree/stone-wall", "wall_half": "../house_parts/bree/stone-wall-half", "wall_detail": "../house_parts/bree/stone-wall", "corner": "../house_parts/bree/stone-corner", "gate": "../house_parts/bree/stone-gate"},
 			"detail_share": 0,
 			"pillar_parts": {"foot": "../house_parts/bree/post-foot", "shaft": "../house_parts/bree/post-shaft", "head": "../house_parts/bree/post-head"},
-			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true}
+			"own_leaf": {"file": "../house_parts/bree/door-leaf", "size": [0.98, 2.66, 0.09], "pair": true},
+			"named_leaves": [{"has": ["irongate", "metalgate", "iron gate", "metal gate", "bars", "grate", "portcullis"], "leaf": "iron_gate"}]
 		},
 		"bree_footed": {
 			"people": "mannish",

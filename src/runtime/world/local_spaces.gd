@@ -494,6 +494,13 @@ func under_shell(id: String) -> bool:
 			return true
 	return false
 
+func shelled_roots() -> Array[LocalSpaceRoot]:
+	var standing: Array[LocalSpaceRoot] = []
+	for root: LocalSpaceRoot in _shelled:
+		if is_instance_valid(root) and root.shell != null:
+			standing.append(root)
+	return standing
+
 var _shelled: Array[LocalSpaceRoot] = []
 var _shells_for: String = ""
 

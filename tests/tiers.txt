@@ -33,6 +33,8 @@ hidden_house_side_smoke fast
 lane_bend_smoke fast
 fornost_crowns_smoke fast
 fornost_lids_smoke map own
+gate_from_above_smoke map own
+gate_unknown_beyond_smoke map own
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
@@ -1019,3 +1021,12 @@ quiet_room_smoke fast
 cave_open_floor_smoke fast
 rock_door_clear_smoke map timeout=900
 start_storey_smoke map
+discovery_notice_smoke fast
+question_card_smoke fast
+gem_ready_smoke map own
+click_views_smoke fast
+thing_outline_smoke fast
+dialog_queries_smoke fast
+people_lookup_smoke fast
+window_shell_smoke fast
+unified_windows_smoke fast

@@ -394,7 +394,23 @@ def ring_keys(head, rec):
     return {head["edges"][i] for i in set(rec["edge"][ring[rec["mesh"]]].tolist())} if len(rec) else set()
 
 
-def ring_census(table, head, with_ring, rows, places, of, terrain):
+def spike_parapets(table, head, rec, texts):
+    from bake.side_pieces import battlements, city_ring, side_kits
+    stakes = os.path.splitext(os.path.basename(city_ring.stakes_file()))[0]
+    pieces, laid = ring_meshes(), collections.defaultdict(set)
+    for edge, mesh, high in set(zip(rec["edge"].tolist(), rec["mesh"].tolist(), rec["h"].tolist(), strict=True)):
+        name = str(head["meshes"][mesh])
+        if any(m in name for m in pieces):
+            laid[head["edges"][edge]].add(high if stakes in name else None)
+    out = set()
+    for e in table["edges"]:
+        said = battlements.stake_height(texts.get(e.get("a")))[0]
+        if said and e.get("kind") in battlements.CLOSED_KINDS and laid.get(e["key"]) == {round((said + side_kits.PARAPET_SINK) * 100)}:
+            out.add(e["key"])
+    return out
+
+
+def ring_census(table, head, with_ring, rows, places, of, terrain, parapets=()):
     """({name: count}, {name: [keys]}) of the city ring's rows (the module's words): RING_WRONG and what is printed beside them."""
     ring = head.get("ring") or {}
     bucket = {r["key"]: r["bucket"] for r in rows}
@@ -437,7 +453,7 @@ def ring_census(table, head, with_ring, rows, places, of, terrain):
         elif not kind or not by_town[place][1]:
             hit("town_no_ring", place)
     for key in sorted(with_ring):
-        if key.startswith("ring:"):
+        if key.startswith("ring:") or (key in parapets and key not in ring):
             continue
         e = by_key.get(key) or {}
         both = e.get("a") and e.get("b") and of.get(e["a"]) == of.get(e["b"]) and terrain.get(e["a"]) == CITY and terrain.get(e["b"]) == CITY
@@ -1465,7 +1481,8 @@ def run(world, map_path, found_path, ring=False, buildings=False):
     if buildings:
         return building_census(table, rows, terrain, {m.id: m.name for m in rooms})
     if ring:
-        return rows, places, ring_census(table, head, ring_keys(head, rec), rows, places, of, terrain) if "ring" in head else None
+        parapets = spike_parapets(table, head, rec, {m.id: m.desc for m in rooms})
+        return rows, places, ring_census(table, head, ring_keys(head, rec), rows, places, of, terrain, parapets) if "ring" in head else None
     return rows, places
 
 

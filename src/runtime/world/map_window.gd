@@ -100,7 +100,7 @@ func set_view_regime(next: StringName) -> void:
 		roofing.set_ceilings(true, true)
 
 func space_root(space: StringName) -> Variant:
-	return local_spaces.space_roots.get(space)
+	return local_spaces.space_roots.get(space) if local_spaces != null else null
 
 func space_roots_drawn() -> Dictionary:
 	return local_spaces.space_roots
@@ -1749,7 +1749,7 @@ func make_view(id: String, frame: StringName) -> MapRoomView:
 	view.phases = timer
 	view.plans = plans
 	view.edge_layer = edges; view.ground_facts.shaped = shaped
-	view.drawn_view_of = view_of; view.model_walled = turf_walled; view.course_stones = sides.course_stones
+	view.drawn_view_of = view_of; view.model_walled = turf_walled; view.course_stones = sides.course_stones; view.placed_in = frame
 	add_child(view)
 	view.visibility_changed.connect(views_changed)
 	view.floor_changed.connect(views_changed)
@@ -1798,6 +1798,9 @@ func props_piece(view: MapRoomView, stage: StringName) -> void:
 	match stage:
 		&"room.props":
 			MapProps.build(view, catalogue, overlay)
+			var props_node: Node3D = view.get_node_or_null("Props") as Node3D
+			if props_node != null and turf_walled(id):
+				props_node.visible = false
 		&"room.gems":
 			GemStand.stand(view, catalogue)
 		&"room.zone":
@@ -2140,14 +2143,20 @@ func update_owners(id: String) -> void:
 	var view: MapRoomView = views[id]
 	var layout: MapLayout = catalogue.layout
 	var under_model: bool = turf_walled(id)
+	var ground_changed: bool = false
 	for part: String in ["Ground", "Props"]:
 		var node: Node3D = view.get_node_or_null(part) as Node3D
 		if node != null:
-			node.visible = not under_model
+			var shown: bool = not under_model
+			if part == "Ground" and node.visible != shown:
+				ground_changed = true
+			node.visible = shown
+	if ground_changed:
+		views_changed()
 	for side: int in range(4):
 		if not (view.long_sides[side] as Array).is_empty():
 			view.wall_shells[side].visible = not under_model
-			guides.set_side(id, side, true)
+			guides.set_side(id, side, not under_model)
 			var next: Array = layout.beside(id, side)
 			for piece: Array in view.long_sides[side]:
 				var shown: bool = not under_model

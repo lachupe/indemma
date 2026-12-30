@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source": "FEAT.442: the user's page order of 2026-12-06; rewritten 2026-12-09 from the user's review of every slide (the ticket's record has the words); updated 2026-12-25 (FEAT.782) for the 6-chapter layout, data question last, and factual text fixes; every picture drawn by code over the game's own captures, our own work",
+  "source": "FEAT.442: the user's page order of 2026-12-06; rewritten 2026-12-09 from the user's review of every slide (the ticket's record has the words); updated 2026-12-25 (FEAT.782) for the 6-chapter layout, data question last, and factual text fixes; every picture drawn by code over the game's own captures, our own work; pictures re-made 2026-12-30 (tools/guide_capture.gd, tools/guide_render.py)",
   "chapters": [
     {
       "id": "world",
@@ -141,11 +141,11 @@
       "id": "finding_your_way",
       "chapter": "around",
       "headline": "Find a room, pan the map, travel there",
-      "footer": "Press M for the large map and click a room to travel there. Click the search icon beside the minimap to find a room by name, drag to pan, or right click the minimap for Reset view.",
+      "footer": "Press M for the large map and double click a room to travel there. The magnifying glass on the minimap finds a room by name; drag to pan, and right click the minimap for View › Reset view.",
       "body": [
-        "Press M to open the large map and click any mapped room to travel there",
+        "Press M to open the large map and double click any mapped room to travel there",
         "Use the magnifying glass to search rooms and places by name",
-        "Drag to pan the camera; right click the minimap and choose Reset view to return"
+        "Drag to pan the camera; right click the minimap and choose View › Reset view to return"
       ],
       "picture": "res://assets/guide/finding_your_way.webp"
     },
@@ -188,7 +188,7 @@
       "id": "panels_and_the_map",
       "chapter": "screen",
       "headline": "Panels that size themselves",
-      "footer": "The room card and the Log grow and shrink with what they hold; drag an edge to set a size of your own. M opens the large map — click rooms on the main map to navigate and travel.",
+      "footer": "The room card and the Log grow and shrink with what they hold; drag an edge to set a size of your own. M opens the large map — double click a room there, or on the minimap, to travel to it.",
       "picture": "res://assets/guide/panels_and_the_map.webp"
     },
     {
@@ -220,10 +220,10 @@
       "id": "the_action_panel",
       "chapter": "playing",
       "headline": "The quick action bar",
-      "footer": "The game offers quick actions based on the context: call and say open next to doors, rescue a friend in a fight, flee or escape in combat. Alt+1 to Alt+6 run them; Ctrl/Alt + keypad opens or closes doors.",
+      "footer": "The game offers quick actions as they come up: open a shut door, unlock it, call at a gate, rescue a friend, drink when you are thirsty. Alt+1 to Alt+6 run them; Ctrl/Alt + keypad opens or closes doors.",
       "body": [
-        "Contextual buttons appear above your slots for what you can do right now, with keys Alt+1 to Alt+6",
-        "Next to doors: Open, Close, Call, Say open, Lock, Pick; in a fight: Rescue a friend, Flee, Escape",
+        "Buttons appear above your slots for what you can do right now, with keys Alt+1 to Alt+6",
+        "At a shut door: Open, or Unlock and Pick; at a gate also Call or Say open. In a fight: Rescue a friend, Escape",
         "#quick NAME=COMMAND adds a button of your own (#button puts one on the action bar)"
       ],
       "picture": "res://assets/guide/doors.webp"
@@ -358,7 +358,7 @@
       "id": "sound",
       "chapter": "setup",
       "headline": "Sound, music, and your own overrides",
-      "footer": "The speaker on the top-right strip mutes or adjusts audio; full controls live in Settings › Sound & Alerts. Drop custom files into user://sounds to override any sound.",
+      "footer": "The speaker on the top-right strip mutes or adjusts audio; full controls live in Settings › Sound & Alerts. Settings › Sound & Alerts › Copy my sounds folder path says where to drop files of your own; they play instead of the game's.",
       "picture": "res://assets/guide/sound.webp"
     },
     {

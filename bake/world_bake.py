@@ -44,6 +44,7 @@ import json
 import os
 import pickle
 import shutil
+import subprocess
 import sys
 import time
 from typing import Any, Optional
@@ -114,6 +115,7 @@ from bake.land.room_land import room_land
 from bake.shared.world_io import derived_coarse  # noqa: E402,F401
 from bake import cave_shell
 from bake.side_pieces import side_compose
+from bake.side_pieces import side_land
 from bake.side_pieces import side_pieces
 from bake.coarse_plan import coarse_bodies
 from bake.edges import edge_pieces
@@ -180,6 +182,8 @@ class BakeContext:
     fine_extra: Any = None
     finished: Any = None
     side_ground: Any = None
+    coarse_marks: Any = None
+    ground_changed: int = 0
 
     def mark(self, name):
         """A stage's end, for the clock the write stage logs."""
@@ -414,11 +418,10 @@ def fine_field_stage(ctx):
         hill, dry = landform_field.hill_and_dry(args.out)
         ctx.side_ground = side_ground.ground_of(drawn_floors(side_rows, spaces_source.get("levels"), fine_extra["fixed"]), {k: v["landform"] for k, v in solve["landform"].items()},
                                                 hill, off_land(side_rows, spaces_source.get("levels")), dry)
-        log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", side_compose.side_plan, args.map, os.path.join(args.out, "edges.json.gz"),
-                                                      ctx.side_ground, hand_layer_files.OVERLAYS, args.out).splitlines()[2])
+        stage_clocks.timed(log, "fine_field_stage", "land_sides", ask_land_sides if args.tile_pieces else plan_baseline_sides, ctx)
     height_report["story"]["checked"] = finished["summary"]
     log("  the story: %s" % json.dumps(finished["summary"]))
-    clock.lap("story_finish, side_compose.extras"); log(clock.line("fine_field_stage parts")); mark("story")  # noqa: E702
+    clock.lap("story_finish, land_sides"); log(clock.line("fine_field_stage parts")); mark("story")  # noqa: E702
     (ctx.fine, ctx.fine_rooms, ctx.fine_overlaps, ctx.fine_report, ctx.fine_extra, ctx.finished) = (
         fine, fine_rooms, fine_overlaps, fine_report, fine_extra, finished)
 
@@ -552,6 +555,31 @@ def write_stage(ctx):
         args.out, width, rows, classes.shape[1], classes.shape[0], low, high, time.time() - started))
 
 
+def ask_land_sides(ctx):
+    """Release step 5's side plan: the ground and the coarse marks put for it and for step 7's, then the question what the land takes of the plan
+    (bake/side_pieces/land_sides.py), whose code is not the land's own (step_record.asked()). No kind it reads is written after it."""
+    from bake.shared import step_record, world_io
+    from bake.shared.store import Store
+    ctx.coarse_marks = coarse_bodies.marks_of(world_io.edge_table(os.path.join(ctx.args.out, world_io.EDGES))["edges"])
+    store = Store(store_paths.bake_store())
+    try:
+        ctx.ground_changed = side_ground.put(store, ctx.side_ground, ctx.coarse_marks)["changed"]
+    finally:
+        store.close()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    subprocess.run(step_record.asked("bake.side_pieces.land_sides", os.path.join(ctx.args.out, side_land.TAKEN), ctx.args.map), check=True, cwd=PROJECT)
+
+
+def plan_baseline_sides(ctx):
+    """A baseline's side plan: sides.json whole, for its own sides after the planes, and what the land takes of it."""
+    args, path = ctx.args, os.path.join(ctx.args.out, "sides.json")
+    table = side_compose.pw.read_edges(os.path.join(args.out, "edges.json.gz"))
+    log("  side compose: %s" % side_compose.write_plan(args.map, table, ctx.side_ground, hand_layer_files.OVERLAYS, args.out).splitlines()[2])
+    with open(path, encoding="utf-8") as handle:
+        side_land.write_taken(os.path.join(args.out, side_land.TAKEN), json.load(handle)["sides"])
+
+
 def planes_stage(ctx):
     """The sites (bake/planes/sites.py) and the planes-and-faces stage on the world written (--planes-faces)."""
     args, planes_dump, rooms, spaces, solve = ctx.args, ctx.planes_dump, ctx.rooms, ctx.spaces, ctx.solve
@@ -583,6 +611,8 @@ def planes_stage(ctx):
         rising = relist_rising(args.out, solve["flows"], rooms)
         log("  the rivers after the planes and faces: %d of %d channel pairs rise by more than %.2f (the most %.2f)" % (
             len(rising), len(solve["flows"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(os.path.join(args.out, side_land.TAKEN))
     if args.tile_pieces:
         log(planes_clock.line("after the planes stage"))
         return
@@ -605,9 +635,9 @@ def planes_stage(ctx):
 
 def hand_over(ctx):
     """Release step 5's end (--tile-pieces): the pieces later steps read of the land, each put once under one name (its rasters and tables for the
-    ways and the layout, the surface's inputs, world.json and surface.json for the paint, the cover and the sides, the story's receipt book, the
-    ground and the coarse marks for step 7's side plan). The files another step writes leave the folder: the edge table and the side plan the land
-    was laid by (step 7's), the corridors (7p's) and world.json with its twin (7c's)."""
+    ways and the layout, the surface's inputs, world.json and surface.json for the paint, the cover and the sides, the story's receipt book;
+    ask_land_sides() put the ground and the coarse marks). The files another step writes leave the folder: the edge table the land was laid by
+    (step 7's), the corridors (7p's) and world.json with its twin (7c's)."""
     from bake.rooms import room_floors
     from bake.shared import land_surface_pieces, world_io
     from bake.shared.store import Store
@@ -615,8 +645,7 @@ def hand_over(ctx):
     out, store_file, stage = ctx.args.out, store_paths.bake_store(), "world"
     if not (ctx.planes_dump and os.path.exists(ctx.planes_dump)):
         sys.exit("--tile-pieces: no surface inputs were pickled (%s); release step 7p reads them" % ctx.planes_dump)
-    marks = coarse_bodies.marks_of(world_io.edge_table(os.path.join(out, world_io.EDGES))["edges"])
-    for name in (world_io.EDGES, "sides.json", "corridors.bin"):
+    for name in (world_io.EDGES, "corridors.bin"):
         os.remove(os.path.join(out, name))
     write_twins(out)
     count, changed = land_surface_pieces.put_folder(store_file, "land", out)
@@ -632,7 +661,6 @@ def hand_over(ctx):
         moved = constraint_pieces.put_inputs(store, inputs, stage)
         hand_receipts.put_book(store, book, stage)
         world_io.put_files(store, files, stage)
-        ground = side_ground.put(store, ctx.side_ground, marks)
         with open(os.path.join(out, room_floors.FILE), encoding="utf-8") as handle:
             named = room_floors.put(store, json.load(handle))
     finally:
@@ -640,7 +668,7 @@ def hand_over(ctx):
     for name in (world_io.META, godot_variant.twin_name(world_io.META)):
         os.remove(os.path.join(out, name))
     log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed), the floors the rooms' words name (%d pieces changed)" % (
-        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(marks), ground["changed"], named["changed"]))
+        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(ctx.coarse_marks), ctx.ground_changed, named["changed"]))
     return 0
 
 
@@ -661,7 +689,6 @@ def paint_after_planes(args, planes_dump):
     """paint.bin and paint_ways.bin on the final plates and corridors.bin on the final land (bake/paint/paint_stage.py, BAKE.3 step 2b), in a fresh
     process as the planes stage runs: the last thing done to the world folder, after the planes stage (or straight after the write stage with
     --planes-faces off). The write stage wrote paint_classes.bin alone."""
-    import subprocess
     from bake.shared import step_record
     sys.stdout.flush()
     sys.stderr.flush()

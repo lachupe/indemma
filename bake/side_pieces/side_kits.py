@@ -872,6 +872,20 @@ def in_ways(P, g, ps, ground, index):
     return bool(ways_hit(P, g, ps, ground, index))
 
 
+def thin_of(p):
+    """How far piece `p` reaches to each side of the line it lies along (way_clear.corridor_hits()'s THIN): a wall's module and a lining their
+    model's depth as drawn, every other piece its visible radius."""
+    if p.role not in (KIT, LINING) or not p.mesh.startswith("kit:"):
+        return p.wr
+    file, _, made = p.mesh[4:].partition(":")
+    if file.startswith(LOOK):
+        deep = LOOK_WALL_DEPTH / 2.0
+    else:
+        lo, hi = box(file)
+        deep = max(abs(lo[2]), abs(hi[2]))
+    return deep * (LINING_DEPTH / depth_of(file) if made == LINED else p.deep)
+
+
 def ways_hit(P, g, ps, ground, index, apart=None):
     """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (way_clear.corridor_hits(), verify()'s T3), none on
     another storey (`apart`: side_small.storey_apart())."""
@@ -890,7 +904,8 @@ def ways_hit(P, g, ps, ground, index, apart=None):
         if not tested:
             continue
         cols = [np.array([getattr(p, f) for p in tested]) for f in ("x", "y", "wr", "h", "z")]
-        if len(way_clear.corridor_hits(*cols, ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"])):
+        lying = None if w.get("bridge") else (np.array([p.yaw for p in tested]), np.array([thin_of(p) for p in tested]))
+        if len(way_clear.corridor_hits(*cols, ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], lying=lying)):
             out.append(w)
     return out
 

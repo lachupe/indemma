@@ -13,6 +13,7 @@ func run() -> void:
 	_every_hill_lid_and_apron_wears_the_turf_picture()
 	_a_house_round_the_figure_opens_only_towards_the_eye()
 	_a_built_model_marks_its_plate_where_it_stands()
+	_a_house_stands_on_the_room_the_record_names()
 	end_test(0)
 
 func _layout() -> MapLayout:
@@ -230,6 +231,35 @@ func _a_built_model_marks_its_plate_where_it_stands() -> void:
 	for house: MapRoof in houses:
 		house.free()
 	above.free()
+
+func _a_house_stands_on_the_room_the_record_names() -> void:
+	var cells: Array[Vector3i] = [Vector3i(0, 0, 0), Vector3i(1, 0, 0), Vector3i(0, -1, 0), Vector3i(1, -1, 0), Vector3i(1, -2, 0)]
+	var rooms: Array[String] = ["1", "2", "3", "4", "5"]
+	for stands: Array in [[], ["1"]]:
+		var roof := MapRoof.new()
+		roof.anchor_id = "1"
+		roof.rooms = rooms.duplicate()
+		roof.cells = cells.duplicate()
+		roof.named_model = "res://assets/props/meshy-houses/Tudor_Cottage.glb"
+		roof.model_over = true
+		roof.house = {"front": [cells[0], 1, ""]}
+		if not stands.is_empty():
+			roof.house["house_stands"] = stands
+		var present: Dictionary[Vector3i, bool] = {}
+		for cell: Vector3i in cells:
+			present[cell] = true
+		var eaves: Dictionary[Vector3i, Array] = {}
+		roof.build_turf(cells, present, eaves, cells[0], {}, null)
+		var centre: Vector3 = roof.turf_extent.get_center()
+		if stands.is_empty():
+			check(Vector2(centre.x, centre.z).distance_to(Vector2(0.5, 1.0) * Grid.SIZE) < Grid.SIZE * 0.25,
+				"a house no line stands on a room stands in the middle of its rooms: %s" % centre)
+		else:
+			var own := Rect2(-Grid.SIZE / 2.0, -Grid.SIZE / 2.0, Grid.SIZE, Grid.SIZE)
+			var box := Rect2(roof.turf_extent.position.x, roof.turf_extent.position.z, roof.turf_extent.size.x, roof.turf_extent.size.z)
+			check(own.grow(0.001).encloses(box), "the model stands inside the room the record names: %s" % box)
+			check_eq(roof.rooms.size(), 5, "every room of the house stays under its lid")
+		roof.free()
 
 func _wears_plate_top(house: MapRoof, top: float, label: String) -> void:
 	for piece: MeshInstance3D in house.pieces:

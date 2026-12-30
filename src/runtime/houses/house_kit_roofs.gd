@@ -263,6 +263,8 @@ static func over(roof: MapRoof) -> Array[Dictionary]:
 			var shift := Vector3(delta.x * stretch.x / tall, 0.0, -delta.y * stretch.y / tall) * Grid.SIZE
 			targets.append({"crown": plan, "shift": shift})
 			return targets
+	if not standalone and cut_short(roof):
+		return true_sized(roof, anchor)
 	for cell: Vector3i in roof.covered_cells:
 		var room := roof.rooms[roof.cells.find(cell)]
 		var plan := standalone_plan(room) if standalone else known_plan(roof.map_catalogue, room)
@@ -272,6 +274,27 @@ static func over(roof: MapRoof) -> Array[Dictionary]:
 		if not same(layout.centre_of(room) - layout.centre_of(roof.anchor_id), Vector2(step.x, step.y)):
 			return []
 		targets.append({"crown": plan, "shift": shift_of(roof, room, step, tall_of(plan))})
+	return targets
+
+
+static func cut_short(roof: MapRoof) -> bool:
+	return roof.cells.size() > 1 and roof.rooms.any(func(room: String) -> bool:
+		var plan := known_plan(roof.map_catalogue, room)
+		return span_of(plan) != Vector2.ONE and not plan.has("tall"))
+
+
+static func true_sized(roof: MapRoof, anchor: Vector3i) -> Array[Dictionary]:
+	var targets: Array[Dictionary] = []
+	var layout := roof.map_catalogue.layout
+	var moved := LidPlacement.drawn_over(layout, roof.rooms, roof.cells, anchor).position
+	for cell: Vector3i in roof.covered_cells:
+		var room := roof.rooms[roof.cells.find(cell)]
+		var plan := known_plan(roof.map_catalogue, room)
+		if plan.has("tall") or not fits(layout, room, plan):
+			return []
+		var from_origin := layout.centre_of(room) - Vector2(anchor.x, anchor.y) - moved
+		targets.append({"crown": plan.merged({"true_size": true}, true),
+				"shift": Vector3(from_origin.x * Grid.SIZE, MapRoof.offset(cell - anchor).y, -from_origin.y * Grid.SIZE)})
 	return targets
 
 

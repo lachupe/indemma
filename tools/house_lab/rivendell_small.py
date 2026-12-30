@@ -41,7 +41,7 @@ OBSERVATORY = {
 MAIN_BOX = (-1.15, 0.44, -1.65, 2.65, 2.25, 0.95)
 VERANDA_FRONT = 1.66
 MAIN_ROOFS = (
-    {"room": "103727", "rect": (0.45, -1.65, 2.65, VERANDA_FRONT), "out": 0.25, "eave": 2.22, "ridge": 3.85, "along_x": True, "ends": {"east": ("103727", "north")}},
+    {"room": "103727", "rect": (0.45, -1.65, 2.65, VERANDA_FRONT), "out": 0.25, "eave": 2.22, "ridge": 3.85, "along_x": True, "ends": {"east": ("103727", "east")}},
     {"room": "8047", "rect": (-1.15, -1.65, 0.45, -0.8), "out": 0.13, "eave": 2.22, "ridge": 2.72, "along_x": True, "ends": {"west": ("8047", "west")}},
     {"room": "8047", "rect": (-1.15, 0.8, 0.45, VERANDA_FRONT), "out": 0.13, "eave": 2.22, "ridge": 2.72, "along_x": True, "ends": {"west": ("8047", "west")}},
 )

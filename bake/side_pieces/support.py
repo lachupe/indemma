@@ -49,6 +49,7 @@ def lower(floor, support):
 
 def carried(ground, floor, spans):
     import copy
+
     import numpy as np
     rows, cols = ground.fine.shape
     east, north = np.meshgrid(ground.west + (np.arange(cols) + 0.5) / ground.per, ground.north + 1.0 - (np.arange(rows) + 0.5) / ground.per)

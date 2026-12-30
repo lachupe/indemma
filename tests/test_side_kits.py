@@ -1078,7 +1078,7 @@ class InAWay(unittest.TestCase):
     def hits(self, ps, w):
         from bake.side_pieces import way_clear
         return way_clear.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], self.ground.at, w["cx"], w["cy"],
-                                 w["ax"], w["ay"], w["hw"], w["hl"])
+                                 w["ax"], w["ay"], w["hw"], w["hl"], lying=(np.array([p.yaw for p in ps]), np.array([sk.thin_of(p) for p in ps])))
 
     def test_a_side_with_no_exit_stands_whole_under_another_rooms_way(self):
         # FIX.532 (the user on 93651 east: "there is NO exit leading east. Walls are completelly broken"): exits decide passage, so a side with
@@ -1105,7 +1105,7 @@ class InAWay(unittest.TestCase):
         near_x, near_y = self.g.xy(self.g.L / 2.0 - 0.8, 0.0)
 
         def made(role, x, y):
-            return SimpleNamespace(role=role, x=x, y=y, wr=0.65, h=3.0, z=10.0)
+            return SimpleNamespace(role=role, mesh="kit:made", x=x, y=y, wr=0.65, h=3.0, z=10.0, yaw=0.0)
         gate = made("kit_door", mx, my)
         post = made("kit_post", near_x, near_y)
         self.assertIn("kit_door", way_clear.NONBLOCK_ROLES)
@@ -1158,6 +1158,27 @@ class InAWay(unittest.TestCase):
             self.assertEqual(len(self.hits(ps, w)), 0, u)                     # T3: nothing stands in the way
             self.assertEqual(over, {}, u)
 
+    def test_a_house_wall_with_a_door_stands_whole_beside_a_street_clear_of_its_face(self):
+        from bake.side_pieces import way_clear
+        composed, result = laid(*house_map(), self.ground)
+        key = "f:east|h:west"
+        g = result["geos"][key]
+        rec = dict(composed["sides"][key], doorway={"piece": "", "file": "", "family": "building", "kit": "dwarven"})
+        free = sk.lay(sp, g, rec, self.ground, {})
+        reach = max(sk.thin_of(p) for p in free if p.role == "kit_wall")
+        for u in (2.0, g.L / 2.0, g.L - 2.0):
+            for side in (1.0, -1.0):
+                for gap in (0.05, -0.1):
+                    w = corridor(g, u, along_side=True)
+                    off = side * (w["hw"] + reach + gap)
+                    w.update(cx=w["cx"] + g.nx * off, cy=w["cy"] + g.ny * off)
+                    ps = sk.lay(sp, g, rec, self.ground, {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]})
+                    self.assertEqual(len(ps), len(free) if gap > 0 else 0, (u, side, gap))
+        for yaw, hits in ((0.0, 0), (math.pi / 2.0, 1)):
+            wall = (np.array([yaw]), np.array([0.3]))
+            got = way_clear.corridor_hits(*[np.array([v]) for v in (0.0, 2.0, 2.0, 3.0, 10.0)], self.ground.at, 0.0, 0.0, 1.0, 0.0, 1.3, 4.0, lying=wall)
+            self.assertEqual(len(got), hits, yaw)
+
     def test_no_kits_panel_reaches_into_the_way_beside_it(self):
         self.addCleanup(sk.use, {"edges": [], "kit_table": KIT_TABLE})
         w = corridor(self.g, self.g.L / 2.0)
@@ -1186,9 +1207,9 @@ class InAWay(unittest.TestCase):
         self.assertEqual(self.lay(corridor(self.g, self.g.L / 2.0, bridge=True, hw=6.0, hl=16.0)), [])
         self.assertEqual(self.lay(corridor(self.g, self.g.L / 2.0, True)), [])
 
-    def test_a_way_beside_the_walls_end_has_half_walls_there_and_no_gap(self):
+    def test_a_way_beside_the_walls_end_leaves_it_no_gap(self):
         # FEAT.210 step 2: a small room's door near the corner of the room it opens into (Bree's 117674 by 117719's north wall): its way runs
-        # beside the wall's end without crossing it; the wall stands whole, its end in half walls, nothing in the way
+        # beside the wall's end without crossing it; the wall stands whole, nothing in the way
         cx, cy = self.g.xy(self.g.L, 2.7)
         w = dict(corridor(self.g, self.g.L, True, hw=0.75, hl=2.31), cx=cx, cy=cy)
         ps = self.lay(w)
@@ -1221,7 +1242,7 @@ class InAWay(unittest.TestCase):
                 if hi - lo > 0.5:
                     self.assertGreater(sum(min(hi, p.u + p.ar) - max(lo, p.u - p.ar) for p in walls if lo < p.u < hi), (hi - lo) * 0.95, span)
 
-    def test_a_wall_up_to_a_ceded_stretch_splits_beside_a_way_and_leaves_no_gap(self):
+    def test_a_wall_up_to_a_ceded_stretch_stands_whole_beside_a_way_clear_of_its_face(self):
         cx, cy = self.g.xy(self.g.L, 2.7)
         w = dict(corridor(self.g, self.g.L, True, hw=0.75, hl=2.31), cx=cx, cy=cy)
         index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
@@ -1233,7 +1254,7 @@ class InAWay(unittest.TestCase):
         self.assertFalse([p for p in walls if p.u - p.ar < span[1] - 0.15])
         self.assertGreater(sum(min(self.g.L, p.u + p.ar) - max(span[1], p.u - p.ar) for p in walls), (self.g.L - span[1]) * 0.95)
         whole = [p for p in sk.lay(sp, self.g, self.rec, self.ground, {}, yielded=[span]) if p.role == "kit_wall"]
-        self.assertGreater(len(walls), len(whole), "the wall by the way is laid as two half walls")
+        self.assertEqual(len(walls), len(whole), "the way runs clear of the wall's face, so the wall is not cut")
 
     def test_no_way_near_lays_the_whole_wall(self):
         self.assertEqual(len([p for p in self.lay() if p.role == "kit_wall"]), 4)

@@ -153,6 +153,7 @@ const SHAPES: Dictionary = {
 	Protocol.MMAPPER_LOG_RULES: {"user": LIST, "disabled": LIST},
 	Protocol.MMAPPER_MAP_POSITION: {"area": TEXT, "exits": OBJECT, "name": TEXT, "terrain": TEXT,
 		"serverId": NUMBER | TEXT},
+	Protocol.MMAPPER_QUESTION_STATE: {"open": FLAG, "id": WHOLE, "text": TEXT, "choices": [LIST, {}, TEXT, 0]},
 	Protocol.MMAPPER_ROOM_CONTAINER: {"closed": FLAG, "complete": BOOL, "contentsKnown": BOOL, "items": ITEMS},
 	Protocol.MMAPPER_ROOM_CONTENTS: {"complete": BOOL, "entered": BOOL, "objects": [LIST, {}, ROOM_OBJECT, 0], "seen": BOOL,
 		"serverId": NUMBER | TEXT},

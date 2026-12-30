@@ -5,6 +5,11 @@ extends "res://tests/test_support.gd"
 
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
 const AVATAR: String = "man--cleric--male--02"
+const ROOMS: int = 7
+const NAME: String = "name"
+const ROOM: String = "room"
+const POSITION: String = "position"
+const FRAME: String = "frame"
 
 var failed: bool = false
 var app: Node3D
@@ -78,4 +83,143 @@ func run() -> void:
 		"at the account menu the name of the character before switches nothing")
 	link.session_state_changed.emit({"upstream": "disconnected", "role": "driving", "echo": true})
 	await settle(2)
+	await first_room_checks()
 	end_test(1 if failed else 0)
+
+func row_of_rooms(overlay: MapOverlay) -> MapCatalogue:
+	var rooms := MapCatalogue.new()
+	for number: int in range(1, ROOMS + 1):
+		rooms.index_room({"room_id": str(number), "server_id": str(100 + number), "name": "Room " + str(number),
+			"description": "A plain chamber numbered " + str(number) + ".", "map_position_enu": [number * 3, 0, 0],
+			"fields": {"terrain": ["CAVERN"]}, "exits": {}})
+	check_eq(BakedFixture.layout(rooms, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(rooms, overlay), "", "the made-up map's edges are baked")
+	return rooms
+
+func game(state: String) -> void:
+	link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true, "game": state})
+
+func logs_in(number: int, order: Array[String], who: String = "Explorer", untouched: String = "") -> void:
+	var before: int = app.knowledge.room_count()
+	game("playing")
+	for step: String in order:
+		match step:
+			NAME:
+				unchanged(untouched, before)
+				link.package_received.emit("Char.Name", {"name": who, "fullname": who + " the Brave"})
+				unchanged(untouched, before)
+			ROOM:
+				link.package_received.emit("Room.Info", {"id": 100 + number, "exits": {}})
+			POSITION:
+				link.position_changed.emit({"serverId": 100 + number})
+			FRAME:
+				await settle(4)
+	await settle(4)
+
+func unchanged(slug: String, rooms: int) -> void:
+	if str(app.profile.get("slug", "")) == slug:
+		check(app.knowledge.room_count() == rooms, "a character not yet named gives %s no room: %d rooms, %d before" % [slug, app.knowledge.room_count(), rooms])
+
+func other_is_played(other: Dictionary) -> void:
+	game("menu")
+	await settle(2)
+	app.profiles_controller.apply_profile(app.profiles.load_profile(str(other["slug"])))
+	await settle(2)
+
+func first_room_checks() -> void:
+	var overlay := MapOverlay.new()
+	var map: MapCatalogue = row_of_rooms(overlay)
+	var other: Dictionary = app.profiles.create({"name": "Other", "race": "man", "mode": "explorer"})
+	var explorer: Dictionary = app.profiles.create({"name": "Explorer", "race": "man", "mode": "explorer"})
+	check(not other.is_empty() and not explorer.is_empty(), "the store holds both profiles")
+	app.profiles_controller.apply_profile(other)
+	app.startup_watch.finish_load(StartupWatch.load_result(map, overlay, "synthetic.xml", ""))
+	await settle(4)
+
+	var orders: Dictionary[String, Array] = {
+		"name, Room.Info, position in one frame": [NAME, ROOM, POSITION],
+		"Room.Info, position, name": [ROOM, POSITION, FRAME, NAME],
+		"Room.Info, name, position a frame later": [ROOM, NAME, FRAME, POSITION],
+		"position, name, Room.Info in one frame": [POSITION, NAME, ROOM],
+		"position, Room.Info, name": [POSITION, ROOM, FRAME, NAME],
+		"name, Room.Info, position a frame apart": [NAME, FRAME, ROOM, FRAME, POSITION],
+	}
+	var number: int = 0
+	for said: String in orders:
+		number += 1
+		await other_is_played(other)
+		check(app.knowledge.room_count() == 0, "%s: the other character was given no room" % said)
+		var order: Array[String] = []
+		order.assign(orders[said])
+		await logs_in(number, order)
+		check(str(app.profile.get("slug", "")) == str(explorer["slug"]), "%s: the character's own profile is played" % said)
+		check(app.knowledge.room_count() == 1 and map.mapped(str(number)),
+			"%s: the room logged into is discovered with no look: %d rooms" % [said, app.knowledge.room_count()])
+		check(app.hud.info.title.text == "Room " + str(number), "%s: the room panel names it: %s" % [said, app.hud.info.title.text])
+
+	await change_of_character_checks(map, orders)
+
+	await other_is_played(other)
+	await logs_in(number, [NAME, ROOM, POSITION])
+	app.profiles_controller.apply_profile(app.profiles.load_profile(str(explorer["slug"])))
+	await settle(4)
+	check(app.knowledge.room_count() == 1, "the same profile taken up again has the room the character stands in")
+	app.profiles_controller.apply_profile(app.profiles.load_profile(str(other["slug"])))
+	await settle(4)
+	check(str(app.profile.get("slug", "")) == str(explorer["slug"]) and app.knowledge.room_count() == 1,
+		"another profile taken up in the game gives way to the character's own, with its room")
+	link.package_received.emit("Char.Name", {"name": "Stranger", "fullname": "Stranger the Brave"})
+	await settle(4)
+	app.profiles_controller.apply_profile(app.profiles.load_profile(str(other["slug"])))
+	await settle(4)
+	check(str(app.profile.get("slug", "")) == str(other["slug"]), "a character no profile plays leaves the chosen one in play")
+	check(app.knowledge.room_count() == 0, "another character's profile is given no room: %d" % app.knowledge.room_count())
+
+func made(character: String) -> Dictionary:
+	return app.profiles.create({"name": character, "race": "man", "mode": "explorer"})
+
+func leaves(how: String) -> void:
+	if how == "disconnected":
+		link.session_state_changed.emit({"upstream": "disconnected", "role": "driving", "echo": true})
+	else:
+		game(how)
+	await settle(2)
+
+func change_of_character_checks(map: MapCatalogue, orders: Dictionary[String, Array]) -> void:
+	var run_number: int = 0
+	for how: String in ["menu", "disconnected"]:
+		for chosen: bool in [false, true]:
+			for said: String in orders:
+				run_number += 1
+				var tail: String = char("a".unicode_at(0) + run_number / 26) + char("a".unicode_at(0) + run_number % 26)
+				var leaver: Dictionary = made("Leaver" + tail)
+				var comer: Dictionary = made("Comer" + tail)
+				var what: String = "%s after %s, %s" % [said, how, "the profile chosen first" if chosen else "the other profile still up"]
+				var order: Array[String] = []
+				order.assign(orders[said])
+				await leaves("menu")
+				app.profiles_controller.apply_profile(app.profiles.load_profile(str(leaver["slug"])))
+				await settle(2)
+				await logs_in(1, [NAME, ROOM, POSITION], str(leaver["name"]))
+				check(app.knowledge.room_count() == 1, "%s: the first character's room is counted: %d" % [what, app.knowledge.room_count()])
+				await leaves(how)
+				if chosen:
+					app.profiles_controller.apply_profile(app.profiles.load_profile(str(comer["slug"])))
+					await settle(2)
+				await logs_in(2, order, str(comer["name"]), str(leaver["slug"]))
+				check(str(app.profile.get("slug", "")) == str(comer["slug"]), "%s: the new character's profile is played" % what)
+				check(app.knowledge.room_count() == 1 and map.mapped("2"),
+					"%s: the new character's first room is counted with no look: %d rooms" % [what, app.knowledge.room_count()])
+
+	for said: String in orders:
+		var order: Array[String] = []
+		order.assign(orders[said])
+		var back: Dictionary = made("Again" + char("a".unicode_at(0) + orders.keys().find(said)))
+		await leaves("menu")
+		app.profiles_controller.apply_profile(app.profiles.load_profile(str(back["slug"])))
+		await settle(2)
+		await logs_in(1, [NAME, ROOM, POSITION], str(back["name"]))
+		await leaves("menu")
+		await logs_in(3, order, str(back["name"]))
+		check(app.knowledge.room_count() == 2 and map.mapped("3"),
+			"%s: the same character back in the game is given the room: %d rooms" % [said, app.knowledge.room_count()])

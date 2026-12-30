@@ -23,7 +23,7 @@ static func sent_packages() -> PackedStringArray:
 		Protocol.MMAPPER_CHAR_REFUSED.trim_prefix(PREFIX),
 		Protocol.MMAPPER_CHAR_NEEDS.trim_prefix(PREFIX), Protocol.MMAPPER_CHAR_AFFECTS.trim_prefix(PREFIX),
 		Protocol.MMAPPER_CHAR_CONSIDER.trim_prefix(PREFIX), Protocol.MMAPPER_COMM_GROUP.trim_prefix(PREFIX),
-		Protocol.MMAPPER_ROOM_SOCIAL.trim_prefix(PREFIX),
+		Protocol.MMAPPER_ROOM_SOCIAL.trim_prefix(PREFIX), Protocol.MMAPPER_QUESTION_STATE.trim_prefix(PREFIX),
 		Protocol.MMAPPER_XML_ELEMENT.trim_prefix(PREFIX) + ".verb"])
 
 ## MMapper's word on its link to MUME ("connected", "disconnected", ...); "" where the payload says none.

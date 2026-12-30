@@ -569,7 +569,7 @@ func world_sky_checks(world: MapCatalogue, overlay: MapOverlay) -> void:
 		counts[sky] = counts.get(sky, 0) + 1
 		if not (sky in SkyRule.SKIES and look in SkyRule.SKIES):
 			invalid.append(id)
-		var stated: String = rule.sky_said(id)
+		var stated: String = SkyRule.OPEN if rule.open_by_hand(id) else rule.sky_said(id)
 		if stated in SkyRule.SKIES:
 			if sky != stated:
 				contradicted.append(id)

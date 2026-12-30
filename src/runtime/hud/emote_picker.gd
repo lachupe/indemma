@@ -19,6 +19,8 @@ var recent_path: String = ""
 var values: PackedStringArray = []
 var buttons: Array[Button] = []
 var selected: int = -1
+var hovered: int = -1
+var named: bool = false
 var _chosen: StyleBoxFlat
 
 func _init() -> void:
@@ -72,6 +74,7 @@ func fill() -> void:
 		child.queue_free()
 	values = PackedStringArray()
 	buttons.clear()
+	hovered = -1
 	var query: String = search.text.strip_edges().to_lower()
 	var matcher: SocialMatcher = SocialMatcher.shared()
 	if query.is_empty():
@@ -90,6 +93,7 @@ func fill() -> void:
 				or EmoteMarks.SMILEYS[mark].contains(query):
 			marks.append(mark)
 	_section("Smileys", marks)
+	named = not query.is_empty()
 	select(_best(query))
 
 func _best(query: String) -> int:
@@ -126,6 +130,10 @@ func _button(value: String) -> Button:
 	button.set_meta("value", value)
 	var at: int = values.size()
 	button.pressed.connect(func() -> void: pick(at))
+	button.mouse_entered.connect(func() -> void: hover(at))
+	button.mouse_exited.connect(func() -> void:
+		if hovered == at:
+			hover(-1))
 	values.append(value)
 	buttons.append(button)
 	return button
@@ -136,11 +144,22 @@ func select(at: int) -> void:
 	selected = at
 	if at < 0 or at >= buttons.size():
 		selected = -1
-		hint.text = "Nothing matches"
+		show_hint()
 		return
 	buttons[at].add_theme_stylebox_override("normal", _chosen)
-	hint.text = buttons[at].tooltip_text
+	show_hint()
 	_reveal.call_deferred()
+
+func hover(at: int) -> void:
+	hovered = at
+	show_hint()
+
+func show_hint() -> void:
+	var at: int = hovered if hovered >= 0 else (selected if named else -1)
+	if buttons.is_empty():
+		hint.text = "Nothing matches"
+	else:
+		hint.text = buttons[at].tooltip_text if at >= 0 else ""
 
 func _reveal() -> void:
 	if selected >= 0 and selected < buttons.size() and scroll.is_inside_tree():
@@ -171,6 +190,7 @@ func _on_search_input(event: InputEvent) -> void:
 
 func _step(by: int) -> void:
 	if not values.is_empty():
+		named = true
 		select(clampi(selected + by, 0, values.size() - 1))
 
 func _remember(value: String) -> void:

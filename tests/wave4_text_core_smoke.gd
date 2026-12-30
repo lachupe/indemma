@@ -411,6 +411,14 @@ func check_unanswered_read() -> void:
 	check(not reader.awaiting_reply() and opened.size() == 1 and reader.docs_for("global", "viewed").size() == 1,
 		"a read with no reply takes no later text: %s" % [opened])
 
+	reader.note_command("map global", true)
+	reader.feed_terminal("Are you sure you want to leave retirement? [yes/no]\n", true)
+	check(reader.awaiting_reply() and opened.size() == 1, "a window's read does not take a lone line that is no prompt as its reply: %s" % [opened])
+	reader.feed_terminal("  ##\no HP:Fine>", true)
+	check(opened.size() == 2 and str(opened[1]["body"]) == "  ##", "and takes the reply that follows alone: %s" % [opened])
+	opened.pop_back()
+	reader.forget()
+
 	var readers := SessionReaders.new()
 	readers.text_reader = reader
 	for reason: String in [SessionReaders.LINK_DOWN, SessionReaders.LEFT_GAME]:
