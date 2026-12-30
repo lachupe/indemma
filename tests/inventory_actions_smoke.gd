@@ -109,6 +109,7 @@ func run() -> void:
 	await check_loot()
 	await check_nothing_worn()
 	await check_sync()
+	await check_ground_stack_in_a_read()
 	await check_get_unrecognised(true)
 	await check_get_unrecognised(false)
 	await check_get_unrecognised(true, true)
@@ -390,8 +391,9 @@ func check_action_bar() -> void:
 	inventory.operations.cancel()
 	state(0)
 
-func mouse(cell: Control, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+func mouse(cell: Control, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT, double_click: bool = false) -> void:
 	var click := InputEventMouseButton.new()
+	click.double_click = double_click
 	click.button_index = button
 	click.pressed = pressed
 	click.position = cell.get_global_rect().get_center()
@@ -435,12 +437,64 @@ func check_ground_click() -> void:
 	cell = window.cell_for("ground", 3)
 	mouse(cell, true)
 	mouse(cell, false)
-	check(pressed == [[3, false]] and since(mark).is_empty(),
-		"a click on a Ground tab row is handed to the world's click on that thing: %s, %s" % [pressed, since(mark)])
+	check(pressed.is_empty() and since(mark) == ["get helmet"],
+		"a click on a loose thing's Ground tab row picks it up: %s, %s" % [pressed, since(mark)])
+	mouse(cell, true, MOUSE_BUTTON_LEFT, true)
+	mouse(cell, false)
+	check(pressed.is_empty() and since(mark) == ["get helmet"], "and a double click takes no second one: %s, %s" % [pressed, since(mark)])
+	inventory.operations.cancel()
+	mark = link.sent.size()
+	cell = window.cell_for("ground", 0)
+	mouse(cell, true)
+	mouse(cell, false)
+	check(pressed == [[0, false]] and since(mark).is_empty(), "a corpse's row opens its card, as in the world: %s, %s" % [pressed, since(mark)])
 	inventory.world_press = kept
 	window.show_tab("")
 	window.clear_selection()
 	feed("MMapper.Room.Contents", {"serverId": 1, "seen": true, "entered": true, "objects": []})
+	state(0)
+
+func check_ground_stack_in_a_read() -> void:
+	var window: Variant = inventory.window
+	inventory.close()
+	inventory.forget()
+	state(7)
+	wear([])
+	carry([thing("a dagger")])
+	room()
+	inventory.open()
+	await drain()
+	window.show_tab(window.GROUND_TAB)
+	await settle()
+	inventory.dispatch("equipment", false)
+	check(inventory.operations.active and inventory.operations.command == "equipment", "ground stack: a read is out: %s" % inventory.operations.command)
+	var mark: int = link.sent.size()
+	var gets: Callable = func() -> Array: return since(mark).filter(func(line: String) -> bool: return line.begins_with("get "))
+	var cell: Control = window.cell_for("ground", 1)
+	check(int(cell.source().get("count", 0)) == 2, "ground stack: two swords are one row: %s" % [cell.source()])
+	mouse(cell, true)
+	mouse(cell, false)
+	check(gets.call().is_empty() and window.status.text.begins_with("Move queued"), "ground stack: a click during a read says it is queued: %s, %s" % [gets.call(), window.status.text])
+	await drain()
+	check(gets.call() == ["get 2.sword"], "ground stack: the first copy goes once the read ends: %s" % [gets.call()])
+	answer("get 2.sword", "observed", [{"action": "get", "item": "a long sword", "text": "You get a long sword."}])
+	await settle()
+	check(gets.call() == ["get 2.sword", "get sword"], "ground stack: and then the second: %s" % [gets.call()])
+	inventory.operations.cancel("")
+	await drain()
+	carry([thing("an apple"), thing("an apple"), thing("a ring"), thing("a dagger"), thing("a ring")])
+	await settle()
+	inventory.dispatch("equipment", false)
+	mark = link.sent.size()
+	window.transfer(drag_of("inventory", 0), {"role": "drop"})
+	check(window.status.text.begins_with("Not moved"), "carried stack: dropped during a read it is told not to have moved: %s" % window.status.text)
+	var kept: Array = inventory.model.inventory.map(func(item: Dictionary) -> String: return str(item.get("name", "")))
+	check(kept == ["an apple", "an apple", "a ring", "a dagger", "a ring"], "carried stack: and stays in the list: %s" % [kept])
+	await drain()
+	check(since(mark).filter(func(line: String) -> bool: return line.begins_with("drop ")).is_empty(), "carried stack: nothing is dropped: %s" % [since(mark)])
+	inventory.operations.cancel("")
+	window.show_tab("")
+	inventory.close()
 	state(0)
 
 func check_get_unrecognised(arrived: bool, tracked: bool = false) -> void:

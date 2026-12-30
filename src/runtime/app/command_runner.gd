@@ -1347,13 +1347,6 @@ func thing_press(thing_index: int, press: InputEventMouseButton) -> bool:
 				word = InfoBar.thing_name(obj)
 	return item_press({"point": ports.ui.viewport().get_mouse_position(), "thing": thing_index, "item": word}, press)
 
-func ground_press(thing_index: int, press: InputEventMouseButton) -> bool:
-	for row: Dictionary in ground_loot.view.rows:
-		if not TypedRead.flag(row, "own_model") and TypedRead.arr(row, "indices").has(thing_index):
-			var target: String = str(row.get("target", ""))
-			return item_press({"point": ports.ui.viewport().get_mouse_position(), "item": target, "loot": row}, press)
-	return thing_press(thing_index, press)
-
 func item_press(context: Dictionary, press: InputEventMouseButton) -> bool:
 	for input: String in [InputBindings.of_mouse(press, "item"), InputBindings.of_mouse(press)]:
 		if input.is_empty():

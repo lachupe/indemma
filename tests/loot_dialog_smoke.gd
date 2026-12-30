@@ -372,13 +372,11 @@ func ground_tab_clicks() -> void:
 	await settle(4)
 	link.sent.clear()
 	await click_at(row_point(inventory, "long sword"))
-	check(loot.dialog.visible and DialogStack.top(app.get_tree()) == loot.dialog and link.sent.is_empty(),
-		"a click on the long sword's Ground tab row does what a click on its picture does: %s" % [link.sent])
-	DialogStack.close_top(app.get_tree())
-	await settle(2)
-	link.sent.clear()
+	check(link.sent == ["get 2.sword"] and not loot.dialog.visible,
+		"a click on the long sword's Ground tab row takes it, with no list in between: %s" % [link.sent])
 	await click_at(row_point(inventory, "long sword"), MOUSE_BUTTON_LEFT, true)
-	check(link.sent == ["get 2.sword"], "a double click on the row sends what one on the picture sends: %s" % [link.sent])
+	check(link.sent == ["get 2.sword"], "and the second press of a double click takes nothing more: %s" % [link.sent])
+	inventory.operations.cancel()
 	await settle(2)
 	link.sent.clear()
 	await click_at(row_point(inventory, "chest"))
