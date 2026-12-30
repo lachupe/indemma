@@ -2,6 +2,7 @@ extends SceneTree
 
 const View = preload("res://src/runtime/hud/inventory_window.gd")
 const Demo = preload("res://tests/inventory_fixture.gd")
+const AvatarCatalogueScript = preload("res://src/runtime/profile/avatar_catalogue.gd")
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -28,7 +29,7 @@ func run() -> void:
 	await process_frame
 	var worn: Array = view.doll.items.duplicate(true)
 	print("DOLL worn %d: %s" % [worn.size(), worn.map(func(item: Dictionary) -> String: return str(item.get("name", "")))])
-	var avatars: AvatarCatalogue = AvatarCatalogue.new()
+	var avatars := AvatarCatalogueScript.new()
 	var bodies: Array[String] = []
 	for race: String in ["man", "troll"]:
 		var found: PackedStringArray = avatars.bodies({"race": race, "sex": "male"})
