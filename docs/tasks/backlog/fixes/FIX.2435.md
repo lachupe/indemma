@@ -13,36 +13,32 @@ requests: ["7dfe95c7dbb1a48cd5a42652f820394a"]
 # FIX.2435 — Vast Cavern: the boulder door slides down into the floor; it should slide left or right
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, by #createticket, client 0.6.0. The words verbatim:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> this exit slides DOWN, should slide left or right
+
+Room 8150 (Vast Cavern), request 7dfe95c7dbb1a48cd5a42652f820394a, picture `<keep>/finds/request-pictures/7dfe95c7dbb1a48cd5a42652f820394a.webp`, camera `{"fov_degrees": 72, "heading_degrees": 70, "looking_down_degrees": -0.1, "position": [6752, -7.65, 547]}`.
+
+Outcome: as under Acceptance, cured at the cause for every place of the kind.
+Constraints: a change of bake code or hand layers waits for the next planned bake; say so in the ticket (docs/contracts/bake-rules.md).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Opening 8150 east moves the boulder to the left or the right, and closing brings it back; the way is clear when open.
+- Every way whose leaf is one boulder moves the same way.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A check of the rule that fails on the state of 2026-12-30 where one can be written, then a picture from the stored camera.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from the picture and the data at filing, not run in the game:
+
+- Map seed: 8150 east to 8151 is a door; the room says "A huge boulder to the east seems to be blocking some kind of entrance"; the door leaf is read as `boulder`.
+- Probably `door.slide = Vector3.DOWN * tall` in src/runtime/rooms/way_looks/rubble_look.gd. That line serves every rubble and boulder way, and a heap of small stones may keep it; the user asks it for this exit. A boulder needs room beside the opening to roll into. Not run.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing yet
+Next action: Bugfixing
