@@ -146,3 +146,7 @@ The user, 30 December: "Well, make the lantern light stronger or so, so that you
 ## Note 2026-12-30
 
 The kit session approved the dust for the trial (message a1c943f80106): dust 0.15/0.155/0.165, roughness 0.95, shine 0.10, residual lane polish; granite grain and marble veins stay on worn treads; no shared material change. The branch already holds these values. To check in the picture run, at eye height: the lane at the plaza south threshold (mouth-low, mouth-return) and the stair nosings (stair-low).
+
+## Note 2026-12-30
+
+The architect, 30 December (c43b9a72acd8): the wall split for Moria is adopted: great halls get fitted full-span walls, Durin's Gate first, then the First Hall and Broad Stair (34064, 34065); dug rooms, tunnels and mines a continuous dressed cut-rock shell, natural rock rough, laid masonry where named; every opening and existing wall stays until its replacement works. The Gate trial's test and one batch of pictures may run after both reviews and after bake1230e has landed.
