@@ -1,0 +1,128 @@
+---
+id: "MAPEDIT.1799"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "f35a7a7e243b62a4efae8e8a70f72a21"
+requested_at: "2026-12-30T00:45:30Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1799 — idea, lets just delete this fucking legendhome
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "95144",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "95144"
+  },
+  "created_at": "2026-12-30T00:45:30Z",
+  "description": "idea, lets just delete this fucking legendhome",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 133072,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 353.5,
+      "looking_down_degrees": 26.4,
+      "position": [
+        6037.5,
+        24.8,
+        -156.67
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "f35a7a7e243b62a4efae8e8a70f72a21",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          403,
+          -22
+        ],
+        "frame": "space:living-room-4",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:living-room-4",
+        "position": [
+          403,
+          -22,
+          0
+        ]
+      },
+      "key": "mume:10213067",
+      "map_id": "95144",
+      "mmapper_cell": [
+        403,
+        -22,
+        0
+      ],
+      "name": "Living Room"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T00:45:36.343Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera is above and behind the building, looking north (heading 353.5°) and tilted down about 26°, with a 40° field of view. The viewed room is the Living Room (#95144), the current room. Its exits are east and south.
+
+**What is drawn:**
+- **Ground:** Dry yellow-brown grassland with patches of green, stretching to a hazy horizon. A grey-green paved or stone-looking ground surrounds the building.
+- **Living Room (centre):** An open-sided room with a dark brown plank floor. Its north wall is light wooden planking with two arched stone-framed windows in white pillars at the corners. Its west wall is a low grey stone wall with a potted plant. Its south wall is low grey stone with an arched opening. The south exit has a floating label "↓ Vineyards" below it.
+- **Player:** A figure stands on the plank floor, near the centre of the room.
+- **East (right):** A larger stone wing with a row of four arched windows, under a tall, steep dark slate hip roof that rises above the room. The roof covers the room's east side.
+- **Height:** The room has walls at ground level and the roof is above them. The stone wing sits at the same ground level.
+
+**What looks wrong against the request:** The request asks to delete the "legendhome", which is the whole building in the picture. The Living Room is only one room of it. Nothing in the picture is clearly wrong with the building itself.
+
+**Also seen:** A bug report box is open over the lower centre, with the text "idea, lets just delete this fucking legendhome". The map inset (top right) shows many rooms, but only one room is captured in the context.
+
+**Which rooms:** The request most likely points at the Living Room (#95144), the viewed room. I'm fairly confident about this (about 70%), because it is the only captured room. The other rooms of the building are not in the context, so I can't name them or their ids. The building is probably the legendhome, but I can't confirm that from the picture alone.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1799.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

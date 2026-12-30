@@ -1,0 +1,132 @@
+---
+id: "MAPEDIT.1801"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "ee4794dea2492bcf341e6d80f74bc21b"
+requested_at: "2026-12-30T00:47:11Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1801 — the bridge needs better models for the balls and tree stuff
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "105229",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "105229"
+  },
+  "created_at": "2026-12-30T00:47:11Z",
+  "description": "the bridge needs better models for the balls and tree stuff",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 258884,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 348.9,
+      "looking_down_degrees": 37.8,
+      "position": [
+        5881.67,
+        23.98,
+        -180.16
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "ee4794dea2492bcf341e6d80f74bc21b",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          397.3125,
+          -4.75
+        ],
+        "frame": "space:northern-entrance-of-the-last-homely-home",
+        "size": [
+          0.375,
+          1.5
+        ],
+        "storey": 1
+      },
+      "display": {
+        "frame": "space:rivendell-2",
+        "position": [
+          393,
+          -22,
+          1
+        ]
+      },
+      "key": "mume:243347",
+      "map_id": "105229",
+      "mmapper_cell": [
+        398,
+        0,
+        0
+      ],
+      "name": "The Curving Bridge"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T00:47:18.057Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands south-southeast of the scene and looks north-northwest (heading about 349°, north is up on the map). It is raised and tilted down about 38°. The player appears to stand on or beside the curving bridge in The Curving Bridge (map id 105229), which is also the viewed and current room.
+
+**What is drawn:**
+- **Ground:** A grey-brown paved plaza fills the lower centre and right. Grass lies on the left and right. A wooden deck runs across the upper area, north of the bridge.
+- **Bridge:** A pale stone path curves north-south through the middle. Green hedge edges line both sides, built from many round, flat-shaded green balls.
+- **Trees:** Dark, blobby conifer-like clusters stand on the left of the path, at the north end near a dark doorway opening, and in the bottom-centre plaza.
+- **Walls and buildings:** Cream arched walls with windows run along the back (north) and left. Stone buildings with arched doors stand on the right and at the upper right.
+- **Props and figures:** A low stone well or fountain sits at upper left. A small humanoid figure stands on the path near the lower centre.
+- **Labels:** A tooltip reads "Bridge (model:garden_curve), running north-south".
+
+**What looks wrong against the request:**
+- The round balls in the hedge edges are coarse, flat green spheres clumped together. The request says they need better models.
+- The tree clusters are dark, jagged, blobby shapes. The request says they need better models.
+- The bridge's white arched supports on the left look intact.
+
+**Also seen:** The tree blobs at the north end overlap the wall and stair edge. The dark opening near the north wall may be a doorway, but this is a guess.
+
+**Likely target:** The request most likely points at the bridge room, The Curving Bridge (105229), and specifically its garden_curve bridge model with the hedge balls and trees. Confidence is high, because the tooltip names that model.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1801.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
