@@ -71,3 +71,7 @@ Decision (session lead): boulders of 225 triangles (compare3.jpg); large opening
 ## Note 2026-12-30
 
 Ready: fix/2238-fallen-stones-1230 @ 4b7c4f4388 (one clean commit, replaces fix/2238-stone-heap-1230), review LAND, landing gate passed, no bake. Held only for the user's word on the new look in 174 places; pictures shown 2026-12-30.
+
+## User's word 2026-12-30
+
+The user, shown the before/after picture and asked whether to hand over the new look on its right side: "hand over".
