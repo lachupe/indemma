@@ -10,11 +10,12 @@ verification: {"scenario": "Underground, the water is drawn from a bridge over i
 topic_plan: "self"
 fast_check: "a smoke on made-up rooms beside tests/bank_storey_smoke.gd"
 deep_check: "the rooms of the whole map whose drawn storeys change"
-implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
 stage: "in-progress"
 branch: "fix/2412-underground-storeys-over-water"
 worktree: "mume3d-under-storeys"
 assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-under-storeys", "branch": "fix/2412-underground-storeys-over-water", "started": "2026-12-30T13:14:39Z"}
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+review: {"reviewer": "edhil_visibility_review", "model": "Codex GPT-6.3 Astra high", "day": "2026-12-30", "sha": "26b9ee93f427", "verdict": "hold", "check": ["test_cave_shell_overhead.py", "open_rock_sights_smoke"], "remaining": "Fix final mask leaking excluded linked cells, exercise Discovery, banks, hidden route and lighting. Complete bake handover and headless tests.", "source": "storage/topics/edhil-1230/2412-independent.md", "holders": ["edhil_visibility_review"], "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f"}
 ---
 
 # FIX.2412 — Underground, the game does not draw the water under a bridge a storey up, nor the bridge and banks from the water
@@ -61,3 +62,16 @@ Blockers / unverified: read in the code only.
 ## Built, not run in the game
 
 Branch fix/2412-underground-storeys-over-water @ 26b9ee93f4, on C1 f3b2679f88. The bake names the rooms that see each other through open rock (fact cave.sights); the game draws those rooms only. Today's map: 0 of 608 shell frames have any. Approved Ost-in-Edhil layout, in memory: 9 rooms (13361 13364 13367 13370 with 13379 13381 13382 13383 13386). Python tests pass. Blocker: no Godot run yet, so scripts are not compiled and tests/open_rock_sights_smoke.gd has not run. Evidence: storage topics/edhil-1230/f2412.md.
+
+## Independent review 2026-12-30 · 26b9ee93f427 · edhil_visibility_review
+
+- reviewer: edhil_visibility_review
+- model: Codex GPT-6.3 Astra high
+- day: 2026-12-30
+- sha: 26b9ee93f427
+- verdict: hold
+- check: test_cave_shell_overhead.py, open_rock_sights_smoke
+- remaining: Fix final mask leaking excluded linked cells, exercise Discovery, banks, hidden route and lighting. Complete bake handover and headless tests.
+- source: storage/topics/edhil-1230/2412-independent.md
+- holders: edhil_visibility_review
+- recorded_by: 01a2c13c-3375-7841-aaf7-c541898cc20f
