@@ -62,6 +62,7 @@ def across(axis, p):
 
 
 def stands_over(line, ps, toward, gap, lo, hi):
+    """Whether the course pieces `ps` (no way's) reaching more than `gap` past the line toward `toward` stand over most of (lo, hi)."""
     spans = []
     for p in ps:
         if p.role not in WAY_ROLES and toward * (across(line[0], p) - line[1]) + getattr(p, "wr", getattr(p, "ar", 0.0)) / CELL > gap:
@@ -284,7 +285,8 @@ def merged(spans):
     return out
 
 
-def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, first=lambda key, a, b: (), outside=frozenset(), joined=None, own=lambda key, a, b: False):
+def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, first=lambda key, a, b: (), outside=frozenset(), joined=None, own=lambda key, a, b: False,
+         over=lambda a, b: False):
     """{key: [(lo, hi, owner)]}: the spans of each key's line (lattice units along it) another key owns, and that owner (the one answer to
     "who owns this stretch": FIX.793 r8b, Fable's review; spans_of(), owner_of() and outside_of() are its views), decided BEFORE anything is laid (FIX.793
     S4b; Fable's review 2026-12-03: owners asked before laying, each layer lays only the stretches it owns, owners() on the laid pieces the
@@ -293,7 +295,8 @@ def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, fi
     `trimmed`, in lattice units): it owns nothing there. Only keys with an edge in `by_key` and a line take part; `together(e1, e2)` as
     owners()'s. `first(key, a, b)`: the precedence on the stretch (a, b) before plan_rank() (side_pieces.owners_before(): a miniature or instance
     behind, ADR 0505; the ring where it is the line's closure; a way with a leaf where it hangs, holds_way()). `own(key, a, b)`: among keys plan_rank() holds equal, how much the
-    wall on (a, b) is the key's own (side_pieces.own_rank()); the lower key only after it. side_pieces passes as `spared` the spans its candidate stones stand nothing on (bare()): a key
+    wall on (a, b) is the key's own (side_pieces.own_rank()); the lower key only after it. `over(e1, e2)` (drawn_above()): among keys of one kind
+    of wall (plan_rank()), the one standing over another, before `own()`. side_pieces passes as `spared` the spans its candidate stones stand nothing on (bare()): a key
     owns nothing where it would lay nothing.
     `outside`: the keys whose stretch a drawer outside this pass closes (a way-in or building model, an instance's icon, a gem: held for it
     before the pass, side_pieces.OUTSIDE_HELD; they lay no stone here): each owns its whole stretch before any key of the pass (the user's
@@ -321,7 +324,8 @@ def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, fi
             if len(laying) < 2:
                 continue
             kept = []
-            for k in sorted(laying, key=lambda k: (k in outside,) + tuple(first(k, a, b)) + plan_rank(by_key[k], rooms, recs[k], built, own(k, a, b)), reverse=True):
+            for k in sorted(laying, key=lambda k: (k in outside,) + tuple(first(k, a, b)) + plan_rank(by_key[k], rooms, recs[k], built, own(k, a, b),
+                                                                                                any(over(by_key[k], by_key[o]) for o in laying)), reverse=True):
                 owner = next((o for o in kept if together(by_key[k], by_key[o])), None)
                 if owner is not None:
                     ceded.setdefault(k, []).append((a, b, owner))
@@ -381,14 +385,14 @@ def bare(rooms, e, ps):
     return minus([(lo, hi)], got)
 
 
-def plan_rank(e, rooms, rec, built, own=False):
+def plan_rank(e, rooms, rec, built, own=False, above=False):
     """The owner order of a key before laying (higher first), rank()'s with no piece in it: a kit wall (its record), a room drawn smaller than
-    its cell, a built line before a heap course (`built(rec)`: a kit or a course kind laid as a line, side_pieces.built()), a two-face edge,
-    the wall that is its room's own (`own`, plan()), then the lower key."""
+    its cell, a built line before a heap course (`built(rec)`: a kit or a course kind laid as a line, side_pieces.built()), the one standing over
+    another (`above`, plan()), a two-face edge, the wall that is its room's own (`own`), then the lower key."""
     from bake.side_pieces import side_kits as sk
     shared = bool(e.get("a")) and bool(e.get("b"))
     scale = min([(rooms.get(r) or {}).get("scale", 1.0) for r in (e.get("a"), e.get("b")) if r] or [1.0])
-    return (rec.get("blocker") == sk.KIT, -scale, bool(built(rec)), shared, int(own), tuple(-ord(c) for c in e["key"]))
+    return (rec.get("blocker") == sk.KIT, -scale, bool(built(rec)), bool(above), shared, int(own), tuple(-ord(c) for c in e["key"]))
 
 
 class Lines:
@@ -504,20 +508,48 @@ class _Pt:
         self.x, self.y = x, y
 
 
+def drawn_above(world):
+    """over() of `world` (plan()'s): edge a's rooms stand higher above edge b's, under the rock, than one stretched course covers (side_kits
+    STRETCH_MOST): the wall on their line stands on a's floor, and the lower room's own is laid under it (foot_course), never the other way."""
+    from bake.shared import grid
+    from bake.side_pieces import foot_course as fc
+    from bake.side_pieces import side_kits as sk
+    from bake.side_pieces import side_small as sm
+    every = dict(world.get("plates") or {}, **(world.get("rooms") or {}))
+    under = fc.underground(dict(world, rooms=every))
+    reach = (sk.STRETCH_MOST - 1.0) * grid.WALL_HEIGHT
+
+    def over(a, b):
+        ours, theirs = sm.rooms_of(a), sm.rooms_of(b)
+        if not ours or not theirs or not all(r in under for r in (*ours, *theirs)):
+            return False
+        top, other = (max(float(every[r].get("floor", 0.0)) for r in rs) for rs in (ours, theirs))
+        return top - other > reach
+    return over
+
+
 def drawn_together(world, inside=None):
     """together() of `world` (a storey of a frame or the land): two edges' rooms are drawn together at one floor unless one stands over the
     other (coarse_bodies.drawn_apart(), the one rule, for the same side of two rooms one over the other: two storeys keep their own walls, FIX.793
     S3: 107784 / 107787, two half-cell rooms side by side, laid two thickets on their cell's line; two rooms back to back, or side by side in
     one cell, stand on one ground and their courses are one line's; indoor rooms FACE_STEP or more apart do not, FIX.1908:
     the one wall stood on one floor and left the other room's side the cut of the land; under the rock they still do, the drop there is
-    foot_course's) or another storey of one miniature holds them (side_small.twin_unseen()),
+    foot_course's; under it, rooms whose walls never meet in height, a wall's height or more apart, keep their own too) or another storey of one miniature holds them (side_small.twin_unseen()),
     the rule side_small.untwinned() lays a twin's own side by, or one is a building's inside not shown to the other's rooms (`inside`:
     side_pieces.run()'s `inside`, {key: the rooms it is shown to})."""
     from bake.side_pieces import foot_course as fc
     from bake.side_pieces import side_small as sm
+    from bake.shared import grid
     rooms, storeys, inside = world.get("rooms") or {}, world.get("mini_storeys"), inside or {}
     every = dict(world.get("plates") or {}, **rooms)
     under = fc.underground(dict(world, rooms=every))
+    sunk = under | {r for r, room in every.items() if room.get("sky") == "underground"}
+
+    def no_wall_meets(a, b):
+        ours, theirs = sm.rooms_of(a), sm.rooms_of(b)
+        if not ours or not theirs or not all(r in sunk for r in (*ours, *theirs)):
+            return False
+        return all(abs(float(every[r].get("floor", 0.0)) - float(every[q].get("floor", 0.0))) >= grid.WALL_HEIGHT for r in ours for q in theirs)
 
     def shown(a, b):
         return b["key"] not in inside or all(r in inside[b["key"]] for r in sm.rooms_of(a))
@@ -534,7 +566,7 @@ def drawn_together(world, inside=None):
                                              for p in ours for q in theirs)
 
     def together(a, b):
-        return not stacked(a, b) and not a_drop_apart(a, b) and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
+        return not no_wall_meets(a, b) and not stacked(a, b) and not a_drop_apart(a, b) and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
     return together
 
 
