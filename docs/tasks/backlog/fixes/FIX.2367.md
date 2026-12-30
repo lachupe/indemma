@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+2026-12-30: 5d8136bda2 does not fix it (town_sides_smoke still 3). The baked edge records of 11535 E, 11574 S, 11575 S are kind stone with no town_side; bake/edges/accents.py closure() drops the flag, so open_to_unclaimed opens them. Proposed: record town_side there (bake from the edges step), after checking kit_face.py and checks.py readers. Do not land as is.
