@@ -92,10 +92,11 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 	var inward: Vector3 = (to_view * turn).affine_inverse() * Vector3(0.0, (to_view * turn).origin.y, 0.0)
 	var room_way: float = 1.0 if (inward.z >= 0.0) != turned else -1.0
 	var set_back: float = NAN
-	var cut: float = baked_cut(catalogue, view.id, BakedRooms.SIDES[side])
+	var seen: WayLookSide = WayLookSide.of(view, holder, side)
+	var cut: float = baked_cut(catalogue, seen.room, BakedRooms.SIDES[seen.side])
 	if cut > 0.0:
 		set_back = cut + INTO_CLIFF
-		turn = turn * Transform3D(Basis(), Vector3(baked_along(catalogue, view.id, BakedRooms.SIDES[side]), 0.0, 0.0))
+		turn = turn * Transform3D(Basis(), Vector3(baked_along(catalogue, seen.room, BakedRooms.SIDES[seen.side]), 0.0, 0.0))
 	if not is_nan(set_back) and set_back > INTO_CLIFF:
 		turn = turn * Transform3D(Basis(), Vector3(0.0, 0.0, -room_way * (set_back - INTO_CLIFF)))
 		ground = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
@@ -112,7 +113,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 	face.set_meta("made", "inlay")
 	holder.add_child(face)
 	face.transform = turn * Transform3D(Basis(Vector3.UP, 0.0 if room_way > 0.0 else PI), Vector3(0.0, foot, 0.0))
-	if not MapRoomView.looks_out(catalogue, view.id, side):
+	if not MapRoomView.looks_out(catalogue, seen.room, seen.side):
 		var dark := MeshInstance3D.new()
 		dark.name = "InlayRecess"
 		var hole := BoxMesh.new()
