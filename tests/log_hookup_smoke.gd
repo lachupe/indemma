@@ -166,6 +166,48 @@ func told_events() -> void:
 	check(seen_in("main", "Disconnected.") == before + 1, "a lost link is said even switched off")
 	rules.run_client("unreaction", "link.lost")
 
+func lost_connection() -> void:
+	var controller: SessionController = app.session_controller
+	var comms: CommsFeed = app.readers.comms_feed
+	var quality: LinkQuality = app.hud.link.quality
+	var system_lines: Callable = func() -> PackedStringArray:
+		var out: PackedStringArray = []
+		for row: Dictionary in comms.messages_for("system"):
+			out.append(str(row["plain"]))
+		return out
+	var said_since: Callable = func(before: int) -> PackedStringArray: return (system_lines.call() as PackedStringArray).slice(before)
+	var before: int = comms.messages_for("system").size()
+	quality.set_process(false)
+	app.hud.link.show_state("connected", "connected", "driving")
+	quality.take(30.0)
+	for lost: int in range(LinkQuality.SILENT_AFTER):
+		quality.take(LinkQuality.LOST)
+	var silent: PackedStringArray = said_since.call(before)
+	check(silent.size() == 1 and silent[0].contains("may be lost") and app.contexts.ui.status.text == silent[0],
+		"a network gone silent is said once, on the screen and under System: %s" % [silent])
+	quality.take(30.0)
+	check((said_since.call(before) as PackedStringArray).size() == 2, "and so is its return")
+	before += 2
+	controller.on_link_state("connected")
+	link.last_error = "Connection closed (code 1006)"
+	controller.on_link_state("disconnected")
+	controller.on_link_state("connecting")
+	controller.on_link_state("disconnected")
+	check(said_since.call(before) == PackedStringArray(["Disconnected: Connection closed (code 1006)."]),
+		"a closed connection is said with its reason, a try that never connected is not: %s" % [said_since.call(before)])
+	before += 1
+	link.last_error = ""
+	controller.on_link_state("connected")
+	controller.on_link_state("disconnected")
+	check(said_since.call(before) == PackedStringArray(["Disconnected."]), "one the player closed is said without a reason")
+	before += 1
+	controller.on_link_state("connected")
+	for upstream: String in ["connected", "disconnected"]:
+		link.feed([["MMapper.Session.State", {"role": "driving", "upstream": upstream, "game": "playing", "echo": true}]])
+	controller.on_link_state("disconnected")
+	var gone: PackedStringArray = said_since.call(before)
+	check(gone.size() == 1 and gone[0].contains("MUME has closed the connection"), "MUME going, and the link closed after it, is said once: %s" % [gone])
+
 func run() -> void:
 	root.size = Vector2i(1280, 800)
 	app = load("res://scenes/world.tscn").instantiate()
@@ -341,6 +383,7 @@ func run() -> void:
 	await settle(2)
 	check(not console.log_wanted and console.channel == "main", "the Log gone, the full stream is back")
 	told_events()
+	lost_connection()
 
 	if failed:
 		end_test(1)

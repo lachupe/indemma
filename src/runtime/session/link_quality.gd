@@ -2,9 +2,11 @@ class_name LinkQuality
 extends Node
 
 signal changed
+signal silence_changed(silent: bool)
 
 const INTERVAL: float = 5.0
 const WINDOW: int = 12
+const SILENT_AFTER: int = 3
 const TIMEOUT_MSEC: int = 2000
 const PORT: int = 443
 const POLL_USEC: int = 250
@@ -28,6 +30,8 @@ var _wait: float = 0.0
 var _task: int = -1
 var _result: Array[float] = [LOST]
 var _generation: int = 0
+var _answered: bool = false
+var _unanswered: int = 0
 
 func _init() -> void:
 	name = "LinkQuality"
@@ -101,6 +105,8 @@ func _restart() -> void:
 	_generation += 1
 	_wait = 0.0
 	samples.clear()
+	_answered = false
+	_unanswered = 0
 	changed.emit()
 
 func _notification(what: int) -> void:
@@ -113,10 +119,24 @@ func _settle() -> void:
 	_task = -1
 
 func take(sample: float) -> void:
+	var was_silent: bool = silent()
 	samples.append(sample)
 	while samples.size() > WINDOW:
 		samples.pop_front()
+	if sample >= 0.0:
+		_answered = true
+		_unanswered = 0
+	else:
+		_unanswered += 1
 	changed.emit()
+	if silent() != was_silent:
+		silence_changed.emit(silent())
+
+func silent() -> bool:
+	return _answered and _unanswered >= SILENT_AFTER
+
+func silence_words() -> String:
+	return "No reply from %s for %d seconds" % [host, roundi(_unanswered * INTERVAL)]
 
 func replies() -> Array[float]:
 	var out: Array[float] = []
@@ -188,6 +208,8 @@ func line() -> String:
 	if not live:
 		return ""
 	var where: String = host + (" (%s)" % secure if not secure.is_empty() else "")
+	if silent():
+		return "ping: %s" % silence_words()
 	if not measured():
 		return "ping: measuring · " + where
 	if blocked():

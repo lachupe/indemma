@@ -78,6 +78,8 @@ func reading() -> Array:
 			&"danger" if link_state != "connecting" else &"text_dim"]
 	if not upstream.is_empty() and upstream != "connected":
 		return ["MUME " + upstream, &"warning" if not embedded() or upstream != "connecting" else &"text_dim"]
+	if quality.silent():
+		return ["MUME does not answer", &"danger"]
 	if role.is_empty():
 		return ["MUME connecting", &"text_dim"] if embedded() else [side + " connected", &"text_dim"]
 	var said: String = str(ROLE_WORDS.get(role, role.capitalize()))
@@ -131,6 +133,9 @@ func press() -> void:
 	pressed.emit()
 	refresh()
 
+func broken() -> bool:
+	return link_state != "connected" or upstream == "disconnected" or quality.silent()
+
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
@@ -148,7 +153,7 @@ func _draw() -> void:
 	var centre: Vector2 = size * 0.5
 	if hovered:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(HudStyle.ink(self, &"accent"), 0.16))
-	var apart: float = 2.0 if link_state == "connected" else 4.6
+	var apart: float = 4.6 if broken() else 2.0
 	var along := Vector2(1.0, -1.0).normalized()
 	for sign_of: float in [-1.0, 1.0]:
 		draw_polyline(link_outline(centre + along * apart * sign_of, along), ink, 1.6, true)

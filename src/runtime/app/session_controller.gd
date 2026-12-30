@@ -127,6 +127,7 @@ var _corpse_room: String = ""
 var _room_before: String = ""
 var _session_upstream: String = ""
 var _minimum_said: bool = false
+var _link_up: bool = false
 var _login_ended: bool = false
 var _connect_held: bool = false
 var _hold_said: bool = false
@@ -449,6 +450,7 @@ func setup_link() -> void:
 	ports.ui.login_dialog().back_pressed.connect(func() -> void: ports.session.link_now().close())
 	hud.gate.login_form_wanted.connect(back_to_login_form)
 	hud.add_popup(ports.ui.login_dialog())
+	hud.link.quality.silence_changed.connect(on_silence)
 	lifecycle.on_session_state(SessionLifecycle.Stage.LOGIN, on_login_state)
 	ports.ui.set_account_screen(AccountScreenScript.new())
 	ports.ui.account_screen().bind(PackageRouter.of(ports.session.link_now()), sink.send, func() -> bool:
@@ -1269,6 +1271,7 @@ func on_link_state(state: String) -> void:
 	hud.link.use(ports.session.link_now().current_transport())
 	hud.link.show_state(state, "", "", "", ports.session.link_now().last_error)
 	if state == "connected":
+		_link_up = true
 		_minimum_said = false
 		hud.reaction_places.tell("Connected to " + ports.session.link_now().target() + ".", Reactions.LINK_CONNECTED)
 		ports.body_view.confirm_body(false)
@@ -1276,6 +1279,7 @@ func on_link_state(state: String) -> void:
 	elif state == "disconnected":
 		var lost: String = ports.session.link_now().last_error
 		hud.reaction_places.tell(lost if not lost.is_empty() else "Disconnected.", Reactions.LINK_LOST)
+		tell_link_closed(lost)
 		set_remote_echo(true)
 		ports.ui.login_dialog().end()
 		hud.gate.set_terminal_login(false)
@@ -1297,6 +1301,24 @@ func on_link_state(state: String) -> void:
 		if not ports.session.game_away().is_empty():
 			ports.session.set_game_away("")
 			show_body()
+
+func tell_link_closed(why: String) -> void:
+	if not _link_up:
+		return
+	_link_up = false
+	if not why.is_empty():
+		tell_lost("Disconnected: %s." % why.trim_suffix("."))
+	elif ports.session.game_away() != "gone":
+		ports.ui.tell("Disconnected.")
+
+func tell_lost(words: String) -> void:
+	ports.ui.status.say(words, HudStyle.markup_colour(&"danger"))
+
+func on_silence(silent: bool) -> void:
+	if silent:
+		tell_lost("%s. The connection may be lost." % hud.link.quality.silence_words())
+	else:
+		ports.ui.tell("%s answers again." % hud.link.quality.host)
 
 func forget_features() -> void:
 	tell_receipts.forget()
@@ -1375,8 +1397,12 @@ func leave_game(why: String) -> void:
 		hud.gauges.clear()
 	ports.ui.show_away()
 	var words: Array = AwayWords.of(why)
-	hud.reaction_places.tell("%s. %s" % [words[0], words[1]], Reactions.LINK_AWAY)
-	ports.ui.tell(str(words[0]) + ".")
+	var said: String = "%s. %s" % [words[0], words[1]]
+	hud.reaction_places.tell(said, Reactions.LINK_AWAY)
+	if why == "gone":
+		tell_lost(said)
+	else:
+		ports.ui.tell(str(words[0]) + ".")
 
 func return_to_game() -> void:
 	if ports.session.game_away().is_empty():

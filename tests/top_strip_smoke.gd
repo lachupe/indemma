@@ -206,6 +206,12 @@ func real_strip() -> void:
 	await settle(2)
 	check(ping.rows[0] == "999 ms" and Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x).is_equal_approx(widths),
 		"the ping field is capped and keeps its width: %s" % ping.rows)
+	for lost: int in range(LinkQuality.SILENT_AFTER):
+		quality.take(LinkQuality.BLOCKED)
+	await settle(2)
+	check(ping.rows == PackedStringArray(["no", "reply"]) and ping.inks[0] == &"danger" and ping.tooltip_text.contains("may be lost")
+		and Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x).is_equal_approx(widths),
+		"nothing answers any more: said in red in the same width: %s" % ping.rows)
 	hud.link.show_state("disconnected")
 	await settle(2)
 	check(ping.rows == PackedStringArray(["— ms", "— %"]) and Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x).is_equal_approx(widths),

@@ -277,6 +277,8 @@ func set_shown(channels: PackedStringArray) -> void:
 	if next == shown:
 		return
 	shown = next
+	if not is_shown(SYSTEM) and unread_by_channel.erase(SYSTEM):
+		unread_changed.emit(feed.unread, unread_by_channel.duplicate())
 	shown_changed.emit(shown.duplicate())
 
 func show_command(args: String) -> String:

@@ -87,6 +87,26 @@ func run() -> void:
 		quality.take(LinkQuality.BLOCKED)
 	check(link.words() == "Connected · ping blocked · rented" and link.tooltip_text.contains("ping blocked"),
 		"blocked, never 100%% loss: '%s' / '%s'" % [link.words(), link.tooltip_text])
+	check(not quality.silent(), "a network that never let a ping through is no lost connection")
+
+	link.show_state("connected", "connecting", "driving")
+	link.show_state("connected", "connected", "driving")
+	var told: Array[bool] = []
+	quality.silence_changed.connect(func(on: bool) -> void: told.append(on))
+	quality.take(28.0)
+	for sample: float in [LinkQuality.LOST, LinkQuality.BLOCKED]:
+		quality.take(sample)
+	check(told.is_empty() and not link.broken(), "two pings lost: the link still stands")
+	quality.take(LinkQuality.BLOCKED)
+	check(told == [true] and link.broken() and link.words() == "MUME does not answer" and link.colour() == HudStyle.ink(link, &"danger")
+		and link.tooltip_text.contains("for 15 seconds"), "three in a row after an answer: a broken link in red, '%s'" % link.tooltip_text)
+	for i: int in range(LinkQuality.WINDOW):
+		quality.take(LinkQuality.BLOCKED)
+	check(told == [true] and link.broken(), "said once, and it stays while nothing answers")
+	quality.take(28.0)
+	check(told == [true, false] and not link.broken(), "an answer mends it")
+	link.show_state("connected", "disconnected", "driving")
+	check(link.broken(), "MMapper there and MUME not: a broken link")
 	link.show_state("disconnected")
 	link.show_state("connected", "connected", "observing")
 	quality.take(30.0)
