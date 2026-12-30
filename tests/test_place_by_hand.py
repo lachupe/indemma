@@ -555,6 +555,15 @@ class MadeUpLayer(unittest.TestCase):
         self.assertIn("space:s3", layer["spaces"])
         self.assertEqual(layer["rooms"]["mume:1"]["local"].get("grow"), "ne")
 
+    def test_force_never_puts_back_what_a_hand_removed(self):
+        self.apply()
+        layer = layer_of(self.path)
+        del layer["spaces"]["space:s2"]
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        self.assertIn("spaces space:s2", self.apply(force=True))
+        self.assertNotIn("space:s2", layer_of(self.path)["spaces"])
+
     def test_a_spec_applied_before_the_list_keeps_fix_256s_rule(self):
         self.apply()
         os.remove(os.path.join(pbh.APPLIED, "made-up.json"))
@@ -853,6 +862,21 @@ class MadeUpLayer(unittest.TestCase):
         self.assertTrue(pbh.refuses(dict(mine, evidence="hand"), mine, TAG, True))
         self.assertTrue(pbh.refuses(dict(mine, grow="ne"), mine, TAG, True))
         self.assertTrue(pbh.refuses(["no evidence"], ["changed"], TAG, True))
+
+    def test_a_drop_takes_out_only_the_value_it_names_and_a_plain_re_apply_of_its_stater_leaves_it_out(self):
+        side = {"wall_kits_by_side": {"south": "a_wall"}}
+        stater = {"name": "stater", "who": "the user 2026-01-01", "rooms": [{"room": "map:1", "frame": "space:s", "fields": side, "evidence": "R1: a wall"},
+                                                                          self.room_spec("stater", 2)["rooms"][0]]}
+        self.apply_spec(stater)
+        other = dict(stater, name="other", who="the user 2026-01-02",
+                     rooms=[{"room": "map:1", "frame": "space:s", "drop": {"wall_kits_by_side": {"south": "another"}}, "evidence": "R1: no wall"}])
+        self.assertIn("holds another value than the spec drops", self.apply_spec(other, force=True))
+        self.assertEqual(layer_of(self.path)["rooms"]["mume:1"]["wall_kits_by_side"], side["wall_kits_by_side"])
+        other["rooms"][0]["drop"] = side
+        self.apply_spec(other, force=True)
+        self.assertNotIn("wall_kits_by_side", layer_of(self.path)["rooms"].get("mume:1", {}))
+        self.assertIn("rooms mume:1 wall_kits_by_side", self.apply_spec(stater))
+        self.assertNotIn("wall_kits_by_side", layer_of(self.path)["rooms"].get("mume:1", {}))
 
 
 class StripOwn(unittest.TestCase):

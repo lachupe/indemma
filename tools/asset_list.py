@@ -12,8 +12,9 @@ edited by hand; it replaces the hand-kept "built, not used" page. Written to <st
 Exit 0 whatever the list says (ADR 0152: a report never fails a landing); 2 only when an input is missing.
 
 Where each room's pieces come from (the bake's outputs; FEAT.398 step 1):
-  props      the props pieces (every room's prop kinds and looks, release step props) through data/props/rules.json (each kind's
-             `pieces`, their `any` lists and the kind's `appearances`). A kind's lone piece is `drawn`; one of an `any` list, or a piece of
+  props      every item overlay.var lays in a room (baked, listed, added, hand lines, accents) through data/props/rules.json (each
+             kind's `pieces`, their `any` lists and the kind's `appearances`); an item with its own `pieces` (a hand line) counts
+             those instead. A piece so used also names its stand-ins (stand_ins(): model_set's replaced and light pieces). A kind's lone piece is `drawn`; one of an `any` list, or a piece of
              an appearance the room's look does not name (a culture's, a facet's), is `may`: the game picks it by a hash of the room and
              slot, the room's culture and the item's state (PropLooks.any_piece()), which no output records.
   murals     data/props/murals.json `walls`: the pictures a room's wall art names, each the piece mural_NAME; `may`, since the
@@ -158,23 +159,30 @@ def kind_table(spec, pieces):
     return {"base": (exact, may), "looks": looks}
 
 
-def props_uses(uses, props, rules, key_to_id):
-    """The props layer through the rules' kinds (see the header)."""
+def props_uses(uses, rooms, rules, key_to_id):
+    """The room items (released.placings()) through the rules' kinds (see the header)."""
     kinds = rules.get("kinds", {})
     tables = {}
     # A look some room names (table:stone) is that item's own: it never stands in a room whose item names another or none. The
     # other appearances (a culture's, a facet's) may stand in any room of the kind.
     named_looks = collections.defaultdict(set)
-    for row in (props.get("rooms") or {}).values():
-        for item in row.get("baked_props", []):
+    for items in rooms.values():
+        for item in items:
             kind, _, look = str(item.get("prop", "")).split("@", 1)[0].partition(":")
             if look:
                 named_looks[kind].add(look)
-    for key, row in (props.get("rooms") or {}).items():
+    for key, items in rooms.items():
         room = key_to_id.get(key, key)
-        for item in row.get("baked_props", []):
+        for item in items:
             name = str(item.get("prop", "")).split("@", 1)[0]
             kind, _, look = name.partition(":")
+            chance = bool(item.get("accent"))
+            if chance and name in uses.pieces:
+                uses.use(room, name, False, "accents")
+            if item.get("pieces"):
+                for piece in item["pieces"]:
+                    uses.use(room, str(piece), True, "props " + kind)
+                continue
             spec = kinds.get(kind)
             if not isinstance(spec, dict):
                 continue
@@ -184,14 +192,23 @@ def props_uses(uses, props, rules, key_to_id):
             mine = table["looks"].get(look)
             swapped = bool(mine and mine[2])
             for piece in exact:
-                uses.use(room, piece, not swapped, label)
+                uses.use(room, piece, not swapped and not chance, label)
             for piece in may:
                 uses.use(room, piece, False, label)
             for other, (e, m, _s) in table["looks"].items():
                 if other != look and other in named_looks[kind]:
                     continue
                 for piece in e | m:
-                    uses.use(room, piece, other == look and piece in e, "%s:%s" % (label, other))
+                    uses.use(room, piece, other == look and piece in e and not chance, "%s:%s" % (label, other))
+
+
+def stand_ins(models, name):
+    """The other pieces the game may load where piece `name` is used (rules.json model_set): the one `replaced` puts in its place
+    (ModelSet.entry_in()), and in the light build its `light_pairs` piece, else its `light_of` one (NatureMeshes.drawn_piece())."""
+    full = models.get("replaced", {}).get(name, name)
+    placed = models.get("light_of", {}).get(full, full)
+    pairs = models.get("light_pairs", {})
+    return {full, pairs.get(full, pairs.get(placed, placed))} - {name}
 
 
 def mural_uses(uses, murals, key_to_id):
@@ -285,6 +302,14 @@ def status_of(exact_rooms, may_rooms, named):
 
 def assemble(uses, named, release="", made="", root=ROOT):
     pieces_out = {}
+    named = {name: dict(labels) for name, labels in named.items()}
+    models = read(os.path.join(root, RULES), {}).get("model_set", {})
+    for name, row in uses.pieces.items():
+        mine = {**named.get(name, {}), **picked_by(name, row, uses.pieces, root)}
+        if uses.labels.get(name) or status_of(0, 0, mine) == "named":
+            for other in stand_ins(models, name):
+                if other in uses.pieces:
+                    named.setdefault(other, {})["stands for " + name] = {"kind": "stand-in", "n": 1}
     for name, row in sorted(uses.pieces.items()):
         rooms = [r for r, got in uses.rooms.items() if name in got]
         exact = [r for r in rooms if uses.rooms[r][name]]
@@ -312,7 +337,7 @@ def generate(world, map_path=None, root=ROOT, release="", scan=True):
         from bake.shared import keys as room_keys
         mm = pandora_survey.load_mmapper(map_path)
         key_to_id = {key: str(i) for i, key in room_keys.overlay_keys(mm).items()}
-    props_uses(uses, {"rooms": props_released.rooms(world)}, read(os.path.join(root, RULES), {}), key_to_id)
+    props_uses(uses, props_released.placings(world), read(os.path.join(root, RULES), {}), key_to_id)
     mural_uses(uses, read(os.path.join(root, MURALS), {}), key_to_id)
     sides = os.path.join(world, "side_pieces.bin")
     if os.path.exists(sides):

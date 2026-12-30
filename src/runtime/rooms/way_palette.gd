@@ -10,3 +10,6 @@ const ROPE := Color(0.55, 0.49, 0.37)
 const STONE := Color(0.47, 0.46, 0.43)
 ## A tread of laid or hewn steps: the stone a shade lower, so that it reads as worn.
 const TREAD := Color(0.45, 0.44, 0.41)
+const PALE_STONE := Color(0.80, 0.78, 0.72)
+const PALE_TREAD := Color(0.70, 0.68, 0.62)
+const GRAVEL := Color(0.62, 0.57, 0.48)

@@ -450,7 +450,7 @@ def door_parts(sides):
         if leaf == "none":
             out["doors with no leaf"] += [key] if row.get("kind") == "door" else []
             continue
-        if any((face.get("wall") or "none") == "none" for face in (row.get("faces") or {}).values()):
+        if any((face.get("wall") or "none") == "none" for face in (row.get("faces") or {}).values() if not face.get("unseen")):
             out["door leaves with no wall on a face"].append("%s %s" % (key, leaf))
         if ((row.get("frame") or {}).get("kind") or "none") == "none":
             out["door leaves with no frame"].append("%s %s" % (key, leaf))

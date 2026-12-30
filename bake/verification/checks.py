@@ -841,22 +841,27 @@ def pieces_code(pieces, kinds):
 
 
 def verify_door_secrets(pieces, expect):
-    """Each door secret on the faces its edge hides, on step 3's own pieces and under every answer the land may give an edge (kind edge_land)."""
+    """Each edge the map flags hidden a secret and each door secret on the faces its edge hides, on step 3's own pieces and under every answer the land may give an edge (kind edge_land)."""
     from bake.verification import world_rules
     if pieces is None:
         expect.note("door_secrets", "door secrets: judged on the store's pieces, not on a folder alone")
         return
     tx = pieces.d.store.reader()
-    doors, faults, edges = tx.all("door"), set(), 0
+    doors, faults, unhidden, edges = tx.all("door"), set(), set(), 0
     for key in tx.keys("edge"):
         edges += 1
-        faults.update(world_rules.secret_piece_faults(key, [tx.get("edge", key)], doors))
+        records = [tx.get("edge", key)]
+        faults.update(world_rules.secret_piece_faults(key, records, doors))
+        unhidden.update(world_rules.open_hidden_faults(key, records))
     for key in tx.keys("edge_land"):
-        faults.update(world_rules.secret_piece_faults(key, [row["record"] for row in tx.get("edge_land", key)["if"]], doors))
+        records = [row["record"] for row in tx.get("edge_land", key)["if"]]
+        faults.update(world_rules.secret_piece_faults(key, records, doors))
+        unhidden.update(world_rules.open_hidden_faults(key, records))
     if not edges:
         expect.note("door_secrets", "door secrets: not checked, a store without step 3's edges")
         return
-    expect(not faults, told("a door is secret on the faces its edge hides", sorted(faults)), "door_secrets", len(faults))
+    faults |= unhidden
+    expect(not faults, told("a way the map flags hidden is a secret, a door on the faces its edge hides", sorted(faults)), "door_secrets", len(faults))
 
 
 def told(what, faults):

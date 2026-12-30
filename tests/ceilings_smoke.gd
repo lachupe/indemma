@@ -630,6 +630,8 @@ func run() -> void:
 		var as_laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, MapSource.layers())
 		as_laid_rounds = as_laid if as_laid.catalogue != null and as_laid.overlay != null else null
 		check(as_laid.catalogue != null and as_laid.overlay != null, "The map lays out as the game lays it")
+		if as_laid.catalogue != null and as_laid.overlay != null:
+			stair_heads(as_laid.catalogue, as_laid.overlay)
 		if as_laid.catalogue != null and as_laid.overlay != null and as_laid.catalogue.room_table.has("42130"):
 			var hall_south: Dictionary = RoomCeiling.outline_of(as_laid.catalogue, as_laid.overlay, "42137")
 			for id: String in ["42130", "42129"]:
@@ -748,6 +750,20 @@ func run() -> void:
 	print("PASS: rock over caves, vaults over halls, timber under roofs, and none of it for the map's camera")
 	end_test(0)
 
+
+func stair_heads(world: MapCatalogue, visuals: MapOverlay) -> void:
+	var clear: float = TypedRead.num(DoorwayOpenings.of(WallKits.path_of("bree_stone", "gate").trim_prefix("res://assets/").get_basename()), "height")
+	var stairwells: Array[String] = []
+	for key: Variant in visuals.data["rooms"]:
+		var id: String = str(key)
+		if not world.room_table.has(id) or not RoomCeiling.is_stairwell(world, visuals, id) or RoomCeiling.ceiling_kind(world, visuals, id).is_empty():
+			continue
+		stairwells.append(id)
+		var over: Dictionary = RoomCeiling.outline_of(world, visuals, id)
+		check(is_zero_approx(float(over["rise"])) and float(over["edge"]) - Grid.LEVEL_HEIGHT >= clear,
+			"The head of the stair in %s is clear by a doorway's height (%.2f): %s" % [id, clear, over])
+	print("Stairs to a side under a ceiling a storey up: %s" % [stairwells])
+	check(clear > 2.0 and not stairwells.is_empty(), "The map has a stair to a side under a ceiling a storey up")
 
 func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var store: TileStore = TileStore.of(catalogue)

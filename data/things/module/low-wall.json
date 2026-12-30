@@ -9,21 +9,19 @@
  "models": [
   {
    "installed": {
-    "asset": "assets/wallkits/low_walls/low-wall-elven.glb"
+    "asset": "assets/house_parts/rivendell/garden-wall.glb"
    },
-   "judged_by": "render",
    "names": [
     "low wall",
     "garden wall",
     "elven wall"
    ],
-   "shows": "low pale elven garden wall of long flat blocks",
-   "source": "meshy/wall-elven-low",
-   "verdict": "accepted"
+   "shows": "low garden wall of pale Elven stone, long flat blocks under a broad coping",
+   "verdict": "candidate"
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "installed",
+ "status": "modelled",
  "subject": {}
 }

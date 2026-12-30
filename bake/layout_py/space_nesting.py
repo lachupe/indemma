@@ -110,11 +110,11 @@ def house_apart(layout, space):
     return isinstance(record, dict) and bool(record.get("entry", {}).get("house_apart", False))
 
 
-def one_roof(layout, space, room, other):
+def one_roof(layout, space, room, other, grouped=True):
     record = layout.frames.spaces.get(space)
     said = record.get("entry", {}).get("one_roof", False) if isinstance(record, dict) else False
     if isinstance(said, list):
-        return any(room in group and other in group for group in said)
+        return grouped and any(room in group and other in group for group in said)
     return bool(said)
 
 
