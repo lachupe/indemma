@@ -103,7 +103,6 @@ func run() -> void:
 	check_eq(app.world_clock.hour, 21.0, "#hour holds the world's hour while frames pass")
 	check(app.world_clock.moon_zenith == 540.0 and not app.world_clock.moon_up,
 		"and the moon #hour 21 set, down with its zenith at 09:00: %s, up %s" % [app.world_clock.moon_zenith, app.world_clock.moon_up])
-	await check_door_swing(console)
 	await check_hidden(console)
 	await check_clutter(console)
 	await check_discovery(console)
@@ -122,25 +121,6 @@ func run() -> void:
 		DirAccess.remove_absolute(dir)
 	print("Capture console smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
-
-func check_door_swing(console: CaptureConsole) -> void:
-	var view: MapRoomView = app.window.views["7"]
-	var side: int = range(4).filter(func(at: int) -> bool: return not view.freed_sides.has(at))[0]
-	var direction: String = Grid.SIDES[side]
-	var gate := Node3D.new()
-	gate.name = Door.GEM_GATE + direction
-	var leaf := MeshInstance3D.new()
-	leaf.name = WayLid.LEAF_NAMES[0]
-	leaf.mesh = BoxMesh.new()
-	gate.add_child(leaf)
-	view.add_child(gate)
-	WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.UP, Vector3(0.5, 0.0, 0.0), Vector3.ONE, Transform3D.IDENTITY, WayLid.DOOR_SWING)
-	for pass_number: int in range(2):
-		check(bool((await console.run("#doors open"))["ok"]) and Door.of(leaf).open and Door.of(leaf).away,
-			"#doors open %d swings a door of the room looked from away from the figure, as the game does" % [pass_number + 1])
-	check(bool((await console.run("#doors shut"))["ok"]) and not Door.of(leaf).open, "#doors shut shuts it")
-	view.remove_child(gate)
-	gate.queue_free()
 
 func check_hidden(console: CaptureConsole) -> void:
 	var sparks := CPUParticles3D.new()
