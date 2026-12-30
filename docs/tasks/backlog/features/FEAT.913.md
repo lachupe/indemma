@@ -12,36 +12,32 @@ verification: {}
 # FEAT.913 — Equipment switching: weapon classes, two-handers with shields, and any kind of bag
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, 2026-12-30): "So, we need equipment switching functionality. The problem is - everyone did it in a different
+way. Some put it things in the backpack, some dont." Then: "Make an extra topic in track client. Topic equipment Write down all
+findings, close for now, i guess".
+Outcome: one press changes weapon and shield rightly for any weapon class, wherever the player keeps things and in any kind of bag.
+Findings, the comparison with Khazdul and the three ways to build it: [Equipment](../../client-language/equipment.md).
+Constraints: the user, 2026-10-15 (FEAT.38): "there is no separate swap mechanism. The client provides aliases". ADR 0481.
+Changing that needs the user's word.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Draft, to be agreed when the topic reopens: one press goes from one-hander with shield to two-hander and back.
+- The same aliases work with a backpack, a satchel, a sack, or things carried loose.
+- A player's own short aliases win. No weapon is changed without a press.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+None yet. First the live checks listed at the end of the findings.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-30: MUME's weapons carry class keywords (`sweapon`, `tweapon` ...), so aliases by class need no variable.
+- Proposal, not decided: ship long-named aliases by class first.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Implemented: nothing, findings only.
+Next action: none while parked. On reopening, ask the user which of the three ways.
+Blockers / unverified: the class keywords have not been tried live in today's MUME.
