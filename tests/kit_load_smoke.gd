@@ -190,6 +190,8 @@ func run() -> void:
 	KitLoad.settle(false)
 	failed_read_retried_once()
 	KitLoad.settle(false)
+	models_for_closed_windows_dropped()
+	KitLoad.settle(false)
 	kept_models_never_released()
 	KitLoad.settle(false)
 	idle_polls_repeat_no_work()
@@ -763,6 +765,34 @@ func failed_read_retried_once() -> void:
 	check(shape != null and KitLoad.stand_in_mesh(path) != null and KitLoad.stand_in_mesh(path).get_aabb() == shape.get_aabb(), "the stand-in keeps its record's shape")
 	KitLoad.ask(path)
 	check_eq(int(reader.asked.get(resolved, 0)), 2, "a failed file is not asked again")
+
+func models_for_closed_windows_dropped() -> void:
+	var path: String = unread_model()
+	if path.is_empty():
+		skip("every model with a stand-in is in already")
+		return
+	var reader := HeldReader.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var closed := Node3D.new()
+	var open := Node3D.new()
+	var gone: Node = KitLoad.instance(path, closed)
+	var kept: Node = KitLoad.instance(path, open)
+	check(gone != null and kept != null and KitLoad.is_stand_in(KitLoad.scene(path)), "both stand-ins stand while %s is read" % path)
+	var told: Array[Object] = []
+	var tell := func(held: Object, _real: Resource) -> void: told.append(held)
+	KitLoad.late_for(closed, path, tell)
+	KitLoad.late_for(open, path, tell)
+	closed.free()
+	reader.done = true
+	var polls: int = 0
+	while KitLoad.pending() > 0 and polls < POLLS_MOST:
+		KitLoad.poll()
+		polls += 1
+	check(told.size() == 1 and told[0] == open, "a model that arrives after its window closed is given to nobody, the open one gets it")
+	check(not is_instance_valid(kept) or kept.is_queued_for_deletion(), "the open window's stand-in is replaced")
+	check_eq(open.get_child_count(), 1, "by one model")
+	open.free()
 
 func kept_models_never_released() -> void:
 	var paths: Array[String] = []

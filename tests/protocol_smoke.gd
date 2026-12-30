@@ -19,6 +19,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	check_unique()
 	check_room_id_of()
+	check_cut_short()
 	check_modules()
 	check_dispatch()
 	check_router()
@@ -142,6 +143,12 @@ func x_macro_names(path: String, table: String) -> Dictionary[String, bool]:
 func reference(fields: Dictionary) -> String:
 	var raw: Variant = fields.get("id")
 	return str(int(raw)) if raw is float or raw is int else str(raw) if raw is String else ""
+
+func check_cut_short() -> void:
+	check(Protocol.cut_short({"complete": false}), "a list that says complete: false is cut short")
+	for whole: Variant in [true, 0.0, 1.0, 0, "no", null, [], {}]:
+		check(not Protocol.cut_short({"complete": whole}), "complete: %s is not cut short" % [whole])
+	check(not Protocol.cut_short({}), "nor is a list without the word")
 
 func check_room_id_of() -> void:
 	# The shapes a Room.Info arrives in: JSON's numbers are floats; a room in the dark or fog has no id; the
