@@ -123,7 +123,7 @@ const ROTTEN: Array[String] = ["rotten", "makeshift", "ruined"]
 static func bridge_look(catalogue: MapCatalogue, id: String, key: String, kind: String, said: String, slot: Dictionary) -> String:
 	var look: String = said if not said.is_empty() else banks_look(catalogue, id)
 	if kind == "bridge":
-		look = catalogue_look(key, look, slot)
+		look = garden_crossing(catalogue, id, key, catalogue_look(key, look, slot), slot)
 		if BridgeModel.piece_of(look) in BridgeModel.BUILT:
 			var fit: Dictionary = slot[BridgeModel.FIT_SLOT]
 			var layout := catalogue.layout
@@ -135,6 +135,22 @@ static func bridge_look(catalogue: MapCatalogue, id: String, key: String, kind: 
 	if look == "natural" or natural_bridge(catalogue, id):
 		look = "natural_turf" if BakedRooms.word(catalogue, id, "text").containsn("grass") else "natural"
 	return look
+
+static func garden_crossing(catalogue: MapCatalogue, id: String, key: String, look: String, slot: Dictionary) -> String:
+	var piece := BridgeModel.piece_of(look)
+	if piece.is_empty():
+		return look
+	var fit: Dictionary = slot[BridgeModel.FIT_SLOT]
+	if piece == BridgeModel.GARDEN:
+		var under := GardenCrossing.room_under(catalogue.layout, id)
+		if not under.is_empty():
+			fit[BridgeModel.CROSSING] = {GardenCrossing.DROP: GardenCrossing.drop_under(catalogue.layout, id, under)}
+		return look
+	var crossing := GardenCrossing.arch_fit(catalogue, id, key)
+	if crossing.is_empty():
+		return look
+	fit[BridgeModel.CROSSING] = crossing
+	return BridgeModel.LOOK + BridgeModel.GARDEN_ARCH
 
 ## The look of the bridge in the room keyed `key` (OverlayKeys.stable_key()) by the catalogue, where it has a stand-in for
 ## the room's kind, else `said` (what the words, a reading or the banks gave): the Mighty Tree Bridge a trunk, not a

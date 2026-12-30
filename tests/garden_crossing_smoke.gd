@@ -1,0 +1,133 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const Bridge = preload("res://src/runtime/rooms/garden_bridge.gd")
+const HEADROOM := 2.2
+const FIT := {"metres": Vector3(0.375, 0.433, 0.433), "toward": 1.0, "foot": 8.7, "drop": 4.6}
+
+var failed: bool = false
+
+func _initialize() -> void: call_deferred("run")
+
+func run() -> void:
+	arch()
+	flight()
+	curve()
+	print("Garden crossing smoke: " + ("FAILED" if failed else "ok"))
+	end_test(1 if failed else 0)
+
+func points_of(piece: Node3D, metres: Vector3, labels: Array[String]) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for label: String in labels:
+		var node := piece.get_node(label) as MeshInstance3D
+		for point: Vector3 in GpuReadback.faces(node.mesh):
+			points.append(node.transform * point * metres)
+	return points
+
+func top_at(pieces: Array[Array], at: Vector3, low: float, high: float) -> float:
+	var top := -INF
+	for piece: Array in pieces:
+		var surface: TriangleMesh = piece[0]
+		var back: Transform3D = (piece[1] as Transform3D).affine_inverse()
+		var hit := surface.intersect_segment(back * Vector3(at.x, high, at.z), back * Vector3(at.x, low, at.z))
+		if not hit.is_empty():
+			var point: Vector3 = hit["position"]
+			top = maxf(top, ((piece[1] as Transform3D) * point).y)
+	return top
+
+func surfaces(piece: Node3D, metres: Vector3, labels: Array[String]) -> Array[Array]:
+	var found: Array[Array] = []
+	for label: String in labels:
+		var node := piece.get_node(label) as MeshInstance3D
+		found.append([GpuReadback.triangles(node.mesh), Transform3D(Basis.from_scale(metres), Vector3.ZERO) * node.transform])
+	return found
+
+func triangles_of(piece: Node3D) -> int:
+	var count := 0
+	for found: Node in piece.find_children("*", "MeshInstance3D", true, false):
+		count += GpuReadback.faces((found as MeshInstance3D).mesh).size() / 3
+	return count
+
+func arch() -> void:
+	var metres: Vector3 = FIT["metres"]
+	for toward: float in [1.0, -1.0]:
+		var fit := FIT.duplicate()
+		fit["toward"] = toward
+		var deck := BridgeModel.make(BridgeModel.GARDEN_ARCH, 1.0, 0.0, false, 0.0, [], fit)
+		var stone := surfaces(deck, metres, [Bridge.Span.ROAD_NODE])
+		var half := GardenCrossing.NARROW * 0.5
+		var worst := 0.0
+		for i: int in 25:
+			var x := lerpf(-2.98, 2.98, i / 24.0)
+			for across: float in [-half + 0.05, 0.0, half - 0.05]:
+				worst = maxf(worst, absf(top_at(stone, Vector3(x * toward, 0.0, across), -0.1, 0.8) - GardenCrossing.lift_at(x, 6.0)))
+		check(worst < 0.02, "The narrow way is clear from end to end and follows its rise: %.3f off" % worst)
+		var joint := GardenCrossing.HEDGED * 0.5
+		check(absf(top_at(stone, Vector3(2.99 * toward, 0.0, joint - 0.06), -0.1, 0.8)) < 0.02, "It opens to the hedged walk's width where they join")
+		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE)
+		check(is_zero_approx(profile[0]) and is_zero_approx(profile[-1]) and is_equal_approx(profile[BridgeModel.INTERVALS >> 1] * metres.y, GardenCrossing.RISE),
+			"The walked height is the drawn one, level at both joints")
+		var blocking := 0
+		var lowest := INF
+		for point: Vector3 in points_of(deck, metres, [Bridge.Span.ROAD_NODE]):
+			var along := point.x * toward
+			lowest = minf(lowest, point.y)
+			if point.y < HEADROOM - 4.6 and along > -2.95 and along < 8.0:
+				blocking += 1
+		check(blocking == 0, "Nothing of the supports stands in the garden between the stair's head and its far edge: %d corners" % blocking)
+		check(absf(lowest + 4.6) < 0.01, "The supports stand on the garden's floor: %.2f" % lowest)
+		var boxes := points_of(deck, metres, ["Boxes"])
+		var inside := 0
+		for point: Vector3 in boxes:
+			inside += int(absf(point.z) < GardenCrossing.half_at(point.x * toward, 6.0) + GardenCrossing.EDGE)
+		check(not boxes.is_empty() and inside == 0, "The clay boxes hang outside the rails")
+		check(triangles_of(deck) <= 9000, "The arch stays within its triangles: %d" % triangles_of(deck))
+		deck.free()
+
+func flight() -> void:
+	for shown: Vector3 in [Vector3(3.0, 0.70711, 1.15), Vector3(4.0, 1.0, 1.4)]:
+		var holder := Node3D.new()
+		var node := GardenCrossing.build_flight(holder, 4.6, Vector2(2.4, shown.x / shown.y), shown.y, shown.z)
+		var metres := Vector3(shown.y, 1.0, shown.y)
+		var body := surfaces(holder, metres, [GardenCrossing.FLIGHT])
+		var half := shown.z * 0.5
+		var head := shown.x * 0.5
+		var before := 0.0
+		var steps := true
+		for i: int in 41:
+			var z := lerpf(-head + 0.01, head - 0.01, i / 40.0)
+			var line := (z + head) / shown.x * 4.6
+			for across: float in [-half + 0.05, 0.0, half - 0.05]:
+				var top := top_at(body, Vector3(across, 0.0, z), line - 0.2, line + 0.5)
+				steps = steps and top >= line - 0.02 and top <= line + GardenCrossing.RISER + 0.02 and top >= before - 0.001
+				before = top if across > 0.0 else before
+		check(steps, "Every step is there across the whole clear width at %s" % shown)
+		check(absf(before - 4.6) < 0.001, "The last step is level with the deck: %.3f" % before)
+		check(top_at(body, Vector3(0.0, 0.0, head - 0.3), 0.0, 3.2) == -INF, "The flight is open below its head")
+		var reach := AABB(Vector3.ZERO, Vector3.ZERO)
+		for point: Vector3 in points_of(holder, metres, [GardenCrossing.FLIGHT]):
+			reach = reach.expand(point)
+		check(reach.position.y > -0.03 and reach.end.y > 4.6 + 0.9, "It stands on the floor and its rail rises over the landing")
+		check(triangles_of(holder) <= 3000, "A flight stays within its triangles: %d" % triangles_of(holder))
+		check(node.name == GardenCrossing.FLIGHT, "The flight is the way's stair")
+		holder.free()
+
+func curve() -> void:
+	var deck := BridgeModel.make(BridgeModel.GARDEN)
+	var points := points_of(deck, Bridge.METRES, ["Supports"])
+	var lowest := INF
+	var blocking := 0
+	for point: Vector3 in points:
+		lowest = minf(lowest, point.y)
+		var over_garden := point.x < -4.0
+		if over_garden and point.y < HEADROOM - 4.6:
+			blocking += 1
+	check(absf(lowest + 4.6) < 0.01, "The curve's supports reach the ground: %.2f" % lowest)
+	check(blocking == 0, "None of them stands in the garden below: %d corners" % blocking)
+	var walked := surfaces(deck, Bridge.METRES, ["Supports"])
+	for i: int in 30:
+		var x := lerpf(Bridge.ELBOW + Bridge.RADIUS, Bridge.LANDING, i / 29.0)
+		check(top_at(walked, Vector3(x * Bridge.UNIT, 0.0, Bridge.bend_at(x) * Bridge.UNIT), -0.1, 2.0) == -INF, "No support comes through the walk at %.1f" % x)
+	check(top_at(walked, Vector3(Bridge.LANDING * Bridge.UNIT - 0.02, 0.0, 0.5), -0.1, 2.0) == -INF, "The landing is open to the stair")
+	check(top_at(walked, Vector3(Bridge.LANDING * Bridge.UNIT - 0.05, 0.0, 1.3), -0.1, 2.0) > 0.8, "and railed beside it")
+	deck.free()

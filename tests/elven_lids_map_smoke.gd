@@ -162,6 +162,32 @@ func garden_bridge_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> vo
 				"Carved Elven stair rails rise above the landing at " + span)
 		view.free()
 
+func garden_crossing(laid: BakedMapLoad.Loaded) -> void:
+	var map := laid.catalogue
+	var layout := map.layout
+	var over_rooms := 0
+	var dry := 0
+	var arches := 0
+	for id: String in map.room_table.ids():
+		var deck := layout.ground.deck_over(id)
+		if not deck.is_empty() and BakedRooms.flag(map, deck, "bridge") and not layout.realised(deck):
+			over_rooms += 1
+			check(RoomFloor.bridge_bed(map, deck) != RoomFloor.Bed.DRY, "No dry bed is laid over the floor of %s" % id)
+		if not BakedRooms.flag(map, id, "bridge"):
+			continue
+		if RoomFloor.bridge_bed(map, id) == RoomFloor.Bed.DRY:
+			dry += 1
+		var slot: Dictionary = {}
+		if PropLooks.bridge_look(map, id, OverlayKeys.stable_key(map, id), "bridge", "", slot) != BridgeModel.LOOK + BridgeModel.GARDEN_ARCH:
+			continue
+		arches += 1
+		var fit := TypedRead.dict(TypedRead.dict(slot, BridgeModel.FIT_SLOT), BridgeModel.CROSSING)
+		var under := GardenCrossing.room_under(layout, id)
+		check(TypedRead.num(fit, GardenCrossing.DROP) > 3.0, "The arch %s knows how high it stands" % id)
+		check(TypedRead.num(fit, GardenCrossing.FOOT) < maxf(layout.rect_of(under).size.x, layout.rect_of(under).size.y), "and its far foot is in the room below")
+		check(GardenCrossing.carries(map, under, "up", "stairs", "stone") and GardenCrossing.carries(map, id, "down", "stairs", "stone"), "Both ends of its stair are one flight")
+	check(over_rooms > 0 and dry > 0 and arches > 0, "%d decks over rooms, %d over dry beds, %d garden arches were looked at" % [over_rooms, dry, arches])
+
 func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var window := MapWindow.new()
 	window.catalogue = laid.catalogue
@@ -498,6 +524,7 @@ func run() -> void:
 	var railings := 0
 	private_stair(laid, index)
 	garden_bridge_stairs(laid, index)
+	garden_crossing(laid)
 	entrance_stairs(laid, index)
 	courtyard_galleries(laid, index)
 	var holder := MapHolder.new()

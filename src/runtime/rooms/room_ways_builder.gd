@@ -50,6 +50,12 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	if space_head(view, direction):
 		view.side_facts.model_way[direction] = true
 		return
+	var catalogue := view.catalogue_of()
+	if GardenCrossing.carries(catalogue, view.id, direction, kind, material) and WayShape.arrow_only(anchor) == (direction == "down"):
+		if direction == "up":
+			var scale := clampf(catalogue.layout.scale_of(view.id), 0.01, 1.0)
+			GardenCrossing.build_flight(parent, WayShape.reach_of(anchor, direction), size, scale, GardenCrossing.clear_of(catalogue, view.id, size.x * scale))
+		return
 	if str(anchor.get(WayShape.FOOT_BY, "")) == WayShape.FOOT_LAND or (direction == "down" and view.surfaced):
 		var ground: Callable = view_ground(view)
 		var floor_y: float = WayShape.foot_of(anchor)

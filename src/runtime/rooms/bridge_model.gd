@@ -6,8 +6,9 @@ const COVERED: String = "covered"
 const HIGH := "high_masonry_span"
 const OPEN_MARBLE := "open_marble_span"
 const GARDEN := "garden_curve"
+const GARDEN_ARCH := "garden_arch"
 const GardenBridge = preload("res://src/runtime/rooms/garden_bridge.gd")
-const BUILT: Array[String] = [HIGH, OPEN_MARBLE, GARDEN]
+const BUILT: Array[String] = [HIGH, OPEN_MARBLE, GARDEN, GARDEN_ARCH]
 const HighBridge = preload("res://src/runtime/rooms/high_bridge.gd")
 const SUNK := &"sunk_road"
 const SINK: float = 0.03
@@ -21,6 +22,7 @@ const ROAD_SHARE := 0.95
 const FIT_SCALE: String = "model_scale"
 const FIT_YAW: String = "model_yaw"
 const FIT_SLOT: String = "model_fit"
+const CROSSING: String = "crossing"
 const NODE: String = "BridgeModelDeck"
 const OPENINGS: StringName = &"deck_openings"
 
@@ -51,7 +53,8 @@ static func stand(appearance: String, holder: Node3D, turn: int = 0, fit: Dictio
 		return RopeBridgeModel.make()
 	var deck: Node3D = make_corner(piece_of(appearance), turn) if piece_of(appearance) in CORNER_PIECES \
 			else make_junction(piece_of(appearance), TypedRead.arr(fit, "openings")) if piece_of(appearance) in JUNCTION_PIECES \
-			else make(piece_of(appearance), float(fit.get(FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(FIT_YAW, 0.0))), bool(fit.get(FIT_ARCH, false)), float(fit.get("bed_drop", 0.0)), TypedRead.arr(fit, "openings"))
+			else make(piece_of(appearance), float(fit.get(FIT_SCALE, 1.0)), deg_to_rad(float(fit.get(FIT_YAW, 0.0))), bool(fit.get(FIT_ARCH, false)),
+				float(fit.get("bed_drop", 0.0)), TypedRead.arr(fit, "openings"), TypedRead.dict(fit, CROSSING))
 	holder.set_meta(ObjectBridges.WIDTH_META, deck.get_meta(ObjectBridges.WIDTH_META))
 	holder.set_meta(OPENINGS, TypedRead.arr(fit, "openings"))
 	if deck.has_meta(ObjectBridges.RECT_META):
@@ -64,14 +67,16 @@ static func walk_of(piece: String) -> Dictionary:
 	var walk: Variant = ImportedPieces.row(piece).get(WALK, {})
 	return walk if walk is Dictionary else {}
 
-static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := false, bed_drop := 0.0, openings: Array = []) -> Node3D:
+static func make(piece: String, grown: float = 1.0, yaw: float = 0.0, arch := false, bed_drop := 0.0, openings: Array = [], crossing: Dictionary = {}) -> Node3D:
 	if piece in BUILT:
 		var span := Node3D.new()
 		span.name = NODE
 		span.set_meta(OPENINGS, openings)
 		var drop := maxf(Grid.LEVEL_HEIGHT, bed_drop) + BridgeAbutment.FOOT
 		if piece == GARDEN:
-			GardenBridge.build(span)
+			GardenBridge.build(span, TypedRead.num(crossing, GardenCrossing.DROP, Grid.LEVEL_HEIGHT))
+		elif piece == GARDEN_ARCH:
+			GardenCrossing.build_arch(span, crossing)
 		elif piece == OPEN_MARBLE:
 			HighBridge.build_open_marble(span, drop)
 		else:

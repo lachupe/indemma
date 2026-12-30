@@ -6,6 +6,9 @@ const WEST := -4.0
 const LANDING := 8.0
 const RADIUS := 2.45
 const LENGTH_SCALE := 0.5
+const UNIT := 0.75
+const METRES := Vector3(UNIT / LENGTH_SCALE, UNIT, UNIT)
+const TRESTLES: Array[float] = [-3.2, 3.2]
 const WALK := 1.52
 const LEAF := 0.56
 const GREEN := "res://assets/house_parts/rivendell_green/green-wall-ivy.glb"
@@ -54,7 +57,7 @@ class Growth extends RefCounted:
 		data[Mesh.ARRAY_INDEX] = indices
 		return data
 
-static func build(deck: Node3D) -> void:
+static func build(deck: Node3D, drop: float = Grid.LEVEL_HEIGHT) -> void:
 	var road := SurfaceTool.new()
 	var border := SurfaceTool.new()
 	for tool: SurfaceTool in [road, border]:
@@ -70,27 +73,27 @@ static func build(deck: Node3D) -> void:
 		path.append(Vector3(ELBOW + RADIUS, 0, -RADIUS) + RADIUS * outward)
 		edges.append(outward * WALK)
 	for i: int in 49:
-		var t := i / 48.0
-		var bend := 0.86 * sin(TAU * t) * sin(PI * t)
-		path.append(Vector3(lerpf(ELBOW + RADIUS, LANDING, t), 0, bend))
-		edges.append(Vector3.BACK * (WALK + 0.87 * smoothstep(0.78, 0.96, t)))
+		var x := lerpf(ELBOW + RADIUS, LANDING, i / 48.0)
+		path.append(Vector3(x, 0, bend_at(x)))
+		edges.append(Vector3.BACK * (WALK + widening_at(x)))
 	for i: int in path.size() - 1:
 		var a := path[i]
 		var b := path[i + 1]
 		var left := edges[i]
 		var right := edges[i + 1]
 		var caps := int(i == path.size() - 2) - int(i == 0)
-		ribbon(road, a, b, left, right, -0.46, 0.0, caps)
+		ribbon(road, a, b, left, right, -GardenCrossing.SLAB / UNIT, 0.0, caps)
 		for side: float in [-1.0, 1.0]:
 			var u := left.normalized() * (LEAF * 0.5)
 			var v := right.normalized() * (LEAF * 0.5)
 			var start := a + (left + u) * side
 			var end := b + (right + v) * side
-			ribbon(border, start, end, u, v, -0.49, 0.22, caps)
+			ribbon(border, start, end, u, v, -GardenCrossing.DEEP / UNIT, 0.22, caps)
 	deck.set_meta(ObjectBridges.WIDTH_META, 1.2)
 	deck.set_meta(ObjectBridges.RECT_META, Rect2(ELBOW * LENGTH_SCALE, -0.6, (LANDING - ELBOW) * LENGTH_SCALE, 1.2))
-	Span.add(deck, Span.ROAD_NODE, road, HouseScans.shared_for("white_stone", "f7f2e3", Palette.HOUSE_WALL))
-	Span.add(deck, "Edging", border, HouseScans.shared_for("pale_ashlar", "d2ccbe", Palette.HOUSE_WALL))
+	Span.add(deck, Span.ROAD_NODE, road, HouseScans.shared_for(GardenCrossing.STONE, GardenCrossing.WHITE, Palette.HOUSE_WALL))
+	Span.add(deck, "Edging", border, HouseScans.shared_for(GardenCrossing.STONE, GardenCrossing.WHITE, Palette.HOUSE_WALL))
+	carry(deck, drop)
 	var body := Growth.new()
 	var leaves := Growth.new()
 	for side: float in [-1.0, 1.0]:
@@ -102,28 +105,65 @@ static func build(deck: Node3D) -> void:
 			half.append(scaled(u) * side)
 		grow_body(body, line, half)
 		grow_leaves(leaves, line, half)
-	part(deck, "Hedges", body, MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE | MaterialLibrary.CULL_OFF))
+	plant(deck, body, leaves)
+
+static func bend_at(x: float) -> float:
+	var t := inverse_lerp(ELBOW + RADIUS, LANDING, x)
+	return 0.86 * sin(TAU * t) * sin(PI * t)
+
+static func widening_at(x: float) -> float:
+	return 0.87 * smoothstep(0.78, 0.96, inverse_lerp(ELBOW + RADIUS, LANDING, x))
+
+static func edge_line(x: float) -> float:
+	return (WALK + widening_at(x) + LEAF * 0.5) * UNIT
+
+static func carry(deck: Node3D, drop: float) -> void:
+	var tool := GardenCrossing.started()
+	var height := drop - GardenCrossing.DEEP
+	var spring := GardenCrossing.SPRING - drop
+	for at: float in TRESTLES:
+		var middle := bend_at(at / UNIT) * UNIT
+		GardenCrossing.trestle(tool, Vector3(at, -drop, middle), Vector3.BACK, edge_line(at / UNIT), height)
+		for toward: float in [-1.0, 1.0]:
+			if at + toward * TRESTLES[1] > TRESTLES[1]:
+				continue
+			for side: float in [-1.0, 1.0]:
+				var line := PackedVector3Array()
+				for i: int in 13:
+					var angle := PI * 0.5 * i / 12.0
+					var x := at + toward * TRESTLES[1] * 0.95 * (1.0 - cos(angle))
+					line.append(Vector3(x, lerpf(spring, -GardenCrossing.DEEP, sin(angle)), bend_at(x / UNIT) * UNIT + edge_line(x / UNIT) * side))
+				GardenCrossing.rib(tool, line)
+	var head := LANDING * UNIT
+	var stair := (GardenCrossing.ORDINARY + GardenCrossing.EDGE) * 0.5
+	GardenCrossing.trestle(tool, Vector3(head + 0.1, -drop, 0.0), Vector3.BACK, stair, height)
+	GardenCrossing.returns(tool, head, stair, (WALK + widening_at(LANDING)) * UNIT)
+	GardenCrossing.stand(deck, "Supports", tool, GardenCrossing.shape_of(METRES))
+
+static func plant(deck: Node3D, body: Growth, leaves: Growth, shape := Basis.IDENTITY) -> void:
+	part(deck, "Hedges", body, MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.MATTE | MaterialLibrary.CULL_OFF), shape)
 	var id := deck.get_instance_id()
-	KitLoad.late(GREEN, func(real: Resource) -> void: leaf_out(instance_from_id(id) as Node3D, leaves, real as PackedScene))
+	KitLoad.late(GREEN, func(real: Resource) -> void: leaf_out(instance_from_id(id) as Node3D, leaves, real as PackedScene, shape))
 
 static func warm_drawn() -> Array[Dictionary]:
 	var deck := Node3D.new()
 	build(deck)
 	return [{"piece": deck}]
 
-static func leaf_out(deck: Node3D, leaves: Growth, model: PackedScene) -> void:
+static func leaf_out(deck: Node3D, leaves: Growth, model: PackedScene, shape := Basis.IDENTITY) -> void:
 	var green := CaveKit.from_scene(model) if deck != null else null
 	var painted := green.surface_get_material(0) as StandardMaterial3D if green != null else null
 	if painted != null:
-		DrawReach.none(part(deck, "Leaves", leaves, MaterialLibrary.darkened(painted, LIGHTER)))
+		DrawReach.none(part(deck, "Leaves", leaves, MaterialLibrary.darkened(painted, LIGHTER), shape))
 
-static func part(deck: Node3D, label: String, growth: Growth, material: Material) -> MeshInstance3D:
+static func part(deck: Node3D, label: String, growth: Growth, material: Material, shape := Basis.IDENTITY) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
 	GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, growth.arrays())
 	var shown := MeshInstance3D.new()
 	shown.name = label
 	shown.mesh = mesh
 	shown.material_override = material
+	shown.basis = shape
 	deck.add_child(shown)
 	return shown
 
