@@ -18732,7 +18732,7 @@
   },
   {
    "id": "camera.moving_size",
-   "sees": "how far out the high view's camera goes while the character is on the move, chosen by Settings > Camera & View > Moving camera in the high view: heights (Two heights, default: stays at the resting height until the wheel is turned while moving, remembers both heights across restarts, eases between them at HEIGHT_RATE with view on the character), one (One height: never changes height, wheel sets resting), little (Out a little: eases to 1.25x resting height up to the place cap, view on the character, wheel sets resting), or route (Frame the route: frames covered ground up to the place/rock cap, or the wheel's moving height); wheel notches emit OrbitRig.zoom_requested so CameraController routes intent and OrbitRig eases camera.size over ~100 ms (ZOOM_RATE) without fighting TravelZoom, stacking rapid notches on zoom_target(); wheel turns begun on the move stay attributed to the moving height across WHEEL_GRACE_MS (500 ms) without drifting back; steady high-view runs compute TravelZoom.pace_velocity for pace-smoothed follow with capped forward lead (dropped on reversal/zigzag); OrbitRig.at_rest() waits on zoom easing, TravelZoom.at_rest(), and pace lead, and follow_response() tightens only in high view outside combat; Settings > Camera & View > Reduce camera movement (#view reduce on|off) forces one-height high view, off walking camera, no combat framing/shake, and no pace smoothing while preserving saved preferences; Escape/Reset view saves and returns to the player's resting height without erasing heights, and Reset heights restores defaults",
+   "sees": "how far out the high view's camera goes while the character is on the move, chosen by Settings > Camera & View > Moving camera in the high view: heights (Two heights, default: stays at the resting height until the wheel is turned while moving, remembers both heights across restarts, eases between them at HEIGHT_RATE with view on the character), one (One height: never changes height, wheel sets resting), little (Out a little: eases to 1.25x resting height up to the place cap, view on the character, wheel sets resting), or route (Frame the route: frames covered ground up to 45 (TravelZoom.MAX_SIZE) or a nearer place/rock cap, never nearer than the resting height, or the wheel's moving height); third person keeps its own reach (CameraController.third_walk_most); in every moving view the pace changes the size by at most 30 a second, out and back (TravelZoom.SIZE_SPEED, FIX.2355); wheel notches emit OrbitRig.zoom_requested so CameraController routes intent and OrbitRig eases camera.size over ~100 ms (ZOOM_RATE) without fighting TravelZoom, stacking rapid notches on zoom_target(); wheel turns begun on the move stay attributed to the moving height across WHEEL_GRACE_MS (500 ms) without drifting back; steady high-view runs compute TravelZoom.pace_velocity for pace-smoothed follow with capped forward lead (dropped on reversal/zigzag); OrbitRig.at_rest() waits on zoom easing, TravelZoom.at_rest(), and pace lead, and follow_response() tightens only in high view outside combat; Settings > Camera & View > Reduce camera movement (#view reduce on|off) forces one-height high view, off walking camera, no combat framing/shake, and no pace smoothing while preserving saved preferences; Escape/Reset view saves and returns to the player's resting height without erasing heights, and Reset heights restores defaults",
    "stage": "runtime: camera",
    "owner": "src/runtime/world/travel_zoom.gd:wanted",
    "record": "",
@@ -22209,6 +22209,25 @@
    ],
    "drawn_check": "tests/collector_smoke.gd",
    "ticket": "FIX.2224",
+   "state": "settled"
+  },
+  {
+   "id": "way.leaf_seat",
+   "sees": "which face of a way between two rooms hangs its leaf: the hinge face, in its room's view or on the front of its unknown house; with Discovery on, while neither stands, the other face of the same frame, never both (MAPEDIT.1768)",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/way_object.gd:stands_in_for_hinge",
+   "record": "data/world/ways.json.gz#sides rows[].leaf.hinge",
+   "readers": [
+    "src/runtime/rooms/way_object.gd:reseat",
+    "src/runtime/world/house_fronts.gd:doors_of"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/gate_unknown_beyond_smoke.gd"
+   ],
+   "drawn_check": "tests/gate_unknown_beyond_smoke.gd (one way hangs the leaves from either side, from the street of an unknown house and through the handover)",
+   "ticket": "MAPEDIT.1768",
    "state": "settled"
   },
   {

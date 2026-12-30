@@ -656,6 +656,8 @@ func walk_to(rest: String) -> Dictionary:
 		var before: String = str(ports.body_view.current)
 		if left(here):
 			return failed("the client left on the way")
+		if ports.session.gate.question_open():
+			return failed("MUME asks a question")
 		if not ports.commands.sink.send(direction):
 			return failed(ports.commands.sink.refusal())
 		if not await until(func() -> bool: return str(ports.body_view.current) != before, WALK_STEP_S):

@@ -108,6 +108,12 @@ const FRONT_GUESSED: StringName = &"model_front_guessed"
 
 func holds(room: String) -> bool:
 	return room in rooms or room in capped_by or room in drawn_with
+
+func holding() -> PackedStringArray:
+	var found := PackedStringArray(rooms)
+	found.append_array(PackedStringArray(capped_by))
+	found.append_array(drawn_with)
+	return found
 var covering: String = "thatch"
 var elven_look: String = ""
 var cloth_look: String = ""

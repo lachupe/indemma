@@ -63,6 +63,7 @@ const LEFT_GAME: String = "the character left the game"
 const DIED: String = "the character died"
 const RELOADED: String = "the map was loaded again"
 const RELOCATED: String = "the body was put in another room"
+const QUESTION: String = "MUME asks a question"
 
 func travel_command(args: String) -> String:
 	var map: MapCatalogue = ports.map.catalogue()
@@ -81,6 +82,8 @@ func travel_command(args: String) -> String:
 		return "Another client drives this session: #travel is its to give."
 	if session_controller != null and session_controller.engaged():
 		return "Not while fighting or held."
+	if not free_travel() and ports.session.gate.question_open():
+		return "Not while MUME waits for your answer to its question."
 	if route.active():
 		return "Already walking: Escape stops the walk first."
 	if not route.plan(map, from, id):
@@ -108,6 +111,10 @@ func step_route() -> void:
 	if free_travel() and route.active() and ports.body_view.body_room == from:
 		stop_route(BLOCKED)
 	FrameBudget.end(&"nav.route")
+
+func stop_for_question() -> void:
+	if not free_travel():
+		stop_route(QUESTION)
 
 func stop_route(why: String) -> bool:
 	if not route.stop(why):

@@ -100,6 +100,7 @@ const MODULES: PackedStringArray = [
 	Protocol.SUBSCRIBE_MMAPPER_INPUT,
 	Protocol.SUBSCRIBE_MMAPPER_LOG,
 	Protocol.SUBSCRIBE_MMAPPER_COMM,
+	Protocol.SUBSCRIBE_MMAPPER_QUESTION,
 ]
 
 var url: String = DEFAULT_URL

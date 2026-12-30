@@ -84,7 +84,7 @@ position is known the figure is a pale **spirit**. If another client plays the s
 follows it and the link mark says **Watching**. Offline you walk freely. `#goto ID` on the command line moves the
 view to a room by its map id.
 
-In **first person** the mouse looks around. Looking at the way up or down, W takes it. The keypad keeps its compass in
+From the high view, **first person** opens looking the way your character faces. Going into or out of first person leaves the people in the room standing as they were, also those outside the picture. In first person the mouse looks around. Looking at the way up or down, W takes it. The keypad keeps its compass in
 every view. Hold Ctrl to free the pointer for
 a moment. Escape frees it until you press Escape again. A crosshair marks the middle; a left click examines whoever is under it.
 
@@ -189,6 +189,13 @@ if it says no. Moves go out in a fight too. After something you carry changes, t
 wait a moment while the window says "Reading your inventory again…"; a thing with a word of its own works on. **P** (or Info) opens the character sheet from `stat`, `score` and
 `info`; Skills opens your skills and spells in any room. Trading, Inn and Guild open the keepers' windows where a
 keeper stands.
+
+## When MUME asks
+
+A question from MUME with listed answers, such as `[yes/no]`, shows as a card over the other windows, one button for each
+answer. A press sends that answer as written. The card closes when the question is over. **Escape** hides it and sends
+nothing; you can still type the answer. Nothing is answered for you: while the question is open the game sends nothing
+by itself, your actions, timers and scripts do not send, and a #travel walk stops.
 
 ## Typing commands
 

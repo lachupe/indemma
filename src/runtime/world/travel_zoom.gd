@@ -12,11 +12,6 @@ extends RefCounted
 # only the pace: it used to go by the pace alone, and pacing w, e, w, e took the camera out as far
 # as a run did, to ten rooms by ten.
 #
-# It starts on the first sign of steady movement and takes the first bit quickly, but grows no
-# faster than OUT_SPEED, so a long run opens up gently. When the moves stop it holds for a moment,
-# so that a short hesitation does not bounce the view, and then comes back in, more quickly than it
-# went out.
-#
 # In a place drawn apart from the world -- an instance, a local space in a frame of its own (a cave, a
 # house, Moria, Bree's patch), or a miniature drawn in place smaller (the Prancing Pony) or shut in (a
 # one-room cave in the hills) -- the pace frames no more than the place: the size no more than its rooms
@@ -24,8 +19,7 @@ extends RefCounted
 # the place has ground, so that steps in a small house or cave no longer pull out over the rock or
 # ground round it. A place the view about takes whole is framed on its middle; along a larger one the
 # view stays on the character as in the world, at its edge too (FIX.218). The world has no bounds and
-# frames as it always did. Where the bounds come or go
-# the size eases as it always does, out no faster than OUT_SPEED and in at IN_RATE.
+# frames as it always did.
 #
 # A place drawn apart that is drawn as rock -- Moria, a cave, a mine: a delving, most of its rooms under
 # rock (`under_rock`, rock_place()) -- is capped nearer, at ROCK_MAX_SIZE, since a run there opened to the
@@ -43,7 +37,8 @@ const ROOM: float = Grid.SIZE  # FIX.800: the one home of a cell's size
 ## How far back the pace is judged, in milliseconds.
 const WINDOW_MS: int = 4000
 const STEADY_STEPS: int = 2
-const MAX_SIZE: float = 98.0 * 0.7
+const MAX_SIZE: float = 45.0
+const THIRD_PERSON_MAX_SIZE: float = 98.0 * 0.7
 ## The furthest out in a place drawn apart under rock (`under_rock`), as a camera size, scaled for a
 ## miniature as MAX_SIZE is. The user chose it from captures of Moria and a cave at the world's cap.
 const ROCK_MAX_SIZE: float = 40.0
@@ -58,12 +53,8 @@ const BACK_MS: int = 800
 const HOLD_SHARE: float = 1.5
 const HOLD_GAPS: int = 3
 const KEPT_STEPS: int = 4
-## How quickly it goes out, and comes back in, as rates per second, and the fastest it grows, in
-## camera size per second. Going out was 3.0 with no limit, and a run took the camera from 21 to
-## 98 in well under a second; now the first bit comes a little sooner, and a long way out no faster
-## than OUT_SPEED. Coming back in was 2.4, which left the view out for too long.
 const OUT_RATE: float = 5.0
-const OUT_SPEED: float = 60.0
+const SIZE_SPEED: float = 30.0
 const IN_RATE: float = 5.0
 const LOOK_RATE: float = 6.0
 const HIGH_HEIGHTS: StringName = &"heights"
@@ -317,7 +308,8 @@ func place_limit(place: Rect2) -> float:
 func paced_size(fitting: float, limit: float) -> float:
 	if by_hand():
 		return minf(chosen * room_scale, limit * past_limit)
-	return minf(minf(fitting, MAX_SIZE * room_scale), limit)
+	var furthest: float = MAX_SIZE if is_inf(most_size) else THIRD_PERSON_MAX_SIZE
+	return minf(minf(fitting, furthest * room_scale), limit)
 
 ## The camera size that frames the ground covered, and where the view should look to frame it, or
 ## an empty dictionary while the character is not moving steadily.
@@ -518,11 +510,8 @@ func advance(delta: float, base: float, now_ms: int) -> float:
 				_goal_look = frame["look"]
 	else:
 		goal = wanted(base, now_ms)
-	if goal > scale:
-		var eased: float = lerpf(scale, goal, 1.0 - exp(-(OUT_RATE if route else HEIGHT_RATE) * delta))
-		scale = minf(eased, scale + OUT_SPEED * delta / maxf(base, 0.001))
-	else:
-		scale = lerpf(scale, goal, 1.0 - exp(-(IN_RATE if route else HEIGHT_RATE) * delta))
+	var rate: float = (OUT_RATE if goal > scale else IN_RATE) if route else HEIGHT_RATE
+	scale = move_toward(scale, lerpf(scale, goal, 1.0 - exp(-rate * delta)), SIZE_SPEED * delta / maxf(base, 0.001))
 	if absf(scale - goal) < 0.002:
 		scale = goal
 	var aim: float = 1.0 if route and framed and _straight == 0 and goal > 1.0 and is_inf(most_size) else 0.0
