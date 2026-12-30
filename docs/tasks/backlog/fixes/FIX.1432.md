@@ -5,14 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "On Mobile with Enhanced glow, at the smallest window and render scale 0.5, the game and both dev probes log no glow mip, unused-attachment or null-pipeline line"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Rule test in tests/subviewport_jobs_smoke.gd against the engine's mip rule"
 deep_check: "One Mobile start on the test machine at the smallest window and scale 0.5, plus both dev probes on Mobile"
 track: "Bugfixing"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "087a21bd6e49", "verdict": "land", "check": ["subviewport_jobs_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-176.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-nobake-1230c"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230c", "started": "2026-12-30T05:58:46Z"}
 ---
 
 # FIX.1432 — Mobile with Enhanced glow: a game window whose 3D size is under 256 px on its long side reads past the glow buffer's last mip every frame
