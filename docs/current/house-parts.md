@@ -103,6 +103,12 @@ in for that too, and the way stays an open arch.
 `assets/house_parts/dwarven/gate-wide.glb` and `gate-wide-ruined.glb` are the wide pieces. They leave 2.8 x 3.4 m clear, no less than the rock arch of a cave. Their joints stand at the
 heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
 
+`assets/house_parts/dwarven/great-gate.glb` and `great-gate-leaf.glb` are the great gate of the kit `dwarven_great_gate`, one way's own (the Entrance Hall of the Blue
+Mountains halls, `doorway_kits`). The frame is 7.0 wide and 11.2 high with a way 3.6 x 4.0 m and corbelled upper corners, two faces on one part: -Z the hall, +Z the walkway.
+It is 0.65 deep, -0.5 to 0.15, the depth of a walled face plus the other face's lining, so the side composer neither squeezes nor shifts it. Its opening stays under the
+wall's 4.15, where the ceiling's wall begins. The leaf is half the way, 1.8 x 4.0 x 0.3: wrought iron towards the hall, one smooth stone plane towards the walkway, flush with
+the frame. `python3 -m tools.house_lab.dwarven_gate --out assets/house_parts/dwarven` models both (frame at most 10,000 triangles, leaf 1,000); `tests/test_dwarven_gate.py` holds them.
+
 `assets/house_parts/elven/gate-wide.glb` is the elven one: 4.4 x 4.15 x 1.4, a pointed arch 2.8 x 3.6 m clear, one closed surface alike on both faces. `tools/blender/elven_gates.py` models it; the ashlar,
 the frieze and the vine round the arch are laid out of the picture of the kit's own `gate-open`.
 `gate-wide-leaf.glb` is its leaf, half of the pointed opening, 1.4 x 3.6 x 0.12, both faces carved: the right one of a pair, hinged on its +X edge and mirrored for the left.

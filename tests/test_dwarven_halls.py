@@ -52,10 +52,10 @@ class DwarvenHalls(TestCase):
         hand = {"1": {"wall_kit": "dwarven_hall", **fields}, "2": {"wall_kit": "dwarven_hall"}}
         rooms = world({"1": {"east": door(["2"])}, "2": {"west": door(["1"])}}, PAIR, hand=hand, terrain="CITY")
         edge = emitted(rooms)["1:east|2:west"]
-        self.assertEqual(edge["doorway"]["file"], FOLDER + "gate-wide")
+        self.assertEqual(edge["doorway"]["file"], FOLDER + "great-gate")
         leaf = way_sides.row(rooms, edge)["leaf"]
         self.assertEqual((leaf["face"], leaf["kind"], leaf["material"]), ("a", "kit", "iron"))
-        self.assertEqual(leaf["size"], [2.8, 3.45])
+        self.assertEqual(leaf["size"], [3.6, 4.0])
         for side in ("a", "b"):
             model = leaf["per_face"][side]["model"]
             self.assertTrue(model["pair"])

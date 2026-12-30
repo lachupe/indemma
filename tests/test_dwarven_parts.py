@@ -60,23 +60,6 @@ class DwarvenParts(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(doorway_openings.measure(path(name)), dict(width=width, height=height, depth=depth, shape="arch"))
 
-    def test_great_gate_leaves_close_up_to_the_stepped_jambs(self):
-        leaf = path("great-gate-leaf")
-        self.assertEqual(doorway_openings.leaf(leaf), dict(width=1.4, height=3.45, depth=0.3, shape="square"))
-        xs, ys = np.arange(0.005, 1.4, 0.01), np.arange(0.005, 3.45, 0.01)
-        frame = doorway_openings.covered(doorway_openings.triangles(path("gate-wide")), xs, ys)
-        metal = doorway_openings.covered(doorway_openings.triangles(leaf), xs - 0.7, ys)
-        self.assertTrue((frame | metal).all())
-        self.assertLessEqual((frame & metal).sum(axis=1).max(), 6)
-        made = dwarven_parts.R.Part("great-gate-leaf")
-        dwarven_parts.great_leaf(made)
-        vertices = np.asarray(made.rows)
-        outside = vertices[(vertices[:, 2] > 0) & (vertices[:, 5] > 0.99)]
-        self.assertGreater(len(outside), 0)
-        np.testing.assert_allclose(outside[:, 10], dwarven_parts.STONE)
-        np.testing.assert_allclose(vertices[vertices[:, 2] > 0, 2], 0.1)
-        self.assertEqual(leaf.read_bytes(), dwarven_parts.model("great-gate-leaf"))
-
     def test_square_leaves_clear_the_corbelled_heads(self):
         for name in ("door-leaf", "door-leaf-iron"):
             self.assertEqual(doorway_openings.leaf(path(name)), dict(width=1.38, height=2.69, depth=0.25, shape="square"))

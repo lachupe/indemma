@@ -256,27 +256,6 @@ def leaf(made):
             chevron(made, 0, y, 0.445, rise, 0.045, 0.084, sign)
 
 
-def great_leaf(made):
-    outline = [(-0.7, 0), (0.7, 0), (0.7, 2.88), (0.64, 2.88), (0.515, 3.17),
-               (0.49, 3.17), (0.36, 3.45), (-0.7, 3.45)]
-    hall, walk = [[(x, y, z) for x, y in outline] for z in (-0.1, 0.1)]
-    join(made, hall, walk, 0.7, IRON)
-    lid(made, hall[::-1], 0.78, IRON)
-    lid(made, walk, 0.83, STONE)
-    for y in (0.13, 2.63):
-        tablet(made, clipped(-0.68, y, 0.685, y + 0.19, 0.055), -0.145, -0.095, 0.97, IRON)
-        for x in (-0.55, 0.53):
-            tablet(made, clipped(x - 0.045, y + 0.05, x + 0.045, y + 0.14, 0.025), -0.17, -0.14, 0.86, BRONZE)
-    for x in (-0.61, 0.55):
-        tablet(made, clipped(x - 0.04, 0.31, x + 0.04, 2.64, 0.025), -0.138, -0.095, 0.93, IRON)
-    for a, b in ((2.5, 1.53), (0.45, 1.42)):
-        tablet(made, [(-0.7, a), (0.51, b), (0.51, b + 0.055), (-0.7, a + 0.055)], -0.127, -0.095, 0.94, BRONZE)
-    tablet(made, [(-0.7, 0.85), (-0.25, 1.5), (-0.7, 2.15)], -0.16, -0.095, 0.88, IRON)
-    tablet(made, [(-0.7, 1.06), (-0.39, 1.5), (-0.7, 1.94)], -0.18, -0.155, 0.85, BRONZE)
-    tablet(made, [(-0.7, 1.19), (-0.49, 1.5), (-0.7, 1.81)], -0.2, -0.175, 0.98, IRON)
-    chevron(made, -0.14, 2.925, 0.39, 0.29, 0.047, 0.1, -1)
-
-
 ROCK = {
     "wall-ruined": (4, HIGH, 1.4), "wall-ruined-b": (4, HIGH, 1.78),
     "hewn-wall": (4, HIGH, 2.1), "hewn-wall-half": (2, HIGH, 2.1), "hewn-wall-band": (4, HIGH, 2.1),
@@ -373,7 +352,6 @@ PARTS = {name: build for build, names in [
     (corner, ("corner", "corner-broken")),
     (gate, ("gate", "gate-ruined", "gate-hewn", "gate-cave", "gate-cave-rock")),
     (leaf, ("door-leaf", "door-leaf-iron")),
-    (great_leaf, ("great-gate-leaf",)),
     (rock_wall, ROCK),
     (outcrop, ("cave-detail", "cave-corner")),
 ] for name in names}

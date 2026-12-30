@@ -203,7 +203,7 @@
 	"varied_share": 0.35,
 	"whole_files": "../props/meshy-desolation-models/",
 	"leaves": {
-		"dwarven_great_gate": {"file": "../house_parts/dwarven/great-gate-leaf", "size": [1.4, 3.45, 0.3], "pair": true},
+		"dwarven_great_gate": {"file": "../house_parts/dwarven/great-gate-leaf", "size": [1.8, 4.0, 0.3], "pair": true},
 		"plain": {"file": "../house_parts/mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false, "single": true},
 		"plain_stone": {"file": "../house_parts/mannish/door-leaf-stone", "size": [2.62, 3.36, 0.25], "pair": false, "single": true},
 		"iron_gate": {"file": "../house_parts/mannish/gate-leaf-iron", "size": [1.32, 3.41, 0.12], "pair": true},
@@ -270,7 +270,7 @@
 			"base": "worked",
 			"own_colour": true,
 			"leaf": "stone",
-			"files": {"wall": "../house_parts/dwarven/wall", "wall_half": "../house_parts/dwarven/wall-half", "wall_detail": "../house_parts/dwarven/wall", "corner": "../house_parts/dwarven/corner", "gate": "../house_parts/dwarven/gate-wide"},
+			"files": {"wall": "../house_parts/dwarven/wall", "wall_half": "../house_parts/dwarven/wall-half", "wall_detail": "../house_parts/dwarven/wall", "corner": "../house_parts/dwarven/corner", "gate": "../house_parts/dwarven/great-gate"},
 			"own_leaf": {"leaf": "dwarven_great_gate"}
 		},
 		"dwarven_hall_ruined": {
