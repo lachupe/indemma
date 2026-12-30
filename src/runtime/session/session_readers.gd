@@ -87,6 +87,9 @@ func feed_terminal(text: String, go_ahead: bool) -> void:
 func _init() -> void:
 	HeldNodes.own(self)
 
+func surroundings_told() -> bool:
+	return not vitals.vitals.is_empty() and room_chars.listed()
+
 func make_changed_rooms() -> ChangedRooms:
 	if changed_rooms == null:
 		changed_rooms = ChangedRooms.new()

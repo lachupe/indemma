@@ -287,6 +287,9 @@ func listen(link: MumeLink) -> void:
 		Protocol.ROOM_CHARS_UPDATE, Protocol.ROOM_CHARS_REMOVE], receive)
 	PackageRouter.of(link).on_link_state(on_link_state)
 
+func listed() -> bool:
+	return _set_seen and not _room_shown
+
 func on_link_state(state: String) -> void:
 	if state == "disconnected":
 		_room_id = ""
