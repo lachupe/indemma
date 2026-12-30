@@ -190,10 +190,38 @@ func hinge_frame() -> Transform3D:
 	var layout := _catalogue.layout
 	var room := TypedRead.text(hinge, "room")
 	var there := window_transform(hinge, MapLayout.room_scale(layout, room)) * placed_in_city(MallornFrames.gate_of(TypedRead.text(row, "key")), seat)
+	var level := level_of(RectIndex.shape_back_of(layout, room))
 	var mouthed := mouth_seated(there.origin, hinge, mouth_of(_catalogue, hinge), layout.dims_of(room))
-	there.origin = mouthed if mouthed.is_finite() else Vector3(there.origin.x, DrawnGround.unbuilt(_catalogue, room, there.origin), there.origin.z)
+	there.origin = mouthed if mouthed.is_finite() else Vector3(there.origin.x, unbuilt_floor(_catalogue, room, there.origin), there.origin.z)
 	var beyond := RectIndex.room_transform(layout, own_room()).affine_inverse() * RectIndex.room_transform(layout, room)
-	return transform.affine_inverse() * beyond * there
+	return transform.affine_inverse() * beyond * Transform3D(level * there.basis, there.origin)
+
+static func unbuilt_floor(catalogue: MapCatalogue, id: String, local: Vector3) -> float:
+	if BakedRooms.flag(catalogue, id, "aloft"):
+		return TreeDeck.TOP
+	var roof: RoofWalk = RoofWalk.of(catalogue, id)
+	if roof != null:
+		return roof.height(local)
+	var field: CaveRoomField = CaveRoomField.of_room(catalogue, id)
+	if field != null:
+		return field.stand_at(local.x, local.z)
+	var layout: MapLayout = catalogue.layout
+	var drawn: float = layout.ground.drawn_floor(id, local)
+	var swum: float = DrawnGround.swum_over(layout.ground, id, RectIndex.room_transform(layout, id), local) if layout.ground.surfaced(id) else NAN
+	return maxf(drawn, swum) if not is_nan(swum) else drawn
+
+static func level_of(back: Basis) -> Basis:
+	return Basis.from_scale(Vector3(back.x.x, 1.0, back.z.z))
+
+func unstretch(back: Basis) -> void:
+	basis = level_of(back) * basis
+	var leaf := get_node_or_null(LEAF_NODE) as Node3D
+	if not standing_in or leaf == null or CaveMouth.knob_of(self, own_face()) != null:
+		return
+	var set_in: float = leaf.position.z
+	leaf.transform = hinge_frame()
+	if kept_back:
+		leaf.position.z = set_in
 
 func holds_hinge() -> bool:
 	return face == hinge_of(row)

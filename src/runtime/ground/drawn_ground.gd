@@ -45,20 +45,6 @@ static func relief_floor(facts: RoomGroundFacts, mesh: ArrayMesh, local: Vector3
 		return RoomRelief.deferred_height(TypedRead.arr_of(mesh.get_meta(RoomRelief.FLOOR_INPUTS)), at)
 	return ReliefHeight.drawn_height(facts.relief, facts.land_edge, at)
 
-static func unbuilt(catalogue: MapCatalogue, id: String, local: Vector3) -> float:
-	if BakedRooms.flag(catalogue, id, "aloft"):
-		return TreeDeck.TOP
-	var roof: RoofWalk = RoofWalk.of(catalogue, id)
-	if roof != null:
-		return roof.height(local)
-	var field: CaveRoomField = CaveRoomField.of_room(catalogue, id)
-	if field != null:
-		return field.stand_at(local.x, local.z)
-	var layout: MapLayout = catalogue.layout
-	var drawn: float = layout.ground.drawn_floor(id, local)
-	var swum: float = swum_over(layout.ground, id, RectIndex.room_transform(layout, id), local) if layout.ground.surfaced(id) else NAN
-	return maxf(drawn, swum) if not is_nan(swum) else drawn
-
 static func swum_level(room: Node, local: Vector3 = Vector3.ZERO) -> float:
 	if room == null or room.get("surfaced") != true:
 		return NAN
