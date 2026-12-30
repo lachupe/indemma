@@ -11,11 +11,12 @@ verification: {"scenario": "A node freed before its deferred call logs no engine
 topic_plan: "self"
 fast_check: "ui_sounds_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2394-deferred-calls-1230"
 worktree: "mume3d-bf-2394"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2394", "branch": "fix/2394-deferred-calls-1230", "started": "2026-12-30T10:13:15Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "e2d0b0b5c2c4", "verdict": "land", "check": ["group_window_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-183.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2394 — A control or room view freed before its deferred call logs an engine error: four more places
@@ -52,3 +53,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Found with FIX.2380, by reading, none seen firing. A typed node argument in call_deferred fails its conversion when the node is freed first, before the callee can test it. Places: src/runtime/features/door_state.gd:118 (dress_view), src/runtime/hud/group_window.gd:174 (ensure_control_visible), src/runtime/hud/room_reader_window.gd:401 and global_reader_window.gd:556 (ReaderPane.scroll_if_ancestor). Wanted: one way to defer a call on a node by its instance id, used at all five, and a check that forbids the old form. No bake.
+
+## Independent review 2026-12-30 · e2d0b0b5c2c4 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: e2d0b0b5c2c4
+- verdict: land
+- check: group_window_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-183.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
