@@ -45,6 +45,180 @@
    "fields": {
     "house_model": "res://data/house_kit/plain/caravanserai-stone-old-0.0.front-0.1-0.2-1.0.front-1.1.json"
    }
+  },
+  {
+   "room": "map:6161",
+   "frame": "world",
+   "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"): the station's yard has its stake walls and the stakes mounts are tied to. Undo: drop this room's hand.",
+   "fields": {
+    "hand": [
+     {
+      "anchor": "floor",
+      "at": [
+       -5.7,
+       7.0
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 180,
+      "height": 2.2,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       -2.9,
+       7.1
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 183,
+      "height": 2.0,
+      "pieces": [
+       "rustic_palisade_broken"
+      ],
+      "prop": "camp_stakes_broken",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       0.2,
+       7.0
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 178,
+      "height": 2.2,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       3.0,
+       7.1
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 180,
+      "height": 2.1,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       5.8,
+       7.0
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 182,
+      "height": 2.2,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       7.1,
+       -4.6
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Rimmed with ivy-covered walls of large stakes implanted in the ground\". The spot is ours. Undo: drop this line",
+      "facing": 90,
+      "height": 2.1,
+      "pieces": [
+       "rustic_palisade_wall"
+      ],
+      "prop": "camp_stakes_wall",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       -4.6,
+       3.4
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Large wooden stakes have been implanted in the ground to allow individuals to tether their mounts\". The spot is ours. Undo: drop this line",
+      "facing": 10,
+      "height": 1.5,
+      "pieces": [
+       "rustic_post_banded"
+      ],
+      "prop": "hitching_rail",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       -2.0,
+       4.1
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Large wooden stakes have been implanted in the ground to allow individuals to tether their mounts\". The spot is ours. Undo: drop this line",
+      "facing": 250,
+      "height": 1.4,
+      "pieces": [
+       "rustic_post_banded"
+      ],
+      "prop": "hitching_rail",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       1.2,
+       3.6
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Large wooden stakes have been implanted in the ground to allow individuals to tether their mounts\". The spot is ours. Undo: drop this line",
+      "facing": 95,
+      "height": 1.55,
+      "pieces": [
+       "rustic_post_banded"
+      ],
+      "prop": "hitching_rail",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       4.0,
+       4.0
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Large wooden stakes have been implanted in the ground to allow individuals to tether their mounts\". The spot is ours. Undo: drop this line",
+      "facing": 170,
+      "height": 1.45,
+      "pieces": [
+       "rustic_post_banded"
+      ],
+      "prop": "hitching_rail",
+      "tint": "none"
+     },
+     {
+      "anchor": "floor",
+      "at": [
+       4.6,
+       -3.2
+      ],
+      "evidence": "MAPEDIT.1611 (the user, 2026-12-30: \"Rebuild the place, from ground zero\"), A Concealed Enclosure 6161, its words: \"Large wooden stakes have been implanted in the ground to allow individuals to tether their mounts\". The spot is ours. Undo: drop this line",
+      "facing": 40,
+      "height": 1.5,
+      "pieces": [
+       "rustic_post_banded"
+      ],
+      "prop": "hitching_rail",
+      "tint": "none"
+     }
+    ]
+   }
   }
  ],
  "watch": [

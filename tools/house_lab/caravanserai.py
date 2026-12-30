@@ -249,7 +249,7 @@ def house(name: str, body: Body) -> list[dict]:
     out += stack(name, found[1])
     for row in out:
         level = SMALL.get(row["key"].split("/")[1])
-        if level is not None and not row["key"].endswith("back"):
+        if level is not None and "/back" not in row["key"]:
             row["detail"] = level
     top = max(row["origin"][1] + p[1] for row in out for p in row["points"])
     if top > PEAK:
