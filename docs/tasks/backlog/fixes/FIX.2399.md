@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 verification: {"scenario": "From 5944 at noon the Caravanserai's house casts a shadow on the grass, as the trees and fences near it do"}
 topic_plan: "self"
 fast_check: "a smoke that a house model standing in the open casts"
 deep_check: "picture from the camera of MAPEDIT.1611 at noon"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "fix/2399-house-shadow-1230"
+worktree: "mume3d-hs-models"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "fix/2399-house-shadow-1230", "started": "2026-12-30T13:08:59Z"}
 ---
 
 # FIX.2399 — The Caravanserai's house casts no shadow on the grass
