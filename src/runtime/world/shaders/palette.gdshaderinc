@@ -285,145 +285,86 @@ float detail_noise(vec3 p) {
 	return mix(planes.x, planes.y, f.z);
 }
 
+#ifndef PALETTE_NO_DETAIL
+global uniform sampler2DArray palette_detail : filter_linear_mipmap, repeat_enable;
+
 vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
-	if (detail_kind <= 0) {
-		return albedo;
-	}
 	vec3 p = detail_point;
 	float pixel = length(fwidth(p));
-	if (detail_kind == 1) {
-		float near = (1.0 - smoothstep(14.0, 46.0, length(world - eye)))
-			* (1.0 - smoothstep(0.08, 0.3, pixel));
-		if (near <= 0.0) {
-			return albedo;
-		}
-		float fine = detail_noise(p * 3.1) * 0.6
-			+ mix(0.5, detail_noise(p * 8.3), 1.0 - smoothstep(0.03, 0.09, pixel)) * 0.4;
-		float broad = detail_noise(p * 0.55);
-		float band = abs(fract(p.y * 1.3 + broad * 0.8) - 0.5);
-		float strata = (smoothstep(0.1, 0.4, band) - 0.5) * (1.0 - abs(face.y))
-			* smoothstep(0.35, 0.65, detail_noise(p * 0.35 + 2.0));
-		float crack = (1.0 - smoothstep(0.008, 0.024, abs(detail_noise(p * 1.9 + 7.3) - 0.5)))
-			* smoothstep(0.62, 0.8, detail_noise(p * 0.9 + 3.1));
-		float shade = 1.0 + (fine - 0.5) * 0.18 + (broad - 0.5) * 0.12 + strata * 0.1 - crack * 0.14;
-		return albedo * mix(1.0, shade, near);
+	float h_width = fwidth(p.y);
+	vec3 p_ashlar = vec3(p.x, p.y, (p.z - course_depth.x) / course_depth.y);
+	vec3 lean = abs(normalize(cross(dFdx(p_ashlar), dFdy(p_ashlar))));
+	if (detail_kind <= 0 || textureSize(palette_detail, 0).x <= 4) {
+		return albedo;
 	}
-	if (detail_kind == 5) {
-		float near = (1.0 - smoothstep(14.0, 46.0, length(world - eye))) * (1.0 - smoothstep(0.08, 0.3, pixel));
-		float grain = near > 0.0 ? 1.0 + ((detail_noise(p * 3.1) * 0.6 + detail_noise(p * 8.3) * 0.4) - 0.5) * 0.16 * near : 1.0;
-		float fade = 1.0 - smoothstep(0.05, 0.25, pixel);
-		float flags = 1.0;
-		if (fade > 0.0) {
-			float course = floor(p.z / 0.9);
-			float slide = p.x / 1.25 + mod(course, 2.0) * 0.5 + detail_hash(ivec3(int(course), 5, 17)) * 0.35;
-			float tone = detail_hash(ivec3(int(floor(slide)), int(course), 23));
-			float edge = min(min(fract(slide), 1.0 - fract(slide)) * 1.25, min(fract(p.z / 0.9), 1.0 - fract(p.z / 0.9)) * 0.9);
-			float joint = 1.0 - smoothstep(0.0, 0.05, edge);
-			flags = 1.0 + ((tone - 0.5) * 0.14 - joint * 0.22) * fade;
-		}
-		return albedo * grain * mix(1.0, flags, smoothstep(0.6, 0.9, face.y));
-	}
-	if (detail_kind == 6) {
-		float near = (1.0 - smoothstep(16.0, 58.0, length(world - eye))) * (1.0 - smoothstep(0.08, 0.32, pixel));
-		if (near <= 0.0) {
-			return albedo;
-		}
-		float stucco = detail_noise(p * 4.5) * 0.55 + detail_noise(p * 13.0) * 0.45;
-		float patch = detail_noise(p * 0.75 + vec3(2.3, 0.0, 5.1));
-		float streak = detail_noise(vec3(p.x * 2.2, p.y * 0.45, p.z * 2.2));
-		float shade = 1.0 + (stucco - 0.5) * 0.14 + (patch - 0.5) * 0.16 + (streak - 0.5) * 0.08;
-		return albedo * mix(1.0, shade, near);
-	}
-	if (detail_kind == 7) {
-		float near = (1.0 - smoothstep(14.0, 50.0, length(world - eye))) * (1.0 - smoothstep(0.08, 0.30, pixel));
-		if (near <= 0.0) {
-			return albedo;
-		}
-		vec3 g = vec3(p.x * 2.4 + p.z * 2.4, p.y * 14.0, (p.z - p.x) * 14.0);
-		float fiber = detail_noise(g) * 0.6 + detail_noise(g * 2.3) * 0.4;
-		float broad = detail_noise(p * 1.1);
-		float shade = 1.0 + (fiber - 0.5) * 0.22 + (broad - 0.5) * 0.14;
-		return albedo * mix(1.0, shade, near);
-	}
-	if (detail_kind >= 9) {
-		p.z = (p.z - course_depth.x) / course_depth.y;
-		vec3 lean = abs(normalize(cross(dFdx(p), dFdy(p))));
-		if (course_tile.y > 0.0) {
-			p.xy = vec2(mod(p.x - course_tile.x, course_tile.y) + course_tile.z, mod(p.y, course_tile.w) + course_depth.z);
-		}
-		float along = p.x;
-		float field = 1.0 - smoothstep(0.001, 0.006, min(abs(p.z + 0.55), abs(p.z)));
-		if (detail_kind == 10) {
-			field = 1.0 - smoothstep(0.2, 0.35, lean.y);
-			along = lean.x > lean.z * 1.08 ? p.z : p.x;
-		}
-		float near = field * (1.0 - smoothstep(0.08, 0.24, pixel));
-		if (near <= 0.0 || p.y <= 0.34 || p.y >= 3.79) {
-			return albedo;
-		}
-		float row = (p.y - 0.34) / 0.69;
-		vec2 cell = vec2(along * 0.75 + 0.5 * mod(floor(row), 2.0), row);
-		vec2 edge = (0.5 - abs(fract(cell) - 0.5)) * vec2(1.33333, 0.69);
-		float width = max(0.026, pixel * 0.6);
-		float joint = (1.0 - smoothstep(0.0, width, min(edge.x, edge.y))) * 0.026 / width;
-		float column = detail_kind == 10 ? mod(floor(cell.x), 3.0) : floor(cell.x);
-		float tone = detail_hash(ivec3(int(column), int(floor(cell.y)), 19)) - 0.5;
-		float fleck = detail_noise(p * 8.0) - 0.5;
-		vec3 stone = vec3(1.0 + fleck * 0.17 - joint * 0.42) + tone * vec3(0.12, 0.16, 0.23);
-		return albedo * mix(vec3(1.0), stone, near);
-	}
-	if (detail_kind == 8) {
-		float near = (1.0 - smoothstep(16.0, 60.0, length(world - eye))) * (1.0 - smoothstep(0.08, 0.30, pixel));
-		if (near <= 0.0) {
-			return albedo;
-		}
-		vec3 level_m = cross(vec3(0.0, 1.0, 0.0), face);
-		float run_m = length(level_m);
-		vec3 along_m = run_m > 0.05 ? level_m / run_m : vec3(1.0, 0.0, 0.0);
-		float u_m = dot(p, along_m);
-		float row_h = 0.34;
-		float col_w = 0.68;
-		float row_m = floor(p.y / row_h);
-		float slide_m = u_m / col_w + mod(row_m, 2.0) * 0.5 + detail_hash(ivec3(int(row_m), 9, 13)) * 0.28;
-		float block_tone = detail_hash(ivec3(int(floor(slide_m)), int(row_m), 31));
-		float fy = fract(p.y / row_h);
-		float fx = fract(slide_m);
-		float mortar_y = 1.0 - smoothstep(0.0, 0.09, min(fy, 1.0 - fy));
-		float mortar_x = 1.0 - smoothstep(0.0, 0.06, min(fx, 1.0 - fx));
-		float mortar = clamp(mortar_y + mortar_x, 0.0, 1.0) * (1.0 - smoothstep(0.55, 0.85, abs(face.y)));
-		float micro = detail_noise(p * 6.5) * 0.55 + detail_noise(p * 14.0) * 0.45;
-		float shade = 1.0 + (block_tone - 0.5) * 0.22 + (micro - 0.5) * 0.14 - mortar * 0.32;
-		return albedo * mix(1.0, shade, near);
-	}
-	float h = p.y;
-	float fade = 1.0 - smoothstep(0.12, 0.5, fwidth(h) / 0.2);
-	if (fade <= 0.0) {
-		return detail_kind == 2 ? albedo * 0.95 : albedo * 0.96;
-	}
+	float dist = length(world - eye);
+	vec2 uv = vec2(0.0);
+	float layer = 0.0;
+	float fade = 0.0;
+	bool has_paving_sides = false;
+	float paving_top = 0.0;
+	vec2 rock_uv = (abs(face.y) > 0.7 ? p.xz : vec2(abs(face.x) > abs(face.z) ? p.z : p.x, p.y)) / 3.0;
 	vec3 level = cross(vec3(0.0, 1.0, 0.0), face);
 	float run = length(level);
-	vec3 along = run > 0.05 ? level / run : vec3(1.0, 0.0, 0.0);
-	float u = dot(p, along);
-	if (detail_kind == 2) {
-		float straw = detail_noise(vec3(u * 10.0, h * 1.3, 1.0)) * 0.6 + detail_noise(vec3(u * 26.0, h * 2.8, 5.0)) * 0.4;
-		float layer = fract(h / 0.8 + detail_noise(vec3(u * 0.7, 0.0, 9.0)) * 0.4);
-		float shade = 0.95 + (straw - 0.5) * 0.2 * fade - (1.0 - smoothstep(0.0, 0.2, layer)) * 0.09 * fade;
-		return albedo * shade;
+	float u_horiz = dot(p, run > 0.05 ? level / run : vec3(1.0, 0.0, 0.0));
+	if (detail_kind == 1) {
+		layer = 0.0;
+		uv = rock_uv;
+		fade = (1.0 - smoothstep(14.0, 46.0, dist)) * (1.0 - smoothstep(0.08, 0.3, pixel));
+	} else if (detail_kind == 2) {
+		layer = 1.0;
+		uv = vec2(u_horiz, p.y) / vec2(2.4, 2.4);
+		fade = 1.0 - smoothstep(0.12, 0.5, h_width / 0.2);
+	} else if (detail_kind == 3) {
+		layer = 2.0;
+		uv = vec2(u_horiz, p.y) / vec2(2.2, 2.08);
+		fade = 1.0 - smoothstep(0.12, 0.5, h_width / 0.2);
+	} else if (detail_kind == 4) {
+		layer = 3.0;
+		uv = vec2(u_horiz, p.y) / vec2(2.88, 2.0);
+		fade = 1.0 - smoothstep(0.12, 0.5, h_width / 0.2);
+	} else if (detail_kind == 5) {
+		layer = 4.0;
+		uv = p.xz / vec2(2.5, 3.6);
+		fade = (1.0 - smoothstep(14.0, 46.0, dist)) * (1.0 - smoothstep(0.08, 0.3, pixel));
+		has_paving_sides = true;
+		paving_top = smoothstep(0.6, 0.9, face.y) * (1.0 - smoothstep(0.05, 0.25, pixel));
+	} else if (detail_kind == 7) {
+		layer = 5.0;
+		uv = vec2(p.x + p.z, p.y) / 2.0;
+		fade = (1.0 - smoothstep(14.0, 50.0, dist)) * (1.0 - smoothstep(0.08, 0.30, pixel));
+	} else if (detail_kind == 8) {
+		layer = 6.0;
+		uv = vec2(u_horiz, p.y) / vec2(2.72, 2.04);
+		fade = (1.0 - smoothstep(16.0, 60.0, dist)) * (1.0 - smoothstep(0.08, 0.30, pixel));
+	} else if (detail_kind >= 9) {
+		if (course_tile.y > 0.0) {
+			p_ashlar.xy = vec2(mod(p_ashlar.x - course_tile.x, course_tile.y) + course_tile.z, mod(p_ashlar.y, course_tile.w) + course_depth.z);
+		}
+		float along = p_ashlar.x;
+		float field = 1.0 - smoothstep(0.001, 0.006, min(abs(p_ashlar.z + 0.55), abs(p_ashlar.z)));
+		if (detail_kind == 10) {
+			field = 1.0 - smoothstep(0.2, 0.35, lean.y);
+			along = lean.x > lean.z * 1.08 ? p_ashlar.z : p_ashlar.x;
+		}
+		layer = detail_kind == 10 ? 8.0 : 7.0;
+		uv = vec2(along, p_ashlar.y - 0.34) / vec2(4.0, 2.76);
+		float in_band = step(0.34, p_ashlar.y) * step(p_ashlar.y, 3.79);
+		fade = field * in_band * (1.0 - smoothstep(0.08, 0.24, pixel));
 	}
-	float rise = detail_kind == 3 ? 0.26 : 0.2;
-	float width = detail_kind == 3 ? 0.55 : 0.72;
-	float row = floor(h / rise);
-	float slide = u / width + mod(row, 2.0) * 0.5 + detail_hash(ivec3(int(row), 3, 11)) * 0.3;
-	float piece = floor(slide);
-	float tone = detail_hash(ivec3(int(piece), int(row), detail_kind));
-	vec2 f = vec2(fract(slide), fract(h / rise));
-	float joint = 1.0 - smoothstep(0.0, 0.07, min(f.x, 1.0 - f.x));
-	float shadow = smoothstep(0.72, 1.0, f.y);
-	float butt = 1.0 - smoothstep(0.0, 0.1, f.y);
-	float shade = 0.96 + ((tone - 0.5) * 0.2 - shadow * 0.2 - joint * 0.14 + butt * 0.05) * fade;
-	vec3 cast = detail_kind == 4 ? mix(vec3(0.97, 0.99, 1.03), vec3(1.03, 1.0, 0.96), tone) : vec3(1.0);
-	return albedo * shade * mix(vec3(1.0), cast, fade);
+	float lod = clamp(log2(max(pixel * 85.0, 1.0)), 0.0, 8.0);
+	vec3 tone = textureLod(palette_detail, vec3(uv, layer), lod).rgb * (255.0 / 128.0);
+	if (has_paving_sides) {
+		vec3 side_tone = textureLod(palette_detail, vec3(rock_uv, 0.0), lod).rgb * (255.0 / 128.0);
+		tone = mix(side_tone, tone, paving_top);
+	}
+	return albedo * mix(vec3(1.0), tone, fade);
 }
+#else
+vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
+	return albedo;
+}
+#endif
 
 #include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 
@@ -496,11 +437,19 @@ vec4 palette_albedo(vec2 uv) {
 }
 
 float gloss_grain(bool fine) {
-	float share = 1.0 - smoothstep(0.03, 0.09, length(fwidth(detail_point)));
-	if (!fine || share <= 0.0) {
+#ifdef PALETTE_NO_DETAIL
+	return 0.5;
+#else
+	float pixel = length(fwidth(detail_point));
+	float share = 1.0 - smoothstep(0.03, 0.09, pixel);
+	if (!fine || share <= 0.0 || textureSize(palette_detail, 0).x <= 4) {
 		return 0.5;
 	}
-	return mix(0.5, detail_noise(detail_point * 2.4) * 0.65 + detail_noise(detail_point * 6.7) * 0.35, share);
+	vec2 uv = (detail_point.xz + detail_point.y * 0.37) / 1.5;
+	float lod = clamp(log2(max(pixel * 170.0, 1.0)), 0.0, 8.0);
+	float sample_g = textureLod(palette_detail, vec3(uv, 0.0), lod).r;
+	return mix(0.5, clamp((sample_g - 0.5) * 3.0 + 0.5, 0.0, 1.0), share);
+#endif
 }
 
 void palette_pbr(inout vec3 albedo, vec3 world, vec3 face, bool fine, out float out_roughness, out float out_specular, out float out_metallic) {
@@ -524,9 +473,6 @@ void palette_pbr(inout vec3 albedo, vec3 world, vec3 face, bool fine, out float 
 	} else if (detail_kind == 1 || detail_kind == 5 || detail_kind == 8) {
 		rough = mix(0.68, 0.88, grain);
 		spec = 0.36;
-	} else if (detail_kind == 6) {
-		rough = mix(0.84, 0.94, grain);
-		spec = 0.18;
 	} else if (detail_kind == 7) {
 		rough = mix(0.64, 0.82, grain);
 		spec = 0.26;

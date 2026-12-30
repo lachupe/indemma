@@ -5,6 +5,7 @@ render_mode cull_disabled, diffuse_burley;
 // Stylized Nature MegaKit's flowering bush, drawn from both faces, a texel under the cut-off left out. Alpha scissor
 // stays in the opaque pass. The face turned away is lit as the one turned towards it.
 
+#define PALETTE_NO_DETAIL
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 
@@ -23,7 +24,7 @@ void fragment() {
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
 	vec4 albedo = palette_albedo(UV);
-	ALBEDO = to_output(dusting(surface_detail(albedo.rgb, world, face, eye), world, face));
+	ALBEDO = to_output(dusting(albedo.rgb, world, face));
 	ALPHA = albedo.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
 	NORMAL = mapped_normal(NORMAL, VERTEX, UV, UV);

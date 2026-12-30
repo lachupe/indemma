@@ -96,6 +96,10 @@ cover_map={
 "type": "sampler2D",
 "value": ""
 }
+palette_detail={
+"type": "sampler2DArray",
+"value": ""
+}
 cover_land={
 "type": "sampler2D",
 "value": ""
