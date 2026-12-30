@@ -55,3 +55,7 @@ room | before | after (SW x,y,width,height in space:tharbad; storey unchanged)
 119658 | [208.5, -190.5, 1.0, 1.0] | [208.5, -190.25, 1.0, 0.75]
 119659 | [208.5, -192.0, 1.0, 0.5] | [209.0, -192.0, 1.0, 0.5]
 ```
+
+## West gate fit
+
+The west side of the revised pier was dry at all 16 samples. Keep the outside gate face and extend room 11598 eastward by half a cell to [207.5,-192.5,1.5,1]. Room 11597 becomes [209,-192.5,1,0.5], so the centre is exactly 4 m off the new dock. 11596 stays centred. This supersedes these two rows in the study. All 16 samples now share the river and the north exit meets the pier.
