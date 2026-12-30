@@ -53,3 +53,7 @@ The user, 2026-12-30: "Keep the black higher then the peaks". The vault and the 
 ## Note 2026-12-30
 
 Measured plan and scale drawings: storage/topics/gabil-felak-1230/design-912 (PLAN-912.md). Black at 36 m, air over every tip; street at +9.2 m waits for the user (MAPEDIT.176 set its storey) and the design for the architect. No code yet.
+
+## Note 2026-12-30
+
+The user, 2026-12-30, on the street at 9.2 m instead of 4.6 m: "If this is what the descriptions and the layout say - go on". Checked: 63 and 48 both say fifty feet; 9.2 m is what the loop allows. No text names a stair in 97309, and on MAPEDIT.176 the user asked to "slowly drop the elevation going east", so the way back down is proposed as a gentle fall of 97311-97310-97309 (near 1 in 10), not a stair.
