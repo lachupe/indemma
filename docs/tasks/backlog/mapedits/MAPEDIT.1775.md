@@ -82,3 +82,7 @@ Capture rooms: 9601, 9606, 8930, 8931
 ## Note 2026-12-30
 
 Planned, nothing built. The walks round the rock are FIX.2409 (client only) and standing on the top with its climb is FIX.2410. The cave mouth of 22617 stays the arch at the west edge of 9601, about 2 m from the rock: the rock's own cave lies south-south-west of 9601, and a west way must not read as south; a hand position for a cave mouth on the rock's flank would be new bake code. Plan: <storage>/mapedits-1229/plan-1775.md.
+
+## Note 2026-12-30
+
+The walk round the rock (FIX.2409) is handed over for landing, no bake. Next: FIX.2410, standing on the top; branch fix/2410-atop-the-carrock-1230.
