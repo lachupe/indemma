@@ -5,18 +5,19 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-bc"
+owner: "Bugfixing"
 requests: ["4ec21f2c6626dc7de7e18504ebe58936"]
 verification: {"scenario": "From 103155 the southern room's dome is off like the other roofs"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
 stage: "in-progress"
 branch: "fix/seen-1230-new"
 worktree: "mume3d-bf-2426"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/seen-1230-new", "started": "2026-12-30T20:20:25Z"}
+stage_note: "With the tickets on things drawn wrongly of 30 Dec, one worker"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/seen-1230-new", "started": "2026-12-30T20:20:25Z"}
 ---
 
 # FIX.2430 — Last Bridge Fortress: from the Guardroom the southern room keeps its domed roof while the rest is cut away
