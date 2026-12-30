@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "a test over the baked edges, red first"
 deep_check: "landing gate"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/hidden-and-clefts-bake-1230"
 worktree: "mume3d-bf-2143"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/hidden-and-clefts-bake-1230", "started": "2026-12-30T11:16:36Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a14256e208ebc4061 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "8c79174a27c5", "verdict": "land", "check": ["test_hidden_is_secret.py"], "remaining": "after the bake: pictures of the five ways, unfound and found, from both ends", "source": "storage/topics/bugfixing-1230/review-303.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2143 — Five hidden ways are not marked secret, so Discovery mode shows them openly
@@ -64,3 +65,15 @@ Blockers / unverified: none
 ## Decision 2026-12-30 (the user)
 
 Asked: 'May I hide those five ways until they are found, and leave 4599 east open?' (option 1 of 2). The user: '1 hide'. So 113385 north, 119251 east, 105442 west, 17342 south and 17860 down are hidden until found, still without a door; going through from either end finds them. 4599 east stays open: its hidden flag is treated as a probable map error and comes off the seed row with the room's words as evidence. ADR 0396 is amended. Changes what the bake writes: next bake, no bake of its own. Acceptance reads so: no exit with the hidden flag is without secret in the baked edges, 4599 east having lost its flag.
+
+## Independent review 2026-12-30 · 8c79174a27c5 · Opus reviewer a14256e208ebc4061 (independent, read only)
+
+- reviewer: Opus reviewer a14256e208ebc4061 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 8c79174a27c5
+- verdict: land
+- check: test_hidden_is_secret.py
+- remaining: after the bake: pictures of the five ways, unfound and found, from both ends
+- source: storage/topics/bugfixing-1230/review-303.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
