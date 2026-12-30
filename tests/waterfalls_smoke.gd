@@ -106,6 +106,16 @@ func rock_past_a_side() -> void:
 	var face: Vector2 = Waterfalls.slope_face(cliff, Vector2(0.5, 0.0), Vector2.RIGHT, 2.0, 4.0)
 	check(face.x < 0.0 and face.y > face.x, "A cliff inside the room takes the hole on its slope, leaning back with it: %s" % str(face))
 	check(is_nan(Waterfalls.slope_face(cliff, Vector2(0.5, 0.0), Vector2.RIGHT, 2.0, 6.0).x), "none where the cliff is lower than the hole")
+	var slope := func(cell: Vector2) -> float: return clampf((cell.x - 0.321) * 43.0, 0.0, 5.0)
+	var rock: Vector2 = Waterfalls.slope_face(slope, Vector2(0.5, 0.0), Vector2.RIGHT, 2.4, 4.8)
+	var lip := Vector3(rock.x, 2.4, 0.0)
+	var water := Waterfalls.path_of({"profile": PackedVector3Array([lip, Vector3(rock.x, 0.0, 0.0)]), "lip": lip, "out": Vector3.LEFT, "drop": 2.4,
+		"scale": 1.0, "lean": (rock.y - rock.x) / 2.4, "hanging": true, "wall": true})
+	var buried: int = 0
+	for k: int in range(2, water.size()):
+		if water[k].y > 0.0 and water[k].y < float(slope.call(Vector2(0.5 + water[k].x / Grid.SIZE, 0.0))):
+			buried += 1
+	check(buried == 0, "Water from a hole in a slope is thrown clear of the rock under it: %d points inside" % buried)
 
 	var basin := {"side": "east", "partner": "wall", "basin": 10.0, "drop": 12.2}
 	check(OverlaySchema.valid_value("waterfall", basin) and not OverlaySchema.valid_value("waterfall", basin.merged({"behind": "opening"})), "Only a closed side can overlook a basin")
