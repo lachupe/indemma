@@ -39,6 +39,7 @@ unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
 wall_renewal_smoke fast
+surface_index_smoke fast
 room_skirt_runs_smoke fast
 cave_way_drawn_smoke fast
 painted_arch_smoke fast
