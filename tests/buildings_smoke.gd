@@ -436,7 +436,8 @@ func lid_fit_checks(map_path: String) -> void:
 			var worst: float = 0.0
 			var walls := TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor), "placements")
 			if plan.is_empty() and not walls.is_empty():
-				worst = edges_missed(placed, walls, want[0].min(want[1]), want[0].max(want[1]))
+				worst = edges_missed(placed, walls, want[0].min(want[1]), want[0].max(want[1]),
+					open_sides(laid.catalogue, anchor, cluster["rooms"], drawn))
 			else:
 				for k: int in 2:
 					worst = maxf(worst, maxf(absf(corners[k].x - want[k].x), absf(corners[k].z - want[k].z)))
@@ -482,11 +483,28 @@ func lid_fit_checks(map_path: String) -> void:
 	check(high.is_empty(), "MAPEDIT.14: a lid over rooms drawn lower stands as low as they are (%d of %d do not): %s"
 		% [high.size(), lowered, high.slice(0, 10)])
 
-func edges_missed(placed: Transform3D, walls: Array, low: Vector3, high: Vector3) -> float:
+func edges_missed(placed: Transform3D, walls: Array, low: Vector3, high: Vector3, open: Array[int]) -> float:
 	var middle: Vector3 = (low + high) * 0.5
+	var outer: Dictionary = outer_pieces(placed, walls, "tower_wall", middle)
+	var broken: Dictionary = outer_pieces(placed, walls, "tower_broken", middle)
+	for side: int in broken:
+		if not outer.has(side):
+			outer[side] = broken[side]
+	var worst: float = INF if outer.is_empty() else 0.0
+	for side: int in range(4):
+		if not outer.has(side):
+			worst = worst if open.has(side) else INF
+			continue
+		var axis: int = side - side % 2
+		var box: AABB = outer[side]
+		var edge: float = high[axis] if side % 2 == 1 else low[axis]
+		worst = maxf(worst, maxf(box.position[axis] - edge, edge - box.end[axis]))
+	return worst
+
+func outer_pieces(placed: Transform3D, walls: Array, part: String, middle: Vector3) -> Dictionary:
 	var outer: Dictionary = {}
 	for wall: Variant in walls:
-		if str(wall.get("part", "")) != "tower_wall":
+		if str(wall.get("part", "")) != part:
 			continue
 		var size := Vector3(wall["size"][0], wall["size"][1], wall["size"][2])
 		var at := Vector3(wall["origin"][0], wall["origin"][1], wall["origin"][2])
@@ -496,13 +514,47 @@ func edges_missed(placed: Transform3D, walls: Array, low: Vector3, high: Vector3
 		var side: int = axis + int(far > 0.0)
 		if not outer.has(side) or absf(far) > absf((outer[side] as AABB).get_center()[axis] - middle[axis]):
 			outer[side] = box
-	var worst: float = INF if outer.is_empty() else 0.0
-	for side: int in outer:
-		var axis: int = side - side % 2
-		var box: AABB = outer[side]
-		var edge: float = high[axis] if side % 2 == 1 else low[axis]
-		worst = maxf(worst, maxf(box.position[axis] - edge, edge - box.end[axis]))
-	return worst
+	return outer
+
+func open_sides(world: MapCatalogue, anchor: String, members: Array, drawn: Rect2) -> Array[int]:
+	var layout: MapLayout = world.layout
+	var beside: Array[String] = layout.taken_by(drawn.grow(0.5), layout.frame_of(anchor), layout.storey_of(anchor), members)
+	var found: Array[int] = []
+	for side: int in range(4):
+		var across: int = 0 if side < 2 else 1
+		var along: int = 1 - across
+		var out: float = 1.0 if side == 1 or side == 2 else -1.0
+		var edge: float = drawn.end[across] if out > 0.0 else drawn.position[across]
+		var spans: Array[Vector2] = []
+		for other: String in beside:
+			var rect: Rect2 = layout.rect_of(other)
+			var through: bool = rect.position[across] + 0.07 < edge and edge < rect.end[across] - 0.07
+			var near: float = edge + out * 0.01
+			var against: bool = rect.position[across] <= near and near <= rect.end[across] \
+				and BakedRooms.sky(world, other) == BakedRooms.ROOFED
+			if through or against:
+				spans.append(Vector2(rect.position[along], rect.end[along]))
+		spans.sort()
+		var reach: float = drawn.position[along]
+		for span: Vector2 in spans:
+			if span.x <= reach + 0.04:
+				reach = maxf(reach, span.y)
+		if reach >= drawn.end[along] - 0.04:
+			found.append(side)
+	return found
+
+func edge_checks() -> void:
+	var walls: Array = []
+	for at: Array in [[-4.0, 0.0, 0.9, 8.0], [4.0, 0.0, 0.9, 8.0], [0.0, -4.0, 8.0, 0.9], [0.0, 4.0, 8.0, 0.9]]:
+		walls.append({"part": "tower_wall", "size": [at[2], 3.0, at[3]], "origin": [at[0], 1.5, at[1]]})
+	var low := Vector3(-4.0, 0.0, -4.0)
+	var high := Vector3(4.0, 0.0, 4.0)
+	var shut: Array[int] = []
+	var west: Array[int] = [0]
+	check(edges_missed(Transform3D.IDENTITY, walls, low, high, shut) < 0.05, "A tower walled on four sides stands on its rooms' edges")
+	check(edges_missed(Transform3D.IDENTITY, walls.slice(1), low, high, shut) == INF, "A tower side with no wall fails")
+	check(edges_missed(Transform3D.IDENTITY, walls.slice(1), low, high, west) < 0.05, "A side the layout closes with other rooms needs none")
+	check(edges_missed(Transform3D.IDENTITY, [], low, high, [0, 1, 2, 3]) == INF, "A tower with no wall at all fails")
 
 func roof_skin(roof: Node) -> Array[PackedVector3Array]:
 	var skin: Array[PackedVector3Array] = []
@@ -551,8 +603,39 @@ func skin_checks() -> void:
 	check(not stands_over(hidden, lid, skin), "A part wholly under the roof's skin is not in the roof")
 	check(stands_over(through, lid, skin), "A part standing out over the roof's skin is in it")
 
+func pierces(faces: PackedVector3Array, ceiling: PackedVector3Array) -> bool:
+	if ceiling.is_empty():
+		return false
+	var held := AABB(ceiling[0], Vector3.ZERO)
+	for point: Vector3 in ceiling:
+		held = held.expand(point)
+	held = held.grow(0.01)
+	for i: int in range(0, faces.size(), 3):
+		for k: int in range(3):
+			var from: Vector3 = faces[i + k]
+			var to: Vector3 = faces[i + (k + 1) % 3]
+			if not held.intersects_segment(from, to) and not held.has_point(from):
+				continue
+			for j: int in range(0, ceiling.size(), 3):
+				var met: Variant = Geometry3D.segment_intersects_triangle(from, to, ceiling[j], ceiling[j + 1], ceiling[j + 2])
+				if met == null:
+					continue
+				var flat := Plane(ceiling[j], ceiling[j + 1], ceiling[j + 2])
+				if minf(flat.distance_to(from), flat.distance_to(to)) < -0.01 and maxf(flat.distance_to(from), flat.distance_to(to)) > 0.01:
+					return true
+	return false
+
+func ceiling_checks() -> void:
+	var ceiling := PackedVector3Array([Vector3(-1.0, 2.0, -1.0), Vector3(9.0, 2.0, -1.0), Vector3(-1.0, 2.0, 9.0)])
+	var below := PackedVector3Array([Vector3(1.0, 1.2, 1.0), Vector3(2.0, 1.5, 1.0), Vector3(1.0, 1.5, 2.0)])
+	var through := PackedVector3Array([Vector3(1.0, 1.2, 1.0), Vector3(2.0, 2.5, 1.0), Vector3(1.0, 1.5, 2.0)])
+	check(not pierces(below, ceiling), "A part under the ceiling does not pierce it")
+	check(pierces(through, ceiling), "A part standing through the ceiling pierces it")
+
 func survey_clearance(map_path: String) -> void:
 	skin_checks()
+	ceiling_checks()
+	edge_checks()
 	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
 	if not laid.error.is_empty():
 		return
@@ -598,7 +681,7 @@ func survey_clearance(map_path: String) -> void:
 	for picked_key: Variant in picked:
 		var cluster: Dictionary = index.building(str(picked_key))
 		var anchor: Vector3i = cluster["cells"][maxi((cluster["rooms"] as Array).find(cluster["anchor"]), 0)]
-		var holder := Node3D.new()
+		var holder := MapHolder.new()
 		root.add_child(holder)
 		var views: Dictionary = {}
 		var members: Dictionary = {}
@@ -654,11 +737,21 @@ func survey_clearance(map_path: String) -> void:
 			var view: MapRoomView = views[entry[0]]
 			for piece: Node in view.wall_shells[int(entry[1])].find_children("*", "MeshInstance3D", true, false):
 				built.append(piece as MeshInstance3D)
+		holder.catalogue = world
+		holder.overlay = visuals
+		var ceilings: Array[PackedVector3Array] = []
+		for id: String in members:
+			var view: MapRoomView = views[id]
+			view.set_ceiling(not roof.keeps_inside)
+			if view.ceiling != null and view.ceiling.visible and view.ceiling.mesh != null:
+				ceilings.append(view.ceiling.global_transform * view.ceiling.mesh.get_faces())
 		for piece: MeshInstance3D in built:
 			if piece.mesh == null or piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 				continue
 			if piece.name == TrunkOutside.NODE and piece.get_meta("decorative", false):
-				continue
+				var trunk: String = (piece.get_parent() as MapRoomView).id
+				if members.keys().all(func(id: String) -> bool: return TrunkOutside.drawer_of(world, id) == trunk):
+					continue
 			var box: AABB = piece.global_transform * piece.mesh.get_aabb()
 			for lid: AABB in lids:
 				var inside_x: bool = box.end.x > lid.position.x + 0.01 and box.position.x < lid.end.x - 0.01
@@ -670,6 +763,9 @@ func survey_clearance(map_path: String) -> void:
 					worst = into
 					worst_where = "%s in building %s" % [holder.get_path_to(piece), cluster["anchor"]]
 				if into > 0.0 and not stands_over(piece.global_transform * piece.mesh.get_faces(), lid, skin):
+					var faces: PackedVector3Array = piece.global_transform * piece.mesh.get_faces()
+					check(not ceilings.any(func(ceiling: PackedVector3Array) -> bool: return pierces(faces, ceiling)),
+						"%s stands through a ceiling under the lid of building %s" % [holder.get_path_to(piece), cluster["anchor"]])
 					continue
 				check(into <= 0.0, "%s reaches %.2f into the lid of building %s" % [holder.get_path_to(piece), into, cluster["anchor"]])
 		holder.queue_free()
