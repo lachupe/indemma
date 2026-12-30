@@ -1,0 +1,44 @@
+{
+  "name": "first",
+  "room": 34065,
+  "origin": [0,0,0],
+  "bounds": {"west":-8.0,"east":56.0,"half":12.0,"floor":4.6,"spring":26.0,"crown":38.6},
+  "stair": {"foot":1.5,"top":14.5,"rise":0.2,"steps":23,"clear":7.0,"kerb":0.45,"kerb_high":0.4,"flare_from":12,"edge":0.1},
+  "piers": {"along":[20.0,28.0,36.0,44.0],"off":7.0,"grow":0.8,"shaft":0.72,"foot":1.0,"head":1.35,"foot_high":1.5,"head_high":2.1},
+  "ribs": {"half":0.4,"deep":0.8,"aisle_rise":3.0},
+  "wall": {"base":1.1,"string":13.5,"respond":0.6,"out":0.35},
+  "north": {"x":32.0,"half":1.6,"high":3.6,"long":8.0},
+  "iron_door": {"half":2.5,"high":6.0,"deep":1.0},
+  "east_door": {"half":2.6,"high":6.5,"long":5.0},
+  "shafts": {"off":[-6.0,0.0,6.0],"low":19.6,"half":0.9,"high":3.0,"long":5.0,"climb":3.2},
+  "sun": {"energy":14.0,"range":48.0,"angle":13.0,"reach":22.0,"colour":[1.0,0.95,0.86]},
+  "light": {"near":9.0,"far":24.0,"low":10.0,"high":30.0,"day_from":12.0,"day_full":50.0,"day":0.9},
+  "slabs": {"long":3.2,"wide":1.9,"joint":0.06,"tone":0.133},
+  "hall_tone": 0.85,
+  "roles": {"body":"granite","dark":"gabbro","pale":"marble"},
+  "roughness": {"granite":0.45,"gabbro":0.35,"marble":0.4},
+  "polish": {"body":{"rough":0.55,"shine":0.3},"dark":{"rough":0.5,"shine":0.35}},
+  "age": {
+    "lanes": [[-7.0,0,56.0,0,2.4],[32.0,0,32.0,20.0,1.5]],
+    "worn":0.25,"base":0.78,"heap":0.28,"drift":3.0,"patchy":0.4,"stain":0.4,"nose_dust":0.2,"wander":[0.22,2.2],
+    "dust_colour":[0.15,0.155,0.165],"film":[0.704,0.8,0.92]
+  },
+  "stops": [
+    {"room":34065,"at":[0,0,0]},
+    {"room":34064,"at":[16,0,4.6]},
+    {"room":34063,"at":[32,0,4.6]},
+    {"room":34062,"at":[48,0,4.6]}
+  ],
+  "pictures": [
+    {"name":"stair-up","kind":"game","stand":[0,0,0],"eye":[0,0,1.7],"look":[14,0,0]},
+    {"name":"stair-low","kind":"eye","stand":[-1,0,0],"eye":[-6.5,0,1.7],"look":[16,0,8.0]},
+    {"name":"stair-back","kind":"game","stand":[16,0,4.6],"eye":[16,0,6.3],"look":[2,0,4.6]},
+    {"name":"stair-back-low","kind":"eye","stand":[18,0,4.6],"eye":[25,0,6.3],"look":[0,0,2.0]},
+    {"name":"hall-east","kind":"game","stand":[32,0,4.6],"eye":[32,0,6.3],"look":[46,0,4.6]},
+    {"name":"hall-high","kind":"eye","stand":[22,0,4.6],"eye":[17,0,6.3],"look":[42,0,20.0]},
+    {"name":"north-way","kind":"eye","stand":[32,5,4.6],"eye":[30.5,-4,6.3],"look":[32,12,7.0]},
+    {"name":"day-east","kind":"eye","day":true,"stand":[36,-2,4.6],"eye":[24,0,6.3],"look":[56,0,14.0]},
+    {"name":"day-west","kind":"eye","day":true,"stand":[44,-2,4.6],"eye":[54,1,6.6],"look":[14,0,11.0]},
+    {"name":"day-doors","kind":"game","day":true,"stand":[48,0,4.6],"eye":[48,0,6.3],"look":[56,0,4.6]}
+  ]
+}

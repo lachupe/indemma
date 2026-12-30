@@ -4,13 +4,13 @@ extends "res://tests/test_support.gd"
 
 const _Place = preload("res://tools/great_way_stage/place.gd")
 const _Gate = preload("res://tools/great_way_stage/gate_place.gd")
+const Soup = preload("res://tests/great_way_soup.gd")
 const STOPS: Array[Vector3] = [Vector3(-16.0, 0.0, 0.0), Vector3(16.0, 4.6, 0.0), Vector3(40.0, 9.2, 0.0)]
 const STEP_LIMIT := 0.2101
 const BODY := 0.4
 const BODY_HIGH := 2.6
 const LINE_GAP := 0.1
 const FLOOR_REACH := 0.35
-const CELL := 4.0
 const TREAD := 0.6
 const RISE := 0.2
 const FLIGHT_STEPS := 23
@@ -36,48 +36,6 @@ const FOOT_TOP := 2.85
 var failed: bool = false
 
 
-class Soup extends RefCounted:
-	var points := PackedVector3Array()
-	var cells: Dictionary[Vector2i, PackedInt32Array] = {}
-
-	func add(a: Vector3, b: Vector3, c: Vector3) -> void:
-		var index := points.size()
-		points.append(a)
-		points.append(b)
-		points.append(c)
-		var low := a.min(b).min(c)
-		var high := a.max(b).max(c)
-		for i: int in range(floori(low.x / CELL), floori(high.x / CELL) + 1):
-			for j: int in range(floori(low.z / CELL), floori(high.z / CELL) + 1):
-				var seat := Vector2i(i, j)
-				var held: PackedInt32Array = cells.get(seat, PackedInt32Array())
-				held.append(index)
-				cells[seat] = held
-
-	func vertical(from: Vector3, direction: Vector3) -> PackedFloat32Array:
-		var found := PackedFloat32Array()
-		var held: PackedInt32Array = cells.get(Vector2i(floori(from.x / CELL), floori(from.z / CELL)), PackedInt32Array())
-		for index: int in held:
-			var met: Variant = Geometry3D.ray_intersects_triangle(from, direction, points[index], points[index + 1], points[index + 2])
-			if met != null:
-				var spot: Vector3 = met
-				found.append(spot.y)
-		return found
-
-	func top(from: Vector3) -> float:
-		var found := -INF
-		for y: float in vertical(from, Vector3.DOWN):
-			found = maxf(found, y)
-		return found
-
-	func blocked(from: Vector3, to: Vector3) -> bool:
-		for i: int in range(0, points.size(), 3):
-			var front := (points[i + 2] - points[i]).cross(points[i + 1] - points[i])
-			if front.dot(from - points[i]) > 0.0 and Geometry3D.segment_intersects_triangle(from, to, points[i], points[i + 1], points[i + 2]) != null:
-				return true
-		return false
-
-
 func run() -> void:
 	var data := _Place.read("gate")
 	var built := _Gate.build(data, 34356)
@@ -86,16 +44,16 @@ func run() -> void:
 	for child: Node in built.root.get_children():
 		var instance := child as MeshInstance3D
 		if instance != null:
-			_pour(soup, instance.mesh as ArrayMesh, instance.transform)
+			soup.pour(instance.mesh as ArrayMesh, instance.transform)
 			if instance.name != &"lintel":
-				_pour(cut, instance.mesh as ArrayMesh, instance.transform)
+				cut.pour(instance.mesh as ArrayMesh, instance.transform)
 	check(soup.points.size() / 3 == built.triangles(), "%d triangles built, %d drawn" % [built.triangles(), soup.points.size() / 3])
 	_check_stops(soup)
 	var floors := Soup.new()
 	var laid := built.root.get_node(^"floors") as MeshInstance3D
-	_pour(floors, laid.mesh as ArrayMesh, laid.transform)
+	floors.pour(laid.mesh as ArrayMesh, laid.transform)
 	var cheeks := built.root.get_node(^"cheeks") as MeshInstance3D
-	_pour(floors, cheeks.mesh as ArrayMesh, cheeks.transform)
+	floors.pour(cheeks.mesh as ArrayMesh, cheeks.transform)
 	_check_steps(floors)
 	_check_clear(built)
 	_check_walks(soup)
@@ -118,20 +76,6 @@ func run() -> void:
 
 func _away() -> float:
 	return VIEW_SIZE / (2.0 * tan(deg_to_rad(VIEW_FOV) * 0.5))
-
-
-func _pour(soup: Soup, mesh: ArrayMesh, xform: Transform3D) -> void:
-	for surface: int in mesh.get_surface_count():
-		var faces := mesh.surface_get_arrays(surface)
-		var points: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
-		var order := PackedInt32Array()
-		if faces[Mesh.ARRAY_INDEX] != null:
-			order = faces[Mesh.ARRAY_INDEX]
-		if order.is_empty():
-			for i: int in points.size():
-				order.append(i)
-		for i: int in range(0, order.size(), 3):
-			soup.add(xform * points[order[i]], xform * points[order[i + 1]], xform * points[order[i + 2]])
 
 
 func _check_stops(soup: Soup) -> void:
@@ -166,7 +110,7 @@ func _check_clear(built: _Place.Built) -> void:
 			loose.append("no " + piece)
 			continue
 		var soup := Soup.new()
-		_pour(soup, instance.mesh as ArrayMesh, instance.transform)
+		soup.pour(instance.mesh as ArrayMesh, instance.transform)
 		var line_half := HALF_MOUTH if piece in ["things", "bones", "trees"] else HALF_SOUTH_LINE
 		for spot: Vector3 in soup.points:
 			if absf(spot.z) < HALF_LANE or (spot.z > 0.0 and absf(spot.x - STOPS[2].x) < line_half):
@@ -295,7 +239,7 @@ func _check_return(data: Dictionary) -> void:
 func _check_lintel(built: _Place.Built) -> void:
 	var instance := built.root.get_node(^"lintel") as MeshInstance3D
 	var lintel := Soup.new()
-	_pour(lintel, instance.mesh as ArrayMesh, instance.transform)
+	lintel.pour(instance.mesh as ArrayMesh, instance.transform)
 	var hidden := PackedStringArray()
 	for hand: float in [-1.0, 1.0]:
 		for i: int in 79:

@@ -18,6 +18,40 @@ static func stone(folder: String, name: String, roughness: float) -> StandardMat
 	return made
 
 
+static func polish(looks: Dictionary[String, Material], asked: Dictionary) -> void:
+	for role: String in asked:
+		var wanted := TypedRead.dict(asked, role)
+		var softer := looks[role].duplicate() as StandardMaterial3D
+		softer.roughness = TypedRead.num(wanted, "rough")
+		softer.metallic_specular = TypedRead.num(wanted, "shine")
+		looks[role] = softer
+
+
+static func spread(held: Dictionary, room: Vector4, feet: PackedVector3Array, flight: Vector4) -> Dictionary[String, Variant]:
+	var found: Dictionary[String, Variant] = {}
+	for name: String in ["worn", "base", "heap", "drift", "patchy", "stain", "nose_dust"]:
+		found[name] = TypedRead.num(held, name)
+	for name: String in ["dust_colour", "film"]:
+		var three := TypedRead.arr(held, name)
+		found[name] = Vector3(TypedRead.num_of(three[0]), TypedRead.num_of(three[1]), TypedRead.num_of(three[2]))
+	var wander := TypedRead.arr(held, "wander")
+	found["wander"] = Vector2(TypedRead.num_of(wander[0]), TypedRead.num_of(wander[1]))
+	var lanes := PackedVector4Array()
+	var halves := PackedFloat32Array()
+	for entry: Variant in TypedRead.arr(held, "lanes"):
+		var lane := TypedRead.arr_of(entry)
+		lanes.append(Vector4(TypedRead.num_of(lane[0]), -TypedRead.num_of(lane[1]), TypedRead.num_of(lane[2]), -TypedRead.num_of(lane[3])))
+		halves.append(TypedRead.num_of(lane[4]))
+	found["lanes"] = lanes
+	found["lane_half"] = halves
+	found["lane_count"] = lanes.size()
+	found["feet"] = feet
+	found["foot_count"] = feet.size()
+	found["room"] = room
+	found["flight"] = flight
+	return found
+
+
 static func aged(clean: StandardMaterial3D, asked: Dictionary[String, Variant], carved: bool) -> ShaderMaterial:
 	var made := ShaderMaterial.new()
 	made.shader = AGED_CARVED if carved else AGED

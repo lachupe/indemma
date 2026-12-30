@@ -2,7 +2,8 @@ extends "res://tools/capture_console.gd"
 
 const _Place = preload("res://tools/great_way_stage/place.gd")
 const _Gate = preload("res://tools/great_way_stage/gate_place.gd")
-const PLACES: Array[String] = ["fork", "scary", "bridge", "gate"]
+const _First = preload("res://tools/great_way_stage/first_place.gd")
+const PLACES: Array[String] = ["fork", "scary", "bridge", "gate", "first"]
 const EYE_FOV := 75.0
 const WIDE_FOV := 95.0
 
@@ -32,6 +33,7 @@ func _place(name: String, out: String) -> void:
 	var built: _Place.Built = null
 	var seen_from := 0
 	var carrier := Vector2.INF
+	var by_day := false
 	for entry: Variant in TypedRead.arr(data, "pictures"):
 		var picture := TypedRead.dict_of(entry)
 		var stand := TypedRead.arr(picture, "stand")
@@ -40,15 +42,17 @@ func _place(name: String, out: String) -> void:
 			await console.run("#goto %d" % TypedRead.int_of(data, "room"))
 			seen_from = TypedRead.int_of(picture, "from")
 			carrier = holds
-			built = _Gate.build(data, seen_from, carrier) if name == "gate" else _Place.build(data)
+			by_day = TypedRead.flag(picture, "day")
+			built = _built(name, data, seen_from, carrier, by_day)
 			built.root.position = app.actor.global_position - built.origin()
 			root.add_child(built.root)
 			app.window.visible = false
 			print("%s: %d triangles" % [name, built.triangles()])
-		elif name == "gate" and (TypedRead.int_of(picture, "from") != seen_from or holds != carrier):
+		elif name in ["gate", "first"] and (TypedRead.int_of(picture, "from") != seen_from or holds != carrier or TypedRead.flag(picture, "day") != by_day):
 			carrier = holds
+			by_day = TypedRead.flag(picture, "day")
 			seen_from = TypedRead.int_of(picture, "from")
-			var next := _Gate.build(data, seen_from, carrier)
+			var next := _built(name, data, seen_from, carrier, by_day)
 			next.root.position = built.root.position
 			built.root.free()
 			built = next
@@ -57,6 +61,15 @@ func _place(name: String, out: String) -> void:
 	if built != null:
 		built.root.queue_free()
 		app.window.visible = true
+
+
+func _built(name: String, data: Dictionary, seen_from: int, carrier: Vector2, by_day: bool) -> _Place.Built:
+	match name:
+		"gate":
+			return _Gate.build(data, seen_from, carrier)
+		"first":
+			return _First.build(data, carrier, by_day)
+	return _Place.build(data)
 
 
 func _shot(built: _Place.Built, picture: Dictionary, path: String) -> void:
@@ -90,6 +103,8 @@ func _shot(built: _Place.Built, picture: Dictionary, path: String) -> void:
 	var lintel := built.root.get_node_or_null(^"lintel") as MeshInstance3D
 	if lintel != null:
 		lintel.visible = kind != "game" or _Gate.lintel_shown(built.data, app.rig.camera.global_position - shift, stand - shift)
+	if TypedRead.text(built.data, "name") == "first":
+		_First.show_sides(built, app.rig.camera.global_position - shift, kind != "game")
 	var cut: _Place.Built = null
 	if picture.has("stop"):
 		cut = _Place.cutaway(built, _Place.stop_road(built.data, TypedRead.int_of(picture, "stop")), stand - shift, app.rig.camera.global_position - shift)

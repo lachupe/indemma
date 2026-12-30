@@ -829,29 +829,10 @@ class Work extends RefCounted:
 		return found
 
 	func age() -> Dictionary[String, Variant]:
-		var held := TypedRead.dict(data, "age")
-		var found: Dictionary[String, Variant] = {}
-		for name: String in ["worn", "base", "heap", "drift", "patchy", "stain", "nose_dust"]:
-			found[name] = TypedRead.num(held, name)
-		for name: String in ["dust_colour", "film"]:
-			var three := TypedRead.arr(held, name)
-			found[name] = Vector3(TypedRead.num_of(three[0]), TypedRead.num_of(three[1]), TypedRead.num_of(three[2]))
-		found["wander"] = reach_of(TypedRead.arr(held, "wander"))
-		var lanes := PackedVector4Array()
-		var halves := PackedFloat32Array()
-		for entry: Variant in TypedRead.arr(held, "lanes"):
-			var lane := TypedRead.arr_of(entry)
-			lanes.append(Vector4(TypedRead.num_of(lane[0]), -TypedRead.num_of(lane[1]), TypedRead.num_of(lane[2]), -TypedRead.num_of(lane[3])))
-			halves.append(TypedRead.num_of(lane[4]))
-		found["lanes"] = lanes
-		found["lane_half"] = halves
-		found["lane_count"] = lanes.size()
-		var stands := feet()
-		found["feet"] = stands
-		found["foot_count"] = stands.size()
-		found["room"] = Vector4(TypedRead.num(bounds, "west"), TypedRead.num(bounds, "east"), TypedRead.num(bounds, "half"), 0.0)
 		var foot := TypedRead.num(stair, "foot")
-		found["flight"] = Vector4(foot, foot + flight_long() + TypedRead.num(stair, "landing"), TypedRead.num(stair, "tread"), flight_long())
+		var found := _Stones.spread(TypedRead.dict(data, "age"),
+			Vector4(TypedRead.num(bounds, "west"), TypedRead.num(bounds, "east"), TypedRead.num(bounds, "half"), 0.0), feet(),
+			Vector4(foot, foot + flight_long() + TypedRead.num(stair, "landing"), TypedRead.num(stair, "tread"), flight_long()))
 		found["edge"] = Vector2(TypedRead.num(stair, "nose"), TypedRead.num(stair, "edge"))
 		return found
 
@@ -870,13 +851,7 @@ class Work extends RefCounted:
 			_looks = _Corner.looks(stones, {"body": "granite", "dark": "gabbro", "pale": "marble"}, carved)
 			_looks["plaza"] = stones["plaza"]
 			_looks["joint"] = stones["marble"]
-			var polish := TypedRead.dict(data, "polish")
-			for role: String in polish:
-				var asked := TypedRead.dict(polish, role)
-				var softer := _looks[role].duplicate() as StandardMaterial3D
-				softer.roughness = TypedRead.num(asked, "rough")
-				softer.metallic_specular = TypedRead.num(asked, "shine")
-				_looks[role] = softer
+			_Stones.polish(_looks, TypedRead.dict(data, "polish"))
 			var spread := age()
 			_looks["pale"] = _Stones.aged(_looks["pale"] as StandardMaterial3D, spread, false)
 			spread["edge"] = Vector2.ZERO
