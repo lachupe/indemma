@@ -79,3 +79,7 @@ State 2026-12-26: the window half is not built and is not to be built yet. The n
 ## Note 2026-12-26
 
 26 Dec: this ticket's finished part is merged in fix/bugfixing-laptop-1226d @ 14946d5e74810aee0706fcd5e777e9e8ba2e6358, handed to Bake maintenance for the next bake. The ticket stays open for the rest. Its first working branches were deleted after the merge.
+
+## Decision 2026-12-30 (the user)
+
+30 Dec, the user's decision. Asked: 1 (recommended) slide the houses until the door and the entrance meet, in a later bake; seven without space and three placed by hand stay put; 2 leave them. The user, 2026-12-30: 'b I don't quite get it, why slide hauses and not doors? But if that works, ok'. So 1, if it works. Before building: count again on the bake of 30 Dec (the numbers are of 26 Dec), agree with House kit, pictures of a few streets before and after.
