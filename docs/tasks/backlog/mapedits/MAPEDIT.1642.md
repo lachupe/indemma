@@ -73,3 +73,7 @@ Second review at 9455173eb6: FIX FIRST. Open: the ground under the second floor 
 ## Note 2026-12-30
 
 Handed over for the next bake: d66f40ff92, gate passed, review LAND. Pictures after the bake: the stair 5587 to 5630 and its head, the door 5581 south from the court and from 5588 (unfound, found), the courts' south and west edges, 5633, 5637, 5635, 5631, 5704, the whole tower from south and east.
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "Land everything, orga decides when it goes in, i will take a look later". The coordinator sets the time; the ticket stays open for the user's look.
