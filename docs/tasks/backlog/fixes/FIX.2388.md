@@ -13,36 +13,14 @@ topic_plan: "docs/plan/house-kit-track.md"
 # FIX.2388 — Lórien, keep mallorn foliage clear of the Great Library and adjoining hall
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+The user asked “Have the workers go through Lorien and the other elven places and use this kit wherever it fits the room descriptions. Keep ost-in-edhil out tho.”
+The review of the installed Great Library found golden foliage intersecting furniture. The city tree crosses both rooms independently of the living walls in FIX.2328. Read both descriptions, adjacent rooms, sources and approach before changing the local tree dressing.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+| Room | Before | Required result |
+|---|---|---|
+| 22020 Great Library | Crown and sprays cut shelves and table | Furniture, screens and east approach stay clear. Keep the corner trunk and the view into the canopy. |
+| 22021 adjoining hall | Foliage enters occupied volume | Preserve the surrounding crown and clear the usable hall and exits. |
 
-## Acceptance
+## Acceptance and validation
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
-
-## Validation
-
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Use the measured transformed triangles and furniture bounds as a failing control. Check other storeys and a separate unaffected tree. Keep the common mallorn model, living walls, rooms, doors and travel unchanged. Avoid global canopy shifts. Check tests/test_lorien_flet_dressing.py and mallorn_city_smoke after review. Compare both eye views against the same published base and inspect exterior canopy continuity. Record source owner, rollback, patch, measurements and remaining risks.
