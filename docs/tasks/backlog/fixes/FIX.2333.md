@@ -82,3 +82,7 @@ Independent review of 25fcbbefb4: the ring fix (14411) and the overlap census ma
 ## Note 2026-12-30
 
 Part 1 handed over: fix/2333-ring-census-1230 @ aa21a56f74, landing gate passed, needs a bake. The ticket stays open for the rule on wall end pieces.
+
+## Note 2026-12-30
+
+The user decided, 2026-12-30, on "may the loose grey walls by 2463 become a fence?": "yes". A street room's stone-closed way with no house behind takes the area's stated town edge, a fence here; it changes 2463 south, 2423 west, 3176 east and 17242 north.
