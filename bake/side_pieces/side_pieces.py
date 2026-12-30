@@ -1505,6 +1505,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
         if key in first and first[key]["stones"] and not pieces.get(key) and key not in whole:
             why.setdefault(key, "gate tower")
     sb.lay_lips(sys.modules[__name__], lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(sys.modules[__name__], steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); counts["crest_corners"] += sk.meet_runs(sides, geos, pieces); sk.lay_posts(sys.modules[__name__], sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(sys.modules[__name__], world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)
+    rise.corners(sys.modules[__name__], [k for k in pieces if k in geos and k in by_key and sb.great_hedge(sys.modules[__name__], world, by_key[k], (sides.get(k) or {}).get("blocker"), (sides.get(k) or {}).get("by"))], geos, pieces, c.support, course_heights.hedge_width(sb.GREAT_HEDGE_H))
     strewn.lay(sys.modules[__name__], world, edges, c.support, [*c.ways.values(), *bridges, *beside], pieces, geos, counts)
     standing = rim.Standing(NONBLOCK_ROLES, pieces) if opened else None
     for key in opened:

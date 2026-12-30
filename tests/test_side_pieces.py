@@ -512,19 +512,44 @@ class Opened(unittest.TestCase):
 
 
 class GreatHedge(unittest.TestCase):
-    def test_a_great_hedge_stands_over_the_higher_side_where_the_land_under_its_line_falls(self):
+    def laid(self, inset=0.0):
         rooms = {"s%d" % x: dict(room(x, 0, "FIELD", "The great hedge blocks the way to the north."), floor=10.0) for x in range(3)}
         rooms.update({"n%d" % x: dict(room(x, 1, "ROAD", "The great hedge screens the south."), floor=5.0) for x in range(3)})
         edges = [closed("s%d" % x, "north", "n%d" % x, "south") for x in range(3)]
-        ground = land(lambda X, Y: np.where(Y < CELL / 2 - np.clip((X - CELL / 2) / 4.0, 0.0, 3.0), 10.0, 5.0))
+        ground = land(lambda X, Y: np.where(CELL / 2 - np.clip((X - CELL / 2) / 4.0, 0.0, 3.0) > Y, 10.0, 5.0))
         world = pw.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
-        result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, ground, (), ())
-        for edge in edges:
-            tops = [p.z + p.h for p in result["pieces"][edge["key"]] if p.mesh == sp.SPEC["hedgerow"][0] and p.lift <= 0]
-            self.assertTrue(tops, edge["key"])
-            self.assertGreaterEqual(min(tops), 10.0 + 2.4, edge["key"])
+        candidates = sp.candidates
+
+        def set_back(c, key, given=()):
+            out = candidates(c, key, given)
+            if key == edges[0]["key"]:
+                g = out["g"]
+                for p in out["stones"]:
+                    top, p.y = p.z + p.h, p.y - inset
+                    p.u, p.v = (float(t) for t in g.uv(p.x, p.y))
+                    p.z = float(np.min(ground.at(p.x + p.r * piece_footing.RING_X, p.y + p.r * piece_footing.RING_Y)))
+                    p.h = top - p.z
+            return out
+
+        with mock.patch.object(sp, "candidates", set_back):
+            result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, ground, (), ())
+        return [[p for p in result["pieces"][edge["key"]] if p.mesh == sp.SPEC["hedgerow"][0] and p.lift <= 0] for edge in edges]
+
+    def test_a_great_hedge_stands_over_the_higher_side_where_the_land_under_its_line_falls(self):
+        for hedge in self.laid():
+            self.assertTrue(hedge)
+            self.assertGreaterEqual(min(p.z + p.h for p in hedge), 10.0 + 2.4)
+
+    def test_no_piece_of_a_great_hedge_is_a_thin_strip(self):
+        worst = max(p.h / (2.0 * p.wr) for hedge in self.laid() for p in hedge)
+        self.assertLessEqual(worst, 2.3)
+
+    def test_two_lengths_of_a_great_hedge_at_different_depths_meet(self):
+        run = sorted((p for hedge in self.laid(inset=3.0) for p in hedge if abs(p.x - CELL / 2) <= 1.6), key=lambda p: (p.x, p.y))
+        slots = [float(np.hypot(b.x - a.x, b.y - a.y)) - a.wr - b.wr for a, b in zip(run, run[1:], strict=False)]
+        self.assertLessEqual(max(slots), 0.0)
 
 
 class Footing(unittest.TestCase):

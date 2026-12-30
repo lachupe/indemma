@@ -954,7 +954,7 @@
    "origin": "hand",
    "evidence": "FEAT.660, Hidden Orkish Outpost 114113: thick sharp logs tied with vines form the southern palisade. Keep the latched wooden gate and stand the scorched logs beside it.",
    "model": "orc_palisade_run"
-},
+  },
   "orc-camp-approach-wood": {
    "kind": "growth",
    "sides": [
@@ -996,6 +996,14 @@
    ],
    "origin": "hand",
    "evidence": "MAPEDIT.1598 (the user, 2026-12-29): \"nothing blocks west now\". Low dry stone along the ancient causeway above the quay, clear of the north gate and east road. Undo: drop this line."
+  },
+  "fix679-hedge-104198-north": {
+   "kind": "hedge",
+   "sides": [
+    "104198 north"
+   ],
+   "origin": "hand",
+   "evidence": "104198: \"this trail runs along the southern side of the great hedge\"; 3416: \"to the south runs the great hedge\". The composer drew reeds here, from the lake north of 3416. Hand line added by the MAPEDIT.679 editor on the review's finding, 2026-12-30, not the user's words. Undo: drop this line."
   }
  }
 }

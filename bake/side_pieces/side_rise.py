@@ -11,6 +11,10 @@ On open land (every room of the side OPEN_LAND, no drop, not a roof over a room)
   NAMED_MOST    a named one, and one beside an exit's way, rises to that at the most
   DIP_MOST      a foot that lies deeper under the floor is not raised by more; the rest is the land's (or a drop's)
 
+A great hedge (side_bodies.great_hedge()) is the exception on open land: it tops out great_hedge (data/course_heights.json) over the higher of its
+foot and the floor (towering()), a piece broadening with its height, away from the higher land, so that none is slenderer than SLENDER; where two
+such sides follow one another with their lines at different depths, hedge is laid across the step (corners()).
+
 On every land a fence (FENCES), named or not, stands at the one height data/course_heights.json holds, over its own foot (MAPEDIT.901)."""
 import math
 import random
@@ -19,7 +23,7 @@ import numpy as np
 
 from bake.shared import course_heights
 from bake.side_pieces import battlements as bl
-from bake.side_pieces import gap_rule, way_clear
+from bake.side_pieces import gap_rule, piece_footing, way_clear
 
 FALL = 1.5
 OPEN_LAND = ("FIELD", "ROAD", "BRUSH")
@@ -32,6 +36,7 @@ LOW_WALLS = ("drystone_wall",)
 FENCES = ("fence", "field_fence")
 NAMED_BY = ("words", "place", "hand")
 SWAY = 0.25
+SLENDER = 2.2
 SCREEN = "bramble"
 SCREEN_OFF = 0.45
 SCREEN_DEEP = 0.8
@@ -170,12 +175,69 @@ def raised(sp, g, ps, ground, floor=None, k=1.0):
     return ps
 
 
+def under(ground, p):
+    return float(np.min(ground.at(p.x + p.r * piece_footing.RING_X, p.y + p.r * piece_footing.RING_Y)))
+
+
+def broaden(p, wr):
+    k = wr / p.wr
+    p.wr, p.ar, p.r = wr, p.ar * k, p.r * k
+
+
+def downhill(g, ground):
+    us = np.arange(0.25, g.L, 0.5)
+    low, high = (float(np.mean(ground.at(*g.xy(us, np.full(len(us), v))))) for v in (-2.0, 2.0))
+    return 1.0 if high <= low else -1.0
+
+
 def towering(sp, g, ps, ground, floor, height):
     up = [p for p in ps if p.lift <= 0 and p.mesh == sp.SPEC["hedgerow"][0]]
     if not up or floor is None:
         return ps
+    away = downhill(g, ground)
     feet = np.asarray(ground.at(np.array([p.x for p in up]), np.array([p.y for p in up])), float)
     for p, foot in zip(up, feet, strict=True):
         top = max(floor, float(foot)) + height + random.Random("%s:%.2f:%.2f" % (g.key, p.u, p.v)).uniform(-SWAY, SWAY)
-        p.h = max(p.h, top - p.z)
+        top = max(top, p.z + p.h)
+        for _ in range(8):
+            wr = (top - p.z) / (2.0 * SLENDER)
+            if wr <= p.wr:
+                break
+            p.v += away * (wr - p.wr)
+            broaden(p, wr)
+            p.x, p.y = g.xy(p.u, p.v)
+            p.z = min(p.z, under(ground, p))
+        p.h = top - p.z
     return ps
+
+
+def corners(sp, keys, geos, pieces, ground, width):
+    ends, step = [], width / 1.5
+    for key in sorted(keys):
+        g = geos[key]
+        axis = 0 if abs(g.dx) > abs(g.dy) else 1
+        up = sorted((p for p in pieces[key] if p.lift <= 0 and p.mesh == sp.SPEC["hedgerow"][0]), key=lambda p: (p.x, p.y)[axis])
+        if up:
+            lo, hi = sorted((g.xy(0.0, 0.0)[axis], g.xy(g.L, 0.0)[axis]))
+            ends.append((axis, round(float(lo), 1), round(float(hi), 1), float(g.xy(0.0, 0.0)[1 - axis]), key, up[0], up[-1]))
+    for axis, _, hi, depth, key, _, a in ends:
+        for other, lo, _, beside, _, b, _ in ends:
+            far = math.hypot(b.x - a.x, b.y - a.y)
+            if other != axis or lo != hi or abs(beside - depth) >= sp.CELL / 2.0 or far <= 1.5 * step:
+                continue
+            g, n = geos[key], int(math.ceil(far / step)) - 1
+            rng, across = random.Random("corner:%s" % key), []
+            for i in range(1, n + 1):
+                t = i / (n + 1.0)
+                u, v = g.uv(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
+                p = sp.make(g, rng, "hedgerow", "core", float(u), width, float(v))
+                top = (1.0 - t) * (a.z + a.h) + t * (b.z + b.h)
+                p.z = under(ground, p)
+                wr = (top - p.z) / (2.0 * SLENDER)
+                if wr > p.wr:
+                    broaden(p, wr)
+                    p.z = under(ground, p)
+                p.h = top - p.z
+                across.append(p)
+            pieces[key] = list(pieces[key]) + across
+    return pieces

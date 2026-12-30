@@ -16687,7 +16687,7 @@
   },
   {
    "id": "side.open_land_height",
-   "sees": "how high a side's course may stand on open land (every room of it field, road or brush, no drop): no piece over a set height above its own foot but trees, a forest's edge and rock faces; a drystone wall nobody named stays low with bramble closing the side behind it, a named one or one beside an exit stands a little higher; a fence keeps its own height (course.height) on every land; a foot far under the floor is raised by a set depth at most",
+   "sees": "how high a side's course may stand on open land (every room of it field, road or brush, no drop): no piece over a set height above its own foot but trees, a forest's edge and rock faces; a drystone wall nobody named stays low with bramble closing the side behind it, a named one or one beside an exit stands a little higher; a fence keeps its own height (course.height) on every land; a foot far under the floor is raised by a set depth at most; the exception is a great hedge (a shut hedge side whose room words name the great hedge), which tops out great_hedge (data/course_heights.json) over the higher of its foot and the floor, broadens with its height away from the higher land so no piece is slenderer than a set ratio, and is closed across the step where two lengths stand at different depths",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_rise.py:OPEN_MOST",
    "record": "data/world/side_pieces.bin (the pieces' height and cap)",
