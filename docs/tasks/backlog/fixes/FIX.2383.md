@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+30 Dec, correction: the six hidden boulders are NOT set back on purpose. The side their rubble faces is read from the standing room but used in the hinge's frame, so they stand mirrored through the wall. They are cured with this ticket. The other 13 ways are cured on fix/2383-hung-cloths-1230 @ d59d80d8fa (census 19 wrong before, 6 after).
