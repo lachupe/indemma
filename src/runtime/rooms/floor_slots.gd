@@ -14,7 +14,8 @@ const UNDERWATER: int = 7
 const BED_CLEAR_KIND: int = 8
 const BED_STREAM_KIND: int = 10
 const PAVING: int = 3
-const STREET_FLOOR_KINDS: Array[int] = [0, 4, 5, 6, 9]
+const STREET_FLOOR_KINDS: Array[int] = [0, 1, 3, 4, 5, 6, 9]
+const BOARDED_FLOOR_KINDS: Array[int] = [1, 3]
 const DWARVEN_TILES: int = 2
 const DWARVEN_GRAND: int = 3
 const CULTURE_PICTURE: int = 1
@@ -166,6 +167,8 @@ static func slots_of(inputs: Dictionary, picture: FloorPicture) -> Array[Diction
 		var colour: Color = picture.colours[index] if index < picture.colours.size() else ground
 		if index < 2 or grounds:
 			made.append(slot(worn_row(kind_material(told_kind, culture), weathered, data_table), colour, Vector3.ZERO, 0.0, data_table))
+		elif told_kind > 2 and street and culture == 0 and kind in BOARDED_FLOOR_KINDS:
+			made.append(first)
 		else:
 			made.append(slot(road_material(told_kind, terrain, kind, culture), colour, road_weights(told_kind, own, street),
 				1.0 if stone or told_kind > 2 else 0.0, data_table))
