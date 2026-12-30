@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const SmallWorld = preload("res://tests/small_world.gd")
+const ContainerView = preload("res://src/runtime/features/container_view.gd")
 
 const ORC: int = 41
 const HIGH: String = "high view"
@@ -168,25 +169,39 @@ func clear_up() -> void:
 	link.sent.clear()
 
 func compare() -> void:
-	var kinds: Dictionary = {"person": "mob", "corpse": "item", "object on the ground": "item", "door": "door", "plant": "item"}
 	var high: Dictionary = {}
 	for how: String in [HIGH, THIRD, FIRST]:
 		await look_from(how)
 		check(app.camera_controller.look.looking == (how != HIGH), "the pointer is taken in %s as it should be" % how)
-		for thing: String in kinds:
-			for button: MouseButton in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
-				await clear_up()
-				var at: Vector2 = await aim(thing, how)
-				var pointed: Dictionary = {}
-				var kind: String = app.commands.object_at(at, app.camera_controller.look.looking, pointed)
-				var what: String = "%s click on %s, %s" % ["left" if button == MOUSE_BUTTON_LEFT else "right", thing, how]
-				check(kind == kinds[thing], "%s: it is under the pointer: '%s' %s" % [what, kind, pointed])
-				await press_at(at, button)
-				var got: Dictionary = happened()
-				if how == HIGH:
-					high[what.trim_suffix(how)] = got
-					check(not got["sent"].is_empty() or not got["opened"].is_empty() or got["door"] != "", "%s does something: %s" % [what, got])
-				else:
-					check(got == high[what.trim_suffix(how)], "%s does what it does from the high view: %s, there %s" % [what, got,
-						high[what.trim_suffix(how)]])
+		await click_each(how, high, false)
+	await look_from(THIRD)
+	await click_each(THIRD, high, true)
 	await clear_up()
+
+func click_each(how: String, high: Dictionary, behind_body: bool) -> void:
+	var kinds: Dictionary = {"person": "mob", "corpse": "item", "object on the ground": "item", "door": "door", "plant": "item"}
+	for thing: String in kinds:
+		for button: MouseButton in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+			await clear_up()
+			var at: Vector2 = await aim(thing, how)
+			var stood: Vector3 = app.actor.global_position
+			var click: String = "%s click on %s, " % ["left" if button == MOUSE_BUTTON_LEFT else "right", thing]
+			var what: String = click + ("third person with the own body under the mark" if behind_body else how)
+			if behind_body:
+				var camera: Camera3D = root.get_camera_3d()
+				app.actor.global_position = camera.global_position.lerp(place(thing), 0.7) - Vector3(0.0, 1.0, 0.0)
+				await settle(2)
+				check(app.commands.own_figure_at(at, camera), "%s: the body is there" % what)
+			var pointed: Dictionary = {}
+			var kind: String = app.commands.object_at(at, app.camera_controller.look.looking, pointed)
+			check(kind == kinds[thing], "%s: it is under the pointer: '%s' %s" % [what, kind, pointed])
+			await press_at(at, button)
+			var got: Dictionary = happened()
+			if behind_body:
+				check(app.commands.own_figure_at(at, root.get_camera_3d()), "%s: the body stayed there" % what)
+				app.actor.global_position = stood
+			if how == HIGH:
+				high[click] = got
+				check(not got["sent"].is_empty() or not got["opened"].is_empty() or got["door"] != "", "%s does something: %s" % [what, got])
+			else:
+				check(got == high[click], "%s does what it does from the high view: %s, there %s" % [what, got, high[click]])
