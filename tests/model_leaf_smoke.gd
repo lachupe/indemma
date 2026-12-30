@@ -33,13 +33,13 @@ func way_row(outside: String, inside: String) -> Dictionary:
 func house() -> MapCatalogue:
 	var map := MapCatalogue.new()
 	var cells := {"out": [0, 1], "yard": [1, 1], "back": [0, 0], "front": [1, 0]}
-	var looks: Dictionary = {}
 	for id: String in cells:
 		var cell: Array = cells[id]
 		map.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [cell[0], cell[1], 0],
 			"fields": {}, "exits": {}})
-		looks[id] = {"house_stands": id == "front"}
-	BakedFixture.room_rows(map, looks)
+	BakedFixture.room_rows(map, {"out": {}, "yard": {}, "back": {}, "front": {}})
+	map.layout.buildings = {"keys": {"back": "hut", "front": "hut"},
+		"clusters": {"hut": {"roof": {"house": {"rooms": ["back", "front"], "house_stands": ["front"]}}}}}
 	map.layout.frames.spaces[HUT] = {"members": ["back", "front"]}
 	for id: String in ["back", "front"]:
 		map.layout.frames.frame_of[id] = HUT

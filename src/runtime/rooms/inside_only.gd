@@ -126,9 +126,11 @@ static func stands_elsewhere(catalogue: MapCatalogue, row: Dictionary) -> bool:
 		var wall := TypedRead.text(TypedRead.dict_of(side), "wall")
 		if not wall.begins_with("model:"):
 			continue
-		var house := SpaceRead.members_of(catalogue.layout, StringName(wall.trim_prefix("model:")))
-		var stood := house.filter(func(room: String) -> bool: return BakedRooms.flag(catalogue, room, "house_stands"))
-		return not stood.is_empty() and not beside.any(func(room: String) -> bool: return room in stood)
+		var members := SpaceRead.members_of(catalogue.layout, StringName(wall.trim_prefix("model:")))
+		if members.is_empty():
+			continue
+		var house := TypedRead.dict(TypedRead.dict(BuildingIndex.cluster_of(catalogue, str(members[0])), "roof"), "house")
+		return not beside.any(func(room: String) -> bool: return MapRoof.stood_on(house, room))
 	return false
 
 static func tag(node: Node3D, rooms: PackedStringArray) -> void:
