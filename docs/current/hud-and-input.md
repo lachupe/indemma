@@ -117,7 +117,12 @@ door command, typed or pressed (`ActionModel.note_door_dealt_with`, `tests/door_
 While the character is thirsty and a drink container is known to be carried or worn, "Drink · WORD" stands on the bar and a
 click sends `drink inventory.WORD`, or `drink equipment.WORD` for a worn one; hunger does the same with "Eat · WORD" for carried food (`NeedOffers`, `need_offers.gd`,
 MAPEDIT.1792). Both take only a free place below every `#quick` button, send nothing by themselves and leave when the need
-ends or nothing carried answers it.
+ends or nothing carried answers it. In a room whose contents hold a water source (a fixture whose kind has `fill`),
+"Fill · WORD" offers the first drink container known to be carried or worn and sends what the thing card's Fill sends,
+`pour SOURCE WORD` (`pour SOURCE equipment.WORD` for a worn one; `FixtureVerbs`, MAPEDIT.1806). How full a container is,
+is not recorded: once a `pour` into a container was sent here, from any place (`NeedOffers.line_sent()`), it is not offered again
+until the character has left the room, and the next carried one is. It follows the room's contents and the carried lists as
+they change.
 
 The same bar holds the saved place buttons (FEAT.370). `#quick -room [ID]|-mob WORD|-item WORD [-pri N] LABEL=COMMAND` is a
 rule of core.txt (`-char`: the character's file) that stands only while the body is in that room, a mob that answers to WORD
@@ -748,7 +753,9 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   flow when Settings › Interface › Room description is ticked; who is here and what lies here (`RoomList`, a row
   each, the name in its side's colour: warm for hostile, gold for a keeper, green for the player's own); exits as
   MUME writes them, doors in brackets while shut; the secret doors' names on their own line only; a keeper's
-  verbs. Ids, place coordinates and raw exit flags appear only in the Details window, and only with the developer
+  verbs. The mark of an instance, a miniature or a legend's home says on hover which place it is by the layout's name,
+  its rooms and storeys and how many of them the character has been in; with Discovery on only what was found
+  (`DrawnPlace.about()`, MAPEDIT.1807). Ids, place coordinates and raw exit flags appear only in the Details window, and only with the developer
   switch on. A click on a row selects the figure as a click in the scene does (`InputController.select_figure()`); the row marked is the selection.
 - **Modern room view** (the card's gear, off by default; `RoomRows`): the same card with MUME's lines read as syntax, in
   MUME's order (classic puts whoever fights you first). The name is bold in its side's colour; "is here", "is standing here"

@@ -425,7 +425,7 @@ func setup_link() -> void:
 		hud.bind_pk(readers.pk_switch)
 		tutorial_offers.bind_pk(readers.pk_switch, hud)
 	if readers != null:
-		hud.bind_items(char_items())
+		hud.bind_items(char_items(), readers.room_contents, readers.room_objects.fixed)
 	PackageRouter.of(ports.session.link_now()).on(Protocol.MMAPPER_COMM_GROUP, on_group_tell)
 	setup_actions(gate)
 	ports.ui.add_node(combat_camera)
@@ -1213,7 +1213,10 @@ func install_sink() -> void:
 				readers.skill_intel.note_command(text, from_dialog, query),
 		func(text: String) -> void:
 			note_group_tell_sent(text)
-			note_tell_sent(text)]
+			note_tell_sent(text),
+		func(text: String) -> void:
+			if ui.hud != null:
+				ui.hud.needs.line_sent(text)]
 	sink.on_unechoed = func(said: String) -> void: capture.capture.login_noted.emit(said)
 
 func note_tell_sent(text: String) -> void:
@@ -1329,6 +1332,8 @@ func on_input_echo(_package: String, payload: Variant) -> void:
 		collector.capture.external_command(text)
 	if actions != null:
 		actions.external_command(text)
+	if hud != null and not text.is_empty():
+		hud.needs.line_sent(text)
 
 func on_session_state(payload: Dictionary) -> void:
 	var state: SessionState = SessionState.of(payload)
