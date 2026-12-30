@@ -140,6 +140,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0499 — Exits decide passage; the words decide what a closed side between lands looks like](0499-exits-decide-passage-the-words-decide-what-a-closed-side-between-lands.md) · accepted · sides, land, hills, canyons, mountains, exits, readings
 - [0506 — How a way up or down is drawn: its kind, support and opening](0506-how-a-way-up-or-down-is-drawn-its-kind-support-and-opening.md) · accepted · ways, bridges, ladders, caves, layout, bake
 - [0558 — A cave opening is a rock hole of its own height, held by the people's posts and beam](0558-a-cave-opening-is-a-rock-hole-of-its-own-height-held-by-the-people-s-p.md) · accepted · caves, doors, ways
+- [0610 — A cave's rock is cut by the floors that stand over it: closed roofs, open water under a bridge](0610-a-cave-s-rock-is-cut-by-the-floors-that-stand-over-it-closed-roofs-ope.md) · accepted · caves, bridges, water, bake
 - [0103 — A special place stands where the height readings put it; its bed never drops to the foot of its ways](0103-gem-stands-where-height-readings-put-it.md) · accepted · special-places, heights, readings
 - [0108 — The room under a bridge is drawn under its deck, at the river's level, with the water running through](0108-room-under-a-bridge-drawn-under-its-deck.md) · accepted · water, layout, rooms
 - [0168 — A crest's or canyon's member keeps the floor the ridge leaves it](0168-a-crest-or-canyon-member-keeps-the-floor-the-ridge-leaves-it.md) · accepted · land, canyons, bake, heights
@@ -353,14 +354,14 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538, 0563, 0585, 0589, 0590
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489, 0540
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568, 0596
+- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568, 0596, 0610
 - **blue-mountains**: 0087, 0479, 0490
-- **bridges**: 0332, 0506, 0557
+- **bridges**: 0332, 0506, 0557, 0610
 - **bugs**: 0019
 - **caches**: 0289, 0291
 - **camera**: 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381, 0594, 0602
 - **canyons**: 0168, 0451, 0499
-- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585, 0589, 0590
+- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559, 0583, 0585, 0589, 0590, 0610
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
@@ -504,6 +505,6 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verifier**: 0513
 - **verify**: 0216, 0220, 0222, 0332, 0511, 0521
 - **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531, 0591, 0597
-- **water**: 0033, 0050, 0108, 0171, 0414, 0494, 0542, 0591
+- **water**: 0033, 0050, 0108, 0171, 0414, 0494, 0542, 0591, 0610
 - **ways**: 0330, 0497, 0504, 0506, 0523, 0551, 0558, 0570, 0586
 - **windows**: 0433, 0491, 0593, 0595, 0608

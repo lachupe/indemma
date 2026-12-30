@@ -121,6 +121,8 @@ Check the ticket and later decisions before reopening an old item.
 - Elven roofs of the house kit are steep with a slight curve that eases towards the eave; gables and spires stay (0530, revising 0174
   in part).
 - Settlement studies connect geography, buildings and travel, and show the result across views (0449).
+- A cave's rock is cut by the floors over it by height, not storey: closed roofs under built rooms, open water under a
+  bridge, a level bank beside the water whatever its storey (0610).
 - Each Moria room is a dwarven hall or a cavern by its whole description and terrain (0456, revising 0150 and 0490 in part).
 - In Moria a window or shaft to the outside gives daylight by day, also in a room the game marks dark (0585, revising 0563 in part).
 - Hobbit-hole architecture belongs to the Shire (0482) or a room whose own name says it is a hobbit's home (0482); elsewhere
