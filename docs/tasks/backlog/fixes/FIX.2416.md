@@ -12,8 +12,8 @@ verification: {}
 # FIX.2416 — Cerin Amroth room 21851 draws no tree of its own with kit trees on (props_smoke red)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: "And assign all map test failures to fixers" (the user, 2026-12-30).
+Outcome: room 21851 draws its tree and props_smoke passes, or the reason it must not is recorded.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
