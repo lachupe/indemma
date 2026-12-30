@@ -359,8 +359,8 @@ func run() -> void:
 	line("shield", "refresh")
 	strip.refresh()
 	check(not shield_mark.overrun and is_equal_approx(shield_mark.left, 1.0), "MUME's renew line wins and starts it again")
-	check(strip.about_words("shield").ends_with("\nOn for 0 s\nAbout 26 min left (~ community-observed)"),
-		"the tooltip counts from the refresh, as the ring does: %s" % strip.about_words("shield"))
+	check(strip.about_words("shield").ends_with("\nOn for 28 min\nAbout 26 min left (~ community-observed)"),
+		"the tooltip says how long it is on in all, and what is left from the refresh, as the ring does: %s" % strip.about_words("shield"))
 	vitals.character = "Tester"
 	strip.profile = {"durations": {ProfileStore.tidy_name("Tester"): {"shield": [1000, 1200]}}}
 	pass_time(550.0)
@@ -368,7 +368,7 @@ func run() -> void:
 		"this character's own lengths (1000 and 1200 s) win over the cited one: a solid ring, half gone: %s" % strip.countdown_words("shield"))
 	hero_icons.refresh()
 	check(ring.timer.measured and absf(ring.timer.left - 0.5) < 0.01, "avatar uses the same measured duration")
-	check(strip.about_words("shield").ends_with("\nOn for 9 min\nAbout 9 min left (measured)"),
+	check(strip.about_words("shield").ends_with("\nOn for 37 min\nAbout 9 min left (measured)"),
 		"the tooltip says the measured time left, not the table's: %s" % strip.about_words("shield"))
 	hero_icons.free()
 	strip.profile = {}

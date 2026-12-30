@@ -109,7 +109,6 @@ func list() -> Array[Dictionary]:
 func has(name: String) -> bool:
 	return _find(name) >= 0
 
-## When a line last told of the entry -- its renewal, else its taking hold -- or -1 when none did.
 static func began_at(entry: Dictionary) -> float:
 	return TypedRead.num(entry, "since", last_told(entry))
 
