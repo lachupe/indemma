@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — Less stutter when a cave's carved stone wall pieces first come into view.
+
+## 2026-12-30 — Spells and other effects on you now also stand at the lower right with a running timer against their usual time.
+
 ## 2026-12-30 — The sloping hall of Dum Khazdul has whole stone walls, columns that stand on its floor and a ceiling level with the halls beside it.
 
 ## 2026-12-30 — A door no longer stands alone in the grass by a house.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — Redesigned the data-sharing consent dialog and guide page into a compact two-column Selections | Explanation layout (no text wall), with Send, Tickets, and Avatar & Profile ticked on by default and auto-examine off by default.
 
 ## 2026-12-29 — The travelled strips of Fornost roads stay distinct where the buildings recede.
-
-## 2026-12-29 — Fornost’s south gate now has a six-metre stone passage, a supported west tower and aligned overhead grilles.
-
-## 2026-12-29 — The lane arches keep the same stonework and generated geometry.
