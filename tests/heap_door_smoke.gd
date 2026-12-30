@@ -12,9 +12,22 @@ const STONE_LEAST: float = 0.6
 const SHUT_SHOWS: int = 5
 const ROLLS_LEAST: float = 0.5
 const LEVEL: float = 0.05
+const ROCK_SLACK: float = 0.25
+const WAY_LANE: float = 0.7
+const ROUND: int = 8
+const BACKS: int = 13
+const BACK_STEP: float = 0.25
+const SAME_PLACE: float = 0.3
+const STANDS_LOW: float = 1.5
 
 var map: MapCatalogue
 var overlay: MapOverlay
+var rests: Dictionary = {}
+var clear_at: Dictionary = {}
+var rounds: Array[String] = []
+var rock_round: Array[String] = []
+var way_round: Array[String] = []
+var prop_round: Array[String] = []
 
 func _initialize() -> void: call_deferred("run")
 
@@ -64,8 +77,9 @@ func run() -> void:
 				policy.learn(room, direction)
 				await process_frame
 				WayObject.hold_open(view, true)
+				MapProps.build(view, map, overlay)
 				await process_frame
-				judge_rolled(view, direction, named, sunk)
+				judge_rolled(view, direction, key, named, sunk)
 				view.free()
 				continue
 			if WayObject.covered(row, f) and laid_stones(view, direction).size() > 0:
@@ -90,6 +104,24 @@ func run() -> void:
 	policy.configure(map, {}, false)
 	check(sunk.is_empty(), "a door of one boulder rolls aside, level and clear of the way: %d do not, e.g. %s" % [sunk.size(), sunk.slice(0, 8)])
 	print("heap_door_smoke: boulders that do not roll aside %d" % sunk.size())
+	var apart: Array[String] = []
+	var passed_by: Array[String] = []
+	for key: String in rests:
+		var found: Array = rests[key]
+		for other: Array in found.slice(1):
+			var first: Array = found[0]
+			var near: bool = (first[0] as Vector3).distance_to(other[0]) < SAME_PLACE
+			if not near and (first[1] != other[1] or absf(float(first[2]) - float(other[2])) > SAME_PLACE):
+				apart.append("%s: %s / %s" % [key, first.slice(1), other.slice(1)])
+	for key: String in clear_at:
+		var held: Dictionary = clear_at[key]
+		if not (held["clear"] as Array).is_empty() and not (held["stands"] as bool):
+			passed_by.append(key)
+	print("heap_door_smoke: rolled boulders %d; round not clear %d (in rock %d, before another exit %d, on a prop %d); clear place passed by %d, two places for one way %d"
+		% [clear_at.size(), rounds.size(), rock_round.size(), way_round.size(), prop_round.size(), passed_by.size(), apart.size()])
+	check(passed_by.is_empty(), "a boulder rests clear of rock and exits wherever one side has room: %d do not, e.g. %s" % [passed_by.size(), passed_by.slice(0, 8)])
+	check(prop_round.is_empty(), "nothing stands where a rolled boulder rests: %d do, e.g. %s" % [prop_round.size(), prop_round.slice(0, 8)])
+	check(apart.is_empty(), "both rooms of one way put the boulder in the same place: %d do not, e.g. %s" % [apart.size(), apart.slice(0, 8)])
 	print("heap_door_smoke: faces by kind %s; shown while shut %d, standing as one piece %d, hovering %d, in rock %d, in the way %d, no stones %d, fewer stones than shut %d"
 		% [tally, shown_shut.size(), standing.size(), hovering.size(), in_rock.size(), in_way.size(), bare.size(), few.size()])
 	check(not tally.is_empty(), "the map has doors made of a heap of stones")
@@ -102,7 +134,7 @@ func run() -> void:
 	check(in_way.is_empty(), "the way is free: %d are not, e.g. %s" % [in_way.size(), in_way.slice(0, 8)])
 	end_test(0)
 
-func judge_rolled(view: MapRoomView, direction: String, named: String, sunk: Array[String]) -> void:
+func judge_rolled(view: MapRoomView, direction: String, key: String, named: String, sunk: Array[String]) -> void:
 	var seen: int = 0
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() != direction:
@@ -114,14 +146,101 @@ func judge_rolled(view: MapRoomView, direction: String, named: String, sunk: Arr
 			var into_way: Transform3D = node.global_transform.affine_inverse()
 			WayLid.turn_leaf(view, 0.0, leaf)
 			var shut: AABB = into_way * leaf.global_transform * leaf.mesh.get_aabb()
+			var closed: AABB = whole_stone(view, leaf)
 			WayLid.turn_leaf(view, Door.of(leaf).open_angle, leaf)
 			var open: AABB = into_way * leaf.global_transform * leaf.mesh.get_aabb()
 			var moved: Vector3 = open.get_center() - shut.get_center()
 			if not leaf.is_visible_in_tree() or absf(moved.y) > LEVEL or absf(moved.x) < ROLLS_LEAST \
 					or (open.position.x < LANE_LEAST and open.end.x > -LANE_LEAST):
 				sunk.append("%s: moved %s, open from %.2f to %.2f across" % [named, moved, open.position.x, open.end.x])
+			judge_round(view, direction, key, named, closed, whole_stone(view, leaf))
 	if seen == 0:
 		sunk.append("%s: no leaf" % named)
+
+func whole_stone(view: MapRoomView, leaf: MeshInstance3D) -> AABB:
+	var into_view: Transform3D = view.global_transform.affine_inverse()
+	var box: AABB = into_view * leaf.global_transform * leaf.mesh.get_aabb()
+	for found: Node in leaf.get_children():
+		var part := found as MeshInstance3D
+		if part != null and part.mesh == leaf.mesh:
+			box = box.merge(into_view * part.global_transform * part.mesh.get_aabb())
+	return box
+
+func judge_round(view: MapRoomView, direction: String, key: String, named: String, shut: AABB, open: AABB) -> void:
+	var side: int = Grid.SIDES.find(direction)
+	var into: Vector3 = -RectIndex.side_normal(side)
+	var along: Vector3 = Vector3.RIGHT if absf(into.z) > 0.5 else Vector3.FORWARD
+	var faces := TypedRead.dict(TypedRead.dict(WayRecords.sides(map), key), "faces")
+	var door: Vector3 = Vector3.ZERO
+	for f: String in faces:
+		var face := TypedRead.dict(faces, f)
+		if TypedRead.text(face, "room") == view.id and TypedRead.text(face, "dir") == direction:
+			door = WayObject.window_transform(face).origin
+	var middle: Vector3 = open.get_center()
+	var found: Array = rests.get(key, [])
+	found.append([view.transform * middle, signf((middle - shut.get_center()).dot(along)), (middle - door).dot(into)])
+	rests[key] = found
+	var half := Vector2(absf(along.dot(open.size)), absf(into.dot(open.size))) * 0.5
+	var free: Array[String] = []
+	for hand: float in [1.0, -1.0]:
+		for step: int in range(BACKS):
+			var at: Vector3 = shut.get_center() + along * (hand * absf((middle - shut.get_center()).dot(along)))
+			at += into * (step * BACK_STEP - (at - door).dot(into))
+			if barred(view, direction, at, along, into, half).is_empty():
+				free.append("%d:%d" % [int(hand), step])
+	var faults: Array[String] = barred(view, direction, middle, along, into, half)
+	var held: Dictionary = clear_at.get(key, {"clear": free, "stands": true})
+	held["clear"] = (held["clear"] as Array).filter(func(place: String) -> bool: return free.has(place))
+	held["stands"] = bool(held["stands"]) and faults.is_empty()
+	clear_at[key] = held
+	if not faults.is_empty():
+		rounds.append(named)
+	if faults.has("rock"):
+		rock_round.append(named)
+	if faults.has("way"):
+		way_round.append(named)
+	for standing: AABB in standing_things(view):
+		if in_round(standing.get_center(), middle, along, into, half):
+			prop_round.append(named)
+			break
+
+func barred(view: MapRoomView, direction: String, middle: Vector3, along: Vector3, into: Vector3, half: Vector2) -> Array[String]:
+	var field: CaveRoomField = CaveRoomField.of(view)
+	var out: Array[String] = []
+	for index: int in range(ROUND * 2 + 1):
+		var reach: float = 0.0 if index == 0 else (1.0 if index <= ROUND else 0.5)
+		var angle: float = TAU * index / ROUND
+		var point: Vector3 = middle + along * (cos(angle) * reach * half.x) + into * (sin(angle) * reach * half.y)
+		if field != null and field.depth_at(point.x, point.z) < -ROCK_SLACK and not out.has("rock"):
+			out.append("rock")
+		var flat := Vector3(point.x, 0.0, point.z)
+		for named: String in map.exits_of(view.id):
+			var other: int = Grid.SIDES.find(named)
+			if other < 0 or named == direction:
+				continue
+			var way: Vector3 = RectIndex.side_normal(other)
+			if flat.dot(way) > 0.0 and flat.cross(way).length() < WAY_LANE and not out.has("way"):
+				out.append("way")
+	return out
+
+func in_round(point: Vector3, middle: Vector3, along: Vector3, into: Vector3, half: Vector2) -> bool:
+	var off: Vector3 = point - middle
+	var x: float = off.dot(along) / maxf(half.x, 0.01)
+	var y: float = off.dot(into) / maxf(half.y, 0.01)
+	return x * x + y * y < 1.0
+
+func standing_things(view: MapRoomView) -> Array[AABB]:
+	var out: Array[AABB] = []
+	var group := view.get_node_or_null("Props") as Node3D
+	if group != null:
+		for child: Node in group.get_children():
+			var holder := child as Node3D
+			if holder == null or not holder.visible:
+				continue
+			var box: AABB = group.transform * holder.transform * MapProps.extent_of(holder)
+			if box.position.y < STANDS_LOW and box.size.length_squared() > 0.0:
+				out.append(box)
+	return out
 
 func laid_stones(view: MapRoomView, direction: String) -> Array[Node]:
 	var out: Array[Node] = []
