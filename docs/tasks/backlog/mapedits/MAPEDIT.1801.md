@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and small map fixes"
+owner: "unassigned"
 request_id: "ee4794dea2492bcf341e6d80f74bc21b"
 requested_at: "2026-12-30T00:47:11Z"
 reporter: "86c4c606"
@@ -15,10 +15,6 @@ topic_plan: "self"
 fast_check: "bridge_arch_smoke"
 deep_check: "landing gate"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
-stage: "in-progress"
-branch: "fix/1801-garden-hedges-1230"
-worktree: "mume3d-me-hedge"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-hedge", "branch": "fix/1801-garden-hedges-1230", "started": "2026-12-30T08:05:36Z"}
 ---
 
 # MAPEDIT.1801 — the bridge needs better models for the balls and tree stuff
