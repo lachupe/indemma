@@ -141,3 +141,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-30
 
 The user, 2026-12-30, on the hedge pictures of fix/reports-models-1230 @ c45eb0940f (asked: stay out until fuller and lighter, or land as is): "I guess make it lighter and fit together better"
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "I don't like the spiky bridge, doe snot fir the elven style". Read as House Kit's version fix/rv-bridge-hedge-1230 @ f05caff92c (white spiky wall), which House Kit had already withdrawn: not to be landed. The other version, fix/bridge-hedge-1230 (light leafy hedge with white blossoms), was shown to the user and still waits for a yes. The bushes beside the bridge ("tree stuff") stay open.
