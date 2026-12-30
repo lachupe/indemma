@@ -63,7 +63,7 @@ pulled back.
 
 The release file is a **git bundle of the same parentless commit** the branch holds today, named `world-<id8>-<commit12>.bundle`. A fetch from it gives
 the identical commit, so `data/store.json`, `world_rev()`, `git_bytes()` and `app_data.py` keep reading the store clone as they do now.
-Tried on the bake 3d11c681c17e: 525 MB, 52 s to make; fetched into an empty repository: the same commit, 67 of 67 files with the right sha256. A
+Tried on the bake 3d11c681c17e: 525 MB, 21 s to make with `-c pack.window=0` (52 s without, the same size), 10 s to fetch from the local file; fetched into an empty repository: the same commit, 67 of 67 files with the right sha256. A
 bundle cut off and one with 8 bytes changed are both refused by git, and no ref is made. Script: `<storage>/fix2397/bundle/check.py`.
 
 1. **Where**: assets of one draft release of the store repository (as `ci-native`), so no tag and no player sees them.
