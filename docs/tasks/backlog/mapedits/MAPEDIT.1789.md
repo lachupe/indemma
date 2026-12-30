@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
+owner: "unassigned"
 request_id: "98ae7f8d2f5ddb7c008e208d517a1490"
 requested_at: "2026-12-30T00:13:10Z"
 reporter: "86c4c606"
@@ -15,10 +15,6 @@ topic_plan: "self"
 fast_check: "python test of the rule or hand rows"
 deep_check: "look at the baked room"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
-stage: "in-progress"
-branch: "mapedit/reports-map-1230"
-worktree: "mume3d-hs-1611"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-1611", "branch": "mapedit/reports-map-1230", "started": "2026-12-30T00:43:01Z"}
 ---
 
 # MAPEDIT.1789 — path is exit UP
