@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "One room inside a cave mouth the sky seen through the neighbour's way out is the real sky"}
+topic_plan: "self"
+fast_check: "outdoor_ways_rule_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2047 — 91 underground rooms one room behind a cave mouth show a dim patch of sky mixed with rock through the far opening
@@ -21,8 +24,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a room one behind a mouth, the sky seen through the neighbour's open way out is the real sky (8137 east), by the OutdoorWays rule.
+- The room's own light, sun and cover stay as they are; a shut or hidden way shows no sky.
+- Capture rooms: 8137, 7918
 
 ## Validation
 
