@@ -6516,7 +6516,7 @@
   },
   {
    "id": "render.anti_aliasing",
-   "sees": "how the edges of the main view are smoothed (Graphics > Anti-aliasing: Auto, Off, FXAA or SMAA, set by the presets) and that its gradients are debanded",
+   "sees": "how the edges of the main view are smoothed (Graphics > Anti-aliasing: Auto, Off, FXAA or SMAA, set by the presets, or MSAA 4x, only ever the player's own choice) and that its gradients are debanded",
    "stage": "game runtime",
    "owner": "src/runtime/render/anti_aliasing.gd:lay",
    "record": "",
