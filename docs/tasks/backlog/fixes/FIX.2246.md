@@ -72,3 +72,7 @@ User on the living-wood wall preview in House kit Rivendell — “Ow, nice. wel
 ## Note 2026-12-29
 
 29 Dec, user requests switching all sides. See [House kit inventory and recount](../../../plan/house-kit-inventory-1229.md), ledger 126f4df74a. On world-f63629d3 the corrected baseline is 6,705 exposed legacy sides touching 3,056 rooms, plus 214 low walls. The track retains low walls and eaves as a separate follow-up. Recount after the new side and cave-shell outputs are installed. Arch storage/topics/rv-outdoor-28/inventory/recount.py reproduced all 6,919 frame and edge pairs. Do not use the historical 6,834 figure as the denominator.
+
+## Note 2026-12-30
+
+Verified 30 Dec on published world-b57018b5, Git objects matched main df6f5363f5. Of 30,057 rooms, zero legacy wall side references and zero unresolved side keys. 177 low-wall sides remain separately with House kit. See storage/topics/rv-outdoor-28/dec30/check-b57018b5. This covers the baked side table only, not runtime props or visual quality.
