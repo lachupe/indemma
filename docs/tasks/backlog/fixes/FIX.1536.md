@@ -98,3 +98,7 @@ feat/havens-bigger-1227 @ 077471d01f: Forlond's gate iron outside and oak inside
 ## Grass test green, 2026-12-27
 
 cover_plan_smoke on feat/havens-bigger-1227 @ 077471d01f: ok, 12,249 checks (arch job havens-cover-1227), with the new check_bare_beds. All three review fixes are now tested. Left: trial bake and pictures, only on the user's yes; then the user's look, the merge with the other towns (revert f2047fa9e4 first), gate, hand-over.
+
+## House kit check 2026-12-30
+
+Fixes c0ce175b34 and 077471d01f are on main. Forlond stands with its town gate at 146 south; no arch stands alone in tonight's world. Read from the baked data, no new picture.
