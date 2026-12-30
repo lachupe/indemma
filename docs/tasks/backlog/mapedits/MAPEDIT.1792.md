@@ -14,12 +14,12 @@ verification: {"scenario": "Thirsty or hungry with a skin or food carried: a qui
 topic_plan: "self"
 fast_check: "inventory_actions_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "095ae7583bc9 2026-12-30"
 landed_work: "9438b8589138"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "87eac4041ff0", "verdict": "land", "check": ["quick_strip_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-a.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "095ae7583bc9 2026-12-30"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["quick_strip_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "095ae7583bc9 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; a review of what landed (55 commit(s) with changes after the judged 87eac4041ff0); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Thirsty or hungry with a skin or food carried: a quick button offers to drink or eat"
+stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Thirsty or hungry with a skin or food carried: a quick button offers to drink or eat"
 ---
 
 # MAPEDIT.1792 — add quici action, if you are thirsy - drink container, usualy skin, we know this from inventory
@@ -147,4 +147,14 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: quick_strip_smoke
 - remaining: none
 - source: storage/tmp/hardening/review-1230-a.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-30 · dd87acf460a3 · indemma-reviewer (fresh, landed state)
+
+- reviewer: indemma-reviewer (fresh, landed state)
+- day: 2026-12-30
+- sha: dd87acf460a3
+- verdict: land
+- check: quick_strip_smoke
+- source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
