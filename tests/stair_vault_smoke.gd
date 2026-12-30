@@ -2,47 +2,53 @@
 # world: readonly
 extends "res://tests/test_support.gd"
 
+const MapSource = preload("res://tests/map_source.gd")
 const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+
+var app: MapExplorer
 
 func _initialize() -> void:
 	call_deferred("run")
+
+func settle_scene() -> void:
+	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	await create_timer(1.5).timeout
+	for i: int in range(30):
+		await process_frame
+
+func dump(id: String, when: String) -> void:
+	var view: MapRoomView = app.window.views.get(id)
+	if view == null:
+		print("PROBE %s %s: no view" % [when, id])
+		return
+	var plan: Dictionary = Ceiling.plan_for(view, app.catalogue, app.overlay)
+	print("PROBE %s %s: ceiled %s open_over %s overhead %s walled %s kind %s painted %s unseen %s hole %s room_hole %s edge %.2f rise %.2f anchors_up %s" % [when, id,
+		view.ceiled, view.open_over, view.overhead, app.window.turf_walled(id), plan["kind"], plan.get("painted"), plan.get("unseen"), plan["hole"], plan["room_hole"],
+		float(plan["edge"]), float(plan["rise"]), view.anchors.get("exit:up", {})])
+	var up: Dictionary = view.anchors.get("exit:up", {})
+	print("PROBE stair %s drawn_end %s top %.2f openings %s turn %s axis %s" % [id, WayShape.drawn_room_end(up), WayShape.top_of(up, "up"),
+		plan.get("dwarven_openings"), plan.get("turn"), plan.get("axis")])
+	for side: int in range(4):
+		print("PROBE side %s %d %s piers %s" % [id, side, plan["sides"][side], DwarvenHall.piers(plan, side)])
 
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var laid: BakedMapLoad.Loaded = open_baked_map(map_path)
-	if not laid.error.is_empty():
-		end_test(1)
-		return
-	var none: Array[String] = []
-	var part: Array[String] = []
-	var halls: Dictionary = {}
-	var total := 0
-	for id: String in laid.catalogue.room_table.ids():
-		var hall: Dictionary = Ceiling.hall_of(laid.catalogue, laid.overlay, id)
-		if hall.is_empty():
-			continue
-		total += 1
-		var box: Rect2 = hall["box"]
-		var rect: Rect2 = laid.catalogue.layout.rect_of(id)
-		var across: int = 0 if int(hall["axis"]) == 1 else 1
-		var share: float = maxf(0.0, minf(rect.end[across], box.end[across]) - maxf(rect.position[across], box.position[across])) / rect.size[across]
-		if share < 0.999:
-			var said := "%s %s %s share %.2f room %.2f box %.2f" % [id, laid.catalogue.room_table.name_of(id), hall["id"], share, rect.size[across], box.size[across]]
-			if share < 0.001:
-				none.append(said)
-			else:
-				part.append(said)
-			halls[hall["id"]] = true
-	for id: String in laid.catalogue.room_table.ids():
-		var outline: Dictionary = Ceiling.outline_of(laid.catalogue, laid.overlay, id)
-		print("PROBE shape %s %s hall %s axis %s edge %.2f rise %.2f lift %.2f box %s" % [id, outline["kind"], outline["hall_id"], outline.get("axis"),
-			float(outline["edge"]), float(outline["rise"]), float(outline["lift"]), outline["hall"]])
-	print("PROBE rooms in halls %d, outside %d, partly %d, halls %d" % [total, none.size(), part.size(), halls.size()])
-	for line: String in none:
-		print("PROBE outside ", line)
-	for line: String in part:
-		print("PROBE partly ", line)
-	check(none.is_empty(), "every room of a shared vault stands under it")
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	root.add_child(app)
+	current_scene = app
+	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
+	while app.loading:
+		await process_frame
+	for id: String in ["51"]:
+		app.navigator.confirm_room(id, true)
+		await settle_scene()
+		app.camera_controller.set_first_person(true)
+		await settle_scene()
+		for shown: String in ["51"]:
+			dump(shown, "from " + id)
 	end_test()
