@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: not reproduced in 27 window sizes and scales (2194-findings.md). Enlarged, the user's picture misses one pixel row at the height of the round letters (t without crossbar); not a control lying over the label. Waits for the user's window size, interface scale and display scale.
+
+## Cause narrowed 2026-12-30
+
+The user: 'That was windows mode, possibly hyprland or wayland resizing the window a bit.' The picture agrees in part: one whole pixel row is missing from the finished picture at the top of the small letters (t without crossbar, n and m without arches, while the tops of A and h are whole), so nothing covers or clips the label. Who drops the row is inferred, not proven: probably the desktop squeezing the window's picture by one row. 27 sizes on the rented machine were whole. No code change. Parked: to be taken up when it shows again, with a screenshot of the whole window and its size. Details: storage/topics/bugfixing-1224b/2194-findings.md.
