@@ -15,6 +15,8 @@ func run() -> void:
 	var cache: Dictionary = {}
 	var cut: int = 0
 	var hidden: int = 0
+	var lidless: int = 0
+	var lidded_none: PackedStringArray = []
 	var open_holes: PackedStringArray = []
 	var told: PackedStringArray = []
 	for id: String in map.room_table.ids():
@@ -27,7 +29,11 @@ func run() -> void:
 			cut += 1
 			var view: MapRoomView = built(map, overlay, id, false)
 			await process_frame
-			if view.anchors.has("exit:" + direction) and leaves(view, direction) == 0 and not bridged(map, id, direction):
+			if str(WayLid.lid_of(view, direction).get("leaf", "")) == "none":
+				lidless += 1
+				if leaves(view, direction) > 0:
+					lidded_none.append("%s %s" % [id, direction])
+			elif view.anchors.has("exit:" + direction) and leaves(view, direction) == 0 and not bridged(map, id, direction):
 				open_holes.append("%s %s" % [id, direction])
 			view.free()
 			if not KnownWays.secret_of(map, id, direction):
@@ -40,7 +46,9 @@ func run() -> void:
 					told.append("%s %s" % [id, direction])
 			view.free()
 	policy.configure(map, {}, false)
-	print("shell_lid_smoke: %d doors up or down through cut rock, %d hidden; without a door %d, telling %d" % [cut, hidden, open_holes.size(), told.size()])
+	print("shell_lid_smoke: %d doors up or down through cut rock, %d hidden, %d with no lid by their record; without a door %d, telling %d"
+		% [cut, hidden, lidless, open_holes.size(), told.size()])
+	check(lidded_none.is_empty(), "a way whose record says it has no lid hangs none: %d do" % lidded_none.size())
 	check(cut > 0, "the map has doors up and down through cut rock")
 	check(open_holes.is_empty(), "every one is drawn with its door: %d are not, e.g. %s" % [open_holes.size(), open_holes.slice(0, 8)])
 	check(told.is_empty(), "a way not found hangs no leaf: %d do" % told.size())

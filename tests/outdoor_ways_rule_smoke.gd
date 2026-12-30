@@ -125,8 +125,9 @@ func run() -> void:
 		"a way into open land that is drawn has none")
 	for word: String in ["inlay", "rockdoor"]:
 		check(not stands_recess(catalogue, "2", word), "a door in the rock (%s) that shows the outside stands no dark behind its leaves" % word)
-		for dark: String in ["1", "3", "22"]:
-			check(stands_recess(catalogue, dark, word), "room %s's door in the rock (%s) keeps the dark behind its leaves" % [dark, word])
+		check(stands_recess(catalogue, "1", word), "a door in the rock (%s) with no room behind it keeps the dark behind its leaves" % word)
+		for before_a_room: String in ["3", "22"]:
+			check(not stands_recess(catalogue, before_a_room, word), "room %s's door in the rock (%s), a room behind it, stands no second dark doorway" % [before_a_room, word])
 	check(OutdoorWays.leads_outdoors(catalogue, "11", "east"), "a way into a room drawn open beside this one leads outdoors")
 	lighting.enter(catalogue, overlay, "11", true)
 	check(shows_sky(lighting), "and the sky stands there unmixed with rock")

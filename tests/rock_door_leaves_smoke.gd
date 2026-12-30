@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const DRESSING: Array[String] = ["InlaySlab", "InlayRecess"]
+const ROCK_LOOKS: Array[String] = ["inlay", "rockdoor"]
 
 var map: MapCatalogue
 var overlay: MapOverlay
@@ -20,21 +21,26 @@ func run() -> void:
 	var doubled: PackedStringArray = []
 	var telling: PackedStringArray = []
 	var others: int = 0
-	var others_telling: int = 0
+	var others_telling: PackedStringArray = []
 	var behind: PackedStringArray = []
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
 		var row := TypedRead.dict(rows, key)
-		if TypedRead.text(TypedRead.dict(row, "leaf"), "found_leaf") != "rock":
+		var found_rock: bool = TypedRead.text(TypedRead.dict(row, "leaf"), "found_leaf") == "rock"
+		var rock_look: bool = TypedRead.text(TypedRead.dict(row, "leaf"), "kind") in ROCK_LOOKS
+		if not found_rock and not rock_look:
 			continue
 		var faces := TypedRead.dict(row, "faces")
 		for f: String in faces:
 			var face := TypedRead.dict(faces, f)
 			var room := TypedRead.text(face, "room")
 			var direction := TypedRead.text(face, "dir")
-			if not WayObject.hangs_leaf(row, f) or not map.room_table.has(room) or not KnownWays.secret_of(map, room, direction):
+			if not WayObject.hangs_leaf(row, f) or not map.room_table.has(room):
 				continue
-			var shelled: bool = not shell.door_leaf(room, direction).is_empty()
+			var secret: bool = KnownWays.secret_of(map, room, direction)
+			if not secret and not rock_look:
+				continue
+			var shelled: bool = secret and not shell.door_leaf(room, direction).is_empty()
 			var named := "%s %s" % [room, direction]
 			policy.configure(map, {}, true)
 			policy.visit(room)
@@ -43,8 +49,8 @@ func run() -> void:
 			if policy.way_unknown(map, room, direction) and dressing(view, direction) > 0:
 				if shelled:
 					telling.append(named)
-				else:
-					others_telling += 1
+				elif DiscoveryPolicy.face_conceals(face):
+					others_telling.append(named)
 			policy.learn(room, direction)
 			await process_frame
 			var stands: int = dressing(view, direction)
@@ -54,18 +60,19 @@ func run() -> void:
 					doubled.append("%s: %d leaves, %d more pieces" % [named, leaves(view, direction), stands])
 			elif leaves(view, direction) > 0:
 				others += 1
-				if view.find_child("InlayRecess", true, false) != null \
-						and not map.layout.beside(room, Grid.SIDES.find(direction)).is_empty():
-					behind.append(named)
+			if recesses(view, direction) > 0 and not map.layout.beside(room, Grid.SIDES.find(direction)).is_empty():
+				behind.append(named)
 			view.free()
 	policy.configure(map, {}, false)
 	print("rock_door_leaves_smoke: %d found rock doors in a doorway the rock holds, with more than their two leaves %d; telling before found %d"
 		% [held, doubled.size(), telling.size()])
-	print("rock_door_leaves_smoke: %d others, with a dark box where a room stands behind %d, with the face hung before found %d"
-		% [others, behind.size(), others_telling])
+	print("rock_door_leaves_smoke: %d other rock faces; with a dark box where a room stands behind %d, concealing yet hung before found %d"
+		% [others, behind.size(), others_telling.size()])
 	check(held > 0, "the map has found rock doors in doorways of the rock")
 	check(doubled.is_empty(), "such a door is its two leaves and nothing else: %d are not, e.g. %s" % [doubled.size(), doubled.slice(0, 8)])
 	check(telling.is_empty(), "in such a doorway a way not found hangs no rock face and no dark opening: %d do" % telling.size())
+	check(behind.is_empty(), "no rock door stands a dark opening before a real room: %d do, e.g. %s" % [behind.size(), behind.slice(0, 8)])
+	check(others_telling.is_empty(), "a face that conceals its door hangs nothing before it is found: %d do" % others_telling.size())
 	end_test(0)
 
 func built(room: String) -> MapRoomView:
@@ -80,6 +87,13 @@ func leaves(view: MapRoomView, direction: String) -> int:
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == direction:
 			count += WayObject.hung_leaves(way).size()
+	return count
+
+func recesses(view: MapRoomView, direction: String) -> int:
+	var count: int = 0
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() == direction:
+			count += way.find_children("InlayRecess*", "MeshInstance3D", true, false).size()
 	return count
 
 func dressing(view: MapRoomView, direction: String) -> int:

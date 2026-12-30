@@ -143,7 +143,7 @@ static func hang_face(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D
 	face.set_meta("made", "inlay")
 	holder.add_child(face)
 	face.transform = turn * Transform3D(Basis(Vector3.UP, 0.0 if room_way > 0.0 else PI), Vector3(0.0, ground - SLAB_SINK, 0.0))
-	if not MapRoomView.looks_out(catalogue, seen.room, seen.side):
+	if not MapRoomView.looks_out(catalogue, seen.room, seen.side) and catalogue.layout.beside(seen.room, seen.side).is_empty():
 		var dark := MeshInstance3D.new()
 		dark.name = "InlayRecess"
 		var hole := BoxMesh.new()
