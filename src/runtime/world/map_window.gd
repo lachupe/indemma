@@ -13,6 +13,7 @@ var stand_in_renew: StandInRenew = StandInRenew.new(self)
 var ladder: RoomLadder = RoomLadder.new(self)
 var desired: Array[String] = []
 var grade_doors: Array[String] = []
+var seen_places: Array = StoreyRead.seen_places()
 var pending: Array[String] = []
 var far_galleries: Dictionary[String, MeshInstance3D] = {}
 var far_rooms: Dictionary[String, bool] = {}
@@ -49,6 +50,17 @@ func storeys_drawn() -> Array[int]:
 	var out: Array[int] = []
 	out.assign(range(mini(lowest_storey, horizon.level), house_top() + 1))
 	return out
+
+func shell_storeys() -> Array[int]:
+	var out: Array[int] = storeys_drawn()
+	if current.is_empty() or not catalogue.room_table.has(current):
+		return out
+	for room: String in StoreyRead.seen_with(catalogue.layout, current, seen_places):
+		var storey: int = catalogue.layout.storey_of(room)
+		if storey not in out and catalogue.drawn(room):
+			out.append(storey)
+	return out
+
 var surround_level: int = 0
 var body_pin: String = ""
 var _left: Array = []
@@ -1544,11 +1556,14 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 					return result
 				if to in layout.beside(around, side) and layout.storey_of(to) not in levels and to not in result and not layout.deathtrap(to):
 					result.append(to)
+	for seen: String in StoreyRead.seen_with(layout, around, seen_places):
+		if seen not in result and not layout.undrawn(seen):
+			result.append(seen)
 	for level: int in levels:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
 			if result.size() >= most:
 				break
-			if candidate != around and not layout.undrawn(candidate):
+			if candidate not in result and not layout.undrawn(candidate):
 				result.append(candidate)
 	if regime == ViewRegime.EYES and layout.frame_of(around) != MapLayout.WORLD:
 		over_ramps(around, reach, levels, most, result)

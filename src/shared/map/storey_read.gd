@@ -75,6 +75,33 @@ static func standing_hill(layout: MapLayout, id: String) -> Dictionary:
 			return hill
 	return {}
 
+const SEEN_TOGETHER: String = "res://data/seen_together.json"
+
+static var _seen_places: Array = []
+static var _seen_read: bool = false
+
+static func seen_places() -> Array:
+	if not _seen_read:
+		_seen_read = true
+		var file: Variant = JSON.parse_string(FileAccess.get_file_as_string(SEEN_TOGETHER))
+		_seen_places = TypedRead.arr_of(TypedRead.dict_of(file).get("places", []))
+	return _seen_places
+
+static func seen_with(layout: MapLayout, id: String, places: Array = seen_places()) -> Array[String]:
+	var found: Array[String] = []
+	var catalogue: MapCatalogue = layout.catalogue()
+	var keys: PackedStringArray = RoomKey.every_key(catalogue, id)
+	var frame: StringName = layout.frame_of(id)
+	for place: Variant in places:
+		var rooms: Array = TypedRead.arr_of(TypedRead.dict_of(place).get("rooms", []))
+		if not Array(keys).any(func(key: String) -> bool: return key in rooms):
+			continue
+		for key: Variant in rooms:
+			var other: String = OverlayKeys.found_room(str(key), catalogue)
+			if other != id and other not in found and catalogue.room_table.has(other) and layout.frame_of(other) == frame:
+				found.append(other)
+	return found
+
 static func open_above(layout: MapLayout, id: String) -> bool:
 	var frame: StringName = layout.frame_of(id)
 	if not below_shown(layout, frame):

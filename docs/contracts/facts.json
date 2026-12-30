@@ -22599,6 +22599,24 @@
    "drawn_check": "tests/character_sheet_smoke.gd",
    "ticket": "MAPEDIT.1647",
    "state": "settled"
+  },
+  {
+   "id": "place.seen_across_storeys",
+   "sees": "which rooms of another storey are drawn with the body's: only those of a place named in data/seen_together.json (the great cavern of Gabil Felak and the street over it), never a whole storey of the halls",
+   "stage": "game runtime",
+   "owner": "src/shared/map/storey_read.gd:seen_with",
+   "record": "data/seen_together.json",
+   "readers": [
+    "src/runtime/world/map_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/town_hillside_smoke.gd"
+   ],
+   "drawn_check": "tests/town_hillside_smoke.gd: a made-up two-storey place, its rooms in the window from either storey and the shell's storeys",
+   "ticket": "FEAT.912",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

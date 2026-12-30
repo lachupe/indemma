@@ -156,7 +156,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.end(&"side_draw.place")
 			FrameBudget.begin(&"side_draw.shell")
 			pieces.use_shells(TileStore.of(window.catalogue))
-			_shell.follow(pieces.shells(), str(window.active_frame), window.storeys_drawn(), window.origin, here, window)
+			_shell.follow(pieces.shells(), str(window.active_frame), window.shell_storeys(), window.origin, here, window)
 			_shell.cut_holes(window.views, window.to_global(here), window.catalogue, window.views_serial)
 			_shell.follow_cells(window.catalogue)
 			if window.catalogue.room_table.has(window.current):
