@@ -236,7 +236,7 @@ func _gui_input(event: InputEvent) -> void:
 		_world_press = {}
 		if click.button_index == MOUSE_BUTTON_LEFT and not pressed.is_empty() and pressed == source() \
 				and Rect2(Vector2.ZERO, size).has_point(click.position):
-			window.press_in_world(self, click)
+			window.press_ground_row(self, click)
 		return
 	_world_press = {}
 	if click.button_index == MOUSE_BUTTON_RIGHT:
@@ -249,11 +249,8 @@ func _gui_input(event: InputEvent) -> void:
 		window.select_item(self, click.shift_pressed)
 		if window.give_mode():
 			return
-		if not click.shift_pressed and window.clicks_in_world(self):
-			if not click.double_click:
-				_world_press = source()
-			elif not bool(item.get("container", false)):
-				window.press_in_world(self, click)
+		if not click.shift_pressed and not click.double_click and window.clicks_in_world(self):
+			_world_press = source()
 		if click.double_click or role == "equipment":
 			window.browse_container(self)
 
