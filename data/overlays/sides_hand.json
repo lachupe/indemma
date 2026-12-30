@@ -260,6 +260,16 @@
    "origin": "hand",
    "evidence": "FEAT.733 / MAPEDIT.1367 (the user, 2026-12-25: \"Right now its one full cliff sides drop. It should be something softer. ... the drop from high moors to the valley shouldn't be as dramatic as now.\"): the south side of High Moor 119699 and the north side of High Moors 7487 are the land falling to the valley, a grass slope, not a cliff, a hedge or a mound with scrub (the rooms: \"A deep fall blocks your way southward\", \"A sheer precipice opens a few steps to the north, but there is no way to climb down it\"); the two rooms lowered by HS.60 and HS.65, no wall on those sides in layout_hand.json. Undo: drop this line."
   },
+  "rivendell-open-valley-1230": {
+   "kind": "slope",
+   "sides": [
+    "6945 east",
+    "6945 south",
+    "6977 south"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.733 (the user, 2026-12-30, of Rivendell's valley: \"The valley still does not fit what we have. Rivendell needs some reshaped valley, esp. connection for the bridge on the other side.\"; of the approved trial: \"Much better, but keep improving. The river should be may be smaller and closer height wise\", \"Looks much better, keep working!\"): the ground round Rivendell stands as approved (GP.1 of land_hand.json), so the cliffs the rooms' words put on these sides are not cut into it; the user keeps the open valley although the words speak of cliffs. Undo: drop this line with GP.1."
+  },
   "mapedit660-lost-trail-plateau": {
    "kind": "slope",
    "sides": [
