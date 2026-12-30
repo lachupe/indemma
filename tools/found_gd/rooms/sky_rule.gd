@@ -91,8 +91,8 @@ func every_way(_room: Variant) -> Array:
 func above(_room: Variant) -> Array:
 	return []
 
-func water_ways(room: Variant) -> Array:
-	return ways(room)
+func water_ways(_room: Variant) -> Array:
+	return []
 
 
 func sunlit(room: Variant) -> bool:

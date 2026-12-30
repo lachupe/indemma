@@ -388,6 +388,16 @@ class GridSky extends SkyRule:
 					found.append(map._out_to[e])
 		return found
 
+	func water_ways(room: Variant) -> Array:
+		var map: SpaceRules = rules()
+		var i: int = int(room)
+		var found: Array = ways(room)
+		for k: int in range(map._in_start[i], map._in_start[i + 1]):
+			var e: int = map._in_exit[k]
+			if map._out_dir[e] in WAY_CODES:
+				found.append(map._out_from[e])
+		return found
+
 	func above(room: Variant) -> Array:
 		return rules().led_up(int(room))
 
