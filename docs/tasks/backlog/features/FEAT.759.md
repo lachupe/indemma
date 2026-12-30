@@ -78,3 +78,7 @@ The button landed 2026-12-25 (7f443584cd, bd251605f8 on feat/759-look-button) an
 ## The user's answer 2026-12-26
 
 Pressing Look in a real fight: "Not done yet, we will". Ask again before a script reads the recording: the answer does not say so.
+
+## Note 2026-12-30
+
+The user, 2026-12-30, asked whether a script may read one recorded fight (counts only, no names or text): 'I did look in fightbyesterday, laptop might have shipped it. Agronom fighting werewolfs and vines'. So the 29 Dec recording of that fight may be read for counts; find it (the laptop may have sent it).
