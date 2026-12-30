@@ -696,12 +696,23 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 	var alone: Array[String] = []
 	for id: String in map.room_table.ids():
 		for way: Dictionary in layout.portals_from(id):
-			if str(way.get("look", "")) != "model":
+			var unshown: bool = str(way.get("look", "")) != "model"
+			if unshown and not bool(way.get("front", false)):
 				continue
 			var record: Dictionary = layout.space(StringName(str(way["space"])))
 			if not cave_way(map, record, way):
 				continue
 			var key: String = "%s:%s" % [id, way["dir"]]
+			if unshown:
+				var front_stood := LocalSpaceRoot.new()
+				holder.add_child(front_stood)
+				front_stood.configure(map, overlay, StringName(str(way["space"])), null, Vector3i.ZERO)
+				if front_stood.icon != null and front_stood.icon.has_meta("shore_back"):
+					pushed.append(key)
+					if not carried(front_stood.icon):
+						alone.append(key)
+				front_stood.free()
+				continue
 			var look: String = str(CaveMouth.look_of(map, record, way)["look"])
 			looks[look] = int(looks.get(look, 0)) + 1
 			if not look in CaveMouth.LOOKS:
