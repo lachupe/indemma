@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indemma</title>
+<link rel="icon" href="img/logo-c.png">
+<meta name="description" content="Indemma is a 3D client for MUME: the same game, with Middle-earth drawn around you. In alpha, looking for testers.">
+<meta property="og:title" content="Indemma">
+<meta property="og:description" content="Indemma is a 3D client for MUME: the same game, with Middle-earth drawn around you. In alpha, looking for testers.">
+<meta property="og:image" content="https://lachupe.github.io/indemma/img/z1.jpg">
+<meta property="og:url" content="https://lachupe.github.io/indemma/">
+<style>
+@font-face {
+  font-family: 'Alegreya';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/f0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Alegreya';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(fonts/f1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Alegreya';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/f0.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Alegreya';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/f1.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/f2.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/f3.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/f4.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/f5.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+:root { --bg: #151a1d; --text: #e4e1d8; --dim: #9ea49f; --gold: #cfae62; --line: #2d363b;
+  --head: "Alegreya", Georgia, serif; --body: "Alegreya Sans", system-ui, sans-serif; color-scheme: dark; }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.6 var(--body); }
+pre { margin-top: .6rem; margin-bottom: 1.4rem; overflow-x: auto; }
+pre code { display: block; padding: .6rem .8rem; }
+.draft { max-width: none; margin: 0; padding: .4rem 16px; text-align: center; background: var(--gold); color: var(--bg); font-size: .95rem; }
+section { max-width: 960px; margin: 0 auto; padding: 0 16px 80px; }
+header { text-align: center; padding: 48px 0 24px; }
+header.small { text-align: left; padding-bottom: 0; }
+.mark { display: block; margin: 0 auto .6rem }
+h1, h2, h3 { font-family: var(--head); line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 7vw, 3.6rem); margin: .2rem 0; }
+h2 { font-size: 1.7rem; margin: 3.5rem 0 .8rem; }
+h3 { font-size: 1.2rem; margin: 2rem 0 .4rem; }
+section > :not(figure, header), header.small > * { max-width: 40rem; margin-left: auto; margin-right: auto; }
+header p { margin: .3rem auto; }
+.lead { font-size: 1.35rem }
+a { color: var(--gold) }
+a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px }
+.actions { display: flex; gap: 1.5rem; justify-content: center; align-items: center; margin-top: 1.2rem !important; }
+.button { background: var(--gold); color: var(--bg); text-decoration: none; font-weight: 700; padding: .55rem 1.6rem; border-radius: 4px; }
+figure { margin: 2.2rem 0 0 }
+figure img { display: block; width: 100%; height: auto; border-radius: 4px; }
+figcaption { display: flex; justify-content: space-between; gap: 1rem; color: var(--dim); font-size: .95rem; padding-top: .4rem; }
+.ph { color: var(--gold); font-size: .8rem }
+.intro { margin-top: 2.5rem }
+.features { list-style: none; padding: 0; }
+.features li { padding: .6rem 0; border-top: 1px solid var(--line); }
+blockquote { border-left: 3px solid var(--gold); padding-left: 1rem; font-family: var(--head); margin-top: 1.5rem; }
+code, kbd { font-family: ui-monospace, Menlo, monospace; font-size: .85em; background: var(--line); padding: .1em .35em; border-radius: 3px; }
+</style>
+</head>
+<body>
+<section id="main">
+<header>
+  <img class="mark" src="img/logo-c.png" alt="Indemma in Tengwar" width="150" height="150">
+  <h1>Indemma</h1>
+  <p class="lead">MUME, with Middle-earth drawn around you.</p>
+  <p>Alpha. We are looking for testers.</p>
+  <p class="actions"><a class="button" href="https://github.com/lachupe/indemma/releases/latest">Download</a> <a href="#details">Details</a></p>
+</header>
+<figure class="hero"><a href="img/z1.jpg" data-zoom><img src="img/z1.jpg" alt="A small figure on the snowy summit beside Durin's Tower, with Caradhras and the Misty Mountains beyond" loading="eager"></a><figcaption>From the peak of Zirakzigil</figcaption></figure>
+<p class="intro">The idea is to see how far we can shift from text to graphics, with text becoming something of a sidekick. And to show some of the beauty of MUME from a completely different perspective.</p>
+<p class="intro">It is the same MUME. Your account and characters stay as they are, and nothing changes on the server.
+Indemma shows the game's text, sends your commands and draws the room you are in and the land around it.</p>
+<figure class=""><a href="img/t-oldroad.jpg" data-zoom><img src="img/t-oldroad.jpg" alt="A traveller on an old road past ruins, with the Misty Mountains ahead" loading="lazy"></a><figcaption>On the old road east</figcaption></figure>
+<figure class=""><a href="img/t-gorge.jpg" data-zoom><img src="img/t-gorge.jpg" alt="A river in a deep gorge west of the Grey Mountains, near the new orc caves" loading="lazy"></a><figcaption>West of the Grey Mountains</figcaption></figure>
+<figure class=""><a href="img/t-bree.jpg" data-zoom><img src="img/t-bree.jpg" alt="The road leading up to the gate of Bree" loading="lazy"></a><figcaption>At the gate of Bree</figcaption></figure>
+<figure class=""><a href="img/t-causeway.jpg" data-zoom><img src="img/t-causeway.jpg" alt="A raised stone road on arches across a river" loading="lazy"></a><figcaption>The Great Causeway</figcaption></figure>
+<figure class=""><a href="img/c-m4e-lake-n.jpg" data-zoom><img src="img/c-m4e-lake-n.jpg" alt="A rock cavern under the Redhorn Pass with a pillar of stone, seen through the character's eyes" loading="lazy"></a><figcaption>Under the Redhorn Pass</figcaption></figure>
+<figure class=""><a href="img/t-hero.jpg" data-zoom><img src="img/t-hero.jpg" alt="A traveller on the Old East Road between hedges and rocks, with mist on the low ground and mountains ahead" loading="lazy"></a><figcaption>The Old East Road</figcaption></figure>
+<h2>Made for playing</h2>
+<ul class="features">
+  <li><b>Type as you always have.</b> Aliases, keys, actions and quick prompts, and it can convert the ones from your old client.</li>
+  <li><b>Or click.</b> Fights, doors, shops, guilds and your inventory have their own controls.</li>
+  <li><b>Arrange it your way.</b> Windows move and remember their place, group cards can be dragged into order, and Communications can be pinned on screen.</li>
+  <li><b>Three views.</b> From above, over your shoulder, or through your own eyes.</li>
+  <li><b>Time, weather and sound.</b> Night falls, rain comes, and there is music.</li>
+  <li><b>Explore offline.</b> Walk the world without logging in.</li>
+  <li><b>Alone or beside your client.</b> It connects to MUME by itself. MMapper is optional; to use it you need the project's version.</li>
+</ul>
+<figure class=""><a href="img/c-n2-inn-wet-w.jpg" data-zoom><img src="img/c-n2-inn-wet-w.jpg" alt="Rain falling on a cobbled street in Bree at night, between timbered houses with lit windows" loading="lazy"></a><figcaption>Rain in Bree</figcaption></figure>
+<figure class=""><a href="img/c-n2-hedge-w.jpg" data-zoom><img src="img/c-n2-hedge-w.jpg" alt="A dirt road past hedges and trees under a starry sky, with a small timbered house ahead" loading="lazy"></a><figcaption>By the Bree hedge</figcaption></figure>
+<figure class=""><a href="img/t-world.jpg" data-zoom><img src="img/t-world.jpg" alt="The whole known world seen from far above, from the Blue Mountains to Mirkwood, with the regions named" loading="lazy"></a><figcaption>The known world</figcaption></figure>
+<h2>Join the alpha</h2>
+<ol>
+  <li><a href="https://github.com/lachupe/indemma/releases/latest">Download the launcher</a> for Linux, Windows or macOS and unpack it.</li>
+  <li>Start it. It fetches the game, about 3.5 GB, and keeps it up to date.</li>
+  <li>Press <b>Play Indemma</b>, then <b>Play online</b> or <b>Play offline</b>.</li>
+</ol>
+<p>We are aiming for 16 GB of memory and a graphics card with 4 GB of video memory (with Vulkan on Linux or
+Windows), plus 10 GB of free disk. If memory is tight, try the Laptop or Minimum graphics preset. Integrated graphics
+share the computer's memory, and we are still testing how well they run. macOS 13.3 or newer has had little testing.
+Windows and macOS warn about the program the first time;
+<a href="https://github.com/lachupe/indemma/blob/main/Installing.md">the install guide</a> shows how to open it.</p>
+<h3>Where it has run</h3>
+<ul>
+<li><b>Desktops:</b> Windows and Linux, with NVIDIA GeForce RTX cards from the 30 to the 50 series and 8 to 16 GB of video memory.</li>
+<li><b>Less video memory:</b> it has also run on a GeForce RTX 3050 Ti with 3 GB.</li>
+<li><b>Laptops:</b> recent Intel integrated graphics, on lighter settings.</li>
+<li><b>Memory:</b> these machines have around 32 GB. 16 GB is the recommended amount.</li>
+<li><b>Mac:</b> tried on one Intel Mac with an older Radeon card. It runs, but badly.</li>
+<li><b>Not proven yet:</b> AMD cards on Windows or Linux, and newer Macs. Tell us how it goes.</li>
+</ul>
+<h3>Telling us what is wrong</h3>
+<p>Press the flag at the top right, or type <code>#createticket</code> and a few words. The report carries the room you
+are in. To send reports you join the data collection program, which the game asks about;
+<a href="https://github.com/lachupe/indemma/blob/main/docs/current/player-guide.md#reporting-a-problem">here is what is sent</a>.</p>
+<h3>What is still rough</h3>
+<p>Some models are missing, some places do not yet match their descriptions, and weaker computers may struggle.
+That is what we want to hear about.</p>
+</section>
+
+<section id="details" hidden>
+<header class="small">
+  <p><a href="#main">Back</a></p>
+  <h1>A closer look</h1>
+</header>
+<h2>The screen</h2>
+<figure class=""><a href="img/ui.jpg" data-zoom><img src="img/ui.jpg" alt="A group fight on a mountain path, with seven parts of the screen numbered" loading="lazy"></a><figcaption>A group fight on a mossy path</figcaption></figure>
+<ol>
+<li>You: health, mana and moves.</li>
+<li>The room: its name, who is here, the exits.</li>
+<li>Your group, one frame each.</li>
+<li>The minimap.</li>
+<li>The command line, with the game's text above it.</li>
+<li>Twelve slots for skills, spells, commands and aliases, on F1 to F12.</li>
+<li>Your mood and your OB, DB and PB.</li>
+</ol>
+<p>Hold <kbd>Alt</kbd> in the game and after a moment every control shows its key and a short note.</p>
+<h2>Connecting</h2>
+<p>Indemma connects to MUME by itself. If you prefer, it goes through MMapper, but you need the project's version of it: an ordinary MMapper will not work. That way it can also follow along while you play from another client.</p>
+<p>It can let a text client such as Powwow or TinTin++ connect through it too. That is off until you switch it on.</p>
+<h2>Your commands</h2>
+<p>Aliases, keys and actions are written the way powwow writes them: <code>#alias</code>, <code>#bind</code>, <code>#action</code>. Indemma can also convert the keys and aliases of the client you use now.</p>
+<h3>What is new</h3>
+<p><b>Put a line where you want it.</b> A kind of line or event can go to the log, beside your portrait, large over the fight, or nowhere, with its own colour and sound.</p>
+<pre><code>#reaction comm.tell zone=banner
+#mark ^$1 tells you=yellow bold {$1}</code></pre>
+<p><b>Decide what deserves a notification.</b> An action can raise a pop-up instead of one more line that scrolls away.</p>
+<pre><code>#action ^You are hungry.=#notice eat something</code></pre>
+<p><b>Quick prompts.</b> One key opens a small field, you type the words, Enter sends. The tell prompt remembers who has told you something.</p>
+<pre><code>#bind T=#prompt -pick=tellers tell: tell $0
+#bind G=#prompt gtell: tell group $0</code></pre>
+<p><b>The whole keyboard.</b> While you are not typing, any key can carry a command, also with Shift, Ctrl or Alt, on press, release or hold. Actions can even change what a button does.</p>
+<pre><code>#bind K=kill $target
+#action ^You wield a bow=#slot 1 Shoot=shoot $target</code></pre>
+<h2>The map</h2>
+<p>The rooms and exits are the MUME map you know from MMapper. Indemma lays them out as land: heights from an
+elevation map of Middle-earth, then adjusted so that a way up really goes up. Zoom all the way out to see the whole
+known world, and click a region to read about it beside Freyja's painting. There is a minimap for finding your way.</p>
+<h2>Three views</h2>
+<p>Press <kbd>V</kbd> to change. From above is best for moving and fighting. Third person follows your back. First
+person shows the far hills and landmarks. In the last two, <kbd>W</kbd> goes the way you look; the keypad keeps its
+compass directions.</p>
+<figure class=""><a href="img/t-above.jpg" data-zoom><img src="img/t-above.jpg" alt="A Shire road past orchards and fields, seen from above" loading="lazy"></a><figcaption>From above</figcaption></figure>
+<figure class=""><a href="img/t-third.jpg" data-zoom><img src="img/t-third.jpg" alt="A traveller in a light wood, seen from behind, with a river beyond" loading="lazy"></a><figcaption>Third person</figcaption></figure>
+<figure class=""><a href="img/t-eyes.jpg" data-zoom><img src="img/t-eyes.jpg" alt="A cobbled road rising under an oak, through the character's eyes" loading="lazy"></a><figcaption>First person</figcaption></figure>
+<h2>Near and far</h2>
+<p>The world is not drawn to one scale. Close to you, trees and rocks are few and large and houses nearly fill their square. Farther off, and as you zoom out, they become smaller and more numerous. Land, roads, rivers and bridges stay where they are, at the same size.</p>
+<h2>How the world is made</h2>
+<p>Nobody built thirty thousand rooms by hand. An AI read the description of each one, and every detail it took has
+to be quoted from that text. <b>Exits decide where you can walk. The words decide what you see.</b></p>
+<blockquote>The road gently curves east and south. A sizable dike and a towering hedge that appear to comprise Bree's
+natural defences run side by side to the west of the road.</blockquote>
+<figure class=""><a href="img/t-barley.jpg" data-zoom><img src="img/t-barley.jpg" alt="The road outside Bree, with a tall hedge to the west and a field closed by a wooden fence" loading="lazy"></a><figcaption>That room in the game: the towering hedge to the west</figcaption></figure>
+<p>Many of the models were also made with AI tools. Players' reports are how the mistakes get
+found.</p>
+<h2>Rooms inside places</h2>
+<p>As a rule, one room is one square. A house, cave or cellar with more rooms than will fit is a place of its own inside: from outside you see only its door, mouth or hatch, and you step in. Now and then two or three small rooms are drawn together on one square instead.</p>
+<h2>Memory</h2>
+<p>Plan for about 14 GB of memory or more. With less, the game still starts, but keeps less loaded and may stutter.</p>
+<h2>Discovery mode</h2>
+<p>If you would rather not be shown the whole map, turn on Discovery mode. Only rooms your character has entered are
+drawn, and secret doors appear once you have found them.</p>
+<figure class=""><a href="img/d6.jpg" data-zoom><img src="img/d6.jpg" alt="The explored part of Fornost drawn in Discovery mode, with fog over the land not yet walked" loading="lazy"></a><figcaption>Only where you have been</figcaption></figure>
+<p><a href="#main">Back to the start</a> · <a href="https://github.com/lachupe/indemma">Source code and full credits</a></p>
+</section>
+<script>
+function view() {
+  const at = ["#details"].includes(location.hash) ? location.hash.slice(1) : "main";
+  for (const id of ["main", "details"]) document.getElementById(id).hidden = id !== at;
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", view);
+view();
+document.querySelectorAll("[data-zoom]").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault();
+  const img = a.querySelector("img");
+  if (document.fullscreenElement) document.exitFullscreen();
+  else img.requestFullscreen?.().catch(() => {});
+}));
+document.addEventListener("click", () => { if (document.fullscreenElement?.tagName === "IMG") document.exitFullscreen(); }, true);
+</script>
+</body>
+</html>
