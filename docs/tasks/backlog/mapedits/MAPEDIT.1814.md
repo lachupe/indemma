@@ -156,3 +156,7 @@ The user, 2026-12-30, on the outline: "Right now wolf gate entrance is like /-|"
 ## Correction 2026-12-30: the sketch is the side profile
 
 The note "The user's shape" read the sketch as left and right; that was this session's misreading, not the user's words. Measured on the model: from the side (door left, back right) its top rises from 7.8 to 11.35 model units and ends in an upright back, which is "/-|"; from the front it is nearly a box. So "|-\" = tall over the door, falling to the back, a bit smaller, the door still on 8345 west. A left-right mirror does not give it; the rock is reshaped. Figures: <storage>/topics/mapfix-1230/wolf-gate-1814.md
+
+## The user's texture 2026-12-30
+
+The user, 2026-12-30: "Would be great to also apply the same texture as surrounding mountain!" Acceptance: the rock of the gate wears the rock of the mountain round it, same scale and tone; the masonry, steps and door keep their own look.
