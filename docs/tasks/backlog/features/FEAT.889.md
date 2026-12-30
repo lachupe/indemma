@@ -170,3 +170,7 @@ The architect, 30 December (2f97073c9304): First Hall pier pairs at 20, 28, 36 a
 ## Note 2026-12-30
 
 Durin's Gate trial, second review 30 December (review-6.md): hold for one line, the paints were read before they were set; mended as the reviewer asked on feat/moria-durins-gate-1229 @ 936712b534, no third review needed. Next: great_way_gate_smoke once, then one batch of 20 pictures, both after bake1230e has landed and agreed with the architect.
+
+## Note 2026-12-30
+
+First Hall and Broad Stair trial drafted on feat/moria-first-hall-1230 @ 65f05c4409 to the architect's measures, by lantern and by day; not run and not reviewed yet. It waits behind the Durin's Gate run, which waits for bake1230e (still in its gate after the bake, waiting for a slot at 21:20).
