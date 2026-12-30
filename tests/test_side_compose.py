@@ -13,8 +13,10 @@ from bake.coarse_plan import plan_world as pw
 from bake.edges.kit_face import PARAPET_LOW
 from bake.side_pieces.battlements import KERB_LOW
 from bake.inputs import side_words
+from bake.inputs import town_ring
 from bake.water import fall_cliff as fc
 from bake.side_pieces import side_compose as sc
+from bake.side_pieces import side_houses
 from bake.side_pieces import side_wall_openings
 from bake.inputs import spaces
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
@@ -662,6 +664,39 @@ class RoofRooms(unittest.TestCase):
     def test_a_place_is_not_made_by_words_about_elsewhere(self):
         self.assertFalse(sc.is_place({"text": "To the far south small fences surrounding cultivated fields can be spotted."}))
         self.assertTrue(sc.is_place({"text": "A heap of bones lies in the far southwest corner and a fence surrounds you."}))
+
+
+class FarHedgesAndWalls(unittest.TestCase):
+    def test_eastward_and_the_like_name_a_side(self):
+        for side, word in (("north", "northward"), ("south", "southwards"), ("east", "eastward"), ("west", "westwards")):
+            said = side_words.side_sentences("%s a tall hedgerow runs." % word.capitalize(), side)
+            self.assertIn("hedgerow", said, word)
+
+    def test_a_far_clause_after_whilst_leaves_the_near_side_its_hedge(self):
+        text = ("Eastward, beyond a tall hedgerow, a barren plain opens out before you, "
+                "whilst to the south, in the far distance, the road meets a river.")
+        self.assertIn("hedgerow", side_words.near_sentences(text, "east"))
+        self.assertNotIn("hedgerow", side_words.near_sentences(text, "south"))
+
+    def test_what_is_not_far_is_here(self):
+        for side, text in (("north", "Not far to the north are the walls."),
+                           ("north", "A stair in the north wall leads up not too far\naway."),
+                           ("west", "Not too far west of here, the wall ends."),
+                           ("south", "High on the broad southern wall, you can see far away.")):
+            self.assertIn("wall", side_words.near_sentences(text, side), text)
+
+    def test_a_hedge_seen_far_off_is_no_hedge_between_two_rooms(self):
+        rooms = {"a": {"text": "You can see the hedge far north."}, "b": {"text": "The hedge lies far to the south."}}
+        self.assertFalse(pw.both_say_hedge(rooms, "a", "b", "north"))
+        rooms = {"a": {"text": "A hedge runs to the north."}, "b": {"text": "A hedge runs to the south."}}
+        self.assertTrue(pw.both_say_hedge(rooms, "a", "b", "north"))
+
+    def test_a_town_side_takes_no_wall_from_a_wall_seen_far_off(self):
+        edge = {"a": "a", "dir_a": "north"}
+        for text, walled in (("Far to the north a city wall can be seen.", False), ("A city wall rises to the north.", True)):
+            got = side_houses.what({"rooms": {"a": {"text": text, "terrain": "CITY"}}}, edge)
+            self.assertEqual(got == side_houses.WALL_COURSE, walled, text)
+            self.assertEqual(town_ring.named_below({"text": text}) == ("north",), walled, text)
 
 
 class BuiltPlaces(unittest.TestCase):
