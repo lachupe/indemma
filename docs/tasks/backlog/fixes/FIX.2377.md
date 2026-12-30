@@ -69,3 +69,7 @@ click_views_smoke uses the north door instead. Needs a dump of WayRecords.sides_
 - remaining: after the bake: 98918 north open and closed, from both sides, beside the ruined house
 - source: storage/topics/bugfixing-1230/review-305.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Note 2026-12-30
+
+30 Dec, Bugfixing: joined with MAPEDIT.1799 and MAPEDIT.1800 on fix/doors-bake-1230 @ e7424a7aa643f25a7d6baad3cecd60ecfa580028; review 306 LAND, gate PASSED, needs a bake; optional in the bake of 30 Dec 22:00. Missing guard, not urgent: no Python test holds the unseen exclusion in seat_faces().
