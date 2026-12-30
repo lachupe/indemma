@@ -134,3 +134,7 @@ The user, 30 December, on the Gate and Crossroads pictures: "You have brand new 
 ## Note 2026-12-30
 
 Age layer for the Gate trial written: dust with worn lanes along open ways, stained walls, dark broken lamps, chips near the walked lane. Branch feat/moria-durins-gate-1229 @ 79fc4b6fde; paper check for a lone arrival and a party of 12 done, shaders pass a GLSL check, not run by the engine. Only the player's own light shines on stone in the game, companions add none.
+
+## Note 2026-12-30
+
+The Gate trial's darkness is measured from whoever carries the light, same reach and lamp (architect, 12:52). Branch feat/moria-durins-gate-1229 @ c41f17c095, not run by the engine.
