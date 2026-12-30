@@ -1,23 +1,22 @@
 ---
 id: "FIX.2384"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "No place of the form is left in src"}
 topic_plan: "self"
 fast_check: "repo check"
 deep_check: "landing gate"
 track: "Bugfixing"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "f95e739e3d01", "verdict": "land", "check": ["test_architecture_scan.py"], "source": "storage/topics/bugfixing-1224b/review-independent-182.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230d@26c881f1725a0eb96469c806471e3dd0cebaf2fd"
-worktree: "mume3d-bf-2383"
-stage_note: "Gate --landing passed on this SHA; for 0.6.1, no bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2383", "branch": "fix/bugfixing-nobake-1230d@26c881f1725a0eb96469c806471e3dd0cebaf2fd", "started": "2026-12-30T10:10:27Z"}
+landed: "c2c7dd5efc0d 2026-12-30"
+landed_work: "26c881f1725a"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "f95e739e3d01", "verdict": "land", "check": ["test_architecture_scan.py"], "source": "storage/topics/bugfixing-1224b/review-independent-182.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "c2c7dd5efc0d 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (it judged f95e739e3d01, the work is 26c881f1725a) \u00b7 planned: scenario \u00b7 No place of the form is left in src"
 ---
 
 # FIX.2384 — Six more places may put an untyped empty list into a typed one

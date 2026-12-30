@@ -1,22 +1,21 @@
 ---
 id: "FIX.2379"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"visual": "No black shape stands outside the rock from the capture rooms"}
 topic_plan: "self"
 fast_check: "named by the worker"
 deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230d@26c881f1725a0eb96469c806471e3dd0cebaf2fd"
-worktree: "mume3d-bf-1784"
-stage_note: "Gate --landing passed on this SHA; for 0.6.1, no bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230d@26c881f1725a0eb96469c806471e3dd0cebaf2fd", "started": "2026-12-30T10:10:15Z"}
+landed: "fabaa1f61299 2026-12-30"
+landed_work: "26c881f1725a"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.2379 names FIX.2197; say whose request it is with task_index.py set FIX.2379 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.2379 — A black hole in the wall over the stair down in the dwarven crafts hall (69 north)
