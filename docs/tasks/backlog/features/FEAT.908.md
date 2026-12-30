@@ -15,7 +15,7 @@ branch: "feat/effect-timers-1230"
 worktree: "mume3d-hs-models"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "feat/effect-timers-1230", "started": "2026-12-30T11:57:21Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-review: {"reviewer": "independent reviewer agent (fresh context)", "model": "opus", "day": "2026-12-30", "sha": "49e9378cdaa7", "verdict": "land", "check": ["effects_strip_smoke"], "source": "storage/topics/hardening-1230/review-FEAT.908.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+review: {"reviewer": "independent reviewer agent (fresh context)", "model": "opus", "day": "2026-12-30", "sha": "2ae25db0a3fb", "verdict": "land", "check": ["effects_strip_smoke"], "source": "storage/topics/hardening-1230/review-FEAT.908.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FEAT.908 — Effects that last stand as notifications in the lower right corner with a timer ticking up against the expected time
@@ -75,3 +75,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Tests at 49e9378cda: 9 of 9 affected smokes, landing gate passed. The row checks were seen red without the change (43ca02df54); the renewal, own-average and trouble-time checks came later and were not seen red. Open: a look at the picture; many timed rows shorten an open side panel (floor 120 px).
+
+## Independent review 2026-12-30 · 2ae25db0a3fb · independent reviewer agent (fresh context)
+
+- reviewer: independent reviewer agent (fresh context)
+- model: opus
+- day: 2026-12-30
+- sha: 2ae25db0a3fb
+- verdict: land
+- check: effects_strip_smoke
+- source: storage/topics/hardening-1230/review-FEAT.908.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
