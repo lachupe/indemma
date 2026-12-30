@@ -97,6 +97,8 @@ func waiting_lines_keep_their_times() -> void:
 
 func a_drag_outlives_old_lines() -> void:
 	var label: RichTextLabel = console.transcript
+	var window_before: Vector2i = root.size
+	root.size = Vector2i(1280, 800)
 	await settle(ConsoleLines.SPARE + 10)
 	for n: int in range(3000, 3060):
 		now = BASE + float(n)
@@ -104,8 +106,13 @@ func a_drag_outlives_old_lines() -> void:
 	await settle(3)
 	var waiting: int = console.overdue_lines()
 	var at: Vector2 = label.get_global_rect().position + Vector2(6.0, label.size.y - 12.0)
+	var pressed: Array[InputEvent] = []
+	var hear := func(event: InputEvent) -> void: pressed.append(event)
+	label.gui_input.connect(hear)
 	press(at, true)
 	await settle(4)
+	label.gui_input.disconnect(hear)
+	check(not pressed.is_empty(), "the press lands on a line of the log")
 	var held: int = console.overdue_lines()
 	var move := InputEventMouseMotion.new()
 	move.position = at + Vector2(60.0, 0.0)
@@ -123,6 +130,7 @@ func a_drag_outlives_old_lines() -> void:
 	label.deselect()
 	await settle(ConsoleLines.SPARE + 10)
 	check_eq(console.overdue_lines(), 0, "let go of, they leave")
+	root.size = window_before
 
 func press(at: Vector2, down: bool) -> void:
 	var event := InputEventMouseButton.new()
