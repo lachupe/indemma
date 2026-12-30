@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1641"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,10 +16,6 @@ fast_check: "test_side_stretch.py"
 deep_check: "picture of the reported view on the new bake"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "42f7335ac9fa 2026-12-30"
-landed_work: "a9085d8c5e98"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "a9085d8c5e98", "verdict": "land", "check": ["test_side_stretch.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-houses.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "42f7335ac9fa 2026-12-30"}
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: pictures after the next bake; the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1641 — this window has nothing behind it, no house of anything
@@ -154,3 +150,7 @@ Hardening, from the picture (the machine reading above misses it): seen from Hil
 - remaining: pictures after the next bake
 - source: storage/tmp/hardening/review-houses.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-30: failed
+
+The landing ba3f8c9c9bf9 names it in a `Fixes:` trailer, but its rooms (117664) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1641): an unchanged room cannot pass, so it is open again.
