@@ -11,7 +11,7 @@ from tools.house_lab.rough_houses import DEEP, SIDES, Body, Build, Hole, Roof, r
 PEAK = 8.3
 OAK, OAK_PANEL, BACKING = "6b5138", "8a6844", "655a4c"
 NEAR, MIDDLE = 0, 1
-SMALL = {"footstone": NEAR, "tuft": NEAR, "bank": MIDDLE, "rubble": NEAR, "patch": NEAR, "window": MIDDLE, "board": MIDDLE, "gable": MIDDLE, "post": MIDDLE, "roofplank": NEAR}
+SMALL = {"footstone": NEAR, "tuft": NEAR, "bank": MIDDLE, "rubble": NEAR, "patch": NEAR, "board": MIDDLE, "gable": MIDDLE, "post": MIDDLE, "roofplank": NEAR}
 LEVEL = 0.02
 BANDS = 3
 SLATES = ("8d8579", "7f786d", "979083", "867c6c")
