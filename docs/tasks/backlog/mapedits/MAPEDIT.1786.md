@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "cc25ebcbc694fbbb352c664728fc416c"
 requested_at: "2026-12-30T00:09:56Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Right click a figure, thing or door in first and third person: it acts as from the high view", "visual": "Seen in the game: it acts as from the high view"}
+topic_plan: "self"
+fast_check: "click_views_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1786 — right click in fps does not work
