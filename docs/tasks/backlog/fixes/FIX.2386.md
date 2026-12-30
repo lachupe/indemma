@@ -16,36 +16,27 @@ deep_check: "next planned bake, then stills of 3144 and 3145 from low and high"
 # FIX.2386 — Maggot's farm: the kennel wears a hobbit hole over its walls, and an underground room is drawn at ground level
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: seen by the House kit session in its pictures of the landed bake, 2026-12-30.
+Outcome: the kennel 3145 is a plank building under one plain roof; the underground room of the farm lies below ground.
+Depends on: none
+Constraints: needs the next planned bake, none of its own.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 3145 shows one building with one plain roof, no hobbit hole.
+- Nothing stands behind the kennel, seen low and high from 3144 and 3145.
+- Every way of the farm still leads where the map says.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+smial word test, tests/test_place_by_hand.py, tests/test_overlay_check.py; pictures 3144 and 3145 after the bake.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause: <storage>/topics/after-bake2-1230/FAULTS.md section 3.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30. Being built on fix/seen-after-bake2-1230.

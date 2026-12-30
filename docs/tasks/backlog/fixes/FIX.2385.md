@@ -16,39 +16,29 @@ deep_check: "stills of 11567 and 17860 beside a slate roof"
 # FIX.2385 — Flat stone roofs are a bare beige slab without any stone surface
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: seen by the House kit session in its pictures of the landed bake, 2026-12-30.
+Outcome: flat stone roofs show the scanned stone on deck, parapet and outer face; no other roof kind changes.
+Depends on: none
+Constraints: client only, no bake input.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The flat roofs at 11571 (Tharbad) and 3855 (Fornost) show stone courses near and at map distance, no plain slab.
+- A roof still opens round the figure behind it and is gone over the room you stand in.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/roof_dome_smoke.gd, tests/variance_smoke.gd, tests/test_warm_declared.py; pictures 11567 and 17860.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause and count: <storage>/topics/after-bake2-1230/FAULTS.md section 2; review: REVIEW-roofs.md beside it. No snow and no wet look, as on kit roofs.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30. Commit: d5d6f76ccb on fix/stone-roof-surface-1230.
 
 ## Note 2026-12-30
 
