@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Use the balanced 28 m Knife. Keep hidden entrances, upstairs window and movement intact. Dock moves 8 m east with 11597 facing it, 11596 centred per \u201cin 11596 it may be ok to stay centered\u201d. Inspect water and both banks."}
+topic_plan: "self"
+fast_check: "Solve layout and check every changed edge, both ways, plus plot fit and spec drift."
+deep_check: "Package bake and inspect full approaches, collision and group placement at the revised streets and river."
 ---
 
 # MAPEDIT.1802 — Tharbad Snake Alley, Golden Knife and the eastward dock
