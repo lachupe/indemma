@@ -65,3 +65,7 @@ Blockers / unverified: FEAT.715 step 2.
 ## Note 2026-12-22
 
 From the C++ session (board cd4435e1a749, 2026-12-22, K4 of FIX.1331): the core's 5 s clock stretches while a pager or a casting spinner runs, the shop's own 6 s (COSTLY_ANSWER_S, trade_state.gd process) does not. After a change of keeper in the same room the old purchase's late 'done' can then show beside the new keeper's Buy (trade_window.gd reset_footer). A misplaced message, no second purchase. Goes away when the window follows its own command's state and keeps no clock, which is this ticket.
+
+## Proposal 2026-12-30, not yet decided by the user
+
+The user, 2026-12-30: "Lets refine feat 719, including the visuals part - do we want some display on the button itself? Net to it? In the dialog?" Proposed: the button shows only that it waits (dimmed, gold foot line, as HudStyle.pending()), the words stand beside it in the window (ActionReceipt), and on bars without room above the bars, only when refused or unclear. Unclear keeps the line and reads Buy again. Hit, skills and doors: the line only, a second press goes. Mock-up: <storage>/topics/cockpit-looks-1230/index.html. The core sends MMapper.Command.State (spec section 38); no script under src/ reads it yet, so that reader is the first step.
