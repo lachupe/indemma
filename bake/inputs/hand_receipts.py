@@ -56,6 +56,7 @@ ROOM_FIELD_ANSWERS = {
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
     "way_stands": ("held", "tests/test_way_stands.py"),
     "open_over_water": ("held", "tests/built_floor_smoke.gd"),
+    "floor_basin": ("held", "tests/floor_basin_smoke.gd"),
     "note": ("words", "a note for people: applies nothing"),
     "by": ("words", "names who chose the model: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),

@@ -324,6 +324,7 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	else:
 		MapTerrain.build(self, catalogue, patch, overlay)
 		BedStair.build(self)
+		FloorBasin.build(self, catalogue)
 	TreeWordsJob.plan(self, catalogue, patch)
 	if roof_walk == null and spiral_share.is_empty() and StoreyRead.see_through(catalogue.layout, id, catalogue.drawn):
 		MapTerrain.see_through_floor(self, catalogue)

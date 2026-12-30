@@ -124,6 +124,7 @@ const FIELDS: Dictionary = {
 	"mist": "mist",
 	"lamp": "lamp",
 	"open_over_water": "flag",
+	"floor_basin": "floor_basin",
 	"waterfront": "waterfront",
 	"stands_on": "stands_on",
 	"particles": "reading_kind",
@@ -587,6 +588,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			return true
 		"flag": return value is bool
+		"floor_basin":
+			return FloorBasinSpec.valid_record(value)
 		"house_words":
 			return valid_house_words(value)
 		"filler":

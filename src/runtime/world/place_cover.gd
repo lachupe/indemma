@@ -104,6 +104,8 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 		var entry: Variant = rooms[id]
 		if not entry is Dictionary or not (entry as Dictionary).get("ground_cover") is Dictionary:
 			continue
+		if (entry as Dictionary).has("floor_basin"):
+			continue
 		var key: String = str(id)
 		if not map.room_table.has(key) or Vocab.has_terrain("water_and_under", BakedRooms.water_terrain(map, key, "FIELD")):
 			continue

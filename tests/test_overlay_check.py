@@ -91,6 +91,8 @@ PATCH_VALUES = {
     "water_pace": ({"pace": 1.0, "origin": "x"}, 5.0),
     "water_dry": ({"ground": "bed", "origin": "reading", "evidence": "x"}, {"ground": "marsh"}),
     "landmark": ({"family": "x", "slot": "edge_north"}, {"family": "x", "slot": "middle"}),
+    "floor_basin": ({"at": [4.625, -4.625], "radius": [4.0, 4.0], "rim": 0.5, "shelf": 0.8, "water": -0.28, "depth": -0.85, "evidence": "test"},
+                    {"at": [4.625, -4.625], "radius": [4.0, 4.0], "rim": 0.5, "shelf": 0.8, "water": 0.0, "depth": -0.85, "evidence": "test"}),
 }
 
 SPACE_VALUES = {

@@ -23,6 +23,7 @@ var sides_known: Array[Dictionary] = []
 var down_hole := Rect2()
 var open_over_water: bool = false
 var down_round: bool = false
+var floor_basin: Dictionary = {}
 var facts := RoomGroundFacts.new()
 var metas: Dictionary = {}
 var key: String = ""
@@ -58,6 +59,7 @@ func read() -> void:
 		ground_across = layout.ground.cell_grounds(id)
 	sides_known = KnownWays.side_facts(catalogue, id, knowledge)
 	open_over_water = TypedRead.flag(patch, "open_over_water")
+	floor_basin = FloorBasinSpec.of(patch, layout.dims_of(id))
 	var down_anchor: Dictionary = down_hole_anchor(patch)
 	down_hole = Rect2() if down_anchor.is_empty() else RoomSpots.hole_rect(down_anchor)
 	down_round = not down_anchor.is_empty() and WayShape.round_hole(down_anchor)
@@ -205,6 +207,7 @@ func ground() -> void:
 		if layout.ground.ground_type(id) in GroundKinds.WATER_TYPES and overlay != null and not ground_across.is_empty() else null
 	var pool: Vector4 = BakedRooms.vector(catalogue, id, "pool") if overlay != null and not ground_across.is_empty() else Vector4.ZERO
 	metas["pool"] = null if pool == Vector4.ZERO else pool
+	metas["floor_basin"] = null
 	deferring = true
 	dressed = true
 	lay(tint, layout.ground.ground_type(id), 0.0, true)
@@ -314,6 +317,7 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 	input = {"params": params, "lift": lift,
 		"hidden": surfaced or (terrain_type >= GroundKinds.TYPES["WATER"] and FrameLandFile.sheet_room(layout, id))}
 	var holes: Array[Rect2] = []
+	var cut_basin: bool = false
 	if height == 0.0:
 		holes = inner_floors(catalogue, id, knowledge)
 		if open_over_water:
@@ -324,6 +328,17 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 					holes.append(water_cut(street, layout.rect_in(below, frame)))
 		if down_hole.has_area():
 			holes.append(down_hole)
+		cut_basin = relief.is_empty() and not bridge and not surfaced and not miniature and not open_over_water \
+			and terrain_type < GroundKinds.TYPES["WATER"] and not floor_basin.is_empty()
+		if cut_basin:
+			var basin_cut: Rect2 = floor_basin["cut_rect"]
+			for existing: Rect2 in holes:
+				if existing.intersects(basin_cut):
+					cut_basin = false
+					break
+			if cut_basin:
+				holes.append(basin_cut)
+				metas["floor_basin"] = floor_basin
 	if height == 0.0 and not relief.is_empty():
 		input["relief"] = relief
 		input["holes"] = holes
@@ -338,8 +353,13 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 			rectangles = with_skirt(rectangles, dims)
 		input["rectangles"] = rectangles
 		input["height"] = height
+		var round_holes: Array[Rect2] = []
 		if height == 0.0 and down_round and down_hole.has_area():
-			input["round_holes"] = [down_hole]
+			round_holes.append(down_hole)
+		if cut_basin:
+			round_holes.append(floor_basin["cut_rect"])
+		if not round_holes.is_empty():
+			input["round_holes"] = round_holes
 
 func stamp() -> String:
 	var context := HashingContext.new()

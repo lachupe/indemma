@@ -46,7 +46,7 @@ FIELDS = {
     "instance_grade": "instance_grade",
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
     "water_pace": "water_pace", "water_dry": "water_dry", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp",
-    "open_over_water": "flag", "waterfront": "waterfront", "stands_on": "stands_on",
+    "open_over_water": "flag", "floor_basin": "floor_basin", "waterfront": "waterfront", "stands_on": "stands_on",
     "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "by": "text", "house_group": "text", "house_inside": "flag", "house_stands": "flag",
     "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag", "roof_state": "roof_state", "roof_open_side": "roof_side", "daylight": "flag",
@@ -1079,6 +1079,27 @@ def valid_way_stand(said):
     return set(said) == {"stands", "quote", "opening"} and not blank_text(said["quote"]) and isinstance(said["opening"], bool)
 
 
+def valid_floor_basin(value):
+    keys = ("at", "radius", "rim", "shelf", "water", "depth", "evidence")
+    if not isinstance(value, dict) or set(value.keys()) != set(keys):
+        return False
+    at, radius = value["at"], value["radius"]
+    if not (isinstance(at, list) and len(at) == 2 and all(finite_number(v) and abs(float(v)) <= 8.0 for v in at)):
+        return False
+    if not (isinstance(radius, list) and len(radius) == 2 and all(finite_number(v) and 0.0 < float(v) <= 16.0 for v in radius)):
+        return False
+    rx, rz = float(radius[0]), float(radius[1])
+    if not (finite_number(value["rim"]) and 0.0 < float(value["rim"]) <= 4.0):
+        return False
+    if not (finite_number(value["shelf"]) and 0.0 <= float(value["shelf"]) < min(rx, rz)):
+        return False
+    if not (finite_number(value["water"]) and -4.0 <= float(value["water"]) <= -0.05):
+        return False
+    if not (finite_number(value["depth"]) and -8.0 <= float(value["depth"]) <= float(value["water"]) - 0.10):
+        return False
+    return isinstance(value["evidence"], str) and bool(value["evidence"].strip())
+
+
 CHECKS = {
     "way_stands": valid_way_stands,
     "color": lambda value: isinstance(value, str) and html_is_valid(value),
@@ -1103,6 +1124,7 @@ CHECKS = {
     "span": valid_span,
     "names": lambda value: isinstance(value, list) and all(isinstance(entry, str) for entry in value),
     "flag": lambda value: isinstance(value, bool),
+    "floor_basin": valid_floor_basin,
     "filler": valid_filler,
     "land": valid_land,
     "props": lambda value: isinstance(value, list) and all(valid_prop(entry) for entry in value),
