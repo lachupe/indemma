@@ -499,6 +499,20 @@ func free_standing(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon, c
 		return "its sill %.2f off the land %.2f at its front" % [sill, ground]
 	return ""
 
+static func carried(icon: PortalIcon) -> bool:
+	var node := icon.get_node_or_null(BridgeAbutment.NODE_NAME) as MeshInstance3D
+	if node == null:
+		return false
+	var dark := AABB()
+	for piece: MeshInstance3D in icon.pieces:
+		if str(piece.name).begins_with("Opening"):
+			dark = piece.transform * piece.mesh.get_aabb()
+	var solid: AABB = node.transform * node.mesh.get_aabb()
+	return solid.position.z >= dark.position.z and solid.position.z <= dark.position.z + 0.1 \
+		and solid.end.z >= dark.position.z + float(icon.get_meta("shore_back")) \
+		and solid.position.x <= dark.position.x and solid.end.x >= dark.end.x \
+		and solid.position.y <= dark.position.y and solid.end.y >= dark.end.y
+
 static func buried(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon) -> bool:
 	var opening: Vector2 = icon.get_meta(MouthFrame.FRAME_OPENING)
 	var placed: Transform3D = front.transform * icon.transform
@@ -678,6 +692,8 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 	var looks: Dictionary = {}
 	var under_land: Array[String] = []
 	var knobs_seen: int = 0
+	var pushed: Array[String] = []
+	var alone: Array[String] = []
 	for id: String in map.room_table.ids():
 		for way: Dictionary in layout.portals_from(id):
 			if str(way.get("look", "")) != "model":
@@ -730,6 +746,10 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 					var front: float = float(icon.get_meta("mouth_front", NAN))
 					var face: float = BridgeFace.over(map, id, CaveMouth.abutment_size(map, id, str(way["dir"])))
 					print("Way out in a bridge's end: %s, face %.2f in, drawn %.2f" % [key, face, front])
+					if icon.has_meta("shore_back"):
+						pushed.append(key)
+						if not carried(icon):
+							alone.append(key)
 					if not absf(front - face) < 0.01:
 						bad.append("%s: the opening stands %.2f in from the bank, its bridge's face %.2f" % [key, front, face])
 			elif icon.has_meta(PortalIcon.ENTRANCE_META) and icon.get_meta("entrance_look", "") == "cave_door":
@@ -740,6 +760,8 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 				bad.append("%s: expected %s, got %s without a mouth decision" % [key, look, icon.kind])
 			stood.free()
 	print("Cave ways by mouth: %s" % [looks])
+	print("Openings pushed out from their bridge's face: %d %s" % [pushed.size(), pushed])
+	check(alone.is_empty(), "An opening pushed out from its bridge's face has the abutment's walls and top from the face to it: %s" % [alone])
 	print("Rock mouths with land over the lowest quarter of the opening: %d of %d: %s" % [under_land.size(), knobs_seen, under_land])
 	check(not looks.is_empty() and bad.is_empty(), "Every cave way draws exactly the mouth look_of() gives it: %s" % [bad.slice(0, 12)])
 
