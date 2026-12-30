@@ -653,6 +653,7 @@ func run() -> void:
 			print("Halls as the game lays them: %d groups of one hall and kind" % hall_heights.size())
 			check(not hall_heights.is_empty() and hall_uneven.is_empty(), "The rooms of a hall under one kind of ceiling stand at one height (%d groups): %s" % [hall_heights.size(), hall_uneven])
 			shell_seams(as_laid.catalogue, as_laid.overlay)
+			seam_arch_8139(as_laid.catalogue, as_laid.overlay)
 		for centre: String in ["1", "34285", "9232", "747", "37246", "37815", "102655", "9242", "112064"]:
 			if not world.room_table.has(centre):
 				continue
@@ -802,6 +803,129 @@ func shell_seams(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	check(sides > 0 and bare.is_empty(), "From a cave every seam over a room shows the shell's rock (%d of %d do not): %s" % [bare.size(), sides, bare.slice(0, 8)])
 	check(short.is_empty(), "The rock at a seam reaches as far along the wall as it stands out, so two meet at a corner (%d of %d do not): %s" % [short.size(), sides, short.slice(0, 8)])
 	check(behind.is_empty(), "No ceiling stands in front of that rock towards the cave (%d of %d seams): %s" % [behind.size(), sides, behind.slice(0, 8)])
+
+func seam_arch_8139(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	if not catalogue.room_table.has("8139"):
+		return
+	var store: TileStore = TileStore.of(catalogue)
+	var had_8139: bool = store.seams.has("8139")
+	var saved_8139: Dictionary = (store.seams["8139"] as Dictionary).duplicate(true) if had_8139 else {}
+	var patched_8139: Dictionary = saved_8139.duplicate(true)
+	patched_8139["0"] = [4.5, 7.98, 2.0, 5.93, 7.93]
+	store.seams["8139"] = patched_8139
+	var view := MapRoomView.new()
+	view.id = "8139"
+	view.bake_sides = [{}, {}, {}, {}] as Array[Dictionary]
+	var built: MeshInstance3D = RoomCeiling.build(view, catalogue, overlay)
+	if had_8139:
+		store.seams["8139"] = saved_8139
+	else:
+		store.seams.erase("8139")
+	check(built != null, "8139 builds a ceiling with an arched west seam")
+	if built == null:
+		view.free()
+		return
+	var closing := built.get_node_or_null(RoomCeiling.SEAM_FACE) as MeshInstance3D
+	check(closing != null, "8139 builds a SeamFace for its arched west seam")
+	var plan: Dictionary = built.get_meta("ceiling_plan")
+	var arch := Vector3(2.0, 5.93, 7.93)
+	check((plan["seam_arches"] as Array)[0] == arch, "8139 seam_arches[0] matches 4.0 x 5.93..7.93 m: %s" % [plan["seam_arches"]])
+	check(int(plan["turn"]) == 0, "8139 vault turn is 0: %s" % [plan["turn"]])
+	var cap_crown: float = RoomCeiling.vault_height(plan, 0.0)
+	var blocked: Array[String] = []
+	for z: float in [-1.8, -1.0, 0.0, 1.0, 1.8]:
+		for y: float in [4.8, 5.8, 6.8, 7.6]:
+			if y >= RoomCeiling.seam_arch_height(arch, z, cap_crown) - 0.08:
+				continue
+			if segment_meets(built.mesh, Vector3(-9.0, y, z), Vector3(-7.0, y, z)) \
+					or (closing != null and segment_meets(closing.mesh, Vector3(-9.0, y, z), Vector3(-7.0, y, z))):
+				blocked.append("z=%.1f y=%.1f" % [z, y])
+	check(blocked.is_empty(), "8139 arched west opening stays clear: %s" % [blocked])
+	var half: float = Grid.SIZE * 0.5
+	var soffit_tris: int = 0
+	var bad_soffit: Array[String] = []
+	var south_jamb: int = 0
+	var north_jamb: int = 0
+	var rock_faces: int = 0
+	var end_faces: int = 0
+	if closing != null and closing.mesh != null and closing.mesh.get_surface_count() > 0:
+		var arr0: Array = closing.mesh.surface_get_arrays(0)
+		var pts0: PackedVector3Array = arr0[Mesh.ARRAY_VERTEX]
+		var nrm0: PackedVector3Array = arr0[Mesh.ARRAY_NORMAL]
+		var idx0: PackedInt32Array = arr0[Mesh.ARRAY_INDEX] if arr0[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(pts0.size()))
+		for i: int in range(0, idx0.size(), 3):
+			var a: Vector3 = pts0[idx0[i]]
+			var b: Vector3 = pts0[idx0[i + 1]]
+			var c: Vector3 = pts0[idx0[i + 2]]
+			if minf(a.x, minf(b.x, c.x)) >= -half - 0.005 or maxf(a.x, maxf(b.x, c.x)) <= -half + 0.005:
+				continue
+			var mid: Vector3 = (a + b + c) / 3.0
+			var front: Vector3 = -(b - a).cross(c - a).normalized()
+			var stored: Vector3 = nrm0[idx0[i]]
+			if mid.y > 5.94:
+				soffit_tris += 1
+				var curve_ok: bool = true
+				for v: Vector3 in [a, b, c]:
+					var exp_y: float = 5.93 + 2.0 * sqrt(maxf(0.0, 1.0 - (v.z / 2.0) * (v.z / 2.0)))
+					if absf(v.y - exp_y) > 0.05:
+						curve_ok = false
+				if front.y >= -0.01 or front.z * mid.z > 0.05 or front.dot(stored) <= 0.99 or not curve_ok:
+					bad_soffit.append("mid=%s front=%s stored=%s" % [mid, front, stored])
+			elif mid.y >= 4.49 and mid.z > 1.95 and front.z < -0.9 and front.dot(stored) > 0.99:
+				south_jamb += 1
+			elif mid.y >= 4.49 and mid.z < -1.95 and front.z > 0.9 and front.dot(stored) > 0.99:
+				north_jamb += 1
+		for surface: int in range(1, closing.mesh.get_surface_count()):
+			var arr: Array = closing.mesh.surface_get_arrays(surface)
+			var pts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(pts.size()))
+			for i: int in range(0, idx.size(), 3):
+				var a: Vector3 = pts[idx[i]]
+				var b: Vector3 = pts[idx[i + 1]]
+				var c: Vector3 = pts[idx[i + 2]]
+				if maxf(a.x, maxf(b.x, c.x)) < -half - 0.005:
+					var front: Vector3 = -(b - a).cross(c - a).normalized()
+					if front.dot(Vector3.LEFT) > 0.9:
+						rock_faces += 1
+	check(soffit_tris >= 32 and bad_soffit.is_empty(), "8139 arch soffit underside has >=32 inward-facing curve tris (%d): %s" % [soffit_tris, bad_soffit.slice(0, 4)])
+	check(south_jamb >= 2 and north_jamb >= 2, "8139 arch jamb returns face inward (south=%d north=%d)" % [south_jamb, north_jamb])
+	check(rock_faces > 0, "8139 arched rock face looks west into 8137 (%d)" % rock_faces)
+	check(lip_of(built.mesh, Vector3.LEFT, 4.5) < half + RoomCeiling.SIDE_INSET, "8139 ceiling lip stays behind its arched rock face")
+	if built.mesh != null:
+		for surface: int in range(built.mesh.get_surface_count()):
+			var arr: Array = built.mesh.surface_get_arrays(surface)
+			var pts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(pts.size()))
+			for i: int in range(0, idx.size(), 3):
+				var a: Vector3 = pts[idx[i]]
+				var b: Vector3 = pts[idx[i + 1]]
+				var c: Vector3 = pts[idx[i + 2]]
+				var mid: Vector3 = (a + b + c) / 3.0
+				if absf(mid.x + half) < 0.05 and mid.y > 5.9:
+					var front: Vector3 = -(b - a).cross(c - a).normalized()
+					if front.dot(Vector3.RIGHT) > 0.9:
+						end_faces += 1
+	check(end_faces > 0, "8139 west end-wall spandrel faces east (%d)" % end_faces)
+	var plan_0: Dictionary = plan.duplicate(true)
+	plan_0["turn"] = 0
+	plan_0["skirts"] = [-1.0, -1.0, -1.0, -1.0]
+	plan_0["run_skirts"] = []
+	plan_0["seam_arches"] = [arch, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
+	var plan_2: Dictionary = plan_0.duplicate(true)
+	plan_2["turn"] = 2
+	var m0: ArrayMesh = RoomCeiling.mesh_for(plan_0)
+	var m2: ArrayMesh = RoomCeiling.mesh_for(plan_2)
+	check(m0 != m2, "seam_arches cache key separates turn=0 and turn=2")
+	check(not segment_meets(m0, Vector3(-9.0, 7.0, 0.0), Vector3(-7.0, 7.0, 0.0))
+		and segment_meets(m0, Vector3(7.0, 7.0, 0.0), Vector3(9.0, 7.0, 0.0)), "turn=0 opens local -X and closes +X")
+	check(segment_meets(m2, Vector3(-9.0, 7.0, 0.0), Vector3(-7.0, 7.0, 0.0))
+		and not segment_meets(m2, Vector3(7.0, 7.0, 0.0), Vector3(9.0, 7.0, 0.0)), "turn=2 closes local -X and opens +X")
+	var scaled_arch := Vector3(arch.x, arch.y / 1.5, arch.z / 1.5)
+	check(absf(RoomCeiling.seam_arch_height(scaled_arch, 0.0, arch.z / 1.5) - arch.z / 1.5) < 0.001
+		and absf(RoomCeiling.seam_arch_height(scaled_arch, 2.0, arch.z / 1.5) - arch.y / 1.5) < 0.001,
+		"seam_arch_height keeps horizontal half_w independent of vertical scale")
+	built.free()
+	view.free()
 
 func lip_of(mesh: Mesh, toward: Vector3, above: float) -> float:
 	var reach: float = -INF

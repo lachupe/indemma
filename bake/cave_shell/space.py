@@ -120,8 +120,7 @@ def domes_of(rooms, links, told):
             raise ValueError("dome %s: invalid shape parameters" % name)
         held_ids = {r.id for r in held}
         arches = []
-        raw_arches = row["arch_openings"] if "arch_openings" in row else cave_arches.for_dome(name)
-        for item in raw_arches:
+        for item in cave_arches.for_dome(name):
             rid, side, to = str(item["room"]), str(item["side"]), str(item["to"])
             width, spring, height = float(item["width"]), float(item["spring"]), float(item["height"])
             if rid not in held_ids or side not in SIDE or width <= 0.0 or not (0.0 < spring < height):
