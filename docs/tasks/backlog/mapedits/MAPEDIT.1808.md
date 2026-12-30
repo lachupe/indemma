@@ -76,3 +76,7 @@ The landing 1f7e3df2f877 names it in a `Fixes:` trailer, but its rooms (8036) pr
 ## Mend 2026-12-30
 
 Branch mapedit/1808-front-panels-1230 @ 11c883e813b4ebce6f623b62a0d9f8cfe8644fc5. 8058's west wall above gallery 8050 was still stepped (bays set back 1 unit, north bay hanging 4.79) after 972d1fba14; cause: on_slope() in side_frames.py read the slope two storeys down. Wakes the side pieces step (bake.needs: data/world, 7 s, side_frames.py). Outputs that change: 10 Rivendell side keys (8058, 8050/105212, 8053/18147, 103727, 105227); all other frames equal in the in-memory lay of the two hillside towns. Not seen in a picture yet.
+
+## Review answered
+
+Pushed 8f415ab952 on mapedit/1808-front-panels-1230. The level ground beside a house now stops where a lane of its storey begins: lane 105227 has 32 pieces again, the floating bay is gone, 8058 stays level. Rule 5.16 and two tests added. Needs a bake (bake.needs: side_frames.py). No picture seen.
