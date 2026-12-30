@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1092,7 +1093,7 @@ class TryAll(StepProject, unittest.TestCase):
             previous, self.work = self.work, os.path.join(self.tmp, "next")
             os.makedirs(self.work)
             with mock.patch.object(step_folders, "_store_id", return_value="same"):
-                step_folders.inherit(self.work, previous)
+                step_folders.inherit(self.work, previous, "same")
             self.assertEqual(release("c"), first)
         with open(path, "w") as handle:
             handle.write("def solve(): return 43\n")
@@ -1120,6 +1121,61 @@ class TryAll(StepProject, unittest.TestCase):
                 begin()
                 self.assertEqual(self.run_try_all()[0], 0)
                 self.assertEqual(self.ran(), ["a", "b", "c"])
+
+    def test_a_run_that_never_began_inherits_on_its_resume_and_one_that_began_does_not(self):
+        from bake import bake_store_driver
+        with mock.patch("bake.inputs.ingest.ingest"), mock.patch.object(store_paths, "scratch", return_value=self.tmp):
+            bake_store_driver.begin("map", self.work, self.work)
+            self.run_try_all()
+            self.ran()
+            step_folders.keep_good(self.work, "trial")
+            os.makedirs(self.work)
+            with open(os.path.join(self.work, step_folders.FAILED), "w") as handle:
+                handle.write('{"tag": ""}')
+            bake_store_driver.begin("map", self.work, self.work)
+            self.assertEqual((self.run_try_all()[0], self.ran()), (0, []))
+            for tag in ("a", "b", "c"):
+                step_folders.remove(self.work, tag)
+            bake_store_driver.begin("map", self.work, self.work)
+            self.assertEqual((self.run_try_all()[0], self.ran()), (0, ["a", "b", "c"]), "a restart from the first step was asked for by name")
+
+    def test_a_run_stopped_while_it_takes_over_the_good_one_is_not_kept(self):
+        from bake import bake_store_driver
+        with mock.patch("bake.inputs.ingest.ingest"), mock.patch.object(store_paths, "scratch", return_value=self.tmp):
+            bake_store_driver.begin("map", self.work, self.work)
+            self.run_try_all()
+            good = step_folders.keep_good(self.work, "trial")
+            record = Path(self.tmp, "record")
+            record.write_text(good + "\n")
+            work = os.path.join(self.tmp, step_folders.RUN_FOLDER + "x")
+            real, copied = shutil.copytree, []
+
+            def full_disk(source, target, **more):
+                if copied:
+                    raise OSError(28, "No space left on device")
+                copied.append(target)
+                return real(source, target, **more)
+            os.makedirs(work)
+            with mock.patch.object(step_folders.shutil, "copytree", side_effect=full_disk), self.assertRaises(OSError):
+                bake_store_driver.begin("map", work, work)
+            self.assertTrue(os.path.isdir(copied[0]))
+            self.assertIsNone(step_folders.keep(work, "", "", "world", [], str(record)))
+            self.assertEqual((os.path.exists(work), record.read_text(), os.path.isdir(good)), (False, good + "\n", True))
+
+    def test_keep_removes_no_folder_but_a_new_run_of_the_release(self):
+        with mock.patch.object(step_folders.paths, "scratch", return_value=os.path.join(self.tmp, "scratch")):
+            held = Path(self.tmp, "another")
+            held.mkdir()
+            self.assertEqual(step_folders.keep(str(held), "", "", "world", []), os.path.realpath(held))
+            self.assertTrue(held.is_dir())
+            here = os.getcwd()
+            os.chdir(held)
+            try:
+                with self.assertRaises(step_folders.Broke):
+                    step_folders.keep("", "", "", "world", [])
+            finally:
+                os.chdir(here)
+            self.assertTrue(held.is_dir())
 
     def test_a_change_in_the_declared_store_inputs_or_outputs_invalidates_the_step(self):
         self.seed_done()

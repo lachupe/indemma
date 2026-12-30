@@ -64,6 +64,7 @@ BEFORE = ".before.json"
 LOG = "step.log"
 RECORD = "record.json"
 FAILED = "failed.json"
+RUN_FOLDER = "release-bake."
 LAUNCHER = ["-m", "bake.shared.step_record"]
 KEEP_DAYS = 3
 KEEP_RUNS = 3
@@ -1443,18 +1444,27 @@ def bake_kept(name=""):
     return os.path.join(base, name) if name else base
 
 
+def begin_record(work):
+    """The file the store's begin writes last, once the run has taken over what it can (inherit()): no step runs before it stands."""
+    return os.path.join(work, ".store", "begin.json")
+
+
+def begun(work):
+    """Whether `work` holds a bake that began: the store's begin wrote its record, or a step has a folder."""
+    return os.path.isfile(begin_record(work)) or any(os.path.isdir(folder(work, tag)) for tag in order())
+
+
 def _store_id(work):
     try:
-        with open(os.path.join(work, ".store", "begin.json")) as handle:
+        with open(begin_record(work)) as handle:
             return json.load(handle).get("store")
     except FileNotFoundError:
         return None
 
 
-def inherit(work, previous):
-    """Start an empty release from the last successful run. The normal step checks still decide what runs."""
+def inherit(work, previous, identity):
+    """Start an empty release on the store `identity` from the last successful run. The normal step checks still decide what runs."""
     from bake.shared import code_ran
-    identity = _store_id(work)
     if not identity or identity != _store_id(previous):
         return
     sums = os.path.join(previous, code_ran.SOURCE_CACHE)
@@ -1516,8 +1526,19 @@ def _commit():
 
 
 def keep(work, tag, title, label, argv, record=None):
-    """The failed run `work` kept for its resume (moved under bake_failed() unless it is there) with failed.json: the step that failed."""
+    """The failed run `work` kept for its resume (moved under bake_failed() unless it is there) with failed.json: the step that failed. A new
+    run (RUN_FOLDER, the only folder ever removed here) that stopped before its begin_record() holds nothing of its own: it is removed, `record`
+    still names the run before it, and None comes back. A resumed run no step of which failed stays where and as it was."""
+    if not work:
+        raise Broke("keep: no run folder is named")
     work = os.path.realpath(work)
+    new = os.path.basename(work).startswith(RUN_FOLDER)
+    if new and not os.path.isfile(begin_record(work)):
+        _writable(work)
+        shutil.rmtree(work)
+        return None
+    if not new and not tag:
+        return work
     if work.startswith(os.path.realpath(bake_failed()) + os.sep):
         dest = work
     else:
@@ -1625,7 +1646,7 @@ def main(argv=None):
         print(keep_good(a.work, a.label))
         return 0
     if a.what == "keep":
-        print(keep(a.work, a.tag, a.title, a.label, rest, a.record or None))
+        print(keep(a.work, a.tag, a.title, a.label, rest, a.record or None) or "")
         return 0
     for path in sweep(a.spared or None):
         print("release.sh: removed the kept run %s (a failed one older than %d days or past the newest %d, a good one past the newest %d)"

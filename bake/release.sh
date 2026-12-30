@@ -120,8 +120,16 @@ finish() {
   fi
   if kept="$(python3 -m bake.step_folders keep "--work=$work" "--tag=$current_tag" "--title=$current_title" \
     "--label=$(basename "$(realpath -m "$target")")" ${kept_record:+"--record=$kept_record"} -- "${argv[@]}")"; then
+    if [[ -z "$kept" ]]; then
+      echo "release bake: refused before its first step (above): this run holds nothing and is not kept; the next one goes on from the run before it" >&2
+      return
+    fi
+    if [[ -n "$resume" && -z "$current_tag" ]]; then
+      echo "release bake: ended before a step failed (above): the kept run $kept stays as it was; continue it: $(resume_line "$kept")" >&2
+      return
+    fi
     echo "release bake: the failed run is kept in $kept (failed.json); nothing placed, nothing pushed; continue it: $(resume_line "$kept")" >&2
-    (( trial )) || python3 -m bake.look_ahead start "--kept=$kept" "--tag=$current_tag" "--map=$map" $( (( stopped )) && echo --stopped) >&2 \
+    (( trial )) || [[ -z "$current_tag" ]] || python3 -m bake.look_ahead start "--kept=$kept" "--tag=$current_tag" "--map=$map" $( (( stopped )) && echo --stopped) >&2 \
       || echo "release bake: the look-ahead did not start (above); the kept run is untouched" >&2
   else
     echo "release bake: the failed run could not be kept; its folder is $work" >&2
@@ -152,7 +160,7 @@ if (( run )); then
     echo "release bake: resuming the kept run in $work"
     if [[ -n "$from" ]]; then python3 -m bake.step_folders forget "--work=$work" "--from=$from" || exit 5; fi
   else
-    work="$(mktemp -d "$SCRATCH/release-bake.XXXXXX")"
+    work="$(mktemp -d "$SCRATCH/release-bake.XXXXXX")" || { echo "release.sh: cannot make a work folder in $SCRATCH" >&2; exit 5; }
   fi
   trap finish EXIT
   runner="" stopped=0
