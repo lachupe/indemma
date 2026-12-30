@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"test": "The named Python tests are red before and green after"}
 topic_plan: "self"
 fast_check: "tests/test_code_ran.py tests/test_city_ring.py tests/test_entrance_fronts.py"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/bugfixing-bake-1230a"
+worktree: "mume3d-bf-2300"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/bugfixing-bake-1230a", "started": "2026-12-30T07:45:06Z"}
 ---
 
 # FIX.2307 — entrance_fronts ways_of: skip gem-fronted ways instead of seating/carving pads
