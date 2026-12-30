@@ -1,21 +1,19 @@
 ---
 id: "FIX.1383"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit workers session"
+owner: "unassigned"
 verification: {"scenario": "2426, 2427 and 2428 north bake no wall course and show the bank and the holes; the made-up case passes"}
 topic_plan: "self"
 fast_check: "unit rule test"
 deep_check: "bake and picture"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session"]
-stage: "in-progress"
-branch: "fix/me1223-small-street"
-worktree: "mume3d-me1223-street"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedit workers session", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-me1223-street", "branch": "fix/me1223-small-street", "started": "2026-12-23T16:14:59Z"}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1383 — A stone wall course is laid in front of the hobbit holes on Small Street
@@ -82,3 +80,9 @@ The Small Street part stays as approved. Counting a legend home that is dug in a
 ## House kit check 2026-12-30
 
 Fix d45b9791ab is on main. In the world landed tonight (bake1230e) rooms 2426, 2427 and 2428 carry no wall pieces on their north sides. Read from the baked data, no new picture.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
