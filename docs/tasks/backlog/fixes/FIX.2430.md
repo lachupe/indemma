@@ -13,36 +13,32 @@ requests: ["4ec21f2c6626dc7de7e18504ebe58936"]
 # FIX.2430 — Last Bridge Fortress: from the Guardroom the southern room keeps its domed roof while the rest is cut away
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, by #createticket, client 0.6.0. The words verbatim:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> why is the southern room dome or ceiling not OFF. it is ONE place
+
+Room 103155 (The Guardroom), request 4ec21f2c6626dc7de7e18504ebe58936, picture `<keep>/finds/request-pictures/4ec21f2c6626dc7de7e18504ebe58936.webp`, camera `{"fov_degrees": 40, "heading_degrees": 0, "looking_down_degrees": 45.8, "position": [4849.25, 56.02, 587.34]}`.
+
+Outcome: as under Acceptance, cured at the cause for every place of the kind.
+Constraints: a change of bake code or hand layers waits for the next planned bake; say so in the ticket (docs/contracts/bake-rules.md).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Standing in any room of the fortress on this floor, the southern room's roof and dome are off as the others are.
+- The rule holds for every place: one place, one cutaway; count the places with a roof left on.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A check of the rule that fails on the state of 2026-12-30 where one can be written, then a picture from the stored camera.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from the picture and the data at filing, not run in the game:
+
+- The picture shows the whole fortress without roofs, but the southernmost room (at the end of the short passage south) still wears a flat roof with a dome.
+- The user's rule: the fortress is one place (`space:the-last-bridge-fortress`), so its roofs go off together. MAPEDIT.1642 also works on this fortress.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing yet
+Next action: Bugfixing
