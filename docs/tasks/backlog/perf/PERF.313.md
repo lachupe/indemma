@@ -13,10 +13,10 @@ deep_check: "quick_gate --landing, Forward+/Mobile/Compatibility compile, Claude
 review: {"reviewer": "Claude Fable", "model": "fable", "day": "2026-12-30", "sha": "75a8738200fd", "verdict": "land", "check": ["variance_smoke", "shader_compile_smoke"], "measured": "All 17 palette* shaders drop 53.6%-80.3% (-1,918 to -3,193 SIMD8 instructions) on Mesa 26.2.7", "source": "storage/perf/palette-detail-313/fable-review-3.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["3e448be4-65c3-4445-a648-1f69e19e18bb", "Shader Size (PERF.313)"]
 stage: "handed-over"
-branch: "perf/313-palette-detail-atlas-1230@75a8738200"
+branch: "perf/313-palette-detail-atlas-1230@06c66ed21d"
 worktree: "mume3d-palette-detail"
-stage_note: "quick_gate --landing PASSED (6/6 Godot smokes, 28/28 Python modules); Claude Fable LAND"
-assignment: {"session": "3e448be4-65c3-4445-a648-1f69e19e18bb", "name": "Shader Size (PERF.313)", "machine": "archalpha", "worktree": "mume3d-palette-detail", "branch": "perf/313-palette-detail-atlas-1230@75a8738200", "started": "2026-12-30T16:18:08Z"}
+stage_note: "Added render.palette_detail fact row, assets/render/README.md recipe, and tests/test_palette_detail_atlas.py (62/62 Python tests green); ready to land"
+assignment: {"session": "3e448be4-65c3-4445-a648-1f69e19e18bb", "name": "Shader Size (PERF.313)", "machine": "archalpha", "worktree": "mume3d-palette-detail", "branch": "perf/313-palette-detail-atlas-1230@06c66ed21d", "started": "2026-12-30T19:38:35Z"}
 ---
 
 # PERF.313 — Bake palette surface_detail patterns offline into a Texture2DArray and gate foliage shaders
