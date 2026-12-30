@@ -6,7 +6,10 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "North then down enters the dungeon from the inn. The hidden cellar trapdoor aligns with the sewer entrance without moving the city staircase."}
+topic_plan: "self"
+fast_check: "Compare solved cellar, aligned trapdoor, unchanged room positions, frame seat and directed graph."
+deep_check: "Check the descent and return with the trapdoor hidden, known and open in both cameras in the shared package."
 ---
 
 # MAPEDIT.1811 — Tharbad sewers — align the hidden inn cellar trapdoor over the sewer entrance
