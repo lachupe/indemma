@@ -301,8 +301,9 @@ def build_window(inputs, cells, whole, pieces=None):
     """The surface's context (the one fork context) of today's bake for a tile's window, which the stage hands to planes_region.run();
     `whole` the whole map's parts (surface_bake.whole_map_of(), made once before the tiles fork)."""
     from bake.planes import planes_faces as pf
+    from bake.planes.planes_keep import seen_whole
     local = pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA)
-    return sb.build_constraints(local, 1, lambda m: None, pieces=pieces, whole=whole, planes_only=True)
+    return sb.build_constraints(local, 1, lambda m: None, pieces=pieces, whole=seen_whole(whole, cells), planes_only=True)
 
 
 def parse_ahead():
@@ -332,13 +333,14 @@ class WindowsAhead:
 
     def take(self, k):
         path = os.path.join(self.folder, "window-%03d.pkl" % k)
+        from bake.planes.planes_keep import seen_whole
         if not os.path.exists(path):
             _mark(self.folder, STARTED_FILE % k)
             return False
         with open(path, "rb") as handle:
             kept = pickle.load(handle)
         C = sb.ctx.fork_context()
-        sb.install_window(C, kept, self.whole)
+        sb.install_window(C, kept, seen_whole(self.whole, self.tiles[k][0]))
         return C
 
     def close(self, wait):

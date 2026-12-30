@@ -384,7 +384,8 @@ class TileReport(unittest.TestCase):
     def test_fresh_windows_solved_directly_and_ahead_match_the_full_surface(self):
         def full(inputs, cells, whole, pieces):
             local = pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA)
-            return surface_bake.build_constraints(local, 1, lambda m: None, whole=whole)
+            with mock.patch.dict(planes_keep.TILE_READS, {"in.summits": planes_keep.WHOLE}):
+                return surface_bake.build_constraints(local, 1, lambda m: None, whole=whole)
 
         launch = planes_faces_stage.WindowsAhead
 

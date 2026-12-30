@@ -384,9 +384,9 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
     laps.lap("features")
     t = time.time()
     pairs = walked_pairs(rooms, {**bridges, **C.beds})
-    from bake.inputs.hand_readers import read_land_extras, walk_grades
+    from bake.inputs.hand_readers import walk_grades
     from bake.surface.surface_corridors import apply_walks
-    apply_walks(pairs, walk_grades(read_land_extras()["walks"]))
+    apply_walks(pairs, walk_grades(inputs["walks"]))
     for row in C.sockets:
         for w in row.get("approaches") or () if row.get("laid") else ():
             key = tuple(sorted((row["bed"], w["room"]), key=int))
@@ -451,7 +451,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
     if not planes_only:
         C.cuts = keep + joins + lip_cuts_
     C.areas = g_areas + w_areas + ridge_areas(inputs.get("ridges") or [], plate_by_id) + water_areas(rooms, plate_by_id) + face_areas
-    C.summits = summit_features(inputs.get("summits") or [])
+    C.summits = [] if planes_only else summit_features(inputs.get("summits") or [])
     C.reports = {"gorges": g_report, "open_water": w_report,
                  "entrances": {"known": C.entrances is not None, "portal_sides": len(C.portal_sides), "plain_sides": len(C.plain_sides),
                                "portal_cuts": sum(1 for c in keep if c.get("why") == "portal"), "faces_raised": sum(1 for c in keep if c.get("face") is not None),
@@ -811,7 +811,7 @@ def synthetic(box, rooms, land=10.0, rivers=(), summits=(), lakes=()):
     texels = 2
     return {"box": box, "texels": texels, "coarse": np.full((rows // 4, columns // 4), land, np.float32), "water": np.zeros((rows // 4, columns // 4), np.float32),
             "detail": 0.0, "specs": specs, "info": info, "fixed": {}, "deathtraps": [], "realised": [], "map": mp,
-            "fine_old": np.full((rows, columns), land, np.float16), "summits": list(summits), "rivers": list(rivers), "open_sides": {}, "ridges": [], "lakes": list(lakes),
+            "fine_old": np.full((rows, columns), land, np.float16), "summits": list(summits), "rivers": list(rivers), "open_sides": {}, "ridges": [], "walks": [], "lakes": list(lakes),
             "deck_fronts": {r["id"]: r["deck_front"] for r in rooms if r.get("deck_front")}}
 
 

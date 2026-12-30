@@ -220,6 +220,9 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
               "water_held": sorted(solved.get("water_held") or (), key=int),
               "banks": solved.get("banks") or {},
               "sea_cliffs": [list(c) for c in solved.get("sea_cliffs") or ()]}
+    from bake.inputs.hand_readers import walk_grades
+    grades = walk_grades((solved.get("land_extras") or {}).get("walks"))
+    extras["walks"] = sorted(({"rooms": sorted(pair, key=int), "grade": grade} for pair, grade in grades.items()), key=lambda row: [int(room) for room in row["rooms"]])
     if solved.get("sea_level") is not None:
         extras["sea_level"] = float(solved["sea_level"])
     extras["land_rooms"] = solved.get("land_rooms") or {}

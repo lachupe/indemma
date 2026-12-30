@@ -58,12 +58,41 @@ class Table(unittest.TestCase):
         made["levels"] = {"rooms": {"3": {"space": "s", "lift": 3.0}}, "spaces": {}}
         made["lifted"] = ["3"]
         view = TileInputs(made)
-        sb.build_constraints(view, 1, lambda m: None)
+        sb.build_constraints(view, 1, lambda m: None, planes_only=True)
         self.assertIn("lifted", view.read)
 
     def test_a_not_read_name_keys_no_tile(self):
         with self.assertRaises(TileReadError):
             planes_keep.Inputs({"1"}, (4, 4)).add("in.levels", {})
+
+    def test_a_window_reads_the_mountains_inside_its_key_and_raises_outside_it(self):
+        from bake.mountain.field import MID, MountainField
+        box = {"west": 0, "east": 39, "south": 0, "north": 39}
+        side = 40 * FINE
+        dice = np.random.default_rng(5)
+        grids = [dice.random((40 * MID, 40 * MID), np.float32) for _ in range(2)]
+        field = MountainField(box, *grids)
+        whole = {"mountain": field, "up_land": None, "up_water": None}
+        cells = (15, 20, 15, 20)
+        seen = planes_keep.seen_whole(whole, cells)["mountain"]
+        j0, j1, i0, i1 = planes_keep.window_of(cells, box, (side, side), planes_keep.READ_CELLS - 1)
+        self.assertTrue(np.array_equal(seen.block(j0, j1, i0, i1), field.block(j0, j1, i0, i1)))
+        self.assertTrue(np.array_equal(seen.share_block(j0, j1, i0, i1), field.share_block(j0, j1, i0, i1)))
+        corners = np.array([j0, j1 - 1]), np.array([i0, i1 - 1])
+        self.assertTrue(np.array_equal(seen.at(*corners), field.at(*corners)))
+        for win in ((j0 - 1, j1, i0, i1), (j0, j1 + 1, i0, i1), (j0, j1, i0 - 1, i1), (j0, j1, i0, i1 + 1)):
+            for read in (seen.block, seen.share_block):
+                with self.assertRaises(TileReadError):
+                    read(*win)
+        with self.assertRaises(TileReadError):
+            seen.at(np.array([j0 - 1]), np.array([i0]))
+        before = field.block(j0, j1, i0, i1)
+        outside = np.ones((side, side), bool)
+        a, b, c, d = planes_keep.window_of(cells, box, (side, side))
+        outside[a:b, c:d] = False
+        far = [np.where(outside[::FINE // MID, ::FINE // MID], grid + 1.0, grid).astype(np.float32) for grid in grids]
+        self.assertTrue(np.array_equal(MountainField(box, *far).block(j0, j1, i0, i1), before))
+        self.assertIsNone(planes_keep.seen_whole(dict(whole, mountain=None), cells)["mountain"])
 
     def test_a_replaced_view_reads_its_own_and_records_into_the_same_set(self):
         view = TileInputs({"specs": [1, 2], "info": {}})
@@ -222,6 +251,34 @@ class Wakes(unittest.TestCase):
         coarse = np.zeros((SHAPE[0] // 4, SHAPE[1] // 4), np.float32)
         coarse[5, 2] = 1.0
         self.assertEqual(self.dirty(self.inputs(coarse=coarse)), {0})
+
+    def test_a_changed_line_of_the_hands_land_wakes_the_tiles_it_reaches(self):
+        def walks(*rows):
+            made = self.inputs(walks=[{"rooms": list(pair), "grade": grade} for pair, grade in rows])
+            for i, x in (("3", 60.5), ("4", 61.5), ("5", 10.5), ("6", 11.5)):
+                made["map"][i] = {"rect": (x, 30.5, 1.0, 1.0)}
+                made["specs"].append({"id": i, "rect": (x, 30.5, 1.0, 1.0)})
+            return made
+        inside, beside = (("5", "6"), 0.4), (("3", "4"), 0.4)
+        self.dirty(walks())
+        self.assertEqual(self.dirty(walks(inside)), {0})
+        self.assertEqual(self.dirty(walks(inside)), set())
+        self.assertEqual(self.dirty(walks(inside, beside)), {0, 1})
+        self.assertEqual(self.dirty(walks(inside, (("3", "4"), 0.5))), {0, 1})
+        self.assertEqual(self.dirty(walks((("3", "4"), 0.5))), {0})
+        self.assertEqual(self.dirty(walks()), {0, 1})
+
+    def test_a_moved_summit_wakes_the_tiles_whose_mountains_it_moves(self):
+        def mountains(at=None):
+            relief = np.zeros((SHAPE[0] // 2, SHAPE[1] // 2), np.float32)
+            if at is not None:
+                relief[at] = 3.0
+            return {"box": BOX, "relief": relief, "share": relief}
+        summit = {"id": "LH.6", "cells": [217.0, -28.0]}
+        self.dirty(self.inputs(mountain=mountains(), summits=[summit]))
+        self.assertEqual(self.dirty(self.inputs(mountain=mountains(), summits=[dict(summit, cells=[217.25, -28.0])])), set())
+        self.assertEqual(self.dirty(self.inputs(mountain=mountains((40, 760)), summits=[])), {2})
+        self.assertEqual(self.dirty(self.inputs(mountain=mountains(), summits=[])), {2})
 
     def test_a_stopped_run_keeps_the_tiles_it_committed(self):
         kept = self.keep(self.inputs())

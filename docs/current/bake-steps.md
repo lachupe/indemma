@@ -404,7 +404,7 @@ One run of `bake/world_bake.py` (tier `release-land`, `--tile-pieces`). Its stag
   and front stairs (`people`, `layout_stair`), reading facts, settle, census and `layout_room`; the heights as `heights_*`, so no mask, terrain fact or relief.
 - **Writes**: the land files (`recipe.LAND_FILES`), the release's own: no later step writes one of them again; land kinds (land blocks,
   surface tiles, planes tiles, `land_cells.land`, `side_bank.land`...); the stamped grid and the solved surface for its own next run
-  (`land_keep.*`, `bake/shared/surface_resume.py`). Read by every step after it.
+  (`land_keep.*`, `bake/shared/surface_resume.py`), with what the word cliffs, the join and the face kinds left. Read by every step after it.
 - **Hands over** at its end (`world_bake.hand_over()`): the land's rasters and tables for the layout (`land_surface.land`), the surface's
   inputs for 7p, `world.json` and `surface.json` for the paint, the cover and the sides (`world_meta.world`, `surface_doc.world`), the
   story's receipt book for 7s. Each room's ground and the coarse marks for 7's side plan (`side_ground`, `coarse_mark`) are put earlier, before its own.
@@ -431,6 +431,10 @@ order of their colours. Nothing else goes in. Two tiles whose results meet are a
 
 **What a solve reads of it.** Heights and water in its window and 13 points round it (`planes_keep.seen_window()`; another point raises, `SeenLand`),
 and for each room of water in its window whether the reach that names it is a river. All else it reads is an input with a row in `TILE_READS`.
+
+**The hand's land** (`data/overlays/land_hand.json`) reaches a tile by value, never as a file. Walks, ridges and lakes are rows of the inputs and wake the
+tiles whose rooms they name (`ROOMS_IN`). A summit wakes the tiles whose piece of the mountains' field it moves (`in.mountain`, a `GRID`); a read of the
+field outside the points the key covers raises (`SeenMountain`). So one changed line makes the tiles it reaches again, and a changed reason or date none.
 
 **Window constraints.** Direct and ahead builds use the same surface builder. Both use the room cuts to make portal faces, door areas and
 entrance reports, and keep the ridge areas. Only the surface solve needs the tension grid, cut coverage, joins, ridge lips and cut index.
@@ -476,7 +480,10 @@ tiles' order: ids, the order of lists and keys, and a room that two tiles write 
 the result alone; what hangs on the documents (the letter a side has, whether a room has a plate) is decided in the fold.
 
 **The stage's own work** for all tiles: reading the grids, the keys, pasting, the fold, writing the files, and unpacking every result for the massifs, the cliffs and the census. It is
-for the whole map each run; the log has a line for each part. To see what a tile did step by step: `tools/planes_tile_replay.py`.
+for the whole map each run; the log has a line for each part. The word cliffs, the join and the face kinds are kept as one result each
+(`stage_folder.kept_pass()`, `land_keep.word_cliffs`, `.join`, `.face_kinds`): the key names the files of the stage's folder as the pass finds them, its
+other values and the knobs, and what it left there is read back while they and the files its making read stand. They read the whole map, so they
+have no pieces: land that moved anywhere runs them again. To see what a tile did step by step: `tools/planes_tile_replay.py`.
 
 ### 6e: the edges on the land
 
