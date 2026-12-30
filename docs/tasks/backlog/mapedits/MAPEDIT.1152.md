@@ -201,3 +201,7 @@ Bake-rules part 8 summary for mapedit/1152-patch-join-1227 @ 1c2e3a5b5f: MAPEDIT
 - remaining: 28 SW points after banks+backs (behind 757 and 265 R1 bank); no synthetic end-to-end join_tiles() WorldFolder test; post-bake visual check on 17535 (ticket stays open under Root:)
 - source: MAPEDIT.1152 independent re-review subagent 6320f229-af25-440d-b993-0a783f7d05d5 (2026-12-27)
 - recorded_by: a9a91e17-df8f-46ad-abdc-539d15cf2989
+
+## Note 2026-12-30
+
+Picture check 2026-12-30 (main 595e56391a, storage/topics/mapfix-1230/shots2/MAPEDIT.1152): mostly fixed, not closed. The floor of 17535 is flat and level with the land south and east of it (17535-low-south.png, 17535-low-east.png). Left: a bare pale bank still stands higher than a man right behind the trees on the west side (17535-side-west.png, 17535-close.png), which fits the 28 high land points the review named as remaining in the south-west.
