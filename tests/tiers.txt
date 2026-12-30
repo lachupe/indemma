@@ -1039,3 +1039,4 @@ unseen_portal_smoke fast
 dialog_pointer_smoke fast
 dialog_size_smoke fast
 stair_vault_smoke map
+loose_stone_smoke fast

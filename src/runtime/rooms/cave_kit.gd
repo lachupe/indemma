@@ -10,10 +10,6 @@ const FACE_DEPTH: float = 0.5
 
 const WALL_DEPTH: float = 2.16
 
-const STAIRS_RISE: float = 8.6
-const STAIRS_WIDTH: float = 4.0
-const STAIRS_DEPTH: float = 8.0
-
 const SEGMENT: float = 4.0
 
 static var _cache: Dictionary[String, Mesh] = {}
@@ -135,6 +131,8 @@ static func preload_entries() -> Array[Array]:
 			_add_preload(entries, seen, FILE_KEY + leaf.path, leaf.path)
 	for piece: String in WAY_PIECES:
 		var path: String = WAY_ROOT % str(WAY_PIECES[piece])
+		_add_preload(entries, seen, FILE_KEY + path, path)
+	for path: String in LooseStone.paths():
 		_add_preload(entries, seen, FILE_KEY + path, path)
 	for path: String in KitStair.all_files():
 		_add_preload(entries, seen, FILE_KEY + path, path)
