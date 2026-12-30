@@ -28,6 +28,9 @@ const vec3 DIRT = vec3(0.075, 0.058, 0.040);
 const float STAIN_SCALE = 0.9;
 
 const float ROCK_TILE = 13.0;
+const float ROCK_TEXELS = 1024.0;
+const float ROCK_FINE = 4.3;
+const float ROCK_FINE_SOFT = 0.5;
 const float ROCK_GRAIN = 0.9;
 const float ROCK_TONE = 0.8;
 const float ROCK_BUMP = 0.8;
@@ -81,17 +84,50 @@ vec4 top_two() {
 	return best;
 }
 
-vec4 stone_read(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
+vec4 stone_colour(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
 	return textureGrad(stone_maps, vec3(q.zy / ROCK_TILE, layer), qx.zy / ROCK_TILE, qy.zy / ROCK_TILE) * w.x
 		+ textureGrad(stone_maps, vec3(q.xz / ROCK_TILE, layer), qx.xz / ROCK_TILE, qy.xz / ROCK_TILE) * w.y
 		+ textureGrad(stone_maps, vec3(q.xy / ROCK_TILE, layer), qx.xy / ROCK_TILE, qy.xy / ROCK_TILE) * w.z;
 }
 
-vec3 stone_tilt(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
+vec3 stone_slope(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
 	vec2 nx = textureGrad(stone_normals, vec3(q.zy / ROCK_TILE, layer), qx.zy / ROCK_TILE, qy.zy / ROCK_TILE).rg * 2.0 - 1.0;
 	vec2 ny = textureGrad(stone_normals, vec3(q.xz / ROCK_TILE, layer), qx.xz / ROCK_TILE, qy.xz / ROCK_TILE).rg * 2.0 - 1.0;
 	vec2 nz = textureGrad(stone_normals, vec3(q.xy / ROCK_TILE, layer), qx.xy / ROCK_TILE, qy.xy / ROCK_TILE).rg * 2.0 - 1.0;
 	return vec3(0.0, nx.y, nx.x) * w.x + vec3(ny.x, 0.0, ny.y) * w.y + vec3(nz.x, nz.y, 0.0) * w.z;
+}
+
+float stone_fine(vec3 qx, vec3 qy) {
+	float xx = dot(qx, qx);
+	float yy = dot(qy, qy);
+	float xy = dot(qx, qy);
+	float narrow = sqrt(max(0.5 * (xx + yy - length(vec3(xx - yy, 2.0 * xy, 0.0))), 1e-12));
+	return smoothstep(1.0, 2.0, ROCK_TILE / ROCK_TEXELS / narrow);
+}
+
+vec3 stone_shade(vec3 coarse, vec3 finer, vec3 mean, float fine) {
+	return mix(coarse, mean, ROCK_FINE_SOFT * fine) * mix(vec3(1.0), finer / max(mean, vec3(0.01)), fine);
+}
+
+vec4 stone_read(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
+	vec4 read = stone_colour(q, qx, qy, w, layer);
+	float fine = stone_fine(qx, qy);
+	if (fine > 0.0) {
+		vec3 mean = textureLod(stone_maps, vec3(0.5, 0.5, layer), 12.0).rgb;
+		vec3 finer = stone_colour(q * ROCK_FINE, qx * ROCK_FINE, qy * ROCK_FINE, w, layer).rgb;
+		read.rgb = stone_shade(read.rgb, finer, mean, fine);
+	}
+	return read;
+}
+
+vec3 stone_tilt(vec3 q, vec3 qx, vec3 qy, vec3 w, float layer) {
+	vec3 tilt = stone_slope(q, qx, qy, w, layer);
+	float fine = stone_fine(qx, qy);
+	if (fine > 0.0) {
+		vec3 finer = stone_slope(q * ROCK_FINE, qx * ROCK_FINE, qy * ROCK_FINE, w, layer);
+		tilt = tilt * (1.0 - ROCK_FINE_SOFT * fine) + finer * fine;
+	}
+	return tilt;
 }
 
 #include "res://src/runtime/world/shaders/rock_cut.gdshaderinc"

@@ -7,6 +7,7 @@ const PAINTING_BASE: int = 256
 const FOLDERS: PackedStringArray = ["creatures", "texture_variants", "props", "house_parts", "wallkits", "weapons", "town", "murals"]
 const Budget = preload("res://src/runtime/render/texture_budget.gd")
 const DeviceHeap = preload("res://src/runtime/render/device_heap.gd")
+const CutoutMips = preload("res://src/runtime/render/cutout_mips.gd")
 const HOLD_MS: int = 4000
 const INSPECT_MS: int = 250
 const UPLOAD_BASE_USEC: int = 100
@@ -120,6 +121,8 @@ func read_picture(path: String, original_path: String) -> ImageTexture:
 	var image: Image = ImportedSource.image_file(path, limit, read)
 	if image == null or not image.has_mipmaps():
 		return null
+	if original_path.ends_with(CutoutMips.SHEETS):
+		image = CutoutMips.covered(image, image.get_size() == read.original)
 	return create_picture(image, character, painting, read)
 
 static func limited(image: Image, limit: int) -> Image:

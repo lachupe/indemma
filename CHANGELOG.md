@@ -6,6 +6,22 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — The arched doors of the two tree homes now wear plank door leaves.
+
+## 2026-12-30 — After changing character, the first room you stand in is discovered for the new character, never for the one that left.
+
+## 2026-12-30 — Things measured against a rough rock ceiling now meet the rock as it is drawn.
+
+## 2026-12-30 — Whenever Discovery mode switches on or off, a notice says why and offers one click back.
+
+## 2026-12-30 — Filling a lantern while the inventory is still refreshing now updates what you carry.
+
+## 2026-12-30 — Cave walls seen close are no longer smeared into streaks.
+
+## 2026-12-30 — Heather, clover and other low plants keep their leaves on the Minimum and Laptop settings instead of thinning away
+
+## 2026-12-30 — In Discovery mode the room you log in to is now learned at once, without typing look.
+
 ## 2026-12-30 — Keep the five dungeon rooms in place when the stair belongs to the city. Only the prior base coordinates change.
 
 ## 2026-12-30 — A room built over another no longer has its outer walls laid twice.
@@ -281,19 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — Caves, dens and earth cellars are rough rock now, and only walls the story calls cut or dug are hewn.
 
 ## 2026-12-29 — none, no visible change.
-
-## 2026-12-29 — In Moria the pillars are of the new dwarven make and the carved stairs stay.
-
-## 2026-12-29 — Felak Khazad and Nordri’s Treasure Chest now display carved stone trees with hanging gemstone fruit.
-
-## 2026-12-29 — Gates in fences, hedges and field walls are now as tall as the fence itself, and no tall gate stands alone before a barn door.
-
-## 2026-12-29 — Fitted dwarven halls keep their vaults and piers.
-
-## 2026-12-29 — The black crypt in Dunland is black stone again.
-
-## 2026-12-29 — none, a test.
-
-## 2026-12-29 — A hidden door's cover is now cut from the same stone, colour and form as the wall around it.
-
-## 2026-12-29 — The distant town loads with the riverside market in place.

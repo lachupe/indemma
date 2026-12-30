@@ -178,12 +178,29 @@ func step_background(until: int) -> void:
 			return
 
 func _lay(until: int) -> bool:
-	if window.plans.ready.is_empty() and not window.plans.late_ready():
+	if _next_plan() < 0 and not window.plans.late_ready():
 		return false
 	FrameBudget.begin(&"fill.plans")
-	window.plans.finish_ready(until)
+	window.plans.finish_ready(until, _next_plan)
 	FrameBudget.end(&"fill.plans")
 	return true
+
+func _next_plan() -> int:
+	if window.plans.ready.is_empty():
+		return -1
+	var held: MapRoomView = _props_view(false)
+	var most: float = INF if held == null else _ring(held)
+	var best: int = -1
+	var best_ring: float = INF
+	for index: int in range(window.plans.ready.size()):
+		var view: MapRoomView = window.plans.ready_view(index)
+		if view == null:
+			return index
+		var ring: float = _ring(view)
+		if ring <= most and (best < 0 or ring < best_ring):
+			best = index
+			best_ring = ring
+	return best
 
 func settle() -> Array[String]:
 	var woken: Array[String] = []
@@ -360,7 +377,8 @@ func _ring(view: MapRoomView) -> float:
 	var layout: MapLayout = window.catalogue.layout
 	var apart: Vector2 = (layout.centre_of(view.id) - layout.centre_of(window.current)).abs()
 	var ring: float = 0.0 if view.id == window.current else maxf(apart.x, apart.y)
-	return ring + (0.0 if window.views.get(view.id) == view else AHEAD_ORDER)
+	var windowed: bool = window.views.get(view.id) == view or (resting_pool.resting.get(view.id) == view and view.id in resting_pool.waking)
+	return ring + (0.0 if windowed else AHEAD_ORDER)
 
 func _build_piece(ahead: bool) -> bool:
 	var job: Piecework = _next_job(ahead)

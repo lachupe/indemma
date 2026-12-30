@@ -833,13 +833,19 @@ the whole map; knowledge keeps growing either way.
 
 `DiscoveryController.note_visit()` keeps the evidence rules: a visit is `live` only when MMapper puts the body in the
 room a GMCP `Room.Info` named while connected; the explorer's own step by a known way is `offline`; relocations,
-searches and `_map goto` record nothing. A secret door is found when MUME shows it open in the body's room or the
+searches and `_map goto` record nothing. That `Room.Info` is MUME's word about the connection, not the profile: a
+profile taken up after it (the character's own, at login) counts the room the body stands in. A secret door is found when MUME shows it open in the body's room or the
 character walks through it. A door's word in a command (`$map.door.<dir>`, `$map.door`, the door row, the order row, Tab
 completion) follows the option "Door commands use the door's name for" (`door_names`): *Doors I have found* names a secret door once
 found, *Never, always 'exit'* puts `exit` for every door; with the mode off the map's name stands, secret doors too.
 
 The switch is the profile's `mode` ("explorer" for on), set in Settings › Gameplay & Discovery, the minimap's Map › Discovery
-mode or at creation. `DiscoveryOptions` keeps per-profile options under `prefs.discovery`: `deathtraps` (on),
+mode or at creation. Every switch, by a click, the profile dialog or another profile being taken up, shows one notice
+(`Hud.mode_notice`, an `UnreadBanner`): on or off, what the map shows, the reason, and one button that restores the
+mode from before for the same profile. No switch, no notice; the first profile taken up away from the game is not a
+switch.
+
+`DiscoveryOptions` keeps per-profile options under `prefs.discovery`: `deathtraps` (on),
 `minimap` (`off`, `discovered`, `everything`), `secrets_early` (off), `signs_early` (off), `door_names` (`found`,
 `never`; found). While on, the overlay and
 geometry editors' commands stay closed. MMapper's own window and commands still show the whole map. The Zone found
