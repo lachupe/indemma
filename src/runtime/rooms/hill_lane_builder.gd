@@ -28,6 +28,7 @@ static func laid(land: Node3D, verges: Array[PackedVector3Array], stairs: Array[
 		ribbon(gravel, verges[at], verges[at + 1])
 	var stone := SurfaceTool.new()
 	stone.begin(Mesh.PRIMITIVE_TRIANGLES)
+	stone.set_smooth_group(-1)
 	for stair: PackedVector3Array in stairs:
 		flight(stone, stair, width)
 	add_part(node, "Gravel", gravel, WayMaterial.plain(tint, WayMaterial.GRAVEL))
@@ -51,7 +52,9 @@ static func ribbon(tool: SurfaceTool, left: PackedVector3Array, right: PackedVec
 	var sink: Vector3 = Vector3.DOWN * VERGE_SINK
 	tool.set_color(WayPalette.GRAVEL)
 	for i: int in left.size() - 1:
+		tool.set_smooth_group(0)
 		quad(tool, left[i] + lift, left[i + 1] + lift, right[i + 1] + lift, right[i] + lift)
+		tool.set_smooth_group(1)
 		quad(tool, left[i] + sink, left[i + 1] + sink, left[i + 1] + lift, left[i] + lift)
 		quad(tool, right[i + 1] + sink, right[i] + sink, right[i] + lift, right[i + 1] + lift)
 
