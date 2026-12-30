@@ -385,6 +385,18 @@ class HelpLabel extends Label:
 	func _make_custom_tooltip(for_text: String) -> Object:
 		return HudStyle.help_card(for_text)
 
+class LiveTip extends Button:
+	var told: Label
+
+	func _make_custom_tooltip(for_text: String) -> Object:
+		told = HudStyle.help_card(for_text) as Label
+		return told
+
+	func say(words: String) -> void:
+		HudStyle.game_info(self, words)
+		if is_instance_valid(told):
+			told.text = words
+
 static func help_label(words: String = "", size: int = BODY_SIZE, colour: Variant = &"text") -> Label:
 	var control := HelpLabel.new()
 	control.text = words
