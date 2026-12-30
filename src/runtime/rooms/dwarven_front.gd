@@ -2,6 +2,7 @@ extends RefCounted
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+const GateHead = preload("res://src/runtime/rooms/gate_head.gd")
 const NODE := "HallFront"
 const PIER := 2.4
 const COURSE := 0.8
@@ -70,7 +71,8 @@ static func wall(tool: SurfaceTool, plan: Dictionary, side: int, courses_visible
 	top += RoomCeiling.FACE_OVER
 	var reach := half + PROUD
 	var uv := RoomCeiling.swatch(str(plan["family"]))
-	flat(tool, normal, BED + half, Vector2(-reach, reach), Vector2(bottom, top), 0.55, uv)
+	var gates := TypedRead.arr(plan, "gates")
+	flat(tool, gates, normal, BED + half, Vector2(-reach, reach), Vector2(bottom, top), 0.55, uv)
 	if not courses_visible:
 		return
 	var courses := maxi(1, roundi((top - bottom) / COURSE))
@@ -88,13 +90,17 @@ static func wall(tool: SurfaceTool, plan: Dictionary, side: int, courses_visible
 			var shade := 0.84 + 0.18 * (RoomCeiling.lattice(side + 1, course, index) * 0.5 + 0.5)
 			var across := Vector2(-reach if low < -half + 0.1 else low + JOINT, reach if high > half - 0.1 else high - JOINT)
 			var rise := Vector2(bottom + tall * course + JOINT, bottom + tall * (course + 1) - JOINT)
-			flat(tool, normal, reach, across, rise, shade, uv)
+			flat(tool, gates, normal, reach, across, rise, shade, uv)
 
-static func flat(tool: SurfaceTool, normal: Vector3, out: float, across: Vector2, rise: Vector2, shade: float, uv: Vector2) -> void:
+static func flat(tool: SurfaceTool, gates: Array, normal: Vector3, out: float, across: Vector2, rise: Vector2, shade: float, uv: Vector2) -> void:
 	var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
 	var bed := normal * out
-	RoomCeiling.quad(tool, bed + along * across.x + Vector3.UP * rise.x, bed + along * across.y + Vector3.UP * rise.x,
-		bed + along * across.y + Vector3.UP * rise.y, bed + along * across.x + Vector3.UP * rise.y, normal, Color(shade, shade, shade), uv)
+	for panel: Array in GateHead.panels(gates, bed + along * across.x, bed + along * across.y, normal, rise.x, rise.y):
+		var from: Vector3 = panel[0]
+		var to: Vector3 = panel[1]
+		var low: Vector3 = Vector3.UP * float(panel[2])
+		var high: Vector3 = Vector3.UP * float(panel[3])
+		RoomCeiling.quad(tool, from + low, to + low, to + high, from + high, normal, Color(shade, shade, shade), uv)
 
 static func roof(tool: SurfaceTool, plan: Dictionary) -> void:
 	var half := Grid.SIZE * 0.5

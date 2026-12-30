@@ -1356,7 +1356,8 @@ def wall_spans(kit, entrance, length=grid.CELL_UNITS):
         spans = [(-half + i * length / count, -half + (i + 1) * length / count, "wall") for i in range(count)]
     else:
         way = str(entrance[3]).removeprefix("kit:") if kit and len(entrance) > 3 else ""
-        width = sk.WAY_GAP if kit else (0.0 if entrance[2] == "model" else float(np.float32(entrance[1])))
+        width = (max(sk.WAY_GAP, float(np.float32(entrance[1]))) if way not in ("", "-") else sk.WAY_GAP) if kit \
+            else (0.0 if entrance[2] == "model" else float(np.float32(entrance[1])))
         gap = min(width / 2, half)
         spans = [(-half, -gap, "wall"), (-gap, gap, "gate" if way not in ("", "-") else "gap"), (gap, half, "wall")]
     return [{"kind": kind, "from": start, "to": end, "face": grid.CELL_UNITS / 2 - sk.FACE_DEPTH, "top": sk.LOOK_SIZE[1]} for start, end, kind in spans]

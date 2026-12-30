@@ -6,10 +6,11 @@ from pathlib import Path
 import numpy as np
 
 from bake.edges import doorway_openings as measured
-from bake.edges import way_opening
+from bake.edges import step, way_opening
 from bake.room_rules import wall_kits
 from bake.shared import grid
-from bake.side_pieces import side_kits
+from bake.side_pieces import side_frames, side_kits
+from tests import test_side_kits as tk
 from tools import doorway_openings
 from tools.house_lab import dwarven_gate, part_mesh
 
@@ -42,7 +43,7 @@ class DwarvenGreatGate(unittest.TestCase):
                 self.assertEqual(path(name).read_bytes(), dwarven_gate.model(name))
 
     def test_the_boxes(self):
-        for name, box in (("great-gate", [[-3.5, 0, -0.5], [3.5, 11.2, 0.15]]), ("great-gate-leaf", [[-0.975, 0, -0.15], [0.975, 4.1, 0.15]])):
+        for name, box in (("great-gate", [[-3.5, 0, -0.5], [3.5, 11.2, 0.15]]), ("great-gate-leaf", [[-1.25, 0, -0.15], [1.25, 6.2, 0.15]])):
             with self.subTest(name=name):
                 np.testing.assert_allclose(part_mesh.bounds(part_mesh.read(path(name))), box, atol=1e-6)
 
@@ -61,21 +62,45 @@ class DwarvenGreatGate(unittest.TestCase):
     def test_the_shut_pair_and_the_frame_leave_no_hole_and_nothing_stands_in_the_swing(self):
         frame = doorway_openings.triangles(path("great-gate"))
         leaf = doorway_openings.triangles(path("great-gate-leaf"))
-        xs, ys = np.arange(-2.495, 2.5, 0.01), np.arange(0.025, dwarven_gate.GREAT_HEAD, 0.01)
+        half, head = dwarven_gate.CLEAR_HALF, dwarven_gate.CLEAR_HEAD
+        xs, ys = np.arange(-half + 0.005, half, 0.01), np.arange(0.025, head, 0.01)
         covered = doorway_openings.covered(frame, xs, ys)
         for hand in (1, -1):
-            shut = (leaf + np.array([dwarven_gate.CLEAR_HALF / 2, 0, 0])) * np.array([hand, 1, 1])
+            shut = (leaf + np.array([half / 2, 0, 0])) * np.array([hand, 1, 1])
             covered = covered | doorway_openings.covered(shut, xs, ys)
         self.assertTrue(covered.all())
-        inside = doorway_openings.covered(frame, np.arange(-1.695, 1.7, 0.01), np.arange(0.025, 4.1, 0.01))
+        inside = doorway_openings.covered(frame, np.arange(-2.245, 2.25, 0.01), np.arange(0.025, 6.2, 0.01))
         self.assertFalse(inside.any())
-        jambs = doorway_openings.covered(frame, np.arange(-1.945, 1.95, 0.01), np.arange(0.025, 3.7, 0.01))
+        jambs = doorway_openings.covered(frame, np.arange(-2.495, 2.5, 0.01), np.arange(0.025, 5.8, 0.01))
         self.assertFalse(jambs.any())
 
-    def test_the_wall_kits_gap_holds_the_clear_way_and_the_wall_top_covers_its_head(self):
+    def test_the_composed_wall_leaves_the_frames_clear_width_free_and_ends_at_it(self):
         opening = doorway_openings.measure(path("great-gate"))
-        self.assertLessEqual(opening["width"], side_kits.WAY_GAP)
-        self.assertLessEqual(opening["height"], grid.WALL_HEIGHT)
+        side_kits.use({"edges": [], "kit_table": step.kit_table()})
+        self.addCleanup(side_kits.use, {"edges": []})
+        rooms, edges = tk.house_map("dwarven_hall")
+        at = next(i for i, e in enumerate(edges) if e["key"] == "h:north|")
+        edges[at] = dict(edges[at], kind="opening", way_kind="door", discovery={"secret": False}, exit_a=True, exit_b=True,
+                         doorway={"piece": "gate", "file": PARTS_HELD + "great-gate", "family": "worked", "opening": opening},
+                         door={"family": "", "flags": [], "secret": False, "size": 1.0, "leaf": "kit"})
+        _, result = tk.laid(rooms, edges, tk.ground_of(lambda x, y: 10.0 + 0.0 * x))
+        walls = [p for p in result["pieces"]["h:north|"] if p.role in (side_kits.KIT, side_kits.LINING)]
+        self.assertTrue(walls)
+        middle, half = grid.CELL_UNITS / 2, opening["width"] / 2
+        nearest = min(abs(p.u - middle) - p.ar for p in walls)
+        self.assertGreaterEqual(nearest, half - 0.005)
+        self.assertLess(nearest, half + 0.05)
+        entrance = result["entrances"]["h:north|"]
+        self.assertGreaterEqual(entrance[1], opening["width"])
+        gate = next(s for s in side_frames.wall_spans(True, entrance) if s["kind"] == "gate")
+        self.assertAlmostEqual(gate["to"] - gate["from"], entrance[1], places=5)
+
+    def test_no_other_way_gets_a_wider_gap(self):
+        self.assertEqual(side_kits.way_gap({}), side_kits.WAY_GAP)
+        for width in (2.8, side_kits.WAY_GAP):
+            self.assertEqual(side_kits.way_gap({"doorway": {"opening": {"width": width}}}), side_kits.WAY_GAP)
+        portal = side_frames.wall_spans(True, [0.0, 7.2, "portal", ""])
+        self.assertEqual([s["to"] - s["from"] for s in portal if s["kind"] == "gap"], [side_kits.WAY_GAP])
 
     def test_the_walkway_face_of_the_shut_pair_is_smooth_stone_with_its_border_clear_of_the_meeting_edge(self):
         made = dwarven_gate.part("great-gate-leaf")
@@ -97,7 +122,7 @@ class DwarvenGreatGate(unittest.TestCase):
         self.assertEqual(kit["files"]["gate"], "../" + PARTS_HELD + "great-gate")
         leaf = wall_kits.leaf_of("dwarven_hall", "great doors of wrought iron")
         self.assertEqual(leaf, wall_kits.leaf_of("dwarven_great_gate"))
-        np.testing.assert_allclose(leaf["size"], [1.95, 4.1, 0.3])
+        np.testing.assert_allclose(leaf["size"], [2.5, 6.2, 0.3])
         self.assertTrue(leaf["pair"])
         half = side_kits.depth_of(wall_kits.kit_file(kit["files"]["wall_half"])) * side_kits.FACE_DEPTH
         scale, shift = side_kits.doorway_fit(PARTS_HELD + "great-gate", half, side_kits.LINING_DEPTH)

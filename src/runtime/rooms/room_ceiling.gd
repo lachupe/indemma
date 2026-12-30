@@ -2,6 +2,7 @@ extends RefCounted
 
 const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const GradedHall = preload("res://src/runtime/rooms/graded_hall.gd")
+const GateHead = preload("res://src/runtime/rooms/gate_head.gd")
 const DwarvenFront = preload("res://src/runtime/rooms/dwarven_front.gd")
 
 
@@ -313,6 +314,9 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	}
 	if fitted and mapped:
 		GradedHall.fit(view, catalogue, plan)
+	var gates := GateHead.holes(view, catalogue, int(plan["turn"]), scale)
+	if not gates.is_empty():
+		plan["gates"] = gates
 	return plan
 
 static func grade_returns(catalogue: MapCatalogue, id: String, side: int) -> Array:
@@ -1278,6 +1282,8 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		key += "|grade%s|%s" % [plan["turn"], plan["grade"]] if plan.has("grade") else ""
 	if bool(plan.get("crags", false)):
 		key += "|crags"
+	if plan.has("gates"):
+		key += "|gates%s" % [plan["gates"]]
 	if not hole.has_area() and _meshes.has(key):
 		return _meshes[key]
 	var surface := SurfaceTool.new()
@@ -1556,6 +1562,11 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 				add_skirt(surface, plan, section, run.z, top, uv)
 
 static func add_skirt(surface: SurfaceTool, plan: Dictionary, ends: Array[Vector3], bottom: float, top: float, uv: Vector2) -> void:
+	for panel: Array in GateHead.panels(TypedRead.arr(plan, "gates"), ends[0], ends[1], ends[2], bottom, top):
+		var cut: Array[Vector3] = [panel[0], panel[1], ends[2]]
+		skirt_panel(surface, plan, cut, panel[2], panel[3], uv)
+
+static func skirt_panel(surface: SurfaceTool, plan: Dictionary, ends: Array[Vector3], bottom: float, top: float, uv: Vector2) -> void:
 	var kind: String = str(plan["kind"])
 	var colour: Color = plan.get("beam", BEAM) if kind == TIMBER else Color(0.8, 0.8, 0.8)
 	var tex: Vector2 = Vector2.ZERO if kind == TIMBER else uv

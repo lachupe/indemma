@@ -203,7 +203,7 @@
 	"varied_share": 0.35,
 	"whole_files": "../props/meshy-desolation-models/",
 	"leaves": {
-		"dwarven_great_gate": {"file": "../house_parts/dwarven/great-gate-leaf", "size": [1.95, 4.1, 0.3], "pair": true},
+		"dwarven_great_gate": {"file": "../house_parts/dwarven/great-gate-leaf", "size": [2.5, 6.2, 0.3], "pair": true},
 		"plain": {"file": "../house_parts/mannish/door-leaf", "size": [2.62, 3.36, 0.25], "pair": false, "single": true},
 		"plain_stone": {"file": "../house_parts/mannish/door-leaf-stone", "size": [2.62, 3.36, 0.25], "pair": false, "single": true},
 		"iron_gate": {"file": "../house_parts/mannish/gate-leaf-iron", "size": [1.32, 3.41, 0.12], "pair": true},

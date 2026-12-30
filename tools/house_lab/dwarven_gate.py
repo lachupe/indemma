@@ -11,8 +11,8 @@ from tools.house_lab import ring_parts as R
 from tools.house_lab.dwarven_parts import BRONZE, FINISH, IRON, STONE, face, join, lid
 
 FRAME, LEAF = "great-gate", "great-gate-leaf"
-CLEAR_HALF, CLEAR_HEAD = 1.95, 4.1
-GREAT_HALF, GREAT_HEAD = 2.5, 6.2
+CLEAR_HALF, CLEAR_HEAD = 2.5, 6.2
+LINTEL = 6.5
 LEAF_DEEP, LEAF_FACE = 0.15, -0.07
 HALL, WALK = -0.5, 0.15
 HALL_CORE, WALK_CORE = -0.42, 0.06
@@ -141,24 +141,20 @@ def band(made, inner, outer, back, front, tone, slot):
 def core(made):
     low = 0.0
     for top, half in steps():
-        if half < GREAT_HALF:
-            pair(made, half, low, GREAT_HALF, top, LEAF_FACE, -0.02, IRON_BODY, IRON)
-            pair(made, half, low, GREAT_HALF, top, -0.02, WALK_CORE, 0.8)
+        if half < CLEAR_HALF:
+            pair(made, half, low, CLEAR_HALF, top, HALL_CORE, WALK_CORE, 0.8)
         low = top
-    if CLEAR_HEAD < GREAT_HEAD:
-        block(made, -GREAT_HALF, CLEAR_HEAD, GREAT_HALF, GREAT_HEAD, LEAF_FACE, -0.02, IRON_BODY, IRON)
-        block(made, -GREAT_HALF, CLEAR_HEAD, GREAT_HALF, GREAT_HEAD, -0.02, WALK_CORE, 0.8)
-    pair(made, GREAT_HALF, 0.0, 3.0, GREAT_HEAD, HALL_CORE, WALK_CORE, 0.8)
-    block(made, -3.4, GREAT_HEAD, 3.4, 7.26, HALL_CORE, WALK_CORE, 0.84)
-    block(made, -2.9, 7.26, 2.9, 9.96, CROWN_HALL, CROWN_WALK, 0.66)
-    block(made, -1.8, 9.96, 1.8, HIGH, CROWN_HALL, CROWN_WALK, 0.66)
+    pair(made, CLEAR_HALF, 0.0, 3.0, CLEAR_HEAD, HALL_CORE, WALK_CORE, 0.8)
+    block(made, -3.4, CLEAR_HEAD, 3.4, 7.76, HALL_CORE, WALK_CORE, 0.84)
+    block(made, -2.9, 7.76, 2.9, 10.26, CROWN_HALL, CROWN_WALK, 0.66)
+    block(made, -1.8, 10.26, 1.8, HIGH, CROWN_HALL, CROWN_WALK, 0.66)
 
 
 def threshold(made):
-    pair(made, 0.42, 0.0, 0.47, 0.009, -0.485, 0.135, BLUE)
-    pair(made, 1.3, 0.0, 1.35, 0.009, -0.485, 0.135, BLUE)
+    pair(made, 0.55, 0.0, 0.6, 0.009, -0.485, 0.135, BLUE)
+    pair(made, 1.65, 0.0, 1.7, 0.009, -0.485, 0.135, BLUE)
     for z, number in ((-0.36, 0), (0.0, 1)):
-        block(made, -1.92, 0.0, 1.92, 0.0075 + number * 0.0005, z, z + 0.03, GOLD, BRONZE)
+        block(made, -2.46, 0.0, 2.46, 0.0075 + number * 0.0005, z, z + 0.03, GOLD, BRONZE)
 
 
 def depths(core_at, limit):
@@ -179,60 +175,62 @@ def crown(made, hall):
     core_at, limit, lower = (CROWN_HALL, HALL, depths(HALL_CORE, HALL)) if hall else (CROWN_WALK, WALK, depths(WALK_CORE, WALK))
     back, at = core_at, depths(core_at, limit)
     ground = HALL_CORE if hall else WALK_CORE
-    cornice(made, GREAT_HEAD - 0.04, 3.5, ground, lower(0.98))
-    block(made, -3.16, 6.36, 3.16, 6.9, ground, lower(0.14), 0.5, IRON if hall else STONE, 0.012)
+    cornice(made, LINTEL, 3.5, ground, lower(0.98))
+    block(made, -3.16, 6.86, 3.16, 7.4, ground, lower(0.14), 0.5, IRON if hall else STONE, 0.012)
     for i in range(22):
-        rune(made, -2.73 + i * 0.26, 6.63, 0.37, i * 5 + i // 4 + (not hall) * 2, ground, lower(0.5), GOLD)
-    for y in (6.29, 6.92):
+        rune(made, -2.73 + i * 0.26, 7.13, 0.37, i * 5 + i // 4 + (not hall) * 2, ground, lower(0.5), GOLD)
+    for y in (6.81, 7.41):
         block(made, -3.3, y, 3.3, y + 0.045, ground, lower(0.62), GOLD, BRONZE)
     for sign in (-1, 1):
-        lozenge(made, sign * 3.04, 6.63, 0.1, 0.19, ground, lower(0.7), COPPER)
-    cornice(made, 6.96, 3.5, back, limit)
-    for low, high, half in ((7.26, 9.66, 2.9), (9.96, 10.9, 1.8)):
+        lozenge(made, sign * 3.04, 7.13, 0.1, 0.19, ground, lower(0.7), COPPER)
+    cornice(made, 7.46, 3.5, back, limit)
+    for low, high, half in ((7.76, 9.96, 2.9), (10.26, 10.9, 1.8)):
         pair(made, half - 0.46, low, half - 0.06, high, back, at(0.86), 0.9, STONE, 0.05)
         pair(made, half - 0.68, low, half - 0.46, high, back, at(0.45), 0.8, STONE, 0.03)
-        pair(made, half - 0.29, low + 0.18, half - 0.23, high - 0.18, back, at(0.94), GOLD, BRONZE)
-        block(made, -half + 0.68, high - 0.16, half - 0.68, high, back, at(0.45), 0.8, STONE, 0.03)
-        block(made, -half + 0.68, low, half - 0.68, low + 0.12, back, at(0.45), 0.8, STONE, 0.03)
-    cornice(made, 9.66, 3.05, back, limit)
+        pair(made, half - 0.29, low + 0.1, half - 0.23, high - 0.1, back, at(0.94), GOLD, BRONZE)
+        block(made, -half + 0.68, high - 0.1, half - 0.68, high, back, at(0.45), 0.8, STONE, 0.02)
+        block(made, -half + 0.68, low, half - 0.68, low + 0.08, back, at(0.45), 0.8, STONE, 0.02)
+    cornice(made, 9.96, 3.05, back, limit)
     cornice(made, 10.9, 1.95, back, limit)
-    y = 8.46
-    for i, (wide, tone, slot) in enumerate(((1.32, 0.98, STONE), (1.14, GOLD, BRONZE), (0.96, 0.46, IRON), (0.76, COPPER, BRONZE), (0.57, 0.9, STONE))):
+    y = 8.86
+    for i, (wide, tone, slot) in enumerate(((1.25, 0.98, STONE), (1.08, GOLD, BRONZE), (0.91, 0.46, IRON), (0.72, COPPER, BRONZE), (0.54, 0.9, STONE))):
         lozenge(made, 0.0, y, wide, wide * 0.8, back, at(0.2 + i * 0.13), tone, slot)
-    facet(made, 0.0, y, 0.38, 0.32, back, at(0.8), at(1.0), BLUE, STONE)
+    facet(made, 0.0, y, 0.36, 0.3, back, at(0.8), at(1.0), BLUE, STONE)
     for sign in (-1, 1):
-        for dy, start, reach in ((0.0, 1.46, 2.08), (0.42, 1.0, 1.9), (-0.42, 1.0, 1.9)):
+        for dy, start, reach in ((0.0, 1.4, 2.08), (0.4, 0.98, 1.9), (-0.4, 0.98, 1.9)):
             x0, x1 = sorted((sign * start, sign * reach))
             block(made, x0, y + dy - 0.065, x1, y + dy + 0.065, back, at(0.4), GOLD, BRONZE)
             a, b = sorted((sign * (reach - 0.14), sign * reach))
             block(made, a, y + dy + 0.065, b, y + dy + 0.27, back, at(0.4), GOLD, BRONZE)
-        lozenge(made, sign * 1.78, y, 0.14, 0.14, back, at(0.6), BLUE, STONE)
-    for i, (wide, tone, slot) in enumerate(((0.36, GOLD, BRONZE), (0.24, 0.5, IRON), (0.13, BLUE, STONE))):
-        lozenge(made, 0.0, 10.43, wide, wide * 0.95, back, at(0.35 + i * 0.22), tone, slot)
+        lozenge(made, sign * 1.72, y, 0.14, 0.14, back, at(0.6), BLUE, STONE)
+    for i, (wide, tone, slot) in enumerate(((0.28, GOLD, BRONZE), (0.19, 0.5, IRON), (0.1, BLUE, STONE))):
+        lozenge(made, 0.0, 10.58, wide, wide * 0.95, back, at(0.35 + i * 0.22), tone, slot)
     for sign in (-1, 1):
-        for x, high in ((0.56, 0.34), (0.74, 0.22), (0.92, 0.12)):
+        for x, high in ((0.46, 0.26), (0.64, 0.17), (0.82, 0.09)):
             a, b = sorted((sign * x, sign * (x + 0.11)))
-            block(made, a, 10.43 - high, b, 10.43 + high, back, at(0.4), GOLD, BRONZE)
+            block(made, a, 10.58 - high, b, 10.58 + high, back, at(0.4), GOLD, BRONZE)
 
 
 def pilasters(made, hall):
     ground, at = (HALL_CORE, depths(HALL_CORE, HALL)) if hall else (WALK_CORE, depths(WALK_CORE, WALK))
-    for x0, x1, y0, y1, share, tone in ((2.5, 3.4, 0.0, 0.34, 1.0, 0.82), (2.56, 3.34, 0.34, 0.62, 0.9, 0.94), (2.62, 3.28, 0.62, 5.5, 0.72, 0.9),
-                                        (2.56, 3.34, 5.5, 5.72, 0.86, 0.96), (2.5, 3.42, 5.72, 5.96, 0.92, 1.0), (2.46, 3.5, 5.96, 6.16, 0.97, 0.94)):
-        pair(made, x0, y0, x1, y1, ground, at(share), tone, STONE, 0.022)
-    pair(made, 2.53, 3.84, 3.37, 4.3, ground, at(0.995), 0.96, STONE, 0.03)
-    pair(made, 2.6, 4.05, 3.3, 4.1, ground, at(1.0), GOLD, BRONZE)
+    out = 0.0 if hall else 0.36
+    for x0, x1, y0, y1, share, tone in ((2.5, 3.4, 0.0, 0.34, 0.97, 0.82), (2.56, 3.34, 0.34, 0.62, 0.9, 0.94), (2.62, 3.28, 0.62, 5.84, 0.72, 0.9),
+                                        (2.56, 3.34, 5.84, 6.06, 0.86, 0.96), (2.5, 3.42, 6.06, 6.3, 0.92, 1.0), (2.46, 3.5, 6.3, LINTEL, 0.95, 0.94)):
+        pair(made, x0 + out, y0, min(x1 + out, 3.5), y1, ground, at(share), tone, STONE, 0.022)
+    pair(made, 2.53 + out, 3.84, min(3.37 + out, 3.49), 4.3, ground, at(0.97), 0.96, STONE, 0.03)
+    pair(made, 2.6 + out, 4.05, min(3.3 + out, 3.47), 4.1, ground, at(0.975), GOLD, BRONZE)
+    wide = 0.19 if hall else 0.15
     for sign in (-1, 1):
-        x = sign * 2.95
-        block(made, x - 0.19, 0.82, x + 0.19, 3.7, ground, at(0.8), 0.46, IRON)
-        block(made, x - 0.19, 4.44, x + 0.19, 5.3, ground, at(0.8), 0.46, IRON)
-        for y in (1.3, 2.26, 3.22, 4.87):
+        x = sign * (2.95 + out * 0.6)
+        for low, high in ((0.82, 3.7), (4.44, 5.64)):
+            block(made, x - wide, low, x + wide, high, ground, at(0.8), 0.46, IRON)
+        for y in (1.3, 2.26, 3.22, 5.04):
             i = round(y)
-            lozenge(made, x, y, 0.15, 0.36, ground, at(0.86), GOLD)
-            facet(made, x, y, 0.085, 0.21, ground, at(0.89), at(0.99), BLUE if i % 2 else COPPER, STONE if i % 2 else BRONZE)
-        for offset in (-0.27, 0.235):
-            block(made, x + offset, 0.72, x + offset + 0.035, 3.76, ground, at(0.83), GOLD, BRONZE)
-            block(made, x + offset, 4.38, x + offset + 0.035, 5.4, ground, at(0.83), GOLD, BRONZE)
+            lozenge(made, x, y, wide * 0.8, 0.36, ground, at(0.86), GOLD)
+            facet(made, x, y, wide * 0.45, 0.21, ground, at(0.89), at(0.96), BLUE if i % 2 else COPPER, STONE if i % 2 else BRONZE)
+        for offset in (-wide - 0.08, wide + 0.045):
+            for low, high in ((0.72, 3.76), (4.38, 5.74)):
+                block(made, x + offset, low, x + offset + 0.035, high, ground, at(0.83), GOLD, BRONZE)
 
 
 def rivet(made, x, y, back, front, size=0.055):
@@ -249,60 +247,24 @@ def strap_rows():
     return ((0.05, 0.33), (1.16, 1.36), (CLEAR_HEAD - 0.86, CLEAR_HEAD - 0.66))
 
 
-def iron_head(made):
-    if CLEAR_HEAD >= GREAT_HEAD:
-        return
-    inner, outer = CLEAR_HALF + 0.04, GREAT_HALF - 0.02
-    for y0, y1 in strap_rows():
-        for sign in (-1, 1):
-            a, b = sorted((sign * inner, sign * outer))
-            strap(made, a, b, y0, y1, (sign * (inner + outer) / 2,))
-    strap(made, -outer, outer, CLEAR_HEAD + 0.02, CLEAR_HEAD + 0.24, [i * 0.46 for i in range(-5, 6)])
-    strap(made, -outer, outer, GREAT_HEAD - 0.3, GREAT_HEAD - 0.08, [i * 0.46 for i in range(-5, 6)])
-    for sign in (-1, 1):
-        a, b = sorted((sign * 0.03, sign * 0.2))
-        strap(made, a, b, CLEAR_HEAD + 0.24, GREAT_HEAD - 0.3, ())
-        for x in (0.46, 0.8, 1.14, 1.48, 1.82):
-            rune(made, sign * x, CLEAR_HEAD + 0.62, 0.46, int(x * 9) + (sign > 0) * 2, LEAF_FACE, -0.12, GOLD)
-        a, b = sorted((sign * 0.3, sign * 2.1))
-        strap(made, a, b, CLEAR_HEAD + 0.96, CLEAR_HEAD + 1.06, ())
-        bar(made, (sign * 0.36, CLEAR_HEAD + 1.16), (sign * 1.2, GREAT_HEAD - 0.42), 0.1, LEAF_FACE, -0.125, STEEL, STONE)
-        bar(made, (sign * 1.2, GREAT_HEAD - 0.42), (sign * 2.04, CLEAR_HEAD + 1.16), 0.1, LEAF_FACE, -0.122, STEEL, STONE)
-        facet(made, sign * 1.2, CLEAR_HEAD + 1.34, 0.17, 0.22, LEAF_FACE, -0.11, -0.148, BLUE, STONE)
-        a, b = sorted((sign * (GREAT_HALF - 0.3), sign * (GREAT_HALF - 0.17)))
-        strap(made, a, b, CLEAR_HEAD + 0.24, GREAT_HEAD - 0.3, ())
-
-
 def hall_face(made):
     band(made, 0.0, 0.07, LEAF_FACE, -0.145, GOLD, BRONZE)
-    iron_head(made)
-    pair(made, GREAT_HALF - 0.005, 0.0, GREAT_HALF + 0.07, GREAT_HEAD - 0.04, HALL_CORE, -0.455, GOLD, BRONZE)
+    pair(made, CLEAR_HALF, 0.0, CLEAR_HALF + 0.075, CLEAR_HEAD - 0.04, HALL_CORE, -0.455, GOLD, BRONZE)
     pilasters(made, True)
     crown(made, True)
 
 
 def walk_face(made):
-    band(made, 0.0, 0.04, WALK_CORE, 0.149, GOLD, BRONZE)
+    band(made, 0.0, 0.04, WALK_CORE, 0.147, GOLD, BRONZE)
     band(made, 0.04, 0.26, WALK_CORE, 0.14, DEEP_BLUE, STONE)
     band(made, 0.26, 0.31, WALK_CORE, 0.146, GOLD, BRONZE)
     for sign in (-1, 1):
-        for i in range(7):
-            lozenge(made, sign * (CLEAR_HALF + 0.15), 0.4 + i * 0.5, 0.075, 0.13, WALK_CORE, 0.145, GOLD)
-    for x in (-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5):
-        lozenge(made, x, CLEAR_HEAD + 0.15, 0.13, 0.075, WALK_CORE, 0.145, GOLD)
-    top = GREAT_HEAD - 0.2
-    low = max(CLEAR_HEAD + 0.5, top - 1.15)
-    if low < top - 0.4:
-        block(made, -2.3, low, 2.3, top, WALK_CORE, 0.085, 0.6, STONE, 0.012)
-        middle = (low + top) / 2
-        for y in (low + 0.08, top - 0.12):
-            block(made, -2.2, y, 2.2, y + 0.04, WALK_CORE, 0.11, GOLD, BRONZE)
-        for i, (tone, slot) in enumerate(((BLUE, STONE), (COPPER, BRONZE), (GREEN, STONE), (RED, STONE), (GOLD, BRONZE))):
-            for x in {-i * 0.46, i * 0.46}:
-                lozenge(made, x, middle, 0.18, 0.27, WALK_CORE, 0.11, 0.55, IRON)
-                facet(made, x, middle, 0.11, 0.18, WALK_CORE, 0.115, 0.145, tone, slot)
+        for i in range(12):
+            lozenge(made, sign * (CLEAR_HALF + 0.15), 0.4 + i * 0.49, 0.075, 0.13, WALK_CORE, 0.145, GOLD)
+    for i in range(-4, 5):
+        lozenge(made, i * 0.5, CLEAR_HEAD + 0.15, 0.13, 0.075, WALK_CORE, 0.145, GOLD)
     pilasters(made, False)
-    block(made, -3.45, 0.0, -3.4, 0.2, WALK_CORE, WALK, 0.8)
+    pair(made, 3.4, 0.0, 3.45, 0.2, WALK_CORE, WALK, 0.8)
     crown(made, False)
 
 
@@ -342,7 +304,6 @@ def leaf(made):
     for low, high, inner, edge in cells():
         if inner > -half:
             block(made, -half, low, inner, high, 0.13, LEAF_DEEP, FIELD, STONE)
-        if inner > -half:
             block(made, inner, low, inner + LINE, high, 0.13, LEAF_DEEP, GOLD, BRONZE)
             block(made, inner + LINE, low, edge, high, 0.13, LEAF_DEEP, DEEP_BLUE, STONE)
         else:
@@ -354,16 +315,17 @@ def leaf(made):
         for (_, low), (high, _) in pairwise([*strap_rows(), (CLEAR_HEAD - 0.4, 0.0)]):
             block(made, x, low, x + 0.14, high, LEAF_FACE, -0.125, STEEL, STONE)
     low, high = strap_rows()[1][1], strap_rows()[2][0]
-    centre, tall = (low + high) / 2, (high - low) / 2 - 0.02
+    centre, tall = (low + high) / 2, 1.0
     for i, (out, tone, slot) in enumerate(((0.8, STEEL, STONE), (0.66, GOLD, BRONZE), (0.52, IRON_BODY, IRON), (0.34, COPPER, BRONZE))):
-        prism(made, [(-half, centre - tall * out / 0.8), (-half + out * wide / 1.95, centre), (-half, centre + tall * out / 0.8)], LEAF_FACE, -0.09 - i * 0.015, tone, slot)
-    facet(made, -half + 0.18, centre, 0.16, 0.3, -0.14, -0.14, -0.149, BLUE, STONE)
-    low, high = strap_rows()[0][1], strap_rows()[1][0]
-    for y in (low + 0.1, low + 0.34):
-        bar(made, (-half + 0.06, y + 0.28), (half - 0.28, y), 0.09, LEAF_FACE, -0.12, STEEL, STONE)
+        prism(made, [(-half, centre - tall * out / 0.8), (-half + out * wide / 1.95, centre), (-half, centre + tall * out / 0.8)],
+              LEAF_FACE, -0.09 - i * 0.015, tone, slot)
+    facet(made, -half + 0.2, centre, 0.18, 0.3, -0.14, -0.14, -0.149, BLUE, STONE)
+    for foot, rise in ((low + 0.06, 1), (high - 0.06, -1)):
+        for i, reach in enumerate((1.95, 1.4, 0.85)):
+            a, b = sorted((foot + rise * i * 0.27, foot + rise * (i + 1) * 0.27))
+            block(made, -half + 0.17, a, -half + 0.17 + reach, b, LEAF_FACE, -0.1 - i * 0.012, STEEL, STONE)
     top = strap_rows()[2][1]
-    for y, lift in ((top + 0.06, 0.0), (top + 0.2, 0.003)):
-        bar(made, (-half + 0.04, y + 0.22), (half - 0.3, y), 0.07, LEAF_FACE, -0.128 - lift, GOLD)
+    block(made, -half + 0.3, top + 0.12, half - 0.62, top + 0.24, LEAF_FACE, -0.115, STEEL, STONE)
 
 
 PARTS = {FRAME: frame, LEAF: leaf}

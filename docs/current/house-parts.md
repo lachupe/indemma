@@ -104,12 +104,13 @@ in for that too, and the way stays an open arch.
 heights of the wall's courses, their top at the wall's 4.15. `tools/blender/dwarven_gates.py` models them and cuts their stone out of the pictures of the kit's own walls.
 
 `assets/house_parts/dwarven/great-gate.glb` and `great-gate-leaf.glb` are the great gate of the kit `dwarven_great_gate`, one way's own (the Entrance Hall of the Blue
-Mountains halls, `doorway_kits`). The frame is 7.0 wide and 11.2 high with a clear way 3.9 x 4.1 m and corbelled upper corners, two faces on one part: -Z the hall, +Z the walkway.
-It is 0.65 deep, -0.5 to 0.15, the depth of a walled face plus the other face's lining, so the side composer neither squeezes nor shifts it. The way stays inside the
-4.0 m the composer's wall leaves free (`WAY_GAP`) and under the wall's 4.15, where the ceiling's wall begins; above and beside the leaves, to 5.0 x 6.2, the hall face is
-fixed wrought iron, so the shut gate reads as one. A crown of two tiers round one great gem rises over a rune frieze. Each leaf is half the way, 1.95 x 4.1 x 0.3: wrought
-iron towards the hall, one smooth stone plane towards the walkway, flush with the frame, inlaid along its hinge side and head and never along the meeting edge.
-`python3 -m tools.house_lab.dwarven_gate --out assets/house_parts/dwarven` models both (frame at most 10,000 triangles, leaf 600); `tests/test_dwarven_gate.py` holds them.
+Mountains halls, `doorway_kits`). The frame is 7.0 wide and 11.2 high with a clear way 5.0 x 6.2 m and corbelled upper corners, two faces on one part: -Z the hall, +Z the
+walkway. It is 0.65 deep, -0.5 to 0.15, the depth of a walled face plus the other face's lining, so the side composer neither squeezes nor shifts it. The way is wider than
+the composer's usual 4.0 m and taller than the wall: `way_gap()` in `bake/side_pieces/side_kits.py` leaves a kit frame's measured clear width free, and
+`src/runtime/rooms/gate_head.gd` leaves the ceiling's wall out over its opening. A crown of two tiers round one great gem rises over a rune frieze. Each leaf is half the
+way, 2.5 x 6.2 x 0.3: wrought iron with a stepped fret in low relief towards the hall, one smooth stone plane towards the walkway, flush with the frame, inlaid along its
+hinge side and head and never along the meeting edge. `python3 -m tools.house_lab.dwarven_gate --out assets/house_parts/dwarven` models both (frame at most 10,000
+triangles, leaf 600); `tests/test_dwarven_gate.py` holds them.
 
 `assets/house_parts/elven/gate-wide.glb` is the elven one: 4.4 x 4.15 x 1.4, a pointed arch 2.8 x 3.6 m clear, one closed surface alike on both faces. `tools/blender/elven_gates.py` models it; the ashlar,
 the frieze and the vine round the arch are laid out of the picture of the kit's own `gate-open`.

@@ -55,7 +55,7 @@ class DwarvenHalls(TestCase):
         self.assertEqual(edge["doorway"]["file"], FOLDER + "great-gate")
         leaf = way_sides.row(rooms, edge)["leaf"]
         self.assertEqual((leaf["face"], leaf["kind"], leaf["material"]), ("a", "kit", "iron"))
-        self.assertEqual(leaf["size"], [3.9, 4.1])
+        self.assertEqual(leaf["size"], [5.0, 6.2])
         for side in ("a", "b"):
             model = leaf["per_face"][side]["model"]
             self.assertTrue(model["pair"])

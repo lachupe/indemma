@@ -89,6 +89,7 @@ MODULES = {
 }
 WALL, DETAIL, HALF = "template-wall", "template-wall-detail-a", "template-wall-half"
 WAY_GAP = 4.0
+GAP_TUCK = 0.02
 GAP_STEP = 2.0
 TILE_LEAST = 0.05
 GAP_TRIES = 4
@@ -546,13 +547,20 @@ def way_through(world, e, opening):
         return None
     rec = record(world, e)
     from bake.side_pieces import side_bodies as sb
-    rec.update({"doorway": doorless(e), "door": bool(e.get("door")), "entrance": dict(opening["entrance"], width=WAY_GAP), "secret": bool(opening.get("secret")),
+    rec.update({"doorway": doorless(e), "door": bool(e.get("door")), "entrance": dict(opening["entrance"], width=way_gap(e)), "secret": bool(opening.get("secret")),
                 "model": sb.model_of(e["key"], world.get("models") or frozenset()),
                 "frame": opening.get("frame", "land"), "kind": e["kind"]})
     walk = walk_line.crossing(world, e)
     if e.get("door") and (e.get("flight_a") or e.get("flight_b")):
         rec = dict(rec, flight=True)
     return dict(rec, walk=walk) if walk else rec
+
+
+def way_gap(rec):
+    """What the wall leaves free for the doorway of `rec` (an edge or a kit way's record): WAY_GAP, and for a kit's frame whose measured clear
+    opening is wider, that width, the walls' ends tucked into the frame."""
+    width = float(((rec.get("doorway") or {}).get("opening") or {}).get("width") or 0.0)
+    return round(width + 2.0 * GAP_TUCK, 3) if width > WAY_GAP else WAY_GAP
 
 
 def doorless(e):
@@ -1068,7 +1076,8 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset(), ceded=()):
     if low and not way:
         return parapet(P, g, faces, looks[0], face_yaw, low, ground, list(gaps) + list(ceded))
     blind = blind_of(rec, g, list(gaps) + list(ceded)) if not way and not low else {}
-    slots = gapped_slots(g.L, ([(g.L / 2.0, WAY_GAP / 2.0)] if way or blind else []) + list(gaps) + list(ceded), stone_share(rec, g.key))
+    middle_gap = way_gap(rec) if way else WAY_GAP
+    slots = gapped_slots(g.L, ([(g.L / 2.0, middle_gap / 2.0)] if way or blind else []) + list(gaps) + list(ceded), stone_share(rec, g.key))
     if blind:
         slots = sorted(slots + [(g.L / 2.0, WALL, WAY_GAP)])
     if split and not way and not gaps:
@@ -1303,10 +1312,11 @@ def with_crossing(rec, lows):
 
 
 def closing_slot(rec, g, gaps):
-    lo, hi = g.L / 2.0 - WAY_GAP / 2.0, g.L / 2.0 + WAY_GAP / 2.0
+    gap = way_gap(rec)
+    lo, hi = g.L / 2.0 - gap / 2.0, g.L / 2.0 + gap / 2.0
     if not door_mesh(rec, g.key) or any(c - h < hi and c + h > lo for c, h in gaps):
         return []
-    return [(g.L / 2.0, WALL, WAY_GAP)]
+    return [(g.L / 2.0, WALL, gap)]
 
 
 def flanks(g, ps):
