@@ -15,7 +15,6 @@ extends SceneTree
 #   set_viewer_usec       set_viewer(): the spots, the layout afresh, and everyone put in their place;
 #   relayout_kept_usec    relayout() with every place kept (what an Update costs when nobody moves);
 #   relayout_fresh_usec   relayout() after forget_places() (every group's spot found again);
-#   relay_view_usec       relay_view(), the map and the eyes in turn;
 #   group_centre_usec, nearest_free_usec   one call of each on the floor as it stands;
 # at 30: add_usec and remove_usec (Room.Chars.Add and Remove, the body left to a later frame), add_body_usec (the
 # same with the body built in the call), fight_on_usec and fight_off_usec (Room.Chars.Update `fighting`); and the
@@ -278,13 +277,6 @@ func layout_costs(count: int, before: String = "", most: int = RoomOccupants.DRA
 	say(tag + "relayout_kept_usec", timed(60, func() -> void: occupants.relayout(false)))
 	say(tag + "relayout_fresh_usec", timed(60, func() -> void: occupants.relayout(false),
 		func() -> void: occupants.forget_places()))
-	var turn: Array[bool] = [false]
-	var east := Vector3(1.0, 0.0, -1.0).normalized()
-	say(tag + "relay_view_usec", timed(30, func() -> void:
-		turn[0] = not turn[0]
-		occupants.relay_view(east if turn[0] else NORTH, east if turn[0] else NORTH, turn[0])))
-	occupants.relay_view(east, east, true)
-	say(tag + "places_eyes", places(occupants))
 	occupants.set_viewer(VIEWER, NORTH, true, FLOOR, [], NORTH, false)
 	say(tag + "places_map", places(occupants))
 	var taken: Array[Vector3] = []
@@ -349,7 +341,7 @@ func places(occupants: RoomOccupants) -> int:
 	return ",".join(text).hash()
 
 ## A room of 30 through what happens in one: newcomers of a kind in the room and of a new one, some leaving, fights
-## begun and ended, the view changed; where everyone stands after each (story_places).
+## begun and ended; where everyone stands after each (story_places).
 func story() -> void:
 	var occupants: RoomOccupants = await room(30, 6)
 	var chars: RoomChars = occupants.chars
@@ -366,8 +358,6 @@ func story() -> void:
 	chars.apply_update({"id": 33, "fighting": 15})
 	chars.apply_update({"id": 18, "fighting": "you"})
 	seen.append(places(occupants))
-	occupants.relay_view(Vector3(1.0, 0.0, -1.0).normalized(), Vector3(1.0, 0.0, -1.0).normalized(), true)
-	seen.append(places(occupants))
 	chars.apply_update({"id": 15, "fighting": null})
 	chars.apply_update({"id": 33, "fighting": null})
 	chars.apply_add({"id": 703, "name": "a soldier", "type": "npc", "position": "standing"})
@@ -376,6 +366,21 @@ func story() -> void:
 	occupants.set_viewer(Vector3(0.0, 0.0, 1.75), NORTH, true, Rect2(-2.8, -2.8, 5.6, 5.6), [Vector3(0.5, -1.0, 0.3)], NORTH, true)
 	seen.append(places(occupants))
 	say("story_places", str(seen))
+	var kept: Array[int] = []
+	for id: int in [710, 711, 712, 713]:
+		chars.apply_add({"id": id, "name": ["a wealthy merchant", "the innkeeper", "a smith's apprentice", "a ranger"][id - 710], "type": "npc", "position": "standing"})
+	occupants.role_spots = {"shopkeeper": Vector3(1.0, 0.0, -1.5), "innkeeper": Vector3(-1.0, 0.0, -1.5), "guildmaster": Vector3(0.0, 0.0, -2.0)}
+	occupants.relayout(false)
+	kept.append(places(occupants))
+	KeeperRoles.remember("an orc", "innkeeper")
+	occupants.relayout(false)
+	kept.append(places(occupants))
+	chars.apply_remove(711)
+	kept.append(places(occupants))
+	KeeperRoles.remember("an orc", "")
+	occupants.relayout(false)
+	kept.append(places(occupants))
+	say("keeper_places", str(kept))
 	await close(occupants)
 
 ## Headless frames: no renderer, so what is left is the scripts' and the animation's work.
