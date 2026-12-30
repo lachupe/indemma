@@ -1093,6 +1093,11 @@ func first_open_turns() -> void:
 	collector.settle_ms = 0
 	collector.interval_ms = 0
 	collector.player_quiet_ms = 0
+	reader.gate.clock = reader.clock
+	link.receive("Room.Chars.Set []")
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "standing", "opponent": null})
+	clock[0] += reader.gate.quiet_seconds
+	check(reader.gate.read_wait().is_empty(), "the session's gate is open for an automatic read: %s" % reader.gate.read_wait())
 	frame("MMapper.Room.Contents", {"serverId": 1, "seen": true, "objects": [
 		{"index": 0, "name": "a metal helmet", "line": "A metal helmet lies here.", "count": 1}]})
 	check(collector.ready_to_speak(), "the background reader may speak while nothing is wanted")
