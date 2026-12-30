@@ -135,6 +135,12 @@ func on_a_plain_field() -> void:
 	field.secret = true
 	check(not ReverseSearch.press(field), "a hidden field never searches")
 	field.secret = false
+	given[0] = PackedStringArray(["kill orc", "say kill orc", "kill orc"])
+	field.text = "kill orc"
+	check(search.start_matching() and search.search.chosen() == "say kill orc", "started by what is typed it passes over that very line: '%s'" % search.search.chosen())
+	search.cancel()
+	field.text = "say kill orc"
+	check(not search.start_matching() and not search.running() and field.text == "say kill orc", "and does not start where nothing else fits")
 	given[0] = PackedStringArray()
 	check(not ReverseSearch.press(field), "nor one with no lines")
 	var many: PackedStringArray = []
