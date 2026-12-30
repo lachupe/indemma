@@ -559,10 +559,7 @@ func press_keys(rest: String) -> Dictionary:
 	var chord: InputBindings.Chord = InputBindings.parse_chord(rest)
 	if chord == null:
 		return failed("key [Ctrl+][Shift+][Alt+]KEY: '%s' is no key" % rest)
-	var event: InputEventKey = chord.event()
-	for pressed: bool in [true, false]:
-		var turn: InputEventKey = event.duplicate()
-		turn.pressed = pressed
+	for turn: InputEventKey in HeldKeys.keyboard_turns(chord):
 		Input.parse_input_event(turn)
 		await get_tree().process_frame
 		await get_tree().process_frame
