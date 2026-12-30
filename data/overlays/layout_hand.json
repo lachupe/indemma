@@ -26494,16 +26494,6 @@
 			"origin": "hand",
 			"parent": "space:the-dwarven-halls-of-the-blue-mountains",
 			"rooms": ["mume:10001746"]
-		},
-		"stack:mm:119840": {
-			"display": "miniature",
-			"evidence": "FIX.52 V (a building outside the towns, the user's answer 3): Maling's Chamber of Lightning (MMapper: 383,-9) straight over Mirasantika's Chamber (119840, 382,-9) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn (the user, 2026-10-03) (tools/place_by_hand.py, outside-towns)",
-			"front": "mume:954572 east",
-			"name": "Mirasantika's Chamber",
-			"number": 1927,
-			"origin": "hand",
-			"portals": {"mume:954572 east": {"own": true}},
-			"rooms": ["mm:119840", "mm:119841"]
 		}
 	},
 	"terrain": {},
