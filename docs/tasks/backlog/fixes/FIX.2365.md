@@ -74,3 +74,7 @@ Reviewed by House kit by reading (builder: Hardening). On branch house-kit/after
 ## Note 2026-12-30
 
 named_house_lid_smoke, plain_lids, kit_load and scripts_compile smokes pass on c8214242b8 (hk-after2).
+
+## Note 2026-12-30
+
+Gate of house-kit/after-bake2-1230 @ c8214242b8 on the old world: red (7 Python modules, 5 smokes, none names a file of these three fixes). To be gated again once Bake 2 is on main; not handed over for landing before that.
