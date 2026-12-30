@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b772075709a7ac405f928b940700807d"
 requested_at: "2026-12-30T00:26:24Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Cast breath of briskness: it can be heard", "visual": "Seen in the game: it can be heard"}
+topic_plan: "self"
+fast_check: "spell_sounds_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1797 — breath of briskness went without a sound
