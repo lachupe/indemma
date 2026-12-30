@@ -99,6 +99,28 @@ PLANK_OVER = 2.5
 SURFACE_WATER = tuple(t for t in pw.WET_TERRAINS if t not in sb.UNDER_WATER)
 
 
+def spread_floors(grid, steps):
+    """`grid` with every empty point (NaN) within `steps` steps of a filled one filled: a step gives each empty point the lowest of its four
+    neighbours before the step. Only the empty points beside the last step's are looked at."""
+    pad = np.pad(grid, 1, constant_values=np.nan)
+    flat, wide = pad.ravel(), pad.shape[1]
+    empty = np.isnan(pad)
+    empty[[0, -1], :] = empty[:, [0, -1]] = False
+    filled = ~np.isnan(pad)
+    beside = np.zeros(pad.shape, bool)
+    beside[1:-1, 1:-1] = filled[:-2, 1:-1] | filled[2:, 1:-1] | filled[1:-1, :-2] | filled[1:-1, 2:]
+    empty = empty.ravel()
+    at = np.flatnonzero(beside.ravel() & empty)
+    for _ in range(steps):
+        if not len(at):
+            break
+        flat[at] = np.fmin.reduce([flat[at - wide], flat[at + wide], flat[at - 1], flat[at + 1]])
+        empty[at] = False
+        around = np.concatenate([at - wide, at + wide, at - 1, at + 1])
+        at = np.unique(around[empty[around]])
+    return pad[1:-1, 1:-1].copy()
+
+
 def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     """The storey's ground as side_pieces.Ground: each room's floor under its rectangle, spreading SPREAD points past it (the lower floor where
     two reach), beyond that the frame's own land (`land`, bake/side_pieces/frame_land.py's Land of a frame with storeys, FEAT.231: off storey `storey`'s
@@ -144,12 +166,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     roomed = ~np.isnan(grid)
     if land is not None and land.hillside is not None:
         on_slope(grid, rooms, deck, land, storey, px, py, west, north)
-    for _ in range(SPREAD):
-        if not np.isnan(grid).any():
-            break
-        pad = np.pad(grid, 1, constant_values=np.nan)
-        near = np.fmin.reduce([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]])
-        grid = np.where(np.isnan(grid), near, grid)
+    grid = spread_floors(grid, SPREAD)
     if land is not None:
         lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT
         grid = np.where(np.isnan(grid), lies, grid)
@@ -187,13 +204,14 @@ def floors_beside(ground, rids):
     return out
 
 
-def side_grounds(rooms, deck=0, land=None, storey=0, support=None, borne=None):
+def side_grounds(rooms, deck=0, land=None, storey=0, support=None, borne=None, under=()):
     made, beside = {}, {}
     upper = {rid for rid, r in rooms.items() if any(r["floor"] > q["floor"] and pw.stacked(r, q) for q in rooms.values())}
 
     def on(over):
         if over not in made:
             ground = flat_ground(rooms, deck, land, storey, over)
+            ground.under = under
             made[over] = (ground, None if support is None else on_land.lower(ground, support))
         return made[over]
 
@@ -396,6 +414,7 @@ def storey_world(base, frame_rooms, rids, models=(), stands=None):
     world["placed"] = base.get("placed") or {}
     world["city_rooms"] = base["city_rooms"]
     world["hand_sides"] = base.get("hand_sides") or {}
+    world["hand_parapets"] = base.get("hand_parapets") or frozenset()
     world["places"] = base.get("places") or {}
     world["sea_cliffs"] = base.get("sea_cliffs") or set()
     world["frame_rows"], world["frame_facts"], world["stands_before"] = frame_rooms, base["rooms"], stands or {}
@@ -680,7 +699,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         return None
     seen, chosen, course, kit, client, ways, planks = set(), [], set(), set(), set(), set(), {}
     own = [sc.void_way(e) for rid in sorted(here) for e in edges_of.get(rid, ())]
-    remaining = rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city)
+    remaining = side_open.left_to_tower(frame_rooms, rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city), own)
     own = [hill_front(here, e) for e in own]
     world["ring_edges"] = [e for e in own if edge_deck(here, e) == deck]
     world["storey_edges"] = own
@@ -719,9 +738,10 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     chosen = sc.low_town_walls(world, chosen)
     composed = sc.compose(world, chosen)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
-    ground, footing = side_grounds(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0, support, borne)
-    rows, storey = dict(grounds or {}, **frame_rooms), int(frame_rooms[rids[0]][4])
-    (footing or ground).under, (footing or ground).drawn = piece_footing.rooms_under(rows, storey), piece_footing.rooms_at(rows, storey)
+    rows, storey = dict(grounds or {}, **frame_rooms), int(frame_rooms[rids[0]][4]) if rids else 0
+    under = piece_footing.rooms_under(rows, storey)
+    ground, footing = side_grounds(here, deck, land, storey, support, borne, under)
+    (footing or ground).under, (footing or ground).drawn = under, piece_footing.rooms_at(rows, storey)
     world["house_rows"] = city_fillers.footprints(world, ground)
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
     split_spans = [e["key"] for e in chosen if e.get("across") and e.get("stretch")]
@@ -823,6 +843,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["shells"] = table.get("shells") or {}
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
+    base["hand_parapets"] = side_hand.hand_parapets(map_path, overlays_dir)
     base["places"] = places or {}
     base["fillers"] = city_fillers.load(overlays_dir, table)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)

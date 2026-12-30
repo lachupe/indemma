@@ -367,12 +367,20 @@ class Owed(unittest.TestCase):
         os.remove(os.path.join(self.root, "stale"))
         self.fix()
         for before in ("rehearsal\n", ""):
-            for since in (["--since=" + self.since], []):
+            for since, asked in ((["--since=" + self.since], ["one.json"]), ([], ["one.json", "two.json"])):
                 with self.subTest(before=before, since=since):
                     self.put("owed", before)
                     code, calls, owed, said = self.run_it(*since, *self.FIX)
                     self.assertEqual((code, owed), (0, self.ALL), said)
-                    self.assertEqual(calls, ["guards", "map-bound", "one.json", "test_a.py", "two.json"], said)
+                    self.assertEqual(calls, sorted(["guards", "map-bound", "test_a.py", *asked]), said)
+
+    def test_a_fix_after_a_finished_bake_asks_what_it_concerns_and_owes_the_tier_without_a_bake(self):
+        os.remove(os.path.join(self.root, "stale"))
+        self.put("one.json", "[]")
+        self.commit()
+        code, calls, owed, said = self.run_it("--since=" + self.since, *self.FIX)
+        self.assertEqual((code, calls), (0, ["guards", "map-bound", "one.json"]), said)
+        self.assertEqual(owed, ["map-bound", "python test_a.py", "spec one.json", "spec two.json"], said)
 
     def test_a_package_that_never_owed_anything_owes_nothing_without_a_bake(self):
         os.remove(os.path.join(self.root, "stale"))

@@ -82,7 +82,7 @@ class ClassifyRules(unittest.TestCase):
         self.assertEqual(rows[("5", "north")]["class"], "door-cave-mouth")
         self.assertEqual(rows[("1", "east")]["class"], "gate-in-town")
 
-    def test_secret_needs_door_and_hidden(self):
+    def test_secret_goes_by_the_hidden_flag(self):
         m = MapFixture()
         m.room(1, "TUNNEL"); m.room(2, "TUNNEL"); m.room(3, "FOREST"); m.room(4, "FIELD")
         m.exit(1, "north", 2, xf=("EXIT", "DOOR"), df=("HIDDEN",), name="rock")
@@ -94,13 +94,13 @@ class ClassifyRules(unittest.TestCase):
         self.assertEqual(rows[("3", "north")]["class"], "secret-thicket")
         self.assertEqual(rows[("1", "up")]["class"], "secret-hatch-or-shaft")
 
-    def test_hidden_without_door_flag_is_counted_not_secret(self):
+    def test_hidden_without_door_flag_is_secret_and_counted(self):
         m = MapFixture()
         m.room(1, "FIELD"); m.room(2, "FIELD")
         m.exit(1, "north", 2, xf=("EXIT",), df=("HIDDEN",))
         rows = m.rows()
         row = rows[("1", "north")]
-        self.assertEqual(row["secret"], "")
+        self.assertEqual(row["secret"], "yes")
         self.assertTrue(census.hidden_no_door(row))
         self.assertEqual(census.totals(list(rows.values()))["hidden_no_door_flag"], 2)
 

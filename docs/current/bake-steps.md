@@ -121,7 +121,9 @@ Three things answer "did this step's code change", and they are not the same:
 - **Stop**: SIGTERM, SIGINT or SIGHUP to `release.sh` is handed to the running step as SIGTERM; the step commits what it
   finished and ends; the run is kept as failed. A second stop kills the step.
 - **Failed run**: kept under `<scratch>/bake-failed/<when>-<target>/` with `failed.json`; the last line prints the resume
-  command. A good run is kept under `<scratch>/bake-kept/` (the newest one).
+  command. A good run is kept under `<scratch>/bake-kept/` (the newest one). A new run takes over the last good run's
+  finished steps (`step_folders.inherit()`), then the store's begin writes `.store/begin.json`. A new run that stops before that
+  file holds nothing of its own and is removed; a resumed run that ends with no failed step stays where and as it was.
 - **Resume**: `bake/release.sh --run --resume=DIR` runs every step again, each skipped when done. `--from=TAG` first
   removes TAG's folder and every later one (`forget()`, `:639`); the store keeps their reuse records, so they replay fast.
   `--cold` (on `step_folders forget` and `try-all`) also makes the store forget those steps' transformers. `--manual` with
@@ -509,7 +511,9 @@ for the whole map each run; the log has a line for each part. To see what a tile
   climbs or falls to that floor, so the relief kept here is the one the game draws.
 - **Writes**: `way_end`, `way_reads`, read by 7k, 8s and 8w; `land.baked_ground`, whose relief 7s reads.
 - **Redo**: per room from `way_reads`; the layout runs whole in Python each time (about 30 s). A changed edge, door or side row does not
-  wake it: of the edges it reads the land's answers alone (`BASE_INPUTS`). A change in the code the step ran decides every room again, on
+  wake it: of the edges it reads the land's answers alone (`BASE_INPUTS`). Nor does a change of a room's hand line in `door_leaves`,
+  `door_sizes`, `doorway_kits` or `one_sided_doors` wake it or 8s (`input_view.reads_way()`): both layouts load the layers without these
+  fields (`overlay_defaults.EDGE_ONLY_FIELDS`, `land_input.MODES`). A change in the code the step ran decides every room again, on
   the bake's pool (`way_trace.decided_on_pool()`, pool `way_ends`): all rooms are still decided, only faster (about 150 s for 6w and 8s together,
   measured by the author outside a bake with 2 workers, not in a bake). No change narrows to the rooms that ran the changed code. `land_layout.py` is in the code records of 3l,
   6e, 6w, 8 and 8s, so a change to it wakes all five. The land under all the points the rooms read is sampled at once and once
@@ -552,7 +556,10 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   hand receipts and the layout before the first Godot step.
 - **7s side pieces** (`bake/side_pieces/side_pieces.py`): wall modules, rocks and hedges along every composed side, each
   standing on the final land (about 550,000 pieces), the frames' land, the way walls, the hand receipts. Per side key,
-  resumable from checkpoints. Step 5 and 7s share front selection, requested dimensions and rock doors in
+  resumable from checkpoints. With every piece read back it still reads the plan, compares every side's view and checks the rules
+  on the whole map; the log line `clock side pieces` names the seconds of each part. The storeys of the world that hold rooms
+  off the land are laid each run: to compare all they read costs about as much as to lay them (BAKE.240).
+  Step 5 and 7s share front selection, requested dimensions and rock doors in
   `bake/planes/front_rules.py`. Step 5 fits the model and terrain in `building_fronts.py`. The sides read the resulting
   footprints from `mouth_seats.json` and the land from step 5, so a change to the fit code alone leaves their code keys intact.
   It also reads `data/props/hand_gatehouse.json`: the gap the ring's wall leaves for a hand-made gatehouse
