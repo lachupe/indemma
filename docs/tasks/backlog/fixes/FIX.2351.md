@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-29
 
 Split from MAPEDIT.1765 (the reporter, 2026-12-29: "standing riiight in the very ugly model of the fountain"). The standing place is cured there; the model havens_osse_well itself is not. For the models session.
+
+## Note 2026-12-31
+
+31 Dec, seen in the game on world-dbe85e8a: Osse's Well at 1669 draws the new carved stone well with windlass, rope and bucket, from the eyes and from above; the ugly model is gone. Pictures: storage/topics/after-bake1230e/d-tickets.jpg.
