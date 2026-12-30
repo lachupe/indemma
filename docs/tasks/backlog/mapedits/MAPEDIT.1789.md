@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 request_id: "98ae7f8d2f5ddb7c008e208d517a1490"
 requested_at: "2026-12-30T00:13:10Z"
 reporter: "86c4c606"
@@ -14,7 +14,12 @@ verification: {"visual": "Check the reported room after the next bake"}
 topic_plan: "self"
 fast_check: "python test of the rule or hand rows"
 deep_check: "look at the baked room"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "mapedit/1789-path-up-1230"
+worktree: "mume3d-last-mapedits-1229"
+stage_note: "fix written by Hardening (839db404e6), taken over for review, gate and hand-over; bake after Bake 2"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/1789-path-up-1230", "started": "2026-12-30T01:38:43Z"}
 ---
 
 # MAPEDIT.1789 — path is exit UP
