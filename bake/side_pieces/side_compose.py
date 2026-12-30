@@ -1158,14 +1158,14 @@ def grassed(kind):
     return side_pieces.SPEC[kind][7] == "tuft"
 
 
-def house_model_ahead(e):
-    return (e.get("portal") or {}).get("look") == "model" and any((e.get(k) or {}).get("roofed") for k in ("kit_a", "kit_b", "kit_across"))
+def house_ahead(e):
+    return bool(e.get("home")) or ((e.get("portal") or {}).get("look") == "model" and any((e.get(k) or {}).get("roofed") for k in ("kit_a", "kit_b", "kit_across")))
 
 
 def bare_town_edge(world, e):
     area_of, stated = world.get("town_edge") or ({}, {})
     faces = faces_of(world, e)
-    if not world.get("open_world") or not faces or faces[0][0] not in world["rooms"] or sk.model_inside(world, e) or house_model_ahead(e):
+    if not world.get("open_world") or not faces or faces[0][0] not in world["rooms"] or sk.model_inside(world, e) or house_ahead(e):
         return None
     said = (stated.get(area_of.get(rid)) for rid, room, _ in faces if room.get("terrain") == "CITY")
     return next((TOWN_EDGE_KINDS[edge][1] for edge in said if edge in TOWN_EDGE_KINDS), None)

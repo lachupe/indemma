@@ -1126,6 +1126,7 @@ class FieldRules(unittest.TestCase):
         self.assertEqual(family(way), ("fence", "town_edge"))
         self.assertEqual(family(dict(way, closure_a={"kind": "none"})), ("fence", "town_edge"))
         self.assertEqual(family(model), ("front", "closure"))
+        self.assertEqual(family(dict(way, home={"face": "b"}, portal={"look": "door"})), ("front", "closure"))
         self.assertEqual(family(plate), ("front", "closure"))
         self.assertEqual(family(way, over={"a": "house"}), ("front", "closure"))
         self.assertEqual(family(way, open_world=False), ("front", "closure"))
