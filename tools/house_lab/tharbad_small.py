@@ -71,11 +71,22 @@ def gem_row() -> dict:
     return next(row for row in hand_layers.gems() if row["id"] == "gem.tharbad")
 
 
+def adjoining_lot(x, y, width, depth, side, inset_m=0):
+    dx, dy = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}[side]
+    if (depth if dx else width) != 1:
+        raise ValueError(f"street plot needs a full frontage on {side}")
+    west = x + (width if dx > 0 else dx)
+    south = y + (depth if dy > 0 else dy)
+    inset = inset_m / 16
+    if not 0 <= inset < 0.5:
+        raise ValueError(f"invalid plot inset {inset_m}")
+    return [west + inset, south + inset, west + 1 - inset, south + 1 - inset]
+
+
 def street_buildings(rooms: dict) -> list[dict]:
     plots = json.loads((KIT / "street_plots.json").read_text())
     designs = json.loads((KIT / "ring_houses.json").read_text())
     seed = {room.key: room for room in map_seed.read_cached(MAP).rooms}
-    offsets = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
     buildings = []
     for key, plot in sorted(plots.items()):
         if plot["frame"] != FRAME:
@@ -84,10 +95,9 @@ def street_buildings(rooms: dict) -> list[dict]:
         rid = str(owner.id)
         x, y, width, depth, level, height, *_ = rooms[rid]
         side = plot["side"]
-        if (width, depth, level, height) != (1, 1, 0, 0) or any(exit.dir == side and exit.to for exit in owner.exits):
+        if (level, height) != (0, 0) or any(exit.dir == side and exit.to for exit in owner.exits):
             raise ValueError(f"street plot on ineligible room {key}")
-        dx, dy = offsets[side]
-        rect = [x + dx, y + dy, x + dx + width, y + dy + depth]
+        rect = adjoining_lot(x, y, width, depth, side, plot.get("inset_m", 0))
         for room in rooms.values():
             rx, ry, rw, rd, level = room[:5]
             if -1 <= level <= 2 and gap(rect, (rx, ry, rx + rw, ry + rd)):

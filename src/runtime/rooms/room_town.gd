@@ -82,8 +82,11 @@ static func build_town_props(view: MapRoomView, rng: RandomNumberGenerator, choi
 
 const PLOT_STEPS: int = 16
 
-static func alley_plot(lane: Vector4, side: int, bend: Vector2 = Vector2.ZERO) -> Rect2:
+static func alley_plot(lane: Vector4, side: int, bend: Vector2 = Vector2.ZERO, units: Vector2 = Vector2.ONE) -> Rect2:
 	if lane.y <= 0.0 or side < 0 or side >= Grid.SIDES.size() or side % 2 != int(lane.w):
+		return Rect2()
+	var across_units := units[side % 2]
+	if across_units <= 0.0 or units[1 - side % 2] != 1.0:
 		return Rect2()
 	var half_run := Grid.SIZE * 0.30
 	var far := Grid.SIZE * 0.5
@@ -95,9 +98,9 @@ static func alley_plot(lane: Vector4, side: int, bend: Vector2 = Vector2.ZERO) -
 		middle = half_run - far
 	var edge := lane.y * 0.5
 	for step: int in range(PLOT_STEPS + 1):
-		edge = maxf(edge, StreetDressing.bent_edge(lane, bend, side, middle + half_run * (step * 2.0 / PLOT_STEPS - 1.0)))
-	var near := edge + StreetDressing.CURB_WIDTH + 0.15
-	if far - near < 4.0:
+		edge = maxf(edge, StreetDressing.bent_edge(lane, bend, side, middle + half_run * (step * 2.0 / PLOT_STEPS - 1.0), units))
+	var near := (edge + StreetDressing.CURB_WIDTH + 0.15) / across_units
+	if far - near < 4.0 or (far - near) * across_units < 3.0:
 		return Rect2()
 	var normal := RectIndex.side_normal(side)
 	var across := Vector2(normal.x, normal.z)
@@ -264,7 +267,7 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if not kit.is_empty():
 		facing_bays(view, catalogue, kit)
 		return
-	if catalogue.layout.rect_of(view.id).size != Vector2.ONE or PlayZone.has(catalogue, view.id):
+	if PlayZone.has(catalogue, view.id):
 		return
 	var lane := HouseKitCrown.street_widths(view.id)
 	var bend := StreetDressing.lane_bend(catalogue, view.id)
@@ -273,7 +276,7 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	group.name = "AlleyHouses"
 	for direction: String in fronts:
 		var side := Grid.SIDES.find(direction)
-		var plot := alley_plot(lane, side, bend)
+		var plot := alley_plot(lane, side, bend, StreetDressing.breadth(catalogue, view.id))
 		if not plot.has_area() or not catalogue.room_table.leads(view.id, direction).is_empty():
 			continue
 		if view.open_sides[side] or direction in view.doors or bool(view.shell_facts.sides[side][ShellFacts.SEGMENTED]):
@@ -322,6 +325,13 @@ static func town_material(view: MapRoomView) -> ShaderMaterial:
 
 const PLOT_COVER := 0.02
 
+static func adjoining_lot(street: Rect2, side: int, inset_m: float = 0.0) -> Rect2:
+	if street.size[1 - side % 2] != 1.0 or inset_m < 0.0 or inset_m >= Grid.SIZE * 0.5:
+		return Rect2()
+	var step := Grid.OFFSETS[side]
+	var middle := street.get_center() + Vector2(step.x, step.y) * (street.size + Vector2.ONE) * 0.5
+	return Rect2(middle - Vector2.ONE * 0.5, Vector2.ONE).grow(-inset_m / Grid.SIZE)
+
 static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var plots: Dictionary = JsonFile.fixed("res://data/house_kit/street_plots.json")
 	var plot := TypedRead.dict(plots, OverlayKeys.stable_key(catalogue, view.id))
@@ -333,11 +343,10 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var side := Grid.SIDES.find(direction)
 	if side < 0 or frame != TypedRead.text(plot, "frame") or not StreetDressing.is_street(catalogue, view.id):
 		return
-	var lot := layout.rect_of(view.id)
-	if lot.size != Vector2.ONE or not catalogue.room_table.leads(view.id, direction).is_empty():
+	var street := layout.rect_of(view.id)
+	var lot := adjoining_lot(street, side, TypedRead.num(plot, "inset_m"))
+	if not lot.has_area() or not catalogue.room_table.leads(view.id, direction).is_empty():
 		return
-	var normal := RectIndex.side_normal(side)
-	lot.position += Vector2(normal.x, -normal.z)
 	var level := layout.storey_of(view.id)
 	for floor_index: int in range(level - 1, level + 3):
 		if not layout.is_free(lot, frame, floor_index):
@@ -349,14 +358,16 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var per := TypedRead.int_of(land.header, "per", 8)
 	for y: int in per:
 		for x: int in per:
-			var sample := lot.position + Vector2(x + 0.5, y + 0.5) / float(per)
+			var sample := lot.position + lot.size * Vector2(x + 0.5, y + 0.5) / float(per)
 			var ground := land.bed_at(frame, sample)
 			if not is_finite(ground) or not land.body_at(frame, sample).is_empty() or ground > floor_y + 0.35:
 				return
 			bottom = minf(bottom, ground)
 			top = maxf(top, ground + PLOT_COVER)
-	var centre := normal * Grid.SIZE + Vector3.UP * (top - floor_y)
-	var size := Vector3(Grid.SIZE, top - bottom + 0.35, Grid.SIZE)
+	var offset := (lot.get_center() - street.get_center()) / street.size * Grid.SIZE
+	var centre := Vector3(offset.x, top - floor_y, -offset.y)
+	var back := RectIndex.shape_back(street.size / lot.size)
+	var size := back * Vector3(Grid.SIZE, top - bottom + 0.35, Grid.SIZE)
 	var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
 	HouseKitCrown.add_course(view, "PlotBase", [base], StreetDressing.edge_material(StreetDressing.paving_of(view), false))
-	HouseKitCrown.stand_house(view, TypedRead.text(plot, "design"), centre, view.id)
+	HouseKitCrown.stand_house(view, TypedRead.text(plot, "design"), centre, view.id, back * Vector3(0.85, 1.0, 0.85))

@@ -40,6 +40,19 @@ class TharbadSmall(unittest.TestCase):
     def setUpClass(cls):
         cls.gem = small.gem_row()
 
+    def test_lot_touches_the_frontage_and_keeps_a_whole_cell(self):
+        for side, w, h, expected in [
+            ("east", 0.625, 1, [3, 5, 4, 6]),
+            ("west", 0.625, 1, [1.375, 5, 2.375, 6]),
+            ("north", 1, 0.75, [2.375, 5.75, 3.375, 6.75]),
+            ("south", 1, 0.75, [2.375, 4, 3.375, 5]),
+        ]:
+            self.assertEqual(small.adjoining_lot(2.375, 5, w, h, side), expected)
+            inset = small.adjoining_lot(2.375, 5, w, h, side, 2)
+            self.assertEqual(inset, [expected[0] + 0.125, expected[1] + 0.125, expected[2] - 0.125, expected[3] - 0.125])
+            with self.assertRaises(ValueError):
+                small.adjoining_lot(2.375, 5, h, w, side)
+
     def test_town_ground_leaves_the_sentry_house_floor_to_its_room(self):
         town = {"bridges": {"11530": [0.0, 6.0, 2.0, 2.0], "11526": [0.0, 2.0, 2.0, 2.0]}}
         patch = np.zeros((2 * small_ground.REACH + 3, 2 * small_ground.REACH + 3, 3))
