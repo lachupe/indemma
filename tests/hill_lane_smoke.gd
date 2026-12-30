@@ -13,10 +13,11 @@ func run() -> void:
 	var left := PackedVector3Array()
 	var right := PackedVector3Array()
 	for i: int in range(6):
-		for side: Array in [[left, -0.5], [right, 0.5]]:
-			var at := Vector3(sin(i * 0.4) + WIDTH * float(side[1]), 0.0, -float(i))
-			at.y = ground(at)
-			(side[0] as PackedVector3Array).append(at)
+		var middle := Vector3(sin(i * 0.4), 0.0, -float(i))
+		var west := middle + Vector3.LEFT * WIDTH * 0.5
+		var east := middle + Vector3.RIGHT * WIDTH * 0.5
+		left.append(Vector3(west.x, ground(west), west.z))
+		right.append(Vector3(east.x, ground(east), east.z))
 	var stair := PackedVector3Array()
 	for i: int in range(5):
 		stair.append(Vector3(0.0, i * RISE, 4.0 - i))

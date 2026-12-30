@@ -735,7 +735,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					for cell: Variant in value[side]:
 						if not cell is Array or (cell as Array).size() != 2:
 							return false
-				elif not value[side] in PATH_COURSES:
+				elif not value[side] is String or not value[side] in PATH_COURSES:
 					return false
 			return true
 		"instance_grade":
