@@ -15,36 +15,36 @@ deep_check: "the laptop's presses against its changed pixels, at each frame queu
 # PERF.312 — Measure what the display adds between a drawn frame and the screen, and choose the frame queue and VSync by it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30 (PERF.307): "by speed i mean responsiveness and RTT from the key press to mume and back, show on the screen".
+Outcome: the time between a finished drawing and its picture on the screen is recorded, and the frame queue and VSync mode with the shortest
+key to screen time that does not tear or stutter are the default.
+Our figures end when the drawing is handed to the driver (`RenderingServer.frame_post_draw`). Frames waiting in the driver's queue and the wait
+for the display's refresh come after it. At 60 Hz each queued frame can add up to 16 ms.
+Depends on: PERF.307 (landed first)
+Constraints: ADR 0463 rule 12 (the player's frame rate setting is never changed); ADR 0611 (a step's frame is drawn twice: its cost at
+presentation belongs here).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `output.show_delay` (`src/runtime/core/delay_meter.gd`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A line in `frames.jsonl` tells the wait at presentation apart from the drawing.
+- One table: key press to changed pixel, median and 95th percentile, for `frame_queue_size` 2, `swapchain_image_count` 2 and 3, VSync on and mailbox.
+- The default follows the table, or the ticket says why it stays.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The table from the laptop, 30 presses each. It draws on the user's screen, so ask first. `tests/input_output_delay_smoke.gd` for the record.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+None yet.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: wait for PERF.307's first real session on the laptop, then measure
+Blockers / unverified: needs the user's screen
