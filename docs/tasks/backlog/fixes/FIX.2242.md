@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Small foliage keeps recognizable gaps and coverage through texture and geometry level changes without raising the preset budget"}
 topic_plan: "self"
 fast_check: "Compare alpha coverage on imported LOD1 UVs at each texture tier"
 deep_check: "Compare cutout foliage at base and near residency on Minimum and Laptop in Godot"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "cdb0ffbcf22b", "verdict": "land", "check": ["texture_stream_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-nobake-1230b"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230b", "started": "2026-12-30T02:08:25Z"}
 ---
 
 # FIX.2242 — Keep heather and clover visible when Minimum streams small foliage textures
