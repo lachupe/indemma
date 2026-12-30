@@ -86,3 +86,7 @@ Part 1 handed over: fix/2333-ring-census-1230 @ aa21a56f74, landing gate passed,
 ## Note 2026-12-30
 
 The user decided, 2026-12-30, on "may the loose grey walls by 2463 become a fence?": "yes". A street room's stone-closed way with no house behind takes the area's stated town edge, a fence here; it changes 2463 south, 2423 west, 3176 east and 17242 north.
+
+## Note 2026-12-30
+
+ring_inner 4 (18807) in package wide1230: counter fault, not the world. The battlement's words give ten feet of spikes, so parapet() lays the stakes model; the census took it for a town ring. Fix on fix/2333-ring-counter-1230 @ e9981fe5ab, sent to the bake session.
