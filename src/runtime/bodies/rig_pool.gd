@@ -335,12 +335,9 @@ func step(idle: bool, quiet: bool = true) -> void:
 	if _making.ahead:
 		warm_steps += 1
 	var state: String = str(BodyMaking.State.find_key(_making.state)).to_lower()
+	var file: String = _making.path.get_file()
 	var started: int = Time.get_ticks_usec()
 	_making.step()
-	var took: int = Time.get_ticks_usec() - started
-	if took > worst_step_usec:
-		worst_step_usec = took
-		worst_step = "%s %s" % [state, _making.path.get_file()]
 	if _making.state == BodyMaking.State.DONE:
 		_keep_spare(_making)
 		_making = null
@@ -348,6 +345,10 @@ func step(idle: bool, quiet: bool = true) -> void:
 		_known[_making.path] = true
 		push_warning("RigPool: no body could be made from %s; its figures are built without the pool" % _making.path)
 		_making = null
+	var took: int = Time.get_ticks_usec() - started
+	if took > worst_step_usec:
+		worst_step_usec = took
+		worst_step = "%s %s" % [state, file]
 
 func _next_making(idle: bool, quiet: bool) -> BodyMaking:
 	while not _wanted.is_empty():

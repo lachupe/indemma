@@ -1102,6 +1102,9 @@ func take_contact(contact: Dictionary) -> void:
 static func has_contact(model_path: String) -> bool:
 	return _contacts.has(model_path)
 
+static func kept_contact(model_path: String) -> Dictionary:
+	return _contacts[model_path]
+
 static func keep_contact(model_path: String, contact: Dictionary) -> void:
 	_contacts[model_path] = contact
 

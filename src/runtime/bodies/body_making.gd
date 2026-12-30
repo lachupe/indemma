@@ -109,7 +109,11 @@ func _tie() -> void:
 			return
 	_end_task()
 	var rig: RetargetedBody = _body
-	if RetargetedBody.has_contact(path) or rig.hip_motion == null:
+	if RetargetedBody.has_contact(path):
+		rig.take_contact(RetargetedBody.kept_contact(path))
+		state = State.DONE
+		return
+	if rig.hip_motion == null:
 		state = State.DONE
 		return
 	_scan = RetargetedBody.ContactScan.new(rig.target_skeleton)
@@ -121,7 +125,8 @@ func _read_skin() -> void:
 	if not is_instance_valid(_body):
 		drop()
 		return
-	if not _worked(_scan.run, "BodyMaking skin"):
+	var scan: RetargetedBody.ContactScan = _scan
+	if not _worked(func() -> void: scan.run(), "BodyMaking skin"):
 		return
 	_end_task()
 	var contact: Dictionary = _scan.result()

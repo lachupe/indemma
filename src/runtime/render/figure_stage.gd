@@ -111,6 +111,8 @@ func _make() -> void:
 	var figure := EntityView.new()
 	figure.high_quality_preview = true
 	figure.made = _making.take()
+	if figure.made == null:
+		push_warning("FigureStage: no body could be made in steps from %s; its figure is built at once" % _making.path)
 	_making = null
 	present(figure)
 	figure.configure_creature(_look, "")
