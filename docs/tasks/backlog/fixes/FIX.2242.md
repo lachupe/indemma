@@ -10,6 +10,7 @@ verification: {"scenario": "Small foliage keeps recognizable gaps and coverage t
 topic_plan: "self"
 fast_check: "Compare alpha coverage on imported LOD1 UVs at each texture tier"
 deep_check: "Compare cutout foliage at base and near residency on Minimum and Laptop in Godot"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "cdb0ffbcf22b", "verdict": "land", "check": ["texture_stream_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2242 — Keep heather and clover visible when Minimum streams small foliage textures
@@ -35,3 +36,14 @@ Arch checkout 98a5503365. See storage/models3017/audit/measure.py, coverage.csv 
 ## Handoff / resume
 
 On 29 December 2026 the audit was complete. No runtime change or in-game verification yet. Confirm material threshold and mip residency on a visible patch before changing the pipeline.
+
+## Independent review 2026-12-30 · cdb0ffbcf22b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: cdb0ffbcf22b
+- verdict: land
+- check: texture_stream_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-174.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
