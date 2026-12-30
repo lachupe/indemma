@@ -136,6 +136,15 @@ class Record(Fixture):
         self.rewrite("right", "return VALUE", "return VALUE + 1")
         self.assertFalse(code_ran.unchanged(held, self.root))
 
+    def test_a_file_saved_between_its_import_and_its_first_run_is_changed_in_the_record(self):
+        self.rewrite("steps", "x + 1", "x + 5")
+        with self.step() as record:
+            self.assertEqual(self.story.run(1), 4.0)
+            held = record.code()
+        self.assertEqual(held[self.pkg + "/steps.py"], code_ran.CHANGED)
+        self.assertNotEqual(held[self.pkg + "/story.py"], code_ran.CHANGED)
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
     def test_a_function_run_inside_the_record_is_held_and_a_module_only_imported_is_not(self):
         with self.step() as record:
             self.story.run(1)
