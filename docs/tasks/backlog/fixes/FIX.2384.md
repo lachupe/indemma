@@ -6,23 +6,23 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No place of the form is left in src"}
+topic_plan: "self"
+fast_check: "repo check"
+deep_check: "landing gate"
 ---
 
 # FIX.2384 — Six more places may put an untyped empty list into a typed one
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: left over from FIX.2378, review 177 of 2026-12-30, by reading, not seen to fail. The form
+`var x: Array[T] = something if condition else []` is a script error when the condition is false. In src/runtime: demo/demo_panel.gd:270,
+hud/comms_drawer.gd:530, hud/skill_intel_window.gd:568 and 611, rooms/smial_model.gd:274, session/action_facts.gd:243, world/side_draw.gd:184.
+Outcome: none of them can fail, and the form cannot come back.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every place of the form in src is cured; a repo check finds the form and is red before the cure.
 
 ## Validation
 
