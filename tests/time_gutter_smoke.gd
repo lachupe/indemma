@@ -43,9 +43,11 @@ func run() -> void:
 	await settle(2)
 	store_keeps_times()
 	await settle(2)
+	waiting_lines_keep_their_times()
 	await text_waits_for_no_old_line()
 	await gutter_blends()
 	await short_label()
+	await a_drag_outlives_old_lines()
 	setting_round_trip()
 	holder.queue_free()
 	await settle(1)
@@ -81,6 +83,53 @@ func store_keeps_times() -> void:
 	check_eq(console.transcript.get_paragraph_count(), console.lines_of("main").size() + (0 if console.shown_pending().is_empty() else 1),
 		"the label shows exactly the lines the store keeps")
 	check(stamp.search(console.transcript.get_parsed_text()) == null, "no time in the label's text")
+
+func waiting_lines_keep_their_times() -> void:
+	var store := ConsoleLines.new()
+	var wrong: int = 0
+	for n: int in 2200:
+		store.add("line %d" % n, BASE + float(n))
+		store.trim(500)
+		for number: int in range(maxi(store.dropped - ConsoleLines.SPARE, 0), store.dropped):
+			wrong += 0 if is_equal_approx(store.time_of(number), BASE + float(number)) else 1
+	check(wrong == 0, "the last %d lines trimmed keep their times whenever the store is packed: %d wrong" % [ConsoleLines.SPARE, wrong])
+	check(store.size() == 500 and store.lines.size() == 500 and store.line_at(0) == "line 1700", "and the store holds what it should")
+
+func a_drag_outlives_old_lines() -> void:
+	var label: RichTextLabel = console.transcript
+	await settle(ConsoleLines.SPARE + 10)
+	for n: int in range(3000, 3060):
+		now = BASE + float(n)
+		console.write("line %d\n" % n)
+	await settle(3)
+	var waiting: int = console.overdue_lines()
+	var at: Vector2 = label.get_global_rect().position + Vector2(6.0, label.size.y - 12.0)
+	press(at, true)
+	await settle(4)
+	var held: int = console.overdue_lines()
+	var move := InputEventMouseMotion.new()
+	move.position = at + Vector2(60.0, 0.0)
+	move.global_position = move.position
+	move.relative = Vector2(60.0, 0.0)
+	move.button_mask = MOUSE_BUTTON_MASK_LEFT
+	Input.parse_input_event(move)
+	await settle(2)
+	check(waiting > 0 and held >= waiting - 1, "no old line goes while the button is held: %d waited, then %d" % [waiting, held])
+	check(not label.get_selected_text().is_empty(), "a drag begun while old lines wait selects: %s" % JSON.stringify(label.get_selected_text()))
+	press(move.position, false)
+	await settle(2)
+	label.deselect()
+	await settle(ConsoleLines.SPARE + 10)
+	check_eq(console.overdue_lines(), 0, "let go of, they leave")
+
+func press(at: Vector2, down: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = down
+	event.position = at
+	event.global_position = at
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	Input.parse_input_event(event)
 
 func text_waits_for_no_old_line() -> void:
 	var label: RichTextLabel = console.transcript

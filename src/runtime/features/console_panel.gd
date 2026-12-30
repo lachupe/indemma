@@ -1232,13 +1232,16 @@ func overdue_lines() -> int:
 	return maxi(_store[channel].dropped - view.from, 0) if view.written else 0
 
 func leave_behind(_delta: float) -> bool:
-	if not _render_queued and _written_in != Engine.get_process_frames():
+	if not _render_queued and _written_in != Engine.get_process_frames() and not is_selecting():
 		drop_oldest()
 	return overdue_lines() > 0
 
+func is_selecting() -> bool:
+	return _views[channel].label.get_selection_from() >= 0 or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
 func drop_oldest() -> void:
 	var view: TabView = _views[channel]
-	if overdue_lines() == 0 or view.label.get_selection_from() >= 0:
+	if overdue_lines() == 0:
 		return
 	if view.paragraphs[0] != 1:
 		view.written = false
