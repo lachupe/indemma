@@ -82,3 +82,7 @@ Capture rooms: 2247, 2248, 18794, 18795
 ## Note 2026-12-30
 
 Before and after, middle of each house in cells: 2247 (139.281, -87.0) to (139.281, -86.8125); 2248 (139.0, -87.281) to (138.8125, -87.281); 18794 (339.281, -251.0) to (339.281, -251.1875); 18795 (339.0, -250.719) to (338.8125, -250.719). Overlap 0.156 of a cell before, a gap of 0.031 after, all inside their yard's cell. Branch mapedit/next-1230. The found layer's refresh has 0 open entries (measured with half the shift). Needs a bake; for a later one than FIX.2333, MAPEDIT.1642 and 1789.
+
+## Note 2026-12-30
+
+Landing gate passed on mapedit/next-1230 @ 443d021697 (2 Godot tests, 25 python modules). MAPEDIT.1775 follows on the same branch; one review and one hand-over for both.
