@@ -11,6 +11,12 @@ class HouseWalls extends RoomBuild:
 	func wall_rooms(_id: String, _side: int) -> PackedStringArray:
 		return PackedStringArray()
 
+class HouseView extends MapRoomView:
+	var map: MapCatalogue
+
+	func catalogue_of() -> MapCatalogue:
+		return map
+
 func _initialize() -> void: call_deferred("run")
 
 func face(room: String, dir: String, wall: String, cover: String) -> Dictionary:
@@ -43,19 +49,20 @@ func house() -> MapCatalogue:
 func seen_from(outside: String, inside: String, rooms: Array[String]) -> Array[bool]:
 	var row := way_row(outside, inside)
 	var map := house()
-	var view := MapRoomView.new()
-	root.add_child(view)
-	view.begin_build(map, MapOverlay.new(), outside)
+	var view := HouseView.new()
+	view.map = map
+	view.id = inside
 	view.room_build = HouseWalls.new(map, null)
+	root.add_child(view)
 	var holder := Node3D.new()
 	holder.name = WayObject.HOLDER
 	view.add_child(holder)
-	var way := WayObject.make(row, "a")
+	var way := WayObject.make(row, "b")
 	var out: Array[bool] = []
-	check(way != null, "%s: the face on the house's wall hangs a leaf" % [row["key"]])
+	check(way != null, "%s: the face inside the house's wall hangs a leaf" % [row["key"]])
 	if way != null:
 		holder.add_child(way)
-		InsideOnly.tag_leaves(view, Grid.SIDES.find("south"))
+		InsideOnly.tag_leaves(view, Grid.SIDES.find("north"))
 		for room: String in rooms:
 			InsideOnly.follow(self, room)
 			out.append(way.visible)
