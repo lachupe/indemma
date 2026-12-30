@@ -242,6 +242,18 @@ class BakedSides(unittest.TestCase):
         self.assertNotEqual(base, room_changes.side_lines(*self.bin_of([(1, 11, 0)], {}), {"116659"}))
         self.assertNotEqual(base, room_changes.side_lines(*self.bin_of([(1, 10, 0)], {"116659:north|": "miniature"}), {"116659"}))
 
+    def test_a_ring_or_lip_piece_counts_for_the_room_its_key_names(self):
+        from bake.side_pieces import city_ring
+        head, rec = self.bin_of([(1, 10, 0)], {})
+        for key in (city_ring.ring_key("116659"), city_ring.ring_key("116659", 1, "course"), "lip:ledge/116659#0"):
+            head["edges"] = [key]
+            before = room_changes.side_lines(head, rec, {"116659", "200"})
+            moved = rec.copy()
+            moved["z"] -= 13
+            after = room_changes.side_lines(head, moved, {"116659", "200"})
+            self.assertEqual((list(before), list(after)), (["116659"], ["116659"]), key)
+            self.assertNotEqual(before, after, key)
+
     def test_both_rooms_of_a_shared_side_see_it(self):
         lines = room_changes.side_lines(*self.bin_of([(0, 5, 1)], {}), {"200", "201"})
         self.assertEqual(lines["200"], lines["201"])
