@@ -10,12 +10,12 @@ verification: {"scenario": "Hit, key, skill, spell and follower order at a group
 topic_plan: "self"
 fast_check: "tests/first_press_smoke.gd"
 deep_check: "tests/crowd_smoke.gd"
-review: {"reviewer": "independent reviewer agent", "day": "2026-12-30", "sha": "67ab18fcafb3", "verdict": "land", "check": ["first_press_smoke"], "source": "<storage>/topics/no-friend-guard-1230/review.md, Second look 2026-12-30", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713"}
-implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX & UI", "mume-70"]
 stage: "handed-over"
 branch: "feat/916-no-friend-guard-1230@49af1d0abd6e5063f6753cd5c5b77994d6757c60"
 worktree: "mume3d-no-friend-guard-1230"
 assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "mume-70", "machine": "archalpha", "worktree": "mume3d-no-friend-guard-1230", "branch": "feat/916-no-friend-guard-1230@49af1d0abd6e5063f6753cd5c5b77994d6757c60", "started": "2026-12-30T14:39:42Z"}
+implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX & UI", "mume-70"]
+review: {"reviewer": "independent reviewer agent", "day": "2026-12-30", "sha": "c70c210ce2a8", "verdict": "land", "check": ["first_press_smoke"], "source": "<storage>/topics/no-friend-guard-1230/review.md, Fourth look 2026-12-30", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713"}
 ---
 
 # FEAT.916 — Remove the friend and do-not-anger system: no verdicts, no held attacks, no warnings
@@ -68,4 +68,14 @@ Blockers / unverified: none
 - verdict: land
 - check: first_press_smoke
 - source: <storage>/topics/no-friend-guard-1230/review.md, Second look 2026-12-30
+- recorded_by: 46d34696-f2b1-5ba7-8bc7-c8618efef713
+
+## Independent review 2026-12-30 · c70c210ce2a8 · independent reviewer agent
+
+- reviewer: independent reviewer agent
+- day: 2026-12-30
+- sha: c70c210ce2a8
+- verdict: land
+- check: first_press_smoke
+- source: <storage>/topics/no-friend-guard-1230/review.md, Fourth look 2026-12-30
 - recorded_by: 46d34696-f2b1-5ba7-8bc7-c8618efef713
