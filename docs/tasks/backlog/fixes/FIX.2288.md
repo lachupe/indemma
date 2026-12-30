@@ -54,3 +54,7 @@ Picture storage/rented/results/fix-black-opening-1229-1229-102808-3380798/pics/e
 ## Decisions and evidence
 
 30 Dec, Bugfixing on a picture of main: 111188 north, the pilaster in the middle is gone; two bare orange posts stand free before the arch and two thin lines hang in the opening. Still open.
+
+## Decisions and evidence
+
+30 Dec 19:36, House kit: the fault a player sees is the cream block at the top of the arch: the foot of the Bakery's (7991) corner post, one storey up, over the middle of the opening (main's records). The two orange posts of the picture are 111188's own leaves swung toward the camera by the picture tool, not by the game. Tonight's bake does not cure the block. Decided by House kit: no corner post over the clear opening of a lower doorway, for the next bake; the picture tool swings leaves as the game does. Branch fix/2288-doorway-posts-1230. Two thin lines: unexplained.
