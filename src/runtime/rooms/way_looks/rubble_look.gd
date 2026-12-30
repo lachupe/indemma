@@ -1,18 +1,22 @@
 class_name WayRubbleLook
 extends RefCounted
 
-const MODEL: String = "res://assets/props/meshy-cave-formations/Cave_Rubble_Collapse.glb"
 const LIP: float = 0.3
 const DEPTH: float = 1.1
 const MAX_DEPTH: float = 2.0
 const DEPTH_RATIO: float = 0.38
 const SINK: float = 0.9
+const STACK_STONE: float = 1.15
+const STACK_STEP: float = 0.5
+const STACK_LAYERS: int = 2
+const STACK_APART: float = 0.4
+const STACK_JITTER: float = 0.2
+const STACK_TILT: float = 0.35
 const TINT: float = 1.05
 const LIFT: float = 0.02
 const TALL: float = 3.0
 const WIDEN: float = 0.12
 const FOOT_STONES: int = 5
-const SHOULDER_DEPTH: float = 0.7
 const STONE_SIZE := Vector2(0.75, 1.35)
 const PILE: String = "DoorPile"
 const PILE_GROUND: int = 6
@@ -28,51 +32,63 @@ const LANE: float = 0.7
 
 static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0,
 		catalogue: MapCatalogue = null) -> bool:
-	var mesh: Mesh = model()
-	if mesh == null:
+	var pool: Array[String] = NatureKit.present(WayLooks.DOOR_BOULDERS)
+	if pool.is_empty():
+		pool = NatureKit.present(NatureKit.BANK_ROCKS)
+	if pool.is_empty():
 		return false
-	var box: AABB = mesh.get_aabb()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (WayLookSide.of(view, holder, side).edge + ":stack").hash()
+	var stone: Mesh = NatureMeshes.mesh(pool[rng.randi() % pool.size()], true)
+	if stone == null:
+		return false
 	var half: float = clear.x + LIP + WIDEN * maxf(clear.y - TALL, 0.0)
 	var ground: float = lowest_floor(view, holder, turn, half) - SINK
 	var tall: float = clear.y + LIP - ground
 	var depth: float = clampf(tall * DEPTH_RATIO, DEPTH, MAX_DEPTH)
-	var stretch := Vector3(2.0 * half / box.size.x, tall / box.size.y, depth / box.size.z)
-	var rock: Material = tinted(mesh, colour)
+	var rock: Material = tinted(stone, colour)
 	var leaf := MeshInstance3D.new()
 	leaf.name = WayLooks.PIECE
-	leaf.mesh = mesh
+	leaf.mesh = stacked(stone, half, tall, face != 0, rng)
 	leaf.material_override = rock
 	leaf.set_meta("opaque_material", rock)
 	leaf.set_meta("made", "rock")
 	holder.add_child(leaf)
-	var foot := Vector3(box.get_center().x, box.position.y, box.position.z)
-	if face == 0:
-		var twin := MeshInstance3D.new()
-		twin.name = "DoorHeap"
-		twin.mesh = mesh
-		twin.material_override = rock
-		twin.set_meta("opaque_material", rock)
-		twin.transform = Transform3D(Basis(Vector3.UP, PI), Vector3(2.0 * foot.x, 0.0, 2.0 * foot.z))
-		leaf.add_child(twin, true)
-	else:
-		var shoulder := MeshInstance3D.new()
-		shoulder.name = "DoorHeap"
-		shoulder.mesh = mesh
-		shoulder.material_override = rock
-		shoulder.set_meta("opaque_material", rock)
-		shoulder.transform = Transform3D(Basis.from_scale(Vector3(-1.0, 1.0, SHOULDER_DEPTH)),
-				Vector3(2.0 * foot.x, 0.0, (1.0 - SHOULDER_DEPTH) * foot.z))
-		leaf.add_child(shoulder, true)
-	foot_stones(view, leaf, side, foot, stretch, clear, ground, depth, colour, face)
+	foot_stones(view, leaf, side, clear, ground, depth, colour, face)
 	var toward: float = -1.0 if face < 0 else 1.0
 	var rot := Basis(Vector3.UP, 0.0 if toward > 0.0 else PI)
-	var pre := Transform3D(Basis.from_scale(stretch) * rot, Vector3(0.0, ground, 0.0)) * Transform3D(Basis(), -foot)
-	var whole: AABB = WayLid.leaf_bounds(leaf, pre)
+	var whole: AABB = WayLid.leaf_bounds(leaf, Transform3D(rot, Vector3(0.0, ground, 0.0)))
 	var pivot: Vector3 = WayLid.aside_hinge(clear.x, whole.position.z, whole.end.z)
-	var offset := Transform3D(rot, Vector3(-pivot.x / stretch.x, ground / stretch.y, -pivot.z / stretch.z)) * Transform3D(Basis(), -foot)
-	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
+	var offset := Transform3D(rot, Vector3(-pivot.x, ground, -pivot.z))
+	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, Vector3.ONE, offset, WayLid.ASIDE)
 	lay(view, holder, turn, leaf, side, clear.x, tall, colour, catalogue)
 	return true
+
+static func stacked(stone: Mesh, half: float, tall: float, one_sided: bool, rng: RandomNumberGenerator) -> ArrayMesh:
+	var own: AABB = stone.get_aabb()
+	var scale: float = STACK_STONE / maxf(maxf(own.size.x, own.size.z), 0.01)
+	var high: float = minf(own.size.y * scale, STACK_STONE)
+	var columns: int = maxi(ceili((2.0 * half - STACK_STONE) / (STACK_STONE * STACK_STEP)) + 1, 2)
+	var rows: int = maxi(ceili((tall - high) / (high * STACK_STEP)) + 1, 2)
+	var tool := SurfaceTool.new()
+	for layer: int in range(STACK_LAYERS):
+		var shift: float = layer / float(STACK_LAYERS)
+		for row: int in range(rows):
+			for column: int in range(columns):
+				var basis: Basis = Basis(Vector3.RIGHT, rng.randf_range(-STACK_TILT, STACK_TILT)) \
+						* Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3.ONE * scale)
+				var box: AABB = Transform3D(basis, Vector3.ZERO) * own
+				var across: float = clampf((column + shift + rng.randf_range(-STACK_JITTER, STACK_JITTER)) / (columns - 1), 0.0, 1.0)
+				var up: float = clampf((row + shift + rng.randf_range(-STACK_JITTER, STACK_JITTER)) / (rows - 1), 0.0, 1.0)
+				var deep: float = layer * STACK_APART - box.position.z if one_sided \
+						else (layer - 0.5 * (STACK_LAYERS - 1)) * STACK_APART - box.get_center().z
+				var at := Vector3(lerpf(-half + box.size.x * 0.5, half - box.size.x * 0.5, across) - box.get_center().x,
+						lerpf(0.0, maxf(tall - box.size.y, 0.0), up) - box.position.y, deep)
+				for surface: int in range(stone.get_surface_count()):
+					tool.append_from(stone, surface, Transform3D(basis, at))
+	var out: ArrayMesh = tool.commit()
+	out.surface_set_material(0, stone.surface_get_material(0))
+	return out
 
 static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, side: int, half: float, tall: float,
 		colour: Variant = null, catalogue: MapCatalogue = null) -> void:
@@ -208,14 +224,13 @@ static func to_view(view: MapRoomView, holder: Node3D) -> Transform3D:
 		node = node.get_parent()
 	return out
 
-static func foot_stones(view: MapRoomView, leaf: MeshInstance3D, side: int, foot: Vector3, stretch: Vector3,
-		clear: Vector3, ground: float, depth: float, colour: Color, face: int) -> void:
+static func foot_stones(view: MapRoomView, leaf: MeshInstance3D, side: int, clear: Vector3, ground: float, depth: float,
+		colour: Color, face: int) -> void:
 	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
 	if stones.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (WayLookSide.of(view, leaf.get_parent(), side).edge + ":rubble").hash()
-	var unstretch := Basis.from_scale(Vector3(1.0 / stretch.x, 1.0 / stretch.y, 1.0 / stretch.z))
 	var faces: Array[float] = [1.0, -1.0]
 	if face != 0:
 		faces = [1.0]
@@ -239,8 +254,8 @@ static func foot_stones(view: MapRoomView, leaf: MeshInstance3D, side: int, foot
 			var material: Material = tinted(stone_mesh, colour)
 			stone.material_override = material
 			stone.set_meta("opaque_material", material)
-			stone.transform = Transform3D(unstretch * Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3.ONE * scale),
-				foot + unstretch * at) * Transform3D(Basis(), -Vector3(own.get_center().x, own.position.y, own.get_center().z))
+			stone.transform = Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3.ONE * scale), at) \
+					* Transform3D(Basis(), -Vector3(own.get_center().x, own.position.y, own.get_center().z))
 			leaf.add_child(stone, true)
 
 static func lowest_floor(view: MapRoomView, holder: Node3D, turn: Transform3D, half: float) -> float:
@@ -253,9 +268,6 @@ static func lowest_floor(view: MapRoomView, holder: Node3D, turn: Transform3D, h
 		var foot: Vector3 = whole * Vector3(half * k * 0.5, 0.0, 0.0)
 		lowest = minf(lowest, field.floor_at(foot.x, foot.z) - foot.y)
 	return lowest
-
-static func model() -> Mesh:
-	return CaveKit.loaded("cave_formation/rubble_door", MODEL)
 
 static func tinted(mesh: Mesh, colour: Color) -> Material:
 	return Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, Color(minf(colour.r * TINT, 1.0), minf(colour.g * TINT, 1.0), minf(colour.b * TINT, 1.0)), 1.0, LIFT)
