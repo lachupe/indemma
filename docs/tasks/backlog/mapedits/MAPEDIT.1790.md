@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "574f02d22479a81cdf81d35b3c7d4a23"
 requested_at: "2026-12-30T00:13:43Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Read hits, mana and moves on their bars at night: the numbers are easy to read", "visual": "Seen in the game: the numbers are easy to read"}
+topic_plan: "self"
+fast_check: "hud_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1790 — the HP number is not very recognisable
