@@ -126,7 +126,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Kill something and click its corpse without looking, in every view: the card opens and stays; no large ring.
 
 ## Processing and acceptance
 

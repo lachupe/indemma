@@ -116,7 +116,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Set a target or a door: its button lights up briefly.
 
 ## Processing and acceptance
 

@@ -115,7 +115,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Thirsty or hungry with a skin or food carried: a quick button offers to drink or eat.
 
 ## Processing and acceptance
 

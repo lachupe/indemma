@@ -122,7 +122,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Turn the view in third person: the minimap shows the way you look.
 
 ## Processing and acceptance
 

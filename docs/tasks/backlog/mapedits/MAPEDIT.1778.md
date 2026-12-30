@@ -117,7 +117,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Open Players online with the Transcript up: no empty prompt lines are added.
 
 ## Processing and acceptance
 

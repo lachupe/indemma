@@ -117,7 +117,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- A bash misses or is avoided: the basher staggers and stays on their feet.
 
 ## Processing and acceptance
 

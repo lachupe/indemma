@@ -114,7 +114,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Read hits, mana and moves on their bars at night: the numbers are easy to read.
 
 ## Processing and acceptance
 

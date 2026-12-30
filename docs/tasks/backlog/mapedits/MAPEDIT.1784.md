@@ -116,7 +116,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Click a thing on the Ground tab: it is picked up, as by a click in the world.
 
 ## Processing and acceptance
 

@@ -115,7 +115,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Hover an effect's icon: the tooltip says how long it has been on and about how long is left.
 
 ## Processing and acceptance
 

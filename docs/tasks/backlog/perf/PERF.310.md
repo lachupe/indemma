@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Switch the whole-map view off and on in Bree with an open gate: no door leaf is built again and the switch takes less time than before.
 
 ## Validation
 
@@ -31,6 +30,11 @@ Name the actual checks for this ticket and any required visual or live follow-up
 For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
 
 ## Decisions and evidence
+
+Found by the review of MAPEDIT.1768 (@ 2222124ed5): WayObject asks its group whether the hinge side stands each time a way
+enters, leaves, shows or hides. Nothing runs per frame. The reviewer estimated, not measured, about 88,000 group visits and
+about 60 leaf rebuilds that are never seen when the whole-map view is switched in a dense town. Proposal: skip the stand-in
+while the way's own view is hidden, and measure the switch in Bree before and after.
 
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
 Mark proposals and name who decided each change.>

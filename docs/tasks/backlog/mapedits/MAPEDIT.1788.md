@@ -114,7 +114,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Cast shield, one backfire and one success: the landing sounds once, only when it lands.
 
 ## Processing and acceptance
 

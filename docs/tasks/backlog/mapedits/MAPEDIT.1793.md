@@ -108,7 +108,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Open skills and spells first, then read MUME help: the whole list is shown and help does not replace it.
 
 ## Processing and acceptance
 

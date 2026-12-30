@@ -116,7 +116,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Open a container tab not yet looked into: it says what it is doing (looking, waiting, empty, closed) and fills.
 
 ## Processing and acceptance
 

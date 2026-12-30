@@ -116,7 +116,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Pick a growing plant: no timeout message once it is carried.
 
 ## Processing and acceptance
 

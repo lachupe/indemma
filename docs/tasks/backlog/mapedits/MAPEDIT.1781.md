@@ -122,7 +122,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- A person stands in a room with loot: the person is not listed as loot.
 
 ## Processing and acceptance
 

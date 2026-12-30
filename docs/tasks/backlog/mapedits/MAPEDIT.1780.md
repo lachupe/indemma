@@ -124,7 +124,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Drag an item in the inventory: the equipment figure keeps its size.
 
 ## Processing and acceptance
 

@@ -123,7 +123,7 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Press I right after a command, in a fight, and first after login: equipment is asked in the frame of the press, inventory and ground on each reply; known contents stay shown.
 
 ## Processing and acceptance
 
