@@ -16,7 +16,9 @@ const ROOMS: Dictionary = {
 	"L": [[3, 0, -1], "CAVERN", {"west": "W3"}],
 	"X": [[0, 1, -1], "CAVERN", {"south": "W1"}],
 }
-const PATCH_FRAMES: int = 12
+const OPENS_WITHIN: float = 60.0
+const STAYS_SHUT_FOR: float = 0.25
+const ROCK: String = "6a6058"
 const HIDDEN_WAY: String = "t-W1:north"
 const PARTY: Array[String] = ["t-B", "t-H", "t-K"]
 const WATERS: Array[String] = ["t-W1", "t-W2", "t-W3"]
@@ -64,6 +66,8 @@ func shells(frame: String, layout: MapLayout) -> TileStore:
 	owned.append_array(WATERS)
 	for id: String in owned:
 		store.owned[id] = true
+		store.rock_of[id] = ROCK
+		store.frame_of[id] = frame
 	var sights: Dictionary[String, Array] = {}
 	for id: String in PARTY:
 		sights[id] = WATERS
@@ -72,7 +76,7 @@ func shells(frame: String, layout: MapLayout) -> TileStore:
 	var middle: Vector2 = layout.centre_of("t-W1") * Grid.SIZE
 	var secrets: Dictionary[String, Dictionary] = {HIDDEN_WAY: {"storey": layout.storey_of("t-W1"), "other": "t-X", "block": [],
 		"rect": [middle.x - 2.0, -middle.y - 10.0, middle.x + 2.0, -middle.y - 6.0]}}
-	store.frames = {frame: {"rooms": owned, "storeys": {}, "sights": sights, "secrets": secrets}}
+	store.frames = {frame: {"rooms": owned, "storeys": {}, "fields": [], "rock": ROCK, "sights": sights, "secrets": secrets}}
 	return store
 
 func go(id: String) -> void:
@@ -140,7 +144,7 @@ func final_mask(map: MapCatalogue, store: TileStore) -> void:
 	policy.visited.assign({"t-B": true, "t-W2": true})
 	policy.map_revision += 1
 	var known: Array[String] = WATERS.filter(func(id: String) -> bool: return map.drawn(id))
-	check(known == ["t-W2"] as Array[String], "With Discovery on only the water entered is known: %s" % [known])
+	check(known == (["t-W2"] as Array[String]), "With Discovery on only the water entered is known: %s" % [known])
 	cells.follow(store, frame, map, false, upper, known)
 	check(mask_at(cells, layout.cell_of("t-W2")), "Discovery: the known water's rock is drawn")
 	for id: String in ["t-W1", "t-W3", OUTSIDE_WATER] as Array[String]:
@@ -151,7 +155,7 @@ func final_mask(map: MapCatalogue, store: TileStore) -> void:
 	policy.enabled = false
 	policy.map_revision += 1
 
-func hidden_way_open(store: TileStore, frame: String, window: MapWindow, discovers: bool, found: bool) -> bool:
+func hidden_way_open(store: TileStore, frame: String, window: MapWindow, discovers: bool, found: bool, seconds: float = OPENS_WITHIN) -> bool:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue)
 	var secrets: Dictionary = policy.secrets
 	app.process_mode = Node.PROCESS_MODE_DISABLED
@@ -163,10 +167,10 @@ func hidden_way_open(store: TileStore, frame: String, window: MapWindow, discove
 	var shell := CaveShellDraw.new()
 	root.add_child(shell)
 	var rock := shell.material_for(CaveShellMeshes.WALLS, store.look_of(frame)) as ShaderMaterial
-	for turn: int in range(PATCH_FRAMES):
+	var cut := func() -> bool:
 		shell.follow(store, frame, window.storeys_drawn(), Vector3i.ZERO, Vector3(middle.x, 0.0, -middle.y), window)
-		await process_frame
-	var open: bool = int(rock.get_shader_parameter("secret_cut_count")) > 0
+		return int(rock.get_shader_parameter("secret_cut_count")) > 0
+	var open: bool = await await_frames_until(cut, seconds)
 	root.remove_child(shell)
 	shell.free()
 	window.catalogue.set_meta(BakedEdges.HELD, edges)
@@ -178,7 +182,7 @@ func hidden_way_open(store: TileStore, frame: String, window: MapWindow, discove
 func hidden_way_stays_shut(store: TileStore, frame: String, window: MapWindow) -> void:
 	for discovers: bool in [false, true] as Array[bool]:
 		for found: bool in [false, true] as Array[bool]:
-			check(not await hidden_way_open(store, frame, window, discovers, found),
+			check(not await hidden_way_open(store, frame, window, discovers, found, STAYS_SHUT_FOR),
 				"From %s the hidden way of the water's storey stays rock (Discovery %s, found %s)" % [window.current, discovers, found])
 
 func light_at(id: String) -> Array[float]:
@@ -235,7 +239,7 @@ func run() -> void:
 	var window: MapWindow = app.window
 	for id: String in ["t-H", "t-W2"] as Array[String]:
 		check(BakedRooms.look_sky(map, id) == BakedRooms.UNDERGROUND, "%s is underground" % id)
-		check(window.levels_drawn(id) == [layout.storey_of(id)] as Array[int], "%s draws its own storey alone" % id)
+		check(window.levels_drawn(id) == ([layout.storey_of(id)] as Array[int]), "%s draws its own storey alone" % id)
 	final_mask(map, store)
 
 	await go("t-D")
@@ -249,7 +253,7 @@ func run() -> void:
 	await go("t-B")
 	check(all_of(WATERS, drawn()) and all_of(PARTY, drawn()), "On the bridge the water under it is drawn: %s" % [drawn()])
 	check(none_of([OUTSIDE_WATER], drawn()), "and the unrelated cave of the water's storey is not")
-	check(window.storeys_drawn() == [upper] as Array[int] and window.sight_storeys == [lower] as Array[int], "The water's storey is linked, not drawn whole")
+	check(window.storeys_drawn() == ([upper] as Array[int]) and window.sight_storeys == ([lower] as Array[int]), "The water's storey is linked, not drawn whole")
 	check(not deck_faded("t-B"), "On the bridge the deck is solid")
 	await hidden_way_stays_shut(store, str(frame), window)
 	var opened := InstanceSurround.key_of(map, window, frame, upper)
@@ -263,7 +267,7 @@ func run() -> void:
 	check(none_of(HIDDEN_ABOVE, drawn()), "and neither the dry grotto nor the room behind the hall: %s" % [drawn()])
 	check(await hidden_way_open(store, str(frame), window, false, false), "In the water its own storey's hidden way is open with Discovery off")
 	check(await hidden_way_open(store, str(frame), window, true, true), "and with Discovery on once it is found")
-	check(not await hidden_way_open(store, str(frame), window, true, false), "and stays rock while it is not found")
+	check(not await hidden_way_open(store, str(frame), window, true, false, STAYS_SHUT_FOR), "and stays rock while it is not found")
 	check(deck_faded("t-B") and not deck_faded("t-H") and not deck_faded("t-K"), "Only the deck over the body is seen through")
 	await go("t-W1")
 	check(not deck_faded("t-B") and all_of(PARTY, drawn()), "Beside the bridge the deck is solid again")
