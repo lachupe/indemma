@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-04"
 verification: {"measurement": "Login with a Discovery profile on the laptop holds no frame over 250 ms"}
 topic_plan: "docs/plan/performance-track.md"
 fast_check: "timing scopes inside refresh_discovery_now and before.other name every part over 50 ms"
 deep_check: "the arrival probe before and after on one machine; the laptop's next login"
+implementers: ["d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "mume-04"]
+stage: "in-progress"
+branch: "perf/215-discovery-refresh-1230"
+worktree: "mume3d-under-body"
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "mume-04", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "perf/215-discovery-refresh-1230", "started": "2026-12-30T11:07:36Z"}
 ---
 
 # PERF.215 — Taking a Discovery profile at login holds one frame for 4 to 8 s (discovery refresh and before.other)
