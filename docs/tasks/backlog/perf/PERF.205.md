@@ -249,3 +249,7 @@ Walls under the body, branch perf/205-under-body-1230 @ 05bcfd4282, handed over 
 ## Note 2026-12-30
 
 The same probes on the final runtime code (3ed3af8aa6; the handed-over tip changes no runtime file after it), headless, one run: worst side_draw.under_body frame per step 117080 20 ms, 117611 18, 117613 14, 117079 12, 117610 9 (before: 484, 185, 165, 171, 94). The first arrival by jump still builds its tiles whole: 321 ms. Same picture: 474 walls in every room visited, none differs from newly built ones.
+
+## Note 2026-12-30
+
+People arriving, branch perf/205-people-list-1230 @ 555be682b1, handed over 2026-12-30. Two causes. The inventory drew its list of the room's people again on every message about anyone there and on every update of a group member, also while closed: about 50 of 107 ms when ten arrive in one frame. Every layout of the room asked several times for everyone whether the name is a keeper's and held it against all known keepers. Now a closed inventory draws nothing and an open one once a frame; a room without a keeper's place does not ask, others look up the name's own words. Headless on the rented machine, same base, one run each, ten people in one frame, add/update/remove: 107/54/77 to 36/6/9 ms; with keepers' places 106/52/78 to 41/6/14. Everyone stands where they stood; 0 of 1178 names differ. Left for ten arrivals: two bodies about 3.5 ms each, ten layouts about 10 ms together. Not met: 33 ms a frame. No drawn play on the laptop yet. Still open here besides: the first arrival (walls about 320 ms, step.bounds about 170 ms).
