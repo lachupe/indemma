@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Seen
 
 Picture storage/rented/results/fix-black-opening-1229-1229-102808-3380798/pics/eyes-111188.png (main plus the black panel fix, 12-29): the neighbour's cream pilaster hangs in front of the arch, its foot above the floor. Look again after the next house kit bake (Rivendell bays rebuilt there) before mending.
+
+## Decisions and evidence
+
+30 Dec, Bugfixing on a picture of main: 111188 north, the pilaster in the middle is gone; two bare orange posts stand free before the arch and two thin lines hang in the opening. Still open.
