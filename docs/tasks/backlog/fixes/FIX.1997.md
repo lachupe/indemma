@@ -5,14 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the acceptance lines hold in a test and in pictures of the named rooms"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "7c56d1c657a7", "verdict": "land", "check": ["outdoor_ways_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-176.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-nobake-1230c"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230c", "started": "2026-12-30T05:58:52Z"}
 ---
 
 # FIX.1997 — Underground rooms beside open land show a sky mixed with rock, or a black one
