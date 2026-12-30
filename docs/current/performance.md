@@ -124,6 +124,9 @@ With View → Frame times on, hover or click the FPS field for the last complete
 the two delays. An em dash means no sample. The slow-frame number takes the warning colour when a peak exceeds
 DelayMeter's 33 ms target or a frame exceeds 100 ms.
 
+A frame that drew MUME's text early (ADR 0611) says `early_ms` in its line of `user://logs/frames.jsonl`: from the frame's start to that
+picture. What drawing it cost is its `picture.early` scope.
+
 The rotating local log at `user://logs/frames.jsonl` includes `play: true` records while online
 or receiving packages. Read `span_us` for elapsed time, which can run long during a stall.
 `at_us` uses the client's monotonic clock. Long frames also include `play_state` at frame close.
