@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: looked at from four sides and from inside (2208-sheet.png): no gap; the great house stands on its own walls and the smoke measures a general eave height instead (2208-findings.md). Proposal to the user: measure a named house by its own walls and eaves. Seen beside it: torn stone trim inside 2217 and 110143, see FIX.1469.
+
+## Decision 2026-12-30 (the user)
+
+Asked: 'May I change the test so that it measures a finished house model by its own walls and roof?' (1 measure by its own walls and roof, 2 shrink the house). The user: '1'. So lid_height_map_smoke measures a named model's own eaves over its own walls; ordinary lids stay as they are, the tolerance stays, a named model whose roof floats must still go red (a red proof in the test). No bake.
