@@ -86,3 +86,7 @@ Tests at 49e9378cda: 9 of 9 affected smokes, landing gate passed. The row checks
 - check: effects_strip_smoke
 - source: storage/topics/hardening-1230/review-FEAT.908.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Note 2026-12-30
+
+Picture on f92f26111e (the tip differs only in the sort key and its test): every timed row has its ground, the soonest to end stand nearest the troubles. storage/topics/hardening-1230/effects-corner-2.png. Not looked at: many rows beside an open side panel.
