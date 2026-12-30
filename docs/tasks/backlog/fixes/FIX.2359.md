@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "connected_profile_smoke over a change of character in every packet order"}
 topic_plan: "self"
 fast_check: "connected_profile_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
-review: {"reviewer": "Bugfixing main session (the held test corrected as review 174 asked; run 1230-012221 follow-up 4 of 4)", "model": "opus", "day": "2026-12-30", "sha": "83af2e05aadf", "verdict": "land", "check": ["slot_switch_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-nobake-1230b"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230b", "started": "2026-12-30T02:08:19Z"}
 ---
 
 # FIX.2359 — A change of character can count the first room for the character that left, or not at all
