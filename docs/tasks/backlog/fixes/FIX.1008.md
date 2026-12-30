@@ -1,12 +1,14 @@
 ---
 id: "FIX.1008"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 track: "Bugfixing"
+user_word: {"quote": "Keep P0 until all tickets are resolved or moved to other groups", "day": "2026-12-11", "source": "the pack's own record, trackc-decide-1211; the condition is met by review-318.md", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-30"
 ---
 
 # FIX.1008 — Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round
@@ -241,3 +243,9 @@ carries FIX.1200 (the ladder past the pier's west end, no stairs); 118101 (FIX.1
 ## Note 2026-12-30
 
 Checked on 30 Dec by an independent reader (review-318.md): all 43 map reports, the 9 other listed items and the 13 cause tickets are done or superseded, nothing of the pack is open under no other ticket. So the condition the user set on 11 Dec is met; Bugfixing closes the pack on that condition, the user did not look at it again.
+
+## Closed by the user, 2026-12-11
+
+> Keep P0 until all tickets are resolved or moved to other groups
+
+Source: the pack's own record, trackc-decide-1211; the condition is met by review-318.md. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.
