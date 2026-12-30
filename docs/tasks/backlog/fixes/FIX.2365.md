@@ -70,3 +70,7 @@ Reviewed by House kit by reading (builder: Hardening). On branch house-kit/after
 - check: named_house_lid_smoke
 - source: storage/jobs/hk-after2.log
 - recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
+
+## Note 2026-12-30
+
+named_house_lid_smoke, plain_lids, kit_load and scripts_compile smokes pass on c8214242b8 (hk-after2).
