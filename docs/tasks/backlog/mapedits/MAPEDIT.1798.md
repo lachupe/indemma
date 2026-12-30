@@ -10,6 +10,7 @@ request_id: "dfe58a78c4ce498b3feeb1f65489cd76"
 requested_at: "2026-12-30T00:27:00Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1798 — dont we have spells timers? Why dont we show them in the tooltip at least?
