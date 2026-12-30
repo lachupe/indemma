@@ -19,7 +19,7 @@ Tags: perf, input, link, render   Tickets: PERF.307
    ever. Text without a position causes no long frame and is drawn with its frame.
 5. Nothing is drawn early while the world is loading or while the window is not drawn.
 6. The window's input is read again after the early picture and after the last node's work (`KeyLook`), so a key pressed during a long frame
-   is sent within that frame.
+   is sent within that frame. On X11 only: on native Wayland, Windows and macOS such a look can hold the frame (2026-12-30, both found in review).
 7. The people of the room and the things on its floor are drawn after the step's work, in the same frame.
 
 ## Why
