@@ -6,6 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+track: "Bugfixing"
 ---
 
 # FIX.737 — Review every verify warning and counting limit (data/count_bands.json): which still mean a defect, which are stale, and lower or close each

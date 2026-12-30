@@ -6,6 +6,7 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+track: "Bugfixing"
 ---
 
 # FIX.473 — MMapper carries hunger and thirst in the effects list beside MMapper.Char.Needs: drop them there

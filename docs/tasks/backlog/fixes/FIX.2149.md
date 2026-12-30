@@ -10,6 +10,7 @@ verification: {"scenario": "No code reads a settlement socket row; Bree looks th
 topic_plan: "self"
 fast_check: "the renamed smoke, test_socket_bed.py"
 deep_check: "structure_dial_smoke and a picture pair at 117097 east"
+track: "Bugfixing"
 ---
 
 # FIX.2149 — Delete the small town drawing (SmallTown): no place uses it since Bree has its own miniature model
