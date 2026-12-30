@@ -67,3 +67,7 @@ Capture rooms: 11598, 11599, 11262, 11591
 ## Note 2026-12-25
 
 Not done on feat/tharbad-rest-1224, and no Fixes line names it. The 28 hand-placed pieces are not Tharbad's wall: they are the ruined parapets of room 4026 (12 pieces, mume:13922832) and room 5046 (16 pieces, mume:2997092), prop urgent_town_wall_stone_module. Their grey-castle kit (data/props/wall_kits.json: Town_Wall_Stone_Module and Town_Wall_Corner_Tower) is shared with the Old Castle (Fornost 3373), whose silhouette and place must stay. It needs a split kit (a kit for the two parapet gems, the Old Castle keeps the old one), GemStand learning piece_material so the pieces take the city stone finish, a bake, and Godot pictures.
+
+## House kit check 2026-12-30
+
+Stays open: 28 old wall pieces are still named in the hand layer.
