@@ -53,3 +53,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Capture rooms: 11567 17860. Built on fix/stone-roof-surface-1230 @ 4273a9e73c (House kit), first review by the lead done, second review running; no bake.
+
+## Note 2026-12-30
+
+Second review: opening one roof cannot open others. After it: the slab edge beside a tower cell closed, test list row added. Known limit, as on kit roofs: no snow and no wet look on this stone. Smokes and pictures running.
