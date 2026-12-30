@@ -671,12 +671,15 @@ def catalogue(map_path, side_facts, features_path=None, canyons=None):
 
 
 def stage_rooms(pf, inputs):
-    """The rooms the stage pairs (room_planes.solve: surface_bake.build_constraints over the whole inputs, the bridges' decks
-    with them): ({id: {"rect", "exits"}}, the bridge ids), for bake.planes.land_features.fit_to_bake(). Rebuilds the constraints."""
-    # in BAKE_WORKERS processes: pmap() keeps the rooms' order, the same constraints as one (FEAT.107)
+    """paired_rooms() of the constraints built here over the whole inputs: for a stage nobody handed them."""
     from bake.surface import constraint_pieces, surface_bake as sb
-    C = constraint_pieces.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "land_features")
+    return paired_rooms(constraint_pieces.constraints(inputs, sb.ctx.machine_workers(), lambda m: None, "land_features"))
+
+
+def paired_rooms(C):
+    """The rooms the stage pairs of the surface's whole constraints `C` (surface_bake.build_constraints()), the bridges' decks and the gems' beds
+    with them, for fit_to_bake(): ({id: {"rect", "exits"}}, the bridge ids)."""
     rooms = dict(C.rooms)
     rooms.update({b: C.bridges[b] for b in C.bridges if b in C.plate_by_id})
-    rooms.update({b: r for b, r in getattr(C, "beds", {}).items() if b in C.plate_by_id})     # FEAT.349: the AWAY gems' beds, paired as the stage pairs them
-    return rooms, set(C.bridges)
+    rooms.update({b: r for b, r in getattr(C, "beds", {}).items() if b in C.plate_by_id})
+    return {i: {"rect": r["rect"], "exits": r.get("exits")} for i, r in rooms.items()}, sorted(C.bridges)

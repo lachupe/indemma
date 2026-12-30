@@ -32,7 +32,7 @@ from bake.shared import code_ran, map_seed, paths, pool_size, store
 from bake.shared.land_samples import load_fine
 from bake.shared.world_io import WorldFolder
 from bake.surface import constraint_pieces, surface_bake, surface_io
-from bake.planes import face_kinds, massifs, planes_faces_stage, planes_join, planes_keep, planes_region, side_kinds
+from bake.planes import face_kinds, land_features, massifs, planes_faces_stage, planes_join, planes_keep, planes_region, side_kinds
 
 
 class CourseLevels(unittest.TestCase):
@@ -91,7 +91,7 @@ class Watched(dict):
 
 
 class TileReport(unittest.TestCase):
-    def run_stage(self, root, tick, jobs, keep=None, fixed=None, rooms=None, size=1, prime=None):
+    def run_stage(self, root, tick, jobs, keep=None, fixed=None, rooms=None, size=1, prime=None, paired=None, features=None):
         root.mkdir()
         map_path = root / "map"
         rooms = rooms or [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
@@ -139,10 +139,13 @@ class TileReport(unittest.TestCase):
         (root / "edges.json.gz").write_bytes(gzip.compress(b'{"edges": [], "world": {}}'))
         knobs = {"PF_LAND_FEATURES": "off", "PF_SIDE_FACTS": "off", "PF_MASSIFS": "off",
                  "MUME_BAKE_JOIN_CASE": "", "MUME_BAKE_SNAPSHOT_RUN": ""}
+        if features is not None:
+            knobs.pop("PF_LAND_FEATURES")
         ticks = itertools.count(time.time(), tick)
         with (mock.patch.dict("os.environ", knobs),
               mock.patch.object(sys, "path", sys.path.copy()),
               mock.patch.object(side_kinds, "stage"),
+              mock.patch.object(land_features, "catalogue", return_value=features),
               mock.patch.object(paths, "scratch", return_value=str(scratch)),
               mock.patch.object(time, "time", lambda: next(ticks)),
               mock.patch.object(planes_faces_stage, "bake_jobs", return_value=(jobs, jobs - 1)),
@@ -151,7 +154,7 @@ class TileReport(unittest.TestCase):
               mock.patch.object(people_pieces, "stored_ids", return_value={}),
               mock.patch.object(stair_pieces, "stored_ids", return_value={})):
             planes_faces_stage.run_in(str(root), inputs_path, str(map_path), (1, 2, 1, 1), size, logs.append,
-                                       None, str(scratch), statements=str(statements), keep=keep)
+                                       None, str(scratch), statements=str(statements), keep=keep, **({} if paired is None else {"paired": paired}))
         return (root / "planes_faces.json").read_bytes(), logs
 
     def test_the_written_report_is_equal_when_the_clock_ticks_at_different_rates(self):
@@ -315,6 +318,21 @@ class TileReport(unittest.TestCase):
         self.assertEqual(report["side_facts_final"]["lost"], [])
         self.assertEqual(shape_checks.blade_points(after["wide"], box, cells={(1, 1), (2, 1), (1, 2), (2, 2)}), [])
         self.assertLess(float(after["wide"][free_beyond].max() - np.median(after["wide"][own_core])), blade_census.BLADE_DROP)
+
+    def test_the_rooms_the_surface_stage_hands_over_fit_the_features_without_the_constraints_built_again(self):
+        def features():
+            wall = {"height": 6.0, "way": "up", "angle": 80.0, "source": "words", "quote": "a wall", "land_feature": "wall"}
+            return {"walls": {"1": {"n": dict(wall), "e": dict(wall)}, "9": {"n": dict(wall)}}, "shapes": {}, "report": {"candidates_used": 0}}
+        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
+                 {"id": "2", "x": 2, "y": 1, "terrain": "WATER", "f": 9.0, "name": "Pond", "exits": [("west", ["1"], ["EXIT"])]},
+                 {"id": "9", "x": 5, "y": 5, "terrain": "FIELD", "f": 12.5, "name": "Bridge"}]
+        paired = json.loads(json.dumps(({i: {"rect": [r["x"] - 0.5, r["y"] - 0.5, 1.0, 1.0], "exits": r.get("exits") or []}
+                                         for r in rooms for i in [r["id"]]}, ["9"])))
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(land_features, "stage_rooms", side_effect=AssertionError("built again")):
+            report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1, rooms=rooms, paired=paired, features=features())[0])
+        self.assertEqual(report["failed"], [], report["tiles"])
+        self.assertEqual(report["land_features"]["fit_to_bake"], {"walls meeting another room's walked side (dropped)": 1, "walls on a bridge deck (dropped)": 1})
+        self.assertEqual(report["land_features"]["walls_kept"], 1)
 
     def test_the_passes_after_the_tiles_are_read_back_where_nothing_moved_and_run_again_where_a_room_did(self):
         def stage(floor):
