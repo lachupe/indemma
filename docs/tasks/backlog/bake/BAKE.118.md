@@ -87,3 +87,7 @@ Blockers / unverified: the per-step numbers are one bake on a loaded machine; a 
 ## Refresh 2026-12-22
 
 The proposals are filed: B1 is PERF.166 (masked land writes), and the study of 2026-12-21 added PERF.165 (bake pools) and PERF.170 (huge pages). P1 (the window copy, about 1.5 min) and P3 (cache keys per function, up to 15 min) have no ticket that names them. Next: file or drop those two, then close.
+
+## Audit 2026-12-30
+
+Done: the study is written; its proposals became BAKE.165, 166, 167. P1 now costs about 4 s wall and P3 about 80 s: both dropped. <storage>/bake-improve-1230/audit/D.md
