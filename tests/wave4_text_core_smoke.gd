@@ -9,6 +9,7 @@ func run() -> void:
 	check_unanswered_read()
 	check_comms_feed()
 	check_comms_copies()
+	check_system_channel()
 	check_group_tell_evening()
 	check_skill_intel()
 	end_test(1 if failed else 0)
@@ -534,13 +535,56 @@ func check_comms_feed() -> void:
 	comms.show_command("all")
 	check(comms.reply_channel("") == "all" and comms.reply_channel("Elrond") == "tell",
 		"with several chips a reply is a say, or a tell back to a narrowed teller")
-	comms.restore_shown({"comms_channels": ["songs", "pray", "nonsense"]})
-	check(comms.shown == PackedStringArray(["song", "pray"]) and comms.shown_settings() == {"comms_channels": ["song", "pray"]},
+	comms.restore_shown({"comms_channels": ["songs", "pray", "nonsense", "-system"]})
+	check(comms.shown == PackedStringArray(["song", "pray"]) and comms.shown_settings() == {"comms_channels": ["song", "pray", "-system"]},
 		"the chips a profile kept come back, unknown names dropped")
 	comms.forget()
 	check(comms.shown == PackedStringArray(["song", "pray"]), "a session reset keeps the chips")
 	comms.restore_shown({})
 	check(comms.all_shown(), "a profile with no chips kept shows every channel")
+	comms.free()
+
+func check_system_channel() -> void:
+	var comms := CommsFeed.new(ReactionRules.shipped())
+	var button := Button.new()
+	var badge := SystemButtons.BadgeOverlay.new()
+	button.add_child(badge)
+	comms.unread_changed.connect(func(total: int, _by_channel: Dictionary) -> void:
+		SystemButtons.badge_on(button, total, comms.system_unread()))
+	check(not badge.shows(), "with nothing new the button has no dot")
+	comms.on_system("Overlay [saved].")
+	check(badge.shows() and badge.ink_token() == &"text_dim" and comms.total_unread() == 0,
+		"a client message alone gives the grey dot")
+	comms.on_speech({"tag": "tell", "text": "Elrond tells you 'Wait!'"})
+	comms.on_system("Position unknown.")
+	check(badge.ink_token() == &"partial", "a tell beside client messages gives the dot of a new message")
+	comms.forget()
+	check(badge.shows() and badge.ink_token() == &"text_dim" and comms.messages_for("system").size() == 2,
+		"leaving the game forgets what was said and keeps the client's messages")
+	comms.set_drawer_open(true)
+	check(not badge.shows(), "opening the window clears the grey dot too")
+	comms.set_drawer_open(false)
+	comms.on_speech({"tag": "say", "text": "Beren says 'Hello'"})
+	comms.on_system("Overlay saved.")
+	var plains: PackedStringArray = []
+	for row: Dictionary in comms.messages_shown():
+		plains.append(str(row["plain"]))
+	check(plains == PackedStringArray(["Overlay [saved].", "Position unknown.", "Beren says 'Hello'", "Overlay saved."]),
+		"client messages and speech stand in the order they came: %s" % [plains])
+	for index: int in range(TextFeed.DEFAULT_LIMIT + 5):
+		comms.on_system("Told %d." % index)
+	check(comms.messages_for("room").size() == 1, "many client messages push no speech out")
+	comms.set_drawer_open(true)
+	comms.set_drawer_open(false)
+	comms.restore_shown({"comms_channels": ["tell"]})
+	check(comms.is_shown("system") and comms.reply_channel("") == "tell",
+		"a set kept before the System channel shows it, and a reply beside it still goes to the tells")
+	comms.show_command("system")
+	comms.on_system("Unseen.")
+	check(not badge.shows(), "with System switched off a client message gives no dot")
+	comms.restore_shown(comms.shown_settings())
+	check(comms.shown == PackedStringArray(["tell"]), "System switched off stays off")
+	button.free()
 	comms.free()
 
 func check_comms_copies() -> void:

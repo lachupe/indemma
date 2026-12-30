@@ -8,6 +8,7 @@ signal cleared
 signal shown_changed(channels: PackedStringArray)
 
 const CHANNELS: PackedStringArray = ["all", "tell", "group", "room", "narrate", "song", "yell", "pray", "watched"]
+const SYSTEM: String = "system"
 const CHANNEL_LABELS: Dictionary = {
 	"all": "All",
 	"tell": "Tells",
@@ -18,9 +19,11 @@ const CHANNEL_LABELS: Dictionary = {
 	"yell": "Yells",
 	"pray": "Prayers",
 	"watched": "Watched",
+	SYSTEM: "System",
 }
-const SHOWN_CHANNELS: PackedStringArray = ["tell", "group", "room", "narrate", "song", "yell", "pray", "watched"]
+const SHOWN_CHANNELS: PackedStringArray = ["tell", "group", "room", "narrate", "song", "yell", "pray", "watched", SYSTEM]
 const SHOWN_PREF: String = "comms_channels"
+const SWITCHED_OFF: String = "-"
 const CHANNEL_WORDS: Dictionary = {
 	"tells": "tell", "tales": "narrate", "narrates": "narrate", "songs": "song", "sing": "song",
 	"yells": "yell", "shout": "yell", "prayers": "pray", "prays": "pray", "say": "room", "watch": "watched",
@@ -63,6 +66,7 @@ const ROOM_KINDS: PackedStringArray = ["emote", "social"]
 
 var reactions: Reactions
 var feed := TextFeed.new()
+var system_feed := TextFeed.new()
 var default_clock := SessionClock.new()
 var clock: Callable = default_clock.wall:
 	set(value):
@@ -75,6 +79,7 @@ var unread_by_channel: Dictionary = {}
 var last_watched_speaker: String = ""
 var last_tell_speaker: String = ""
 var receipts := LastTeller.new()
+var _pushed: int = 0
 
 class Heard:
 	var source: LastTeller.Source
@@ -109,14 +114,20 @@ func set_drawer_open(open: bool) -> void:
 func total_unread() -> int:
 	return feed.unread
 
+func system_unread() -> int:
+	return TypedRead.int_of(unread_by_channel, SYSTEM)
+
 func forget() -> void:
+	var told: int = system_unread()
 	unread_by_channel.clear()
+	if told > 0:
+		unread_by_channel[SYSTEM] = told
 	last_watched_speaker = ""
 	last_tell_speaker = ""
 	receipts.forget()
 	feed.clear()
 	cleared.emit()
-	unread_changed.emit(0, {})
+	unread_changed.emit(0, unread_by_channel.duplicate())
 
 func on_speech(element: Dictionary) -> void:
 	var tag_name: String = XmlStream.tag(element).to_lower()
@@ -209,6 +220,21 @@ func on_placed(words: String) -> void:
 	heard.bbcode = AnsiText.escape(words)
 	_push(heard)
 
+func on_system(words: String, colour: String = "", bold: bool = false) -> void:
+	var plain: String = AnsiText.plain(AnsiText.one_line(words)).strip_edges()
+	if plain.is_empty():
+		return
+	var line: String = AnsiText.escape(plain)
+	if bold:
+		line = "[b]%s[/b]" % line
+	if not colour.is_empty():
+		line = "[color=%s]%s[/color]" % [colour, line]
+	var heard := Heard.new(LastTeller.Source.LOG, SYSTEM, SYSTEM)
+	heard.words = plain
+	heard.plain = plain
+	heard.bbcode = line
+	_push(heard)
+
 static func kind_of(channel: String, tag_name: String) -> String:
 	var one: String = tag_name.trim_suffix("s")
 	match channel:
@@ -277,7 +303,10 @@ func show_command(args: String) -> String:
 	return ""
 
 func shown_settings() -> Dictionary:
-	return {SHOWN_PREF: Array(shown)}
+	var kept: Array = Array(shown)
+	if not is_shown(SYSTEM):
+		kept.append(SWITCHED_OFF + SYSTEM)
+	return {SHOWN_PREF: kept}
 
 func restore_shown(kept: Dictionary) -> void:
 	var raw: Variant = kept.get(SHOWN_PREF, null)
@@ -289,6 +318,8 @@ func restore_shown(kept: Dictionary) -> void:
 		var channel: String = channel_named(str(item))
 		if not channel.is_empty():
 			named.append(channel)
+	if not (raw as Array).has(SWITCHED_OFF + SYSTEM):
+		named.append(SYSTEM)
 	set_shown(named)
 
 func messages_shown(include_emotes: bool = true, speaker_filter: String = "") -> Array[Dictionary]:
@@ -299,7 +330,7 @@ func messages_for(channel: String, include_emotes: bool = true, speaker_filter: 
 
 func _messages(channel_ok: Callable, include_emotes: bool, speaker_filter: String) -> Array[Dictionary]:
 	var clean_filter: String = speaker_filter.strip_edges().to_lower()
-	return feed.filtered(func(item: Dictionary) -> bool:
+	var wanted := func(item: Dictionary) -> bool:
 		if not include_emotes and bool(item.get("emote", false)):
 			return false
 		if not bool(channel_ok.call(str(item.get("channel", "")))):
@@ -307,7 +338,21 @@ func _messages(channel_ok: Callable, include_emotes: bool, speaker_filter: Strin
 		if not clean_filter.is_empty() and str(item.get("speaker", "")).to_lower() != clean_filter \
 				and not (bool(item.get("self", false)) and str(item.get("to", "")).to_lower() == clean_filter):
 			return false
-		return true)
+		return true
+	return _in_order(feed.filtered(wanted), system_feed.filtered(wanted))
+
+static func _in_order(said: Array[Dictionary], told: Array[Dictionary]) -> Array[Dictionary]:
+	if told.is_empty():
+		return said
+	var out: Array[Dictionary] = []
+	var at: int = 0
+	for row: Dictionary in said:
+		while at < told.size() and TypedRead.int_of(told[at], "order") < TypedRead.int_of(row, "order"):
+			out.append(told[at])
+			at += 1
+		out.append(row)
+	out.append_array(told.slice(at))
+	return out
 
 func _record_entry(heard: Heard) -> void:
 	if not heard.self_spoken and not heard.speaker.is_empty():
@@ -323,8 +368,11 @@ func _push(heard: Heard) -> void:
 	var to: String = ""
 	if heard.self_spoken:
 		to = heard.destination if not heard.destination.is_empty() else addressee_of(heard.plain)
-	var count_unread: bool = not drawer_open and not heard.self_spoken
-	var entry: Dictionary = feed.push({
+	var system: bool = heard.channel == SYSTEM
+	var count_unread: bool = not drawer_open and not heard.self_spoken and (not system or is_shown(SYSTEM))
+	_pushed += 1
+	var entry: Dictionary = (system_feed if system else feed).push({
+		"order": _pushed,
 		"channel": heard.channel,
 		"tag": heard.tag,
 		"speaker": heard.speaker,
@@ -337,7 +385,7 @@ func _push(heard: Heard) -> void:
 		"words": LastTeller.comparable(heard.words),
 		"received": stamp,
 		"hhmm": format_hhmm(stamp),
-	}, count_unread)
+	}, count_unread and not system)
 	if count_unread:
 		unread_by_channel[heard.channel] = int(unread_by_channel.get(heard.channel, 0)) + 1
 		unread_changed.emit(feed.unread, unread_by_channel.duplicate())
@@ -455,8 +503,10 @@ static func format_hhmm(wall_seconds: float) -> String:
 	return "%02d:%02d" % [int(parts.get("hour", 0)), int(parts.get("minute", 0))]
 
 func reply_channel(speaker_filter: String) -> String:
-	if shown.size() == 1:
-		return shown[0]
+	var spoken: PackedStringArray = shown.duplicate()
+	spoken.erase(SYSTEM)
+	if spoken.size() == 1:
+		return spoken[0]
 	var clean: String = speaker_filter.strip_edges().to_lower()
 	if clean.is_empty():
 		return "all"

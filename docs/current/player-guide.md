@@ -61,10 +61,13 @@ timestamps, or the Log’s own and automatic commands on or off. Choose **More s
 and scrollback. Gags, levels and marks are at the bottom of that window. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
-**Communications** (O) lists what is said: tells, group, room, tales and the rest, one button each. **Pin** keeps it on
-screen while you play. Its gear opens the settings: whether the pinned window is transparent and has its border, title and
-ornaments, and when the lines show their time: always, while Ctrl is held, or never. With the title off, point at the
-window to get it back.
+**Communications** (O) lists what is said: tells, group, room, tales and the rest, one button each. **System** there
+holds the client's own messages (something failed, was saved or sent, your position is unknown), which also show for a
+moment above the bars. The dot on the button is yellow for something said, News included, and grey when only the
+client has something to tell. The answer to a `#` command you type stays in the Log. **Pin** keeps the window on
+screen while you play. Its gear opens the settings: whether the pinned window is transparent and has its border, title
+and ornaments, and when the lines show their time: always, while Ctrl is held, or never. With the title off, point at
+the window to get it back.
 
 ## Moving
 

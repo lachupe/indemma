@@ -306,7 +306,7 @@ func run() -> void:
 	var drawer: CommsDrawer = app.hud.comms_drawer as CommsDrawer
 	app.commands.run("#comms only group")
 	await settle(1)
-	check(app.readers.comms_feed.shown == PackedStringArray(["group"]) and app.readers.comms_feed.shown_settings() == {"comms_channels": ["group"]},
+	check(app.readers.comms_feed.shown == PackedStringArray(["group"]) and app.readers.comms_feed.shown_settings() == {"comms_channels": ["group", "-system"]},
 		"#comms only group, run as a binding runs it, leaves the Group chip alone on and is what the profile keeps")
 	var speaker_link: String = "[url=speaker:Kwar\u00edn][b]Kwar\u00edn[/b][/url]"
 	var kwarins_shown: String = kwarins.replace("]Kwar\u00edn[", "]%s[" % speaker_link)

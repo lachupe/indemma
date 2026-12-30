@@ -31,18 +31,25 @@ const REFRESH_SECONDS: float = 0.5
 
 class BadgeOverlay extends Control:
 	var count: int = 0
+	var quiet: int = 0
 
 	func _init() -> void:
 		name = "Badge"
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		set_anchors_preset(Control.PRESET_FULL_RECT)
 
+	func shows() -> bool:
+		return count > 0 or quiet > 0
+
+	func ink_token() -> StringName:
+		return &"partial" if count > 0 else &"text_dim"
+
 	func _draw() -> void:
-		if count <= 0:
+		if not shows():
 			return
 		var at := Vector2(size.x - 4.5, 4.5)
 		draw_circle(at, 4.5, HudStyle.ink(self, &"shadow"))
-		draw_circle(at, 3.5, HudStyle.ink(self, &"accent"))
+		draw_circle(at, 3.5, HudStyle.ink(self, ink_token()))
 
 var registry: MenuRegistry
 var key_of: Callable = Callable()
@@ -183,15 +190,17 @@ static func describe(words: String, entry: MenuRegistry.Entry, off: bool, key: S
 func set_badge(button_name: String, count: int) -> void:
 	badge_on(get_node_or_null(NodePath(button_name)) as Button, count)
 
-static func badge_on(button: Button, count: int) -> void:
+static func badge_on(button: Button, count: int, quiet: int = 0) -> void:
 	if button == null:
 		return
 	var badge := button.get_node_or_null("Badge") as BadgeOverlay
 	if badge == null:
 		return
 	var target: int = maxi(count, 0)
-	if badge.count != target:
+	var target_quiet: int = maxi(quiet, 0)
+	if badge.count != target or badge.quiet != target_quiet:
 		badge.count = target
+		badge.quiet = target_quiet
 		badge.queue_redraw()
 
 func repaint() -> void:
@@ -200,7 +209,7 @@ func repaint() -> void:
 			if (child as Button).icon != null:
 				tint(child as Button)
 			var badge := child.get_node_or_null("Badge") as BadgeOverlay
-			if badge != null and badge.count > 0:
+			if badge != null and badge.shows():
 				badge.queue_redraw()
 
 func _process(delta: float) -> void:

@@ -492,7 +492,8 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
   - `#window NAME` opens or closes a window, `#window NAME on` and `#window NAME off` do one of the two; `#window` alone
     lists every name and which are open. Tab completes the name. `#window line` and `#window grid` are not windows:
     they go to the command line and step the room grid.
-  - `#comms` opens or closes Communications; `#comms tell` (or another channel) shows or hides its lines. `#comms pin`
+  - `#comms` opens or closes Communications; `#comms tell` (or another channel) shows or hides its lines;
+    `#comms system` does so for the client's own messages. `#comms pin`
     keeps it on screen while you play; `#comms transparent`, `border`, `title` and `ornament` switch how it looks pinned,
     each with `on` or `off` or alone to change over. `#comms times always`, `ctrl` or `never` is when the lines show
     their time (`ctrl`: while Ctrl is held). `#comms settings` opens its settings bar.

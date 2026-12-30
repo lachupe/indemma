@@ -99,7 +99,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("whois", "#whois [NAME]: open People to look up a player, or look up NAME at once", func(args: String, _c: Dictionary) -> void:
 		whois_command(args), "Windows", "Whois")
 	add("comms", "#comms [CHANNEL|all|only CHANNEL|pin|transparent|border|title|ornament|times WHEN|settings]: bare, open or close Communications; CHANNEL (tell, group, room, tales, songs,"
-		+ " yells, prayers, watched) shows or hides its lines, all shows every channel, only CHANNEL that one alone;"
+		+ " yells, prayers, watched, system) shows or hides its lines, all shows every channel, only CHANNEL that one alone;"
 		+ " pin [on|off] keeps it on screen; transparent, border, title or ornament [on|off] is how it looks pinned;"
 		+ " times always|ctrl|never is when the lines show their time (ctrl: while Ctrl is held); settings opens its settings bar",
 		func(args: String, _c: Dictionary) -> void:

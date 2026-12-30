@@ -256,8 +256,8 @@ func _ready() -> void:
 
 	if comms_feed != null:
 		comms_feed.unread_changed.connect(func(total: int, _by_channel: Dictionary) -> void:
-			hud.toolbox.set_badge("Comms", total))
-		hud.toolbox.set_badge("Comms", comms_feed.total_unread())
+			hud.toolbox.set_badge("Comms", total, comms_feed.system_unread()))
+		hud.toolbox.set_badge("Comms", comms_feed.total_unread(), comms_feed.system_unread())
 
 	if intel_state != null:
 		intel_state.shown = func() -> bool: return skill_intel != null and skill_intel.visible
