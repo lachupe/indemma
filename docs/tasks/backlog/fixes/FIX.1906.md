@@ -67,3 +67,7 @@ Cause A of FIX.1791 (storage/topics/bugfixing-1224b/1791-findings.md), proven by
 ## Audit against git 2026-12-27
 
 Checked against git: 8d8984495c (fix/bugfixing-joint-1225k) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bugfixing, who can pick it up again for what is left. Its last stage note was: Joint branch 1225k with main (nr1614) merged in, needs a bake; smokes on the merge still to run (rented machine lacks the new props pack).
+
+## House kit check 2026-12-30
+
+Fix 5d3516c660 is on main. test_side_frames passes on tonight's world and the named walls start at floor level.
