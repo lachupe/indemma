@@ -25,7 +25,103 @@ func run() -> void:
 		var middle := gap_at(view, 0.0)
 		check(is_zero_approx((middle.x + middle.y) * 0.5) and is_equal_approx(middle.y - middle.x, profile.y), "%s: the lane's middle stays: %s" % [said, middle])
 		view.free()
+	bay_clearance()
+	bay_footing()
+	havens_fronts()
+	verge_clearance()
 	end_test()
+
+func verge_clearance() -> void:
+	for side: int in range(4):
+		var axis := side % 2
+		var units := Vector2.ONE
+		units[axis] = 0.5
+		var lane := Vector4(3.3, 3.5, 0.0, float(axis))
+		var radius := 2.0
+		var points := TreeStand.verge_points(lane, Vector2.ZERO, units, side, radius)
+		check(not points.is_empty(), "A half-width street has room for a tree on its open edge")
+		for at: Vector3 in points:
+			check(at.dot(RectIndex.side_normal(side)) > 0.0, "A verge tree stays on its specified side")
+			check(PropSlots.fits_floor(at, radius), "The trunk stays inside its room")
+			check(not StreetDressing.in_lane(lane, Vector2.ZERO, at, radius * units[axis], units), "Trunk clears the lane in physical metres")
+		check(TreeStand.verge_points(lane, Vector2.ZERO, units, side, 3.0).is_empty(), "A tree too broad for the verge keeps its regular slot")
+
+func havens_fronts() -> void:
+	var map := MapCatalogue.new()
+	var layout := map.layout
+	var rooms := PackedStringArray(["lane"])
+	var boards := {"path": HavensCarving.WOOD + "pale-wood-wall-half.glb"}
+	check(HavensCarving.profile(boards, layout, rooms).is_empty(), "Shared boards stay plain away from the Havens")
+	var window := {"path": HavensCarving.STONE + "bay-window.glb"}
+	check(HavensCarving.profile(window, layout, rooms).is_empty(), "Other towns keep the shared stone without the coastal carving")
+	layout.frames.frame_of["lane"] = &"space:the-grey-havens"
+	check(HavensCarving.profile(window, layout, rooms) == "bay-window", "The Havens take the carved window surround")
+	check(HavensCarving.profile(boards, layout, rooms) == "pale-wood-wall-half", "Havens boards take the matching half-width carving")
+	var kit := SideKitDraw.new()
+	var stone := StandardMaterial3D.new()
+	stone.set_meta("detail", Palette.DETAIL_ROCK)
+	var panel := BoxMesh.new()
+	panel.material = stone
+	var ordinary := kit.material_of(panel, "window", [], 0, window)
+	var honed := kit.material_of(panel, "window", [], 0, window, true)
+	check(ordinary != honed and ordinary == kit.material_of(panel, "window", [], 0, window), "Shared stone caches separate honed and ordinary finishes")
+	window["cut"] = 0.5
+	check(HavensCarving.profile(window, layout, rooms).is_empty(), "An altered opening cannot inherit full-width relief")
+	var pick := HavensCarving.variant("house", "lane", false)
+	check(pick == HavensCarving.variant("house", "quay", false), "A house keeps its ornament round the corner")
+	check(pick != HavensCarving.variant("house", "lane", true), "Mirrored bays vary the carving")
+	for choice: int in range(HavensCarving.PATINA.size()):
+		var gate := kit.carving_of("gate", choice, 1.0)
+		var lantern := kit.carving_of("bay-lantern", choice, 1.0)
+		check(clear_opening(gate, 1.20, 0.0, 4.0), "Gate carvings stay on the jambs")
+		check(clear_opening(lantern, 1.675, 0.95, 3.78), "Lantern carvings leave the light open")
+		for flat: float in [1.0, 0.25]:
+			var leaves := kit.carving_of("bay-window", choice, flat)
+			check(leaves == kit.carving_of("bay-window", choice, flat), "Repeated bays share one relief mesh")
+			check(clear_opening(leaves, 0.90, 1.10, 2.45), "Raised leaves stay off the glass")
+			var face := -0.55 * flat
+			var box := leaves.get_aabb()
+			check(box.position.z < face and box.end.z > face and box.position.z >= face - 0.06, "Relief meets the stone on standing and lining faces")
+
+func clear_opening(mesh: Mesh, half: float, sill: float, brow: float) -> bool:
+	var points: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
+	for point: Vector3 in points:
+		if absf(point.x) < half and point.y > sill and point.y < brow:
+			return false
+	return not points.is_empty()
+
+func bay_footing() -> void:
+	var view := LaneRoom.new(town(0.0))
+	view.set_meta(DrawnGround.WALKED_FLOOR, func(point: Vector3) -> float: return point.z * 0.1)
+	var levels := RoomTown.bay_levels(view, Rect2(1.0, -5.0, 1.4, 4.0))
+	check(levels.x < -0.5, "The footing reaches below the low end of a slope")
+	check(levels.y > -0.1 + StreetDressing.CURB_HEIGHT, "The whole bay sits above the raised kerb")
+	view.free()
+
+func bay_clearance() -> void:
+	for axis: int in [0, 1]:
+		var lane := Vector4(2.5, 1.6, 2.5, float(axis))
+		var units := Vector2.ONE
+		units[axis] = 5.0 / Grid.SIZE
+		var along := 1 - axis
+		for end: float in [-1.0, 1.0]:
+			var first := RoomTown.bay_plot(lane, units, axis, end)
+			var second := RoomTown.bay_plot(lane, units, axis + 2, end)
+			var gap := (second.position[axis] - first.end[axis]) * units[axis]
+			check(gap >= lane.y and gap < 2.25, "Opposed bays keep a narrow, passable lane")
+			check(is_equal_approx(first.end[axis], -second.position[axis]), "The two windows face across the lane centre")
+			for plot: Rect2 in [first, second]:
+				var inner := absf(plot.get_center()[along]) - plot.size[along] * 0.5
+				check(inner >= 0.9 and inner + plot.size[along] <= StreetDressing.HALF - StreetDressing.RUN_MIN, "Bays leave the lamp and both junctions clear")
+				var profile := {"bay_kit": "havens_house"}
+				for distance: float in [inner, inner + plot.size[along]]:
+					var edge := StreetDressing.flank_edge(profile, lane, Vector2.ZERO, axis, end * distance, units)
+					check(is_equal_approx(2.0 * edge, lane.y), "The kerb stays parallel to the whole bay")
+					check(is_equal_approx(gap * 0.5 - edge, StreetDressing.CURB_WIDTH + 0.01), "The footing meets the kerb")
+				var mouth := StreetDressing.flank_edge(profile, lane, Vector2.ZERO, axis, end * StreetDressing.HALF, units)
+				check(is_equal_approx(mouth * 2.0, 2.5), "The flare meets the adjoining lane")
+		units[axis] = 3.0 / Grid.SIZE
+		check(not RoomTown.bay_plot(lane, units, axis, 1.0).has_area(), "An undersized shoulder cannot take a bay")
 
 func meets(map: MapCatalogue, view: MapRoomView, side: int, at: float, width: float, said: String) -> void:
 	var gap := gap_at(view, Grid.SIZE * (-0.5 if side == 1 else 0.5))

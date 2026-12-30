@@ -35,10 +35,8 @@ func run() -> void:
 	hud.add_child(clock)
 	hud.bind_clock(clock)
 	var examine: Label = lone_mark("Examine", 90.0)
-	var capture: Label = lone_mark("Capture", 70.0)
 	var fps: Label = lone_mark("FPS", 100.0)
 	hud.attach_capture_mark(examine, TopStrip.Mark.EXAMINE)
-	hud.attach_capture_mark(capture, TopStrip.Mark.CAPTURE)
 	hud.attach_capture_mark(fps, TopStrip.Mark.FPS)
 	var stats: FrameStats = FrameStats.attach(hud)
 	stats.visible = false
@@ -56,12 +54,12 @@ func run() -> void:
 		var gear: Rect2 = hud.menu.menu_button.get_global_rect()
 		var rects: Array[Rect2] = []
 		var strip_row: TopStrip = hud.top_strip
-		for part: Control in [hud.transcript_chip, hud.sound_strip, strip_row.sound_rule, capture, examine, strip_row.marks_rule, fps, strip_row.fps_rule,
+		for part: Control in [hud.transcript_chip, hud.sound_strip, strip_row.sound_rule, examine, strip_row.marks_rule, fps, strip_row.fps_rule,
 				hud.ping_field, hud.link, strip_row.link_rule, hud.menu.report_button, hud.menu.menu_button]:
 			check(part.is_visible_in_tree(), "%s: %s is shown" % [said, part.name])
 			rects.append(part.get_global_rect())
 		check(order_holds(rects),
-			"%s: transcript chip outside the strip; then music, a line, capture and examine, a line, FPS, a line, ping and link mark, a line, report flag and gear: %s" % [said, rects])
+			"%s: transcript chip outside the strip; then music, a line, examine, a line, FPS, a line, ping and link mark, a line, report flag and gear: %s" % [said, rects])
 		check(hud.transcript_chip.get_global_rect().end.x <= strip.position.x, "%s: the transcript chip stands outside the strip" % said)
 		check(absf(strip.end.x - (screen.x - Hud.EDGE_PAD)) < 0.5 and absf(gear.end.x - strip.end.x) < 0.5 and absf(strip.position.y - TopStrip.TOP) < 0.5,
 			"%s: the strip on the window's right and top edge, the gear in its corner: %s, %s" % [said, strip, gear])
@@ -170,7 +168,6 @@ func real_strip() -> void:
 	root.add_child(hud)
 	hud.attach(ConsolePanel.new(), [] as Array[Control])
 	hud.bind_sound(SoundSettings.new(sound_path, false))
-	hud.attach_capture_mark(MarkButton.new(&"record"), TopStrip.Mark.CAPTURE)
 	hud.attach_capture_mark(MarkButton.new(&"eye"), TopStrip.Mark.EXAMINE)
 	var stats: FrameStats = FrameStats.attach(hud)
 	stats.visible = true
@@ -215,19 +212,24 @@ func real_strip() -> void:
 		"offline: dashes in the same width: %s" % ping.rows)
 
 	stats.show_frames(steady, {})
-	check(stats.tooltip_text.contains("99th percentile 50.0 ms") and stats.tooltip_text.contains("median 10.0 ms"),
+	check(stats.tooltip_text.contains("99% 50.0") and stats.tooltip_text.contains("median 10.0") and stats.tooltip_text.split("\n").size() == 2,
 		"hovering explains the frame times: %s" % stats.tooltip_text)
 	press_at(stats.get_global_rect().get_center())
 	await settle(2)
 	check(stats.card.visible and stats.card_words.text == stats.tooltip_text, "a click opens the same words as a panel")
 	stats.show_frames(quick, {})
-	check(stats.card.visible and stats.card_words.text.contains("slowest 0.0 ms"), "the open panel keeps updating: %s" % stats.card_words.text)
+	check(stats.card.visible and stats.card_words.text.contains("max 0.0"), "the open panel keeps updating: %s" % stats.card_words.text)
 	press_at(stats.get_global_rect().get_center())
 	await settle(2)
 	check(not stats.card.visible, "a second click closes it")
+	for card: PinnedCard in [stats.card_layer, hud.map_clock.card]:
+		card.toggle()
+		await settle(2)
+		check(card.panel.visible and DialogStack.close_top(root.get_tree()) and not card.panel.visible,
+			"Close dialog closes the card beside %s" % card.anchor.name)
 	press_at(ping.get_global_rect().get_center())
 	await settle(2)
-	check(ping.card.visible and ping.card_words.text.contains("Packet loss"), "a click on the ping field explains ping and loss")
+	check(ping.card.visible and ping.card_words.text == ping.tooltip_text, "a click on the ping field opens the same figures")
 	press_at(Vector2(screen) * 0.5)
 	await settle(2)
 	check(not ping.card.visible, "a click elsewhere closes it")

@@ -75,9 +75,80 @@ func run() -> void:
 	check_glazing_rooms(map, overlay)
 	check_glazing_plans(map, overlay)
 	check_mixed_side(map)
+	check_sized_rooms(map, overlay)
 	print("room_windows_smoke: %d of %d inhabited rooms with a side onto the open keep windows, %d windows; %d under a building model" % [windowed, rooms.size(), windows, modelled])
 	print("room_windows_smoke: building models with their own windows: %s" % ", ".join(dressed))
 	end_test(1 if failed else 0)
+
+func check_sized_rooms(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var owners := BuildingIndex.resolved(map, "owners")
+	var windowed: PackedStringArray = []
+	var bare: PackedStringArray = []
+	var owned: PackedStringArray = []
+	var unit: float = Grid.SIZE * 0.5
+	for id: String in map.room_table.ids():
+		if MapLayout.unit_room(map.layout, id) or not RoomWindows.inhabited(map, id):
+			continue
+		var sides: Array = range(4).filter(func(side: int) -> bool:
+			return RoomWindows.open_outside(map, id, side) and not PropWallArt.kit_glazed(map, id, side))
+		if sides.is_empty():
+			continue
+		if owners.has(id) or HouseKitCrown.owns_room(id):
+			owned.append(id)
+			continue
+		var view := MapRoomView.new()
+		root.add_child(view)
+		view.build_map_room(map, overlay, id)
+		var slots: Array[Dictionary] = RoomWindows.slots(view, map)
+		var stretch: Vector2 = map.layout.dims_of(id) * map.layout.ground.relief_scale(id)
+		var floor: float = SpaceRead.floor_in_frame(map.layout, id, map.layout.frame_of(id))
+		var why: PackedStringArray = []
+		for side: int in sides:
+			var where := "%s %s" % [id, Grid.SIDES[side]]
+			var run: float = stretch.y if side % 2 == 0 else stretch.x
+			var deep: float = stretch.x if side % 2 == 0 else stretch.y
+			var reach: float = RoomWindows.reach_along() / run
+			var facts: Dictionary = RoomBuild.side(view, side)
+			var on_side: Array = slots.filter(func(slot: Dictionary) -> bool: return TypedRead.int_of(slot, "side") == side)
+			var takes: bool = false
+			for along: float in RoomWindows.OFFSETS_TWO:
+				var middle_y: float = DrawnGround.in_room(view, view.normals[side] * (unit - 0.8)) + RoomWindows.WINDOW_BASE_Y
+				takes = takes or (reach < absf(along) and TypedRead.flag(facts, "drawn") \
+					and TypedRead.num(facts, "foot", INF) <= middle_y - 1.0 and TypedRead.num(facts, "top", 0.0) >= middle_y + 1.0 \
+					and RoomBuild.wall_run(facts, along - reach, along + reach) and not faces_a_room(map, id, side, along - reach, along + reach))
+			why.append("%s %.2fx%.2f drawn=%s walled=%s model=%s top=%.2f windows=%d" % [Grid.SIDES[side], stretch.x, stretch.y,
+				TypedRead.flag(facts, "drawn"), TypedRead.flag(facts, "walled"), TypedRead.flag(facts, "outside_model"), TypedRead.num(facts, "top", 0.0), on_side.size()])
+			check(not takes or not on_side.is_empty(), "%s: a room %.2f by %.2f cells has a wall that takes a window and none stands there" % [where, stretch.x, stretch.y])
+			for slot: Dictionary in on_side:
+				var shape: Basis = slot.get("shape", Basis.IDENTITY)
+				var shown: Basis = RectIndex.size_basis(map.layout, id) * shape * Basis(Vector3.UP, TypedRead.num(slot, "yaw"))
+				check(shown.get_scale().is_equal_approx(Vector3.ONE), "%s: the window keeps its own size in a stretched room, got %s" % [where, shown.get_scale()])
+				var box: Dictionary = window_box(slot, run, deep)
+				check(not faces_a_room(map, id, side, box["from"], box["to"]), "%s: no window stands in a neighbour's wall" % where)
+				var tangent: Vector3 = slot["tangent"]
+				check(RoomBuild.wall_run(facts, box["from"], box["to"]), "%s: the window at %.2f lies on the wall's own stretches" % [where, (slot["at"] as Vector3).dot(tangent)])
+				check(float(box["bottom"]) >= TypedRead.num(facts, "foot") - 0.01 and float(box["top"]) <= TypedRead.num(facts, "top") + 0.01,
+					"%s: the window stands inside its wall's height" % where)
+		(windowed if not slots.is_empty() else bare).append(id)
+		print("room_windows_smoke: sized %s floor=%.2f %s" % [id, floor, "; ".join(why)])
+		view.free()
+	print("room_windows_smoke: sized rooms with a side onto the open: %d under a house model or kit (%s); %d with windows (%s); %d without (%s)"
+		% [owned.size(), ", ".join(owned), windowed.size(), ", ".join(windowed), bare.size(), ", ".join(bare)])
+	check(not windowed.is_empty(), "an inhabited room of another size than one cell gets windows")
+
+func faces_a_room(map: MapCatalogue, id: String, side: int, from: float, to: float) -> bool:
+	var span: Vector2 = RectIndex.side_span(map.layout.rect_of(id), side)
+	var toward: float = 1.0 if side < 2 else -1.0
+	var ends: Array[float] = [from, to]
+	var at: Array = ends.map(func(local: float) -> float: return (span.x + span.y) * 0.5 + toward * local / Grid.SIZE * (span.y - span.x))
+	var low: float = minf(at[0], at[1])
+	var high: float = maxf(at[0], at[1])
+	return map.layout.beside(id, side).any(func(other: Variant) -> bool:
+		var other_id := str(other)
+		if other_id == id or not map.room_table.has(other_id) or BakedRooms.look_sky(map, other_id) == BakedRooms.OPEN:
+			return false
+		var shared: Vector2 = RectIndex.overlap_along(map.layout.rect_of(id), map.layout.rect_of(other_id), side)
+		return minf(high, shared.y) - maxf(low, shared.x) > 0.001)
 
 func check_lit(map: MapCatalogue, overlay: MapOverlay, id: String, slots: Array[Dictionary]) -> void:
 	if slots.is_empty():
@@ -311,16 +382,17 @@ func candidates(map: MapCatalogue) -> Array[String]:
 				break
 	return found
 
-func window_box(slot: Dictionary) -> Dictionary:
+func window_box(slot: Dictionary, run: float = 1.0, deep: float = 1.0) -> Dictionary:
 	var at: Vector3 = slot["at"]
 	var normal: Vector3 = slot["normal"]
 	var tangent: Vector3 = slot["tangent"]
 	var along: float = at.dot(tangent)
 	var out: float = at.dot(normal)
 	var half_w: float = RoomWindows.WINDOW_WIDTH * 0.5 + RoomWindows.WINDOW_WIDTH * 0.4 + RoomWindows.SHUTTER_GAP
+	half_w /= run
 	var half_h: float = RoomWindows.WINDOW_HEIGHT * 0.5 + 0.15
 	return {"from": along - half_w, "to": along + half_w, "bottom": at.y - half_h, "top": at.y + half_h,
-		"inner": out - RoomWindows.FRAME_DEPTH * 0.5, "outer": out + RoomWindows.FRAME_DEPTH * 0.5}
+		"inner": out - RoomWindows.FRAME_DEPTH * 0.5 / deep, "outer": out + RoomWindows.FRAME_DEPTH * 0.5 / deep}
 
 func check_inside(id: String, side: int, box: Dictionary, spans: Array, foot: float, top: float) -> void:
 	var where: String = "%s %s" % [id, Grid.SIDES[side]]

@@ -110,7 +110,7 @@ func view_modes_under_the_deck(window: MapWindow) -> void:
 func see_through_pieces(id: String) -> Array[String]:
 	var found: Array[String] = []
 	for node: Node in (app.window.views[id] as Node).find_children("*", "MeshInstance3D", true, false):
-		if node.has_meta("solid_materials"):
+		if node.has_meta(PieceSurfaces.DECK):
 			found.append(str(node.name))
 	return found
 

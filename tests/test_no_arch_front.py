@@ -77,6 +77,18 @@ class NoArchFront(unittest.TestCase):
         portals.no_lone_arch(edge["portal"], "", {"file": "wallkits/numenorean/gate"})
         self.assertEqual((edge["portal"]["piece"], edge["portal"]["look"]), ("gate", "model"))
 
+    def test_the_gate_of_a_kit_that_replaced_an_old_course_keeps_its_front(self):
+        for kit in ("dwarven_hall", "dwarven_hewn", "fornost_blind", "old_stone_blind"):
+            edge = way()
+            portals.no_lone_arch(edge["portal"], "", {"file": "house_parts/any/gate", "kit": kit})
+            self.assertEqual((edge["portal"]["piece"], edge["portal"]["look"]), ("gate", "model"), kit)
+
+    def test_a_house_kit_or_bare_rock_gate_is_no_wall_course(self):
+        for kit in ("bree_house", "dwarven_cavern", "orc_rock"):
+            edge = way()
+            portals.no_lone_arch(edge["portal"], "", {"file": "house_parts/any/gate", "kit": kit})
+            self.assertEqual(edge["portal"]["piece"], "side", kit)
+
     def test_a_house_front_or_a_cave_mouth_is_no_wall_course(self):
         for file in ("house_parts/elven/gate-wide", "cavekit/gate"):
             edge = way(entrance_model="ruin", entrance_piece="single_arch_stone_mossy")

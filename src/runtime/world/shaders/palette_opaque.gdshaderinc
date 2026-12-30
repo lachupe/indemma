@@ -117,9 +117,9 @@ void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
 #ifdef PALETTE_CUT
-	if (sight_cleared(world, VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5) || world.y > cut_y) {
+	if (sight_cleared(world, VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5) || prop_thinned(world, FRAGCOORD.xy) || world.y > cut_y) {
 #else
-	if (sight_cleared(world, VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5)) {
+	if (sight_cleared(world, VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5) || prop_thinned(world, FRAGCOORD.xy)) {
 #endif
 		discard;
 	}

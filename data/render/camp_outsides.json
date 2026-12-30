@@ -1,0 +1,16 @@
+{
+	"space:hidden-orkish-outpost": {
+		"icon": "house",
+		"pieces": [
+			{"piece": "orc_palisade_run", "at": [-1.74, -3.25], "turn": 0, "size": [3.47, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [1.73, -3.25], "turn": 0, "size": [3.47, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-1.74, 3.25], "turn": 0, "size": [3.47, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [1.73, 3.25], "turn": 0, "size": [3.47, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-3.25, -1.51], "turn": 90, "size": [3.03, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [-3.25, 1.52], "turn": 90, "size": [3.03, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [3.25, -1.51], "turn": 90, "size": [3.03, 2.4, 0.44]},
+			{"piece": "orc_palisade_run", "at": [3.25, 1.52], "turn": 90, "size": [3.03, 2.4, 0.44]},
+			{"piece": "houses_orc_log_house", "at": [0.0, 0.6], "turn": 0, "size": [5.65, 2.6, 3.53]}
+		]
+	}
+}

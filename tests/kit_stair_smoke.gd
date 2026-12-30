@@ -15,8 +15,11 @@ func run() -> void:
 	worded_checks()
 	ledge_checks()
 	tracery_checks()
+	spiral_checks()
 	engraving_checks()
 	return_checks()
+	landing_checks()
+	broken_checks()
 	for size: Vector2 in [Vector2(1.8, 3.4), Vector2(1.8, 4.15), Vector2(1.8, 5.0)]:
 		for reach: float in [2.3, 4.5, 4.6, 6.9, 9.2]:
 			for up: bool in [true, false]:
@@ -93,6 +96,40 @@ func tracery_checks() -> void:
 	var distant := KitStair.laid("elven", true, 4.6, size, false)
 	check(distant != null and distant.get_aabb().end.y < 4.61, "distant steps keep the simple silhouette")
 
+func spiral_checks() -> void:
+	var size := WayShape.size("winding")
+	var half_step := 0.5 / WayShape.winding_steps()
+	for kit: String in [DWARVEN, "elven_ruined", "elven_house", "rivendell_wall", "rivendell_house"]:
+		for material: String in ["wood", "stone", "iron"]:
+			var carved := kit == "rivendell_house" and material != "iron"
+			check(KitStair.carved_rail(kit, "winding", material, size, true, "", 4.6, false) == carved, "Only the house spirals get leaf rails in " + kit)
+	check(not KitStair.carved_rail("rivendell_house", "winding", "wood", Vector2(3.2, 2.8), true, "", 4.6, false), "Short wells keep their existing stair")
+	check(not KitStair.carved_rail("rivendell_house", "winding", "wood", size, true, "", 4.6, true), "A covered spiral keeps its existing stair")
+	var reach := 4.6
+	for up: bool in [true, false]:
+		var stair := Vector2(1.8, 4.15)
+		for low: float in [0.0, 0.1, 1.8, 1.9]:
+			check(KitStair.balustrade(up, low, stair, true) == null, "A low lid leaves no room for a rail")
+		var covered := KitStair.balustrade(up, reach, stair, true)
+		check(KitStair.carved_rail("rivendell_house", "stairs", "wood", stair, up, "", reach, true) == up, "Only the lower flight receives rails under a lid")
+		if up:
+			check(covered != null and covered.get_aabb().end.y < reach - 0.4, "Covered rails stop below the closed temple hatch")
+		else:
+			check(covered == null, "A lined shaft keeps the timber kerb without rails behind the lining")
+		var rail := KitStair.spiral_balustrade(up, reach)
+		var points: PackedVector3Array = GpuReadback.arrays(rail, 0)[Mesh.ARRAY_VERTEX]
+		var clear := true
+		var sectors := 0
+		var turn := 1.0 if up else -1.0
+		for point: Vector3 in points:
+			var radius := Vector2(point.x, point.z).length()
+			var arc := fposmod(atan2(point.x * turn, -point.z), TAU) / TAU
+			var above := point.y - (arc + half_step) * turn * reach
+			clear = clear and radius >= 1.24 and radius <= 1.56 and (point.z >= 0.0 or absf(point.x) >= 0.58)
+			if above > 0.9 and above < 1.3:
+				sectors |= 1 << floori(arc * 8.0)
+		check(clear and sectors == 255, "The rail follows the spiral, clearing the walking circle, both approaches and the well")
+
 func rail_checks(what: String, mesh: ArrayMesh, size: Vector2, reach: float, up: bool, highest: float) -> void:
 	var run := KitStair.run_of(size, up)
 	var points: PackedVector3Array = GpuReadback.arrays(mesh, 0)[Mesh.ARRAY_VERTEX]
@@ -117,6 +154,87 @@ func rail_checks(what: String, mesh: ArrayMesh, size: Vector2, reach: float, up:
 	check(left == 7 and right == 7, "%s: both rails span foot, middle and head" % what)
 	check(over == 0 and absf(top - highest) < 0.01, "%s: walking strip is 1.16 m clear and reaches the highest tread" % what)
 	check(mesh.get_aabb().end.y <= highest + 1.45, "%s: finials stay at rail height" % what)
+
+func landing_checks() -> void:
+	for size: Array in [[3.2, 3.2], [2.4, 3.0]]:
+		var anchor := {"way": "winding", "size": size}
+		var hole := WayShape.hole(anchor).grow(WayShape.opening_margin())
+		var outer := hole.grow(1.2)
+		outer.size.y += 0.5
+		var area := 0.0
+		for block: AABB in WayBuilder.landing_course(outer, hole, 4.5, 0.25):
+			var slab := Rect2(block.position.x, block.position.z, block.size.x, block.size.z)
+			check(not slab.intersects(hole.grow(-0.001)), "No masonry fills the stair aperture")
+			check(is_equal_approx(block.end.y, 4.5), "All sides meet the upper tread level")
+			area += slab.get_area()
+		check(is_equal_approx(area, outer.get_area() - hole.get_area()), "The deck spans the rim all the way to the wall")
+		check(WayBuilder.landing_course(hole, outer, 4.5, 0.25).is_empty(), "An oversized aperture cannot be bridged")
+
+func broken_checks() -> void:
+	var size := Vector2(1.8, 4.15)
+	for up: bool in [true, false]:
+		var what := "broken %s" % ("up" if up else "down")
+		var sound := KitStair.laid(DWARVEN, up, 4.6, size)
+		var broken := KitStair.laid(DWARVEN, up, 4.6, size, true, false, true)
+		check(sound != null and broken != null, "%s: both flights are laid" % what)
+		if sound == null or broken == null:
+			continue
+		check(GpuReadback.faces(broken).size() > GpuReadback.faces(sound).size(), "%s: some treads are the broken part" % what)
+		var before := sound.get_aabb()
+		var after := broken.get_aabb()
+		check(absf(after.end.y - before.end.y) < 0.01 and absf(after.position.y - before.position.y) < 0.01, "%s: the stair stands between the same levels" % what)
+		check(after.position.x >= -size.x / 2.0 - 0.001 and after.end.x <= size.x / 2.0 + 0.001, "%s: no wider than the way" % what)
+		check((after.position.z < before.position.z - 0.2) == up, "%s: loose stones lie at the foot, drawn from the lower room" % what)
+		var count := KitStair.steps(4.6, KitStair.run_of(size, up))
+		var treads := range(count if up else count - 1).filter(func(i: int) -> bool: return KitStair.broken_tread(i, count, up)).size()
+		check(treads > 1 and treads < count / 2.0, "%s: some treads break, not most: %d of %d" % [what, treads, count])
+	for kit: String in ELVEN_KITS:
+		check(KitStair.broken_part(kit) == null, "the kit '%s' has no broken step and keeps its sound stair" % kit)
+	parapet_checks(size, 4.6)
+	kerb_checks()
+
+func parapet_checks(size: Vector2, reach: float) -> void:
+	var sound := GpuReadback.faces(KitStair.laid(DWARVEN, true, reach, size, false))
+	var broken := GpuReadback.faces(KitStair.laid(DWARVEN, true, reach, size, false, false, true))
+	var span := KitStair.cheek_span(KitStair.parts_of(DWARVEN)[1], reach, size)
+	var start := KitStair.start_of(size, true)
+	var grade := reach / KitStair.run_of(size, true)
+	var held := KitStair.broken_cheeks(KitStair.parts_of(DWARVEN)[1], reach, size)
+	var points: PackedVector3Array = held["points"]
+	var normals: PackedVector3Array = held["normals"]
+	var order: PackedInt32Array = held["order"]
+	var inward := 0
+	for t: int in range(0, order.size(), 3):
+		var turn := (points[order[t + 1]] - points[order[t]]).cross(points[order[t + 2]] - points[order[t]])
+		inward += int(turn.dot(normals[order[t]]) > 0.0000001)
+	check(not order.is_empty() and inward == 0, "the cut parapet and its broken ends face outward: %d triangles turned in" % inward)
+	for side: float in [-1.0, 1.0]:
+		var whole := 0
+		var open := 0
+		for k: int in 40:
+			var z := lerpf(span.x + 0.05, span.y - 0.05, k / 39.0)
+			var at := Vector3(side * (size.x / 2.0 + 0.05), z * grade + KitStair.number("cheek", "over") - 0.02, start + z)
+			var to := at - Vector3.RIGHT * side * 0.12
+			whole += int(crosses(sound, at, to))
+			open += int(not crosses(broken, at, to))
+		check(whole == 40, "a sound parapet on side %d has no gap: %d of 40" % [side, whole])
+		check(open >= 6 and open <= 24, "a broken parapet on side %d has gaps and still stands in part: %d of 40 open" % [side, open])
+
+func kerb_checks() -> void:
+	var cut := Rect2(-0.9, -2.0, 1.8, 4.0)
+	var made: Array[PackedVector3Array] = []
+	for broken: bool in [false, true]:
+		var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+		WayMouth.kerb(m, "stairs", "stone", cut, broken)
+		made.append(GpuReadback.faces(m.plain_mesh()))
+	for x: float in [cut.position.x, cut.end.x]:
+		var sound := 0
+		var open := 0
+		for k: int in 20:
+			var at := Vector3(x - signf(x) * 0.07, 0.3, cut.position.y + cut.size.y * (k + 0.5) / 20.0)
+			sound += int(crosses(made[0], at, at + Vector3.DOWN * 0.22))
+			open += int(not crosses(made[1], at, at + Vector3.DOWN * 0.22))
+		check(sound == 20 and open >= 3 and open < 12, "the kerb round a broken flight down is broken too: %d whole, %d open" % [sound, open])
 
 func ledge_checks() -> void:
 	var size := Vector2(1.8, 3.4)

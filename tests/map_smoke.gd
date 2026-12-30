@@ -203,6 +203,7 @@ func run() -> void:
 ## sizes for the player's hand, and a fight after a run left the camera closed in on the character.
 func fight_zoom_checks() -> void:
 	app.navigator.confirm_room("1", true)
+	app.camera_controller.set_high_moving_camera(TravelZoom.HIGH_ROUTE)
 	app.camera_controller.focus_room()
 	await process_frame
 	for id: String in ["5", "1", "5", "1"]:
@@ -310,6 +311,7 @@ func fight_zoom_checks() -> void:
 
 func moving_wheel_checks() -> void:
 	app.navigator.confirm_room("1", true)
+	app.camera_controller.set_high_moving_camera(TravelZoom.HIGH_ROUTE)
 	app.camera_controller.focus_room()
 	await process_frame
 	var resting: float = app.zoom_base
@@ -320,7 +322,7 @@ func moving_wheel_checks() -> void:
 	app.rig.wheel(false)
 	await process_frame
 	await process_frame
-	var turned_to: float = app.rig.camera.size
+	var turned_to: float = app.rig.zoom_target()
 	for id: String in ["5", "1"]:
 		app.navigator.confirm_room(id)
 	await create_timer(0.4).timeout
@@ -349,7 +351,10 @@ func moving_wheel_checks() -> void:
 	app.travel_zoom.choose(18.0, INF)
 	for id: String in ["5", "1", "5", "1"]:
 		app.navigator.confirm_room(id)
-	await create_timer(0.8).timeout
+	await create_timer(0.6).timeout
+	for id: String in ["5", "1"]:
+		app.navigator.confirm_room(id)
+	await create_timer(0.6).timeout
 	check(absf(app.rig.camera.size - 18.0) < 1.5, "With the resting zoom further out, a run goes in to its own size: %f" % app.rig.camera.size)
 	app.rig.wheel(false)
 	await process_frame
@@ -361,8 +366,11 @@ func moving_wheel_checks() -> void:
 	await process_frame
 	check(is_finite(app.travel_zoom.chosen), "A relocation keeps the size on the move")
 	app.camera_controller.reset_view()
+	check(is_finite(app.travel_zoom.chosen) and is_equal_approx(app.zoom_base, 40.0),
+		"Reset view returns to resting height while keeping both heights: %f, %f" % [app.travel_zoom.chosen, app.zoom_base])
+	app.camera_controller.reset_high_heights()
 	check(is_inf(app.travel_zoom.chosen) and is_equal_approx(app.travel_zoom.past_limit, 1.0) and is_equal_approx(app.zoom_base, resting),
-		"Reset view puts both sizes back: %f, %f" % [app.travel_zoom.chosen, app.zoom_base])
+		"Reset heights puts both sizes back: %f, %f" % [app.travel_zoom.chosen, app.zoom_base])
 	app.navigator.confirm_room("1", true)
 	app.camera_controller.focus_room()
 	await process_frame

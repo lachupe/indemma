@@ -15,8 +15,8 @@
 	],
 	"rooms": {
 		"mume:6390640": {
-			"props": ["standing_stone"],
-			"note": "The Carrock (Anduin) -- Beorn's rock, carved steps and a cave at its base; standing_stone is a placeholder accent, the rock itself wants hand-built terrain.",
+			"props": [],
+			"note": "The Carrock (Anduin) -- Beorn's rock, carved steps and a cave at its base; the rock itself is the floor socket gem.carrock of gems_hand.json, so no small prop stands here.",
 			"curated": true
 		},
 		"mume:4573169": {

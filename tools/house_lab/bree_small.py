@@ -59,6 +59,7 @@ STONY_TONE = np.array([0.48, 0.47, 0.44], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
+LOD2_HIDDEN_SLACK = 0.05
 GROUND_GRID_STEPS = (32, 20, 4)
 LEVEL_SOLE = 0.02
 
@@ -814,6 +815,8 @@ def crown_summary(data: dict, anchor: str, crown: dict) -> dict:
         "wall": wall_col,
         "roof": roof_col,
     }
+    if spire := crown.get("spire"):
+        summary["spire"] = {name: by + height * scale * STEEP - 0.02 for name, height in spire.items()}
     if dome := crown.get("dome"):
         dx0, dz0, dx1, dz1 = dome["bounds"]
         summary["dome"] = {"bounds": [bx + dx0 * scale, bz + dz0 * scale, bx + dx1 * scale, bz + dz1 * scale],
@@ -835,10 +838,33 @@ def add_dome_house(builder: MeshBuilder, summary: dict, steps: int) -> None:
 
 
 
+def add_spire(builder: MeshBuilder, summary: dict, far: bool) -> None:
+    x0, x1, z0, z1 = (summary[k] for k in ("x0", "x1", "z0", "z1"))
+    shape = summary["spire"]
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    builder.add_box(x0, summary["y0"], z0, x1, shape["spring"], z1, summary["wall"], summary["roof"])
+
+    def rim(at: str, span: float) -> list:
+        return [np.array([cx + dx * (x1 - x0) * span, shape[at], cz + dz * (z1 - z0) * span])
+                for dx, dz in [(-1, -1), (-1, 1), (1, 1), (1, -1)]]
+
+    edge = rim("spring", 0.5)
+    if not far:
+        for at, span, tone in [("shoulder", 0.19, "roof"), ("lantern", 0.19, "wall")]:
+            upper = rim(at, span)
+            for i in range(4):
+                builder.add_fan([edge[i - 1], edge[i], upper[i], upper[i - 1]], summary[tone])
+            edge = upper
+    for i in range(4):
+        builder.add_fan([edge[i - 1], edge[i], np.array([cx, shape["tip"], cz])], summary["roof"])
+
+
 def add_houses_lod1(builder: MeshBuilder, data: dict) -> None:
     for anchor, crown in data["crowns"].items():
         s = crown_summary(data, anchor, crown)
-        if "dome" in s:
+        if "spire" in s:
+            add_spire(builder, s, False)
+        elif "dome" in s:
             add_dome_house(builder, s, 4)
         else:
             builder.add_gable_house(s["x0"], s["y0"], s["z0"], s["x1"], s["yeave"], s["yridge"], s["z1"], s["wall"], s["roof"])
@@ -848,6 +874,9 @@ def add_houses_lod2(builder: MeshBuilder, data: dict) -> None:
     bins: dict[tuple[int, int], list[dict]] = {}
     for anchor, crown in data["crowns"].items():
         s = crown_summary(data, anchor, crown)
+        if "spire" in s:
+            add_spire(builder, s, True)
+            continue
         if "dome" in s:
             add_dome_house(builder, s, 2)
             continue
@@ -855,16 +884,41 @@ def add_houses_lod2(builder: MeshBuilder, data: dict) -> None:
         cz = 0.5 * (s["z0"] + s["z1"])
         key = (int(math.floor((cx + 5.0) / 2.6)), int(math.floor((cz + 5.0) / 2.6)))
         bins.setdefault(key, []).append(s)
-    for items in bins.values():
-        x0 = min(s["x0"] for s in items)
-        x1 = max(s["x1"] for s in items)
-        z0 = min(s["z0"] for s in items)
-        z1 = max(s["z1"] for s in items)
-        y0 = min(s["y0"] for s in items)
-        yridge = max(s["yridge"] for s in items)
-        wall = np.mean([s["wall"] for s in items], axis=0)
-        roof = np.mean([s["roof"] for s in items], axis=0)
-        builder.add_box(x0, y0, z0, x1, yridge, z1, wall, roof)
+    boxes = [{
+        "x0": min(s["x0"] for s in items), "x1": max(s["x1"] for s in items),
+        "z0": min(s["z0"] for s in items), "z1": max(s["z1"] for s in items),
+        "y0": min(s["y0"] for s in items), "yridge": max(s["yridge"] for s in items),
+        "wall": np.mean([s["wall"] for s in items], axis=0), "roof": np.mean([s["roof"] for s in items], axis=0),
+    } for items in bins.values()]
+    for box in shown_boxes(boxes):
+        builder.add_box(box["x0"], box["y0"], box["z0"], box["x1"], box["yridge"], box["z1"], box["wall"], box["roof"])
+
+
+def inside_others(box: dict, others: list[dict]) -> bool:
+    bare = [(box["x0"], box["z0"], box["x1"], box["z1"])]
+    for other in others:
+        if other["yridge"] < box["yridge"] or other["y0"] > box["y0"] + LOD2_HIDDEN_SLACK:
+            continue
+        x0, z0 = other["x0"] - LOD2_HIDDEN_SLACK, other["z0"] - LOD2_HIDDEN_SLACK
+        x1, z1 = other["x1"] + LOD2_HIDDEN_SLACK, other["z1"] + LOD2_HIDDEN_SLACK
+        left = []
+        for a, b, c, d in bare:
+            if x0 >= c or x1 <= a or z0 >= d or z1 <= b:
+                left.append((a, b, c, d))
+                continue
+            left += [piece for piece in ((a, b, x0, d), (x1, b, c, d), (max(a, x0), b, min(c, x1), z0), (max(a, x0), z1, min(c, x1), d))
+                     if piece[0] < piece[2] and piece[1] < piece[3]]
+        bare = left
+    return not bare
+
+
+def shown_boxes(boxes: list[dict]) -> list[dict]:
+    shown = list(boxes)
+    for box in sorted(boxes, key=lambda each: (each["x1"] - each["x0"]) * (each["z1"] - each["z0"])):
+        rest = [other for other in shown if other is not box]
+        if inside_others(box, rest):
+            shown = rest
+    return shown
 
 
 def lod_ground_height(data: dict, x: float, z: float, steps: int) -> float:

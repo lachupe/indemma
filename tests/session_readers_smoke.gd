@@ -124,7 +124,9 @@ func forget_checks() -> void:
 		var cleared: int = clock.cleared
 		readers.actions.learn_noride("hall", "east", "no riding")
 		readers.combat_feed.thrown = true
+		readers.coin_loot.configure("on")
 		readers.forget(reason)
+		check(not readers.coin_loot.enabled, "forget(%s) clears session-only coin collection" % reason)
 		check(not readers.actions.noride_learnt("hall", "east") and not readers.combat_feed.thrown,
 			"forget(%s) clears session-only movement and combat facts" % reason)
 		check(readers.room_chars.occupants.is_empty() and readers.vitals.hit_points() < 0.0
@@ -152,6 +154,7 @@ func clock_checks() -> void:
 	HeldNodes.own(readers)
 	var clock := SessionClock.frozen_at(100.0, 1760000000.0)
 	readers.use_clock(clock)
+	check(readers.coin_loot.clock == clock, "coin checks use the shared clock")
 	check(readers.room_chars.clock.call() == 100.0 and readers.group.following.now() == 100.0
 		and readers.char_sheet.now() == 100.0 and readers.char_modes.now() == 100.0
 		and readers.char_sheet.needs.clock.call() == 100.0 and float(readers.skills.clock.call()) == 100.0,

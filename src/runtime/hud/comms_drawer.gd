@@ -18,8 +18,10 @@ const LOOK_WORDS: Dictionary[StringName, String] = {
 const TIMES_WORDS: Dictionary[StringName, String] = {&"always": "Always", &"ctrl": "Ctrl held", &"never": "Never"}
 
 var send_command: Callable
+var send_query: Callable
 var run_command: Callable
 var title := HudStyle.label("Communications", HudStyle.WINDOW_SIZE, &"title")
+var refresh_button := Button.new()
 var close_button := Button.new()
 var pin_button := Button.new()
 var settings_button := Button.new()
@@ -29,13 +31,12 @@ var times_buttons: Dictionary[StringName, Button] = {}
 var server_button := Button.new()
 var server_menu := PopupMenu.new()
 var chips_flow := HFlowContainer.new()
+var filter_input := LineEdit.new()
 var emotes_toggle := Button.new()
 var speaker_chip := Button.new()
 var log_view := RichTextLabel.new()
 var scroll_row := HBoxContainer.new()
 var count_label := HudStyle.text("0 messages", HudStyle.TINY_SIZE, &"text_dim")
-var up_button := Button.new()
-var down_button := Button.new()
 var latest_button := Button.new()
 var reply_prefix := HudStyle.text("say", HudStyle.TINY_SIZE, &"text_dim")
 var reply_input := LineEdit.new()
@@ -73,12 +74,11 @@ func _init() -> void:
 	frame.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	add_child(frame)
 
-	settings_button.name = "Settings"
-	HudStyle.window_button(settings_button, "⚙")
-	settings_button.tooltip_text = "Communications settings"
-	settings_button.toggle_mode = true
-	settings_button.custom_minimum_size.x = HudStyle.HIT
-	settings_button.pressed.connect(func() -> void: _command("settings"))
+	refresh_button.name = "Refresh"
+	HudStyle.window_button(refresh_button, "↻")
+	refresh_button.custom_minimum_size = Vector2(HudStyle.WINDOW_HIT, HudStyle.WINDOW_HIT)
+	refresh_button.tooltip_text = "Rebuild messages"
+	refresh_button.pressed.connect(rebuild)
 
 	pin_button.name = "Pin"
 	HudStyle.window_button(pin_button, "Pin")
@@ -86,9 +86,16 @@ func _init() -> void:
 	pin_button.toggle_mode = true
 	pin_button.toggled.connect(set_pinned)
 
+	settings_button.name = "Settings"
+	HudStyle.window_button(settings_button, "⚙")
+	settings_button.tooltip_text = "Communications settings"
+	settings_button.toggle_mode = true
+	settings_button.custom_minimum_size.x = HudStyle.HIT
+	settings_button.pressed.connect(func() -> void: _command("settings"))
+
 	close_button.name = "Close"
 	close_button.tooltip_text = "Close window"
-	head = HudStyle.window_head(title, close, [settings_button, pin_button], close_button)
+	head = HudStyle.window_head(title, close, [refresh_button, pin_button, settings_button] as Array[Control], close_button)
 	frame.add_child(head)
 	_build_settings_bar()
 
@@ -98,7 +105,11 @@ func _init() -> void:
 		server_menu.add_item(str(SWITCH_ITEMS[index][0]), index)
 	server_menu.id_pressed.connect(func(id: int) -> void:
 		if id >= 0 and id < SWITCH_ITEMS.size():
-			_send(str(SWITCH_ITEMS[id][1])))
+			var cmd: String = str(SWITCH_ITEMS[id][1])
+			if cmd == "ignore" and send_query.is_valid():
+				send_query.call(cmd)
+			else:
+				_send(cmd))
 	add_child(server_menu)
 
 	chips_flow.name = "ChannelChips"
@@ -128,6 +139,15 @@ func _init() -> void:
 	speaker_chip.pressed.connect(func() -> void: set_speaker_filter(""))
 	chips_flow.add_child(speaker_chip)
 
+	filter_input.name = "FilterInput"
+	filter_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	filter_input.custom_minimum_size.x = 120.0
+	filter_input.clear_button_enabled = true
+	filter_input.placeholder_text = "Filter messages…"
+	filter_input.tooltip_text = "Filter shown messages locally"
+	filter_input.text_changed.connect(func(_text: String) -> void: rebuild())
+	chips_flow.add_child(filter_input)
+
 	log_view.name = "Messages"
 	log_view.bbcode_enabled = true
 	log_view.selection_enabled = true
@@ -143,9 +163,12 @@ func _init() -> void:
 	log_view.add_theme_font_size_override("mono_font_size", HudStyle.TINY_SIZE)
 	log_view.add_theme_font_override("mono_font", ShippedFonts.BOOK)
 	log_view.meta_clicked.connect(_on_meta_clicked)
+	for touched: Control in [log_view, log_view.get_v_scroll_bar()]:
+		touched.gui_input.connect(_on_lines_input)
 	frame.add_child(log_view)
 
 	scroll_row.name = "ScrollControls"
+	scroll_row.add_to_group(HudStyle.FOOT_GROUP)
 	scroll_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	foot.name = "Foot"
 	foot.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -155,17 +178,11 @@ func _init() -> void:
 	count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	scroll_row.add_child(count_label)
 
-	HudStyle.window_button(up_button, "▲")
-	up_button.tooltip_text = "Scroll messages up"
-	up_button.custom_minimum_size.x = HudStyle.HIT
-	up_button.pressed.connect(func() -> void: scroll_step(-1))
-	scroll_row.add_child(up_button)
-
-	HudStyle.window_button(down_button, "▼")
-	down_button.tooltip_text = "Scroll messages down"
-	down_button.custom_minimum_size.x = HudStyle.HIT
-	down_button.pressed.connect(func() -> void: scroll_step(1))
-	scroll_row.add_child(down_button)
+	var scroll_gap := Control.new()
+	scroll_gap.name = "Gap"
+	scroll_gap.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	scroll_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scroll_row.add_child(scroll_gap)
 
 	HudStyle.window_button(latest_button, "↓ Latest")
 	latest_button.tooltip_text = "Jump to newest message"
@@ -310,12 +327,14 @@ func bind(source: CommsFeed) -> void:
 	feed = source
 	if feed == null:
 		return
-	feed.message_added.connect(func(_entry: Dictionary) -> void:
+	feed.message_added.connect(func(entry: Dictionary) -> void:
 		if not visible:
 			_sync_controls()
 			return
 		if scroll_locked:
-			_new_below += 1
+			var rows: Array[Dictionary] = feed.messages_shown(include_emotes, speaker_filter)
+			if not rows.is_empty() and is_same(rows.back(), entry):
+				_new_below += 1
 			_sync_controls()
 		else:
 			rebuild())
@@ -359,6 +378,7 @@ func set_pinned(on: bool) -> void:
 	pinned = on
 	log_view.focus_mode = Control.FOCUS_NONE if on else _lines_focus
 	reply_input.focus_mode = Control.FOCUS_CLICK if on else Control.FOCUS_ALL
+	filter_input.focus_mode = Control.FOCUS_CLICK if on else Control.FOCUS_ALL
 	_whole = _in_use()
 	_dress()
 	pin_changed.emit(on)
@@ -378,7 +398,7 @@ func _times_wanted() -> bool:
 func _in_use() -> bool:
 	if not pinned or not visible:
 		return true
-	if reply_input.has_focus() or server_menu.visible or has_meta(WindowFrame.MOVING):
+	if reply_input.has_focus() or filter_input.has_focus() or server_menu.visible or has_meta(WindowFrame.MOVING):
 		return true
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		return false
@@ -496,17 +516,22 @@ func _restore_draft() -> void:
 	reply_input.caret_column = reply_input.text.length()
 	_drafts.erase(key)
 
-func scroll_step(direction: int) -> void:
+func _on_lines_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion == null or motion.button_mask != 0:
+		_read_place.call_deferred()
+
+func _read_place() -> void:
 	var bar: VScrollBar = log_view.get_v_scroll_bar()
-	if bar == null:
+	var held: bool = bar.value < bar.max_value - bar.page - 4.0
+	if held == scroll_locked:
 		return
-	var max_top: float = maxf(bar.min_value, bar.max_value - bar.page)
-	var step: float = maxf(bar.page * 0.7, 36.0) * float(direction)
-	bar.value = clampf(bar.value + step, bar.min_value, max_top)
-	scroll_locked = bar.value < max_top - 4.0
-	if not scroll_locked:
+	scroll_locked = held
+	if not held and _new_below > 0:
 		_new_below = 0
-	_sync_controls()
+		rebuild()
+	else:
+		_sync_controls()
 
 func jump_to_latest() -> void:
 	scroll_locked = false
@@ -517,8 +542,14 @@ func jump_to_latest() -> void:
 		bar.value = maxf(bar.min_value, bar.max_value - bar.page)
 	_sync_controls()
 
+func _exit_tree() -> void:
+	send_command = Callable()
+	send_query = Callable()
+	run_command = Callable()
+	feed = null
+
 func _send(command: String) -> bool:
-	return send_command.is_valid() and bool(send_command.call(command))
+	return send_command.is_valid() and TypedRead.flag_of(send_command.call(command), false)
 
 func send_reply() -> void:
 	var text: String = reply_input.text.strip_edges()
@@ -532,7 +563,18 @@ func send_reply() -> void:
 
 func rebuild() -> void:
 	_sync_controls()
-	var rows: Array[Dictionary] = feed.messages_shown(include_emotes, speaker_filter) if feed != null else []
+	var rows: Array[Dictionary] = []
+	if feed != null:
+		rows = feed.messages_shown(include_emotes, speaker_filter)
+	var needle: String = filter_input.text.strip_edges().to_lower()
+	if not needle.is_empty():
+		var filtered: Array[Dictionary] = []
+		for entry: Dictionary in rows:
+			var plain_text: String = TypedRead.text(entry, "plain").to_lower()
+			var spk_text: String = TypedRead.text(entry, "speaker").to_lower()
+			if plain_text.contains(needle) or spk_text.contains(needle):
+				filtered.append(entry)
+		rows = filtered
 	var labelled: bool = feed == null or feed.shown.size() != 1
 	var formatted := PackedStringArray()
 	var dim_hex: String = HudStyle.markup_colour(&"text_dim")

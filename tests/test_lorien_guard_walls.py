@@ -40,7 +40,7 @@ class LorienGuardWallsTest(unittest.TestCase):
             self.assertTrue(path.is_file(), path)
             low, high = part_mesh.bounds(part_mesh.read(path))
             self.assertGreater(high[0] - low[0], 0.5, name)
-            min_h = 0.95 if name == "guard-rail" else 4.0
+            min_h = {"guard-rail": 0.95, "door-leaf": 3.3}.get(name, 4.0)
             self.assertGreater(high[1] - low[1], min_h, name)
             self.assertAlmostEqual(low[1], 0.0, places=2, msg=name)
 

@@ -70,7 +70,7 @@ class TerraceRailTest(unittest.TestCase):
             piece(step, rid).update({"cell": [x, y, 0], "centre": [x, y], "size": [1.0, 1.0]})
         edges = emitted(step)
         selected = [edge for key, edge in edges.items() if key.startswith("1:") or key == "4:south|"]
-        self.assertEqual(edges["1:north|2:south"]["kit_a"]["look"], "rough")
+        self.assertEqual(edges["1:north|2:south"]["kit_a"]["kit"], "old_stone_blind")
         self.assertGreater(edges["1:north|2:south"]["doorway"]["opening"]["width"], 0.0)
         self.assertTrue(edges["1:north|2:south"]["door"]["leaf"])
         self.assertIsNone(edges["1:east|3:west"].get("doorway"))
@@ -88,7 +88,7 @@ class TerraceRailTest(unittest.TestCase):
                 self.assertAlmostEqual(previous.u + previous.wr, following.u - following.wr, places=5)
         self.assertFalse(result["pieces"].get("1:east|3:west"))
         north = result["pieces"]["1:north|2:south"]
-        self.assertTrue(any(p.mesh.startswith("kit:look/rough/") and p.role == "kit_wall" for p in north))
+        self.assertTrue(any("old_stone/wall" in p.mesh and p.role == "kit_wall" for p in north))
         self.assertTrue(any(p.role == "kit_door" for p in north))
         ordinary_rail = result["pieces"]["4:south|"]
         self.assertEqual({rail.mesh for rail in ordinary_rail}, {STONE_RAIL})

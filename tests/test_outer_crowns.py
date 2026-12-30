@@ -6,10 +6,11 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 from bake.ways import way_records
 from tools import house_drawers
-from tools.house_lab import home_site, homes, outer_homes
+from tools.house_lab import hobbit_plans, home_site, homes, outer_homes, outer_ruins, refit_ways
 from tools.house_lab import outer_crowns as outer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -73,6 +74,34 @@ class OuterCrownsTest(unittest.TestCase):
                 json.dump({"spaces": {"b": 4}}, handle)
             with self.assertRaisesRegex(ValueError, "more.json draws again b"):
                 house_drawers.outer_rows(kit)
+
+    def test_the_game_lists_every_outer_file_and_no_space_is_in_two(self):
+        with open(os.path.join(ROOT, "src", "runtime", "houses", "house_kit_crown.gd"), encoding="utf-8") as handle:
+            listed = handle.read().split("const OUTER_FILES", 1)[1].split("= [", 1)[1].split("]", 1)[0]
+        names = {path.strip().strip('"').rsplit("/", 1)[1] for path in listed.split(",") if "res://" in path}
+        folder = Path(ROOT) / "data" / "house_kit" / "outer"
+        self.assertEqual(names, {path.name for path in folder.glob("*.json")})
+        house_drawers.outer_rows(os.path.join(ROOT, "data", "house_kit"))
+
+    def test_a_front_in_a_hall_wall_is_a_legend_row_around_the_ways_own_leaf(self):
+        with open(os.path.join(ROOT, "data", "house_kit", "outer", "rock_homes.json"), encoding="utf-8") as handle:
+            rows = json.load(handle)["spaces"]
+        self.assertEqual(rows["space:the-entrance-home"]["rooms"], ["17260"])
+        for space, held in rows.items():
+            self.assertIs(held["legend"], True, space)
+            self.assertFalse(any(part["part"] == "door_leaf" for part in held["placements"]), space)
+
+    def test_the_census_counts_a_legend_row_only_for_a_record_with_its_house(self):
+        world = SimpleNamespace(outer={"space:home": {}}, homes={}, town_fronts={})
+        way, front = {"room": "street", "dir": "north"}, "street"
+
+        def drawer(record, facts):
+            return house_drawers.icon_drawer(world, "space:home", record, way, front, facts, ())
+
+        home = {"display": "legendhome", "icon": "house"}
+        self.assertEqual(drawer(home, {"lh": {"culture": "dwarven"}}), "kit_portal")
+        self.assertEqual(drawer(home, {}), "")
+        self.assertEqual(drawer(dict(home, outside="none"), {}), "")
 
     def test_khuzur_outer_crown_valid(self) -> None:
         with open(OUTER_PATH, encoding="utf-8") as handle:
@@ -155,6 +184,23 @@ class OuterCrownsTest(unittest.TestCase):
         door, = [p for p in house["placements"] if p["part"] == "door" and p["key"].startswith("east/")]
         self.assertGreater(door["yaw"] % 360, 0)
 
+    def test_mansion_and_yard_wall_close_the_street_side(self) -> None:
+        house = self._yard()
+        half = abs(house["door_foot"][2])
+        spans = []
+        for piece in house["placements"]:
+            x, y, z = piece["origin"]
+            width, height, depth = piece["size"]
+            if piece["yaw"] % 180 == 90:
+                width, depth = depth, width
+            if x - width / 2 <= -half + 1e-6 and y - height / 2 <= 0.0 and y + height / 2 >= 3.5:
+                spans.append((z - depth / 2, z + depth / 2))
+        end = -half
+        for start, stop in sorted(spans):
+            self.assertLessEqual(start, end + 1e-6)
+            end = max(end, stop)
+        self.assertAlmostEqual(end, half)
+
     def test_inner_yard_fountain_stands_in_the_yard_clear_of_the_house_and_the_opening(self) -> None:
         house = self._yard()
         fountain, = house["props"]
@@ -218,6 +264,45 @@ class OuterCrownsTest(unittest.TestCase):
             leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
             self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], held["way_opening"], strict=True)), space)
 
+    def test_operable_outer_homes_match_both_faces_and_the_leaf_of_the_baked_way(self):
+        path = way_records.path_in(outer.EDGES_PATH.parent)
+        rows = way_records.read_sides(path) if os.path.exists(path) else way_records.sides(house_drawers.Baked.read(str(outer.EDGES_PATH)))
+        spaces = json.loads(outer_homes.OUT_PATH.read_text(encoding="utf-8"))["spaces"]
+        for space, _, _ in outer_homes.OPERABLE_HOMES:
+            with self.subTest(space=space):
+                held = spaces[space]
+                row = rows[held["way"]]
+                self.assertEqual(row["drawer"], "model:" + space)
+                self.assertIn("closed", row["states"])
+                self.assertEqual(held["leaf_kind"], row["leaf"]["kind"])
+                self.assertEqual(held["way_opening"], row["leaf"]["size"])
+                self.assertEqual(len(row["faces"]), 2)
+                inside = [face["dir"] for face in row["faces"].values() if face["room"] in held["rooms"] and face["exit"]]
+                self.assertEqual(inside, [held["door_side"]])
+                for face in row["faces"].values():
+                    window = face["window"]
+                    self.assertEqual(held["way_opening"], [window["width"], window["height"]])
+
+    def test_every_stored_outer_plan_has_the_opening_and_the_leaf_of_its_baked_way(self):
+        path = way_records.path_in(outer.EDGES_PATH.parent)
+        if not os.path.exists(path):
+            self.skipTest("no baked ways")
+        rows = way_records.read_sides(path)
+        for table in (outer.OUT_PATH, outer_homes.OUT_PATH, hobbit_plans.OUTER, outer_ruins.OUT_PATH):
+            for space, held in json.loads(table.read_text(encoding="utf-8"))["spaces"].items():
+                if table == outer_ruins.OUT_PATH:
+                    with self.subTest(space=space):
+                        front = [row for row in rows.values() if row.get("drawer") == "model:" + space
+                                 and any(face["room"] in held["rooms"] and face["dir"] == held["door_side"] for face in row["faces"].values())]
+                        shown = [row for row in front if not any(face["room"] not in held["rooms"] and face.get("covered") for face in row["faces"].values())]
+                        self.assertEqual("way" in held, any("closed" in row["states"] for row in shown))
+                if held.get("way"):
+                    with self.subTest(space=space):
+                        leaf, = [part for part in held["placements"] if part["part"] == "door_leaf"]
+                        facts = refit_ways.way_facts(space, held, rows)
+                        self.assertEqual(held.get("way_opening", leaf["size"][:2]), facts["way_opening"])
+                        self.assertEqual(held["leaf_kind"], facts["leaf_kind"])
+
     @unittest.skip("parked for FIX.2105 by the user, 2026-12-27: rocks stand at the old mountain hut until the next bake")
     def test_the_outer_homes_fit_their_ways_door_sides_and_sites(self):
         path = os.path.join(ROOT, "data", "house_kit", "outer", "homes.json")
@@ -247,7 +332,7 @@ class OuterCrownsTest(unittest.TestCase):
         for space, held in spaces.items():
             record = world.spaces[space]
             members = [str(room) for room in record.get("claimed") or record["members"]]
-            key, face, row = outer_homes._single_entry(space, members, rows)
+            (key, face, row), _ = outer_homes._entries(space, members, rows, record["front"]["room"])
             self.assertEqual(held["door_side"], face["dir"], space)
             if held["leaf_kind"] == "none":
                 self.assertEqual(row["leaf"]["kind"], "none", space)

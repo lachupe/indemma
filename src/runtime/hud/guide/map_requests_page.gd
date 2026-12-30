@@ -11,8 +11,8 @@ const HOW: String = ("How to file one\n" +
 	"Press the flag at the top right, beside the gear, and type what is wrong. " +
 	"Or type #createticket and your words on the command line. Both do the same.")
 const WHERE: String = ("Where it goes\n" +
-	"A request goes only to the Indemma project, and only while you are in the data collection program " +
-	"(Settings › Profiles & Data › Data collection program…). Out of it, you are asked to join first.")
+	"A request goes only to the Indemma project, and only while you share your tickets " +
+	"(Settings › Profiles & Data › Data collection program…). Otherwise you are asked first.")
 const PICTURE: String = ("The picture\n" +
 	"You may add a picture of your whole screen as it was when you filed it, your windows, chat and log text included. " +
 	"You are asked each time, or choose Always or Never in Settings › Profiles & Data.")

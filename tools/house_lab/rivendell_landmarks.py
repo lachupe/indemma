@@ -505,7 +505,7 @@ STAND_TOO_WIDE = 14.0
 FLOOR_CLEAR_REACH = 0.022
 FLOOR_CLEAR_UP = 0.98
 FLOOR_CLEAR_GRAIN = 0.0001
-EXACT_PIECE_KEYS = ("dx", "dy", "dz", "yaw", "roll", "height", "width", "stretch", "centred")
+EXACT_PIECE_KEYS = ("dx", "dy", "dz", "yaw", "roll", "height", "tallest", "width", "stretch", "centred")
 
 
 def _snap(value: float, grain: float) -> float:

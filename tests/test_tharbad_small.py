@@ -40,6 +40,21 @@ class TharbadSmall(unittest.TestCase):
     def setUpClass(cls):
         cls.gem = small.gem_row()
 
+    def test_town_ground_leaves_the_sentry_house_floor_to_its_room(self):
+        town = {"bridges": {"11530": [0.0, 6.0, 2.0, 2.0], "11526": [0.0, 2.0, 2.0, 2.0]}}
+        patch = np.zeros((2 * small_ground.REACH + 3, 2 * small_ground.REACH + 3, 3))
+        west, south, east, north = small.SENTRY
+        for lod in range(3):
+            with self.subTest(lod=lod):
+                mesh = small.MeshBuilder()
+                small.add_ground(mesh, town, self.gem, patch, lod)
+                corners = np.asarray(mesh.verts)[np.asarray(mesh.indices).reshape(-1, 3)]
+                middles = corners.mean(axis=1)
+                x, y = -middles[:, 0], middles[:, 2]
+                self.assertFalse(np.any((x > west + 0.2) & (x < east - 0.2) & (y > south + 0.2) & (y < north - 0.2)))
+                if lod < 2:
+                    self.assertTrue(np.any((x > west) & (x < east) & (y > south - 1.0) & (y < south)))
+
     def test_water_arches_are_not_covered_by_ring(self):
         for opening in self.gem["waterway"]["openings"]:
             wall = opening["wall"]

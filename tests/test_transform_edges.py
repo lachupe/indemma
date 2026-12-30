@@ -381,10 +381,12 @@ class StepKey(unittest.TestCase):
 
 class OneWriter(unittest.TestCase):
     """By the syntax tree (Python) and by the call (GDScript, shell): no open()/gzip.open()/GzipFile() for writing of a path naming
-    edges.json.gz outside the two writers; no def of lay_marks outside coarse_bodies and no call but step 7's; no EdgeTable.patch(),
-    touched_faces() or --rooms anywhere; no Godot edge producer."""
+    edges.json.gz outside the two writers; no def of lay_marks outside coarse_bodies and no call but step 7's and step 5's side
+    question (in memory: it writes no edge table); write_marked() is called by coarse_bodies and step 7 only; no EdgeTable.patch(), touched_faces()
+    or --rooms anywhere; no Godot edge producer."""
     WRITERS = {os.path.join("bake", "coarse_plan", "coarse_bodies.py"), os.path.join("bake", "tools", "fixture_edges.py")}
     MARKS_BY = os.path.join("bake", "edge_land", "answered_sides.py")
+    MARKS_IN_MEMORY = os.path.join("bake", "side_pieces", "land_sides.py")
     OPENERS = ("open", "GzipFile")
     DOOR_PATCH = re.compile(r"door_rebake|DoorRebake|edge_patch|door_patch|lay_patch|lay_refit|refit_header|side_refit|PATCH_PATH")
     ROOMS_MODE = re.compile(r"EdgeTable\.(patch|touched_faces)\(|^\s*static func (patch|touched_faces)\(|bake_edges\.gd\b.*--rooms")
@@ -409,7 +411,9 @@ class OneWriter(unittest.TestCase):
                     if not isinstance(node, ast.Call):
                         continue
                     name = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
-                    if name == "lay_marks" and rel != self.MARKS_BY:
+                    if name == "lay_marks" and rel not in (self.MARKS_BY, self.MARKS_IN_MEMORY):
+                        out.append("%s:%d calls %s" % (rel, node.lineno, name))
+                    if name == "write_marked" and rel != self.MARKS_BY:
                         out.append("%s:%d calls %s" % (rel, node.lineno, name))
                     named = ast.unparse(node.args[0]) if node.args else ""
                     if name in self.OPENERS and re.search(r"(?<![A-Za-z_])edges\.json", named) and self.writes(node):

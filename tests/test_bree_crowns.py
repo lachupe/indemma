@@ -10,7 +10,7 @@ import unittest
 from unittest import mock
 
 from bake.edges import plots_beside
-from tools.house_lab import bree, bree_crowns, checks, laid_town, part_mesh, plan, plan_audit
+from tools.house_lab import bree, bree_crowns, checks, laid_town, plan, plan_audit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CROWNS_PATH = os.path.join(ROOT, "data", "house_kit", "bree_crowns.json")
@@ -19,6 +19,30 @@ CROWNS_PATH = os.path.join(ROOT, "data", "house_kit", "bree_crowns.json")
 def plot_of(row):
     size = float(plan.P.CELL)
     return row[0] * size, -(row[1] + row[3]) * size, (row[0] + row[2]) * size, -row[1] * size
+
+
+def windows_not_drawn(row, room, rooms):
+    """A wall side is drawn in stretches, split where the neighbour across it changes, and a window shows only when its whole frame stands in one of them, clear of a door."""
+    frame = 0.13
+    space = plot_of(rooms[room])
+    middle = (space[0] + space[2]) / 2, (space[1] + space[3]) / 2
+    pieces = row["miniature_ground"]
+    doors = [p for p in pieces if p["part"] == "door" and p["size"][0]]
+    for glass in (p for p in pieces if p["part"] == "blind_glass"):
+        axis = 0 if round(glass["yaw"] / 90.0) % 2 == 0 else 1
+        out = glass["origin"][2 - 2 * axis]
+        line = space[((3, 1) if axis == 0 else (2, 0))[out < 0]]
+        at = glass["origin"][2 * axis] + middle[axis]
+        low, high = at - glass["size"][0] / 2 - frame, at + glass["size"][0] / 2 + frame
+        cuts = {space[axis], space[axis + 2]}
+        for other, plot in rooms.items():
+            near = plot_of(plot)
+            if other != room and line in (near[1 - axis], near[3 - axis]):
+                cuts.update((near[axis], near[axis + 2]))
+        in_door = any(abs(d["origin"][2 - 2 * axis] - out) < 1.0 and abs(d["origin"][2 * axis] + middle[axis] - at) < (d["size"][0] + high - low) / 2
+                      for d in doors)
+        if low < space[axis] or high > space[axis + 2] or any(low < cut < high for cut in cuts) or in_door:
+            yield glass["key"]
 
 
 def walls_of(crown, row):
@@ -66,6 +90,15 @@ class BreeCrownsTest(unittest.TestCase):
         towns, sides = laid_town.laid_out(bree_crowns.TOWN_FRAMES)
         _, issues, _ = plan_audit.inspect_plans(doc, bree_crowns.plan_plots(towns), sides, laid_town.baked("rooms.json.gz")["rooms"])
         self.assertEqual(issues, [])
+
+    def test_the_dainty_home_has_the_four_windows_its_words_tell_of(self) -> None:
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            row = json.load(handle)["crowns"]["117660"]
+        pieces = row["miniature_ground"] + row["placements"]
+        self.assertEqual(4, sum(piece.get("part") == "blind_glass" for piece in pieces))
+        towns = laid_town.baked("edges.json.gz")["frames"].values()
+        rooms = next(town["rooms"] for town in towns if "117660" in town["rooms"])
+        self.assertEqual([], list(windows_not_drawn(row, "117660", rooms)))
 
     def test_no_wall_enters_another_houses_space(self):
         with open(CROWNS_PATH, encoding="utf-8") as handle:
@@ -135,24 +168,10 @@ class BreeCrownsTest(unittest.TestCase):
                     self.assertEqual([p["size"][0] for p in doors], frame["way"][2:3], (anchor, side))
         self.assertGreater(framed, 100)
 
-    def test_an_inn_sign_hangs_clear_of_the_door_and_the_walk(self):
-        low, high = part_mesh.bounds(part_mesh.read(bree_crowns.ROOT / "assets" / "house_parts" / "inn-sign.glb"))
+    def test_the_inns_one_board_is_the_streets_and_its_front_hangs_none(self):
         with open(CROWNS_PATH, encoding="utf-8") as handle:
             crowns = json.load(handle)["crowns"]
-        with open(bree_crowns.OUT_PATH.parent / "materials.json", encoding="utf-8") as handle:
-            materials = json.load(handle)["materials"]
-        signs = 0
-        for crown in crowns.values():
-            for sign in [p for p in crown["placements"] if p["part"] == "inn_sign"]:
-                signs += 1
-                self.assertEqual(sign["yaw"], 0.0, "south front")
-                self.assertGreater(sign["origin"][1] + low[1], 2.4)
-                self.assertTrue(os.path.exists(bree_crowns.ROOT / materials[sign["material"]]["picture"].removeprefix("res://")))
-                for p in crown["placements"] + crown["miniature_ground"]:
-                    if p["key"].rpartition("/")[2].startswith(("jamb", "lintel", "sill", "shutter")) and p["yaw"] == 0.0 and p["shape"] == "box" and abs(p["origin"][2] - sign["origin"][2]) < 1:
-                        apart = [abs(p["origin"][i] - sign["origin"][i] - (low[i] + high[i]) / 2) - (p["size"][i] + high[i] - low[i]) / 2 for i in (0, 1)]
-                        self.assertGreater(max(apart), 0.0, p["key"])
-        self.assertGreater(signs, 0)
+        self.assertEqual([anchor for anchor, crown in crowns.items() for p in crown["placements"] + crown["miniature_ground"] if p["part"] == "inn_sign"], [])
 
     def test_exterior_boards_do_not_replace_the_indoor_finish(self) -> None:
         fixture = bree._westhill_house("sample", "Sample", 1, "plank", "warm_cream", "kopfband", "shuttered")

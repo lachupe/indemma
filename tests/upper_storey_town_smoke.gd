@@ -273,12 +273,12 @@ func wall_top_checks() -> void:
 	var layout: MapLayout = catalogue.layout
 	var tops: Array[String] = []
 	for id: String in catalogue.room_table.ids():
-		if catalogue.drawn(id) and MapPresentation.wall_top(catalogue, overlay, id):
+		if catalogue.drawn(id) and BakedRooms.flag(catalogue, id, "wall_top"):
 			tops.append(id)
 	tops.sort()
 	for id: String in WALL_TOPS:
 		check(id in tops, "%s is a wall top: %s" % [id, tops])
-	check(not MapPresentation.wall_top(catalogue, overlay, STREET), "Rampart Road under the walk is no wall top")
+	check(not BakedRooms.flag(catalogue, STREET, "wall_top"), "Rampart Road under the walk is no wall top")
 	low_sides_check(tops, PARAPET_TOP, "parapet")
 	var under: Array[String] = []
 	var gap: float = RoomPlinths.terrace_gap(catalogue, WALL, under)
@@ -295,8 +295,37 @@ func wall_top_checks() -> void:
 		check(view != null, "%s is built" % id)
 		if view == null:
 			continue
-		check(view.find_children("Terrace", "MeshInstance3D", true, false).size() == 1 and RoomPlinths.terrace_gap(catalogue, id) > 0.0,
-			"%s stands on a slab of masonry (%.2f)" % [id, RoomPlinths.terrace_gap(catalogue, id)])
+		var slabs := view.find_children("Terrace", "MeshInstance3D", true, false)
+		var depth := RoomPlinths.terrace_gap(catalogue, id)
+		check(slabs.size() == 1 and depth > 0.0, "%s stands on a slab of masonry (%.2f)" % [id, depth])
+		if slabs.size() == 1:
+			check_tower_ladder(view, slabs[0] as MeshInstance3D)
+
+func check_tower_ladder(view: MapRoomView, slab: MeshInstance3D) -> void:
+	var catalogue := app.catalogue
+	var layout := catalogue.layout
+	var frame := layout.frame_of(view.id)
+	var down := TypedRead.dict(view.anchors, "exit:down")
+	for lower: String in catalogue.room_table.leads(view.id, "down"):
+		if layout.frame_of(lower) != frame or layout.storey_of(view.id) - layout.storey_of(lower) != 2 or not BakedRooms.flag(catalogue, lower, "encloses"):
+			continue
+		var up := WayRecords.of(catalogue).anchor_of(lower, "up")
+		if TypedRead.text(up, "way") != "ladder":
+			continue
+		var rise := SpaceRead.floor_in_frame(layout, view.id, frame) - SpaceRead.floor_in_frame(layout, lower, frame)
+		var bounds := slab.transform * slab.mesh.get_aabb()
+		check(is_equal_approx(rise + bounds.position.y, RoomPlinths.storey_walls(catalogue, lower)), "%s masonry meets the walls of %s" % [view.id, lower])
+		check(TypedRead.text(down, "column") == lower and TypedRead.arr(down, "at") == TypedRead.arr(up, "at"), "%s ladder aligns with %s" % [view.id, lower])
+		check(is_equal_approx(WayShape.reach_of(down, "down"), rise) and is_equal_approx(WayShape.reach_of(up, "up"), rise), "%s ladder reaches both floors" % view.id)
+		var hole := RoomExits.stair_hole(view)
+		check(hole.has_area(), "%s ladder has an opening" % view.id)
+		var centre := hole.get_center()
+		var ray := Vector3(centre.x, 1.0, centre.y)
+		var faces := slab.mesh.get_faces()
+		for i: int in range(0, faces.size(), 3):
+			if Geometry3D.ray_intersects_triangle(ray, Vector3.DOWN, slab.transform * faces[i], slab.transform * faces[i + 1], slab.transform * faces[i + 2]) != null:
+				check(false, "%s masonry blocks the ladder" % view.id)
+				break
 
 ## The height rule of FIX.71 on the bake's own sides (SidePieces.wall_top(), what the shipped side_pieces.bin draws): a closed side of a wall top
 ## `rooms` stands under `limit` over the floor, never a room-high wall. Any room MapPresentation finds, not a list.
@@ -325,7 +354,7 @@ func earth_wall_checks() -> void:
 	check(tops == EARTH_WALLS, "The earth wall tops are %s: %s" % [EARTH_WALLS, tops])
 	low_sides_check(tops, CREST_TOP, "earth wall")
 	for id: String in tops:
-		check(not MapPresentation.wall_top(catalogue, overlay, id), "%s is no battlement of stone" % id)
+		check(not BakedRooms.flag(catalogue, id, "wall_top"), "%s is no battlement of stone" % id)
 		var under: Array[String] = []
 		var gap: float = RoomPlinths.terrace_gap(catalogue, id, under)
 		if id in EARTH_SLABS:

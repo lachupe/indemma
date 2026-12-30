@@ -52,6 +52,8 @@ class Floors:
     def floor_terrain(self, rid):
         reads.touch(rid)
         own = self.catalogue.field(rid, "terrain", "FIELD")
+        if self.wet(rid):
+            return dry_ground.LAID_WET
         if rid in self.rock_floors and (own not in WET or self.natural_terrain(rid)):
             return ROCK_FLOOR
         if own not in ("INDOORS", wood_city.CITY) and own not in dry_ground.WATERS:
@@ -81,17 +83,25 @@ class Floors:
         return found
 
     def water_terrain(self, rid, fallback=""):
+        if self.wet(rid):
+            return dry_ground.LAID_WET
         own = self.catalogue.field(rid, "terrain", fallback)
         return own if own != wood_city.CITY and own not in dry_ground.WATERS else self.natural_terrain(rid) or own
 
     def dry(self, rid):
-        return self.dry_rooms.get(rid, "") if self.catalogue.field(rid, "terrain") in dry_ground.WATERS else ""
+        ground = self.dry_rooms.get(rid, "")
+        return ground if ground in dry_ground.DRY and self.catalogue.field(rid, "terrain") in dry_ground.WATERS else ""
+
+    def wet(self, rid):
+        return dry_ground.laid_wet(self.dry_rooms.get(rid, ""), self.catalogue.field(rid, "terrain"))
 
     def natural_terrain(self, rid):
         return self.facts.of("natural_terrain", rid, lambda: self.laid_as(rid))
 
     def laid_as(self, rid):
         reads.touch(rid)
+        if self.wet(rid):
+            return ""
         if self.dry(rid):
             return self.way_land(self.catalogue.rooms[rid]["exits"])
         if rid in self.laid_floors:

@@ -3,7 +3,7 @@
  "who": "the user, 2026-11-14 (mapedit request 712 at Minas Brethil; batch mreq-1114)",
  "queries": [
   {
-   "frame": "space:minas-brethil",
+   "frame": "space:fornost-erain",
    "box": [
     229,
     -5,
@@ -15,7 +15,7 @@
  "rooms": [
   {
    "room": "map:3777",
-   "frame": "space:minas-brethil",
+   "frame": "space:fornost-erain",
    "fields": {
     "boundaries": {
      "north": "stone"

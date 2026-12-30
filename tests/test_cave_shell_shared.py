@@ -57,7 +57,7 @@ class WindowedJambs(unittest.TestCase):
             f.window = None
             whole = mesh.jambs(f)
             self.assertLess(sum(len(tri) for _v, tri in near), sum(len(tri) for _v, tri in whole), "rows past the window are left out")
-            a, b = (secrets.crop({str(n): (v, mesh.normals(v, tri), tri) for n, (v, tri) in enumerate(got)}, box, None) for got in (near, whole))
+            a, b = (secrets.crop({str(n): (v, mesh.normals(v, tri), tri) for n, (v, tri) in enumerate(got)}, box, ()) for got in (near, whole))
             self.assertEqual(sorted(a), sorted(b))
             for name in a:
                 for one, two in zip(a[name], b[name], strict=True):

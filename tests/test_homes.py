@@ -13,7 +13,7 @@ from tools.house_lab import homes, outer_homes, part_mesh
 ROOT = Path(__file__).resolve().parents[1]
 PIECES = json.loads((ROOT / "data" / "house_kit" / "parts.json").read_text(encoding="utf-8"))["pieces"]
 MATERIALS = json.loads((ROOT / "data" / "house_kit" / "materials.json").read_text(encoding="utf-8"))["materials"]
-GROUND = {"home_foot", "home_foot_corner", "home_wood_stack"}
+GROUND = {"home_foot", "home_foot_corner", "home_wood_stack", "home_fallen_boards"}
 SILLS = {"barn_door_frame": -0.35, "home_door_frame": -0.4, "home_porch": -0.55, "home_chimney": -1.8}
 OUT = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}
 SEEDS = [f"space:house-{at}" for at in range(24)]
@@ -53,6 +53,41 @@ class HomesTest(unittest.TestCase):
                     low, high = piece_of(row)["size"]
                     want = [size or made for size, made in zip(row["size"], piece_of(row)["made"], strict=True)]
                     self.assertTrue(all(a <= b <= c for a, b, c in zip(low, want, high, strict=True)), (kind, seed, row["part"], want))
+
+    def test_elven_crest_follows_the_ridge_and_clears_the_stack(self):
+        for kind in ("hut", "cabin", "farmhouse"):
+            for seed in SEEDS:
+                look = replace(homes.look_of(kind, seed), chimney="ridge")
+                plain = homes.laid(look, seed, "south")
+                self.assertNotIn("elven", plain["look"])
+                self.assertFalse(any(row["part"] == "crest_bud" for row in plain["placements"]))
+                made = homes.laid(replace(look, elven=True), seed, "south")
+                self.assertEqual(plain["door_foot"], made["door_foot"])
+                self.assertEqual(made, homes.laid(homes.Look.from_saved(made["look"]), seed, "south"))
+                stack, = [row for row in made["placements"] if row["part"] == "home_chimney"]
+                crest = [row for row in made["placements"] if row["part"] == "crest_bud"]
+                self.assertTrue(crest)
+                for row in crest:
+                    low, high = piece_of(row)["size"]
+                    for a, b, c in zip(low, row["size"], high, strict=True):
+                        self.assertLessEqual(a, b)
+                        self.assertLessEqual(b, c)
+                    x, y, z = row["origin"]
+                    self.assertEqual(z, 0)
+                    self.assertLessEqual(abs(x) + row["size"][0] / 2, look.length / 2)
+                    self.assertGreater(abs(x - stack["origin"][0]) - row["size"][0] / 2, 0.6)
+                    top = look.high + look.depth * homes.PITCH / 2 + 0.45 * homes.Build(look, seed).scale
+                    self.assertLess(y - row["size"][1] / 2, top)
+                    self.assertGreater(y, top)
+
+    def test_log_hall_has_carved_arch_instead_of_farm_hatch(self):
+        look = replace(homes.look_of("barn", "hall"), wall="log", depth=5.6, elven=True)
+        for side in homes.COMPASS:
+            made = homes.laid(look, "hall", side)
+            parts = [row["part"] for row in made["placements"]]
+            self.assertNotIn("home_hatch", parts)
+            self.assertEqual(parts.count("gable_arch"), 1)
+            self.assertEqual(parts.count("door_leaf"), 1)
 
     def test_the_door_and_its_leaf_face_the_way(self):
         for kind in homes.table()["types"]:
@@ -194,6 +229,17 @@ class HomesTest(unittest.TestCase):
         self.assertFalse([r for r in holed["placements"] if r["part"] in ("home_hole", "home_roof_patch")])
         byre = homes.laid(homes.Look("byre", 9.4, 4.4, 3.0, "long", "barn", 0.0, "log", "", "6e5644", "5f7358", "", ("half", "half"), False, False, "", "", ("back", "right")), "space:test-1390", "north")
         self.assertFalse([r for r in byre["placements"] if "brace" in r["key"]])
+
+    def test_ramshackle_barn_door_aligns_with_front_and_door_foot(self):
+        barn = homes.laid(homes.look_of("barn", "space:test-barn", "A barn with holes in the roof."), "space:test-barn", "south")
+        leaf = next(r for r in barn["placements"] if r["key"].endswith("/door/leaf"))
+        step = next(r for r in barn["placements"] if r["part"] == "rubble" and "/door/east/step/" in r["key"])
+        foot = barn["door_foot"]
+        self.assertEqual(leaf["yaw"], 0.0)
+        self.assertAlmostEqual(leaf["origin"][0], foot[0], delta=0.15)
+        self.assertAlmostEqual(leaf["origin"][2], foot[2], delta=0.15)
+        self.assertAlmostEqual(step["origin"][0], foot[0], delta=0.15)
+        self.assertAlmostEqual(step["origin"][2], foot[2] + 0.12, delta=0.15)
 
 
 if __name__ == "__main__":

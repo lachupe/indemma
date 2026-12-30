@@ -1,0 +1,32 @@
+{
+	"name": "hand-20261228-tirion-dais",
+	"who": "the user, 2026-12-28",
+	"rooms": [
+		{
+			"room": "map:1838",
+			"frame": "space:valinor",
+			"at": [15, -99, 0],
+			"fields": {
+				"elevation": 1.2
+			},
+			"evidence": "FIX.2227 (the user, 2026-12-28, of 1838 hanging over 1834: \"it might be better to place up and down rooms next to each other and connect by a proper stair\"): \"Raised above the Great Square upon a dais\" (1838), so a low dais 1.2 m high beside the square, on its south side, with the tower's room still due east. The south side and the height are our choice"
+		},
+		{
+			"room": "map:1834",
+			"frame": "space:valinor",
+			"at": [15, -98, 0],
+			"fields": {
+				"elevation": 0.0,
+				"climb": {
+					"rise": 1.2,
+					"kind": "stairs",
+					"origin": "hand",
+					"evidence": "FIX.2227 (the user, 2026-12-28): an open stair from the Great Square up to the dais of 1838. Undo: drop this line (spec hand-20261228-tirion-dais)"
+				}
+			},
+			"evidence": "FIX.2227: the Great Square keeps its place, at the foot of the stair to the dais"
+		}
+	],
+	"spaces": {},
+	"watch": [1825, 1835]
+}

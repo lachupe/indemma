@@ -179,7 +179,7 @@
 			"fields": {
 				"wall_kit": "bree_board",
 				"wall_kits_by_side": {
-					"north": "mannish"
+					"north": "bree_stone_blind"
 				}
 			},
 			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Lodging Foyer, a room of the Prancing Pony. FIX.2015 (2026-12-27): The north wall returns along Mill Road in its mannish kit, keeping the timber finish inside. Undo: drop this line (spec bree-house-walls)."
@@ -294,7 +294,7 @@
 			"fields": {
 				"wall_kit": "bree_board_blind",
 				"wall_kits_by_side": {
-					"south": "mannish"
+					"south": "bree_stone_blind"
 				}
 			},
 			"evidence": "FEAT.633 (agreed with the House kit lead, 2026-12-26): Guard Watering Hole in the guard tower's house, \"Wooden walls frame this room in all directions but west\". FIX.2015 (2026-12-27): The timber south face uses the measured East Gate doorway’s mannish frame. Undo: drop this line (spec bree-house-walls)."

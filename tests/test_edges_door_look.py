@@ -217,6 +217,12 @@ class WhatASecretShows(unittest.TestCase):
     def test_a_secret_in_a_built_wall_shows_its_own_leaf(self):
         self.assertEqual(door_look.of(facts({"secret": True}, side_kind="stone", kit=KIT, built_kit=KIT))["found_leaf"], "")
 
+    def test_a_wall_slab_named_for_wood_is_a_board_once_found(self):
+        for named, found in (("board", ("board", "timber")), ("looseplank", ("board", "timber")), ("panel", ("", ""))):
+            look = door_look.of(facts({"secret": True, "family": "wall", "named": named, "names": [named, ""]},
+                                      side_kind="stone", kit=KIT, built_kit=KIT))
+            self.assertEqual((look["leaf"], look["found_leaf"], look["found_material"]), ("slab",) + found, named)
+
     def test_a_secret_hung_on_the_open_face_of_a_built_wall_shows_its_own_leaf(self):
         self.assertEqual(door_look.of(facts({"secret": True}, side_kind="none", built_kit=KIT))["found_leaf"], "")
 

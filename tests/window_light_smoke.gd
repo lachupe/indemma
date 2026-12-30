@@ -5,6 +5,12 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const PONY: String = "117079"
 const STREETS: int = 200
+const DEEP_HOUSES: int = 200
+const PLAN_DIR: String = "res://data/house_kit"
+const PLANS_AT_LEAST: int = 500
+const WINDOW_SPAN: float = 1.0
+const LAYER_GAP: float = 0.4
+const TWO_CELL_WINDOW: String = "117693"
 const OLD_CHANCE: float = 0.85
 const DAWN: float = 6.0
 const DUSK: float = 18.0
@@ -36,6 +42,8 @@ func run() -> void:
 	homes_are_calmer(pony)
 	for anchor: String in crowns:
 		one_house(anchor, TypedRead.dict(crowns, anchor))
+	layers_are_one_window()
+	windows_are_one_place()
 	far_town(HouseKitCrown.town_crowns(&"space:bree"))
 	all_lit_stays(pony)
 	nights_agree(HouseKitCrown.town_crowns(&"space:bree"))
@@ -88,7 +96,7 @@ func shares(crown: Dictionary, use: WindowLight.Use) -> Dictionary:
 		var had: Vector2 = seen.get(storey, Vector2.ZERO)
 		var most := 0.0
 		for i: int in STREETS:
-			var light := WindowLight.kit_pane("house %d" % i, use, row).r
+			var light := WindowLight.kit_pane("house %d" % i, use, row, {}).r
 			had += Vector2(1.0 if light > 0.0 else 0.0, 1.0)
 			most = maxf(most, light)
 		check(is_equal_approx(most, WindowLight.step_of(use, storey).y), "a lit window has the strength of its floor")
@@ -125,7 +133,7 @@ func one_house(anchor: String, crown: Dictionary) -> void:
 	check(laid("another room", crown, Vector3(Grid.SIZE, 0.0, 0.0)).data == panes.data, "%s: the windows are the same from another room of the house" % anchor)
 	var windows: Dictionary[String, float] = {}
 	for i: int in rows.size():
-		var window := TypedRead.text(rows[i], "key").get_base_dir()
+		var window := WindowLight.window_of(rows[i])
 		check(windows.get(window, panes.data[i].r) == panes.data[i].r, "%s: all glass of one window is lit alike: %s" % [anchor, window])
 		windows[window] = panes.data[i].r
 	print_house("near", anchor, crown, rows, panes.data, old_lit(old_draws(anchor), rows.size()))
@@ -153,6 +161,67 @@ func print_house(view: String, anchor: String, crown: Dictionary, rows: Array[Di
 			parts.append("%s %d>%d of %d @%.2f" % [WindowLight.Floor.find_key(storey), tally.y, tally.z, tally.x, WindowLight.step_of(use_in(crown), storey).y])
 	print("window_light|%s|%s|%s|%s|%s" % [view, anchor, RoomWords.name_of(map, anchor) if map.room_table.has(anchor) else "", WindowLight.Use.find_key(use_in(crown)), "; ".join(parts)])
 
+func layers_are_one_window() -> void:
+	var layers: Array[Dictionary] = []
+	for depth: float in [-10.03, -9.72]:
+		var part := "blind_glass" if layers.is_empty() else "window_pane"
+		layers.append({"key": "s1/north/10-14/%s" % part, "part": part, "origin": [0.0, 6.7, depth], "yaw": 180.0})
+	var panes := HouseKitCrown.Panes.new("", false)
+	var apart := 0
+	for i: int in DEEP_HOUSES:
+		panes.lodge({"placements": layers}, "house %d" % i, WindowLight.Use.HOME)
+		for layer: Dictionary in layers:
+			panes.add(Transform3D.IDENTITY, layer)
+		apart += int(panes.data[-1].r != panes.data[-2].r)
+	check(apart == 0, "two layers of one window either side of a cell edge are lit alike: %d of %d differ" % [apart, DEEP_HOUSES])
+
+func plans_in(value: Variant, title: String, found: Dictionary[String, Dictionary]) -> void:
+	if value is Dictionary:
+		var held: Dictionary = value
+		if held.has("placements"):
+			found[title] = held
+		for key: Variant in held:
+			if str(key) != "placements":
+				plans_in(held[key], "%s/%s" % [title, str(key)], found)
+	elif value is Array:
+		var list: Array = value
+		for i: int in list.size():
+			plans_in(list[i], "%s/%d" % [title, i], found)
+
+func plans_under(folder: String, found: Dictionary[String, Dictionary]) -> void:
+	for file: String in DirAccess.get_files_at(folder):
+		if file.ends_with(".json"):
+			plans_in(JsonFile.fixed(folder.path_join(file)), folder.path_join(file), found)
+	for inner: String in DirAccess.get_directories_at(folder):
+		plans_under(folder.path_join(inner), found)
+
+func windows_are_one_place() -> void:
+	var plans: Dictionary[String, Dictionary] = {}
+	plans_under(PLAN_DIR, plans)
+	var far_apart := PackedStringArray()
+	var split := PackedStringArray()
+	var moved: Dictionary[String, bool] = {}
+	for plan: String in plans:
+		var rows := glazed(plans[plan])
+		var rooms := WindowLight.rooms_of(plans[plan])
+		for i: int in rows.size():
+			var window := WindowLight.window_of(rows[i])
+			if rooms[window] != WindowLight.room_behind(rows[i]):
+				moved[plan.get_file()] = true
+			for j: int in i:
+				var gap := HouseKitParts.point(rows[i], "origin").distance_to(HouseKitParts.point(rows[j], "origin"))
+				var turn := angle_difference(deg_to_rad(TypedRead.num(rows[i], "yaw")), deg_to_rad(TypedRead.num(rows[j], "yaw")))
+				var told := "%s %s and %s, %.2f m" % [plan.get_file(), TypedRead.text(rows[j], "key"), TypedRead.text(rows[i], "key"), gap]
+				if WindowLight.window_of(rows[j]) == window:
+					if gap > WINDOW_SPAN:
+						far_apart.append(told)
+				elif gap < LAYER_GAP and is_zero_approx(turn):
+					split.append(told)
+	check(plans.size() > PLANS_AT_LEAST, "the crowns and plans are read: %d" % plans.size())
+	check(far_apart.is_empty(), "no window has glass more than %.1f m apart: %d pairs, %s" % [WINDOW_SPAN, far_apart.size(), ", ".join(far_apart.slice(0, 6))])
+	check(split.is_empty(), "glass standing together is one window: %d pairs, %s" % [split.size(), ", ".join(split.slice(0, 6))])
+	check(moved.keys() == [TWO_CELL_WINDOW], "only the window at %s takes a room other than the one behind its own glass: %s" % [TWO_CELL_WINDOW, str(moved.keys())])
+
 func far_town(crowns: Dictionary) -> void:
 	var draws := old_draws("space:bree")
 	for anchor: String in crowns:
@@ -165,9 +234,10 @@ func far_town(crowns: Dictionary) -> void:
 			near[TypedRead.text(glass[i], "key")] = panes.data[i].r
 		var rows: Array[Dictionary] = []
 		var data: Array[Color] = []
+		var rooms := WindowLight.rooms_of(crown)
 		for pane: Array in TypedRead.arr(TypedRead.dict(crown, "small"), "panes"):
 			var row := SmallTown.pane_row(crown, SmallTown.pane_pose(pane))
-			var light := WindowLight.kit_pane(WindowLight.house_name(crown, anchor), use, row)
+			var light := WindowLight.kit_pane(WindowLight.house_name(crown, anchor), use, row, rooms)
 			var key := TypedRead.text(row, "key")
 			check(key.is_empty() or light.r == near[key], "%s: %s is lit alike from far and near" % [anchor, key])
 			check(not key.is_empty() or HouseKitParts.point(row, "origin").y < Grid.LEVEL_HEIGHT, "%s: only a ground floor window is without its near twin" % anchor)
@@ -222,8 +292,8 @@ func strengths(glass: WindowLight.Glass) -> PackedFloat32Array:
 	return out
 
 func far_glass(anchor: String, crown: Dictionary) -> WindowLight.Glass:
-	var panes := HouseKitCrown.Panes.new(WindowLight.house_name(crown, anchor), false)
-	panes.use = use_in(crown)
+	var panes := HouseKitCrown.Panes.new(anchor, false)
+	panes.lodge(crown, anchor, use_in(crown))
 	for pane: Array in TypedRead.arr(TypedRead.dict(crown, "small"), "panes"):
 		var pose := SmallTown.pane_pose(pane)
 		panes.add(pose, SmallTown.pane_row(crown, pose))

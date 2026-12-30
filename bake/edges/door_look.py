@@ -466,6 +466,9 @@ def found_of(facts, leaf, by):
     if str(read_of(facts).get("family", "")) in SEEN_FAMILIES:
         by["found_leaf"] = "D4: a door the words name as one anyone sees, drawn as itself once found (FIX.475, FIX.512)"
         return {}
+    if leaf == "slab" and words.rx("door_look.WOOD_BOARD").search(str(door.get("named", "")).lower()):
+        by["found_leaf"] = "a slab of the wall named for wood: found, it is a board (door_look.WOOD_BOARD)"
+        return {"leaf": "board", "material": "timber"}
     family = str(door.get("family", ""))
     cover = str(door.get("cover", ""))
     kind = str(facts.get("side_kind", ""))
@@ -557,9 +560,9 @@ def arch_of(reading, culture, side_kit, growth):
         return {"kind": "timber", "kit": "timber", "bars": bars}
     if growth and not bars:
         return {"kind": "growth", "kit": "", "bars": False}
-    if culture == "elven" or wall_kits.people_kit(side_kit).startswith("elven"):
+    if culture == "elven" or wall_kits.people_of(side_kit).startswith("elven"):
         return {"kind": "elven_open", "kit": "elven", "bars": bars}
-    kit = side_kit if wall_kits.has_piece(side_kit, "gate") and wall_kits.base(side_kit) == "worked" else ""
+    kit = side_kit if wall_kits.has_piece(side_kit, "gate") and (wall_kits.base(side_kit) == "worked" or wall_kits.row(side_kit).get("stone") == "hewn") else ""
     return {"kind": "kit", "kit": kit, "bars": bars}
 
 

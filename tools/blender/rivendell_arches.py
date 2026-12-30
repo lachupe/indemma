@@ -9,6 +9,7 @@ arch. Distance levels are Godot's own: the import makes them (`meshes/generate_l
 """
 
 import contextlib
+import math
 import os
 import sys
 
@@ -38,18 +39,31 @@ def shaped(clear, spring, crown, broad=1.0):
             setattr(D, name, value)
 
 
+def ringed_star(solid, z):
+    def point(i, count, radius):
+        angle = math.tau * i / count
+        return 1.52 + radius * math.cos(angle), 3.13 + radius * math.sin(angle)
+
+    rings = [[(*point(i, 20, radius), z + lift) for i in range(20)] for radius, lift in ((0.51, 0), (0.474, 0.057), (0.439, 0))]
+    solid.loops(rings, (0.78, 1.0, 0.69))
+    star = [point(i, 16, (0.41, 0.115, 0.29, 0.115)[i % 4]) for i in range(16)]
+    solid.fill([(x, y) for x, y, _ in rings[-1]], lambda x, y: (x, y, z), [star], tone=0.77)
+    D.faceted(solid, star, (1.52, 3.13, z + 0.105), z)
+    return [[(x, y) for x, y, _ in rings[0]]]
+
+
 def built(shape):
     def make(part):
         with shaped(shape["CLEAR"], shape["SPRING"], shape["CROWN"], shape.get("broad", 1.0)):
-            C.laid(part, D.doorway())
+            C.laid(part, D.doorway(None if part.sheet.waves else shape.get("relief")))
     return make
 
 
 def sheet(gate, finish):
-    return D.stone_sheet(gate, finish, ("vine", "bow", "frieze"))
+    return D.gate_sheet(gate, finish, repeats=4)
 
 
-SHAPES = {"gate-small": SMALL, "gate-carved": dict(CARVED, broad=BROAD)}
+SHAPES = {"gate-small": SMALL, "gate-carved": dict(CARVED, broad=BROAD, relief=ringed_star)}
 PARTS = {name: (built(shape), sheet) for name, shape in SHAPES.items()}
 FINISHED = {"rivendell": ("gate-carved", "gate-small"), "havens": ("gate-small", "gate-carved")}
 

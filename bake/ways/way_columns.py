@@ -12,7 +12,7 @@ from bake.shared.way_shape import F, snapped
 OFFSETS = land_layout.OFFSETS
 
 
-def stacked(laid, rid, far, direction):
+def stacked(laid, rid, far, direction, kind):
     if laid is None or not far or far == rid or laid.frame_of(far) != laid.frame_of(rid) or deck_ends.bridged(laid, rid, far):
         return False
     rise = 1 if direction == "up" else -1
@@ -20,6 +20,9 @@ def stacked(laid, rid, far, direction):
     offset = (theirs[0] - mine[0], theirs[1] - mine[1], theirs[2] - mine[2])
     if offset == (0, 0, rise):
         return True
+    if offset == (0, 0, 2 * rise) and kind == "ladder":
+        rect = laid.rect_of(rid)
+        return rect == laid.rect_of(far) and not laid.taken_by(rect, laid.frame_of(rid), mine[2] + rise)
     return offset[2] == 0 and land_layout.rects_overlap(laid.rect_of(rid), laid.rect_of(far)) \
         and float(rise) * laid.floor_gap(far, rid) >= grid.LEVEL_HEIGHT * 0.5
 

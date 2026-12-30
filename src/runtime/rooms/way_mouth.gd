@@ -58,7 +58,7 @@ const BEHIND: int = 16
 const LIP_OUT: float = 0.02
 const LIP_IN: float = 0.01
 ## The shaft's shade at the cut (OpeningDark.shaft()'s UV.y): the lip darkens from the floor's stone to this, the walls on to the dark.
-const LIP_DEPTH: float = 0.4
+const LIP_DEPTH: float = 0.08
 
 static func reach() -> float:
 	return CLEAR + BAND - WayShape.opening_margin() + 0.35
@@ -93,14 +93,16 @@ static func stand_in_lid(anchor: Dictionary) -> bool:
 
 static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) -> Dictionary:
 	var out: Dictionary = anchor.duplicate()
-	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
-	if out[FINISH] == NATURAL and direction == "down" and planked(view, anchor):
-		out[FINISH] = FINISHED
+	out[FINISH] = opening_finish(WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock()), direction, anchor, planked(view, anchor))
 	out[SEED] = seed_of(view.id, direction)
 	out[OPEN_AIR] = (view.sky == BakedRooms.OPEN and free_standing(anchor)) or view.built_facts.open_air.get(direction, false)
 	out.merge(view.built_facts.way_trees.get(direction, {INTO_TREE: false, TREE_MODEL: "", TREE_PLATFORM: 0.0}), true)
 	out[DECK] = view.aloft
 	return out
+
+static func opening_finish(finish: String, direction: String, anchor: Dictionary, planks: bool) -> String:
+	var winds: bool = WayShape.round_hole(anchor) and not WayShape.shell_cut(anchor)
+	return FINISHED if finish == NATURAL and direction == "down" and (planks or winds) else finish
 
 static func planked(view: MapRoomView, anchor: Dictionary) -> bool:
 	if not bool(anchor.get("way_door", false)) or WayShape.shell_cut(anchor):
@@ -305,7 +307,7 @@ static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, l
 			return
 		m.lining(cut, lining_stuff, kind == "hole", anchor.get("lining_tops", PackedFloat32Array()), floored,
 			anchor.get("lining_skirt_tops", PackedFloat32Array()), open_through)
-		kerb(m, kind, material, cut)
+		kerb(m, kind, material, cut, bool(anchor.get(KitStair.BROKEN, false)))
 		return
 	var outline: PackedVector2Array = ring(cut, int(anchor.get(SEED, 0)))
 	var tops: PackedFloat32Array = anchor.get(TOPS, PackedFloat32Array())
@@ -321,10 +323,10 @@ static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, l
 
 ## The kerb of a straight opening (rough and finished rooms): a flight's kerb and rail, a hole cut as steps, a trapdoor's and a
 ## tree's frame.
-static func kerb(m: RoomWaysBuilder.Mesher, kind: String, material: String, cut: Rect2) -> void:
+static func kerb(m: RoomWaysBuilder.Mesher, kind: String, material: String, cut: Rect2, broken: bool = false) -> void:
 	match kind:
 		"stairs":
-			m.stair_edge(cut, material)
+			m.stair_edge(cut, material, broken)
 		"slope", "hole":
 			if RoomWaysBuilder.hewn(kind, material):
 				m.stair_edge(cut, material)

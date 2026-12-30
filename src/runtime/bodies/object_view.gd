@@ -84,15 +84,23 @@ func sphere(point: Vector3, radius: float, surface: Material) -> MeshInstance3D:
 	return mesh(shapes.sphere(radius, radius * 2), point, surface)
 
 static func warm_drawn() -> Array[Dictionary]:
+	var rows: Dictionary = PropNames.kind_rows()
 	var kinds: Dictionary[String, bool] = {}
-	named_in(PropNames.kind_rows(), kinds)
-	return built(kinds)
+	named_in(rows, kinds)
+	var drawn: Array[Dictionary] = built(kinds)
+	for row: Dictionary in rows.values():
+		var looks: Dictionary = row.get("appearances", {})
+		for look: String in looks:
+			var own: Dictionary[String, bool] = {}
+			named_in(looks[look], own)
+			drawn.append_array(built(own, look))
+	return drawn
 
-static func built(kinds: Dictionary[String, bool]) -> Array[Dictionary]:
+static func built(kinds: Dictionary[String, bool], variant: String = "") -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
 	for kind: String in kinds:
 		var view := RoomObjectView.new()
-		view.build(kind)
+		view.build(kind, variant)
 		drawn.append({"piece": view})
 	return drawn
 
@@ -270,8 +278,8 @@ func build(kind: String, variant: String = "") -> void:
 			build_sarcophagus()
 		"vine":
 			build_vine()
-		"fountain_jet":
-			build_fountain_jet()
+		"fountain_water":
+			build_fountain_water()
 		"windmill_tower":
 			build_windmill_tower()
 		"mill_shed":
@@ -724,17 +732,61 @@ func build_vine() -> void:
 		var strand: MeshInstance3D = cylinder(Vector3(x, top - length / 2, 0.02), 0.015, length, leaf)
 		strand.rotation.x = 0.06 * (i - 1.5)
 
-func build_fountain_jet() -> void:
+func fountain_streams() -> Mesh:
+	var flow := SurfaceTool.new()
+	flow.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ripple: TorusMesh = shapes.torus(0.115, 0.135, 16, 5)
+	for i: int in range(6):
+		var angle: float = i * TAU / 6.0
+		var out := Vector3(cos(angle), 0.0, sin(angle))
+		var spout: Vector3 = out * 0.80 + Vector3.UP * 0.96
+		var splash: Vector3 = out * 1.32 + Vector3.UP * 0.308
+		var start: Vector3 = spout
+		for step: int in range(1, 9):
+			var t: float = step / 8.0
+			var point: Vector3 = spout.lerp(splash, t) + Vector3.UP * (2.45 * t * (1.0 - t))
+			var span: Vector3 = point - start
+			var orientation := Basis(Quaternion(Vector3.UP, span.normalized()))
+			var section: CylinderMesh = shapes.cylinder(0.036, 0.036, span.length() + 0.02, 6, 0)
+			GpuReadback.append(flow, section, 0, Transform3D(orientation, (point + start) * 0.5))
+			start = point
+		GpuReadback.append(flow, ripple, 0, Transform3D(Basis.IDENTITY, start))
+	return GpuReadback.made(flow)
+
+func fountain_crystal() -> Mesh:
+	var cut := SurfaceTool.new()
+	cut.begin(Mesh.PRIMITIVE_TRIANGLES)
+	cut.set_smooth_group(-1)
+	var a := Vector3.RIGHT * 0.19
+	for side: int in range(1, 9):
+		var angle: float = side * TAU / 8.0
+		var b := Vector3(cos(angle), 0.0, sin(angle)) * 0.19
+		for point: Vector3 in [a, b, Vector3.UP * 0.32, b, a, Vector3.DOWN * 0.21]:
+			cut.add_vertex(point)
+		a = b
+	cut.generate_normals()
+	return GpuReadback.made(cut)
+
+func build_fountain_water() -> void:
+	var falling: StandardMaterial3D = material(Color(0.6, 0.8, 0.84), 0.2)
 	if appearance == "ulmo":
-		for i: int in range(6):
-			var turn: float = i * PI / 3.0 + PI / 6.0
-			cylinder(Vector3(cos(turn) * 1.15, 0.8, sin(turn) * 1.15), 0.03, 1.0, material(Color(0.36, 0.65, 0.68)))
+		mesh(shapes.built("ulmo_streams", fountain_streams), Vector3.ZERO, falling)
+		var crystal: StandardMaterial3D = material(Color(0.72, 0.95, 1.0, 0.72), 0.08, MaterialLibrary.ALPHA, 0.0, Color(0.56, 0.9, 1.0), 1.25)
+		mesh(shapes.built("ulmo_crystal", fountain_crystal), Vector3(0, 1.19, 0.74), crystal)
 		return
-	cylinder(Vector3(0, 0.8, 0), 0.2, 1.1, stone, 0.13)
-	cylinder(Vector3(0, 1.35, 0), 0.32, 0.1, stone)
-	for i: int in range(4):
-		var angle: float = i * PI / 2
-		cylinder(Vector3(cos(angle) * 0.27, 0.84, sin(angle) * 0.27), 0.025, 0.93, material(Color(0.36, 0.65, 0.68)))
+	var white: bool = appearance == "white_carved"
+	var pool: Vector2 = Vector2(1.28, 0.7) if white else Vector2(1.18, 0.54)
+	var bowl: Vector2 = Vector2(0.76, 1.88) if white else Vector2(0.52, 1.38)
+	var finial: float = 2.45 if white else 1.74
+	var water: StandardMaterial3D = material(Color(0.22, 0.48, 0.52), 0.15)
+	for level: Vector2 in [pool, bowl]:
+		cylinder(Vector3(0, level.y, 0), level.x, 0.02, water)
+	var reach: float = bowl.x + 0.14
+	var drop: float = bowl.y + 0.05 - pool.y
+	for i: int in range(8):
+		var turn: float = i * PI / 4.0
+		cylinder(Vector3(cos(turn) * reach, pool.y + drop / 2.0, sin(turn) * reach), 0.028, drop, falling, 0.016)
+	cylinder(Vector3(0, finial + 0.15, 0), 0.04, 0.3, falling, 0.015)
 
 func build_windmill_tower() -> void:
 	cylinder(Vector3(0, 1.8, 0), 1.1, 3.6, stone, 0.85)

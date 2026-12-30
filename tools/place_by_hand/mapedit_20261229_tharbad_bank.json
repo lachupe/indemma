@@ -1,0 +1,45 @@
+{
+	"name": "mapedit-20261229-tharbad-bank",
+	"who": "the user, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:11534",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-192.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1630 “Move the stable onto the bank and keep the river clear”: Put the stable against the south bank of the Greyflood (11593), with its hidden south door on Black Moon Street. Undo: drop this line"
+		},
+		{
+			"room": "map:11525",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-193.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1630 “Move the stable onto the bank and keep the river clear”: Keep an eight-metre alley between the stable and the market house, meeting 11524 west and 11498 east. Undo: drop this line"
+		}
+	],
+	"watch": [
+		11593,
+		11592,
+		11594,
+		11576,
+		11524,
+		11498,
+		11526,
+		11499,
+		11515
+	]
+}

@@ -50,6 +50,15 @@ func run() -> void:
 	await settle()
 	game = hud.menu.popup_of("Game")
 	check(registry.offline and "World" in menu_labels(game), "offline, the Game menu holds World: %s" % [menu_labels(game)])
+	var labels: Array[String] = menu_labels(game)
+	var world_at: int = labels.find("World")
+	var exit_at: int = labels.find("Exit Indemma")
+	check(world_at >= 0 and exit_at > world_at and exit_at == labels.size() - 1,
+		"offline, World sits above Exit Indemma and Exit Indemma stays last: %s" % [labels])
+	check(exit_at > 0 and game.is_item_separator(exit_at - 1),
+		"a separator stands between World and Exit Indemma")
+	hud.menu.refresh("Game")
+	check(not game.is_item_disabled(exit_at), "Exit Indemma stays enabled after refresh")
 	var top: PopupMenu = hud.menu.popup_of("World")
 	check(top != null and menu_labels(top).has("Changing weather") and menu_labels(top).has("The Darkness"),
 		"World holds the Darkness and Changing weather: %s" % [menu_labels(top) if top != null else []])

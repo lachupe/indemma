@@ -1,0 +1,25 @@
+{
+ "name": "fix1545-door-only-homes",
+ "who": "House kit worker, 2026-12-28 (FIX.1545), by the homes' own words",
+ "rooms": [],
+ "spaces": {
+  "space:large-smooth-cavern-2": {
+   "portals": {
+    "map:8030 east": {
+     "look": "door",
+     "facing": 270.0
+    }
+   },
+   "evidence": "103420 Large Smooth Cavern, entered from 8030 Bottom of a Waterfall in the Bruinen by its east way: \"As you pass through the mist a large cavern is revealed\", a cave behind the water, so no house stands there; the home is a door in the rock. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
+  },
+  "space:oropher-s-study-2": {
+   "portals": {
+    "map:105212 north": {
+     "look": "door",
+     "facing": 180.0
+    }
+   },
+   "evidence": "109998 Oropher's Study, entered from 105212 Graceful Archway by its north way: \"High above the ground, a graceful archway leads to the northern part of the Last Homely Home\", a room of the great house, so no house of its own stands there; the home is a door in its wall. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
+  }
+ }
+}

@@ -96,7 +96,8 @@ MOBS = "data/mobs/mobs.json"
 # Read by a resolver of their own, never as plain references (they name every file of their kind).
 RESOLVED_FILES = (PIECES, LOW_VARIANTS, CHARACTER_TIERS, CREATURE_TABLE)
 # Which piece a room kind may take: a piece name there is a use only through a room (the asset list).
-RULE_FILES = ("data/props/rules.json", "data/props/contents_kinds.json", "data/props/registry.json", "data/props/kit_styles.json")
+PROP_RULES = "data/props/rules.json"
+RULE_FILES = (PROP_RULES, "data/props/contents_kinds.json", "data/props/registry.json", "data/props/kit_styles.json")
 # JSON keys whose values are records of how a file was made, not uses (an item index's "record", a prompt, provenance).
 # "evidence": a hand entry's history in prose (the user's words, an undo note naming a retired model) is no use.
 RECORD_KEYS = {"record", "records", "prompt", "prompts", "reference", "references", "draft", "drafts", "provenance", "sources",
@@ -663,6 +664,8 @@ def add_variant_maps(census, root):
 def add_piece_aliases(census, root):
     """data/props/imported_pieces.json: a piece's name names its file (as a whole string, never from a rules file)."""
     pieces = (json_of(os.path.join(root, PIECES), {}) or {}).get("pieces", {})
+    models = (json_of(os.path.join(root, PROP_RULES), {}) or {}).get("model_set", {})
+    pairs = models.get("light_pairs", {})
     for name, row in pieces.items():
         rel = res_rel(str(row.get("path", "")))
         if census.known(rel):
@@ -670,6 +673,12 @@ def add_piece_aliases(census, root):
             census.keys[key].add(rel)
             census.piece_keys.add(key)
             census.whole_only.add(key)
+            full = models.get("replaced", {}).get(name, name)
+            placed = models.get("light_of", {}).get(full, full)
+            target = pairs.get(full, pairs.get(placed))
+            if target in pieces:
+                variant = res_rel(pieces[target]["path"])
+                census.variants[rel].append((variant, "Light pair of piece %s" % name))
         lods = row.get("lod")
         if isinstance(lods, dict):
             lods = list(lods.values())
@@ -678,7 +687,11 @@ def add_piece_aliases(census, root):
         for lod in lods or ():
             lod_rel = res_rel(str(lod))
             if census.known(lod_rel):
-                census.use(lod_rel, "imported_pieces:" + name, "lod of piece %s" % name)
+                label = "lod of piece %s" % name
+                if row.get("light_levels"):
+                    census.variants[rel].append((lod_rel, label))
+                else:
+                    census.use(lod_rel, "imported_pieces:" + name, label)
         prepared = res_rel(str(row.get("on_rock", "")))
         if census.known(prepared):
             census.use(prepared, "imported_pieces:" + name, "piece %s on rock" % name)

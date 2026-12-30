@@ -480,7 +480,7 @@ static func sheet_material(view: MapRoomView) -> ShaderMaterial:
 	if view == null or not int(view.floor_inputs.get("terrain_type", 0)) in FloorSlots.WATER_TYPES:
 		return null
 	var sheet: MeshInstance3D = MapTerrain.sheet_of(view)
-	return sheet.material_override as ShaderMaterial if sheet != null else null
+	return PieceSurfaces.own_override(sheet) as ShaderMaterial if sheet != null else null
 
 func describe(id: String) -> String:
 	var cover: Vector4 = believed.get(id, Vector4.ZERO)

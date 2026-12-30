@@ -7,7 +7,6 @@ extends RefCounted
 ## leaf: a slab of smooth grey stone across the side, and on its face toward the room thin pale lines barely seen in
 ## the rock. The lines are our own simple design (an arch on two pillars, a tree by each, a crown under seven stars, an
 ## eight-rayed star in the middle), drawn from the strokes below, not from Tolkien's drawing or any picture of it.
-## Their `glow` (an instance uniform, 0..1, 0 by default) lights them; set_glow() is what a later trigger calls.
 ## A hand's `door_sizes` on the side (the edge's door "size", MapPresentation.stated_side(), 1 unsaid) scales the whole face: its
 ## flat, its feathered rim and top fall, the opening and the Doors, and the picture (the user, 2026-10-31, review round 2 of the
 ## mapedit batch: "The entrances are way too massive."; the West-gate of Moria keeps 1, MAPEDIT.148).
@@ -17,6 +16,7 @@ const LOOK: String = OverlaySchema.DOOR_LOOK_INLAY
 ## The words that take this path; "rockdoor" is the face, recess and leaves with no picture (a cave's door in the mountain).
 const LOOKS: Array[String] = OverlaySchema.INLAID_LOOKS
 const LINE_SHADER: Shader = preload("res://src/runtime/world/shaders/inlay_lines.gdshader")
+const GLOW_STEP: float = 1.0 / 16.0
 ## The flat of the face the picture is on (MAPEDIT.148: "about as big" as the grey slab it replaced, 9 by 8.5), round the Doors.
 const FLAT := Vector2(9.0, 8.5)
 ## How far the face's sides run on past the flat while falling back into the rock, and how much the edge wanders; how high its
@@ -92,10 +92,11 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 	var inward: Vector3 = (to_view * turn).affine_inverse() * Vector3(0.0, (to_view * turn).origin.y, 0.0)
 	var room_way: float = 1.0 if (inward.z >= 0.0) != turned else -1.0
 	var set_back: float = NAN
-	var cut: float = baked_cut(catalogue, view.id, BakedRooms.SIDES[side])
+	var seen: WayLookSide = WayLookSide.of(view, holder, side)
+	var cut: float = baked_cut(catalogue, seen.room, BakedRooms.SIDES[seen.side])
 	if cut > 0.0:
 		set_back = cut + INTO_CLIFF
-		turn = turn * Transform3D(Basis(), Vector3(baked_along(catalogue, view.id, BakedRooms.SIDES[side]), 0.0, 0.0))
+		turn = turn * Transform3D(Basis(), Vector3(baked_along(catalogue, seen.room, BakedRooms.SIDES[seen.side]), 0.0, 0.0))
 	if not is_nan(set_back) and set_back > INTO_CLIFF:
 		turn = turn * Transform3D(Basis(), Vector3(0.0, 0.0, -room_way * (set_back - INTO_CLIFF)))
 		ground = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
@@ -112,7 +113,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 	face.set_meta("made", "inlay")
 	holder.add_child(face)
 	face.transform = turn * Transform3D(Basis(Vector3.UP, 0.0 if room_way > 0.0 else PI), Vector3(0.0, foot, 0.0))
-	if not MapRoomView.looks_out(catalogue, view.id, side):
+	if not MapRoomView.looks_out(catalogue, seen.room, seen.side):
 		var dark := MeshInstance3D.new()
 		dark.name = "InlayRecess"
 		var hole := BoxMesh.new()
@@ -294,10 +295,10 @@ static func split_strokes(lines: Array[PackedVector2Array]) -> Array:
 			(left if run_left else right).append(run)
 	return [left, right]
 
-## Lights the lines of every inlay under `root` (0 faint, 1 shining).
 static func set_glow(root: Node, value: float) -> void:
+	var shine: float = snappedf(clampf(value, 0.0, 1.0), GLOW_STEP)
 	for found: Node in root.find_children(LINES_NODE, "MeshInstance3D", true, false):
-		(found as GeometryInstance3D).set_instance_shader_parameter("glow", clampf(value, 0.0, 1.0))
+		PieceSurfaces.dress(found as GeometryInstance3D, {&"glow": shine if shine > 0.0 else null})
 
 ## The picture's strokes: polylines in the face's plane, x across (0 the middle), y up from the picture's foot.
 static func strokes() -> Array[PackedVector2Array]:

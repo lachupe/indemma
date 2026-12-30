@@ -1,0 +1,48 @@
+{
+	"name": "mapedit-20261229-tharbad-inn",
+	"who": "the user, 2026-12-29",
+	"spaces": {
+		"space:the-dungeons-of-tharbad": {
+			"add": [
+				"map:11706",
+				"map:116475",
+				"map:93650"
+			],
+			"front": "map:116474 down",
+			"into": "map:116475",
+			"portals": {
+				"map:116474 down": {
+					"look": "none",
+					"evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Yes, move the staircase into the city. Sewers start N D.\" Enter The Cellar from The Staircase. Undo: drop this line"
+				},
+				"map:93651 down": {
+					"look": "none",
+					"evidence": "MAPEDIT.474/438: the second way in, down from the stone building (93651, now in the world beside Approaching the North Gate) into its Muddy Cellar (93650); no model at it yet Undo: drop this line (spec tharbad)"
+				}
+			},
+			"evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Yes, move the staircase into the city. Sewers start N D.\" Supersedes MAPEDIT.426 for The Staircase only. Keep The Cellar in the dungeons and the second entrance below the stone building. Undo: drop this line and restore the tharbad spec."
+		}
+	},
+	"rooms": [
+		{
+			"room": "map:116474",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-189.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Yes, move the staircase into the city. Sewers start N D.\" Place The Staircase north of the bar (11532) beneath the roof (11582), with the cellar down. Undo: drop this line"
+		},
+		{
+			"room": "map:116475",
+			"frame": "space:the-dungeons-of-tharbad",
+			"at": [
+				228.0,
+				-187.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.1591 (the user, 2026-12-29): \"Sewers start N D.\" Keep The Cellar in its existing dungeon cell when it becomes the first room below the city staircase. Undo: drop this line"
+		}
+	]
+}

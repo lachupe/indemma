@@ -88,6 +88,9 @@ static func bent_edge(lane: Vector4, bend: Vector2, side: int, along: float, plo
 	return edge * sqrt(1.0 + slope * slope) + RoadLines.road_bend(offset, reach, wide, out) * (-1.0 if side < 2 else 1.0)
 
 static func flank_edge(profile: Dictionary, lane: Vector4, bend: Vector2, side: int, along: float, plot: Vector2) -> float:
+	if bend.is_zero_approx() and not TypedRead.text(profile, "bay_kit").is_empty():
+		var flare := clampf((HALF - absf(along)) / RUN_MIN, 0.0, 1.0)
+		along = signf(along) * HALF * (1.0 - flare)
 	var edge := bent_edge(lane, bend, side, along, plot)
 	var axis: int = 2 if side % 2 == 1 else 0
 	if keeps_width(profile, lane, axis, signf(RectIndex.side_normal(side)[axis]), plot[side % 2]):
@@ -117,7 +120,7 @@ static func shape(plot: Vector2, lane: Vector4, bend: Vector2, profile: Dictiona
 		if is_equal_approx(absf(at[across]), HALF) and absf(inward[across]) > 0.99:
 			var wide := plot.y if across == 2 else plot.x
 			var side := int(lane.w) + (0 if at[across] < 0.0 else 2)
-			var edge := flank_edge(profile, lane, bend, side, at[2 - across], plot)
+			var edge := flank_edge(profile, lane, bend, side, toe[2 - across], plot)
 			toe[across] = signf(at[across]) * edge / wide
 			lip[across] = signf(at[across]) * (edge + CURB_WIDTH) / wide
 	var at_height: float = ground.call(at)
@@ -383,6 +386,9 @@ static func way_on(catalogue: MapCatalogue, id: String, side: int, placing := fa
 	var face := HouseDoor.entry_face(catalogue, id, Grid.SIDES[side]) if placing else HouseDoor.known_face(catalogue, id, Grid.SIDES[side])
 	var far := TypedRead.text(face, "far")
 	if far.is_empty() or catalogue.layout.frame_of(far) != catalogue.layout.frame_of(id) or not is_street(catalogue, far):
+		return face
+	var kind := TypedRead.text(WayRecords.side_row(catalogue, id, Grid.SIDES[side]), "kind")
+	if not kind.is_empty() and kind != "open":
 		return face
 	var beyond := HouseKitCrown.street_widths(far)
 	if beyond.y > 0.0 and side % 2 == int(beyond.w):

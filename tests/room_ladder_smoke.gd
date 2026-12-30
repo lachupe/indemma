@@ -1,6 +1,16 @@
 # tier: fast
 extends "res://tests/far_ring_smoke.gd"
 
+class SlowFrame extends Node:
+	func _process(_delta: float) -> void:
+		OS.delay_msec(45)
+
+class SwitchedPacing extends "res://src/runtime/core/play_pacing.gd":
+	var gives_turns: bool = false
+
+	func least_turn() -> int:
+		return super.least_turn() if gives_turns else 0
+
 func run() -> void:
 	var laptop: String = GraphicsSettings.PRESETS["laptop"]["props"]
 	set_word(laptop)
@@ -16,11 +26,110 @@ func run() -> void:
 	await check_cancel(window)
 	check_rungs(window)
 	check_side_rebuild(window)
+	check_build_now(window)
+	check_ahead_apart(window)
+	check_lay_order(window, Vector2i(6, -6), false)
+	check_lay_order(window, Vector2i(0, 6), true)
+	await check_slow_frames(window)
 	set_word("")
 	window.queue_free()
 	await process_frame
 	print("Room ladder smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_build_now(window: MapWindow) -> void:
+	window.settle_now()
+	check_eq(window.ladder.props_waiting(), 0, "nothing waits for props in a settled window")
+	var view: MapRoomView = window.ladder.build_now(window.current, window.active_frame)
+	check_eq(view.rung, RoomRung.PROPS, "a room built at once is finished at once")
+	check_eq(window.ladder.props_waiting(), 0, "and leaves nothing waiting behind for its props")
+	check(window.ladder.idle(), "so the ladder is idle without a sweep")
+	window.plans.forget(view)
+	view.free()
+
+func check_ahead_apart(window: MapWindow) -> void:
+	window.settle_now()
+	check(window.filled() and not window.scene_waiting(), "a settled window is filled and misses nothing")
+	window.ladder.build_ahead(at(Vector2i(6, 6)), window.active_frame, func(_view: MapRoomView) -> void: pass)
+	check(window.ladder.background_waiting(), "a room built ahead waits for the background's turn")
+	check(window.filled(), "and does not hold back that the place is built")
+	check(not window.ladder_waiting() and not window.scene_waiting(), "nor does it take the window's turn or slow the frames")
+	window.ladder.drop_all()
+
+func check_lay_order(window: MapWindow, spot: Vector2i, behind: bool) -> void:
+	window.settle_now()
+	window.resting_pool.flush_resting()
+	var body: String = at(spot)
+	var before: Dictionary[String, bool] = {}
+	for id: String in window.views:
+		before[id] = true
+	var said: String = "in the background's turn" if behind else "in the step"
+	window.refresh(body)
+	var limit: int = Time.get_ticks_msec() + 30000
+	while (window.ladder.rooms_building() > 0 or not window.pending.is_empty()) and Time.get_ticks_msec() < limit:
+		window.ladder.step(Time.get_ticks_usec() + 100000)
+	for id: String in window.desired:
+		if id != body and laid_rung(window, id) >= RoomRung.SHELL:
+			before[id] = true
+	while window.plans.ready.size() < window.plans.waiting.size() and Time.get_ticks_msec() < limit:
+		OS.delay_msec(1)
+		window.plans.poll()
+	check(window.plans.ready.size() > 1 and laid_rung(window, body) < RoomRung.SHELL,
+		"every queued room's plan has come in and none is laid yet (%s): %d" % [said, window.plans.ready.size()])
+	var early: Array[String] = []
+	for turn: int in range(4000):
+		if laid_rung(window, body) == RoomRung.PROPS:
+			break
+		if behind:
+			window.ladder.step_background(Time.get_ticks_usec() + 1000)
+		else:
+			window.ladder.step(Time.get_ticks_usec() + 1000)
+		if laid_rung(window, body) < RoomRung.PROPS:
+			for id: String in window.desired:
+				if id != body and not before.has(id) and laid_rung(window, id) >= RoomRung.SHELL and not id in early:
+					early.append(id)
+	check_eq(laid_rung(window, body), RoomRung.PROPS, "the body's room is built through its rungs (%s)" % said)
+	check(early.is_empty(), "nearest first (ADR 0476): no farther room's plan is laid while the body's room has its props to go (%s): %s" % [said, early.slice(0, 6)])
+	window.ladder.settle()
+
+func laid_rung(window: MapWindow, id: String) -> int:
+	var view: MapRoomView = window.views.get(id)
+	if view == null:
+		view = window.resting_pool.resting.get(id)
+	return view.rung if view != null else RoomRung.NONE
+
+func room_to_build_ahead(window: MapWindow) -> String:
+	for id: String in cells.values():
+		if window.reach_preload.wants_ahead(id):
+			return id
+	return ""
+
+func check_slow_frames(window: MapWindow) -> void:
+	window.settle_now()
+	var ahead: String = room_to_build_ahead(window)
+	check(not ahead.is_empty(), "the made-up map has a room to build ahead")
+	var slow := SlowFrame.new()
+	slow.process_priority = 1
+	root.add_child(slow)
+	var pacing := SwitchedPacing.new()
+	window.budget.pacing = pacing
+	window.budget.play_turn = func(budget: FrameBudget) -> void:
+		budget.pacing.update(Time.get_ticks_usec(), true, false, false, true, budget.delays)
+	check(await await_frames_until(pacing.quiet, 10.0), "the window counts as quiet online play")
+	var built: Array[String] = []
+	window.ladder.build_ahead(ahead, window.active_frame, func(view: MapRoomView) -> void:
+		built.append(view.id)
+		view.queue_free())
+	for frame: int in range(30):
+		await process_frame
+	check(built.is_empty() and window.ladder.background_waiting(), "without a turn of its own the room waits as long as the frames are slow")
+	pacing.gives_turns = true
+	var frames: int = 0
+	while built.is_empty() and frames < 200:
+		await process_frame
+		frames += 1
+	check(built == [ahead], "online, in frames of 45 ms, a room built ahead is still finished (%d frames)" % frames)
+	slow.queue_free()
 
 func check_order(window: MapWindow) -> void:
 	var body: String = at(Vector2i(-6, -6))

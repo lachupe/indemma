@@ -173,6 +173,10 @@ func the_one_line() -> void:
 	id = str((quiet[-1] as Dictionary).get("id", ""))
 	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": id, "text": LevelRequest.REQUEST, "status": "failed", "reason": "timeout", "lines": [], "paged": false, "complete": false}]])
 	check(info_lines().size() == 2 and info_lines()[1] == "level and experience: not read (no reply from MUME)", "a failed level read: %s" % [info_lines()])
+	reads.ask("prac")
+	id = str((quiet[-1] as Dictionary).get("id", ""))
+	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": id, "text": "prac", "status": "refused", "reason": "question open", "lines": [], "paged": false, "complete": false}]])
+	check(info_lines().size() == 3 and info_lines()[2] == "prac: not read (MUME waits for your answer to its question)", "a read refused for MUME's open question: %s" % [info_lines()])
 
 func reconnect(state: Dictionary) -> void:
 	link.link_state_changed.emit("disconnected")

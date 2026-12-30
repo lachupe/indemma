@@ -6,11 +6,13 @@
   - lint: no module of tools/ but hand_layers.py names a hand layer's file in code, and the old swallowing readers are gone;
   - the reading facts' one reader (bake.land.readings.read_reading_facts()): load_reading_facts() and room_planes.story_orders() both
     skip a fact naming a room not on the map (the file carries no map stamp), and a broken terrain_facts_hand.json stops them;
-  - the shipped layers pass the reader.
+  - the shipped layers pass the reader;
+  - a room's `hand` list replaces the one of an earlier layer, so a layer read after readings.json keeps every prop it states, with its evidence.
 
     python3 -m unittest tests.test_hand_layers
 """
 import ast
+import collections
 import json
 import os
 import shutil
@@ -29,6 +31,7 @@ from bake.land import hand
 from bake.inputs import hand_readers
 from bake.inputs import hand_layers  # noqa: E402
 from bake.shared import hand_layer_files  # noqa: E402
+from bake.shared import overlay_defaults  # noqa: E402
 
 PROVENANCE = {"reason": "the user asked", "author": "the user", "made": "2026-10-28"}
 ABOVE = dict(PROVENANCE, id="HS.1", kind="above", rooms=["1", "2"])
@@ -231,6 +234,39 @@ class OneReader(unittest.TestCase):
         for module in ("hand.py", "story.py"):
             with open(os.path.join(ROOT, "bake", "land", module), encoding="utf-8") as handle:
                 self.assertNotIn("except (OSError, ValueError)", handle.read(), module)
+
+
+class HandLists(unittest.TestCase):
+    READINGS = "data/overlays/readings.json"
+
+    @staticmethod
+    def dropped(earlier, later):
+        lost = {}
+        for key, row in later.items():
+            if "hand" not in row or "hand" not in earlier.get(key, {}):
+                continue
+            missing = (collections.Counter((item["prop"], item.get("evidence", "")) for item in earlier[key]["hand"])
+                       - collections.Counter((item["prop"], item.get("evidence", "")) for item in row["hand"]))
+            if missing:
+                lost[key] = sorted({prop for prop, _ in missing})
+        return lost
+
+    def rooms(self, rel):
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+            return json.load(handle).get("rooms", {})
+
+    def test_a_list_that_replaces_another_is_seen_to_drop_it(self):
+        earlier = {"1": {"hand": [{"prop": "corpse"}, {"prop": "campfire"}]}, "2": {"hand": [{"prop": "roots"}]}}
+        later = {"1": {"hand": [{"prop": "campfire"}, {"prop": "bones"}]}, "2": {"gloom": 0.3}}
+        self.assertEqual({"1": ["corpse"]}, self.dropped(earlier, later))
+
+    def test_no_later_layer_drops_what_readings_states(self):
+        readings = self.rooms(self.READINGS)
+        later = overlay_defaults.DEFAULTS[overlay_defaults.DEFAULTS.index(self.READINGS) + 1:]
+        self.assertIn(overlay_defaults.HAND, later)
+        for rel in later:
+            with self.subTest(layer=rel):
+                self.assertEqual({}, self.dropped(readings, self.rooms(rel)))
 
 
 if __name__ == "__main__":

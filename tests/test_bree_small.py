@@ -52,6 +52,17 @@ class BreeSmallTests(unittest.TestCase):
         ey = np.array([4.0, 4.0, -y, 0.0, 0.0, y])
         np.testing.assert_array_equal(socket_fit.ditch_part(row, ex, ey), [True, True, True, False, False, False])
 
+    def test_far_model_leaves_out_only_a_house_box_that_others_cover(self):
+        def box(x0, x1, high):
+            return {"x0": x0, "x1": x1, "z0": 0.0, "z1": 1.0, "y0": 0.0, "yridge": high}
+
+        west, east = box(0.0, 1.0, 1.4), box(1.0, 2.0, 1.4)
+        covered, taller, sticking_out = box(0.5, 1.5, 1.2), box(0.5, 1.5, 1.6), box(1.5, 2.5, 1.2)
+        self.assertEqual(small.shown_boxes([west, east, covered]), [west, east])
+        self.assertEqual(small.shown_boxes([west, east, taller]), [west, east, taller])
+        self.assertEqual(small.shown_boxes([west, east, sticking_out]), [west, east, sticking_out])
+        self.assertEqual(len(small.shown_boxes([west, dict(west)])), 1)
+
     def test_terrain_at_the_top_of_the_town_joins_the_hill(self):
         data = {}
         with patch.object(small, "town_ground", return_value=0.25), patch.object(small, "hill_height", side_effect=lambda _, x, z: max(0.0, (-z - 3.0) * 0.4)):

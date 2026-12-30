@@ -24,8 +24,17 @@ static func known_face(catalogue: MapCatalogue, room: String, direction: String)
 static func drawn_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
 	return {} if WayRecords.side_concealed(catalogue, room, direction) else entry_face(catalogue, room, direction)
 
+static func kept_from_outside(catalogue: MapCatalogue, room: String, direction: String) -> bool:
+	return kept_from_beyond(catalogue, WayRecords.side_row(catalogue, room, direction), room)
+
 static func kept_from(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
 	return catalogue != null and (catalogue.side_concealed(row) or room in walled_for(catalogue, row))
+
+static func kept_from_beyond(catalogue: MapCatalogue, row: Dictionary, room: String) -> bool:
+	return catalogue != null and (catalogue.side_concealed(row) or Array(walled_for(catalogue, row)).any(func(other: String) -> bool: return other != room))
+
+static func house_shut(catalogue: MapCatalogue, rooms: Array) -> bool:
+	return catalogue != null and catalogue.house_shut(rooms, func(row: Dictionary, room: String) -> bool: return kept_from_beyond(catalogue, row, room))
 
 static func house_on(layout: MapLayout, id: String) -> bool:
 	return layout.ground.building_sockets.has(id) or HouseKitRoofs.roofed(layout, id) or SpaceRead.house_model(layout, layout.space_of(id))

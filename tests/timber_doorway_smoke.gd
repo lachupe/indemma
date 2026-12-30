@@ -30,10 +30,10 @@ func run() -> void:
 		var leaves: Array = view.find_children(WayLid.LEAF_NAMES[0] + "*", "MeshInstance3D", true, false) + view.find_children(WayLooks.PIECE + "*", "MeshInstance3D", true, false)
 		var meshes: Array = leaves.map(func(leaf: Node) -> Mesh: return (leaf as MeshInstance3D).mesh)
 		var timber: bool = timber_mesh != null and timber_mesh in meshes
-		var dungeon: bool = CaveKit.door_leaf() != null and CaveKit.door_leaf() in meshes
+		var plain: bool = [false, true].any(func(stony: bool) -> bool: return CaveKit.door_leaf(stony) != null and CaveKit.door_leaf(stony) in meshes)
 		var want: bool = id in ["10", "11", "12"]
-		check(timber == want and (not want or not dungeon),
-			"Door '%s' in a %s wall %s the timber pair and %s the dungeon kit's leaf (%d leaves)" % [names[id],
+		check(timber == want and (not want or not plain),
+			"Door '%s' in a %s wall %s the timber pair and %s the plain house leaf (%d leaves)" % [names[id],
 				"stone" if id == "15" else "timber", "hangs" if want else "does not hang", "not" if want else "may be", leaves.size()])
 		check(not leaves.is_empty(), "Door '%s' has a leaf" % names[id])
 		view.free()

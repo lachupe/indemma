@@ -46,7 +46,7 @@ about first and kept as a `.bak` file.
 | Top left | Your frame: portrait, hit points, mana and moves with MUME's words ("hurt", "tired"), experience as a hairline, the effects on you. A bar says "—" until MUME has reported; a word without figures shows over a hatched estimate |
 | Under it | The **room card**: name, kind of place, who and what is here, the exits as MUME writes them (`[east]` shut, `(east)` open) and secret doors' names on their own line. The icons at the name's end copy the room number and open **Details** |
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
-| Top right | One strip along the top edge: the sound button; the **capture** dot (lit while what MUME sends is kept) and the auto-examine **eye** (click on or off, right-click for mode and targets); frames per second with the slow-frame time under it; ping with packet loss under it; the link mark (a click connects, or cancels a waiting connection; while you are connected it offers **Disconnect**), the report flag and, in the corner, the gear of the **game menu**. Point at either pair of numbers for what they mean, click to keep that open. The minimap lies under it, with the room grid and the magnifier (find a room) in its upper right corner, right below the gear, MUME's time and moon in its lower right corner, and the place picture under it (offline the time, weather and ground buttons stand left of the picture) |
+| Top right | One strip along the top edge: the sound button; the auto-examine and consent **eye** (a click opens the switches for what is sent and what Indemma examines by itself, or the data collection program page while you share nothing); frames per second with the slow-frame time under it; ping with packet loss under it; the link mark (a click connects, or cancels a waiting connection; while you are connected it offers **Disconnect**), the report flag and, in the corner, the gear of the **game menu**. Point at either pair of numbers for what they mean, click to keep that open. The minimap lies under it, with the room grid and the magnifier (find a room) in its upper right corner, right below the gear, MUME's time and moon in its lower right corner, and the place picture under it (offline the time, weather and ground buttons stand left of the picture) |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
 | Bottom middle | The target's line (in a fight: Flee, Look), the target and door you have selected, twelve slots for skills, spells, commands and aliases (F1 to F10 and F12 as shipped), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
@@ -56,7 +56,7 @@ no key labels and play has no tooltips except the creature and item cards.
 
 The **Log** shows recent lines flowing up over the command line; **Ctrl+L** switches between the Log and the transcript.
 Scrolling back splits the view: history above, live lines below; Escape joins them.
-Click the gear beside the command line to switch **Full screen transcript**, room descriptions, boards and viewed texts,
+Click the gear beside the command line to switch **Full screen transcript**, **Auto-resize Log**, **Auto-resize Transcript**, room descriptions, boards and viewed texts,
 timestamps, or the Log’s own and automatic commands on or off. Choose **More settings…** for text size, backgrounds
 and scrollback. Gags, levels and marks are at the bottom of that window. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
@@ -84,13 +84,13 @@ position is known the figure is a pale **spirit**. If another client plays the s
 follows it and the link mark says **Watching**. Offline you walk freely. `#goto ID` on the command line moves the
 view to a room by its map id.
 
-In **first person** the mouse looks around. Looking at the way up or down, W takes it. The keypad keeps its compass in
+From the high view, **first person** opens looking the way your character faces. Going into or out of first person leaves the people in the room standing as they were, also those outside the picture. In first person the mouse looks around. Looking at the way up or down, W takes it. The keypad keeps its compass in
 every view. Hold Ctrl to free the pointer for
-a moment. Escape frees it until you press Escape again. A crosshair marks the middle; a click picks whoever is under it.
+a moment. Escape frees it until you press Escape again. A crosshair marks the middle; a left click examines whoever is under it.
 
 **Drag with the left mouse button** to pan the main view. Middle drag and Shift + left drag also pan.
 Choose **Reset view** on the quick-action bar to follow your character again. You can also use the minimap’s
-View menu or type `#view reset`. Right click opens the room menu, right drag orbits and the wheel zooms.
+View menu or type `#view reset`. A right click targets the thing under the pointer (on bare ground it does nothing), right drag orbits and the wheel zooms.
 In high view the wheel sets two heights. Turned while you walk or run without pausing, it sets how far out the camera is on the move, for the
 rest of the session. Turned while you stand, it sets the zoom at rest. Reset view puts both back.
 
@@ -106,8 +106,9 @@ the keys still play while it is open.
 
 | Input | Action |
 |---|---|
-| Left click on a figure, or its row on the room card | Select it and open its card. Double click to target it |
-| Right click on a figure | Examine it: the details dialog with its condition, equipment and verbs |
+| Left click on a figure, or its row on the room card | Examine it: the details dialog with its condition, equipment and verbs. The figure is selected, the target stays |
+| Right click on a figure, or its row | Make it your target; nothing is sent |
+| Double click on a figure, or its row | Give it a new random label |
 | Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room, friends too |
 | Ctrl+Tab | Next ally |
 | F11 | Report a bug: say what went wrong and press Enter |
@@ -166,15 +167,19 @@ A secret door's name is used as the [Discovery setting](#discovery-mode) allows.
 
 ## Cards and keepers
 
-The **thing card** stands beside a figure or a thing with what is known of it and its verbs as buttons: Examine,
-Ask, Say, Tell, Follow, Protect, the friend marks for people; Examine and Get for a thing; Look in, Open, Close,
-Unlock, Pick the lock, Lock and Get for a container or a corpse. Ask, Say and Tell put words on the command line and
-send nothing. A keeper's card has his role's verbs first: **Trade** (shop), **Practise** (guild) and **Rent** at
-an inn, which asks the price and then reads **Rent now**. The card closes on Escape, a click elsewhere, the camera
-moving, the room changing or a fight starting. Resting the pointer on a creature shows its hover card.
+The **details dialog** of a figure (a left click) has its verbs as buttons: Ask, Say, Tell, Follow and Protect.
+Ask, Say and Tell put words on the command line and send nothing. A keeper's dialog has his
+role's verbs first: **Trade** (shop), **Practise** (guild) and **Rent** at an inn, which asks the price and then reads
+**Rent now**.
+
+The **thing card** stands beside a thing with what is known of it and its verbs as buttons: Examine and Get for a
+thing; Look in, Open, Close, Unlock, Pick the lock, Lock and Get for a container or a corpse. The card closes on
+Escape, a click elsewhere, the camera moving, the room changing or a fight starting. Resting the pointer on a creature
+shows its hover card.
 
 Loot on the ground shows as small pictures: a left click lists everything lying here with Grab all, a right click
 gets that thing. Double click a thing in the room to take it.
+On the Ground tab of Equipment & inventory a click and a double click on a row do the same as on the thing in the room.
 
 ## Inventory and the character
 
@@ -185,6 +190,13 @@ if it says no. Moves go out in a fight too. After something you carry changes, t
 wait a moment while the window says "Reading your inventory again…"; a thing with a word of its own works on. **P** (or Info) opens the character sheet from `stat`, `score` and
 `info`; Skills opens your skills and spells in any room. Trading, Inn and Guild open the keepers' windows where a
 keeper stands.
+
+## When MUME asks
+
+A question from MUME with listed answers, such as `[yes/no]`, shows as a card over the other windows, one button for each
+answer. A press sends that answer as written. The card closes when the question is over. **Escape** hides it and sends
+nothing; you can still type the answer. Nothing is answered for you: while the question is open the game sends nothing
+by itself, your actions, timers and scripts do not send, and a #travel walk stops.
 
 ## Typing commands
 
@@ -240,6 +252,9 @@ and **Reset to built-in** restores the default. The command line has its own con
 a different job in play. Search for `#edit` to find these shortcuts or `#camera` to change zoom and drag controls.
 You can reopen the editor from the game menu if you change its shortcut.
 
+Two keys can make a combo: `#bind W+E=we` runs `we` when you hold W and tap E, once for each tap. W and E alone then act
+when you let them go, and only if you pressed no other key meanwhile.
+
 **From** in each list names the file a line comes from. Choose a file to read it in its own order, or tick
 **Show overridden** to see the lines another file replaces. **Copy file path** shows its path and copies it, and **Setup…** shows the
 proposed setup again.
@@ -288,16 +303,17 @@ project with the room it is about and the map's version. It changes nothing in y
 on your computer and is sent later; the Log says what became of it. In Discovery mode you can report only rooms your
 character has entered.
 
-You can send reports only as a member of the **data collection program**. The game asks once whether you want to join.
-To join or opt out later, open **Settings › Profiles & Data › Data collection program…**. Nothing in this list is sent
-unless you are a member.
+The game asks once what you want to share. Everything is off until you tick it. Change it at any time under
+**Settings › Profiles & Data**, on the page **Data collection program…** or, for what you discover, in the menu of the eye at the top right.
 
-- While you are a member, the game also sends what it **learns as you play** about items, exits, mobs and
-  rooms that differ from the map. These records
-  do not carry your character's name.
-- When you join you may say **how to reach you** with questions or feedback: a Discord name, an email address or a MUME
+- **What you discover** has a **Send** switch each for rooms that differ from the map, exits, items, creatures and objects: what MUME writes
+  about them goes to the project, without your character's name.
+- Items, creatures and objects also have an **Examine** switch: Indemma then examines new ones by itself, never players and
+  not during fights. It needs Send for the same kind. It never looks along exits by itself.
+- **Your avatar**: other players who share theirs see you with it. Your name goes only in scrambled form.
+- **Your tickets**: reports are sent only while this is ticked. You may say **how to reach you** with questions or feedback: a Discord name, an email address or a MUME
   character name. It is optional. It goes with your reports, only the project sees it, and it is never published. Change or
-  clear it in the same window: the change goes with your next report. Opting out clears it there too.
+  clear it in the same window: the change goes with your next report. Unticking tickets clears it there too.
 - Each report carries your character's name and the client's version. A bug report also carries the game's recent
   errors and details of your system, such as the graphics card and memory.
 - The game asks whether to **add a picture**. The picture shows your whole screen as you saw it, **including open
@@ -309,8 +325,8 @@ unless you are a member.
 
 Open **Settings › Profiles & Data › Send report about this run…** before exiting.
 Confirm to send frame statistics so far, timings for up to 12 slow frames, graphics settings, system details and versions.
-You need not be a member. The project receives the report under the installation ID. Chat, commands, character names and screenshots stay out.
-Offline reports retry automatically. Sending a report leaves your data collection choice unchanged.
+You need not share anything else. The project receives the report under the installation ID. Chat, commands, character names and screenshots stay out.
+Offline reports retry automatically. Sending a report leaves your sharing choices unchanged.
 
 ## Logging off
 

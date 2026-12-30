@@ -20,7 +20,7 @@ const SUBRACES: Dictionary = {"dún": "Dúnadan", "roh": "Rohir", "eri": "Eriado
 	"nol": "Noldo", "sil": "Sinda", "tar": "Tarkhnarb", "cav": "Cave"}
 const CLASSES: Dictionary = {"W": "Warrior", "M": "Mage", "C": "Cleric", "T": "Thief", "R": "Ranger"}
 const PLAYING: StringName = &"good"
-const COLUMN_TITLES: Array[String] = ["Name", "Class and level", "Race", "Last on", "Status"]
+const COLUMN_TITLES: Array[String] = ["Name", "Class and level", "Race", "Last on", "Rent", "Status"]
 const AGE_UNITS: Dictionary = {"sec": "s", "min": "min", "hour": "h", "hr": "h", "day": "d", "week": "w", "wk": "w",
 	"month": "mo", "mth": "mo", "year": "y", "yr": "y"}
 const MENU_WORDS: Array[String] = ["menu", "rented", "quit"]
@@ -57,6 +57,7 @@ var portrait := RosterPreview.new()
 var _race_ids: Array[String] = [RosterView.ALL]
 var _class_ids: Array[String] = [RosterView.ALL]
 var may_send: Callable = func() -> bool: return true
+var asking: Callable = func() -> bool: return false
 var profile_of: Callable
 var before_play: Callable
 var entry_refusal: Callable
@@ -378,7 +379,7 @@ func columns(widths: Array[float] = []) -> Array[Dictionary]:
 	var made: Array[Dictionary] = []
 	for at: int in COLUMN_TITLES.size():
 		made.append({"title": COLUMN_TITLES[at], "width": widths[at] if at < widths.size() else (0.0 if at == 0 else 72.0),
-			"align": HORIZONTAL_ALIGNMENT_RIGHT if at == 3 else HORIZONTAL_ALIGNMENT_LEFT})
+			"align": HORIZONTAL_ALIGNMENT_RIGHT if at in [3, 4] else HORIZONTAL_ALIGNMENT_LEFT})
 	return made
 
 func bind(router: PackageRouter, sender: Callable, speaking: Callable = Callable()) -> void:
@@ -401,7 +402,7 @@ func on_package(package: String, payload: Variant) -> void:
 			build_sorts()
 		Protocol.MMAPPER_ACCOUNT_CHARS:
 			chars = fields
-			list_sent = true
+			HudStyle.pending(refresh_account, false)
 			build_rows()
 			if _awaiting_create:
 				if paging() and not answer_pager("q", true):
@@ -420,11 +421,7 @@ func on_package(package: String, payload: Variant) -> void:
 		Protocol.CHAR_NAME, Protocol.ROOM_INFO:
 			if game in MENU_WORDS:
 				game = "playing"
-				_pending_created = {}
-				hide_create()
-				notice.visible = false
-				hide_info()
-				clear_waiting()
+				_enter_play()
 				drop_held_play()
 				update_visible()
 
@@ -443,13 +440,23 @@ func on_session_state(payload: Dictionary) -> void:
 		if was not in MENU_WORDS:
 			dismissed = false
 		ask_list()
-	elif game == "playing":
-		_pending_created = {}
-		hide_create()
-		notice.visible = false
-		hide_info()
-		clear_waiting()
+	elif game in ["playing", "void"]:
+		_enter_play()
 	update_visible()
+
+func _enter_play() -> void:
+	list_sent = false
+	_answered_percent = -1
+	_answered_rows = -1
+	if chars.has("more"):
+		chars = chars.duplicate()
+		chars.erase("more")
+	_pending_created = {}
+	hide_create()
+	notice.visible = false
+	hide_info()
+	clear_waiting()
+	HudStyle.pending(refresh_account, false)
 
 func forget() -> void:
 	game = ""
@@ -470,15 +477,17 @@ func forget() -> void:
 	notice.visible = false
 	hide_info()
 	build_sorts()
+	HudStyle.pending(refresh_account, false)
 	build_rows()
 	update_visible()
 
 func ask_list() -> void:
-	if list_sent or not chars.is_empty() or not send.is_valid() or not bool(may_send.call()):
+	if list_sent or not send.is_valid() or not bool(may_send.call()) or bool(asking.call()):
 		return
 	list_sent = bool(send.call("list"))
 	if list_sent:
 		say_auto("list")
+		HudStyle.pending(refresh_account, true)
 
 func say_auto(said: String) -> void:
 	if note.is_valid():
@@ -555,7 +564,10 @@ func update_visible() -> void:
 
 func set_held(holding: bool) -> void:
 	held = holding
-	if holding: _awaiting_create = false
+	if holding:
+		_awaiting_create = false
+	elif game in MENU_WORDS and not dismissed:
+		ask_list()
 	update_visible()
 
 func dismiss() -> void:
@@ -605,7 +617,6 @@ func build_rows() -> void:
 	row_panels.clear()
 	more_button.disabled = false
 	stop_button.disabled = false
-	HudStyle.pending(refresh_account, false)
 	viewing_line.text = viewing_words()
 	var account: String = str(chars.get("account", ""))
 	account_label.text = "· %s" % account if not account.is_empty() else ""
@@ -651,15 +662,20 @@ func all_entries() -> Array[Dictionary]:
 func shown_entries() -> Array[Dictionary]:
 	return roster.filtered(all_entries())
 
+static func rent_cell(entry: Dictionary) -> String:
+	var raw: Variant = entry.get("rent")
+	var word: String = str(raw).strip_edges() if raw != null else ""
+	return short_age(word) if not word.is_empty() else "—"
+
 func cells_of(entry: Dictionary) -> Array[String]:
 	return [str(entry.get("name", "")), class_word(entry), race_word(str(entry.get("race", ""))),
-		short_age(str(entry.get("logon", ""))), status_of(entry)]
+		short_age(str(entry.get("logon", ""))), rent_cell(entry), status_of(entry)]
 
 func column_widths() -> Array[float]:
 	var font: Font = get_theme_font(&"font", &"Label")
 	var widths: Array[float] = [0.0]
 	for at: int in range(1, COLUMN_TITLES.size()):
-		var widest: float = text_width(font, COLUMN_TITLES[at] + " ▾", HudStyle.WINDOW_META_SIZE)
+		var widest: float = text_width(font, COLUMN_TITLES[at], HudStyle.WINDOW_META_SIZE)
 		for entry: Dictionary in shown_entries():
 			widest = maxf(widest, text_width(font, cells_of(entry)[at], HudStyle.WINDOW_CONTROL_SIZE))
 		widths.append(ceilf(widest))
@@ -697,7 +713,7 @@ func answer_page() -> void:
 	var listed: int = (chars.get("chars", []) as Array).size() if chars.get("chars") is Array else 0
 	if at == _answered_percent and listed == _answered_rows:
 		return
-	if not send.is_valid() or not bool(may_send.call()):
+	if not send.is_valid() or not bool(may_send.call()) or bool(asking.call()):
 		return
 	if answer_pager("", true):
 		_answered_percent = at
@@ -886,7 +902,7 @@ func build_row(entry: Dictionary, index: int) -> ListRow:
 	row.index = index
 	row.set_meta("playing", playing)
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	HudStyle.tint(row.cells()[4], status_token(entry))
+	HudStyle.tint(row.cells()[COLUMN_TITLES.size() - 1], status_token(entry))
 	row.picked.connect(func(_row: ListRow) -> void: select(character))
 	row.activated.connect(func(_row: ListRow) -> void:
 		select(character)
@@ -959,6 +975,9 @@ func send_waiting() -> void:
 	var line: String = _waiting_line
 	var sender: Callable = _waiting_through if _waiting_through.is_valid() else send
 	clear_waiting()
+	if bool(asking.call()):
+		show_notice("'%s' was not sent: MUME asks a question." % line, &"warning")
+		return
 	send_line(line, sender)
 
 func play_character(character: String) -> void:

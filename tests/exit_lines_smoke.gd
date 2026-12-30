@@ -21,6 +21,14 @@ const IN_SPACES: Array[Dictionary] = [
 var failed: bool = false
 var app: Node3D
 
+class EngineErrors extends Logger:
+	var said: PackedStringArray = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_ERROR:
+			said.append(rationale if not rationale.is_empty() else code)
+
 func _initialize() -> void: call_deferred("run")
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary = {}, flags: Dictionary = {},
@@ -74,6 +82,7 @@ func made_up_map() -> MapCatalogue:
 
 func run() -> void:
 	check_helpers()
+	check_hidden_set()
 	await synthetic()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
@@ -111,6 +120,22 @@ func check_helpers() -> void:
 	var beside := PackedVector3Array([Vector3(-20.0, 3.0, 12.0), Vector3(20.0, 3.0, 12.0)])
 	check((ExitLines.keep_low(beside, PackedFloat32Array([1.0, 1.0]), Vector3.ZERO, 8.0, 0.18)[0] as PackedVector3Array) == beside,
 		"and so is one that passes beside the room")
+
+func check_hidden_set() -> void:
+	var errors := EngineErrors.new()
+	var piece: ExitLines = ExitLines.new()
+	var points := PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.RIGHT * 2.0])
+	piece.lines = [{"points": points, "alphas": PackedFloat32Array([0.0, 0.0, 0.0]), "arrow": true}]
+	OS.add_logger(errors)
+	piece.draw()
+	OS.remove_logger(errors)
+	var mesh: Mesh = piece.mesh_instance.mesh
+	check(errors.said.is_empty() and mesh.get_surface_count() == 0,
+		"A set whose every segment is hidden opens no surface: %d surfaces, %s" % [mesh.get_surface_count(), errors.said])
+	piece.lines.append({"points": points, "alphas": PackedFloat32Array([0.0, 0.0, 1.0]), "arrow": false})
+	piece.draw()
+	check(mesh.get_surface_count() == 1, "and one shown segment among hidden ones is drawn: %d surfaces" % mesh.get_surface_count())
+	piece.free()
 
 func lines_of(lines: Node, from: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
@@ -465,6 +490,7 @@ func real_map(map_path: String) -> void:
 		await settle_scene()
 		var window: MapWindow = app.window
 		var lines: Node = window.exit_lines
+		await rebuilt(lines, before)
 		check(lines.build_count > before, "At %s the lines were built for the window" % spot["name"])
 		check(window.active_frame == layout.frame_of(room), "At %s the window draws the room's frame" % spot["name"])
 		check_window(window, lines, spot)

@@ -120,26 +120,25 @@ func _hear(room: String, recipient: String) -> void:
 
 func _relief_of(room: String) -> PackedFloat32Array:
 	var ground := _catalogue.layout.ground
-	var relief := PackedFloat32Array()
-	for doorway: Doorway in _doorways.get(room, []):
-		if _keeps(doorway.row, room):
-			continue
-		if relief.is_empty():
-			relief = ground.baked_relief(room).duplicate()
-			if relief.size() < ReliefMaths.LIFT_AT + 9:
-				relief.resize(ReliefMaths.LIFT_AT + 9)
-				relief[2] = -1.0
-		relief[doorway.at] = doorway.height
+	var every: Array = _doorways.get(room, [])
+	var doorways := every.filter(func(doorway: Doorway) -> bool: return not _keeps(doorway.row, room))
 	var ramps := _found_ramps(room) if _ramped.has(room) else PackedFloat32Array()
-	if ramps.is_empty():
-		return relief
-	if relief.is_empty():
-		relief = ground.baked_relief(room).duplicate()
-	if relief.size() < ReliefMaths.LIFT_AT + 10:
+	if doorways.is_empty() and ramps.is_empty():
+		return PackedFloat32Array()
+	var relief := ground.baked_relief(room).duplicate()
+	if not ramps.is_empty() and relief.size() < ReliefMaths.LIFT_AT + 10:
 		var head := ground.found_relief(room).slice(0, ReliefMaths.LIFT_AT + 10)
-		for at: int in range(ReliefMaths.LIFT_AT, relief.size()):
-			head[at] = relief[at]
+		if not relief.is_empty():
+			for at: int in range(ReliefMaths.LAND_AT):
+				head[at] = relief[at]
 		relief = head
+	elif relief.size() < ReliefMaths.LIFT_AT + 9:
+		var hilled := not relief.is_empty()
+		relief.resize(ReliefMaths.LIFT_AT + 9)
+		if not hilled:
+			relief[2] = -1.0
+	for doorway: Doorway in doorways:
+		relief[doorway.at] = doorway.height
 	relief.append_array(ramps)
 	return relief
 

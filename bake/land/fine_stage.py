@@ -16,7 +16,7 @@ from bake.shared.grid import CLIFF_WORDS, cell_texels, rect_texels
 from bake.land.hand import flows_let_down, hand_floors, keep_statements, read_at_statements, water_floors
 from bake.land.settle import HORIZONTAL, deck_held, settle_surface, settling_of
 from bake.land.water_rules import bank_rooms
-from bake.shared import hand_layer_files, keyed_table
+from bake.shared import hand_layer_files, keyed_table, summit_land
 from bake.shared import vocab
 from bake.water import marsh
 
@@ -29,6 +29,13 @@ RIVER_NOT = re.compile(r"\b(lakes?|meres?|mirrormere|pools?|ponds?|tarns?|lochs?
 # own settings and what fine_stage() writes), and tests/test_bake_speedups.py checks that fine_stamp() reads no other.
 STAMP_READS = ("house_rooms", "land_rooms", "hand", "statement_edges", "unions", "statements", "land_extras", "steps", "sea_rooms", "sea_level", "falls",
                "entrances", "levels", "floors_only", "tile_keep", "aloft")
+
+
+def summit_floors(rooms, specs):
+    """[(rect, floor)] of the rooms of the surface named as peaks (MountainField.build(summits=))."""
+    enclosed, water = set(vocab.terrain("enclosed")), set(vocab.terrain("water_and_under"))
+    return [(spec["rect"], spec["f"]) for spec in specs
+            if rooms[spec["id"]]["z"] == 0 and summit_land.names_summit(rooms[spec["id"]]["name"], rooms[spec["id"]]["terrain"], enclosed, water)]
 
 
 def banked_rivers(rooms, specs):
@@ -83,13 +90,19 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     clock.lap("specs")
     extra = {"fixed": {}}
     settled = {}
+    stated_decks = {}
     if settle:
         settling = settling_of(settle, rooms, coarse, box, texels, width, (solved or {}).get("house_rooms") or ())
         made["way_down_reach"] = settling.way_down_reach      # FIX.731: the planes stage grows a way down's core to it (planes_region)
         made["way_hole_margin"] = settling.way_hole_margin
         start = {spec["id"]: spec["f"] for spec in specs if spec["id"] in settling.cell}
         clock.lap("settling_of")
-        result = settle_surface(settling, start)
+        stated = {}
+        if (solved or {}).get("hand", True):
+            at_rows, _ = read_at_statements((solved or {}).get("statements") or hand_layer_files.path_of("heights"), rooms)
+            stated = {row["rooms"][0]: row["height"] for row in at_rows}
+        result = settle_surface(settling, start, stated)
+        stated_decks = result["stated"]
         clock.lap("settle_surface")
         surf = result["surface"]
         fixed = [i for i in settling.ids if i in settling.bridge_set or i in settling.decks]
@@ -150,7 +163,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     if flows:
         settled["flow_floors_lowered"] = flows_let_down(specs, flows)
     clock.lap("flows_let_down")
-    hand_rows = hand_floors(specs, rooms, (solved or {}).get("statements") or hand_layer_files.path_of("heights"), (solved or {}).get("land_extras") or {"lakes": []}) if (solved or {}).get("hand", True) else []
+    hand_rows = hand_floors(specs, rooms, (solved or {}).get("statements") or hand_layer_files.path_of("heights"), (solved or {}).get("land_extras") or {"lakes": []}, stated_decks) if (solved or {}).get("hand", True) else []
     hand_rows = hand_rows + kept_rows
     clock.lap("hand_floors")
     # Every room of water no higher than its reach's level (water_bake.water_levels(), the rule the water stage reads too: a lake one flat body at
@@ -249,7 +262,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     mountain, mountain_report = MountainField.build(box, coarse, water, [(spec["rect"], natural.get(spec["id"], rooms[spec["id"]]["terrain"]), spec["f"])
                                                                          for spec in specs], texels, say=log,
                                                     walks=[(centre_of[a], centre_of[b]) for a, b in walks] + fronts, kept=kept,
-                                                    rivers=banked_rivers(rooms, specs),
+                                                    rivers=banked_rivers(rooms, specs), summits=summit_floors(rooms, specs),
                                                     forms=forms, pieces=(solved or {}).get("tile_keep"))
     clock.lap("mountain.build")
     made["mountain"] = mountain.state()

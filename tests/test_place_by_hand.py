@@ -7,6 +7,7 @@ import copy
 import io
 import json
 import os
+import pathlib
 import sys
 import tempfile
 import types
@@ -623,6 +624,25 @@ class MadeUpLayer(unittest.TestCase):
         pbh.bases = lambda ids: {id: {"base": [1, 1, 0], "frame": ""} for id in ids}
         with self.assertRaises(SystemExit):
             self.apply()
+
+    def test_a_dry_run_refuses_the_exit_an_apply_would_refuse(self):
+        line = lambda x: {"local": {"at": [x, 0, 0], "space": "space:s", "was": [x, 0, 0]}}
+        with open(self.path, "w") as handle:
+            json.dump({"schema": 4, "world": "mume", "rooms": {"mume:2": line(1)}, "spaces": {}}, handle)
+        held = pathlib.Path(self.path).read_text()
+        rooms = {id: pbh.hand_exits_meet.Room(id, "mume:" + id, x, 0, 0, ((way, (to,)),))
+                 for id, x, way, to in (("1", 0, "east", "2"), ("2", 1, "west", "1"))}
+        pbh.bases = lambda ids: {id: {"base": [0, 0, 0], "frame": "space:s"} for id in ids}
+        spec = lambda at: {"name": "made-up", "who": "the user", "rooms": [{
+            "room": "map:1", "frame": "space:s", "at": at, "evidence": "R: moved"}]}
+        with mock.patch.object(pbh.hand_exits_meet, "map_rooms", return_value=rooms), \
+                mock.patch.object(pbh.hand_exits_meet, "space_members", return_value={"mume:1": {"space:s"}}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            pbh.apply(spec([0, 0, 0]), "", True)
+            with self.assertRaises(SystemExit) as stop:
+                pbh.apply(spec([1, 1, 0]), "", True)
+        self.assertIn("separated: 1 2 east", str(stop.exception.code))
+        self.assertEqual(pathlib.Path(self.path).read_text(), held)
 
     def test_lines_left_lost_or_clashing_put_the_layer_back(self):
         with open(self.path) as handle:

@@ -99,6 +99,18 @@ class Settled(unittest.TestCase):
         self.assertEqual(knowledge.relief_problem(reading, "r", "a", {"k2": rooms["2"]}), "")
         self.assertIn("k2 terrain", knowledge.relief_problem(dict(reading, rooms={"k2": dict(read, terrain="FIELD")}), "r", "a", {"k2": rooms["2"]}))
 
+    def test_a_land_room_stated_wet_is_water_to_the_bake_and_keeps_its_map_terrain_and_exits(self):
+        rooms, own = ford(), ford()
+        attach_natural(rooms, {"natural": {}, "dry": {"5": "water", "1": "water"}})
+        self.assertEqual((rooms["5"]["terrain"], rooms["5"]["map_terrain"], rooms["5"]["exits"]), ("WATER", "FIELD", own["5"]["exits"]))
+        self.assertTrue(water_rules.water_room(rooms["5"]))
+        record = dry_ground.record_of(rooms)
+        self.assertEqual(record, {"5": {"terrain": "WATER", "ground": "water"}})
+        self.assertEqual(dry_ground.laid(own, record)["5"]["terrain"], "WATER")
+        self.assertEqual(rooms["1"].get("dry_ground"), None, "on a room of water the line takes a reading back")
+        world = {5: Room(5, "k5", "Pond", "A", 0, {}, None, None, None, "FIELD", 0, 0)}
+        self.assertEqual(land_compile.dry_laid(world, {"dry": {"5": "water"}})[0][5].terrain, "WATER")
+
     def test_an_old_settle_input_stops_the_bake(self):
         with self.assertRaises(ValueError):
             attach_natural(ford(), {"natural": {"2": "FIELD"}})
@@ -112,8 +124,11 @@ class SettleDocument(unittest.TestCase):
         layout = {rid: {"frame": "", "cell": [0, 0, 0]} for rid in rooms}
         facts = {"1": {"look": {}}, "2": {"natural_terrain": "FIELD", "look": {"water_dry": {"ground": "land"}}},
                  "3": {"natural_terrain": "FIELD", "look": {"water_dry": {"ground": "bed"}}}, "4": {"natural_terrain": "FIELD", "look": {}}}
+        rooms["5"], terrain["5"], layout["5"] = {"name": "A Pond"}, "FIELD", {"frame": "", "cell": [0, 0, 0]}
+        facts["5"] = {"look": {"water_dry": {"ground": "water"}}}
+        facts["1"] = {"look": {"water_dry": {"ground": "water"}}}
         made = settle_input.build(catalogue, layout, facts, dict.fromkeys(settle_input.STOREY_SECTIONS), dict.fromkeys(settle_input.LAND_SECTIONS), "map")
-        self.assertEqual((made["natural"], made["dry"], made["sea_rooms"]), ({"2": "FIELD", "3": "FIELD", "4": "FIELD"}, {"2": "land", "3": "bed"}, ["1"]))
+        self.assertEqual((made["natural"], made["dry"], made["sea_rooms"]), ({"2": "FIELD", "3": "FIELD", "4": "FIELD"}, {"2": "land", "3": "bed", "5": "water"}, ["1"]))
 
 
 def at(x, y):

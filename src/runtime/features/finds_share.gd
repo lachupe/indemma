@@ -3,17 +3,18 @@ extends Node
 
 # FEAT.125 stage 2: what this install shares with the project's Worker (services/requests-worker/), off as shipped.
 # The switch is the data collection program (FEAT.281): a player not in it is asked once, with DataProgramDialog (the
-# banner, after the first login once the session is quiet: FIX.721), and Game › Data collection program… opens it again with Join or Opt out. A #createticket goes only to the Worker
-# (FEAT.280; MapeditRequest.send is queue_request()): while in the program it becomes one record in an outbox,
-# <root>/outbox/<id>.json; out of it, the request waits in memory while the program is offered, and goes if the player
-# joins. The outbox is sent over HTTPS in batches: on start, a few seconds after a new record and every ten minutes. The
+# banner, after the first login once the session is quiet: FIX.721), and Settings › Profiles & Data › Data collection program… opens it again. What is shared is one choice per kind (`shares`, PARTS: rooms, exits, items, creatures, objects, tickets, the avatar). A #createticket goes only to the Worker
+# (FEAT.280; MapeditRequest.send is queue_request()): while tickets are shared it becomes one record in an outbox,
+# <root>/outbox/<id>.json; else the request waits in memory while the program is offered, and goes if the player
+# shares tickets. The outbox is sent over HTTPS in batches: on start, a few seconds after a new record and every ten minutes. The
 # first send registers this install once (its id and token in <root>/install.cfg, beside the switch and whether the
 # banner was shown); nothing leaves the machine while the switch is off. A 2xx answer removes the
 # records taken or already there; a record the Worker refuses moves to <root>/rejected/ with its reason; a 429 or no
-# network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox.
+# network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox. Requests go before
+# updates in every batch (FIX.2345); a 429 that refused only updates holds the updates back, not the requests.
 # A record carries the request as saved, the character's name, the client version and the map's hash
-# (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). Opt out deletes the outbox, and stops the capture and the
-# auto-examine with it (consent_changed, FEAT.865). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
+# (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). A choice taken back deletes what waited of its kind; a kind not
+# sent is not examined either (Collector.set_allowed()), without any choice the capture (consent_changed, FEAT.865). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
 # FEAT.363, FEAT.686: a request may carry a picture of the whole screen at the moment #createticket was typed
 # (RequestPicture: HUD windows, chat and log text included). The player's choice is kept in install.cfg: ask (RequestPictureDialog: Yes, No, Always, Never), always or
 # never, changeable in Settings › Data and logs › Picture with map requests. The picture waits beside its record as
@@ -47,22 +48,38 @@ const PICTURE_MENU: String = "Picture with map requests"
 const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the screen", PICTURE_ALWAYS],
 	["Never add a picture", PICTURE_NEVER]]
 
-## Whether the player is in the program now: at the start once install.cfg is read, and at each Join and Opt out. The
-## capture and the auto-examine work only while it is true (FEAT.865).
-signal consent_changed(given: bool)
+const ROOMS: String = "rooms"
+const EXITS: String = "exits"
+const ITEMS: String = "items"
+const MOBS: String = "mobs"
+const OBJECTS: String = "objects"
+const TICKETS: String = "tickets"
+const LOOK: String = "look"
+const FINDS: Array[String] = [ROOMS, EXITS, ITEMS, MOBS, OBJECTS]
+const PARTS: Array[String] = [ROOMS, EXITS, ITEMS, MOBS, OBJECTS, TICKETS, LOOK]
+const FIND_WORDS: Dictionary[String, String] = {ROOMS: "Rooms that differ from our map", EXITS: "Exits you look along",
+	ITEMS: "Items you carry or wear", MOBS: "Creatures, never players", OBJECTS: "Objects in rooms: chests, fountains…"}
+const FIND_NAMES: Dictionary[String, String] = {ROOMS: "Rooms", EXITS: "Exits", ITEMS: "Items", MOBS: "Creatures", OBJECTS: "Objects"}
+const PART_WORDS: Dictionary[String, String] = {ROOMS: "rooms", EXITS: "exits", ITEMS: "items",
+	MOBS: "creatures", OBJECTS: "objects", TICKETS: "your tickets and bug reports", LOOK: "your avatar"}
+
+signal consent_changed
 
 ## The version of the program's words a player agreed to (`terms` in install.cfg); an older one is asked again, once.
-const TERMS: int = 4
+const TERMS: int = 5
 
 var ctx: Contexts
 var root: String = ROOT
 var base_url: String = ServiceAddresses.url("uploads")
 var report_dialog: ConfirmationDialog
-var enabled: bool = false
+var shares: Dictionary[String, bool] = DataProgramDialog.all_of(false)
+var enabled: bool:
+	get:
+		return true in shares.values()
 var install_id: String = ""
 var token: String = ""
 var contact: String = ""
-## Whether the player has seen the program's banner (Join or Not now): it is shown once.
+## Whether the player has answered or closed the program's banner: it is shown once.
 var asked: bool = false
 ## Whether to offer the program to a player not in it and not yet asked: only in the game itself, never in a headless
 ## run nor under a tool's or test's `--script` main loop (an off-screen capture's fresh user:// would show the banner over
@@ -72,9 +89,10 @@ var offer_on_start: bool = DisplayServer.get_name() != "headless" and not script
 ## never over the start panel or the account menu; quiet as FIX.714 means it, no fight and a few seconds after the
 ## player's last command, SessionGate.auto_wait()), and the start has settled (FIX.730, MapContext.starting()).
 var offer_waiting: bool = false
-## #createticket requests filed while out of the program, waiting for the player's answer to the offer.
+## #createticket requests filed while tickets are not shared, waiting for the player's answer to the offer.
 var held: Array[Dictionary] = []
 var exchange: LookExchange = null
+var collector: Collector = null
 var looks_given: Dictionary = {}
 var dialog := DataProgramDialog.new()
 ## Whether a request carries a picture of the screen: PICTURE_ASK, PICTURE_ALWAYS or PICTURE_NEVER (kept in install.cfg).
@@ -97,10 +115,15 @@ var batch: Array[String] = []
 ## The ids of the batch's map requests, whose fate the console tells (sent, refused, not yet).
 var batch_requests: Array[String] = []
 var _failures: int = 0
+## Seconds the learned updates are held back after the Worker refused only them (FIX.2345): requests go on meanwhile.
+var updates_wait: float = 0.0
+var _update_refusals: int = 0
+var _kinds: Dictionary[String, String] = {}
 ## The ids in SENT_FILE, as a set, and the file they were read from ("" before the first read).
 var _sent: Dictionary[String, bool] = {}
 var _sent_from: String = ""
 var _leaving: Dictionary[String, bool] = {}
+var _choice: int = 0
 ## What this told the log, oldest first (its smoke reads it).
 var said: PackedStringArray = []
 ## The reason the log last heard for a failed send; empty once sending works (FEAT.464).
@@ -108,8 +131,9 @@ var _told_reason: String = ""
 
 func _init() -> void:
 	HeldNodes.own(self)
-	dialog.choose = set_joined
+	dialog.choose = set_shares
 	dialog.contact_given = set_contact
+	dialog.examine = set_examined
 	dialog.answered = settle_offer
 	picture_dialog.answered = answer_picture
 
@@ -121,7 +145,7 @@ func _ready() -> void:
 	if not given.is_empty():
 		base_url = given
 	load_config()
-	consent_changed.emit(enabled)
+	consent_changed.emit()
 	IoQueue.ask(FindsShare.world_key, "", keep_world_key)
 	_http.timeout = 30.0
 	_http.body_size_limit = ANSWER_LIMIT
@@ -135,6 +159,9 @@ func _ready() -> void:
 		ctx.ui.hud.menu.registry.add(&"game.run_report", SettingsWindow.PATH + "/" + SettingsWindow.DATA,
 			"Send report about this run…", ask_run_report, 25)
 		register_picture_settings(ctx.ui.hud.menu.registry)
+		if collector != null:
+			ShareSwitches.register(ctx.ui.hud.menu.registry, self)
+			CollectorPill.attach(ctx.ui.hud, self)
 	else:
 		add_child(dialog)
 		add_child(picture_dialog)
@@ -207,46 +234,104 @@ func offer_when_quiet() -> bool:
 	open_program()
 	return true
 
-## The program's dialog: Join while out, Opt out while in.
 func open_program() -> void:
-	dialog.open(enabled, contact)
+	dialog.open(shares if asked else DataProgramDialog.default_shares(), contact, examined())
+
+func examined() -> Dictionary[String, bool]:
+	var out: Dictionary[String, bool] = {}
+	for kind: String in Collector.KINDS:
+		out[kind] = collector != null and collector.kind_on(kind)
+	return out
+
+func set_examined(wanted: Dictionary[String, bool]) -> void:
+	if collector != null:
+		collector.set_kinds(wanted)
+
+func switch_part(part: String) -> void:
+	if not enabled:
+		open_program()
+		return
+	var wanted: Dictionary[String, bool] = shares.duplicate()
+	wanted[part] = not shares[part]
+	set_shares(wanted)
+	dialog.ticks[part].set_pressed(shares[part])
+
+func switch_examine(kind: String) -> void:
+	collector.switch_kind(kind)
+	dialog.table.looks[kind].set_pressed(collector.kind_on(kind))
+
+static func part_of(store: String, key: String) -> String:
+	if store == ITEMS and ItemDatabase.is_object(key):
+		return OBJECTS
+	return store if store in FINDS else ""
 
 func set_contact(text: String) -> void:
 	contact = text
 	save_config()
 
-## Join (true) or Leave (false): the switch, kept; joining sends the requests that waited for it.
-func set_joined(join: bool) -> void:
-	enabled = join
+func set_shares(wanted: Dictionary[String, bool]) -> void:
+	for part: String in PARTS:
+		shares[part] = wanted.get(part, false)
+	for kind: String in Collector.KINDS:
+		if collector != null and not shares[kind]:
+			collector.clear_kind(kind)
+	_choice += 1
 	asked = true
 	wait = SOON
-	save_config()
-	if not join:
+	if not shares[TICKETS]:
+		contact = ""
 		asking.clear()
 		picture_dialog.hide()
-		IoQueue.flush_shared()
-		leave(PackedStringArray(outbox()), {})
-		leave(PackedStringArray(pictures()), {})
-	consent_changed.emit(join)
-	tell("Data collection program: %s." % ("joined, thank you; your tickets go to the Indemma project" if join else "left; capture and auto-examine are off, what waited to be sent is deleted, and only a performance report you confirm can be sent"))
-	var waiting: Array[Dictionary] = held.duplicate()
-	held.clear()
-	if join:
+	save_config()
+	drop_unshared()
+	consent_changed.emit()
+	tell("Data collection program: %s" % shares_words())
+	if shares[TICKETS]:
+		var waiting: Array[Dictionary] = held.duplicate()
+		held.clear()
 		for entry: Dictionary in waiting:
 			route(entry, false)
+	else:
+		drop_held()
 
-func answer_offer(join: bool) -> void:
-	if join:
-		set_joined(true)
-	settle_offer()
+func shares_words() -> String:
+	var given: PackedStringArray = []
+	for part: String in PARTS:
+		if shares[part]:
+			given.append(PART_WORDS[part])
+	if given.is_empty():
+		return "you share nothing. What waited to be sent is deleted; only a performance report you confirm can be sent."
+	return "you share %s. Thank you!" % ", ".join(given)
 
-## Any answer to the dialog: the banner is not shown again, and requests that waited for a Join are dropped, said so.
+func drop_unshared() -> void:
+	IoQueue.flush_shared()
+	var dropped: PackedStringArray = []
+	for path: String in outbox():
+		if not may_go(JsonFile.read(path)):
+			dropped.append(path)
+	leave(dropped, {})
+	if not shares[TICKETS]:
+		leave(PackedStringArray(pictures()), {})
+
+func may_go(record: Variant) -> bool:
+	var fields: Dictionary = TypedRead.dict_of(record)
+	if TypedRead.text(fields, "kind") == "request":
+		return shares[TICKETS]
+	var payload: Dictionary = TypedRead.dict(fields, "payload")
+	var store: String = TypedRead.text(payload, "store")
+	var key: String = TypedRead.text(payload, "key")
+	return shares.get(part_of(store, key), false) and not (store == ITEMS and ThingWords.private(key, TypedRead.dict(payload, "entry")))
+
 func settle_offer() -> void:
 	if not asked:
 		asked = true
 		save_config()
+	drop_unshared()
+	drop_held()
+
+func drop_held() -> void:
 	if not held.is_empty():
-		tell("%d mapedit request(s) not sent: map requests go to the Indemma project only from players in the data collection program." % held.size())
+		tell("%d mapedit request(s) not sent: tickets go to the Indemma project only while you share them (Settings, Profiles & Data, Data collection program)." % held.size())
 		held.clear()
 
 func tell(text: String) -> void:
@@ -259,7 +344,9 @@ func load_config() -> void:
 	if config.load(root.path_join("install.cfg")) != OK:
 		return
 	var agreed: bool = int(config.get_value("share", "terms", 1)) >= TERMS
-	enabled = agreed and bool(config.get_value("share", "enabled", false))
+	for part: String in PARTS:
+		var on: Variant = config.get_value("share", part, false)
+		shares[part] = agreed and on is bool and on
 	asked = agreed and bool(config.get_value("share", "asked", false))
 	install_id = str(config.get_value("share", "install_id", ""))
 	token = str(config.get_value("share", "token", ""))
@@ -272,7 +359,8 @@ func load_config() -> void:
 func save_config() -> void:
 	var config := ConfigFile.new()
 	config.set_value("share", "terms", TERMS)
-	config.set_value("share", "enabled", enabled)
+	for part: String in PARTS:
+		config.set_value("share", part, shares[part])
 	config.set_value("share", "asked", asked)
 	config.set_value("share", "install_id", install_id)
 	config.set_value("share", "token", token)
@@ -297,14 +385,14 @@ func forget_looks_given() -> void:
 	looks_given = {}
 	save_config()
 
-## MapeditRequest.send: one request into the outbox while in the program; out of it, held while the program is offered.
+## MapeditRequest.send: one request into the outbox while tickets are shared; else held while the program is offered.
 ## Either way the view is taken now, as the command is typed. What to tell the player: {ok, message}.
 func queue_request(request: Dictionary) -> Dictionary:
 	var entry: Dictionary = new_entry(request)
-	if not enabled:
+	if not shares[TICKETS]:
 		held.append(entry)
 		open_program()
-		return {"ok": true, "message": "mapedit request %s waits: map requests go to the Indemma project, so join the data collection program to send it." % str(request["request_id"])}
+		return {"ok": true, "message": "mapedit request %s waits: tick \"Share my tickets and bug reports\" to send it to the Indemma project." % str(request["request_id"])}
 	return route(entry, true)
 
 ## A request's waiting entry, {request, image, grabbed, choice, done, sync, camera}: the view is taken now (a coroutine
@@ -382,8 +470,8 @@ func finish_entry(entry: Dictionary) -> void:
 		picture = RequestPicture.encode(entry["image"]) if entry["image"] != null else {}
 	entry["done"] = true
 	entry["image"] = null
-	if not enabled:
-		entry["message"] = "mapedit request %s not sent: you left the data collection program." % str(entry["request"]["request_id"])
+	if not shares[TICKETS]:
+		entry["message"] = "mapedit request %s not sent: you no longer share your tickets." % str(entry["request"]["request_id"])
 		return
 	if not picture.is_empty() and not (entry.get("camera", {}) as Dictionary).is_empty():
 		picture["camera"] = entry["camera"]
@@ -397,13 +485,13 @@ func finish_entry(entry: Dictionary) -> void:
 
 ## One request into the outbox, with its picture (`picture`: RequestPicture.encode()'s answer) beside it when given.
 ## What play learned (FEAT.417, ADR 0175): each entry a store saved in its own file (`learned`) goes as one `update`
-## record, only while in the data program; out of it nothing is kept for later (the store's own file keeps it). Never a
+## record, only while the player shares its kind (part_of()); else nothing is kept for later (the store's own file keeps it). Never a
 ## whole file, never a character's name.
 func listen_store(store: String, learned: Signal, base_version: Callable) -> void:
 	learned.connect(func(key: String, entry: Dictionary) -> void: queue_update(store, key, entry, str(base_version.call())))
 
 func queue_update(store: String, key: String, entry: Dictionary, base_version: String) -> bool:
-	if not enabled or key.is_empty():
+	if key.is_empty() or not shares.get(part_of(store, key), false):
 		return false
 	var payload: Dictionary = {"store": store, "key": key, "entry": entry, "base_version": base_version}
 	var id: String = content_id(store, key, entry)
@@ -575,6 +663,10 @@ func _process(delta: float) -> void:
 
 func process_frame_work(delta: float) -> void:
 	offer_when_quiet()
+	if updates_wait > 0.0:
+		updates_wait -= delta
+		if updates_wait <= 0.0:
+			send_soon()
 	if not busy.is_empty():
 		return
 	wait -= delta
@@ -588,9 +680,11 @@ func send_next() -> void:
 	if files.is_empty():
 		if send_look() or not enabled:
 			return
-		files = outbox()
+		files = shared_batch()
 	if files.is_empty():
-		var waiting: Array[String] = pictures()
+		var waiting: Array[String] = []
+		if shares[TICKETS]:
+			waiting = pictures()
 		if not waiting.is_empty() and not install_id.is_empty() and not token.is_empty():
 			send_picture(waiting[0])
 		return
@@ -607,6 +701,32 @@ func send_next() -> void:
 		_post("register", "/v1/register", {"client_version": client_version()}, PackedStringArray())
 		return
 	_post("records", "/v1/records", {"records": records}, PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token]]))
+
+func shared_batch() -> Array[String]:
+	var requests: Array[String] = []
+	var updates: Array[String] = []
+	for path: String in outbox():
+		if kind_of(path) == "request":
+			requests.append(path)
+		elif updates_wait <= 0.0:
+			updates.append(path)
+	var files: Array[String] = []
+	for path: String in requests + updates:
+		if may_go(JsonFile.read(path)):
+			files.append(path)
+			if files.size() == BATCH:
+				break
+	return files
+
+func kind_of(path: String) -> String:
+	if _kinds.has(path):
+		return _kinds[path]
+	var record: Variant = JsonFile.read(path)
+	if not record is Dictionary:
+		return ""
+	var fields: Dictionary = record
+	_kinds[path] = str(fields.get("kind", ""))
+	return _kinds[path]
 
 func send_look() -> bool:
 	var job: Dictionary = exchange.next_job() if exchange != null else {}
@@ -658,13 +778,14 @@ func _post(kind: String, path: String, body: Dictionary, headers: PackedStringAr
 
 func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method, bytes: PackedByteArray, failure: String) -> void:
 	var reporting: bool = not outbox("reports").is_empty()
+	var choice: int = _choice
 	var parts: PackedStringArray = HttpsDialer.split_url(url)
 	var error: Error = ERR_INVALID_PARAMETER
 	if not parts.is_empty():
 		var route: HttpsDialer.Route = await dialer.dial(parts[0], parts[1], parts[2].to_int(), Time.get_ticks_msec() + DIAL_MS)
 		if not is_inside_tree():
 			return
-		if not enabled and not reporting and method != HTTPClient.METHOD_DELETE:
+		if _choice != choice and not reporting and method != HTTPClient.METHOD_DELETE:
 			busy = ""
 			batch.clear()
 			return
@@ -793,9 +914,12 @@ func took_records(code: int, answer: Dictionary) -> void:
 		return
 	var done: PackedStringArray = TypedRead.strings(answer, "accepted") + TypedRead.strings(answer, "duplicate")
 	var refused: Dictionary[String, String] = {}
+	var again: PackedStringArray = []
 	for entry: Variant in TypedRead.arr(answer, "rejected"):
 		var fields: Dictionary = TypedRead.dict_of(entry)
-		if not fields.is_empty() and not TypedRead.flag(fields, "retry"):
+		if TypedRead.flag(fields, "retry"):
+			again.append(TypedRead.text(fields, "id"))
+		elif not fields.is_empty():
 			refused[TypedRead.text(fields, "id")] = TypedRead.text(fields, "reason").left(REASON_LIMIT)
 	var dropped: PackedStringArray = []
 	var turned_away: Dictionary[String, String] = {}
@@ -819,17 +943,44 @@ func took_records(code: int, answer: Dictionary) -> void:
 	mark_sent("request", requests)
 	mark_sent("update", updates)
 	leave(dropped, turned_away)
+	var limited_updates: bool = code == 429 and only_updates(again)
 	batch.clear()
-	if code == 429:
+	if code == 429 and not limited_updates:
 		back_off(server_problem(code))
 		return
-	if settled == 0:
+	if not limited_updates and not updates.is_empty():
+		updates_wait = 0.0
+		_update_refusals = 0
+	if settled == 0 and not limited_updates:
 		back_off(unreadable(code, "application/json, no word on the records sent"))
 		return
 	var sent_report: bool = not dropped.is_empty() and dropped[0].get_base_dir() == root.path_join("reports")
 	sending_works("performance report" if sent_report else waiting_words(Vector2i(requests.size(), updates.size())))
-	if not outbox("reports").is_empty() or (enabled and (not outbox().is_empty() or not pictures().is_empty())):
+	if limited_updates:
+		hold_updates()
+	if not outbox("reports").is_empty() or (enabled and (not shared_batch().is_empty() or not pictures().is_empty())):
 		wait = SOON
+
+## Whether `again` (the ids the Worker asked to have again) names records of the batch, none of them a request.
+func only_updates(again: PackedStringArray) -> bool:
+	var found: bool = false
+	for path: String in batch:
+		var id: String = path.get_file().get_basename()
+		if id in again:
+			if kind_of(path) == "request":
+				return false
+			found = true
+	return found
+
+func hold_updates() -> void:
+	updates_wait = BACKOFF[mini(_update_refusals, BACKOFF.size() - 1)]
+	wait = updates_wait
+	_update_refusals += 1
+	if _update_refusals > 1:
+		return
+	var counts: Vector2i = waiting_counts()
+	tell("not sent to the Indemma project yet: %s for automatic finds. Waiting in the outbox: %d find(s), tried again in %d minute(s). Your reports waiting: %d."
+		% [server_problem(429), counts.y, maxi(1, roundi(updates_wait / 60.0)), counts.x])
 
 func took_picture(code: int) -> void:
 	var path: String = batch[0] if not batch.is_empty() else ""
@@ -893,12 +1044,7 @@ func sending_works(went: String) -> void:
 func waiting_counts() -> Vector2i:
 	var counts := Vector2i.ZERO
 	for path: String in outbox():
-		var record: Variant = JsonFile.read(path)
-		var kind: String = ""
-		if record is Dictionary:
-			var fields: Dictionary = record
-			kind = str(fields.get("kind", ""))
-		if kind == "request":
+		if kind_of(path) == "request":
 			counts.x += 1
 		else:
 			counts.y += 1
@@ -933,7 +1079,7 @@ static func connection_problem(result: int) -> String:
 ## Why the server's answer was not taken, in the player's words.
 static func server_problem(code: int) -> String:
 	if code == 429:
-		return "the project's server is busy (too many records at once)"
+		return "a limit of the project's server was reached"
 	if code >= 500:
 		return "the project's server had an error (HTTP %d)" % code
 	return "the project's server answered HTTP %d" % code

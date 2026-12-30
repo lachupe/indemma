@@ -367,6 +367,9 @@ func thing_rows() -> Dictionary[String, Array]:
 			{"line": "#target clear", "holds": func() -> bool: return app.combat.targets.selected == -1 and not engine.vars.has("target")}],
 		"card": [{"line": "#card orc", "before": stand_among_them,
 			"holds": func() -> bool: return app.thing_card.up() and app.thing_card.key == ORC}, {"line": "#card unicorn", "bad": true}],
+		"label": [{"line": "#label orc", "before": func() -> void: app.combat.targets.label_words = PackedStringArray(["quernbil"]),
+			"sends": ["label orc quernbil"], "holds": func() -> bool: return app.combat.targets.label_waiting()},
+			{"line": "#label unicorn", "bad": true}],
 		"assist": [{"line": "#assist", "before": func() -> void: app.combat.targets.select(SAM), "sends": ["assist sam"]}],
 		"rescue": [{"line": "#rescue sam", "sends": ["rescue sam"]}],
 		"pk": [{"line": "#pk on", "holds": func() -> bool: return app.session_controller.readers.pk_switch.active()},
@@ -405,13 +408,16 @@ func tool_rows() -> Dictionary[String, Array]:
 			"holds": func() -> bool: return not app.collector.active() and not capture_of().enabled and not app.session_controller.changed_rooms.allowed},
 			{"line": "#collect on", "before": func() -> void:
 				consent(true)
+				app.collector.set_kind("mobs", true)
 				app.collector.set_mode(Collector.DISABLED, false),
 			"holds": func() -> bool: return app.collector.active() and app.session_controller.changed_rooms.allowed},
 			{"line": "#collect off", "holds": func() -> bool: return not app.collector.active()}],
 	}
 
 func consent(given: bool) -> void:
-	(app.find_children("*", "FindsShare", true, false)[0] as FindsShare).consent_changed.emit(given)
+	var share: FindsShare = app.find_children("*", "FindsShare", true, false)[0]
+	share.shares = DataProgramDialog.all_of(given)
+	share.consent_changed.emit()
 
 func capture_of() -> LiveCapture:
 	return app.find_children("*", "LiveCapture", true, false)[0]
@@ -426,9 +432,12 @@ func place_rows() -> Dictionary[String, Array]:
 		"dismiss": [{"line": "#dismiss", "before": open_dialog, "holds": func() -> bool: return not dialog.visible}],
 		"cycle": [{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "transcript"},
 			{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "log"}, {"line": "#cycle nope", "bad": true}],
-		"menu": [{"line": "#menu", "before": watch_the_menu, "holds": menu_asked}],
-		"scouting": [{"line": "#scouting Bree", "before": func() -> void: app.session_controller.scout.directory = ROOT.path_join("scout"),
-			"holds": func() -> bool: return app.session_controller.scout.active() and app.session_controller.scout.zone == "Bree"},
+		"roommenu": [{"line": "#roommenu", "before": watch_the_menu, "holds": menu_asked}],
+		"scouting": [{"line": "#scouting Bree", "before": func() -> void:
+				app.session_controller.scout.directory = ROOT.path_join("scout")
+				app.collector.restore({"mode": Collector.CAREFUL, "last": Collector.CAREFUL, "kinds": {"items": true, "mobs": false, "objects": false}})
+				app.collector.set_allowed(DataProgramDialog.all_of(false)),
+			"holds": func() -> bool: return app.collector.mode == Collector.DISABLED and app.session_controller.scout.active() and app.session_controller.scout.zone == "Bree"},
 			{"line": "#scouting stop", "holds": func() -> bool: return not app.session_controller.scout.active()}],
 		"audio": [{"line": "#audio volume music 40", "holds": func() -> bool: return is_equal_approx(app.contexts.ui.sound.settings.level(SoundSettings.MUSIC), 0.4)},
 			{"line": "#audio nope", "bad": true}],
@@ -451,7 +460,15 @@ func place_rows() -> Dictionary[String, Array]:
 			{"line": "#goto 1", "holds": func() -> bool: return app.body_view.current == "1"}],
 		"travel": [{"line": "#travel 2", "before": func() -> void: app.body_view.confirm_body(true), "sends": ["east"],
 			"holds": func() -> bool: return app.navigator.stop_route(Navigator.ESCAPE)}],
+		"whois": [{"line": "#whois Sam", "sends": ["whois Sam"], "holds": whois_looked_up}],
 	}
+
+func whois_looked_up() -> bool:
+	var people: SkillIntelWindow = app.hud.skill_intel
+	if people == null or not people.visible or people.active_tab != "whois" or people.people_page.search_input.text != "Sam":
+		return false
+	people.close()
+	return true
 
 func let_go() -> bool:
 	var held: HeldKeys.Hold = commands.holding

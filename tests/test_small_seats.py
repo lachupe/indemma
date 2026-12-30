@@ -10,6 +10,7 @@ import numpy as np
 from bake.planes import mouth_land as ml
 from bake.planes import small_seats
 from bake.shared.world_io import as_folder
+from bake.verification import checks
 
 N = 40
 FOOT = np.zeros((N, N), bool)
@@ -101,6 +102,35 @@ class LastStep(unittest.TestCase):
 
     def test_no_further_step_is_taken_into_the_room_s_core(self):
         self.assertEqual(self.row(core_from=32)["back"], max(small_seats.STEPS_IN))
+
+
+class Rim(unittest.TestCase):
+    """A pad's points are held by the check of the land to the step a laid footprint's rim may make (E21), so the laying holds them to it."""
+    SHAPE = (9 * small_seats.FINE, 9 * small_seats.FINE)
+
+    def laid(self, slope, drop):
+        east = (small_seats.east_cells(BOX, np.arange(self.SHAPE[1])) - 4.0) * ml.CELL
+        north = (small_seats.north_cells(BOX, np.arange(self.SHAPE[0])) - 4.5) * ml.CELL
+        east, north = np.meshgrid(east, north)
+        low = drop(east, north)
+        land = np.where(low, 0.0, 10.0 + slope * np.clip(east, -3.0, 3.0))
+        before = land.copy()
+        edges = [{"a": "1", "dir_a": "north", "b": "2", "portal": {"face": "a", "piece": "waymark", "inside": False}}]
+        row = small_seats.lay(edges, {"1": {**PLATE, "f": 10.0}}, land, BOX, low, [], [], np.zeros(self.SHAPE, bool))["1:north"]
+        doc = {"laid": {"1:north": row["laid"]} if row["laid"] else {}}
+        self.assertEqual(checks.mouth_rims([], doc, land, None), [])
+        return row, land - before
+
+    def test_no_pad_is_laid_where_every_step_would_leave_a_rim_over_a_cliff(self):
+        row, moved = self.laid(0.8, lambda east, north: east > 2.5)
+        self.assertEqual((row["laid"], row["raised"], row["cut"], np.abs(moved).max()), ("", 0.0, 0.0, 0.0))
+        self.assertIn("rise", row)
+
+    def test_a_piece_whose_pad_would_reach_a_cliff_stands_further_in(self):
+        row, moved = self.laid(0.4, lambda east, north: north > 3.0)
+        self.assertGreater(row["back"], 0.0)
+        self.assertTrue(row["laid"])
+        self.assertGreater(np.abs(moved).max(), 0.0)
 
 
 class Rows(unittest.TestCase):

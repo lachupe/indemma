@@ -1,0 +1,28 @@
+{
+	"name": "mapedit-20261229-tharbad-illusion",
+	"who": "Tharbad reshaping, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:11494",
+			"frame": "space:the-illusionist-s-laboratory",
+			"at": [217, -188.75, 1],
+			"size": [1, 0.5],
+			"evidence": "MAPEDIT.1597: Keep the upper floor in its own instance. The north half over 11493 takes the stairs from its north-east corner. The laboratory's small wooden door leads south. Undo: drop this line."
+		},
+		{
+			"room": "map:11495",
+			"frame": "space:the-illusionist-s-laboratory",
+			"at": [216.875, -189.25, 1],
+			"size": [0.75, 0.5],
+			"evidence": "MAPEDIT.1597: The small library south of the laboratory shares the southern half under walked roof 11583 with its hidden shelves to the east. Undo: drop this line."
+		},
+		{
+			"room": "map:11496",
+			"frame": "space:the-illusionist-s-laboratory",
+			"at": [217.375, -189.25, 1],
+			"size": [0.25, 0.5],
+			"evidence": "MAPEDIT.1597: The 'tiny room' behind the library's niche fits in the south-east corner over the hall. Its only door faces west. Undo: drop this line."
+		}
+	],
+	"watch": [11493, 11528, 11583, 11719]
+}

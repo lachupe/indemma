@@ -26,6 +26,7 @@ class Look:
         self.floor_kind = int(p.get("floor_kind", 0))
         self.culture = int(p.get("culture_floor", 0))
         self.worn = bool(p.get("weathered", False))
+        self.smooth_rock = bool(p.get("smooth_rock", False))
 
 
 class MissingMaterial(RuntimeError):
@@ -68,7 +69,8 @@ class Table:
             return DWARVEN[look.culture]
         if look.culture == CULTURE_PICTURE:
             return "grass"
-        return FLOOR_MATERIALS.get(look.floor_kind, "paving")
+        name = FLOOR_MATERIALS.get(look.floor_kind, "paving")
+        return "smooth_rock" if name == "rock" and look.smooth_rock else name
 
     def ground_name(self, kind, look):
         name = self.name_of(kind)

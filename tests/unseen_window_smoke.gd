@@ -140,7 +140,21 @@ func run() -> void:
 	await process_frame
 	check(window.drawing() and RenderingServer.render_loop_enabled, "the pointer: drawing again")
 
-	# Out of use: dimmed, about DIM_FPS frames of a second drawn; the loop's frames go on at the cap.
+	window.hold_for_save()
+	window.pointer_in(true)
+	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	await process_frame
+	check(not window.drawing() and not RenderingServer.render_loop_enabled and OS.low_processor_usage_mode,
+		"focus and pointer events leave the closing frame in place while the cache saves")
+	window.resume_after_save()
+	check(window.drawing() and RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before,
+		"the final step can draw again after the save")
+	window.hold_for_save()
+	root.size_changed.emit()
+	check(window.drawing() and RenderingServer.render_loop_enabled, "a resize lets the closing panel redraw")
+	window.resume_after_save()
+	window.pointer_in(false)
+
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	check(not window.dimmed() and RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before,
 		"with the keyboard: every frame drawn, low-processor mode as before")

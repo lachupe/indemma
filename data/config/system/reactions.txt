@@ -86,6 +86,8 @@
 #reaction effect.spell.lost.armour zone=toast sound=spell.lost.armour
 #reaction effect.spell.lost.shield zone=toast sound=spell.lost.shield
 #reaction effect.spell.lost.sanctuary zone=toast sound=spell.lost.sanctuary
+#reaction effect.spell.lost.strength zone=change sound=spell.lost.armour
+#reaction effect.spell.lost.shroud zone=change sound=spell.lost.shield
 #reaction effect.boon.got zone=change
 #reaction effect.boon.refreshed zone=change
 #reaction effect.boon.lost zone=change
@@ -260,6 +262,7 @@
 #reaction spell.named.black_breath sound=spell.black_breath
 #reaction spell.named.block_door sound=spell.door
 #reaction spell.named.break_door sound=spell.door
+#reaction spell.named.breath_of_briskness sound=spell.travel
 #reaction spell.named.call_lightning sound=spell.call_lightning
 #reaction spell.named.charm sound=spell.charm
 #reaction spell.named.colour_spray sound=spell.colour_spray

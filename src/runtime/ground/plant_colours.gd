@@ -8,6 +8,7 @@ const DYED: String = "dyed"
 const LIGHT: String = "light"
 const VEGETATION: float = 0.92
 const LIVING: String = "living"
+const WOOD: String = "wood"
 const FLAT_LEAVES: PackedStringArray = ["leafsGreen", "leafsDark", "leafsFall", "grass", "corn"]
 
 static func share_of(source: StandardMaterial3D, kept: float = 1.0, unlisted: float = 0.0) -> float:
@@ -36,6 +37,9 @@ static func natural_mesh(mesh: Mesh) -> bool:
 		if natural(mesh.surface_get_material(surface) as StandardMaterial3D):
 			return true
 	return false
+
+static func wood(source: StandardMaterial3D) -> bool:
+	return TypedRead.flag(_group_of(source), WOOD, false)
 
 static func takes_dye(source: StandardMaterial3D) -> bool:
 	return TypedRead.flag(_group_of(source), DYED, true)

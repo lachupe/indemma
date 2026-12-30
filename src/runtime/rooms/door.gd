@@ -45,6 +45,7 @@ var fixed: bool = false
 ## ZERO for a leaf that swings; `open_angle` is then 1, the share of the move.
 var slide: Vector3 = Vector3.ZERO
 var lift_holder: Node3D = null
+var laid: Node3D = null
 var aside: Vector3 = Vector3.ZERO
 ## Where it turns about when it swings away (MapRoomView.away_hinge()); worked out the first time it does.
 var away_hinge: Vector3 = Vector3.ZERO

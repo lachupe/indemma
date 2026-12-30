@@ -25,6 +25,8 @@ const TIMEOUT_SHOW: float = 8.0
 ## An answer younger than this is shown at the press.
 const FRESH_SECONDS: float = 5.0
 const WAITING_WORDS: String = "stat …"
+## The colour a timer beside an effect wears now.
+const TIMER_TOKEN: StringName = &"hud_timer_token"
 
 var sheet: CharSheet = null
 ## () -> void: asks MUME for `stat` (StatsBar.press_stat()).
@@ -184,7 +186,10 @@ func update_timers() -> void:
 			label.visible = not timer.is_empty()
 			if label.visible:
 				label.text = SpellTimers.estimate(timer.seconds_left)
-				label.add_theme_color_override("font_color", HudStyle.ink(label, &"warning" if timer.seconds_left <= 30.0 else &"effect_gained"))
+				var token: StringName = &"warning" if timer.seconds_left <= 30.0 else &"effect_gained"
+				if label.get_meta(TIMER_TOKEN, &"effect_gained") != token:
+					label.set_meta(TIMER_TOKEN, token)
+					HudStyle.tint(label, token)
 	rows.append_array(sheet.timers.others(sheet.affects.places.seconds_of("sanctuary")))
 	if rows.is_empty() and timers_only:
 		rows.append("No effects tracked")

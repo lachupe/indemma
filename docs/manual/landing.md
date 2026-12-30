@@ -152,7 +152,7 @@ finish, means every test again.
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
 from main: `origin/main` (when it moved) is merged first, then the listed branches' new commits (the fixes); the shared lists (`tests/tiers.txt`, the facts table) are regenerated after every merge (FIX.1212), and the run starts at the first phase not done
 (`<storage>/packages/NAME/phases`: sync, specs, found, preflight, props, bands, land; FIX.1074). A merge that brings new commits changed
-the inputs: every phase after it runs again; a specs phase done before applies only the listed branches' new specs, never main's. `--bake-manual` is refused (exit 5) when main brings commits.
+the inputs: each phase after it runs for what they changed, and on a kept failed bake the preflight is narrow ([checks owed](#checks-owed-bake171)); a specs phase done before applies only the listed branches' new specs, never main's. `--bake-manual` is refused (exit 5) when main brings commits.
 `--drop=BRANCH` takes a merged branch out again (FIX.1213): the rest are merged beside `land/NAME`, at the commits they had, and the package switches
 to the result only when it is whole. A conflict (its files are named), a kept branch built on the dropped one, or a kill before the switch leaves the package as it was; a kill
 inside the switch is finished at the start of the next `--resume`. The top of a stack can be dropped alone, its bottom only together with the top. `land.sh` merges `origin/main` again if it moved since, `bake/needs.py`
@@ -169,8 +169,21 @@ A release that verified but whose store push failed (a GitHub timeout; FIX.671) 
 The fact registry is checked on the merged package (`tools/facts.py check`, FIX.900: two branches can each pass the unchecked-row
 ceiling and fail it together) before found, the preflight and a bake, and land.sh checks it again after each merge of main.
 
+<a id="checks-owed-bake171"></a>
+**Checks owed (BAKE.171).** A resume with a kept failed bake whose preflight has passed once goes back to the failed bake step first and
+runs what it left out after the bake. The commit the whole preflight passed at stands in `<storage>/packages/NAME/preflight-at`. When a
+fix is merged, sync, specs and found look only at what the merge changed, and `tools/preflight.sh --since=SHA --owe=FILE` runs the input guards,
+the map-bound check, the applied specs that changed, and the Python modules that changed or that import or name a changed file
+(`tools/preflight.py concerned`). That choice is an early look, never a proof: before it runs, every module, every spec, the map-bound check and the
+rehearsal are written to `<storage>/packages/NAME/preflight-owed.txt`. `land.sh --bake-first=SHA` then runs no gate before the bake but, when a
+`.gd` file changed, the compile test and the changed tests that read no baked world; after the bake the whole gate runs once. Last, before the
+lock and the push, `land.sh --owed-preflight=FILE` runs what is owed (`tools/preflight.sh --owed=FILE`). A part that passes is taken off the file; a red
+one, or one without a slot, stays on it and stops the landing. A resume that merges nothing runs only the parts still owed. A fix or a
+drop after that owes the whole list again, also when every part had passed: the emptied file stays and says that this package has owed checks,
+until a whole preflight passes or the package starts anew. The side probe is not owed: the bake runs the side rules itself. A plain run owes nothing: it runs the whole preflight.
+
 <a id="parts-held-bake171"></a>
-**Parts held (BAKE.171).** A new commit makes every phase run again, but a phase asks only the parts that need it. A part is one Python test
+**Parts held (BAKE.171).** A phase that runs again asks only the parts that need it. A part is one Python test
 module, one Godot test, the side probe, the input guards, the map-bound check or the rehearsal, before or after the bake. It is held when it
 passed and nothing it read has moved, and asked otherwise. There is no list kept by hand:
 
@@ -451,3 +464,31 @@ plain gate passes with them when `bake/needs.py` says the branch needs the bake)
 merged into this one). **See** on a fresh worktree: `FAIL: no gate record for HEAD ...: run tools/quick_gate.sh`.
 **Traps**: check the project Git identity, stage named files, put reason, result and the unverified parts in the commit
 body, and never push main yourself.
+
+## A failed package is not lost: recover and continue
+
+Seen in packages wide1229b and wide1230 (2026-12-29/30). **Keep the same package**: fix, commit, push, then
+`rm -f ~/mume/storage/jobs/package-NAME.status` and
+`tools/job.sh start package-NAME -- env TEST_TIMEOUT=1200 tools/land_package.sh --resume NAME [BRANCH]`.
+Logs: `~/mume/storage/packages/NAME/` (`steps.log`, `land.log`, `land.attempt-N.log`).
+
+- **The cheap resume:** merge the fix by hand in the landing checkout (`git merge --no-edit origin/BRANCH`), then resume
+  with no branch listed. "The merge brought nothing new" keeps the passed phases, the ~11 min preflight included.
+- **Preflight red** (nothing baked yet): fix all the failed modules at once, not one per resume.
+- **Rehearsal "not run", too many kept folders:** remove your own old folders in `storage/rehearsal`, nobody else's.
+- **Gate before the bake red** (ruff, a unit test): fix, cheap resume.
+- **A bake step or its verify fails** (step 3: sides closed by nothing; step 7y: a height point): fix the data or take the
+  change out (the user decides if it is visible), resume. It continues the kept failed run at the failed step; do not
+  start a fresh bake.
+- **Found layout out of date** after a hand layer changed: **before** resuming run
+  `tools/found_refresh.sh --map=<landing checkout>/data/map` and commit `data/overlays/found.json` by name. Forgetting it
+  left an empty failed run, the next resume continued that one, and the whole bake ran again (20 min).
+- **Gate after the bake red:** first see what needs no rebake. A generated list is made again and committed
+  (`tools/warm_kinds.sh`). A test or bookkeeping fault goes to the next landing (below). Bake code or hand layers rebake.
+- **Red the user agrees to land with:** `--resume NAME --postpone=TEST:TICKET,...`. Only after a whole gate has finished;
+  only with the user's word; the ticket carries the fix.
+- **A resume replays steps already done**, with what they wrote then. After fixing what a step writes, look at the output
+  itself (a home path stayed in `data/world/manifest.json` this way; never push one).
+- **Only the manifest changed:** all steps replay, about a minute. Do not fear that resume.
+- **To stop a running package:** TERM the whole process tree of `godot_slot.sh --package=NAME`. Never wait with
+  `pgrep -f` on a pattern your own command contains.

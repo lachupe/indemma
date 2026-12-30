@@ -8449,12 +8449,6 @@
    "batch": "P2"
   },
   {
-   "place": "hidden-passage-1758033",
-   "key": "mume:10776337",
-   "batch": "P2",
-   "over_skies": true
-  },
-  {
    "place": "hidden-tunnel-10311124",
    "key": "mume:3985716",
    "batch": "P2",
@@ -8547,12 +8541,6 @@
    "place": "pitch-black-squalor-5784432",
    "key": "mume:10236988",
    "batch": "P2"
-  },
-  {
-   "place": "ruined-tower-5846612",
-   "key": "mume:11996681",
-   "batch": "P2",
-   "over_skies": true
   },
   {
    "place": "tharbad-12076435",
@@ -9921,13 +9909,6 @@
    "any_basis": true
   },
   {
-   "place": "dark-entryway-7902471",
-   "key": "mume:4959263",
-   "batch": "U1",
-   "over_skies": true,
-   "any_basis": true
-  },
-  {
    "place": "deserted-smial-11972712",
    "key": "mume:7824307",
    "batch": "U1",
@@ -10161,13 +10142,6 @@
    "with": {
     "building": true
    },
-   "any_basis": true
-  },
-  {
-   "place": "old-guardpost-12314225",
-   "key": "mume:3038659",
-   "batch": "U1",
-   "over_skies": true,
    "any_basis": true
   },
   {

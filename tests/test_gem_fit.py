@@ -107,6 +107,13 @@ class Shipped(unittest.TestCase):
         bad = ["%s %s: %s" % r for r in gem_fit.refusals(results)]
         self.assertEqual(bad, [], "a gems_hand.json row the bake would refuse (tools/gem_fit.py shows the detail):\n  " + "\n  ".join(bad))
 
+    def test_every_town_miniature_has_a_room_with_a_plate(self):
+        rooms, id_of = gem_fit.load_rooms()
+        towns = [r for r in hand_layers.gems() if r.get("piece", "").endswith("_small")]
+        self.assertTrue(towns)
+        bare = [r["id"] for r in towns if not any(id_of.get(key) in rooms for key in r["rooms"])]
+        self.assertEqual(bare, [], "a town miniature whose rooms are all without a plate (a bridge, a deck, a room inside a space) is never laid")
+
 
 if __name__ == "__main__":
     unittest.main()

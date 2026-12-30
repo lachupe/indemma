@@ -231,6 +231,29 @@ class ScratchTree(unittest.TestCase):
         self.assertEqual(statuses["assets/creatures/kit/Elf_Archer_Image_0.jpg"], "listed-only", "a listed model's picture follows it")
         self.assertIn("creature_catalogue", rows["assets/creatures/kit/Elf_Archer.glb"]["reason"])
 
+    def test_light_pairs_follow_reached_species_and_shared_placement_roles(self):
+        self.put("src/a.gd", 'const RULES = "res://data/props/rules.json"\n'
+                 'const TREE = "res://assets/p/full_tree.glb"\n'
+                 'const PANEL = "res://assets/p/full_panel.glb"\n', True)
+        self.put("data/props/rules.json", json.dumps({"model_set": {
+            "light_of": {"tree": "generic", "panel": "fence"},
+            "light_pairs": {"tree": "oak", "generic": "other", "fence": "wattle"}}}), True)
+        pieces = {}
+        for name in ("tree", "panel", "generic", "fence"):
+            pieces[name] = {"path": "res://assets/p/full_%s.glb" % name}
+            self.put("assets/p/full_%s.glb" % name, b"glTF")
+        for name in ("oak", "wattle", "other"):
+            pieces[name] = {"path": "res://assets/p/%s_near.glb" % name, "light_levels": True,
+                            "lod": ["res://assets/p/%s_far.glb" % name]}
+            for suffix in ("_near.glb", "_far.glb", "_near_Image_0.jpg"):
+                self.put("assets/p/" + name + suffix, b"glTF")
+        self.put("data/props/imported_pieces.json", json.dumps({"pieces": pieces}), True)
+        statuses, _rows = self.census()
+        for suffix in ("_near.glb", "_far.glb", "_near_Image_0.jpg"):
+            self.assertEqual(statuses["assets/p/oak" + suffix], "used")
+            self.assertEqual(statuses["assets/p/wattle" + suffix], "used")
+            self.assertEqual(statuses["assets/p/other" + suffix], "unreferenced")
+
     def test_texture_tier_follows_its_body(self):
         self.put("src/a.gd", 'const BODY := "res://assets/p/Body_A.glb"\n', True)
         self.put("data/meshy_texture_variants.json", json.dumps({

@@ -19,7 +19,7 @@ The rules, one function each, read by the side pass (bake/side_pieces/side_compo
                icon has no sides on the land, its lines are held by spans, FEAT.271 plot): ONE OWNER PER LINE, the land meets
                the miniature as terrain, its enclosure and gates stand on its own sides. A side meeting the footprint only at a corner is not
                touching it. A line that is a room's side of ANY in-place miniature is that miniature's own side (own_side()), also where it
-               stands on another miniature's footprint (two miniatures one on the other: a layout fault, the census's overlap_sides).
+               stands on another miniature's footprint.
   touches()    the one test of a line against a footprint, read by held_keys() and the census alike (no half-on share: a line half on the
                footprint was laid by neither or both).
   on_footprint()  the share of a set of points standing on the footprint grown by a margin (touches() is built on it).

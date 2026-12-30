@@ -254,8 +254,8 @@ class NeverALoneArch(unittest.TestCase):
                   'doorway_prop': {'kind': 'archway', 'dropped': False, 'loose_arch': True, 'room': '1', 'with_door': False},
                   'arch': {'kind': 'kit', 'kit': 'mannish', 'bars': False}}
         kf.annotate(step, arched)
-        self.assertEqual(arched['kit_a']['kit'], 'mannish')
-        self.assertEqual(arched['kit_b']['kit'], 'mannish')
+        self.assertEqual(arched['kit_a']['kit'], 'bree_stone_blind')
+        self.assertEqual(arched['kit_b']['kit'], 'bree_stone_blind')
         self.assertEqual(arched['doorway']['piece'], 'gate')
         self.assertTrue(arched['doorway']['file'])
         sk.use({'edges': [], 'kit_table': tk.KIT_TABLE})

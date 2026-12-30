@@ -84,6 +84,19 @@ static func upright_facing() -> Vector3:
 	var facing: Array = _table()["climb_facing"]
 	return Vector3(float(facing[0]), float(facing[1]), float(facing[2]))
 
+static func grand_winding(whole: Vector2) -> bool:
+	return whole.x >= size("winding").x * 2.0 and is_equal_approx(whole.x, whole.y)
+
+static func grand_steps() -> int:
+	return int(_number("grand_winding_steps"))
+
+static func grand_height(i: int, up: bool, rise: float) -> float:
+	return (i + 1 if up else -i) * rise
+
+static func grand_spoke(step: float, up: bool) -> Vector3:
+	var angle: float = step * TAU / grand_steps()
+	return Vector3((-1.0 if up else 1.0) * sin(angle), 0.0, -cos(angle))
+
 static func winding_steps() -> int:
 	return int(_number("winding_steps"))
 
@@ -292,20 +305,27 @@ static func route(anchor: Dictionary, direction: String) -> PackedVector3Array:
 		return points
 	if kind in climbed() or kind == "water":
 		var at: Vector2 = stand(anchor, direction)
-		points.append(Vector3(at.x, sign_y * _number("emerge_climb"), at.y))
+		points.append(Vector3(at.x, sign_y * minf(_number("emerge_climb"), reach_of(anchor, direction)), at.y))
 		points.append(Vector3(at.x, 0.0, at.y))
+	elif kind == "winding" and grand_winding(size_of(anchor)):
+		var radius: float = back * 0.72
+		var rise: float = reach_of(anchor, direction) / grand_steps()
+		for i: int in range((grand_steps() >> 1) - 1, -1, -1):
+			points.append(grand_spoke(i + 0.5, up) * radius + Vector3.UP * grand_height(i, up, rise))
+		points.append(grand_spoke(0.5, up) * (back - 0.2) + Vector3.UP * grand_height(0, up, rise))
 	elif kind == "winding":
 		var steps: int = winding_steps()
 		var radius: float = float(_rows("routes")["winding_radius"])
-		var rise: float = reach(direction) / steps
+		var rise: float = reach_of(anchor, direction) / steps
 		var sx: float = 1.0 if up else -1.0
 		for i: int in range(steps >> 1, -1, -1):
 			var angle: float = (i + 0.5) * TAU / steps
 			points.append(Vector3(sx * sin(angle) * radius, sign_y * (i + 1) * rise, -cos(angle) * radius))
 	else:
 		var start: float = -back if up else -back + float(_rows("routes")["walk_down_start"])
-		var emerge: float = _number("emerge_walk")
-		points.append(Vector3(0.0, sign_y * emerge, lerpf(start, back, emerge / reach(direction))))
+		var tall: float = reach_of(anchor, direction)
+		var emerge: float = minf(_number("emerge_walk"), tall)
+		points.append(Vector3(0.0, sign_y * emerge, lerpf(start, back, emerge / tall)))
 		points.append(Vector3(0.0, 0.0, start))
 	points.append(mouth(anchor))
 	return points
@@ -375,6 +395,8 @@ static func valid_ways(value: Variant) -> bool:
 		return false
 	var known: Array[String] = kinds()
 	for key: Variant in value:
+		if key in Grid.SIDES and value[key] == "stairs":
+			continue
 		if not key in ["up", "down"] or not value[key] in known:
 			return false
 	return true

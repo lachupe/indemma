@@ -100,10 +100,14 @@ def laid_keys(head, rec):
     return {head["edges"][i] for i in np.unique(rec["edge"])}
 
 
+def walled_apart(e, answered):
+    return all(side_frames.face_key(e[face], e["dir_" + face]) in answered for face in "ab" if e.get("kit_" + face))
+
+
 def unanswered(table, head, rec):
     stated = set(head.get("held") or ()) | set(head.get("land") or ()) | set(head.get("interface") or ())
     answered = laid_keys(head, rec) | stated
-    return sorted(e["key"] for e in kit_closed(table) if e["key"] not in answered)
+    return sorted(e["key"] for e in kit_closed(table) if e["key"] not in answered and not walled_apart(e, answered))
 
 
 def main(argv=None):

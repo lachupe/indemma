@@ -53,26 +53,26 @@ func run() -> void:
 	hud.layout()
 	check(link.get_global_rect().end.y <= hud.map_corner.position.y,
 		"the link mark stands in the top strip, over the minimap")
-	var capture_mark := MarkButton.new(&"record")
-	hud.attach_capture_mark(capture_mark, TopStrip.Mark.CAPTURE)
+	var examine_mark := MarkButton.new(&"eye")
+	hud.attach_capture_mark(examine_mark, TopStrip.Mark.EXAMINE)
 	for frame: int in range(3):
 		await process_frame
 	hud.layout()
-	check(capture_mark.get_parent() == hud.top_strip.status and capture_mark.get_global_rect().end.x < link.get_global_rect().position.x
-		and absf(capture_mark.get_global_rect().position.y - link.get_global_rect().position.y) < 0.5,
-		"the capture mark and the link mark sit side by side at the top")
-	capture_mark.look(&"text_dim", false)
+	check(examine_mark.get_parent() == hud.top_strip.status and examine_mark.get_global_rect().end.x < link.get_global_rect().position.x
+		and absf(examine_mark.get_global_rect().position.y - link.get_global_rect().position.y) < 0.5,
+		"the examine mark and the link mark sit side by side at the top")
+	examine_mark.look(&"text_dim", false)
 	link.show_state("disconnected")
 	for frame: int in range(3):
 		await process_frame
 	var edge: float = hud.top_strip.get_rect().end.x
 	var link_end: float = link.get_global_rect().end.x
-	check(absf(edge - (hud.screen.x - Hud.EDGE_PAD)) < 0.5, "the strip stays on the window's right edge when the capture state and the connection change")
-	capture_mark.hide()
+	check(absf(edge - (hud.screen.x - Hud.EDGE_PAD)) < 0.5, "the strip stays on the window's right edge when the examine state and the connection change")
+	examine_mark.hide()
 	for frame: int in range(3):
 		await process_frame
 	check(link.visible and absf(hud.top_strip.get_rect().end.x - edge) < 0.5 and absf(link.get_global_rect().end.x - link_end) < 0.5,
-		"the link mark keeps its place when the capture mark is hidden")
+		"the link mark keeps its place when the examine mark is hidden")
 
 	check(hud.variables.get_parent() == hud.status_corner.rows and not hud.variables.is_visible_in_tree(),
 		"the Stats selection is hidden out of the game")

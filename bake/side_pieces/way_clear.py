@@ -20,14 +20,21 @@ def ANY_GROUND(x, y):
     return np.full(len(x), np.inf)
 
 
-def corridor_hits(X, Y, R, H, Z, ground_at_xy, cx, cy, ax, ay, half_w, half_len, clear_h=CLEAR_H):
+def corridor_hits(X, Y, R, H, Z, ground_at_xy, cx, cy, ax, ay, half_w, half_len, clear_h=CLEAR_H, lying=None):
     """Indices of the pieces that stand in an exit's corridor: a rectangle centred (cx, cy), long axis (ax, ay) (the way through), `half_w` each side
     of the way, `half_len` along it. A piece counts when taller than CLEAR_H, with its base under HEAD_ROOM over the ground, and its footprint
-    reaches into the way by more than 0.05."""
+    reaches into the way by more than 0.05. The footprint is round (R); `lying` (YAW, THIN) names what lies along a line: R along its yaw, THIN to
+    each side of it (side_kits.thin_of()), so a wall beside a way counts by its thickness, not its length."""
     dx, dy = X - cx, Y - cy
     along = dx * ax + dy * ay
     across = dx * (-ay) + dy * ax
-    near = (np.abs(along) < half_len + R) & (np.abs(across) < half_w + R - 0.05)
+    far, wide = R, R
+    if lying is not None:
+        yaw, thin = lying
+        thin = np.minimum(R, thin)
+        with_way, over_way = np.abs(np.cos(yaw) * ax + np.sin(yaw) * ay), np.abs(np.cos(yaw) * ay - np.sin(yaw) * ax)
+        far, wide = np.minimum(R, R * with_way + thin * over_way), np.minimum(R, R * over_way + thin * with_way)
+    near = (np.abs(along) < half_len + far) & (np.abs(across) < half_w + wide - 0.05)
     idx = np.nonzero(near & (H > clear_h))[0]
     if len(idx):
         g = ground_at_xy(X[idx], Y[idx])

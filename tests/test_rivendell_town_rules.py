@@ -15,6 +15,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from bake.shared.grid import CELL_UNITS  # noqa: E402
+from bake.ways.ground_plan import OPEN_STEP  # noqa: E402
 from tools import hand_exits_meet as meet  # noqa: E402
 
 TOWN_FRAMES = ("space:rivendell-2", "space:the-path-over-the-bruinen")
@@ -149,6 +151,23 @@ class ShippedTown(unittest.TestCase):
         bank = spots["7998"][1]
         for y in (bank.y, bank.north()):
             self.assertAlmostEqual(hill.floor("7998", bank.x, y), 0.0)
+
+    def test_western_pine_trails_climb_at_the_crossing(self):
+        hill = meet.hills_of(self.layer, self.rooms)["space:rivendell-2"]
+        spots = town_spots(self.rooms, self.layer, self.members)
+        for lower, upper in (("8002", "7999"), ("8044", "8003")):
+            with self.subTest(lower=lower, upper=upper):
+                a, b = spots[lower][1], spots[upper][1]
+                self.assertEqual(a.west(), b.east())
+                x, y = meet.line_between(a, b, "west")
+                seam = hill.floor(lower, x, y)
+                self.assertAlmostEqual(seam, hill.floor(upper, x, y))
+                foot = hill.floor(lower, x + OPEN_STEP / CELL_UNITS, y)
+                head = hill.floor(upper, x - OPEN_STEP / CELL_UNITS, y)
+                self.assertLessEqual(foot, seam)
+                self.assertGreater(head, seam)
+                if lower == "8044":
+                    self.assertLess(foot, seam, "Root steps must climb on the approach too")
 
     def test_ordinary_ways_of_the_town_meet_in_place_and_height(self):
         with open(RATCHET) as handle:

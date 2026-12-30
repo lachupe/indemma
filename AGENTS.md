@@ -1,3 +1,21 @@
+# BAKE IS EXPENSIVE. TRY TO SAVE TIME AND NOT REBAKE
+
+**The strictest rule here, above everything below** (the user, 2026-12-30: "Add the most strict rule at the very top").
+A bake with its checks costs 30-60 minutes or more of the one bake machine, however small the change.
+
+- **Before any fix while a package or bake is running or has just run, answer: does it make the bake run again?** Changes to
+  hand layers (`data/overlays/layout_hand.json` and the like), bake code or bake inputs do. A changed hand layer also makes
+  `data/overlays/found.json` out of date.
+- **Find out what a red actually does before fixing it.** If nothing the player sees changes (a stale record, a warning,
+  a bookkeeping value), do not merge it into the running package: it goes with the next bake, and the user is asked
+  whether to let the check through for this one.
+- **If a rebake seems needed, tell the user first:** what changes on screen, which steps rerun, the minutes it costs, and
+  the way without it.
+- **Catch it before the bake:** run the checks on each branch and each merge, not for the first time after the bake.
+- **Never restart from nothing** when an earlier good bake's results can be used; check which run a resume continues.
+
+How to recover a failed package without starting over: `docs/manual/landing.md`, "A failed package is not lost".
+
 # Working in Indemma — shared agent instructions
 
 Rules for every coding agent, whatever the provider; `CLAUDE.md` imports this file. It holds the standing rules only.

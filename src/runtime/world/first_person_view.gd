@@ -12,8 +12,7 @@ extends Node3D
 # room has them; what goes to MUME is still up or down.
 #
 # The mouse turns the view while it is captured. Escape lets the pointer go, to reach the menu or a
-# panel, or to click in the world as on the map: a left click picks the figure under the pointer, a
-# right click opens the room menu, and the props name themselves under it. Escape again takes the
+# panel, or to click in the world as on the map; the props name themselves under the pointer. Escape again takes the
 # pointer back for looking (the map explorer does it, in `map_explorer.gd`: escape() and
 # _unhandled_input()); a click no longer does.
 

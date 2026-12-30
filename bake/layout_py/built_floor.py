@@ -7,9 +7,13 @@ from bake.shared import vocab
 WATER = tuple(vocab.terrain("water_and_under"))
 
 
-def built(view, rid):
+def built(view, rid, *, street_stair=False):
     reads = view.reads
-    if reads.overlay is None or rid not in view.rooms or not reads.sky.indoor(rid) or reads.floors.terrain_of(rid) in WATER:
+    if reads.overlay is None or rid not in view.rooms:
+        return False
+    if street_stair and reads.floors.terrain_of(rid) == "CITY":
+        return True
+    if not reads.sky.indoor(rid) or reads.floors.terrain_of(rid) in WATER:
         return False
     if rid not in reads.worked:
         reads.worked[rid] = worked(reads, rid)

@@ -31,7 +31,7 @@ STUBS = {
                             'exec "$@"\n'),
     "run.sh": '#!/usr/bin/env bash\n[[ " $* " != *" run "* ]] || echo found >> "$CALLS"\necho "found: 0 flagged entries"\nexit "${STUB_FOUND:-0}"\n',
     "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ -z "${STUB_PREFLIGHT:-}" ]] || exit "$STUB_PREFLIGHT"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
-    "tools/land.sh": STEP.format(name="land", body='[[ -z "${STUB_LAND_OUT:-}" ]] || printf "%s\\n" "$STUB_LAND_OUT" >&2\n[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
+    "tools/land.sh": STEP.format(name="land", body='printf "%s\\n" "$@" > "$STUB_LAND_ARGS"\n[[ -z "${STUB_LAND_OUT:-}" ]] || printf "%s\\n" "$STUB_LAND_OUT" >&2\n[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
     "tools/land_stages.py": (
@@ -161,7 +161,7 @@ class LandPackage(unittest.TestCase):
         self.env.update(GODOT_SLOT_PACKAGE="1", ROLE="integrator", MUME_MACHINE_CONF=str(self.tmp / "machine.conf"),
                         JOBS_DIR=str(self.tmp / "jobs"), LAND_WORKTREE=str(self.wt), STUB_STORAGE=str(self.storage),
                         STUB_MAP=str(self.tmp / "map.xml"), CALLS=str(self.calls), STUB_PREFLIGHT_RED=str(self.tmp / "preflight-red"),
-                        STUB_PREFLIGHT_ARGS=str(self.tmp / "preflight-args"), STUB_LAND_RED=str(self.tmp / "land-red"), STUB_ACCEPT_RED=str(self.tmp / "accept-red"),
+                        STUB_PREFLIGHT_ARGS=str(self.tmp / "preflight-args"), STUB_LAND_ARGS=str(self.tmp / "land-args"), STUB_LAND_RED=str(self.tmp / "land-red"), STUB_ACCEPT_RED=str(self.tmp / "accept-red"),
                         STUB_PATHS_RED=str(self.tmp / "paths-red"), STUB_PATHS_EMPTY=str(self.tmp / "paths-empty"),
                         GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
                         GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
@@ -272,6 +272,66 @@ class LandPackage(unittest.TestCase):
         done, calls = self.run_package("--resume", "pkg")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(calls, ["preflight", "land"])
+
+    def package_with_a_kept_bake(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        (self.tmp / "land-red").touch()
+        done, _ = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertFalse([a for a in self.args("preflight") if a.startswith("--since=")])
+        kept = self.tmp / "kept-bake"
+        kept.mkdir()
+        (kept / "failed.json").write_text('{"tag": "7sy"}\n')
+        self.pkg = self.storage / "packages/pkg"
+        (self.pkg / "bake-kept").write_text(f"{kept}\n")
+        return git(self.wt, "rev-parse", "HEAD").strip()
+
+    def args(self, step):
+        return (self.tmp / f"{step}-args").read_text().split("\n")
+
+    def test_a_fix_on_a_kept_failed_bake_asks_what_it_changed_and_owes_the_rest(self):
+        passed_at = self.package_with_a_kept_bake()
+        owed = self.pkg / "preflight-owed.txt"
+        self.branch("fix/one", **{"tools/one.py": "x = 1\n"})
+        (self.tmp / "preflight-red").touch()
+        done, calls = self.run_package("--resume", "pkg", "fix/one")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("land", calls)
+        self.assertIn(f"--since={passed_at}", self.args("preflight"))
+        self.assertIn(f"--owe={owed}", self.args("preflight"))
+        (self.tmp / "preflight-red").unlink()
+        owed.write_text("python test_x.py\n")
+        for number in ("two", "three"):
+            self.branch("fix/" + number, **{f"tools/{number}.py": "x = 1\n"})
+            done, calls = self.run_package("--resume", "pkg", "fix/" + number)
+            self.assertIn("land", calls, done.stdout + done.stderr)
+            self.assertIn(f"--since={passed_at}", self.args("preflight"), "while parts are owed, the last whole pass is what counts")
+            self.assertIn(f"--bake-first={passed_at}", self.args("land"))
+            self.assertIn(f"--owed-preflight={owed}", self.args("land"))
+
+    def test_a_kept_failed_bake_whose_preflight_never_passed_gets_the_whole_preflight(self):
+        self.package_with_a_kept_bake()
+        phases = self.pkg / "phases"
+        phases.write_text("sync\nspecs\nfound\n")
+        self.branch("fix/one", **{"tools/one.py": "x = 1\n"})
+        self.run_package("--resume", "pkg", "fix/one")
+        self.assertFalse([a for a in self.args("preflight") if a.startswith("--since=")])
+
+    def test_a_resume_without_a_kept_bake_gets_the_whole_preflight(self):
+        self.package_with_a_kept_bake()
+        (self.pkg / "bake-kept").unlink()
+        self.branch("fix/one", **{"tools/one.py": "x = 1\n"})
+        self.run_package("--resume", "pkg", "fix/one")
+        self.assertFalse([a for a in self.args("preflight") if a.startswith("--since=")])
+        self.assertFalse([a for a in self.args("land") if a.startswith(("--bake-first=", "--owed-preflight="))])
+
+    def test_a_plain_start_owes_nothing_of_the_run_before(self):
+        self.package_with_a_kept_bake()
+        (self.pkg / "preflight-owed.txt").write_text("rehearsal\n")
+        (self.pkg / "preflight-at").write_text("0123\n")
+        self.run_package("pkg", "--alone", "feat/a")
+        self.assertFalse((self.pkg / "preflight-owed.txt").exists())
+        self.assertFalse((self.pkg / "preflight-at").exists())
 
     def test_a_resume_whose_merge_brings_new_commits_runs_the_phases_again(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})

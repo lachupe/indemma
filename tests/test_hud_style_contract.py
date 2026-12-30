@@ -29,6 +29,9 @@ branch that removes cases), never rise without the user's word (AGENTS.md, "Veri
 - theme_notification, over all of src/runtime: NOTIFICATION_THEME_CHANGED outside hud_style.gd and hud_palette.gd (which
   sends it down the tree): a _notification repaint runs outside on_theme()'s guard.
 
+Beside the ratchets: every colour token written into HudStyle.text(), tint(), label() or colour_words() has a style, a
+label variation or, for a button, the palette itself.
+
     python3 -m unittest tests.test_hud_style_contract
     python3 tests/test_hud_style_contract.py --counts     # today's counts per rule and file
 """
@@ -82,6 +85,46 @@ FIXED_DEFINED = re.compile(r"^\s*const\s")
 THEME_CONNECT = re.compile(r"\btheme_changed\.connect\(|connect\(\s*&?\"theme_changed\"")
 THEME_NOTIFICATION = re.compile(r"\bNOTIFICATION_THEME_CHANGED\b")
 DEFAULT_PALETTE = re.compile(r"\bpreset_colour\(|\bUiTheme\.(?:colour|palette)\(\s*UiTheme\.DEFAULT\b")
+
+
+## HudStyle's makers of a tinted label; inside hud_style.gd they are called by their bare names.
+TINTING = re.compile(r"\bHudStyle\.(text|tint|label|colour_words)\(")
+TINTING_BARE = re.compile(r"(?<![\w.])(?<!func )(text|tint|label|colour_words)\(")
+TOKEN = re.compile(r"&\"([a-z_0-9]+)\"")
+VARIATION = re.compile(r"&\"Hud\w+\":\s*&\"([a-z_0-9]+)\"")
+
+
+def arguments(text, start):
+    """The call's arguments, from just after its opening parenthesis to the one that closes it."""
+    depth = 1
+    for index in range(start, len(text)):
+        depth += {"(": 1, ")": -1}.get(text[index], 0)
+        if depth == 0:
+            return text[start:index]
+    return text[start:]
+
+
+def unstyled_tokens():
+    """Every token written into a tinting call that HudStyle.tint() cannot colour: it has no label variation, and the
+    control is not a button the same file declares (a button follows any palette token)."""
+    with open(os.path.join(FOLDER, "ui_theme.gd"), encoding="utf-8") as handle:
+        table = handle.read().split("const LABEL_VARIATIONS", 1)[1].split("}", 1)[0]
+    styled = set(VARIATION.findall(table))
+    found = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "src", "**", "*.gd"), recursive=True)):
+        with open(path, encoding="utf-8") as handle:
+            text = "\n".join(code(line) for line in handle.read().splitlines())
+        pattern = TINTING_BARE if os.path.basename(path) == "hud_style.gd" else TINTING
+        for match in pattern.finditer(text):
+            given = arguments(text, match.end())
+            control = given.split(",", 1)[0].strip()
+            if match.group(1) == "tint" and re.search(
+                    r"\bvar %s\b\s*(?::\s*Button\b|:?=\s*Button\.new\()" % re.escape(control), text):
+                continue
+            for token in TOKEN.findall(given):
+                if token not in styled:
+                    found.append("%s:%d: %s" % (os.path.relpath(path, ROOT), text.count("\n", 0, match.start()) + 1, token))
+    return found
 
 
 def code(line):
@@ -153,6 +196,9 @@ class HudStyleContract(unittest.TestCase):
                 self.assertLessEqual(total, ceiling,
                                      "%s: %d found, ceiling %d (docs/current/ui-style.md; lower the ceiling when you "
                                      "remove cases, never raise it):\n%s" % (rule, total, ceiling, listing))
+
+    def test_every_tint_token_has_a_style(self):
+        self.assertEqual(unstyled_tokens(), [], "add a label variation (UiTheme.LABEL_VARIATIONS, then tools/hud_theme_bake.gd)")
 
     def test_every_rule_has_a_ceiling(self):
         with open(RATCHET, encoding="utf-8") as handle:

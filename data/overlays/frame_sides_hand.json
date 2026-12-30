@@ -4,11 +4,24 @@
 		"The coast a hand states for a space, in its own frame's lattice: x east, y north, a cell's middle at its number, as every hand line's.",
 		"The one reader is bake/side_pieces/frame_coast.py. A space with a `coast` reads no sea from the world's map.",
 		"A line is a list of [x, y, half width], in cells; its width runs evenly from point to point and its edges wander as every natural line does.",
-		"`gulf` is the sea. `keeps` are land inside the gulf's line. `cliffs` are where the shore stands steep instead of shelving.",
+		"Only streams can stand without a `gulf`. `gulf` is the sea. `keeps` are land inside the gulf's line. `cliffs` are where the shore stands steep instead of shelving.",
 		"`rocks` rise out of the sea to `top`. The sides that meet the sea are stated in sea_sides_hand.json, a pond's floor in layout_hand.json.",
 		"`streams` are running water of their own at `level`, passing `under` the rooms on those cells, `wood` the line of forest ground round them."
 	],
 	"spaces": {
+		"space:fornost-erain": {
+			"author": "FIX.2275",
+			"made": "2026-12-29",
+			"reason": "The path from Fornost turns north across the Wooden Bridge towards the beech gate of Minas Brethil.",
+			"coast": {
+				"streams": [
+					{"line": [[228.16, -7, 0.04], [228.08, -7.35, 0.12], [228.23, -7.65, 0.14], [228.46, -7.71, 0.13],
+						[228.93, -8.04, 0.18], [229.7, -8.14, 0.19], [230.6, -7.76, 0.17], [231.7, -8.13, 0.2], [232.5, -8.74, 0.13], [233.2, -8.85, 0.04]],
+						"level": -0.75, "current": "east", "under": [[229, -8]],
+						"reason": "116915: A small river of crystal clear water runs silently under the bridge. The current is drawn east out of the gap between path and castle."}
+				]
+			}
+		},
 		"space:the-grey-havens": {
 			"author": "FEAT.258",
 			"made": "2026-12-23",

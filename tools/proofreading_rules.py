@@ -60,18 +60,18 @@ SAMPLES = 5
 
 # Where each rule answer is produced (main at 8a4d57af, 2026-10-03).
 SKY_FILE = {
-    'stated': 'sky_rule.gd:121 (the overlay states the sky; tools/found_gd/rooms/sky_rule.gd:396 stated())',
-    'deathtrap': 'sky_rule.gd:124 (deathtrap_sky, :146)',
-    'cave_terrain': 'sky_rule.gd:126 (TUNNEL/CAVERN terrain)',
-    'town_under_rock': 'sky_rule.gd:129 (under_rock(): rule_settings under_rock_words, or flanked by cave terrain, :172)',
-    'town_enclosed_by_rock': 'sky_rule.gd:129 (enclosed_by_rock(), :208)',
-    'town_roofed_words': 'sky_rule.gd:133 (roofed_words(): rule_settings roofed_words, :177)',
-    'indoor': 'sky_rule.gd:134 (indoor(), :162: INDOORS/TUNNEL/CAVERN terrain or CITY with NO_SUNDEATH)',
-    'sealed_by_rock': 'sky_rule.gd:137 (sealed_by_rock(), :251)',
-    'sunless_water': 'sky_rule.gd:139 (sunless_water(), :292)',
-    'open': 'sky_rule.gd:140 (no branch took it: the open sky)',
+    'stated': 'sky_rule.gd:134 (the overlay states the sky; tools/found_gd/rooms/sky_rule.gd:401 stated())',
+    'deathtrap': 'sky_rule.gd:139 (deathtrap_sky, :155)',
+    'cave_terrain': 'sky_rule.gd:141 (TUNNEL/CAVERN terrain)',
+    'town_under_rock': 'sky_rule.gd:144 (under_rock(): rule_settings under_rock_words, or flanked by cave terrain, :202)',
+    'town_enclosed_by_rock': 'sky_rule.gd:144 (enclosed_by_rock(), :233)',
+    'town_roofed_words': 'sky_rule.gd:146 (roofed_words(): rule_settings roofed_words, :205)',
+    'indoor': 'sky_rule.gd:148 (indoor(), :171: INDOORS/TUNNEL/CAVERN terrain or CITY with NO_SUNDEATH)',
+    'sealed_by_rock': 'sky_rule.gd:150 (sealed_by_rock(), :266)',
+    'sunless_water': 'sky_rule.gd:152 (sunless_water(), :298)',
+    'open': 'sky_rule.gd:153 (no branch took it: the open sky)',
 }
-INDOOR_FILE = 'sky_rule.gd:162 indoor() via map_presentation.gd:44 is_indoor()'
+INDOOR_FILE = 'sky_rule.gd:171 indoor() via map_presentation.gd:44 is_indoor()'
 ALOFT_FILE = {
     'veto:indoor': 'room_facts.gd:14 (stands_aloft: an indoor room whose look_sky is not open is never aloft)',
     'veto:span': 'room_facts.gd:35 (stands_aloft: a room with a span prop, a bridge, is never aloft)',
@@ -89,7 +89,7 @@ STOREY_FILE = {'miniature': 'map_layout.gd:1398 storey_in_space()', 'frame': 'ma
                'nearest open-sky rooms joined to it (derived)', 'raised': 'map_elevation.gd: raised as ground, storey 0'}
 MAZE_FILE = 'maze_rule.gd:73 is_maze() (MapCatalogue.maze)'
 BUGS = {
-    'sundeath_roof': 'sky_rule.gd:134 INDOORS with SUNDEATH (zone pilot): the rule roofs a room MMapper says the sun '
+    'sundeath_roof': 'sky_rule.gd:148 INDOORS with SUNDEATH (zone pilot): the rule roofs a room MMapper says the sun '
                      'reaches; the flag is a hard fact',
     'tree_misfire': 'map_elevation.gd:1512 tree misfire (zone pilot): "tree(s)" in either room\'s name makes the '
                     'pair a tree and raises the upper room',
@@ -722,8 +722,8 @@ def write_doc(a):
         w('| %s | %d | %s |' % (cell(about, 200), bugs.get(b, 0), ', '.join(bug_ids.get(b, [])) or 'not computed (below)'))
     w('')
     w('The SUNDEATH entries count every rule branch that covers a room MMapper\'s SUNDEATH says the sun reaches: most '
-      'are the INDOORS branch the pilot found (sky_rule.gd:134, and SkyRule.indoor() for the indoors verdict), a few '
-      'TUNNEL terrain (:126), rock words (:129), roof words (:133) or a region stating underground (:121). The tree '
+      'are the INDOORS branch the pilot found (sky_rule.gd:148, and SkyRule.indoor() for the indoors verdict), a few '
+      'TUNNEL terrain (:141), rock words (:144), roof words (:146) or a region stating underground (:134). The tree '
       'misfire is counted where MapElevation\'s record kind is "tree", the room is raised or sunk half a unit or '
       'more, it is not stood up the tree and the reading says it is not up a tree; where the reading also says the '
       'room is raised the heights agree by chance, so the class is not split by direction. HIDDEN is not a decisive '

@@ -174,16 +174,20 @@ static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options
 	return result
 
 static func commit(result: LayoutResult) -> void:
-	assert(Threads.main(), "LayoutPipeline.commit() runs on the main thread")
+	if seat(result):
+		LayoutFacts.fill(result.catalogue, result.overlay)
+
+static func seat(result: LayoutResult) -> bool:
+	assert(Threads.main(), "LayoutPipeline.seat() runs on the main thread")
 	if result == null or not result.error.is_empty() or result.layout == null:
-		return
+		return false
 	if result.catalogue.layout != result.layout:
 		result.catalogue.layout = result.layout
 	result.overlay.claim()
 	result.overlay.forget_resolved()
 	LayoutSeat.seat_vertical(result.layout, result.catalogue, result.overlay, result.vertical)
 	MazeRule.of(result.catalogue).adopt(result.overlay)
-	LayoutFacts.fill(result.catalogue, result.overlay)
+	return true
 
 static func warm() -> void:
 	RoomWays.warm()

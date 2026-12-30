@@ -249,6 +249,10 @@ def built_floor(relief):
     return len(relief) > LAND_AT and (int(relief[LAND_AT]) >> BUILT_AT) & 1 == 1
 
 
+def stair_gap(gap):
+    return gap > RAMP_REACH * 0.5 + 0.0005
+
+
 def ramp_height(relief, k, local):
     side, middle = int(relief[k]) % ABUTMENT_CODE, relief[k + 3]
     toward = (-local[0], -local[1], local[0], local[1])[side]

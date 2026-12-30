@@ -232,11 +232,12 @@ func joined(room: String) -> Array[String]:
 		for target: String in catalogue.room_table.leads(room, direction):
 			if not target in found and (not inside or stacked(room, target)):
 				found.append(target)
-	if not inside or not SpaceNesting.one_roof(catalogue.layout, catalogue.layout.space_of(room)):
+	if not inside:
 		return found
+	var space: StringName = catalogue.layout.space_of(room)
 	for side: int in range(4):
 		for other: Variant in catalogue.layout.beside(room, side):
-			if catalogue.room_table.has(str(other)) and not str(other) in found:
+			if catalogue.room_table.has(str(other)) and not str(other) in found and SpaceNesting.one_roof(catalogue.layout, space, room, str(other)):
 				found.append(str(other))
 	return found
 
@@ -381,9 +382,18 @@ func storey_footprints(part: Array[String]) -> Array[Array]:
 const RUIN_NAMES: Array[String] = ["ruin", "ruins", "ruined", "roofless"]
 
 static func keeps_inside(catalogue_data: MapCatalogue, overlay_data: MapOverlay, rooms: Array[String]) -> bool:
+	for room: String in rooms:
+		var stood: Dictionary = chosen(catalogue_data, overlay_data, room)
+		if not stood.is_empty() and not has_inside(str(stood.get("house_model", stood.get("hut", "")))):
+			return false
 	if Settlements.house_inside(catalogue_data, overlay_data, rooms):
 		return true
 	return ruined(catalogue_data, rooms) and rooms.any(func(room: String) -> bool: return not chosen(catalogue_data, overlay_data, room).is_empty())
+
+static func has_inside(path: String) -> bool:
+	var row: Dictionary = TypedRead.dict(OverlaySchema.plain_designs(), path.trim_prefix("res://assets/").trim_suffix(".glb"))
+	var said: Dictionary = TypedRead.dict(row, "inside")
+	return said.is_empty() or 2 * int(said["solid"]) < int(said["places"])
 
 static func ruined(catalogue_data: MapCatalogue, rooms: Array[String]) -> bool:
 	for room: String in rooms:

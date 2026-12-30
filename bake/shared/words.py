@@ -31,6 +31,13 @@ WATERWAY_ALT = r"stream|brook|creek|rill|river|ford"
 BESIDE_WATER_ALT = r"\w*banks?|brinks?|shores?|(?:path|trail) to"
 
 
+def excepts(text, side, ending=False):
+    """Whether the words speak of every side but this one ("in all directions but north"); `ending`: and stop there, so nothing in
+    them is said of this side."""
+    return bool(re.search(r"\b(?:all|every)\b[^.;]{0,30}?\b(?:but|except|save|apart from)(?: (?:to|for|on|in))?(?: the)? %s\b%s"
+                          % (side, r"\W*$" if ending else ""), text or "", re.I))
+
+
 def pattern(*alternations, group=False):
     """A case-insensitive pattern with word boundaries for the alternations joined (a capture group when `group`)."""
     return re.compile((r"\b(" if group else r"\b(?:") + "|".join(alternations) + r")\b", re.I)
@@ -65,10 +72,16 @@ CHALK = re.compile(r"\b(?:chalk\w*|limestone|white (?:cliffs?|rocks?|bluffs?|ban
 # The words of a sentence that make a wall natural rock (side_facts: a town's or a garden's wall is the boundary layers' business).
 NATURAL_WALL = pattern("rock|rocky|stone|cliffs?|mountains?|mountainside|granite|sheer|crags?|natural|cave|cliffside", group=True)
 
-ELSEWHERE = re.compile(r"\b(?:in the (?:far )?distance|in the distant (?:north|south|east|west)\w*|(?:on|to|below) the horizon|below you|far (?:below|away)|"
-                       r"(?:across|on the other side of) (?:the|a) (?:valley|river|tributary|crevice|chasm|gorge)|"
-                       r"(?<!going )(?<!goes )(?<!travels )(?<!extends )(?<!continues )(?<!stretches )(?<!runs )(?<!reaches )(?<!and )"
-                       r"far (?:to the )?(?:north|south|east|west)\w*\b(?!\s+(?:corner|side|end|part|wall|edge)\b))\b", re.I)
+_PLACE_SEEN = r"(?:shack|hut|cottage|farmhouse|house|barn|building|village|settlement|city|castle|tower|manor|fort)s?"
+_RUIN_SEEN = r"(?:ruined|crumbling|crumbled|tumbled)\s+(?:[a-z-]+\s+){0,2}?" + _PLACE_SEEN
+ELSEWHERE = re.compile(r"\b(?:in\s+the\s+(?:far\s+)?distance|in\s+the\s+distant\s+(?:north|south|east|west)\w*|(?:on|to|below)\s+the\s+horizon|"
+                       r"below\s+you|far\s+(?:below|away)|beyond\s+(?:this|that)\s+(?:slope|rise|hill|ridge)|"
+                       r"(?:across|on\s+the\s+other\s+side\s+of)\s+(?:the|a)\s+(?:valley|river|tributary|crevice|chasm|gorge)|"
+                       r"(?<!going\s)(?<!goes\s)(?<!travels\s)(?<!extends\s)(?<!continues\s)(?<!stretches\s)(?<!runs\s)(?<!reaches\s)(?<!and\s)"
+                       r"far\s+(?:to\s+the\s+)?(?:north|south|east|west)\w*\b(?!\s+(?:corner|side|end|part|wall|edge)\b)|"
+                       r"you\s+see\s+(?:(?!of\b)[a-z-]+\s+){0,4}?" + _RUIN_SEEN + "|" +
+                       _RUIN_SEEN + r"\s+(?:[a-z-]+\s+){0,3}?can\s+be\s+seen|"
+                       r"can\s+be\s+seen\s+(?:[a-z-]+\s+){0,2}?(?:ruined|crumbling)\s+walls\s+of\s+(?:a|an|the)\s+(?:[a-z-]+\s+){0,2}?" + _PLACE_SEEN + r")\b", re.I)
 
 # The sides' facts (bake/inputs/readings_sides.py), moved whole from there; the sides name them without the prefix.
 SIDES_ROCKY = re.compile(r'\b(?:rocks?|rocky|stones?|stony|scree|boulders?|debris|rubble|cliffs?|crags?|craggy|granite|sheer|'

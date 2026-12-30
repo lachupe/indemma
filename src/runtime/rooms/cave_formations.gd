@@ -110,8 +110,9 @@ static func kept(kind: String) -> bool:
 
 static func make(kind: String) -> Array:
 	var model: Array = from_model(kind)
-	if not model.is_empty():
-		return model
+	return model if not model.is_empty() else stand_in(kind)
+
+static func stand_in(kind: String) -> Array:
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
@@ -225,7 +226,7 @@ static func lump(points: PackedVector3Array, normals: PackedVector3Array, indice
 		for side: int in range(LUMP_SIDES):
 			var a: int = first + ring * LUMP_SIDES + side
 			var b: int = first + ring * LUMP_SIDES + (side + 1) % LUMP_SIDES
-			indices.append_array(PackedInt32Array([a, a + LUMP_SIDES, b, b, a + LUMP_SIDES, b + LUMP_SIDES]))
+			indices.append_array(PackedInt32Array([a, b, a + LUMP_SIDES, b, b + LUMP_SIDES, a + LUMP_SIDES]))
 
 ## A cone from `foot`, `wide` round there and `narrow` at `rise` over (or under) it.
 static func cone(points: PackedVector3Array, normals: PackedVector3Array, indices: PackedInt32Array, foot: Vector3, wide: float, narrow: float, rise: float, flat: float) -> void:
@@ -240,5 +241,5 @@ static func cone(points: PackedVector3Array, normals: PackedVector3Array, indice
 	for side: int in range(SIDES):
 		var low_a: int = first + side * 2
 		var low_b: int = first + (side + 1) % SIDES * 2
-		indices.append_array(PackedInt32Array([low_a, low_a + 1, low_b, low_b, low_a + 1, low_b + 1]) if rise > 0.0 \
+		indices.append_array(PackedInt32Array([low_a, low_a + 1, low_b, low_b, low_a + 1, low_b + 1]) if rise < 0.0 \
 			else PackedInt32Array([low_a, low_b, low_a + 1, low_b, low_b + 1, low_a + 1]))

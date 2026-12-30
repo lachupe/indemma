@@ -107,6 +107,8 @@ HOLDS = {
     'inside-the-hut-11187317': 'held (TODO B.6): roofed, the hut is a building on 2x3 cells where the baked land holds 2x2; it waits for the next world bake',
     'crack-in-the-mountain-wall-5358887': 'held (TODO B.6): underground, the ice cave is drawn as a squared stone hall, not ice or rock',
 }
+OPEN_TOPS = 'held (FIX.2261): an open tower top by its own words, the open sky of readings_skies.json stands'
+ROOM_HOLDS = {'mume:3038659': OPEN_TOPS, 'mume:4959263': OPEN_TOPS, 'mume:10776337': OPEN_TOPS, 'mume:11996681': OPEN_TOPS}
 APPLY_DIR = os.path.join(ROOT, 'data', 'world', 'readings', 'place-apply')
 DEFAULT_OUT = os.path.join(APPLY_DIR, 'APPLY-2026-10-08')
 # The generated page of the tables goes to <storage>/reports/place-readings (the hand-written page of the task,
@@ -594,6 +596,8 @@ def push_rows(readings, today, layers, answers, suns, hands_off, stone, material
                     group, why = 'sun flag', 'the flag %s stands against %s' % (sun, sky)
                 elif key in layers.stated and layers.stated[key][0] != 'pandora.json':
                     group, why = 'a hand', '%s states %s %s' % (layers.stated[key][0], layers.stated[key][1], layers.stated[key][2])
+                elif key in ROOM_HOLDS:
+                    group, why = 'held', ROOM_HOLDS[key]
                 elif place in HOLDS or key in layers.held:
                     group, why = 'held', HOLDS.get(place, 'held (SKY_HELD): ' + pr.fold(str(layers.held.get(key, '')))[:120])
                 elif answer[0] == 'blocks' or doubt:

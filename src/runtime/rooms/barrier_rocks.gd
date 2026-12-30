@@ -215,7 +215,7 @@ static func _make(shape: String, depth: int) -> Mesh:
 	rng.seed = key.hash()
 	var points: PackedVector3Array = []
 	var faces: PackedInt32Array = []
-	_icosphere(points, faces, depth)
+	icosphere(points, faces, depth)
 	var stretch := Vector3(rng.randf_range(0.95, 1.15), rng.randf_range(1.0, 1.25), rng.randf_range(0.8, 1.0))
 	var chips: Array[Vector4] = []
 	for k: int in range(rng.randi_range(9, 13)):
@@ -258,7 +258,7 @@ static func _make(shape: String, depth: int) -> Mesh:
 	return GpuReadback.made(tool)
 
 ## An icosphere of radius 1 divided `depth` times, into `points` and `faces` (three indices a face, counter-clockwise outward).
-static func _icosphere(points: PackedVector3Array, faces: PackedInt32Array, depth: int) -> void:
+static func icosphere(points: PackedVector3Array, faces: PackedInt32Array, depth: int) -> void:
 	var t: float = (1.0 + sqrt(5.0)) * 0.5
 	for p: Vector3 in [Vector3(-1, t, 0), Vector3(1, t, 0), Vector3(-1, -t, 0), Vector3(1, -t, 0), Vector3(0, -1, t), Vector3(0, 1, t),
 			Vector3(0, -1, -t), Vector3(0, 1, -t), Vector3(t, 0, -1), Vector3(t, 0, 1), Vector3(-t, 0, -1), Vector3(-t, 0, 1)]:

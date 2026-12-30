@@ -829,11 +829,11 @@ def census_move(layer, census, spec, drop=(), apart=()):
             continue
         note = str(line.get("note") or "")
         if key in CENSUS_TOO:
-            census.setdefault("rooms", {})[key] = {"house_model": line.pop("house_model"), "note": CENSUS_TOO[key]}
+            census.setdefault("rooms", {}).setdefault(key, {}).update({"house_model": line.pop("house_model"), "note": CENSUS_TOO[key]})
         elif note.startswith(STEP2) or hand.who_chose(line) is None:
             said = note[len(STEP2):] if note.startswith(STEP2) else note
-            census.setdefault("rooms", {})[key] = {"house_model": line.pop("house_model"),
-                                                   "note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): " + said}
+            census.setdefault("rooms", {}).setdefault(key, {}).update({"house_model": line.pop("house_model"),
+                                                                       "note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): " + said})
             line.pop("note", None)
         else:
             continue

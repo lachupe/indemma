@@ -114,7 +114,8 @@ def reaches_over(rect, other, side):
     return float(past) > TOUCHING
 
 
-def hill_neighbours(layout, faces):
+def hill_neighbours(step, faces):
+    layout = step.layout
     if len(faces) != 2 or faces["a"]["frame"] == "world" or faces["a"]["frame"] != faces["b"]["frame"]:
         return False
     a, b = faces["a"]["room"], faces["b"]["room"]
@@ -122,10 +123,16 @@ def hill_neighbours(layout, faces):
         return False
     side = SIDES.index(faces["a"]["dir"])
     back = (side + 2) % 4
-    return faces["b"]["dir"] == SIDES[back] and b in layout.beside(a, side) and a in layout.beside(b, back)
+    if faces["b"]["dir"] != SIDES[back]:
+        return False
+    if b in layout.beside(a, side) and a in layout.beside(b, back):
+        return True
+    lower, toward = (a, side) if layout.storey_of(a) < layout.storey_of(b) else (b, back)
+    asked = step.overlay.rooms().get(lower, {}).get("ways") or {}
+    return asked.get(SIDES[toward]) == "stairs" and geometry.stair_across(layout, a, b, side)
 
 
-def shared_stretch(step, faces):
+def shared_stretch(step, faces, passage=False):
     if len(faces) != 2 or faces["a"]["frame"] != faces["b"]["frame"]:
         return None
     layout = step.layout
@@ -133,7 +140,8 @@ def shared_stretch(step, faces):
     rooms = [faces[f]["room"] for f in FACES]
     if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4 or not all(layout.of(r) for r in rooms):
         return None
-    if layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]) and not faces["a"].get("hill_join"):
+    climb = abs(layout.storey_of(rooms[0]) - layout.storey_of(rooms[1]))
+    if climb and not faces["a"].get("hill_join") and not (passage and climb == 1):
         return None
     rects = [geometry.piece_rect(layout, r) for r in rooms]
     if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)) or not reaches_over(*rects, side):
@@ -163,7 +171,8 @@ def centre_windows(step, edge, faces, placed):
     if natural:
         for face in faces.values():
             walk_opening.require_width(edge, face["window"]["width"])
-    shared = shared_stretch(step, faces)
+    passage = str(edge.get("way_kind", "")) == "open" and not edge.get("door") and not edge.get("portal")
+    shared = shared_stretch(step, faces, passage)
     if shared is None:
         return False
     side, rects, (low, high) = shared
@@ -242,7 +251,7 @@ def gate_of(e):
 
 def finish_of(step, e, leaf):
     said = [str(doors.door_read(step, str(e.get(f, "")), str(e.get("flight_" + f) or e.get("dir_" + f, ""))).get("material", "")) for f in FACES]
-    return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), None)
+    return next((leaf["finishes"][metal] for metal in said if metal in leaf.get("finishes", {})), leaf.get("finish"))
 
 
 def in_cave(e):
@@ -250,7 +259,7 @@ def in_cave(e):
         wear = part(e, "kit_" + f)
         if wear.get("cause") == "cave" or wear.get("family") == "natural":
             return True
-    return str(part(e, "doorway").get("file", "")).startswith("cavekit/")
+    return str(part(e, "doorway").get("file", "")) in wall_kits.natural_gates()
 
 
 def way_people(step, e):
@@ -279,6 +288,22 @@ def kit_matches_material(kit, material):
     return False
 
 
+def hung_in(step, e, opening):
+    if str(opening.get("shape", "")) != doorway_openings.STEPPED:
+        return opening
+    kept = wall_kits.part("stepped_heads")["arched_in"]
+    for f in FACES:
+        rid = str(e.get(f, ""))
+        if rid and (str(step.catalogue.field(rid, "area", "")) in kept["areas"] or step.layout.space_of(rid) in kept["spaces"]):
+            return dict(opening, shape=doorway_openings.ARCH)
+    return opening
+
+
+def other_stuff(kit, named, gate, material):
+    said = material in STONE_MATERIALS or material == "timber"
+    return said and not kit_matches_material(kit, material) and wall_kits.leaf_of(kit, named, gate) == wall_kits.leaf_of(kit, "", gate)
+
+
 def plain_leaf(step, leaf, opening, door, e):
     if not opening:
         return None
@@ -294,7 +319,7 @@ def plain_leaf(step, leaf, opening, door, e):
         own = wall_kits.leaf_of(kit, named, gate)
         if own is not None and way_opening.model_fits(way_opening.model_name(own), bool(own.get("pair", False)), True, opening):
             return {"kit": kit, "leaf": own, "gate": gate if gate in wall_kits.row(kit).get("gate_leaves", {}) else "",
-                    "by": "WallKits.leaf_of() of the walled face's kit fitted to the arch"}
+                    "by": "WallKits.leaf_of() of the walled face's kit fitted to the opening"}
     cave = in_cave(e)
     peoples = way_people(step, e)
     for entry in wall_kits.plain_leaves():
@@ -327,11 +352,14 @@ def fitted(step, leaf, opening, door, e, by):
     owns = []
     named = named_of(door)
     gate = gate_of(e)
+    stepped = str(opening.get("shape", "")) == doorway_openings.STEPPED
+    material = str(leaf.get("material", ""))
     for f in FACES:
         if not str(e.get(f, "")):
             continue
         kit = door_kit(door, part(e, "kit_" + f))
-        owns.append(wall_kits.leaf_of(kit, named, gate) if kit else None)
+        unfit = not kit or (stepped and other_stuff(kit, named, gate, material))
+        owns.append(None if unfit else wall_kits.leaf_of(kit, named, gate))
     chosen = way_opening.fitted_leaf(str(leaf["kind"]), opening, owns)
     if chosen["kind"] != str(leaf["kind"]) or chosen["why"]:
         by["leaf"] = str(by.get("leaf", "")) + "; %s: a %s (WayOpening.fitted_leaf(), FIX.922)" % (chosen["why"], chosen["kind"])
@@ -339,7 +367,10 @@ def fitted(step, leaf, opening, door, e, by):
     fallback = None
     if leaf["kind"] == way_opening.ARCHED_LEAF and not chosen["own"]:
         fallback = plain_leaf(step, leaf, opening, door, e)
-        if fallback is None:
+        if fallback is None and stepped:
+            leaf["kind"] = "slab" if material in STONE_MATERIALS else way_opening.PLANK
+            by["leaf"] = str(by.get("leaf", "")) + "; no square model leaf of this shape and material: a %s" % leaf["kind"]
+        elif fallback is None:
             leaf["plain"] = True
     if opening:
         leaf["opening"] = dict(opening)
@@ -527,7 +558,7 @@ def row(step, e):
     door, portal = part(e, "door"), part(e, "portal")
     by, disagree = {}, []
     kind = kind_of(e, by)
-    opening = opening_of(e)
+    opening = hung_in(step, e, opening_of(e))
     size = [opening["width"], opening["height"]] if opening else door_window(e, door) if kind == "door" else WINDOWS[kind]
     scale = float(door.get("size", 1.0)) if door and not opening else 1.0
     faces = {}
@@ -537,7 +568,7 @@ def row(step, e):
             faces[f] = face_of(step, e, f, rid, door, size, scale)
     shuts = bool(door) and doors.mume_door(step, e)
     placed = hand_placed(e, faces, shuts)
-    if not placed and hill_neighbours(step.layout, faces):
+    if not placed and hill_neighbours(step, faces):
         faces["a"]["hill_join"] = True
     shared = centre_windows(step, e, faces, placed)
     by["window"] = window_by(e, door, kind, opening, shared, placed)
@@ -547,7 +578,7 @@ def row(step, e):
     by["cover"] = "Doors.covers(): a secret the face's own room does not describe openly (ADR 0504, FIX.1508); its look the side stage's (face.cover)"
     own_gate = bool(door) and doors.town_gate(step, e) != ""
     leaf = leaf_of(door, portal, size, scale, by, disagree)
-    leaf, fallback = (leaf, None) if own_gate else fitted(step, leaf, opening, door, e, by)
+    leaf, fallback = (leaf, None) if own_gate or doors.on_course_gate(step, e) else fitted(step, leaf, opening, door, e, by)
     leaf = leaf_details(step, leaf, door, e, by, fallback)
     seen_from = rock_face(e, leaf, faces)
     if seen_from:

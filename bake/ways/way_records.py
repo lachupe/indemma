@@ -414,10 +414,11 @@ MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the fac
 YARD_COURSES = YARD_KINDS
 YARD_BOARDS = ("plank", "kit", "pair", "timber_gate", "slab", "field_gate")
 MADE_LEAVES = YARD_BOARDS + ("iron_gate", "portcullis", "palisade_gate", "furniture")
-STONE_YARDS = ("drystone_wall", "broken_wall", "ruined_wall")
 YARD_GATE_W = 1.2
+HOUSE_FRAME = "house"
 YARD_GATE_SHAPE = CUT_SHAPES[1]
 YARD_GATE_BY = "a built board in a yard's low course: its field gate (way_records.yard_gate(), MAPEDIT.1385)"
+SEAT_LINE, SEAT_OPEN, SEAT_FRONT, SEAT_BEHIND = "line", "open", "front", "behind"
 FREE_FRAME = "posts"
 FREE_FRAME_BY = "no course stands either side of the leaf's window on any face: a free-standing frame of posts and a lintel (way_records.free_frame(), ADR 0297)"
 OWN_STANDING = UNFRAMED_LEAVES + ("thicket", "branches", "burrow")
@@ -469,37 +470,31 @@ def face_yard(face):
     return kind if kind in YARD_COURSES else ""
 
 
-def face_flank_height(face):
-    flanks = face.get("flanks")
-    if not isinstance(flanks, (list, tuple)):
-        return None
-    pos = [float(v) for v in flanks if float(v) > 0.0]
-    return min(pos) if pos else None
+def gate_height(faces, f, size):
+    tops = [float(face["course_top"]) for face in ([faces[f]] if faces[f].get("course_top") else faces.values()) if face.get("course_top")]
+    return min(tops) if tops else min(float(size[1]), FIELD_GATE_H)
 
 
 def yard_of(faces):
-    kinds = sorted({face_yard(face) for face in faces.values()}, key=lambda kind: kind not in STONE_YARDS)
+    kinds = sorted({face_yard(face) for face in faces.values()})
     return kinds[0] if kinds and all(kind in YARD_COURSES for kind in kinds) else ""
 
 
-def keeps_leaves(leaf, course):
-    return leaf.get("kind") == "timber_gate" and course in STONE_YARDS
-
-
-def yard_gate(row, leaf):
-    width = float((leaf.get("size") or [YARD_GATE_W])[0])
-    tall = min(float((leaf.get("size") or [0.0, FIELD_GATE_H])[1]), FIELD_GATE_H)
-    flanks = [h for h in (face_flank_height(face) for face in (row.get("faces") or {}).values()) if h is not None]
-    if flanks:
-        tall = min(tall, min(flanks))
+def yard_gate(row, leaf, hinge=None):
+    size = leaf.get("size") or [YARD_GATE_W, FIELD_GATE_H]
+    faces = row.get("faces") or {}
+    width, talls = float(size[0]), {f: gate_height(faces, f, size) for f in faces}
+    tall = talls.get(hinge, min(talls.values()))
     leaf.update(kind="field_gate", material="timber", size=[width, tall])
     leaf.pop("per_face", None)
+    if len(set(talls.values())) > 1:
+        leaf["per_face"] = {f: {"kind": "field_gate", "material": "timber", "size": [width, high]} for f, high in talls.items()}
     leaf.pop("plain", None)
     for cut in (leaf.get("opening"), row.get("opening")):
         if isinstance(cut, dict) and cut:
             cut.update(height=tall, shape=YARD_GATE_SHAPE)
-    for face in (row.get("faces") or {}).values():
-        face.setdefault("window", {})["height"] = tall
+    for f, face in faces.items():
+        face.setdefault("window", {})["height"] = talls[f]
     said = str(row.get("by", {}).get("leaf", ""))
     if YARD_GATE_BY not in said:
         row.setdefault("by", {})["leaf"] = said + "; " + YARD_GATE_BY
@@ -509,20 +504,21 @@ def drawn_by_house(row, faces, f):
     return str(row.get("drawer", "")).startswith("model:") and any(str(face.get("wall", "")) == "kit" for other, face in faces.items() if other != f)
 
 
+def house_door(frame, leaf):
+    return isinstance(frame, dict) and frame.get("piece") == HOUSE_FRAME and leaf.get("kind") in YARD_BOARDS and leaf.get("kind") != "field_gate"
+
+
 def yard_face_gates(row, faces, leaf):
     if leaf.get("kind", "none") not in YARD_BOARDS:
         return
-    width = float((leaf.get("size") or [YARD_GATE_W])[0])
-    base_tall = float((leaf.get("size") or [0.0, FIELD_GATE_H])[1])
+    size = leaf.get("size") or [YARD_GATE_W, FIELD_GATE_H]
+    width = float(size[0])
     changed = False
     for f, face in faces.items():
         course = face_yard(face)
-        if not course or keeps_leaves(leaf, course) or drawn_by_house(row, faces, f):
+        if not course or drawn_by_house(row, faces, f):
             continue
-        tall = min(base_tall, FIELD_GATE_H)
-        flank_h = face_flank_height(face)
-        if flank_h is not None:
-            tall = min(tall, flank_h)
+        tall = gate_height(faces, f, size)
         face.setdefault("window", {})["height"] = tall
         leaf.setdefault("per_face", {})[f] = {"kind": "field_gate", "material": "timber", "size": [width, tall]}
         changed = True
@@ -558,17 +554,70 @@ def hung_ok(hung, faces):
         and all(math.isfinite(stand["out"]) and math.isfinite(stand["foot"]) and isinstance(stand["turned"], bool) for stand in hung["stands"].values())
 
 
+def line_gate(row, f):
+    faces, leaf = row["faces"], row["leaf"]
+    look = dict(leaf, **(leaf.get("per_face") or {}).get(f, {}))
+    if look.get("kind") == "field_gate":
+        return
+    size = look.get("size") or [YARD_GATE_W, FIELD_GATE_H]
+    width, tall = float(size[0]), gate_height(faces, f, size)
+    per_face = leaf.setdefault("per_face", {})
+    per_face[f] = {"kind": "field_gate", "material": "timber", "size": [width, tall],
+                   "opening": dict(look.get("opening") or {}, width=width, height=tall, shape=YARD_GATE_SHAPE)}
+    for other in faces:
+        per_face.setdefault(other, {})
+    faces[f].setdefault("window", {})["height"] = tall
+    said = str(row.get("by", {}).get("leaf", ""))
+    if not said.endswith(YARD_GATE_BY):
+        row.setdefault("by", {})["leaf"] = said + "; " + YARD_GATE_BY
+
+
+def hang_nothing_behind(rows, answers, seen):
+    for key, ans in sorted(answers.items()):
+        for f, (other, g) in sorted((ans.get("back") or {}).items()):
+            row, behind = rows.get(key), rows.get(other)
+            if row is None or behind is None or other not in seen or (row["faces"].get(f) or {}).get("seat") != SEAT_LINE:
+                continue
+            face, leaf = behind["faces"][g], behind.get("leaf") or {}
+            if face.get("seat") == SEAT_LINE or face.get("secret") or face.get("leafless") or leaf.get("hung") or leaf.get("kind", "none") in ("none", ""):
+                continue
+            face.update(seat=SEAT_BEHIND, leafless=True)
+            row["faces"][f]["follows"] = {k: face[k] for k in ("room", "dir", "stands") if k in face}
+
+
+def seat_faces(row, ans):
+    faces, leaf, drawer = row.get("faces") or {}, row.get("leaf"), str(row.get("drawer", "way_object"))
+    for face in faces.values():
+        face.pop("follows", None)
+        if face.pop("seat", None) == SEAT_BEHIND:
+            face.pop("leafless", None)
+    if not drawer.startswith("model:") or drawer.startswith("model:gem:") or ans.get("hung") or not isinstance(leaf, dict) \
+            or leaf.get("kind", "none") in ("none", "") or "closed" not in (row.get("states") or ()) \
+            or len({face.get("frame") for face in faces.values()}) < 2 or any(face.get("secret") for face in faces.values()):
+        return
+    line = bool(ans.get("asks_gate")) and any(face_yard(face) for face in faces.values())
+    own = ans.get("own_door") or {}
+    for f, face in faces.items():
+        if f in own and face.get("frame") != drawer[len("model:"):] and not face.get("leafless") and not face.get("falls"):
+            if line:
+                face["seat"] = SEAT_LINE
+                line_gate(row, f)
+            elif own[f] is not None:
+                face["seat"] = SEAT_OPEN if own[f] else SEAT_FRONT
+
+
 def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
     carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth", "cover"}}, "hinge": "a" | "b" | None, "shell": bool}} as face_walls() gave them; for every
     row it names, each face's `wall`, `cover` (the unfound secret's look, of the face's own wall: fact face.cover), `window.depth`, in a kit wall `window.near` (how far into the room a leaf shut in it stands) and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
-    a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
+    on an outer face of a model's door `seat` (fact face.seat, seat_faces()), and `seat` "behind" with `leafless` on the face of another way standing against a gate in the line, and on that gate's own face `follows` {room, dir} of the face behind it, so the gate opens with either way (hang_nothing_behind()); a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/room_rules/model_doors.py,
     the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Where the answer says the cave shell takes the edge (fact side.shell_take) the leaf's `square` candidate of the edge step (way_sides.square_leaf()) is
     the row's opening, leaf model and size; no row keeps the candidate. Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
     answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
     rows = sides(doc)
     squares = {key: row["leaf"].pop("square") for key, row in rows.items() if isinstance(row.get("leaf"), dict) and "square" in row["leaf"]}
     changed = len(set(squares) - set(answers))
+    seen = {}
     for key, ans in sorted(answers.items()):
         row = rows.get(key)
         if row is None:
@@ -601,6 +650,9 @@ def set_walls(doc, answers):
                 window["near"] = round(float(got["near"]), 3)
             if got.get("flanks") is not None:
                 face["flanks"] = [round(float(v), 2) for v in got["flanks"]]
+            face.pop("course_top", None)
+            if got.get("course_top"):
+                face["course_top"] = round(float(got["course_top"]), 2)
             model = got.get("model")
             if model:
                 if not wall.startswith("model:") or not model.get("file"):
@@ -613,8 +665,9 @@ def set_walls(doc, answers):
         if own and isinstance(leaf, dict) and leaf.get("kind", "none") != "none" and row.get("drawer", "way_object") == "way_object":
             row["drawer"] = own
             row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
+        house = isinstance(leaf, dict) and bool(yard_of(faces)) and house_door(ans.get("frame") or row.get("frame"), leaf)
         cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
-            or ans.get("opening")
+            or (None if house else ans.get("opening"))
         if taken:
             cut = square["opening"]
             leaf.pop("plain", None)
@@ -632,9 +685,9 @@ def set_walls(doc, answers):
             if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
                 leaf["size"] = [float(cut["width"]), float(cut["height"])]
                 leaf["opening"] = dict(cut)
-        if isinstance(leaf, dict) and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS and not keeps_leaves(leaf, yard_of(faces)):
-            yard_gate(row, leaf)
-        elif isinstance(leaf, dict):
+        if isinstance(leaf, dict) and not house and yard_of(faces) and leaf.get("kind", "none") in YARD_BOARDS:
+            yard_gate(row, leaf, ans.get("hinge"))
+        elif isinstance(leaf, dict) and not house:
             yard_face_gates(row, faces, leaf)
         if isinstance(leaf, dict) and leaf.get("kind", "none") not in ("none", "") and row.get("drawer", "way_object") == "way_object":
             free_frame(row, leaf, bool(ans.get("framed")))
@@ -651,8 +704,10 @@ def set_walls(doc, answers):
                 if not hung_ok(ans["hung"], faces):
                     raise ValueError("%s: hung %r is not leaf.hung's shape" % (key, ans["hung"]))
                 leaf["hung"] = ans["hung"]
-        changed += json.dumps(row, sort_keys=True) != before or square is not None
-    return changed
+        seat_faces(row, ans)
+        seen[key] = (before, square is not None)
+    hang_nothing_behind(rows, answers, seen)
+    return changed + sum(fresh or json.dumps(rows[key], sort_keys=True) != before for key, (before, fresh) in seen.items())
 
 
 def walled(doc, answers):
@@ -821,6 +876,9 @@ def front_stair_boxes(world_dir, rooms, at_face=False):
     return out
 
 
+POST_APART = 0.05
+
+
 def follows_up(end):
     """Whether a way down's end stands under the way up it is seen from and moves with it (RoomWays.linked(), the shell's `shell_linked`):
     one column. An end whose spot is kept (`keep_spot`) follows nothing."""
@@ -856,7 +914,18 @@ def shell_spots(doc, rooms, hidden):
             if (end.get("support") or {}).get("normal"):
                 a["support"] = dict(end["support"])
             out[(k, d)] = a
+    for (k, d), a in out.items():
+        if d == "up" and post_goes_on(doc, members, k):
+            a["pinned"] = True
     return out
+
+
+def post_goes_on(doc, members, k):
+    over = str(((doc["ends"].get(k) or {}).get("up") or {}).get("far", ""))
+    ends = (doc["ends"].get(over) if over and over not in members else None) or {}
+    up, down = ends.get("up"), ends.get("down")
+    return bool(up and down and follows_up(down) and str(down.get("far", "")) == k
+                and math.dist(up["at"][:2], down["at"][:2]) < POST_APART)
 
 
 PASSAGE = "side passage"
@@ -879,6 +948,19 @@ def shell_passages(doc, rooms, hidden):
     return out
 
 
+WALKED_PIECES = ("steps", "path")
+
+
+def flight_run(end):
+    way = ground_way(end) if end.get("branch") != PASSAGE else None
+    if way is None or str(way.get("piece")) not in WALKED_PIECES:
+        return None
+    foot, head = sorted((way["a"], way["b"]), key=lambda p: p[1])
+    if head[1] - foot[1] < 1e-6:
+        return None
+    return (foot[0], -foot[2]), (head[0], -head[2]), head[1] - foot[1]
+
+
 SEATED_BY = "seated_by"
 NO_SUPPORT = {"kind": "none"}
 FREE = "free"
@@ -897,7 +979,8 @@ FLOOR_RISE = "floor_rise"
 
 def set_shell(doc, seated):
     """The cave shell's seated spots written into the records: {(room, direction): anchor} as shell_spots() gave them and the shell seated
-    them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there); every end the shell seats, and a linked way down
+    them; each is `shell_cut` (the game cuts none of its own there), a hidden one too: its patch,
+    shown once it is found, has its opening and lining (cave_shell/secrets.py); every end the shell seats, and a linked way down
     that follows its way up (follows_up()), carries SEATED_BY "shell": its arrow is the shell's, and its spot and support too unless the
     anchor `stays` (shell_spots(): its spot is the record's, never written here). A way up carries FLOOR_RISE, the cave's ground over its
     room's floor at its spot (ways.floor_rises()): the game stands it there and measures nothing."""
@@ -917,11 +1000,10 @@ def set_shell(doc, seated):
             end["arrow_off"] = arrow
         if d == "up":
             end[FLOOR_RISE] = round(float(a.get(FLOOR_RISE) or 0.0), 2)
-        if not a.get("hidden"):
-            end["shell_cut"] = True
-        else:
-            end.pop("shell_cut", None)
+        end["shell_cut"] = True
         end[SEATED_BY] = "shell"
+        if a.get("column_apart"):
+            end["column_apart"] = a["column_apart"]
     for _k, d, end in ends(doc):
         if d == "down" and follows_up(end) and end.get("far") in moved:
             end["at"] = list(moved[end["far"]]) + list(end["at"][2:])

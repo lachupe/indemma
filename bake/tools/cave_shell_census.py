@@ -41,7 +41,7 @@
               pit): an edge of the welded floor, walls, ceiling, dark sheet and lid used by one triangle within SEAM_ROUND of the opening
               the way record gives (ways.hole_box()), not on an opening the bake declares (mesh.declared(), the bake's own rule: a
               void's column, a built room, a side into one, where an opening's lining ends open on purpose): its lining does not stand
-              on the cut edge;
+              on the cut edge. The open far end of a way up to open land (ways.shows_sky()) is none;
   way_covered a way up or down whose opening is not cut, or is covered (MAPEDIT.1400: "caves cover exits almost completelly"): more than
               COVER_MOST of the points inside its opening (ways.opening_field()) under a floor (a way down) or a ceiling or dark sheet (a
               way up) of its room's storey, or under a wall leaning over it, within COVER_UP over the floor;
@@ -78,9 +78,10 @@ import time
 import numpy as np
 
 from bake.shared.paths import ROOT
-from bake.cave_shell import checks, mesh, packing, rooms as R
+from bake.cave_shell import checks, mesh, packing, rooms as R, secrets
 from bake.tiles import pack
 from bake.cave_shell.field import MOUTH_REACH, STUB_PAST, StoreyField, inward, opening_rows, openings, way_end
+from bake.cave_shell.shaft_edge import BITE, ShaftEdge
 
 CLASSES = ("no_hollow", "open_edge", "in_built", "way_uncut", "cut_end_gap", "rim_step", "stray_shard", "lid_hole", "exit_uncut",
            "water_tunnel", "over_jamb", "way_seam", "way_covered", "frame_gap", "way_out_rock")
@@ -162,9 +163,11 @@ class ShellFile:
         return join(rows)
 
     def secrets(self, frame, storey):
-        """[(key, rect (x0, z0, x1, z1) in the shell's space, {batch: (points, triangles)})] of a storey's hidden ways' patches."""
-        out = []
-        for key, row in self.frames[frame].get("secrets", {}).items():
+        """[(key, rect (x0, z0, x1, z1) in the shell's space, {batch: (points, triangles)})] of a storey's hidden ways' patches, as drawn
+        with every way known (secrets.drawn())."""
+        out, kept = [], self.frames[frame].get("secrets", {})
+        for key in sorted(secrets.drawn(kept, lambda _key: True)):
+            row = kept[key]
             if int(row.get("storey", 0)) != int(storey):
                 continue
             rows = {}
@@ -484,9 +487,9 @@ def open_edges(place, storey, view, cuts=()):
     mid = ends.mean(axis=1)
     x, z = mid[:, 0], mid[:, 2]
     fine = np.zeros(len(mid), bool)
-    rects = [(a, -d, c, -b) for a, b, c, d in place.open_over(storey)]
-    rects += [(x0 - CUT_KEEP, z0 - CUT_KEEP, x1 + CUT_KEEP, z1 + CUT_KEEP) for x0, z0, x1, z1 in
-              (plan(o) for o in place.rooms.values() if o.storey > storey and not o.shell and o not in place.voids)]
+    fine |= ShaftEdge(place.open_over(storey))(x, -z) < CUT_KEEP
+    rects = [(x0 - CUT_KEEP, z0 - CUT_KEEP, x1 + CUT_KEEP, z1 + CUT_KEEP) for x0, z0, x1, z1 in
+             (plan(o) for o in place.rooms.values() if o.storey > storey and not o.shell and o not in place.voids)]
     rects += [(min(a, c) - SEAM_NEAR, min(b, d) - SEAM_NEAR, max(a, c) + SEAM_NEAR, max(b, d) + SEAM_NEAR) for a, b, c, d in cuts]
     rects += [(min(x0, x1) - OPEN_KEEP, min(-y0, -y1) - OPEN_KEEP, max(x0, x1) + OPEN_KEEP, max(-y0, -y1) + OPEN_KEEP)
               for x0, y0, x1, y1 in openings(place, storey)]
@@ -674,7 +677,8 @@ def lid_holes(place, storey, view):
     """{shell room id: {lines, through, back}} (the class lid_hole), LID_LEAST lines or more: `through` meet no face and end under no lid,
     `back` see a face's back first (a band of the wall or rim hanging over the walked area, seen from behind)."""
     keep_out = [plan(o) for o in place.rooms.values() if not o.shell and o.storey >= storey and o not in place.voids]
-    keep_out += [(a, -d, c, -b) for a, b, c, d in place.open_over(storey)] + way_ends(place, storey)
+    keep_out += way_ends(place, storey)
+    shaft = ShaftEdge(place.open_over(storey))
     out = {}
     for r in place.on(storey):
         p0, d = lid_lines(place, r, view)
@@ -686,7 +690,7 @@ def lid_holes(place, storey, view):
         back, through = int((np.isfinite(far) & ~seen).sum()), 0
         for i in np.flatnonzero(~np.isfinite(far)):        # through nothing: is a lid over where it ends?
             e = p0[i] + d[i]
-            if any(min(a, c) < e[0] < max(a, c) and min(b, f) < e[2] < max(b, f) for a, b, c, f in keep_out):
+            if shaft(e[:1], -e[2:])[0] < 0.0 or any(min(a, c) < e[0] < max(a, c) and min(b, f) < e[2] < max(b, f) for a, b, c, f in keep_out):
                 continue
             up = np.array([(0.0, r.floor + mesh.UNSEEN_HEIGHT + LID_OVER + LID_ROOF - e[1], 0.0)])
             k, f = first_of(e[None], up, view, LID_SEEN, (e[0], e[2], e[0], e[2]), 0.5)
@@ -837,6 +841,12 @@ def way_boxes(place, storey):
     return out
 
 
+def round_opening(mid, box):
+    """Which of the points `mid` lie within SEAM_ROUND of the opening `box` (x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = box
+    return (mid[:, 0] > x0 - SEAM_ROUND) & (mid[:, 0] < x1 + SEAM_ROUND) & (-mid[:, 2] > y0 - SEAM_ROUND) & (-mid[:, 2] < y1 + SEAM_ROUND)
+
+
 def way_seams(place, storey, view):
     """{room: [direction]} of way_seam."""
     v, t = welded(view, (FLOOR, WALLS, HIGH, DARK, END, END_HIGH))
@@ -847,11 +857,16 @@ def way_seams(place, storey, view):
     lone = uniq[count == 1]
     mid = (v[lone[:, 0]] + v[lone[:, 1]]) / 2.0
     mid = mid[~mesh.declared(StoreyField(place, storey), mid[:, 0], -mid[:, 2])]
+    boxes = [(r, direction, round_opening(mid, box)) for r, direction, box in way_boxes(place, storey)]
+    from bake.cave_shell import ways
+    sky = np.zeros(len(mid), bool)
+    for r, direction, near in boxes:
+        if near.any() and direction == "up" and ways.shows_sky(place, r.id):
+            sky |= near & (mid[:, 1] >= mid[near, 1].max() - 1.0 / WELD)
     out = {}
-    for r, direction, (x0, y0, x1, y1) in way_boxes(place, storey):
-        near = (mid[:, 0] > x0 - SEAM_ROUND) & (mid[:, 0] < x1 + SEAM_ROUND) & (-mid[:, 2] > y0 - SEAM_ROUND) & (-mid[:, 2] < y1 + SEAM_ROUND)
-        if near.any():
-            out.setdefault(r.id, []).append({"way": direction, "edges": int(near.sum())})
+    for r, direction, near in boxes:
+        if (near & ~sky).any():
+            out.setdefault(r.id, []).append({"way": direction, "edges": int((near & ~sky).sum())})
     return out
 
 
@@ -1022,7 +1037,7 @@ def highest_under(px, pz, view, batches, cell=4.0):
 def kept_cuts(place, storey):
     """Rects (x0, z0, x1, z1) round what the shell's rock is cut at on purpose: open shafts, built rooms of this storey or one above, ways'
     openings into built rooms."""
-    rects = [(a, -d, c, -b) for a, b, c, d in place.open_over(storey)]
+    rects = [(a - BITE, -d - BITE, c + BITE, -b + BITE) for a, b, c, d in place.open_over(storey)]
     rects += [(x0 - CUT_KEEP, z0 - CUT_KEEP, x1 + CUT_KEEP, z1 + CUT_KEEP) for x0, z0, x1, z1 in
               (plan(o) for o in place.rooms.values() if o.storey >= storey and not o.shell and o not in place.voids)]
     rects += [(min(x0, x1) - OPEN_KEEP, min(-y0, -y1) - OPEN_KEEP, max(x0, x1) + OPEN_KEEP, max(-y0, -y1) + OPEN_KEEP)

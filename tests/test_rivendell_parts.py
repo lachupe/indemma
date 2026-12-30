@@ -36,7 +36,9 @@ GREEN_BOXES = {
 }
 CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "wooden-balustrade-run": 600, "balustrade-dark": 600, "balustrade-post": 600, "panel": 420, "panel-window": 430,
         "bay-half": 400, "panel-half": 400, "band": 600, "band-corner": 200, "eave-strut": 300,
-        "corner": 700, "gate": 1604, "gate-small": 1999, "gate-carved": 1999, "door-leaf": 400, "pillar-foot": 600, "pillar-shaft": 112, "pillar-head": 600}
+        "corner": 700, "gate": 1604, "gate-small": 1999, "gate-carved": 1999, "door-leaf": 400, "pillar-foot": 600, "pillar-shaft": 112, "pillar-head": 600,
+        "battlement": 6000, "battlement-ruined": 6000,
+        "ruin-wall": 8000, "ruin-wall-broken": 8000, "ruin-wall-window": 8000, "ruin-wall-half": 8000, "ruin-gate": 8000, "ruin-corner": 8000}
 BOXES = {
     **{"gate-carved" + level: ((-2.2, 0.0, -0.7), (2.2, 4.15, 0.7)) for level in LEVELS},
     "bay-plain": ((-2.0, 0.0, -0.6), (2.0, 4.15, 0.0)), "bay-window": ((-2.0, 0.0, -0.6), (2.0, 4.15, 0.0)),
@@ -49,6 +51,10 @@ BOXES = {
     "band": ((-2.0, 0.0, -0.08), (2.0, 0.3, 0.0)), "band-corner": ((-0.08, 0.0, -0.08), (0.0, 0.3, 0.0)), "eave-strut": ((-0.07, -1.47, -0.88), (0.07, 0.28, 0.02)),
     "corner": ((-1.15, 0.0, -1.15), (0.15, 4.15, 0.15)), "gate": ((-2.2, 0.0, -0.7), (2.2, 4.15, 0.7)), "door-leaf": ((-0.41, 0.0, -0.06), (0.41, 3.6, 0.06)),
     "pillar-foot": ((-0.882, 0.0, -0.861), (0.882, 0.75, 0.861)), "pillar-shaft": ((-0.362, 0.0, -0.362), (0.362, 2.0, 0.362)), "pillar-head": ((-0.655, 0.0, -0.655), (0.655, 0.9, 0.655)),
+    "battlement": ((-2.0, 0.0, -0.3), (2.0, 1.35, 0.3)), "battlement-ruined": ((-2.0, 0.0, -0.3), (2.0, 1.35, 0.3)),
+    "ruin-wall": ((-2.0, 0.0, -0.619), (2.0, 4.15, 0.019)), "ruin-wall-broken": ((-2.0, 0.0, -0.619), (2.0, 4.15, 0.019)),
+    "ruin-wall-window": ((-2.0, 0.0, -0.619), (2.0, 4.15, 0.019)), "ruin-wall-half": ((-1.0, 0.0, -0.619), (1.0, 4.15, 0.019)),
+    "ruin-gate": ((-2.2, 0.0, -0.717), (2.2, 4.15, 0.717)), "ruin-corner": ((-1.15, 0.02, -1.15), (0.15, 4.15, 0.15)),
 }
 GATE_BOX = ((-2.2, 0.0, -0.7), (2.2, 4.15, 0.7))
 SMALL_BOXES = {"gate-small" + level: GATE_BOX for level in LEVELS}

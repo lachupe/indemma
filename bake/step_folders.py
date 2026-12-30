@@ -14,7 +14,8 @@ watches (watches()), or read a file of <work> outside its folder or a release ou
 holds: the code it ran (its record's per-file sums, ADR 0355) and what no run records (static_sums(): its Godot reach, its files) have their sums,
 every data/ and assets/ file it read its bytes, its knobs are today's, its arguments the same, the steps it reads are the runs it read, the piece
 kinds it read are at the seqs it read, its sources (Code.sources: bake_inputs.INPUTS, the inputs its command names and the map; Code.data: more
-files) the bytes it read. A step done is not run again; --from=TAG removes TAG's folder and every later one (forget()); the store keeps what those
+files) the bytes it read. When only the code of a question the step asks moved (bake/step_asks.py), run() asks it again and the step stays done on the same
+answer. A step done is not run again; --from=TAG removes TAG's folder and every later one (forget()); the store keeps what those
 steps' transformers recorded, so their next run reuses every piece whose inputs did not change; --cold forgets that too (a cold rebuild). Steps 11
 and 12 are outside the rule (OUTSIDE): they place the release (11, the one copy) or push the store (12); they run in their folder, unchecked.
 waits_for() is the one answer to what a step stands on, by which bake/step_schedule.py runs steps at once; bake/steps_beside.py then tells whose a
@@ -46,7 +47,7 @@ import subprocess
 import sys
 import time
 
-from bake import recipe, steps_beside
+from bake import recipe, step_asks, steps_beside
 from bake.shared import common, fault, found_layer, manifest, overlay_defaults, paths, pool_size, reads, write_claims
 
 STORE = "store"
@@ -266,6 +267,14 @@ def _normalized(argv, work):
     return [word.replace(real, "<work>").replace(work, "<work>") for word in argv]
 
 
+def _asked_args(args, work):
+    return [word.replace(manifest.PROJECT, "<project>") for word in _normalized(args, work)]
+
+
+def _placed_args(args, work):
+    return [word.replace("<work>", work).replace("<project>", manifest.PROJECT) for word in args]
+
+
 def _writable(root):
     for base, dirs, _files in os.walk(root):
         for name in dirs:
@@ -448,8 +457,10 @@ def check(work, tag, record=None, ran=None):
             "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "layers": layers, "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds), _code(tag).single_keys), "single_keys": dict(_code(tag).single_keys),
             "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
-            "reads": [row for row in (record or {}).get("reads", ()) if row[1].split("/", 1)[0] in READ_ROOTS and not manifest.per_room_data(row[1], selected_map=selected_map)], "out": _tree_sums(out)}
+            "reads": _held_reads(record or {}, selected_map), "out": _tree_sums(out)}
     done["output_files"] = _output_files(out, done["out"])
+    if (record or {}).get("asked"):
+        done["asked"] = [dict(row, args=_asked_args(row["args"], work)) for row in record["asked"]]
     if record is not None:
         done["touched"] = touched(tag, record)
     if ran is not None:
@@ -461,6 +472,11 @@ def check(work, tag, record=None, ran=None):
 
 
 READ_ROOTS = ("data", "assets")
+
+
+def _held_reads(record, selected_map):
+    """The rows of a record's reads that done.json holds: the checkout's files, less the per-room inputs, which `layers` holds."""
+    return [row for row in record.get("reads", ()) if row[1].split("/", 1)[0] in READ_ROOTS and not manifest.per_room_data(row[1], selected_map=selected_map)]
 
 
 def read_paths():
@@ -553,9 +569,9 @@ def data_links(tag):
 
 
 def ran_of(done):
-    """{part: value} of a done.json's record of what its step ran (RAN): what the release's manifest holds of the step (step 9,
+    """{part: value} of a done.json's record of what its step ran (RAN, and `asked` when it asks a question, bake/step_asks.py): what the release's manifest holds of the step (step 9,
     bake/bake_inputs.py write_release()) and ran_moved() checks."""
-    return {part: done.get(part) for part in RAN}
+    return dict({part: done.get(part) for part in RAN}, **({"asked": done["asked"]} if done.get("asked") else {}))
 
 
 def sources_of(folder, tag):
@@ -590,11 +606,12 @@ def _ran_sum(done):
 
 def moved_parts(tag, held, machine=True):
     """[(what moved, the names)] of every part of `held` (a step's ran_of()) that does not hold now, in the order code, data, reads: the files of the code it ran whose sum
-    moved (bake/shared/code_ran.py changed_files(); its interpreter unit only with `machine`) and the files no run records (static_sums()), the data tables,
+    moved (bake/shared/code_ran.py changed_files(); its interpreter unit only with `machine`), of the code its questions ran (`asked`) and the files no run records (static_sums()), the data tables,
     or the data/ or assets/ files it read. [] when every part holds."""
     from bake.shared import code_ran
     parts = []
     files = code_ran.changed_files(held.get("code") or {}, machine=machine)
+    files += [name for name in step_asks.moved(held.get("asked"), machine) if name not in files]
     static, kept = static_sums(tag), held.get("static") or {}
     files += sorted(name for name in set(static) | set(kept) if static.get(name) != kept.get(name))
     if files:
@@ -679,12 +696,13 @@ def _changed_inputs(tag, previous, advance=None):
         finally:
             store.close()
     if not moved and now != previous and advance is not None:
-        advance.update(now)
+        advance["kinds"] = now
     return sorted(moved)
 
 
 def why_not(work, tag, argv=None, *, consume=False):
-    """"" when step `tag`'s done.json in `work` still holds (module doc), else why it runs."""
+    """"" when step `tag`'s done.json in `work` still holds (module doc), else why it runs. `consume` (run()): a question whose code alone moved is
+    asked again, and what the check found unchanged under a new seq or new code is written to done.json; without it such a step reads as one that runs."""
     work = os.path.abspath(work)
     held = _done_record(work, tag)
     if held is None:
@@ -707,14 +725,14 @@ def why_not(work, tag, argv=None, *, consume=False):
     if before != now:
         return "its sources changed: %s" % ", ".join(sorted(name for name in set(before or {}) | set(now or {}) if (before or {}).get(name) != (now or {}).get(name))[:4])
     advance = {} if consume else None
-    problem = _reuse_problem(work, tag, held, advance=advance)
+    problem = _reuse_problem(work, tag, held, advance=advance) or _asked_problem(work, tag, held, advance)
     if not problem and advance:
-        paths.write_json(os.path.join(folder(work, tag), DONE), dict(held, kinds=advance), sort_keys=True)
+        paths.write_json(os.path.join(folder(work, tag), DONE), dict(held, **advance), sort_keys=True)
     return problem
 
 
 def _reuse_problem(work, tag, held, *, advance=None):
-    moved = ran_moved(tag, held)
+    moved = ran_moved(tag, dict(held, asked=()))
     if moved:
         return moved
     now = _inputs(work, tag)
@@ -727,6 +745,60 @@ def _reuse_problem(work, tag, held, *, advance=None):
     if moved:
         return "piece kinds it read changed: %s" % ", ".join(moved[:4])
     return _output_change(work, tag, held)
+
+
+def _asked_problem(work, tag, held, advance=None):
+    """"" when no code of step `tag`'s questions moved, or, with `advance`, when each whose code moved gives the same answer asked again; the new
+    rows go into `advance`. Asked last: every other part of done.json holds, so the store and the inputs are those the step asked over."""
+    rows = held.get("asked") or []
+    files = step_asks.moved(rows)
+    if not files:
+        return ""
+    why = "a question it asks runs other code: %s" % ", ".join(files[:4])
+    if advance is None:
+        return why
+    now = []
+    for row in rows:
+        if step_asks.moved([row]):
+            row, problem = _ask_again(work, tag, held, row)
+            if problem:
+                return "%s; asked again, %s" % (why, problem)
+        now.append(row)
+    advance["asked"] = now
+    return ""
+
+
+def _ask_again(work, tag, held, row):
+    """(the question's new row, "" or what differs, bake/step_asks.py difference()): the process alone, in the step's tmp/ and environment."""
+    from bake.shared import step_record
+    began = time.time()
+    tmp = os.path.join(folder(work, tag), "tmp")
+    argv = [word.replace("<work>", work) for word in held["argv"]]
+    shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp)
+    try:
+        answer, record_file, log_file = (os.path.join(tmp, name) for name in ("answer", RECORD, LOG))
+        env = _step_env(tag, work, argv, tmp, recalculate=True)
+        env[step_record.ENV] = record_file
+        env[step_record.NAMES] = json.dumps(step_names(work))
+        command = step_asks.command(dict(row, args=_placed_args(row["args"], work)), answer)
+        with open(log_file, "w") as log:
+            returncode = wait_stopping(start_step(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT))
+        if returncode != 0 or not os.path.isfile(answer) or not os.path.isfile(record_file):
+            with open(log_file, errors="replace") as log:
+                last = (log.read().strip().splitlines() or [""])[-1]
+            return row, "it failed (exit %d): %s" % (returncode, last[:200])
+        with open(record_file) as handle:
+            record = json.load(handle)
+        selected_map = _selected_map(argv, work)
+        problems = _record_problems(tag, record)
+        problem = problems[0] if problems else step_asks.difference(tag, held, row, reads.file_sha(answer), record, opened_layers(record, selected_map),
+                                                                    _held_reads(record, selected_map))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if not problem:
+        say("asked %s again in %.1f s: the same answer, the step stays done" % (row["entry"], time.time() - began))
+    return dict(row, code=record["code"]), problem
 
 
 def done(work, tag, argv=None):
@@ -1089,6 +1161,26 @@ def wait_stopping(child, ready=None):
         raise
 
 
+def _step_env(tag, work, command, tmp, recalculate=False):
+    """The environment step `tag`'s processes run in, `tmp` their scratch; without the step's record, whose file the caller names."""
+    from bake.shared import step_record
+    env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
+    if recalculate:
+        env["MUME_BAKE_CALL_CACHE"] = "off"
+    if tag not in OUTSIDE:
+        env["TMPDIR"] = tmp
+        env["SCRATCH"] = tmp
+    for name in (step_record.PARENT, step_record.INPUT_SUMS, write_claims.ENV):
+        env.pop(name, None)
+    if env.pop(steps_beside.ENV, None):
+        env[write_claims.ENV] = os.path.join(tmp, steps_beside.CLAIMS)
+    if _code(tag).entry and tag not in OUTSIDE:
+        sums = linked_sums(work, tag)
+        if sums is not None:
+            env[step_record.INPUT_SUMS] = json.dumps(sums, sort_keys=True)
+    return env
+
+
 def run(tag, work, command, manual_from=None, recalculate=False):
     """Step `tag` in `work`: nothing when it is done, else prepare(), its command (its output into step.log), check(). The exit code.
     `manual_from` (release.sh --manual): a step before it that finished in this folder is taken as it is, the reason it would run printed."""
@@ -1118,23 +1210,9 @@ def run(tag, work, command, manual_from=None, recalculate=False):
         return 1
     base = folder(work, tag)
     tmp = os.path.join(base, "tmp")
-    env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
-    if recalculate:
-        env["MUME_BAKE_CALL_CACHE"] = "off"
-    if tag not in OUTSIDE:
-        env["TMPDIR"] = tmp
-        env["SCRATCH"] = tmp
-    record_file = os.path.join(tmp, RECORD)
     from bake.shared import step_record
-    env.pop(step_record.PARENT, None)
-    env.pop(step_record.INPUT_SUMS, None)
-    env.pop(write_claims.ENV, None)
-    if env.pop(steps_beside.ENV, None):
-        env[write_claims.ENV] = os.path.join(tmp, steps_beside.CLAIMS)
-    if code.entry and tag not in OUTSIDE:
-        sums = linked_sums(work, tag)
-        if sums is not None:
-            env[step_record.INPUT_SUMS] = json.dumps(sums, sort_keys=True)
+    env = _step_env(tag, work, command, tmp, recalculate)
+    record_file = os.path.join(tmp, RECORD)
     if godot:
         xdg = os.path.join(tmp, "xdg")
         for var, sub in (("XDG_DATA_HOME", "data"), ("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache"),

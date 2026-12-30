@@ -28,7 +28,6 @@ const RAIL_NOTES: Dictionary[String, String] = {CLIENT: "Bindings, Aliases, Acti
 const ROW_MOST: float = 1400.0
 const CONTROL_WIDTH: float = 260.0
 const PREVIEW_WIDTH: float = 176.0
-const KEY_WIDTH: float = 28.0
 const RAIL_WIDTH: float = 160.0
 const RAIL_WINDOW: float = 640.0
 const SIZE_CLASS: StringName = &"workspace"
@@ -205,6 +204,11 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 	made.cell.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	made.cell.add_theme_constant_override("separation", HudStyle.GAP)
 	made.line.add_child(made.cell)
+	made.key = HudStyle.text(key_shown, HudStyle.TINY_SIZE, &"text_dim")
+	made.key.name = "Key"
+	made.key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	made.key.visible = not key_shown.is_empty()
+	made.cell.add_child(made.key)
 	if control != null:
 		control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		if words_shown.is_empty():
@@ -213,12 +217,17 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 			control.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			var holder := HBoxContainer.new()
 			holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			holder.add_theme_constant_override("separation", HudStyle.GAP)
 			holder.add_child(control)
+			made.key.reparent(holder, false)
 			made.line.add_child(holder)
 			made.line.move_child(holder, 0)
 		else:
 			if control is OptionButton:
 				control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var bare := control as CheckBox
+			if bare != null and bare.text.is_empty():
+				bare.theme_type_variation = UiTheme.BARE_CHECK_VARIATION
 			made.cell.add_child(control)
 		var tick := control as BaseButton
 		if tick != null and tick.toggle_mode and not words_shown.is_empty():
@@ -227,14 +236,6 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 				var click := event as InputEventMouseButton
 				if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and not tick.disabled:
 					tick.button_pressed = not tick.button_pressed)
-	made.key = HudStyle.text(key_shown, HudStyle.TINY_SIZE, &"text_dim")
-	made.key.name = "Key"
-	made.key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	made.key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	made.key.custom_minimum_size.x = KEY_WIDTH
-	made.key.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	made.key.visible = true
-	made.line.add_child(made.key)
 	made.extra.name = "More"
 	made.extra.add_theme_constant_override("h_separation", HudStyle.GAP)
 	made.extra.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
@@ -245,9 +246,6 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 	made.under.add_child(words_room)
 	made.extra.custom_minimum_size.x = CONTROL_WIDTH
 	made.under.add_child(made.extra)
-	var key_room := Control.new()
-	key_room.custom_minimum_size.x = KEY_WIDTH
-	made.under.add_child(key_room)
 	made.add_child(made.under)
 	made.show_extra(false)
 	return made

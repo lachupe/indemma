@@ -16,6 +16,7 @@ from bake.shared import ground_reach, relief_height  # noqa: E402
 from bake.ways import (inside_stand, placed_ways, room_clear, room_slots as rs, shell_ways, spiral_ways,  # noqa: E402
                        way_columns, way_encode, way_lean, well_ways)
 from bake.ways.way_records import RoomFrame  # noqa: E402
+from tests.test_ground_ways import cave_ways
 
 OPEN = [0.3, 0.3, 0.3, 0.3]
 SHUT = [False, False, False, False]
@@ -69,15 +70,36 @@ def spot(kind, direction, at, facing, size=None):
 class Columns(unittest.TestCase):
     def test_a_room_straight_above_is_stacked_one_beside_is_not(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1)}, "3": {"cell": (1, 0, 1)}})
-        self.assertTrue(way_columns.stacked(laid, "1", "2", "up"))
-        self.assertFalse(way_columns.stacked(laid, "1", "2", "down"))
-        self.assertFalse(way_columns.stacked(laid, "1", "3", "up"))
+        self.assertTrue(way_columns.stacked(laid, "1", "2", "up", "stairs"))
+        self.assertFalse(way_columns.stacked(laid, "1", "2", "down", "stairs"))
+        self.assertFalse(way_columns.stacked(laid, "1", "3", "up", "stairs"))
+
+    def test_only_a_clear_aligned_two_storey_ladder_links_both_ends(self):
+        pair = {"1": {"cell": (0, 0, 3)}, "2": {"cell": (0, 0, 1)}}
+        for rooms, clear in [(pair, True), (dict(pair, mid={"cell": (0, 0, 2)}), False),
+                             (dict(pair, mid={"cell": (1, 0, 2)}), True),
+                             ({**pair, "1": {"cell": (0, 0, 3), "size": (2, 1)}}, False)]:
+            ways = cave_ways(shell=(), said="A ladder leads down.")
+            ways.laid = laid_out(rooms)
+            for room in ways.w.catalogue.rooms.values():
+                room["fields"]["terrain"] = ["CITY"]
+            self.assertEqual(ways.told("1", "down").over, clear)
+            self.assertEqual(ways.told("2", "up").over, clear)
+            with mock.patch.object(way_lean, "face_sides", return_value=[True] * 4):
+                down = ways.records("1")["down"]
+                up = ways.records("2")["up"]
+            if clear:
+                self.assertEqual((down["column"], down["at"]), ("2", up["at"]))
+                self.assertIn("opening_off", down)
+            else:
+                self.assertNotIn("column", down)
+        self.assertFalse(way_columns.stacked(laid_out(pair), "2", "1", "up", "stairs"))
 
     def test_an_overlapping_room_a_half_storey_up_on_one_storey_is_stacked(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 0)}}, floors={"2": 3.0})
-        self.assertTrue(way_columns.stacked(laid, "1", "2", "up"))
+        self.assertTrue(way_columns.stacked(laid, "1", "2", "up", "stairs"))
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 0)}}, floors={"2": 1.0})
-        self.assertFalse(way_columns.stacked(laid, "1", "2", "up"))
+        self.assertFalse(way_columns.stacked(laid, "1", "2", "up", "stairs"))
 
     def test_the_far_room_lies_toward_the_side_of_its_longer_offset_within_three_cells(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "e": {"cell": (2, 1, 1)}, "n": {"cell": (0, 3, 0)}, "far": {"cell": (4, 0, 0)},
@@ -432,6 +454,27 @@ class Spiral(unittest.TestCase):
 
 
 class Placed(unittest.TestCase):
+    def test_wide_spiral_keeps_one_opening_at_both_ends(self):
+        hand = {"at": [-3.75, 0.0], "facing": 90.0, "scale": 3.75}
+        up = placed_ways.by_hand("exit:up", {"way": "winding"}, hand)
+        down = dict(rs.linked(up, "winding"), way="winding")
+        for direction, end in (("up", up), ("down", down)):
+            self.assertEqual(ws.size_of(end), (12.0, 12.0))
+            frame = RoomFrame((0, 0), (2, 1))
+            self.assertAlmostEqual(ws.in_room(direction, end, ws.mouth(end), frame=frame)[0], -1.25)
+            self.assertEqual(tuple(round(float(x), 4) for x in ws.stairwell_rect(direction, end, frame=frame)), (-13.5, -6.0, 12.0, 12.0))
+            self.assertIsNotNone(way_encode.encode(direction, end).get("arrive_off"))
+        self.assertNotIn("size", placed_ways.by_hand("exit:up", {"way": "ladder"}, hand))
+
+    def test_broad_stairs_keep_the_centre_aisle_open(self):
+        for direction in ("up", "down"):
+            hand = {"at": [0.0, 4.0], "facing": 270.0, "scale": 1.8}
+            stair = placed_ways.by_hand("exit:" + direction, {"way": "stairs"}, hand)
+            row = way_encode.encode(direction, stair)
+            self.assertEqual(row["size"], [3.24, 9.0])
+            self.assertIsNotNone(row.get("arrive_off"))
+            self.assertLess(ws.rect_end(ws.stairwell_rect(direction, stair))[1], -2.0)
+
     def test_a_hand_spot_is_bare_only_with_at_alone(self):
         self.assertEqual(placed_ways.bare_point({"exit:up": {"at": [1.5, 2.0], "by_hand": True}}, "up"), (1.5, 2.0))
         self.assertIsNone(placed_ways.bare_point({"exit:up": {"at": [1.5, 2.0], "facing": 90.0}}, "up"))

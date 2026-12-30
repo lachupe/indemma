@@ -18,11 +18,13 @@ class Held:
 
 
 func run() -> void:
+	late_kit_house()
 	late_parts()
 	late_house()
 	check_wall_faces()
 	levels()
 	gable_light()
+	recorded_errors()
 	detail_rows()
 	leaf_surfaces()
 	floor_line()
@@ -33,7 +35,45 @@ func run() -> void:
 	unknown()
 	bays_round_ways()
 	hung_signs()
+	shared_shapes()
 	end_test()
+
+
+func shared_shapes() -> void:
+	var files: Array[String] = ["window"]
+	for spec: Dictionary in TypedRead.dict(HouseKitParts.table(), "pieces").values():
+		if spec.has("hides") or spec.has("far"):
+			for file: String in TypedRead.arr(spec, "files"):
+				files.append(file)
+	var hides := {"back": ["stud"], "ends": ["stud"]}
+	for file: String in files:
+		for shape: Dictionary in HouseKitParts.shapes(file):
+			var keys := shape.keys()
+			var bared := HouseKitParts.bare(shape, hides, "stud")
+			var outward := HouseKitParts.facing_out(shape)
+			check(shape.keys() == keys and shape.is_read_only(), "%s: a shape handed out is never changed: %s, then %s" % [file, keys, shape.keys()])
+			for field: String in ["index", "bold", "core"]:
+				check(bared[field] == HouseKitParts.in_sight(shape, field, true, true), "%s: the bared %s holds the faces in sight" % [file, field])
+			var fresh := shape.duplicate()
+			fresh.erase("outward")
+			check(outward == HouseKitParts.facing_out(fresh), file + ": the faces looking out are the shape's own")
+	HouseKitParts.file_mesh("beam-a").remove_meta(HouseKitParts.SHAPES)
+	var got: Array[Array] = []
+	var lock := Mutex.new()
+	var tasks: Array[int] = []
+	for i: int in 8:
+		tasks.append(Workers.start(func() -> void:
+			var rows := HouseKitParts.shapes("beam-a")
+			lock.lock()
+			got.append(rows)
+			lock.unlock(), null, true, "House parts test"))
+	var own := HouseKitParts.shapes("beam-a")
+	for task: int in tasks:
+		Workers.wait(task)
+		Workers.forget(task)
+	check(not own.is_empty() and got.size() == tasks.size(), "every thread reads the part")
+	for rows: Array in got:
+		check(rows.size() == own.size() and is_same(rows[0], own[0]), "every thread is handed the one kept shape")
 
 
 func check_wall_faces() -> void:
@@ -139,6 +179,75 @@ func smial_pieces(roof: MapRoof) -> Array:
 	return roof.labels.filter(func(label: String) -> bool: return label == "Turf" or label in MapRoof.FRONT_PARTS)
 
 
+func late_kit_house() -> void:
+	var catalogue := MapCatalogue.new()
+	catalogue.layout = MapLayout.new(catalogue)
+	catalogue.layout.take_grounds({"7": {}})
+	var plan := "res://data/house_kit/hobbit/stone-cottage.json"
+	var spaces: Array[String] = ["space:house-110144", "space:old-watchtower"]
+	var was: KitLoad.Reader = KitLoad.reader
+	var reader := Held.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var early: Array[Node3D] = []
+	for space: String in spaces:
+		var icon := PortalIcon.new()
+		check(HouseKitCrown.build_portal(icon, space), "A kit house whose parts are still being read is not one without a kit house: " + space)
+		check(not ModelMeshes.under(icon).is_empty(), "It says which files it waits for: " + space)
+		early.append(icon)
+	var bare := named_roof(catalogue, plan)
+	check(ModelMeshes.under(bare).size() > 1, "A house drawn from a plan waits for its walls and roof, not for its door alone")
+	early.append(bare)
+	reader.done = true
+	var built: Array[Node3D] = []
+	for space: String in spaces:
+		built.append(renewed_until_whole(kit_front.bind(space)))
+	built.append(renewed_until_whole(named_roof.bind(catalogue, plan)))
+	for node: Node3D in early:
+		node.free()
+	KitLoad.settle(false)
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
+	for i: int in built.size():
+		var name_of: String = spaces[i] if i < spaces.size() else plan
+		check(built[i] != null, "Renewed as its files arrive, the house ends with nothing to wait for: " + name_of)
+		if built[i] == null:
+			continue
+		var at_once: Node3D = kit_front(spaces[i]) if i < spaces.size() else named_roof(catalogue, plan)
+		check(MapProps.extent_of(built[i]).is_equal_approx(MapProps.extent_of(at_once)) and drawn_pieces(built[i]) == drawn_pieces(at_once),
+			"And it is the house built with every part in from the start: " + name_of)
+		at_once.free()
+		built[i].free()
+
+
+func kit_front(space: String) -> PortalIcon:
+	var icon := PortalIcon.new()
+	HouseKitCrown.build_portal(icon, space)
+	return icon
+
+
+func drawn_pieces(node: Node3D) -> int:
+	return node.find_children("*", "GeometryInstance3D", true, false).size()
+
+
+func renewed_until_whole(build: Callable) -> Node3D:
+	for turn: int in 8:
+		var node: Node3D = build.call()
+		var waits := ModelMeshes.under(node)
+		if waits.is_empty():
+			return node
+		node.free()
+		var arrived: Array[bool] = []
+		KitLoad.when_in(waits, func() -> void: arrived.append(true))
+		for i: int in 10000:
+			if not arrived.is_empty():
+				break
+			KitLoad.poll()
+		if arrived.is_empty():
+			return null
+	return null
+
+
 func late_house() -> void:
 	var path := "res://src/runtime/houses/sentry_box.tscn"
 	var catalogue := MapCatalogue.new()
@@ -223,6 +332,64 @@ func levels() -> void:
 	check_eq(level_keys(6, true), [6], "A further level no smaller than the one before is left out")
 
 
+func level_errors(house: Array[HouseKitParts.Laid], lod: float = 1.0) -> Array:
+	var pour := HouseKitCrown.Pour.new()
+	pour.lod_scale = lod
+	for laid: HouseKitParts.Laid in house:
+		pour.lay(laid)
+	var held: Array = pour.mesh_of(pour.key_of(house[0].material, house[0].colour)).get_meta(GpuReadback.WHOLE, [{}])
+	var own: Dictionary = held[0]
+	var keys := own.keys()
+	keys.sort()
+	return keys
+
+
+func levelled(errors: Array) -> Array[HouseKitParts.Laid]:
+	var made: Array[HouseKitParts.Laid] = []
+	var sizes: Dictionary[String, int] = {"near": 12, "middle": 6, "far": 3}
+	for level: String in sizes:
+		var laid := squares()
+		laid.only = level
+		laid.index = laid.index.slice(0, sizes[level])
+		if laid.only == "near" and not errors.is_empty():
+			laid.errors = [] as Array[float]
+			laid.errors.assign(errors)
+		made.append(laid)
+	return made
+
+
+func recorded_errors() -> void:
+	var plain: Array = HouseKitParts.LEVEL_ERRORS
+	check_eq(level_errors(levelled([])), plain, "Parts without a recorded error keep the common ones")
+	check_eq(level_errors(levelled([0.1, 0.3])), [0.1, 0.3], "A level takes over at the error recorded for its parts")
+	check_eq(level_errors(levelled([0.1, 0.3]), 0.5), [0.05, 0.15], "A house drawn at another scale takes its recorded errors along")
+	check_eq(level_errors(levelled([0.1, 0.3]) + levelled([0.2, 0.25])), [0.2, 0.3], "Parts drawn as one take the largest error among them")
+	check_eq(level_errors(levelled([0.01, 0.3]) + levelled([])), [plain[0], 0.3], "A part without a recorded error counts with the common one")
+	var plan := TypedRead.dict_of(JsonFile.fixed("res://data/house_kit/hobbit/great-house.json"))
+	var table := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitParts.ERRORS_PATH)), "parts")
+	var recorded: Array = []
+	for each: Dictionary in TypedRead.arr(plan, "placements"):
+		var level := TypedRead.text(each, "only")
+		if not level.is_empty():
+			var part := TypedRead.text(each, "part")
+			var own := TypedRead.arr(table, part.trim_suffix("-" + level))
+			check(not own.is_empty(), "The table holds the errors of %s" % part)
+			check_eq(HouseKitParts.errors_for(part, level), own, "%s counts with the errors of the table" % part)
+			recorded.append(own)
+	check_eq(HouseKitParts.errors_for("no/such-part-near", "near"), plain, "A part the table does not hold keeps the common errors")
+	var levelled_nodes := 0
+	for node: MeshInstance3D in poured(plan):
+		if node.mesh.has_meta(GpuReadback.WHOLE):
+			levelled_nodes += 1
+			var held: Array = node.mesh.get_meta(GpuReadback.WHOLE)
+			var own: Dictionary = held[0]
+			for key: float in own:
+				var known := recorded.any(func(errors: Array) -> bool: return key in errors)
+				check(known, "A hobbit house changes level at an error its parts record, not at %s" % key)
+		node.free()
+	check(levelled_nodes > 0, "The great house draws parts with levels")
+
+
 func gable_light() -> void:
 	var plan := {"placements": [row("light/south-0", "gable_light", Vector3(0, 6.85, 8.0), Vector3(1.56, 4.2, 0.35),
 		{"role": "cutaway", "layer": "roof", "material": "carved_wood", "colour": "e4dfd2"})]}
@@ -299,7 +466,7 @@ func leaf_surfaces() -> void:
 	check(gilded.size() > drawn.size(), "A leaf with a metal handle is drawn as one mesh per surface")
 
 
-func level_keys(bold: int, alone: bool) -> Array:
+func squares() -> HouseKitParts.Laid:
 	var laid := HouseKitParts.Laid.new()
 	for x: float in [0.0, 2.0]:
 		for corner: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2.ONE, Vector2(0, 1)]:
@@ -308,10 +475,15 @@ func level_keys(bold: int, alone: bool) -> Array:
 			laid.coords.append(corner)
 			laid.tones.append(Color.WHITE)
 	laid.index = PackedInt32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7])
+	laid.material = "timber"
+	return laid
+
+
+func level_keys(bold: int, alone: bool) -> Array:
+	var laid := squares()
 	laid.bold = laid.index.slice(0, bold)
 	laid.core = laid.bold
 	laid.alone = alone
-	laid.material = "timber"
 	var pour := HouseKitCrown.Pour.new()
 	pour.lay(laid)
 	var made := pour.mesh_of(pour.key_of(laid.material, laid.colour))
@@ -394,13 +566,20 @@ func hung_signs() -> void:
 	var painting := HouseScans.material_for("prancing_pony") as StandardMaterial3D
 	check_eq(painting.albedo_texture.resource_path, TypedRead.text(TypedRead.dict(TypedRead.dict(JsonFile.fixed(HouseScans.MATERIALS_PATH), "materials"), "prancing_pony"), "picture"),
 		"The board's picture is the one the table names")
+	var worn: Array[PackedInt64Array] = []
 	for time: String in ["first", "second"]:
 		var holder := Node3D.new()
 		MapProps.dress(holder, spec, "prancing_pony", {"position": Vector3.ZERO}, null, false)
 		var painted := 0
+		var ids := PackedInt64Array()
 		for found: Node in holder.find_children("*", "MeshInstance3D", true, false):
 			var board := found as MeshInstance3D
 			for surface: int in board.get_surface_override_material_count():
-				painted += int(board.get_surface_override_material(surface) == painting)
+				var material: Material = board.get_surface_override_material(surface)
+				painted += int(material == painting)
+				if material != null:
+					ids.append(material.get_instance_id())
 		check_eq(painted, 1, "The %s inn sign in a street shows its painting" % time)
+		worn.append(ids)
 		holder.free()
+	check_eq(worn[1], worn[0], "Two signs of one emblem wear the same materials, not a copy each")

@@ -92,61 +92,110 @@ func people_listed() -> void:
 	var window := SkillIntelWindow.new()
 	root.add_child(intel)
 	root.add_child(window)
-	window.people_pages[PlayerList.WHO].own_name = func() -> String: return "Huern"
+	window.set_own_name(func() -> String: return "Huern")
 	window.bind(intel)
 	intel.reply_started.connect(func(tab: String) -> void: window.open(tab))
 	var asked: Array[String] = []
 	var told: Array[String] = []
-	window.command_requested.connect(func(command: String) -> void: asked.append(command))
+	window.whois_lookup_requested.connect(func(named: String) -> void: asked.append("whois " + named))
 	window.tell_requested.connect(func(named: String) -> void: told.append(named))
 	DialogStack.join(window, window.close)
+	var fake_time: Array[float] = [100.0]
+	intel.wait_clock = func() -> float: return fake_time[0]
 	intel.note_command("who")
 	intel.feed_terminal("", true)
 	check(intel.awaiting_reply(), "an empty go-ahead before Who leaves the request open")
 	intel.dismissed = true
-	check(not intel.awaiting_reply(), "dismissing a still-empty request after a prompt releases the next command")
+	check(intel.awaiting_reply(), "closing the window after a bare prompt keeps waiting for Who")
+	fake_time[0] += SkillIntelState.REPLY_WAIT + 0.1
+	check(not intel.awaiting_reply(), "an unanswered dismissed request releases after REPLY_WAIT")
+	intel.wait_clock = intel.default_clock.seconds
 	intel.note_command("who")
 	intel.feed_terminal(WHO_REPLY, false)
 	intel.feed_terminal("o HP:Fine>", true)
 	await settle(1)
-	var rows: VBoxContainer = window.people_pages[PlayerList.WHO].rows
+	var rows: VBoxContainer = window.people_page.rows
 	check(window.active_tab == "who" and rows.get_child_count() == 6, "who opens its tab with a row a player: %d" % rows.get_child_count())
-	(rows.get_child(5).get_node("Tell") as Button).pressed.emit()
-	(rows.get_child(5).get_node("Whois") as Button).pressed.emit()
-	check(told == ["Kwarin"] and asked == ["whois Kwarin"], "a row tells to and asks about its own player: %s %s" % [told, asked])
-	check(rows.get_child(2).get_node_or_null("Tell") == null, "the player's own row has no Tell")
+	window.people_page.click_row(5)
+	check(asked == ["whois Kwarin"], "clicking a row requests its whois card immediately: %s" % [asked])
+	window.people_page.tell_button.pressed.emit()
+	check(told == ["Kwarin"], "Tell in detail pane targets the selected player: %s" % [told])
+	window.people_page.click_row(2)
+	check(not window.people_page.tell_button.visible, "the player's own card hides Tell")
+	intel.note_command("whois Huern")
+	intel.feed_terminal("Huern is a Man.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	var first_row: Node = rows.get_child(0)
+	intel.note_command("who")
+	check(window.people_page.status_text() != PeoplePage.ASKING, "asked again, the list stands while the answer comes")
+	intel.feed_terminal(WHO_REPLY, false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(rows.get_child(0) == first_row, "an answer that says the same leaves the rows standing")
 	intel.note_command("where")
 	intel.feed_terminal(WHERE_REPLY, false)
 	intel.feed_terminal("o HP:Fine>", true)
-	check(window.active_tab == "where" and window.people_pages[PlayerList.WHERE].rows.get_child_count() == 2, "where has its own tab")
+	check(window.active_tab == "where" and window.people_page.rows.get_child_count() == 2, "where has its own tab")
 	intel.note_command("whois Kwarin")
 	intel.feed_terminal("Kwarin the Broadbeam is a Dwarf.\n", false)
 	intel.feed_terminal("o HP:Fine>", true)
-	check(window.active_tab == "where" and window.people_pages[PlayerList.WHERE].whois_view.visible and window.people_pages[PlayerList.WHERE].whois_view.text.contains("is a Dwarf"),
-		"a whois is answered under the list it was asked from")
+	check(window.active_tab == "where" and window.people_page.detail_bio.get_parsed_text().contains("is a Dwarf"),
+		"a whois is answered in the master-detail pane beside the list")
+	var bio: RichTextLabel = window.people_page.detail_bio
+	window.press_tab("who")
+	check(bio.get_parsed_text() == PeoplePage.IDLE_DETAIL, "another tab leaves the whois behind")
+	window.press_tab("where")
+	check(bio.get_parsed_text() == PeoplePage.IDLE_DETAIL, "and it does not come back with the list")
+	intel.note_command("whois Kwarin")
+	intel.feed_terminal("Kwarin the Broadbeam is a Dwarf.\n", false)
+	intel.feed_terminal("o HP:Fine>", true)
+	check(bio.get_parsed_text().contains("is a Dwarf"), "asked again, it stands beside the list again")
+	window.close()
+	window.open("where")
+	check(bio.get_parsed_text() == PeoplePage.IDLE_DETAIL, "a reopened window shows the list alone")
+	window.press_tab("whois")
+	check(bio.get_parsed_text().contains("is a Dwarf"), "the Whois tab keeps the answer")
 	intel.note_command("quests")
 	intel.feed_terminal("Quests of Arda:\n  [ ] Find the ring\n", false)
 	intel.feed_terminal("o HP:Fine>", true)
-	check(window.active_tab == "quests" and window.text_views["quests"].text.contains("Find the ring") and window.text_views["quests"].text.contains("\n"),
+	check(window.active_tab == "quests" and window.journal_page.view.get_parsed_text().contains("Find the ring") and window.journal_page.view.get_parsed_text().contains("\n"),
 		"quests has its own tab and stands as MUME wrote it")
 	intel.note_command("achievements")
 	intel.feed_terminal("Achievements:\n", false)
 	intel.feed_terminal("\n  Walker\n", false)
 	intel.feed_terminal("o HP:Fine>", true)
-	check(window.active_tab == "achievements" and window.text_views["achievements"].text == "Achievements:\n\n  Walker", "achievements has its own tab")
+	check(window.active_tab == "achievements" and window.journal_page.view.get_parsed_text() == "Achievements:\n\n  Walker", "achievements has its own tab")
 	var grouped: PackedStringArray = []
 	for group: String in SkillIntelWindow.TAB_GROUPS:
 		grouped.append_array(group.split(" "))
 	grouped.sort()
 	var every: PackedStringArray = PackedStringArray(SkillIntelWindow.TABS)
 	every.sort()
-	check(grouped == every and window.tabs_row.find_child("TabDivider*", false, false) != null, "the tabs stand in groups with a divider between them")
+	check(grouped == every, "every tab belongs to one group")
+	for tab: String in SkillIntelWindow.TABS:
+		window.show_tab(tab)
+		var standing: PackedStringArray = []
+		for idx: int in range(window.shell.tab_bar.tab_count):
+			standing.append(window.shell.tab_bar.get_tab_title(idx))
+		var own: PackedStringArray = []
+		for key: String in SkillIntelWindow.group_of(tab):
+			own.append(SkillIntelWindow.TAB_LABELS[key])
+		check(standing == own, "%s shows the tabs of its own group only: %s" % [tab, standing])
 	check(DialogStack.close_top(root.get_tree()) and not window.is_open(), "Close dialog closes the window")
 	intel.forget()
-	check(rows.get_child_count() == 0 and not window.people_pages[PlayerList.WHO].note.text.contains("6 allies"), "a new session starts with no players and no count")
+	check(rows.get_child_count() == 0 and not window.people_page.status_text().contains("6"), "a new session starts with no players and no count")
 	for node: Node in [intel, window]:
 		node.queue_free()
 	await settle(1)
+
+func _detail_text(page: PeoplePage) -> String:
+	var parts: PackedStringArray = []
+	for node: Node in page.detail_box.find_children("*", "Label", true, false):
+		var lbl := node as Label
+		if lbl != null and lbl.is_visible_in_tree() and not lbl.text.is_empty():
+			parts.append(lbl.text)
+	if page.detail_bio.is_visible_in_tree() and not page.detail_bio.get_parsed_text().is_empty():
+		parts.append(page.detail_bio.get_parsed_text())
+	return "\n".join(parts)
 
 const WHOIS_LONG: Dictionary[String, Variant] = {"asked": "tolmir", "name": "Tolmir", "fullname": "Tolmir IX", "title": "IX", "sex": "male", "about": "Beorning",
 	"level": 43, "seen": "He last logged in 14 months ago.", "age": {"years": 812, "months": 1, "days": 40}, "height": "nineteen feet one",
@@ -163,37 +212,35 @@ func whois_as_a_card() -> void:
 	window.bind(intel)
 	intel.reply_started.connect(func(tab: String) -> void: window.open(tab))
 	window.open("who")
-	var beside: RichTextLabel = window.people_pages[PlayerList.WHO].whois_view
-	var own_tab: RichTextLabel = window.text_views["whois"]
+	var page: PeoplePage = window.people_page
 	intel.note_command("whois tolmir")
 	link.receive_package(Protocol.MMAPPER_CHAR_WHOIS, JSON.stringify(WHOIS_LONG))
 	intel.feed_terminal("Tolmir is a male Beorning.\nHe is nineteen feet one and weighs twenty-two stone.\n", false)
 	intel.feed_terminal("o HP:Fine>", true)
 	await settle(1)
-	for view: RichTextLabel in [beside, own_tab]:
-		var drawn: String = view.get_parsed_text()
-		for words: String in ["Tolmir IX", "Level 43, male Beorning", "812 years, 1 month, 40 days", "nineteen feet one", "twenty-two stone",
-				"no fellowship eases", "Full Reroll", "He last logged in", "  He knits [socks]\n\nfor crows."]:
-			check(drawn.contains(words), "the card says `%s`: %s" % [words, drawn])
-		check(not drawn.contains("weighs"), "the plain lines give way to the card: %s" % drawn)
-	check(beside.visible, "the card stands under the list")
+	var drawn: String = _detail_text(page)
+	for words: String in ["Tolmir IX", "Level 43, male Beorning", "812 years, 1 month, 40 days", "nineteen feet one", "twenty-two stone",
+			"no fellowship eases", "Full Reroll", "He last logged in", "  He knits [socks]\n\nfor crows."]:
+		check(drawn.contains(words), "the card says `%s`: %s" % [words, drawn])
+	check(not drawn.contains("weighs"), "the plain lines give way to the card: %s" % drawn)
 	intel.note_command("whois nobody")
 	intel.feed_terminal("There is no [player] by that name.\n", false)
 	intel.feed_terminal("o HP:Fine>", true)
-	check(beside.get_parsed_text() == "There is no [player] by that name." and own_tab.get_parsed_text() == beside.get_parsed_text(),
-		"a reply without fields is shown as it came, not under the last card: %s" % beside.get_parsed_text())
+	check(page.detail_bio.get_parsed_text() == "There is no [player] by that name.",
+		"a reply without fields is shown as it came, not under the last card: %s" % page.detail_bio.get_parsed_text())
 	intel.note_command("whois selwe")
 	intel.feed_terminal("Selwe is an Ent.\n", false)
 	intel.feed_terminal("o HP:Fine>", true)
-	check(beside.get_parsed_text() == "Selwe is an Ent.", "the plain lines stand until the fields come")
+	check(page.detail_bio.get_parsed_text() == "Selwe is an Ent.", "the plain lines stand until the fields come")
 	link.receive_package(Protocol.MMAPPER_CHAR_WHOIS, JSON.stringify({"asked": "selwe", "name": "Selwe", "fullname": "Selwe", "about": "Ent", "retired": true, "text": [], "complete": false}))
-	check(beside.get_parsed_text().contains("Ent, retired") and beside.get_parsed_text().contains("cut short"), "fields after the lines make the card: %s" % beside.get_parsed_text())
+	var selwe_drawn: String = _detail_text(page)
+	check(selwe_drawn.contains("Ent, retired") and selwe_drawn.contains("cut short"), "fields after the lines make the card: %s" % selwe_drawn)
 	link.receive_package(Protocol.MMAPPER_CHAR_WHOIS, JSON.stringify({"about": "Ent"}))
 	check(intel.whois_card.name == "Selwe", "a reply without a name changes nothing")
 	intel.note_command("whois selwe")
 	intel.feed_terminal("Selwe has turned to stone.\n", false)
 	intel.feed_terminal("o HP:Fine>", true)
-	check(beside.get_parsed_text() == "Selwe has turned to stone.", "asked again and answered without fields, the old card goes: %s" % beside.get_parsed_text())
+	check(page.detail_bio.get_parsed_text() == "Selwe has turned to stone.", "asked again and answered without fields, the old card goes: %s" % page.detail_bio.get_parsed_text())
 	for card_first: bool in [true, false]:
 		intel.note_command("whois Tolmir")
 		intel.note_command("whois nobody")
@@ -203,24 +250,36 @@ func whois_as_a_card() -> void:
 		intel.feed_terminal("o HP:Fine>", true)
 		if not card_first:
 			link.receive_package(Protocol.MMAPPER_CHAR_WHOIS, JSON.stringify(WHOIS_LONG))
-		check(beside.get_parsed_text().contains("Tolmir IX") and intel.asking_whois(), "the first of two whois is answered and the second still waits")
+		check(_detail_text(page).contains("Tolmir IX") and intel.asking_whois(), "the first of two whois is answered and the second still waits")
 		intel.feed_terminal("There is no [player] by that name.\n", false)
 		intel.feed_terminal("o HP:Fine>", true)
-		check(beside.get_parsed_text() == "There is no [player] by that name." and not intel.awaiting_reply(),
-			"the second answer stands alone, not under the first one's card: %s" % beside.get_parsed_text())
+		check(page.detail_bio.get_parsed_text() == "There is no [player] by that name." and not intel.awaiting_reply(),
+			"the second answer stands alone, not under the first one's card: %s" % page.detail_bio.get_parsed_text())
 		link.receive_package(Protocol.MMAPPER_CHAR_WHOIS, JSON.stringify(WHOIS_LONG))
 		check(intel.whois_card == null, "a card of the earlier question does not come back over the later answer")
 	intel.forget()
-	check(not beside.visible and own_tab.text == str(SkillIntelWindow.TEXT_PAGES["whois"]["empty"]), "a new session starts without the card")
+	check(page.detail_bio.get_parsed_text() == PeoplePage.IDLE_DETAIL, "a new session starts without the card")
 	for node: Node in [intel, window]:
 		node.queue_free()
 	await settle(1)
 
 func window_place() -> void:
-	var log_rect := Rect2(Vector2(10.0, 400.0), Vector2(400.0, 300.0))
-	var placed: Rect2 = SkillIntelWindow.default_rect(log_rect, log_rect.end.x, 1000.0, 700.0, 8.0)
-	check(placed.position.x >= log_rect.end.x and not placed.intersects(log_rect), "beside the Log, never over it: %s" % placed)
-	check(is_equal_approx(placed.size.x, 300.0) and is_equal_approx(placed.size.y, 225.0), "3/4 of the Log's size: %s" % placed)
-	check(is_equal_approx(placed.end.y, 700.0), "its foot on the Log's line")
-	var narrow: Rect2 = SkillIntelWindow.default_rect(log_rect, log_rect.end.x, 600.0, 650.0, 8.0)
-	check(narrow.end.x <= 600.0 - 8.0 + 0.5 and narrow.end.y <= 650.0 + 0.5, "kept clear of the stat corner and the bars: %s" % narrow)
+	var corner := Rect2(Vector2(880.0, 420.0), Vector2(320.0, 220.0))
+	var placed: Rect2 = SkillIntelWindow.default_rect(corner, 380.0, 40.0, 8.0)
+	check(placed.is_equal_approx(corner), "without Communications it uses the lower-right corner: %s" % placed)
+	var beside: Rect2 = SkillIntelWindow.default_rect(corner, 380.0, 40.0, 8.0, corner)
+	check(not beside.intersects(corner) and is_equal_approx(beside.end.x, corner.position.x - 8.0)
+		and is_equal_approx(beside.end.y, corner.end.y), "with Communications open it sits to its left: %s" % beside)
+	var moved := Rect2(Vector2(400.0, 80.0), Vector2(320.0, 220.0))
+	var unmoved: Rect2 = SkillIntelWindow.default_rect(corner, 380.0, 40.0, 8.0, moved)
+	check(unmoved.is_equal_approx(corner), "when Communications moved away it stays in the corner: %s" % unmoved)
+	var above: Rect2 = SkillIntelWindow.default_rect(corner, 620.0, 40.0, 8.0, corner)
+	check(not above.intersects(corner) and is_equal_approx(above.end.y, corner.position.y - 8.0)
+		and is_equal_approx(above.position.x, corner.position.x), "when narrow it sits above Communications: %s" % above)
+	var cramped: Rect2 = SkillIntelWindow.default_rect(corner, 620.0, 300.0, 8.0, corner)
+	check(cramped.position.x >= 620.0 and cramped.position.x >= 0.0,
+		"when neither left nor above fits it stays right of the Log: %s" % cramped)
+	var dragged_left := Rect2(Vector2(0.0, 420.0), Vector2(900.0, 220.0))
+	var stayed_on: Rect2 = SkillIntelWindow.default_rect(corner, 12.0, 300.0, 8.0, dragged_left)
+	check(stayed_on.position.x >= 12.0,
+		"when Communications is dragged far left it stays on screen right of min_left: %s" % stayed_on)

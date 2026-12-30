@@ -18,7 +18,8 @@ from bake.edges import plots, plots_beside
 from bake.edges.plots_beside import SIDES, standing, surroundings
 from bake.inputs import hand_gatehouse, open_air
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
-from tools.house_lab import bree, bree_dome, broken_roof, framing, gate_tower, laid_town
+from bake.side_pieces import city_ring
+from tools.house_lab import bree, bree_dome, broken_roof, framing, gate_tower, laid_town, sorcerer_tower
 from tools.house_lab import parts as P
 from tools.house_lab import plan
 from tools.house_lab.past_walls import Higher, higher_rooms
@@ -35,6 +36,7 @@ q = P.q
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway"))
 WALL_FACE = P.q(str(plots_beside.WALL_FACE))
 LANE_SKY = 0.4
+LIFTED_GATE_INSET = 0.25
 BAY, CORNER_BAY, CORNER_LEAST = q(6), q(5), q("3.5")
 WIDEST_RANGE = P.CELL + 2 * (WALL_FACE + P.TIMBER_HOUSE.jetty[0])
 ON_THE_LINE = q(0)
@@ -90,10 +92,11 @@ def _multi_room_fixture(key: str, cells: list[tuple[int, int]], storeys: int, ro
 
 def _dainty_full() -> plan.Fixture:
     base = bree._westhill_house("dainty-home", "Dainty Home (117660)", 1, "plaster", "warm_cream", "kopfband", "shuttered")
-    return replace(base, roof="x", roof_ends="gable", look=plan.Look(pitch=52.0, covering="thatch"))
+    return replace(base, roof="x", roof_ends="gable", roof_form="mono", roof_high="north", look=plan.Look(pitch=20.0, covering="shingle"))
 
 
 NAMED_ANCHORS = {
+    sorcerer_tower.BASE: (sorcerer_tower.fixture, (8.0, 8.0)),
     "117079": (bree._prancing_pony, (40.0, 24.0)),
     "117613": (bree._towering_stable, (8.0, 8.0)),
     "117691": (bree._harrys_manor, (7.0, 5.0)),
@@ -174,7 +177,7 @@ HIGHBLUFF_UNDER_ROCK = frozenset(("119725", "119726", "119727", "119728", "11972
 
 SKIP_ANCHORS = HIGHBLUFF_UNDER_ROCK | frozenset((
     "117645", "117646", "117647",
-    "117694", "117695", "119731", "117687",
+    sorcerer_tower.BALCONY, "119731", "117687",
     "120172", "117701",
 ))
 
@@ -198,6 +201,12 @@ def with_own_look(fixture: plan.Fixture, room: str) -> plan.Fixture:
         covering, pitch, ends = own["roofs"]
         fixture = replace(fixture, roof_ends=ends, look=replace(fixture.look, covering=covering, pitch=pitch))
     return fixture
+
+
+def with_set_windows(fixture: plan.Fixture, room: str) -> plan.Fixture:
+    home = fixture.rooms[0].key
+    windows = tuple(bree._w(home, side, at, source=f"window:{home}-{side}-{at}") for side, at in LOOKS["own"].get(room, {}).get("window_places", ()))
+    return replace(fixture, openings=(*(o for o in fixture.openings if o.kind == "door"), *windows)) if windows else fixture
 
 
 def with_accent(fixture: plan.Fixture, room: str) -> plan.Fixture:
@@ -655,28 +664,6 @@ def ground_frames(doc: dict, anchor_xz: tuple[float, float], rooms: tuple[Ground
 SIGN_BESIDE, SIGN_HIGH, SIGN_REACH = 1.1, 4.0, 1.1
 
 
-def inn_sign(crown: dict, room: str, side: str, picture: str) -> dict:
-    frame = crown["frames"][room][side]
-    doors = [p for p in (crown["placements"][at] for at in frame["rows"]) if p["part"] == "door" and p["key"].endswith("/lintel")]
-    if len(doors) != 1:
-        raise ValueError(f"{room}: a sign hangs beside the one door of its side")
-    door = doors[0]
-    yaw = math.radians(door["yaw"])
-    along, away = (math.cos(yaw), -math.sin(yaw)), (math.sin(yaw), math.cos(yaw))
-    x, z = crown["offsets"][crown["rooms"].index(room)]
-    aside = door["size"][0] / 2 + SIGN_BESIDE
-    middle = (P.CELL * x, -P.CELL * z)
-    reach = sum((o - m) * a for o, m, a in zip((door["origin"][0], door["origin"][2]), middle, along, strict=False)) + aside + SIGN_REACH
-    half = [float(P.CELL) / 2 * v for v in crown["size"]]
-    level = side in ("north", "south")
-    if reach > half[not level]:
-        raise ValueError(f"{room}: no wall beside the door for a sign")
-    face = half[level] + frame["out"]
-    at = [m + a * (face) + s * (reach - SIGN_REACH) for m, a, s in zip(middle, away, along, strict=False)]
-    return {"key": f"sign/{side}", "part": "inn_sign", "shape": "anchor", "role": "detail", "layer": "wall",
-            "origin": [round(at[0], 4), SIGN_HIGH, round(at[1], 4)], "size": [0.0, 0.0, 0.0], "yaw": door["yaw"], "pitch": 0.0, "material": picture}
-
-
 def outer_rows(doc: dict, anchor_xz: tuple[float, float], foot: Foot | None = None, foot_doc: dict | None = None) -> list[dict]:
     ox, oz = anchor_xz
     foot_xz = foot.anchor_xz if foot else anchor_xz
@@ -758,7 +745,7 @@ def _extract_crown(fixture: plan.Fixture, anchor_xz: tuple[float, float], member
     rooms = body.rooms if body else grounds(offsets or [], size)
     if rows is not None:
         around = around or surroundings(rows, member_rooms)
-        fixture, anchor_xz = stood_out(fixture, anchor_xz, around, size)
+        fixture, anchor_xz = stood_out(with_set_windows(fixture, member_rooms[0]), anchor_xz, around, size)
         if body:
             anchor_xz = (q(round(anchor_xz[0], 4)) - body.middle[0], q(round(anchor_xz[1], 4)) + body.middle[1])
         fixture = replace(fixture, higher=higher(fixture) if higher else higher_rooms(rows, member_rooms[0], member_rooms, float(P.STOREY), anchor_xz))
@@ -949,20 +936,23 @@ def build_crowns() -> dict:
 
     for crown in crowns.values():
         dressed(crown, plot_cells(bree_rows, crown["rooms"]))
+        if crown["rooms"][0] == sorcerer_tower.BASE:
+            sorcerer_tower.finish(crown, bree_rows)
         linings = {room: LININGS[room] for room in crown["rooms"] if room in LININGS}
         if linings:
             crown["linings"] = linings
         own = LOOKS["own"].get(crown["rooms"][0], {})
         if "dome" in own:
             bree_dome.replace_roof(crown, own["dome"])
-        sign = own.get("sign")
-        if sign:
-            crown["placements"].append(inn_sign(dict(crown, placements=crown["miniature_ground"]), *sign))
         crown["small"] = small_form(crown["miniature_ground"] + crown["placements"])
     return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
             "gate_models": {"11507:south|11602:north": {"gatehouse": "south-gatehouse", "leaves": {"left": "south-gate-leaf-left", "right": "south-gate-leaf-right", "half": hand_gatehouse.read()["11507:south|11602:north"]["passage_half"], "at": 1.4, "high": 5.4}},
-                            "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7,
+                            "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7, "at": lifted_gate_plane(),
                                                       "outer_pair": "opening_door_leaf_studded_gate"}}}
+
+
+def lifted_gate_plane() -> float:
+    return round(city_ring.course_wall(None)[3] - LIFTED_GATE_INSET, 3)
 
 
 def main() -> None:

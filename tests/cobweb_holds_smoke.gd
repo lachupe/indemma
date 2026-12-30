@@ -292,7 +292,7 @@ func check_hidden_way(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(int(plain[1]) > 0, "The wall a hidden way opens holds webs when there is no way in it: %d" % plain[1])
 	check(int(hidden[1]) == 0, "No web meets a hidden way's opening, where the rock is drawn away once the way is known: %d of %d" % [hidden[1], (hidden[0] as Array).size()])
 	check(not (hidden[0] as Array).is_empty(), "The other walls of a room with a hidden way still hold webs: %d" % (hidden[0] as Array).size())
-	check(int(above[1]) == 0, "A hidden way a storey up cuts the same column of rock, so no web meets its rect either: %d of %d" % [above[1], (above[0] as Array).size()])
+	check(above == plain, "A hidden way a storey up cuts that storey's rock only, so this storey's wall holds the same webs: %d meeting its rect of %d" % [above[1], (above[0] as Array).size()])
 	map.remove_meta(&"cave_shells")
 
 func check_cave_shell(map: MapCatalogue, overlay: MapOverlay) -> void:
@@ -411,6 +411,34 @@ func nearest_seat(view: MapRoomView, at: Vector2) -> Dictionary:
 			found = seat
 			least = away
 	return found
+
+func children_of(holder: Node3D) -> Array[int]:
+	var found: Array[int] = []
+	for child: Node in holder.get_children():
+		found.append(child.get_instance_id())
+	return found
+
+func check_swap(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var was: Array[Dictionary] = [overlay.base["rooms"]["5"], overlay.data["rooms"]["5"]]
+	shell_map(map, 8.0, 6.5, RIM, 6.5)
+	var view: MapRoomView = laid_by_hand(map, overlay, [hand_line("cobweb", Vector2(4.5, -4.5), 2.0)])
+	var webs: Array[Node3D] = holders_of(view, "cobweb")
+	check(webs.size() == 1, "A web to swap is drawn: %d" % webs.size())
+	if webs.size() == 1:
+		var web: Node3D = webs[0]
+		var before: AABB = extent(web, AABB(), true)[0]
+		var slot: Dictionary = {"position": web.position, "exact": true, "hang_top": before.end.y, "hang_clear": 0.0}
+		var spec: Dictionary = {"place": "floor", "pieces": [{"piece": "br1219_cobweb_sheet_thick"}]}
+		check(MapProps.redress(view, web.get_instance_id(), children_of(web), spec, "", slot, MapProps.extent_of(web).size.y),
+			"A hung web is drawn again when its model arrives")
+		var after: AABB = extent(web, AABB(), true)[0]
+		check(before.position.y > 0.1 and after.position.is_equal_approx(before.position) and after.size.is_equal_approx(before.size),
+			"A web hung by hand stands where it stood after the swap: %s, was %s" % [after, before])
+	view.free()
+	overlay.base["rooms"]["5"] = was[0]
+	overlay.data["rooms"]["5"] = was[1]
+	overlay.forget_resolved()
+	map.remove_meta(&"cave_shells")
 
 func check_hand_web(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var was: Array[Dictionary] = [overlay.base["rooms"]["5"], overlay.data["rooms"]["5"]]
@@ -679,6 +707,7 @@ func run() -> void:
 	check_hidden_way(map, overlay)
 	check_cocoons(map, overlay)
 	check_unread_rock(map, overlay)
+	check_swap(map, overlay)
 	check_hand_web(map, overlay)
 	check_hangs_free()
 	await check_rebuild(map, overlay)

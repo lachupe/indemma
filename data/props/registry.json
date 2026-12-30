@@ -4687,6 +4687,12 @@
    "builder": "props",
    "words_fill": false
   },
+  "laid_mound": {
+   "decision": "draw",
+   "kind": "laid_mound",
+   "builder": "props",
+   "words_fill": false
+  },
   "cairn_chamber": {
    "decision": "draw",
    "kind": "cairn_chamber",
@@ -5569,6 +5575,96 @@
   "travel_gear_wall": {
    "decision": "draw",
    "kind": "travel_gear_wall",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_shed_plank_mannish": {
+   "decision": "draw",
+   "kind": "camp_shed_plank_mannish",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_shed_one_door": {
+   "decision": "draw",
+   "kind": "camp_shed_one_door",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_cabin_fallen": {
+   "decision": "draw",
+   "kind": "camp_cabin_fallen",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_carcass_bones": {
+   "decision": "draw",
+   "kind": "camp_carcass_bones",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_rock_shoulder": {
+   "decision": "draw",
+   "kind": "camp_rock_shoulder",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_stakes_wall": {
+   "decision": "draw",
+   "kind": "camp_stakes_wall",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_stakes_broken": {
+   "decision": "draw",
+   "kind": "camp_stakes_broken",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_stakes_corner": {
+   "decision": "draw",
+   "kind": "camp_stakes_corner",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_weapons_broken": {
+   "decision": "draw",
+   "kind": "camp_weapons_broken",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_heap_heads": {
+   "decision": "draw",
+   "kind": "camp_heap_heads",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_hall_burned": {
+   "decision": "draw",
+   "kind": "camp_hall_burned",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_timbers_charred": {
+   "decision": "draw",
+   "kind": "camp_timbers_charred",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_barn_collapsed": {
+   "decision": "draw",
+   "kind": "camp_barn_collapsed",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_shelter_logs": {
+   "decision": "draw",
+   "kind": "camp_shelter_logs",
+   "builder": "props",
+   "words_fill": false
+  },
+  "camp_offal_small": {
+   "decision": "draw",
+   "kind": "camp_offal_small",
    "builder": "props",
    "words_fill": false
   }

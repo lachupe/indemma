@@ -344,7 +344,7 @@
 			"title": "Sitting, resting, sleeping, kneeling, standing up",
 			"kind": "loop",
 			"trigger": "MUME's position word (POSES); the transitions are entity_view.gd's TRANSITIONS",
-			"any": {"sit": ["grips:Pose_Sit"], "rest": ["grips:Pose_Rest"], "sleep": ["grips:Pose_Lie"], "kneel": ["grips:Pose_Kneel"],
+			"any": {"sit": ["grips:Pose_Sit"], "rest": ["grips:Pose_Sit"], "sleep": ["grips:Pose_Lie"], "kneel": ["grips:Pose_Kneel"],
 				"get_up": ["ual2:LayToIdle"], "sit_down": ["ual1:Sitting_Enter"], "stand_up": ["ual1:Sitting_Exit"]},
 			"note": "The Pose_* clips are PoseLibrary's held poses, built at load, so they are not in the inventory."
 		},

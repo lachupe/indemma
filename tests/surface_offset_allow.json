@@ -36,6 +36,7 @@
  "src/runtime/rooms/room_ceiling.gd VEIL_UNDER": "a ceiling veil's depth, not a walked surface",
  "src/runtime/rooms/room_lamps.gd UNDER_ROCK_ENERGY": "light energy, not a height",
  "src/runtime/rooms/room_ways_builder.gd STONE_LIFT": "colour: a stone's brightening",
+ "src/runtime/rooms/room_faces.gd PASSAGE_UNDER": "how far a doorway's dark passage box reaches below the floor: a body, not a walked surface",
  "src/runtime/rooms/sea_cliffs.gd UNDER_SEA": "a cliff's depth under the sea: a body, not a walked surface",
  "src/runtime/rooms/stand_clear.gd UNDER": "a box test under the feet, not a drawn surface",
  "src/runtime/rooms/way_looks/rubble_look.gd LIFT": "colour: Palette.shade()'s lift (palette.gdshaderinc), not a height",

@@ -61,6 +61,26 @@ class LorienFletDressingTest(unittest.TestCase):
                 self.assertNotIn("drapes", row, rid)
             self.assertEqual("dividers" in row, rid in lorien_city.DIVIDERS, rid)
 
+    def test_flets_grown_from_the_great_tree_keep_their_screens(self):
+        flets = json.loads((ROOT / "data/house_kit/mallorn_frames.json").read_text(encoding="utf-8"))["flets"]
+        blocks = (ROOT / "data/map/rooms/022.txt").read_text(encoding="utf-8").split("\nroom ")
+        walls = {}
+        for block in blocks:
+            rid = re.search(r"^id (\d+)$", block, re.M)
+            if rid and rid[1] in flets:
+                text = block.partition("\ndescription\n")[2].partition("\n|\n")[0].replace("\n|", " ")
+                if "tree is used to create the walls" in text:
+                    walls[rid[1]] = text
+        self.assertTrue(walls)
+        self.assertEqual(set(walls), {rid for rid, row in flets.items() if row.get("living_wall")})
+        for rid, text in walls.items():
+            row = flets[rid]
+            self.assertEqual(row["rail"], "screen")
+            self.assertIn(row["living_wall"], text)
+            self.assertEqual(lorien_city.LIVING_WALL[rid], row["living_wall"])
+            self.assertIn(row["said"], text)
+            self.assertEqual(len(row["trunk"]), 2)
+
     def test_22035_divider_positions_clear_centre_and_ne_ladder(self):
         half_w = 2.65 * 0.75
         for cx, cz, rot_90 in ((-3.8, -1.8, False), (2.6, 2.8, True)):

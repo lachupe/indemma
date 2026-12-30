@@ -69,13 +69,22 @@ func gear_and_dialog() -> void:
 	await settle(3)
 	check(dialog.settings_popup.visible and not dialog.visible and (app.main_menu.settings == null or not app.main_menu.settings.visible),
 		"the gear opens only the quick options")
-	for wanted: String in ["transcript_full", "descriptions", "show_boards", "always_times", "echo_in_log", "auto"]:
+	for wanted: String in ["transcript_full", "log_autosize", "transcript_autosize", "descriptions", "show_boards", "always_times", "echo_in_log", "transcript_auto", "auto"]:
 		check(dialog.quick_controls.has(wanted), "quick access to %s" % wanted)
 	check(not dialog.controls.has("rules_table"), "the gear leaves the line rules unbuilt")
 	dialog.quick_controls["always_times"].button_pressed = true
 	check(console.always_times and app.settings.saved()["log_view"]["always_times"], "quick timestamps apply and persist")
+	check(not dialog.quick_controls["log_autosize"].button_pressed and dialog.quick_controls["transcript_autosize"].button_pressed,
+		"as shipped the Transcript resizes itself and the Log does not")
+	dialog.quick_controls["log_autosize"].button_pressed = true
+	check(app.hud.log_auto and app.hud.reader_auto and app.hud.settings()["log_autosize"] == true, "Auto-resize Log applies at once, to the Log alone")
+	dialog.quick_controls["transcript_autosize"].button_pressed = false
+	check(app.hud.log_auto and not app.hud.reader_auto, "Auto-resize Transcript applies to the Transcript alone")
+	dialog.quick_controls["log_autosize"].button_pressed = false
+	dialog.quick_controls["transcript_autosize"].button_pressed = true
 	dialog.more_button.pressed.emit()
 	await settle(3)
+	check(dialog.controls.has("log_autosize") and dialog.controls.has("transcript_autosize"), "the full dialog has both boxes too")
 	check(dialog.is_visible_in_tree() and not dialog.settings_popup.visible, "More settings opens the full dialog and dismisses quick options")
 	var times := dialog.controls["always_times"] as CheckBox
 	check(times.button_pressed, "the full dialog reads the quick change")
@@ -84,7 +93,7 @@ func gear_and_dialog() -> void:
 	check(not app.hud.frame.visible or not dialog.get_global_rect().intersects(hp),
 		"it stands clear of the player's frame (ADR 0344): %s vs %s" % [dialog.get_global_rect(), hp])
 	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "always_times", "split_share", "auto",
-			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "descriptions", "transcript_full"]:
+			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "descriptions", "transcript_full", "transcript_auto"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
 	var headings: PackedStringArray = []
 	for column: Node in dialog.rows.get_children():
@@ -139,12 +148,12 @@ func gear_and_dialog() -> void:
 	app.settings.restore_one(&"log", {})
 
 	var registry: MenuRegistry = app.hud.menu.registry
-	check(not console.auto_shown(), "the automatic commands are left out of the Log by default")
-	check(registry.run(&"view.log_auto") and console.auto_shown(), "Automatic commands in the Log shows them")
+	check(not console.auto_filter.shown(), "the automatic commands are left out of the Log by default")
+	check(registry.run(&"view.log_auto") and console.auto_filter.shown(), "Automatic commands in the Log shows them")
 	dialog.refresh()
 	check((dialog.controls["auto"] as CheckBox).button_pressed, "and the dialog says the same")
 	(dialog.controls["auto"] as CheckBox).button_pressed = false
-	check(not console.auto_shown(), "the dialog's check leaves them out again, as the registry's tick will say")
+	check(not console.auto_filter.shown(), "the dialog's check leaves them out again, as the registry's tick will say")
 	var filter: TranscriptFilter = app.session_controller.transcript
 	var was: bool = filter.shown
 	(dialog.controls["descriptions"] as CheckBox).button_pressed = not was

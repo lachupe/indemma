@@ -69,6 +69,7 @@ const PACKAGES: Dictionary = {
 const REQUEST: String = Protocol.MMAPPER_TRADE_REQUEST
 const CANCEL: String = Protocol.MMAPPER_TRADE_CANCEL
 ## The statuses after which an operation is over.
+const UNREAD_REASONS: PackedStringArray = ["timeout", "no reply"]
 const FINISHED: PackedStringArray = ["done", "refused", "stopped", "failed", "cancelled"]
 const COSTLY_ANSWER_S: float = 6.0
 const FIRST_ANSWER_S: float = 10.0
@@ -413,7 +414,13 @@ static func never_sent(op: Dictionary) -> bool:
 	return (status == "refused" and whole(op.get("step", 0)) <= 0) or _expired_unsent(op)
 
 static func _expired_unsent(op: Dictionary) -> bool:
-	return op.get("unanswered") is bool and not op["unanswered"] and str(op.get("status", "")) == "failed" and reason_of(op) == "timeout"
+	return op.get("unanswered") is bool and not op["unanswered"] and str(op.get("status", "")) == "failed" and reason_of(op) == "timeout" \
+		and last_line(op).is_empty()
+
+static func unread_answer(op: Dictionary) -> String:
+	if str(op.get("status", "")) != "failed" or str(op.get("action", "")) in PAGED or not reason_of(op) in UNREAD_REASONS:
+		return ""
+	return last_line(op)
 
 static func unclear_words(op: Dictionary) -> String:
 	var action: String = str(op.get("action", ""))
@@ -446,7 +453,7 @@ static func partial_words(op: Dictionary) -> String:
 static func why(op: Dictionary) -> String:
 	var status: String = str(op.get("status", ""))
 	var mume_answered: bool = status == "refused" or (status == "stopped" and reason_of(op) in CLEAR_STOPS)
-	var line: String = last_line(op) if mume_answered else ""
+	var line: String = last_line(op) if mume_answered else unread_answer(op)
 	return line if not line.is_empty() else reason_words(op)
 
 ## Whether MMapper refused `op` because it does not run that action yet.

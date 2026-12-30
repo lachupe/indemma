@@ -62,6 +62,7 @@ var loading: bool = false
 var startup := StartupMonitor.new(RendererChoice.summary)
 var loading_panel := LoadingPanel.new()
 var closing_panel := ClosingPanel.new()
+var _window_pacing: UnseenWindow
 var readers := SessionReaders.build(ReactionRules.shipped())
 var startup_watch: StartupWatch = StartupWatch.new(contexts)
 var render_scale := RenderScale.new()
@@ -256,6 +257,7 @@ func _ready() -> void:
 	session.collector = collector
 	session.vitals = vitals
 	vitals.status_changed.connect(discovery.follow_race)
+	vitals.character_named.connect(discovery.count_room_stood_in.bind(false))
 	session.char_sheet = char_sheet
 	session.char_modes = char_modes
 	session.skills = session_controller.skills
@@ -327,10 +329,13 @@ func _ready() -> void:
 	ui.host_add_node = add_child
 	contexts.commands.sink = session_controller.sink
 	contexts.commands._send_to_mume = session_controller.sink.send
+	contexts.commands.send_dialog_through(session_controller.sink.send_dialog)
 	contexts.commands._send_auto = session_controller.sink.send_auto
 	contexts.commands._press = session_controller.actions.press
 	contexts.commands.stop_reason = func() -> String: return str(session_controller.actions.last_notice.get("line", ""))
 	contexts.commands._run = func(command: String) -> void: commands.run(command)
+	contexts.commands.host_pick_name = func(label: String, command: String, taker: Callable) -> void: commands.pick_name(label, command, taker)
+	contexts.commands.host_prompt_opener = func(template: String, opener: Callable) -> void: commands.prompt_openers[template] = opener
 	contexts.map._catalogue = func() -> MapCatalogue: return catalogue
 	contexts.map._overlay = func() -> MapOverlay: return overlay
 	contexts.map._window = func() -> MapWindow: return window
@@ -356,18 +361,19 @@ func _ready() -> void:
 	add_child(rig)
 	add_child(fps)
 	if get_tree().current_scene == self:
-		add_child(UnseenWindow.new())
+		_ensure_window_pacing()
 	add_child(horizon_view)
 	add_child(world_terrain)
 	add_child(place_labels)
 	rig.max_zoom = 12000
-	rig.room_context_enabled = true
+	rig.right_click_enabled = true
 	rig.land = camera_controller.land_under
 	rig.rock = camera_controller.rock_between
-	rig.room_context_requested.connect(room_menu.show_room_context)
+	rig.right_clicked.connect(room_menu.click_world)
 	rig.middle_clicked.connect(func(_point: Vector2) -> void: camera_controller.reset_view())
 	add_child(actor)
 	actor.configure(Color(0.24, 0.8, 0.82), "")
+	actor.marks.set_bond(EntityView.Bond.SELF)
 	if GraphicsSettings.trial_lantern():
 		actor.set_carried_light(CarriedLight.TRIAL)
 		lighting.set_carried_light_color(CarriedLight.light_color(CarriedLight.TRIAL))
@@ -868,15 +874,17 @@ func process_frame_work(delta: float) -> void:
 			place_labels.frame(camera_controller.far_share(), rig.camera, catalogue.mapped, space_shown, place_of, DiscoveryPolicy.of(catalogue).map_revision)
 	FrameBudget.end(&"explorer.areas")
 	FrameBudget.begin(&"explorer.pointer")
-	if input_controller._context_button != MOUSE_BUTTON_NONE and (not first_person or camera_controller.look.looking or hud.map_large):
+	if input_controller._context_button != MOUSE_BUTTON_NONE and (not first_person or hud.map_large):
 		input_controller._context_button = MOUSE_BUTTON_NONE
-	hud.minimap.look_towards(fps.bearing() if first_person else NAN)
 	var eye: Camera3D = get_viewport().get_camera_3d()
 	texture_stream.tick(eye)
+	var heading: float = NAN
 	if eye != null:
 		var ahead: Vector3 = -eye.global_transform.basis.z
 		if Vector2(ahead.x, ahead.z).length_squared() > 0.0001:
-			hud.minimap.set_compass(fposmod(atan2(ahead.x, -ahead.z), TAU))
+			heading = fposmod(atan2(ahead.x, -ahead.z), TAU)
+			hud.minimap.set_compass(heading)
+	hud.minimap.look_towards(fps.bearing() if first_person else (heading if camera_controller.mode() == CameraController.THIRD_PERSON else NAN))
 	camera_controller.keep_map_pointer(get_tree())
 	world_hover.update(contexts, commands, thing_card, ground_loot, room_context, camera_controller.look.looking)
 	zones.hover(world_hover.zone, get_viewport().get_mouse_position())
@@ -985,11 +993,13 @@ func setup_ui() -> void:
 	hud.info.exit_clicked.connect(_on_info_exit_clicked)
 	hud.place_button.pressed.connect(_on_place_button_pressed)
 	hud.info.place_card_requested.connect(_on_place_button_pressed)
+	hud.things_peek_changed.connect(world_hover.outlines.reveal)
 	hud.exits_peek_changed.connect(func(on: bool) -> void:
 		if on:
 			session_controller.run_line("exits"))
 	hud.info.row_pressed.connect(input_controller.row_pressed)
 	hud.add_overlay(thing_card)
+	hud.thing_card = thing_card
 	thing_card.bind(contexts, occupants, combat.targets, session_controller.friends, console.propose)
 	hud.add_overlay(own_card)
 	own_card.bind(contexts, thing_card, func(command: String) -> void: commands.run(command))
@@ -997,7 +1007,9 @@ func setup_ui() -> void:
 	thing_card.held = input_controller.flee_held
 	add_child(ground_loot)
 	ground_loot.bind(contexts, hud, objects_view, room_objects, console.propose)
+	world_hover.outlines.bind(contexts, thing_card, ground_loot)
 	commands.setup()
+	hud.hover_card.takes = commands.takes_figure
 	examine_popup.bind_contexts(contexts)
 	hud.add_overlay(examine_popup)
 	world_hover.attach(hud)
@@ -1040,13 +1052,31 @@ func setup_ui() -> void:
 	map_picker.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 	map_picker.dir_selected.connect(func(path: String) -> void: startup_watch.begin_load(path, overlay_path))
 
+func _ensure_window_pacing() -> void:
+	if _window_pacing == null:
+		_window_pacing = UnseenWindow.new()
+		add_child(_window_pacing)
+
 func _end_without_the_free() -> void:
 	if watchdog != null:
 		watchdog.hold(&"quit", "the quit", Watchdog.QUIT_MOST_S)
-	await closing_panel.drawn(ClosingPanel.SHADERS)
-	QuitClock.mark("the closing line is on screen")
+	window.set_process(false)
+	ground_cover.set_process(false)
+	var displayed: bool = await closing_panel.drawn(ClosingPanel.SHADERS)
+	QuitClock.mark("the closing line is on screen" if displayed else "the closing line could not be confirmed")
+	var started: int = Time.get_ticks_msec()
+	var draws: int = Engine.get_frames_drawn()
+	var held: bool = false
 	while startup_watch.warmup.keeps_compiled():
+		if displayed and not held:
+			_ensure_window_pacing()
+			_window_pacing.hold_for_save()
+			held = true
 		await get_tree().process_frame
+	if held:
+		_window_pacing.resume_after_save()
+	print("PIPELINE_CLOSE elapsed_ms=%d draws=%d held=%s" % [
+		Time.get_ticks_msec() - started, Engine.get_frames_drawn() - draws, held])
 	QuitClock.mark("the shader warm-up's pipelines are kept")
 	await closing_panel.drawn(ClosingPanel.ENDING)
 	QuitExit.leave(get_tree(), watchdog.finish if watchdog != null else Callable())

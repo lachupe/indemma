@@ -30,22 +30,17 @@ func words() -> String:
 	return explanation(quality)
 
 static func explanation(measured_by: LinkQuality) -> String:
-	var said: PackedStringArray = [
-		"Ping: the time to reach the game's host and get an answer back, in milliseconds. Lower is better.",
-		"Packet loss: the share of the last tries that got no answer. It is felt as commands that stall."
-	]
 	if measured_by == null or not measured_by.live:
-		said.append("Not measured while there is no connection to the game.")
-		return "\n".join(said)
+		return "Not connected"
+	var said: PackedStringArray = []
 	if not measured_by.measured():
-		said.append("Measuring now.")
+		said.append("Measuring")
 	elif measured_by.blocked():
-		said.append("Ping is blocked or missing here, so there are no numbers.")
+		said.append("Ping blocked here")
 	elif measured_by.replies().is_empty():
-		said.append("No reply at all: loss 100%.")
+		said.append("No reply · loss 100%")
 	else:
-		said.append("Average %d ms · spread ±%d ms · fastest %d ms · slowest %d ms · loss %d%%" % [roundi(measured_by.average()),
-			roundi(measured_by.deviation()), roundi(measured_by.fastest()), roundi(measured_by.slowest()), roundi(measured_by.loss())])
-	said.append("%d of the last %d samples, one every %d s" % [measured_by.samples.size(), LinkQuality.WINDOW, roundi(LinkQuality.INTERVAL)])
-	said.append("Host: " + measured_by.host + (" (%s)" % measured_by.secure if not measured_by.secure.is_empty() else ""))
+		said.append("%d ms · loss %d%%" % [roundi(measured_by.average()), roundi(measured_by.loss())])
+		said.append("%d–%d ms · ±%d" % [roundi(measured_by.fastest()), roundi(measured_by.slowest()), roundi(measured_by.deviation())])
+	said.append(measured_by.host + (" (%s)" % measured_by.secure if not measured_by.secure.is_empty() else ""))
 	return "\n".join(said)

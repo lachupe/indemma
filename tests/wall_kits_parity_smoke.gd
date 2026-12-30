@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const FIXTURE: String = "res://tests/fixtures/parity/wall_kits.json"
-const BAKE_ONLY: Array[String] = ["leaf_models", "model_fits", "fitted_leaf"]
+const BAKE_ONLY: Array[String] = ["keeps_to_room", "leaf_models", "model_fits", "fitted_leaf"]
 
 func _initialize() -> void:
 	call_deferred("run")

@@ -265,7 +265,7 @@ def house_plans(town: dict, gem: dict) -> list[dict]:
     reserved = gate_boxes(gem) + list(bridges.values()) + roads(town, gem) + [GALLOWS]
     bank_boxes = [b["box"] for b in river_plans(town, gem)]
     plans = []
-    ordered = sorted(town["buildings"], key=lambda b: (b["rooms"] != ["11491"], b["rooms"] != ["11567"], "street_plot" not in b, b["rooms"]))
+    ordered = sorted(town["buildings"], key=lambda b: (b["rooms"] != ["11491"], b["rooms"] != ["11567"], "street_plot" not in b, b["rect"], b["rooms"]))
     for building in ordered:
         x0, y0, x1, y1 = building["rect"]
         x, y = (x0 + x1) / 2, (y0 + y1) / 2
@@ -278,9 +278,9 @@ def house_plans(town: dict, gem: dict) -> list[dict]:
             target, width, depth = (5.2, 14.95), 1.9, 1.9
         if mansion:
             width, depth = 2.6, 1.8
-        candidates = sorted(((cx, cy) for cx in np.arange(-12, 14.1, .5)
+        candidates = sorted(((cx, cy) for cx in np.arange(-12, 14.1, .25)
                              for cy in np.arange(7.5, 17.0, .25))
-                            if north else ((cx, cy) for cx in np.arange(-12, 14.1, .5)
+                            if north else ((cx, cy) for cx in np.arange(-12, 14.1, .25)
                                           for cy in np.arange(2.4, 8.6, .25)),
                             key=lambda p: (p[0] - target[0]) ** 2 + 2.0 * (p[1] - target[1]) ** 2)
         for cx, cy in [target, *candidates]:
@@ -393,13 +393,28 @@ def far_solids(town: dict, gem: dict) -> list:
     for entry in gem["exits"]:
         solids.extend((rect, 5.6, STONE_LIGHT, STONE) for rect in gate_posts(entry))
     plans = house_plans(town, gem)
+    blocks = house_blocks(plans)
+    streets = roads(town, gem)
     for plan in plans:
         if plan["tower"]:
             solids.append((tuple(plan["box"]), 7.1, house_tones(plan)[0], STONE_LIGHT))
         elif "exterior" in plan:
             look = plan["exterior"]
-            solids.append((tuple(plan["box"]), look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])))
-    for block in house_blocks(plans):
+            rect = tuple(plan["box"])
+            for block in blocks.copy():
+                neighbour = joint([house["box"] for house in block])
+                if rect[1::2] != neighbour[1::2]:
+                    continue
+                separation = max(rect[0] - neighbour[2], neighbour[0] - rect[2])
+                if separation > ALLEY_HALF * 2:
+                    continue
+                whole = joint([rect, neighbour])
+                if any(gap(whole, street) for street in streets):
+                    continue
+                rect = whole
+                blocks.remove(block)
+            solids.append((rect, look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])))
+    for block in blocks:
         weights = [area(plan["box"]) for plan in block]
         ridge = float(np.average([house_heights(plan)[1] for plan in block], weights=weights))
         wall, roof = (np.average([house_tones(plan)[i] for plan in block], axis=0, weights=weights) for i in (0, 1))
@@ -702,8 +717,17 @@ def add_river_building(mesh: MeshBuilder, building: dict, lod: int) -> None:
 
 def add_bridge(mesh: MeshBuilder, rect, stone: bool, lod: int) -> None:
     x0, y0, x1, y1 = rect
-    colour = STONE_LIGHT if stone else WOOD
-    top, deck = .38 if stone else .17, PAVING if stone else WOOD
+    if not stone and lod < 2:
+        box(mesh, rect, 0.0, .17, DAMP, MUD)
+        count = (22, 12)[lod]
+        step = (y1 - y0) / count
+        for i in range(count):
+            y = y0 + (i + .06) * step
+            slip = .035 * math.sin(i * 3.8)
+            left, right, end = x0 + .22 + slip, x1 - .22 + slip, y + step * .88
+            box(mesh, (left, y, right, end), .165, .18, WOOD if i % 4 else DARK)
+        return
+    colour, top, deck = (STONE_LIGHT, .38, PAVING) if stone else (DAMP, .17, MUD)
     if lod == 2:
         for face, shade in ((((x0, 0.0, -y1), (x0, 0.0, -y0), (x0, top, -y0), (x0, top, -y1)), colour),
                             (((x1, 0.0, -y0), (x1, 0.0, -y1), (x1, top, -y1), (x1, top, -y0)), colour),
@@ -711,21 +735,17 @@ def add_bridge(mesh: MeshBuilder, rect, stone: bool, lod: int) -> None:
             mesh.add_fan([np.array(point) for point in face], shade)
         return
     box(mesh, rect, 0.0, top, colour, deck)
-    if stone:
-        steps = (12, 8)[lod]
-        half = (y1 - y0) / 2
-        middle = (y0 + y1) / 2
-        curve = [(middle - half * math.cos(math.pi * k / steps), -1.7 + 1.5 * math.sin(math.pi * k / steps)) for k in range(steps + 1)]
-        for (a, h0), (b, h1) in itertools.pairwise(curve):
-            for x in (x0, x1):
-                face = [np.array([x, h0, -a]), np.array([x, h1, -b]), np.array([x, 0.0, -b]), np.array([x, 0.0, -a])]
-                mesh.add_fan(face if x == x1 else face[::-1], colour)
-            mesh.add_fan([np.array([x0, h0, -a]), np.array([x1, h0, -a]), np.array([x1, h1, -b]), np.array([x0, h1, -b])][::-1], DAMP)
+    steps = (12, 8)[lod]
+    half = (y1 - y0) / 2
+    middle = (y0 + y1) / 2
+    curve = [(middle - half * math.cos(math.pi * k / steps), -1.7 + 1.5 * math.sin(math.pi * k / steps)) for k in range(steps + 1)]
+    for (a, h0), (b, h1) in itertools.pairwise(curve):
+        for x in (x0, x1):
+            face = [np.array([x, h0, -a]), np.array([x, h1, -b]), np.array([x, 0.0, -b]), np.array([x, 0.0, -a])]
+            mesh.add_fan(face if x == x1 else face[::-1], colour)
+        mesh.add_fan([np.array([x0, h0, -a]), np.array([x1, h0, -a]), np.array([x1, h1, -b]), np.array([x0, h1, -b])][::-1], DAMP)
     for x in (x0, x1 - .17):
-        box(mesh, (x, y0, x + .17, y1), top, .86 if stone else .48, colour)
-    if lod == 0 and not stone:
-        for y in np.arange(y0, y1, .28):
-            box(mesh, (x0 + .17, y, x1 - .17, min(y + .025, y1)), .17, .183, DARK)
+        box(mesh, (x, y0, x + .17, y1), top, .86, colour)
 
 
 def flat(rect) -> tuple[float, ...]:
@@ -760,7 +780,8 @@ def add_ground(mesh: MeshBuilder, town: dict, gem: dict, patch: np.ndarray, lod:
     xs, zs = (np.array([spot[k] for spot in outline]) for k in (0, 1))
     apart = GROUND_STEP[lod]
     small_ground.lay(mesh, *(np.linspace(row.min(), row.max(), math.ceil(np.ptp(row) / apart) + 1) for row in (xs, zs)), lambda _x, _z: GROUND,
-                     lambda x, z: min(small_streets.within(outline, x, z) - 0.1, dry(gem["waterway"], x, -z) - 0.3), lambda _x, _z: GROUND,
+                     lambda x, z: min(small_streets.within(outline, x, z) - 0.1, dry(gem["waterway"], x, -z) - 0.3,
+                                   max(SENTRY[0] - x, x - SENTRY[2], SENTRY[1] + z, -z - SENTRY[3])), lambda _x, _z: GROUND,
                      lambda x, z: tone_at(town, gem, patch, x, z))
 
 

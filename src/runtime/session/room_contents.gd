@@ -49,6 +49,11 @@ signal contents_changed(server_id: int, objects: Array)
 ## text, and index and items when they apply.
 signal container_event(event: Dictionary)
 
+const READ_COMMAND: String = "examine"
+const NUMBER_WORDS: PackedStringArray = ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
+	"twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"]
+const VAGUE_NUMBERS: PackedStringArray = ["several", "many"]
+
 ## The room the objects lie in: MUME's id, -1 while unknown or where MUME gave none.
 var server_id: int = -1
 ## False when the room display could not show the room (darkness, fog): the list is then empty
@@ -113,6 +118,7 @@ func on_contents(payload: Dictionary) -> void:
 		for entry: Variant in listed:
 			if entry is Dictionary:
 				objects.append(_object(entry))
+	count_grouped()
 	for index: int in looked.keys():
 		var current: Dictionary = object_at(index)
 		if current.is_empty() or index >= previous.size() or not same_container(previous[index], current, previous):
@@ -125,6 +131,54 @@ func on_contents(payload: Dictionary) -> void:
 	contents_received += 1
 	contents_changed.emit(server_id, objects)
 	show_containers()
+
+func count_grouped() -> void:
+	var grouped: bool = false
+	for place: int in range(objects.size()):
+		var one: Dictionary = counted(objects[place], classifier)
+		grouped = grouped or not is_same(one, objects[place])
+		objects[place] = one
+	if not grouped:
+		return
+	for object: Dictionary in objects:
+		if not bool(object["container"]):
+			object["target"] = null
+
+static func counted(entry: Dictionary, sorter: ItemClassifier) -> Dictionary:
+	var words: PackedStringArray = str(entry.get("line", "")).to_lower().split(" ", false)
+	if words.size() < 5 or words[0] != "there" or words[1] != "are" or words[-1] != "here.":
+		return entry
+	if sorter == null or entry.get("container") == true or int(entry.get("count", 1)) != 1:
+		return entry
+	var many: int = number_of(words[2])
+	if many < 2:
+		return entry
+	var one: Dictionary = entry.duplicate()
+	var given: Variant = entry.get("name")
+	if given is String and not (given as String).strip_edges().is_empty():
+		var named: String = (given as String).strip_edges()
+		var first: String = named.get_slice(" ", 0).to_lower()
+		if number_of(first) >= 2:
+			named = named.substr(first.length() + 1)
+		var noun: String = sorter.noun(named)
+		var at: int = named.findn(noun)
+		if at >= 0 and not noun.is_empty():
+			named = named.left(at) + sorter.singular(noun) + named.substr(at + noun.length())
+		one["name"] = named
+		one["keyword"] = sorter.keyword(named)
+	elif entry.get("keyword") is String:
+		one["keyword"] = sorter.singular(str(entry["keyword"]))
+	one["count"] = many
+	one["target"] = null
+	return one
+
+static func number_of(word: String) -> int:
+	if word.is_valid_int():
+		return int(word)
+	if word in VAGUE_NUMBERS:
+		return 2
+	var at: int = NUMBER_WORDS.find(word)
+	return 0 if at < 0 else at + 2
 
 func same_container(previous: Dictionary, current: Dictionary, prior: Array[Dictionary]) -> bool:
 	for field: String in ["index", "name", "target", "keyword", "count", "handle", "container"]:

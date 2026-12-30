@@ -1,0 +1,16 @@
+{
+ "name": "hand-mapedit.1611-caravanserai",
+ "who": "the user, 2026-12-29 (MAPEDIT.1611, from A Wide Clearing 5944)",
+ "rooms": [
+  {
+   "room": "map:6164",
+   "frame": "space:a-musty-old-room",
+   "evidence": "MAPEDIT.1611 (the user, 2026-12-29, at 5944: \"the ground is still fucked up, the house is not sitting where it should, like W W S S\"): two west and two south of 5944 is A Musty Old Room 6164, so the caravanserai's house model stands on it; 6165, 6166, 6167 and 6168 stay rooms of the house under its lid. Undo: drop this room's house_stands.",
+   "fields": {
+    "house_stands": true,
+    "note": "MAPEDIT.1611 (the user, 2026-12-29, at 5944: \"the ground is still fucked up, the house is not sitting where it should, like W W S S\"): the caravanserai's house model stands on A Musty Old Room 6164 alone, two west and two south of 5944. Undo: drop this room's house_stands and note."
+   }
+  }
+ ],
+ "watch": [6164, 6165, 6166, 6167, 6168, 5940, 6161, 5944]
+}

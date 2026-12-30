@@ -28,7 +28,7 @@ class BridgeHandModels(unittest.TestCase):
         rooms = lambda model: {v["map_id"] for v in self.rows.values() if v.get("model") == model}
         self.assertEqual(rooms("lorien_stone_bridge"), {21966})
         self.assertEqual(rooms("br1219_elven_ornate"), {21954, 105228})
-        self.assertEqual({v["map_id"] for v in self.rows.values() if v.get("arch_span")}, {21966})
+        self.assertEqual({v["model"] for v in self.rows.values() if v.get("arch_span")}, {"lorien_stone_bridge", "br1219_elven_ornate"})
 
     def test_a_model_said_to_arch_meets_both_banks_and_rises_between(self):
         with open(os.path.join(ROOT, "data/props/imported_pieces.json"), encoding="utf-8") as handle:

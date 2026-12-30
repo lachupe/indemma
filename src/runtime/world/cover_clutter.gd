@@ -691,6 +691,8 @@ static func toned(name: String, mesh: Mesh) -> Mesh:
 			var colours: Array = Palette.own_look(own) if own_look else Palette.for_room({})
 			var material: ShaderMaterial = Palette.shade(own, colours[0], float(colours[1]))
 			copy.surface_set_material(surface, Palette.foliage(material) if mesh.has_meta(Palette.CANOPY_CUTOUT) else material)
+	if SightCone.Props.free_standing(mesh.get_aabb().size):
+		Palette.loosen(copy)
 	return copy
 
 func material() -> ShaderMaterial:

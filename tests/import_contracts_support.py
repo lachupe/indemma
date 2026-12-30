@@ -11,8 +11,8 @@
   of a module naming itself (`__name__`, `type(self).__module__`: its code has run, so its file joins the record) or of a runner module
   named by a constant; and no project module handed on as a value (bound to a name, passed, returned or held), where no reader can tell
   which names are read from it. Functions are matched by what they are, through any alias they are imported as.
-- python_starts(): every Python process a step starts is the argv of bake.shared.step_record.command() itself (named by its identity, not
-  its spelling), or the process starting itself again with sys.executable and its own sys.orig_argv (which keeps the launcher): a start
+- python_starts(): every Python process a step starts is the argv of bake.shared.step_record.command() or asked() itself (named by its identity,
+  not its spelling), or the process starting itself again with sys.executable and its own sys.orig_argv (which keeps the launcher): a start
   whose program (an exec's or spawn's path, `executable=`, else argv's head) is sys.executable, a python or .py constant, or a value the
   source does not tell (a parameter, a computed string, a name bound on more than one path or more than once), is reported.
 
@@ -804,7 +804,7 @@ def runner_constant(args, runners):
     return bool(args) and isinstance(args[0], ast.Constant) and args[0].value in runners
 
 
-LAUNCHER = "bake.shared.step_record.command"
+LAUNCHERS = ("bake.shared.step_record.command", "bake.shared.step_record.asked")
 SEVERAL = object()
 
 
@@ -979,7 +979,7 @@ def python_starts(sources, skip=(), scope=None):
                 seen.add(id(call))
                 argv_node, program, launcher_ok, restart_ok = started
                 argv = _resolved(argv_node, scope_node, source)
-                if launcher_ok and isinstance(argv, ast.Call) and source.canonical(argv.func) == LAUNCHER:
+                if launcher_ok and isinstance(argv, ast.Call) and source.canonical(argv.func) in LAUNCHERS:
                     continue
                 if restart_ok and own_restart(source, argv) and told_program(source, program, scope_node) == "python" \
                         and source.canonical(_resolved(program, scope_node, source)) == "sys.executable":

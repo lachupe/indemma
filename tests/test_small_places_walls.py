@@ -31,7 +31,7 @@ OTHER_PEOPLES = {"elven", "silvan", "orcish", "trollish", "dwarven", "dunlending
 CITY_KITS = {*look.CULTURE_KITS.values(), *(kit for kits in look.STATE_KITS.values() for kit in kits.values()), "numenorean-ashlar", "grey-castle",
              "tharbad_town"}
 WALL_FILES = {"boards": ("board", "mahogany", "oak-panel", "log-post", "stall"), "plaster": ("plaster", "bree/wall"), "brick": ("brick",),
-              "stone": ("stone", "fornost/", "numenorean/", "Numenorean", "mannish", "Mannish")}
+              "stone": ("stone", "fornost/", "numenorean/", "Numenorean", "mannish", "Mannish", "black-rock")}
 UNDER_A_ROOF = {"INDOORS", "TUNNEL", "CAVERN"}
 CARRIED = ("floor", "roof", "state", "culture")
 ACROSS = {"east": "west", "west": "east", "north": "south", "south": "north"}

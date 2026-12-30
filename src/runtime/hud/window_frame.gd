@@ -8,6 +8,7 @@ const GRIPS: StringName = &"hud_window_grips"
 const MOVING: StringName = &"hud_window_moving"
 const DIALOG_AT: StringName = &"hud_dialog_placed_at"
 const DIALOG_WATCHED: StringName = &"hud_dialog_watched"
+const DIALOG_HELD: StringName = &"hud_dialog_held"
 const ABOVE_BARS: StringName = &"hud_window_above_bars"
 const LEAST := Vector2(240.0, 140.0)
 const GRIP_CORNER: float = 16.0
@@ -17,14 +18,14 @@ static func settle(panel: Control, replace: Callable) -> void:
 	if not kept(panel):
 		return
 	var rect: Rect2 = rect_of(panel)
-	var bounds: Rect2 = bounds_of(panel)
+	var bounds: Rect2 = bounds_of(panel, rect)
 	var least: Vector2 = panel.get_combined_minimum_size().max(LEAST).min(bounds.size)
 	var extent: Vector2 = rect.size.max(least).min(bounds.size)
 	panel.global_position = inside(panel, rect.position, extent)
 	panel.size = extent
 
 static func inside(panel: Control, corner: Vector2, extent: Vector2) -> Vector2:
-	return inside_bounds(bounds_of(panel), corner, extent)
+	return inside_bounds(bounds_of(panel, Rect2(corner, extent)), corner, extent)
 
 static func inside_block(panel: Control, corner: Vector2, extent: Vector2) -> Vector2:
 	var board: Hud = WindowPlace.hud_of(panel)
@@ -108,7 +109,8 @@ static func moving(panel: Control, event: InputEvent) -> void:
 
 static func resize(panel: Control, point: Vector2, axes: Vector2) -> void:
 	var extent: Vector2 = panel.size
-	var edge: Vector2 = point.min(bounds_of(panel).end)
+	var wide: float = point.x - panel.global_position.x if axes.x != 0 else extent.x
+	var edge: Vector2 = point.min(bounds_of(panel, Rect2(panel.global_position, Vector2(maxf(wide, LEAST.x), extent.y))).end)
 	if axes.x != 0:
 		extent.x = edge.x - panel.global_position.x
 	if axes.y != 0:
@@ -153,17 +155,18 @@ static func remember(panel: Control) -> void:
 	if board != null:
 		board.windows_resized.emit()
 
-static func bounds_of(panel: Control) -> Rect2:
+static func bounds_of(panel: Control, over: Rect2 = Rect2()) -> Rect2:
 	var fallback: Rect2 = panel.get_viewport_rect() if panel.is_inside_tree() else Rect2(Vector2.ZERO, Vector2(1600, 900))
-	return bounds_in(WindowPlace.hud_of(panel), fallback, bool(panel.get_meta(ABOVE_BARS, false)))
+	var span: Rect2 = over if over.has_area() else Rect2(panel.global_position, panel.size)
+	return bounds_in(WindowPlace.hud_of(panel), fallback, bool(panel.get_meta(ABOVE_BARS, false)), span.position.x, span.end.x)
 
-static func bounds_in(board: Hud, fallback: Rect2, above_bars: bool = false) -> Rect2:
+static func bounds_in(board: Hud, fallback: Rect2, above_bars: bool = false, from_x: float = -INF, to_x: float = INF) -> Rect2:
 	if board != null and board.screen != Vector2.ZERO:
 		var right: float = floorf(board.window_right())
 		var left: float = minf(ceilf(board.window_left()), right)
 		var bottom: float = board.screen.y
 		if above_bars:
-			bottom = clampf(board.window_floor(), 0.0, board.screen.y)
+			bottom = clampf(board.window_floor(from_x, to_x), 0.0, board.screen.y)
 		return Rect2(left, 0.0, right - left, bottom)
 	return fallback
 
@@ -182,6 +185,33 @@ static func watch_dialog(window: Window, board: Hud, key: String, placed_at: Vec
 		return
 	window.set_meta(DIALOG_WATCHED, true)
 	window.visibility_changed.connect(board.keep_dialog.bind(window, key))
+
+static func hold_dialog(window: Window, board: Hud) -> void:
+	if window.has_meta(DIALOG_HELD):
+		return
+	window.set_meta(DIALOG_HELD, true)
+	window.add_child(DialogHold.new(board), false, Node.INTERNAL_MODE_BACK)
+
+static func keep_dialog_off_column(window: Window, board: Hud) -> void:
+	if board.strip_reserve() <= 0.0:
+		return
+	var border := window.get_theme_stylebox(&"embedded_border") as StyleBoxFlat
+	var frame: float = border.expand_margin_right if border != null and not window.borderless else 0.0
+	var most: int = maxi(floori(board.window_right() - frame) - window.size.x, 0)
+	if window.position.x > most:
+		window.position.x = most
+
+class DialogHold extends Node:
+	var board: Hud
+
+	func _init(held_by: Hud) -> void:
+		board = held_by
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func _process(_delta: float) -> void:
+		var window := get_parent() as Window
+		if window.visible:
+			WindowFrame.keep_dialog_off_column(window, board)
 
 static func dialog_moved(window: Window) -> bool:
 	return not window.visible and window.position != Vector2i(window.get_meta(DIALOG_AT, window.position))

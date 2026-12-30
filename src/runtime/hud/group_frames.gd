@@ -264,7 +264,7 @@ class FollowerLine extends Control:
 		var member: Dictionary = entry["member"]
 		var said: String = GroupState.pool_word(member, "hp")
 		var fraction: float = GroupFrames.follower_fraction(member)
-		hp.set_state(fraction, said.capitalize(), "", fraction >= 0.0 and GroupFrames.pool_figures(member, "hp").is_empty(), "")
+		hp.set_state(fraction, said.capitalize(), "", fraction >= 0.0 and CharVitals.pool_figures(member, "hp").is_empty(), "")
 		if first:
 			hp.settle()
 		hp.grade(said, CharVitals.number(member.get("hp"), 1.0))
@@ -405,8 +405,7 @@ var pointer_at := Vector2.ZERO
 var dragging: bool = false
 var lifted_by := Vector2.ZERO
 var drop_mark := Panel.new()
-var group_button := GroupButton.new()
-var button_row: float = 0.0
+var filled: bool = false
 var timer_sheet: CharSheet
 var next_timer: float = 0.0
 
@@ -416,7 +415,6 @@ func _init() -> void:
 	view.name = "GroupView"
 	add_child(view)
 	add_child(followers_block)
-	add_child(group_button)
 	followers_block.gui_input.connect(on_block_input)
 	menu.name = "GroupMenu"
 	add_child(menu)
@@ -577,9 +575,8 @@ static func status_of(entry: Dictionary) -> String:
 		return REFUSED_TEXT if count < 2 else "%s %s" % [REFUSED_TEXT, COUNT_TEXT % count]
 	return COUNT_TEXT % count if count > 0 else ""
 
-func place(at: Vector2, width: float, bottom: float, row_top: float) -> void:
+func place(at: Vector2, width: float, bottom: float) -> void:
 	home = at
-	button_row = row_top
 	column_width = width
 	room_below = maxf(bottom - at.y, 0.0)
 	refresh()
@@ -588,21 +585,12 @@ static func name_of(member: Dictionary) -> String:
 	var given: String = RoomChars.bare_name(member)
 	return given if not given.is_empty() else "someone"
 
-static func pool_figures(member: Dictionary, pool: String) -> String:
-	if pool == "mp" and member.has(CharVitals.MOVES_OLD):
-		return ""
-	var current: float = CharVitals.number(member.get(pool), -INF)
-	var maximum: float = CharVitals.number(member.get("max" + pool), -1.0)
-	if current == -INF or maximum <= 0.0:
-		return ""
-	return "%d/%d" % [roundi(current), roundi(maximum)]
-
 static func show_pools(bars: Array, member: Dictionary, first: bool) -> void:
 	for index: int in range(bars.size()):
 		var bar: VitalBar = bars[index]
 		var pool: String = CharVitals.POOLS[index]
 		var fraction: float = CharVitals.pool_fraction(member, pool)
-		var figures: String = pool_figures(member, pool)
+		var figures: String = CharVitals.pool_figures(member, pool)
 		bar.set_state(fraction, GroupState.pool_word(member, pool).capitalize(), figures, figures.is_empty() and fraction >= 0.0, "")
 		if first:
 			bar.settle()
@@ -1321,8 +1309,6 @@ func lift_card(by: Vector2, over: int) -> void:
 	lifted_by = by
 
 func stand() -> void:
-	var was_in_top_row: bool = button_in_top_row()
-	group_button.stand_at(0.0)
 	if dragging and card_under_pointer() == 0:
 		position = inside(held_corner + pointer_at - held_at)
 	elif dragging:
@@ -1331,17 +1317,12 @@ func stand() -> void:
 		position = inside(WindowFrame.rect_of(self).position)
 	else:
 		position = home
-		if size.y <= 0.0:
-			group_button.stand_at(button_row - home.y)
-	if button_in_top_row() != was_in_top_row:
+	if (size.y > 0.0) != filled:
+		filled = not filled
 		block_moved.emit()
 
-func button_in_top_row() -> bool:
-	return group_button.position.y < 0.0
-
 func inside(corner: Vector2) -> Vector2:
-	var block: Rect2 = Rect2(Vector2.ZERO, size).merge(group_button.get_rect())
-	return WindowFrame.inside_block(self, corner + block.position, block.size) - block.position
+	return WindowFrame.inside_block(self, corner, size)
 
 func at_home() -> bool:
 	return position.is_equal_approx(home)
@@ -1387,12 +1368,9 @@ func occupant_of(id: int) -> int:
 
 func click_figure(occupant: int) -> bool:
 	var id: int = state.whose_figure(targets.chars, occupant) if state != null and targets != null and targets.chars != null else 0
-	if id == 0:
+	if id == 0 or followers == null or not FollowersState.bound(followers.entry(id)):
 		return false
-	if followers != null and not followers.entry(id).is_empty():
-		click_follower(id)
-	else:
-		pick_member(id)
+	set_picked(0 if picked == id else id)
 	return true
 
 func party_figures() -> Dictionary:

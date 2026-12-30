@@ -197,6 +197,31 @@ func _drawn(part: Part, view: RoomObjectView) -> MeshInstance3D:
 		drawn.set_meta(RoomObjectView.COMPONENT_SIZE, Vector3.ONE * part.small)
 	return drawn
 
+static func merged_by_look(parts: Array[Array]) -> Array[Array]:
+	var groups: Dictionary[String, Array] = {}
+	var firsts: Dictionary[String, Array] = {}
+	var merged: Array[Array] = []
+	for part: Array in parts:
+		var drawn: Mesh = part[0]
+		if not KitLoad.paths_of(drawn).is_empty():
+			merged.append(part)
+			continue
+		var place: Transform3D = part[1]
+		var look: Material = part[2]
+		for surface: int in drawn.get_surface_count():
+			var arrays: Array = GpuReadback.arrays(drawn, surface)
+			var group: String = "%d|%s" % [look.get_instance_id(), _format(arrays)]
+			if not groups.has(group):
+				groups[group] = []
+				firsts[group] = part
+			groups[group].append([drawn, surface, place, arrays])
+	for group: String in groups:
+		var first: Array = firsts[group]
+		var look: Material = first[2]
+		var label: String = first[3]
+		merged.append([_merged(groups[group]), Transform3D.IDENTITY, look, label])
+	return merged
+
 static func _format(arrays: Array) -> String:
 	var bits: String = ""
 	for index: int in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2, Mesh.ARRAY_INDEX]:

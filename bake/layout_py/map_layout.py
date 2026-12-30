@@ -699,6 +699,20 @@ def settled(layout, cell, frame):
     return False
 
 
+def street_ascent(layout, frame, cell):
+    below = Vector3i(cell[0], cell[1], cell[2] - 1)
+    for rid in rooms_at(layout, frame, below):
+        if terrain_of(layout, rid) not in ("CITY", "ROAD"):
+            continue
+        for above in of_room(layout, rid, "up"):
+            if terrain_of(layout, above) not in ("CITY", "ROAD"):
+                continue
+            for dx, dy, _ in OFFSETS:
+                if above in rooms_at(layout, frame, Vector3i(cell[0] + dx, cell[1] + dy, cell[2])):
+                    return True
+    return False
+
+
 def holes(layout, frame):
     if frame in layout.claimed.holes:
         return list(layout.claimed.holes[frame])
@@ -732,7 +746,7 @@ def holes(layout, frame):
     found = []
     ground = 0 if frame == WORLD else int(space(layout, frame).get("front_level", 0))
     for cell in candidates:
-        if rooms_at(layout, frame, cell) or covered(layout, frame, cell):
+        if rooms_at(layout, frame, cell) or covered(layout, frame, cell) or street_ascent(layout, frame, cell):
             continue
         in_group = False
         for index in range(len(packed)):

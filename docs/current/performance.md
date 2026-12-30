@@ -37,7 +37,7 @@ one priority level. The reservation follows a smoothed charge bounded to 1–3 m
 the available time. Only one reservation is active. It ends on an offer or expires after a
 frame without demand. If the same queue wins again after missing its reservation, earlier
 optional batches yield until it gets its turn. Body work keeps its ordinary allowance.
-If the deadline still prevents service, the queue rejoins at the back while its measured
+If pressure still prevents service, the queue rejoins at the back while its measured
 wait keeps growing. The first call still goes to land while the horizon is building.
 The ladder keeps its body-first ordering. An offer does not prove that the job finished.
 
@@ -81,7 +81,7 @@ While connected, the link polls before MapWindow, which flushes queued console r
 the action facts before model callbacks and room work. Input, text, poll counts and the
 backlog signal come from DelayMeter. No log or HUD refresh is required to react.
 
-Ceilings per frame in order of precedence (ADRs 0364 and 0387)
+Ceilings per frame in order of precedence (ADRs 0463 and 0601)
 
 | Situation | Maximum scenery time |
 |---|---:|
@@ -91,20 +91,24 @@ Ceilings per frame in order of precedence (ADRs 0364 and 0387)
 | Recent input, command, terminal text, delayed output or at least eight packages this poll | 2 ms |
 | Incomplete information about the room or character | 4 ms |
 | Quiet and moving | 8 ms |
-| Quiet and still, capped FPS, at least eight pending rooms and waiting buildings combined | 20 ms |
+| Quiet and still, visible scenery missing | all that is left of a 33 ms frame |
 | Other quiet stationary play | 15 ms |
 
 Activity holds for 400 ms and danger for 1.5 s. Recovery adds up to 1 ms per 100 ms of
 elapsed time, at most 1 ms in a single frame. Quiet play uses the selected frame period.
-With a large queue the stationary target can stretch to 40 ms, keeping longer periods
-when the player selects a lower cap. Pressure and uncapped play use the detail preset's
-main thread target. Subtract the smoothed non-streaming cost and a 2 ms margin.
+While visible scenery is missing (`MapWindow.scene_waiting()`: rooms, side tiles, ceilings, roofs)
+a quiet frame lasts up to 33 ms, about 30 a second, and what it has left goes to the scene; the rate
+returns once nothing is missing. A lower cap the player chose stays. A quiet frame that misses its own
+target anyway also aims at 33 ms, so rooms built ahead go on. Uncapped play otherwise, and play under
+pressure, use the detail preset's main thread target. Subtract the smoothed non-streaming cost and a
+2 ms margin. In quiet play the queue whose turn it is gets up to 2 ms even past the deadline: no queue
+that claims a turn waits for good (PERF.308).
 The normal 4 ms scheduling floor still yields to recovery, pressure and the actual
 elapsed deadline. Combat and traffic also have a shorter wall clock limit.
 An admitted task can overrun. The player's FPS setting stays unchanged.
 
 Frame times shows the current reason and assigned allowance in the tooltip. Play records
-include `pacing`, `target_us`, `catch_up` and `allowance_us` at the end of the interval. Use `budget_us` to compare with
+include `pacing`, `target_us`, `filling` and `allowance_us` at the end of the interval. Use `budget_us` to compare with
 the peak streaming frame. A queue length alone cannot establish what appeared on screen.
 
 The room ladder can yield between items, gem stands, zone dressing, occupants,

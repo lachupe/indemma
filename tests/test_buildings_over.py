@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 from bake.layout_py import map_buildings  # noqa: E402
 from bake.layout_py.godot_values import Vector2, Vector3i  # noqa: E402
 from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
+from tests.test_edges_doors import piece, way, world
 
 PLACE, HOUSE = "space:place", "space:house"
 
@@ -58,6 +59,20 @@ class RoomsOverAHouse(unittest.TestCase):
     def test_beside_two_storeys_up_the_same_floor_and_its_own_space_do_not(self):
         for said in ({"cell": (1, 0, 1)}, {"cell": (0, 0, 2)}, {"cell": (0, 0, 0)}, {"cell": (0, 0, 1), "lift": LEVEL_HEIGHT}, {"cell": (0, 0, 1), "space": HOUSE, "own": (50, 50, 1)}):
             self.assertEqual(self.over(r2=said), [], said)
+
+    def test_only_a_linked_wall_top_caps_the_landing_two_levels_below(self):
+        for kind, text, covered in [("ladder", "Low parapets surround the roof.", True), ("stairs", "Low parapets surround the roof.", False),
+                                    ("ladder", "A courtyard.", False)]:
+            made = index({"1": {"cell": (0, 0, 1)}, "2": {"cell": (0, 0, 3)}})
+            made.w = world({"1": {"up": way(["2"])}, "2": {"down": way(["1"])}}, terrain={"1": "INDOORS", "2": "CITY"},
+                           said={"2": text}, kinds={"2": {"down": {"kind": kind}}})
+            for rid, cell in made.layout.places.local.items():
+                piece(made.w, rid).update(cell=cell, frame=PLACE, space=PLACE)
+                made.layout.rooms[rid]["exits"] = made.w.catalogue.exits_of(rid)
+            self.assertEqual(map_buildings.presentation.wall_top(made.w, "2"), covered)
+            self.assertEqual(made.describe("1", ["1"])["capped"], [covered])
+            piece(made.w, "2")["under"] = ["3"]
+            self.assertFalse(made.tower_above("1"))
 
     def test_a_house_drawn_smaller_is_asked_where_it_is_drawn(self):
         made = index({"1": {**self.house, "size": (0.5, 0.5)}, "2": {"cell": (0, 0, 1)}})

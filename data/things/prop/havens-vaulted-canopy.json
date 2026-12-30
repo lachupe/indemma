@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-vaulted-canopy",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-vaulted-canopy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "havens-vaulted-canopy",
+    "harlond",
+    "blue four-poster bed with gathered curtains"
+   ],
+   "picture": "things/prop/havens-vaulted-canopy",
+   "shows": "Blue four-poster bed with gathered curtains",
+   "source": "meshy/havens-vaulted-canopy",
+   "verdict": "accepted",
+   "why": "Peaked canopy and plain wood headboard back. Face back to wall."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

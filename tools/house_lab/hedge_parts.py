@@ -81,7 +81,10 @@ class Hedge(Part):
             last = self.count - 1
             for i in range(last // 2):
                 strip = [ring[i], ring[last - i], ring[last - i - 1], ring[i + 1]]
-                self.leaf(strip, [(p[2] / 2.0, 1.0 - tile[j]) for p, j in zip(strip, (i, i, i + 1, i + 1), strict=True)], self.tone(sum(strip) / 4) * SKIN_TONE, [(way, 0.1, 0.0)] * 4)
+                uvs = [(p[2] / 2.0, 1.0 - tile[j]) for p, j in zip(strip, (i, i, i + 1, i + 1), strict=True)]
+                tone = self.tone(sum(strip) / 4) * SKIN_TONE
+                ids = [self.vertex(p, (way, 0.1, 0.0), tone, *uv) for p, uv in zip(strip, uvs, strict=True)]
+                self.fan(ids if way > 0 else [ids[0], *reversed(ids[1:])])
 
     def spray(self, root, aim, out, size, tone, cell=None):
         aim, out = unit(aim), unit(out)

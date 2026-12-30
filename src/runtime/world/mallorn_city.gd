@@ -139,8 +139,9 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 	if batch.wear == "picture":
 		mesh = QuadMesh.new()
 		var drawn := MaterialLibrary.shaded_with(PICTURES, {"span": PICTURE_SIZE})
-		KitLoad.into(drawn, &"shader_parameter/colours", "res://assets/%s.png" % batch.file)
-		KitLoad.into(drawn, &"shader_parameter/facings", "res://assets/%s-normal.png" % batch.file)
+		var files: PackedStringArray = picture_files(batch.file)
+		KitLoad.into(drawn, &"shader_parameter/colours", files[0])
+		KitLoad.into(drawn, &"shader_parameter/facings", files[1])
 		material = hazed(drawn)
 	else:
 		mesh = TreeDeck.mesh_of(MallornFlet.FOLDER + batch.file.get_file())
@@ -294,15 +295,33 @@ static func arms_of(row: Dictionary) -> CityBatches.Batch:
 	return arms
 
 
-static func worn_models() -> Array[CityBatches.Batch]:
+static func city_files() -> PackedStringArray:
 	var cities: Dictionary[String, bool] = {}
 	for row: Dictionary in TypedRead.dict(MallornFrames.table(), "frames").values():
-		cities[TypedRead.text(row, MallornFrames.CITY)] = true
+		var path: String = TypedRead.text(row, MallornFrames.CITY)
+		if not path.is_empty():
+			cities[path] = true
+	return PackedStringArray(cities.keys())
+
+
+static func picture_files(picture: String) -> PackedStringArray:
+	return PackedStringArray(["res://assets/%s.png" % picture, "res://assets/%s-normal.png" % picture])
+
+
+static func pictures() -> PackedStringArray:
+	var out := PackedStringArray()
+	for path: String in city_files():
+		var forest: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.read(path)), "forest")
+		var picture: String = TypedRead.text(forest, "picture")
+		if not picture.is_empty():
+			out.append_array(picture_files(picture))
+	return out
+
+
+static func worn_models() -> Array[CityBatches.Batch]:
 	var seen: Dictionary[String, bool] = {}
 	var found: Array[CityBatches.Batch] = []
-	for path: String in cities:
-		if path.is_empty():
-			continue
+	for path: String in city_files():
 		for made: RefCounted in CityBatches.make(path):
 			var one := made as CityBatches.Batch
 			if one == null or one.wear == "picture" or seen.has(one.file + "|" + one.wear):

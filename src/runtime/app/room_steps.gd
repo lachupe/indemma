@@ -3,6 +3,7 @@ extends RefCounted
 
 const WAYS: Dictionary[String, Vector2] = {"#walk forward": Vector2(0.0, 1.0), "#walk back": Vector2(0.0, -1.0),
 	"#walk left": Vector2(-1.0, 0.0), "#walk right": Vector2(1.0, 0.0)}
+const LETTERS: Dictionary[Key, String] = {KEY_W: "#walk forward", KEY_S: "#walk back", KEY_A: "#walk left", KEY_D: "#walk right"}
 const PACE: float = 0.7
 const DOOR_REACH: float = 3.0
 const CLOSER: float = 0.5
@@ -48,15 +49,12 @@ func set_on(value: bool) -> void:
 func takes(key: InputEventKey, keyboard_owner: String) -> bool:
 	if not on or not key.shift_pressed or key.ctrl_pressed or key.alt_pressed or key.meta_pressed:
 		return false
-	var bindings: InputBindings = ports.ui.hud.bindings
-	var asked: InputEventKey = key
-	if not bindings.binds(InputBindings.PLAY, key):
-		asked = key.duplicate()
-		asked.shift_pressed = false
-	var command: String = InputBindings.normal(bindings.command_for(InputBindings.PLAY, asked))
-	if not WAYS.has(command):
+	var command: String = walk_on(key)
+	if command.is_empty():
 		return false
-	if not about and not free_to_start():
+	var refused: String = "" if about else why_not()
+	if not refused.is_empty():
+		ports.ui.flash(refused)
 		return true
 	if presses.held.is_empty():
 		presses.owner = keyboard_owner
@@ -67,12 +65,30 @@ func takes(key: InputEventKey, keyboard_owner: String) -> bool:
 	hold.on_end(_let_go)
 	return true
 
-func free_to_start() -> bool:
+func walk_on(key: InputEventKey) -> String:
+	var bindings: InputBindings = ports.ui.hud.bindings
+	var plain: InputEventKey = key.duplicate()
+	plain.shift_pressed = false
+	for asked: InputEventKey in [key, plain]:
+		var command: String = InputBindings.normal(bindings.command_for(InputBindings.PLAY, asked))
+		if WAYS.has(command):
+			return command
+	return LETTERS.get(key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode, "")
+
+func why_not() -> String:
 	var window: MapWindow = ports.map.window()
-	var actor: EntityView = ports.body.actor
-	if window == null or ports.map.catalogue() == null or ports.map.loading() or not actor.visible:
-		return false
-	return fit_to_go() and window.view_of(ports.body_view.body_room) != null
+	if window == null or ports.map.catalogue() == null or ports.map.loading() or window.view_of(ports.body_view.body_room) == null:
+		return "No walking yet: the room is still loading."
+	if navigator.route.active():
+		return "No walking about while you travel a route."
+	if not place_known():
+		return "No walking yet: your last step is not answered." if not navigator.moves.directions.is_empty() \
+			else "No walking about: the game has not said which room you are in."
+	if ports.body_view.peeking:
+		return "No walking about while you look ahead as a ghost."
+	if ports.body.actor.engaged:
+		return "No walking about in a fight."
+	return "" if fit_to_go() and ports.body.actor.visible else "Stand up to walk about."
 
 func fit_to_go() -> bool:
 	var actor: EntityView = ports.body.actor

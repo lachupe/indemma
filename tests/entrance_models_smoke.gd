@@ -179,6 +179,21 @@ func built(record: Dictionary) -> PortalIcon:
 	icon.build(record, {})
 	return icon
 
+func check_cave_door_refused() -> void:
+	var empty := PackedScene.new()
+	var bare := Node3D.new()
+	empty.pack(bare)
+	bare.free()
+	empty.take_over_path(ModelTextures.resolve(NatureKit.path_of("entrance_cave_door")))
+	var icon := PortalIcon.new()
+	icon.space = &"cave:test"
+	root.add_child(icon)
+	check(not icon.build_entrance("entrance_cave_door", {"id": &"cave:test", "icon": "cave", "kind": "cave"}, 16.0, 16.0, 1),
+		"a cave's door whose model has no mesh is not built")
+	var left: Array = icon.pieces.map(func(each: MeshInstance3D) -> String: return str(each.name))
+	check(left.is_empty() and icon.get_child_count() == 0, "and leaves none of its mouth's rock behind: %s" % [left])
+	icon.free()
+
 func built_entrance(piece: String, record: Dictionary) -> PortalIcon:
 	var icon := PortalIcon.new()
 	root.add_child(icon)
@@ -245,6 +260,7 @@ func icon_checks() -> void:
 	check(door_box.size.y <= PortalIcon.CAVE_DOOR_TALL + 0.01 and door_box.position.y < -0.1,
 		"no taller than %.1f, its foot sunk into the ground: %s" % [PortalIcon.CAVE_DOOR_TALL, door_box])
 	door_icon.free()
+	check_cave_door_refused()
 	var aside: Dictionary = {"id": id_for("ruin", "entrance_stone_archway"), "icon": "door", "kind": "temple", "name": "Ruined Temple",
 		"front_fit": SpaceSchema.spot_fit(Vector2(8.0, 16.0), size, 0.0), "placement": Transform3D.IDENTITY}
 	var off: PortalIcon = built_entrance("entrance_stone_archway", aside)
@@ -669,12 +685,21 @@ static func candidates_problem(facts: Dictionary, paths: Dictionary) -> String:
 			return why
 	return ""
 
+static func tower_body_only(cluster: Dictionary) -> bool:
+	var rooms: Array = TypedRead.arr(cluster, "rooms")
+	if rooms.size() != 1 or not TypedRead.dict(cluster, "roof").is_empty():
+		return false
+	return not TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), str(rooms[0])), "placements").is_empty()
+
 static func room_fallback_problem(catalogue: MapCatalogue, cluster: Dictionary, roof: MapRoof, paths: Dictionary) -> String:
 	var facts: Dictionary = TypedRead.dict(cluster, "roof")
 	var ways_out: Array = TypedRead.arr(facts, "ways")
-	var why: String = candidates_problem(facts, paths)
+	var tower: bool = tower_body_only(cluster)
+	var why: String = "" if tower else candidates_problem(facts, paths)
 	if not why.is_empty():
 		return why
+	if tower and not "HouseKitCrown" in roof.labels:
+		return "the tower body is not drawn"
 	var house: Dictionary = TypedRead.dict(facts, "house")
 	if not str(house.get("model", "")).is_empty():
 		return "the roof record still stands a model"
@@ -730,12 +755,13 @@ static func crown_problem(made: LocalSpaceRoot, catalogue: MapCatalogue, id: Str
 	var plan: Dictionary = HouseKitCrown.portal_plan(id)
 	if plan.is_empty() or not HouseKitCrown.has_space(id):
 		return "no active outer crown plan"
-	if not made.icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or not made.icon.has_meta(HouseKitCrown.DOOR_SIDE_META):
-		return "the icon carries no crown doorway"
-	if str(made.icon.get_meta(HouseKitCrown.DOOR_SIDE_META)) != str(plan.get("door_side", "")):
-		return "the crown doorway faces %s, not %s" % [made.icon.get_meta(HouseKitCrown.DOOR_SIDE_META), plan.get("door_side", "")]
-	if plan.has("door_foot") and not (made.icon.get_meta(HouseKitCrown.DOOR_FOOT_META) as Vector3).is_equal_approx(vec3_of(plan.get("door_foot"))):
-		return "the crown threshold moved"
+	if plan.has("door_foot") or str(plan.get("leaf_kind", "")) != "none":
+		if not made.icon.has_meta(HouseKitCrown.DOOR_FOOT_META) or not made.icon.has_meta(HouseKitCrown.DOOR_SIDE_META):
+			return "the icon carries no crown doorway"
+		if str(made.icon.get_meta(HouseKitCrown.DOOR_SIDE_META)) != str(plan.get("door_side", "")):
+			return "the crown doorway faces %s, not %s" % [made.icon.get_meta(HouseKitCrown.DOOR_SIDE_META), plan.get("door_side", "")]
+		if plan.has("door_foot") and not (made.icon.get_meta(HouseKitCrown.DOOR_FOOT_META) as Vector3).is_equal_approx(vec3_of(plan.get("door_foot"))):
+			return "the crown threshold moved"
 	if made.entry.is_empty() or catalogue == null:
 		return "no world front way"
 	var shuts: bool = plan.has("way")
@@ -748,12 +774,14 @@ static func crown_problem(made: LocalSpaceRoot, catalogue: MapCatalogue, id: Str
 	for piece: MeshInstance3D in made.icon.pieces:
 		if piece.mesh == null or piece.mesh.get_surface_count() == 0 or not piece.is_visible_in_tree():
 			return "a crown piece is missing or hidden"
-		if piece.has_meta(HouseDoor.LEAF):
+		if not str(piece.get_meta(HouseDoor.LEAF, "")).is_empty():
 			leaves.append(piece)
 		else:
 			body.append(piece)
 	if body.is_empty() or (shuts and leaves.is_empty()):
 		return "the crown has no walls or no leaf"
+	if not TypedRead.arr(plan, "props").is_empty() and not body.any(func(piece: MeshInstance3D) -> bool: return str(piece.get_meta("label", "")) == "Prop"):
+		return "the crown's own model is not drawn"
 	if not shuts and not leaves.is_empty():
 		return "an open crown hangs a leaf"
 	if made.icon.extent.size.x <= 0.0 or made.icon.extent.size.y <= 0.0 or made.icon.extent.size.z <= 0.0:
@@ -770,11 +798,13 @@ static func crown_problem(made: LocalSpaceRoot, catalogue: MapCatalogue, id: Str
 			leaf_key = str(placement.get("key", ""))
 			leaf_size = vec3_of(placement.get("size"))
 			break
+	var pivots: Dictionary = {}
 	for leaf: MeshInstance3D in leaves:
 		if str(leaf.get_meta(HouseDoor.LEAF)) != leaf_key:
 			return "a leaf is not of the crown doorway"
-	if leaf_key.is_empty() or leaves.size() != HouseKitCrown.leaf_count(str(plan.get("leaf_kind", "")), leaf_piece, leaf_size.x):
-		return "the crown hangs %d leaves for %s" % [leaves.size(), plan.get("leaf_kind", "")]
+		pivots[leaf.position] = true
+	if leaf_key.is_empty() or pivots.size() != HouseKitCrown.leaf_count(str(plan.get("leaf_kind", "")), leaf_piece, leaf_size.x):
+		return "the crown hangs %d leaves for %s" % [pivots.size(), plan.get("leaf_kind", "")]
 	return ""
 
 func drawn_checks() -> void:
@@ -906,18 +936,17 @@ func drawn_checks() -> void:
 			var got: String = drawn_model(made, str(line[0]))
 			var by: String = str(line[1])
 			var want: String = str(line[0])
-			if by == "hand":
-				if got == want:
-					spaces_drawn["hand"] += 1
-				else:
-					space_wrong.append("%s (hand): drawn %s, its line %s" % [id, got if not got.is_empty() else "nothing", want.get_file()])
-			elif HouseKitCrown.has_space(id):
+			if by == "hand" and got == want:
+				spaces_drawn["hand"] += 1
+			elif HouseKitCrown.has_space(id) and (by != "hand" or got.is_empty()):
 				var crown_why: String = crown_problem(made, catalogue, id, want)
 				if crown_why.is_empty():
-					spaces_drawn["census"] += 1
+					spaces_drawn[by] += 1
 					crowns.append("%s: %s (crown %s)" % [id, want.get_file(), HouseKitCrown.portal_plan(id).get("key", "")])
 				else:
-					space_wrong.append("%s (census): drawn %s, its line %s: %s" % [id, got if not got.is_empty() else "nothing", want.get_file(), crown_why])
+					space_wrong.append("%s (%s): drawn %s, its line %s: %s" % [id, by, got if not got.is_empty() else "nothing", want.get_file(), crown_why])
+			elif by == "hand":
+				space_wrong.append("%s (hand): drawn %s, its line %s" % [id, got if not got.is_empty() else "nothing", want.get_file()])
 			elif got == want:
 				spaces_drawn["census"] += 1
 			else:

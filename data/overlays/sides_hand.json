@@ -109,6 +109,38 @@
    "evidence": "MAPEDIT.145 (the user, 2026-10-26, at 118729 Cairn on a High Peak: \"there i would also say west and east are available as exits\"): its closed west, east and north sides drawn as cliffs (were mountain and rock: unmarked rock slopes that read as ways); words: \"the only direction from here is down, whether by choice, or by a most untimely fall\". Undo: drop this line and run tools/side_kinds.py again Way `down`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "down"
   },
+  "mapedit1643-fornost-fighting-ground": {
+   "kind": "fence",
+   "sides": [
+    "3930 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. Fence the Cockfighting Grounds on the blind side beside the stable. Its ways run south and east. Undo: drop this line."
+  },
+  "mapedit1643-fornost-garden-north": {
+   "kind": "wall",
+   "sides": [
+    "119733 north"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. The concealed Tranquil Garden keeps the low wall against the pond, with no passage through it (MAPEDIT.911). Undo: drop this line."
+  },
+  "mapedit1643-fornost-garden-south": {
+   "kind": "wall",
+   "sides": [
+    "119733 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. Return the low wall to the cliff on the south of the Tranquil Garden, clear of its eastern door (MAPEDIT.911). Undo: drop this line."
+  },
+  "mapedit1643-fornost-park": {
+   "kind": "hedge",
+   "sides": [
+    "3851 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1643, the user, 2026-12-29, “Western wall”. End the Ruined Park in a hedge before the south wall. The park looks out onto that wall but has no southern exit. Undo: drop this line."
+  },
   "fix308-fornost-castle-hill-granite": {
    "kind": "rock_slope",
    "sides": [
@@ -773,13 +805,12 @@
    "kind": "wall",
    "sides": [
     "11506 north",
-    "11508 east",
     "11513 south",
     "11516 west"
    ],
    "origin": "hand",
    "held_by": "house",
-   "evidence": "Tharbad block B: each house is 16x16 m and fills its block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes."
+   "evidence": "Tharbad block B: each house is 16x16 m and fills its block, so the house closes the side and no low wall is laid (House kit's answer, board e8a5c0cb4b15, FIX.1632). The side stays closed as a drystone wall for the player and the checks; only the drawing goes. Dropped 11508 east: MAPEDIT.1635 (the user, 2026-12-29) Master Road now meets the South Gate instead. The new house continues the shuttered frontage south of 11513."
   },
   "tharbad-house-fills-block-c": {
    "kind": "wall",
@@ -923,6 +954,48 @@
    "origin": "hand",
    "evidence": "FEAT.660, Hidden Orkish Outpost 114113: thick sharp logs tied with vines form the southern palisade. Keep the latched wooden gate and stand the scorched logs beside it.",
    "model": "orc_palisade_run"
+},
+  "orc-camp-approach-wood": {
+   "kind": "growth",
+   "sides": [
+    "115248 east",
+    "115248 west",
+    "115250 south",
+    "115250 west",
+    "115252 east",
+    "115252 south"
+   ],
+   "origin": "hand",
+   "evidence": "115249: \"a dark road winding through the forest\"; 115250: \"Surrounded on the west and south by dense forest flatland\"; the way to the orc camp runs through the wood, no field wall and no bare hillside stands beside it. FEAT.753 (the user, 2026-12-24: \"Surrounding terrain must be forest etc\"). Undo: drop this line."
+  },
+  "orc-camp-cleared-strip": {
+   "kind": "thorns",
+   "sides": [
+    "115250 north",
+    "115251 east",
+    "115251 west",
+    "115252 north"
+   ],
+   "origin": "hand",
+   "evidence": "115515, the cleared land before the same stockade: \"There is some twisted and thorny undergrowth left, and the land here resembles more a barren field now than a forest\"; no field wall and no bare hillside stands beside the trail to the gate. FEAT.753 (the user, 2026-12-24: \"the orc camp may be built\"). Undo: drop this line."
+  },
+  "shrine-21915-closed-sides": {
+   "kind": "hedge",
+   "sides": [
+    "21902 north",
+    "21916 east",
+    "21920 south"
+   ],
+   "origin": "hand",
+   "evidence": "The elven homes review, house-kit lead, 2026-12-29: exits decide passage, so a side of the Woodland Shrine (21915) without an exit is closed by trees or hedge standing outside its marble ring, on the neighbour's side. Undo: drop this line."
+  },
+  "mapedit1598-tharbad-causeway": {
+   "kind": "wall",
+   "sides": [
+    "11603 west"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1598 (the user, 2026-12-29): \"nothing blocks west now\". Low dry stone along the ancient causeway above the quay, clear of the north gate and east road. Undo: drop this line."
   }
  }
 }

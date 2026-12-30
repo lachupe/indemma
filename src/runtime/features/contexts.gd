@@ -453,7 +453,10 @@ class Commands extends RefCounted:
 	var _press: Callable
 	var stop_reason: Callable
 	var _send_auto: Callable
+	var _send_dialog: Callable
 	var _run: Callable
+	var host_pick_name: Callable
+	var host_prompt_opener: Callable
 
 	func run_through(runner: Callable) -> void:
 		_run = runner
@@ -461,9 +464,20 @@ class Commands extends RefCounted:
 	func send_through(sender: Callable) -> void:
 		_send_to_mume = sender
 
+	func send_dialog_through(sender: Callable) -> void:
+		_send_dialog = sender
+
 	func run(command: String) -> void:
 		if _run.is_valid():
 			_run.call(command)
+
+	func pick_name(label: String, command: String, taker: Callable) -> void:
+		if host_pick_name.is_valid():
+			host_pick_name.call(label, command, taker)
+
+	func set_prompt_opener(template: String, opener: Callable) -> void:
+		if host_prompt_opener.is_valid():
+			host_prompt_opener.call(template, opener)
 
 	func press(action: StringName, target: Dictionary = {}) -> bool:
 		return not _press.is_valid() or bool(_press.call(action, target))
@@ -473,6 +487,19 @@ class Commands extends RefCounted:
 
 	func send_to_mume(text: String, echo: bool = true) -> bool:
 		return _send_to_mume.is_valid() and bool(_send_to_mume.call(text, echo))
+
+	func can_send_dialog() -> bool:
+		return _send_dialog.is_valid()
+
+	func send_dialog(text: String, echo: bool = true) -> bool:
+		return _send_dialog.is_valid() and bool(_send_dialog.call(text, echo))
+
+	func send_dialog_query(query: DialogQuery, echo: bool = true) -> bool:
+		if query == null:
+			return false
+		if sink != null and _send_dialog.is_valid():
+			return sink.send_dialog_query(query, echo)
+		return send_dialog(query.command, echo)
 
 	func send_auto(text: String, source: String, said: String = "", echo: bool = false) -> bool:
 		return _send_auto.is_valid() and bool(_send_auto.call(text, source, said, echo))

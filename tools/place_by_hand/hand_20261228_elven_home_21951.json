@@ -1,0 +1,21 @@
+{
+ "name": "hand-20261228-elven-home-21951",
+ "who": "decided by House kit from the reading, 2026-12-28",
+ "rooms": [
+  {
+   "room": "map:21951",
+   "frame": "",
+   "at": [420, -160, 1],
+   "size": [1, 1],
+   "evidence": "An open flet one storey above 21570, the foot of its ladder. 21951: 'The talan, polished smooth, is of medium size, enough to house a few elves and their possessions.' / 'The only entrance into this home is the rope ladder leading up the trunk of the great tree.' 21570 Golden Wood: 'Upon closer inspection, a thin rope ladder can be seen, its colours merging with the grey bark of the tree.' Undo: drop this line (spec hand-20261228-elven-home-21951)"
+  }
+ ],
+ "spaces": {
+  "space:an-elven-home": {
+   "state": "rejected",
+   "replace": true,
+   "evidence": "A talan is an open platform, not a room in a box of its own: 'The talan, polished smooth, is of medium size, enough to house a few elves and their possessions.' Its ladder stands at 21570: 'a thin rope ladder can be seen, its colours merging with the grey bark of the tree.' Undo: drop this entry (spec hand-20261228-elven-home-21951)"
+  }
+ },
+ "watch": [21951, 21570]
+}

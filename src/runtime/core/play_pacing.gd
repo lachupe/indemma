@@ -2,9 +2,8 @@ extends RefCounted
 
 const WALK_USEC: int = 8000
 const STILL_USEC: int = 15000
-const CATCH_UP_USEC: int = 20000
-const CATCH_UP_FRAME_USEC: int = 40000
-const CATCH_UP_QUEUE: int = 8
+const FILL_FRAME_USEC: int = 33333
+const LEAST_TURN_USEC: int = 2000
 const ENEMY_USEC: int = 1000
 const FIGHT_USEC: int = 2000
 const ACTIVE_USEC: int = 2000
@@ -12,6 +11,7 @@ const UNKNOWN_USEC: int = 4000
 const RECOVERY_USEC: int = 1500000
 const BUSY_USEC: int = 400000
 const MARGIN_USEC: int = 2000
+const FILL_USEC: int = FILL_FRAME_USEC - MARGIN_USEC
 const BURST: int = 8
 
 var online: bool = false
@@ -25,7 +25,7 @@ var _last: int = -1
 func blow(_event: Dictionary) -> void:
 	_fight_until = Time.get_ticks_usec() + RECOVERY_USEC
 
-func update(now: int, connected: bool, enemy: bool, fight: bool, known: bool, traffic: DelayMeter, maximum: int = CATCH_UP_USEC) -> void:
+func update(now: int, connected: bool, enemy: bool, fight: bool, known: bool, traffic: DelayMeter, maximum: int = FILL_USEC) -> void:
 	online = connected
 	if not online:
 		reason = "offline"
@@ -64,10 +64,19 @@ func update(now: int, connected: bool, enemy: bool, fight: bool, known: bool, tr
 	limit = mini(desired, ACTIVE_USEC if _last < 0 else limit + rise)
 	_last = now
 
-func allowance(target: int, base: int, still: bool, floor_usec: int, catch_up: bool) -> int:
+func quiet() -> bool:
+	return online and reason == "clear"
+
+func least_turn() -> int:
+	return mini(limit, LEAST_TURN_USEC) if quiet() else 0
+
+func frame_usec(period: int, base: int, filling: bool) -> int:
+	return maxi(period, FILL_FRAME_USEC) if filling or base >= period else period
+
+func allowance(target: int, base: int, still: bool, floor_usec: int, filling: bool) -> int:
 	var ceiling: int = WALK_USEC
 	if still:
-		ceiling = CATCH_UP_USEC if catch_up else STILL_USEC
+		ceiling = FILL_USEC if filling else STILL_USEC
 	var spare: int = target - base - MARGIN_USEC
 	return mini(mini(limit, ceiling), maxi(floor_usec, spare))
 

@@ -22,6 +22,10 @@
 // MAX_BODY; the record's limits count the picture too (one per request record, nothing else may carry one).
 
 export const KINDS = ["request", "update"];
+const INSTALL_LIMITS = {  // per install: [per hour, per day], each the variable and its default; counted per kind (FIX.2345)
+  request: [["MAX_REQUESTS_PER_HOUR", 200], ["MAX_REQUESTS_PER_DAY", 1000]],
+  update: [["MAX_PER_HOUR", 60], ["MAX_PER_DAY", 300]],
+};
 export const UPDATE_STORES = ["items", "exits", "mobs", "rooms"];  // FEAT.417, FEAT.867: the data files a play update may change
 export const MAX_KEY = 512;
 export const MAX_BODY = 256 * 1024;      // bytes per upload
@@ -189,11 +193,15 @@ async function upload(request, env) {
 
   const hour = new Date(Date.now() - 3600e3).toISOString();
   const day = new Date(Date.now() - 86400e3).toISOString();
-  const counted = await env.DB.prepare("SELECT SUM(received_at > ?) AS hour, COUNT(*) AS day FROM records " +
-    "WHERE install_id = ? AND received_at > ?").bind(hour, auth.installId, day).first();
+  const { results: counted } = await env.DB.prepare("SELECT kind, SUM(received_at > ?) AS hour, COUNT(*) AS day FROM records " +
+    "WHERE install_id = ? AND received_at > ? GROUP BY kind").bind(hour, auth.installId, day).all();
   const everyone = await env.DB.prepare("SELECT COUNT(*) AS count FROM records WHERE received_at > ?").bind(day).first();
-  let room = Math.min(limit(env, "MAX_PER_HOUR", 60) - (counted?.hour ?? 0), limit(env, "MAX_PER_DAY", 300) - (counted?.day ?? 0),
-    limit(env, "MAX_RECORDS_PER_DAY", 5000) - everyone.count);
+  const room = Object.fromEntries(KINDS.map((kind) => {
+    const used = counted.find((row) => row.kind === kind);
+    const [perHour, perDay] = INSTALL_LIMITS[kind];
+    return [kind, Math.min(limit(env, ...perHour) - (used?.hour ?? 0), limit(env, ...perDay) - (used?.day ?? 0))];
+  }));
+  let overall = limit(env, "MAX_RECORDS_PER_DAY", 5000) - everyone.count;
 
   const accepted = [], duplicate = [], rejected = [];
   // An update the project already took, from any install, is never stored again (FEAT.417: its id is its content's).
@@ -208,7 +216,7 @@ async function upload(request, env) {
   for (const record of records) {
     const reason = checkRecord(record);
     if (reason) { rejected.push({ id: String(record?.id ?? ""), reason }); continue; }
-    if (room <= 0) { rejected.push({ id: record.id, reason: "rate limit", retry: true }); continue; }
+    if (overall <= 0 || room[record.kind] <= 0) { rejected.push({ id: record.id, reason: "rate limit", retry: true }); continue; }
     if (record.kind === "update" && taken.has(record.id)) {
       duplicate.push(record.id);
       continue;
@@ -219,7 +227,7 @@ async function upload(request, env) {
       "received_at, character, client_version, map_sha256, world_key, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
       .bind(record.id, auth.installId, record.kind, hash, record.created_at, now(), record.character ?? "",
         record.client_version ?? "", record.map_sha256 ?? "", record.world_key ?? "", payload).run();
-    if (result.meta.changes) { accepted.push(record.id); room -= 1; } else duplicate.push(record.id);
+    if (result.meta.changes) { accepted.push(record.id); room[record.kind] -= 1; overall -= 1; } else duplicate.push(record.id);
   }
   return json({ accepted, duplicate, rejected }, rejected.some((r) => r.retry) ? 429 : 200);
 }

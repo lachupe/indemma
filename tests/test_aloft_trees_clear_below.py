@@ -75,7 +75,7 @@ class AloftTreesClearBelow(unittest.TestCase):
 
     def test_side_compose_does_not_keep_off_storey_aloft_rooms_on_land(self):
         import inspect
-        for fn in (sc.land_world, sc.extras, sc.main):
+        for fn in (sc.land_world, sc.planned, sc.write_plan, sc.main):
             src = inspect.getsource(fn)
             self.assertNotIn("cn.aloft_rooms()", src)
 

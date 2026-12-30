@@ -514,6 +514,8 @@ func candidate_and_filter_checks(engine: CommandEngine, prompt: PromptField) -> 
 		"candidates rank tells first, then everyone else by freshness alone, and exclude own name: %s" % [pool.ranked()])
 	check(PromptField.filter_candidates(PackedStringArray(["Ellara", "Kili", "Bofur", "Beli"]), "e") == PackedStringArray(["Ellara", "Beli"]),
 		"filter puts prefix matches before substring matches, preserving freshness order")
+	check(PromptField.filter_candidates(PackedStringArray(["Joanna", "Annie", "Ann"]), "ann") == PackedStringArray(["Ann", "Annie", "Joanna"]),
+		"the name typed in full comes first")
 	check(LastTeller.sent_tell_target("tell Ellara hello") == "Ellara"
 		and LastTeller.sent_tell_target("tell group hello") == "",
 		"sent_tell_target extracts private tell targets and ignores group tells")

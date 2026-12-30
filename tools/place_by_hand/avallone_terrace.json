@@ -1,0 +1,32 @@
+{
+	"name": "hand-20261228-avallone-terrace",
+	"who": "the user, 2026-12-28",
+	"rooms": [
+		{
+			"room": "map:1807",
+			"frame": "space:the-coastal-path",
+			"at": [28, -86, 2],
+			"fields": {
+				"elevation": 2.4
+			},
+			"evidence": "FIX.2227 (the user, 2026-12-28, of a room hanging over the one below: \"it might be better to place up and down rooms next to each other and connect by a proper stair\"): \"Steps from the court below lead up to this terrace\" (1807), so the terrace stands beside the court, 2.4 m up, north of it, keeping the move north of the ship (FIX.596). The side and the height are our choice"
+		},
+		{
+			"room": "map:1806",
+			"frame": "space:the-coastal-path",
+			"at": [28, -87, 2],
+			"fields": {
+				"elevation": 0.0,
+				"climb": {
+					"rise": 2.4,
+					"kind": "stairs",
+					"origin": "hand",
+					"evidence": "FIX.2227: \"Steps from the court below lead up to this terrace\" (1807). Undo: drop this line (spec hand-20261228-avallone-terrace)"
+				}
+			},
+			"evidence": "FIX.2227: the Court of Chimes keeps its place, at the foot of the steps to the terrace"
+		}
+	],
+	"spaces": {},
+	"watch": [1805, 1808]
+}

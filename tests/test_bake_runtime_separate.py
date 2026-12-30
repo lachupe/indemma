@@ -56,6 +56,7 @@ DECIDING_LEFT = {
     "edges.baked_in_use": "BakedEdges: the edge files' reader, read by the placement's side facts in the bake and the game",
     "room.transform": "RectIndex.room_transform: where a room is drawn in the frame shown, read by the layout in the bake and the game",
     "space.display": "SpaceSchema.said_display: a space's display from the hand's words, said by the layout in the bake and the game",
+    "floor.open_over_water": "RoomFloor.water_cut: to become a baked room field (the user allowed it here, 2026-12-29: Tharbad's river stays free, only bridges)",
 }
 
 

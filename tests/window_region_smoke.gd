@@ -128,7 +128,7 @@ func run() -> void:
 			asking.queue_free()
 		var program := DataProgramDialog.new()
 		hud.add_child(program)
-		program.open(false)
+		program.open(DataProgramDialog.all_of(false))
 		await settle(2)
 		var program_rect := Rect2(Vector2(program.position), Vector2(program.size))
 		check(program.visible and not program_rect.intersects(hp), "the data program's question at %s stands clear of the player's frame: %s and %s"

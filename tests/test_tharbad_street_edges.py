@@ -25,6 +25,7 @@ class TharbadStreetEdgesAsBaked(unittest.TestCase):
         by_hand = {room for room in world.catalogue.rooms if look.hand_kit(rows.get(room))}
         by_hand |= {other for room in by_hand for other in world.layout.house(room) or ()}
         inside = {room for room in world.catalogue.rooms if world.layout.frame_of(room) != FRAME and FRAME in world.layout.spaces_round(room)}
+        cls.sides = {room: rows.get(room, {}).get("wall_kits_by_side", {}) for room in inside}
         cls.nested = [held.emitted(made) for made in held.paired()
                       if {made["a"], made["b"]} & inside and not ({made["a"], made["b"]} - {""}) & (cls.town | by_hand)]
 
@@ -55,11 +56,18 @@ class TharbadStreetEdgesAsBaked(unittest.TestCase):
         for edge in kept:
             self.assertNotIn(edge["side_kit"], towns, edge["key"])
 
-    def test_no_wall_wholly_in_a_space_inside_the_town_wears_the_towns_kits(self):
+    def test_a_nested_wall_can_wear_the_towns_kit_only_by_hand(self):
         towns = {kit for kits in self.row["kits"].values() for kit in kits.values()}
         self.assertTrue(self.nested)
         for edge in self.nested:
-            self.assertNotIn(edge.get("side_kit"), towns, edge["key"])
+            owner = (edge.get("owned_by") or {}).get("room")
+            face = "a" if owner == edge["a"] else "b"
+            stated = self.sides.get(owner, {}).get(edge.get("dir_" + face))
+            if stated in towns:
+                self.assertEqual(edge.get("side_kit"), stated, edge["key"])
+                self.assertEqual(edge["kit_" + face]["cause"], "building", edge["key"])
+            else:
+                self.assertNotIn(edge.get("side_kit"), towns, edge["key"])
 
 
 if __name__ == "__main__":

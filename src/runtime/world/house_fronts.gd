@@ -19,14 +19,16 @@ static func doors_of(catalogue: MapCatalogue, room: String) -> PackedStringArray
 		var row := TypedRead.dict(WayRecords.sides(catalogue), key)
 		var faces := TypedRead.dict(row, "faces")
 		var inner := faces.size() > 1 and faces.values().all(func(end: Dictionary) -> bool: return homes.has(room) and homes.get(TypedRead.text(end, "room")) == homes[room])
-		if Grid.SIDES.has(TypedRead.text(TypedRead.dict(faces, face), "dir")) and not inner and WayObject.seats(WayObject.placed(catalogue, row)).has(face):
+		var here := WayObject.placed(catalogue, row)
+		if Grid.SIDES.has(TypedRead.text(TypedRead.dict(faces, face), "dir")) and not inner and (WayObject.seats(here).has(face) or WaySeat.waits(here, face)):
 			ways.append(key + " " + face)
 	return ways
 
 static func open_ways(catalogue: MapCatalogue, ways: PackedStringArray) -> PackedStringArray:
 	var open := PackedStringArray()
 	for way: String in ways:
-		if not catalogue.side_concealed(TypedRead.dict(WayRecords.sides(catalogue), way.get_slice(" ", 0))):
+		var row := TypedRead.dict(WayRecords.sides(catalogue), way.get_slice(" ", 0))
+		if not HouseDoor.kept_from_beyond(catalogue, row, TypedRead.text(TypedRead.dict(TypedRead.dict(row, "faces"), way.get_slice(" ", 1)), "room")):
 			open.append(way)
 	return open
 

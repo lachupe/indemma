@@ -34,6 +34,23 @@ class NorthInTwoParts extends SidePieces:
 	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
 		return WAY if id == "home" and side == 1 else ""
 
+class SplitSide extends SidePieces:
+	var side: int
+	var keys: PackedStringArray
+
+	func _init(of_side: int, split: float) -> void:
+		side = of_side
+		keys = ["hall:%s|near:%s" % [Grid.SIDES[side], Grid.SIDES[(side + 2) % 4]], "rest:%s/hall#0" % Grid.SIDES[side]]
+		loaded = true
+		edges = keys
+		edge_index = {keys[0]: 0, keys[1]: 1}
+		closed = PackedByteArray([1, 1])
+		rests = {keys[0]: [4.0, split], keys[1]: [split, 6.0]}
+		_walls = PackedInt32Array([-1, -1])
+
+	func key_of(_ways: BakedEdges, id: String, of_side: int) -> String:
+		return keys[0] if id == "hall" and of_side == side else ""
+
 class PostedSides extends RoomBuild:
 	const RUN: Array = [{"kind": "wall", "from": -8.0, "to": 8.0}]
 
@@ -123,6 +140,7 @@ func run() -> void:
 	foundation_rule()
 	ground_frame_rule()
 	ring_side_one_inner_face()
+	paving_under_stone_only()
 	house_row_rule()
 	lent_corner_rule()
 	known_corner_rule()
@@ -131,6 +149,7 @@ func run() -> void:
 	border_corner_rule()
 	planned_face_rule()
 	glazed_bays()
+	window_over_split_side()
 	sentry_box()
 	house_skirt_rule()
 	causeway_rule()
@@ -197,7 +216,8 @@ func door_rule() -> void:
 	var lift := Door.of(grille)
 	var shut := lift.transform_at(0.0) * grille.get_aabb()
 	var raised := lift.transform_at(lift.open_angle) * grille.get_aabb()
-	check(shut.has_point(Vector3.UP) and raised.position.y > 2.6 and is_equal_approx(raised.get_center().x, shut.get_center().x), "Gate rises clear of the sill without swinging")
+	var plane := Vector3.BACK * TypedRead.num(TypedRead.dict(inner["leaf"], "model"), "at")
+	check(plane.z > 0.0 and shut.has_point(Vector3.UP + plane) and raised.position.y > 2.6 and is_equal_approx(raised.get_center().x, shut.get_center().x), "Gate rises clear of the sill without swinging")
 	holder.free()
 	var box := AABB(Vector3(-3.0, 0.0, -2.0), Vector3(6.0, 5.0, 4.0))
 	var door := Vector3(box.get_center().x, box.position.y, box.position.z)
@@ -329,6 +349,7 @@ func glazed_bays() -> void:
 	check_eq(TypedRead.arr(BuildingIndex.ground_windows(wide, [0,0]), side).size(), 1, "A larger plan keeps the window on its own wall")
 	check(BuildingIndex.ground_windows(wide.merged({"size":[1,1]}, true), [0,0]).is_empty(), "The plan's size says where its walls stand")
 	rooms_of_two_sizes(item)
+	window_over_two_edges()
 	var spans := [{"kind":"wall","from":-8.0,"to":8.0}]
 	var gate := [{"kind":"wall","from":-8.0,"to":-0.8}, {"kind":"gate","from":-0.8,"to":8.0}]
 	var floor_y := 2.3
@@ -360,6 +381,72 @@ func glazed_bays() -> void:
 		check(glazed and channels.has(Vector2(-1,0)) and channels.has(Vector2.ZERO), "Glass, timber and lining share one mesh")
 	check_eq(panes.size(), 6, "All six panes survive across a panel joint")
 	check_eq(count, 2, "Both halves of a window straddling a panel joint are drawn")
+
+func window_over_two_edges() -> void:
+	var near := [{"kind":"wall","from":-8.0,"to":8.0}]
+	var far := [{"kind":"wall","from":-2.0,"to":2.0}]
+	var reach := near + SideKitDraw.shifted_spans(far, 10.0)
+	var windows := [Rect2(7.2, 1.17, 1.56, 1.86)]
+	var seats: Array[Vector3] = [Vector3(2.3, 4.6, Grid.SIDES.find("south"))]
+	var bases: Array[AABB] = []
+	var halves := 0
+	for spans: Array in [near, SideKitDraw.shifted_spans(far, 10.0)]:
+		for pose: Transform3D in SideKitDraw.panel_runs(spans, seats, Vector3.ZERO, 2.3, bases, false):
+			check(not SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, spans).has_area(), "One edge alone does not carry a window across the join")
+			if SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, reach).has_area():
+				halves += 1
+	check_eq(halves, 2, "Two joined edges carry the window between them, each its own part")
+	var apart := near + SideKitDraw.shifted_spans(far, 10.5)
+	for pose: Transform3D in SideKitDraw.panel_runs(near, seats, Vector3.ZERO, 2.3, bases, false):
+		check(not SideKitDraw.bay_glass(pose, Vector3.ZERO, windows, apart).has_area(), "A gap between two edges carries no window")
+
+func window_over_split_side() -> void:
+	var split := 4.75
+	for side: int in Grid.SIDES.size():
+		var pieces := SplitSide.new(side, split)
+		var town := MapCatalogue.new()
+		for id: String in ["hall", "near"]:
+			town.index_room({"room_id": id, "server_id": "", "name": id, "attributes": {}, "map_position_enu": [5 if id == "hall" else 0, 5, 0],
+				"fields": {"terrain": ["INDOORS" if id == "hall" else "CITY"]}, "exits": {}})
+		BakedFixture.room_rows(town, {"hall": {"sky": BakedRooms.ROOFED}, "near": {"sky": BakedRooms.OPEN}})
+		town.layout.take_grounds({"hall": {"f": 0.0}, "near": {"f": 0.0}})
+		town.layout.rects.sizes["hall"] = Vector2(2.0, 2.0)
+		town.layout.rects.centres["hall"] = Vector2(5.0, 5.0)
+		var ways := BakedEdges.new()
+		ways.bake_pieces = pieces
+		town.set_meta(BakedEdges.HELD, ways)
+		town.set_meta(&"way_records", WayRecords.new())
+		var rect := town.layout.rect_of("hall")
+		var span := RectIndex.side_span(rect, side)
+		var join := RectIndex.stretch_middle(rect, side, Vector2(split, split))
+		var offset := (join - RectIndex.stretch_middle(rect, side, span)).dot(Vector3.UP.cross(RectIndex.side_normal(side)))
+		var windows := {side: [Rect2(offset - 0.78, 1.17, 1.56, 1.86)]}
+		var courses := {}
+		var groups := {}
+		for key: String in pieces.keys:
+			var stretch := pieces.stretch_of(town.layout, key, "hall")
+			var half := (stretch.y - stretch.x) * Grid.SIZE * 0.5
+			courses[key] = {"spans": [{"kind": "wall", "from": -half, "to": half}], "way": {}}
+			groups[key] = {}
+		town.derived_set(BuildingIndex.PLANS, &"current", {"owners": {"hall": "hall"}, "sockets": {"hall": Vector2(0.0, 4.15)},
+			"finishes": {"hall": {"material": "plaster", "lining": "plaster", "colour": "4e8a4e", "offset": [0.0, 0.0], "windows": windows}}, "courses": courses})
+		var tile := Node3D.new()
+		SideKitDraw.new().build(pieces, tile, {"groups": groups, "lines": {}, "locals": {}, "tile": Vector4i(0, 0, 1, 1)}, town)
+		check_eq(tile.get_child_count(), 2, "Both parts of the %s side have their wall" % Grid.SIDES[side])
+		for holder: Node in tile.get_children():
+			check_eq(glazed_panels(holder), 1, "The %s side's window across the join is drawn on %s" % [Grid.SIDES[side], holder.name])
+		tile.free()
+
+func glazed_panels(holder: Node) -> int:
+	var glazed := 0
+	for layer: Node in holder.get_children():
+		if not layer is MultiMeshInstance3D or not layer.has_meta("house_panels"):
+			continue
+		var multi := (layer as MultiMeshInstance3D).multimesh
+		var channels: PackedVector2Array = GpuReadback.arrays(multi.mesh, 0)[Mesh.ARRAY_TEX_UV2]
+		if Array(channels).any(func(channel: Vector2) -> bool: return channel.x < -1.5):
+			glazed += multi.instance_count
+	return glazed
 
 func rooms_of_two_sizes(glass: Dictionary) -> void:
 	var plan := {"rooms": ["nook", "den", "hall"], "size": [0.5, 0.5], "offsets": [[0, 0], [0, -1], [1, -0.5]], "spans": [[1, 1], [1, 1], [1, 2]],
@@ -516,6 +603,20 @@ func ring_side_one_inner_face() -> void:
 	check_eq(faces.size(), 2, "A ring side of city-wall-a and city-wall-b has its inner face in one set of two layers, not one set for each wall")
 	check_eq(laid, roundi(Grid.SIZE / SideKitDraw.FACE_LONG), "Its inner face is laid once along the room, %d stones" % roundi(Grid.SIZE / SideKitDraw.FACE_LONG))
 	tile.free()
+
+func paving_under_stone_only() -> void:
+	var town := hillside_town()
+	var pieces := RingSide.new()
+	var normal := RectIndex.side_normal(1)
+	var centre := RectIndex.room_transform(town.layout, "lane", town.layout.frame_of("lane")).origin
+	var size := normal.abs() * 0.8 + Vector3.UP.cross(normal).abs() * 16.0 + Vector3.UP * 5.0
+	var run := AABB(centre + normal * (Grid.SIZE * 0.5 + 2.2) + Vector3.UP * 1.5 - size * 0.5, size)
+	var holder := Node3D.new()
+	for kind: String in ["", "stone", "palisade", "fence", "low_wall"]:
+		pieces.set(&"ring_rows", {} if kind.is_empty() else {RingSide.EDGE: [kind, "", false, true, "", ""]})
+		var apron := SideKitDraw.new().pave_wall(town, RingSide.EDGE, Vector4i(1, 0, 0, 0), run, holder, "", [], pieces)
+		check_eq(apron.has_volume(), kind in ["", "stone"], "Only masonry standing out of a room is paved up to, not a ring side of kind '%s'" % kind)
+	holder.free()
 
 func board_rule() -> void:
 	var tool := SurfaceTool.new()
@@ -793,6 +894,17 @@ func planned_face_rule() -> void:
 			var middle := slim.get_center().dot(normal)
 			var half := slim.size.dot(normal.abs()) * 0.5
 			check(absf(middle + half - field) < 0.0001 and absf(middle - half + SideKitDraw.FIELD * 0.5) < 0.0001, "The doorway's fill lies in the plaster's planes, " + Grid.SIDES[side])
+			var held := SideKitDraw.behind_frame(header, Vector3.ZERO, normal)
+			var along := Vector3.UP.cross(normal).abs()
+			var from := held.position.dot(along)
+			var to := held.end.dot(along)
+			var lap := HouseKitCrown.LAP_STEP
+			if absf(from + to) < 0.001:
+				check(absf(held.position.y - (3.4 + lap)) < 0.0001, "The fill over a planned door stands one lap over the lintel's underside, " + Grid.SIDES[side])
+			else:
+				check(absf(minf(absf(from), absf(to)) - (1.25 + lap)) < 0.0001, "The fill beside a planned door stands one lap behind the jamb's cheek, " + Grid.SIDES[side])
+				check(absf(maxf(absf(from), absf(to)) - 2.0) < 0.0001, "The fill still meets the wall beside it, " + Grid.SIDES[side])
+				check(absf(held.end.y - (3.4 + lap)) < 0.0001, "The fill beside a planned door still meets the fill over it, " + Grid.SIDES[side])
 
 func timbers_stand_proud(wall: Node3D) -> void:
 	var frame := wall.get_node("GroundFrame") as MeshInstance3D
@@ -1356,6 +1468,16 @@ func check_plates() -> void:
 	check(not StreetDressing.is_plated(Vector4(0.0, 12.0, 0.0, 1.0), 1.0), "A road that fills its room leaves none")
 	check(not StreetDressing.is_plated(Vector4(0.0, 4.11, 0.0, 1.0), 0.5), "A room trimmed to its lane leaves none")
 	check(StreetDressing.keeps_width(bare, lane, 2, north, 1.0) and StreetDressing.keeps_width(bare, lane, 2, south, 1.0), "Both flanks without a house keep the ordinary strip")
+	var shoulders := Vector4(0.0, 1.0, 0.0, 1.0)
+	var surface: Dictionary[String, Variant] = {}
+	RoomAttach.street_surface(surface, bare, lane, straight, shoulders)
+	check(not surface.has("street_widths"), "Two kept strips leave an ordinary paved road untouched")
+	var worn := bare.merged({"worn_lane": true})
+	RoomAttach.street_surface(surface, worn, lane, straight, shoulders)
+	var widths: Vector4 = surface["street_widths"]
+	var strips: Vector4 = surface["kept_sides"]
+	check(widths == lane and strips == shoulders and TypedRead.flag(surface, "worn_lane"), "A worn road keeps its profile between two ordinary strips")
+	check(is_equal_approx(StreetDressing.flank_edge(worn, lane, straight, north_side, 0.0, Vector2.ONE), ordinary), "The narrow track leaves its kerb in place")
 	var housed := {"axis": "ew", "centre": 5.5, "fronts": {"north": "house"}}
 	check(not StreetDressing.keeps_width(housed, lane, 2, north, 1.0) and StreetDressing.keeps_width(housed, lane, 2, south, 1.0), "A flank with a house at the lane follows the lane, the other keeps the strip")
 	check(is_equal_approx(StreetDressing.flank_edge(bare, lane, straight, north_side, 0.0, Vector2.ONE), ordinary), "The kept kerb stands where the ordinary one does, mid room")
@@ -1373,6 +1495,8 @@ func check_plates() -> void:
 	var followed := StreetDressing.shape(Vector2.ONE, lane, straight, housed, false, at, inward, true, flat)
 	check(is_equal_approx(absf(kept[5].z), ordinary) and is_equal_approx(absf(kept[2].z), ordinary + StreetDressing.CURB_WIDTH), "A kept strip is the ordinary 1.65 m wide and 0.14 m kerb deep")
 	check(absf(followed[5].z) < 4.0, "A strip beside a housed lane runs to the lane's kerb")
+	var mitred := StreetDressing.shape(Vector2.ONE, lane, straight, housed, false, at, inward + Vector3.RIGHT, true, flat)
+	check(is_equal_approx(absf(mitred[5].z), StreetDressing.flank_edge(housed, lane, straight, north_side, mitred[5].x, Vector2.ONE)), "A mitred kerb stands on the lane's edge where it lies")
 	check(kept[0].y == 0.0 and is_equal_approx(kept[1].y, StreetDressing.SIDEWALK_HEIGHT) and is_equal_approx(kept[2].y, StreetDressing.SIDEWALK_HEIGHT), "A kept strip lies flat on level ground")
 	var lamp := StreetDressing.lamp_edge(bare, lane, straight, north_side, 0.0, 0.3 / 16.0, Vector2.ONE)
 	check(is_equal_approx(lamp, ordinary), "A lamp beside a kept strip stands by the ordinary kerb")

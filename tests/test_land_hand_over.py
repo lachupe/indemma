@@ -16,6 +16,7 @@ from bake.rooms import room_floors  # noqa: E402
 from bake.shared import land_surface_pieces, world_io  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
+from bake.side_pieces import side_land  # noqa: E402
 from bake.surface import constraint_pieces  # noqa: E402
 
 MAP = "/nowhere/map.xml"
@@ -63,7 +64,7 @@ class HandOver(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out, dump, path = os.path.join(tmp, "out"), os.path.join(tmp, "inputs.pkl"), os.path.join(tmp, "pieces.sqlite")
             os.makedirs(out)
-            for name in set(recipe.LAND_FILES) | set(land_surface_pieces.LAND_FILES) | {"world.json", "world.var", "edges.json.gz", "sides.json", "corridors.bin"}:
+            for name in set(recipe.LAND_FILES) | set(land_surface_pieces.LAND_FILES) | {"world.json", "world.var", "edges.json.gz", "corridors.bin"}:
                 with open(os.path.join(out, name), "wb") as handle:
                     handle.write(name.encode())
             with open(os.path.join(out, room_floors.FILE), "w", encoding="utf-8") as handle:
@@ -75,9 +76,11 @@ class HandOver(unittest.TestCase):
             ctx.side_ground = side_ground.ground_of({"1": 2.0, "2": 3.0}, {"1": "crown"}, {"2"}, set(), {"2": {"terrain": "FIELD", "ground": "land"}})
             edges = {"edges": [{"key": "1|2", "kind": "closed", "coarse": "wood"}, {"key": "2|3", "kind": "open"}]}
             with mock.patch.dict(os.environ, {STORE_ENV: path}), mock.patch.object(world_bake, "write_twins"), mock.patch.object(world_bake, "log"), \
-                    mock.patch.object(world_io, "edge_table", return_value=edges):
+                    mock.patch.object(world_io, "edge_table", return_value=edges), mock.patch.object(world_bake.subprocess, "run") as run:
+                world_bake.ask_land_sides(ctx)
                 self.assertEqual(world_bake.hand_over(ctx), 0)
-            self.assertEqual(set(os.listdir(out)) & {"world.json", "world.var", "edges.json.gz", "sides.json", "corridors.bin"}, set())
+            self.assertEqual(set(os.listdir(out)) & {"world.json", "world.var", "edges.json.gz", "corridors.bin"}, set())
+            self.assertEqual(run.call_args.args[0][-3:], ["bake.side_pieces.land_sides", os.path.join(out, side_land.TAKEN), MAP])
             self.assertLessEqual(set(recipe.LAND_FILES), set(os.listdir(out)))
             store = Store(path)
             self.addCleanup(store.close)

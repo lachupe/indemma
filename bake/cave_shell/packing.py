@@ -13,6 +13,7 @@ SCALE_STEPS = 128.0
 LAYER_BYTES = 4 + len(tone.OVERLAYS)
 FLOOR_BATCHES = (0, 5)
 BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "hill": 3, "dark": 4, "lid": 4, "bed": 5, "end": 6, "end_high": 7}
+UNDRAWN = ("sky",)
 MATERIALS = ["cave|floor", "cave|walls", "cave|top", "cave|high", "cave|dark", "cave|bed", "cave|end", "cave|end_high"]
 LINING_PARTS = {"down": "walls", "up": "walls_high"}
 INSIDE_ONLY = (3, 4, 7)
@@ -22,7 +23,7 @@ def tiles_of(parts):
     """{(tx, tz): {batch: (points, normals, triangles)}}: each triangle goes whole to the tile of its middle."""
     found = {}
     for name, (v, n, tri) in parts.items():
-        if not len(tri):
+        if not len(tri) or name in UNDRAWN:
             continue
         tri = np.asarray(tri).reshape(-1, 3)
         middle = v[tri].mean(axis=1)
@@ -47,7 +48,7 @@ def one_block(parts):
     """{batch: (points, normals, triangles)} of `parts`, whole: for a piece that is not cut into tiles."""
     rows = {}
     for name, (v, n, tri) in parts.items():
-        if len(tri):
+        if len(tri) and name not in UNDRAWN:
             rows.setdefault(BATCHES[name], []).append((v, n, np.asarray(tri).reshape(-1, 3)))
     out = {}
     for batch, row in rows.items():

@@ -332,7 +332,7 @@ def opened(path):
         text += b" " * (-len(text) % 4)
         data = data[:12] + struct.pack("<I", len(text)) + data[16:20] + text + data[20 + length:]
     model = plant_levels.Model(data)
-    model.pictures.update({at: pathlib.Path(path).with_name(name).read_bytes() for at, name in enumerate(named)})
+    model.pictures.update({at: (pathlib.Path(path).parent / name).read_bytes() for at, name in enumerate(named)})
     return model, set(named)
 
 

@@ -5899,7 +5899,7 @@
 "town": false,
 "status": "in place",
 "why": "the layout draws its room 110488 on the land (a miniature the rules made): as an instance it would leave the land's solve and move the floors round it",
-"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
+"model": "res://data/house_kit/plain/shed-plank-old-0.0.airy.front_open.json"
 },
 {
 "rooms": [
@@ -7951,23 +7951,6 @@
 "town": true,
 "status": "refused",
 "why": "an exception (house_exceptions.json): a legend home on a town's street: stays as it is"
-},
-{
-"rooms": [
-"119764"
-],
-"name": "The Chamber of Secrets",
-"kind": "other",
-"where": "whole cell",
-"wave": 1,
-"culture": "elven",
-"state": "intact",
-"pad_move": null,
-"drawn": "kit walls",
-"town": true,
-"status": "in place",
-"why": "it stands by a town: its place in the town's layout stays",
-"model": "res://assets/props/meshy-houses/Elven_House.glb"
 },
 {
 "rooms": [

@@ -106,7 +106,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		WaterArch.stand(holder, row, quay_base)
 	if halves.size() == 2:
 		GemLeaves.hang_pair(view, holder, gate["direction"], halves)
-	var ring: Node3D = PalisadeRing.of_row(row)     # its enclosure, as the bake decided it (gates on its ways in)
+	var ring: Node3D = PalisadeRing.of_row(row, catalogue)
 	if ring != null:
 		holder.add_child(ring)
 	view.add_child(holder)
@@ -133,6 +133,31 @@ static func floor_spot(row: Dictionary) -> Transform3D:
 	var scale: float = float(row.get("scale", 1.0))
 	var place := Vector3(float(at[0]), -float(row.get("sink", 0.0)) * scale, -float(at[1]))
 	return Transform3D(Basis(Vector3.UP, FRONT_YAW + deg_to_rad(float(row.get("turn", 0.0)))).scaled(Vector3.ONE * scale), place)
+
+static func mark_models(view: MapRoomView, layout: MapLayout, id: String) -> void:
+	if layout.ground == null or layout.ground.land.surface == null:
+		return
+	var rows: Array = layout.ground.land.surface.floor_solids_of(id)
+	if rows.is_empty():
+		return
+	var frame: StringName = layout.frame_of(id)
+	var into: Transform3D = RectIndex.room_transform(layout, id, frame).affine_inverse()
+	var parts: Array[AABB] = []
+	for row: Dictionary in rows:
+		var owner: String = str((row["rooms"] as Dictionary).keys()[0])
+		if layout.frame_of(owner) != frame:
+			continue
+		var middle := Transform3D(Basis.IDENTITY, RectIndex.room_transform(layout, owner, frame).origin - RectIndex.size_offset(layout, owner))
+		var stands: Transform3D = into * middle * floor_spot(row)
+		for part: Array in footprint(row):
+			parts.append(stands * AABB(Vector3(part[0], 0.0, part[1]), Vector3(float(part[2]) - float(part[0]), 1.0, float(part[3]) - float(part[1]))))
+	view.set_meta(StandClear.MODELS, parts)
+
+static func footprint(row: Dictionary) -> Array:
+	var size: Array = row.get("size", [0.0, 0.0])
+	var half := Vector2(float(size[0]), float(size[1])) * 0.5
+	var gem: Dictionary = NatureKit.entry_of(str(row.get("piece", ""))).get("gem", {})
+	return gem.get("solid", [[-half.x, -half.y, half.x, half.y]])
 
 ## A failed gem's old drawing (FEAT.287: the place as before the gem, its bed not laid, its room's own props, sides and icon): its model
 ## alone, as the room's hand line stood it before (the Crown of Weathertop's whole model), its floor at the room's floor; no parts, no
@@ -165,7 +190,8 @@ static func old_spot(row: Dictionary, cell: Vector3i, id: String) -> Transform3D
 ## room `view` and whose game exit has a door (PalisadeRing.gate_doors()): the ring gate's own leaf (GemRingGate.hang(): the leaf a
 ## palisade ring's gate hangs in a miniature, RoomDoors.GATE_HALF wide, which the ring's gate model is built to take), in the room's view so
 ## it turns with the room's door: hung shut, opened by the exit's state (DoorState), always outward (the user, 2026-11-19: Door.fixed); a
-## hidden door is a gate anyone sees (DoorLook.SEEN_FAMILIES, FIX.512), shut until found and opened. An exit with no door hangs none: the
+## hidden door is a gate anyone sees (DoorLook.SEEN_FAMILIES, FIX.512), shut until found and opened, but one whose face covers it
+## (PalisadeRing.hidden_gate()) is not shown until found. An exit with no door hangs none: the
 ## gate stands open. Returns how many leaves it hung.
 static func hang_gates(view: MapRoomView, catalogue: MapCatalogue, row: Dictionary) -> int:
 	var layout: MapLayout = catalogue.layout
@@ -176,6 +202,8 @@ static func hang_gates(view: MapRoomView, catalogue: MapCatalogue, row: Dictiona
 		holder.transform = spot_in(row, layout, view.id) * (gate["frame"] as Transform3D)   # the gem's frame as its carrier's holder stands it
 		view.add_child(holder)
 		GemRingGate.hang(view, holder, Transform3D.IDENTITY)
+		if PalisadeRing.hidden_gate(catalogue, view.id, str(gate["direction"])):
+			PalisadeRing.UnfoundGate.follow(holder, catalogue, [[view.id, str(gate["direction"])]])
 		for leaf: Node in holder.get_children():
 			if Door.of(leaf) != null:
 				Door.of(leaf).fixed = true

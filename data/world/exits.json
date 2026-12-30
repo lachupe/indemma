@@ -37,6 +37,13 @@
     "with": "look west"
    }
   },
+  "mume:10701253": {
+   "south": {
+    "at": "2026-12-26",
+    "description": "To the south lies the throne room of the king.",
+    "with": "look south"
+   }
+  },
   "mume:10751405": {
    "east": {
     "at": "2026-10-10",
@@ -49,6 +56,37 @@
     "description": "",
     "nothing": true,
     "with": "look south"
+   }
+  },
+  "mume:10998261": {
+   "west": {
+    "at": "2026-12-27",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:11104673": {
+   "north": {
+    "at": "2026-12-26",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   }
+  },
+  "mume:11341479": {
+   "west": {
+    "at": "2026-12-27",
+    "description": "A short passage leads to the eastern side of Gabil Felak.",
+    "with": "look west"
+   }
+  },
+  "mume:12080617": {
+   "west": {
+    "at": "2026-12-28",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
    }
   },
   "mume:13013326": {
@@ -95,6 +133,14 @@
     "with": "look east"
    }
   },
+  "mume:13869470": {
+   "west": {
+    "at": "2026-12-26",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
   "mume:13885543": {
    "east": {
     "at": "2026-10-10",
@@ -121,12 +167,27 @@
     "with": "look west"
    }
   },
+  "mume:14880722": {
+   "east": {
+    "at": "2026-12-27",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   }
+  },
   "mume:15795058": {
    "west": {
     "at": "2026-10-10",
     "description": "",
     "nothing": true,
     "with": "look west"
+   }
+  },
+  "mume:15923562": {
+   "north": {
+    "at": "2026-12-26",
+    "description": "To the north is the massive temple hall of Aulë.",
+    "with": "look north"
    }
   },
   "mume:15985784": {
@@ -157,6 +218,22 @@
     "with": "look north"
    }
   },
+  "mume:1621419": {
+   "west": {
+    "at": "2026-12-08",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:1736322": {
+   "west": {
+    "at": "2026-12-26",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
   "mume:192452": {
    "north": {
     "at": "2026-10-10",
@@ -168,6 +245,14 @@
     "at": "2026-10-10",
     "description": "The light of your lantern is becoming faint...",
     "with": "look south"
+   }
+  },
+  "mume:2108682": {
+   "west": {
+    "at": "2026-12-04",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
    }
   },
   "mume:2205711": {
@@ -182,6 +267,36 @@
     "description": "The portcullis is open.",
     "door": "portcullis",
     "with": "look south"
+   }
+  },
+  "mume:2889573": {
+   "west": {
+    "at": "2026-12-27",
+    "description": "The cavern extends to the west as far as your eyes can see.",
+    "with": "look west"
+   }
+  },
+  "mume:3335888": {
+   "south": {
+    "at": "2026-12-26",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
+   }
+  },
+  "mume:3424429": {
+   "north": {
+    "at": "2026-12-26",
+    "description": "It seems to be a shop. There is a sign hung above its door.",
+    "door": "door",
+    "with": "look north"
+   }
+  },
+  "mume:3549726": {
+   "west": {
+    "at": "2026-12-28",
+    "description": "The cavern continues to the west as far as your eyes can see.",
+    "with": "look west"
    }
   },
   "mume:3725510": {
@@ -204,12 +319,84 @@
     "with": "look west"
    }
   },
+  "mume:4207078": {
+   "south": {
+    "at": "2026-12-21",
+    "description": "To the south lie the barracks wherein stand the city watch. Their lot it is to\nlook out for the safety of this fair city.",
+    "with": "look south"
+   },
+   "north": {
+    "at": "2026-12-27",
+    "description": "To the north lie the barracks wherein stand the city watch. Their lot it is to\nlook out for the safety of this fair city.",
+    "with": "look north"
+   }
+  },
+  "mume:4261432": {
+   "east": {
+    "at": "2026-12-27",
+    "description": "",
+    "nothing": true,
+    "with": "look east"
+   }
+  },
+  "mume:4543235": {
+   "north": {
+    "at": "2026-12-18",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   },
+   "west": {
+    "at": "2026-12-18",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
   "mume:463354": {
    "east": {
     "at": "2026-10-10",
     "description": "",
     "nothing": true,
     "with": "look east"
+   }
+  },
+  "mume:5213486": {
+   "north": {
+    "at": "2026-12-27",
+    "description": "",
+    "nothing": true,
+    "with": "look north"
+   }
+  },
+  "mume:5235301": {
+   "west": {
+    "at": "2026-12-27",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:5313378": {
+   "west": {
+    "at": "2026-12-27",
+    "description": "To the west you can enter Zirakzigil.",
+    "with": "look west"
+   }
+  },
+  "mume:5416544": {
+   "west": {
+    "at": "2026-12-27",
+    "description": "The passage continues to the west.",
+    "with": "look west"
+   }
+  },
+  "mume:5444094": {
+   "west": {
+    "at": "2026-12-02",
+    "description": "",
+    "nothing": true,
+    "with": "look west"
    }
   },
   "mume:5623456": {
@@ -285,6 +472,14 @@
     "description": "",
     "nothing": true,
     "with": "look west"
+   }
+  },
+  "mume:7470293": {
+   "south": {
+    "at": "2026-12-03",
+    "description": "",
+    "nothing": true,
+    "with": "look south"
    }
   },
   "mume:7571137": {
@@ -454,6 +649,13 @@
     "at": "2026-10-10",
     "description": "",
     "nothing": true,
+    "with": "look west"
+   }
+  },
+  "mume:9884469": {
+   "west": {
+    "at": "2026-12-27",
+    "description": "To the west lies the staircase to the lower levels of these Dwarven caves.",
     "with": "look west"
    }
   }

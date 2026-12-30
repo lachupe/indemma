@@ -8,6 +8,8 @@ var _times: PackedFloat64Array = []
 var _kinds: PackedStringArray = []
 var _head: int = 0
 var dropped: int = 0
+var hidden_kind: String = ""
+var _aside: Array[Dictionary] = []
 
 var lines: PackedStringArray:
 	get:
@@ -22,6 +24,9 @@ var kinds: PackedStringArray:
 		return _kinds.slice(_head) if _head > 0 else _kinds
 
 func add(line: String, time: float, kind: String = "") -> void:
+	if not hidden_kind.is_empty() and kind == hidden_kind:
+		_aside.append({"before": dropped + size(), "line": line, "time": time})
+		return
 	_lines.append(line)
 	_times.append(time)
 	_kinds.append(kind)
@@ -54,13 +59,44 @@ func line_at(index: int) -> String:
 func time_at(index: int) -> float:
 	return _times[_head + index]
 
+func set_hidden(kind: String) -> void:
+	if kind == hidden_kind:
+		return
+	var all_lines: PackedStringArray = []
+	var all_times: PackedFloat64Array = []
+	var all_kinds: PackedStringArray = []
+	var next: int = 0
+	for index: int in size() + 1:
+		while next < _aside.size() and (index == size() or int(_aside[next]["before"]) <= dropped + index):
+			all_lines.append(str(_aside[next]["line"]))
+			all_times.append(float(_aside[next]["time"]))
+			all_kinds.append(hidden_kind)
+			next += 1
+		if index < size():
+			all_lines.append(line_at(index))
+			all_times.append(time_at(index))
+			all_kinds.append(kind_at(index))
+	dropped += size()
+	hidden_kind = kind
+	_aside.clear()
+	_lines.clear()
+	_times.clear()
+	_kinds.clear()
+	_head = 0
+	for index: int in all_lines.size():
+		add(all_lines[index], all_times[index], all_kinds[index])
+
 func trim(keep: int) -> int:
+	while _aside.size() > keep:
+		_aside.remove_at(0)
 	var over: int = size() - keep
 	if over <= 0:
 		return 0
 	_head += over
 	dropped += over
 	_compact(keep)
+	while not _aside.is_empty() and int(_aside[0]["before"]) <= dropped:
+		_aside.remove_at(0)
 	return over
 
 func _compact(keep: int) -> void:
@@ -77,6 +113,7 @@ func _compact(keep: int) -> void:
 
 func replace(new_lines: PackedStringArray, new_times: PackedFloat64Array, new_kinds: PackedStringArray) -> void:
 	dropped += size()
+	_aside.clear()
 	_lines = new_lines
 	_times = new_times
 	_kinds = new_kinds

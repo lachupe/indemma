@@ -6,6 +6,11 @@ const NODE: String = "LegendHouse"
 static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> Node3D:
 	var entrance: String = SpaceSchema.front_into(record)
 	var unturn := Transform3D(root.transform.basis.orthonormalized().inverse(), Vector3.ZERO)
+	var row := HouseKitCrown.outer_row(str(record.get("id", "")))
+	if not row.is_empty():
+		var placed := planned_house(root, catalogue, overlay, record, entrance, row, unturn, "its outer plan %s" % str(row.get("key", "")))
+		if placed != null:
+			return placed
 	var design_name: String = plot_design(catalogue, entrance)
 	if not design_name.is_empty():
 		var made := stored_house(root, catalogue, overlay, record, entrance, design_name, unturn)
@@ -66,11 +71,17 @@ static func stored_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOver
 	var plan := stored_plan(catalogue, design, entrance, home_rooms(record, entrance))
 	if plan.is_empty():
 		return null
+	var house := planned_house(root, catalogue, overlay, record, entrance, plan, unturn, "its stored plot house %s" % design_name)
+	if house != null:
+		house.set_meta("design", design_name)
+	return house
+
+static func planned_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, entrance: String,
+		plan: Dictionary, unturn: Transform3D, source: String) -> MapRoof:
 	var house := MapRoof.new()
 	house.name = NODE
 	house.set_meta("origin", "legend_house")
-	house.set_meta("evidence", "the house of the legend's home %s, its stored plot house %s" % [str(record.get("id", "")), design_name])
-	house.set_meta("design", design_name)
+	house.set_meta("evidence", "the house of the legend's home %s, %s" % [str(record.get("id", "")), source])
 	house.transform = unturn
 	house.map_catalogue = catalogue
 	house.map_overlay = overlay
@@ -83,10 +94,15 @@ static func stored_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOver
 		root.remove_child(house)
 		house.free()
 		return null
+	darken_secret_front(house, catalogue, record)
 	house.refresh_extent()
 	house.set_meta("lid", house)
 	MaterialLibrary.keep_under(house)
 	return house
+
+static func darken_secret_front(drawn: Node3D, catalogue: MapCatalogue, record: Dictionary) -> void:
+	var front: Dictionary = TypedRead.dict(record, "front")
+	SecretDark.hang(drawn, catalogue, SpaceSchema.front_room(record), str(front.get("dir", "")))
 
 static func garden_home(record: Dictionary) -> bool:
 	return bool(record.get("legend_garden", false))
@@ -125,9 +141,11 @@ static func wall_kit_body(house: Node3D, entrance: String, data: Dictionary, mod
 			node.rotation = Vector3(0.0, CaveKit.facing(normal), 0.0)
 			node.scale = Vector3(float(segment["scale"]), 1.0, CaveKit.FACE_DEPTH)
 			var own: bool = WallKits.own_colour(CaveKit.kit_of(mesh))
-			node.material_override = WallPieces.material(look, tint, float(data["saturation"])) if not look.is_empty() and not WallPieces.is_model(mesh) \
-				else Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
-					WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else float(data["saturation"]))
+			node.material_override = HouseScans.piece_material(mesh)
+			if node.material_override == null:
+				node.material_override = WallPieces.material(look, tint, float(data["saturation"])) if not look.is_empty() and not WallPieces.is_model(mesh) \
+					else Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
+						WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else float(data["saturation"]))
 			node.set_meta("opaque_material", node.material_override)
 			house.add_child(node)
 	if house.get_child_count() == 0 and not modelled:
@@ -175,10 +193,12 @@ static func wall_kit_house(root: Node3D, catalogue: MapCatalogue, overlay: MapOv
 	root.add_child(roof)
 	var light: Color = tint.lerp(Color.WHITE, 0.35)
 	var front: String = str(data["front"])
-	roof.build({"rooms": [entrance], "cells": [Vector3i.ZERO], "anchor": entrance if planned or front.is_empty() else front, "ridge_x": door_side % 2 == 1,
+	roof.build({"rooms": [entrance], "cells": [Vector3i.ZERO], "cutaway_rooms": home_rooms(record, entrance),
+		"anchor": entrance if planned or front.is_empty() else front, "ridge_x": door_side % 2 == 1,
 		"culture": data["culture"], "roof": (data["baked"] as Dictionary).get("roof", {}),
 		"capped": [false], "eaves": [[true, true, true, true]]}, {"tint": tint, "saturation": saturation,
 		"roof": Color(0.63, 0.47, 0.33) * light, "gable": Color(0.58, 0.53, 0.45) * light})
+	darken_secret_front(roof, catalogue, record)
 	var modelled: bool = roof.has_meta("turf_model")
 	wall_kit_body(house, entrance, data, modelled)
 	house.set_meta("lid", roof)

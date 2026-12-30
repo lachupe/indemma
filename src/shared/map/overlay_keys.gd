@@ -147,6 +147,11 @@ static func space_keys(entry: Dictionary, translate: Callable) -> Dictionary:
 			for key: Variant in result[field]:
 				keys.append(str(translate.call(key)) if key is String else key)
 			result[field] = keys
+	if result.get("one_roof") is Array:
+		var groups: Array = []
+		for group: Variant in result["one_roof"]:
+			groups.append((group as Array).map(func(key: Variant) -> Variant: return str(translate.call(key)) if key is String else key) if group is Array else group)
+		result["one_roof"] = groups
 	if result.get("seed") is String:
 		result["seed"] = str(translate.call(result["seed"]))
 	if result.get("into") is String:

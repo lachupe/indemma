@@ -12,11 +12,6 @@ extends RefCounted
 # only the pace: it used to go by the pace alone, and pacing w, e, w, e took the camera out as far
 # as a run did, to ten rooms by ten.
 #
-# It starts on the first sign of steady movement and takes the first bit quickly, but grows no
-# faster than OUT_SPEED, so a long run opens up gently. When the moves stop it holds for a moment,
-# so that a short hesitation does not bounce the view, and then comes back in, more quickly than it
-# went out.
-#
 # In a place drawn apart from the world -- an instance, a local space in a frame of its own (a cave, a
 # house, Moria, Bree's patch), or a miniature drawn in place smaller (the Prancing Pony) or shut in (a
 # one-room cave in the hills) -- the pace frames no more than the place: the size no more than its rooms
@@ -24,8 +19,7 @@ extends RefCounted
 # the place has ground, so that steps in a small house or cave no longer pull out over the rock or
 # ground round it. A place the view about takes whole is framed on its middle; along a larger one the
 # view stays on the character as in the world, at its edge too (FIX.218). The world has no bounds and
-# frames as it always did. Where the bounds come or go
-# the size eases as it always does, out no faster than OUT_SPEED and in at IN_RATE.
+# frames as it always did.
 #
 # A place drawn apart that is drawn as rock -- Moria, a cave, a mine: a delving, most of its rooms under
 # rock (`under_rock`, rock_place()) -- is capped nearer, at ROCK_MAX_SIZE, since a run there opened to the
@@ -43,7 +37,8 @@ const ROOM: float = Grid.SIZE  # FIX.800: the one home of a cell's size
 ## How far back the pace is judged, in milliseconds.
 const WINDOW_MS: int = 4000
 const STEADY_STEPS: int = 2
-const MAX_SIZE: float = 98.0 * 0.7
+const MAX_SIZE: float = 45.0
+const THIRD_PERSON_MAX_SIZE: float = 98.0 * 0.7
 ## The furthest out in a place drawn apart under rock (`under_rock`), as a camera size, scaled for a
 ## miniature as MAX_SIZE is. The user chose it from captures of Moria and a cave at the world's cap.
 const ROCK_MAX_SIZE: float = 40.0
@@ -58,15 +53,20 @@ const BACK_MS: int = 800
 const HOLD_SHARE: float = 1.5
 const HOLD_GAPS: int = 3
 const KEPT_STEPS: int = 4
-## How quickly it goes out, and comes back in, as rates per second, and the fastest it grows, in
-## camera size per second. Going out was 3.0 with no limit, and a run took the camera from 21 to
-## 98 in well under a second; now the first bit comes a little sooner, and a long way out no faster
-## than OUT_SPEED. Coming back in was 2.4, which left the view out for too long.
 const OUT_RATE: float = 5.0
-const OUT_SPEED: float = 60.0
+const SIZE_SPEED: float = 30.0
 const IN_RATE: float = 5.0
-## How quickly the view's middle moves to where the pace wants it.
 const LOOK_RATE: float = 6.0
+const HIGH_HEIGHTS: StringName = &"heights"
+const HIGH_ONE: StringName = &"one"
+const HIGH_LITTLE: StringName = &"little"
+const HIGH_ROUTE: StringName = &"route"
+const LITTLE_FACTOR: float = 1.25
+const HEIGHT_RATE: float = 2.5
+const WHEEL_GRACE_MS: int = 500
+const MAX_PACE_SPEED_ROOMS: float = 9.0
+const PACE_ARRIVE_SHARE: float = 1.25
+const PACE_DECAY_RATE: float = 8.0
 
 ## The steps in the window: when each was taken, where it went and where it came from.
 var steps: Array[int] = []
@@ -114,11 +114,18 @@ var yaw: float = 0.0
 ## zoomed in", one and a half times at the view as made. A view so held also stays on the character: the
 ## pace moves its middle nowhere (weight stays 0), since a shift of a room is most of so near a view.
 var most_size: float = INF
+var high_mode: StringName = HIGH_HEIGHTS
 var chosen: float = INF
 var past_limit: float = 1.0
 
 var _here: Vector3 = NOWHERE
 var _goal_look: Vector3 = Vector3.ZERO
+var _wheel_moving: bool = false
+var _wheel_ms: int = -1
+var _last_goal: float = 1.0
+var _last_aim: float = 0.0
+var pace_velocity: Vector3 = Vector3.ZERO
+var _straight: int = 0
 
 func goal_of(size: float, base: float) -> float:
 	var least: float = minf(base, chosen * room_scale) if by_hand() else base
@@ -138,6 +145,31 @@ func stepped(now_ms: int, to: Vector3 = NOWHERE, from: Vector3 = NOWHERE) -> voi
 	origins.append(from)
 	prune(now_ms)
 	_here = to
+	_straight = mini(_straight + 1, KEPT_STEPS) if goes_on(now_ms) else 0
+	pace_velocity = straight_pace()
+
+func goes_on(now_ms: int) -> bool:
+	if steps.size() < 2 or not moving(now_ms) or not origins[-1].is_finite() or not origins[-2].is_finite():
+		return false
+	var least: float = 0.25 * ROOM * room_scale
+	var now_way: Vector3 = flat_way(-1)
+	var last_way: Vector3 = flat_way(-2)
+	return now_way.length() >= least and last_way.length() >= least and now_way.normalized().dot(last_way.normalized()) > 0.5
+
+func flat_way(index: int) -> Vector3:
+	var way: Vector3 = places[index] - origins[index]
+	return Vector3(way.x, 0.0, way.z)
+
+func straight_pace() -> Vector3:
+	var count: int = mini(_straight, steps.size() - 1)
+	if count < 1:
+		return Vector3.ZERO
+	var seconds: float = maxf(float(steps[-1] - steps[-1 - count]) / 1000.0, 0.001)
+	var speed: float = minf(flat_way(-1).length() * float(count) / seconds, MAX_PACE_SPEED_ROOMS * ROOM * room_scale)
+	return flat_way(-1).normalized() * speed
+
+func arrived(now_ms: int) -> bool:
+	return gaps.is_empty() or float(now_ms - last_ms) > PACE_ARRIVE_SHARE * float(gaps.max())
 
 ## A relocation, or a view chosen by hand: whatever pace there was says nothing any more.
 func reset() -> void:
@@ -145,12 +177,23 @@ func reset() -> void:
 	last_ms = -1
 	scale = 1.0
 	weight = 0.0
+	_last_goal = 1.0
+	_last_aim = 0.0
+	_straight = 0
+	pace_velocity = Vector3.ZERO
 	_here = NOWHERE
+	_wheel_moving = false
+	_wheel_ms = -1
 
 func calm(now_ms: int) -> void:
 	beat(now_ms)
 	drop_steps()
+	_straight = 0
+	pace_velocity = Vector3.ZERO
 	_here = NOWHERE
+
+func at_rest() -> bool:
+	return is_equal_approx(scale, _last_goal) and is_equal_approx(weight, _last_aim) and pace_velocity.length() < 0.01
 
 func prune(now_ms: int) -> void:
 	while steps.size() > KEPT_STEPS and now_ms - steps[0] > WINDOW_MS:
@@ -210,12 +253,35 @@ func moving(now_ms: int) -> bool:
 func by_hand() -> bool:
 	return is_inf(most_size) and is_finite(chosen)
 
+func in_grace(now_ms: int) -> bool:
+	return _wheel_moving and _wheel_ms >= 0 and now_ms >= _wheel_ms and now_ms - _wheel_ms <= WHEEL_GRACE_MS
+
 func turned(shown: float, was: float, base: float, now_ms: int) -> bool:
-	if not moving(now_ms):
+	var on_move: bool = moving(now_ms)
+	var wheel_active: bool = in_grace(now_ms)
+	if is_inf(most_size):
+		if high_mode == HIGH_ONE or high_mode == HIGH_LITTLE:
+			_wheel_moving = false
+			return false
+		if high_mode == HIGH_HEIGHTS:
+			if on_move or wheel_active:
+				var going: float = wanted(base, now_ms) * base
+				_wheel_moving = true
+				_wheel_ms = now_ms
+				if not is_finite(chosen) or not on_move or (shown > was) == (shown > going):
+					choose(maxf(shown, OrbitRig.CLOSEST * room_scale), INF)
+				scale = shown / maxf(base, 0.001)
+				return true
+			_wheel_moving = false
+			return false
+	if not on_move and not wheel_active:
+		_wheel_moving = false
 		return false
 	var going: float = wanted(base, now_ms) * base
+	_wheel_moving = true
+	_wheel_ms = now_ms
 	var framed: bool = by_hand() or steps.size() >= STEADY_STEPS
-	if not framed or (shown > was) == (shown > going):
+	if not on_move or not framed or (shown > was) == (shown > going):
 		choose(shown, limit_here())
 	scale = shown / maxf(base, 0.001)
 	return true
@@ -223,6 +289,8 @@ func turned(shown: float, was: float, base: float, now_ms: int) -> bool:
 func forget_choice() -> void:
 	chosen = INF
 	past_limit = 1.0
+	_wheel_moving = false
+	_wheel_ms = -1
 
 func choose(size: float, limit: float) -> void:
 	chosen = size / maxf(room_scale, 0.001)
@@ -240,12 +308,16 @@ func place_limit(place: Rect2) -> float:
 func paced_size(fitting: float, limit: float) -> float:
 	if by_hand():
 		return minf(chosen * room_scale, limit * past_limit)
-	return minf(minf(fitting, MAX_SIZE * room_scale), limit)
+	var furthest: float = MAX_SIZE if is_inf(most_size) else THIRD_PERSON_MAX_SIZE
+	return minf(minf(fitting, furthest * room_scale), limit)
 
 ## The camera size that frames the ground covered, and where the view should look to frame it, or
 ## an empty dictionary while the character is not moving steadily.
 func framing(now_ms: int) -> Dictionary:
-	if not moving(now_ms) or (steps.size() < STEADY_STEPS and not by_hand()):
+	if is_inf(most_size) and high_mode != HIGH_ROUTE:
+		return {}
+	var active: bool = moving(now_ms) or (by_hand() and in_grace(now_ms))
+	if not active or (steps.size() < STEADY_STEPS and not by_hand()):
 		return {}
 	var here: Vector3 = where()
 	if not here.is_finite():
@@ -408,6 +480,16 @@ static func span(points: Array[Vector3], right: Vector3, back: Vector3) -> Rect2
 
 ## How far out the pace wants the camera, as a multiple of `base`.
 func wanted(base: float, now_ms: int) -> float:
+	if is_inf(most_size) and high_mode != HIGH_ROUTE:
+		if high_mode == HIGH_HEIGHTS:
+			if (moving(now_ms) or in_grace(now_ms)) and is_finite(chosen):
+				return maxf(chosen, OrbitRig.CLOSEST) * room_scale / maxf(base, 0.001)
+			return 1.0
+		if high_mode == HIGH_LITTLE:
+			if moving(now_ms) and steps.size() >= STEADY_STEPS:
+				return maxf(base, minf(base * LITTLE_FACTOR, limit_here())) / maxf(base, 0.001)
+			return 1.0
+		return 1.0
 	var frame: Dictionary = framing(now_ms)
 	if frame.is_empty():
 		return 1.0
@@ -416,24 +498,23 @@ func wanted(base: float, now_ms: int) -> float:
 ## Moves the scale towards what the pace wants, and the view's middle with it, and returns the
 ## camera size to show.
 func advance(delta: float, base: float, now_ms: int) -> float:
-	var frame: Dictionary = framing(now_ms)
-	var framed: bool = steps.size() >= STEADY_STEPS
+	var route: bool = not is_inf(most_size) or high_mode == HIGH_ROUTE
+	var framed: bool = false
 	var goal: float = 1.0
-	if not frame.is_empty():
-		goal = goal_of(float(frame["size"]), base)
-		if framed:
-			_goal_look = frame["look"]
-	if goal > scale:
-		var eased: float = lerpf(scale, goal, 1.0 - exp(-OUT_RATE * delta))
-		scale = minf(eased, scale + OUT_SPEED * delta / maxf(base, 0.001))
+	if route:
+		var frame: Dictionary = framing(now_ms)
+		framed = steps.size() >= STEADY_STEPS
+		if not frame.is_empty():
+			goal = goal_of(float(frame["size"]), base)
+			if framed:
+				_goal_look = frame["look"]
 	else:
-		scale = lerpf(scale, goal, 1.0 - exp(-IN_RATE * delta))
+		goal = wanted(base, now_ms)
+	var rate: float = (OUT_RATE if goal > scale else IN_RATE) if route else HEIGHT_RATE
+	scale = move_toward(scale, lerpf(scale, goal, 1.0 - exp(-rate * delta)), SIZE_SPEED * delta / maxf(base, 0.001))
 	if absf(scale - goal) < 0.002:
 		scale = goal
-	# The view settles on the ground covered only while the pace has the camera out; with the base
-	# at or beyond the framing, the camera stays on the character as it always did.
-	# While it has none of the view, where it looks is of no account, and it starts from its goal.
-	var aim: float = 1.0 if framed and goal > 1.0 and is_inf(most_size) else 0.0
+	var aim: float = 1.0 if route and framed and _straight == 0 and goal > 1.0 and is_inf(most_size) else 0.0
 	if weight <= 0.01:
 		look = _goal_look
 	else:
@@ -441,6 +522,12 @@ func advance(delta: float, base: float, now_ms: int) -> float:
 	weight = lerpf(weight, aim, 1.0 - exp(-(OUT_RATE if aim > weight else IN_RATE) * delta))
 	if absf(weight - aim) < 0.002:
 		weight = aim
+	_last_goal = goal
+	_last_aim = aim
+	if arrived(now_ms):
+		pace_velocity = pace_velocity.lerp(Vector3.ZERO, 1.0 - exp(-PACE_DECAY_RATE * delta))
+		if pace_velocity.length() < 0.01:
+			pace_velocity = Vector3.ZERO
 	# Where the next step starts from.
 	_here = where()
 	return base * scale

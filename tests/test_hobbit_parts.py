@@ -84,6 +84,21 @@ class HobbitParts(unittest.TestCase):
             self.assertGreater(share.min(), 0.25)
             self.assertLess(share.max(), 5.0)
 
+    def test_thatch_keeps_its_courses_and_their_dark_lines_at_the_middle_level(self):
+        for house, spec in TABLE["houses"].items():
+            if TABLE["looks"][spec["look"]]["roof"][0] == "turf":
+                continue
+            for block in spec["blocks"]:
+                near, middle = (hobbit_parts.loaf(block, TABLE["openings"], False, level) for level in ("near", "middle"))
+                tones = [[np.mean([made.tones[v] for v in ring]) for ring in made.over] for made in (near, middle)]
+                self.assertEqual(len(near.over), len(middle.over), house)
+                self.assertTrue(np.allclose(*tones, atol=0.03), house)
+
+    def test_thatch_keeps_its_comb_at_every_level(self):
+        for house, spec in TABLE["houses"].items():
+            combed = [any(each["surface"] == "trim" for each in self.meshes[f"{house}-roof-{level}"]) for level in SHARES]
+            self.assertEqual(combed, [TABLE["looks"][spec["look"]]["roof"][0] != "turf"] * len(combed), house)
+
     def test_a_door_is_one_surface_with_its_knob_in_the_middle(self):
         for house in TABLE["houses"]:
             leaf = self.meshes[house + "-leaf"]

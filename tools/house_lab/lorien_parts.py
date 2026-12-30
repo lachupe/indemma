@@ -1135,7 +1135,8 @@ def cheeks(made, plane, foot, newel):
             shape = clipped([(plane, y0 + 0.004), (foot, y0 + 0.004), (foot, y1 - 0.004), (plane, y1 - 0.004)], [(plane, low), *[(z, y) for z, y in ((foot, low), *tops[::-1])]]) if len(tops) == 2 else under(tops, y0 + 0.004, y1 - 0.004)
             if len(shape) > 2:
                 made.turned([made.vertex((inner, y, z), ahead, course, BASE, 2.0) for z, y in shape], ahead)
-        made.turned([made.vertex((inner + way * 0.01, y, z), ahead, (0.55, 0.55, 0.53), BASE, 2.0) for z, y in ((plane, low), (foot, low), *tops[::-1])], ahead)
+        for strip in strips(tops, low):
+            made.turned([made.vertex((inner + way * 0.01, y, z), ahead, (0.55, 0.55, 0.53), BASE, 2.0) for z, y in strip], ahead)
         for (za, ya), (zb, yb) in pairwise(tops):
             along = unit(np.array((0.0, yb - ya, zb - za)))
             normal = np.array((0.0, abs(along[2]), -along[1] * math.copysign(1.0, along[2])))
@@ -1152,6 +1153,11 @@ def cheeks(made, plane, foot, newel):
             made.box((at - 0.29, 0.98, z - 0.29), (at + 0.29, 1.1, z + 0.29), stone(1.0), BASE, 1.0, 0.02)
             made.round([((at, y, z), r, [1.0] * 10) for y, r in ((1.1, 0.08), (1.2, 0.19), (1.34, 0.21), (1.48, 0.15), (1.6, 0.0))], stone(1.0), BASE, 4.0, 10)
             made.round([((at, y, z), 0.215, [1.0] * 10) for y in (1.32, 1.35)], silver(rng), OUTER, 0.4, 10)
+
+
+def strips(tops, low):
+    """What lies under a bending line down to `low`, as four-cornered pieces a fan can draw."""
+    return [[(za, low), (zb, low), (zb, yb), (za, ya)] for (za, ya), (zb, yb) in pairwise(tops)]
 
 
 def under(tops, y0, y1):
@@ -1243,7 +1249,9 @@ def gate_far(name):
         for way in (-1.0, 1.0):
             zs = [plane, *[q[0] for q in PROFILE if min(plane, foot) < q[0] < max(plane, foot)][::int(out)], foot]
             tops = [(z, ground_at(z) + 0.1) for z in zs]
-            face([(way * FRONT_HALF, y, z) for z, y in ((plane, -0.7), (foot, -0.7), *tops[::-1])], (-way, 0.0, 0.0), stone(0.93))
+            tone = stone(0.93)
+            for strip in strips(tops, -0.7):
+                face([(way * FRONT_HALF, y, z) for z, y in strip], (-way, 0.0, 0.0), tone)
             for (za, ya), (zb, yb) in pairwise(tops):
                 face([(way * FRONT_HALF, ya, za), (way * (FRONT_HALF + 0.42), ya, za), (way * (FRONT_HALF + 0.42), yb, zb), (way * FRONT_HALF, yb, zb)], (0.0, 1.0, out * 0.5), stone(1.0))
     for way in (-1.0, 1.0):

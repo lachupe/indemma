@@ -39,6 +39,7 @@ ROOT = store_paths.ROOT
 
 FOOT = 0.3                      # units a foot (planes_faces.FOOT: the user, "fifty feet" is 15)
 LETTER = vocab.letters(4)
+SIDE_NAME = {letter: name for name, letter in LETTER.items()}
 DIAGONAL = ("northeast", "northwest", "southeast", "southwest")
 # a blocked row's kind -> (way when the quote does not say: "up", "down" or None, the face's angle, the default height in units)
 KINDS = {
@@ -159,7 +160,10 @@ def drop_said(text, side):
 
 
 def way_of(sentence, quote, kind_way, rise_row, side=None):
-    """'up', 'down' or None: the quote's words, then the sentence's, then the kind's, then the reading's rises row of that side."""
+    """'up', 'down' or None: the quote's words, then the sentence's, then the kind's, then the reading's rises row of that side.
+    A sentence that ends on every side but this one (words.excepts()) is not read."""
+    if side and words.excepts(sentence or quote, side, ending=True):
+        quote = sentence = ""
     if drop_said(sentence or quote or "", side):
         return "down"
     for text in (quote, sentence):
@@ -461,7 +465,10 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
             h, why = height_of(sentence, 6.0 if sheer else STEEP_RISE) if (sheer or kind == "rock") else (STEEP_RISE, "rises " + grade)
             if kind == "steep" and NUMBER.search(sentence):
                 h, why = height_of(sentence, STEEP_RISE)
-            offer(i, LETTER[side], {"way": "up" if grade == "++" else "down", "height": h, "angle": angle, "kind": kind,
+            way = way_at(sides_readings.get(i), side, "", "", None, grade)
+            if why == "rises " + grade and (way == "up") != (grade == "++"):
+                why = "a steep side the sides reading turns " + way
+            offer(i, LETTER[side], {"way": way, "height": h, "angle": angle, "kind": kind,
                                     "source": "rises", "basis": "stated", "quote": quote, "sentence": sentence[:200],
                                     "height_why": why})
             counts["rises %s" % grade] += 1
@@ -483,7 +490,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
             for letter in letters:
                 if letter in walked.get(i, ()) or letter in deaths.get(i, ()) or letter in facts.get(str(i), {}):
                     continue
-                offer(i, letter, {"way": "up" if row[1] == "++" else "down", "height": h, "angle": angle, "kind": kind, "source": "rises",
+                offer(i, letter, {"way": way_at(sides_readings.get(i), SIDE_NAME[letter], "", "", None, row[1]), "height": h, "angle": angle, "kind": kind, "source": "rises",
                                   "basis": "stated", "quote": quote, "sentence": sentence[:200], "height_why": why, "whole": True})
                 counts["rises on the whole room's sides %s" % row[1]] += 1
     n_sides = sum(len(v) for v in facts.values())

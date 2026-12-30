@@ -33,9 +33,10 @@ var log_limit_bytes: int = LOG_LIMIT_BYTES
 
 var mode: Mode = Mode.REST
 var still: bool = false
+var tells_long: bool = true
 var target_held_usec: int = SLICE_CAP_USEC
 var base_held_usec: int = 0
-var catch_up: bool = false
+var filling: bool = false
 var _slice: int = SLICE_CAP_USEC
 var _frame: int = -1
 var _frame_started: int = 0
@@ -348,30 +349,27 @@ func mark_nodes_end() -> void:
 func noted() -> Dictionary:
 	return _noted.duplicate()
 
-func begin_frame(frame_mode: Mode, standing_still: bool = false, nearby: int = 0) -> void:
+func begin_frame(frame_mode: Mode, standing_still: bool = false, scene_waiting: bool = false) -> void:
 	roll()
 	mode = frame_mode
 	still = standing_still
 	if _turn_pending:
 		play_turn.call(self)
 		_turn_pending = false
-	catch_up = pacing.online and pacing.reason == "clear" and still and nearby >= PlayPacing.CATCH_UP_QUEUE and Engine.max_fps > 0
+	filling = scene_waiting and pacing.quiet()
 	_slice = stream_slice()
 
 func frame_target() -> int:
-	var fps: int = Engine.max_fps
-	if not pacing.online or pacing.reason != "clear":
+	if not pacing.quiet():
 		return target_held_usec
 	if mode == Mode.HOLD:
 		return maxi(target_held_usec, base_held_usec + held_slice())
-	if fps <= 0:
-		return target_held_usec
 	@warning_ignore("integer_division")
-	var period: int = 1000000 / fps
-	return maxi(period, PlayPacing.CATCH_UP_FRAME_USEC) if catch_up else period
+	var period: int = 1000000 / Engine.max_fps if Engine.max_fps > 0 else target_held_usec
+	return pacing.frame_usec(period, base_held_usec, filling)
 
 func take(owner: StringName, priority: int = -1) -> int:
-	return turns.offer(owner, priority, remaining())
+	return turns.offer(owner, priority, remaining(), 0 if _turn_pending else pacing.least_turn())
 
 func remaining() -> int:
 	roll()
@@ -382,6 +380,9 @@ func remaining() -> int:
 		return left
 	var now: int = Time.get_ticks_usec()
 	return pacing.remaining(left, frame_target(), now - _frame_started, now)
+
+func turn_due() -> bool:
+	return not _turn_pending and pacing.least_turn() > 0 and turns.due()
 
 func yield_scenery() -> bool:
 	return _turn_pending or (pacing.online and remaining() == 0)
@@ -394,7 +395,7 @@ func stream_slice() -> int:
 
 func paced_slice() -> int:
 	if pacing.online:
-		return pacing.allowance(frame_target(), base_held_usec, still, SLICE_FLOOR_USEC, catch_up)
+		return pacing.allowance(frame_target(), base_held_usec, still, SLICE_FLOOR_USEC, filling)
 	if still:
 		return SLICE_CAP_USEC
 	return clampi(target_held_usec - base_held_usec, SLICE_FLOOR_USEC, SLICE_CAP_USEC)
@@ -673,7 +674,7 @@ func sample_play(now: int, held: int, stream: int, allowance: int) -> void:
 	recent_play.merge(turns.take_stats())
 	recent_play.merge({"play": true, "at_us": now, "span_us": now - _play_start,
 		"held_us": _play_held, "stream_us": _play_stream, "budget_us": _play_cap, "still": still,
-		"pacing": pacing.reason, "allowance_us": _slice, "target_us": frame_target(), "catch_up": catch_up})
+		"pacing": pacing.reason, "allowance_us": _slice, "target_us": frame_target(), "filling": filling})
 	_play_start = now
 	_play_held = -1
 	_play_stream = 0
@@ -866,7 +867,7 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 	long_frames += 1
 	longest_usec = maxi(longest_usec, frame_usec)
 	var felt: int = work_usec if work_usec >= 0 else (frame_usec if DisplayServer.get_name() == "headless" else 0)
-	if felt >= TOLD_USEC and second != _told_second:
+	if tells_long and felt >= TOLD_USEC and second != _told_second:
 		_told_second = second
 		var clock_words: String = ""
 		if last_frame.has("ran_usec"):

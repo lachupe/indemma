@@ -9,6 +9,12 @@ const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
 const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 
+static func take_consent(explorer: MapExplorer, live_capture: LiveCapture, share: FindsShare) -> void:
+	live_capture.set_allowed(share.enabled)
+	explorer.collector.set_allowed(share.shares)
+	explorer.session_controller.changed_rooms.set_allowed(share.shares[FindsShare.ROOMS])
+	share.exchange.consent(share.shares[FindsShare.LOOK])
+
 static func add_features(explorer: MapExplorer) -> void:
 	explorer.readers.char_items.listen(explorer.link)
 	explorer.readers.room_contents.listen(explorer.link)
@@ -27,6 +33,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.add_feature(explorer.thing_card.containers)
 	var inventory: Node = preload("res://src/runtime/hud/inventory.gd").new()
 	explorer.add_feature(inventory)
+	inventory.set("world_press", explorer.commands.ground_press)
 	var char_items: CharItemsScript = inventory.get("char_items")
 	explorer.contexts.ui.sound.things.bind_items(char_items.item_event)
 	explorer.contexts.ui.sound.things.bind_commands(char_items.command_observed)
@@ -60,12 +67,10 @@ static func add_features(explorer: MapExplorer) -> void:
 	var share := FindsShare.new()
 	live_capture.allowed = false
 	live_capture.ask_consent = share.open_program
-	explorer.collector.allowed = false
+	share.collector = explorer.collector
+	explorer.collector.set_allowed(share.shares)
 	explorer.collector.ask_consent = share.open_program
-	share.consent_changed.connect(live_capture.set_allowed)
-	share.consent_changed.connect(explorer.collector.set_allowed)
 	explorer.session_controller.changed_rooms.allowed = false
-	share.consent_changed.connect(explorer.session_controller.changed_rooms.set_allowed)
 	explorer.add_feature(live_capture)
 	explorer.session_controller.mapedit_requests.send = share.queue_request
 	explorer.session_controller.mapedit_requests.errors = explorer.error_ring
@@ -78,11 +83,13 @@ static func add_features(explorer: MapExplorer) -> void:
 	exchange.looks = explorer.occupants.looks
 	exchange.own_look = explorer.session_controller.own_look
 	share.exchange = exchange
-	share.consent_changed.connect(exchange.consent)
+	share.consent_changed.connect(take_consent.bind(explorer, live_capture, share))
 	share.add_child(exchange)
 	explorer.add_feature(share)
 	explorer.guide.question_answered = func() -> bool: return not share.should_offer()
-	explorer.guide.answer_question = share.answer_offer
+	explorer.guide.answer_question = func(shares: Dictionary[String, bool], examined: Dictionary[String, bool]) -> void:
+		share.set_shares(shares)
+		share.set_examined(examined)
 	explorer.guide.restarting = func() -> bool: return explorer.restarting
 	explorer.add_feature(explorer.guide)
 	explorer.add_feature(GroupAsks.new())
@@ -189,6 +196,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	body.host_view_mode = func() -> StringName: return explorer.view_mode
 	body.travel_zoom = explorer.travel_zoom
 	body.combat_camera = explorer.combat_camera
+	cameras.bind_rig()
 	explorer.contexts.session.host_link_open = func() -> bool: return explorer.link.is_open()
 	body.timing = explorer.timing
 	body.host_set_came_from = func(side: String) -> void: explorer.body_came_from = side

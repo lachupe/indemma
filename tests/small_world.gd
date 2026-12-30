@@ -37,8 +37,9 @@ static func layer() -> Dictionary:
 			"evidence": "contents: " + RoomWords.normalize(CHEST_LINE), "at": [3.0, 3.0]}]}})
 
 
-static func load_into(test: SceneTree, app: Node) -> bool:
-	var held: Dictionary = await made()
+static func load_into(test: SceneTree, app: Node, held: Dictionary = {}) -> bool:
+	if held.is_empty():
+		held = await made()
 	if held.has("error"):
 		return _failed(test, held["error"])
 	await BakedFixture.within(held["bake"], func() -> void:
@@ -56,8 +57,8 @@ static func _failed(test: SceneTree, why: String) -> bool:
 	return false
 
 
-static func made(text: String = rooms_text()) -> Dictionary:
-	var hand: String = OverlayIO.layout(layer())
+static func made(text: String = rooms_text(), hand_layer: Dictionary = layer()) -> Dictionary:
+	var hand: String = OverlayIO.layout(hand_layer)
 	var folder: String = HOME.path_join("|".join([BakedFixture.code_key(), BakedFixture.ways_key(), text, hand]).sha256_text())
 	var whole: Dictionary = {"map": folder.path_join("map"), "bake": folder.path_join("bake"),
 		"hand": folder.path_join("hand.json")}

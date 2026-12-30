@@ -5,6 +5,7 @@ const FLOOR_KINDS_PATH: String = "res://data/floor_kinds.json"
 const CULTURE_FLOORS_PATH: String = "res://data/culture_floors.json"
 const WEATHERED: String = "weathered"
 const FLOOR_KIND: String = "floor_kind"
+const SMOOTH_ROCK: String = "smooth_rock"
 const CULTURE_FLOOR: String = "culture_floor"
 
 static func weathered(catalogue: MapCatalogue, id: String) -> bool:
@@ -51,6 +52,9 @@ static func culture_floor(room_floor: RoomFloor, patch: Dictionary, kind: int, d
 		return 0
 	return culture_look(room_floor, patch)
 
+static func smooth_rock(patch: Dictionary) -> bool:
+	return TypedRead.text(TypedRead.dict(patch, "materials"), "floor_finish") == "smooth"
+
 static func numbers_of(room_floor: RoomFloor, floor_name: String, drawn_terrain: int) -> Dictionary:
 	var out: Dictionary = {}
 	if weathered(room_floor.catalogue, room_floor.id):
@@ -59,6 +63,8 @@ static func numbers_of(room_floor: RoomFloor, floor_name: String, drawn_terrain:
 	var kind: int = kind_of(room_floor, patch, floor_name, drawn_terrain)
 	if kind != 0:
 		out[FLOOR_KIND] = kind
+	if floor_name == "rock" and smooth_rock(patch):
+		out[SMOOTH_ROCK] = true
 	var look: int = culture_floor(room_floor, patch, kind, drawn_terrain)
 	if look != 0:
 		out[CULTURE_FLOOR] = look

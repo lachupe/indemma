@@ -7,6 +7,7 @@ const Waterfalls = preload("res://src/runtime/world/waterfalls.gd")
 const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 const DROP: float = 4.0
+const DARK_MARGIN: float = 0.25
 
 var failed: bool = false
 var app: Node3D
@@ -68,8 +69,10 @@ func made_up() -> Array:
 	return [map, overlay]
 
 func run() -> void:
+	connected_cascade()
 	await synthetic()
 	await secret_arch()
+	await water_foot()
 	var map_path: String = ""
 	var census: bool = false
 	for argument: String in OS.get_cmdline_user_args():
@@ -101,6 +104,38 @@ func rock_past_a_side() -> void:
 	check(is_nan(Waterfalls.rock_beyond(land, &"f", side, Vector2.LEFT, 95.0)), "no rock where the land stays under the hole")
 	check(is_nan(Waterfalls.rock_beyond(land, &"f", side, Vector2.RIGHT, 6.1)), "nor on the open side")
 	check(is_nan(Waterfalls.rock_beyond(land, &"g", side, Vector2.LEFT, 6.1)), "nor in a frame with no land")
+	var cliff := func(cell: Vector2) -> float: return clampf((cell.x - 0.25) * 40.0, 0.0, 5.0)
+	var face: Vector2 = Waterfalls.slope_face(cliff, Vector2(0.5, 0.0), Vector2.RIGHT, 2.0, 4.0)
+	check(face.x < 0.0 and face.y > face.x, "A cliff inside the room takes the hole on its slope, leaning back with it: %s" % str(face))
+	check(is_nan(Waterfalls.slope_face(cliff, Vector2(0.5, 0.0), Vector2.RIGHT, 2.0, 6.0).x), "none where the cliff is lower than the hole")
+	var slope := func(cell: Vector2) -> float: return clampf((cell.x - 0.321) * 43.0, 0.0, 5.0)
+	var rock: Vector2 = Waterfalls.slope_face(slope, Vector2(0.5, 0.0), Vector2.RIGHT, 2.4, 4.8)
+	var lip := Vector3(rock.x, 2.4, 0.0)
+	var water := Waterfalls.path_of({"profile": PackedVector3Array([lip, Vector3(rock.x, 0.0, 0.0)]), "lip": lip, "out": Vector3.LEFT, "drop": 2.4,
+		"scale": 1.0, "lean": (rock.y - rock.x) / 2.4, "hanging": true, "wall": true})
+	var buried: int = 0
+	for k: int in range(2, water.size()):
+		if water[k].y > 0.0 and water[k].y < float(slope.call(Vector2(0.5 + water[k].x / Grid.SIZE, 0.0))):
+			buried += 1
+	check(buried == 0, "Water from a hole in a slope is thrown clear of the rock under it: %d points inside" % buried)
+
+	var bulge := func(cell: Vector2) -> float:
+		return clampf(((cell.x - 0.5) * Grid.SIZE - clampf(cell.y * Grid.SIZE - 1.0, 0.0, 2.0)) * 0.8 + 2.4, 0.0, 4.0)
+	var recess := {"columns": Waterfalls.rock_columns(bulge, Vector2(0.5, 0.0), Vector2.RIGHT, Vector2(0.0, Waterfalls.HOLE_COLUMN / Grid.SIZE), 20),
+		"first": -20.0 * Waterfalls.HOLE_COLUMN, "near": -Waterfalls.HOLE_SEEK * Grid.SIZE, "step": Waterfalls.SLOPE_STEP * Grid.SIZE, "face": 0.0, "base": 0.0}
+	var dark: PackedVector3Array = Waterfalls.hole_mesh({"out": Vector3.LEFT, "lip": Vector3(0.0, 2.4, 0.0), "scale": 1.0, "width": 6.67,
+		"hole_high": 2.4, "recess": recess}).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var off_rock: int = 0
+	var deep: int = 0
+	var top: float = 0.0
+	for v: Vector3 in dark:
+		var wanted: float = (v.y - 2.4) / 0.8 + clampf(-v.z - 1.0, 0.0, 2.0)
+		deep += 1 if -v.z >= 3.0 else 0
+		top = maxf(top, v.y)
+		if v.y < 3.7 and absf(v.x + Waterfalls.OPENING_OFF - wanted) > 0.01:
+			off_rock += 1
+	check(deep > 0 and off_rock == 0, "Each point of a hole's dark lies on the rock behind it at its own height: %d of %d points off it" % [off_rock, dark.size()])
+	check(top > 3.6 and top <= 4.001, "The dark ends where the rock ends: top %.2f" % top)
 
 	var basin := {"side": "east", "partner": "wall", "basin": 10.0, "drop": 12.2}
 	check(OverlaySchema.valid_value("waterfall", basin) and not OverlaySchema.valid_value("waterfall", basin.merged({"behind": "opening"})), "Only a closed side can overlook a basin")
@@ -110,6 +145,69 @@ func rock_past_a_side() -> void:
 	var pool := Waterfalls.pool_mesh({"profile": PackedVector3Array([foot]), "width": 9.6, "scale": 1.0, "basin": 10.0, "out": Vector3.LEFT, "tint": Color.WHITE})
 	var extent := pool.get_aabb()
 	check(extent.position.x >= edge.x - 0.001 and extent.end.y < edge.y, "Even the near shore is clear of the dry path")
+
+func connected_cascade() -> void:
+	var upper := {"side": "east", "partner": "wall", "drop": 36.0, "basin": 9.0, "cascade": "gorge"}
+	var lower := {"side": "east", "partner": "wall", "drop": 6.0, "behind": "opening", "cascade": "gorge"}
+	check(OverlaySchema.valid_value("waterfall", upper) and OverlaySchema.valid_value("waterfall", lower), "The basin can sit below a high cliff")
+	check(not OverlaySchema.valid_value("waterfall", lower.merged({"drop": 36.0}, true)), "The outlet stays at the ordinary wall scale")
+	check(not OverlaySchema.valid_value("waterfall", upper.merged({"cascade": ""}, true)), "A tall fall names its connected course")
+	var map := MapCatalogue.new()
+	var entries: Dictionary[String, Dictionary] = {"1": upper, "2": lower, "3": lower.merged({"cascade": "other"}, true)}
+	var sources := Waterfalls.cascade_sources(entries, map.layout)
+	check(sources.size() == 1 and sources.get("2") == "1", "Only the named lower fall joins the upper cataract")
+	var policy := DiscoveryPolicy.new()
+	policy.enabled = true
+	policy.visited["1"] = true
+	check(Waterfalls.cascade_rooms(["1"], sources, policy) == ["1"], "The upper view does not reveal the undiscovered lower reach")
+	policy.visited["2"] = true
+	check(Waterfalls.cascade_rooms(["1"], sources, policy) == ["1", "2"], "The mapped cascade stays joined from above")
+	check(Waterfalls.cascade_rooms(["2"], sources, policy) == ["2", "1"], "The mapped cascade stays joined from below")
+	check(Waterfalls.cascade_rooms(["1", "2"], sources, policy).size() == 2, "Overlapping views do not double the water")
+	var foot := Vector3(44.0, 3.8, -48.0)
+	var lip := Vector3(0.0, 2.0, 0.0)
+	upper["profile"] = PackedVector3Array([foot + Vector3.UP * 36.0, foot])
+	upper["out"] = Vector3.LEFT
+	var path := Waterfalls.cascade_line(upper, lip, Vector3.LEFT)
+	check(Waterfalls.cascade_line(upper, lip + Vector3.UP * 4.0, Vector3.LEFT).is_empty(), "A spillway never runs uphill")
+	check(path.size() > 2, "A winding course leaves the basin")
+	if path.size() < 3:
+		return
+	check(path[0].distance_to(foot) < 9.0 and is_equal_approx(path[0].y, foot.y), "The channel starts inside the pool at water level")
+	check(path[path.size() - 1].is_equal_approx(lip), "The channel and lower curtain share a lip")
+	lower.merge({"fed": true, "scale": 1.0, "profile": PackedVector3Array([lip, lip + Vector3.DOWN * 6.0]), "out": Vector3.LEFT})
+	var curtain := Waterfalls.path_of(lower)
+	lower.erase("behind")
+	check(curtain[0].is_equal_approx(lip) and Waterfalls.path_of(lower) == curtain, "Discovering the door leaves the joined curtain in place")
+	var previous := path[0]
+	for k: int in range(1, path.size()):
+		check(previous.y >= path[k].y and path[k].distance_to(previous) > 0.0, "Each step continues downstream")
+		previous = path[k]
+	var river := Waterfalls.cascade_mesh(path, 9.0, 8.0, Vector3.LEFT)
+	var extent := river.get_aabb()
+	check(is_equal_approx(extent.end.y, foot.y) and is_equal_approx(extent.position.y, lip.y), "The stream stays between its pool and the final plunge")
+
+func water_foot() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i.ZERO, "WATER", {})
+	add_room(map, "2", Vector3i.LEFT, "FIELD", {})
+	var overlay := MapOverlay.new()
+	overlay.set_room_entry("1", fall_entry("west", "wall"))
+	BakedFixture.land(map.layout, func(x: int, _y: int) -> float: return 3.0 + (DROP if x < 0 else 0.0))
+	bake_made_up(map, overlay)
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, "1")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await frames(3)
+	var falls := (window.waterfalls as Waterfalls).falls_of("1")
+	check(falls.size() == 1, "A wall fall into a water room is drawn")
+	if falls.size() == 1:
+		var foot: Vector3 = (falls[0]["profile"] as PackedVector3Array)[1]
+		var water: float = window.placement("1").origin.y
+		check(absf(foot.y - water) < 0.1, "Its foot lies on the room's water, not up its bank: foot %.2f, water %.2f" % [foot.y, water])
+	window.queue_free()
+	await frames(2)
 
 func secret_arch() -> void:
 	var map := MapCatalogue.new()
@@ -376,3 +474,75 @@ func real_map(map_path: String, census: bool) -> void:
 	if not drops.is_empty():
 		print("Drops: least %.2f, median %.2f, most %.2f" % [drops[0], drops[drops.size() / 2], drops[drops.size() - 1]])
 	check(not drawn.is_empty(), "At least one of the readings' waterfalls is drawn")
+	var measured: int = 0
+	for id: String in ids:
+		if not entries[id].has("hole"):
+			continue
+		app.navigator.request_room(id, true)
+		await await_frames_until(func() -> bool: return app.window.drawn_whole() and app.window.current == id, 60.0)
+		await frames(3)
+		for fall: Dictionary in (app.window.waterfalls as Waterfalls).falls_of(id):
+			if bool(fall.get("hole", false)) and str(fall["top"]) == id:
+				measured += 1
+				dark_on_rock(catalogue, fall)
+	check(measured > 0, "A fall from a hole in the rock is drawn")
+
+func dark_on_rock(catalogue: MapCatalogue, fall: Dictionary) -> void:
+	var id: String = str(fall["top"])
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(id)
+	var land: FrameLandFile = FrameLandFile.of(catalogue)
+	var height := func(at: Vector3) -> float:
+		var cell := Vector2(app.window.origin.x + at.x / Grid.SIZE, app.window.origin.y - at.z / Grid.SIZE)
+		if frame == MapLayout.WORLD and not land.has_frame(frame):
+			return layout.ground.land_at_point(cell.x * Grid.SIZE, -cell.y * Grid.SIZE)
+		return land.bed_at(frame, cell)
+	var dark := (fall["node"] as Node).get_node("Opening") as MeshInstance3D
+	var arrays: Array = dark.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var inward: Vector3 = -(fall["out"] as Vector3)
+	var depth := func(sample: Vector3) -> float:
+		var at: Vector3 = dark.transform * sample
+		var level: float = at.y + app.window.origin.z * Grid.LEVEL_HEIGHT
+		var before: float = INF
+		for k: int in range(-120, 121):
+			var high: float = height.call(at + inward * (k * 0.05))
+			if high >= level:
+				return at.dot(inward) + (-INF if k == -120 else (k - 1 + (level - before) / (high - before)) * 0.05)
+			before = high
+		return INF
+	var stands := func(sample: Vector3, rock: float) -> float: return rock - (dark.transform * sample).dot(inward)
+	var bare: int = 0
+	var off: int = 0
+	var worst := Vector2(INF, -INF)
+	for point: Vector3 in points:
+		var gap: float = stands.call(point, depth.call(point))
+		if gap == INF:
+			bare += 1
+			continue
+		off += 1 if gap < 0.0 or gap > DARK_MARGIN else 0
+		worst = Vector2(minf(worst.x, gap), maxf(worst.y, gap))
+	var stepped: int = 0
+	var torn: int = 0
+	for face: int in range(0, corners.size(), 3):
+		var middle: Vector3 = (points[corners[face]] + points[corners[face + 1]] + points[corners[face + 2]]) / 3.0
+		var rock: float = depth.call(middle)
+		var near: float = rock
+		var far: float = rock
+		for k: int in 3:
+			var corner: float = depth.call(points[corners[face + k]])
+			near = minf(near, corner)
+			far = maxf(far, corner)
+		var gap: float = stands.call(middle, rock)
+		if gap == INF:
+			bare += 1
+			continue
+		stepped += 1 if gap < 0.0 or gap > DARK_MARGIN else 0
+		torn += 1 if absf(gap) > DARK_MARGIN + far - near else 0
+	var triangles: int = corners.size() / 3
+	print("  dark of the hole at %s: %d points, %d triangles, points stand %.2f..%.2f before the rock, %d middles miss it at a step" % [id,
+		points.size(), triangles, worst.x, worst.y, stepped])
+	check(off == 0, "Each point of the dark of the hole at %s stands 0..%.2f before its rock: %d of %d do not" % [id, DARK_MARGIN, off, points.size()])
+	check(torn == 0, "Each triangle of it misses the rock by no more than a step of the rock under it: %d of %d do" % [torn, triangles])
+	check(bare == 0, "None of it is drawn where there is no rock: %d points and middles" % bare)

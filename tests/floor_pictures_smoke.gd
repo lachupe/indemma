@@ -115,6 +115,8 @@ func run() -> void:
 	late_pictures()
 	fitted_in_either_order()
 	worn_rows_follow_the_fact()
+	smooth_rock_keeps_the_rock_layer()
+	a_way_over_boards_is_the_floor()
 	numbers_cost()
 	one_bad_picture()
 	print("floor_pictures_smoke: " + ("FAILED" if failed else "ok"))
@@ -390,6 +392,24 @@ func fitted_in_either_order() -> void:
 	var plain: ShaderMaterial = RoomAttach.ground_material(null, facts)
 	check(held_slots(plain) != held_slots(after), "the changed floor is not the plain one")
 	check_eq(after.get_shader_parameter(&"own_sloped"), false, "the street floor is not sloped")
+
+func smooth_rock_keeps_the_rock_layer() -> void:
+	var facts: Dictionary = {"terrain_type": 3, "floor_kind": FloorLook.kind_of_floor("rock")}
+	var plain: ShaderMaterial = RoomAttach.ground_material(null, facts)
+	var smooth: ShaderMaterial = RoomAttach.ground_material(null, facts.merged({"smooth_rock": true}))
+	check_eq(first_slot(plain, &"slot_tile").x, first_slot(smooth, &"slot_tile").x, "both finishes sample rock")
+	check(first_slot(smooth, &"slot_tint").w < 0.05, "smooth rock has subdued relief")
+	check(first_slot(smooth, &"slot_more").y < 0.05, "smooth rock has little grain")
+	FloorSlots.set_fact(plain, &"smooth_rock", true)
+	check_eq(held_slots(plain), held_slots(smooth), "late smoothing gives the same slots")
+
+func a_way_over_boards_is_the_floor() -> void:
+	var picture := FloorPicture.new()
+	picture.kinds = PackedInt32Array([-1, -1, 3, -1])
+	for kind: int in [1, 3]:
+		var facts: Dictionary = {"terrain_type": 3, "floor_kind": kind, "culture_floor": 0, "ground_color": Color(0.5, 0.43, 0.31)}
+		var made: Array[Dictionary] = FloorSlots.slots_of(facts, picture)
+		check_eq(made[2], made[0], "a paved way over floor kind %d is drawn as the floor" % kind)
 
 func first_slot(material: ShaderMaterial, key: StringName) -> Vector4:
 	var column: Array = material.get_shader_parameter(key) as Array

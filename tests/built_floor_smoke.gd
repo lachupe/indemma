@@ -10,6 +10,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	flat_and_ramp()
+	street_over_water()
 	drawn_as_walked(NO_HOLES)
 	drawn_as_walked([Rect2(-1.3, 2.15, 2.7, 1.9)] as Array[Rect2])
 	sharp_edges()
@@ -202,3 +203,18 @@ func found_floor(what: String, relief: PackedFloat32Array, want: PackedFloat32Ar
 
 func walked(relief: PackedFloat32Array, at: Vector2) -> float:
 	return GroundHeight.room_drawn_at(relief, PackedFloat32Array(), at)
+
+func street_over_water() -> void:
+	var street := Rect2(1.25, -2.0, 0.5, 2.0)
+	var river := Rect2(1.0, -2.0, 1.0, 0.5)
+	var cut := RoomFloor.water_cut(street, river)
+	check(cut.is_equal_approx(Rect2(-8.0, 4.0, 16.0, 4.0)), "A crossing only opens over its southern half-cell of water")
+	var banks := RoomFloor.floor_without([cut])
+	check(banks.size() == 1 and banks[0].is_equal_approx(Rect2(-8.0, -8.0, 16.0, 12.0)), "The upper street covers the lower lane")
+	var arrays: Array = GroundProducer.relief_arrays(ramped(2.3), [cut], 0.0, PackedFloat32Array(), PackedFloat32Array())
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var edge := -INF
+	for index: int in indices:
+		edge = maxf(edge, vertices[index].z)
+	check(is_equal_approx(edge, cut.position.y), "The relief triangles end at the bank")

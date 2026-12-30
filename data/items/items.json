@@ -11231,9 +11231,23 @@
    "kind": "object",
    "line": "A circular stone well has been built here.",
    "rooms": [
-    "mume:6856793"
+    "mume:6856793",
+    "mume:1680494"
    ],
    "with": "examine well"
+  },
+  "line:a clear spring babbles as cool water trickles out of the ground": {
+   "at": "2026-12-26",
+   "description": "It is full of a clear liquid.",
+   "keywords": [
+    "spring"
+   ],
+   "kind": "object",
+   "line": "A clear spring babbles as cool water trickles out of the ground.",
+   "rooms": [
+    "mume:10112450"
+   ],
+   "with": "examine spring"
   },
   "line:a dense carpet of blue flowers dip their heads in the breeze": {
    "at": "2026-10-10",
@@ -11248,48 +11262,6 @@
    ],
    "with": "examine flowers"
   },
-  "line:a dunadan gateguard is standing here": {
-   "at": "2026-10-01",
-   "description": "A tall and strong Dúnadan soldier on watch duty.\nA Dúnadan gateguard is in an excellent condition.\nA Dúnadan gateguard is using:\n<wielded>            a falchion (used)\n<worn as shield>     a large metal full shield (used)\n<worn on head>       a sturdy, soft leather helmet (used)\n<worn on body>       a guardsman's shirt (used)\n<worn on hands>      a sturdy pair of rigid leather gloves (worn)\n<worn on legs>       a pair of guardsman's pants (flawless)\n<worn on feet>       a sturdy pair of rigid leather boots (used)\n<worn on finger>     a ring\n<worn as belt>       a plain leather belt\n<worn on belt>       a lantern",
-   "keywords": [
-    "dunadan"
-   ],
-   "kind": "object",
-   "line": "A Dunadan gateguard is standing here.",
-   "rooms": [
-    "mume:13013326",
-    "mume:2205711"
-   ],
-   "with": "examine 2.dunadan"
-  },
-  "line:a dunadan soldier is here busily performing his duties": {
-   "at": "2026-10-01",
-   "description": "Strong in stature, he stands before you clothed in sturdy armour with his\ntrusty sword by his side. He stands almost six feet tall with dark hair and a\nstern look on his face.\nA Dúnadan soldier is in an excellent condition.\nA Dúnadan soldier is using:\n<wielded>            a broadsword (flawless)\n<worn as shield>     a large wooden full shield (used)\n<worn on head>       a sturdy, rigid leather helmet (worn)\n<worn on body>       a fine, rigid leather breastplate (used)\n<worn about body>    a blue cloak (well-maintained)\n<worn on arms>       a fine pair of rigid leather sleeves (marred)\n<worn on hands>      a sturdy pair of rigid leather gloves (flawless)\n<worn on legs>       a sturdy pair of rigid leather trousers (used)\n<worn on feet>       a pair of rigid leather boots (neglected)\n<worn on finger>     a ring\n<worn as belt>       a blue leather belt\n<worn on belt>       a lit lantern",
-   "keywords": [
-    "dunadan"
-   ],
-   "kind": "object",
-   "line": "A Dunadan soldier is here busily performing his duties.",
-   "rooms": [
-    "mume:13131583",
-    "mume:16077080",
-    "mume:1621419",
-    "mume:473999",
-    "mume:7804456",
-    "mume:7230324",
-    "mume:7425888",
-    "mume:14735592",
-    "mume:9940865",
-    "mume:15985784",
-    "mume:13885543",
-    "mume:5623456",
-    "mume:10751405",
-    "mume:643920",
-    "mume:7690034",
-    "mume:9103815"
-   ],
-   "with": "examine dunadan"
-  },
   "line:a fine marble chessboard with ivory and ebony pieces is set here": {
    "at": "2026-10-10",
    "description": "An exquisite work of art, this marble chessboard probably required a master\nartisan many weeks of work. Within a drawer in the side of the board you can\nfind a full set of finely crafted ivory and ebony pieces, safely stored for\ntransportation. There is a small bronze plate on the side, with some writing on\nit.",
@@ -11299,7 +11271,9 @@
    "kind": "object",
    "line": "A fine marble chessboard with ivory and ebony pieces is set here.",
    "rooms": [
-    "mume:15795058"
+    "mume:15795058",
+    "mume:15949170",
+    "mume:16565912"
    ],
    "with": "examine chessboard"
   },
@@ -11312,23 +11286,12 @@
    "kind": "object",
    "line": "A huge clock is standing here.",
    "rooms": [
-    "mume:15795058"
+    "mume:15795058",
+    "mume:11103264",
+    "mume:5583725",
+    "mume:1680494"
    ],
    "with": "examine clock"
-  },
-  "line:a large bulletin board, entitled \"board of the free peoples\", is mounted here": {
-   "at": "2026-10-01",
-   "description": "General board - 10 messages (out of 38)\n20097#: A Murder Most Foul (Wooster)\n21802#: A Newcommer First Impressions (Nuì)\n21803#: A Newcommer Impressions: the guild system (Nuì)\n21805#: A Newcommer Impressions: Roleplay (Nuì)\n21841#: Shexit! (the Thain)\n- 21842#: Re: Shexit! (the Master of Buckland)\n- 21843#: Re: Shexit! (Elrond)\n- 21844#: Re: Shexit! (the Mayor of the Shire)\n- 21845#: Re: Shexit! (Lobelia Sackville)\n- 21846#: Re: Shexit! (the Witch-king)",
-   "keywords": [
-    "board"
-   ],
-   "kind": "object",
-   "line": "A large bulletin board, entitled \"Board of the Free Peoples\", is mounted here.",
-   "rooms": [
-    "mume:13131583",
-    "mume:3509168"
-   ],
-   "with": "examine board"
   },
   "line:a large stone fireplace with a roaring fire warms the room": {
    "at": "2026-10-01",
@@ -11339,7 +11302,11 @@
    "kind": "object",
    "line": "A large stone fireplace with a roaring fire warms the room.",
    "rooms": [
-    "mume:13131583"
+    "mume:13131583",
+    "mume:4423844",
+    "mume:16565912",
+    "mume:11830926",
+    "mume:1680494"
    ],
    "with": "examine fireplace"
   },
@@ -11358,6 +11325,19 @@
    ],
    "with": "examine torch"
   },
+  "line:a raft has been left here": {
+   "at": "2026-12-27",
+   "description": "This raft looks like nothing more than a couple of tree-branches lashed\ntogether.",
+   "keywords": [
+    "raft"
+   ],
+   "kind": "object",
+   "line": "A raft has been left here.",
+   "rooms": [
+    "mume:8058646"
+   ],
+   "with": "examine raft"
+  },
   "line:a timetable for the coach to tharbad has been nailed on to a wall": {
    "at": "2026-10-01",
    "description": "On the wooden timetable you can read:\n\n        ------------------------------------------------------------\n        |            FORNOST-BREE-THARBAD COACH SERVICE            |\n        |                                                          |\n        |                     Founded in 2814                      |\n        |                                                          |\n        |       Coaches depart every few hours, stopping at        |\n        | The Nasty Mewlip Inn, Bree, Jasper's Tavern and Tharbad. |\n        |                                                          |\n        |     Only travelers with a valid ticket (sold in the      |\n        |    Traveller's Shop on the west side of this square)     |\n        |   are allowed in. To start your travel you must ENTER    |\n        |  COACH, you may LEAVE once you reach your destination.   |\n        ------------------------------------------------------------",
@@ -11371,6 +11351,32 @@
    ],
    "with": "examine timetable"
   },
+  "line:a welcome sign for new players is here": {
+   "at": "2026-12-26",
+   "description": "Welcome to MUME\n═══════════════\n\nThis is a complex world! If you learn the commands and features, your life may\nbe fulfilling and rewarding; otherwise, it may be frustratingly short!\n\nWe strongly recommend that you read the following information on commands,\nrules, and starting points. Please navigate your web browser to\nhttps://mume.org/new or type the following commands:\n\n  help newcomer  For an introduction to MUME's most important aspects.\n  rules          Rules that all players must observe.\n\nHow to enter Middle-earth\n─────────────────────────\nWhen you have finished reading the above documentation, you should type pray to\nthe tower hills to leave these halls and start the game.\n\nNever forget! Try to role-play...",
+   "keywords": [
+    "sign"
+   ],
+   "kind": "object",
+   "line": "A Welcome Sign for new players is here.",
+   "rooms": [
+    "mume:10578781"
+   ],
+   "with": "look sign"
+  },
+  "line:a woody evergreen plant grows here, with many stems reaching upward": {
+   "at": "2026-12-26",
+   "description": "Its pine-scented evergreen branches reach nearly three feet. They are covered\nin needlelike leaves, and are dotted with small, pale blue flowers. The stems\ncascade about the ground.",
+   "keywords": [
+    "woody"
+   ],
+   "kind": "object",
+   "line": "A woody evergreen plant grows here, with many stems reaching upward.",
+   "rooms": [
+    "mume:8642706"
+   ],
+   "with": "examine woody"
+  },
   "line:an amber-coloured pint of ale sits here in a large frosty mug": {
    "at": "2026-10-10",
    "description": "It is full of a brown liquid.",
@@ -11383,65 +11389,6 @@
     "mume:15795058"
    ],
    "with": "examine pint"
-  },
-  "line:an experienced dunadan officer is standing here, keeping things under control": {
-   "at": "2026-10-01",
-   "description": "The officer looks like a man you wouldn't want to tangle with.\nAn experienced Dúnadan officer is in an excellent condition.\nAn experienced Dúnadan officer is using:\n<wielded>            a longsword (satisfactory)\n<worn as shield>     a large wooden full shield (satisfactory)\n<worn on head>       a soft leather helmet (flawless)\n<worn on body>       a metal breastplate (used)\n<worn on legs>       a fine pair of soft leather trousers (satisfactory)\n<worn on feet>       a fine pair of soft leather boots (worn)\n<worn on finger>     a ring\n<worn as belt>       a plain leather belt\n<worn on belt>       a Fornost gate key",
-   "keywords": [
-    "dunadan"
-   ],
-   "kind": "object",
-   "line": "An experienced Dunadan officer is standing here, keeping things under control.",
-   "rooms": [
-    "mume:13013326",
-    "mume:473999",
-    "mume:9940865",
-    "mume:16077080",
-    "mume:643920",
-    "mume:7690034",
-    "mume:2205711",
-    "mume:15795058"
-   ],
-   "with": "examine dunadan"
-  },
-  "line:cainmir the dunadan, wielding a backsword, is standing here (linkless)": {
-   "at": "2026-10-11",
-   "description": "OB: 20%, DB: 26%, PB: 22%, Armour: 19%. Wimpy: 15. Mood: wimpy.\nNeeded: 339 xp, 0 tp. Gold: 0. Alert: normal.",
-   "keywords": [
-    "backsword"
-   ],
-   "kind": "object",
-   "line": "Cainmir the Dunadan, wielding a backsword, is standing here (linkless).",
-   "rooms": [
-    "mume:13131583"
-   ],
-   "with": "examine backsword"
-  },
-  "line:the butchered corpse of a rooster is lying here": {
-   "at": "2026-10-10",
-   "description": "In the corpse of a rooster (here):\nNothing.",
-   "keywords": [
-    "corpse"
-   ],
-   "kind": "object",
-   "line": "The butchered corpse of a rooster is lying here.",
-   "rooms": [
-    "mume:10751405"
-   ],
-   "with": "examine corpse"
-  },
-  "line:the corpse of a rooster is lying here": {
-   "at": "2026-10-03",
-   "description": "In the corpse of a rooster (here):\nNothing.",
-   "keywords": [
-    "corpse"
-   ],
-   "kind": "object",
-   "line": "The corpse of a rooster is lying here.",
-   "rooms": [
-    "mume:10751405"
-   ],
-   "with": "examine corpse"
   },
   "line:the water of a tiny stream flows softly over the rocks here": {
    "at": "2026-10-10",
@@ -24300,6 +24247,18 @@
    ],
    "source": "https://mumedb.org/item/a+web/",
    "with": "mumedb"
+  },
+  "well-thumbed book": {
+   "at": "2026-12-26",
+   "description": "The cover of the book is made of strong leather and bound carefully resulting\nin a very sturdy book. Inside there are hundreds of pages with illustrations\ndetailing the history of the Second Age. The last chapters of the book where\nSauron was defeated by the Last Alliance of Elves and Men display more wear and\ntear, having been read far more often than earlier chapters.",
+   "keywords": [
+    "book"
+   ],
+   "kind": "carried",
+   "names": [
+    "a well-thumbed book"
+   ],
+   "with": "examine book"
   },
   "wheat cereals": {
    "at": "2025-10-23",

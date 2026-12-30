@@ -40,7 +40,8 @@ GRID_OFFSETS = "[(-1, 0, 0), (0, 1, 0), (1, 0, 0), (0, -1, 0)]"
 LEGEND_DOOR = "legend_home"
 RULE_WORDS = ("space_rules_map.DEATH_FIRE", "space_rules_map.DEATH_WATER", "space_rules_map.DEATH_FALL", "found_family.PERCH_WORDS",
               "found_family.CAVE_WORDS", "found_family.DEN_WORDS", "found_family.PATCH_WORDS", "found_family.BUILDING_WORDS",
-              "space_kind.VILLAGE_NAMES", "space_kind.TOWN_NAMES")
+              "space_kind.VILLAGE_NAMES", "space_kind.TOWN_NAMES",
+              "sky_rule.OVERHEAD", "sky_rule.OPEN_TOP")
 
 INT, FLOAT, STRING, STRINGS, FLOATS = "int", "float", "string", "Array[String]", "Array[float]"
 

@@ -54,6 +54,8 @@ def fitted_leaf(kind, opening, owns):
         if arch:
             return {"kind": kind, "own": False,
                     "why": "the kit's own leaf is not of this arch's form or shape: the plain arched leaf" if None not in owns else ""}
+        if shape == doorway_openings.STEPPED:
+            return {"kind": kind, "own": False, "why": "no leaf of each walled face's kit fits this stepped head and its material: a plain square leaf"}
         return {"kind": PLANK, "own": False, "why": "an arched leaf or a kit leaf out of shape in a %s opening: a plank" % shape}
     if kind in BARS:
         if arch:

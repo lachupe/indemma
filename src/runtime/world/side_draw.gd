@@ -82,12 +82,14 @@ var _fill := SideFill.new()
 var masks: Dictionary[Vector4i, PackedByteArray] = {}
 var _wanted: Array[Vector4i] = []
 var _ring_dirty: bool = true
+var roofing: WindowRoofs
 var _kits := SideKitDraw.new()
 var _shell := CaveShellDraw.new()
 var _trees_seen: String = "-"
 var _looks: Dictionary = {}
 var _material: Material = null
 var _room_now: String = ""
+var _lids: int = 0
 
 func _init() -> void:
 	name = "SideDraw"
@@ -163,7 +165,7 @@ func _process(_delta: float) -> void:
 			FrameBudget.begin(&"side_draw.follow")
 			follow_discovery()
 			follow_body(window.current)
-			follow_inside(window.inside_room(), window.current)
+			follow_inside(window.inside_room(), window.current, roofing.undrawn if roofing != null else Callable(), roofing.walls_state() if roofing != null else 0)
 			FrameBudget.end(&"side_draw.follow")
 			follow_ring(centre, window.budget)
 			if _kits.looks_waiting():
@@ -179,11 +181,15 @@ func _process(_delta: float) -> void:
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
 			var over_rooms: Dictionary = fade.over_rooms if fade != null else {}
 			var cut_rooms: Dictionary = fade.cut_rooms if fade != null else {}
+			var crowned: Dictionary[String, bool] = {}
+			if fade != null:
+				crowned = fade.crowned_rooms()
 			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current, over_rooms, cut_rooms)
+			key.append(crowned.hash())
 			if key != _fade_key:
 				_fade_key = key
 				if fade != null:
-					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout, over_rooms, cut_rooms):
+					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms, window.catalogue.layout, over_rooms, cut_rooms, crowned):
 						fade.kit_walls_changed()
 				if window.catalogue.room_table.has(window.current):
 					SideKitDraw.fade_over(built, window.to_global(here), camera if window.transparent_walls else null)
@@ -214,6 +220,7 @@ func follow_frame(frame: int, storeys: Array[int], doors: Array[String] = []) ->
 				_grade_tiles[tile] = true
 				if tile not in affected:
 					affected.append(tile)
+	_fade_key = []
 	for key: Vector4i in built:
 		built[key].visible = shown_tile(key)
 	if not affected.is_empty():
@@ -309,6 +316,7 @@ func start_fill(near: Vector2, frame: int, keep_drawn: bool = false) -> void:
 	var leans := region_leans()
 	var stands := TypedRead.arr(CONIFERS.data as Dictionary, "stands")
 	leans["conifers"] = conifers_of(catalogue.room_table, pieces, _looks, stands)
+	leans["planted"] = SideFill.planted_spots(catalogue, attached.overlay if attached != null else null)
 	_fill.start(MapBake.in_map(catalogue, SideChunks.FILE), pieces, near, frame, _dial, _looks, leans, keep_drawn)
 
 func fill_now(near: Vector2 = Vector2.ZERO, frame: int = 0) -> void:
@@ -401,15 +409,18 @@ func follow_body(body: String) -> void:
 				affected[tile] = true
 	remask(affected.keys())
 
-func follow_inside(room: String, standing: String = "") -> void:
+func follow_inside(room: String, standing: String = "", undrawn: Callable = Callable(), lids: int = 0) -> void:
 	_room_now = room if standing.is_empty() else standing
 	if is_inside_tree():
-		InsideOnly.follow(get_tree(), room, _room_now)
-	if room == _kits.here and _room_now == _kits.standing:
+		InsideOnly.follow(get_tree(), room, _room_now, undrawn)
+	_kits.undrawn = undrawn
+	if room == _kits.here and _room_now == _kits.standing and lids == _lids:
 		return
+	_lids = lids
 	_kits.here = room
 	_kits.standing = _room_now
-	SideKitDraw.follow_inside(built, room, _room_now)
+	_fade_key = []
+	SideKitDraw.follow_inside(built, room, _room_now, undrawn)
 
 func shows(edge: int) -> bool:
 	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
@@ -473,7 +484,7 @@ func mask_kits(node: Node3D, mask: PackedByteArray) -> void:
 			continue
 		holder.set_meta(SideKitDraw.MASKED_META, not shown)
 		for layer: Node in holder.get_children():
-			(layer as Node3D).visible = shown
+			(layer as Node3D).visible = shown and not layer.has_meta("crown_owns")
 		_fade_key = []
 
 func kit_prepared(posed: Dictionary) -> Dictionary:
@@ -529,6 +540,9 @@ func _make_bank(bank: Array) -> void:
 	if bank[1] is Array:
 		bank[1] = BankMesh.mesh_of(bank[1] as Array)
 
+func boxes_cut(block: bool) -> bool:
+	return _kits.cuts_done(block)
+
 func kit_mesh(mesh_name: String) -> Mesh:
 	return _kits.mesh_of(mesh_name, pieces.kit_meshes.get(mesh_name, {}))
 
@@ -536,6 +550,8 @@ func _make_kit(kit: Array) -> void:
 	var mesh_name: String = kit[3]
 	var facts: Dictionary = pieces.kit_meshes.get(mesh_name, {})
 	var shape: Mesh = kit_mesh(mesh_name)
+	if TypedRead.flag(facts, "box"):
+		_kits.cut_ahead(mesh_name, facts, SideKitDraw.box_sizes(kit[6]).keys())
 	var look_index: int = kit[4]
 	if shape != null:
 		_kits.material_of(shape, mesh_name, pieces.kit_looks[look_index] if look_index < pieces.kit_looks.size() else [], int(kit[5]), facts)
@@ -564,6 +580,9 @@ func clear() -> void:
 
 func tile_position(tile: Vector4i) -> Vector3:
 	return Vector3(tile.z * SidePieces.TILE - _origin.x * Grid.SIZE, (tile.y - _origin.z) * Grid.LEVEL_HEIGHT, -(tile.w * SidePieces.TILE - _origin.y * Grid.SIZE))
+
+func tiles_waiting() -> bool:
+	return visible and (not _wanted.is_empty() or not _steps.is_empty())
 
 func building() -> bool:
 	return _fill.filling() or (visible and (not _wanted.is_empty() or not _steps.is_empty() or (_ring_dirty and not _fill.posed.is_empty())))

@@ -1208,6 +1208,60 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
         self.assertIn(f"stub release --run --resume={kept} --from=6e --kept-record={record}", done.stdout + done.stderr)
         self.assertFalse(moved)
 
+    PREFLIGHT = ('#!/usr/bin/env bash\necho "stub preflight $*"\n[[ -z "${STUB_OWED_RED:-}" ]] || exit 1\n'
+                 'for a in "$@"; do [[ "$a" != --owed=* ]] || rm -f "${a#--owed=}"; done\n')
+
+    def bake_first(self, *args, release_exit=0, **extra):
+        kept, self.owed = Path(self.tmp.name, "kept"), Path(self.tmp.name, "owed.txt")
+        self.owed.write_text("rehearsal\n")
+        preflight = self.main.parent / "world-4/tools/preflight.sh"
+        real = self.worktree
+
+        def worktree(name):
+            wt = real(name)
+            preflight.write_text(self.PREFLIGHT)
+            preflight.chmod(0o755)
+            return wt
+        self.worktree = worktree
+        first = git(self.main, "rev-parse", "origin/main").stdout.strip()
+        return self.land_with(4, "--bake", f"--bake-resume={kept}", f"--bake-first={first}", f"--owed-preflight={self.owed}", *args,
+                              release_exit=release_exit, **extra)
+
+    def test_with_bake_first_no_gate_runs_before_the_kept_bake_goes_on(self):
+        done, moved = self.bake_first(release_exit=1)
+        self.assertIn("stub release --run", done.stdout + done.stderr)
+        self.assertFalse(Path(self.tmp.name, "gate-ran").exists(), done.stdout + done.stderr)
+        self.assertTrue(self.owed.exists())
+        self.assertFalse(moved)
+
+    def test_with_bake_first_the_whole_gate_and_then_the_owed_checks_run_before_the_push(self):
+        done, _ = self.bake_first("--dry-run", STUB_OWED_RED="")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 0, said)
+        self.assertTrue(Path(self.tmp.name, "gate-ran").exists(), said)
+        records = [json.loads(path.read_text()) for path in self.main.glob(".git/gate-results/*.json")]
+        self.assertEqual([record["phase"] for record in records], [""], "one whole gate, no half")
+        self.assertIn("stub preflight --owed=", said)
+        self.assertFalse(self.owed.exists())
+
+    def test_a_red_gate_after_a_bake_first_pushes_nothing(self):
+        done, moved = self.bake_first(STUB_GATE_STATUS="1")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("tests failed", done.stderr)
+        self.assertTrue(self.owed.exists())
+        self.assertFalse(moved)
+
+    def test_a_red_owed_check_pushes_nothing(self):
+        done, moved = self.bake_first(STUB_OWED_RED="1")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("the owed preflight checks are red", done.stderr)
+        self.assertFalse(moved)
+
+    def test_bake_first_goes_with_a_kept_bake(self):
+        done, moved = self.land_with(4, "--bake", "--bake-first=HEAD")
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertFalse(moved)
+
     def test_a_bake_resume_goes_with_bake(self):
         done, moved = self.land_with(4, "--bake-resume=" + str(Path(self.tmp.name, "kept")))
         self.assertEqual(done.returncode, 5, done.stdout + done.stderr)

@@ -1,0 +1,41 @@
+{
+ "name": "dwarf-small-entrance-tomb",
+ "who": "House kit, 2026-12-29",
+ "rooms": [
+  {
+   "room": "map:12918",
+   "frame": "space:entrance-of-a-tomb",
+   "at": [
+    304.25,
+    -171.25,
+    0.0
+   ],
+   "evidence": "FEAT.897: \"This place is quite big\": a cell and a half each way, grown south and east so both ways keep their place.",
+   "size": [
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "room": "map:12919",
+   "frame": "space:entrance-of-a-tomb",
+   "at": [
+    304.0,
+    -170.0,
+    0.0
+   ],
+   "evidence": "FEAT.897: stays north of the entrance."
+  },
+  {
+   "room": "map:12920",
+   "frame": "space:entrance-of-a-tomb",
+   "at": [
+    303.0,
+    -171.0,
+    0.0
+   ],
+   "evidence": "FEAT.897: stays west of the entrance."
+  }
+ ],
+ "spaces": {}
+}

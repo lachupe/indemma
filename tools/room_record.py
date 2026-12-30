@@ -309,8 +309,12 @@ def feature_rows(ctx, rec, rr):
             group = 'ground'
             if field == 'cover':
                 cover = (ctx.overlay('ground') or {}).get('ground_cover')
-                state = (chk.d('drawn', 'readings_ground.json:ground_cover', cover.get('family')) if cover and cover.get('family')
-                         else chk.d('generic', 'readings_ground.json:ground_cover', None))
+                if cover and cover.get('family'):
+                    state = chk.d('drawn', 'readings_ground.json:ground_cover', cover.get('family'))
+                elif cover and rg.withheld(cover, rg.families()['ground_cover']):
+                    state = chk.d('parked', 'readings_ground.json:ground_cover', 'withheld: the ice is the floor the cave shell draws')
+                else:
+                    state = chk.d('generic', 'readings_ground.json:ground_cover', None)
             elif field == 'floor_material':
                 mat = (ctx.overlay('materials') or {}).get('materials') or {}
                 state = chk.d('drawn', 'readings_materials.json:materials', mat.get('floor')) if mat.get('floor') else chk.d('missing', 'readings_materials.json', None)

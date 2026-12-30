@@ -167,7 +167,7 @@ static func read_store(file: String, store_section: String) -> Dictionary:
 	return parsed
 
 static func drop_mistaken(store_section: String, stored: Dictionary) -> int:
-	var dropped: int = 0
+	var dropped: int = ThingWords.clean(stored) if store_section == "items" else 0
 	for wrong: Dictionary in MISTAKEN.get(store_section, []):
 		var key: String = wrong["key"]
 		var field: String = wrong["field"]

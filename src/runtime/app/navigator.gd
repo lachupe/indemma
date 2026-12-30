@@ -63,6 +63,7 @@ const LEFT_GAME: String = "the character left the game"
 const DIED: String = "the character died"
 const RELOADED: String = "the map was loaded again"
 const RELOCATED: String = "the body was put in another room"
+const QUESTION: String = "MUME asks a question"
 
 func travel_command(args: String) -> String:
 	var map: MapCatalogue = ports.map.catalogue()
@@ -81,6 +82,8 @@ func travel_command(args: String) -> String:
 		return "Another client drives this session: #travel is its to give."
 	if session_controller != null and session_controller.engaged():
 		return "Not while fighting or held."
+	if not free_travel() and ports.session.gate.question_open():
+		return "Not while MUME waits for your answer to its question."
 	if route.active():
 		return "Already walking: Escape stops the walk first."
 	if not route.plan(map, from, id):
@@ -108,6 +111,10 @@ func step_route() -> void:
 	if free_travel() and route.active() and ports.body_view.body_room == from:
 		stop_route(BLOCKED)
 	FrameBudget.end(&"nav.route")
+
+func stop_for_question() -> void:
+	if not free_travel():
+		stop_route(QUESTION)
 
 func stop_route(why: String) -> bool:
 	if not route.stop(why):
@@ -350,9 +357,20 @@ func room_key(id: String) -> String:
 func room_dressed(id: String) -> void:
 	if id != ports.body_view.body_room or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(id):
 		return
+	if step_clear(id):
+		return
 	var occupants: RoomOccupants = ports.session.occupants
 	if walker.floor_rect(id) != occupants.room_rect or occupants.ground_view != ports.map.window().view_of(id):
 		place_people(id)
+
+func step_clear(id: String) -> bool:
+	var view: MapRoomView = ports.map.window().view_of(id)
+	var actor: EntityView = ports.body.actor
+	if view == null or view.bridge or StandClear.is_free(StandClear.solids(view), actor.bound_for()):
+		return false
+	actor.move_to(walker.player_spot(id, ports.body.came_from()), RoomOccupants.WALK_SECONDS)
+	place_people(id)
+	return true
 
 ## Stands the room's crowd where the room's layout says: ahead of the player, facing them, or in
 ## the ring around the mobs' spot where a hand has placed that; anyone with a role on the role's

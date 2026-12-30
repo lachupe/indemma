@@ -455,17 +455,11 @@ static func discovery(sources: Sources, id: String) -> Dictionary:
 
 # --- Developer --------------------------------------------------------------------------------------------------------
 
-static func hidden_way(map: MapCatalogue, id: String, direction: String, knowledge: WayKnowledge) -> bool:
-	if not knowledge.way_unknown(map, id, direction):
-		return false
-	var owner: BakedEdges = BakedEdges.of(map)
-	return owner == null or not owner.described(id, direction)
-
 static func unfound_ways(catalogue: MapCatalogue, id: String) -> PackedStringArray:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var unfound: PackedStringArray = []
 	for direction: String in catalogue.room_table.exits(id):
-		if hidden_way(catalogue, id, direction, policy):
+		if policy.vertical_way_hidden(catalogue, id, direction):
 			unfound.append(direction)
 	return unfound
 

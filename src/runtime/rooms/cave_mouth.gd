@@ -239,6 +239,9 @@ static func knob_frame(seed: int, free: bool = false, hand: String = "") -> Dict
 const KNOB_MOUTHS: StringName = &"knob_mouths"
 const KNOB_LEAF_IN: float = 1.1
 const KNOB_LEAF_SUNK: float = 0.14
+const KNOB_BACKING: StringName = &"knob_backing"
+const KNOB_BACKING_GAP: float = 0.01
+const KNOB_PROUD_MOST: float = 1.0
 
 static func knob_stood(icon: PortalIcon) -> void:
 	if icon == null or not icon.has_meta(KNOB) or not icon.has_meta(MouthFrame.FRAME_OPENING) or not icon.is_inside_tree():
@@ -268,7 +271,7 @@ static func knob_leaf_size(icon: PortalIcon) -> Vector2:
 	var scale: Vector3 = icon.global_transform.basis.get_scale()
 	return Vector2(opening.x * scale.x, opening.y * scale.y)
 
-static func knob_seat_leaves(node: Node3D, mouth: Vector2) -> void:
+static func knob_seat_leaves(node: Node3D, icon: PortalIcon, mouth: Vector2, view: Node3D) -> void:
 	var leaves: Array[MeshInstance3D] = WayObject.hung_leaves(node)
 	if leaves.is_empty():
 		return
@@ -277,20 +280,66 @@ static func knob_seat_leaves(node: Node3D, mouth: Vector2) -> void:
 		var here: AABB = Door.of(leaf).transform_at(0.0) * leaf.mesh.get_aabb()
 		shut = here if shut.size == Vector3.ZERO else shut.merge(here)
 	var foot: float = clampf(shut.position.y, -mouth.y * KNOB_LEAF_SUNK, 0.0)
-	var grow: float = (maxf(shut.end.y, mouth.y) - foot) / maxf(shut.size.y, 0.01)
-	var seat := Transform3D(Basis.from_scale(Vector3(1.0, grow, 1.0)), Vector3(0.0, foot - shut.position.y * grow, 0.0))
+	var growth: bool = view != null and str(node.get_meta(WayObject.LEAF_KIND, "")) in WayObject.GROWTH_LEAVES
+	var top: float = mouth.y if growth else maxf(shut.end.y, mouth.y)
+	var grow: float = (top - foot) / maxf(shut.size.y, 0.01)
+	var narrow: float = minf(mouth.x / maxf(shut.size.x, 0.01), 1.0) if growth else 1.0
+	var aside: float = -shut.get_center().x * narrow if growth else 0.0
+	var seat := Transform3D(Basis.from_scale(Vector3(narrow, grow, 1.0)), Vector3(aside, foot - shut.position.y * grow, 0.0))
+	var behind: float = KNOB_LEAF_IN
+	var backing: float = INF
+	if icon.has_meta(KNOB_BACKING):
+		var free: float = TypedRead.num_of(icon.get_meta(KNOB_BACKING)) - KNOB_BACKING_GAP
+		var out: float = minf(free - MouthFrame.FRAME_FRONT - KNOB_LEAF_IN - minf(shut.end.z, shut.position.z + KNOB_PROUD_MOST), 0.0)
+		node.global_transform = node.global_transform.translated_local(Vector3(0.0, 0.0, out))
+		behind += out
+		backing = free - MouthFrame.FRAME_FRONT - behind
 	for leaf: MeshInstance3D in leaves:
 		var door: Door = Door.of(leaf)
 		door.frame = seat * door.frame
-		door.aside = knob_aside(WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle)), mouth.x * 0.5)
+	if growth:
+		lay_growth(node, leaves, mouth.x * 0.5, behind, view)
+	for leaf: MeshInstance3D in leaves:
+		var door: Door = Door.of(leaf)
+		if door.laid == null:
+			door.aside = knob_aside(WayLid.leaf_bounds(leaf, door.transform_at(door.open_angle)), mouth.x * 0.5, behind, backing)
 		leaf.transform = door.transform_at(door.angle)
 
-static func knob_aside(open: AABB, half: float) -> Vector3:
+static func lay_growth(node: Node3D, leaves: Array[MeshInstance3D], half: float, behind: float, view: Node3D) -> void:
+	var ground: Callable = Placement.view_ground(view)
+	var order: Array[MeshInstance3D] = leaves.duplicate()
+	order.sort_custom(func(a: MeshInstance3D, b: MeshInstance3D) -> bool: return shut_box(a).get_center().x < shut_box(b).get_center().x)
+	var fall := Transform3D(Basis.from_scale(Vector3(1.0, LAID_FLAT, 1.0)) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO)
+	for index: int in order.size():
+		var leaf: MeshInstance3D = order[index]
+		var door: Door = Door.of(leaf)
+		var down: Transform3D = fall * door.transform_at(0.0)
+		var box: AABB = down * leaf.mesh.get_aabb()
+		var shift := Vector3(-half - box.end.x if index * 2 < order.size() else half - box.position.x, 0.0, -behind - box.end.z)
+		var middle: Vector3 = view.global_transform.affine_inverse() * (node.global_transform * (box.get_center() + shift))
+		var land := Vector3(middle.x, float(ground.call(middle)), middle.z)
+		shift.y = (node.global_transform.affine_inverse() * (view.global_transform * land)).y - LAID_SUNK - box.position.y
+		var laid := MeshInstance3D.new()
+		laid.name = "%sLaid" % leaf.name
+		laid.mesh = leaf.mesh
+		laid.material_override = leaf.material_override
+		laid.set_meta("made", "growth")
+		laid.transform = Transform3D(Basis(), shift) * down
+		laid.visible = not is_zero_approx(door.angle)
+		node.add_child(laid)
+		door.laid = laid
+		leaf.visible = not is_equal_approx(door.angle, door.open_angle)
+
+static func shut_box(leaf: MeshInstance3D) -> AABB:
+	return Door.of(leaf).transform_at(0.0) * leaf.mesh.get_aabb()
+
+static func knob_aside(open: AABB, half: float, behind: float, backing: float) -> Vector3:
 	var push := Vector3.ZERO
 	if open.position.x < half and open.end.x > -half:
 		push.x = half - open.position.x if open.get_center().x >= 0.0 else -half - open.end.x
-	if open.get_center().z > -KNOB_LEAF_IN:
-		push.z = -KNOB_LEAF_IN - open.get_center().z
+	if open.get_center().z > -behind:
+		push.z = -behind - open.get_center().z
+	push.z = minf(push.z, backing - minf(open.end.z, open.position.z + KNOB_PROUD_MOST))
 	return push
 
 static func knob_opening(word: String) -> Vector2:
@@ -463,7 +512,9 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 		KNOB_LOOK:
 			build_knob(icon, look, bool(mouth["whole"]))
 		ABUTMENT:
-			build_abutment_opening(icon, BridgeFace.over(catalogue, str(EntranceModels.way_of(catalogue, record, way).get("room", "")), ABUT_OPENING))
+			var front: Dictionary = EntranceModels.way_of(catalogue, record, way)
+			var opening: Vector2 = abutment_size(catalogue, str(front.get("room", "")), str(front.get("dir", "")))
+			build_abutment_opening(icon, BridgeFace.over(catalogue, str(front.get("room", "")), opening), opening)
 		FALLS, NONE:
 			pass    # the waterfall draws the way in (the falling water and its dark opening, Waterfalls); `none`: the bake's reason
 		HOLE:
@@ -484,33 +535,36 @@ static func at_water(icon: Node) -> bool:
 	return str(icon.get_meta(MOUTH, "")) == "bank" or str(icon.get_meta(LOOK, "")) in [BANK, ABUTMENT]
 
 
-static func build_abutment_opening(icon: PortalIcon, depth: float) -> void:
-	var stone: Color = BridgeAbutment.colour_for("stone")
-	var wide: float = ABUT_OPENING.x + 2.0 * ABUT_STONE_MARGIN
-	var block := BoxMesh.new()
-	block.size = Vector3(wide, ABUT_OPENING.y + ABUT_STONE_MARGIN + BridgeAbutment.FOOT, depth - ABUT_RECESS)
-	var centre := Vector3(0.0, (ABUT_OPENING.y + ABUT_STONE_MARGIN - BridgeAbutment.FOOT) * 0.5, (depth + ABUT_RECESS) * 0.5)
-	icon.add_piece(block, Transform3D(Basis(), centre), Palette.shade(null, stone, Palette.SATURATION, 0.0, Palette.DETAIL_ROCK), "Abutment")
-	var fan: ArrayMesh = OpeningDark.arch_fan(Vector3(0.0, -ABUT_SILL_UNDER, ABUT_RECESS - ABUT_OFF), Vector3.FORWARD, ABUT_OPENING.x * 0.5,
-		ABUT_OPENING.y + ABUT_SILL_UNDER)
-	var dark: MeshInstance3D = icon.add_piece(fan, Transform3D(), OpeningDark.fan(stone), "Opening")
+static func abutment_size(catalogue: MapCatalogue, room: String, direction: String) -> Vector2:
+	var row: Dictionary = WayRecords.side_row(catalogue, room, direction) if catalogue != null else {}
+	var cut: Dictionary = TypedRead.dict(row, "opening")
+	if str(cut.get("shape", "")) != "open" or WayRecords.shuts(row):
+		return ABUT_OPENING
+	return Vector2(float(cut.get("width", 0.0)), float(cut.get("height", 0.0))).max(ABUT_OPENING)
+
+
+static func build_abutment_opening(icon: PortalIcon, depth: float, opening: Vector2 = ABUT_OPENING) -> void:
+	var fan: ArrayMesh = OpeningDark.arch_fan(Vector3(0.0, -ABUT_SILL_UNDER, ABUT_RECESS - ABUT_OFF), Vector3.FORWARD, opening.x * 0.5,
+		opening.y + ABUT_SILL_UNDER)
+	var gate := Vector4(opening.x * 0.5 * (1.0 + OpeningDark.WANDER * 0.5), opening.y * (1.0 + OpeningDark.WANDER * 0.5) + ABUT_SILL_UNDER,
+		-ABUT_SILL_UNDER, ABUT_OFF - ABUT_RECESS)
+	var dark: MeshInstance3D = icon.add_piece(fan, Transform3D(), OpeningDark.passage(Vector3.BACK, gate, OpeningDark.ROCK, OpeningDark.ROCK), "Opening")
 	DrawReach.none(dark)
 	icon.set_meta(WATER, true)
 	icon.set_meta(KNOB, true)
+	icon.set_meta(MouthFrame.FRAME_OPENING, opening)
+	icon.set_meta(KNOB_BACKING, ABUT_RECESS - ABUT_OFF)
 	icon.set_meta(MIDDLE, 0.0)
 	icon.set_meta("mouth_front", depth)
 	icon.earthen = true
 	icon.refresh_extent()
 
-## The opening in a bridge's abutment (build_abutment_opening()): its width and height over the water, a crack a body passes (as a crawl,
-## CRAWL_SIZE, a little taller); the stone round it either side and over it; how far its sill's middle goes under the water; how far the
-## block's face stands behind the abutment's own face (BridgeAbutment's wall where it is drawn wins: no two faces in one plane); how far
-## the dark stands off the block's face.
 const ABUT_OPENING := Vector2(1.6, 1.9)
-const ABUT_STONE_MARGIN: float = 0.9
 const ABUT_SILL_UNDER: float = 0.15
 const ABUT_RECESS: float = 0.02
 const ABUT_OFF: float = 0.06
+const LAID_FLAT: float = 0.5
+const LAID_SUNK: float = 0.1
 
 ## The frame a mouth is drawn with: the mouth model a hand gave the place (HAND_MOUTH, as knob_frame() sizes it) over the bake's
 ## `baked` frame, which stands only where no hand named one (FIX.851: a hand's model is never dropped, the user, 2026-12-02).

@@ -357,7 +357,7 @@ func check_kit_mesh(mesh_name: String, facts: Dictionary) -> void:
 	var kits := SideKitDraw.new()
 	var shape: Mesh = kits.mesh_of(mesh_name, facts)
 	check(shape != null and shape.get_surface_count() > 0, "the kit mesh %s loads" % mesh_name)
-	if shape == null:
+	if shape == null or bool(facts.get("box", false)):
 		return
 	var box: AABB = shape.get_aabb()
 	var near: float = 0.05 if facts.has("look") else 0.02

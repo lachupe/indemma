@@ -58,7 +58,7 @@ func writers(queue: IoQueue) -> void:
 	remove_tree(folder)
 	var share := FindsShare.new()
 	share.root = folder
-	share.enabled = true
+	share.shares = DataProgramDialog.all_of(true)
 	var outbox: String = folder.path_join("outbox")
 	var entry: Dictionary = {"south": {"description": "A road."}}
 	check(share.queue_update("exits", "mume:2", entry, "dev"), "an update is queued")

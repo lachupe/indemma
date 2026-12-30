@@ -1441,7 +1441,7 @@
 			"room": "map:120599",
 			"frame": "space:entrance-to-the-ruins",
 			"fields": {
-				"wall_kit": "mannish_ruined"
+				"wall_kit": "old_stone_ruined"
 			},
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Entrance to the Ruins keeps the wall it has today, so that it does not take the wall of a room beside it that has a line; our choice. Undo: drop this line (spec small-places-walls-1228)."
 		},
@@ -1449,7 +1449,7 @@
 			"room": "map:4724",
 			"frame": "",
 			"fields": {
-				"wall_kit": "mannish_ruined"
+				"wall_kit": "old_stone_ruined"
 			},
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): A room keeps the wall it has today; our choice. Undo: drop this line (spec small-places-walls-1228)."
 		},
@@ -1457,7 +1457,7 @@
 			"room": "map:17179",
 			"frame": "space:ruined-mill",
 			"fields": {
-				"wall_kit": "mannish_ruined"
+				"wall_kit": "old_stone_ruined"
 			},
 			"evidence": "FEAT.633 (the user, 2026-12-27: \"Every building out there that uses standard city walls kit should be examined and adjusted\"): Top of the Ruined Mill keeps the wall it has today, so that it does not take the wall of a room beside it that has a line; our choice. Undo: drop this line (spec small-places-walls-1228)."
 		}

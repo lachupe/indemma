@@ -207,7 +207,7 @@ func over_tls() -> void:
 	share.dialer = dialer
 	get_root().add_child(share)
 	share.base_url = "https://%s:%d" % [HOST, port]
-	share.enabled = true
+	share.shares = DataProgramDialog.all_of(true)
 	share.wait = 3600.0
 	JsonFile.write(folder.path_join("outbox").path_join("1".repeat(32) + ".json"), {"id": "1".repeat(32), "kind": "request"})
 	share.send_next()

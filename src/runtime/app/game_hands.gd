@@ -559,10 +559,7 @@ func press_keys(rest: String) -> Dictionary:
 	var chord: InputBindings.Chord = InputBindings.parse_chord(rest)
 	if chord == null:
 		return failed("key [Ctrl+][Shift+][Alt+]KEY: '%s' is no key" % rest)
-	var event: InputEventKey = chord.event()
-	for pressed: bool in [true, false]:
-		var turn: InputEventKey = event.duplicate()
-		turn.pressed = pressed
+	for turn: InputEventKey in HeldKeys.keyboard_turns(chord):
 		Input.parse_input_event(turn)
 		await get_tree().process_frame
 		await get_tree().process_frame
@@ -659,6 +656,8 @@ func walk_to(rest: String) -> Dictionary:
 		var before: String = str(ports.body_view.current)
 		if left(here):
 			return failed("the client left on the way")
+		if ports.session.gate.question_open():
+			return failed("MUME asks a question")
 		if not ports.commands.sink.send(direction):
 			return failed(ports.commands.sink.refusal())
 		if not await until(func() -> bool: return str(ports.body_view.current) != before, WALK_STEP_S):

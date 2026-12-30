@@ -39,6 +39,16 @@ def climbs_between(rooms, rid, other):
     return False
 
 
+def led_to(view, layout, rid, side, beyond):
+    """Of the rooms across `side`, the one the way through it leads to: this room's exit, else a one-way coming in. With neither, the
+    one that stands at the side."""
+    standing = land_read.facing_in(layout, rid, beyond)
+    here = [str(room) for room in beyond]
+    led = [room for room in exit_rule.of_room(view.rooms, rid, map_layout.HORIZONTAL[side]) if room in here] \
+        or [room for room in here if rid in exit_rule.of_room(view.rooms, room, map_layout.HORIZONTAL[(side + 2) % 4])]
+    return standing if not led or standing in led else led[0]
+
+
 def across(view, layout, rid, side):
     """The step from the room to the one across `side`. Where either room is a lifted house, the two raises are measured from different
     grounds, so the step is the difference of the floors."""
@@ -47,7 +57,7 @@ def across(view, layout, rid, side):
     beyond = map_layout.beside(layout, rid, side)
     if not beyond:
         return {}
-    other = land_read.facing_in(layout, rid, beyond)
+    other = led_to(view, layout, rid, side, beyond)
     rise = raise_of(layout, other) - raise_of(layout, rid)
     gap = town_hill.side_gap(layout, rid, other, side)
     if gap is not None:
@@ -194,6 +204,36 @@ def controls(view, layout, rid, found_ways=False):
         if found_ways and secret_ramp(view, layout, rid, side, around[EDGE_INDEX[side]], watery):
             ramps.extend(ramp_row(layout, rid, side, around[EDGE_INDEX[side]], (-8.0, 8.0), ends))
     return kept_controls(result + ramps, raised)
+
+
+def street_stairs(view, layout, rid):
+    overlay = view.reads.overlay
+    ways = overlay.rooms().get(rid, {}).get("ways") if overlay is not None else None
+    if not ways or map_layout.frame_of(layout, rid) == map_layout.WORLD:
+        return []
+    ramps = []
+    for side, direction in enumerate(map_layout.HORIZONTAL):
+        if ways.get(direction) != "stairs":
+            continue
+        targets = map_layout.of_room(layout, rid, direction)
+        if len(targets) != 1:
+            continue
+        other = targets[0]
+        if map_layout.frame_of(layout, rid) != map_layout.frame_of(layout, other) or secret_side(view, rid, side, other):
+            continue
+        rect, far = map_layout.rect_of(layout, rid), map_layout.rect_of(layout, other)
+        if not rect_index.stair_across(layout, rid, other, side) or rect_index.rects_overlap(rect, far):
+            continue
+        gap = ground_choice.stand_height(layout, other) - ground_choice.stand_height(layout, rid)
+        if not rm.stair_gap(gap):
+            continue
+        axis = side % 2
+        span = rect_index.overlap_along(rect, far, side)
+        along = [SIZE * ((point - rect[1 - axis]) / rect[3 - axis] - 0.5) for point in span]
+        if not axis:
+            along = [-along[1], -along[0]]
+        ramps.extend(v32.r(value) for value in (side + rm.STRAIGHT_CODE + rm.RAMP_CODE, *along, gap, 0.0, 0.0))
+    return ramps
 
 
 def ramp_row(layout, rid, side, other, ends, heights):

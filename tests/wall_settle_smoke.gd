@@ -92,6 +92,20 @@ func lid_follows_kit_wall(window: MapWindow, camera: Camera3D, focus: Vector3) -
 		return
 	check(false, "The town has a lid that stands unfaded")
 
+func late_piece_fades(window: MapWindow, camera: Camera3D, focus: Vector3) -> void:
+	for view: MapRoomView in window.views.values():
+		for side: int in range(view.wall_groups.size()):
+			if not view.is_wall_faded(side):
+				continue
+			var solid: StandardMaterial3D = view.make_material(Color(0.4, 0.3, 0.2))
+			var piece: MeshInstance3D = view.box(view, Vector3.ZERO, Vector3.ONE, solid)
+			view.fade_with_side(side, piece)
+			window.wall_fade.update_walls(camera, focus)
+			check(view.is_wall_faded(side) and piece.material_override != solid,
+				"The camera still, a piece hung on a faded wall after the fade pass fades with it")
+			return
+	check(false, "The town has a faded wall to hang a piece on")
+
 func run() -> void:
 	var catalogue: MapCatalogue = town()
 	var window := MapWindow.new()
@@ -144,6 +158,7 @@ func run() -> void:
 	check(settled.size() == exact.size() and differ.is_empty(),
 		"Once the camera stops, the walls and lids are as faded from scratch: %s" % [differ])
 	lid_follows_kit_wall(window, camera, end)
+	late_piece_fades(window, camera, end)
 
 	window.refresh("305")
 	await await_frames_until(func() -> bool: return window.drawn_whole() and window.roofing.roofs_dirty.is_empty() and window._owners_dirty.is_empty())

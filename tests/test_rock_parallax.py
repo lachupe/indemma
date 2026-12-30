@@ -1,4 +1,4 @@
-"""The rock's parallax march and its bent normal (FIX.1923), run from the shader's own lines on made-up heights and normals."""
+"""The rock's parallax march, its bent normal and its near-camera read (FIX.1923), run from the shader's own lines on made-up input."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from random import Random
 
 ROOT = Path(__file__).resolve().parent.parent
 INCLUDE = ROOT / "src/shared/world/shaders/rock_parallax.gdshaderinc"
+CAVE = ROOT / "src/runtime/world/shaders/cave_shell_top.gdshader"
 USERS = ("src/runtime/world/shaders/cave_shell_top.gdshader", "src/runtime/world/shaders/rock_mass.gdshader")
 
 
@@ -30,7 +31,10 @@ class Vec(tuple[float, float, float]):
 
     __rmul__ = __mul__
 
-    def __truediv__(self, other: float) -> Vec:
+    def __truediv__(self, other: object) -> Vec:
+        if isinstance(other, Vec):
+            return Vec(a / b for a, b in zip(self, other, strict=True))
+        assert isinstance(other, (int, float))
         return self * (1.0 / other)
 
     @property
@@ -46,8 +50,8 @@ class Vec(tuple[float, float, float]):
         return self[2]
 
 
-def vec3(value: float) -> Vec:
-    return Vec((value, value, value))
+def vec3(*values: float) -> Vec:
+    return Vec(values * 3 if len(values) == 1 else values)
 
 
 def length(a: Vec) -> float:
@@ -70,7 +74,14 @@ def largest(a: Vec | float, b: Vec | float) -> Vec | float:
     return max(a, b)
 
 
-def smoothstep(low: Vec, high: Vec, at: Vec) -> Vec:
+def smoothstep(low: Vec | float, high: Vec | float, at: Vec | float) -> Vec | float:
+    if not isinstance(at, Vec):
+        assert isinstance(low, (int, float))
+        assert isinstance(high, (int, float))
+        k = min(max((at - low) / (high - low), 0.0), 1.0)
+        return k * k * (3.0 - 2.0 * k)
+    assert isinstance(low, Vec)
+    assert isinstance(high, Vec)
     ramp = [min(max((x - a) / (b - a), 0.0), 1.0) for a, b, x in zip(low, high, at, strict=True)]
     return Vec(k * k * (3.0 - 2.0 * k) for k in ramp)
 
@@ -87,15 +98,15 @@ def mix(a: float, b: float, k: float) -> float:
     return a + (b - a) * k
 
 
-def body(name: str) -> str:
-    text = INCLUDE.read_text()
+def body(name: str, path: Path = INCLUDE) -> str:
+    text = path.read_text()
     found = re.search(rf"^\w+ {name}\(([^)]*)\) \{{\n(.*?)^\}}$", text, re.M | re.S)
     assert found, name
     return found.group(0)
 
 
-def shader_function(name: str) -> Callable[..., object]:
-    lines = body(name).splitlines()
+def shader_function(name: str, path: Path = INCLUDE) -> Callable[..., object]:
+    lines = body(name, path).splitlines()
     arguments = [a.split()[-1] for a in lines[0].split("(", 1)[1].rsplit(")", 1)[0].split(",")]
     out = [f"def {name}({', '.join(arguments)}):"]
     depth = 1
@@ -109,7 +120,8 @@ def shader_function(name: str) -> Callable[..., object]:
         opens = re.fullmatch(r"if \((.*)\) \{", code)
         out.append("    " * depth + (f"if {opens.group(1)}:" if opens else code))
         depth += 1 if opens else 0
-    scope: dict[str, object] = {"dot": dot, "normalize": normalize, "mix": mix, "max": largest, "vec3": vec3, "length": length, "abs": absolute, "pow": power, "smoothstep": smoothstep}
+    scope: dict[str, object] = {"dot": dot, "normalize": normalize, "mix": mix, "max": largest, "vec3": vec3, "length": length, "abs": absolute, "pow": power, "smoothstep": smoothstep, "sqrt": math.sqrt}
+    scope.update({k: float(v) for k, v in re.findall(r"^const float (\w+) = ([\d.]+);$", path.read_text(), re.M)})
     exec("\n".join(out), scope)
     function = scope[name]
     assert callable(function)
@@ -200,6 +212,69 @@ class RockParallax(unittest.TestCase):
             self.assertIn("rock_parallax_unfolded(rock_normal, VERTEX, ", text, path)
             self.assertNotRegex(text, r"dFd[xy]\(rock_world\)", path)
             self.assertNotRegex(text, r"texture\(rock_(map|normals), u[xyz]\)", path)
+
+
+PIXEL = 2.0 * math.tan(math.radians(72.0) / 2.0) / 800.0
+TEXEL = 13.0 / 1024.0
+
+
+def wall_gradients(random: Random, distance: float) -> tuple[Vec, Vec]:
+    across = direction(random)
+    other = direction(random)
+    down = normalize(other - across * dot(across, other))
+    return across * (PIXEL * distance), down * (PIXEL * distance * random.uniform(1.0, 6.0))
+
+
+class RockNear(unittest.TestCase):
+    def test_a_second_finer_read_comes_in_only_where_the_stone_picture_is_enlarged(self) -> None:
+        fine = shader_function("stone_fine", CAVE)
+        random = Random(1923)
+        for _ in range(4000):
+            distance = math.exp(random.uniform(math.log(0.5), math.log(40.0)))
+            weight = fine(*wall_gradients(random, distance))
+            assert isinstance(weight, float)
+            pixels = TEXEL / (PIXEL * distance)
+            if pixels <= 0.999:
+                self.assertAlmostEqual(weight, 0.0, places=6)
+            if pixels > 1.02:
+                self.assertGreater(weight, 0.0)
+            if pixels >= 2.0:
+                self.assertAlmostEqual(weight, 1.0, places=6)
+        last = 1.0
+        for step in range(1, 800):
+            weight = fine(Vec((PIXEL * step * 0.02, 0.0, 0.0)), Vec((0.0, PIXEL * step * 0.02, 0.0)))
+            assert isinstance(weight, float)
+            self.assertLessEqual(weight, last + 1e-9)
+            self.assertLess(last - weight, 0.05)
+            last = weight
+        ratio = re.search(r"^const float ROCK_FINE = ([\d.]+);$", CAVE.read_text(), re.M)
+        assert ratio
+        self.assertLessEqual(TEXEL / float(ratio.group(1)) / (PIXEL * 2.0), 1.5)
+
+    def test_the_finer_read_breaks_up_the_coarse_one_and_keeps_its_brightness(self) -> None:
+        shade = shader_function("stone_shade", CAVE)
+        mean = Vec((0.3, 0.25, 0.2))
+        light, dark = mean * 1.4, mean * 0.6
+        self.assertEqual(shade(light, dark, mean, 0.0), light)
+        half = shade(light, mean, mean, 1.0)
+        assert isinstance(half, Vec)
+        for got, want in zip(half, mean * 1.2, strict=True):
+            self.assertAlmostEqual(got, want)
+        for weight in (0.3, 1.0):
+            total = vec3(0.0)
+            for coarse in (light, dark):
+                for near in (light, dark):
+                    out = shade(coarse, near, mean, weight)
+                    assert isinstance(out, Vec)
+                    total = total + out * 0.25
+            for got, want in zip(total, mean, strict=True):
+                self.assertAlmostEqual(got, want)
+
+    def test_colour_and_bump_are_both_read_again_finer(self) -> None:
+        for name, coarse in (("stone_read", "stone_colour"), ("stone_tilt", "stone_slope")):
+            text = body(name, CAVE)
+            self.assertIn("stone_fine(qx, qy)", text, name)
+            self.assertIn(f"{coarse}(q * ROCK_FINE, qx * ROCK_FINE, qy * ROCK_FINE, w, layer)", text, name)
 
 
 if __name__ == "__main__":

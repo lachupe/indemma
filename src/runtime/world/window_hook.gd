@@ -14,3 +14,6 @@ func building() -> bool:
 
 func forget_meshes() -> void:
 	pass
+
+func see_past(_camera: Camera3D, _focus: Vector3, _see_through: bool) -> void:
+	pass

@@ -59,12 +59,12 @@ static func reach_along() -> float:
 static func reach_up() -> float:
 	return WINDOW_HEIGHT * 0.5 + TRIM_REACH
 
-static func wall_holds(facts: Dictionary, along: float, middle_y: float) -> bool:
+static func wall_holds(facts: Dictionary, along: float, middle_y: float, reach: float = reach_along()) -> bool:
 	if not TypedRead.flag(facts, "drawn"):
 		return false
 	if TypedRead.num(facts, "foot", INF) > middle_y - reach_up() or TypedRead.num(facts, "top", 0.0) < middle_y + reach_up():
 		return false
-	return RoomBuild.wall_run(facts, along - reach_along(), along + reach_along())
+	return RoomBuild.wall_run(facts, along - reach, along + reach)
 
 static func outer_face(facts: Dictionary) -> float:
 	var half: float = Grid.SIZE * 0.5
@@ -73,14 +73,32 @@ static func outer_face(facts: Dictionary) -> float:
 		inner = minf(inner, TypedRead.num(span, "face", half))
 	return 2.0 * half - inner
 
+static func faces_a_room(catalogue: MapCatalogue, id: String, side: int, from: float, to: float) -> bool:
+	var rect: Rect2 = catalogue.layout.rect_of(id)
+	var span: Vector2 = RectIndex.side_span(rect, side)
+	var cells: float = (span.y - span.x) / Grid.SIZE * (1.0 if side < 2 else -1.0)
+	var middle: float = (span.x + span.y) * 0.5
+	var low: float = minf(middle + from * cells, middle + to * cells)
+	var high: float = maxf(middle + from * cells, middle + to * cells)
+	for other: Variant in catalogue.layout.beside(id, side):
+		var other_id: String = str(other)
+		if other_id == id or not catalogue.room_table.has(other_id) or BakedRooms.look_sky(catalogue, other_id) == BakedRooms.OPEN:
+			continue
+		var shared: Vector2 = RectIndex.overlap_along(rect, catalogue.layout.rect_of(other_id), side)
+		if minf(high, shared.y) - maxf(low, shared.x) > MapLayout.RECT_EPSILON:
+			return true
+	return false
+
 static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if room == null or room.miniature or catalogue == null or catalogue.layout == null:
 		return found
 	if BuildingIndex.resolved(catalogue, "owners").has(room.id) or HouseKitCrown.owns_room(room.id):
 		return found
-	if not MapLayout.unit_room(catalogue.layout, room.id) or not inhabited(catalogue, room.id):
+	if not inhabited(catalogue, room.id):
 		return found
+	var stretch: Vector2 = catalogue.layout.dims_of(room.id) * catalogue.layout.ground.relief_scale(room.id)
+	var shape: Basis = RectIndex.shape_back(stretch)
 	var use: WindowLight.Use = WindowLight.use_of(catalogue, [room.id])
 	var half: float = Grid.SIZE * 0.5
 	for side: int in range(4):
@@ -89,15 +107,19 @@ static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionar
 		var facts: Dictionary = RoomBuild.side(room, side)
 		var normal: Vector3 = room.normals[side]
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
-		var out: float = outer_face(facts) - FRAME_DEPTH * 0.5
-		for idx: int in range(OFFSETS_TWO.size()):
-			var along: float = OFFSETS_TWO[idx]
+		var reach: float = reach_along() / (stretch.y if side % 2 == 0 else stretch.x)
+		var out: float = outer_face(facts) - FRAME_DEPTH * 0.5 / (stretch.x if side % 2 == 0 else stretch.y)
+		var offsets: Array[float] = OFFSETS_TWO
+		if reach >= OFFSETS_TWO[1]:
+			offsets = [0.0]
+		for idx: int in range(offsets.size()):
+			var along: float = offsets[idx]
 			var middle_y: float = DrawnGround.in_room(room, normal * (half - 0.8) + tangent * along) + WINDOW_BASE_Y
-			if not wall_holds(facts, along, middle_y):
+			if not wall_holds(facts, along, middle_y, reach) or faces_a_room(catalogue, room.id, side, along - reach, along + reach):
 				continue
 			var light: Color = WindowLight.pane(room.id, use, WindowLight.Floor.GROUND, "", "%d|%d" % [side, idx])
 			found.append({"side": side, "blind": blind_to_way(catalogue, room.id, side), "along": along, "at": normal * out + tangent * along + Vector3.UP * middle_y,
-				"yaw": atan2(normal.x, normal.z), "normal": normal, "tangent": tangent, "light": light, "sx": 1.0, "sy": 1.0})
+				"yaw": atan2(normal.x, normal.z), "normal": normal, "tangent": tangent, "light": light, "shape": shape})
 	return found
 
 static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
@@ -114,7 +136,11 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 static func _stand(room: MapRoomView, placements: Array[Dictionary], blind_rooms: PackedStringArray) -> void:
 	var trim_xforms: Array[Transform3D] = []
 	for p: Dictionary in placements:
-		_add_window_trim(trim_xforms, Basis(Vector3.UP, TypedRead.num(p, "yaw")), p["at"], p["normal"], p["tangent"], 1.0, 1.0, true)
+		var trim: Array[Transform3D] = []
+		_add_window_trim(trim, Basis(Vector3.UP, TypedRead.num(p, "yaw")), Vector3.ZERO, p["normal"], p["tangent"])
+		var shaped := Transform3D(p["shape"] as Basis, p["at"])
+		for piece: Transform3D in trim:
+			trim_xforms.append(shaped * piece)
 	if placements.is_empty():
 		return
 	var frame_mesh: BoxMesh = MaterialLibrary.shapes().box(Vector3(WINDOW_WIDTH + 0.14, WINDOW_HEIGHT + 0.14, FRAME_DEPTH))
@@ -132,14 +158,13 @@ static func _stand(room: MapRoomView, placements: Array[Dictionary], blind_rooms
 	var lights: Array[Color] = []
 	for i: int in range(placements.size()):
 		var p: Dictionary = placements[i]
-		var sx: float = TypedRead.num(p, "sx", 1.0)
-		var sy: float = TypedRead.num(p, "sy", 1.0)
-		var basis := Basis(Vector3.UP, TypedRead.num(p, "yaw", 0.0)) * Basis.from_scale(Vector3(sx, sy, 1.0))
+		var shape: Basis = p["shape"]
+		var basis: Basis = shape * Basis(Vector3.UP, TypedRead.num(p, "yaw", 0.0))
 		var at: Vector3 = p["at"]
 		var normal: Vector3 = p["normal"]
 		poses.append(Transform3D(basis, at))
 		frame_batch.set_instance_transform(i, poses[i])
-		pane_poses.append(Transform3D(basis, at + normal * (FRAME_DEPTH * 0.5 + 0.015)))
+		pane_poses.append(Transform3D(basis, at + shape * normal * (FRAME_DEPTH * 0.5 + 0.015)))
 		lights.append(p["light"])
 	var laid: PackedFloat32Array = WindowLight.lay(pane_batch, pane_poses, lights)
 	var frames: MultiMeshInstance3D = DrawReach.batch(frame_batch, FarLevels.bias_of(poses))
@@ -168,16 +193,14 @@ static func warm_drawn() -> Array[Dictionary]:
 	return [{"piece": panes}]
 
 static func _add_window_trim(out: Array[Transform3D], basis: Basis, at: Vector3, normal: Vector3,
-		tangent: Vector3, sx: float, sy: float, shutters: bool) -> void:
-	var w: float = WINDOW_WIDTH * sx
-	var h: float = WINDOW_HEIGHT * sy
+		tangent: Vector3) -> void:
+	var w: float = WINDOW_WIDTH
+	var h: float = WINDOW_HEIGHT
 	var out_z: float = FRAME_DEPTH * 0.5 + 0.04
 	out.append(Transform3D(basis * Basis.from_scale(Vector3(w + 0.34, 0.13, 0.24)),
 		at + normal * (out_z + 0.02) - Vector3.UP * (h * 0.5 + 0.09)))
 	out.append(Transform3D(basis * Basis.from_scale(Vector3(w + 0.30, 0.12, 0.20)),
 		at + normal * out_z + Vector3.UP * (h * 0.5 + 0.09)))
-	if not shutters:
-		return
 	var sw: float = w * 0.40
 	var sx_off: float = w * 0.5 + sw * 0.5 + SHUTTER_GAP
 	for side_sign: float in [-1.0, 1.0]:

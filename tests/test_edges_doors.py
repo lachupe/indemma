@@ -126,6 +126,21 @@ class TheDoorOfARecord(unittest.TestCase):
         self.assertEqual(made.doors.door("1", "east")["size"], 2.0)
 
 
+class TheLeafOfAWayThroughATownWall(unittest.TestCase):
+    def kind(self, course_gate):
+        step = world({"1": {"east": door(["2"], "irongate")}, "2": {"west": door(["1"], "irongate")}}, PAIR)
+        edge = emitted(step)["1:east|2:west"]
+        edge["doorway"] = {"opening": {"width": 2.0, "height": 2.7, "depth": 1.29, "shape": "square"}}
+        with mock.patch.object(doors, "course_gate", side_effect=lambda _step, rid, _direction: course_gate if rid == "2" else ""):
+            return way_sides.row(step, edge)["leaf"]["kind"]
+
+    def test_the_doorway_the_town_wall_replaces_never_decides_what_the_door_is_made_of(self):
+        self.assertEqual(self.kind("town-gate"), "iron_gate")
+
+    def test_bars_in_a_square_doorway_that_stands_are_still_a_plank(self):
+        self.assertEqual(self.kind(""), "plank")
+
+
 class TheNameTheLookIsReadFrom(unittest.TestCase):
     def test_a_name_of_a_material_wins_over_the_name_the_door_is_called(self):
         self.assertEqual(doors.door_named("rocks", ["rocks", "oakdoor"], False), "oakdoor")
@@ -354,7 +369,7 @@ class TheKindOfAnArch(unittest.TestCase):
     def test_the_elves_arch_stands_in_an_elven_room_or_an_elven_wall(self):
         self.assertEqual(door_look.arch_of(ARCH, "elven", "", False)["kind"], "elven_open")
         for kit in wall_kits.kits():
-            if wall_kits.people_kit(kit).startswith("elven"):
+            if wall_kits.people_of(kit).startswith("elven"):
                 self.assertEqual(door_look.arch_of(ARCH, "", kit, False)["kind"], "elven_open", kit)
 
     def test_a_kit_that_stands_in_for_the_elves_house_in_a_place_has_their_arch(self):
@@ -363,14 +378,15 @@ class TheKindOfAnArch(unittest.TestCase):
         for kit in stands | {wall_kits.inside_kit(placed) for placed in stands} - {""}:
             self.assertEqual(door_look.arch_of(ARCH, "", kit, False)["kind"], "elven_open", kit)
 
-    def test_an_arch_takes_the_walls_kit_only_where_that_kit_is_worked_and_has_a_gate(self):
+    def test_an_arch_takes_the_walls_kit_only_where_that_kit_is_worked_or_hewn_and_has_a_gate(self):
         lent = 0
         for kit in list(wall_kits.kits()) + ["", "no_such"]:
             found = door_look.arch_of(ARCH, "", kit, False)
             self.assertIn(found["kit"], ("", kit, "elven"), kit)
             if found["kind"] == "kit" and found["kit"]:
                 lent += 1
-                self.assertTrue(wall_kits.has_piece(kit, "gate") and wall_kits.base(kit) == "worked", kit)
+                self.assertTrue(wall_kits.has_piece(kit, "gate"), kit)
+                self.assertTrue(wall_kits.base(kit) == "worked" or wall_kits.row(kit)["stone"] == "hewn", kit)
         self.assertTrue(lent)
 
 

@@ -356,6 +356,32 @@ class FilledComponentsTest(unittest.TestCase):
         low, high = roof[0]
         self.assertGreater(high[0] - low[0], 16.0)
 
+    def test_a_room_under_rock_takes_no_roof(self):
+        from tools.house_lab import city_crowns
+        ed, rooms = self.frame({"1": self.row(217.5, -13.5, 1.0, 1.0)}, {"1": {}})
+        rooms["1"]["under_rock"] = True
+        _, kept = city_crowns._collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
+        self.assertEqual(kept, [])
+
+    def test_a_hall_that_is_not_whole_cells_takes_no_roof(self):
+        from tools.house_lab import city_crowns
+        ed, rooms = self.frame({"1": self.row(217.5, -13.5, 1.75, 1.0)}, {"1": {}})
+        _, kept = city_crowns._collect_components(ed, rooms, "space:fornost-erain", whole_cells=True)
+        self.assertEqual(kept, [])
+
+    def test_no_door_is_hung_on_a_hidden_way(self):
+        from tools.house_lab import city_crowns
+        ed, rooms = self.frame(
+            {"1": self.row(217.5, -13.5, 1.0, 1.0), "2": self.row(217.5, -14.5, 1.0, 1.0, sky="open"),
+             "3": self.row(218.5, -13.5, 1.0, 1.0, sky="open")},
+            {"1": {"south": "2"}},
+        )
+        ed["edges"] = [hidden_way("1", "south", "2", "north")]
+        frooms = ed["frames"]["space:fornost-erain"]["rooms"]
+        self.assertEqual(city_crowns._open_door(["1"], rooms, frooms, ed), ("", None))
+        rooms["1"]["exits"]["east"] = {"target": "3"}
+        self.assertEqual(city_crowns._open_door(["1"], rooms, frooms, ed)[0], "east")
+
 
 class GarrisonBodiesTest(unittest.TestCase):
     def row(self, x, y, w, h, storey=0, sky="roofed"):
@@ -591,6 +617,36 @@ class GarrisonBodiesTest(unittest.TestCase):
         self.assertTrue(any(p["part"] in ("portal", "gate_arch") for p in crown["placements"]))
         self.assertEqual([p["way"] for p in crown["shut"] if "way" in p], [["1", "north"]])
 
+    def wall_row_under_an_upper_way(self, secret: bool):
+        from tools.house_lab import city_crowns
+        frooms = {"1": self.row(9.5, -0.5, 1, 1), "3": self.row(10.5, -0.5, 1, 1), "5": self.row(9.5, -0.5, 1, 1, 1), "6": self.row(8.5, -0.5, 1, 1, 1),
+                  "7": self.row(9.5, -0.5, 1, 1, 3), "8": self.row(8.5, -0.5, 1, 1, 3)}
+        rooms = {"5": {"exits": {"west": {"target": "6"}}}, "7": {"exits": {"west": {"target": "8"}}}}
+        way = hidden_way("5", "west", "6", "east") if secret else {"a": "5", "b": "6", "dir_a": "west", "dir_b": "east"}
+        cells, body = [(10, 0), (11, 0)], ["1", "3"]
+        gaps = city_crowns._upper_gaps(cells, frooms, rooms, {"edges": [{**way, "doorway": {"opening": {"width": 2.8, "height": 3.4}}}]})
+        return city_crowns._extract_crown(
+            city_crowns._wall_fixture(cells), city_crowns._anchor_at(cells, cells[0]), body, stone_colour=city_crowns.FORNOST_WALL_TONE,
+            placements_of=lambda rows: city_crowns._wall_placements(cells, rows, gaps=gaps))
+
+    def west_solids(self, crown: dict, height: float) -> list[tuple[float, float]]:
+        from tools.house_lab import city_crowns
+        boxes = [box_of(p) for p in crown["placements"] if p["shape"] == "box" and p["layer"] != "roof"]
+        at = height - float(city_crowns.P.LEVEL)
+        return sorted((low[2], high[2]) for low, high in boxes if low[0] < -7.5 and low[1] < at < high[1])
+
+    def test_a_wall_row_leaves_the_way_of_a_room_standing_over_it_open(self):
+        crown = self.wall_row_under_an_upper_way(False)
+        for height, shut in ((2.0, True), (4.5, True), (5.0, False), (7.9, False), (8.2, True)):
+            self.assertEqual(any(low < 0.0 < high or -1.3 < low < 1.3 for low, high in self.west_solids(crown, height)), shut, height)
+        self.assertEqual([p["part"] for p in crown["placements"] if p["part"] == "blind_glass"], [])
+        feet = [(p["origin"], p["size"]) for p in crown["placements"] if p["part"] == "plinth"]
+        self.assertEqual(len(feet), len({str(foot) for foot in feet}))
+
+    def test_a_hidden_way_over_a_wall_row_is_never_walled_in_silence(self):
+        with self.assertRaises(ValueError):
+            self.wall_row_under_an_upper_way(True)
+
     def test_window_words_name_the_room_sides_and_not_neighbouring_doors(self):
         from tools.house_lab import city_crowns
         self.assertEqual(city_crowns._window_sides("Small windows high on the northern wall."), {"north"})
@@ -654,6 +710,37 @@ class GarrisonBodiesTest(unittest.TestCase):
         with open(FORNOST_PATH, encoding="utf-8") as handle:
             stored = json.load(handle)
         self.assertEqual(stored, json.loads(json.dumps(city_crowns.build_fornost_crowns())))
+
+    def test_upper_glass_stays_glass_without_duplicate_keys(self):
+        from tools.house_lab import city_crowns, plan
+        for path in (FORNOST_PATH, os.path.join(ROOT, "data", "house_kit", "ring_houses.json")):
+            with open(path, encoding="utf-8") as handle:
+                doc = json.load(handle)
+            entries = doc.get("crowns", doc)
+            for name, entry in entries.items():
+                keys = [p["key"] for p in entry["placements"]]
+                self.assertEqual(len(keys), len(set(keys)), f"{path}:{name}")
+                for p in entry["placements"]:
+                    if p["key"].endswith("/glass"):
+                        self.assertEqual(p["part"], "blind_glass", f"{path}:{name}:{p['key']}")
+                        self.assertEqual(p["material"], "glass", f"{path}:{name}:{p['key']}")
+        fix, _axz = city_crowns._build_fixture("glass-check", "Glass check", [(0, 0)], 2, "x", "gable", "shingle", 40, door_side="south", old=True)
+        built = plan.build(fix, 0)
+        glass = [p for p in built["placements"] if p["key"].endswith("/glass")]
+        self.assertTrue(glass)
+        for p in glass:
+            self.assertEqual(p["part"], "blind_glass")
+            self.assertEqual(p["material"], "glass")
+
+    def test_battlement_clamps_merlon_to_short_run(self):
+        from tools.house_lab import city_crowns
+        rows = city_crowns._battlement("south", [(0.0, 0.5)], 16.0, 12.0)
+        merlons = [p for p in rows if p["part"] == "merlon"]
+        self.assertEqual(len(merlons), 1)
+        low, high = box_of(merlons[0])
+        self.assertLessEqual(merlons[0]["size"][0], 0.5 + 1e-6)
+        self.assertGreaterEqual(low[0], -1e-6)
+        self.assertLessEqual(high[0], 0.5 + 1e-6)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,28 @@
+{
+	"name": "rivendell-living-faces",
+	"who": "House kit Rivendell, 2026-12-29, FIX.2329",
+	"rooms": [
+		{
+			"room": "map:114377",
+			"frame": "space:sudo-s-homestead-among-roots-and-vines",
+			"fields": {
+				"wall_kits_by_side": {
+					"east": "elven_living_wood",
+					"north": "elven_living_wood",
+					"south": "elven_living_wood"
+				}
+			},
+			"evidence": "FIX.2329. Sudo's Homestead has thick roots forming three walls, 'besides the one to the west'. Keep the fresh timbers and simple wooden door on the west. Undo by dropping this room's wall_kits_by_side."
+		},
+		{
+			"room": "map:119444",
+			"frame": "space:a-terrace",
+			"fields": {
+				"wall_kits_by_side": {
+					"east": "elven_living_wood"
+				}
+			},
+			"evidence": "FIX.2329. Gray's Dwelling describes only the eastern wall as 'crooked and bark-like'. Leave the south bookshelf wall, west exit and north wall alone. Undo by dropping this room's wall_kits_by_side."
+		}
+	]
+}

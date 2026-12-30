@@ -146,8 +146,8 @@ func settings_checks(hud: Hud) -> void:
 func layout_checks(hud: Hud, screen: Vector2) -> void:
 	for feature: Node in app.features:
 		if feature is LiveCapture:
-			check((feature as LiveCapture).mark.get_parent() == hud.top_strip.status,
-				"live capture button is attached beside the link mark in the one top strip")
+			check(hud.top_strip.status.get_node_or_null("CaptureMark") == null,
+				"live capture adds no icon to the top strip")
 	var console: ConsolePanel = app.console
 	var log_width: float = clampf(screen.x * Hud.LOG_SHARE, Hud.LOG_MIN, Hud.LOG_MAX)
 	check(near(console.position.x, Hud.INSET, 0.5) and near(console.size.x, log_width, 0.5),
@@ -175,16 +175,16 @@ func layout_checks(hud: Hud, screen: Vector2) -> void:
 		and (hud.log_layer.layer > hud.base.layer or (hud.log_layer.layer == hud.base.layer and hud.log_layer.get_index() > hud.base.get_index())),
 		"drawn under the transcript, whose layer is drawn over the frame's")
 	var group: GroupFrames = hud.group
-	check(group.position == Vector2(maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP + GroupButton.ROOM, hud.below_line(hud.top_strip.get_rect().end.y + Hud.EDGE_PAD))
+	check(group.position == Vector2(maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.below_line(hud.top_strip.get_rect().end.y + Hud.EDGE_PAD))
 		and near(group.column_width, maxf(hud.map_corner.position.x - Hud.REGION_GAP - group.position.x, 0.0), 0.5),
 		"the group's place runs across the top from the frame's right to the minimap's left: %s, %f wide" % [group.position, group.column_width])
 	check(hud.bars.position.x >= console.get_rect().end.x and near(hud.bars.get_rect().end.y, screen.y - Hud.BOTTOM_INSET, 0.5)
 		and not hud.bars.get_rect().intersects(console.get_rect()) and hud.stats.visible and hud.skill_buttons.visible and not hud.target.visible,
 		"with the bottom bars' place right of the transcript on the bottom inset; the cells and the figures stand before MUME names a character, as in the game (HUD v1, second round), no target")
 	check(near(hud.stats.get_rect().end.x, hud.right_edge(screen), 0.5) and hud.stats.get_rect().end.y <= hud.system.position.y + 0.5
-		and (not hud.mode_row.visible or hud.stats.get_rect().end.y <= hud.mode_row.position.y + 0.5)
+		and (not hud.mode_row.visible or hud.mode_row.get_rect().end.y <= hud.stats.position.y + 0.5)
 		and hud.bars.get_rect().end.x <= hud.stats.position.x,
-		"the figures' place right-aligned in the lower right corner, over the system buttons and the modes, right of the bars: %s" % hud.stats.get_rect())
+		"the figures' place right-aligned in the lower right corner, between modes and the system buttons, right of the bars: %s" % hud.stats.get_rect())
 	check(near(hud.minimap.get_rect().end.x, screen.x - hud.strip_reserve(), 0.5)
 		and near(hud.minimap.position.y, hud.menu_back.get_rect().end.y + Hud.GAP_BELOW_MENU, 0.5)
 		and hud.minimap.position.x > screen.x * 0.5, "the minimap anchors to the right edge below the Menu block")

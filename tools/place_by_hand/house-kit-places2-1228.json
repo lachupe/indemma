@@ -1,0 +1,126 @@
+{
+ "name": "house-kit-places2-1228",
+ "who": "House kit, 2026-12-29",
+ "rooms": [
+  {
+   "room": "map:878",
+   "frame": "space:house-878",
+   "fields": {
+    "hand": [
+     {
+      "prop": "grinding_wheel",
+      "pieces": [
+       "bmh_grinding_wheel"
+      ],
+      "anchor": "floor",
+      "at": [
+       0.0,
+       0.0
+      ],
+      "facing": 0.0,
+      "height": 1.4,
+      "tint": "none",
+      "evidence": "by hand: \"a large sharpening wheel in the centre of the room ... a stone wheel, powered by a crank on one side\""
+     },
+     {
+      "prop": "chair",
+      "pieces": [
+       "single_stool_timber"
+      ],
+      "anchor": "floor",
+      "at": [
+       -2.4,
+       3.2
+      ],
+      "facing": 0.0,
+      "height": 0.45,
+      "tint": "none",
+      "evidence": "by hand: \"a table sits in the corner, along with two chairs and a footstool\": the footstool; which corner is our choice"
+     },
+     {
+      "prop": "weapon_rack",
+      "pieces": [
+       "single_double_axe"
+      ],
+      "anchor": "wall",
+      "side": "west",
+      "along": 0.5,
+      "off": 0.3,
+      "up": 1.3,
+      "facing": 0.0,
+      "height": 1.1,
+      "tint": "none",
+      "evidence": "by hand: \"the double edged axe that hangs from the wall\"; the wall across from the door is our choice"
+     }
+    ]
+   },
+   "evidence": "878's words name a sharpening wheel, a footstool and a double edged axe on the wall; the table and two chairs are read from them already. Its place is set by hand to fit the cabin outside: 6.4 m by 8 m is our choice for \"the interior of the cabin is large\"",
+   "at": [
+    61,
+    -55,
+    0
+   ],
+   "size": [
+    0.4,
+    0.5
+   ]
+  },
+  {
+   "room": "map:12970",
+   "frame": "space:house-12969",
+   "at": [
+    327,
+    -169,
+    0
+   ],
+   "size": [
+    0.4375,
+    0.4375
+   ],
+   "fields": {
+    "wall_kit": "old_stone"
+   },
+   "evidence": "\"a small guard house\", \"built only for a couple of guards\": the closed ground storey of the tower, 7 m square, whole stone walls; the stone is our choice"
+  },
+  {
+   "room": "map:12969",
+   "frame": "space:house-12969",
+   "at": [
+    327,
+    -169,
+    1
+   ],
+   "size": [
+    0.4375,
+    0.4375
+   ],
+   "fields": {
+    "wall_kit": "old_stone_ruined"
+   },
+   "evidence": "\"you enter the remains of what must have been the town's watchtower\": the upper storey over the guard house, the same 7 m square, broken stone walls round it"
+  }
+ ],
+ "spaces": {
+  "space:house-12969": {
+   "rooms": [
+    "map:12969",
+    "map:12970"
+   ],
+   "display": "instance",
+   "front": "map:13143 west",
+   "portals": {
+    "map:13143 west": {
+     "claim": true,
+     "size": [
+      0.5,
+      0.5
+     ]
+    }
+   },
+   "house_model": true,
+   "icon": "tower",
+   "by": "hand",
+   "evidence": "by hand: \"a ruined watchtower ... what must have been the town's watchtower\" over \"the guard house\": outside it stands as a square broken stone tower with one door to the east; the square plan and the stone are our choice"
+  }
+ }
+}

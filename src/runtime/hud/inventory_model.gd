@@ -550,7 +550,7 @@ func apply_event(event: Dictionary, mark: String = "guessed") -> bool:
 			if contents.has(destination_tab):
 				moved[mark] = true
 				_add(contents[destination_tab], moved)
-		"drop", "give":
+		"drop", "give", "eat":
 			if _take(inventory, name).is_empty():
 				return false
 		"receive":

@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.shared.common import COMPASS
-from bake.shared.grid import east_cells, north_cells
+from bake.shared.grid import FINE, east_cells, north_cells
 
 CLEAR_LEAST = 1.0
 MIDDLE = 0.5
@@ -97,21 +97,52 @@ def clear_under_decks(fine, wet, box, plates, per_cell=8, doors=()):
     return out
 
 
-def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, sheet_of=None, pieces=None):
-    """The rule "a carved bed point is wet, or not carved", for the land let down under a deck (FIX.345: clear_under_decks() lowers the dry
-    land of a deck's cell to DECK_CLEAR under its top, and a deck standing less than DECK_CLEAR over the river leaves that under the water's
-    level: 110702 under 110559 had dry bed points at -0.48 in a river at 0.0, the walked surface averaging 0.12 off). In each bridge's cell
-    that holds water, the dry points under the level of the cell's main reach (`levels`, indexed by reach label) become that reach's water, their
-    bed at least SHEET_BED under it. `fine` (float16) and `final` (reach labels, rows north to south) are changed in place; returns {bridge: points
-    made wet}.
+def _water_beside(fine, final, levels, j0, j1, i0, i1):
+    from bake.water.water_verdict import step_of
+    rows, columns = final.shape
+    strips = []
+    if j0 > 0:
+        strips.append((final[j0 - 1, i0:i1], fine[j0, i0:i1]))
+    if j1 < rows:
+        strips.append((final[j1, i0:i1], fine[j1 - 1, i0:i1]))
+    if i0 > 0:
+        strips.append((final[j0:j1, i0 - 1], fine[j0:j1, i0]))
+    if i1 < columns:
+        strips.append((final[j0:j1, i1], fine[j0:j1, i1 - 1]))
+    found = [np.zeros(0, np.int64)]
+    for labels, bed in strips:
+        known = (labels > 0) & (labels < len(levels))
+        reach = labels[known].astype(np.int64)
+        level = np.asarray(levels, np.float32)[reach]
+        under = np.isfinite(level)
+        under[under] = bed[known][under].astype(np.float32) < level[under] - step_of(level[under])
+        found.append(reach[under])
+    found = np.concatenate(found)
+    return int(np.bincount(found).argmax()) if found.size else 0
 
-    The new water has no bank yet (the bank rule ran before the decks): the dry land within its reach lower than its sheet made R1/R2 faults
-    (q of 2026-11-03: 13 points at bridges 238 and 902). Given `held` (bool, the points the bank rule leaves: plates, cores, decks, doors) and
-    `sheet_of` (final -> the sheet grid, water_verdict.sheet_grid()), the bank rule's settle() raises that land to the new sheet as it does for
-    every water: the decks, which are `held`, stay as they are."""
+
+def _ragged(land, final, levels, made):
+    from bake.water import outlines
+    js, is_ = np.nonzero(made)
+    margin = 2 * FINE
+    window = (slice(max(int(js.min()) - margin, 0) // FINE * FINE, int(js.max()) + margin + 1),
+              slice(max(int(is_.min()) - margin, 0) // FINE * FINE, int(is_.max()) + margin + 1))
+    new = made[window]
+    labels = final[window].copy()
+    sheet = np.where(labels > 0, np.asarray(levels, np.float32)[np.clip(labels, 0, len(levels) - 1)], np.nan).astype(np.float32)
+    apart = ~new & (labels > 0)
+    for level in np.unique(sheet[new]):
+        apart &= np.abs(sheet - level) > outlines.OUTLINE_STEP
+    labels[apart], sheet[apart] = 0, np.nan
+    outlines.polish(land[window], labels, sheet, ~new, exempt=~new)
+    final[window][new & (labels == 0)] = 0
+
+
+def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, sheet_of=None, pieces=None, floors=None):
     from bake.shared.common import f16_down
     from bake.water.water_verdict import SHEET_BED, step_of
-    out = {}
+    lands = _lands(plates)
+    decks = []
     for bid, b in sorted(plates.items(), key=lambda kv: int(kv[0])):
         if b.get("kind") != "bridge":
             continue
@@ -119,18 +150,32 @@ def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, she
         if j0 >= j1 or i0 >= i1:
             continue
         lab = final[j0:j1, i0:i1]
-        if not (lab > 0).any():
+        holds = bool((lab > 0).any())
+        under = [] if holds else _rooms_below(lands, b, floors or {})
+        if not holds and not under:
             continue
-        reach = int(np.bincount(lab[lab > 0]).argmax())
+        reach = int(np.bincount(lab[lab > 0]).argmax()) if holds else _water_beside(fine, final, levels, j0, j1, i0, i1)
         if not 0 < reach < len(levels) or not np.isfinite(levels[reach]):
             continue
+        if not holds and min(floor for _r, floor in under) >= float(levels[reach]):
+            continue
+        decks.append((bid, (slice(j0, j1), slice(i0, i1)), reach, holds))
+    out, flooded, cells = {}, np.zeros(final.shape, bool), {}
+    for bid, cell, reach, holds in decks:
         level = np.float32(levels[reach])
-        sub = fine[j0:j1, i0:i1]
+        lab, sub = final[cell], fine[cell]
         under = (lab == 0) & (sub.astype(np.float32) < level - step_of(level))
         if under.any():
             lab[under] = reach
             sub[under] = np.minimum(sub[under], f16_down(np.float32(level - SHEET_BED)))
             out[bid] = int(under.sum())
+            if not holds:
+                flooded[cell] |= under
+                cells[bid] = (cell, under)
+    if cells:
+        _ragged(fine, final, levels, flooded)
+        for bid, (cell, under) in cells.items():
+            out[bid] = int((under & (final[cell] > 0)).sum())
     if out and held is not None and sheet_of is not None:
         from bake.water import banks
         banks.settle(fine, final, sheet_of(final), held, pieces=pieces)
@@ -266,23 +311,28 @@ def under_rooms(plates, floors, low):
     return out
 
 
+def _lands(plates):
+    return [(rid, p) for rid, p in plates.items() if p.get("kind") != "bridge" and p.get("class") != "water" and "c" in p]
+
+
+def _rooms_below(lands, bridge, floors):
+    if "c" not in bridge:
+        return []
+    bx, by = bridge["c"]
+    near = [(rid, p) for rid, p in lands if abs(p["c"][0] - bx) < 0.5 and abs(p["c"][1] - by) < 0.5]
+    return under_rooms(near, floors, float(_under_top(float(bridge["f"]))))
+
+
 def open_under_decks(fine, wet, box, plates, floors, exits, per_cell=8, doors=()):
-    """Lets the land over the floor in every bridge's cell with a room under it down to that room's floor (FEAT.120: all of it, the
-    flats under the Great Causeway), keeping a bank only on a side the deck's own end or a way up onto the land beside meets that the
-    rooms under do not walk out of to a room under the deck too (the rule above). `fine` (float16, rows north to south) changed in place, `wet` (bool or None) kept;
-    `plates` surface.json's, `floors` {room: floor} (heights.json rooms'), `exits` {room: [(direction, [targets])]} (the map's), `doors`
-    world.json's (their thresholds never touched). Returns {bridge: points let down}."""
     rows, columns = fine.shape
-    lands = [(rid, p) for rid, p in plates.items() if p.get("kind") != "bridge" and p.get("class") != "water" and "c" in p]
+    lands = _lands(plates)
     out = {}
     for bid, b in sorted(plates.items(), key=lambda kv: int(kv[0])):
         if b.get("kind") != "bridge" or "c" not in b:
             continue
-        bx, by = b["c"]
         top = float(b["f"])
         low = float(_under_top(top))
-        near = [(rid, p) for rid, p in lands if abs(p["c"][0] - bx) < 0.5 and abs(p["c"][1] - by) < 0.5]
-        under = under_rooms(near, floors, low)
+        under = _rooms_below(lands, b, floors)
         if not under:
             continue
         j0, j1, i0, i1 = _cell_points(b, box, per_cell, fine.shape)

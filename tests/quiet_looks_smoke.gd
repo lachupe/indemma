@@ -118,6 +118,7 @@ func run() -> void:
 	var popup: ExaminePopup = app.examine_popup
 	var collector: Collector = app.collector
 	var console: ConsolePanel = app.console
+	console.auto_filter.set_transcript_shown(true)
 	check(not collector.active(), "the collector is off in a test run; its looks are asked by hand here")
 	link.feed([ProtocolFrames.char_name("Tester")])
 	link.feed([ProtocolFrames.char_vitals({"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90, "position": "standing"})])
@@ -131,9 +132,8 @@ func run() -> void:
 	await settle(3)
 
 	# The collector's own look, as its queue gives it.
-	collector.rebuild()
 	var target: Dictionary = {}
-	for one: Dictionary in collector.queue:
+	for one: Dictionary in collector.mob_targets():
 		if str(one["kind"]) == "mob" and int(one.get("occupant", -1)) == RANGER:
 			target = one
 	check(not target.is_empty(), "the collector wants the ranger (no description in the mob database): %s" % [collector.commands()])
@@ -141,13 +141,13 @@ func run() -> void:
 		end_test(1)
 		return
 	check(Collector.describe(target) == "examining the hardened ranger", "its look is said by the creature's name: %s" % Collector.describe(target))
-	check(not console.auto_shown(), "the automatic lines are left out of the Log until the player asks")
+	check(not console.auto_filter.shown(), "the automatic lines are left out of the Log until the player asks")
 	var quiet_log: int = console.lines_of("log").size()
 	var quiet_autos: AutoCommands = app.session_controller.auto_commands
 	quiet_autos.note("look", AutoCommands.SOURCE_LOOT)
 	check(console.lines_of("log").size() == quiet_log and "\n".join(console.lines_of("main")).contains("· look (auto: loot dialog)"),
 		"the line is in the Transcript and not in the Log")
-	console.set_auto_shown("", true)
+	console.auto_filter.set_shown("", true)
 	check(console.lines_of("log").size() == quiet_log + 1, "switched on, the Log brings back the lines already written")
 	var log_before: int = console.lines_of("log").size()
 	link.sent.clear()
@@ -194,7 +194,6 @@ func run() -> void:
 	check(not "details dialog" in AutoCommands.SOURCES, "the details dialog is no automatic source any more")
 
 	# Names as the Log line gives them.
-	check(Collector.describe({"kind": "exit", "direction": "north", "word": "north"}) == "looking north", "an exit: looking north")
 	check(Collector.describe({"kind": "mob", "label": "a big orc", "word": "orc"}) == "examining the big orc", "a creature with an article: the big orc")
 	check(Collector.describe({"kind": "mob", "label": "Clint", "word": "clint"}) == "examining Clint", "a named one stands alone")
 	check(Collector.describe({"kind": "object", "label": "a wooden chest", "word": "chest"}) == "examining a wooden chest", "an object by its name")
@@ -224,6 +223,22 @@ func answer_out() -> void:
 		link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": str(quiet.out["id"]), "text": str(quiet.out["text"]), "status": "done", "lines": []}]])
 	await settle(3)
 
+func answer_level() -> void:
+	var console: ConsolePanel = app.console
+	var quiet: QuietRead = app.session_controller.quiet
+	var line: String = "MMXP 7 12,345 2,655 3 1"
+	var from: int = console.lines_of("main").size()
+	link.feed([[Protocol.MMAPPER_CHAR_LEVEL, {"level": 7, "xp": 12345, "neededXp": 2655, "tp": 3, "neededTp": 1, "text": line}]])
+	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": str(quiet.out["id"]), "text": str(quiet.out["text"]), "status": "done", "lines": [line]}]])
+	await settle(3)
+	var written: String = "\n".join(console.lines_of("main").slice(from))
+	check("level 7, 2,655 experience to go" in written, "the level check's answer is in words: %s" % [written])
+	check(not "MMXP 7" in written, "and not MUME's marked line: %s" % [written])
+	var named: Dictionary = {"status": "done", "lines": [line]}
+	check(AutoFilter.answer_lines(QuietRead.LEVEL_REQUEST, named, false).is_empty(), "a marked line with no figures heard is not written")
+	var set_read: Dictionary = {"status": "done", "lines": ["MMAB reference Str:17 Int:14 Wis:11 Dex:15 Con:18 Wil:11 Per:10"]}
+	check(AutoFilter.answer_lines("info MMAB reference %B", set_read, false).is_empty(), "nor the marked line of an ability set")
+
 ## Every other sender of FIX.213's inventory through its own path: one labelled line each.
 func other_senders() -> void:
 	var autos: AutoCommands = app.session_controller.auto_commands
@@ -247,8 +262,8 @@ func other_senders() -> void:
 	# read out at a time (FIX.751).
 	check(not has_line(said, "· prac (auto: skills)") and not has_line(said, "· stat (auto: character sheet)"),
 		"the owed reads behind it say nothing while they wait: %s" % [said])
-	for read: int in range(2):
-		await answer_out()
+	await answer_level()
+	await answer_out()
 	said = log_since(from)
 	check(has_line(said, "· prac (auto: skills)"), "the skills' `prac`, waiting its turn, says itself: %s" % [said])
 	check(has_line(said, "· stat (auto: character sheet)"), "the character sheet's `stat` says itself: %s" % [said])
@@ -370,7 +385,7 @@ func log_filter() -> void:
 	var main_before: int = console.lines_of("main").size()
 
 	# All of them left out.
-	console.set_auto_shown("", false)
+	console.auto_filter.set_shown("", false)
 	var hidden_all: PackedStringArray = console.lines_of("log")
 	check(count_in("\n".join(hidden_all), "(auto: ") == 0, "all (auto) lines left out: %s" % [hidden_all])
 	check(hidden_all == world_lines, "the world's Log lines unchanged, in order: %d of %d" % [hidden_all.size(), world_lines.size()])
@@ -391,7 +406,7 @@ func log_filter() -> void:
 	check(console.lines_of("main").size() >= main_before, "Main unchanged by the filter")
 
 	# Shown again: everything back, the meanwhile lines in their place.
-	console.set_auto_shown("", true)
+	console.auto_filter.set_shown("", true)
 	var shown: String = log_tab()
 	check(count_in(shown, "(auto: ") >= auto_count + 2, "the (auto) lines back, those written meanwhile too: %d" % count_in(shown, "(auto: "))
 	check(shown.find("(auto: character sheet)", shown.find("(auto: character select)")) >= 0 and shown.find("A raven caws.") > shown.rfind("(auto: character sheet)"),
@@ -399,23 +414,23 @@ func log_filter() -> void:
 	check(console.log_entries.size() == console.lines_of("log").size(), "an entry per line again")
 
 	# One source: the inventory window's only.
-	console.set_auto_shown(AutoCommands.SOURCE_INVENTORY, false)
+	console.auto_filter.set_shown(AutoCommands.SOURCE_INVENTORY, false)
 	var one: String = log_tab()
 	check(count_in(one, "(auto: inventory window)") == 0 and count_in(one, "(auto: collector)") == 1 and one.contains("(auto: shop window)"),
 		"only the inventory window's left out: %s" % [one.right(400)])
-	check(not console.auto_shown(AutoCommands.SOURCE_INVENTORY) and console.auto_shown(), "said by auto_shown()")
+	check(not console.auto_filter.shown(AutoCommands.SOURCE_INVENTORY) and console.auto_filter.shown(), "said by the filter")
 
 	# The settings: kept, and taken back.
-	var kept: Dictionary = console.auto_filter_settings()
-	check(kept == {"in_log": true, "hidden": ["inventory window"]}, "kept for the settings file: %s" % [kept])
+	var kept: Dictionary = console.auto_filter.settings()
+	check(kept == {"in_log": true, "in_transcript": true, "hidden": ["inventory window"]}, "kept for the settings file: %s" % [kept])
 	check(app.settings.saved().get("log_auto") == kept, "in the user settings: %s" % [app.settings.saved().get("log_auto")])
-	console.restore_auto_filter({})
+	console.auto_filter.restore({})
 	check(count_in(log_tab(), "(auto: ") == 0, "no setting leaves them all out")
-	console.restore_auto_filter({"all": true, "hidden": []})
+	console.auto_filter.restore({"all": true, "hidden": []})
 	check(count_in(log_tab(), "(auto: ") == 0, "the old setting, a default and no choice, leaves them out too")
-	console.restore_auto_filter(JSON.parse_string(JSON.stringify(kept)))
-	check(count_in(log_tab(), "(auto: inventory window)") == 0 and console.auto_shown(), "taken back from the file: %s" % [console.auto_filter_settings()])
-	console.restore_auto_filter({"in_log": false, "hidden": []})
+	console.auto_filter.restore(JSON.parse_string(JSON.stringify(kept)))
+	check(count_in(log_tab(), "(auto: inventory window)") == 0 and console.auto_filter.shown(), "taken back from the file: %s" % [console.auto_filter.settings()])
+	console.auto_filter.restore({"in_log": false, "hidden": []})
 	check(count_in(log_tab(), "(auto: ") == 0, "all hidden, from the file")
 
 	# The Log & Transcript settings (FEAT.57; the Log's menu had these checks before): its checks, and a click on one.
@@ -429,7 +444,7 @@ func log_filter() -> void:
 	var inv_words: String = inv_row.words.text if inv_row != null else ""
 	check(inv_box != null and inv_box.disabled and inv_words == "Inventory window", "a source's check, greyed while all are out: %s" % inv_words)
 	all_box.button_pressed = true
-	check(console.auto_shown() and count_in(log_tab(), "(auto: ") > 0, "the All check shows them again")
+	check(console.auto_filter.shown() and count_in(log_tab(), "(auto: ") > 0, "the All check shows them again")
 	(dialog.controls.get("auto:" + AutoCommands.SOURCE_COLLECTOR) as CheckBox).button_pressed = false
-	check(not console.auto_shown(AutoCommands.SOURCE_COLLECTOR) and count_in(log_tab(), "(auto: collector)") == 0, "a source's check leaves its lines out")
-	console.restore_auto_filter({"in_log": true})
+	check(not console.auto_filter.shown(AutoCommands.SOURCE_COLLECTOR) and count_in(log_tab(), "(auto: collector)") == 0, "a source's check leaves its lines out")
+	console.auto_filter.restore({"in_log": true})

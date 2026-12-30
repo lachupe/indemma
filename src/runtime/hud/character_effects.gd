@@ -65,8 +65,7 @@ func refresh() -> void:
 	visible = source != null and source.visible
 	if source == null:
 		return
-	for cell: Button in cells.values():
-		cell.visible = false
+	var placed: Array[Button] = []
 	var names: Array = source.places.keys()
 	names.sort_custom(func(a: String, b: String) -> bool:
 		return source.order_of(a) < source.order_of(b) if source.order_of(a) != source.order_of(b) else a < b)
@@ -90,19 +89,23 @@ func refresh() -> void:
 			for trouble: Dictionary in source.troubles:
 				if str(trouble["key"]) == key:
 					KeyHints.set_hint(button, str(trouble["hint"]))
-					HudStyle.game_info(button, str(trouble.get("tooltip", str(trouble["word"]))))
+					(button as HudStyle.LiveTip).say(source.about_words(key))
 		else:
 			button.disabled = source.waiting(key) or not source.can_cast(key)
 			button.modulate = ModeLetters.waiting_fade(source.waiting(key))
 			var hint: String = source.hint_of(key)
 			var remaining: String = source.countdown_words(key)
 			KeyHints.set_hint(button, hint if remaining.is_empty() else hint + " · " + remaining)
-			HudStyle.game_info(button, source.affects.tooltip_of(key) if source.affects != null else key.capitalize())
+			(button as HudStyle.LiveTip).say(source.about_words(key))
 			var strike: Strike = button.get_node("Strike")
 			strike.on = source.state_of(key) == "faded"
 			strike.queue_redraw()
 		place_icon(button, key, index, columns, harmful)
+		placed.append(button)
 		index += 1
+	for cell: Button in cells.values():
+		if not cell in placed:
+			cell.visible = false
 	more.visible = not left_out.is_empty()
 	if more.visible:
 		more.text = "+%d" % left_out.size()
@@ -134,7 +137,7 @@ func cell_for(key: String, harmful: bool) -> Button:
 	var id: String = ("bad:" if harmful else "good:") + key
 	if cells.has(id):
 		return cells[id]
-	var button := Button.new()
+	var button := HudStyle.LiveTip.new()
 	HudStyle.keep_keys_away(button)
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	if not harmful:

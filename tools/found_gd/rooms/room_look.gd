@@ -134,7 +134,7 @@ static func dry_rooms(overlay: MapOverlay) -> Dictionary:
 	for id: Variant in rooms:
 		var entry: Variant = rooms[id]
 		var value: Variant = (entry as Dictionary).get("water_dry") if entry is Dictionary else null
-		if value is Dictionary and str((value as Dictionary).get("ground", "")) in ["land", "bed"]:
+		if value is Dictionary and str((value as Dictionary).get("ground", "")) in ["land", "bed", "water"]:
 			result[str(id)] = str((value as Dictionary)["ground"])
 	return result
 

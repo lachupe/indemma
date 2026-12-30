@@ -17,6 +17,10 @@ uniform float amount : hint_range(0.0, 1.0) = 0.5;
 uniform vec4 frost : source_color = vec4(0.80, 0.85, 0.88, 1.0);
 uniform vec4 deep : source_color = vec4(0.60, 0.70, 0.78, 1.0);
 
+#ifdef HELD
+uniform bool held_loose = false;
+#endif
+
 varying vec3 world_pos;
 varying vec3 world_normal;
 
@@ -36,7 +40,8 @@ void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	world_normal = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz;
 #ifdef HELD
-	if (held_gone(NODE_POSITION_WORLD, MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
+	vec3 eye = MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
+	if (held_loose ? held_point_gone(NODE_POSITION_WORLD + held_at.xyz, eye) : held_gone(MODEL_MATRIX, eye)) {
 		VERTEX = vec3(0.0);
 	}
 #endif

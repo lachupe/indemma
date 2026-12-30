@@ -46,7 +46,7 @@ static func hold_in(view: MapRoomView, point: Vector3) -> Vector3:
 	return point if held.is_equal_approx(local) else view.to_global(Vector3(held.x, local.y, held.z))
 
 const OFF_FLOOR: float = 1.5
-static func walked_in(layout: MapLayout, places: Dictionary, id: String, local: Vector3) -> Vector3:
+static func walked_in(layout: MapLayout, places: Dictionary, id: String, local: Vector3, stands: Callable = Callable()) -> Vector3:
 	var plate: Dictionary = {}
 	if layout != null and layout.ground != null and layout.ground.owns_any() and layout.ground.land_holds(id) and layout.frame_of(id) == MapLayout.WORLD:
 		var middle: Vector2 = layout.centre_of(id) * Grid.SIZE
@@ -55,5 +55,5 @@ static func walked_in(layout: MapLayout, places: Dictionary, id: String, local: 
 	var at := Vector2(local.x, -local.z)
 	if not plate.is_empty():
 		at = PlateRim.clip_slot(plate, at)
-	at = RoomSpots.clear_of_ways(at, plate, RoomSpots.ways_kept(places, ["up", "down"]))
+	at = RoomSpots.clear_of_ways(at, plate, RoomSpots.ways_kept(places, ["up", "down"]), stands)
 	return Vector3(at.x, local.y, -at.y)

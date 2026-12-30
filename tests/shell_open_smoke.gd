@@ -21,22 +21,26 @@ func run() -> void:
 	check(shell.visible, "an opened shell stays drawn")
 	var faded := meshes[0].material_override as ShaderMaterial
 	check(faded != null and faded.shader == Palette.SHELL_SHADER, "a palette mesh of an opened shell wears its shell twin, its own stone colours, without the lining")
-	check(meshes[0].get_instance_shader_parameter("shell_middle") == Vector2(4.0, 8.0), "the lining is told by the middle of the shell's box")
+	check(worn(meshes[0], &"shell_middle") == Vector2(4.0, 8.0), "the lining is told by the middle of the shell's box")
 	check(faded != null and float(faded.get_shader_parameter("opacity")) < 1.0, "an opened shell's walls are see-through")
-	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_y")), 4.1 + WindowRoofs.LID_OVER), "an opened shell is cut above the floor's lid height")
-	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_below")), 4.1 + WindowRoofs.BASE_UNDER), "an opened shell's base over the floor is cut away")
+	check(is_equal_approx(float(worn(meshes[0], &"cut_y")), 4.1 + WindowRoofs.LID_OVER), "an opened shell is cut above the floor's lid height")
+	check(is_equal_approx(float(worn(meshes[0], &"cut_below")), 4.1 + WindowRoofs.BASE_UNDER), "an opened shell's base over the floor is cut away")
 	check(meshes[1].material_override is BaseMaterial3D and (meshes[1].material_override as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED,
 		"a plain mesh of an opened shell is see-through")
 	WindowRoofs.open_shell(shell, true, 7.6)
-	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_y")), 7.6 + WindowRoofs.LID_OVER), "the cut follows the character's floor")
+	check(is_equal_approx(float(worn(meshes[0], &"cut_y")), 7.6 + WindowRoofs.LID_OVER), "the cut follows the character's floor")
 	WindowRoofs.open_shell(shell, false, 0.0)
 	check(meshes[0].material_override == painted and meshes[1].material_override == null, "a closed shell has its own materials back")
-	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_y")), WallFade.STOREY_UNCUT), "a closed shell resets cut_y")
-	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_below")), -1.0e6), "a closed shell resets cut_below")
+	check(painted.get_shader_parameter(&"cut_y") == null and painted.get_shader_parameter(&"cut_below") == null,
+		"opening a shell leaves the shared material uncut")
 	shell.free()
 	check_mountain_shell_bases()
 	print("PASS: an entered mountain is opened, lidless and see-through, and closed again")
 	end_test(0)
+
+func worn(mesh: MeshInstance3D, parameter: StringName) -> Variant:
+	var material := mesh.material_override as ShaderMaterial
+	return material.get_shader_parameter(parameter) if material != null else null
 
 func check_mountain_shell_bases() -> void:
 	var rules: Dictionary = JsonFile.fixed("res://data/props/rules.json")

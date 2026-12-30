@@ -17,7 +17,12 @@ void vertex() {
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 #endif
 	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
-	if (held_gone(NODE_POSITION_WORLD, MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
+#ifdef PARTICLE
+	bool gone = held_point_gone(NODE_POSITION_WORLD + held_at.xyz, MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
+#else
+	bool gone = held_gone(MODEL_MATRIX, MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
+#endif
+	if (gone) {
 		VERTEX = vec3(0.0);
 	}
 }

@@ -1,6 +1,6 @@
 """The receipts of the hand layers' house lines (bake/inputs/hand_receipts.py, FIX.1295), noted at release step 8w from the finished records.
 
-`house_model`, `house_in_place`, `house_inside`, `building` and `elven_roof` are compared with the room_fact, `built_floor` with the room's plate
+`house_model`, `house_in_place`, `house_stands`, `house_inside`, `building` and `elven_roof` are compared with the room_fact, `built_floor` with the room's plate
 of the surface. A model the house stage could not seat carries `moved` on its pad row (bake/surface/house_pads.py)."""
 from __future__ import annotations
 
@@ -48,6 +48,12 @@ def _seated(pad):
     return TAKEN
 
 
+def house_stands(value, room, pad, plate):
+    if not room.get("house_model"):
+        return "moved", "no model stands on the room"
+    return _seated(pad)
+
+
 def house_inside(value, room, pad, plate):
     if bool(room.get("house_inside")) != bool(value):
         return "moved", "the room's inside is %s, the line states %s" % (bool(room.get("house_inside")), bool(value))
@@ -81,7 +87,8 @@ def complex_(value, room, pad, plate):
     return "moved", "the complex is read from the room's area line alone"
 
 
-FIELDS = {"house_model": house_model, "house_group": house_group, "house_in_place": house_in_place, "house_inside": house_inside, "building": building,
+FIELDS = {"house_model": house_model, "house_group": house_group, "house_in_place": house_in_place, "house_inside": house_inside,
+          "house_stands": house_stands, "building": building,
           "built_floor": built_floor, "elven_roof": elven_roof, "complex": complex_}
 
 

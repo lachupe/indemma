@@ -198,9 +198,16 @@ func run() -> void:
 		"each row in its group")
 	await process_frame
 	var ends: Array[float] = []
+	var row_ends: Array[float] = []
 	for control: Control in [panels, walls, large, hints]:
-		ends.append(roundf(SettingsWindow.row_of(control).cell.get_global_rect().end.x))
-	check(ends.count(ends[0]) == ends.size(), "the controls stand in one column, right-aligned: %s" % [ends])
+		var inset: float = control.get_theme_stylebox(&"normal").get_margin(SIDE_RIGHT) if control is CheckBox else 0.0
+		ends.append(roundf(control.get_global_rect().end.x - inset))
+		row_ends.append(roundf(SettingsWindow.row_of(control).get_global_rect().end.x))
+	check(ends.count(ends[0]) == ends.size() and ends == row_ends,
+		"every tick and drop-down ends at its row's right edge, with or without a key: %s, rows %s" % [ends, row_ends])
+	check(large_row.key.get_parent() == large.get_parent() and large_row.key.get_index() < large.get_index()
+		and absf(large_row.key.get_global_rect().get_center().y - large.get_global_rect().get_center().y) <= 1.0,
+		"a key stands beside its control, on its line")
 	check(box.size.x <= SettingsWindow.ROW_MOST + 0.5, "the rows' column is at most %d wide: %s" % [SettingsWindow.ROW_MOST, box.size.x])
 
 	walls.toggled.emit(true)

@@ -585,6 +585,16 @@ class BehindTheLeaf(unittest.TestCase):
             self.assertLessEqual(3.0 / abs(head[along] - foot[along]), ground_ends.MODEL_GRADE + 0.001, side)
             self.assertEqual((way["profile"][0][along], way["profile"][-1][along]), (foot[along], head[along]), side)
 
+    def test_the_flight_is_walked_up_one_even_slope(self):
+        for side, along in enumerate((0, 2, 0, 2)):
+            _laid, _before, way = self.placed(side)
+            foot, head = way["a"], way["b"]
+            points = ground_anchor.walked(way)
+            self.assertGreater(len(points), 2, side)
+            for point in points:
+                share = (point[along] - foot[along]) / (head[along] - foot[along])
+                self.assertAlmostEqual(point[1], foot[1] + (head[1] - foot[1]) * share, places=3, msg=side)
+
     def test_the_flight_keeps_its_place_without_a_door_a_step_or_a_leaf_in_the_side(self):
         for given in ({"flags": ()}, {"rise": 0.0}, {"found": -1}):
             _laid, before, way = self.placed(2, **given)

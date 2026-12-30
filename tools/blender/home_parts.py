@@ -539,6 +539,7 @@ def home_window():
     part.bar((-0.025, -0.47, 0.0), (0.025, 0.47, 0.06), "body", "y")
     part.bar((-0.44, -0.015, 0.0), (0.44, 0.03, 0.055), "body", "x")
     for hand in (-1, 1):
+        first_face = len(part.faces)
         swing = lambda co, h=hand: Vector((h * (0.57 + co.x * 0.96), co.y, 0.075 + co.x * 0.2 + co.z))
         for i in range(3):
             drop = part.rng.uniform(-0.02, 0.02)
@@ -547,6 +548,8 @@ def home_window():
             part.bar((0.03, y - 0.05, 0.03), (0.48, y + 0.05, 0.065), "accent", "x", FINE, move=swing)
             part.bar((-0.06, y - 0.02, 0.06), (0.36, y + 0.02, 0.075), "trim", "x", FINE, move=swing)
         part.bar((0.03, -0.03, 0.03), (0.48, 0.03, 0.055), "accent", "x", FINE, move=swing, rough=0.01)
+        if hand < 0:
+            part.rewind_reflection(first_face)
     return part
 
 

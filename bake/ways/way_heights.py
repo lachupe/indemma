@@ -85,9 +85,13 @@ def row_of(laid, rooms, far_of, rid, direction, anchors):
     length = math.nan
     if far in rooms and related(laid, frame, laid.frame_of(far)):
         back = "down" if direction == "up" else "up"
-        there = foot(laid, far, back, anchors(far, back), frame)
+        partner = anchors(far, back)
+        there = foot(laid, far, back, partner, frame)
         climb = there["y"] - near["y"]
         length = climb if direction == "up" else -climb
+        upper, lower = (partner, rid) if direction == "up" else (anchor, far)
+        if upper.get("column") == lower and math.isfinite(length) and length > grid.LEVEL_HEIGHT * MOST_STOREYS:
+            length = snapped(length, 0.01)
     if str(anchor.get("placed_by", "")) == BY_HAND and ws.REACH in anchor and str(anchor.get(REACH_BY, BY_HAND)) == BY_HAND:
         row[ws.REACH] = snapped(float(anchor[ws.REACH]), 0.01)
         row[REACH_BY] = BY_HAND

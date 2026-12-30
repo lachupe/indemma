@@ -181,6 +181,26 @@ class FornostRound2Test(unittest.TestCase):
                 np.testing.assert_allclose(si[2], high - low, atol=0.001, err_msg=name)
                 self.assertEqual(si[3], hashlib.sha256(raw).hexdigest()[:16], name)
 
+    def test_passage_masonry_frames_the_grille_and_the_plaque_faces_inward(self):
+        readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
+        catalogue = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
+        for entry in readings.values():
+            hand = entry.get("hand", [])
+            flanks = [row for row in hand if row.get("pieces") == ["fornost_passage_flank"]]
+            if not flanks:
+                continue
+            self.assertEqual(len(flanks), 2)
+            grille = next(row for row in hand if row.get("pieces") == ["fornost_overhead_machicolations"])
+            width = catalogue[grille["pieces"][0]]["width"]
+            middle = grille["at"][0]
+            for row in flanks:
+                x = row["at"][0] - middle
+                inward = -math.cos(math.radians(row["facing"]))
+                self.assertLess(x * inward, 0)
+                self.assertGreater(abs(x) - catalogue[row["pieces"][0]]["width"] / 2, width / 2)
+            plaque = next(row for row in hand if row.get("pieces") == ["fornost_wall_bronze_plaque"])
+            self.assertGreater((plaque["at"][0] - middle) * math.cos(math.radians(plaque["facing"])), 0)
+
     def test_f6_street_and_square_icons(self):
         keys = _room_keys({"3874", "3877", "119803", "3930"})
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
@@ -243,7 +263,7 @@ class FornostRound2Test(unittest.TestCase):
             "3884": (set(), ["fornost_council_table"]),
             "3883": (set(), ["fornost_post_counter"]),
             "3915": (set(), ["fornost_thermal_pool_rim"]),
-            "3855": (set(), ["fornost_wall_bronze_plaque", "fornost_overhead_machicolations"]),
+            "3855": (set(), ["fornost_passage_flank", "fornost_passage_flank", "fornost_wall_bronze_plaque", "fornost_overhead_machicolations"]),
         }
         for rid, (sups, pieces) in expected.items():
             entry = readings[keys[rid]]

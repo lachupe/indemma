@@ -17,11 +17,15 @@
 			"room": "map:113504",
 			"frame": "space:fornost-erain",
 			"at": [
-				222.0,
+				221.25,
 				-3.0,
 				0.0
 			],
-			"evidence": "Arnor Park (113504) a room of Fornost Erain in the cell south of Arnor Lane (108502) where the door of the hand instance space:arnor-park stood: with the tower, Radar's Keep and Razputin's Den legend homes the park alone was left in that instance, so the instance is taken out (the fornost spec no longer writes it) and the park drawn in its place; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\". Undo: drop this line and put space:arnor-park back into tools/place_by_hand/fornost.json (MAPEDIT.109 has it)"
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1634 (the user, 2026-12-29): Keep Arnor Park immediately south of 108502 in the half plot beside the widened lane, retaining its three legend home entrances. Undo: drop this line and restore the previous Fornost placements together."
 		}
 	],
 	"spaces": {

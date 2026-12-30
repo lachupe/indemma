@@ -2,21 +2,19 @@ class_name CollectorPill
 extends MarkButton
 
 const NAME: String = "CollectorPill"
-const MENU_ON: int = 1
 const MENU_DEVELOPER: int = 2
-const MENU_KIND_BASE: int = 30
-const CLICK_HELP: String = "Click for on, off and what to look at"
-const ON_WORDS: String = "Auto-examine on"
-const DEVELOPER_WORDS: String = "Do not wait after a fight (developer)"
-const MENU_KINDS: Dictionary[String, String] = {"exits": "Exits", "doors": "Doors", "mobs": "Creatures (never players)",
-	"items_objects": "Items and objects"}
+const MENU_PAGE: int = 3
+const MENU_SEND_BASE: int = 10
+const MENU_EXAMINE_BASE: int = 30
+const CLICK_HELP: String = "Click for what is sent and what is examined"
 
+var share: FindsShare = null
 var collector: Collector = null
 var menu := PopupMenu.new()
 var developer: bool = false
 var _shown: String = ""
 
-static func attach(hud: Hud, bound: Collector) -> CollectorPill:
+static func attach(hud: Hud, bound: FindsShare) -> CollectorPill:
 	var made := CollectorPill.new()
 	made.bind(bound)
 	if hud != null:
@@ -29,7 +27,7 @@ static func attach(hud: Hud, bound: Collector) -> CollectorPill:
 func _init() -> void:
 	super(&"eye")
 	name = NAME
-	tooltip_text = "Auto-examine\n" + CLICK_HELP
+	tooltip_text = "Data and auto-examine\n" + CLICK_HELP
 	pressed.connect(open_menu)
 	menu.name = "CollectorMenu"
 	menu.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -43,50 +41,59 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		open_menu()
 
-## The menu under the icon (On, a line, the kinds); without consent the data collection program's page instead.
 func open_menu() -> void:
-	if collector == null:
+	if share == null:
 		return
-	if not collector.allowed:
-		collector.toggle()
+	if not share.enabled:
+		share.open_program()
 		return
 	fill_menu()
 	open_under(menu)
 
 func fill_menu() -> void:
 	menu.clear()
-	menu.add_check_item(ON_WORDS, MENU_ON)
-	menu.add_separator()
+	menu.add_separator(ShareTable.SEND)
+	for index: int in FindsShare.FINDS.size():
+		menu.add_check_item(FindsShare.FIND_NAMES[FindsShare.FINDS[index]], MENU_SEND_BASE + index)
+	menu.add_separator(ShareTable.EXAMINE)
 	for index: int in Collector.KINDS.size():
-		menu.add_check_item(MENU_KINDS[Collector.KINDS[index]], MENU_KIND_BASE + index)
+		menu.add_check_item(FindsShare.FIND_NAMES[Collector.KINDS[index]], MENU_EXAMINE_BASE + index)
 	if developer:
-		menu.add_separator()
-		menu.add_check_item(DEVELOPER_WORDS, MENU_DEVELOPER)
+		menu.add_check_item(ShareSwitches.DEVELOPER_WORDS, MENU_DEVELOPER)
+	menu.add_separator()
+	menu.add_item(DataProgramDialog.MENU_WORDS, MENU_PAGE)
 	tick_menu()
 
 func tick_menu() -> void:
-	menu.set_item_checked(menu.get_item_index(MENU_ON), collector.active())
+	for index: int in FindsShare.FINDS.size():
+		menu.set_item_checked(menu.get_item_index(MENU_SEND_BASE + index), share.shares[FindsShare.FINDS[index]])
 	for index: int in Collector.KINDS.size():
-		menu.set_item_checked(menu.get_item_index(MENU_KIND_BASE + index), collector.kind_on(Collector.KINDS[index]))
+		var at: int = menu.get_item_index(MENU_EXAMINE_BASE + index)
+		menu.set_item_checked(at, collector.kind_on(Collector.KINDS[index]))
+		menu.set_item_disabled(at, not collector.kind_allowed(Collector.KINDS[index]))
 	var last: int = menu.get_item_index(MENU_DEVELOPER)
 	if last >= 0:
 		menu.set_item_checked(last, collector.mode == Collector.DEVELOPER)
+		menu.set_item_disabled(last, not collector.active())
 
 func _on_menu_id(id: int) -> void:
-	if collector == null:
+	if id == MENU_PAGE:
+		share.open_program()
 		return
-	if id == MENU_ON:
-		collector.toggle()
-	elif id == MENU_DEVELOPER:
-		collector.set_mode(Collector.CAREFUL if collector.mode == Collector.DEVELOPER else Collector.DEVELOPER)
-	elif id >= MENU_KIND_BASE and id < MENU_KIND_BASE + Collector.KINDS.size():
-		var kind: String = Collector.KINDS[id - MENU_KIND_BASE]
-		collector.set_kind(kind, not collector.kind_on(kind))
+	if id == MENU_DEVELOPER:
+		collector.switch_developer()
+	elif id >= MENU_EXAMINE_BASE:
+		share.switch_examine(Collector.KINDS[id - MENU_EXAMINE_BASE])
+	else:
+		share.switch_part(FindsShare.FINDS[id - MENU_SEND_BASE])
+	if not share.enabled:
+		menu.hide()
 	tick_menu()
 	refresh()
 
-func bind(bound: Collector) -> void:
-	collector = bound
+func bind(bound: FindsShare) -> void:
+	share = bound
+	collector = bound.collector
 	refresh()
 
 func refresh() -> void:

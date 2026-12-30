@@ -47,9 +47,9 @@ func spans(kinds: Dictionary[float, String]) -> Array:
 		from = to
 	return out
 
-func town(row: Dictionary) -> MapCatalogue:
+func town(row: Dictionary, lane_north: int = 1) -> MapCatalogue:
 	var map := MapCatalogue.new()
-	var plots: Dictionary = {"home": [0, "INDOORS", BakedRooms.ROOFED], "lane": [1, "CITY", BakedRooms.OPEN], "yard": [-1, "CITY", BakedRooms.OPEN]}
+	var plots := {"home": [0, "INDOORS", BakedRooms.ROOFED], "lane": [lane_north, "CITY", BakedRooms.OPEN], "yard": [-1, "CITY", BakedRooms.OPEN]}
 	var ways: Dictionary = {} if row.is_empty() else {"home": ["north", "lane"], "lane": ["south", "home"]}
 	var skies: Dictionary = {}
 	for id: String in plots:
@@ -180,6 +180,9 @@ func run() -> void:
 	open_way_entry()
 	no_wall_laid()
 	built_again()
+	street_face_after_a_visit_inside()
+	outside_callers_after_a_visit_inside()
+	inside_callers_after_a_visit_outside()
 	print("hidden_house_side_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -298,3 +301,91 @@ func built_again() -> void:
 		var again: Array[String] = DiscoveryNeighbours.behind_hidden_ways(map, said[0], said[1])
 		again.sort()
 		check_eq(again, both, "%s builds both rooms again" % said[2])
+
+func seen_from(map: MapCatalogue, room: String) -> Array:
+	var tile := built(map)
+	var out := []
+	for at: int in tile.get_child_count():
+		var holder := tile.get_child(at)
+		if str(holder.name).contains("home_north") and InsideOnly.shows(holder, room):
+			out.append_array(drawn(tile, at))
+	tile.free()
+	return out
+
+func framed(look: Array) -> bool:
+	return look.any(func(piece: Array) -> bool: return piece[0] == "GroundFrame")
+
+func door_framed(row: Dictionary, way := [0.0, 8.0, 1.4, 2.4]) -> MapCatalogue:
+	var map := town(row)
+	var plan := TypedRead.dict(TypedRead.dict(BuildingIndex.resolved(map, "finishes"), "home"), "plan")
+	TypedRead.dict(TypedRead.dict(TypedRead.dict(plan, "frames"), "home"), "north")["way"] = way
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	return map
+
+func street_face_after_a_visit_inside() -> void:
+	var map := door_framed(way_row("open", "covered"))
+	var before := seen_from(map, "lane")
+	check(not before.is_empty() and not framed(before), "covered in the street, not found: no door frame there")
+	DiscoveryPolicy.of(map).visit("home")
+	var after := seen_from(map, "lane")
+	check(not framed(after), "open inside and visited, not found: still no door frame in the street")
+	check_eq(after, before, "and the street's wall is as before the visit")
+	check(framed(seen_from(map, "home")), "the house's own side has its door frame")
+	DiscoveryPolicy.of(map).learn("home", "north")
+	check(framed(seen_from(map, "lane")), "found, the street has the door frame")
+	check(framed(seen_from(door_framed(way_row("open", "open")), "lane")), "a way both faces describe openly keeps its frame")
+	var plain := door_framed(way_row("open", "covered"), [])
+	var stood := seen_from(plain, "lane")
+	check(framed(stood), "a frame planned round no way stands in the street")
+	DiscoveryPolicy.of(plain).visit("home")
+	check_eq(seen_from(plain, "lane"), stood, "and it stands after the visit inside")
+
+func outside_callers_after_a_visit_inside() -> void:
+	var map := town(way_row("", "covered"))
+	map.layout.frames.spaces[&"house"] = {"display": SpaceSchema.LEGEND_HOME, "legend_house": true, "front": {"to": "home"}}
+	var window := MapWindow.new()
+	window.catalogue = map
+	var plan := {"doors": [{"side": "north", "ways": ["home"]}]}
+	var face_of_the_house := PackedStringArray([DOOR_EDGE + " a"])
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	policy.visit("home")
+	check_eq(HouseWays.known_on(map, plan, "north").size(), 0, "after a visit inside, the house's front has no door part for the covered way")
+	check_eq(HouseFronts.open_ways(map, face_of_the_house).size(), 0, "nor does a far house hang its front")
+	var unfound := window.local_spaces.drawn_signature(&"house")
+	policy.learn("home", "north")
+	check_eq(HouseWays.known_on(map, plan, "north").size(), 1, "found, the house's front has its door")
+	check_eq(HouseFronts.open_ways(map, face_of_the_house).size(), 1, "and the far house hangs it")
+	check(window.local_spaces.drawn_signature(&"house") != unfound, "and the house standing there is built again")
+	window.free()
+	var row := way_row("", "covered")
+	for face_name: String in row["faces"]:
+		row["faces"][face_name].erase("window")
+	var windowless := town(row)
+	DiscoveryPolicy.of(windowless).configure(windowless, {}, true)
+	DiscoveryPolicy.of(windowless).visit("home")
+	check(HouseDoor.kept_from_outside(windowless, "home", "north"), "a way without a window is kept from outside as well")
+	DiscoveryPolicy.of(windowless).learn("home", "north")
+	check(not HouseDoor.kept_from_outside(windowless, "home", "north"), "until it is found")
+	var inner := town(way_row("covered", ""))
+	DiscoveryPolicy.of(inner).configure(inner, {}, true)
+	DiscoveryPolicy.of(inner).visit("lane")
+	check_eq(HouseWays.known_on(inner, plan, "north").size(), 1, "a way open to the street shows on the front, however it is covered inside")
+
+func inside_callers_after_a_visit_outside() -> void:
+	var row := way_row("covered", "")
+	var map := town(row, 3)
+	BakedFixture.room_rows(map, {"home": {"sky": BakedRooms.UNDERGROUND}, "lane": {"sky": BakedRooms.ROOFED, "look_sky": BakedRooms.ROOFED}, "yard": {"sky": BakedRooms.ROOFED}})
+	map.layout.frames.frame_of["lane"] = &"valley"
+	var facts := {"room": "home", "way": row, "runs": [1], "shut_runs": [2]}
+	var north := Grid.SIDES.find("north")
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, false)
+	check_eq(MapRoomView.shell_blind(map, "home", north).size(), 1, "with Discovery off, the dark stands behind the way's opening")
+	policy.configure(map, {}, true)
+	policy.visit("lane")
+	check_eq(MapRoomView.shell_blind(map, "home", north).size(), 0, "after a visit outside, the covered room has no dark behind its wall")
+	check_eq(RoomBuild.runs_of(map, facts), [2], "and its ceiling's edge runs on past the covered way")
+	policy.learn("home", "north")
+	check_eq(MapRoomView.shell_blind(map, "home", north).size(), 1, "found, the dark stands behind the opening")
+	check_eq(RoomBuild.runs_of(map, facts), [1], "and the ceiling's edge leaves the way clear")

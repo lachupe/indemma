@@ -183,6 +183,20 @@ class BeornHallTest(unittest.TestCase):
         self.assertFalse(inside & {row["key"].split("/")[0] for row in stored["shut"]})
         self.assertEqual(hall.lab_plan()["placements"][: len(stored["placements"])], stored["placements"])
 
+    def test_the_boards_lie_on_top_of_every_roof_slab(self) -> None:
+        rows = {row["key"]: row for row in hall.exterior()}
+        for key, across in (("hall-north", 2), ("hall-south", 2), ("wing-west/outer", 0), ("wing-west/inner", 0), ("wing-east/outer", 0), ("wing-east/inner", 0)):
+            slab = rows[f"roof/{key}/slab" if across == 2 else f"roof/{key}"]
+            corners = [[slab["origin"][k] + point[k] for k in range(3)] for point in slab["points"]]
+            foot, ridge, over = corners[0], corners[1], corners[2]
+            slope = math.atan2(ridge[1] - foot[1], ridge[across] - foot[across])
+            away = (-math.sin(slope), math.cos(slope)) if math.cos(slope) > 0 else (math.sin(slope), -math.cos(slope))
+            thick = (over[across] - foot[across]) * away[0] + (over[1] - foot[1]) * away[1]
+            self.assertAlmostEqual(hall.SLAB, thick, places=3, msg=key)
+            strip = rows[f"roof/{key}/board/strip/0" if across == 2 else f"roof/{key}-board/strip/0"]["origin"]
+            proud = (strip[across] - foot[across]) * away[0] + (strip[1] - foot[1]) * away[1]
+            self.assertAlmostEqual(hall.SLAB + 0.012, proud, places=3, msg=key)
+
     def test_the_stored_row_is_what_the_rule_makes(self) -> None:
         with open(os.path.join(ROOT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:
             stored = json.load(handle)["spaces"][hall.SPACE]

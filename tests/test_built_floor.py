@@ -144,6 +144,48 @@ class Shape(unittest.TestCase):
         self.assertTrue(all(math.isfinite(value) for value in relief(view, layout, "a")))
 
 
+class StreetStair(unittest.TestCase):
+    def test_only_the_shared_half_of_the_lower_floor_rises(self):
+        from bake.layout_py.godot_values import Vector2
+        from bake.shared import way_shape
+        from bake.ways import way_receipts
+        for direction, dx, dy in WAYS:
+            with self.subTest(direction=direction):
+                back = next(d for d, x, y in WAYS if (x, y) == (-dx, -dy))
+                ways = {direction: "stairs"}
+                self.assertTrue(way_shape.valid_ways(ways))
+                self.assertFalse(way_shape.valid_ways({direction: "ladder"}))
+                rooms = {"a": room("a", 0, 0, "CITY", {direction: "b"}), "b": room("b", dx, dy, "CITY", {back: "a"}, 1)}
+                view, layout = laid(rooms, {}, {"a": {"ways": ways}})
+                layout.rects.sizes["b"] = Vector2(1 if dx else 0.5, 1 if dy else 0.5)
+                layout.rects.centres["b"] = Vector2(dx or 0.25, dy or 0.25)
+                for run, rise in ((3, 0), (5.5, 2.3), (8, 4.6)):
+                    self.assertAlmostEqual(height(view, layout, "a", dx * run or 4, -dy * run or -4), rise, places=5)
+                self.assertAlmostEqual(height(view, layout, "a", dx * 8 or -4, -dy * 8 or 4), 0)
+                self.assertFalse(relief(view, layout, "b"))
+                ground = relief(view, layout, "a")
+                self.assertEqual(way_receipts.way("stairs", direction, {"stair_relief": ground}, {}, {})[0], "taken")
+                self.assertEqual(way_receipts.way("stairs", back, {"stair_relief": ground}, {}, {})[0], "moved")
+
+    def test_a_street_stair_does_not_harden_natural_ground(self):
+        for terrain in ("FIELD", "WATER"):
+            rooms = {"a": room("a", 0, 0, terrain, {"north": "b"}), "b": room("b", 0, 1, "CITY", {"south": "a"}, 1)}
+            view, layout = laid(rooms, {}, {"a": {"ways": {"north": "stairs"}}})
+            self.assertFalse(relief(view, layout, "a"))
+
+    def test_a_shallow_indoor_ramp_cannot_satisfy_a_stair_request(self):
+        from bake.ways import way_receipts
+        view, layout = pair("INDOORS", "INDOORS", 2.0)
+        record = {"stair_relief": relief(view, layout, "a")}
+        self.assertEqual(way_receipts.way("stairs", "east", record, {}, {})[0], "moved")
+
+    def test_no_invented_crossing(self):
+        for x, level, asked in ((1, 0, True), (2, 1, True), (1, -1, True), (1, 1, False)):
+            rooms = {"a": room("a", 0, 0, "CITY", {"east": "b"}), "b": room("b", x, 0, "CITY", {"west": "a"}, level)}
+            view, layout = laid(rooms, {}, {"a": {"ways": {"east": "stairs"}}} if asked else {})
+            self.assertFalse(relief(view, layout, "a"))
+
+
 class SecretSide(unittest.TestCase):
     """A secret side stands as a closed one until its way is found; the found relief carries the whole gap in its ramp."""
 

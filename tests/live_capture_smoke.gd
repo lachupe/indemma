@@ -139,7 +139,7 @@ func run() -> void:
 	capture.load_wishlist(list)
 	check_triggers(capture)
 	check(capture.entries.size() == 4 and capture.problems.size() == 2, "the list is read, a pattern that does not compile and an entry without an id named: %s" % [capture.problems])
-	check(not capture.enabled and not capture.mark.visible and capture.status_words().is_empty(),
+	check(not capture.enabled and capture.get_node_or_null("CaptureMark") == null and capture.status_words().is_empty(),
 		"a profile that said no has capture off, with no mark and no words")
 	# Off: nothing is taken.
 	collector.capture.command_sent("search n")
@@ -152,11 +152,7 @@ func run() -> void:
 	profile["slug"] = "seeker-2"
 	await process_frame
 	await process_frame
-	check(capture.enabled and not capture.mark.visible, "a profile that says nothing has the mode on; no icon without a HUD")
-	# FEAT.463: the mark's tooltip says what capture is and what a click does.
-	check(capture.mark.lit and capture.mark.text.is_empty() and capture.mark.tooltip_text.begins_with("Capture is on:")
-		and capture.mark.tooltip_text.contains("not sent anywhere") and capture.mark.tooltip_text.ends_with("what to keep"),
-		"the icon says what capture does and what a click opens: %s" % capture.mark.tooltip_text)
+	check(capture.enabled and capture.get_node_or_null("CaptureMark") == null, "a profile that says nothing has the mode on, with no top-strip icon")
 	check(capture.status_words() == "capturing: all" and LiveCapture.MENU_WORDS == "Capture everything MUME sends",
 		"with its words for the console's header, and the menu's")
 	var panel := ConsolePanel.new()
@@ -374,17 +370,14 @@ func run() -> void:
 		and not "\n".join(code).contains(".commands"), "and the capture's own code holds no way to send")
 	# The menu's switch: the choice goes into the profile.
 	capture.toggle()
-	check(not capture.enabled and not capture.mark.visible and saved.size() == 1 and (saved[0]["prefs"] as Dictionary).get("capture") == false,
+	check(not capture.enabled and saved.size() == 1 and (saved[0]["prefs"] as Dictionary).get("capture") == false,
 		"switched off, the profile keeps the choice: %s" % [saved])
 	mud(link, "You begin to search the terrain to the west.\nA door!\nx\ny\n")
 	check(records(capture).size() == 3 + LiveCapture.GMCP_PER_RUN, "and nothing more is taken")
-	# The kinds and the consent (FEAT.865).
-	capture.menu.id_pressed.emit(LiveCapture.MENU_ON)
-	capture.fill_menu()
-	check(capture.enabled and capture.menu.item_count == 2 + LiveCapture.KINDS.size() and capture.menu.is_item_separator(1) and capture.menu.is_item_checked(0),
-		"the menu: On, a line, the kinds; On is ticked")
-	capture.menu.id_pressed.emit(LiveCapture.MENU_KIND_BASE + LiveCapture.KINDS.find(LiveCapture.TEXT))
-	capture.menu.id_pressed.emit(LiveCapture.MENU_KIND_BASE + LiveCapture.KINDS.find(LiveCapture.WORDINGS))
+	capture.toggle()
+	check(capture.enabled, "switched back on")
+	capture.set_kind(LiveCapture.TEXT, false)
+	capture.set_kind(LiveCapture.WORDINGS, false)
 	var choice: Dictionary = (saved[-1]["prefs"] as Dictionary)["capture_kinds"]
 	check(choice["text"] == false and choice["commands"] == true, "the kinds are kept in the profile: %s" % str(choice))
 	mud(link, "a line nobody wants kept\nPassword: ")
@@ -397,12 +390,12 @@ func run() -> void:
 	var asked: Array[int] = [0]
 	capture.ask_consent = func() -> void: asked[0] += 1
 	capture.set_allowed(false)
-	check(not capture.enabled and capture.mark.tooltip_text == LiveCapture.CONSENT_TIP, "without consent the capture is off and says so")
+	check(not capture.enabled, "without consent the capture is off")
 	profile["slug"] = "seeker-3"
 	await process_frame
 	await process_frame
-	capture.mark.pressed.emit()
-	check(asked[0] == 1 and not capture.enabled, "another profile does not turn it on, and a click opens the consent page")
+	capture.toggle()
+	check(asked[0] == 1 and not capture.enabled, "another profile does not turn it on, and toggling opens the consent page")
 	capture.set_allowed(true)
 	check(capture.enabled, "consent turns it on, as the profile says")
 	# A later run reads what was captured here.

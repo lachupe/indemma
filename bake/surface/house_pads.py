@@ -64,7 +64,7 @@ def unseated(row, why):
 def lay(rooms, plate_by_id, houses, floors, size_of):
     out = []
     for house in houses or ():
-        members = [str(i) for i in house["rooms"] if str(i) in floors and str(i) in rooms]
+        members = [str(i) for i in house.get("house_stands", house["rooms"]) if str(i) in floors and str(i) in rooms]
         if not members:
             continue
         path = house["model"]

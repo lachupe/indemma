@@ -14,6 +14,7 @@ import numpy as np
 
 from bake.inputs.curtain_spec import WALL_KITS
 from bake.layout_py import map_layout
+from bake.room_rules.room_facts.overlay import HOUSE_MODEL_BY_HAND
 from bake.room_rules.room_facts.presentation import LAID_STONE
 from bake.room_rules.room_facts.sky import OPEN
 from bake.shared.grid import CELL_UNITS, FINE
@@ -358,12 +359,17 @@ def multi_room_house_faults(house_records, frames, ways, plates=None, rooms=None
     return out, grouped_rooms
 
 
+def fitted_to_its_room(file, room):
+    from bake.room_rules import model_doors
+    named_by_the_census = ((room or {}).get("look") or {}).get(HOUSE_MODEL_BY_HAND) is False
+    return file.startswith(model_doors.PLAIN) or (file.startswith(model_doors.HOBBIT) and named_by_the_census)
+
+
 def standing_house_faults(houses, plates, pads, ways, ends, rows, house_records=(), frames=None, rooms=None):
     """[(room, why)] of the houses with a doorway of their own (`houses` {room id: model file}): a way through it has another opening than its
-    door, or, of a scene that stands at its own size (a kit house is fitted to its room), the room's rectangle is not the model's plan or the
+    door, or, of a house that stands at its own size (fitted_to_its_room() says which do not), the room's rectangle is not the model's plan or the
     plan fills more than PLOT_SHARE of its cell; the land is levelled under it across a place's river (`pads`: surface.json `house_pads.list`), or a way down opens over that river (`rows`)."""
     from bake.room_rules import model_doors
-    from bake.room_rules.side_records import kit_house
     out, grouped_rooms = multi_room_house_faults(house_records, frames, ways, plates=plates, rooms=rooms)
     rivers = [r for r in rows if r.get("waterway") and r.get("drawn")]
     pads_by_room = {}
@@ -378,7 +384,7 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows, house_records=
     for rid, file in sorted(houses.items()):
         size, plate = model_doors.standing_house(file)["size"], plates.get(rid) or {}
         plan = plate.get("part") or [0.0, 0.0]
-        own_size = not file.startswith(kit_house.FOLDER) and rid not in grouped_rooms
+        own_size = not fitted_to_its_room(file, (rooms or {}).get(rid)) and rid not in grouped_rooms
         if own_size and max(abs(a - b) for a, b in zip(sorted(plan), sorted((size[0], size[2])), strict=True)) > SIZE_OFF:
             out.append((rid, "plan %s, model %s by %s" % (plan, size[0], size[2])))
         if own_size and plan[0] * plan[1] > PLOT_SHARE * CELL_UNITS * CELL_UNITS:

@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-silks-and-pegs",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-silks-and-pegs.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "havens-silks-and-pegs",
+    "harlond",
+    "silk samples above folded cloth on a carved table"
+   ],
+   "picture": "things/prop/havens-silks-and-pegs",
+   "shows": "Silk samples above folded cloth on a carved table",
+   "source": "meshy/havens-silks-and-pegs",
+   "verdict": "accepted",
+   "why": "Distinct folds and open lower frame."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

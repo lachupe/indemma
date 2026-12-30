@@ -110,9 +110,12 @@ def house_apart(layout, space):
     return isinstance(record, dict) and bool(record.get("entry", {}).get("house_apart", False))
 
 
-def one_roof(layout, space):
+def one_roof(layout, space, room, other):
     record = layout.frames.spaces.get(space)
-    return isinstance(record, dict) and bool(record.get("entry", {}).get("one_roof", False))
+    said = record.get("entry", {}).get("one_roof", False) if isinstance(record, dict) else False
+    if isinstance(said, list):
+        return any(room in group and other in group for group in said)
+    return bool(said)
 
 
 def hole_key(cell):

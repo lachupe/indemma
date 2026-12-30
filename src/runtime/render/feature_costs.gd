@@ -23,7 +23,7 @@ const ROWS: Dictionary[String, Array] = {
 	"water": ["pixels", "Water reflection steps depend on the quality setting. Compatibility uses plain water."],
 	"house_detail": ["geometry", "Extra pieces depend on the buildings in view."],
 	"atmosphere": ["passes", "Enhanced atmosphere selects related lighting features. Compatibility uses classic."],
-	"anti_aliasing": ["pixels", "FXAA and SMAA operate on screen pixels. Auto follows renderer support."],
+	"anti_aliasing": ["pixels", "FXAA and SMAA operate on screen pixels, MSAA 4x on four samples of each. Auto follows renderer support."],
 	"model_textures": ["mips", "Each unique visible texture pays its chosen mip chain minus the base. Replacement temporarily needs both."],
 	"character_textures": ["mips", "Visible actors take priority up to the installed tier. Presets request Medium."],
 	"full_textures": ["mips", "Uncompressed textures bypass streaming and require enough space for the full images."],

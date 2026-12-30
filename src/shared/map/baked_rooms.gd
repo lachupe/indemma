@@ -103,6 +103,12 @@ static func roof_state(catalogue: MapCatalogue, id: String) -> String:
 		return ""
 	return word(catalogue, id, "roof_state")
 
+static func roof_open_side(catalogue: MapCatalogue, id: String) -> String:
+	var held: BakedRooms = of(catalogue)
+	if held == null or not held.baked(catalogue) or not held.rows.knows(TABLE, "roof_open_side"):
+		return ""
+	return word(catalogue, id, "roof_open_side")
+
 static func deathtrap(catalogue: MapCatalogue, id: String) -> bool:
 	return flag(catalogue, id, "deathtrap")
 
@@ -138,6 +144,9 @@ static func word(catalogue: MapCatalogue, id: String, key: String) -> String:
 
 static func water_terrain(catalogue: MapCatalogue, id: String, fallback: String = "") -> String:
 	var own: String = catalogue.field(id, "terrain", fallback)
+	var laid: String = word(catalogue, id, "floor_terrain")
+	if laid in Vocab.terrain("water"):
+		return laid
 	if own != "CITY" and not own in Vocab.terrain("water"):
 		return own
 	var natural: String = word(catalogue, id, "natural_terrain")

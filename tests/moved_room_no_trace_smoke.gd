@@ -84,6 +84,11 @@ func check_town_space() -> void:
 	check(traces.is_empty(), "Every hole of the town is a cell a room of another frame left; these only a room drawn elsewhere in it: %s" % [traces])
 
 func run() -> void:
+	var streets := town()
+	streets["90"] = {"cell": Vector3i(2, 1, -1), "terrain": "CITY", "exits": {"up": id_at(2, 0)}}
+	var steps := made_up_catalogue(streets)
+	check(SpaceNesting.street_ascent(steps.layout, MapLayout.WORLD, Vector3i(2, 1, 0)), "The street rises to the next cell")
+	check(not SpaceNesting.street_ascent(steps.layout, MapLayout.WORLD, Vector3i(1, 1, 0)), "Only the stair column stays free")
 	var map: MapCatalogue = made_up_catalogue(town())
 	var moved: String = id_at(1, 1)
 	var mini: String = id_at(3, 1)

@@ -71,6 +71,70 @@ func lid_node(view: MapRoomView, named: String) -> MeshInstance3D:
 	var hatch: Node = view.get_node_or_null("Hatch_down")
 	return null if hatch == null else hatch.find_child(named, false, false) as MeshInstance3D
 
+func floor_drawn_at(view: MapRoomView, at: Vector2) -> bool:
+	var node := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
+	if node == null or node.mesh == null:
+		return false
+	var faces: PackedVector3Array = node.mesh.get_faces()
+	for i: int in range(faces.size()):
+		faces[i] = node.global_transform * faces[i]
+	var point: Vector3 = view.to_global(Vector3(at.x, 0.0, at.y))
+	var meshes: Array[PackedVector3Array] = [faces]
+	return blocked(meshes, point + Vector3.UP * 20.0, point + Vector3.DOWN * 20.0)
+
+func player_spot(view: MapRoomView) -> Vector2:
+	var at: Array = view.anchors["spot:player"]["at"]
+	return Vector2(float(at[0]), float(at[1]))
+
+func floor_is_whole(catalogue: MapCatalogue, id: String, middle: Vector2, when: String) -> void:
+	var view: MapRoomView = app.window.views[id]
+	var point := Vector3(middle.x, 0.0, middle.y)
+	check(floor_drawn_at(view, middle), "%s, %s: the floor is drawn whole where the hidden way lies" % [id, when])
+	check(not RoomExits.stair_hole(view).has_area() and not RoomExits.in_stairwell(view, point, 0.1),
+		"%s, %s: figures and props have floor there" % [id, when])
+	check(player_spot(view) == Vector2.ZERO and RoomArea.walked_in(catalogue.layout, app.window.places(id), id, point).is_equal_approx(point),
+		"%s, %s: the marker keeps off nothing (%s)" % [id, when, player_spot(view)])
+	check(not view.stair_frames.has("down") and not view.anchors.has("exit:down")
+		and view.get_node_or_null("Hatch_down") == null, "%s, %s: no stair and no lid" % [id, when])
+
+func hidden_floor_stays_whole(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var fog: bool = policy.enabled
+	policy.enabled = true
+	var described: BakedEdges = BakedEdges.of(catalogue)
+	var hidden: int = 0
+	var cut: PackedStringArray = []
+	for id: String in catalogue.room_table.ids():
+		if not "DOOR" in catalogue.room_table.exit_of(id, "down").get("flags", []) or not policy.way_unknown(catalogue, id, "down") \
+				or (described != null and described.described(id, "down")):
+			continue
+		hidden += 1
+		if RoomFloor.of(catalogue, overlay, id, policy).down_hole.has_area():
+			cut.append(id)
+	check(hidden > 0 and cut.is_empty(), "No floor of %d rooms with a hidden way down not found is cut: %d are, %s" % [hidden, cut.size(), cut.slice(0, 10)])
+
+	const ROOM: String = "774"
+	check(policy.way_unknown(catalogue, ROOM, "down"), "%s's way down is hidden and not found" % ROOM)
+	policy.visit(ROOM)
+	await go(ROOM)
+	var view: MapRoomView = app.window.views[ROOM]
+	var downs: Array[String] = ["down"]
+	var middle: Vector2 = RoomSpots.hole_rect(RoomAnchors.resolve(catalogue, overlay, ROOM, downs)["exit:down"]).get_center()
+	floor_is_whole(catalogue, ROOM, middle, "not found")
+
+	app.discovery.learn_discovery_secret(ROOM, "down", "searched")
+	await settle_scene()
+	view = app.window.views[ROOM]
+	check(not floor_drawn_at(view, middle), "%s: found while the character stands there, the floor opens" % ROOM)
+	check(RoomExits.stair_hole(view).has_area() and RoomExits.in_stairwell(view, Vector3(middle.x, 0.0, middle.y), 0.1),
+		"%s, found: figures and props keep off the opening" % ROOM)
+	var spot := Vector3(player_spot(view).x, 0.0, player_spot(view).y)
+	check(not RoomExits.in_stairwell(view, spot, 0.0)
+		and not RoomArea.walked_in(catalogue.layout, app.window.places(ROOM), ROOM, Vector3(middle.x, 0.0, middle.y)).is_equal_approx(Vector3(middle.x, 0.0, middle.y)),
+		"%s, found: the marker and the walk keep off the opening" % ROOM)
+	check(view.stair_frames.has("down") and view.stair_frames["down"].is_visible_in_tree(), "%s, found: the way shows" % ROOM)
+	policy.enabled = fog
+
 func covers_opening(view: MapRoomView, named: String) -> void:
 	var piece: MeshInstance3D = lid_node(view, named)
 	if piece == null:
@@ -170,10 +234,11 @@ func run() -> void:
 	if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, "12926", "down") and (described == null or not described.described("12926", "down")):
 		check(shown_meshes(field.get_node_or_null("Hatch_down")) == 0,
 			"12926's hidden way down shows nothing at its spot until found (ADR 0327: no cover, patch or slab)")
-		check(field.stair_frames.has("down") and not field.stair_frames["down"].is_visible_in_tree(),
+		check(not field.stair_frames.has("down") and not field.anchors.has("exit:down"),
 			"and no piece, throat, ring or arrow")
-		DiscoveryPolicy.of(catalogue).learn("12926", "down")
-		await process_frame
+		app.discovery.learn_discovery_secret("12926", "down", "searched")
+		await settle_scene()
+		field = app.window.views["12926"]
 		check(lid_node(field, "DoorLeaf") != null, "found, its lid lies there at once")
 		check(field.stair_frames.has("down") and field.stair_frames["down"].is_visible_in_tree() and field.stair_frames["down"].get_child_count() > 0,
 			"found, the way shows whole: its piece and its arrow")
@@ -196,6 +261,8 @@ func run() -> void:
 		var built: MapRoomView = app.window.views[other]
 		if is_instance_valid(built) and built.surfaced:
 			opening_shown(built)
+
+	await hidden_floor_stays_whole(catalogue, overlay)
 
 	await go("110683")
 	var gulf: MapRoomView = app.window.views.get("110683")

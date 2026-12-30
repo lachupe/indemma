@@ -18,13 +18,24 @@ const ARCH: int = 1
 const FLAT: int = 2
 const FAN: int = 3
 const SHAFT: int = 4
+const PASSAGE: int = 5
+const WANDER: float = 0.24
+const BEND_PARTS: int = 12
 
-## The dark of a volume set behind its opening (a box, a half sphere, a cylinder): its rim fits the mesh's own bounds across `facing`,
-## the axis of the mesh the opening looks along (the mesh's own, before the piece's transform turns or scales it).
-static func volume(mesh: Mesh, facing: Vector3, tint: Color = ROCK) -> ShaderMaterial:
+static func volume(mesh: Mesh, facing: Vector3, tint: Color = ROCK, lift: float = 0.0, cut: Dictionary = {}) -> ShaderMaterial:
 	var bounds: AABB = mesh.get_aabb()
 	return made({"tint": Color(tint, 1.0), "shape": VOLUME,
-		"centre": snapped_vector(bounds.get_center()), "half_size": snapped_vector(bounds.size * 0.5), "facing": facing.abs()})
+		"centre": snapped_vector(bounds.get_center()), "half_size": snapped_vector(bounds.size * 0.5), "facing": facing.abs(), "lift": lift}.merged(cut))
+
+static func passage(into: Vector3, gate: Vector4, floor_in: Color, wall: Color, lift: float = 0.0, cut: Dictionary = {}) -> ShaderMaterial:
+	return made({"tint": Color(wall, 1.0), "floor_tint": Color(floor_in, 1.0), "shape": PASSAGE, "facing": into,
+		"gate": Vector4(snappedf(gate.x, 0.01), snappedf(gate.y, 0.01), snappedf(gate.z, 0.001), snappedf(gate.w, 0.001)), "lift": lift}.merged(cut))
+
+static func opening_cut(into: Vector3, half: float, top: float, depth: float, low: Vector2 = Vector2.INF) -> Dictionary:
+	var cut: Dictionary = {"cut": snapped_vector(Vector3(half, top, depth)), "cut_into": into}
+	if low.is_finite():
+		cut["low"] = low.snapped(Vector2.ONE * 0.01)
+	return cut
 
 ## The dark of an arch-shaped panel (MouthFrame.dark()): straight sides to `spring`, a round crown of half width `half_width`.
 static func arch(half_width: float, spring: float, tint: Color = ROCK) -> ShaderMaterial:
@@ -42,8 +53,8 @@ static func fan(tint: Color = ROCK) -> ShaderMaterial:
 
 ## The walls of a shaft or a well seen from over it (RoomWaysBuilder lining()): their UV.y 0 at the lip, 1 at the bottom; the stone
 ## `tint` at the lip going down into the dark.
-static func shaft(tint: Color = ROCK) -> ShaderMaterial:
-	return made({"tint": Color(tint, 1.0), "shape": SHAFT})
+static func shaft(tint: Color = ROCK, coursed: bool = false, middle: Vector3 = Vector3.ZERO) -> ShaderMaterial:
+	return made({"tint": Color(tint, 1.0), "shape": SHAFT}.merged({"coursed": true, "centre": snapped_vector(middle)} if coursed else {}))
 
 ## Every opening's material, with the dark's own colours (CaveLight, FIX.796): no black of this file.
 static func made(values: Dictionary) -> ShaderMaterial:
@@ -51,10 +62,6 @@ static func made(values: Dictionary) -> ShaderMaterial:
 	values["haze"] = CaveLight.OPENING_HAZE
 	return MaterialLibrary.shaded_with(OpeningDarkShader, values)
 
-## THE drawing of a dark opening standing upright in a face (the one drawer: behind a waterfall, Waterfalls.opening_mesh(); in a bridge's
-## abutment, CaveMouth.build_abutment_opening(), FIX.904): straight sides under a round top, `half` wide either side of its foot's
-## middle `base`, `high` tall, facing `out` (horizontal), its outline wandering by a hash of where it stands (as Waterfalls.hashed()). A fan drawn with fan(): its
-## vertex colour's red 0 at its foot, the middle of its sill, 1 round its outline.
 static func warm_drawn() -> Array[Dictionary]:
 	var fanned := MeshInstance3D.new()
 	fanned.mesh = arch_fan(Vector3.ZERO, Vector3.BACK, 1.0, 2.0)
@@ -68,14 +75,14 @@ static func warm_drawn() -> Array[Dictionary]:
 	return [{"piece": fanned}, {"piece": floor_quad}, {"piece": box},
 		{"material": Palette.faded(fan()), "on": [OpeningDarkShader.resource_path]}]
 
-static func arch_fan(base: Vector3, out: Vector3, half: float, high: float) -> ArrayMesh:
+static func arch_fan(base: Vector3, out: Vector3, half: float, high: float, bend: Callable = Callable()) -> ArrayMesh:
 	var along := Vector3(-out.z, 0.0, out.x)
 	var shoulder: float = high * 0.55
 	var points := PackedVector3Array([base, base + along * half])
 	var steps: int = 12
 	for k: int in range(steps + 1):
 		var a: float = PI * float(k) / steps
-		var wander: float = 1.0 + (ValueHash.cell(int(roundf(base.x * 4.0)), int(roundf(base.z * 4.0)), 700 + k) - 0.5) * 0.24
+		var wander: float = 1.0 + (ValueHash.cell(int(roundf(base.x * 4.0)), int(roundf(base.z * 4.0)), 700 + k) - 0.5) * WANDER
 		points.append(base + along * cos(a) * half * wander + Vector3.UP * (shoulder + sin(a) * (high - shoulder) * wander))
 	points.append(base - along * half)
 	var indices := PackedInt32Array()
@@ -89,9 +96,53 @@ static func arch_fan(base: Vector3, out: Vector3, half: float, high: float) -> A
 		rim.append(Color.BLACK if k == 0 else Color.WHITE)
 	arrays[Mesh.ARRAY_COLOR] = rim
 	arrays[Mesh.ARRAY_INDEX] = indices
+	if bend.is_valid():
+		divide(arrays, bend)
 	var mesh := ArrayMesh.new()
 	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return mesh
+
+static func divide(arrays: Array, bend: Callable) -> void:
+	var from: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var tones: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var points := PackedVector3Array()
+	var colours := PackedColorArray()
+	var indices := PackedInt32Array()
+	var kept := PackedInt32Array()
+	for face: int in range(0, corners.size(), 3):
+		var a: int = corners[face]
+		var b: int = corners[face + 1]
+		var c: int = corners[face + 2]
+		var first: int = points.size()
+		for i: int in range(BEND_PARTS + 1):
+			for j: int in range(BEND_PARTS + 1 - i):
+				var u: float = float(i) / BEND_PARTS
+				var v: float = float(j) / BEND_PARTS
+				points.append(bend.call(from[a] + (from[b] - from[a]) * u + (from[c] - from[a]) * v))
+				colours.append(tones[a] + (tones[b] - tones[a]) * u + (tones[c] - tones[a]) * v)
+		var row: int = first
+		for i: int in range(BEND_PARTS):
+			var next: int = row + BEND_PARTS + 1 - i
+			for j: int in range(BEND_PARTS - i):
+				indices.append_array([row + j, next + j, row + j + 1])
+				if j < BEND_PARTS - i - 1:
+					indices.append_array([row + j + 1, next + j, next + j + 1])
+			row = next
+	var moved := PackedInt32Array()
+	var held := PackedVector3Array()
+	var tinted := PackedColorArray()
+	for i: int in points.size():
+		moved.append(held.size() if points[i].is_finite() else -1)
+		if points[i].is_finite():
+			held.append(points[i])
+			tinted.append(colours[i])
+	for face: int in range(0, indices.size(), 3):
+		if moved[indices[face]] >= 0 and moved[indices[face + 1]] >= 0 and moved[indices[face + 2]] >= 0:
+			kept.append_array([moved[indices[face]], moved[indices[face + 1]], moved[indices[face + 2]]])
+	arrays[Mesh.ARRAY_VERTEX] = held
+	arrays[Mesh.ARRAY_COLOR] = tinted
+	arrays[Mesh.ARRAY_INDEX] = kept
 
 static func snapped_vector(v: Vector3) -> Vector3:
 	return Vector3(snappedf(v.x, 0.001), snappedf(v.y, 0.001), snappedf(v.z, 0.001))

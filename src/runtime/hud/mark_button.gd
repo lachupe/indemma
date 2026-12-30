@@ -1,7 +1,6 @@
 class_name MarkButton
 extends Button
 
-const RING: float = 6.0
 const DOT: float = 2.8
 const EYE_WIDE: float = 7.5
 const EYE_HIGH: float = 4.2
@@ -29,13 +28,7 @@ func look(token: StringName, filled: bool, crossed: bool = false) -> void:
 func _draw() -> void:
 	var ink: Color = HudStyle.ink(self, ink_token)
 	var centre: Vector2 = size * 0.5
-	if glyph == &"record":
-		draw_arc(centre, RING, 0.0, TAU, STEPS * 2, ink, STROKE, true)
-		if lit:
-			draw_circle(centre, DOT, ink)
-		else:
-			draw_arc(centre, DOT, 0.0, TAU, STEPS, ink, 1.0, true)
-	elif glyph == &"eye":
+	if glyph == &"eye":
 		draw_polyline(eye_outline(centre), ink, STROKE, true)
 		draw_circle(centre, DOT * 0.8, ink)
 		if struck:

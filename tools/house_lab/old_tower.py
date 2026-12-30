@@ -48,9 +48,9 @@ def roof_rise() -> float:
 def band(tower: Tower, part: str, rings: list[tuple[float, float]], material: str, closed: bool = False) -> None:
     count = len(rings)
     points = [tower.at(360.0 * i / SIDES, out, y) for out, y in rings for i in range(SIDES)]
-    faces = [[ring * SIDES + i, ring * SIDES + (i + 1) % SIDES, (ring + 1) * SIDES + (i + 1) % SIDES, (ring + 1) * SIDES + i] for ring in range(count - 1) for i in range(SIDES)]
+    faces = [[ring * SIDES + i, (ring + 1) * SIDES + i, (ring + 1) * SIDES + (i + 1) % SIDES, ring * SIDES + (i + 1) % SIDES] for ring in range(count - 1) for i in range(SIDES)]
     if closed:
-        faces.append(list(range((count - 1) * SIDES, count * SIDES)))
+        faces.append(list(reversed(range((count - 1) * SIDES, count * SIDES))))
     tower.site.hull(f"old_tower/{part}", part, points, faces, material)
 
 
@@ -83,7 +83,7 @@ def curb(tower: Tower) -> None:
         for angle in (360.0 * i / CURB_ROUND, 360.0 * (i + 1) / CURB_ROUND):
             for out in (CURB_IN, CURB_OUT):
                 points += [tower.at(angle, out, lid(out) - CURB_SUNK), tower.at(angle, out, lid(out) + CURB_HIGH)]
-        faces = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]]
+        faces = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
         tower.site.hull("old_tower/tower_curb", "tower_curb", points, faces, STONE)
 
 

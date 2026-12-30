@@ -12,6 +12,7 @@ bridge ... So we just need a river connection under the bridge"; at the Lhun by 
 """
 import os
 import sys
+import types
 import unittest
 
 import numpy as np
@@ -132,6 +133,51 @@ class BedUnderDeck(unittest.TestCase):
         before = fine.copy()
         self.assertEqual(BU.wet_under_decks(fine, final, self.BOX, self.PLATES, np.array([np.nan, 0.0], np.float32)), {})
         self.assertTrue((fine == before).all())
+
+
+class DryPoolUnderDeck(unittest.TestCase):
+    BOX = types.MappingProxyType({"west": 0, "north": 0})
+    PLATES = types.MappingProxyType({"7": {"kind": "bridge", "f": 4.7, "c": [5.0, -5.0], "part": [16.0, 16.0], "along": "x"},
+                                     "9": {"kind": "land", "f": -0.3, "c": [5.0, -5.0], "part": [16.0, 16.0]}})
+    LEVELS = np.array([np.nan, 0.0], np.float32)
+
+    def made(self, floors):
+        fine = np.full((90, 90), 0.5, np.float16)
+        final = np.zeros(fine.shape, np.int32)
+        j0, j1, i0, i1 = BU._cell_points(self.PLATES["7"], self.BOX, 8, fine.shape)
+        fine[j0:j1, i0:i1] = -0.3
+        river = np.zeros(fine.shape, bool)
+        river[j0 - 8:j0] = river[j1:j1 + 8] = True
+        final[river], fine[river] = 1, -1.0
+        out = BU.wet_under_decks(fine, final, self.BOX, self.PLATES, self.LEVELS, floors=floors)
+        self.fine = fine
+        return out, final, river, (slice(j0, j1), slice(i0, i1))
+
+    def test_the_river_beside_stands_under_the_arches(self):
+        out, final, _, cell = self.made({"9": -0.3})
+        inside = final[cell] > 0
+        self.assertEqual(out, {"7": int(inside.sum())})
+        self.assertTrue(inside.any(axis=1).all(), "water from the one side of the deck to the other")
+
+    def test_the_room_under_keeps_its_floor(self):
+        _, _, _, (rows, cols) = self.made({"9": -0.3})
+        middle = float(self.fine[(rows.start + rows.stop) // 2, (cols.start + cols.stop) // 2])
+        self.assertAlmostEqual(middle, -0.3, delta=0.05)
+
+    def test_the_new_shore_rules_no_cell_edge(self):
+        _, final, river, (rows, cols) = self.made({"9": -0.3})
+        window = (slice(rows.start - 4, rows.stop + 4), slice(cols.start - 8, cols.stop + 8))
+        faults = WV.outline_faults((final > 0)[window], exempt=river[window])
+        self.assertEqual(faults, {"runs": [], "corners": []})
+
+    def test_a_deck_with_no_room_under_it_stays_dry(self):
+        out, final, _, cell = self.made({})
+        self.assertEqual(out, {})
+        self.assertFalse((final[cell] > 0).any())
+
+    def test_a_room_under_it_above_the_water_stays_dry(self):
+        out = self.made({"9": 0.5})[0]
+        self.assertEqual(out, {})
 
 
 class StoneBridge(unittest.TestCase):

@@ -266,6 +266,24 @@ func walk(args: String, ghost: bool) -> String:
 	return ""
 
 func view(args: String) -> String:
+	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
+	if words.size() >= 1 and words[0] == "moving":
+		if words.size() == 2 and words[1] == "reset":
+			camera_controller.reset_high_heights()
+			return ""
+		var choice := StringName(words[1]) if words.size() == 2 else &""
+		if choice not in CameraController.HIGH_MOVING:
+			return "heights, one, little, route, or reset"
+		camera_controller.set_high_moving_camera(choice)
+		return ""
+	if words.size() >= 1 and words[0] == "reduce":
+		if words.size() == 2 and words[1] == "on":
+			camera_controller.set_reduce_camera_motion(true)
+			return ""
+		if words.size() == 2 and words[1] == "off":
+			camera_controller.set_reduce_camera_motion(false)
+			return ""
+		return "on or off"
 	match args.strip_edges().to_lower():
 		"reset": camera_controller.reset_view()
 		"next": camera_controller.cycle_view(1)
@@ -274,7 +292,7 @@ func view(args: String) -> String:
 		"oblique": camera_controller.oblique_view()
 		"third": camera_controller.third_person()
 		"first": camera_controller.first_person_view()
-		_: return "next, prev, first, third, high, oblique or reset"
+		_: return "next, prev, first, third, high, oblique, moving, reduce or reset"
 	return ""
 
 ## #turn left|right: a quarter turn of the orbit camera, eased (FEAT.292).
@@ -371,8 +389,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not button.pressed:
 		if _context_button == button.button_index:
 			_context_button = MOUSE_BUTTON_NONE
-			if ports.body.first_person() and not ports.body.look.looking and not ports.ui.hud.map_large:
-				room_menu.show_room_context(button.position)
+			if ports.body.first_person() and not ports.ui.hud.map_large:
+				room_menu.click_world(button.position)
 			ports.ui.viewport().set_input_as_handled()
 		return
 	if _aiming and button.button_index == MOUSE_BUTTON_LEFT:
@@ -386,7 +404,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if ports.body.first_person() and ports.ui.hud.map_large:
 			ports.ui.viewport().set_input_as_handled()
 			return
-		if ports.body.first_person() and role == MOUSE_BUTTON_RIGHT and not ports.body.look.looking:
+		if ports.body.first_person() and role == MOUSE_BUTTON_RIGHT:
 			_context_button = button.button_index
 			ports.ui.viewport().set_input_as_handled()
 			return
@@ -396,11 +414,6 @@ func select_figure(id: int) -> void:
 	ports.ui.combat.targets.show(id)
 	thing_card.select_figure(id)
 
-## A press on a row of the room card (InfoBar.row_pressed). FIX.239 (the user, 2026-10-17: "Left click in room info and
-## left click in the world (right click, middle click etc) is the same as in the world"): on a figure's row every button
-## runs the figure's mouse Binding as a click on it in the world does (CommandRunner.figure_press(): Left the selection
-## and its card, Right the details dialog, a player's own rebinding included); a thing's row answers its left click as
-## before (row_clicked()).
 func row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton) -> void:
 	ports.ui.viewport().gui_release_focus()
 	if kind == InfoBar.PERSON and key is int and ports.session.room_chars.occupants.has(key):
@@ -414,9 +427,6 @@ func row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton) -
 	elif press.button_index == MOUSE_BUTTON_LEFT:
 		row_clicked(kind, key)
 
-## A click on a row of the room card (InfoBar.row_clicked): the command line lets go of the keys, as at a click on
-## the world. A person's row picks the figure and opens its card, as a click on it in the scene does; a thing's
-## row opens the thing's card, in a fight too. Nothing is sent, but for the inn's price (select_figure()).
 func row_clicked(kind: StringName, key: Variant) -> void:
 	ports.ui.viewport().gui_release_focus()
 	if kind == InfoBar.PERSON and key is int and ports.session.room_chars.occupants.has(key):

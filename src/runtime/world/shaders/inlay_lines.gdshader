@@ -8,10 +8,7 @@ render_mode blend_mix, cull_disabled, shadows_disabled, depth_draw_opaque;
 
 uniform vec4 line_colour : source_color = vec4(0.84, 0.85, 0.87, 1.0);
 uniform vec4 glow_colour : source_color = vec4(0.82, 0.88, 1.0, 1.0);
-// How lit the lines are: 0 the faint inlay (the default), 1 shining. Per instance (InlayDoor.set_glow()), so the
-// material stays the one shared material of this shader (MaterialLibrary.shaded()).
-instance uniform float glow : hint_range(0.0, 1.0) = 0.0;
-// How much of the line shows while it is not lit.
+uniform float glow : hint_range(0.0, 1.0) = 0.0;
 uniform float faint : hint_range(0.0, 1.0) = 0.4;
 
 void fragment() {

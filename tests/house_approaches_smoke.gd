@@ -32,7 +32,19 @@ func ramped(side: String) -> PackedFloat32Array:
 func ramp_row(side: String) -> PackedFloat32Array:
 	return PackedFloat32Array([float(Grid.SIDES.find(side)) + ReliefMaths.STRAIGHT_CODE + ReliefMaths.RAMP_CODE, -8.0, 8.0, RAMP_GAP, 0.0, 0.0])
 
-func town() -> MapCatalogue:
+func hill() -> PackedFloat32Array:
+	return PackedFloat32Array([16.0, 0.0, 2.0, 0.0, 1.5, 2.0, 1.0, 0.0, 1.5, 1.5, 0.0, 0.0])
+
+func lane_of(hilly: bool, lifts: Dictionary = {}) -> Dictionary:
+	var found := ramped("north")
+	for slot: int in lifts:
+		found[slot] = lifts[slot]
+	var lane: Dictionary = {"f": 0.0, "hr": found}
+	if hilly:
+		lane["rl"] = hill()
+	return lane
+
+func town(lane: Dictionary = lane_of(false)) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	var ways: Dictionary[String, Dictionary] = {}
 	var doors: Dictionary = {}
@@ -47,7 +59,7 @@ func town() -> MapCatalogue:
 			"fields": {"terrain": ["CITY"]}, "exits": ways[id]})
 		skies[id] = {"sky": BakedRooms.OPEN}
 	BakedFixture.room_rows(map, skies)
-	map.layout.take_grounds({"home": {"f": 0.0}, "lane": {"f": 0.0, "hr": ramped("north")}, "shop": {"f": 0.0}, "attic": {"f": 0.0},
+	map.layout.take_grounds({"home": {"f": 0.0}, "lane": lane, "shop": {"f": 0.0}, "attic": {"f": 0.0},
 		"cellar": {"f": 0.0, "hr": ramped("east")}, "vault": {"f": 0.0}, "barn": {"f": 0.0, "hr": ramped("east")}, "loft": {"f": 0.0}})
 	BakedFixture.edge_rows(map, {"exit_doors": doors})
 	var file := WayRecords.new()
@@ -99,6 +111,9 @@ func run() -> void:
 	other_policy()
 	no_source()
 	other_houses()
+	hill_and_house()
+	ramp_and_house()
+	hill_and_ramp()
 	end_test(1 if failed else 0)
 
 func one_after_another() -> void:
@@ -232,3 +247,45 @@ func other_houses() -> void:
 	same_as_whole("both houses stand", index, ["lane"])
 	stand_houses(map, {"shop": Vector2(SHOP_FLOOR, 4.6)})
 	lifted("one house gone", same_as_whole("one house gone", index, ["lane"]).get("lane", ramped("east")), 0.0, SHOP_FLOOR, 0)
+
+func hill_kept(what: String, relief: PackedFloat32Array) -> void:
+	var controls := relief.slice(0, ReliefMaths.LAND_AT)
+	check(controls == hill().slice(0, ReliefMaths.LAND_AT), "%s: the lane keeps its hill, not %s" % [what, controls])
+	var slope := Vector2(6.0, 6.0)
+	check(ReliefHeight.hill_height(hill(), slope) > 0.0 and is_equal_approx(ReliefHeight.hill_height(relief, slope), ReliefHeight.hill_height(hill(), slope)),
+		"%s: the hill stands as high as without the house" % what)
+
+func hill_and_house() -> void:
+	var map := town(lane_of(true))
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var index := index_of(map)
+	policy.learn("home", "east")
+	var relief: PackedFloat32Array = same_as_whole("a house on a hill", index, ["lane"]).get("lane", ramped("east"))
+	lifted("a house on a hill", relief, HOME_FLOOR, 0.0, 0)
+	hill_kept("a house on a hill", relief)
+	var door := ReliefHeight.relief_height(relief, Vector2(-8.0, 0.0))
+	check(is_equal_approx(door, HOME_FLOOR), "the way meets the house door flush, at %.2f" % door)
+
+func ramp_and_house() -> void:
+	var centre := ReliefMaths.LIFT_AT
+	var south := ReliefMaths.LIFT_AT + 1 + Grid.SIDES.find("south")
+	var map := town(lane_of(false, {centre: 0.25, south: 0.75}))
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var index := index_of(map)
+	policy.learn("home", "east")
+	policy.learn("lane", "north")
+	policy.learn("attic", "south")
+	var relief: PackedFloat32Array = same_as_whole("a house beside a found ramp", index, ["lane"]).get("lane", ramped("east"))
+	lifted("a house beside a found ramp", relief, HOME_FLOOR, 0.0, 1)
+	check(is_equal_approx(relief[centre], 0.25) and is_equal_approx(relief[south], 0.75), "the found ramp keeps its own heights, not %.2f and %.2f" % [relief[centre], relief[south]])
+
+func hill_and_ramp() -> void:
+	var map := town(lane_of(true))
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var index := index_of(map)
+	policy.learn("lane", "north")
+	policy.learn("attic", "south")
+	hill_kept("a found ramp on a hill", same_as_whole("a found ramp on a hill", index, ["lane"]).get("lane", ramped("east")))

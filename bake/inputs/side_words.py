@@ -17,7 +17,9 @@ def side_sentences(text, side, whole=None, without=None):
             out.append(sent)
         elif any(rx.search(sent) for rx in named):
             out.extend(c for c in words.clauses_of(sent) if any(rx.search(c) for rx in named))
-    return " ".join(piece for piece in out if without is None or not without.search(piece))
+    if without is not None:
+        out = [" ".join(c for c in words.clauses_of(piece) if not without.search(c)) if without.search(piece) else piece for piece in out]
+    return " ".join(piece for piece in out if piece)
 
 
 def without_clauses(text, without):

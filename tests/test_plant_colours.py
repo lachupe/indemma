@@ -1,12 +1,15 @@
 import json
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from texture_imports import glb_document, model_pictures
+
 DATA = json.loads((ROOT / "data/render/plant_colours.json").read_text(encoding="utf-8"))
 TABLE = DATA["groups"]
 MODELS = DATA["models"]
-IMAGES = (".png", ".jpg", ".jpeg", ".webp")
 PIECES = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]
 TRIAL = json.loads((ROOT / "data/props/tree_trial.json").read_text(encoding="utf-8"))
 
@@ -66,8 +69,13 @@ class PlantColours(unittest.TestCase):
         missing = []
         for key in MODELS:
             model = ROOT / PIECES[self.keys[key]]["path"].removeprefix("res://")
-            pictures = [file for file in model.parent.glob(model.stem + "_*") if file.suffix.lower() in IMAGES]
-            if not model.is_file() or not pictures:
+            if not model.is_file():
+                missing.append(key)
+                continue
+            pictures, _ = model_pictures(model)
+            linked = {(model.parent / image["uri"]).resolve() for image in glb_document(model).get("images", [])
+                      if image.get("uri") and not image["uri"].startswith("data:")}
+            if not pictures or not linked.issubset(pictures) or not all(file.is_file() for file in pictures):
                 missing.append(key)
         self.assertEqual(missing, [])
 

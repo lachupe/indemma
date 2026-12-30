@@ -24,7 +24,7 @@
   "way_files": {"gate": "arch", "gate_open": "arch-open", "gate_rock": "arch-rock"},
   "kits": {
    "hall": {
-    "dir": "hall", "base": "worked", "own_colour": true, "leaf": "stone", "beside_roof": "hall_roofed",
+    "dir": "hall", "base": "worked", "own_colour": true, "keeps_to_room": true, "leaf": "stone", "beside_roof": "hall_roofed",
     "files": {"wall": "hall/wall", "gate": "hall/gate"},
     "variants": {"wall_detail": ["hall/wall-a", "hall/wall-b"], "gate": ["hall/gate-a", "hall/gate-b", "hall/gate-c"]},
     "detail_share": 0.375,
@@ -107,6 +107,8 @@
   {"ask": "variants_of", "of": ["hall", "wall"], "is": []},
   {"ask": "own_colour", "of": ["hall"], "is": true},
   {"ask": "own_colour", "of": ["burrow"], "is": false},
+  {"ask": "keeps_to_room", "of": ["hall"], "is": true},
+  {"ask": "keeps_to_room", "of": ["burrow"], "is": false},
   {"ask": "tint_of", "of": ["hall"], "is": [0.5, 0.25, 0.75]},
   {"ask": "tint_of", "of": ["burrow"], "is": [1.0, 1.0, 1.0]},
   {"ask": "bare_outside", "of": ["burrow"], "is": true},

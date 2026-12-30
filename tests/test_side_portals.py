@@ -87,6 +87,20 @@ class Split(unittest.TestCase):
         self.assertNotIn(PAIR, {e["key"] for e in portals.split(cworld, city)})      # a city's entrance from the land: each face in its frame (the hunt of 2026-12-09)
 
 
+    def test_an_open_way_a_storey_apart_stands_on_the_part_of_the_side_both_rooms_share(self):
+        rows = {"low": [0, 0, 1, 1, 0, 0.0], "up": [-1, 1, 2, 1, 1, 12.0]}
+        e = {"a": "low", "b": "up", "dir_a": "north", "dir_b": "south", "kind": "drawn", "key": "low:north|up:south", "way_kind": "open",
+             "exit_a": True, "exit_b": True, "kit_a": tk.stone("building", "worked"), "kit_b": tk.stone("building", "worked")}
+        world = pw.make_world({})
+        out = portals.split(world, {"edges": [e], "frames": {"space:x": {"rooms": rows}}})
+        up = next(x for x in out if x["a"] == "up")
+        shared_part = pw.stretch_of({r: {"rect": portals.lattice_rect(rows[r])} for r in rows}, e)
+        self.assertEqual(up["stretch"], shared_part)
+        here = {r: {"rect": portals.lattice_rect(rows[r])} for r in ("up",)}
+        rest = [x for x in sf.rests(here, {"up": here["up"]["rect"]}, [up]) if x["dir_a"] == "south"]
+        self.assertEqual(len(rest), 1)
+        self.assertEqual(sorted(p[0] for p in rest[0]["stretch"]), [-0.5, 0.5])
+
     def test_a_way_into_a_small_room_drawn_inside_this_rooms_cell_lays_only_the_small_rooms_face(self):
         def split(row):
             world = pw.make_world({"yard": dict(tf.fact("FIELD"), x=0, y=0, floor=10.0), "inn": dict(tf.fact("INDOORS"), x=0, y=0, floor=10.0)})
@@ -146,7 +160,9 @@ class EachFaceInItsFrame(unittest.TestCase):
         key = portals.face_key("w", "west")
         ps = land["pieces"][key]
         self.assertTrue([p for p in ps if p.role == "enclosure"])
-        self.assertEqual([p.h for p in ps if p.role == "frame"], [sfr.FIELD_GATE_H] * 2)
+        posts = [sfr.over_ground(p) for p in ps if p.role == "frame"]
+        course = sfr.top_beside([p for p in ps if sfr.stands_in_course(p)], *sp.entrance_gap(land["geos"][key], land["sides"][key]))
+        self.assertEqual([round(top, 6) for top in posts], [round(course, 6)] * 2)
         self.assertFalse([p for p in ps if p.role == "lintel"])
         self.assertEqual(land["entrances"][key][2], "gap")
 

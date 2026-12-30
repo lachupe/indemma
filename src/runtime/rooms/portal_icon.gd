@@ -88,6 +88,9 @@ func build(record: Dictionary, look: Dictionary) -> void:
 	name = "Portal_" + kind
 	set_meta("space", str(space))
 	set_meta("origin", origin); set_meta(INSIDE_ROW, bool(record.get(INSIDE_ROW, false)))
+	if CampOutside.stand(self, record):
+		refresh_extent()
+		return
 	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
 	var quarter: bool = posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1
 	var across: float = size.y if quarter else size.x
@@ -149,7 +152,9 @@ func build(record: Dictionary, look: Dictionary) -> void:
 			else:
 				build_shaft_rim(stairwell, look, str(record.get("kind", "")))
 		"door":
-			if str(record.get("kind", "")) == "barrow":
+			if str(record.get("kind", "")) == "barrow" and str(record.get("name", "")).to_lower().contains("cairn"):
+				build_cairn(across, deep, look, record)
+			elif str(record.get("kind", "")) == "barrow":
 				build_barrow(across, deep, look, record)
 			else:
 				build_door(across, deep, look)
@@ -200,6 +205,12 @@ static func front_door(icon: Node3D, box: AABB) -> Array[Vector3]:
 	return [Vector3(float(icon.get_meta(DOOR_LEAF_MIDDLE, box.get_center().x)), box.position.y, box.position.z), Vector3.FORWARD]
 
 func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
+	light_home(icon_kind, record)
+	var catalogue: MapCatalogue = catalogue_of()
+	var way: Dictionary = EntranceModels.way_of(catalogue, record, way_in())
+	SecretDark.hang(self, catalogue, str(way.get("room", "")), str(way.get("dir", "")))
+
+func light_home(icon_kind: String, record: Dictionary) -> void:
 	if extent.size == Vector3.ZERO or not icon_kind in ["house", "hut", "tower"]:
 		return
 	if bool(record.get("ruin", false)) or bool(record.get("model_ruins", false)) or bool(record.get("dark", false)):
@@ -213,7 +224,8 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 			return
 	var y: float = clampf(extent.size.y * 0.35, 1.8, 2.8)
 	var door: Array[Vector3] = front_door(self, extent)
-	glows.append(PropLights.attach_porch(self, door[0] + Vector3.UP * y + door[1] * 0.35))
+	if not has_meta(HouseKitCrown.NO_LAMP_META):
+		glows.append(PropLights.attach_porch(self, door[0] + Vector3.UP * y + door[1] * 0.35))
 	if not model_path.is_empty():
 		var panes: MultiMeshInstance3D = ModelWindows.attach(self, model_path, model_seat, record)
 		if panes != null:
@@ -230,8 +242,13 @@ func build_entrance(piece: String, record: Dictionary, across: float, deep: floa
 		else float(record.get(ENTRANCE_TALL, EntranceModels.tallest_of(piece)))
 	var aside: float = front_aside(record, across)
 	if look == "cave_door":
+		var before: int = pieces.size()
 		build_cave_mouth(across, deep, model_look, aside)
 		if not place_model(NatureKit.path_of(piece), across, deep, CAVE_DOOR_TALL, aside, true, "Entrance"):
+			for each: MeshInstance3D in pieces.slice(before):
+				remove_child(each)
+				each.queue_free()
+			pieces.resize(before)
 			return false
 		for each: MeshInstance3D in pieces:
 			if str(each.name) == "Entrance":
@@ -278,7 +295,7 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 	for each: Array in found:
 		var solid: Material = model_material(each[2])
 		var source: Material = each[2]
-		var cards: bool = path == RoomTrees.PlatformOak.PATH and source.has_meta(Palette.CANOPY_CUTOUT)
+		var cards: bool = (each[0] as Mesh).has_meta(Palette.CANOPY_CUTOUT)
 		if cards:
 			var leaf := Palette.shade(source as StandardMaterial3D, model_look.get("tint", Palette.COUNTRY), float(model_look.get("saturation", Palette.SATURATION)))
 			solid = TreeStand.crown_material(leaf, "", each[0], 0)
@@ -293,6 +310,10 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		model_path = path
 		model_seat = seat
 		mark_door_leaf(path, found, seat)
+		for mouth: Vector3 in ChimneySmoke.model_mouths(path, seat * Transform3D(Basis(Vector3.UP, PI))):
+			smoke_at(mouth)
+		add_to_group(WaySeat.MODELS)
+		WaySeat.moved(self)
 	return true
 
 func mark_door_leaf(path: String, found: Array[Array], seat: Transform3D) -> void:
@@ -321,11 +342,12 @@ func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
 		var material: Material = part[2]
 		var piece := add_piece(mesh, turn * pose, material, label)
 		DrawReach.cast(piece)
-		piece.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(str(space)))
+		PieceSurfaces.dress(piece, {&"house_shade": HouseKitCrown.shade_of(str(space))})
 	if not house.panes.poses.is_empty():
 		shell_panes = house.panes.node()
 		shell_panes.transform = turn
 		add_child(shell_panes)
+	glows.append_array(ChimneySmoke.of_plan(self, plan, turn, ChimneySmoke.hearth_of(catalogue_of(), TypedRead.arr(plan, "rooms")), look_seed()))
 	set_meta(HouseKitCrown.DOOR_FOOT_META, turn * HouseKitCrown.plan_foot(plan))
 	set_meta(HouseKitCrown.DOOR_SIDE_META, "north")
 	set_meta("model", path)
@@ -458,6 +480,9 @@ func add_smial_parts(placed: Dictionary) -> bool:
 		piece.set_meta("faded_material", MaterialLibrary.faded_model(each[2], FADE_OPACITY))
 		if each.size() > 3 and not str(each[3]).is_empty():
 			piece.set_meta(HouseDoor.LEAF, str(each[3]))
+	var seat: Transform3D = placed["transform"]
+	for mouth: Vector3 in ChimneySmoke.model_mouths(TypedRead.text(placed, "path"), seat):
+		smoke_at(mouth)
 	set_meta("smial_model", str(placed["name"]))
 	set_meta("smial_door", placed["door"])
 	set_meta("smial_size", placed["size"])
@@ -490,6 +515,17 @@ func build_smial(across: float, deep: float, look: Dictionary) -> void:
 		var piece: MeshInstance3D = add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
 		if str(part[2]) == "Turf":
 			piece.set_meta("faded_material", MaterialLibrary.faded_model(Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), Palette.FADE_OPACITY))
+
+	smoke_at(Smial.chimney_top([spec], look_seed(), 0.0))
+
+func hearth() -> ChimneySmoke.Hearth:
+	var known := catalogue_of()
+	return ChimneySmoke.hearth_of(known, SpaceRead.members_of(known.layout, space) if known != null and known.layout != null else [])
+
+func smoke_at(at: Vector3) -> void:
+	var lived := hearth()
+	if at != Vector3.INF and lived != ChimneySmoke.Hearth.COLD:
+		glows.append(ChimneySmoke.rise(self, at, lived, look_seed()))
 
 static func front_aside(record: Dictionary, across: float) -> float:
 	var placement: Transform3D = record.get("placement", Transform3D.IDENTITY)
@@ -998,6 +1034,32 @@ func build_path(across: float, deep: float, look: Dictionary) -> void:
 			Vector3(aside, 0.0, 0.4)), Palette.shade(stone.surface_get_material(0) as StandardMaterial3D, tint.lerp(Color.WHITE, 0.15),
 			float(look.get("saturation", Palette.SATURATION)), 0.0, Palette.DETAIL_ROCK), "Stone")
 
+func build_cairn(across: float, deep: float, look: Dictionary, record: Dictionary) -> void:
+	var ground: Dictionary = ground_of(record, look)
+	if not bool(ground["land"]):
+		build_door(across, deep, look)
+		return
+	earthen = true
+	var stones: Array[Array] = []
+	var mouth: Array[Array] = []
+	for part: Array in MoundModel.tall_cairn(across, deep):
+		var label: String = part[3]
+		if label == "Doorway":
+			mouth.append(part)
+		else:
+			stones.append(part)
+	for part: Array in MoundModel.drawn_of("cairn|%s|%s" % [across, deep], stones):
+		var shape: Mesh = part[0]
+		var placed: Transform3D = part[1]
+		var material: Material = part[2]
+		var piece: MeshInstance3D = add_piece(shape, placed, material, "Mound")
+		piece.set_meta("faded_material", MaterialLibrary.faded_model(material, Palette.FADE_OPACITY))
+	for part: Array in mouth:
+		var shape: Mesh = part[0]
+		var placed: Transform3D = part[1]
+		var material: Material = part[2]
+		add_piece(shape, placed, material, "Doorway")
+
 func build_barrow(across: float, deep: float, look: Dictionary, record: Dictionary = {}) -> void:
 	var ground: Dictionary = ground_of(record, look)
 	if not bool(ground["land"]):
@@ -1334,6 +1396,8 @@ func add_piece(mesh: Mesh, placement: Transform3D, material: Material, label: St
 	view.set_meta("label", label)
 	add_child(view)
 	pieces.append(view)
+	if faded:
+		PieceSurfaces.fade(view, PieceSurfaces.IN_WAY, true, look_in_way)
 	return view
 
 func add_skin(mesh: Mesh, placement: Transform3D, label: String) -> MeshInstance3D:
@@ -1357,11 +1421,12 @@ func set_faded(value: bool) -> void:
 		shell_panes.visible = not value
 	show_glows()
 	for piece: MeshInstance3D in pieces:
-		var material: Material = piece.get_meta("opaque_material") as Material
-		if value and piece.has_meta("faded_material"):
-			piece.material_override = piece.get_meta("faded_material") as Material
-			continue
-		piece.material_override = MaterialLibrary.faded_model(material, FADE_OPACITY) if value else material
+		PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, value, look_in_way)
+
+func look_in_way(material: Material, piece: GeometryInstance3D) -> Material:
+	if piece.has_meta("faded_material"):
+		return piece.get_meta("faded_material") as Material
+	return MaterialLibrary.faded_model(material, FADE_OPACITY)
 
 func show_glows() -> void:
 	for glow: GeometryInstance3D in glows:

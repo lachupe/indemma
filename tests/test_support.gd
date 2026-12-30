@@ -301,9 +301,38 @@ static func after_the_hold(occupants: RoomOccupants, msec: int = RoomOccupantsLi
 	if occupants.line.refresh(occupants):
 		occupants.relayout(true)
 
+func turn_to_mark(rig: OrbitRig, target: Vector3) -> bool:
+	rig.follow_enabled = true
+	await settle(30)
+	var away: Vector3 = target - rig.focus
+	rig.yaw = atan2(-away.x, -away.z)
+	for step: int in range(600):
+		var stood: Transform3D = rig.camera.global_transform
+		await settle(1)
+		var error: Vector2 = rig.camera.unproject_position(target) - root.get_visible_rect().get_center()
+		if not rig.camera.is_position_behind(target) and error.length() < 4.0:
+			if stood.is_equal_approx(rig.camera.global_transform):
+				return true
+			continue
+		rig.turn_by(error.limit_length(200.0) * 0.1)
+	return false
+
 func settle(frames: int = 3) -> void:
 	for i: int in range(frames):
 		await process_frame
+
+func click_quick(quick: QuickButtons, label: String) -> void:
+	await settle(4)
+	quick.watch_places()
+	var at: int = quick.labels().find(label)
+	if at >= 0 and quick.click_rests(quick.standing()[at]):
+		quick.advance(QuickButtons.TAKEOVER_REST + 0.01)
+		at = quick.labels().find(label)
+	if at >= 0 and at < quick.buttons.size():
+		if quick.buttons[at].visible:
+			quick.buttons[at].pressed.emit()
+		else:
+			quick.press_entry(quick.standing()[at])
 
 func settle_reads_at_once(reads: QuietRead) -> void:
 	var at: Array[float] = [0.0]

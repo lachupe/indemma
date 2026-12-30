@@ -1,0 +1,97 @@
+{
+	"name": "feat860-edhil-ruins",
+	"who": "House kit, 2026-12-28, FEAT.860",
+	"rooms": [
+		{
+			"room": "map:13307",
+			"frame": "space:ost-in-edhil",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "elven_edhil_blind_ruined",
+					"east": "elven_edhil_ruined",
+					"south": "elven_edhil_ruined",
+					"west": "elven_edhil_ruined"
+				}
+			},
+			"evidence": "FEAT.860. Grotesque Remains of a Grocery. The ruined shop opens south to the street. Its north wall backs the gallery. Undo by dropping wall_kits_by_side from this room."
+		},
+		{
+			"room": "map:13313",
+			"frame": "space:ost-in-edhil",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "elven_edhil_ruined",
+					"east": "elven_edhil_blind_ruined",
+					"south": "elven_edhil_ruined",
+					"west": "elven_edhil_hall_ruined"
+				}
+			},
+			"evidence": "FEAT.860. Regressed Emporium. The western wall has been knocked in. Use the wider opening onto the street and keep the wall shared with the gallery blind. Undo by dropping wall_kits_by_side from this room."
+		},
+		{
+			"room": "map:13318",
+			"frame": "space:ost-in-edhil",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "elven_edhil_ruined",
+					"east": "elven_edhil_ruined",
+					"south": "elven_edhil_blind_ruined",
+					"west": "elven_edhil_ruined"
+				}
+			},
+			"evidence": "FEAT.860. Remiss Armoury. The north arch faces the street. Crumbling masonry and the south party wall survive. Undo by dropping wall_kits_by_side from this room."
+		},
+		{
+			"room": "map:13324",
+			"frame": "space:ost-in-edhil",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "elven_edhil_blind_ruined",
+					"east": "elven_edhil_blind_ruined",
+					"south": "elven_edhil_blind_ruined",
+					"west": "elven_edhil_blind_ruined"
+				}
+			},
+			"evidence": "FEAT.860. Forsaken Council Chamber. “However here no windows exist.” Keep the four walls solid beneath the sheared observatory. Undo by dropping wall_kits_by_side from this room."
+		},
+		{
+			"room": "map:13329",
+			"frame": "space:ost-in-edhil",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "elven_edhil_blind_ruined",
+					"east": "elven_edhil_hall_ruined",
+					"south": "elven_edhil_hall_ruined",
+					"west": "elven_edhil_hall_ruined"
+				}
+			},
+			"evidence": "FEAT.860. Venerable Rotunda. A battered entrance, described from the east as “a great doorway made wider”. Keep the north party wall blind. Undo by dropping wall_kits_by_side from this room."
+		},
+		{
+			"room": "map:13330",
+			"frame": "space:ost-in-edhil",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "elven_edhil_blind_ruined",
+					"east": "elven_edhil_ruined",
+					"south": "elven_edhil_blind_ruined",
+					"west": "elven_edhil_ruined"
+				}
+			},
+			"evidence": "FEAT.860. A Dismantled Shop. Cracked masonry without windows on the damaged north and south runs. Retain the east and west ways across the plaza. Undo by dropping wall_kits_by_side from this room."
+		},
+		{
+			"room": "map:13352",
+			"frame": "space:ost-in-edhil",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "elven_edhil_blind_ruined",
+					"east": "elven_edhil_hall_ruined",
+					"south": "elven_edhil_blind_ruined",
+					"west": "elven_edhil_blind_ruined"
+				}
+			},
+			"evidence": "FEAT.860. Raided Lower Gallery. Light enters through broken stone. Only the east wall faces the outside. The shops back the other sides. Undo by dropping wall_kits_by_side from this room."
+		}
+	]
+}

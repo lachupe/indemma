@@ -15,7 +15,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	platform.name = NODE
 	platform.position = Vector3.UP * DrawnGround.in_room(view, Vector3.ZERO)
 	view.add_child(platform)
-	ObjectBridges.build_wharf_floor(platform, Grid.SIZE)
+	ObjectBridges.build_wharf_floor(platform, Vector2(Grid.SIZE, Grid.SIZE))
 	build_roof(platform)
 	view.set_meta("watch_platform", true)
 	return true

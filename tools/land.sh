@@ -2,7 +2,7 @@
 # Lands the current worktree's branch on main: the landing protocol (docs/manual/landing.md) done by one script, compatible
 # with sessions that still land by hand, since both use the same lock, `.git/landing-lock` with its `owner` file.
 #
-#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--defer-bake] [--bake [--bake-resume=DIR [--bake-from=TAG [--bake-manual]]] [--bake-record=FILE]]
+#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--defer-bake] [--bake [--bake-resume=DIR [--bake-from=TAG [--bake-manual]]] [--bake-record=FILE] [--bake-first=SHA]] [--owed-preflight=FILE [--rehearsal=warn]]
 #                 [--changelog-file=FILE | --changelog=TEXT] [--cleanup]
 #                 [--mmapper=BRANCH] [--wait=MIN] [--queue-wait=MIN] [--after-package=MIN] [--dry-run | --show-tests] [--allow-stale-tools]
 #   tools/land.sh --sha=SHA --name=NAME --session=... [the options above]     (from the shared checkout; FIX.789)
@@ -88,7 +88,7 @@ land_began=$EPOCHSECONDS
 source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE_JOBS (tools/machine.sh)
 
 session="" tests="" full=0 notests=0 allfast=0 gate=0 show=0 wait_min=20 queue_wait_min=120 dry=0
-changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 defer_bake=0 allow_stale=0 bake_resume="" bake_from="" bake_manual="" bake_record="" retest=0 postpone=""
+changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 defer_bake=0 allow_stale=0 bake_resume="" bake_from="" bake_manual="" bake_record="" bake_first="" owed="" rehearsal_warn="" retest=0 postpone=""
 land_sha="" land_name="" passed=() checkout_behind="" after_package_min=""
 remote="${LAND_REMOTE:-origin}"
 for argument in "$@"; do
@@ -112,6 +112,9 @@ for argument in "$@"; do
     --bake-from=*) bake_from="${argument#--bake-from=}" ;;
     --bake-manual) bake_manual="--manual" ;;
     --bake-record=*) bake_record="$(realpath -m "${argument#--bake-record=}")" ;;
+    --bake-first=*) bake_first="${argument#--bake-first=}" ;;
+    --owed-preflight=*) owed="$(realpath -m "${argument#--owed-preflight=}")" ;;
+    --rehearsal=warn) rehearsal_warn=--rehearsal=warn ;;
     --show-tests) show=1 ;;
     --wait=*) wait_min="${argument#--wait=}" ;;
     --queue-wait=*) queue_wait_min="${argument#--queue-wait=}" ;;
@@ -123,13 +126,15 @@ for argument in "$@"; do
     --mmapper=*) mmapper_flag="${argument#--mmapper=}" ;;
     --cleanup|--remove-worktree) cleanup=1 ;;
     # A value option written with a space (`--sha d8380d815`; FIX.856, land-847c) is named as such, not as "unknown".
-    --sha|--name|--session|--tests|--wait|--queue-wait|--after-package|--changelog|--changelog-file|--mmapper|--bake-resume|--bake-from|--bake-record|--postpone)
+    --sha|--name|--session|--tests|--wait|--queue-wait|--after-package|--changelog|--changelog-file|--mmapper|--bake-resume|--bake-from|--bake-record|--bake-first|--owed-preflight|--postpone)
       echo "land.sh: $argument takes its value as $argument=VALUE (one word; quote the whole: \"$argument=two words\")" >&2; exit 5 ;;
     *) echo "land.sh: unknown argument $argument" >&2; exit 5 ;;
   esac
 done
 [[ -n "$session" ]] || { echo "land.sh: --session=\"<your session's name>\" is required" >&2; exit 5; }
 [[ -z "$bake_resume$bake_from$bake_record" ]] || (( bake )) || { echo "land.sh: --bake-resume, --bake-from and --bake-record go with --bake" >&2; exit 5; }
+[[ -z "$bake_first" ]] || { [[ -n "$bake_resume" ]] && (( gate )); } || { echo "land.sh: --bake-first=SHA goes with --gate and --bake-resume=DIR" >&2; exit 5; }
+[[ -z "$rehearsal_warn" || -n "$owed" ]] || { echo "land.sh: --rehearsal=warn goes with --owed-preflight=FILE" >&2; exit 5; }
 [[ -z "$bake_manual" || -n "$bake_from" ]] || { echo "land.sh: --bake-manual goes with --bake-resume=DIR --bake-from=TAG" >&2; exit 5; }
 [[ -z "$bake_from" || -n "$bake_resume" ]] || { echo "land.sh: --bake-from=TAG goes with --bake-resume=DIR" >&2; exit 5; }
 (( ! retest || gate )) || { echo "land.sh: --retest goes with --gate" >&2; exit 5; }
@@ -701,6 +706,25 @@ run_named_tests() {
   tests/run_all.sh "${names[@]}" 8>&- 9>&-
 }
 
+run_changed_scripts() {
+  local file name
+  local -a names=(scripts_compile_smoke) changed=()
+  mapfile -t changed < <(git diff --name-only "$1" -- '*.gd') || return 1
+  (( ${#changed[@]} )) || return 0
+  source tools/lib/gate_phase.sh
+  for file in "${changed[@]}"; do
+    name="$(basename "$file" .gd)"
+    [[ "$file" == "tests/$name.gd" && -f "$file" && "$name" != scripts_compile_smoke ]] && ! reads_world "$name" && names+=("$name")
+  done
+  run_named_tests "$(IFS=,; echo "${names[*]}")"
+}
+
+run_owed() {
+  local map
+  map="$(python3 tools/store_paths.py map 2>/dev/null)"
+  tools/preflight.sh "--owed=$owed" "--out=$(dirname "$owed")/preflight-owed" ${map:+"--map=$map"} ${rehearsal_warn:+"$rehearsal_warn"} 8>&- 9>&-
+}
+
 run_tests() {
   if (( retest && ! ${gated_before_bake:-0} )) && [[ -z "${GATE_PHASE:-}" ]]; then retest_gate "$1"
   elif (( full )); then tests/run_all.sh --tier=all --no-cache 8>&- 9>&-
@@ -787,8 +811,16 @@ for round in 1 2 3; do
     elif (( ! bake )); then
       note "this landing needs a bake: ${stale%%$'\n'*}; run it again with --bake (nothing pushed)" >&2; exit 5
     else
-      GATE_PHASE=before run_tests "$base"
-      stop_on "$?" "$result before the bake" "tests failed ($result) before the bake; nothing baked, nothing pushed"
+      after_bake=after
+      if [[ -n "$bake_first" ]] && git cat-file -e "$bake_first^{commit}" 2>/dev/null; then
+        after_bake=""
+        note "the kept bake goes on first; the whole gate runs once, after it"
+        run_changed_scripts "$bake_first"
+        stop_on "$?" "the changed scripts' tests before the bake" "tests failed (the changed scripts) before the bake; nothing baked, nothing pushed"
+      else
+        GATE_PHASE=before run_tests "$base"
+        stop_on "$?" "$result before the bake" "tests failed ($result) before the bake; nothing baked, nothing pushed"
+      fi
       gated_before_bake=1
       push_args="--take-mine --only=world --stage-only"
       release_args=(--run ${bake_resume:+"--resume=$bake_resume"} ${bake_from:+"--from=$bake_from"} ${bake_manual:+"$bake_manual"} ${bake_record:+"--kept-record=$bake_record"})
@@ -822,10 +854,9 @@ for round in 1 2 3; do
   # (the branch's own tests have passed; what changed is main, whose own landings ran their tests). On a busy day the
   # full rerun every round never got to land (2026-10-01).
   if (( round == 1 )); then
-    # after a bake only the tests that read the baked world (GATE_PHASE=after); the others ran before it, once
     if (( ${gated_before_bake:-0} )); then
-      GATE_PHASE=after run_tests "$base"
-      stop_on "$?" "$result after the bake" "the tests that read the baked world failed ($result); nothing pushed"
+      GATE_PHASE="$after_bake" run_tests "$base"
+      stop_on "$?" "$result after the bake" "$([[ -n "$after_bake" ]] && echo "the tests that read the baked world failed" || echo "tests failed") ($result); nothing pushed"
     else
       run_tests "$base"
       stop_on "$?" "$result" "tests failed ($result); nothing pushed"
@@ -841,6 +872,11 @@ for round in 1 2 3; do
       pick "$base" && run_named_tests "$picked"
       stop_on "$?" "the picked tests on the moved main" "picked tests failed after merging the moved main; nothing pushed"
     fi
+  fi
+  if [[ -s "$owed" ]]; then
+    note "the preflight checks the package owes ($(wc -l < "$owed") parts) run before the landing"
+    run_owed
+    stop_on "$?" "the owed preflight" "the owed preflight checks are red (above); nothing pushed"
   fi
   if (( dry )); then note "dry run: merged $remote/main and passed $result; stopping before the lock"; exit 0; fi
   wait_store_upload || exit 1

@@ -24,6 +24,8 @@ var first_person: Callable = func() -> bool: return false
 var resting_size: Callable = Callable()
 var free_rect: Callable = Callable()
 var framing: bool = false
+var framing_enabled: bool = true
+var shake_enabled: bool = true
 var delay: float = DELAY_SECONDS
 var _waited: float = -1.0
 var _anchor := Node3D.new()
@@ -77,7 +79,7 @@ func process_frame_work(delta: float) -> void:
 	if rig == null or director == null or director.vitals == null:
 		return
 	follow_scale()
-	var fighting: bool = (director.vitals.engaged() or lines_fight()) and not bool(first_person.call())
+	var fighting: bool = framing_enabled and (director.vitals.engaged() or lines_fight()) and not bool(first_person.call())
 	if not fighting:
 		_waited = -1.0
 	if fighting and not framing:
@@ -168,7 +170,7 @@ func resting() -> float:
 
 func follow_scale() -> void:
 	var before: float = _framed_scale
-	if framing and not easing() and absf(rig.camera.size - _set_size) > 0.5 * before:
+	if framing and not easing() and absf(rig.zoom_target() - _set_size) > 0.5 * before:
 		_hands_on = true
 	if _ease_to_rest or not (framing or _hands_on):
 		_framed_scale = room_scale()
@@ -234,6 +236,7 @@ func following() -> Node3D:
 func ease_to(size: float, to_rest: bool = false) -> void:
 	if _tween != null and _tween.is_running():
 		_tween.kill()
+	rig.snap_zoom(rig.camera.size)
 	_set_size = size
 	_ease_from = rig.camera.size
 	_ease_goal = size
@@ -270,7 +273,15 @@ func hold_rest() -> void:
 	rig.camera.size = rest
 	rig.update_camera()
 
+func set_shake_enabled(on: bool) -> void:
+	shake_enabled = on
+	if not on:
+		_shake_left = 0.0
+		unshake()
+
 func shake(strength: float, seconds: float = SHAKE_SECONDS) -> void:
+	if not shake_enabled:
+		return
 	_shake_strength = maxf(strength, _shake_strength) if _shake_left > 0.0 else strength
 	if seconds >= _shake_left:
 		_shake_left = seconds

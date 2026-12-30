@@ -472,6 +472,28 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	check(lighting.outside_seen and sun_on(lighting, surround.ground) > 0.5, "The hall sees the ground outside in the sun: %.2f" % sun_on(lighting, surround.ground))
 	check(surround.rock != null and is_equal_approx(sun_on(lighting, surround.rock), sun_on(lighting, surround.ground)),
 		"and the hill's rock beside that ground has the same sun: %.2f against %.2f" % [sun_on(lighting, surround.rock), sun_on(lighting, surround.ground)])
+	lighting.frame(40.0, -1.0, false)
+	surround.process_frame_work(0.0)
+	check(surround.ground.visible, "A space with a room under the sky keeps its ground from above")
+	surround.counts.erase(SkyRule.OPEN)
+	surround.process_frame_work(0.0)
+	check(surround.ground.visible, "All under rock but walled by the surround's own rock and land, the ground runs on round it from above")
+	var kept_land := FrameLandFile.of(app.catalogue)
+	var shelled := FrameLandFile.new()
+	shelled.loaded = true
+	shelled.header = {"frames": {}, "shells": {str(surround.frame): {"west": 0.0, "north": 0.0, "wide": 1, "deep": 1, "count": 64,
+		"storeys": {str(surround.level): 0}}}}
+	shelled.body.resize(8)
+	app.catalogue.set_meta(FrameLandFile.HELD, shelled)
+	surround.process_frame_work(0.0)
+	check(not surround.ground.visible and surround.rock.visible, "Round a cave shell's rock the way's ground is a lone square: it does not lie there from above, the rock does")
+	lighting.frame(40.0, -1.0, true)
+	surround.process_frame_work(0.0)
+	check(surround.ground.visible, "and in first person it is there to be looked out on")
+	app.catalogue.set_meta(FrameLandFile.HELD, kept_land)
+	surround.counts[SkyRule.OPEN] = 1
+	lighting.frame(40.0, -1.0, false)
+	surround.process_frame_work(0.0)
 	timing_check(float(surround.stats.get("rooms_ms", 1e9)) < 50.0, "and the main thread's share made quickly: %.1f ms" % float(surround.stats.get("rooms_ms", -1.0)))
 	var hall: Vector3 = window.center("60")
 	var court: Vector3 = window.center("61")

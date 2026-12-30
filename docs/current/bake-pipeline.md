@@ -356,7 +356,7 @@ push); `--no-found` and `--no-push` leave steps out.
    Step 7 (`bake/edge_land/answered_sides.py`) opens no land grid: it writes the edge table with the land's answers (`edges.json.gz`, its twin `edges.var` and a piece for 7s and 7k)
    and the side plan composed on it (`sides.json`), from the answers (6e), the building fronts, and two kinds step 5 puts at its end (`bake/land/side_ground.py`):
    `side_ground`, a room's floor, landform, hill and storey as the side plan's rules read them, and `coarse_mark`, the edges a coarse body stands under.
-   The side plan of step 5 lies on the edge table before the answers and shapes the land; step 7's, with the banks and shores answered, is what the sides are built by.
+   The side plan of step 5 lies on the edge table before the answers and shapes the land (a question asked apart, `bake/side_pieces/land_sides.py`: a change of its code that leaves the answer the same does not wake the land); step 7's, with the banks and shores answered, is what the sides are built by.
    The ledges are not part of the land bake: step 8s plans each course on the final land (`bake/ways/ground_between.py`, FIX.1305).
    Both side plans need the same ridges: the coarse bodies and the side plan read the desolation record,
    which `bake/surface/desolation.py` `record()` makes from the map, the two readings files and `data/vocab/desolation_words.json`

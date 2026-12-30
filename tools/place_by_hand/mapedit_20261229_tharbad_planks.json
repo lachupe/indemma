@@ -1,0 +1,42 @@
+{
+	"name": "mapedit-20261229-tharbad-planks",
+	"who": "the user, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:11592",
+			"frame": "space:tharbad",
+			"at": [
+				216.0,
+				-192.25,
+				-1.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1636 “may be the planks bridge is much narrower” and “closer to the east side of the room” (approved east crossing). Align the short span with the eight-metre East Gate channel while keeping both ends wet. Carry the south retaining faces with the bank. Undo: drop this line (spec mapedit-20261229-tharbad-planks)"
+		},
+		{
+			"room": "map:11526",
+			"frame": "space:tharbad",
+			"at": [
+				216.21875,
+				-191.5,
+				0.0
+			],
+			"size": [
+				0.5625,
+				2.0
+			],
+			"evidence": "MAPEDIT.1636 “may be the planks bridge is much narrower” and “closer to the east side of the room” (approved east crossing). Hold the eastern edge by Back Alley. Centre both through ways 3.5 m east along the wooden span. Keep the two-cell reach above the lane. Undo: drop this line (spec mapedit-20261229-tharbad-planks)"
+		}
+	],
+	"watch": [
+		11573,
+		11575,
+		11590,
+		11593,
+		11527,
+		11498
+	]
+}

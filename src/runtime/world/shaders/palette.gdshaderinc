@@ -66,6 +66,8 @@ varying vec4 instance_tint;
 // nothing, 1 rock and stone, 2 thatch, 3 wooden shingles, 4 slate. Palette.shade sets it from
 // the material a piece comes with, and MapRoof asks for a roof's covering.
 uniform int detail_kind = 0;
+uniform vec4 course_tile = vec4(0.0);
+uniform vec3 course_depth = vec3(0.0, 1.0, 0.0);
 uniform float base_roughness : hint_range(0.0, 1.0) = 0.94;
 uniform float base_metallic : hint_range(0.0, 1.0) = 0.0;
 // Where the grain is read from: the point on the piece, measured from the piece's own origin,
@@ -137,10 +139,10 @@ void vertex() {
 	vec3 anchor = MODEL_MATRIX[3].xyz;
 	detail_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - anchor
 		+ mod(anchor, vec3(16.0, 4.6, 16.0)) * 3.17;
-	if (detail_kind == 9) {
+	if (detail_kind == 9 || detail_kind == 10) {
 		detail_point = VERTEX;
 	}
-	if (detail_kind == 10) {
+	if (detail_kind == 11) {
 		detail_point = vec3(UV, 0.0);
 	}
 #ifdef PALETTE_CROWN
@@ -148,7 +150,7 @@ void vertex() {
 #endif
 	VERTEX = dial_vertex(VERTEX, dial_anchor(MODEL_MATRIX, INSTANCE_CUSTOM), INSTANCE_CUSTOM);
 #ifdef HELD
-	if (held_gone(NODE_POSITION_WORLD, MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
+	if (held_gone(MODEL_MATRIX, MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
 		VERTEX = vec3(0.0);
 	}
 #endif
@@ -346,18 +348,29 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		float shade = 1.0 + (fiber - 0.5) * 0.22 + (broad - 0.5) * 0.14;
 		return albedo * mix(1.0, shade, near);
 	}
-	if (detail_kind == 9) {
+	if (detail_kind == 9 || detail_kind == 10) {
+		p.z = (p.z - course_depth.x) / course_depth.y;
+		vec3 lean = abs(normalize(cross(dFdx(p), dFdy(p))));
+		if (course_tile.y > 0.0) {
+			p.xy = vec2(mod(p.x - course_tile.x, course_tile.y) + course_tile.z, mod(p.y, course_tile.w) + course_depth.z);
+		}
+		float along = p.x;
 		float field = 1.0 - smoothstep(0.001, 0.006, min(abs(p.z + 0.55), abs(p.z)));
+		if (detail_kind == 10) {
+			field = 1.0 - smoothstep(0.2, 0.35, lean.y);
+			along = lean.x > lean.z * 1.08 ? p.z : p.x;
+		}
 		float near = field * (1.0 - smoothstep(0.08, 0.24, pixel));
 		if (near <= 0.0 || p.y <= 0.34 || p.y >= 3.79) {
 			return albedo;
 		}
 		float row = (p.y - 0.34) / 0.69;
-		vec2 cell = vec2(p.x * 0.75 + 0.5 * mod(floor(row), 2.0), row);
+		vec2 cell = vec2(along * 0.75 + 0.5 * mod(floor(row), 2.0), row);
 		vec2 edge = (0.5 - abs(fract(cell) - 0.5)) * vec2(1.33333, 0.69);
 		float width = max(0.026, pixel * 0.6);
 		float joint = (1.0 - smoothstep(0.0, width, min(edge.x, edge.y))) * 0.026 / width;
-		float tone = detail_hash(ivec3(ivec2(floor(cell)), 19)) - 0.5;
+		float column = detail_kind == 10 ? mod(floor(cell.x), 3.0) : floor(cell.x);
+		float tone = detail_hash(ivec3(int(column), int(floor(cell.y)), 19)) - 0.5;
 		float fleck = detail_noise(p * 8.0) - 0.5;
 		vec3 stone = vec3(1.0 + fleck * 0.17 - joint * 0.42) + tone * vec3(0.12, 0.16, 0.23);
 		return albedo * mix(vec3(1.0), stone, near);
@@ -385,7 +398,7 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		float shade = 1.0 + (block_tone - 0.5) * 0.22 + (micro - 0.5) * 0.14 - mortar * 0.32;
 		return albedo * mix(1.0, shade, near);
 	}
-	if (detail_kind == 10) {
+	if (detail_kind == 11) {
 		float near = (1.0 - smoothstep(20.0, 70.0, length(world - eye))) * (1.0 - smoothstep(0.1, 0.4, pixel));
 		if (near <= 0.0) {
 			return albedo;
@@ -430,6 +443,17 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 }
 
 #include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
+
+global uniform bool sight_all;
+uniform bool stands_free = false;
+
+float prop_amount(vec3 world) {
+	return stands_free || sight_all ? sight_amount(world) : 0.0;
+}
+
+bool prop_thinned(vec3 world, vec2 pixel) {
+	return !stands_free && !sight_all && sight_thinned(world, pixel);
+}
 
 const float LEAF_CELL = 0.3;
 const float LEAF_GROWTH = 2.5;
@@ -477,7 +501,7 @@ bool leaves_out(float amount, vec2 at, float pixel) {
 
 bool sight_cleared(vec3 world, vec3 point, vec3 figure, bool level) {
 	vec2 lens = lens_point(point, figure, level);
-	return leaves_out(sight_amount(world), lens, pixel_width(lens));
+	return leaves_out(prop_amount(world), lens, pixel_width(lens));
 }
 
 vec4 palette_albedo(vec2 uv) {

@@ -29,7 +29,8 @@ in one print and not the other), for the tickets the landed commits' trailers na
 package dropped judges nothing. tools/verify_tickets.py capture shows it to the verifier; apply refuses a pass on a
 ticket whose rooms did not change ("unchanged room: cannot pass"). Unchanged counts only against work the bake can show:
 a landing without a new bake, or a ticket whose branch changed nothing the bake reads (windows, log, light, shaders), gets
-no word (land_stages.not_baked(), FIX.1571). A ticket with no room, or none printed, gets no file:
+no word (land_stages.not_baked(), FIX.1571); nor does one whose work changed a model, a picture or a landmark, or whose cure the base
+already holds (land_stages.unjudged(), FIX.2214). A ticket with no room, or none printed, gets no file:
 its pass is the pictures' alone. On 2026-12-01, 32 tickets reached the user as fixed whose rooms nothing had touched.
 """
 from __future__ import annotations
@@ -125,7 +126,7 @@ def digest(lines) -> str:
 
 
 def no_word(ident: str, per_room: dict[str, bool], out: Path, unjudged) -> bool:
-    """True where the ticket's rooms are unchanged and `unjudged(ID)` says why that counts for nothing (land_stages.not_baked())."""
+    """True where the ticket's rooms are unchanged and `unjudged(ID)` says why that counts for nothing (land_stages.unjudged())."""
     reason = unjudged(ident) if unjudged and not any(per_room.values()) else ""
     if reason:
         forget(out, [ident])
@@ -420,14 +421,15 @@ def main(argv: list[str] | None = None) -> int:
             print("room prints: the two prints are of different formats (%s, %s): no word for any ticket"
                   % (read[1].get(FORMAT_KEY, "none"), read[2].get(FORMAT_KEY, "none")))
         result = judge(read[0].get("tickets", {}), read[1], read[2], head[:12], changes_dir(), set(landed),
-                       lambda ident: land_stages.not_baked(ROOT, base, head, land_stages.work_files(ROOT, base, head, landed[ident])))
+                       lambda ident: land_stages.unjudged(ROOT, base, head, ident, land_stages.work_files(ROOT, base, head, landed[ident])))
         for ident, value in sorted(result.items()):
             print(f"{ident}: {'changed' if value else 'UNCHANGED'}")
         tips = {e["tip"] for e in read[0].get("tied", {}).values()
                 if git(ROOT, "merge-base", "--is-ancestor", e["tip"], head, check=False).returncode == 0}
         planned_tied = read[0].get("tied", {})
         tied = judge_tied(planned_tied, read[1], read[2], head[:12], changes_dir(), args.package, tips,
-                          lambda ident: land_stages.not_baked(ROOT, base, head, land_stages.branch_files(ROOT, base, planned_tied[ident]["tip"])))
+                          lambda ident: land_stages.unjudged(ROOT, base, head, ident, land_stages.branch_files(
+                              ROOT, base, planned_tied[ident]["tip"])))
         for ident, doc in sorted(tied.items()):
             print(f"{ident}: tied to {doc['root']}: {'changed' if doc['changed'] else 'UNCHANGED'}")
         if args.feed:

@@ -27,6 +27,8 @@ from tools.house_lab.past_walls import NEAR, Higher, enters, higher_rooms, in_un
 LOOKS_PATH = ROOT / "data" / "house_kit" / "elven_looks.json"
 OUT_PATH = ROOT / "data" / "house_kit" / "elven_roofs.json"
 WORDS_PATH = ROOT / "data" / "vocab" / "room_words.json"
+BRIDGES_PATH = ROOT / "data" / "props" / "bridges.json"
+BOARD_HUT = "bree_board"
 PEOPLE = elven_homes.PEOPLE
 
 
@@ -64,6 +66,24 @@ def words(name: str) -> re.Pattern:
     return re.compile(held(read(WORDS_PATH)))
 
 
+def larger_than_a_cell(row: list | None) -> bool:
+    return bool(row) and (row[2] > 1.0 or row[3] > 1.0)
+
+
+@functools.cache
+def bridge_roofed() -> frozenset[str]:
+    return frozenset(str(row["map_id"]) for row in _bridges().values() if row.get("kind") == "covered")
+
+
+def _bridges() -> dict[str, dict]:
+    held = read(BRIDGES_PATH)
+    return {key: row for key, row in held.get("rooms", held).items() if isinstance(row, dict) and "map_id" in row}
+
+
+def roofed_otherwise(world, room: str) -> bool:
+    return room in bridge_roofed() or str(world.rooms.get(room, {}).get("kit", "")).startswith(BOARD_HUT)
+
+
 def roofed_rooms(world, rows: dict) -> dict[str, dict]:
     open_kind = words("map_roof.PAVILION_NAMES")
     out = {}
@@ -73,10 +93,10 @@ def roofed_rooms(world, rows: dict) -> dict[str, dict]:
             continue
         if any(open_kind.search(world.words(room)[0]) for room in cluster["rooms"]):
             continue
-        many, capped = collections.Counter(cluster["rooms"]), dict(zip(cluster["rooms"], cluster["capped"], strict=True))
-        for room, count in many.items():
-            if count == 1 and world.rooms.get(str(room), {}).get("wall_look") not in (CANVAS, LEATHER):
-                out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": bool(capped.get(room, False))}
+        capped = {room for room, held in zip(cluster["rooms"], cluster["capped"], strict=True) if held}
+        for room in dict.fromkeys(cluster["rooms"]):
+            if not roofed_otherwise(world, str(room)) and not larger_than_a_cell(rows.get(str(room))) and world.rooms.get(str(room), {}).get("wall_look") not in (CANVAS, LEATHER):
+                out[str(room)] = {"look": str(roof.get("elven_roof", "")), "house": str(key), "capped": room in capped}
     return out
 
 
@@ -182,7 +202,8 @@ def place_of(looks: dict, frame: str) -> dict:
 
 
 def looks_for(looks: dict, place: dict) -> dict:
-    own, said = place.get("ornament"), place.get("dress", {})
+    own = looks["places"][place["ornament_of"]]["ornament"] if "ornament_of" in place else place.get("ornament")
+    said = place.get("dress", {})
     if own:
         source = looks["looks"][own["from"]]
         dress = {**source["dress"], **own["dress"]}
@@ -194,14 +215,23 @@ def looks_for(looks: dict, place: dict) -> dict:
     return {**looks, "looks": {name: {**look, "dress": {**look["dress"], **said}} if "dress" in look else look for name, look in looks["looks"].items()}}
 
 
-def held_in(world, rows: dict, homes: dict[str, elven_homes.Home], place: dict, names: Names) -> dict[str, dict]:
-    held = {room: said for room, said in roofed_rooms(world, rows).items() if room not in homes and rows.get(room) and rows[room][8] == "roofed" and float(rows[room][6]) == 1.0}
+def buildings_in(world, rows: dict, place: dict, names: Names) -> dict[str, dict]:
+    kept = set(place.get("keep", ()))
+    rooms = roofed_rooms(world, rows)
+    if not kept:
+        return rooms
+    blocks = {said["house"] for room, said in rooms.items() if names.stable.get(room) in kept}
+    return {room: said for room, said in rooms.items() if said["house"] not in blocks}
+
+
+def held_in(buildings: dict, rows: dict, homes: dict[str, elven_homes.Home], place: dict, names: Names) -> dict[str, dict]:
+    held = {room: said for room, said in buildings.items() if room not in homes and rows.get(room) and rows[room][8] == "roofed" and float(rows[room][6]) == 1.0}
     held.update({room: {"look": home.look, "house": room, "capped": False} for room, home in homes.items() if room in rows and not home.open})
     return {room: {**said, "look": names.covering(place, room, said["look"])} for room, said in held.items()}
 
 
-def small_in(world, rows: dict, homes: dict[str, elven_homes.Home]) -> dict[str, dict]:
-    return {room: said for room, said in roofed_rooms(world, rows).items()
+def small_in(buildings: dict, rows: dict, homes: dict[str, elven_homes.Home]) -> dict[str, dict]:
+    return {room: said for room, said in buildings.items()
             if room not in homes and rows.get(room) and rows[room][8] == "roofed" and 0.0 < float(rows[room][6]) < 1.0 and not said["capped"]}
 
 
@@ -254,7 +284,8 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "", homes: 
     names = names or Names()
     place, homes = place_of(looks, frame), homes or {}
     looks = looks_for(looks, place)
-    held, stands = held_in(world, rows, homes, place, names), stands_in(world, rows)
+    buildings = buildings_in(world, rows, place, names)
+    held, stands = held_in(buildings, rows, homes, place, names), stands_in(world, rows)
     coverings = {room: said["look"] for room, said in held.items()}
     coverings.update({room: names.covering(place, room, home.look) for room, home in homes.items() if room in rows and home.open})
     shapes = {look: shape_for(looks, place, look, name) for look in set(coverings.values())}
@@ -290,7 +321,7 @@ def roofs_in(world, frame: str, rows: dict, looks: dict, name: str = "", homes: 
             beside = {side: at[B.beside(cell, side)] for side in cover.ridge + cover.gutters}
             out[cell.key] = {**bare_roof(frame, rows[cell.key], blocks[cell.key], profile, finish), "beside": beside,
                              "placements": elven_dress.rows_of(cover, profiles[cell.key], finish, inner[cell.key], names.wearer(blocks[cell.key], cell.key, backed_by(cover, mates)))}
-    small = small_in(world, rows, homes)
+    small = small_in(buildings, rows, homes)
     for room in sorted(small, key=int):
         look = names.covering(place, room, small[room]["look"])
         shape = shape_for(looks, place, look, name)
@@ -314,7 +345,7 @@ def shares_in(world, rows: dict, looks: dict, roofs: dict[str, dict], joined: li
     for tops in joined:
         place = place_of(looks, roofs[tops[0]]["frame"])
         local = looks_for(looks, place)
-        held, stands = held_in(world, rows, homes or {}, place, names), stands_in(world, rows)
+        held, stands = held_in(buildings_in(world, rows, place, names), rows, homes or {}, place, names), stands_in(world, rows)
         row, finishes = B.row_of([roof_cell(room, rows[room]) for room in tops]), {held[room]["look"] for room in tops}
         if row is None or len(finishes) != 1:
             raise NoJoin("no ridge along the longer side runs through all of the rooms %s under one covering" % ", ".join(tops))

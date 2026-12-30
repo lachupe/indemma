@@ -102,7 +102,7 @@ class FornostLandmarksTest(unittest.TestCase):
         self.assertEqual(len(crest_shapes), 7)
 
     def test_f1_to_f5_readings_transforms_clearances_and_parapets(self):
-        rids = {"3895", "3916", "3894", "3914", "17857", "17856", "17860", "17859",
+        rids = {"3895", "3917", "3916", "3894", "3914", "17857", "17856", "17860", "17859",
                 "104201", "104206", "104207", "104228", "108501", "108502", "108503", "102579", "102588"}
         keys = _room_keys(rids)
         self.assertEqual(set(keys), rids)
@@ -125,8 +125,8 @@ class FornostLandmarksTest(unittest.TestCase):
                 dx, dz = float(first.get("dx", 0.0)), float(first.get("dz", 0.0))
                 self.assertEqual((dx, dz), (0.0, 0.0), (rid, item))
                 yaw = math.radians(float(item.get("facing", 0.0)))
-                x = item["at"][0] + dx * math.cos(yaw) + dz * math.sin(yaw)
-                y = item["at"][1] - dx * math.sin(yaw) + dz * math.cos(yaw)
+                x = item["at"][0] * cells[0] + dx * math.cos(yaw) + dz * math.sin(yaw)
+                y = item["at"][1] * cells[1] - dx * math.sin(yaw) + dz * math.cos(yaw)
                 row = catalogue[item["pieces"][0]]
                 self.assertAlmostEqual(item["height"], row["height"], places=3, msg=(rid, item))
                 w_rot = abs(row["width"] * math.cos(yaw)) + abs(row["depth"] * math.sin(yaw))
@@ -138,15 +138,19 @@ class FornostLandmarksTest(unittest.TestCase):
 
         items_3895 = check_hand("3895")
         self.assertEqual(len(items_3895), 5)
+        street, library = lh[keys["3895"]], lh[keys["3917"]]
+        door_x = (library["local"]["at"][0] - street["local"]["at"][0]) * CELL_UNITS
+        half_width = street["size"]["cells"][0] * CELL_UNITS / 2
+        half_depth = street["size"]["cells"][1] * CELL_UNITS / 2
         for item, x, y, row in items_3895:
             if item["pieces"][0] == "fornost_library_portico_column":
-                self.assertGreaterEqual(abs(x - (-4.0)) - row["width"] * 0.5, 1.15, item)
-                self.assertGreaterEqual(x - row["width"] * 0.5, -7.58, item)
-                gap = abs(2 * x - y) - row["width"] - 0.5 * row["depth"]
-                self.assertGreaterEqual(gap / math.sqrt(5), 1.0, item)
-                self.assertGreater(abs(x + 4.0) - 0.5 * row["width"], 2.1, item)
+                gap = abs(half_depth * x + door_x * y) - (half_depth * row["width"] + abs(door_x) * row["depth"]) / 2
+                self.assertGreaterEqual(gap / math.hypot(half_depth, door_x), 1.0, item)
+                inner = abs(x - door_x) - row["width"] * 0.5
+                self.assertGreater(inner, 2.1, item)
+                self.assertGreaterEqual(half_width - abs(x) - row["width"] * 0.5, 0.42, item)
             else:
-                self.assertAlmostEqual(x, -4.0, places=3)
+                self.assertAlmostEqual(x, door_x, places=3)
                 self.assertEqual(item["facing"], 180.0)
                 self.assertLess(row["height"], 0.25)
 

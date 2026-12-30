@@ -21,6 +21,14 @@ together as modelled (a leaf is cut from its wall, so its outline is the hole; w
 else "square", `depth` the leaves' thickness), all in the model's file units (the drawn scale is the model's place's). A face with no leaf
 is not listed: the model carries no door of its own there (a painted or open doorway stays WayObject's leaf). `size` the model's bounds.
 
+`doorway` (fact model.front_doorway): a model with a way in on its front, no leaf of its own there and not of COVERS: the doorway the front
+elevation measures (measure_opening(), then DOORWAY_DEEPS[1] for a door set flush), where WaySeat hangs the way's own leaf. Absent: none is
+measured and nothing hangs. Its `shape`, as of every `opening` measured here, is "arch" where the hollow closes in near its top, else
+"square": WaySeat hangs a leaf of that shape. A doorway the measure misses is written by hand in HAND, `by` saying how it was read.
+
+`shown` (fact model.shown_door): the faces of a SHOWN model on which a door is painted or modelled without being a leaf of its own, read by
+eye on the front elevation: nothing is hung over it.
+
 `doorways` (fact house.model): every face of the model that offers a way through, the faces a house's exits may meet: the faces that carry
 a leaf, the walls its piece rows' measured doors stand in (data/props/imported_pieces.json `gem.doors`, by bearing: tools/house_models.py
 measured them on the front elevation), and "front" for a piece installed as a way in (`entrance`: PortalIcon and MapRoof turn its +Z to the
@@ -30,11 +38,18 @@ has an exit.
 `bare` (fact way.stands_unfound, FIX.2036): a model of COVERS, which shows its way in without a leaf of its own: `cover` what shuts it while
 the way is not found ("leaf" in a building's doorway, "bark" on a tree, "rubble" in a broken wall), and `opening` {width, height, sill, x, z}
 where the front elevation measures a doorway let into the wall (measure_opening()): x its middle across the face, sill over the model's foot,
-z the plane of the wall around it, in the model's file units. A tree row is a natural thing: PortalIcon lights no lamp at it (WayCover).
+z the depth the mouth's edge stands back to (the EDGE_BACK percentile of the front surface
+around the hollow, leaving out
+what is seen behind the model's middle), in the model's file units. A tree row is a natural thing: PortalIcon lights no lamp at it (WayCover).
 A "bark" model with such an opening also has a row in data/model_skins.json (tools/model_skins.py): the trunk closed over its hollow, which
 WayCover draws instead of boards. This tool writes and checks both tables.
 
-Readers: bake/room_rules/model_doors.py (the side stage's per-face answer, way_records.set_walls() the drawer), tools/door_fit.py,
+`inside` (fact model.inside, FIX.2011): {places, solid} of the model stood at the game's scale: `places` the spots of a PLACE_CELL grid where
+a body has PLACE_DISK free metres round it between the BODY heights over the model's own floor (smial_model.gd OWN_FLOORS), RIM inside the
+footprint; `solid` those whose first surface above the body is seen from behind, so they lie inside the model's solid. A plan has no row of it.
+
+Readers: bake/room_rules/model_doors.py (the side stage's per-face answer, way_records.set_walls() the drawer; has_inside(), read by
+bake/layout_py/map_buildings.py keeps_inside()), tools/found_gd/rooms/map_buildings.gd keeps_inside(), tools/door_fit.py,
 src/runtime/rooms/way_cover.gd, tests.
 """
 import argparse
@@ -42,6 +57,7 @@ import glob
 import gzip
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -65,6 +81,20 @@ COVERS = {"props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber": "bark", "props/mesh
           "props/meshy-ks2/Tower_Small_Elven": "leaf", "props/meshy-ks2/Tower_Small_Numenorean": "leaf",
           "props/meshy-moria-gate/Durins_Tower": "leaf"}
 ROWS_UP = 120
+DOORWAY_DEEPS = (0.08, 0.04)
+EDGE_BACK = 10
+SHOWN = ("town/meshy-mannish/Overgrown_Watchtower", "props/meshy-ks2/Tower_Small_Mannish",
+         "props/meshy-entrances/Cave_Door_Lantern_Gate", "props/meshy-mapedits-b/Stables_Wooden_Hamlet")
+HAND = {"town/meshy-mannish/Stone_Watchtower": {
+    "x": 0.0, "sill": 0.37, "width": 0.12, "height": 0.17, "z": 0.04, "shape": "square",
+    "by": "read by eye off the front elevation, 2026-12-28: the square doorway over the stair, too low for measure_opening()"}}
+FLOORS = os.path.join("src", "runtime", "rooms", "smial_model.gd")
+FOLK_SIZES = os.path.join("data", "folk_sizes.json")
+WIDEST = 64.0
+PLACE_CELL, PLACE_DISK, RIM = 0.2, 0.6, 1.0
+BODY = (0.4, 1.9)
+SAMPLE = 0.07
+CHUNK = 1_000_000
 
 
 def nodes_tris(path):
@@ -83,11 +113,101 @@ def nodes_tris(path):
             points = (np.c_[points, np.ones(len(points))] @ world.T)[:, :3]
             index = accessor(prim["indices"], 1).ravel() if "indices" in prim else np.arange(len(points))
             tris = points[index.reshape(-1, 3)]
+            if np.linalg.det(world[:3, :3]) < 0:
+                tris = tris[:, ::-1]
             every.append(tris)
             if here:
                 leaves.setdefault(here, []).append(tris)
         stack.extend((c, world, here) for c in node.get("children", []))
     return {k: np.concatenate(v) for k, v in leaves.items()}, (np.concatenate(every) if every else np.zeros((0, 3, 3)))
+
+
+def own_floors(root=HERE):
+    """{model key: how high its own floor lies over its foot, model units} (smial_model.gd OWN_FLOORS)."""
+    with open(os.path.join(root, FLOORS), encoding="utf-8") as handle:
+        block = re.search(r"const OWN_FLOORS\b[^{]*\{([^}]*)\}", handle.read()).group(1)
+    return {key_of(path): float(height) for path, height in re.findall(r'"([^"]+)":\s*([0-9.]+)', block)}
+
+
+def game_scale(size):
+    """The metres of one model unit where a model of `size` stands as tall as a house (folk_sizes.json base), no wider than WIDEST."""
+    with open(os.path.join(HERE, FOLK_SIZES), encoding="utf-8") as handle:
+        base = json.load(handle)["base"]
+    return min(WIDEST / max(size[0], size[2], 1e-9), (base["storey"] + base["rise"]) / max(size[1], 1e-9))
+
+
+def surface(tris, step):
+    """Points of the triangles `tris` no further apart than `step`, in batches."""
+    longest = np.max(np.linalg.norm(tris - tris[:, [1, 2, 0]], axis=2), axis=1)
+    fine = np.maximum(1, np.ceil(longest / step)).astype(int)
+    for n in np.unique(fine):
+        i, j = np.meshgrid(np.arange(n + 1), np.arange(n + 1))
+        kept = i + j <= n
+        u, v = (i[kept] / n)[None, :, None], (j[kept] / n)[None, :, None]
+        same = tris[fine == n]
+        batch = max(1, CHUNK // u.size)
+        for at in range(0, len(same), batch):
+            a, b, c = (same[at:at + batch, k][:, None, :] for k in range(3))
+            yield (a + (b - a) * u + (c - a) * v).reshape(-1, 3)
+
+
+def first_above(tris, lo, cell, shape, height):
+    """Per grid cell (rows z, columns x) 1 where the lowest triangle of `tris` over its middle at `height` or above faces up, else 0."""
+    e1, e2 = tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    under = e1[:, 0] * e2[:, 2] - e2[:, 0] * e1[:, 2]
+    kept = (np.abs(under) > 1e-9) & (tris[:, :, 1].max(1) >= height)
+    tris, e1, e2, under = tris[kept], e1[kept], e2[kept], under[kept]
+    lifted = e1[:, 2] * e2[:, 0] - e1[:, 0] * e2[:, 2]
+    spots = (tris[:, :, [0, 2]] - lo[[0, 2]]) / cell - 0.5
+    first = np.clip(np.ceil(spots.min(1)).astype(int), 0, (shape[1], shape[0]))
+    last = np.clip(np.floor(spots.max(1)).astype(int) + 1, 0, (shape[1], shape[0]))
+    across, deep = np.maximum(last - first, 0).T
+    count = across * deep
+    lowest, up = np.full(shape[0] * shape[1], np.inf), np.zeros(shape[0] * shape[1], int)
+    for batch in np.split(np.arange(len(tris)), np.searchsorted(np.cumsum(count), np.arange(CHUNK, count.sum(), CHUNK))):
+        if not count[batch].sum():
+            continue
+        of = np.repeat(batch, count[batch])
+        nth = np.arange(len(of)) - np.repeat(np.cumsum(count[batch]) - count[batch], count[batch])
+        x, z = first[of, 0] + nth % across[of], first[of, 1] + nth // across[of]
+        dx, dz = lo[0] + (x + 0.5) * cell - tris[of, 0, 0], lo[2] + (z + 0.5) * cell - tris[of, 0, 2]
+        u = (dx * e2[of, 2] - e2[of, 0] * dz) / under[of]
+        v = (e1[of, 0] * dz - dx * e1[of, 2]) / under[of]
+        y = tris[of, 0, 1] + u * e1[of, 1] + v * e2[of, 1]
+        hit = (u >= 0) & (v >= 0) & (u + v <= 1) & (y >= height)
+        where, y, faces = (z * shape[1] + x)[hit], y[hit], (lifted[of] > 0)[hit]
+        order = np.lexsort((y, where))
+        where, y, faces = where[order], y[order], faces[order]
+        head = np.r_[True, where[1:] != where[:-1]] if len(where) else np.zeros(0, bool)
+        where, y, faces = where[head], y[head], faces[head]
+        lower = y < lowest[where]
+        lowest[where[lower]], up[where[lower]] = y[lower], faces[lower]
+    return up.reshape(shape)
+
+
+def inside_of(every, named):
+    """{places, solid} of the model of triangles `every` named `named` (see the module's words)."""
+    lo, hi = every.reshape(-1, 3).min(0), every.reshape(-1, 3).max(0)
+    size = hi - lo
+    scale = game_scale(size)
+    floor = lo[1] + own_floors().get(key_of(named).split("assets/")[-1], 0.0)
+    cell = PLACE_CELL / scale
+    shape = (int(size[2] / cell) + 1, int(size[0] / cell) + 1)
+    taken = np.zeros(shape, bool)
+    for points in surface(every, SAMPLE / scale):
+        height = (points[:, 1] - floor) * scale
+        body = points[(height > BODY[0]) & (height < BODY[1])]
+        taken[((body[:, 2] - lo[2]) / cell).astype(int), ((body[:, 0] - lo[0]) / cell).astype(int)] = True
+    reach = round(PLACE_DISK / PLACE_CELL)
+    free = ~taken
+    for i in range(-reach, reach + 1):
+        for j in range(-reach, reach + 1):
+            if i * i + j * j <= reach * reach:
+                free &= ~np.roll(np.roll(taken, i, 0), j, 1)
+    z, x = (np.indices(shape) + 0.5) * PLACE_CELL
+    free &= (x > RIM) & (x < size[0] * scale - RIM) & (z > RIM) & (z < size[2] * scale - RIM)
+    solid = free & (first_above(every, lo, cell, shape, floor + BODY[1] / scale) > 0)
+    return {"places": int(free.sum()), "solid": int(solid.sum())}
 
 
 def face_of(middle, lo, hi):
@@ -105,6 +225,8 @@ def elevation(tris, lo, hi, cell):
         x0, x1 = int(np.ceil(x.min() - 0.5)), int(np.floor(x.max() - 0.5))
         y0, y1 = int(np.ceil(y.min() - 0.5)), int(np.floor(y.max() - 0.5))
         d = (y[1] - y[2]) * (x[0] - x[2]) + (x[2] - x[1]) * (y[0] - y[2])
+        x0, x1 = max(x0, 0), min(x1, across - 1)
+        y0, y1 = max(y0, 0), min(y1, up - 1)
         if x1 < x0 or y1 < y0 or abs(d) < 1e-9:
             continue
         gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
@@ -143,15 +265,11 @@ def parts(mask):
 
 
 def measure_opening(tris):
-    """{width, height, sill, x, z} of the doorway let into the front wall of the model's triangles `tris`, None where there is none: the
-    largest hollow of the front elevation (a closing of a fifth of the width, deeper than 0.08 of the depth) that starts near the foot, stands
-    near the middle, is a door's width and height and fills its outline."""
     found = hollow(tris)
     return found[0] if found else None
 
 
-def hollow(tris):
-    """(measure_opening()'s record, its elevation cells as a mask, the cell's side) of the model's triangles `tris`, None where there is none."""
+def hollow(tris, deep=DOORWAY_DEEPS[0]):
     points = tris.reshape(-1, 3)
     lo, hi = points.min(0), points.max(0)
     size = hi - lo
@@ -160,20 +278,26 @@ def hollow(tris):
     reach = max(2, int(0.2 * size[0] / cell))
     closed = window(window(z, reach, np.max, lo[2]), reach, np.min, hi[2])
     found = []
-    for cells in parts((closed - z) > size[2] * 0.08):
+    for cells in parts((closed - z) > size[2] * deep):
         (y0, x0), (y1, x1) = cells.min(0), cells.max(0)
         wide, high = (x1 - x0 + 1) * cell, (y1 - y0 + 1) * cell
         middle = lo[0] + (x0 + x1 + 1) / 2.0 * cell
         if (abs(middle - (lo[0] + hi[0]) / 2.0) <= 0.2 * size[0] and 0.12 * size[0] <= wide <= 0.5 * size[0] and high >= 0.15 * size[1]
                 and y0 * cell <= 0.2 * size[1] and len(cells) * cell * cell >= 0.45 * wide * high):
-            found.append((len(cells), {"width": wide, "height": high, "sill": y0 * cell, "x": middle,
-                                       "z": float(np.median(closed[cells[:, 0], cells[:, 1]]))}, cells))
+            found.append((len(cells), {"width": wide, "height": high, "sill": y0 * cell, "x": middle}, cells))
     if not found:
         return None
     _count, record, cells = max(found, key=lambda f: f[0])
     mask = np.zeros(z.shape, bool)
     mask[cells[:, 0], cells[:, 1]] = True
-    return {key: round(float(value), 2) for key, value in record.items()}, mask, cell
+    (y0, _x0), (y1, _x1) = cells.min(0), cells.max(0)
+    edge = (window(mask.astype(float), 1, np.max, 0.0) > 0) & ~mask & (z > lo[2] + size[2] / 2.0)
+    edge[:y0] = False
+    record["z"] = float(np.percentile(z[edge], EDGE_BACK))
+    runs = mask[y0:y1 + 1].sum(1) * cell
+    shape = doorway_openings.leaf_form(runs, lo[1] + (np.arange(y0, y1 + 1) + 0.5) * cell, lo[1] + y0 * cell, lo[1] + (y1 + 1) * cell,
+                                       float(np.median(runs[: max(len(runs) // 2, 1)])))
+    return dict({key: round(float(value), 2) for key, value in record.items()}, shape=shape), mask, cell
 
 
 def record_faces(root=HERE):
@@ -222,10 +346,20 @@ def measure(path, recorded=()):
             "width": round(float(b[across] - a[across]), 2), "height": round(float(b[1] - a[1]), 2), "sill": round(float(a[1] - lo[1]), 2),
             "shape": "arch" if "arch" in shapes else "square", "depth": round(float(b[through] - a[through]), 2)}}
     out["doorways"] = sorted(set(out["faces"]) | set(recorded))
-    cover = COVERS.get(key_of(path).split("assets/")[-1])
-    if cover:
+    out["inside"] = inside_of(every, path)
+    name = key_of(path).split("assets/")[-1]
+    cover = COVERS.get(name)
+    if name in SHOWN:
+        out["shown"] = ["front"]
+    elif name in HAND:
+        out["doorway"] = HAND[name]
+    elif cover:
         opening = measure_opening(every)
         out["bare"] = dict({"cover": cover}, **({"opening": opening} if opening else {}))
+    elif "front" in out["doorways"] and "front" not in out["faces"]:
+        found = next(filter(None, (hollow(every, deep) for deep in DOORWAY_DEEPS)), None)
+        if found:
+            out["doorway"] = found[0]
     return out
 
 

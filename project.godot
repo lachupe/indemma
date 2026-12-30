@@ -164,6 +164,10 @@ sight_line={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+sight_all={
+"type": "bool",
+"value": false
+}
 sight_figure={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
@@ -211,4 +215,8 @@ held_cut_focus={
 held_cut_radius={
 "type": "float",
 "value": 0.0
+}
+shell_low={
+"type": "float",
+"value": 1.0
 }

@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, surface, tone, zones
+from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, shaft_edge, surface, tone, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -95,7 +95,7 @@ def storey_parts(f, place, storey):
 def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, its ways up and down opened
     (ways.opened())."""
-    return ways.opened(mesh.open_voids(mesh.build(f), place.open_over(storey)), place, storey)
+    return ways.opened(mesh.open_voids(mesh.build(f), f), place, storey)
 
 
 PLAN_ROOMS = 25
@@ -132,16 +132,25 @@ def frame_prep(inputs):
     info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell),
             "forms": {r.id: r.owner for r in place.rooms.values() if r.shell},
             "surfaces": {r.id: tone.surface_of(r) for r in place.rooms.values() if r.shell}}
+    shafts = shaft_edge.lines(place)
+    if shafts:
+        info["shafts"] = shafts
     doors = copy.deepcopy(place.doors)
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
     ways.floor_rises(place)
     spots = [(storey, copy.deepcopy(place.way_spots)) for storey in place.storeys()]
-    hidden = {storey: [i for i, row in enumerate(place.secrets) if place.rooms[row[0]].storey == storey] for storey, _ in spots}
+    hidden = {storey: hidden_sets(place, storey) for storey, _ in spots}
     words = {step: word for word, step in room_data.STEP.items()}
     crossings = {(r.id, words[step]): r.way_frame.from_plan(point) for r in place.rooms.values() for step, point in r.crossings.items()}
     return {"frame": frame, "place": loaded, "info": info, "doors": doors, "spots": spots, "ways": ways.seated(place), "secrets": hidden,
             "crossings": crossings, "supports": place.supports,
             "members": {storey: len(place.on(storey)) for storey, _ in spots}}
+
+
+def hidden_sets(place, storey):
+    """The hidden ways of each patch of the storey (secrets.wanted()); the storey's field is made only where a level way's reach may bear on them."""
+    both = secrets.hidden_ways(place, storey) and any(place.rooms[row[0]].storey == storey for row in place.secrets)
+    return secrets.wanted(place, storey, StoreyField(place, storey) if both else None)
 
 
 def storey_field(place, storey, cuts, aprons=()):
@@ -213,11 +222,11 @@ def joined_rooms(parts, grown):
             "grown": grown}
 
 
-def secret_task(place_bytes, spots, storey, index, cuts, aprons):
+def secret_task(place_bytes, spots, storey, some, cuts, aprons):
     place = placed(place_bytes, spots)
     main = storey_field(place, storey, cuts, aprons)
     before = {k for k, door in place.doors.items() if "clear" in door}
-    rows = [(key, patch, pack.compress(raw), len(raw)) for key, patch, raw in secrets.patches(place, storey, aprons, main, which={index})]
+    rows = [(key, patch, pack.compress(raw), len(raw)) for key, patch, raw in secrets.patches(place, storey, aprons, main, which=[some])]
     return rows, {k: door["clear"] for k, door in place.doors.items() if "clear" in door and k not in before}
 
 
@@ -315,8 +324,8 @@ class Bake:
             self.add((2, 0), ("grown", frame, storey), grown_task, (prep["place"], spots, storey, plans))
             for i, lo in enumerate(cuts):
                 self.add((2, -min(ROOMS_PART, n - lo)), ("rooms", frame, storey, i), rooms_part, (prep["place"], spots, storey, found, plans, aprons, lo, lo + ROOMS_PART))
-            for i in prep["secrets"][storey]:
-                self.add((2, 0), ("secret", frame, storey, i), secret_task, (prep["place"], spots, storey, i, found, aprons))
+            for some in prep["secrets"][storey]:
+                self.add((2, 0), ("secret", frame, storey, some), secret_task, (prep["place"], spots, storey, some, found, aprons))
         elif kind in ("tiles", "openings"):
             self.storeys.setdefault((frame, key[2]), {}).update(result)
         elif kind in ("rooms", "grown"):
@@ -354,9 +363,9 @@ class Bake:
         pool_size.note_peak(POOL_STEP, peak)
 
     def frame(self, frame):
-        """(prep, {storey: (its tasks' results in one, [secret_task in place.secrets' order])}) of a frame."""
+        """(prep, {storey: (its tasks' results in one, [secret_task in secrets.wanted()'s order])}) of a frame."""
         prep = self.preps[frame]
-        return prep, {storey: (self.storeys[(frame, storey)], [self.secrets[(frame, storey, i)] for i in prep["secrets"][storey]])
+        return prep, {storey: (self.storeys[(frame, storey)], [self.secrets[(frame, storey, some)] for some in prep["secrets"][storey]])
                       for storey, _ in prep["spots"]}
 
 

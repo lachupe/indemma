@@ -35,6 +35,7 @@
 		"deck_width": 7.0,
 		"hole_rim": 0.6,
 		"winding_steps": 18,
+		"grand_winding_steps": 32,
 		"ladder_lean": 0.35,
 		"width": 1.6,
 		"model_widest": 9.0,

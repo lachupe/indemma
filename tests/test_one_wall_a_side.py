@@ -49,7 +49,9 @@ class TheKitPiecesOfOneSide(unittest.TestCase):
         lines = {}
         for kit in wall_kits.kits():
             lines.setdefault(one_wall.line_of(kit), kit)
-        kits = [kit for kit in lines.values() if len(one_wall.by_file()[one_wall.file_of(kit_piece(kit))]) == 1]
+        stand_ins = wall_kits.stand_in_walls()
+        kits = [kit for kit in lines.values()
+                if len(one_wall.by_file()[one_wall.file_of(kit_piece(kit))]) == 1 and one_wall.file_of(kit_piece(kit)) not in stand_ins]
         self.assertGreater(len(kits), 1)
         self.assertEqual(one_wall.mixed([kit_piece(kits[0]), kit_piece(kits[1])]), one_wall.TWO_KITS)
 
@@ -63,6 +65,20 @@ class TheKitPiecesOfOneSide(unittest.TestCase):
                 held = one_wall.by_file()[one_wall.file_of(kit_piece(kit))]
                 expected = "" if any(family in one_wall.families()[line] for line in held) else one_wall.OTHER_PACK
                 self.assertEqual(one_wall.mixed([kit_piece(kit), pack_piece(family)]), expected, (kit, family))
+
+    def test_the_stand_in_walls_beside_another_kit_count_as_their_familys_pack(self):
+        stand_ins = wall_kits.stand_in_walls()
+        self.assertEqual(set(stand_ins.values()), {"worked", "natural"})
+        kit = next(kit for kit, row in wall_kits.kits().items() if row["base"] == "worked" and not row["files"].keys() & {"spur"}
+                   and one_wall.file_of(kit_piece(kit)) not in stand_ins)
+        for file, family in stand_ins.items():
+            held = one_wall.by_file()[one_wall.file_of(kit_piece(kit))]
+            expected = "" if any(family in one_wall.families()[line] for line in held) else one_wall.OTHER_PACK
+            self.assertEqual(one_wall.mixed([kit_piece(kit), mesh(file)]), expected, (kit, file))
+
+    def test_the_rock_spur_of_a_look_wall_is_no_second_kit(self):
+        for file in wall_kits.stand_in_walls():
+            self.assertEqual(one_wall.mixed([mesh("look/earth/wall"), mesh(file)]), "", file)
 
     def test_two_looks_are_two_walls(self):
         self.assertEqual(one_wall.mixed([mesh("look/timber/wall"), mesh("look/earth/wall")]), one_wall.TWO_LOOKS)

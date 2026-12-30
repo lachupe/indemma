@@ -1,6 +1,8 @@
 class_name WaterRead
 extends RefCounted
 
+const ALONG: float = 0.9
+
 
 static func field(catalogue: MapCatalogue) -> Dictionary:
 	var held: Variant = catalogue.layout.get_meta("water_flow", {}) if catalogue.layout.has_meta("water_flow") else {}
@@ -10,7 +12,43 @@ static func flow(catalogue: MapCatalogue, id: String) -> Vector2:
 	return flow_in(field(catalogue), catalogue.layout, id)
 
 static func corners(catalogue: MapCatalogue, id: String) -> Array[Vector2]:
+	var way: Vector2 = way_on(catalogue, id)
+	if way != Vector2.ZERO:
+		return bend(flow(catalogue, id), way)
 	return corners_in(field(catalogue), catalogue.layout, id)
+
+static func way_on(catalogue: MapCatalogue, id: String) -> Vector2:
+	var layout: MapLayout = catalogue.layout
+	var flows: Dictionary = field(catalogue)
+	if not flows.has(id) or layout.frame_of(id) == MapLayout.WORLD:
+		return Vector2.ZERO
+	var own: Vector2 = flow(catalogue, id).normalized()
+	if own == Vector2.ZERO:
+		return Vector2.ZERO
+	var ways: Array[Vector2] = []
+	for side: int in range(4):
+		for other: String in layout.beside(id, side):
+			if flows.has(other):
+				return Vector2.ZERO
+		var step := Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y)
+		if own.dot(step) < -ALONG:
+			continue
+		for other: String in catalogue.known_targets(id, Grid.SIDES[side]):
+			if flows.has(other):
+				ways.append(step)
+				break
+	return ways[0] if ways.size() == 1 and absf(own.dot(ways[0])) < 1.0 - ALONG else Vector2.ZERO
+
+static func bend(entering: Vector2, way: Vector2) -> Array[Vector2]:
+	var pace: float = entering.length()
+	var own: Vector2 = entering / pace
+	var result: Array[Vector2] = []
+	for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(-1.0, 1.0), Vector2(1.0, 1.0)]:
+		var by_entry: bool = corner.dot(own) < 0.0
+		var by_exit: bool = corner.dot(way) > 0.0
+		var direction: Vector2 = (own + way).normalized() if by_entry == by_exit else (own if by_entry else way)
+		result.append(direction * pace)
+	return result
 
 static func flow_in(flows: Dictionary, layout: MapLayout, id: String) -> Vector2:
 	if flows.has(id):

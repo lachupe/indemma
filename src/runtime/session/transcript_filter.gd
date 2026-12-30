@@ -19,6 +19,7 @@ const REASON_WORDS: Dictionary[String, String] = {
 	"not connected": "MUME is not connected",
 	"not in the game": "no character is in the game",
 	"echo off": "MUME is asking for a pass phrase",
+	"question open": "MUME waits for your answer to its question",
 	"timeout": "no reply from MUME",
 	"no reply": "MUME gave no reply",
 	"overlapping command": "another command got in its way; MUME's answer is in Main",

@@ -79,13 +79,13 @@ func run() -> void:
 	var progress_at: Rect2 = hud.status_corner.progress_row.get_global_rect()
 	var system_at: Rect2 = hud.system.get_global_rect()
 	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(purse_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge - hud.strip_reserve()) < 0.5
-		and settings_at.end.x <= purse_at.position.x + 0.5
+		and absf(settings_at.end.x - right_edge) < 0.5
 		and absf(system_at.end.y - (hud.screen.y - Hud.EDGE_PAD * 0.5)) < 0.5
-		and settings_at.end.y <= system_at.position.y
-		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_ROW)) < 0.5
+		and settings_at.end.y + Hud.STATUS_GUTTER <= stats.get_global_rect().position.y
+		and absf(progress_at.position.y - stats.get_global_rect().end.y - Hud.STATUS_GUTTER) < 0.5
 		and hud.status_corner.progress_row.visible and progress_at.position.y >= stats.get_global_rect().end.y
-		and progress_at.end.y <= settings_at.position.y,
-		"the stats, XP/TP bars, the settings and purse over the system strip on the bottom inset, right-aligned: %s, %s, %s on %s" % [stats.get_global_rect(), settings_at, system_at, hud.screen])
+		and progress_at.end.y + Hud.STATUS_GUTTER <= purse_at.position.y and purse_at.end.y <= system_at.position.y - StatusCorner.GROUP_GAP,
+		"settings, stats, XP/TP bars and purse over the system strip on the bottom inset, right-aligned: %s, %s, %s on %s" % [stats.get_global_rect(), settings_at, system_at, hud.screen])
 	check(console.is_ancestor_of(modes) and console.get_global_rect().encloses(modes.get_global_rect())
 		and modes.get_global_rect().end.x <= console.input.get_global_rect().position.x + 0.5,
 		"the switches in the command row, inside the console, left of the input: %s" % modes.get_global_rect())
@@ -129,16 +129,16 @@ func run() -> void:
 		and stats.effort.text == "normal", "the wimpy from the stat, as a share of the hit points now, kept off the line: %s" % badges.wimpy_text())
 	link.feed([ProtocolFrames.char_vitals({"mood": "normal", "spell-effort": "quick", "alertness": "paranoid"})])
 	stats.refresh()
-	check(badges.mood.text == "normal" and not badges.alertness.visible and stats.effort.visible
+	check(badges.mood.text == "normal" and badges.alertness.visible and badges.alertness.text == "paranoid" and stats.effort.visible
 		and badges.mood.get_theme_color("font_color") == HudStyle.ink(null, &"mood_normal")
 		and stats.effort.text == "quick" and stats.effort.get_theme_color("font_color") == HudStyle.ink(null, &"danger"),
-		"the mood and the effort in MUME's bare words, normal green, quick red (abb2bbe40; the user, 2026-11-12, FIX.453); paranoid not drawn: %s %s" % [badges.mood.text, stats.effort.text])
+		"MUME modes, normal green, quick red and paranoid shown: %s %s" % [badges.mood.text, stats.effort.text])
 	link.feed([ProtocolFrames.char_vitals({"mood": "prudent", "spell-effort": "normal", "alertness": "normal"})])
 	stats.refresh()
 	await settle(2)
 	check(badges.mood.text == "prudent" and not badges.alertness.visible and stats.effort.visible
 		and stats.effort.text == "normal" and badges.mood.get_global_rect().end.x <= stats.effort.get_global_rect().position.x
-		and stats.effort.get_global_rect().end.x <= hud.status_corner.purse_money.get_global_rect().position.x
+		and absf(stats.effort.get_global_rect().end.x - right_edge) < 0.5
 		and absf(hud.status_corner.purse_money.get_global_rect().end.x - right_edge) < 0.5,
 		"Char.Vitals' own words, the mood then the effort, purse money ending at the right edge: %s %s" % [badges.mood.text, stats.effort.text])
 	await settle(3)
@@ -276,7 +276,7 @@ func run() -> void:
 	await settle(2)
 	var troubles: PackedStringArray = hud.effects.trouble_words()
 	var sources: Dictionary = hud.effects.flags.current()
-	check(hud.effects.visible and "Hungry" in troubles and str(sources.get("hungry", "")).contains("group"), "hungry from the player's own group member")
+	check(hud.effects.visible and "Hungry" in troubles and hud.effects.flags.live("hungry") == [1, "group (GMCP)"], "hungry from the player's own group member")
 	check("Thirsty" in troubles and str(sources.get("thirsty", "")).contains("stat"), "thirsty from the last stat")
 	check(not "Blind" in troubles and not sources.has("blind"), "a false affect has no word")
 	var wounds_cell: Button = hud.effects.trouble_cells["wounds"]
@@ -374,6 +374,24 @@ func run() -> void:
 	check(not hud.cell_row.vertical and hud.extra_buttons.row_count() == 1
 		and is_equal_approx(hud.skill_buttons.cell_side, ActionButtons.CELL_SIZE),
 		"restoring 1600x900 returns action cells to single row at %.1f" % hud.skill_buttons.cell_side)
+	hud.extra_buttons.load_entries([cmds[0]])
+	await settle(2)
+	hud.layout()
+	await settle(2)
+	var spells_at: Rect2 = hud.spell_buttons.get_global_rect()
+	var extras_at: Rect2 = hud.extra_buttons.get_global_rect()
+	check(extras_at.position.x >= spells_at.end.x and absf(extras_at.end.y - spells_at.end.y) < 1.0,
+		"a thirteenth button stands in the same line as the twelve cells while there is room: %s after %s" % [extras_at, spells_at])
+	var usual_log: float = hud.log_width_share
+	hud.log_width_share = 0.4
+	hud.layout(Vector2(1920.0, 1163.0))
+	check(hud.extra_buttons.get_parent() == hud.cell_row
+		and is_equal_approx(hud.skill_buttons.cell_side, ActionButtons.CELL_SIZE),
+		"beside a wide Log on the player's 1920x1163 the bottom line keeps room for the thirteenth button: cells %.0f, Log to %.0f, stats from %.0f" % [
+			hud.skill_buttons.cell_side, console.position.x + console.size.x, hud.status_corner.left()])
+	hud.log_width_share = usual_log
+	hud.layout()
+	await settle(3)
 	hud.extra_buttons.load_entries([])
 	await settle(2)
 	hud.layout()

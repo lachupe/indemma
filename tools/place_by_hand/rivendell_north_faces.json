@@ -1,0 +1,60 @@
+{
+	"name": "rivendell-north-faces",
+	"who": "House kit Rivendell, 2026-12-29, FIX.2244",
+	"rooms": [
+		{
+			"room": "map:110120",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kits_by_side": {
+					"east": "rivendell_house",
+					"north": "rivendell_house",
+					"west": "rivendell_house"
+				}
+			},
+			"evidence": "FIX.2244 (ADR 0548). Day's Laboratory names a wooden floor. The timber reading comes from the tower. Keep the lining and the south tower door, with cream stone bays facing the valley. Undo by dropping this room's wall_kits_by_side."
+		},
+		{
+			"room": "map:110154",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"fields": {
+				"wall_kits_by_side": {
+					"east": "rivendell_house",
+					"north": "rivendell_house",
+					"south": "rivendell_house"
+				}
+			},
+			"evidence": "FIX.2244 (ADR 0548). Ravonor's Sylvan Abode names tall windows and a tree in its foundation. Give the three exposed sides window bays, retaining the timber lining and the west tower door. Undo by dropping this room's wall_kits_by_side."
+		},
+		{
+			"room": "map:101332",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "rivendell_wall"
+				}
+			},
+			"evidence": "FIX.2244 (ADR 0548). A blind park front at Maverick's Sanctuary keeps the pinewood within. Leave the opposite entrance to Naron's Mansion alone. Undo by dropping this room's wall_kits_by_side."
+		},
+		{
+			"room": "map:101333",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {
+					"south": "rivendell_wall"
+				}
+			},
+			"evidence": "FIX.2244 (ADR 0548). A blind path front at Corvax' Foggy House keeps the living wood within. The north door and the shelter stay as laid. Undo by dropping this room's wall_kits_by_side."
+		},
+		{
+			"room": "map:101334",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {
+					"south": "rivendell_wall"
+				}
+			},
+			"evidence": "FIX.2244 (ADR 0548). A blind path front at Gelmir's Meditation Chamber keeps the light brown wood within. The north door and the way up stay as laid. Undo by dropping this room's wall_kits_by_side."
+		}
+	]
+}

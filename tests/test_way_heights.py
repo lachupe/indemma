@@ -129,6 +129,18 @@ class Reach(unittest.TestCase):
         self.assertAlmostEqual(rows["1"]["up"][wh.ws.REACH], LH - 0.5, places=2)
         self.assertAlmostEqual(rows["2"]["down"][wh.ws.REACH], LH - 0.5, places=2)
 
+    def test_a_linked_ladder_reaches_both_floors_at_the_two_storey_limit(self):
+        ends = {"1": {"up": record("up", (0.0, 6.1), way="ladder")},
+                "2": {"down": record("down", (0.0, 6.1), way="ladder", column="1", placed_by="linked")}}
+        for rise, by in [(0.0, wh.BY_PAIR), (0.01, wh.BY_STOREY)]:
+            layout = laid({"1": {"cell": (0, 0, 1)}, "2": {"cell": (0, 0, 3), "floor": rise}})
+            rows = heights(layout, ends, {("1", "up"): "2", ("2", "down"): "1"})
+            for rid, direction in (("1", "up"), ("2", "down")):
+                row = rows[rid][direction]
+                self.assertEqual(row[wh.REACH_BY], by)
+                if by == wh.BY_PAIR:
+                    self.assertEqual(row[wh.ws.REACH], 2 * LH)
+
     def test_a_pair_three_storeys_apart_takes_the_storeys_reach(self):
         layout = laid({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 3)}})
         ends = {"1": {"up": record("up", (0.0, 0.0))}}

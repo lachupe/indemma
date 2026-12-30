@@ -22,6 +22,8 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/loot_dialog_smoke.gd
 
+const InventoryScript = preload("res://src/runtime/hud/inventory.gd")
+
 class CountingView extends GroundItemsView:
 	var asked: int = 0
 
@@ -56,6 +58,7 @@ static func names_of(rows: Array[Dictionary]) -> PackedStringArray:
 func run() -> void:
 	coin_checks()
 	rows_alone()
+	grouped_ground()
 	get_all_takes()
 	dialog_alone()
 	await in_the_game()
@@ -174,6 +177,28 @@ func rows_alone() -> void:
 	check(tiers[0] < tiers[1] and tiers[1] < LootRows.TIER_KNOWN * LootRows.RANK_STEP + 1 and tiers[2] <= LootRows.TIER_KIND * LootRows.RANK_STEP
 		and tiers[3] == LootRows.TIER_OTHER * LootRows.RANK_STEP, "the tiers: a first row, another row, a kind, the rest: %s" % [tiers])
 	check(LootRows.plain_target(lying, 3, loot.classifier) == "3.sword", "the room menu's rule is the same one (LootRows.plain_target())")
+
+static func object(index: int, line: String, name: String, keyword: String) -> Dictionary:
+	return {"index": index, "line": line, "name": name, "count": 1, "container": false, "keyword": keyword, "target": keyword, "state": {}}
+
+func grouped_ground() -> void:
+	var contents_read: RoomContentsScript = RoomContentsScript.new()
+	contents_read.classifier = SessionReaders.new().classifier()
+	var loot := LootRows.new(contents_read.classifier)
+	contents_read.on_contents({"serverId": 1, "seen": true, "entered": true, "objects": [
+		object(0, "There are two bulbs of garlic here.", "bulbs of garlic", "garlic"),
+		object(1, "There are two potatoes here.", "potatoes", "potatoes"),
+		object(2, "A large potato is growing here.", "potato", "potato"),
+		object(3, "A carrot is growing here.", "carrot", "carrot")]})
+	var rows: Array[Dictionary] = loot.from_objects(contents_read.objects)
+	var told: Array = rows.map(func(row: Dictionary) -> Array: return [row["name"], row["count"], row["target"]])
+	check(told == [["bulb of garlic", 2, "bulb"], ["potato", 3, "potato"], ["carrot", 1, "carrot"]],
+		"a counted line is that many of one thing, taken by one's word, and what grows can be taken: %s" % [told])
+	contents_read.apply_item_event({"action": "get", "item": "a potato", "text": "You get a potato."})
+	contents_read.apply_item_event({"action": "get", "item": "a potato", "text": "You get a potato."})
+	rows = loot.from_objects(contents_read.objects)
+	check(rows.size() == 3 and rows[1]["count"] == 1 and rows[1]["target"] == "potato", "the group counts down as one thing: %s" % [rows])
+	contents_read.free()
 
 func get_all_takes() -> void:
 	var loot := LootRows.new(SessionReaders.new().classifier())
@@ -335,6 +360,45 @@ func icon_point(wanted: String) -> Vector2:
 			return view.icon_rect(icon, camera).get_center()
 	return Vector2(-1.0, -1.0)
 
+func ground_tab_clicks() -> void:
+	var inventory: InventoryScript = null
+	for feature: Node in app.features:
+		if feature is InventoryScript:
+			inventory = feature
+	var loot: GroundLoot = app.ground_loot
+	DialogStack.close_top(app.get_tree())
+	inventory.open()
+	inventory.window.show_tab(inventory.window.GROUND_TAB)
+	await settle(4)
+	link.sent.clear()
+	await click_at(row_point(inventory, "long sword"))
+	check(loot.dialog.visible and DialogStack.top(app.get_tree()) == loot.dialog and link.sent.is_empty(),
+		"a click on the long sword's Ground tab row does what a click on its picture does: %s" % [link.sent])
+	DialogStack.close_top(app.get_tree())
+	await settle(2)
+	link.sent.clear()
+	await click_at(row_point(inventory, "long sword"), MOUSE_BUTTON_LEFT, true)
+	check(link.sent == ["get 2.sword"], "a double click on the row sends what one on the picture sends: %s" % [link.sent])
+	await settle(2)
+	link.sent.clear()
+	await click_at(row_point(inventory, "chest"))
+	check(app.thing_card.up() and app.thing_card.kind == ThingCard.THING and app.thing_card.key == 3 and link.sent.is_empty(),
+		"a click on the chest's row opens the card a click on the chest opens: %s %s" % [app.thing_card.kind, app.thing_card.key])
+	app.thing_card.close()
+	await settle(2)
+	link.sent.clear()
+	await click_at(row_point(inventory, "chest"))
+	await click_at(row_point(inventory, "chest"), MOUSE_BUTTON_LEFT, true)
+	check(inventory.window.shown_tab == "room|chest" and not app.thing_card.up(),
+		"a double click on the chest's row opens its tab, the card gone: %s %s" % [inventory.window.shown_tab, app.thing_card.up()])
+	inventory.close()
+
+func row_point(inventory: InventoryScript, word: String) -> Vector2:
+	for index: int in range(inventory.window.ground_items.size()):
+		if word in str(inventory.window.ground_items[index].get("name", "")):
+			return (inventory.window.cell_for("ground", index) as Control).get_global_rect().get_center()
+	return Vector2(-1.0, -1.0)
+
 func in_the_game() -> void:
 	root.size = Vector2i(1280, 960)
 	var map := MapCatalogue.new()
@@ -437,7 +501,7 @@ func in_the_game() -> void:
 		"no sure word: nothing sent, `get torch` on the command line: %s, %s" % [link.sent, app.console.input.text])
 	DialogStack.close_top(app.get_tree())
 	app.console.input.text = ""
-	# The heap itself.
+	await ground_tab_clicks()
 	var heap: Rect2 = view.marker_rect(view.pile, camera)
 	var heap_at: Vector2 = heap.get_center()
 	if view.loot_at(heap_at, camera).has("row"):
@@ -445,16 +509,74 @@ func in_the_game() -> void:
 	check(view.loot_at(heap_at, camera).get("marker") == "heap", "the heap is pointed at below its pictures")
 	await click_at(heap_at)
 	check(loot.dialog.visible, "a left click on the heap opens the dialog too")
+	DialogStack.close_top(app.get_tree())
+	link.sent.clear()
+	await click_at(heap_at, MOUSE_BUTTON_RIGHT)
+	check(loot.dialog.visible and link.sent.is_empty(), "a right click on the heap opens its list, nothing sent: %s %s" % [loot.dialog.visible, link.sent])
+	app.room_context.hide()
+	await figure_beside_a_picture(long_at)
 	# The next listing replaces the rows; a dark room shows nothing.
 	contents([thing(0, "A short sword lies here.", "a short sword")])
 	await settle(4)
 	check(names_of(loot.dialog.rows) == PackedStringArray(["a short sword"]) and view.herb_icons.get_child_count() == 0 and not view.herbs.visible,
 		"the next listing is what is left: the dialog and the pictures follow it")
+	var readers_quiet: QuietRead = loot.ctx.session.quiet
+	var asked: Array[String] = []
+	var reader := QuietRead.new()
+	reader.quiet = 1
+	reader.playing = true
+	reader.send_package = func(_package: String, payload: Dictionary) -> bool:
+		asked.append(str(payload["text"]))
+		return true
+	loot.ctx.session.quiet = reader
+	loot.look_again()
+	check(asked == ["examine"], "the ground is read with `examine`, which lists each thing by itself: %s" % [asked])
+	loot.ctx.session.quiet = readers_quiet
+	reader.free()
 	contents([], false)
 	await settle(4)
 	check(not view.pile.visible and not view.herbs.visible and view.icons().is_empty() and not loot.dialog.visible,
 		"a dark room: no heap, no patch, no picture, and the dialog goes")
 	await resting_on_a_picture()
+
+func figure_beside_a_picture(long_at: Vector2) -> void:
+	const ORC: int = 41
+	link.feed([ProtocolFrames.room_chars_set([{"id": ORC, "name": "a big orc", "type": "npc", "desc": "A big orc is standing here.", "position": "standing"}])])
+	await await_until(func() -> bool: return app.occupants.view_of(ORC) != null and app.occupants.view_of(ORC).is_visible_in_tree(), 5.0, "the orc stands here")
+	var orc: EntityView = app.occupants.view_of(ORC)
+	var view: GroundItemsView = app.objects_view
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var sword: Node3D = view.loot_at(long_at, camera)["icon"]
+	var tall: float = orc.figure_height() * orc.scale.y
+	orc.scale *= minf(1.0, 150.0 / camera.unproject_position(sword.global_position).distance_to(camera.unproject_position(sword.global_position + Vector3.UP * tall)))
+	tall = orc.figure_height() * orc.scale.y
+	stand_at(orc, long_at + Vector2(37.0, 0.0), sword.global_position, 0.0, tall)
+	check(FigurePick.score(orc, long_at, camera) < 1.0 and FigurePick.score(orc, long_at, camera, 16.0) >= 1.0, "(the orc is near the sword's picture, not over it)")
+	var picked: Dictionary = {}
+	var kind: String = app.commands.object_at(long_at, false, picked)
+	check(kind == "item" and picked.get("item") == "2.sword", "a sword beside an orc: the pointer on the sword takes the sword: %s %s" % [kind, picked])
+	var beside: Vector2 = long_at + Vector2(400.0, -150.0)
+	stand_at(orc, beside + Vector2(37.0, 0.0), sword.global_position, 0.0, tall)
+	kind = app.commands.object_at(beside, false, {})
+	check(view.loot_at(beside, camera).is_empty() and kind == "mob", "near an orc with nothing else there, the orc is taken as before: %s" % kind)
+	stand_at(orc, long_at, sword.global_position, 1.5, tall)
+	check(FigurePick.score(orc, long_at, camera, 16.0) < 1.0, "(the orc is behind the sword's picture)")
+	kind = app.commands.object_at(long_at, false, {})
+	check(kind == "item", "an orc behind the sword: the sword is taken: %s" % kind)
+	stand_at(orc, long_at, sword.global_position, -1.5, tall)
+	check(FigurePick.score(orc, long_at, camera, 16.0) < 1.0, "(the orc is before the sword's picture)")
+	kind = app.commands.object_at(long_at, false, {})
+	check(kind == "mob", "an orc standing before the sword: the orc is taken: %s" % kind)
+	link.feed([ProtocolFrames.room_chars_set([])])
+	await settle(3)
+
+func stand_at(figure: Node3D, at: Vector2, thing_at: Vector3, farther: float, tall: float) -> void:
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var ahead: Vector3 = (-camera.global_basis.z * Vector3(1.0, 0.0, 1.0)).normalized()
+	var from: Vector3 = camera.project_ray_origin(at)
+	var ray: Vector3 = camera.project_ray_normal(at)
+	var middle: Vector3 = from + ray * ((farther - ahead.dot(from - thing_at)) / ahead.dot(ray))
+	figure.global_position = middle - Vector3.UP * tall / 2.0
 
 func resting_on_a_picture() -> void:
 	contents([thing(0, "A short sword lies here.", "a short sword")])

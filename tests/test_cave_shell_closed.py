@@ -67,7 +67,7 @@ def caves():
 
 def built(p, storey):
     f = StoreyField(p, storey)
-    return f, mesh.open_voids(mesh.build(f), p.open_over(storey))
+    return f, mesh.open_voids(mesh.build(f), f)
 
 
 class Closed(unittest.TestCase):

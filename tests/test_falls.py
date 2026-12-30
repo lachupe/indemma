@@ -12,7 +12,9 @@
 import json
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bake.side_plan import side_facts  # noqa: E402
@@ -110,6 +112,19 @@ class Falls(unittest.TestCase):
         rooms = canyon()
         rooms["12"] = room(2, 1, "Spur above the Canyon")
         self.assertEqual(falls.fall_groups(rooms, ["10", "11"])[0]["below"], ["20"])
+
+    def test_a_room_the_hand_holds_above_the_lip_is_no_floor(self):
+        rooms = canyon()
+        for height, below in ((26.0, []), (10.0, []), (5.0, ["20"])):
+            with tempfile.TemporaryDirectory() as folder:
+                hand = os.path.join(folder, "heights_hand.json")
+                with open(hand, "w") as handle:
+                    json.dump({"schema": 1, "statements": [
+                        {"id": "HS.%d" % n, "kind": "at", "rooms": [rid], "height": h, "reason": "a test", "author": "a test", "made": "2026-12-27"}
+                        for n, (rid, h) in enumerate((("2", 10.0), ("1", 12.0), ("20", height)), 1)]}, handle)
+                with mock.patch.object(falls, "fall_edges", wraps=falls.fall_edges) as seen:
+                    story.story_begin(rooms, set(rooms), set(), hand_path=hand, fall_cells=["10", "11"])
+                self.assertEqual([g["below"] for g in seen.call_args[0][0]], [below], "the floor held at %s" % height)
 
     def test_the_story_stands_the_trail_over_the_floor(self):
         rooms = canyon()

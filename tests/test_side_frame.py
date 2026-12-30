@@ -286,6 +286,23 @@ class NothingUnheld(unittest.TestCase):
         posts = fr.stand_frame(sp, ground, laid("hedge", "gate", "closed"))
         self.assertEqual([p.h for p in posts], [fr.FIELD_GATE_H, fr.FIELD_GATE_H])
 
+    def test_a_field_gates_posts_stand_as_tall_as_the_course_beside_them(self):
+        ground = types.SimpleNamespace(cuts=None, closed=None, at=lambda x, y: x * 0.0 + 3.0)
+        for course in (0.9, 1.75, 2.0):
+            for post in fr.stand_frame(sp, ground, laid("hedge", "gate", "closed"), course):
+                self.assertLess(post.z, 3.0)
+                self.assertAlmostEqual(post.z + post.h, 3.0 + course)
+
+    def test_a_course_is_measured_over_the_ground_and_not_from_its_sunk_foot(self):
+        ground = types.SimpleNamespace(cuts=None, closed=None, at=lambda x, y: x * 0.0 + 3.0)
+        wall = [sp.Piece(Geo(), "field_wall", "enclosure", u, 0.0, 0.3, 1.0, h, 0.0, (0, 0, 0), 0.1, 0.6, "drystone_wall") for u, h in ((2.0, 2.0), (8.0, 1.5))]
+        tree = sp.Piece(Geo(), "tree", "enclosure", 2.5, 0.0, 0.3, 1.0, 6.0, 0.0, (0, 0, 0), 0.1, 0.6, "drystone_wall")
+        held, _ = sp.stand(ground, wall + [tree])
+        self.assertEqual(len(held), 3)
+        self.assertAlmostEqual(fr.gate_course(held, 5.0, 2.0, ["field_gate"]), 1.35, places=2)
+        self.assertIsNone(fr.gate_course(held, 5.0, 2.0, ["stile"]))
+        self.assertIsNone(fr.gate_course([], 5.0, 2.0, ["field_gate"]))
+
     def test_no_recess_mesh_can_be_written_or_drawn(self):
         import os
         import re

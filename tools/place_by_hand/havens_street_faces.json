@@ -1,0 +1,141 @@
+{
+	"name": "havens-street-faces",
+	"who": "House Kit Grey Havens, 2026-12-28, MAPEDIT.1581",
+	"rooms": [
+		{
+			"room": "map:1615",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"west": "havens_timber"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Small wooden houses line the street. Frame the mage’s door in pale boards with glazed elven bays. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1621",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"east": "havens_timber"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Match the mage’s threshold on Small Cobblestone Street. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1656",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"east": "havens_timber"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Match the sailmaker’s workshop on Ropemaker’s Street. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1657",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"west": "havens_timber",
+					"east": "havens_house"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): A street of workshops. Give the sailmaker pale boards and windows, with glazed stone bays on the yard side. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1668",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"west": "havens_house"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Restore the shopfront of the ropeworks to the west. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1684",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"east": "havens_house"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Show the tailor’s windows on Crab Lane. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1686",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"west": "havens_house",
+					"north": "havens_house",
+					"east": "havens_house"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Surround the back yard with house windows, keeping the low archway to the south. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1688",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"north": "havens_timber",
+					"south": "havens_house"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Neighbours talk window to window across Crab Alley. Break up the long north frontage with pale boards between pairs of windows. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1740",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"east": "havens_timber"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Match the general store’s pale boards on the Fish Market. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1741",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"east": "havens_timber"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Match the armourer’s pale boards on Salmon Run Road. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1744",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"west": "havens_timber"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Distinguish the boarded general store from the jeweller’s stone front opposite. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1745",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"west": "havens_timber"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Distinguish the armourer’s shopfront from the barracks opposite. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		},
+		{
+			"room": "map:1767",
+			"frame": "space:the-grey-havens",
+			"fields": {
+				"wall_kits_by_side": {
+					"east": "havens_house",
+					"south": "havens_timber"
+				}
+			},
+			"evidence": "MAPEDIT.1581 (the user, 2026-12-28, “add windows and detail to the blank facades”): Glaze the densely packed timber and stone elven homes to the south and the tailor’s wall to the east, preserving the forecourt gate. Undo: drop wall_kits_by_side (spec havens-street-faces)."
+		}
+	]
+}

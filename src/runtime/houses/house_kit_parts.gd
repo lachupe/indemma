@@ -2,6 +2,7 @@ class_name HouseKitParts
 extends RefCounted
 
 const PATH: String = "res://data/house_kit/parts.json"
+const ERRORS_PATH: String = "res://data/house_kit/level_errors.json"
 const SHAPES: StringName = &"house_part_shapes"
 const LEAST: float = 0.001
 const FLUSH: float = 0.95
@@ -9,6 +10,8 @@ const BOLD_ALPHA: float = 0.5
 const CORE_ALPHA: float = 0.9
 
 enum Level { BOTH, FAR, RELIEF, FORM }
+
+const LEVEL_ERRORS: Array[float] = [0.02, 0.045]
 
 
 class Laid:
@@ -27,6 +30,7 @@ class Laid:
 	var rows := PackedInt32Array()
 	var alone: bool = false
 	var only: String = ""
+	var errors: Array[float] = LEVEL_ERRORS
 
 
 class Fill:
@@ -65,6 +69,7 @@ class Stock:
 	var solids: Dictionary[Array, Array] = {}
 	var parts_short: Dictionary[String, bool] = {}
 	var solids_short: Dictionary[Array, PrimitiveShape] = {}
+	var in_memory: Dictionary[String, Resource] = {}
 	var waits := PackedStringArray()
 	var fetched_on_main: int = 0
 
@@ -113,7 +118,9 @@ class Stock:
 		for file: String in parts_short:
 			var path := TypedRead.text(HouseKitParts.table(), "folder") + file + ".glb"
 			KitLoad.ask(path)
-			if not KitLoad.has(path):
+			if KitLoad.has(path):
+				in_memory[file] = KitLoad.loaded(path)
+			else:
 				there = false
 		return there
 
@@ -177,6 +184,16 @@ static func table() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.fixed(PATH))
 
 
+static func errors_for(part: String, level: String) -> Array[float]:
+	var parts := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ERRORS_PATH)), "parts")
+	var recorded := TypedRead.arr(parts, part.trim_suffix("-" + level))
+	if recorded.is_empty():
+		return LEVEL_ERRORS
+	var errors: Array[float] = []
+	errors.assign(recorded)
+	return errors
+
+
 static func kit_for(family: String, state: String) -> Dictionary:
 	var base := table()
 	var own := TypedRead.dict(TypedRead.dict(base, "families"), family)
@@ -226,8 +243,9 @@ static func shapes(file: String) -> Array[Dictionary]:
 	var mesh := file_mesh(file)
 	if mesh == null or ModelMeshes.is_stand_in(mesh):
 		return found
-	if mesh.has_meta(SHAPES):
-		found.assign(TypedRead.arr_of(mesh.get_meta(SHAPES)))
+	var kept := GpuReadback.shared(mesh, SHAPES)
+	if not kept.is_empty():
+		found.assign(kept)
 		return found
 	for surface: int in mesh.get_surface_count():
 		var material := mesh.surface_get_material(surface)
@@ -235,9 +253,30 @@ static func shapes(file: String) -> Array[Dictionary]:
 		if material == null or shape.is_empty():
 			return []
 		shape["surface"] = material.resource_name
+		_complete(shape, file)
 		found.append(shape)
-	mesh.set_meta(SHAPES, found)
+	found.assign(GpuReadback.share(mesh, SHAPES, found.duplicate()))
 	return found
+
+
+static func _complete(shape: Dictionary, file: String) -> void:
+	for spec: Dictionary in TypedRead.dict(table(), "pieces").values():
+		if not TypedRead.arr(spec, "files").has(file):
+			continue
+		if TypedRead.arr(spec, "far").has(shape["surface"]):
+			shape["outward"] = facing_out(shape)
+		var hides := TypedRead.dict(spec, "hides")
+		for part: String in TypedRead.arr(hides, "back") + TypedRead.arr(hides, "ends"):
+			var held := _bare_name(hides, part)
+			if not shape.has(held):
+				var out := bare(shape, hides, part)
+				out.make_read_only()
+				shape[held] = out
+	shape.make_read_only()
+
+
+static func _bare_name(hides: Dictionary, part: String) -> String:
+	return "bare_%s_%s" % [TypedRead.arr(hides, "back").has(part), TypedRead.arr(hides, "ends").has(part)]
 
 
 static func spread(arrays: Array) -> Dictionary:
@@ -304,14 +343,14 @@ static func bare(shape: Dictionary, hides: Dictionary, part: String) -> Dictiona
 	var ends := TypedRead.arr(hides, "ends").has(part)
 	if not back and not ends:
 		return shape
-	var held := "bare_%s_%s" % [back, ends]
-	if not shape.has(held):
-		var out := shape.duplicate()
-		out["index"] = in_sight(shape, "index", back, ends)
-		out["bold"] = in_sight(shape, "bold", back, ends)
-		out["core"] = in_sight(shape, "core", back, ends)
-		shape[held] = out
-	return TypedRead.dict_of(shape[held])
+	var held := _bare_name(hides, part)
+	if shape.has(held):
+		return TypedRead.dict_of(shape[held])
+	var out := shape.duplicate()
+	out["index"] = in_sight(shape, "index", back, ends)
+	out["bold"] = in_sight(shape, "bold", back, ends)
+	out["core"] = in_sight(shape, "core", back, ends)
+	return out
 
 
 static func in_sight(shape: Dictionary, field: String, back: bool, ends: bool) -> PackedInt32Array:
@@ -330,20 +369,20 @@ static func in_sight(shape: Dictionary, field: String, back: bool, ends: bool) -
 
 
 static func facing_out(shape: Dictionary) -> PackedInt32Array:
-	if not shape.has("outward"):
-		var vertices: PackedVector3Array = shape["vertices"]
-		var normals: PackedVector3Array = shape["normals"]
-		var index: PackedInt32Array = shape["bold"]
-		var kept := PackedInt32Array()
-		for i: int in range(0, index.size(), 3):
-			var from := vertices[index[i]]
-			var way := (vertices[index[i + 1]] - from).cross(vertices[index[i + 2]] - from).normalized()
-			if way.dot(normals[index[i]]) < 0.0:
-				way = -way
-			if way.z > FLUSH:
-				kept.append_array(index.slice(i, i + 3))
-		shape["outward"] = kept
-	return shape["outward"]
+	if shape.has("outward"):
+		return shape["outward"]
+	var vertices: PackedVector3Array = shape["vertices"]
+	var normals: PackedVector3Array = shape["normals"]
+	var index: PackedInt32Array = shape["bold"]
+	var kept := PackedInt32Array()
+	for i: int in range(0, index.size(), 3):
+		var from := vertices[index[i]]
+		var way := (vertices[index[i + 1]] - from).cross(vertices[index[i + 2]] - from).normalized()
+		if way.dot(normals[index[i]]) < 0.0:
+			way = -way
+		if way.z > FLUSH:
+			kept.append_array(index.slice(i, i + 3))
+	return kept
 
 
 static func within(size: Vector3, limits: Array) -> bool:
@@ -485,11 +524,15 @@ static func _fill_file(out: Fill, at: int, row: Dictionary, stock: Stock) -> voi
 	var pose := Transform3D(turn_of(row), point(row, "origin"))
 	var surfaces := TypedRead.dict(row, "surfaces")
 	out.taken[at] = Level.BOTH
-	for shape: Dictionary in stock.part(TypedRead.text(row, "part")):
+	var part := TypedRead.text(row, "part")
+	var only := TypedRead.text(row, "only")
+	var errors := errors_for(part, only)
+	for shape: Dictionary in stock.part(part):
 		var laid := lay(shape, pose, Vector3.ONE, Vector3.ZERO, Vector3.ONE)
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
 		laid.alone = true
-		laid.only = TypedRead.text(row, "only")
+		laid.only = only
+		laid.errors = errors
 		out.keep(laid, given)
 
 
@@ -540,7 +583,7 @@ static func stand(slot: String, own: String) -> MeshInstance3D:
 	for surface: int in node.mesh.get_surface_count() if node.mesh != null else 0:
 		var given := node.mesh.surface_get_material(surface)
 		var finish := TypedRead.dict(TypedRead.dict(spec, "surfaces"), given.resource_name if given != null else "")
-		node.set_surface_override_material(surface, HouseScans.material_for(TypedRead.text(finish, "material", own)))
+		node.set_surface_override_material(surface, HouseScans.shared_for(TypedRead.text(finish, "material", own)))
 	return node
 
 

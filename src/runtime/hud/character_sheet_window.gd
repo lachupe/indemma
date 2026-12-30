@@ -23,7 +23,11 @@ const SET_REQUESTS: Dictionary = {
 	"unaffected": "info MMAB unaffected %G",
 	"reference": "info MMAB reference %B",
 }
+const DETAIL_REQUESTS: PackedStringArray = ["train status", "info MMAB unmodified %b", "info MMAB unaffected %G",
+	"info MMAB reference %B"]
 const COLUMN_LEAST: float = 240.0
+const CARD_MARGIN: float = 8.0
+const ROOMY_HEIGHT: float = 660.0
 const WEIGHT_WIDTH: float = 96.0
 const PORTRAIT_SIDE: float = 52.0
 const SET_BUTTON_W: float = 84.0
@@ -65,11 +69,64 @@ class Dot extends Control:
 			return
 		draw_circle(centre, 4.0, colour, true, -1.0, true)
 
+class AgeGauge extends HBoxContainer:
+	const BAR: Vector2 = Vector2(6, 8)
+	const SEAM: float = 2.0
+	var words := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+	var bars := Control.new()
+	var stage: int = 0
+	var share: float = 0.0
+
+	func _init() -> void:
+		name = "AgeGauge"
+		visible = false
+		add_theme_constant_override("separation", HudStyle.GAP_ROW)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		add_child(words)
+		var count: int = CharSheet.AGE_STARTS.size()
+		bars.custom_minimum_size = Vector2(count * BAR.x + (count - 1) * SEAM, BAR.y)
+		bars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bars.draw.connect(draw_bars)
+		add_child(bars)
+		HudStyle.on_theme(self, bars.queue_redraw)
+
+	func show_age(age: Dictionary, people: String) -> void:
+		visible = not age.is_empty()
+		if age.is_empty():
+			return
+		stage = int(age["stage"])
+		share = float(age["share"])
+		var ancient: bool = stage > CharSheet.AGE_STARTS.size()
+		words.text = "ancient" if ancient else "%s age" % ordinal(stage)
+		tooltip_text = ("Ancient: past %d years for %s." % [int(age["from"]), people] if ancient
+			else "%s of %d ages for %s: %d to %d years, %d%% through it." % [ordinal(stage), CharSheet.AGE_STARTS.size(),
+				people, int(age["from"]), int(age["to"]), int(share * 100.0)])
+		bars.queue_redraw()
+
+	func draw_bars() -> void:
+		var full: Color = HudStyle.ink(self, &"accent")
+		var empty: Color = HudStyle.ink(self, &"text_dim")
+		empty.a = 0.3
+		for index: int in range(CharSheet.AGE_STARTS.size()):
+			var at := Vector2(index * (BAR.x + SEAM), 0.0)
+			bars.draw_rect(Rect2(at, BAR), empty)
+			var filled: float = 1.0 if index < stage - 1 else (share if index == stage - 1 else 0.0)
+			if filled > 0.0:
+				bars.draw_rect(Rect2(at + Vector2(0.0, BAR.y * (1.0 - filled)), Vector2(BAR.x, BAR.y * filled)), full)
+
+	static func ordinal(number: int) -> String:
+		var endings: Array[String] = ["st", "nd", "rd"]
+		return "%d%s" % [number, endings[number - 1] if number <= endings.size() else "th"]
+
 var head: HBoxContainer
+var age_gauge := AgeGauge.new()
+var foot: HBoxContainer
 var close_button := Button.new()
 var window_title := HudStyle.text("Character", HudStyle.WINDOW_SIZE, &"title")
 var refresh_button := Button.new()
-var head_actions := HBoxContainer.new()
 var status := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var lead := HudStyle.text(NONE, HudStyle.WINDOW_SIZE, &"title")
 var lead_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
@@ -87,6 +144,7 @@ var progress_split := BoxContainer.new()
 var effects_card: PanelContainer
 var scroll_body: ScrollContainer
 var _compare_nodes: Array[Control] = []
+var card_grounds: Array[StyleBoxFlat] = []
 var headings: Dictionary = {}
 var dots: Dictionary = {}
 var bodies: Dictionary = {}
@@ -118,21 +176,17 @@ func _init() -> void:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(page)
-	head_actions.alignment = BoxContainer.ALIGNMENT_END
-	head_actions.add_theme_constant_override("separation", HudStyle.GAP)
-	freshness_line.name = "Freshness"
-	freshness_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	freshness_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	freshness_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	freshness_line.clip_text = true
-	freshness_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	freshness_line.mouse_filter = Control.MOUSE_FILTER_STOP
-	freshness_line.visible = false
-	head_actions.add_child(freshness_line)
 	refresh_button.name = "RefreshButton"
-	add_button(head_actions, refresh_button, "Refresh", REFRESH)
+	refresh_button.custom_minimum_size = Vector2(HudStyle.WINDOW_HIT, HudStyle.WINDOW_HIT)
+	refresh_button.tooltip_text = "Refresh character sheet"
+	refresh_button.text = "↻"
+	refresh_button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	refresh_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	HudStyle.keep_keys_away(refresh_button)
+	refresh_button.pressed.connect(func() -> void: command_requested.emit(REFRESH))
+	buttons[REFRESH] = [refresh_button]
 	close_button.name = "CloseButton"
-	head = HudStyle.window_head(window_title, func() -> void: closed.emit(), [head_actions] as Array[Control], close_button)
+	head = HudStyle.window_head(window_title, func() -> void: closed.emit(), [refresh_button] as Array[Control], close_button)
 	page.add_child(head)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -153,15 +207,36 @@ func _init() -> void:
 	var right := add_column()
 	build_combat_and_vitals(left)
 	build_right_cards(right)
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.custom_minimum_size = Vector2(COLUMN_LEAST, 0)
+
+	foot = HudStyle.window_foot([])
+	foot.custom_minimum_size.y = WindowShell.FOOT_HEIGHT
+	foot.visible = false
+	status.name = "Status"
+	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	status.clip_text = true
+	status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	status.visible = false
-	column.add_child(status)
+	freshness_line.name = "Freshness"
+	freshness_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	freshness_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	freshness_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	freshness_line.clip_text = true
+	freshness_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	freshness_line.mouse_filter = Control.MOUSE_FILTER_STOP
+	freshness_line.visible = false
+	freshness_line.visibility_changed.connect(_sync_foot_visibility)
+	var gap_idx: int = foot.get_node("Gap").get_index()
+	foot.add_child(status)
+	foot.move_child(status, gap_idx)
+	foot.add_child(freshness_line)
+	foot.move_child(freshness_line, gap_idx + 1)
+	page.add_child(foot)
 
 func build_lead() -> Control:
 	var card := PanelContainer.new()
 	card.name = "LeadCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(card)
 	var stack := VBoxContainer.new()
 	stack.name = "LeadStack"
 	stack.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -193,9 +268,14 @@ func build_lead() -> Control:
 	title_line.visible = false
 	name_line.add_child(title_line)
 	identity.add_child(name_line)
-	for line: Label in [lead_line, bio_line]:
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		identity.add_child(line)
+	var rank_line := HBoxContainer.new()
+	rank_line.name = "RankLine"
+	rank_line.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
+	rank_line.add_child(lead_line)
+	rank_line.add_child(age_gauge)
+	identity.add_child(rank_line)
+	bio_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	identity.add_child(bio_line)
 	bio_line.visible = false
 	var renown_row := HBoxContainer.new()
 	renown_row.name = "RenownFront"
@@ -292,7 +372,11 @@ func build_abilities_section(side: VBoxContainer) -> void:
 	compare_button.toggle_mode = true
 	HudStyle.icon_button(compare_button, DETAILS_ICON, "Show stat details")
 	compare_button.name = "CompareStats"
-	compare_button.pressed.connect(func() -> void: set_compare_open(compare_button.button_pressed))
+	compare_button.pressed.connect(func() -> void:
+		set_compare_open(compare_button.button_pressed)
+		if compare_button.button_pressed:
+			for command: String in DETAIL_REQUESTS:
+				command_requested.emit(command))
 	actions.add_child(compare_button)
 	strip.add_child(actions)
 	side.add_child(strip)
@@ -350,7 +434,7 @@ func build_abilities_section(side: VBoxContainer) -> void:
 func build_progress_card() -> Control:
 	var card := PanelContainer.new()
 	card.name = "ProgressCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(card)
 	progress_split.name = "ProgressSplit"
 	progress_split.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	card.add_child(progress_split)
@@ -393,7 +477,7 @@ func build_progress_card() -> Control:
 func build_identity_card() -> Control:
 	var card := PanelContainer.new()
 	card.name = "AlignmentCitizenshipCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(card)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.custom_minimum_size.x = COLUMN_LEAST
 	var side := VBoxContainer.new()
@@ -421,7 +505,7 @@ func build_identity_card() -> Control:
 func build_burden_card() -> Control:
 	var card := PanelContainer.new()
 	card.name = "BurdenCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(card)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.custom_minimum_size.x = COLUMN_LEAST
 	var side := VBoxContainer.new()
@@ -448,7 +532,7 @@ func build_burden_card() -> Control:
 func build_combat_and_vitals(side: VBoxContainer) -> void:
 	var card := PanelContainer.new()
 	card.name = "CombatVitalsCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(card)
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -537,7 +621,7 @@ func build_combat_and_vitals(side: VBoxContainer) -> void:
 func build_right_cards(side: VBoxContainer) -> void:
 	var lang_card := PanelContainer.new()
 	lang_card.name = "LanguagesCard"
-	lang_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(lang_card)
 	var lang_box := VBoxContainer.new()
 	lang_box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	lang_card.add_child(lang_box)
@@ -565,7 +649,7 @@ func build_right_cards(side: VBoxContainer) -> void:
 	var detail_card := PanelContainer.new()
 	effects_card = detail_card
 	detail_card.name = "DetailsCard"
-	detail_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	ground_card(detail_card)
 	detail_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var detail_box := VBoxContainer.new()
 	detail_box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -742,7 +826,20 @@ func side_by_side_need(box: BoxContainer) -> float:
 		need += float(box.get_theme_constant("separation")) * float(count - 1)
 	return need
 
+func ground_card(card: PanelContainer) -> void:
+	var ground: StyleBoxFlat = HudStyle.panel(&"surface_well", CARD_MARGIN, true)
+	card.add_theme_stylebox_override("panel", ground)
+	card_grounds.append(ground)
+
+func fit_cards(height: float) -> void:
+	var margin: float = CARD_MARGIN if height >= ROOMY_HEIGHT else CARD_MARGIN * 0.5
+	for ground: StyleBoxFlat in card_grounds:
+		ground.content_margin_top = margin
+		ground.content_margin_bottom = margin
+
 func fit_room(room_now: Vector2) -> void:
+	if room_now.y > 0.0:
+		fit_cards(room_now.y)
 	var pair_need: float = 2.0 * COLUMN_LEAST + 64.0
 	for box: BoxContainer in [columns, mid_columns, progress_split]:
 		pair_need = maxf(pair_need, side_by_side_need(box) + HudStyle.WINDOW_MARGIN * 2.0 + 16.0)
@@ -764,10 +861,15 @@ func button_for(command: String) -> Button:
 	var found: Array = buttons.get(command, [])
 	return found[0] if not found.is_empty() else null
 
+func _sync_foot_visibility() -> void:
+	if foot != null:
+		foot.visible = status.visible or freshness_line.visible
+
 func say(text: String, colour: Color = HudStyle.ink(null, &"text_dim")) -> void:
 	status.text = text
 	status.visible = not text.is_empty()
 	status.add_theme_color_override("font_color", colour)
+	_sync_foot_visibility()
 
 func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes: CharModes = null) -> void:
 	var said := func(key: String) -> Variant: return sheet.value(key) if sheet != null else null
@@ -807,6 +909,8 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	bio_line.text = " · ".join(bio_parts)
 	bio_line.visible = not bio_line.text.is_empty()
 	show_portrait(profile, race)
+	age_gauge.show_age(CharSheet.age_stage(about.get("age"), race, subrace),
+		race + ((" (%s)" % subrace) if not subrace.is_empty() else ""))
 
 	var pool_lines: PackedStringArray = []
 	var any_pool: bool = false
@@ -1068,6 +1172,7 @@ func say_freshness() -> void:
 	freshness_line.text = ("Out of date: %s" % ", ".join(old)) if not old.is_empty() else ""
 	freshness_line.tooltip_text = freshness_line.text
 	freshness_line.visible = not old.is_empty()
+	_sync_foot_visibility()
 
 func set_part(id: String, lines: PackedStringArray, freshness: String) -> void:
 	texts[id] = "\n".join(lines)

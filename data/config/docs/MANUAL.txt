@@ -192,7 +192,7 @@ look in backpack
 
 `#var -core NAME=VALUE` and `#var -char NAME=VALUE` also write the starting value into core.txt or the character's
 file; a plain `#var` is for this session. `$target` is the word your fight commands use: the game sets it from Tab,
-a click on a figure and `#target`. The game's read-only values are all under `$gmcp.<Package>.<field>` and
+a right click on a figure and `#target`. The game's read-only values are all under `$gmcp.<Package>.<field>` and
 `$map.*`; every other name is yours to set. `$tell` is who told you something last: `#alias te=tell $tell $0`.
 `$tellers` lists the players the client has read of this session, those you traded private tells with first and then
 the rest, each latest first (`Ellara, Kili, Aldor`). You may set either with `#var`; the next private tell you get
@@ -229,7 +229,7 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
 - Try `#bind Mouse 4=#camera pan`. Bind `orbit`, `pan` or `primary` (minimap drag) to a mouse button.
   You can bind `#camera zoom-in` and `#camera zoom-out` to keys as well as the wheel.
 - `press:KEY`, `release:KEY` and `hold:KEY` say when it runs. Without a prefix, a key runs on press, or on release
-  when a combo such as `W+E` names it.
+  when a combo such as `W+E` names it, if you pressed no other key meanwhile. Hold W and tap E to run `W+E`, once a tap.
 - `#unbind INPUT` silences the input even if it has a built-in command, in the character's file where the character
   binds it, else in core.txt. An empty binding does the same.
 
@@ -354,7 +354,7 @@ as an action is: some packages come that fast in a fight.
   another room by its id (`#quick -room ID LABEL=COMMAND`, an id as `#goto` takes it; a file always holds the id).
   `#quick -mob WORD LABEL=COMMAND` shows while a mob with that word in its name is in the room, `#quick -item WORD
   LABEL=COMMAND` while a thing with that word lies on the ground. `-pri N` works as for the others; `-char` saves for
-  this character alone. At most six quick buttons show at once, saved or not, the higher priority first.
+  this character alone. At most six quick buttons show at once, saved or not; they stand in the order of their numbers, and the priority says which stay.
 - `#unquick -room LABEL` (or `-mob WORD`, `-item WORD`) removes a saved one. Some rooms have a button as shipped
   (`config/system/places.txt`): removing one switches it off with a line that has no command, `#quick -room ID LABEL=`.
   Your own line with the same room and label wins over the shipped one. `#quick` alone lists them all.
@@ -391,7 +391,7 @@ The client has these natively, so a converted setup leaves them out:
 - Walking keys (keypad by compass, W A S D by the camera), run/sneak toggles, flee, look and score keys, F1 to kill
   the target, F5 to F8 for the current door, F11 to report a bug, the map and its automatic doors (`oe n`, `ce n` and the
   Ctrl+keypad door keys; `$map.door.*` names the doors by the Discovery setting).
-- Targeting: Tab, a click on a figure and `#target` set `$target`; the figures, group, health and mood bars, the
+- Targeting: Tab, a right click on a figure and `#target` set `$target`; the figures, group, health and mood bars, the
   prompt's numbers and the character sheet are read from MUME's own data and shown by windows.
 - The Log and the Transcript, the Log levels of the shipped messages, highlight colours of the shipped messages,
   spell and ill timers, affect icons, sounds and the shipped notices.
@@ -484,11 +484,11 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
   `#gag` `#ungag` `#level` `#unlevel` `#mark` `#unmark` `#reaction` `#unreaction` `#event` `#unevent` `#include`
   `#uninclude` `#import` `#export` `#reload` `#rules` `#help` `#if` `#else` `#in` `#at`
 - **Text:** `#print` `#notice` `#banner` `#status` `#tells` `#fight` `#gauge` `#prompt` `#send` `#edit` `#complete` `#socials`
-- **Things:** `#select` `#target` `#card` `#examine` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat` `#pk`
+- **Things:** `#select` `#target` `#card` `#examine` `#label` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat` `#pk`
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
 - **Camera:** `#view` `#turn` `#camera` `#pointer`
-- **Windows:** `#window` `#mode` `#comms` `#peek` `#menu` `#place` `#dismiss` `#leave` `#back`
-  - `#place` opens the picture and lore of the place shown in the room panel. Right-click a room or entrance to choose a place from its menu.
+- **Windows:** `#window` `#mode` `#comms` `#peek` `#roommenu` `#place` `#dismiss` `#leave` `#back`
+  - `#place` opens the picture and lore of the place shown in the room panel. Right-click a room or entrance on the minimap to choose a place from its menu.
   - `#window NAME` opens or closes a window, `#window NAME on` and `#window NAME off` do one of the two; `#window` alone
     lists every name and which are open. Tab completes the name. `#window line` and `#window grid` are not windows:
     they go to the command line and step the room grid.

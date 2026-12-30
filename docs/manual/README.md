@@ -23,6 +23,7 @@ the worktree root. Machine limits come from `tools/machine.sh --show`, never fro
 | gate my branch before handing over; know what exit 75 means | [tests-and-gates.md](tests-and-gates.md) |
 | pick the tests for a file; run a tier; gate on the test machine from the edit machine (remote gate) | [tests-and-gates.md](tests-and-gates.md) |
 | prove a change moved nothing (space dump, room fingerprint) | [tests-and-gates.md](tests-and-gates.md#the-proofs) |
+| run a coordinator or bake-maintenance session: who does what, what to decide alone, traps | [coordination.md](coordination.md) |
 | make a worktree ready; land; write the hand-over line | [landing.md](landing.md) |
 | create or rebuild a task record; roll the CHANGELOG | [landing.md](landing.md#task-records) |
 | refresh found.json; trial or real release bake; compare two bakes | [found-and-bake.md](found-and-bake.md) |

@@ -6,6 +6,8 @@ const FILE: String = "res://assets/house_parts/%s/%s.glb"
 const OWN: String = "dwarven"
 const PARTS: Array[String] = ["step", "cheek", "newel"]
 const KIT: String = "stair_kit"
+const BROKEN: String = "broken_stair"
+const LID_CLEARANCE := 1.8
 
 static func table() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.fixed(TABLE))
@@ -17,10 +19,16 @@ static func set_of(people: String) -> Dictionary:
 	return table() if people == OWN else TypedRead.dict(table(), people)
 
 static func people_of(kit: String) -> String:
-	for people: String in [OWN, "elven"]:
-		if TypedRead.arr(set_of(people), "kits").has(kit):
-			return people
-	return ""
+	if TypedRead.arr(table(), "kits").has(kit):
+		return OWN
+	var elven := set_of("elven")
+	return "elven" if TypedRead.arr(elven, "kits").has(kit) or WallKits.people(kit) == TypedRead.text(elven, "people") else ""
+
+static func kit_for(wall_kit: String, culture: String) -> String:
+	var elven := set_of("elven")
+	if culture == TypedRead.text(elven, "people") and TypedRead.arr(elven, "stone_of_theirs").has(wall_kit):
+		return TypedRead.text_of(TypedRead.arr(elven, "kits").front())
+	return wall_kit
 
 static func has_kit(kit: String) -> bool:
 	return not people_of(kit).is_empty()
@@ -38,8 +46,30 @@ static func files(kit: String) -> Array[String]:
 static func all_files() -> Array[String]:
 	var found: Array[String] = []
 	for people: String in [OWN, "elven"]:
-		found.append_array(files(TypedRead.text_of(TypedRead.arr(set_of(people), "kits").front())))
+		var kit := TypedRead.text_of(TypedRead.arr(set_of(people), "kits").front())
+		found.append_array(files(kit))
+		if not broken_file(kit).is_empty():
+			found.append(broken_file(kit))
 	return found
+
+static func broken_at(id: String, direction: String) -> bool:
+	return TypedRead.dict(TypedRead.dict(table(), "broken"), "rows").has("%s %s" % [id, direction])
+
+static func broken_kerb() -> Array:
+	return TypedRead.arr(TypedRead.dict(table(), "broken"), "kerb")
+
+static func broken_file(kit: String) -> String:
+	var people := people_of(kit)
+	var parts := TypedRead.dict(set_of(people), "parts")
+	return "" if people.is_empty() or not parts.has("broken") else FILE % [people, TypedRead.text(parts, "broken")]
+
+static func broken_part(kit: String) -> Mesh:
+	var path := broken_file(kit)
+	return null if path.is_empty() else CaveKit.loaded("%s/%s" % [kit, path.get_file().get_basename()], path)
+
+static func broken_tread(i: int, count: int, up: bool) -> bool:
+	var rule := TypedRead.dict(table(), "broken")
+	return posmod(i if up else count - 2 - i, int(TypedRead.num(rule, "every"))) == int(TypedRead.num(rule, "from"))
 
 static func parts_of(kit: String) -> Array[Mesh]:
 	var found: Array[Mesh] = []
@@ -56,8 +86,8 @@ static func stone_of(view: MapRoomView) -> Color:
 	return view.wall_rock(view.masonry if WallKits.packs().has(view.masonry) else "worked")
 
 static func material(view: MapRoomView) -> Material:
-	var step: Mesh = step_of(view.wall_kit)
-	return view.kit_material(step) if has_kit(view.wall_kit) else Palette.as_colour(step, 0, stone_of(view))
+	var step: Mesh = step_of(view.stair_kit())
+	return view.kit_material(step) if has_kit(view.stair_kit()) else Palette.as_colour(step, 0, stone_of(view))
 
 static func draws(kit: String, kind: String, material: String, finish: String, reach: float, size: Vector2, up: bool) -> bool:
 	return kind == "stairs" and material == "stone" and finish == WayShape.FINISHED and has_kit(kit) \
@@ -149,23 +179,30 @@ static func return_landing(m: RoomWaysBuilder.Mesher, size: Vector2) -> void:
 	m.shaft_quad(Vector3(west, top, far), Vector3(west, base, far), Vector3(east, base, far), Vector3(east, top, far), Vector3.FORWARD, 0.72, 1.0)
 	m.dark_quad(Vector3(east, base, near), Vector3(east, top, near), Vector3(east, top, far), Vector3(east, base, far))
 
-static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: bool = true, ledge: bool = false) -> ArrayMesh:
+static func laid(kit: String, up: bool, reach: float, size: Vector2, with_core: bool = true, ledge: bool = false, broken: bool = false) -> ArrayMesh:
 	var parts := parts_of(kit)
 	if parts.size() != PARTS.size():
 		return null
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	lay_steps(tool, parts[0], up, reach, size)
+	var fallen: Mesh = broken_part(kit) if broken else null
+	lay_steps(tool, parts[0], up, reach, size, fallen)
+	if fallen != null and up:
+		lay_loose(tool, parts[0], size)
+		lay_fallen(tool, parts[1], size)
 	if ledge:
 		lay_ledge(tool, kit, parts[1], up, reach, size)
 	elif closed_sides(size, up):
-		lay_cheeks(tool, parts[1], reach, size)
+		if fallen == null:
+			lay_cheeks(tool, parts[1], reach, size)
 		lay_piers(tool, parts[0], parts[1], reach, size)
 		lay_newels(tool, parts[2], size)
+		if fallen != null:
+			lay_faces(tool, broken_cheeks(parts[1], reach, size))
 	if up and with_core:
-		lay_faces(tool, core_faces(kit, reach, size))
+		lay_faces(tool, core_faces(kit, reach, size, fallen != null))
 	var engraved := engraved_edges(kit, size)
-	if with_core and not ledge and (engraved or has_tracery(kit, size, up)):
+	if fallen == null and with_core and not ledge and (engraved or has_tracery(kit, size, up)):
 		if not up:
 			tool.deindex()
 		if not engraved:
@@ -185,14 +222,15 @@ static func facet(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vect
 	for point: Vector3 in [a, b, c, a, c, d]:
 		tool.add_vertex(point)
 
-static func moulding(tool: SurfaceTool, path: Array[Vector3], radii: Array[float], uv: Vector2) -> void:
+static func moulding(tool: SurfaceTool, path: Array[Vector3], radii: Array[float], uv: Vector2, axis := Vector3.RIGHT, radial := false) -> void:
 	var previous: Array[Vector3] = []
 	for i: int in path.size():
 		var at := path[i]
 		var along := path[mini(i + 1, path.size() - 1)] - path[maxi(i - 1, 0)]
 		var radius := radii[i]
-		var side := Vector3.RIGHT * radius
-		var edge := Vector3.RIGHT.cross(along.normalized()) * radius
+		var normal := Vector3(at.x, 0.0, at.z).normalized() if radial else axis
+		var side := normal * radius
+		var edge := normal.cross(along.normalized()) * radius
 		var ring: Array[Vector3] = [at + side, at + edge, at - side, at - edge]
 		if i == 0:
 			facet(tool, ring[3], ring[2], ring[1], ring[0], uv)
@@ -212,32 +250,71 @@ static func leaf_post(tool: SurfaceTool, root: Vector3, crown: Vector3) -> void:
 		var out := Vector3.BACK * sign_
 		moulding(tool, [crown, crown + out * 0.108 + Vector3.UP * 0.05, tip - Vector3.UP * 0.02], [0.026, 0.021, 0.012], LIGHT_STONE)
 
-static func leaf_panel(tool: SurfaceTool, a: Vector3, b: Vector3, depth: float) -> void:
+static func leaf_panel(tool: SurfaceTool, a: Vector3, b: Vector3, depth: float, axis := Vector3.RIGHT) -> void:
 	var stem := (a + b) * 0.5
 	var down := Vector3.DOWN * depth
 	var root := stem + down
-	moulding(tool, [root, stem + down * 0.63, stem], [0.046, 0.022, 0.016], LIGHT_STONE)
+	moulding(tool, [root, stem + down * 0.63, stem], [0.046, 0.022, 0.016], LIGHT_STONE, axis)
 	for end: Vector3 in [a, b]:
 		var arm := end - stem
-		moulding(tool, [root, stem + arm * 0.13 + down * 0.70, stem + arm * 0.42 + down * 0.37, end], [0.03, 0.025, 0.023, 0.035], LIGHT_STONE)
-		moulding(tool, [stem + arm * 0.30 + down * 0.49, stem + arm * 0.29 + down * 0.28, stem], [0.021, 0.016, 0.013], LIGHT_STONE)
+		moulding(tool, [root, stem + arm * 0.13 + down * 0.70, stem + arm * 0.42 + down * 0.37, end], [0.03, 0.025, 0.023, 0.035], LIGHT_STONE, axis)
+		moulding(tool, [stem + arm * 0.30 + down * 0.49, stem + arm * 0.29 + down * 0.28, stem], [0.021, 0.016, 0.013], LIGHT_STONE, axis)
 
-static func balustrade(up: bool, reach: float, size: Vector2) -> ArrayMesh:
-	if not room_for_sides(size) or run_of(size, up) < 1.0:
+static func carved_rail(kit: String, kind: String, material: String, size: Vector2, up: bool, words: String, reach: float, door: bool) -> bool:
+	if reach <= 0.0 or not has_tracery(kit, size, up):
+		return false
+	var carved := TypedRead.arr(set_of("elven"), "carved_houses").has(kit)
+	if kind == "winding":
+		var full := WayShape.size(kind)
+		return carved and not door and material in ["stone", "wood"] and size.x >= full.x and size.y >= full.y
+	return kind == "stairs" and material == "wood" and (carved or words.contains("ornate stair")) and rail_run(size, up, reach, door) >= 1.0
+
+static func spiral_balustrade(up: bool, reach: float, scale: float = 1.0) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := WayShape.winding_steps()
+	var turn := 1.0 if up else -1.0
+	var lift := Vector3.UP * 1.02 * scale
+	var shoes: Array[Vector3] = []
+	var crowns: Array[Vector3] = []
+	var widths: Array[float] = []
+	for i: int in range(1, count - 1):
+		var angle := (i + 0.5) * TAU / count
+		var tread := Vector3(turn * sin(angle), 0.0, -cos(angle)) * 1.4 + Vector3.UP * (turn * (i + 1) * reach / count)
+		if i == 1 or i == count - 2 or (i - 1) % 3 == 0:
+			leaf_post(tool, tread - Vector3.UP * 0.02, tread + lift)
+		if i > 1:
+			var axis := Vector3.UP.cross(tread - shoes[-1]).normalized()
+			leaf_panel(tool, crowns[-1], tread + lift, lift.y, axis)
+		shoes.append(tread)
+		crowns.append(tread + lift)
+		widths.append(0.065)
+	moulding(tool, shoes, widths, LIGHT_STONE, Vector3.RIGHT, true)
+	moulding(tool, crowns, widths, LIGHT_STONE, Vector3.RIGHT, true)
+	return GpuReadback.made(tool)
+
+static func rail_run(size: Vector2, up: bool, reach: float, under_lid: bool) -> float:
+	var run := run_of(size, up)
+	if not under_lid:
+		return run
+	return run * (1.0 - LID_CLEARANCE / reach) if up and reach > LID_CLEARANCE else 0.0
+
+static func balustrade(up: bool, reach: float, size: Vector2, under_lid := false, scale: float = 1.0) -> ArrayMesh:
+	if not room_for_sides(size) or rail_run(size, up, reach, under_lid) < 1.0:
 		return null
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	lay_tracery(tool, reach, size, up, false)
+	lay_tracery(tool, reach, size, up, false, under_lid, scale)
 	return GpuReadback.made(tool)
 
-static func lay_tracery(tool: SurfaceTool, reach: float, size: Vector2, up: bool, cheeks: bool) -> void:
+static func lay_tracery(tool: SurfaceTool, reach: float, size: Vector2, up: bool, cheeks: bool, under_lid := false, scale: float = 1.0) -> void:
 	var run := run_of(size, up)
 	var foot := Vector3(0.0, 0.0 if up else -reach, -size.y * 0.5 if up else size.y * 0.5)
 	var along := Vector3(0.0, reach / run, 1.0 if up else -1.0)
-	var span := run - 0.32
+	var span := rail_run(size, up, reach, under_lid) - 0.32
 	var panels := clampi(roundi(span / 0.68), 2, 10)
 	var half := (size.x - number("cheek", "wide")) * 0.5
-	var height := 1.02
+	var height := 1.02 * scale
 	var shoe := Vector3.UP * (number("cheek", "over") if cheeks else 0.0)
 	for side: float in [-1.0, 1.0]:
 		var start := foot + Vector3.RIGHT * half * side + along * 0.16
@@ -362,7 +439,7 @@ static func clipped(shape: Array[Vector2], start: float, slope: float) -> Array[
 		area += kept[i].x * kept[(i + 1) % kept.size()].y - kept[(i + 1) % kept.size()].x * kept[i].y
 	return kept if absf(area) > 0.0002 else ([] as Array[Vector2])
 
-static func core_faces(kit: String, reach: float, size: Vector2) -> Dictionary:
+static func core_faces(kit: String, reach: float, size: Vector2, chipped: bool = false) -> Dictionary:
 	var patch := core_patch(kit)
 	var cell: Vector2 = patch["size"]
 	var held := {"points": PackedVector3Array(), "normals": PackedVector3Array(), "uvs": PackedVector2Array(), "order": PackedInt32Array(), "joints_from": 0}
@@ -379,7 +456,10 @@ static func core_faces(kit: String, reach: float, size: Vector2) -> Dictionary:
 			for at: Vector2 in shape:
 				corners.append(Vector3(side * half, at.y, at.x))
 				coords.append(Vector2((at.x - float(one["z"])) / cell.x, (at.y - float(one["y"])) / cell.y))
-			put_face(held, patch, corners, coords, Vector3(side, 0.0, 0.0), int(one["index"]))
+			if chipped and chips(int(one["index"]), side):
+				lay_chip(held, patch, corners, coords, side, int(one["index"]))
+			else:
+				put_face(held, patch, corners, coords, Vector3(side, 0.0, 0.0), int(one["index"]))
 	var length := Vector2(deep, top).length()
 	var lean := Vector3(0.0, top, deep) / length
 	var lift := Vector3(0.0, deep, -top) / length
@@ -401,6 +481,28 @@ static func core_faces(kit: String, reach: float, size: Vector2) -> Dictionary:
 	if not joint.is_empty():
 		lay_joints(held, joint, cell, half, start, deep, slope)
 	return held
+
+static func chips(index: int, side: float) -> bool:
+	var rule := TypedRead.dict(TypedRead.dict(table(), "broken"), "chip")
+	return posmod(index + (0 if side < 0.0 else 2), int(TypedRead.num(rule, "every"))) == int(TypedRead.num(rule, "from"))
+
+static func lay_chip(held: Dictionary, patch: Dictionary, corners: Array[Vector3], coords: Array[Vector2], side: float, index: int) -> void:
+	var deep := Vector3(side * TypedRead.num(TypedRead.dict(TypedRead.dict(table(), "broken"), "chip"), "deep"), 0.0, 0.0)
+	var sunk: Array[Vector3] = []
+	var middle := Vector3.ZERO
+	for corner: Vector3 in corners:
+		sunk.append(corner - deep)
+		middle += corner / corners.size()
+	put_face(held, patch, sunk, coords, Vector3(side, 0.0, 0.0), index)
+	for i: int in corners.size():
+		var a := corners[i]
+		var b := corners[(i + 1) % corners.size()]
+		var across := Vector3.RIGHT.cross(b - a).normalized()
+		if across.dot(middle - a) < 0.0:
+			across = -across
+		var rim: Array[Vector3] = [a, b, b - deep, a - deep]
+		var lip: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 0.25), Vector2(0.0, 0.25)]
+		put_face(held, patch, rim, lip, across, index + 1)
 
 static func wall_face(held: Dictionary, patch: Dictionary, origin: Vector3, across: Vector3, length: float, top: float, normal: Vector3) -> void:
 	var cell: Vector2 = patch["size"]
@@ -498,7 +600,7 @@ static func lay_faces(tool: SurfaceTool, held: Dictionary) -> void:
 		tool.set_uv(uvs[at])
 		tool.add_vertex(points[at])
 
-static func lay_steps(tool: SurfaceTool, part: Mesh, up: bool, reach: float, size: Vector2) -> void:
+static func lay_steps(tool: SurfaceTool, part: Mesh, up: bool, reach: float, size: Vector2, fallen: Mesh = null) -> void:
 	var run := run_of(size, up)
 	var count := steps(reach, run)
 	var tread := run / count
@@ -512,25 +614,165 @@ static func lay_steps(tool: SurfaceTool, part: Mesh, up: bool, reach: float, siz
 	for i: int in count if up else count - 1:
 		var edge := start_of(size, up) + (i if up else i + 1) * tread
 		var at := Vector3(0.0, (i + 1) * rise if up else -(i + 1) * rise, edge + (front if up else -front))
-		GpuReadback.append(tool, part, 0, Transform3D(facing * stretch, at))
+		GpuReadback.append(tool, fallen if fallen != null and broken_tread(i, count, up) else part, 0, Transform3D(facing * stretch, at))
 
-static func lay_cheeks(tool: SurfaceTool, part: Mesh, reach: float, size: Vector2) -> void:
+static func lay_loose(tool: SurfaceTool, part: Mesh, size: Vector2) -> void:
+	var box := part.get_aabb()
+	for stone: Array in TypedRead.arr(TypedRead.dict(table(), "broken"), "stones"):
+		var held := Vector3(TypedRead.num_of(stone[2]), TypedRead.num_of(stone[3]), TypedRead.num_of(stone[4]))
+		var basis := Basis(Vector3.UP, deg_to_rad(TypedRead.num_of(stone[5]))) * Basis.from_scale(held / box.size)
+		var at := Vector3(TypedRead.num_of(stone[0]), held.y / 2.0, start_of(size, true) + TypedRead.num_of(stone[1]))
+		GpuReadback.append(tool, part, 0, Transform3D(basis, at - basis * box.get_center()))
+
+static func cheek_span(part: Mesh, reach: float, size: Vector2) -> Vector2:
 	var run := run_of(size, true)
 	var slope := Vector2(run, reach).normalized()
-	var over := number("cheek", "over")
-	var first := number("newel", "scale") * 0.2
 	var box := part.get_aabb()
-	var last := minf(run * (1.0 - (over + box.end.y / slope.x) / reach), run + box.position.y * slope.y)
-	if last <= first:
-		return
-	var length := (last - first) / slope.x
+	var first := number("newel", "scale") * 0.2
+	return Vector2(first, minf(run * (1.0 - (number("cheek", "over") + box.end.y / slope.x) / reach), run + box.position.y * slope.y))
+
+static func cheek_places(part: Mesh, reach: float, size: Vector2, side: float) -> Array[Transform3D]:
+	var run := run_of(size, true)
+	var slope := Vector2(run, reach).normalized()
+	var span := cheek_span(part, reach, size)
+	var found: Array[Transform3D] = []
+	if span.y <= span.x:
+		return found
+	var length := (span.y - span.x) / slope.x
 	var count := maxi(1, ceili(length / (number("cheek", "unit") * 1.1) - 0.001))
 	var along := Vector3(0.0, slope.y, slope.x)
 	var turned := Basis(along * (length / count), Vector3(0.0, slope.x, -slope.y), Vector3.LEFT)
+	for i: int in count:
+		var z := span.x + (span.y - span.x) * (i + 0.5) / count
+		found.append(Transform3D(turned, Vector3(side * (size.x - number("cheek", "wide")) / 2.0, z * reach / run + number("cheek", "over"), start_of(size, true) + z)))
+	return found
+
+static func lay_cheeks(tool: SurfaceTool, part: Mesh, reach: float, size: Vector2) -> void:
 	for side: float in [-1.0, 1.0]:
-		for i: int in count:
-			var z := first + (last - first) * (i + 0.5) / count
-			GpuReadback.append(tool, part, 0, Transform3D(turned, Vector3(side * (size.x - number("cheek", "wide")) / 2.0, z * reach / run + over, start_of(size, true) + z)))
+		for place: Transform3D in cheek_places(part, reach, size, side):
+			GpuReadback.append(tool, part, 0, place)
+
+static func parapet_gaps(part: Mesh, reach: float, size: Vector2, side: float) -> Array[Vector2]:
+	var run := run_of(size, true)
+	var count := steps(reach, run)
+	var widths := TypedRead.arr(TypedRead.dict(table(), "broken"), "gaps")
+	var span := cheek_span(part, reach, size)
+	var found: Array[Vector2] = []
+	var ordinal := 0 if side < 0.0 else 1
+	for i: int in count:
+		if not broken_tread(i, count, true):
+			continue
+		var half := TypedRead.num_of(widths[ordinal % widths.size()]) * run / count / 2.0
+		ordinal += 1
+		var at := (i + 0.5) * run / count
+		var gap := Vector2(maxf(at - half, span.x + 0.25), minf(at + half, span.y - 0.2))
+		if half > 0.0 and gap.y - gap.x > 0.15:
+			found.append(gap)
+	return found
+
+static func broken_cheeks(part: Mesh, reach: float, size: Vector2) -> Dictionary:
+	var held := {"points": PackedVector3Array(), "normals": PackedVector3Array(), "uvs": PackedVector2Array(), "order": PackedInt32Array()}
+	var arrays := GpuReadback.arrays(part, 0)
+	var grade := reach / run_of(size, true)
+	var base := Vector2(start_of(size, true), number("cheek", "over"))
+	var lean := TypedRead.num(TypedRead.dict(table(), "broken"), "lean")
+	for side: float in [-1.0, 1.0]:
+		var places := cheek_places(part, reach, size, side)
+		if places.is_empty():
+			continue
+		var cuts: Array[Vector2] = []
+		for gap: Vector2 in parapet_gaps(part, reach, size, side):
+			for edge: float in [gap.x, gap.y]:
+				cuts.append(Vector2(edge, lean if posmod(cuts.size() + int(side > 0.0), 3) == 0 else -lean))
+		for i: int in range(0, cuts.size() + 1, 2):
+			var low := cuts[i - 1] if i > 0 else Vector2(-100.0, 0.0)
+			var high := cuts[i] if i < cuts.size() else Vector2(100.0, 0.0)
+			for place: Transform3D in places:
+				lay_cut(held, arrays, place, low, high, base, grade)
+			if i > 0:
+				lay_break(held, arrays, places[0], low, -1.0, base, grade)
+			if i < cuts.size():
+				lay_break(held, arrays, places[0], high, 1.0, base, grade)
+	return held
+
+static func past_cut(point: Vector3, cut: Vector2, base: Vector2, grade: float) -> float:
+	var along := point.z - base.x
+	return along - cut.y * (point.y - along * grade - base.y) - cut.x
+
+static func lay_cut(held: Dictionary, arrays: Array, place: Transform3D, low: Vector2, high: Vector2, base: Vector2, grade: float) -> void:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var turn := place.basis.inverse().transposed()
+	for t: int in range(0, order.size(), 3):
+		var shape: Array[Vector3] = []
+		var coords: Array[Vector2] = []
+		for k: int in 3:
+			shape.append(place * points[order[t + k]])
+			coords.append(uvs[order[t + k]])
+		for end: Array in [[low, 1.0], [high, -1.0]]:
+			var cut: Vector2 = end[0]
+			var kept: Array[Vector3] = []
+			var kept_coords: Array[Vector2] = []
+			for k: int in shape.size():
+				var next := (k + 1) % shape.size()
+				var a := past_cut(shape[k], cut, base, grade) * float(end[1])
+				var b := past_cut(shape[next], cut, base, grade) * float(end[1])
+				if a >= 0.0:
+					kept.append(shape[k])
+					kept_coords.append(coords[k])
+				if (a >= 0.0) != (b >= 0.0):
+					kept.append(shape[k].lerp(shape[next], a / (a - b)))
+					kept_coords.append(coords[k].lerp(coords[next], a / (a - b)))
+			shape = kept
+			coords = kept_coords
+		add_polygon(held, shape, coords, (turn * normals[order[t]]).normalized())
+
+static func lay_break(held: Dictionary, arrays: Array, place: Transform3D, cut: Vector2, outward: float, base: Vector2, grade: float) -> void:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var normal := Vector3(0.0, -cut.y, 1.0 + cut.y * grade).normalized() * outward
+	for t: int in range(0, order.size(), 3):
+		var shape: Array[Vector3] = []
+		var coords: Array[Vector2] = []
+		for k: int in 3:
+			var at := points[order[t + k]]
+			if not is_equal_approx(at.x * outward, 0.5):
+				break
+			var from := place * Vector3(0.0, at.y, at.z)
+			var to := place * Vector3(1.0, at.y, at.z)
+			var a := past_cut(from, cut, base, grade)
+			shape.append(from.lerp(to, a / (a - past_cut(to, cut, base, grade))))
+			coords.append(uvs[order[t + k]])
+		if shape.size() == 3:
+			add_polygon(held, shape, coords, normal)
+
+static func add_polygon(held: Dictionary, shape: Array[Vector3], coords: Array[Vector2], normal: Vector3) -> void:
+	var points: PackedVector3Array = held["points"]
+	var normals: PackedVector3Array = held["normals"]
+	var uvs: PackedVector2Array = held["uvs"]
+	var order: PackedInt32Array = held["order"]
+	var base := points.size()
+	for k: int in shape.size():
+		points.append(shape[k])
+		normals.append(normal)
+		uvs.append(coords[k])
+	for k: int in range(1, shape.size() - 1):
+		order.append_array(PackedInt32Array([base, base + k, base + k + 1]))
+	held["points"] = points
+	held["normals"] = normals
+	held["uvs"] = uvs
+	held["order"] = order
+
+static func lay_fallen(tool: SurfaceTool, part: Mesh, size: Vector2) -> void:
+	var box := part.get_aabb()
+	for piece: Array in TypedRead.arr(TypedRead.dict(table(), "broken"), "fallen"):
+		var flat := Basis.from_scale(Vector3(TypedRead.num_of(piece[2]) / box.size.x, 0.7, 1.0))
+		var basis := Basis(Vector3.UP, deg_to_rad(TypedRead.num_of(piece[3]))) * Basis(Vector3.RIGHT, PI / 2.0) * flat
+		var at := Vector3(TypedRead.num_of(piece[0]), box.size.z / 2.0, start_of(size, true) + TypedRead.num_of(piece[1]))
+		GpuReadback.append(tool, part, 0, Transform3D(basis, at - basis * box.get_center()))
 
 static func lay_piers(tool: SurfaceTool, part: Mesh, cheek: Mesh, reach: float, size: Vector2) -> void:
 	var run := run_of(size, true)

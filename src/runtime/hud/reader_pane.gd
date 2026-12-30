@@ -18,8 +18,6 @@ var mono_button := Button.new()
 var text_size_button := Button.new()
 var find_button := Button.new()
 var copy_button := Button.new()
-var up_button := Button.new()
-var down_button := Button.new()
 var find_bar := PanelContainer.new()
 var find_input := LineEdit.new()
 var find_status := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
@@ -98,7 +96,7 @@ func _init() -> void:
 
 	HudStyle.window_button(mono_button, "Mono")
 	mono_button.toggle_mode = true
-	mono_button.tooltip_text = "Toggle fixed-width font for ASCII art and tables"
+	mono_button.tooltip_text = "Letters of one width, for maps and tables"
 	mono_button.toggled.connect(set_mono)
 	tools_row.add_child(mono_button)
 
@@ -117,18 +115,6 @@ func _init() -> void:
 	copy_button.tooltip_text = "Copy article text to clipboard"
 	copy_button.pressed.connect(copy_current)
 	tools_row.add_child(copy_button)
-
-	HudStyle.window_button(up_button, "▲")
-	up_button.tooltip_text = "Scroll article up"
-	up_button.custom_minimum_size.x = HudStyle.HIT
-	up_button.pressed.connect(func() -> void: scroll_page(-1))
-	tools_row.add_child(up_button)
-
-	HudStyle.window_button(down_button, "▼")
-	down_button.tooltip_text = "Scroll article down"
-	down_button.custom_minimum_size.x = HudStyle.HIT
-	down_button.pressed.connect(func() -> void: scroll_page(1))
-	tools_row.add_child(down_button)
 
 	extra_tools.name = "ExtraTools"
 	extra_tools.visible = false
@@ -255,13 +241,20 @@ func _init() -> void:
 
 	repaint()
 
+static func has_box_drawing(text: String) -> bool:
+	for index: int in text.length():
+		var code: int = text.unicode_at(index)
+		if code >= 0x2500 and code <= 0x257F:
+			return true
+	return false
+
 func show_document(doc: Dictionary) -> void:
 	var doc_id: String = str(doc.get("id", ""))
 	var is_new_doc: bool = doc_id != str(current_doc.get("id", ""))
 	current_doc = doc.duplicate(true)
 	doc_title.text = str(doc.get("title", "Document"))
 	_sync_doc_meta()
-	set_mono(bool(doc.get("mono", false)))
+	set_mono(bool(doc.get("mono", false)) or has_box_drawing(str(doc.get("body", ""))))
 	_render_body()
 	_rebuild_see_also(doc.get("see_also", PackedStringArray()))
 	copy_button.disabled = str(doc.get("body", "")).is_empty()
@@ -282,6 +275,8 @@ func show_empty(message: String) -> void:
 	_nav_position_hint = ""
 	doc_meta.visible = false
 	doc_meta.text = ""
+	set_mono(false)
+	_render_body()
 	body_label.custom_minimum_size.x = 0.0
 	see_also_box.visible = false
 	copy_button.disabled = true
@@ -358,7 +353,9 @@ func _sync_body_width() -> void:
 	var sz: int = TEXT_SIZES[_text_size_idx]
 	var max_w: float = 0.0
 	for raw_line: String in plain_body.split("\n", false):
-		var line_w: float = ShippedFonts.BOOK.get_string_size(raw_line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, sz).x
+		var expanded: String = raw_line.replace("\t", "        ")
+		var line_w: float = maxf(ShippedFonts.BOOK.get_string_size(expanded, HORIZONTAL_ALIGNMENT_LEFT, -1.0, sz).x,
+			ShippedFonts.BOLD.get_string_size(expanded, HORIZONTAL_ALIGNMENT_LEFT, -1.0, sz).x)
 		if line_w > max_w:
 			max_w = line_w
 	body_label.custom_minimum_size.x = max_w + 24.0 if max_w > 0.0 else 0.0
@@ -473,22 +470,12 @@ func _sync_doc_meta() -> void:
 	var section: String = str(current_doc.get("section", ""))
 	if not section.is_empty():
 		meta_parts.append(section.capitalize())
-	var src: String = str(current_doc.get("source", ""))
-	if not src.is_empty():
-		meta_parts.append(src)
 	if bool(current_doc.get("paged", false)):
 		meta_parts.append("more pages waiting")
 	if not _nav_position_hint.is_empty():
 		meta_parts.append(_nav_position_hint)
 	doc_meta.text = " · ".join(meta_parts)
 	doc_meta.visible = not doc_meta.text.is_empty()
-
-func scroll_page(direction: int) -> void:
-	var bar: VScrollBar = body_scroll.get_v_scroll_bar()
-	if bar == null:
-		return
-	var step: float = maxf(bar.page * 0.75, 48.0) * float(direction)
-	bar.value = clampf(bar.value + step, bar.min_value, maxf(bar.min_value, bar.max_value - bar.page))
 
 func copy_current() -> void:
 	var raw: String = str(current_doc.get("body", ""))
@@ -580,7 +567,7 @@ static func build_post_button(row: Dictionary, selected_post: int) -> Button:
 	var is_sel: bool = num == selected_post
 	var btn := Button.new()
 	HudStyle.window_button(btn, "%s%s#%d %s" % [indent_prefix, marker, num, str(row.get("title", ""))], &"primary" if is_sel else &"")
-	if archived and not is_sel:
+	if (archived or (seen and not unread)) and not is_sel:
 		HudStyle.tint(btn, &"text_dim")
 	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	btn.clip_text = true

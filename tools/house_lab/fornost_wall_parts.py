@@ -7,10 +7,12 @@ from itertools import pairwise
 import numpy as np
 
 from tools.house_lab import old_stone_parts as O
+from tools.house_lab import pillar_parts as P
 from tools.house_lab import ring_parts as R
 
 FINISH = "fornost_ashlar"
 LONG, HIGH, DEEP = O.LONG, O.HIGH, O.DEEP
+CORNER_HALF = 0.55
 HALF = LONG / 2
 CORE = DEEP - 0.09
 PLINTH, STRING_LOW, STRING_HIGH = 0.52, 3.3, 3.48
@@ -171,7 +173,7 @@ def broken(name):
 
 
 def corner(name):
-    made, half = part(name), DEEP + 0.03
+    made, half = part(name), CORNER_HALF
     for i, (low, high) in enumerate(((0.0, PLINTH), *ROWS[:6], (STRING_LOW, STRING_HIGH), *ROWS[6:])):
         out = half if i == 0 or low == STRING_LOW else half - (0.035 if i % 2 else 0.05)
         made.box((-out, low + 0.003, -out), (out, high + (0.01 if high == HIGH else -0.003), out), old(made.rng), R.BASE, seed_of(made), 0.022, skip=("under",) if i == 0 else ())
@@ -199,7 +201,7 @@ def gate(name):
     return made
 
 
-PARTS = {"wall": wall, "wall-half": half_wall, "wall-patched": patched, "wall-window": window, "wall-worn": worn, "wall-broken": broken, "corner": corner, "gate": gate}
+PARTS = {"wall": wall, "wall-half": half_wall, "wall-patched": patched, "wall-window": window, "wall-worn": worn, "wall-broken": broken, "corner": corner, "gate": gate, **P.PARTS}
 
 
 def main():

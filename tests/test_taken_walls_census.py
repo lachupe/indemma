@@ -79,6 +79,14 @@ class TakenWalls(unittest.TestCase):
         self.assertEqual(census.unanswered(table(0.0), *laid(["kit_wall"], {})), ["10:south|"])
         self.assertEqual(census.unanswered(table(0.0), *laid(["kit_wall"], {"10:south|": "stretch"})), [])
 
+    def test_a_side_between_two_storeys_needs_the_wall_of_each_of_its_faces(self):
+        both = table(0.0)
+        both["edges"][0].update(key="10:south|11:north", b="11", dir_b="north", kit_b=ROOM)
+        head, rec = laid(["kit_wall"], {})
+        rec["edge"][-2:] = 1, 2
+        for keys, silent in ((["10:south|", "11:north|"], []), (["10:south|", "12:north|"], ["10:south|11:north"]), (["12:south|", "11:north|"], ["10:south|11:north"])):
+            self.assertEqual(census.unanswered(both, dict(head, edges=["20:north|", *keys]), rec), silent)
+
 
 if __name__ == "__main__":
     unittest.main()

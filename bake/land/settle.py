@@ -333,6 +333,15 @@ def settle_bridges(st, surface):
     return shifts
 
 
+def stand_stated_decks(st, surface, stated):
+    stood = {}
+    for room, height in stated.items():
+        if room in surface and (room in st.bridge_set or room in st.decks):
+            stood[room] = (surface[room], float(np.float16(height)))
+            surface[room] = stood[room][1]
+    return stood
+
+
 def deck_banks(st, surface):
     """The (deck, bank) pairs bank_steps() holds, in its order: each end of a deck (a room of `st.bridges` or `st.decks` on `surface`, not
     a vessel afloat) and the room it leads to on `surface` that is no water, no bridge and no deck. Recorded as heights.json `deck_ends`
@@ -402,10 +411,7 @@ def moved_bank_sides(st, surface, moved):
     return sorted(sides)
 
 
-def settle_surface(st, start=None):
-    """settle_surface(): {"surface": {room: height}, "dips", "banks", "deck_water", "shifts",
-    "sea_floors", "touched": the rooms a rule changed, "deck_ends", "deck_ends_unmet": bank_steps()'s, "deck_end_pairs": deck_banks()'s, "deck_end_sides": moved_bank_sides()'s}. `start` gives some rooms another land than the cell's (the
-    bake's own floors); every other room stands on the land of its cell."""
+def settle_surface(st, start=None, stated=None):
     start = start or {}
     surface = {}
     for room in st.ids:
@@ -523,12 +529,13 @@ def settle_surface(st, start=None):
         st.decks[deck].remove(best)
         st.decks[deck].insert(0, best)
     shifts = settle_bridges(st, surface)
+    stood = stand_stated_decks(st, surface, stated or {})
     ends, ends_unmet = bank_steps(st, surface)
     end_pairs = sorted(set(deck_banks(st, surface)))
     touched = {room for room in surface if abs(surface[room] - base[room]) > 1e-9}
     return {"surface": surface, "dips": dips, "banks": banks, "deck_water": dict(st.deck_water),
             "shifts": shifts, "sea_floors": sea_floors, "touched": touched,
-            "deck_ends": ends, "deck_ends_unmet": ends_unmet, "deck_end_pairs": end_pairs, "deck_end_sides": moved_bank_sides(st, surface, ends)}
+            "deck_ends": ends, "deck_ends_unmet": ends_unmet, "deck_end_pairs": end_pairs, "deck_end_sides": moved_bank_sides(st, surface, ends), "stated": stood}
 
 
 def land_means(coarse, box, texels, width):

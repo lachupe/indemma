@@ -37,68 +37,15 @@ const STAND_INS: Dictionary = {
 static func warm_drawn() -> Array[Dictionary]:
 	var kinds: Dictionary[String, bool] = {}
 	RoomObjectView.named_in(STAND_INS, kinds)
-	var drawn: Array[Dictionary] = RoomObjectView.built(kinds)
-	drawn.append({"piece": ring_piece(1.0, RING_STRENGTH)})
-	return drawn
-
-static func ring_material() -> StandardMaterial3D:
-	var held: StandardMaterial3D = MaterialLibrary.held(RING_KEY) as StandardMaterial3D
-	if held != null:
-		return held
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.albedo_color = RING_COLOUR
-	MaterialLibrary.hold(RING_KEY, material)
-	return material
-
-static func ring_mesh(radius: float, width: float, segments: int) -> ArrayMesh:
-	var vertices := PackedVector3Array()
-	var inner: float = maxf(radius - width / 2, 0.0)
-	var outer: float = radius + width / 2
-	for i: int in range(segments):
-		var a: float = TAU * i / segments
-		var b: float = TAU * (i + 1) / segments
-		var da := Vector3(cos(a), 0.0, sin(a))
-		var db := Vector3(cos(b), 0.0, sin(b))
-		vertices.append_array([da * inner, da * outer, db * outer, da * inner, db * outer, db * inner])
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	var mesh := ArrayMesh.new()
-	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
-
-static func ring_piece(radius: float, strength: float) -> MeshInstance3D:
-	var ring := MeshInstance3D.new()
-	ring.name = "Ring"
-	ring.mesh = ring_mesh(radius, RING_WIDTH, 40)
-	ring.material_override = ring_material()
-	ring.set_meta("strength", strength)
-	shine(ring, 1.0)
-	return ring
-
-static func shine(ring: MeshInstance3D, alpha: float) -> void:
-	ring.transparency = 1.0 - float(ring.get_meta("strength", RING_STRENGTH)) * alpha
+	return RoomObjectView.built(kinds)
 
 const CHEST_HEIGHT: float = 0.75
 const PADLOCK_HEIGHT: float = 0.2
 const PADLOCK_AT: float = 0.5
 const LOCK_COLOUR := Color(0.74, 0.6, 0.34)
 const DARK_IRON := Color(0.15, 0.14, 0.16)
-const RING_COLOUR := Color(0.95, 0.5, 0.2)
-const RING_KEY: String = "container_view.ring"
-const RING_STRENGTH: float = 0.75
-const EMPTY_STRENGTH: float = 0.28
-const RING_WIDTH: float = 0.06
-const RING_MARGIN: float = 0.3
 const LABEL_HEIGHT: float = 0.85
 const LABEL_OVER: float = 0.35
-const RING_LIFT: float = 0.05
-const FADE_NEAR: float = Nameplate.FADE_NEAR
-const FADE_FAR: float = Nameplate.FADE_FAR
 const WALL_INSET: float = 1.1
 const WALL_OFFSETS: Array[float] = [0.0, -3.6, 3.6, -5.6, 5.6]
 const STAND_RADIUS: float = 0.55
@@ -109,6 +56,8 @@ const BEHIND_DEGREES: float = 100.0
 const AT_FEET: float = 1.0
 const LOOT_SPACING: float = 1.2
 const NORMALS: Array[Vector3] = [Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, 0, 1)]
+
+signal shown_changed
 
 var ctx: Contexts = null
 var contents: Node = null
@@ -165,6 +114,7 @@ func _lay_on_ground(_server_id: int, _objects: Array) -> void:
 
 func forget() -> void:
 	clear_shown()
+	shown_changed.emit()
 	shown_room = ""
 	_menu_index = -1
 	if ctx != null and ctx.session.occupants != null:
@@ -192,7 +142,7 @@ func process_frame_work(_delta: float) -> void:
 		refresh()
 		return
 	settle_heights()
-	fade()
+	hold_sizes()
 
 func _still_standing() -> bool:
 	if shown_room.is_empty():
@@ -225,6 +175,10 @@ func _belongs_to(room: String) -> bool:
 	return contents.is_for_room(server)
 
 func refresh() -> void:
+	_lay_things()
+	shown_changed.emit()
+
+func _lay_things() -> void:
 	clear_shown()
 	_dirty = false
 	shown_room = ctx.body.room()
@@ -307,7 +261,7 @@ func refresh() -> void:
 		show_state(record, view)
 	spawned = stand_campfires(view, props, taken, spawned)
 	settle_heights()
-	fade()
+	hold_sizes()
 	corpses.laid()
 
 static func is_corpse(object: Dictionary) -> bool:
@@ -389,7 +343,6 @@ func stand_on_floor(record: Dictionary) -> void:
 		Vector2(foot.x, foot.z), -Placement.bottom_of(node, extent))
 	where.box = extent
 	Placement.place(node, where, Placement.Footing.STAND)
-	place_ring(record, height)
 
 func listed_corpse(object: String) -> Vector3:
 	var wanted: String = object.to_lower()
@@ -418,14 +371,11 @@ func refit(corpse: RoomCorpses.Corpse) -> void:
 	for record: Dictionary in shown:
 		if record.get("corpse") == corpse and record["node"] == corpse.view:
 			fit_figure(record)
-			lay_ring(record, contents.state_of(int(record["index"])).get("empty") == true)
 			stand_on_floor(record)
 
 func clear_shown() -> void:
 	for record: Dictionary in shown:
 		var node: Variant = record.get("node")
-		if is_instance_valid(record.get("ring")):
-			(record["ring"] as Node).free()
 		if not is_instance_valid(node):
 			continue
 		if bool(record["matched"]):
@@ -600,29 +550,6 @@ func show_state(record: Dictionary, view: Node3D) -> void:
 			record["padlock"] = padlock
 			if bool(record["matched"]):
 				(record["added"] as Array).append(padlock)
-	lay_ring(record, state.get("empty") == true)
-	if not record.has("floor_spot"):
-		place_ring(record, node.global_position.y)
-
-func lay_ring(record: Dictionary, empty: bool) -> void:
-	var node: Node3D = record["node"]
-	if is_instance_valid(record.get("ring")):
-		(record["ring"] as Node).free()
-	var extent: AABB = record["footing_extent"] if record.has("corpse") \
-		else node.get_meta("extent", AABB(Vector3(-0.4, 0.0, -0.4), Vector3(0.8, 0.8, 0.8)))
-	var reach: float = maxf(extent.size.x, extent.size.z) * 0.5 * maxf(node.scale.x, 0.01)
-	var strength: float = EMPTY_STRENGTH if empty else RING_STRENGTH
-	var ring: MeshInstance3D = ring_piece(reach + RING_MARGIN, strength)
-	DrawReach.none(ring)
-	_holder.add_child(ring)
-	record["ring"] = ring
-
-func place_ring(record: Dictionary, height: float) -> void:
-	var node: Node3D = record["node"]
-	var ring: MeshInstance3D = record["ring"]
-	var extent: AABB = node.get_meta("extent", AABB())
-	var centre: Vector3 = node.to_global(extent.get_center())
-	ring.global_position = Vector3(centre.x, height + RING_LIFT, centre.z)
 
 func _is_chest(record: Dictionary) -> bool:
 	if str(record["keyword"]) in CHEST_WORDS:
@@ -650,7 +577,7 @@ func padlock_for(node: Node3D, pickproof: bool) -> MeshInstance3D:
 	padlock.set_meta("pickproof", pickproof)
 	return padlock
 
-func fade() -> void:
+func hold_sizes() -> void:
 	if shown.is_empty():
 		return
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
@@ -664,18 +591,6 @@ func fade() -> void:
 		ReadableSize.hold_stand_in(camera, record)
 		if record.has("floor_spot") and not is_equal_approx(node.scale.x, scale_x):
 			stand_on_floor(record)
-		var ring: MeshInstance3D = record.get("ring") as MeshInstance3D
-		if not is_instance_valid(ring):
-			continue
-		var alpha: float = ring_alpha(camera, ring.global_position)
-		shine(ring, alpha)
-		ring.visible = alpha > 0.02
-
-static func ring_alpha(camera: Camera3D, at: Vector3) -> float:
-	var reach: float = camera.global_position.distance_to(at)
-	if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
-		reach = camera.size
-	return 1.0 - clampf((reach - FADE_NEAR) / maxf(FADE_FAR - FADE_NEAR, 0.001), 0.0, 1.0)
 
 func pick(point: Vector2) -> Dictionary:
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
@@ -715,6 +630,55 @@ func index_at(point: Vector2) -> int:
 		return -1
 	var record: Dictionary = pick(point)
 	return int(record["index"]) if not record.is_empty() else -1
+
+func fallen_at(point: Vector2) -> Dictionary:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return {}
+	for one: Dictionary in fallen():
+		var figure: EntityView = one["node"]
+		var box: AABB = RoomCorpses.box_of(one["corpse"] as RoomCorpses.Corpse)
+		var held: float = figure.sizing.held
+		var drawn: Rect2 = PropTooltip.screen_rect(camera, figure.global_transform, AABB(box.position * held, box.size * held))
+		if drawn.has_area() and drawn.grow(PropTooltip.SLACK).has_point(point):
+			return one
+	return {}
+
+## The corpses lying here that the room does not list yet, newest first.
+func fallen() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if ctx == null or ctx.session.occupants == null:
+		return out
+	var occupants: RoomOccupants = ctx.session.occupants
+	var newer: int = 0
+	for at: int in range(occupants.corpses.here.size() - 1, -1, -1):
+		var corpse: RoomCorpses.Corpse = occupants.corpses.here[at]
+		if corpse.listed:
+			continue
+		newer += 1
+		var figure: EntityView = corpse.body()
+		if figure == null or figure == occupants.player or not figure.is_visible_in_tree() or occupants.id_of(figure) >= 0:
+			continue
+		out.append({"node": figure, "label": figure.plate, "corpse": corpse,
+			"word": "corpse" if newer == 1 else "%d.corpse" % newer, "title": "corpse of %s" % corpse.title})
+	return out
+
+## Every thing drawn here that a click acts on: what index_at() and fallen_at() pick from.
+func drawn_things() -> Array[Dictionary]:
+	var out: Array[Dictionary] = fallen()
+	if ctx == null or shown_room != ctx.body.room() or not belongs():
+		return out
+	for record: Dictionary in shown:
+		var node: Variant = record.get("node")
+		if is_instance_valid(node) and (node as Node3D).is_visible_in_tree():
+			out.append(record)
+	return out
+
+func drawn_thing(index: int) -> Dictionary:
+	for record: Dictionary in shown:
+		if int(record.get("index", -1)) == index:
+			return record
+	return {}
 
 func node_of(index: int) -> Node3D:
 	for record: Dictionary in shown:

@@ -164,6 +164,11 @@ Each preset selects Medium for visible characters with a Medium copy and switche
 uncompressed override. Choose a different character tier after choosing the preset for a custom setup.
 A smaller source stays at its own size. The profile preview still requests the best installed character tier.
 
+Plant level sheets (`*_levels_color.png`) are cut out at half alpha, and their smaller mip levels average small leaves
+below that cut. While reading such a sheet the stream rewrites the alpha of every level below the whole picture, block by
+block, so the share of texels that pass follows the share of the sheet the leaves cover. The picture's size, format and
+memory do not change (`src/runtime/render/cutout_mips.gd`).
+
 The game keeps the chosen mip chain in RAM. It uploads a smaller image first, gives visible characters
 first access to available space, then restores scenery detail. After four seconds without demand a
 texture becomes eligible to shrink. This costs system RAM and saves graphics memory. The upload

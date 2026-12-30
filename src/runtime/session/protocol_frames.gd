@@ -77,9 +77,11 @@ static func room_chars_update(id: int, fields: Dictionary) -> Array:
 # -- MMapper's packages, one per make* builder -----------------------------------------------------------------
 
 ## makeTerminalOutput(): the text, always ansi, utf-8, with its source and whether a go-ahead ended it.
-static func terminal_output(text: String, source: String = "mud", go_ahead: bool = false) -> Array:
-	return frame(Protocol.MMAPPER_TERMINAL_OUTPUT, {"text": text, "format": "ansi", "encoding": "utf-8",
-		"source": source, "goAhead": go_ahead})
+static func terminal_output(text: String, source: String = "mud", go_ahead: bool = false, places: Array = []) -> Array:
+	var payload: Dictionary = {"text": text, "format": "ansi", "encoding": "utf-8", "source": source, "goAhead": go_ahead}
+	if not places.is_empty():
+		payload["xml"] = places
+	return frame(Protocol.MMAPPER_TERMINAL_OUTPUT, payload)
 
 ## makeSessionState(): all of its always-present keys (`packages` among them; `{"packages": null}` erases it, as an old MMapper has none), from `fields` over the quiet defaults (a session of a
 ## driving frontend, upstream connected, in the game); `login` and `rememberUnavailable` only when given. The core
@@ -229,6 +231,12 @@ static func account_chars(account: String, chars: Array, more: bool = false, per
 		if percent >= 0:
 			payload["percent"] = percent
 	return frame(Protocol.MMAPPER_ACCOUNT_CHARS, payload)
+
+static func question_state(id: int, text: String = "", choices: Array = []) -> Array:
+	var payload: Dictionary = {"open": not choices.is_empty(), "id": id}
+	if not choices.is_empty():
+		payload.merge({"text": text, "choices": choices})
+	return frame(Protocol.MMAPPER_QUESTION_STATE, payload)
 
 ## makeAccountReply(): kind and text always; seconds and command only when given.
 static func account_reply(kind: String, text: String, seconds: int = -1, command: String = "") -> Array:

@@ -108,7 +108,16 @@ static func _fits(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: Ma
 	var ways: Array[Vector3] = [holder.basis.z.normalized(), -room.normals[PropSlots.nearest_side(room, holder.position)]]
 	var reached: bool = PropSlots.reaches_way(catalogue, room, holder)
 	var fits: bool = true
-	for part: Array[Node] in _parts(holder, hung):
+	var field: CaveRoomField = CaveRoomField.of(room)
+	var parts: Array[Array] = _parts(holder, hung)
+	for index: int in range(parts.size()):
+		var part: Array[Node] = parts[index]
+		if field != null and holder.has_meta(AGAINST):
+			var seat: Vector3 = _field_seat(field, holder, hung[index] as MeshInstance3D, ways[0])
+			if not seat.is_zero_approx():
+				_move(holder, part, seat)
+				if not reached and PropSlots.reaches_way(catalogue, room, holder):
+					_move(holder, part, -seat)
 		for way: Vector3 in ways:
 			var by := Vector3.ZERO
 			for step: int in range(STEPS):
@@ -126,6 +135,25 @@ static func _fits(job: CaveWebSeats, holder: Node3D, hung: Array[Node], room: Ma
 			_move(holder, part, -by)
 		fits = fits and _held(job, holder, part, ways[0])
 	return fits
+
+static func _field_seat(field: CaveRoomField, holder: Node3D, mesh: MeshInstance3D, out: Vector3) -> Vector3:
+	var box: AABB = NatureMeshes.relative_transform(mesh, holder) * mesh.mesh.get_aabb()
+	var back: Vector3 = holder.transform * Vector3(box.get_center().x, 0.0, box.position.z)
+	var depth: float = field.depth_at(back.x, back.z)
+	if depth >= 0.0:
+		return Vector3.ZERO
+	var reach: float = (holder.position - back).dot(out)
+	var run: float = 0.0
+	while run < reach:
+		var next: float = minf(run + CaveRoomField.WALL_STEP, reach)
+		var at: Vector3 = back + out * next
+		var ahead: float = field.depth_at(at.x, at.z)
+		if ahead >= 0.0:
+			var wall: float = lerpf(run, next, -depth / (ahead - depth))
+			return out * (wall + PropSlots.HANG_GAP)
+		depth = ahead
+		run = next
+	return Vector3.ZERO
 
 static func _held(job: CaveWebSeats, holder: Node3D, part: Array[Node], way: Vector3) -> bool:
 	var met: Vector2 = _met(job, holder, part, way)

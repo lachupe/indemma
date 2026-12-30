@@ -28,7 +28,8 @@ def built_spaces(project=PROJECT):
 
 
 def valid_ways(value, project=PROJECT):
-    return isinstance(value, dict) and all(key in ("up", "down") and isinstance(said, str) and said in names("kinds", project)
+    return isinstance(value, dict) and all((said == "stairs" if key in ("west", "north", "east", "south") else
+                                            key in ("up", "down") and isinstance(said, str) and said in names("kinds", project))
                                            for key, said in value.items())
 
 

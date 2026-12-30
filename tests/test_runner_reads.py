@@ -37,6 +37,8 @@ MACHINERY = {
         "Recording._take_spool", "Recording.add", "Recording.adopt", "Recording.moved", "Recording.reads", "_append", "_imports_from",
         "digest", "file_sha")},
     "bake/shared/step_record.py": dict({name: OWN for name in ("_append", "_children", "begin.write", "tool_file")},
+                                       _seqs="the step's own bookkeeping: which piece kinds moved, no output follows it",
+                                       _ask_row="a question's own record and its answer's sum: the runner asks it again (bake/step_asks.py)",
                                        **{name: CODE for name in ("entry_file", "main")}),
     "bake/shared/step_rows.py": {"read": "bake/folders.json: which code is whose"},
     "bake/shared/write_claims.py": {name: "the note of what a step's processes write: no output follows it" for name in ("_note", "Claims.__init__")},

@@ -32,6 +32,8 @@ static func dress(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var look: Dictionary = view.shell_facts.floor if view.shell_facts != null else floor_look(catalogue, overlay, view.id)
 	if not dress_floor(view, str(look[FLOOR])):
 		dress_street(view, str(look[STREET]))
+	elif look[FLOOR] == "rock" and TypedRead.flag(look, FloorLook.SMOOTH_ROCK):
+		RoomAttach.set_floor_fact(view, FloorLook.SMOOTH_ROCK, true)
 	dress_culture_floor(view, str(look[CULTURE]), str(look[VARIANT]), look[CLOSED] as Vector4)
 	dress_floor_walls(view, look[CLOSED] as Vector4)
 
@@ -52,6 +54,7 @@ static func floor_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String)
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	var said: Variant = patch.get("materials")
 	return {FLOOR: RoomFloors.on_ground(catalogue, id, RoomFloors.of(catalogue, id)), STREET: str(patch.get("street_floor", "")),
+		FloorLook.SMOOTH_ROCK: FloorLook.smooth_rock(patch),
 		CULTURE: RoomFloors.on_ground(catalogue, id, BakedRooms.word(catalogue, id, "culture")),
 		VARIANT: str((said as Dictionary).get("floor_look", "")) if said is Dictionary else "", CLOSED: closed_sides(catalogue, id)}
 

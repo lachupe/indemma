@@ -5,6 +5,8 @@ before tools/land.sh and its bake, so a red that needs no bake costs a minute, n
 
     python3 tools/preflight.py modules [--why] [--bake]      the preflight tier: the Python test modules it runs, one a line (--why: every module
                                                        and its class; --bake: a bake follows, every module that needs no baked world)
+    python3 tools/preflight.py concerned [--bake] FILE ...   the modules of the tier that a change of these files concerns: a changed module, and
+                                                       one that imports or names a changed file (an early look; what it leaves out is owed)
     python3 tools/preflight.py map-bound [--map=PATH]   every map-bound file made from this map (exit 1 when one is not)
     python3 tools/preflight.py map-lineage [--map=PATH]   refuse a map of another lineage before a bake
     python3 tools/preflight.py sides [--map=PATH] [--world=DIR] [--scratch=DIR]   the side rules with this tree's code on the shipped world
@@ -32,6 +34,7 @@ MAP-BOUND FILES (made from one map; a new map needs each made again, COORDINATOR
   those modules has left the tier.
 """
 import argparse
+import ast
 import glob
 import gzip
 import json
@@ -368,12 +371,53 @@ def sides_probe(map_path, world, scratch):
     return 1 if failures or frames else 0
 
 
+def words_of(source):
+    """The last names of everything a Python source imports."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return set()
+    words = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            words |= {alias.name.split(".")[-1] for alias in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            words |= {alias.name for alias in node.names} | {(node.module or "").split(".")[-1]}
+    return words
+
+
+def concerned(changed, chosen, folder=TESTS):
+    """The modules of `chosen` that a change of the files `changed` concerns: changed themselves, or importing or naming one of them."""
+    own = {os.path.basename(path) for path in changed if os.path.dirname(path) == "tests"}
+    named, stems = set(), set()
+    for path in changed:
+        base = os.path.basename(path)
+        if base == "__init__.py":
+            named.add(path)
+            continue
+        named.add(base)
+        if base.endswith(".py"):
+            stems.add(base[:-3])
+            named.add(path[:-3].replace("/", "."))
+    spelled = re.compile(r"(?<![\w.-])(?:%s)(?![\w-])" % "|".join(re.escape(name) for name in sorted(named, key=len, reverse=True))) if named else None
+    found = []
+    for name in chosen:
+        with open(os.path.join(folder, name), encoding="utf-8") as handle:
+            source = handle.read()
+        if name in own or (spelled and spelled.search(source)) or (any(stem in source for stem in stems) and stems & words_of(source)):
+            found.append(name)
+    return found
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     listing = sub.add_parser("modules")
     listing.add_argument("--why", action="store_true")
     listing.add_argument("--bake", action="store_true")
+    touched = sub.add_parser("concerned")
+    touched.add_argument("--bake", action="store_true")
+    touched.add_argument("changed", nargs="*")
     bound = sub.add_parser("map-bound")
     bound.add_argument("--map", default="")
     lineage = sub.add_parser("map-lineage")
@@ -395,6 +439,10 @@ def main(argv=None):
                 print("%-44s %s" % (name, why))
             elif name in chosen:
                 print(name)
+        return 0
+    if args.command == "concerned":
+        for name in concerned(args.changed, modules(bake=args.bake)):
+            print(name)
         return 0
     map_path = args.map or paths.map_path()
     if not map_seed.is_seed(map_path):

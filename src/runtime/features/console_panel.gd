@@ -56,6 +56,7 @@ var prompt_mark := Label.new()
 var gear := GearButton.new()
 var emote_button := Button.new()
 var emotes := EmotePicker.new()
+var posture := PostureButton.new()
 var live: RichTextLabel = PassingText.new()
 var divider := ColorRect.new()
 var split: bool = false
@@ -110,6 +111,8 @@ var _history_save_queued: bool = false
 func _init() -> void:
 	add_to_group(QuitExit.LEAVERS)
 	HeldNodes.own(self)
+	_main.set_hidden(AutoCommands.TAG)
+	auto_filter.changed.connect(_apply_auto_filter)
 	for tab: String in CHANNELS:
 		_views[tab] = TabView.new(transcript) if tab == channel else TabView.new()
 	for tab: String in CHANNELS:
@@ -263,15 +266,13 @@ func _ready() -> void:
 	input_row.add_child(input)
 	emote_button.name = "EmoteButton"
 	emote_button.tooltip_text = "Emotes and smileys"
-	HudStyle.bare_button(emote_button, "")
-	emote_button.icon = SocialBillboard.load_art(EmoteMarks.art_of("smile"))
-	emote_button.expand_icon = true
-	emote_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	emote_button.custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
-	HudStyle.pad_to_hit(emote_button, Vector2(EMOTE_ICON, EMOTE_ICON))
-	HudStyle.keep_keys_away(emote_button)
+	HudStyle.art_button(emote_button, SocialBillboard.load_art(EmoteMarks.art_of("smile")), EMOTE_ICON)
 	emote_button.pressed.connect(toggle_emotes)
 	input_row.add_child(emote_button)
+	HudStyle.art_button(posture, SocialBillboard.load_art(EmoteMarks.art_of("snore")), EMOTE_ICON)
+	posture.opening.connect(func() -> void: input.deselect_on_focus_loss_enabled = false)
+	posture.closed.connect(_back_to_input)
+	input_row.add_child(posture)
 	add_child(emotes)
 	emotes.picked.connect(insert_pick)
 	emotes.closed.connect(_back_to_input)
@@ -596,7 +597,7 @@ func _exit_tree() -> void:
 	if _history_dirty:
 		save_history()
 
-func write(text: String, go_ahead: bool = false) -> void:
+func write(text: String, go_ahead: bool = false, kind: String = "mud") -> void:
 	shown.emit(text, go_ahead)
 	var body: String = text.replace("\r", "")
 	if _ended_at_ga and not body.is_empty():
@@ -618,9 +619,9 @@ func write(text: String, go_ahead: bool = false) -> void:
 		else:
 			_pending += _ansi.to_bbcode(part)
 		if index < parts.size() - 1:
-			commit_line()
+			commit_line(kind)
 	if go_ahead and not _pending.is_empty() and not body.ends_with(char(8)):
-		commit_line()
+		commit_line(kind)
 		_ended_at_ga = true
 	_main.trim(scrollback_lines)
 	if channel == "main":
@@ -670,17 +671,42 @@ func write_status(words: String, color: String = "", bold: bool = false) -> void
 	write_log_note(words, color, {"plain": words, "text": words, "local": true, "route": "log", "source": "status",
 		"tags": ["client"]}, bold)
 
+func dim_line(text: String, color: String = "") -> String:
+	return "[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)]
+
 func echo(text: String, color: String = "") -> void:
 	line_shown.emit(text)
 	_ended_at_ga = false
 	if not _pending.is_empty():
 		commit_line()
-	var line: String = "[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)]
+	var line: String = dim_line(text, color)
 	_main.add(line, now(), "echo")
 	_main.trim(scrollback_lines)
 	if channel == "main":
 		queue_render()
+	write_echo_log(line, text)
+
+func write_echo_log(line: String, text: String) -> void:
 	write_log(line, {"plain": text, "text": text, "local": true, "route": "log", "source": "echo", "tags": [ECHO_TAG]})
+
+func echo_auto(text: String) -> void:
+	line_shown.emit(text)
+	add_auto(text)
+
+func add_auto(text: String, color: String = "") -> void:
+	if auto_filter.transcript_shown():
+		_ended_at_ga = false
+		if not _pending.is_empty():
+			commit_line()
+	_main.add(dim_line(text, color), now(), AutoCommands.TAG)
+	_main.trim(scrollback_lines)
+	if auto_filter.transcript_shown() and channel == "main":
+		queue_render()
+
+func write_auto_answer(command: String, reply: Dictionary, named: bool, heard: CharVitals = null) -> void:
+	var level: Dictionary = heard.level_reply if heard != null else {}
+	for line: String in AutoFilter.answer_lines(command, reply, named, level):
+		add_auto(line)
 
 func set_source(feed: Object, signal_name: StringName = &"line_added", tab: String = "main") -> void:
 	if feed == null or not feed.has_signal(signal_name):
@@ -724,70 +750,79 @@ func add_log_entry(tab: String, entry: Dictionary) -> void:
 		write_highlighted(tab, text, style)
 
 func write_auto(text: String, color: String, entry: Dictionary) -> void:
-	_ended_at_ga = false
-	if not _pending.is_empty():
-		commit_line()
-	_main.add("[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)], now(), "auto")
-	_main.trim(scrollback_lines)
-	if channel == "main":
-		queue_render()
+	add_auto(text, color)
 	write_log_note(text, color, entry)
 
 func write_log_note(text: String, color: String = "", entry: Dictionary = {}, bold: bool = false) -> void:
 	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), bold), entry)
 
 
-signal auto_filter_changed
 var _log_all: Array[Dictionary] = []
-var auto_hidden: bool = true
-var auto_hidden_sources: Dictionary[String, bool] = {}
+var auto_filter := AutoFilter.new()
 var _last_log_plain: String = ""
 var _last_log_base: String = ""
 var _last_log_source: String = ""
 var _last_log_count: int = 0
 
 const ECHO_TAG: String = "echo"
+const DIALOG_TAG: String = "dialog"
+const TAKEN: String = "taken"
+const TAKEN_BEFORE: float = 30.0
+const TAKEN_AFTER: float = 5.0
+var _taken: Dictionary[String, int] = {}
+var _taken_until: float = 0.0
+
+func take_from_log(lines: PackedStringArray) -> void:
+	_taken.clear()
+	_taken_until = now() + TAKEN_AFTER
+	for line: String in lines:
+		var plain: String = AnsiText.folded(line).strip_edges()
+		if not plain.is_empty():
+			_taken[plain] = _taken.get(plain, 0) + 1
+	var removed: bool = false
+	for index: int in range(_log_all.size() - 1, -1, -1):
+		if _taken.is_empty() or float(_log_all[index]["time"]) < now() - TAKEN_BEFORE:
+			break
+		var entry: Dictionary = _log_all[index]["entry"]
+		if _claim(entry):
+			entry[TAKEN] = true
+			removed = true
+	if removed:
+		refilter_log()
+
+func _claim(entry: Dictionary) -> bool:
+	if bool(entry.get("local", false)) or bool(entry.get(TAKEN, false)):
+		return false
+	for tag: Variant in TypedRead.arr_of(entry.get("tags", [])):
+		if str(tag).begins_with("comm") or str(tag).begins_with("combat"):
+			return false
+	var plain: String = AnsiText.folded(str(entry.get("plain", ""))).strip_edges()
+	if not _taken.has(plain):
+		return false
+	_taken[plain] -= 1
+	if _taken[plain] <= 0:
+		_taken.erase(plain)
+	return true
 
 func log_hides(entry: Dictionary) -> bool:
-	if str(entry.get("route", "")) == ImportantLog.INFO_ROUTE:
+	if str(entry.get("route", "")) == ImportantLog.INFO_ROUTE or bool(entry.get(TAKEN, false)):
 		return true
-	if ECHO_TAG in entry.get("tags", []):
+	var tags: Variant = entry.get("tags", [])
+	if DIALOG_TAG in tags:
+		return true
+	if ECHO_TAG in tags:
 		return not echo_in_log
-	if not AutoCommands.TAG in entry.get("tags", []):
-		return false
-	return auto_hidden or bool(auto_hidden_sources.get(str(entry.get("source", "")), false))
+	return auto_filter.hides_from_log(entry)
 
-func auto_shown(source: String = "") -> bool:
-	return not auto_hidden if source.is_empty() else not bool(auto_hidden_sources.get(source, false))
-
-func set_auto_shown(source: String, shown: bool) -> void:
-	if auto_shown(source) == shown:
+func _apply_auto_filter() -> void:
+	refilter_log()
+	var hidden: String = "" if auto_filter.transcript_shown() else AutoCommands.TAG
+	if _main.hidden_kind == hidden:
 		return
-	if source.is_empty():
-		auto_hidden = not shown
-	elif shown:
-		auto_hidden_sources.erase(source)
-	else:
-		auto_hidden_sources[source] = true
-	refilter_log()
-	auto_filter_changed.emit()
-
-func auto_filter_settings() -> Dictionary:
-	var hidden: Array[String] = []
-	for source: String in auto_hidden_sources:
-		hidden.append(source)
-	hidden.sort()
-	return {"in_log": not auto_hidden, "hidden": hidden}
-
-func restore_auto_filter(settings: Variant) -> void:
-	var kept: Dictionary = settings if settings is Dictionary else {}
-	auto_hidden = not bool(kept.get("in_log", false))
-	auto_hidden_sources.clear()
-	var hidden: Variant = kept.get("hidden", [])
-	if hidden is Array:
-		for source: Variant in hidden:
-			auto_hidden_sources[str(source)] = true
-	refilter_log()
+	_main.set_hidden(hidden)
+	_main.trim(scrollback_lines)
+	_views["main"].written = false
+	queue_render()
 
 func write_log(line: String, entry: Dictionary) -> void:
 	if line.is_empty() or not _store.has("log"):
@@ -797,6 +832,8 @@ func write_log(line: String, entry: Dictionary) -> void:
 	var plain: String = str(entry.get("plain", "")).strip_edges()
 	if plain.is_empty():
 		plain = strip_bbcode(line).strip_edges()
+	if not _taken.is_empty() and now() < _taken_until and _claim(entry):
+		entry[TAKEN] = true
 	var src: String = str(entry.get("source", ""))
 	var collapsible: bool = not plain.is_empty() and not bool(entry.get("local", false)) and not (ECHO_TAG in entry.get("tags", []))
 	if collapsible and not log_hides(entry) and _store["log"].size() > 0 and plain == _last_log_plain and src == _last_log_source:
@@ -1103,19 +1140,19 @@ func echo_answered(reply: String) -> int:
 		number -= 1
 	return found
 
-func commit_line() -> void:
+func commit_line(kind: String = "mud") -> void:
 	var linked: String = linkify_bbcode(_pending)
 	var time: float = _pending_time if _pending_time > 0.0 else now()
-	var echoed: int = echo_answered(strip_bbcode(_pending))
+	var echoed: int = echo_answered(strip_bbcode(_pending)) if kind == "mud" else -1
 	if echoed >= 0:
-		_main.set_at(echoed, linked, time, "mud")
+		_main.set_at(echoed, linked, time, kind)
 		var view: TabView = _views["main"]
 		if echoed == _main.dropped + _main.size() - 1:
 			view.last_replaced = true
 		else:
 			view.written = false
 	else:
-		_main.add(linked, time, "mud")
+		_main.add(linked, time, kind)
 	_pending = ""
 	_pending_time = 0.0
 
@@ -1319,6 +1356,12 @@ func mark_unread(tab: String, unread: bool) -> void:
 
 func lines_of(tab: String) -> PackedStringArray:
 	return _store[tab].lines if _store.has(tab) else PackedStringArray()
+
+func ends_at_prompt() -> bool:
+	var at: int = _main.size() - 1
+	while at >= 0 and _main.kind_at(at) == AutoCommands.TAG:
+		at -= 1
+	return at >= 0 and _main.kind_at(at) == "mud" and ExamineCapture.is_prompt(strip_bbcode(_main.line_at(at)))
 
 func edited_of(tab: String) -> bool:
 	return _views.has(tab) and _views[tab].edited
@@ -1534,10 +1577,10 @@ const TEXT_SIZES: PackedInt32Array = [9, 10, 11, 12, 13, 14, 16]
 const SCROLLBACKS: PackedInt32Array = [500, 1000, 2000, 5000, 10000]
 
 func settings() -> Dictionary:
-	return {"log_auto": auto_filter_settings(), "log_view": view_settings()}
+	return {"log_auto": auto_filter.settings(), "log_view": view_settings()}
 
 func restore_settings(kept: Dictionary) -> void:
-	restore_auto_filter(kept.get("log_auto", {}))
+	auto_filter.restore(kept.get("log_auto", {}))
 	restore_view_settings(kept.get("log_view", {}))
 
 func view_settings() -> Dictionary:

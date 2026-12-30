@@ -20,7 +20,7 @@ void vertex() {
 }
 
 void fragment() {
-	if (shell_cell_hidden(world_at - MODEL_MATRIX[3].xyz)) {
+	if (shell_cell_hidden(world_at - MODEL_MATRIX[3].xyz, shell_storey_at(MODEL_MATRIX[3].y))) {
 		discard;
 	}
 	vec3 w = pow(abs(normalize(world_normal)), vec3(4.0));

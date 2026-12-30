@@ -85,6 +85,35 @@ func hurt_checks() -> void:
 	check(FightSounds.hurt_of(FightSounds.Hurt.HEAVY, 0.4) == FightSounds.Hurt.NONE, "a fall beside a blow is the blow's sound")
 	check(FightSounds.hurt_of(FightSounds.Hurt.HEAVY, -0.3) == FightSounds.Hurt.NONE, "also with the blow still in the air")
 	check(FightSounds.hurt_of(FightSounds.Hurt.PLAIN, 5.0) == FightSounds.Hurt.PLAIN, "a fall with no blow sounds")
+	var engine: SoundEngine = made_engine()
+	var vitals := CharVitals.new()
+	var fights := FightSounds.new(engine.shots)
+	fights.vitals = vitals
+	vitals.vitals_changed.connect(fights.on_vitals)
+	vitals.receive("Char.Vitals", {"hp": 390, "maxhp": 394})
+	vitals.receive(Protocol.MMAPPER_CHAR_SCORE, {"hp": 263, "maxhp": 394})
+	check(fights.hurt_due == INF, "a score reply that corrects an old count is no hurt")
+	vitals.receive("Char.Vitals", {"hp": 240})
+	check(fights.hurt_due < INF, "a fall MUME reports afterwards is one")
+	var time := SessionClock.frozen_at(100.0)
+	vitals.clock = time.seconds
+	var hit: Dictionary = {"kind": "blow", "actor": "A boar", "target": "you", "outcome": "hit"}
+	vitals.receive("Char.Vitals", {"hp": 240})
+	fights.hurt_due = INF
+	time.advance(5.0)
+	vitals.receive(Protocol.MMAPPER_COMBAT_EVENT, hit)
+	vitals.receive("Char.Vitals", {"hp": 200})
+	check(fights.hurt_due == INF, "a bare count that catches up with earlier hits is no hurt")
+	vitals.receive("Char.Vitals", {"hp": 190})
+	check(fights.hurt_due < INF, "the next fall is one")
+	fights.hurt_due = INF
+	time.advance(5.0)
+	vitals.receive(Protocol.MMAPPER_COMBAT_EVENT, hit)
+	vitals.receive("Char.Vitals", {"hp": 150, "hp-string": "wounded"})
+	check(fights.hurt_due < INF, "a fall to a worse word is one, also after an old count")
+	fights.free()
+	vitals.free()
+	engine.queue_free()
 
 func tell_checks() -> void:
 	check(NotifySounds.tell_heard(SoundSettings.TELL_IDLE, false, 0.0), "a tell sounds with the window in the background")

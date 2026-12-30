@@ -3,6 +3,7 @@
     python3 -m unittest tests.test_side_frames
 """
 import itertools
+import copy
 import json
 import math
 import struct
@@ -22,6 +23,7 @@ from bake.side_pieces import frame_land, side_frames as sf
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp, walk_line
 from bake.inputs import gate_assembly, hillside_spec, spaces
+from bake.side_pieces import support
 from bake.side_pieces.support import SLACK
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
@@ -947,6 +949,27 @@ class KitWalls(unittest.TestCase):
             framed = laid(table, facts)
         self.assertTrue(self.t12(framed))
 
+    def steps_under(self, left, right):
+        from bake.side_pieces import foot_course
+
+        world = {"rooms": {"low": {"rect": [0, 0, 1, 2], "floor": 0.0, "sky": "underground"},
+                           "high": {"rect": [-1, 0, 0, 2], "floor": 4.0, "sky": "underground"}}}
+        edge = dict(closed("low", "west"), kit_a=tk.stone("stone", "dwarven"))
+        g = foot_course._frame("high:east|", pw.stretch_of(world["rooms"], {"key": "", "a": "low", "dir_a": "west"}), "west")
+        above = [sk.piece(sp, g, "above", sk.KIT, u, 1.0, g.L / 2.0, 8.0 - foot, g.face_yaw, 0, 1, foot, True, 1.0)
+                 for u, foot in ((g.L / 4.0, left), (3.0 * g.L / 4.0, right))]
+        pieces = {"high:east|": above}
+        foot_course.lay(pieces, world, [edge])
+        return g, [p for p in pieces["high:east|"] if abs(math.cos(p.yaw - g.face_yaw)) < 0.1]
+
+    def test_a_step_between_the_course_and_the_wall_beside_it_is_closed_by_a_return(self):
+        g, backs = self.steps_under(1.92, 3.65)
+        self.assertEqual([(round(p.z, 2), round(p.z + p.h, 2)) for p in backs], [(1.92 + sk.TIER_SINK, 3.65)])
+        self.assertAlmostEqual(g.uv(backs[0].x, backs[0].y)[0], g.L / 2.0, places=2)
+
+    def test_courses_under_one_height_of_wall_get_no_return(self):
+        self.assertEqual(self.steps_under(3.65, 3.65)[1], [])
+
     def test_a_drop_of_two_courses_is_walled_from_the_lower_floor(self):
         table, facts = self.below_a_higher_room(up=9.0)
         framed = laid(table, facts)
@@ -1324,6 +1347,56 @@ class WorldStoreys(unittest.TestCase):
             self.assertTrue(all(p.z <= 10.0 + SLACK for p in ps), key)
         for key in r["kit"]:
             self.assertEqual(max(round(p.z + p.h, 3) for p in r["pieces"][key]), max(round(p.z + p.h, 3) for p in before["pieces"][key]), key)
+
+    def test_a_storey_0_room_over_a_land_room_stands_on_the_wall_below_and_on_the_support_where_there_is_none(self):
+        world, edges, _ = self.world()
+        world["rooms"]["cel"].update(z=0, floor=14.6)
+        world["rooms"]["low"] = dict(fact("FIELD"), x=10, y=5, z=0, floor=10.0)
+        storeys = {"cel": 0}
+        mine = [e for e in edges if e["key"] in ("cel:north|", "cel:south|")]
+        level = sf.world_storeys(world, storeys, mine, level_support(100.0))[0]["result"]["pieces"]["cel:north|"]
+        for height, carried in ((5.0, True), (2.0, False)):
+            wall = [copy.copy(p) for p in level]
+            for p in wall:
+                p.z, p.h = 10.0, height
+            framed = sf.world_storeys(world, storeys, mine + [closed("low", "north")], level_support(10.0), laid={"low:north|": wall})
+            self.assertEqual(sf.failures(framed), [])
+            pieces = framed[0]["result"]["pieces"]
+            self.assertTrue(pieces["cel:north|"] and pieces["cel:south|"])
+            self.assertEqual(min(p.z for p in pieces["cel:north|"]) > 14.0, carried)
+            self.assertTrue(all(p.z <= 10.0 + SLACK for p in pieces["cel:south|"]))
+
+    def test_a_wall_below_carries_only_the_stretch_it_stands_on(self):
+        world, edges, _ = self.world()
+        rooms = world["rooms"]
+        rooms["cel"].update(z=0, floor=14.6)
+        rooms["low"] = dict(fact("FIELD"), x=10, y=5, z=0, floor=10.0)
+        mine = [e for e in edges if e["key"] == "cel:north|"]
+        level = sf.world_storeys(world, {"cel": 0}, mine, level_support(100.0))[0]["result"]["pieces"]["cel:north|"]
+        wall = [copy.copy(p) for p in level]
+        for p in wall:
+            p.z, p.h = 10.0, 5.0
+        sides = mine + [closed("low", "north")]
+        whole = sf.borne_sides(rooms, {"cel": 0}, sides, {"low:north|": wall})["cel:north|"]
+        first = min((p for p in wall if p.role in sk.ROLES), key=lambda p: p.x)
+        part = sf.borne_sides(rooms, {"cel": 0}, sides, {"low:north|": [first]})["cel:north|"]
+        self.assertLess(sum(b - a for _, a, b in part), sum(b - a for _, a, b in whole))
+        for p in wall:
+            p.role = "crown"
+        self.assertEqual(sf.borne_sides(rooms, {"cel": 0}, sides, {"low:north|": wall}), {})
+        floor, land = level_support(14.6), level_support(10.0)
+        ground = support.carried(land, floor, part)
+        self.assertTrue(np.isin(ground.fine, [land.fine[0, 0], floor.fine[0, 0]]).all())
+        self.assertTrue(0.0 < float((ground.fine > 12.0).mean()) < 1.0)
+
+    def test_a_side_two_passes_lay_is_a_doubled_wall(self):
+        world, edges, storeys = self.world()
+        framed = sf.world_storeys(world, storeys, edges, level_support(10.0))
+        land = land_result()
+        self.assertEqual(sf.laid_by_two(land, framed), [])
+        twice = framed[0]["result"]["kit"][0]
+        land["pieces"][twice] = framed[0]["result"]["pieces"][twice]
+        self.assertEqual([key for key, _ in sf.laid_by_two(land, framed)], [twice])
 
     def test_a_small_storey_0_room_drawn_a_storey_over_its_land_stands_on_the_support(self):
         world, edges, _ = self.world()

@@ -226,6 +226,29 @@ def arrive_faults(ends):
     return out
 
 
+def meets_landing(down, up, deck, below):
+    """A flight outside a raised floor ends at its rim, in line with the return opening."""
+    if not (down.get("hand") and up.get("hand") and down.get("arrow") and not up.get("arrow")):
+        return False
+    if down.get("way") != "stairs" or up.get("way") != "stairs" or down.get("facing") != up.get("facing"):
+        return False
+    facing = up.get("facing")
+    tread = way_records.piece_box("up", up, below)
+    opening = way_records.hole_box(down, deck)
+    if facing not in (0, 90, 180, 270) or not tread or not opening:
+        return False
+    axis = 0 if facing in (90, 270) else 1
+    sign = 1 if facing in (180, 270) else -1
+    foot = below.in_plan(up["at"])
+    back = deck.in_plan(down["at"])
+    rim = deck.centre[axis] - sign * HALF * deck.dims[axis]
+    head = tread[axis + (2 if sign > 0 else 0)]
+    return (sign * (rim - foot[axis]) > 0 and sign * (back[axis] - rim) >= 0
+            and abs(head - rim) <= COLUMN_SLACK and opening[axis] <= rim <= opening[axis + 2]
+            and opening[1 - axis] <= foot[1 - axis] <= opening[3 - axis]
+            and abs(foot[1 - axis] - back[1 - axis]) <= COLUMN_SLACK)
+
+
 def column_faults(ends, rects):
     """A way down linked to the way up under it that stands off its own room's floor or off that way's column."""
     out = []
@@ -245,8 +268,11 @@ def column_faults(ends, rects):
             continue
         if end.get("spiral") or partner.get("spiral") or BY_SHELL in (end.get("seated_by"), partner.get("seated_by")):
             continue
-        here, there = frame_of(rects[room]).in_plan(end["at"]), frame_of(rects[under]).in_plan(partner["at"])
+        deck, below = frame_of(rects[room]), frame_of(rects[under])
+        here, there = deck.in_plan(end["at"]), below.in_plan(partner["at"])
         if max(abs(here[0] - there[0]), abs(here[1] - there[1])) > COLUMN_SLACK:
+            if end.get("far") == under and partner.get("far") == room and meets_landing(end, partner, deck, below):
+                continue
             out.append("%s down stands off the way up of %s" % (room, under))
     return out
 
@@ -400,7 +426,9 @@ def unstaged(row, cut=None, shells=(), free=None):
             out["frame"] = {"kind": "none", "file": "", "piece": ""}
     out.get("by", {}).pop("frame", None)
     for face in (out.get("faces") or {}).values():
-        for field in ("wall", "cover", "flanks", "model"):
+        if face.get("seat") == way_records.SEAT_BEHIND:
+            face.pop("leafless", None)
+        for field in ("wall", "cover", "flanks", "course_top", "model", "seat", "follows"):
             face.pop(field, None)
         for field in ("depth", "near") + (("width", "height") if cut else ()):
             (face.get("window") or {}).pop(field, None)

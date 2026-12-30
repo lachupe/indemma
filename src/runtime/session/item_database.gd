@@ -67,6 +67,9 @@ static func object_key(line: String) -> String:
 	var reduced: String = MobDatabase.line_key(unfolded(line))
 	return "" if reduced.is_empty() else "line:" + reduced
 
+static func is_object(key: String) -> bool:
+	return key.begins_with("line:")
+
 ## The key of a carried or worn item, by its name.
 static func item_key(item_name: String) -> String:
 	return MobDatabase.key_of(item_name)
@@ -77,25 +80,27 @@ func known(key: String) -> bool:
 ## Files the reply to examining an object lying in `room`.
 func record_object(line: String, room: String, word: String, command: String, text: String) -> void:
 	var key: String = object_key(line)
-	if key.is_empty():
+	var said: String = ThingWords.of(line, text)
+	if key.is_empty() or said.is_empty():
 		return
 	var entry: Dictionary = (entries.get(key, {}) as Dictionary).duplicate(true)
 	entry["kind"] = "object"
 	entry["line"] = unfolded(line)
-	file_reply(key, entry, word, command, text, room)
+	file_reply(key, entry, word, command, said, room)
 
 ## Files the reply to examining an item the character carries or wears; `slot` is where it is
 ## worn, or "".
 func record_item(item_name: String, slot: String, word: String, command: String, text: String) -> void:
 	var key: String = item_key(item_name)
-	if key.is_empty():
+	var said: String = ThingWords.of(item_name, text)
+	if key.is_empty() or said.is_empty():
 		return
 	var entry: Dictionary = (entries.get(key, {}) as Dictionary).duplicate(true)
 	entry["kind"] = "carried"
 	remember(entry, "names", item_name.strip_edges(), 8)
 	if not slot.is_empty():
 		remember(entry, "slots", slot, 8)
-	file_reply(key, entry, word, command, text, "")
+	file_reply(key, entry, word, command, said, "")
 
 func file_reply(key: String, entry: Dictionary, word: String, command: String, text: String, room: String) -> void:
 	entry["description"] = text.left(DESCRIPTION_LIMIT)

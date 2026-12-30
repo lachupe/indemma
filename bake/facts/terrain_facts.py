@@ -456,7 +456,7 @@ def reading_facts(mask, mm, keys, readings, area_name):
             soft += [(sign_to_b * u, basis, way + text, i, 'landform') for u, basis, text in hints.ring(i, letter, t)]
             letters.add(letter if keys[t] == b else OPPOSITE[letter])
         rank = lambda got: min((order.index(r[1]) for r in got), default=len(order))
-        rows, soft = lf.way_rows(rows, soft, rank, counts)
+        rows, soft = lf.way_rows(rows, soft, rank, counts, {i for i, letter, _ in ways if hints.excepts(i, letter)})
         if soft and rank(soft) < rank(rows):
             # The landform is quoted where the way's own rows are not (none, or context rows): the landform speaks.
             rows = soft

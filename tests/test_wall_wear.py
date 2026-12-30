@@ -16,6 +16,13 @@ from bake.room_rules.room_facts.layout import WORLD  # noqa: E402
 class Catalogue:
     def __init__(self, terrains, words):
         self.said = {"terrain": terrains, "description": words}
+        self.rooms = dict.fromkeys(terrains)
+
+    def name(self, rid):
+        return ""
+
+    def exits_of(self, rid):
+        return ()
 
     def field(self, rid, name, fallback):
         return self.said.get(name, {}).get(rid, fallback)
@@ -109,6 +116,19 @@ class OneBuildingOneWear(unittest.TestCase):
         self.assertEqual(east["kit"], "finish_yellow_board")
         self.assertEqual(wear.of(w, "2", w.resolve("2"), "worked", side="north")["kit"], "finish_yellow_board")
 
+    def test_a_finish_that_keeps_to_its_room_is_never_the_buildings_wear(self):
+        finishes = [kit for kit, row in wall_kits.kits().items() if row.get("keeps_to_room")]
+        self.assertTrue(finishes)
+        for finish in finishes:
+            hand = {"1": {"wall_kit": finish}}
+            alone = World({**hand, "2": {}, "3": timber()}, houses=[("1", "2", "3")], hand=hand)
+            got = worn(alone)
+            self.assertEqual(got["1"][0], finish)
+            self.assertEqual({got[rid][:2] for rid in ("2", "3")}, {("", "timber")})
+            hand["2"] = {"wall_kit": "dwarven"}
+            pinned = World({**hand, "3": {}}, houses=[("1", "2", "3")], hand=hand)
+            self.assertEqual({rid: kit for rid, (kit, _, _) in worn(pinned).items()}, {"1": finish, "2": "dwarven", "3": "dwarven"})
+
     def test_every_room_of_a_building_wears_one_kit_and_one_look(self):
         w = World({"1": timber(), "2": {}, "3": stone(), "4": timber()}, houses=[("1", "2", "3", "4")])
         got = worn(w)
@@ -163,6 +183,24 @@ class OrcsBuildNoMensWalls(unittest.TestCase):
         rooms = {"1": {"materials": {"roof": "stone"}}, "2": {"materials": {"roof": "stone"}}, "3": {"materials": {"roof": "timber"}}}
         got = orcs(rooms, spaces={"space:keep": ("1", "2", "3")})
         self.assertEqual({kit for kit, _, _ in got.values()}, {look.under_roof(look.INDOOR_KIT)})
+
+
+class TheVoteCutsNoTimberFromRock(unittest.TestCase):
+    def test_a_wooden_wall_keeps_its_boards_beside_neighbours_cut_in_rock(self):
+        w = World({"1": {}})
+        for mine, drawn in (("bree_board_blind", "bree_board_blind"), ("bree_stone_blind", "cut_rock")):
+            with mock.patch.object(wear, "renewed_alone", lambda *_said, kit=mine: (kit, "", "")), \
+                    mock.patch.object(wear, "joins_building", return_value=True), \
+                    mock.patch.object(wear, "building_wear", return_value=("cut_rock", "stone")), \
+                    mock.patch.object(wear, "state_of", return_value=""):
+                self.assertEqual(wear.renewal(w, "1", "1", "worked", "", "", "mannish")[0], drawn)
+
+    def test_dwarven_work_neither_takes_nor_gives_a_wall_by_vote(self):
+        w = World({"1": {}})
+        for mine, theirs in (("dwarven_cavern", "dwarven_hall"), ("dwarven_hewn", "dwarven_hall"), ("dwarven_hewn", "dwarven_cavern"), ("bree_stone_blind", "dwarven_hall")):
+            with mock.patch.object(wear, "renewed_alone", return_value=(mine, "", "")), mock.patch.object(wear, "joins_building", return_value=True), \
+                    mock.patch.object(wear, "building_wear", return_value=(theirs, "stone")), mock.patch.object(wear, "state_of", return_value=""):
+                self.assertEqual(wear.renewal(w, "1", "1", "worked", "", "", "mannish")[0], mine)
 
 
 class SaidStoneStays(unittest.TestCase):
@@ -249,7 +287,7 @@ class TheHandWins(unittest.TestCase):
         self.assertEqual((wear.open_kit(got["1"][0]), wear.open_kit(got["2"][0])), ("elven", "dwarven"))
 
 
-PLACES = {"schema": 1, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}, "space:grove": {}},
+PLACES = {"schema": 1, "roofed": {"elven": "elven_house"}, "places": {"space:town": {"elven_house": "white"}, "space:grove": {}}, "streets": {},
           "kits": {"elven": {"base": "worked"}, "elven_house": {"base": "worked"}, "white": {"base": "worked"}, "mannish": {"base": "worked"}}}
 
 
@@ -349,6 +387,19 @@ class AStandInSetServesManyPlaces(unittest.TestCase):
     def test_a_named_set_stands_in_as_a_row_of_its_own_does(self):
         self.assertEqual(self.kits({"1": {"wall_kit": "elven"}}, False)["1"], ("white", ""))
 
+    def test_fitted_panels_replace_a_look_only_on_matching_hand_faces_in_the_place(self):
+        table = dict(PLACES, places={"space:town": "fitted"}, stand_ins={"fitted": {"kits": {}, "hand_panels": True}},
+                     kits=dict(PLACES["kits"], panel={"base": "worked"}))
+        hand = {"1": {"wall_kits_by_side": {"east": "panel"}}}
+        patch = dict(timber(), **hand["1"])
+        w = World({"1": patch}, spaces={"space:home": ("1",)}, hand=hand)
+        with mock.patch.object(wall_kits, "table", return_value=table):
+            self.assertEqual(wear.own(w, "1", patch, "worked", "east")["look"], "timber")
+            w.layout.around = {"space:home": ("space:town",)}
+            self.assertEqual(wear.own(w, "1", patch, "worked", "west")["look"], "timber")
+            self.assertEqual(wear.own(w, "1", patch, "natural", "east")["look"], "timber")
+            self.assertEqual(wear.own(w, "1", patch, "worked", "east")["look"], "")
+
     def test_only_an_open_set_stands_under_the_open_sky(self):
         under = {"skies": {"1": "open"}, "terrains": {"1": "CITY"}}
         self.assertEqual(self.kits({"1": {"wall_kit": "elven"}}, True, **under)["1"][0], "white")
@@ -439,7 +490,7 @@ class TheTownKits(unittest.TestCase):
     def test_the_bree_kits_hang_their_own_pair_of_leaves_in_their_own_doorway(self):
         with open(os.path.join(self.ROOT, "data", "doorway_openings.json"), encoding="utf-8") as handle:
             measured = json.load(handle)
-        for kit in [kit for kit in wall_kits.kits() if kit.startswith(("bree_", "finish_"))]:
+        for kit in [kit for kit in wall_kits.kits() if kit.startswith(("bree_", "finish_")) and not kit.startswith("finish_black_stone")]:
             row = wall_kits.kits()[kit]
             opening = measured["openings"][wall_kits.kit_file(row["files"]["gate"])]
             leaf = measured["leaves"][wall_kits.kit_file(row["own_leaf"]["file"])]

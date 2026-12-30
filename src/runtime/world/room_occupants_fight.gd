@@ -658,7 +658,7 @@ static func ways_by_player(occ: RoomOccupants, deck: Deck) -> Array[Vector3]:
 	if deck != null:
 		var way: Vector3 = deck.way if deck.way.dot(ahead + right * 0.01) >= 0.0 else -deck.way
 		ways = [way, -way]
-	return held_way_first(occ, ways, true)
+	return held_way_first(occ, ways, true, deck == null)
 
 static func floor_ways(occ: RoomOccupants, ahead: Vector3) -> Array[Vector3]:
 	var ways: Array[Vector3] = []
@@ -682,15 +682,17 @@ static func ways_apart(occ: RoomOccupants, muster: Muster, deck: Deck) -> Array[
 		var first: Vector3 = ways[0]
 		ways[0] = ways[1]
 		ways[1] = first
-	return held_way_first(occ, ways, false)
+	return held_way_first(occ, ways, false, deck == null)
 
-static func held_way_first(occ: RoomOccupants, ways: Array[Vector3], by_player: bool) -> Array[Vector3]:
+static func held_way_first(occ: RoomOccupants, ways: Array[Vector3], by_player: bool, free: bool) -> Array[Vector3]:
 	if occ.field == null or occ.field.by_player != by_player:
 		return ways
-	for index: int in range(1, ways.size()):
-		if ways[index].is_equal_approx(occ.field.axis):
-			ways.push_front(ways.pop_at(index))
-			break
+	var held: Vector3 = occ.field.axis
+	var index: int = ways.find_custom(func(way: Vector3) -> bool: return way.is_equal_approx(held))
+	if index >= 0:
+		ways.remove_at(index)
+	if index >= 0 or free:
+		ways.push_front(held)
 	return ways
 
 static func first_fixed(occ: RoomOccupants, muster: Muster) -> int:

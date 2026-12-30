@@ -50,7 +50,7 @@ func a_save_is_not_felt() -> void:
 	await process_frame
 	var outbox: FindsShare = FindsShare.new()
 	outbox.root = file("share-felt")
-	outbox.enabled = true
+	outbox.shares = DataProgramDialog.all_of(true)
 	var from: int = Time.get_ticks_usec()
 	var manifest: Variant = JsonFile.read_if_exists(FindsShare.WORLD_MANIFEST)
 	var one_read: int = Time.get_ticks_usec() - from
@@ -181,10 +181,10 @@ func mobs() -> void:
 func share() -> void:
 	var outbox: FindsShare = FindsShare.new()
 	outbox.root = file("share")
-	outbox.enabled = false
+	outbox.shares = DataProgramDialog.all_of(false)
 	check(not outbox.queue_update("exits", "mume:2", {"south": {"description": "A road."}}, "dev"), "out of the program nothing is queued")
 	check(outbox.outbox().is_empty(), "and the outbox stays empty")
-	outbox.enabled = true
+	outbox.shares = DataProgramDialog.all_of(true)
 	var entry: Dictionary = {"south": {"description": "A road.", "with": "look south"}}
 	check(outbox.queue_update("exits", "mume:2", entry, "dev") and outbox.queue_update("exits", "mume:2", entry, "dev"), "in it, queued")
 	var files: Array[String] = outbox.outbox()
@@ -215,7 +215,7 @@ func share() -> void:
 	outbox.free()
 	var later: FindsShare = FindsShare.new()
 	later.root = file("share")
-	later.enabled = true
+	later.shares = DataProgramDialog.all_of(true)
 	check(not later.queue_update("exits", "mume:2", {"south": {"description": "A road.", "with": "look south", "at": "2027-01-01"}}, "dev"),
 		"after a restart, on another day, still not sent again")
 	check(later.queue_update("exits", "mume:3", entry, "dev"), "while a new one is")

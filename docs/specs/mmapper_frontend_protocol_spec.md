@@ -382,7 +382,7 @@ reason. indemma-libs' `TestFrontendFrames` (mumeproto) keeps one frame per build
 `mumeproto/tests/golden/frontend/`, named for its package (`MMapper.Combat.Event.json`); where the host fills a
 package differently it keeps two cases of the same shape, `<package>.gui-host.json` (MMapper's map) and
 `<package>.core-host.json` (no map): `MMapper.Map.Position`, `MMapper.Room.Contents`, `MMapper.Session.State` and
-`MMapper.Weather.Ground`. Each build's `TestFrontend::goldenFramesTest` checks that its own host gives its cases.
+`MMapper.Weather.Ground`. A state with two shapes keeps one case each (`MMapper.Question.State.open.json`, `.closed.json`). Each build's `TestFrontend::goldenFramesTest` checks that its own host gives its cases.
 Indemma replays a copy (`tests/fixtures/protocol_frames/`) through the readers in `tests/protocol_frames_smoke.gd`.
 Rewrite the golden frames with `MM_UPDATE_GOLDEN=1 ctest -R TestFrontendFrames` in indemma-libs, then copy both
 folders.
@@ -2137,7 +2137,9 @@ the room is. It is state, so the latest one is replayed to a frontend that subsc
 
 A listing may come cut short (FIX.1333): `MMapper.Room.Container`, `MMapper.Char.Equipment`, `.Inventory`, `.Container`,
 `.Stat`, `.Score` and `.Languages` then carry `"complete": false`. The key is there only then, never as `true`. It says that
-the reply ended at MUME's pager, or that a page was shown twice, so that rows may be missing or counted twice. A frontend
+the reply ended at MUME's pager, or that a page was shown twice, so that rows may be missing or counted twice.
+`.Stat` also carries it when its effects list was cut short by a game line, on the same grounds as the `info` sheet's
+missing `effects` (see `MMapper.Char.Score`, FIX.2120). A frontend
 may add and update from such a listing. It must not conclude from it that something is gone or that the list is now known.
 Indemma keeps the whole list it has; without one it goes on asking (equipment, inventory) or shows what came (containers).
 
@@ -2574,8 +2576,13 @@ The figures:
 | `You will climb if necessary.`, `You will try to climb even under unsafe conditions.`, `You will climb only when it is reasonably safe to do so.` | `climb`, the sentence |
 | `You are subjected to the following temporary effects:` and `- name` lines | `effects`, `wounds` |
 
-`effects` and `wounds` are sent only when the sheet was complete (its list read, or the prompt
-reached after the sheet's figures): then an empty array means none. The coins line alone (`You
+`effects` and `wounds` are sent only when the whole list was read (the list itself, or the prompt
+reached after the sheet's figures): then an empty array means none. A sheet whose effects list was
+cut short lacks both keys and may still lack `"complete": false`, which speaks of MUME's pager only:
+a game line came inside the list and a further row followed it, or the line changes an effect
+(fleeing, a bleed or wound line, an effect starting or ending), or more than 40 such lines or 200
+lines of reply came (FIX.2120). A frontend reads an `info` Score without `effects` as saying nothing
+about effects or wounds. The coins line alone (`You
 have 1,000 gold coins.`) does not open a sheet, since it may answer something else. A swim or climb
 sentence that opens a sheet is the reply to `swim` or `climb` (`climb` answers `You will try to climb
 even under unsafe conditions.`): it is published, but its line is not tagged `info`, so the Log ranks it
@@ -4303,6 +4310,10 @@ package). MMapper never sends `prac` by itself: a frontend that wants the skills
 after login, with `MMapper.Input.Quiet {"text":"prac"}` (section 36), which keeps the table out of the terminal
 and answers MUME's pager. Replayed as last sent; forgotten with the rest of the replay cache.
 
+The page `help train` prints an example table under the same heading, and MMapper publishes it as this package, one
+row and no `sessionsLeft` (the live game, 2026-12-30). MUME's own table follows its sessions line, so Indemma drops a
+package without `sessionsLeft` (`MumeLink.dispatch`).
+
 #### `MMapper.Inn.Offer` (module `MMapper.Inn`), event, not replayed
 
 The innkeeper's quote to `offer` or `rent`: `'It will cost you 12 gold coins, 5 silver pennies, and
@@ -5183,3 +5194,17 @@ the keeper named money. All others are by order.
 < Command.State   {... "state":"done","ground":"words", ...}
 < Input.Reply     {"id":"q-9","status":"done","lines":[the table], ...}
 ```
+
+## 39. MUME's questions (`MMapper.Question`)
+
+A question of MUME's that lists its choices (`[yes/no]`, `(y/n)`) and now waits for an answer. The frontend subscribes with
+`MMapper.Question 1`. It is a state: a frontend that attaches later gets an open question.
+
+```json
+{"open": true, "id": 3, "text": "Are you sure you want to leave retirement?", "choices": ["yes", "no"]}
+{"open": false, "id": 3}
+```
+`id` counts up. `choices` are as MUME wrote them. The answer is sent as `MMapper.Input.Command`, like any line.
+While the question is open MMapper sends MUME nothing by itself, however long that lasts: automatic reads wait with the reason
+`question open`, and a series (`MMapper.Trade.Request` with several steps) stops with it before its next line. The player's own
+lines, buttons and reads go out.

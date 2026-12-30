@@ -13,11 +13,11 @@ const RULE_READS: Dictionary[String, String] = {"MapCatalogue": "input", "MapOve
 
 const RULE_WORDS: Array[String] = ["space_rules_map.DEATH_FIRE", "space_rules_map.DEATH_WATER", "space_rules_map.DEATH_FALL",
 	"found_family.PERCH_WORDS", "found_family.CAVE_WORDS", "found_family.DEN_WORDS", "found_family.PATCH_WORDS", "found_family.BUILDING_WORDS",
-	"space_kind.VILLAGE_NAMES", "space_kind.TOWN_NAMES"]
+	"space_kind.VILLAGE_NAMES", "space_kind.TOWN_NAMES", "sky_rule.OVERHEAD", "sky_rule.OPEN_TOP"]
 
-const RULES_VERSION: int = 17
+const RULES_VERSION: int = 18
 
-const RULES_CODE: String = "def4bce59ff2feb62ccb31c10a391357"
+const RULES_CODE: String = "253915150176f7ce4390087c8a76439e"
 
 static func stamp(settings: RuleSettings = null) -> String:
 	return ("%d|%s" % [RULES_VERSION, rules_constants(settings)]).md5_text()

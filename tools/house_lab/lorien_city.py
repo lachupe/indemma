@@ -37,6 +37,7 @@ FLETS = {"22015": ("low", "encircled by a low railing"), "22016": ("", "wooden s
 SCREEN_OPENING = {"width": 4.4, "height": 3.0, "shape": "open"}
 GATE_WAY = "21954:east|21955:west"
 LAID = {"21954": "stretches across the deep, shadowed fosse in a graceful arch ... no pillars ... The low railings are meticulously carved", "21955": "In the deep lane formed between the green walls, the Great Gates of Caras Galadhon are set"}
+LIVING_WALL = {"22020": "Much of the great tree is used to create the walls and the ceiling"}
 STANDS = {"22021": "hall-celeborn"}
 CHIMES = {"22015": "west"}
 DRAPES = {"22017": True}
@@ -490,6 +491,7 @@ def frames_table(ground, rooms):
             corners = [[east, south] for east in (-1, 1) for south in (-1, 1) for tree in TREES if np.allclose(here + (east / 2, -south / 2), np.array(tree[0]) - np.array(CENTRE))]
             rail, said = FLETS[row["id"]]
             flets[row["id"]] = {"frame": name, "rail": rail, "said": said, "trunk": corners[0] if corners else [],
+                                **({"living_wall": LIVING_WALL[row["id"]]} if row["id"] in LIVING_WALL else {}),
                                 **({"stands": STANDS[row["id"]]} if row["id"] in STANDS else {}),
                                 **({"chimes": CHIMES[row["id"]]} if row["id"] in CHIMES else {}),
                                 **({"drapes": DRAPES[row["id"]]} if row["id"] in DRAPES else {}),

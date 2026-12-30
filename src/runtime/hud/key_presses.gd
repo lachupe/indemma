@@ -1,24 +1,23 @@
 class_name KeyPresses
 extends RefCounted
 
-# When a key's command runs (FEAT.478; facts row input.binding, with InputBindings, which says what it is). The
-# user's rule, 2026-12-03:
+# When a key's command runs (FEAT.478, FEAT.901; facts row input.binding, with InputBindings, which says what it is).
+# The user's rule, 2026-12-29 (over 2026-12-03's "when all are released ... then collected combo fires"):
 #
-#   "We can binds keys on press, or on release. [...] Combo looks for a combination of keys. When all are released and
-#   no key is pressed, then collected combo fires. W alone - movement. Shift+w or alt+w different combos."
-#   Decided (FEAT.478, the answer to Fable's plan): a key fires on press, unless it belongs to a bound combo; then it
-#   fires on release, and the combo fires once all its keys are up. With W+E bound, W moves on release.
+#   "I want to bind W to fire on release and clean only, with no other keys pressed. I want to bind W+E (W holding) to
+#   fire on release or E, and not trigger W on further release of W, because WE already fired. [...] At the same time
+#   Alt+1 should fire on holding alt and pressing repeatedly 1 - on every press"
 #
 # So, for a key press in a context:
 #   1. a key that no bound combo names (with exactly its modifiers) runs its binding on press;
-#   2. a key a bound combo names is collected; once every collected key is up, the set runs as one binding: the combo's
-#      command when the set is a bound combo (the first key's modifiers), else each key's own binding in the order
-#      pressed ("an unbound collected set runs each key's own binding");
+#   2. a key a bound combo names waits: let go while the combo's other key is down it runs the combo, and the other key
+#      gives nothing more of its own (pressed again beside the key still held, the combo runs again); let go otherwise
+#      it runs its own binding, only if no other key was pressed while it was down (Hold.spoiled);
 #   3. an event word overrides the rule: `press:KEY` runs on press always, `release:KEY` on its release, `hold:KEY` on
 #      press with its command told the release (the Hold's end: HeldKeys);
 #   4. every press taken gets exactly one release (HeldKeys): its key up, a modifier of its chord up, or cancel();
-#      a cancelled release runs `release:` bindings and the Holds' ends (told it was cancelled), never a collected
-#      key's deferred binding;
+#      a cancelled release runs `release:` bindings and the Holds' ends (told it was cancelled), never a combo
+#      nor a waiting key's own binding;
 #   5. a repeat never runs: it is swallowed while its key is held here, and left alone otherwise.
 #
 # Pure: it is told the events and returns what to run, [{"command", "context", "hold"}], in order; InputController
@@ -26,8 +25,6 @@ extends RefCounted
 
 var bindings: InputBindings = null
 var held := HeldKeys.new()
-## The collected keys still down, and those pressed in this set, in the order pressed: [Hold].
-var _collected: Array[HeldKeys.Hold] = []
 ## The keyboard's owner when the first key of what is held now was pressed (InputController.keyboard_owner()).
 var owner: String = ""
 
@@ -75,8 +72,6 @@ func press(event: InputEventKey, context: String, keyboard_owner: String = "") -
 			command = ""
 		if not command.is_empty():
 			out["run"].append({"command": command, "context": context, "hold": hold})
-	if member:
-		_collected.append(hold)
 	out["taken"] = true
 	return out
 
@@ -85,9 +80,11 @@ func release(event: InputEventKey) -> Array[Dictionary]:
 	var run: Array[Dictionary] = []
 	if event == null or event.pressed:
 		return run
-	for hold: HeldKeys.Hold in held.up(event):
+	var ended: Array[HeldKeys.Hold] = held.up(event)
+	while not ended.is_empty():
+		var hold: HeldKeys.Hold = ended.pop_front()
 		run.append_array(_finish(hold, false))
-	run.append_array(_collected_end(false))
+		run.append_array(_waited(hold, ended + held.holds))
 	if bindings == null:
 		return run
 	for line: String in bindings.cycles.release(event.keycode):
@@ -109,7 +106,6 @@ func cancel() -> Array[Dictionary]:
 		bindings.cycles.cancel()
 	for hold: HeldKeys.Hold in held.take_all():
 		run.append_array(_finish(hold, true))
-	run.append_array(_collected_end(true))
 	return run
 
 ## Whether a key press is a member of a bound combo: its modifiers exactly, its key one of the two.
@@ -123,15 +119,12 @@ static func same_mods(combo: Dictionary, event: InputEventKey) -> bool:
 	return (combo["ctrl"] == true) == event.ctrl_pressed and (combo["alt"] == true) == event.alt_pressed \
 		and (combo["shift"] == true) == event.shift_pressed and (combo["meta"] == true) == event.meta_pressed
 
-## The combo a collected set is, under its first key's modifiers: its command, "" for none.
-func combo_of(group: Array[HeldKeys.Hold]) -> String:
-	if group.size() != 2:
-		return ""
-	var first: InputEventKey = group[0].press
-	var keys: Array = [group[0].press.keycode, group[1].press.keycode]
+## The command of the combo two held keys make, under the modifiers of both: "" for none.
+func combo_of(one: InputEventKey, other: InputEventKey) -> String:
 	for combo: Dictionary in bindings.combos():
 		var wanted: Array = combo["keys"]
-		if same_mods(combo, first) and keys[0] != keys[1] and keys[0] in wanted and keys[1] in wanted:
+		if one.keycode != other.keycode and one.keycode in wanted and other.keycode in wanted \
+				and same_mods(combo, one) and same_mods(combo, other):
 			return str(combo["command"])
 	return ""
 
@@ -143,23 +136,18 @@ func _finish(hold: HeldKeys.Hold, cancelled: bool) -> Array[Dictionary]:
 		run.append({"command": hold.release_command, "context": hold.context, "hold": hold})
 	return run
 
-## Once no collected key is down: the set's binding (none when cancelled), and the set cleared.
-func _collected_end(cancelled: bool) -> Array[Dictionary]:
-	var run: Array[Dictionary] = []
-	if _collected.is_empty() or _collected.any(func(hold: HeldKeys.Hold) -> bool: return not hold.ended):
-		return run
-	var group: Array[HeldKeys.Hold] = _collected.duplicate()
-	_collected.clear()
-	if cancelled or group.any(func(hold: HeldKeys.Hold) -> bool: return hold.cancelled):
-		return run
-	var combo: String = combo_of(group)
-	if not combo.is_empty():
-		run.append({"command": combo, "context": InputBindings.PLAY, "hold": null})
-		return run
-	for hold: HeldKeys.Hold in group:
-		if hold.ran:
-			continue
-		var command: String = str(bindings.press_binding(hold.context, hold.press).get("command", ""))
-		if not command.is_empty():
-			run.append({"command": command, "context": hold.context, "hold": null})
-	return run
+## What a combo's key runs when let go: the combo with the key pressed last among those still down, else its own binding
+## when it was held alone.
+func _waited(hold: HeldKeys.Hold, still_down: Array[HeldKeys.Hold]) -> Array[Dictionary]:
+	if not hold.collected:
+		return []
+	for at: int in range(still_down.size() - 1, -1, -1):
+		var other: HeldKeys.Hold = still_down[at]
+		var combo: String = combo_of(hold.press, other.press) if other.collected else ""
+		if not combo.is_empty():
+			other.spoiled = true
+			return [{"command": combo, "context": InputBindings.PLAY, "hold": null}]
+	if hold.ran or hold.spoiled:
+		return []
+	var command: String = str(bindings.press_binding(hold.context, hold.press).get("command", ""))
+	return [] if command.is_empty() else [{"command": command, "context": hold.context, "hold": null}]

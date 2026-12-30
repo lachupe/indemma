@@ -158,7 +158,7 @@ func made_up() -> void:
 	warm_up_shipped()
 	fade_twins()
 
-## The see-through twins a fade swaps in while a wall, lid or mound stands in the way (Chamber.translucent_copy(),
+## The see-through twins a fade swaps in while a wall, lid or mound stands in the way (PieceSurfaces.translucent_copy(),
 ## Palette.faded(), MaterialLibrary.see_through()) ask the mesh for nothing the material they replace did not: the walk
 ## above sees only the opaque materials, and the palette's twin goes onto any shader's pieces (a barrow's mound drawn in
 ## the ground's shader, a chamber piece of another shader). palette_fade wrote NORMAL_MAP, and the user's play logs
@@ -177,7 +177,7 @@ func fade_twins() -> void:
 	normal_mapped.normal_enabled = true
 	var opaque: Array[Material] = [Palette.shade(null, Color.WHITE), palette_mapped, ground, StandardMaterial3D.new(), normal_mapped]
 	for material: Material in opaque:
-		var twin: Material = Chamber.translucent_copy(material)
+		var twin: Material = PieceSurfaces.translucent_copy(material)
 		check(twin != null and (not ShaderWarmup.needs_tangents(twin) or ShaderWarmup.needs_tangents(material)),
 			"The fade's twin of %s asks for no tangents the material itself does not" % _named(material))
 		if material is ShaderMaterial:

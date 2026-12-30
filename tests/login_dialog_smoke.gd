@@ -121,7 +121,9 @@ func run() -> void:
 		if feature is LiveCapture:
 			capture = feature
 	check(capture != null, "the capture mode is one of the explorer's features")
-	check(capture.enabled, "and is on with nobody asking: a profile that said nothing captures everything")
+	check(not capture.enabled, "and is off until the player shares something")
+	capture.set_allowed(true)
+	check(capture.enabled, "then on: a profile that said nothing captures everything")
 	capture.close_all_log()
 	capture.root = test_path("login-captures")
 	DirAccess.make_dir_recursive_absolute(capture.root)
@@ -380,4 +382,14 @@ func run() -> void:
 	dialog.back_button.pressed.emit()
 	await settle()
 	check(not link.is_open(), "Back leaves the login: the link is closed and the start window comes back")
+	dialog.set_held(true)
+	serial += 1
+	dialog.show_prompt({"kind": "name", "serial": serial, "text": "By what name do you wish to be known?"}, true)
+	await settle()
+	check(not dialog.visible and dialog.active(), "a prompt arriving while held waits hidden")
+	dialog.set_held(false)
+	await settle()
+	check(dialog.visible and dialog.name_field.has_focus() and dialog.name_field.is_editing(),
+		"releasing the hold shows the login window with the name field focused")
+	dialog.end()
 	end_test(0)

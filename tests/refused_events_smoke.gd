@@ -328,7 +328,7 @@ func sides_and_names() -> void:
 	check(row.which.text == "south · hatch", "an empty package (no `room`: the body's) leaves the map's door and his name")
 
 func the_ice_door() -> void:
-	say(Protocol.MMAPPER_CHAR_SKILLS, {"rows": [{"name": "burning hands", "knowledge": "Good", "mana": 30}], "complete": true})
+	say(Protocol.MMAPPER_CHAR_SKILLS, {"sessionsLeft": 3, "rows": [{"name": "burning hands", "knowledge": "Good", "mana": 30}], "complete": true})
 	enter(ICE_ROOM, ICE, {"w": {"name": "door", "flags": ["closed"]}})
 	var place: Button = row.place_buttons[0]
 	check(not (place.visible and lit(place)), "the Backroom's door merely shut: \"Melt the ice\" is not lit")

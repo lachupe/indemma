@@ -45,6 +45,8 @@ static var player_tree: PackedStringArray = [
 	"Settings › Camera & View › High view",
 	"Settings › Camera & View › Third person",
 	"Settings › Camera & View › First person",
+	"Settings › Camera & View › Reset heights",
+	"Settings › Camera & View › Reduce camera movement",
 	"Settings › Camera & View › Orthographic view",
 	"Settings › Camera & View › See-through walls",
 	"Settings › Camera & View › Exit lines",
@@ -58,6 +60,10 @@ static var player_tree: PackedStringArray = [
 	"Settings › Camera & View › Walking camera in third person › Off",
 	"Settings › Camera & View › Walking camera in third person › Gentle",
 	"Settings › Camera & View › Walking camera in third person › Normal",
+	"Settings › Camera & View › Moving camera in the high view › Two heights",
+	"Settings › Camera & View › Moving camera in the high view › One height",
+	"Settings › Camera & View › Moving camera in the high view › Out a little",
+	"Settings › Camera & View › Moving camera in the high view › Frame the route",
 	"Settings › Camera & View › High view framing › Classic north",
 	"Settings › Camera & View › High view framing › Oblique 3/4",
 	"Settings › Camera & View › Labels in third person: Place names › Show",
@@ -90,13 +96,6 @@ static var player_tree: PackedStringArray = [
 	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.DOOR_NAMES] + " › " + DiscoveryOptions.DOOR_NAMES_NAMES[1],
 	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.SIGNS_EARLY],
 	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.PORTAL_SIGNS],
-	"Settings › Gameplay & Discovery › Examine automatically › Disabled",
-	"Settings › Gameplay & Discovery › Examine automatically › Developer",
-	"Settings › Gameplay & Discovery › Examine automatically › Careful",
-	"Settings › Gameplay & Discovery › Examine automatically › Examine exits automatically",
-	"Settings › Gameplay & Discovery › Examine automatically › Examine doors automatically",
-	"Settings › Gameplay & Discovery › Examine automatically › Examine mobs automatically",
-	"Settings › Gameplay & Discovery › Examine automatically › Examine items and objects automatically",
 	"Settings › Gameplay & Discovery › Lightning flashes › Full",
 	"Settings › Gameplay & Discovery › Lightning flashes › Soft",
 	"Settings › Gameplay & Discovery › Lightning flashes › Off",
@@ -121,6 +120,17 @@ static var player_tree: PackedStringArray = [
 	"Settings › Profiles & Data › Data collection program…",
 	"Settings › Profiles & Data › Send report about this run…",
 	"Settings › Profiles & Data › How map requests work…",
+	"Settings › Profiles & Data › Send rooms",
+	"Settings › Profiles & Data › Send exits",
+	"Settings › Profiles & Data › Send items",
+	"Settings › Profiles & Data › Send creatures",
+	"Settings › Profiles & Data › Send objects",
+	"Settings › Profiles & Data › Send my tickets and bug reports",
+	"Settings › Profiles & Data › Send my avatar",
+	"Settings › Profiles & Data › Examine items",
+	"Settings › Profiles & Data › Examine creatures, never players",
+	"Settings › Profiles & Data › Examine objects",
+	"Settings › Profiles & Data › Do not wait after a fight (developer)",
 	"Settings › Profiles & Data › Player scripts",
 	"Settings › Developer › Developer options",
 	"Settings › Log & Transcript › Full screen transcript",
@@ -156,16 +166,9 @@ static var player_tree: PackedStringArray = [
 	"HUD › Room board & reader",
 	"HUD › Communications",
 	"HUD › Who, where, track & scout",
-	"HUD › Toolbox › Who",
-	"HUD › Toolbox › Where",
-	"HUD › Toolbox › Quests",
-	"HUD › Toolbox › Achievements",
-	"HUD › Toolbox › Track",
-	"HUD › Toolbox › Whois…",
-	"HUD › Toolbox › Locate",
-	"HUD › Toolbox › Scout",
-	"HUD › Toolbox › Maps",
-	"HUD › Toolbox › Weather",
+	"HUD › Toolbox › People",
+	"HUD › Toolbox › Journal",
+	"HUD › Toolbox › Field",
 	"HUD › Toolbox › Group",
 	"HUD › Report a map problem…",
 	"World › Time of day › Dawn",
@@ -319,7 +322,7 @@ static var moves: Array = [
 	["Game › Ground mist › Faint ground mist", "Settings › Gameplay & Discovery › Ground mist › Faint"],
 	["Game › Ground mist › No ground mist", "Settings › Gameplay & Discovery › Ground mist › Off"],
 	["Game › Key hints › ", "Settings › Interface & HUD › Key hints › "],
-	["Developer › Collect descriptions", "Settings › Gameplay & Discovery › Examine automatically › Careful"],
+	["Developer › Collect descriptions", "Settings › Profiles & Data › Examine creatures, never players"],
 	["Game › Capture everything MUME sends", "Settings › Profiles & Data › Capture everything MUME sends"],
 	["Game › Mobs where they belong", "Settings › Gameplay & Discovery › Mobs where they belong"],
 	["Game › Open session logs", "Settings › Profiles & Data › Copy session logs path"],
@@ -717,19 +720,26 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(runs(registry, &"character.skills", func() -> void: (hud.system.get_node("Skills") as Button).pressed.emit()),
 		"Skills and spells has its system button")
 	hud.system.refresh()
+	var side_count: int = 0
 	for group: Array in SideColumn.GROUPS:
 		for pair: Array in group:
+			side_count += 1
 			var tool: Button = hud.toolbox.button_of(pair[1])
 			check(registry.find(pair[1]) != null and tool != null and tool.icon != null and tool.tooltip_text.begins_with(str(pair[0])),
 				"Toolbox %s has its menu entry, icon and name even when disabled" % pair[0])
-	var group_opener: Button = hud.group.group_button
-	var group_open: bool = hud.menu.windows.is_open("group")
-	check(registry.find(GroupButton.ENTRY) != null and group_opener.icon != null and not group_opener.disabled and group_opener.tooltip_text.begins_with("Group")
-		and hud.toolbox.get_node_or_null("Group") == null, "Group has its button by the player's cards, not in the toolbox, and its menu entry")
-	group_opener.pressed.emit()
-	check(hud.menu.windows.is_open("group") != group_open, "the Group button opens or closes the Group window")
-	group_opener.pressed.emit()
-	check(hud.menu.windows.is_open("group") == group_open, "and a second press puts it back")
+	check(side_count == 6, "SideColumn shows 6 window-level buttons: %d" % side_count)
+	var group_opener: Button = hud.toolbox.button_of(&"toolbox.group")
+	check(group_opener != null, "Group has its button in the column of tools")
+	if group_opener != null:
+		var comms: Button = hud.toolbox.button_of(&"game.comms")
+		check(group_opener.get_parent() == comms.get_parent() and group_opener.get_index() == comms.get_index() + 1
+			and hud.group.find_children("*", "Button", false, false).is_empty(),
+			"right after Comms, and no button by the player's cards")
+		var group_open: bool = hud.menu.windows.is_open("group")
+		group_opener.pressed.emit()
+		check(hud.menu.windows.is_open("group") != group_open, "the Group button opens or closes the Group window")
+		group_opener.pressed.emit()
+		check(hud.menu.windows.is_open("group") == group_open, "and a second press puts it back")
 	var column: MenuRegistry.Entry = registry.find(&"view.toolbox")
 	check(hud.toolbox.visible and column.is_ticked(), "the toolbox column starts shown and ticked")
 	registry.run(&"view.toolbox")

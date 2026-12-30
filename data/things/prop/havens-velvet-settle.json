@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-velvet-settle",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-havens-furnishings/havens-velvet-settle.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "havens-velvet-settle",
+    "forlond",
+    "wine velvet settle with carved wood trim"
+   ],
+   "picture": "things/prop/havens-velvet-settle",
+   "shows": "Wine velvet settle with carved wood trim",
+   "source": "meshy/havens-velvet-settle",
+   "verdict": "accepted",
+   "why": "Clean back and arms. Broad unbroken upholstery."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

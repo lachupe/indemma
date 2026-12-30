@@ -14,8 +14,9 @@ Play updates (FEAT.417, tools/finds_updates.py): the client sends what its playe
 `updates` keeps the newest per (store, key, install), diffs each against the CURRENT entry of data/items/items.json
 (items), data/world/exits.json (exits) or data/mobs/mobs.json (mobs), skips what main already has, marks installs that
 disagree on a field as conflicts, and serves a review page (Take / Drop / comment); Submit writes
-<storage>/finds-updates/YYYY-MM-DD-HHMM.json. `apply-updates` deep-merges the taken entries (dictionaries merged,
-leaves and lists replaced, a new key added) with the files' own layout; without --write it prints what would change.
+<storage>/finds-updates/YYYY-MM-DD-HHMM.json. `apply-updates` merges the taken entries (dictionaries merged, leaves
+replaced, lists joined, a new key added; what stays out, and tools/mob_sides.py's hold, are in tools/finds_updates.py's
+docstring) with the files' own layout; without --write it prints what would change.
 With --write it refuses unless HEAD is a branch (not main) on the latest origin/main, then logs taken / dropped in
 keep/ (verdict taken, dropped with the reason) and deletes the records on the Worker (they are already gone after a
 pull; a missing one is no error). Applying twice changes nothing. Absorbs FEAT.406.
@@ -530,21 +531,28 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
     out = args.out or default_out()
     if args.command == "updates":
         import finds_updates  # noqa: PLC0415
-        rows, same, older = finds_updates.build_rows(finds_updates.stored_updates(out), root, args.store)
+
+        from bake.shared import paths  # noqa: PLC0415
+
+        rows, same, older = finds_updates.build_rows(finds_updates.stored_updates(out), root, args.store,
+                                                    finds_updates.player_names(Path(paths.storage())))
         print(f"{len(rows)} updates to review; {len(same)} already in main; {len(older)} replaced by a newer one")
         if rows:
-            from bake.shared import paths  # noqa: PLC0415
             path = finds_updates.serve(rows, same, older, args.port, Path(paths.storage()))
             if path:
                 print(f"Decisions: {path}\nApply on a fresh branch: python3 tools/finds.py apply-updates {path} --write")
         return 0
     if args.command == "apply-updates":
         import finds_updates  # noqa: PLC0415
+
+        from bake.shared import paths  # noqa: PLC0415
+
         decisions = json.loads(args.decisions.read_text())
         if args.write and (why := finds_updates.on_fresh_branch(root)):
             print(why, file=sys.stderr)
             return 1
-        lines, taken = finds_updates.apply_decisions(decisions, root, args.write)
+        lines, taken = finds_updates.apply_decisions(decisions, root, args.write,
+                                                    finds_updates.player_names(Path(paths.storage())))
         print("\n".join(lines) if lines else "Nothing to change (already applied, or nothing taken).")
         if args.write:
             stored = [r for r in finds_updates.stored_updates(out)]

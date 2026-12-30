@@ -298,10 +298,14 @@ static func frames(tree: SceneTree, count: int) -> void:
 
 static func settle_ground(tree: SceneTree, app: MapExplorer, most_seconds: float = 120.0) -> void:
 	await frames(tree, 4)
+	if not is_instance_valid(app):
+		return
 	var waited: float = 0.0
 	while waited < most_seconds and (not app.window.pending.is_empty() or not app.window.drawn_whole()):
 		await tree.create_timer(0.25).timeout
 		waited += 0.25
+		if not is_instance_valid(app):
+			return
 	app.world_terrain.settle_ground()
 	await frames(tree, 3)
 

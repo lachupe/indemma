@@ -1128,6 +1128,78 @@
      "terrain": "CITY"
     }
    }
+  },
+  {
+   "name": "a room of land stated wet is water, one stated dry keeps the land it has",
+   "rooms": [
+    {
+     "id": "300",
+     "terrain": "FIELD",
+     "name": "Placid Pond",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "exits": {
+      "south": "301"
+     }
+    },
+    {
+     "id": "301",
+     "terrain": "FIELD",
+     "name": "Pier upon a Small Pond",
+     "at": [
+      0,
+      -1,
+      0
+     ],
+     "exits": {
+      "north": "300",
+      "south": "302"
+     }
+    },
+    {
+     "id": "302",
+     "terrain": "CITY",
+     "name": "A Street",
+     "at": [
+      0,
+      -2,
+      0
+     ],
+     "exits": {
+      "north": "301"
+     }
+    }
+   ],
+   "spaces": [],
+   "overlay": {
+    "300": {
+     "water_dry": {
+      "ground": "water",
+      "origin": "hand",
+      "evidence": "x"
+     }
+    },
+    "301": {
+     "water_dry": {
+      "ground": "water",
+      "origin": "hand",
+      "evidence": "x"
+     }
+    }
+   },
+   "expect": {
+    "300": {
+     "natural": "",
+     "terrain": "WATER"
+    },
+    "301": {
+     "natural": "",
+     "terrain": "WATER"
+    }
+   }
   }
  ]
 }

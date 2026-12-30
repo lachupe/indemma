@@ -193,7 +193,6 @@ func take_up(sets: Variant, key: String) -> void:
 		part.name = "inside" if layer == 1 else "map"
 		part.mesh = layer_mesh(one)
 		part.material_override = material()
-		part.set_instance_shader_parameter(&"shell_storey", float(key.get_slice("|", 1)))
 		DrawReach.none(part)
 		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		node.add_child(part)

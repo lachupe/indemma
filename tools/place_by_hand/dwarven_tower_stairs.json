@@ -1,0 +1,18 @@
+{
+	"name": "dwarven-tower-stairs",
+	"who": "FEAT.844, Codex, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:72",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"fields": {"place": {"exit:up": {"at": [0.4, 2.1], "facing": 270.0}}},
+			"evidence": "FEAT.844, Codex, 2026-12-29. Barazinbar narrows to a radius of seven metres over the sparring floor. Keep the west-facing flight to the Mazurbul along the north half, inside that shell and off the way west. Undo: drop this line."
+		},
+		{
+			"room": "map:119449",
+			"frame": "space:the-dwarven-halls-of-the-blue-mountains",
+			"fields": {"place": {"exit:up": {"at": [0.8, 2.7], "facing": 270.0}}},
+			"evidence": "FEAT.844, Codex, 2026-12-29. Zirakzigil has a ring of stone inside its peak. Set the west-facing flight to the Mazurbul under the north slope inside the ring, clear of the south, east and west ways. Undo: drop this line."
+		}
+	]
+}

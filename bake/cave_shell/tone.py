@@ -59,14 +59,36 @@ def stone_of(rooms):
     return "hewn" if 2 * sum(r.owner in HEWN_FINISHES for r in rooms) >= len(rooms) else ""
 
 
+ICE_IN = 1.0
+ICE_REACH = 3.0
+
+
 def weights(f, px, py):
-    """[(room, (n,) weight)] of a field's rooms at plan points: near 1 within a room's middle, falling off past it over a few units."""
+    """[(room, (n,) weight)] of a field's rooms at plan points: near 1 within a room's middle, falling off past it over a few units. Inside
+    an ice room no other stone weighs; it comes in from ICE_IN inside that room's side, across ICE_REACH."""
+    clear = np.ones(px.shape)
+    for r in f.members:
+        if r.stone == "ice":
+            (cx, cy), (hx, hy) = r.centre, r.half
+            dx, dy = np.abs(px - cx) - hx, np.abs(py - cy) - hy
+            past = np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) + np.minimum(np.maximum(dx, dy), 0)
+            clear = np.minimum(clear, np.clip((past + ICE_IN) / ICE_REACH, 0, 1))
     out = []
     for r in f.members:
         (cx, cy), (hx, hy) = r.centre, r.half
         away = np.hypot(np.maximum(np.abs(px - cx) - hx * 0.6, 0), np.maximum(np.abs(py - cy) - hy * 0.6, 0))
-        out.append((r, 1.0 / (away * away + 1.0) ** 2))
+        w = 1.0 / (away * away + 1.0) ** 2
+        out.append((r, w if r.stone == "ice" else w * clear))
     return out
+
+
+def ice_share(f, px, py):
+    """(n,) how much of a plan point is ice (weights())."""
+    ice, total = np.zeros(px.shape), np.zeros(px.shape)
+    for r, w in weights(f, px, py):
+        total += w
+        ice += w * (r.stone == "ice")
+    return ice / total
 
 
 def at(f, px, py):
@@ -88,6 +110,7 @@ STAIN_WORDS = {"organic": r"\b(fung(?:us|i|al)|mou?ld(?:y|ering)?|mildew\w*|slim
                           r"refuse|offal|rott(?:ing|en)|decay\w*|putrid|fetid|foul|stench|reek\w*|mushrooms?|toadstools?)\b",
                "mineral": r"\b(salt(?:s|y|petre)?|nitre|ores?|veins?|calcite|flowstone|mineral\w*|glitter\w*|"
                           r"sparkl\w*|glint\w*|encrust\w*|crust(?:ed|s)?)\b"}
+ICE_CRUST = re.compile(r"\b(?:en)?crust(?:ed|s|ing)?\b(?=[^.;,]{0,60}?\b(?:ice|frost|rime|snow)\b)|\b(?:ice|icy|frozen|frost|snow)[ -](?:en)?crust(?:ed|s|ing)?\b")
 CRYSTAL = re.compile(r"\b(?:crystal(?:s|line)?|quartz\w*|amethysts?|geodes?)\b")
 CRYSTAL_NOT = re.compile(r"\b(?:crystal|quartz)\w*[ -](?:lamps?|chandeliers?|balls?|orbs?|globes?|spheres?|goblets?|glass\w*|vases?|bottles?|"
                          r"flasks?|vials?|decanters?|windows?|panes?|clear|figurines?|statues?|lanterns?|bowls?|cups?|prisms?|eyes?|tears?|ice)\b"
@@ -105,6 +128,12 @@ LAIR_WORDS = re.compile(r"\b(lairs?|dens?|nests?|warrens?|holds?|burrows?|pits?)
 STAIN_PATCH = 2.3
 
 
+SHELL_FLOORS = {"earth": "earth", "planks": "wood"}
+GROUND_SAID = re.compile(r"\b(?:earth\w*|dirt\w*|soil|clay|loam|mud\w*|sand\w*)\b|\b(?:composed|made) of\b[^.!?]*\bdust\b", re.I)
+DUST_SAID = re.compile(r"\bdust", re.I)
+ROTTED_IN_MUD = re.compile(r"\brott(?:en|ing)\b[^.!?]{0,60}\bmud\b", re.I)
+
+
 def surface_of(room):
     """The surface of a room's walls and ceiling (LAYERS): wood or web where its words make it a tree's hollow (tree_of_text()), ice where
     they make it ice, earth or mud where they dig it through earth (ground_of_text()), the surface of the hollow's rock where they name one
@@ -120,13 +149,29 @@ def surface_of(room):
     return "hewn" if room.owner in HEWN_FINISHES else ""
 
 
+def read_floor_of(room):
+    laid, desc = getattr(room, "laid", ""), getattr(room, "desc", "")
+    if laid == "earth" and DUST_SAID.search(desc) and not GROUND_SAID.search(desc):
+        return ""
+    if laid == "planks" and ROTTED_IN_MUD.search(desc):
+        return "mud"
+    return SHELL_FLOORS.get(laid, "")
+
+
 def floor_surface_of(room):
     """The surface of a room's floor: earth or mud where its words lay it so, though its walls are rock (6854: "the dirt floor"), else its
     walls'."""
     if getattr(room, "tree", ("", ""))[1]:
         return room.tree[1]
-    floor = getattr(room, "ground", ("", ""))[1]
+    floor = getattr(room, "ground", ("", ""))[1] or read_floor_of(room)
+    if floor == "earth" and wet_underfoot(getattr(room, "desc", "")):
+        floor = "mud"
     return floor if floor and room.stone != "ice" else surface_of(room)
+
+
+def wet_underfoot(desc):
+    return any(MUD.search(s) and MARK_FLOOR.intersection(re.findall(r"[a-z]+", s))
+               for s in re.split(r"[.!?]+", (desc or "").lower()))
 
 
 MARK_MIDDLE = 128
@@ -426,11 +471,11 @@ def trees_of_frame(words):
 
 def overlays_of_text(text, name=""):
     """{overlay: amount 0..1} a room's text gives its rock: a word counts in a sentence that names the rock (ROCK), as the tones; organic
-    and mineral in any sentence; crystal where its name or a sentence joins crystal to the hollow (crystal_of_text())."""
+    and mineral in any sentence, a crust of ice being neither (ICE_CRUST); crystal where its name or a sentence joins crystal to the hollow (crystal_of_text())."""
     every = re.split(r"[.!?]+", " ".join((text or "").lower().split()))
     sentences = [s for s in every if ROCK.search(s)]
     out = {name: 1.0 for name, words in OVERLAY_WORDS.items() if any(re.search(words, s) for s in sentences)}
-    out.update({name: 1.0 for name, words in STAIN_WORDS.items() if any(re.search(words, s) for s in every)})
+    out.update({name: 1.0 for name, words in STAIN_WORDS.items() if any(re.search(words, ICE_CRUST.sub(" ", s)) for s in every)})
     if crystal_of_text(name, text):
         out["crystal"] = 1.0
     return out

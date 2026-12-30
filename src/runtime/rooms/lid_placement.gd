@@ -1,8 +1,12 @@
 class_name LidPlacement
 extends RefCounted
+
+const UNSTRETCHED: Rect2 = Rect2(0.0, 0.0, 1.0, 1.0)
+
 static func of_house(catalogue: MapCatalogue, cluster: Dictionary, active: StringName, from: Vector3i) -> Transform3D:
 	var anchor := TypedRead.text(cluster, "anchor")
-	if BuildingIndex.resolved(catalogue, "crowns").has(anchor):
+	var tower := TypedRead.dict(BuildingIndex.tower_bodies(), anchor)
+	if BuildingIndex.resolved(catalogue, "crowns").has(anchor) or not TypedRead.arr(tower, "placements").is_empty():
 		return planned_transform(catalogue.layout, cluster, active, from)
 	return lid_transform(catalogue.layout, cluster, active, from)
 
@@ -44,24 +48,29 @@ static func lid_transform(layout: MapLayout, cluster: Dictionary, active: String
 		tall = maxf(tall, layout.scale_of(str(room)))
 	if tall > 0.0 and tall < 1.0:
 		placed.basis = Basis.from_scale(Vector3(1.0, tall, 1.0))
+	var over := drawn_over(layout, cluster["rooms"], cells, anchor_cell)
+	if over == UNSTRETCHED:
+		return placed
+	placed.origin += Vector3(over.position.x * Grid.SIZE, 0.0, -over.position.y * Grid.SIZE)
+	placed.basis = Basis.from_scale(Vector3(over.size.x, placed.basis.get_scale().y, over.size.y))
+	return placed
+
+static func drawn_over(layout: MapLayout, rooms: Array, cells: Array, anchor_cell: Vector3i) -> Rect2:
 	var boxed := Rect2()
 	var drawn := Rect2()
 	for i: int in range(cells.size()):
 		var cell: Vector3i = cells[i]
 		var square := Rect2(Vector2(cell.x - 0.5, cell.y - 0.5), Vector2.ONE)
-		var room: Rect2 = layout.rect_of(str(cluster["rooms"][i]))
+		var room: Rect2 = layout.rect_of(str(rooms[i]))
 		boxed = square if i == 0 else boxed.merge(square)
 		drawn = room if i == 0 else drawn.merge(room)
 	if not drawn.has_area() or (absf(drawn.position.x - boxed.position.x) < MapLayout.RECT_EPSILON
 			and absf(drawn.position.y - boxed.position.y) < MapLayout.RECT_EPSILON
 			and absf(drawn.end.x - boxed.end.x) < MapLayout.RECT_EPSILON and absf(drawn.end.y - boxed.end.y) < MapLayout.RECT_EPSILON):
-		return placed
+		return UNSTRETCHED
 	var stretch := Vector2(drawn.size.x / boxed.size.x, drawn.size.y / boxed.size.y)
 	var middle := Vector2(anchor_cell.x, anchor_cell.y)
-	var moved: Vector2 = drawn.position + (middle - boxed.position) * stretch - middle
-	placed.origin += Vector3(moved.x * Grid.SIZE, 0.0, -moved.y * Grid.SIZE)
-	placed.basis = Basis.from_scale(Vector3(stretch.x, placed.basis.get_scale().y, stretch.y))
-	return placed
+	return Rect2(drawn.position + (middle - boxed.position) * stretch - middle, stretch)
 
 ## The highest floor a building's rooms on their ground (base_rooms()) on the world's ground storey stand on (GroundHeight.room_floor(): where each room is built, and its
 ## walls with it); NAN without the land or off that storey. Not the highest ground over their rectangle: the land rising at one corner of

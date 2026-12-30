@@ -259,7 +259,17 @@ func check_boulder_fits() -> void:
 func check_out_of_gap(holder: Node3D, leaf: MeshInstance3D, wide: float, label: String) -> void:
 	var door: Door = Door.of(leaf)
 	var into: Transform3D = door.frame.affine_inverse()
-	for away: bool in [false, true]:
+	if door.laid != null:
+		WayLid.turn_leaf(null, door.open_angle, leaf)
+		check(not leaf.visible and door.laid.visible and door.laid.get_child_count() > 0, "%s, %.1f wide, open: the stones lie laid out" % [label, wide])
+		for laid: Node in door.laid.get_children():
+			var rock := laid as MeshInstance3D
+			var lies: AABB = into * door.laid.transform * rock.transform * rock.mesh.get_aabb()
+			check(lies.position.x >= WayRubbleLook.LANE - 0.02 or lies.end.x <= -WayRubbleLook.LANE + 0.02,
+				"%s, %.1f wide: a laid stone stands beside the way (%s)" % [label, wide, lies])
+		WayLid.turn_leaf(null, 0.0, leaf)
+		check(leaf.visible and not door.laid.visible, "%s, %.1f wide, shut: only the heap stands" % [label, wide])
+	for away: bool in [false, true] if door.laid == null else []:
 		if away:
 			door.away_hinge = WayLid.away_hinge(null, leaf)
 		door.away = away
@@ -463,6 +473,15 @@ func check_field_wall_gate() -> void:
 	var box_a: AABB = leaf_piece_bounds(way_a)
 	check(box_a.has_volume() and box_a.end.y <= 1.55 + 0.02,
 		"field gate in drystone wall stays within wall height 1.55 (top %.2f)" % box_a.end.y)
+	var small_row: Dictionary = make_field_wall_row({"kind": "field_gate", "material": "timber", "size": [2.75, 1.62]})
+	small_row["faces"]["a"].merge({"flanks": [0.95, 0.9], "course_top": 1.62}, true)
+	var small: WayObject = WayObject.make(small_row, "a", 0.5)
+	holder.add_child(small)
+	small.draw_state(false, true)
+	check(absf(float(WayObject.opening_of(small_row, "a")["height"]) - 1.62) < 0.01,
+		"a gate in a room drawn at half scale is as tall as its course in the room's units, not cut to the flanks' world height (got %.2f)" % float(WayObject.opening_of(small_row, "a")["height"]))
+	var drawn: AABB = small.transform * leaf_piece_bounds(small)
+	check(absf(drawn.end.y - 0.81) < 0.06, "that gate is drawn 0.81 high beside its course of 0.81 (top %.2f)" % drawn.end.y)
 	var way_b: WayObject = WayObject.make(per_row, "b")
 	holder.add_child(way_b)
 	check(way_b.leaf_kind() == "kit", "indoor barn face keeps kit kind (%s)" % way_b.leaf_kind())

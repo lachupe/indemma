@@ -99,6 +99,7 @@ class Baked:
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
         self.room_crowns = self.read(os.path.join(kit, "beorn_crowns.json"))["crowns"]
         self.room_crowns.update(self.read(os.path.join(kit, "shack_crowns.json"))["crowns"])
+        self.towers = self.read(os.path.join(kit, "tower_bodies.json"))["crowns"]
         for key, plan in self.read(os.path.join(kit, "shack_roofs.json"))["roofs"].items():
             row = edges["world"].get(key)
             if row and row[2:4] == plan["size"] and abs(row[5] - plan["tall"]) < 1e-6 and plan["placements"] and any(
@@ -109,6 +110,8 @@ class Baked:
             if room_roof_fits(key, plan, self.clusters.get(key, {}), edges["frames"]):
                 self.room_crowns[key] = plan
         self.outer = outer_rows(kit)
+        self.plain_lids = self.read(os.path.join(kit, "plain_lids.json"))
+        self.plain_frames = edges["frames"]
         sockets = self.read(os.path.join(world, "surface.json"))["sockets"]["list"]
         self.town_fronts = town_fronts(sockets, self.read(os.path.join(root, "data", "props", "imported_pieces.json"))["pieces"], root)
         self.plots = self.read(os.path.join(kit, "street_plots.json"))
@@ -194,13 +197,68 @@ def lidded(cluster, lids):
     return bool(under_sky) and all(room in lids for room in under_sky)
 
 
+def crowned(cluster, world):
+    return not modelled(cluster.get("roof", {})) and lidded(cluster, {room for plan in world.room_crowns.values() for room in plan["rooms"]})
+
+
+def modelled(roof):
+    return bool(roof.get("smial") or roof.get("model_over") or (roof.get("house") or {}).get("model"))
+
+
+def plain_lidded(cluster, table, frames):
+    roof = cluster.get("roof", {})
+    key = next((table["of"][room] for room in cluster["rooms"] if room in table["of"]), None)
+    if key is None or modelled(roof):
+        return False
+    plan = table["roofs"][key]
+    rows = frames.get(plan["frame"], {}).get("rooms", {})
+    base = rows.get(plan["block"])
+    if not base:
+        return False
+    for room, own in plan["at"].items():
+        held = rows.get(room)
+        if room not in cluster["rooms"] or not held or math.dist(held[2:4], own[2:]) >= .002:
+            return False
+        if math.dist([held[i] + held[i + 2] / 2 - base[i] - base[i + 2] / 2 for i in range(2)], own[:2]) >= .002:
+            return False
+    return lidded(cluster, set(plan["at"]) | set(plan["bare"]))
+
+
 def row(drawer, place, rooms, world, people, frame, cells=0, reason=""):
     return {"reason": reason, "drawer": drawer, "place": place, "rooms": rooms, "people": people or "unknown", "frame": str(frame), "type": building_type(world, rooms),
             "ruined": ruined(world, rooms), "cells": cells or len(rooms)}
 
 
+def kit_rooms(world):
+    kit = set(world.plot_rooms)
+    for crowns in (world.bree, world.fornost, world.room_crowns):
+        for anchor, crown in crowns.items():
+            kit.update(crown["rooms"])
+            if not crown.get("upper_rooms"):
+                continue
+            cluster = world.clusters.get(anchor, {})
+            cells = dict(zip(cluster.get("rooms", ()), cluster.get("cells", ()), strict=True))
+            if len(cells) != 2 or crown["rooms"] != [anchor] or anchor not in cells or not any(p["key"].startswith("s1/") for p in crown["placements"]):
+                continue
+            x, y, level = cells[anchor]
+            for room in crown["upper_rooms"]:
+                exits = world.rooms[room]["exits"]
+                if world.rooms[room]["sky"] != "roofed" or str(exits.get("down", {}).get("target")) != anchor:
+                    continue
+                if any(exits.get(side, {}).get("target") for side in ("north", "east", "south", "west")):
+                    continue
+                if room in cells and tuple(cells[room]) == (x, y, level + 1):
+                    kit.add(room)
+    return kit
+
+
+def tower_rooms(world):
+    return {room for anchor, body in world.towers.items() if body.get("placements")
+            for room in world.clusters.get(anchor, {}).get("rooms", ())}
+
+
 def roofs(world):
-    kit = {room for crowns in (world.bree, world.fornost, world.room_crowns) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
+    kit = kit_rooms(world) | tower_rooms(world)
     planned = {room for plan in world.outer.values() if plan.get("way") for room in plan["rooms"]}
     found = []
     for key, cluster in world.clusters.items():
@@ -210,7 +268,8 @@ def roofs(world):
         roof = cluster["roof"]
         people = roof["culture_around"]
         frame = world.frame_of.get(key, "")
-        for drawer, rooms in split(world, members, roof, people, kit | set(members) if lidded(cluster, world.lids) else kit, planned):
+        whole = lidded(cluster, world.lids) or plain_lidded(cluster, world.plain_lids, world.plain_frames)
+        for drawer, rooms in split(world, members, roof, people, kit | set(members) if whole else kit, planned):
             sites = {cell for room, cell in zip(cluster["rooms"], cluster["cells"], strict=False) if room in rooms}
             reason = roof_reason(world, rooms, roof, people) if drawer == "roof_stays" else ""
             found.append(row(drawer, rooms[0], rooms, world, people, frame, len(sites), reason))
@@ -293,7 +352,8 @@ def icon_drawer(world, space, record, way, front, facts, people):
     if display == "legendhome":
         if not facts.get("lh"):
             return ""
-        return "kit_portal" if str((record.get("front") or {}).get("to", "")) in world.homes else "legend_home"
+        planned = space in world.outer or str((record.get("front") or {}).get("to", "")) in world.homes
+        return "kit_portal" if planned else "legend_home"
     if way.get("dir") in ("up", "down"):
         return ""
     if space in world.town_fronts:
@@ -331,7 +391,7 @@ def roofed_by_kit(world, record):
         if fitted_plan(world, cluster["roof"]):
             if frame is None or any(world.drawn_in.get(room) != frame for room in cluster["rooms"]):
                 return False
-        elif not lidded(cluster, world.lids):
+        elif not (lidded(cluster, world.lids) or plain_lidded(cluster, world.plain_lids, world.plain_frames) or crowned(cluster, world)):
             return False
     return bool(held) and all(world.lids[room]["frame"] == frame for room in rooms & world.lids.keys())
 
@@ -419,7 +479,7 @@ def risen(now, record):
 
 
 def roofed_off_kit(world):
-    kit = {room for crowns in (world.bree, world.fornost, world.room_crowns) for crown in crowns.values() for room in crown["rooms"]} | world.plot_rooms
+    kit = kit_rooms(world)
     kit |= {room for space in world.outer.values() if space.get("way") for room in space["rooms"]}
     return sorted((room for room, facts in world.rooms.items() if facts["sky"] == "roofed" and room not in kit), key=int)
 

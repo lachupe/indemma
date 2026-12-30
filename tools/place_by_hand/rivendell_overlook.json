@@ -1,0 +1,29 @@
+{
+	"name": "rivendell-overlook",
+	"who": "House kit Rivendell, MAPEDIT.1599, 2026-12-29",
+	"rooms": [
+		{
+			"room": "map:104131",
+			"frame": "space:rivendell-2",
+			"fields": {
+				"wall_kits_by_side": {"west": "rivendell_wall"}
+			},
+			"evidence": "Bridge Overlook has a white stone edge. Match the white balcony doorway at 104123 on the side with the exit to the chamber. Undo: drop this line."
+		}
+	],
+	"spaces": {
+		"space:the-chamber-of-secrets": {
+			"replace": true,
+			"display": "instance",
+			"family": "legend",
+			"name": "The Chamber of Secrets",
+			"rooms": ["map:119764"],
+			"front": "map:104131 west",
+			"portals": {
+				"map:104131 west": {"look": "door", "facing": 90.0}
+			},
+			"evidence": "MAPEDIT.1599. The chamber's only exit returns east to Bridge Overlook. Give it a private doorway like Alderik's Chamber, facing out onto the balcony. Keep the rough hewn stone inside and the rock hill rejected by the user on 2026-09-30 off the balcony. Undo: drop this line and restore the cave rejection and census row."
+		}
+	},
+	"watch": [104131, 119764, 104123, 18141, 95142]
+}

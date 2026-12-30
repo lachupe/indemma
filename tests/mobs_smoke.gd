@@ -274,19 +274,22 @@ func run() -> void:
 	# Only the body is swapped: the figure keeps what the fight gave it.
 	var before: EntityView = occupants.views[6]
 	before.position = Vector3(3.0, 0.0, -4.0)
-	before.marks.set_selected(true)
+	before.marks.set_targeted(true)
 	before.set_casting(true)
 	before.set_pose("sitting")
 	var old_body: Array[Node] = before.get_children().filter(func(child: Node) -> bool:
-		return child != before.plate and child != before.marks.selection)
+		return child != before.plate and child != before.marks.target_ring)
 	RoomOccupantsBodies.refresh_appearance(occupants, "renegade uruk")
 	var after: EntityView = occupants.views[6]
 	check(after == before and after.position == Vector3(3.0, 0.0, -4.0), "the figure is drawn again where it stood")
 	# The old body is freed, or back in the room's pool (RigPool), out from under the figure.
 	check(old_body.all(func(child: Node) -> bool: return child.is_queued_for_deletion() or child.get_parent() != after),
 		"with a new body")
-	check(after.marks.selection != null and after.marks.selection.visible, "still wearing the target ring")
+	check(after.marks.target_ring != null and after.marks.target_ring.visible, "still wearing the target ring")
 	check(after.casting and after._pose == "sit", "and still casting, sitting where it was")
+	after.marks.set_chosen(true)
+	RoomCorpses.show_as_thing(after, "a renegade uruk")
+	check(not after.marks.target_ring.visible and not after.marks.chosen_ring.visible, "a corpse wears neither ring")
 	check(RoomOccupantsBodies.appearance_for(occupants, {"name": "*Gandalf*", "type": "ally"}).get("by_hand", false) == false,
 		"players are never given a creature's body")
 	db.unassign("renegade uruk")

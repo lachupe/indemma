@@ -4,6 +4,7 @@ extends PanelContainer
 signal answered(text: String, command: String)
 
 const MAX_VISIBLE_PICKS: int = 6
+const DEFAULT_BOTTOM_OFFSET: float = -232.0
 
 var caption := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var field := LineEdit.new()
@@ -25,6 +26,7 @@ var _selected_style: StyleBoxFlat
 var _normal_style: StyleBoxEmpty
 var _opening: bool = false
 var _return_focus: Control
+var _only_pick: bool = false
 
 func _init() -> void:
 	name = "PromptField"
@@ -56,7 +58,7 @@ func _init() -> void:
 	pick.name = "Pick"
 	pick.custom_minimum_size.x = 110.0
 	pick.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	pick.keep_editing_on_text_submit = false
+	pick.keep_editing_on_text_submit = true
 	pick.text_submitted.connect(func(_t: String) -> void: confirm_pick())
 	pick.text_changed.connect(_on_pick_text_changed)
 	pick.focus_entered.connect(_on_pick_focus_entered)
@@ -86,7 +88,7 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	offset_bottom = -232.0
+	offset_bottom = DEFAULT_BOTTOM_OFFSET
 
 func attach_search(line: LineEdit, results: Control, go: Button) -> void:
 	search = line
@@ -113,13 +115,16 @@ func ask_search() -> void:
 		search.edit()
 
 func ask(label: String, run_command: String, initial: String = "", taker: Callable = Callable(),
-		pick_from: PackedStringArray = PackedStringArray(), picking: bool = false) -> void:
+		pick_from: PackedStringArray = PackedStringArray(), picking: bool = false, only_pick: bool = false) -> void:
 	leave_search()
 	_remember_focus()
 	caption.text = label if label.ends_with(":") else label + ":"
 	command = run_command
 	handler = taker
 	pick_row.visible = picking
+	_only_pick = picking and only_pick
+	field.visible = not _only_pick
+	pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL if _only_pick else Control.SIZE_FILL
 	picks = pick_from if picking else PackedStringArray()
 	pick.text = initial if picking else ""
 	field.text = "" if picking else initial
@@ -128,7 +133,7 @@ func ask(label: String, run_command: String, initial: String = "", taker: Callab
 	for option: String in picks:
 		popup.add_item(option)
 	pick_button.disabled = picks.is_empty()
-	var focus_pick: bool = picking and initial.is_empty()
+	var focus_pick: bool = picking and (only_pick or initial.is_empty())
 	_opening = true
 	if picking:
 		_update_filtered(focus_pick)
@@ -148,16 +153,20 @@ static func filter_candidates(candidates: PackedStringArray, query: String) -> P
 	var needle: String = query.strip_edges().to_lower()
 	if needle.is_empty():
 		return candidates.duplicate()
+	var exact: PackedStringArray = []
 	var prefix: PackedStringArray = []
 	var middle: PackedStringArray = []
 	for option: String in candidates:
 		var folded: String = option.to_lower()
-		if folded.begins_with(needle):
+		if folded == needle:
+			exact.append(option)
+		elif folded.begins_with(needle):
 			prefix.append(option)
 		elif folded.contains(needle):
 			middle.append(option)
-	prefix.append_array(middle)
-	return prefix
+	exact.append_array(prefix)
+	exact.append_array(middle)
+	return exact
 
 func selected_pick() -> String:
 	if selected_index >= 0 and selected_index < filtered_picks.size():
@@ -197,8 +206,12 @@ func _hide_pick_list() -> void:
 
 func _update_filtered(show_list: bool) -> void:
 	filtered_picks = filter_candidates(picks, pick.text)
-	selected_index = 0 if not filtered_picks.is_empty() else -1
+	selected_index = 0 if not filtered_picks.is_empty() and (not _only_pick or _completes(filtered_picks[0])) else -1
 	_rebuild_pick_list(show_list)
+
+func _completes(option: String) -> bool:
+	var typed: String = pick.text.strip_edges().to_lower()
+	return not typed.is_empty() and option.to_lower().begins_with(typed)
 
 func _rebuild_pick_list(show_list: bool) -> void:
 	for child: Node in pick_list_box.get_children():
@@ -244,7 +257,7 @@ func _on_pick_gui_input(event: InputEvent) -> void:
 		pick.accept_event()
 	elif event.is_action_pressed("ui_up", true):
 		if not filtered_picks.is_empty():
-			selected_index = clampi(selected_index - 1, 0, filtered_picks.size() - 1)
+			selected_index = clampi(selected_index - 1, -1 if _only_pick else 0, filtered_picks.size() - 1)
 			_rebuild_pick_list(true)
 		pick.accept_event()
 
@@ -263,6 +276,9 @@ func choose(option: String) -> void:
 	pick.text = option
 	pick.caret_column = pick.text.length()
 	_hide_pick_list()
+	if _only_pick:
+		submit("")
+		return
 	if is_inside_tree():
 		field.grab_focus()
 		field.edit()

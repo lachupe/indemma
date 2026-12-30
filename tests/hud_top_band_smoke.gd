@@ -33,11 +33,11 @@ func run() -> void:
 		"the portrait is a square about 97 at 880 high, its circle larger than the old 66: %s" % frame.portrait.size)
 	check(frame.size.y <= 110.0, "the frame stays about 96 high: %.0f" % frame.size.y)
 	check(is_equal_approx(frame.hp.size.y, UnitFrame.HERO_HP) and is_equal_approx(frame.mana.size.y, UnitFrame.HERO_THIN)
-		and is_equal_approx(frame.moves.size.y, UnitFrame.HERO_THIN), "hit points 17 high, mana and moves 9")
+		and is_equal_approx(frame.moves.size.y, UnitFrame.HERO_THIN), "hit points 17 high, mana and moves 13 for their figures")
 	check(frame.hp.size.x >= 220.0 and frame.mana.size.x == frame.hp.size.x and frame.moves.size.x == frame.hp.size.x,
 		"the three tracks are long and as long as one another: %.0f" % frame.hp.size.x)
-	check(frame.hp.centred and frame.hp.show_text and not frame.mana.show_text and not frame.moves.show_text,
-		"the figures stand in the hit-point track only; no written headings")
+	check(frame.hp.centred and frame.hp.show_text and frame.mana.centred and frame.mana.show_text and frame.moves.centred and frame.moves.show_text,
+		"each track has its figures in it; no written headings")
 	check(frame.hp.segments == UnitFrame.SEGMENTS and frame.mana.segments == UnitFrame.SEGMENTS, "the tracks are segmented")
 	var effects: Rect2 = frame.effects_rect()
 	check(effects.position.y >= frame.moves.get_rect().end.y and effects.position.x < frame.hp.position.x
@@ -68,7 +68,7 @@ func run() -> void:
 	var group := GroupFrames.new()
 	root.add_child(group)
 	group.watch(state)
-	group.place(Vector2(400.0, 20.0), 700.0, 200.0, 20.0)
+	group.place(Vector2(400.0, 20.0), 700.0, 200.0)
 	state.receive(Protocol.GROUP_SET, [you(), ally(10, "Elda"), ally(11, "Borin")])
 	group.refresh()
 	await process_frame
@@ -86,7 +86,7 @@ func run() -> void:
 	for index: int in range(20):
 		list.append(ally(20 + index, "Member%d" % index))
 	state.receive(Protocol.GROUP_SET, list)
-	group.place(Vector2(400.0, 20.0), 1100.0, 260.0, 20.0)
+	group.place(Vector2(400.0, 20.0), 1100.0, 260.0)
 	await process_frame
 	var shown_most: int = int(group.view.settings()["most_shown"])
 	check(group.shown.size() <= shown_most and group.left_out == 20 - group.shown.size() and group.more != null
@@ -105,7 +105,7 @@ func run() -> void:
 			reach = maxf(reach, (child as Control).get_rect().end.x)
 	check(reach <= 1100.0 + 0.5 and group.get_rect().end.y <= 260.0 + 0.5, "within the band: %.0f wide" % reach)
 	for width: float in [100.0, 17.5]:
-		group.place(Vector2(400.0, 20.0), width, 200.0, 20.0)
+		group.place(Vector2(400.0, 20.0), width, 200.0)
 		await process_frame
 		reach = 0.0
 		for child: Node in group.get_children():

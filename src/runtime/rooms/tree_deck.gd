@@ -40,7 +40,9 @@ static func piece(file: String, mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = mesh
 	node.position = at
-	var worn := HouseScans.piece_material(mesh)
+	var worn: Material = HouseScans.piece_material(mesh)
+	if worn == null:
+		worn = HouseScans.glass_material(mesh)
 	node.material_override = worn
 	node.set_meta(&"decorative", true)
 	if worn != null:
@@ -72,7 +74,7 @@ static func warm_drawn() -> Array[Dictionary]:
 		cut_decks.append_array([WoodsmanDeck.FOLDER + outline, WoodsmanDeck.FOLDER + outline + WoodsmanDeck.FAR])
 	for path: String in models():
 		var whole := mesh_of(path)
-		if HouseScans.piece_finish(whole).is_empty():
+		if HouseScans.piece_finish(whole).is_empty() and HouseScans.glass_material(whole) == null:
 			continue
 		holder.add_child(piece(path, whole, Vector3.ZERO))
 		if path in cut_decks:
@@ -154,14 +156,15 @@ static func add_many(parent: Node3D, path: String, poses: Array[Transform3D]) ->
 	many.transform_format = MultiMesh.TRANSFORM_3D
 	many.mesh = mesh
 	many.instance_count = poses.size()
+	many.buffer = BatchPoses.to_rows(poses)
 	var largest: float = 0.0
-	for i: int in poses.size():
-		many.set_instance_transform(i, poses[i])
-		largest = maxf(largest, poses[i].basis.get_scale().x)
+	for pose: Transform3D in poses:
+		largest = maxf(largest, pose.basis.get_scale().x)
 	var node := DrawReach.batch(many, largest)
 	node.name = path.get_file().to_pascal_case()
 	node.material_override = HouseScans.piece_material(mesh)
 	node.set_meta(&"decorative", true)
+	PieceSurfaces.dress(node, {&"house_cutaway": true})
 	parent.add_child(node)
 
 

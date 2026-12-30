@@ -57,15 +57,18 @@ def natural(f):
     return [(r, d, o) for r, d, _w, o in getattr(f, "stubs", []) if R.natural_mouth(f.place, r.id, o, d)]
 
 
-def hilled(place, other):
-    """Whether the shell builds its hill over `other`: land of the place under the open sky. Land of the world stands outside the shell."""
+def hilled(place, k, step, other):
+    """Whether the shell builds its hill over what the way of room `k` across its side `step` opens onto (rooms.across()): land of the place
+    under the open sky beside it. Land of the world, and the outside cell of a way out to land held elsewhere, stand outside the shell."""
+    if (k, (int(step[0]), int(step[1]))) in place.outside:
+        return False
     o = place.rooms.get(str(other))
     return o is not None and not o.shell and not o.covered
 
 
 def flat(f):
     """The rows of f.mouths that keep the flat face (mesh.mouth_face())."""
-    keys = {(r.id, (int(d[0]), int(d[1]))) for r, d, o in natural(f) if hilled(f.place, o)}
+    keys = {(r.id, (int(d[0]), int(d[1]))) for r, d, o in natural(f) if hilled(f.place, r.id, d, o)}
     return [row for row in getattr(f, "mouths", []) if (row[0].id, (int(row[1][0]), int(row[1][1]))) not in keys]
 
 
@@ -73,7 +76,7 @@ def mouths_of(f):
     """[Mouth] of the storey, one a side: two ways across one side share its face."""
     sides, framed = {}, fields.framed_by_side(f.place)
     for r, d, other in natural(f):
-        if not hilled(f.place, other):
+        if not hilled(f.place, r.id, d, other):
             continue
         over = R.across(f.place, r.id, other, d)
         side = R.shared_side(r, over)

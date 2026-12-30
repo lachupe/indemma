@@ -331,7 +331,7 @@ func upload_rounds(rounds: int) -> int:
 	var folder: String = OS.get_user_data_dir().path_join("net_fuzz_uploads_%d" % Time.get_ticks_usec())
 	var share := FindsShare.new()
 	share.root = folder
-	share.enabled = true
+	share.shares = DataProgramDialog.all_of(true)
 	share.install_id = "e".repeat(32)
 	share.token = "t"
 	var broken: int = 0

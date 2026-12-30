@@ -52,7 +52,12 @@ func _joined_only_by_hand() -> void:
 	index.catalogue = catalogue
 	layout.frames.spaces[SPACE] = {"id": SPACE, "display": "portal", "entry": {"one_roof": true}}
 	var touching: Array[String] = index.joined("cage")
+	layout.frames.spaces[SPACE] = {"id": SPACE, "display": "portal", "entry": {"one_roof": [["cage", "hut"]]}}
+	var grouped: Array[String] = index.joined("cage")
+	var outside: Array[String] = index.joined("quarters")
 	layout.frames.spaces[SPACE] = {"id": SPACE, "display": "portal", "entry": {}}
+	check("hut" in grouped and not "store" in outside,
+		"a hand's one_roof list joins the rooms of one group only (FEAT.896): %s, %s" % [grouped, outside])
 	check(not "hut" in index.joined("cage") and not "cage" in index.joined("hut"),
 		"two roofed rooms that only touch inside an instance are two buildings (MAPEDIT.1471: %s)" % [index.joined("cage")])
 	check(not "store" in index.joined("quarters"),

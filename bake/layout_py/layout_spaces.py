@@ -154,13 +154,14 @@ def settle_groups(layout, groups, holder):
 
 
 def lay_out_spaces(layout, holder, rules, settled, overlay, space_types=None):
-    from bake.layout_py import storey_rule
+    from bake.layout_py import room_words_size, storey_rule
     started = settled["started"]
     if not layout.frames.spaces:
         _place_rooms(layout, rules)
         put(layout, "surface_version", layout.surface_version + 1)
         if rules is not None:
             storey_rule.settle(layout)
+            room_words_size.apply(layout, world=True)
         put(layout, "apply_ms", {"resolve": round(settled["resolved_ms"], 1), "total": round(settled["settled_ms"], 1)})
         return
     map_layout.index_world_without(layout, holder)
@@ -168,12 +169,13 @@ def lay_out_spaces(layout, holder, rules, settled, overlay, space_types=None):
         layout_placement.lay_out(layout, record)
         for room in record["members"]:
             layout.frames.frame_of[room] = rid
-    _place_rooms(layout, rules)
+    grown = _place_rooms(layout, rules)
     laid_ms = (time.perf_counter() - started) * 1000.0
     put(layout, "surface_version", layout.surface_version + 1)
-    layout_placement.place_spaces(layout, space_types, rule_views.Reads(map_layout.catalogue(layout), overlay, layout).sky)
+    layout_placement.place_spaces(layout, space_types, rule_views.Reads(map_layout.catalogue(layout), overlay, layout).sky, grown)
     if rules is not None:
         storey_rule.settle(layout)
+        room_words_size.apply(layout, world=True)
     total_ms = (time.perf_counter() - started) * 1000.0
     put(layout, "apply_ms", {"resolve": round(settled["resolved_ms"], 1), "settle": round(settled["settled_ms"] - settled["resolved_ms"], 1),
                              "lay_out": round(laid_ms - settled["settled_ms"], 1), "place": round(total_ms - laid_ms, 1),
@@ -181,13 +183,15 @@ def lay_out_spaces(layout, holder, rules, settled, overlay, space_types=None):
 
 
 def _place_rooms(layout, rules):
-    from bake.layout_py import layout_land, room_positions, space_nesting
+    from bake.layout_py import layout_land, room_positions, room_words_size, space_nesting
     room_positions.place_by_hand(layout)
     if rules is not None:
         room_positions.place_detached(layout)
     room_positions.apply_world_sizes(layout)
     layout_land.place_under_bridges(layout)
+    grown = room_words_size.apply(layout, world=False)
     space_nesting.warn_shared_cells(layout, WORLD, map_layout.index_of(layout, WORLD))
+    return grown
 
 
 RUN_TO_RUN = ("layout._catalogue_ref", "layout.apply_ms", "catalogue.load_ms", "rules.elapsed_ms", "overlay._resolved_for",

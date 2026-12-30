@@ -31,8 +31,8 @@ SHAPES = ("keeps", "cliffs", "rocks", "streams")
 
 
 def read(overlays_dir=hand_layer_files.OVERLAYS):
-    """{space: its coast}, {} without the file. A coast without a gulf, a shape of one point or a statement without its reason is
-    refused (ValueError)."""
+    """{space: its coast}, {} without the file. Only streams can stand without a gulf.
+    A shape of one point or a statement without its reason is refused (ValueError)."""
     path = os.path.join(overlays_dir, FILE)
     try:
         with open(path, encoding="utf-8") as handle:
@@ -44,7 +44,11 @@ def read(overlays_dir=hand_layer_files.OVERLAYS):
         coast = entry.get("coast")
         if not coast:
             continue
-        lines = [coast.get("gulf") or []] + [row["line"] for name in SHAPES for row in coast.get(name, ())]
+        lines = [row["line"] for name in SHAPES for row in coast.get(name, ())]
+        if "gulf" in coast:
+            lines.append(coast["gulf"] or [])
+        elif not coast.get("streams") or any(coast.get(name) for name in SHAPES if name != "streams"):
+            raise ValueError("%s: %s: only streams can stand without a gulf" % (FILE, space))
         lines += [row["wood"] for row in coast.get("streams", ()) if row.get("wood")]
         if any(len(line) < 2 or any(len(point) != 3 for point in line) for line in lines):
             raise ValueError("%s: %s: a line needs two points of [x, y, half width]" % (FILE, space))
@@ -59,7 +63,9 @@ def on_lattice(coast):
     def moved(line):
         return [[x + 0.5, y + 0.5, half] for x, y, half in line]
 
-    out = dict(coast, gulf=moved(coast["gulf"]))
+    out = dict(coast)
+    if "gulf" in coast:
+        out["gulf"] = moved(coast["gulf"])
     for name in SHAPES:
         out[name] = [dict(row, line=moved(row["line"]), **({"wood": moved(row["wood"])} if row.get("wood") else {})) for row in coast.get(name, ())]
     for row in out["streams"]:
@@ -175,7 +181,7 @@ def sea_reach(coast, rects, sides, dry, still, open_, deck, px, py):
     gx, gy = np.meshgrid(px, py)
     wx, wy = wander(gx, gy)
     hand_land = within(coast.get("keeps", ()), wx, wy)
-    gulf = (outside_line(coast["gulf"], wx, wy) <= 0.0) & ~hand_land
+    gulf = (outside_line(coast.get("gulf", ()), wx, wy) <= 0.0) & ~hand_land
     keep = shore_keep(rects, dry, still, sides, gx, gy, wx, wy)
     fronts = np.zeros(open_.shape, bool)
     touching = np.zeros(open_.shape, bool)

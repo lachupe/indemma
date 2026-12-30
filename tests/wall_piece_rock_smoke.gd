@@ -28,11 +28,27 @@ func run() -> void:
 	check_carries_what_is_set_on_it()
 	check_own_guest_is_no_neighbour()
 	check_notes_only_wall_seats()
+	check_a_frame_fits_under_the_drawn_rock()
 	end_test(1 if failed else 0)
 
 func rock_hit(_from: Vector3, back: Vector3) -> Variant:
 	var wall: float = WALL_Z + (BULGE if absf(back.x) < bulge_half and back.y > BULGE_LOW and back.y < BULGE_HIGH else 0.0)
 	return Vector3(back.x, back.y, wall) if wall > back.z else null
+
+func sloping_roof(from: Vector3, to: Vector3) -> Variant:
+	var roof: float = 4.0 - 0.2 * from.x
+	return Vector3(from.x, roof, from.z) if from.y < roof and roof < to.y else null
+
+func check_a_frame_fits_under_the_drawn_rock() -> void:
+	var room: MapRoomView = made_up_room()
+	CaveRoomField.of(room).rock = sloping_roof
+	var holder := Node3D.new()
+	room.add_child(holder)
+	var beam := AABB(Vector3(-2.4, 0.0, -0.5), Vector3(4.8, 3.6, 1.0))
+	var roof: float = MapProps.lowest_ceiling(holder, beam, room, null, null)
+	check(absf(roof + MapProps.CEILING_INTO - 3.52) < TOLERANCE,
+		"A wide frame reaches the lowest rock over its beam, not the rock over its middle: %.2f" % (roof + MapProps.CEILING_INTO))
+	room.free()
 
 func made_up_room() -> MapRoomView:
 	var field := CaveRoomField.new()

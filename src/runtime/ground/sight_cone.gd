@@ -2,6 +2,8 @@ class_name SightCone
 extends RefCounted
 
 const MIDDLE: float = 0.85
+const FOCUS_OVER: float = 0.7
+const FLOOR_SLOP: float = 0.15
 const RADIUS: float = 6.0
 const AT_EYE: float = 0.15
 const CORE: float = 0.6
@@ -14,22 +16,29 @@ class Props:
 	const RADIUS: float = 1.6
 	const CORE: float = 0.75
 	const SPARE: float = 0.35
-	const FULL_BELOW: float = 0.55
-	const OFF_ABOVE: float = 0.8
+	const KNEE: float = 0.375
+	const LOOSE_WIDEST: float = 3.0
+	const LOOSE_SLENDER: float = 2.5
 
-	static func radius_for(tilt: float, scale: float, first_person: bool, third: bool = false) -> float:
-		if first_person:
-			return 0.0
-		if third:
-			return RADIUS * scale
-		return RADIUS * scale * (1.0 - smoothstep(FULL_BELOW, OFF_ABOVE, tilt))
+	static func radius_for(scale: float, first_person: bool) -> float:
+		return 0.0 if first_person else RADIUS * scale
 
 	static func amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
 		return SightCone.cone_amount(eye, target, width, point, CORE, SPARE)
 
+	static func thinned_out(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
+		if point.y < target.y - KNEE * width:
+			return 0.0
+		return (1.0 - SightCone.House.FAINT) * amount(eye, target, width, point)
+
+	static func free_standing(size: Vector3) -> bool:
+		var widest: float = maxf(absf(size.x), absf(size.z))
+		return widest <= LOOSE_WIDEST and widest <= LOOSE_SLENDER * minf(absf(size.x), absf(size.z))
+
 class Model:
 	const MARGIN: float = 0.3
 	const CAP_MARGIN: float = 1.5
+	const FIGURE_HEIGHTS: Array[float] = [0.1, SightCone.MIDDLE, 1.65]
 
 	static func covers(pieces: Array, from: Vector3, feet: Vector3) -> bool:
 		var aim: Vector3 = SightCone.figure(feet)
@@ -45,11 +54,24 @@ class Model:
 				return true
 		return false
 
+	static func covers_figure(pieces: Array, from: Vector3, focus: Vector3) -> bool:
+		var feet: Vector3 = focus + Vector3.DOWN * SightCone.FOCUS_OVER
+		for height: float in FIGURE_HEIGHTS:
+			if covers(pieces, from, feet + Vector3.UP * (height - SightCone.MIDDLE)):
+				return true
+		return false
+
 	static func blocks(pieces: Array, extent: AABB, placement: Transform3D, from: Vector3, to: Vector3) -> bool:
 		var inverse: Transform3D = placement.affine_inverse()
 		var margin: float = MARGIN / maxf(placement.basis.get_scale().x, 0.001)
 		var box := AABB(extent.position - Vector3(margin, 0.0, margin), extent.size + Vector3(margin * 2.0, 0.0, margin * 2.0))
-		return box.has_point(inverse * from) or (box.intersects_segment(inverse * from, inverse * SightCone.figure(to)) != null and covers(pieces, from, to))
+		if box.has_point(inverse * from):
+			return true
+		var feet: Vector3 = to + Vector3.DOWN * SightCone.FOCUS_OVER
+		for height: float in FIGURE_HEIGHTS:
+			if box.intersects_segment(inverse * from, inverse * (feet + Vector3.UP * height)) != null:
+				return covers_figure(pieces, from, to)
+		return false
 
 	static func blocks_box(box: AABB, from: Vector3, to: Vector3) -> bool:
 		var grown: AABB = box.grow(CAP_MARGIN)
@@ -75,13 +97,53 @@ class Wall:
 			return false
 		return SightCone.covers_span(eye, subject, SightCone.radius(scale, false), from, to)
 
+	static func top_held(group: Node3D, meshes: Callable) -> float:
+		var held: Vector2 = group.get_meta("wall_top", Vector2(-1.0, 0.0))
+		if int(held.x) != group.get_child_count():
+			var pieces: Array = meshes.call(group)
+			held = Vector2(group.get_child_count(), top_of(pieces))
+			group.set_meta("wall_top", held)
+		return held.y
+
+	static func top_of(pieces: Array) -> float:
+		var top: float = -INF
+		for piece: Variant in pieces:
+			if not is_instance_valid(piece):
+				continue
+			if piece is MeshInstance3D:
+				var single: MeshInstance3D = piece
+				if single.mesh != null:
+					top = maxf(top, (single.global_transform * single.mesh.get_aabb()).end.y)
+			elif piece is MultiMeshInstance3D:
+				var batch: MultiMeshInstance3D = piece
+				var multi: MultiMesh = batch.multimesh
+				if multi == null or multi.mesh == null or multi.instance_count == 0:
+					continue
+				if BatchPoses.has(batch):
+					var shape: AABB = multi.mesh.get_aabb()
+					for pose: Transform3D in BatchPoses.of(batch):
+						top = maxf(top, (batch.global_transform * (pose * shape)).end.y)
+					continue
+				var box: AABB = batch.custom_aabb
+				if box.size == Vector3.ZERO:
+					box = batch.get_aabb()
+				if box.size == Vector3.ZERO:
+					return INF
+				top = maxf(top, (batch.global_transform * box).end.y)
+		return INF if top == -INF else top
+
 class House:
 	const WIDE: float = 1.32
 	const TALL: float = 1.08
 	const CLEAR: float = 0.9
 	const SOLID: float = 1.2
-	const CLEAR_SQUARED: float = 0.81
 	const SOLID_SQUARED: float = 1.44
+	const FAINT: float = 0.24
+	const SILL: float = 0.15
+
+	static func under_sill(eye: Vector3, target: Vector3, width: float, point: Vector3) -> bool:
+		var sill: float = target.y - SILL * width
+		return point.y < sill and eye.y > sill
 
 class Land:
 	const RADIUS: float = 4.0
@@ -133,8 +195,8 @@ static func cone_amount(eye: Vector3, target: Vector3, width: float, point: Vect
 static func amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
 	return cone_amount(eye, target, width, point, CORE)
 
-static func left_out(eye: Vector3, target: Vector3, width: float, point: Vector3, in_the_way: float) -> float:
-	return amount(eye, target, width, point) * (1.0 - in_the_way)
+static func left_out(eye: Vector3, target: Vector3, width: float, prop_width: float, point: Vector3, in_the_way: float) -> float:
+	return maxf(Props.amount(eye, target, prop_width, point), amount(eye, target, width, point)) * (1.0 - in_the_way)
 
 static func plate_step(height: float) -> float:
 	return ceilf(height / PLATE_STEP - 0.001) * PLATE_STEP
@@ -142,19 +204,23 @@ static func plate_step(height: float) -> float:
 static func plate_out(back_face: bool, faces_up: bool, height: float, plate_top: float) -> bool:
 	return back_face and faces_up and height < plate_top
 
+static func under_feet(top: float, subject: Vector3, scale: float) -> bool:
+	return top <= subject.y - (FOCUS_OVER - FLOOR_SLOP) * scale
+
 static func house_amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
 	return 0.0 if point.y < target.y - KNEE * width else amount(eye, target, width, point)
 
 static func covers_box(eye: Vector3, target: Vector3, width: float, box: AABB) -> bool:
 	var length: float = eye.distance_to(target)
-	if width <= 0.0 or length < 0.001:
+	if width <= 0.0 or length < 0.001 or under_feet(box.end.y, target, width / RADIUS):
 		return false
 	var steps: int = clampi(ceili(length / 2.0), 2, 64)
-	for step: int in range(steps + 1):
-		var share: float = float(step) / steps
-		var reach: float = width * (AT_EYE + share)
+	for step: int in range(steps):
+		var near: Vector3 = eye.lerp(target, float(step) / steps)
+		var far: Vector3 = eye.lerp(target, float(step + 1) / steps)
+		var reach: float = width * (AT_EYE + float(step + 1) / steps)
 		var widened := AABB(box.position - Vector3(reach, 0.0, reach), box.size + Vector3(reach, 0.0, reach) * 2.0)
-		if widened.has_point(eye.lerp(target, share)):
+		if widened.has_point(near) or widened.has_point(far) or widened.intersects_segment(near, far) != null:
 			return true
 	return false
 
@@ -181,11 +247,14 @@ static func covers_span(eye: Vector3, target: Vector3, width: float, from: Vecto
 var _line := Vector4(INF, INF, INF, INF)
 var _figure := Vector3(INF, INF, INF)
 var _foliage := Vector4(INF, INF, INF, INF)
+var _all: bool = false
 
-func send(camera: Camera3D, feet: Vector3, scale: float, first_person: bool, third: bool = false) -> void:
-	var tilt: float = asin(clampf(camera.global_basis.z.y, -1.0, 1.0))
+func send(camera: Camera3D, feet: Vector3, scale: float, first_person: bool, third_person: bool) -> void:
+	if third_person != _all:
+		_all = third_person
+		RenderingServer.global_shader_parameter_set("sight_all", third_person)
 	var eye: Vector3 = camera.global_position + camera.global_basis.x * camera.h_offset + camera.global_basis.y * camera.v_offset
-	var line := Vector4(eye.x, eye.y, eye.z, Props.radius_for(tilt, scale, first_person, third))
+	var line := Vector4(eye.x, eye.y, eye.z, Props.radius_for(scale, first_person))
 	if not line.is_equal_approx(_line):
 		_line = line
 		RenderingServer.global_shader_parameter_set("sight_line", line)

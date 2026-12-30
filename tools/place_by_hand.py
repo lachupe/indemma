@@ -45,7 +45,8 @@ takes out what an earlier apply of the same spec wrote (evidence ending with the
 reads the bases; once written, a room of the spec left lost (OpsWhere.lost(), but those of data/lost_places_known.json)
 or in a clash (OpsClashes.find()) puts the layer back as it was and exits 1 (tests/hand_edits_hold_smoke.gd's rule); so
 does a line that separates two rooms whose exit met on the map where the layer did not already keep them apart
-(guard(), tools/hand_exits_meet.py, MAPEDIT.1432: move the neighbour with them).
+(guard(), tools/hand_exits_meet.py, MAPEDIT.1432: move the neighbour with them). A `--dry-run` writes nothing and exits 1
+on the same separated exits; lost lines and clashes it cannot see, since the game judges those on the written layer.
 `check` (tools/place_by_hand_probe.gd, the shipped layers alone) prints each room's rectangle, frame, the space
 and storey of it it is in, its stale and lost lines (a place data/lost_places_known.json names is said as KNOWN LOST and
 not counted, as apply's guard does), and every exit whose two rooms do not meet across the side or over and
@@ -566,9 +567,7 @@ def guard(spec, before=None, after=None):
     ids = guard_rooms(spec)
     if not ids:
         return []
-    found = []
-    if before is not None:
-        found += ["separated: %s %s %s" % pair for pair in hand_exits_meet.newly_separated(before, after, ids)]
+    found = [] if before is None else separated_by(spec, before, after)
     answer = probe(ids)
     for id in sorted(ids, key=int):
         room = answer["rooms"].get(id, {})
@@ -578,6 +577,11 @@ def guard(spec, before=None, after=None):
             if "clash: " + line not in found:
                 found.append("clash: " + line)
     return found
+
+
+def separated_by(spec, before, after):
+    ids = guard_rooms(spec)
+    return ["separated: %s %s %s" % pair for pair in hand_exits_meet.newly_separated(before, after, ids)] if ids else []
 
 
 def guard_rooms(spec):
@@ -954,6 +958,10 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False, answer=None):
                           "rooms": {keys[move["room"][4:]]: layer["rooms"][keys[move["room"][4:]]] for move in spec.get("rooms", [])
                                     if keys[move["room"][4:]] in layer.get("rooms", {})}},
                          indent=1))
+        parted = separated_by(spec, before, layer)
+        if parted:
+            sys.exit("an apply would refuse: the spec's lines separate %d exits that met on the map (move the neighbour with "
+                     "them, MAPEDIT.1432):\n  %s" % (len(parted), "\n  ".join(parted)))
         return
     sign_models(layer, spec, keys)
     write_layer(layer)

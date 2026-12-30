@@ -13,6 +13,7 @@ from bake.shared import keyed_table, keys
 from bake.shared.grid import LEVEL_HEIGHT
 
 PLAN_MOST = 0.95
+WALK_CLEAR = 1.3       # units of hollow always kept either side of a walking line
 UNSEEN = "unseen"
 CEILING_LAYER = "data/overlays/readings_ceilings.json"
 ENVELOPE_LAYER = "data/overlays/places_envelopes.json"
@@ -111,6 +112,20 @@ def tunnels_of(rooms, told):
             r.unseen, r.ceiling = False, float(row["height"])
 
 
+def passages_of(rooms, told):
+    for rid, row in sorted(told.items()):
+        r = rooms.get(rid)
+        if r is None:
+            continue
+        width = float(row["width"])
+        if not r.shell:
+            raise ValueError("passage %s: not a cave room" % rid)
+        if width / 2 > min(r.half) * PLAN_MOST:
+            raise ValueError("passage %s: %.1f wide leaves no rock round it" % (rid, width))
+        r.passage = width
+        r.unseen, r.ceiling = False, float(row["height"])
+
+
 def reach_of(room, envelope, place):
     """The sides the vast place runs on past `room`: {letter: units}. Not across a room of the same place, nor a side its words wall."""
     reach = float(envelope.get("reach", 0.0))
@@ -152,6 +167,7 @@ def fill(place, names, pilot, ceilings=None, envelopes=None):
             room.unseen, room.ceiling = False, 0.0
             apply_ceiling(room, hand[room.id])
     tunnels_of(place.rooms, pilot.get("tunnels", {}))
+    passages_of(place.rooms, pilot.get("passages", {}))
     for k, envelope in held.items():
         place.rooms[k].reach = reach_of(place.rooms[k], envelope, place)
     for k, told in pilot.get("reach", {}).items():

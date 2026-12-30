@@ -125,6 +125,8 @@ const MMAPPER_LOG_EXPLAINED: String = "MMapper.Log.Explained"
 
 const MMAPPER_MAP_POSITION: String = "MMapper.Map.Position"
 
+const MMAPPER_QUESTION_STATE: String = "MMapper.Question.State"
+
 const MMAPPER_ROOM_CONTAINER: String = "MMapper.Room.Container"
 const MMAPPER_ROOM_CONTENTS: String = "MMapper.Room.Contents"
 ## What MUME printed of the room's doors (TODO 8.13 steps 3 and 6), whole at each change, replayed, begun afresh in
@@ -203,6 +205,7 @@ const SUBSCRIBE_MMAPPER_ACCOUNT: String = "MMapper.Account 1"
 const SUBSCRIBE_MMAPPER_INPUT: String = "MMapper.Input 1"
 const SUBSCRIBE_MMAPPER_LOG: String = "MMapper.Log 1"
 const SUBSCRIBE_MMAPPER_COMM: String = "MMapper.Comm 1"
+const SUBSCRIBE_MMAPPER_QUESTION: String = "MMapper.Question 1"
 
 # -- Wire words: the strings MMapper's enums go out as (src/frontend/protocol_vocab.json, "enums" and "xml_tags"). --
 # tests/protocol_smoke.gd holds each to the vocabulary file; a word MMapper renames fails there, not in play.

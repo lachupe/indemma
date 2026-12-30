@@ -14,7 +14,8 @@ const UNDERWATER: int = 7
 const BED_CLEAR_KIND: int = 8
 const BED_STREAM_KIND: int = 10
 const PAVING: int = 3
-const STREET_FLOOR_KINDS: Array[int] = [0, 4, 5, 6, 9]
+const STREET_FLOOR_KINDS: Array[int] = [0, 1, 3, 4, 5, 6, 9]
+const BOARDED_FLOOR_KINDS: Array[int] = [1, 3]
 const DWARVEN_TILES: int = 2
 const DWARVEN_GRAND: int = 3
 const CULTURE_PICTURE: int = 1
@@ -23,11 +24,11 @@ const FLOOR_MATERIALS: Dictionary[int, String] = {0: "paving", 1: "planks", 2: "
 const EARTH_WEIGHTS: Vector3 = Vector3(1.0, 0.0, 0.0)
 const GRAVEL_WEIGHTS: Vector3 = Vector3(0.0, 1.0, 0.0)
 const PAVED_WEIGHTS: Vector3 = Vector3(0.0, 0.0, 1.0)
-const FITTED: Array[StringName] = [&"terrain_type", &"floor_kind", &"culture_floor", &"ground_color", &"weathered"]
+const FITTED: Array[StringName] = [&"terrain_type", &"floor_kind", &"culture_floor", &"ground_color", &"weathered", &"smooth_rock"]
 const PASSED: Array[StringName] = [&"map_origin", &"room_scale", &"relief_in_uv2", &"has_frontage", &"wall_runs", &"wall_feet", &"entry_centres",
 	&"entry_half_widths", &"street_widths", &"kept_sides", &"street_bend", &"wall_grime_sides", &"wall_grime", &"land_sides", &"cover", &"culture_floor_picture", &"culture_floor_tile",
 	&"culture_floor_level", &"floor_grain_on", &"gs_albedo_map", &"gs_normal_map", &"earth_sample", &"gravel_sample", &"stone_sample",
-	&"rock_sample", &"yard_sample"]
+	&"rock_sample", &"yard_sample", &"worn_lane"]
 const BOUND: Array[StringName] = [&"floor_look", &"floor_slope", &"floor_stain", &"floor_where", &"floor_shade", &"where_uv", &"shade_uv",
 	&"has_where", &"has_shade", &"where_roads", &"own_sloped", &"water_floor", &"cut_channel", &"culture_on", &"grass_floor", &"feet_layer", &"slot_tile", &"slot_more", &"slot_base", &"slot_tint", &"slot_wet"]
 const FEET_STAIN: String = "stain_feet"
@@ -152,7 +153,10 @@ static func slots_of(inputs: Dictionary, picture: FloorPicture) -> Array[Diction
 	var own: Vector3 = own_weights(terrain, kind, culture)
 	var street: bool = is_street(terrain, kind, culture)
 	var weathered: bool = TypedRead.flag(inputs, "weathered")
-	var first: Dictionary = slot(worn_row(own_material(terrain, kind, culture), weathered, data_table), ground, own, 1.0 if stone else 0.0, data_table)
+	var surface: String = own_material(terrain, kind, culture)
+	if stone and surface == "rock" and TypedRead.flag(inputs, FloorLook.SMOOTH_ROCK):
+		surface = FloorLook.SMOOTH_ROCK
+	var first: Dictionary = slot(worn_row(surface, weathered, data_table), ground, own, 1.0 if stone else 0.0, data_table)
 	var made: Array[Dictionary] = [first]
 	var grounds: bool = picture != null and (picture.flags & GROUNDS_FLAG) != 0
 	for index: int in range(1, SLOTS):
@@ -163,6 +167,8 @@ static func slots_of(inputs: Dictionary, picture: FloorPicture) -> Array[Diction
 		var colour: Color = picture.colours[index] if index < picture.colours.size() else ground
 		if index < 2 or grounds:
 			made.append(slot(worn_row(kind_material(told_kind, culture), weathered, data_table), colour, Vector3.ZERO, 0.0, data_table))
+		elif told_kind > 2 and street and culture == 0 and kind in BOARDED_FLOOR_KINDS:
+			made.append(first)
 		else:
 			made.append(slot(road_material(told_kind, terrain, kind, culture), colour, road_weights(told_kind, own, street),
 				1.0 if stone or told_kind > 2 else 0.0, data_table))
@@ -233,6 +239,7 @@ static func refit(material: ShaderMaterial) -> void:
 	made.merge(picture_inputs(picture), true)
 	for uniform: String in made:
 		material.set_shader_parameter(uniform, made[uniform])
+	Palette.follow(material)
 
 static func set_fact(material: ShaderMaterial, name: StringName, value: Variant) -> void:
 	var facts: Dictionary = TypedRead.dict_of(material.get_meta(FACTS_META, {}))

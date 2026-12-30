@@ -34,7 +34,7 @@ void vertex() {
 		vec4(0.0, 0.0, 0.0, 1.0));
 	phase = fire_hash(NODE_POSITION_WORLD.xz * 0.37 + NODE_POSITION_WORLD.y) * 40.0;
 #ifdef HELD
-	if (held_gone(NODE_POSITION_WORLD, MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
+	if (held_gone(MODEL_MATRIX, MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
 		VERTEX = vec3(0.0);
 	}
 #endif

@@ -1006,6 +1006,7 @@ RAW = {
     "gravel": line("gravel", "stain_ground_soft", base=part(0.45, (0, 0, 0), (G_,), ()), tint=part(0, (0.517, 0.507, 0.488))),
     "wet_gravel": line("wet_gravel", "stain_ground_soft", base=part(0, BED_SILT * 0.45 * np.array(BED_WET), (), (G_,)), tint=part(0, (0.45, 0.4, 0.35)), wet=list(BED_WET)),
     "rock": line("rock", "stain_plates", tint=part(1.0, (0, 0, 0), (G_,), ()), stain2="stain_rock", rocky=1.0),
+    "smooth_rock": line("rock", None, base=part(0, (0.23, 0.245, 0.26)), tint=part(0, (0.075, 0.075, 0.075)), slope_scale=0.035, rocky=0.04),
     "trail": line("trail", K_, tint=part(0, (0.315, 0.28, 0.22), (), (K_,))),
     "dirt": line("dirt", K_, tint=part(0, (0.315, 0.28, 0.22), (), (K_,))),
     "stony": line("stony", K_, tint=part(0, (0.365, 0.35, 0.31), (), (K_,))),

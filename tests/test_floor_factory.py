@@ -12,7 +12,8 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FACTORY = "src/runtime/rooms/room_attach.gd"
-FLOOR_SHADERS = ("src/runtime/world/shaders/terrain_floor.gdshader", "src/runtime/world/shaders/terrain_floor_cut.gdshader")
+FLOOR_SHADERS = ("src/runtime/world/shaders/terrain_floor.gdshader", "src/runtime/world/shaders/terrain_floor_cut.gdshader",
+                 "src/runtime/world/shaders/terrain_floor_over.gdshader")
 
 
 def read(rel):
@@ -25,7 +26,7 @@ class FloorMaterials(unittest.TestCase):
         names = [re.escape("res://" + path) for path in FLOOR_SHADERS]
         names += [re.escape(read(path + ".uid").strip()) for path in FLOOR_SHADERS]
         loads = re.compile(r'load\(\s*"(%s)"' % "|".join(names))
-        made = re.compile(r"(\.shader\s*=(?!=)|set_shader\(|of_shader\(|shaded(_with)?\()\s*(RoomAttach\.)?(LAND(_CUT)?_FLOOR\b|floor_shader\()")
+        made = re.compile(r"(\.shader\s*=(?!=)|set_shader\(|of_shader\(|shaded(_with)?\()\s*(RoomAttach\.)?(LAND(_CUT|_OVER)?_FLOOR\b|floor(_over)?_shader\()")
         listed = subprocess.run(["git", "ls-files", "-z", "--", "src/*.gd", "tests/*.gd", "tools/*.gd"], cwd=ROOT, capture_output=True,
                                 check=True).stdout.decode().split("\0")
         found = []

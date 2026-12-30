@@ -160,7 +160,40 @@ func moved_from(asked: Dictionary, given: Dictionary, slot: Dictionary, toward: 
 		return "no free place for its whole length, it lies %.1f long and not %.1f" % [given["length"], asked["length"]]
 	return ""
 
-func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dictionary:
+static func verge_points(lane: Vector4, bend: Vector2, units: Vector2, side: int, radius: float) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	if lane.y <= 0.0 or side < 0 or side % 2 != int(lane.w):
+		return points
+	var across := RectIndex.side_normal(side)
+	var along := RectIndex.side_normal(3 - side % 2)
+	var inset := StreetDressing.HALF - radius - 0.04
+	var clearance := radius * units[side % 2] + 0.08
+	for offset: float in [-4.6, 4.6, -5.4, 5.4, -3.8, 3.8]:
+		var point := across * inset + along * offset
+		if PropSlots.fits_floor(point, radius) and not StreetDressing.in_lane(lane, bend, point, clearance, units):
+			points.append(point)
+	return points
+
+func paved_tree(spec: Dictionary, slot: Dictionary, taken: Array[Vector3]) -> bool:
+	if room.terrain != "CITY" or spec[NamedTrees.STATE] != TreeWords.LIVING:
+		return false
+	var paving := TypedRead.dict(TreeWords.table(), "paved")
+	var verge := TypedRead.text(paving, OverlayKeys.stable_key(catalogue, room.id))
+	if verge.is_empty():
+		return false
+	var side := Grid.SIDES.find(verge)
+	if side >= 0:
+		var lane := HouseKitCrown.street_widths(room.id)
+		var bend := StreetDressing.lane_bend(catalogue, room.id)
+		var units := StreetDressing.breadth(catalogue, room.id)
+		var held := around(taken, spec)
+		for point: Vector3 in verge_points(lane, bend, units, side, TypedRead.num(spec, "footprint")):
+			if stands_free(point, spec, held):
+				slot.merge(NamedTrees.slot_at(point), true)
+				break
+	return true
+
+func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool, taken: Array[Vector3] = []) -> Dictionary:
 	var result: Dictionary = spec.duplicate(true)
 	var piece: Dictionary = result["pieces"][0]
 	if piece.get("any") is Array:
@@ -168,6 +201,7 @@ func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dic
 		piece.erase("any")
 	if spec[NamedTrees.STATE] == TreeWords.LYING:
 		return result
+	var planted := turns and paved_tree(spec, slot, taken)
 	piece["crown"] = "above" if opens_from_above() else "sight"
 	var name: String = str(piece["piece"])
 	var native: float = NatureKit.height_of(name)
@@ -189,6 +223,8 @@ func fitted(spec: Dictionary, slot: Dictionary, size: float, turns: bool) -> Dic
 			slot["yaw"] = yaw
 	piece["height"] = tall * best
 	piece["widest"] = widest * best
+	if planted and size > 0.0:
+		piece["dy"] = TypedRead.num(piece, "dy") - minf(0.7, native * drawn * best * 0.075) / size
 	return result
 
 static func held_by_tree(map: MapCatalogue, id: String) -> bool:

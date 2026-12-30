@@ -1,0 +1,48 @@
+{
+  "name": "mapedit530-alkarambar",
+  "who": "House Kit, MAPEDIT.530, 2026-12-28",
+  "rooms": [
+    {
+      "room": "map:12344",
+      "frame": "space:house-12344",
+      "fields": {
+        "wall_kit": "rivendell_wall",
+        "materials": {
+          "walls": "marble",
+          "floor": "flagstones",
+          "culture": "elven",
+          "roof": "stone",
+          "how": {
+            "walls": "implied",
+            "floor": "implied",
+            "culture": "implied",
+            "roof": "implied"
+          },
+          "evidence": "Towering white marble columns, a finely chiselled floor shattered in places and huge marble doors in Alkarambar."
+        }
+      },
+      "evidence": "Towering white marble columns, a finely chiselled floor shattered in places and huge marble doors in Alkarambar."
+    },
+    {
+      "room": "map:12345",
+      "frame": "space:house-12344",
+      "fields": {
+        "wall_kit": "rivendell_wall",
+        "materials": {
+          "walls": "marble",
+          "floor": "flagstones",
+          "culture": "elven",
+          "roof": "stone",
+          "how": {
+            "walls": "implied",
+            "floor": "implied",
+            "culture": "stated",
+            "roof": "implied"
+          },
+          "evidence": "A tidy white cubicle carved from Alkarambar's western wall with patterns of elven runes."
+        }
+      },
+      "evidence": "A tidy white cubicle carved from Alkarambar's western wall with patterns of elven runes."
+    }
+  ]
+}

@@ -162,7 +162,8 @@ static func on_bash(dir: CombatDirector, event: Dictionary) -> void:
 	if (target != null and target == dir.actor) or (CombatFeed.is_you(target_name) and not CombatFeed.is_you(attacker_name)):
 		dir.jolt.emit(CombatDirector.JOLT)
 	floor_figure(dir, target, target_id)
-	CombatBlows.say(dir, target, "Bashed!", CombatDirector.INCOMING if target == dir.actor else CombatDirector.BYSTANDER)
+	CombatBlows.say(dir, target, "Bashed!", CombatDirector.INCOMING if target == dir.actor else CombatDirector.BYSTANDER,
+		FloatingText.LARGE if attacker != null and attacker == dir.actor else 1.0)
 
 ## A lunge -- the bash's charge, the backstab's thrust -- or, for a body with no clip for it, the
 ## figure's ordinary swing. Returns whether anything played.
@@ -190,26 +191,25 @@ static func floor_figure(dir: CombatDirector, view: EntityView, id: int) -> void
 	if id >= 0:
 		dir.occupants.knocked_down(id)
 
-## A bash that missed: whoever tried it lunges, loses their balance and is on the ground a moment
-## later (LUNGE_FALL_SECONDS) -- the player too, "As X avoids your bash, you topple over" -- and the
-## one it was aimed at dodged it.
 static func on_bash_dodged(dir: CombatDirector, attacker: String, target: String, _event: Dictionary) -> void:
-	var fallen: EntityView = dir.figure(attacker, target)
+	var missed: EntityView = dir.figure(attacker, target)
 	var dodger: EntityView = dir.figure(target, attacker)
-	var fallen_id: int = dir.figure_id_of(attacker, target)
-	dir.engage_hint(fallen, dodger, fallen_id)
-	CombatBlows.face_off(dir, fallen, dodger)
-	if fallen != null and fallen.actions.act("lunge") and dir.is_inside_tree():
-		Later.after(fallen, CombatDirector.LUNGE_FALL_SECONDS, func() -> void:
-			# Unless it died, or the player did, in the meantime: the dead are not stood up to fall.
-			if fallen.target() != "die" and not (fallen == dir.actor and dir._own_dead):
-				floor_figure(dir, fallen, fallen_id))
-	else:
-		floor_figure(dir, fallen, fallen_id)
-	if dodger != null and dodger != fallen:
+	dir.engage_hint(missed, dodger, dir.figure_id_of(attacker, target))
+	CombatBlows.face_off(dir, missed, dodger)
+	if missed != null and missed.actions.act("lunge") and dir.is_inside_tree():
+		Later.after(missed, CombatDirector.LUNGE_STAGGER_SECONDS, func() -> void:
+			if missed.target() != "die" and not (missed == dir.actor and dir._own_dead):
+				stagger(missed))
+	elif missed != null:
+		stagger(missed)
+	if dodger != null and dodger != missed:
 		dodger.actions.act("dodge")
 		CombatBlows.say(dir, dodger, "Dodge", CombatDirector.DEFENCE)
-	CombatBlows.say(dir, fallen, "Toppled", CombatDirector.INCOMING if fallen == dir.actor else CombatDirector.BYSTANDER)
+	CombatBlows.say(dir, missed, "Off balance", CombatDirector.INCOMING if missed == dir.actor else CombatDirector.BYSTANDER)
+
+static func stagger(figure: EntityView) -> void:
+	figure.actions.cut()
+	figure.actions.act("stagger")
 
 ## Somebody got over a bash and takes MUME's word for how they stand again: the player, "Your head
 ## stops stinging.", or somebody else, "X seems to have recovered his senses." -- whom Room.Chars'
@@ -405,7 +405,8 @@ static func on_affect(dir: CombatDirector, who: String, effect: String, phase: S
 		return
 	if not effect in CombatFeed.HARMS and phase in ["up", "refresh", "resisted"]:
 		dir.landings.tell(effect)
-	if not effect in CombatFeed.HARMS and (phase == "up" or (phase == "refresh" and effect == "heal")):
+	var renewed: bool = phase == "refresh" and (effect == "heal" or dir.places().side_of(effect) == "good")
+	if not effect in CombatFeed.HARMS and (phase == "up" or renewed):
 		var strength: String = Spells.named(str(event.get("effect", ""))) if effect == "heal" else ""
 		dir.play_fx(FxPlayer.affect_cue(effect), {"target": view, "target_name": who, "spell": strength})
 	if view == null:

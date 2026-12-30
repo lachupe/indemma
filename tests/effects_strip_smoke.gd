@@ -161,6 +161,81 @@ func every_icon_of_the_row_says_what_it_is() -> void:
 	row.free()
 	free_strip()
 
+func an_effect_stands_as_a_row_with_its_time() -> void:
+	fresh_strip()
+	strip.size = Vector2(300.0, 600.0)
+	told.publish()
+	line("shield", "up")
+	line("armour", "up")
+	line("dark aura", "up")
+	pass_time(130.0)
+	var shield: Button = cell("shield")
+	var mark: EffectsStrip.Mark = strip.marks["shield"]
+	check(shield.visible and mark.word == "2:10 / 26:00" and mark.mirrored and is_equal_approx(strip.row_rect(shield).end.x, strip.size.x),
+		"a spell on the player stands at the right edge, its time on it against the usual time: %s" % mark.word)
+	check((strip.marks["dark aura"] as EffectsStrip.Mark).word == "2:10", "no agreed usual time: only the time it has been on")
+	pass_time(1.0)
+	check(mark.word == "2:11 / 26:00", "it ticks up: %s" % mark.word)
+	check(shield.tooltip_text.begins_with("Shield\n") and "Usually lasts 26:00 (community value)" in shield.tooltip_text and "On for 2 min" in shield.tooltip_text,
+		"its tooltip has its name, the community's time and how long it is on: %s" % shield.tooltip_text)
+	check("Can end early when you are hit" in cell("armour").tooltip_text and "No usual time known" in cell("dark aura").tooltip_text,
+		"it says what can end early and what nobody has timed: %s / %s" % [cell("armour").tooltip_text, cell("dark aura").tooltip_text])
+	var blinks: Array[int] = [0]
+	shield.visibility_changed.connect(func() -> void: blinks[0] += 1)
+	for _second: int in 3:
+		pass_time(1.0)
+	check(blinks[0] == 0, "the ticking leaves the row standing, so its tooltip can open: %d changes" % blinks[0])
+	strip.size.x = 60.0
+	check(mark.word.is_empty() and not strip.terse, "a time wider than the column leaves its icon alone and takes no other row's words")
+	strip.size.x = 300.0
+	check(mark.word == "2:14 / 26:00", "room again: its time is back: %s" % mark.word)
+	check(shield.get_theme_stylebox("normal") is StyleBoxFlat and (shield.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.a > 0.5,
+		"a ground behind the time, as the troubles have, to read it over any view")
+	stat(["armour", "shield", "dark aura", "bless", "noquit"])
+	check(strip.row_rect(cell("dark aura")).position.y < strip.row_rect(shield).position.y and strip.row_rect(shield).position.y < strip.row_rect(cell("armour")).position.y,
+		"the sooner it ends the nearer the foot; one of no known time on top")
+	check(not cell("bless").visible and strip.state_of("bless") == "on", "a start nobody saw has no time to tell: it stays under the portrait only")
+	var no_quit: Button = strip.trouble_cells["No quit"]
+	check(is_equal_approx(strip.row_rect(no_quit).end.y, strip.size.y) and strip.rows_used == 4 and strip.row_rect(shield).end.y < strip.row_rect(no_quit).position.y,
+		"the troubles stand at the foot, the good effects over them")
+	strip.max_rows = 2
+	strip.arrange()
+	check(cell("armour").visible and not shield.visible and not cell("dark aura").visible, "the one that ends soonest keeps its row")
+	check(no_quit.visible and strip.rows_used == 2 and not strip.more.visible and strip.folded_troubles.is_empty(),
+		"short of room the good effects give way, never a trouble")
+	strip.max_rows = 12
+	line("tiredness", "up")
+	pass_time(65.0)
+	check((strip.trouble_marks["Tired"] as EffectsStrip.Mark).word == "1:05 / 5:30", "a trouble's row has its time too: %s" % (strip.trouble_marks["Tired"] as EffectsStrip.Mark).word)
+	line("shield", "refresh")
+	pass_time(120.0)
+	check(mark.word == "2:00 / 26:00" and "On for 5 min\nRenewed 2 min ago\nAbout 24 min left" in shield.tooltip_text,
+		"renewed: the row counts from the renewal and the tooltip says when that was: %s / %s" % [mark.word, shield.tooltip_text])
+	vitals.character = "Tester"
+	strip.profile = {"durations": {ProfileStore.tidy_name("Tester"): {"shield": [1000, 1200]}}}
+	strip.refresh()
+	check(mark.word == "2:00 / 18:20" and "Yours lasted 18:20 on average (last 2)" in shield.tooltip_text and "Usually lasts 26:00 (community value)" in shield.tooltip_text,
+		"this character's own average is the usual time once measured; the tooltip has both: %s / %s" % [mark.word, shield.tooltip_text])
+	strip.profile = {}
+	vitals.character = ""
+	line("shield", "down")
+	check(not shield.visible, "it ends: its row goes")
+	free_strip()
+
+func rows_hold_their_order_while_the_clock_runs() -> void:
+	fresh_strip()
+	strip.size = Vector2(300.0, 600.0)
+	told.publish()
+	line("strength", "up")
+	line("shield", "up")
+	affects.clock = func() -> float:
+		unix += 0.001
+		return unix
+	strip.refresh()
+	check(strip.row_rect(cell("shield")).position.y < strip.row_rect(cell("strength")).position.y,
+		"two that end together stand in the table's order, however the clock moves between two looks at it")
+	free_strip()
+
 func run() -> void:
 	await settle(2)
 
@@ -174,6 +249,8 @@ func run() -> void:
 
 	wound_icon_goes_with_the_wound()
 	every_icon_of_the_row_says_what_it_is()
+	an_effect_stands_as_a_row_with_its_time()
+	rows_hold_their_order_while_the_clock_runs()
 
 	fresh_strip()
 	check(strip.visible and words().is_empty() and troubles().is_empty() and not strip.unknown.visible and strip.rows_used == 0,
@@ -194,6 +271,7 @@ func run() -> void:
 	check(strip.state_of("armour") == "bright", "renewed: bright again")
 	pass_time(EffectsStrip.BRIGHT_SECONDS + 0.1)
 	check(strip.state_of("armour") == "on" and hint("armour") == "armour · on 14 min", "and green again; the hint counts from when it took hold: %s" % hint("armour"))
+	check("On for 14 min" in strip.about_words("armour"), "a renewed effect's tooltip counts from its start too: %s" % strip.about_words("armour"))
 	stat(["armour", "shield", "bless"])
 	check(words() == ["Armour", "Shield", "Bless"] and strip.state_of("shield") == "on" and same(colour(cell("shield")), ModeLetters.colour(null, "on"))
 		and same(colour(cell("shield")), colour(cell("armour"))),
@@ -206,8 +284,8 @@ func run() -> void:
 	check(words() == ["Armour", "Shield", "Str", "Bless", "Sanct", "BoB"], "the table's words in the table's order, whichever came first: %s" % [words()])
 	check(affects.table.keys().slice(0, 7) == ["armour", "shield", "strength", "bless", "sanctuary", "breath of briskness", "sense life"],
 		"the table begins as the user named them: %s" % [affects.table.keys().slice(0, 7)])
-	check(strip.cells.values().all(func(button: Button) -> bool: return not button.visible),
-		"ADR 0191: the good spells are tracked here but not drawn; the row under the portrait shows them")
+	check(strip.cells.keys().all(func(effect: String) -> bool: return cell(effect).visible == (CharAffects.began_at(strip.entry_of(effect)) >= 0.0)),
+		"a good spell has a row here exactly when its start was seen; the row under the portrait shows them all")
 	var skills_table: Dictionary = spells.table
 	var agree: PackedStringArray = []
 	var long: PackedStringArray = []
@@ -318,7 +396,35 @@ func run() -> void:
 	hero_icons.size = Vector2(640, 32)
 	root.add_child(hero_icons)
 	hero_icons.refresh()
-	var ring: CharacterEffects.StateMark = hero_icons.cell_for("shield", false).get_node("StateMark")
+	var icon := hero_icons.cell_for("shield", false) as HudStyle.LiveTip
+	var ring: CharacterEffects.StateMark = icon.get_node("StateMark")
+	pass_time(70.0)
+	hero_icons.refresh()
+	check(icon.tooltip_text.ends_with("\nOn for 1 min\nAbout 24 min left (~ community-observed)"),
+		"the avatar's tooltip says how long it has been on and about how long it lasts: %s" % icon.tooltip_text)
+	var open_tip := icon.card_of(icon.tooltip_text)
+	pass_time(120.0)
+	hero_icons.refresh()
+	check(open_tip.text.ends_with("\nOn for 3 min\nAbout 22 min left (~ community-observed)"), "an open tooltip counts on: %s" % open_tip.text)
+	open_tip.free()
+	check(strip.cells["shield"].tooltip_text == icon.tooltip_text, "the strip's cell says the same")
+	line("armour", "up")
+	line("dark aura", "up")
+	strip.refresh()
+	pass_time(120.0)
+	check(strip.about_words("dark aura").ends_with("\nOn for 2 min"),
+		"no known length: only how long it has been on: %s" % strip.about_words("dark aura"))
+	strip.open_card("armour")
+	var first_card: String = strip.card_text.text
+	pass_time(120.0)
+	check(strip.card.visible and strip.card_text.text != first_card, "an open card counts on: %s" % strip.card_text.text)
+	strip.close_card()
+	line("armour", "down")
+	line("dark aura", "down")
+	line("shield", "down")
+	strip.refresh()
+	line("shield", "up")
+	strip.refresh()
 	check(not ring.timer.is_empty() and not ring.timer.measured, "the avatar shows a community ring")
 	check(is_equal_approx(shield_mark.left, 1.0) and not shield_mark.measured and not shield_mark.overrun,
 		"a spell just up: a full ring, community-observed (dashed): %.3f" % shield_mark.left)
@@ -330,6 +436,8 @@ func run() -> void:
 	line("shield", "refresh")
 	strip.refresh()
 	check(not shield_mark.overrun and is_equal_approx(shield_mark.left, 1.0), "MUME's renew line wins and starts it again")
+	check(strip.about_words("shield").ends_with("\nOn for 28 min\nRenewed 0 s ago\nAbout 26 min left (~ community-observed)"),
+		"the tooltip says how long it is on in all, and what is left from the refresh, as the ring does: %s" % strip.about_words("shield"))
 	vitals.character = "Tester"
 	strip.profile = {"durations": {ProfileStore.tidy_name("Tester"): {"shield": [1000, 1200]}}}
 	pass_time(550.0)
@@ -337,11 +445,15 @@ func run() -> void:
 		"this character's own lengths (1000 and 1200 s) win over the cited one: a solid ring, half gone: %s" % strip.countdown_words("shield"))
 	hero_icons.refresh()
 	check(ring.timer.measured and absf(ring.timer.left - 0.5) < 0.01, "avatar uses the same measured duration")
+	check(strip.about_words("shield").ends_with("\nOn for 37 min\nRenewed 9 min ago\nAbout 9 min left (measured)"),
+		"the tooltip says the measured time left, not the table's: %s" % strip.about_words("shield"))
 	hero_icons.free()
 	strip.profile = {}
 	vitals.character = ""
 	stat(["armour", "shield", "strength"])
 	check(strip.countdown("strength").is_empty() and strip.marks["strength"].left < 0.0, "only stat listed it: no ring")
+	check(strip.about_words("strength").ends_with("\n" + CharAffects.START_UNSEEN),
+		"its start was not seen: said so, with no time: %s" % strip.about_words("strength"))
 	line("shield", "down")
 	strip.refresh()
 	check(shield_mark.left < 0.0, "faded: no ring")
@@ -508,13 +620,14 @@ func run() -> void:
 	await settle(5)
 	var hud: Hud = app.hud
 	var effects: EffectsStrip = hud.effects
-	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": 1000.0, "source": "line"}])])
+	var begun: float = app.char_sheet.affects.now() - 100.0
+	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": begun, "source": "line"}])])
 	await settle(2)
 	check(not effects.visible and app.char_sheet.affects.has("armour"), "before a character is in the game: tracked, not shown")
 	link.feed([ProtocolFrames.char_status_vars({"name": "Tester", "level": 10})])
 	link.feed([ProtocolFrames.char_vitals({"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90, "hidden": false})])
 	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": 42, "pb": 55, "affects": ["armour", "noquit", "hunger", "stored spell armour"], "condition": ["hungry"]}),
-		ProtocolFrames.char_affects([{"name": "armour", "since": 1000.0, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
+		ProtocolFrames.char_affects([{"name": "armour", "since": begun, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
 	check(await await_until(func() -> bool: return effects.visible, 3.0, "the strip after entering the game"), "in the game: the strip shows by itself")
 	await settle(3)
 	check(Array(effects.good_words()) == ["Armour"] and Array(effects.trouble_words()) == ["Hungry", "No quit"],
@@ -529,11 +642,18 @@ func run() -> void:
 	check(icons.cells.has("good:armour") and not icons.cells.has("bad:hungry") and not icons.cells.has("bad:No quit"),
 		"ADR 0191: the row under the portrait holds the good effects only; the troubles have their column")
 	check((icons.cells["good:armour"] as Button).icon != null, "the armour icon is an imported texture")
+	var blinks: Array[int] = [0]
+	var blinked := func() -> void: blinks[0] += 1
+	(icons.cells["good:armour"] as Button).visibility_changed.connect(blinked)
+	for _turn: int in 3:
+		hud.frame_effects.refresh()
+	check(blinks[0] == 0, "a redraw leaves the icon standing, so its tooltip can open: %d changes" % blinks[0])
+	(icons.cells["good:armour"] as Button).visibility_changed.disconnect(blinked)
 	var icon_mark: int = link.sent.size()
 	(icons.cells["good:armour"] as Button).pressed.emit()
 	check(link.sent.slice(icon_mark) == ["cast 'armour'"] and effects.waiting("armour")
 		and (icons.cells["good:armour"] as Button).disabled, "the icon uses the lower strip's command and pending state")
-	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": 1000.0, "refreshed": 1060.0, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
+	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": begun, "refreshed": begun + 60.0, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
 	icons.refresh()
 	check(not (icons.cells["good:armour"] as Button).disabled, "a confirmed renewal enables both views again")
 	var console: ConsolePanel = app.console
@@ -544,9 +664,9 @@ func run() -> void:
 	check(effects.get_parent() == hud.status_corner.rows and is_equal_approx(at.end.x, right_edge)
 		and is_equal_approx(at.end.y, hud.variables.get_global_rect().position.y - StatusCorner.GROUP_GAP)
 		and is_equal_approx(hud.stats.get_global_rect().end.x, right_edge) and at.position.y >= hud.map_corner.end.y + Hud.MARGIN - 0.5
-		and at.position.x >= console.get_rect().end.x and effects.rows_used == 2
+		and at.position.x >= console.get_rect().end.x and effects.rows_used == 3
 		and hud.notices.get_global_rect().end.y <= column_top + 0.5,
-		"the troubles' column stands right-aligned just above the Stats header and below the minimap; the notices stand over its two rows: %s" % at)
+		"the troubles' column stands right-aligned just above the Stats header and below the minimap; the notices stand over its two rows and the row of armour: %s" % at)
 	var console_at: Rect2 = console.get_global_rect()
 	var in_row := func() -> bool:
 		var flags: Rect2 = modes.get_global_rect()
@@ -606,7 +726,7 @@ func run() -> void:
 	var named: Array = hud.base.get_children().map(func(child: Node) -> String: return str(child.name))
 	check(hud.get("corner") == null and not "AffectsRow" in named and not "EffectBubbles" in named,
 		"the band has no right corner of its own (StatusCorner holds the lower right); no affects row, no bubbles")
-	var group_at := func() -> Vector2: return Vector2(maxf(hud.frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP + GroupButton.ROOM, hud.below_line(hud.top_strip.get_rect().end.y + Hud.EDGE_PAD))
+	var group_at := func() -> Vector2: return Vector2(maxf(hud.frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.below_line(hud.top_strip.get_rect().end.y + Hud.EDGE_PAD))
 	check(hud.group.position == group_at.call(),
 		"the group right of the player's frame, under the top status row, with an effect on the character: %s beside %s" % [hud.group.position, hud.frame.get_rect()])
 

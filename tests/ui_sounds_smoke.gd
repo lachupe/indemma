@@ -49,6 +49,7 @@ func run() -> void:
 	window.visible = false
 	check(playing(engine) == "ui.close", "hidden, it closes: %s" % playing(engine))
 	engine.shots.stop_all()
+	await freed_before_taken(hud)
 	ui.notice("ui.alert")
 	check(playing(engine) == "ui.alert", "an alert has its own sound")
 	engine.shots.stop_all()
@@ -61,6 +62,25 @@ func run() -> void:
 	engine.queue_free()
 	print("ui sounds smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
+
+func freed_before_taken(hud: Control) -> void:
+	var errors := EngineErrors.new()
+	OS.add_logger(errors)
+	var gone := Button.new()
+	hud.add_child(gone)
+	gone.free()
+	await process_frame
+	await process_frame
+	OS.remove_logger(errors)
+	check(errors.lines.is_empty(), "a control freed before it is taken raises no engine error: %s" % [errors.lines])
+
+class EngineErrors extends Logger:
+	var lines: PackedStringArray = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+			_editor_notify: bool, _error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if not rationale.begins_with("FAIL: ") and not code.begins_with("FAIL: "):
+			lines.append("%s %s" % [code, rationale])
 
 func playing(engine: SoundEngine) -> String:
 	for voice: ShotVoices.Voice in engine.shots.voices():

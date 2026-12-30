@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #
 #   - FriendRules.judge(), plain data in: the group, a follower, the mount, players by MUME's word, guards and
 #     keepers, NPCs by the side their name tells, both sides; unknown is no friend; the one fighting the player is
-#     neither; the hand list, both ways;
+#     neither;
 #   - Tab steps through everyone in the room's order (the user, 2026-10-03: "let tab iterate everyone, for now"): the
 #     guard, the wild man, the orcs (1.orc, 2.orc and back, as before; the next kind by its own action), the group's
 #     member, the follower, the enemy, the allied and the neutral player, the keeper, the Bree-lander; never the
@@ -16,7 +16,6 @@ extends "res://tests/test_support.gd"
 #   - a click picks a friend: Hit reads "Friend: Gandalf" in the warning colour, ten presses in a second send
 #     nothing, a press after a pause of 0.6 s sends once; a do-not-anger guard is blocked the same way;
 #   - the slots and the followers' Hit, Kill and Bash obey the same block; a rescue does not;
-#   - the hand list: Mark as friend, Do not anger, never a friend, Clear;
 #   - the typed warning: "Careful: man is ... (do not anger)";
 #   - the commands `#target friend` and `#target kind`; nothing is ever sent without a press.
 #
@@ -162,7 +161,6 @@ func run() -> void:
 	await the_friend()
 	await the_guard()
 	await slots_and_orders()
-	the_hand_list()
 	the_typed_warning()
 	the_friend_key()
 	await nothing_by_itself()
@@ -174,8 +172,8 @@ func run() -> void:
 	print("PASS: Tab steps through everyone in the room, and friends and those not to be angered are stopped until a deliberate second press")
 	end_test(0)
 
-func judge(figure: Dictionary, side: String = "free", hand: Dictionary = {}) -> String:
-	return str(FriendRules.judge(figure, friends.rules, side, hand)["verdict"])
+func judge(figure: Dictionary, side: String = "free") -> String:
+	return str(FriendRules.judge(figure, friends.rules, side)["verdict"])
 
 func the_verdicts() -> void:
 	check(judge({"name": "Gandalf", "kind": "ally", "type": "ally"}) == "friend" and judge({"name": "a black wolf", "kind": "follower", "type": "npc"}) == "friend"
@@ -196,11 +194,6 @@ func the_verdicts() -> void:
 	check(judge({"name": "Angdil", "kind": "creature", "type": "npc", "flags": ["shop"]}) == "anger", "a keeper by the mob database's flag is not to be angered")
 	check(judge({"name": "Gandalf", "kind": "ally", "type": "ally", "engaged": true}) == "" and judge({"name": "a fortress guard", "kind": "creature", "type": "npc", "engaged": true}) == "",
 		"whoever is already fighting the player is neither")
-	check(judge({"name": "a wild man", "kind": "creature", "type": "npc"}, "free", {"wild man": "friend"}) == "friend"
-		and judge({"name": "a wild man", "kind": "creature", "type": "npc"}, "free", {"wild man": "anger"}) == "anger"
-		and judge({"name": "a fortress guard", "kind": "creature", "type": "npc"}, "free", {"fortress guard": "foe"}) == ""
-		and judge({"name": "Gandalf", "kind": "ally", "type": "ally"}, "free", {"gandalf": "foe"}) == "", "the hand list decides before the rules, both ways")
-
 func verdict(id: int) -> String:
 	return str(friends.verdict_of(chars, group, id)["verdict"])
 
@@ -357,32 +350,6 @@ func slots_and_orders() -> void:
 		check(click(orders.buttons["kill"]) == ["order followers kill 2.man"], "at the wild man the order goes at once, by his place: %s" % [sent])
 	else:
 		check(false, "the order row is shown with a follower in the room")
-	clock_now += 5.0
-
-func the_hand_list() -> void:
-	friends.mark("a wild man", FriendRules.FRIEND)
-	check(verdict(MAN) == "friend" and friends.hand == {"wild man": "friend"}, "Mark as friend: the wild man is one: %s" % [friends.hand])
-	director.targets.select(GUARD)
-	director.targets.cycle()
-	check(director.targets.selected == MAN, "and Tab lands on him all the same: %d" % director.targets.selected)
-	tell()
-	check(bar.target.text == "Friend: Wild man" and act(bar.press_hit).is_empty(), "and Hit is stopped: '%s'" % bar.target.text)
-	clock_now += 5.0
-	friends.mark("a wild man", FriendRules.ANGER)
-	check(verdict(MAN) == "anger", "Do not anger: marked so")
-	friends.mark("a wild man", "")
-	check(verdict(MAN) == "" and friends.hand.is_empty(), "Clear mark: a target again")
-	# The other way: never a friend.
-	check(friends.unmarked_verdict(chars, group, GUARD) == "anger" and friends.mark_of("a man of the Tower guard") == "", "the guard is one by the rules, with no mark")
-	friends.mark("a man of the Tower guard", FriendRules.FOE)
-	director.targets.select(GUARD)
-	tell()
-	check(verdict(GUARD) == "" and not bar.target.text.begins_with("Friend") and not bar.target.text.begins_with("Do not anger") and act(bar.press_hit) == ["kill guard"], "marked never a friend, the guard is hit at once: %s" % [sent])
-	director.targets.select(-1)
-	director.targets.cycle()
-	check(director.targets.selected == GUARD, "and Tab lands on him, at the head of the room")
-	friends.mark("a man of the Tower guard", "")
-	check(verdict(GUARD) == "anger", "the mark taken away, the rules hold again")
 	clock_now += 5.0
 
 func the_typed_warning() -> void:

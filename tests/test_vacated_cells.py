@@ -15,6 +15,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bake.layout_py import map_layout as ml
 from bake.inputs.spaces import vacated_cells, vacated_levels, cells_mask  # noqa: E402
 
 
@@ -27,6 +28,20 @@ def space(rooms, footprint=()):
 
 
 class Rule(unittest.TestCase):
+    def test_a_street_rising_to_a_neighbour_needs_its_headroom(self):
+        layout = mock.Mock()
+        cell = ml.Vector3i(2, 1, 0)
+        layout.frames.cells = {"town": {ml.Vector3i(2, 1, -1): ["foot"], ml.Vector3i(2, 0, 0): ["top"]}}
+        layout.rooms = {"foot": {"fields": {"terrain": ["CITY"]}, "exits": {"up": {"flags": ["EXIT"], "outgoing": ["top"]}}},
+                        "top": {"fields": {"terrain": ["ROAD"]}}}
+        self.assertTrue(ml.street_ascent(layout, "town", cell))
+        self.assertFalse(ml.street_ascent(layout, "other", cell))
+        layout.rooms["top"]["fields"]["terrain"] = ["INDOORS"]
+        self.assertFalse(ml.street_ascent(layout, "town", cell))
+        layout.rooms["top"]["fields"]["terrain"] = ["CITY"]
+        layout.rooms["foot"]["exits"].clear()
+        self.assertFalse(ml.street_ascent(layout, "town", cell))
+
     """A 3 x 3 block of the land's rooms; the middle one ("m") moved into an instance."""
 
     def world(self):

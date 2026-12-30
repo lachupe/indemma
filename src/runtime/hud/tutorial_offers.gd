@@ -1,7 +1,7 @@
 class_name TutorialOffers
 extends RefCounted
 
-const MANDOS_ROOMS: Array[int] = [10578781, 4489332]
+const MANDOS_ROOMS: Array[int] = [10578781]
 
 var pk_switch: PkSwitch = null
 var _shown_on: Hud = null

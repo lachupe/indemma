@@ -11,6 +11,8 @@ const LAND_NAMES: Dictionary = {"mountains?": "MOUNTAINS", "peaks?": "MOUNTAINS"
 
 static func terrain_of(catalogue: MapCatalogue, id: String, fallback: String = "FIELD") -> String:
 	var own: String = catalogue.field(id, "terrain", fallback)
+	if laid_wet(catalogue, id):
+		return "WATER"
 	if catalogue.rock_floors.has(id) and (not own in Vocab.terrain("water_and_under") or not natural_terrain(catalogue, id).is_empty()):
 		return ROCK_FLOOR
 	if own != "INDOORS" and own != CITY and not own in Vocab.terrain("water"):
@@ -70,15 +72,22 @@ static func table_terrain(catalogue: MapCatalogue, tables: Dictionary, id: Strin
 
 static func water_terrain(catalogue: MapCatalogue, id: String, fallback: String = "") -> String:
 	var own: String = catalogue.field(id, "terrain", fallback)
+	if laid_wet(catalogue, id):
+		return "WATER"
 	if own != CITY and not own in Vocab.terrain("water"):
 		return own
 	var natural: String = natural_terrain(catalogue, id)
 	return own if natural.is_empty() else natural
 
+static func laid_wet(catalogue: MapCatalogue, id: String) -> bool:
+	return catalogue.dry_rooms.get(id, "") == "water" and not catalogue.field(id, "terrain") in Vocab.terrain("water")
+
 static func natural_terrain(catalogue: MapCatalogue, id: String) -> String:
 	if catalogue == null:
 		return ""
-	if catalogue.dry_rooms.has(id) and catalogue.field(id, "terrain") in Vocab.terrain("water"):
+	if laid_wet(catalogue, id):
+		return ""
+	if catalogue.dry_rooms.get(id, "") in ["land", "bed"] and catalogue.field(id, "terrain") in Vocab.terrain("water"):
 		return way_land(catalogue, id)
 	if catalogue.laid_floors.has(id):
 		return ""

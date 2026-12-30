@@ -1,0 +1,13 @@
+@hour 13
+@weather clear
+tower-garden:117668:orbit:270:0.5:22
+tower-garden-eyes:117668:eyes:270:0.25
+tower-road:117091:orbit:315:0.55:34
+tower-balcony:117695:orbit:270:0.7:18
+tower-balcony-east:117695:eyes:90:-0.2
+tower-balcony-rail:117695:eyes:270:-0.2
+bree-west-near:117098:orbit:90:0.6:40
+bree-west-far:1952:orbit:90:0.5:100
+bree-east-near:117063:orbit:270:0.6:40
+bree-east-far:117055:orbit:270:0.5:100
+bree-east-horizon:117055:orbit:270:0.45:220
