@@ -96,6 +96,15 @@ class NoKeys(unittest.TestCase):
         self.assertEqual([name for name in packages if name in {"openssh-server", "ssl-cert", "dropbear", "tinysshd"}], [])
 
 
+class Licences(unittest.TestCase):
+    def test_the_notice_names_where_every_download_comes_from(self):
+        notice = (IMAGE / "NOTICE.md").read_text()
+        urls = [word for line in (IMAGE / "Dockerfile").read_text().splitlines() if line.startswith("ADD ") for word in line.split() if "://" in word]
+        self.assertTrue(urls)
+        homes = {url: "/".join(url.split("/")[3:5]) if "github" in url else url for url in urls}
+        self.assertEqual([url for url, home in homes.items() if home not in notice], [])
+
+
 class StartCheck(unittest.TestCase):
     def test_a_moved_a_missing_and_a_new_number_are_named(self):
         self.assertEqual(start_check.differences({"a": "1", "b": "2", "c": "3"}, {"a": "1", "b": "9", "d": "4"}), ["b", "c", "d"])

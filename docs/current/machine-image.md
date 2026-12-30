@@ -35,6 +35,7 @@ does not start from 0 without data, does not rerender everything."
 | `python.lock` | the Python packages with their sums |
 | `pins.py` | becomes `sitecustomize.py` of the image's Python, so that every Python process has the pins, also over ssh |
 | `fingerprint.py`, `fingerprint.json` | 79 small calculations and what they must give |
+| `NOTICE.md` | every part of the image with its licence and its source; the image holds it and the licence texts in `/opt/indemma`, because the image is public |
 | `start_check.py` | says processor, graphics card and whether bwrap works, and compares the numbers; exit 1 when one differs |
 | `build.sh TAG` | builds, checks and names `indemma-machine:TAG`; never replaces a tag; exit 75 when a package holds the machine at the start (a package may begin beside a running build) |
 | `run.sh TAG COMMAND...` | runs a command of a worktree in the image. Each run has a `/tmp` of its own on the disk, gone when it ends: an overlay, which the look-ahead uses, cannot lie on the container's own file system |
