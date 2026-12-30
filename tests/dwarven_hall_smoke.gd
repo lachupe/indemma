@@ -117,6 +117,13 @@ func check_return_walls() -> void:
 		check(out < Hall.PANEL_DEPTH or out >= Hall.COLUMN_DEPTH,
 			"An end wall that hides the wall behind it hides its columns too, in a room %.1f cells deep: %.2f" % [stretch, out])
 	check(is_equal_approx(Hall.return_depth(1.0), Hall.RETURN_DEPTH), "In a room of one cell the end wall keeps its depth")
+	var stretch := Vector2(2.5, 2.0)
+	for turn: int in 4:
+		for side: int in 4:
+			var plan := {"turn": turn, "stretch": stretch}
+			var normal: Vector3 = Basis(Vector3.UP, turn * PI / 2.0) * Ceiling.side_ends(plan, side)[2]
+			check(is_equal_approx(Ceiling.return_stretch(plan, side), stretch.x if absf(normal.x) > 0.5 else stretch.y),
+				"The %s end wall is stretched along its own depth, turn %d" % [Grid.SIDES[side], turn])
 
 
 func check_loose_rows() -> void:

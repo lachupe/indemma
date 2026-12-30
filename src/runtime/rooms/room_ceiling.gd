@@ -1556,7 +1556,7 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 
 static func return_stretch(plan: Dictionary, side: int) -> float:
 	var stretch: Vector2 = plan.get("stretch", Vector2.ONE)
-	return stretch.y if side % 2 == 0 else stretch.x
+	return stretch.x if side % 2 == 0 else stretch.y
 
 static func add_skirt(surface: SurfaceTool, plan: Dictionary, ends: Array[Vector3], bottom: float, top: float, uv: Vector2) -> void:
 	var kind: String = str(plan["kind"])
