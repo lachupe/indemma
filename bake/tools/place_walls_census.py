@@ -468,9 +468,6 @@ def ring_census(table, head, with_ring, rows, places, of, terrain):
 #                         side pass holds a side by: a side meeting the footprint at a corner is not along it), and an in-place miniature's
 #                         own side counts where a piece of it stands taller than TALLEST times its room's scale (laid at the land's scale,
 #                         a land body's mass on the cell's line: the rock band across Fornost, MAPEDIT.615, FIX.370)
-#   overlap_sides         (B6) the own side of ONE in-place miniature's room standing on ANOTHER miniature's footprint (Hobbiton's road: hobbitonsquare's
-#                         rooms 2427, 2428, 2432 in road-to-the-hill's and a-mill-yard's cells): laid by its own miniature's pass, never the land's, so
-#                         not a land side; two miniatures one on the other, a fault of the layout (found `realised`)
 #   side_no_course        (B6, B5's rule at miniature scale) a closed or void side of a miniature's room with no piece of any kind on its line
 #   door_bare_side        a side of a miniature's room with a way that has a door or an arch (a closure door, or an entrance of kind doorway,
 #                         archway, portal, gate, gateway) and, outside that way's opening and an open floor's stretch, a gap of GAP or more
@@ -595,15 +592,22 @@ def line_on_footprint(cells, rect, side):
     return smi.touches(cells, [(x0 + (x1 - x0) * (i + 0.5) / n, y0 + (y1 - y0) * (i + 0.5) / n) for i in range(n)])
 
 
+ROOM_EDGE = 0.25
+
+
+def line_in_rooms(rooms, rect, side):
+    if rect is None:
+        return False
+    (x0, y0), (x1, y1) = side_line(rect, side)
+    low_x, high_x, low_y, high_y = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
+    for (x, y, w, h), _scale in rooms.values():
+        left, right, bottom, top = x * CELL, (x + w) * CELL, y * CELL, (y + h) * CELL
+        if min(high_x, right - ROOM_EDGE) >= max(low_x, left + ROOM_EDGE) and min(high_y, top - ROOM_EDGE) >= max(low_y, bottom + ROOM_EDGE):
+            return True
+    return False
+
+
 def land_sides(mini, index, by_key=None, rect_of=None, gates=(), others=None):
-    """Rows of a miniature's land_sides and overlap_sides, one per edge key: with a land room's pieces along or inside the footprint (land_sides), or
-    an in-place room's own side laid at the land's scale (land_sides), or the own side of ANOTHER in-place miniature's room standing on this footprint
-    (overlap_sides: that side is its own miniature's, laid by its own pass at its scale: two miniatures one on the other, a layout fault, no land
-    side). `by_key` {key: [Piece]}: every land piece by its key (from `index` when not given). `rect_of(room)`
-    (rects_of()): where a land face's rect is known, its side's LINE must touch the footprint too (line_on_footprint(), FEAT.361: 33 of 35
-    findings of the piece test alone were sides meeting a portal's cell at a corner, their bands' pieces within OFF_LINE of it). `gates`
-    course_gate_keys(): the land course's gates, laid by design. `others` {room: space}: the rooms of every in-place miniature (side_miniature
-    load(), world["mini_rooms"])."""
     if by_key is None:
         by_key = collections.defaultdict(list)
         for ps in index.grid.values():
@@ -624,17 +628,34 @@ def land_sides(mini, index, by_key=None, rect_of=None, gates=(), others=None):
                 most = TALLEST * min(mini["rooms"][r][1] for r in own)
                 if any(q.h > most for q in by_key[p.key]):
                     found_keys[p.key] = ("land_sides", own, "own side laid at the land's scale")
-            elif (foreign or land) and smi.touches(cells, [(q.x, q.y) for q in by_key[p.key]]):
-                rects = [(r, rect_of(r)) for r in (foreign or land) if side_of(p.key, r) in SIDES] if rect_of else []
+            elif land and not foreign and smi.touches(cells, [(q.x, q.y) for q in by_key[p.key]]):
+                rects = [(r, rect_of(r)) for r in land if side_of(p.key, r) in SIDES] if rect_of else []
                 if any(q is not None for _r, q in rects) and not any(q is not None and line_on_footprint(cells, q, side_of(p.key, r))
                                                                      for r, q in rects):
                     continue
-                if foreign:
-                    found_keys[p.key] = ("overlap_sides", foreign, "the own side of %s's room standing on this footprint" % others[foreign[0]])
-                else:
-                    found_keys[p.key] = ("land_sides", land, "land pieces along the footprint")
+                found_keys[p.key] = ("land_sides", land, "land pieces along the footprint")
     return [{"class": cls, "space": mini["id"], "room": ",".join(rooms), "dir": side_of(key, rooms[0]), "key": key, "detail": why}
             for key, (cls, rooms, why) in sorted(found_keys.items())]
+
+
+def overlap_sides(mini, index, rect_of, others):
+    if mini["kind"] != "land":
+        return []
+    found_keys = {}
+    for (x, y, w, h), _scale in mini["rooms"].values():
+        for p in index.near(0, x * CELL - OFF_LINE, y * CELL - OFF_LINE, (x + w) * CELL + OFF_LINE, (y + h) * CELL + OFF_LINE):
+            if p.frame != 0 or not p.closes or p.ring or p.key in found_keys:
+                continue
+            faces = faces_of(p.key)
+            if any(r in mini["rooms"] for r in faces):
+                continue
+            over = [r for r in faces if others.get(r, mini["id"]) != mini["id"] and side_of(p.key, r) in SIDES
+                    and line_in_rooms(mini["rooms"], rect_of(r), side_of(p.key, r))]
+            if over:
+                found_keys[p.key] = over
+    return [{"class": "overlap_sides", "space": mini["id"], "room": ",".join(rooms), "dir": side_of(key, rooms[0]), "key": key,
+             "detail": "the own side of %s's room runs through a room of this miniature" % others[rooms[0]]}
+            for key, rooms in sorted(found_keys.items())]
 
 
 def side_of(key, room):
@@ -1118,7 +1139,7 @@ def miniature_census(table, found, head, rec, cells=None, ways=None):
     others = {r: m["id"] for m in minis if m["kind"] == "land" for r in m["rooms"]}      # the rooms of every in-place miniature (side_miniature.load()'s mini_rooms)
     rows = []
     for m in minis:
-        got = land_sides(m, index, by_key, rect_of, gates, others) + plate_no_room(m) + sides_checks(m, by_face, entrances, index, frames.get(m["frame"], 0) if m["frame"] else 0, rect_of, named, scale_of, ways_of)
+        got = land_sides(m, index, by_key, rect_of, gates, others) + overlap_sides(m, index, rect_of, others) + plate_no_room(m) + sides_checks(m, by_face, entrances, index, frames.get(m["frame"], 0) if m["frame"] else 0, rect_of, named, scale_of, ways_of)
         rows += [dict(r, kind=m["kind"], display=m["display"], family=m["family"], held=r.get("held", "")) for r in got]
     return minis, rows
 

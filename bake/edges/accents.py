@@ -163,6 +163,8 @@ def closure(w, rid, side):
     out = {"kind": kind, "opening": bool(said.get("opening", False)), "door": bool(said.get("door", False)),
            "mouth": bool(said.get("mouth", False)), "named": bool(said.get("named", False)), "bank": str(said.get("bank", "")),
            "sea": bool(said.get("sea", False))}
+    if said.get("town_side", False):
+        out["town_side"] = True
     named = boundary.named_opening(w, rid, side)
     if named:
         out["named_opening"] = named
