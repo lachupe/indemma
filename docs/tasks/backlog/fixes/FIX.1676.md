@@ -1,21 +1,19 @@
 ---
 id: "FIX.1676"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"visual": "Walls of 118667 and 118668 are drawn, 118675 has no slits, exits to caves are not square holes"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "Smokes after f99b58ae30 (names not decided)"
 deep_check: "Cave shell bake step and before/after pictures of 118667, 118668, 118675, 118683"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "fix/cave-joins-game-1676-1224"
-worktree: "mume3d-cave-joins"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-cave-joins", "branch": "fix/cave-joins-game-1676-1224", "started": "2026-12-24T23:15:34Z"}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1676 — Ancient Broken Road: 118667's west wall and 118668's east wall are not drawn from inside; gaps between the wall pieces of 118675
@@ -98,3 +96,9 @@ The rock over the whole archway is FIX.1679 (needs a bake).
 ## House kit check 2026-12-30
 
 Fix 6ca0c4a878 is on main. In tonight's world 118667 west and 118668 east have whole walls and 118668 south a gate. The rock over the arch is its own ticket, FIX.1679, still open. Read from the baked data, no new picture.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
