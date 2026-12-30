@@ -91,7 +91,7 @@ func _tell(from: String, here: String) -> void:
 		return
 	var lines: PackedStringArray = ["Study %s, %d rooms. Not built, not baked." % [study.sha.left(12), study.rooms.size()]]
 	lines.append("Here: %s (%s), %.1f m" % [study.rooms[here].name, here, study.rooms[here].level])
-	var link: _Study.Link = walker.link
+	var link: _Study.Link = walker.link if walker.on_walk(app.actor) else null
 	note = ""
 	if link != null and link.to == here and link.from == from:
 		note = "Reached %s by %s" % [link.way, KINDS[link.kind]]
@@ -100,7 +100,7 @@ func _tell(from: String, here: String) -> void:
 			note += ": %s, from %s" % [route.title, route.source]
 			if not route.holds.is_empty():
 				note += "\nOpen points: " + " ".join(route.holds)
-	elif not from.is_empty():
+	elif not from.is_empty() and from != here:
 		var jumped: _Study.Link = study.link_of(from, here, "")
 		note = "Jumped, no floor walked" + (": " + jumped.note if jumped != null and not jumped.note.is_empty() else "")
 	if not note.is_empty():

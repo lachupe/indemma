@@ -102,9 +102,6 @@ func show_known(unknown: Callable) -> void:
 	for k: int in _routes.size():
 		_routes[k].visible = shown.get(k, true)
 
-func route_shown(index: int) -> bool:
-	return _routes[index].visible
-
 func closed(index: int) -> bool:
 	return _closures[index].visible
 

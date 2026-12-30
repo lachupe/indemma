@@ -165,6 +165,21 @@ class Walks(unittest.TestCase):
         self.assertAlmostEqual(sum(high - low for _, _, low, high in open_rim), 16.0)
 
 
+def places_in(value, at=()):
+    yield at
+    if isinstance(value, dict | list):
+        for key in value if isinstance(value, dict) else range(len(value)):
+            yield from places_in(value[key], (*at, key))
+
+
+def with_junk(value, at, junk):
+    if not at:
+        return junk
+    made = value.copy()
+    made[at[0]] = with_junk(value[at[0]], at[1:], junk)
+    return made
+
+
 class Refusals(unittest.TestCase):
 
     def setUp(self):
@@ -190,6 +205,78 @@ class Refusals(unittest.TestCase):
     def test_roads_made_for_another_placement(self):
         with self.assertRaisesRegex(prepare.Refused, "made for placement"):
             prepare.prepare(self.rooms, "a" * 64, "made.json", [("roads.json", {"scenario_sha256": "b" * 64, "paths": []}, "")], None, known(self.ways), set())
+
+    def prepared(self, folder, given, roads, verdicts="pair,verdict\n3-4,clear line\n"):
+        files = {"made.json": given, "roads.json": roads, "verdicts.csv": verdicts}
+        for name, content in files.items():
+            (folder / name).write_bytes(content if isinstance(content, bytes) else (content if name.endswith("csv") else json.dumps(content)).encode())
+        out, said = folder / "stage.json", io.StringIO()
+        out.unlink(missing_ok=True)
+        with contextlib.redirect_stderr(said), contextlib.redirect_stdout(io.StringIO()), mock.patch("bake.shared.mapxml.rooms_of", return_value=known(self.ways).values()):
+            code = prepare.main([f"--placement={folder / 'made.json'}", f"--paths={folder / 'roads.json'}", f"--verdicts={folder / 'verdicts.csv'}", "--map=made", f"--out={out}"])
+        self.assertEqual(out.exists(), code == 0)
+        self.assertEqual("refused: " in said.getvalue(), code == 2)
+        return code, said.getvalue()
+
+    def whole_input(self):
+        self.ways = [("1", "east", "2"), ("2", "east", "3"), ("3", "east", "4"), ("4", "east", "5")]
+        given = placement(r1=(0, 0, 0, None), r2=(3, 0, 0, None), r3=(6, 0, 0, None), r4=(9, 0, 0, None), r5=(12, 0, 0, None))
+        given["proposed_roads"] = {"2-3": {"points": [[55, 0, 0], [89, 0, 0]], "half_width_m": [2, 1.5]}}
+        given["lines"] = {"3-4": {"points": [[103, 0, 0], [137, 0, 0]]}}
+        given["gentler_lines"] = {"4-5": {"points": [[151, 0, 0], [185, 0, 0]]}}
+        fold = {"after_piece": "p0", "offset_m": [8, 0, 0]}
+        road = path("1", "east", "2", ([[7, 0, 0], [16, 0, 0]], 3), ([[24, 0, 0], [41, 0, 0]], 3), fold=fold, holds=["open"])
+        road["pieces"][1]["widths"] = [3, 4]
+        return given, {"scenario_sha256": "", "paths": [road]}
+
+    def test_every_misshapen_entry_is_accepted_or_refused_never_a_crash(self):
+        given, roads = self.whole_input()
+        with tempfile.TemporaryDirectory() as name:
+            folder = pathlib.Path(name)
+            self.assertEqual(self.prepared(folder, given, roads)[0], 0)
+            for which, whole in (("placement", given), ("roads", roads)):
+                for at in places_in(whole):
+                    for junk in (None, "x", 7, -1e300, 10**400, True, [], ["x"], [[]], {}, {"x": 1}):
+                        with self.subTest(file=which, at=at, junk=str(junk)[:20]):
+                            made = with_junk(whole, at, junk)
+                            self.prepared(folder, made if which == "placement" else given, made if which == "roads" else roads)
+
+    def test_a_misshapen_entry_is_named(self):
+        given, roads = self.whole_input()
+        road = roads["paths"][0]
+        piece = road["pieces"][0]
+        with tempfile.TemporaryDirectory() as name:
+            folder = pathlib.Path(name)
+            for changed, why in (
+                (["x"], "roads.json is not an object"), ({"paths": {}}, "roads.json paths is not a list"), ({"paths": ["x"]}, "a path is not an object"),
+                ({"paths": [dict(road, pieces={})]}, "1-2 pieces is not a list"), ({"paths": [dict(road, pieces=["x"])]}, "1-2 piece is not an object"),
+                ({"paths": [dict(road, pieces=[dict(piece, points="x")])]}, "piece points is not a list"),
+                ({"paths": [dict(road, pieces=[dict(piece, points=[[1, 2], [3, 4]])])]}, "point needs 3 numbers"),
+                ({"paths": [dict(road, pieces=[dict(piece, widths=[3])])]}, "2 points and 1 widths"),
+                ({"paths": [dict(road, fold=["p0"])]}, "fold is not an object"), ({"paths": [dict(road, holds="x")]}, "holds is not a list"),
+            ):
+                code, said = self.prepared(folder, given, changed)
+                self.assertEqual(code, 2, why)
+                self.assertIn(why, said)
+            for changed, why in (
+                (["x"], "the placement is not an object"), (dict(given, rooms=["1"]), "rooms is not an object"), (dict(given, rooms={"1": "x"}), "room 1 is not an object"),
+                (dict(given, rooms=dict(given["rooms"], **{"1": {"at": [0, 0], "z": 0, "parts": {"x": 1}}})), "room 1 parts is not a list"),
+                (dict(given, proposed_roads=["x"]), "proposed_roads is not an object"), (dict(given, proposed_roads={"2-3": ["x"]}), "Road 2-3 is not an object"),
+                (dict(given, proposed_roads={"2-3": {"half_width_m": [2]}}), "Road 2-3 points is not a list"),
+                (dict(given, proposed_roads={"2-3": {"points": [[55, 0, 0], [89, 0, 0]]}}), "half_width_m is not a list"),
+                (dict(given, lines={"3-4": {}}), "Paper line 3-4 points is not a list"), (dict(given, gentler_lines={"4-5": 7}), "Paper line 4-5 is not an object"),
+            ):
+                code, said = self.prepared(folder, changed, roads)
+                self.assertEqual(code, 2, why)
+                self.assertIn(why, said)
+
+    def test_a_verdicts_file_that_is_no_table(self):
+        given, roads = self.whole_input()
+        with tempfile.TemporaryDirectory() as name:
+            for verdicts, why in ((b"\xff\xfe\x00", "is not a table"), ("a,b\n1,2\n", "no pair and verdict"), ("pair,verdict\n1-2\n", "in row 2"), ("", "no pair and verdict")):
+                code, said = self.prepared(pathlib.Path(name), given, roads, verdicts)
+                self.assertEqual(code, 2, why)
+                self.assertIn(why, said)
 
     def test_the_command_refuses_without_writing(self):
         with tempfile.TemporaryDirectory() as folder:

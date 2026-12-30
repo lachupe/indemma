@@ -170,7 +170,21 @@ func leave_checks() -> void:
 			for to: String in app.catalogue.room_table.leads(id, direction):
 				if not study.has(to):
 					check_eq(guide.walker.step_way(id, to, direction), plain.step_way(id, to, direction), "the way %s from %s is today's" % [direction, id])
+	guide.walker.pace = SLOW
+	go("east", "5")
+	await await_until(func() -> bool: return app.actor.global_position.distance_to(stop("1")) > 3.0, 10.0, "three metres east, then away")
+	arrive("6")
+	check(not guide.walker.on_walk(app.actor), "a jump ends the walk under way")
+	app.actor.stroll(app.actor.position + Vector3(0.5, 0.0, 0.0), 1.0, 0.1)
+	guide.walker.pace = QUICK
+	go("up", "70")
+	await follow("up the stair after a jump", [study.link_of("6", "70", "up")], 1)
+	go("down", "6")
+	await follow("and down", [study.link_of("70", "6", "down")], 1)
+	go("east", "1")
+	await settle()
 	go("up", "69")
+	check(guide.walker.link == null, "leaving the study forgets the last walk")
 	await settle()
 	check(app.window.visible and not guide.stage.visible, "outside the study today's rooms are drawn")
 	go("down", "1")

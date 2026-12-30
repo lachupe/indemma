@@ -58,10 +58,6 @@ def samples(points, step=SAMPLE):
             yield tuple(p[k] + (q[k] - p[k]) * n / count for k in range(3))
 
 
-def length(points):
-    return sum(math.dist(p[:3], q[:3]) for p, q in itertools.pairwise(points))
-
-
 def joined(*runs):
     out = []
     for run in runs:

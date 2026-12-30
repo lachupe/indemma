@@ -12,6 +12,7 @@ var pace: float = 6.0
 var link: _Study.Link = null
 var _legs: Array[PackedVector3Array] = []
 var _joined: bool = false
+var _walk: Tween = null
 var _was := Vector3.INF
 
 func _init(explorer_ports: Contexts, from: _Study, at: Vector3) -> void:
@@ -65,6 +66,8 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
 	var taken: _Study.Link = study_link(from, to, walked)
 	if taken == null or not taken.walkable():
+		if figure == ports.body.actor:
+			_forget()
 		return super(figure, from, to, duration, walked)
 	settle_size(figure)
 	size_at_door(figure, to, 0.0)
@@ -72,11 +75,14 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		figure.snap(player_spot(to, ""))
 		return facing_of(figure)
 	var ahead: Array[PackedVector3Array] = []
-	var turned_back: bool = link != null and not _joined and link.from == to and link.to == from
-	if figure.moving() and not _legs.is_empty():
+	var walking: bool = on_walk(figure)
+	if not walking:
+		_forget()
+	var turned_back: bool = walking and not _joined and link.from == to and link.to == from
+	if walking:
 		ahead = _back(figure.position) if turned_back else _left(figure.position)
-	_joined = figure.moving() and not turned_back
-	if not (figure.moving() and turned_back and not ahead.is_empty()):
+	_joined = walking and not turned_back
+	if not turned_back:
 		for leg: PackedVector3Array in taken.legs:
 			var placed: PackedVector3Array = []
 			for point: Vector3 in leg:
@@ -93,6 +99,15 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	var way: Vector3 = _heading(figure.position)
 	figure.face_towards(way)
 	return way if way != Vector3.ZERO else facing_of(figure)
+
+func on_walk(figure: EntityView) -> bool:
+	return _walk != null and figure.motion == _walk and _walk.is_running()
+
+func _forget() -> void:
+	link = null
+	_legs.clear()
+	_joined = false
+	_walk = null
 
 func left_to_walk(from: Vector3) -> float:
 	var metres: float = 0.0
@@ -115,6 +130,7 @@ func _next_leg(figure: EntityView) -> void:
 		metres += at.distance_to(point)
 		at = point
 	figure.move_path(leg, metres / pace)
+	_walk = figure.motion
 	if _legs.size() < 2:
 		return
 	if figure.motion == null:

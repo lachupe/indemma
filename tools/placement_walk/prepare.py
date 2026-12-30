@@ -22,6 +22,7 @@ FLAT = 14.0
 STEEP = 30.0
 FACE = 1.5
 PAPER_HALF = 1.5
+LARGEST = 100000.0
 WALKED = ("level", "step", "proposed", "paper")
 NEVER = ("FALL", "RANDOM")
 
@@ -31,40 +32,63 @@ class Refused(Exception):
 
 
 def number(value, what):
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        raise Refused(f"{what} is not a number: {value!r}")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not -LARGEST <= value <= LARGEST:
+        raise Refused(f"{what} is not a number within {LARGEST:.0f}: {value!r:.60}")
     return float(value)
 
 
 def numbers(value, count, what):
     if not isinstance(value, (list, tuple)) or len(value) != count:
-        raise Refused(f"{what} needs {count} numbers: {value!r}")
+        raise Refused(f"{what} needs {count} numbers: {value!r:.60}")
     return [number(v, what) for v in value]
+
+
+def table(value, what):
+    if not isinstance(value, dict):
+        raise Refused(f"{what} is not an object: {value!r:.60}")
+    return value
+
+
+def row(value, what):
+    if not isinstance(value, list):
+        raise Refused(f"{what} is not a list: {value!r:.60}")
+    return value
+
+
+def text(value, what):
+    if not isinstance(value, str):
+        raise Refused(f"{what} is not a text: {value!r:.60}")
+    return value
+
+
+def optional(given, key, check, empty, what):
+    return empty if given.get(key) is None else check(given[key], f"{what} {key}")
 
 
 def hashed_json(path):
     raw = pathlib.Path(path).read_bytes()
     try:
         return json.loads(raw), hashlib.sha256(raw).hexdigest()
-    except ValueError as error:
+    except (ValueError, RecursionError) as error:
         raise Refused(f"{pathlib.Path(path).name} is not JSON: {error}") from error
 
 
 def read_rooms(placement, known):
-    given = placement.get("rooms") if isinstance(placement, dict) else None
-    if not isinstance(given, dict) or not given:
+    given = optional(table(placement, "the placement"), "rooms", table, {}, "the placement's")
+    if not given:
         raise Refused("the placement has no rooms")
     unknown = sorted(set(given) - set(known))
     if unknown:
         raise Refused(f"{len(unknown)} rooms of the placement are not on this map, first {unknown[:5]}")
     out = {}
     for room, entry in given.items():
-        if not isinstance(entry, dict) or not entry.get("parts"):
+        parts = optional(table(entry, f"room {room}"), "parts", row, [], f"room {room}")
+        if not parts:
             raise Refused(f"room {room} has no parts")
         at = [v * CELL for v in numbers(entry.get("at"), 2, f"room {room} at")]
         z = number(entry.get("z"), f"room {room} z")
         boxes = []
-        for part in entry["parts"]:
+        for part in parts:
             x, y, w, d = numbers(part, 4, f"room {room} part")
             if w <= 0 or d <= 0:
                 raise Refused(f"room {room} has a part without a size")
@@ -90,15 +114,16 @@ def checked_way(way, rooms, known, what):
 
 
 def path_strips(path, what):
-    pieces = path.get("pieces")
-    if not isinstance(pieces, list) or not pieces:
+    pieces = optional(path, "pieces", row, [], what)
+    if not pieces:
         raise Refused(f"{what} has no pieces")
     out = []
     for piece in pieces:
-        points = [numbers(p, 3, f"{what} point") for p in piece.get("points", [])]
+        table(piece, f"{what} piece")
+        points = [numbers(p, 3, f"{what} point") for p in optional(piece, "points", row, [], f"{what} piece")]
         if len(points) < 2:
             raise Refused(f"{what} has a piece with fewer than two points")
-        widths = piece.get("widths") or [piece.get("width_m")] * len(points)
+        widths = optional(piece, "widths", row, [], f"{what} piece") or [piece.get("width_m")] * len(points)
         if len(widths) != len(points):
             raise Refused(f"{what} has {len(points)} points and {len(widths)} widths in one piece")
         wide = [number(w, f"{what} width") for w in widths]
@@ -109,18 +134,19 @@ def path_strips(path, what):
 
 
 def path_legs(path, strips, what):
-    fold = path.get("fold")
+    fold = optional(path, "fold", table, {}, what)
     if not fold:
         return [[p for strip in strips for p in strip]], ""
     names = [piece.get("name") for piece in path["pieces"]]
-    if names.count(fold.get("after_piece")) != 1 or names[-1] == fold["after_piece"]:
+    after = text(fold.get("after_piece"), f"{what} fold after_piece")
+    if names.count(after) != 1 or names[-1] == after:
         raise Refused(f"{what}: the fold follows no piece of this path")
-    cut = names.index(fold["after_piece"]) + 1
-    before, after = strips[cut - 1], strips[cut]
+    cut = names.index(after) + 1
+    before, beyond = strips[cut - 1], strips[cut]
     offset = numbers(fold.get("offset_m"), 3, f"{what} fold")
-    if any(abs(before[-1][k] + offset[k] - after[0][k]) > 0.05 for k in range(3)):
-        raise Refused(f"{what}: the fold's offset does not lead from {before[-1][:3]} to {after[0][:3]}")
-    if abs(before[-1][2] - before[-2][2]) > 1e-3 or abs(after[0][2] - after[1][2]) > 1e-3:
+    if any(abs(before[-1][k] + offset[k] - beyond[0][k]) > 0.05 for k in range(3)):
+        raise Refused(f"{what}: the fold's offset does not lead from {before[-1][:3]} to {beyond[0][:3]}")
+    if abs(before[-1][2] - before[-2][2]) > 1e-3 or abs(beyond[0][2] - beyond[1][2]) > 1e-3:
         raise Refused(f"{what}: the fold stands on a slope, not on a landing")
     note = f"with a fold: a jump of {math.dist(offset, (0, 0, 0)):.0f} m on a level landing"
     return [[p for strip in strips[:cut] for p in strip], [p for strip in strips[cut:] for p in strip]], note
@@ -129,39 +155,36 @@ def path_legs(path, strips, what):
 def read_designs(files, placement, digest, rooms, known):
     out = {}
     for name, given in files:
-        made_for = given.get("scenario_sha256", "") if isinstance(given, dict) else ""
+        made_for = optional(table(given, name), "scenario_sha256", text, "", name)
         if made_for and made_for != digest:
             raise Refused(f"{name} was made for placement {made_for[:12]}, not for {digest[:12]}")
-        paths = given.get("paths") if isinstance(given, dict) else None
-        if not isinstance(paths, list):
-            raise Refused(f"{name} has no paths")
-        for path in paths:
-            what = f"{name}, path {path.get('id', '?')}"
+        for path in row(given.get("paths"), f"{name} paths"):
+            title = optional(table(path, f"{name}, a path"), "id", text, "", f"{name}, a path's")
+            what = f"{name}, path {title or '?'}"
             a, _, b = checked_way(path.get("way"), rooms, known, what)
             pair = frozenset((a, b))
             if pair in out:
                 raise Refused(f"{what}: {a} and {b} already have a path in {out[pair]['source']}")
             strips = path_strips(path, what)
             legs, note = path_legs(path, strips, what)
-            holds = path.get("holds") or []
-            if not isinstance(holds, list):
-                raise Refused(f"{what}: holds is not a list")
-            out[pair] = dict(ends=(a, b), kind="proposed", title=str(path.get("title") or path.get("id") or ""), source=name, strips=strips, legs=legs, note=note, holds=[str(h) for h in holds])
-    for key, road in (placement.get("proposed_roads") or {}).items():
-        pair = frozenset(key.split("-"))
-        if pair in out:
-            continue
-        a, b = pair_ends(key, rooms, known)
-        half = number(min(road["half_width_m"]), f"road {key} half width")
-        out[pair] = whole_line(rooms, (a, b), "proposed", f"Road {key}", road["points"], half)
-    for table in ("gentler_lines", "lines"):
-        for key, line in (placement.get(table) or {}).items():
-            pair = frozenset(key.split("-"))
-            if pair in out:
-                continue
-            a, b = pair_ends(key, rooms, known)
-            out[pair] = whole_line(rooms, (a, b), "paper", f"Paper line {key}", line["points"], PAPER_HALF)
+            out[pair] = dict(ends=(a, b), kind="proposed", title=optional(path, "title", text, "", what) or title, source=name, strips=strips, legs=legs, note=note,
+                             holds=[text(h, f"{what} hold") for h in optional(path, "holds", row, [], what)])
+    for source, kind, label in (("proposed_roads", "proposed", "Road"), ("gentler_lines", "paper", "Paper line"), ("lines", "paper", "Paper line")):
+        for key, line in optional(placement, source, table, {}, "the placement's").items():
+            what = f"{label} {key}"
+            ends = pair_ends(key, rooms, known)
+            points = row(table(line, what).get("points"), f"{what} points")
+            half = PAPER_HALF if kind == "paper" else half_width(line, what)
+            made = whole_line(rooms, ends, kind, what, points, half)
+            out.setdefault(frozenset(ends), made)
     return out
+
+
+def half_width(road, what):
+    given = [number(v, f"{what} half width") for v in row(road.get("half_width_m"), f"{what} half_width_m")]
+    if not given or min(given) <= 0:
+        raise Refused(f"{what} has a width of nothing")
+    return min(given)
 
 
 def whole_line(rooms, ends, kind, title, points, half):
@@ -187,10 +210,16 @@ def pair_ends(key, rooms, known):
 def read_drops(path):
     if path is None:
         return set()
-    with open(path, newline="") as file:
-        rows = list(csv.DictReader(file))
+    try:
+        with open(path, newline="", encoding="utf-8") as file:
+            rows = list(csv.DictReader(file))
+    except (ValueError, csv.Error) as error:
+        raise Refused(f"{pathlib.Path(path).name} is not a table: {error}") from error
     if not rows or "pair" not in rows[0] or "verdict" not in rows[0]:
         raise Refused("the verdicts file has no pair and verdict columns")
+    short = next((n for n, r in enumerate(rows, 2) if not r["pair"] or r["verdict"] is None), 0)
+    if short:
+        raise Refused(f"the verdicts file has no pair or verdict in row {short}")
     return {frozenset(r["pair"].split("-")) for r in rows if r["verdict"] == "open edge"}
 
 
