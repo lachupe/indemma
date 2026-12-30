@@ -26,6 +26,7 @@ import json
 import os
 import zlib
 
+from bake.room_rules import model_doors
 from bake.side_pieces import side_pieces
 from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
@@ -389,7 +390,7 @@ def _write_ways_state(layout_state, world, land, folder):
                 side_way_pieces.put(tx, {key: side_way_pieces.row_of(row) for key, row in rows.items()})
             table_doc = pw.read_edges(edges_file)
             answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(way_records.taken(store, "gates")),
-                                                                 {e["key"]: e for e in table_doc["edges"]})
+                                                                 {e["key"]: e for e in table_doc["edges"]}, model_faces=model_doors.Faces(table_doc))
             with store.tx() as tx:
                 wall_pieces.put(tx, answers)
             out = way_records.path_in(folder)
