@@ -58,3 +58,7 @@ Blockers / unverified: none
 ## State 2026-12-30
 
 Already fixed on main's side of the joined branch by 63361637be and a23328f34d; the two tests in tests/test_code_ran.py fail without them (builder and independent review). Left: about 15 ms in which bake/__init__.py and bake/shared/__init__.py load before code_ran stamps them. A rule by the start of the process was not built: a checkout or a copy just before the start would count as a change.
+
+## Correction 2026-12-30
+
+Both commits are on perf/bake-241-1230 only, not on main yet: this ticket closes when that branch has landed.
