@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Rooms listed under one `one_roof` line join into one building.
+- No building of the whole world asks for a kit house design that is not built.
+- No kit roof steps back to an older flat lid because its room joined a house.
 
 ## Validation
 
