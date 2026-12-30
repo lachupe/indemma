@@ -886,9 +886,21 @@ class Build:
                     openings=[], span=(low, high))
         build.boards(side, 0.3 if self.look.footing else -0.1, lambda t: build.top(side, t), lean=0.04 if self.look.footing else 0.055, openings=[],
                      span=(min(left for left, _, _ in across), max(right for _, right, _ in across)))
-        for idx, row in enumerate(build.site.rows, len(self.rows)):
+        gone, banks = self.bank_across(body, side, lean)
+        walls = build.site.rows + banks
+        for idx, row in enumerate(walls, len(self.rows)):
             self.char(row, idx)
-        return build.site.rows, [row["key"] for _, _, rows in across for row in rows]
+        return walls, [row["key"] for _, _, rows in across for row in rows] + gone
+
+    def bank_across(self, body: rough_houses.Body, side: str, lean: tuple) -> tuple[list[str], list[dict]]:
+        walled = replace(body, holes={**body.holes, side: [hole for hole in body.holes[side] if not hole.door]})
+        build = rough_houses.Build(self.seed, walled, lean, high=self.look.high)
+        build.ground()
+        stood = [row for row in self.rows if row["part"] == "bank"]
+        stands = [row for row in build.site.rows if row["part"] == "bank"]
+        shape = lambda row: json.dumps([row["origin"], row["points"]])
+        before, after = {shape(row) for row in stood}, {shape(row) for row in stands}
+        return [row["key"] for row in stood if shape(row) not in after], [row for row in stands if shape(row) not in before]
 
 
 def plan(kind: str, seed: str, side: str, text: str = "", open_sides: tuple[str, ...] = ("back", "left", "right")) -> dict:
