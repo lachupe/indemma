@@ -162,3 +162,7 @@ Durin's Gate trial, 30 December: first of two reviews said hold (a test limit th
 ## Note 2026-12-30
 
 The architect, 30 December (25eb0651ab33): First Hall and Broad Stair approved for trial. 24 m clear, pier rows at 7 m, crown around 34 m; pairs at room middles and seams, omitted or shifted at the north opening, stair landing and shaft-lit threshold; none in the tread run; 14 m clear walk across the stair mouth, edges flaring into the hall; the upper floor cut back over the flight, headroom checked both ways; daylight rakes across the shafts, dust at their feet. The 20 wall readings are agreed. Each capture run is agreed with the architect first. Plan: storage/moria-walls-1230/first-hall-plan.md.
+
+## Note 2026-12-30
+
+The architect, 30 December (2f97073c9304): First Hall pier pairs at 20, 28, 36 and 44 m from the Broad Stair's stop, an even 8 m; 5.5 m clear at the stair head; check that the return view down the stair frames the axis between the first pair.
