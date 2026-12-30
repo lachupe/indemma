@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "the seven named smokes"
 deep_check: "landing gate map tier"
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/2390-map-reds-1230"
 worktree: "mume3d-red-2390"
 assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-red-2390", "branch": "fix/2390-map-reds-1230", "started": "2026-12-30T08:06:36Z"}
