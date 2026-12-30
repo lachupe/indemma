@@ -1112,6 +1112,38 @@ class FieldRules(unittest.TestCase):
         self.assertEqual(sc.enclosure_family(ditch_world, way, []), ("bank", "words"))
         self.assertEqual(set(sc.FLAT_OF.values()) & set(sc.MOUND_KINDS), set())
 
+    def test_bare_street_way_takes_the_stated_town_edge(self):
+        stone = {"kind": "stone", "opening": True}
+        rooms = {"a": room(0, 0, "CITY"), "b": room(1, 0, "CITY")}
+        way = dict(opening("a", "south", "", ""), key="a:south|", kind="void", closure_a=stone, closure_b=None)
+        model = dict(way, portal={"look": "model"}, kit_across={"roofed": True})
+        plate = dict(way, a="p", key="p:south|")
+
+        def family(e, edge="fence", **more):
+            world = dict(pw.make_world(rooms), plates={"p": room(9, 9, "CITY")}, open_world=True, town_edge=({"a": "town", "p": "town"}, {"town": edge}))
+            return sc.enclosure_family(dict(world, **more), e, [])
+
+        self.assertEqual(family(way), ("fence", "town_edge"))
+        self.assertEqual(family(dict(way, closure_a={"kind": "none"})), ("fence", "town_edge"))
+        self.assertEqual(family(model), ("front", "closure"))
+        self.assertEqual(family(plate), ("front", "closure"))
+        self.assertEqual(family(way, over={"a": "house"}), ("front", "closure"))
+        self.assertEqual(family(way, open_world=False), ("front", "closure"))
+        self.assertEqual(family(way, edge="town_wall"), ("front", "closure"))
+
+    def test_bare_closed_street_side_takes_the_stated_town_edge(self):
+        rooms = {"a": room(0, 0, "CITY")}
+        side = closed("a", "north")
+        kinds = {}
+        for edge in ("fence", "town_wall"):
+            world = dict(pw.make_world(rooms), plates={}, open_world=True, town_edge=({"a": "town"}, {"town": edge}))
+            with mock.patch.object(sc, "compose_closed", return_value=({"building_back": 5.0}, {"building_back": "terrain"}, 4.0, 0.0, False)), \
+                    mock.patch.object(sc, "town_courses", return_value={}), mock.patch.object(sc, "unstated", return_value=False):
+                rec = sc.compose(world, [side])["sides"][side["key"]]
+            kinds[edge] = rec["blocker"], rec["by"]
+        self.assertEqual(kinds["fence"], ("fence", "town_edge"))
+        self.assertEqual(kinds["town_wall"][0], "building_back")
+
     def test_every_side_without_an_exit_carries_a_blocker(self):
         """FIX.546 (the user, 2026-11-17 22:45: "The mounds were used in places where there should be an exit blocked"): a closed side that
         loses its mound gets another blocker, never nothing, whatever the terrain, landform, hill land or step across it."""

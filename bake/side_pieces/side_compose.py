@@ -1087,6 +1087,9 @@ def compose(world, edges):
                 kind, back = choose_fit({k: v for k, v in weights.items() if k not in SECONDARY_ONLY}, avail, drop, plate, e["key"], "own",
                                         fallbacks=sm.fallbacks(world, faces_of(world, e), hill_edge(world, e), HILL_FALLBACKS, FALLBACKS))
                 by = why.get(kind, "fallback") if not back else "fallback"
+            edging = bare_town_edge(world, e) if kind == "building_back" and by not in ("words", HAND_BY) else None
+            if edging and fits(edging, avail, drop, plate):
+                kind, back, by = edging, False, "town_edge"
             lo, hi = i * CELL, (i + 1) * CELL
             sec = []
             for st in stretches:
@@ -1155,6 +1158,24 @@ def grassed(kind):
     return side_pieces.SPEC[kind][7] == "tuft"
 
 
+def house_model_ahead(e):
+    return (e.get("portal") or {}).get("look") == "model" and any((e.get(k) or {}).get("roofed") for k in ("kit_a", "kit_b", "kit_across"))
+
+
+def bare_town_edge(world, e):
+    area_of, stated = world.get("town_edge") or ({}, {})
+    faces = faces_of(world, e)
+    if not world.get("open_world") or not faces or faces[0][0] not in world["rooms"] or sk.model_inside(world, e) or house_model_ahead(e):
+        return None
+    said = (stated.get(area_of.get(rid)) for rid, room, _ in faces if room.get("terrain") == "CITY")
+    return next((TOWN_EDGE_KINDS[edge][1] for edge in said if edge in TOWN_EDGE_KINDS), None)
+
+
+def front_family(world, e, by):
+    kind = bare_town_edge(world, e)
+    return (CATALOGUE[kind][0], "town_edge") if kind else ("front", by)
+
+
 def enclosure_family(world, e, neighbours):
     """The enclosure family of an opening and what said it: a hand line on either face (above every word, MAPEDIT.1399), words of either room,
     the closure's kind, the neighbouring closed courses, terrain."""
@@ -1173,14 +1194,15 @@ def enclosure_family(world, e, neighbours):
         if kind in CLOSURE_FAMILY:
             terr = terrain_pair(world, e)
             if kind == "stone" and terr and all(t in ("CITY", "BUILDING") for t in terr):
-                return "front", "closure"
+                return front_family(world, e, "closure")
             return CLOSURE_FAMILY[kind], "closure"
     fams = Counter(CATALOGUE[r["blocker"]][0] for r in neighbours if CATALOGUE[r["blocker"]][0] != "bank")
     if fams:
         return sorted(fams.items(), key=lambda kv: (-kv[1], kv[0]))[0][0], "neighbours"
     for t in terrain_pair(world, e):
         if t in OPENING_TERRAIN_FAMILY:
-            return OPENING_TERRAIN_FAMILY[t], "terrain"
+            family = OPENING_TERRAIN_FAMILY[t]
+            return front_family(world, e, "terrain") if family == "front" else (family, "terrain")
     return "wood", "terrain"
 
 
