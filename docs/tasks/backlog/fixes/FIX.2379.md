@@ -12,10 +12,11 @@ topic_plan: "self"
 fast_check: "named by the worker"
 deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-nobake-1230d"
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1230d@26c881f1725a0eb96469c806471e3dd0cebaf2fd"
 worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230d", "started": "2026-12-30T06:05:55Z"}
+stage_note: "Gate --landing passed on this SHA; for 0.6.1, no bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230d@26c881f1725a0eb96469c806471e3dd0cebaf2fd", "started": "2026-12-30T10:10:15Z"}
 ---
 
 # FIX.2379 — A black hole in the wall over the stair down in the dwarven crafts hall (69 north)
