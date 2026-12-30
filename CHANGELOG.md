@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — Release notes for 0.6.1.
+
+## 2026-12-30 — A smaller download: 23 MB of models and pictures that the game never drew are no longer in it.
+
 ## 2026-12-30 — A ticket that cannot be sent is now always shown back to you with its text, so you can send it again.
 
 ## 2026-12-30 — A dialog now looks the same the first time it opens as later, and if a mapedit request is not sent you see its text so you can send it again.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — A found opening in a cave stays clear of rock when more of the cave loads.
 
 ## 2026-12-29 — Holds, ropes, rungs and ledges on upright stretches of tall climbs face the cliff.
-
-## 2026-12-29 — Small stones on cave floors no longer look hollow.
-
-## 2026-12-29 — Starting the game upstairs or underground no longer leaves rooms and entrances standing above or below the land.
