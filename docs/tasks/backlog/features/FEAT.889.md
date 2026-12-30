@@ -174,3 +174,7 @@ Durin's Gate trial, second review 30 December (review-6.md): hold for one line, 
 ## Note 2026-12-30
 
 First Hall and Broad Stair trial drafted on feat/moria-first-hall-1230 @ 65f05c4409 to the architect's measures, by lantern and by day; not run and not reviewed yet. It waits behind the Durin's Gate run, which waits for bake1230e (still in its gate after the bake, waiting for a slot at 21:20).
+
+## Note 2026-12-30
+
+Durin's Gate trial, first engine run 30 December @ 936712b534: great_way_gate_smoke passed (27 checks), 20 pictures in storage/durins-gate-1229/run-1230 with look.md. Nothing burnt under the 3.4 lantern. To mend: floor too clean, wall feet black, loose stones' dark sides, load pier heads before the normal camera. Sent to the architect for judgement.
