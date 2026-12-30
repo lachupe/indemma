@@ -1,21 +1,19 @@
 ---
 id: "FIX.2372"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "A way across flags, marble and dwarven floors shows no dark band"}
 topic_plan: "self"
 fast_check: "floor_pictures_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2372-dark-ways-1230"
-worktree: "mume3d-bf-2372"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2372", "branch": "fix/2372-dark-ways-1230", "started": "2026-12-30T05:59:52Z"}
+closed: "2026-12-30"
+superseded_by: "FIX.1450"
 ---
 
 # FIX.2372 — A paved way across flags, marble or dwarven floors may show as a dark band
@@ -53,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Superseded 2026-12-30 by FIX.1450
+
+Pictures of one room per floor kind, from the eyes and from above, show no dark band (2372-findings.md); its own acceptance says close it then
