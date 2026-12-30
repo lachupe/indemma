@@ -1,14 +1,17 @@
 ---
 id: "FIX.2405"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
-review: {"reviewer": "bugfixing-review-311", "model": "opus", "day": "2026-12-30", "sha": "f7606b7a04e1", "verdict": "land", "check": ["stair_vault_smoke"], "source": "storage/topics/bugfixing-1230/review-311.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "9a70735520aa 2026-12-30"
+review: {"reviewer": "bugfixing-review-311", "model": "opus", "day": "2026-12-30", "sha": "f7606b7a04e1", "verdict": "land", "check": ["stair_vault_smoke"], "source": "storage/topics/bugfixing-1230/review-311.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "9a70735520aa 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.2405 --session=NAME); camera unclear: the text of FIX.2405 names MAPEDIT.1626; say whose request it is with task_index.py set FIX.2405 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 ---
 
 # FIX.2405 — Dum Khazdul 51: the vault is not drawn, the mine carts of 52 above hang in the air

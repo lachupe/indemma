@@ -1,21 +1,20 @@
 ---
 id: "FIX.2421"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-bc"
+owner: "unassigned"
 verification: {"scenario": "The five smokes pass on main, each red explained as a fault of the game or a stale test"}
 topic_plan: "self"
 fast_check: "door_words_smoke way_markers_smoke edge_kinds_smoke unclaimed_strips_smoke quiet_room_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/reds-1230"
-worktree: "mume3d-bf-964"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/reds-1230", "started": "2026-12-30T16:34:26Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
-review: {"reviewer": "Opus reviewer a1da8298dc96295d8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "1622d181ccba", "verdict": "land", "check": ["door_words_smoke", "way_markers_smoke", "edge_kinds_smoke", "quiet_room_smoke", "unclaimed_strips_smoke"], "source": "storage/topics/bugfixing-1230/review-307.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "9a70735520aa 2026-12-30"
+review: {"reviewer": "Opus reviewer a1da8298dc96295d8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "1622d181ccba", "verdict": "land", "check": ["door_words_smoke", "way_markers_smoke", "edge_kinds_smoke", "quiet_room_smoke", "unclaimed_strips_smoke"], "source": "storage/topics/bugfixing-1230/review-307.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "9a70735520aa 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 1622d181ccba) \u00b7 planned: scenario \u00b7 The five smokes pass on main, each red explained as a fault of the game or a stale test"
 ---
 
 # FIX.2421 — Five smokes are red on main: barred leaf not hung, no lid over a found way down, cave mouth's kit, unused strip, inventory read

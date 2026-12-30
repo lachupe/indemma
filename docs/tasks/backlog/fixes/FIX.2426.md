@@ -1,23 +1,23 @@
 ---
 id: "FIX.2426"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "mume-bc"
+owner: "unassigned"
 requests: ["6e352f4533d7dbb3017ff37a7a25872a"]
 verification: {"live": "In first person #createticket opens the consent dialog with a free mouse, it can be answered and the ticket is sent"}
 topic_plan: "self"
 fast_check: "smoke: a real dialog window frees the pointer and closing gives it back"
 deep_check: "landing gate"
 track: "Bugfixing"
-stage: "handed-over"
-branch: "fix/2426-dialog-size-and-request-1230"
-worktree: "mume3d-bf-2426"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/2426-dialog-size-and-request-1230", "started": "2026-12-30T19:51:31Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
-review: {"reviewer": "Opus reviewer ab246582998389ed1 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "93aab2595dac", "verdict": "land", "check": ["dialog_size_smoke", "dialog_pointer_smoke", "run_report_smoke"], "source": "storage/topics/bugfixing-1230/review-313.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "16e0a2090f9b 2026-12-30"
+landed_work: "93aab2595dac"
+review: {"reviewer": "Opus reviewer ab246582998389ed1 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "93aab2595dac", "verdict": "land", "check": ["dialog_size_smoke", "dialog_pointer_smoke", "run_report_smoke"], "source": "storage/topics/bugfixing-1230/review-313.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "16e0a2090f9b 2026-12-30"}
+stage: "shots"
+stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: live \u00b7 In first person #createticket opens the consent dialog with a free mouse, it can be answered and the ticket is sent"
 ---
 
 # FIX.2426 — #createticket in first person: the consent dialog opens without the mouse, so it cannot be answered
