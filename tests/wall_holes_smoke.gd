@@ -65,6 +65,16 @@ func leaves_are_judged_when_something_changed() -> void:
 	draw.follow_inside("4", "4", ask, 2)
 	check(not leaf.visible, "marks switched on keep to the rooms that may see them")
 	view.free()
+	var chunk := Node3D.new()
+	var framed := Node3D.new()
+	framed.set_meta(InsideOnly.STANDING, true)
+	InsideOnly.tag(framed, PackedStringArray(["4"]))
+	chunk.add_child(framed)
+	draw.add_child(chunk)
+	draw.built[Vector4i.ZERO] = chunk
+	for frame: int in 2:
+		draw.follow_inside("9", "4", ask, 2)
+	check(framed.visible, "a way's frame keeps to the place stood in after the walls beside it are judged")
 	draw.free()
 
 func upper_walls_stand_where_no_lid_draws_them() -> void:
