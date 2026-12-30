@@ -34,6 +34,7 @@ lane_bend_smoke fast
 fornost_crowns_smoke fast
 fornost_lids_smoke map own
 gate_from_above_smoke map own
+gate_unknown_beyond_smoke map own
 unknown_house_smoke fast
 house_ways_smoke fast
 closed_bays_smoke fast
@@ -1020,3 +1021,4 @@ quiet_room_smoke fast
 cave_open_floor_smoke fast
 rock_door_clear_smoke map timeout=900
 start_storey_smoke map
+question_card_smoke fast

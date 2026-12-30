@@ -306,11 +306,13 @@ func standing() -> void:
 	# The camera looking back at the player's face.
 	await view(false, -FACING)
 	formation("on the map, the camera in front", false, -FACING, RoomOccupants.PARTY_FOLLOWERS_SIDE)
-	# From the eyes: laid out again for that view, everyone walking (relay_view()).
 	await view(false)
 	before = places()
-	occupants.relay_view(FACING, FACING, true)
-	check(occupants.views[EAGLE].moving() and not at(EAGLE).is_equal_approx(before[EAGLE]), "into the eyes: the party walks to where that view sees it")
+	occupants.change_view(FACING, FACING, true)
+	check(places() == before, "into the eyes: the party stays where it stands")
+	occupants.forget_places()
+	occupants.relayout(true)
+	check(occupants.views[EAGLE].moving() and not at(EAGLE).is_equal_approx(before[EAGLE]), "laid out for the eyes, the party walks to where that view sees it")
 	await view(true)
 	formation("from the eyes", true, FACING, RoomOccupants.PARTY_FOLLOWERS_SIDE)
 	# A room at a miniature's scale: the same, as much smaller.
@@ -338,8 +340,6 @@ func group_spot() -> void:
 	for id: int in FOLLOWERS:
 		moved = moved or not at(id).is_equal_approx(before[id])
 	check(not moved, "the followers stay beside the player")
-	# At a hand's spot they face the player, as the room does (put there at once: just after a change of view the
-	# spots are walked to).
 	occupants.place(GANDALF)
 	var heading: Vector3 = occupants.views[GANDALF].global_transform.basis.z
 	check(Vector3(heading.x, 0.0, heading.z).normalized().dot((VIEWER - spot).normalized()) > 0.99, "and face the player there: %s" % heading)

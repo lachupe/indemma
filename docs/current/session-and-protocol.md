@@ -642,6 +642,23 @@ A social line raises a stamp over the actor that flies to the target. `SocialFee
 smaller, faster, never over a figure mid-blow (waits `WAIT_SECONDS` 1), one stamp per actor every 2 s, a queue of 3.
 `socials on|quiet|off`, saved as `socials`. Packages naming a social the table lacks count in `SocialFeed.unknown`.
 
+## MUME's questions
+
+MMapper (the embedded core) reads a question with listed choices and publishes the state `MMapper.Question.State`
+(spec section 39); the client reads no MUME text for it. `TextDialogs` routes it to `QuestionCard`
+(`hud/question_card.gd`), a card over all windows with one button for each choice. A press sends the choice as written,
+once, through the command path; if the line cannot be sent the card stays. `open: false`, another `id` or a lost
+connection (to MMapper or MUME) closes it; leaving or entering the game does not. Escape hides it and sends nothing. An
+open question ends the reader's wait for a sign, document or list. Without the package there is no card. A read asked by a
+window also lets a go-ahead chunk of one line that is no prompt through to the Transcript instead of taking it as the
+reply (`TextReaderState.is_lone_line()`).
+
+While a question is open nothing leaves that the player did not type or press. `SessionGate` holds the state (shut until
+`open: false` or a lost connection, whether or not the card is hidden) and answers `question open` to `auto_wait()` and
+`read_wait()`, so every automatic command and read waits. `CommandSink.send()` refuses a line of the player's rules,
+timers and scripts and says so. `question_asked` drops what an earlier press had still to send: later steps and queued
+moves of the inventory, a waiting window command, Load all, a queued quiet read and a #travel walk.
+
 ## Shops and guilds
 
 ### The protocol
@@ -686,7 +703,8 @@ per character shows until MUME's comes and never makes a skill known for the act
 ### The inn dialog and the trophies window
 
 The inn: Offer (`inn.offer`), Rent (asks first), Retire (explained from help's thirty days of rent; `rent retire`
-twice). The trophies: `char.trophies` as one table, sortable and searchable, players marked.
+twice), Quit now (the inn closes and the log off dialog stands at the first of its two quit confirmations; nothing is sent
+before the second). The trophies: `char.trophies` as one table, sortable and searchable, players marked.
 
 ## Item stats
 

@@ -396,7 +396,7 @@ func keep_spots() -> void:
 	if ctx.map.catalogue() == null or str(ctx.body.room()).is_empty() or not ctx.map.catalogue().room_table.has(ctx.body.room()):
 		return
 	var occupants: RoomOccupants = ctx.session.occupants
-	var laid_for: Array = [ctx.body.room(), occupants.viewer, occupants.look, occupants.eyes, occupants.room_rect, ctx.ui.objects_view.taken()]
+	var laid_for: Array = [ctx.body.room(), occupants.viewer, occupants.room_rect, ctx.ui.objects_view.taken()]
 	if occupants.role_spots == _spots and laid_for == _laid_for:
 		return
 	_laid_for = laid_for
