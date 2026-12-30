@@ -76,6 +76,10 @@ static func heaped(pool: Array[String], half: float, tall: float, one_sided: boo
 	if stones.is_empty():
 		return null
 	scatter_heap(places, half, tall, one_sided, rng)
+	var cores := PackedFloat32Array()
+	for stone: Mesh in stones:
+		cores.append(stone.get_meta("core"))
+	close_heap(places, cores, half, tall, core_depth(one_sided), rng)
 	var out := ArrayMesh.new()
 	for kind: int in range(stones.size()):
 		var placed: Array = places[kind]
@@ -92,7 +96,8 @@ static func heaped(pool: Array[String], half: float, tall: float, one_sided: boo
 
 static func scatter_heap(places: Array[Array], half: float, tall: float, one_sided: bool, rng: RandomNumberGenerator) -> void:
 	var depth: float = clampf(tall * DEPTH_RATIO, DEPTH, MAX_DEPTH)
-	scatter(places, half, tall, HEAP_CORE, PackedFloat32Array(), Vector3(0.0, 0.4 if one_sided else -0.1, 0.5 if one_sided else 0.1), 0.0, rng)
+	var core: Vector2 = core_depth(one_sided)
+	scatter(places, half, tall, HEAP_CORE, PackedFloat32Array(), Vector3(0.0, core.x, core.y), 0.0, rng)
 	var faces: Array[float] = [1.0, -1.0]
 	if one_sided:
 		faces = [1.0]
@@ -112,6 +117,32 @@ static func scatter_heap(places: Array[Array], half: float, tall: float, one_sid
 			var x: float = rng.randf_range(-1.0, 1.0) * heap_wide(outline, tall, y, 1.0)
 			var deep: float = bulge * pow(1.0 - up, 0.9) + back + rng.randf_range(0.45, 0.65)
 			put_stone(places, Vector3(x, y, deep * face), rng.randf_range(HEAP_SIZE.x, 0.8), rng)
+
+static func core_depth(one_sided: bool) -> Vector2:
+	return Vector2(0.4, 0.5) if one_sided else Vector2(-0.1, 0.1)
+
+static func close_heap(places: Array[Array], cores: PackedFloat32Array, half: float, tall: float, depth: Vector2,
+		rng: RandomNumberGenerator) -> void:
+	var disks := PackedVector3Array()
+	for kind: int in range(places.size()):
+		for placed: Transform3D in places[kind]:
+			disks.append(Vector3(placed.origin.x, placed.origin.y, cores[kind] * placed.basis.x.length()))
+	var y: float = SINK - 0.25
+	while y <= tall - LIP:
+		var x: float = LIP - half
+		while x <= half - LIP:
+			var spot := Vector2(x, y)
+			var covered: bool = false
+			for disk: Vector3 in disks:
+				if spot.distance_squared_to(Vector2(disk.x, disk.y)) < disk.z * disk.z:
+					covered = true
+					break
+			if not covered:
+				var size: float = rng.randf_range(HEAP_SIZE.x, 0.9)
+				var kind: int = put_stone(places, Vector3(x, y, rng.randf_range(depth.x, depth.y)), size, rng)
+				disks.append(Vector3(x, y, cores[kind] * size))
+			x += HEAP_CELL
+		y += HEAP_CELL
 
 static func scatter(places: Array[Array], half: float, tall: float, core: float, outline: PackedFloat32Array, depth: Vector3,
 		face: float, rng: RandomNumberGenerator) -> void:
@@ -159,12 +190,14 @@ static func heap_top(outline: PackedFloat32Array, half: float, x: float) -> floa
 	var step: int = clampi(int(along), 0, 3)
 	return lerpf(outline[2 + step], outline[3 + step], along - step)
 
-static func put_stone(places: Array[Array], at: Vector3, size: float, rng: RandomNumberGenerator) -> void:
+static func put_stone(places: Array[Array], at: Vector3, size: float, rng: RandomNumberGenerator) -> int:
 	var first: float = rng.randf()
 	var second: float = rng.randf() * TAU
 	var third: float = rng.randf() * TAU
 	var turn := Quaternion(sqrt(1.0 - first) * sin(second), sqrt(1.0 - first) * cos(second), sqrt(first) * sin(third), sqrt(first) * cos(third))
-	places[rng.randi() % places.size()].append(Transform3D(Basis(turn.normalized()) * Basis.from_scale(Vector3.ONE * size), at))
+	var kind: int = rng.randi() % places.size()
+	places[kind].append(Transform3D(Basis(turn.normalized()) * Basis.from_scale(Vector3.ONE * size), at))
+	return kind
 
 static func merged(read: Array, placed: Array) -> Array:
 	var points: PackedVector3Array = read[Mesh.ARRAY_VERTEX]
@@ -273,6 +306,10 @@ static func make_whole_stone(piece: String) -> Mesh:
 	var stone := ArrayMesh.new()
 	GpuReadback.add_held(stone, Mesh.PRIMITIVE_TRIANGLES, out)
 	stone.surface_set_material(0, source.surface_get_material(0))
+	var core: float = INF
+	for point: Vector3 in out_points:
+		core = minf(core, point.length())
+	stone.set_meta("core", core)
 	return stone
 
 static func largest_part(points: PackedVector3Array, index: PackedInt32Array) -> PackedInt32Array:
