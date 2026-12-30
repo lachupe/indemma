@@ -29,8 +29,12 @@ func run() -> void:
 	families()
 	patches_face_up()
 	coats_are_light()
+	rime_follows_the_ground()
 	shipped()
 	await window_rooms()
+	await frost_lies_on_the_ground()
+	await rime_reaches_every_room()
+	await rime_follows_a_late_neighbour()
 	print("Place cover smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -66,9 +70,8 @@ func patches_face_up() -> void:
 	check(away == 0, "Every triangle of a ground patch faces the sky, or the camera never sees it: %d of %d face down" % [away, indices.size() / 3])
 
 func coats_are_light() -> void:
-	for family: String in ["snow", "frost"]:
-		var alpha: float = PlaceCover.FAMILIES[family]["alpha"]
-		check(alpha <= 0.4, "A coat of %s lies lightly, never an opaque sheet: alpha %.2f" % [family, alpha])
+	var alpha: float = PlaceCover.FAMILIES["snow"]["alpha"]
+	check(alpha <= 0.4, "A coat of snow lies lightly, never an opaque sheet: alpha %.2f" % alpha)
 
 ## Whether a kind's words name a family of the vocabulary (tools/readings_ground.py family_in(), the one sorting): a kind that
 ## does and has no family in its entry was withheld, one that names none is a word the vocabulary does not know.
@@ -226,5 +229,192 @@ func window_rooms() -> void:
 	var maze_near: Variant = maze.get_shader_parameter("near_to")
 	check(maze_near == null or float(maze_near) == 0.0, "The maze's mist does not")
 	knowledge.free()
+	window.queue_free()
+	await frames(2)
+
+func drawn_frost(cover: Node) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for child: Node in cover.get_children():
+		var many := child as MultiMeshInstance3D
+		if many != null and many.visible:
+			var faces: PackedVector3Array = many.multimesh.mesh.get_faces()
+			for k: int in range(many.multimesh.instance_count):
+				var placed: Transform3D = many.transform * many.multimesh.get_instance_transform(k)
+				for point: Vector3 in faces:
+					points.append(placed * point)
+		var one := child as MeshInstance3D
+		if one != null and one.visible and one.mesh != null:
+			for point: Vector3 in one.mesh.get_faces():
+				points.append(one.transform * point)
+	for k: int in range(0, points.size(), 3):
+		points.append((points[k] + points[k + 1] + points[k + 2]) / 3.0)
+	return points
+
+class Uneven extends ShapedRooms:
+	var window: MapWindow
+	func surface_room(point: Vector3) -> Dictionary:
+		var nearest: MapRoomView = null
+		for view: MapRoomView in window.views.values():
+			if view.is_inside_tree() and (nearest == null
+					or point.distance_squared_to(view.global_position) < point.distance_squared_to(nearest.global_position)):
+				nearest = view
+		if nearest == null:
+			return {}
+		var floor_y: float = nearest.global_position.y + GroundField.floor_offset(nearest)
+		return {"y": floor_y + 0.4 * sin(point.x * 1.5) * cos(point.z * 1.2), "room": nearest}
+
+func frost_lies_on_the_ground() -> void:
+	var map := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	for y: int in range(3):
+		for x: int in range(3):
+			var exits: Dictionary = {}
+			if x > 0: exits["west"] = "%d" % (y * 3 + x)
+			if x < 2: exits["east"] = "%d" % (y * 3 + x + 2)
+			if y > 0: exits["south"] = "%d" % (y * 3 + x - 2)
+			if y < 2: exits["north"] = "%d" % (y * 3 + x + 4)
+			var id: String = "%d" % (y * 3 + x + 1)
+			add_room(map, id, Vector3i(x, y, 0), "HILLS", exits)
+			overlay.set_room_entry(id, {"ground_cover": {"kind": "frost", "family": "frost"}})
+	var window := MapWindow.new()
+	var uneven := Uneven.new()
+	uneven.window = window
+	window.shaped = uneven
+	root.add_child(window)
+	window.configure(map, overlay, "5")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	var cover: Node = window.place_cover
+	cover.detail = "normal"
+	await frames(90)
+	var points: PackedVector3Array = drawn_frost(cover)
+	var field := FigureWalk.over_rooms(window)
+	var read: int = 0
+	var off: int = 0
+	var worst: float = 0.0
+	for point: Vector3 in points:
+		var ground: float = cover.ground_at(window, field, point, point.y)
+		if is_nan(ground):
+			continue
+		read += 1
+		var away: float = absf(point.y - ground)
+		worst = maxf(worst, away)
+		if away > 0.1:
+			off += 1
+	print("Frost on uneven ground: %d points drawn, %d off the ground, worst %.2f" % [read, off, worst])
+	check(read > 100, "Frost is drawn on uneven ground: %d points" % read)
+	check(off <= read / 100, "Frost follows the ground, no flat piece cuts through it or hangs over it: %d of %d points off, worst %.2f" % [off, read, worst])
+	window.queue_free()
+	await frames(2)
+
+func rime_follows_the_ground() -> void:
+	var hills := func(x: float, z: float, _near_y: float) -> float:
+		return sin(x * 0.7) * 0.6 + cos(z * 0.9) * 0.4
+	var patch: Array = ["frost", Transform3D(Basis.IDENTITY.scaled(Vector3(3.0, 1.0, 3.0)), Vector3(1.0, 0.0, 2.0)), Color.WHITE]
+	var drape := PlaceCover.PlaceRime.new([patch], 1.0)
+	var looks: int = 1
+	while not drape.read(hills, 0):
+		looks += 1
+	var arrays: Array = drape.arrays(0.02)
+	var points: PackedVector3Array = arrays[0]
+	var indices: PackedInt32Array = arrays[2]
+	var unseated: int = 0
+	var low: float = INF
+	var high: float = -INF
+	for point: Vector3 in points:
+		if absf(point.y - 0.02 - float(hills.call(point.x, point.z, 0.0))) > 0.001:
+			unseated += 1
+		low = minf(low, point.y)
+		high = maxf(high, point.y)
+	var long: int = 0
+	var away: int = 0
+	for k: int in range(0, indices.size(), 3):
+		for side: int in range(3):
+			if points[indices[k + side]].distance_to(points[indices[k + (side + 1) % 3]]) > PlaceCover.PlaceRime.MAX_EDGE:
+				long += 1
+		if (points[indices[k + 1]] - points[indices[k]]).cross(points[indices[k + 2]] - points[indices[k]]).y >= 0.0:
+			away += 1
+	check(looks > 1, "A spent budget leaves the rest of a room's rime to the next frame: %d looks" % looks)
+	check(points.size() > 50 and unseated == 0, "Every corner of rime sits on the ground under it: %d of %d off" % [unseated, points.size()])
+	check(high - low > 0.4, "Rime rises and falls with the ground: %.2f" % (high - low))
+	check(long == 0, "No piece of rime bridges a gap or a drop: %d edges too long" % long)
+	check(away == 0, "Every triangle of rime faces the sky: %d face down" % away)
+
+func rime_reaches_every_room() -> void:
+	var map := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	for x: int in range(3):
+		var exits: Dictionary = {}
+		if x > 0: exits["west"] = "%d" % x
+		if x < 2: exits["east"] = "%d" % (x + 2)
+		add_room(map, "%d" % (x + 1), Vector3i(x, 0, 0), "FIELD", exits)
+		overlay.set_room_entry("%d" % (x + 1), {"ground_cover": {"kind": "frost", "family": "frost"}})
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, "2")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	var cover: Node = window.place_cover
+	cover.detail = "normal"
+	await frames(90)
+	var reached: int = 0
+	var faces: PackedVector3Array = cover.rime.mesh.get_faces() if cover.rime != null and cover.rime.visible else PackedVector3Array()
+	for id: String in cover.covered:
+		var middle: Vector3 = window.center(id)
+		for point: Vector3 in faces:
+			if Vector2(point.x - middle.x, point.z - middle.z).length() < Grid.SIZE * 0.25:
+				reached += 1
+				break
+	check(cover.covered.size() == 3 and reached == 3, "Rime reaches every covered room: %d of %d" % [reached, cover.covered.size()])
+	window.queue_free()
+	await frames(2)
+
+class Late extends ShapedRooms:
+	var window: MapWindow
+
+	func surface_room(point: Vector3) -> Dictionary:
+		var view: MapRoomView = window.views.get("2") as MapRoomView
+		if view == null or not view.is_inside_tree():
+			return {}
+		var local: Vector3 = view.to_local(point)
+		if maxf(absf(local.x), absf(local.z)) > Grid.SIZE * 0.5:
+			return {}
+		return {"y": view.global_position.y + GroundField.floor_offset(view) + 0.8, "room": view}
+
+func rime_follows_a_late_neighbour() -> void:
+	var map := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"east": "2"})
+	add_room(map, "2", Vector3i(1, 0, 0), "FIELD", {"west": "1"})
+	overlay.set_room_entry("1", {"ground_cover": {"kind": "frost", "family": "frost"}})
+	var window := MapWindow.new()
+	var late := Late.new()
+	late.window = window
+	window.shaped = late
+	root.add_child(window)
+	window.configure(map, overlay, "1")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	var cover: Node = window.place_cover
+	cover.detail = "normal"
+	window.discard_view("2")
+	cover.forget_pieces()
+	cover.rebuild()
+	await frames(90)
+	var edge: float = (window.center("1").x + window.center("2").x) * 0.5
+	var beyond: int = 0
+	for point: Vector3 in drawn_frost(cover):
+		beyond += 1 if point.x > edge + 0.6 else 0
+	check(beyond > 0, "Rime does not wait for a neighbour that is not being built: %d corners beyond the room's edge" % beyond)
+	window.pending.append("2")
+	await await_frames_until(func() -> bool: return window.views.has("2") and window.drawn_whole())
+	await frames(90)
+	var field := FigureWalk.over_rooms(window)
+	var read: int = 0
+	var off: int = 0
+	for point: Vector3 in drawn_frost(cover):
+		var ground: float = cover.ground_at(window, field, point, point.y)
+		if point.x <= edge + 0.6 or is_nan(ground):
+			continue
+		read += 1
+		off += 1 if absf(point.y - ground) > 0.1 else 0
+	check(read > 0 and off == 0, "Rime over a neighbour built last takes its ground: %d of %d corners off" % [off, read])
 	window.queue_free()
 	await frames(2)
