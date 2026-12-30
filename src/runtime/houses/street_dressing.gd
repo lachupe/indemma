@@ -431,6 +431,8 @@ static func lamp_edge(profile: Dictionary, lane: Vector4, bend: Vector2, side: i
 
 static func post_slot(id: String, view: MapRoomView, catalogue: MapCatalogue, spec: Dictionary, taken: Array[Vector3], preferred: Dictionary) -> Dictionary:
 	var runs := pavement_runs(id, catalogue, true)
+	if runs.all(func(side: Array) -> bool: return side.is_empty()):
+		return preferred
 	var lane := HouseKitCrown.street_widths(id)
 	var profile := HouseKitCrown.street_profile(id)
 	var bend := lane_bend(catalogue, id)
