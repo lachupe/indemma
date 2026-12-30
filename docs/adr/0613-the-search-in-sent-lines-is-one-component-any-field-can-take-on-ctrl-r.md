@@ -18,8 +18,9 @@ Tags: ui, input, hud   Tickets: FEAT.917
    changed; Escape or leaving the field gives back what was typed before.
 5. Never in a field that hides what is typed. The command line keeps 500 sent lines in each tab, up from 100.
 
-6. In the command line Up opens it too, when something is typed and a sent line fits. On an empty line, or where nothing fits, Up walks
-   through the lines sent as before. Down past the newest match leaves the search.
+6. In the command line Up opens it too, when something is typed and a sent line other than that very text fits; the newest such line is
+   chosen. On an empty line, or where nothing else fits, Up walks through the lines sent as before. Down past the newest match leaves the
+   search.
 
 ## Why
 Ctrl+R is the key a shell uses for it, so it need not be learnt. Not recorded beyond the request for the rest.

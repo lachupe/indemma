@@ -38,7 +38,8 @@ Fact and owner: none new; the lines sent stay with `src/runtime/features/console
   change; Escape gives back what was typed, with the caret where it was.
 - With nothing sent, in a password line or a field without the search, Ctrl+R does nothing. With no match Enter sends nothing.
 - The key can be bound to something else (`#edit search`), and a plain `LineEdit` can take the component with one call.
-- Up with something typed opens the search with the newest match chosen; Down past the newest match leaves it.
+- Up with something typed opens the search with the newest match chosen that is not the typed line itself; Down past the newest match
+  leaves it.
 - On an empty line, on a line brought back unchanged, or where nothing fits, Up and Down step through the lines sent as before.
 - Text put on the command line by another part (Reply in a board window, a card) or a change to a tab with other lines ends a running search.
 
