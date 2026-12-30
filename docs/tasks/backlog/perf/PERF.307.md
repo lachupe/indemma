@@ -191,3 +191,7 @@ Fable and Codex, independent, read-only (<storage>/perf/hud-first-1230/fable.md,
 ## What counts: our part only (the user, 2026-12-30)
 
 The user: "We dont care about this vsync cost. User may have 600Hz monitor and vsync off. There we have no control and no authority, we hope for the best. We need to get OUR part perfect". So the number to bring down runs from the packet read to our picture handed over, without the wait for the screen; measured with VSync off.
+
+## Handed over again after the hold (2026-12-30)
+
+perf/307-delay-card-1230 @ f4f16b02ae, gate 23 of 23. The reviewer's third look (HOLD) found that on Windows and macOS a look for keys inside the frame can hold the game while the window is dragged; KeyLook now looks again on X11 only. Fourth look: the game code is right, the new smoke check did not run; moved, gate green, which was the reviewer's condition.
