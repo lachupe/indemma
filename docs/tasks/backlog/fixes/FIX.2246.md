@@ -108,3 +108,7 @@ Hewn wall rooms before the removal: up to 2,035 (1,122 dwarven_hewn, 1,016 of th
 ## Note 2026-12-30
 
 Hewn walls (dwarven_hewn, dwarven_cut, cut_rock), counted on world-237857c2: 2,035 rooms listed, 852 already drawn by the cave shell, 1,183 left, 991 of them in Moria's frame (Moria session with the architect), the rest in about 100 places (House kit). Way: cave shell for dug and natural rock, house parts where the words say built walls; the kit rules go last, when each place has its walls. storage/topics/hewn-out-1230 (count.py, by-frame.json, PLACES.md in work). Not in bake1230e.
+
+## Note 2026-12-30
+
+Study of the 326 hewn wall rooms outside Moria done (storage/topics/hewn-out-1230/PLACES.md): cave shell 113, built walls 151, touching a hewn neighbour or special 62. 76 rooms get cut rock only because one neighbour or building lends it by vote. Slices: 1 the vote never lends a hewn kit (fix/2246-hewn-vote-1230); 2 the 113 rooms into the cave shell; 3 the remaining built rooms by corrected readings; 4 the kit rules go last. About 171 further rooms carry dwarven cave-wall panels outside the shell and are not in this count.
