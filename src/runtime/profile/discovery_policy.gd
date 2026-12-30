@@ -57,7 +57,9 @@ func copy_map_knowledge(map: MapCatalogue, copy: MapCatalogue) -> void:
 		copy.set_meta(&"way_records", WayRecords.of(map))
 
 func configure(map: MapCatalogue, knowledge: Dictionary, on: bool) -> void:
+	FrameBudget.begin(&"x.c.changing")
 	changing.emit()
+	FrameBudget.end(&"x.c.changing")
 	enabled = on
 	visited.clear()
 	seen.clear()
@@ -99,7 +101,9 @@ func configure(map: MapCatalogue, knowledge: Dictionary, on: bool) -> void:
 	changes.clear()
 	map_revision += 1
 	configured_at = map_revision
+	FrameBudget.begin(&"x.c.emit")
 	secrets_changed.emit("", "")
+	FrameBudget.end(&"x.c.emit")
 
 static func resolve_key(map: MapCatalogue, key: String, record: Dictionary) -> String:
 	if RoomKey.kind_of(key) == RoomKey.Kind.SERVER:

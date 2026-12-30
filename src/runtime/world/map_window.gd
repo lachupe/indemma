@@ -1929,10 +1929,12 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		mass.queue_free()
 	masses.clear()
 	RoomFill.halt_on(catalogue)
+	FrameBudget.begin(&"x.r.buildings")
 	if buildings.stands_on(catalogue):
 		buildings.renew_approaches()
 	else:
 		configure_buildings()
+	FrameBudget.end(&"x.r.buildings")
 	surround.key = ""
 	aim_far()
 	_marked_for = ""
