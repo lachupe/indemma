@@ -10,6 +10,7 @@ verification: {"scenario": "The 13 ways stand where their hinge side puts them"}
 topic_plan: "self"
 fast_check: "gate_unknown_beyond_smoke"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2383 — Cloths and two growths hung from the other side of a way still stand a little off

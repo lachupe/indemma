@@ -10,6 +10,7 @@ verification: {"scenario": "No place of the form is left in src"}
 topic_plan: "self"
 fast_check: "repo check"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2384 — Six more places may put an untyped empty list into a typed one
