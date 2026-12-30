@@ -71,6 +71,7 @@ func run() -> void:
 	connected_cascade()
 	await synthetic()
 	await secret_arch()
+	await water_foot()
 	var map_path: String = ""
 	var census: bool = false
 	for argument: String in OS.get_cmdline_user_args():
@@ -166,6 +167,28 @@ func connected_cascade() -> void:
 	var river := Waterfalls.cascade_mesh(path, 9.0, 8.0, Vector3.LEFT)
 	var extent := river.get_aabb()
 	check(is_equal_approx(extent.end.y, foot.y) and is_equal_approx(extent.position.y, lip.y), "The stream stays between its pool and the final plunge")
+
+func water_foot() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i.ZERO, "WATER", {})
+	add_room(map, "2", Vector3i.LEFT, "FIELD", {})
+	var overlay := MapOverlay.new()
+	overlay.set_room_entry("1", fall_entry("west", "wall"))
+	BakedFixture.land(map.layout, func(x: int, _y: int) -> float: return 3.0 + (DROP if x < 0 else 0.0))
+	bake_made_up(map, overlay)
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, "1")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await frames(3)
+	var falls := (window.waterfalls as Waterfalls).falls_of("1")
+	check(falls.size() == 1, "A wall fall into a water room is drawn")
+	if falls.size() == 1:
+		var foot: Vector3 = (falls[0]["profile"] as PackedVector3Array)[1]
+		var water: float = window.placement("1").origin.y
+		check(absf(foot.y - water) < 0.1, "Its foot lies on the room's water, not up its bank: foot %.2f, water %.2f" % [foot.y, water])
+	window.queue_free()
+	await frames(2)
 
 func secret_arch() -> void:
 	var map := MapCatalogue.new()
