@@ -1,7 +1,7 @@
 ---
 id: "FIX.2389"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "0f2994458066 2026-12-30"
 landed_work: "a637e7c5743d"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "951605691fa0", "verdict": "land", "check": ["tower_found_doors_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-188.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "0f2994458066 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 951605691fa0, the work is a637e7c5743d) \u00b7 planned: scenario \u00b7 found, the door is open to the eye from both sides; unfound, the wall is whole"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2389 — A found hidden door in a tower wall stays covered by the tower's stone
@@ -83,3 +83,9 @@ Read from code and data, not yet seen in a picture. tools/house_lab/tower_bodies
 - source: storage/topics/bugfixing-1224b/review-independent-188.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
