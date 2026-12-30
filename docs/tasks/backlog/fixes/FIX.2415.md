@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+The user, 30 December: "Well, make the lantern light stronger or so, so that you see enough of it", "Propose different strength", "This us about game play after all!", and of three steps shown on paper (floor light about x1.6, x2.4, x4) he chose: "1". Strength 1.8 to 2.6, falloff 0.31 to 0.10, all caves; houses and open sky unchanged; no bake. Earlier requests: FIX.1379. One real game picture goes to him before it lands.
