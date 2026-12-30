@@ -620,6 +620,11 @@ var affects: Dictionary[String, float] = {}
 ## would otherwise answer (override_clips()); and "accessories", the props it carries or wears,
 ## each a kind or a Dictionary with a "kind" and its params (attach_accessory()).
 func configure_creature(appearance: Dictionary, title: String) -> void:
+	var at_x: int = Time.get_ticks_usec()
+	configure_creature_x(appearance, title)
+	RoomOccupantsDrawn.spent("configure_creature", at_x)
+
+func configure_creature_x(appearance: Dictionary, title: String) -> void:
 	look = appearance
 	var tint: Color = appearance.get("tint", Color(0.55, 0.53, 0.48))
 	var height: float = TypedRead.num(appearance, "height", HEIGHT)
@@ -690,6 +695,11 @@ func _init() -> void:
 ## choosing a body in the mob panel changes how a creature looks, not what it is doing; a figure
 ## built afresh instead would stand up, lose the target ring and let its spell go.
 func rebody(appearance: Dictionary, title: String) -> void:
+	var at_x: int = Time.get_ticks_usec()
+	rebody_x(appearance, title)
+	RoomOccupantsDrawn.spent("rebody", at_x)
+
+func rebody_x(appearance: Dictionary, title: String) -> void:
 	var was_spirit: bool = spirit
 	var was_worn: Array[Dictionary] = _worn.duplicate()
 	marks.set_spirit(false)

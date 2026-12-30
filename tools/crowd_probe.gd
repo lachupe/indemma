@@ -68,6 +68,7 @@ func run() -> void:
 			"event": await figures_event()
 			"steps": await figures_steps()
 			"who": await figures_who()
+			"burst": await figures_burst()
 			"limits": await limits()
 			"over": await over()
 			"decks": await decks()
@@ -1205,3 +1206,73 @@ func draws_now() -> String:
 		cpu.append(RenderingServer.viewport_get_measured_render_time_cpu(viewport) + RenderingServer.get_frame_setup_time_cpu())
 		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(viewport))
 	return "%d draws, cpu %.2f ms, gpu %.2f ms" % [int(median(draws)), median(cpu), median(gpu)]
+
+var _ui: Variant = null
+func burst_cost(chars: RoomChars, count: int) -> Array[float]:
+	var add: Array[float] = []
+	var change: Array[float] = []
+	var remove: Array[float] = []
+	for round_index: int in range(8):
+		var at: int = Time.get_ticks_usec()
+		_ui.hold_present()
+		for index: int in range(count):
+			chars.apply_add({"id": 900 + index, "name": "an orc", "type": "npc", "position": "standing"})
+		_ui.release_present()
+		add.append(float(Time.get_ticks_usec() - at))
+		for frame: int in range(30):
+			await process_frame
+		at = Time.get_ticks_usec()
+		_ui.hold_present()
+		for index: int in range(count):
+			chars.apply_update({"id": 900 + index, "position": "resting" if round_index % 2 == 0 else "sitting"})
+		_ui.release_present()
+		change.append(float(Time.get_ticks_usec() - at))
+		await process_frame
+		at = Time.get_ticks_usec()
+		_ui.hold_present()
+		for index: int in range(count):
+			chars.apply_remove(900 + index)
+		_ui.release_present()
+		remove.append(float(Time.get_ticks_usec() - at))
+		for frame: int in range(90):
+			await process_frame
+	return [median(add), median(change), median(remove)] as Array[float]
+
+func figures_burst() -> void:
+	var made: Array = await stage()
+	if made.is_empty():
+		return
+	var app: Node3D = made[0]
+	var studio: DemoStudio = made[1]
+	var list: Array = []
+	for index: int in range(ARRIVALS.size()):
+		list.append({"id": 100 + index, "name": ARRIVALS[index], "type": "npc", "position": "standing"})
+	studio.send([ProtocolFrames.frame(Protocol.ROOM_CHARS_SET, list)], false)
+	await create_timer(6.0).timeout
+	var chars: RoomChars = app.room_chars
+	_ui = app.contexts.ui
+	await burst_cost(chars, 10)
+	for count: int in [1, 5, 10, 20]:
+		say("burst%d_add_update_remove_usec" % count, await burst_cost(chars, count))
+	for part: String in ["add", "change", "remove"]:
+		for round_index: int in range(4):
+			if part == "add":
+				RoomOccupantsDrawn.used.clear()
+			for index: int in range(10):
+				if part == "add":
+					chars.apply_add({"id": 900 + index, "name": "an orc", "type": "npc", "position": "standing"})
+			if part == "add":
+				say("parts_add", RoomOccupantsDrawn.used)
+				for frame: int in range(60):
+					await process_frame
+				RoomOccupantsDrawn.used.clear()
+				for index: int in range(10):
+					chars.apply_update({"id": 900 + index, "position": "resting"})
+				say("parts_change", RoomOccupantsDrawn.used)
+				await process_frame
+				RoomOccupantsDrawn.used.clear()
+				for index: int in range(10):
+					chars.apply_remove(900 + index)
+				say("parts_remove", RoomOccupantsDrawn.used)
+				for frame: int in range(90):
+					await process_frame
