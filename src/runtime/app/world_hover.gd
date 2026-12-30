@@ -5,7 +5,6 @@ const SHADER := preload("res://src/runtime/world/shaders/hover_rim.gdshader")
 const CURSOR_OFFSET := Vector2(16.0, -28.0)
 const EDGE_MARGIN: float = 8.0
 
-var material: ShaderMaterial = null
 var pill := PanelContainer.new()
 var label := Label.new()
 var _mounted: bool = false
@@ -17,6 +16,7 @@ var picks: int = 0
 var _resting := RestingPick.new()
 var _picked_under_card: bool = false
 var _picked_looking: bool = false
+var _row: ThingOutlines.Thing = null
 
 static func warm_drawn() -> Array[Dictionary]:
 	return [{"material": rim(), "on": [ShaderWarmup.ON_FIGURES, ShaderWarmup.ON_KITS]}]
@@ -26,7 +26,6 @@ static func rim(colour: Color = Color.WHITE, strength: float = ThingOutlines.HOV
 
 func _init() -> void:
 	HeldNodes.own(self)
-	material = rim()
 	pill.name = "WorldHoverPill"
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pill.top_level = true
@@ -102,20 +101,17 @@ func light_row(ports: Contexts, hud: Hud) -> bool:
 	if view == null:
 		return false
 	_signature = "row:%d" % id
-	var person := ThingOutlines.Thing.new()
-	person.figure = view
-	person.colour = color_for(ports, hud, "mob", context)
-	_show(person, true)
+	var colour: Color = color_for(ports, hud, "mob", context)
+	if _row == null or not is_same(_row.figure, view) or _row.colour != colour:
+		_row = ThingOutlines.Thing.new()
+		_row.figure = view
+		_row.colour = colour
+	outlines.hover(_row, true)
 	_resting.drop()
 	zone = ""
 	_set_hand_cursor(false)
 	pill.visible = false
 	return true
-
-func _show(thing: ThingOutlines.Thing, named: bool) -> void:
-	if thing != null:
-		material = rim(thing.colour)
-	outlines.hover(thing, named)
 
 func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, ground_loot: GroundLoot, hud: Hud, viewport: Viewport, pos: Vector2, looking: bool) -> void:
 	picks += 1
@@ -147,26 +143,12 @@ func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, groun
 		pill.visible = true
 	else:
 		pill.visible = false
-	_show(thing, pill.visible or _hover_card_visible(hud))
-
-func highlight_meshes(nodes: Array[MeshInstance3D], colour: Color, text: String = "", point: Vector2 = Vector2.ZERO) -> void:
-	_resting.drop()
-	_signature = "custom"
-	var thing := ThingOutlines.Thing.new()
-	thing.meshes = nodes
-	thing.colour = colour
-	_show(thing, not text.is_empty())
-	if not text.is_empty():
-		label.text = text
-		pill.position = point + CURSOR_OFFSET
-		pill.visible = true
-	else:
-		pill.visible = false
+	outlines.hover(thing, pill.visible or _hover_card_visible(hud))
 
 func clear() -> void:
 	_resting.drop()
 	zone = ""
-	_show(null, false)
+	outlines.hover(null, false)
 	_signature = ""
 	pill.visible = false
 	_set_hand_cursor(false)
@@ -248,7 +230,9 @@ static func hovered_thing(ports: Contexts, thing_card: ThingCard, ground_loot: G
 				append_meshes(ground_loot.view.herbs if herb else ground_loot.view.pile, thing.meshes)
 				var icon: Variant = loot.get("icon")
 				if icon is Node:
-					thing.words.append((icon as Node).get_node("Name"))
+					var named: Node = (icon as Node).get_node_or_null("Name")
+					if named != null:
+						thing.words.append(named)
 	return thing
 
 static func append_meshes(root: Node, into: Array[MeshInstance3D]) -> void:

@@ -9,7 +9,7 @@ extends Node
 # long as the key is held), and not at all when `spoiled_by_other_key` and another key came while it was down. A key
 # asks with `#peek NAME` as its press binding: the runner hands its Hold here (HeldKeys knows when it ends, cut off
 # included). NAME is a peek, or a group of peeks shown by one key, each with its own delay: `reveal` is what Alt shows
-# (the lines' times at 0.2 s, FEAT.485; the key hints at 3 s; the room's usable things at once). Nothing here reads a key.
+# (the lines' times at 0.2 s, FEAT.485; the key hints at 3 s; the room's usable things at 0.3 s). Nothing here reads a key.
 #
 # Only the left Alt with no Ctrl counts for a peek held on Alt: AltGr, on European layouts, arrives as Ctrl+Alt or as
 # the right Alt, and typing a character with it must show nothing.

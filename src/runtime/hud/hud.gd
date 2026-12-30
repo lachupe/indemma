@@ -73,6 +73,8 @@ var _menu_panel_empty := StyleBoxEmpty.new()
 var group_shown: bool = true
 var hints := KeyHints.new()
 var hints_layer := CanvasLayer.new()
+## How long Alt is held before the room's usable things show: a chord (Alt+W) comes sooner and shows nothing.
+const THINGS_PEEK_AFTER: float = 0.3
 var peeks := Peeks.new()
 var cycle_strip := CycleStrip.new()
 var bindings: InputBindings = InputBindings.as_shipped()
@@ -282,6 +284,7 @@ func _ready() -> void:
 	peeks.add(TimeGutter.peek(func() -> ConsolePanel: return console))
 	var things_peek := Peeks.Peek.new()
 	things_peek.name = "things"
+	things_peek.show_after = THINGS_PEEK_AFTER
 	things_peek.show = func() -> void: things_peek_changed.emit(true)
 	things_peek.hide = func() -> void: things_peek_changed.emit(false)
 	peeks.add(things_peek)

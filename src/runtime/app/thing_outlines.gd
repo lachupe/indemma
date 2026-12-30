@@ -22,7 +22,8 @@ var _hovered: Thing = null
 var _hovered_named: bool = false
 var _hovered_as: Array = []
 var _figures: Array = []
-var _laid: Array[Array] = []
+var _laid: Dictionary[int, Array] = {}
+var _listed: Array = []
 var _told: Array = []
 var _sources: Array[Signal] = []
 var _due: bool = false
@@ -34,6 +35,8 @@ func bind(ports: Contexts, thing_card: ThingCard, ground_loot: GroundLoot) -> vo
 
 ## `named`: the pill or a card already says the hovered thing's words, so they are not drawn a second time.
 func hover(thing: Thing, named: bool) -> void:
+	if thing != null and thing == _hovered and named == _hovered_named:
+		return
 	var as_drawn: Array = [] if thing == null else [thing.figure, thing.meshes, thing.words, thing.colour, named]
 	if as_drawn == _hovered_as:
 		return
@@ -71,14 +74,40 @@ func _on_change(_what: Variant = null) -> void:
 	if _due:
 		return
 	_due = true
-	paint.call_deferred()
+	_repaint_if_changed.call_deferred()
+
+## The facts that signal a change are told far more often than the room's usable things change (every prompt of a fight).
+func _repaint_if_changed() -> void:
+	_due = false
+	if not revealing:
+		return
+	var things: Array[Thing] = _room_things()
+	if _list_of(things) != _listed:
+		_paint(things)
 
 func paint() -> void:
-	_due = false
+	var things: Array[Thing] = []
+	if revealing:
+		things = _room_things()
+	_paint(things)
+
+static func _list_of(things: Array[Thing]) -> Array:
+	var out: Array = []
+	for thing: Thing in things:
+		var one: Array = [thing.figure.get_instance_id() if is_instance_valid(thing.figure) else 0, thing.colour]
+		for mesh: MeshInstance3D in thing.meshes:
+			one.append(mesh.get_instance_id())
+		for word: Node in thing.words:
+			one.append(word.get_instance_id())
+		out.append(one)
+	return out
+
+func _paint(things: Array[Thing]) -> void:
 	_lift()
+	_listed = _list_of(things)
 	var told: Array = []
 	if revealing:
-		for thing: Thing in _room_things():
+		for thing: Thing in things:
 			_lay(thing, REVEAL_STRENGTH if _hovered == null or not _same(thing, _hovered) else HOVER_STRENGTH)
 			for word: Node in thing.words:
 				told.append(word)
@@ -115,27 +144,19 @@ func _lay(thing: Thing, strength: float) -> void:
 		if not is_instance_valid(found):
 			continue
 		var mesh: MeshInstance3D = found
-		var worn: int = _laid.find_custom(func(one: Array) -> bool: return is_same(one[0], mesh))
-		if worn < 0:
-			_laid.append([mesh, mesh.material_overlay, material])
-		else:
-			_laid[worn][2] = material
-		BodyMarks.set_prop_overlay(mesh, material)
+		_laid[mesh.get_instance_id()] = [mesh, material]
+		BodyMarks.highlight_prop(mesh, material)
 
 func _lift() -> void:
 	for figure: Variant in _figures:
 		if is_instance_valid(figure):
 			(figure as EntityView).marks.set_hover(null)
 	_figures.clear()
-	for one: Array in _laid:
+	for id: int in _laid:
+		var one: Array = _laid[id]
 		var found: Variant = one[0]
-		if not is_instance_valid(found):
-			continue
-		var mesh: MeshInstance3D = found
-		if mesh.material_overlay != one[2]:
-			continue
-		var prior: Variant = one[1]
-		BodyMarks.set_prop_overlay(mesh, prior as Material if is_instance_valid(prior) else null)
+		if is_instance_valid(found):
+			BodyMarks.lift_prop(found as MeshInstance3D, one[1] as Material)
 	_laid.clear()
 
 static func _tell(word: Node, on: bool) -> void:

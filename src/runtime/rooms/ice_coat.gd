@@ -92,8 +92,8 @@ static func _coat_under(node: Node, over: ShaderMaterial) -> void:
 		if str(child.name) == MOBS_GROUP or child is Label3D or child is SpriteBase3D:
 			continue
 		var shape := child as GeometryInstance3D
-		if shape != null and shape.material_overlay == null:
-			shape.material_overlay = RockHeld.overlay(shape, over)
+		if shape != null and BodyMarks.prop_overlay(shape) == null:
+			BodyMarks.coat_prop(shape, RockHeld.overlay(shape, over))
 		_coat_under(child, over)
 
 static func coated(shape: GeometryInstance3D) -> bool:

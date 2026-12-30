@@ -500,7 +500,7 @@ and the last other one chosen; with the modifier held each further tap steps (`C
 setting, the candidate marked) and the modifier's release commits; Escape while the strip shows cancels. A list's
 setting owns it and applies the choice with its own command (`view`: `#mode`; `mood`, `cast`, `alert`: `#change`);
 Ctrl+L is `#cycle view`, Ctrl+H `#cycle mood`, Ctrl+J `#cycle cast`; the alertness ships with no key (FEAT.670, FEAT.780). `H` and `J` are `#change mood swap` and `#change cast swap` (`ModeBadges.swap_mood()`, and `StatsBar.swap_effort()`, which a click on the effort cell runs too). What a held key shows is `Peeks`' (`#peek NAME`, a row
-`{name, show_after, min_show, max_show, spoiled_by_other_key, show, hide}`): Alt's `#peek reveal` silhouettes what can be used in the room
+`{name, show_after, min_show, max_show, spoiled_by_other_key, show, hide}`): Alt's `#peek reveal` silhouettes what can be used in the room after 0.3 s
 ("Silhouettes and words"), shows the lines' times and the key hints
 after Game › Key hints' time, the left Alt only. The keys window marks the keys a combo turns to on-release, on their
 rows and at the top of its Combos.
@@ -545,11 +545,13 @@ What can be used in the room is told by a silhouette (`hover_rim.gdshader`), not
 containers, corpses, boards, fountains and other fixtures, loot and doors have none and show no words at rest.
 `ThingOutlines` (`WorldHover.outlines`) alone lays both. The thing under the pointer is silhouetted, in every view; the
 pill at the cursor says its words, so they are not drawn over it too (without a pill or card they are). While Alt is
-held (the `things` peek of `#peek reveal`, at the press) every actionable thing of the room is silhouetted and shows its
+held for 0.3 s (the `things` peek of `#peek reveal`, `Hud.THINGS_PEEK_AFTER`) every actionable thing of the room is silhouetted and shows its
 words, the hovered one brighter; people and mobs are not. The things are those a click acts on
 (`ContainerView.drawn_things()`, the ground's pile and herbs, the door row's doors), so a hidden door not yet found
 stays dark. It is painted again on events (contents, ground, corpses, the facts), nothing runs by the frame, and another
-key with Alt (the Alt+W look ahead) takes it away. The words are a corpse's name plate and the names under the ground's
+key with Alt (the Alt+W look ahead) takes it away, or keeps it from showing when it comes within the 0.3 s. A
+prop's own overlay (ice, wet) is hidden by the silhouette while lit and comes back after; a door leaf rebuilt while
+Alt is held is lit at the next change of the room's facts. The words are a corpse's name plate and the names under the ground's
 pictures; other things have none over them. Each thing's colour is `WorldHover.color_for()`'s, one material per colour
 and strength (`WorldHover.rim()`).
 

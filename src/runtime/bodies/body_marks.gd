@@ -33,6 +33,8 @@ const SHELLS: Dictionary[String, Dictionary] = {
 const SHELL_STEPS: int = 4
 const SHELL_IN: float = 0.6
 const SHELL_OUT: float = 0.5
+## A prop's overlay under its highlight, kept on the mesh while the highlight lies over it.
+const UNDER_HIGHLIGHT: StringName = &"under_highlight"
 
 func _init(figure: EntityView) -> void:
 	view = figure
@@ -185,9 +187,31 @@ func set_hover(mat: Material) -> void:
 	_hover = mat
 	refresh_overlay()
 
-static func set_prop_overlay(mesh: MeshInstance3D, mat: Material) -> void:
-	if is_instance_valid(mesh):
-		mesh.material_overlay = mat
+static func highlight_prop(mesh: MeshInstance3D, mat: Material) -> void:
+	if not mesh.has_meta(UNDER_HIGHLIGHT):
+		mesh.set_meta(UNDER_HIGHLIGHT, [mesh.material_overlay])
+	mesh.material_overlay = mat
+
+static func lift_prop(mesh: MeshInstance3D, ours: Material) -> void:
+	if not mesh.has_meta(UNDER_HIGHLIGHT):
+		return
+	if mesh.material_overlay == ours:
+		mesh.material_overlay = prop_overlay_under(mesh)
+	mesh.remove_meta(UNDER_HIGHLIGHT)
+
+static func prop_overlay_under(shape: GeometryInstance3D) -> Material:
+	var under: Array = shape.get_meta(UNDER_HIGHLIGHT)
+	return under[0]
+
+## The overlay a prop wears of its own, a highlight over it or not.
+static func prop_overlay(shape: GeometryInstance3D) -> Material:
+	return prop_overlay_under(shape) if shape.has_meta(UNDER_HIGHLIGHT) else shape.material_overlay
+
+static func coat_prop(shape: GeometryInstance3D, mat: Material) -> void:
+	if shape.has_meta(UNDER_HIGHLIGHT):
+		shape.set_meta(UNDER_HIGHLIGHT, [mat])
+	else:
+		shape.material_overlay = mat
 
 func layer() -> Material:
 	var colour: Color = overlay_colour()

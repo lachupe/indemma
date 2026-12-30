@@ -428,7 +428,9 @@ static func names(row_node: Node3D) -> Array[Label3D]:
 	var found: Array[Label3D] = []
 	for icon: Node in row_node.get_children():
 		if not icon.is_queued_for_deletion():
-			found.append(icon.get_node("Name") as Label3D)
+			var named := icon.get_node_or_null("Name") as Label3D
+			if named != null:
+				found.append(named)
 	return found
 
 static func picture_sprite(texture: Texture2D) -> Sprite3D:
