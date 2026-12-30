@@ -6,23 +6,28 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A shut gate hung from its other side has the size and height of the hinge side"}
+topic_plan: "self"
+fast_check: "gate_unknown_beyond_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2370 — A shut gate hung from its other side stands in the wrong size or height
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: House kit partner, proofread pass 5B of main df6f5363f5, 2026-12-30 (HKP-P5B-1 and 2). A follow-up of MAPEDIT.1768.
+Since 2222124ed5 the other face of a shut gate or door hangs its leaf while the room of the hinge face is not drawn.
+`WayObject.hinge_frame()` (src/runtime/rooms/way_object.gd:187) leaves out the ratio of the two rooms' scales and sets the height to 0.
+Reported counts, to be counted again: 11 shut ways get a leaf of the wrong size (105465:north 3.0 times, 110582:east 1.98 times,
+117674:south 0.33 times); 30 stand more than 0.05 m too high or low (101339:north 4.6 m, 114194:west 2.3 m, 27 in Bree by 0.3 m).
+Outcome: a leaf hung from the other side stands where, and as large as, the hinge face would hang it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- For every shut way of two faces the leaf hung from the other face has the hinge face's size and foot height; counted before and after.
+- A check in tests/gate_unknown_beyond_smoke.gd is red before the cure, with one case of size and one of height.
+- MAPEDIT.1768's own case (the East Gate of Bree) stays as it is. HKP-P5B-2 (way_object.gd:1744-1754, 1828) is judged: cured or shown harmless.
+- Capture rooms: 105465, 110582, 101339
 
 ## Validation
 
