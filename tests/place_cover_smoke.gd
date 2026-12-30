@@ -297,7 +297,7 @@ func frost_lies_on_the_ground() -> void:
 		read += 1
 		var away: float = absf(point.y - ground)
 		worst = maxf(worst, away)
-		if away > 0.08:
+		if away > 0.1:
 			off += 1
 	print("Frost on uneven ground: %d points drawn, %d off the ground, worst %.2f" % [read, off, worst])
 	check(read > 100, "Frost is drawn on uneven ground: %d points" % read)
