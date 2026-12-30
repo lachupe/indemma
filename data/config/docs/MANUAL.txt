@@ -485,9 +485,10 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
   `#uninclude` `#import` `#export` `#reload` `#rules` `#help` `#if` `#else` `#in` `#at`
 - **Text:** `#print` `#notice` `#banner` `#status` `#tells` `#fight` `#gauge` `#prompt` `#send` `#edit` `#complete` `#socials`
 - **Things:** `#select` `#target` `#card` `#examine` `#label` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat` `#pk`
+  `#coinloot`
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
 - **Camera:** `#view` `#turn` `#camera` `#pointer`
-- **Windows:** `#window` `#mode` `#comms` `#peek` `#roommenu` `#place` `#dismiss` `#leave` `#back`
+- **Windows:** `#window` `#mode` `#comms` `#peek` `#roommenu` `#place` `#whois` `#dismiss` `#leave` `#back`
   - `#place` opens the picture and lore of the place shown in the room panel. Right-click a room or entrance on the minimap to choose a place from its menu.
   - `#window NAME` opens or closes a window, `#window NAME on` and `#window NAME off` do one of the two; `#window` alone
     lists every name and which are open. Tab completes the name. `#window line` and `#window grid` are not windows:
