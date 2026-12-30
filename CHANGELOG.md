@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — Towers such as the Decaying Tower no longer have a square of extra stone walls standing around their foot and across the steps.
+
 ## 2026-12-30 — Paved ways no longer paint paving stones over wooden or rush floors.
 
 ## 2026-12-30 — A small game window on Mobile with Enhanced glow keeps every glow level its size can hold.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — none needed, placement output for living wood.
 
 ## 2026-12-29 — none needed, covered by the stair fix
-
-## 2026-12-29 — The distant town shows the moved mansion and two new houses.
