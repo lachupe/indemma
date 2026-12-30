@@ -12,12 +12,11 @@ topic_plan: "self"
 fast_check: "smoke: a real dialog window frees the pointer and closing gives it back"
 deep_check: "landing gate"
 track: "Bugfixing"
-stage: "in-progress"
-branch: "fix/2426-dialog-frees-mouse-1230"
-worktree: "mume3d-bf-2426"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/2426-dialog-frees-mouse-1230", "started": "2026-12-30T18:51:10Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
-review: {"reviewer": "bugfixing-review-310", "model": "opus", "day": "2026-12-30", "sha": "762d9bb7d7b2", "verdict": "land", "check": ["dialog_pointer_smoke"], "source": "storage/topics/bugfixing-1230/review-310.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+stage: "in-progress"
+branch: "fix/2426-dialog-size-and-request-1230"
+worktree: "mume3d-bf-2426"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/2426-dialog-size-and-request-1230", "started": "2026-12-30T19:51:31Z"}
 ---
 
 # FIX.2426 — #createticket in first person: the consent dialog opens without the mouse, so it cannot be answered
