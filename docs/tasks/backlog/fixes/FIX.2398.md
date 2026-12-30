@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2398 — Black pit at the south-west corner of the dug-in hut of 2005, seen from 2016

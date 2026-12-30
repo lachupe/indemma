@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2405 — Dum Khazdul 51: the vault is not drawn, the mine carts of 52 above hang in the air

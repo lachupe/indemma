@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2404 — face_rows_smoke is red on main at 38534 south: a rock face stands above a wall that stops short

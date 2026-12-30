@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2413 — buildings_smoke is red on main: a trunk reaches into the lid of 110034 and an uncovered cell has no lid

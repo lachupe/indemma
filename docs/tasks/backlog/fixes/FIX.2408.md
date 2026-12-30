@@ -10,6 +10,7 @@ verification: {"scenario": "No look down beside an opening into a built room fal
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell"
 deep_check: "the same looks at every such opening of the map, in memory"
+track: "Bugfixing"
 ---
 
 # FIX.2408 — At the corners of every cave opening into a built room a strip of the floor is missing

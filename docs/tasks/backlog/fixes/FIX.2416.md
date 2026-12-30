@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2416 — Cerin Amroth room 21851 draws no tree of its own with kit trees on (props_smoke red)

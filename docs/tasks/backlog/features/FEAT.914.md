@@ -10,6 +10,7 @@ verification: {"scenario": "A majestic oak in the live room contents is drawn, m
 topic_plan: "self"
 fast_check: "A new smoke: room contents with the majestic oak, with and without its branch, without the tree, and with an ordinary tree line"
 deep_check: "Landing gate"
+track: "Bugfixing"
 ---
 
 # FEAT.914 — Track the trees that come and go, first of all the majestic oak that gives mages the staff branch

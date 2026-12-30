@@ -10,6 +10,7 @@ verification: {"scenario": "the wall at 5581 south is plain until the way is fou
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2411 — A faint blind arch in a tower's court wall marks the place of a hidden door before it is found (5581 south)
