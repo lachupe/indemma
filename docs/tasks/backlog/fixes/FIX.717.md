@@ -7,10 +7,11 @@ area: "fix"
 renamed_from: []
 owner: "Bugfixing"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-717"]
-stage: "in-progress"
-branch: "fix/bugfixing-nobake-1230c"
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1"
 worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230c", "started": "2026-12-30T05:58:49Z"}
+stage_note: "Landing gate green; PLEASE LAND sent 2026-12-30"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1", "started": "2026-12-30T05:59:14Z"}
 ---
 
 # FIX.717 — Compatibility renderer: rocks, bushes and grass tufts on the land draw black, the land's rock and colour washed out
