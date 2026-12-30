@@ -7386,6 +7386,38 @@
    "state": "settled"
   },
   {
+   "id": "room.things",
+   "sees": "which things lie in the room and in what order, newest first, so which one 2.corpse names: MUME's listing of the room, kept right between two listings by what is got and dropped and by a creature's death, whose corpse stands first from the death on; everything drawn, clicked, named or opened there reads this one list",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/room_contents.gd:objects",
+   "record": "",
+   "readers": [
+    "src/runtime/features/container_view.gd",
+    "src/runtime/hud/thing_card.gd",
+    "src/runtime/hud/inventory.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bfallen_at\\(|\\bfunc fallen\\(|has\\(\"fallen\"\\)",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1794",
+     "sample": [
+      "func fallen_at(point: Vector2) -> Dictionary:",
+      "\tif context.has(\"fallen\"):"
+     ]
+    }
+   ],
+   "guards": [],
+   "drawn_check": "tests/containers_smoke.gd (fallen_checks() to other_list_checks(): a death, twins, a listing crossing the death, no corpse, another room)",
+   "ticket": "MAPEDIT.1794",
+   "state": "settled"
+  },
+  {
    "id": "corpse.body",
    "sees": "what a corpse looks like and how it lies: the figure that died, where it fell, the same body again on a return, and for one nobody saw die the living one's body by the name in MUME's line; the human piece only where the line names nobody; at rest its drawn size far off (RoomCorpses.hold_resting())",
    "stage": "game runtime",

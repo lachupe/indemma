@@ -770,6 +770,8 @@ restated (`apply_restated()`). It is another room's when a `Room.Info` since the
 when that id is 0, when it is the first Set, or after the link was lost; names and people do not count, so a like room is still another. In every
 other case, a `look` included, whoever is no longer listed leaves, whoever is new arrives, whoever changed is updated,
 and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated` closes it.
+A corpse is one of the room's things from the death on: `RoomCorpses.left` has `ContainerView` write it at the head of
+`RoomContents.objects` (`leave_corpse()`), where MUME's next listing finds it, and card, menu and tabs follow their thing's row by `place_of()`.
 The dead stay: `RoomCorpses` keeps each fallen figure as its own corpse until MUME's list of the room leaves it out, and lays the
 same body again on a return; a corpse nobody saw die gets the body of the living one its line names. A body at rest no longer processes; `RoomCorpses.hold_resting()` alone sizes it far off (`ReadableSize`), listed or not, and only when the view or the dial changed. `people_changed` is said once after each Set, arrival, change or
 departure, when all of it is known, and also where only the order changed: a reader that shows or counts the whole room

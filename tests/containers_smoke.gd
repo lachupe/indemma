@@ -645,10 +645,7 @@ func one_way_checks() -> void:
 	check(lines_are([line_of("a wild boar"), CHEST_LINE]), "the corpse stands first, as the newest thing MUME lists: %s" % [lines_shown()])
 	check(shown_as(CHEST_LINE).get("node") != null, "the chest is drawn still")
 	check(card_on(1), "and the open card is still the chest's: %s %d" % [app.thing_card.kind, app.thing_card.key])
-	var pointed_at: int = view.index_at(aim(boar))
-	check(pointed_at == 0, "the body can be pointed at while it falls: %d of %s, dead %s, box %s at %s, chest at %s" % [pointed_at,
-		view.shown.map(func(record: Dictionary) -> int: return record["index"]), boar.dead, boar.get_meta("extent", AABB()), boar.global_position,
-		view.node_of(1).global_position])
+	check(not boar.dead and view.index_at(aim(boar)) == 0, "the body can be pointed at while it still falls")
 	var where: Vector3 = boar.global_position
 	check(link.sent.is_empty(), "and nothing is sent to MUME for it: %s" % [link.sent])
 	app.thing_card.close()
