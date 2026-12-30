@@ -150,3 +150,7 @@ The only bay_kit profile in either town added four projecting blocks in front of
 ## Note 2026-12-30
 
 Gate 0e7a4eaacb passed and linked to FEAT.851 in Bake request 5de9d59cdc29. Verified on wide1230 world with new profile in storage/readings/havens-replace/arch30/h-patches.png and h-passage.png. Four projections gone, worn lamp visible on west pavement, both ends open. Separate short crenellated infill southeast and rail northeast referred to House Kit partner for origin and scope, message 30c8d2154311. Preserve existing layout.
+
+## House kit check 2026-12-30
+
+Fix 58ade96080 is on main; the Grey Havens architect has seen the pictures.
