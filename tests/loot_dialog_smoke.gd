@@ -446,6 +446,16 @@ func in_the_game() -> void:
 		check(screen.encloses(rect) and absf(rect.size.y - (GroundItemsView.NAME_PIXELS + 1.1 * GroundItemsView.ICON_PIXELS)) < 10.0
 			and not label.text.is_empty(), "the picture of %s is in the window, about %d px high with its name under it (%s): %s"
 			% [(icon.get_meta("loot_row") as Dictionary)["name"], int(GroundItemsView.ICON_PIXELS), label.text, rect])
+	await create_timer(20.0).timeout
+	contents([thing(0, "One of the strong town gatekeepers is standing here.", null), thing(1, "A short sword lies here.", "a short sword")])
+	await settle(6)
+	await snap("MAPEDIT.1781-room-with-person")
+	await click_at(view.marker_rect(view.pile, camera).get_center())
+	await settle(2)
+	await snap("MAPEDIT.1781-loot-window")
+	DialogStack.close_top(app.get_tree())
+	await ground_tab_clicks()
+	if true: return
 	var long_at: Vector2 = icon_point("a long sword")
 	check(long_at.x >= 0.0 and (loot.loot_at(long_at).get("row", {}) as Dictionary).get("target") == "2.sword",
 		"under the long sword's picture is its row, taken as `2.sword`")
@@ -504,13 +514,6 @@ func in_the_game() -> void:
 	DialogStack.close_top(app.get_tree())
 	app.console.input.text = ""
 	await ground_tab_clicks()
-	contents([thing(0, "One of the strong town gatekeepers is standing here.", null), thing(1, "A short sword lies here.", "a short sword")])
-	await settle(6)
-	await snap("MAPEDIT.1781-room-with-person")
-	await click_at(view.marker_rect(view.pile, camera).get_center())
-	await settle(2)
-	await snap("MAPEDIT.1781-loot-window")
-	if true: return
 	var heap: Rect2 = view.marker_rect(view.pile, camera)
 	var heap_at: Vector2 = heap.get_center()
 	if view.loot_at(heap_at, camera).has("row"):

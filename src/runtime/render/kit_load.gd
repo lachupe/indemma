@@ -479,20 +479,20 @@ static func instance(path: String, parent: Node, dress: Callable = Callable()) -
 		late(path, KitLoad._swap_in.bind(made, dress))
 	return made
 
-static func _swap_in(real: Resource, standing: Node, dress: Callable) -> void:
+static func _swap_in(real: Resource, standing: Variant, dress: Callable) -> void:
 	if not is_instance_valid(standing) or not real is PackedScene:
 		return
-	var parent: Node = standing.get_parent()
+	var parent: Node = (standing as Node).get_parent()
 	if parent == null:
 		return
 	var made: Node = (real as PackedScene).instantiate()
-	var at: int = standing.get_index()
-	var named: StringName = standing.name
+	var at: int = (standing as Node).get_index()
+	var named: StringName = (standing as Node).name
 	if made is Node3D and standing is Node3D:
 		(made as Node3D).transform = (standing as Node3D).transform
 		(made as Node3D).visible = (standing as Node3D).visible
-	parent.remove_child(standing)
-	standing.queue_free()
+	parent.remove_child(standing as Node)
+	(standing as Node).queue_free()
 	made.name = named
 	parent.add_child(made)
 	parent.move_child(made, at)

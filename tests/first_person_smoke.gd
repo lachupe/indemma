@@ -106,6 +106,7 @@ func nobody_turns_about(size: float, first: int) -> void:
 	app.camera_controller.set_view_mode(CameraController.HIGH_VIEW)
 	app.rig.yaw = 0.0
 	var ids: Array = await lay_room(size, first, names)
+	await create_timer(60.0 if size < 2.0 else 10.0).timeout
 	check(ids.size() == names.size(), "the room's people are drawn: %d" % ids.size())
 	var stood: Dictionary = await snapshot(ids)
 	await snap("MAPEDIT.1769-floor%d-1-high-before" % int(size))
@@ -174,12 +175,15 @@ func fight_keeps_still() -> void:
 	app.link.feed([["Room.Chars.Update", {"id": 300, "fighting": 301}], ["Room.Chars.Update", {"id": 301, "fighting": 300}]])
 	await settle(5)
 	var stood: Dictionary = await snapshot(ids)
+	await snap("MAPEDIT.1769-fight-1-high-before")
 	await switch_view(CameraController.FIRST_PERSON, stood, "into the eyes in a fight")
+	await snap("MAPEDIT.1769-fight-2-first-person")
 	app.link.feed([["Room.Chars.Add", {"id": 350, "name": "a dog", "type": "npc"}]])
 	await settle(5)
 	await wait_walk(app.occupants.views[350])
 	unchanged(stood, "someone arrives by a fight while in first person")
 	await switch_view(CameraController.HIGH_VIEW, stood, "out of the eyes in a fight")
+	await snap("MAPEDIT.1769-fight-3-high-after")
 	app.link.feed([["Room.Chars.Set", []]])
 	await settle(3)
 

@@ -164,6 +164,12 @@ func run() -> void:
 	check(shown.visible, "the window opens")
 	names = shown.call("shown_names")
 	check(names.size() == 5, "the kept table is shown before MUME's: %s" % [names])
+	if shown.get_parent() == null:
+		root.add_child(shown)
+	shown.size = Vector2(760, 560)
+	shown.position = Vector2(40, 40)
+	await create_timer(2.0).timeout
+	print("SNAPINFO ", shown.is_inside_tree(), shown.is_visible_in_tree(), shown.get_global_rect(), shown.modulate)
 	await snap("MAPEDIT.1793-1-first-opening-kept-list")
 	check(shown.call("cell", "bash", 2) == "68 %", "with its kept figure: %s" % shown.call("cell", "bash", 2))
 	check(str(shown.get("summary").text).contains("kept from"), "and says it is kept: %s" % shown.get("summary").text)
