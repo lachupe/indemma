@@ -13,12 +13,12 @@ verification: {"scenario": "The reported north door is drawn right in the room"}
 topic_plan: "self"
 fast_check: "rented smoke"
 deep_check: "quick_gate --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session", "hardening-swarm"]
 landed: "8ad2b77709a3 2026-12-30"
 landed_work: "9438b8589138"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "1ada1afa6cc2", "verdict": "land", "check": ["graphics_settings_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "8ad2b77709a3 2026-12-30"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "740882d6-588e-4702-9566-9050322204ac", "Bugfixing", "Hardening", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "doors session", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["graphics_settings_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "8ad2b77709a3 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the answer to its open question; the rest of the work: none; a review of what landed (63 commit(s) with changes after the judged 1ada1afa6cc2); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The reported north door is drawn right in the room"
+stage_note: "Missing to close: the answer to its open question; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 The reported north door is drawn right in the room"
 ---
 
 # FIX.1964 — door flickers
@@ -204,4 +204,14 @@ Frame cost, 2026-12-29, RTX 3060 Ti, 1920x1080, Forward+, tip cbc94e9bf5, SMAA a
 - check: graphics_settings_smoke
 - remaining: none
 - source: storage/tmp/hardening/review-1230-b.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-30 · dd87acf460a3 · indemma-reviewer (fresh, landed state)
+
+- reviewer: indemma-reviewer (fresh, landed state)
+- day: 2026-12-30
+- sha: dd87acf460a3
+- verdict: land
+- check: graphics_settings_smoke
+- source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
