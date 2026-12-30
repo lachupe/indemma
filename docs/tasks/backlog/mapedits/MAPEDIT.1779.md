@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 request_id: "174121429584b1c7579e722f68496ba6"
 requested_at: "2026-12-29T23:54:18Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "Check the reported room after the next bake"}
 topic_plan: "self"
 fast_check: "python test of the rule or hand rows"
 deep_check: "look at the baked room"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
+stage: "in-progress"
+branch: "mapedit/reports-map-1230"
+worktree: "mume3d-hs-1611"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-1611", "branch": "mapedit/reports-map-1230", "started": "2026-12-30T00:43:02Z"}
 ---
 
 # MAPEDIT.1779 — What the heck is this patches on the wall to make it this narrow?
