@@ -184,7 +184,10 @@ a trial against a local bare repository made from the real store, before anythin
 
 Updated: 2026-12-30
 Commit: fix/2397-store-duplicates @ d6f5ca18fb (step 1 only; the ticket stays open for steps 2 to 4)
-Validation: independent review "land" for that commit; the landing gate's result is in the hand-over note.
+Validation: independent review "land" for that commit; `tools/quick_gate.sh --landing` PASSED on it, 18 Python modules, no Godot test selected
+(`<storage>/fix2397/logs/gate.log`); handover_check ok. Not sent to the coordinator yet.
+Landing: `tools/landing_kind.py` says "needs bake", only because `bake/recipe.py` names `tools/store_check.py` as code of step 10 (the verify and its stamp).
+Nothing the bake writes changes. Never start a bake for it: it rides with the next one that runs anyway.
 Next action: the user's word on landing step 1 and on the switch above.
 Blockers / unverified: the user's word on the new repository, the rename and the pause; where the bundle of 2026-10-29 is. `test_store_upload` failed once in
 21 runs on a loaded machine, cause not found.
