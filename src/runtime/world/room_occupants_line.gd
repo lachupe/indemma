@@ -126,6 +126,12 @@ func stand_together(saver: int, saved: int) -> void:
 			_taken_part[pair.x] = true
 
 func refresh(occ: RoomOccupants) -> bool:
+	var at_x: int = Time.get_ticks_usec()
+	var got_x: bool = refresh_x(occ)
+	RoomOccupantsDrawn.spent("refresh", at_x)
+	return got_x
+
+func refresh_x(occ: RoomOccupants) -> bool:
 	if occ.chars == null:
 		return false
 	var before_camps: Dictionary[int, Camp] = camps.duplicate()

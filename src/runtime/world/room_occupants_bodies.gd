@@ -14,6 +14,12 @@ const NAMELESS_WAIT_SECONDS: float = 3.0
 const UNNAMED: StringName = &"bodied_unnamed"
 
 static func build_view(occ: RoomOccupants, mob: Dictionary) -> EntityView:
+	var at_x: int = Time.get_ticks_usec()
+	var got_x: EntityView = build_view_x(occ, mob)
+	RoomOccupantsDrawn.spent("build_view", at_x)
+	return got_x
+
+static func build_view_x(occ: RoomOccupants, mob: Dictionary) -> EntityView:
 	var view := EntityView.new()
 	view.rigs = occ.rigs
 	occ.add_child(view)
@@ -66,6 +72,11 @@ static func build_view(occ: RoomOccupants, mob: Dictionary) -> EntityView:
 ## leaving took the orc's meshes and shaders with it, to be read and compiled again for the next one, and a shader
 ## freed while it still compiled held the game's frame.
 static func keep_looks(view: Node3D, appearance: Dictionary) -> void:
+	var at_x: int = Time.get_ticks_usec()
+	keep_looks_x(view, appearance)
+	RoomOccupantsDrawn.spent("keep_looks", at_x)
+
+static func keep_looks_x(view: Node3D, appearance: Dictionary) -> void:
 	MaterialLibrary.pin(str(appearance.get("model", "")))
 	# Its meshes' own materials, their overrides and the tinted copies: one of each kind is kept.
 	MaterialLibrary.keep_under(view)
@@ -159,6 +170,12 @@ static func note_unnamed(occ: RoomOccupants, view: EntityView, mob: Dictionary) 
 ## creature this is, and who it is fighting, and whether it is a player, outranks that and is
 ## applied over the top.
 static func dressed(occ: RoomOccupants, mob: Dictionary) -> Dictionary:
+	var at_x: int = Time.get_ticks_usec()
+	var got_x: Dictionary = dressed_x(occ, mob)
+	RoomOccupantsDrawn.spent("dressed", at_x)
+	return got_x
+
+static func dressed_x(occ: RoomOccupants, mob: Dictionary) -> Dictionary:
 	var appearance: Dictionary = appearance_for(occ, mob)
 	appearance["tint"] = RoomOccupants.tint(mob, appearance.get("tint", Color(0.55, 0.53, 0.48)))
 	return appearance
@@ -303,6 +320,12 @@ static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, change
 ## shield is what it wore as one; the offhand is another weapon it held (a light, a key, anything not a weapon,
 ## stays off). Empty for a player, without a database, and for a creature nobody saw armed.
 static func usual_gear(occ: RoomOccupants, mob: Dictionary) -> Dictionary:
+	var at_x: int = Time.get_ticks_usec()
+	var got_x: Dictionary = usual_gear_x(occ, mob)
+	RoomOccupantsDrawn.spent("usual_gear", at_x)
+	return got_x
+
+static func usual_gear_x(occ: RoomOccupants, mob: Dictionary) -> Dictionary:
 	if occ.database == null or RoomChars.is_player(mob):
 		return {}
 	var found: Dictionary = {}

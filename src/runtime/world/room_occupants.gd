@@ -726,6 +726,12 @@ func given_point(id: int, mob: Dictionary) -> Vector3:
 	return Vector3(NAN, NAN, NAN) if ahead else grounded(place_point(int(slots.get(id, 0))))
 
 func stand_point(id: int, mob: Dictionary) -> Vector3:
+	var at_x: int = Time.get_ticks_usec()
+	var got_x: Vector3 = stand_point_x(id, mob)
+	RoomOccupantsDrawn.spent("stand_point", at_x)
+	return got_x
+
+func stand_point_x(id: int, mob: Dictionary) -> Vector3:
 	var given: Vector3 = given_point(id, mob)
 	return given if given.is_finite() else grounded(nearest_place(front_point()))
 
@@ -883,6 +889,11 @@ func settle_player(own: EntityView) -> void:
 		standing.rest_on(height)
 
 func relayout(animate: bool, except: int = -1) -> void:
+	var at_x: int = Time.get_ticks_usec()
+	relayout_x(animate, except)
+	RoomOccupantsDrawn.spent("relayout", at_x)
+
+func relayout_x(animate: bool, except: int = -1) -> void:
 	if chars == null or _awaits_floor:
 		return
 	RoomOccupantsParty.take_party(self)
@@ -921,6 +932,11 @@ func relayout(animate: bool, except: int = -1) -> void:
 		walk_changed(laid, before, except)
 
 func walk_changed(ids: Array, before: Dictionary, except: int = -1) -> void:
+	var at_x: int = Time.get_ticks_usec()
+	walk_changed_x(ids, before, except)
+	RoomOccupantsDrawn.spent("walk_changed", at_x)
+
+func walk_changed_x(ids: Array, before: Dictionary, except: int = -1) -> void:
 	for value: Variant in ids:
 		var id: int = int(value)
 		if id == except or not views.has(id) or not before.has(id) or _dead.has(id) or _kept.has(id) or views[id].is_down():
@@ -1053,6 +1069,11 @@ func own_mount_view() -> EntityView:
 ## fitted in: a mount that comes in after its rider takes up where the rider already is, so that the
 ## two go on as one rather than each walking in by itself.
 func sync_pairs(arriving: int = -1) -> void:
+	var at_x: int = Time.get_ticks_usec()
+	sync_pairs_x(arriving)
+	RoomOccupantsDrawn.spent("sync_pairs", at_x)
+
+func sync_pairs_x(arriving: int = -1) -> void:
 	if chars == null:
 		return
 	var pairs: Dictionary[int, int] = chars.mount_pairs()
@@ -1263,6 +1284,12 @@ func rebuild() -> void:
 		place(id)
 
 func make_figure(id: int, mob: Dictionary) -> EntityView:
+	var at_x: int = Time.get_ticks_usec()
+	var got_x: EntityView = make_figure_x(id, mob)
+	RoomOccupantsDrawn.spent("make_figure", at_x)
+	return got_x
+
+func make_figure_x(id: int, mob: Dictionary) -> EntityView:
 	RoomOccupantsDeparture.cancel_departing(self, id, mob)
 	var view: EntityView = RoomOccupantsBodies.build_view(self, mob)
 	view.ground_under = walk_ground.bind(view)
@@ -1556,6 +1583,11 @@ func looked_at() -> Vector3:
 ## Walks in from the wall on the bearing of the slot, which is the shortest path that still
 ## reads as coming from outside.
 func arrive(id: int, direction: String = "") -> void:
+	var at_x: int = Time.get_ticks_usec()
+	arrive_x(id, direction)
+	RoomOccupantsDrawn.spent("arrive", at_x)
+
+func arrive_x(id: int, direction: String = "") -> void:
 	var view: EntityView = views.get(id)
 	if view == null or view == own_mount_view():
 		return

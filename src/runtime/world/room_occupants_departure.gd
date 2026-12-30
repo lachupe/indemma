@@ -9,6 +9,11 @@ const LEFT_AS: StringName = &"left_as"
 ## Leaving is walked rather than cut: someone vanishing where they stood reads as a bug,
 ## and MUME tells us they left before anything else does.
 static func remove_occupant(occ: RoomOccupants, id: int, mob: Dictionary) -> void:
+	var at_x: int = Time.get_ticks_usec()
+	remove_occupant_x(occ, id, mob)
+	RoomOccupantsDrawn.spent("remove_occupant", at_x)
+
+static func remove_occupant_x(occ: RoomOccupants, id: int, mob: Dictionary) -> void:
 	var view: EntityView = occ.views.get(id)
 	if view == null:
 		return

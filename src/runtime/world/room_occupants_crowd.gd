@@ -20,6 +20,11 @@ static func take_level(occ: RoomOccupants, level: int, wide: bool) -> void:
 		occ.take_spots()
 
 static func lay_out(occ: RoomOccupants, laid: Array[int]) -> void:
+	var at_x: int = Time.get_ticks_usec()
+	lay_out_x(occ, laid)
+	RoomOccupantsDrawn.spent("lay_out", at_x)
+
+static func lay_out_x(occ: RoomOccupants, laid: Array[int]) -> void:
 	if occ.ahead:
 		occ.line.refresh(occ)
 	var before: RoomOccupants.Places = occ.kept_places()

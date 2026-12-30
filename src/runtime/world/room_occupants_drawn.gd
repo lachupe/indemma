@@ -11,6 +11,12 @@ static func listed(occ: RoomOccupants) -> Array[int]:
 	return found
 
 static func undrawn(occ: RoomOccupants) -> int:
+	var at_x: int = Time.get_ticks_usec()
+	var got_x: int = undrawn_x(occ)
+	RoomOccupantsDrawn.spent("undrawn", at_x)
+	return got_x
+
+static func undrawn_x(occ: RoomOccupants) -> int:
 	var count: int = 0
 	for id: int in listed(occ):
 		if not occ.views.has(id):
@@ -65,6 +71,11 @@ static func partners_of(occ: RoomOccupants, present: Dictionary[int, bool]) -> D
 	return partners
 
 static func remember_fighters(occ: RoomOccupants) -> void:
+	var at_x: int = Time.get_ticks_usec()
+	remember_fighters_x(occ)
+	RoomOccupantsDrawn.spent("remember_fighters", at_x)
+
+static func remember_fighters_x(occ: RoomOccupants) -> void:
 	var fighting: bool = occ.targets != null and occ.targets.vitals != null and occ.targets.vitals.engaged()
 	for id: int in listed(occ):
 		if RoomChars.fights_you(occ.chars.occupants[id]):
@@ -78,6 +89,11 @@ static func remember_fighters(occ: RoomOccupants) -> void:
 				occ.fought[id] = true
 
 static func settle(occ: RoomOccupants, newcomer: int = -1) -> void:
+	var at_x: int = Time.get_ticks_usec()
+	settle_x(occ, newcomer)
+	RoomOccupantsDrawn.spent("settle", at_x)
+
+static func settle_x(occ: RoomOccupants, newcomer: int = -1) -> void:
 	remember_fighters(occ)
 	if undrawn(occ) > 0:
 		draw_chosen(occ, newcomer)
@@ -143,3 +159,9 @@ static func restated(occ: RoomOccupants) -> void:
 		else:
 			occ.repose(id, false)
 	settle(occ)
+
+static var used: Dictionary[String, Array] = {}
+
+static func spent(name: String, from: int) -> void:
+	var row: Array = used.get(name, [0, 0])
+	used[name] = [int(row[0]) + 1, int(row[1]) + Time.get_ticks_usec() - from]
