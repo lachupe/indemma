@@ -22324,7 +22324,7 @@
   },
   {
    "id": "house.plain_lid",
-   "sees": "which wall-kit buildings wear one stored roof plan and what it looks like: groups of two or more one-storey rooms of one building (baked clusters joined by the hand's one_roof), roofed, built and whole, none under the sky, in a tower body, with a roof of its own or in a city another session owns; the rooms its ALONE list names wear one each, and own_lids.py shapes two places by hand",
+   "sees": "which wall-kit buildings wear one stored roof plan and what it looks like: groups of two or more one-storey rooms of one building (baked clusters joined by the hand's one_roof), roofed, built and whole, none under the sky, in a tower body, with a roof of its own or in a city another session owns; the rooms its ALONE list names wear one each, and own_lids.py shapes four places by hand",
    "stage": "tool, ahead of the game",
    "owner": "tools/house_lab/plain_lids.py:build",
    "record": "data/house_kit/plain_lids.json: `of` (room to plan) and `roofs` (the plans)",

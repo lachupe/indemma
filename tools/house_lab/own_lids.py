@@ -1,6 +1,6 @@
-"""Lids of three places the rule of plain_lids.py cannot shape: Maggot's house (an upper floor with a gap over the dining room), the court and
-round tower east of the Circular Temple, and the L-shaped farmhouse beside its one elf-held room, which keeps its own elven roof. plain_lids.py writes them into
-its file."""
+"""Lids of four places the rule of plain_lids.py cannot shape: Maggot's house (an upper floor with a gap over the dining room), the court and
+round tower east of the Circular Temple, the L-shaped farmhouse beside its one elf-held room, which keeps its own elven roof, and the L-shaped house on the
+farm track whose one open side keeps a plot roof from it. plain_lids.py writes them into its file."""
 from __future__ import annotations
 
 import math
@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 MAGGOT, MAGGOT_BARE = ("3150", "3151", "3152", "3153", "3154", "3155"), ("3147", "3148", "3149")
 COURT, TEMPLE = ("116183", "116184"), "3892"
 FARMHOUSE, FARMHOUSE_BARE = ("1385", "1387", "1388", "108320"), ("1361",)
+TRACK = ("117828", "117957", "117958")
 KITCHEN_RISE = 0.42
 SLAB, RIM = 0.4, 0.35
 OPENING = (-2.2, 2.6, 5.0)
@@ -111,5 +112,11 @@ def farmhouse(world: World) -> dict:
     return L.plan_for(world, list(FARMHOUSE), list(FARMHOUSE_BARE), [])
 
 
+def track(world: World) -> dict:
+    from tools.house_lab import plain_lids as L
+
+    return L.plan_for(world, list(TRACK), [], [])
+
+
 def written(world: World) -> dict[str, dict]:
-    return {plan["block"]: plan for plan in (maggot(world), court(world), farmhouse(world))}
+    return {plan["block"]: plan for plan in (maggot(world), court(world), farmhouse(world), track(world))}

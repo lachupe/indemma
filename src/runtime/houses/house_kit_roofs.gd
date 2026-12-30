@@ -240,9 +240,13 @@ static func over(roof: MapRoof) -> Array[Dictionary]:
 	if roof.map_catalogue == null or roof.map_catalogue.layout == null:
 		return targets
 	var standalone := roof.covering != MapRoof.ELVEN_CULTURE
-	var lid := plain_lid(roof) if standalone else {}
-	if not lid.is_empty():
+	var lid := plain_lid(roof)
+	var beside: Array[Dictionary] = []
+	if not standalone and not lid.is_empty():
+		beside = elven_beside(roof, lid)
+	if not lid.is_empty() and (standalone or not beside.is_empty()):
 		targets.append(lid)
+		targets.append_array(beside)
 		return targets
 	if standalone and standalone_plan(roof.anchor_id).is_empty():
 		return targets
@@ -285,16 +289,42 @@ static func cut_short(roof: MapRoof) -> bool:
 
 static func true_sized(roof: MapRoof, anchor: Vector3i) -> Array[Dictionary]:
 	var targets: Array[Dictionary] = []
-	var layout := roof.map_catalogue.layout
-	var moved := LidPlacement.drawn_over(layout, roof.rooms, roof.cells, anchor).position
-	for cell: Vector3i in roof.covered_cells:
-		var room := roof.rooms[roof.cells.find(cell)]
-		var plan := known_plan(roof.map_catalogue, room)
-		if plan.has("tall") or not fits(layout, room, plan):
+	var moved := LidPlacement.drawn_over(roof.map_catalogue.layout, roof.rooms, roof.cells, anchor).position
+	for i: int in roof.cells.size():
+		if not roof.cells[i] in roof.covered_cells:
+			continue
+		var target := true_target(roof, i, anchor, moved)
+		if target.is_empty():
 			return []
-		var from_origin := layout.centre_of(room) - Vector2(anchor.x, anchor.y) - moved
-		targets.append({"crown": plan.merged({"true_size": true}, true),
-				"shift": Vector3(from_origin.x * Grid.SIZE, MapRoof.offset(cell - anchor).y, -from_origin.y * Grid.SIZE)})
+		targets.append(target)
+	return targets
+
+
+static func true_target(roof: MapRoof, i: int, anchor: Vector3i, moved: Vector2) -> Dictionary:
+	var layout := roof.map_catalogue.layout
+	var room := roof.rooms[i]
+	var plan := known_plan(roof.map_catalogue, room)
+	if plan.has("tall") or not fits(layout, room, plan):
+		return {}
+	var from_origin := layout.centre_of(room) - Vector2(anchor.x, anchor.y) - moved
+	return {"crown": plan.merged({"true_size": true}, true),
+			"shift": Vector3(from_origin.x * Grid.SIZE, MapRoof.offset(roof.cells[i] - anchor).y, -from_origin.y * Grid.SIZE)}
+
+
+static func elven_beside(roof: MapRoof, lid: Dictionary) -> Array[Dictionary]:
+	var targets: Array[Dictionary] = []
+	var bare := TypedRead.arr(TypedRead.dict(lid, "crown"), "bare")
+	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
+	var moved := LidPlacement.drawn_over(roof.map_catalogue.layout, roof.rooms, roof.cells, anchor).position
+	for i: int in roof.cells.size():
+		var room := roof.rooms[i]
+		if not roof.cells[i] in roof.covered_cells or not bare.has(room) or TypedRead.dict(table("roofs"), room).is_empty():
+			continue
+		var target := true_target(roof, i, anchor, moved)
+		if not target.is_empty():
+			var crown := TypedRead.dict(target, "crown")
+			crown.erase("wall_head")
+			targets.append(target)
 	return targets
 
 
