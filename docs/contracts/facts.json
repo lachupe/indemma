@@ -2870,6 +2870,26 @@
    "state": "settled"
   },
   {
+   "id": "way.hill_lane",
+   "sees": "the lane a hand's `path_course.up` lays up a town's hillside in place of the arrow at the seam: its line eased at the bends, the ground under both edges of its gravel, each stair's treads, the walk from either end and the floor both rooms keep clear",
+   "stage": "8s ways seated on the final land",
+   "owner": "bake/ways/hill_lane.py:way_of",
+   "record": "data/world/ways.json.gz (the ground way's `profile`, `width`, `stairs` and `gravel`, each end's `lane_kept`; exported by bake/ways/way_export.py)",
+   "readers": [
+    "src/runtime/rooms/hill_lane_builder.gd:build",
+    "src/shared/map/room_spots.gd:route_kept",
+    "bake/ways/way_receipts.py:hill_course"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_hill_lane.py"
+   ],
+   "drawn_check": "tests/hill_lane_smoke.gd",
+   "ticket": "MAPEDIT.1800",
+   "state": "settled"
+  },
+  {
    "id": "way.ground_piece",
    "sees": "which piece draws a way over the ground between two rooms: the hand's kind, a ladder or ledge the pair's words name, else the profile (a face taller than a ladder climbs, ground_piece.ladder_most(), a ledge: the switchback cut up it, never one tall ladder; a sheer face a ladder can climb, or rooms too narrow for a ledge, a ladder; a steep face with room a ledge; no face a path or steps)",
    "stage": "6w ways on the land",
