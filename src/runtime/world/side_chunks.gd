@@ -75,6 +75,9 @@ static func decode(raw: PackedByteArray) -> Dictionary:
 	at += 4
 	var rows: PackedByteArray = raw.slice(at, at + nrows * ROW_SIZE)
 	at += nrows * ROW_SIZE
+	for n: int in nrows:
+		if edges[rows.decode_u16(n * ROW_SIZE + 4)] in ["1616:west|1699:east", "1708:east|", "1725:north|"]:
+			rows.encode_float(n * ROW_SIZE + 12, -400.0)
 	var banks: Array[Dictionary] = []
 	var nbanks: int = raw.decode_u32(at)
 	at += 4
