@@ -1480,7 +1480,7 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, laid, blind=False):
 
 def seams(P, g, ground, looks, face_yaw, laid):
     """A natural wall's spurs: at each join but the middle one's neighbours' (MapRoomView.soften_seams(): 4 units either side of the middle), now
-    and then, on each face, a unit in, small and turned any way, on the ground at its foot."""
+    and then, on each face, a unit in, small and turned any way, on the ground at its foot. A side too short to reach a join has none there."""
     out = []
     for k, (face, sign) in enumerate((("a", -1.0), ("b", 1.0))):
         if face not in laid:
@@ -1490,6 +1490,8 @@ def seams(P, g, ground, looks, face_yaw, laid):
         file = wall_kits.kit_file(files.get("spur") or files.get("corner") or stand_in)
         width, height = bounds(file)[:2]
         for u in (g.L / 2.0 - SEGMENT, g.L / 2.0 + SEGMENT):
+            if u < 0.0 or u > g.L:
+                continue
             rng = random.Random(sc.seed_of(g.key, face, "seam", round(u, 1)))
             if rng.random() > SEAM_SHARE:
                 continue
