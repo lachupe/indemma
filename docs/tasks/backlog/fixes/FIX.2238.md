@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "At 111069 no flat brown face shows behind the stones of the shut heap from either side, and the heap still closes the opening"}
+topic_plan: "self"
+fast_check: "heap_door_smoke"
+deep_check: "pictures of 111069 from both sides"
 ---
 
 # FIX.2238 — A shut heap of stones shows a flat brown board behind its stones (111069)
