@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "A control freed before it is taken logs no engine error"}
+topic_plan: "self"
+fast_check: "ui_sounds_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2380 — ui_sounds: a control freed before its deferred take() logs an engine error
