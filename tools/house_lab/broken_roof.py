@@ -69,6 +69,8 @@ class BrokenRoof:
     def __init__(self, roof, mark: str):
         self.roof, (self.state, self.layout) = roof, plots.read_roof(mark)
         self.straw = roof.cover.key == "thatch"
+        self.scale = float(roof.fixture.hole_scale)
+        self.clear, self.band = CLEAR * self.scale, BAND * self.scale
         self.gaps: list[Gap] = []
         self.torn_end = -1
         ranges = [r for r in roof.ranges if r.kind == "gable"]
@@ -102,11 +104,12 @@ class BrokenRoof:
             self.gaps += [found] if found else []
 
     def hole(self, side: int, share: float, drop: float, shape: tuple) -> Gap | None:
-        step, free = BAND / self.lean, self.half - 2 * CLEAR
+        step, free = self.band / self.lean, self.half - 2 * self.clear
+        shape = tuple((left * self.scale, right * self.scale) for left, right in shape)
         rows = list(shape[:max(0, int(free / step + 1e-9))])
         if len(rows) < 2:
             return None
-        near = CLEAR + drop * (free - len(rows) * step)
+        near = self.clear + drop * (free - len(rows) * step)
         edges = straw(rows) if self.straw else shingled(rows)
         middle = float(self.range.u0) + share * float(self.range.u1 - self.range.u0)
         for shift in SHIFTS:
@@ -119,7 +122,7 @@ class BrokenRoof:
     def fits(self, gap: Gap) -> bool:
         points = [(u, self.v(gap.side, down)) for u, down in gap.corners]
         us, vs = [p[0] for p in points], [p[1] for p in points]
-        if self.meets(us, vs) or any(other.side == gap.side and min(u for u, _ in other.corners) - CLEAR < max(us) and max(u for u, _ in other.corners) + CLEAR > min(us) for other in self.gaps):
+        if self.meets(us, vs) or any(other.side == gap.side and min(u for u, _ in other.corners) - self.clear < max(us) and max(u for u, _ in other.corners) + self.clear > min(us) for other in self.gaps):
             return False
         plan = [self.roof.frame.xz(*p) for p in points]
         for higher in self.roof.fixture.higher:

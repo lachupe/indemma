@@ -86,7 +86,11 @@ func configure(map_data: MapCatalogue, plans: Dictionary = {}, site_facts := Cal
 	if map_data != null:
 		var plans_in_use := resolve(candidates)
 		for anchor: String in refused(map_data, plans, plans_in_use):
-			push_warning("the planned house of %s does not fit its rooms and is not drawn" % anchor)
+			var why := "the planned house of %s does not fit its rooms and is not drawn" % anchor
+			if WholeHouse.is_whole(TypedRead.dict(plans, anchor)):
+				push_error(why)
+			else:
+				push_warning(why)
 		if site_facts.is_valid():
 			plans_in_use.merge(TypedRead.dict_of(site_facts.call(map_data, TypedRead.dict(plans_in_use, "sockets"))))
 		map_data.derived_set(PLANS, &"current", plans_in_use)

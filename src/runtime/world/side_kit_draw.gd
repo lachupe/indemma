@@ -14,6 +14,7 @@ const CORNER_WALL: float = 0.7
 const POST_SHORT: float = 0.05
 const WALL_DEEP: float = 1.0
 const CLOSED_META: StringName = &"side_kit_closed"
+const GLASS_META: StringName = &"side_kit_glass"
 const MASKED_META: StringName = &"side_kit_masked"
 const NATURAL_STONE: String = "natural"
 
@@ -558,17 +559,25 @@ static func planned_courses(catalogue: MapCatalogue, sockets: Dictionary) -> Dic
 	var pieces := SidePieces.of(edges)
 	if pieces == null:
 		return result
+	var whole := WholeHouse.all_rooms()
 	for id: String in sockets:
 		for side: int in Grid.SIDES.size():
 			var own := pieces.key_of(edges, id, side)
+			var stands := not whole.has(id)
 			for key: String in pieces.keys_along(edges, catalogue.layout, id, side):
-				if not pieces.draws(key) or pieces.held.has(key) or not pieces.wall_layout(key).is_empty() or not pieces.covered_rooms(catalogue, key).is_empty():
+				var planned := whole.has(id) or not pieces.held.has(key) and pieces.wall_layout(key).is_empty()
+				if not pieces.draws(key) or not planned or not pieces.covered_rooms(catalogue, key).is_empty():
 					continue
+				stands = true
 				var way := WayRecords.side_row(catalogue, id, Grid.SIDES[side]) if key == own else TypedRead.dict(WayRecords.sides(catalogue), key)
 				var stretch := pieces.stretch_of(catalogue.layout, key, id)
-				var spans := course_spans(way, id, (stretch.y - stretch.x) * Grid.SIZE, stretch_offset(catalogue.layout, id, side, stretch))
+				var offset := stretch_offset(catalogue.layout, id, side, stretch)
+				var length := (stretch.y - stretch.x) * Grid.SIZE
+				var spans := WholeHouse.spans_on(way, id, length, offset) if whole.has(id) else course_spans(way, id, length, offset)
 				if not spans.is_empty():
 					result[key] = {"spans": spans, "way": way}
+			if not stands:
+				push_error("the whole house of %s has no edge to stand its %s wall on" % [id, Grid.SIDES[side]])
 	return result
 
 static func stretch_offset(layout: MapLayout, id: String, side: int, stretch: Vector2) -> Vector2:
@@ -827,6 +836,8 @@ static func low_side(catalogue: MapCatalogue, edge: String) -> bool:
 	return false
 
 static func lays_baked(pieces: SidePieces, catalogue: MapCatalogue, edge: String) -> bool:
+	if not WholeHouse.faces_on(edge, BuildingIndex.resolved(catalogue, "finishes")).is_empty():
+		return false
 	if not pieces.draws(edge) or not pieces.seen_outside(pieces.edge_index[edge], catalogue) or not pieces.inside_rooms(catalogue, edge).is_empty():
 		return false
 	if TypedRead.dict_of(JsonFile.fixed(StreetDressing.FENCES)).has(edge) and StreetDressing.fence_side(catalogue, edge, edge.get_slice(":", 0)) >= 0:
@@ -1344,6 +1355,14 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 				holder.free()
 			continue
 		var finishes := HouseWays.finishes_on(catalogue, edge, house_finishes)
+		var whole := WholeHouse.faces_on(edge, house_finishes)
+		if not whole.is_empty():
+			var blind := walled and not (reading[1] as PackedStringArray).is_empty()
+			WholeHouse.stand(holder, pieces, catalogue, edge, tile, whole, house_finishes if blind else finishes, blind)
+			holder.visible = inside_shows(holder, here, standing, undrawn)
+			node.add_child(holder)
+			made += Vector2i(holder.get_child_count(), holder.get_child_count())
+			continue
 		var upper_rooms := upper_inside(edge_rooms, finishes) if kit_rooms.is_empty() else PackedStringArray()
 		if not upper_rooms.is_empty():
 			holder.set_meta(InsideOnly.META, upper_rooms)
@@ -1805,6 +1824,9 @@ static func fade(built: Dictionary, camera: Camera3D, subject: Vector3, transpar
 			for layer: Node in holder.get_children():
 				var mesh := layer as GeometryInstance3D
 				if mesh != null and fades_itself(mesh):
+					continue
+				if mesh != null and mesh.has_meta(GLASS_META):
+					mesh.visible = not (faded or over or doubled or masked)
 					continue
 				var opaque: Material = Chamber.opaque_of(mesh) if mesh != null else null
 				if opaque == null:

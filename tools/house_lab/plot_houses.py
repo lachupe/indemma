@@ -305,11 +305,11 @@ def planned() -> tuple[list[dict], dict, set[str]]:
 
 def needed() -> Needed:
     """The designs the next bake asks for: every house of the layout solved now over the hand's rows, plot houses by name and fitted houses by file."""
-    from tools.house_lab import fornost_small, whole_houses
+    from tools.house_lab import fornost_small
 
     rows, _, fitted = planned()
     icon = fornost_small.load(fornost_small.ICON_PLAN)
-    return Needed({plot["design"] for plot in rows}.union(icon["designs"].values(), whole_houses.designs()), fitted)
+    return Needed({plot["design"] for plot in rows}.union(icon["designs"].values()), fitted)
 
 
 def stored(folder: Path) -> set[str]:

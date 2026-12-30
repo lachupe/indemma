@@ -11951,22 +11951,23 @@
   },
   {
    "id": "house.whole_house",
-   "sees": "which house of the open land, a building in a frame of its own with a planned home standing outside, is drawn from one plan inside too: walls, corners, windows, door frames, lining and roof of its room are one plot house (house.plot_design) whose wall, paint, shutters and ridge are those of the home seen outside at its door. Its doorways are those of the room's ways, a hidden one kept out of the house as first seen. A house the bake names for the same room stands before it. No bake reads the list",
+   "sees": "a house of the open land, a building in a frame of its own, drawn from one plan inside and outside: ground walls with corners, windows, door frames and lining, roof, chimney over the hearth, barn and stable doors, and the smaller house in a yard. What it looks like is one form per room, each choice with the words of the room it rests on, or marked as ours. The stand-in on the land is laid from the same form at the size of its site; the way, the leaf and the site itself stay those of the home the bake read. Its doorways are those of the baked ways, one found later opens in a part of its own. No bake reads any of it",
    "stage": "6 game",
-   "owner": "tools/house_lab/whole_houses.py:planned",
-   "record": "data/house_kit/whole_houses.json `houses` {rooms, key, frame, design, words}; data/house_kit/plots/<design>.json",
+   "owner": "tools/house_lab/whole_plan.py:inside",
+   "record": "data/house_kit/whole_forms.json `houses` {choice: {is, words | ours | drawn | elsewhere}}; made from it by tools/house_lab/whole_houses.py: data/house_kit/whole/<room>.json, data/house_kit/whole_houses.json, data/house_kit/whole_outsides.json `spaces` {placements}",
    "readers": [
+    "src/runtime/houses/whole_house.gd",
     "src/runtime/houses/house_kit_crown.gd:wall_plans",
-    "tools/house_lab/plot_houses.py:needed",
+    "src/runtime/world/side_kit_draw.gd:build",
     "tools/house_drawers.py"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_whole_houses.py",
-    "tests/plot_house_smoke.gd"
+    "tests/whole_house_smoke.gd"
    ],
-   "drawn_check": "tests/test_whole_houses.py (closed walls, roof on every wall, each door on its way, on the baked rooms and ways)",
+   "drawn_check": "tests/whole_house_smoke.gd (every side of every whole house built on the shipped world: wall, corners, door frame, open doorway on its way, roof over each wall, no older panel or lid)",
    "ticket": "FIX.1292",
    "state": "settled"
   },

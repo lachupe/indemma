@@ -1,0 +1,148 @@
+{
+ "schema": "whole-forms-1",
+ "houses": {
+  "113702": {
+   "key": "mume:2782772", "kind": "farmhouse", "state": "kept",
+   "wall": {"is": {"material": "plank", "colour": "a08a6c", "pattern": "boards"}, "words": "this small wooden farmhouse consists of but a single room"},
+   "lining": {"is": {"material": "plank", "colour": "9a866c"}, "words": "small wooden farmhouse"},
+   "tall": {"is": 3.5, "words": "the effect is claustrophobic"},
+   "roof": {"is": {"form": "gable", "cover": "thatch", "pitch": 50, "ends": "gable"}, "ours": "a farm roof; the words name no cover"},
+   "ridge": {"is": "along the door", "ours": "the long wall faces the way"},
+   "door": {"is": "house", "ours": "a plain doorway"},
+   "windows": {"is": {"south": 2, "east": 1}, "ours": "none on the hearth wall, and one wall is left for the cabinets"},
+   "shutters": {"is": "green", "ours": "a painted shutter"},
+   "hearth": {"is": "north", "words": "a large fireplace dominates the northern wall"},
+   "shelves": {"is": "west", "words": "several small cabinets occupy the remainder"}
+  },
+  "113698": {
+   "key": "mume:15571698", "kind": "farmhouse", "state": "kept",
+   "wall": {"is": {"material": "plank", "colour": "a5967c", "pattern": "boards"}, "words": "constructed from tight-fitting but unfinished wooden planks"},
+   "lining": {"is": {"material": "plank", "colour": "ad9e86"}, "words": "the walls, ceiling and floor are constructed from tight-fitting but unfinished wooden planks"},
+   "tall": {"is": 4.15, "words": "only one large room"},
+   "roof": {"is": {"form": "low", "cover": "shingle", "pitch": 25, "ends": "gable"}, "words": "the roof is peaked, rising up in the centre"},
+   "ridge": {"is": "along the door", "words": "rising up in the centre"},
+   "beams": {"is": 5, "words": "with wide beams crossing the empty space"},
+   "door": {"is": "house", "ours": "a plain doorway"},
+   "windows": {"is": {"south": 2, "east": 2, "west": 2}, "ours": "none on the hearth wall"},
+   "shutters": {"is": "", "words": "simple in design"},
+   "hearth": {"is": "north", "drawn": "the room draws a large hearth; the wall is our choice"}
+  },
+  "649": {
+   "key": "mume:2961778", "kind": "farmhouse", "state": "kept",
+   "wall": {"is": {"material": "plank", "colour": "8f7d66", "pattern": "boards"}, "words": "this is a simple farmhouse, not heavy on the decoration"},
+   "lining": {"is": {"material": "plank", "colour": "93806a"}, "words": "not heavy on the decoration"},
+   "tall": {"is": 4.0, "ours": "taller than the shed beside it"},
+   "roof": {"is": {"form": "gable", "cover": "thatch", "pitch": 50, "ends": "gable"}, "ours": "a farm roof; the words name no cover"},
+   "ridge": {"is": "x", "ours": "in line with the shed"},
+   "door": {"is": "house", "ours": "a plain doorway"},
+   "windows": {"is": {"south": 2}, "ours": "one wall is left for the pantry"},
+   "shutters": {"is": "terracotta", "ours": "a painted shutter"},
+   "shelves": {"is": "east", "words": "you can see food goods lining the pantry"}
+  },
+  "650": {
+   "key": "mume:1100625", "kind": "shed", "state": "old",
+   "wall": {"is": {"material": "plank", "colour": "7c7264", "pattern": "boards"}, "words": "just a simple shed"},
+   "lining": {"is": {"material": "plank", "colour": "7c7264"}, "words": "used for storing farming supplies"},
+   "tall": {"is": 3.2, "words": "just a simple shed"},
+   "body": {"is": {"west": 3.0, "east": 8.0, "north": 4.0, "south": 4.0}, "elsewhere": {"room": "649", "words": "there is a small shed out the door to the west"}},
+   "roof": {"is": {"form": "mono", "cover": "shingle", "pitch": 20, "ends": "gable", "high": "north"}, "words": "just a simple shed"},
+   "ridge": {"is": "x", "ours": "it leans beside the farmhouse"},
+   "door": {"is": "house", "words": "a narrow door leads out the east wall"},
+   "windows": {"is": {}, "words": "used for storing farming supplies"},
+   "shutters": {"is": "", "words": "just a simple shed"}
+  },
+  "126": {
+   "key": "mume:12852454", "kind": "cabin", "state": "kept",
+   "wall": {"is": {"material": "log", "colour": "8a6c50", "pattern": "logs"}, "words": "several hunting tools adorn the wooden walls"},
+   "lining": {"is": {"material": "plank", "colour": "8a7258"}, "words": "wooden walls"},
+   "tall": {"is": 3.5, "words": "a sparse but comfortably built cabin"},
+   "roof": {"is": {"form": "gable", "cover": "shingle", "pitch": 40, "ends": "gable"}, "ours": "split shingles; the words name no cover"},
+   "ridge": {"is": "along the door", "ours": "the long wall faces the way"},
+   "door": {"is": "house", "ours": "a plain doorway"},
+   "windows": {"is": {"east": 2}, "ours": "none by the hearth, the shelf or the tools"},
+   "shutters": {"is": "", "words": "sparse"},
+   "hearth": {"is": "north", "words": "different kinds of bows are hung above the fireplace"},
+   "shelves": {"is": "west", "words": "on a shelf at the back of the room"}
+  },
+  "1390": {
+   "key": "mm:1390", "kind": "stable", "state": "old",
+   "wall": {"is": {"material": "plank", "colour": "8f7d66", "pattern": "posts"}, "words": "much of the room has teeth marks on bits of the wood"},
+   "lining": {"is": {"material": "plank", "colour": "87765f"}, "words": "teeth marks on bits of the wood"},
+   "tall": {"is": 3.6, "words": "a small stable"},
+   "roof": {"is": {"form": "gable", "cover": "shingle", "pitch": 38, "ends": "gable"}, "ours": "a plain board roof; the words name no cover"},
+   "ridge": {"is": "through the door", "ours": "the door stands in the gable, as on the home outside"},
+   "door": {"is": "stable", "words": "the wood on the door leading into this stable has been chewed at"},
+   "windows": {"is": {}, "words": "a strong equine odour prevails"},
+   "shutters": {"is": "", "words": "a small stable"}
+  },
+  "113072": {
+   "key": "mume:14532233", "kind": "cabin", "state": "old",
+   "wall": {"is": {"material": "stone", "colour": "b8b4aa", "pattern": ""}, "words": "built from stone, the blocks have been packed tightly with some sort of mortar"},
+   "lining": {"is": {"material": "stone", "colour": "b0aca2"}, "words": "in places the mortar has crumbled leaving small gaps"},
+   "tall": {"is": 3.8, "words": "the ceiling is low"},
+   "roof": {"is": {"form": "low", "cover": "slate", "pitch": 20, "ends": "gable"}, "words": "low stone cabin"},
+   "ridge": {"is": "along the door", "ours": "the long wall faces the way"},
+   "door": {"is": "house", "ours": "a plain doorway"},
+   "windows": {"is": {"north": 2}, "ours": "none on the hearth wall"},
+   "shutters": {"is": "", "ours": "bare stone"},
+   "hearth": {"is": "south", "words": "the larger of the two contains a fireplace and table"}
+  },
+  "18769": {
+   "key": "mume:9028567", "kind": "farmhouse", "state": "kept",
+   "wall": {"is": {"material": "plaster", "colour": "dfd2b8", "pattern": "posts"}, "ours": "daub between posts; the words name no wall"},
+   "lining": {"is": {"material": "plaster", "colour": "d9ccb2"}, "ours": "as outside"},
+   "tall": {"is": 3.5, "words": "entering this small dwelling"},
+   "roof": {"is": {"form": "gable", "cover": "thatch", "pitch": 50, "ends": "hip"}, "ours": "straw on a farm house; the words name no cover"},
+   "ridge": {"is": "along the door", "ours": "the long wall faces the way"},
+   "door": {"is": "house", "ours": "a plain doorway"},
+   "windows": {"is": {"south": 2}, "ours": "none behind the long shelves or the cloth"},
+   "shutters": {"is": "dark_brown", "ours": "a stained shutter"},
+   "shelves": {"is": "north", "words": "long shelves are covered in dried or drying spices"}
+  },
+  "10960": {
+   "key": "mume:12450983", "kind": "cottage", "state": "broken",
+   "wall": {"is": {"material": "plaster", "colour": "a89c86", "pattern": "braces"}, "words": "it has fallen into a state of disrepair"},
+   "lining": {"is": {"material": "plaster", "colour": "a39a88"}, "words": "a state of disrepair"},
+   "tall": {"is": 3.7, "words": "this small cottage"},
+   "roof": {"is": {"form": "gable", "cover": "thatch", "pitch": 50, "ends": "gable", "broken": "holed1"}, "words": "the roof is badly damaged"},
+   "ridge": {"is": "along the door", "ours": "the long wall faces the way"},
+   "door": {"is": "empty", "words": "the doorway stands empty, the hinges rusted and broken"},
+   "windows": {"is": {"west": 2, "east": 1}, "ours": "it might once have been a cosy home"},
+   "shutters": {"is": "", "words": "no furniture remains here"}
+  },
+  "5514": {
+   "key": "mume:4058990", "kind": "shack", "state": "old",
+   "wall": {"is": {"material": "plank", "colour": "6e6456", "pattern": "boards"}, "words": "sagging shack"},
+   "lining": {"is": {"material": "plank", "colour": "6e6456"}, "words": "a simple building, intended to house the miners"},
+   "tall": {"is": 3.1, "words": "scarcely more than your length and width"},
+   "body": {"is": {"west": 3.0, "east": 3.0, "north": 2.6, "south": 2.6}, "words": "it is scarcely more than your length and width"},
+   "roof": {"is": {"form": "mono", "cover": "shingle", "pitch": 22, "ends": "gable", "high": "south"}, "words": "sagging shack"},
+   "ridge": {"is": "x", "ours": "the high side faces the way"},
+   "door": {"is": "empty", "ours": "no leaf hangs in this doorway"},
+   "windows": {"is": {}, "words": "a simple building"},
+   "shutters": {"is": "", "words": "a simple building"}
+  },
+  "16852": {
+   "key": "mume:10047903", "kind": "barn", "state": "old",
+   "wall": {"is": {"material": "plank", "colour": "ab8f63", "pattern": "braces"}, "words": "horse stables take up the greater part of this barn"},
+   "lining": {"is": {"material": "plank", "colour": "95805f"}, "words": "this barn"},
+   "tall": {"is": 4.6, "words": "horse stables take up the greater part of this barn"},
+   "roof": {"is": {"form": "gable", "cover": "shingle", "pitch": 45, "ends": "gable"}, "ours": "a tall barn roof; the words name no cover"},
+   "ridge": {"is": "x", "ours": "as on the home outside"},
+   "door": {"is": "barn", "words": "inside the barn"},
+   "windows": {"is": {}, "words": "there is a smell of hay and horse manure in the air"},
+   "shutters": {"is": "", "words": "inside the barn"}
+  },
+  "11394": {
+   "key": "mume:3073758", "kind": "farmhouse", "state": "kept",
+   "wall": {"is": {"material": "plank", "colour": "ece8de", "pattern": "boards"}, "words": "the walls are painted neatly with bright white paint"},
+   "lining": {"is": {"material": "carved_wood", "colour": "f4f1e9"}, "words": "the walls are painted neatly with bright white paint"},
+   "tall": {"is": 3.6, "words": "this small and cosy little home"},
+   "roof": {"is": {"form": "gable", "cover": "tile", "pitch": 42, "ends": "gable"}, "ours": "a neat roof over neat walls; the words name no cover"},
+   "ridge": {"is": "along the door", "ours": "the long wall faces the way"},
+   "door": {"is": "house", "ours": "a plain doorway"},
+   "windows": {"is": {"south": 2, "north": 2, "east": 2}, "words": "cheerful curtains cover the windows"},
+   "shutters": {"is": "bright_blue", "words": "cheerful curtains"}
+  }
+ }
+}

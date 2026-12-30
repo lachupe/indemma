@@ -497,10 +497,15 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   and `HouseKitCrown.wall_plans()` stands it on its rooms like a house of Bree. A design nobody built stops the step with that command.
   A made model that has a doorway on every way out stands before it; where none has, the plot is asked before a kit house is fitted into the room.
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
-- **Whole house**: a house of the open land whose room has a frame of its own. Until the edge step takes such houses, `HOUSES` in
-  `tools/house_lab/whole_houses.py` names them with the words they rest on; `python3 -m tools.house_lab.whole_houses` plans each as a plot house with the
-  wall, paint, shutters and ridge of the home outside (`outer/homes.json`), and writes `data/house_kit/whole_houses.json` and its plot files. `wall_plans()`
-  reads that list, so no bake is needed; `--check` says whether the list still fits the baked ways. `tests/test_whole_houses.py` holds walls, roof and doors.
+- **Whole house**: a house of the open land whose room has a frame of its own. `data/house_kit/whole_forms.json` holds one form per room: kind, wall, lining,
+  ceiling height, roof form and cover, door, windows, hearth, shelves, a smaller `body` in its yard. Each choice quotes the room's words (`words`), or says
+  that it is our choice (`ours`) or follows a drawn prop (`drawn`). `python3 -m tools.house_lab.whole_houses [--world DIR]` lays each form twice with the
+  same builder (`whole_plan.py`): inside, on the room and its baked ways (`data/house_kit/whole/ROOM.json`), and outside, at the size of the home's site
+  (`whole_outsides.json`, which takes the place of the home's own placements; its way and leaf stay). To add a house, write its form and run the command.
+  `src/runtime/houses/whole_house.gd` pours each side of the ground storey with the crown's own pour, so no wall panel, corner post or foundation of the
+  side kit stands in such a house; a way more than 1 cm off the plan is an error. `--check` says whether the files still fit the world.
+  `tests/test_whole_houses.py` holds the plans, `tests/whole_house_smoke.gd` what the game builds. The room's floor and the leaf's width stay the bake's:
+  a really smaller room, a narrower leaf or a doorway lower than the baked one needs a bake.
 
 A miniature whose shape its rooms' square walls cannot make is a **shell plan** (`data/house_kit/shells/`, named by the space's `model`): the house from
 outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The plans are Bree's East Gate tower and Tharbad's Old Tower (`tools/house_lab/old_tower.py`: stone body, brick drum, corbel and brick cone of the tower from the street to the roof 11586, whose walk (`RoofWalk`) draws only the plank disc). At town scale, `tharbad_small` uses three levels of detail and leaves the bridge arches open for the river. Bree's East Gate tower:
