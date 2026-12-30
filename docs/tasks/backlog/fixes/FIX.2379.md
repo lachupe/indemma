@@ -1,7 +1,7 @@
 ---
 id: "FIX.2379"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "fabaa1f61299 2026-12-30"
 landed_work: "26c881f1725a"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.2379 names FIX.2197; say whose request it is with task_index.py set FIX.2379 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2379 — A black hole in the wall over the stair down in the dwarven crafts hall (69 north)
@@ -63,3 +63,9 @@ Blockers / unverified: <explicit, or none>
 - check: place_envelope_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-180.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
