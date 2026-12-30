@@ -61,3 +61,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec, correction by the bug fixing session after seeing 2138-short.png enlarged: the flecks near the eye read as cut paper triangles in round patches, so NOT good yet and not shown to the user for a decision. Next round: a speckled rime patch that follows the ground, no round outline.
+
+## Decisions and evidence
+
+30 Dec, judged by Bugfixing on 2138-rime-sheet.png: HOLD. The pale discs are gone, but the flecks read as white confetti strewn on the ground, not as frost; at dusk in the ice cave they turn tan. Wanted: fine, thin, uneven rime with soft edges, close to the ground's own light. Also missing: its warm_kinds.json entry, frame time.
