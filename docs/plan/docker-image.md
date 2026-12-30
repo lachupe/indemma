@@ -13,6 +13,15 @@ machine we want to use." Ticket FEAT.750. Where this part and the plan of 24 Dec
 and 14 and decisions D3 to D7 below are corrected by it. Nothing is built yet. Asked: the rented machine session (answered 12-30),
 the Bake session (see A.7).
 
+### A.0 The rule above all of this
+
+The user, 2026-12-30, with the go for step 1: "One important thing - i do not want this scripts, images etc to affect bake in any way. I
+mean, if we change them, it is our decision. Bake does not start from 0 without data, does not rerender everything."
+
+So no bake step reads the image's files, a changed image wakes no step, and what runs in the image has the kept results read-only
+(`docs/current/machine-image.md`, `tests/test_machine_image.py`). Landing bakes stay outside the image. Decisions D1 and D12 below (a
+full rebake at the switch; library sums that wake steps) are withdrawn.
+
 ### A.1 What was measured
 
 A script of 60 small calculations (`<keep>/machine-image-1230/fingerprint.py`: BLAS, LAPACK, numpy's own functions, libm, sorting,
@@ -116,12 +125,13 @@ on GitHub with a key that can only read that one repository, deleted with the ma
    restart between packages).
 4. **The land step (5) alone in the image** on the test machine and on a rented one, from one copied store, byte for byte. Needs the
    coordinator's word (ADR 0515). Then, before any such bake lands, every step's outputs in the same way (A.7).
-5. **The first bake in the image,** only at a landing bake that runs anyway: every step runs again and players load a new world pack.
-   The image and its number become part of what a kept result names, which also settles BAKE.245.
+5. **Bakes in the image: not decided, and not at the price of a full run.** A step's record holds the text of the Python and numpy
+   versions, so a first bake in the image would run every step again. Before the user is asked, there must be a way for kept results to
+   stay valid across the move, proven by step 4's equal bytes. The image's number never becomes part of a kept result.
 6. A bake made on a rented machine is landed only after 4 and 5 and after a way for `land_package.sh` to take it exists. Not
    planned here.
 
-After step 5 a system update on the test machine no longer touches a bake, except the NVIDIA driver, which redraws the far view (8f).
+If bakes ever move into the image (step 5), a system update on the test machine no longer touches a bake, except the NVIDIA driver, which redraws the far view (8f).
 
 ### A.7 Open
 
@@ -136,7 +146,7 @@ After step 5 a system update on the test machine no longer touches a bake, excep
 - Bake times of 12-30 on the test machine: a full run 1606 s, after a hand-layer change 1200 s, all replayed 52 s, with about 11 min of
   checks before and 10 min of gate after; the longest in the logs 3725 s. The 85 minutes below are out of date.
 - For the user, one at a time: build it at all now; public or private image; a read-only key for the packs; the NVIDIA toolkit (sudo);
-  the one full bake and world pack of step 5.
+  whether bakes move into the image at all (step 5).
 - Unknown: whether the pins hold on the laptop's processor; whether the pins slow the bake; how Vast treats a template whose image is
   changed under a running instance (not needed if tags are never reused).
 
@@ -300,7 +310,7 @@ Asked of the user (they change a key, sudo, or what players download); the rest 
 
 | # | Decision | Recommendation | Other options | Who |
 |---|---|---|---|---|
-| D1 | The first image bake changes the world's bytes slightly (full rebake, ~85 min, one new world pack for players) | accept, at the next batch landing bake | keep host Python bakes forever (no freeze) | user |
+| D1 | The first image bake changes the world's bytes slightly (full rebake, ~85 min, one new world pack for players) | **withdrawn 12-30** by the user's rule (A.0) | keep host Python bakes forever (no freeze) | user |
 | D2 | NVIDIA in Docker | install `nvidia-container-toolkit` on arch (sudo, Docker restart, not during a bake), CDI mode (`--device nvidia.com/gpu=all`) | 8f alone on the host (breaks the one-image rule for one step) | user (sudo) |
 | D3 | How the rented machine gets the image for production | **replaced 12-30:** a public image (A.3, point 10) needs no key; else a read-only registry token in the Vast template | public image (holds nothing private: Ubuntu, Python, Qt Core static, Godot; still "public", so the user's word); stay at `proot` | user (key there) |
 | D4 | Rented for stage 1 | **replaced 12-30:** a new instance made from the image | new instance from the image | Fable |
@@ -311,7 +321,7 @@ Asked of the user (they change a key, sudo, or what players download); the rest 
 | D9 | Where agents run | on the host; heavy commands (bake, tests, gates, Godot, native build) go through `tools/in_image.sh` | whole sessions inside a container | Fable |
 | D10 | Keys | stay on the host: store push, commit, landing push, `records.py sync`, `gh` on the host | forward `gh` token and ssh agent into the container | Fable |
 | D11 | Native libraries | always built in the image with static Qt; the host uses the same files | per-machine builds as today | Fable |
-| D12 | Interpreter unit | add the loaded native libraries' sums (the bake rules on the interpreter unit, new ADR) | image digest only (misses host runs) | Fable, contract first |
+| D12 | Interpreter unit | **withdrawn 12-30** by the user's rule (A.0) | image digest only (misses host runs) | Fable, contract first |
 | D13 | Image archive | ghcr private plus `docker save` tarball in `keep/` (the user backs `keep/` up) | registry only | Fable |
 | D14 | MMapper and Blender | stay on the host for now (MMapper needs Qt GUI and a display; Blender is not in the bake) | later layers | Fable |
 
