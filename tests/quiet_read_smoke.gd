@@ -551,14 +551,18 @@ func pressed_refused() -> void:
 	replies.clear()
 	reads.ask("equipment", remember, AutoCommands.SOURCE_INVENTORY, "", false, null, Callable(), false, true)
 	check(packages.size() == 1, "a pressed read goes: %s" % [packages])
-	for attempt: int in 3:
-		reply(last_id(), "equipment", "refused", "not idle")
-		check(replies.is_empty(), "refused while busy, the press is not over")
+	var reasons: Array[String] = ["not idle", "fight", "busy", "fight", "fight", "busy", "not idle"]
+	for attempt: int in reasons.size():
+		reply(last_id(), "equipment", "refused", reasons[attempt])
+		reads.tick()
+		check(replies.is_empty() and packages.size() == attempt + 1,
+			"refused as %s, the press is not over and waits for the settle: %s" % [reasons[attempt], packages])
 		next_turn()
 		check(packages.size() == attempt + 2, "and it is asked again: %s" % [packages])
-	reply(last_id(), "equipment", "refused", "not idle")
+	reply(last_id(), "equipment", "done")
 	next_turn()
-	check(replies.size() == 1 and packages.size() == 4, "after three more tries it is over: %d, %s" % [replies.size(), packages])
+	check(replies.size() == 1 and replies[0].get("status") == "done" and packages.size() == reasons.size() + 1,
+		"answered, it is over: %s, %s" % [replies, packages])
 
 ## CharLevelRequest through it: its line as it was, MMapper.Char.Level as before.
 func the_level() -> void:

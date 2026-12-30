@@ -27,9 +27,9 @@ const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SKILLS, AutoCommand
 const NOT_IDLE: String = "not idle"
 const FIGHT: String = "fight"
 const PASSING_REFUSALS: PackedStringArray = [NOT_IDLE, FIGHT]
+const PRESSED_REFUSALS: PackedStringArray = [NOT_IDLE, FIGHT, "busy"]
 const SETTLE_SECONDS: float = 0.5
 const HELD_LIMIT: int = 8
-const PRESSED_TRIES: int = 3
 
 ## (package: String, payload: Dictionary): MumeLink.send_package.
 var send_package: Callable
@@ -339,12 +339,11 @@ func finish(reply: Dictionary) -> void:
 	out = {}
 	var sheet_poll: bool = request.get("source") == AutoCommands.SOURCE_CHARACTER_SHEET and request.get("window") != null
 	var passing: bool = not processed and unsent_for(reply) in PASSING_REFUSALS
-	var press_follows: bool = not passing and quiet >= 3 and not queue.is_empty() and bool(queue[0].get("pressed", false))
+	var stays: bool = bool(request.get("pressed", false)) and not bool(request.get("container", false)) \
+			and not processed and unsent_for(reply) in PRESSED_REFUSALS
+	var press_follows: bool = not passing and not stays and quiet >= 3 and not queue.is_empty() and bool(queue[0].get("pressed", false))
 	_settled_at = now() if processed or press_follows else now() + SETTLE_SECONDS
-	if passing and bool(request.get("pressed", false)) and not bool(request.get("container", false)) \
-			and int(request.get("tries", 0)) < PRESSED_TRIES:
-		request["tries"] = int(request.get("tries", 0)) + 1
-		request["again"] = false
+	if stays:
 		queue.push_front(request)
 		return
 	traced.emit("replied", str(request.get("text", "")), ("%s %s" % [reply.get("status", ""), reply.get("reason", "")]).strip_edges())

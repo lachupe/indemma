@@ -208,8 +208,9 @@ Log. A list already known, or already asked, is not asked; a reconnect that kept
 quiet commands (`quiet` 0) asks nothing. Opening the inventory is the player's own command: equipment, inventory and
 ground are asked in the frame of the press, in that order, ahead of queued automatic reads and outside the four waiting
 places, one following another without the settle from `quiet` 3 on. A held login read is taken over by the pressed one,
-never sent twice. A pressed read refused as `not idle` or `fight` stays pressed and is sent again after the settle, at most
-`QuietRead.PRESSED_TRIES` times; a look into a container is not retried this way. Contents the window already knows stay
+never sent twice. A pressed read refused as `not idle`, `fight` or `busy` (`QuietRead.PRESSED_REFUSALS`) stays at the
+front of the queue and goes again after the settle until it is answered, fails otherwise, the window closes or a question
+opens; a look into a container is not sent again this way. Contents the window already knows stay
 shown while they are read again. Each opening writes one line to the client's log file: what was known and how old, the
 gate's reason at the press, and each read's queued, sent and replied times; no item names.
 
