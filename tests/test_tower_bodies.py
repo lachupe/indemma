@@ -442,6 +442,14 @@ class TowerTable(unittest.TestCase):
     def setUp(self):
         self.table = json.loads(towers.TABLE_PATH.read_text(encoding="utf-8"))["crowns"]
 
+    def test_the_client_cuts_through_every_wall_piece_and_never_through_a_floor(self):
+        with open("src/runtime/houses/tower_ways.gd", encoding="utf-8") as source:
+            thickest = float(re.search(r"const THICKEST: float = ([0-9.]+)", source.read()).group(1))
+        for anchor, entry in self.table.items():
+            for row in entry.get("placements", []) + entry.get("annex", []):
+                flat = row["part"] in ("tower_deck", "tower_roof")
+                self.assertEqual(min(row["size"][0], row["size"][2]) > thickest, flat, f"{anchor} {row['key']} {row['part']}")
+
     def test_a_half_fallen_roof_keeps_its_ceiling(self):
         self.assertNotIn("116457", json.loads(towers.TABLE_PATH.read_text(encoding="utf-8"))["unceiled"])
 
