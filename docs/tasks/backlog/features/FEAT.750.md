@@ -38,3 +38,7 @@ Rented against arch: 59 of 78 output files byte identical, 19 not (decoded ones:
 ## Merged from BAKE.188 (2026-12-25)
 
 BAKE.188 (bakes and tests in one pinned image) is closed into this ticket. Its plan: docs/plan/docker-image.md (proposal, nothing built). Its findings stay in its record: the user wants the container for baking and development on arch too; a step's interpreter record holds only Python and numpy versions; adopting it costs one full rebake and a new world pack; first check: the land step alone in the image on arch and rented, compared byte for byte.
+
+## Note 2026-12-30
+
+2026-12-30: requirements collected and measured in docs/plan/docker-image.md, part A (read first). Ubuntu 24.04 and the PyPI numpy with pins instead of a compiled one: 0 of 60 test calculations differ between the test machine and the rented one with the pins, 13 as the machines are. The image is the Vast instance's own image; bwrap never works in a normal instance, but works in Docker on our machines as a normal user. The packs, not the software, are the larger wait on a new machine. Evidence: <keep>/machine-image-1230/. Nothing built. Next: the user's go for step 1 (image and start check). Open: the Bake session's conditions (board fe45d4f0ad2c).
