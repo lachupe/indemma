@@ -1,13 +1,15 @@
 ---
 id: "FIX.2404"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it. Similarly, caves, entrances - check all assigned tickets", "day": "2026-12-30", "source": "chat with the Bugfixing session, about 22:00", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-30"
 ---
 
 # FIX.2404 — face_rows_smoke is red on main at 38534 south: a rock face stands above a wall that stops short
@@ -34,3 +36,9 @@ Capture rooms: 38534
 ## Note 2026-12-30
 
 face_rows_smoke is green (run scratch-bf-check-main-1230-1230-230914-2068675 on main dd87acf460, 2026-12-30), and the picture of 38534 south shows a whole wall up to the ceiling and no rock face over it (caves-sheet-1.jpg). Red before tonight's bake, green on it: the baked wall changed, not the check.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it. Similarly, caves, entrances - check all assigned tickets
+
+Source: chat with the Bugfixing session, about 22:00. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.
