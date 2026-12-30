@@ -14,7 +14,7 @@ from unittest import mock
 import numpy as np
 
 from bake.planes.stage_folder import StageFolder, kept_pass
-from bake.shared import world_io
+from bake.shared import reads, world_io
 from bake.shared.store import ENV as STORE_ENV
 from bake.shared.world_io import WorldFolder
 
@@ -227,6 +227,15 @@ class KeptPass(Worlds):
             kept_pass(None, "join", world, {}, self.a_pass(world, 1))
         self.assertEqual(self.calls, 2)
         self.assertFalse(os.path.exists(os.environ[STORE_ENV]))
+
+    def test_the_stages_own_folder_is_no_input_of_the_step(self):
+        world = self.world("step")
+        with reads.recording() as step:
+            self.kept(world, 3)
+            self.kept(self.world("again"), 3)
+        self.assertEqual(self.calls, 1)
+        self.assertEqual([path for kind, path in step.rows() if kind == "l"], [])
+        self.assertIn(("f", self.words), step.rows())
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ import pickle
 
 import numpy as np
 
+from bake.shared.data_sums import files_under
 from bake.shared.world_io import META, WorldFolder
 
 KEPT_PASSES = ("word_cliffs", "join", "face_kinds")
@@ -45,8 +46,8 @@ class StageFolder(WorldFolder):
 
     def sums(self):
         """{file: sum of its content} of the folder as the next pass reads it, the held files and those on the disk alike. A grid nobody packed
-        yet goes by its own bytes."""
-        for name in sorted({entry.name for entry in os.scandir(self.folder) if entry.is_file()} | set(self._held)):
+        yet goes by its own bytes. The folder is the stage's own work, so its listing is no input of the step (data_sums.files_under())."""
+        for name in sorted({os.path.relpath(path, self.folder) for path in files_under(self.folder)} | set(self._held)):
             if name not in self._sums:
                 data = self._grid if name in self._grid_files else self.read_bytes(name) if self.exists(name) else None
                 self._sums[name] = None if data is None else hashlib.sha256(np.ascontiguousarray(data) if name in self._grid_files else data).hexdigest()
