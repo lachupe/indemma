@@ -151,6 +151,7 @@ func _init() -> void:
 	operations.completed.connect(func(status: String, message: String) -> void:
 		_marked_look = {}
 		_looking_tab = ""
+		window.update_storage_note()
 		if _operation_mutates:
 			if status == "observed":
 				model.settle()

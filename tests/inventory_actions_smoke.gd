@@ -1111,7 +1111,7 @@ func check_loot() -> void:
 	check_get_all()
 	check_ground_in_fight()
 	check_bounded_containers()
-	check_waiting_look()
+	await check_waiting_look()
 	state(0)
 
 func note_reads_whole(when: String) -> void:
@@ -1151,7 +1151,10 @@ func check_waiting_look() -> void:
 	check(inventory.window.container_note.text == "Contents not loaded · looking inside…",
 		"a look on its way says so: %s" % inventory.window.container_note.text)
 	await note_reads_whole("looking")
-	inventory.operations.cancel("")
+	inventory.operations.tick(inventory.operations.deadline + 1)
+	check(not inventory.operations.active and inventory.window.container_note.text == "Not looked inside yet",
+		"a look that is never answered no longer says it looks: %s" % inventory.window.container_note.text)
+	await note_reads_whole("unanswered")
 	inventory.window.choose_tab(0, false)
 	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": false, "listingMode": "grouped"})
 	before = link.sent.size()
