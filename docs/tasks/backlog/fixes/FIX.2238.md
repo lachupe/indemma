@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-7c"
 verification: {"scenario": "At 111069 no flat brown face shows behind the stones of the shut heap from either side, and the heap still closes the opening"}
 topic_plan: "self"
 fast_check: "heap_door_smoke"
 deep_check: "pictures of 111069 from both sides"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
+stage: "in-progress"
+branch: "fix/2238-stone-heap-1230"
+worktree: "mume3d-me-heap"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-heap", "branch": "fix/2238-stone-heap-1230", "started": "2026-12-30T14:50:00Z"}
 ---
 
 # FIX.2238 — A shut heap of stones shows a flat brown board behind its stones (111069)
