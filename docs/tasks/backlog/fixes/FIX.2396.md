@@ -12,36 +12,19 @@ verification: {}
 # FIX.2396 — A plank door stands alone in the grass by the Caravanserai, no wall around it (seen from 5944)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found while judging the pictures of MAPEDIT.1611 on 2026-12-30 (main 595e56391a). The user's picture for that ticket shows the same door; the words there were about the ground and the house.
+Outcome: no door leaf of the Caravanserai house stands without a wall when the house is seen from the road. The house itself (now on 6164) keeps its place.
+Depends on: nothing. MAPEDIT.1611 moved the house to 6164 and passed its picture check.
+Constraints: candidates by the map's exits, not proven: `pinedoor` between 6161 and 6165, `sturdydoor` between 6164 and 6167. Find the door's writer before changing anything.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Seen from 5944 at the camera of MAPEDIT.1611, no door stands alone in the grass north of the Caravanserai house.
+- Inside the house every door still stands in its wall (6161, 6164, 6165, 6167).
 
-## Validation
+Capture rooms: 5944 6164 6165
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+## Evidence
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- <storage>/topics/mapfix-1230/shots/MAPEDIT.1611/5944-player.png (door left of the house)
+- <storage>/topics/mapfix-1230/shots/MAPEDIT.1611/5944-overview.png
