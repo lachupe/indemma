@@ -67,6 +67,25 @@ class Rule(unittest.TestCase):
         self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.RUN, None])
         self.assertLessEqual(bl.with_facts(world, edges[0])["kit_a"]["low"], bl.MOST)
 
+    def test_the_hand_layer_states_its_high_parapets_and_no_low_wall(self):
+        import json
+        import os
+        import tempfile
+        from unittest import mock
+
+        from bake.side_plan import side_hand
+
+        rows = {"k:1": {"side_kinds": {"north": {"kind": "parapet"}, "south": {"kind": "parapet", "height": "low"}, "east": {"kind": "open"}}},
+                "k:2": {"side_kinds": {"west": {"kind": "parapet", "height": "low"}}},
+                "k:3": {"wall_kit": "havens_wall"},
+                "k:gone": {"side_kinds": {"north": {"kind": "parapet"}}}}
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("bake.inputs.room_reading.load", return_value=None), \
+             mock.patch("bake.inputs.room_reading.by_key", return_value=({}, {"k:1": 1, "k:2": 2, "k:3": 3})):
+            self.assertEqual(side_hand.hand_parapets("map", tmp), frozenset())
+            with open(os.path.join(tmp, "layout_hand.json"), "w") as out:
+                json.dump({"rooms": rows}, out)
+            self.assertEqual(side_hand.hand_parapets("map", tmp), frozenset({("1", "north")}))
+
     def test_a_stated_parapet_on_the_ground_or_under_a_roof_is_read_as_it_is(self):
         for world, edges in (fort(name="Old Road", storey=0), fort(name="Old Road", sky="roofed")):
             world["hand_parapets"] = frozenset({("w", "north"), ("w", "south")})
