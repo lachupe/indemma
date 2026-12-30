@@ -35,7 +35,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import accept  # noqa: E402
 import finds  # noqa: E402
-
 import mob_sides  # noqa: E402
 
 from bake.shared import map_seed  # noqa: E402
@@ -457,7 +456,7 @@ def hold_changed_sides(data: dict, before: dict, hand: dict) -> dict[str, str]:
     for key in before["mobs"]:
         if key in new and new[key] != old[key]:
             held[key] = ", ".join(f"{name} {was or 'none'} -> {now or 'none'}"
-                                  for name, was, now in zip(("race", "side"), old[key], new[key]) if was != now)
+                                  for name, was, now in zip(("race", "side"), old[key], new[key], strict=True) if was != now)
             data["mobs"][key] = before["mobs"][key]
     return held
 

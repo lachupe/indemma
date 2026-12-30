@@ -531,7 +531,9 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
     out = args.out or default_out()
     if args.command == "updates":
         import finds_updates  # noqa: PLC0415
+
         from bake.shared import paths  # noqa: PLC0415
+
         rows, same, older = finds_updates.build_rows(finds_updates.stored_updates(out), root, args.store,
                                                     finds_updates.player_names(Path(paths.storage())))
         print(f"{len(rows)} updates to review; {len(same)} already in main; {len(older)} replaced by a newer one")
@@ -542,7 +544,9 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
         return 0
     if args.command == "apply-updates":
         import finds_updates  # noqa: PLC0415
+
         from bake.shared import paths  # noqa: PLC0415
+
         decisions = json.loads(args.decisions.read_text())
         if args.write and (why := finds_updates.on_fresh_branch(root)):
             print(why, file=sys.stderr)
