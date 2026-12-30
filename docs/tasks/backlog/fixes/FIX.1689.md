@@ -1,13 +1,15 @@
 ---
 id: "FIX.1689"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1689 — Cave rock with a named stone shows no tool marks: 481 of 1,312 hand-cut cave rooms look like plain natural rock
@@ -46,3 +48,9 @@ Goblin-town 9317, 9362, 9225, 9236, 108555 on main 525c8f09f3: granite is drawn 
 ## House kit check 2026-12-30
 
 Fix b540e0e237 is on main and in tonight's world. No new picture was taken.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
