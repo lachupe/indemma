@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "654afa671751f36eaa9939ff96f18166"
 requested_at: "2026-12-30T00:07:54Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"scenario": "Click a thing on the Ground tab: it is picked up, as
 topic_plan: "self"
 fast_check: "loot_dialog_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "integration/nonbake-1230d"
+worktree: "mume3d-hs-key"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:46:18Z"}
 ---
 
 # MAPEDIT.1784 — clickin here should try to LOOT
