@@ -21,20 +21,20 @@ def this_is_indemma(shots_dir, _by_cmd):
     g.terminal(s, 914, 78, 300, 210, seed=3, lines=("Old East Road", "Gandalf stands here.", "Exits: east, south, west"))
     g.note(s, (914, 326), "MUME's words\nand commands\nstay MUME's", 26, 1.5)
     g.arrow(s, (904, 180), (836, 224), -16, 4)
-    g.mascot(s, 1118, 548, 1.0, "wave", seed=5)
+    g.mascot(s, 1150, 572, 1.0, "wave", seed=5)
     return s
 
 
 def what_it_gives(shots_dir, _by_cmd):
     s = g.blank(13)
-    src = shot_path(shots_dir, "world-high.png")
+    src = shot_path(shots_dir, "hud-calm.png")
     if src:
         g.pin(s, src, (0, 0, 1920, 1080), 296, 38, 720, 405, 0.6, "walk, fight, trade & loot through the interface", 2, true_colour=True)
     g.mouse(s, 96, 128, 1.0, "left", seed=3)
     g.note(s, (48, 248), "mouse &\na handful\nof keys", 25, 1.5)
-    g.arrow(s, (186, 180), (350, 214), -18, 4)
+    g.arrow(s, (186, 180), (560, 280), -18, 4)
     g.note(s, (48, 382), "MUME's Log\nalways in\nreach", 24, -1.5)
-    g.arrow(s, (220, 412), (350, 392), 14, 5)
+    g.arrow(s, (220, 412), (308, 400), 8, 5)
     g.note(s, (1052, 170), "full transcript\nwhenever you\nwant it", 24, 1.5)
     g.mascot(s, 1136, 540, 0.95, "point", seed=6)
     return s
@@ -49,18 +49,18 @@ def a_new_way_to_see(shots_dir, _by_cmd):
     if eye:
         g.pin(s, eye, (260, 80, 1660, 985), 664, 62, 560, 362, 1.2, "shown instead of told", 3, true_colour=True)
     g.note(s, (66, 514), "terrain, zones, buildings and roads — a fresh look at Middle-earth", 25, 0.4)
-    g.mascot(s, 1170, 560, 0.9, "wave", seed=4)
+    g.mascot(s, 1180, 588, 0.9, "wave", seed=4)
     return s
 
 
 def instances(shots_dir, _by_cmd):
     s = g.blank(23)
-    out_src = shot_path(shots_dir, "moria-gate.png") or shot_path(shots_dir, "inst-outside.png")
-    in_src = shot_path(shots_dir, "moria-inside.png") or shot_path(shots_dir, "world-high.png")
+    out_src = shot_path(shots_dir, "inst-outside.png")
+    in_src = shot_path(shots_dir, "world-high.png")
     if out_src:
-        g.pin(s, out_src, (260, 80, 1660, 960), 400, 36, 540, 338, -0.9, "West Gate of Moria: entrance on the land", 2, true_colour=True)
+        g.pin(s, out_src, (520, 80, 1920, 956), 400, 36, 540, 338, -0.9, "Bree from the road: small on the land", 2, true_colour=True)
     if in_src:
-        g.pin(s, in_src, (300, 120, 1620, 940), 960, 260, 290, 180, 2.2, "inside Moria: a place of its own", 3, true_colour=True)
+        g.pin(s, in_src, (300, 120, 1620, 940), 960, 260, 290, 180, 2.2, "inside Bree: full size", 3, true_colour=True)
 
     g.note(s, (42, 32), "entrances drawn small\non the land:", 26, 1.5)
     rock = (150, 140, 124)
@@ -93,11 +93,11 @@ def miniatures(shots_dir, _by_cmd):
     out_src = shot_path(shots_dir, "mini-outside.png")
     in_src = shot_path(shots_dir, "mini-inside.png")
     if out_src:
-        g.pin(s, out_src, (280, 80, 1640, 960), 316, 40, 560, 362, -0.8, "outside: drawn small on the land", 2, true_colour=True)
+        g.pin(s, out_src, (640, 0, 1920, 827), 316, 40, 560, 362, -0.8, "outside: drawn small on the land", 2, true_colour=True)
     if in_src:
         g.pin(s, in_src, (340, 120, 1580, 940), 896, 252, 344, 226, 1.8, "inside: a window into it", 3, true_colour=True)
     g.note(s, (42, 66), "where two or\nthree rooms\nmust fit into\nthe space of one", 25, 1.5)
-    g.arrow(s, (246, 166), (430, 200), -18, 4)
+    g.arrow(s, (246, 166), (680, 180), -22, 4)
     g.note(s, (924, 62), "step inside and the\nshell fades open", 25, -1.5)
     g.arrow(s, (1046, 146), (1046, 240), 16, 5)
     g.mascot(s, 146, 540, 0.95, "point", seed=6)
@@ -160,7 +160,9 @@ def walking(shots_dir, by_cmd):
     src = shot_path(shots_dir, "world-third.png")
     if src:
         g.pin(s, src, (280, 100, 1640, 960), 326, 46, 620, 392, -0.6, "walk where you look", 2, true_colour=True)
-        g.pin(s, src, (1640, 40, 1916, 320), 1004, 56, 234, 236, 1.8, "minimap arrow", 3, true_colour=True)
+    hud = shot_path(shots_dir, "hud-third.png")
+    if hud:
+        g.pin(s, hud, (1602, 84, 1832, 316), 1004, 56, 234, 236, 1.8, "the minimap's arrow", 3, true_colour=True)
 
     kx, ky = 56, 210
     g.key_combo(s, kx + 64, ky, k_w, size=50, seed=4)
