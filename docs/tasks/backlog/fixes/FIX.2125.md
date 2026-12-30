@@ -5,18 +5,13 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "A one-step cave shell run refuses finished records"}
 topic_plan: "self"
 fast_check: "tests of the cave shell step"
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing Ten 1227", "ded4d561-b1d6-4c56-a017-a64247ae6413"]
-stage: "in-progress"
-branch: "fix/tools-small-1231"
-worktree: "mume3d-bf-964"
-stage_note: "W3 tools-small"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/tools-small-1231", "started": "2026-12-30T23:21:27Z"}
 ---
 
 # FIX.2125 — A one-step cave preview shows caves the bake never makes
