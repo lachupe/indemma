@@ -115,6 +115,7 @@ func run() -> void:
 	for word: String in ["about", "state", "errors", "frames", "dialogs", "story", "engine", "windows"]:
 		var told: Dictionary = await ask(word)
 		check(bool(told.get("ok", false)), "%s answers: %s" % [word, JSON.stringify(told).left(200)])
+	await resting_state_is_left_alone()
 	await long_story_is_cut()
 	check(str((await ask("look", "readers.vitals")).get("object", "")) == "CharVitals", "look reads an object")
 	var found: Dictionary = await ask("find", "ConsolePanel")
@@ -623,6 +624,24 @@ func answer_in(bytes: PackedByteArray) -> Dictionary:
 			return told if told is Dictionary else {}
 		start = bytes.find(TelnetLines.IAC, end + 2)
 	return {}
+
+func resting_state_is_left_alone() -> void:
+	var inspector: Inspector = app.inspector
+	check(inspector.recording and inspector.followed.is_empty(), "the record is kept and nothing is followed")
+	await settle(5)
+	var looked: int = inspector.looked_at_state
+	var frames: int = 0
+	var began: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - began < 600:
+		await process_frame
+		frames += 1
+	var most: int = ceili(600.0 / Inspector.STATE_LOOKED_AT_EVERY_MSEC) + 3
+	check(inspector.looked_at_state - looked <= maxi(most, 1), "at rest the state is compared a few times a second, not every frame: %d in %d frames" % [
+		inspector.looked_at_state - looked, frames])
+	var before: int = inspector.record.entries.size()
+	app.readers.vitals.vitals["wimpy"] = 23
+	var told: bool = await wait_until(func() -> bool: return JSON.stringify(inspector.record.entries.slice(before)).contains("wimpy"), 3.0)
+	check(told, "a change no package brought is still told")
 
 func long_story_is_cut() -> void:
 	const PHRASE: String = "seven-crooked-lanterns"

@@ -11,6 +11,7 @@ const PAYLOAD_MOST: int = 4000
 const FOUND_MOST: int = 60
 const NODES_A_FRAME: int = 2000
 const SLOW_NOTED_EVERY_MSEC: int = 1000
+const STATE_LOOKED_AT_EVERY_MSEC: int = 250
 const ANSWER_MOST: int = 1 << 23
 const SPELLED: PackedStringArray = ["story", "wire"]
 const PHRASE_LEAST: int = 4
@@ -57,6 +58,8 @@ var _held_since_msec: int = 0
 var _held_lengths: Array[float] = []
 var _delivering: bool = false
 var _settled: bool = false
+var _state_due_msec: int = 0
+var looked_at_state: int = 0
 
 func _init(contexts: Contexts) -> void:
 	ports = contexts
@@ -185,7 +188,7 @@ func line_judged(fields: Dictionary, verdict: Dictionary) -> void:
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"session.inspector")
 	var from: int = Time.get_ticks_usec()
-	settle()
+	settle(state_is_due())
 	if not _rest.is_empty() and not ports.session.link_now().is_open():
 		tell_rest()
 	note_slow_frame()
@@ -362,10 +365,17 @@ func aside(work: Callable) -> void:
 	Workers.wait(task)
 	Workers.forget(task)
 
-func settle() -> void:
-	var changed: Dictionary = InspectorRecord.catch_up(_before, state())
+func state_is_due() -> bool:
+	return not followed.is_empty() or not _open.is_empty() or Time.get_ticks_msec() >= _state_due_msec
+
+func settle(state_too: bool = true) -> void:
 	var numbers: Dictionary = {}
 	var fresh: Dictionary = shown(numbers)
+	var changed: Dictionary = {}
+	if state_too or not fresh.is_empty():
+		_state_due_msec = Time.get_ticks_msec() + STATE_LOOKED_AT_EVERY_MSEC
+		looked_at_state += 1
+		changed = InspectorRecord.catch_up(_before, state())
 	if _open.is_empty() and changed.is_empty() and fresh.is_empty():
 		return
 	var told: Dictionary = _open
