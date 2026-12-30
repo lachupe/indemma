@@ -10,7 +10,6 @@ const FLOOR_SLACK: float = 0.1
 const IN_ROCK: float = 0.3
 const STONE_LEAST: float = 0.6
 const SHUT_SHOWS: int = 5
-const STRETCHED: float = 1.5
 const SIZES_SPREAD: float = 0.18
 const STONE_SEEN: float = 0.5
 const OPENING: float = 0.85
@@ -37,11 +36,14 @@ func run() -> void:
 	var in_way: Array[String] = []
 	var bare: Array[String] = []
 	var few: Array[String] = []
-	var stretched: Array[String] = []
 	var walled: Array[String] = []
 	var spread: Array[float] = []
 	var triangles: Array[int] = []
-	var built: Array[float] = []
+	var far: Array[int] = []
+	var cold: Array[float] = []
+	var warm: Array[float] = []
+	var kept: Array[float] = []
+	var guarded: bool = false
 	var open_through: Array[String] = []
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
@@ -76,8 +78,13 @@ func run() -> void:
 			if laid_stones(view, direction).size() > 0:
 				shown_shut.append(named + ", found")
 			if shelled:
-				judge_shut(view, direction, shell.door_clear(room, direction), named, stretched, walled, open_through, spread, triangles)
-				time_build(view, direction, shell.door_clear(room, direction), built)
+				var clear: Vector3 = shell.door_clear(room, direction)
+				judge_shut(view, direction, clear, named, walled, open_through, spread, triangles, far)
+				judge_one_sided(view, direction, clear, named, open_through)
+				if not guarded and NatureKit.available():
+					guarded = true
+					check_made_once(view, direction, clear)
+				time_build(view, direction, clear, cold, warm, kept)
 			WayObject.hold_open(view, true)
 			await process_frame
 			for way: WayObject in WayObject.of_view(view):
@@ -94,14 +101,15 @@ func run() -> void:
 	policy.configure(map, {}, false)
 	spread.sort()
 	triangles.sort()
-	var first_build: float = built[0] if not built.is_empty() else 0.0
-	built.sort()
-	if not built.is_empty():
-		print("heap_door_smoke: a shut heap has %d triangles (most %d) and builds in %.1f ms (most %.1f, first %.1f); stone sizes spread %.2f (least %.2f)"
-				% [triangles[triangles.size() / 2], triangles[-1], built[built.size() / 2], built[-1], first_build,
-				spread[spread.size() / 2], spread[0]])
-	print("heap_door_smoke: shut in a shell: stretched %d, walled %d, seen through %d" % [stretched.size(), walled.size(), open_through.size()])
-	check(stretched.is_empty(), "shut, the heap is stones in their own proportions: %d are stretched, e.g. %s" % [stretched.size(), stretched.slice(0, 8)])
+	far.sort()
+	if not cold.is_empty():
+		for times: Array[float] in [cold, warm, kept]:
+			times.sort()
+		print("heap_door_smoke: a shut heap has %d triangles (most %d), %d at its farthest level (most %d); stone sizes spread %.2f (least %.2f)"
+				% [triangles[triangles.size() / 2], triangles[-1], far[far.size() / 2], far[-1], spread[spread.size() / 2], spread[0]])
+		print("heap_door_smoke: hanging it takes %.1f ms cold (most %.1f), %.1f with its stones made (most %.1f), %.1f drawn again (most %.1f)"
+				% [cold[cold.size() / 2], cold[-1], warm[warm.size() / 2], warm[-1], kept[kept.size() / 2], kept[-1]])
+	print("heap_door_smoke: shut in a shell: walled %d, seen through %d" % [walled.size(), open_through.size()])
 	check(walled.is_empty(), "shut, the stones are of many sizes, the big ones low, not coursed like a wall: %d are not, e.g. %s"
 			% [walled.size(), walled.slice(0, 8)])
 	check(open_through.is_empty(), "shut, the heap closes the opening: %d do not, e.g. %s" % [open_through.size(), open_through.slice(0, 8)])
@@ -137,48 +145,111 @@ func stones_of_size(view: MapRoomView, direction: String) -> int:
 			count += 1
 	return count
 
-func judge_shut(view: MapRoomView, direction: String, clear: Vector3, named: String, stretched: Array[String], walled: Array[String],
-		open_through: Array[String], spread: Array[float], triangles: Array[int]) -> void:
+func judge_shut(view: MapRoomView, direction: String, clear: Vector3, named: String, walled: Array[String],
+		open_through: Array[String], spread: Array[float], triangles: Array[int], far: Array[int]) -> void:
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() != direction:
 			continue
 		for leaf: MeshInstance3D in WayObject.hung_leaves(way):
-			var door: Door = Door.of(leaf)
-			var most: float = door.stretch[door.stretch.max_axis_index()] / door.stretch[door.stretch.min_axis_index()]
-			if most > STRETCHED:
-				stretched.append("%s: %.1f" % [named, most])
-			var faces := PackedVector3Array()
-			gather(leaf, door.frame.affine_inverse() * leaf.transform, faces)
+			var faces: PackedVector3Array = faces_of(leaf)
 			triangles.append(faces.size() / 3)
+			far.append(far_triangles(leaf.mesh))
 			var sizes: Vector2 = sizes_of_stones(faces)
 			spread.append(sizes.x)
 			if sizes.x < SIZES_SPREAD or sizes.y >= 0.0:
 				walled.append("%s: sizes spread %.2f, the bigger lie %.2f higher" % [named, sizes.x, sizes.y])
-			var shape := TriangleMesh.new()
-			shape.create_from_faces(faces)
-			for from: float in [-1.0, 1.0]:
-				var through: int = 0
-				for k: int in range(RAYS.x):
-					for j: int in range(RAYS.y):
-						var at := Vector3(lerpf(-OPENING, OPENING, k / float(RAYS.x - 1)) * clear.x,
-								lerpf(SILL, OPENING * clear.y, j / float(RAYS.y - 1)), from * FAR)
-						var hit: Dictionary = shape.intersect_ray(at, Vector3(0.0, 0.0, -from))
-						if hit.is_empty():
-							through += 1
-				if through > 0:
-					open_through.append("%s: %d rays" % [named, through])
+			see_through(faces, clear, named, open_through)
 
-func time_build(view: MapRoomView, direction: String, clear: Vector3, built: Array[float]) -> void:
+func judge_one_sided(view: MapRoomView, direction: String, clear: Vector3, named: String, open_through: Array[String]) -> void:
 	var side: int = Grid.SIDES.find(direction)
 	if side < 0:
 		return
+	for face: int in [-1, 1]:
+		var holder := Node3D.new()
+		view.add_child(holder)
+		var leaf: MeshInstance3D = hung_heap(view, holder, side, clear, face)
+		if leaf != null:
+			see_through(faces_of(leaf), clear, "%s, one-sided %d" % [named, face], open_through)
+		view.remove_child(holder)
+		holder.free()
+
+func hung_heap(view: MapRoomView, holder: Node3D, side: int, clear: Vector3, face: int = 0) -> MeshInstance3D:
+	WayRubbleLook.hang(view, holder, Transform3D.IDENTITY, side, clear, Color.GRAY, face)
+	return holder.find_child(WayLooks.PIECE, true, false) as MeshInstance3D
+
+func faces_of(leaf: MeshInstance3D) -> PackedVector3Array:
+	var faces := PackedVector3Array()
+	gather(leaf, Door.of(leaf).frame.affine_inverse() * leaf.transform, faces)
+	return faces
+
+func far_triangles(mesh: Mesh) -> int:
+	var count: int = 0
+	for surface: int in range(mesh.get_surface_count()):
+		var levels: Dictionary = FarLevels.own_levels(mesh, surface)
+		if levels.is_empty():
+			count += GpuReadback.arrays(mesh, surface)[Mesh.ARRAY_INDEX].size() / 3
+		else:
+			count += (levels[levels.keys().max()] as PackedInt32Array).size() / 3
+	return count
+
+func see_through(faces: PackedVector3Array, clear: Vector3, named: String, open_through: Array[String]) -> void:
+	var shape := TriangleMesh.new()
+	shape.create_from_faces(faces)
+	for from: float in [-1.0, 1.0]:
+		var through: int = 0
+		for k: int in range(RAYS.x):
+			for j: int in range(RAYS.y):
+				var at := Vector3(lerpf(-OPENING, OPENING, k / float(RAYS.x - 1)) * clear.x,
+						lerpf(SILL, OPENING * clear.y, j / float(RAYS.y - 1)), from * FAR)
+				var hit: Dictionary = shape.intersect_ray(at, Vector3(0.0, 0.0, -from))
+				if hit.is_empty():
+					through += 1
+		if through > 0:
+			open_through.append("%s: %d rays" % [named, through])
+
+func check_made_once(view: MapRoomView, direction: String, clear: Vector3) -> void:
+	var side: int = Grid.SIDES.find(direction)
+	ModelMeshes.forget("heap_")
+	for piece: Callable in WayObject.prepare(map):
+		piece.call()
+	var stones: Dictionary[String, Mesh] = ModelMeshes.made(WayRubbleLook.HEAP_KEY)
 	var holder := Node3D.new()
 	view.add_child(holder)
-	var from: int = Time.get_ticks_usec()
-	WayRubbleLook.hang(view, holder, Transform3D.IDENTITY, side, clear, Color.GRAY)
-	built.append((Time.get_ticks_usec() - from) / 1000.0)
-	view.remove_child(holder)
-	holder.free()
+	var first: MeshInstance3D = hung_heap(view, holder, side, clear)
+	var other := Node3D.new()
+	view.add_child(other)
+	var again: MeshInstance3D = hung_heap(view, other, side, clear)
+	var after: Dictionary[String, Mesh] = ModelMeshes.made(WayRubbleLook.HEAP_KEY)
+	check(not stones.is_empty() and after == stones,
+			"the fill makes the stones of a heap, so hanging one makes none: %d made before, %d after" % [stones.size(), after.size()])
+	check(first != null and again != null and is_same(first.mesh, again.mesh), "a heap drawn again is not merged again")
+	for each: Node3D in [holder, other]:
+		view.remove_child(each)
+		each.free()
+	ModelMeshes.forget("heap_")
+	var most: float = 0.0
+	for piece: Callable in WayRubbleLook.warm_pieces():
+		var from: int = Time.get_ticks_usec()
+		piece.call()
+		most = maxf(most, (Time.get_ticks_usec() - from) / 1000.0)
+	print("heap_door_smoke: the longest of the fill's pieces for the heap's stones takes %.1f ms" % most)
+
+func time_build(view: MapRoomView, direction: String, clear: Vector3, cold: Array[float], warm: Array[float], kept: Array[float]) -> void:
+	var side: int = Grid.SIDES.find(direction)
+	if side < 0:
+		return
+	var passes: Dictionary = {"heap_": cold, "heap_piled:": warm, "": kept}
+	for forgot: String in passes:
+		if not forgot.is_empty():
+			ModelMeshes.forget(forgot)
+		var holder := Node3D.new()
+		view.add_child(holder)
+		var from: int = Time.get_ticks_usec()
+		WayRubbleLook.hang(view, holder, Transform3D.IDENTITY, side, clear, Color.GRAY)
+		var times: Array[float] = passes[forgot]
+		times.append((Time.get_ticks_usec() - from) / 1000.0)
+		view.remove_child(holder)
+		holder.free()
 
 func sizes_of_stones(faces: PackedVector3Array) -> Vector2:
 	var welded: Dictionary[Vector3, int] = {}

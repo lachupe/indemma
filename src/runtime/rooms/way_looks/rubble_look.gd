@@ -17,6 +17,9 @@ const HEAP_FACE: float = 0.66
 const HEAP_BULGE: float = 0.57
 const HEAP_FILLERS: int = 7
 const HEAP_KEY: String = "heap_stone:"
+const PILED_KEY: String = "heap_piled:"
+const HEAP_ROWS: int = 32
+const HEAP_ROW_STEPS: int = 3
 const TINT: float = 1.05
 const LIFT: float = 0.02
 const TALL: float = 3.0
@@ -34,19 +37,57 @@ const PILE_WIDE: float = 5.0
 const PILE_TOUCH: float = 0.4
 const LANE: float = 0.7
 
+class WholeStone:
+	extends ArrayMesh
+
+	var core: float = INF
+	var _levels: Dictionary = {}
+	var _levelled: bool = false
+	var _rows: Dictionary[float, PackedInt32Array] = {}
+	var _laid: int = 0
+
+	func level() -> void:
+		if _levelled:
+			return
+		_levelled = true
+		_levels = FarLevels.levels_of(GpuReadback.arrays(self, 0), get_aabb().get_longest_axis_size())
+
+	func lay_rows(count: int) -> void:
+		level()
+		if count <= _laid:
+			return
+		var points: int = surface_get_array_len(0)
+		for edge: float in _levels:
+			var one: PackedInt32Array = _levels[edge]
+			var row: PackedInt32Array = _rows.get(edge, PackedInt32Array())
+			row.resize(count * one.size())
+			var slot: int = _laid * one.size()
+			for copy: int in range(_laid, count):
+				var shift: int = copy * points
+				for corner: int in one:
+					row[slot] = corner + shift
+					slot += 1
+			_rows[edge] = row
+		_laid = count
+
+	func lods(count: int) -> Dictionary:
+		lay_rows(count)
+		var out: Dictionary = {}
+		for edge: float in _rows:
+			out[edge * HEAP_SIZE.y] = _rows[edge].slice(0, count * (_levels[edge] as PackedInt32Array).size())
+		return out
+
 static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0,
 		catalogue: MapCatalogue = null) -> bool:
-	var pool: Array[String] = NatureKit.present(HEAP_STONES)
-	if pool.is_empty():
-		pool = NatureKit.present(NatureKit.BANK_ROCKS)
+	var pool: Array[String] = stone_pool()
 	if pool.is_empty():
 		return false
-	var rng := RandomNumberGenerator.new()
-	rng.seed = (WayLookSide.of(view, holder, side).edge + ":stack").hash()
+	var edge: String = WayLookSide.of(view, holder, side).edge
 	var half: float = clear.x + LIP + WIDEN * maxf(clear.y - TALL, 0.0)
 	var ground: float = lowest_floor(view, holder, turn, half) - SINK
 	var tall: float = clear.y + LIP - ground
-	var heap: ArrayMesh = heaped(pool, half, tall, face != 0, colour, rng)
+	var key: String = "%s%s|%.3f|%.3f|%d|%s" % [PILED_KEY, edge, half, tall, int(face != 0), colour.to_html()]
+	var heap := ModelMeshes.of(key, heaped.bind(pool, half, tall, face != 0, colour, edge)) as ArrayMesh
 	if heap == null:
 		return false
 	var leaf := MeshInstance3D.new()
@@ -64,12 +105,33 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 	lay(view, holder, turn, leaf, side, clear.x, tall, colour, catalogue)
 	return true
 
-static func heaped(pool: Array[String], half: float, tall: float, one_sided: bool, colour: Color, rng: RandomNumberGenerator) -> ArrayMesh:
+static func stone_pool() -> Array[String]:
+	var pool: Array[String] = NatureKit.present(HEAP_STONES)
+	return pool if not pool.is_empty() else NatureKit.present(NatureKit.BANK_ROCKS)
+
+static func warm_pieces() -> Array[Callable]:
+	var out: Array[Callable] = []
+	for piece: String in stone_pool():
+		out.append(func() -> void: NatureMeshes.mesh(piece, true))
+		out.append(func() -> void: whole_stone(piece))
+		out.append(func() -> void: warm_stone(piece, 0))
+		for step: int in range(1, HEAP_ROW_STEPS + 1):
+			out.append(func() -> void: warm_stone(piece, step * HEAP_ROWS))
+	return out
+
+static func warm_stone(piece: String, rows: int) -> void:
+	var stone := whole_stone(piece) as WholeStone
+	if stone != null:
+		stone.lay_rows(rows)
+
+static func heaped(pool: Array[String], half: float, tall: float, one_sided: bool, colour: Color, edge: String) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (edge + ":stack").hash()
 	var left: Array[String] = pool.duplicate()
-	var stones: Array[Mesh] = []
+	var stones: Array[WholeStone] = []
 	var places: Array[Array] = []
 	while not left.is_empty() and stones.size() < HEAP_KINDS:
-		var stone: Mesh = whole_stone(left.pop_at(rng.randi() % left.size()) as String)
+		var stone := whole_stone(left.pop_at(rng.randi() % left.size()) as String) as WholeStone
 		if stone != null:
 			stones.append(stone)
 			places.append([])
@@ -77,8 +139,8 @@ static func heaped(pool: Array[String], half: float, tall: float, one_sided: boo
 		return null
 	scatter_heap(places, half, tall, one_sided, rng)
 	var cores := PackedFloat32Array()
-	for stone: Mesh in stones:
-		cores.append(stone.get_meta("core"))
+	for stone: WholeStone in stones:
+		cores.append(stone.core)
 	close_heap(places, cores, half, tall, core_depth(one_sided), rng)
 	var out := ArrayMesh.new()
 	for kind: int in range(stones.size()):
@@ -90,7 +152,11 @@ static func heaped(pool: Array[String], half: float, tall: float, one_sided: boo
 				var at: Transform3D = placed[index]
 				at.origin.z -= minf((at * stones[kind].get_aabb()).position.z, 0.0)
 				placed[index] = at
-		GpuReadback.add_held(out, Mesh.PRIMITIVE_TRIANGLES, merged(GpuReadback.arrays(stones[kind], 0), placed))
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for at: Transform3D in placed:
+			GpuReadback.append(tool, stones[kind], 0, at)
+		GpuReadback.add_surface(out, Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays(), [], stones[kind].lods(placed.size()))
 		out.surface_set_material(out.get_surface_count() - 1, tinted(stones[kind], colour))
 	return out
 
@@ -199,43 +265,6 @@ static func put_stone(places: Array[Array], at: Vector3, size: float, rng: Rando
 	places[kind].append(Transform3D(Basis(turn.normalized()) * Basis.from_scale(Vector3.ONE * size), at))
 	return kind
 
-static func merged(read: Array, placed: Array) -> Array:
-	var points: PackedVector3Array = read[Mesh.ARRAY_VERTEX]
-	var normals: PackedVector3Array = read[Mesh.ARRAY_NORMAL]
-	var tangents := PackedFloat32Array()
-	if read[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
-		tangents = read[Mesh.ARRAY_TANGENT]
-	var uvs: PackedVector2Array = read[Mesh.ARRAY_TEX_UV]
-	var index: PackedInt32Array = read[Mesh.ARRAY_INDEX]
-	var out_points := PackedVector3Array()
-	var out_normals := PackedVector3Array()
-	var out_tangents := PackedFloat32Array()
-	var out_uvs := PackedVector2Array()
-	var out_index := PackedInt32Array()
-	for at: Transform3D in placed:
-		var turn := Transform3D(at.basis.orthonormalized(), Vector3.ZERO)
-		var start: int = out_points.size()
-		out_points.append_array(at * points)
-		out_normals.append_array(turn * normals)
-		out_uvs.append_array(uvs)
-		for slot: int in range(0, tangents.size(), 4):
-			var tangent: Vector3 = turn.basis * Vector3(tangents[slot], tangents[slot + 1], tangents[slot + 2])
-			out_tangents.append(tangent.x)
-			out_tangents.append(tangent.y)
-			out_tangents.append(tangent.z)
-			out_tangents.append(tangents[slot + 3])
-		for corner: int in index:
-			out_index.append(start + corner)
-	var out: Array = []
-	out.resize(Mesh.ARRAY_MAX)
-	out[Mesh.ARRAY_VERTEX] = out_points
-	out[Mesh.ARRAY_NORMAL] = out_normals
-	if not out_tangents.is_empty():
-		out[Mesh.ARRAY_TANGENT] = out_tangents
-	out[Mesh.ARRAY_TEX_UV] = out_uvs
-	out[Mesh.ARRAY_INDEX] = out_index
-	return out
-
 static func whole_stone(piece: String) -> Mesh:
 	return ModelMeshes.of(HEAP_KEY + piece, make_whole_stone.bind(piece))
 
@@ -303,13 +332,11 @@ static func make_whole_stone(piece: String) -> Mesh:
 		out[Mesh.ARRAY_TANGENT] = out_tangents
 	out[Mesh.ARRAY_TEX_UV] = out_uvs
 	out[Mesh.ARRAY_INDEX] = out_index
-	var stone := ArrayMesh.new()
+	var stone := WholeStone.new()
 	GpuReadback.add_held(stone, Mesh.PRIMITIVE_TRIANGLES, out)
 	stone.surface_set_material(0, source.surface_get_material(0))
-	var core: float = INF
 	for point: Vector3 in out_points:
-		core = minf(core, point.length())
-	stone.set_meta("core", core)
+		stone.core = minf(stone.core, point.length())
 	return stone
 
 static func largest_part(points: PackedVector3Array, index: PackedInt32Array) -> PackedInt32Array:

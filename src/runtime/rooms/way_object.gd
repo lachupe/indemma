@@ -1520,6 +1520,7 @@ static func gate_leaf(kind: String, leaf: Dictionary, board: Vector3) -> Mesh:
 
 static func prepare(catalogue: MapCatalogue) -> Array[Callable]:
 	var out: Array[Callable] = [func() -> void: woven_source(), func() -> void: web_material()]
+	out.append_array(WayRubbleLook.warm_pieces())
 	for row_in: Variant in WayRecords.sides(catalogue).values():
 		if not row_in is Dictionary:
 			continue

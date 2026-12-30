@@ -309,8 +309,7 @@ func check_rolled_clear() -> void:
 					_:
 						WayLooks.hang_boulder_leaf(view, holder, turn, 1, Vector2(wide, 2.6), look == "heap")
 				var leaf: MeshInstance3D = leaf_in(holder)
-				if look != "rubble" or NatureKit.available():
-					check(leaf != null, "%s, %.1f wide: a leaf hangs" % [look, wide])
+				check(leaf != null, "%s, %.1f wide: a leaf hangs" % [look, wide])
 				if leaf != null:
 					check_out_of_gap(holder, leaf, wide, look)
 				view.remove_child(holder)
