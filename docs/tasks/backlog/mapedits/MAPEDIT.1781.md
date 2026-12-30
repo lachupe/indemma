@@ -10,6 +10,7 @@ request_id: "67c23aa10ebe24720fc6e2bd84e5b7d1"
 requested_at: "2026-12-30T00:03:52Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1781 — this is not loot!
