@@ -464,3 +464,31 @@ plain gate passes with them when `bake/needs.py` says the branch needs the bake)
 merged into this one). **See** on a fresh worktree: `FAIL: no gate record for HEAD ...: run tools/quick_gate.sh`.
 **Traps**: check the project Git identity, stage named files, put reason, result and the unverified parts in the commit
 body, and never push main yourself.
+
+## A failed package is not lost: recover and continue
+
+Seen in packages wide1229b and wide1230 (2026-12-29/30). **Keep the same package**: fix, commit, push, then
+`rm -f ~/mume/storage/jobs/package-NAME.status` and
+`tools/job.sh start package-NAME -- env TEST_TIMEOUT=1200 tools/land_package.sh --resume NAME [BRANCH]`.
+Logs: `~/mume/storage/packages/NAME/` (`steps.log`, `land.log`, `land.attempt-N.log`).
+
+- **The cheap resume:** merge the fix by hand in the landing checkout (`git merge --no-edit origin/BRANCH`), then resume
+  with no branch listed. "The merge brought nothing new" keeps the passed phases, the ~11 min preflight included.
+- **Preflight red** (nothing baked yet): fix all the failed modules at once, not one per resume.
+- **Rehearsal "not run", too many kept folders:** remove your own old folders in `storage/rehearsal`, nobody else's.
+- **Gate before the bake red** (ruff, a unit test): fix, cheap resume.
+- **A bake step or its verify fails** (step 3: sides closed by nothing; step 7y: a height point): fix the data or take the
+  change out (the user decides if it is visible), resume. It continues the kept failed run at the failed step; do not
+  start a fresh bake.
+- **Found layout out of date** after a hand layer changed: **before** resuming run
+  `tools/found_refresh.sh --map=<landing checkout>/data/map` and commit `data/overlays/found.json` by name. Forgetting it
+  left an empty failed run, the next resume continued that one, and the whole bake ran again (20 min).
+- **Gate after the bake red:** first see what needs no rebake. A generated list is made again and committed
+  (`tools/warm_kinds.sh`). A test or bookkeeping fault goes to the next landing (below). Bake code or hand layers rebake.
+- **Red the user agrees to land with:** `--resume NAME --postpone=TEST:TICKET,...`. Only after a whole gate has finished;
+  only with the user's word; the ticket carries the fix.
+- **A resume replays steps already done**, with what they wrote then. After fixing what a step writes, look at the output
+  itself (a home path stayed in `data/world/manifest.json` this way; never push one).
+- **Only the manifest changed:** all steps replay, about a minute. Do not fear that resume.
+- **To stop a running package:** TERM the whole process tree of `godot_slot.sh --package=NAME`. Never wait with
+  `pgrep -f` on a pattern your own command contains.
