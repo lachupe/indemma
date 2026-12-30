@@ -5,18 +5,13 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "After a headless import in a fresh worktree the two mural import files are unchanged"}
 topic_plan: "self"
 fast_check: "one import on the rented machine"
 deep_check: "store check after the import"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
-stage: "in-progress"
-branch: "fix/tools-small-1231"
-worktree: "mume3d-bf-964"
-stage_note: "W3 tools-small"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/tools-small-1231", "started": "2026-12-30T23:21:23Z"}
 ---
 
 # FIX.2446 — Every Godot run rewrites the settings files of two mural pictures, and the store check then refuses the hand-over
