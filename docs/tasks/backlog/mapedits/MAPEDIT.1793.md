@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d61705abcaf201eb3df4dfb5e56d9ee8"
 requested_at: "2026-12-30T00:17:39Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Open skills and spells first, then read MUME help: the whole list is shown and help does not replace it", "visual": "Seen in the game: the whole list is shown and help does not replace it"}
+topic_plan: "self"
+fast_check: "skills_window_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1793 — first opening of the skills and spell showed just cure light
