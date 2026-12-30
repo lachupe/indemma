@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit worker"
 verification: {"visual": "Open archway in the hill from 87, the marble stair and walkway inside the mountain"}
 topic_plan: "self"
 fast_check: "test_side_small"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "mapedit/1812-halls-entrance-1230"
+worktree: "mume3d-hk-hallsgate"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-hk-hallsgate", "branch": "mapedit/1812-halls-entrance-1230", "started": "2026-12-30T11:23:31Z"}
 ---
 
 # MAPEDIT.1812 — Blue Mountains halls: the marble stair 86 and the walkway 85 stand inside the mountain, an open archway in the hill leads in
