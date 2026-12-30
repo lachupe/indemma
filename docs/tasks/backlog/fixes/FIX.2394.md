@@ -1,7 +1,7 @@
 ---
 id: "FIX.2394"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "f62c16b5a169 2026-12-30"
 landed_work: "a637e7c5743d"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "e2d0b0b5c2c4", "verdict": "land", "check": ["group_window_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-183.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "f62c16b5a169 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (5 commit(s) with changes after the judged e2d0b0b5c2c4) \u00b7 planned: scenario \u00b7 A node freed before its deferred call logs no engine error"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2394 — A control or room view freed before its deferred call logs an engine error: four more places
@@ -68,3 +68,9 @@ Found with FIX.2380, by reading, none seen firing. A typed node argument in call
 ## Decisions and evidence
 
 Merged into fix/bugfixing-nobake-1230e, 7 of 7 green (run fix-bugfixing-nobake-1230e-1230-113315-1011412). The Godot import of that run crashed (signal 11); a run of another branch without this cure crashed the same way a minute later, so it is not this cure.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
