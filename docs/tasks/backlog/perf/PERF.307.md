@@ -133,3 +133,7 @@ Benchmark by reader, 2026-12-30 (no map, headless, quieter machine): one move 25
 ## Correction 2026-12-30, the record is not the 54 ms
 
 Measured with a full bag, wire bytes and secrets to mask (perf307-parts, 60 moves): state() 0.02 ms, catch_up 0.06, masked 0.07, the wire's bytes 3.6 ms a move; about 9 ms a move for the whole record. The 50-60 ms estimated in the note above is wrong. The unnamed 54 ms of the live session's step frames is still unexplained. Next: a headless walk with the map (late-walk3), every reader, the decoder (session.decode) and the queue's read (session.take) named.
+
+## Progress 2026-12-30, who asked too early
+
+Walk late-walk4 (17 steps): the queue was forced in every step by one caller, SessionController.on_group_changed -> RoomOccupantsParty.party_changed, because MUME's group update comes with each step. It now runs late, and so does the settle in CombatDirector.pick_opponent. tests/late_step_smoke.gd holds it in the whole client. Limit from ADR 0601: while the player stands still and visible scenery is missing a frame may last 33 ms by the user's decision, so 33 ms from bytes to screen cannot be the median then; the before/after must split steps from standing still, and filling from filled. step.surround took 407 and 453 ms in two steps of a headless walk (a new indoor level), 0.1 ms median live: a finding for its own ticket. The stand-in dropped the client twice at the same step of walk.txt (the second 'send east' after the farmer): not looked into.
