@@ -487,7 +487,7 @@ func check_window_link() -> void:
 	root.add_child(app)
 	await settle(5)
 	link.set_state("connected")
-	app.hud.gate.set_in_game(true)
+	app.hud.gate.in_game = true
 	link.feed([ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
 	app.remote_echo = true
 	var dialogs: TextDialogs
@@ -856,11 +856,24 @@ func check_people_refresh(app: MapExplorer, dialogs: TextDialogs, link: OfflineL
 	await settle(2)
 	check(dialogs.skill_intel.people_page.rows.get_child(0).name == &"Bryn", "and shows the new answer")
 	check(not "\n".join(app.console.lines_of("main")).contains("Bryn"), "which stays out of the Transcript")
+	time[0] += TextDialogs.PEOPLE_SECONDS + 1.0
+	var was_in_game: bool = gate.in_game
+	gate.in_game = true
+	gate.stir()
+	dialogs.refresh_people()
+	check(link.sent == ["who", "who"] and not gate.auto_wait().is_empty(), "the client's own ask waits for quiet: %s" % [link.sent])
+	dialogs.skill_intel.press_tab("who")
+	check(link.sent == ["who", "who", "who"], "the player's press on the tab asks for an old list at once: %s" % [link.sent])
+	link.terminal_output.emit(who_reply.replace("Alder", "Bryn"), "mud", true)
+	await settle(2)
+	dialogs.skill_intel.press_tab("who")
+	check(link.sent == ["who", "who", "who"], "a press on a fresh list asks nothing: %s" % [link.sent])
+	gate.in_game = was_in_game
 	dialogs.skill_intel.close()
 	time[0] += TextDialogs.PEOPLE_SECONDS + 1.0
 	gate.quiet_from = -100.0
 	dialogs.refresh_people()
-	check(link.sent == ["who", "who"], "a closed window asks nothing: %s" % [link.sent])
+	check(link.sent == ["who", "who", "who"], "a closed window asks nothing: %s" % [link.sent])
 	gate.chars_known = chars_known
 	gate.quiet_from = quiet_from
 	intel.wait_clock = intel.default_clock.seconds
