@@ -21,7 +21,8 @@ assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "UX & UI
 ## Goal and scope
 
 Request: the user, 2026-12-30 (UX & UI session): "Do the reverse search implementation in input. Try to frame it as abstract component. May be
-we use it in other places."
+we use it in other places." The same day, asked whether Up should open it too when something is typed, with Ctrl+R kept: "Up was the default
+search key, use it too".
 Outcome: Ctrl+R in the command line searches the lines sent, as a shell does. The search is a component (`ReverseSearch` over `LineSearch`)
 that any text field can take. Only the command line takes it now; other places are not part of this ticket.
 Depends on: none
@@ -37,12 +38,14 @@ Fact and owner: none new; the lines sent stay with `src/runtime/features/console
   change; Escape gives back what was typed, with the caret where it was.
 - With nothing sent, in a password line or a field without the search, Ctrl+R does nothing. With no match Enter sends nothing.
 - The key can be bound to something else (`#edit search`), and a plain `LineEdit` can take the component with one call.
-- Up and Down without a search step through the lines sent as before.
+- Up with something typed opens the search with the newest match chosen; Down past the newest match leaves it.
+- On an empty line, on a line brought back unchanged, or where nothing fits, Up and Down step through the lines sent as before.
+- Text put on the command line by another part (Reply in a board window, a card) or a change to a tab with other lines ends a running search.
 
 ## Validation
 
 `tests/reverse_search_smoke.gd` (new: the search alone, a plain field, the command line), `tests/input_layer_smoke.gd` (the real keys through the
-whole app), `client_verbs_smoke`, `client_bindings_smoke`, `input_routing_smoke`, `session_smoke`, `key_presses_smoke`, `architecture_smoke`,
+whole app), `wave4_dialogs_smoke` (Reply under a search), `client_verbs_smoke`, `client_bindings_smoke`, `input_routing_smoke`, `session_smoke`, `key_presses_smoke`, `architecture_smoke`,
 `scripts_compile_smoke`; `tests/test_guide_keys.py`, `tests/test_fact_owners.py`.
 
 ## Decisions and evidence
@@ -53,5 +56,5 @@ ADR 0613. The user asked for the search and for a component; the key, the way it
 
 Updated: 2026-12-30
 Implemented: code, tests and docs on the branch
-Next action: finish the smokes, review, quick gate, hand over
+Next action: the smokes and the second look at the review's fixes and the Up key, quick gate, hand over
 Blockers / unverified: none
