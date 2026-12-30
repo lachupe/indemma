@@ -8,6 +8,8 @@ const UNDER_DECK: float = LandCodecs.DECK_THICKNESS + 0.05
 const FOOT: float = 0.6
 const LEAST_DROP: float = 1.0
 const STEP: float = 0.4
+const JAMB: float = 0.35
+const INTO_FACE: float = 0.1
 const NODE_NAME: String = "Abutments"
 
 static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
@@ -32,9 +34,8 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var holder: Node = view.get_node_or_null("Props/bridge")
 	if holder != null:
 		look = str(holder.get_meta("appearance", ""))
-	var natural: bool = look.begins_with("natural") or look.contains("log") or look.contains("trunk")
-	var stone: Material = LandRock.skin_of(LandRock.at(catalogue, view)) if natural \
-		else Palette.shade(null, colour_for(look), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
+	var natural: bool = is_natural(look)
+	var stone: Material = stone_of(look, LandRock.at(catalogue, view))
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var any: bool = false
@@ -78,6 +79,39 @@ static func support_span(model: Node3D, drop: float) -> void:
 	node.name = NODE_NAME
 	node.material_override = Palette.shade(null, colour_for("stone"), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
 	model.add_child(node)
+
+static func carry_out(icon: PortalIcon, catalogue: MapCatalogue, room: String, opening: Vector2, back: float) -> void:
+	var deck_room: String = BridgeFace.deck_room_over(catalogue, room) if catalogue.room_table.has(room) else ""
+	var look: String = ""
+	var rock: Color = Color.TRANSPARENT
+	if not deck_room.is_empty():
+		look = PropLooks.bridge_look(catalogue, deck_room, OverlayKeys.stable_key(catalogue, deck_room), "bridge", "", {})
+		if catalogue.land_inputs != null:
+			rock = catalogue.land_inputs.rock_at(catalogue.layout.cell_of(deck_room))
+	var half: float = opening.x * 0.5 * (1.0 + OpeningDark.WANDER * 0.5) + JAMB
+	var high: float = opening.y * (1.0 + OpeningDark.WANDER * 0.5) + JAMB
+	var low: float = -FOOT - LEAST_DROP
+	var far: float = back + INTO_FACE
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	quad(tool, Vector3(-half, low, 0.0), Vector3(half, low, 0.0), Vector3(half, high, 0.0), Vector3(-half, high, 0.0), Vector3.FORWARD)
+	quad(tool, Vector3(-half, high, 0.0), Vector3(half, high, 0.0), Vector3(half, high, far), Vector3(-half, high, far), Vector3.UP)
+	for end: float in [-1.0, 1.0]:
+		quad(tool, Vector3(end * half, low, 0.0), Vector3(end * half, low, far), Vector3(end * half, high, far),
+			Vector3(end * half, high, 0.0), Vector3(end, 0.0, 0.0))
+	var node := MeshInstance3D.new()
+	node.name = NODE_NAME
+	node.mesh = GpuReadback.made(tool)
+	node.material_override = stone_of(look, rock)
+	icon.add_child(node)
+
+static func is_natural(look: String) -> bool:
+	return look.begins_with("natural") or look.contains("log") or look.contains("trunk")
+
+static func stone_of(look: String, rock: Color) -> Material:
+	if is_natural(look):
+		return LandRock.skin_of(rock)
+	return Palette.shade(null, colour_for(look), Palette.SATURATION, 0.0, Palette.DETAIL_ROCK)
 
 static func colour_for(look: String) -> Color:
 	if look.contains("marble"):
