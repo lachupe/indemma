@@ -77,3 +77,7 @@ The user, 2026-12-30, on the drawings and on dropping Blue_Mountains_Hold.glb at
 ## Note 2026-12-30
 
 Slice 1 (rooms and heights) on mapedit/1812-halls-entrance-1230 @ ffaf3bcec1: 86 inside, falls 4.6 m, 85 closed, leafless arch at 87; inner gate 5.0 x 6.2 built and seen in the engine. Now: stair statement, treads, vault. No bake yet; drawing to the user first
+
+## Note 2026-12-30
+
+85's inlaid floor stays for the next round. Land with --changelog=TEXT, because an older commit trailer on the branch says more than a visitor sees; use: 'At the dwarves' door in the Blue Mountains an open stone archway replaces the iron door, and a great marble stair with a paved road beside it leads down into the mountain.'
