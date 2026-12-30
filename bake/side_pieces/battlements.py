@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from bake.edges.kit_face import EARTH_CREST, PARAPET_LOW
+from bake.edges.kit_face import PARAPET_LOW
 from bake.room_rules import wall_kits
 from bake.shared import grid, vocab, words
 from bake.side_pieces.ruined_kits import RUINED_KITS
@@ -173,8 +173,6 @@ def current(facts):
 def with_facts(world, e):
     out, placed = None, world.get("placed") or {}
     for k in ("a", "b"):
-        if (e.get("kit_" + k) or {}).get("crest") == EARTH_CREST:
-            continue
         how = side_of(world, e, k)
         room_rec = (world.get("rooms") or {}).get(e.get(k)) or {}
         if how is None:
