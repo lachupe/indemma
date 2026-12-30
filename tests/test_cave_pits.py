@@ -18,6 +18,8 @@ TOLD = {"1": {"at": AT, "radius": RADIUS, "depth": DEPTH}}
 OVAL = {"1": {"at": (0.0, -4.45), "radius": (6.3, 1.85), "depth": DEPTH}}
 TURNED = {"1": {"at": (-3.2, -3.4), "radius": (3.2, 1.7), "turn": 30.0, "depth": DEPTH}}
 KINDS = {"round": TOLD, "oval": OVAL, "turned": TURNED}
+BANK = {"wide": 3.0, "fall": 0.3, "rough": 0.05, "flat": {"toward": 180.0, "radius": 1.0}}
+BANKED = {"1": TOLD["1"] | {"bank": BANK}}
 
 
 def dug(told=TOLD, climbs=(), chamber=False):
@@ -92,6 +94,24 @@ class Pits(unittest.TestCase):
         for radius in (0.0, RADIUS - pit.rough - pit.run - 0.01):
             low = ground(f, *ring(pit, radius))
             self.assertLess(float(np.abs(low + DEPTH).max()), pit.rough)
+
+    def test_a_bank_falls_gently_to_the_rim_with_one_flat_place_and_leaves_the_walk(self):
+        p, plain = dug(BANKED), dug({})
+        f, before, pit = StoreyField(p, 0), StoreyField(plain, 0), p.pits[0]
+        at = pit.flat_middle
+        flat = ground(f, *(at[k] + 0.6 * (BANK["flat"]["radius"]) * turn for k, turn in enumerate(np.array(ring(pits.Sunk(0, 0.0, 0.0, 0.0, 0.0), 1.0)))))
+        self.assertLess(float(np.ptp(flat)), 1e-6)
+        self.assertLess(float(flat.max()), float(ground(before, *at)) - BANK["fall"] / 2.0)
+        for line in f.lines:
+            x, y = np.linspace(line[0], line[2], 40), np.linspace(line[1], line[3], 40)
+            np.testing.assert_allclose(ground(f, x, y), ground(before, x, y), atol=0.1)
+        rim, out = (ground(f, *ring(pit, RADIUS + off)) for off in (0.1, BANK["wide"] - 0.1))
+        self.assertLess(float(rim.mean()), float(out.mean()) - BANK["fall"] / 3.0)
+
+    def test_a_bank_nobody_could_walk_is_refused(self):
+        for change in ({"fall": 1.0}, {"rough": 0.5}, {"flat": {"toward": 0.0, "radius": 2.0}}, {"flat": {}}):
+            with self.assertRaisesRegex(ValueError, "pit in 1"):
+                dug({"1": TOLD["1"] | {"bank": BANK | change}})
 
     def test_the_walk_round_a_pit_is_hollow_and_keeps_its_floor(self):
         p, plain = dug(), dug({})

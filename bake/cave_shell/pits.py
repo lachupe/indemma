@@ -1,5 +1,6 @@
 """A hollow sunk in a cave's floor, and all the shell makes of it: a pit in one room (one hand row a room, data/cave_shell_pilot.json `pits`: at,
-units east and north of the room's middle, radius or an oval's two half-axes and its turn, and depth) or a chasm beside several
+units east and north of the room's middle, radius or an oval's two half-axes and its turn, depth, and where the text says the ground
+runs down to it, a bank) or a chasm beside several
 (chasms.py). The hollow opens over it, the floor falls to its own over steep broken sides, and nothing grows in it or on its rim. What
 stands in the room reads the drawn floor, so it follows a pit by itself."""
 from __future__ import annotations
@@ -23,6 +24,10 @@ SLOPE = 0.05
 SLACK = 1e-6
 ON_AXIS = 1e-6
 NEWTON_MOST, NEWTON_LEAST = 60, 1e-10
+BANK_STEEPEST = 0.15
+BANK_ROUGHEST = 0.12
+BANK_GRAIN = 1.3
+FLAT_EASE = 1.0
 
 
 @dataclass(frozen=True)
@@ -75,11 +80,44 @@ class Sunk:
 
 
 @dataclass(frozen=True)
+class Bank:
+    """Ground that runs down to a pit over `wide` units, `fall` lower at its rim, broken `rough` up and down, but for one flat place of
+    radius `flat` at the rim, toward `toward` radians from east to north."""
+    wide: float
+    fall: float
+    rough: float
+    toward: float
+    flat: float
+
+
+@dataclass(frozen=True)
 class Pit(Sunk):
     """One pit in a room's floor: an oval of two half-axes, the first turned `turn` radians from east to north; round where they are equal."""
     room: str
     radii: tuple
     turn: float = 0.0
+    bank: Bank | None = None
+    half: tuple = ()
+    mid: tuple = ()
+
+    @property
+    def flat_middle(self):
+        """The plan point of the bank's flat place: against the rim."""
+        east, north = np.cos(self.bank.toward - self.turn), np.sin(self.bank.toward - self.turn)
+        out = 1.0 / np.hypot(east / self.radii[0], north / self.radii[1]) + self.bank.flat
+        return self.x + out * np.cos(self.bank.toward), self.y + out * np.sin(self.bank.toward)
+
+    def banked(self, f, x, y, ground, over):
+        """`ground` run down to the rim: level on the walking lines, within its own room and on the flat place."""
+        inside = np.maximum(np.abs(x - self.mid[0]) - self.half[0], np.abs(y - self.mid[1]) - self.half[1])
+        share = np.clip(1.0 - self.off(x, y) / self.bank.wide, 0.0, 1.0)
+        share = share * share * (3.0 - 2.0 * share) * f.clearance(x, y) * np.clip(-inside / FLAT_EASE, 0.0, 1.0)
+        level = self.floor + over
+        rough = 2.0 * self.bank.rough * (value_noise(x / BANK_GRAIN + self.x, y / BANK_GRAIN - self.y) - 0.5)
+        ground = ground + (level - self.bank.fall * share + rough - ground) * np.clip(2.0 * share, 0.0, 1.0)
+        at = self.flat_middle
+        flat = np.clip((self.bank.flat + FLAT_EASE - np.hypot(x - at[0], y - at[1])) / FLAT_EASE, 0.0, 1.0)
+        return ground + (level - self.bank.fall - ground) * flat
 
     @property
     def round(self):
@@ -129,9 +167,23 @@ def oval_off(along, across, a, b):
     return np.where((u / a) ** 2 + (v / b) ** 2 < 1.0, -away, away).reshape(shape)
 
 
+def bank_of(key, row):
+    """The bank a pit's row tells: {wide, fall, rough, flat: {toward (degrees from east to north), radius}}."""
+    try:
+        wide, fall, rough = (float(row[name]) for name in ("wide", "fall", "rough"))
+        toward, flat = float(row["flat"]["toward"]), float(row["flat"]["radius"])
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("pit in %s: its bank wants wide, fall, rough and flat {toward, radius}" % key) from error
+    if wide <= 0.0 or not 0.0 < fall <= wide * BANK_STEEPEST or not 0.0 <= rough <= BANK_ROUGHEST:
+        raise ValueError("pit in %s: its bank falls %.2f over %.2f, %.2f rough: too steep or too rough to walk" % (key, fall, wide, rough))
+    if not 0.0 < 2.0 * flat <= wide:
+        raise ValueError("pit in %s: the flat place of radius %.2f does not fit its bank" % (key, flat))
+    return Bank(wide, fall, rough, float(np.radians(toward)), flat)
+
+
 def pits_of(rooms, lines, climbs, told):
-    """The pits of the frame's `rooms` as `told` (room -> {at, radius, turn, depth}: `radius` one number, or an oval's two half-axes and
-    its `turn` in degrees). A pit and the walk round it lie inside its room's hollow and off every walking line
+    """The pits of the frame's `rooms` as `told` (room -> {at, radius, turn, depth, bank}: `radius` one number, or an oval's two half-axes
+    and its `turn` in degrees; `bank` as bank_of() reads it). A pit and the walk round it lie inside its room's hollow and off every walking line
     (`lines`: room -> its straight pieces), in a cave room without a way up or down (`climbs`) and with no room under it."""
     out = []
     for key, row in sorted(told.items()):
@@ -142,7 +194,9 @@ def pits_of(rooms, lines, climbs, told):
             raise ValueError("pit in %s: it wants a dry cave room without a way up or down" % key)
         (east, north), depth = row["at"], float(row["depth"])
         radii = tuple(float(size) for size in np.broadcast_to(row["radius"], 2))
-        pit = Pit(room.storey, room.centre[0] + east, room.centre[1] + north, room.floor, depth, key, radii, float(np.radians(row.get("turn", 0.0))))
+        bank = bank_of(key, row["bank"]) if "bank" in row else None
+        pit = Pit(room.storey, room.centre[0] + east, room.centre[1] + north, room.floor, depth, key, radii, float(np.radians(row.get("turn", 0.0))),
+                  bank, tuple(room.half), tuple(room.centre))
         if depth <= 0.0 or min(radii) <= pit.run + pit.rough:
             raise ValueError("pit in %s: radius %.2f, depth %.2f leave no floor in it" % (key, min(radii), depth))
         if any(abs(at) + reach + WALK_CLEAR > half * PLAN_MOST + SLACK for at, reach, half in zip((east, north), pit.reach, room.half, strict=True)):
@@ -230,6 +284,8 @@ def sunk(f, x, y, ground, over):
     """`ground` with the storey's pits and chasms sunk in it: worn down to its own room's floor (`over` it) at each rim, so no hump hides the drop, whole from
     the walk's width off it; the hollow's own floor at the foot of its sides, the rock of both broken up and down."""
     for pit in on(f):
+        if isinstance(pit, Pit) and pit.bank:
+            ground = pit.banked(f, x, y, ground, over)
         near = np.clip(1.0 - pit.off(x, y) / WALK_CLEAR, 0.0, 1.0)
         ground = np.where(near > 0.0, ground + (np.minimum(ground, pit.floor + over) - ground) * near, ground)
         share = np.clip(pit.into(x, y) / pit.run, 0.0, 1.0)

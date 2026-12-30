@@ -468,9 +468,11 @@
   "pits": {
     "66": {
       "at": [9.25, -9.25],
-      "radius": 4.0,
+      "radius": [5.5, 3.6],
+      "turn": 45,
       "depth": 1.2,
-      "why": "FEAT.912: the basin of the pool Zaram Durinul (\"The ground slopes gently down to a wide clear pool\"), where the architect placed it. Undo: drop this row."
+      "bank": {"wide": 6.0, "fall": 0.5, "rough": 0.1, "flat": {"toward": 135, "radius": 1.8}},
+      "why": "FEAT.912: the basin of the pool Zaram Durinul (\"The ground slopes gently down to a wide clear pool. The area around you is rough, except for a small flat surface near the pool\"), its middle where the architect placed it; an oval as wide as the room holds with the ways clear. Undo: drop this row."
     },
     "9427": {
       "at": [0.0, -4.45],
