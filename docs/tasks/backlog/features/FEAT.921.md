@@ -59,3 +59,7 @@ Commit: branch feat/run-report-telemetry-1230
 Implemented: game, server, puller, tests and documents
 Next action: review, gate, handover; then the user deploys the server
 Blockers / unverified: a real upload to the deployed server
+
+## Note 2026-12-30
+
+The user asked on 2026-12-30 that the coordinator (Orga) reminds them of the server deploy before the next release; asked on the board.
