@@ -92,6 +92,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0527 — Volumetric sky clouds are retired; the sky draws one flat cloud layer](0527-volumetric-sky-clouds-are-retired-the-sky-draws-one-flat-cloud-layer.md) · accepted · render, shaders, sky, graphics, perf
 - [0469 — Models, rooms and the minimap are ready before Play, and stay in memory](0469-models-rooms-and-the-minimap-are-ready-before-play-and-stay-in-memory.md) · accepted, revised in part by 0575 · memory, perf, streaming, start-up, hud
 - [0463 — Commands and text come first in every frame; scenery takes what is left, and is judged by both](0463-commands-and-text-come-first-in-every-frame-scenery-takes-what-is-left.md) · accepted, revised in part by 0601 · perf, input, streaming, combat, link, architecture
+- [0611 — MUME's text and room are drawn before the world does the step's work](0611-mume-s-text-and-room-are-drawn-before-the-world-does-the-step-s-work.md) · accepted · perf, input, link, render
 - [0255 — A room is keyed by its server id, else its MMapper id; never by the map file's hash or the room's words](0255-a-room-is-keyed-by-its-server-id-else-its-mmapper-id-never-by-the-map-hash.md) · accepted · overlays, keys, mmapper, architecture
 - [0461 — The edge step is Python; edges are pieces of the store with one writer](0461-the-edge-step-is-python-edges-are-pieces-of-the-store-with-one-writer.md) · accepted · bake, architecture, store, edges
 - [0291 — A height window's key holds per room exactly the values its solve takes](0291-a-height-window-s-key-holds-per-room-exactly-the-values-its-solve-take.md) · accepted · bake, store, caches
@@ -407,7 +408,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **houses**: 0062, 0085, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0259, 0382, 0384, 0386, 0425, 0439, 0482, 0487, 0505, 0530, 0531, 0542, 0548, 0568, 0570
 - **hud**: 0116, 0125, 0184, 0191, 0227, 0246, 0276, 0347, 0381, 0393, 0433, 0469, 0470, 0483, 0488, 0489, 0491, 0520, 0554, 0556, 0564, 0565, 0569, 0571, 0574, 0577, 0579, 0580, 0581, 0584, 0592, 0593, 0595, 0598, 0606, 0608, 0609
 - **icons**: 0158, 0167, 0171
-- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582, 0598
+- **input**: 0165, 0213, 0272, 0347, 0463, 0480, 0481, 0483, 0520, 0534, 0554, 0556, 0564, 0574, 0579, 0582, 0598, 0611
 - **instances**: 0085, 0087, 0093, 0154, 0158, 0167, 0171, 0439, 0494, 0496, 0501, 0502, 0541, 0583, 0591, 0597
 - **interface**: 0546, 0577
 - **items**: 0606
@@ -421,7 +422,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **language**: 0582
 - **launcher**: 0209, 0221, 0296, 0465, 0468, 0537, 0572
 - **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559, 0567, 0583, 0586, 0593
-- **link**: 0463
+- **link**: 0463, 0611
 - **log**: 0125, 0213, 0433, 0481, 0554, 0565, 0571, 0595, 0608
 - **lore**: 0124
 - **main-thread**: 0546
@@ -443,7 +444,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0255, 0471, 0487, 0529
 - **palette**: 0489
 - **pandora**: 0005, 0471
-- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532, 0553, 0555, 0561, 0573, 0575, 0576, 0601
+- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532, 0553, 0555, 0561, 0573, 0575, 0576, 0601, 0611
 - **performance**: 0031, 0484
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498, 0542
 - **privacy**: 0250, 0296, 0438
@@ -456,7 +457,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
 - **references**: 0075, 0124
 - **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477, 0537, 0555, 0572
-- **render**: 0271, 0465, 0477, 0478, 0527, 0536, 0539, 0561, 0576
+- **render**: 0271, 0465, 0477, 0478, 0527, 0536, 0539, 0561, 0576, 0611
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538, 0552, 0563, 0585, 0600, 0602
 - **repositories**: 0470, 0514
 - **requests**: 0438
