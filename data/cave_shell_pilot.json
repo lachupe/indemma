@@ -70,13 +70,13 @@
       "119447",
       "97407",
       "119764",
-      "12816",
       "12817",
       "12819",
       "118957",
       "119183",
       "119254",
-      "119256"
+      "119256",
+      "12815"
     ],
     "finished": [
       "101110",
@@ -109,7 +109,6 @@
       "13390",
       "5120",
       "17646",
-      "17648",
       "120076",
       "120080",
       "120081",
@@ -121,7 +120,9 @@
       "116488",
       "102658",
       "102626",
-      "4013"
+      "4013",
+      "113781",
+      "12816"
     ],
     "built": [
       "12821",
@@ -144,7 +145,8 @@
       "103010",
       "103011",
       "4016",
-      "4017"
+      "4017",
+      "17648"
     ]
   },
   "finish_why": {
@@ -194,7 +196,7 @@
     "5125": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); The Hewn Passageway Bends, the words: \"an archway has been chiselled\". Undo: drop 5125 from finish.rough and this line.",
     "5138": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); End of the Long Tunnel, the words: \"the end of the chalk-hewn tunnel\". Undo: drop 5138 from finish.rough and this line.",
     "17646": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Side Tunnel, the words: \"meticulously carved stone\". Undo: drop 17646 from finish.finished and this line.",
-    "17648": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Theddin's Smithy, the words: \"excavated with utmost skill and precision\". Undo: drop 17648 from finish.finished and this line.",
+    "17648": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); held to its kit (its culture's built hall walls) under a timber ceiling, the words: \"a high wooden ceiling fifteen feet above\" over \"walls of hard trusty rock\": the shell draws walls and ceiling of one surface, so it would turn the wood to rock. Undo: drop 17648 from finish.built and this line.",
     "120076": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Old Dwarven Tunnel, the words (of 120077): \"carved with the precision only the Dwarves possess\". Undo: drop 120076 from finish.finished and this line.",
     "120080": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Old Dwarven Tunnel, the words (of 120077): \"carved with the precision only the Dwarves possess\". Undo: drop 120080 from finish.finished and this line.",
     "120081": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Old Dwarven Tunnel, the words (of 120077): \"carved with the precision only the Dwarves possess\". Undo: drop 120081 from finish.finished and this line.",
@@ -208,16 +210,16 @@
     "97414": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); A Small Bedchamber, the words: \"looks more like a tiny cave\". Undo: drop 97414 from finish.rough and this line.",
     "5424": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); A Stone Staircase, the words: \"Carved crudely out of the stone\". Undo: drop 5424 from finish.rough and this line.",
     "5425": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); A Stone Staircase, the words (of 5424): \"Carved crudely out of the stone\". Undo: drop 5425 from finish.rough and this line.",
-    "5426": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); A Stone Staircase, the words: \"narrow stone staircase\". Undo: drop 5426 from finish.rough and this line.",
+    "5426": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"narrow stone staircase\". Undo: drop 5426 from finish.rough and this line.",
     "109780": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Stone Stairs, the words: \"roughly-hewn staircase has been dug out\". Undo: drop 109780 from finish.rough and this line.",
-    "11614": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); In a Rough-Hewn Hole, the words: \"roughly formed chamber\". Undo: drop 11614 from finish.rough and this line.",
+    "11614": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"roughly formed chamber\". Undo: drop 11614 from finish.rough and this line.",
     "11615": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); A Turning Tunnel, the words: \"rough-hewn walls\". Undo: drop 11615 from finish.rough and this line.",
     "5818": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Eastward Branch, the words: \"replaced by smooth worn rock\". Undo: drop 5818 from finish.rough and this line.",
-    "18096": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Thrain's Escape, the words: \"tunneling and carving\". Undo: drop 18096 from finish.finished and this line.",
-    "111340": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Rock-walled Tunnel, the words: \"carved into the rock\". Undo: drop 111340 from finish.rough and this line.",
+    "18096": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"tunneling and carving\". Undo: drop 18096 from finish.finished and this line.",
+    "111340": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"carved into the rock\". Undo: drop 111340 from finish.rough and this line.",
     "8621": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Partially Caved-in Mine Tunnel, the words: \"very finely crafted, with smooth walls\". Undo: drop 8621 from finish.finished and this line.",
     "66716": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"Roughly cut through the rock\". Undo: drop 66716 from finish.rough and this line.",
-    "66717": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); An Escape Passage, the words: \"roughly cut walls\". Undo: drop 66717 from finish.rough and this line.",
+    "66717": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"roughly cut walls\". Undo: drop 66717 from finish.rough and this line.",
     "9634": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); A Chamber Hollowed out of the Earth, the words: \"crudely carved out of the very ground\". Undo: drop 9634 from finish.rough and this line.",
     "116488": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Dimly-Lit Lounge, the words: \"carved out of rock\". Undo: drop 116488 from finish.finished and this line.",
     "102658": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Long Winding Stairwell, the words: \"carved directly into the rockface\". Undo: drop 102658 from finish.finished and this line.",
@@ -227,7 +229,7 @@
     "119764": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"rough hewn stone\". Undo: drop 119764 from finish.rough and this line.",
     "12822": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Underground Stream, the words (of 116452): \"hewn out by centuries of the water\". Undo: drop 12822 from finish.natural and this line.",
     "116452": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Underground Stream, the words: \"hewn out by centuries of the water\". Undo: drop 116452 from finish.natural and this line.",
-    "12816": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"bare stone can be seen forming the walls and roof\". Undo: drop 12816 from finish.rough and this line.",
+    "12816": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"bare stone can be seen forming the walls and roof\"; finished, since a rough wall over its earth floor leaves a slit beside the way north (measured 0.85). Undo: move 12816 back to finish.rough and restore this line.",
     "12817": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); Store Room, the words (of 12816): \"bare stone can be seen forming the walls and roof\". Undo: drop 12817 from finish.rough and this line.",
     "12819": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); The Armoury, the words: \"This room is apparently an armoury\". Undo: drop 12819 from finish.rough and this line.",
     "12821": "FIX.2246; Bend in the Underground Stream is held to its kit: its frame is in a wave for the rock rooms beside it, and no study takes this room into the shell. Undo: drop 12821 from finish.built and this line.",
@@ -256,7 +258,9 @@
     "103010": "FIX.2246; held to its kit: the way to the next passage, laid aslant, would be walled (the shell built and measured). Undo: drop 103010 from finish.built and this line.",
     "103011": "FIX.2246; held to its kit: the way to the next passage, laid aslant, would be walled (the shell built and measured). Undo: drop 103011 from finish.built and this line.",
     "4016": "FIX.2246; held to its kit: black gaps would show from the quay (the shell built and measured). Undo: drop 4016 from finish.built and this line.",
-    "4017": "FIX.2246; held to its kit: black gaps would show from the quay (the shell built and measured). Undo: drop 4017 from finish.built and this line."
+    "4017": "FIX.2246; held to its kit: black gaps would show from the quay (the shell built and measured). Undo: drop 4017 from finish.built and this line.",
+    "113781": "FIX.2246 (the user, 2026-12-30: no hewn wall panels); the words: \"carved from the bedrock of the surrounding stone\". Undo: drop 113781 from finish.finished and this line.",
+    "12815": "FIX.2246; a cave by its name, rough rather than natural: natural walls leave a slit beside the way south (measured 0.61). Undo: drop 12815 from finish.rough and this line."
   },
   "shape": {
     "111213": "circle",
@@ -413,7 +417,10 @@
     "109581": 4.3,
     "120160": 5.4,
     "66716": 2.2,
-    "101457": 6.1
+    "101457": 6.1,
+    "66717": 2.2,
+    "101456": 2.2,
+    "9634": 2.6
   },
   "ceiling_why": {
     "8136": "FEAT.897. ‘A large domed chamber stretches off to the south.’ Continue the spring of the same vault from 8137 across the northern half. Undo by removing both ceiling entries, their reasons and the Handsome Cavern dome.",
@@ -557,7 +564,10 @@
     "109581": "FEAT.776 room scale (the user, 2026-12-26: \"start work on other orcish places too\"); Barracks, the words: \"a large, circular chamber\". Undo: drop 109581 from ceiling and this line.",
     "120160": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the stated height, never under the lowest ceiling the shell is told (2.2, over a 1.8 figure); the words: \"three men high\". Undo: drop 120160 from ceiling and this line.",
     "66716": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the stated height, never under the lowest ceiling the shell is told (2.2, over a 1.8 figure); the words: \"two yards high\". Undo: drop 66716 from ceiling and this line.",
-    "101457": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the stated height, never under the lowest ceiling the shell is told (2.2, over a 1.8 figure); the words: \"the ceiling reaches about twenty feet up\". Undo: drop 101457 from ceiling and this line."
+    "101457": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the stated height, never under the lowest ceiling the shell is told (2.2, over a 1.8 figure); the words: \"the ceiling reaches about twenty feet up\". Undo: drop 101457 from ceiling and this line.",
+    "66717": "FIX.2246; the words: \"about two yards in height\". Undo: drop 66717 from ceiling and this line.",
+    "101456": "FIX.2246; the words: \"The roof is low\". Undo: drop 101456 from ceiling and this line.",
+    "9634": "FIX.2246; the words: \"with a low, rocky ceiling\". Undo: drop 9634 from ceiling and this line."
   },
   "tunnels": {
     "the Burrow": {

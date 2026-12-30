@@ -5117,6 +5117,9 @@
 			"local": {"at": [350.0, -34.0, -1.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [357.0, -23.0, -1.0]}
 		},
 		"mume:13822303": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): dug earth, not rock; the words: \"dug into the soft earth\". Undo: drop masonry, materials and this note.",
 			"local": {"at": [235.0, -82.0, 0.0], "evidence": "MAPEDIT.725 (the user, 2026-11-14, at Crypts of a Citadel 4599: \"move this room E N, together with rooms E and E N of it\"): Crypts of a Citadel 4599, one cell east and one north (234,-83 to 235,-82), so the cellar 4598 stands right west of it where its east way leads. Undo: drop this line (the user, 2026-11-14 (mapedit request 725 at the Cellar of a Citadel; batch mreq-1114)) (tools/place_by_hand.py, hand-20261114-mreq-citadel-crypts)", "origin": "hand", "space": "space:cellar-of-a-citadel", "was": [234.0, -83.0, 0.0]}
 		},
 		"mume:1382813": {
@@ -16608,16 +16611,13 @@
 		"mume:12459654": {
 			"masonry": "worked",
 			"materials": {"walls": "earth", "how": {"walls": "stated"}},
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"cold earth cellar dug into the ground\". Undo: drop masonry, materials and this note."
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"cold earth cellar dug into the ground\"; the north side is rock: \"The northern wall is of solid rock\". Undo: drop masonry, materials, wall_kits_by_side and this note.",
+			"wall_kits_by_side": {"north": "dwarven_cavern"}
 		},
 		"mume:7471384": {
 			"masonry": "worked",
 			"wall_kit": "bree_stone_blind",
 			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"underground cellar\". Undo: drop masonry, wall_kit and this note."
-		},
-		"mm:113781": {
-			"masonry": "worked",
-			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"square stone bricks\". Undo: drop masonry and this note."
 		},
 		"mume:15496844": {
 			"masonry": "worked",
@@ -16627,6 +16627,15 @@
 			"masonry": "worked",
 			"wall_kit": "bree_stone_blind",
 			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): built, not hewn rock; the words: \"well-kept corridor\". Undo: drop masonry, wall_kit and this note."
+		},
+		"mume:9899629": {
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): the door wall towards the side tunnel is the smithy's own, the words: \"Straight walls of hard trusty rock\". Undo: drop wall_kits_by_side and this note.",
+			"wall_kits_by_side": {"east": "dwarven_hall"}
+		},
+		"mume:4271855": {
+			"masonry": "worked",
+			"materials": {"walls": "earth", "how": {"walls": "stated"}},
+			"note": "FIX.2246 (the user, 2026-12-30: no hewn wall panels): dug earth, not rock; the words: \"The coffin you are standing in\". Undo: drop masonry, materials and this note."
 		}
 	},
 	"schema": 4,
