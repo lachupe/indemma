@@ -34,7 +34,8 @@ static func opened(catalogue: MapCatalogue, tower: Dictionary) -> Dictionary:
 		return tower
 	var rows := TypedRead.arr(tower, "placements")
 	for doorway: Dictionary in found:
-		rows = _cut(rows, doorway["hole"], int(doorway["along"]))
+		var hole: AABB = doorway["hole"]
+		rows = _cut(rows, hole, TypedRead.int_of(doorway, "along"))
 	return tower.merged({"placements": rows}, true)
 
 static func _cut(rows: Array, hole: AABB, along: int) -> Array:
@@ -70,4 +71,4 @@ static func _keep(rows: Array, row: Dictionary, name: String, part: AABB) -> voi
 
 static func _vector(row: Dictionary, field: String) -> Vector3:
 	var held := TypedRead.arr(row, field)
-	return Vector3(float(held[0]), float(held[1]), float(held[2]))
+	return Vector3(TypedRead.num_of(held[0]), TypedRead.num_of(held[1]), TypedRead.num_of(held[2]))
