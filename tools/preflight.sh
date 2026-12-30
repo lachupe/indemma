@@ -76,9 +76,9 @@ tier_size=${#modules[@]} concerned=()
 if [[ -n "$since" ]] && ! git diff --name-only -z "$since" -- > /dev/null 2>&1; then
   echo "preflight: $since is no commit here: the whole preflight runs"; since=""
 fi
-if [[ -n "$since" ]] && (( bake_follows )); then
+if [[ -n "$since" ]]; then
   mapfile -d '' -t changed < <(git diff --no-renames --name-only -z "$since" --)
-  said="$(python3 tools/preflight.py concerned --bake -- "${changed[@]}")" || { echo "preflight: FAILED: tools/preflight.py concerned"; exit 1; }
+  said="$(python3 tools/preflight.py concerned "${tier[@]}" -- "${changed[@]}")" || { echo "preflight: FAILED: tools/preflight.py concerned"; exit 1; }
   mapfile -t concerned < <(grep . <<< "$said")
   narrow=1
 fi
@@ -97,14 +97,19 @@ fi
 out="${out:-$TMPDIR/indemma-preflight-$$}"
 mkdir -p "$out" || exit 5
 owe_these() { printf '%s\n' "$@" | grep . | sort -u > "$owe.new" && mv -f "$owe.new" "$owe" || { echo "preflight: FAILED: cannot write what is owed ($owe)"; exit 1; }; }
+wide=("${modules[@]}")
+if [[ -n "$owe" && -e "$owe" ]] && (( bake_follows == 0 )); then
+  listed="$(python3 tools/preflight.py modules --bake)" && [[ -n "$listed" ]] || { echo "preflight: FAILED: cannot list what is owed (tools/preflight.py modules --bake)"; exit 1; }
+  mapfile -t wide <<< "$listed"
+fi
 if (( narrow )); then
-  owe_these "${modules[@]/#/python }" "${specs[@]/#/spec }" map-bound rehearsal
+  rehearsal_owed=(rehearsal)
+  (( bake_follows )) || [[ -e "$owe" ]] || rehearsal_owed=()
+  owe_these "${wide[@]/#/python }" "${specs[@]/#/spec }" map-bound "${rehearsal_owed[@]+"${rehearsal_owed[@]}"}"
   modules=("${concerned[@]+"${concerned[@]}"}") rehearse=0
   mapfile -t specs < <(printf '%s\n' "${specs[@]+"${specs[@]}"}" | grep -Fx -f <(printf '%s\n' "${changed[@]}" | grep .))
-  echo "preflight: ${#changed[@]} files changed since ${since:0:10}, when it passed: ${#modules[@]} of $tier_size Python modules and ${#specs[@]} specs before the bake; every module and spec, the map-bound check and the rehearsal are owed before the landing ($owe)"
+  echo "preflight: ${#changed[@]} files changed since ${since:0:10}, when it passed: ${#modules[@]} of $tier_size Python modules and ${#specs[@]} specs before the bake; all $(wc -l < "$owe") parts are owed before the landing ($owe)"
 elif [[ -n "$owe" && -e "$owe" ]] && (( bake_follows == 0 )); then
-  wide="$(python3 tools/preflight.py modules --bake)" && [[ -n "$wide" ]] || { echo "preflight: FAILED: cannot list what is owed (tools/preflight.py modules --bake)"; exit 1; }
-  mapfile -t wide <<< "$wide"
   owe_these "${wide[@]/#/python }" "${specs[@]/#/spec }" map-bound rehearsal
   echo "preflight: this package has owed checks since its last whole preflight: all $(wc -l < "$owe") are owed again before the landing ($owe)"
 fi

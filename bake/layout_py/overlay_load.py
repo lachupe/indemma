@@ -227,7 +227,7 @@ def found_and_stamps(doc):
     return found_layer.view(doc), found_layer.stamps(doc)
 
 
-def load_files(catalogue, project, props=None, props_path="", layers=None):
+def load_files(catalogue, project, props=None, props_path="", layers=None, withheld=()):
     """OverlayMerge.load_files() over `layers` (MapOverlay.shipped() where None), every layer under the edited one (a bake's load names
     none edited, the game's overlay included): the MapOverlay object."""
     table_doc = load_json(os.path.join(project, SPACE_IDS))
@@ -256,6 +256,7 @@ def load_files(catalogue, project, props=None, props_path="", layers=None):
             found = candidate
             loaded.append(path)
             continue
+        room_overlay.withhold(candidate, withheld)
         room_overlay.bind_rooms(candidate, catalogue, own=own)
         bind_spaces(candidate, catalogue, own=own)
         note_unplaced(unplaced, path, candidate)

@@ -10,10 +10,13 @@ import os
 import sys
 import tempfile
 import unittest
+from importlib import import_module
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from bake import step_folders  # noqa: E402
 from bake.edge_land import side_way_pieces  # noqa: E402
+from bake.layout_py import land_input  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.ways import land_ways, way_pieces, way_records  # noqa: E402
@@ -119,8 +122,8 @@ class LaidOut(unittest.TestCase):
                 self.assertEqual(handed.kwargs["shell"], shell)
 
 
-class Wakes(unittest.TestCase):
-    """What a finished run of 6w and of 8s wakes for. The layout itself is left out: `laid` counts how often a step lays one out."""
+class Steps(unittest.TestCase):
+    """A finished run of 6w or of 8s with the layout itself left out: `laid` counts how often a step lays one out."""
 
     def begun(self, tag):
         from unittest import mock
@@ -165,6 +168,7 @@ class Wakes(unittest.TestCase):
         from bake.ways import seat_pieces
         return land_ways.BASE_INPUTS if tag == "6w" else seat_pieces.inputs()
 
+class Wakes(Steps):
     def test_a_changed_door_decides_no_room_and_lays_nothing_out(self):
         from bake.edges import edge_pieces
         from bake.ways import gate_pieces, shell_pieces, wall_pieces
@@ -216,6 +220,126 @@ class Wakes(unittest.TestCase):
             with mock.patch.object(owner, "decided", side_effect=ValueError("stopped")), self.assertRaises(ValueError):
                 step()
             opens("the run after a stopped one")
+
+
+HAND_LINE = "data/overlays/layout_hand.json#rooms#1"
+DOOR_LINES = ({"door_leaves": {"up": "plank"}}, {"door_leaves": {"up": "reddoor"}, "door_sizes": {"up": 0.5}},
+              {"doorway_kits": {"up": "mannish"}, "one_sided_doors": {"up": "here"}})
+
+
+class HandDoors(Steps):
+    def hand(self, store, line):
+        from tests.test_way_trace import INPUTS
+        with store.tx() as tx:
+            if line is None:
+                self.assertTrue(tx.remove("entry", HAND_LINE, INPUTS, fields=True))
+            else:
+                self.assertTrue(tx.put("entry", HAND_LINE, line, INPUTS, fields=True))
+
+    def stepped(self, step, line):
+        laid = len(self.laid)
+        self.hand(self.store, line)
+        step()
+        return len(self.laid) - laid
+
+    def test_a_door_field_of_the_hand_lays_nothing_out(self):
+        for tag in ("6w", "8s"):
+            self.store, _land, step = self.begun(tag)
+            step()
+            for line in DOOR_LINES + (None,):
+                with self.subTest(tag=tag, line=line):
+                    self.assertEqual(self.stepped(step, line), 0)
+
+    def test_another_field_beside_a_door_field_lays_out(self):
+        for tag in ("6w", "8s"):
+            self.store, _land, step = self.begun(tag)
+            step()
+            self.stepped(step, DOOR_LINES[0])
+            for line in (dict(DOOR_LINES[1], door_looks={"up": "inlay"}), dict(DOOR_LINES[1], size={"cells": [2, 1]}), DOOR_LINES[1]):
+                with self.subTest(tag=tag, line=line):
+                    self.assertEqual(self.stepped(step, line), 1)
+
+    def test_a_field_changed_and_changed_back_between_door_edits_still_lays_out(self):
+        self.store, _land, step = self.begun("6w")
+        step()
+        self.stepped(step, DOOR_LINES[0])
+        self.hand(self.store, dict(DOOR_LINES[0], door_looks={"up": "inlay"}))
+        self.assertEqual(self.stepped(step, DOOR_LINES[1]), 1)
+
+    def test_a_line_without_its_field_history_lays_out(self):
+        from tests.test_way_trace import INPUTS
+        for tag in ("6w", "8s"):
+            store, _land, step = self.begun(tag)
+            step()
+            with store.tx() as tx:
+                tx.put("entry", HAND_LINE, DOOR_LINES[0], INPUTS)
+            step()
+            self.assertEqual(self.laid, [tag, tag])
+
+    def test_the_runner_asks_since_the_steps_last_run(self):
+        from tests.test_way_trace import INPUTS
+        store, _folder = store_of(self)
+        with store.tx() as tx:
+            tx.put("entry", HAND_LINE, {"door_looks": {"up": "inlay"}}, INPUTS, fields=True)
+        before = store.reader().seqs(("entry",))["entry"]
+        with store.tx() as tx:
+            tx.put("entry", HAND_LINE, {"door_looks": {"up": "inlay"}, "door_sizes": {"up": 0.5}}, INPUTS, fields=True)
+        for tag in ("6w", "8s"):
+            owner = import_module(step_folders._code(tag).entry)
+            self.assertFalse(owner.reads_change(store.reader(), "entry", HAND_LINE, before))
+            self.assertTrue(owner.reads_change(store.reader(), "entry", HAND_LINE, 0))
+
+
+class HandedToTheWays(unittest.TestCase):
+    """A skip is sound only while the layout of 6w and of 8s is handed none of the fields whose change it sleeps through."""
+
+    def layer(self, rooms):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        os.makedirs(os.path.join(folder.name, "data", "overlays"))
+        for name, doc in (("layer.json", {"schema": 4, "world": "mume", "rooms": rooms}), ("data/overlays/space_ids.json", {"ids": {}})):
+            with open(os.path.join(folder.name, name), "w", encoding="utf-8") as handle:
+                json.dump(doc, handle)
+        return folder.name
+
+    def test_both_loaders_give_the_same_rooms_whatever_the_door_fields_say(self):
+        from bake.layout_py import map_catalogue, overlay_load
+        from bake.room_rules.room_facts.catalogue import Catalogue
+        from bake.room_rules.room_facts.overlay import Overlay
+        doors = {"door_leaves": {"north": "plank"}, "door_sizes": {"north": 0.5}}
+        with_doors = {"1": {"door_looks": {"north": "inlay"}, **doors}, "2": {"doorway_kits": {"north": "mannish"}, "one_sided_doors": {"north": "here"}}, "3": {}}
+        for mode in ("6w", "8s"):
+            withheld = land_input.MODES[mode].withheld
+            loaded = []
+            for rooms in (with_doors, {"1": {"door_looks": {"north": "inlay"}}, "3": {}}):
+                folder = self.layer(rooms)
+                loaded.append((Overlay.load(Catalogue({}), folder, layers=("layer.json",), withheld=withheld).rooms(),
+                               overlay_load.load_files(map_catalogue.Catalogue(folder), folder, layers=["res://layer.json"],
+                                                       withheld=withheld).props["data"]["rooms"]))
+            self.assertEqual(loaded[0], loaded[1], mode)
+            self.assertEqual(set(loaded[0][0]), {"1"}, mode)
+
+    def test_the_layout_hands_the_modes_fields_to_both_loaders(self):
+        from unittest import mock
+
+        from bake.layout_py import layout_load, map_catalogue, overlay_load
+        from bake.layout_rooms import layout_emit, solve
+        from bake.room_rules.room_facts.overlay import Overlay
+
+        class Loaded(Exception):
+            pass
+        for mode in ("6w", "8s"):
+            withheld = land_input.MODES[mode].withheld
+            self.assertTrue(withheld)
+            land = mock.Mock(withheld=withheld, folder="", shell={})
+            with mock.patch.object(map_catalogue, "Catalogue"), mock.patch.object(overlay_load, "load_files", side_effect=Loaded) as layout, \
+                    self.assertRaises(Loaded):
+                layout_load.load("map", "project", {}, land=land)
+            self.assertEqual(layout.call_args.args[5], withheld)
+            with mock.patch.object(solve, "rule_catalogue"), mock.patch.object(layout_emit, "Readers"), mock.patch.object(layout_emit, "Emit"), \
+                    mock.patch.object(Overlay, "load", side_effect=Loaded) as rules, self.assertRaises(Loaded):
+                solve.seated(mock.Mock(), "map", {}, None, "project", land)
+            self.assertEqual(rules.call_args.kwargs["withheld"], withheld)
 
 
 class LandWays(unittest.TestCase):
