@@ -52,6 +52,10 @@ static func fitted(room: MapRoomView, catalogue: MapCatalogue) -> bool:
 			and selected(catalogue, room.id, WallKits.row("dwarven"))
 
 
+static func stone() -> ShaderMaterial:
+	return Palette.shade(null, Color(0.54, 0.53, 0.51), 0.0, 0.0, Palette.DETAIL_ROCK)
+
+
 static func block(tool: SurfaceTool, centre: Vector3, size: Vector3, shade: float) -> void:
 	tool.set_color(Color(shade, shade, shade))
 	HouseKitCrown.append_box(tool, size, Transform3D(Basis.IDENTITY, centre))
