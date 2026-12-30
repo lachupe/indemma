@@ -556,8 +556,8 @@ def miniature(step, front, rooms, model=SHELL, display="miniature", side="east",
 
 
 class ABuiltHouseIsNoHole(Made):
-    def smial(self, model="", said="A table and four chairs.", rooms=1):
-        step = town(rooms, hand={"1": {"house_model": model}} if model else None, said={"1": said})
+    def smial(self, model="", said="A table and four chairs.", rooms=1, name=""):
+        step = town(rooms, hand={"1": {"house_model": model}} if model else None, said={"1": said}, names={"1": name} if name else None)
         with mock.patch.object(map_buildings.presentation, "region_around", return_value="shire"):
             return map_buildings.presentation.is_smial(step, [str(n) for n in range(1, rooms + 1)])
 
@@ -573,6 +573,14 @@ class ABuiltHouseIsNoHole(Made):
         for said in ("This building is simply a big doghouse.", "The dog house smells.", "A row of kennels."):
             with self.subTest(said=said):
                 self.assertFalse(self.smial(said=said))
+
+    def test_round_doors_alone_make_no_hole_of_a_house_called_an_inn(self):
+        said = "Two rows of round doors stretch off."
+        self.assertTrue(self.smial(said=said))
+        self.assertFalse(self.smial(said=said, name="The Inn's Rooms"))
+        for dug in ("A hobbit hole.", "A smial.", "It is dug into the hill."):
+            with self.subTest(dug=dug):
+                self.assertTrue(self.smial(said=f"{said} {dug}", name="The Inn's Rooms"))
 
     def test_words_that_say_a_hole_hold_against_a_named_plan(self):
         self.assertTrue(self.smial(model=door_models.model_doors.HOBBIT + "cottage.json", said="A hobbit hole dug into the hill."))

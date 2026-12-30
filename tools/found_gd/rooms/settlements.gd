@@ -254,7 +254,10 @@ static func is_smial(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array)
 	for id: Variant in rooms:
 		if catalogue.room_table.has(str(id)):
 			text += " " + MapPresentation.room_text(catalogue, str(id))
-	if WordLists.rx("smial.HOLE_WORDS").search(text) != null:
+	var inn: bool = rooms.any(func(id: Variant) -> bool:
+		return catalogue.room_table.has(str(id)) and WordLists.rx("smial.INN_WORDS").search(RoomWords.name_of(catalogue, str(id)).to_lower()) != null)
+	var dug: String = WordLists.rx("smial.ROUND_WORDS").sub(text, "", true) if inn else text
+	if WordLists.rx("smial.HOLE_WORDS").search(dug) != null:
 		return true
 	if WordLists.rx("smial.HOUSE_WORDS").search(text) != null or named_a_built_house(catalogue, overlay, rooms):
 		return false
