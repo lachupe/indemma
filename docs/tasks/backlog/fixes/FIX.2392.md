@@ -53,3 +53,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+WIP fix/2392-map-reds-1230 @ 8d16bad110 (gate passed, pushed, not landed): the bake now seats house kit outsides where the game draws them. Next: on the bake check entrances/rules_build for 1191 N, 110813 S, 8228 E, 14400 N; a front left unlaid (river or drop under its own footprint) needs a moved outside or a plan plinth decision. Not started: lid_height_map 2217 (and 101440), lamp_spacing Fornost Market Square, place_people_drawn 4367 E, instance_floors 8044. Adviser rows storage/coordinator/FABLE-REDS-1230.md.
