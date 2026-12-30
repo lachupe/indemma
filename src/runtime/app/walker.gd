@@ -315,6 +315,8 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		size_at_door(figure, to, 0.0)
 		var inward: Vector3 = goal - door
 		inward.y = 0.0
+		if not WalkRound.between(ports.map.window(), to, to, door, goal).is_empty():
+			return walk_through(figure, PackedVector3Array(), goal, duration, to, to)
 		figure.face_towards(inward, 0.0)
 		figure.move_path(ground_path(door, goal), duration)
 		return inward.normalized() if inward.length() > 0.01 else facing_of(figure)
@@ -324,7 +326,10 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	if doors.is_empty():
 		doors = doorways(from, to, way, figure.position, goal)
 	if not doors.is_empty():
-		return walk_through(figure, doors, goal, duration, to)
+		return walk_through(figure, doors, goal, duration, from, to)
+	if not WalkRound.between(ports.map.window(), from, to, figure.position, goal).is_empty():
+		size_at_door(figure, to, duration * side_crossed(from, way, figure.position, goal))
+		return walk_through(figure, doors, goal, duration, from, to)
 	var towards: Vector3 = goal - figure.position
 	towards.y = 0.0
 	figure.face_towards(towards)
@@ -554,14 +559,23 @@ func doorways(from: String, to: String, way: String, start: Vector3, goal: Vecto
 static func on_the_way(door: Vector3, start: Vector3, goal: Vector3, out: Vector3) -> bool:
 	return (door - start).dot(out) > -0.05 and (goal - door).dot(out) > -0.05
 
-func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, duration: float, into: String = "") -> Vector3:
-	var stops := PackedVector3Array(doors)
-	stops.append(goal)
+func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, duration: float, from: String, into: String) -> Vector3:
+	var stops := PackedVector3Array()
+	var door_stops: Array[int] = []
+	var straight: float = 0.0
 	var points := PackedVector3Array()
 	var headings: Array[Vector3] = []
 	var reached: Array[float] = []
 	var walked: float = 0.0
 	var at: Vector3 = figure.position
+	for door: Vector3 in doors + PackedVector3Array([goal]):
+		for turn: Vector3 in WalkRound.between(ports.map.window(), from, into, at, door):
+			stops.append(on_drawn_ground(turn))
+		straight += at.distance_to(door)
+		stops.append(door)
+		door_stops.append(stops.size() - 1)
+		at = door
+	at = figure.position
 	for stop: Vector3 in stops:
 		var previous: Vector3 = at
 		for point: Vector3 in ground_path(at, stop):
@@ -571,11 +585,12 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 		headings.append(RectIndex.flat(stop - at, false))
 		reached.append(walked)
 		at = stop
-	var seconds: float = clampf(duration * walked / maxf(figure.position.distance_to(goal), 1.0), duration,
+	var paced: float = walked if stops.size() == doors.size() + 1 else straight
+	var seconds: float = clampf(duration * paced / maxf(figure.position.distance_to(goal), 1.0), duration,
 		maxf(duration, WayShape.longest_step()))
-	if not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().room_table.has(into):
+	if not doors.is_empty() and not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().room_table.has(into):
 		var door: int = doors.size() - 1 if PlayScale.figure(ports.map.window(), into) < figure.scale.x else 0
-		size_at_door(figure, into, seconds * reached[door] / maxf(walked, 0.001))
+		size_at_door(figure, into, seconds * reached[door_stops[door]] / maxf(walked, 0.001))
 	var first: int = 0
 	while first < headings.size() - 1 and headings[first].length() < 0.01:
 		first += 1
@@ -1166,9 +1181,14 @@ func path_points(path: PathRecord, from: String, start: Vector3) -> Dictionary:
 			rooms.append(to)
 	points.append(goal)
 	rooms.append(to)
-	place_on_ground(points, rooms, path, from, start)
 	var walk: Dictionary = {"points": points, "rooms": rooms, "entry": entry, "goal": goal, "to": to,
 		"climbs": [] as Array[Dictionary]}
+	if path.climb.is_empty():
+		WalkRound.bend_path(ports.map.window(), walk, from, to, start, ROAD_WALK_STEP)
+		points = walk["points"]
+		rooms = walk["rooms"]
+	place_on_ground(points, rooms, path, from, start)
+	walk["points"] = points
 	walk_climb(walk, path, from, crossings, crossed)
 	var placed: PackedVector3Array = walk["points"]
 	var placed_rooms: Array[String] = walk["rooms"]

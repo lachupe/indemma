@@ -1032,3 +1032,4 @@ window_shell_smoke fast
 unified_windows_smoke fast
 model_leaf_smoke fast
 tower_found_doors_smoke fast
+walk_round_smoke fast

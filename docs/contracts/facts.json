@@ -12610,6 +12610,24 @@
    "state": "settled"
   },
   {
+   "id": "walk.round_models",
+   "sees": "the player's figure walking from one room to the next goes round a large model whose footprint the rooms hold, by the shorter side, and keeps its straight line where the two rooms leave no clear way round; other figures walk straight",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/walk_round.gd:between",
+   "record": "",
+   "readers": [
+    "src/runtime/app/walker.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/walk_round_smoke.gd"
+   ],
+   "drawn_check": "tests/walk_round_smoke.gd: a figure walked by the game's own walker between two built rooms with a model across the line never enters the model's footprint, ends at the same spot and takes the same time as the straight step",
+   "ticket": "FIX.2409",
+   "state": "settled"
+  },
+  {
    "id": "way.marks_before_house",
    "sees": "no exit marker, floor mark, warning or road sign, way label or far way stands inside or behind the house its way leads into: it stands just before the house's front; an unfound hidden way stands where it would without a house",
    "stage": "game runtime",
