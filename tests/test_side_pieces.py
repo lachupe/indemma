@@ -546,6 +546,13 @@ class GreatHedge(unittest.TestCase):
         worst = max(p.h / (2.0 * p.wr) for hedge in self.laid() for p in hedge)
         self.assertLessEqual(worst, 2.3)
 
+    def test_a_great_hedge_broadens_away_from_the_higher_land(self):
+        hedge = self.laid()[1]
+        line = float(np.median([p.y for p in hedge if p.wr < 0.95]))
+        broad = [p for p in hedge if p.wr > 1.2]
+        self.assertGreater(len(broad), 3)
+        self.assertGreater(min(p.y for p in broad), line)
+
     def test_two_lengths_of_a_great_hedge_at_different_depths_meet(self):
         run = sorted((p for hedge in self.laid(inset=3.0) for p in hedge if abs(p.x - CELL / 2) <= 1.6), key=lambda p: (p.x, p.y))
         slots = [float(np.hypot(b.x - a.x, b.y - a.y)) - a.wr - b.wr for a, b in zip(run, run[1:], strict=False)]

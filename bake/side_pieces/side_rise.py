@@ -2,7 +2,8 @@
 (gap_rule.CLOSE_H) over the higher of its own foot and the room's floor. The one place that makes a course as tall as the rule asks, after it stands.
 
 A piece whose foot lies in a dip under the floor rises by the dip as well, at most FALL; where the land along the line mostly falls further than
-that, the side is a drop (FIX.1350) and the course is measured from its own foot. Openings keep their width: nothing here widens or moves a piece.
+that, the side is a drop (FIX.1350) and the course is measured from its own foot. Openings keep their width: nothing here widens
+or moves a piece, but a great hedge's (below).
 
 On open land (every room of the side OPEN_LAND, no drop, not a roof over a room) a course stays a field's course, not a tower:
   OPEN_MOST     no piece tops out higher than that over its own foot, but trees, a forest's edge and rock faces (FREE_KINDS)
