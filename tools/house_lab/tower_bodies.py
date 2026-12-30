@@ -863,7 +863,7 @@ def laid_rooms(world_data: Path) -> dict[tuple[str, int, int, int], Room]:
 
     made, world = laid_town.laid()
     layout, catalogue = made.state.layout, world.catalogue
-    records = map_buildings.records(world, layout, catalogue.rooms, {})
+    records = map_buildings.records(world, layout, catalogue.rooms, {}, grouped=False)
     baked = json.loads(gzip.decompress((world_data / "rooms.json.gz").read_bytes()))["rooms"]
     bodied, crowned = planned_rooms(), roofed_by_plan()
     bed = land(world_data)
