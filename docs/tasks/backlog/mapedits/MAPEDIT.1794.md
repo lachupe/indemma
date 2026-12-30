@@ -15,10 +15,11 @@ topic_plan: "self"
 fast_check: "click_views_smoke containers_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "in-progress"
-branch: "integration/nonbake-1230d"
+stage: "handed-over"
+branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
 worktree: "mume3d-hs-key"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:47:06Z"}
+stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:35Z"}
 ---
 
 # MAPEDIT.1794 — could not click on the corpse until i looked in the room. The yellow marker is also not really requi
