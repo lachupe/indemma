@@ -5,16 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "mume-b4"
+owner: "mume-04"
 verification: {"scenario": "No frame over 33 ms in the walk of 2026-12-22 comes from crowd, readback.source, prop dressing or side_draw.under_body"}
 topic_plan: "self"
 fast_check: "a smoke that counts decodes after loading, red on the old behaviour"
 deep_check: "the drawn walk zz_walk_probe with probe-scopes, before and after, asked of Performance"
-implementers: ["8004668e-4546-4b5e-8a72-65a2610cf202", "Claude fixer PERF.205", "a83f15eb-1ea2-4c76-b3b5-5c170db14641", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "mume-b4", "worker-fixer-PERF.205-120894d1", "worker-fixer-PERF.205-ffc339ba"]
+implementers: ["8004668e-4546-4b5e-8a72-65a2610cf202", "Claude fixer PERF.205", "a83f15eb-1ea2-4c76-b3b5-5c170db14641", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "mume-04", "mume-b4", "worker-fixer-PERF.205-120894d1", "worker-fixer-PERF.205-ffc339ba"]
 stage: "in-progress"
 branch: "perf/205-under-body-1230"
 worktree: "mume3d-under-body"
-assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "mume-b4", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "perf/205-under-body-1230", "started": "2026-12-30T08:05:26Z"}
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "mume-04", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "perf/205-under-body-1230", "started": "2026-12-30T08:05:26Z"}
 ---
 
 # PERF.205 — A step never holds one frame over 33 ms: creature bodies, model files read in play, wall tiles under the body, prop dressing
