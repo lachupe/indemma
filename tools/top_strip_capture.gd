@@ -57,7 +57,7 @@ func run() -> void:
 				await process_frame
 			var explained: bool = night and size == SIZES[0]
 			if explained:
-				ping.toggle_card()
+				ping.card_layer.toggle()
 			var figures: bool = not night
 			if figures:
 				var delays: DelayMeter = DelayMeter.of_frame()
@@ -67,14 +67,14 @@ func run() -> void:
 					delays.add(DelayMeter.TEXT, 25000 + 550 * sample, now)
 				stats.delay_field.show_delays(delays, now)
 				stats.explain()
-				stats.toggle_card()
+				stats.card_layer.toggle()
 			for frame: int in range(4):
 				await process_frame
 			var path: String = "%s/top-strip-%dx%d-%s.png" % [out, size.x, size.y, shot]
 			root.get_texture().get_image().save_png(path)
 			print("top strip capture: ", path)
 			if explained:
-				ping.toggle_card()
+				ping.card_layer.toggle()
 			if figures:
-				stats.toggle_card()
+				stats.card_layer.toggle()
 	quit(0)
