@@ -229,8 +229,7 @@ line used.
 `test_bake_layering.BakeLayering.test_bake_code_leaves_the_search_path_alone`. *From* 0459, 0460.
 
 **5.5 A value kept in memory goes through `code_ran.memo`.** No `lru_cache`, no module global set at its first use, no table of a module that fills while it runs. What is the state of a
-run and no kept value stands in the test by name, with its reason. So does a kept value whose turn into a memo waits until its file changes anyway, because the change alone would
-redo steps for no changed value.
+run and no kept value stands in the test by name, with its reason.
 *Held by* `test_code_ran.Memos`. *From* 0459.
 
 **5.6 Python that a step starts goes through `bake/shared/step_record.py`,** so that its reads and its code count for the step.
@@ -492,6 +491,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
 | 5.3 | Two modules still import a tool; the test names them | FEAT.586 |
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
+| 5.5 | `WATER_TERRAIN` of `map_layout` and `_PICTURES` of `produce` are still kept in a module global. Neither can bring back something old today; the test names both and says why | FIX.2395 |
 | 6.1 | Three readers of floors and ground kinds pass over the hand layer | BAKE.147 |
 | 6.2 | 59 of the 77 fields that a room's hand line may carry end the bake without an answer (`open` in `ROOM_FIELD_ANSWERS`) | FIX.832 |
 | 7.2 | No check judges what `3l` and `3r` decide, and the game opens a release only after step `11` | FEAT.709 |
