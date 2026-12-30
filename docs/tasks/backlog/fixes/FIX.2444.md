@@ -6,42 +6,37 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A malformed complete field raises no script error"}
+topic_plan: "self"
+fast_check: "net_fuzz_smoke"
+deep_check: "net_fuzz_smoke with a longer search by hand"
 ---
 
 # FIX.2444 — A skills list with a number for complete raises a script error
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Found by `net_fuzz_smoke` on 2026-12-30, on main (faf9449d02 with an unrelated branch) and on another branch: the test is red.
+`Protocol.cut_short` (`src/runtime/session/protocol.gd:255`) returns `payload.get("complete", true) == false`. A message whose
+`complete` is a number compares a float with a bool, which is a script error. Seen with a mutated `MMapper.Char.Skills`
+(`src/runtime/session/known_skills.gd:119` and `:136`). The line dates from d63f5da32b (2026-12-22).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: a `complete` that is not a bool counts as not cut short, without a script error.
+Constraints: every caller of `cut_short` goes through the one function; no special case in a caller.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `net_fuzz_smoke` is green.
+- A list that says `complete: false` is still treated as cut short.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`net_fuzz_smoke`, and the smoke that covers a listing cut at the pager.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Proposed: read the field as a Variant and return true only for a bool that is false.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Next action: fix, one line and its test
