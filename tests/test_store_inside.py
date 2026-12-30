@@ -188,6 +188,82 @@ class Inside(test_store_check.StoreProject, unittest.TestCase):
         self.pulled(machine)
         self.assertEqual(machine.read(PROPS + PICTURE), self.one)
 
+    def test_a_checkout_that_lost_a_left_out_picture_cannot_drop_it_without_prune(self):
+        self.pushed()
+        machine = self.other()
+        self.pulled(machine)
+        os.remove(os.path.join(machine.root, 'assets/props', PICTURE))
+        code, stop, out = machine.call(store_check.push, only=['props'])
+        self.assertEqual(code, 'stop', out)
+        self.assertIn(PICTURE, stop)
+        self.assertIn('--prune', stop)
+        self.assertIn('0 left out', self.pushed(machine, only=['props'], prune=True))
+
+    def test_take_mine_cannot_drop_a_picture_another_branch_added(self):
+        self.pushed()
+        machine = self.other()
+        self.pulled(machine)
+        added = b'\xff\xd8added' * 8
+        self.put('kit/chest.glb', model(added))
+        self.put('kit/chest_Image_0.jpg', added)
+        self.put('kit/chest_Image_0.jpg.import', settings('kit/chest_Image_0.jpg'))
+        self.pushed()
+        self.put('kit/chest.glb', model(added), machine)
+        self.put('kit/chest_Image_0.jpg.import', settings('kit/chest_Image_0.jpg'), machine)
+        code, stop, out = machine.call(store_check.push, only=['props'], take_mine=True)
+        self.assertEqual(code, 'stop', out)
+        self.assertIn('kit/chest_Image_0.jpg', stop)
+
+    def test_a_push_stopped_at_the_index_is_mended_by_the_next_push(self):
+        with unittest.mock.patch.object(store_inside, 'write_index', side_effect=OSError('disk full')), self.assertRaises(OSError):
+            self.a.call(store_check.push)
+        self.assertFalse(os.path.exists(os.path.join(self.a.repo, 'packs/props.json')))
+        self.pushed()
+        machine = self.other()
+        self.pulled(machine)
+        self.same_files(machine)
+
+    def test_a_picture_changed_during_the_push_stops_it(self):
+        find = store_inside.find
+
+        def find_then_edit(base, files):
+            self.put(PICTURE, b'edited meanwhile')
+            return find(base, files)
+
+        with unittest.mock.patch.object(store_inside, 'find', find_then_edit):
+            code, stop, out = self.a.call(store_check.push)
+        self.assertEqual(code, 'stop', out)
+        self.assertIn(PICTURE, stop)
+
+    def test_a_replaced_picture_is_kept_only_when_it_is_newer_than_the_store(self):
+        self.pushed()
+        machine = self.other()
+        self.pulled(machine)
+        newer = b'\xff\xd8newer' * 12
+        self.put('kit/barrel.glb', model(newer, self.two))
+        self.put(PICTURE, newer)
+        self.pushed()
+        machine.write('indemma/data/store.json', self.a.read('indemma/data/store.json'))
+        for path in (PICTURE, 'kit/barrel.glb'):
+            os.utime(os.path.join(machine.root, 'assets/props', path), (1, 1))
+        self.pulled(machine)
+        self.same_files(machine)
+        with machine.here():
+            self.assertEqual(store_check.kept_sets(), [])
+        self.put(PICTURE, b'own work', machine)
+        os.utime(os.path.join(machine.root, 'assets/props', PICTURE), (4e9, 4e9))
+        self.pulled(machine)
+        with machine.here():
+            self.assertEqual([kept['files'] for kept in store_check.kept_sets()], [['assets/props/' + PICTURE]])
+
+    def test_odd_but_readable_model_json_stops_nothing(self):
+        for doc in ({'images': None}, {'images': [{'bufferView': 0}]}, {'images': [{'bufferView': 0}], 'bufferViews': [{}]}, [],
+                    {'images': [{'bufferView': 0}], 'bufferViews': [{'byteOffset': -9, 'byteLength': 4}]},
+                    {'images': [{'bufferView': -1}, None], 'bufferViews': [{'byteLength': 4}]}):
+            text = json.dumps(doc).encode()
+            self.put('kit/odd.glb', b'glTF' + struct.pack('<III', 2, 20 + len(text), len(text)) + b'JSON' + text)
+            self.assertEqual(store_inside.spans(os.path.join(self.a.root, 'assets/props/kit/odd.glb')), [], doc)
+
     def test_a_broken_model_holds_nothing(self):
         for data in (b'', b'glTF', b'G' * 300, b'glTF' + struct.pack('<III', 2, 40, 9) + b'JSON' + b'{not json'):
             self.put('kit/broken.glb', data)

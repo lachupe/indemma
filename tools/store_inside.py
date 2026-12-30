@@ -10,6 +10,10 @@ SUFFIX = '.inside.json'
 MODEL = '.glb'
 
 
+def whole(number):
+    return type(number) is int and number >= 0
+
+
 def spans(model):
     with open(model, 'rb') as handle:
         head = handle.read(20)
@@ -20,12 +24,16 @@ def spans(model):
             doc = json.loads(handle.read(length))
         except ValueError:
             return []
-    views, start, out = doc.get('bufferViews', []), 20 + length + 8, []
-    for image in doc.get('images', []):
-        at = image.get('bufferView')
-        if at is None or at >= len(views) or views[at].get('buffer', 0) != 0:
+    doc = doc if isinstance(doc, dict) else {}
+    views, start, out = doc.get('bufferViews') or [], 20 + length + 8, []
+    for image in doc.get('images') or []:
+        at = image.get('bufferView') if isinstance(image, dict) else None
+        view = views[at] if whole(at) and at < len(views) else None
+        if not isinstance(view, dict) or view.get('buffer', 0) != 0:
             continue
-        out.append((start + views[at].get('byteOffset', 0), views[at]['byteLength']))
+        offset, size = view.get('byteOffset', 0), view.get('byteLength')
+        if whole(offset) and whole(size) and size:
+            out.append((start + offset, size))
     return out
 
 
@@ -54,10 +62,22 @@ def index_text(index):
 def write_index(repo, store, index):
     file = os.path.join(repo, store + SUFFIX)
     if index:
-        with open(file, 'w', encoding='utf-8') as out:
+        with open(file + '.part', 'w', encoding='utf-8') as out:
             out.write(index_text(index))
+        os.replace(file + '.part', file)
     elif os.path.exists(file):
         os.remove(file)
+
+
+def listed(repo, store):
+    paths = []
+    for suffix in (SUFFIX, '.json'):
+        file = os.path.join(repo, store + suffix)
+        if not os.path.isfile(file):
+            return []
+        with open(file, encoding='utf-8') as handle:
+            paths.append(json.load(handle))
+    return [path for path in paths[0] if path in paths[1]['files']]
 
 
 def cut(data, spot):
@@ -98,6 +118,10 @@ class Inside:
                 commit = self.sc.history_commit(self.repo, path, self.manifest_sha)
                 self._index = index_at(self.repo, commit, self.store) if commit else {}
         return self._index
+
+    def holder(self, path):
+        spot = self.index.get(path)
+        return os.path.join(self.repo, self.store, spot['glb'] if spot else path)
 
     def model(self, name):
         if self._model[0] != name:

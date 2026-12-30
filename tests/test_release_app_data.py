@@ -34,11 +34,14 @@ class AppData(unittest.TestCase):
         git(self.store, "config", "user.email", "t@example.org")
         git(self.store, "config", "user.name", "t")
         files = {"maps/current.txt": "m-1.xml\n", "maps/m-1.xml": "<map/>",
-                 "packs/world-1/height.bin": "H", "packs/world-1.json": "{}"}
+                 "packs/world-1/height.bin": "H"}
+        sha = lambda text: hashlib.sha256(text.encode()).hexdigest()  # noqa: E731
+        manifest = lambda **held: json.dumps({"files": {path: {"sha256": sha(text), "bytes": len(text)} for path, text in held.items()}})  # noqa: E731
+        files["packs/world-1.json"] = manifest(**{"height.bin": "H"})
         for pack in app_data.PACKS:
             files[f"packs/{pack}/a.png"] = pack
             files[f"packs/{pack}/sub/b.png.import"] = pack + "i"
-            files[f"packs/{pack}.json"] = json.dumps({"pack": pack})
+            files[f"packs/{pack}.json"] = manifest(**{"a.png": pack, "sub/b.png.import": pack + "i"})
         for path, text in files.items():
             os.makedirs(os.path.dirname(os.path.join(self.store, path)), exist_ok=True)
             with open(os.path.join(self.store, path), "w") as f:
@@ -46,8 +49,7 @@ class AppData(unittest.TestCase):
         git(self.store, "add", "-A")
         git(self.store, "commit", "-q", "-m", "s")
         commit = git(self.store, "rev-parse", "HEAD")
-        sha = lambda text: hashlib.sha256(text.encode()).hexdigest()  # noqa: E731
-        packs = {"world": {"folder": "data/world", "store": "packs/world-1", "sha256": sha("{}"), "commit": commit}}
+        packs = {"world": {"folder": "data/world", "store": "packs/world-1", "sha256": sha(files["packs/world-1.json"]), "commit": commit}}
         for pack in app_data.PACKS:
             packs[pack] = {"folder": f"assets/{pack}", "store": f"packs/{pack}", "sha256": sha(files[f"packs/{pack}.json"])}
         self.checkout = os.path.join(base, "checkout")
@@ -80,7 +82,9 @@ class AppData(unittest.TestCase):
     def test_a_picture_the_store_keeps_inside_its_model_is_packed(self):
         with open(os.path.join(self.store, "packs/nature/a.png"), "rb") as f:
             picture = f.read()
-        before = app_data.members(self.store, self.parts)
+        whole = self.tarball("whole.tar.gz")
+        with open(whole, "rb") as f:
+            expected = f.read()
         with open(os.path.join(self.store, "packs/nature/tree.glb"), "wb") as f:
             f.write(b"model" + picture)
         with open(os.path.join(self.store, "packs/nature.inside.json"), "w") as f:
@@ -89,12 +93,18 @@ class AppData(unittest.TestCase):
         git(self.store, "add", "-A")
         git(self.store, "commit", "-q", "-m", "inside")
         commit = git(self.store, "rev-parse", "HEAD")
-        self.parts["store_commit"] = commit
-        out = {}
-        for path, at, store, source in app_data.members(self.store, self.parts):
-            out[path] = app_data.content(self.store, at, store, source)
-        self.assertEqual(set(out) - {path for path, *_ in before}, {"assets/nature/tree.glb"})
+        members = app_data.members(self.store, {**self.parts, "store_commit": commit})
+        out = {path: app_data.content(self.store, *source) for path, *source in members}
         self.assertEqual(out["assets/nature/a.png"], picture)
+        with tarfile.open(fileobj=io.BytesIO(expected)) as tar:
+            held = {name: tar.extractfile(name).read() for name in tar.getnames() if name != "appdata-key.json"}
+        self.assertEqual(out, held)
+        with open(os.path.join(self.store, "packs/nature.inside.json"), "w") as f:
+            json.dump({"a.png": {"glb": "tree.glb", "at": 4, "bytes": len(picture)}}, f)
+        git(self.store, "commit", "-qam", "stale index")
+        self.parts["store_commit"] = git(self.store, "rev-parse", "HEAD")
+        with self.assertRaisesRegex(ValueError, "nature/a.png"):
+            self.tarball("stale.tar.gz")
         os.remove(os.path.join(self.store, "packs/nature/tree.glb"))
         git(self.store, "add", "-A")
         git(self.store, "commit", "-q", "-m", "model gone")

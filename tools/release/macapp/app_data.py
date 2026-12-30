@@ -39,21 +39,19 @@ def members(repo, p):
         manifest = git(repo, "show", f"{commit}:{pack['store']}.json")
         if hashlib.sha256(manifest).hexdigest() != pack["sha256"]:
             raise ValueError(f"{pack['store']}.json at {commit[:12]} is not the version data/store.json records")
-        listing = git(repo, "ls-tree", "-r", "-z", "--name-only", commit, pack["store"] + "/").decode()
-        for path in filter(None, listing.split("\0")):
-            out.append((pack["folder"] + path[len(pack["store"]):], commit, pack["store"], path[len(pack["store"]) + 1:]))
-        for path in store_inside.index_at(repo, commit, pack["store"]):
-            if f"{pack['store']}/{path}" not in listing.split("\0"):
-                out.append((f"{pack['folder']}/{path}", commit, pack["store"], path))
+        for path, held in json.loads(manifest)["files"].items():
+            out.append((f"{pack['folder']}/{path}", commit, pack["store"], path, held["sha256"]))
     current = git(repo, "show", f"{p['store_commit']}:maps/current.txt").decode().strip()
-    out.append((MAP, p["store_commit"], "maps", current))
+    out.append((MAP, p["store_commit"], "maps", current, None))
     return sorted(out)
 
 
-def content(repo, commit, store, source):
+def content(repo, commit, store, source, sha=None):
     data = store_inside.at_commit(repo, commit, store, source)
     if data is None:
         raise ValueError(f"{store}/{source} is not in the store at {commit[:12]}, nor inside a .glb of its pack")
+    if sha and hashlib.sha256(data).hexdigest() != sha:
+        raise ValueError(f"{store}/{source} at {commit[:12]} is not the file its manifest records")
     return data
 
 
@@ -61,7 +59,7 @@ def pack(repo, tarball, p=None):
     p = p or parts()
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as tar:
-        files = [(path, content(repo, commit, store, source)) for path, commit, store, source in members(repo, p)]
+        files = [(path, content(repo, *source)) for path, *source in members(repo, p)]
         files.append(("appdata-key.json", json.dumps({"key": ns.key_of(p), **p}, indent=1, sort_keys=True).encode()))
         for path, data in sorted(files):
             info = tarfile.TarInfo(path)

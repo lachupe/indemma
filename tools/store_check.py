@@ -1042,7 +1042,8 @@ def pull_packs(root, repo, record, link_from=None, park=False):
             here = os.path.isfile(file) and not os.path.islink(file)
             if here and os.path.getsize(file) == v['bytes'] and sums.of(file) == v['sha256']: continue
             src_tree = os.path.join(repo, sp)
-            if here and not e.get('branch') and not (os.path.isfile(src_tree) and os.path.getmtime(file) <= os.path.getmtime(src_tree)):
+            kept_as = inside[name].holder(p) if here and not e.get('branch') and not os.path.isfile(src_tree) else src_tree
+            if here and not e.get('branch') and not (os.path.isfile(kept_as) and os.path.getmtime(file) <= os.path.getmtime(kept_as)):
                 keep.append(f'{e["folder"]}/{p}')
             changed.append((p, v, file, sp, src_tree))
         if changed and e.get('branch'):
@@ -1461,6 +1462,8 @@ def send_pack(root, repo, pk, prune=False):
         for d, _dirs, files in os.walk(base):
             gone += [r for r in (os.path.relpath(os.path.join(d, f), base).replace(os.sep, '/') for f in files)
                      if r not in pk.files]
+    if not prune:
+        gone += [p for p in store_inside.listed(repo, pk.store) if p not in pk.files and not os.path.exists(os.path.join(base, p))]
     if gone:
         raise Stop(f'pack {pk.name}: {len(gone)} files in the store are not in this checkout ({", ".join(sorted(gone)[:3])}'
                    f'{" ..." if len(gone) > 3 else ""}); this push would remove them from the store and from its manifest. A '
@@ -1494,6 +1497,7 @@ def send_pack(root, repo, pk, prune=False):
     copied += copy_in(models)
     inside = {} if bad else store_inside.find(base, pk.files)
     copied += copy_in(sorted(p for p in pk.files if p not in inside and not p.endswith(store_inside.MODEL)))
+    bad += [f'{pk.folder}/{p}' for p in inside if p not in pk.library_only and digest(os.path.join(root, pk.folder, p)) != pk.files[p][0]]
     if bad: raise Stop(f'pack {pk.name}: {len(bad)} files here lack the sha256 the push computed (a stale sum, or changed '
                        f'during the push); nothing was recorded, push again:\n' + '\n'.join(f'  {p}' for p in bad[:20]))
     if os.path.isdir(base):
@@ -1503,8 +1507,8 @@ def send_pack(root, repo, pk, prune=False):
                 if rel in inside: os.remove(os.path.join(d, f))
                 elif rel not in pk.files: os.remove(os.path.join(d, f)); removed += 1
             if d != base and not os.listdir(d): os.rmdir(d)
-    with open(os.path.join(repo, pk.store + '.json'), 'w') as f: f.write(pk.text)
     store_inside.write_index(repo, pk.store, inside)
+    put(os.path.join(repo, pk.store + '.json'), data=pk.text.encode())
     return copied, removed, len(inside)
 
 
