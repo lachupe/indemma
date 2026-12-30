@@ -1,7 +1,7 @@
 ---
 id: "FIX.2026"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ track: "House kit track"
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a"]
 landed: "1975294f312c 2026-12-30"
 review: {"reviewer": "closing-reviewer-1229", "day": "2026-12-29", "sha": "3d34eecb03a3", "verdict": "land", "check": ["one_building_map_smoke"], "source": "storage/topics/house-kit-tickets-1229/closing-review.md", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "landed": "1975294f312c 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (965 commit(s) with changes after the judged 3d34eecb03a3) \u00b7 planned: scenario \u00b7 one_building_map_smoke and verify actual deck versus river elevation and both routes"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.2026 — one_building_map_smoke is red on main: two Rivendell rooms overlap on one storey (7988 and 8035)
@@ -76,3 +76,9 @@ The Rivendell sessions are changing this layout (integration/rivendell-finish-12
 ## House kit check 2026-12-30
 
 Fix 3d34eecb03 is on main. The bridge 8035 lies 3.85 m over 7988, both keep their ways, and the review of 29 December read one_building_map_smoke with no rooms over each other and said land.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
