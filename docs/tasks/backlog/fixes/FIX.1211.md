@@ -64,3 +64,7 @@ Room: unknown, ask the ticket's owner (a room with a kit wall over a secret way 
 - check: test_unfound_secret_way_wall.py
 - source: storage/topics/feat-633/review-43/claude-1221/review-house-tickets-1224.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Decision 2026-12-30 (the user)
+
+Asked: 'Should an unfound secret door in halls and city walls show plain wall, without its arch, until it is found?' (1 plain wall everywhere, 2 leave the arch with its filled opening in walls that are no houses). The user: 'Keep it simple, at least for now.' Read as 2: nothing changes; houses keep their plain wall (test_unfound_secret_way_wall.py). Parked, not closed, because of 'for now'.
