@@ -114,6 +114,13 @@ def rooms_at(rows, storey):
     return [lattice_rect(row) for row in rows.values() if row[4] == storey]
 
 
+def over_lower(points, floor, ground):
+    """Whether one of the world `points` [(x, y)] lies over a room of `ground.under` (rooms_under()) whose floor is under `floor`."""
+    under = [r for r in getattr(ground, "under", ()) if r[4] < floor - ROUNDED]
+    spots = [(x / grid.CELL_UNITS + 0.5, y / grid.CELL_UNITS + 0.5) for x, y in points]
+    return any(x0 < x < x1 and y0 < y < y1 for x, y in spots for x0, y0, x1, y1, *_ in under)
+
+
 def own_floor(lows, built):
     """The floor a post stands on (side_kits.lay_posts()): the lowest built one beside it (`lows` as ground_sides(), `built` as stands_on()), the
     higher of the two where neither is built."""

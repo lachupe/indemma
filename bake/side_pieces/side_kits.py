@@ -1261,12 +1261,19 @@ def spans_of(g, gaps):
     return spans
 
 
-def rail_seats(key, faces, ground):
+def rail_seats(g, faces, ground, u, half):
+    """The faces (0 a, 1 b) of side `g` whose floor carries the rail module at `u` (`half` its width along): a slab's, or a room's own floor in a
+    frame. An elven town's low wall also stands on open land and follows it down, so a room's floor carries it only where a room of a lower storey
+    lies under that floor beside the module (piece_footing.over_lower(), MAPEDIT.1808)."""
+    from bake.side_pieces import piece_footing
     floors = getattr(ground, "per_room", {})
     supported = set()
-    for i, room in enumerate(side_key.rooms_of(key)):
+    for i, room in enumerate(side_key.rooms_of(g.key)):
         facts = faces.get("ab"[i], {})
-        if railed(facts) and facts["crest"] != ELVEN_LOW and ("slab" in facts or room in floors):
+        if not railed(facts):
+            continue
+        inside = [g.xy(u + t * 2.0 * half, (-FLOOR_IN, FLOOR_IN)[i]) for t in ALONG]
+        if "slab" in facts or room in floors and (facts["crest"] != ELVEN_LOW or piece_footing.over_lower(inside, floors[room][1], ground)):
             supported.add(i)
     return supported
 
@@ -1277,7 +1284,6 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed, faces=None):
     model's length, each stretch the ways leave filled whole, standing on the walk's floor (the higher floor over a drop)."""
     file = wall_kits.kit_file(file)
     length = bounds(file)[0]
-    seats = rail_seats(g.key, faces or {}, ground) if seed == "crest" else set()
     out = []
     for lo, hi in spans_of(g, gaps):
         n = max(1, int(round((hi - lo) / length)))
@@ -1289,7 +1295,7 @@ def run(P, g, file, high, look, yaw, ground, gaps, seed, faces=None):
             floor = max(lows[:2])
             module = piece(P, g, mesh_name(file), KIT, u, 0.0, step, high, yaw + (math.pi if mirror else 0.0), look, 1,
                            floor - PARAPET_SINK, True, PROPS[file])
-            module.held_up = any(lows[i] == floor for i in seats)
+            module.held_up = seed == "crest" and any(lows[i] == floor for i in rail_seats(g, faces or {}, ground, u, step / 2.0))
             out.append(module)
     return out
 

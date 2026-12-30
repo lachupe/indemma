@@ -187,13 +187,14 @@ def floors_beside(ground, rids):
     return out
 
 
-def side_grounds(rooms, deck=0, land=None, storey=0, support=None, borne=None):
+def side_grounds(rooms, deck=0, land=None, storey=0, support=None, borne=None, under=()):
     made, beside = {}, {}
     upper = {rid for rid, r in rooms.items() if any(r["floor"] > q["floor"] and pw.stacked(r, q) for q in rooms.values())}
 
     def on(over):
         if over not in made:
             ground = flat_ground(rooms, deck, land, storey, over)
+            ground.under = under
             made[over] = (ground, None if support is None else on_land.lower(ground, support))
         return made[over]
 
@@ -710,9 +711,10 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     chosen = sc.low_town_walls(world, chosen)
     composed = sc.compose(world, chosen)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
-    ground, footing = side_grounds(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0, support, borne)
-    rows, storey = dict(grounds or {}, **frame_rooms), int(frame_rooms[rids[0]][4])
-    (footing or ground).under, (footing or ground).drawn = piece_footing.rooms_under(rows, storey), piece_footing.rooms_at(rows, storey)
+    rows, storey = dict(grounds or {}, **frame_rooms), int(frame_rooms[rids[0]][4]) if rids else 0
+    under = piece_footing.rooms_under(rows, storey)
+    ground, footing = side_grounds(here, deck, land, storey, support, borne, under)
+    (footing or ground).under, (footing or ground).drawn = under, piece_footing.rooms_at(rows, storey)
     world["house_rows"] = city_fillers.footprints(world, ground)
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
     split_spans = [e["key"] for e in chosen if e.get("across") and e.get("stretch")]

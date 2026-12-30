@@ -346,6 +346,13 @@ The ground listed under `clear` there (the strip of the room behind the gate tha
 *Held by* `tests/test_edges_sides.py`, `tests/test_way_window_gates.py`.
 *From* FEAT.633, the bake of 2026-12-25.
 
+**5.25 A rail stands on the floor that carries it.** A rail or a low wall on a side of a room's floor keeps that floor and its own height across a
+drop; it never grows down to land read across the edge (`side_kits.rail_seats()`). The elven low wall also stands on open land and follows that
+land down, so a room's floor carries it only where a room of a lower storey lies under that floor beside the module
+(`piece_footing.over_lower()`).
+*Held by* `tests/test_side_kits.py`.
+*From* MAPEDIT.1567, MAPEDIT.1808.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,
