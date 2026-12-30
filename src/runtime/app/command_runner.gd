@@ -156,7 +156,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("complete", "#complete: complete the word being typed in the command line; in a prompt's name box, take the highlighted name", func(_a: String, _c: Dictionary) -> void:
 		if prompt.visible and prompt.pick.has_focus():
 			prompt.confirm_pick()
-		elif ports.ui.console.is_typing():
+		elif not ReverseSearch.accept(ports.ui.viewport().gui_get_focus_owner()) and ports.ui.console.is_typing():
 			ports.ui.console.complete(), "Text", "Complete")
 	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+L=#cycle view): a tap toggles the last two; with the"
 		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")

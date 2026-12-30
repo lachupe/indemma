@@ -556,6 +556,13 @@ func check_window_link() -> void:
 	check(link.sent.back() == "read 24" and room.selected_post == -1, "pending article cannot redirect board actions")
 	link.terminal_output.emit("First letter.\no HP:Fine>", "mud", true)
 	check(room.selected_post == 24 and room.pane.current_doc.get("body") == "First letter.", "board actions follow the received post")
+	app.console.remember("kill troll", false)
+	app.console.focus_input()
+	ReverseSearch.press(app.console.input)
+	check(app.console.search.running(), "a search runs in the command line under the board's window")
+	room.reply_button.pressed.emit()
+	check(not app.console.search.running() and app.console.input.text == "reply 24 ", "Reply ends it and puts its own line there: '%s'" % app.console.input.text)
+	app.console.input.clear()
 	room.viewer_toggle.button_pressed = true
 	room.board_query.text = "#26"
 	room.board_go.pressed.emit()

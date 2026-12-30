@@ -2,7 +2,6 @@ class_name ReverseSearch
 extends PanelContainer
 
 signal taken(text: String, index: int)
-signal closed
 
 const ROWS: int = 6
 const GAP: float = 4.0
@@ -10,26 +9,19 @@ const MARGIN: float = 4.0
 
 var field: LineEdit
 var lines: Callable
-var title: String = "Search back"
+var title: String
 var search := LineSearch.new()
 var heading: Label = HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var rows: Array[Button] = []
 var _first: int = 0
 var _typed: String = ""
 var _typed_caret: int = 0
+var _placed_by: Rect2 = Rect2()
 var _chosen_box: StyleBoxFlat = HudStyle.panel(&"button_pressed", MARGIN, true)
 var _plain_box: StyleBoxEmpty = HudStyle.margins(MARGIN)
 
 static func attach(on: LineEdit, from: Callable, called: String = "Search back") -> ReverseSearch:
-	var made := ReverseSearch.new()
-	made.field = on
-	made.lines = from
-	made.title = called
-	on.text_changed.connect(func(_text: String) -> void: made.refresh())
-	on.gui_input.connect(made._on_field_input)
-	on.editing_toggled.connect(func(editing: bool) -> void:
-		if not editing:
-			made.cancel())
+	var made := ReverseSearch.new(on, from, called)
 	on.add_child(made)
 	return made
 
@@ -46,7 +38,22 @@ static func press(control: Control) -> bool:
 		return false
 	return search_here.step(1) if search_here.running() else search_here.start()
 
-func _init() -> void:
+static func accept(control: Control) -> bool:
+	var search_here: ReverseSearch = of(control)
+	if search_here == null or not search_here.running():
+		return false
+	search_here.take()
+	return true
+
+func _init(on: LineEdit, from: Callable, called: String) -> void:
+	field = on
+	lines = from
+	title = called
+	on.text_changed.connect(func(_text: String) -> void: refresh())
+	on.gui_input.connect(_on_field_input)
+	on.editing_toggled.connect(func(editing: bool) -> void:
+		if not editing:
+			cancel())
 	name = "ReverseSearch"
 	visible = false
 	top_level = true
@@ -70,6 +77,13 @@ func _init() -> void:
 		column.add_child(row)
 		rows[place] = row
 
+func _ready() -> void:
+	set_process(running())
+
+func _process(_delta: float) -> void:
+	if field.get_global_rect() != _placed_by:
+		_place()
+
 func running() -> bool:
 	return visible
 
@@ -86,7 +100,16 @@ func start() -> bool:
 		field.edit()
 	search.start(given, _typed)
 	visible = true
+	set_process(true)
 	_show()
+	return true
+
+func start_matching() -> bool:
+	if field.text.strip_edges().is_empty() or not start():
+		return false
+	if search.found.is_empty():
+		cancel()
+		return false
 	return true
 
 func refresh() -> void:
@@ -97,11 +120,19 @@ func refresh() -> void:
 func step(by: int) -> bool:
 	if not running():
 		return false
+	search.ask(field.text)
+	if by < 0 and search.at <= 0:
+		cancel()
+		return true
 	search.step(by)
 	_show()
 	return true
 
 func take() -> bool:
+	refresh()
+	return _hand_over()
+
+func _hand_over() -> bool:
 	var index: int = search.chosen_index()
 	if not running() or index < 0:
 		return false
@@ -116,9 +147,9 @@ func cancel() -> void:
 
 func _close(text: String, caret: int) -> void:
 	visible = false
+	set_process(false)
 	field.text = text
 	field.caret_column = caret
-	closed.emit()
 
 func _show() -> void:
 	var total: int = search.found.size()
@@ -135,6 +166,7 @@ func _show() -> void:
 
 func _place() -> void:
 	var line: Rect2 = field.get_global_rect()
+	_placed_by = line
 	custom_minimum_size.x = line.size.x
 	reset_size()
 	var above: float = line.position.y - size.y - GAP
@@ -142,7 +174,7 @@ func _place() -> void:
 
 func _on_row_pressed(place: int) -> void:
 	search.at = _first + place
-	take()
+	_hand_over()
 
 func _on_field_input(event: InputEvent) -> void:
 	if not running():

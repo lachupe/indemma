@@ -429,7 +429,7 @@ func edit_command(action: String) -> void:
 				return
 			match action:
 				"earlier":
-					if not search.step(1):
+					if not search.step(1) and (recalling() or not search.start_matching()):
 						recall(-1)
 				"later":
 					if not search.step(-1):
@@ -457,8 +457,6 @@ func delete_word_before_caret() -> void:
 		input.delete_text(start, end)
 
 func complete() -> bool:
-	if search.running():
-		return search.take()
 	var text: String = input.text
 	var caret: int = input.caret_column
 	if not (_completing and text == _completed_text and caret == _completed_caret):
@@ -1347,7 +1345,10 @@ func render_new(view: TabView) -> bool:
 func show_channel(tab: String) -> void:
 	if not tab in CHANNELS:
 		return
+	var lines_of: String = history_tab()
 	channel = tab
+	if history_tab() != lines_of:
+		search.cancel()
 	if tabs.current_tab != CHANNELS.find(tab):
 		tabs.current_tab = CHANNELS.find(tab)
 	mark_unread(tab, false)

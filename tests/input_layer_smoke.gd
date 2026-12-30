@@ -131,7 +131,8 @@ func search_sent_lines() -> void:
 	await press("Escape")
 	check(not console.search.running() and console.input.text == "orc" and console.is_typing() and link.sent.is_empty(),
 		"Escape ends the search and gives the line back, still typing: '%s' %s" % [console.input.text, link.sent])
-	await press("Ctrl+R")
+	await press("Up")
+	check(console.search.running() and console.search.search.chosen() == "say newer orc", "Up with something typed searches for it too: '%s'" % console.search.search.chosen())
 	await press("Tab")
 	check(not console.search.running() and console.input.text == "say newer orc" and link.sent.is_empty(), "Tab takes the line to change: '%s'" % console.input.text)
 	console.propose("older")
