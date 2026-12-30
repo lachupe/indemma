@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Walks beside the Carrock go round the rock and end where they ended before; other walks are unchanged"}
+topic_plan: "self"
+fast_check: "walk_round_smoke"
+deep_check: "arrival_spots_smoke, path_walk_smoke"
 ---
 
 # FIX.2409 — A figure walks straight through a great rock or other large model between two rooms
