@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The 13 ways stand where their hinge side puts them"}
 topic_plan: "self"
 fast_check: "gate_unknown_beyond_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2383-hung-cloths-1230"
+worktree: "mume3d-bf-2383"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2383", "branch": "fix/2383-hung-cloths-1230", "started": "2026-12-30T05:59:45Z"}
 ---
 
 # FIX.2383 — Cloths and two growths hung from the other side of a way still stand a little off
