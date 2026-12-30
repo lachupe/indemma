@@ -6,23 +6,27 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "found, the door is open to the eye from both sides; unfound, the wall is whole"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2389 — A found hidden door in a tower wall stays covered by the tower's stone
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: read from code and data on 2026-12-30 while working on MAPEDIT.1642, not reported by a player.
+Outcome: a hidden door in a tower's wall that the player has found stands open to the eye from both sides; before that the wall stays whole and gives nothing away.
+Depends on: nothing.
+Constraints: ADR 0504 (hidden ways are never given away); the bake decides a door's look, the game only its state.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Once found, the door between 5581 and 5588 is seen from both rooms, not covered by the tower's wall.
+- Before it is found, the wall is whole from both rooms and nothing marks the place.
+- The other hidden side faces of tower rooms (25 counted) are each checked and listed.
+
+Capture rooms: 5581 5588
 
 ## Validation
 
