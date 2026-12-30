@@ -43,10 +43,6 @@ LOWERED = ("low", "crest", "crest_gaps")
 HAND_RAIL = "hand_rail"
 
 
-def pack_has(pack, piece):
-    return wall_packs.has(pack, wall_kits.way_files()[piece])
-
-
 def under_assets(path):
     return path[len(ASSETS):] if path.startswith(ASSETS) else path
 
@@ -590,7 +586,7 @@ def face_pack(face):
 
 
 def mouth_piece(family):
-    return "gate_rock" if pack_has(wall_packs.pack_of(family), "gate_rock") else "gate"
+    return "gate_rock" if wall_packs.has(family, "gate_rock") else "gate"
 
 
 def by_cause(faces):

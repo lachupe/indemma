@@ -555,6 +555,15 @@ class MadeUpLayer(unittest.TestCase):
         self.assertIn("space:s3", layer["spaces"])
         self.assertEqual(layer["rooms"]["mume:1"]["local"].get("grow"), "ne")
 
+    def test_force_never_puts_back_what_a_hand_removed(self):
+        self.apply()
+        layer = layer_of(self.path)
+        del layer["spaces"]["space:s2"]
+        with open(self.path, "w") as handle:
+            json.dump(layer, handle)
+        self.assertIn("spaces space:s2", self.apply(force=True))
+        self.assertNotIn("space:s2", layer_of(self.path)["spaces"])
+
     def test_a_spec_applied_before_the_list_keeps_fix_256s_rule(self):
         self.apply()
         os.remove(os.path.join(pbh.APPLIED, "made-up.json"))

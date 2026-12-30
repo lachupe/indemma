@@ -1,7 +1,5 @@
 # tier: fast
 extends "res://tests/test_support.gd"
-## FIX.66b: a street beside a short room has frame ground at the unused strip,
-## while its perimeter, indoor walls, authored sides and doorways remain closed.
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const MapReportTool = preload("res://tools/map_report.gd")
@@ -67,8 +65,7 @@ func partial_cell(side: int) -> void:
 	var pieces: Array = view.long_sides[side]
 	check(pieces.size() == 2, "Short neighbour splits the side into two pieces")
 	if pieces.size() == 2:
-		check(str(pieces[0][3]["kind"]) == "none", "Unused strip draws as frame ground")
-		check((pieces[0][1] as Node3D).find_children("*", "MeshInstance3D", true, false).is_empty(), "No standalone wall mesh in the strip")
+		check_eq(str(pieces[0][3]["kind"]), "stone", "A city's own side stays walled beside unclaimed ground")
 		check(str(pieces[1][3]["kind"]) == "stone", "Shared side keeps the neighbour's wall")
 	check(view.boundary_styles[(side + 2) % 4] != "none", "Town perimeter remains closed")
 	var report: Dictionary = MapMeasures.measure(map, map.layout, BakedFixture.baking(overlay))
@@ -98,13 +95,11 @@ func geometry_exclusions() -> void:
 	DiscoveryPolicy.of(map).visited["2"] = true
 	check(not SideGaps.runs(map.layout, "1", 2, map.drawn).is_empty(), "Entered neighbour enables the frame-ground treatment")
 	DiscoveryPolicy.of(map).enabled = false
-	# The short room leaves the whole side empty when it stands back from the street.
-	# This follows the whole-side rendering path rather than build_segments().
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {"2": {"at": [1.25, 0.25, 0],
 		"size": {"cells": [0.5, 0.5]}}})
 	check(SideGaps.runs(map.layout, "1", 2) == [Vector2(-0.5, 0.5)], "A room set back inside the adjacent cell leaves the full interval unused")
 	var view: MapRoomView = build(map, LayoutOrder.empty_overlay(), 2)
-	check(view.long_sides[2].is_empty() and view.boundary_styles[2] == "none", "Whole side opens onto the frame's ground too")
+	check(view.long_sides[2].is_empty() and view.boundary_styles[2] == "stone", "A whole side of unclaimed ground stays walled too")
 	view.free()
 
 func protected_boundaries() -> void:

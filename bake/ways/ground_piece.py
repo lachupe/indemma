@@ -1,4 +1,5 @@
-"""Which piece draws a ground way (GroundWays.choose): the hand's kind, then the words of the pair (ladder, ledge), then the profile:
+"""Which piece draws a ground way (GroundWays.choose): the hand's kind, then the door's own name (a path: the ledge cut up a face), the words of the pair (ladder,
+ledge), then the profile:
 a face climbed by a ladder or a ledge (a face taller than a ladder climbs, ladder_most(), always a ledge: the switchback cut up it), a slope
 walked as a path or steps; an arrow where no piece can be drawn off the land."""
 from __future__ import annotations
@@ -34,7 +35,7 @@ def _with_faces(way, face):
     way["faces"] = faces if faces else [face]
 
 
-def choose(way, hand, said="", wide=True):
+def choose(way, hand, said="", wide=True, path=False):
     rise, run = float(way["rise"]), float(way["run"])
     way["chosen_by"] = "profile"
     if hand == "ledge":
@@ -53,8 +54,8 @@ def choose(way, hand, said="", wide=True):
     if run < gf.SAMPLE:
         return "arrow" if abs(rise) > gf.FLAT else "path"
     section = way["profile"]
-    ladder_said = _said("ground_ways.LADDER_WORDS", said)
-    ledge_said = not ladder_said and _said("ground_ways.LEDGE_WORDS", said)
+    ladder_said = not path and _said("ground_ways.LADDER_WORDS", said)
+    ledge_said = path or (not ladder_said and _said("ground_ways.LEDGE_WORDS", said))
     if not way["land"]:
         if abs(rise) <= gf.FLAT:
             return "path"

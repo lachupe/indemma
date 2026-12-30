@@ -73,8 +73,8 @@ class ExitRuleParity(unittest.TestCase):
                          {key for key, row in self.doc["rows"].items() if row["door"]})
 
     def test_the_read_map_holds_no_one_face_door_on_a_two_way_side(self):
-        """Every reader of the seed (mapxml, the room catalogue, map_seed.neutral) holds a DOOR only where door_face() says; a hidden door
-        on one face of a two-way side (5 west, 6919 west) hides nothing (FIX.928)."""
+        """Every reader of the seed (mapxml, the room catalogue, map_seed.neutral) holds a DOOR only where door_face() says; a face with no
+        door that the map flags hidden is a hidden way all the same (FIX.2143)."""
         from bake.room_rules.room_facts.catalogue import Catalogue
         seen = Catalogue.read(self.map)
         neutral = {"%s:%s" % (r["id"], e["dir"]): e for r in map_seed.neutral(map_seed.read(self.map))["rooms"] for e in r["exits"]}
@@ -85,7 +85,7 @@ class ExitRuleParity(unittest.TestCase):
         west = seen.rooms["5"]["exits"]["west"]
         self.assertEqual((west["door_name"], west["door_flags"], west.get("map_door")), ("rock", ["HIDDEN"], True))
         self.assertNotIn("map_door", seen.rooms["5"]["exits"]["up"])
-        self.assertNotIn(("5", "west"), mapxml.hidden_ways(mapxml.rooms_of(self.map)))
+        self.assertIn(("5", "west"), mapxml.hidden_ways(mapxml.rooms_of(self.map)))
 
     def test_the_map_holds_each_exit_flag(self):
         """Every flag MMapper writes (tools/mm2_xml.py; EXIT written inverted, as NO_EXIT) is on some exit of the map."""
@@ -200,12 +200,14 @@ class MapDoors(unittest.TestCase):
         self.assertEqual(found[:12], [], "a door read on one face of a two-way side")
 
     def test_a_face_that_is_no_door_keeps_the_words_of_its_door(self):
-        """The fixture's 5 west (a hidden door on one face of a two-way side) draws no door and is no secret, but keeps its name for typing:
-        map_door marks it, the name stays (FIX.928)."""
+        """The fixture's 5 west (a hidden door on one face of a two-way side) draws no door but keeps its name for typing:
+        map_door marks it, the name stays (FIX.928). It is a secret until found (FIX.2143)."""
         from bake.room_rules.room_facts.catalogue import Catalogue
+        from bake.room_rules.room_facts.presentation import secret_door
         west = Catalogue.read(fixture()[1]).rooms["5"]["exits"]["west"]
         self.assertNotIn("DOOR", west["flags"])
         self.assertEqual((west["door_name"], west.get("map_door")), ("rock", True))
+        self.assertTrue(secret_door(west))
 
     def test_the_reported_cave_has_no_door_west(self):
         """MAPEDIT.1362, Sinister-looking Cave 6919: "West for sure has no door. None at all. The western room confirms it." """

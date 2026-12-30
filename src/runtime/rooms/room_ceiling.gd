@@ -400,7 +400,7 @@ static func aligned(rect: Rect2, other: Rect2, side: int) -> bool:
 	return along.y - along.x >= (rect.size.y if side % 2 == 0 else rect.size.x) - 0.01
 
 static func lifted(mesh: ArrayMesh, relief: PackedFloat32Array, turn: int, scale: float = 1.0) -> ArrayMesh:
-	if mesh == null or not rises(relief):
+	if mesh == null or not relief_lifts(relief):
 		return mesh
 	var result := ArrayMesh.new()
 	for surface: int in range(mesh.get_surface_count()):
@@ -408,7 +408,7 @@ static func lifted(mesh: ArrayMesh, relief: PackedFloat32Array, turn: int, scale
 		GpuReadback.add_held(result, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return result
 
-static func rises(relief: PackedFloat32Array) -> bool:
+static func relief_lifts(relief: PackedFloat32Array) -> bool:
 	if relief.size() < ReliefMaths.LIFT_AT + 9:
 		return false
 	for k: int in range(9):
@@ -513,6 +513,10 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		if look.is_empty():
 			kind = hall_kind(hall, kind)
 		large = large or bool(hall.get("large", false))
+	var stairwell: bool = not ROCKY.has(kind) and is_stairwell(catalogue, overlay, id)
+	if stairwell and hall.is_empty() and catalogue.layout != null:
+		var layout: MapLayout = catalogue.layout
+		above = not layout.taken_by(layout.rect_of(id), layout.frame_of(id), layout.storey_of(id) + 1, [id]).is_empty()
 	var sides: Array[String] = []
 	var across: Array[String] = []
 	var timber: Array[bool] = []
@@ -557,11 +561,11 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		var rocky: bool = ROCKY.has(kind)
 		var share: float = ROCK_SHARE if rocky else VAULT_SHARE
 		var form: float = 0.0 if kind == TIMBER else minf(total, clampf(total * share, float(RISE.get(ROCK if rocky else kind, 0.0)), ROCK_MOST if rocky else VAULT_MOST))
-		var most: float = LIFT_MOST_UNDER if rocky or kind == HEWN else LIFT_MOST_ROOFED
+		var most: float = LIFT_MOST_UNDER if rocky or kind == HEWN or stairwell else LIFT_MOST_ROOFED
 		var high_rock := kind == ROCK and not hall.is_empty() and total - form > most \
 			and str(catalogue.layout.space_of(id)) in TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")
 		var apart := (unseen or high_rock) and catalogue.layout != null and catalogue.layout.frame_of(id) != MapLayout.WORLD
-		if unseen:
+		if unseen or stairwell:
 			form = 0.0
 			if not apart:
 				total = minf(total, most)
@@ -604,6 +608,12 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	if styles.is_empty():
 		_outlines[id] = outline
 	return outline
+
+static func is_stairwell(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var stated: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
+	var ways: Dictionary = TypedRead.dict(stated, "ways")
+	return TypedRead.num(stated, "ceiling_rise") >= Grid.LEVEL_HEIGHT \
+		and BakedRooms.SIDES.any(func(side: String) -> bool: return TypedRead.text(ways, side) == "stairs")
 
 const VAULT_SHARE: float = 0.3
 const VAULT_MOST: float = 4.0
@@ -2077,7 +2087,7 @@ static func rock_drawn(view: MapRoomView, plan: Dictionary, point: Vector3) -> f
 	return rock_height(plan, at.x, at.y)
 
 static func lifted_height(relief: PackedFloat32Array, plan: Dictionary, face: PackedVector3Array, at: Vector2, flat: float) -> float:
-	if not rises(relief):
+	if not relief_lifts(relief):
 		return flat
 	var turn: int = TypedRead.int_of(plan, "turn")
 	var scale: float = TypedRead.num(plan, "scale")

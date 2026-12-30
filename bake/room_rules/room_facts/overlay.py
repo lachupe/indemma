@@ -126,6 +126,19 @@ def _stored_key(key):
     return ":" in key and not keys.server_id_of(key)
 
 
+def withhold(candidate, fields):
+    if not fields:
+        return
+    rooms = {}
+    for key, line in (candidate.get("rooms") or {}).items():
+        if isinstance(line, dict):
+            line = {name: value for name, value in line.items() if name not in fields}
+            if not line:
+                continue
+        rooms[key] = line
+    candidate["rooms"] = rooms
+
+
 def bind_rooms(candidate, catalogue, own=False):
     def bound_key(key):
         if not _stored_key(key):
@@ -255,7 +268,7 @@ class Overlay:
         self.data, self.found = data, found
 
     @classmethod
-    def load(cls, catalogue, project=PROJECT, layers=DEFAULTS, props=None):
+    def load(cls, catalogue, project=PROJECT, layers=DEFAULTS, props=None, withheld=()):
         """The layers laid over each other, lowest first. `props`: {overlay key: entry} of the props pieces (bake/props/kinds.py ROOM), laid in
         as the layer after PROPS_AFTER; None for none."""
         data, found = empty(), {}
@@ -264,6 +277,7 @@ class Overlay:
             if "found" in candidate:
                 found = candidate["found"]
                 continue
+            withhold(candidate, withheld)
             bind_rooms(candidate, catalogue)
             layer(data, candidate)
             for rid, line in candidate["rooms"].items():

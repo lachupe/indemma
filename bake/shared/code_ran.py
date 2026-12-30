@@ -16,7 +16,8 @@ that ran the code. A forked worker inherits the monitoring and closes its own fi
 step's spool). Records nest: a file joins every record running, except that a step record is a boundary for the step records outside it (a step's set
 holds only the code that made its own pieces). native.library(name) hands its kernel's source to the record (kernel()). A memo (memo()) keeps the
 files its fill ran and hands them to the running record on a hit. A result read back from a cache hands its recorded code (saw()). A file's sum is the
-one it had when it joined the record: a file edited while the record ran is held as CHANGED, which no later sum equals. A set never depends on what
+one of the text the process loaded: a file edited after its module's load (in a forked worker: the worker's own) is held as CHANGED, which no
+later sum equals. A set never depends on what
 the process ran before. The data files a module's body read while it was imported (directly or through a memo) join the separate data channel of every record
 that module's code joins (IMPORT_DATA, hand_up()). A memo's entry keeps the data its fill read and hands it on at every hit to the records'
 data channel and to the module being imported. Code sets contain only code; a step keys tables beside code and ingests per-room data (ADR 0356). A read is
@@ -202,6 +203,23 @@ def _stamp(path):
         return None
 
 
+_LOADED = {}
+
+
+def _load(path):
+    if not path.startswith("<") and not path.startswith(LIBRARIES):
+        held = _real(path)
+        _LOADED[held] = _stamp(held)
+
+
+def _joined(path):
+    return _LOADED.get(_real(path)) or _stamp(path)
+
+
+def _spool_file(run, path, stamp):
+    _spool(run.spool, "file\t%s\t%s" % (json.dumps(stamp), path))
+
+
 def _under(run, path):
     if path.startswith(run.under):
         held = path
@@ -217,9 +235,9 @@ def _under(run, path):
 def _held(run, use, pid):
     if use not in run.files:
         run.files.add(use)
-        run.stamps.setdefault(use, _stamp(use))
+        run.stamps.setdefault(use, _joined(use))
         if run.spool is not None and pid != run.owner:
-            _spool(run.spool, use)
+            _spool_file(run, use, run.stamps[use])
 
 
 def _code_key(code):
@@ -351,9 +369,10 @@ def _release_tool():
 class Run:
     """One record. `files`: every file it holds (absolute paths); `ran`: those whose code ran in this process while it was open, or that were
     calling when it began, `codes` those functions' code objects (the import rule closes them by these, close()); the rest were handed over
-    already closed (saw(), a forked worker's spool). `stamps`: each file's identity and timestamps when it joined. `begun`: the stack's frames when it began,
-    held while it runs: a function started under it while an import runs is import time. `sets`: the code sets of kept entries compared while it was
-    the innermost record (hit()), each with its files, None where one differs."""
+    already closed (saw(), a forked worker's spool). `stamps`: each file's identity and timestamps when its module was loaded, or when it
+    joined where no load was seen. `begun`: the stack's frames when it began, held while it runs: a function started under it while an import
+    runs is import time. `sets`: the code sets of kept entries compared while it was the innermost record (hit()), each with its files, None
+    where one differs."""
 
     def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True, data=False, release=False, calculation=None):
         self.name = name
@@ -451,9 +470,15 @@ class Run:
             line = raw.decode()
             if line.startswith("data\t"):
                 _merge_data(self.data, json.loads(line[5:]))
-            elif line and line not in self.files:
-                self.files.add(line)
-                self.stamps.setdefault(line, _stamp(line))
+            elif line.startswith("file\t"):
+                stamp, path = line[5:].split("\t", 1)
+                stamp = tuple(json.loads(stamp) or ()) or None
+                self.files.add(path)
+                if self.stamps.setdefault(path, stamp) != stamp:
+                    self.stamps[path] = CHANGED
+                    self.summed = None
+            elif line:
+                raise ValueError("a line of no kind in the code-ran spool %s: %r" % (self.spool, line))
 
     def take(self, recorded, root=ROOTS):
         """A recorded code set ({file name: sum}) joins this record alone: the code that made a piece this record's step copies."""
@@ -475,12 +500,12 @@ class Run:
         for path in closed:
             _data_held(self, IMPORT_DATA.get(path, {}))
         for path in closed:
-            self.stamps.setdefault(path, _stamp(path))
+            self.stamps.setdefault(path, _joined(path))
         if os.getpid() != self.owner:
             for run in receivers():
                 if run.spool is not None and run.owner != os.getpid():
                     for path in closed - run.files:
-                        _spool(run.spool, path)
+                        _spool_file(run, path, self.stamps[path])
                     run.files.update(closed)
                     _data_held(run, self.data)
         self.closing = (state, closed)
@@ -958,7 +983,9 @@ def loose_parts():
 
 def _opened(event, args):
     """A data file the computation opens for reading while a memo fills or a module's body is imported: it joins the memo fills running and
-    the module's IMPORT_DATA. The runner's reads (whose()) are no data."""
+    the module's IMPORT_DATA. The runner's reads (whose()) are no data. A module's body that starts keeps its file's stamp (_load())."""
+    if event == "exec" and args[0].co_name == "<module>":
+        _load(args[0].co_filename)
     if event != "open" or _MAKING or not (_STACK or _import_running()):
         return
     file, mode, flags = args
@@ -984,7 +1011,11 @@ def _loaded_before():
     """The release code loaded before this module, whose imports the audit hook did not see: a tools script, the file this process runs as
     __main__ under tools/, is held as UNKNOWN (close()). A module under bake/ and a tools library (a tools module imported by name) read
     no data before this module was loaded (tests/test_bake_import_contracts.py, ImportReads). The rest of the checkout (tests) is no
-    release's code."""
+    release's code. Every module loaded by then keeps its file's stamp as of now (_load())."""
+    for module in list(sys.modules.values()):
+        source = getattr(module, "__file__", None)
+        if isinstance(source, str) and source.endswith(".py"):
+            _load(source)
     path = entry_file()
     if path.startswith(TOOLS):
         IMPORT_DATA[path][path + UNKNOWN] = UNKNOWN

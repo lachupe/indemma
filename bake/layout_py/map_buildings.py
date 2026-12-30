@@ -166,8 +166,8 @@ def roof_facts(w, rooms_of, rooms, cells, around):
             "keeps_inside": keeps_inside(w, own, house), "domes": domes(w, own)}
 
 
-def records(w, layout, rooms, shelled):
-    index = MapBuildings(w, layout, shelled)
+def records(w, layout, rooms, shelled, grouped=True):
+    index = MapBuildings(w, layout, shelled, grouped)
     keys, clusters = {}, {}
     for room in rooms:
         rid = str(room)
@@ -201,8 +201,8 @@ def hole_records(w, layout):
 
 
 class MapBuildings:
-    def __init__(self, w, layout, shelled):
-        self.w, self.layout, self.shelled = w, layout, shelled
+    def __init__(self, w, layout, shelled, grouped=True):
+        self.w, self.layout, self.shelled, self.grouped = w, layout, shelled, grouped
         self.keys, self.buildings, self.rock, self.street = {}, {}, {}, {}
         self._links = None
         w.sky.forget()
@@ -312,7 +312,7 @@ class MapBuildings:
         space = ml.space_of(layout, room)
         for side in range(4):
             for other in ml.beside(layout, room, side):
-                if str(other) in layout.rooms and str(other) not in found and space_nesting.one_roof(layout, space, room, str(other)):
+                if str(other) in layout.rooms and str(other) not in found and space_nesting.one_roof(layout, space, room, str(other), self.grouped):
                     found.append(str(other))
         return found
 

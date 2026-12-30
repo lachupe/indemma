@@ -228,7 +228,10 @@ static func natural_look(look: Array) -> bool:
 	return look.size() > 4 and str(look[4]) == NATURAL_STONE
 
 static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:
-	if rock.is_empty() or natural_look(look) or WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():
+	if rock.is_empty() or natural_look(look):
+		return look
+	var path := TypedRead.text(facts, "path")
+	if WallKits.stone_of_file(path).is_empty() or WallKits.bare_rock(path.trim_prefix("res://assets/").get_basename()):
 		return look
 	return worn_look(look, rock)
 
@@ -248,7 +251,7 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 			outward = RectIndex.side_normal(int(face[1]))
 	if rock.is_empty() or outward == Vector3.ZERO:
 		return groups
-	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
+	var spur := WallKits.path_of(WallKits.stand_in(WallKits.DEFAULT_FAMILY), "spur")
 	var out: Dictionary = {}
 	for group: String in groups:
 		var row: Array = groups[group]
@@ -258,10 +261,11 @@ static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, she
 			out[group] = row
 			continue
 		var way: bool = path.get_file().begins_with("gate")
+		var lone: bool = path == spur or file == "cavekit/template-detail" or path.get_file() in FREE_STANDING
 		var towards: Array = []
 		var away: Array = []
 		for pose: Transform3D in poses_of(row[4]):
-			var into: float = (line - pose.origin).dot(outward) if path == spur or path.get_file() in FREE_STANDING else body_back(pose, path).dot(outward)
+			var into: float = (line - pose.origin).dot(outward) if lone else body_back(pose, path).dot(outward)
 			(towards if way or into > 0.0 else away).append(pose)
 		if not away.is_empty():
 			out[group] = ClosedBays.laid(row, str(row[0]), away)
