@@ -10,11 +10,12 @@ verification: {"scenario": "At 111069 no flat brown face shows behind the stones
 topic_plan: "self"
 fast_check: "heap_door_smoke"
 deep_check: "pictures of 111069 from both sides"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
 stage: "in-progress"
 branch: "fix/2238-stone-heap-1230"
 worktree: "mume3d-me-heap"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-heap", "branch": "fix/2238-stone-heap-1230", "started": "2026-12-30T14:50:00Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
+review: {"reviewer": "ab2a311a402b43acd", "model": "opus", "day": "2026-12-30", "sha": "4b7c4f4388b9", "verdict": "land", "check": ["heap_door_smoke"], "source": "<storage>/topics/mapfix-1230/review-2238.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # FIX.2238 — A shut heap of stones shows a flat brown board behind its stones (111069)
@@ -55,3 +56,14 @@ Round 3 at 901bbd5c67: gate rule and duplicate merge cured, heaps kept once buil
 ## Note 2026-12-30
 
 Decision (session lead): boulders of 225 triangles (compare3.jpg); large openings get larger boulders, so the count stays bounded.
+
+## Independent review 2026-12-30 · 4b7c4f4388b9 · ab2a311a402b43acd
+
+- reviewer: ab2a311a402b43acd
+- model: opus
+- day: 2026-12-30
+- sha: 4b7c4f4388b9
+- verdict: land
+- check: heap_door_smoke
+- source: <storage>/topics/mapfix-1230/review-2238.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
