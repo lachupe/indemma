@@ -61,3 +61,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Handed over: fix/2410-atop-the-carrock-1230 @ dbc7b6201e, gate passed; it contains FIX.2409. The top and the climb are recorded in data/places/model_tops.json (owner: ModelTop). Reviewed at b1b5029872; after it a broken-off climb goes on from where the figure is, and the figure and the people of 9601 use one spot. Left: the climb seen in motion, the push at the edge of the top measures sides from the old plate, the low plate beside the rock stays until a bake, others walking up are not checked.
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "Land everything, orga decides when it goes in, i will take a look later". The coordinator sets the time; the ticket stays open for the user's look.
