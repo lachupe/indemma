@@ -1044,7 +1044,23 @@ func check_loot() -> void:
 	check_get_all()
 	check_ground_in_fight()
 	check_bounded_containers()
+	check_waiting_look()
 	state(0)
+
+func check_waiting_look() -> void:
+	inventory.operations.cancel("")
+	carry([thing("a small sack")])
+	inventory.window.refresh()
+	fighting = true
+	var before: int = link.sent.size()
+	inventory.window.choose_tab(inventory.window._tab_ids.find("carried|sack|1"), true)
+	check(link.sent.size() == before and inventory.window.container_note.text == "Waiting to look inside…",
+		"a tab opened while the client may not send says it waits: %s" % inventory.window.container_note.text)
+	fighting = false
+	inventory._process(0.1)
+	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and looks by itself once it may: %s" % str(link.sent.slice(before)))
+	inventory.operations.cancel("")
+	inventory.window.choose_tab(0, false)
 
 func check_bounded_containers() -> void:
 	var clock := SessionClock.frozen_at(100000.0)

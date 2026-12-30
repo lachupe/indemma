@@ -1004,7 +1004,12 @@ func look_in(tab_id: String, source: String = "") -> bool:
 	# The player's Look in goes in a fight too (a corpse is looted while the next mob fights); the window's own waits.
 	if not (may_send() if source.is_empty() else may_speak()) or (operations.active and _operation_mutates):
 		refresh_status()
-		return false
+		if source.is_empty() or not may_send():
+			return false
+		_queued_look = tab_id
+		_queued_look_source = source
+		window.update_storage_note()
+		return true
 	if operations.active:
 		_queued_look = tab_id
 		_queued_look_source = source
@@ -1021,6 +1026,9 @@ func look_in(tab_id: String, source: String = "") -> bool:
 	else:
 		ctx.sink().send_auto_by(query, AutoCommands.SOURCE_INVENTORY, func() -> bool: return dispatch(query, true))
 	return true
+
+func waits_to_look(tab_id: String) -> bool:
+	return _queued_look == tab_id and not _queued_look_source.is_empty()
 
 ## Asks for the equipment and the inventory where what is known is stale and a request may go
 ## out. True when anything was asked.
@@ -1717,10 +1725,12 @@ func process_frame_work(_delta: float) -> void:
 			perform(command_for(source, window.command_target(queued.target)), source, queued.target)
 		else:
 			say_unnamed("The selected item changed during refresh. Select it again.", source, queued.target)
-	elif not operations.active and not _queued_look.is_empty():
+	elif not operations.active and not _queued_look.is_empty() and (_queued_look_source.is_empty() or may_speak()):
 		var tab_id: String = _queued_look
 		_queued_look = ""
-		look_in(tab_id, _queued_look_source)
+		if _queued_look_source.is_empty() or (window.shown_tab == tab_id and model.contents_of(tab_id).is_empty()):
+			look_in(tab_id, _queued_look_source)
+		window.update_storage_note()
 	elif confirmed_mode and not _recovery_commands.is_empty():
 		request_recovery()
 	if window.visible:

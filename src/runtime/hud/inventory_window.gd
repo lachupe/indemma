@@ -840,7 +840,9 @@ func update_storage_note() -> void:
 		else:
 			container_note.text = "Ground · %d rows · %d items" % [storage.order.size(), storage.visible_quantity()]
 		return
-	if (shown_tab.is_empty() and not model.inventory_known) or (not shown_tab.is_empty() and listing.is_empty()):
+	if not shown_tab.is_empty() and listing.is_empty() and controller != null and controller.has_method("waits_to_look") and bool(controller.call("waits_to_look", shown_tab)):
+		container_note.text = "Waiting to look inside…"
+	elif (shown_tab.is_empty() and not model.inventory_known) or (not shown_tab.is_empty() and listing.is_empty()):
 		container_note.text = "Contents not loaded"
 	elif bool(listing.get("closed", false)) and not shown_tab.is_empty():
 		container_note.text = "Container is closed"
