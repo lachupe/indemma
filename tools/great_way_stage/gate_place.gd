@@ -6,7 +6,7 @@ const _Carving = preload("res://tools/great_way_stage/moria_carving.gd")
 const _Corner = preload("res://tools/great_way_stage/corner_place.gd")
 const _Stones = preload("res://tools/great_way_stage/moria_stones.gd")
 const JOINT := 0.02
-const STUMP := 2.6
+const STUMP := 0.7
 const ROWS: Array[float] = [0.0, 1.0, 3.0, 6.0, 9.0, 12.0, 16.0, 20.0, 25.0, 30.0]
 const PROFILE: Array[float] = [0.17, 0.2, 0.26, 0.28, 0.28, 0.2, 0.12, 0.05, 0.0, 0.0]
 const RUNES: Array[Array] = [
@@ -31,6 +31,7 @@ class Work extends RefCounted:
 	var cheek := GreatWay.Sheet.new()
 	var carver: _Carving.Carver
 	var over: _Carving.Carver
+	var stumps: _Carving.Carver
 	var night := GreatWay.Sheet.new()
 	var gap_sheet := GreatWay.Sheet.new()
 	var bone_sheet := GreatWay.Sheet.new()
@@ -48,6 +49,8 @@ class Work extends RefCounted:
 		colours = TypedRead.dict(from, "colours")
 		carver = _Carving.Carver.new(built.root, looks())
 		over = aside("over")
+		stumps = aside("stumps")
+		stumps.root.visible = false
 		for entry: Variant in TypedRead.arr(from, "pools"):
 			var held := TypedRead.dict_of(entry)
 			if TypedRead.int_of(held, "room") == room:
@@ -598,8 +601,10 @@ class Work extends RefCounted:
 		var stand := ground(x - TypedRead.num(pier, "foot") * grow)
 		carver.light = pier_light
 		over.light = pier_light
+		stumps.light = pier_light
 		for hand: float in [-1.0, 1.0]:
 			(carver if hand > 0.0 else over).pier(x, half * hand, stand, TypedRead.num(ribs, "spring") + 0.5, pier, grow)
+		stumps.pier(x, -half, stand, TypedRead.num(ribs, "spring") + 0.5, pier, grow, STUMP)
 
 	func colonnade() -> void:
 		var ribs := TypedRead.dict(data, "ribs")
@@ -628,12 +633,10 @@ class Work extends RefCounted:
 		var grow := wide * 0.5 / TypedRead.num(size, "foot")
 		var reach := off + TypedRead.num(size, "head") * grow
 		over.light = colonnade_light
-		var stumps := aside("stumps")
 		stumps.light = colonnade_light
 		for hand: float in [-1.0, 1.0]:
 			over.pier(x + off * hand, back + wide * 0.5, top_height(), top, size, grow)
 			stumps.pier(x + off * hand, back + wide * 0.5, top_height(), top, size, grow, STUMP)
-		stumps.root.visible = false
 		over.solid("body", Vector3(x - reach, back, top - 0.05), Vector3(x + reach, back + wide, top + TypedRead.num(mouth, "lintel")), 0.12)
 		for part: _Carving.Carver in [over, stumps]:
 			part.hang_all()

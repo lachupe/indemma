@@ -28,6 +28,7 @@ const HALF_SOUTH_LINE := 2.0
 const HALF_MOUTH := 2.4
 const PIER_ALONG: Array[float] = [-24.0, -8.0]
 const PIER_OFF := 10.0
+const SOUTH_PIERS: Array[float] = [-24.0, -8.0, 35.65, 44.35, 48.0, 60.0]
 const GROOVE_OFF := 0.7524
 const GROOVE_IN := 1.27
 const FOOT_TOP := 2.85
@@ -253,6 +254,17 @@ func _check_lintel(built: _Place.Built) -> void:
 					hidden.append("z %.1f height %.1f" % [stand.z, high])
 	_none(hidden, "the lintel never hides the figure from the game camera on the way through the mouth")
 	check(_Gate.lintel_shown(built.data, STOPS[2] + Vector3(0.0, 20.0, -20.0), STOPS[2]), "the lintel stands seen from the plaza")
+	for shown: bool in [false, true]:
+		_Gate.show_south(built, shown)
+		var whole := built.root.get_node(^"over") as Node3D
+		var low := built.root.get_node(^"stumps") as Node3D
+		check(whole.visible == shown and low.visible != shown, "the south piers stand either whole or cut")
+	var stumps := Soup.new()
+	stumps.pour_all(built.root.get_node(^"stumps"))
+	for x: float in SOUTH_PIERS:
+		var level := stumps.top(Vector3(x + 0.013, 30.0, 32.0 - 0.2))
+		var floor_at := STOPS[2].y if x > 32.0 else 0.0
+		check(level > floor_at + 2.0 and level < floor_at + 7.0, "the cut pier at %.2f ends at %.2f" % [x, level])
 
 
 func _check_pictures(built: _Place.Built, soup: Soup, cut: Soup) -> void:

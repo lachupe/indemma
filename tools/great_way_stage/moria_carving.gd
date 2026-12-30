@@ -100,11 +100,11 @@ class Carver extends RefCounted:
 			under[i].x += floor_at
 		low += floor_at
 		turned("dark", centre, under, Vector2.ZERO)
-		_shaft(centre, shaft, clip, low, minf(top, floor_at + cut), grow)
-		if floor_at + cut < top:
-			var open := ring(centre, Vector2.ONE * shaft, clip, floor_at + cut)
+		_shaft(centre, shaft, clip, low, minf(top, low + cut), grow)
+		if low + cut < top:
+			var open := ring(centre, Vector2.ONE * shaft, clip, low + cut)
 			for i: int in open.size():
-				tri("body", at(x, n, floor_at + cut), open[i], open[(i + 1) % open.size()], Vector3.UP, 0.0)
+				tri("body", at(x, n, low + cut), open[i], open[(i + 1) % open.size()], Vector3.UP, 0.0)
 			return
 		var over: Array[Vector3] = [Vector3(top, shaft, clip)]
 		var y := top
