@@ -108,6 +108,33 @@ func check_high_passage() -> void:
 	check(head[3] >= ORIGIN + 0.6 + 3.59 and head[3] < head[4], "The beam rises to leave head room: %.2f" % [head[3] - ORIGIN - 0.6])
 
 
+func check_low_neighbour() -> void:
+	var plan := hall_plan()
+	plan["skirts"][3] = 5.3
+	var head: Array = Graded.lay(plan, ramp(), openings(), 1.0)["heads"].back()
+	check(head[0] == 3 and head[3] == 5.3, "The beam reaches down to a lower vault behind it: %s" % [head])
+
+
+func check_vault_height() -> void:
+	var hall := str(TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")[0])
+	var map := MapCatalogue.new()
+	var ways := {"low": {"east": "ramp"}, "ramp": {"west": "low", "east": "head"}, "head": {"west": "ramp"}}
+	var positions: Dictionary[String, Dictionary] = {}
+	add_room(map, "1", Vector3i.ZERO, {"east": "ramp"})
+	for id: String in ways:
+		var cell: Array = [ways.keys().find(id), 0, -1]
+		add_room(map, id, Vector3i(10 + cell[0], 0, -1), ways[id])
+		positions[id] = {"local": {"space": hall, "at": cell, "origin": "hand"}}
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({hall: {"rooms": ways.keys(), "front": "1 east", "origin": "hand", "display": "instance", "name": hall}}), null, positions)
+	map.layout.ground = GroundHeight.new(map.layout)
+	map.layout.grounds["ramp"] = {"f": -ORIGIN, "ed": ramp()}
+	map.layout.grounds["head"] = {"f": 0.0}
+	var free := {"edge": 5.03, "rise": 1.3, "cap": INF}
+	check(absf(Graded.high_end(map, "ramp", free) - ORIGIN) < 0.01, "The vault is measured from the ramp's high end: %.2f" % Graded.high_end(map, "ramp", free))
+	check(is_zero_approx(Graded.high_end(map, "head", free)), "A level hall keeps its vault")
+	check(is_equal_approx(Graded.high_end(map, "ramp", free.merged({"cap": 7.0}, true)), 0.67), "The vault stays under the room above it")
+
+
 func check_mesh() -> void:
 	var level := hall_plan()
 	var before := Ceiling.mesh_for(level)
@@ -207,6 +234,8 @@ func run() -> void:
 	check_piers()
 	check_sides()
 	check_high_passage()
+	check_low_neighbour()
+	check_vault_height()
 	check_mesh()
 	check_lamps()
 	check_window()

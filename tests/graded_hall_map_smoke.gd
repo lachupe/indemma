@@ -15,17 +15,20 @@ func closed_over(grade: Dictionary, level: float, side: int, along: float, top: 
 		return field[0] == side and field[1] <= along and along <= field[2] and field[3] <= level and field[4] >= top)
 
 
-func hall_vault_runs_level(room: String, map: MapCatalogue, overlay: MapOverlay) -> void:
+func hall_vault_runs_level(room: String, map: MapCatalogue, overlay: MapOverlay) -> int:
+	var compared := 0
 	var own := Ceiling.outline_of(map, overlay, room)
 	for beyond: String in own["across"]:
 		if beyond.is_empty():
 			continue
 		var theirs := Ceiling.outline_of(map, overlay, beyond)
-		if theirs["hall_id"] != own["hall_id"] or Graded.edge_of(map, beyond).size() > 0:
+		if theirs["hall_id"] != own["hall_id"] or str(own["hall_id"]).is_empty() or Graded.edge_of(map, beyond).size() > 0:
 			continue
 		var here := Ceiling.floor_of(map, room) + TypedRead.num(own, "edge") * MapLayout.room_scale(map.layout, room)
 		var there := Ceiling.floor_of(map, beyond) + TypedRead.num(theirs, "edge") * MapLayout.room_scale(map.layout, beyond)
 		check(absf(here - there) < 0.05, "One vault runs level from %s to %s: %.2f, %.2f" % [room, beyond, here, there])
+		compared += 1
+	return compared
 
 
 func hall_on_a_ramp(room: String, plan: Dictionary, edge: PackedFloat32Array, map: MapCatalogue) -> void:
@@ -71,6 +74,7 @@ func run() -> void:
 	index.configure(laid.catalogue)
 	var kit := WallKits.row("dwarven")
 	var ramps := 0
+	var compared := 0
 	for room: String in laid.catalogue.room_table.ids():
 		var edge := Graded.edge_of(laid.catalogue, room)
 		if edge.is_empty() or not Hall.selected(laid.catalogue, room, kit):
@@ -81,7 +85,8 @@ func run() -> void:
 		view.free()
 		if plan.has("grade"):
 			ramps += 1
-			hall_vault_runs_level(room, laid.catalogue, laid.overlay)
+			compared += hall_vault_runs_level(room, laid.catalogue, laid.overlay)
 			hall_on_a_ramp(room, plan, edge, laid.catalogue)
 	check(ramps > 0, "A dwarven hall on a ramp is measured from its floor")
+	check(compared > 0, "A ramp's vault is compared with the hall it belongs to")
 	end_test()
