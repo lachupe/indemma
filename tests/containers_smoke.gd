@@ -66,6 +66,7 @@ func run() -> void:
 	check(view.contents in app.features and view.contents.get_parent() == app,
 		"and brought the room contents in as a feature of its own")
 	check(view in app.context_providers, "it offers items in the room menu")
+	check(app.actor.get_node_or_null("Bond") != null, "the player's own figure has its faint circle")
 	var before: String = JSON.stringify(app.overlay.data)
 
 	await spawned_checks()
@@ -96,20 +97,6 @@ func static_checks() -> void:
 	check("loot" in RoomSpots.SPOTS, "the loot spot is one of the room's places, for the editor to set")
 	for model: String in ["Chest_Closed", "Chest_Open", "Padlock", "Bag", "Backpack"]:
 		check(ContainerView.model_mesh(model) != null, "the %s model is installed" % model)
-
-	var camera := Camera3D.new()
-	root.add_child(camera)
-	camera.global_position = Vector3(0.0, 30.0, 0.0)
-	check(is_equal_approx(ContainerView.ring_alpha(camera, Vector3.ZERO), 1.0), "at room framing the ring shows in full")
-	camera.global_position = Vector3(0.0, 100.0, 0.0)
-	var halfway: float = ContainerView.ring_alpha(camera, Vector3.ZERO)
-	check(halfway > 0.1 and halfway < 0.9, "pulling back fades it")
-	camera.global_position = Vector3(0.0, 200.0, 0.0)
-	check(is_zero_approx(ContainerView.ring_alpha(camera, Vector3.ZERO)), "and far out it is gone, as a nameplate is")
-	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = 400.0
-	check(is_zero_approx(ContainerView.ring_alpha(camera, Vector3.ZERO)), "an orthographic view is judged by its size")
-	camera.queue_free()
 
 	var unknown: Array = ContainerView.menu_entries(SessionReaders.new().classifier(), chest(0, CHEST_LINE, "chest", {}))
 	check(unknown.size() == 9 and str(unknown[0][0]) == "-" and str(unknown[0][1]) == "A wooden chest stands in the corner",
@@ -222,10 +209,9 @@ func refresh_checks() -> void:
 	catalogue.room_table.set_server("here", "71")
 	check(probe.frames(1) == 1 and probe.shown.size() == 2 and probe.scans == 1, "late room mapping draws two chests with one occupancy scan")
 	var previous: Node3D = probe.node_of(0)
-	var previous_ring: Node3D = probe.shown[0]["ring"] if not probe.shown.is_empty() else null
 	probe.current = null
 	var missing: int = probe.frames(120)
-	check(missing == 1 and not is_instance_valid(previous) and not is_instance_valid(previous_ring) and probe.shown.is_empty(), "a missing view clears chests once")
+	check(missing == 1 and not is_instance_valid(previous) and probe.shown.is_empty(), "a missing view clears chests once")
 	probe.current = room
 	check(probe.frames(1) == 1 and probe.shown.size() == 2, "the view returning restores both chests")
 	var replacement := FakeRoom.new()
@@ -238,9 +224,8 @@ func refresh_checks() -> void:
 	var before: int = probe.scans
 	reader.on_contents({"serverId": 72, "objects": [{"index": 0, "line": line, "name": "a deep well"}]})
 	check(probe.frames(1) == 1 and probe.node_of(0) == well and well.has_meta("observed"), "the fixture alone is tied to its prop")
-	var ring: Node3D = probe.shown[0]["ring"] if not probe.shown.is_empty() else null
 	reader.on_contents({"serverId": 72, "objects": []})
-	check(probe.frames(120) == 1 and not is_instance_valid(ring) and not well.has_meta("observed"), "empty contents release the fixture and ring once")
+	check(probe.frames(120) == 1 and not well.has_meta("observed"), "empty contents release the fixture once")
 	check(probe.scans == before, "fixture-only and empty listings skip placement scans")
 	print("container refreshes across 120 frames each, unlisted=%d unmatched=%d view lost=%d, fixture and empty scans=%d" % [unlisted, unmatched, missing, probe.scans - before])
 	probe.free()
@@ -309,10 +294,7 @@ func spawned_checks() -> void:
 		check(not bool(record["matched"]) and node.get_parent() == view.get_node("Observed"), "a chest no prop is stands by itself")
 		var within: Vector3 = app.window.placement(room).affine_inverse() * (app.window.global_transform.affine_inverse() * node.global_position)
 		check(absf(within.x) <= Grid.SIZE / 2 and absf(within.z) <= Grid.SIZE / 2, "and inside the room: %s in %s" % [within, room])
-		var ring: MeshInstance3D = record["ring"]
-		var material: StandardMaterial3D = ring.material_override
-		check(material.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and material.blend_mode == BaseMaterial3D.BLEND_MODE_ADD,
-			"its ring is unshaded and added, so it darkens nothing")
+	check(view.get_node("Observed").get_child_count() == view.shown.size(), "no ring is laid under a chest: only the chests are stood")
 	var plain: Dictionary = view.shown[0]
 	var stone: Dictionary = view.shown[1]
 	check((plain["node"] as Node3D).get_node("Chest").mesh == ContainerView.model_mesh("Chest_Closed"), "nothing known: a closed chest")
@@ -359,25 +341,7 @@ func spawned_checks() -> void:
 	plain = view.shown[0]
 	stone = view.shown[1]
 	check((plain["node"] as Node3D).get_node("Chest").mesh == ContainerView.model_mesh("Chest_Open"), "known open: the open chest")
-	check(float((plain["ring"] as Node).get_meta("strength")) < ContainerView.RING_STRENGTH, "known empty: a dimmer ring")
-	var plain_ring: MeshInstance3D = plain["ring"]
-	var stone_ring: MeshInstance3D = stone["ring"]
-	var shared: StandardMaterial3D = ContainerView.ring_material()
-	check(plain_ring.material_override == shared and stone_ring.material_override == shared,
-		"every ring draws with the one ring material the warm-up holds")
-	check(shared.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and shared.blend_mode == BaseMaterial3D.BLEND_MODE_ADD
-		and shared.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and shared.albedo_color.a == 1.0,
-		"the ring material is the additive unshaded see-through one, at full alpha")
-	check(plain_ring.transparency > stone_ring.transparency, "the dimmer ring is more transparent on its instance: %f > %f"
-		% [plain_ring.transparency, stone_ring.transparency])
-	var colour_before: Color = shared.albedo_color
-	ContainerView.shine(stone_ring, 0.5)
-	check(is_equal_approx(stone_ring.transparency, 1.0 - ContainerView.RING_STRENGTH * 0.5) and shared.albedo_color == colour_before,
-		"fading a ring changes its own transparency and leaves the shared material alone: %f" % stone_ring.transparency)
-	var warm: Array[Dictionary] = ContainerView.warm_drawn()
-	check((warm.back()["piece"] as MeshInstance3D).material_override == shared, "the warm-up's ring piece carries the same material")
-	for drawn: Dictionary in warm:
-		(drawn["piece"] as Node).free()
+	check(view.get_node("Observed").get_child_count() == view.shown.size(), "and known empty it has no ring either")
 	check(stone["padlock"] != null and bool((stone["padlock"] as Node).get_meta("pickproof"))
 		and ((stone["padlock"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.is_equal_approx(ContainerView.DARK_IRON),
 		"pickproof: the padlock in dark iron")
@@ -459,7 +423,7 @@ func fallen_checks() -> void:
 	check(flat_away(drawn.global_position, where) < 0.05,
 		"and lies where the rooster fell, %.2f units away" % flat_away(drawn.global_position, where))
 	check(not fowl in app.occupants.views.values() and app.occupants.figure_at(aim(fowl), app.rig.camera) < 0, "and is nobody to be targeted")
-	check(not is_instance_valid(view.shown[0].get("ring")), "with no ring round it")
+	check(not view.shown[0].has("ring"), "with no ring round it")
 	var plate: Nameplate = view.shown[0].get("label")
 	check(plate != null and plate.title == "corpse of Rooster",
 		"and says whose it is: %s" % (plate.title if plate != null else "nothing"))
@@ -886,7 +850,7 @@ func matched_checks(room: String, evidence: String) -> void:
 		"the listed chest is the one the words placed")
 	check(bool(prop.get_meta("observed", false)) and int(prop.get_meta("container_index", -1)) == 1,
 		"marked observed on its node, with its place in MUME's list")
-	check(view.get_node("Observed").get_child_count() == 1, "nothing is stood beside it but its ring")
+	check(view.get_node("Observed").get_child_count() == 0, "nothing is stood beside it, no ring either")
 	check(prop.get_node_or_null("OpenChest") != null, "known open, it is shown open")
 	check(prop.transform.is_equal_approx(placed), "it stays where the words put it")
 	app.body_facing = -saved_facing

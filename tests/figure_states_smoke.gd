@@ -148,8 +148,6 @@ func calls_of(name: String, args: Array, figure: EntityView) -> Array[Array]:
 			for light: Dictionary in lights():
 				carried.append([light])
 			return carried
-		"set_ring_tint":
-			return [[Color.RED]]
 		"set_hover":
 			return [[WorldHover.rim()], [null]]
 		"set_prop_overlay":

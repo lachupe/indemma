@@ -372,6 +372,7 @@ func _ready() -> void:
 	rig.middle_clicked.connect(func(_point: Vector2) -> void: camera_controller.reset_view())
 	add_child(actor)
 	actor.configure(Color(0.24, 0.8, 0.82), "")
+	actor.marks.set_bond(EntityView.Bond.SELF)
 	if GraphicsSettings.trial_lantern():
 		actor.set_carried_light(CarriedLight.TRIAL)
 		lighting.set_carried_light_color(CarriedLight.light_color(CarriedLight.TRIAL))

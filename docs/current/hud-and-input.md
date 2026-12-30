@@ -529,6 +529,14 @@ that door. There is no `#door` (ADR 0164): the shipped door keys are plain lines
 `open $map.door.north north`, keypad 5 `open $door`), the door aliases `oe ce` `open ${map.door.$1} $1`, the
 doors pack's keys `open $door`, and the door row's buttons send `open <word> <dir>` themselves.
 
+### Circles on the ground
+
+Only these stand on the ground (FEAT.909): the target's thick red ring and the selection's dashed blue one, and a thin,
+faint ring under oneself (cyan), a player of the group and a follower (green), and the follower orders go to (gold,
+a little wider); one of the group close to death has it in the danger colour, as faint (`BodyMarks.set_bond()`,
+`set_peril()`, `EntityView.BOND_ALPHA`). Every other figure, mob or player, has none: friend or foe is told by the name's
+colour. The short rings of an event (a social at the player) go by themselves.
+
 ### Input contexts and Escape
 
 Contexts stack, top-most first: dialog, command line, text, global, play (`InputBindings.CONTEXTS`). `InputController._input()`

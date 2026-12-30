@@ -332,7 +332,8 @@ static func words_over(node: Node3D, title: String) -> Nameplate:
 	return plate
 
 static func show_as_thing(view: EntityView, title: String) -> void:
-	view.marks.set_ring_shown(false)
+	view.marks.set_bond(EntityView.Bond.NONE)
+	view.marks.set_peril(false)
 	view.marks.set_targeted(false)
 	view.marks.set_chosen(false)
 	view.plate.set_marked(false)

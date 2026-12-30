@@ -3,8 +3,6 @@ extends RefCounted
 
 var view: EntityView
 var _solid: Dictionary[int, Array] = {}
-var _ring_material: StandardMaterial3D
-var _ring_node: MeshInstance3D = null
 var target_ring: MeshInstance3D
 var chosen_ring: MeshInstance3D
 var bond_ring: MeshInstance3D
@@ -43,42 +41,9 @@ func owns(child: Node) -> bool:
 	return child == target_ring or child == chosen_ring or child == bond_ring
 
 func forget_body() -> void:
-	_ring_node = null
-	_ring_material = null
 	_overlaid.clear()
 	_laid = null
 	_hover = null
-
-func mark(tint: Color) -> void:
-	if not view.stylised:
-		return
-	var ring := MeshInstance3D.new()
-	var disc := ShapeLibrary.make_torus(0.38, 0.44, 16)
-	ring.mesh = disc
-	var material := StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(tint, RING_ALPHA)
-	material.emission_enabled = true
-	material.emission = tint
-	material.emission_energy_multiplier = 0.3
-	ring.material_override = material
-	ring.position.y = 0.04
-	DrawReach.none(ring)
-	view.add_child(ring)
-	_ring_material = material
-	_ring_node = ring
-
-const RING_ALPHA: float = 0.5
-
-func set_ring_tint(tint: Color) -> void:
-	if _ring_material == null:
-		return
-	_ring_material.albedo_color = Color(tint, RING_ALPHA)
-	_ring_material.emission = tint
-
-func set_ring_shown(on: bool) -> void:
-	if _ring_node != null:
-		_ring_node.visible = on
 
 func set_targeted(on: bool) -> void:
 	if on and target_ring == null:
@@ -331,7 +296,8 @@ func _show_bond() -> void:
 		view.add_child(bond_ring)
 	var ring: Vector2 = EntityView.BOND_RING_PICKED if view.bond == EntityView.Bond.PICKED or view.peril else EntityView.BOND_RING
 	bond_ring.mesh = MaterialLibrary.shapes().torus(ring.x, ring.y, 24)
-	bond_ring.material_override = MaterialLibrary.standard(bond_colour(), 1.0, MaterialLibrary.UNSHADED)
+	bond_ring.material_override = MaterialLibrary.standard(Color(bond_colour(), EntityView.BOND_ALPHA), 1.0,
+		MaterialLibrary.UNSHADED | MaterialLibrary.ALPHA)
 	bond_ring.visible = true
 
 func set_affect(name: String, on: bool) -> void:
