@@ -14,12 +14,12 @@ verification: {"scenario": "Press I right after a command, in a fight, and first
 topic_plan: "self"
 fast_check: "inventory_smoke quiet_read_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "43af39e8c709 2026-12-30"
 landed_work: "9438b8589138"
-review: {"reviewer": "fable", "day": "2026-12-30", "sha": "1eb4c18dc8a6", "verdict": "land", "check": ["inventory_smoke", "quiet_read_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-inventory3-fable.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "43af39e8c709 2026-12-30"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["inventory_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "43af39e8c709 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; a review of what landed (6 commit(s) with changes after the judged 1eb4c18dc8a6); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Press I right after a command, in a fight, and first after login: equipment is asked in the frame of the press, inventory and ground on each reply; known contents stay shown"
+stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Press I right after a command, in a fight, and first after login: equipment is asked in the frame of the press, inventory and ground on each reply; known contents stay shown"
 ---
 
 # MAPEDIT.1776 — very long pause for the first time you open inventory. like 5 seconds at least
@@ -159,4 +159,14 @@ Decision recorded in ADR 0606: opening the inventory is the player's own command
 - check: inventory_smoke, quiet_read_smoke
 - remaining: none
 - source: storage/tmp/hardening/review-inventory3-fable.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-30 · dd87acf460a3 · indemma-reviewer (fresh, landed state)
+
+- reviewer: indemma-reviewer (fresh, landed state)
+- day: 2026-12-30
+- sha: dd87acf460a3
+- verdict: land
+- check: inventory_smoke
+- source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
