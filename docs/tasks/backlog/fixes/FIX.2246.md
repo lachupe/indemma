@@ -143,3 +143,7 @@ Built on fix/2246-loose-pieces-1230 @ c7785151c8797928ab01cbd5958cfdb9dfa31340 b
 ## Loose pieces, second half 2026-12-31
 
 fix/2246-loose-pieces-1230 @ 76f83188f8187f39edeb29d156d7e89df1eba2b4, on top of fix/2246-old-kit-fallbacks-1230 @ 30cc504200: the two wall kits name no loose piece, the shelf nothing drew is deleted (agreed by bc410bdf; the House kit lead was asked and has not answered). In review; no Godot run yet; .uid files of the two new scripts and the warm list come with the first run. Rides the next common bake.
+
+## Loose pieces reviewed 2026-12-31
+
+Reviews (not the builder) on 76f83188f8: LAND, ready for a first Godot run (storage/reviews-1230/review-2246-loose-pieces.md). Its one suggestion is built: loose_stone_smoke now lays whole cave floors, tip 0ca9db9af6fb508e53b02df91915a6fc40523591, not run yet. Second look before the run asked of bc410bdf.
