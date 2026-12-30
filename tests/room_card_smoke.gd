@@ -180,6 +180,7 @@ func run() -> void:
 	await least_height()
 	await in_the_game()
 	await place_mark_alone()
+	place_words()
 	end_test(1 if failed else 0)
 
 ## The place mark left of Details (the user, 2026-10-18): an instance's or a miniature's, none in the world.
@@ -201,6 +202,33 @@ func place_mark_alone() -> void:
 		check(shown == bool(case[1]) and between, "%s: the place mark %s, between copy and Details (mark x %.0f, details x %.0f)"
 			% [case[0], "shown" if case[1] else "hidden", mark.position.x, info.details_button.position.x])
 	info.queue_free()
+
+func place_words() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i(0, 0, 0), "A Gate", {})
+	add_room(map, "2", Vector3i(1, 0, 0), "A Street", {})
+	add_room(map, "3", Vector3i(1, 0, -1), "A Cellar", {})
+	add_room(map, "4", Vector3i(5, 0, 0), "A Road", {})
+	var layout: MapLayout = map.layout
+	layout.frames.spaces[&"space:test"] = {"name": "Bree", "display": "portal", "members": ["1", "2", "3"]}
+	for id: String in ["1", "2", "3"]:
+		layout.frames.frame_of[id] = &"space:test"
+	var been: Dictionary[String, bool] = {"1": true, "2": true}
+	var none: Dictionary[String, bool] = {}
+	check_eq(DrawnPlace.about(layout, "1", been, false), PackedStringArray(["Bree", "3 rooms on 2 storeys", "You have been in 2 of them"]), "an instance by name, its rooms, storeys and visits")
+	check_eq(DrawnPlace.about(layout, "1", none, false), PackedStringArray(["Bree", "3 rooms on 2 storeys"]), "no visit recorded, none told")
+	check_eq(DrawnPlace.about(layout, "1", been, true), PackedStringArray(["Bree", "You have been in 2 of its rooms"]), "while discovering no total is given away")
+	been["3"] = true
+	check_eq(DrawnPlace.about(layout, "1", been, true), PackedStringArray(["Bree", "You have been in 3 of its rooms, on 2 storeys"]), "only the storeys found are counted")
+	check_eq(DrawnPlace.about(layout, "4", been, false), PackedStringArray(), "the world is no place to tell of")
+	var info := InfoBar.new()
+	root.add_child(info)
+	info.show_place("Instance", Vector3i.ZERO, Vector3i.ZERO, "", "", func() -> PackedStringArray: return DrawnPlace.about(layout, "1", none, false))
+	check_eq(info.place_mark.get_tooltip(Vector2.ZERO), "In an instance: Bree\n3 rooms on 2 storeys", "the mark's tooltip")
+	check(info.place_mark.has_method(&"_make_custom_tooltip"), "laid out as the app's help cards are")
+	layout.frames.spaces[&"space:test"]["name"] = "space:test"
+	check_eq(info.place_mark.get_tooltip(Vector2.ZERO), "In an instance\n3 rooms on 2 storeys", "a place without a name keeps the plain words, never its key")
+	info.free()
 
 ## A figure's row from its record alone: the name, the colour, the one state, the word.
 func rows_alone() -> void:

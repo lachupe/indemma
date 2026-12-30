@@ -695,7 +695,10 @@ func update_room_details(away_first: bool = false) -> void:
 	var place_ours: Vector3i = place[2]
 	var place_inside: String = place[3]
 	var place_space: String = place[4]
-	hud.info.show_place(place_kind, place_mmapper, place_ours, place_inside, place_space)
+	var shown_room: String = body_view.current
+	hud.info.show_place(place_kind, place_mmapper, place_ours, place_inside, place_space, func() -> PackedStringArray:
+		var policy := DiscoveryPolicy.of(catalogue)
+		return DrawnPlace.about(catalogue.layout, shown_room, policy.visited, policy.enabled))
 	hud.info.show_flags(room_flags(body_view.current))
 	var place_slug: String = zones.place_for_room(catalogue, body_view.current)
 	hud.show_place_art(_art_for_room(body_view.current) if place_slug.is_empty() else {}, place_slug, zones.places)

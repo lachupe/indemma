@@ -71,7 +71,7 @@ var art_preview_title := HudStyle.text("", HudStyle.SMALL_SIZE, &"title")
 var art_preview_sub := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var _place_art: Dictionary = {}
 var place_art := PlaceArt.new()
-var place_mark := TextureRect.new()
+var place_mark := PlaceMark.new()
 const PLACE_MARK_PATHS: Dictionary = {
 	"Instance": "res://assets/ui/icons/instance.svg",
 	"Miniature": "res://assets/ui/icons/miniature.svg",
@@ -752,7 +752,22 @@ func copy_room_id() -> bool:
 func _place_name_line() -> void:
 	RoomNameLine.place(self)
 
-func show_place(kind: String, mmapper: Vector3i, ours: Vector3i, inside: String = "", space: String = "") -> void:
+class PlaceMark extends TextureRect:
+	var about := Callable()
+
+	func _get_tooltip(_at: Vector2) -> String:
+		if not about.is_valid() or tooltip_text.is_empty():
+			return tooltip_text
+		var told: PackedStringArray = about.call()
+		if told.is_empty():
+			return tooltip_text
+		var head: String = tooltip_text if told[0].is_empty() else "%s: %s" % [tooltip_text, told[0]]
+		return "\n".join(PackedStringArray([head]) + told.slice(1))
+
+	func _make_custom_tooltip(for_text: String) -> Object:
+		return HudStyle.help_card(for_text)
+
+func show_place(kind: String, mmapper: Vector3i, ours: Vector3i, inside: String = "", space: String = "", about: Callable = Callable()) -> void:
 	place_labels[0].text = "Type  " + kind
 	var mark_path: String = str(PLACE_MARK_PATHS.get(kind, ""))
 	place_mark.texture = load(mark_path) if not mark_path.is_empty() and ResourceLoader.exists(mark_path) else null
@@ -760,6 +775,7 @@ func show_place(kind: String, mmapper: Vector3i, ours: Vector3i, inside: String 
 		place_mark.visible = place_mark.texture != null
 		_place_name_line()
 	place_mark.tooltip_text = str(PLACE_MARK_TIPS.get(kind, ""))
+	place_mark.about = about
 	for axis: int in range(3):
 		var text: String = "%s  %d" % ["XYZ"[axis], mmapper[axis]]
 		if ours[axis] != mmapper[axis]:

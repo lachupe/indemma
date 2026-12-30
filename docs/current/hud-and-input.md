@@ -729,7 +729,9 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   flow when Settings › Interface › Room description is ticked; who is here and what lies here (`RoomList`, a row
   each, the name in its side's colour: warm for hostile, gold for a keeper, green for the player's own); exits as
   MUME writes them, doors in brackets while shut; the secret doors' names on their own line only; a keeper's
-  verbs. Ids, place coordinates and raw exit flags appear only in the Details window, and only with the developer
+  verbs. The mark of an instance, a miniature or a legend's home says on hover which place it is by the layout's name,
+  its rooms and storeys and how many of them the character has been in; with Discovery on only what was found
+  (`DrawnPlace.about()`, MAPEDIT.1807). Ids, place coordinates and raw exit flags appear only in the Details window, and only with the developer
   switch on. A click on a row selects the figure as a click in the scene does (`InputController.select_figure()`); the row marked is the selection.
 - **Modern room view** (the card's gear, off by default; `RoomRows`): the same card with MUME's lines read as syntax, in
   MUME's order (classic puts whoever fights you first). The name is bold in its side's colour; "is here", "is standing here"

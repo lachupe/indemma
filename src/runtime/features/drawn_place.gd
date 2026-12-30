@@ -28,6 +28,33 @@ static func place_of(layout_now: MapLayout, room: String) -> Array:
 	return [kind, layout_now.mmapper_cell(room), RectIndex.authored_cell(layout_now, room), ", ".join(names),
 		space_words(layout_now, frame, room)]
 
+static func about(layout_now: MapLayout, room: String, visited: Dictionary[String, bool], discovering: bool) -> PackedStringArray:
+	var frame: StringName = layout_now.space_of(room)
+	if frame == MapLayout.WORLD:
+		return PackedStringArray()
+	var record: Dictionary = layout_now.space(frame)
+	var named: String = str(record.get("name", ""))
+	var rooms: int = 0
+	var been: int = 0
+	var storeys: Dictionary[int, bool] = {}
+	for member: Variant in TypedRead.arr(record, "members"):
+		var id: String = str(member)
+		rooms += 1
+		if visited.has(id):
+			been += 1
+		if not discovering or visited.has(id):
+			storeys[layout_now.storey_of(id)] = true
+	var high: String = "%d storeys" % storeys.size() if storeys.size() > 1 else ""
+	var told := PackedStringArray(["" if named == str(frame) else named])
+	if discovering:
+		if been > 0:
+			told.append("You have been in %d of its rooms%s" % [been, ", on " + high if not high.is_empty() else ""])
+		return told
+	told.append("%d %s%s" % [rooms, "room" if rooms == 1 else "rooms", " on " + high if not high.is_empty() else ""])
+	if been > 0:
+		told.append("You have been in %d of them" % been)
+	return told
+
 ## The space a room is drawn in, for the developer's place column (FIX.72; the user, 2026-10-04: "may be add instance
 ## name in the room info for developer"): its id, what it is drawn as, who made it (a hand entry, or the rules) and
 ## the room's storey, its storey in the space where that differs: "house:mume:14405000 · miniature · hand · storey 0,
