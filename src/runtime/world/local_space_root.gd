@@ -1259,7 +1259,7 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
 		var over: bool = not over_rooms.is_empty() and roof.rooms.any(func(id: String) -> bool: return over_rooms.has(id))
-		var inside: bool = roof.holds(current) or over
+		var inside: bool = over or roof.holds(current) or BuildingIndex.of_one_house(catalogue, current, roof.rooms)
 		WindowRoofs.open_lid(roof, over, inside, see_through, eye, focus, not inside and WindowRoofs.lid_covers(roof, eye, focus))
 		WindowRoofs.follow_turf_walls(window, roof, inside)
 		if window != null:

@@ -695,6 +695,17 @@ static func cluster_of(map_data: MapCatalogue, id: String) -> Dictionary:
 	var key: String = TypedRead.text(TypedRead.dict(held, "keys"), id)
 	return TypedRead.dict(TypedRead.dict(held, "clusters"), key)
 
+static func of_one_house(map_data: MapCatalogue, body: String, rooms: Array) -> bool:
+	var own: Array = TypedRead.arr(cluster_of(map_data, body), "rooms")
+	if own.is_empty():
+		return false
+	var space: StringName = map_data.layout.space_of(body)
+	var said: Variant = TypedRead.dict(map_data.layout.space(space), "entry").get("one_roof", false)
+	if said is Array:
+		return (said as Array).any(func(group: Array) -> bool:
+			return own.any(func(id: String) -> bool: return id in group) and rooms.any(func(id: String) -> bool: return id in group))
+	return bool(said) and rooms.any(func(id: String) -> bool: return map_data.layout.space_of(id) == space)
+
 static func keeps_inside(map_data: MapCatalogue, id: String) -> bool:
 	return roof_flag(map_data, id, "keeps_inside")
 
