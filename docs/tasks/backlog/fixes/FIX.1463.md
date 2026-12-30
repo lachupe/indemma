@@ -66,3 +66,7 @@ House kit, 2026-12-30: decided by the texts and MAPEDIT.47: passages 102824, 102
 ## Note 2026-12-30
 
 On house-kit/next-bake2-1230 @ 52a7848dc8 for the 14:30 bake if its gate is green; review LAND
+
+## House kit check 2026-12-30
+
+Fix cddeff84f3 is on main. In tonight's world the Dark Roads are open and the covered passages 102824, 102825 and 102835 keep their roofs. The spiders' trunk half was proven on 25 December.
