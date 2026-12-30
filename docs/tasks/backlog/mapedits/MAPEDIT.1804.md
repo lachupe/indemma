@@ -10,12 +10,13 @@ verification: {"visual": "Align the yard, guild and shop above the northern stre
 topic_plan: "self"
 fast_check: "Solve layout and check every changed edge, both ways, plus plot fit and spec drift."
 deep_check: "Package bake and inspect full approaches, collision and group placement at the revised streets and river."
-implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
 stage: "handed-over"
 branch: "mapedit/tharbad-city-30"
 worktree: "mume3d-tharbad-city-30"
 stage_note: "Combined Tharbad branch. House Kit completed changes. Coordinator request follows gate on final tip. Shared bake and first looks per storage/topics/tharbad-30/postbake.md remain."
 assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-city-30", "branch": "mapedit/tharbad-city-30", "started": "2026-12-30T09:10:28Z"}
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "6f05406a", "Tharbad reshaping"]
+review: {"reviewer": "city_review", "model": "Codex", "day": "2026-12-30", "sha": "c633952e16a9", "verdict": "land", "check": ["test_tharbad_details.py", "test_tharbad_small.py", "test_tharbad_small_baked.py"], "measured": "Three straight 16 m connections, 10 dry infill sites and 26 houses at distance.", "remaining": "Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md.", "source": "storage/topics/tharbad-30/review1.md, Opus High review2.md and Codex high fixture-delta.md", "topic": {}, "recorded_by": "01a2bf6d-8c74-79d2-83a6-f602c358202f"}
 ---
 
 # MAPEDIT.1804 — Tharbad aligned Shadows junction and inner building plots
@@ -62,3 +63,16 @@ User 2026-12-30 “Use the house kit worker sessions for all implementations. Gi
 ## Note 2026-12-30
 
 User 30 December “Keep pushing, Also use opus high worker on arch HIgh worker”. Assigned second independent review of dock and Knife, roofs and infill to High Worker on Arch with Opus High, accepted ecb01bd4c31f. First review by Codex. Both before Godot, House Kit still owns implementation. Solved c7e4146aec shows 39 intended room changes and zero unexpected changes. Check updated main sentry floor before clearance.
+
+## Independent review 2026-12-30 · c633952e16a9 · city_review
+
+- reviewer: city_review
+- model: Codex
+- day: 2026-12-30
+- sha: c633952e16a9
+- verdict: land
+- check: test_tharbad_details.py, test_tharbad_small.py, test_tharbad_small_baked.py
+- measured: Three straight 16 m connections, 10 dry infill sites and 26 houses at distance.
+- remaining: Shared package bake, first looks and traversal per storage/topics/tharbad-30/postbake.md.
+- source: storage/topics/tharbad-30/review1.md, Opus High review2.md and Codex high fixture-delta.md
+- recorded_by: 01a2bf6d-8c74-79d2-83a6-f602c358202f
