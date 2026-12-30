@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "fixer-717"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "6d70368693b6", "verdict": "land", "check": ["test_shader_colour_space.py"], "source": "storage/topics/bugfixing-1224b/review-independent-176.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.717 — Compatibility renderer: rocks, bushes and grass tufts on the land draw black, the land's rock and colour washed out
@@ -75,3 +76,14 @@ Look from the south at the rocks, bushes and grass tufts on the land, on the Com
 - Picture wanted (today's main, off-screen under Xvfb as FIX.317's run): room 110 Trail in the Wilderness, play and wide
   views, noon, on gl_compatibility beside forward_plus, with each start log's shader_errors. Judge: tufts, bushes and rocks
   drawn in their colour, not black; any checkered white patch on the slopes.
+
+## Independent review 2026-12-30 · 6d70368693b6 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 6d70368693b6
+- verdict: land
+- check: test_shader_colour_space.py
+- source: storage/topics/bugfixing-1224b/review-independent-176.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
