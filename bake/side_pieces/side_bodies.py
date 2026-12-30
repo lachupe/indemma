@@ -49,6 +49,8 @@ BARE_STONE = re.compile(r"\b(stone)\b")
 GARDEN = re.compile(r"\b(low|little|small|crumbl\w*|broken|borken|ruined|lawns?|gardens?|yards?|houses?|cottages?|courtyards?|fields?|pastures?)\b")
 PALISADE_H = course_heights.height_of("palisade")
 HEDGE_H = course_heights.height_of("hedge")
+GREAT_HEDGE_H = course_heights.height_of("great_hedge")
+GREAT_HEDGE = re.compile(r"\bgreat hedge\b", re.I)
 HEDGE_NAMED = re.compile(r"\bhedg(?:e|es|erow|erows)\b")
 SENTENCE = re.compile(r"(?<=[.!?])\s+")
 LOOSE_GROWTH = re.compile(r"\b(?:bush(?:es|y)?|shrubs?|scattered)\b")
@@ -341,8 +343,16 @@ def solid_hedge(sp, world, e, kind, by=""):
     faces = sp.sc.faces_of(world, e) if e else ()
     if by != "town_edge" and any(room.get("town_edge") == "hedge" for _, room, _ in faces):
         return False
-    said = [s for _, room, face in faces for s in SENTENCE.split(sp.sc.sentences_for(room, face)) if HEDGE_NAMED.search(s)]
-    return by == "town_edge" or any(TALL_HEDGE.search(s) and not LOOSE_GROWTH.search(s) for s in said)
+    return by == "town_edge" or any(TALL_HEDGE.search(s) and not LOOSE_GROWTH.search(s) for s in hedge_said(sp, world, e))
+
+
+def hedge_said(sp, world, e):
+    faces = sp.sc.faces_of(world, e) if e else ()
+    return [s for _, room, face in faces for s in SENTENCE.split(sp.sc.sentences_for(room, face)) if HEDGE_NAMED.search(s)]
+
+
+def great_hedge(sp, world, e, kind, by=""):
+    return solid_hedge(sp, world, e, kind, by) and any(GREAT_HEDGE.search(s) for s in hedge_said(sp, world, e))
 
 
 def lay_hedge(sp, g, rng, e, mounds=True, height=HEDGE_H):

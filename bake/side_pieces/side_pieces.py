@@ -1272,6 +1272,8 @@ def candidates(c, key, given=()):
         ps, beside = beside_walls(ps, segs)
         over = rise.floor_of(world, by_key.get(key))
         ps = ps if rec.get("blocker") == cn.CANOPY else rise.raised(sys.modules[__name__], g, ps, support, over)
+        if sb.great_hedge(sys.modules[__name__], world, by_key.get(key), rec.get("blocker"), rec.get("by")):
+            ps = rise.towering(sys.modules[__name__], g, ps, support, over, sb.GREAT_HEDGE_H)
         ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
         counts["beside_walls"] += beside; counts["sides_beside_walls"] += 1 if beside else 0

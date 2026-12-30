@@ -168,3 +168,14 @@ def raised(sp, g, ps, ground, floor=None, k=1.0):
             p.z = min(p.z, round(float(foot) - HERO_SHARE * (top - float(foot)) / (1.0 - HERO_SHARE), 2))
         p.h = top - p.z
     return ps
+
+
+def towering(sp, g, ps, ground, floor, height):
+    up = [p for p in ps if p.lift <= 0 and p.mesh == sp.SPEC["hedgerow"][0]]
+    if not up or floor is None:
+        return ps
+    feet = np.asarray(ground.at(np.array([p.x for p in up]), np.array([p.y for p in up])), float)
+    for p, foot in zip(up, feet, strict=True):
+        top = max(floor, float(foot)) + height + random.Random("%s:%.2f:%.2f" % (g.key, p.u, p.v)).uniform(-SWAY, SWAY)
+        p.h = max(p.h, top - p.z)
+    return ps
