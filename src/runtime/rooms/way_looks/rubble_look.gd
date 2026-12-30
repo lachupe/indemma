@@ -77,7 +77,7 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 	var offset := Transform3D(rot, Vector3(-pivot.x / stretch.x, ground / stretch.y, -pivot.z / stretch.z)) * Transform3D(Basis(), -foot)
 	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
 	if one_stone:
-		roll_aside(view, holder, turn, leaf, side, clear.x, whole, stone_bounds(leaf, pre), catalogue if catalogue != null else view.room_build.catalogue)
+		roll_aside(view, holder, turn, leaf, side, clear.x, whole, stone_bounds(leaf, pre), catalogue if catalogue != null or view.room_build == null else view.room_build.catalogue)
 	else:
 		lay(view, holder, turn, leaf, side, clear.x, tall, colour, catalogue)
 	return true
@@ -85,7 +85,9 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 static func roll_aside(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, side: int, half: float, shut: AABB,
 		stone: AABB, catalogue: MapCatalogue) -> void:
 	var seen: WayLookSide = WayLookSide.of(view, holder, side)
-	var rest: Vector2 = resting(catalogue, WayRecords.side_row(catalogue, seen.room, Grid.SIDES[seen.side]))
+	var rest := Vector2(1.0, 0.0)
+	if catalogue != null:
+		rest = resting(catalogue, WayRecords.side_row(catalogue, seen.room, Grid.SIDES[seen.side]))
 	var whole: Transform3D = to_view(view, holder) * turn
 	var hand: float = rest.x * (-1.0 if whole.basis.x.dot(along_of(seen.side)) < 0.0 else 1.0)
 	var across: float = half + ROLL_CLEAR - shut.position.x if hand > 0.0 else -(half + ROLL_CLEAR + shut.end.x)
