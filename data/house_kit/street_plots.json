@@ -1,7 +1,8 @@
 {
   "mume:11379534": {"frame": "space:tharbad", "side": "east", "design": "shuttered_house", "inset_m": 2, "request": "MAPEDIT.1803"},
   "mume:12905908": {"frame": "space:tharbad", "side": "north", "design": "shuttered_house", "request": "MAPEDIT.1508"},
-  "mume:3061762": {"frame": "space:tharbad", "side": "north", "design": "white_house", "request": "MAPEDIT.1509"},
+  "mume:2264877": {"frame": "space:tharbad", "side": "west", "design": "shuttered_house", "depth_m": 4, "request": "MAPEDIT.1804"},
+  "mume:3061762": {"frame": "space:tharbad", "side": "north", "design": "white_house", "depth_m": 24, "fill": true, "request": "MAPEDIT.1804"},
   "mume:7826068": {"frame": "space:tharbad", "side": "north", "design": "painted_house", "request": "MAPEDIT.1510"},
   "mume:9279811": {"frame": "space:tharbad", "side": "west", "design": "market_house", "request": "MAPEDIT.1590"},
   "mume:12427992": {"frame": "space:tharbad", "side": "north", "design": "shuttered_house", "request": "MAPEDIT.1635"}

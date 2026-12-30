@@ -53,6 +53,14 @@ class TharbadSmall(unittest.TestCase):
             with self.assertRaises(ValueError):
                 small.adjoining_lot(2.375, 5, h, w, side)
 
+    def test_short_and_deep_lots_keep_a_shared_wall(self):
+        hall = small.adjoining_lot(1, 0, 1, 0.75, "north", depth_m=24)
+        wing = small.adjoining_lot(2.25, 1, 0.75, 1, "west", depth_m=4)
+        self.assertEqual(hall, [1, 0.75, 2, 2.25])
+        self.assertEqual(wing, [hall[2], 1, 2.25, 2])
+        with self.assertRaises(ValueError):
+            small.adjoining_lot(2.25, 1, 0.75, 1, "west", inset_m=2, depth_m=4)
+
     def test_town_ground_leaves_the_sentry_house_floor_to_its_room(self):
         town = {"bridges": {"11530": [0.0, 6.0, 2.0, 2.0], "11526": [0.0, 2.0, 2.0, 2.0]}}
         patch = np.zeros((2 * small_ground.REACH + 3, 2 * small_ground.REACH + 3, 3))

@@ -325,12 +325,14 @@ static func town_material(view: MapRoomView) -> ShaderMaterial:
 
 const PLOT_COVER := 0.02
 
-static func adjoining_lot(street: Rect2, side: int, inset_m: float = 0.0) -> Rect2:
-	if street.size[1 - side % 2] != 1.0 or inset_m < 0.0 or inset_m >= Grid.SIZE * 0.5:
+static func adjoining_lot(street: Rect2, side: int, inset_m: float = 0.0, depth_m: float = Grid.SIZE) -> Rect2:
+	if street.size[1 - side % 2] != 1.0 or inset_m < 0.0 or inset_m * 2.0 >= minf(Grid.SIZE, depth_m):
 		return Rect2()
 	var step := Grid.OFFSETS[side]
-	var middle := street.get_center() + Vector2(step.x, step.y) * (street.size + Vector2.ONE) * 0.5
-	return Rect2(middle - Vector2.ONE * 0.5, Vector2.ONE).grow(-inset_m / Grid.SIZE)
+	var extent := Vector2.ONE
+	extent[side % 2] = depth_m / Grid.SIZE
+	var middle := street.get_center() + Vector2(step.x, step.y) * (street.size + extent) * 0.5
+	return Rect2(middle - extent * 0.5, extent).grow(-inset_m / Grid.SIZE)
 
 static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var plots: Dictionary = JsonFile.fixed("res://data/house_kit/street_plots.json")
@@ -344,7 +346,7 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if side < 0 or frame != TypedRead.text(plot, "frame") or not StreetDressing.is_street(catalogue, view.id):
 		return
 	var street := layout.rect_of(view.id)
-	var lot := adjoining_lot(street, side, TypedRead.num(plot, "inset_m"))
+	var lot := adjoining_lot(street, side, TypedRead.num(plot, "inset_m"), TypedRead.num(plot, "depth_m", Grid.SIZE))
 	if not lot.has_area() or not catalogue.room_table.leads(view.id, direction).is_empty():
 		return
 	var level := layout.storey_of(view.id)
@@ -356,9 +358,10 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var bottom := floor_y
 	var top := floor_y + StreetDressing.SIDEWALK_HEIGHT
 	var per := TypedRead.int_of(land.header, "per", 8)
-	for y: int in per:
-		for x: int in per:
-			var sample := lot.position + lot.size * Vector2(x + 0.5, y + 0.5) / float(per)
+	var samples := (lot.size * per).ceil()
+	for y: int in int(samples.y):
+		for x: int in int(samples.x):
+			var sample := lot.position + lot.size * Vector2(x + 0.5, y + 0.5) / samples
 			var ground := land.bed_at(frame, sample)
 			if not is_finite(ground) or not land.body_at(frame, sample).is_empty() or ground > floor_y + 0.35:
 				return
@@ -370,4 +373,5 @@ static func street_plot(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var size := back * Vector3(Grid.SIZE, top - bottom + 0.35, Grid.SIZE)
 	var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
 	HouseKitCrown.add_course(view, "PlotBase", [base], StreetDressing.edge_material(StreetDressing.paving_of(view), false))
-	HouseKitCrown.stand_house(view, TypedRead.text(plot, "design"), centre, view.id, back * Vector3(0.85, 1.0, 0.85))
+	var scale_xz := 1.0 if TypedRead.flag(plot, "fill") else 0.85
+	HouseKitCrown.stand_house(view, TypedRead.text(plot, "design"), centre, view.id, back * Vector3(scale_xz, 1.0, scale_xz))
