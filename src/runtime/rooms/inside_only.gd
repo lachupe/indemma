@@ -28,7 +28,7 @@ static func of_exit(catalogue: MapCatalogue, room: String, way: String) -> Insid
 		far = edge.b if room == edge.a else edge.a
 		exits = edge.exit_a if room == edge.a else edge.exit_b
 	else:
-		var face := HouseDoor.entry_face(catalogue, room, way)
+		var face := HouseDoor.own_face(catalogue, room, way)
 		exits = TypedRead.flag(face, "exit")
 		far = TypedRead.text(face, "far")
 	return between(catalogue.layout, room, way, far, exits)

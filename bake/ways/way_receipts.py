@@ -6,7 +6,7 @@ from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout import baked_layout
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.shared import relief_height as rh
-from bake.ways import way_encode
+from bake.ways import hill_lane, way_encode
 from bake.ways.ground_piece import HAND_PIECES
 
 SEAT_FIELD = baked_layout.kind_of(baked_layout.FIELD, baked_layout.SEAT)
@@ -15,6 +15,7 @@ SEAT_GROUND = baked_layout.kind_of(baked_layout.GROUND, baked_layout.SEAT)
 INPUTS = (ROOM_FACT, SEAT_FIELD, SEAT_GROUND, hand_receipts.book_kind(hand_receipts.SIDES))
 STREET, PAVED, COBBLES, STRAIGHT = "CITY", "paved", "cobbles", "straight"
 TAKEN = ("taken", "")
+LANE_OFF = 0.05
 MODEL_TAKEN = ("taken", "the way stands and carries the line; whether its model is drawn is the game's choice")
 NO_ROAD = "no side of the room is a road"
 
@@ -65,7 +66,18 @@ def way_model(asked, direction, room, ends, paths):
     return MODEL_TAKEN
 
 
+def hill_course(asked, direction, ends):
+    end = ends.get(direction)
+    ground = _ground(end, direction) if end else {}
+    if ground.get("piece") != hill_lane.PIECE:
+        return "moved", "%s: no lane is laid, %s stands" % (direction, ground.get("piece", "nothing"))
+    off = hill_lane.off_course(asked, ground["profile"])
+    return TAKEN if off <= LANE_OFF else ("moved", "%s: the lane runs %.2f off the points" % (direction, off))
+
+
 def path_course(asked, direction, room, ends, paths):
+    if direction == "up":
+        return hill_course(asked, direction, ends)
     record = paths.get("%s|%s" % (room["id"], direction))
     if record is None:
         return "waiting", "no path is drawn %s" % direction

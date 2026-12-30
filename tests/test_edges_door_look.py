@@ -25,6 +25,22 @@ def leaf(given):
     return door_look.of(given)["leaf"]
 
 
+class TheLidOfAWayUpOrDown(unittest.TestCase):
+    def test_a_way_the_door_calls_a_path_has_no_lid_over_it(self):
+        for name in ("path", "Path", "hiddenpath", "goat trail", "footpath"):
+            for direction in ("up", "down"):
+                self.assertEqual(leaf(facts({"called": name, "secret": True}, vertical=direction)), "none", (name, direction))
+
+    def test_a_secret_way_with_no_lid_shows_no_leaf_once_found(self):
+        for direction in ("up", "down"):
+            look = door_look.of(facts({"called": "path", "secret": True}, vertical=direction))
+            self.assertEqual((look["found_leaf"], look["found_material"]), ("", ""), direction)
+
+    def test_any_other_name_keeps_the_plank_lid(self):
+        self.assertEqual(leaf(facts({"called": "hatch"}, vertical="up")), "hatch")
+        self.assertEqual(leaf(facts({"called": ""}, vertical="down")), "trapdoor")
+
+
 class TheLeafOfASideDoor(unittest.TestCase):
     def test_with_no_wall_and_nothing_natural_it_is_a_plank_door(self):
         self.assertEqual(leaf(facts()), "plank")

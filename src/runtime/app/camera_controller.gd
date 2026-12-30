@@ -1012,10 +1012,6 @@ func set_large_map(on: bool) -> void:
 			ports.body.look.set_looking(true)
 		_map_took_pointer = false
 
-## Each frame: while the large map is up the pointer is its own, whatever took it for looking since; it goes back to the
-## view that took it when the map closes (set_large_map()). The same rule for an open dialog and for the held free key
-## (FIX.677): while any dialog of the DialogStack is open, or the free key is held (#pointer), the pointer is free and the view
-## does not turn; when the last one closes and the key is up, looking resumes, but only if it was looking before.
 func keep_map_pointer(tree: SceneTree = null) -> void:
 	if ports.ui.hud.map_large:
 		if look.looking:
@@ -1030,13 +1026,10 @@ func keep_map_pointer(tree: SceneTree = null) -> void:
 		_free_took_pointer = false
 		look.set_looking(true)
 
-## Whether something needs the pointer free while the view would look (FIX.677): an open dialog (DialogStack), or the
-## free key held.
 func pointer_wanted(tree: SceneTree) -> bool:
 	if _free_hold != null and not _free_hold.ended:
 		return true
-	return tree != null and (DialogStack.needs_pointer(tree) or ports.ui.viewport().get_embedded_subwindows().any(
-		func(window: Window) -> bool: return window is PopupMenu and window.visible))
+	return tree != null and DialogStack.needs_pointer(tree)
 
 ## Puts the first-person camera in this figure's eyes, and hides that figure and only that one:
 ## during a peek the body stays in sight where it was left.

@@ -7,8 +7,11 @@ closure there is the land's course, and one nothing states is unstated(): nothin
 listing (side_frames.listing_of()).
 """
 
+from bake.room_rules.side_records import frame_rect
+from bake.shared import edge_way, meet
 
 UNSTATED = "unstated"
+STOREY, SKY = 4, 8
 
 
 def face_letter(e, rid):
@@ -70,3 +73,31 @@ def mark_rooms(rooms, marks):
 def stated_open(e):
     """FIX.530: whether a face of closed side `e` says why nothing closes it (the edge bake's closure `open_by`)."""
     return any((e.get(c) or {}).get("open_by") for c in ("closure_a", "closure_b"))
+
+
+def sky_of(row):
+    return row[SKY] if row and len(row) > SKY else ""
+
+
+def stairwell_heads(rows, edges):
+    out = []
+    for e in edges:
+        foot, head = rows.get(e.get("a")), rows.get(e.get("across"))
+        if foot is None or head is None or e.get("dir_a") in ("up", "down") or not edge_way.is_way(e):
+            continue
+        if head[STOREY] - foot[STOREY] == 1 and sky_of(foot) == sky_of(head) == "roofed":
+            out.append(frame_rect.lattice_rect(head))
+    return out
+
+
+def on_outline(rect, stretch):
+    (x0, y0), (x1, y1) = sorted(map(tuple, stretch))
+    west, south, east, north = rect
+    if meet.on_one_line(x0, x1):
+        return any(meet.on_one_line(x0, x) for x in (west, east)) and y0 >= south - meet.MEET_WITHIN and y1 <= north + meet.MEET_WITHIN
+    return any(meet.on_one_line(y0, y) for y in (south, north)) and x0 >= west - meet.MEET_WITHIN and x1 <= east + meet.MEET_WITHIN
+
+
+def left_to_tower(rows, rests, edges):
+    heads = stairwell_heads(rows, edges)
+    return [e for e in rests if e.get("b") or sky_of(rows.get(e.get("a"))) != "open" or not any(on_outline(rect, e["stretch"]) for rect in heads)]
