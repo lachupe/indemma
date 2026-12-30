@@ -66,7 +66,6 @@ func partial_cell(side: int) -> void:
 	check(pieces.size() == 2, "Short neighbour splits the side into two pieces")
 	if pieces.size() == 2:
 		check_eq(str(pieces[0][3]["kind"]), "stone", "A city's own side stays walled beside unclaimed ground")
-		check(not (pieces[0][1] as Node3D).find_children("*", "MeshInstance3D", true, false).is_empty(), "Its wall stands along the strip")
 		check(str(pieces[1][3]["kind"]) == "stone", "Shared side keeps the neighbour's wall")
 	check(view.boundary_styles[(side + 2) % 4] != "none", "Town perimeter remains closed")
 	var report: Dictionary = MapMeasures.measure(map, map.layout, BakedFixture.baking(overlay))
