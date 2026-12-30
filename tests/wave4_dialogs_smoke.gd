@@ -1162,6 +1162,7 @@ func check_war_section(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink
 	check(window.war_topic == "warshared" and window.pane.current_doc.get("body") == "A shared list, as sent.",
 		"the joint list is shown as sent: %s" % window.pane.current_doc.get("body"))
 	window.war_tabs.tab_clicked.emit(0)
+	app.readers.dialog_queries.clock = func() -> float: return app.readers.clock.seconds() + 2.0 * (DialogQueries.MANUAL_COOLDOWN_S + 1.0)
 	link.sent.clear()
 	window.refresh_section()
 	check(link.sent == ["view warlords"], "Refresh asks again for the tab shown: %s" % [link.sent])
