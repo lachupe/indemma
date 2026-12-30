@@ -81,3 +81,7 @@ Performance, 2026-12-27, checked by Bake in step6w.log and step8s.log of 2026122
 ## Note 2026-12-30
 
 2026-12-30: merged on origin/land/bake-improve-1230 (joined branch for the next shared bake); the 11 covering cave and layout test modules pass; no gate and no bake yet.
+
+## Note 2026-12-30
+
+2026-12-30: merged with main on perf/bake-160-1230 @ a98c22316a and on land/bake-join-1230. It wakes about 20 steps; the earlier audit said none. It goes with the next bake, which runs every Python step anyway (numpy 2.6.0).
