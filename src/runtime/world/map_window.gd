@@ -1554,7 +1554,9 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 func seen_through_rock(around: String, levels: Array[int]) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(around)
-	return TileStore.of(catalogue).sights_of(around).filter(func(room: String) -> bool:
+	var known: Array[String] = []
+	known.assign(TypedRead.arr(TypedRead.dict(TypedRead.dict(TileStore.of(catalogue).frames, str(frame)), "sights"), around))
+	return known.filter(func(room: String) -> bool:
 		return catalogue.room_table.has(room) and layout.frame_of(room) == frame and layout.storey_of(room) not in levels and not layout.undrawn(room))
 
 func follow_linked(id: String) -> void:

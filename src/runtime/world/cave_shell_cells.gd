@@ -25,16 +25,23 @@ func follow(file: TileStore, frame: String, catalogue: MapCatalogue, inside: boo
 	return true
 
 static func cells_of(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: Array[int], seen: Array[String]) -> Dictionary[Vector3i, bool]:
+	var layout: MapLayout = catalogue.layout
+	var linked: Dictionary[int, bool] = {}
+	for id: String in seen:
+		var storey: int = layout.storey_of(id)
+		if storey not in own:
+			linked[storey] = true
 	var cells: Dictionary[Vector3i, bool] = {}
 	for room: Variant in rooms:
 		var id: String = str(room)
 		if not catalogue.room_table.has(id):
 			continue
-		var cell: Vector3i = catalogue.layout.cell_of(id)
-		var linked: bool = not seen.is_empty() and cell.z not in own
-		if linked and id not in seen:
-			continue
-		cells[cell] = bool(cells.get(cell, false)) or linked or policy == null or policy.drawn(id)
+		var cell: Vector3i = layout.cell_of(id)
+		if linked.has(cell.z):
+			for taken: Vector3i in layout.cells_under(id):
+				cells[taken] = cells.get(taken, false) or id in seen
+		elif seen.is_empty() or cell.z in own:
+			cells[cell] = cells.get(cell, false) or policy == null or policy.drawn(id)
 	return cells
 
 func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: Array[int], seen: Array[String]) -> void:
@@ -45,11 +52,8 @@ func make(rooms: Array, catalogue: MapCatalogue, policy: DiscoveryPolicy, own: A
 		low = Vector3i(mini(low.x, cell.x), mini(low.y, cell.y), mini(low.z, cell.z))
 		high = Vector3i(maxi(high.x, cell.x), maxi(high.y, cell.y), maxi(high.z, cell.z))
 	if cells.is_empty():
-		if seen.is_empty():
-			_on = false
-			return
-		low = Vector3i(0, 0, 1 << 30)
-		high = Vector3i(0, 0, -(1 << 30))
+		_on = false
+		return
 	if not seen.is_empty():
 		for storey: int in own:
 			low.z = mini(low.z, storey)

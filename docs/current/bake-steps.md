@@ -561,7 +561,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   (`walk_line.crossing()`), a room on a town's stated hillside at the slope's own floor there; on the open land, and where the two reliefs do not meet at the line, it stands on the lowest ground of its side. The wall is laid whole under and over every doorway
   (`side_kits.closed_round()`). A way with no doorway piece stays open.
 - **7k cave shell** (`bake/cave_shell/step.py --zones`): the caves' meshes per space in forked processes, as a tile store
-  (appendix), then the play zones.
+  (appendix), then the play zones. A frame's header row also says which rooms of other storeys its rooms see through open rock
+  (`sights`, fact `cave.sights`), left out where no room does; no other step reads it.
 - **Hard part**: these ran in one process with the land; split, each reads only what it declares, and a stop keeps its
   finished keys (the step-7 stop fix of 12-13).
 - **Trap**: `world_bake.py` without `--tile-pieces` still makes the paint, the cover, the sides and the cave shell in its own run (the baseline tiers).
@@ -844,7 +845,7 @@ The plan and the tickets are in [the bake track](../plan/bake-track.md); this is
 
 - **The tile store format** (PERF.36, `bake/tiles/pack.py` writes, `TileStore` reads; facts row `tiles.store`): magic
   `TIL1`, u32 length of a JSON header, the header (`tile` units, `materials` keys, per frame and storey the tile cells as
-  [offset, packed, raw]; the cave shell adds its rooms, doors, halls, formations, secrets and fields), then the blocks,
+  [offset, packed, raw]; the cave shell adds its rooms, doors, halls, sights, formations, secrets and fields), then the blocks,
   each zstd 19 on its own. A tile is a run of sections, each u8 tag and u32 length: **G** geometry (u32 record count, per
   record u16 room, u32 length, JSON: the room's batches' records in order, each its part and the material's per-room
   parameters, place and visibility; then batches: u16 room (0xFFFF the whole tile), u16 material index, u8 layer bytes,

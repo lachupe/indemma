@@ -2611,7 +2611,6 @@
    "record": "data/world/cave_shell.bin (frames[].sights: room to the rooms of other storeys; left out where there are none)",
    "readers": [
     "bake/cave_shell/step.py",
-    "src/shared/map/tile_store.gd:sights_of",
     "src/runtime/world/map_window.gd:seen_through_rock",
     "src/runtime/world/map_window.gd:follow_linked",
     "src/runtime/world/side_draw.gd",
