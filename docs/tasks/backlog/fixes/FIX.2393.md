@@ -68,3 +68,7 @@ Blockers / unverified: <explicit, or none>
 ## Verification 2026-12-30: failed
 
 The landing 1f7e3df2f877 names it in a `Fixes:` trailer, but its rooms (119840) printed the same before and after the package (tools/room_changes.py show FIX.2393): an unchanged room cannot pass, so it is open again.
+
+## Note 2026-12-30
+
+map_smoke and test_readings_places.py are green (run scratch-bf-check-main-1230-1230-230914-2068675 on main dd87acf460, 2026-12-30).
