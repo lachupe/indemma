@@ -126,6 +126,21 @@ class TheDoorOfARecord(unittest.TestCase):
         self.assertEqual(made.doors.door("1", "east")["size"], 2.0)
 
 
+class TheLeafOfAWayThroughATownWall(unittest.TestCase):
+    def kind(self, course_gate):
+        step = world({"1": {"east": door(["2"], "irongate")}, "2": {"west": door(["1"], "irongate")}}, PAIR)
+        edge = emitted(step)["1:east|2:west"]
+        edge["doorway"] = {"opening": {"width": 2.0, "height": 2.7, "depth": 1.29, "shape": "square"}}
+        with mock.patch.object(doors, "course_gate", side_effect=lambda _step, rid, _direction: course_gate if rid == "2" else ""):
+            return way_sides.row(step, edge)["leaf"]["kind"]
+
+    def test_the_doorway_the_town_wall_replaces_never_decides_what_the_door_is_made_of(self):
+        self.assertEqual(self.kind("town-gate"), "iron_gate")
+
+    def test_bars_in_a_square_doorway_that_stands_are_still_a_plank(self):
+        self.assertEqual(self.kind(""), "plank")
+
+
 class TheNameTheLookIsReadFrom(unittest.TestCase):
     def test_a_name_of_a_material_wins_over_the_name_the_door_is_called(self):
         self.assertEqual(doors.door_named("rocks", ["rocks", "oakdoor"], False), "oakdoor")

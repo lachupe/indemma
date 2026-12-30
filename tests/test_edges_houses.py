@@ -211,6 +211,38 @@ class WhichModelStands(Made):
             self.assertEqual(self.house(step)[0]["model"], "res://made-up/chapel_a.glb")
 
 
+class TheRoomAHandStandsTheModelOn(Made):
+    ROOMS = ("1", "2", "3")
+
+    def town(self, stands):
+        hand = {"1": {"house_model": THROUGH}}
+        for rid in stands:
+            hand.setdefault(rid, {})["house_stands"] = True
+        step = town(5, hand=hand)
+        step.catalogue.rooms["4"]["fields"]["terrain"] = ["FIELD"]
+        return step
+
+    def record(self, stands, front):
+        step = self.town(stands)
+        stood(step, list(self.ROOMS), "1", front)
+        return houses.records(step)[0]
+
+    def test_a_house_no_line_stands_on_a_room_names_no_rooms_for_its_model(self):
+        self.assertNotIn("house_stands", self.record((), FRONT))
+
+    def test_the_record_names_the_rooms_the_model_stands_on_and_keeps_every_room_of_the_house(self):
+        record = self.record(("2",), {"room": "2", "dir": "east", "to": "3", "door": False})
+        self.assertEqual((record["rooms"], record["house_stands"]), (list(self.ROOMS), ["2"]))
+
+    def test_the_front_is_a_way_out_of_a_room_the_model_stands_on(self):
+        rooms_of = {"1": {"exits": {"north": {"flags": ["EXIT", "DOOR"], "outgoing": ["9"]}}},
+                    "2": {"exits": {"north": {"flags": ["EXIT"], "outgoing": ["8"]}}}, "8": {}, "9": {}}
+        cells = [(0, 0, 0), (1, 0, 0)]
+        whole = map_buildings.house_plan(rooms_of, ["1", "2"], cells)["front"]
+        stood_on = map_buildings.house_plan(rooms_of, ["1", "2"], cells, ["2"])["front"]
+        self.assertEqual((whole[4], stood_on[4]), ("1", "2"))
+
+
 class AModelThatDoesNotStand(Made):
     PLACES: ClassVar[dict] = {"the land": map_buildings.ml.WORLD, "a frame": "space:made-up"}
 

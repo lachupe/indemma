@@ -120,7 +120,7 @@ static func shape(plot: Vector2, lane: Vector4, bend: Vector2, profile: Dictiona
 		if is_equal_approx(absf(at[across]), HALF) and absf(inward[across]) > 0.99:
 			var wide := plot.y if across == 2 else plot.x
 			var side := int(lane.w) + (0 if at[across] < 0.0 else 2)
-			var edge := flank_edge(profile, lane, bend, side, at[2 - across], plot)
+			var edge := flank_edge(profile, lane, bend, side, toe[2 - across], plot)
 			toe[across] = signf(at[across]) * edge / wide
 			lip[across] = signf(at[across]) * (edge + CURB_WIDTH) / wide
 	var at_height: float = ground.call(at)

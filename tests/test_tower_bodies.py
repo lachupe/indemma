@@ -46,6 +46,17 @@ class TowerRule(unittest.TestCase):
         self.assertIn("tower_slit", parts(made["2"]))
         self.assertNotIn("clear_ceiling", made["2"])
 
+    def test_the_side_walls_of_two_towers_side_by_side_meet(self):
+        made = towers.plans(laid(room(1, "A Tower Room", 1, roofed=True), room(2, "A Tower Stair", 1, y=1, roofed=True)))[0]
+        half = towers.CELL_UNITS / 2
+
+        def reach(entry, towards):
+            return max(towards * (row["origin"][2] + towards * row["size"][2] / 2) for row in entry["placements"]
+                       if row["part"] == "tower_wall" and abs(row["origin"][0] - towers.MIDDLE) < 0.01)
+
+        self.assertAlmostEqual(reach(made["1"], -1), half, places=2)
+        self.assertAlmostEqual(reach(made["2"], 1), half, places=2)
+
     def test_a_visible_way_is_left_open(self):
         shut = towers.plans(laid(room(2, "A Tower Room", 1, roofed=True)))[0]["2"]
         open_ = towers.plans(laid(room(2, "A Tower Room", 1, roofed=True, ways=frozenset({"north"}))))[0]["2"]

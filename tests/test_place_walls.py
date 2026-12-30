@@ -227,14 +227,33 @@ class Miniatures(unittest.TestCase):
         self.assertEqual([r["key"] for r in census.land_sides(mini, census.Pieces(crowd + along))], ["L:north|", "M:west|"])     # the pieces alone
         self.assertEqual([r["key"] for r in census.land_sides(mini, census.Pieces(crowd + along), rect_of=rects.get)], ["M:west|"])
 
-    def test_the_own_side_of_another_miniatures_room_on_this_footprint_is_an_overlap_not_a_land_side(self):
-        # Hobbiton's road (2427/2428): hobbitonsquare's rooms stand in road-to-the-hill's cells; their sides are laid by their own miniature's pass, so the
-        # land pass owes nothing there: overlap_sides (a layout fault), never land_sides
+    def test_another_miniatures_side_is_an_overlap_only_where_its_line_runs_through_a_room_of_this_one(self):
+        minis = [self.mini({"h": [9.5, 9.5, 1.0, 0.5]}, footprint) for footprint in ([], [(10, 10)])]
+        rects = {"through": [9.5, 9.75, 1.0, 1.0], "border": [9.5, 10.0, 1.0, 1.0], "empty": [9.5, 10.25, 1.0, 1.0],
+                 "corner": [10.5, 10.0, 1.0, 1.0]}
+        found = {}
+        for room, rect in rects.items():
+            for mesh in ("fence", "kit:house_parts/bree/stone-wall"):
+                index = census.Pieces([self.piece(rect[0] * 16 + x, rect[1] * 16, room + ":south|", mesh=mesh) for x in (2, 8, 14)])
+                others = {room: "space:other"}
+                found[room, mesh[:3]] = [r["class"] for mini in minis for r in census.land_sides(mini, index, rect_of=rects.get, others=others)
+                                         + census.overlap_sides(mini, index, rects.get, others)]
+        self.assertEqual({key for key, classes in found.items() if classes}, {("through", "fen"), ("through", "kit")})
+        self.assertEqual(found["through", "kit"], ["overlap_sides", "overlap_sides"])
+
+    def test_a_side_crossing_a_room_from_wall_to_wall_or_ending_inside_it_is_an_overlap(self):
+        rooms = {"h": ([9.5, 9.5, 1.0, 1.0], 1.0)}
+        self.assertTrue(census.line_in_rooms(rooms, [9.0, 9.0, 1.0, 1.0], "north"))
+        self.assertTrue(census.line_in_rooms(rooms, [9.0, 9.0, 1.0, 1.0], "east"))
+        self.assertTrue(census.line_in_rooms(rooms, [10.0, 9.0, 1.0, 3.0], "west"))
+        self.assertFalse(census.line_in_rooms(rooms, [9.0, 9.0, 1.0, 1.0], "west"))
+        self.assertFalse(census.line_in_rooms(rooms, None, "north"))
+
+    def test_a_side_of_this_miniatures_own_room_is_judged_as_a_land_side_and_never_as_an_overlap(self):
         mini = self.mini({"h": [9.5, 9.5, 1.0, 1.0]}, [(10, 10)])
         side = [self.piece(160, 168, "X:south|", mesh="fence") for _ in range(3)]
-        land = census.land_sides(mini, census.Pieces(side), others={"X": "space:other"})
-        self.assertEqual([(r["class"], r["key"]) for r in land], [("overlap_sides", "X:south|")])
-        self.assertEqual([r["class"] for r in census.land_sides(mini, census.Pieces(side), others={"X": "space:m"})], ["land_sides"])      # its own miniature's room: no overlap
+        self.assertEqual([r["class"] for r in census.land_sides(mini, census.Pieces(side), others={"X": "space:m"})], ["land_sides"])
+        self.assertEqual(census.overlap_sides(mini, census.Pieces(side), {"X": [9.5, 10.0, 1.0, 1.0]}.get, {"X": "space:m"}), [])
 
     def test_a_course_gate_and_a_tree_rooms_canopy_are_the_lands_by_design(self):
         # bake/side_pieces/side_miniature.py course_gate() (Birch Gate 10332 east) and kept() (a canopy): laid on a held side on purpose, no land side
