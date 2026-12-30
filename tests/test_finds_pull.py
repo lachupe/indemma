@@ -78,7 +78,7 @@ class Queue(unittest.TestCase):
     def test_a_run_reports_frame_records_are_stored_before_it_is_deleted(self):
         import datetime
         import gzip
-        now = datetime.datetime.now(datetime.timezone.utc)
+        now = datetime.datetime.now(datetime.UTC)
         packed = gzip.compress(b'{"file":"frames.jsonl"}\n{"frame":1}\n')
         attached, coming, lost = (record(seq, summary={}, slowest=[], telemetry={"format": "gzip", "bytes": len(packed)}) for seq in (5, 6, 7))
         for report in (attached, coming, lost):

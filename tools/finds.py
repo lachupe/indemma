@@ -409,7 +409,7 @@ def telemetry_due(record: dict, now: datetime.datetime | None = None) -> bool:
     if has_picture(record) or not record["payload"].get("telemetry"):
         return False
     received = datetime.datetime.fromisoformat(record["received_at"])
-    return (now or datetime.datetime.now(datetime.timezone.utc)) - received < datetime.timedelta(days=TELEMETRY_DAYS)
+    return (now or datetime.datetime.now(datetime.UTC)) - received < datetime.timedelta(days=TELEMETRY_DAYS)
 
 
 def fetch_telemetry(worker: Worker, record: dict, folder: Path) -> Path | None:
