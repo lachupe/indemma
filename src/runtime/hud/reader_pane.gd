@@ -181,6 +181,7 @@ func _init() -> void:
 	body_label.add_theme_font_size_override("normal_font_size", HudStyle.WINDOW_BODY_SIZE)
 	body_label.add_theme_font_size_override("bold_font_size", HudStyle.WINDOW_BODY_SIZE)
 	body_label.meta_clicked.connect(_on_meta_clicked)
+	body_label.add_theme_constant_override("table_h_separation", HudStyle.GAP)
 	body_scroll.add_child(body_label)
 
 	see_also_box.name = "SeeAlso"
@@ -254,7 +255,7 @@ func show_document(doc: Dictionary) -> void:
 	current_doc = doc.duplicate(true)
 	doc_title.text = str(doc.get("title", "Document"))
 	_sync_doc_meta()
-	set_mono(bool(doc.get("mono", false)) or has_box_drawing(str(doc.get("body", ""))))
+	set_mono(_armies().is_empty() and (bool(doc.get("mono", false)) or has_box_drawing(str(doc.get("body", "")))))
 	_render_body()
 	_rebuild_see_also(doc.get("see_also", PackedStringArray()))
 	copy_button.disabled = str(doc.get("body", "")).is_empty()
@@ -360,6 +361,22 @@ func _sync_body_width() -> void:
 			max_w = line_w
 	body_label.custom_minimum_size.x = max_w + 24.0 if max_w > 0.0 else 0.0
 
+func _armies() -> Dictionary:
+	return TypedRead.dict(current_doc, "armies")
+
+static func _armies_markup(armies: Dictionary) -> String:
+	var west: Array[PackedStringArray] = armies["west"]
+	var dark: Array[PackedStringArray] = armies["dark"]
+	var head: String = armies["head"]
+	var cells: PackedStringArray = ["[cell][/cell][cell=1][b]%s[/b][/cell]" % WarPage.WEST_HEADING,
+		"[cell][/cell][cell=1][b]%s[/b][/cell]" % WarPage.DARK_HEADING]
+	for row: int in maxi(west.size(), dark.size()):
+		for side: Array[PackedStringArray] in [west, dark]:
+			var entry: PackedStringArray = side[row] if row < side.size() else PackedStringArray(["", ""])
+			cells.append("[cell]%s[/cell][cell=1]%s[/cell]" % [AnsiText.escape(entry[0]), AnsiText.escape(entry[1])])
+	var table: String = "[table=4]%s[/table]" % "".join(cells)
+	return table if head.is_empty() else "%s\n\n%s" % [AnsiText.escape(head), table]
+
 func _render_body() -> void:
 	var plain_body: String = str(current_doc.get("body", ""))
 	var raw_ansi: String = str(current_doc.get("ansi", plain_body))
@@ -369,6 +386,9 @@ func _render_body() -> void:
 		_match_idx = -1
 		find_status.text = ""
 		_sync_find_buttons()
+		if not _armies().is_empty():
+			body_label.text = _armies_markup(_armies())
+			return
 		body_label.text = AnsiText.coloured(raw_ansi) if not raw_ansi.is_empty() else AnsiText.escape(plain_body)
 		return
 	var q_lower: String = clean_q.to_lower()

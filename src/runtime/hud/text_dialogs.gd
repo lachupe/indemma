@@ -226,6 +226,10 @@ func _ready() -> void:
 					var created: bool = global_reader == null
 					var cur_sec: String = global_reader.active_section if global_reader != null else ""
 					var target_sec: String = GlobalReaderWindow.section_for_doc(doc, cur_sec)
+					if target_sec == "war":
+						if ensure_global_reader().war_page_left(doc):
+							return
+						global_reader.war_topic = str(doc.get("topic", global_reader.war_topic))
 					open_news_section(target_sec)
 					if created:
 						global_reader.select_section(target_sec, doc))
@@ -305,7 +309,7 @@ func _ready() -> void:
 
 	var windows: WindowRegistry = hud.menu.windows
 	windows.add("news", "News & global boards", open_news_section.bind(""), func() -> void: global_reader.close(), is_news_board_open)
-	windows.add("war", "War", open_news_section.bind("war"), func() -> void: global_reader.close(), is_war_open)
+	windows.add("war", "War", open_war, func() -> void: global_reader.close(), is_war_open)
 	windows.add("reader", "Room board & reader", open_reader, func() -> void: room_reader.close(), is_reader_open)
 	windows.add("comms", "Communications", open_comms, close_comms, is_comms_open)
 	windows.add("intel", "Who, where, track & scout", open_intel.bind(""), func() -> void: skill_intel.close(), is_intel_open)
@@ -608,6 +612,24 @@ func open_news_section(section: String = "") -> void:
 	reader.open_section(section)
 	if reader.active_section in TextReaderState.GLOBAL_BOARDS:
 		unread_banner.dismiss()
+
+func open_war() -> void:
+	ensure_global_reader().war_topic = GlobalReaderWindow.WAR_FIRST_TOPIC
+	open_news_section("war")
+
+func open_reader_link(target: String) -> void:
+	if not target.begins_with("viewed:"):
+		open_news_section(target)
+		return
+	var page_title: String = target.trim_prefix("viewed:").strip_edges()
+	for doc: Dictionary in ctx.session.readers.text_reader.docs_for(TextReaderState.SCOPE_GLOBAL, "war"):
+		if str(doc.get("title", "")) == page_title:
+			var reader: GlobalReaderWindow = ensure_global_reader()
+			reader.war_topic = str(doc.get("topic", reader.war_topic))
+			open_news_section("war")
+			reader.select_section("war", doc)
+			return
+	open_news_section("viewed")
 
 func open_reader() -> void:
 	if global_reader != null and global_reader.visible:

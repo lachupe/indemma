@@ -244,16 +244,18 @@ func check_dialogs_and_layouts() -> void:
 			"Weather section reveals Local, World, Fog buttons")
 		global_reader.select_section("war", {}, false)
 		await settle(1)
-		check(global_reader.war_row.visible, "War section reveals its quick command bar")
-		for pair: Array in [["War", "view war"], ["Warlords", "view warlords"], ["Conquerors", "view conquerors"], ["Explorers", "view explorers"]]:
-			var btn: Button = _viewed_button(global_reader, str(pair[0]))
-			check(btn != null, "War quick actions include %s" % pair[0])
-			if btn != null:
-				btn.pressed.emit()
-				check(sent[-1] == pair[1], "War quick %s button emits %s: %s" % [pair[0], pair[1], sent[-1]])
+		var names: PackedStringArray = []
+		for index: int in global_reader.war_tabs.tab_count:
+			names.append(global_reader.war_tabs.get_tab_title(index))
+		check(global_reader.war_tabs.visible and global_reader.war_tabs.current_tab == 0
+			and names == PackedStringArray(["Warlords", "Joint list", "Conquerors", "Explorers", "War"]),
+			"War section shows its tabs, Warlords first and selected: %s" % [names])
+		for pair: Array in [[1, "view warshared"], [2, "view conquerors"], [3, "view explorers"], [4, "view war"], [0, "view warlords"]]:
+			global_reader.war_tabs.tab_clicked.emit(int(pair[0]))
+			check(sent[-1] == pair[1], "war tab %s asks %s: %s" % [pair[0], pair[1], sent[-1]])
 		global_reader.select_section("viewed", {}, false)
 		await settle(1)
-		check(not global_reader.war_row.is_visible_in_tree(), "Viewed holds no second copy of the war actions")
+		check(not global_reader.war_tabs.is_visible_in_tree(), "Viewed holds no second copy of the war tabs")
 
 		global_reader.select_section("news")
 		global_reader.board_query.text = "ranger"
@@ -660,9 +662,6 @@ func _viewed_button(window: GlobalReaderWindow, label: String) -> Button:
 		for child: Node in target_row.get_children():
 			if child is Button and (child as Button).text == wanted:
 				return child as Button
-	for child: Node in window.war_row.get_children():
-		if child is Button and (child as Button).text == label:
-			return child as Button
 	return null
 
 func check_toolbox(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
@@ -1119,6 +1118,9 @@ func check_viewed_tools(app: MapExplorer, dialogs: TextDialogs, link: OfflineLin
 	check(int(app.readers.text_reader.global_unread["news"]) == 1 and not dialogs.is_news_open(),
 		"silent unread sync updates count without auto-opening GlobalReaderWindow: %d" % int(app.readers.text_reader.global_unread["news"]))
 
+func _war_reply(link: OfflineLink, text: String) -> void:
+	link.terminal_output.emit(text + "\no HP:Fine>", "mud", true)
+
 func check_war_section(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
 	var war: Button = app.hud.toolbox.button_of(&"game.war")
 	var news: Button = app.hud.toolbox.button_of(&"game.news")
@@ -1130,28 +1132,62 @@ func check_war_section(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink
 	link.sent.clear()
 	war.pressed.emit()
 	var window: GlobalReaderWindow = dialogs.global_reader
-	check(windows.is_open("war") and not windows.is_open("news") and window.active_section == "war" and link.sent == ["view war"],
-		"War opens its own section and asks for the war page: %s %s" % [window.active_section, link.sent])
-	link.terminal_output.emit("The war goes on.\no HP:Fine>", "mud", true)
+	check(windows.is_open("war") and not windows.is_open("news") and window.active_section == "war"
+		and window.war_topic == "warlords" and link.sent == ["view warlords"],
+		"War opens the Warlords tab and asks for the lists: %s %s" % [window.war_topic, link.sent])
+	check(window.title.text == "War" and not window.index_col.visible, "the window is named War and lists no saved pages: %s" % window.title.text)
+	var lists: String = "*** Warlords Hall of Fame ***\n\n    Armies of the West\n\n 1  Alder the Silvan Ranger\n 2  Birch the Noldorin Hero\n\n    Forces of the Dark Lord\n\n 1  Rowan the Black Númenórean Beastmaster"
+	_war_reply(link, lists)
+	var armies: Dictionary = window.pane.current_doc.get("armies", {})
+	check(armies.get("west") == [PackedStringArray(["1", "Alder the Silvan Ranger"]), PackedStringArray(["2", "Birch the Noldorin Hero"])]
+		and armies.get("dark") == [PackedStringArray(["1", "Rowan the Black Númenórean Beastmaster"])],
+		"the page is split at its two army headings: %s" % [armies])
+	var shown: String = window.pane.body_label.text
+	check(shown.contains("[table=4]") and shown.find(WarPage.WEST_HEADING) < shown.find(WarPage.DARK_HEADING),
+		"the two armies stand side by side, West first: %s" % shown)
 	link.sent.clear()
-	_viewed_button(window, "Warlords").pressed.emit()
-	link.terminal_output.emit("1. Alder the Wanderer\no HP:Fine>", "mud", true)
-	check(window.active_section == "war" and window.pane.current_doc.get("body") == "1. Alder the Wanderer",
-		"the Warlords reply stands in War: %s %s" % [window.active_section, window.pane.current_doc.get("body")])
-	reader.note_command("view conquerors")
-	reader.on_viewed("Conquerors", "1. Birch the Smith")
-	check(window.active_section == "war", "a war page from the viewer stands in War: %s" % window.active_section)
-	check(reader.docs_for(TextReaderState.SCOPE_GLOBAL, "war").size() == 3
-		and reader.docs_for(TextReaderState.SCOPE_GLOBAL, "viewed").is_empty(), "war pages are not filed under Viewed")
+	window.war_tabs.tab_clicked.emit(2)
+	check(link.sent == ["view conquerors"], "a tab with no page asks for it: %s" % [link.sent])
+	window.war_tabs.tab_clicked.emit(0)
+	_war_reply(link, "1. Birch the Smith")
+	check(window.war_topic == "warlords" and window.pane.current_doc.has("armies"),
+		"a reply to a tab the player left does not take the window: %s" % window.war_topic)
+	link.sent.clear()
+	window.war_tabs.tab_clicked.emit(2)
+	check(link.sent.is_empty() and window.pane.current_doc.get("body") == "1. Birch the Smith",
+		"that reply waits on its own tab: %s %s" % [link.sent, window.pane.current_doc.get("body")])
+	window.war_tabs.tab_clicked.emit(1)
+	check(link.sent == ["view warshared"], "Joint list asks MUME for the shared list: %s" % [link.sent])
+	_war_reply(link, "A shared list, as sent.")
+	check(window.war_topic == "warshared" and window.pane.current_doc.get("body") == "A shared list, as sent.",
+		"the joint list is shown as sent: %s" % window.pane.current_doc.get("body"))
+	window.war_tabs.tab_clicked.emit(0)
+	link.sent.clear()
+	window.refresh_section()
+	check(link.sent == ["view warlords"], "Refresh asks again for the tab shown: %s" % [link.sent])
+	_war_reply(link, "1. Alder the Wanderer")
+	check(window.pane.current_doc.get("armies") == {} and window.pane.body_label.text.contains("1. Alder the Wanderer"),
+		"a page without the headings is shown as sent: %s" % window.pane.body_label.text)
+	reader.note_command("view explorers")
+	reader.on_viewed("Explorers", "1. Rowan the Guide")
+	check(window.active_section == "war" and window.war_topic == "explorers" and window.pane.current_doc.get("body") == "1. Rowan the Guide",
+		"a war page from the viewer stands on its tab: %s %s" % [window.active_section, window.war_topic])
+	check(reader.docs_for(TextReaderState.SCOPE_GLOBAL, "viewed").is_empty(), "war pages are not filed under Viewed")
 	reader.on_viewed("A tale", "Once.")
 	check(window.active_section == "viewed", "a later text nobody asked of War stands in Viewed: %s" % window.active_section)
-	news.pressed.emit()
+	dialogs.open_reader_link(ConsolePanel.viewed_target("· viewed: Conquerors (whole in the Transcript)"))
+	check(window.active_section == "war" and window.war_topic == "conquerors", "the viewed link of a war page opens War: %s %s" % [window.active_section, window.war_topic])
+	dialogs.open_reader_link(ConsolePanel.viewed_target("· viewed: A tale (whole in the Transcript)"))
+	check(window.active_section == "viewed", "the viewed link of another text opens Viewed: %s" % window.active_section)
+	window.close()
 	war.pressed.emit()
+	check(window.war_topic == "warlords", "the War button opens Warlords: %s" % window.war_topic)
 	link.sent.clear()
 	news.pressed.emit()
-	check(windows.is_open("news") and not windows.is_open("war"), "News pressed on War turns to the News board")
+	check(windows.is_open("news") and not windows.is_open("war") and window.title.text == GlobalReaderWindow.NEWS_WINDOW_TITLE,
+		"News pressed on War turns to the News board")
 	if reader.awaiting_reply():
-		link.terminal_output.emit("No new messages.\no HP:Fine>", "mud", true)
+		_war_reply(link, "No new messages.")
 	war.pressed.emit()
 	link.sent.clear()
 	war.pressed.emit()

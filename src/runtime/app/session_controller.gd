@@ -567,8 +567,8 @@ func _on_console_link(kind: String, payload: String) -> void:
 		"reader":
 			for feature: Node in ports.ui.features:
 				var script: Script = feature.get_script()
-				if script != null and script.resource_path.get_file() == "text_dialogs.gd" and feature.has_method("open_news_section"):
-					feature.call("open_news_section", payload)
+				if script != null and script.resource_path.get_file() == "text_dialogs.gd" and feature.has_method("open_reader_link"):
+					feature.call("open_reader_link", payload)
 					return
 		"tell":
 			if not payload.is_empty():

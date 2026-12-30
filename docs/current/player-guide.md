@@ -66,8 +66,9 @@ screen while you play. Its gear opens the settings: whether the pinned window is
 ornaments, and when the lines show their time: always, while Ctrl is held, or never. With the title off, point at the
 window to get it back.
 
-**War**, in the column of buttons on the right edge, opens the War section of the News window: the War of the Ring page and
-the Warlords, Conquerors and Explorers honour rolls, one button each.
+**War**, in the column of buttons on the right edge, opens the War window on **Warlords**: the Armies of the West on the
+left and the Forces of the Dark Lord on the right. The other tabs are the **Joint list** over all armies, **Conquerors**,
+**Explorers** and **War**, the balance of power. A tab asks MUME the first time; **Refresh** asks again.
 
 ## Moving
 
