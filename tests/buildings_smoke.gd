@@ -485,8 +485,8 @@ func lid_fit_checks(map_path: String) -> void:
 
 func edges_missed(placed: Transform3D, walls: Array, low: Vector3, high: Vector3, open: Array[int]) -> float:
 	var middle: Vector3 = (low + high) * 0.5
-	var outer: Dictionary = outer_pieces(placed, walls, "tower_wall", middle)
-	var broken: Dictionary = outer_pieces(placed, walls, "tower_broken", middle)
+	var outer: Dictionary[int, AABB] = outer_pieces(placed, walls, "tower_wall", middle)
+	var broken: Dictionary[int, AABB] = outer_pieces(placed, walls, "tower_broken", middle)
 	for side: int in broken:
 		if not outer.has(side):
 			outer[side] = broken[side]
@@ -501,8 +501,8 @@ func edges_missed(placed: Transform3D, walls: Array, low: Vector3, high: Vector3
 		worst = maxf(worst, maxf(box.position[axis] - edge, edge - box.end[axis]))
 	return worst
 
-func outer_pieces(placed: Transform3D, walls: Array, part: String, middle: Vector3) -> Dictionary:
-	var outer: Dictionary = {}
+func outer_pieces(placed: Transform3D, walls: Array, part: String, middle: Vector3) -> Dictionary[int, AABB]:
+	var outer: Dictionary[int, AABB] = {}
 	for wall: Variant in walls:
 		if str(wall.get("part", "")) != part:
 			continue
@@ -544,7 +544,7 @@ func open_sides(world: MapCatalogue, anchor: String, members: Array, drawn: Rect
 	return found
 
 func edge_checks() -> void:
-	var walls: Array = []
+	var walls: Array[Dictionary] = []
 	for at: Array in [[-4.0, 0.0, 0.9, 8.0], [4.0, 0.0, 0.9, 8.0], [0.0, -4.0, 8.0, 0.9], [0.0, 4.0, 8.0, 0.9]]:
 		walls.append({"part": "tower_wall", "size": [at[2], 3.0, at[3]], "origin": [at[0], 1.5, at[1]]})
 	var low := Vector3(-4.0, 0.0, -4.0)
