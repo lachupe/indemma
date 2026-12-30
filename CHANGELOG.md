@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — A ticket that cannot be sent is now always shown back to you with its text, so you can send it again.
+
+## 2026-12-30 — A dialog now looks the same the first time it opens as later, and if a mapedit request is not sent you see its text so you can send it again.
+
+## 2026-12-30 — A room open onto a great hall no longer takes a vault that reaches the floor above, so the room over it no longer shows through.
+
 ## 2026-12-30 — In first person, and in third person with the mouse turning the camera, a dialog now frees the mouse so you can answer it, and looking resumes when you close it.
 
 ## 2026-12-30 — Houses made of several rooms keep a fitting roof over the whole building.
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — Small stones on cave floors no longer look hollow.
 
 ## 2026-12-29 — Starting the game upstairs or underground no longer leaves rooms and entrances standing above or below the land.
-
-## 2026-12-29 — The transcript keeps the size you drag it to and no longer covers the room description panel.
-
-## 2026-12-29 — The Log and the Transcript can each resize themselves to the space the room info leaves, with a box for each behind the gear; dragging an edge turns that off and a double click on the edge turns it on again.
-
-## 2026-12-29 — While you walk, ride or run, the camera keeps your character in the middle part of the view with more of the way ahead in sight, and no longer jumps when you set off.
