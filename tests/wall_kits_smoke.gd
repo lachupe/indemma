@@ -442,6 +442,7 @@ func check_even_fronts() -> void:
 			var tints: Array = range(Palette.WALL_SHADES.size()).map(func(shade: int) -> Variant:
 				return drawer.material_of(CaveKit.mesh(piece, "worked", kit), kit + piece, [], shade, facts).get_shader_parameter("tint"))
 			check(tints[0] != null and tints.all(func(tint: Variant) -> bool: return tint == tints[0]), "%s's %s has one tone in every shade: %s" % [kit, piece, tints])
+	check(not WallKits.even_file(WallKits.path_of("old_stone_blind", "wall")), "A kit of rough stone keeps its shades")
 
 ## Rock cut by hand (`masonry: hewn`, 2026-10-09): a hewn room no culture's kit dresses wears the flat tool-marked
 ## wall on natural masonry, in the place's rock colour (not its own); dwarves' cut rock the same with a chiselled band
@@ -549,6 +550,13 @@ func check_lookup() -> void:
 	# A kit asked of a family it does not stand in for, and a kit that is none.
 	check(CaveKit.mesh("wall", "natural", "dwarven_hall") == CaveKit.mesh("wall", "natural"), "A kit never replaces another family's piece")
 	check(CaveKit.mesh("wall", "worked", "") == wall and CaveKit.mesh("wall", "worked", "no_such_kit") == wall, "No kit, or an unknown one, is the family's piece")
+	var family_pillar: Mesh = CaveKit.mesh("pillar", "worked")
+	for kit: String in ["rivendell_wall", "havens_timber", "havens_house"]:
+		check(family_pillar != null and CaveKit.mesh("pillar", "worked", kit) == family_pillar, "%s has no pillar of its own: the family's" % kit)
+	check(WallKits.path_of("rivendell_panel", "gate") == WallKits.path_of("rivendell_house", "gate")
+		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "rivendell_panel")) == "rivendell_panel"
+		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "rivendell_house")) == "rivendell_house", "Two elven kits keep one doorway, each told as its own")
+	check(CaveKit.mesh("wall_detail", "worked", "rivendell_wall") == CaveKit.mesh("wall", "worked", "rivendell_wall"), "A plain elven wall's detail is the wall itself")
 	# The pieces are the base's module: a wall 4 wide and 4.15 high with its back on the boundary, a doorway 4.4 by 4.4.
 	var kit_box: AABB = wall.get_aabb()
 	var linings: Array = WallKits.kits().keys().map(func(kit: String) -> String: return str(WallKits.row(kit).get("inside", "")))

@@ -21,9 +21,8 @@ TOOLS = {"tools/blender/dwarven_gates.py", "tools/blender/elven_gates.py", "tool
          "tools/blender/pillar_parts.py", "tools/doorway_openings.py", "tools/house_lab/missing_parts_view.py",
          "tools/lib/house_lab_looks.gd", "tools/meshy/family.json", "tools/meshy/shared_plaster.py", "tools/model_stand_ins.gd",
          "tools/release/packs.json", "tools/store_check.py", "tools/wall_surfaces.py"}
-WORDS_AND_RECORDS = {TABLE, "data/overlays/layout_hand.json"}
+WORDS_AND_RECORDS = {"data/overlays/layout_hand.json"}
 FOLDERS = ("data/things/", "data/world/readings/", "tools/place_by_hand/")
-MEASURED_TILL_THE_MODELS_GO = {"wallkits/dwarven/gate", "wallkits/dwarven/gate-ruined", "wallkits/dwarven_defiled/gate"}
 PARTS = ("files", "variants", "pillar_parts", "pillar_parts_of", "course", "kept", "own_leaf", "named_leaves", "gate_leaves")
 
 
@@ -58,6 +57,7 @@ class OldKitReach(unittest.TestCase):
                 if NAME in handle.read():
                     named.add(path)
         self.assertEqual(set(), named - listed)
+        self.assertEqual(set(), listed - named)
 
     def test_no_row_leaf_or_window_of_the_kit_table_names_a_model_there(self):
         doc = table()
@@ -66,9 +66,9 @@ class OldKitReach(unittest.TestCase):
         old = {text for text in strings(held) if "/" in text and not text.startswith("../")}
         self.assertEqual(set(), old)
 
-    def test_only_the_measured_doorways_are_still_of_the_old_folder(self):
+    def test_no_stepped_head_is_of_the_old_folder(self):
         old = {name for name in table()["stepped_heads"]["files"] if "wallkits" in name}
-        self.assertEqual(set(), old - MEASURED_TILL_THE_MODELS_GO)
+        self.assertEqual(set(), old)
 
     def test_every_painted_house_has_an_arch_and_a_leaf_of_house_parts(self):
         with open(os.path.join(ROOT, "data", "house_kit", "elven_roofs.json"), encoding="utf-8") as handle:

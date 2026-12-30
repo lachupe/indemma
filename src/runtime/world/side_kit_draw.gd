@@ -1,7 +1,6 @@
 class_name SideKitDraw
 extends RefCounted
 
-
 const FADE_REACH: float = 48.0
 const EDGE_PREFIX: String = "Kit_"
 const EDGE_META: StringName = &"side_kit_edge"
