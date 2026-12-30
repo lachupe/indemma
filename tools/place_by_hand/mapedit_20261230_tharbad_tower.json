@@ -1,0 +1,146 @@
+{
+	"name": "mapedit-20261230-tharbad-tower",
+	"who": "the user, 2026-12-30",
+	"rooms": [
+		{
+			"room": "map:11527",
+			"frame": "space:tharbad",
+			"at": [
+				216.1875,
+				-190.0,
+				0.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"evidence": "MAPEDIT.1803 (the user, 2026-12-30): “Same as well about the 11528, 11527, we could give more room to the internal inn rooms.” Face the inn sign across a ten metre street lined up with the planks. Undo: drop this line"
+		},
+		{
+			"room": "map:11528",
+			"frame": "space:tharbad",
+			"at": [
+				216.1875,
+				-189.0,
+				0.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"evidence": "MAPEDIT.1803 (the user, 2026-12-30): “Same as well about the 11528, 11527, we could give more room to the internal inn rooms.” Keep ten metres beneath the crossing between the inn and the Illusionist. Undo: drop this line"
+		},
+		{
+			"room": "map:11532",
+			"frame": "space:tharbad",
+			"at": [
+				214.875,
+				-190.0,
+				0.0
+			],
+			"size": [
+				0.75,
+				1.0
+			],
+			"evidence": "MAPEDIT.1803 (the user, 2026-12-30): “Same as well about the 11528, 11527, we could give more room to the internal inn rooms.” Give the bar twelve metres and keep the west door, north stair door and hidden grate. Undo: drop this line"
+		},
+		{
+			"room": "map:11533",
+			"frame": "space:tharbad",
+			"at": [
+				215.5625,
+				-190.0,
+				0.0
+			],
+			"size": [
+				0.625,
+				1.0
+			],
+			"evidence": "MAPEDIT.1803 (the user, 2026-12-30): “Same as well about the 11528, 11527, we could give more room to the internal inn rooms.” Keep ten metres for the passage and its hidden street door. Undo: drop this line"
+		},
+		{
+			"room": "map:11573",
+			"frame": "space:tharbad",
+			"at": [
+				217.0,
+				-192.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.1803 (the user, 2026-12-30): “Same as well about the 11528, 11527, we could give more room to the internal inn rooms.” “The alley may be a well full room above east gate, isnt it?” The north half keeps the tracks and stairs. The south half stands over the gate vault with the waterway clear. Undo: drop this line"
+		},
+		{
+			"room": "map:11582",
+			"frame": "space:tharbad",
+			"at": [
+				215.1875,
+				-189.0,
+				2.0
+			],
+			"size": [
+				1.375,
+				1.0
+			],
+			"evidence": "MAPEDIT.1803 (the user, 2026-12-30): “Same as well about the 11528, 11527, we could give more room to the internal inn rooms.” “including roofs level ( it should get somebextra space th3n too, right?)” Cover the wider stair and span the shorter gap east. Undo: drop this line"
+		},
+		{
+			"room": "map:11584",
+			"frame": "space:tharbad",
+			"at": [
+				215.1875,
+				-190.0,
+				2.0
+			],
+			"size": [
+				1.375,
+				1.0
+			],
+			"evidence": "MAPEDIT.1803 (the user, 2026-12-30): “Same as well about the 11528, 11527, we could give more room to the internal inn rooms.” Cover the bar and passage with the plank roof. Keep the hatch and the climb west. Undo: drop this line"
+		},
+		{
+			"room": "map:11589",
+			"frame": "space:tharbad",
+			"at": [
+				215.1875,
+				-190.0,
+				1.0
+			],
+			"size": [
+				1.375,
+				1.0
+			],
+			"evidence": "MAPEDIT.1803 (the user, 2026-12-30): “Same as well about the 11528, 11527, we could give more room to the internal inn rooms.” Cover the new inn frontage. Preserve the west workshop door and the stair to the bar. Undo: drop this line"
+		},
+		{
+			"room": "map:116474",
+			"frame": "space:tharbad",
+			"at": [
+				215.1875,
+				-189.0,
+				0.0
+			],
+			"size": [
+				1.375,
+				1.0
+			],
+			"evidence": "MAPEDIT.1803 (the user, 2026-12-30): “Same as well about the 11528, 11527, we could give more room to the internal inn rooms.” Use the whole frontage under the north roof for the staircase. Keep the cellar portal. Undo: drop this line"
+		}
+	],
+	"watch": [
+		11526,
+		11529,
+		11542,
+		11574,
+		11578,
+		11579,
+		11580,
+		11581,
+		11583,
+		11590,
+		11493,
+		116475
+	]
+}

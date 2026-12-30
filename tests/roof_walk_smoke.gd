@@ -173,4 +173,12 @@ func run() -> void:
 	check_route(made, "11583", "11586", north + Vector3.UP * Grid.LEVEL_HEIGHT)
 	check(RoofWalk.route(made["11586"], made["11587"], Vector3.ZERO, east).is_empty(), "never a walk on air")
 	check(RoofWalk.route(made["11579"], made["11584"], Vector3.ZERO, east * 2.0).is_empty(), "no walk over a gap without beams")
+	var wide := made["11582"]
+	wide.fit(Rect2(0, 0, 1.375, 1), Rect2(2, 0, 1, 1))
+	check_route(made, "11581", "11582", Vector3.RIGHT * 19.0)
+	check_route(made, "11582", "11583", Vector3.RIGHT * 29.0)
+	var points := RoofWalk.route(wide, made["11583"], Vector3.ZERO, Vector3.RIGHT * 29.0)
+	check(points.size() == 33 and is_equal_approx(points[15].x, 11.0) and is_equal_approx(points[16].x, 21.0), "the gap between unequal roofs")
+	check(is_equal_approx(wide.reach(east * 0.5).x * wide.units.x, 21.0), "beams reach the far eave")
+	check(wide.holds(Vector3.RIGHT * 20.9 / wide.units) and not wide.holds(Vector3.RIGHT * 21.1 / wide.units), "support only across the gap")
 	end_test()

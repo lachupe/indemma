@@ -31,6 +31,8 @@ var rise: float = 0.0
 var body: int = -1
 var storey: int = 0
 var beams := Vector3.ZERO
+var units := Vector3.ONE
+var span: float = Grid.SIZE
 var ladder: Dictionary = {}
 var ways: Dictionary = {}
 
@@ -41,7 +43,17 @@ static func of(catalogue: MapCatalogue, id: String) -> RoofWalk:
 	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(id) or catalogue.layout.storey_of(id) < 1:
 		return null
 	var row := TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PLANS)), "rooms"), OverlayKeys.stable_key(catalogue, id))
-	return null if row.is_empty() else read(row, catalogue.layout.storey_of(id))
+	if row.is_empty():
+		return null
+	var made := read(row, catalogue.layout.storey_of(id))
+	var far := Rect2()
+	if not made.beams.is_zero_approx():
+		for other: String in catalogue.room_table.leads(id, TypedRead.text(row, "beams")):
+			if catalogue.layout.frame_of(other) == catalogue.layout.frame_of(id):
+				far = catalogue.layout.rect_of(other)
+				break
+	made.fit(catalogue.layout.rect_of(id), far)
+	return made
 
 static func read(row: Dictionary, level: int) -> RoofWalk:
 	var made := RoofWalk.new()
@@ -58,6 +70,19 @@ static func towards(side: String) -> Vector3:
 	var at := Grid.SIDES.find(side)
 	return RectIndex.side_normal(at) if at >= 0 else Vector3.ZERO
 
+func fit(lot: Rect2, far: Rect2) -> void:
+	units = Vector3(lot.size.x, 1.0, lot.size.y)
+	if beams.is_zero_approx():
+		return
+	var toward := Vector2(beams.x, -beams.z)
+	var along := lot.size.dot(toward.abs())
+	var gap := (far.get_center() - lot.get_center()).dot(toward) - (along + far.size.dot(toward.abs())) * 0.5
+	if not far.has_area() or gap <= 0.0:
+		beams = Vector3.ZERO
+		span = 0.0
+		return
+	span = Grid.SIZE * gap / along
+
 func walked() -> bool:
 	return form != AIR
 
@@ -65,7 +90,7 @@ func on_beam(local: Vector3) -> bool:
 	if beams.is_zero_approx():
 		return false
 	var along := local.dot(beams)
-	return along >= HALF and along <= HALF + Grid.SIZE and absf(local.dot(beams.cross(Vector3.UP))) <= BEAM_FOOT
+	return along >= HALF and along <= HALF + span and absf(local.dot(beams.cross(Vector3.UP))) <= BEAM_FOOT
 
 func holds(local: Vector3) -> bool:
 	if not walked():
@@ -75,7 +100,7 @@ func holds(local: Vector3) -> bool:
 	return maxf(absf(local.x), absf(local.z)) <= HALF or on_beam(local)
 
 func reach(corner: Vector3) -> Vector3:
-	return corner + beams * Grid.SIZE if corner.dot(beams) > 0.0 else corner
+	return corner + beams * span if corner.dot(beams) > 0.0 else corner
 
 func height(local: Vector3) -> float:
 	match form:
@@ -118,8 +143,8 @@ func build(view: Node3D) -> void:
 		stand_body(view)
 	if not beams.is_zero_approx():
 		for side: float in [-BEAM_APART, BEAM_APART]:
-			GroundWayBuilder.box(timber, beams * Grid.SIZE + beams.cross(Vector3.UP) * side + Vector3.UP * (proud() - BEAM_DEEP * 0.5), beams,
-					Vector3(BEAM_WIDE, BEAM_DEEP, Grid.SIZE + BEAM_BEARING * 2.0), WOOD)
+			GroundWayBuilder.box(timber, beams * (HALF + span * 0.5) + beams.cross(Vector3.UP) * side + Vector3.UP * (proud() - BEAM_DEEP * 0.5), beams,
+					Vector3(BEAM_WIDE, BEAM_DEEP, span + BEAM_BEARING * 2.0 / units.dot(beams.abs())), WOOD)
 	if not ladder.is_empty():
 		stand_ladder(timber, rungs)
 		detail(view, rungs, "Rungs", "oak")
@@ -211,14 +236,18 @@ static func route(first: RoofWalk, last: RoofWalk, a: Vector3, b: Vector3) -> Pa
 	var axis := level.normalized()
 	if maxf(absf(axis.x), absf(axis.z)) < 0.9999:
 		return points
-	var spanned := first.beams.is_equal_approx(axis) or last.beams.is_equal_approx(-axis)
-	if absf(level.length() - Grid.SIZE * (2.0 if spanned else 1.0)) > 0.01:
+	var distance := HALF * (first.units + last.units).dot(axis.abs())
+	if first.beams.is_equal_approx(axis):
+		distance += first.span * first.units.dot(axis.abs())
+	elif last.beams.is_equal_approx(-axis):
+		distance += last.span * last.units.dot(axis.abs())
+	if absf(level.length() - distance) > 0.01:
 		return points
 	var climbed := first.form == CAP or last.form == CAP
 	if absf(absf(b.y - a.y) - (Grid.LEVEL_HEIGHT if climbed else 0.0)) > 0.02:
 		return points
 	for i: int in range(1, STEPS + 1):
-		points.append(a + first.raised(axis * (HALF * i / STEPS)))
+		points.append(a + first.units * first.raised(axis * (HALF * i / STEPS)))
 	for i: int in range(STEPS + 1):
-		points.append(b + last.raised(-axis * (HALF * (STEPS - i) / STEPS)))
+		points.append(b + last.units * last.raised(-axis * (HALF * (STEPS - i) / STEPS)))
 	return points
