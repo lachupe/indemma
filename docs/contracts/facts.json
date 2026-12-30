@@ -11950,6 +11950,27 @@
    "state": "settled"
   },
   {
+   "id": "house.whole_house",
+   "sees": "which house of the open land, a building in a frame of its own with a planned home standing outside, is drawn from one plan inside too: walls, corners, windows, door frames, lining and roof of its room are one plot house (house.plot_design) whose wall, paint, shutters and ridge are those of the home seen outside at its door. Its doorways are those of the room's ways, a hidden one kept out of the house as first seen. A house the bake names for the same room stands before it. No bake reads the list",
+   "stage": "6 game",
+   "owner": "tools/house_lab/whole_houses.py:planned",
+   "record": "data/house_kit/whole_houses.json `houses` {rooms, key, frame, design, words}; data/house_kit/plots/<design>.json",
+   "readers": [
+    "src/runtime/houses/house_kit_crown.gd:wall_plans",
+    "tools/house_lab/plot_houses.py:needed",
+    "tools/house_drawers.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_whole_houses.py",
+    "tests/plot_house_smoke.gd"
+   ],
+   "drawn_check": "tests/test_whole_houses.py (closed walls, roof on every wall, each door on its way, on the baked rooms and ways)",
+   "ticket": "FIX.1292",
+   "state": "settled"
+  },
+  {
    "id": "house.roof_walk",
    "sees": "the roofs the player walks: their form and rise, the timber crossing over a street, the ladders and plain walls under them, the height a figure stands at and the way it takes from roof to roof; rooms that are only a fall draw nothing, the bake lays no wall or parapet on these rooms' sides, stands no earth of the town's own land under them, and a one-way way arriving from one of them draws no opening on the street's face (plain closed wall). The kit roof of the house below (hipped at the lowest pitch or flat, no chimney, no parapet) lies under the walked surface and stays while the player stands on it",
    "stage": "6 game",

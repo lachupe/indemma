@@ -81,7 +81,8 @@ class Baked:
         self.rooms = self.read(os.path.join(world, "rooms.json.gz"))["rooms"]
         edges = self.read(os.path.join(world, "edges.json.gz"))
         self.edges = edges["edges"]
-        self.plot_rooms = {room for plot in edges.get("plots", ()) for room in plot["rooms"]}
+        whole = self.read(os.path.join(kit, "whole_houses.json"))["houses"]
+        self.plot_rooms = {room for plot in (*edges.get("plots", ()), *whole) for room in plot["rooms"]}
         seats = self.read(os.path.join(world, "mouth_seats.json"))
         self.fronts, self.entrances = seats["buildings"], seats["entrances"]
         tables = game_file.read_file(os.path.join(world, "layout.var"))["tables"]

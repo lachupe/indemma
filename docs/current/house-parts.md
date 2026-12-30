@@ -497,6 +497,10 @@ A building seen from open ground takes one of two footings (`plot_house.py`):
   and `HouseKitCrown.wall_plans()` stands it on its rooms like a house of Bree. A design nobody built stops the step with that command.
   A made model that has a doorway on every way out stands before it; where none has, the plot is asked before a kit house is fitted into the room.
 - **Fitted**: squeezed rooms, ruins, and houses on the open land. One whole house at one scale inside the room (`data/house_kit/plain/`).
+- **Whole house**: a house of the open land whose room has a frame of its own. Until the edge step takes such houses, `HOUSES` in
+  `tools/house_lab/whole_houses.py` names them with the words they rest on; `python3 -m tools.house_lab.whole_houses` plans each as a plot house with the
+  wall, paint, shutters and ridge of the home outside (`outer/homes.json`), and writes `data/house_kit/whole_houses.json` and its plot files. `wall_plans()`
+  reads that list, so no bake is needed; `--check` says whether the list still fits the baked ways. `tests/test_whole_houses.py` holds walls, roof and doors.
 
 A miniature whose shape its rooms' square walls cannot make is a **shell plan** (`data/house_kit/shells/`, named by the space's `model`): the house from
 outside as one body at its own size (`PortalIcon.place_shell()`), off while the player is in one of its rooms. The plans are Bree's East Gate tower and Tharbad's Old Tower (`tools/house_lab/old_tower.py`: stone body, brick drum, corbel and brick cone of the tower from the street to the roof 11586, whose walk (`RoofWalk`) draws only the plank disc). At town scale, `tharbad_small` uses three levels of detail and leaves the bridge arches open for the river. Bree's East Gate tower:

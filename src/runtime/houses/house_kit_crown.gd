@@ -17,6 +17,7 @@ const HOBBIT_FOLDER: String = "res://data/house_kit/hobbit/"
 const PLAN_FOLDERS: Array[String] = [PLAIN_FOLDER, HOBBIT_FOLDER]
 const DETAIL_PATH: String = "res://data/house_kit/detail_levels.json"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
+const WHOLE_HOUSES := "res://data/house_kit/whole_houses.json"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
@@ -82,7 +83,7 @@ static func _room_groups() -> Dictionary:
 
 static func wall_plans(map_data: MapCatalogue) -> Dictionary:
 	var plans := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PATH)), "crowns").duplicate()
-	for row: Variant in BakedEdges.plots_on(map_data):
+	for row: Variant in TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(WHOLE_HOUSES)), "houses") + BakedEdges.plots_on(map_data):
 		var plot := TypedRead.dict_of(row)
 		var rooms := TypedRead.arr(plot, "rooms")
 		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(plot, "design") + ".json")))

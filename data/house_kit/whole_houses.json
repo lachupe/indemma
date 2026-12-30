@@ -1,0 +1,113 @@
+{
+ "schema": "whole-houses-1",
+ "houses": [
+  {
+   "rooms": [
+    "113702"
+   ],
+   "key": "mume:2782772",
+   "frame": "space:house-113702",
+   "design": "farmhouse-plank-kept-mannish-0.0.0.3.0-s1-100x100-0.0.s200x270",
+   "words": "this small wooden farmhouse consists of but a single room"
+  },
+  {
+   "rooms": [
+    "113698"
+   ],
+   "key": "mume:15571698",
+   "frame": "space:house-113698",
+   "design": "farmhouse-plank-kept-mannish-0.0.2.2.0-s1-150x150-0.0.s200x270",
+   "words": "this farm house is simple in design, consisting of only one large room"
+  },
+  {
+   "rooms": [
+    "649"
+   ],
+   "key": "mume:2961778",
+   "frame": "space:a-small-farmhouse",
+   "design": "farmhouse-plank-kept-mannish-0.0.1.0.0-s1-100x100-0.0.w200x270.xw.hn200x270-w_in.held0to1600",
+   "words": "this is a simple farmhouse, not heavy on the decoration"
+  },
+  {
+   "rooms": [
+    "650"
+   ],
+   "key": "mume:1100625",
+   "frame": "space:a-small-farmhouse",
+   "design": "shed-plank-kept-mannish-0.0.1.4.0-s1-100x100-0.0.e200x270.xe-e_in.held0to1600",
+   "words": "just a simple shed, used for storing farming supplies"
+  },
+  {
+   "rooms": [
+    "126"
+   ],
+   "key": "mume:12852454",
+   "frame": "space:house-126",
+   "design": "cabin-plank-kept-mannish-0.0.0.2.1-s1-100x100-0.0.e200x270",
+   "words": "this is a sparse but comfortably built cabin"
+  },
+  {
+   "rooms": [
+    "1390"
+   ],
+   "key": "mm:1390",
+   "frame": "space:house-1390",
+   "design": "barn-plank-kept-mannish-0.0.0.2.1-s1-100x100-0.0.n200x270",
+   "words": "the wood on the door leading into this stable has been chewed at"
+  },
+  {
+   "rooms": [
+    "113072"
+   ],
+   "key": "mume:14532233",
+   "frame": "space:house-113072",
+   "design": "cabin-stone-kept-mannish-0.0.1.2.0-s1-100x100-0.0.n280x340",
+   "words": "built from stone, the blocks have been packed tightly with some sort of mortar"
+  },
+  {
+   "rooms": [
+    "18769"
+   ],
+   "key": "mume:9028567",
+   "frame": "space:house-18769",
+   "design": "farmhouse-plank-kept-mannish-0.0.2.0.0-s1-100x100-0.0.s200x270",
+   "words": "entering this small dwelling"
+  },
+  {
+   "rooms": [
+    "10960"
+   ],
+   "key": "mume:12450983",
+   "frame": "space:house-10960",
+   "design": "cottage-plank-ramshackle-mannish-0.0.2.3.1-s1-100x100-0.0.w200x270",
+   "words": "the roof is badly damaged"
+  },
+  {
+   "rooms": [
+    "5514"
+   ],
+   "key": "mume:4058990",
+   "frame": "space:house-5514",
+   "design": "hut-plank-ramshackle-mannish-0.0.2.3.0-s1-100x100-0.0.s200x270",
+   "words": "you have entered a simple building, intended to house the miners"
+  },
+  {
+   "rooms": [
+    "16852"
+   ],
+   "key": "mume:10047903",
+   "frame": "space:house-16852",
+   "design": "barn-plank-old-mannish-0.0.2.1.0-s1-100x100-0.0.s200x270.he200x270",
+   "words": "horse stables take up the greater part of this barn"
+  },
+  {
+   "rooms": [
+    "11394"
+   ],
+   "key": "mume:3073758",
+   "frame": "space:house-11394",
+   "design": "farmhouse-plank-kept-mannish-0.0.1.0.1-s1-100x100-0.0.hw200x270",
+   "words": "the floor is made of stout boards"
+  }
+ ]
+}
