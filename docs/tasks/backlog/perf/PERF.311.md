@@ -55,5 +55,10 @@ Deep: arrive in the Grey Havens, Bree and Rivendell on the stand-in with laptop 
 Updated: 2026-12-30
 Implemented: nothing yet
 Validation: none
-Next action: after PERF.307 is handed over, before PERF.309 (its turns depend on quiet play)
-Blockers / unverified: the milder arrangement of the same measurement is running
+Next action: any performance session may take it (the user, 2026-12-30: "handover aleftovers if some left to performance tickets, as a ticket").
+Before PERF.309, whose turns depend on quiet play. `known` needs: vitals said, and Room.Chars.Set received for this room.
+Blockers / unverified:
+- Not measured: what the 30 fps drop adds by itself, and a milder frame with part of the work after the building. Ready to run:
+  `<storage>/perf/fill-ab-1230/run.sh` with KINDS="quiet-mild new-mild oldquiet-mild oldquiet-hard" (the names need `-`, not `_`: change
+  `${kind##*_}` to `${kind##*-}`), in a detached worktree at 882021c157 named as in the script, about 6 minutes a kind.
+- The test's frames were about 40 ms while filling, over the 33 ms aimed at: which queue overruns is not known.
