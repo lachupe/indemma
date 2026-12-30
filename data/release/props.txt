@@ -1024,6 +1024,8 @@ meshy-icons/Fornost_Citadel.glb
 meshy-icons/Fornost_Citadel_Image_0.jpg
 meshy-icons/Fornost_Square_Well.glb
 meshy-icons/Fornost_Square_Well_Image_0.jpg
+meshy-icons/Goblin_Town_Wolfs_Gate_Leaned.glb
+meshy-icons/Goblin_Town_Wolfs_Gate_Leaned_Image_0.jpg
 meshy-icons/Goblin_Town_Wolfs_Gate_Leaves.glb
 meshy-icons/Goblin_Town_Wolfs_Gate_Leaves_Image_0.jpg
 meshy-icons/Hollow_Oak_Trunk_Fallen_Span.glb

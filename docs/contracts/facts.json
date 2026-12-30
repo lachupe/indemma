@@ -21801,19 +21801,21 @@
   },
   {
    "id": "prop.land_rock",
-   "sees": "which prop models stand in the land's own rock (its colour at the room, with the mountain's grain and relief) instead of their pack's flat colours: declared on the model's record (land_rock)",
+   "sees": "which prop models stand in the land's own rock (its colour at the room, with the mountain's grain and relief) instead of their pack's own look: declared on the model's record (land_rock: true for the whole model, or the names of its materials that are rock)",
    "stage": "game runtime",
    "owner": "data/props/imported_pieces.json",
    "record": "data/props/imported_pieces.json pieces.land_rock",
    "readers": [
-    "src/runtime/rooms/map_props.gd"
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/land_rock.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/exact_hand_smoke.gd"
+    "tests/exact_hand_smoke.gd",
+    "tests/test_land_rock_surfaces.py"
    ],
-   "drawn_check": "tests/exact_hand_smoke.gd check_overhang() (the surface of the drawn ledge is the land's rock skin)",
+   "drawn_check": "tests/exact_hand_smoke.gd check_overhang() (the surface of the drawn ledge is the land's rock skin; of a model that names its rock materials only those are)",
    "ticket": "MAPEDIT.1342",
    "state": "settled"
   },
