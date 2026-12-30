@@ -1,6 +1,7 @@
 import json
 import math
 import os
+import re
 import sys
 import unittest
 
@@ -19,7 +20,15 @@ NEIGHBOURS = {
     "67": "mume:5562478",
     "119449": "mume:11341479",
 }
-BODY_RADIUS = 0.30
+def _read_body_radius():
+    path = os.path.join(ROOT, "src", "runtime", "rooms", "stand_clear.gd")
+    with open(path, encoding="utf-8") as handle:
+        match = re.search(r"^const BODY:\s*float\s*=\s*([0-9.]+)", handle.read(), re.MULTILINE)
+    assert match is not None
+    return float(match.group(1))
+
+
+BODY_RADIUS = _read_body_radius()
 EFFECTIVE_INSET = 6.0
 
 
@@ -88,6 +97,22 @@ class ZaramDurinulBasin(unittest.TestCase):
             {**base, "water": -0.04},
             {**base, "depth": -0.35},
             {**base, "evidence": "   "},
+            {**base, "at": [True, 0.0]},
+            {**base, "at": [0.0, False]},
+            {**base, "radius": [True, 4.0]},
+            {**base, "radius": [4.0, False]},
+            {**base, "rim": True},
+            {**base, "shelf": False},
+            {**base, "water": False},
+            {**base, "depth": True},
+            {**base, "at": [float("nan"), 0.0]},
+            {**base, "at": [float("inf"), 0.0]},
+            {**base, "at": [0.0, float("-inf")]},
+            {**base, "radius": [float("nan"), 4.0]},
+            {**base, "rim": float("inf")},
+            {**base, "shelf": float("nan")},
+            {**base, "water": float("-inf")},
+            {**base, "depth": float("nan")},
         ]
         for bad in bad_cases:
             self.assertFalse(overlay_check.valid_floor_basin(bad), str(bad))
@@ -154,6 +179,7 @@ class ZaramDurinulBasin(unittest.TestCase):
         hypo_segs += [(g, t) for g in goals.values() for t in arrive.values()]
         self.assertEqual(len(actual_segs), 35)
         self.assertEqual(len(hypo_segs), 40)
+        self.assertEqual(BODY_RADIUS, 0.30)
         for segs in (actual_segs, hypo_segs):
             nearest = min(seg_dist(center, a, b) for a, b in segs)
             self.assertAlmostEqual(nearest, 5.247, delta=0.002)

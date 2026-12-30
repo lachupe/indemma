@@ -21,17 +21,18 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 	var stone := MeshInstance3D.new()
 	stone.name = STONE_NAME
 	stone.mesh = stone_mesh(spec)
-	stone.material_override = MaterialLibrary.vertex_coloured(MaterialLibrary.standard(Color.WHITE, 0.92), 0.92)
+	stone.material_override = MaterialLibrary.standard(Color.WHITE, 0.92, MaterialLibrary.VERTEX_COLOURS)
+	DrawReach.none(stone)
 	stone.set_meta(StandClear.WALKABLE, true)
 	root.add_child(stone)
 	var water := MeshInstance3D.new()
 	water.name = WATER_NAME
 	water.mesh = water_mesh(spec)
 	DrawReach.none(water)
-	var origin: Vector2 = Vector2.ZERO
+	var origin: Vector2 = spec["world_center"] as Vector2
 	if catalogue != null and catalogue.layout != null and catalogue.room_table.has(room.id):
-		var rect: Rect2 = catalogue.layout.rect_of(room.id)
-		origin = rect.get_center() * Grid.SIZE + (spec["world_center"] as Vector2)
+		var center: Vector2 = catalogue.layout.rect_of(room.id).get_center()
+		origin = Vector2(center.x, -center.y) * Grid.SIZE + (spec["world_center"] as Vector2)
 	WaterShaders.bind_surface(water, water_material(origin))
 	root.add_child(water)
 	room.add_child(root)
@@ -48,12 +49,18 @@ static func stone_mesh(spec: Dictionary) -> ArrayMesh:
 	var curb_y: float = maxf(water_y + 0.12, -0.16)
 	var submerged_y: float = maxf(depth_y + 0.05, water_y - 0.10)
 	var shelf_y: float = lerpf(submerged_y, depth_y, 0.30)
+	var r2x: float = maxf(rx - minf(0.10, rx * 0.15), rx * 0.05)
+	var r2z: float = maxf(rz - minf(0.10, rz * 0.15), rz * 0.05)
+	var r3x: float = minf(maxf(rx - shelf, r2x * 0.5), r2x * 0.96)
+	var r3z: float = minf(maxf(rz - shelf, r2z * 0.5), r2z * 0.96)
+	var r4x: float = minf(maxf(r3x - 0.50, r3x * 0.4), r3x * 0.85)
+	var r4z: float = minf(maxf(r3z - 0.50, r3z * 0.4), r3z * 0.85)
 	var rings: Array[Dictionary] = [
 		{"r": outer, "y": 0.0, "c": Color(0.56, 0.52, 0.46)},
 		{"r": wr, "y": curb_y, "c": Color(0.46, 0.44, 0.40)},
-		{"r": Vector2(maxf(rx - 0.10, 0.2), maxf(rz - 0.10, 0.2)), "y": submerged_y, "c": Color(0.28, 0.30, 0.31)},
-		{"r": Vector2(maxf(rx - shelf, 0.15), maxf(rz - shelf, 0.15)), "y": shelf_y, "c": Color(0.24, 0.27, 0.29)},
-		{"r": Vector2(maxf(rx - shelf - 0.50, 0.10), maxf(rz - shelf - 0.50, 0.10)), "y": depth_y, "c": Color(0.16, 0.19, 0.21)},
+		{"r": Vector2(r2x, r2z), "y": submerged_y, "c": Color(0.28, 0.30, 0.31)},
+		{"r": Vector2(r3x, r3z), "y": shelf_y, "c": Color(0.24, 0.27, 0.29)},
+		{"r": Vector2(r4x, r4z), "y": depth_y, "c": Color(0.16, 0.19, 0.21)},
 	]
 	var sides: int = GroundProducer.ROUND_SIDES
 	var verts := PackedVector3Array()
@@ -115,8 +122,8 @@ static func stone_mesh(spec: Dictionary) -> ArrayMesh:
 static func water_mesh(spec: Dictionary) -> ArrayMesh:
 	var wr: Vector2 = spec["water_radius"]
 	var water_y: float = float(spec["water"])
-	var rx: float = maxf(wr.x - 0.03, 0.1)
-	var rz: float = maxf(wr.y - 0.03, 0.1)
+	var rx: float = maxf(wr.x - minf(0.03, wr.x * 0.05), wr.x * 0.5)
+	var rz: float = maxf(wr.y - minf(0.03, wr.y * 0.05), wr.y * 0.5)
 	var sides: int = GroundProducer.ROUND_SIDES
 	var verts := PackedVector3Array()
 	var norms := PackedVector3Array()
@@ -140,7 +147,8 @@ static func water_mesh(spec: Dictionary) -> ArrayMesh:
 	return made
 
 static func water_material(map_origin: Vector2) -> ShaderMaterial:
-	return MaterialLibrary.shaded_with(WaterShaders.surface_shader(), {
+	var mat: ShaderMaterial = MaterialLibrary.fresh()
+	WaterShaders.apply_inputs(mat, {
 		"map_origin": map_origin,
 		"room_scale": Vector2.ONE,
 		"flow_north": Vector4.ZERO,
@@ -152,6 +160,7 @@ static func water_material(map_origin: Vector2) -> ShaderMaterial:
 		"shallow_share": 0.35,
 		"depth_reach": 2.2,
 		"caustics": 0.25,
-		"tint": Color(0.14, 0.24, 0.28),
+		"tint": Vector3(0.14, 0.24, 0.28),
 		"room_look": false,
 	})
+	return mat

@@ -16955,6 +16955,32 @@
    "state": "open"
   },
   {
+   "id": "floor.basin",
+   "sees": "Where an authored dry flat room has a recessed stone-rimmed water basin cut directly out of its flat floor, suppressing puddle cover in that room.",
+   "stage": "game runtime",
+   "owner": "src/shared/rooms/floor_basin_spec.gd:of",
+   "record": "data/overlays/readings.json rooms.*.floor_basin",
+   "readers": [
+    "src/shared/rooms/room_floor.gd:read",
+    "src/shared/rooms/room_floor.gd:lay",
+    "src/runtime/rooms/floor_basin.gd:build",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/world/place_cover.gd:entries_of",
+    "src/shared/map/overlay_schema.gd",
+    "bake/layout_py/overlay_check.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/floor_basin_smoke.gd",
+    "tests/test_zaram_durinul_basin.py",
+    "tests/test_overlay_check.py"
+   ],
+   "drawn_check": "tests/floor_basin_smoke.gd checks the 32-gon flat cut alignment, stone basin winding/normals, water disc shader/origin/tint, unsupported-room rejection, and PlaceCover suppression.",
+   "ticket": "FEAT.897",
+   "state": "open"
+  },
+  {
    "id": "room.static_geometry",
    "sees": "which static geometry a room draws and in which material: made once by the room producer as data (RoomSink: batches of a material key, mesh arrays, where they stand and a record of the material's per-room parameters; no nodes), drawn by RoomAttach the same way whether the sink came from room_tiles.bin or from the producer just now; moved so far: the room's ground (TerrainSurface, PERF.36 session 3)",
    "stage": "game runtime",

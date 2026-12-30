@@ -329,7 +329,8 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 		if down_hole.has_area():
 			holes.append(down_hole)
 		cut_basin = relief.is_empty() and not bridge and not surfaced and not miniature and not open_over_water \
-			and terrain_type < GroundKinds.TYPES["WATER"] and not floor_basin.is_empty()
+			and terrain_type < GroundKinds.TYPES["WATER"] and not floor_basin.is_empty() \
+			and layout.scale_of(id) >= 1.0 - 0.0001 and facts.relief_scale >= 1.0 - 0.0001
 		if cut_basin:
 			var basin_cut: Rect2 = floor_basin["cut_rect"]
 			for existing: Rect2 in holes:
