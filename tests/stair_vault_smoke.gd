@@ -35,6 +35,10 @@ func run() -> void:
 			else:
 				part.append(said)
 			halls[hall["id"]] = true
+	for id: String in laid.catalogue.room_table.ids():
+		var outline: Dictionary = Ceiling.outline_of(laid.catalogue, laid.overlay, id)
+		print("PROBE shape %s %s hall %s axis %s edge %.2f rise %.2f lift %.2f box %s" % [id, outline["kind"], outline["hall_id"], outline.get("axis"),
+			float(outline["edge"]), float(outline["rise"]), float(outline["lift"]), outline["hall"]])
 	print("PROBE rooms in halls %d, outside %d, partly %d, halls %d" % [total, none.size(), part.size(), halls.size()])
 	for line: String in none:
 		print("PROBE outside ", line)
