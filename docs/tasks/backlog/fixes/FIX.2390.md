@@ -29,7 +29,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- instance_cache, stairs, cover_house_floor, entrance_position, face_rows, props and warm_held smokes end green on the baked map without a bake, or the failing check is deleted as outdated; a real fault is reported instead.
+- instance_cache, cover_house_floor, entrance_position, face_rows, props and warm_held smokes end green on the baked map without a bake, or the failing check is deleted as outdated; a real fault is reported instead (stairs moved to FIX.2402).
 
 ## Validation
 
