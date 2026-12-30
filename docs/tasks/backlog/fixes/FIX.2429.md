@@ -57,3 +57,7 @@ Read from the picture and the data at filing, not run in the game:
 
 Implemented: nothing yet
 Next action: Bugfixing
+
+## Note 2026-12-31
+
+Split 2026-12-31: the 103154 opening is another cause (door leaf model faces in one plane), now FIX.2451. This ticket is the frame down at 8050 and every place like it.
