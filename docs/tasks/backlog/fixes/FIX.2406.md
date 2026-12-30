@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "With the one_roof keys bound, every building of the world lays out with no NotBuilt and no kit roof steps back to an older lid"}
+topic_plan: "self"
+fast_check: "tests/test_plain_lids.py tests/test_one_building_rule.py tests/test_edges_houses.py"
+deep_check: "offline full-asset layout of the whole world; in-game check after the bake"
 ---
 
 # FIX.2406 — Rooms listed under one roof do not join: their keys are never bound
