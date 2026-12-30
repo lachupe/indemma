@@ -63,3 +63,7 @@ Picture run on main bfe3f8e1bf (storage/topics/bugfixing-1230/pics-main-bfe3f8e1
 ## Note 2026-12-30
 
 House kit, 2026-12-30: decided by the texts and MAPEDIT.47: passages 102824, 102825, 102830, 102835 keep a roof ("rounded ceiling", "barrel roof"); the Dark Roads and the Black Square are open on top. Being built on fix/1463-angmar-roads-1230 for a later bake.
+
+## Note 2026-12-30
+
+On house-kit/next-bake2-1230 @ 52a7848dc8 for the 14:30 bake if its gate is green; review LAND
