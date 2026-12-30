@@ -93,7 +93,7 @@ def recipe_writer(by):
 def begin(map_path, work, out, readings=None):
     from bake.inputs import ingest
     from bake import step_folders
-    fresh = not step_folders.begun(work)
+    fresh = not os.path.isfile(step_folders.begin_record(work))
     store = _store()
     try:
         with store.tx() as tx:

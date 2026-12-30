@@ -472,12 +472,14 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sum of `rooms.var`, by which the game knows that the baked prop list and appearances fit its rooms; the sum belongs in `manifest.json` of step `9` | BAKE.235 |
+| 2.5 3.4 | The stored bytes of `frame_storeys` of `7s` depend on how many workers made them; the values and the output files do not | BAKE.243 |
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
 | 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g`, `8t` and `8m` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta`, `surface_inputs` and the two of `heights_objects` are documents about the whole map, each in one piece | FEAT.586 |
 | 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | BAKE.164 |
 | 3.7 | `6e`, `6c`, `7p`, `7c`, `7s`, `8i`, `8tp` and `8c` have no test of their own, only the rehearsal bake, whose differences warn; `8t` has neither | FEAT.586 |
-| 4.2 | A change of one table row that any room read makes all rooms of `8t` again: which rows a room reads is not kept per room | BAKE.149 |
+| 4.1 | The list of model sizes a side piece of `7s` keeps depends on what its worker laid before it: `side_kits.bounds()` hands a read on only once | BAKE.242 |
+| 4.2 | A change of one table row that any room read makes all rooms of `8t` again: which rows a room reads is not kept per room | BAKE.190 |
 | 4.2 | Shaders and `run.sh` count by their bytes: a comment in a shader wakes `8f`, one in `run.sh` wakes `8g`, `8f` and `8t` | FEAT.586 |
 | 4.2 | One sum over 14 tables, the box and the land's shape stands in every side of `7s`: a change of one makes all sides again | FEAT.586 |
 | 4.2 | `8` is woken by 55 files and opens 24 of them; for the other steps the next bake tells | PERF.196 |
@@ -491,7 +493,6 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 5.1 | The library module `story_cache` imports `bake_inputs`, which belongs to the runner | FEAT.586 |
 | 5.3 | Two modules still import a tool; the test names them | FEAT.586 |
 | 5.4 | Five modules still edit the search path; the test names them | FEAT.586 |
-| 6.1 | Three readers of floors and ground kinds pass over the hand layer | BAKE.147 |
 | 6.2 | 59 of the 77 fields that a room's hand line may carry end the bake without an answer (`open` in `ROOM_FIELD_ANSWERS`) | FIX.832 |
 | 7.2 | No check judges what `3l` and `3r` decide, and the game opens a release only after step `11` | FEAT.709 |
 | 7.5 | 19 counts still stop `7y` when they pass a number, and one stops `props` | FIX.737 |
