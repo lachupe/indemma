@@ -1118,7 +1118,8 @@ func first_open_turns() -> void:
 	turn(reader, collector, clock)
 	inventory.close()
 
-	inventory._ground_dirty = true
+	frame("Room.Info", {"id": 2, "name": "A Narrow Street"})
+	clock[0] += reader.gate.quiet_seconds
 	inventory.model.equipment_known = false
 	inventory.model.inventory_ms = -1000000
 	from = link.packages.size()
@@ -1132,11 +1133,17 @@ func first_open_turns() -> void:
 
 	inventory.model.equipment_known = false
 	inventory.open()
+	reader.stop()
+	frame("MMapper.Session.State", {"game": "playing", "upstream": "connected", "role": "driving", "echo": true, "itemCommands": 8, "quiet": 6})
 	for attempt: int in 3:
 		inventory.equipment_reply({"id": "", "text": "equipment", "status": "refused", "reason": "held back",
 			"complete": false, "local": true}, 0)
-	check(not inventory._automatic_refresh_failed and "equipment" in inventory._recovery_commands,
-		"a read that never left is not counted as a failed one")
+	check(not inventory.window.status.text.begins_with("Refresh paused"),
+		"a read that never left is not counted as a failed one: %s" % inventory.window.status.text)
+	await create_timer(inventory.ASK_GAP_MS / 1000.0 + 0.2).timeout
+	from = link.packages.size()
+	inventory.process_frame_work(0)
+	check(quiet_texts(from) == ["equipment"], "and it is asked again after the gap: %s" % [quiet_texts(from)])
 	inventory.close()
 	reader.stop()
 
