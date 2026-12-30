@@ -4013,6 +4013,36 @@
    "state": "settled"
   },
   {
+   "id": "face.unseen",
+   "sees": "a way into a legend home of which nothing is drawn from one side (the portal look unseen): no gate, leaf, frame, label, click target, collision or wall strip there; the exit, its door and the inside face stay",
+   "stage": "4 edges",
+   "owner": "bake/edges/way_sides.py:face_of",
+   "record": "data/world/edges.json.gz#sides rows[].faces.a|b.unseen (the edge row keeps portal.look unseen)",
+   "readers": [
+    "bake/shared/edge_way.py:unseen_face",
+    "bake/side_pieces/side_compose.py:plan_openings",
+    "bake/side_pieces/side_pieces.py:face_walls",
+    "bake/ways/way_records.py:set_walls",
+    "bake/verification/way_rules.py:door_parts",
+    "src/shared/map/way_records.gd:unseen",
+    "src/runtime/rooms/way_object.gd:seats_face",
+    "src/runtime/rooms/way_seat.gd:waits",
+    "src/runtime/rooms/house_door.gd:entry_face",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/side_pieces.gd:window_spot",
+    "src/runtime/world/side_kit_draw.gd:course_spans"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_unseen_portal.py",
+    "tests/unseen_portal_smoke.gd"
+   ],
+   "drawn_check": "tests/unseen_portal_smoke.gd run() (the outer face makes no way object, the inside face keeps its door)",
+   "ticket": "MAPEDIT.1799",
+   "state": "settled"
+  },
+  {
    "id": "way.side_drawn",
    "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; while the other room's face in the same frame is covered and the way is shut and unfound, the leaf keeps to its own room (WayObject.keeps_to_own_room(), FIX.1513): set back until it stands behind the line between the rooms, what is deeper than its half pressed flat there, its collider with it and its name shown in its own room only, the cover filling its own half (WayObject.leaf_end() is where the one stops and the other begins); a leaf built higher than that cover over a tolerance of 0.05 (WayObject.cover_height()) or behind a cover one can see through (a fence: WayObject.seen_through()) is not drawn while the player stands in the room it is secret from nor in a third room, tagged to its own room (InsideOnly.tag(), read against the player's room MapWindow.current, FIX.1517), its collider staying, and is drawn whole at its own height from its own room; a leaf not higher than its cover is drawn for every room; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327); the model owns the leaf only: a covered face whose cover continues a wall (a course's stones, a kit's wall: WayObject.closes_wall()) has that cover until the find, on the model's own face too, and after it nothing but the way's name; a cover that is the leaf itself (cover.of leaf, no wall on the line) is the model's and is not drawn on its face (FIX.1539); where the way is drawn as a free-standing rock mouth (the bake's mouth word knob, free_rock or water_rock), the mouth stands with what fills the way: not drawn while the cover shows, and the found leaf stands in the mouth, sized to its opening, not on the side line behind the rock (CaveMouth.knob_of(), FIX.2152)",
    "stage": "6 game",

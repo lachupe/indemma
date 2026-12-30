@@ -2699,8 +2699,7 @@
 			"local": {"at": [398.0, -22.0, -2.0], "evidence": "101335 Steep Path through the Vineyards: 399.5, -25, 1x6 -> 397.5, -25, 1x6 (cells x, y south-west corner, width x depth). The steep path comes down over the fields, two cells west, above the Vineyards 8020. \"a carefully built serpentine route\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west)) (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -21.0, -2.0]},
 			"note": "MAPEDIT.1588, 29 December 2026. Vineyard path 101335 opposite the west turn to 101334.",
 			"place": {"spot:player": {"at": [0.0, 7.333333333333333]}},
-			"size": {"cells": [1.0, 6.0], "evidence": "101335 Steep Path through the Vineyards; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"},
-			"wall_kits_by_side": {"south": "rivendell_wall"}
+			"size": {"cells": [1.0, 6.0], "evidence": "101335 Steep Path through the Vineyards; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
 		"mume:1151318": {
 			"local": {"at": [351.0, -34.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -23.0, -2.0]}
@@ -18343,13 +18342,13 @@
 		},
 		"space:crazy-wizard-s-hut": {
 			"display": "instance",
-			"evidence": "Crazy Wizard's Hut (104099) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes)",
+			"evidence": "Crazy Wizard's Hut (104099) a legend home: one room, entered from Steep Path through the Vineyards (101335) by its south way, drawn only as a door there; the user, 2026-10-18: \"this whole line from 101336 to 101335 is legendhomes resedewncy area all exits w n s etc there are legendhomes\"; the rule: \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\" (the user, 2026-10-18 (Rivendell's legend homes)) (tools/place_by_hand.py, mapedit8-legend-homes); MAPEDIT.1799, MAPEDIT.1800: the way south from 101335 keeps its command, door and inside, and nothing of the home is drawn from outside. Undo: state the portal's look door again (the user, 2026-12-30: \"I want the keys North and south in this place to be ignored. This up and down connection does not fit the terrain.\" and \"Keep the lower one. Just override the information about the exit S there, leading into the legendhome.\") (tools/place_by_hand.py, rivendell-vineyard-fronts)",
 			"family": "legend",
 			"front": "mume:11512999 south",
 			"name": "Crazy Wizard's Hut",
 			"number": 1002,
 			"origin": "hand",
-			"portals": {"mume:11512999 south": {"look": "door"}},
+			"portals": {"mume:11512999 south": {"look": "unseen"}},
 			"rooms": ["mume:3096349"]
 		},
 		"space:crevice-in-the-rock": {
