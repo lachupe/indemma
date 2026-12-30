@@ -177,12 +177,22 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO, kept_as: Str
 		window.set_meta(BASE_MIN_SIZE, window.min_size)
 	if not window.has_meta(BASE_WRAP_CONTROLS):
 		window.set_meta(BASE_WRAP_CONTROLS, window.wrap_controls)
+	var board: Hud = hud_of(window)
+	window.popup(_sized_rect(window, wanted, kept_as, board))
+	var placed_rect: Rect2i = _sized_rect(window, wanted, kept_as, board)
+	window.position = placed_rect.position
+	window.size = placed_rect.size
+	if window.is_embedded():
+		WindowFrame.watch_dialog(window, board, kept_as, placed_rect.position)
+		if board != null:
+			WindowFrame.hold_dialog(window, board)
+
+static func _sized_rect(window: Window, wanted: Vector2i, kept_as: String, board: Hud) -> Rect2i:
 	var base_min: Vector2i = window.get_meta(BASE_MIN_SIZE)
 	window.min_size = base_min
 	window.max_size = Vector2i.ZERO
 	window.wrap_controls = bool(window.get_meta(BASE_WRAP_CONTROLS))
 	_restore_autowrap_width(window)
-	var board: Hud = hud_of(window)
 	var viewport_area: Rect2 = window.get_parent().get_viewport().get_visible_rect()
 	var initial_area: Rect2 = board.windows.region(Vector2(wanted)) if board != null else viewport_area
 	var max_w: int = int(floorf(initial_area.size.x))
@@ -197,7 +207,7 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO, kept_as: Str
 		_fit_autowrap_width(window, target_w)
 		if window.wrap_controls:
 			window.reset_size()
-	var size := Vector2(wanted.max(window.min_size).max(Vector2i(window.get_contents_minimum_size().ceil())))
+	var size := Vector2(wanted.max(window.min_size).max(Vector2i(_laid_out_minimum(window).ceil())))
 	var area: Rect2 = board.windows.region(size) if board != null else viewport_area
 	if wanted.x > 0 and area.size.y > 0.0 and size.y > area.size.y and int(floorf(area.size.x)) > int(ceilf(size.x)):
 		var wide_w: int = int(floorf(area.size.x))
@@ -207,7 +217,7 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO, kept_as: Str
 		_fit_autowrap_width(window, wide_w)
 		if window.wrap_controls:
 			window.reset_size()
-		size = Vector2(wanted.max(window.min_size).max(Vector2i(window.get_contents_minimum_size().ceil())))
+		size = Vector2(wanted.max(window.min_size).max(Vector2i(_laid_out_minimum(window).ceil())))
 		area = board.windows.region(size) if board != null else viewport_area
 	if area.size.x > 0.0:
 		size.x = minf(size.x, area.size.x)
@@ -222,15 +232,21 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO, kept_as: Str
 		placed = WindowFrame.dialog_rect(board, kept_as, placed, viewport_area)
 	else:
 		placed = window.get_parent().get_viewport().get_screen_transform() * placed
-	var placed_rect := Rect2i(placed)
-	if window.is_embedded():
-		WindowFrame.watch_dialog(window, board, kept_as, placed_rect.position)
-		if board != null:
-			WindowFrame.hold_dialog(window, board)
-	window.popup(placed_rect)
-	if explicit_both:
-		window.position = placed_rect.position
-		window.size = placed_rect.size
+	return Rect2i(placed)
+
+static func _laid_out_minimum(window: Window) -> Vector2:
+	_lay_out(window)
+	return window.get_contents_minimum_size()
+
+static func _lay_out(node: Node) -> void:
+	for child: Node in node.get_children():
+		if child is Window:
+			continue
+		if child is Control:
+			(child as Control).update_minimum_size()
+		if child is Container:
+			(child as Container).notification(Container.NOTIFICATION_SORT_CHILDREN)
+		_lay_out(child)
 
 static func _fit_autowrap_width(window: Window, target_w: int) -> void:
 	if not window is AcceptDialog:

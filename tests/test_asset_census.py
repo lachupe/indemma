@@ -4,6 +4,7 @@ scratch tree only (rules, never today's counts).
     python3 -m unittest tests.test_asset_census
 """
 import contextlib
+import gzip
 import io
 import json
 import os
@@ -18,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import asset_census as ac  # noqa: E402
+import asset_list  # noqa: E402
 
 PACKS = [("p", "assets/p", None), ("creatures", "assets/creatures", None)]
 CATALOGUE = {"community_models": [], "neutral": {"models": []},
@@ -268,6 +270,33 @@ class ScratchTree(unittest.TestCase):
             self.assertEqual(statuses["assets/p/oak" + suffix], "used")
             self.assertEqual(statuses["assets/p/wattle" + suffix], "used")
             self.assertEqual(statuses["assets/p/other" + suffix], "unreferenced")
+
+    def test_a_light_stand_in_without_a_pair_is_used(self):
+        self.put("src/a.gd", 'const RULES = "res://data/props/rules.json"\nconst POST = "res://assets/p/full_post.glb"\n', True)
+        self.put("data/props/rules.json", json.dumps({"model_set": {"light_of": {"post": "light_post"}}}), True)
+        pieces = {name: {"path": "res://assets/p/%s.glb" % stem} for name, stem in (("post", "full_post"), ("light_post", "post_low"))}
+        for stem in ("full_post", "post_low", "post_low_Image_0"):
+            self.put("assets/p/%s.%s" % (stem, "jpg" if stem.endswith("0") else "glb"), b"glTF")
+        self.put("data/props/imported_pieces.json", json.dumps({"pieces": pieces}), True)
+        statuses, _rows = self.census()
+        self.assertEqual(statuses["assets/p/post_low.glb"], "used")
+        self.assertEqual(statuses["assets/p/post_low_Image_0.jpg"], "used")
+
+    def test_a_hand_placed_model_outside_the_release_set_fails_the_check(self):
+        from bake.shared import godot_variant
+        self.put("data/props/imported_pieces.json", json.dumps({"pieces": {"loom": {"path": "res://assets/p/loom.glb"}}}), True)
+        self.put("data/props/rules.json", json.dumps({"kinds": {"loom": {"pieces": [{"piece": "loom"}]}}}), True)
+        self.put("assets/p/loom.glb", b"glTF")
+        self.put("data/release/p.txt", "\n", True)
+        self.put("data/world/overlay.var", godot_variant.file_bytes(
+            {"data": {"rooms": {"1": {"server_id": "r1", "hand": [{"prop": "loom"}]}}}}))
+        self.put("data/world/edges.json.gz", gzip.compress(b"{}"))
+        self.put("data/world/surface.json", "{}")
+        self.put("data/world/mouth_seats.json", "{}")
+        listed = asset_list.generate(os.path.join(self.root, "data", "world"), root=self.root, scan=False)
+        rows, _notes = ac.census_of(self.root, PACKS, tracked=self.tracked, asset_list=listed)
+        fails, _notes = ac.release_problems(rows, self.root, PACKS, False)
+        self.assertTrue([f for f in fails if f.startswith("assets/p/loom.glb: used")], fails)
 
     def test_texture_tier_follows_its_body(self):
         self.put("src/a.gd", 'const BODY := "res://assets/p/Body_A.glb"\n', True)

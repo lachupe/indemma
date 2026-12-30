@@ -81,10 +81,6 @@ meshy-amonsul/Crown_Whole.glb
 meshy-amonsul/Crown_Whole_Image_0.jpg
 meshy-amonsul/Fallen_Blocks.glb
 meshy-amonsul/Fallen_Blocks_Image_0.jpg
-meshy-amonsul/Rune_Stone.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-amonsul/Rune_Stone_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-amonsul/Tower_Stump_Tall.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-amonsul/Tower_Stump_Tall_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy-arcane-workshop/Arcane_Banners_Pair.glb
 meshy-arcane-workshop/Arcane_Banners_Pair_Image_0.jpg
 meshy-arcane-workshop/Arcane_Banners_Pair_Image_2.jpg
@@ -224,10 +220,10 @@ meshy-bm-crafts/Dwarven_Bloomery_Furnace.glb
 meshy-bm-crafts/Dwarven_Bloomery_Furnace_Image_0.jpg
 meshy-bm-crafts/Dwarven_Hide_Frame.glb
 meshy-bm-crafts/Dwarven_Hide_Frame_Image_0.jpg
-meshy-bm-crafts/Dwarven_Loom.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-bm-crafts/Dwarven_Loom_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-bm-crafts/Dwarven_Potters_Wheel.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-bm-crafts/Dwarven_Potters_Wheel_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+meshy-bm-crafts/Dwarven_Loom.glb
+meshy-bm-crafts/Dwarven_Loom_Image_0.jpg
+meshy-bm-crafts/Dwarven_Potters_Wheel.glb
+meshy-bm-crafts/Dwarven_Potters_Wheel_Image_0.jpg
 meshy-bm-crafts/Dwarven_Pottery_Kiln.glb
 meshy-bm-crafts/Dwarven_Pottery_Kiln_Image_0.jpg
 meshy-bm-crafts/Dwarven_Smelting_Pot.glb
@@ -282,8 +278,8 @@ meshy-bm-halls/Dwarven_Grinding_Wheel.glb
 meshy-bm-halls/Dwarven_Grinding_Wheel_Image_0.jpg
 meshy-bm-halls/Dwarven_Iron_Bar_Cart.glb
 meshy-bm-halls/Dwarven_Iron_Bar_Cart_Image_0.jpg
-meshy-bm-halls/Dwarven_Iron_Stacks.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-bm-halls/Dwarven_Iron_Stacks_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+meshy-bm-halls/Dwarven_Iron_Stacks.glb
+meshy-bm-halls/Dwarven_Iron_Stacks_Image_0.jpg
 meshy-bm-halls/Dwarven_Mahal_Stalagmite.glb
 meshy-bm-halls/Dwarven_Mahal_Stalagmite_Image_0.jpg
 meshy-bm-halls/Dwarven_Marble_Counter.glb
@@ -316,8 +312,8 @@ meshy-bm-halls/Dwarven_Tool_Board.glb
 meshy-bm-halls/Dwarven_Tool_Board_Image_0.jpg
 meshy-bm-halls/Dwarven_Torch_Bracket.glb
 meshy-bm-halls/Dwarven_Torch_Bracket_Image_0.jpg
-meshy-bm-halls/Dwarven_Travel_Gear_Wall.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-bm-halls/Dwarven_Travel_Gear_Wall_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+meshy-bm-halls/Dwarven_Travel_Gear_Wall.glb
+meshy-bm-halls/Dwarven_Travel_Gear_Wall_Image_0.jpg
 meshy-bm-halls/Dwarven_Wall_Lantern.glb
 meshy-bm-halls/Dwarven_Wall_Lantern_Image_0.jpg
 meshy-bm-halls/Dwarven_Workbench.glb
@@ -1264,14 +1260,12 @@ meshy-models-1119/Minhiriath_Castle_Whole.glb
 meshy-models-1119/Minhiriath_Castle_Whole_Image_0.jpg
 meshy-models-1121-light/Light_Boulder.glb
 meshy-models-1121-light/Light_Boulder_Image_0.jpg
-meshy-models-1121-light/Light_Fence_Split_Rail.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-models-1121-light/Light_Fence_Split_Rail_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-models-1121-light/Light_Fence_Wattle.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-models-1121-light/Light_Fence_Wattle_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-models-1121-light/Light_Gate_Field.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-models-1121-light/Light_Gate_Field_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-models-1121-light/Light_Gate_Palisade.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-models-1121-light/Light_Gate_Palisade_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+meshy-models-1121-light/Light_Fence_Split_Rail.glb
+meshy-models-1121-light/Light_Fence_Split_Rail_Image_0.jpg
+meshy-models-1121-light/Light_Gate_Field.glb
+meshy-models-1121-light/Light_Gate_Field_Image_0.jpg
+meshy-models-1121-light/Light_Gate_Palisade.glb
+meshy-models-1121-light/Light_Gate_Palisade_Image_0.jpg
 meshy-models-1121-light/Light_Leaf_Crown.glb
 meshy-models-1121-light/Light_Leaf_Crown_Image_0.jpg
 meshy-models-1121-light/Light_Log.glb
@@ -1294,8 +1288,6 @@ meshy-models-1121-light/Light_Tree_Dead_Tall.glb
 meshy-models-1121-light/Light_Tree_Dead_Tall_Image_0.jpg
 meshy-models-1121-light/Light_Tree_Fir.glb
 meshy-models-1121-light/Light_Tree_Fir_Image_0.jpg
-meshy-models-1121-light/Light_Tree_Mallorn.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-models-1121-light/Light_Tree_Mallorn_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy-models-1121-light/Light_Tree_Pine.glb
 meshy-models-1121-light/Light_Tree_Pine_Image_0.jpg
 meshy-models-1121-light/Light_Tree_Round_Dark.glb
@@ -1435,9 +1427,6 @@ meshy-moria-gate/Moria_Marble_Stair_Image_0.jpg
 meshy-mossy-stone/Mossy_Arch_Frame_C.glb
 meshy-mossy-stone/Mossy_Arch_Frame_C_Image_0.jpg
 meshy-mossy-stone/Mossy_Arch_Frame_C_Image_2.jpg
-meshy-mossy-stone/Mossy_Floor_Slab.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-mossy-stone/Mossy_Floor_Slab_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-mossy-stone/Mossy_Floor_Slab_Image_2.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy-mossy-stone/Mossy_Pillar_Square_A.glb
 meshy-mossy-stone/Mossy_Pillar_Square_A_Image_0.jpg
 meshy-mossy-stone/Mossy_Pillar_Square_A_Image_2.jpg
@@ -1459,8 +1448,6 @@ meshy-mossy-stone/Mossy_Wall_Fragment_Low_Image_2.jpg
 meshy-mossy-stone/Mossy_Wall_Fragment_Stepped.glb
 meshy-mossy-stone/Mossy_Wall_Fragment_Stepped_Image_0.jpg
 meshy-mossy-stone/Mossy_Wall_Fragment_Stepped_Image_2.jpg
-meshy-next/Amon_Sul_Ring_Wall.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-next/Amon_Sul_Ring_Wall_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy-next/Cave_Door_Iron.glb
 meshy-next/Cave_Door_Iron_Image_0.jpg
 meshy-next/Cave_Door_Rockslab.glb
@@ -1696,14 +1683,6 @@ meshy-ruins-props/Spider_Egg_Sacs.glb
 meshy-ruins-props/Spider_Egg_Sacs_Image_0.jpg
 meshy-ruins-props/Stone_Blocks_Pile.glb
 meshy-ruins-props/Stone_Blocks_Pile_Image_0.jpg
-meshy-rustic-lod/Rustic_Bush_A_Lod.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-rustic-lod/Rustic_Bush_B_Lod.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-rustic-lod/Rustic_Bush_C_Lod.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-rustic-lod/Rustic_Bush_D_Lod.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-rustic-lod/Rustic_Bush_Double_Lod.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-rustic-lod/Rustic_Bush_E_Lod.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-rustic-lod/Rustic_Bush_F_Lod.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-rustic-lod/Rustic_Bush_Wide_Lod.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy-rustic/Rustic_Banner_Post.glb
 meshy-rustic/Rustic_Banner_Post_Image_0.jpg
 meshy-rustic/Rustic_Banner_Post_Image_2.jpg
@@ -1761,10 +1740,6 @@ meshy-rustic/Rustic_Crate_Small_Image_2.jpg
 meshy-rustic/Rustic_Drying_Rack.glb
 meshy-rustic/Rustic_Drying_Rack_Image_0.jpg
 meshy-rustic/Rustic_Drying_Rack_Image_2.jpg
-meshy-rustic/Rustic_Drying_Rack_Leaning_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-rustic/Rustic_Drying_Rack_Leaning_Image_2.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-rustic/Rustic_Drying_Rack_Long_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-rustic/Rustic_Drying_Rack_Long_Image_2.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy-rustic/Rustic_Fence_Broken.glb
 meshy-rustic/Rustic_Fence_Broken_Image_0.jpg
 meshy-rustic/Rustic_Fence_Broken_Image_2.jpg
@@ -2151,10 +2126,6 @@ meshy-trees-1119/Tree_Holly.glb
 meshy-trees-1119/Tree_Holly_Image_0.jpg
 meshy-trees-1119/Tree_Holly_LOD1.glb
 meshy-trees-1119/Tree_Holly_LOD2.glb
-meshy-trees-1119/Tree_Mallorn.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-trees-1119/Tree_Mallorn_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-trees-1119/Tree_Mallorn_LOD1.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-trees-1119/Tree_Mallorn_LOD2.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy-trees-1119/Tree_Pine.glb
 meshy-trees-1119/Tree_Pine_Image_0.jpg
 meshy-trees-1119/Tree_Pine_LOD1.glb
@@ -2183,10 +2154,6 @@ meshy-troll-warrens/Troll_Hanging_Roots.glb
 meshy-troll-warrens/Troll_Hanging_Roots.glb.import
 meshy-troll-warrens/Troll_Hanging_Roots_Image_0.jpg
 meshy-troll-warrens/Troll_Hanging_Roots_Image_0.jpg.import
-meshy-troll-warrens/Troll_Hoard.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-troll-warrens/Troll_Hoard.glb.import
-meshy-troll-warrens/Troll_Hoard_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-troll-warrens/Troll_Hoard_Image_0.jpg.import
 meshy-troll-warrens/Troll_Refuse_Mound.glb
 meshy-troll-warrens/Troll_Refuse_Mound.glb.import
 meshy-troll-warrens/Troll_Refuse_Mound_Image_0.jpg
@@ -2195,10 +2162,6 @@ meshy-troll-warrens/Troll_Skull_Niche.glb
 meshy-troll-warrens/Troll_Skull_Niche.glb.import
 meshy-troll-warrens/Troll_Skull_Niche_Image_0.jpg
 meshy-troll-warrens/Troll_Skull_Niche_Image_0.jpg.import
-meshy-troll-warrens/Troll_Slab_Stair.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-troll-warrens/Troll_Slab_Stair.glb.import
-meshy-troll-warrens/Troll_Slab_Stair_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-troll-warrens/Troll_Slab_Stair_Image_0.jpg.import
 meshy-troll-warrens/Troll_Sleeping_Pile.glb
 meshy-troll-warrens/Troll_Sleeping_Pile.glb.import
 meshy-troll-warrens/Troll_Sleeping_Pile_Image_0.jpg
@@ -2216,7 +2179,6 @@ meshy-troll-warrens/Troll_Timber_Supports.glb.import
 meshy-troll-warrens/Troll_Timber_Supports_Image_0.jpg
 meshy-troll-warrens/Troll_Timber_Supports_Image_0.jpg.import
 meshy-urgent/Cave_Mouth_Overhang_Rock.glb
-meshy-urgent/Cave_Mouth_Overhang_Rock_8k_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy-urgent/Cave_Mouth_Overhang_Rock_Image_0.jpg
 meshy-urgent/Column_Stump_Ruin.glb
 meshy-urgent/Column_Stump_Ruin_Image_0.jpg
