@@ -24,7 +24,6 @@ static func resolve(line: Dictionary, room: MapRoomView = null, catalogue: MapCa
 			return on_the_ramp(on_the_rock((saved["slot"] as Dictionary).duplicate(), line, room), line, room, catalogue)
 	return on_the_ramp(on_the_rock(PropPlan.anchored(line), line, room), line, room, catalogue)
 
-## A wall prop of a hall on a ramp has its `up` over the floor under it, not over the room's one level (MAPEDIT.1625).
 static func on_the_ramp(slot: Dictionary, line: Dictionary, room: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
 	if room == null or catalogue == null or slot.is_empty() or str(line["anchor"]) != "wall" or not RoomCeiling.DwarvenHall.fitted(room, catalogue):
 		return slot

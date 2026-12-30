@@ -1,8 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A dwarven hall on a ramp (MAPEDIT.1625, 1626, 1627): Dum Khazdul 97313 falls 4.6 m to the west under a level vault. Its measures stand
-# here in the room's own units: the floor, the baked walls' stretches and tops, the passages to 50, 51 and 97325.
 
 const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const Hall = preload("res://src/runtime/rooms/dwarven_hall.gd")
@@ -101,7 +99,6 @@ func check_sides() -> void:
 		check(post[0] == 0 and post[2] <= floor_of(-8.0) and post[2] > floor_of(-8.0) - 0.2, "The west posts stand on the low floor")
 
 
-## A steeper hall whose passage lies high on the ramp: its beam gives way to the head room, never below the crown.
 func check_high_passage() -> void:
 	var raised := ramp()
 	for i: int in range(ReliefMaths.GRID_AT, raised.size()):
@@ -162,7 +159,6 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, exits: Dictionary) 
 		"fields": {"terrain": ["CITY"], "description": [""]}, "exits": built})
 
 
-## Apartments (low, beside), the ramp, the street above it (head, next, far) and a street over the apartments no way joins.
 func check_window() -> void:
 	var map := MapCatalogue.new()
 	var cells := {"beside": [0, 1, -2], "low": [0, 0, -2], "ramp": [1, 0, -1], "head": [2, 0, -1], "next": [3, 0, -1], "far": [4, 0, -1], "over": [0, 1, -1]}

@@ -1550,8 +1550,6 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 
 const PAST_RAMP: int = 2
 
-## Adds to `result` what an indoor ramp joins the rooms in sight to on a storey they do not draw (Dum Khazdul 97313, seen from the
-## apartments under it and from its own head: MAPEDIT.1627): the ramp itself, and the rooms up to PAST_RAMP ways past it.
 func over_ramps(around: String, reach: float, levels: Array[int], most: int, result: Array[String]) -> void:
 	var layout := catalogue.layout
 	var ground := layout.ground

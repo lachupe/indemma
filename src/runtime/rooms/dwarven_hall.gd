@@ -208,13 +208,10 @@ static func jambs(plan: Dictionary, side: int) -> bool:
 	return plan["sides"][side] == "wall" and (int(plan.get("dwarven_openings", 0)) & (1 << side)) == 0
 
 
-## Whether the vault springs from side `side` of the plan: a solid side, or any side with a wall in a hall on a ramp, whose passages
-## carry a beam (GradedHall).
 static func bears(plan: Dictionary, side: int) -> bool:
 	return GradedHall.springs(plan, side) if plan.has("grade") else jambs(plan, side)
 
 
-## The foot of the pier under rib `rib` on side `side` of the plan, NAN where none stands.
 static func pier_foot(plan: Dictionary, side: int, rib: float) -> float:
 	if plan.has("grade"):
 		return GradedHall.foot_of(plan, side, rib)

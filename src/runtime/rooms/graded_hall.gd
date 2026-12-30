@@ -1,7 +1,5 @@
 extends RefCounted
 
-## A dwarven hall whose floor is a ramp (Dum Khazdul 97313, MAPEDIT.1625, 1626): its vault is level, so what bears it and what
-## closes its sides is measured from the floor under each stretch, never from the room's one level.
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
@@ -26,7 +24,6 @@ const BAY := 1.6
 const PLINTH := 0.55
 
 
-## The hall's own ramp, or empty for every room that is no fitted dwarven hall on a grade.
 static func edge_of(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 	if catalogue == null or catalogue.layout == null or catalogue.layout.ground == null or not catalogue.layout.ground.on_slope(id):
 		return PackedFloat32Array()
@@ -37,7 +34,6 @@ static func floor_at(edge: PackedFloat32Array, local: Vector3) -> float:
 	return ReliefMaths.grid_height(edge, Vector2(local.x, local.z))
 
 
-## The lowest and the highest floor on the line between two points of the room.
 static func reach(edge: PackedFloat32Array, from: Vector3, to: Vector3) -> Vector2:
 	var steps := maxi(ceili(from.distance_to(to) / STEP), 1)
 	var found := Vector2(INF, -INF)
@@ -51,10 +47,6 @@ static func lowest(edge: PackedFloat32Array, from: Vector3, to: Vector3) -> floa
 	return reach(edge, from, to).x
 
 
-## What stands on the ramp of the hall `plan` is for: the `feet` of the piers that have a wall behind them, the `fields` of dressed stone
-## that close each side from the kit's own wall (or from the floor where the side has none) up to the vault, the `heads` over a passage
-## under the vault's springing, the `crowns` along the top, the `plinths` that run down with the floor and the `posts` at the ends of a
-## side the ramp runs down to. In the plan's units, along each side as RoomCeiling.side_ends() runs. {} for every hall on a level floor.
 static func measure(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary) -> Dictionary:
 	var edge := edge_of(catalogue, view.id)
 	if edge.is_empty() or TypedRead.flag(plan, "domed") or TypedRead.flag(plan, "unseen") or TypedRead.flag(plan, "painted") \
@@ -68,7 +60,6 @@ static func measure(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary
 	return lay(plan, edge, openings, runs, TypedRead.num(plan, "scale", 1.0))
 
 
-## Puts what stands on the ramp in `plan` as `grade`, in place of the skirts and returns a level hall takes.
 static func fit(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary) -> void:
 	var grade := measure(view, catalogue, plan)
 	if grade.is_empty():
@@ -179,7 +170,6 @@ static func at(side: int, along: float, out: float) -> Vector3:
 	return normal * out + Vector3(-normal.z, 0.0, normal.x) * along
 
 
-## {along the room's side: rib} of the interior ribs that spring from plan side `local`.
 static func bearings(plan: Dictionary, local: int) -> Dictionary[float, float]:
 	var found: Dictionary[float, float] = {}
 	if local % 2 == 1:
