@@ -15,15 +15,15 @@ func run() -> void:
 	if not laid.error.is_empty():
 		end_test(1)
 		return
-	var outside: PackedStringArray = []
-	var members := 0
+	var reaching: PackedStringArray = []
+	var joined := 0
 	for id: String in laid.catalogue.room_table.ids():
 		var hall: Dictionary = Ceiling.hall_of(laid.catalogue, laid.overlay, id)
-		if hall.is_empty():
+		if hall.is_empty() or laid.overlay.rooms().get(id, {}).get("ceiling_hall") is String:
 			continue
-		members += 1
-		if not Ceiling.stands_under(hall["box"], laid.catalogue.layout.rect_of(id)):
-			outside.append(id)
-	check(members > 0, "the map has rooms under shared vaults")
-	check(outside.is_empty(), "every room of a shared vault stands under it, not: %s" % ", ".join(outside))
+		joined += 1
+		if Ceiling.reaches_floor_over(laid.catalogue, laid.overlay, id):
+			reaching.append(id)
+	check(joined > 0, "the map has rooms joined to a hall")
+	check(reaching.is_empty(), "no joined room's ceiling reaches the floor of a room over it: %s" % ", ".join(reaching))
 	end_test()
