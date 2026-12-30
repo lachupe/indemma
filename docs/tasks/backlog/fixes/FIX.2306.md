@@ -10,11 +10,12 @@ verification: {"scenario": "the acceptance points hold in a test that is red bef
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2306-merge-lists-1229"
 worktree: "mume3d-bf-2306"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2306", "branch": "fix/2306-merge-lists-1229", "started": "2026-12-29T21:59:37Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "8dd004256a70", "verdict": "land", "check": ["test_finds_updates.py"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2306 — Applying play updates replaces lists, so one player's update can wipe the rooms another player found
@@ -62,3 +63,14 @@ Found 2026-12-29 on the first real apply (542 updates, five installs). tools/fin
 ## Note 2026-12-29
 
 Second trap, 2026-12-29: joining every install's room lines under a generic name mixes races. 'innkeeper' got one dwarven innkeeper's line and tools/mob_sides.py then made the entry a dwarf (fixed by hand on fix/innkeeper-race-1229). Acceptance adds: after an apply, tools/mob_sides.py is run, and an existing creature whose race or side changes is shown for review instead of written.
+
+## Independent review 2026-12-30 · 8dd004256a70 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 8dd004256a70
+- verdict: land
+- check: test_finds_updates.py
+- source: storage/topics/bugfixing-1224b/review-independent-174.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
