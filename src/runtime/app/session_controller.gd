@@ -425,7 +425,7 @@ func setup_link() -> void:
 		hud.bind_pk(readers.pk_switch)
 		tutorial_offers.bind_pk(readers.pk_switch, hud)
 	if readers != null:
-		hud.bind_items(char_items())
+		hud.bind_items(char_items(), readers.room_contents, readers.room_objects.fixed)
 	PackageRouter.of(ports.session.link_now()).on(Protocol.MMAPPER_COMM_GROUP, on_group_tell)
 	setup_actions(gate)
 	ports.ui.add_node(combat_camera)

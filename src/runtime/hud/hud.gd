@@ -945,8 +945,8 @@ func bind_actions(model: ActionModel, session_gate: SessionGate) -> void:
 	effects.bind_actions(model)
 	notice().bind(model, session_gate)
 
-func bind_items(items: NeedOffers.CharItemsScript) -> void:
-	needs.bind(quick, effects.flags, items)
+func bind_items(items: NeedOffers.CharItemsScript, here: NeedOffers.RoomContentsScript, fixed: FixedObjects) -> void:
+	needs.bind(quick, effects.flags, items, here, fixed)
 	if not effects.refreshed.is_connected(needs.sync):
 		effects.refreshed.connect(needs.sync)
 
