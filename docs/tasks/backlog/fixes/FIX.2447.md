@@ -11,12 +11,13 @@ verification: {"scenario": "A window closed before its model arrives leaves no s
 topic_plan: "self"
 fast_check: "kit_load_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/client-small-1230"
 worktree: "mume3d-bf-2300"
 stage_note: "Built, in test"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/client-small-1230", "started": "2026-12-30T22:41:42Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-30", "sha": "c6f6974a5cec", "verdict": "land", "check": ["kit_load_smoke"], "source": "<storage>/topics/bugfixing-1230/review-317.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.2447 — A model that arrives after its window closed prints a script error
@@ -59,3 +60,14 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-30
 
 In a run with real drawing (inventory_actions and equipment_doll smokes, origin/main dd87acf460): SCRIPT ERROR "Invalid type in function _swap_in: the Object-derived class of argument 2 (previously freed) is not a subclass of the expected argument class", from src/runtime/render/kit_load.gd _deliver. KitLoad.instance() binds the stand-in node into the late call; when its owner is freed before the model arrives, the typed parameter `standing: Node` refuses the freed object before the is_instance_valid check in the body can run. The player sees nothing, an error stands in the log; a headless smoke never loads late, so no test holds it. Root: a late call should not hold a node that may be gone (keep its instance id and look it up). The same class: other callables bound with nodes for KitLoad.late; check them all, `into()` captures its target in a lambda. Needs a test that frees the node before delivery.
+
+## Independent review 2026-12-30 · c6f6974a5cec · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-30
+- sha: c6f6974a5cec
+- verdict: land
+- check: kit_load_smoke
+- source: <storage>/topics/bugfixing-1230/review-317.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
