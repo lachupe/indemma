@@ -52,6 +52,20 @@ def statement(**more):
                  "rooms": ["lane", "top"], "ramps": {"arch": [[0.5, 4.6], [3.5, 9.2]]}, "over": ["loft"], "evidence": "a made-up slope"}, **more)
 
 
+def stair(**more):
+    """Two flights of 14 and 15 treads falling 4.6 m west over one room, x 31.5 to 32.5."""
+    return dict({"flights": [{"from": 31.625, "to": 32.0, "treads": 14}, {"from": 32.0625, "to": 32.4375, "treads": 15}],
+                 "landings": [{"from": 31.5, "to": 31.625}, {"from": 32.0, "to": 32.0625}, {"from": 32.4375, "to": 32.5}],
+                 "stair": [-0.4375, -0.0625], "kerb": [-0.0625, -0.03125], "road": [-0.03125, 0.1875], "material": "white_stone"}, **more)
+
+
+def hall(**more):
+    low = 4.6 * 14 / 29
+    x = [(31.5, 0.0), (31.625, 0.0), (32.0, low), (32.0625, low), (32.4375, 4.6), (32.5, 4.6)]
+    return statement(area=[31.0, -1.0, 33.0, 1.0], lines=[{"x": at, "points": [[-1.0, h], [1.0, h]]} for at, h in x],
+                     rooms=["down"], ramps={}, over=[], **more)
+
+
 def row(x, y, wide=1.0, deep=1.0, storey=0, floor=0.0, sky="open"):
     return [x, y, wide, deep, storey, floor, 1.0, "----", sky, "FIELD", "", ""]
 
@@ -111,6 +125,23 @@ class Statement(unittest.TestCase):
         ground.height[:] = 0.0
         ground.height[:, ::2] = 4.0
         self.assertFalse(frame_hill.woodland(pines, ground, px, py, fl.OPEN))
+
+    def test_a_stair_is_read_whole_or_refused_by_name(self):
+        self.assertEqual(hillside_spec.fault(hall(stairs={"down": stair()})), "")
+        self.assertIn("stairs", hillside_spec.Hillside(hall(stairs={"down": stair()})).stated())
+        flights, landings = stair()["flights"], stair()["landings"]
+        for name, said in (("treads as floats", stair(flights=[dict(f, treads=float(f["treads"])) for f in flights])),):
+            self.assertEqual(hillside_spec.fault(hall(stairs={"down": said})), "", name)
+        for name, said in (("part of a tread", stair(flights=[dict(flights[0], treads=14.5), flights[1]])),
+                           ("a rise too high", stair(flights=[dict(flights[0], treads=10), flights[1]])),
+                           ("a rise too low", stair(flights=[dict(flights[0], treads=20), flights[1]])),
+                           ("a gap", stair(landings=[landings[0], landings[2]])),
+                           ("a flight off the lines", stair(flights=[dict(flights[0], to=31.9), flights[1]],
+                                                            landings=[landings[0], {"from": 31.9, "to": 32.0625}, landings[2]])),
+                           ("an unknown stone", stair(material="cheese")),
+                           ("a kerb off the stair", stair(kerb=[0.0, 0.03125]))):
+            self.assertIn("the stair of down", hillside_spec.fault(hall(stairs={"down": said})), name)
+        self.assertTrue(hillside_spec.fault(hall(stairs={"elsewhere": stair()})))
 
     def test_high_ridges_do_not_raise_the_limit_for_room_ramps(self):
         points = [[0.0, 0.0], [1.0, 170.0]]
@@ -340,7 +371,7 @@ class Shipped(unittest.TestCase):
                         cls.climbs.update((room.key, other.key))
 
     def limit(self, hill, key):
-        return CLIMB_MOST if key in hill.ramps and key in self.climbs else GRADE_MOST
+        return CLIMB_MOST if key in hill.stairs or (key in hill.ramps and key in self.climbs) else GRADE_MOST
 
     def rects(self, hill, frame):
         found = {}
@@ -357,16 +388,28 @@ class Shipped(unittest.TestCase):
         for space, stated in self.hills.items():
             self.assertEqual(hillside_spec.fault(stated), "", space)
 
+    def steep(self, hill, rects):
+        """Every floor steeper than its room may be: (room, the way it rises, the grade)."""
+        found = []
+        for key, (x0, y0, x1, y1) in rects.items():
+            middle = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+            along_y = np.linspace(y0, y1, 200)
+            along_x = np.linspace(x0, x1, 200)
+            for name, heights, length in (("north", hill.floor(key, middle[0], along_y), y1 - y0), ("east", hill.floor(key, along_x, middle[1]), x1 - x0)):
+                grade = float(np.abs(np.diff(np.broadcast_to(heights, 200))).max()) / (length * CELL / 199.0)
+                if grade > self.limit(hill, key) + 1e-10:
+                    found.append((key, name, round(grade, 3)))
+        return found
+
     def test_floor_grades_respect_walk_and_climb_limits(self):
         for space, stated in self.hills.items():
             hill = hillside_spec.Hillside(stated)
-            for key, (x0, y0, x1, y1) in self.rects(hill, space).items():
-                middle = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-                along_y = np.linspace(y0, y1, 200)
-                along_x = np.linspace(x0, x1, 200)
-                for name, heights, length in (("north", hill.floor(key, middle[0], along_y), y1 - y0), ("east", hill.floor(key, along_x, middle[1]), x1 - x0)):
-                    grade = float(np.abs(np.diff(np.broadcast_to(heights, 200))).max()) / (length * CELL / 199.0)
-                    self.assertLessEqual(grade, self.limit(hill, key) + 1e-10, "%s %s rises %.3f to the %s" % (space, key, grade, name))
+            self.assertEqual(self.steep(hill, self.rects(hill, space)), [], space)
+
+    def test_a_steep_room_passes_only_with_a_stair_stated(self):
+        rects = {"down": (31.5, -0.5, 32.5, 0.5)}
+        self.assertEqual(self.steep(hillside_spec.Hillside(hall(stairs={"down": stair()})), rects), [])
+        self.assertEqual([found[:2] for found in self.steep(hillside_spec.Hillside(hall()), rects)], [("down", "east")])
 
     def test_ramp_segments_respect_walk_and_climb_limits(self):
         for space, stated in self.hills.items():

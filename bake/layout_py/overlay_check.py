@@ -852,7 +852,7 @@ def valid_earthworks(value):
 
 def valid_hillside(value):
     from bake.inputs import hillside_spec
-    return hillside_spec.fault(value) == "" and all(valid_room_key(key) for group in ("rooms", "ramps", "over") for key in value.get(group, ()))
+    return hillside_spec.fault(value) == "" and all(valid_room_key(key) for group in ("rooms", "ramps", "over", "stairs") for key in value.get(group, ()))
 
 
 def valid_ring_course(value):

@@ -62,6 +62,29 @@ def height_toward(layout, rid, point):
     return None if heights is None else heights[0]
 
 
+def stair(layout, rid):
+    """The room's stated stair as the client draws it (bake/inputs/hillside_spec.py `stairs`): metres from the room's middle, x east
+    and z south, heights over its storey's level; None for a room without one."""
+    held = standing(layout, rid)
+    if held is None or held[1] not in held[0].stairs:
+        return None
+    hill, key = held
+    said = hill.stairs[key]
+    middle = v32.center(map_layout.rect_of(layout, rid))
+    under = (map_layout.storey_of(layout, rid) - hill.storey) * grid.LEVEL_HEIGHT
+
+    def east(x):
+        return v32.r((x - middle[0]) * grid.CELL_UNITS)
+
+    def height(x):
+        return v32.r(float(hill.height(x, said["stair"][0])) - under)
+
+    return {"flights": [[east(f["from"]), east(f["to"]), height(f["from"]), height(f["to"]), int(f["treads"])] for f in said["flights"]],
+            "landings": [[east(r["from"]), east(r["to"]), height(r["from"])] for r in said["landings"]],
+            **{name: sorted(v32.r((middle[1] - y) * grid.CELL_UNITS) for y in said[name]) for name in ("stair", "kerb", "road")},
+            "material": said["material"]}
+
+
 def floor_grid(layout, rid, floor):
     """The room's floor as the grid of heights a room of the land has (GRID_COUNT each way over its own square), over `floor`."""
     cell = map_layout.cell_of(layout, rid)

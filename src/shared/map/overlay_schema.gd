@@ -221,7 +221,7 @@ const RING_COURSE_KINDS: Array[String] = ["stone", "palisade", "open"]
 const RING_EPS: float = 0.000001
 const RING_COURSE_KEYS: Array[String] = ["parts", "towers", "open"]
 const RING_COURSE_FIELDS: Array[String] = ["kind", "points", "reason", "rise", "assembly", "beyond"]
-const HILLSIDE_FIELDS: Array[String] = ["storey", "area", "lines", "rooms", "ramps", "over", "groves", "evidence"]
+const HILLSIDE_FIELDS: Array[String] = ["storey", "area", "lines", "rooms", "ramps", "over", "stairs", "groves", "evidence"]
 const HILLSIDE_HIGHEST: float = 10.0 * Grid.LEVEL_HEIGHT
 const RIDGE_HIGHEST: float = 40.0 * Grid.LEVEL_HEIGHT
 const TOWN_HEDGE_SIZES: Dictionary[String, Vector2] = {
@@ -1408,7 +1408,8 @@ static func valid_hill_rooms(hill: Dictionary) -> bool:
 		if not valid_room_key(key) or seen.has(str(key)):
 			return false
 		seen[str(key)] = true
-	return true
+	var stairs: Variant = hill.get("stairs", {})
+	return stairs is Dictionary and (stairs as Dictionary).keys().all(func(key: Variant) -> bool: return (hill["rooms"] as Array).has(key))
 
 static func valid_hill_line(value: Variant) -> bool:
 	return value is Dictionary and (value as Dictionary).size() == 2 and finite_number((value as Dictionary).get("x")) \

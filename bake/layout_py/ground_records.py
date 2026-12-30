@@ -18,8 +18,8 @@ from bake.shared import piece_runner
 from bake.shared import relief_height as rm
 
 ORDER = ("f", "g", "e", "rl", "hr", "ed", "rf", "ls", "s", "h", "x", "w", "q", "H", "O", "S", "st", "rg", "ac", "ct", "ab", "gw", "pc", "dk",
-         "bf", "fd", "hb", "gc", "gt", "mh", "lo", "wg", "cg", "sp", "gr", "bg", "cr")
-WAY_KEYS = ("f", "g", "e", "rl", "ed", "s", "h", "x", "w", "q", "S", "bf", "fd", "hb")
+         "bf", "fd", "hb", "sr", "gc", "gt", "mh", "lo", "wg", "cg", "sp", "gr", "bg", "cr")
+WAY_KEYS = ("f", "g", "e", "rl", "ed", "s", "h", "x", "w", "q", "S", "bf", "fd", "hb", "sr")
 SURFACED_WAY_KEYS = tuple(key for key in WAY_KEYS if key != "ed")
 
 
@@ -58,7 +58,7 @@ class Grounds:
                      "ls": self.land_sides, "s": self.scale, "h": self.holds, "x": self.off_land, "w": self.built, "q": self.on_grid,
                      "H": self.house, "O": self.own_ground, "S": self.surfaced, "st": self.settled, "rg": self.rings, "ac": self.across,
                      "ct": self.controls, "ab": self.banks, "gw": self.way_sides, "pc": self.climbs, "dk": self.deck, "bf": self.baked,
-                     "fd": self.faces, "hb": self.beside_on_hill, "gc": self.colour, "gt": self.kind, "mh": self.marsh, "lo": self.open, "wg": self.world_grid,
+                     "fd": self.faces, "hb": self.beside_on_hill, "sr": self.stair_on_hill, "gc": self.colour, "gt": self.kind, "mh": self.marsh, "lo": self.open, "wg": self.world_grid,
                      "cg": self.cell_grounds, "sp": self.spans, "gr": self.rects, "bg": self.blend, "cr": self.around}
         self.surfaced_asks = dict(self.asks, rl=self.relief_alone)
 
@@ -217,6 +217,9 @@ class Grounds:
 
     def beside_on_hill(self, rid):
         return town_hill.besides(self.layout, rid)
+
+    def stair_on_hill(self, rid):
+        return town_hill.stair(self.layout, rid)
 
     def ground(self, rid):
         if rid not in self.facts:
