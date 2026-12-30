@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "A malformed complete field raises no script error"}
 topic_plan: "self"
 fast_check: "net_fuzz_smoke"
 deep_check: "net_fuzz_smoke with a longer search by hand"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/client-small-1230"
+worktree: "mume3d-bf-2300"
+stage_note: "Built, in test"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/client-small-1230", "started": "2026-12-30T22:39:27Z"}
 ---
 
 # FIX.2444 — A skills list with a number for complete raises a script error
