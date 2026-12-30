@@ -294,6 +294,8 @@ func garden_span() -> void:
 	for side: float in [-1.0, 1.0]:
 		check(drawn_top(pieces, Vector3(0, 0, 1.8 * side)) > 1.0, "Both hedges follow the deck")
 		check(drawn_top(pieces, Vector3(3.9, 0, 2.6 * side)) > 1.0, "The hedges widen around the landing")
+	hedges_joined(deck)
+	check(drawn_triangles(deck) <= 11400, "The planting stays within the bridge's triangles: %d" % drawn_triangles(deck))
 	deck.free()
 	var key := "mume:1211593"
 	var arch := bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false))
@@ -583,6 +585,52 @@ func drawn_pieces(deck: Node3D) -> Array[Array]:
 		var piece := found as MeshInstance3D
 		pieces.append([GpuReadback.triangles(piece.mesh), BridgeArch.within(piece, deck)])
 	return pieces
+
+func hedges_joined(deck: Node3D) -> void:
+	var body := deck.get_node_or_null("Hedges") as MeshInstance3D
+	var leaves := deck.get_node_or_null("Leaves") as MeshInstance3D
+	check(body != null and leaves != null, "The hedges are a body with leaves over it, not balls")
+	if body == null or leaves == null:
+		return
+	var skin := GpuReadback.faces(body.mesh)
+	var sprays := GpuReadback.faces(leaves.mesh)
+	var strays := far_from(sprays, skin, 0.3, -INF)
+	check(strays == 0, "Every leaf lies on the hedge's body: %d stand off it" % strays)
+	var bare := far_from(skin, sprays, 0.35, 0.4)
+	check(bare == 0, "The leaves cover the hedge without a gap: %d bare spots" % bare)
+
+func far_from(faces: PackedVector3Array, others: PackedVector3Array, reach: float, above: float) -> int:
+	var cells: Dictionary[Vector3i, PackedVector3Array] = {}
+	var marks := others.duplicate()
+	for i: int in range(0, others.size(), 3):
+		marks.append((others[i] + others[i + 1] + others[i + 2]) / 3.0)
+	for corner: Vector3 in marks:
+		var cell := Vector3i((corner / reach).floor())
+		var held: PackedVector3Array = cells.get(cell, PackedVector3Array())
+		held.append(corner)
+		cells[cell] = held
+	var count := 0
+	for i: int in range(0, faces.size(), 3):
+		var middle := (faces[i] + faces[i + 1] + faces[i + 2]) / 3.0
+		if middle.y >= above and not touched(cells, middle, reach):
+			count += 1
+	return count
+
+func touched(cells: Dictionary[Vector3i, PackedVector3Array], at: Vector3, reach: float) -> bool:
+	var home := Vector3i((at / reach).floor())
+	for x: int in range(-1, 2):
+		for y: int in range(-1, 2):
+			for z: int in range(-1, 2):
+				for corner: Vector3 in cells.get(home + Vector3i(x, y, z), PackedVector3Array()):
+					if corner.distance_squared_to(at) <= reach * reach:
+						return true
+	return false
+
+func drawn_triangles(deck: Node3D) -> int:
+	var count := 0
+	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		count += GpuReadback.faces((found as MeshInstance3D).mesh).size() / 3
+	return count
 
 func drawn_top(pieces: Array[Array], at: Vector3) -> float:
 	var top: float = -INF
