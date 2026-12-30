@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+9606 Atop the Carrock is drawn beside the rock, 1.25 over its foot 9601. The rock's flat top (19.6 m2) lies about 15 m west and 5 m south of 9601's middle, about 12.5 m over its floor, above river room 8930's cell. Direction to try first: the stand spot and the climb set by the client on the model's top, as RoofWalk does for a roof, instead of a new room place in the bake; what the bake must then stop drawing (9606's own plate and stair) is to be measured. Part of MAPEDIT.1775.
