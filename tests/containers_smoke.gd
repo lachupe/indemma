@@ -428,6 +428,16 @@ func fallen_checks() -> void:
 	var kept: Array[RoomCorpses.Corpse] = app.occupants.corpses.here
 	check(kept.size() == 1 and kept[0].name == "rooster" and kept[0].place.distance_to(where) < 0.05 and kept[0].view == fowl,
 		"the rooster that died is remembered where it fell, with its body")
+	var pointed: Dictionary = {}
+	var kind: String = app.commands.object_at(aim(fowl), false, pointed)
+	check(kind == "item" and pointed.get("item") == "corpse" and pointed.get("fallen") == "corpse of Rooster",
+		"the fallen body is under the pointer before the room is looked at again: '%s' %s" % [kind, pointed])
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = aim(fowl)
+	link.sent.clear()
+	check(app.commands.mouse(press) and link.sent == ["examine corpse"], "and a left click examines it: %s" % [link.sent])
 	var corpse_line: String = "The corpse of a rooster is lying here."
 	feed(room, [chest(0, corpse_line, "corpse", {})])
 	await settle()
@@ -439,6 +449,7 @@ func fallen_checks() -> void:
 	check(flat_away(drawn.global_position, where) < 0.05,
 		"and lies where the rooster fell, %.2f units away" % flat_away(drawn.global_position, where))
 	check(not fowl in app.occupants.views.values() and app.occupants.figure_at(aim(fowl), app.rig.camera) < 0, "and is nobody to be targeted")
+	check(not is_instance_valid(view.shown[0].get("ring")), "with no ring round it")
 	var plate: Nameplate = view.shown[0].get("label")
 	check(plate != null and plate.title == "corpse of Rooster",
 		"and says whose it is: %s" % (plate.title if plate != null else "nothing"))

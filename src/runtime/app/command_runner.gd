@@ -1079,6 +1079,8 @@ func select(args: String, context: Dictionary) -> void:
 		input_controller.select_figure(id)
 	elif context.has("loot") or context.has("thing"):
 		card("", context)
+	elif context.has("fallen"):
+		examine(str(context["item"]), context)
 	else:
 		engine.said.emit("#select: no such figure here.", true)
 
@@ -1416,6 +1418,11 @@ func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 	if thing >= 0:
 		context["item"] = str(thing_card.containers.contents.call("target_for", thing)) if thing_card.containers != null else ""
 		context["thing"] = thing
+		return "item"
+	var fallen: Dictionary = thing_card.fallen_at(point)
+	if not fallen.is_empty():
+		context["item"] = str(fallen["word"])
+		context["fallen"] = str(fallen["title"])
 		return "item"
 	var door: Dictionary = door_at(point, camera)
 	if not door.is_empty():

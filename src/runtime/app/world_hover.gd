@@ -307,6 +307,8 @@ static func describe(ports: Contexts, hud: Hud, thing_card: ThingCard, kind: Str
 		"item":
 			var named: String = TypedRead.text(context, "item")
 			var note: String = ""
+			if context.has("fallen"):
+				return "%s · L examine · R examine" % TypedRead.text(context, "fallen")
 			if context.has("loot"):
 				var row: Dictionary = TypedRead.dict(context, "loot")
 				if not TypedRead.text(row, "name").is_empty():

@@ -619,6 +619,9 @@ func close() -> void:
 func container_at(point: Vector2) -> int:
 	return containers.index_at(point) if containers != null and is_instance_valid(containers) else -1
 
+func fallen_at(point: Vector2) -> Dictionary:
+	return containers.fallen_at(point) if containers != null and is_instance_valid(containers) else {}
+
 func sign_index() -> int:
 	var held_by: Node = contents()
 	var ground: GroundItems = ctx.session.readers.room_objects if ctx != null and ctx.session.readers != null else null
