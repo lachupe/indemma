@@ -104,6 +104,13 @@ def kind_of(design: kit_house.Design) -> dict:
     return kind | kind.get(design.wall, {})
 
 
+def chimney_at_end(rooms, ridge: str) -> tuple[Fraction, Fraction]:
+    end = max(rooms, key=lambda r: r.x1 if ridge == "x" else r.z1)
+    along = (end.x1 if ridge == "x" else end.z1) - q("2.2")
+    across = ((end.z0 + end.z1) if ridge == "x" else (end.x0 + end.x1)) / 2 - q("1.6")
+    return (along, across) if ridge == "x" else (across, along)
+
+
 def fixture_of(design: kit_house.Design) -> plan.Fixture:
     kind, dress = kind_of(design), kit_house.kinds()["walls"][design.wall]
     wide, deep = design.spread()
@@ -118,6 +125,9 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
     covering, pitch, ends = kind["roof"] or ("shingle", 46.0, "gable")
     along = size[0] if ridge == "x" else size[1]
     chimney = (along - q("2.2"), size[1 if ridge == "x" else 0] / 2 - q("1.6"))
+    spot = chimney if ridge == "x" else chimney[::-1]
+    if not any(r.x0 <= spot[0] <= r.x1 and r.z0 <= spot[1] <= r.z1 for r in rooms.values()):
+        spot = chimney_at_end(rooms.values(), ridge)
     bays = openings(design, kind, rooms)
     only = dress.get("elven", {}).get("window_side")
     if only:
@@ -125,7 +135,7 @@ def fixture_of(design: kit_house.Design) -> plan.Fixture:
     return plan.Fixture(
         design.name, f"plain {design.kind}", (), (*rooms.values(), *upper), shared,
         (*bays, *lookouts(tuple(r for r in upper if r.key not in blind), rooms)), size, ridge,
-        chimney=(chimney if ridge == "x" else chimney[::-1]) if kind["chimney"] or design.hearth else None,
+        chimney=spot if kind["chimney"] or design.hearth else None,
         family=P.COUNTRY_FAMILY, roof_ends=ends, look=Look(pitch=pitch, covering=covering),
         face=Face(pattern="" if dress["infill"] == "stone" else kind["pattern"], infill=dress["infill"], paint=dress["paint"],
                   windows=kind["shutters"], accent=kind["accent"]),

@@ -45,8 +45,9 @@ class Stored(unittest.TestCase):
             self.assertIn(plan["block"], plan["at"])
             self.assertFalse(set(plan["at"]) & set(plan["bare"]), key)
 
-    def test_the_two_lids_shaped_by_hand_cover_their_whole_place(self):
-        for block, at, bare in (("3150", own_lids.MAGGOT, own_lids.MAGGOT_BARE), ("116183", own_lids.COURT, (own_lids.TEMPLE,))):
+    def test_the_lids_shaped_by_hand_cover_their_whole_place(self):
+        for block, at, bare in (("3150", own_lids.MAGGOT, own_lids.MAGGOT_BARE), ("116183", own_lids.COURT, (own_lids.TEMPLE,)),
+                                ("1385", own_lids.FARMHOUSE, own_lids.FARMHOUSE_BARE)):
             self.assertEqual((set(self.roofs[block]["at"]), set(self.roofs[block]["bare"])), (set(at), set(bare)))
 
     def test_no_lid_over_a_tower_or_a_room_with_a_roof_of_its_own(self):
