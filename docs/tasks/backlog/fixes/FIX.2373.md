@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "click_views_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2375-clicks-1230"
 worktree: "mume3d-bf-2375"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2375", "branch": "fix/2375-clicks-1230", "started": "2026-12-30T04:28:23Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "be2a0782b942", "verdict": "land", "check": ["loot_dialog_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-179.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2373 — Right click on a heap or herb patch marker does nothing
@@ -53,3 +54,14 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-30
 
 GroundItemsView.loot_at() gives a marker without a row, so CommandRunner has no item and stops. A right click on the thing's own picture works. Decide: open the list as a left click does, or stay silent. Source: analyse-aiming.md, section 3.
+
+## Independent review 2026-12-30 · be2a0782b942 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: be2a0782b942
+- verdict: land
+- check: loot_dialog_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-179.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
