@@ -14,6 +14,10 @@ worktree: "mapedit-orphans-1227-abd506"
 assignment: {"session": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "name": "Mapedit orphans", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mapedit-orphans-1227-abd506", "branch": "claude/mapedit-orphans-1227-abd506", "started": "2026-12-26T23:29:31Z"}
 implementers: ["5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "924a2ef7-288c-4b2a-aabd-e1d52d820fe5", "Mapedit orphans", "Mapedits"]
 review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day": "2026-12-27", "sha": "9b8c5f559c", "verdict": "land", "check": ["test_room_record.py", "test_side_pieces.py"], "source": "Opus re-review at 9b8c5f559c, 2026-12-27", "topic": {}, "recorded_by": "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e"}
+verification: {"visual": "104163, 104164 and 104165 north show one unbroken hedge about nine feet high"}
+topic_plan: "self"
+fast_check: "test_side_pieces.py"
+deep_check: "pictures of the three sides after the next bake"
 ---
 
 # MAPEDIT.679 — exit north is not blocked. brown fox cannot be missing, its a MOB
