@@ -98,6 +98,7 @@ func run() -> void:
 	check_give_by_drop()
 	check_containers_and_feedback()
 	check_action_bar()
+	check_ground_click()
 	check_oil()
 	check_shop()
 	check_shop_left()
@@ -384,6 +385,50 @@ func check_action_bar() -> void:
 	window.refresh_action_bar()
 	check(not window.action_bar.visible, "clearing the pick hides the bar")
 	inventory.operations.cancel()
+	state(0)
+
+func mouse(cell: Control, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = button
+	click.pressed = pressed
+	click.position = cell.size / 2.0
+	cell._gui_input(click)
+
+func check_ground_click() -> void:
+	var window: Variant = inventory.window
+	state(5)
+	wear([])
+	carry([])
+	room()
+	inventory.open()
+	window.show_tab("")
+	var mark: int = link.sent.size()
+	var cell: Control = window.cell_for("ground", 3)
+	mouse(cell, true)
+	mouse(cell, false)
+	check(since(mark).is_empty(), "under another tab a click only selects a Ground row: %s" % [since(mark)])
+	window.clear_selection()
+	window.show_tab(window.GROUND_TAB)
+	cell = window.cell_for("ground", 3)
+	mouse(cell, true)
+	cell.notification(Node.NOTIFICATION_DRAG_BEGIN)
+	mouse(cell, false)
+	check(since(mark).is_empty(), "on the Ground tab a drag is not a click: %s" % [since(mark)])
+	mouse(cell, true, MOUSE_BUTTON_RIGHT)
+	mouse(cell, false, MOUSE_BUTTON_RIGHT)
+	window.context_menu.hide()
+	check(since(mark).is_empty() and menu_has("Pick up"), "right-click keeps the actions menu: %s" % [since(mark)])
+	cell = window.cell_for("ground", 0)
+	mouse(cell, true)
+	mouse(cell, false)
+	check(since(mark).is_empty(), "a corpse's row stays a choice of Look in and Get all: %s" % [since(mark)])
+	cell = window.cell_for("ground", 3)
+	mouse(cell, true)
+	mouse(cell, false)
+	check(since(mark) == ["get helmet"], "a click on a row of the Ground tab picks it up: %s" % [since(mark)])
+	inventory.operations.cancel()
+	window.show_tab("")
+	window.clear_selection()
 	state(0)
 
 func check_containers_and_feedback() -> void:

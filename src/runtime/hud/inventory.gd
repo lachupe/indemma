@@ -866,7 +866,7 @@ func pickup_hint(source: Dictionary) -> String:
 		return "Waiting for MUME's answer to the last pickup."
 	if command_for(source, {"role": "inventory"}).is_empty():
 		return "Ground target is unclear. Use get with an explicit keyword in the command line."
-	return "Drag to Inventory to pick up."
+	return "Click to pick up." if window.ground_maximized else "Drag to Inventory to pick up."
 
 ## A quiet, rate-limited room observation. Never poll through a drag or a pending item move.
 func choosing_items() -> bool:
