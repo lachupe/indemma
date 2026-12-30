@@ -2,7 +2,7 @@ class_name CaveKit
 extends RefCounted
 
 const PIECES: Array[String] = [
-	"wall", "wall_half", "wall_detail", "corner", "pillar", "spur", "rubble", "shelf", "stairs",
+	"wall", "wall_half", "wall_detail", "corner", "spur",
 	"gate", "gate_hewn", "gate_open", "gate_small", "gate_carved", "gate_rock",
 ]
 

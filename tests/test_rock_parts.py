@@ -23,7 +23,6 @@ class RockParts(unittest.TestCase):
     def test_floor_fittings_stand_on_ground_and_within_their_patch(self):
         for folder in ("rock", "hewn"):
             self.piece(folder + "/rubble", (-2, 0, -2), (2, 0.1, 2))
-            self.piece(folder + "/shelf", (-2, 0, -2), (2, 3, 2))
         self.piece("rock/pillar", (-1.32, 0, -1.4), (1.32, 4.35, 1.4))
         self.piece("hewn/pillar", (-0.895, 0, -0.895), (0.895, 4.23, 0.895))
 

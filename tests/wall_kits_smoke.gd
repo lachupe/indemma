@@ -543,9 +543,8 @@ func check_lookup() -> void:
 		"which CaveKit knows as the kit's wall, of the worked family: %s, %s, %s" % [CaveKit.piece_of(dwarven), CaveKit.kit_of(dwarven), CaveKit.family_of(dwarven)])
 	check(CaveKit.mesh("wall", "worked", "dwarven_hall") == dwarven, "and hands back the same mesh again")
 	check(CaveKit.kit_of(wall).is_empty() and CaveKit.family_of(wall) == "worked" and CaveKit.piece_of(wall) == "wall", "The family's own wall is no kit's")
-	# A piece the kit has not: the base family's.
-	var rubble: Mesh = CaveKit.mesh("rubble", "worked")
-	check(rubble != null and CaveKit.mesh("rubble", "worked", "dwarven_hall") == rubble and CaveKit.kit_of(rubble).is_empty(),
+	var spur: Mesh = CaveKit.mesh("spur", "worked")
+	check(spur != null and CaveKit.mesh("spur", "worked", "dwarven_hall") == spur and CaveKit.kit_of(spur).is_empty(),
 		"A kit without a piece gives its base family's, which stays the family's")
 	# A kit asked of a family it does not stand in for, and a kit that is none.
 	check(CaveKit.mesh("wall", "natural", "dwarven_hall") == CaveKit.mesh("wall", "natural"), "A kit never replaces another family's piece")

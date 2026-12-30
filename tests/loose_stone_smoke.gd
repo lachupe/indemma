@@ -28,6 +28,9 @@ func check_files() -> void:
 		check(ResourceLoader.exists(path), "a loose stone piece is installed: %s" % path)
 	for mesh: Mesh in LooseStone.meshes():
 		check(CaveKit.kit_of(mesh).is_empty(), "a loose stone piece belongs to no wall kit")
+	for kit: String in WallKits.kits():
+		for piece: String in LooseStone.FILES:
+			check(not WallKits.has_piece(kit, piece), "the wall kit %s names no loose %s" % [kit, piece])
 
 func check_rubble() -> void:
 	var rock_kits: int = 0
