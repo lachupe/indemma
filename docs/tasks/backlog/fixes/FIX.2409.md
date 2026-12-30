@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "7c9c9544-631c-59f0-8b4a-404938212f80"
 verification: {"scenario": "Walks beside the Carrock go round the rock and end where they ended before; other walks are unchanged"}
 topic_plan: "self"
 fast_check: "walk_round_smoke"
 deep_check: "arrival_spots_smoke, path_walk_smoke"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80"]
+stage: "in-progress"
+branch: "fix/2409-walk-round-models-1230"
+worktree: "mume3d-last-mapedits-1229"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "7c9c9544-631c-59f0-8b4a-404938212f80", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "fix/2409-walk-round-models-1230", "started": "2026-12-30T12:37:18Z"}
 ---
 
 # FIX.2409 — A figure walks straight through a great rock or other large model between two rooms
