@@ -6,8 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "A push leaves out a picture only when a .glb of the pack holds the same bytes; a pull writes it back with the recorded sha256", "measurement": "The new repository's reachable size by storage/store-size/measure.py, against 7414 MB on 2026-12-30"}
 worker_size: "large"
+verification: {"scenario": "A push leaves out a picture only when a .glb of the same pack holds the same bytes, and a pull into an empty checkout gives every pack file with the sha256 it had before", "measurement": "The new repository's reachable size by storage/store-size/measure.py, against 7414 MB on 2026-12-30"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_store_check tests.test_store_pack_push tests.test_store_upload"
 deep_check: "Pull into an empty checkout from a trial store without the duplicate pictures and compare every pack file's sha256 with a checkout pulled today"
