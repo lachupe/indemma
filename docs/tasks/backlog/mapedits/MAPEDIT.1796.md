@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "cc5e7bc02567b3872e816a5a73f75349"
 requested_at: "2026-12-30T00:21:42Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Turn the view in third person: the minimap shows the way you look", "visual": "Seen in the game: the minimap shows the way you look"}
+topic_plan: "self"
+fast_check: "third_person_camera_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1796 — third person minimap SHOULD also show where I am looking
