@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-30
 
 CommandRunner.object_at() asks figures before loot and compares no depth.
+
+## Seen 2026-12-30
+
+click_views_smoke at the default third person zoom: a sword lying beside the orc is picked as the orc, because FigurePick.score() accepts anything within 42 pixels (reach) of the figure. A thing hit exactly should win over a figure that is only near. The smoke now clicks from zoom 14, so this case is not covered until it is fixed.
