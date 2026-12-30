@@ -44,3 +44,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+30 Dec: the hang is real in the loader (kit_load.gd:383, probe: 2 of 6 hung), but by reading no single job of the game loads an uncached model; both callers are preloaded on main. No player can meet it today: parked, no code.
