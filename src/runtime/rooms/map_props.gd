@@ -69,6 +69,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		return records
 	var firm: Array[Vector3] = []
 	var taken := PropSlots.placement_taken(room, firm)
+	taken.append_array(WholeHouse.held_for(catalogue, room.id, items))
 	var sides: Array[Dictionary] = []
 	for side: int in range(4):
 		sides.append(BakedEdges.closure_on(catalogue, room.id, side))
@@ -203,7 +204,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var place_kind: String = str(spec.get("place", "edge"))
 		var way: bool = place_kind == "span" or bool(spec.get("sided", false))
 		var side: int = BakedRooms.SIDES.find(PropNames.side_of(name)) if way else -1
-		var toward: String = "" if way or seeded else PropNames.side_of(name)
+		var toward: String = "" if way or seeded else WholeHouse.toward(catalogue, room.id, kind, PropNames.side_of(name))
+		var planned: Dictionary = {} if seeded or item.has("at") else WholeHouse.seat_of(catalogue, room.id, kind)
 		if not seeded and PropAmounts.arranged(spec) and not item.has("at") and on_host.is_empty():
 			if not grouped.has(kind):
 				var before: int = group.get_child_count()
@@ -219,7 +221,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			shared.append(name)
 			fates[str(item["id"])] = "shared: built by the neighbouring room"
 			continue
-		var fixed: bool = item.has("at") and place_kind != "span"
+		var fixed: bool = (item.has("at") and place_kind != "span") or not planned.is_empty()
 		var floats: bool = bool(spec.get("floats", false))
 		var slot: Dictionary = on_host.duplicate()
 		var measured: bool = bool(spec.get("holds", false)) and room.has_meta(CaveRoomField.SHELL) and not bool(item.get("by_hand", false))
@@ -230,6 +232,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			if slot.is_empty():
 				PropAmounts.unplaced(item, name, unplaced, fates, CaveWebSeats.why_none(room, spec, side, toward))
 				continue
+		elif not planned.is_empty():
+			slot = planned
 		elif fixed and seeded and not bool(item.get("by_hand", false)):
 			slot = PropSlots.tucked_slot(room, sides, item["at"], float(spec.get("footprint", 0.5)), taken)
 			if not slot.is_empty() and PropWallArt.art_clears(covered, slot["position"]):
@@ -432,6 +436,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
 	HouseFurniture.build(room, group, furnishing, taken, catalogue, overlay)
+	WholeHouse.gather(catalogue, room.id, group, records)
 	if had_columns or not room.loose_hall_columns.is_empty():
 		RoomCeiling.refresh_columns(room, catalogue, overlay)
 	DialRanks.mark_landmark(room, DialRanks.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)
