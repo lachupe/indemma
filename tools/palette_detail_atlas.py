@@ -64,15 +64,19 @@ def make_rock(u, v):
     band = np.abs(fract(v * 4.0 + broad * 0.8) - 0.5)
     strata = (smoothstep(0.1, 0.4, band) - 0.5) * smoothstep(0.35, 0.65, pnoise2(u, v, 2, 2, 4))
     crack = (1.0 - smoothstep(0.008, 0.024, np.abs(pnoise2(u, v, 6, 6, 5) - 0.5))) * smoothstep(0.62, 0.8, pnoise2(u, v, 3, 3, 6))
-    shade = 1.0 + (fine - 0.5) * 0.18 + (broad - 0.5) * 0.12 + strata * 0.1 - crack * 0.14
-    return np.repeat(shade[..., None], 3, axis=2)
+    base = 1.0 + (fine - 0.5) * 0.18 + (broad - 0.5) * 0.12 - crack * 0.14
+    gloss = pnoise2(u, v, 4, 4, 7) * 0.65 + pnoise2(u, v, 10, 10, 8) * 0.35
+    r = np.clip(np.rint(base * 128.0), 0.0, 255.0)
+    g = np.clip(np.rint((0.5 + strata * 0.1) * 255.0), 0.0, 255.0)
+    b = np.clip(np.rint(gloss * 255.0), 0.0, 255.0)
+    return np.stack([r, g, b], axis=2).astype(np.uint8)
 
 
 def make_thatch(u, v):
     straw = pnoise2(u, v, 24, 3, 11) * 0.6 + pnoise2(u, v, 64, 7, 12) * 0.4
     layer = fract(v * 3.0 + pnoise2(u, v, 2, 1, 13) * 0.4)
     shade = 0.95 + (straw - 0.5) * 0.2 - (1.0 - smoothstep(0.0, 0.2, layer)) * 0.09
-    return np.repeat(shade[..., None], 3, axis=2)
+    return np.clip(np.rint(np.repeat(shade[..., None], 3, axis=2) * 128.0), 0.0, 255.0).astype(np.uint8)
 
 
 def make_roof_tiles(u, v, cols, rows, seed, slate):
@@ -90,8 +94,10 @@ def make_roof_tiles(u, v, cols, rows, seed, slate):
         lo = np.array([0.97, 0.99, 1.03], dtype=np.float32)[None, None, :]
         hi = np.array([1.03, 1.0, 0.96], dtype=np.float32)[None, None, :]
         cast = lo * (1.0 - tone[..., None]) + hi * tone[..., None]
-        return shade[..., None] * cast
-    return np.repeat(shade[..., None], 3, axis=2)
+        rgb = shade[..., None] * cast
+    else:
+        rgb = np.repeat(shade[..., None], 3, axis=2)
+    return np.clip(np.rint(rgb * 128.0), 0.0, 255.0).astype(np.uint8)
 
 
 def make_paving(u, v):
@@ -104,15 +110,17 @@ def make_paving(u, v):
     edge = np.minimum(np.minimum(fract(slide), 1.0 - fract(slide)) * 1.25, np.minimum(fract(v * rows), 1.0 - fract(v * rows)) * 0.9)
     joint = 1.0 - smoothstep(0.0, 0.05, edge)
     flags = 1.0 + (tone - 0.5) * 0.14 - joint * 0.22
-    shade = grain * flags
-    return np.repeat(shade[..., None], 3, axis=2)
+    r = np.clip(np.rint(grain * 128.0), 0.0, 255.0)
+    g = np.clip(np.rint(flags * 128.0), 0.0, 255.0)
+    b = np.full_like(r, 128.0)
+    return np.stack([r, g, b], axis=2).astype(np.uint8)
 
 
 def make_timber(u, v):
     fiber = pnoise2(u, v, 6, 28, 31) * 0.6 + pnoise2(u, v, 14, 64, 32) * 0.4
     broad = pnoise2(u, v, 2, 2, 33)
     shade = 1.0 + (fiber - 0.5) * 0.22 + (broad - 0.5) * 0.14
-    return np.repeat(shade[..., None], 3, axis=2)
+    return np.clip(np.rint(np.repeat(shade[..., None], 3, axis=2) * 128.0), 0.0, 255.0).astype(np.uint8)
 
 
 def make_masonry(u, v):
@@ -127,8 +135,11 @@ def make_masonry(u, v):
     mortar_x = 1.0 - smoothstep(0.0, 0.06, np.minimum(fx, 1.0 - fx))
     mortar = np.clip(mortar_y + mortar_x, 0.0, 1.0)
     micro = pnoise2(u, v, 18, 13, 41) * 0.55 + pnoise2(u, v, 38, 28, 42) * 0.45
-    shade = 1.0 + (tone - 0.5) * 0.22 + (micro - 0.5) * 0.14 - mortar * 0.32
-    return np.repeat(shade[..., None], 3, axis=2)
+    base = 1.0 + (tone - 0.5) * 0.22 + (micro - 0.5) * 0.14
+    r = np.clip(np.rint(base * 128.0), 0.0, 255.0)
+    g = np.clip(np.rint(mortar * 255.0), 0.0, 255.0)
+    b = np.full_like(r, 128.0)
+    return np.stack([r, g, b], axis=2).astype(np.uint8)
 
 
 def make_ashlar(u, v, ruin):
@@ -139,10 +150,11 @@ def make_ashlar(u, v, ruin):
     ey = (0.5 - np.abs(fract(v * rows) - 0.5)) * 0.69
     joint = 1.0 - smoothstep(0.0, 0.026, np.minimum(ex, ey))
     col = np.mod(np.floor(cx).astype(np.int32), cols)
-    tone = phash(col, row.astype(np.int32), 19 if not ruin else 29) - 0.5
+    tone = phash(col, row.astype(np.int32), 19) - 0.5
     fleck = pnoise2(u, v, 32, 22, 51 if not ruin else 52) - 0.5
     tint = np.array([0.12, 0.16, 0.23], dtype=np.float32)[None, None, :]
-    return (1.0 + fleck * 0.17 - joint * 0.42)[..., None] + tone[..., None] * tint
+    rgb = (1.0 + fleck * 0.17 - joint * 0.42)[..., None] + tone[..., None] * tint
+    return np.clip(np.rint(rgb * 128.0), 0.0, 255.0).astype(np.uint8)
 
 
 def build_atlas():
@@ -160,8 +172,7 @@ def build_atlas():
         make_ashlar(u, v, True),
     ]
     stacked = np.concatenate(slices, axis=0)
-    encoded = np.clip(np.rint(stacked * 128.0), 0.0, 255.0).astype(np.uint8)
-    return Image.fromarray(encoded, mode="RGB")
+    return Image.fromarray(stacked, mode="RGB")
 
 
 def main():

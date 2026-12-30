@@ -1,16 +1,11 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
 
-// A pack mesh of cut-out cards (Palette.shade() for a source material with an alpha scissor): the leaf cards of the
-// Stylized Nature MegaKit's flowering bush, drawn from both faces, a texel under the cut-off left out. Alpha scissor
-// stays in the opaque pass. The face turned away is lit as the one turned towards it.
-
 #define PALETTE_NO_DETAIL
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 
 uniform float alpha_cut : hint_range(0.0, 1.0) = 0.5;
-// Light through the leaf cards (FEAT.382 A): a little glow with the sun behind them (palette_canopy.gdshader's backlight).
 uniform vec3 backlight : source_color = vec3(0.30, 0.32, 0.20);
 
 void fragment() {

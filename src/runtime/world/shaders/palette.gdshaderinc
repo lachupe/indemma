@@ -301,8 +301,7 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 	vec2 uv = vec2(0.0);
 	float layer = 0.0;
 	float fade = 0.0;
-	bool has_paving_sides = false;
-	float paving_top = 0.0;
+	vec3 far_tone = vec3(1.0);
 	vec2 rock_uv = (abs(face.y) > 0.7 ? p.xz : vec2(abs(face.x) > abs(face.z) ? p.z : p.x, p.y)) / 3.0;
 	vec3 level = cross(vec3(0.0, 1.0, 0.0), face);
 	float run = length(level);
@@ -315,23 +314,24 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		layer = 1.0;
 		uv = vec2(u_horiz, p.y) / vec2(2.4, 2.4);
 		fade = 1.0 - smoothstep(0.12, 0.5, h_width / 0.2);
+		far_tone = vec3(0.95);
 	} else if (detail_kind == 3) {
 		layer = 2.0;
 		uv = vec2(u_horiz, p.y) / vec2(2.2, 2.08);
 		fade = 1.0 - smoothstep(0.12, 0.5, h_width / 0.2);
+		far_tone = vec3(0.96);
 	} else if (detail_kind == 4) {
 		layer = 3.0;
 		uv = vec2(u_horiz, p.y) / vec2(2.88, 2.0);
 		fade = 1.0 - smoothstep(0.12, 0.5, h_width / 0.2);
+		far_tone = vec3(0.96);
 	} else if (detail_kind == 5) {
 		layer = 4.0;
 		uv = p.xz / vec2(2.5, 3.6);
-		fade = (1.0 - smoothstep(14.0, 46.0, dist)) * (1.0 - smoothstep(0.08, 0.3, pixel));
-		has_paving_sides = true;
-		paving_top = smoothstep(0.6, 0.9, face.y) * (1.0 - smoothstep(0.05, 0.25, pixel));
+		fade = 1.0;
 	} else if (detail_kind == 7) {
 		layer = 5.0;
-		uv = vec2(p.x + p.z, p.y) / 2.0;
+		uv = (abs(face.y) > 0.7 ? vec2(p.x + p.z, p.z - p.x) : vec2(abs(face.x) > abs(face.z) ? p.z : p.x, p.y)) / 2.0;
 		fade = (1.0 - smoothstep(14.0, 50.0, dist)) * (1.0 - smoothstep(0.08, 0.30, pixel));
 	} else if (detail_kind == 8) {
 		layer = 6.0;
@@ -353,12 +353,21 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		fade = field * in_band * (1.0 - smoothstep(0.08, 0.24, pixel));
 	}
 	float lod = clamp(log2(max(pixel * 85.0, 1.0)), 0.0, 8.0);
-	vec3 tone = textureLod(palette_detail, vec3(uv, layer), lod).rgb * (255.0 / 128.0);
-	if (has_paving_sides) {
-		vec3 side_tone = textureLod(palette_detail, vec3(rock_uv, 0.0), lod).rgb * (255.0 / 128.0);
-		tone = mix(side_tone, tone, paving_top);
+	vec3 tex = textureLod(palette_detail, vec3(uv, layer), lod).rgb;
+	vec3 tone = tex * (255.0 / 128.0);
+	if (detail_kind == 1) {
+		tone = vec3(tex.r * (255.0 / 128.0) + (tex.g - 0.5) * (1.0 - abs(face.y)));
+	} else if (detail_kind == 5) {
+		float grain_fade = (1.0 - smoothstep(14.0, 46.0, dist)) * (1.0 - smoothstep(0.08, 0.3, pixel));
+		float flags_fade = (1.0 - smoothstep(0.05, 0.25, pixel)) * smoothstep(0.6, 0.9, face.y);
+		float grain_m = mix(1.0, tex.r * (255.0 / 128.0), grain_fade);
+		float flags_m = mix(1.0, tex.g * (255.0 / 128.0), flags_fade);
+		tone = vec3(grain_m * flags_m);
+	} else if (detail_kind == 8) {
+		float mortar = tex.g * (1.0 - smoothstep(0.55, 0.85, abs(face.y)));
+		tone = vec3(tex.r * (255.0 / 128.0) - mortar * 0.32);
 	}
-	return albedo * mix(vec3(1.0), tone, fade);
+	return albedo * mix(far_tone, tone, fade);
 }
 #else
 vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
@@ -447,8 +456,8 @@ float gloss_grain(bool fine) {
 	}
 	vec2 uv = (detail_point.xz + detail_point.y * 0.37) / 1.5;
 	float lod = clamp(log2(max(pixel * 170.0, 1.0)), 0.0, 8.0);
-	float sample_g = textureLod(palette_detail, vec3(uv, 0.0), lod).r;
-	return mix(0.5, clamp((sample_g - 0.5) * 3.0 + 0.5, 0.0, 1.0), share);
+	float sample_g = textureLod(palette_detail, vec3(uv, 0.0), lod).b;
+	return mix(0.5, sample_g, share);
 #endif
 }
 

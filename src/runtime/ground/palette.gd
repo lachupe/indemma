@@ -100,8 +100,6 @@ const DETAIL_MASONRY: int = 8
 const DETAIL_ASHLAR: int = 9
 const DETAIL_RUIN_ASHLAR: int = 10
 const DETAIL_ATLAS_PATH: String = "res://assets/render/palette_detail.png"
-const DETAIL_ATLAS_TILE: int = 256
-const DETAIL_ATLAS_LAYERS: int = 9
 static var _detail_array: Texture2DArray = null
 ## The Nature Kit's flat materials that are stone, and the packs whose colour map is stone, which
 ## take the rock grain. Everything else -- bark, leaves, timber, cloth -- takes none.
@@ -197,8 +195,7 @@ static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, 
 	material.set_shader_parameter("saturation", saturation)
 	material.set_shader_parameter("lift", lift)
 	material.set_shader_parameter("detail_kind", detail)
-	if detail > DETAIL_NONE:
-		ensure_detail_array()
+	ensure_detail_array()
 	material.set_shader_parameter("use_normal_map", normal != null)
 	if normal != null:
 		material.set_shader_parameter("normal_texture", normal)
@@ -347,25 +344,8 @@ static func detail_of(source: StandardMaterial3D) -> int:
 static func ensure_detail_array() -> void:
 	if _detail_array != null:
 		return
-	var image: Image = null
-	var tex := ResourceLoader.load(DETAIL_ATLAS_PATH) as Texture2D
-	if tex != null:
-		image = tex.get_image()
-	if image == null:
-		image = Image.load_from_file(ProjectSettings.globalize_path(DETAIL_ATLAS_PATH))
-	if image == null or image.is_empty():
-		return
-	if image.is_compressed():
-		image.decompress()
-	if image.get_format() != Image.FORMAT_RGB8:
-		image.convert(Image.FORMAT_RGB8)
-	var slices: Array[Image] = []
-	for layer: int in range(DETAIL_ATLAS_LAYERS):
-		var slice: Image = image.get_region(Rect2i(0, layer * DETAIL_ATLAS_TILE, DETAIL_ATLAS_TILE, DETAIL_ATLAS_TILE))
-		slice.generate_mipmaps()
-		slices.append(slice)
-	var array := Texture2DArray.new()
-	if array.create_from_images(slices) != OK:
+	var array := ResourceLoader.load(DETAIL_ATLAS_PATH) as Texture2DArray
+	if array == null:
 		return
 	_detail_array = array
 	RenderingServer.global_shader_parameter_set(&"palette_detail", _detail_array)
