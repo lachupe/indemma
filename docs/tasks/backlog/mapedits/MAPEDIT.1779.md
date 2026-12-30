@@ -15,7 +15,7 @@ fast_check: "python test of the rule or hand rows"
 deep_check: "look at the baked room"
 track: "House kit track"
 implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/havens-replacement-review-1229"
 worktree: "mume3d-havens-replacement-1229"
 assignment: {"session": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "name": "01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "machine": "archalpha", "worktree": "mume3d-havens-replacement-1229", "branch": "feat/havens-replacement-review-1229", "started": "2026-12-30T02:10:08Z"}
