@@ -85,8 +85,9 @@ func made_up_map() -> void:
 
 func refused_files() -> void:
 	var made: WallFacts = facts_of(corridor(true))
-	var gone: String = WallFacts.read(test_path("no-wall-facts.bin")).error
-	check(gone.contains("no-wall-facts.bin") and gone.contains("run the bake"), "a missing file is refused by name: %s" % gone)
+	var nowhere: String = test_path("no-wall-facts.bin")
+	var gone: String = WallFacts.read(nowhere).error
+	check(gone.contains(nowhere) and gone.contains("run the bake"), "a missing file is refused by name: %s" % gone)
 	var older: Dictionary = made.to_value()
 	older["version"] = WallFacts.VERSION - 1
 	check(WallFacts.new().take(older).contains("version"), "an older file is refused by its version")
