@@ -107,6 +107,7 @@ var _ground_move_ms: int = -1
 var classifier: ItemClassifier = SessionReaders.bare_classifier()
 var model := Model.new(classifier)
 var window := InventoryWindowScript.new(classifier, model)
+var _people_rows := LayoutOnce.new(window.refresh_people, "inventory people")
 ## Examining a set of lock picks on pointing (FEAT.56): one quiet examine per listed row, its words on the row's card.
 var examine := ItemExamine.new()
 ## The bag in the skills bar.
@@ -395,7 +396,11 @@ func refresh_room_people() -> void:
 		window.people.append({"id": str(id), "name": str(mob.get("name", "Someone")), "present": true,
 			"group": RoomChars.bare_name(mob).to_lower() in member_names,
 			"kind": "mob" if RoomChars.kind(mob) == RoomChars.TYPE_NPC else "player"})
-	window.refresh_people()
+	redraw_people()
+
+func redraw_people() -> void:
+	if window.visible:
+		_people_rows.request()
 
 ## The lines of the card of one of the room's people, by Room.Chars id, as the 3D hover card has them
 ## (HoverCard.describe()): name, what they are doing or fighting, what mobs.json says (not in Discovery mode),
@@ -850,6 +855,7 @@ func forget() -> void:
 	examine.forget()
 	window.ground_items.clear()
 	window.people.clear()
+	redraw_people()
 	window.ground_note.text = "Waiting for room observations…"
 	_room_key = ""
 	_ground_dirty = true

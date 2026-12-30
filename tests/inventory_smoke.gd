@@ -158,9 +158,19 @@ func run() -> void:
 	check(inventory.window.present_people()[0].name == "Linn" and inventory.window.present_people()[0].group, "present group is first")
 	# A person's row has the person's card, beside the row, not an item card (FIX.222: a steward was shown
 	# as a bundle, "Miscellany", and the card covered the row's Mob badge).
+	var rows: Variant = inventory.window.room_browser
+	var drawn: int = rows.revision
+	app.group.apply_update({"id": 7, "hp": 40})
+	await settle()
+	check(not inventory.window.visible and rows.revision == drawn, "a closed inventory draws no rows for the room's people")
+	inventory.window.show()
+	app.room_chars.apply_add({"id": 13, "name": "a thief", "type": "npc"})
 	app.room_chars.apply_set([{"id": 10, "name": "a guard", "type": "npc"}, {"id": 11, "name": "Linn", "type": "ally"},
 		{"id": 12, "name": "a Dwarven steward", "type": "npc"}])
 	inventory.window.room_button.button_pressed = true
+	await settle()
+	check(rows.revision == drawn + 1 and rows.entries.size() == 3, "an open one draws them once for a frame's changes: %d times, %d rows"
+		% [rows.revision - drawn, rows.entries.size()])
 	await settle()
 	var steward_row: Control = null
 	for cell: Control in inventory.window.room_browser.pool:
@@ -188,6 +198,7 @@ func run() -> void:
 		var linn_lines: Array[Dictionary] = inventory.person_lines("11")
 		check(not linn_lines.is_empty() and linn_lines[0].text == "Linn" and linn_lines.size() >= 2, "a group member gets a figure card too")
 	inventory.window.room_button.button_pressed = false
+	inventory.window.hide()
 	app.room_chars.apply_set([{"id": 10, "name": "a guard", "type": "npc"}, {"id": 11, "name": "Linn", "type": "ally"}])
 	app.room_chars.apply_remove(11)
 	check(inventory.window.present_people().size() == 1, "room departure updates inventory drawer")
