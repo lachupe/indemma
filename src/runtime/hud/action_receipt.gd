@@ -1,27 +1,6 @@
 class_name ActionReceipt
 extends Label
 
-# The windows' one set of action states (FEAT.433, the dialogs review pages 4, 5 and 8: "Apply the same pending, error,
-# empty and selected states across each flow"): a short line that stands beside the action it reports on -- Grab all,
-# Give, Buy, Sell ticked, the inn's foot -- never at the far end of the window.
-#
-#   - pending: what was asked, dim ("Grab all: asked MUME…"); the controls it guards are disabled until an answer
-#     comes, so that a bulk action is never sent twice. One with no answer after PENDING_SECONDS is given up, in
-#     the warning colour, and nothing is resent.
-#   - done: what happened, in `good`.
-#   - quote: an offer or a value (the inn's rent, a keeper's price), in `accent`: a quote is never a completed action.
-#   - partial: what went and what did not ("Took 2 of 3; 1 left"), in `partial`; the window marks the affected rows.
-#   - unclear: the action may have gone through and its answer was not read, in `partial`; never a refusal.
-#   - refused: MUME's words, or the client's reason, in `warning`.
-#   - idle: nothing, or a plain note (note()).
-#   - sent: a command that goes without the bridge's confirmation: no answer will come, so nothing waits.
-#
-# The empty state of a list is show_empty(): a short line, the list's frame hidden (no empty frame). The selected
-# state is the window's own (a Tree's row, a chosen cell); while pending, nothing here clears it.
-#
-# Colours are palette tokens (HudStyle.tint()), never literals.
-
-## Emitted when the receipt leaves the pending state (an answer came, or it was given up).
 signal settled
 
 const IDLE: StringName = &"idle"
@@ -32,22 +11,25 @@ const PARTIAL: StringName = &"partial"
 const REFUSED: StringName = &"refused"
 const SENT: StringName = &"sent"
 const UNCLEAR: StringName = &"unclear"
+const DROPPED: StringName = &"dropped"
 
-## The palette token each state shows in.
 const TOKENS: Dictionary[StringName, StringName] = {
-	IDLE: &"text_dim", PENDING: &"text_dim", DONE: &"good", QUOTE: &"accent", PARTIAL: &"partial", REFUSED: &"warning",
-	SENT: &"text_dim", UNCLEAR: &"partial",
+	IDLE: &"text_dim", PENDING: &"text_dim", DONE: &"good", QUOTE: &"accent", PARTIAL: &"partial", REFUSED: &"danger",
+	SENT: &"text_dim", UNCLEAR: &"partial", DROPPED: &"text_dim",
 }
-## How long a pending action waits for its answer before it is given up.
-const PENDING_SECONDS: float = 20.0
-const GIVEN_UP: String = "No answer seen from MUME; nothing was resent."
+const MARKS: Dictionary[StringName, CommandPress.Outcome] = {
+	DONE: CommandPress.Outcome.DONE, REFUSED: CommandPress.Outcome.REFUSED,
+	DROPPED: CommandPress.Outcome.DROPPED, UNCLEAR: CommandPress.Outcome.UNCLEAR,
+}
+const MARK_GAP: float = 5.0
 
 var state: StringName = IDLE
-## The controls disabled while pending, with what they were before.
 var guarded: Array[Control] = []
 var _held: Dictionary[Control, bool] = {}
-var _waited: float = 0.0
-var _own_clock: bool = true
+var mark := CommandMark.new()
+var press: CommandPress = null
+var _done_words: String = ""
+var _plain := StyleBoxEmpty.new()
 
 func _init(size: int = HudStyle.SMALL_SIZE) -> void:
 	name = "Receipt"
@@ -56,10 +38,10 @@ func _init(size: int = HudStyle.SMALL_SIZE) -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
-	set_process(false)
+	add_theme_stylebox_override("normal", _plain)
+	add_child(mark, false, Node.INTERNAL_MODE_BACK)
 	HudStyle.tint(self, TOKENS[IDLE])
 
-## Disables `controls` whenever this receipt is pending.
 func guard(controls: Array[Control]) -> void:
 	for control: Control in controls:
 		if control != null and not control in guarded:
@@ -68,8 +50,37 @@ func guard(controls: Array[Control]) -> void:
 func is_pending() -> bool:
 	return state == PENDING
 
-func pending(words: String, own_clock: bool = true) -> void:
-	_own_clock = own_clock
+func follow(made: CommandPress, waiting_words: String, done_words: String = "") -> void:
+	leave_press()
+	press = made
+	press.window_open = is_visible_in_tree
+	_done_words = done_words
+	press.changed.connect(show_press)
+	pending(waiting_words)
+	show_press()
+
+func leave_press() -> void:
+	if press != null:
+		press.changed.disconnect(show_press)
+	press = null
+
+func show_press() -> void:
+	var made: CommandPress = press
+	if made.waits():
+		return
+	match made.outcome():
+		CommandPress.Outcome.DONE:
+			done(_done_words if not _done_words.is_empty() else made.words())
+		CommandPress.Outcome.REFUSED:
+			refused(made.words())
+		CommandPress.Outcome.DROPPED:
+			dropped(made.words())
+		CommandPress.Outcome.UNCLEAR:
+			unclear(made.words())
+		_:
+			_show(IDLE, "")
+
+func pending(words: String) -> void:
 	_show(PENDING, words)
 
 func done(words: String) -> void:
@@ -84,24 +95,27 @@ func partial(words: String) -> void:
 func refused(words: String) -> void:
 	_show(REFUSED, words)
 
+func dropped(words: String) -> void:
+	_show(DROPPED, words)
+
 func unclear(words: String) -> void:
 	_show(UNCLEAR, words)
 
 func sent(words: String) -> void:
 	_show(SENT, words)
 
-## A plain line of the window's own (a hint, a cancel): no state of an action.
 func note(words: String) -> void:
 	_show(IDLE, words)
 
-## Back to nothing shown (a new keeper, a closed window).
 func clear() -> void:
+	leave_press()
 	_show(IDLE, "")
 
-## A pending action with no answer: given up, nothing resent.
-func give_up() -> void:
-	if is_pending():
-		refused(GIVEN_UP)
+func _show_mark(outcome: CommandPress.Outcome) -> void:
+	mark.show_outcome(outcome if visible else CommandPress.Outcome.FREE)
+	_plain.content_margin_left = CommandMark.SIDE + MARK_GAP if mark.visible else 0.0
+	var line: float = get_theme_font("font").get_height(get_theme_font_size("font_size"))
+	mark.position = Vector2(0.0, maxf(0.0, (line - CommandMark.SIDE) * 0.5))
 
 func _show(to: StringName, words: String) -> void:
 	var was_pending: bool = is_pending()
@@ -109,8 +123,7 @@ func _show(to: StringName, words: String) -> void:
 	text = words
 	visible = not words.is_empty()
 	HudStyle.tint(self, TOKENS[to])
-	_waited = 0.0
-	set_process(to == PENDING and _own_clock)
+	_show_mark(MARKS.get(to, CommandPress.Outcome.FREE))
 	if to == PENDING:
 		_hold()
 	elif was_pending:
@@ -143,7 +156,6 @@ func _release() -> void:
 			(control as SpinBox).editable = _held[control]
 	_held.clear()
 
-## Keeps a guarded button disabled while pending when its window sets it anew (a window's own update of its buttons).
 func hold_again() -> void:
 	if not is_pending():
 		return
@@ -151,25 +163,6 @@ func hold_again() -> void:
 		if control is BaseButton and is_instance_valid(control):
 			(control as BaseButton).disabled = true
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
-func _process(delta: float) -> void:
-	FrameBudget.begin(&"hud.action_receipt")
-	process_frame_work(delta)
-	FrameBudget.end(&"hud.action_receipt")
-
-func process_frame_work(delta: float) -> void:
-	wait(delta)
-
-func wait(seconds: float) -> void:
-	if not is_pending() or not _own_clock:
-		return
-	_waited += seconds
-	if _waited >= PENDING_SECONDS:
-		give_up()
-
-## A list's empty state: `note` says `words` and the list's `frame` is hidden while `empty`; otherwise the note goes.
-## The note takes the frame's place: where the frame fills a tall body (the shop's stock), the note fills it too and
-## stands in its middle, not one line at the top of an empty body (the picture verdict of 2026-12-03, FIX.857 point 1).
 static func show_empty(frame: Control, note: Label, empty: bool, words: String) -> void:
 	note.text = words if empty else ""
 	note.visible = empty

@@ -43,23 +43,20 @@ func run() -> void:
 	receipt.done("Gave a long sword to Bob.")
 	check(receipt.theme_type_variation == &"HudGood" and settled[0] == 2, "done in `good`; leaving a non-pending state is no settle")
 	receipt.refused("Bob can't carry that much weight.")
-	check(receipt.theme_type_variation == &"HudWarning" and receipt.text == "Bob can't carry that much weight.", "a refusal in MUME's words, in `warning`")
+	check(receipt.theme_type_variation == &"HudDanger" and receipt.text == "Bob can't carry that much weight.", "a refusal in MUME's words, in `danger`")
 	receipt.sent("Sent: give sword bob")
 	check(not receipt.is_pending() and not go.disabled, "sent: nothing waits for an answer that will not come")
 
 	receipt.unclear("No clear answer.")
 	check(receipt.state == ActionReceipt.UNCLEAR and receipt.theme_type_variation == &"HudPartial", "unclear is a state of its own, never a refusal")
-	receipt.pending("Buy: asked MMapper…", false)
-	receipt.wait(ActionReceipt.PENDING_SECONDS * 2.0)
-	check(receipt.is_pending() and go.disabled, "a receipt its window settles is never given up by its own clock")
+	receipt.pending("Buy: asked MMapper…")
 	receipt.unclear("No clear answer.")
 	check(settled[0] == 3, "and settles when told")
 
-	# Given up: no answer in PENDING_SECONDS.
 	receipt.pending("Taking a torch…")
-	receipt.wait(ActionReceipt.PENDING_SECONDS + 0.1)
-	check(receipt.state == ActionReceipt.REFUSED and receipt.text == ActionReceipt.GIVEN_UP and not go.disabled and settled[0] == 4,
-		"a pending action with no answer is given up, and its controls come back")
+	receipt.dropped("Not sent: the connection is closed.")
+	check(receipt.state == ActionReceipt.DROPPED and receipt.theme_type_variation == &"HudDim" and not go.disabled and settled[0] == 4,
+		"a line that never went is dim, and its controls come back")
 	receipt.clear()
 	check(not receipt.visible and receipt.state == ActionReceipt.IDLE, "clear() hides it")
 
