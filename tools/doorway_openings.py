@@ -61,6 +61,13 @@ def patterns():
     return packs + KIT_PATTERNS + tuple(sorted(kits))
 
 
+def pieces(root=HERE):
+    """Each doorway piece's file, pattern by pattern. The open forms of the gate tower (gate-tower-front, -back and the rest) are left out: they
+    are parts of the one doorway, the whole tower's, and no leaf or frame is sized from a part."""
+    parts = os.path.join(root, "assets", city_ring.GATEHOUSE + "-")
+    return [path for pattern in patterns() for path in sorted(glob.glob(os.path.join(root, "assets", pattern))) if not path.startswith(parts)]
+
+
 def reader(path):
     """The glTF document of the .glb at `path`, its accessor reader and its node-transform reader."""
     with open(path, "rb") as handle:
@@ -341,19 +348,18 @@ def leaves(root=HERE):
 def table(root=HERE):
     out = {}
     stepped = set(wall_kits.part("stepped_heads")["files"])
-    for pattern in patterns():
-        for path in sorted(glob.glob(os.path.join(root, "assets", pattern))):
-            name = os.path.relpath(path, os.path.join(root, "assets"))[:-4]
-            if "leaf" in os.path.basename(name):
-                continue
-            got = measure(path)
-            twin = path.replace("/gate.glb", "/gate-open.glb")
-            if not got and twin != path and os.path.exists(twin):
-                got = measure(twin)
-            if got and got["shape"] == "arch" and name in stepped:
-                got["shape"] = "stepped"
-            if got:
-                out[name] = got
+    for path in pieces(root):
+        name = os.path.relpath(path, os.path.join(root, "assets"))[:-4]
+        if "leaf" in os.path.basename(name):
+            continue
+        got = measure(path)
+        twin = path.replace("/gate.glb", "/gate-open.glb")
+        if not got and twin != path and os.path.exists(twin):
+            got = measure(twin)
+        if got and got["shape"] == "arch" and name in stepped:
+            got["shape"] = "stepped"
+        if got:
+            out[name] = got
     return out
 
 

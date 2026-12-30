@@ -7,7 +7,9 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from tools import model_doors  # noqa: E402
+from bake.edges import way_opening  # noqa: E402
+from bake.room_rules import wall_kits  # noqa: E402
+from tools import doorway_openings, model_doors  # noqa: E402
 
 
 def quad(x0, x1, y0, y1, z):
@@ -69,6 +71,20 @@ class Doorway(unittest.TestCase):
 
     def test_the_table_keeps_no_fact_nobody_reads(self):
         self.assertEqual([key for key, entry in table().items() if "stands" in entry], [])
+
+    def test_the_leaf_hung_in_an_arched_doorway_is_a_measured_house_leaf_without_a_frame(self):
+        measured = doorway_openings.leaves()
+        for name in ("plain", "plain_stone"):
+            leaf = wall_kits.leaf_from({"leaf": name})
+            file = way_opening.model_name(leaf)
+            path = os.path.join(ROOT, "assets", file + ".glb")
+            self.assertTrue(file.startswith("house_parts/"), file)
+            self.assertTrue(os.path.isfile(path), file)
+            got = measured[file]
+            self.assertEqual(got["shape"], "arch", file)
+            for side, said in zip(("width", "height", "depth"), leaf["size"], strict=True):
+                self.assertAlmostEqual(got[side], said, delta=0.01, msg=file)
+            self.assertFalse(doorway_openings.surround(doorway_openings.triangles(path)).any(), file)
 
 
 if __name__ == "__main__":

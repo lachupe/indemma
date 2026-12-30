@@ -5,6 +5,7 @@ extends Node
 ## complete}, or one made here for a request that never left or was never answered (`local` true).
 signal ended(reply: Dictionary)
 signal vital_request(id: String, verb: String, marked: bool, automatic: bool)
+signal traced(stage: String, text: String, outcome: String)
 
 ## How a request went: not at all, or as a quiet command (now, or waiting its turn).
 enum Way { NONE, QUIET, HELD }
@@ -21,15 +22,14 @@ const BURST_LIMIT: int = 3
 const ID_PREFIX: String = "indemma-"
 const ROOM_QUIET: int = 6
 const ROOM_QUERIES: PackedStringArray = ["look", "examine"]
-## The sources whose reads wait for the gate rather than being dropped (FIX.714): each is owed once and not asked again.
 const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SKILLS, AutoCommands.SOURCE_LEVEL,
-	AutoCommands.SOURCE_CHARACTER_SHEET, AutoCommands.SOURCE_TELEPORT]
+	AutoCommands.SOURCE_CHARACTER_SHEET, AutoCommands.SOURCE_TELEPORT, AutoCommands.SOURCE_CARRIED]
 const NOT_IDLE: String = "not idle"
 const FIGHT: String = "fight"
 const PASSING_REFUSALS: PackedStringArray = [NOT_IDLE, FIGHT]
+const PRESSED_REFUSALS: PackedStringArray = [NOT_IDLE, FIGHT, "busy"]
 const SETTLE_SECONDS: float = 0.5
-## How many reads may wait for the gate.
-const HELD_LIMIT: int = 4
+const HELD_LIMIT: int = 6
 
 ## (package: String, payload: Dictionary): MumeLink.send_package.
 var send_package: Callable
@@ -70,15 +70,8 @@ func listen(link: MumeLink) -> void:
 		if state == "disconnected":
 			stop())
 
-## Sends `text`, one read-only command, quietly; `on_reply` (optional) is called once with the reply when a quiet
-## request is over. Way.NONE where nothing went: no character in the game, `may_send` says no, the same line is out
-## or waiting already, or too many wait. `source` names the automation that asks (an
-## AutoCommands.SOURCE_* word; "" for the player's own request), and `said` the words its Log line gives the command
-## (the command itself where empty): a read writes that line once, when it goes. `by_player`: the player pressed a button
-## for this very read, so it is the player's command (the gate does not hold it) though its source is named.
-## Way.HELD: an automatic read of HELD_SOURCES that waits for the gate and goes when it opens.
 func ask(text: String, on_reply: Callable = Callable(), source: String = "", said: String = "", by_player: bool = false,
-		window: Node = null, mark_sheet: Callable = Callable(), bracket: bool = false) -> Way:
+		window: Node = null, mark_sheet: Callable = Callable(), bracket: bool = false, pressed: bool = false) -> Way:
 	if text != CommandSink.one_line(text) or not playing or not allowed():
 		return Way.NONE
 	if quiet < 1 or not send_package.is_valid():
@@ -86,11 +79,11 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 	if mark_sheet.is_valid() and (quiet < 2 or text != "info" or by_player or source != AutoCommands.SOURCE_CHARACTER_SHEET):
 		return Way.NONE
 	var request: Dictionary = {"want_bracket": bracket, "mark_sheet": mark_sheet, "window": window, "text": text, "on_reply": on_reply, "source": source,
-		"said": said if not said.is_empty() else text, "auto": not source.is_empty() and not by_player}
-	var taken: bool = not bool(request["auto"]) and take_over(request)
+		"said": said if not said.is_empty() else text, "auto": not source.is_empty() and not by_player, "pressed": pressed}
+	var taken: bool = (not bool(request["auto"]) or (pressed and gate_open(text, pressed))) and take_over(request)
 	if waiting_for(text, not mark_sheet.is_valid() and not bool(request["auto"])):
 		return Way.NONE
-	if bool(request["auto"]) and not gate_open(text):
+	if bool(request["auto"]) and not gate_open(text, pressed):
 		if source in HELD_SOURCES and held.size() < HELD_LIMIT:
 			held.append(request)
 			return Way.HELD
@@ -98,14 +91,25 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 	if out.is_empty() and queue.is_empty() and settled():
 		if not dispatch(request, false):
 			return Way.NONE
+	elif pressed:
+		request["again"] = true
+		queue.insert(pressed_place(), request)
 	elif taken or queue.size() < QUEUE_LIMIT:
 		request["again"] = true
 		queue.append(request)
 	else:
 		return Way.NONE
+	if queue.has(request) or held.has(request):
+		traced.emit("queued", text, "")
 	if not bool(request["auto"]) and gate != null:
 		gate.player_sent(text)
 	return Way.QUIET
+
+func pressed_place() -> int:
+	for index: int in queue.size():
+		if bool(queue[index]["auto"]) and not bool(queue[index].get("pressed", false)):
+			return index
+	return queue.size()
 
 func cancel_pending(window: Node) -> void:
 	if window == null:
@@ -117,6 +121,7 @@ func cancel_pending(window: Node) -> void:
 		sent["window"] = null
 		sent["auto"] = false
 		sent["again"] = false
+		sent["pressed"] = false
 		sent["on_reply"] = Callable()
 		out["on_reply"] = Callable()
 	for pending: Array[Dictionary] in [held, queue]:
@@ -127,6 +132,14 @@ func cancel_pending(window: Node) -> void:
 				pending.remove_at(index)
 	for request: Dictionary in cancelled:
 		end_unsent(request, "stopped", "window closed", false)
+
+func drop_waiting() -> void:
+	var waiting: Array[Dictionary] = []
+	for index: int in range(queue.size() - 1, -1, -1):
+		if not bool(queue[index]["auto"]):
+			waiting.push_front(queue.pop_at(index))
+	for request: Dictionary in waiting:
+		end_unsent(request, "refused", SessionGate.QUESTION, true)
 
 func withdraw(source: String) -> void:
 	var sent: Dictionary = out.get("request", {})
@@ -146,7 +159,8 @@ func settled() -> bool:
 	return now() >= _settled_at
 
 func holds(text: String) -> bool:
-	return (held + queue).any(func(one: Dictionary) -> bool: return one["text"] == text and bool(one["auto"]))
+	return (held + queue).any(func(one: Dictionary) -> bool:
+		return one["text"] == text and bool(one["auto"]) and not bool(one.get("pressed", false)))
 
 func take_over(request: Dictionary) -> bool:
 	var taken: bool = false
@@ -163,11 +177,11 @@ func take_over(request: Dictionary) -> bool:
 func instant_read(text: String) -> bool:
 	return quiet >= 3 and text in ["info", "stat", LEVEL_REQUEST]
 
-func gate_open(text: String = "") -> bool:
+func gate_open(text: String = "", pressed: bool = false) -> bool:
 	if gate == null:
 		return true
 	var instant: bool = instant_read(text)
-	if not gate.read_wait(instant).is_empty():
+	if not gate.read_wait(instant, pressed).is_empty():
 		return false
 	if not instant or _recent_reads.size() < BURST_LIMIT:
 		return true
@@ -208,16 +222,17 @@ func note_slots(count: int) -> void:
 func ask_dialog(text: String, on_reply: Callable, source: String = "", by_player: bool = false, window: Node = null) -> Way:
 	return ask(text, on_reply, source, "", by_player, window, Callable(), true)
 
-func ask_container(text: String, on_reply: Callable, window: Node, by_player: bool) -> bool:
+func ask_container(text: String, on_reply: Callable, window: Node, by_player: bool, pressed: bool = false) -> bool:
+	var own: bool = pressed or by_player
 	if quiet < 5 or not can_bracket() or not playing or not allowed() or not send_package.is_valid():
 		return false
-	if not text.begins_with("examine ") or text != CommandSink.one_line(text) or not gate_open(text):
+	if not text.begins_with("examine ") or text != CommandSink.one_line(text) or not gate_open(text, own):
 		return false
-	if reading() or not queue.is_empty() or not settled() or waiting_for(text):
+	if reading() or (not pressed and not queue.is_empty()) or not settled() or waiting_for(text):
 		return false
 	var request: Dictionary = {"text": text, "window": window, "on_reply": on_reply,
 		"source": "" if by_player else AutoCommands.SOURCE_INVENTORY, "said": text,
-		"auto": not by_player, "want_bracket": true, "container": true}
+		"auto": not by_player, "pressed": own, "want_bracket": true, "container": true}
 	if not dispatch(request, false):
 		return false
 	if by_player and gate != null:
@@ -229,8 +244,9 @@ func marker_slots(request: Dictionary) -> int:
 		return 0
 	var text: String = request["text"]
 	if text in ["inventory", "equipment"]:
-		return 2 if request["auto"] and request["source"] == AutoCommands.SOURCE_INVENTORY else 0
-	if quiet < 5 or not gate_open():
+		var own: bool = request["source"] in [AutoCommands.SOURCE_INVENTORY, AutoCommands.SOURCE_CARRIED]
+		return 2 if request["auto"] and not request.get("pressed", false) and own else 0
+	if quiet < 5 or not gate_open("", bool(request.get("pressed", false))):
 		return 0
 	if text == "stat":
 		return 3 if _recent_reads.is_empty() or now() - _recent_reads.back() >= BURST_SECONDS else 0
@@ -246,7 +262,8 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	var payload: Dictionary = {"id": id, "text": text}
 	var limited: bool = bool(request["auto"]) and instant_read(text)
 	if quiet >= 3 and bool(request["auto"]):
-		payload["auto"] = true
+		if not bool(request.get("pressed", false)):
+			payload["auto"] = true
 		if quiet >= ROOM_QUIET and text in ROOM_QUERIES:
 			payload["room"] = true
 	request.erase("bracket")
@@ -286,6 +303,7 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	if out.get("id") != id:
 		return false
 	out.erase("sending")
+	traced.emit("sent", text, "")
 	return true
 
 func receive(package: String, payload: Variant) -> void:
@@ -319,9 +337,16 @@ func finish(reply: Dictionary) -> void:
 	if _dialog_link != null and request.get("text") == "prac":
 		_dialog_link.finish_dialog(out.id, reply.get("status") == "done")
 	out = {}
-	_settled_at = now() if processed else now() + SETTLE_SECONDS
 	var sheet_poll: bool = request.get("source") == AutoCommands.SOURCE_CHARACTER_SHEET and request.get("window") != null
 	var passing: bool = not processed and unsent_for(reply) in PASSING_REFUSALS
+	var stays: bool = bool(request.get("pressed", false)) and not bool(request.get("container", false)) \
+			and not processed and unsent_for(reply) in PRESSED_REFUSALS
+	var press_follows: bool = not passing and not stays and quiet >= 3 and not queue.is_empty() and bool(queue[0].get("pressed", false))
+	_settled_at = now() if processed or press_follows else now() + SETTLE_SECONDS
+	if stays:
+		queue.push_front(request)
+		return
+	traced.emit("replied", str(request.get("text", "")), ("%s %s" % [reply.get("status", ""), reply.get("reason", "")]).strip_edges())
 	tell_answer(request, reply)
 	if not sheet_poll and passing and bool(request.get("auto", false)) \
 			and str(request.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
@@ -347,7 +372,7 @@ func tell_answer(request: Dictionary, reply: Dictionary) -> void:
 func send_next() -> void:
 	while out.is_empty() and settled() and not queue.is_empty():
 		var next: Dictionary = queue.pop_front()
-		if bool(next.get("auto", false)) and not gate_open(next["text"]):
+		if bool(next.get("auto", false)) and not gate_open(str(next["text"]), bool(next.get("pressed", false))):
 			if str(next.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 				held.append(next)
 			else:
@@ -363,6 +388,7 @@ func end_unsent(request: Dictionary, status: String, reason: String, tell: bool)
 		_dialog_link.finish_dialog(request.id, false)
 	var reply: Dictionary = {"id": str(request.get("id", "")), "text": str(request["text"]), "status": status, "reason": reason,
 		"lines": [], "paged": false, "complete": false, "local": true}
+	traced.emit("replied", str(request["text"]), ("%s %s" % [status, reason]).strip_edges())
 	var on_reply: Callable = request.get("on_reply", Callable())
 	if on_reply.is_valid():
 		on_reply.call(reply)

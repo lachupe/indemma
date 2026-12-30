@@ -4,7 +4,7 @@ extends RichTextLabel
 # A scrolled text whose free space is no part of it: the Log's and the transcript's labels (ConsolePanel). The lines
 # drawn are its own -- selected with the left button, a Log line's right-click menu, the wheel while it scrolls --
 # while under the last line there is nothing to take the mouse, so a press there falls through to the world behind
-# as on the open view: a click picks, a right click opens the room menu, the right and middle drags orbit and pan,
+# as on the open view: a click picks, a right click targets, the right and middle drags orbit and pan,
 # the wheel zooms (the user, 2026-10-16: "all mouse events landing on 'free' space in room info and log ... should be
 # passed further to the ... main game rendering view"). A line's own part is its text: past the end of a short line
 # is free space too, a left or right click there reaching the world (FEAT.57, decision 6). A drag begun on a line

@@ -62,12 +62,12 @@ func _init() -> void:
 ## Adds the keeper's words and the window's foot under what the window put in `column`: the status line at the foot's
 ## left, then `left` (a receipt or a field of the window's own), then Cancel and `buttons` right-aligned, the primary
 ## last (HudStyle.window_foot(), guide 5.4 and 8.1). The one foot of every trade window.
-func add_footer(buttons: Array[Button] = [], left: Array[Control] = []) -> HBoxContainer:
+func add_footer(buttons: Array[Button] = [], left: Array[Control] = [], destructive: Array[Button] = []) -> HBoxContainer:
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.custom_minimum_size.y = ThemeDB.fallback_font.get_height(HudStyle.BODY_SIZE) * 2.0 if words_reserved else 0.0
 	words.visible = words_reserved
 	column.add_child(words)
-	foot = HudStyle.window_foot(buttons)
+	foot = HudStyle.window_foot(buttons, destructive)
 	column.add_child(foot)
 	status.name = "Status"
 	status.settled.connect(update_buttons)

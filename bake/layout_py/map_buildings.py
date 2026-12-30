@@ -95,12 +95,13 @@ def front_of(rooms_of, rooms, cells, start):
     return best
 
 
-def house_plan(rooms_of, rooms, cells):
+def house_plan(rooms_of, rooms, cells, stands=()):
     own = []
     for room in rooms:
         if str(room) not in own:
             own.append(str(room))
-    return {"rooms": own, "front": front_of(rooms_of, rooms, cells, cells)}
+    start = [cell for room, cell in zip(rooms, cells, strict=False) if str(room) in stands] if stands else cells
+    return {"rooms": own, "front": front_of(rooms_of, rooms, cells, start)}
 
 
 def domed(w, rid):
@@ -140,6 +141,8 @@ def house_record(w, plan, ways):
         if way is None:
             return {}
     record = {"rooms": rooms, "model": choice["model"], "front": way}
+    if stands := door_models.stand_rooms(w, rooms):
+        record["house_stands"] = stands
     if model_doors.standing_house(choice["model"]):
         record["masonry_foundation"] = True
     return record
@@ -155,7 +158,7 @@ def roof_facts(w, rooms_of, rooms, cells, around):
             near.append(str(room))
     smial = bool(own) and presentation.is_smial(w, own)
     ways = ways_out(rooms_of, rooms, cells, cells)
-    house = house_record(w, house_plan(rooms_of, rooms, cells), ways)
+    house = house_record(w, house_plan(rooms_of, rooms, cells, door_models.stand_rooms(w, own)), ways)
     return {"ways": ways, "smial": smial,
             "elven_roof": presentation.nearest_named(w, near, lambda room: w.sky.stated(room, "elven_roof")),
             "culture_around": presentation.nearest_named(w, near, w.people.kit_culture),
@@ -507,7 +510,7 @@ class MapBuildings:
         over = [[] if held else self.over(room, self.drawn_part(room, cell)) for room, cell, held in zip(each, cells, own, strict=True)]
         eaves = [[self.eave_reaches(gm.add3i(cell, ml.OFFSETS[side]), cells, frame) for side in range(4)] for cell in cells]
         found = {"rooms": each, "cells": cells, "anchor": key, "ridge_x": span[0] >= span[1], "capped": [held or bool(rooms) for held, rooms in zip(own, over, strict=True)],
-                 "eaves": eaves, "house": house_plan(layout.rooms, each, cells)}
+                 "eaves": eaves, "house": house_plan(layout.rooms, each, cells, door_models.stand_rooms(self.w, each))}
         return {**found, "over": over} if any(over) else found
 
     def tower_above(self, room):

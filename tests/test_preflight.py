@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from typing import ClassVar
 import unittest
 from unittest import mock
 
@@ -218,6 +219,165 @@ class MapBound(unittest.TestCase):
     def test_a_covering_module_out_of_the_tier_is_named(self):
         self.tier = self.tier[1:]
         self.assertIn(preflight.COVERED[0][1], {rel for rel, _ in preflight.map_bound(MAP, self.root, self.tier)})
+
+
+class Concerned(unittest.TestCase):
+    MODULES: ClassVar = {"test_imports.py": "from tools import census\n", "test_names.py": "RUN = 'tools/census.py'\n", "test_dotted.py": "RUN = ['-m', 'tools.census']\n",
+               "test_data.py": "PATH = 'data/roofs.json'\n", "test_other.py": "import json\nCENSUSES = 'my_census.py'\n"}
+
+    def concerned(self, *changed):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, body in self.MODULES.items():
+                with open(os.path.join(folder, name), "w", encoding="utf-8") as handle:
+                    handle.write(body)
+            return preflight.concerned(changed, sorted(self.MODULES), folder)
+
+    def test_a_changed_file_concerns_the_modules_that_import_or_name_it(self):
+        self.assertEqual(self.concerned("tools/census.py"), ["test_dotted.py", "test_imports.py", "test_names.py"])
+        self.assertEqual(self.concerned("data/roofs.json"), ["test_data.py"])
+
+    def test_a_changed_module_concerns_itself(self):
+        self.assertEqual(self.concerned("tests/test_other.py"), ["test_other.py"])
+
+    def test_no_change_concerns_no_module(self):
+        self.assertEqual(self.concerned(), [])
+
+
+class Owed(unittest.TestCase):
+    """preflight.sh --since and --owed in a made-up repository: every part writes its name in `calls`, and is red while its name is in `red`."""
+
+    PART = "import sys\nopen('calls', 'a').write('%s\\n')\nsys.exit('%s' in open('red').read().split())\n"
+    TIER = ("import sys\nif sys.argv[1] == 'modules': print('test_a.py\\ntest_b.py' if '--bake' in sys.argv else 'test_a.py')\n"
+            "elif sys.argv[1] == 'concerned': print('\\n'.join(n for n in ('test_a.py', 'test_b.py') if 'tests/' + n in sys.argv))\n"
+            "else:\n    open('calls', 'a').write(sys.argv[1] + '\\n')\n    sys.exit(sys.argv[1] in open('red').read().split())\n")
+    RUNNER = ('#!/usr/bin/env bash\nout="$1"; shift; mkdir -p "$out"; code=0\n'
+              'for m in "$@"; do echo "$m" >> calls; if grep -qx "$m" red; then echo "$m" >> "$out/failed.txt"; code=1; fi; done\n'
+              'echo "py_tests.sh: $# modules"; exit "$code"\n')
+    SPECS = ("import os, sys\nout = sys.argv[-1][len('--logs='):]\nfor s in sys.argv[2:-1]:\n    open('calls', 'a').write(s + '\\n')\n"
+             "    text = '    STALE x\\n' if s in open('red').read().split() else ''\n"
+             "    open('%s/check-%s.log' % (out, os.path.basename(s)[:-5]), 'w').write(text + 'stale, lost and clashing lines, exits that do not meet: 0\\n')\n")
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.root)
+        for name, text in {"tools/machine.sh": "NICE=0\nPYTHON_JOBS=1\n", "tools/py_tests.sh": self.RUNNER, "tools/preflight.py": self.TIER,
+                           "tools/input_guards.py": self.PART % (("guards",) * 2), "tools/place_by_hand.py": self.SPECS,
+                           "tools/rehearsal.py": self.PART % (("rehearsal",) * 2), "bake/needs.py": "import os, sys\nsys.exit(os.path.exists('stale'))\n",
+                           "bake/__init__.py": "", "one.json": "{}", "two.json": "{}", "tests/test_a.py": "", "tests/test_b.py": "",
+                           ".gitignore": "calls\nred\nstale\nout/\nowed*\n__pycache__/\n"}.items():
+            self.put(name, text)
+        os.chmod(os.path.join(self.root, "tools/py_tests.sh"), 0o755)
+        for name in ("preflight.sh", "part_cache.py", "test_cache.py"):
+            shutil.copy(os.path.join(ROOT, "tools", name), os.path.join(self.root, "tools", name))
+        self.git("init", "-q")
+        self.since = self.commit()
+        self.put("stale", "")
+
+    def git(self, *args):
+        return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=self.root, check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self):
+        self.git("add", "-A")
+        self.git("commit", "-qm", "x")
+        return self.git("rev-parse", "HEAD")
+
+    def put(self, name, text):
+        path = os.path.join(self.root, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def run_it(self, *args, red=""):
+        """(exit code, the parts that ran, the parts owed after it, output)."""
+        self.put("calls", "")
+        self.put("red", red.replace(" ", "\n") + "\n")
+        done = subprocess.run([os.path.join(self.root, "tools/preflight.sh"), "--out=" + os.path.join(self.root, "out"), *args], cwd=self.root,
+                              capture_output=True, text=True, timeout=60, env={**os.environ, "TMPDIR": self.root})
+        with open(os.path.join(self.root, "calls"), encoding="utf-8") as handle:
+            calls = sorted(handle.read().split())
+        owed = os.path.join(self.root, "owed")
+        left = None
+        if os.path.exists(owed):
+            with open(owed, encoding="utf-8") as handle:
+                left = handle.read().splitlines()
+        return done.returncode, calls, left, done.stdout + done.stderr
+
+    ALL: ClassVar = ["map-bound", "python test_a.py", "python test_b.py", "rehearsal", "spec one.json", "spec two.json"]
+    FIX = ("--owe=owed", "one.json", "two.json")
+
+    def fix(self):
+        self.put("tests/test_a.py", "x = 1\n")
+        self.put("one.json", "[]")
+        self.commit()
+
+    def test_a_fix_asks_what_it_concerns_and_owes_every_part(self):
+        self.fix()
+        code, calls, owed, said = self.run_it("--since=" + self.since, *self.FIX)
+        self.assertEqual((code, calls, owed), (0, ["guards", "map-bound", "one.json", "test_a.py"], self.ALL), said)
+
+    def test_a_red_of_the_early_look_still_leaves_every_part_owed(self):
+        self.fix()
+        code, _, owed, said = self.run_it("--since=" + self.since, *self.FIX, red="test_a.py")
+        self.assertEqual((code, owed), (1, self.ALL), said)
+
+    def test_a_fix_that_concerns_no_module_runs_none_and_passes(self):
+        self.put("notes.txt", "x")
+        self.commit()
+        code, calls, owed, said = self.run_it("--since=" + self.since, *self.FIX)
+        self.assertEqual((code, calls, owed), (0, ["guards", "map-bound"], self.ALL), said)
+
+    def test_an_unknown_commit_gets_the_whole_preflight(self):
+        code, calls, _, said = self.run_it("--since=" + "0" * 40, *self.FIX)
+        self.assertEqual(calls, ["guards", "map-bound", "one.json", "rehearsal", "sides", "test_a.py", "test_b.py", "two.json"], said)
+        self.assertEqual(code, 0, said)
+
+    def test_what_is_owed_runs_and_only_what_passed_is_taken_off(self):
+        self.put("owed", "\n".join(self.ALL) + "\n")
+        code, calls, owed, said = self.run_it("--owed=owed", red="test_b.py two.json rehearsal")
+        self.assertEqual(code, 1, said)
+        self.assertEqual(calls, ["map-bound", "one.json", "rehearsal", "test_a.py", "test_b.py", "two.json"], said)
+        self.assertEqual(owed, ["python test_b.py", "rehearsal", "spec two.json"], said)
+        code, calls, owed, said = self.run_it("--owed=owed")
+        self.assertEqual((code, calls, owed), (0, ["rehearsal", "test_b.py", "two.json"], []), said)
+
+    def test_a_map_bound_red_stays_owed(self):
+        self.put("owed", "map-bound\n")
+        code, _, owed, said = self.run_it("--owed=owed", red="map-bound")
+        self.assertEqual((code, owed), (1, ["map-bound"]), said)
+
+    def test_a_whole_pass_clears_what_was_owed_and_a_red_one_does_not(self):
+        self.put("owed", "rehearsal\n")
+        self.assertEqual(self.run_it(*self.FIX, red="test_b.py")[2], ["rehearsal"])
+        code, _, owed, said = self.run_it(*self.FIX)
+        self.assertEqual((code, owed), (0, None), said)
+
+    def test_a_runner_killed_midway_leaves_every_module_owed(self):
+        both = ["python test_a.py", "python test_b.py"]
+        for signal in ("KILL", "TERM"):
+            with self.subTest(signal):
+                self.put("owed", "\n".join(both) + "\n")
+                self.put("tools/py_tests.sh", '#!/usr/bin/env bash\nmkdir -p "$1"; echo "$2" > "$1/failed.txt"; kill -%s $$\n' % signal)
+                code, _, owed, said = self.run_it("--owed=owed")
+                self.assertEqual((code, owed), (1, both), said)
+                self.put("tools/py_tests.sh", self.RUNNER)
+                code, calls, owed, said = self.run_it("--owed=owed")
+                self.assertEqual((code, calls, owed), (0, ["test_a.py", "test_b.py"], []), said)
+
+    def test_a_fix_after_the_bake_owes_the_whole_tier_again(self):
+        os.remove(os.path.join(self.root, "stale"))
+        self.fix()
+        for before in ("rehearsal\n", ""):
+            for since in (["--since=" + self.since], []):
+                with self.subTest(before=before, since=since):
+                    self.put("owed", before)
+                    code, calls, owed, said = self.run_it(*since, *self.FIX)
+                    self.assertEqual((code, owed), (0, self.ALL), said)
+                    self.assertEqual(calls, ["guards", "map-bound", "one.json", "test_a.py", "two.json"], said)
+
+    def test_a_package_that_never_owed_anything_owes_nothing_without_a_bake(self):
+        os.remove(os.path.join(self.root, "stale"))
+        code, _, owed, said = self.run_it(*self.FIX)
+        self.assertEqual((code, owed), (0, None), said)
 
 
 class DryRun(unittest.TestCase):

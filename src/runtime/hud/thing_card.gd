@@ -127,6 +127,7 @@ var _camera: Camera3D = null
 var _place := Transform3D()
 var _lens := Vector4.ZERO
 ## Where the subject was on screen when the card went up (subject_rect()).
+var _by_mark: bool = false
 var _stood := Rect2()
 var _refresh: float = 0.0
 ## What the card's lines and verbs were made from, to make them again only when it changes.
@@ -285,6 +286,12 @@ func take_figure(id: int, verb: Dictionary) -> bool:
 				return hud().group.do_offer(verb["offer"])
 			if verb["id"] == &"examine":
 				return examine_popup != null and examine_popup.request_examine(str(verb["command"]), id)
+			if verb["id"] == &"whois":
+				var target_name: String = str(verb["command"]).trim_prefix("whois ").strip_edges()
+				for feature: Node in ctx.ui.features:
+					if feature is TextDialogs:
+						return (feature as TextDialogs).request_whois(target_name)
+				return ctx.commands.send_dialog(str(verb["command"]))
 			return ctx.commands.send_to_mume(str(verb["command"]))
 
 func examine_dialog(id: int) -> bool:
@@ -530,19 +537,19 @@ func keeper_lines(id: int) -> Array[Dictionary]:
 
 # -- Opening and closing ----------------------------------------------------------------------------------------
 
-## Whether a click may open a card of `wanted` kind now: never while the pointer is taken, with Shift or Space
-## held, while the large map is open or the view is not in the body's room; a figure's not in a fight.
-func may_open(wanted: StringName) -> bool:
+## Whether a click may open a card of `wanted` kind now: never while the pointer is taken (a click at the crosshair
+## excepted: the card, a dialog, then frees the pointer), with Shift or Space held, while the large map is open or the view is not in the body's room; a figure's not in a fight.
+func may_open(wanted: StringName, crosshair: bool = false) -> bool:
 	if ctx == null or occupants == null or not occupants.visible or camera() == null:
 		return false
-	if pointer_taken() or Input.is_key_pressed(KEY_SHIFT) or (held.is_valid() and bool(held.call())):
+	if (pointer_taken() and not crosshair) or Input.is_key_pressed(KEY_SHIFT) or (held.is_valid() and bool(held.call())):
 		return false
 	if hud() != null and hud().map_large:
 		return false
 	return wanted == THING or not ctx.session.gate.in_fight_self()
 
-func click_figure(id: int) -> bool:
-	return click(FIGURE, id)
+func click_figure(id: int, crosshair: bool = false) -> bool:
+	return click(FIGURE, id, crosshair)
 
 func select_figure(id: int) -> void:
 	close()
@@ -556,22 +563,22 @@ func disarm() -> void:
 	_armed = false
 
 ## A left click on the thing at `index`: on its row, or on a container in the scene.
-func click_thing(index: int) -> bool:
-	return click(THING, index)
+func click_thing(index: int, crosshair: bool = false) -> bool:
+	return click(THING, index, crosshair)
 
-func click(wanted: StringName, which: int) -> bool:
+func click(wanted: StringName, which: int, crosshair: bool = false) -> bool:
 	if _dismissed == [wanted, which] and _dismissed_frame == Engine.get_process_frames():
 		return false
 	if kind == wanted and key == which:
 		close()
 		return false
-	return open(wanted, which, true)
+	return open(wanted, which, true, crosshair)
 
 ## Puts the card up for a subject, or moves it there, where it may be up (may_open()) and the subject has verbs;
 ## puts it away otherwise. `direct` says that a click on the subject itself asked for it (click()). Says whether
 ## it is up now.
-func open(wanted: StringName, which: int, direct: bool = false) -> bool:
-	if not may_open(wanted):
+func open(wanted: StringName, which: int, direct: bool = false, crosshair: bool = false) -> bool:
+	if not may_open(wanted, crosshair):
 		close()
 		return false
 	if (figure_verbs(which) if wanted == FIGURE else thing_verbs(which)).is_empty():
@@ -586,6 +593,7 @@ func open(wanted: StringName, which: int, direct: bool = false) -> bool:
 	key = which
 	_line = str(object_at(which).get("line", "")) if wanted == THING else ""
 	_room = ctx.body.room()
+	_by_mark = crosshair
 	_shown_from = 0
 	_refresh = REFRESH_SECONDS
 	_camera = null
@@ -618,6 +626,9 @@ func close() -> void:
 ## click in the scene opens a thing's card on.
 func container_at(point: Vector2) -> int:
 	return containers.index_at(point) if containers != null and is_instance_valid(containers) else -1
+
+func fallen_at(point: Vector2) -> Dictionary:
+	return containers.fallen_at(point) if containers != null and is_instance_valid(containers) else {}
 
 func sign_index() -> int:
 	var held_by: Node = contents()
@@ -678,7 +689,7 @@ func stale() -> String:
 			return "a fight"
 	elif str(object_at(key).get("line", "")) != _line or object_at(key).is_empty():
 		return "left"
-	if ctx.session.gate.in_fight_self():
+	if ctx.session.gate.in_fight_self() or (_by_mark and _stood.has_area()):
 		# A fight moves the view by itself (a hard blow's jolt, an earthquake, the framing easing in), and a thing's
 		# card is for looting in one: it goes only once its subject is no longer where the card was put beside it.
 		var now: Rect2 = subject_rect()

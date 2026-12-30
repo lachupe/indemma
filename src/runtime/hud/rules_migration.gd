@@ -24,6 +24,7 @@ const MARKS_HEADING: String = "# Marks, from highlights.txt (FEAT.456): the last
 const LOG_RULES: String = "log-rules.json"
 const MARK_LEVELS: String = "rules-migrated-feat456-levels"
 const MARK_SPELL_WORDS: String = "rules-migrated-fix1971"
+const MARK_ROOM_MENU: String = "rules-migrated-mapedit1786"
 const SPELL_WORDS_LABEL: String = "#action >spell"
 const SPELL_WORDS_PATTERN: String = "^&1 utters the &2 '"
 const SPELL_WORDS_PRINT: String = "(spell: "
@@ -165,6 +166,7 @@ static func run(root: String) -> PackedStringArray:
 	said.append_array(migrate_spell_words(root))
 	said.append_array(migrate_highlights(root))
 	said.append_array(migrate_log_rules(root))
+	said.append_array(migrate_room_menu(root))
 	return said
 
 static func flat_passes(root: String) -> PackedStringArray:
@@ -209,6 +211,15 @@ static func mode_lines(lines: PackedStringArray) -> PackedStringArray:
 static func view_list_line(line: String) -> bool:
 	var text: String = line.strip_edges()
 	return text.begins_with("#list ") and text.trim_prefix("#list ").get_slice("=", 0).strip_edges().to_lower() == "view"
+
+static func migrate_room_menu(root: String) -> PackedStringArray:
+	return config_pass(root, MARK_ROOM_MENU, room_menu_lines, "#menu rewritten to #roommenu")
+
+static func room_menu_lines(lines: PackedStringArray) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for line: String in lines:
+		out.append(replace_word(line, "#menu", "#roommenu"))
+	return out
 
 static func migrate_prompt_keys(root: String) -> PackedStringArray:
 	return config_pass(root, MARK_PROMPT, prompt_lines, "#tellto and #reply rewritten to #prompt -pick=tellers")

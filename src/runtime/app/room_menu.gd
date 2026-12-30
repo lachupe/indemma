@@ -132,10 +132,9 @@ func ground_hit(origin: Vector3, direction: Vector3) -> Dictionary:
 	return found
 
 func show_room_context(point: Vector2) -> void:
-	if ports.ui.hud != null and not ports.ui.hud.gate.in_game:
+	if click_world(point):
 		return
-	if commands.right_click(point):
-		return
+	point = aimed(point)
 	room_id = room_at_screen(point)
 	if room_id.is_empty(): return
 	context_from_minimap = false
@@ -157,6 +156,14 @@ func show_room_context(point: Vector2) -> void:
 			if entry.size() > 2 and TypedRead.flag_of(entry[2]):
 				popup.set_item_disabled(popup.item_count - 1, true)
 	pop_room_menu(point)
+
+func click_world(point: Vector2) -> bool:
+	if ports.ui.hud != null and not ports.ui.hud.gate.in_game:
+		return true
+	return commands.right_click(aimed(point))
+
+func aimed(point: Vector2) -> Vector2:
+	return ports.ui.viewport().get_visible_rect().get_center() if ports.body.look.looking else point
 
 func show_minimap_context(id: String, point: Vector2) -> void:
 	var catalogue: MapCatalogue = ports.map.catalogue()

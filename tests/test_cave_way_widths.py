@@ -253,5 +253,13 @@ class WaysUpAndDown(unittest.TestCase):
                 self.assertEqual([len(edges) for edges in mesh.loose_edges(f, step.built_parts(f, p, 0))], [0, 0], (at, direction))
 
 
+class TheLandGivesWayAsWideAsThePassage(unittest.TestCase):
+    def test_one_width(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "runtime", "rooms", "land_holes.gd")
+        with open(path, encoding="utf-8") as handle:
+            line = next(row for row in handle if row.startswith("const PASSAGE_HALF"))
+        self.assertEqual(float(line.split("=")[1]), WAY_NARROW)
+
+
 if __name__ == "__main__":
     unittest.main()

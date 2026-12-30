@@ -432,7 +432,7 @@ func place_rows() -> Dictionary[String, Array]:
 		"dismiss": [{"line": "#dismiss", "before": open_dialog, "holds": func() -> bool: return not dialog.visible}],
 		"cycle": [{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "transcript"},
 			{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "log"}, {"line": "#cycle nope", "bad": true}],
-		"menu": [{"line": "#menu", "before": watch_the_menu, "holds": menu_asked}],
+		"roommenu": [{"line": "#roommenu", "before": watch_the_menu, "holds": menu_asked}],
 		"scouting": [{"line": "#scouting Bree", "before": func() -> void:
 				app.session_controller.scout.directory = ROOT.path_join("scout")
 				app.collector.restore({"mode": Collector.CAREFUL, "last": Collector.CAREFUL, "kinds": {"items": true, "mobs": false, "objects": false}})
@@ -460,7 +460,15 @@ func place_rows() -> Dictionary[String, Array]:
 			{"line": "#goto 1", "holds": func() -> bool: return app.body_view.current == "1"}],
 		"travel": [{"line": "#travel 2", "before": func() -> void: app.body_view.confirm_body(true), "sends": ["east"],
 			"holds": func() -> bool: return app.navigator.stop_route(Navigator.ESCAPE)}],
+		"whois": [{"line": "#whois Sam", "sends": ["whois Sam"], "holds": whois_looked_up}],
 	}
+
+func whois_looked_up() -> bool:
+	var people: SkillIntelWindow = app.hud.skill_intel
+	if people == null or not people.visible or people.active_tab != "whois" or people.people_page.search_input.text != "Sam":
+		return false
+	people.close()
+	return true
 
 func let_go() -> bool:
 	var held: HeldKeys.Hold = commands.holding

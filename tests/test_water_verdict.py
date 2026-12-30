@@ -20,6 +20,20 @@ def grid(rows=40, cols=40, land=4.0):
     return np.full((rows, cols), land, np.float16), np.zeros((rows, cols), np.int32)
 
 
+class LeftRun(unittest.TestCase):
+    def test_a_run_the_passes_left_is_broken_by_one_point_of_its_own_water(self):
+        final = np.zeros((24, 24), np.int32)
+        final[9:14, 3:11] = 1
+        land = np.zeros(final.shape, np.float16)
+        sheet = np.full(final.shape, 0.3, np.float32)
+        exempt = np.zeros(final.shape, bool)
+        self.assertEqual([("h", 9, 3, 8)], V.outline_faults(final > 0)["runs"])
+        points, _ = outlines.break_left(land, final, sheet, exempt.copy(), exempt)
+        self.assertEqual(1, points)
+        self.assertEqual([], V.outline_faults(final > 0)["runs"])
+        self.assertGreaterEqual(float(land[final == 0].max()), 0.39)
+
+
 class Bank(unittest.TestCase):
     def test_a_river_beside_land_under_its_level_is_a_fault_until_the_land_rises(self):
         land, labels = grid()

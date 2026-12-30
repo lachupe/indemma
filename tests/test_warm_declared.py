@@ -66,6 +66,7 @@ HELD_ELSEWHERE = {
     "world/combat_group.gd": "an arrow on a prism (format 23), held",
     "world/combat_tethers.gd": "a tether on a box (format 23), held",
     "world/side_dial.gd": "declared by SideDraw.warm_drawn",
+    "rooms/stone_roof.gd": "the house wall shader on a SurfaceTool mesh (format 7), held by the house_relief row of data/render/warm_kinds.json",
 }
 NOT_DRAWN = {
     "hud/avatar_portrait.gd": "a 2D canvas shader",

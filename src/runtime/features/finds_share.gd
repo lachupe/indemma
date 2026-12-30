@@ -682,7 +682,9 @@ func send_next() -> void:
 			return
 		files = shared_batch()
 	if files.is_empty():
-		var waiting: Array[String] = pictures() if shares[TICKETS] else []
+		var waiting: Array[String] = []
+		if shares[TICKETS]:
+			waiting = pictures()
 		if not waiting.is_empty() and not install_id.is_empty() and not token.is_empty():
 			send_picture(waiting[0])
 		return

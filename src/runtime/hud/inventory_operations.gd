@@ -86,6 +86,9 @@ func observe(event: Dictionary, now: int) -> void:
 	steps_done += 1
 	_next(now)
 
+func has_more() -> bool:
+	return active and not _steps.is_empty()
+
 func tick(now: int) -> void:
 	if active and now >= deadline:
 		finish("unknown", "No confirmed response from MUME. Refresh before retrying; nothing was resent.")

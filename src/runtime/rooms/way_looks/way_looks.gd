@@ -123,7 +123,8 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 		gate.name = "LeafPiece"
 		gate.mesh = HouseKitCrown.ironwork(Vector3(size.x, size.y, 0.09), maxi(2, int(model.get("bars", 7))))
 		holder.add_child(gate)
-		WayLid.hang_leaf(view, gate, turn, Vector3.UP, Vector3.ZERO, Vector3.ONE, Transform3D.IDENTITY, 1.0)
+		var plane := turn.translated_local(Vector3.BACK * TypedRead.num(model, "at"))
+		WayLid.hang_leaf(view, gate, plane, Vector3.UP, Vector3.ZERO, Vector3.ONE, Transform3D.IDENTITY, 1.0)
 		var door := Door.of(gate)
 		door.slide = Vector3.UP * (size.y + 0.05)
 		door.lift_holder = holder

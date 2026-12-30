@@ -75,6 +75,7 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 	if not RoomOccupantsFight.fight_places(occ, laid, taken, relevelled) and occ.crowd_strict:
 		return false
 	RoomOccupantsParty.party_places(occ, laid, taken)
+	var held: Dictionary[int, bool] = occ.keep_stayed(laid, taken)
 	RoomOccupantsParty.party_shadow(occ, taken)
 	var by_kind: Dictionary = {}
 	var living: Dictionary[int, bool] = {}
@@ -96,7 +97,7 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 	for kind: String in occ._kind_order:
 		for value: Variant in by_kind.get(kind, []):
 			var id: int = int(value)
-			if not occ._spot_of.has(id):
+			if held.has(id) or not occ._spot_of.has(id):
 				continue
 			var at: Vector3 = occ._spot_of[id]
 			var room: float = occ.fight_rooms[id]
@@ -121,6 +122,7 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 		if not named:
 			occ._kind_centre[kind] = centre
 		var places: Array[Vector3] = []
+		var moving: Array[int] = []
 		var kept: Array[float] = []
 		var first_kept: int = -1
 		var last_kept: int = -1
@@ -131,6 +133,9 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 				last_kept = index
 		for index: int in range(members.size()):
 			var id: int = int(members[index])
+			if held.has(id):
+				continue
+			moving.append(id)
 			if occ._spot_of.has(id):
 				places.append(occ._spot_of[id])
 				continue
@@ -142,8 +147,8 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 			taken.append(Vector3(spot.x, spot.z, room))
 			places.append(spot)
 		places.sort_custom(func(a: Vector3, b: Vector3) -> bool: return RoomOccupantsFloor.bearing_of(occ, a) < RoomOccupantsFloor.bearing_of(occ, b))
-		for index: int in range(members.size()):
-			var id: int = int(members[index])
+		for index: int in range(moving.size()):
+			var id: int = moving[index]
 			if index < places.size():
 				occ._spot_of[id] = places[index]
 			else:

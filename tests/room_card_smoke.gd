@@ -884,6 +884,15 @@ func position_checks(world: MapExplorer, info: InfoBar) -> void:
 	print("Room card rebuilds on reconfirmation: %d" % rebuilt.size())
 	check(rebuilt == ["2"], "a same-room confirmation refreshes immediately: %s" % [rebuilt])
 	check_current_rows(world, info)
+	var told: Array[String] = []
+	var hear: Callable = func(words: String, _colour: String) -> void: told.append(words)
+	ui.status.told.connect(hear)
+	for room: String in ["1", "2"]:
+		session.on_remote_position({"sync": {"how": MapMatch.TRACKED, "room": room, "count": 1}})
+		session.on_remote_position(position_at(world.catalogue, room))
+	ui.status.told.disconnect(hear)
+	check(world.body_view.body_room == "2" and told.filter(func(words: String) -> bool: return words.contains("MMapper")).is_empty(),
+		"a position going between tracked and confirmed says nothing: %s" % [told])
 	rebuilt.clear()
 	session.on_remote_position({"sync": {"how": MapMatch.SEARCHING}})
 	check(rebuilt == ["2"], "a search updates the list before returning: %s" % [rebuilt])

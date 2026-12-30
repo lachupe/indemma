@@ -578,7 +578,7 @@ def row(step, e):
     by["cover"] = "Doors.covers(): a secret the face's own room does not describe openly (ADR 0504, FIX.1508); its look the side stage's (face.cover)"
     own_gate = bool(door) and doors.town_gate(step, e) != ""
     leaf = leaf_of(door, portal, size, scale, by, disagree)
-    leaf, fallback = (leaf, None) if own_gate else fitted(step, leaf, opening, door, e, by)
+    leaf, fallback = (leaf, None) if own_gate or doors.on_course_gate(step, e) else fitted(step, leaf, opening, door, e, by)
     leaf = leaf_details(step, leaf, door, e, by, fallback)
     seen_from = rock_face(e, leaf, faces)
     if seen_from:

@@ -163,6 +163,12 @@ const FPS_FRAMING: float = 12.0
 ## ease, and a little over for the frames it lands on.
 const FIGHT_EASE_MS: int = int(CombatCamera.EASE_SECONDS * 1000.0) + 150
 
+func eyes_yaw(from: StringName) -> float:
+	var facing: Vector3 = ports.body.facing()
+	if from != HIGH_VIEW or Vector2(facing.x, facing.z).length() < 0.01:
+		return ports.body.rig.yaw
+	return atan2(-facing.x, -facing.z)
+
 ## Where the first-person camera looks, flat on the floor.
 func fps_forward() -> Vector3:
 	return Vector3(-sin(ports.body.fps.yaw), 0.0, -cos(ports.body.fps.yaw))
@@ -920,7 +926,8 @@ func frame_view() -> void:
 	var height: float = ports.body.rig.camera.size
 	if ports.body.rig.camera.projection == Camera3D.PROJECTION_PERSPECTIVE:
 		height *= maxf(1.0, 1.6 / aspect)
-	ports.body.rig.camera.v_offset = -ports.ui.hud.view_lift() * height
+	var lift: float = 0.0 if mouse_looks() else ports.ui.hud.view_lift()
+	ports.body.rig.camera.v_offset = -lift * height
 
 func set_first_person(on: bool, to: StringName = &"") -> void:
 	if on == ports.body.first_person():
@@ -951,7 +958,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		ports.map.window().transparent_walls = false
 		follow_regime()
 		ports.body.rig.set_map_input(false)
-		ports.body.fps.enable(ports.body.ghost if ports.body_view.peeking else ports.body.actor, ports.body.rig.yaw)
+		ports.body.fps.enable(ports.body.ghost if ports.body_view.peeking else ports.body.actor, eyes_yaw(left))
 		ride_in(ports.body.ghost if ports.body_view.peeking else ports.body.actor)
 		if ports.ui.hud.map_large:
 			_map_took_pointer = true
@@ -986,7 +993,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 	if not ports.body_view.peeking and not ports.body_view.body_room.is_empty() and ports.map.catalogue().room_table.has(ports.body_view.body_room):
 		if on:
 			ports.body.set_facing(fps_forward())
-		ports.session.occupants.relay_view(ports.body.facing(), walker.crowd_look(), on)
+		ports.session.occupants.change_view(ports.body.facing(), walker.crowd_look(), on)
 	ports.ui.remember_settings()
 
 ## Opens or closes the large map. It is dragged and clicked, so it needs the pointer, which looking
@@ -1028,7 +1035,8 @@ func keep_map_pointer(tree: SceneTree = null) -> void:
 func pointer_wanted(tree: SceneTree) -> bool:
 	if _free_hold != null and not _free_hold.ended:
 		return true
-	return tree != null and DialogStack.needs_pointer(tree)
+	return tree != null and (DialogStack.needs_pointer(tree) or ports.ui.viewport().get_embedded_subwindows().any(
+		func(window: Window) -> bool: return window is PopupMenu and window.visible))
 
 ## Puts the first-person camera in this figure's eyes, and hides that figure and only that one:
 ## during a peek the body stays in sight where it was left.

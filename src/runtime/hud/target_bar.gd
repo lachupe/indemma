@@ -133,6 +133,7 @@ func _init() -> void:
 	health.name = "TargetHealth"
 	health.configure_token(&"hp", "")
 	health.segments = TargetMarker.SEGMENTS
+	health.plated = false
 	health.custom_minimum_size = HEALTH_SIZE
 	health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
