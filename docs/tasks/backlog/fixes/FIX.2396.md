@@ -10,11 +10,12 @@ verification: {"visual": "Seen from 5944 no door stands alone in the grass by th
 topic_plan: "self"
 fast_check: "a smoke or Python test the fixer names"
 deep_check: "picture at the camera of MAPEDIT.1611"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume-7c"]
 stage: "in-progress"
 branch: "fix/2389-found-doors-1230"
 worktree: "mume3d-bf-2389"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2389", "branch": "fix/2389-found-doors-1230", "started": "2026-12-30T11:23:24Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume-7c"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "969faab22fce", "verdict": "land", "check": ["model_leaf_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-186.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2396 — A plank door stands alone in the grass by the Caravanserai, no wall around it (seen from 5944)
@@ -40,3 +41,14 @@ Capture rooms: 5944 6164 6165
 ## Note 2026-12-30
 
 Cause and scope: storage/topics/mapfix-1230/2396.md (one door on the map, 6161|6165; no bake). Fixed by Bugfixing in c55a819819 with tests/model_leaf_smoke.gd on fix/2389-found-doors-1230; released to that session. For the picture: 5944, pose 5130.47,20.91,705.54, heading 203.9, down 25.5.
+
+## Independent review 2026-12-30 · 969faab22fce · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 969faab22fce
+- verdict: land
+- check: model_leaf_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-186.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
