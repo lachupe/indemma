@@ -700,11 +700,13 @@ static func of_one_house(map_data: MapCatalogue, body: String, rooms: Array) -> 
 	if own.is_empty():
 		return false
 	var space: StringName = map_data.layout.space_of(body)
-	var said: Variant = TypedRead.dict(map_data.layout.space(space), "entry").get("one_roof", false)
+	var entry: Dictionary = TypedRead.dict(map_data.layout.space(space), "entry")
+	var said: Variant = entry.get("one_roof", false)
 	if said is Array:
-		return (said as Array).any(func(group: Array) -> bool:
+		var groups: Array = said
+		return groups.any(func(group: Array) -> bool:
 			return own.any(func(id: String) -> bool: return id in group) and rooms.any(func(id: String) -> bool: return id in group))
-	return bool(said) and rooms.any(func(id: String) -> bool: return map_data.layout.space_of(id) == space)
+	return TypedRead.flag(entry, "one_roof") and rooms.any(func(id: String) -> bool: return map_data.layout.space_of(id) == space)
 
 static func keeps_inside(map_data: MapCatalogue, id: String) -> bool:
 	return roof_flag(map_data, id, "keeps_inside")
