@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Example: the Carrock. Walking 8930 to 8931 crosses the rock for 11.9 of 16.9 units; 8914 to 8930 crosses it too. Walker.ground_path() goes straight from spot to spot. The rooms already hold the footprint boxes of large models (StandClear.models()), used only for where a body stands at the end. Wanted: the walk bends round the boxes by the shorter side, in water and on land; no bake needed. Part of MAPEDIT.1775.
+
+## Note 2026-12-30
+
+Handed over: fix/2409-walk-round-models-1230 @ d06181c0b8, gate passed. Recorded walks near the Carrock: 575, crossing the rock 12 before and 0 after; same start, end and time. 8914 to 8930 never crossed. Not covered: other players, creatures and followers walk straight; a next room not yet built (fast running) gives a straight walk; Weathertop's crown (57 walks) and other models without a stored footprint are unchanged. After landing: a look at 8930 to 8931 in the game.
