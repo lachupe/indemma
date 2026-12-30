@@ -11,11 +11,12 @@ verification: {"scenario": "A card with no place on screen closes when the camer
 topic_plan: "self"
 fast_check: "thing_card_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/2380-small-faults-1230"
 worktree: "mume3d-bf-2380"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2380", "branch": "fix/2380-small-faults-1230", "started": "2026-12-30T08:12:39Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Opus reviewer a6b6b4893fa54d056 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "595e56391ad3", "verdict": "land", "check": ["thing_card_smoke"], "source": "storage/topics/bugfixing-1230/review-300.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2382 — thing_card: no check that a card opened with the mark closes when its subject has no place on screen
@@ -51,3 +52,14 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-30
 
 The rule is in stale() (6d42ecf1b6), but taking '_stood.has_area()' out keeps every smoke green. Add to thing_card_smoke: open by the mark on a thing with no drawn model or pile, turn the camera, expect it closed. Review: storage/tmp/hardening/review-1230-c.md, item 3.
+
+## Independent review 2026-12-30 · 595e56391ad3 · Opus reviewer a6b6b4893fa54d056 (independent, read only)
+
+- reviewer: Opus reviewer a6b6b4893fa54d056 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 595e56391ad3
+- verdict: land
+- check: thing_card_smoke
+- source: storage/topics/bugfixing-1230/review-300.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
