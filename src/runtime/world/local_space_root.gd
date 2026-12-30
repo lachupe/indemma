@@ -680,9 +680,8 @@ static func unstretch_by(view: MapRoomView, stretch: Vector2, scale: float = 1.0
 				carry = (walk as Node3D).basis * carry
 			walk = walk.get_parent()
 		thing.basis = carry.inverse() * (DeckShape.turned(thing, carry, back) if thing.get_parent() == props else back) * carry * thing.basis
-	var level: Basis = Basis.from_scale(Vector3(back.x.x, 1.0, back.z.z))
 	for way: WayObject in WayObject.of_view(view):
-		way.basis = level * way.basis
+		way.unstretch(back)
 	for child: Node in view.get_children():
 		var patch := child as MultiMeshInstance3D
 		if patch == null or patch.multimesh == null:

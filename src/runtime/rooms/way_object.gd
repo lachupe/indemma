@@ -185,12 +185,45 @@ func reseat() -> void:
 		frame_node(Placement.view_ground(view))
 
 func hinge_frame() -> Transform3D:
-	var hinge := TypedRead.dict(TypedRead.dict(row, "faces"), hinge_of(row))
+	var seat := hinge_of(row)
+	var hinge := TypedRead.dict(TypedRead.dict(row, "faces"), seat)
 	var layout := _catalogue.layout
-	var beyond := RectIndex.room_transform(layout, own_room()).affine_inverse() * RectIndex.room_transform(layout, TypedRead.text(hinge, "room"))
-	var there := window_transform(hinge)
-	var at := transform.affine_inverse() * (beyond * there.origin)
-	return Transform3D(window_transform(own_face()).basis.inverse() * there.basis, Vector3(at.x, 0.0, at.z))
+	var room := TypedRead.text(hinge, "room")
+	var there := window_transform(hinge, MapLayout.room_scale(layout, room)) * placed_in_city(MallornFrames.gate_of(TypedRead.text(row, "key")), seat)
+	var level := level_of(RectIndex.shape_back_of(layout, room))
+	var mouthed := mouth_seated(there.origin, hinge, mouth_of(_catalogue, hinge), layout.dims_of(room))
+	there.origin = mouthed if mouthed.is_finite() else Vector3(there.origin.x, unbuilt_floor(_catalogue, room, there.origin), there.origin.z)
+	var view := room_view()
+	var frame: StringName = view.placed_in if view != null else MapLayout.WORLD
+	var beyond := RectIndex.room_transform(layout, own_room(), frame).affine_inverse() * RectIndex.room_transform(layout, room, frame)
+	return transform.affine_inverse() * beyond * Transform3D(level * there.basis, there.origin)
+
+static func unbuilt_floor(catalogue: MapCatalogue, id: String, local: Vector3) -> float:
+	if BakedRooms.flag(catalogue, id, "aloft"):
+		return TreeDeck.TOP
+	var roof: RoofWalk = RoofWalk.of(catalogue, id)
+	if roof != null:
+		return roof.height(local)
+	var field: CaveRoomField = CaveRoomField.of_room(catalogue, id)
+	if field != null:
+		return field.stand_at(local.x, local.z)
+	var layout: MapLayout = catalogue.layout
+	var drawn: float = layout.ground.drawn_floor(id, local)
+	var swum: float = DrawnGround.swum_over(layout.ground, id, RectIndex.room_transform(layout, id), local) if layout.ground.surfaced(id) else NAN
+	return maxf(drawn, swum) if not is_nan(swum) else drawn
+
+static func level_of(back: Basis) -> Basis:
+	return Basis.from_scale(Vector3(back.x.x, 1.0, back.z.z))
+
+func unstretch(back: Basis) -> void:
+	basis = level_of(back) * basis
+	var leaf := get_node_or_null(LEAF_NODE) as Node3D
+	if not standing_in or leaf == null or WayRecords.hangs_own_gate(row, face) or CaveMouth.knob_of(self, own_face()) != null:
+		return
+	var set_in: float = leaf.position.z
+	leaf.transform = hinge_frame()
+	if kept_back:
+		leaf.position.z = set_in
 
 func holds_hinge() -> bool:
 	return face == hinge_of(row)
@@ -477,18 +510,21 @@ func seat_mouth(catalogue: MapCatalogue, room_id: String) -> bool:
 	return seat_mouth_of(mouth, dims)
 
 func seat_mouth_of(mouth: Dictionary, dims: Vector2 = Vector2.ONE) -> bool:
-	if mouth.is_empty():
+	var seated := mouth_seated(position, row["faces"][face], mouth, dims)
+	if not seated.is_finite():
 		return false
-	var face_row: Dictionary = row["faces"][face]
+	position = seated
+	return true
+
+static func mouth_seated(at: Vector3, face_row: Dictionary, mouth: Dictionary, dims: Vector2) -> Vector3:
 	var side: int = Grid.SIDES.find(str(face_row.get("dir", "")))
-	if side < 0:
-		return false
+	if mouth.is_empty() or side < 0:
+		return Vector3.INF
 	var seat: Vector2 = mouth["seat"] as Vector2
 	var out: Vector3 = RectIndex.side_normal(side) * (seat.x + CaveMouth.SEAT_FRONT)
 	var along: Vector3 = Vector3(seat.y, 0.0, 0.0) if side == 1 or side == 3 else Vector3(0.0, 0.0, -seat.y)
 	var shift: Vector3 = out + along
-	position = Vector3(position.x + shift.x / maxf(dims.x, 0.01), -float(mouth.get("sink", 0.0)), position.z + shift.z / maxf(dims.y, 0.01))
-	return true
+	return Vector3(at.x + shift.x / maxf(dims.x, 0.01), -float(mouth.get("sink", 0.0)), at.z + shift.z / maxf(dims.y, 0.01))
 
 static func mouth_word(seats: Variant, face_row: Dictionary) -> String:
 	if not seats is Dictionary:
@@ -1745,13 +1781,16 @@ func leaf_node(found: bool = false) -> Node3D:
 	if WayRecords.hangs_own_gate(row, face):
 		hang_own_gate(node, TypedRead.dict(leaf, "hung"))
 		return node
+	if standing_in:
+		node.transform = hinge_frame()
+	if standing_in and WayRecords.hangs_own_gate(row, seat):
+		hang_own_gate(node, TypedRead.dict(leaf, "hung"), seat)
+		return node
 	var great := TypedRead.dict(HouseKitCrown.gate_model(str(row.get("key", ""))), "leaves")
 	if not great.is_empty():
 		great_leaves(node, great)
 		return node
 	var pivot: String = str(leaf.get("pivot", "left"))
-	if standing_in:
-		node.transform = hinge_frame()
 	var side_pivot: String = pivot if seat == "a" else ("right" if pivot == "left" else "left")
 	node.set_meta("pivot", side_pivot)
 	node.set_meta("hinge", hinge_of(row) if not hinge_of(row).is_empty() else face)
@@ -1823,9 +1862,9 @@ func leaf_node(found: bool = false) -> Node3D:
 		CaveMouth.knob_seat_leaves(node, knob, Vector2(board.x, board.y), view)
 	return node
 
-func hang_own_gate(node: Node3D, hung: Dictionary) -> void:
+func hang_own_gate(node: Node3D, hung: Dictionary, of_face: String = face) -> void:
 	var mesh: Mesh = own_gate_mesh(hung)
-	var stand: Dictionary = TypedRead.dict(TypedRead.dict(hung, "stands"), face)
+	var stand: Dictionary = TypedRead.dict(TypedRead.dict(hung, "stands"), of_face)
 	if mesh == null or stand.is_empty():
 		return
 	var turned: float = PI if TypedRead.flag(stand, "turned") else 0.0
