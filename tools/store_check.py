@@ -66,6 +66,8 @@ the bake's manifest data/world/manifest.json); the others keep their name and th
 versions. A pack's manifest (packs/<store name>.json: every file by its path
 in the folder, sha256 and bytes) is its version: data/store.json's "packs" names each pack's folder, store name,
 manifest sha256, file count and bytes, and pull restores exactly that version, from the store's tree or its history.
+A picture that a .glb of the same pack holds byte for byte is in the manifest but not stored as a file (FIX.2397): push
+writes where it is to packs/<store name>.inside.json, and pull takes it out and checks its sha256 (tools/store_inside.py).
 .gitignore names the folders (`tools/store.sh gitignore`). A file in a pack's folder its manifest lacks is "new here":
 push sends the pack again. push sends a pack whole; when the store holds a version of it this checkout's record did
 not have (another branch pushed it), it stops (--take-mine sends this one anyway, --keep-store leaves the pack).

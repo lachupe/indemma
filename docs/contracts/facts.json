@@ -16196,6 +16196,26 @@
    "state": "settled"
   },
   {
+   "id": "store.picture_inside_model",
+   "sees": "a model's pictures: a pack picture that a .glb of the same pack holds byte for byte comes out of that .glb",
+   "stage": "store",
+   "owner": "tools/store_inside.py:find",
+   "record": "indemma-store packs/<pack>.inside.json (picture: glb, at, bytes)",
+   "readers": [
+    "tools/store_check.py:pull_packs",
+    "tools/store_check.py:send_pack",
+    "tools/release/macapp/app_data.py:content"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_store_inside.py"
+   ],
+   "drawn_check": "tests/test_store_inside.py test_only_the_identical_picture_is_left_out_and_every_file_comes_back (a pull into an empty checkout gives every file its recorded bytes)",
+   "ticket": "FIX.2397",
+   "state": "settled"
+  },
+  {
    "id": "status.machine_snapshot",
    "sees": "a machine's last state: free memory and disk, the running package, the landing queue, the recorded jobs, the live sessions and the worktrees with their uncommitted files",
    "stage": "status board",

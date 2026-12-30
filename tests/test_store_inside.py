@@ -12,8 +12,8 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
 import store_check  # noqa: E402
 import store_inside  # noqa: E402
-import texture_imports  # noqa: E402
 import test_store_check  # noqa: E402
+import texture_imports  # noqa: E402
 from test_store_check import run  # noqa: E402
 
 PROPS = 'indemma/assets/props/'
