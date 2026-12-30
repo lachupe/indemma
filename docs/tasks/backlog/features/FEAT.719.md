@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "command_state_smoke: each state gives its button, mark and words; no HUD script keeps its own list or timer"}
+topic_plan: "self"
+fast_check: "command_state_smoke"
+deep_check: "wave4_dialogs_smoke, menu_smoke, architecture_smoke in quick_gate"
 ---
 
 # FEAT.719 — Buttons and windows show the state of their own command (HUD half of the one queue, FEAT.715)
