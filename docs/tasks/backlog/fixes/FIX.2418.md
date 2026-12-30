@@ -10,11 +10,12 @@ verification: {"scenario": "The steps from 5424 up to 5400 show through 5424's e
 topic_plan: "self"
 fast_check: "a test on the cave shell's floor over a stair's run"
 deep_check: "pictures of 5424 east and 5400 west"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
 stage: "in-progress"
 branch: "fix/2418-2381-cave-floor-cuts-1230"
 worktree: "mume3d-me-cavecut"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-cavecut", "branch": "fix/2418-2381-cave-floor-cuts-1230", "started": "2026-12-30T14:50:16Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
+review: {"reviewer": "a06d3d8da8daca467", "model": "opus", "day": "2026-12-30", "sha": "9984e2527b2f", "verdict": "land", "check": ["hidden_flight_smoke"], "source": "<storage>/topics/mapfix-1230/review-2418.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # FIX.2418 — Rock of the cave passage 5400 hides most of the steps behind 5424's east door
@@ -65,3 +66,14 @@ Correction (pictures shots-2240-round3, f109560-north): 109560 north shows its s
 ## Note 2026-12-30
 
 Review of c8f2608cad: FIX FIRST. The game lays the model way_rock_cut_steps there, sunk 0.25 at its foot, not steps(); with the 0.18 drop 55-65% of its treads stay buried (100% today). Builder resumed: depth from the model's own facts, test on the real stair. review-2418.md
+
+## Independent review 2026-12-30 · 9984e2527b2f · a06d3d8da8daca467
+
+- reviewer: a06d3d8da8daca467
+- model: opus
+- day: 2026-12-30
+- sha: 9984e2527b2f
+- verdict: land
+- check: hidden_flight_smoke
+- source: <storage>/topics/mapfix-1230/review-2418.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
