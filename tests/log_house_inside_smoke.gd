@@ -64,6 +64,9 @@ func run() -> void:
 		if OTHER_GENERATOR.has(room):
 			print("left out: room %s is drawn by another generator, %s" % [room, OTHER_GENERATOR[room]])
 			continue
+		if WholeHouse.is_whole(plan):
+			print("left out: room %s is a whole house, whole_house_smoke judges it" % room)
+			continue
 		rooms += 1
 		for side: int in 4:
 			check_wall(room, side, TypedRead.dict(finishes, room))
