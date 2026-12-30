@@ -12,23 +12,25 @@ verification: {}
 # FEAT.733 — Rivendell's valley: the miniature stands in an open green valley, not in a slot between two cliffs (first and most critical part of Rivendell)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (the user): 2026-12-25 "We wanted to improve the way the valley looks. Right now its one full cliff sides drop. It should be something softer. [...] Then the valley should be a bit widers, so that we can place noticable houses and the bridge etc. It has to somehow work with a room of almost full side dropping water, then our miniature with the river flowing, then rapids afterwards."; the same day "I'd prefer to extend north and south at the same time and at best 1/3 of the room size"; 2026-12-30 "The valley still does not fit what we have. Rivendell needs some reshaped valley, esp. connection for the bridge on the other side."; of the trials' pictures "Much better, but keep improving. The river should be may be smaller and closer height wise" and "Looks much better, keep working!".
+Outcome: Rivendell's miniature stands in an open green valley on the open map, its bridge ends on ground on both banks, the river is narrower and nearer the ground's height; the falls and the gorge upstream (7064, 7135) stay. No room moves a cell. Excluded: the miniature's own look from close by, the instances inside Rivendell (FIX.2431).
+Constraints: BAKE IS EXPENSIVE (AGENTS.md): goes with the next planned bake, never one of its own; docs/contracts/bake-rules.md.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: land.laid_ground (new), bake/planes/laid_ground.py:laid_step.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The baked land and water round the house are the hand patch GP.1 at every held point (tests/test_laid_ground.py ShippedLand, skipped until the bake).
+- Both ends of the bridge stand on dry ground (tests/test_rivendell_river.py).
+- Whoever walks the river through 7135, 6969, 6945 and 6944 stands in water (tests/test_laid_ground.py).
+- The miniature's cell is not sunk: no grey pit under or beside the house (picture after the bake).
+- Outside the valley only the cell of Fornost's old castle (217,-28) changes, its hill no longer sunk (picture after the bake).
+- The user looks at the valley in the game after the bake.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Tests: test_laid_ground, test_rivendell_river, test_rivendell_small, test_bake_spaces, test_side_way, test_land_features, test_land_reading_first, test_planes_tiles.
+After the bake: the four views of storage/topics/rv-valley-1230/valley.views, and a look at the patch's north-west corner, where the trial had steps up to 4.6 that a real solve should ease.
 
 ## Decisions and evidence
 
