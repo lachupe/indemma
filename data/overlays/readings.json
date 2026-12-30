@@ -1901,8 +1901,8 @@
 			"suppress": ["column", "statue"]
 		},
 		"mume:11304743": {
-			"hand": [{"prop": "wall_lantern", "pieces": ["bmh_wall_lantern"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.75, "up": 0.0, "facing": 0.0, "height": 0.7, "tint": "none", "evidence": "frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."},
-				{"prop": "wall_lantern", "pieces": ["bmh_wall_lantern"], "anchor": "wall", "side": "north", "along": 0.342, "off": 0.75, "up": 0.0, "facing": 0.0, "height": 0.7, "tint": "none", "evidence": "frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."}],
+			"hand": [{"prop": "wall_lantern", "pieces": ["bmh_wall_lantern"], "anchor": "wall", "side": "north", "along": 0.5, "off": 0.55, "up": 1.7, "facing": 0.0, "height": 0.7, "tint": "none", "evidence": "MAPEDIT.1625: hung on the wall over the ramp, was off 0.75, up 0.0 (High Worker, 2026-12-30); frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."},
+				{"prop": "wall_lantern", "pieces": ["bmh_wall_lantern"], "anchor": "wall", "side": "north", "along": 0.342, "off": 0.55, "up": 1.7, "facing": 0.0, "height": 0.7, "tint": "none", "evidence": "MAPEDIT.1625: hung on the wall over the ramp, was off 0.75, up 0.0 (High Worker, 2026-12-30); frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, FEAT.844: Dum Khazdul image, wall lights mark the rows of doors and leave the sloping way open."}],
 			"curated": true,
 			"ceiling_hall": "h97309",
 			"ceiling_rise": 2.4,
