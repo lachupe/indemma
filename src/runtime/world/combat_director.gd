@@ -11,7 +11,7 @@ extends Node3D
 # reactions so bunched hits play one after another instead of on top of each other.
 #
 # "Engaged" is shown as a tether on the floor from the player to their opponent, with the
-# player's figure on guard. Everyone fighting the player wears the hostile ring. Fleeing,
+# player's figure on guard. Only the target and the selection wear a full ring. Fleeing,
 # failing to flee, and moves MUME refused because of the fight each get their own reaction.
 #
 # The fight's state comes from GMCP -- Char.Vitals for the player's opponent, Room.Chars for
