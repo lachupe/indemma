@@ -141,7 +141,8 @@ func lay_from_stock() -> void:
 
 
 func start_from_stock() -> void:
-	task = Workers.start(lay_from_stock, null, true, "House frame")
+	var own := self
+	task = Workers.start(func() -> void: own.lay_from_stock(), null, true, "House frame")
 
 
 func done_from_stock() -> bool:

@@ -5,6 +5,7 @@ const POUR: StringName = &"house_frame_pour"
 
 var drafted: int = 0
 var made_here: int = 0
+var late: int = 0
 var kept: int = 0
 var _drafts: Dictionary[Array, HouseDraft] = {}
 var _drawn: Dictionary[Array, WeakRef] = {}
@@ -24,8 +25,10 @@ static func draft_of(key: Array, at_hand: bool) -> HouseDraft:
 
 
 func order(finish: Dictionary, rows: Array, centre: Vector3) -> void:
+	if rows.is_empty():
+		return
 	var key := key_of(finish, rows, centre)
-	if rows.is_empty() or _drafts.has(key) or _standing(key) != null:
+	if _drafts.has(key) or _standing(key) != null:
 		return
 	var draft := draft_of(key, false)
 	draft.stock.parts = _shelf.parts.duplicate()
@@ -50,7 +53,7 @@ func in_work() -> int:
 
 
 func stats() -> Dictionary:
-	return {"frames_drafted": drafted, "frames_kept": kept, "frames_made_here": made_here, "frames_in_work": in_work()}
+	return {"frames_drafted": drafted, "frames_kept": kept, "frames_made_here": made_here, "frames_late": late, "frames_in_work": in_work()}
 
 
 func tidy() -> void:
@@ -95,6 +98,7 @@ func _pour_for(key: Array) -> HouseKitCrown.Pour:
 		drafted += 1
 		return draft.pour
 	if draft != null:
+		late += 1
 		Workers.let_go(draft.task)
 	made_here += 1
 	draft = draft_of(key, true)
