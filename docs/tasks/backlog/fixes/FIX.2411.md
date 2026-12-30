@@ -6,23 +6,27 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "the wall at 5581 south is plain until the way is found, or the words are quoted"}
+topic_plan: "self"
+fast_check: "a test red before the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2411 — A faint blind arch in a tower's court wall marks the place of a hidden door before it is found (5581 south)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: seen in the pictures of FIX.2389 on 2026-12-30, on main too; not reported by a player.
+Outcome: before a hidden way is found, no wall piece stands on its place that a wall without a way would not have.
+Depends on: nothing. FIX.2389 opens the wall once the way is found and does not touch this.
+Constraints: ADR 0504 (hidden ways are never given away); the words of a room are never dropped: if the room's own words describe an arch there, it stays.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The writer of the arch at 5581 south is named: the room's words, the wall kit, or the way itself.
+- If the way causes it, the wall is plain there until the way is found, and all such sides of the map are counted.
+- If the words cause it, the ticket is closed with the words quoted.
+
+Capture rooms: 5581
 
 ## Validation
 
