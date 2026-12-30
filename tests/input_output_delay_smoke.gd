@@ -190,6 +190,8 @@ func play_windows() -> void:
 		"a quiet second has no invented latency and taking it preserves the longer series")
 
 	rolling_figures()
+	check(not KeyLook.may_look("Wayland") and KeyLook.may_look("X11") and KeyLook.may_look("Windows") and KeyLook.may_look("macOS"),
+		"keys are looked for again only where looking never waits for the screen")
 
 	measured.drawn(2040000)
 	check(measured.take_recent()["text_us"] == 90000, "sampling preserves undrawn text across the interval boundary")
