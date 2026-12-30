@@ -11,11 +11,12 @@ verification: {"scenario": "98918 north hangs one leaf"}
 topic_plan: "self"
 fast_check: "tests/test_way_sides_carried.py"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/doors-bake-1230"
 worktree: "mume3d-bf-2377"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/doors-bake-1230", "started": "2026-12-30T08:12:46Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)"]
+review: {"reviewer": "Opus reviewer a8fe2488076eb60cc (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "8d1d7c3e9566", "verdict": "land", "check": ["test_way_sides_carried.py"], "remaining": "after the bake: 98918 north open and closed, from both sides, beside the ruined house", "source": "storage/topics/bugfixing-1230/review-305.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2377 — small_world test map: the west house door has no leaf
@@ -56,3 +57,15 @@ click_views_smoke uses the north door instead. Needs a dump of WayRecords.sides_
 ## Decisions and evidence
 
 30 Dec: real houses are affected. A house way whose space has no drawn outside gets no seat from bake/ways/way_records.py seat_faces(), so the client hangs no leaf: 98918 north. The cure is a bake input. Dump and plan: storage/topics/bugfixing-1230/2380-findings.md.
+
+## Independent review 2026-12-30 · 8d1d7c3e9566 · Opus reviewer a8fe2488076eb60cc (independent, read only)
+
+- reviewer: Opus reviewer a8fe2488076eb60cc (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 8d1d7c3e9566
+- verdict: land
+- check: test_way_sides_carried.py
+- remaining: after the bake: 98918 north open and closed, from both sides, beside the ruined house
+- source: storage/topics/bugfixing-1230/review-305.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
