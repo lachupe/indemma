@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit worker"
 verification: {"visual": "From 63 the gallery opening shows in one unbroken rock wall that rises into the dark; from 97311 the mountains and the pool are seen; the stair looks as before"}
 topic_plan: "self"
 fast_check: "place_envelope_smoke"
 deep_check: "cave shell tests, landing gate and pictures after the planned bake"
+implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "feat/912-gabil-cavern-1230"
+worktree: "mume3d-hk-gabil"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-hk-gabil", "branch": "feat/912-gabil-cavern-1230", "started": "2026-12-30T10:08:54Z"}
 ---
 
 # FEAT.912 — Gabil Felak as one real cavern: cave shell, stair in the cliff, gallery above
