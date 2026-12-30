@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause and acceptance
 
 Cause: bake/side_pieces/side_pieces.py:2227 passes plot_doorways(...) to the house's own window (house_doorway, :2149); with that call replaced by an empty set, tests/test_door_fit.py gives the same result as before, and table.get('plots') or () hides a missing table the same way. Only the real bake's plot check guards it. Acceptance: a test on a made-up table with a plot house whose outside way has no edge doorway fails (red) when the wiring at :2227 is removed and passes with it; a missing plots table is an error. Source: checks/morning/REVIEW-FIVE.md line 85.
+
+## Audit 2026-12-30
+
+The wiring test is built (20dbec19b6). Left: a missing plots table must be an error, bake/side_pieces/side_pieces.py table lookup of plots; after BAKE.240, which changes that file.
