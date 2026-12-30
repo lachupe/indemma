@@ -1114,6 +1114,14 @@ func check_loot() -> void:
 	check_waiting_look()
 	state(0)
 
+func note_reads_whole(when: String) -> void:
+	for lap: int in 4:
+		await process_frame
+	var note: Label = inventory.window.container_note
+	var wide: float = note.get_theme_font("font").get_string_size(note.text, HORIZONTAL_ALIGNMENT_LEFT, -1, note.get_theme_font_size("font_size")).x
+	check(note.is_visible_in_tree() and note.get_visible_line_count() == note.get_line_count() and note.size.x * note.get_line_count() >= wide,
+		"%s: the note is read whole: '%s' needs %.0f, has %.0f in %d lines" % [when, note.text, wide, note.size.x, note.get_line_count()])
+
 func check_waiting_look() -> void:
 	inventory.operations.cancel("")
 	carry([thing("a small sack")])
@@ -1136,11 +1144,13 @@ func check_waiting_look() -> void:
 	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
 	check(link.sent.size() == before and inventory.window.container_note.text == "Contents not loaded · waiting to look inside",
 		"a tab opened while a read is out says it waits: %s" % inventory.window.container_note.text)
+	await note_reads_whole("waiting")
 	feed("MMapper.Char.Command", {"id": "beforesack", "status": "observed"})
 	inventory.process_frame_work(0.1)
 	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and looks by itself once it may: %s" % str(link.sent.slice(before)))
 	check(inventory.window.container_note.text == "Contents not loaded · looking inside…",
 		"a look on its way says so: %s" % inventory.window.container_note.text)
+	await note_reads_whole("looking")
 	inventory.operations.cancel("")
 	inventory.window.choose_tab(0, false)
 	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": false, "listingMode": "grouped"})
@@ -1152,6 +1162,7 @@ func check_waiting_look() -> void:
 	inventory.window.update_storage_note()
 	check(inventory.window.container_note.text == "Contents not loaded · container is closed",
 		"a closed one says that is why: %s" % inventory.window.container_note.text)
+	await note_reads_whole("closed")
 	inventory.model.invalidate_contents("carried|sack|1")
 	inventory.window.update_storage_note()
 	check(inventory.window.container_note.text == "Not looked inside yet", "with no look out it claims none: %s" % inventory.window.container_note.text)
