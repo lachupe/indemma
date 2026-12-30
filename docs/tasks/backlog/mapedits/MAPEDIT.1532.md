@@ -159,3 +159,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## House kit 2026-12-25
 
 Assigned to House kit. In work on fix/modelled-bridges-1532-1225, with a census of every bridge still built by code.
+
+## House kit check 2026-12-30
+
+Fix df8e6bfe16 is on main. Bridge 117068 is the modelled stone humpback, and test_bridge_road_line holds the road, the bridge and the approach on one line. No new picture.
