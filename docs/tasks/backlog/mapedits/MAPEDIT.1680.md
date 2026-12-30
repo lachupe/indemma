@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1680"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,13 +14,12 @@ verification: {"visual": "The reported room is drawn as a cave, with no built wa
 topic_plan: "self"
 fast_check: "masonry_rule_smoke"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
 landed: "f1b9edd9ca61 2026-12-30"
 landed_work: "3fb26f34a68f"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["masonry_rule_smoke"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map2.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "f1b9edd9ca61 2026-12-30"}
 visual_proof: {"landed": "f1b9edd9ca61 2026-12-30", "scope": "6915ecd144bf7e96059f700a972b92290becfe255c1a92d64ac1a1e51910d8c0", "cameras": ["5116|3682.43:33.98:954.88:0.8:37.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1680/12e778020daabc7069e595cf891b3ff3a11d9e5d4cec79897f769adb43e437dd-2026-12-30-5116-player.png", "<keep>/finds/after-pictures/MAPEDIT.1680/7b66a48d63bb2733cf074430ae0cf0c57d5fe2e5228171c362ea78e36ba542fe-2026-12-30-5116-overview.png"], "condition": "The reported room is drawn as a cave, with no built wall kit", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "5116-player: the end of the fissure is drawn as a rock cave running into the fissure to the east, no masonry."}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures after the next bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["masonry_rule_smoke"], "source": "storage/tmp/hardening/review-map2.md", "landed": "f1b9edd9ca61 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1680 — room name states fissure - this is a cave too
@@ -155,3 +154,13 @@ Outcome / batch / undo / visual acceptance: pending.
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1680/12e778020daabc7069e595cf891b3ff3a11d9e5d4cec79897f769adb43e437dd-2026-12-30-5116-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1680/7b66a48d63bb2733cf074430ae0cf0c57d5fe2e5228171c362ea78e36ba542fe-2026-12-30-5116-overview.png
+
+## Independent review 2026-12-29 · 3fb26f34a68f · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 3fb26f34a68f
+- verdict: land
+- check: masonry_rule_smoke
+- source: storage/tmp/hardening/review-map2.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
