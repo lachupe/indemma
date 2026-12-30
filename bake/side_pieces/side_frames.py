@@ -683,6 +683,29 @@ def hill_front(here, e):
     return dict(e, stretch=[[a + t * (b - a) for a, b in zip(p, q, strict=True)] for t in portal["hill_flank"]])
 
 
+def lower_doorways(base, rows, edges_of, storey):
+    from bake.side_pieces import side_pieces as sp
+    out = []
+    for rid in sorted(r for r in rows if int(rows[r][4]) < storey):
+        room = storey_rooms(base, rows, (rid,))
+        if not room:
+            continue
+        sill = float(rows[rid][5]) + (int(rows[rid][4]) - storey) * LEVEL_HEIGHT
+        for e in edges_of.get(rid, ()):
+            opening = (e.get("doorway") or {}).get("opening")
+            if not opening or e.get("kind") not in KIT_WAY_KINDS:
+                continue
+            if e["a"] != rid:
+                e = dict(e, a=rid, b=e["a"], dir_a=e.get("dir_b") or sc.opposite(e.get("dir_a") or ""))
+            g = sp.geo_of({"rooms": room}, e, {}, {})
+            if g is None:
+                continue
+            scale = room[rid].get("scale", 1.0)
+            way = sp.exit_way(g, g.L / 2.0, opening["width"], None, scale)
+            out.append(dict(way, hl=opening["depth"] * scale / 2.0, sill=sill, head=opening["height"] * scale))
+    return out
+
+
 def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None, support=None, beside=(), stands=None, grounds=None, reliefs=None, borne=None):
     from bake.side_pieces import side_pieces as sp
     world = storey_world(base, frame_rooms, rids, models, stands)
@@ -742,6 +765,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     under = piece_footing.rooms_under(rows, storey)
     ground, footing = side_grounds(here, deck, land, storey, support, borne, under)
     (footing or ground).under, (footing or ground).drawn = under, piece_footing.rooms_at(rows, storey)
+    ground.doorways = lower_doorways(base, rows, edges_of, storey)
     world["house_rows"] = city_fillers.footprints(world, ground)
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
     split_spans = [e["key"] for e in chosen if e.get("across") and e.get("stretch")]
@@ -951,12 +975,17 @@ def world_storeys(world, storeys, edges, support, taken=frozenset(), beside=(), 
         for face in (e.get("a"), e.get("b")):
             if face in rooms:
                 edges_of[face].append(e)
+    grounds = {rid: world_row(r, 0) for rid, r in world["rooms"].items() if rid not in storeys and not world.get("frame_of", {}).get(rid)}
+    for e in edges:
+        for face in (e.get("a"), e.get("b")):
+            if face in grounds and e.get("doorway"):
+                edges_of[face].append(e)
     by_storey = defaultdict(list)
     for rid, row in rooms.items():
         by_storey[row[4]].append(rid)
     jobs = [("", storey, deck, by_storey[storey]) for storey in sorted(by_storey) for deck in storey_decks(world, rooms, by_storey[storey])]
     common = {"rooms": {"": rooms}, "models": {"": world.get("models") or ()}, "edges_of": edges_of, "city": frozenset(taken), "support": support,
-              "beside": tuple(beside), "borne": borne_sides(world["rooms"], storeys, edges, laid or {}), "grounds": {"": {rid: world_row(r, 0) for rid, r in world["rooms"].items() if rid not in storeys and not world.get("frame_of", {}).get(rid)}}}
+              "beside": tuple(beside), "borne": borne_sides(world["rooms"], storeys, edges, laid or {}), "grounds": {"": grounds}}
     return lay_storeys(world, common, jobs)
 
 
@@ -1034,7 +1063,7 @@ def storey_view(shared, job, frames=None):
     if frames is None or fid not in frames:
         rows = shared["rooms"][fid]
         named = lambda k: any(room in rows for room in side_key.rooms_of(k))
-        part = side_keys.canon({"rows": rows, "models": shared["models"][fid], "edges": {rid: shared["edges_of"].get(rid, []) for rid in sorted(rows)},
+        part = side_keys.canon({"rows": rows, "models": shared["models"][fid], "edges": {rid: shared["edges_of"].get(rid, []) for rid in sorted({*rows, *((shared.get("grounds") or {}).get(fid) or ())})},
                                 "land": (shared.get("lands") or {}).get(fid), "city": sorted(k for k in shared["city"] if named(k)),
                                 "beside": list(shared.get("beside") or ()) if fid == "" else [],
                                 "borne": sorted((shared.get("borne") or {}).items()) if fid == "" else [],

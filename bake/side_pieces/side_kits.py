@@ -883,8 +883,6 @@ def thins(ps):
 
 
 def ways_hit(P, g, ps, ground, index, apart=None):
-    """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (way_clear.corridor_hits(), verify()'s T3), none on
-    another storey (`apart`: side_small.storey_apart())."""
     from bake.side_pieces import way_clear
     if not ps:
         return []
@@ -901,7 +899,9 @@ def ways_hit(P, g, ps, ground, index, apart=None):
             continue
         cols = [np.array([getattr(p, f) for p in tested]) for f in ("x", "y", "wr", "h", "z")]
         lying = None if w.get("bridge") else (np.array([p.yaw for p in tested]), np.array([thin_of(p) for p in tested]))
-        if len(way_clear.corridor_hits(*cols, ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], lying=lying)):
+        sill = w.get("sill")
+        at = ground.at if sill is None else lambda X, Y, z=sill: np.full(len(X), z)
+        if len(way_clear.corridor_hits(*cols, at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], lying=lying, head=w.get("head", way_clear.HEAD_ROOM))):
             out.append(w)
     return out
 
@@ -1552,13 +1552,10 @@ def meet_runs(sides, geos, pieces):
 
 
 def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None, given=None):
-    """One post at each corner of the laid kit sides whose side kit has one (MapRoomView.build_end_posts(): the elven pillar, the dwarven pier, the
-    mannish one), once a corner and storey however many sides meet there: the first kit by name of those sides, on the first of them by key.
-    Stood by the post's middle on the lowest ground round the corner, squat to POST_TOP, over a drop on each floor as the walls (tiers()); the
-    kit's variant of it (a ruin's broken pier) by the corner. Appended to that side's pieces; none where it would stand in an exit's way.
-    `scales` {key: scale} (side_small.scale_of()): a corner of a room drawn smaller than its cell has its post at the smallest scale of the sides
-    meeting there, as their walls (FEAT.210). On the support surface as every piece (bake/side_pieces/support.py, FIX.792). A low side (a wall top's parapet, FIX.441) has none: a room-high post would stand over it."""
     scales = scales or {}
+    below = {}
+    for w in ground.doorways:
+        below.setdefault((math.floor(w["cx"] / P.CELL), math.floor(w["cy"] / P.CELL)), []).append(w)
     corners = {}
     for key, ps in pieces.items():
         rec = sides.get(key) or {}
@@ -1598,6 +1595,9 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
             posts.append(p)
         if in_ways(P, g, posts, stands, index):
             counts["kit_posts_left_for_ways"] += 1
+            continue
+        if in_ways(P, g, posts, stands, below):
+            counts["kit_posts_left_for_lower_doors"] += 1
             continue
         pieces[key] = pieces[key] + posts
         by_kind[KIT] += len(posts)

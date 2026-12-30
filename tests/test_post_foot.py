@@ -157,5 +157,45 @@ class PostOverLowerRoom(unittest.TestCase):
         self.assertEqual(sorted(t[5] for t in seen[0] or ()), [WALL_TOP, WALL_TOP])
 
 
+LOW = 7.0
+OPENING = {"width": 1.7, "height": 3.6, "depth": 1.2}
+
+
+class PostOverLowerDoorway(unittest.TestCase):
+    def setUp(self):
+        sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
+
+    def tearDown(self):
+        sk.use({"edges": []})
+
+    def laid(self, west=0.0, door=True):
+        rooms, edges = tk.house_map("dwarven")
+        low = dict(tk.room(0, 0, floor=LOW), rect=(west + 0.5, 0.0, west + 1.5, 1.0))
+        way = tk.closed("low", "north")
+        if door:
+            way.update(kind="opening", exit_a=True, doorway={"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "opening": OPENING})
+        world = pw.make_world(dict(rooms, low=low))
+        framed = sf.world_storeys(world, {"f": 1, "h": 1}, edges + [way], tf.level_support(10.0))
+        result = framed[0]["result"]
+        posts = {(round(p.x), round(p.y)) for ps in result["pieces"].values() for p in ps if p.role == "kit_post"}
+        return posts, result
+
+    def test_a_post_in_the_opening_of_a_doorway_below_is_not_laid(self):
+        walled, _ = self.laid(door=False)
+        posts, result = self.laid()
+        self.assertEqual(len(walled), 4)
+        self.assertEqual(len(posts), 3)
+        self.assertEqual(result["counts"]["kit_posts_left_for_lower_doors"], 1)
+
+    def test_a_post_beside_the_opening_stays(self):
+        posts, _ = self.laid(west=-0.25)
+        self.assertEqual(len(posts), 4)
+
+    def test_a_post_over_a_wall_without_a_door_stays(self):
+        posts, result = self.laid(door=False)
+        self.assertEqual(len(posts), 4)
+        self.assertEqual(result["counts"].get("kit_posts_left_for_lower_doors", 0), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
