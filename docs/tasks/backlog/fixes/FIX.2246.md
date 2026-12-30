@@ -131,3 +131,7 @@ The user, 2026-12-30 (to the dwarven architect): 'This is nit only about hewn wa
 ## Note 2026-12-30
 
 30 December, 22:55. Count on world-dbe85e8a (storage/topics/city-kit-count-1230): no baked side uses a file of assets/wallkits. Still laid room side by room side by the kit code: cut-rock panels in about 1,620 rooms (1,005 in Moria), house kit walls in about 3,250. Branch fix/2246-hewn-vote-1230 @ 8469aed085, for the next bake, in review: hewn faces outside Moria 226 in 86 rooms to 66 in 33 beyond the rooms moved into the cave shell; found.json needs a refresh. Still to do: the old kits' rows, fallbacks and models, 116 rooms with cave-wall panels outside Moria (proposals in hewn-out-1230/BUILT.md).
+
+## Plan for the loose pieces 2026-12-30
+
+House kit (board f5886da3e592): keep the loose pieces where justified and route them without the wall kit table during the later retirement, no separate bake. Dependency list and plan: storage/topics/loose-fittings-2246/PLAN.md. Nothing draws the shelf; stairs, rubble and pillar have callers. Nothing built yet.
