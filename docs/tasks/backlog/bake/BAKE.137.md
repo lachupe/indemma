@@ -42,3 +42,7 @@ Implemented: nothing yet
 Validation: none
 Next action: the user or the coordinator orders it; no worker is started from the review
 Blockers / unverified: none
+
+## Audit 2026-12-30
+
+Not built in the batch: it needs a part in tools/preflight.sh and tools/land_package.sh, which BAKE.239 changes. Build on top of that branch.
