@@ -6,6 +6,10 @@ const MapSource = preload("res://tests/map_source.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const SAMPLED: int = 3
 const KEPT: Dictionary = {"11145": "up", "106703": "down"}
+const STATIONS: int = 23
+const TREAD_ACROSS: Array[float] = [-0.5, 0.0, 0.5]
+const SPIRAL_ACROSS: Array[float] = [0.6, 0.9, 1.15]
+const RAIL_MOST: float = 1.3
 const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"
 
 var failed: bool = false
@@ -35,6 +39,7 @@ func run() -> void:
 	await word_checks()
 	await geometry_checks()
 	stepped_checks()
+	railed_checks()
 	stretched_room_checks()
 	tree_checks()
 	way_pick_parity()
@@ -525,7 +530,15 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		problems.append("outside its footprint %s by %s" % [rect, flat])
 	if not Rect2(-8, -8, 16, 16).grow(WayMouth.reach() if direction == "down" and not ruin else 0.0).encloses(flat):
 		problems.append("outside the room %s" % flat)
-	if not ruin and direction == "up" and ((absf(box.position.y - foot) > 0.1 and not str(anchor.get("way", "")) in WayRules.HANGING) or box.end.y < far_foot - 0.25 or box.end.y > far_foot + 0.05):
+	var top: float = box.end.y
+	if direction == "up" and not ruin and leaf_railed(view, node, kind, anchor):
+		var place: Transform3D = view.global_transform.affine_inverse() * node.global_transform
+		place.origin.y = foot
+		var treads := tread_tops(place.affine_inverse() * faces_of(view, node), kind, WayShape.size_of(anchor), far_foot - foot)
+		problems.append_array(tread_problems(treads, far_foot - foot))
+		problems.append_array(rail_problems(box.end.y - far_foot))
+		top = far_foot
+	if not ruin and direction == "up" and ((absf(box.position.y - foot) > 0.1 and not str(anchor.get("way", "")) in WayRules.HANGING) or top < far_foot - 0.25 or top > far_foot + 0.05):
 		problems.append("stands %.2f to %.2f, not from its foot %.2f to its far end's %.2f (%s)" % [box.position.y, box.end.y, foot, far_foot,
 			anchor.get(WayHeights.REACH_BY, "")])
 	if not ruin and direction == "down" and absf(box.position.y - far_foot) > 0.1:
@@ -656,6 +669,81 @@ func tree_checks() -> void:
 	tree.position = Vector3(6.4, 0.0, -6.4)
 	check(stands_in(solid_flat(view, tree), well), "and one in its trunk is: %s" % solid_flat(view, tree))
 	view.free()
+
+static func leaf_railed(view: MapRoomView, node: Node3D, kind: String, anchor: Dictionary) -> bool:
+	var size := WayShape.size_of(anchor)
+	return kind in ["stairs", "winding"] and node.has_node("StairParts") and KitStair.has_tracery(view.stair_kit(), size, true) \
+		and not KitStair.broken_at(view.id, "up") and KitStair.ledge_kit(view.catalogue_of(), view.id, "up", view.wall_kit, size).is_empty()
+
+static func tread_tops(faces: PackedVector3Array, kind: String, size: Vector2, reach: float) -> PackedVector2Array:
+	var solid := TriangleMesh.new()
+	solid.create_from_faces(faces)
+	var winding := kind == "winding"
+	var count := WayShape.winding_steps() if winding else STATIONS
+	var found := PackedVector2Array()
+	for i: int in count:
+		var t := (i + 0.5) / count
+		for across: float in SPIRAL_ACROSS if winding else TREAD_ACROSS:
+			var at := Vector3(sin(t * TAU), 0.0, -cos(t * TAU)) * across if winding \
+				else Vector3(across, 0.0, KitStair.start_of(size, true) + t * KitStair.run_of(size, true))
+			var hit := solid.intersect_segment(at + Vector3.UP * (reach + 3.0), at + Vector3.DOWN)
+			var height: float = -INF if hit.is_empty() else (hit["position"] as Vector3).y
+			found.append(Vector2(t, height))
+	return found
+
+static func tread_problems(treads: PackedVector2Array, reach: float) -> PackedStringArray:
+	var found := PackedStringArray()
+	var highest: float = -INF
+	var off: int = 0
+	for tread: Vector2 in treads:
+		highest = maxf(highest, tread.y)
+		var over := tread.y - reach * tread.x
+		if over < -0.05 or over > KitStair.number("in_rooms", "most_rise") + 0.05:
+			off += 1
+	if highest < reach - 0.25 or highest > reach + 0.05:
+		found.append("its treads climb %.2f, not the %.2f to its far end" % [highest, reach])
+	if off > 0:
+		found.append("%d of %d places on its treads leave the climb" % [off, treads.size()])
+	return found
+
+static func rail_problems(over: float) -> PackedStringArray:
+	return PackedStringArray() if over <= RAIL_MOST else PackedStringArray(["its rail stands %.2f over its far end" % over])
+
+func flight_faces(reach: float, size: Vector2) -> PackedVector3Array:
+	return GpuReadback.faces(KitStair.laid("rivendell_house", true, reach, size))
+
+func spiral_faces(reach: float) -> PackedVector3Array:
+	var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
+	RoomWaysBuilder.shape(mesher, "winding", "up", WayShape.size("winding"), "stone", "stone", false, {"way": "winding", WayShape.REACH: reach})
+	var faces := GpuReadback.faces(KitStair.spiral_balustrade(true, reach))
+	for mesh: ArrayMesh in [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.timber_mesh()]:
+		if mesh != null:
+			faces.append_array(GpuReadback.faces(mesh))
+	return faces
+
+func railed_checks() -> void:
+	var size := Vector2(1.8, 4.15)
+	for kind: String in ["stairs", "winding"]:
+		var reach: float = 2.3 if kind == "stairs" else Grid.LEVEL_HEIGHT
+		var built: Callable = flight_faces.bind(size) if kind == "stairs" else spiral_faces
+		var faces: PackedVector3Array = built.call(reach)
+		var highest: float = -INF
+		for point: Vector3 in faces:
+			highest = maxf(highest, point.y)
+		check(highest > reach + 0.9, "The railed %s has a rail over its last tread: %.2f over %.2f" % [kind, highest, reach])
+		var good := tread_problems(tread_tops(faces, kind, size, reach), reach)
+		good.append_array(rail_problems(highest - reach))
+		check(good.is_empty(), "The railed %s climbs to its far end: %s" % [kind, ", ".join(good)])
+		for wrong: float in [-0.3, 0.1, 0.3]:
+			var other: PackedVector3Array = built.call(reach + wrong)
+			check(not tread_problems(tread_tops(other, kind, size, reach), reach).is_empty(), "A railed %s %.1f off its climb is told by its treads" % [kind, wrong])
+		var block := BoxMesh.new()
+		block.size = Vector3(0.4, 0.2, 0.4)
+		var on := Vector3(0.0, reach * 0.5 + 0.6, 0.9 if kind == "winding" else 0.0)
+		var blocked := faces.duplicate()
+		blocked.append_array(Transform3D(Basis.IDENTITY, on) * block.get_faces())
+		check(not tread_problems(tread_tops(blocked, kind, size, reach), reach).is_empty(), "One step standing too high on a railed %s is told" % kind)
+	check(rail_problems(RAIL_MOST).is_empty() and not rail_problems(RAIL_MOST + 0.05).is_empty(), "A rail higher than a rail is told")
 
 static func rect_gap(a: Rect2, b: Rect2) -> float:
 	var dx: float = maxf(0.0, maxf(a.position.x - b.end.x, b.position.x - a.end.x))
