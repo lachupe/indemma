@@ -16,7 +16,7 @@ var rows: Array[Button] = []
 var _first: int = 0
 var _typed: String = ""
 var _typed_caret: int = 0
-var _placed_by: Rect2 = Rect2()
+var _follows: HudInputs = HudInputs.on(self, &"hud.reverse_search", _place)
 var _chosen_box: StyleBoxFlat = HudStyle.panel(&"button_pressed", MARGIN, true)
 var _plain_box: StyleBoxEmpty = HudStyle.margins(MARGIN)
 
@@ -61,6 +61,8 @@ func _init(on: LineEdit, from: Callable, called: String) -> void:
 	HudStyle.window_ground(self, 6.0)
 	DialogStack.join(self, cancel)
 	set_meta(DialogStack.KEEPS_LOOK, true)
+	_follows.process_mode = Node.PROCESS_MODE_DISABLED
+	_follows.fact(field.get_global_rect)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 1)
 	add_child(column)
@@ -76,13 +78,6 @@ func _init(on: LineEdit, from: Callable, called: String) -> void:
 		row.pressed.connect(_on_row_pressed.bind(place))
 		column.add_child(row)
 		rows[place] = row
-
-func _ready() -> void:
-	set_process(running())
-
-func _process(_delta: float) -> void:
-	if field.get_global_rect() != _placed_by:
-		_place()
 
 func running() -> bool:
 	return visible
@@ -100,16 +95,17 @@ func start() -> bool:
 		field.edit()
 	search.start(given, _typed)
 	visible = true
-	set_process(true)
+	_follows.process_mode = Node.PROCESS_MODE_INHERIT
 	_show()
 	return true
 
 func start_matching() -> bool:
 	if field.text.strip_edges().is_empty() or not start():
 		return false
-	if search.found.is_empty():
+	if search.found.is_empty() or (search.chosen() == field.text and not search.step(1)):
 		cancel()
 		return false
+	_show()
 	return true
 
 func refresh() -> void:
@@ -147,7 +143,7 @@ func cancel() -> void:
 
 func _close(text: String, caret: int) -> void:
 	visible = false
-	set_process(false)
+	_follows.process_mode = Node.PROCESS_MODE_DISABLED
 	field.text = text
 	field.caret_column = caret
 
@@ -166,7 +162,6 @@ func _show() -> void:
 
 func _place() -> void:
 	var line: Rect2 = field.get_global_rect()
-	_placed_by = line
 	custom_minimum_size.x = line.size.x
 	reset_size()
 	var above: float = line.position.y - size.y - GAP
@@ -187,7 +182,8 @@ func _on_field_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_up", true):
 		step(1)
 	elif event.is_action_pressed(&"ui_down", true):
-		step(-1)
+		if search.at > 0 or not event.is_echo():
+			step(-1)
 	elif not at_end or not (event.is_action_pressed(&"ui_text_caret_right") or event.is_action_pressed(&"ui_text_caret_line_end")) or not take():
 		return
 	field.accept_event()

@@ -1345,9 +1345,9 @@ func render_new(view: TabView) -> bool:
 func show_channel(tab: String) -> void:
 	if not tab in CHANNELS:
 		return
-	var lines_of: String = history_tab()
+	var before: String = history_tab()
 	channel = tab
-	if history_tab() != lines_of:
+	if history_tab() != before:
 		search.cancel()
 	if tabs.current_tab != CHANNELS.find(tab):
 		tabs.current_tab = CHANNELS.find(tab)

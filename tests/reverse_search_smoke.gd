@@ -88,6 +88,10 @@ func on_a_plain_field() -> void:
 	check(search.search.chosen() == "Kill troll", "the key again goes to an older one")
 	await key("Down")
 	check(search.search.chosen() == "kill orc", "Down to a newer one")
+	var repeated: InputEventKey = InputBindings.parse_chord("Down").event()
+	repeated.echo = true
+	root.push_input(repeated)
+	check(search.running() and search.search.chosen() == "kill orc", "a held Down stops at the newest")
 	await key("Down")
 	check(not search.running() and field.text == "kill", "and Down past the newest leaves, what was typed still there: '%s'" % field.text)
 	ReverseSearch.press(field)
@@ -181,6 +185,9 @@ func on_the_command_line() -> void:
 	console.input.text = "xyzzy"
 	console.edit_command("earlier")
 	check(not console.search.running() and console.input.text == "rest", "as it does where nothing matches: '%s'" % console.input.text)
+	console.input.text = "Kill troll"
+	console.edit_command("earlier")
+	check(not console.search.running() and console.input.text == "rest", "and on a line that only finds itself: '%s'" % console.input.text)
 	console.input.text = "half a li"
 	ReverseSearch.press(console.input)
 	check(console.search.running(), "the command line has one")
