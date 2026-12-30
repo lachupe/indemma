@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["7dfe95c7dbb1a48cd5a42652f820394a"]
+verification: {"scenario": "Opening 8150 east slides the boulder sideways"}
+topic_plan: "self"
+fast_check: "a check of the rule that fails before the fix"
+deep_check: "landing gate and a picture from the stored camera"
 ---
 
 # FIX.2435 — Vast Cavern: the boulder door slides down into the floor; it should slide left or right
