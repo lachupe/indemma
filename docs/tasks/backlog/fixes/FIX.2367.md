@@ -11,6 +11,7 @@ landed: "cbb89015e941 2026-12-30"
 review: {"reviewer": "Opus reviewer a6b6b4893fa54d056 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "cbb89015e9", "verdict": "land", "check": ["town_sides_smoke"], "source": "storage/topics/bugfixing-1230/review-300.md", "landed": "cbb89015e941 2026-12-30", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.2367 --session=NAME)"
+implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97"]
 ---
 
 # FIX.2367 — Tharbad: a city side stays walled beside unclaimed ground (town_sides red)
