@@ -10,6 +10,7 @@ request_id: "c87e3b21f0787c550e7fb37c6149c205"
 requested_at: "2026-12-30T00:11:04Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1787 — In combat we can time hits with our current weapon and choreograph the whole preparing for strike, g
