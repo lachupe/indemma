@@ -122,8 +122,7 @@ const QUAKE_FAR: float = 0.3
 const JOLT: float = 0.3
 const AFFECT_FADE_SECONDS: float = 0.9
 const BACKFIRE_WASH := Color(0.36, 0.22, 0.48, 0.35)
-## How long a bash that missed shows the lunge before the one who tried it goes down.
-const LUNGE_FALL_SECONDS: float = 0.4
+const LUNGE_STAGGER_SECONDS: float = 0.4
 ## How long the player lies after falling off a climb, before getting up again on their own: MUME
 ## says nothing more about it, and the position word does not change.
 const CLIMB_FALL_SECONDS: float = 1.6

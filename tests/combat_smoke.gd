@@ -161,7 +161,6 @@ func feed_reason_checks() -> void:
 	check(CombatFeed.refusal_words("sitting") == "Get up first" and CombatFeed.refusal_words("x").is_empty(),
 		"refusal words by reason")
 
-	# A dodged bash floors the one who tried it; it must not reach the knockdown handler.
 	link.receive('MMapper.Combat.Event {"actor":"an ugly forest troll","kind":"bash","phase":"dodged",' +
 		'"target":"you","text":"You dodge a bash from an ugly forest troll who loses his balance."}')
 	link.receive('MMapper.Combat.Event {"kind":"bash","phase":"recovered","target":"you",' +
