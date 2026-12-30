@@ -49,3 +49,7 @@ room | before | after (SW x,y,width,height in space:tharbad; storey unchanged)
 11556 | [211.5, -193.5, 1.0, 1.0] | [210.5, -193.5, 1.0, 1.0]
 11557 | [209.5, -193.5, 1.0, 1.0] | [208.5, -193.5, 1.0, 1.0]
 ```
+
+## Note 2026-12-30
+
+2026-12-30 steering from user: “Add filler fouses in all free spots. Continue with the great work. If needed do API based reviews, comparisons and research.” Survey all remaining inside-wall spaces and fit houses wherever dry and free, keeping PK paving, water and exits. Next track per user “Will you start the sewers redesign after tharbad upper part?” after upper handoff, sewer entry north then down.
