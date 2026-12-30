@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"measurement": "rock_door_clear_smoke count of mouths with land over the sill, by replay in memory before and after; no mouth worse"}
+topic_plan: "self"
+fast_check: "rule test of the cure"
+deep_check: "landing gate"
 ---
 
 # FIX.2331 — The land in front of 16 rock mouths lies higher than their sill and covers the foot of the opening
