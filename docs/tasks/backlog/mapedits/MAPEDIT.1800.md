@@ -121,7 +121,9 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- In 101335 a distinct upper flight reads as DOWN to 8020. The south hut 104099 has no street-facing model or door masking the stair. South still enters the furnished interior, north returns. Keep 101335 north, east and west unchanged.
+- Two stair flights and the winding, railed lane form one UP/DOWN connection. Add no room, route command or compass exit. Preserve the server graph, both interiors, north/south input and room descriptions.
+- Check both approaches and returns, stair support, rail and door clearances, player visibility and the two saved report cameras on the new bake.
 
 ## Processing and acceptance
 
@@ -146,3 +148,7 @@ The user, 2026-12-30, answering for 1799 and 1800: "I want the keys North and so
 ## Note 2026-12-30
 
 POSTPONED by the user, 2026-12-30: "But dont do it right now, post pone, write this idea into the ticket, post the ticket to house kit session". Goes with MAPEDIT.1799 and 1800 as one edit. The idea (user's exact words in the note above; this is Hardening's reading of them): (1) Vineyards 8020, UP: a real exit up with a real stair; now it only looks like a lane running to 101335. (2) The long lane from the top of that stair to beside Steep Path 101335 stays, as a "fake road": decoration, no room, no compass exit of either room. (3) At the lane's end one more drawn way next to 101335, shown there as its exit DOWN; the player lands in 101335. (4) 101335 S: the exit to the upper legend home 104099 is overridden and not drawn, the home goes from the outside view (first wish: draw it, e.g. as a hut; "or delete ... indeed"). The game still has the exit, so whoever walks south must still land in a drawn inside. (5) Lower home 95144, north of 8020, stays. (6) Keys N and S: the user took that back ("Probably i am overreacting"). Test: every room represents its exits properly, each drawn way being one game exit in its true direction. Places now, space:rivendell-2 (x, y, level): 8020 at 398, -26.75, -2; 101335 at 398, -22, -2. Check the heights: stair, lane and upper way together must climb what the land climbs. See ADR 0497, 0502, 0504, 0506, 0551. Nothing is built.
+
+## Resumed 30 December 2026
+
+The user said “Pick the ticket about rivendell. I had an idea about eastern lane” and “Align with arch house kit how to proceed further.” This lifts the scheduling hold on MAPEDIT.1799 and MAPEDIT.1800 together. The later clarification above governs the two titles. House kit Rivendell coordinates the pair.
