@@ -7,6 +7,7 @@ extends "res://tests/test_support.gd"
 
 const OPENS_OUTSIDE: Array[String] = ["rules", "createticket", "loadmap"]
 const COMMAND_ARGS: Dictionary[String, Array] = {
+	"stat": [],
 	"comms": ["tell", "all", "only group", "nope"], "window": ["map", "inventory", "sheet", "skills", "keys", "keymap", "settings", "group", "grid", "line", "map on", "map off", "news", "guide off", "map maybe", "grid on", "transcript", "nope"],
 	"walk": ["forward", "north", "nope"], "ghost": ["forward", "north", "home", "nope"], "aim": ["flee"], "peek": ["reveal", "times", "keys", "stat", "exits", "nope"],
 	"camera": ["zoom-in", "zoom-out", "orbit"], "edit": ["earlier", "later", "search", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down", "nope"],
