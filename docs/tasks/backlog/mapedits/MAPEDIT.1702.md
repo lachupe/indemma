@@ -142,3 +142,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-30
 
 The user, 2026-12-30: "Tickets and send to corresponding sessions". Goes to the House kit track. Fix written by Hardening, not reviewed: commit e956a6d015 on origin/fix/reports-models-1230 (Tharbad miniature rebuilt; the three models of Bake 2 were made without cc32e7ab24). Take that commit alone: the branch also holds Curving Bridge work that is not finished.
+
+## Note 2026-12-30
+
+Reviewed by House kit by reading (builder: Hardening). On branch house-kit/after-bake2-1230 @ c8214242b8, for the bake after Bake 2. The commit rebuilds the three models only; test_tharbad_small passes, so they match the generator of cc32e7ab24. Not closed: test_tharbad_small_baked and both reported cameras after the bake.
