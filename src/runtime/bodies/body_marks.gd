@@ -61,11 +61,15 @@ func set_chosen(on: bool) -> void:
 		chosen_ring.visible = on
 
 func pick_ring(mesh: Mesh, colour: Color, lift: float) -> MeshInstance3D:
+	var ring: MeshInstance3D = ring_piece(mesh, colour)
+	ring.position.y = lift
+	view.add_child(ring)
+	return ring
+
+static func ring_piece(mesh: Mesh, colour: Color) -> MeshInstance3D:
 	var ring := MeshInstance3D.new()
 	ring.mesh = mesh
 	ring.material_override = MaterialLibrary.standard(colour, 1.0, MaterialLibrary.UNSHADED)
-	ring.position.y = lift
-	view.add_child(ring)
 	return ring
 
 static func dashed_ring() -> ArrayMesh:
@@ -100,7 +104,7 @@ func set_spirit(on: bool) -> void:
 	var spirit_material: ShaderMaterial = MaterialLibrary.shaded(EntityView.SPIRIT_SHADER)
 	for node: Node in view.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
-		if mesh.get_parent() is FireView:
+		if mesh.get_parent() is FireView or owns(mesh):
 			continue
 		if on:
 			_solid[mesh.get_instance_id()] = [mesh.material_override, mesh.cast_shadow]
@@ -373,4 +377,5 @@ func overlaid() -> bool:
 static func warm_drawn() -> Array[Dictionary]:
 	return [{"material": MaterialLibrary.shaded(EntityView.SPIRIT_SHADER), "on": [ShaderWarmup.ON_FIGURES]},
 		{"material": MaterialLibrary.shaded(SHELL_SHADER), "on": [ShaderWarmup.ON_FIGURES]},
-		{"material": tint_material(), "on": [ShaderWarmup.ON_FIGURES]}]
+		{"material": tint_material(), "on": [ShaderWarmup.ON_FIGURES]},
+		{"piece": ring_piece(dashed_ring(), CHOSEN_COLOUR)}]
