@@ -6,6 +6,14 @@
 
 The user chose junctions first, the eight-room east shift and selective inner instances. The order below is the architectural lead's recommendation. Dimensions are measured starting points for Claude to challenge. Approval of the direction does not make the paper geometry safe to ship. This sequence replaces the earlier bridge-first and Halls-of-Fire-first trials. Keep the remaining [regional work](moria-design.md#order-of-work) in view.
 
+## Current milestone · Joined layout for inspection · 30 December 2026
+
+The user asked “I'd like to get to some milestone. Backbone and difficult parts in general placed and the landed for chrcking or something”. Finish the joined placement before another round of surface work. Codex owns the combined layout and acceptance. Claude joins the trial footprints and builds the inspection view. Moria High checks the ten district links. The landing coordinator owns any package.
+
+- Inspect the west entrance to the East Gate and back in one coordinate system. Follow exits at the fork, Crossroads, folded Mustering stair, Bridge and lower junctions. Keep the eight-cell shift, shaft, landing, gathering floor, open drops and ten-fighter throne. Identify reserved space and unbuilt connections explicitly.
+- Compare all room positions and exit pairs with the previous joined study. Check stops, swept passages, vaults, all 30 straight links, 13 crossings and 55 district links together. Preserve both approved mine boundaries. A blocked link remains visible in the report. Never hide a conflict by detaching a room.
+- Save the reproducible review build and a room-by-room change list privately. A graph tour establishes placement only. Before landing a playable section, check the candidate on the target game revision, review independently, prove continuous footing and returns in the normal camera and give the coordinator the gated branch and remaining holds. Coordinate bake inputs with the next package. Resume stone detail after the placement review.
+
 ## Work order · 29 December 2026
 
 The Moria architect in Codex owns the overall plan, room placement, route sections, the choice of architectural forms and visual review. Claude implements each bounded Moria task from that plan and returns the evidence. The Dwarven Kit session owns precise shared parts, their dimensions and their use in other dwarven places. Moria uses the shared profiles. Send a measured request to the kit owner when a needed piece is missing.
