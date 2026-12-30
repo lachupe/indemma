@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "No place of the form is left in src"}
 topic_plan: "self"
 fast_check: "repo check"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2383-hung-cloths-1230"
+worktree: "mume3d-bf-2383"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2383", "branch": "fix/2383-hung-cloths-1230", "started": "2026-12-30T05:59:49Z"}
 ---
 
 # FIX.2384 — Six more places may put an untyped empty list into a typed one
