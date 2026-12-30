@@ -26,6 +26,7 @@ var effects: Dictionary[String, Dictionary] = {}
 var classes: Dictionary[String, Dictionary] = {}
 ## The community table's name, in lowercase -> its seconds (only those with a timing).
 var timings: Dictionary[String, float] = {}
+var early: Dictionary[String, bool] = {}
 
 func load_file(path: String) -> bool:
 	var parsed: Dictionary = TypedRead.dict_of(JsonFile.read(path))
@@ -89,9 +90,12 @@ func word(name: String, severity: String = "") -> bool:
 func load_timings(path: String) -> bool:
 	var parsed: Dictionary = TypedRead.dict_of(JsonFile.read(path))
 	timings.clear()
+	early.clear()
 	var named: Dictionary = TypedRead.dict(parsed, "effects")
 	for key: Variant in named:
 		var seconds: float = TypedRead.num(TypedRead.dict_of(named[key]), "seconds", -1.0)
+		if TypedRead.flag(TypedRead.dict_of(named[key]), "ends_early_when_hit"):
+			early[str(key).to_lower()] = true
 		if seconds > 0.0:
 			timings[str(key).to_lower()] = seconds
 	return not timings.is_empty()
@@ -102,5 +106,10 @@ func seconds_of(name: String) -> float:
 	var row: Dictionary = effect_of(name)
 	if TypedRead.flag(row, "contested"):
 		return -1.0
-	var key: String = TypedRead.text(row, "community", name).to_lower()
-	return timings.get(key, -1.0)
+	return timings.get(community_name(name), -1.0)
+
+func community_name(name: String) -> String:
+	return TypedRead.text(effect_of(name), "community", name).to_lower()
+
+func ends_early(name: String) -> bool:
+	return early.has(community_name(name))

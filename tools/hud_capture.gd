@@ -233,7 +233,10 @@ func take_effects() -> void:
 	var names: Array = ["armour", "shield", "sanctuary", "bless", "strength", "miruvor", "poison", "noquit", "tiredness"]
 	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": 42, "pb": 55, "affects": names, "condition": ["hungry"],
 		"wounds": ["a grievous wound at the left leg (dirty)", "a light wound at the head (clean)"]})])
-	var listed_now: Array = names.map(func(name: String) -> Dictionary: return {"name": name, "since": 1000.0, "source": "line"})
+	var ages: Array = [1010.0, 130.0, 250.0, 31.0, 1600.0, 5.0, 42.0, 12.0, 75.0]
+	var at: float = app.char_sheet.affects.now()
+	var listed_now: Array = range(names.size()).map(func(index: int) -> Dictionary:
+		return {"name": names[index], "since": at - float(ages[index]), "source": "line"})
 	listed_now.append({"name": "wound", "source": "stat", "severity": "grievous", "location": "left leg", "state": "dirty"})
 	listed_now.append({"name": "wound", "source": "stat", "severity": "light", "location": "head", "state": "clean"})
 	link.feed([ProtocolFrames.char_affects(listed_now)])
