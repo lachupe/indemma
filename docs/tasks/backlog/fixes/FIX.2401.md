@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Ost-in-Edhil worker"
 verification: {"scenario": "Water open under decks and to level banks; every dry roof under a built room closed; no rock through a floor"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead tests.test_cave_shell"
 deep_check: "tests/test_cave_shell_shipped.py and an in-memory before/after of every frame with a built room over a cave"
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+stage: "in-progress"
+branch: "fix/2401-shell-water-under-decks"
+worktree: "mume3d-shell-water"
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-shell-water", "branch": "fix/2401-shell-water-under-decks", "started": "2026-12-30T11:27:44Z"}
 ---
 
 # FIX.2401 — A cave's water opens to the bridge and the banks built over it, and no rock stands through their floors
