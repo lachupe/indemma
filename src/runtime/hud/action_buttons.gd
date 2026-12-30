@@ -129,6 +129,8 @@ var _unkept: Dictionary = {}
 var exchanged: Dictionary = {}
 var _under: Dictionary = {}
 var _shown_for: String = ""
+var _kept_name: String = ""
+var _kept_slug: String = ""
 var inputs: HudInputs
 var add: Button
 var menu: PopupMenu
@@ -938,7 +940,12 @@ func filled_by_table() -> bool:
 	return kind != EXTRAS
 
 func character() -> String:
-	return ProfileStore.tidy_name(targets.vitals.character) if targets != null and targets.vitals != null else ""
+	var named: String = ProfileStore.tidy_name(targets.vitals.character) if targets != null and targets.vitals != null else ""
+	var slug: String = str(profile.get("slug", ""))
+	if not named.is_empty() or slug != _kept_slug:
+		_kept_name = named
+		_kept_slug = slug
+	return _kept_name
 
 func record(create: bool) -> Dictionary:
 	var kept: bool = profile.has("slug")
