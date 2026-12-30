@@ -6,42 +6,40 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "all 8 utility and reader windows share WindowShell anatomy with neutral header Refresh beside Close, zero body Refresh, and DialogQueries freshness"}
+topic_plan: "self"
+fast_check: "unified_windows_smoke.gd across all 8 migrated windows"
+deep_check: "landing gate (16/16 Godot smokes, 12/12 Python) + visual check of People/Whois and News"
 ---
 
 # FEAT.907 — Align sibling reader and utility windows to unified WindowShell
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: "Invent and follow ONE system. Tabs are above, output is somewhere there, some options in the same place... Put the refresh button on the tools bar, near the close button. Do refreshes automatically. Do not write output into the log." (the user, 2026-12-29; Branch 3 of `storage/ux-redesign/DESIGN.md`).
+Outcome: Align all 7 sibling reader and utility windows (`GlobalReaderWindow`, `RoomReaderWindow`, `TrophiesWindow`, `SkillsWindow`, `CharacterSheetWindow`, `GroupWindow`, `CommsDrawer`) to the unified `WindowShell` anatomy and `DialogQueries` freshness/quiet-query contract, plus add `tests/unified_windows_smoke.gd` verifying the shell contract across all 8 migrated windows.
+Depends on: FEAT.906 (`feat/window-shell-people-1229 @ d44e2fd37a`).
+Constraints: ADR 0595, ADR 0491, Godot 4.7.2 strict typing, zero exit leaks, no raw `Color(...)`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- All 8 windows (`SkillIntelWindow`, `GlobalReaderWindow`, `RoomReaderWindow`, `TrophiesWindow`, `SkillsWindow`, `CharacterSheetWindow`, `GroupWindow`, `CommsDrawer`) share one header with neutral `↻` Refresh beside `×` Close, zero body Refresh buttons, and consistent TabBar / controls / body / footer anatomy.
+- `GlobalReaderWindow` uses a real `TabBar` (`News | Justice | FAQ | Help | Maps | Weather | Viewed` with `War`, `Conquerors`, `Warlords`, `Explorers`) and moves `Next unread` / `Catch up` into the controls strip; `RoomReaderWindow` auto-loads on open.
+- `tests/unified_windows_smoke.gd` and all sibling window smokes pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `rented.sh gate feat/unified-reader-and-utility-windows-1229 --landing --add-test=unified_windows_smoke.gd --add-test=wave4_dialogs_smoke.gd --add-test=trade_windows_smoke.gd --add-test=skills_window_smoke.gd --add-test=group_window_smoke.gd --add-test=comms_look_smoke.gd --add-test=comms_pin_smoke.gd --add-test=window_frame_smoke.gd --add-test=window_shell_smoke.gd --add-test=people_lookup_smoke.gd --add-test=dialog_queries_smoke.gd` PASSED (16/16 Godot smokes, 12/12 Python modules, `gdlint` 0, gate record on arch).
+- Independent review `b0be9cd0` findings all resolved (`6aa719b4ba` -> `921f30d98c`).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Design spec: `storage/ux-redesign/DESIGN.md` (Sections 2, 7, 8, 9 Branch 3).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30 +01:00
+Commit: `feat/unified-reader-and-utility-windows-1229` @ `921f30d98c748296b8067c8696fd675d5f95da0c`
+Implemented: Migrated `GlobalReaderWindow`, `RoomReaderWindow`, `TrophiesWindow`, `SkillsWindow`, `CharacterSheetWindow`, `GroupWindow`, `CommsDrawer` to unified `WindowShell` + `DialogQueries`; added `tests/unified_windows_smoke.gd`.
+Validation: Landing gate PASSED (16/16 Godot smokes, 12/12 Python, gate record on arch).
+Next action: Coordinator lands `feat/unified-reader-and-utility-windows-1229` @ `921f30d98c748296b8067c8696fd675d5f95da0c` (no-bake; includes `FEAT.905` + `FEAT.906`).
+Blockers / unverified: none
