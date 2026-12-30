@@ -10,6 +10,7 @@ verification: {"scenario": "A shut gate hung from its other side has the size an
 topic_plan: "self"
 fast_check: "gate_unknown_beyond_smoke"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2370 — A shut gate hung from its other side stands in the wrong size or height
