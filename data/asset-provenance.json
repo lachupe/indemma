@@ -37323,6 +37323,13 @@
 			"note": "Fornost street and civic landmark props (FEAT.633), passage buttresses and tower foot (MAPEDIT.1643)"
 		},
 		{
+			"id": "textured-props-1230",
+			"source": "in-house (tools/house_lab/textured_props.py)",
+			"license": "project",
+			"imported": "assets/house_parts/textured_props",
+			"note": "Rivendell arcade window and mirror arcade, Fornost library bookcase, worn in the house kit's scanned materials (FEAT.922)"
+		},
+		{
 			"id": "havens-landmarks-1226",
 			"name": "Grey Havens (Harlond) landmark structures and interiors (H1-H3)",
 			"author": "modelled by the project with tools/house_lab/havens_landmarks.py",

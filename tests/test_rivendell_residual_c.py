@@ -13,7 +13,7 @@ import numpy as np
 from bake.layout_py import overlay_check
 from bake.side_pieces import side_kits
 from tests.test_forlond_details import _boxes_overlap_3d, _coplanar_overlaps, _mesh_triangles, _way_corridor_is_free
-from tools.house_lab import bree_details, part_mesh, rivendell_landmarks, rivendell_residual_c
+from tools.house_lab import bree_details, part_mesh, rivendell_landmarks, rivendell_residual_c, textured_props
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets" / "house_parts" / "rivendell_residual_c"
@@ -189,8 +189,8 @@ class RivendellResidualCTest(unittest.TestCase):
     def test_catalogue_stand_ins_and_provenance_match_glbs(self) -> None:
         valid_shapes = _stand_in_shapes()
         for key, fname, shape, _batch in PARTS:
-            path = ASSETS / fname
-            res_path = f"res://assets/house_parts/rivendell_residual_c/{fname}"
+            path = (textured_props.OUT_DIR if Path(fname).stem in textured_props.PARTS else ASSETS) / fname
+            res_path = f"res://{path.relative_to(ROOT).as_posix()}"
             lo, hi = part_mesh.bounds(part_mesh.read(path))
             size = hi - lo
             row = self.imported[key]
