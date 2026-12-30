@@ -230,7 +230,8 @@ func filing_and_updates() -> void:
 func changing_details() -> void:
 	var path: String = "user://mobs_smoke_details_%d.json" % OS.get_process_id()
 	var own_path: String = "user://mobs_smoke_details_own_%d.json" % OS.get_process_id()
-	write(path, {"about": "shipped", "schema": 2, "mobs": {"horse": {}, "man": {"sources": {"examined": [{"description": "Shipped text.", "equipment": []}]}}}})
+	write(path, {"about": "shipped", "schema": 2, "mobs": {"horse": {"names": ["A horse"]}, "man": {"sources": {"examined": [
+		{"description": "Shipped text.", "equipment": [], "at": "2026-09-23", "with": "examine man"}]}}}})
 	write(own_path, {"mobs": {
 		"man": {"sources": {"examined": [{"description": "Half a reply", "looked_at": 5}]}},
 		"old bear": {"sources": {"examined": [{"description": "A bear.\nThe old bear looks pretty hurt.", "equipment": []}]}}}})
@@ -274,6 +275,12 @@ func changing_details() -> void:
 	check(told.is_empty() and db.mobs["cook"]["examined"]["equipment"] == ["<worn on body>       a white shirt"]
 		and db.entry("cook")["description"] == "A cook at work.",
 		"other clothes, another day or other line breaks queue nothing and replace nothing: %s" % [told])
+	db.room = "mume:9"
+	for met: String in ["man", "cook"]:
+		db.record_seen(9, {"name": "a " + met, "type": "npc", "desc": "A %s is here." % met, "flags": ["hidden"], "labels": ["folk"]})
+		db.save_file()
+		check(told.is_empty() and db.entry(met).get("rooms", []) == ["mume:9"],
+			"meeting an examined %s in a new room is kept here and queues nothing: %s" % [met, told])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(own_path))
 	db.free()
