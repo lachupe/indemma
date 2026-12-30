@@ -23,7 +23,7 @@ model) goes out as one `update` record `{store: items|exits|mobs|rooms, key, ent
    The user reviews it, or this session does when the user says so: the words are the game's own; a conflict is a case for the
    user, never silently decided; keep every look word (never drop them).
 3. On a fresh branch off the latest origin/main: `python3 tools/finds.py apply-updates <storage>/finds-updates/<file>.json`
-   (preview), then `--write`: deep-merges the taken entries (dictionaries merged, leaves and lists replaced, new keys added),
+   (preview), then `--write`: merges the taken entries (dictionaries merged, leaves replaced, lists joined with main's first, new keys added; off-map rooms, passing states, the names in `<storage>/finds-updates/players.txt` and shipped models stay out; rules in `tools/finds_updates.py`), runs `tools/mob_sides.py` and HOLDS a creature whose race or side would change (show it to the user; a line in `data/mobs/sides_hand.json` settles it),
    a room update is written into its room of the seed (then a bake is due), a room the map lacks is only shown;
    marks the records taken/dropped in keep/ and deletes them on the Worker. It refuses a branch not on origin/main. Repeating it
    changes nothing.

@@ -10,6 +10,9 @@ signal knowledge_reset
 # the last Room.Info and the refresh queued. The profile and its knowledge stay the explorer's.
 
 const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
+const BY_CLICK: String = "your click"
+const BY_PROFILE: String = "this character's own setting"
+const BY_NEW_PROFILE: String = "a new character"
 
 ## The explorer's ports (Contexts, ARCH.17): the map, the profile and its knowledge, the HUD and the body's eyes.
 var ports: Contexts
@@ -55,6 +58,9 @@ var _room_info_pending: String = ""
 ## Whether that Room.Info was an arrival, or only the first one heard since the game was attached,
 ## which may be MMapper's replay of where the character already stood.
 var _room_info_arrival: bool = false
+var _mode_shown: bool = false
+var _mode_known: bool = false
+var _mode_slug: String = ""
 
 ## The profile's map progress: the body has come into room `id` from room `from`, by a step when
 ## `walk`. A visit is "live" only where MUME itself said so: MMapper, attached to the game, reports
@@ -127,9 +133,16 @@ func note_room_info(payload: Variant) -> void:
 	_room_info_arrival = not _room_info_id.is_empty() and said != _room_info_id
 	_room_info_id = said
 	_room_info_pending = said
-	if ports.body_view.body_confirmed and ports.map.catalogue() != null and ports.map.catalogue().room_table.has(ports.body_view.body_room) \
-			and ports.map.catalogue().room_table.server_of(ports.body_view.body_room) == said:
-		note_visit(ports.body_view.body_room, ports.body_view.body_room)
+	count_room_stood_in(_room_info_arrival)
+
+func count_room_stood_in(arrival: bool) -> void:
+	var catalogue: MapCatalogue = ports.map.catalogue()
+	var room: String = ports.body_view.body_room
+	if not ports.body_view.body_confirmed or catalogue == null or not catalogue.room_table.has(room) or catalogue.room_table.server_of(room) != _room_info_id:
+		return
+	_room_info_arrival = arrival
+	_room_info_pending = _room_info_id
+	note_visit(room, room)
 
 ## The game has gone, or MMapper has: no Room.Info heard so far is evidence any more.
 func forget_room_info() -> void:
@@ -246,17 +259,41 @@ func discovery_character_matches() -> bool:
 	var seen: String = ports.session.vitals.character if not ports.session.vitals.character.is_empty() else str(ports.session.vitals.status.get("name", ""))
 	return not seen.is_empty() and seen.to_lower() == expected.to_lower()
 
-## Map > Discovery mode: the map as the character has discovered it, or the whole of it. Either way at
-## once, and either way nothing is forgotten or granted: what is found while it is off is kept, and the
-## whole map shown then is not taken as found.
 func toggle_discovery() -> void:
 	if ports.session.profile().is_empty():
 		ports.ui.flash("Choose a profile (a click on the avatar) to keep discovery progress.")
 		return
+	switch_mode()
+	announce_mode(BY_CLICK)
+
+func switch_mode() -> void:
 	ports.session.profiles().set_field_now(ports.session.profile(), "mode", "cartographer" if discovery_enabled() else "explorer")
 	if discovery_enabled():
 		navigator.end_peek()
 	refresh_discovery(true)
+
+func announce_mode(reason: String) -> void:
+	var on: bool = discovery_enabled()
+	var slug: String = str(ports.session.profile().get("slug", ""))
+	var switched: bool = on != _mode_shown and (_mode_known or ports.session.mume_upstream() == "connected")
+	_mode_known = true
+	_mode_shown = on
+	var notice: UnreadBanner = ports.ui.hud.mode_notice
+	if switched:
+		_mode_slug = slug
+		if not notice.open_requested.is_connected(restore_mode):
+			notice.open_requested.connect(restore_mode)
+		var now: String = "on: the map shows only what you have found" if on else "off: the map shows everything"
+		notice.offer("Discovery mode %s.\nReason: %s." % [now, reason], "Turn off" if on else "Turn on",
+				"Back to the mode from before", slug)
+	elif slug != _mode_slug:
+		notice.dismiss()
+
+func restore_mode(slug: String) -> void:
+	if slug != str(ports.session.profile().get("slug", "")) or discovery_enabled() != _mode_shown:
+		return
+	switch_mode()
+	_mode_shown = discovery_enabled()
 
 func discovery_door_open(id: String, direction: String) -> bool:
 	var doors: Object = ports.session.readers.doors
