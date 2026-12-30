@@ -88,6 +88,7 @@ ROAD_STYLES = ("trail", "dirt", "gravel", "paved")
 STREET_FLOORS = ("earth", "sand", "gravel", "cobbles", "broken", "paved")
 BOUNDARY_SIDES = ("west", "north", "east", "south")
 PATH_COURSES = ("straight",)
+HILL_COURSE_WIDTH = (1.6, 8.0)
 BOUNDARY_KINDS = ("stone", "rock", "hedge", "none")
 TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall")
 ELVEN_ROOFS = ("white_tile", "weathered_shingle")
@@ -917,10 +918,31 @@ def valid_places(value):
     return True
 
 
+def valid_hill_course(value):
+    if not isinstance(value, dict) or not {"points", "width"} <= set(value) <= {"points", "width", "stairs"}:
+        return False
+    points, stairs = value["points"], value.get("stairs", [])
+    if not isinstance(points, list) or len(points) < 2 or not isinstance(stairs, list):
+        return False
+    if not all(isinstance(point, list) and len(point) == 2 and all(finite_number(part) for part in point) for point in points):
+        return False
+    if any(points[i] == points[i + 1] for i in range(len(points) - 1)):
+        return False
+    if not finite_number(value["width"]) or not HILL_COURSE_WIDTH[0] <= float(value["width"]) <= HILL_COURSE_WIDTH[1]:
+        return False
+    if not all(finite_number(at) and float(at) == math.floor(float(at)) and 0 <= float(at) < len(points) - 1 for at in stairs):
+        return False
+    return all(float(a) < float(b) for a, b in zip(stairs, stairs[1:]))
+
+
 def valid_path_course(value):
     if not isinstance(value, dict) or not value:
         return False
     for side, said in value.items():
+        if side == "up":
+            if not valid_hill_course(said):
+                return False
+            continue
         if side not in BOUNDARY_SIDES:
             return False
         if isinstance(said, list):
