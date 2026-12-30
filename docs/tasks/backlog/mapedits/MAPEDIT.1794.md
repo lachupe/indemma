@@ -15,12 +15,12 @@ topic_plan: "self"
 fast_check: "click_views_smoke containers_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 landed: "650084891bc7 2026-12-30"
-review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "hold", "check": ["containers_smoke"], "remaining": "A click on a fresh corpse before the room is listed again sends \"examine corpse\"; no card opens.", "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "650084891bc7 2026-12-30", "holders": ["indemma-reviewer (fresh, landed state)"], "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 stage: "in-progress"
 branch: "fix/one-corpse-1230"
 worktree: "mume3d-hs-models"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "fix/one-corpse-1230", "started": "2026-12-30T21:43:15Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-31", "sha": "fa8e860b8dd5", "verdict": "land", "check": ["room_contents_smoke", "containers_smoke"], "source": "storage/topics/hardening-1230/review-1794.md", "held_by": ["indemma-reviewer (fresh, landed state)"], "answers": "the click sends no examine any more and opens the card; a container resend keeps the corpse; same reviewer read fa8e860b8d and says land", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1794 — could not click on the corpse until i looked in the room. The yellow marker is also not really requi
@@ -180,3 +180,15 @@ The user, 2026-12-30, asked whether a click on a fresh corpse should examine it 
 ## Follow-up 2026-12-30
 
 FEAT.923: the corpse goes at MUME's own line "slowly decays into dust".
+
+## Independent review 2026-12-31 · fa8e860b8dd5 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-31
+- sha: fa8e860b8dd5
+- verdict: land
+- check: room_contents_smoke, containers_smoke
+- source: storage/topics/hardening-1230/review-1794.md
+- held_by: indemma-reviewer (fresh, landed state)
+- answers: the click sends no examine any more and opens the card; a container resend keeps the corpse; same reviewer read fa8e860b8d and says land
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
