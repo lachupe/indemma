@@ -78,3 +78,7 @@ Blockers / unverified: see the evidence
 - remaining: 8t's second real run at 0 tiles; per table row after BAKE.184
 - source: <storage>/bake-review-1221/checks/morning/REVIEW-149.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Audit 2026-12-30
+
+Done: 4e8d14e3f1, 41b4a144bc, 58790170c5, d15757eaa2 on main, tests in test_room_tiles.py. The bake-rules row 4.2 filed under this ticket belongs to BAKE.190. <storage>/bake-improve-1230/audit/E.md
