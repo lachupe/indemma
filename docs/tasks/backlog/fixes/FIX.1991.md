@@ -1,23 +1,20 @@
 ---
 id: "FIX.1991"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit Rivendell"
+owner: "unassigned"
 requests: ["a2a70c86f29a523a549182169230838e", "dbccc4e37a0f5221e78cf4b6963bb864", "abf1f3af4d007b0055014609be7a7ddc"]
 verification: {"scenario": "An open path beneath the automatic house keeps its full width and the door works both ways.", "visual": "The path in 101329 and the arch in 105212 show no floating exterior."}
 topic_plan: "self"
 fast_check: "tests.test_layout_py_placement.LegendHouseTest"
 deep_check: "Inspect the two approaches and enter the west study in both directions after baking."
 implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "01a2b519-b087-72a1-b066-a858a9728f49", "House kit Rivendell", "House kit Rivendell pine"]
-stage: "in-progress"
-branch: "fix/rv-shells-1228"
-worktree: "mume3d-rv-shells-1228"
-stage_note: "Verify remaining defects against NB5, fix only demonstrated issues and capture after landing."
-assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-shells-1228", "branch": "fix/rv-shells-1228", "started": "2026-12-28T12:36:08Z"}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1991 — Rivendell shows floating upper boxes and a neighbouring instance on the pine approach
@@ -305,3 +302,9 @@ NB5 main a3dc2e22ee. Packed study has no exterior footprint, no roof plan and bo
 ## House kit check 2026-12-30
 
 Fix e582efed87 is on main. The pictures of 28 December (storage/topics/rivendell-final-1228/checks) show no floating house at the pine path and the arch. The saved elevated cameras were not replayed.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
