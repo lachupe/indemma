@@ -448,9 +448,10 @@ def wears_the_houses_wall(edge, f, held):
     return bool(across.get("roofed")) and not face.get("roofed") and bool(face.get("of")) and face["of"] not in held
 
 
-def rest_edge(key, line, low, high, faces_left):
+def rest_edge(key, line, low, high, faces_left, town=None):
     """The closed edge `key` along `low` to `high` of line (axis, place), with the facts of each (room, side, its edge) of `faces_left` as its
-    faces a and b. An open room's face that is the front of the house it shares its edge with ends with that house (MAPEDIT.1641)."""
+    faces a and b. An open room's face that is the front of the house it shares its edge with ends with that house (MAPEDIT.1641). Where no face
+    has a kit and none says why it is open, each wears the `town`'s own wall (town_face(), MAPEDIT.1779)."""
     (k, place), rest = line, {"key": key, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)"}
     rest["stretch"] = [[low, place], [high, place]] if k == 1 else [[place, low], [place, high]]
     for to, (room, side, face) in zip("ab", faces_left, strict=False):
@@ -460,6 +461,9 @@ def rest_edge(key, line, low, high, faces_left):
         for name in names:
             if face.get(name + "_" + f) is not None:
                 rest[name + "_" + to] = face[name + "_" + f]
+    if town and not (rest.get("kit_a") or rest.get("kit_b")) and not any((rest.get("closure_" + f) or {}).get("open_by") for f in "ab"):
+        plain, low = town["face"], town["low"].get(key)
+        rest.update({"kit_" + f: dict(plain, low=low) if low else dict(plain) for f, _ in zip("ab", faces_left, strict=False)})
     keep_own_inside(rest)
     kit = rest.get("kit_a") or rest.get("kit_b")
     if kit:
@@ -482,13 +486,32 @@ def return_face(mine, rid, side, edge):
             name = source.get("face_kit", "")
             if not name or not wall_kits.row(name).get("return_walls") or source.get("look"):
                 continue
-            fields = ("kit", "face_kit", "family", "built", "cause", "roofed", "tint", "palette", "saturation", "culture")
-            plain = {k: source[k] for k in fields if k in source}
-            return {**edge, face: plain}
+            return {**edge, face: plain_face(source)}
     return edge
 
 
-def rests(here, rects, edges, deck=0, city=frozenset()):
+PLAIN_FIELDS = ("kit", "face_kit", "family", "built", "cause", "roofed", "tint", "palette", "saturation", "culture")
+
+
+def plain_face(source):
+    return {k: source[k] for k in PLAIN_FIELDS if k in source}
+
+
+def town_face(place, edges):
+    """{"face", "low"}: the plain wall a town closes its streets with where no room's kit does (wall_kits.json `returns`: the place's kit), in the
+    colours most of that kit's own walls on this storey wear, and its parapets' heights by side key; None where the place names no kit or has
+    no such wall (MAPEDIT.1779)."""
+    said = wall_kits.return_row([place])
+    kit = said.get("kit")
+    worn = [plain_face(e[f]) for e in edges if e.get("kind") in COURSE_KINDS for f in ("kit_a", "kit_b") if kit and (e.get(f) or {}).get("face_kit") == kit]
+    plain = [f for f in worn if not f.get("roofed")]
+    if not plain:
+        return None
+    count = Counter(json.dumps(f, sort_keys=True) for f in plain)
+    return {"face": json.loads(min(count, key=lambda f: (-count[f], f))), "low": said.get("low", {})}
+
+
+def rests(here, rects, edges, deck=0, city=frozenset(), town=None):
     """The closed edges of a storey's rooms' own walls past their ways (FIX.417): a room wider than a cell met by fewer rooms across than its side is
     long has an edge per room across, each on the stretch the two share (coarse_bodies.stretch_of()), and the rest of the side, where no edge stands,
     is the room's own wall or course by its side's letter, as a side with no way (a closed edge with no room across): one edge per stretch left,
@@ -533,12 +556,12 @@ def rests(here, rects, edges, deck=0, city=frozenset()):
                 if face[1] in ("north", "east") and across[1] == sc.opposite(face[1]) and min(hi, high) - max(lo, low) > REST_LEAST:
                     both = (max(lo, low), min(hi, high))
                     pair = sorted((face, across), key=lambda f: f[0])
-                    out.append(rest_edge(side_key.shared_rest_key(*pair[0][:2], *pair[1][:2]), (k, place), *both, pair))
+                    out.append(rest_edge(side_key.shared_rest_key(*pair[0][:2], *pair[1][:2]), (k, place), *both, pair, town))
                     cover[face[:2]].append(both)
                     cover[across[:2]].append(both)
         for lo, hi, face, place in left:
             for low, high in uncovered(lo, hi, cover[face[:2]]):
-                out.append(rest_edge(side_key.rest_key(*face[:2], count[face[:2]]), (k, place), low, high, [face]))
+                out.append(rest_edge(side_key.rest_key(*face[:2], count[face[:2]]), (k, place), low, high, [face], town))
                 count[face[:2]] += 1
     return sorted(out, key=lambda e: (e["a"], SIDES.index(e["dir_a"]), e["stretch"]))
 
@@ -655,7 +678,7 @@ def hill_front(here, e):
     return dict(e, stretch=[[a + t * (b - a) for a, b in zip(p, q, strict=True)] for t in portal["hill_flank"]])
 
 
-def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None, support=None, beside=(), stands=None, grounds=None, reliefs=None, borne=None):
+def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), land=None, support=None, beside=(), stands=None, grounds=None, reliefs=None, borne=None, place=""):
     from bake.side_pieces import side_pieces as sp
     world = storey_world(base, frame_rooms, rids, models, stands)
     if beside:
@@ -670,8 +693,9 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     if not here:
         return None
     seen, chosen, course, kit, client, ways, planks = set(), [], set(), set(), set(), set(), {}
+    open_ways = frozenset(wall_kits.return_row([place]).get("open", ()))
     own = [sc.void_way(e) for rid in sorted(here) for e in edges_of.get(rid, ())]
-    remaining = rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city)
+    remaining = rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city, town_face(place, own))
     own = [hill_front(here, e) for e in own]
     world["ring_edges"] = [e for e in own if edge_deck(here, e) == deck]
     world["storey_edges"] = own
@@ -699,6 +723,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
                 kit.add(one["key"])
         elif not way_edge(e, here, how):
             continue
+        elif e["key"] in open_ways:
+            pass
         elif e["key"] not in city and (how is None and course_way(e, frame_rooms, here) or how == "field" and field_way(e, here) or seat_way(world, e, frame_rooms)):
             ways.add(e["key"])
         chosen.append({k: v for k, v in e.items() if k != "coarse" and (k != "beside" or v in here)})
@@ -1023,7 +1049,7 @@ def _storey_job(shared, job):
                       land=(shared.get("lands") or {}).get(fid), support=shared.get("support") if fid == "" and storey == 0 else None,
                       beside=shared.get("beside") or () if fid == "" and storey == 0 and deck == 0 else (), stands=(shared.get("stands") or {}).get(fid),
                       grounds=(shared.get("grounds") or {}).get(fid), reliefs=(shared.get("reliefs") or {}).get(fid),
-                      borne=shared.get("borne") if fid == "" and storey == 0 else None)
+                      borne=shared.get("borne") if fid == "" and storey == 0 else None, place=fid)
 
 
 def storey_alone(shared, job):

@@ -414,6 +414,14 @@ def placed_kits(spaces):
     return stands_for(place_row(spaces))
 
 
+def return_row(spaces):
+    """How a place closes a street's side beside its way where no room's own kit does ({} where it says nothing): `kit`, and `low`, the height
+    of its parapet by side key where the place stays open to the eye (a park's, a quay's), and `open`, the keys of the ways nothing stands
+    beside (a pier's end where a ship lies)."""
+    returns = part("returns")
+    return next((returns[space] for space in spaces if space in returns), {})
+
+
 def placed_open(spaces):
     row = place_row(spaces)
     return isinstance(row, str) and bool(part("stand_ins")[row].get("open", False))
