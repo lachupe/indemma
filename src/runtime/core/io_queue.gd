@@ -40,7 +40,7 @@ static func install(root: Node) -> IoQueue:
 	queue.name = "IoQueue"
 	queue._last_input_ms = Time.get_ticks_msec()
 	Engine.set_meta(SHARED, queue)
-	root.add_child.call_deferred(queue)
+	Later.deferred(root.add_child, [queue])
 	queue.in_order(rotate_file.bind(PLAY_LOG, PLAY_LOG_LIMIT_BYTES), PLAY_LOG)
 	return queue
 

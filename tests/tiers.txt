@@ -1032,3 +1032,7 @@ window_shell_smoke fast
 unified_windows_smoke fast
 hill_lane_smoke fast
 unseen_portal_smoke fast
+model_leaf_smoke fast
+tower_found_doors_smoke fast
+graded_hall_map_smoke map
+graded_hall_smoke fast

@@ -142,6 +142,8 @@ var troubles: Array[Dictionary] = []
 var max_rows: int = 12
 var rows_used: int = 0
 var folded_troubles: PackedStringArray = []
+var lasting: PackedStringArray = []
+var _lasting_words: Dictionary[String, String] = {}
 var _slides: Dictionary = {}
 var _targets: Dictionary = {}
 var trouble_cells: Dictionary = {}
@@ -364,11 +366,14 @@ func record(effect: String, seconds: float) -> void:
 	all[who] = mine
 	store.set_field_now(profile, DURATIONS_FIELD, all)
 
-func learned(effect: String) -> float:
+func lengths(effect: String) -> Array:
 	var who: String = ProfileStore.tidy_name(flags.vitals.character) if flags.vitals != null else ""
 	var all: Dictionary = TypedRead.dict_of(profile.get(DURATIONS_FIELD))
-	var kept: Array = TypedRead.arr(TypedRead.dict_of(all.get(who)), effect)
-	if who.is_empty() or kept.is_empty():
+	return [] if who.is_empty() else TypedRead.arr(TypedRead.dict_of(all.get(who)), effect)
+
+func learned(effect: String) -> float:
+	var kept: Array = lengths(effect)
+	if kept.is_empty():
 		return -1.0
 	var sum: float = 0.0
 	for seconds: Variant in kept:
@@ -386,7 +391,57 @@ func countdown(effect: String) -> Dictionary:
 	if length <= 0.0:
 		return {}
 	var gone: float = maxf(affects.now() - told, 0.0)
-	return {"left": 1.0 - gone / length, "seconds_left": length - gone, "measured": mine > 0.0}
+	return {"left": 1.0 - gone / length, "seconds_left": length - gone, "gone": gone, "length": length, "measured": mine > 0.0}
+
+static func elapsed(seconds: float) -> String:
+	return SpellTimers.span(floorf(seconds + 0.001))
+
+func ticking(effect: String) -> String:
+	var entry: Dictionary = entry_of(effect)
+	var began_on: float = CharAffects.began_at(entry)
+	if began_on < 0.0:
+		return ""
+	var timer: Dictionary = countdown(effect)
+	if timer.is_empty():
+		return elapsed(affects.now() - began_on)
+	var length: float = timer["length"]
+	return "%s / %s" % [elapsed(float(timer["gone"])), SpellTimers.span(length)]
+
+func usual_words(effect: String) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if affects == null or CharAffects.began_at(entry_of(effect)) < 0.0:
+		return lines
+	var known_length: float = affects.places.seconds_of(effect)
+	var mine: Array = lengths(effect)
+	if known_length > 0.0:
+		lines.append("Usually lasts %s (community value)" % SpellTimers.span(known_length))
+	if not mine.is_empty():
+		lines.append("Yours lasted %s on average (last %d)" % [SpellTimers.span(learned(effect)), mine.size()])
+	if lines.is_empty():
+		lines.append("No usual time known")
+	if affects.places.ends_early(effect):
+		lines.append("Can end early when you are hit")
+	return lines
+
+func row_words(trouble: Dictionary) -> String:
+	var timed: bool = int(trouble.get("count", 1)) <= 1
+	var parts: PackedStringArray = [shown_word(trouble), ticking(str(trouble.get("effect", ""))) if timed else ""]
+	return "  ".join(Array(parts).filter(func(part: String) -> bool: return not part.is_empty()))
+
+func lasting_word(effect: String) -> String:
+	var words: String = _lasting_words.get(effect, "")
+	return words if Mark.width_for(cells[effect], words) <= size.x else ""
+
+func find_lasting() -> PackedStringArray:
+	var rows: Array[Dictionary] = []
+	if affects != null and playing():
+		for entry: Dictionary in affects.list():
+			var effect: String = entry["name"]
+			if places.has(effect) and bool(places[effect]["on"]) and CharAffects.began_at(entry) >= 0.0:
+				rows.append({"effect": effect, "ends": CharAffects.last_told(entry) + TypedRead.num(countdown(effect), "length", INF)})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a["ends"]) > float(b["ends"]) if a["ends"] != b["ends"] else order_of(str(a["effect"])) < order_of(str(b["effect"])))
+	return PackedStringArray(rows.map(func(row: Dictionary) -> String: return row["effect"]))
 
 func time(mark: Mark, effect: String) -> void:
 	var timer: Dictionary = countdown(effect)
@@ -416,9 +471,10 @@ func about_words(key: String) -> String:
 				var lines: PackedStringArray = [str(trouble.get("tooltip", trouble["word"]))]
 				if affects != null and int(trouble.get("count", 1)) <= 1:
 					var effect: String = str(trouble.get("effect", ""))
+					lines.append_array(usual_words(effect))
 					lines.append_array(affects.timing_of(entry_of(effect), countdown(effect)))
 				return "\n".join(lines)
-	return affects.tooltip_of(key, entry_of(key), countdown(key)) if affects != null else key.capitalize()
+	return affects.tooltip_of(key, entry_of(key), countdown(key), usual_words(key)) if affects != null else key.capitalize()
 
 func find_troubles() -> Array[Dictionary]:
 	var found: Dictionary = {}
@@ -608,15 +664,20 @@ func refresh() -> void:
 	var at: float = now()
 	var show: bool = playing() and not held_back
 	take_list(at)
+	lasting = find_lasting()
+	_lasting_words.clear()
+	for effect: String in lasting:
+		_lasting_words[effect] = ticking(effect)
 	var names: Array = places.keys()
 	names.sort_custom(func(a: String, b: String) -> bool:
 		return order_of(a) < order_of(b) if order_of(a) != order_of(b) else a < b)
 	for effect: String in names:
 		if not cells.has(effect):
-			var cell: Button = make_cell(effect.capitalize().replace(" ", ""), "", true)
+			var cell: Button = make_cell(effect.capitalize().replace(" ", ""), "", true, true)
 			cell.pressed.connect(func() -> void: open_card(effect))
 			cell.gui_input.connect(func(event: InputEvent) -> void: on_cell_input(effect, event))
 			var made := Mark.new()
+			made.mirrored = true
 			cell.add_child(made)
 			cell.visible = false
 			cells[effect] = cell
@@ -624,12 +685,14 @@ func refresh() -> void:
 		var button: Button = cells[effect]
 		paint(button, good_colour(effect))
 		var state: String = state_of(effect)
-		dress(marks[effect], effect, "", state in ["faded", "off"], state == "faded", waiting(effect), false, 0)
+		dress(marks[effect], effect, lasting_word(effect), state in ["faded", "off"], state == "faded", waiting(effect), false, 0)
 		time(marks[effect], effect if state in ["on", "bright"] else "")
 		KeyHints.set_hint(button, hint_of(effect))
 		(button as HudStyle.LiveTip).say(about_words(effect))
 		button.modulate = ModeLetters.waiting_fade(waiting(effect))
 	troubles = column_of(find_troubles(), at)
+	for trouble: Dictionary in troubles:
+		trouble["said"] = row_words(trouble)
 	var present: Dictionary = {}
 	for trouble: Dictionary in troubles:
 		var key: String = trouble["key"]
@@ -645,7 +708,7 @@ func refresh() -> void:
 			trouble_marks[key] = made
 		var cell: Button = trouble_cells[key]
 		paint(cell, trouble_colour(key))
-		dress(trouble_marks[key], str(trouble["picture"]), "" if terse else shown_word(trouble), false, false, false, true, int(trouble.get("count", 1)))
+		dress(trouble_marks[key], str(trouble["picture"]), "" if terse else str(trouble["said"]), false, false, false, true, int(trouble.get("count", 1)))
 		time(trouble_marks[key], str(trouble.get("effect", "")))
 		KeyHints.set_hint(cell, str(trouble["hint"]))
 		(cell as HudStyle.LiveTip).say(about_words(key))
@@ -685,13 +748,11 @@ func column_of(found: Array[Dictionary], at: float) -> Array[Dictionary]:
 	return kept
 
 func arrange(resizing: bool = false) -> void:
-	var signature: String = "%s|%s|%s|%s|%s" % [size, troubles.map(func(trouble: Dictionary) -> String: return str(trouble["key"])),
-		troubles.map(shown_word), max_rows, affects != null and affects.known]
+	var signature: String = "%s|%s|%s|%s|%s|%s" % [size, troubles.map(func(trouble: Dictionary) -> String: return str(trouble["key"])),
+		troubles.map(func(trouble: Dictionary) -> String: return str(trouble["said"])), max_rows, affects != null and affects.known, _lasting_words]
 	if signature == _arranged:
 		return
 	_arranged = signature
-	for cell: Button in cells.values():
-		cell.visible = false
 	unknown.visible = false
 	paint(unknown, ModeLetters.colour(self, ""))
 	for each: Label in _dots:
@@ -711,14 +772,14 @@ func arrange(resizing: bool = false) -> void:
 		folded_troubles.append(str(troubles[index]["word"]))
 	terse = false
 	for trouble: Dictionary in troubles:
-		if Mark.width_for(trouble_cells[trouble["key"]], shown_word(trouble)) > size.x:
+		if Mark.width_for(trouble_cells[trouble["key"]], str(trouble["said"])) > size.x:
 			terse = true
 	var row: int = 0
 	for index: int in range(count - 1, count - 1 - fit, -1):
 		var trouble: Dictionary = troubles[index]
 		var cell: Button = trouble_cells[trouble["key"]]
 		var mark: Mark = trouble_marks[trouble["key"]]
-		mark.word = "" if terse else shown_word(trouble)
+		mark.word = "" if terse else str(trouble["said"])
 		mark.queue_redraw()
 		place_row(cell, row, Mark.width_for(cell, mark.word), resizing)
 		row += 1
@@ -733,6 +794,17 @@ func arrange(resizing: bool = false) -> void:
 		row += 1
 	else:
 		paint(more, ModeLetters.colour(self, "off"))
+	var drawn: PackedStringArray = lasting.slice(maxi(lasting.size() - maxi(max_rows - row, 0), 0))
+	for effect: String in cells:
+		if not effect in drawn:
+			(cells[effect] as Button).visible = false
+	for index: int in range(drawn.size() - 1, -1, -1):
+		var effect: String = drawn[index]
+		var mark: Mark = marks[effect]
+		mark.word = lasting_word(effect)
+		mark.queue_redraw()
+		place_row(cells[effect], row, Mark.width_for(cells[effect], mark.word), resizing)
+		row += 1
 	if row != rows_used:
 		rows_used = row
 		minimum_size_changed.emit()

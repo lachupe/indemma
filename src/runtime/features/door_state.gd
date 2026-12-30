@@ -115,7 +115,7 @@ func _ready() -> void:
 	router.on_session_state(on_session_state)
 	ctx.map.window().child_entered_tree.connect(func(node: Node) -> void:
 		if node is MapRoomView and not room.is_empty():
-			dress_view.call_deferred(node))
+			Later.deferred(dress_view, [node]))
 
 func on_package(package: String, payload: Variant) -> void:
 	match package:
