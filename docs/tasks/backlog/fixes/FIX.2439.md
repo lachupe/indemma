@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Found 2026-12-30 in review 312 of FIX.964. tests/test_release_closure.py skips when there is no store checkout or no asset list (asset_census.py check returns 75), and it skipped on the rented machine. A bake gated only there could place a model that has left the release, and nothing would be red; the player would miss the model. Rule: a landing that carries a bake or changes data/release/ refuses a skipped closure check; it must have run and exited 0 in a checkout with the store. Tools only, no bake.
