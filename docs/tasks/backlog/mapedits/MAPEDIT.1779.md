@@ -126,3 +126,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1779.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-30
+
+Goes into the bake after Bake 2 (package wide1230 was frozen before this report).
