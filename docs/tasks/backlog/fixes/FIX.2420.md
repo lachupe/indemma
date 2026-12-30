@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Findings of the second review of FEAT.719 (4d902897ce)
+
+None of these blocks FEAT.719; all are rare. Builds on feat/719-command-marks-1230. 1. trade_state.gd on_lines() emits operation_changed also when the outcome did not change: with the shop window closed, more words on an unclear mend or purchase say "No clear answer" again and ask for the carried list again. Emit only at a changed outcome. 2. examine_popup.gd settle_consider(): after a Consider that ended without a verdict, a typed consider of another figure would be shown in the open dialog. 3. loot_dialog.gd close() keeps _doubted: a late answer can land on the receipt of a list opened again within about 5 s. 4. trade_state.gd correct(): a Retire refused at its second step reads "1 of 2 went; stopped" and not a red cross with MUME's words.
