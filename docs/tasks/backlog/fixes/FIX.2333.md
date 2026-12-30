@@ -90,3 +90,7 @@ The user decided, 2026-12-30, on "may the loose grey walls by 2463 become a fenc
 ## Note 2026-12-30
 
 ring_inner 4 (18807) in package wide1230: counter fault, not the world. The battlement's words give ten feet of spikes, so parapet() lays the stakes model; the census took it for a town ring. Fix on fix/2333-ring-counter-1230 @ e9981fe5ab, sent to the bake session.
+
+## Note 2026-12-30
+
+Ring counter: review said FIX FIRST (file mode, conditions untested, words read from either face). All fixed on fix/2333-ring-counter-1230 @ e9485857f3; each condition fails a test when broken; ring_inner 0 on wide1230. Gate waits for the new packs on the rented machine.
