@@ -177,3 +177,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
   course and the corner's gap. Its owner is MAPEDIT.915 (open).
 - Part 2 (a white elven town-wall set) is still open. It has no row in docs/model-requests.md and no owner. It needs a model request and the user's
   yes on the spend. Until then the Grey Havens ring is `stone` (Town_Wall_Stone_Module). The ticket stays open for part 2 only.
+
+## House kit check 2026-12-30
+
+Part 1 (the ring on the land sides) is on main. Stays open for part 2: in tonight's world the Grey Havens ring is still plain stone, not the white elven town wall.
