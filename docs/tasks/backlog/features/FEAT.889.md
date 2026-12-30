@@ -102,3 +102,7 @@ Architect, 30 Dec 03:29: version C adopted (junction 34353 at 4.1, bend 34354 at
 ## Note 2026-12-30
 
 Architect, 30 Dec 03:34: lake shore at -8.8, water stays -9.2; the plaza stays one continuous floor with flush courses of darker stone leading to the south mouth, no painted stripe. Paper plan of the north arm: mine junction 34367 at 2.0, footpath over the slab to 3.6, narrow walk sagging to -0.8; option to lower four Copper Road rooms so the walk has 7 m of dark under it instead of 2.8. 34 exits checked, nothing new bent or jumping. <storage>/durins-gate-1229/gate-north/gate-north.md, geometry.json. Nothing run.
+
+## Note 2026-12-30
+
+Mine stair on paper (storage/durins-gate-1229/gate-stair): an offset flight of 46 steps with four tight turns from the working face 34374 up to the walkways 37421, as both rooms' words say. Working face grows to 2 x 2 cells, no other room moves; the four upper rooms must be drawn as walkways round an open well. 18 exits: nothing new bent, jumping or overlapping, alone and on top of gate-east and gate-north. The game still counts it as a jump because it rises two storeys. Waits for the architect; nothing tested or in the map.
