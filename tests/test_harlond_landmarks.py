@@ -11,8 +11,8 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
-from tests import havens_models
 from bake.shared.grid import CELL_UNITS
+from tests import havens_models
 from tools.house_lab import havens_landmarks, part_mesh
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -173,7 +173,8 @@ class HarlondLandmarksTest(unittest.TestCase):
                 self.assertAlmostEqual(low[1], 0.0, places=3, msg=name)
                 piece_id = "havens_" + name.replace("-", "_")
                 row = catalogue[piece_id]
-                np.testing.assert_allclose(np.ptp(havens_models.vertices(row), axis=0) if row["kit"] == "havens-details" else high - low, [row["width"], row["height"], row["depth"]], atol=0.005, err_msg=name)
+                extent = np.ptp(havens_models.vertices(row), axis=0) if row["kit"] == "havens-details" else high - low
+                np.testing.assert_allclose(extent, [row["width"], row["height"], row["depth"]], atol=0.005, err_msg=name)
                 res_key = f"res://assets/house_parts/havens_landmarks/{name}.glb"
                 self.assertIn(res_key, stand_ins, res_key)
                 si = stand_ins[res_key]

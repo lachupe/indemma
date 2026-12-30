@@ -94,7 +94,6 @@ class HarlondCivicTest(unittest.TestCase):
                     verts = part_mesh.read(harlond_civic.FOLDER / glb_name)[0]["vertices"]
                     yaw = math.radians(180.0 - float(item["facing"]))
                     c, s = math.cos(yaw), math.sin(yaw)
-                    wx = c * verts[:, 0] + s * verts[:, 2]
                     wz = -s * verts[:, 0] + c * verts[:, 2]
                     ax, ay = item["at"]
                     if piece == "harlond_marble_bar":
