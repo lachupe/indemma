@@ -179,11 +179,19 @@ func secret_ways_unfound() -> void:
 
 func doors_between_unlike_rooms() -> void:
 	var layout := app.catalogue.layout
-	await unlike_pair("of another size", func(house: String, near: String) -> bool:
+	await unlike_pair("of another size", func(_key: String, house: String, near: String) -> bool:
 		return absf(MapLayout.room_scale(layout, house) / MapLayout.room_scale(layout, near) - 1.0) > 0.25)
-	await unlike_pair("on another floor", func(house: String, near: String) -> bool:
+	await unlike_pair("on another floor", func(_key: String, house: String, near: String) -> bool:
 		return not (layout.ground.surfaced(house) and layout.ground.surfaced(near)) \
 			and absf(RectIndex.room_transform(layout, house).origin.y - RectIndex.room_transform(layout, near).origin.y) > 1.0)
+	await unlike_pair("on another floor of the same space", func(_key: String, house: String, near: String) -> bool:
+		var frame := layout.frame_of(house)
+		return frame != MapLayout.WORLD and layout.frame_of(near) == frame \
+			and absf(layout.ground.room_floor(house) - layout.ground.room_floor(near)) > 0.25)
+	await unlike_pair("beyond a gate with leaves of its own", func(key: String, _house: String, _near: String) -> bool:
+		return not TypedRead.dict(HouseKitCrown.gate_model(key), "leaves").is_empty())
+	await unlike_pair("beyond the gate of a city", func(key: String, _house: String, _near: String) -> bool:
+		return not MallornFrames.gate_of(key).is_empty())
 
 func unlike_pair(how: String, unlike: Callable) -> void:
 	var seen := false
@@ -191,7 +199,7 @@ func unlike_pair(how: String, unlike: Callable) -> void:
 		var face := other_face(row)
 		var house := hinge_room(row)
 		var near := TypedRead.text(face, "room")
-		if face.is_empty() or not TypedRead.dict(TypedRead.dict(row, "leaf"), "hung").is_empty() or not unlike.call(house, near):
+		if face.is_empty() or not TypedRead.dict(TypedRead.dict(row, "leaf"), "hung").is_empty() or not unlike.call(TypedRead.text(row, "key"), house, near):
 			continue
 		var key := TypedRead.text(row, "key")
 		var said := "%s from %s, the far room %s" % [key, near, how]

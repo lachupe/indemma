@@ -218,7 +218,7 @@ static func level_of(back: Basis) -> Basis:
 func unstretch(back: Basis) -> void:
 	basis = level_of(back) * basis
 	var leaf := get_node_or_null(LEAF_NODE) as Node3D
-	if not standing_in or leaf == null or CaveMouth.knob_of(self, own_face()) != null:
+	if not standing_in or leaf == null or WayRecords.hangs_own_gate(row, face) or CaveMouth.knob_of(self, own_face()) != null:
 		return
 	var set_in: float = leaf.position.z
 	leaf.transform = hinge_frame()
@@ -1781,13 +1781,16 @@ func leaf_node(found: bool = false) -> Node3D:
 	if WayRecords.hangs_own_gate(row, face):
 		hang_own_gate(node, TypedRead.dict(leaf, "hung"))
 		return node
+	if standing_in:
+		node.transform = hinge_frame()
+	if standing_in and WayRecords.hangs_own_gate(row, seat):
+		hang_own_gate(node, TypedRead.dict(leaf, "hung"), seat)
+		return node
 	var great := TypedRead.dict(HouseKitCrown.gate_model(str(row.get("key", ""))), "leaves")
 	if not great.is_empty():
 		great_leaves(node, great)
 		return node
 	var pivot: String = str(leaf.get("pivot", "left"))
-	if standing_in:
-		node.transform = hinge_frame()
 	var side_pivot: String = pivot if seat == "a" else ("right" if pivot == "left" else "left")
 	node.set_meta("pivot", side_pivot)
 	node.set_meta("hinge", hinge_of(row) if not hinge_of(row).is_empty() else face)
@@ -1859,9 +1862,9 @@ func leaf_node(found: bool = false) -> Node3D:
 		CaveMouth.knob_seat_leaves(node, knob, Vector2(board.x, board.y), view)
 	return node
 
-func hang_own_gate(node: Node3D, hung: Dictionary) -> void:
+func hang_own_gate(node: Node3D, hung: Dictionary, of_face: String = face) -> void:
 	var mesh: Mesh = own_gate_mesh(hung)
-	var stand: Dictionary = TypedRead.dict(TypedRead.dict(hung, "stands"), face)
+	var stand: Dictionary = TypedRead.dict(TypedRead.dict(hung, "stands"), of_face)
 	if mesh == null or stand.is_empty():
 		return
 	var turned: float = PI if TypedRead.flag(stand, "turned") else 0.0
