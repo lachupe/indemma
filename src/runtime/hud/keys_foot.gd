@@ -11,7 +11,7 @@ const HELP: PackedStringArray = [
 	"A left click on a figure, or on its row of the room card, examines it and opens its actions; a right click makes it the target; a double click gives it a new label. Tab goes to the next target, Shift+Tab back, Ctrl+Tab to the next ally.",
 	"First person: the mouse looks around, W and S go ahead and back, A and D to the sides, Q and E down and up, the keypad keeps"
 		+ " its compass; a click picks whoever is under the crosshair. Esc frees the pointer, Esc again takes it back.",
-	"Map and minimap: right click opens the room menu, right drag orbits, middle or Shift+left drag pans, the wheel zooms; a double click on the minimap brings it back.",
+	"Map and minimap: right drag orbits, middle or Shift+left drag pans, the wheel zooms. A right click on the map targets what it points at; on the minimap it opens the room menu, and a double click brings it back.",
 	"Typed lines: `;` between commands; # commands are the client's (#help lists them). A word without # goes to MUME.",
 ]
 var head := Button.new()

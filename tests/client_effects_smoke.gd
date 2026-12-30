@@ -432,7 +432,7 @@ func place_rows() -> Dictionary[String, Array]:
 		"dismiss": [{"line": "#dismiss", "before": open_dialog, "holds": func() -> bool: return not dialog.visible}],
 		"cycle": [{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "transcript"},
 			{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "log"}, {"line": "#cycle nope", "bad": true}],
-		"menu": [{"line": "#menu", "before": watch_the_menu, "holds": menu_asked}],
+		"roommenu": [{"line": "#roommenu", "before": watch_the_menu, "holds": menu_asked}],
 		"scouting": [{"line": "#scouting Bree", "before": func() -> void:
 				app.session_controller.scout.directory = ROOT.path_join("scout")
 				app.collector.restore({"mode": Collector.CAREFUL, "last": Collector.CAREFUL, "kinds": {"items": true, "mobs": false, "objects": false}})

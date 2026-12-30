@@ -365,10 +365,10 @@ func _ready() -> void:
 	add_child(world_terrain)
 	add_child(place_labels)
 	rig.max_zoom = 12000
-	rig.room_context_enabled = true
+	rig.right_click_enabled = true
 	rig.land = camera_controller.land_under
 	rig.rock = camera_controller.rock_between
-	rig.room_context_requested.connect(room_menu.show_room_context)
+	rig.right_clicked.connect(room_menu.click_world)
 	rig.middle_clicked.connect(func(_point: Vector2) -> void: camera_controller.reset_view())
 	add_child(actor)
 	actor.configure(Color(0.24, 0.8, 0.82), "")

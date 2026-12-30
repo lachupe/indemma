@@ -94,7 +94,10 @@ func look_from(how: String) -> void:
 	await settle(60)
 
 func aim(thing: String, how: String) -> Vector2:
-	var target: Vector3 = place(thing)
+	var at: Vector2 = await aim_at(place(thing), how)
+	return root.get_camera_3d().unproject_position(place(thing)) if how == HIGH else at
+
+func aim_at(target: Vector3, how: String) -> Vector2:
 	if how == FIRST:
 		var toward: Vector3 = target - root.get_camera_3d().global_position
 		app.fps.yaw = atan2(-toward.x, -toward.z)
@@ -109,7 +112,7 @@ func aim(thing: String, how: String) -> Vector2:
 		app.rig.camera.v_offset = 0
 		app.rig.update_camera()
 	await settle(6)
-	return root.get_camera_3d().unproject_position(place(thing)) if how == HIGH else root.get_visible_rect().get_center()
+	return root.get_camera_3d().unproject_position(target) if how == HIGH else root.get_visible_rect().get_center()
 
 func press_at(at: Vector2, button: MouseButton) -> void:
 	var point: Vector2 = root.get_final_transform() * at
@@ -177,6 +180,33 @@ func compare() -> void:
 	await look_from(THIRD)
 	await click_each(THIRD, high, true)
 	await clear_up()
+	for how: String in [HIGH, THIRD, FIRST]:
+		await look_from(how)
+		await bare_room(how)
+	await minimap_menu()
+
+func bare_room(how: String) -> void:
+	await clear_up()
+	var at := Vector2.ZERO
+	var kind: String = "none"
+	for offset: Vector3 in [Vector3(2, 0, 2), Vector3(-2, 0, 2), Vector3(2, 0, -2), Vector3(-2, 0, -2), Vector3(0, 0, 3), Vector3(3, 0, 0)]:
+		at = await aim_at(app.window.center("1") + offset, how)
+		kind = app.commands.object_at(at, app.camera_controller.look.looking, {})
+		if kind not in ["mob", "player", "item", "door"]:
+			break
+	check(kind not in ["mob", "player", "item", "door"], "%s: there is bare room to click: '%s'" % [how, kind])
+	await press_at(at, MOUSE_BUTTON_RIGHT)
+	var got: Dictionary = happened()
+	check(got["sent"].is_empty() and got["opened"].is_empty() and got["target"] == -1 and got["door"] == "",
+		"%s: a right click on bare room opens nothing and sends nothing: %s" % [how, got])
+
+func minimap_menu() -> void:
+	await look_from(HIGH)
+	await clear_up()
+	app.hud.minimap.room_menu_requested.emit("1", Vector2(700, 120))
+	await settle(2)
+	check(app.room_context.visible and app.room_menu.room_id == "1", "a right click on a room of the minimap still opens its menu")
+	app.room_context.hide()
 
 func click_each(how: String, high: Dictionary, behind_body: bool) -> void:
 	var kinds: Dictionary = {"person": "mob", "corpse": "item", "object on the ground": "item", "door": "door", "plant": "item"}
@@ -202,6 +232,8 @@ func click_each(how: String, high: Dictionary, behind_body: bool) -> void:
 				app.actor.global_position = stood
 			if how == HIGH:
 				high[click] = got
-				check(not got["sent"].is_empty() or not got["opened"].is_empty() or got["door"] != "", "%s does something: %s" % [what, got])
+				check(not got["sent"].is_empty() or not got["opened"].is_empty() or got["door"] != "" or got["target"] != -1, "%s does something: %s" % [what, got])
+				if thing == "person" and button == MOUSE_BUTTON_RIGHT:
+					check(got["target"] == ORC, "%s targets the figure: %s" % [what, got])
 			else:
 				check(got == high[click], "%s does what it does from the high view: %s, there %s" % [what, got, high[click]])

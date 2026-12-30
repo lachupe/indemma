@@ -186,7 +186,7 @@
 #bind Alt=#peek reveal
 # Ctrl held frees the pointer while the view looks (first person), to click a window.
 #bind hold:Ctrl=#pointer
-# Camera gestures. A tap on the orbit button opens the room menu. The pan button recentres on a tap.
+# Camera gestures. A tap on the orbit button targets what it points at. The pan button recentres on a tap.
 #bind Mouse Right=#camera orbit
 #bind Mouse Left=#camera primary
 #bind Shift+Mouse Left=#camera pan

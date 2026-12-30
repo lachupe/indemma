@@ -43,7 +43,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/app/input_controller.gd` | Where every key and click goes: the pad ahead of the GUI, contexts, Play escape, help text |
 | `src/runtime/app/command_runner.gd` | The Command language's sinks, the game's Client commands, key layers from the profiles, mouse Bindings |
 | `src/runtime/app/main_menu.gd` | Registers the game's own menu entries; lays the key layers for whoever is played |
-| `src/runtime/app/room_menu.gd` | The room menu (map, eyes, minimap) and the minimap's View/Map sections |
+| `src/runtime/app/room_menu.gd` | The room menu (a right click on the minimap, or `#roommenu` at the pointer; a right click in the world only targets) and the minimap's View/Map sections |
 | `src/runtime/app/start_controller.gd`, `log_off_controller.gd`, `profiles_controller.gd`, `discovery_controller.gd` | Start/login flow, Log off, who plays, Discovery evidence |
 | `src/runtime/profile/discovery_policy.gd`, `src/runtime/profile/discovery_options.gd` | What may be drawn in Discovery mode; its per-profile options |
 | `src/runtime/profile/profile_store.gd`, `profile_knowledge.gd`, `profile_xp_floors.gd` | Profile folders, map progress, experience floors (the group view keeps its own field: `src/runtime/session/group_view.gd`) |
@@ -189,7 +189,7 @@ typed when no listed name begins with it, waits its turn like the rest.
 ### Illustrated places
 
 Click **Place** or the picture under the minimap to read about the current place. With the minimap
-hidden, type `#place`. Right-click a known entrance or a room on the map and choose **Place** to
+hidden, type `#place`. Right-click a known entrance or a room on the minimap and choose **Place** to
 read without moving. When several places share an approach, the menu distinguishes their directions.
 
 One card can cover a single room, several rooms or an entire instance. Room details still show any
@@ -450,7 +450,7 @@ lists them). `bubble` (over the speaker) has no place yet. A zone only shows.
 | Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#label [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
 | Moving | `#walk forward\|back\|left\|right\|up\|down` (camera words; compass words never turn), `#ghost DIR`, `#goto ROOM` |
 | Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
-| Windows | `#mode log\|transcript`, `#peek NAME`, `#window [NAME [on\|off]]` (alone, the list of names; also `grid` and `line`), `#comms [CHANNEL\|all\|only CHANNEL\|pin\|transparent\|border\|title\|ornament\|times WHEN\|settings]`, `#dismiss`, `#leave`, `#back`, `#menu` |
+| Windows | `#mode log\|transcript`, `#peek NAME`, `#window [NAME [on\|off]]` (alone, the list of names; also `grid` and `line`), `#comms [CHANNEL\|all\|only CHANNEL\|pin\|transparent\|border\|title\|ornament\|times WHEN\|settings]`, `#dismiss`, `#leave`, `#back`, `#roommenu` |
 | Text | `#print`, `#notice`, `#banner`, `#status`, `#tells`, `#fight`, `#gauge`, `#prompt`, `#send`, `#socials` |
 | Scripts | `#script [NAME [ARGS]\|stop [NAME]\|on\|off]`, `#gd EXPRESSION` |
 | Rules | `#alias`, `#action`, `#event`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |

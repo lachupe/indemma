@@ -78,12 +78,12 @@ func tap(canvas_point: Vector2, button: MouseButton) -> void:
 ## FEAT (2026-10-16, the user: "all mouse events landing on 'free' space in room info and log ... should be passed
 ## further to the ... main game rendering view"): at `point` a click, a right click, a right drag, a middle drag and
 ## the wheel each reach the world -- the click takes the caret out of the command line (InputController), the right
-## click asks for the room menu, the drags orbit and pan, the notch zooms -- or, `reaches` false, none of them does.
+## click asks to target, the drags orbit and pan, the notch zooms -- or, `reaches` false, none of them does.
 func world_answers(point: Vector2, reaches: bool, where: String) -> void:
 	var rig: OrbitRig = app.rig
 	var asked: Array[Vector2] = []
 	var on_ask: Callable = func(at: Vector2) -> void: asked.append(at)
-	rig.room_context_requested.connect(on_ask)
+	rig.right_clicked.connect(on_ask)
 	var probe := WorldProbe.new()
 	app.add_child(probe)
 	await tap(point, MOUSE_BUTTON_LEFT)
@@ -103,7 +103,7 @@ func world_answers(point: Vector2, reaches: bool, where: String) -> void:
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, true)
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, false)
 	var zoom: bool = not is_equal_approx(rig.camera.size, size_was)
-	rig.room_context_requested.disconnect(on_ask)
+	rig.right_clicked.disconnect(on_ask)
 	var got: Array[bool] = [left, right, orbit, pan, zoom]
 	var hovered: Control = app.get_viewport().gui_get_hovered_control()
 	if reaches:
