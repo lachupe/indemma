@@ -54,3 +54,7 @@ The user, 2026-12-30: "Also the texts, do not show them per default, show when a
 ## Note 2026-12-30
 
 The user, 2026-12-30, on the silhouettes and labels part: "Let fable review it. also from the performance perspective". And: "This alt and circles change is something I would like to see in it" (this landing).
+
+## Note 2026-12-30
+
+Fable review of f2ccf3f8c2 (2026-12-30): HOLD for missing proof, no logic defect found. Asked for: more test cases, warm-up proof, repaint only on real changes, measurements with Alt held. Full text: storage/tmp/hardening/review-909-fable.md.
