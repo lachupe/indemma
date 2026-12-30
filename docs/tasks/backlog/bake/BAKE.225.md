@@ -48,3 +48,7 @@ Next action: independent review, rented gate, then the bake after nb2-1226.
 ## Audit against git 2026-12-27
 
 Checked against git: 683ffb861a (perf/bake-225-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with af654083-97a6-5dbc-ba28-41be259894a9, who can pick it up again for what is left. Its last stage note was: Reviewed (review-225.md), fixes done; equal state on the real map at 1 and 4 workers; rented gate PASSED. Holds BAKE.202. Bake after nb2-1226.
+
+## Audit 2026-12-30
+
+Done: 683ffb861a, 162cd7f2fe; the pool takes 3.0-4.0 s in the bake of 12-30, 7-9 s before. <storage>/bake-improve-1230/audit/E.md
