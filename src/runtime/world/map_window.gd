@@ -337,7 +337,7 @@ func refresh(id: String) -> void:
 	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
 	grade_doors.clear()
-	if layout.frame_of(id) != MapLayout.WORLD and layout.ground_record(id).has("hb"):
+	if layout.frame_of(id) != MapLayout.WORLD:
 		var levels := levels_drawn(id)
 		for room: String in desired:
 			if layout.storey_of(room) not in levels:
@@ -1544,7 +1544,39 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 				break
 			if candidate != around and not layout.undrawn(candidate):
 				result.append(candidate)
+	if regime == ViewRegime.EYES and layout.frame_of(around) != MapLayout.WORLD:
+		over_ramps(around, reach, levels, most, result)
 	return result
+
+const PAST_RAMP: int = 2
+
+## Adds to `result` what an indoor ramp joins the rooms in sight to on a storey they do not draw (Dum Khazdul 97313, seen from the
+## apartments under it and from its own head: MAPEDIT.1627): the ramp itself, and the rooms up to PAST_RAMP ways past it.
+func over_ramps(around: String, reach: float, levels: Array[int], most: int, result: Array[String]) -> void:
+	var layout := catalogue.layout
+	var ground := layout.ground
+	var edge: Array[String] = []
+	var past: Dictionary[String, int] = {}
+	for room: String in result:
+		if layout.ground_record(room).has("hb") and BakedRooms.look_sky(catalogue, room) != BakedRooms.OPEN:
+			edge.append(room)
+			if layout.storey_of(room) not in levels:
+				past[room] = 0 if ground.on_slope(room) else 1
+	var near := Vector2.ONE * reach / Grid.SIZE
+	var sight := Rect2(layout.centre_of(around) - near, near * 2.0)
+	while not edge.is_empty():
+		var room: String = edge.pop_front()
+		for side: int in 4:
+			for to: String in catalogue.known_outgoing(room, Grid.SIDES[side]):
+				var ramp := ground.on_slope(room) or ground.on_slope(to)
+				if to in result or past.get(room, 0) >= PAST_RAMP or not (ramp or past.has(room)) or layout.storey_of(to) in levels \
+						or to not in layout.beside(room, side) or layout.undrawn(to) or layout.deathtrap(to) or not sight.intersects(layout.rect_of(to)):
+					continue
+				if result.size() >= most:
+					return
+				past[to] = 0 if ground.on_slope(to) else past.get(room, 0) + 1
+				result.append(to)
+				edge.append(to)
 
 func hillside_above(id: String) -> int:
 	if regime != ViewRegime.EYES:
