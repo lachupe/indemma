@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Follow-up of FIX.2336, which opened the standing height only over cuts in cave rooms (CaveRoomField). FIX.2240 cuts the plain floors of 5424, 5425 and 95860 along the stair after the next bake; DrawnGround.in_room knows no cut there. A figure taking the stair follows it (walker); set spots keep off the run; only other figures or free steps crossing the opening would stand at the closed floor's height. Read from the code, not seen in the game.
