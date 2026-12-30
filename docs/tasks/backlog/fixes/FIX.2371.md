@@ -58,3 +58,7 @@ Red on main since ba3f8c9c9b (package wide1230, 2026-12-30), let through with th
 ## Decisions and evidence
 
 30 Dec, measured on main a4ff71d72f, rented run main-1230-084650-1136930: test_door_fit, test_place_walls, test_fornost_small and warm_kinds_smoke are green. test_place_walls' counting change is on main as e9485857f3. Still red: test_side_small (pieces past their stretch; cure d3a74ae3a3 waits in house-kit/next-bake-1230, needs a bake), warm_held_smoke (rock_mass on dwarven_cave-corner not in the warm-up list) and props_smoke (26 of 27 sampled woods; ten null-material errors, compare FIX.1704).
+
+## Decisions and evidence
+
+30 Dec: the two other reds, props_smoke and warm_held_smoke, are now in FIX.2390 with another fixer. Left here: test_side_small only, cure d3a74ae3a3 in house-kit/next-bake-1230, needs the next bake. Bugfixing builds nothing more for this ticket.
