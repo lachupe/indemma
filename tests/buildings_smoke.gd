@@ -476,7 +476,7 @@ func lid_fit_checks(map_path: String) -> void:
 	slab.free()
 	print("FIX.75: %d lids, %d fitted to rooms drawn off their cells" % [lids, fitted])
 	check(lids > 0, "FIX.75: the map's lids are measured: %d" % lids)
-	check(off.is_empty(), "FIX.75: every lid covers its rooms as drawn; off by more than 0.05 units: %s" % [off.slice(0, 10)])
+	check(off.is_empty(), "FIX.75: every lid covers its rooms as drawn; off by more than 0.05 units (%d): %s" % [off.size(), off])
 	check(stretched.is_empty(), "A lid is over one footprint, not across a gap between its rooms (%d buildings cut to their largest group); over a gap: %s" % [apart, stretched.slice(0, 10)])
 	print("MAPEDIT.14: %d lids over rooms drawn lower than full size, %d of them left at full height" % [lowered, high.size()])
 	check(lowered > 0, "MAPEDIT.14: the map has lids over rooms drawn lower than full size: %d" % lowered)
