@@ -163,3 +163,7 @@ Measured again from what there is, 2026-12-30 (the user: "RTT from the key press
 - remaining: the laptop: online walk before and after (acceptance 1, 2) and a look at the picture; a replay comparison (4); 100 ms for doors and things (5)
 - source: <storage>/perf/late-1230/review-307.md, Third look
 - recorded_by: 8378c501-9248-5fc2-ba5e-bacd848d9b91
+
+## Note 2026-12-30
+
+2026-12-30, the same walk of 22 steps with the full map drawn (arch, RTX 3060 Ti, VSync on a hidden 60 Hz screen, stand-in MUME), one run each, MUME's bytes to the drawn picture, every package: main 9bd4964454 median 39.3 ms, 95th 150.0, worst 176.6 (n 33); this branch 38.2, 57.6, 58.9 (n 28; frames with a position 38.0, 55.6, 57.6, n 21). The median holds many packages without a step, which were quick before too. The early picture costs 9.8 ms a step. Reviewer's third look at 2afd43b64b: LAND, ticket OPEN for the laptop. Logs <storage>/jobs/perf307-drawn0b.log and perf307-drawn1.log; reader <storage>/perf/late-1230/drawn.py.
