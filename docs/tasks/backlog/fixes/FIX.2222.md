@@ -42,3 +42,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-31
+
+31 Dec, from above at noon on world-dbe85e8a: no black square seen near 9548 or 9569; the dark bear shape in the paving is drawn. The ticket's own views (9548 north, 9569 west, from the eyes) are still to be taken.
