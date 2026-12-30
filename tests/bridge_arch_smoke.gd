@@ -294,6 +294,11 @@ func garden_span() -> void:
 	for side: float in [-1.0, 1.0]:
 		check(drawn_top(pieces, Vector3(0, 0, 1.8 * side)) > 1.0, "Both hedges follow the deck")
 		check(drawn_top(pieces, Vector3(3.9, 0, 2.6 * side)) > 1.0, "The hedges widen around the landing")
+	var hedge: Mesh = NatureMeshes.mesh("next_hedgerow_run_laid")
+	if hedge != null:
+		var leaves := deck.get_node_or_null("Leaves") as MeshInstance3D
+		check(leaves != null and leaves.material_override == hedge.surface_get_material(0), "The hedges are grown from the leaves of the hedgerow model")
+	check(drawn_triangles(deck) <= 11400, "The planting stays within the bridge's triangles: %d" % drawn_triangles(deck))
 	deck.free()
 	var key := "mume:1211593"
 	var arch := bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false))
@@ -583,6 +588,15 @@ func drawn_pieces(deck: Node3D) -> Array[Array]:
 		var piece := found as MeshInstance3D
 		pieces.append([GpuReadback.triangles(piece.mesh), BridgeArch.within(piece, deck)])
 	return pieces
+
+func drawn_triangles(deck: Node3D) -> int:
+	var count := 0
+	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var mesh := (found as MeshInstance3D).mesh as ArrayMesh
+		for surface: int in mesh.get_surface_count():
+			var indices := mesh.surface_get_array_index_len(surface)
+			count += (indices if indices > 0 else mesh.surface_get_array_len(surface)) / 3
+	return count
 
 func drawn_top(pieces: Array[Array], at: Vector3) -> float:
 	var top: float = -INF
