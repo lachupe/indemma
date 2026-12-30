@@ -448,10 +448,22 @@ def wears_the_houses_wall(edge, f, held):
     return bool(across.get("roofed")) and not face.get("roofed") and bool(face.get("of")) and face["of"] not in held
 
 
+def stated_open(faces_left):
+    """The closures of the stretch of `faces_left` (rest_edge()) where a face says why it is open (`open_by`: the waterfront, the sea), {} where none
+    does. A side's edge states each stretch apart: `runs_a` / `runs_b` by the room across, "" where nobody stands there."""
+    out = {}
+    for i, (to, (room, side, face)) in enumerate(zip("ab", faces_left, strict=False)):
+        f = "a" if face.get("a") == room and face.get("dir_a") == side else "b"
+        across = faces_left[1 - i][0] if len(faces_left) > 1 else ""
+        run = (face.get("runs_" + f) or {}).get(across) or {}
+        out["closure_" + to] = run.get("still") or run.get("way") or face.get("closure_" + f) or {}
+    return out if any(closure.get("open_by") for closure in out.values()) else {}
+
+
 def rest_edge(key, line, low, high, faces_left, town=None):
     """The closed edge `key` along `low` to `high` of line (axis, place), with the facts of each (room, side, its edge) of `faces_left` as its
     faces a and b. An open room's face that is the front of the house it shares its edge with ends with that house (MAPEDIT.1641). Where no face
-    has a kit and none says why it is open, each wears the `town`'s own wall (town_face(), MAPEDIT.1779)."""
+    has a kit, each wears the `town`'s own wall (town_face(), MAPEDIT.1809), but a stretch the edge bake states open (stated_open()) stays open."""
     (k, place), rest = line, {"key": key, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)"}
     rest["stretch"] = [[low, place], [high, place]] if k == 1 else [[place, low], [place, high]]
     for to, (room, side, face) in zip("ab", faces_left, strict=False):
@@ -461,9 +473,10 @@ def rest_edge(key, line, low, high, faces_left, town=None):
         for name in names:
             if face.get(name + "_" + f) is not None:
                 rest[name + "_" + to] = face[name + "_" + f]
-    if town and not (rest.get("kit_a") or rest.get("kit_b")) and not any((rest.get("closure_" + f) or {}).get("open_by") for f in "ab"):
+    if town and not (rest.get("kit_a") or rest.get("kit_b")):
         plain, low = town["face"], town["low"].get(key)
-        rest.update({"kit_" + f: dict(plain, low=low) if low else dict(plain) for f, _ in zip("ab", faces_left, strict=False)})
+        said = stated_open(faces_left)
+        rest.update(said or {"kit_" + f: dict(plain, low=low) if low else dict(plain) for f, _ in zip("ab", faces_left, strict=False)})
     keep_own_inside(rest)
     kit = rest.get("kit_a") or rest.get("kit_b")
     if kit:
@@ -500,7 +513,7 @@ def plain_face(source):
 def town_face(place, edges):
     """{"face", "low"}: the plain wall a town closes its streets with where no room's kit does (wall_kits.json `returns`: the place's kit), in the
     colours most of that kit's own walls on this storey wear, and its parapets' heights by side key; None where the place names no kit or has
-    no such wall (MAPEDIT.1779)."""
+    no such wall (MAPEDIT.1809)."""
     said = wall_kits.return_row([place])
     kit = said.get("kit")
     worn = [plain_face(e[f]) for e in edges if e.get("kind") in COURSE_KINDS for f in ("kit_a", "kit_b") if kit and (e.get(f) or {}).get("face_kit") == kit]
@@ -796,7 +809,9 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
             state_tower(result, key, edge_of.get(key))
             continue
         if rec.get("reason") == sc.UNSTATED:
-            result["held"][key] = sc.UNSTATED
+            result["held"][key], said = sc.UNSTATED, hold_proofs.open_by(edge_of.get(key))
+            if said:
+                result.setdefault("open_by", {})[key] = said
             continue
         empty.append(key)
     owned_by = sp.stretches.edges_of(edge_of, dict(result["pieces"], **{k: () for k in empty}))
