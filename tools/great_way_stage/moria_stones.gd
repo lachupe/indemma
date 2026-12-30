@@ -25,7 +25,8 @@ static func aged(clean: StandardMaterial3D, asked: Dictionary[String, Variant], 
 		made.set_shader_parameter(name, asked[name])
 	made.set_shader_parameter("metres", METRES)
 	made.set_shader_parameter("stone", clean.detail_albedo if carved else clean.albedo_texture)
-	made.set_shader_parameter("tint", Vector3(clean.albedo_color.r, clean.albedo_color.g, clean.albedo_color.b))
+	var paint := clean.albedo_color.srgb_to_linear()
+	made.set_shader_parameter("tint", Vector3(paint.r, paint.g, paint.b))
 	made.set_shader_parameter("rough", clean.roughness)
 	made.set_shader_parameter("shine", clean.metallic_specular)
 	if carved:

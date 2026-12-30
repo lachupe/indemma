@@ -30,6 +30,8 @@ class Work extends RefCounted:
 	var cheek := GreatWay.Sheet.new()
 	var carver: _Carving.Carver
 	var night := GreatWay.Sheet.new()
+	var bone_sheet := GreatWay.Sheet.new()
+	var tree_sheet := GreatWay.Sheet.new()
 	var pool_at := 0.0
 	var pool_north := 0.0
 	var pool_west := Vector2.ZERO
@@ -49,6 +51,10 @@ class Work extends RefCounted:
 				pool_west = reach_of(TypedRead.arr(held, "west"))
 				pool_east = reach_of(TypedRead.arr(held, "east"))
 		if carrier.is_finite():
+			var moved := carrier.x - pool_at
+			var widest := maxf(pool_west.y, pool_east.y)
+			pool_west.y = maxf(pool_west.y, minf(widest, pool_west.y + moved))
+			pool_east.y = maxf(pool_east.y, minf(widest, pool_east.y - moved))
 			pool_at = carrier.x
 			pool_north = carrier.y
 
@@ -213,7 +219,8 @@ class Work extends RefCounted:
 
 	func hall_slabs() -> void:
 		carver.light = dim
-		carver.joints(TypedRead.dict(data, "slabs"), TypedRead.num(bounds, "west"), TypedRead.num(stair, "foot"), TypedRead.num(bounds, "half"), 0.0)
+		var slabs := TypedRead.dict(data, "slabs")
+		carver.joints(slabs, TypedRead.num(bounds, "west"), TypedRead.num(stair, "foot"), TypedRead.num(bounds, "half"), 0.0, TypedRead.num(slabs, "tone"))
 
 	func plaza_floor() -> void:
 		var flats := TypedRead.num(data, "hex")
@@ -304,9 +311,6 @@ class Work extends RefCounted:
 			return rise * steps
 		return rise * (steps + floorf((x - again) / tread) + 1.0)
 
-	func seen(x: float) -> float:
-		return maxf(pool(x), 0.25)
-
 	func face(sheet: GreatWay.Sheet, corners: Array[Vector3], toward: Vector3, paint: Color, tones: Vector4) -> void:
 		tri(sheet, corners[0], corners[1], corners[2], toward, paint, Vector3(tones.x, tones.y, tones.z))
 		tri(sheet, corners[0], corners[2], corners[3], toward, paint, Vector3(tones.x, tones.z, tones.w))
@@ -326,8 +330,16 @@ class Work extends RefCounted:
 		var run: Vector2 = wall["run"]
 		var here := from + run * along
 		if run.x == 0.0:
-			return 1.0 - smoothstep(10.0, 26.0, absf(here.y - pool_north))
+			return end_wall(wall) * (1.0 - smoothstep(10.0, 26.0, absf(here.y - pool_north)))
 		return pool(here.x)
+
+	func end_wall(wall: Dictionary[String, Vector2]) -> float:
+		var from: Vector2 = wall["from"]
+		var run: Vector2 = wall["run"]
+		return 1.0 if run.x != 0.0 else 1.0 - smoothstep(24.0, 32.0, absf(from.x - pool_at))
+
+	func line_tone(wall: Dictionary[String, Vector2], along: float) -> float:
+		return maxf(wall_tone(wall, along), 0.25 * end_wall(wall))
 
 	func toward_room(wall: Dictionary[String, Vector2]) -> Vector3:
 		var into: Vector2 = wall["into"]
@@ -425,7 +437,7 @@ class Work extends RefCounted:
 		even(lines, corners, toward_room(wall), paint, tone)
 
 	func frame(wall: Dictionary[String, Vector2], along: float, low: float, wide: float, tall: float) -> void:
-		var tone := maxf(wall_tone(wall, along), 0.25) * 0.3
+		var tone := line_tone(wall, along) * 0.3
 		var corners := PackedVector2Array([Vector2(along, low), Vector2(along + wide, low), Vector2(along + wide, low + tall),
 			Vector2(along, low + tall)])
 		for i: int in 4:
@@ -486,7 +498,7 @@ class Work extends RefCounted:
 	func carvings(wall: Dictionary[String, Vector2], from: float, to: float) -> void:
 		var along := from
 		while along + 7.0 <= to:
-			var tone := maxf(wall_tone(wall, along + 3.5), 0.25) * 0.35
+			var tone := line_tone(wall, along + 3.5) * 0.35
 			for ring: int in 3:
 				var last := Vector2(along + 0.5 * ring, 8.5)
 				for i: int in range(1, 9):
@@ -499,6 +511,7 @@ class Work extends RefCounted:
 
 	func doors(wall: Dictionary[String, Vector2], axis: float) -> void:
 		var paint := colour("door")
+		var lit := line_tone(wall, axis)
 		var shape: Array[PackedVector2Array] = [
 			PackedVector2Array([Vector2(-3.5, 0.05), Vector2(-3.5, 6.0), Vector2(-2.9, 7.6), Vector2(-1.7, 8.7), Vector2(0, 9.2),
 				Vector2(1.7, 8.7), Vector2(2.9, 7.6), Vector2(3.5, 6.0), Vector2(3.5, 0.05)]),
@@ -511,12 +524,12 @@ class Work extends RefCounted:
 				Vector2(-0.9, 4.2), Vector2(-0.45, 4.6), Vector2(-0.45, 5.2), Vector2(-1.1, 5.6)])]
 		for stroke: PackedVector2Array in shape:
 			for i: int in stroke.size() - 1:
-				line(wall, stroke[i] + Vector2(axis, 0), stroke[i + 1] + Vector2(axis, 0), 0.13, paint, 0.42, 0.05)
+				line(wall, stroke[i] + Vector2(axis, 0), stroke[i + 1] + Vector2(axis, 0), 0.13, paint, 0.42 * lit, 0.05)
 		for hand: float in [-1.0, 1.0]:
 			var heart := Vector2(axis + hand * 1.7, 3.0)
 			for i: int in 8:
 				var ray := Vector2.from_angle(TAU * i / 8.0) * (0.85 if i % 2 == 0 else 0.45)
-				line(wall, heart, heart + ray, 0.08, paint, 0.5, 0.05)
+				line(wall, heart, heart + ray, 0.08, paint, 0.5 * lit, 0.05)
 
 	func limb(sheet: GreatWay.Sheet, a: Vector3, b: Vector3, from: float, to: float, sides: int, paint: Color, tone: float) -> void:
 		var axis := (b - a).normalized()
@@ -647,15 +660,6 @@ class Work extends RefCounted:
 				[Vector2(wide * 2 + 0.25, high + 0.25), Vector2(wide * 2 + 0.25, 0)]]:
 			line(mouth, stroke[0], stroke[1], 0.5, paint, 0.16 * lit, 0.05)
 
-	func block(x: float, n: float, y: float, size: Vector3, yaw: float, paint: Color, tone: float) -> void:
-		var foot := PackedVector3Array()
-		var top := PackedVector3Array()
-		for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
-			var turned := (corner * Vector2(size.x, size.z) * 0.5).rotated(yaw)
-			foot.append(at(x + turned.x, n + turned.y, y))
-			top.append(at(x + turned.x, n + turned.y, y + size.y))
-		GreatWay.solid(built.stone, foot, top, tone * 0.7, tone, paint)
-
 	func kept_clear(x: float, n: float) -> bool:
 		var rubble := TypedRead.dict(data, "rubble")
 		var line_at := TypedRead.arr(rubble, "south_line")
@@ -698,7 +702,7 @@ class Work extends RefCounted:
 			var above := away * (0.6 + 0.35 * noise(seeds, i + 21)) + tilt * tall
 			foot.append(at(x + away.x, n + away.y, y))
 			top.append(at(x + above.x, n + above.y, y + tall * (0.75 + 0.25 * noise(seeds, i + 31)) + above.dot(tilt)))
-		GreatWay.solid(built.stone, foot, top, tone * 0.65, tone * (0.85 + 0.25 * noise(seeds, 2.0)), colour("rubble"))
+		GreatWay.solid(built.stone, foot, top, tone * 0.65, tone * (0.85 + 0.25 * noise(seeds, 2.0)))
 
 	func rubble() -> void:
 		var held := TypedRead.dict(data, "rubble")
@@ -726,38 +730,36 @@ class Work extends RefCounted:
 		var random := RandomNumberGenerator.new()
 		random.seed = TypedRead.int_of(data, "room")
 		var half := TypedRead.num(bounds, "half")
-		var paint := colour("bone")
 		for i: int in 14:
 			var x := random.randf_range(-29.0, -4.0)
 			var n := half - random.randf_range(0.5, 4.5)
-			var tone := random.randf_range(0.14, 0.3)
+			var tone := dim(at(x, n, 0.0)) * random.randf_range(0.6, 1.0)
 			for bone: int in 6:
 				var from := at(x + random.randf_range(-0.9, 0.9), n + random.randf_range(-0.6, 0.4), 0.07)
 				var way := Vector3.RIGHT.rotated(Vector3.UP, random.randf() * TAU) * random.randf_range(0.35, 0.8)
-				limb(built.stone, from, from + way, 0.06, 0.05, 4, paint, tone)
+				limb(bone_sheet, from, from + way, 0.06, 0.05, 4, Color.WHITE, tone)
 			if i % 2 == 0:
 				var skull := at(x + 0.4, n - 0.3, 0.18)
-				limb(built.stone, skull + Vector3.DOWN * 0.16, skull, 0.1, 0.19, 6, paint, tone)
-				limb(built.stone, skull, skull + Vector3.UP * 0.14, 0.19, 0.08, 6, paint, tone)
+				limb(bone_sheet, skull + Vector3.DOWN * 0.16, skull, 0.1, 0.19, 6, Color.WHITE, tone)
+				limb(bone_sheet, skull, skull + Vector3.UP * 0.14, 0.19, 0.08, 6, Color.WHITE, tone)
 
 	func tree(x: float, n: float, seeds: int) -> void:
-		var paint := colour("tree")
-		var tone := seen(x) * 0.75
+		var tone := maxf(0.02, 0.75 * pool(x) * (1.0 - smoothstep(16.0, 36.0, absf(n - pool_north))))
 		var base := at(x, n, level(x))
 		var height := 7.0 + 2.5 * noise(seeds, 1.0)
-		limb(built.stone, base, base + Vector3.UP * 0.5, 1.1, 0.8, 8, paint, tone * 0.5)
+		limb(tree_sheet, base, base + Vector3.UP * 0.5, 1.1, 0.8, 8, Color.WHITE, tone * 0.5)
 		var fork := base + Vector3.UP * height * 0.55
-		limb(built.stone, base + Vector3.UP * 0.5, fork, 0.55, 0.32, 7, paint, tone)
-		limb(built.stone, fork, base + Vector3.UP * height, 0.32, 0.06, 6, paint, tone)
+		limb(tree_sheet, base + Vector3.UP * 0.5, fork, 0.55, 0.32, 7, Color.WHITE, tone)
+		limb(tree_sheet, fork, base + Vector3.UP * height, 0.32, 0.06, 6, Color.WHITE, tone)
 		for i: int in 6:
 			var from := base + Vector3.UP * height * (0.45 + 0.07 * i)
 			var turn := TAU * (i * 0.382 + noise(seeds, i))
 			var out := Vector3(cos(turn), 0.0, sin(turn))
 			var elbow := from + out * 1.3 + Vector3.UP * 0.8
 			var tip := elbow + out * (0.8 + noise(i, seeds)) + Vector3.UP * 1.1
-			limb(built.stone, from, elbow, 0.2, 0.12, 5, paint, tone)
-			limb(built.stone, elbow, tip, 0.12, 0.03, 4, paint, tone)
-			limb(built.stone, elbow, elbow + out.rotated(Vector3.UP, 0.9) * 0.8 + Vector3.UP * 0.9, 0.08, 0.02, 4, paint, tone)
+			limb(tree_sheet, from, elbow, 0.2, 0.12, 5, Color.WHITE, tone)
+			limb(tree_sheet, elbow, tip, 0.12, 0.03, 4, Color.WHITE, tone)
+			limb(tree_sheet, elbow, elbow + out.rotated(Vector3.UP, 0.9) * 0.8 + Vector3.UP * 0.9, 0.08, 0.02, 4, Color.WHITE, tone)
 
 	func trees() -> void:
 		var held := TypedRead.dict(data, "trees")
@@ -867,9 +869,7 @@ class Work extends RefCounted:
 				carved = _Corner.carved(TypedRead.text(held, "model"))
 			_looks = _Corner.looks(stones, {"body": "granite", "dark": "gabbro", "pale": "marble"}, carved)
 			_looks["plaza"] = stones["plaza"]
-			var joint := stones["marble"].duplicate() as StandardMaterial3D
-			joint.albedo_color = Color(0.4, 0.4, 0.4)
-			_looks["joint"] = joint
+			_looks["joint"] = stones["marble"]
 			var polish := TypedRead.dict(data, "polish")
 			for role: String in polish:
 				var asked := TypedRead.dict(polish, role)
@@ -882,6 +882,14 @@ class Work extends RefCounted:
 			spread["edge"] = Vector2.ZERO
 			for role: String in ["body", "dark", "plaza", "joint", "break"]:
 				_looks[role] = _Stones.aged(_looks[role] as StandardMaterial3D, spread, false)
+			var base: Variant = spread["base"]
+			for role: String in ["rubble", "bone", "tree"]:
+				var loose := _Stones.stone("", role, 0.9)
+				loose.albedo_color = colour(role)
+				loose.metallic_specular = 0.2
+				spread["base"] = TypedRead.num(TypedRead.dict(data, "age"), "tree_base") if role == "tree" else base
+				_looks[role] = _Stones.aged(loose, spread, false)
+			spread["base"] = base
 			spread["lane_count"] = 0
 			spread["foot_count"] = 0
 			spread["room"] = Vector4(-1.0e6, 1.0e6, 1.0e6, 0.0)
@@ -897,12 +905,14 @@ class Work extends RefCounted:
 		hang(built.paving, carver.materials["pale"], "floors")
 		hang(plaza, carver.materials["plaza"], "plaza")
 		hang(cheek, carver.materials["body"], "cheeks")
-		hang(built.stone, plain, "things")
+		hang(built.stone, carver.materials["rubble"], "things")
+		hang(bone_sheet, carver.materials["bone"], "bones")
+		hang(tree_sheet, carver.materials["tree"], "trees")
 		hang(built.dressed, carver.materials["body"], "shell").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		hang(lines, plain, "lines").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		hang(night, carver.materials["night"], "night").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		carver.hang_all()
-		built.own_count += night.count() + plaza.count() + cheek.count() + lines.count() + carver.triangles
+		built.own_count += night.count() + plaza.count() + cheek.count() + lines.count() + bone_sheet.count() + tree_sheet.count() + carver.triangles
 
 
 static func lintel_shown(data: Dictionary, eye: Vector3, stand: Vector3) -> bool:

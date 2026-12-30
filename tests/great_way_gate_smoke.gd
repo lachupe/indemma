@@ -25,7 +25,7 @@ const LIT := 0.02
 const AIM_TRIANGLES := 60000
 const HALF_LANE := 5.0
 const HALF_SOUTH_LINE := 2.0
-const HALF_MOUTH := 3.0
+const HALF_MOUTH := 2.4
 const PIER_ALONG: Array[float] = [-24.0, -8.0]
 const PIER_OFF := 10.0
 const GROOVE_OFF := 0.7524
@@ -103,7 +103,9 @@ func run() -> void:
 	_check_mouth(soup)
 	_check_lintel(built)
 	_check_lanes(data)
-	_check_carrier(data)
+	_check_carrier(data, 34355, ^"plaza", STOPS[2].x)
+	_check_carrier(data, 34357, ^"floors", STOPS[0].x)
+	_check_return(data)
 	_check_pictures(built, soup, cut)
 	_check_dark(built, "stair", 0.06, 27.0)
 	_check_seen(data, 34357, "hall", -32.0, 11.0, Vector2(1.0, 5.0))
@@ -158,14 +160,14 @@ func _check_steps(soup: Soup) -> void:
 
 func _check_clear(built: _Place.Built) -> void:
 	var loose := PackedStringArray()
-	for piece: String in ["things", "statue", "stump", "fallen"]:
+	for piece: String in ["things", "bones", "trees", "statue", "stump", "fallen"]:
 		var instance := built.root.get_node_or_null(NodePath(piece)) as MeshInstance3D
 		if instance == null:
 			loose.append("no " + piece)
 			continue
 		var soup := Soup.new()
 		_pour(soup, instance.mesh as ArrayMesh, instance.transform)
-		var line_half := HALF_MOUTH if piece == "things" else HALF_SOUTH_LINE
+		var line_half := HALF_MOUTH if piece in ["things", "bones", "trees"] else HALF_SOUTH_LINE
 		for spot: Vector3 in soup.points:
 			if absf(spot.z) < HALF_LANE or (spot.z > 0.0 and absf(spot.x - STOPS[2].x) < line_half):
 				loose.append("%s at %v" % [piece, spot])
@@ -226,9 +228,9 @@ func _check_mouth(soup: Soup) -> void:
 	for x: float in [-1.7, 1.7]:
 		for z: float in [7.3, 18.1, 30.7]:
 			var level := soup.top(STOPS[2] + Vector3(x, FLOOR_REACH, z))
-			if absf(level - STOPS[2].y) > 0.0101:
+			if level < STOPS[2].y + 0.006 or level > STOPS[2].y + 0.0101:
 				flush.append("x %.1f z %.1f: %.3f" % [x, z, level])
-	_none(flush, "the dark courses lie flush in the plaza")
+	_none(flush, "the dark courses are laid, flush in the plaza")
 
 
 func _check_lanes(data: Dictionary) -> void:
@@ -254,10 +256,10 @@ func _check_lanes(data: Dictionary) -> void:
 	_none(blind, "every worn lane ends at an open way or in another lane, never at a blank wall")
 
 
-func _check_carrier(data: Dictionary) -> void:
-	var held := Vector2(STOPS[2].x, -29.0)
-	var built := _Gate.build(data, 34355, held)
-	var laid := (built.root.get_node(^"plaza") as MeshInstance3D).mesh as ArrayMesh
+func _check_carrier(data: Dictionary, room: int, sheet: NodePath, x: float) -> void:
+	var held := Vector2(x, -29.0)
+	var built := _Gate.build(data, room, held)
+	var laid := (built.root.get_node(sheet) as MeshInstance3D).mesh as ArrayMesh
 	var faces := laid.surface_get_arrays(0)
 	var points: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
 	var colours: PackedColorArray = faces[Mesh.ARRAY_COLOR]
@@ -270,8 +272,23 @@ func _check_carrier(data: Dictionary) -> void:
 			black.append("%v %.3f" % [points[i], level])
 		if absf(off.y) > 30.0 and level > BLACK:
 			far.append("%v %.3f" % [points[i], level])
-	_none(black, "whoever carries the light to the south threshold does not stand on black floor")
-	_none(far, "the dark still closes in 30 from the carrier")
+	_none(black, "whoever carries the light to the south side of room %d does not stand on black floor" % room)
+	_none(far, "the dark still closes in 30 from the carrier in room %d" % room)
+	built.root.free()
+
+
+func _check_return(data: Dictionary) -> void:
+	var built := _Gate.build(data, 34357, Vector2(-3.0, 0.0))
+	var laid := (built.root.get_node(^"floors") as MeshInstance3D).mesh as ArrayMesh
+	var faces := laid.surface_get_arrays(0)
+	var points: PackedVector3Array = faces[Mesh.ARRAY_VERTEX]
+	var colours: PackedColorArray = faces[Mesh.ARRAY_COLOR]
+	var black := PackedStringArray()
+	for i: int in points.size():
+		if points[i].x > -22.1 and points[i].x < -3.0 and absf(points[i].z) < HALF_LANE and colours[i].get_luminance() < LIT:
+			black.append("%v" % points[i])
+	_none(black, "from the foot of the stair the hall floor is seen back to x -22")
+	_check_dark(built, "foot of the stair", -28.0, 22.0)
 	built.root.free()
 
 

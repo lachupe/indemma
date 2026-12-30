@@ -16,5 +16,5 @@ void fragment() {
 	vec3 bare = texture(stone, UV / metres).rgb * tint * COLOR.rgb * film * (1.0 - stain_at(place, out_of));
 	ALBEDO = mix(bare, dust_colour * tone, lies);
 	ROUGHNESS = mix(rough, 0.95, lies);
-	SPECULAR = mix(shine, 0.1, lies);
+	SPECULAR = mix(shine, 0.1, lies) * tone;
 }
