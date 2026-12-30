@@ -128,3 +128,7 @@ The built part has landed (3f25bb5136 is in main). Left: 37498 east (open shaft 
 ## Decision 2026-12-30 (Bugfixing)
 
 111354 Gruesome Feeding Cave lies in the world's frame, where no kit wall is laid (the user, 2026-11-25: "no kit walls in the open world"), and its FOREST terrain keeps the cave shell off it: so it has no rock on three sides. Its words: cocoons "hang suspended from the ceiling or cling to the walls". By the user's rule of 2026-11-10, "default instance; underground always", it joins the cave of its neighbour 111353, which was done the same way (FEAT.212 step 2). Decided by Bugfixing from those words, not asked anew. Hand layer: a later bake, found refresh first. Branch fix/1997-closed-sides-bake-1230. Study: storage/topics/bugfixing-1230/1997-findings.md; 12931-12933 and 106145 only to be looked at.
+
+## Note 2026-12-30
+
+30 Dec, Bugfixing: 111354 stands in 111353's cave space by a hand line (place_by_hand, name spider-hatchery-1997), on fix/1997-closed-sides-bake-1230 @ 81d6d5a7837f5e37984b93e4358370785df37fae; landing gate PASSED, needs a bake. The room moves one cell to 577,-86,0, its own map cell inside the space; 1 of 30057 rooms differs. Not in the bake of 30 Dec 22:00; found.json must be refreshed (tools/found_refresh.sh) before the bake that takes it. Open: independent review, views from both ends (111354, 111353, 111351, 111350) after the bake.
