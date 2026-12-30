@@ -21436,6 +21436,25 @@
    "state": "settled"
   },
   {
+   "id": "city.mallorn_clearings",
+   "sees": "which rooms of a talan keep the great tree's leaves out: the box of the room in which no crown or spray clump of the near forms (within 48 m) of the tree at its corner is drawn",
+   "stage": "committed table",
+   "owner": "tools/house_lab/lorien_city.py:clearings",
+   "record": "data/house_kit/lorien_city.json trees[].clear",
+   "readers": [
+    "src/runtime/world/city_batches.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_lorien_flet_dressing.py",
+    "tests/mallorn_city_smoke.gd"
+   ],
+   "drawn_check": "tests/mallorn_city_smoke.gd (check_city: the crown and the sprays of the one trunk tree lose clumps, and only some)",
+   "ticket": "FIX.2388",
+   "state": "settled"
+  },
+  {
    "id": "floor.picture_drawn",
    "sees": "where the grounds, roads, shore and ruts of a room floor lie, drawn once offline by step 8u with Mesa's software renderer from the floor numbers (grounds, road styles, widths, offsets, shore), one row per digest in the store kind floor_picture; `where` and `shade` are what the ground shader reads instead of calculating them per pixel; a ground kind or road style the material table lacks stops the step",
    "stage": "3 bake Python",
