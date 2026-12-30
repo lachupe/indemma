@@ -1379,7 +1379,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             kind = fr.PALISADE
         holed = dug_front(e) and family in WALL_COURSE_FAMILIES and by != "words"
         bare = walled != "lay" and not said_wall and not hand and not secret and (holed or (not door and side_miniature.open_out(world, e) and not is_land(kind)))
-        stated = not door and by in ("terrain", "neighbours") and any((r, d) in world.get("hand_open", ()) for r, _, d in faces)
+        stated = walled != "lay" and not secret and not door and by in ("terrain", "neighbours") and any((r, d) in world.get("hand_open", ()) for r, _, d in faces)
         if bare or stated:
             flank, free = None, True
         width = small.front_width(world, e, width, length)

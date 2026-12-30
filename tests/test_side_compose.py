@@ -643,6 +643,17 @@ class RoofRooms(unittest.TestCase):
             run_of = sc.compose(world, [way])["sides"][way["key"]]["enclosure"]["run"]
             self.assertEqual(run_of["left"] > 0.0 and run_of["to_corner"], runs)
 
+    def test_a_way_the_bake_keeps_covered_keeps_its_course_where_the_hand_leaves_the_side_open(self):
+        rooms = {"w": room(0, 0, "FOREST"), "c": room(1, 0, "CITY")}
+        way = opening("w", "east", "c", "west", discovery={"secret": True})
+        runs = []
+        for stated in (frozenset(), frozenset({("c", "west")})):
+            world = pw.make_world(rooms)
+            world.update(plates={}, hand_open=stated)
+            runs.append(sc.compose(world, [way])["sides"][way["key"]]["enclosure"]["run"])
+        self.assertTrue(runs[0]["to_corner"] and runs[0]["left"] > 0.0)
+        self.assertEqual(runs[1], runs[0])
+
     def test_a_wood_seen_far_off_does_not_make_a_bare_field_an_enclosure(self):
         text = ("At low points in the landscape the horizon is limited to the surrounding grasses; on the high points one could see little\n"
                 "to break the unchanging plains other than the hazy shadow of a large forest far\nto the northwest.")
