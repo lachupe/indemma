@@ -12,36 +12,35 @@ verification: {}
 # FIX.2402 — stairs_smoke measures a stair's treads, not the leaf rail over them
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: House kit Rivendell, board c7c777e24987, 2026-12-30: "Take stairs_smoke investigation. User: “Keep going”. Check existing claims and latest main first, document both failures and isolate structural treads vs rails at 101440 and 105225. Separate ticket/worktree if still red. Prove with base and negative control that excess step height still fails; never just raise tolerance. Return diagnosis and scoped diff before gate, no bake input edits or package changes, no Godot before reviews."
+Outcome: stairs_smoke measures a stair that carries leaf rails by its treads, and the rail by a limit of its own. No change to the game, the data or the bake.
+Depends on: none.
+Constraints: the height limits of the treads stay as they were (0.25 m under to 0.05 m over the far end).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new; the test reads KitStair.has_tracery() and WayShape.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- stairs_smoke passes on the baked map with 101440 up and 105225 up measured.
+- A railed flight or spiral that climbs too high or too short, or has one raised step, still fails under its rail.
+- A stair without leaf rails is measured as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+stairs_smoke (railed_checks on the fixture, map_checks on the baked map).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Both failures are on main without any other branch: a4ff71d72f, storage/jobs/smoke-stairs-main-base.log. The test and the stair code are unchanged up to bfe3f8e1bf.
+- 105225 up, spiral, reach 4.60, 18 steps, set rivendell_house: the last railed tread stands at 17/18 x 4.60 = 4.344; its post ends 1.19 higher (1.02 to the crown, 0.17 to the tip) = 5.534. Measured 5.53. Rail from 81ef2ba1cd (FIX.2330).
+- 101440 up, straight flight 1.8 x 4.15, reach 2.30, set havens_house: the rail ends 0.16 before the head, at 2.211; its post ends 1.26 higher (1.02, 0.07 sweep, 0.17) = 3.471. Measured 3.47. Rail from 7693f2f8a7.
+The numbers of the treads are from the code and the baked records (ways.json.gz), not from a run.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Commit: fix/2402-stairs-smoke-treads-1230 @ e1bee648476659c8fb89cb492ccd735c761b4344
+Implemented: tests/stairs_smoke.gd only.
+Validation: gdlint; not run in Godot yet, reviews first.
+Next action: independent review, then stairs_smoke once and the landing gate.
+Blockers / unverified: the new checks have not run.
