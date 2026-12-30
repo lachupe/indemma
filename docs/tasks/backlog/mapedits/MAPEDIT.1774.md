@@ -25,7 +25,9 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- No wall of 2247 stands inside 2248, nor the other way round; the same for 18794 and 18795.
+- place_walls_census --miniatures reports no overlap_sides for the four rooms.
+- Every exit of the four rooms still connects.
 
 ## Validation
 

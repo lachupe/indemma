@@ -25,7 +25,9 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- The figure in 9606 stands on the top of the rock, and the climb to it is seen.
+- The way into 22617 is a cave mouth in the rock.
+- Walking 8930 to 8931 and 8914 to 8930 never passes through the rock.
 
 ## Validation
 
