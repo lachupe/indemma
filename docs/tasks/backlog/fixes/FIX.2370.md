@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "gate_unknown_beyond_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2370-hinge-frame-1230"
 worktree: "mume3d-bf-2370"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2370", "branch": "fix/2370-hinge-frame-1230", "started": "2026-12-30T02:09:46Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "a3531d886330", "verdict": "land", "check": ["gate_unknown_beyond_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-177.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2370 — A shut gate hung from its other side stands in the wrong size or height
@@ -60,3 +61,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 30 Dec: cure on fix/2370-hinge-frame-1230 @ a3531d8863, no bake. Census in the game of 560 ways, wrong before / after: size 14 / 2, height 7 / 0, place 60 / 18 (up to 1.75 m). Left: boulder 118891 east and thicket 113321 east take the near room's opening. Review 177 under way.
+
+## Independent review 2026-12-30 · a3531d886330 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: a3531d886330
+- verdict: land
+- check: gate_unknown_beyond_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-177.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
