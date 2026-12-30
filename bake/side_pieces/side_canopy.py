@@ -131,9 +131,12 @@ def under_decks(sp, world, pieces, ground, geos=None, shut=frozenset(), ways=())
 
 def headroom(sp, decks, ground, p):
     """The most a tree at its place may stand under the decks its crown reaches."""
-    reach, foot = sp.sm.TREE_REACH * p.h, top_of(ground, p.x, p.y, p.wr)
-    return min((floor - DECK_UNDER - foot - p.lift for x0, y0, x1, y1, floor in decks
-                if foot < floor and max(x0 - p.x, p.x - x1, 0.0) ** 2 + max(y0 - p.y, p.y - y1, 0.0) ** 2 < reach ** 2), default=float("inf"))
+    reach = sp.sm.TREE_REACH * p.h
+    near = [floor for x0, y0, x1, y1, floor in decks if max(x0 - p.x, p.x - x1, 0.0) ** 2 + max(y0 - p.y, p.y - y1, 0.0) ** 2 < reach ** 2]
+    if not near:
+        return float("inf")
+    foot = top_of(ground, p.x, p.y, p.wr)
+    return min((floor - DECK_UNDER - foot - p.lift for floor in near if foot < floor), default=float("inf"))
 
 
 def opens(sp, g, with_it, without):

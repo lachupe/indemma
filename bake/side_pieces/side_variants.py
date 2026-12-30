@@ -101,7 +101,10 @@ def short_mesh(mesh, key, places=None):
 
 def candidates(mesh, key, places=None):
     """The models a course on edge `key` can draw in family `mesh` where the rule is `place`: its hand line's pair, else the models no line pairs."""
-    row = families()[mesh]
+    return candidates_of(families()[mesh], key, places)
+
+
+def candidates_of(row, key, places=None):
     paired = paired_model(key, row, places or NOWHERE)
     if paired is not None:
         return [paired]
@@ -127,7 +130,10 @@ def with_edge_styles(places, edges):
 
 def choose(mesh, kind, key, x, y, closes, places=None):
     """(variant, reason): the index in `mesh`'s family of the model the piece draws."""
-    row = families().get(mesh)
+    return choose_of(families().get(mesh), kind, key, x, y, closes, places)
+
+
+def choose_of(row, kind, key, x, y, closes, places=None):
     if row is None or (len(row["models"]) < 2 and row["rule"] == "place"):
         return 0, "one model"
     models = row["models"]
@@ -149,7 +155,7 @@ def choose(mesh, kind, key, x, y, closes, places=None):
             if chosen:
                 return models.index(_pick(chosen, str(key))), "closed " + kind
         return int(row["closed"]), "closes"
-    return models.index(_pick(candidates(mesh, key, places), "%s|%d|%d" % (key, math.floor(x * 4.0), math.floor(y * 4.0)))), "place"
+    return models.index(_pick(candidates_of(row, key, places), "%s|%d|%d" % (key, math.floor(x * 4.0), math.floor(y * 4.0)))), "place"
 
 
 @code_ran.memo()
@@ -167,4 +173,5 @@ def extent(mesh, kind, key, places=None):
 
 def column(ps, keys, closes, places=None):
     """The record's variant column: choose() of each piece `ps[i]` on edge `keys[i]`, closing its side where `closes[i]`."""
-    return np.array([choose(p.mesh, p.kind, k, p.x, p.y, bool(c), places)[0] for p, k, c in zip(ps, keys, closes)], np.uint8)
+    rows = families()
+    return np.array([choose_of(rows.get(p.mesh), p.kind, k, p.x, p.y, bool(c), places)[0] for p, k, c in zip(ps, keys, closes)], np.uint8)

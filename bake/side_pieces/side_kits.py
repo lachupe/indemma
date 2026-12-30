@@ -872,6 +872,15 @@ def thin_of(p):
     return deep * (LINING_DEPTH / depth_of(file) if made == LINED else p.deep)
 
 
+def thins(ps):
+    known = {}
+    for p in ps:
+        of = p.role, p.mesh, p.deep, p.wr
+        if of not in known:
+            known[of] = thin_of(p)
+    return [known[p.role, p.mesh, p.deep, p.wr] for p in ps]
+
+
 def ways_hit(P, g, ps, ground, index, apart=None):
     """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (way_clear.corridor_hits(), verify()'s T3), none on
     another storey (`apart`: side_small.storey_apart())."""
