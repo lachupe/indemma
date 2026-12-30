@@ -16,7 +16,7 @@ signal config_imported(files: PackedStringArray)
 #   a click               mouse() from InputController._input(), ahead of the view: "Left on mob" first, then "Left"
 #
 # The built-ins, by group (spec, "Built-in commands"): Things #target #assist #rescue #select #card #take #examine; Moving #walk #ghost #goto; Camera #view #turn
-# Windows #window #dismiss #leave #back #menu; Text
+# Windows #window #dismiss #leave #back #roommenu; Text
 # #print #notice #banner #status #prompt #send; Rules #alias #action #gag #bind #var #button #import #export #reload #rules #help (and their #un...);
 # Slots #slot #unslot; Project #createticket; Developer #dev #collect #scouting #socials.
 
@@ -129,7 +129,7 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = ports.ui.hud.peeks.watch(args.strip_edges().to_lower(), holding)
 		if not why.is_empty():
 			engine.said.emit("#peek: " + why, true), "Windows", "Peek")
-	add("camera", "#camera zoom-in|zoom-out, or on a mouse button: orbit (room menu on click), pan (recentre on click), primary (map drag)",
+	add("camera", "#camera zoom-in|zoom-out, or on a mouse button: orbit (target on click), pan (recentre on click), primary (map drag)",
 		func(args: String, _c: Dictionary) -> void:
 			if args in ["zoom-in", "zoom-out"]:
 				ports.body.rig.wheel(args == "zoom-out")
@@ -202,7 +202,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("examine", "#examine [WORD]: a figure (the clicked one or WORD's) opens its details dialog; a thing of the room is examined as typed", examine, "Things", "Examine")
 	add("place", "#place: open the current place picture and lore", show_place, "Windows", "Place")
 	add("way", "#way toggle|menu [DIR]: open or close a door, or open its actions menu", way, "Things", "Door")
-	add("menu", "#menu: the room menu at the pointer", func(_a: String, context: Dictionary) -> void:
+	add("roommenu", "#roommenu: the room menu at the pointer", func(_a: String, context: Dictionary) -> void:
 		var point: Vector2 = context.get("point", ports.ui.viewport().get_mouse_position())
 		room_menu.show_room_context(point), "Windows", "Room menu")
 	add("reload", "#reload: read the rules files again", func(_a: String, _c: Dictionary) -> void: reload(true), "Rules", "Reload the rules")

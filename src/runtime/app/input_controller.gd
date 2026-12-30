@@ -390,7 +390,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _context_button == button.button_index:
 			_context_button = MOUSE_BUTTON_NONE
 			if ports.body.first_person() and not ports.ui.hud.map_large:
-				room_menu.show_room_context(button.position)
+				room_menu.click_world(button.position)
 			ports.ui.viewport().set_input_as_handled()
 		return
 	if _aiming and button.button_index == MOUSE_BUTTON_LEFT:
