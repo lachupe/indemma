@@ -10,6 +10,7 @@ verification: {"scenario": "Online, standing still in an empty room before any f
 topic_plan: "self"
 fast_check: "prioritize_play cases with the client's own readers, red before"
 deep_check: "stand-in arrivals at laptop frame times, before and after"
+track: "Bugfixing"
 ---
 
 # PERF.311 — Quiet play counts as unknown, so the 30 fps fill and the claimed turns almost never switch on
