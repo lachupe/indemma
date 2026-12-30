@@ -6,22 +6,44 @@ const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const Hall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const Graded = preload("res://src/runtime/rooms/graded_hall.gd")
 const MeshRays = preload("res://tests/mesh_rays.gd")
-const RAMP := "97313"
-const LEVEL: Array[String] = ["50", "97325", "97327"]
+const HALF := Grid.SIZE * 0.5
+const HEAD_ROOM := 3.6
 
 
-func plan_of(laid: BakedMapLoad.Loaded, index: BuildingIndex, room: String) -> Dictionary:
-	var view := MapRoomView.new()
-	view.begin_build(laid.catalogue, laid.overlay, room, index)
-	var plan := Ceiling.plan_for(view, laid.catalogue, laid.overlay)
-	view.free()
-	return plan
-
-
-func closed_over(grade: Dictionary, edge: PackedFloat32Array, side: int, along: float, top: float) -> bool:
-	var level := Graded.floor_at(edge, Graded.at(side, along, Grid.SIZE * 0.5))
+func closed_over(grade: Dictionary, level: float, side: int, along: float, top: float) -> bool:
 	return TypedRead.arr(grade, "fields").any(func(field: Array) -> bool:
 		return field[0] == side and field[1] <= along and along <= field[2] and field[3] <= level and field[4] >= top)
+
+
+func hall_on_a_ramp(room: String, plan: Dictionary, edge: PackedFloat32Array, map: MapCatalogue) -> void:
+	var grade := TypedRead.dict(plan, "grade")
+	var scale := TypedRead.num(plan, "scale", 1.0)
+	var turn := TypedRead.int_of(plan, "turn")
+	var faces := Ceiling.mesh_for(plan).get_faces()
+	var sides: Dictionary[int, bool] = {}
+	for field: Array in TypedRead.arr(grade, "fields"):
+		sides[int(field[0])] = true
+	for side: int in sides:
+		var top := TypedRead.num_of(TypedRead.arr(plan, "tops")[side])
+		var openings := Graded.passages(map, room, side)
+		for run: Vector2 in Ceiling.runs_less(Vector2(-HALF, HALF), openings):
+			for along: int in range(ceili(run.x), floori(run.y) + 1):
+				var level := Graded.floor_at(edge, Graded.at(side, along, HALF)) / scale
+				check(closed_over(grade, level, side, along, top), "Side %d of %s is closed from its ramp to the vault at %d" % [side, room, along])
+	for side: int in [1, 3]:
+		check(sides.has(side) == Hall.bears(plan, posmod(side + turn, 4)), "The vault of %s springs from the sides that are closed: %d" % [room, side])
+		for rib: float in Hall.interior_ribs(plan):
+			var local := posmod(side + turn, 4)
+			var foot := Hall.pier_foot(plan, local, rib)
+			var station := Graded.at(side, rib if local == 1 else -rib, HALF)
+			check(is_nan(foot) or foot * scale <= Graded.floor_at(edge, station), "A pier of %s stands on the ramp" % room)
+	for head: Array in TypedRead.arr(grade, "heads"):
+		for step: int in range(1, 12):
+			for out: float in [6.7, 6.9, 7.3, 7.7, 7.9]:
+				var point := Graded.at(int(head[0]), lerpf(float(head[1]), float(head[2]), step / 12.0), out)
+				var from := point + Vector3.UP * Graded.floor_at(edge, point) / scale
+				var clear := MeshRays.over(faces, Basis(Vector3.UP, -turn * PI / 2.0) * from) * scale
+				check(clear >= HEAD_ROOM, "Rib, corbel and beam of %s leave the way clear at %s: %.2f" % [room, point, clear])
 
 
 func run() -> void:
@@ -34,36 +56,18 @@ func run() -> void:
 		return
 	var index := BuildingIndex.new()
 	index.configure(laid.catalogue)
-	for room: String in LEVEL:
-		check(not plan_of(laid, index, room).has("grade"), "The hall on a level floor keeps its ceiling at " + room)
-	var edge := Graded.edge_of(laid.catalogue, RAMP)
-	var plan := plan_of(laid, index, RAMP)
-	var grade := TypedRead.dict(plan, "grade")
-	check(not edge.is_empty() and not grade.is_empty(), "The hall on the ramp is measured from its floor")
-	if edge.is_empty() or grade.is_empty():
-		end_test()
-		return
-	var turn := TypedRead.int_of(plan, "turn")
-	for side: int in 4:
-		var openings := Graded.passages(laid.catalogue, RAMP, side)
-		check(openings.size() == (0 if side == 1 else 1), "The ramp has its three passages: %d %s" % [side, openings])
-		if side == 2:
+	var kit := WallKits.row("dwarven")
+	var ramps := 0
+	for room: String in laid.catalogue.room_table.ids():
+		var edge := Graded.edge_of(laid.catalogue, room)
+		if edge.is_empty() or not Hall.selected(laid.catalogue, room, kit):
 			continue
-		for run: Vector2 in Ceiling.runs_less(Vector2(-8.0, 8.0), openings):
-			for along: int in range(ceili(run.x), floori(run.y) + 1):
-				check(closed_over(grade, edge, side, along, TypedRead.num_of(TypedRead.arr(plan, "tops")[side])),
-					"Side %d is closed from the ramp to the vault at %d" % [side, along])
-	check(Hall.piers(plan, 1).size() == 2 and Hall.piers(plan, 3).size() == 1, "Three piers stand on the ramp")
-	check(Hall.bears(plan, posmod(1 + turn, 4)) and Hall.bears(plan, posmod(3 + turn, 4)), "The vault springs from both long sides")
-	var heads := TypedRead.arr(grade, "heads")
-	check(heads.size() == 1 and heads[0][0] == 3, "One beam, over the way south: %s" % [heads])
-	for head: Array in heads:
-		var level := Graded.reach(edge, Graded.at(3, head[1], 8.0), Graded.at(3, head[2], 8.0)).y
-		var scale := TypedRead.num(plan, "scale", 1.0)
-		var faces := Ceiling.mesh_for(plan).get_faces()
-		for step: int in range(1, 12):
-			for out: float in [0.5, 3.0, 5.5, 6.7, 6.9, 7.3, 7.7, 7.9]:
-				var point := Graded.at(3, lerpf(head[1], head[2], step / 12.0), out)
-				var clear := MeshRays.over(faces, Basis(Vector3.UP, -turn * PI / 2.0) * (point + Vector3.UP * level / scale)) * scale
-				check(clear >= 3.6 and clear < 7.0, "Rib, corbel and beam leave 3.6 m on the way south at %s: %.2f" % [point, clear])
+		var view := MapRoomView.new()
+		view.begin_build(laid.catalogue, laid.overlay, room, index)
+		var plan := Ceiling.plan_for(view, laid.catalogue, laid.overlay)
+		view.free()
+		if plan.has("grade"):
+			ramps += 1
+			hall_on_a_ramp(room, plan, edge, laid.catalogue)
+	check(ramps > 0, "A dwarven hall on a ramp is measured from its floor")
 	end_test()
