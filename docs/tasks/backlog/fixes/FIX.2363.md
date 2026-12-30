@@ -65,3 +65,7 @@ Request: the user, 2026-12-30: "I want them ticketed". From the red tests of pac
 - check: entrance_models_smoke
 - source: storage/topics/bugfixing-1230/review-300.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Decisions and evidence
+
+30 Dec: House kit (bc410bdf) built it: 4fbe9b6902, and 008a3fef40 for In the Kiln, where only the check changed. On main. Review 300 says close. Not closed by the tool because no landed commit carries this ticket's Fixes: line; the user's word is asked.
