@@ -1,0 +1,292 @@
+{
+	"name": "mapedit-20261230-tharbad-quay",
+	"who": "the user, 2026-12-30",
+	"rooms": [
+		{
+			"room": "map:11548",
+			"frame": "space:tharbad",
+			"at": [
+				210.0,
+				-188.875,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.75
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the north front and free four metres for the square. Undo: drop this line"
+		},
+		{
+			"room": "map:11549",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-188.875,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.75
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Line the eastern turn up with the bakery and keep eight metres facing the bend. Undo: drop this line"
+		},
+		{
+			"room": "map:11550",
+			"frame": "space:tharbad",
+			"at": [
+				212.0,
+				-188.875,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.75
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the shop door on the same side of the shorter paved alley. Undo: drop this line"
+		},
+		{
+			"room": "map:11552",
+			"frame": "space:tharbad",
+			"at": [
+				209.25,
+				-190.625,
+				0.0
+			],
+			"size": [
+				1.5,
+				0.75
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Widen the last stretch of West Alley up to the inn and the new dock approach. Undo: drop this line"
+		},
+		{
+			"room": "map:11553",
+			"frame": "space:tharbad",
+			"at": [
+				209.25,
+				-191.25,
+				0.0
+			],
+			"size": [
+				1.5,
+				0.5
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Carry the bank eight metres east to meet the full pier width. Undo: drop this line"
+		},
+		{
+			"room": "map:11558",
+			"frame": "space:the-entrance",
+			"at": [
+				209.875,
+				-191.1875,
+				1.0
+			],
+			"size": [
+				1.75,
+				0.625
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the guest room above the bar with its hidden door to reception. Undo: drop this line"
+		},
+		{
+			"room": "map:11559",
+			"frame": "space:the-entrance",
+			"at": [
+				209.875,
+				-190.5625,
+				1.0
+			],
+			"size": [
+				1.75,
+				0.625
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the reception window over the hidden entrance from the square. Undo: drop this line"
+		},
+		{
+			"room": "map:11560",
+			"frame": "space:the-entrance",
+			"at": [
+				209.875,
+				-191.1875,
+				0.0
+			],
+			"size": [
+				1.75,
+				0.625
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Shift the bar with the entrance to clear half a room for the pier. Undo: drop this line"
+		},
+		{
+			"room": "map:11561",
+			"frame": "space:the-entrance",
+			"at": [
+				209.875,
+				-190.5625,
+				0.0
+			],
+			"size": [
+				1.75,
+				0.625
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Move the Knife entrance east, keeping eight metres of frontage on the square. Undo: drop this line"
+		},
+		{
+			"room": "map:11562",
+			"frame": "space:tharbad",
+			"at": [
+				212.125,
+				-190.875,
+				0.0
+			],
+			"size": [
+				0.75,
+				1.25
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the Thieves Shop north door on Snake Alley beside the wider inn. Undo: drop this line"
+		},
+		{
+			"room": "map:11563",
+			"frame": "space:tharbad",
+			"at": [
+				212.0,
+				-189.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Align the alley with the shop, the bend and the bakery. Undo: drop this line"
+		},
+		{
+			"room": "map:11564",
+			"frame": "space:tharbad",
+			"at": [
+				211.25,
+				-189.75,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Give half of the bend to the office. Carry the low south wall with it. Undo: drop this line"
+		},
+		{
+			"room": "map:11565",
+			"frame": "space:tharbad",
+			"at": [
+				210.0,
+				-189.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Open a full square up to the inn and the new office door. Undo: drop this line"
+		},
+		{
+			"room": "map:11566",
+			"frame": "space:tharbad",
+			"at": [
+				210.75,
+				-189.75,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the small office east of the wider square. Undo: drop this line"
+		},
+		{
+			"room": "map:11596",
+			"frame": "space:tharbad",
+			"at": [
+				211.25,
+				-192.0,
+				-1.0
+			],
+			"size": [
+				2.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Meet the shifted river reach without moving the bridge. Keep the player centred. Undo: drop this line",
+			"fields": {
+				"place": {
+					"spot:player": {
+						"at": [
+							0.0,
+							0.0
+						]
+					}
+				}
+			}
+		},
+		{
+			"room": "map:11597",
+			"frame": "space:tharbad",
+			"at": [
+				209.5,
+				-192.25,
+				-1.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Set the player and group four metres off the end of the pier, in line with its centre. Undo: drop this line",
+			"fields": {
+				"place": {
+					"spot:player": {
+						"at": [
+							0.0,
+							0.0
+						]
+					}
+				}
+			}
+		},
+		{
+			"room": "map:11598",
+			"frame": "space:tharbad",
+			"at": [
+				208.25,
+				-192.0,
+				-1.0
+			],
+			"size": [
+				1.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.1802 “This way dock may move more to the east.” (the user, 2026-12-30): Keep the west gate opening fixed and extend its water eight metres east up to the pier. Undo: drop this line"
+		},
+		{
+			"room": "map:119658",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-189.875,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.75
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Keep the coach shed on the west wall, meeting the new square and quay approach. Undo: drop this line"
+		},
+		{
+			"room": "map:119659",
+			"frame": "space:tharbad",
+			"at": [
+				209.5,
+				-191.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Move the pier eight metres east with both side walls. Keep open water on the south. Undo: drop this line"
+		}
+	]
+}

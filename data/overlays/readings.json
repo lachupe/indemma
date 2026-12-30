@@ -8630,7 +8630,7 @@
 			"note": "FEAT.633 (Tharbad, 2026-12-26): The Weapon Shop (11556): \"The room is completely empty. All you see is a big counter to the east\"; suppress stray weapon-shop anvil and rack. Undo: drop this entry"
 		},
 		"mume:16134547": {
-			"hand": [{"prop": "wall_relief", "pieces": ["town_window"], "anchor": "wall", "side": "north", "along": 0.125, "off": 0.6, "up": 1.2, "facing": 0.0, "height": 1.5, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad's Reception 11559, 2026-12-26); the words: \"A single window in the northern wall lets in enough light\". MAPEDIT.1631 (the user, 2026-12-29) “the river should clear”. The wider north bank inn keeps its window over the hidden entrance facing the fountain, 30 cm in from the wall. Undo: drop this line"}],
+			"hand": [{"prop": "wall_relief", "pieces": ["town_window"], "anchor": "wall", "side": "north", "along": 0.14285714, "off": 0.48, "up": 1.2, "facing": 0.0, "height": 1.5, "tint": "none", "evidence": "by hand: FEAT.633 (Tharbad's Reception 11559, 2026-12-26); the words: \"A single window in the northern wall lets in enough light\". MAPEDIT.1802 (the user, 2026-12-30) “the southern Inn house moves as much east as possible”. Keep the window four metres from the west end of reception over the hidden entrance from the square. Undo: drop this line"}],
 			"curated": true,
 			"suppress": ["ale_barrels"],
 			"note": "FEAT.633 (Tharbad, 2026-12-26): Tharbad's Reception (11559) is an upstairs reception desk room; suppress stray rent ale_barrels. Undo: drop this entry"

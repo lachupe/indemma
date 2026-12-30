@@ -77,6 +77,52 @@
 			"reason": "MAPEDIT.1636 (the user, 2026-12-29): Keep the standing group on the dry fork above the river, clear of the houses, leaving all three ways open.",
 			"author": "Indemma",
 			"made": "2026-12-29"
+		},
+		{
+			"id": "PZ.tharbad-west-pier",
+			"place": "Western Greyflood",
+			"scale": 1.0,
+			"rooms": {
+				"mume:14200787": {
+					"zone": {
+						"rect": {
+							"at": [
+								0.0,
+								0.0
+							],
+							"size": [
+								10.0,
+								12.0
+							]
+						}
+					},
+					"stand": [
+						0.0,
+						0.0
+					]
+				},
+				"mume:14409953": {
+					"zone": {
+						"rect": {
+							"at": [
+								0.0,
+								0.0
+							],
+							"size": [
+								3.2,
+								6.0
+							]
+						}
+					},
+					"stand": [
+						0.0,
+						0.0
+					]
+				}
+			},
+			"reason": "MAPEDIT.1802 (the user, 2026-12-30) “at about the pier” and “in 11596 it may be ok to stay centered”. Keep the group on the water four metres off the pier in 11597. Keep the next reach centred.",
+			"author": "Indemma",
+			"made": "2026-12-30"
 		}
 	]
 }
