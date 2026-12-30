@@ -61,3 +61,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Note 2026-12-30
+
+Left out of MAPEDIT.1809 on purpose: 1708 east (White Ship) and 1725 north (fishing boat) draw dry stone or crenellated stone on deck, 1616 west to 1699 (Elven Village entrance) small rough walls. Their portal looks are "portal" and "window": almost no side of that kind ships without an entrance row, so opening them needs a check in the game first. The pier and quay sides (look "model") follow 1647 north, which ships that way.
