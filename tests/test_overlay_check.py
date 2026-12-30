@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import unittest
+from typing import ClassVar
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -309,7 +310,7 @@ class SpaceChecks(unittest.TestCase):
 
 
 class HillCourse(unittest.TestCase):
-    COURSE = {"points": [[0.0, 0.0], [0.5, 1.0], [0.0, 2.0]], "width": 3.2, "stairs": [0.0]}
+    COURSE: ClassVar = {"points": [[0.0, 0.0], [0.5, 1.0], [0.0, 2.0]], "width": 3.2, "stairs": [0.0]}
 
     def test_a_course_up_a_hill_names_its_points_width_and_stairs(self):
         for said in (self.COURSE, dict(self.COURSE, stairs=[]), {"points": self.COURSE["points"], "width": 2.0}, dict(self.COURSE, stairs=[0, 1])):

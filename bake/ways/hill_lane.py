@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from itertools import pairwise
 
 from bake.shared import grid
 from bake.shared import vec32 as v
@@ -41,13 +42,13 @@ def _stations(a, b):
 
 def _eased(knots):
     line = [knots[0]]
-    for before, knot, after in zip(knots, knots[1:], knots[2:]):
+    for before, knot, after in zip(knots, knots[1:], knots[2:], strict=False):
         ease = min(EASE, math.dist(before, knot) / 2, math.dist(knot, after) / 2)
         start, stop = _toward(knot, before, ease), _toward(knot, after, ease)
-        line += [tuple((1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r for p, q, r in zip(start, knot, stop)) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
+        line += [tuple((1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r for p, q, r in zip(start, knot, stop, strict=True)) for t in (0.0, 0.25, 0.5, 0.75, 1.0)]
     line.append(knots[-1])
     dense = [line[0]]
-    for a, b in zip(line, line[1:]):
+    for a, b in pairwise(line):
         if math.dist(a, b) > TOUCH:
             dense += _stations(a, b)[1:]
     return dense
@@ -104,7 +105,7 @@ def _risers(slope, foot, head, half):
 
 def _trod(stair):
     walked = [stair[0]]
-    for a, b in zip(stair, stair[1:]):
+    for a, b in pairwise(stair):
         depth = math.hypot(b[0] - a[0], b[2] - a[2])
         nose = v.lerp(a, b, min(NOSING / depth, 0.5))
         walked += [v.with_y(nose, b[1]), b]
@@ -115,7 +116,7 @@ def _gravel(slope, line, first, last, half):
     sides = [], []
     for i, point in enumerate(line):
         ahead = first if i == 0 and first else last if i == len(line) - 1 and last else _heading(line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)])
-        for side, at in zip(sides, _beside(point, ahead, half)):
+        for side, at in zip(sides, _beside(point, ahead, half), strict=True):
             if side and (at[0] - side[-1][0]) * ahead[0] + (at[1] - side[-1][2]) * ahead[1] <= 0.0:
                 slope.refuse("a bend is tighter than the lane is wide", point)
             side.append(slope.on(at))
@@ -125,10 +126,10 @@ def _gravel(slope, line, first, last, half):
 def laid_lane(laid, low, high, course):
     slope, knots = Slope(laid, low, high), knots_of(course)
     half, stairs_at = float(course["width"]) / 2, [int(i) for i in course.get("stairs", [])]
-    for a, b, c in zip(knots, knots[1:], knots[2:]):
-        if sum(p * q for p, q in zip(_heading(a, b), _heading(b, c))) <= 0.0:
+    for a, b, c in zip(knots, knots[1:], knots[2:], strict=False):
+        if sum(p * q for p, q in zip(_heading(a, b), _heading(b, c), strict=True)) <= 0.0:
             slope.refuse("a bend turns back on itself", b)
-    for a, b in zip(knots, knots[1:]):
+    for a, b in pairwise(knots):
         if slope.at(b) < slope.at(a) - 1e-4:
             slope.refuse("the lane does not climb", b)
     walked, stairs, gravel, start = [], [], [], 0
@@ -143,10 +144,10 @@ def laid_lane(laid, low, high, course):
             stairs.append(_risers(slope, knots[stair], knots[stair + 1], half + ws.number("lane_edge")))
             walked += _trod(stairs[-1])
         start = stair + 1
-    for a, b in zip(walked, walked[1:]):
+    for a, b in pairwise(walked):
         if b[1] < a[1] - 1e-4:
             slope.refuse("the lane does not climb", (b[0], b[2]))
-    profile = Packed([walked[0]] + [b for a, b in zip(walked, walked[1:]) if v.distance(a, b) > 1e-3])
+    profile = Packed([walked[0]] + [b for a, b in pairwise(walked) if v.distance(a, b) > 1e-3])
     return {"profile": profile, "width": 2 * half, "stairs": stairs, "gravel": gravel}
 
 
@@ -159,7 +160,7 @@ def way_of(w, laid, lo, hi):
     if low != lo:
         lane["profile"] = Packed(lane["profile"][::-1])
     a, b = lane["profile"][0], lane["profile"][-1]
-    run = sum(math.hypot(q[0] - p[0], q[2] - p[2]) for p, q in zip(lane["profile"], lane["profile"][1:]))
+    run = sum(math.hypot(q[0] - p[0], q[2] - p[2]) for p, q in pairwise(lane["profile"]))
     return {"a": a, "b": b, **lane, "rise": b[1] - a[1], "run": run, "face": [], "land": False, "piece": PIECE, "chosen_by": "hand"}
 
 

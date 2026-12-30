@@ -6,6 +6,7 @@ import re
 import struct
 import tempfile
 import unittest
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -225,7 +226,7 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
         half = np.array([elven["width"], model["depth"] * elven["width"] / model["width"]]) / 2
         middle, dims = np.array(climb["local"]["at"][:2]), np.array(climb["size"]["cells"])
         walked = np.array(hill_lane._eased(hill_lane.knots_of(course))) * (1, -1) - middle * CELL_UNITS
-        lane = np.concatenate([np.linspace(a, b, 20) for a, b in zip(walked, walked[1:])])
+        lane = np.concatenate([np.linspace(a, b, 20) for a, b in pairwise(walked)])
         room_text = _room_text("data/map/rooms/101.txt", "mume:11512999")
         mesh = part_mesh.read(RAIL_GLB)
         lo, hi = part_mesh.bounds(mesh)

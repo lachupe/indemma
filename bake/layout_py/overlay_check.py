@@ -10,6 +10,7 @@ import json
 import math
 import os
 import re
+from itertools import pairwise
 
 from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout_py import godot_math as gm
@@ -932,7 +933,7 @@ def valid_hill_course(value):
         return False
     if not all(finite_number(at) and float(at) == math.floor(float(at)) and 0 <= float(at) < len(points) - 1 for at in stairs):
         return False
-    return all(float(a) < float(b) for a, b in zip(stairs, stairs[1:]))
+    return all(float(a) < float(b) for a, b in pairwise(stairs))
 
 
 def valid_path_course(value):

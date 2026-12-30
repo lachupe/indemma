@@ -1,9 +1,10 @@
 import math
 import unittest
+from itertools import pairwise
 
 import numpy as np
 
-from bake.ways import ground_anchor, ground_plan, hill_lane, way_encode, way_records, way_receipts
+from bake.ways import ground_anchor, ground_plan, hill_lane, way_encode, way_receipts, way_records
 from tests import test_ground_ways as made
 
 UP = {"points": [[0.1, -1.0], [0.1, -0.2], [0.1, 0.2], [-0.2, 1.0], [0.2, 2.0], [0.0, 3.0], [0.0, 3.2], [0.0, 4.2]], "width": 3.2, "stairs": [0, 6]}
@@ -55,7 +56,7 @@ class HillLane(unittest.TestCase):
                     line = foot_up(way, low)
                     np.testing.assert_allclose(line[0], (1.6, hill(0, -1.0), 16.0), atol=1e-4)
                     np.testing.assert_allclose(line[-1], (0.0, hill(0, 4.2), -67.2), atol=1e-4)
-                    self.assertTrue(all(b[1] >= a[1] - 1e-5 for a, b in zip(line, line[1:])))
+                    self.assertTrue(all(b[1] >= a[1] - 1e-5 for a, b in pairwise(line)))
                     self.assertAlmostEqual(way["rise"], way["b"][1] - way["a"][1], places=4)
 
     def test_gravel_lies_on_the_hill_under_both_edges_and_joins_its_stairs(self):
@@ -64,7 +65,7 @@ class HillLane(unittest.TestCase):
             self.assertEqual((len(way["stairs"]), len(way["gravel"])), (2, 1))
             left, right = way["gravel"][0]
             self.assertEqual(len(left), len(right))
-            for a, b in zip(left, right):
+            for a, b in zip(left, right, strict=True):
                 self.assertAlmostEqual(math.hypot(a[0] - b[0], a[2] - b[2]), 3.2, places=3)
                 for p in (a, b):
                     self.assertAlmostEqual(p[1], height(p[0] / 16, -p[2] / 16), places=3)
@@ -74,7 +75,7 @@ class HillLane(unittest.TestCase):
     def test_each_tread_ends_level_with_the_hill_and_no_step_is_taller_than_the_rest(self):
         _, way = planned()
         for stair in way["stairs"]:
-            rises = [b[1] - a[1] for a, b in zip(stair, stair[1:])]
+            rises = [b[1] - a[1] for a, b in pairwise(stair)]
             self.assertLessEqual(max(rises), hill_lane.TREAD_RISE + 1e-4)
             self.assertAlmostEqual(max(rises), min(rises), places=3)
             for p in stair:
