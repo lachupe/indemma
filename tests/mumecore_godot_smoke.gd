@@ -199,7 +199,7 @@ func question_in_game() -> void:
 	var comms: CommsFeed = app.readers.comms_feed
 	var before: int = comms.messages_for("system").size()
 	app.start_controller.phase = "in"
-	app.start_controller._mume_seen = true
+	app.start_controller.on_session_state({"role": "driving", "upstream": "connected", "game": "playing"})
 	transport.mud_closed("the TLS connection to mume.org broke")
 	transport.flush()
 	await settle(2)

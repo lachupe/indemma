@@ -12,7 +12,7 @@ const WORDS: Dictionary = {
 	"rented": ["Rented", "The character has rented and left the game. MUME is at its account menu."],
 	"quit": ["Quit", "The character has quit the game. MUME is at its account menu."],
 	"menu": ["At the menu", "No character is in the game. MUME is at its account menu."],
-	"gone": ["Disconnected", "MUME has closed the connection. No character is in the game."],
+	"gone": ["Disconnected", "The connection to MUME is closed. No character is in the game."],
 	# Idle too long (FEAT.195): out of its room, still in the game; the next command brings it back.
 	"void": ["In the void", "Idle too long. Any command brings you back."],
 }
