@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "The rooms' pictures after the next bake"}
+topic_plan: "self"
+fast_check: "tests/test_side_kits.py"
+deep_check: "landing gate"
 ---
 
 # FIX.2240 — Stairs 5424 east and 5426 east still end at a closed wall or a door half hidden by rock
