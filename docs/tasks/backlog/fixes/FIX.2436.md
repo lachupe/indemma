@@ -5,18 +5,19 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-bc"
+owner: "Bugfixing"
 requests: ["513cf17fa4141b9c23927a655da790b3"]
 verification: {"scenario": "From 8206 the small camp is open and reads as a camp"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "mume-bc"]
 stage: "in-progress"
 branch: "fix/seen-1230-new"
 worktree: "mume3d-bf-2426"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/seen-1230-new", "started": "2026-12-30T20:20:38Z"}
+stage_note: "With the tickets on things drawn wrongly of 30 Dec, one worker"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/seen-1230-new", "started": "2026-12-30T20:20:38Z"}
 ---
 
 # FIX.2436 — Misty Mountains: the small camp by the Source of the River is a solid block covered in dark rock
