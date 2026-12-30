@@ -453,8 +453,8 @@ func check_get_unrecognised(arrived: bool) -> void:
 	room()
 	inventory.open()
 	await drain()
-	window.transfer(ground_row(3), {"role": "inventory", "index": -1})
-	check(last_sent() == "get helmet", "unrecognised get: the helmet is asked for: %s" % last_sent())
+	var asked: Array[String] = drag(ground_row(3), {"role": "inventory", "index": -1})
+	check(asked == ["get helmet"], "unrecognised get: the helmet is asked for: %s" % [asked])
 	answer("get helmet", "unknown", [], ["You pick a metal helmet.", "MMapper: command observation timed out; refresh before retrying."])
 	check(not window.status.text.contains("timed out"), "unrecognised get: the timeout is not told before the listing is read: %s" % window.status.text)
 	var after: Array = [thing("a metal helmet"), thing("a dagger")] if arrived else [thing("a dagger")]
