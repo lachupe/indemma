@@ -529,6 +529,11 @@ static func in_combat(mob: Dictionary) -> bool:
 		return not (target as String).is_empty()
 	return (target is float or target is int) and int(target) > 0
 
+static func is_foe(mob: Dictionary) -> bool:
+	if fights_you(mob) or TypedRead.text(mob, "type") == TYPE_ENEMY or TypedRead.flag(mob, "other_side", false):
+		return true
+	return not is_player(mob) and in_combat(mob)
+
 ## True where MUME says the character holds no weapon: `"weapon": false`, rather than a weapon's
 ## name or nothing said at all. Such a figure fights with fists, claws or teeth.
 static func unarmed(mob: Dictionary) -> bool:

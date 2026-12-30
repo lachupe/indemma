@@ -509,6 +509,12 @@ func in_the_game() -> void:
 	check(view.loot_at(heap_at, camera).get("marker") == "heap", "the heap is pointed at below its pictures")
 	await click_at(heap_at)
 	check(loot.dialog.visible, "a left click on the heap opens the dialog too")
+	DialogStack.close_top(app.get_tree())
+	link.sent.clear()
+	await click_at(heap_at, MOUSE_BUTTON_RIGHT)
+	check(loot.dialog.visible and link.sent.is_empty(), "a right click on the heap opens its list, nothing sent: %s %s" % [loot.dialog.visible, link.sent])
+	app.room_context.hide()
+	await figure_beside_a_picture(long_at)
 	# The next listing replaces the rows; a dark room shows nothing.
 	contents([thing(0, "A short sword lies here.", "a short sword")])
 	await settle(4)
@@ -532,6 +538,45 @@ func in_the_game() -> void:
 	check(not view.pile.visible and not view.herbs.visible and view.icons().is_empty() and not loot.dialog.visible,
 		"a dark room: no heap, no patch, no picture, and the dialog goes")
 	await resting_on_a_picture()
+
+func figure_beside_a_picture(long_at: Vector2) -> void:
+	const ORC: int = 41
+	link.feed([ProtocolFrames.room_chars_set([{"id": ORC, "name": "a big orc", "type": "npc", "desc": "A big orc is standing here.", "position": "standing"}])])
+	await await_until(func() -> bool: return app.occupants.view_of(ORC) != null and app.occupants.view_of(ORC).is_visible_in_tree(), 5.0, "the orc stands here")
+	var orc: EntityView = app.occupants.view_of(ORC)
+	var view: GroundItemsView = app.objects_view
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var sword: Node3D = view.loot_at(long_at, camera)["icon"]
+	var tall: float = orc.figure_height() * orc.scale.y
+	orc.scale *= minf(1.0, 150.0 / camera.unproject_position(sword.global_position).distance_to(camera.unproject_position(sword.global_position + Vector3.UP * tall)))
+	tall = orc.figure_height() * orc.scale.y
+	stand_at(orc, long_at + Vector2(37.0, 0.0), sword.global_position, 0.0, tall)
+	check(FigurePick.score(orc, long_at, camera) < 1.0 and FigurePick.score(orc, long_at, camera, 16.0) >= 1.0, "(the orc is near the sword's picture, not over it)")
+	var picked: Dictionary = {}
+	var kind: String = app.commands.object_at(long_at, false, picked)
+	check(kind == "item" and picked.get("item") == "2.sword", "a sword beside an orc: the pointer on the sword takes the sword: %s %s" % [kind, picked])
+	var beside: Vector2 = long_at + Vector2(400.0, -150.0)
+	stand_at(orc, beside + Vector2(37.0, 0.0), sword.global_position, 0.0, tall)
+	kind = app.commands.object_at(beside, false, {})
+	check(view.loot_at(beside, camera).is_empty() and kind == "mob", "near an orc with nothing else there, the orc is taken as before: %s" % kind)
+	stand_at(orc, long_at, sword.global_position, 1.5, tall)
+	check(FigurePick.score(orc, long_at, camera, 16.0) < 1.0, "(the orc is behind the sword's picture)")
+	kind = app.commands.object_at(long_at, false, {})
+	check(kind == "item", "an orc behind the sword: the sword is taken: %s" % kind)
+	stand_at(orc, long_at, sword.global_position, -1.5, tall)
+	check(FigurePick.score(orc, long_at, camera, 16.0) < 1.0, "(the orc is before the sword's picture)")
+	kind = app.commands.object_at(long_at, false, {})
+	check(kind == "mob", "an orc standing before the sword: the orc is taken: %s" % kind)
+	link.feed([ProtocolFrames.room_chars_set([])])
+	await settle(3)
+
+func stand_at(figure: Node3D, at: Vector2, thing_at: Vector3, farther: float, tall: float) -> void:
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var ahead: Vector3 = (-camera.global_basis.z * Vector3(1.0, 0.0, 1.0)).normalized()
+	var from: Vector3 = camera.project_ray_origin(at)
+	var ray: Vector3 = camera.project_ray_normal(at)
+	var middle: Vector3 = from + ray * ((farther - ahead.dot(from - thing_at)) / ahead.dot(ray))
+	figure.global_position = middle - Vector3.UP * tall / 2.0
 
 func resting_on_a_picture() -> void:
 	contents([thing(0, "A short sword lies here.", "a short sword")])
