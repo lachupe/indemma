@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — The guide shown to new players has new pictures from today's game and corrected wording.
+
 ## 2026-12-30 — The Who and Where window is redesigned: search players as you type and see a player's details beside the list.
 
 ## 2026-12-30 — News, help, skills, trophies, group, character and messages windows share one new window layout.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — Roots form three walls of Sudo's Homestead and bark covers the east wall of Gray's Dwelling.
 
 ## 2026-12-29 — The Great Library of Caras Galadhon now has living mallorn walls between its carved screens and hanging curtains.
-
-## 2026-12-29 — none needed, smoke coverage
