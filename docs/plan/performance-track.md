@@ -1,18 +1,32 @@
 ---
 status: current
-checked: 2026-12-28
+checked: 2026-12-30
 ---
 # Performance track plan (2026-12-19)
 
 Plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
 
-## Pause and handover, 28 Dec 2026
+## Resumed, 30 Dec 2026: the order of work
 
-**Paused at the user's request.** This section supersedes earlier next steps. Snapshot
-of main at `57462a6cf2`. Start no new Performance work until resumed. Orga notified
-on the board (`cd6a34499511`). Existing bug-fix submissions stand. Other sessions'
-separately approved work is unchanged.
+The user, 2026-12-30: "Study performance tickets, categorize, pick the most important and work on them one by one".
+This order replaces every earlier list of next steps. It ranks by what the laptop's online play of 27 and 29 December
+lost (19,540 frames and 59 long-frame lines). The sorted list of all 105 open tickets is in workspace
+`storage/topics/perf-triage-1230/TRIAGE.md`.
+
+| # | Ticket | What the player feels | Laptop |
+|---|---|---|---|
+| - | PERF.307, online play waits behind the world (held by the session Optimize) | slow answers | 88 ms median, 249 ms p95 |
+| 1 | PERF.205, walls under the body built whole when a find changes a few | a freeze in towns | 0.6 to 2.9 s a frame |
+| 2 | PERF.215, everything drawn again when a profile is taken | a freeze at login | 0.8 to 2.6 s a frame |
+| 3 | PERF.205, people arriving in the room | a hitch | 16 to 102 ms |
+| 4 | PERF.300, PERF.245, PERF.309: single rooms built whole, sound beds, scenery that waits | hitches | one log each |
+| 5 | PERF.159, the first start after an update | a long start | 388 to 215 s in one pair |
+| 6 | PERF.206, PERF.50: work done in every standing frame | a low frame rate | 16 to 23 ms a frame |
+
+## The pause of 28 Dec 2026: what stood then
+
+Snapshot of main at `57462a6cf2`, before the resumption above.
 
 ### Keep the current room cache
 
@@ -96,9 +110,7 @@ PERF.299 on-demand shader replay matched 448 cases and reduced drawn frames
 (Mobile 221/221 to 34/211, Forward+ 201/201 to 52/202). Elapsed benefit unknown.
 FEAT.660 visuals and PERF.230 pacing await separate laptop results.
 
-**When resumed**, check existing post-bake results and landing status first.
-Prioritize the earlier room-tile regression, shader replay elapsed time and
-shared-memory pressure. Evidence under workspace `storage/topics/` is in
+Evidence under workspace `storage/topics/` is in
 `room-data-1227/{235,282,283,285,286,287}.md`, `laptop-1228/RESULTS.md`,
 `crowd-native-1227/prod/{alpha-manifest-1228,alpha-runtime-1228}.md` and
 `alpha-checks-1228/progress.md`. GPU and release updates are on the board.
