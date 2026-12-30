@@ -32,17 +32,13 @@ func watch(under: Node, window_group: StringName) -> void:
 
 func on_added(node: Node) -> void:
 	if root != null and is_instance_valid(root) and node is Control and root.is_ancestor_of(node):
-		take_later.call_deferred(node.get_instance_id())
+		Later.deferred(take, [node])
 
 static func press_event(button: BaseButton) -> String:
 	return TOGGLE if button.toggle_mode else CLICK
 
 static func shown_event(visible_now: bool) -> String:
 	return OPEN if visible_now else CLOSE
-
-func take_later(id: int) -> void:
-	if is_instance_id_valid(id):
-		take(instance_from_id(id) as Node)
 
 func take(node: Node) -> void:
 	if not is_instance_valid(node):

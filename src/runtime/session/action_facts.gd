@@ -240,7 +240,9 @@ static func gather(vitals: CharVitals, modes: CharModes, chars: RoomChars, group
 		parts["room"] = room
 	if group != null:
 		parts["group"] = {"members": group.members.size()}
-		var entries: Array[Dictionary] = group.following.list() if group.following != null else []
+		var entries: Array[Dictionary] = []
+		if group.following != null:
+			entries = group.following.list()
 		if not entries.is_empty():
 			parts["followers"] = entries
 	if affects != null and affects.known:

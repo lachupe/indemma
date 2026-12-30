@@ -517,6 +517,8 @@ func warm_baked(holder: Node3D, finish: ShaderMaterial) -> void:
 		warm_layer(holder, shape, piece_finish(finish, mesh_name))
 		if shape != null:
 			warm_layer(holder, shape, material_of(shape, mesh_name, [], 0, facts))
+		if not WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():
+			warm_layer(holder, shape, RockSkin.shared(Color.WHITE, NATURAL_STONE))
 		if panel_facts(facts):
 			var panel: Mesh = wall_panel(facts)
 			warm_layer(holder, panel, piece_finish(finish, mesh_name))

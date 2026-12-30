@@ -635,8 +635,14 @@ func the_inn() -> void:
 
 	# -- A direct click: the price is asked, once --
 	presses.clear()
+	var session: SessionGate = app.contexts.session.gate
+	var was_in_game: bool = session.in_game
+	session.in_game = true
+	session.stir()
+	check(not session.auto_wait().is_empty(), "the client's own commands wait for quiet here")
 	await open_card(figure_point(51), 51)
 	check(card.up() and card.key == 51 and asked(before) == PackedStringArray(["inn.offer"]), "a click on the innkeeper opens his card and asks the price: %s" % [asked(before)])
+	session.in_game = was_in_game
 	check(presses.count(&"offer") == 1, "once the action model was asked, as an offer: %s" % [presses])
 	check(ThingCard.ASKING in card.text() and card.text().split("\n")[-1] == ThingCard.ASKING and read(card.verbs) == PackedStringArray(["(Rent)"]) + creature(51),
 		"while the answer is awaited the card says so, dim, and Rent is off: %s | %s" % [card.text().replace("\n", " / "), read(card.verbs)])

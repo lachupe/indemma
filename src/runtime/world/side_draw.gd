@@ -181,7 +181,9 @@ func _process(_delta: float) -> void:
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
 			var over_rooms: Dictionary = fade.over_rooms if fade != null else {}
 			var cut_rooms: Dictionary = fade.cut_rooms if fade != null else {}
-			var crowned: Dictionary[String, bool] = fade.crowned_rooms() if fade != null else {}
+			var crowned: Dictionary[String, bool] = {}
+			if fade != null:
+				crowned = fade.crowned_rooms()
 			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current, over_rooms, cut_rooms)
 			key.append(crowned.hash())
 			if key != _fade_key:
