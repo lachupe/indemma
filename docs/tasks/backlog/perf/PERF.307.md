@@ -117,3 +117,7 @@ Blockers / unverified:
 - The baseline walk is queued with the session Live testing on 94211f3094; it needs the user and has no date. Take it before step 2 lands.
 - No drawn figure exists for today's main; the table above is from 2026-12-27 code.
 - Not looked at: the all-log's own cost in play, and Windows and macOS.
+
+## Progress 2026-12-30
+
+State: branch perf/307-fast-link-1229 @ da80f3dcfd (main merged at a4ff71d72f), WIP, pushed. Benchmark and two smokes queued on arch. Found, from the player's own live session of 2026-12-27 and a headless walk of 23 steps: - In 282 heavy frames of the live session `session` held 22.6 ms median, 73 ms at the 90th, with no named owner. The developer options were on there, so the Inspector's record ran: it compared the whole state twice a package. It is a suspect, not proven; `<storage>/perf/late-1230/inspector_bench.gd` measures off, old and new in one process. - MUME's order in a step: Vitals, Event.Moved, Room.Info, Room.Chars.Set, then the text, then Map.Position. The crowd and the doors are drawn before the text is looked at, and the crowd is laid out twice (at the Set and at the position). - The headless walk's times are not usable: arch was swapping and the link dropped. Next: read the benchmark. Then step 2: the crowd's drawing, light, land, horizon and minimap leave the package's call and run after the frame with the text and Room Info; packages keep their order. Limit: the live session's frames took 35.6 ms median, so 33 ms from bytes to screen cannot be the median without shorter frames.
