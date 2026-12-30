@@ -9,7 +9,7 @@ const OPENS_OUTSIDE: Array[String] = ["rules", "createticket", "loadmap"]
 const COMMAND_ARGS: Dictionary[String, Array] = {
 	"comms": ["tell", "all", "only group", "nope"], "window": ["map", "inventory", "sheet", "skills", "keys", "keymap", "settings", "group", "grid", "line", "map on", "map off", "news", "guide off", "map maybe", "grid on", "transcript", "nope"],
 	"walk": ["forward", "north", "nope"], "ghost": ["forward", "north", "home", "nope"], "aim": ["flee"], "peek": ["reveal", "times", "keys", "stat", "exits", "nope"],
-	"camera": ["zoom-in", "zoom-out", "orbit"], "edit": ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down", "nope"],
+	"camera": ["zoom-in", "zoom-out", "orbit"], "edit": ["earlier", "later", "search", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down", "nope"],
 	"cycle": ["view", "mood", "cast", "alert", "nope"], "mode": ["transcript", "log", "transcript", "log", "nope"], "view": ["next", "prev", "first", "third", "high", "oblique", "reset", "nope"],
 	"turn": ["left", "right", "nope"], "select": ["orc", "2.orc"], "target": ["next", "prev", "ally", "friend", "kind", "label", "a", "clear", "orc"],
 	"change": ["mood wimpy", "mood next", "cast fast", "cast next", "alert next", "alert prev", "wimpy 50", "wimpy x", "nope 1"], "rescue": ["worst", "Bob"], "pk": ["on", "status", "off", "nope"], "dev": ["mobs", "collector", "nope"],

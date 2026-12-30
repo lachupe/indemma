@@ -221,8 +221,11 @@ button has no room for words, a refusal or an unclear end is said on the line ab
 
 ## Typing commands
 
-Enter reaches the command line, Escape leaves it. Up and Down walk back through the lines sent, kept between runs,
-never a line typed while MUME hides echo. Ctrl+U clears the line, Ctrl+W deletes a word, Ctrl+C copies selected
+Enter reaches the command line, Escape leaves it. On an empty line Up and Down walk back through the lines sent, kept between
+runs, never a line typed while MUME hides echo. **Type any part of a line and press Up** to search them, or press **Ctrl+R**
+and type: the matches stand over the command line, newest nearest. Up or Ctrl+R again goes to an older one, Down to a newer
+one and past the newest back to your line; with no match Up walks through them all. Enter sends the chosen line;
+Tab, Right, End or a click puts it on the command line to change; Escape gives back what you had typed. Ctrl+U clears the line, Ctrl+W deletes a word, Ctrl+C copies selected
 transcript text, Ctrl+V pastes. In the command line Tab completes the word.
 
 - `;` separates commands: `kill orc;bash`.

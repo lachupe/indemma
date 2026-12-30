@@ -834,10 +834,7 @@ func _reply_awaited(cmd: String) -> bool:
 func _prompt(prefix: String) -> void:
 	if ctx == null or ctx.ui.console == null:
 		return
-	var console_panel: ConsolePanel = ctx.ui.console
-	console_panel.focus_input()
-	console_panel.input.text = prefix
-	console_panel.input.caret_column = prefix.length()
+	ctx.ui.console.propose(prefix)
 
 func _on_pk_changed(_on: bool) -> void:
 	_sync_track_pill(ctx.session.readers.pk_switch, ctx.ui.hud)
