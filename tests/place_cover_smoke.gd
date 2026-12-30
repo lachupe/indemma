@@ -31,6 +31,7 @@ func run() -> void:
 	coats_are_light()
 	shipped()
 	await window_rooms()
+	await frost_lies_on_the_ground()
 	print("Place cover smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -226,5 +227,61 @@ func window_rooms() -> void:
 	var maze_near: Variant = maze.get_shader_parameter("near_to")
 	check(maze_near == null or float(maze_near) == 0.0, "The maze's mist does not")
 	knowledge.free()
+	window.queue_free()
+	await frames(2)
+
+func drawn_frost(cover: Node) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for child: Node in cover.get_children():
+		var many := child as MultiMeshInstance3D
+		if many != null and many.visible:
+			var faces: PackedVector3Array = many.multimesh.mesh.get_faces()
+			for k: int in range(many.multimesh.instance_count):
+				var placed: Transform3D = many.transform * many.multimesh.get_instance_transform(k)
+				for point: Vector3 in faces:
+					points.append(placed * point)
+		var one := child as MeshInstance3D
+		if one != null and one.visible and one.mesh != null:
+			for point: Vector3 in one.mesh.get_faces():
+				points.append(one.transform * point)
+	return points
+
+func frost_lies_on_the_ground() -> void:
+	var map := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	for y: int in range(3):
+		for x: int in range(3):
+			var exits: Dictionary = {}
+			if x > 0: exits["west"] = "%d" % (y * 3 + x)
+			if x < 2: exits["east"] = "%d" % (y * 3 + x + 2)
+			if y > 0: exits["south"] = "%d" % (y * 3 + x - 2)
+			if y < 2: exits["north"] = "%d" % (y * 3 + x + 4)
+			var id: String = "%d" % (y * 3 + x + 1)
+			add_room(map, id, Vector3i(x, y, 0), "HILLS", exits)
+			overlay.set_room_entry(id, {"ground_cover": {"kind": "frost", "family": "frost"}})
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, "5")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	var cover: Node = window.place_cover
+	cover.detail = "normal"
+	await frames(90)
+	var points: PackedVector3Array = drawn_frost(cover)
+	var field := FigureWalk.over_rooms(window)
+	var read: int = 0
+	var off: int = 0
+	var worst: float = 0.0
+	for point: Vector3 in points:
+		var ground: float = cover.ground_at(window, field, point, point.y)
+		if is_nan(ground):
+			continue
+		read += 1
+		var away: float = absf(point.y - ground)
+		worst = maxf(worst, away)
+		if away > 0.08:
+			off += 1
+	print("Frost on hills: %d corners drawn, %d off the ground, worst %.2f" % [read, off, worst])
+	check(read > 100, "Frost is drawn in the hills: %d corners" % read)
+	check(off <= read / 100, "Frost follows the ground, no flat piece cuts through it or hangs over it: %d of %d corners off, worst %.2f" % [off, read, worst])
 	window.queue_free()
 	await frames(2)
