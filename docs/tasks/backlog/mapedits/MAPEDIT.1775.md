@@ -65,3 +65,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Note 2026-12-30
 
 The rock itself (step 1, MAPEDIT.1019) is in the world of wide1229b; pictures of main show it at the river's edge. Left from that ticket: 9606 stands on the flat top with a climb up, the mouth of 22617 opens in the rock's own cave, and the walks 8930 to 8931 and 8914 to 8930 go round the rock instead of through it (8930 to 8931 crossed it by 11.9 of 16.9 units). Capture rooms: 9601, 9606, 8930, 8931.
+
+## Validation
+
+Capture rooms: 9601, 9606, 8930, 8931
