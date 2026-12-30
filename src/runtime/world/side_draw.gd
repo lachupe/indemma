@@ -409,10 +409,14 @@ func follow_body(body: String) -> void:
 				affected[tile] = true
 	remask(affected.keys())
 
+var _leaves_for: Array = []
+
 func follow_inside(room: String, standing: String = "", undrawn: Callable = Callable(), lids: int = 0) -> void:
 	_room_now = room if standing.is_empty() else standing
 	if is_inside_tree():
-		InsideOnly.follow(get_tree(), room, _room_now, undrawn)
+		var leaves_for: Array = [room, _room_now, lids]
+		InsideOnly.follow(get_tree(), room, _room_now, undrawn, leaves_for != _leaves_for)
+		_leaves_for = leaves_for
 	_kits.undrawn = undrawn
 	if room == _kits.here and _room_now == _kits.standing and lids == _lids:
 		return
