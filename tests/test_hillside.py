@@ -290,20 +290,33 @@ class Land(unittest.TestCase):
         climb = (py > 0.6) & (py < 5.4)
         self.assertTrue(np.allclose(column[climb], (py[climb] - 0.5) * 2.0, atol=0.01))
 
-    def beside_the_tower(self, storey, under):
-        """The ground 3 units west of a room of `storey` on the slope, off its floor, down the length of its wall."""
-        tower = row(1.5, 2.5, storey=storey)
-        ground = side_frames.flat_ground({"tower": {"rect": fl.lattice_rect(tower), "floor": 0.0}}, 0, self.land, storey, under=under)
+    def beside_the_tower(self, storey, under, south, north, lane=False):
+        """The ground 3 units west of a room of `storey` on the slope, off its floor, from `south` to `north`; with `lane` a second room of the
+        storey, on no lower room, runs on from its north end."""
+        rects = {"tower": fl.lattice_rect(row(1.5, 2.5, storey=storey))}
+        if lane:
+            rects["lane"] = fl.lattice_rect(row(1.5, 3.5, storey=storey))
+        ground = side_frames.flat_ground({rid: {"rect": rect, "floor": 0.0} for rid, rect in rects.items()}, 0, self.land, storey, under=under)
         px = (ground.west - 0.5) + (np.arange(ground.wide * fl.PER) + 0.5) / fl.PER
         py = (ground.north + 0.5) - (np.arange(ground.deep * fl.PER) + 0.5) / fl.PER
-        return ground.fine[(py > 2.5) & (py < 3.5), int(np.abs(px - (1.5 - 3.0 / CELL)).argmin())]
+        read = ground.fine[(py > south) & (py < north), int(np.abs(px - (1.5 - 3.0 / CELL)).argmin())]
+        self.assertGreater(len(read), 0)
+        return read
 
-    def test_a_wall_over_a_lower_room_stands_level_on_a_slope_a_storey_down(self):
+    def lower_room(self):
         x0, y0, x1, y1 = fl.lattice_rect(row(1.5, 2.5))
-        lower = [(x0, y0, x1, y1, -LEVEL_HEIGHT, -0.45)]
-        self.assertTrue(np.allclose(self.beside_the_tower(3, lower), 0.0))
-        self.assertTrue((self.beside_the_tower(3, []) < -LEVEL_HEIGHT).all())
-        np.testing.assert_array_equal(self.beside_the_tower(1, lower), self.beside_the_tower(1, []))
+        return [(x0, y0, x1, y1, -LEVEL_HEIGHT, -0.45)]
+
+    def test_a_wall_over_a_lower_room_stands_level_to_its_corners_on_a_slope_a_storey_down(self):
+        lower, corner = self.lower_room(), 1.5 / CELL
+        self.assertTrue(np.allclose(self.beside_the_tower(3, lower, 2.5 - corner, 3.5 + corner), 0.0))
+        self.assertTrue((self.beside_the_tower(3, [], 2.5 - corner, 3.5 + corner) < -LEVEL_HEIGHT).all())
+        np.testing.assert_array_equal(self.beside_the_tower(1, lower, 2.5, 3.5), self.beside_the_tower(1, [], 2.5, 3.5))
+
+    def test_a_lane_on_no_lower_room_keeps_the_slope_beside_a_wall_that_stands_level(self):
+        lower = self.lower_room()
+        np.testing.assert_array_equal(self.beside_the_tower(3, lower, 3.5, 4.5, lane=True), self.beside_the_tower(3, [], 3.5, 4.5, lane=True))
+        self.assertTrue(np.allclose(self.beside_the_tower(3, lower, 2.5, 3.5, lane=True), 0.0))
 
 
 class OtherTowns(unittest.TestCase):

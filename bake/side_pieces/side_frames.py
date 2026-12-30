@@ -245,7 +245,8 @@ def slope_of(land, storey):
 def on_slope(grid, rooms, deck, land, storey, px, py, west, north, under=()):
     """The rooms of a town's hillside (Land.hillside) on their own sloping floors, and the open ground of the slope as it lies, in place. Beside a floor
     that stands on a room of a lower storey (`under`, piece_footing.rooms_under()) the slope a storey or more down is that lower room's ground: the
-    floor reaches BORNE_SPREAD points past its edge there, so the wall over the lower room stands level (MAPEDIT.1808)."""
+    floor reaches BORNE_SPREAD points past its edge there, so the wall over the lower room stands level (MAPEDIT.1808). A point nearer to a floor of
+    this storey with no room under it is that floor's ground and keeps the slope: a lane beside the house has no bank to hold."""
     from bake.inputs import hillside_spec
     from bake.side_pieces import frame_hill
     hill = hillside_spec.Hillside(land.hillside)
@@ -255,10 +256,10 @@ def on_slope(grid, rooms, deck, land, storey, px, py, west, north, under=()):
         grid[np.ix_(rows, cols)] = frame_hill.floors(hill, rid, px[cols], py[rows]) - storey * LEVEL_HEIGHT
     lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT
     bare = np.isnan(grid) & land.slope_points(west, north, grid.shape)
-    borne = np.full(grid.shape, np.nan)
-    for x0, y0, x1, y1, floor, _top in under:
+    borne = np.where(np.isnan(grid), np.nan, -np.inf)
+    for x0, y0, x1, y1, *_ in under:
         at = np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))
-        borne[at] = np.where(grid[at] > floor, grid[at], borne[at])
+        borne[at] = grid[at]
     borne = spread_floors(borne, BORNE_SPREAD)
     grid[bare] = np.where(borne - lies >= LEVEL_HEIGHT, borne, lies)[bare]
 
