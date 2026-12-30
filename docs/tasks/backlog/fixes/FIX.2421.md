@@ -12,8 +12,8 @@ verification: {}
 # FIX.2421 — Five smokes are red on main: barred leaf not hung, no lid over a found way down, cave mouth's kit, unused strip, inventory read
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
+Request: found by Bugfixing on 2026-12-30 while comparing a branch with main; not reported by a player.
+Outcome: the five smokes pass on main; a fault of the game is cured in the game, a stale test is corrected with its reason.
 Depends on: <IDs if any>
 Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- door_words, way_markers, edge_kinds, unclaimed_strips and quiet_room smokes pass on main.
+- For each red the change that caused it is named, and whether the game or the test was wrong.
+- No check, limit or ratchet is loosened.
 
 ## Validation
 
