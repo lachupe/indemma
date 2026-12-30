@@ -99,8 +99,6 @@ const DETAIL_TIMBER: int = 7
 const DETAIL_MASONRY: int = 8
 const DETAIL_ASHLAR: int = 9
 const DETAIL_RUIN_ASHLAR: int = 10
-const DETAIL_ATLAS_PATH: String = "res://assets/render/palette_detail.png"
-static var _detail_array: TextureLayered = null
 ## The Nature Kit's flat materials that are stone, and the packs whose colour map is stone, which
 ## take the rock grain. Everything else -- bark, leaves, timber, cloth -- takes none.
 const ROCK_MATERIALS: Array[String] = ["dirt", "dirtDark", "stone", "stoneDark"]
@@ -195,7 +193,6 @@ static func _shaded(source: StandardMaterial3D, tint: Color, saturation: float, 
 	material.set_shader_parameter("saturation", saturation)
 	material.set_shader_parameter("lift", lift)
 	material.set_shader_parameter("detail_kind", detail)
-	ensure_detail_array()
 	material.set_shader_parameter("use_normal_map", normal != null)
 	if normal != null:
 		material.set_shader_parameter("normal_texture", normal)
@@ -339,17 +336,6 @@ static func detail_of(source: StandardMaterial3D) -> int:
 				return DETAIL_ROCK
 		return DETAIL_NONE
 	return DETAIL_ROCK if source.resource_name in ROCK_MATERIALS else DETAIL_NONE
-
-
-static func ensure_detail_array() -> void:
-	if _detail_array != null:
-		return
-	var array := ResourceLoader.load(DETAIL_ATLAS_PATH) as TextureLayered
-	if array == null:
-		push_error("Palette: failed to load detail atlas %s" % DETAIL_ATLAS_PATH)
-		return
-	_detail_array = array
-	RenderingServer.global_shader_parameter_set(&"palette_detail", _detail_array)
 
 ## A tone as the base a tint then multiplies: divided by COUNTRY, so that ordinary country's
 ## palette gives the tone itself, and pulled towards its own brightness as much further as the

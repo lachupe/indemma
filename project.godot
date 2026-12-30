@@ -98,7 +98,7 @@ cover_map={
 }
 palette_detail={
 "type": "sampler2DArray",
-"value": ""
+"value": "res://assets/render/palette_detail.png"
 }
 cover_land={
 "type": "sampler2D",

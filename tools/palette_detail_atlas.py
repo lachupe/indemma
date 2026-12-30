@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 import argparse
 import os
+import sys
+
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared import paths as store_paths  # noqa: E402
+
 TILE = 256
 LAYERS = 9
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = store_paths.ROOT
 OUT_PATH = os.path.join(ROOT, "assets", "render", "palette_detail.png")
 STEP = np.array([73856093, 19349663, 83492791], dtype=np.uint32)
 
