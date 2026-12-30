@@ -1,13 +1,15 @@
 ---
 id: "FIX.1935"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1935 — Orcish gate model has stones wound inside out: slits show through it at a slant (75 sides)
@@ -54,3 +56,9 @@ Found with FIX.1922 (same fault as FIX.1681): wallkits/orcish/gate has 1348 of 7
 ## House kit check 2026-12-30
 
 Overtaken, not repaired: the orcish wall kit is retired and no side in tonight's world uses its gate. test_retired_kits passes. The model file itself is unchanged and still inside out, should anything point at it again.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
