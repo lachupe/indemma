@@ -102,7 +102,9 @@ class Piece:
 
 	func cut_from(file: String, parts: Array[Dictionary]) -> Cut:
 		if not _cuts.has(file):
+			FrameBudget.begin(&"z.cut")
 			_cuts[file] = _cut(parts)
+			FrameBudget.end(&"z.cut")
 		return _cuts[file]
 
 	func _cut(parts: Array[Dictionary]) -> Cut:
@@ -124,7 +126,9 @@ class Cuts:
 	func piece(plan: Dictionary, row: Dictionary, kit: Dictionary) -> Piece:
 		var key: Array = [plan.get("family"), plan.get("state"), row.get("part"), row.get("role"), row.get("size"), TypedRead.text(row, "key").get_file()]
 		if not pieces.has(key):
+			FrameBudget.begin(&"z.piece_new")
 			pieces[key] = Piece.new(row, kit)
+			FrameBudget.end(&"z.piece_new")
 		return pieces[key]
 
 
@@ -316,14 +320,21 @@ static func shapes(file: String) -> Array[Dictionary]:
 	if not kept.is_empty():
 		found.assign(kept)
 		return found
+	FrameBudget.begin(&"z.shapes")
 	for surface: int in mesh.get_surface_count():
 		var material := mesh.surface_get_material(surface)
-		var shape := spread(GpuReadback.arrays(mesh, surface))
+		FrameBudget.begin(&"z.read")
+		var x_arrays := GpuReadback.arrays(mesh, surface)
+		FrameBudget.end(&"z.read")
+		FrameBudget.begin(&"z.spread")
+		var shape := spread(x_arrays)
+		FrameBudget.end(&"z.spread")
 		if material == null or shape.is_empty():
 			return []
 		shape["surface"] = material.resource_name
 		_complete(shape, file)
 		found.append(shape)
+	FrameBudget.end(&"z.shapes")
 	found.assign(GpuReadback.share(mesh, SHAPES, found.duplicate()))
 	return found
 
@@ -477,7 +488,9 @@ static func holds(size: Vector3, hold: Vector3) -> bool:
 
 
 static func fill(plan: Dictionary, stock: Stock = Stock.new()) -> Fill:
+	FrameBudget.begin(&"z.fill")
 	var out := _filled(plan, stock)
+	FrameBudget.end(&"z.fill")
 	out.waits = stock.waits.duplicate()
 	return out
 

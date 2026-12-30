@@ -647,7 +647,9 @@ class Pour:
 
 	func material_of(key: String) -> Material:
 		if not materials.has(key):
+			FrameBudget.begin(&"z.material")
 			materials[key] = HouseKitCrown.crown_material(kinds[key][0], kinds[key][1])
+			FrameBudget.end(&"z.material")
 		return materials[key]
 
 	func tool_of(kind: String, colour: String, held: Dictionary[String, SurfaceTool] = tools, stands: bool = false) -> SurfaceTool:
@@ -673,9 +675,13 @@ class Pour:
 
 	func mesh_of(key: String) -> ArrayMesh:
 		if not meshes.has(key):
+			FrameBudget.begin(&"z.sheet")
 			var sheet: Sheet = pressed[key] if pressed.has(key) else Sheet.new(self, key)
+			FrameBudget.end(&"z.sheet")
 			pressed.erase(key)
+			FrameBudget.begin(&"z.mesh")
 			meshes[key] = sheet.mesh(only_shown)
+			FrameBudget.end(&"z.mesh")
 			ModelMeshes.mark(meshes[key], waits)
 		return meshes[key]
 
@@ -1420,8 +1426,10 @@ static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: 
 	var offset := TypedRead.arr(finish, "offset")
 	var pour := Pour.new(true)
 	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
+	FrameBudget.begin(&"z.frame")
 	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false), null,
 		HouseKitParts.Stock.new(true, cuts))
+	FrameBudget.end(&"z.frame")
 	for node: MeshInstance3D in pour.nodes():
 		node.name = label
 		holder.add_child(node, true)
