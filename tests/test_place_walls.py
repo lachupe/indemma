@@ -142,6 +142,31 @@ class RingRules(unittest.TestCase):
         got = self.count(ring, {"b:south|", "c:north|"}, bucket={"b:north|": "bare"})
         self.assertEqual((got["ring_missing"], got["ring_inner"], got["ring_on_exception"], got["gate_missing"]), (3, 1, 1, 1))      # a:north says laid, nothing stands
 
+    SPIKES = "wooden spikes that continue another ten feet into the air"
+
+    def parapets(self, edge, pieces, words):
+        import numpy as np
+        head = {"edges": [edge["key"]], "meshes": ["Palisade_Run_Village", "Town_Wall_A"]}
+        rec = np.array([(0, mesh, high) for mesh, high in pieces], [("edge", "i4"), ("mesh", "i4"), ("h", "i4")])
+        return census.spike_parapets({"edges": [edge]}, head, rec, words)
+
+    def test_only_a_battlements_own_stakes_are_a_parapet(self):
+        side, words = closed("f", "north"), {"f": self.SPIKES, "g": "a wooden wall"}
+        self.assertEqual(self.parapets(side, [(0, 305)], words), {"f:north|"})
+        self.assertEqual(self.parapets(side, [(0, 305), (1, 305)], words), set())
+        self.assertEqual(self.parapets(side, [(1, 305)], words), set())
+        self.assertEqual(self.parapets(side, [(0, 260)], words), set())
+        self.assertEqual(self.parapets(dict(side, kind="opening"), [(0, 305)], words), set())
+        self.assertEqual(self.parapets(closed("g", "north"), [(0, 305)], words), set())
+        self.assertEqual(self.parapets(closed("g", "north", "f"), [(0, 305)], words), set())
+
+    def test_a_parapet_is_no_ring_piece_but_one_on_the_outline_between_two_rooms_of_the_town_is(self):
+        edge = closed("f", "north", "g")
+        for ring, wrong in (({}, 0), ({edge["key"]: ["palisade", "", 0, 1]}, 1)):
+            head = {"ring": ring, "edges": [edge["key"]]}
+            count, _ = census.ring_census({"edges": [edge]}, head, {edge["key"]}, [], {}, {"f": "t", "g": "t"}, {"f": census.CITY, "g": census.CITY}, {edge["key"]})
+            self.assertEqual(count["ring_inner"], wrong)
+
     def test_a_whole_ring_counts_nothing(self):
         ring = {"a:north|": ["stone", "", 0, 1], "a:south|": ["palisade", "", 1, 1], "a:west|": ["stone", "bridge", 0, 0], "b:north|": ["fence", "", 0, 1]}
         ring["a:south|"] = ["palisade", "", 1, 1, "space:t", "ring:town/a#0"]
