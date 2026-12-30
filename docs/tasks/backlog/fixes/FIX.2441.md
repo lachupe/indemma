@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "request_picture_smoke: a waiting ticket is told after a restart, once, never filed"}
 topic_plan: "self"
 fast_check: "request_picture_smoke"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/door-leaves-1231"
+worktree: "mume3d-bf-2377"
+stage_note: "W2"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/door-leaves-1231", "started": "2026-12-30T23:27:32Z"}
 ---
 
 # FIX.2441 — Quitting the client while a ticket waits for the consent or picture answer loses the ticket without a word
