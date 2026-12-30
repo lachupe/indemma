@@ -18,6 +18,7 @@ units unless a name ends in _pt. Everything is deterministic: fixed tile order, 
 from __future__ import annotations
 
 import collections
+import copy
 import hashlib
 import json
 import math
@@ -337,7 +338,8 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
     rooms, traps, bridges = make_rooms(inputs)
     C.rooms, C.traps, C.bridges = rooms, traps, bridges
     C.beds = {}
-    C.gem_sides = set(socket_bed.entered_sides(inputs.get("sockets") or [], rooms, [rv["points"] for rv in inputs.get("rivers") or []]))
+    sockets = copy.deepcopy(list(inputs.get("sockets") or []))
+    C.gem_sides = set(socket_bed.entered_sides(sockets, rooms, [rv["points"] for rv in inputs.get("rivers") or []]))
     for side in C.gem_sides:
         C.portal_sides.pop(side, None)
     C.index = RectIndex(rooms)
@@ -368,8 +370,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None, whole=None
     C.plate_by_id = plate_by_id
     C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held, set(inputs.get("lifted") or ()))
     socket_undo = {}
-    C.sockets = socket_bed.lay(rooms, plate_by_id, inputs.get("sockets") or [], [rv["points"] for rv in inputs.get("rivers") or []], socket_undo,
-                               C.beds, pt_of)
+    C.sockets = socket_bed.lay(rooms, plate_by_id, sockets, [rv["points"] for rv in inputs.get("rivers") or []], socket_undo, C.beds, pt_of)
     C.house_pads = house_pads.lay(rooms, plate_by_id, inputs.get("houses") or (),
                                   {i for i, m in inputs["map"].items() if m.get("house_floor")}, (inputs.get("house_sizes") or {}).get)
     timing["plates"] = round(time.time() - t, 1)

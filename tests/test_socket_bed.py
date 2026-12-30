@@ -15,6 +15,7 @@
 
     python3 -m unittest tests.test_socket_bed
 """
+import copy
 import math
 import os
 import sys
@@ -290,6 +291,20 @@ def constraints(inputs):
     C = sb.build_constraints(inputs, 1, lambda m: None)
     return {"beds": dict(C.beds), "plates": dict(C.plate_by_id), "rows": list(C.sockets), "recs": list(C.corridor_records),
             "portal_sides": dict(C.portal_sides), "rooms": dict(C.rooms)}
+
+
+class Inputs(unittest.TestCase):
+    """The surface's inputs are what the planes tiles are keyed by: laying the beds leaves them as they were handed over."""
+
+    def test_the_constraints_leave_the_sockets_they_are_given_alone(self):
+        inputs = camp()
+        gem = dict(inputs["sockets"][0], turn_auto=True, scale_auto=True, told=8.0)
+        inputs["sockets"] = [gem]
+        given = copy.deepcopy(gem)
+        row = constraints(inputs)["rows"][0]
+        self.assertTrue(row["laid"], row)
+        self.assertNotEqual((row["scale"], row["turn"]), (given.get("scale"), given["turn"]))
+        self.assertEqual(gem, given)
 
 
 class SeenOnly(unittest.TestCase):
