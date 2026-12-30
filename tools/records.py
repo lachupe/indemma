@@ -167,7 +167,8 @@ def views(root: Path) -> None:
 def keep_aside(root: Path, path: str, data: bytes | None, folder: Path | None = None) -> Path:
     """Put this side's text of a record where nothing reads it, and return where: under .records.kept (or `folder`), named
     by the path and the moment, so an earlier kept text is never overwritten; a deletion is kept as an empty `.deleted`."""
-    moment = time.strftime("%Y%m%d-%H%M%S") + f"-{time.time_ns() % 1_000_000_000:09d}"
+    seconds, nanos = divmod(time.time_ns(), 1_000_000_000)
+    moment = time.strftime("%Y%m%d-%H%M%S", time.localtime(seconds)) + f"-{nanos:09d}"
     kept = (folder or Path(root) / KEPT) / f"{path}.{moment}{'.deleted' if data is None else ''}"
     kept.parent.mkdir(parents=True, exist_ok=True)
     kept.write_bytes(data or b"")

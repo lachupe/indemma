@@ -270,6 +270,13 @@ class RecordsBranchTest(unittest.TestCase):
                 records.commit(self.a, ["docs/adr/0001-x.md"], "a")
         self.assertEqual(self.kept("docs/adr/0001-x.md"), ["# 0001 ab\n", "# 0001 ac\n"])
 
+    def test_kept_texts_sort_in_the_order_they_were_kept_across_a_second(self):
+        second = 1_900_000_000 * 1_000_000_000
+        with patch.object(records.time, "time_ns", side_effect=[second + 300_000_000, second + 1_000_000_000 + 1_000]):
+            for text in (b"first", b"later"):
+                records.keep_aside(self.a, "docs/adr/0001-x.md", text)
+        self.assertEqual(self.kept("docs/adr/0001-x.md"), ["first", "later"])
+
     def test_a_sync_killed_while_the_copy_moves_keeps_the_edits(self):
         path = "docs/tasks/backlog/fixes/FIX.1.md"
         with records.write("b", self.b):
