@@ -41,6 +41,15 @@ func street_lots() -> void:
 		var curb := StreetDressing.bent_edge(profile, Vector2.ZERO, 1, x, units) + StreetDressing.CURB_WIDTH
 		check(-front.end.y * units.y > curb, "House front clears the full curb on shortened ground")
 	check(not RoomTown.alley_plot(profile, 1, Vector2.ZERO, Vector2(1.0, 0.5)).has_area(), "No frontage on a shoulder that cannot take it")
+	var turn := Vector4(5.0, 5.0, 5.0, 1.0)
+	var bend := Vector2(2.0, 0.0)
+	var corner := RoomTown.alley_plot(turn, 3, bend, Vector2.ONE, 0.8)
+	check(corner.has_area() and corner.end.is_equal_approx(Vector2(7.2, 7.2)), "The house leaves both edges of a bent street clear")
+	for x: float in [corner.position.x, 0.0, corner.end.x]:
+		var curb := StreetDressing.bent_edge(turn, bend, 3, x) + StreetDressing.CURB_WIDTH
+		check(corner.position.y > curb, "The recessed house clears the bend")
+	var shallow := RoomTown.alley_plot(profile, 1, Vector2.ZERO, units, 0.5)
+	check(not shallow.has_area(), "A setback cannot leave a shallow sliver")
 	for side: int in range(4):
 		var street := Rect2(2.375, 5.0, 1.0, 1.0)
 		street.size[side % 2] = 0.625
