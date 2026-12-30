@@ -12,7 +12,7 @@ sys.path[:0] = [str(ROOT)]
 
 import numpy as np  # noqa: E402
 
-from tools.house_lab import lorien_rooms, part_mesh  # noqa: E402
+from tools.house_lab import lorien_grounds, lorien_rooms, part_mesh  # noqa: E402
 from tools.house_lab.rivendell_landmarks import EXACT_PIECE_KEYS, exact_item_world_aabbs, stand_clear_is_free, write_glb  # noqa: E402
 
 KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
@@ -97,11 +97,21 @@ class LorienRooms(unittest.TestCase):
     def test_every_model_is_the_one_its_tool_makes_and_stands_somewhere(self):
         used = {line["pieces"][0] for lines in self.rooms.values() for line in lines}
         self.assertEqual(used, set(self.pieces))
-        self.assertEqual({row["path"].rsplit("/", 1)[1] for row in self.pieces.values()}, {f"{name}.glb" for name in lorien_rooms.PARTS})
+        self.assertEqual({row["path"].rsplit("/", 1)[1] for row in self.pieces.values()}, {f"{name}.glb" for name in {**lorien_rooms.PARTS, **lorien_grounds.PARTS}})
         with tempfile.TemporaryDirectory() as folder:
             for name, (make, rough) in lorien_rooms.PARTS.items():
                 write_glb(Path(folder) / f"{name}.glb", make(), name, "indemma-lorien-rooms", roughness=rough)
                 self.assertEqual((Path(folder) / f"{name}.glb").read_bytes(), (lorien_rooms.FOLDER / f"{name}.glb").read_bytes(), name)
+        for name in lorien_grounds.PARTS:
+            self.assertEqual(lorien_grounds.made_part(name)[0], (lorien_grounds.FOLDER / f"{name}.glb").read_bytes(), name)
+
+    def test_no_flower_of_a_garden_grows_on_its_paths(self):
+        for piece, paths in (("lorien_garden_knot", lorien_grounds.knot_paths()), ("lorien_garden_fields", lorien_grounds.field_paths())):
+            for room in (room for room, lines in self.rooms.items() if lines[0]["pieces"] == [piece]):
+                beds = [line for line in read("data/overlays/readings.json")["rooms"][room]["hand"] if line["prop"] == "bush"]
+                self.assertTrue(beds, room)
+                for line in beds:
+                    self.assertGreater(paths.off(line["at"][0], -line["at"][1]), 0.2, (room, line["at"]))
 
     def test_every_part_of_a_piece_of_furniture_is_joined_to_the_rest(self):
         for name in FURNITURE:
@@ -150,7 +160,7 @@ class LorienRooms(unittest.TestCase):
             for side in (side for side in OUT if re.search(rf"^exit {side}$", blocks[room], re.M)):
                 for along in np.arange(MIDDLE + 0.6, HALF + 0.6, 0.2):
                     east, north = np.array(OUT[side]) * along
-                    self.assertTrue(stand_clear_is_free(boxes, (east, floor, north)), (room, side, round(float(along), 2)))
+                    self.assertTrue(stand_clear_is_free(boxes, (east, floor, -north)), (room, side, round(float(along), 2)))
 
     def test_a_tree_keeps_inside_the_walls_and_off_what_stands_by_it(self):
         self.assertTrue(self.trees)
