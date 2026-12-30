@@ -105,7 +105,6 @@ func check_surroundings_told() -> void:
 	readers.room_chars.receive(Protocol.ROOM_CHARS_SET, [])
 	readers.forget(SessionReaders.LEFT_GAME)
 	check_eq(pace_reason(budget, readers, now), "unknown", "and so does leaving the game")
-	budget.free()
 
 func check_history() -> void:
 	var environment := Environment.new()
