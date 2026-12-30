@@ -1072,6 +1072,9 @@ func run() -> void:
 
 	await first_open_turns()
 	await opening_after_activity()
+	await login_reads_both()
+	await press_ahead_of_queue()
+	await one_inventory_with_the_doubt()
 
 	if failed:
 		print("inventory smoke FAILED")
@@ -1264,6 +1267,14 @@ func opening_after_activity() -> void:
 		"the Ground is asked at once, ahead of the look into the backpack: %s" % [quiet_texts(from)])
 	check(inventory.model.contents_of("used|backpack|1").get("items", []).size() == held,
 		"and the backpack is still shown")
+	for step: int in 4:
+		if str(reader.out.get("text", "")).begins_with("examine "):
+			break
+		await create_timer(inventory.ASK_GAP_MS / 1000.0 + 0.2).timeout
+		turn(reader, collector, clock)
+	check(str(reader.out.get("text", "")).begins_with("examine "), "the backpack is looked into: %s" % [reader.out.get("text", "")])
+	check(inventory.model.contents_of("used|backpack|1").get("items", []).size() == held,
+		"and what is known stays while that look is out")
 	inventory.close()
 	reader.stop()
 
@@ -1337,3 +1348,76 @@ func answer_out(reader: QuietRead, clock: Array[float]) -> void:
 	clock[0] += QuietRead.SETTLE_SECONDS
 	reader.tick()
 	inventory.process_frame_work(0)
+
+func held_clock() -> Array[float]:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = [9000.0]
+	reader.clock = func() -> float: return clock[0]
+	reader.gate.clock = reader.clock
+	reader.set_process(false)
+	inventory.set_process(false)
+	items.set_process(false)
+	return clock
+
+func answer_all(reader: QuietRead, clock: Array[float]) -> void:
+	clock[0] += QuietRead.SETTLE_SECONDS
+	reader.tick()
+	for step: int in 8:
+		answer_out(reader, clock)
+
+func reply_out(reader: QuietRead) -> void:
+	var text: String = str(reader.out.get("text", ""))
+	if text == "equipment":
+		frame("MMapper.Char.Equipment", equipment_payload())
+	elif text == "inventory":
+		frame("MMapper.Char.Inventory", inventory_payload(INVENTORY))
+	frame("MMapper.Input.Reply", {"id": str(reader.out.get("id", "")), "text": text, "status": "done", "reason": "", "lines": [], "paged": false, "complete": true})
+
+func login_reads_both() -> void:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = held_clock()
+	inventory.close()
+	items.forget()
+	var from: int = link.packages.size()
+	await opening_case(reader, clock, 30)
+	answer_all(reader, clock)
+	var asked: Array = quiet_texts(from)
+	check(asked.count("equipment") == 1 and asked.count("inventory") == 1, "after login both are asked once: %s" % [asked])
+	check(items.equipment_known and items.inventory_known, "and both are known")
+	inventory.open()
+	check(not inventory.window.slot_cell("wielded").is_empty(), "an opening shows the equipment in the same frame")
+	answer_all(reader, clock)
+
+func press_ahead_of_queue() -> void:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = held_clock()
+	await opening_case(reader, clock, 31)
+	answer_all(reader, clock)
+	for named: String in ["a", "b", "c", "d"]:
+		reader.ask("examine " + named, Callable(), AutoCommands.SOURCE_COLLECTOR)
+	check(str(reader.out.get("text", "")) == "examine a" and reader.queue.size() == 3, "a collector read is out and three wait")
+	inventory.open()
+	var waiting: Array = reader.queue.map(func(one: Dictionary) -> String: return str(one.text))
+	check(waiting == ["equipment", "inventory", inventory.room_query(), "examine b", "examine c", "examine d"],
+		"the press asks all three at once, ahead of the automatic reads: %s" % [waiting])
+	reply_out(reader)
+	reader.tick()
+	check(str(reader.out.get("text", "")) == "equipment", "the pressed read follows with no settle: %s" % [reader.out.get("text", "")])
+	reply_out(reader)
+	reader.tick()
+	check(str(reader.out.get("text", "")) == "inventory", "and the next one too: %s" % [reader.out.get("text", "")])
+	answer_all(reader, clock)
+
+func one_inventory_with_the_doubt() -> void:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = held_clock()
+	await opening_case(reader, clock, 32)
+	answer_all(reader, clock)
+	reader.ask("examine a", Callable(), AutoCommands.SOURCE_COLLECTOR)
+	var from: int = link.packages.size()
+	items.doubt_carried()
+	items.process_frame_work(100.0)
+	inventory.open()
+	answer_all(reader, clock)
+	var asked: Array = quiet_texts(from)
+	check(asked.count("inventory") == 1, "the doubt and the press send one inventory: %s" % [asked])
