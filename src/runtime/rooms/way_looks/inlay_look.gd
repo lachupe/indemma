@@ -102,28 +102,9 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 		ground = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
 	var stone: Material = RockSkin.shared(GRANITE)
 	var rock: Material = RockSkin.shared(Color.WHITE)
-	var foot: float = ground - SLAB_SINK
 	var bottom: float = ground - 0.1
-	var face := MeshInstance3D.new()
-	face.name = "InlaySlab"
-	face.mesh = face_of(func(x: float, z: float) -> float:
-		return ground_behind(view, holder, turn, x, -room_way * z) - ground, opening, size, pictured)
-	face.material_override = rock
-	face.set_meta("opaque_material", rock)
-	face.set_meta("made", "inlay")
-	holder.add_child(face)
-	face.transform = turn * Transform3D(Basis(Vector3.UP, 0.0 if room_way > 0.0 else PI), Vector3(0.0, foot, 0.0))
-	if not MapRoomView.looks_out(catalogue, seen.room, seen.side):
-		var dark := MeshInstance3D.new()
-		dark.name = "InlayRecess"
-		var hole := BoxMesh.new()
-		hole.size = Vector3(opening.x, opening.y, RECESS)
-		dark.mesh = hole
-		var black: Material = OpeningDark.volume(hole, Vector3.BACK)
-		dark.material_override = black
-		dark.set_meta("opaque_material", black)
-		holder.add_child(dark)
-		dark.transform = turn * Transform3D(Basis(), Vector3(0.0, bottom + opening.y / 2.0, -room_way * (LEAF_IN + LEAF_THICK + RECESS / 2.0)))
+	if pictured or TileStore.of(catalogue).door_leaf(seen.room, BakedRooms.SIDES[seen.side]).is_empty():
+		hang_face(view, catalogue, holder, turn, seen, opening, size, pictured, room_way, ground, rock)
 	var halves: Array = split_strokes(strokes())
 	var leaf_wide: float = opening.x / 2.0 - SEAM / 2.0
 	for index: int in range(2):
@@ -150,6 +131,29 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, tu
 		var axis: Vector3 = (Vector3.UP if sign_value < 0.0 else Vector3.DOWN) * room_way
 		WayLid.hang_leaf(view, leaf, turn, axis, hinge, Vector3.ONE, Transform3D(Basis(), centre - hinge), WayLid.DOOR_SWING)
 	return ground + FLAT.y * size - SLAB_SINK
+
+static func hang_face(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D, turn: Transform3D, seen: WayLookSide, opening: Vector2,
+		size: float, pictured: bool, room_way: float, ground: float, rock: Material) -> void:
+	var face := MeshInstance3D.new()
+	face.name = "InlaySlab"
+	face.mesh = face_of(func(x: float, z: float) -> float:
+		return ground_behind(view, holder, turn, x, -room_way * z) - ground, opening, size, pictured)
+	face.material_override = rock
+	face.set_meta("opaque_material", rock)
+	face.set_meta("made", "inlay")
+	holder.add_child(face)
+	face.transform = turn * Transform3D(Basis(Vector3.UP, 0.0 if room_way > 0.0 else PI), Vector3(0.0, ground - SLAB_SINK, 0.0))
+	if not MapRoomView.looks_out(catalogue, seen.room, seen.side):
+		var dark := MeshInstance3D.new()
+		dark.name = "InlayRecess"
+		var hole := BoxMesh.new()
+		hole.size = Vector3(opening.x, opening.y, RECESS)
+		dark.mesh = hole
+		var black: Material = OpeningDark.volume(hole, Vector3.BACK)
+		dark.material_override = black
+		dark.set_meta("opaque_material", black)
+		holder.add_child(dark)
+		dark.transform = turn * Transform3D(Basis(), Vector3(0.0, ground - 0.1 + opening.y / 2.0, -room_way * (LEAF_IN + LEAF_THICK + RECESS / 2.0)))
 
 static func warm_drawn() -> Array[Dictionary]:
 	var opening: Vector2 = opening_of(Vector2.ONE, 1.0, true)
