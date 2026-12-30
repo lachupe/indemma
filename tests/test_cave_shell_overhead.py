@@ -10,7 +10,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import mesh, overhead
+from bake.cave_shell import field as F, joins as J, mesh, overhead
 from bake.cave_shell import rooms as R
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.field import StoreyField
@@ -354,6 +354,63 @@ class Banks(unittest.TestCase):
                         self.assertFalse(above_floor(bank, v, tri).any(), name)
                     self.assertEqual(len(mesh.loose_edges(f, parts)[0]), 0)
 
+
+
+class Tops(unittest.TestCase):
+    def test_the_rocks_top_runs_to_a_built_rooms_side_and_never_over_its_floor(self):
+        for (x, y), shift in zip(PLACES, (0.0, 0.0, 0.3 / 16.0), strict=True):
+            with self.subTest(at=(x, y), shift=shift):
+                cave = room(1, x, y)
+                cave.owner = "rough"
+                hall = built(2, x + 1 + shift, y, 0.0, 0)
+                p = place([cave, hall, room(3, x - 1, y), room(4, x, y + 1), room(5, x, y - 1)], [("1", "3"), ("1", "4"), ("1", "5")])
+                way(p, 1, "east", 2)
+                f = StoreyField(p, 0)
+                parts = mesh.build(f)
+                top = {name: facing(parts[name]) for name in ("cap", "rim", "bed")}
+                (cx, cy), (hx, hy) = hall.centre, hall.half
+                looked, lost = 0, []
+                for py in np.arange(cy - hy + 0.5, cy + hy - 0.4, 0.5):
+                    for off in (0.05, 0.15, 0.35, 0.6, 0.8, 1.0):
+                        at = np.array([cx - hx - off]), np.array([py])
+                        if f(*at)[0] <= mesh.CAP_IN + 0.05 or mesh.rock_edge(f, *at)[0] >= mesh.EDGE_OUT - 0.1:
+                            continue
+                        looked += 1
+                        if not seen(top, np.array([at[0][0], 40.0, -py]), np.array([0.0, -1.0, 0.0])):
+                            lost.append((round(float(py - cy), 2), off))
+                self.assertGreater(looked, 60)
+                self.assertEqual(lost, [])
+                v, _n, tri = parts["cap"]
+                points = v[tri].reshape(-1, 3)
+                over = (points[:, 0] > cx - hx + 0.001) & (points[:, 0] < cx + hx - 0.001) & (np.abs(-points[:, 2] - cy) < hy - 0.001)
+                self.assertFalse(over.any())
+
+
+class Corners(unittest.TestCase):
+    def test_a_look_past_a_jambs_end_from_a_cave_two_halls_meet_at_ends_on_rock(self):
+        looks, lost = 0, []
+        for x, y in PLACES:
+            cave = room(1, x, y, wear="collapsed")
+            p = place([cave, built(2, x - 1, y, 0.0, 0), built(3, x, y + 1, 0.0, 0)])
+            way(p, 1, "west", 2)
+            way(p, 1, "north", 3)
+            f = StoreyField(p, 0)
+            faces = {name: facing(part) for name, part in mesh.build(f).items()}
+            for step, side, hall, ways in F.closing_rows(f.place, 0):
+                line = J.Side(side, step)
+                ground, _holes, crossed = F.hollows(f, side, step, ways)
+                for along in np.arange(0.1, line.length, 0.2):
+                    if any(ground[i] - 0.6 <= along <= ground[j - 1] + 0.6 for i, j in crossed):
+                        continue
+                    ex, ey = line.at(along, 1.0)
+                    if f(np.array([ex]), np.array([ey]))[0] >= -0.1:
+                        continue
+                    for height in (0.4, 1.2, 2.0):
+                        looks += 1
+                        if not seen(faces, np.array([ex, height, -ey]), np.array([-step[0], 0.0, step[1]]), 1.6):
+                            lost.append(((x, y), hall.id, round(float(along), 1), height))
+        self.assertGreater(looks, 0)
+        self.assertEqual(lost, [])
 
 
 class Sights(unittest.TestCase):
