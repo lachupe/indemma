@@ -10,12 +10,13 @@ verification: {"scenario": "found, the door is open to the eye from both sides; 
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/2389-found-doors-1230"
-worktree: "mume3d-bf-2389"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2389", "branch": "fix/2389-found-doors-1230", "started": "2026-12-30T10:13:20Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "951605691fa0", "verdict": "land", "check": ["tower_found_doors_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-188.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1230e@a637e7c5743d88c1451f16189578a7a5e32e9326"
+worktree: "mume3d-bf-2389"
+stage_note: "Gate --landing passed on this SHA; no bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2389", "branch": "fix/bugfixing-nobake-1230e@a637e7c5743d88c1451f16189578a7a5e32e9326", "started": "2026-12-30T12:57:17Z"}
 ---
 
 # FIX.2389 — A found hidden door in a tower wall stays covered by the tower's stone
