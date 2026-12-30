@@ -122,3 +122,7 @@ Gate trial @ dca77893e5: great_way_gate_smoke passed (15 checks), one picture ba
 ## Note 2026-12-30
 
 Order of 10:55 built on feat/moria-durins-gate-1229 @ 414dc5ed69: plaza south mouth with paired load piers and flush dark courses, grooves closed, softer polish, passages end black, rubble off the opening and picture stands. Not parsed or run by the engine (no run ordered). Open: far joints, lit outlines in High, about 67,700 triangles estimated against 60,000, lintel may hide plaza floor from the south High view.
+
+## Note 2026-12-30
+
+Lintel over the plaza's south mouth checked on paper both ways: as built it hid the figure for 5 m of the walk looking north, a closer one still 2.75 m, so it is cut when camera or figure is beyond the wall line. Picture-only light removed. Branch feat/moria-durins-gate-1229 @ b3bee13d74, not run by the engine; test and captures on hold by the architect (Crossroads first).
