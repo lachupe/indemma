@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Hause Kit Worker"
 verification: {"scenario": "stairs_smoke passes at 101440 and 105225 and still fails a railed stair whose treads are off its climb"}
 topic_plan: "self"
 fast_check: "stairs_smoke railed_checks"
 deep_check: "stairs_smoke on the baked map"
+implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "Hause Kit Worker"]
+stage: "in-progress"
+branch: "fix/2402-stairs-smoke-treads-1230"
+worktree: "mume3d-stairs-treads-2402"
+assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "Hause Kit Worker", "machine": "archalpha", "worktree": "mume3d-stairs-treads-2402", "branch": "fix/2402-stairs-smoke-treads-1230", "started": "2026-12-30T11:24:28Z"}
 ---
 
 # FIX.2402 — stairs_smoke measures a stair's treads, not the leaf rail over them
