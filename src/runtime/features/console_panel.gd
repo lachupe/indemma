@@ -664,7 +664,7 @@ func write_viewed(title: String, text: String) -> void:
 		_main.trim(scrollback_lines)
 		if channel == "main":
 			queue_render()
-	var note: String = "· viewed: %s (whole in the Transcript)" % title
+	var note: String = VIEWED_PREFIX + title + VIEWED_SUFFIX
 	write_log_note(note, "", {"plain": note, "text": note, "local": true, "route": "log", "source": "viewer", "tags": ["client"]})
 
 func write_reply(text: String, color: String = "", bold: bool = false) -> void:
@@ -984,10 +984,15 @@ static func strip_bbcode(bbcode: String) -> String:
 
 const NEWS_TITLE: String = "News of Arda"
 const VIEWED_PREFIX: String = "· viewed: "
+const VIEWED_SUFFIX: String = " (whole in the Transcript)"
 const FAQ_TITLE: String = "FAQ"
 const JUSTICE_TITLE: String = "Justice"
 const SPEAKER_MARK: String = "*"
 const MAX_SPEAKER_LENGTH: int = 20
+
+static func viewed_target(line: String) -> String:
+	var page_title: String = line.get_slice(VIEWED_PREFIX, 1).trim_suffix(VIEWED_SUFFIX).replace("]", "")
+	return "viewed:" + page_title
 
 static func linkify_bbcode(bbcode: String) -> String:
 	var has_justice: bool = JUSTICE_TITLE in bbcode
@@ -1061,7 +1066,8 @@ static func _linkify_segment(seg: String, board_context: bool) -> String:
 		elif ch == VIEWED_PREFIX[0] and seg.substr(i, VIEWED_PREFIX.length()) == VIEWED_PREFIX:
 			var nl: int = seg.find("\n", i)
 			i = n if nl < 0 else nl
-			link = "[url=reader:viewed]%s[/url]" % seg.substr(start, i - start)
+			var line: String = seg.substr(start, i - start)
+			link = "[url=reader:%s]%s[/url]" % [viewed_target(line), line]
 		elif ch == FAQ_TITLE[0] and seg.substr(i, FAQ_TITLE.length()) == FAQ_TITLE and _whole_word_at(seg, i, FAQ_TITLE.length()):
 			link = "[url=reader:faq]FAQ[/url]"
 			i += FAQ_TITLE.length()

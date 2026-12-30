@@ -75,7 +75,7 @@ func _weather_wait_step(_delta: float) -> bool:
 
 func _clear_asking_viewed() -> void:
 	if global_reader != null and global_reader.pane.doc_title.text == PeoplePage.ASKING and not _waiting_is_weather():
-		var sec: String = global_reader.active_section if global_reader.active_section in ["weather", "maps", "viewed"] else "viewed"
+		var sec: String = global_reader.active_section if global_reader.active_section in ["weather", "maps", "war", "viewed"] else "viewed"
 		global_reader.select_section(sec, {}, false)
 
 func _forget_waiting(window_id: String = "") -> void:
@@ -215,7 +215,7 @@ func _ready() -> void:
 				return
 			var sec: String = str(doc.get("section", "viewed"))
 			var is_view: bool = str(doc.get("source", "")) == "view"
-			if is_view or scope == TextReaderState.SCOPE_ROOM or sec in ["help", "viewed"] or _boards_hidden_in_transcript():
+			if is_view or scope == TextReaderState.SCOPE_ROOM or sec in ["help", "war", "viewed"] or _boards_hidden_in_transcript():
 				if scope == TextReaderState.SCOPE_ROOM:
 					var created: bool = room_reader == null
 					open_reader()
@@ -225,6 +225,10 @@ func _ready() -> void:
 					var created: bool = global_reader == null
 					var cur_sec: String = global_reader.active_section if global_reader != null else ""
 					var target_sec: String = GlobalReaderWindow.section_for_doc(doc, cur_sec)
+					if target_sec == "war":
+						if ensure_global_reader().war_page_left(doc):
+							return
+						global_reader.war_topic = str(doc.get("topic", global_reader.war_topic))
 					open_news_section(target_sec)
 					if created:
 						global_reader.select_section(target_sec, doc))
@@ -248,7 +252,7 @@ func _ready() -> void:
 				ctx.commands.send_dialog("q", false))
 		text_reader.reply_expired.connect(func(scope: String, section: String) -> void:
 			if scope == TextReaderState.SCOPE_GLOBAL and section == "viewed" and global_reader != null \
-					and global_reader.active_section in ["weather", "maps", "viewed"]:
+					and global_reader.active_section in ["weather", "maps", "war", "viewed"]:
 				_clear_asking_viewed())
 		hud.toolbox.set_badge("News", text_reader.total_global_unread())
 	unread_banner.open_requested.connect(func(sec: String) -> void: open_news_section(sec))
@@ -303,11 +307,13 @@ func _ready() -> void:
 			inputs.animate(_weather_wait_step))
 
 	var windows: WindowRegistry = hud.menu.windows
-	windows.add("news", "News & global boards", open_news_section.bind(""), func() -> void: global_reader.close(), is_news_open)
+	windows.add("news", "News & global boards", open_news_section.bind(""), func() -> void: global_reader.close(), is_news_board_open)
+	windows.add("war", "War", open_war, func() -> void: global_reader.close(), is_war_open)
 	windows.add("reader", "Room board & reader", open_reader, func() -> void: room_reader.close(), is_reader_open)
 	windows.add("comms", "Communications", open_comms, close_comms, is_comms_open)
 	windows.add("intel", "Who, where, track & scout", open_intel.bind(""), func() -> void: skill_intel.close(), is_intel_open)
 	hud.menu.registry.add_check(&"game.news", "HUD", "News & global boards", windows.toggle.bind("news"), windows.is_open.bind("news"), 22, "#window news")
+	hud.menu.registry.add_check(&"game.war", "HUD", "War", windows.toggle.bind("war"), windows.is_open.bind("war"), 22, "#window war")
 	hud.menu.registry.add_check(&"game.reader", "HUD", "Room board & reader", windows.toggle.bind("reader"), windows.is_open.bind("reader"), 23, "#window reader")
 	hud.menu.registry.add_check(&"game.comms", "HUD", "Communications", windows.toggle.bind("comms"), windows.is_open.bind("comms"), 24, "#window comms")
 	hud.menu.registry.add_check(&"game.intel", "HUD", "Who, where, track & scout", windows.toggle.bind("intel"), windows.is_open.bind("intel"), 25, "#window intel")
@@ -583,6 +589,12 @@ func _on_tab_pressed(tab: String) -> void:
 func is_news_open() -> bool:
 	return global_reader != null and global_reader.visible
 
+func is_war_open() -> bool:
+	return is_news_open() and global_reader.active_section == "war"
+
+func is_news_board_open() -> bool:
+	return is_news_open() and not is_war_open()
+
 func is_reader_open() -> bool:
 	return room_reader != null and room_reader.visible
 
@@ -599,6 +611,24 @@ func open_news_section(section: String = "") -> void:
 	reader.open_section(section)
 	if reader.active_section in TextReaderState.GLOBAL_BOARDS:
 		unread_banner.dismiss()
+
+func open_war() -> void:
+	ensure_global_reader().war_topic = GlobalReaderWindow.WAR_FIRST_TOPIC
+	open_news_section("war")
+
+func open_reader_link(target: String) -> void:
+	if not target.begins_with("viewed:"):
+		open_news_section(target)
+		return
+	var page_title: String = target.trim_prefix("viewed:").strip_edges()
+	for doc: Dictionary in ctx.session.readers.text_reader.docs_for(TextReaderState.SCOPE_GLOBAL, "war"):
+		if str(doc.get("title", "")) == page_title:
+			var reader: GlobalReaderWindow = ensure_global_reader()
+			reader.war_topic = str(doc.get("topic", reader.war_topic))
+			open_news_section("war")
+			reader.select_section("war", doc)
+			return
+	open_news_section("viewed")
 
 func open_reader() -> void:
 	if global_reader != null and global_reader.visible:
