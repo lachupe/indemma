@@ -371,10 +371,13 @@ class Late extends ShapedRooms:
 	var window: MapWindow
 
 	func surface_room(point: Vector3) -> Dictionary:
-		var found: Dictionary = super.surface_room(point)
-		if found.has("room") and (found["room"] as MapRoomView).id == "2":
-			found["y"] = float(found["y"]) + 0.8
-		return found
+		var view: MapRoomView = window.views.get("2") as MapRoomView
+		if view == null or not view.is_inside_tree():
+			return {}
+		var local: Vector3 = view.to_local(point)
+		if maxf(absf(local.x), absf(local.z)) > Grid.SIZE * 0.5:
+			return {}
+		return {"y": view.global_position.y + GroundField.floor_offset(view) + 0.8, "room": view}
 
 func rime_follows_a_late_neighbour() -> void:
 	var map := MapCatalogue.new()
