@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "654afa671751f36eaa9939ff96f18166"
 requested_at: "2026-12-30T00:07:54Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Click a thing on the Ground tab: it is picked up, as by a click in the world", "visual": "Seen in the game: it is picked up, as by a click in the world"}
+topic_plan: "self"
+fast_check: "loot_dialog_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1784 — clickin here should try to LOOT
