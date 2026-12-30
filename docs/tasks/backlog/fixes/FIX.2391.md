@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 verification: {"test": "way_object_rows, way_models_walk and smial_roofs smokes pass on the fix"}
 topic_plan: "self"
 fast_check: "the three smokes"
 deep_check: "the landing gate"
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
+stage: "in-progress"
+branch: "fix/2391-map-reds-1230"
+worktree: "mume3d-red-2391"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-red-2391", "branch": "fix/2391-map-reds-1230", "started": "2026-12-30T08:06:51Z"}
 ---
 
 # FIX.2391 — Map test reds after 0.6.0: two owners of a door face, the walk through the Dusty Barn front, the off-centre roof in the Earthen Cottage (way_object_rows, way_models_walk, smial_roofs)
