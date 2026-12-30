@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "wave4_dialogs_smoke"
 deep_check: "menu_smoke"
 requests: ["FEAT.918"]
+track: "UX & UI"
 ---
 
 # FIX.2442 — War window: a late reply pulls the window back to a tab the player left, and a second empty tab never asks
