@@ -98,7 +98,8 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				"footprint_by": str(record.get("footprint_by", "")) if bool(portal["front"]) else "", "inside": bool(record.get("inside", false)) if bool(portal["front"]) else bool(portal.get("inside", false)),
 				"sized": portal.has("sized"), "hand_at": portal.has("hand_at"), "frame": str(layout.frame_of(room))}
 			row["drawn"] = str(CaveMouth.drawn_of(catalogue, record, portal).get("drawn", ""))   # the bake's word (fact wayin.drawn)
-			row["elsewhere"] = drawn_elsewhere(catalogue, str(row["drawn"]), "%s:%s" % [room, dir])
+			row["elsewhere"] = drawn_elsewhere(catalogue, str(row["drawn"]), "%s:%s" % [room, dir]) \
+				or (GemStand.fronts(layout, str(id)) if bool(portal["front"]) else GemStand.fronted_way(layout, str(id), room))
 			if shown == null or shown.pieces.is_empty():
 				row["bucket"] = "undrawn"
 			else:
@@ -135,8 +136,6 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 		counts["by"][key] = int((counts["by"] as Dictionary).get(key, 0)) + 1
 	return {"rows": rows, "counts": counts}
 
-## Whether the way "room:side" `key` whose bake's word is `word` is drawn by another than its own icon: the waterfall's opening
-## (`fall_opening`: Waterfalls), or one house's model standing at its other front (`front` with the building row's `with`, ADR 0163).
 static func drawn_elsewhere(catalogue: MapCatalogue, word: String, key: String) -> bool:
 	if word == "fall_opening":
 		return true
