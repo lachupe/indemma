@@ -14,11 +14,12 @@ verification: {"visual": "The question about leaving retirement stands as a card
 topic_plan: "self"
 fast_check: "wave4_dialogs_smoke"
 deep_check: "TestQuestionLines in indemma-libs, landing gate"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 landed: "5eb503d3d610 2026-12-30"
 landed_work: "352c23dcf063"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["question_card_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "5eb503d3d610 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1651 — Oh, this quistion did NOT appear on my screen, this needs a raise and be shown as selection
@@ -147,3 +148,13 @@ Review 2: library fix/question-1651-1229@74114b8842 LAND; client fix/question-ca
 ## Note 2026-12-29
 
 Client reviewed LAND at ab7f325f27; joined in integration/reports-client-1230 (with one more line: a held-back gift is not called sent). Needs indemma-libs fix/question-1651-1229@74114b8842 on the libs' main and a native rebuild first.
+
+## Independent review 2026-12-30 · dd87acf460a3 · indemma-reviewer (fresh, landed state)
+
+- reviewer: indemma-reviewer (fresh, landed state)
+- day: 2026-12-30
+- sha: dd87acf460a3
+- verdict: land
+- check: question_card_smoke
+- source: storage/topics/hardening-1230/verify/review-landed.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
