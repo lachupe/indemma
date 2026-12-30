@@ -12,28 +12,45 @@ verification: {}
 # FIX.2415 — The light the player carries under rock is one step brighter
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user's words, 2026-12-30 (Moria session):
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> Well, make the lantern light stronger or so, so that you see enough of it
+
+> Propose different strength
+
+> This us about game play after all!
+
+Three steps were shown on paper (floor light about x1.6, x2.4 and x4 against that day's); the user answered:
+
+> 1
+
+Outcome: the light the player carries under rock goes from strength 1.8 with falloff 0.31 to 2.6 with falloff 0.10, in every cave.
+Houses, the open sky and the backdrop stay. No bake.
+Depends on: none
+Constraints: FIX.1379 (the pool is read from `CaveLight`), FIX.796 (the backdrop stays darker than the darkest rock).
+
+Fact and owner: none; the values live in `src/runtime/render/cave_light.gd` only.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Under rock the floor 0, 3 and 7 body lengths from the figure is lighter than with 1.8 / 0.31.
+- Under a roof and under the open sky the carried light is unchanged; the backdrop stays darker than the darkest rock.
+- One game picture of 101448 before and after goes to the user before the landing.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+lighting_smoke
+
+Capture lines:
+
+```
+lantern:101448:orbit:0:0.7:18
+```
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The step: the user, 2026-12-30. Paper drawing: `<storage>/durins-gate-1229/gate-age/lantern.png`.
+- Earlier requests: FIX.1379, MAPEDIT.1257.
 
 ## Handoff / resume
 
