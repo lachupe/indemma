@@ -82,3 +82,7 @@ Judged from before and after pictures (storage/topics/bugfixing-1230/2368-round3
 - remaining: part a: the opening at 1384 north stands before its face; the count of mouths of that kind
 - source: storage/topics/bugfixing-1230/review-302.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Landed 2026-12-30 (parts b and c)
+
+fix/2368-hole-fall-1230 @ 8b2d89ea30 is on main (6e3ff35f04): the water from a hole and the dark behind it. Open: part a, the opening at 1384 north, which stands before its face. Likely cure: lower the ground before the opening in the bake (the road's end drops about 4); goes to the user with a picture before any code. The next commit here also takes the 'torn' check, with near and far, out of waterfalls_smoke (review 302: it can never fail alone).
