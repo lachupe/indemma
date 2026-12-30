@@ -23,7 +23,10 @@ side were kept or dropped whole, which left holes under dry rooms and splinters 
    the map gives it. This is asked of each way by itself: a second way into the same room from far below stays blind. The cave
    opens onto its side at its own floor, rock closes the step under the floor's edge, and no rock or hill stands in it above its
    floor. A built room of the cave's own storey keeps the shape it had.
-4. No list of rooms and no hand value: all three follow from the rooms' heights, the terrain and the bridge fact.
+4. The bake says which rooms of other storeys see each other through that open rock: a sheet of open water, the bridges over it and
+   the rooms a level way joins to it (fact `cave.sights`). The game draws those rooms by name, never a whole storey, and hidden ways
+   of the other storey stay rock (FIX.2412).
+5. No list of rooms and no hand value: all of it follows from the rooms' heights, the terrain and the bridge fact.
 
 ## Why
 Height decides what stands beside or over what in the game. The storey number is the map's way of drawing, and it differs from
@@ -41,4 +44,4 @@ the height as soon as a layout lifts a room.
 Opening the roof over chosen rooms by a hand list: refused, the assignment asks for no room-specific code.
 
 ## Sources
-FIX.2401, docs/plan/ost-in-edhil.md, facts `cave.under_built`, `cave.deck_over_water`, `cave.level_with`.
+FIX.2401, docs/plan/ost-in-edhil.md, FIX.2412, facts `cave.under_built`, `cave.deck_over_water`, `cave.level_with`, `cave.sights`.
