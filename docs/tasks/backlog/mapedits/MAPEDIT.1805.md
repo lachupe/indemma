@@ -62,3 +62,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Note 2026-12-30
 
 Found by reading the room texts for FIX.2246 (storage/topics/seated-leaf-1230/PLACES.md, sections 1, 2, 7; textures/sheet-trees.png). 113334 A Breezy Treehouse: small wooden home twenty feet up a large beech, round terrace. Drawn: Single_Tree_Hollow_Old, a dead split trunk with a ground door. Proposed: props/meshy-houses/Treehouse (exists; door at 4.79 m), already planned for 113327/113329/113334/113335 in tools/place_by_hand/house_next_models.json. 121459 Inside a Tree: rotten hollow trunk, termites. Drawn: Tree_Trunk_Giant_Chamber, a living mossy trunk; the hand row (MAPEDIT.890/891, the user: 'north needs a huge tree icon', 'actually a hollow trunk icon') says itself that a dead trunk was wanted and lacking. Proposed: Single_Tree_Hollow_Old enlarged to stay huge. Needs a bake. The doors of FIX.2246 follow from the chosen trunks. No decision yet: architect's review first.
+
+## Note 2026-12-30
+
+Architect's verdict (board 56542a52e804): 121459 the dead hollow trunk at 9.9 m facing south; check roots against route and stumps and both door states in 3.47 x 3.88 m. 113336: plain timber door at the study's floor, no tree indoors; keep the way south, rooms and contents. The inside of 113334 (one wall, open terrace) is separate later work. Plan: storage/topics/tree-shells-1230/PLAN.md. Needs a bake.
