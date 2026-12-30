@@ -6,16 +6,16 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "Shader Size (PERF.313)"
-verification: {"measurement": "All 17 palette shaders drop by ~2800-3200 SIMD8 instructions on Mesa 26.2.7", "scenario": "shader_compile_smoke and variance_smoke pass across Forward+, Mobile and Compatibility with snow and PBR preserved"}
-topic_plan: "docs/plan/shader-track.md"
-fast_check: "test_shader_inputs, shader_compile_smoke, variance_smoke, Mesa Intel SIMD8 measurement"
-deep_check: "quick_gate --landing, Forward+/Mobile/Compatibility compile, Claude Fable independent review"
 implementers: ["3e448be4-65c3-4445-a648-1f69e19e18bb", "Shader Size (PERF.313)"]
 stage: "in-progress"
 branch: "perf/313-palette-detail-atlas-1230"
 worktree: "mume3d-palette-detail"
 stage_note: "Offline Texture2DArray for palette surface_detail + gate foliage shaders; Claude Fable review"
 assignment: {"session": "3e448be4-65c3-4445-a648-1f69e19e18bb", "name": "Shader Size (PERF.313)", "machine": "archalpha", "worktree": "mume3d-palette-detail", "branch": "perf/313-palette-detail-atlas-1230", "started": "2026-12-30T13:37:31Z"}
+verification: {"measurement": "All 17 palette shaders drop by >50% (-1,918 to -3,193 SIMD8 instructions) on Mesa 26.2.7", "scenario": "shader_compile_smoke and variance_smoke pass across Forward+, Mobile and Compatibility with 9-layer detail atlas bound and snow/PBR preserved"}
+topic_plan: "docs/plan/shader-track.md"
+fast_check: "test_shader_inputs, shader_compile_smoke, variance_smoke, Mesa Intel SIMD8 measurement"
+deep_check: "quick_gate --landing, Forward+/Mobile/Compatibility compile, Claude Fable independent review"
 ---
 
 # PERF.313 — Bake palette surface_detail patterns offline into a Texture2DArray and gate foliage shaders
