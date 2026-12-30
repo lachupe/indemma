@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "dfe58a78c4ce498b3feeb1f65489cd76"
 requested_at: "2026-12-30T00:27:00Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"scenario": "Hover an effect's icon: the tooltip says how long it
 topic_plan: "self"
 fast_check: "effects_strip_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "integration/nonbake-1230d"
+worktree: "mume3d-hs-key"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:47:31Z"}
 ---
 
 # MAPEDIT.1798 — dont we have spells timers? Why dont we show them in the tooltip at least?
