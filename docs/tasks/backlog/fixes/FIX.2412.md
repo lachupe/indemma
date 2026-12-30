@@ -56,8 +56,22 @@ None yet. Whether storeys drawn together underground bring lids, light or fading
 ## Handoff / resume
 
 Updated: 2026-12-30
-Next action: the topic's architect decides whether it goes before the workshops' move (C2) or with it.
-Blockers / unverified: read in the code only.
+Commit: branch fix/2412-underground-storeys-over-water @ 0fcf8d0fcb29, on FIX.2401's f3b2679f88
+Implemented: the bake names the rooms that see each other through open rock (fact `cave.sights`, ADR 0610 rule 4); the game draws those
+rooms only. The review's mask leak is corrected: a room not to be shown keeps its own cells dark beside a shown one.
+Validation: the bake's rule, map and header comparisons in Python (<storage>/topics/edhil-1230/f2412.md). Nothing run in the game.
+Next action: the reviewer's release, then the one Godot run of <storage>/topics/edhil-1230/f2412-run.md.
+Blockers / unverified: the scripts are not compiled, tests/open_rock_sights_smoke.gd has not run, no picture.
+
+Bake (rules 8.2 and 8.5), only in the same normal package as FIX.2401:
+
+- Steps woken: 7k by its own change (270 s, the full cost in docs/current/bake-steps.md). 5 and 6c hold rooms.py as code too and FIX.2401
+  wakes them already, at the costs in that ticket. The branch adds no step and no time to that bake. No Godot step reaches a script changed here
+  (4.4): tile_store.gd, which step 8t reaches, is as on main.
+- Outputs that must stay equal: everything FIX.2401 leaves equal, and on today's map cave_shell.bin too against FIX.2401's: the header rows
+  of all 608 frames, made from the same kept inputs with the code before and after, are equal byte for byte, and no code of the tiles differs.
+- Outputs that change: none on today's map. Once a layout has such rooms: the key `sights` in that frame's header row.
+- No new file, store, stamp, cache or input (8.3); the key is in docs/current/bake-steps.md (8.4).
 
 ## Built, not run in the game
 
