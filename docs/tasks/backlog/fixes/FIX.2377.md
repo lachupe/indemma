@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "98918 north hangs one leaf"}
+topic_plan: "self"
+fast_check: "tests/test_way_records.py"
+deep_check: "landing gate"
 ---
 
 # FIX.2377 — small_world test map: the west house door has no leaf
