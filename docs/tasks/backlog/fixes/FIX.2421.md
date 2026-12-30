@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-bc"
 verification: {"scenario": "The five smokes pass on main, each red explained as a fault of the game or a stale test"}
 topic_plan: "self"
 fast_check: "door_words_smoke way_markers_smoke edge_kinds_smoke unclaimed_strips_smoke quiet_room_smoke"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
+stage: "in-progress"
+branch: "fix/reds-1230"
+worktree: "mume3d-bf-964"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/reds-1230", "started": "2026-12-30T16:34:26Z"}
 ---
 
 # FIX.2421 — Five smokes are red on main: barred leaf not hung, no lid over a found way down, cave mouth's kit, unused strip, inventory read
