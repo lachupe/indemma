@@ -8,7 +8,9 @@ The user asked on 29 December to repeat the Moria Claude study, redesign, check,
 
 **Architect** — Codex Ost-in-Edhil, 01a2c13c. Own the order, constraints, cross-district checks and decisions. Review the worker's compact report at each decision point. No direct game edits or parallel implementation by the architect.
 
-**Assigned now** — Existing Arch Claude session Ost-in-Edhil worker, dc73de77. Part A then B, one at a time. No other worker, API spend, game write, Godot, capture, bake, package change or ticket closure. Only write under storage/topics/edhil-1230. Search inside ~/mume only. A and B are one bounded feasibility study. Return evidence paths, recommendation, failed checks and the smallest decision needed on the board to 01a2c13c. No routine progress messages needed.
+**A and B delivered** — Arch worker dc73de77 reported on the board in 7d6a7445288a. See storage/topics/edhil-1230/{baseline.md,cells.csv,section.md,checks.csv}. Build wide1230 retains all 391 targets. The original trial leaves a 4.6 drop and a bed intrusion. Test surface 4.0 beneath banks at 4.6 without moving the water rooms up a logical storey. The compact flight lacks landing space. Keep the two-cell flight as a candidate only.
+
+**Assigned now** — B2, board request 4ce1decfad10 to the same worker. Compute this frame's shell in memory, compare the two bridge lids, sealed grotto seam and chute step, return mesh.md and stop. Search inside ~/mume only. Write only under storage/topics/edhil-1230. No other worker, game edits, Godot, bake, paid calls or implementation. Architect reviews the evidence before requesting a visible decision.
 
 **Held** — C–H are sequenced proposals. The user has authorized design and assignment. Before changing what appears in game, the architect brings one evidenced choice at a time, recommended option first. Keep accepted geometry, replace any rejected option in this plan immediately, then refine and assign the approved implementation through the project ticket workflow. No one should infer implementation approval from this document.
 
