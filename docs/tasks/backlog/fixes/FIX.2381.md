@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Seen in pictures of 4020 for FIX.2366: with nothing found, 4020 shows a small down arrow on a whole floor, no grate and no opening. The way down from 4020 to 3852 is an ordinary door that anyone in 4020 sees; only the way up from 3852 is hidden. The baked floor cut is keyed 3852:up, and CaveSecretFaces.known() asks for that key alone, so the floor opens only once the way up is found from below. Wanted: the cut also opens when the player has been in the upper room and its own way down is not hidden; it must give nothing away to a player who has only been in 3852.
+
+## Note 2026-12-30
+
+Correction: the cause in the first note is wrong. The baked cut is keyed 4020:down, not 3852:up (read from the frame's secrets rows). edges.json.gz says 3852:up|4020:down is secret from 3852 only (secret_b false), and KnownWays.secret_of(4020, down) reads that face, so by the code the floor should open without any find. The picture u4020e shows it whole with a down arrow. Cause not known: start at which of the two is off, the baked cut (4020:down made a hidden way although its own side is open), or the client's opening of it. Pictures: storage/rented/results/fix-2366-grass-in-cut-1230-1230-043949-3277091/u4020e.png and f4020e.png.
