@@ -1,22 +1,21 @@
 ---
 id: "FIX.2399"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 verification: {"scenario": "From 5944 at noon the Caravanserai's house casts a shadow on the grass, as the trees and fences near it do"}
 topic_plan: "self"
 fast_check: "a smoke that a house model standing in the open casts"
 deep_check: "picture from the camera of MAPEDIT.1611 at noon"
-review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-30", "sha": "902104af90df", "verdict": "land", "check": ["named_house_lid_smoke"], "remaining": "At the MAPEDIT.1611 camera (5944, noon) the Caravanserai's house still shows no shadow: it stands about 77 from the eye, past the sun-shadow reach of about 75 there (MapLighting.shadow_reach). Either the reach changes, with its cost measured, or the user accepts the shadow only from cameras whose reach covers the house.", "source": "<storage>/topics/hardening-1230/review-FIX.2399.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "handed-over"
-branch: "fix/2399-house-shadow-1230"
-worktree: "mume3d-hs-models"
-stage_note: "No bake. Gate passed @ 902104af90. House casts its shadow (pictures cv-wide-ne/cv-wide in <storage>/topics/hardening-1230/shadow-2399); none at the 1611 camera, beyond the shadow reach. Cost and a see-through house not looked at."
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "fix/2399-house-shadow-1230", "started": "2026-12-30T13:08:59Z"}
+landed: "902104af90df 2026-12-30"
+landed_work: "902104af90df"
+review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-30", "sha": "902104af90df", "verdict": "land", "check": ["named_house_lid_smoke"], "remaining": "At the MAPEDIT.1611 camera (5944, noon) the Caravanserai's house still shows no shadow: it stands about 77 from the eye, past the sun-shadow reach of about 75 there (MapLighting.shadow_reach). Either the reach changes, with its cost measured, or the user accepts the shadow only from cameras whose reach covers the house.", "source": "<storage>/topics/hardening-1230/review-FIX.2399.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "902104af90df 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: At the MAPEDIT.1611 camera (5944, noon) the Caravanserai's house still shows no shadow: it stands about 77 from the eye, past the sun-shadow reach of about 75 there (MapLighting.shadow_reach). Either the reach changes, with its cost measured, or the user accepts the shadow only from cameras whose reach covers the house.; camera unclear: the text of FIX.2399 names MAPEDIT.1611; say whose request it is with task_index.py set FIX.2399 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 From 5944 at noon the Caravanserai's house casts a shadow on the grass, as the trees and fences near it do"
 ---
 
 # FIX.2399 — The Caravanserai's house casts no shadow on the grass
