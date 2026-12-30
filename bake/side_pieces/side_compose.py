@@ -33,7 +33,7 @@ from collections import Counter, defaultdict
 
 from bake.room_rules.room_facts import death_kind
 from bake.inputs import side_words
-from bake.shared import vocab
+from bake.shared import hand_front, vocab
 from bake.ways import way_records
 from bake.land import landform_field, side_ground
 from bake.coarse_plan import plan_world as pw
@@ -1263,6 +1263,25 @@ def along_of(room, side, at):
     return round(at[k] - (p[k] + q[k]) / 2.0 * CELL, 3)
 
 
+def front_shift(world, e, middle, length, width):
+    portal = e.get("portal") or {}
+    face = portal.get("face")
+    if face not in ("a", "b") or not hand_front.moves_way(portal, e.get("door")):
+        return 0.0
+    rid, side = e.get(face), e.get("dir_" + face)
+    room = world["rooms"].get(rid) or (world.get("plates") or {}).get(rid)
+    faces = ((world.get("way_sides") or {}).get(e.get("edge") or e["key"]) or {}).get("faces") or {}
+    stood = next((f for f in faces.values() if str(f.get("room")) == str(rid)), {})
+    entered = [f for f in faces.values() if str(f.get("room")) != str(rid)]
+    if room is None or side not in SIDES or stood.get("frame") != "world" or not entered or any(f.get("frame") == "world" for f in entered):
+        return 0.0
+    k = 0 if side in ("north", "south") else 1
+    p, q = pw.corners_of(room, side)
+    at = (p[k] + q[k]) / 2.0 * CELL + stood["window"]["at"][k] * (q[k] - p[k])
+    reach = max(0.0, (length - width) / 2.0)
+    return round(max(-reach, min(reach, at - middle[k])), 3)
+
+
 def model_bodies(rooms, edges):
     return {(pw.corners_of(rooms[f["room"]], f["dir"]), rooms[f["room"]].get("z", 0), f["space"]): f["room"]
             for f in bf.fronts_of(edges)
@@ -1358,8 +1377,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         if bare:
             flank, free = None, True
         width = small.front_width(world, e, width, length)
-        jitter = 0.0
         mx, my = (p[0] + q[0]) / 2.0 * CELL, (p[1] + q[1]) / 2.0 * CELL
+        jitter = 0.0 if secret or free else front_shift(world, e, (mx, my), length, width)
         ax, ay = (0.0, 1.0) if side in ("east", "west") else (1.0, 0.0)
         at = [round(mx + ax * jitter, 3), round(my + ay * jitter, 3)]
 
