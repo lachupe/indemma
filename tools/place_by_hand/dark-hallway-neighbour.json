@@ -1,0 +1,8 @@
+{
+ "name": "dark-hallway-neighbour",
+ "who": "the House kit session, 2026-12-30",
+ "rooms": [
+  {"room": "map:5620", "frame": "space:the-last-bridge-fortress", "at": [330.875, -67, 0], "size": [1.25, 1],
+   "evidence": "the bake already draws this room wide enough to meet the half-cell Dark Hallway 5621 west of it; the same middle and size written down, so nothing moves and the exit check reads that they meet. Undo: drop this line"}
+ ]
+}

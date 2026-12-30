@@ -40,7 +40,7 @@ PIECES = {
     "elven": ("../house_parts/rivendell/battlement", 1.35, 1.0),
     "elven_ruined": ("../house_parts/rivendell/battlement-ruined", 1.35, 1.0),
     "kept": ("../house_parts/old_stone/battlement", 1.38, 1.0),
-    "earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
+    "earth": ("../house_parts/earth_walls/bank-crest", 1.2, 1.0),
     "earth_stakes": (PROPS + "meshy-models-1123/Breastwork_Timber_Stakes", 1.8, 1.0),
 }
 

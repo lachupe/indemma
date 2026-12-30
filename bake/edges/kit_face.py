@@ -39,6 +39,8 @@ WORN_FROM = "worn_from"
 OWNERS = (("hand", "hand"), ("rock", "cave"), ("walled", "building"), ("says", "stated"))
 WORN = ("family", "hewn", "kit", "look", "tint", "walls", "culture", "palette", "saturation")
 LOWERED = ("low", "crest", "crest_gaps")
+# A hand's railing as the side got it: the rest of the side past its ways stands it too, where the front of a house took it off the face.
+HAND_RAIL = "hand_rail"
 
 
 def pack_has(pack, piece):
@@ -255,6 +257,8 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
             gaps = crest_gaps(layout, rid, side, patch)
             if gaps:
                 face["crest_gaps"] = gaps
+            if p.hand_rail(step.resolve(rid), side):
+                face[HAND_RAIL] = {name: face[name] for name in LOWERED if name in face}
         elif p.hand_parapet(step.resolve(rid), side) or p.wall_top(step, rid) or (town_wall and not roofed_here and (open_place(step, rid) or any(open_place(step, o) for o in beside))):
             face["low"] = PARAPET_LOW
     return face

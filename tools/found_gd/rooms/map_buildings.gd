@@ -13,6 +13,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay) -> void:
 	_keys.clear()
 	_buildings.clear()
 	_rock.clear()
+	_street.clear()
 	SkyRule.forget(catalogue)
 
 static func records(catalogue_data: MapCatalogue, overlay_data: MapOverlay) -> Dictionary:
@@ -80,6 +81,7 @@ func forget_buildings() -> void:
 	_keys.clear()
 	_buildings.clear()
 	_rock.clear()
+	_street.clear()
 
 static func encloses(catalogue_data: MapCatalogue, overlay_data: MapOverlay, id: String, layout: MapLayout = null) -> bool:
 	var stated: Variant = overlay_data.resolve(catalogue_data, id).get("building", null)
@@ -191,7 +193,7 @@ func key_of(id: String) -> String:
 	if _keys.has(id):
 		return _keys[id]
 	if not catalogue.room_table.has(id) or not housed(id) or lidless(id) \
-			or RoomFacts.stands_aloft(catalogue, overlay, id):
+			or RoomFacts.stands_aloft(catalogue, overlay, id) or on_street(id):
 		_keys[id] = ""
 		return ""
 	var found: Array[String] = []
@@ -208,7 +210,7 @@ func key_of(id: String) -> String:
 				continue
 			seen[target] = true
 			if housed(target) and not lidless(target) and catalogue.layout.space_of(target) == frame \
-					and not RoomFacts.stands_aloft(catalogue, overlay, target):
+					and not RoomFacts.stands_aloft(catalogue, overlay, target) and not on_street(target):
 				queue.append(target)
 	if streets(found) and not sunk(found) and not under_rock(found):
 		for room: String in found:
@@ -224,6 +226,35 @@ func key_of(id: String) -> String:
 		for room: String in found:
 			_keys[room] = ""
 	return _keys[id]
+
+var _street: Dictionary[String, bool] = {}
+
+func on_street(id: String) -> bool:
+	if not catalogue.layout.inside_instance(id):
+		return false
+	if not _street.has(id):
+		var frame: StringName = catalogue.layout.space_of(id)
+		var found: Array[String] = [id]
+		var seen: Dictionary[String, bool] = {id: true}
+		var at: int = 0
+		while at < found.size():
+			var room: String = found[at]
+			at += 1
+			for direction: String in catalogue.exits_of(room):
+				for target: String in catalogue.room_table.leads(room, direction):
+					if not seen.has(target) and catalogue.room_table.has(target) and catalogue.drawn(target) \
+							and catalogue.layout.space_of(target) == frame and housed(target):
+						seen[target] = true
+						found.append(target)
+		var street: bool = streets(found)
+		var kept: Dictionary[String, bool] = {}
+		if street:
+			for building: Array[String] in off_streets(found):
+				for room: String in building:
+					kept[room] = true
+		for room: String in found:
+			_street[room] = street and not kept.has(room)
+	return _street[id]
 
 func joined(room: String) -> Array[String]:
 	var found: Array[String] = []

@@ -15,8 +15,9 @@ COBBLES = tuple(shade(code) for code in ("7d705c", "72664f", "867a65", "6a5f4c",
 COBBLE_SHARES = (5, 4, 4, 3, 3, 2)
 JOINT = shade("453d31")
 MEAN = shade("665b49")
-BASE, STONE = (0.05, 0.07, 0.1), 0.07
+BASE, STONE = (0.05, 0.07, 0.17), 0.07
 ROW, LONG, GAP = 0.33, 0.55, 0.045
+FAR_WIDE = 1.15
 UP = np.array([0.0, 1.0, 0.0])
 
 
@@ -31,8 +32,7 @@ def flat(builder, corners: list[np.ndarray], tone: np.ndarray) -> None:
 
 
 def cobbled(builder, line: tuple, floor, lod: int, name: str) -> None:
-    step = (ROW, 0.9, 2.4)[lod]
-    spots = small_ways.curved(line, step)
+    spots = [np.array(line[0]), *(np.array(spot) * (1.0, 1.0, FAR_WIDE) for spot in line[2:-1:2]), np.array(line[-1])] if lod == 2 else small_ways.curved(line, (ROW, 0.9)[lod])
     sides = [side_of(spots, i) for i in range(len(spots))]
     strips = (6, 4, 1)[lod]
     grounds = [[floor(*(float(v) for v in spot[:2] + side * spot[2] * (2.0 * k / strips - 1.0))) for k in range(strips + 1)]

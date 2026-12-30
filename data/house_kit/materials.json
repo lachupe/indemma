@@ -104,6 +104,7 @@
     "black_stone": {"base": {"material": "black_stone", "colour": "a9aaae"}},
     "hewn_rock": {"base": {"material": "rock"}},
     "packed_earth": {"base": {"material": "earth"}, "outer": {"material": "timber"}, "frame": {"material": "log"}},
+    "turf_bank": {"base": {"material": "earth"}, "outer": {"material": "earth", "colour": "697a3a"}},
     "town_pale_wood": {"base": {"material": "carved_wood"}, "outer": {"material": "carved_wood"}, "frame": {"material": "carved_wood"}},
     "fornost_silver": {"base": {"material": "ashlar", "colour": "dbd8ce"}, "outer": {"material": "silver_inlay"}, "frame": {"material": "white_stone"}},
     "bree_stone": {"base": {"material": "ashlar", "colour": "c6bca8"}, "outer": {"material": "plaster"}, "frame": {"material": "timber"}},

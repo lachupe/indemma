@@ -235,7 +235,7 @@ func _a_built_model_marks_its_plate_where_it_stands() -> void:
 func _a_house_stands_on_the_room_the_record_names() -> void:
 	var cells: Array[Vector3i] = [Vector3i(0, 0, 0), Vector3i(1, 0, 0), Vector3i(0, -1, 0), Vector3i(1, -1, 0), Vector3i(1, -2, 0)]
 	var rooms: Array[String] = ["1", "2", "3", "4", "5"]
-	for stands: Array in [[], ["1"]]:
+	for stands: Array in [[], ["1"], ["9"]]:
 		var roof := MapRoof.new()
 		roof.anchor_id = "1"
 		roof.rooms = rooms.duplicate()
@@ -251,9 +251,10 @@ func _a_house_stands_on_the_room_the_record_names() -> void:
 		var eaves: Dictionary[Vector3i, Array] = {}
 		roof.build_turf(cells, present, eaves, cells[0], {}, null)
 		var centre: Vector3 = roof.turf_extent.get_center()
-		if stands.is_empty():
-			check(Vector2(centre.x, centre.z).distance_to(Vector2(0.5, 1.0) * Grid.SIZE) < Grid.SIZE * 0.25,
-				"a house no line stands on a room stands in the middle of its rooms: %s" % centre)
+		if stands != ["1"]:
+			check(Vector2(centre.x, centre.z).distance_to(Vector2(0.5, 1.0) * Grid.SIZE) < Grid.SIZE * 0.25 \
+				and roof.turf_extent.size.x > Grid.SIZE * 0.25 and roof.turf_extent.size.z > Grid.SIZE * 0.25,
+				"a house no line stands on a room of this lid (%s) stands in the middle of its rooms, at a size: %s" % [stands, roof.turf_extent])
 		else:
 			var own := Rect2(-Grid.SIZE / 2.0, -Grid.SIZE / 2.0, Grid.SIZE, Grid.SIZE)
 			var box := Rect2(roof.turf_extent.position.x, roof.turf_extent.position.z, roof.turf_extent.size.x, roof.turf_extent.size.z)
