@@ -1606,7 +1606,7 @@ def flat(result):
             "hero": np.array([p.role == "hero" for p in ps], bool), "edge": np.array(ek, np.int64), "yaw": np.array([p.yaw for p in ps]),
             "mesh": sk.mesh_index(ps, MESHES), "role": np.array([ROLES.index(p.role) for p in ps], np.uint8), "closes": np.array([census.far(sys.modules[__name__], p) for p in ps], bool),
             "tint": np.array([p.tint for p in ps], np.int64), "deep": np.array([p.deep for p in ps]),
-            "thin": np.array([sk.thin_of(p) for p in ps])}
+            "thin": np.array(sk.thins(ps))}
     return keys, ps, cols
 
 

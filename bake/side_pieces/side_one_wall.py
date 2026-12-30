@@ -11,6 +11,7 @@ wear that states a kit and a look (the look its panels, the kit its arch and pos
 from __future__ import annotations
 
 from bake.room_rules import wall_kits
+from bake.shared import code_ran
 from bake.side_pieces.ruined_kits import RUINED_KITS
 
 LOOK = "look/"
@@ -18,6 +19,7 @@ KIT = "kit:"
 TWO_KITS, TWO_LOOKS, OTHER_PACK, KIT_AND_LOOK = "two kits", "two looks", "another family's pack", "a kit and a look"
 
 
+@code_ran.memo()
 def lines():
     table = wall_kits.table()
     kits = table["kits"]
@@ -48,6 +50,7 @@ def line_of(kit):
     return lines().get(kit, kit)
 
 
+@code_ran.memo()
 def by_file():
     line = lines()
     out = {}
@@ -58,11 +61,12 @@ def by_file():
     return out
 
 
+@code_ran.memo()
 def families():
-    table = wall_kits.table()
+    line = lines()
     out = {}
-    for kit, row in table["kits"].items():
-        out.setdefault(lines()[kit], set()).add(str(row.get("base", "")))
+    for kit, row in wall_kits.table()["kits"].items():
+        out.setdefault(line[kit], set()).add(str(row.get("base", "")))
     return out
 
 
