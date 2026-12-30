@@ -66,7 +66,13 @@ static func holds(catalogue: MapCatalogue, id: String) -> bool:
 	return held != null and held.rows != null and held.rows.has(TABLE, id)
 
 func look(id: String) -> Dictionary:
-	return TypedRead.dict_of(rows.value(TABLE, id, "look")) if rows != null else {}
+	var found: Dictionary = TypedRead.dict_of(rows.value(TABLE, id, "look")) if rows != null else {}
+	if trial_hand.has(id):
+		found = found.duplicate(true)
+		found["hand"] = trial_hand[id]
+	return found
+
+static var trial_hand: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/trial_hand.json"))
 
 static func looks(catalogue: MapCatalogue) -> Callable:
 	var held: BakedRooms = of(catalogue)
