@@ -151,3 +151,7 @@ Reviews (not the builder) on 76f83188f8: LAND, ready for a first Godot run (stor
 ## Note 2026-12-31
 
 31 Dec: hewn walls outside Moria: fix/2246-hewn-vote-1230 @ 5d03cfd007 ready for the next bake after review and mends (rooms move to the cave shell or to built walls by their words). Old kit fallbacks: fix/2246-old-kit-fallbacks-1230, being mended after review. Loose pieces: fix/2246-loose-pieces-1230. Hewn faces that remain are in storage/topics/hewn-out-1230/BUILT.md and REVIEW.md, so the ticket stays open.
+
+## Note 2026-12-31
+
+The user, 31 Dec: "Make old an exception. Only in the allowed places. Where they stand right now, and run the list of exceptions to zero". The list covers these walls too; work under FIX.1292, branch fix/1292-old-kit-exceptions-1231.
