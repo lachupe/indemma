@@ -56,3 +56,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Supersedes the earlier note: fixed at cbb89015e9 (closure() records town_side; shell_facts keeps such a side walled). Needs the bake from the edges step. Proof: closures recomputed on a copy of the indemma-landing store: 120228 records, 191 gain only town_side, 4 differ for another reason (room 2201, rock to stone). town_sides_smoke with those 191 flags injected: side check passes; lid and East Gate checks still fail. Runtime walls 11 sides: 11535 E, 11574 S, 11575 S, and also 11513 N, 11517 E, 11520 S, 3779 N, 8043 W, 104152 N, 120170 E and W. No full edges step or gate run.
+
+## Decisions and evidence
+
+30 Dec, measured on main a4ff71d72f, rented run main-1230-084650-1136930: green: town_sides_smoke, 74 checks. Left: an independent review that the check still means the same and that the place is cured.
