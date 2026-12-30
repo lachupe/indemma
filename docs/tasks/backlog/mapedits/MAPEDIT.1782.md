@@ -138,3 +138,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-30
 
 Goes into the bake after Bake 2 (package wide1230 was frozen before this report).
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "Tickets and send to corresponding sessions". Goes to the House kit track (Grey Havens). Fix written by Hardening, not reviewed, needs a bake: commit 71f9b3cc02 on origin/mapedit/reports-map-1230. Rooms, heights, tests and the views to look at after the bake: storage/tmp/hardening/swarm/map-1230-report.md. Before the bake: one independent review.
