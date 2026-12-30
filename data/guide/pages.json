@@ -192,6 +192,13 @@
       "picture": "res://assets/guide/panels_and_the_map.webp"
     },
     {
+      "id": "the_right_column",
+      "chapter": "screen",
+      "headline": "Right: a column of windows",
+      "footer": "Seven buttons stand in a column at the right. People asks who and where, Journal holds quests and achievements, Field tracks, locates and scouts. Below the line: Comms, Group, News with help and maps, and War, with its tabs Warlords, Joint list, Conquerors, Explorers and War.",
+      "picture": "res://assets/guide/the_right_column.webp"
+    },
+    {
       "id": "click_on_anyone",
       "chapter": "playing",
       "headline": "The mouse does more than look",
