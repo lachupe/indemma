@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1782"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,6 +15,8 @@ fast_check: "python test of the rule or hand rows"
 deep_check: "look at the baked room"
 track: "House kit track"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1782 — grey havens is still in some hole, it has to be higher, it has to be on par with this bridge. both r
@@ -158,3 +160,9 @@ Gate of house-kit/after-bake2-1230 @ c8214242b8 on the old world: red (7 Python 
 ## House kit check 2026-12-30
 
 Fix a8ddc2412d is on main. In tonight's world the Grey Havens lie at 5.23 beside the bridge at 5.27 (room 256). Read from the baked data.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
