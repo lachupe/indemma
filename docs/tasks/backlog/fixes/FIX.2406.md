@@ -45,3 +45,16 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+The hand layer lists rooms that belong to one house (`one_roof`, FEAT.896). The bake compares those keys (`mume:<server id>`) with map ids
+without translating them, so 160 of the 169 listed keys never match and the rooms keep separate roofs.
+
+Seen in the game: a house of several rooms still shows a roof per room (large farmhouse, old castle, Tom Bombadil's house, Angmar's citadel).
+
+Fix on branch fix/one-roof-keys-1230 (54aa465792): the keys are bound in `overlay_load.bind_spaces()` and its GDScript twin. Measured offline:
+30 places and 152 rooms change building, 1296 to 1200 buildings, no lid gained or lost. Before it can be baked:
+
+- the design `farmhouse-stone-kept-0.0-1.0.front-1.1.right-2.0.right` for the large farmhouse is built (else the bake stops)
+- 1361 keeps its kit roof
+- five groups whose words are doubtful are judged (list in storage/topics/angmar-roads-1230/ONE-ROOF.md)
+- found.json is refreshed
