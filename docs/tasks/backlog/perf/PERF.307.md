@@ -175,3 +175,7 @@ One client, full map, hidden 60 Hz output on the test machine under heavy load, 
 ## The two delays beside the FPS (the user, 2026-12-30)
 
 The user: "Is it possible to add both numbers as metrics, next to FPS, on the dropdown?" and "And add the whole section, with rolling window, mean, and P50, P95 and P99 values. Add the rolling window value next to FPS on the panel". Built on perf/307-delay-card-1230 (on top of the branch handed over): DelayField beside the FPS shows key press to sent over MUME's text to drawn, the mean of the last 60 s; the FPS card and the field's own card give mean, P50, P95 and P99 of the last 60 s and of the last 512. Claude's choices: a window of 60 s (keys are few), the mean on the panel, shown and hidden with the FPS.
+
+## Review of the delays beside the FPS (2026-12-30)
+
+indemma-reviewer, a fresh agent, read 2277739c22..HEAD of perf/307-delay-card-1230: HOLD at 67a2a96a87 (a full ring's sample times had no guard; no green strip test yet), then LAND at e889d5d720 on the condition that the landing gate passes there with top_strip_smoke and input_output_delay_smoke. It did: 23 of 23, both among them. Left for the next docs edit: docs/current/hud-and-input.md still says 'Both fields are a StatField'; there are three.
