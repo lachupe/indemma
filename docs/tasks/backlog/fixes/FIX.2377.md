@@ -9,7 +9,7 @@ owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "98918 north hangs one leaf"}
 topic_plan: "self"
-fast_check: "tests/test_way_records.py"
+fast_check: "tests/test_way_sides_carried.py"
 deep_check: "landing gate"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
@@ -31,7 +31,7 @@ Outcome: A house door whose space has no drawn outside hangs its leaf in the way
 
 ## Validation
 
-tests/test_way_records.py, click_views_smoke
+tests/test_way_sides_carried.py, click_views_smoke
 
 ## Decisions and evidence
 
