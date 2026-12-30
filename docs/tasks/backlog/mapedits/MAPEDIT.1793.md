@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "d61705abcaf201eb3df4dfb5e56d9ee8"
 requested_at: "2026-12-30T00:17:39Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"scenario": "Open skills and spells first, then read MUME help: t
 topic_plan: "self"
 fast_check: "skills_window_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "integration/nonbake-1230d"
+worktree: "mume3d-hs-key"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:47:00Z"}
 ---
 
 # MAPEDIT.1793 — first opening of the skills and spell showed just cure light
