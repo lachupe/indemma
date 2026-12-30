@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — The dark behind a waterfall that pours from a hole now follows the rock and no longer stands in the air.
+
+## 2026-12-30 — The water that pours from a hole in a cliff now falls in front of the rock and meets the pool.
+
 ## 2026-12-30 — Less stutter when a cave's carved stone wall pieces first come into view.
 
 ## 2026-12-30 — Spells and other effects on you now also stand at the lower right with a running timer against their usual time.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — none needed, a test's id only
 
 ## 2026-12-29 — In a cave, figures and your own steps now go down the ramp of a secret stair once you have found it, instead of hovering over the opening.
-
-## 2026-12-29 — Redesigned the data-sharing consent dialog and guide page into a compact two-column Selections | Explanation layout (no text wall), with Send, Tickets, and Avatar & Profile ticked on by default and auto-examine off by default.
-
-## 2026-12-29 — The travelled strips of Fornost roads stay distinct where the buildings recede.
