@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Water open under decks and to level banks; every dry roof under a built room closed; no rock through a floor"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_cave_shell_overhead tests.test_cave_shell"
+deep_check: "tests/test_cave_shell_shipped.py and an in-memory before/after of every frame with a built room over a cave"
 ---
 
 # FIX.2401 — A cave's water opens to the bridge and the banks built over it, and no rock stands through their floors
