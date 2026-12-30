@@ -51,6 +51,10 @@ func run() -> void:
 					telling.append(named)
 				elif DiscoveryPolicy.face_conceals(face):
 					others_telling.append(named)
+					for way: WayObject in WayObject.of_view(view):
+						if way.direction() == direction:
+							for piece: Node in way.find_children("Inlay*", "MeshInstance3D", true, false):
+								print("PROBE %s %s shown=%s kind=%s piece=%s visible=%s face=%s" % [named, way.row.get("key", ""), way.shown, way.leaf_kind(), piece.name, (piece as Node3D).is_visible_in_tree(), JSON.stringify(face).left(500)])
 			policy.learn(room, direction)
 			await process_frame
 			var stands: int = dressing(view, direction)
