@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-29
+checked: 2026-12-30
 ---
 # House kit track — one building from the approach to the interior
 
@@ -8,6 +8,14 @@ Goal 8 in [the goals](goals.md). The user made this one track on 2026-12-18. On 
 reaffirmed the worldwide repair of ordinary buildings and the exterior miniature as core outcomes.
 Use [ADR 0448](../adr/0448-track-the-player-outcome-from-discussion-through-review.md) at every checkpoint
 and [ADR 0449](../adr/0449-settlement-studies-prove-relationships-across-views.md) for settlement evidence.
+
+## Architecture and implementation, 30 December 2026
+
+The user directed “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!”
+
+The lead owns design, decisions, interfaces, review and handover. House kit workers implement all game changes, including corrections and integration edits. Give each worker a written scope, the exact request, owned files, dependencies, before and after, acceptance tests, required views and stop conditions. Review the actual diff and measurements. Send defects back to the worker. A fresh independent review and matched visual checks still apply.
+
+The active Rivendell pair is [the lower vineyard cottage and stair](../tasks/backlog/mapedits/MAPEDIT.1799.md) and [the upper return and hut](../tasks/backlog/mapedits/MAPEDIT.1800.md). Arch House kit owns the home frontages and keeps the existing cottage. The route worker owns the two stair flights and the winding lane. Keep one reciprocal UP/DOWN connection. The lead checks their shared boundary before integration. See the Arch work order in `storage/topics/rv-outdoor-28/dec30/vineyard/execution.md`. The ongoing worldwide inventory and Rivendell walk remain in scope.
 
 ## Current priority, 29 December 2026
 
