@@ -42,3 +42,7 @@ Next action: design with the shell owner: marks as a layer over the stone, not a
 ## Seen in pictures, 2026-12-25
 
 Goblin-town 9317, 9362, 9225, 9236, 108555 on main 525c8f09f3: granite is drawn as large orange speckles stretched over floor, walls and roof, where the words say dark rock (9397 "carved out of the dark rock of this mountain"). The stone's own colour, grain size and stretching belong in this repair, together with the tool marks. Pictures: storage topics/orc-caves/today.
+
+## House kit check 2026-12-30
+
+Fix b540e0e237 is on main and in tonight's world. No new picture was taken.
