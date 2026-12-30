@@ -24,3 +24,7 @@ The review of the installed Great Library found golden foliage intersecting furn
 ## Acceptance and validation
 
 Use the measured transformed triangles and furniture bounds as a failing control. Check other storeys and a separate unaffected tree. Keep the common mallorn model, living walls, rooms, doors and travel unchanged. Avoid global canopy shifts. Check tests/test_lorien_flet_dressing.py and mallorn_city_smoke after review. Compare both eye views against the same published base and inspect exterior canopy continuity. Record source owner, rollback, patch, measurements and remaining risks.
+
+## Pickup 2026-12-30
+
+Capture rooms: 22020, 22021
