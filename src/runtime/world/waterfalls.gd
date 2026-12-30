@@ -1041,6 +1041,9 @@ static func path_of(fall: Dictionary) -> PackedVector3Array:
 	var out: Vector3 = fall["out"]
 	var drop: float = float(fall["drop"])
 	var push: float = (PUSH + PUSH_PER_DROP * drop) * scale
+	var lean: float = TypedRead.num(fall, "lean")
+	if lean > 0.0:
+		push = maxf(push, lean * (drop + SINK * scale) + (SLOPE_STEP * Grid.SIZE + LIFT) * scale)
 	line.append(lip - out * WaterReachesScript.ROLL_BACK * scale + Vector3.UP * WaterReachesScript.ROLL_OVER)
 	for row: int in range(ROWS + 1):
 		var v: float = float(row) / ROWS
