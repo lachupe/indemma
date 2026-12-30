@@ -96,7 +96,8 @@ Ceilings per frame in order of precedence (ADRs 0463 and 0601)
 | Other quiet stationary play | 15 ms |
 
 Activity holds for 400 ms and danger for 1.5 s. Recovery adds up to 1 ms per 100 ms of
-elapsed time, at most 1 ms in a single frame. Quiet play uses the selected frame period.
+elapsed time, at most 1 ms in a single frame. Quiet play uses the selected frame period. Play is known to be quiet
+once MUME gave the player's vitals and the list of who is in this room, also an empty one (PERF.311).
 While visible scenery is missing (`MapWindow.scene_waiting()`: rooms, side tiles, ceilings, roofs)
 a quiet frame lasts up to 33 ms, about 30 a second, and what it has left goes to the scene; the rate
 returns once nothing is missing. A lower cap the player chose stays. A quiet frame that misses its own
