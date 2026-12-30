@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 request_id: "c42cba5991d78c06741d16bb45b14a95"
 requested_at: "2026-12-30T00:45:44Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"visual": "Both captured homes retain their exits. The vineyard s
 topic_plan: "self"
 fast_check: "Verify reciprocal stair ends, home exits and applied spec"
 deep_check: "Landing gate, baked way continuity and both reported cameras plus approach and return"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "mapedit/rv-vineyard-30"
+worktree: "mume3d-rv-vineyard-30"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-vineyard-30", "branch": "mapedit/rv-vineyard-30", "started": "2026-12-30T02:42:54Z"}
 ---
 
 # MAPEDIT.1800 — and this one
