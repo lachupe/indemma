@@ -12,36 +12,39 @@ verification: {}
 # FIX.2440 — From inside a cave a hall's side shows through where the cave's own wall is left out beside the doorway, and at the end of a hall's side
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-30 by the map-wide check of FIX.2408, not asked by the user. The architect of the Ost-in-Edhil topic (board
+9e6b42ec6f0d): "File pre-existing unrelated groove and unexplained old misses separately, keep out of this scope."
+Where a cave's wall runs within half a unit of a hall's side, the bake leaves it out along that whole stretch, not only across the way.
+The hall's jamb stands there, but it faces the hall alone: from inside the cave the look goes through its back into the hall. Seen at the
+corner of Crumbling Passage 8101 and 8103 (cave 8104). A second case may have another cause: past the end of the half-wide side of 119143
+in the troll caves (storey -2) a look meets no face at all.
+Outcome: from inside a cave the rock beside a doorway is closed to the way's opening, and no look passes the end of a hall's side.
+Not in it: the floor and the wall's cut end at the jamb (FIX.2408), the rock's top (FIX.2425), the lining in 34322 (FIX.2407).
+Depends on: FIX.2408.
+Constraints: no wall across a way into a built room (MAPEDIT.1218).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `shell.hollow_closed` (bake/cave_shell/mesh.py:build); the wall is left out by mesh.open_at() and mesh.without_open().
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The looks of storage/topics/edhil-1230/f2408_final.py at 8101, 8103 and 119143 all end on a face looking at the eye.
+- No opening gets narrower, and loose edges and folds stay as they were in every frame.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Not routed yet. A test on made-up rooms, two halls meeting at a cave's corner, then the same comparison over every frame.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- After FIX.2408 (2fcf2b3646d7) 23 of 48379 slanted looks over 418 openings end on nothing, all of them before it too: 8101 8, 8103 3,
+  119143 6, 38949 1; these are this ticket's. Of the rest, 11685 (4) looks down the way down of 11686, and 34323 (1) is at FIX.2407's place.
+- 38949 (Moria, storey -1) was not traced.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Commit: none
+Implemented: nothing
+Validation: seen in memory only
+Next action: write the failing test for two halls at a cave's corner
+Blockers / unverified: how it looks in the game; the cause at 119143 and 38949
