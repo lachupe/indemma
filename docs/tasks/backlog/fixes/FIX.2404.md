@@ -30,3 +30,7 @@ Capture rooms: 38534
 ## Note 2026-12-30
 
 30 Dec, Bugfixing: read as a stale check, not a fault of the game: at 38534 south the wall (6.35) is taller than the drop (4.60), and the run found no rock face beside the doorway; face_rows_smoke passes on fix/reds-1230 (results fix-reds-1230-1230-180237-2086228). Not proven: a picture of the doorway, and which bake raised the wall.
+
+## Note 2026-12-30
+
+face_rows_smoke is green (run scratch-bf-check-main-1230-1230-230914-2068675 on main dd87acf460, 2026-12-30), and the picture of 38534 south shows a whole wall up to the ceiling and no rock face over it (caves-sheet-1.jpg). Red before tonight's bake, green on it: the baked wall changed, not the check.
