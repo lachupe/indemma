@@ -636,7 +636,7 @@ func run() -> void:
 	frame("MMapper.Char.Command", {"id": "checkinv", "status": "observed"})
 	window.show_tab(to_pack.tab)
 	check(inventory.look_in(to_pack.tab, AutoCommands.SOURCE_INVENTORY), "opening a recovering tab preserves both endpoint checks")
-	check(inventory.request_recovery() and link.sent.back() == "examine equipment.backpack", "visible endpoint checked first")
+	check(link.sent.back() == "examine equipment.backpack", "the selected endpoint is looked into at once")
 	frame("MMapper.Char.Command", {"id": "first", "command": "examine equipment.backpack", "status": "pending"})
 	frame("MMapper.Char.Container", {"keyword": "backpack", "where": "used", "target": "equipment.backpack", "complete": false, "items": []})
 	frame("MMapper.Char.Command", {"id": "first", "status": "observed"})
@@ -1211,15 +1211,20 @@ func opening_after_activity() -> void:
 	await opening_case(reader, clock, 14)
 	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "fighting", "opponent": "an orc"})
 	opens_at_once(reader, collector, clock, "a blow in a fight")
+
+	await opening_case(reader, clock, 18)
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "fighting", "opponent": "an orc"})
+	inventory.window.visible = true
 	inventory.model.inventory_ms = -1000000
-	inventory._ground_ms = -1000000
-	inventory._asked_inventory_ms = -1000000
-	inventory._asked_ground_ms = -1000000
 	var polled: int = link.packages.size()
 	inventory.poll_visible(0)
 	inventory.request_fresh()
 	inventory.process_frame_work(0)
 	check(quiet_texts(polled).is_empty(), "in a fight a poll sends nothing: %s" % [quiet_texts(polled)])
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "standing", "opponent": null})
+	clock[0] += reader.gate.quiet_seconds
+	inventory.poll_visible(0)
+	check(not quiet_texts(polled).is_empty(), "the same poll goes once the fight is over")
 
 	await opening_case(reader, clock, 15)
 	frame("MMapper.Input.Echo", {"source": "telnet", "text": "score"})

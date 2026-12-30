@@ -188,6 +188,8 @@ func read_wait(instant: bool = false, pressed: bool = false) -> String:
 		sample()
 	if question_open():
 		return QUESTION
+	if pressed:
+		return why_not(SEND)
 	var combat_read: bool = instant and in_game and fight_in_room()
 	var why: String = why_not(SEND if combat_read else ASK)
 	if not why.is_empty():
@@ -199,9 +201,7 @@ func read_wait(instant: bool = false, pressed: bool = false) -> String:
 	if not answered():
 		return UNANSWERED
 	var since: float = _input_from if combat_read else quiet_from
-	if pressed and held_by_flags():
-		return TOO_SOON
-	if not pressed and since >= 0.0 and now() - since < quiet_seconds:
+	if since >= 0.0 and now() - since < quiet_seconds:
 		return TOO_SOON
 	return ""
 
