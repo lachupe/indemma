@@ -54,8 +54,7 @@ def container_json(handle, size):
 
 
 def measure(path, bounds):
-    with open(path, "rb"):
-        pass
+    os.stat(path)
     return _measured(path, bounds)
 
 
@@ -102,8 +101,7 @@ def corners(doc, binary, mesh):
 
 
 def measure_corners(path, mesh_of, take):
-    with open(path, "rb"):
-        pass
+    os.stat(path)
     return _measured_corners(path, mesh_of, take)
 
 

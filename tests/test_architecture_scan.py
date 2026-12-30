@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.architecture_scan import Source, additional_hits, mume_reads, pattern_hits, typing_report
+from tools.architecture_scan import Source, additional_hits, mume_reads, pattern_hits, typing_report, untyped_choices
 from tools.text_check import Rules
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,6 +64,26 @@ print('@warning_ignore("unsafe_cast")')
             self.assertEqual(report["ignores"], 3)
             self.assertEqual(len(report["problems"]), 2)
             self.assertIn("example.gd:6", report["problems"][0])
+
+    def test_a_typed_list_never_takes_an_untyped_literal_from_a_ternary(self):
+        sample = """var a: Array[int] = list() if ready else []
+var b: Array[Array] = [] if ready else list()
+static var c: Dictionary[String, bool] = list() if ready else {}
+var d: Array[int] = (list() if ready
+    else [])
+var e: Array[int] = list() if ready else other() if late else [1]
+var f: Array[int] = list() if ready else ([] as Array[int])
+var g: Array[int] = [one if ready else two]
+var h: Array = list() if ready else []
+var i: Array[int] = pick([] if ready else {})
+# var j: Array[int] = list() if ready else []
+"""
+        self.assertEqual(list(untyped_choices(Source(sample))), [1, 2, 3, 4, 6])
+
+    def test_no_script_of_src_holds_the_ternary_form(self):
+        found = [f"{path.relative_to(ROOT)}:{line}" for path in sorted((ROOT / "src").rglob("*.gd"))
+                 for line in untyped_choices(Source(path.read_text(encoding="utf-8")))]
+        self.assertEqual(found, [])
 
 
 class ArchitectureReads(unittest.TestCase):
