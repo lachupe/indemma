@@ -69,3 +69,7 @@ The amended tower fits and the engine makes the stair, but the stairwell's outer
 ## Note 2026-12-30
 
 Second review at 9455173eb6: FIX FIRST. Open: the ground under the second floor (north of the stairwell) has no wall to the courts; 1.8 m headroom at the stair's head under a 2.7 m doorway; the courts' south shows a fence instead of the tower's stone; the facts page. All four with the worker.
+
+## Note 2026-12-30
+
+Handed over for the next bake: d66f40ff92, gate passed, review LAND. Pictures after the bake: the stair 5587 to 5630 and its head, the door 5581 south from the court and from 5588 (unfound, found), the courts' south and west edges, 5633, 5637, 5635, 5631, 5704, the whole tower from south and east.
