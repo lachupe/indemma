@@ -267,7 +267,9 @@ func other_id() -> int:
 ## again when another figure is chosen or one gets another body; the entry chosen is kept where it is still there.
 ## The same clips get a button each under the Fight grid (refresh_own_row()).
 func refresh_clips() -> void:
-	var own: Array[Array] = studio.own_clips(selected_id()) if studio != null and studio.app != null and studio.app.occupants != null else []
+	var own: Array[Array] = []
+	if studio != null and studio.app != null and studio.app.occupants != null:
+		own = studio.own_clips(selected_id())
 	var labels: Array[String] = []
 	for entry: Array in own:
 		labels.append(str(entry[0]))

@@ -889,6 +889,10 @@ static func brow_continues(group: Array[Dictionary], side: int, joint: Vector2, 
 			return true
 	return false
 
+static func brow_runs_into(others: Array, joint: Vector2, along: Vector2, normal: Vector2) -> bool:
+	var past := Rect2(joint - normal * (BROW_OUT + BROW_ROUGH), Vector2.ZERO).expand(joint + along * BROW_PAST + normal * (BROW_BACK + BROW_ROUGH))
+	return others.any(func(room: Variant) -> bool: return past.grow(-0.05).intersects(room as Rect2))
+
 static func brows_of(plan: Dictionary, group: Array[Dictionary], noise: FastNoiseLite) -> Dictionary:
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
@@ -911,8 +915,9 @@ static func brows_of(plan: Dictionary, group: Array[Dictionary], noise: FastNois
 			var half := (rect.size.y if side % 2 == 0 else rect.size.x) * 0.5
 			var left := wall and brow_continues(group, side, middle - tangent * half, -tangent, floor_y)
 			var right := wall and brow_continues(group, side, middle + tangent * half, tangent, floor_y)
-			var start := -half if left else -half - BROW_PAST
-			var finish := half if right else half + BROW_PAST
+			var others: Array = plan.get("others", [])
+			var start := -half if left or brow_runs_into(others, middle - tangent * half, -tangent, normal) else -half - BROW_PAST
+			var finish := half if right or brow_runs_into(others, middle + tangent * half, tangent, normal) else half + BROW_PAST
 			var columns := ceili((finish - start) / BROW_STEP)
 			var top: float = float(plan.get("canopy_top", CANOPY_TOP)) + 1.5
 			var rows: int = ceili((top - BROW_FOOT) / BROW_STEP) + 1
