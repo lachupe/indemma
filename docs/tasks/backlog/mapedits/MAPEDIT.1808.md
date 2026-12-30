@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1808"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 verification: {"visual": "From the western approach the masonry courses and mouldings meet above the arch, with the stairs and courtyard clear."}
 topic_plan: "docs/plan/house-kit-track.md"
 landed: "972d1fba14e7 2026-12-30"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute MAPEDIT.1808 --session=ID"
 ---
 
 # MAPEDIT.1808 — Rivendell, match the front stone panels over the entrance arch
@@ -62,3 +60,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Verification 2026-12-30: failed
+
+The landing 1f7e3df2f877 names it in a `Fixes:` trailer, but its rooms (8036) printed the same before and after the package (tools/room_changes.py show MAPEDIT.1808): an unchanged room cannot pass, so it is open again.

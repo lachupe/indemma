@@ -1,7 +1,7 @@
 ---
 id: "FIX.2393"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,10 +12,6 @@ fast_check: "tests.test_place_by_hand"
 deep_check: "map-smokes"
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
 landed: "02b6a92d350c 2026-12-30"
-landed_work: "f7c24ad7c9ea"
-review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-30", "sha": "f7c24ad7c9ea", "verdict": "land", "check": ["test_place_by_hand.py"], "remaining": "map smokes (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places) unrun until the branch bakes; bruinen_shift.json still states the removed map:7972 line", "source": "subagent review before the bake, 2026-12-30: hand removals, hut evidence, Cold Entryway sky and place_by_hand fix checked; 96 tests OK (test_place_by_hand, test_readings_places, test_place_readings_apply); no bake rule broken", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "landed": "02b6a92d350c 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: map smokes (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places) unrun until the branch bakes; bruinen_shift.json still states the removed map:7972 line \u00b7 planned: scenario \u00b7 big_places, map_smoke, hut_frontage, hand_lines_fresh and readings_places smokes on a bake of the branch; pass=all five pass"
 ---
 
 # FIX.2393 — Map test reds after 0.6.0, next bake: stale layout record 119840, a hut evidence text, a hand line frame, Cold Entryway masonry (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places)
@@ -68,3 +64,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: map smokes (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places) unrun until the branch bakes; bruinen_shift.json still states the removed map:7972 line
 - source: subagent review before the bake, 2026-12-30: hand removals, hut evidence, Cold Entryway sky and place_by_hand fix checked; 96 tests OK (test_place_by_hand, test_readings_places, test_place_readings_apply); no bake rule broken
 - recorded_by: 927ad807-151c-5fc8-8bcf-b5815dc2ebac
+
+## Verification 2026-12-30: failed
+
+The landing 1f7e3df2f877 names it in a `Fixes:` trailer, but its rooms (119840) printed the same before and after the package (tools/room_changes.py show FIX.2393): an unchanged room cannot pass, so it is open again.
