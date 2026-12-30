@@ -203,7 +203,7 @@ func rebuild() -> void:
 			if by_family[family].size() < MOST_PER_FAMILY:
 				by_family[family].append(piece)
 	draw(by_family)
-	lay_rime()
+	_rime_pending = true
 	_built = built_count(window)
 	build_count += 1
 
@@ -212,6 +212,8 @@ func forget_pieces() -> void:
 	_drapes.clear()
 	_rimed.clear()
 	_rime_drawn = [""]
+	if rime != null:
+		rime.visible = false
 
 func lay_rime() -> void:
 	var window: MapWindow = attached
