@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 On main 4018fb81e6 the two first reds are gone (211ad8442d). Now red there: buildings_smoke: the leaf InlaySlab of 13226 east stands through a ceiling; the Portal_house walls of 2474 reach 2.92 m into the lid of building 17722. plain_lids_smoke: _a_joined_house_keeps_every_tower_body opens made-up maps that were never baked (4 reads)
+
+## Note 2026-12-30
+
+plain_lids_smoke is green; buildings_smoke is still red (run scratch-bf-check-main-1230-1230-230914-2068675 on main dd87acf460, 2026-12-30): 13226 east InlaySlab through a ceiling under the lid of 13226, and 2474 Portal_house walls 2.92 into the lid of 17722 (FIX.2031).
