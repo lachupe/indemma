@@ -14,12 +14,13 @@ verification: {"scenario": "Right click a figure, thing or door in first and thi
 topic_plan: "self"
 fast_check: "click_views_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "handed-over"
 branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
 worktree: "mume3d-hs-key"
 stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:15Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "87eac4041ff0", "verdict": "land", "check": ["click_views_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-a.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1786 — right click in fps does not work
@@ -148,3 +149,14 @@ The user, 2026-12-30, on the room menu that a right click opens: "But this is th
 ## Note 2026-12-30
 
 The user, 2026-12-30: "#menu sounds too ambiguois, shall it be room menu?" The command is renamed to #roommenu.
+
+## Independent review 2026-12-30 · 87eac4041ff0 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-30
+- sha: 87eac4041ff0
+- verdict: land
+- check: click_views_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-1230-a.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
