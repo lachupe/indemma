@@ -59,9 +59,31 @@ pulled back.
 - Code that knows the branches: `tools/store_check.py`, `tools/store_upload.py`, `tools/feed_backfill.py`, `tools/release/macapp/app_data.py`,
   `tools/land.sh` (upload-world, verify-record, world-pending), `tools/publish_pending.sh`.
 
+## Plan (2026-12-30, session "Repository sizes"; not built)
+
+The release file is a **git bundle of the same parentless commit** the branch holds today, named `world-<id8>-<commit12>.bundle`. A fetch from it gives
+the identical commit, so `data/store.json`, `world_rev()`, `git_bytes()` and `app_data.py` keep reading the store clone as they do now.
+Tried on the bake 3d11c681c17e: 525 MB, 52 s to make; fetched into an empty repository: the same commit, 67 of 67 files with the right sha256. A
+bundle cut off and one with 8 bytes changed are both refused by git, and no ref is made. Script: `<storage>/fix2397/bundle/check.py`.
+
+1. **Where**: assets of one draft release of the store repository (as `ci-native`), so no tag and no player sees them.
+2. **Push** (`stage_world()`, `upload_world()`, `send_world()`): the staged commit is bundled and uploaded, then read back by name and size, before main names
+   it. An asset with that name and size is not sent again; one with another size is an upload cut short and is sent anew.
+3. **Pull** (`fetch_world()`, `world_rev()`): when the clone lacks the recorded commit, download its bundle and fetch from it into
+   `refs/indemma/worlds/<commit>`. A bundle that is missing or refused by git is named and the pull fails.
+4. **Checks** (`verify_record()`, `world-pending`, `land.sh`): "is the recorded commit's file on the release" instead of "is the branch at it".
+5. **Which stay**: one function lists the bakes named by the `v*` tags, main and the open branches, plus the last five. Only a separate command
+   removes others, it prints them first, and it stops when it cannot read a tag or a branch.
+6. **Change-over**: for one round the push writes the file AND the branches, so that branches with the old tool still pull. The branches go with the
+   switch to the new repository (FIX.2397), which then never gets them. First upload: main's bake and those of the three tags still on arch.
+7. An ADR replaces the decision of 2026-10-29.
+
+Order: on top of `fix/2397-store-duplicates` (same files), after that landed. Changes `tools/store_check.py`, so its landing asks for a bake
+too: ride with one that runs anyway.
+
 ## Handoff / resume
 
 Updated: 2026-12-30
 Commit: none; decided and measured, nothing built.
-Next action: the plan and the ADR, then the build.
-Blockers / unverified: how many "the last few" are; the plan proposes a number.
+Next action: build the plan above after FIX.2397 step 1 landed.
+Blockers / unverified: upload and download through GitHub are not tried (time, a break half-way).
