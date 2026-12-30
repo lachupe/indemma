@@ -391,7 +391,10 @@ func countdown(effect: String) -> Dictionary:
 	if length <= 0.0:
 		return {}
 	var gone: float = maxf(affects.now() - told, 0.0)
-	return {"left": 1.0 - gone / length, "seconds_left": length - gone, "length": length, "measured": mine > 0.0}
+	return {"left": 1.0 - gone / length, "seconds_left": length - gone, "gone": gone, "length": length, "measured": mine > 0.0}
+
+static func elapsed(seconds: float) -> String:
+	return SpellTimers.span(floorf(seconds + 0.001))
 
 func ticking(effect: String) -> String:
 	var entry: Dictionary = entry_of(effect)
@@ -400,9 +403,9 @@ func ticking(effect: String) -> String:
 		return ""
 	var timer: Dictionary = countdown(effect)
 	if timer.is_empty():
-		return SpellTimers.span(floorf(affects.now() - began_on))
+		return elapsed(affects.now() - began_on)
 	var length: float = timer["length"]
-	return "%s / %s" % [SpellTimers.span(floorf(length - float(timer["seconds_left"]))), SpellTimers.span(length)]
+	return "%s / %s" % [elapsed(float(timer["gone"])), SpellTimers.span(length)]
 
 func usual_words(effect: String) -> PackedStringArray:
 	var lines: PackedStringArray = []
