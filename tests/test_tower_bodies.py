@@ -1,7 +1,8 @@
 # tier: fast
-# guards: tools/house_lab/tower_bodies.py data/house_kit/tower_bodies.json
+# guards: tools/house_lab/tower_bodies.py data/house_kit/tower_bodies.json src/runtime/houses/tower_ways.gd
 import itertools
 import json
+import re
 import unittest
 
 from tools.house_lab import tower_bodies as towers
@@ -69,6 +70,11 @@ class TowerRule(unittest.TestCase):
 
         self.assertTrue(across(shut))
         self.assertEqual(across(open_), [])
+
+    def test_the_client_opens_a_found_way_as_wide_as_the_bake_leaves_a_shown_one(self):
+        with open("src/runtime/houses/tower_ways.gd", encoding="utf-8") as source:
+            held = dict(re.findall(r"const (WIDE|TALL): float = ([0-9.]+)", source.read()))
+        self.assertEqual((float(held["WIDE"]), float(held["TALL"])), (towers.DOOR_WIDE, towers.DOOR_TALL))
 
     def test_an_open_top_gets_a_parapet_only_when_the_words_say_so(self):
         plain = towers.plans(laid(room(2, "A Tower", 1)))[0]["2"]

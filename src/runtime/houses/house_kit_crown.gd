@@ -997,7 +997,8 @@ static func ways_seen(catalogue: MapCatalogue, rooms: Array) -> Array:
 	if catalogue == null or not catalogue.discovering():
 		return []
 	var fornost := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(FORNOST_PATH)), "crowns")
-	return rooms.filter(func(room: String) -> bool: return fornost.has(room)).map(func(room: String) -> Array: return crown_openings(catalogue, TypedRead.dict(fornost, room)))
+	return rooms.filter(func(room: String) -> bool: return fornost.has(room)).map(func(room: String) -> Array: return crown_openings(catalogue, TypedRead.dict(fornost, room))) \
+			+ rooms.map(func(room: String) -> Array: return TowerWays.doorways(catalogue, TypedRead.dict(BuildingIndex.tower_bodies(), room)))
 
 
 static func crown_openings(catalogue: MapCatalogue, crown: Dictionary) -> Array[AABB]:
@@ -1207,7 +1208,7 @@ static func bodies_beside(roof: MapRoof, anchor_id: String, over: Array[Dictiona
 			var layout := roof.map_catalogue.layout
 			var from_origin := layout.centre_of(room) - Vector2(anchor.x, anchor.y) - LidPlacement.drawn_over(layout, roof.rooms, roof.cells, anchor).position
 			shift = Vector3(from_origin.x * Grid.SIZE, shift.y, -from_origin.y * Grid.SIZE)
-		var body := shut_plan(roof.map_catalogue, tower, house_under(roof, anchor_id))
+		var body := shut_plan(roof.map_catalogue, TowerWays.opened(roof.map_catalogue, tower), house_under(roof, anchor_id))
 		var own := body.merged({"placements": not_yet_shown(TypedRead.arr(body, "placements"), shown)}, true)
 		found.append({"crown": own, "shift": shift, BESIDE: true, "body_of": room, WALLED: walls_a_room(body)})
 		var annex := TypedRead.arr(tower, "annex")
@@ -1233,7 +1234,7 @@ static func leaves_cells(roof: MapRoof, targets: Array[Dictionary]) -> bool:
 	for target: Dictionary in targets:
 		var crown := TypedRead.dict(target, "crown")
 		var room := TypedRead.text(target, "body_of", roof.anchor_id)
-		if not target.has("body_of") and crown != TypedRead.dict(towers, roof.anchor_id) \
+		if not target.has("body_of") and crown != TowerWays.opened(roof.map_catalogue, TypedRead.dict(towers, roof.anchor_id)) \
 				and TypedRead.arr(crown, "placements") != TypedRead.arr(TypedRead.dict(towers, roof.anchor_id), "annex"):
 			return false
 		bodied[room] = true
@@ -1255,7 +1256,7 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 			return targets
 		var tower := TypedRead.dict(BuildingIndex.tower_bodies(), anchor_id)
 		if roof.anchor_id == anchor_id and not TypedRead.arr(tower, "placements").is_empty():
-			targets.append({"crown": tower, "shift": Vector3.ZERO})
+			targets.append({"crown": TowerWays.opened(roof.map_catalogue, tower), "shift": Vector3.ZERO})
 			return targets
 		var legacy: Dictionary = JsonFile.fixed(FORNOST_PATH)
 		var outside := TypedRead.dict(legacy, "crowns")

@@ -1,0 +1,73 @@
+class_name TowerWays
+extends RefCounted
+
+const WIDE: float = 4.4
+const TALL: float = 3.7
+const INSIDE: float = 1.0
+const BEYOND: float = Grid.SIZE * 0.25
+const THICKEST: float = 1.5
+
+static func doorways(catalogue: MapCatalogue, tower: Dictionary) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if catalogue == null or catalogue.layout == null or TypedRead.arr(tower, "placements").is_empty() or not WayRecords.ours(catalogue):
+		return found
+	var layout := catalogue.layout
+	var members := TypedRead.arr(tower, "rooms")
+	for member: String in members:
+		var apart := layout.centre_of(member) - layout.centre_of(str(members[0]))
+		var dims := layout.dims_of(member)
+		for side: String in Grid.SIDES:
+			var face := HouseDoor.entry_face(catalogue, member, side)
+			if not TypedRead.flag(face, "secret") or HouseDoor.kept_from_outside(catalogue, member, side):
+				continue
+			var window := TypedRead.dict(face, "window")
+			var size := Vector2(maxf(WIDE, TypedRead.num(window, "width")), maxf(TALL, TypedRead.num(window, "height")))
+			var pose := WayObject.window_transform(face)
+			pose.origin = pose.origin * Vector3(dims.x, 1.0, dims.y) + Vector3(apart.x, 0.0, -apart.y) * Grid.SIZE
+			var hole := pose * AABB(Vector3(-size.x * 0.5, 0.0, -INSIDE), Vector3(size.x, size.y, INSIDE + BEYOND))
+			found.append({"hole": hole, "along": Vector3.AXIS_X if absf(pose.basis.x.x) > 0.5 else Vector3.AXIS_Z})
+	return found
+
+static func opened(catalogue: MapCatalogue, tower: Dictionary) -> Dictionary:
+	var found := doorways(catalogue, tower)
+	if found.is_empty():
+		return tower
+	var rows := TypedRead.arr(tower, "placements")
+	for doorway: Dictionary in found:
+		rows = _cut(rows, doorway["hole"], int(doorway["along"]))
+	return tower.merged({"placements": rows}, true)
+
+static func _cut(rows: Array, hole: AABB, along: int) -> Array:
+	var through := Vector3.AXIS_Z if along == Vector3.AXIS_X else Vector3.AXIS_X
+	var kept: Array = []
+	for row: Dictionary in rows:
+		var size := _vector(row, "size")
+		var box := AABB(_vector(row, "origin") - size * 0.5, size)
+		if size[through] > THICKEST or not box.grow(-HouseKitParts.LEAST).intersects(hole):
+			kept.append(row)
+			continue
+		var from := maxf(box.position[along], hole.position[along])
+		var to := minf(box.end[along], hole.end[along])
+		_keep(kept, row, "before", _between(box, along, box.position[along], from))
+		_keep(kept, row, "after", _between(box, along, to, box.end[along]))
+		var middle := _between(box, along, from, to)
+		_keep(kept, row, "under", _between(middle, Vector3.AXIS_Y, box.position.y, hole.position.y))
+		_keep(kept, row, "over", _between(middle, Vector3.AXIS_Y, hole.end.y, box.end.y))
+	return kept
+
+static func _between(box: AABB, axis: int, from: float, to: float) -> AABB:
+	var part := box
+	part.position[axis] = from
+	part.size[axis] = to - from
+	return part
+
+static func _keep(rows: Array, row: Dictionary, name: String, part: AABB) -> void:
+	if part.size.x <= HouseKitParts.LEAST or part.size.y <= HouseKitParts.LEAST or part.size.z <= HouseKitParts.LEAST:
+		return
+	var centre := part.get_center()
+	rows.append(row.merged({"key": "%s/%s" % [TypedRead.text(row, "key"), name], "origin": [centre.x, centre.y, centre.z],
+		"size": [part.size.x, part.size.y, part.size.z]}, true))
+
+static func _vector(row: Dictionary, field: String) -> Vector3:
+	var held := TypedRead.arr(row, field)
+	return Vector3(float(held[0]), float(held[1]), float(held[2]))
