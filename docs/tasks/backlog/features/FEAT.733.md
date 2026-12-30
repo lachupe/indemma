@@ -5,11 +5,17 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-4e"
 verification: {"visual": "Four views after the bake: the house in the open valley, the bridge on both banks, no pit; tests/test_laid_ground.py green on the baked land"}
 topic_plan: "self"
 fast_check: "tests/test_laid_ground.py"
 deep_check: "tests/test_rivendell_river.py on the baked land"
+implementers: ["e4b69b55-4dc7-5f60-b18e-8d2b4be949ba", "mume-4e"]
+stage: "handed-over"
+branch: "feat/733-open-valley-1230@ccb6fac0e2"
+worktree: "mume3d-rv-open-valley-1230"
+stage_note: "waits for the next planned bake"
+assignment: {"session": "e4b69b55-4dc7-5f60-b18e-8d2b4be949ba", "name": "mume-4e", "machine": "archalpha", "worktree": "mume3d-rv-open-valley-1230", "branch": "feat/733-open-valley-1230@ccb6fac0e2", "started": "2026-12-30T21:53:14Z"}
 ---
 
 # FEAT.733 — Rivendell's valley: the miniature stands in an open green valley, not in a slot between two cliffs (first and most critical part of Rivendell)
