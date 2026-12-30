@@ -149,7 +149,7 @@ func _step(way: String) -> bool:
 		failures.append("%s: %s" % [name, "a drawn way was not walked" if walkable else "walked where no floor is drawn"])
 	var worst: float = 0.0
 	var worst_at := Vector3.ZERO
-	var metres: float = guide.walker.left_to_walk(app.actor.global_position) if walkable else 0.0
+	var metres: float = guide.walker.left_to_walk(app.actor)
 	var most: float = metres / guide.walker.pace * 2.0 + 10.0
 	var bends: PackedVector3Array = _bends(link) if walkable else PackedVector3Array()
 	var seconds: float = 0.0

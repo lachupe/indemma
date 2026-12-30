@@ -91,7 +91,7 @@ func _tell(from: String, here: String) -> void:
 		return
 	var lines: PackedStringArray = ["Study %s, %d rooms. Not built, not baked." % [study.sha.left(12), study.rooms.size()]]
 	lines.append("Here: %s (%s), %.1f m" % [study.rooms[here].name, here, study.rooms[here].level])
-	var link: _Study.Link = walker.link if walker.on_walk(app.actor) else null
+	var link: _Study.Link = walker.walked_link(app.actor)
 	note = ""
 	if link != null and link.to == here and link.from == from:
 		note = "Reached %s by %s" % [link.way, KINDS[link.kind]]
