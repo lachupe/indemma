@@ -15,23 +15,23 @@ deep_check: "All three renderers (Forward+, Mobile, Compatibility) shader compil
 # PERF.313 — Bake palette surface_detail patterns offline into a Texture2DArray and gate foliage shaders
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: User, 2026-12-29/30: "We still have some HUGE shaders, which take like 20 seconds to compile on the laptop. The count even stops. Can you check shader sizes again?" -> "1 i guess. Alogn with house kit and other session using it on implementation. Start working, use claude fable for review."
+Outcome: Gate `surface_detail()` out of foliage/tuft/cutout shaders that never use it, delete dead `DETAIL_PLASTER` (6), and replace the 9 remaining procedural `surface_detail()` patterns (1-5, 7-10) in `palette.gdshaderinc` with a single offline-baked tileable `Texture2DArray` (`assets/render/palette_detail.png`, built by `tools/palette_detail_atlas.py`, bound once via `global uniform sampler2DArray palette_detail`).
+Depends on: None (coordinated with House Kit session `Hause Kit Worker` via board messages `efd86ea2ed50` / `9d94f18ada5c` / `0bcf31f4690d`).
+Constraints: Keep all `detail_kind` values (1-5, 7-10), `surface_snow()` roof detection (`detail_kind >= 2 && detail_kind <= 4`), `palette_pbr()` roughness/specular/wetness, and Rivendell ashlar/ruin bounds (`course_tile`, `course_depth`, `p.y` range) intact. Keep every shader under the 16 texture-input limit (`tests/test_shader_inputs.py`) without raising any ratchet. No world rebake needed.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Foliage/cutout/tuft shaders (`palette_canopy`, `palette_leaf_cards`, `palette_bush_cards`, `palette_cutout`, `tuft`) compile without `surface_detail()` and declare no extra texture input.
+- Dead `DETAIL_PLASTER` (6) is removed from `palette.gd` and `palette.gdshaderinc`.
+- All 9 active `detail_kind` patterns (1-5, 7-10) sample an offline-baked tileable `Texture2DArray` (`palette_detail`), preserving their visual patterns, `surface_snow()` roof detection, `palette_pbr()` roughness/wetness, and Rivendell ashlar/ruin bounds.
+- Every one of the 17 `palette*` shaders drops by ~2,800-3,200 SIMD8 instructions on Mesa 26.2.7 Intel compiler.
+- `tests/shader_compile_smoke.gd` (Forward+, Mobile, Compatibility), `tests/variance_smoke.gd`, `tests/test_shader_inputs.py`, and `tools/quick_gate.sh --landing` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast: `tests/test_shader_inputs.py`, `tests/test_tangent_free_shaders.py`, `tests/shader_compile_smoke.gd`, `tests/variance_smoke.gd`, Mesa Intel SIMD8 measurement across all 17 palette shaders.
+- Deep: `tools/quick_gate.sh --landing`, all three renderers shader compile, and Claude Fable independent review.
 
 ## Decisions and evidence
 
