@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Read from code and data, not yet seen in a picture. tools/house_lab/tower_bodies.py doors_of leaves hidden ways out, so the tower's wall is laid whole over a hidden door, and no client code cuts a tower row once the way is found. Example: 5581 south / 5588 north (Last Bridge fortress), the same on main before MAPEDIT.1642: the gate frame sticks out about 0.4 m into the court, the leaf sits inside the wall, and from 5588 the wall covers it. 25 hidden side faces of tower rooms fall under this rule; each wall is still to be checked. Wanted: once found, the wall is open at the door from both sides; before that it stays whole and gives nothing away. First step: a picture of 5581 south and 5588 north, found and unfound.
