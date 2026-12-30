@@ -69,6 +69,9 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	var box: AABB = bounds(icon)
 	if box.size == Vector3.ZERO:
 		return
+	var water: float = door_floor(root, origin) if icon.has_meta(CaveMouth.WATER) else NAN
+	if is_nan(water) and root.catalogue.layout.storey_of(root.outside_room()) < 0:
+		return
 	for piece: MeshInstance3D in icon.pieces.duplicate():
 		if Placement.is_foot(piece):
 			icon.pieces.erase(piece)
@@ -76,7 +79,6 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 			piece.queue_free()
 	var where: Placement.Spot = Placement.spot(LandPoints.ground_through(root.catalogue.layout, origin, root.transform))
 	where.box = box
-	var water: float = door_floor(root, origin) if icon.has_meta(CaveMouth.WATER) else NAN
 	if not is_nan(water):
 		where.level = (root.transform.affine_inverse() * Vector3(0.0, water, 0.0)).y - KNOB_SINK + minf(box.position.y, 0.0)
 		where.close_air = false

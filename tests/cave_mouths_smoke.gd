@@ -20,6 +20,7 @@ func run() -> void:
 	opening_stands_on_its_bridge()
 	a_way_in_without_a_model_is_drawn_as_its_word_says()
 	stair_border_on_slope()
+	knob_under_the_land_rule()
 	if argument("map").is_empty():
 		print("Cave mouths: made-up checks done; no --map, so the real map's are skipped")
 		end_test(1 if failed else 0)
@@ -534,6 +535,35 @@ static func cave_way(map: MapCatalogue, record: Dictionary, way: Dictionary) -> 
 	if str(way.get("by", "")) == "hand":
 		icon = str(way.get("icon", ""))
 	return icon == "cave"
+
+func knob_under_the_land_rule() -> void:
+	for storey: int in [0, -1]:
+		var map := MapCatalogue.new()
+		room(map, "1", Vector3i(0, 0, storey), "CAVERN", {})
+		LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+		bake_made_up(map, MapOverlay.new())
+		LandRead.take_land(map.layout, func(_x: int, _y: int) -> float: return 6.0)
+		var holder := Node3D.new()
+		root.add_child(holder)
+		var made := LocalSpaceRoot.new()
+		holder.add_child(made)
+		made.catalogue = map
+		made.record = {"icon": "cave", "id": "space:test"}
+		made.entry = {"room": "1", "dir": "west"}
+		made.display = "portal"
+		made.position.y = storey * Grid.LEVEL_HEIGHT
+		var icon := PortalIcon.new()
+		made.add_child(icon)
+		made.icon = icon
+		icon.add_piece(BoxMesh.new(), Transform3D(Basis(), Vector3(0.0, 0.5, 0.0)), StandardMaterial3D.new(), "Knob")
+		icon.set_meta(CaveMouth.KNOB, true)
+		ModelFooting.knob_on_land(made, Vector3i.ZERO)
+		check(map.layout.storey_of("1") == storey, "The made-up room is on storey %d" % storey)
+		if storey < 0:
+			check(is_zero_approx(icon.position.y), "A knob beside a room under the land stays at the room's floor: %.2f" % icon.position.y)
+		else:
+			check(icon.position.y > 1.0, "A knob beside a room on the land stands on the land: %.2f" % icon.position.y)
+		holder.free()
 
 func stair_border_on_slope() -> void:
 	var map := MapCatalogue.new()
