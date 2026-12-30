@@ -10,13 +10,11 @@ verification: {"scenario": "A water room's answer is the same whatever room is a
 topic_plan: "self"
 fast_check: "test_room_facts"
 deep_check: "room_sky_smoke"
-stage: "in-progress"
-branch: "fix/2254-water-body-1229"
-worktree: "mume3d-h2254"
-stage_note: "29 Dec: one body of water whichever way its exits lead"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-h2254", "branch": "fix/2254-water-body-1229", "started": "2026-12-29T14:13:59Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "70a22df1e501", "verdict": "land", "check": ["test_room_facts.py"], "remaining": "the tests' largest body has 3 rooms, so the old 80-room limit is unguarded; one empty commit with the mirror line on top; gate; bake; a look at 112397", "source": "storage/tmp/hardening/review-2254.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+stage: "in-progress"
+branch: "fix/2254-water-body-1230"
+worktree: "mume3d-hs-models"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "fix/2254-water-body-1230", "started": "2026-12-30T18:56:40Z"}
 ---
 
 # FIX.2254 — Whether a water room lies under rock depends on which room is asked first, where ways lead one way
