@@ -255,7 +255,7 @@ the answer in the Transcript, until the player switches those lines on (`AutoFil
 went has an answer there: MUME's lines, the named figures of a marked sheet read, or `not read: <reason>`. Dialog-button
 queries sent through `CommandSink.send_dialog()` (`TextDialogs._try_send()`) are likewise held out of the Log
 (`SkillIntelState.holds()` and `TextReaderState.holds()`, even if the window closes mid-reply) and tagged
-`AutoCommands.TAG` in the Transcript while preserving ANSI colours, the prompt that ends the answer with them, so they
+`AutoCommands.TAG` in the Transcript while preserving ANSI colours, the prompt that ends the answer with them unless the Transcript ends at an event or a typed command, so they
 follow `AutoFilter.transcript_shown()` (ADR 0595); commands typed by the player always stay in the Transcript. When unread News
 tracking cannot be resolved locally (a post read by number before listing, an unparsed `news next`, `reset`, or partial
 `catchup`), `TextReaderState.unread_sync_needed` queues a gated `send_auto(section, AutoCommands.SOURCE_NEWS)` check

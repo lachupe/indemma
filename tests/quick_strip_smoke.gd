@@ -208,7 +208,7 @@ func offers_for_needs() -> void:
 			return label.begins_with("Drink · ") or label.begins_with("Eat · "))
 	say("Char.Vitals", {"thirsty": true, "hungry": false})
 	check(offered.call() == [], "thirsty with nothing known to be carried: no offer: %s" % [hud.quick.labels()])
-	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a loaf of bread"}]})
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a loaf of bread"}, {"name": "a wolf skin"}]})
 	check(offered.call() == [], "thirsty with no container: nothing, and bread is not offered for thirst: %s" % [hud.quick.labels()])
 	carried.receive(Protocol.MMAPPER_CHAR_EQUIPMENT, {"owner": "you", "items": [{"name": "a water skin", "slot": "belt"}]})
 	var drink: Array = offered.call()
@@ -216,7 +216,8 @@ func offers_for_needs() -> void:
 		"a water skin on the belt is offered and nothing is sent: %s %s" % [drink, ran])
 	if drink.size() == 1:
 		hud.quick.press(str(drink[0]))
-		check(ran == ["drink " + str(drink[0]).trim_prefix("Drink · ")], "the click drinks from it: %s" % [ran])
+		check(ran == ["drink equipment." + str(drink[0]).trim_prefix("Drink · ")],
+			"the click drinks from the worn skin, not from a carried pelt: %s" % [ran])
 	say("Char.Vitals", {"thirsty": false, "hungry": true})
 	var eat: Array = offered.call()
 	check(eat.size() == 1 and str(eat[0]).begins_with("Eat · "), "hunger is treated alike, and the drink offer is gone: %s" % [eat])

@@ -436,7 +436,13 @@ func setup_link() -> void:
 			and ((readers.skill_intel != null and readers.skill_intel.hides_transcript()) \
 				or (readers.text_reader != null and readers.text_reader.hides_transcript())) \
 			and not (go_ahead and TextReaderState.is_lone_line(text))
-		console.write(text, go_ahead, AutoCommands.TAG if hiding else "mud")
+		var cut: int = text.rfind("\n") + 1
+		if hiding and go_ahead and not console.ends_at_prompt() and ExamineCapture.is_prompt(AnsiText.plain(text.substr(cut))):
+			if cut > 0:
+				console.write(text.substr(0, cut), false, AutoCommands.TAG)
+			console.write(text.substr(cut), true, "mud")
+		else:
+			console.write(text, go_ahead, AutoCommands.TAG if hiding else "mud")
 		if source in ["mmapper", "simulated-output"]:
 			console.write_to("info", text)
 		collector.capture.output_received(text, source, go_ahead)
