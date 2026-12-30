@@ -67,3 +67,7 @@ The user, 2026-12-22 about 18:30: 'If we let it run to the end, it will make res
 - remaining: sums of the real store and folder before and after at the first red bake; land.sh --sha with --no-tests or --dry-run asks for the disk floor without stopping a look-ahead
 - source: <storage>/bake-review-1221/checks/bake173/REVIEW.md, Second read
 - recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
+
+## Audit 2026-12-30
+
+Done: bake/look_ahead.py; it ran on the red bakes of 12-29 and 12-30 and listed their faults. <storage>/bake-improve-1230/audit/A.md
