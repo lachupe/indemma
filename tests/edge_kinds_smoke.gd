@@ -252,6 +252,11 @@ func kit_doorways() -> void:
 	check_eq(rock_mouth.get("file"), rough, "a cave without a kit takes the rough rock mouth")
 	check_eq([rock_mouth.get("of"), rock_mouth.get("family"), rock_mouth.get("kit")], ["gate_rock", "natural", ""], "a cave mouth uses the natural rock gate")
 	check_eq([mouth.get("of"), mouth.get("family"), mouth.get("kit")], ["gate", "natural", "orcish"], "w7a: an orcs' mouth is their own doorway")
+	var cut: Dictionary = orcs.duplicate()
+	cut["kit"] = "cut_rock"
+	var hewn := KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": cut, "kit_b": cut, "side_kit": "cut_rock"})
+	check_eq([hewn.get("of"), hewn.get("family"), hewn.get("kit"), hewn.get("file")], ["gate", "natural", "cut_rock", "house_parts/hewn/gate"],
+		"w7a: a hewn rock's mouth is its own doorway")
 	var ruin: Dictionary = {"cause": "building", "family": "worked", "kit": "dwarven_ruined", "look": "", "roofed": true}
 	var ruin_files: Dictionary = {}
 	for n: int in range(40):
