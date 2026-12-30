@@ -144,3 +144,7 @@ the reports its request quotes as the ones to fix (requests MAPEDIT.1411, MAPEDI
 ## Red on main 2026-12-23
 
 town_sides_smoke red on main c63e3ed04 (source A: full suite, rented machine, session c330392c, board 398f74604f84); not yet looked at, cause unknown. This ticket's deep check was 'town_sides_smoke alone: 0 lids off their walls' (PASS on 2026-12-17), so whether it is this check or another needs a first look.
+
+## House kit check 2026-12-30
+
+Fixes cdb4d3b347 and 758dd9909d are on main. town_sides_smoke, which measures lids off their walls, was green on main on 30 December (recorded in FIX.2357).
