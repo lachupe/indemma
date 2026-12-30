@@ -437,7 +437,8 @@ func lid_fit_checks(map_path: String) -> void:
 			var walls := TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor), "placements")
 			if plan.is_empty() and not walls.is_empty():
 				worst = edges_missed(placed, walls, want[0].min(want[1]), want[0].max(want[1]),
-					open_sides(laid.catalogue, anchor, cluster["rooms"], drawn))
+					open_sides(laid.catalogue, anchor, cluster["rooms"], drawn)
+						+ platform_ways(walls, cluster["rooms"].map(func(member: Variant) -> Dictionary: return laid.catalogue.room_table.exits(str(member)))))
 			else:
 				for k: int in 2:
 					worst = maxf(worst, maxf(absf(corners[k].x - want[k].x), absf(corners[k].z - want[k].z)))
@@ -547,6 +548,16 @@ func open_sides(world: MapCatalogue, anchor: String, members: Array, drawn: Rect
 			found.append(side)
 	return found
 
+func platform_ways(walls: Array, exits: Array) -> Array[int]:
+	var found: Array[int] = []
+	if walls.any(func(wall: Variant) -> bool: return str(wall.get("part", "")) in ["tower_wall", "tower_broken"]):
+		return found
+	var names: Array[String] = ["west", "east", "north", "south"]
+	for side: int in range(4):
+		if exits.any(func(ways: Dictionary) -> bool: return ways.has(names[side])):
+			found.append(side)
+	return found
+
 func edge_checks() -> void:
 	var walls: Array[Dictionary] = []
 	for at: Array in [[-4.0, 0.0, 0.9, 8.0], [4.0, 0.0, 0.9, 8.0], [0.0, -4.0, 8.0, 0.9], [0.0, 4.0, 8.0, 0.9]]:
@@ -566,6 +577,11 @@ func edge_checks() -> void:
 			"origin": [at[0] * 0.875, 1.0, at[2] * 0.875]})
 	check(edges_missed(Transform3D.IDENTITY, rails, low, high, shut) < 0.05, "An open platform railed on four sides needs no wall")
 	check(edges_missed(Transform3D.IDENTITY, rails.slice(1), low, high, shut) == INF, "A platform side with neither rail nor wall fails")
+	var west_way: Array[Dictionary] = [{"west": {}}]
+	check(edges_missed(Transform3D.IDENTITY, rails.slice(1), low, high, platform_ways(rails.slice(1), west_way)) < 0.05,
+		"A platform side with a way through it needs no rail")
+	check(edges_missed(Transform3D.IDENTITY, walls.slice(1), low, high, platform_ways(walls.slice(1), west_way)) == INF,
+		"A way does not excuse a walled tower's missing wall")
 
 func roof_skin(roof: Node) -> Array[PackedVector3Array]:
 	var skin: Array[PackedVector3Array] = []
