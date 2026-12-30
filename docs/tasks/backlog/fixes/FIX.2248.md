@@ -60,3 +60,7 @@ I take the duplicate tower boxes reported by Arch alongside 5046 and 17860. Chec
 ## Note 2026-12-29
 
 29 Dec, wide1229b source. 5046 has 13 wall pieces and 17860 has 12, both down to -1.5 m. storage/topics/rv-outdoor-28/tower-check.py confirms coincident boxes in all five pairs, plus 5046/5045 and 17859/17860. This proves repeated geometry in source, not simultaneous display. Check both separate and combined views on the installed bake before suppressing any body. Tower tests 49 passed, 5 skipped.
+
+## Note 2026-12-31
+
+31 Dec, from above on world-dbe85e8a: 5046 and 17860 stand on walls down to the ground, with battlements and the stair openings; no hanging floors in these views. Views from below and the layout census remain.
