@@ -781,6 +781,8 @@ const WALKER_LINES: Array[String] = ["strolling", "wandering", "wanders", "walks
 ## ("innkeeper", RoomSpots.ROLES or a role remembered) goes before one with only a trade word ("merchant"), and
 ## then the first in MUME's order. The rest stand with everyone else. A rider and the player's own mount hold none.
 func spot_role(id: int, mob: Dictionary) -> String:
+	if role_spots.is_empty():
+		return ""
 	var role: String = KeeperRoles.role_of(RoomChars.bare_name(mob))
 	if not role_spots.has(role):
 		return ""
