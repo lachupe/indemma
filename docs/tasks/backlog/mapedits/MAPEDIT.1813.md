@@ -14,48 +14,60 @@ fast_check: "tests.test_specs_apply"
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: 2026-12-30, in the Ost-in-Edhil worker's chat, the user was asked "Do you agree to that workshop move, on condition that the lid can be
+opened?" and answered "Yes, this looks like exactly the right solution". Assigned by the topic's architect (docs/plan/ost-in-edhil.md, C2).
+Expected result: from either bank and from both silver bridges the player sees one stretch of water with the workshops on both sides, the
+water two dry steps under the banks. Every way leads where it did.
+Not in it: the dry steps, opened sides of banks and bridges, the long hidden flight, the forge and the waterfall.
+Depends on: FIX.2401 (the rock opens over the water) and FIX.2412 (the game draws the other storey). All land in one package.
+Constraints: ADR 0610; the user's place of 13381 and 13385 (FIX.78) stays; the grotto 13385 keeps its one way in; only a normal bake.
 
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+Rooms (space:ost-in-edhil; place in cells, floor in metres over the storey 0):
+
+| Room | Name | Before (E, N, storey, floor) | After | Size |
+|---|---|---|---|---|
+| 13359 | Artisan Works | 280, -197, 0, 0 | 280, -202, 1, 4.6 | 1 x 1 |
+| 13360 | Candescence Hall | 281, -197, 0, 0 | 281, -202, 1, 4.6 | 1 x 1 |
+| 13361 | Gilded Suspension Bridge | 282, -197, 0, 0 | 282, -202, 1, 4.6 | 1 x 1 |
+| 13362 | Coruscate Hall | 283, -197, 0, 0 | 283, -202, 1, 4.6 | 1 x 1 |
+| 13363 | Gemstone Works | 284, -197, 0, 0 | 284, -202, 1, 4.6 | 1 x 1 |
+| 13364 | Coruscate Hall Steps | 283, -196, 0, 0 | 283, -201, 1, 4.6 | 1 x 1 |
+| 13365 | Coruscate Hall | 283, -195, 0, 0 | 283, -200, 1, 4.6 | 1 x 1 |
+| 13366 | Glass Works | 284, -195, 0, 0 | 284, -200, 1, 4.6 | 1 x 1 |
+| 13367 | Gilded Suspension Bridge | 282, -195, 0, 0 | 282, -200, 1, 4.6 | 1 x 1 |
+| 13368 | Candescence Hall | 281, -195, 0, 0 | 281, -200, 1, 4.6 | 1 x 1 |
+| 13369 | Metal Works | 280, -195, 0, 0 | 280, -200, 1, 4.6 | 1 x 1 |
+| 13370 | Candescence Hall Steps | 281, -196, 0, 0 | 281, -201, 1, 4.6 | 1 x 1 |
+| 13371 | Stately Concourse | 281, -194, 0, 0 | 281, -199, 1, 4.6 | 1 x 1 |
+| 13372 | Along a Resplendent Corridor | 281, -193, 0, 0 | 281, -198, 1, 4.6 | 1 x 1 |
+| 13373 | Regal Repository | 280, -193, 0, 0 | 280, -198, 1, 4.6 | 1 x 1 |
+| 13374 | Cylindrical Stairwell | 281, -192, 0, 0 | 281, -197, 1, 4.6 | 1 x 1 |
+| 13386 | Fluvial Aqueduct | 282, -201, 0, 0 | 282, -201, 0, 4 | 1 x 1 |
+| 13381 | Fluvial Aqueduct | 281.75, -202, 0, 0 | 281.75, -202, 0, 4 | 0.5 x 1 |
+| 13382 |  | 282, -200, 0, 0 | 282, -200, 0, 4 | 1 x 1 |
+| 13383 |  | 282, -199, 0, 0 | 282, -199, 0, 4 | 1 x 1 |
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- The four ways between the banks 13370, 13364 and the water 13386 meet; the other 387 routes of the city and the House are as before.
+- No room overlaps another; no room but the 20 above changes its place or floor.
+- The rock is open under both bridges and closed over the grotto; no look into nothing from the water, the banks or the grotto.
+- From 13361, 13364, 13367 and 13370 the water is drawn, and from the water those four; the grotto and unknown rooms are not (Discovery).
+- Seen once in the baked game, also from 13360 and 13368, where the water is not drawn by ADR 0610 section 4.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Fast: tests.test_specs_apply. Deep: place_by_hand.py check on the applied spec, the routes and overlaps in memory, the rock's looks in memory.
+Then a look in the game after the bake.
 
-## Edit and acceptance
+## Decisions and evidence
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
+`<storage>/topics/edhil-1230/c2-review.md` (table, routes, rock, sight, tied rows), section.md, checks.csv, c1.md.
+No hand row is tied to the old cells. found.json is out of date once the spec is applied; the coordinator refreshes it.
 
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+## Handoff / resume
 
-## Result and handoff
-
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Updated: 2026-12-30
+Implemented: the spec tools/place_by_hand/ost_in_edhil_workshops.json on mapedit/edhil-workshops, not applied
+Next action: two looks at the spec, then place_by_hand.py dry-run, apply, check
+Blockers / unverified: nothing seen in the game yet
