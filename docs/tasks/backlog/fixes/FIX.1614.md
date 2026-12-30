@@ -78,3 +78,7 @@ The sewer rooms 4018, 4019 and 4020 were placed by hand one storey over the pond
 ## Note 2026-12-29
 
 The 91 m cliff west of Fornost's gate becomes 30 m on fix/reports-fornost-1229 (MAPEDIT.1728, the user: "Oww, this is way too high!"). 30 m is the builder's number; the sewer still lies in rock (test_fornost_cliff).
+
+## House kit check 2026-12-30
+
+Fix 563523a3af is on main. test_fornost_cliff passes on tonight's world and the review said land.
