@@ -7,7 +7,11 @@ import subprocess
 import sys
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared import paths as store_paths  # noqa: E402
+
+ROOT = store_paths.ROOT
 CHECK = "tests.test_release_closure"
 
 
@@ -23,8 +27,6 @@ def main():
                           capture_output=True, text=True, check=True)
     if not needs_check(diff.stdout.splitlines()):
         return 0
-    sys.dont_write_bytecode = True
-    sys.path.insert(0, ROOT)
     result = unittest.TextTestRunner(stream=sys.stderr).run(unittest.defaultTestLoader.loadTestsFromName(CHECK))
     if result.testsRun and result.wasSuccessful() and not result.skipped:
         return 0
