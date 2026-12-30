@@ -821,7 +821,7 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False, answer=None):
     refused = []  # "spaces <id>" or "rooms <id> <field>": what a newer hand note keeps
 
     def taken(held, wrote):
-        return drift or held is not None and newer(held, wrote, spec) is None
+        return drift or (held is not None and newer(held, wrote, spec) is None)
 
     def why(held, wrote):
         """The reason a forced apply kept `held`: hand work of the spec's day or later."""
