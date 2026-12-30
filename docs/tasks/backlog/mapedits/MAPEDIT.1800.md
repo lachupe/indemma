@@ -138,3 +138,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-30
 
 Both rooms are legend homes in Rivendell's vineyards; delete means what, asked the user 30 Dec (hide until entered, recommended, or never draw).
+
+## Note 2026-12-30
+
+The user, 2026-12-30, answering for 1799 and 1800: "I want the keys North and south in this place to be ignored. This up and down connection does not fit the terrain. Probably i am overreacting. Keep the stupid legendhomes. Add an actual exit up, with an actual stair leading up. With some way to also draw the exit south there, like a hut or something. or delete the U S legendhome, indeed. Keep the lower one. Just override the information about the exit S there, leading into the legendhome. And keep the lane n with the room landing 1n" Then: "And 1n, draw also as exit down!" Then: "I mean. Do exit up with staid then long lane, then one more drawn exit up next to the last room, and then the player lands in the room 1n. Actually, sort of this fake roads, so that every room represents the exits properly." Rooms: lower Vineyards 8020 (up leads to 101335), upper Steep Path 101335 (down leads to 8020), upper legend home 104099 (goes from outside), lower legend home 95144 (stays).
