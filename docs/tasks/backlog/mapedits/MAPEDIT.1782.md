@@ -154,3 +154,7 @@ Reviewed by House kit by reading (builder: Hardening). On branch house-kit/after
 ## Note 2026-12-30
 
 Gate of house-kit/after-bake2-1230 @ c8214242b8 on the old world: red (7 Python modules, 5 smokes, none names a file of these three fixes). To be gated again once Bake 2 is on main; not handed over for landing before that.
+
+## House kit check 2026-12-30
+
+Fix a8ddc2412d is on main. In tonight's world the Grey Havens lie at 5.23 beside the bridge at 5.27 (room 256). Read from the baked data.
