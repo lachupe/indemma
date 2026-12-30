@@ -133,6 +133,19 @@ class Statement(unittest.TestCase):
         self.assertAlmostEqual(float(hill.height(-9.0, 9.0)), 8.0)
         self.assertAlmostEqual(float(hill.height(9.0, -9.0)), 2.0)
 
+    def test_a_floor_that_turns_is_stated_as_lines(self):
+        lines = [{"x": 0.0, "points": [[0.0, 0.0], [2.0, 4.0]]}, {"x": 2.0, "points": [[0.0, 2.0], [1.0, 8.0], [2.0, 6.0]]}]
+        self.assertEqual(hillside_spec.fault(statement(ramps={"arch": lines})), "")
+        high = [lines[0], {"x": 2.0, "points": [[0.0, 0.0], [1.0, hillside_spec.HIGHEST + 0.1]]}]
+        for wrong in (lines[:1], lines[::-1], high):
+            self.assertIn("the ramp of arch", hillside_spec.fault(statement(ramps={"arch": wrong})), wrong)
+        hill = hillside_spec.Hillside(statement(ramps={"arch": lines}))
+        self.assertAlmostEqual(float(hill.floor("arch", 1.0, 1.0)), 5.0)
+        self.assertAlmostEqual(float(hill.floor("arch", -9.0, 2.0)), 4.0)
+        self.assertAlmostEqual(float(hill.floor("arch", 9.0, 1.0)), 8.0)
+        heights = hill.floor("arch", *hill.turns("arch", 0.0, 0.0, 2.0, 2.0))
+        self.assertEqual((float(heights.min()), float(heights.max())), (0.0, 8.0))
+
     def test_a_room_the_map_has_not_is_refused(self):
         with mock.patch.object(hillside_spec, "read", return_value={TOWN: statement()}), \
                 mock.patch.object(hillside_spec.mapxml, "rooms_of", return_value=[]), self.assertRaisesRegex(ValueError, "lane"):
@@ -371,8 +384,9 @@ class Shipped(unittest.TestCase):
     def test_ramp_segments_respect_walk_and_climb_limits(self):
         for space, stated in self.hills.items():
             hill = hillside_spec.Hillside(stated)
-            for key, points in stated.get("ramps", {}).items():
-                for low, high in itertools.pairwise(points):
+            for key, ramp in stated.get("ramps", {}).items():
+                profiles = [line["points"] for line in ramp] if hillside_spec.sheet(ramp) else [ramp]
+                for low, high in itertools.chain.from_iterable(itertools.pairwise(points) for points in profiles):
                     grade = abs(high[1] - low[1]) / ((high[0] - low[0]) * CELL)
                     self.assertLessEqual(grade, self.limit(hill, key) + 1e-10, "%s %s rises %.3f" % (space, key, grade))
 
@@ -409,6 +423,26 @@ class Shipped(unittest.TestCase):
                         continue
                     at = (shared[0] + shared[2]) / 2.0, (shared[1] + shared[3]) / 2.0
                     self.assertLessEqual(abs(float(hill.floor(a, *at)) - float(hill.floor(b, *at))), MEETS, "%s %s %s" % (space, a, b))
+
+    def test_level_ways_between_floors_of_the_slope_have_no_step(self):
+        from tools.hand_exits_meet import map_rooms
+        rooms = map_rooms()
+        for space, stated in self.hills.items():
+            hill = hillside_spec.Hillside(stated)
+            rects = self.rects(hill, space)
+            for room in rooms.values():
+                for way, targets in dict(room.exits).items():
+                    for target in targets if way in SIDE_OUT else ():
+                        a, b = room.key, rooms[target].key if target in rooms else None
+                        if a not in hill.ramps or b not in rects or a not in rects:
+                            continue
+                        one, two = rects[a], rects[b]
+                        shared = max(one[0], two[0]), max(one[1], two[1]), min(one[2], two[2]), min(one[3], two[3])
+                        if shared[2] < shared[0] or shared[3] < shared[1] or shared[2] - shared[0] + shared[3] - shared[1] <= 0.01:
+                            continue
+                        at = (shared[0] + shared[2]) / 2.0, (shared[1] + shared[3]) / 2.0
+                        self.assertLessEqual(abs(float(hill.floor(a, *at)) - float(hill.floor(b, *at))), hillside_spec.FLOORS_MEET,
+                                             "%s %s %s %s" % (space, room.id, way, target))
 
     def test_a_home_off_a_ledge_under_the_town_is_a_door_and_no_house(self):
         for key, space in self.layer["spaces"].items():
