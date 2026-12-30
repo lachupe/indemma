@@ -14139,7 +14139,7 @@
   },
   {
    "id": "sound.skill",
-   "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who falls, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>: hiding a rustle of leaves, tracking a scuff of the ground, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
+   "sees": "which sound a skill used in sight makes and where (SkillSounds.skill_shot): a bash landing at the one bashed, a dodged bash at the basher who staggers, a backstab at its victim, a rescuer's shout, a flee attempt, a bow nocked or aimed and a crossbow loaded at the shooter, any skill started (skill.use.<name>: hiding a rustle of leaves, tracking a scuff of the ground, a soft rustle where the skill has no sound of its own); from CombatFeed's typed events, never from game text; the player's own with no place, another's at its figure 6 dB quieter and dropped while more than four shot voices sound",
    "stage": "game runtime",
    "owner": "src/runtime/audio/skill_sounds.gd:skill_shot",
    "record": "data/audio/sound_catalogue.json skill.*; data/config/system/reactions.txt skill.* (the sound of each event); assets/sounds/skill (store pack sounds)",
