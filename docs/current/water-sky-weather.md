@@ -168,7 +168,7 @@ tint, exposure, zenith, horizon (`SKIES`).
 - Lamps are lit only within `LAMP_NEAR` = 24 to `LAMP_FAR` = 40 units of the body. The carried light reaches
   `LANTERN_RANGE` = 26 and follows MUME's light symbol. Under rock, and only there, its strength is `CaveLight.LANTERN` = 2.6, and the floor
   `CaveLight.LANTERN_POOL` = 3 body lengths away gets `CaveLight.LANTERN_POOL_SHARE` = 0.3125 of what the floor under it gets
-  before the slant of the light. The user chose this step from three on 2026-12-30 (FIX.2415). Orcs and trolls see in the dark (`DARK_SIGHT_RACES`).
+  (the slant of the light included). The user chose this step from three on 2026-12-30 (FIX.2415). Orcs and trolls see in the dark (`DARK_SIGHT_RACES`).
 - The zoom never changes the light. `closeness()` (zoom 110 to 220) only thins the falling weather, the horizon's
   relief and the distant map's readable reach.
 - The distant map gets no light. It is darkened through `MapHorizon.set_darkness()` and `set_tint()`.
