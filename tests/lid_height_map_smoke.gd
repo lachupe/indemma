@@ -8,6 +8,7 @@ const MapSource = preload("res://tests/map_source.gd")
 const TOLERANCE: float = 0.1
 const COLUMN: float = 0.5
 const REACHED: float = 0.75
+const STANDING: float = 0.5
 const WALL_LAYERS: Array[String] = ["wall", "walls"]
 const ROOF_LAYERS: Array[String] = ["roof"]
 
@@ -100,8 +101,11 @@ func _roof_gap(plan: Dictionary) -> float:
 	var walls: Dictionary[Vector2i, float] = _columns(plan, WALL_LAYERS, true)
 	var roof: Dictionary[Vector2i, float] = _columns(plan, ROOF_LAYERS, false)
 	var gaps: Array[float] = []
+	var top: float = 0.0
 	for at: Vector2i in walls:
-		if roof.has(at):
+		top = maxf(top, walls[at])
+	for at: Vector2i in walls:
+		if roof.has(at) and walls[at] >= top * STANDING:
 			gaps.append(roof[at] - walls[at])
 	if gaps.is_empty():
 		return NAN
@@ -146,5 +150,7 @@ func _made_house(lift: float) -> Dictionary:
 		rows.append({"layer": "walls", "origin": [0.0, 1.0, z], "size": [6.0, 2.0, 0.4]})
 	for x: float in [-2.8, 2.8]:
 		rows.append({"layer": "wall", "origin": [x, 1.0, 0.0], "size": [0.4, 2.0, 3.6]})
+	for z: float in [-2.35, 2.35]:
+		rows.append({"layer": "wall", "origin": [0.0, 0.15, z], "size": [6.0, 0.3, 0.1]})
 	rows.append({"layer": "roof", "origin": [0.0, 2.1 + lift, 0.0], "size": [6.4, 0.2, 4.8]})
 	return {"placements": rows}
