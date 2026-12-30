@@ -11,11 +11,11 @@ verification: {"scenario": "No released file is unused: the census no longer tak
 topic_plan: "self"
 fast_check: "tests/test_asset_list.py tests/test_asset_census.py tests/test_release_closure.py"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)"]
 landed: "df6e65653bcb 2026-12-30"
-review: {"reviewer": "Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "df6e65653bcb", "verdict": "land", "check": ["test_asset_census.py", "test_asset_list.py"], "remaining": "176 files nothing draws are still in the release: the user decides retire or bind", "source": "storage/topics/bugfixing-1230/review-304.md", "held_by": ["Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)"], "answers": "the hold at fb886824cf: the drawn door's two files are back and the census follows such a door by rule; the marks are true; split from FIX.2208", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "df6e65653bcb 2026-12-30"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)"]
+review: {"reviewer": "Opus reviewer a97998145d632aa84 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "9a6adf943978", "verdict": "hold", "remaining": "seven retired models are used (hand items, light_of); the asset list must read both", "source": "storage/topics/bugfixing-1230/review-309.md", "landed": "df6e65653bcb 2026-12-30", "holders": ["Opus reviewer a97998145d632aa84 (independent, read only)"], "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: the rest of the work: 176 files nothing draws are still in the release: the user decides retire or bind \u00b7 planned: scenario \u00b7 No released file is unused: the census no longer takes a list of all models as a use"
+stage_note: "Missing to close: the rest of the work: seven retired models are used (hand items, light_of); the asset list must read both; a closing verdict (the review of 2026-12-30 by Opus reviewer a97998145d632aa84 (independent, read only) says hold); a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 No released file is unused: the census no longer takes a list of all models as a use"
 ---
 
 # FIX.964 — 186 installed models are drawn by nothing (the asset list counts them as named): place, mark superseded or reject, by kit
@@ -90,3 +90,15 @@ The user, 2026-12-30, about the unused models: 'How comes that we have 87 murals
 ## Note 2026-12-30
 
 The user, 2026-12-30, asked what should happen to the 176 files nothing draws that still ship (recommended: take out of release, they stay in the library): 'Take out of release'. To do: retire them from the release set, no bake.
+
+## Independent review 2026-12-30 · 9a6adf943978 · Opus reviewer a97998145d632aa84 (independent, read only)
+
+- reviewer: Opus reviewer a97998145d632aa84 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 9a6adf943978
+- verdict: hold
+- remaining: seven retired models are used (hand items, light_of); the asset list must read both
+- source: storage/topics/bugfixing-1230/review-309.md
+- holders: Opus reviewer a97998145d632aa84 (independent, read only)
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
