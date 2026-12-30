@@ -13,36 +13,33 @@ requests: ["962bd87e937daf73d6ee30cd8de62138"]
 # FIX.2433 — Goblins' Pass: the door north has two leaves
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, by #createticket, client 0.6.0. The words verbatim:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> exit N has two doorleafs
+
+Room 9387 (Goblins' Pass), request 962bd87e937daf73d6ee30cd8de62138, picture `<keep>/finds/request-pictures/962bd87e937daf73d6ee30cd8de62138.webp`, camera `{"fov_degrees": 72, "heading_degrees": 19.9, "looking_down_degrees": 17.6, "position": [7021, 1.55, 784]}`.
+
+Outcome: as under Acceptance, cured at the cause for every place of the kind.
+Constraints: a change of bake code or hand layers waits for the next planned bake; say so in the ticket (docs/contracts/bake-rules.md).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 9387 north shows one leaf, shut and open, from both sides.
+- A count over all doors finds none with two leaves.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A check of the rule that fails on the state of 2026-12-30 where one can be written, then a picture from the stored camera.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from the picture and the data at filing, not run in the game:
+
+- The picture shows an open doorway north: a pale stone leaf standing on the left and a brown leaf or frame in the opening. `open exit north`, `close exit north` were typed just before.
+- May be cured already: main has "a doorway no longer gets a second door leaf" since 2026-12-30 (731f6772f3, bfe3f8e1bf), later than client 0.6.0. That fix is about house models; this is a cave door with a stone leaf. Look on today's main first; if cured, say so here with the check.
+- Map seed: 9387 north to 9386 is a hidden door.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing yet
+Next action: Bugfixing
