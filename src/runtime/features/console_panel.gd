@@ -125,7 +125,6 @@ func _init() -> void:
 	inputs.fact(func() -> Variant: return [visible, expanded, split, channel])
 
 func _ready() -> void:
-	set_process(false)
 	var monospace: Font = HudStyle.monospace()
 	ground_style()
 
@@ -1232,16 +1231,10 @@ func overdue_lines() -> int:
 	var view: TabView = _views[channel]
 	return maxi(_store[channel].dropped - view.from, 0) if view.written else 0
 
-func _process(_delta: float) -> void:
-	FrameBudget.begin(&"hud.console")
-	process_frame_work(_delta)
-	FrameBudget.end(&"hud.console")
-
-func process_frame_work(_delta: float) -> void:
-	if _render_queued or _written_in == Engine.get_process_frames():
-		return
-	drop_oldest()
-	set_process(overdue_lines() > 0)
+func leave_behind(_delta: float) -> bool:
+	if not _render_queued and _written_in != Engine.get_process_frames():
+		drop_oldest()
+	return overdue_lines() > 0
 
 func drop_oldest() -> void:
 	var view: TabView = _views[channel]
@@ -1278,7 +1271,8 @@ func render() -> void:
 	var view: TabView = _views[channel]
 	if not render_new(view):
 		render_all(view)
-	set_process(overdue_lines() > 0)
+	if overdue_lines() > 0:
+		inputs.animate(leave_behind)
 
 func render_all(view: TabView) -> void:
 	var lines: PackedStringArray = lines_of(channel)

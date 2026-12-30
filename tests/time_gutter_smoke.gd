@@ -111,7 +111,7 @@ func text_waits_for_no_old_line() -> void:
 		most = maxi(most, last - label.get_paragraph_count())
 		last = label.get_paragraph_count()
 	check(last == full and most == 1, "the old lines go one a frame once no text comes: %d left, %d at most in a frame" % [last, most])
-	check(not console.is_processing(), "and then nothing is asked every frame")
+	check(not console.inputs.animating(console.leave_behind), "and then nothing is asked every frame")
 	check(number_of(label.get_parsed_text().split("\n")[0]) == number_of(console.lines_of("main")[0]), "the oldest line shown is the oldest kept")
 	console.show_channel("log")
 	for n: int in range(1206, 1206 + ConsoleLines.SPARE + 50):
