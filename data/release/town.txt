@@ -4,11 +4,6 @@
 # drawn. tools/asset_census.py check fails on a used file missing here.
 meshy-dwarven/Blue_Mountains_Hold.glb
 meshy-dwarven/Blue_Mountains_Hold_Image_0.jpg
-meshy-dwarven/Dwarven_Guard_Tower.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-meshy-dwarven/Dwarven_Guard_Tower_low_color.png  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-meshy-dwarven/Dwarven_Guard_Tower_low_normal.png  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-meshy-elven/Caras_Galadhon.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-meshy-elven/Caras_Galadhon_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-elven/Elven_Cottage.glb
 meshy-elven/Elven_Cottage_Image_0.png
 meshy-elven/Elven_House.glb
@@ -39,8 +34,6 @@ meshy-mannish/Overgrown_Watchtower.glb
 meshy-mannish/Overgrown_Watchtower_Image_0.jpg
 meshy-mannish/Prancing_Pony_Inn.glb
 meshy-mannish/Prancing_Pony_Inn_Image_0.jpg
-meshy-mannish/Residential_House.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
-meshy-mannish/Residential_House_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-mannish/Stone_Watchtower.glb
 meshy-mannish/Stone_Watchtower_Image_0.jpg
 meshy-mannish/Stonewatch_Tower.glb
