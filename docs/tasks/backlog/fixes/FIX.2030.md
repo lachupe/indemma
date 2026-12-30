@@ -120,3 +120,7 @@ Client half merged into fix/bugfixing-joint-1227t @ faf565d717f0b0b324fc90108e8a
 ## Decisions and evidence
 
 Correction to the note above: the client half is on main; what is left is the baked half, fix/2030-gate-cut-1228 @ 4cf52d1eb8.
+
+## House kit check 2026-12-30
+
+Stays open: the gate cut 4cf52d1eb8 is not on main.
