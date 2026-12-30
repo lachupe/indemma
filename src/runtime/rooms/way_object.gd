@@ -915,10 +915,8 @@ func swing(open: bool, animate: bool) -> void:
 
 func turns_away() -> bool:
 	var seat := hinge_of(row) if standing_in else face
-	var sides := TypedRead.dict(row, "faces")
-	var here := TypedRead.dict(sides, seat)
-	var frame := TypedRead.text(here, "frame")
-	if CaveMouth.knob_of(self, own_face()) != null or not sides.keys().any(func(other: String) -> bool: return other != seat and TypedRead.text(TypedRead.dict(sides, other), "frame") == frame):
+	var here := TypedRead.dict(TypedRead.dict(row, "faces"), seat)
+	if CaveMouth.knob_of(self, own_face()) != null:
 		return false
 	return TypedRead.text(here, "room") == held_from or open_from(here)
 
