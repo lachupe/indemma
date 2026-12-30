@@ -86,7 +86,7 @@ static func roll_aside(view: MapRoomView, holder: Node3D, turn: Transform3D, lea
 		stone: AABB, catalogue: MapCatalogue) -> void:
 	var seen: WayLookSide = WayLookSide.of(view, holder, side)
 	var rest := Vector2(1.0, 0.0)
-	if catalogue != null:
+	if catalogue != null and catalogue.room_table.has(seen.room):
 		rest = resting(catalogue, WayRecords.side_row(catalogue, seen.room, Grid.SIDES[seen.side]))
 	var whole: Transform3D = to_view(view, holder) * turn
 	var hand: float = rest.x * (-1.0 if whole.basis.x.dot(along_of(seen.side)) < 0.0 else 1.0)
