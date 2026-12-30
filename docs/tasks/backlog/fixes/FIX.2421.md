@@ -10,11 +10,12 @@ verification: {"scenario": "The five smokes pass on main, each red explained as 
 topic_plan: "self"
 fast_check: "door_words_smoke way_markers_smoke edge_kinds_smoke unclaimed_strips_smoke quiet_room_smoke"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
 stage: "in-progress"
 branch: "fix/reds-1230"
 worktree: "mume3d-bf-964"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/reds-1230", "started": "2026-12-30T16:34:26Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
+review: {"reviewer": "Opus reviewer a1da8298dc96295d8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "1622d181ccba", "verdict": "land", "check": ["door_words_smoke", "way_markers_smoke", "edge_kinds_smoke", "quiet_room_smoke", "unclaimed_strips_smoke"], "source": "storage/topics/bugfixing-1230/review-307.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2421 — Five smokes are red on main: barred leaf not hung, no lid over a found way down, cave mouth's kit, unused strip, inventory read
@@ -58,3 +59,14 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-30 (Bugfixing)
 
 Run on main 6e3ff35f04 on the rented machine (storage/rented/results/main-1230-161459-2677916), the same on fix/doors-bake-1230, no older ticket names them open. door_words_smoke: "hangs the barred leaf". way_markers_smoke: "found: 5's way down has its lid", "found, its lid lies there at once". edge_kinds_smoke: a rock kit with no doorway gives house_parts/hewn/gate where cavekit/gate-rock is expected; "w7a: a cave mouth's piece is the cave kit's". unclaimed_strips_smoke: "Unused strip draws as frame ground". quiet_room_smoke: the refresh's equipment and examine reads are out, use/eat/pour wait, wear during the read (the list differs a little from run to run: perhaps timing). stairs_smoke is FIX.2402's. To do: per smoke find the commit or change that turned it red, say whether the game or the test is wrong, cure at the cause; no check loosened.
+
+## Independent review 2026-12-30 · 1622d181ccba · Opus reviewer a1da8298dc96295d8 (independent, read only)
+
+- reviewer: Opus reviewer a1da8298dc96295d8 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 1622d181ccba
+- verdict: land
+- check: door_words_smoke, way_markers_smoke, edge_kinds_smoke, quiet_room_smoke, unclaimed_strips_smoke
+- source: storage/topics/bugfixing-1230/review-307.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
