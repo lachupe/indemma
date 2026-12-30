@@ -62,3 +62,7 @@ Red on main since ba3f8c9c9b (package wide1230, 2026-12-30), let through with th
 ## Decisions and evidence
 
 30 Dec: the two other reds, props_smoke and warm_held_smoke, are now in FIX.2390 with another fixer. Left here: test_side_small only, cure d3a74ae3a3 in house-kit/next-bake-1230, needs the next bake. Bugfixing builds nothing more for this ticket.
+
+## Note 2026-12-30
+
+test_side_small.py, warm_held_smoke, warm_kinds_smoke and hand_edits_hold_smoke are green (run scratch-bf-check-main-1230-1230-230914-2068675 on main dd87acf460, 2026-12-30). props_smoke is red for two other causes: six retired pieces (fix/props-smoke-released-1230) and FIX.2416.
