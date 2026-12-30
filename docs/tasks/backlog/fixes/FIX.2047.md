@@ -15,7 +15,7 @@ branch: "fix/2047-far-sky-1229"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2047-far-sky-1229", "started": "2026-12-30T02:49:00Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "4753cc830cf6", "verdict": "hold", "check": ["outdoor_ways_rule_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-175.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "135f814cf5b6", "verdict": "land", "check": ["outdoor_ways_rule_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-178.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2047 — 91 underground rooms one room behind a cave mouth show a dim patch of sky mixed with rock through the far opening
@@ -79,3 +79,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 30 Dec, review 175: HOLD. The 57 rooms also take the full outdoor exposure, tint and mist, so a lightning flash is 4 to 8 times stronger there. Back in work: sky only; what the dim area seen from 7917 and 7918 is must be named.
+
+## Independent review 2026-12-30 · 135f814cf5b6 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 135f814cf5b6
+- verdict: land
+- check: outdoor_ways_rule_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-178.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
