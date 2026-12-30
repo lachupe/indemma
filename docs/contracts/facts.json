@@ -22301,9 +22301,16 @@
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/render/map_lighting.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "src/runtime/houses/tower_ways.gd",
+     "of": "tools/house_lab/tower_bodies.py",
+     "parity": "tests/test_tower_bodies.py"
+    }
+   ],
    "forbid": [],
    "guards": [
+    "tests/tower_found_doors_smoke.gd",
     "tests/test_tower_bodies.py",
     "tests/tower_bodies_smoke.gd"
    ],

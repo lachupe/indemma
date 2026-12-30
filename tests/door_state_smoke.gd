@@ -351,8 +351,21 @@ func check_state() -> void:
 	check(doors.room == "508" and doors.openings.is_empty(), "No side is opened in a room added after the bake: %s" % [doors.openings])
 	link.feed([["Room.Info", {"id": 999, "exits": {"n": {"id": 101}}}]])
 	check(doors.room == "999" and doors.openings.is_empty(), "No side is opened where the room is not on the map: %s" % [doors.openings])
+	await freed_before_dressed(stub.window)
 	stub.queue_free()
 	await process_frame
+
+func freed_before_dressed(window: MapWindow) -> void:
+	await process_frame
+	var errors := EngineErrors.new()
+	OS.add_logger(errors)
+	var gone := MapRoomView.new()
+	window.add_child(gone)
+	gone.free()
+	await process_frame
+	await process_frame
+	OS.remove_logger(errors)
+	check(errors.lines.is_empty(), "A room view freed before it is dressed logs no engine error: %s" % [errors.lines])
 
 # --- 3. The panel, in the explorer -----------------------------------------------------------------------------
 
@@ -489,3 +502,11 @@ func check_panel() -> void:
 	app.link.feed([["MMapper.Session.State", {"upstream": "disconnected"}]])
 	for frame_index: int in range(4): await process_frame
 	check(doors.openings.is_empty() and MapRoomView.listed_openings.is_empty(), "and nothing is kept once MUME is gone")
+
+class EngineErrors extends Logger:
+	var lines: PackedStringArray = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+			_editor_notify: bool, _error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if not rationale.begins_with("FAIL: ") and not code.begins_with("FAIL: "):
+			lines.append("%s %s" % [code, rationale])

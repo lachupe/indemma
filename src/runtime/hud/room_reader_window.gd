@@ -398,7 +398,7 @@ func rebuild_index() -> void:
 		index_box.add_child(empty)
 	if _scroll_to_selected and selected_btn != null:
 		_scroll_to_selected = false
-		ReaderPane.scroll_if_ancestor.call_deferred(index_scroll, selected_btn)
+		Later.deferred(ReaderPane.scroll_if_ancestor, [index_scroll, selected_btn])
 
 func _show_more_rows() -> void:
 	visible_row_limit += ROW_PAGE
