@@ -77,6 +77,7 @@ func run() -> void:
 	await one_way_checks()
 	await twins_checks()
 	await crossed_listing_checks()
+	await resend_checks()
 	await no_corpse_checks()
 	await other_list_checks()
 	await return_checks()
@@ -716,6 +717,30 @@ func crossed_listing_checks() -> void:
 	link.receive('MMapper.Combat.Event {"actor":"A magpie","kind":"death","text":"A magpie is dead! R.I.P."}')
 	await settle()
 	check(lines_are([line_of("a magpie"), line]), "a listing from before the corpse does not keep it off: %s" % [lines_shown()])
+
+func resend_checks() -> void:
+	var room: String = await empty_room()
+	feed(room, [chest(0, CHEST_LINE, "chest", {})])
+	await settle()
+	var fox: EntityView = await kill(68, "a red fox")
+	if fox == null:
+		return
+	await settle()
+	await rested(fox)
+	aim(fox)
+	await settle()
+	check(app.thing_card.click_thing(0) and card_on(0), "the fox's card is open")
+	var where: Vector3 = fox.global_position
+	feed(room, [chest(0, CHEST_LINE, "chest", {"open": true})], false)
+	await settle()
+	check(lines_are([line_of("a red fox"), CHEST_LINE]), "a chest's state sent again leaves the corpse: %s" % [lines_shown()])
+	check(view.node_of(0) == fox and flat_away(fox.global_position, where) < 0.05 and is_zero_approx(fox.fade), "the same body, where it fell")
+	check(card_on(0), "and its card stays open on it: %s %d" % [app.thing_card.kind, app.thing_card.key])
+	check(view.contents.is_state(1, "open"), "the chest is the open one")
+	app.thing_card.close()
+	feed(room, [chest(0, CHEST_LINE, "chest", {"open": true})])
+	await settle()
+	check(lines_are([CHEST_LINE]), "the next room display has the last word: %s" % [lines_shown()])
 
 func no_corpse_checks() -> void:
 	var room: String = await empty_room()
