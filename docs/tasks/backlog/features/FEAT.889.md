@@ -190,3 +190,7 @@ Second review of both halls, 30 December (storage/moria-walls-1230/review-first-
 ## Note 2026-12-30
 
 Both hall smokes pass in the engine @ fa5dbef53e (First Hall 33 checks, 35,664 triangles; Gate 35 checks, 69,731 with the cut piers counted). One picture run for both is queued; after it Moria captures pause until the architect releases the slot (89711f2f0257).
+
+## Note 2026-12-30
+
+30 Dec: both Moria trial halls pass their tests at feat/moria-first-hall-1230 @ 9e75b3a049 after review 3; new pictures wait for the architect's release of the capture slot. Gate has 69,128 triangles, aim 60,000.
