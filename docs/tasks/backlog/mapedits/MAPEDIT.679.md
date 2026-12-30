@@ -12,12 +12,12 @@ verification: {"visual": "104163, 104164 and 104165 north show one unbroken hedg
 topic_plan: "self"
 fast_check: "test_side_pieces.py"
 deep_check: "pictures of the three sides after the next bake"
-stage: "in-progress"
+review: {"reviewer": "af0a74e76bfca1852", "model": "opus", "day": "2026-12-30", "sha": "ee1c8459eb92", "verdict": "land", "check": ["test_side_pieces.py"], "source": "<storage>/topics/mapfix-1230/review-679-round2.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "924a2ef7-288c-4b2a-aabd-e1d52d820fe5", "Mapedit orphans", "Mapedits", "mume-7c"]
+stage: "handed-over"
 branch: "mapedit/679-great-hedge-1230"
 worktree: "mume3d-me-greathedge"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-greathedge", "branch": "mapedit/679-great-hedge-1230", "started": "2026-12-30T10:55:57Z"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "5ca783d7-c4f8-40ba-9cc1-e11b40cb304e", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "924a2ef7-288c-4b2a-aabd-e1d52d820fe5", "Mapedit orphans", "Mapedits", "mume-7c"]
-review: {"reviewer": "af0a74e76bfca1852", "model": "opus", "day": "2026-12-30", "sha": "ee1c8459eb92", "verdict": "land", "check": ["test_side_pieces.py"], "source": "<storage>/topics/mapfix-1230/review-679-round2.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.679 — exit north is not blocked. brown fox cannot be missing, its a MOB
