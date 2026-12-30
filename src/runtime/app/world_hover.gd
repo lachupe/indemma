@@ -10,9 +10,7 @@ var pill := PanelContainer.new()
 var label := Label.new()
 var _mounted: bool = false
 var _signature: String = ""
-var _meshes: Array[MeshInstance3D] = []
-var _saved: Array = []
-var _hover_marks: BodyMarks = null
+var outlines := ThingOutlines.new()
 var _cursor_active: bool = false
 var zone: String = ""
 var picks: int = 0
@@ -23,8 +21,8 @@ var _picked_looking: bool = false
 static func warm_drawn() -> Array[Dictionary]:
 	return [{"material": rim(), "on": [ShaderWarmup.ON_FIGURES, ShaderWarmup.ON_KITS]}]
 
-static func rim() -> ShaderMaterial:
-	return MaterialLibrary.shaded_with(SHADER, {"rim_color": Color.WHITE})
+static func rim(colour: Color = Color.WHITE, strength: float = ThingOutlines.HOVER_STRENGTH) -> ShaderMaterial:
+	return MaterialLibrary.shaded_with(SHADER, {"rim_color": colour, "rim_strength": strength})
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -100,21 +98,24 @@ func light_row(ports: Contexts, hud: Hud) -> bool:
 	if id < 0:
 		return false
 	var context: Dictionary = {"figure": id}
-	var marks: BodyMarks = collect_marks(ports, "mob", context)
-	if marks == null:
+	var view: EntityView = figure_of(ports, "mob", context)
+	if view == null:
 		return false
-	var row_signature: String = "row:%d" % id
-	if _signature != row_signature:
-		restore_meshes()
-		_signature = row_signature
-		_hover_marks = marks
-		marks.set_hover(material)
-	material.set_shader_parameter("rim_color", color_for(ports, hud, "mob", context))
+	_signature = "row:%d" % id
+	var person := ThingOutlines.Thing.new()
+	person.figure = view
+	person.colour = color_for(ports, hud, "mob", context)
+	_show(person, true)
 	_resting.drop()
 	zone = ""
 	_set_hand_cursor(false)
 	pill.visible = false
 	return true
+
+func _show(thing: ThingOutlines.Thing, named: bool) -> void:
+	if thing != null:
+		material = rim(thing.colour)
+	outlines.hover(thing, named)
 
 func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, ground_loot: GroundLoot, hud: Hud, viewport: Viewport, pos: Vector2, looking: bool) -> void:
 	picks += 1
@@ -127,24 +128,11 @@ func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, groun
 	zone = ""
 	var colour: Color = color_for(ports, hud, kind, context)
 	var text: String = describe(ports, hud, thing_card, kind, context)
-	var sig: String = signature_of(kind, context)
-	var marks: BodyMarks = collect_marks(ports, kind, context)
-	var empty_meshes: Array[MeshInstance3D] = []
-	var targets: Array[MeshInstance3D] = empty_meshes if marks != null else collect_meshes(ports, thing_card, ground_loot, kind, context, pos)
-	if marks == null and targets.is_empty() and text.is_empty():
+	var thing: ThingOutlines.Thing = hovered_thing(ports, thing_card, ground_loot, kind, context, pos, colour)
+	if thing.figure == null and thing.meshes.is_empty() and text.is_empty():
 		clear()
 		return
-	if sig != _signature:
-		restore_meshes()
-		_signature = sig
-		material.set_shader_parameter("rim_color", colour)
-		if marks != null:
-			_hover_marks = marks
-			marks.set_hover(material)
-		else:
-			apply_meshes(targets)
-	else:
-		material.set_shader_parameter("rim_color", colour)
+	_signature = signature_of(kind, context)
 	_set_hand_cursor(true)
 	if not text.is_empty() and not _hover_card_visible(hud):
 		label.text = text
@@ -159,13 +147,15 @@ func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, groun
 		pill.visible = true
 	else:
 		pill.visible = false
+	_show(thing, pill.visible or _hover_card_visible(hud))
 
 func highlight_meshes(nodes: Array[MeshInstance3D], colour: Color, text: String = "", point: Vector2 = Vector2.ZERO) -> void:
-	restore_meshes()
 	_resting.drop()
 	_signature = "custom"
-	material.set_shader_parameter("rim_color", colour)
-	apply_meshes(nodes)
+	var thing := ThingOutlines.Thing.new()
+	thing.meshes = nodes
+	thing.colour = colour
+	_show(thing, not text.is_empty())
 	if not text.is_empty():
 		label.text = text
 		pill.position = point + CURSOR_OFFSET
@@ -176,7 +166,7 @@ func highlight_meshes(nodes: Array[MeshInstance3D], colour: Color, text: String 
 func clear() -> void:
 	_resting.drop()
 	zone = ""
-	restore_meshes()
+	_show(null, false)
 	_signature = ""
 	pill.visible = false
 	_set_hand_cursor(false)
@@ -189,34 +179,11 @@ func _set_hand_cursor(on: bool) -> void:
 		return
 	DisplayServer.cursor_set_shape(DisplayServer.CURSOR_POINTING_HAND if on else DisplayServer.CURSOR_ARROW)
 
-func apply_meshes(nodes: Array[MeshInstance3D]) -> void:
-	for mesh: MeshInstance3D in nodes:
-		if not is_instance_valid(mesh):
-			continue
-		if mesh.material_overlay == material:
-			continue
-		_meshes.append(mesh)
-		_saved.append(mesh.material_overlay)
-		BodyMarks.set_prop_overlay(mesh, material)
-
-func restore_meshes() -> void:
-	if _hover_marks != null:
-		_hover_marks.set_hover(null)
-		_hover_marks = null
-	for i: int in range(_meshes.size()):
-		var mesh: MeshInstance3D = _meshes[i]
-		if is_instance_valid(mesh):
-			var raw_prior: Variant = _saved[i]
-			var prior: Material = raw_prior if raw_prior is Material else null
-			BodyMarks.set_prop_overlay(mesh, prior if is_instance_valid(prior) else null)
-	_meshes.clear()
-	_saved.clear()
-
-static func collect_marks(ports: Contexts, kind: String, context: Dictionary) -> BodyMarks:
+static func figure_of(ports: Contexts, kind: String, context: Dictionary) -> EntityView:
 	if kind not in ["mob", "player"] or ports.session == null or ports.session.occupants == null:
 		return null
 	var view: EntityView = ports.session.occupants.view_of(TypedRead.int_of(context, "figure", -1))
-	return view.marks if view != null and is_instance_valid(view) else null
+	return view if view != null and is_instance_valid(view) else null
 
 static func signature_of(kind: String, context: Dictionary) -> String:
 	match kind:
@@ -250,40 +217,47 @@ static func color_for(ports: Contexts, hud: Hud, kind: String, context: Dictiona
 			return HudStyle.ink(owner_control, &"title")
 	return HudStyle.ink(owner_control, &"focus")
 
-static func collect_meshes(ports: Contexts, thing_card: ThingCard, ground_loot: GroundLoot, kind: String, context: Dictionary, point: Vector2) -> Array[MeshInstance3D]:
+static func door_meshes(ports: Contexts, direction: String) -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
-	match kind:
-		"door":
-			var dir: String = TypedRead.text(context, "dir")
-			var room: String = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
-			var map_win: MapWindow = ports.map.window() if ports.map != null else null
-			var room_view: MapRoomView = map_win.view_of(room) if map_win != null and not room.is_empty() else null
-			if room_view != null:
-				out.append_array(WayLid.door_parts(room_view, dir))
-		"item":
-			if context.has("thing") and thing_card != null and thing_card.containers != null:
-				var cview: Node = thing_card.containers
-				if cview.has_method("node_of"):
-					var node_var: Variant = cview.call("node_of", TypedRead.int_of(context, "thing", -1))
-					if node_var is Node:
-						var node: Node = node_var
-						append_meshes(node, out)
-			elif ground_loot != null:
-				var loot: Dictionary = ground_loot.loot_at(point)
-				var raw_icon: Variant = loot.get("icon")
-				if raw_icon is Node:
-					var icon_node: Node = raw_icon
-					append_meshes(icon_node, out)
+	var room: String = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
+	var map_win: MapWindow = ports.map.window() if ports.map != null else null
+	var room_view: MapRoomView = map_win.view_of(room) if map_win != null and not room.is_empty() else null
+	if room_view != null:
+		out.append_array(WayLid.door_parts(room_view, direction))
 	return out
 
+static func hovered_thing(ports: Contexts, thing_card: ThingCard, ground_loot: GroundLoot, kind: String, context: Dictionary, point: Vector2, colour: Color) -> ThingOutlines.Thing:
+	var thing := ThingOutlines.Thing.new()
+	thing.colour = colour
+	match kind:
+		"mob", "player":
+			thing.figure = figure_of(ports, kind, context)
+		"door":
+			thing.meshes = door_meshes(ports, TypedRead.text(context, "dir"))
+		"item":
+			var containers: ThingCard.ContainerViewScript = thing_card.containers if thing_card != null else null
+			if context.has("thing") and containers != null:
+				return ThingOutlines.thing_of(containers.drawn_thing(TypedRead.int_of(context, "thing", -1)), colour)
+			if context.has("fallen") and containers != null:
+				return ThingOutlines.thing_of(containers.fallen_at(point), colour)
+			if ground_loot != null and ground_loot.view != null:
+				var loot: Dictionary = ground_loot.loot_at(point)
+				if loot.is_empty():
+					return thing
+				var herb: bool = TypedRead.text(loot, "marker") == "herbs" or TypedRead.flag(TypedRead.dict(loot, "row"), "herb")
+				append_meshes(ground_loot.view.herbs if herb else ground_loot.view.pile, thing.meshes)
+				var icon: Variant = loot.get("icon")
+				if icon is Node:
+					thing.words.append((icon as Node).get_node("Name"))
+	return thing
+
 static func append_meshes(root: Node, into: Array[MeshInstance3D]) -> void:
-	if root == null or not is_instance_valid(root):
+	if root == null or not is_instance_valid(root) or root.is_queued_for_deletion():
 		return
 	if root is MeshInstance3D:
 		into.append(root)
-	for found: Node in root.find_children("*", "MeshInstance3D", true, false):
-		if found is MeshInstance3D:
-			into.append(found)
+	for child: Node in root.get_children():
+		append_meshes(child, into)
 
 static func describe(ports: Contexts, hud: Hud, thing_card: ThingCard, kind: String, context: Dictionary) -> String:
 	match kind:
