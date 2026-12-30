@@ -60,6 +60,17 @@ class ModelFiles(unittest.TestCase):
                 read(key)
             self.assertEqual(error.exception.filename, str(self.file))
 
+    def test_the_sizes_kept_for_the_store_are_never_the_answer(self):
+        from bake.side_pieces import side_kits
+        self.write_model(scenes=[{"nodes": [0]}], nodes=[{"mesh": 0}], meshes=[{"primitives": [{"attributes": {"POSITION": 0}}]}],
+                         accessors=[{"min": [0, 0, 0], "max": [1, 2, 3]}])
+        self.enterContext(mock.patch.object(side_kits, "HERE", str(self.file.parent.parent)))
+        self.enterContext(mock.patch.object(side_kits, "_BOXES", {"house": "kept"}))
+        bs.BOUNDS[self.path] = "kept"
+        self.assertEqual(bs.model_size(self.path), (1, 2, 3))
+        self.assertEqual(side_kits.box("house"), ([0, 0, 0], [1, 2, 3]))
+        self.assertEqual((bs.BOUNDS[self.path], side_kits._BOXES["house"]), ((1, 2, 3), ([0, 0, 0], [1, 2, 3])))
+
     def test_invalid_model_is_not_an_empty_scene(self):
         self.file.write_bytes(b"broken")
         with self.assertRaisesRegex(ValueError, "house.glb"):

@@ -4,6 +4,8 @@ import struct
 
 import numpy as np
 
+from bake.shared import code_ran
+
 MAGIC = b"glTF"
 VERSION = 2
 JSON_CHUNK = 0x4E4F534A
@@ -51,14 +53,19 @@ def container_json(handle, size):
     return json.loads(body)
 
 
-def measure(path, key, cache, bounds):
+def measure(path, bounds):
+    with open(path, "rb"):
+        pass
+    return _measured(path, bounds)
+
+
+@code_ran.memo()
+def _measured(path, bounds):
     with open(path, "rb") as handle:
-        if key not in cache:
-            try:
-                cache[key] = bounds(container_json(handle, os.fstat(handle.fileno()).st_size))
-            except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
-                raise ValueError(f"Cannot measure model {path}: {error}") from error
-    return cache[key]
+        try:
+            return bounds(container_json(handle, os.fstat(handle.fileno()).st_size))
+        except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
+            raise ValueError(f"Cannot measure model {path}: {error}") from error
 
 
 def binary_chunk(data):
@@ -94,13 +101,18 @@ def corners(doc, binary, mesh):
     return np.concatenate(out)
 
 
-def measure_corners(path, key, cache, mesh_of, take):
+def measure_corners(path, mesh_of, take):
+    with open(path, "rb"):
+        pass
+    return _measured_corners(path, mesh_of, take)
+
+
+@code_ran.memo()
+def _measured_corners(path, mesh_of, take):
     with open(path, "rb") as handle:
-        if key not in cache:
-            try:
-                doc = container_json(handle, os.fstat(handle.fileno()).st_size)
-                handle.seek(0)
-                cache[key] = take(corners(doc, binary_chunk(handle.read()), mesh_of(doc)))
-            except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
-                raise ValueError(f"Cannot measure model {path}: {error}") from error
-    return cache[key]
+        try:
+            doc = container_json(handle, os.fstat(handle.fileno()).st_size)
+            handle.seek(0)
+            return take(corners(doc, binary_chunk(handle.read()), mesh_of(doc)))
+        except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
+            raise ValueError(f"Cannot measure model {path}: {error}") from error
