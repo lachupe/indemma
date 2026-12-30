@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"
 verification: {"visual": "121459 seen from 121458 is a 9.9 m dead hollow trunk facing south with no root over the walk or stumps and the door working in both states; south of the study 113336 stands a plain timber door at its floor and no tree"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "focused Python tests of the hand layer and edges"
 deep_check: "coordinator bake, then stills of 121458 and 113336"
+implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "mapedit/1805-trees-1230"
+worktree: "mume3d-hk-leaf"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d-hk-leaf", "branch": "mapedit/1805-trees-1230", "started": "2026-12-30T03:49:55Z"}
 ---
 
 # MAPEDIT.1805 — Two trees wear the wrong model: the treehouse 113334 is a dead stump, the rotten tree 121459 a healthy trunk
