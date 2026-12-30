@@ -1,23 +1,20 @@
 ---
 id: "FIX.1586"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 verification: {"visual": "In 13353 north and south and 114535 north no black slit shows between the wall top and the ceiling"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "ceilings_smoke: a wall's own top, not its end posts, sets where the skirt starts"
 deep_check: "Pictures of 13353 north and south and 114535 north show no black slit between wall top and ceiling"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "main"
-worktree: "mume3d-homes-1444"
-stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:49Z"}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1586 — A black slit between the top of an elven kit wall and the ceiling, seen from the middle of the room (13353 north and south, 114535)
@@ -86,3 +83,9 @@ Tip of feat/rivendell-one-look-1224 is 1484d40829 (supersedes b29c93e723); rente
 ## House kit check 2026-12-30
 
 Fix 95192b7a58 is on main. In tonight's world the walls at 13353, 114535 and 8048 are 4.15 m high and their corners 4.11 to 4.15 m, so no post stands over the wall. Proven by the baked heights, not by a new picture.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
