@@ -316,6 +316,19 @@ class TowerRule(unittest.TestCase):
         self.assertLess(south(low, 1), south(low, 0) - towers.CELL_UNITS / 4)
         self.assertEqual(well(LEVEL, (-0.5, -0.5, 0.0, 0.0)), well(0.0, (-0.5, -0.5, 0.0, 0.0)))
 
+    def test_the_ground_storey_of_a_tall_stairwell_reaches_under_the_half_deep_floor_over_it(self):
+        def north(rise, storey):
+            at = laid(room(1, "Tower Stairwell", 0, roofed=True, rect=(-0.5, -0.5, 0.5, 0.0), rise=rise),
+                      room(2, "The Tower's Second Floor", 1, roofed=True, rect=(-0.5, 0.0, 0.5, 0.5)))
+            return sorted({round(row["origin"][2], 2) for row in towers.plans(at)[0]["1"]["placements"]
+                           if row["part"] == "tower_wall" and row["size"][0] > row["size"][2]
+                           and abs(row["origin"][1] - (storey + 0.5) * LEVEL) < LEVEL / 2})
+
+        ground = north(LEVEL, 0)
+        self.assertEqual(len(ground), 2)
+        self.assertAlmostEqual(ground[0], min(north(0.0, 1)), places=2)
+        self.assertGreater(min(north(0.0, 0)), ground[0] + towers.CELL_UNITS / 4)
+
     def test_a_stair_to_the_side_opens_the_wall_at_its_head_and_not_at_its_foot(self):
         upper = room(2, "The Tower's Second Floor", 1, roofed=True, ways=frozenset({"south"}), rect=(-0.5, 0.0, 0.5, 0.5))
         foot = room(1, "Tower Stairwell", 0, roofed=True, ways=frozenset({"north"}), rect=(-0.5, -0.5, 0.5, 0.0))

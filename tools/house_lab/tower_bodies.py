@@ -293,11 +293,12 @@ def ground_plan(room: Room) -> tuple[float, float, float, float]:
     return room.cell[0] + west, room.cell[1] + south, room.cell[0] + east, room.cell[1] + north
 
 
-def storey_plan(teller: Room, below: Room | None) -> tuple[float, float, float, float]:
+def storey_plan(teller: Room, below: Room | None, over: Room | None = None) -> tuple[float, float, float, float]:
     plan = ground_plan(teller)
-    if below is None or below.rise < LEVEL_HEIGHT:
+    other = below if below is not None and below.rise >= LEVEL_HEIGHT else over if teller.rise >= LEVEL_HEIGHT else None
+    if other is None:
         return plan
-    under = ground_plan(below)
+    under = ground_plan(other)
     both = min(plan[0], under[0]), min(plan[1], under[1]), max(plan[2], under[2]), max(plan[3], under[3])
     return both if abs(area(both) - area(plan) - area(under)) < 0.01 else plan
 
@@ -622,13 +623,14 @@ def body(part: list[Room], stacks: dict[tuple, list[Room]], bases: dict[tuple, i
             laid: dict[int, tuple] = {}
             for storey in {*range(base, high + 1), high}:
                 teller = told[here].get(storey, rooms[high])
-                plan = storey_plan(teller, rooms.get(storey - 1))
-                own = [storey_plan(c.get(storey, c[max(c)]), next((r for r in stacks[other] if r.cell[2] == storey - 1), None)) for other, c in told.items() if other != here]
+                plan = storey_plan(teller, rooms.get(storey - 1), rooms.get(storey + 1))
+                own = [storey_plan(c.get(storey, c[max(c)]), *(next((r for r in stacks[other] if r.cell[2] == z), None) for z in (storey - 1, storey + 1)))
+                       for other, c in told.items() if other != here]
                 wide = plan[2] - plan[0] if side in ("east", "west") else plan[3] - plan[1]
                 grow = (wide - 1) / 2 * CELL_UNITS
                 shift = shift_to(plan, anchor)
                 at_side = (shift[0] + STEPS[side][0] * grow, shift[1] - STEPS[side][1] * grow)
-                beside = [storey_plan(under.get(storey, under[level]), under.get(storey - 1)) for column, under in near if covered(column, level, storey)]
+                beside = [storey_plan(under.get(storey, under[level]), under.get(storey - 1), under.get(storey + 1)) for column, under in near if covered(column, level, storey)]
                 runs = crosses(side, plan, open_runs(side, plan, run_of(side, plan, own + beside), own + beside), floors.get((room.frame, storey), []))
                 laid[storey] = (teller, plan, at_side, runs, gaps_on(doors, room.frame, storey, side, plan))
 

@@ -540,11 +540,12 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		var rocky: bool = ROCKY.has(kind)
 		var share: float = ROCK_SHARE if rocky else VAULT_SHARE
 		var form: float = 0.0 if kind == TIMBER else minf(total, clampf(total * share, float(RISE.get(ROCK if rocky else kind, 0.0)), ROCK_MOST if rocky else VAULT_MOST))
-		var most: float = LIFT_MOST_UNDER if rocky or kind == HEWN else LIFT_MOST_ROOFED
+		var stairwell: bool = not rocky and is_stairwell(catalogue, overlay, id)
+		var most: float = LIFT_MOST_UNDER if rocky or kind == HEWN or stairwell else LIFT_MOST_ROOFED
 		var high_rock := kind == ROCK and not hall.is_empty() and total - form > most \
 			and str(catalogue.layout.space_of(id)) in TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")
 		var apart := (unseen or high_rock) and catalogue.layout != null and catalogue.layout.frame_of(id) != MapLayout.WORLD
-		if unseen:
+		if unseen or stairwell:
 			form = 0.0
 			if not apart:
 				total = minf(total, most)
@@ -585,6 +586,12 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	if styles.is_empty():
 		_outlines[id] = outline
 	return outline
+
+static func is_stairwell(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var stated: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
+	var ways: Dictionary = TypedRead.dict(stated, "ways")
+	return TypedRead.num(stated, "ceiling_rise") >= Grid.LEVEL_HEIGHT \
+		and BakedRooms.SIDES.any(func(side: String) -> bool: return TypedRead.text(ways, side) == "stairs")
 
 const VAULT_SHARE: float = 0.3
 const VAULT_MOST: float = 4.0

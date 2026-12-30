@@ -19,7 +19,7 @@ from bake.coarse_plan import plan_world as pw
 from bake.shared import relief_height, side_key
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
-from bake.side_pieces import frame_land, side_frames as sf
+from bake.side_pieces import frame_land, side_frames as sf, side_open
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp, walk_line
 from bake.inputs import gate_assembly, hillside_spec, spaces
@@ -184,6 +184,17 @@ class Frames(unittest.TestCase):
             self.assertEqual([x for x, _ in stretch], [0.25, 0.75], gap)
             rests = {r["key"]: [x for x, _ in r["stretch"]] for r in sf.rests(here, {rid: r["rect"] for rid, r in here.items()}, edges, 0)}
             self.assertEqual(rests, {"rest:south/a#0": [0.0, 0.25], "rest:south/a#1": [0.75, 1.0]} if rested else {}, gap)
+
+    def test_a_rest_against_the_floor_a_tall_stairwell_climbs_to_is_left_to_the_tower(self):
+        def left(sky="open", way="opening", storey=1, east=2.0):
+            def row(x, y, w, h, up, over):
+                return [x - 0.5, y - 0.5, w, h, up, "", "", "", over, "", "", ""]
+            rows = {"foot": row(1, 0, 1, 0.5, 0, "roofed"), "head": row(1, 0.5, 1, 0.5, storey, "roofed"), "court": row(1, 1, 1, 1, 0, sky)}
+            edges = [{"key": "foot:north|", "a": "foot", "across": "head", "dir_a": "north", "exit_a": way != "closed", "kind": way}]
+            return side_open.left_to_tower(rows, [{"key": "rest:south/court#0", "a": "court", "dir_a": "south", "stretch": [[1.0, 1.0], [east, 1.0]], "kind": "closed"}], edges)
+        self.assertEqual(left(), [])
+        for other in ({"sky": "roofed"}, {"way": "closed"}, {"storey": 0}, {"east": 2.5}):
+            self.assertEqual(len(left(**other)), 1, other)
 
     def test_a_wall_a_hair_off_the_line_is_not_doubled(self):
         for gap, rested in ((0.0, False), (0.0003, False), (0.01, True)):

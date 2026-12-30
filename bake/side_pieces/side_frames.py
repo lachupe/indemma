@@ -672,7 +672,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         return None
     seen, chosen, course, kit, client, ways, planks = set(), [], set(), set(), set(), set(), {}
     own = [sc.void_way(e) for rid in sorted(here) for e in edges_of.get(rid, ())]
-    remaining = rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city)
+    remaining = side_open.left_to_tower(frame_rooms, rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city), own)
     own = [hill_front(here, e) for e in own]
     world["ring_edges"] = [e for e in own if edge_deck(here, e) == deck]
     world["storey_edges"] = own
