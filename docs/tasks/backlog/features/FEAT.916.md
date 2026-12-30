@@ -41,11 +41,13 @@ Fact and owner: fight.side, now `src/runtime/session/fight_sides.gd:whose` (was 
 
 `tests/first_press_smoke.gd` (new, from friend_guard_smoke), `tests/fight_sides_smoke.gd` (new, from friend_sides_smoke), `exact_target_smoke`,
 `action_cutover_smoke`, `armed_actions_smoke`, `smart_panel_smoke`, `action_model_smoke`, `action_rules_smoke`, `room_card_smoke`,
-`thing_card_smoke`, `crowd_smoke`, `fight_wells_smoke`, `combat_smoke`, `profile_creation_smoke`, `scripts_compile_smoke`;
+`badges_smoke`, `input_routing_smoke`, `client_verbs_smoke`, `thing_card_smoke`, `crowd_smoke`, `fight_wells_smoke`, `combat_smoke`, `profile_creation_smoke`, `scripts_compile_smoke`;
 `tests/test_mob_sides.py`, `tests/test_import_mobs.py`, `tests/test_fact_owners.py`, `tests/test_move_paths.py`.
 
 ## Decisions and evidence
 
+Two answers differ from before, both without the old marks: a help spell with a guard or keeper of the player's own side picked is aimed at
+him (ADR 0612, point 3); a keeper missing from the database whose name says the other side is shown as hostile in the room list.
 ADR 0612. The user decided the removal; the interface session decided what stays (sides, MUME's own refusals, no arming against players).
 
 ## Handoff / resume
