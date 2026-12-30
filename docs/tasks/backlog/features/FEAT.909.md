@@ -11,12 +11,13 @@ verification: {"scenario": "Room with people, chest, board and loot: at rest, ho
 topic_plan: "self"
 fast_check: "thing_outline_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "handed-over"
 branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
 worktree: "mume3d-hs-key"
 stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:56Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "fable", "day": "2026-12-30", "sha": "d33643a72fdc", "verdict": "land", "check": ["thing_outline_smoke"], "remaining": "a look at pictures from the game", "source": "storage/tmp/hardening/review-909-fable.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FEAT.909 — Ground circles only for selection and target; holding Alt outlines everything usable
@@ -70,3 +71,14 @@ Fable review of f2ccf3f8c2 (2026-12-30): HOLD for missing proof, no logic defect
 ## Note 2026-12-30
 
 The user, 2026-12-30: "The highlight should appear after a brief delay, i guess. Like 300ms or 400ms". Set to 300 ms after Alt goes down, so Alt+W and the like do not flash; hover stays instant.
+
+## Independent review 2026-12-30 · d33643a72fdc · fable
+
+- reviewer: fable
+- day: 2026-12-30
+- sha: d33643a72fdc
+- verdict: land
+- check: thing_outline_smoke
+- remaining: a look at pictures from the game
+- source: storage/tmp/hardening/review-909-fable.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
