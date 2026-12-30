@@ -1,13 +1,15 @@
 ---
 id: "FIX.2362"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 review: {"reviewer": "Opus reviewer a6b6b4893fa54d056 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "42364c3324", "verdict": "land", "check": ["elven_lids_map_smoke", "town_sides_smoke"], "source": "storage/topics/bugfixing-1230/review-300.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+user_word: {"quote": "close", "day": "2026-12-30", "source": "Bugfixing session chat, answering: May I close FIX.2361, FIX.2362, FIX.2363 and FIX.2364 without pictures?", "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+closed: "2026-12-30"
 ---
 
 # FIX.2362 — Planned roofs missing or short: rooms 1763 and 1776, and three town towers and stairs 3774 3775 3781
@@ -69,3 +71,9 @@ Request: the user, 2026-12-30: "I want them ticketed". From the red tests of pac
 ## Decisions and evidence
 
 30 Dec: House kit (bc410bdf) built it: 42364c3324, 3ab8da32da. On main. Review 300 says close. Not closed by the tool because no landed commit carries this ticket's Fixes: line; the user's word is asked.
+
+## Closed by the user, 2026-12-30
+
+> close
+
+Source: Bugfixing session chat, answering: May I close FIX.2361, FIX.2362, FIX.2363 and FIX.2364 without pictures?. Recorded by 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a.
