@@ -57,3 +57,7 @@ The user decided, 2026-12-30, asked to choose between A (put the whole tower in 
 ## Note 2026-12-30
 
 Build table (middle, size). 5588 (320,-70) 1x1 to (319.5,-69) 2x1; 5587 (321,-70) to (321,-69); 5581 and 5584 1x2 to 1x1 in row -68; armoury 5638 and roof 5637 0.5x1 to 0.5x2 at (319.25,-67.5), over the guard room too; cellar 5599 to (320,-69) under 5588; 5598 to (321.5,-69) 2x1, reaching under 5586; 5591 to 5595, 5596, 5597, 5600 and 123172 to 123187 three cells north with them. Gatehouse, battlements, temple and crypt stay. Looks: no grass on 5633 and 5637, less rubble in 5635, 5631 and 5704.
+
+## Note 2026-12-30
+
+Built at 374ba16977 (30 rooms), gate passed, but the review held it: the stair from 5587 would end under 5630's floor and 5630's south door would open on air. Amended by me, within the user's aligned plan: 5588 1.5x1 at (319.25,-69), 5587 1.5x0.5 at (320.75,-69.25) two storeys high with the engine's own stair, 5630 1.5x0.5 at (320.75,-68.75), 5631 1.5x1 at (319.25,-69) over 5588. All outer walls stay flush.
