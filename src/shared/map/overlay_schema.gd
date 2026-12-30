@@ -267,7 +267,7 @@ static func without_auto(entry: Dictionary) -> Dictionary:
 			result.erase(field)
 	return result
 const FOOTPRINT_REACH: float = 256.0
-const PORTAL_LOOKS: Array[String] = ["none", "door", "model"]
+const PORTAL_LOOKS: Array[String] = ["none", "door", "model", "unseen"]
 
 static func space_error(patch: Dictionary) -> String:
 	if patch.has("members") and not SpaceIds.is_rejected(patch):
@@ -328,7 +328,7 @@ static func valid_portals(value: Variant) -> bool:
 					if not across or not finite_number(given) or float(given) <= 0.0 or float(given) > FOOTPRINT_REACH or not said.has("size"):
 						return false
 				"look":
-					if not given in PORTAL_LOOKS:
+					if not given in PORTAL_LOOKS or (str(given) == SpaceSchema.LOOK_UNSEEN and not across):
 						return false
 				"stands":
 					if not (given is String and given == "room"):

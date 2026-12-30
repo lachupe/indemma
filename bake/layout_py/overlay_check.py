@@ -125,7 +125,7 @@ LAYOUTS = ("held", "named", "over")
 SPACE_ORIGINS = ("rule", "hand", "pandora")
 SPACE_WALLS = ("dungeon",)
 SPACE_STATES = (space_ids.REJECTED, space_schema.ACCEPTED)
-PORTAL_LOOKS = ("none", "door", "model")
+PORTAL_LOOKS = ("none", "door", "model", "unseen")
 LINE_ORIGINS = ("hand", "macro", "relax", "pandora", "relief", "reading")
 CLIMB_RISE = (0.3, 13.8)
 CLIMB_RUN = (3.0, 12.5)
@@ -302,7 +302,7 @@ def valid_portal_field(field, given, said, across):
     if field == "over_line":
         return across and finite_number(given) and 0.0 < float(given) <= FOOTPRINT_REACH and "size" in said
     if field == "look":
-        return among(given, PORTAL_LOOKS)
+        return among(given, PORTAL_LOOKS) and (given != space_schema.LOOK_UNSEEN or across)
     if field == "stands":
         return given == "room"
     if field == "icon":

@@ -33,6 +33,10 @@ The spec (JSON; tools/place_by_hand/grey_havens.json is a whole one):
                 "house:map:1773": {"state": "rejected", "evidence": "..."}},
      "watch": [1747]}                             # more rooms `check` looks at
 
+A room line's `drop` ({field: the value it holds}) takes that field out of the layer's line, where it holds exactly that value; any other
+value is newer work, kept and listed "refused". The spec that stated the field keeps its statement: its plain re-apply reads the field as taken
+out by hand (FIX.256) and does not write it again; `--force` would.
+
 `map:<adra id>` anywhere (a room, an anchor, inside a space's or a frame's id) is written as the key the overlay files
 use: mume:<server id>, else mm:<id> (stable_keys()). A room's `at` is the middle of its
 rectangle in cells of the frame, and its storey; `size` its width east and depth north (the layer is schema 2, which
@@ -129,7 +133,7 @@ def stated(spec):
     for move in spec.get("rooms", []):
         if "room" not in move:  # a line apply cannot write (grey_havens_city.json's three without a room)
             continue
-        fields = list(move.get("fields", {}))
+        fields = list(move.get("fields", {})) + list(move.get("drop", {}))
         if "at" in move:
             fields.append("local" if move.get("frame") else "position")
         if "size" in move:
@@ -892,6 +896,7 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False, answer=None):
         print("note: %s's `was`%s ignored (FIX.501: the tool reads each room's base from the layout)%s"
               % (spec["name"], " and `queries` are" if "queries" in spec else " is",
                  ": " + ", ".join(stated) if stated else ""), file=sys.stderr)
+    dropped = []
     moving = {move["room"][4:] for move in spec.get("rooms", []) if "at" in move}
     found = bases(moving) if moving and not drift else {}
     for move in spec.get("rooms", []):
@@ -920,6 +925,14 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False, answer=None):
         # are; the spec's evidence names them, since such a field carries no evidence of its own.
         for field, value in move.get("fields", {}).items():
             entry[field] = value
+        for field, value in move.get("drop", {}).items():
+            if field not in entry:
+                continue
+            if entry[field] == value:
+                del entry[field]
+                dropped.append((keys[id], field))
+            else:
+                refused.append("rooms %s %s (holds another value than the spec drops)" % (keys[id], field))
         if "size" in move:
             room_size(entry, move["size"], frame, "%s; the size its position's evidence gives %s" % (move["evidence"].split(":")[0], tag))
         held = before.get("rooms", {}).get(keys[id], {})
@@ -944,7 +957,7 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False, answer=None):
     if not force or not drift:
         # What take_out_dead() took is not put back (FIX.593).
         held = copy.deepcopy(before)
-        for key, field, _ in taken_out:
+        for key, field in dropped + [(key, field) for key, field, _ in taken_out]:
             held.get("rooms", {}).get(key, {}).pop(field, None)
         refused.extend(keep_dropped(held, layer, whole=not force, tag=tag, only=DESCRIPTIVE if force else None, replaced=replaced))
     refuse_lost_spaces(before, layer, spec, keys, replaced)
