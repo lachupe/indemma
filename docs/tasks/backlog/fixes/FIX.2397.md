@@ -11,12 +11,13 @@ verification: {"scenario": "A push leaves out a picture only when a .glb of the 
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_store_check tests.test_store_pack_push tests.test_store_upload"
 deep_check: "Pull into an empty checkout from a trial store without the duplicate pictures and compare every pack file's sha256 with a checkout pulled today"
-implementers: ["Repository sizes", "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"]
 stage: "in-progress"
 branch: "fix/2397-store-duplicates"
 worktree: "mume3d-fix-2397"
 stage_note: "Step 1 only: push leaves duplicate pictures out, pull writes them back. Tested against a local bare repository, never GitHub."
 assignment: {"session": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "name": "Repository sizes", "machine": "archalpha", "worktree": "mume3d-fix-2397", "branch": "fix/2397-store-duplicates", "started": "2026-12-30T11:25:04Z"}
+implementers: ["Repository sizes", "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"]
+review: {"reviewer": "indemma-reviewer (fresh context)", "day": "2026-12-30", "sha": "d6f5ca18fb07", "verdict": "land", "check": ["test_store_inside.py"], "source": "<storage>/fix2397/review/findings.md", "topic": {}, "recorded_by": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"}
 ---
 
 # FIX.2397 — The store repository is 7.4 GB and growing: stop storing pictures twice, start a fresh repository, guard its size
@@ -184,3 +185,13 @@ Validation: independent review "land" for that commit; the landing gate's result
 Next action: the user's word on landing step 1 and on the switch above.
 Blockers / unverified: the user's word on the new repository, the rename and the pause; where the bundle of 2026-10-29 is. `test_store_upload` failed once in
 21 runs on a loaded machine, cause not found.
+
+## Independent review 2026-12-30 · d6f5ca18fb07 · indemma-reviewer (fresh context)
+
+- reviewer: indemma-reviewer (fresh context)
+- day: 2026-12-30
+- sha: d6f5ca18fb07
+- verdict: land
+- check: test_store_inside.py
+- source: <storage>/fix2397/review/findings.md
+- recorded_by: afbcd126-1744-5fc6-b9a8-1d68f64c9df8
