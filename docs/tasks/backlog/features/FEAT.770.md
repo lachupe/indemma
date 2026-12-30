@@ -36,13 +36,13 @@ Fact and owner: the client's own messages; owner `CommsFeed.on_system()`, fed by
 - A channel set kept before this shows System; switched off it stays off and gives no dot.
 - With one speech channel and System shown, a quick reply still goes to that channel.
 - The answer to a typed `#` command stays in the Log.
-- Three pings in a row without a reply while playing: red "no reply" in the ping field, a broken red link mark, one red line above the bars and under System; the return is said.
+- Three pings in a row without a reply while MUME is connected: red "no reply" in the ping field, a broken red link mark, one red line above the bars and under System; the return is said.
 - A closed connection stands once under System with its reason, beside the start window's notice.
 
 ## Validation
 
 `wave4_text_core_smoke` (channel, order, dot, kept switch, reply), `menu_smoke` (told failure under System and not in the Log),
-`log_hookup_smoke` (lost connection under System), `link_quality_smoke` and `top_strip_smoke` (ping field and link mark), `wave4_dialogs_smoke`, then `tools/quick_gate.sh --landing`. A look by the user in the game.
+`log_hookup_smoke` (lost connection under System), `mumecore_godot_smoke` (the true reason, through the built-in core), `link_quality_smoke` and `top_strip_smoke` (ping field and link mark), `wave4_dialogs_smoke`, then `tools/quick_gate.sh --landing`. A look by the user in the game.
 
 ## Decisions and evidence
 
