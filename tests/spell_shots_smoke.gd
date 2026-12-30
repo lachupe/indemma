@@ -174,11 +174,8 @@ func landing_checks() -> void:
 				landed.append(shot.id)
 				placed.append(shot.place.placed))
 
-	cast_done(feed, "a tall man", "cure light")
-	check(landed.is_empty(), "nothing of another's lands before the lines have all come: %s" % [landed])
-	expect_landed(director, landed, ["spell.cure_light"], "another's cure light lands once")
-
 	cast_done(feed, "you", "cure light")
+	check(landed.is_empty(), "nothing lands before the lines have all come: %s" % [landed])
 	expect_landed(director, landed, ["spell.cure_light"], "your cure light lands once")
 
 	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))

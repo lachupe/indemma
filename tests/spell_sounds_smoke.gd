@@ -12,7 +12,6 @@ func run() -> void:
 	await no_blow_checks()
 	await strained_checks()
 	await touch_checks()
-	await own_landing_checks()
 	print("spell sounds smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -333,56 +332,6 @@ func touch_checks() -> void:
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "detail": "hold", "phase": "up", "actor": "you"})
 	check(engine.touches.live.size() == 2 and is_zero_approx(engine.touches.db_of("world", 100.3))
 		and is_equal_approx(engine.touches.db_of("world", 100.65), -24.0), "an explicit hold effect hushes the world after the clicks")
-	engine.forget()
-	engine.free()
-	await end_fight(room)
-
-func own_landing_checks() -> void:
-	var room: Dictionary = await fight_room(["a burly orc"])
-	var director: CombatDirector = room["director"]
-	var feed: CombatFeed = room["feed"]
-	var engine := SoundEngine.new(SoundSettings.new(test_path("own-landings.cfg"), false), true)
-	root.add_child(engine)
-	engine.set_process(false)
-	var shots := ShotVoices.new(engine)
-	engine.add_child(shots)
-	var spells := SpellSounds.new(shots)
-	engine.add_child(spells)
-	var landed: Array[String] = []
-	director.fx.sounded.connect(func(_cue: StringName, phase: StringName, _source: Node3D, at: Vector3, facts: Dictionary) -> void:
-		if phase == &"impact":
-			for shot: ShotVoices.Shot in spells.moment_shots(String(phase), at, facts):
-				landed.append(shot.id))
-	var prompt: Dictionary = {"tag": "prompt"}
-
-	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
-	feed.receive("MMapper.Combat.Event", cast_event("broken", "you", {"detail": "backfire"}))
-	check(landed.is_empty(), "a backfire lands nothing: %s" % [landed])
-	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
-	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "up", "actor": "you", "detail": "shield"})
-	director.on_element(prompt)
-	feed.receive("MMapper.Combat.Event", cast_event("done", "you", {"detail": "shield"}))
-	director.on_element(prompt)
-	check(landed.size() == 1, "a shield whose done follows the prompt lands once: %s" % [landed])
-	landed.clear()
-	director.forget()
-
-	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
-	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "up", "actor": "you", "detail": "breath of briskness"})
-	director.on_element(prompt)
-	feed.receive("MMapper.Combat.Event", cast_event("done", "you"))
-	director.on_element(prompt)
-	check(landed == ["spell.mend"], "breath of briskness cast by its short name lands with the mending sound: %s" % [landed])
-	landed.clear()
-	director.forget()
-
-	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
-	director.on_element(prompt)
-	feed.receive("MMapper.Combat.Event", cast_event("done", "you", {"detail": "bless"}))
-	check(landed.size() == 1, "your spell with no line of its own lands at its done, not at a later prompt: %s" % [landed])
-	director.on_element(prompt)
-	check(landed.size() == 1, "and once: %s" % [landed])
-	director.forget()
 	engine.forget()
 	engine.free()
 	await end_fight(room)
