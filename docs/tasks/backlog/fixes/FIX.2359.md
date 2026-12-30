@@ -1,22 +1,21 @@
 ---
 id: "FIX.2359"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "connected_profile_smoke over a change of character in every packet order"}
 topic_plan: "self"
 fast_check: "connected_profile_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59"
-worktree: "mume3d-bf-1784"
-stage_note: "In the no-bake branch, landing gate green; PLEASE LAND sent 2026-12-30"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59", "started": "2026-12-30T02:08:47Z"}
+landed: "08e9f21c0a9a 2026-12-30"
+landed_work: "9f91290b0a37"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 connected_profile_smoke over a change of character in every packet order"
 ---
 
 # FIX.2359 — A change of character can count the first room for the character that left, or not at all

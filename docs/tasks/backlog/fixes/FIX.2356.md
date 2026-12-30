@@ -1,23 +1,22 @@
 ---
 id: "FIX.2356"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "the nearer room is built first in a shared test process"}
 topic_plan: "self"
 fast_check: "room_ladder_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "b3043ab402c5", "verdict": "land", "check": ["room_ladder_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59"
-worktree: "mume3d-bf-2311"
-stage_note: "In the no-bake branch, landing gate green; PLEASE LAND sent 2026-12-30"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2311", "branch": "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59", "started": "2026-12-30T02:09:01Z"}
+landed: "76f8764be61a 2026-12-30"
+landed_work: "9f91290b0a37"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "b3043ab402c5", "verdict": "land", "check": ["room_ladder_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "76f8764be61a 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged b3043ab402c5) \u00b7 planned: scenario \u00b7 the nearer room is built first in a shared test process"
 ---
 
 # FIX.2356 — A farther room can overtake a nearer one while the land fills (room_ladder_smoke red in full gates)

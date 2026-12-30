@@ -1,22 +1,21 @@
 ---
 id: "FIX.2349"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "Things measured against a rough cave ceiling meet the rock as it is drawn"}
 topic_plan: "self"
 fast_check: "ceilings_smoke"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59"
-worktree: "mume3d-bf-1784"
-stage_note: "In the no-bake branch, landing gate green; PLEASE LAND sent 2026-12-30"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59", "started": "2026-12-30T02:09:15Z"}
+landed: "44cfb23dfbbe 2026-12-30"
+landed_work: "9f91290b0a37"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Things measured against a rough cave ceiling meet the rock as it is drawn"
 ---
 
 # FIX.2349 — Rock ceilings are told up to a third of a metre away from where they are drawn

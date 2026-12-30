@@ -1,23 +1,22 @@
 ---
 id: "FIX.2354"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "an item operation ending during the refresh's read asks the carried list again"}
 topic_plan: "self"
 fast_check: "quiet_room_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "6d24088bdeb3", "verdict": "land", "check": ["quiet_room_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-173.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59"
-worktree: "mume3d-bf-2354"
-stage_note: "In the no-bake branch, landing gate green; PLEASE LAND sent 2026-12-30"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2354", "branch": "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59", "started": "2026-12-30T02:08:36Z"}
+landed: "6d24088bdeb3 2026-12-30"
+landed_work: "9f91290b0a37"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "6d24088bdeb3", "verdict": "land", "check": ["quiet_room_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-173.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "6d24088bdeb3 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (4 commit(s) with changes after the judged 6d24088bdeb3) \u00b7 planned: scenario \u00b7 an item operation ending during the refresh's read asks the carried list again"
 ---
 
 # FIX.2354 — An item action during a hidden room read can leave the carried list unrefreshed
