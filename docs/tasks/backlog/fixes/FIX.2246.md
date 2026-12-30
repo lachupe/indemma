@@ -80,3 +80,7 @@ Verified 30 Dec on published world-b57018b5, Git objects matched main df6f5363f5
 ## Note 2026-12-30
 
 From the dwarven house-kit session, now in House kit's door scope: WaySeat.LEAF_OF (src/runtime/rooms/way_seat.gd:12, 56-70) still falls back to wallkits/mannish/door-leaf when the opening's shape does not match (way_object.gd:451; tests/model_seat_smoke.gd:9). No place where it shows is known yet. Goes with fix/dwarf-retire-probes-1229 after Bake 2.
+
+## Note 2026-12-30
+
+Built: fix/2246-seated-arch-leaf-1230 @ f6841fc6dc, 2 real entrances, four smokes green. Open: architect's review, picture of both doorways, landing gate.
