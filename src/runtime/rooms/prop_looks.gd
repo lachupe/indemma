@@ -142,7 +142,7 @@ static func garden_crossing(catalogue: MapCatalogue, id: String, key: String, lo
 		return look
 	var fit: Dictionary = slot[BridgeModel.FIT_SLOT]
 	if piece == BridgeModel.GARDEN:
-		var under := GardenCrossing.room_under(catalogue.layout, id)
+		var under := RoomFloor.room_under(catalogue.layout, id)
 		if not under.is_empty():
 			fit[BridgeModel.CROSSING] = {GardenCrossing.DROP: GardenCrossing.drop_under(catalogue.layout, id, under)}
 		return look

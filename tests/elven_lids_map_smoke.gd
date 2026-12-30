@@ -170,7 +170,7 @@ func garden_crossing(laid: BakedMapLoad.Loaded) -> void:
 	var arches := 0
 	for id: String in map.room_table.ids():
 		var deck := layout.ground.deck_over(id)
-		if not deck.is_empty() and BakedRooms.flag(map, deck, "bridge") and not layout.realised(deck):
+		if not deck.is_empty() and BakedRooms.flag(map, deck, "bridge"):
 			over_rooms += 1
 			check(RoomFloor.bridge_bed(map, deck) != RoomFloor.Bed.DRY, "No dry bed is laid over the floor of %s" % id)
 		if not BakedRooms.flag(map, id, "bridge"):
@@ -182,7 +182,7 @@ func garden_crossing(laid: BakedMapLoad.Loaded) -> void:
 			continue
 		arches += 1
 		var fit := TypedRead.dict(TypedRead.dict(slot, BridgeModel.FIT_SLOT), BridgeModel.CROSSING)
-		var under := GardenCrossing.room_under(layout, id)
+		var under := RoomFloor.room_under(layout, id)
 		check(TypedRead.num(fit, GardenCrossing.DROP) > 3.0, "The arch %s knows how high it stands" % id)
 		check(TypedRead.num(fit, GardenCrossing.FOOT) < maxf(layout.rect_of(under).size.x, layout.rect_of(under).size.y), "and its far foot is in the room below")
 		check(GardenCrossing.carries(map, under, "up", "stairs", "stone") and GardenCrossing.carries(map, id, "down", "stairs", "stone"), "Both ends of its stair are one flight")

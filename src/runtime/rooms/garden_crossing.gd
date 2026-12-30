@@ -38,7 +38,7 @@ static func arch_fit(catalogue: MapCatalogue, id: String, key: String) -> Dictio
 	if TypedRead.text(BridgeCatalogue.room(key), "rails") != "carved":
 		return {}
 	var layout := catalogue.layout
-	var under := room_under(layout, id)
+	var under := RoomFloor.room_under(layout, id)
 	if under.is_empty():
 		return {}
 	for side: int in MapLayout.HORIZONTAL.size():
@@ -56,12 +56,6 @@ static func arch_fit(catalogue: MapCatalogue, id: String, key: String) -> Dictio
 			return {METRES: Vector3(dims[axis], scale, scale), TOWARD: toward, FOOT: absf(edge - layout.rect_of(id).get_center()[axis]) - 0.3,
 				DROP: drop_under(layout, id, under)}
 	return {}
-
-static func room_under(layout: MapLayout, id: String) -> String:
-	for other: String in layout.taken_by(layout.rect_of(id), layout.frame_of(id), layout.storey_of(id) - 1):
-		if layout.ground.deck_over(other) == id:
-			return other
-	return ""
 
 static func drop_under(layout: MapLayout, id: String, under: String) -> float:
 	var frame := layout.frame_of(id)
