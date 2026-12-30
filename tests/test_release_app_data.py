@@ -77,6 +77,31 @@ class AppData(unittest.TestCase):
             self.assertEqual(f.read(), "naturei")
         self.assertTrue(os.path.isfile(os.path.join(out, "data", "world", "height.bin")))
 
+    def test_a_picture_the_store_keeps_inside_its_model_is_packed(self):
+        with open(os.path.join(self.store, "packs/nature/a.png"), "rb") as f:
+            picture = f.read()
+        before = app_data.members(self.store, self.parts)
+        with open(os.path.join(self.store, "packs/nature/tree.glb"), "wb") as f:
+            f.write(b"model" + picture)
+        with open(os.path.join(self.store, "packs/nature.inside.json"), "w") as f:
+            json.dump({"a.png": {"glb": "tree.glb", "at": 5, "bytes": len(picture)}}, f)
+        git(self.store, "rm", "-q", "packs/nature/a.png")
+        git(self.store, "add", "-A")
+        git(self.store, "commit", "-q", "-m", "inside")
+        commit = git(self.store, "rev-parse", "HEAD")
+        self.parts["store_commit"] = commit
+        out = {}
+        for path, at, store, source in app_data.members(self.store, self.parts):
+            out[path] = app_data.content(self.store, at, store, source)
+        self.assertEqual(set(out) - {path for path, *_ in before}, {"assets/nature/tree.glb"})
+        self.assertEqual(out["assets/nature/a.png"], picture)
+        os.remove(os.path.join(self.store, "packs/nature/tree.glb"))
+        git(self.store, "add", "-A")
+        git(self.store, "commit", "-q", "-m", "model gone")
+        self.parts["store_commit"] = git(self.store, "rev-parse", "HEAD")
+        with self.assertRaisesRegex(ValueError, "a.png"):
+            self.tarball("broken.tar.gz")
+
     def test_another_pack_version_is_refused(self):
         self.parts["packs"]["ground"]["sha256"] = "0" * 64
         with self.assertRaises(ValueError):

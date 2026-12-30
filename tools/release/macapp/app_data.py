@@ -6,6 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.dirname(HERE))
 import native_store as ns
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
+from tools import store_inside  # noqa: E402
 
 PACKS = ("ground", "mountain", "nature")
 PREFIX = "appdata-"
@@ -40,17 +41,27 @@ def members(repo, p):
             raise ValueError(f"{pack['store']}.json at {commit[:12]} is not the version data/store.json records")
         listing = git(repo, "ls-tree", "-r", "-z", "--name-only", commit, pack["store"] + "/").decode()
         for path in filter(None, listing.split("\0")):
-            out.append((pack["folder"] + path[len(pack["store"]):], commit, path))
+            out.append((pack["folder"] + path[len(pack["store"]):], commit, pack["store"], path[len(pack["store"]) + 1:]))
+        for path in store_inside.index_at(repo, commit, pack["store"]):
+            if f"{pack['store']}/{path}" not in listing.split("\0"):
+                out.append((f"{pack['folder']}/{path}", commit, pack["store"], path))
     current = git(repo, "show", f"{p['store_commit']}:maps/current.txt").decode().strip()
-    out.append((MAP, p["store_commit"], f"maps/{current}"))
+    out.append((MAP, p["store_commit"], "maps", current))
     return sorted(out)
+
+
+def content(repo, commit, store, source):
+    data = store_inside.at_commit(repo, commit, store, source)
+    if data is None:
+        raise ValueError(f"{store}/{source} is not in the store at {commit[:12]}, nor inside a .glb of its pack")
+    return data
 
 
 def pack(repo, tarball, p=None):
     p = p or parts()
     raw = io.BytesIO()
     with tarfile.open(fileobj=raw, mode="w", format=tarfile.PAX_FORMAT) as tar:
-        files = [(path, git(repo, "show", f"{commit}:{source}")) for path, commit, source in members(repo, p)]
+        files = [(path, content(repo, commit, store, source)) for path, commit, store, source in members(repo, p)]
         files.append(("appdata-key.json", json.dumps({"key": ns.key_of(p), **p}, indent=1, sort_keys=True).encode()))
         for path, data in sorted(files):
             info = tarfile.TarInfo(path)

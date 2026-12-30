@@ -152,7 +152,7 @@ class LandParallelUpload(unittest.TestCase):
         self._git(self.tmp, 'clone', '-q', self.bare_code, self.main_wt)
         self._git(self.main_wt, 'config', 'user.email', 'lachupe@gmail.com')
         self._git(self.main_wt, 'config', 'user.name', 'Test')
-        for rel in ('tools/land.sh', 'tools/store.sh', 'tools/store_check.py', 'tools/store_upload.py',
+        for rel in ('tools/land.sh', 'tools/store.sh', 'tools/store_check.py', 'tools/store_upload.py', 'tools/store_inside.py',
                     'tools/store_paths.py', 'tools/release_set.py', 'tools/house_pack.py', 'tools/texture_imports.py',
                     'tools/lib/land_turns.sh', 'tools/lib/conflict_resolvers.sh', 'tools/lib/path_lists.sh',
                     'tools/lib/disk_floor.sh', 'tools/lib/stale_tools.sh', 'tools/machine.sh', 'tools/lib/machine.sh'):
