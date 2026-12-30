@@ -6,23 +6,22 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The acceptance's click or press acts at once on what the player aimed at"}
+topic_plan: "self"
+fast_check: "click_views_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2374 — Doors of unvisited houses in explorer mode are seen but cannot be clicked
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: a session, 2026-12-30, from reading the code (details in the notes below).
+Outcome: a door that is seen in the front of an unvisited house can be clicked like any other door.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In Discovery mode a click on the door in the front of an unvisited house acts on that door; a check red before.
+- Hidden doors are not given away by hovering or clicking (ADR 0504).
 
 ## Validation
 
