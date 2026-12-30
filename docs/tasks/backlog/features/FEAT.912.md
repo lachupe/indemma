@@ -61,3 +61,7 @@ The user, 2026-12-30, on the street at 9.2 m instead of 4.6 m: "If this is what 
 ## Note 2026-12-30
 
 Job A done: the rock shell with its seven openings, feat/912-gabil-cavern-1230 @ da1a0d95e9. Outline within 1.5 m of the old box line 60 to 11 percent, longest straight stretch 24 to 12 m, black from 36 m over all three peaks, no open edges. Mesh checks only: no Godot, no bake, frame compare still to run. Job B (street heights, slope, drawing, pool water) in work; job C (client) after it.
+
+## Note 2026-12-30
+
+Architect's next checks on the shell before a bake: full width at the thresholds, the 4 cm sill offsets, the 153 floor samples without floor, wall slivers, reveal edges recounted; then the 64-tread stair with the gallery views. The evenly spaced ledges of the wall go with FEAT.920. Job B is at c811051b1e; job C (client) in work.
