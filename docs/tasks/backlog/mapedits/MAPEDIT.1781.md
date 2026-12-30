@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "67c23aa10ebe24720fc6e2bd84e5b7d1"
 requested_at: "2026-12-30T00:03:52Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "A person stands in a room with loot: the person is not listed as loot", "visual": "Seen in the game: the person is not listed as loot"}
+topic_plan: "self"
+fast_check: "loot_dialog_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1781 — this is not loot!
