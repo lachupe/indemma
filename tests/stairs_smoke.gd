@@ -158,7 +158,7 @@ func geometry_checks() -> void:
 			else str(view.anchors["exit:down"].get("joined", "")) if bool(view.anchors["exit:down"].get("well", false)) else "apart"
 		wells[str(view.anchors["exit:up"]["way"]) + " " + view.terrain] = joined
 		for direction: String in ["up", "down"]:
-			var found: Dictionary = measure_way(view, direction)
+			var found: Dictionary = measure_way(view, direction, catalogue)
 			var kind: String = str(view.anchors["exit:" + direction]["way"])
 			check(bool(found["fits"]), "%s %s in %s: %s" % [kind, direction, view.terrain, found])
 			worst[kind + " " + direction + " " + view.terrain] = found["summary"]
@@ -476,7 +476,7 @@ func ground_way_checks(view: MapRoomView, direction: String, room_end: Dictionar
 		check(WayShape.in_room(direction, anchor, walked[i]).is_equal_approx(profile[i]), said + ": the walked way over the ground keeps its points")
 	well.free()
 
-func measure_way(view: MapRoomView, direction: String) -> Dictionary:
+func measure_way(view: MapRoomView, direction: String, catalogue: MapCatalogue) -> Dictionary:
 	var result: Dictionary = {"fits": true}
 	var problems: PackedStringArray = []
 	var anchor: Dictionary = view.anchors["exit:" + direction]
@@ -531,7 +531,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	if not Rect2(-8, -8, 16, 16).grow(WayMouth.reach() if direction == "down" and not ruin else 0.0).encloses(flat):
 		problems.append("outside the room %s" % flat)
 	var top: float = box.end.y
-	if direction == "up" and not ruin and leaf_railed(view, node, kind, anchor):
+	if direction == "up" and not ruin and leaf_railed(catalogue, view, node, kind, anchor):
 		var place: Transform3D = view.global_transform.affine_inverse() * node.global_transform
 		place.origin.y = foot
 		var size := WayShape.size_of(anchor)
@@ -673,10 +673,10 @@ func tree_checks() -> void:
 	check(stands_in(solid_flat(view, tree), well), "and one in its trunk is: %s" % solid_flat(view, tree))
 	view.free()
 
-static func leaf_railed(view: MapRoomView, node: Node3D, kind: String, anchor: Dictionary) -> bool:
+static func leaf_railed(catalogue: MapCatalogue, view: MapRoomView, node: Node3D, kind: String, anchor: Dictionary) -> bool:
 	var size := WayShape.size_of(anchor)
 	var ledge: bool = kind == "stairs" and str(anchor.get("way_material", "")) == "stone" \
-		and not KitStair.ledge_kit(view.catalogue_of(), view.id, "up", view.wall_kit, size).is_empty()
+		and not KitStair.ledge_kit(catalogue, view.id, "up", view.wall_kit, size).is_empty()
 	return kind in ["stairs", "winding"] and node.has_node("StairParts") and KitStair.has_tracery(view.stair_kit(), size, true) \
 		and not KitStair.broken_at(view.id, "up") and not ledge
 
@@ -889,7 +889,7 @@ func map_checks(map_path: String) -> void:
 			sampled += 1
 			check(view.anchors.has("exit:" + direction), "Room %s (%s) %s has its way's anchor" % [id, world.room_table.name_of(id), key])
 			if view.anchors.has("exit:" + direction):
-				var found: Dictionary = measure_way(view, direction)
+				var found: Dictionary = measure_way(view, direction, world)
 				measured += 1
 				check(bool(found["fits"]), "Room %s (%s) %s %s: %s" % [id, world.room_table.name_of(id), key, view.terrain, found["summary"]])
 				for gap: String in ["wall_gap", "prop_gap", "spot_gap"]:
@@ -932,7 +932,7 @@ func map_checks(map_path: String) -> void:
 		window.roofing.set_ceilings(true)
 		var view: MapRoomView = window.views[id]
 		for direction: String in ["up", "down"]:
-			var found: Dictionary = measure_way(view, direction)
+			var found: Dictionary = measure_way(view, direction, world)
 			var anchor: Dictionary = view.anchors["exit:" + direction]
 			print("Room %s %s: %s %s at %s%s: %s" % [id, direction, anchor["way"], anchor["placed_by"], anchor["at"],
 				" (%s)" % anchor["joined"] if anchor.has("joined") else "", found["summary"]])
