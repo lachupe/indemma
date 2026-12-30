@@ -168,7 +168,8 @@ class Work extends RefCounted:
 		while reach < piece.y - 6.0:
 			var wide := 0.5 + 1.1 * noise(reach, row)
 			var here := reach + 0.4 + (5.0 - wide) * noise(row, reach)
-			if noise(reach + 1.0, row) < 0.3 and (here > clear or here + wide < -clear):
+			var walked := 1.0 - clampf((absf(here) - clear) / 12.0, 0.0, 1.0)
+			if noise(reach + 1.0, row) < lerpf(0.12, 0.5, walked) and (here > clear or here + wide < -clear):
 				found.append(Vector3(from, here, 0.0))
 				found.append(Vector3(here, here + wide, 1.0))
 				from = here + wide
@@ -454,16 +455,19 @@ class Work extends RefCounted:
 		var tone := maxf(wall_tone(wall, along) * 0.3, 0.04)
 		var at_wall := spot_on(wall, along, high, 0.0)
 		var tip := spot_on(wall, along, high + 0.25, 0.6)
-		limb(built.dressed, at_wall, tip, 0.09, 0.09, 4, colour("wall"), tone)
-		limb(built.dressed, tip, tip + Vector3.UP * 0.45, 0.12, 0.34, 6, colour("wall"), tone)
+		limb(built.dressed, at_wall, tip, 0.09, 0.09, 4, colour("fixture"), tone)
+		if noise(along, high) > 0.25:
+			limb(built.dressed, tip, tip + Vector3.UP * 0.45, 0.12, 0.34, 6, colour("fixture"), tone)
 
 	func lamp(wall: Dictionary[String, Vector2], along: float, high: float) -> void:
 		var tone := maxf(wall_tone(wall, along) * 0.3, 0.04)
 		var held := spot_on(wall, along, high, 0.7)
-		limb(built.dressed, spot_on(wall, along, high + 1.0, 0.0), held + Vector3.UP * 0.9, 0.05, 0.05, 3, colour("wall"), tone)
-		limb(built.dressed, held + Vector3.UP * 0.9, held + Vector3.UP * 0.45, 0.03, 0.03, 3, colour("wall"), tone)
-		limb(built.dressed, held + Vector3.UP * 0.45, held, 0.1, 0.3, 6, colour("wall"), tone * 1.2)
-		limb(built.dressed, held, held + Vector3.DOWN * 0.25, 0.3, 0.05, 6, colour("wall"), tone * 0.7)
+		limb(built.dressed, spot_on(wall, along, high + 1.0, 0.0), held + Vector3.UP * 0.9, 0.05, 0.05, 3, colour("fixture"), tone)
+		limb(built.dressed, held + Vector3.UP * 0.9, held + Vector3.UP * 0.45, 0.03, 0.03, 3, colour("fixture"), tone)
+		if noise(high, along) < 0.35:
+			return
+		limb(built.dressed, held + Vector3.UP * 0.45, held, 0.1, 0.3, 6, colour("fixture"), tone * 1.2)
+		limb(built.dressed, held, held + Vector3.DOWN * 0.25, 0.3, 0.05, 6, colour("fixture"), tone * 0.7)
 
 	func hole(wall: Dictionary[String, Vector2], along: float, high: float) -> void:
 		var middle := spot_on(wall, along, high, 0.03)
@@ -801,6 +805,51 @@ class Work extends RefCounted:
 				var turn := TAU * j / 9.0
 				lump(x + minf(1.8, cos(turn) * (2.3 + noise(j, 2.0))), n + sin(turn) * (2.3 + noise(j, 4.0)) - 1.0, y, 0.45, j + 800, dim(at(x, n, y)))
 
+	func feet() -> PackedVector3Array:
+		var found := PackedVector3Array()
+		var piers := TypedRead.dict(data, "colonnade")
+		var size := TypedRead.dict(TypedRead.dict(data, "ribs"), "pier")
+		for along: Variant in TypedRead.arr(piers, "along"):
+			for hand: float in [-1.0, 1.0]:
+				found.append(Vector3(TypedRead.num_of(along), TypedRead.num(piers, "off") * hand, TypedRead.num(size, "foot") * TypedRead.num(size, "grow")))
+		var mouth := TypedRead.dict(data, "mouth")
+		var wide := TypedRead.num(mouth, "pier")
+		for hand: float in [-1.0, 1.0]:
+			found.append(Vector3(TypedRead.num(mouth, "x") + (TypedRead.num(mouth, "width") + wide) * 0.5 * hand,
+				TypedRead.num(bounds, "half") - wide * 0.5, wide * 0.5))
+		var statues := TypedRead.dict(data, "statues")
+		for entry: Variant in TypedRead.arr(statues, "stand"):
+			var spot := TypedRead.arr_of(entry)
+			found.append(Vector3(TypedRead.num_of(spot[0]), -TypedRead.num_of(spot[1]), TypedRead.num(TypedRead.dict(statues, "base"), "size") * 0.5))
+		return found
+
+	func age() -> Dictionary[String, Variant]:
+		var held := TypedRead.dict(data, "age")
+		var found: Dictionary[String, Variant] = {}
+		for name: String in ["worn", "base", "heap", "drift", "patchy", "stain", "nose_dust"]:
+			found[name] = TypedRead.num(held, name)
+		for name: String in ["dust_colour", "film"]:
+			var three := TypedRead.arr(held, name)
+			found[name] = Vector3(TypedRead.num_of(three[0]), TypedRead.num_of(three[1]), TypedRead.num_of(three[2]))
+		found["wander"] = reach_of(TypedRead.arr(held, "wander"))
+		var lanes := PackedVector4Array()
+		var halves := PackedFloat32Array()
+		for entry: Variant in TypedRead.arr(held, "lanes"):
+			var lane := TypedRead.arr_of(entry)
+			lanes.append(Vector4(TypedRead.num_of(lane[0]), -TypedRead.num_of(lane[1]), TypedRead.num_of(lane[2]), -TypedRead.num_of(lane[3])))
+			halves.append(TypedRead.num_of(lane[4]))
+		found["lanes"] = lanes
+		found["lane_half"] = halves
+		found["lane_count"] = lanes.size()
+		var stands := feet()
+		found["feet"] = stands
+		found["foot_count"] = stands.size()
+		found["room"] = Vector4(TypedRead.num(bounds, "west"), TypedRead.num(bounds, "east"), TypedRead.num(bounds, "half"), 0.0)
+		var foot := TypedRead.num(stair, "foot")
+		found["flight"] = Vector4(foot, foot + flight_long() + TypedRead.num(stair, "landing"), TypedRead.num(stair, "tread"), flight_long())
+		found["edge"] = Vector2(TypedRead.num(stair, "nose"), TypedRead.num(stair, "edge"))
+		return found
+
 	func looks() -> Dictionary[String, Material]:
 		var held := TypedRead.dict(data, "statues")
 		if _figure == null:
@@ -825,6 +874,15 @@ class Work extends RefCounted:
 				softer.roughness = TypedRead.num(asked, "rough")
 				softer.metallic_specular = TypedRead.num(asked, "shine")
 				_looks[role] = softer
+			var spread := age()
+			_looks["pale"] = _Stones.aged(_looks["pale"] as StandardMaterial3D, spread, false)
+			spread["edge"] = Vector2.ZERO
+			for role: String in ["body", "dark", "plaza", "joint", "break"]:
+				_looks[role] = _Stones.aged(_looks[role] as StandardMaterial3D, spread, false)
+			spread["lane_count"] = 0
+			spread["foot_count"] = 0
+			spread["room"] = Vector4(-1.0e6, 1.0e6, 1.0e6, 0.0)
+			_looks["figure"] = _Stones.aged(_looks["figure"] as StandardMaterial3D, spread, true)
 			var dark := StandardMaterial3D.new()
 			dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			dark.albedo_color = Color.BLACK

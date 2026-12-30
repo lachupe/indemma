@@ -102,6 +102,7 @@ func run() -> void:
 	_check_grooves(soup)
 	_check_mouth(soup)
 	_check_lintel(built)
+	_check_lanes(data)
 	_check_pictures(built, soup, cut)
 	_check_dark(built, "stair", 0.06, 27.0)
 	_check_seen(data, 34357, "hall", -32.0, 11.0, Vector2(1.0, 5.0))
@@ -227,6 +228,29 @@ func _check_mouth(soup: Soup) -> void:
 			if absf(level - STOPS[2].y) > 0.0101:
 				flush.append("x %.1f z %.1f: %.3f" % [x, z, level])
 	_none(flush, "the dark courses lie flush in the plaza")
+
+
+func _check_lanes(data: Dictionary) -> void:
+	var lanes := TypedRead.arr(TypedRead.dict(data, "age"), "lanes")
+	var half := TypedRead.num(TypedRead.dict(data, "bounds"), "half")
+	var west := TypedRead.num(TypedRead.dict(data, "bounds"), "west")
+	var blind := PackedStringArray()
+	for i: int in lanes.size():
+		var lane := TypedRead.arr_of(lanes[i])
+		for k: int in [0, 2]:
+			var spot := Vector2(TypedRead.num_of(lane[k]), TypedRead.num_of(lane[k + 1]))
+			var goes := spot.x < west + 1.5 and absf(spot.y) < 1.0
+			for name: String in ["throat", "mouth"]:
+				var door := TypedRead.dict(data, name)
+				goes = goes or (spot.y < -half and absf(spot.x - TypedRead.num(door, "x")) < TypedRead.num(door, "width") * 0.5)
+			for j: int in lanes.size():
+				var other := TypedRead.arr_of(lanes[j])
+				var near := Geometry2D.get_closest_point_to_segment(spot, Vector2(TypedRead.num_of(other[0]), TypedRead.num_of(other[1])),
+					Vector2(TypedRead.num_of(other[2]), TypedRead.num_of(other[3])))
+				goes = goes or (j != i and near.distance_to(spot) < 0.1)
+			if not goes:
+				blind.append("%v" % spot)
+	_none(blind, "every worn lane ends at an open way or in another lane, never at a blank wall")
 
 
 func _check_lintel(built: _Place.Built) -> void:

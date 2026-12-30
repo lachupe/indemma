@@ -1,0 +1,20 @@
+shader_type spatial;
+#include "res://tools/great_way_stage/moria_age.gdshaderinc"
+
+varying vec3 place;
+varying vec3 facing;
+
+void vertex() {
+	place = VERTEX;
+	facing = NORMAL;
+}
+
+void fragment() {
+	vec3 out_of = normalize(facing);
+	float lies = dust_at(place, out_of);
+	float tone = min(max(COLOR.r, max(COLOR.g, COLOR.b)), 1.0);
+	vec3 bare = texture(stone, UV / metres).rgb * tint * COLOR.rgb * film * (1.0 - stain_at(place, out_of));
+	ALBEDO = mix(bare, dust_colour * tone, lies);
+	ROUGHNESS = mix(rough, 0.95, lies);
+	SPECULAR = mix(shine, 0.1, lies);
+}

@@ -1,6 +1,8 @@
 extends RefCounted
 
 const METRES := 24.0
+const AGED = preload("res://tools/great_way_stage/moria_age.gdshader")
+const AGED_CARVED = preload("res://tools/great_way_stage/moria_age_carved.gdshader")
 
 
 static func stone(folder: String, name: String, roughness: float) -> StandardMaterial3D:
@@ -13,6 +15,22 @@ static func stone(folder: String, name: String, roughness: float) -> StandardMat
 	made.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	made.vertex_color_use_as_albedo = true
 	made.roughness = roughness
+	return made
+
+
+static func aged(clean: StandardMaterial3D, asked: Dictionary[String, Variant], carved: bool) -> ShaderMaterial:
+	var made := ShaderMaterial.new()
+	made.shader = AGED_CARVED if carved else AGED
+	for name: String in asked:
+		made.set_shader_parameter(name, asked[name])
+	made.set_shader_parameter("metres", METRES)
+	made.set_shader_parameter("stone", clean.detail_albedo if carved else clean.albedo_texture)
+	made.set_shader_parameter("tint", Vector3(clean.albedo_color.r, clean.albedo_color.g, clean.albedo_color.b))
+	made.set_shader_parameter("rough", clean.roughness)
+	made.set_shader_parameter("shine", clean.metallic_specular)
+	if carved:
+		made.set_shader_parameter("skin", clean.albedo_texture)
+		made.set_shader_parameter("bumps", clean.normal_texture)
 	return made
 
 
