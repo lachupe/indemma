@@ -120,7 +120,6 @@ static func placed_footprints(holder: Node3D) -> Array[Vector3]:
 	var spec: Dictionary = PropNames.kind_row(str(holder.get_meta("kind", ""))).duplicate()
 	if holder.has_meta("footprint"):
 		spec["footprint"] = holder.get_meta("footprint")
-	# A statue of a stated height takes the floor its model covers from front to back, not its kind's one circle.
 	if str(holder.get_meta("kind", "")) == "statue" and bool(holder.get_meta("exact", false)):
 		spec["length"] = (holder.get_meta("extent", AABB()) as AABB).size.z * holder.scale.z
 	return PropSlots.footprints(spec, {"position": holder.position, "yaw": holder.rotation.y})
