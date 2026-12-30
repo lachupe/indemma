@@ -12,10 +12,11 @@ topic_plan: "self"
 fast_check: "thing_outline_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "in-progress"
-branch: "integration/nonbake-1230d"
+stage: "handed-over"
+branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
 worktree: "mume3d-hs-key"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:45:27Z"}
+stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:56Z"}
 ---
 
 # FEAT.909 — Ground circles only for selection and target; holding Alt outlines everything usable
