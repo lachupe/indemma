@@ -92,3 +92,7 @@ The user to the verification session, 2026-12-24, on the archways at 1685 north 
 ## House kit, 24 December: the user has answered item 1
 
 The user: 'They should be elven. Send to house kit anyways. He is reworking the city'. The block on the user is lifted. Rule and exception built on fix/elven-arches-534-1224 @ a8e82dca6c (gate passed, needs a bake, not yet reviewed). It lays the old grey elven kit; before it lands it gets the new elven wall and gate models of FEAT.748, a low small arch for Crab Lane and a carved arch at 105212.
+
+## House kit check 2026-12-30
+
+Fixes a8e82dca6c and 7d1d431d78 are on main. In tonight's world 1685 north and 8050 north wear elven walls and gates, which the review of 29 December still missed. MAPEDIT.818 and MAPEDIT.822 are done, test_place_walls passes. No new picture.
