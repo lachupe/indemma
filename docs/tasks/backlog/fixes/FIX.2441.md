@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Found 2026-12-30 in FIX.2426 part 2 (review 313, question 4). Every other way a ticket is dropped is told in the transcript with its text (finds_share.gd drop_ticket()). At quit the lists held, asking and the entries waiting for the screen grab are only in memory. Rule to try: they are written down at quit, on this computer only, and at the next start told with their text or asked again; nothing leaves the machine before a yes. Client, no bake.
