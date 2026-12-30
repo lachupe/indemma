@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "A shut gate hung from its other side has the size and height of the hinge side"}
 topic_plan: "self"
 fast_check: "gate_unknown_beyond_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2370-hinge-frame-1230"
+worktree: "mume3d-bf-2370"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2370", "branch": "fix/2370-hinge-frame-1230", "started": "2026-12-30T02:09:46Z"}
 ---
 
 # FIX.2370 — A shut gate hung from its other side stands in the wrong size or height
