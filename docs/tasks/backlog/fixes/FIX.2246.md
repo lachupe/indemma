@@ -112,3 +112,7 @@ Hewn walls (dwarven_hewn, dwarven_cut, cut_rock), counted on world-237857c2: 2,0
 ## Note 2026-12-30
 
 Study of the 326 hewn wall rooms outside Moria done (storage/topics/hewn-out-1230/PLACES.md): cave shell 113, built walls 151, touching a hewn neighbour or special 62. 76 rooms get cut rock only because one neighbour or building lends it by vote. Slices: 1 the vote never lends a hewn kit (fix/2246-hewn-vote-1230); 2 the 113 rooms into the cave shell; 3 the remaining built rooms by corrected readings; 4 the kit rules go last. About 171 further rooms carry dwarven cave-wall panels outside the shell and are not in this count.
+
+## Note 2026-12-30
+
+Slice 1 built: fix/2246-hewn-vote-1230 @ 1f6791cc28, no bake yet. A hewn kit is never lent by a vote; 67 rooms change (56 Fornost stone, 4 Bree stone, 3 old stone, 4 cave face), table storage/topics/hewn-out-1230/VOTE.md. Not to land alone: 5118, 5121-5123, 12817, 12819 are rock by their words and would become masonry until slice 2 (cave shell, in work on the same branch). test_side_kits still to run where the models are.
