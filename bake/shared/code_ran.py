@@ -16,7 +16,8 @@ that ran the code. A forked worker inherits the monitoring and closes its own fi
 step's spool). Records nest: a file joins every record running, except that a step record is a boundary for the step records outside it (a step's set
 holds only the code that made its own pieces). native.library(name) hands its kernel's source to the record (kernel()). A memo (memo()) keeps the
 files its fill ran and hands them to the running record on a hit. A result read back from a cache hands its recorded code (saw()). A file's sum is the
-one it had when it joined the record: a file edited while the record ran is held as CHANGED, which no later sum equals. A set never depends on what
+one of the text the process loaded: a file edited after its module's load (in a forked worker: the worker's own) is held as CHANGED, which no
+later sum equals. A set never depends on what
 the process ran before. The data files a module's body read while it was imported (directly or through a memo) join the separate data channel of every record
 that module's code joins (IMPORT_DATA, hand_up()). A memo's entry keeps the data its fill read and hands it on at every hit to the records'
 data channel and to the module being imported. Code sets contain only code; a step keys tables beside code and ingests per-room data (ADR 0356). A read is
@@ -215,6 +216,10 @@ def _joined(path):
     return _LOADED.get(_real(path)) or _stamp(path)
 
 
+def _spool_file(run, path, stamp):
+    _spool(run.spool, "file\t%s\t%s" % (json.dumps(stamp), path))
+
+
 def _under(run, path):
     if path.startswith(run.under):
         held = path
@@ -232,7 +237,7 @@ def _held(run, use, pid):
         run.files.add(use)
         run.stamps.setdefault(use, _joined(use))
         if run.spool is not None and pid != run.owner:
-            _spool(run.spool, use)
+            _spool_file(run, use, run.stamps[use])
 
 
 def _code_key(code):
@@ -465,9 +470,15 @@ class Run:
             line = raw.decode()
             if line.startswith("data\t"):
                 _merge_data(self.data, json.loads(line[5:]))
-            elif line and line not in self.files:
-                self.files.add(line)
-                self.stamps.setdefault(line, _joined(line))
+            elif line.startswith("file\t"):
+                stamp, path = line[5:].split("\t", 1)
+                stamp = tuple(json.loads(stamp) or ()) or None
+                self.files.add(path)
+                if self.stamps.setdefault(path, stamp) != stamp:
+                    self.stamps[path] = CHANGED
+                    self.summed = None
+            elif line:
+                raise ValueError("a line of no kind in the code-ran spool %s: %r" % (self.spool, line))
 
     def take(self, recorded, root=ROOTS):
         """A recorded code set ({file name: sum}) joins this record alone: the code that made a piece this record's step copies."""
@@ -494,7 +505,7 @@ class Run:
             for run in receivers():
                 if run.spool is not None and run.owner != os.getpid():
                     for path in closed - run.files:
-                        _spool(run.spool, path)
+                        _spool_file(run, path, self.stamps[path])
                     run.files.update(closed)
                     _data_held(run, self.data)
         self.closing = (state, closed)

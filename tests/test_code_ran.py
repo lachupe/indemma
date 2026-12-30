@@ -1229,6 +1229,40 @@ class Spool(Fixture):
                 with self.assertRaisesRegex(OSError, "short write"):
                     code_ran._spool(run.spool, self.path("deep"))
 
+    def in_a_worker(self, work):
+        pid = os.fork()
+        if pid == 0:
+            code = 1
+            try:
+                work()
+                code_ran.settle()
+                code = 0
+            finally:
+                os._exit(code)
+        self.assertEqual(os.waitpid(pid, 0)[1], 0)
+
+    def test_a_file_a_worker_imports_first_and_that_is_saved_then_is_changed_in_the_record(self):
+        write(self.path("lazy"), "def go():\n    return 1\n")
+
+        def work():
+            lazy = __import__(self.pkg + ".lazy", fromlist=["go"])
+            write(self.path("lazy"), "def go():\n    return 22222\n")
+            assert lazy.go() == 1
+        with self.step() as record:
+            self.in_a_worker(work)
+            held = record.code()
+        self.assertEqual(held, {self.pkg + "/lazy.py": code_ran.CHANGED})
+
+    def test_two_workers_stamps_of_one_file_leave_it_changed_whichever_comes_first(self):
+        path = self.path("steps")
+        now = code_ran.source_stamp(path)
+        old = (*now[:3], now[3] - 1, now[4])
+        for stamps, same in (((now, now), True), ((now, old), False), ((old, now), False), ((now, None), False)):
+            with self.subTest(stamps=stamps), self.step() as record:
+                for stamp in stamps:
+                    code_ran._spool_file(record, path, stamp)
+                self.assertEqual(record.code()[self.pkg + "/steps.py"] != code_ran.CHANGED, same)
+
     def test_forked_writers_under_a_looping_hand_up_join_each_line_once(self):
         writers, lines = 4, 300
         with code_ran.Run("spool", self.root, callers=False) as run:
