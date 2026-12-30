@@ -6,7 +6,9 @@ import gzip
 import json
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -341,6 +343,38 @@ class Cut(unittest.TestCase):
         row = json.loads(json.dumps(self.ROW))
         way_records.set_walls({"sides": {"rows": {key: row}}}, house)
         self.assertEqual(door_fit.misfit(row, {}), "", "the leaf hangs in an opening the record names")
+
+    def test_the_side_stage_hands_the_plot_houses_of_its_table_to_the_face_walls(self):
+        from bake.shared import world_io
+        from bake.side_pieces import side_frames, side_variants
+        from bake.side_pieces import side_pieces as sp
+        from bake.sockets import gem_fronts
+        outside = {"key": "1:east|2:west", "faces": {"a": {"room": "1", "dir": "east"}, "b": {"room": "2", "dir": "west"}}}
+        inside = {"key": "2:east|3:west", "faces": {"a": {"room": "2", "dir": "east"}, "b": {"room": "3", "dir": "west"}}}
+        rows = {row["key"]: row for row in (outside, inside)}
+
+        class Reached(Exception):
+            pass
+
+        stubbed = ("drawn_floors", "sk", "pw", "landform_field", "side_open", "sc", "way_records", "side_miniature", "sc_city", "plan_of",
+                   "portals", "support", "rim", "sm", "free_laid_rock", "st", "mouth_opening", "flat_of", "side_hand", "piece_footing",
+                   "verify", "run", "bridges_of", "sb", "model_doors", "shell_take")
+        stubs = {name: mock.MagicMock() for name in stubbed}
+        stubs["pw"].load_world.return_value = {"rooms": {}}
+        stubs["way_records"].sides.return_value = rows
+        stubs["plan_of"].return_value = {"off": [], "sides": {}}
+        face_walls = mock.Mock(side_effect=Reached)
+        with tempfile.TemporaryDirectory() as out_dir, mock.patch.multiple(sp, face_walls=face_walls, **stubs), \
+                mock.patch.object(world_io, "WorldFolder"), mock.patch.object(world_io, "surface_of"), \
+                mock.patch.object(gem_fronts, "after_fit"), \
+                mock.patch.object(world_io, "parse_edges", return_value={"edges": [], "plots": [{"rooms": ["2", "3"], "design": "hut"}]}), \
+                mock.patch.object(side_frames, "table_rooms"), mock.patch.object(side_frames, "off_storeys"), \
+                mock.patch.object(side_frames, "lay_all"), mock.patch.object(side_variants, "places_of"):
+            with open(os.path.join(out_dir, "heights.json"), "w", encoding="utf-8") as handle:
+                json.dump({"rooms": {}}, handle)
+            with self.assertRaises(Reached):
+                sp.stage("map", out_dir, "overlays", None)
+        self.assertIn({outside["key"]}, face_walls.call_args.args)
 
     def test_a_ring_gate_is_the_cut_of_a_way_the_stage_handed_to_the_ring(self):
         """Slice 5: a town ring's gate (no entrance row of the side stage's) cuts the opening: the gap between its flanks, as tall as the
