@@ -608,8 +608,9 @@ func lay_ring(record: Dictionary, empty: bool) -> void:
 	var node: Node3D = record["node"]
 	if is_instance_valid(record.get("ring")):
 		(record["ring"] as Node).free()
-	var extent: AABB = record["footing_extent"] if record.has("corpse") \
-		else node.get_meta("extent", AABB(Vector3(-0.4, 0.0, -0.4), Vector3(0.8, 0.8, 0.8)))
+	if str(record["keyword"]) == "corpse":
+		return
+	var extent: AABB = node.get_meta("extent", AABB(Vector3(-0.4, 0.0, -0.4), Vector3(0.8, 0.8, 0.8)))
 	var reach: float = maxf(extent.size.x, extent.size.z) * 0.5 * maxf(node.scale.x, 0.01)
 	var strength: float = EMPTY_STRENGTH if empty else RING_STRENGTH
 	var ring: MeshInstance3D = ring_piece(reach + RING_MARGIN, strength)
@@ -619,7 +620,9 @@ func lay_ring(record: Dictionary, empty: bool) -> void:
 
 func place_ring(record: Dictionary, height: float) -> void:
 	var node: Node3D = record["node"]
-	var ring: MeshInstance3D = record["ring"]
+	var ring: MeshInstance3D = record.get("ring") as MeshInstance3D
+	if not is_instance_valid(ring):
+		return
 	var extent: AABB = node.get_meta("extent", AABB())
 	var centre: Vector3 = node.to_global(extent.get_center())
 	ring.global_position = Vector3(centre.x, height + RING_LIFT, centre.z)
@@ -715,6 +718,29 @@ func index_at(point: Vector2) -> int:
 		return -1
 	var record: Dictionary = pick(point)
 	return int(record["index"]) if not record.is_empty() else -1
+
+func fallen_at(point: Vector2) -> Dictionary:
+	if ctx == null or ctx.session.occupants == null:
+		return {}
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return {}
+	var occupants: RoomOccupants = ctx.session.occupants
+	var newer: int = 0
+	for at: int in range(occupants.corpses.here.size() - 1, -1, -1):
+		var corpse: RoomCorpses.Corpse = occupants.corpses.here[at]
+		if corpse.listed:
+			continue
+		newer += 1
+		var figure: EntityView = corpse.body()
+		if figure == null or figure == occupants.player or not figure.is_visible_in_tree() or occupants.id_of(figure) >= 0:
+			continue
+		var box: AABB = RoomCorpses.box_of(corpse)
+		var held: float = figure.sizing.held
+		var drawn: Rect2 = PropTooltip.screen_rect(camera, figure.global_transform, AABB(box.position * held, box.size * held))
+		if drawn.has_area() and drawn.grow(PropTooltip.SLACK).has_point(point):
+			return {"word": "corpse" if newer == 1 else "%d.corpse" % newer, "title": "corpse of %s" % corpse.title}
+	return {}
 
 func node_of(index: int) -> Node3D:
 	for record: Dictionary in shown:
