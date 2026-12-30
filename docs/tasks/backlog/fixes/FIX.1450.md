@@ -1,7 +1,7 @@
 ---
 id: "FIX.1450"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "aa55e664-a0
 landed: "0fbf84a95a7a 2026-12-30"
 landed_work: "20e4c526b1bc"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "0fbf84a95a7a", "verdict": "land", "check": ["floor_pictures_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-175.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "0fbf84a95a7a 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 0fbf84a95a7a) \u00b7 planned: scenario \u00b7 A room with a plank or rush floor shows no street setts over it; streets of stone look as before"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.1450 — Street setts are painted over planks and rushes in six rooms
@@ -89,3 +89,9 @@ Held for hand-over until Shader's perf/18 branches, which rework terrain_body.gd
 - source: storage/topics/bugfixing-1224b/review-independent-175.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

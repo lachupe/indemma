@@ -1,7 +1,7 @@
 ---
 id: "FIX.2378"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "26279f19b331 2026-12-30"
 landed_work: "20e4c526b1bc"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "26279f19b331", "verdict": "land", "check": ["finds_share_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-177.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "26279f19b331 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 26279f19b331) \u00b7 planned: scenario \u00b7 With tickets not shared the start log holds no script error of finds_share.gd"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2378 — With tickets not shared the sender of finds writes a script error every few seconds
@@ -67,3 +67,9 @@ Blockers / unverified: <explicit, or none>
 - check: finds_share_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-177.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.

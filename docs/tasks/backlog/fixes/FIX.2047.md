@@ -1,7 +1,7 @@
 ---
 id: "FIX.2047"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "3ace6e436dd9 2026-12-30"
 landed_work: "20e4c526b1bc"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "135f814cf5b6", "verdict": "land", "check": ["outdoor_ways_rule_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-178.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "3ace6e436dd9 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged 135f814cf5b6, the work is 20e4c526b1bc) \u00b7 planned: scenario \u00b7 One room inside a cave mouth the sky seen through the neighbour's way out is the real sky"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2047 — 91 underground rooms one room behind a cave mouth show a dim patch of sky mixed with rock through the far opening
@@ -95,3 +95,9 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 30 Dec: LAND (review 178), taken over as one commit on fix/bugfixing-nobake-1230c. 7918 is not an example of this fault: the dark area there is the closed rock face of room 7916. 8137 east shows real sky and land now.
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
