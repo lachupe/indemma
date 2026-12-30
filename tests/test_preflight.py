@@ -331,7 +331,12 @@ class ShippedChecks(unittest.TestCase):
     def test_what_the_shipped_world_cannot_answer_is_left_out_by_name(self):
         self.absent = ["rock.bin"]
         self.moved = {self.input: "data/overlays/land_hand.json"}
-        self.made_up = {"rock": lambda folder: open(os.path.join(folder, "rock.bin"), "rb"),
+
+        def rock(folder):
+            with open(os.path.join(folder, "rock.bin"), "rb") as handle:
+                return handle.read()
+
+        self.made_up = {"rock": rock,
                         "statements": self.under(4, self.input), "roofs": self.under(9, self.input),
                         "far_levels": self.under(0)}
         code, said = self.probe()
@@ -625,10 +630,10 @@ class Owed(unittest.TestCase):
 
     def test_a_runner_killed_midway_leaves_every_module_owed(self):
         both = ["python test_a.py", "python test_b.py"]
-        for signal in ("KILL", "TERM"):
-            with self.subTest(signal):
+        for stop in ("KILL", "TERM"):
+            with self.subTest(stop):
                 self.put("owed", "\n".join(both) + "\n")
-                self.put("tools/py_tests.sh", '#!/usr/bin/env bash\nmkdir -p "$1"; echo "$2" > "$1/failed.txt"; kill -%s $$\n' % signal)
+                self.put("tools/py_tests.sh", '#!/usr/bin/env bash\nmkdir -p "$1"; echo "$2" > "$1/failed.txt"; kill -%s $$\n' % stop)
                 code, _, owed, said = self.run_it("--owed=owed")
                 self.assertEqual((code, owed), (1, both), said)
                 self.put("tools/py_tests.sh", self.RUNNER)
