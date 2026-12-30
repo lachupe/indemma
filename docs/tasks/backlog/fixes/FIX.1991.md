@@ -301,3 +301,7 @@ Checked against git: af5d8bb0da (integration/rivendell-finish-1227) is part of o
 ## Note 2026-12-28
 
 NB5 main a3dc2e22ee. Packed study has no exterior footprint, no roof plan and both ways exist. See storage/topics/rivendell-final-1228/shells-nb5.log and checks/06-pines.png, 07-arch.png, 08-support.png, 12-study.png and 13-west.png. Both faces of open study entrance visible. No floating study box in these views. Saved elevated cameras remain to check.
+
+## House kit check 2026-12-30
+
+Fix e582efed87 is on main. The pictures of 28 December (storage/topics/rivendell-final-1228/checks) show no floating house at the pine path and the arch. The saved elevated cameras were not replayed.
