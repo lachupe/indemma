@@ -6,7 +6,8 @@ func run() -> void:
 	if not await load_world(HeadlessWorld.argument("start", local_reference("1"))):
 		return
 	begin_stats()
-	census()
+	stages()
+	stages()
 	var compare := HeadlessWorld.argument("compare", "") == "yes"
 	var sides: SideDraw = app.window.sides
 	for leg: String in HeadlessWorld.argument("legs", "").split(",", false):
@@ -95,42 +96,43 @@ func same_as_new(sides: SideDraw, room: String) -> void:
 				print("EXTRA room=", room, " tile=", tile, " ", name)
 	print("SAME room=%s tiles=%d walls=%d wrong=%d waiting=%s counted=%s>%s" % [room, tiles, walls, wrong, sides.call(&"work_waits") if sides.has_method(&"work_waits") else "-", counted, [sides.instances, sides.layers]])
 
-func census() -> void:
+func stages() -> void:
 	var finishes := BuildingIndex.resolved(app.catalogue, "finishes")
-	var frames := 0
-	var pieces := 0
-	var spent := 0
-	var vertices := 0
-	var meshes := 0
-	var same: Dictionary = {}
-	var by_space: Dictionary = {}
+	var plans: Array[Dictionary] = []
 	for id: String in finishes:
-		var finish := TypedRead.dict(finishes, id)
-		var plan := TypedRead.dict(finish, "plan")
+		var plan := TypedRead.dict(TypedRead.dict(finishes, id), "plan")
 		var ground := TypedRead.arr(plan, "miniature_ground")
 		var sides := TypedRead.dict(TypedRead.dict(plan, "frames"), id)
 		for side: String in sides:
 			var rows: Array = TypedRead.arr(TypedRead.dict(sides, side), "rows").map(func(at: Variant) -> Dictionary: return TypedRead.dict_of(ground[int(at)]))
-			if rows.is_empty():
-				continue
-			frames += 1
-			pieces += rows.size()
-			same[hash([plan.get("family", ""), rows])] = true
-			var space := app.catalogue.layout.frame_of(id)
-			by_space[space] = int(by_space.get(space, 0)) + 1
-			if frames % 5 != 0:
-				continue
-			var holder := Node3D.new()
-			var from := Time.get_ticks_usec()
-			HouseKitCrown.stand_rows(holder, finish, rows, Vector3.ZERO, "Census")
-			spent += Time.get_ticks_usec() - from
-			for piece: Node in holder.get_children():
-				meshes += 1
-				var shape := (piece as MeshInstance3D).mesh as ArrayMesh
-				for surface: int in shape.get_surface_count():
-					vertices += shape.surface_get_array_len(surface)
-			holder.free()
-	print("CENSUS finishes=", finishes.size(), " frames=", frames, " same=", same.size(), " pieces=", pieces, " fifth: ms=", spent / 1000, " meshes=", meshes, " vertices=", vertices)
-	var spaces: Array = by_space.keys()
-	spaces.sort_custom(func(a: Variant, b: Variant) -> bool: return by_space[a] > by_space[b])
-	print("CENSUS spaces ", spaces.slice(0, 14).map(func(name: Variant) -> String: return "%s %d" % [name, by_space[name]]))
+			if not rows.is_empty() and app.catalogue.layout.frame_of(id) == &"space:bree":
+				plans.append({"placements": rows, "family": plan.get("family", "")})
+	var spent := {}
+	var clock := func(what: String, work: Callable) -> void:
+		var from := Time.get_ticks_usec()
+		work.call()
+		spent[what] = int(spent.get(what, 0)) + Time.get_ticks_usec() - from
+	var pieces := 0
+	for plan: Dictionary in plans:
+		pieces += (plan["placements"] as Array).size()
+		clock.call("hash", func() -> void: hash(plan))
+		clock.call("kit_of", func() -> void: HouseKitParts.kit_of(plan))
+		var kit := HouseKitParts.kit_of(plan)
+		clock.call("bays_in", func() -> void: HouseKitParts.bays_in(plan["placements"] as Array))
+		clock.call("piece_for", func() -> void:
+			for row: Dictionary in plan["placements"]:
+				HouseKitParts.piece_for(row, kit))
+		clock.call("fill", func() -> void: HouseKitParts.fill(plan))
+		var pour := HouseKitCrown.Pour.new(true)
+		clock.call("append (with fill)", func() -> void: HouseKitCrown.append_plan(plan, Vector3.ZERO, pour, pour, HouseKitCrown.Panes.new("", false)))
+		clock.call("sheets", func() -> void: pour.press())
+		clock.call("meshes", func() -> void:
+			for key: String in pour.kinds:
+				pour.mesh_of(key))
+		clock.call("materials", func() -> void:
+			for key: String in pour.kinds:
+				pour.material_of(key))
+		clock.call("nodes", func() -> void:
+			for node: Node in pour.nodes():
+				node.free())
+	print("STAGES plans=", plans.size(), " pieces=", pieces, " ms=", spent.keys().map(func(what: Variant) -> String: return "%s %.1f" % [what, int(spent[what]) / 1000.0]))

@@ -211,12 +211,6 @@ static func kit_for(family: String, state: String) -> Dictionary:
 
 
 static func kit_of(plan: Dictionary) -> Dictionary:
-	FrameBudget.begin(&"q.kit_of")
-	var x_out: Dictionary = x_kit_of(plan)
-	FrameBudget.end(&"q.kit_of")
-	return x_out
-
-static func x_kit_of(plan: Dictionary) -> Dictionary:
 	return kit_for(TypedRead.text(plan, "family"), TypedRead.text(plan, "state"))
 
 
@@ -245,12 +239,6 @@ static func file_mesh(file: String) -> Mesh:
 
 
 static func shapes(file: String) -> Array[Dictionary]:
-	FrameBudget.begin(&"q.shapes")
-	var x_out: Array[Dictionary] = x_shapes(file)
-	FrameBudget.end(&"q.shapes")
-	return x_out
-
-static func x_shapes(file: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var mesh := file_mesh(file)
 	if mesh == null or ModelMeshes.is_stand_in(mesh):
@@ -328,12 +316,6 @@ static func sliced(at: float, made: float, hold: float, want: float) -> float:
 
 
 static func lay(shape: Dictionary, pose: Transform3D, made: Vector3, hold: Vector3, want: Vector3, along: bool = false) -> Laid:
-	FrameBudget.begin(&"q.lay")
-	var x_out: Laid = x_lay(shape, pose, made, hold, want, along)
-	FrameBudget.end(&"q.lay")
-	return x_out
-
-static func x_lay(shape: Dictionary, pose: Transform3D, made: Vector3, hold: Vector3, want: Vector3, along: bool = false) -> Laid:
 	var out := Laid.new()
 	var vertices: PackedVector3Array = shape["vertices"]
 	var normals: PackedVector3Array = shape["normals"]
@@ -425,12 +407,6 @@ static func fill(plan: Dictionary, stock: Stock = Stock.new()) -> Fill:
 
 
 static func _filled(plan: Dictionary, stock: Stock) -> Fill:
-	FrameBudget.begin(&"q.fill")
-	var x_out: Fill = x__filled(plan, stock)
-	FrameBudget.end(&"q.fill")
-	return x_out
-
-static func x__filled(plan: Dictionary, stock: Stock) -> Fill:
 	var out := Fill.new()
 	var rows := TypedRead.arr(plan, "placements")
 	var kit := kit_of(plan)
@@ -445,12 +421,6 @@ static func x__filled(plan: Dictionary, stock: Stock) -> Fill:
 
 
 static func bays_in(rows: Array) -> Dictionary[String, Bay]:
-	FrameBudget.begin(&"q.bays")
-	var x_out: Dictionary[String, Bay] = x_bays_in(rows)
-	FrameBudget.end(&"q.bays")
-	return x_out
-
-static func x_bays_in(rows: Array) -> Dictionary[String, Bay]:
 	var bays: Dictionary[String, Bay] = {}
 	for at: int in rows.size():
 		var row := TypedRead.dict_of(rows[at])
@@ -643,12 +613,6 @@ static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:
 
 
 static func piece_for(row: Dictionary, kit: Dictionary) -> Dictionary:
-	FrameBudget.begin(&"q.piece_for")
-	var x_out: Dictionary = x_piece_for(row, kit)
-	FrameBudget.end(&"q.piece_for")
-	return x_out
-
-static func x_piece_for(row: Dictionary, kit: Dictionary) -> Dictionary:
 	var part := TypedRead.text(row, "part")
 	for spec: Dictionary in TypedRead.dict(kit, "pieces").values():
 		if not TypedRead.arr(spec, "takes").has(part) and not TypedRead.dict(spec, "deep").has(part):
