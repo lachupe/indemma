@@ -1449,11 +1449,6 @@ def begin_record(work):
     return os.path.join(work, ".store", "begin.json")
 
 
-def begun(work):
-    """Whether `work` holds a bake that began: the store's begin wrote its record, or a step has a folder."""
-    return os.path.isfile(begin_record(work)) or any(os.path.isdir(folder(work, tag)) for tag in order())
-
-
 def _store_id(work):
     try:
         with open(begin_record(work)) as handle:
@@ -1463,7 +1458,8 @@ def _store_id(work):
 
 
 def inherit(work, previous, identity):
-    """Start an empty release on the store `identity` from the last successful run. The normal step checks still decide what runs."""
+    """Start a release that never began (no begin_record()) on the store `identity` from the last successful run; what an interrupted start took
+    over is taken again. The normal step checks still decide what runs."""
     from bake.shared import code_ran
     if not identity or identity != _store_id(previous):
         return
@@ -1479,6 +1475,7 @@ def inherit(work, previous, identity):
         source, target = folder(previous, tag), folder(work, tag)
         if not os.path.isdir(os.path.join(source, "out")) or _output_change(previous, tag, held):
             continue
+        remove(work, tag)
         shutil.copytree(os.path.join(source, "out"), os.path.join(target, "out"), symlinks=True)
         if os.path.isdir(os.path.join(source, "in")):
             into = os.path.join(target, "in")

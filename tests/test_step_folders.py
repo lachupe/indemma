@@ -1161,6 +1161,15 @@ class TryAll(StepProject, unittest.TestCase):
             self.assertTrue(os.path.isdir(copied[0]))
             self.assertIsNone(step_folders.keep(work, "", "", "world", [], str(record)))
             self.assertEqual((os.path.exists(work), record.read_text(), os.path.isdir(good)), (False, good + "\n", True))
+            copied.clear()
+            kept = os.path.join(self.tmp, "kept-earlier")
+            os.makedirs(kept)
+            with mock.patch.object(step_folders.shutil, "copytree", side_effect=full_disk), self.assertRaises(OSError):
+                bake_store_driver.begin("map", kept, kept)
+            self.ran()
+            self.work = kept
+            bake_store_driver.begin("map", kept, kept)
+            self.assertEqual((self.run_try_all()[0], self.ran()), (0, []), "the next resume takes over what the interrupted one did not")
 
     def test_keep_removes_no_folder_but_a_new_run_of_the_release(self):
         with mock.patch.object(step_folders.paths, "scratch", return_value=os.path.join(self.tmp, "scratch")):

@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — Walking into the Dusty Barn no longer carries your figure past its front, and a doorway no longer gets a second door leaf.
+
 ## 2026-12-30 — Cloths, thickets and rubble across a way now stand in their place, not beside it, while the room beyond is not yet drawn.
 
 ## 2026-12-30 — A click takes what is right under the pointer, such as a sword beside an orc; in a fight an enemy still comes before a door. Doors of houses you have not visited can be clicked, a right click on a heap opens its list, and innkeepers and the character sheet answer at once.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — A winding stair going down from a cave or cellar floor has a round stone rim and a shaft of stone courses.
 
 ## 2026-12-29 — On stairs behind a door you now climb evenly, instead of rising all at once halfway up.
-
-## 2026-12-29 — Once you find a secret stair down from a cave room, its floor shows the cut the stair climbs through; until then the floor stays whole.

@@ -1307,6 +1307,7 @@ class StoreyField:
         """The storey's field with its open shaft left rock."""
         other = copy.copy(self)
         other.shaft, other.tiles = shaft_edge.ShaftEdge([]), None
+        other._read, other._finishes = {}, {}
         return other
 
     def common(self, x, y):

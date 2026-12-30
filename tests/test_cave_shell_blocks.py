@@ -360,6 +360,17 @@ class Blocks(unittest.TestCase):
         self.assertTrue(all(dx <= 21.0 and dy <= 21.0 and n <= field.BLOCK for dx, dy, n in spans), spans)
 
 
+class WithoutShaft(unittest.TestCase):
+    def test_the_field_and_its_copy_without_the_shaft_keep_their_own_numbers(self):
+        X, Y = np.meshgrid(np.linspace(140.0, 220.0, 40), np.linspace(150.0, 220.0, 40))
+        open_first, closed_first = StoreyField(storey(), 0), StoreyField(storey(), 0)
+        cut = open_first(X, Y)
+        whole = closed_first.without_shaft()(X, Y)
+        self.assertGreater(int((cut != whole).sum()), 0)
+        self.assertEqual(open_first.without_shaft()(X, Y).tobytes(), whole.tobytes())
+        self.assertEqual(closed_first(X, Y).tobytes(), cut.tobytes())
+
+
 class Recorded(unittest.TestCase):
     def test_every_task_that_reads_a_hollows_size_names_the_files_it_comes_from(self):
         with tempfile.TemporaryDirectory() as folder:

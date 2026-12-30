@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import colorsys
-import gzip
 import itertools
 import json
 import math
@@ -65,11 +64,7 @@ def shared(a, b):
     return min(min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1]))
 
 
-def _load_bree_world(crown_rooms):
-    with gzip.open(laid_town.WORLD / "edges.json.gz", "rb") as handle:
-        edges_doc = json.load(handle)
-    frames = edges_doc.get("frames", {})
-    towns = {frame: frames[frame] for frame in bree_crowns.TOWN_FRAMES if frame in frames}
+def baked_rooms(crown_rooms):
     rooms_doc = game_file.read_file(str(laid_town.WORLD / "rooms.var"))
     rt = rooms_doc["tables"]["rooms"]
     starts = rt["starts"]
@@ -86,13 +81,7 @@ def _load_bree_world(crown_rooms):
             row = dict(base)
             row.update(game_file.decode(chunk))
             rooms[rid] = row
-    town_rooms = {r for town in towns.values() for r in town["rooms"]}
-    ways_doc = game_file.read_file(str(laid_town.WORLD / "ways.var"))
-    sides = {}
-    for key, row in ways_doc.get("sides", {}).get("rows", {}).items():
-        if isinstance(row, dict) and "faces" in row and (town_rooms & {face["room"] for face in row["faces"].values()}):
-            sides[key] = row
-    return towns, sides, rooms
+    return rooms
 
 
 class BreeCrownsTest(unittest.TestCase):
@@ -104,7 +93,9 @@ class BreeCrownsTest(unittest.TestCase):
         with open(bree_crowns.OUT_PATH.parent / "materials.json", encoding="utf-8") as handle:
             cls.materials = json.load(handle)["materials"]
         crown_rooms = {r for c in cls.crowns.values() for r in c["rooms"]}
-        cls.towns, cls.sides, cls.rooms = _load_bree_world(crown_rooms)
+        cls.rooms = baked_rooms(crown_rooms)
+        cls.towns, cls.sides = laid_town.laid_out(bree_crowns.TOWN_FRAMES)
+
     def test_a_way_does_not_merge_neighbouring_houses(self) -> None:
         plots = {str(i): [i, 0, 1, 1, 0, 0.3, 1, "", "roofed"] for i in range(1, 5)}
         plots["3"][8] = "open"
