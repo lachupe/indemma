@@ -107,8 +107,8 @@ class TileReport(unittest.TestCase):
         inputs_path = root / "inputs.pkl"
         inputs_path.write_bytes(pickle.dumps(inputs))
         logs = []
-        scratch = root / "scratch"
-        scratch.mkdir()
+        scratch = root.parent / (root.name + "-scratch")
+        scratch.mkdir(exist_ok=True)
         with mock.patch.object(paths, "scratch", return_value=str(scratch)):
             if prime:
                 from bake.shared.store import Store
