@@ -214,6 +214,33 @@ class Extra(unittest.TestCase):
         self.assertGreater(d + bf.BACK_PAD, bf.LEAST - 1e-9, "seat() lays no footprint under LEAST deep, pad included")
 
 
+class AGemIsItsOwnFront(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        os.makedirs(os.path.join(self.tmp.name, "x"))
+        for p in ("a", "b", "c", "t"):
+            open(os.path.join(self.tmp.name, "x", p + ".glb"), "wb").close()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def edges(self):
+        return [way("1:east", "1", "east", entrance_model="cottage", entrance_piece="b_house", space="space:a", icon="house", piece="", gem="gem.x")]
+
+    def test_a_way_behind_a_gem_is_seated_and_drawn_by_nothing_else(self):
+        self.assertEqual(ef.ways_of(self.edges()), [])
+        self.assertEqual(ef.table(self.edges(), RECS, self.tmp.name), {})
+        self.assertEqual(ef.extra_fronts(self.edges(), set(), RECS, self.tmp.name, {}), [])
+
+    def test_a_gem_the_fit_check_gave_back_leaves_the_way_its_look(self):
+        from bake.sockets import gem_fronts
+        edges = self.edges()
+        edges[0]["portal"]["gem_old_piece"] = "window"
+        gem_fronts.restore(edges)
+        self.assertEqual(ef.table(edges, RECS, self.tmp.name), {"1:east": "b_house"})
+
+
 class RealWorld(unittest.TestCase):
     """Any correct map: every way the game drew an entrance model at has its piece in the table, or no installed piece of its look."""
 
