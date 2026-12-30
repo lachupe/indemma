@@ -142,3 +142,7 @@ Goes into the bake after Bake 2 (package wide1230 was frozen before this report)
 ## Assignment 2026-12-30
 
 The user: "3 Yes, that is a mistake, file a ticket assign to grey havens session. I hope it will be back soon." So this ticket belongs to the session House Kit Grey Havens and waits for it. It was not running at 02:00 on 30 December.
+
+## Note 2026-12-30
+
+The only bay_kit profile in either town added four projecting blocks in front of existing wall runs. Removed it. Before and after room 1670 stays at 40.15625,-88 with 5 m between wall axes, 1.6 m road now throughout instead of 2.5/1.6/2.5. Retained both openings and 14 cm lamp clearance after static review caught loss of lamp on a narrower plot. Undo by restoring the 1670 profile. Verify report view and eye level after landing.
