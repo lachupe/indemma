@@ -1,12 +1,14 @@
 ---
 id: "FIX.1945"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+closed: "2026-12-30"
+superseded_by: "FIX.2036"
 ---
 
 # FIX.1945 — A timber gate over 2 m stands alone, taller than the low stone yard wall beside it (101803 east / 104517 west; 9 such gates)
@@ -53,3 +55,7 @@ way_records.keeps_leaves() lets a timber gate on a stone yard wall keep its full
 ## Cause
 
 28 Dec: the list is 15 rows, not 9 (drawn by the way object, open land on one face in a low course, a separately drawn space on the other): 104517 w, 119764 e, 104714 w, 108301 w, 110312 e, 113066 w, 113719 w, 114131 w, 118228 e (seen from 117032 west), 1485 n, 18826 s, 2125 n, 5490 n, 7325 s, 99028 w. Picture: storage/topics/bugfixing-1224b/2036-seat-before-after.png, 117032. Goal, acceptance and checks are written out in FIX.2142, folded in here; its height rule is a proposal and waits for the user's word on the exception of MAPEDIT.1385.
+
+## Superseded 2026-12-30 by FIX.2036
+
+The user, 2026-12-29 (ADR 0596): 'we need gate as tall as the fence', '1 All of them'. Landed with the bakes of 29 and 30 Dec. Read from data/world/ways.json.gz of 30 Dec 04:18: of the 15 listed gates, 13 have an open face in a course, field gates 1.4 to 2.0 high; 119764 e and 7325 s stand in no course any more. No picture was looked at here; FIX.2036 lists its pictures after the bake.
