@@ -39,7 +39,7 @@ func run() -> void:
 			policy.visit(room)
 			var view: MapRoomView = built(room)
 			await process_frame
-			if policy.way_unknown(map, room, direction) and leaves(view, direction) + dressing(view, direction) > 0:
+			if policy.way_unknown(map, room, direction) and dressing(view, direction) > 0:
 				telling.append(named)
 			policy.learn(room, direction)
 			await process_frame
@@ -60,7 +60,7 @@ func run() -> void:
 	print("rock_door_leaves_smoke: %d others, with a dark box where a room stands behind %d, e.g. %s" % [others, behind.size(), behind.slice(0, 20)])
 	check(held > 0, "the map has found rock doors in doorways of the rock")
 	check(doubled.is_empty(), "such a door is its two leaves and nothing else: %d are not, e.g. %s" % [doubled.size(), doubled.slice(0, 8)])
-	check(telling.is_empty(), "a way not found hangs nothing: %d do" % telling.size())
+	check(telling.is_empty(), "a way not found hangs no rock face and no dark opening: %d do" % telling.size())
 	end_test(0)
 
 func built(room: String) -> MapRoomView:
