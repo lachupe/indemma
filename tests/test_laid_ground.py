@@ -7,8 +7,7 @@ from unittest import mock
 
 import numpy as np
 
-from bake.inputs import hand_readers
-from bake.inputs import room_reading
+from bake.inputs import hand_readers, room_reading
 from bake.planes import abrupt_face, laid_ground
 from bake.shared import paths
 from bake.shared.common import WATER_TERRAINS

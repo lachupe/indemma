@@ -160,6 +160,7 @@ class BakeAnswerContract(unittest.TestCase):
 
     def test_the_cells_of_a_gem_without_a_drawn_portal_are_the_lands(self):
         import types
+
         from bake.surface.owned_cells import owned_cells
         gem = {"laid": True, "bed": "-1", "space": "valley", "cells": [[10, 10]]}
 
