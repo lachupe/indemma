@@ -489,14 +489,13 @@ func in_the_game() -> void:
 	link.sent.clear()
 	await click_at(long_at, MOUSE_BUTTON_LEFT, true)
 	check(link.sent == ["get 2.sword"], "a double click on the long sword's picture sends `get 2.sword`: %s" % [link.sent])
-	DialogStack.close_top(app.get_tree())
 	link.sent.clear()
 	await click_at(torch_at, MOUSE_BUTTON_LEFT, true)
 	check(link.sent.is_empty() and app.console.input.text == "get torch",
 		"no sure word: nothing sent, `get torch` on the command line: %s, %s" % [link.sent, app.console.input.text])
 	DialogStack.close_top(app.get_tree())
 	app.console.input.text = ""
-	# The heap itself.
+	await ground_tab_clicks()
 	var heap: Rect2 = view.marker_rect(view.pile, camera)
 	var heap_at: Vector2 = heap.get_center()
 	if view.loot_at(heap_at, camera).has("row"):
@@ -504,7 +503,6 @@ func in_the_game() -> void:
 	check(view.loot_at(heap_at, camera).get("marker") == "heap", "the heap is pointed at below its pictures")
 	await click_at(heap_at)
 	check(loot.dialog.visible, "a left click on the heap opens the dialog too")
-	await ground_tab_clicks()
 	# The next listing replaces the rows; a dark room shows nothing.
 	contents([thing(0, "A short sword lies here.", "a short sword")])
 	await settle(4)
