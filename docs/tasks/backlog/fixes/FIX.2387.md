@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and fix
+
+Since c1ba56f609 an inside-only wall stands wherever no lid of its building draws it. WindowRoofs.undrawn() knew lids only, and a space under a shell model has no lids, so from outside the walls of its rooms were drawn again round the model: at the Decaying Tower (seen from 117943) a square of grey wall blocks round the foot and across the steps; also Bree's gate tower from 120219. undrawn() now asks LocalSpaces.under_shell(), the rule the room views follow, and walls_state() notices a model that arrives after the walls. No bake. Checks: space_shell_smoke, wall_holes_smoke (new case), see_through_smoke.
