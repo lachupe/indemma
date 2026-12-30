@@ -384,11 +384,16 @@ def merged(*recordings):
 
 
 def data_fingerprint(*recordings):
-    """The fingerprint of the files the code read itself: the reads of `recordings` (Recording objects, None skipped) and of the
-    process's own recording, without the scratch folder (a run's handed files, keyed by value where they are read) and without what
-    ignored() names. A path of the checkout or a fixed folder goes by its path; in a bake step a path of the step's own folder goes by
-    STEP (step_names()), so a later step checks its own in/ and out/, and the folders above the step's are left out."""
-    rows = merged(process(), *recordings).fingerprint(names=step_names(), leave=[paths.scratch(create=False)])
+    """making_fingerprint() of `recordings` and the process's own recording: for a result whose key does not hold every value it was handed."""
+    return making_fingerprint(process(), *recordings)
+
+
+def making_fingerprint(*recordings):
+    """The fingerprint of the files `recordings` read (Recording objects, None skipped), without the scratch folder (a run's handed files,
+    keyed by value where they are read) and without what ignored() names. A path of the checkout or a fixed folder goes by its path; in a
+    bake step a path of the step's own folder goes by STEP (step_names()), so a later step checks its own in/ and out/, and the folders above
+    the step's are left out."""
+    rows = merged(*recordings).fingerprint(names=step_names(), leave=[paths.scratch(create=False)])
     return [row for row in rows if row[1] != STEP + "/.." and not row[1].startswith(STEP + "/../")]
 
 

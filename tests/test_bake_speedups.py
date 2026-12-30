@@ -662,6 +662,38 @@ class StampResume(unittest.TestCase):
             fs.fine_stage(*args, solved)
         self.assertEqual(solved.get("sea_water"), ["5"])   # the case tested is one with sea water to lose
 
+    def test_a_file_only_the_bake_before_it_read_does_not_refuse_the_stamp_and_one_it_reads_itself_does(self):
+        from bake.land import fine_stage as fs
+        from bake.shared import reads
+        real = fs.fine_stamp
+        with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(__file__))) as folder:
+            before, own = (os.path.join(folder, name) for name in ("before.json", "own.json"))
+
+            def write(path, text):
+                with open(path, "w") as handle:
+                    handle.write(text)
+
+            def stamp(*args):
+                with open(own) as handle:
+                    handle.read()
+                return real(*args)
+
+            write(before, "{}")
+            write(own, "{}")
+            process = reads.start()
+            self.addCleanup(reads.stop, process)
+            with mock.patch.object(reads, "_PROCESS", [process]), mock.patch.object(fs, "fine_stamp", stamp):
+                with open(before) as handle:
+                    handle.read()
+                self.run_stage(folder)
+                self.assertIn(("f", before), process.reads)
+                write(before, '{"another": 1}')
+                _, _, said = self.run_stage(folder)
+                self.assertTrue(any("field read back" in m for m in said), said)
+                write(own, '{"another": 1}')
+                _, _, said = self.run_stage(folder)
+                self.assertTrue(any("read files that changed" in m and own in m for m in said), said)
+
     def test_a_set_read_back_otherwise_ordered_still_hits(self):
         members = {"7"} | {"x%d" % i for i in range(40)}
         again = self.reordered(members)

@@ -725,7 +725,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
             state, timing, cpu = solved_surface(inputs, mode, workers, say, tiles, cache, keep)
         if resume:
             t = time.time()
-            resume.save(key, dict(state, C=C.snapshot()), parts, reads=reads.data_fingerprint(made), code=record.code())
+            resume.save(key, dict(state, C=C.snapshot()), parts, reads=reads.making_fingerprint(made), code=record.code())
             say("  surface: the solved surface kept (%s, %.1fs)" % (key[:12], time.time() - t))
     else:
         C.install(state.pop("C"))

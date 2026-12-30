@@ -85,8 +85,8 @@ class Keeps(unittest.TestCase):
 
 class KeyHoldsEveryInput(unittest.TestCase):
     """H1 of the review: a kept state's key holds the C and C++ kernels its code compiles; beside it, the data files the code reads at
-    its import or while it runs, in this process or a forked worker (the process's recording, which runs for the whole bake, and the
-    making's), are checked before a read back."""
+    its import or while it runs, in this process or a forked worker (the making's recording, and for the story cache the process's, which
+    runs for the whole bake), are checked before a read back."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
