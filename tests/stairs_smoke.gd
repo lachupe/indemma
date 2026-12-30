@@ -615,7 +615,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 				problems.append("the floor's %s lies over the opening" % piece.name)
 		result["hole"] = cut
 	elif view.ceiling != null and view.ceiling.visible:
-		var opening: Rect2 = RoomCeiling.opening_for(rect)
+		var opening: Rect2 = RoomCeiling.opening_for(rect, anchor)
 		if not opening.grow(0.05).encloses(flat):
 			problems.append("goes up through the ceiling, not its opening %s" % opening)
 	result["problems"] = problems

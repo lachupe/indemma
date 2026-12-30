@@ -29,13 +29,16 @@ func run() -> void:
 
 func return_checks() -> void:
 	var size := Vector2(3.6, 6.9)
-	var words := "a marble staircase"
 	var hand := {"placed_by": "hand"}
-	check(KitStair.has_return(DWARVEN, size, "up", hand, words), "The planned marble flight climbs into a return")
-	check(not KitStair.has_return(DWARVEN, size, "down", hand, words), "The well stays open")
-	check(not KitStair.has_return(DWARVEN, size, "up", {}, words), "An unplanned stair keeps its footprint")
-	check(not KitStair.has_return(DWARVEN, Vector2(1.8, 4.15), "up", hand, words), "A utility stair has no return")
-	check(not KitStair.has_return(DWARVEN, size, "up", hand, "a stair"), "A broad plain flight has no return")
+	var rows := TypedRead.dict(TypedRead.dict(KitStair.table(), "returns"), "rows")
+	check(not rows.is_empty(), "The table names the flights that climb into a return")
+	for key: String in rows:
+		var id := key.get_slice(" ", 0)
+		check(KitStair.has_return(DWARVEN, size, id, "up", hand), "%s: the named flight climbs into a return" % key)
+		check(not KitStair.has_return(DWARVEN, size, id, "down", hand), "%s: the well stays open" % key)
+		check(not KitStair.has_return(DWARVEN, size, id, "up", {}), "%s: an unplanned stair keeps its footprint" % key)
+		check(not KitStair.has_return(DWARVEN, Vector2(1.8, 4.15), id, "up", hand), "%s: a utility stair has no return" % key)
+	check(not KitStair.has_return(DWARVEN, size, "0", "up", hand), "A broad flight no row names has no return")
 	var m := RoomWaysBuilder.Mesher.new(true, Vector2.ZERO)
 	m.height = 4.6
 	KitStair.return_landing(m, size)
@@ -323,6 +326,10 @@ func worded_checks() -> void:
 	check(not RoomWaysBuilder.asked_for(MOSSY, "a hall . carved steps climb."), "words for one look do not keep another")
 	check(not RoomWaysBuilder.asked_for(PLAIN, "a hall . ancient carved steps climb."), "a look no word can ask for goes")
 	check(not RoomWaysBuilder.asked_for("", "a hall . ancient carved steps climb."), "where no model stands no look is kept")
+	for row: Array in [["words", "an ornate stone stairway runs upward", true], ["words", "An ornate staircase climbs", true],
+			["words", "a small, broken staircase runs along the wall", false], ["words", "two staircases lead up past an ornate arch", false],
+			["words", "an ornate arcade of nine old pillars hides the stairs", false], ["", "an ornate stone stairway runs upward", false]]:
+		check(KitStair.called_fine({"way_origin": row[0], "way_evidence": row[1]}) == row[2], "the way's own sentence alone calls its stair fine: %s" % [row])
 
 func laid_checks(kit: String, size: Vector2, reach: float, up: bool) -> void:
 	var what := "%s %.2f by %.2f, %.1f %s" % [kit, size.x, size.y, reach, "up" if up else "down"]

@@ -1032,3 +1032,4 @@ window_shell_smoke fast
 unified_windows_smoke fast
 hill_lane_smoke fast
 unseen_portal_smoke fast
+ceiling_opening_smoke fast
