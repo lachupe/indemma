@@ -1074,6 +1074,7 @@
     "bake.ways.land_ways",
     "bake.ways.plate_fit",
     "bake.ways.ground_asks",
+    "bake.ways.hill_lane",
     "bake.ways.inside_stand",
     "bake.ways.placed_ways",
     "bake.ways.room_clear",

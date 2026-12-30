@@ -1030,3 +1030,5 @@ dialog_queries_smoke fast
 people_lookup_smoke fast
 window_shell_smoke fast
 unified_windows_smoke fast
+hill_lane_smoke fast
+unseen_portal_smoke fast
