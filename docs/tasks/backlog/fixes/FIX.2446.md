@@ -12,36 +12,33 @@ verification: {}
 # FIX.2446 — Every Godot run rewrites the settings files of two mural pictures, and the store check then refuses the hand-over
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-30 while handing over MAPEDIT.1813, not asked by the user.
+The store's `assets/murals/east-temple-floor-flags.jpg.import` and `east-temple-floor-panels.jpg.import` ask for lossy compression
+(`compress/mode=1`) but record the results of video-memory compression (`path.s3tc`, `vram_texture: true`). Godot sees that they do not agree and
+writes them anew at each import, so `tools/store.sh check` says NOT OK and `tools/handover_check.sh` refuses until `tools/store.sh pull`.
+Outcome: the two files say one thing, and stay as the store has them after an import.
+Depends on: none.
+Constraints: which compression is meant is a question of how the floor looks; ask who made the pictures before changing the mode.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none; the files belong to the store's pack `murals`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- After `./run.sh --headless --import` in a fresh worktree `tools/store.sh check` is OK.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Not routed yet. The import and the check above.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Seen in the worktree mume3d-edhil-workshops at 5a45d561bf, before and after the gate; a pull puts the store's files back until the next run.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: settle the compression, import once, push the two files to the store
+Blockers / unverified: none
