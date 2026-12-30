@@ -100,15 +100,6 @@ func _most_fit(layout: MapLayout, cluster: Dictionary, plan: Dictionary) -> floa
 func _roof_gap(plan: Dictionary) -> float:
 	var walls: Dictionary[Vector2i, float] = _columns(plan, WALL_LAYERS, true)
 	var roof: Dictionary[Vector2i, float] = _columns(plan, ROOF_LAYERS, false)
-	if TypedRead.text(plan, "key").contains("elven_wood") or walls.size() > 0 and str(plan.get("size")).length() > 0:
-		var seen: int = 0
-		var over: Array[String] = []
-		for at: Vector2i in walls:
-			if roof.has(at) and walls[at] >= 3.7:
-				seen += 1
-				if roof[at] - walls[at] > 0.25:
-					over.append("%d,%d:%.1f/%.1f" % [at.x, at.y, walls[at], roof[at]])
-		print("DIAG %s columns %d over %d %s" % [TypedRead.text(plan, "key"), seen, over.size(), over.slice(0, 60)])
 	var gaps: Array[float] = []
 	var top: float = 0.0
 	for at: Vector2i in walls:
@@ -126,7 +117,8 @@ func _columns(plan: Dictionary, layers: Array[String], highest: bool) -> Diction
 	part["placements"] = TypedRead.arr(plan, "placements").filter(func(row: Variant) -> bool:
 		var piece: Dictionary = TypedRead.dict_of(row)
 		return TypedRead.text(piece, "layer") in layers and TypedRead.text(piece, "only", "near") == "near" \
-			and TypedRead.text(piece, "part") != "door_leaf")
+			and TypedRead.text(piece, "part") != "door_leaf" \
+			and not TypedRead.text(piece, "key").get_file().begins_with("reveal-"))
 	var body := HouseKitCrown.Pour.new()
 	var ground := HouseKitCrown.Pour.new()
 	HouseKitCrown.append_plan(part, Vector3.ZERO, body, ground, HouseKitCrown.Panes.new("lid", false))
