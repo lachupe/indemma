@@ -47,3 +47,7 @@ Implemented: nothing
 Validation: none
 Next action: settle the compression, import once, push the two files to the store
 Blockers / unverified: none
+
+## Note 2026-12-31
+
+31 Dec: prepared, not pushed. An import writes the two files as compress/mode=1 lossy with a plain .ctex (what the player sees today). Proven on the rented machine: the prepared files stay unchanged over two imports. Prepared files: Bugfixing topic folder 1230, w3-murals. Open: store push of pack murals, the data/store.json commit, then store.sh check.
