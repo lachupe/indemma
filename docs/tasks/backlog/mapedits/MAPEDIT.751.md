@@ -157,3 +157,7 @@ Pictures of a4164a3b9c on the released bake (rented run 1227-011143). West of 11
 - remaining: cause (b) side_rise.FALL=1.5 ditch height on 117141 west; post-bake visual check
 - source: storage/reviews/MAPEDIT.751-ddb548d154.md
 - recorded_by: a9a91e17-df8f-46ad-abdc-539d15cf2989
+
+## Note 2026-12-30
+
+Picture check 2026-12-30 (main 595e56391a, storage/topics/mapfix-1230/shots2/MAPEDIT.751): the west side of 117141 is closed from end to end by the dry-stone wall, without the gap of 2026-11-22 (117141-side-west.png, 117141-close.png). At the south end the wall follows the ground into the ditch and reads about knee high from the room's floor.
