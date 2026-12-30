@@ -12,39 +12,29 @@ verification: {}
 # FEAT.770 — A System tab in the Communications window keeps the client's own messages with their times
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-24 (below) and 2026-12-30: "And start with this already." / "Same dot place. No new messages at all - no dot" /
+"new messages - yellow dot" / "Only system message - gray dot." / "move all system messages from the log to this stream."
+Outcome: a System channel in Communications holds the words of `ui.tell()` with their time; they leave the Log; the line above the bars stays.
+Constraints: ADR 0608. No bake: client code only.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the client's own messages; owner `CommsFeed.on_system()`, fed by `StatusNotice.told`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A client message shows on the line above the bars and in Communications under System with its time, and not in the Log.
+- No dot with nothing new; yellow with anything said; grey with client messages alone; opening the window clears it.
+- A channel set kept before this shows System; switched off it stays off and gives no dot.
+- With one speech channel and System shown, a quick reply still goes to that channel.
+- The answer to a typed `#` command stays in the Log.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`wave4_text_core_smoke` (channel, order, dot, kept switch, reply), `menu_smoke` (told failure under System and not in the Log),
+`log_hookup_smoke`, `wave4_dialogs_smoke`, then `tools/quick_gate.sh --landing`. A look by the user in the game.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+ADR 0608.
 
 ## Request
 
