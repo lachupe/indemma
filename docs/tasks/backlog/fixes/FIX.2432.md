@@ -13,36 +13,32 @@ requests: ["c8576cd6ee628511d9ca982bcfdecbfb"]
 # FIX.2432 — Goblin-town, the Great Hall: the way down has a door in the game but is drawn as an open hole
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, by #createticket, client 0.6.0. The words verbatim:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> exit down has a door
+
+Room 9321 (The Great Hall), request c8576cd6ee628511d9ca982bcfdecbfb, picture `<keep>/finds/request-pictures/c8576cd6ee628511d9ca982bcfdecbfb.webp`, camera `{"fov_degrees": 40, "heading_degrees": 319.7, "looking_down_degrees": 73.8, "position": [6755.48, 28.3, 916.05]}`.
+
+Outcome: as under Acceptance, cured at the cause for every place of the kind.
+Constraints: a change of bake code or hand layers waits for the next planned bake; say so in the ticket (docs/contracts/bake-rules.md).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Shut, the way down of 9321 shows a door or lid; open, it shows the hole.
+- Count every way down with a door that is drawn without one; none left.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A check of the rule that fails on the state of 2026-12-30 where one can be written, then a picture from the stored camera.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from the picture and the data at filing, not run in the game:
+
+- The picture shows an open dark hole under a rock beside the player; the exit list says `[down]`, a shut door. Reading of the words: the door is missing from the drawing.
+- Map seed: 9321 down to 100526 is a door, not hidden. Related: FIX.1894 (a way drawn by a model without a leaf looks open when it is shut, done), FEAT.272 (ways up and down drawn from the room's words).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing yet
+Next action: Bugfixing
