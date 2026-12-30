@@ -1872,6 +1872,8 @@ meshy-singles-b/Single_Bones_Heap.glb
 meshy-singles-b/Single_Bones_Heap_Image_0.jpg
 meshy-singles-b/Single_Cart_Weathered.glb
 meshy-singles-b/Single_Cart_Weathered_Image_0.jpg
+meshy-singles-b/Single_Counter_Bar_Timber.glb
+meshy-singles-b/Single_Counter_Bar_Timber_Image_0.jpg
 meshy-singles-b/Single_Driftwood_Bough.glb
 meshy-singles-b/Single_Driftwood_Bough_Image_0.png
 meshy-singles-b/Single_Gate_Ruined_Carved.glb

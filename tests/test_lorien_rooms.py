@@ -20,6 +20,7 @@ LOW, MIDDLE, RAIL, BOLE, OPENING = 0.25, 2.2, 7.6, 4.0, 2.2
 FURNITURE = ("round-table", "flet-table", "flet-bench", "council-chair", "book-case", "reading-table", "rope-rail")
 DECK, WALL_FACE, WALL_TOP, TREE = 0.13, 0.6, 4.15, "trees_1119_mallorn"
 LADDER, HALL = (6.2, 6.1), (7.0, 6.2)
+RETIRED = {"lorien_book_case", "lorien_council_chair"}
 OUT = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 
 
@@ -96,7 +97,8 @@ class LorienRooms(unittest.TestCase):
 
     def test_every_model_is_the_one_its_tool_makes_and_stands_somewhere(self):
         used = {line["pieces"][0] for lines in self.rooms.values() for line in lines}
-        self.assertEqual(used, set(self.pieces))
+        self.assertFalse(used & RETIRED, "retired as flat-coloured cartoon models (FEAT.922)")
+        self.assertEqual(used | RETIRED, set(self.pieces))
         self.assertEqual({row["path"].rsplit("/", 1)[1] for row in self.pieces.values()}, {f"{name}.glb" for name in lorien_rooms.PARTS})
         with tempfile.TemporaryDirectory() as folder:
             for name, (make, rough) in lorien_rooms.PARTS.items():
