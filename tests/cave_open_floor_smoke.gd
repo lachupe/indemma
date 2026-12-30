@@ -87,30 +87,49 @@ func joint_decided_by_each_way() -> void:
 	view.queue_free()
 
 func land_open_under_each_known_way() -> void:
+	map = land_map()
 	var origin := Vector3i(2, 1, 0)
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
 	for way: String in ["7:down", "8:up"]:
-		var upper: bool = way == "7:down"
-		var view: MapRoomView = build({way: cut("8" if upper else "7", 0.0, 4.0)})
+		hide_ways({way: cut("8" if way == "7:down" else "7", 0.0, 4.0)})
+		policy.visited["7"] = true
 		var unfound: Array[Rect2] = LandHoles.room_well(map, "7", 0, origin)
 		check(unfound.is_empty(), "the land under the whole floor gives nothing away while %s is not found (%s)" % [way, unfound])
 		policy.learn(way.get_slice(":", 0), way.get_slice(":", 1))
 		var found: Array[Rect2] = LandHoles.room_well(map, "7", 0, origin)
 		var open := Rect2(-2.0 * Grid.SIZE, Grid.SIZE, 4.0, 1.0)
 		check(found.size() == 1 and found[0].is_equal_approx(open), "once %s is found no land lies in the floor's cut (%s, cut %s)" % [way, found, open])
-		view.queue_free()
+	file.frames["space:a"]["secrets"] = {}
+	policy.configure(map, {}, false)
+	var plain: Array[Rect2] = LandHoles.room_well(map, "7", 0, Vector3i.ZERO)
+	var course: Rect2 = Rect2(1.0, 2.0, 3.0, 0.0).grow(WayShape.width() * 0.5 + WayShape.opening_margin())
+	check(plain.size() == 1 and plain[0].is_equal_approx(course), "a way that was never hidden opens the land along its course (%s, course %s)" % [plain, course])
+
+func land_map() -> MapCatalogue:
+	var out: MapCatalogue = cave_map()
+	out.set_meta(&"cave_shells", file)
+	out.layout.take_grounds({"7": {"f": 0.0}})
+	BakedFixture.room_rows(out, {"7": {"exits": {"down": {"visible": true, "target": "8"}}}})
+	var profile := PackedVector3Array([Vector3(1.0, 0.0, 2.0), Vector3(4.0, -3.0, 2.0)])
+	var down: Dictionary = {"at": [4.0, 4.0], "room_name": "Room 7", "place": JSON.from_native({"ground_way": {"piece": "steps", "profile": profile}})}
+	WayRecords.of(out).rooms["7"] = {"down": down}
+	out.set_meta(WayRecords.OURS, true)
+	return out
 
 func build(secrets: Dictionary) -> MapRoomView:
-	file.frames["space:a"]["secrets"] = secrets
-	DiscoveryPolicy.of(map).configure(map, {}, true)
-	for way: String in secrets:
-		if not (secrets[way] as Dictionary).has("ways"):
-			check(DiscoveryPolicy.of(map).way_unknown(map, way.get_slice(":", 0), way.get_slice(":", 1)), "%s is not found" % way)
+	hide_ways(secrets)
 	var view := MapRoomView.new()
 	view.id = "7"
 	root.add_child(view)
 	RoomBuild.begin(view, map, null)
 	return view
+
+func hide_ways(secrets: Dictionary) -> void:
+	file.frames["space:a"]["secrets"] = secrets
+	DiscoveryPolicy.of(map).configure(map, {}, true)
+	for way: String in secrets:
+		if not (secrets[way] as Dictionary).has("ways"):
+			check(DiscoveryPolicy.of(map).way_unknown(map, way.get_slice(":", 0), way.get_slice(":", 1)), "%s is not found" % way)
 
 func cut(other: String, from: float, to: float) -> Dictionary:
 	var storeys: Dictionary = file.frames["space:a"]["storeys"]
