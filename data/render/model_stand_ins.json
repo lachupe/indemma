@@ -655,6 +655,7 @@
     "res://assets/house_parts/lorien_rooms/round-table.glb": ["block",[-1.25,-0.0228,-1.25],[2.5,0.8288,2.5],"013fda3170b15481"],
     "res://assets/house_parts/lorien_rooms/silver-inlay.glb": ["block",[-6.335,-0.01,-6.335],[12.6699,0.023,12.67],"fb15eea65dbd3a19"],
     "res://assets/house_parts/lorien_rooms/twin-thrones.glb": ["post",[-2.0194,0.0,-1.0919],[4.0244,7.75,3.5796],"82ff10f2f9a093ee"],
+    "res://assets/house_parts/lorien_rooms/weapon-rack.glb": ["block",[-1.1014,0.0,-0.3825],[2.2029,2.41,0.7652],"4294a239d22ad239"],
     "res://assets/house_parts/mannish/door-leaf-stone.glb": ["rock",[-1.31,0.0,-0.125],[2.62,3.36,0.25],"45f4bc22915304c9"],
     "res://assets/house_parts/mannish/door-leaf.glb": ["door_leaf",[-1.31,0.0,-0.125],[2.62,3.3597,0.25],"5f5f8af58e871141"],
     "res://assets/house_parts/mannish/gate-leaf-iron.glb": ["block",[-0.6607,0.0,-0.06],[1.3207,3.4039,0.12],"f8500fa5460b2a3c"],

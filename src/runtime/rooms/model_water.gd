@@ -22,7 +22,6 @@ static func fill(model: Node3D, key: String, water: Dictionary) -> void:
 	if not falls.is_empty():
 		var sheet := laid(model, "Falls", shapes.built("model_falls|" + key, falls_mesh.bind(falls)))
 		sheet.material_override = MaterialLibrary.shaded_with(FALL_SHADER, FALL_LOOK)
-		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 static func laid(model: Node3D, name: String, mesh: Mesh) -> MeshInstance3D:

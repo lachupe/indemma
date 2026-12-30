@@ -7274,12 +7274,16 @@
 		},
 		"mume:10019152": {
 			"curated": true,
-			"suppress": ["bench"],
+			"suppress": ["bench", "table", "chair", "weapon_rack"],
 			"hand": [
 				{"prop": "bench", "pieces": ["lorien_stone_bench"], "anchor": "floor", "at": [1.57, 4.32], "facing": 200.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"A small semicircle of marble benches stands at the foot of a large mallorn\""},
 				{"prop": "bench", "pieces": ["lorien_stone_bench"], "anchor": "floor", "at": [4.32, 1.57], "facing": 250.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"A small semicircle of marble benches stands at the foot of a large mallorn\""},
 				{"prop": "bench", "pieces": ["lorien_stone_bench"], "anchor": "floor", "at": [3.98, -2.3], "facing": 300.0, "height": 0.56, "tint": "none", "evidence": "by hand: FEAT.751 (the look of Caras Galadhon the user approved on 2026-12-24); the words: \"A small semicircle of marble benches stands at the foot of a large mallorn\""},
-				{"prop": "tree", "pieces": ["trees_1119_mallorn"], "anchor": "floor", "at": [4.68, 4.99], "facing": 180.0, "height": 15.0, "tint": "none", "evidence": "by hand: FEAT.633 (Peleryn of the Guards 21957, 2026-12-26); the words: \"A small semicircle of marble benches stands at the foot of a large mallorn\": the mallorn behind the benches. Undo: drop this line"}
+				{"prop": "tree", "pieces": ["trees_1119_mallorn"], "anchor": "floor", "at": [4.68, 4.99], "facing": 180.0, "height": 15.0, "tint": "none", "evidence": "by hand: FEAT.633 (Peleryn of the Guards 21957, 2026-12-26); the words: \"A small semicircle of marble benches stands at the foot of a large mallorn\": the mallorn behind the benches. Undo: drop this line"},
+				{"prop": "table", "pieces": ["m3_elven_table"], "anchor": "floor", "at": [0.3, 0.35], "facing": 220.0, "height": 0.78, "tint": "none", "evidence": "by hand: MAPEDIT.1825 (Peleryn of the Guards 21957, 2026-12-30); the words: \"In the centre of the circle there is a table, a chair and a couple of weapon racks\""},
+				{"prop": "chair", "pieces": ["m3_elven_chair"], "anchor": "floor", "at": [-0.55, -0.65], "facing": 40.0, "height": 1.2, "tint": "none", "evidence": "by hand: MAPEDIT.1825 (Peleryn of the Guards 21957, 2026-12-30); the words: \"In the centre of the circle there is a table, a chair and a couple of weapon racks\""},
+				{"prop": "weapon_rack", "pieces": ["lorien_weapon_rack"], "anchor": "floor", "at": [1.35, -3.2], "facing": 180.0, "height": 2.41, "tint": "none", "evidence": "by hand: MAPEDIT.1825 (Peleryn of the Guards 21957, 2026-12-30); the words: \"In the centre of the circle there is a table, a chair and a couple of weapon racks\""},
+				{"prop": "weapon_rack", "pieces": ["lorien_weapon_rack"], "anchor": "floor", "at": [-1.45, 3.3], "facing": 0.0, "height": 2.41, "tint": "none", "evidence": "by hand: MAPEDIT.1825 (Peleryn of the Guards 21957, 2026-12-30); the words: \"In the centre of the circle there is a table, a chair and a couple of weapon racks\""}
 			],
 			"note": "hand entry, 2026-12-24: Peleryn of the Guards (21957): white benches in a half circle. Undo: drop this row."
 		},

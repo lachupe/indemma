@@ -634,6 +634,15 @@ class RoofRooms(unittest.TestCase):
         said = sc.sentences_for(here, "north", sc.words.ELSEWHERE)
         self.assertNotIn("ruined", said)
 
+    def test_a_way_whose_side_the_hand_leaves_open_gets_no_course_by_its_terrain(self):
+        rooms = {"w": room(0, 0, "FOREST"), "c": room(1, 0, "CITY")}
+        way = opening("w", "east", "c", "west")
+        for stated, runs in ((frozenset(), True), (frozenset({("c", "west")}), False)):
+            world = pw.make_world(rooms)
+            world.update(plates={}, hand_open=stated)
+            run_of = sc.compose(world, [way])["sides"][way["key"]]["enclosure"]["run"]
+            self.assertEqual(run_of["left"] > 0.0 and run_of["to_corner"], runs)
+
     def test_a_wood_seen_far_off_does_not_make_a_bare_field_an_enclosure(self):
         text = ("At low points in the landscape the horizon is limited to the surrounding grasses; on the high points one could see little\n"
                 "to break the unchanging plains other than the hazy shadow of a large forest far\nto the northwest.")

@@ -1,4 +1,4 @@
-"""The marble steps, the garden paths and the bonfire pavement of Caras Galadhon, in the scanned white stone of its house kit."""
+"""The marble steps, garden paths, bonfire pavement and weapon racks of Caras Galadhon, in the scanned materials of its house kit."""
 from __future__ import annotations
 
 import argparse
@@ -10,10 +10,10 @@ import numpy as np
 
 from tools.house_lab.lorien_parts import SLATE, Fine, pale, silver
 from tools.house_lab.lorien_rooms import bend
-from tools.house_lab.ring_parts import BASE, OUTER, glb
+from tools.house_lab.ring_parts import BASE, OUTER, TURNED, glb
 
 FOLDER = Path(__file__).resolve().parents[2] / "assets" / "house_parts" / "lorien_rooms"
-STONE = "lorien_stone"
+STONE, WOOD = "lorien_stone", "lorien_flet"
 UP = np.array((0.0, 1.0, 0.0))
 FOOT = -0.05
 CELL, KERB_WIDE, KERB_HIGH, KERB_STEP = 0.3, 0.09, 0.075, 0.26
@@ -259,12 +259,57 @@ def bonfire_stones(name):
     return made
 
 
-PARTS = {"hill-steps": hill_steps, "hill-stair": hill_stair, "garden-knot": garden_knot, "garden-fields": garden_fields, "bonfire-stones": bonfire_stones}
+def leaf_blade(made, foot, tip, wide, thick, tone):
+    """A pointed blade from `foot` to `tip`, broad in its lower third, with a rib down both faces."""
+    foot, tip = np.asarray(foot, float), np.asarray(tip, float)
+    spots = [(foot + (tip - foot) * t, wide * w) for t, w in ((0.0, 0.3), (0.12, 0.75), (0.32, 1.0), (0.6, 0.72), (0.85, 0.34), (1.0, 0.0))]
+    for face in (-1.0, 1.0):
+        for side in (-1.0, 1.0):
+            out = np.array((side * 0.45, 0.0, face))
+            for (a, wa), (b, wb) in pairwise(spots):
+                ring = [a + (0.0, 0.0, face * thick), a + (side * wa, 0.0, 0.0), b + (side * wb, 0.0, 0.0), b + (0.0, 0.0, face * thick * (0.2 if wb == 0.0 else 1.0))]
+                made.turned([made.vertex(p, out, tone, OUTER, 0.4) for p in ring], out)
+
+
+def weapon_rack(name):
+    """A rack of the Galadhrim: two carved mallorn posts that end in leaves, two rails, long spears and slim swords."""
+    made = Fine(name)
+    rng = made.rng
+    wood = lambda light=0.86: pale(rng, light, 0.03)
+    steel = (0.86, 0.9, 0.94)
+    half = 0.95
+    for side in (-1.0, 1.0):
+        x = side * half
+        made.curve([(x, 0.0, 0.0), (x, 0.5, 0.0), (x, 1.0, 0.0), (x + side * 0.03, 1.35, 0.0), (x + side * 0.12, 1.58, 0.0), (x + side * 0.1, 1.72, 0.0), (x + side * 0.02, 1.74, 0.0)], [0.06, 0.045, 0.045, 0.04, 0.032, 0.022, 0.008], wood(), TURNED, 2.0, 10)
+        for way in (-1.0, 1.0):
+            made.curve([(x, 0.34, 0.0), (x, 0.16, way * 0.13), (x, 0.03, way * 0.3), (x, 0.012, way * 0.38)], [0.03, 0.034, 0.03, 0.012], wood(), TURNED, 2.0, 8)
+        for y in (0.42, 1.22):
+            made.round([((x, y + d, 0.0), r, [1.0] * 10) for d, r in ((-0.03, 0.05), (-0.015, 0.056), (0.015, 0.056), (0.03, 0.05))], silver(rng), OUTER, 0.4, 10)
+    for y, deep in ((0.2, 0.09), (1.12, 0.065)):
+        made.beam((-half, y, 0.0), (half, y, 0.0), (0.0, 0.0, 1.0), UP, deep, 0.032, wood(0.9), TURNED, rng.uniform(0, 9), 4, 0.012, 0.002)
+        for z in (-1.0, 1.0):
+            made.stick((-half + 0.06, y, z * (deep + 0.002)), (half - 0.06, y, z * (deep + 0.002)), 0.004, 0.007, silver(rng), OUTER, 0.4)
+    for k, x in enumerate((-0.74, -0.5, -0.26, 0.74)):
+        top, lean = 2.02 + (0.05, -0.03, 0.02, 0.0)[k], (0.01, -0.012, 0.008, -0.01)[k]
+        made.curve([(x, 0.22, 0.075), (x + lean, 1.12, 0.085), (x + lean * 2, top, 0.09)], [0.016, 0.017, 0.013], wood(0.8), TURNED, 3.0, 7)
+        made.round([((x + lean * 2, y, 0.09), r, [1.0] * 8) for y, r in ((top - 0.09, 0.018), (top - 0.08, 0.023), (top, 0.02), (top + 0.05, 0.012))], silver(rng), OUTER, 0.4, 8)
+        leaf_blade(made, (x + lean * 2, top + 0.03, 0.09), (x + lean * 2, top + 0.34, 0.09), 0.04, 0.009, steel)
+    for x in (0.02, 0.26, 0.5):
+        high = 1.34 + rng.uniform(-0.02, 0.02)
+        leaf_blade(made, (x, high, 0.09), (x, 0.24, 0.09), 0.034, 0.008, steel)
+        made.curve([(x - 0.11, high + 0.05, 0.09), (x - 0.05, high + 0.012, 0.09), (x, high, 0.09), (x + 0.05, high + 0.012, 0.09), (x + 0.11, high + 0.05, 0.09)], [0.006, 0.011, 0.015, 0.011, 0.006], silver(rng), OUTER, 0.4, 7)
+        made.curve([(x, high, 0.09), (x, high + 0.1, 0.09), (x, high + 0.2, 0.09)], [0.012, 0.016, 0.012], (0.34, 0.27, 0.2), TURNED, 4.0, 8)
+        made.round([((x, high + y, 0.09), r, [1.0] * 8) for y, r in ((0.195, 0.008), (0.21, 0.022), (0.235, 0.022), (0.255, 0.0))], silver(rng), OUTER, 0.4, 8)
+    return made
+
+
+PARTS = {"hill-steps": (hill_steps, STONE), "hill-stair": (hill_stair, STONE), "garden-knot": (garden_knot, STONE), "garden-fields": (garden_fields, STONE), "bonfire-stones": (bonfire_stones, STONE), "weapon-rack": (weapon_rack, WOOD)}
 
 
 def made_part(name):
-    rows, order = PARTS[name](name).arrays()
-    return glb(name, STONE, rows, order), rows, order
+    make, finish = PARTS[name]
+    rows, order = make(name).arrays()
+    return glb(name, finish, rows, order), rows, order
 
 
 def main():

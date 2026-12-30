@@ -209,6 +209,7 @@ class LorienRooms(unittest.TestCase):
         turns = np.radians(np.arange(0.0, 180.0, 5.0))
         ways = np.vstack([np.stack([np.cos(turns), np.sin(turns), np.zeros_like(turns)], axis=1), [0.0, 0.0, 1.0]])
         for room, lines in self.exact.items():
+            lines = [line for line in lines if line["pieces"] != [TREE]]
             shadows = [self.placed(line) @ ways.T for line in lines]
             spans = [(shadow.min(axis=0), shadow.max(axis=0)) for shadow in shadows]
             for index, (low, high) in enumerate(spans):

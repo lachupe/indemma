@@ -156,7 +156,7 @@ The second table is the short one: `frames` names each map frame the city is dra
 In the same table `laid` names the rooms whose floor, walls and rails are parts of the city: the game draws no floor, side or prop of their own and the bake no side piece. `gates` hangs a way's own door in a gate of the city (`WayObject` draws it, open or shut as the door is), `walks` gives the stops of one who walks between two rooms. `clear` lists the ground of the room behind the gate that the lane's inner end takes: no prop, bush or tree stands there. The wall's line, the gate and the bridge follow from the middles of the rooms 21954 and 21955 (`BRIDGE_ROOM`, `GATE_ROOM`): a room's middle lies at its whole coordinate.
 `MallornCity` (a child of `InstanceSurround`) draws the city for those frames, `MallornFlet` the deck, arms and rail of a room; `CityBatches` reads the table on a thread. No bake is needed for any of the three.
 `tools/house_lab/lorien_rooms.py` builds the single pieces that a room of the city names, in `assets/house_parts/lorien_rooms/` (kit `lorien-rooms-1226`); the hand lines of `data/overlays/readings.json` place them.
-`tools/house_lab/lorien_grounds.py` builds five of them in the scanned white stone of the city: the steps, the garden walks and the pavement of the bonfire:
+`tools/house_lab/lorien_grounds.py` builds the steps, the garden walks, the pavement of the bonfire and the weapon rack in the scanned materials of the city:
 
 | Piece | Where |
 |---|---|
@@ -171,6 +171,7 @@ In the same table `laid` names the rooms whose floor, walls and rails are parts 
 | `lorien_garden_knot`, `lorien_garden_fields` | the whole floor of Galadriel's Garden, 21958 and 21965: gravel walks edged in marble in a knot, and trodden walks in winding arms. Clumps of elanor and niphredil stand between them, each a hand line of the kind `bush` (`flowers` shifts its model aside); `flower_spots()` finds their places. The words' own `flowers` are suppressed, since they would lie on the paths |
 | `lorien_hill_stair` | The Winding Path 21969: six marble steps up to a railed landing, because the ground inside the ring is level |
 | `lorien_hill_steps` | twice beside Winding Path up the Hill 21963 |
+| `lorien_weapon_rack` | twice by the table of Peleryn of the Guards 21957 |
 | `lorien_round_table`, `lorien_council_chair` | the Talan of the Council 22019; each chair has a line of its own, so each keeps its floor. The table also in 22030 and 22033 |
 | `lorien_book_case`, `lorien_reading_table` | the Great Library 22020: four ranks of two cases with books on both faces, and three tables |
 | `lorien_flet_table`, `lorien_flet_bench` | the homes 22029 to 22032, with `m3_elven_chair` |
