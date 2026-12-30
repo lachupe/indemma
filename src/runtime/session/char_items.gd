@@ -73,7 +73,7 @@ const EQUAL_NOUNS: PackedStringArray = ["potion", "scroll"]
 const UNCLEAR: PackedStringArray = ["unknown", "ambiguous"]
 const READING: String = "Reading your inventory again…"
 const ASKING: String = "Asking what you carry…"
-const PARTLY: String = "Only part of it was listed. Type inventory for all."
+const PARTLY: String = "Only part of what you carry was listed. Type inventory."
 const UNRECOGNISED: String = "Reply not recognised. Type inventory to refresh."
 const UNANSWERED: String = "Inventory unanswered. Type inventory to try again."
 
