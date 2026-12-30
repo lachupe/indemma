@@ -267,6 +267,14 @@ def _normalized(argv, work):
     return [word.replace(real, "<work>").replace(work, "<work>") for word in argv]
 
 
+def _asked_args(args, work):
+    return [word.replace(manifest.PROJECT, "<project>") for word in _normalized(args, work)]
+
+
+def _placed_args(args, work):
+    return [word.replace("<work>", work).replace("<project>", manifest.PROJECT) for word in args]
+
+
 def _writable(root):
     for base, dirs, _files in os.walk(root):
         for name in dirs:
@@ -452,7 +460,7 @@ def check(work, tag, record=None, ran=None):
             "reads": _held_reads(record or {}, selected_map), "out": _tree_sums(out)}
     done["output_files"] = _output_files(out, done["out"])
     if (record or {}).get("asked"):
-        done["asked"] = [dict(row, args=_normalized(row["args"], work)) for row in record["asked"]]
+        done["asked"] = [dict(row, args=_asked_args(row["args"], work)) for row in record["asked"]]
     if record is not None:
         done["touched"] = touched(tag, record)
     if ran is not None:
@@ -773,7 +781,7 @@ def _ask_again(work, tag, held, row):
         env = _step_env(tag, work, argv, tmp, recalculate=True)
         env[step_record.ENV] = record_file
         env[step_record.NAMES] = json.dumps(step_names(work))
-        command = step_asks.command(dict(row, args=[word.replace("<work>", work) for word in row["args"]]), answer)
+        command = step_asks.command(dict(row, args=_placed_args(row["args"], work)), answer)
         with open(log_file, "w") as log:
             returncode = wait_stopping(start_step(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT))
         if returncode != 0 or not os.path.isfile(answer) or not os.path.isfile(record_file):
