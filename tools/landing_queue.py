@@ -70,7 +70,8 @@ OF_THE_CALLER = ("GODOT_SLOT_PACKAGE", "GODOT_SLOT_HELD", "GODOT_SLOT_COMMAND", 
                  "LAND_TURN_TICKET", "LAND_PACKAGE_QUEUED_AT", "LAND_PACKAGE_STALE_TOOLS")
 DETACH = 'source "$1/tools/lib/detach.sh"; shift; detach "$@"'
 RECORDED = ('source "$1/tools/lib/job.sh"; job_record "$0" "$2" "landing_queue.py watch" || exit 1; shift 2; "$@" & child=$!; '
-            'trap "kill $child 2>/dev/null; job_end 143; exit 143" TERM INT HUP; wait "$child"')
+            'trap "kill $child 2>/dev/null; while kill -0 $child 2>/dev/null; do wait $child; done; job_end 143; exit 143" TERM INT HUP; '
+            'wait "$child"')
 
 
 def default_queue() -> Path:

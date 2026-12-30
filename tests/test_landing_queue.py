@@ -82,6 +82,29 @@ class LandingQueue(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         return done.stdout.splitlines()
 
+    def test_the_recorded_job_ends_after_its_child_has_stopped_writing(self):
+        child = ("import pathlib, signal, sys, time\n"
+                 "out = pathlib.Path(sys.argv[1])\n"
+                 "def stop(*a):\n"
+                 "    time.sleep(0.5)\n"
+                 "    out.write_text('stopped')\n"
+                 "    sys.exit(0)\n"
+                 "signal.signal(signal.SIGTERM, stop)\n"
+                 "out.write_text('running')\n"
+                 "time.sleep(30)\n")
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "out"
+            job = subprocess.Popen(["bash", "-c", landing_queue.RECORDED, "made-job", str(landing_queue.ROOT), str(Path(folder) / "log"),
+                                    sys.executable, "-c", child, str(out)], env={**os.environ, "JOBS_DIR": folder})
+            self.addCleanup(job.kill)
+            until = time.monotonic() + 30
+            while not (out.exists() and out.read_text() == "running"):
+                self.assertLess(time.monotonic(), until)
+                time.sleep(0.02)
+            job.send_signal(signal.SIGTERM)
+            self.assertEqual(job.wait(30), 143)
+            self.assertEqual(out.read_text(), "stopped")
+
     def test_held_arguments_survive_start_and_matching(self):
         self.memory(2)
         words = ["--resume", "p", "--changelog-file=/x/John's notes [12]*.md", "--rehearsal=warn:  two words ? *", "fix/a"]
