@@ -3,6 +3,7 @@ extends RefCounted
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
+const GradedHall = preload("res://src/runtime/rooms/graded_hall.gd")
 
 const AIR: float = 0.35
 const LID_OUT: float = 0.5
@@ -20,8 +21,17 @@ static func resolve(line: Dictionary, room: MapRoomView = null, catalogue: MapCa
 	if room != null and line.has("id"):
 		var saved: Dictionary = room.prop_plan.get(line["id"], {})
 		if saved.has("anchor") and saved["anchor"] == PropPlan.anchor_key(line):
-			return on_the_rock((saved["slot"] as Dictionary).duplicate(), line, room)
-	return on_the_rock(PropPlan.anchored(line), line, room)
+			return on_the_ramp(on_the_rock((saved["slot"] as Dictionary).duplicate(), line, room), line, room, catalogue)
+	return on_the_ramp(on_the_rock(PropPlan.anchored(line), line, room), line, room, catalogue)
+
+static func on_the_ramp(slot: Dictionary, line: Dictionary, room: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
+	if room == null or catalogue == null or slot.is_empty() or str(line["anchor"]) != "wall" or not RoomCeiling.DwarvenHall.fitted(room, catalogue):
+		return slot
+	var edge := GradedHall.edge_of(catalogue, room.id)
+	if not edge.is_empty():
+		var flat: Vector3 = slot["position"]
+		slot["position"] = flat + Vector3.UP * GradedHall.floor_at(edge, flat)
+	return slot
 
 static func on_the_rock(slot: Dictionary, line: Dictionary, room: MapRoomView) -> Dictionary:
 	if str(line["anchor"]) != "wall" or slot.is_empty():

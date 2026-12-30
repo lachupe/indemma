@@ -8,7 +8,7 @@
 		"Read by MessagePlaces (src/runtime/session/message_places.gd), the one reader; checked by tests/test_message_places.py; the census tools/messages_census.py reads it too."
 	],
 	"places": {
-		"frame": "the row under the player's portrait (src/runtime/hud/character_effects.gd): the good effects that last, one icon each, a click casts a good spell again (ADR 0191)",
+		"frame": "the row under the player's portrait (src/runtime/hud/character_effects.gd): the good effects that last, one icon each, a click casts a good spell again (ADR 0191); one whose start was seen also stands as a timed row over the troubles (ADR 0609)",
 		"status": "the troubles' column at the right edge (src/runtime/hud/effects_strip.gd; ADR 0191): what harm lasts, one row per effect, the newest at the foot, updated in place",
 		"none": "no place of its own (the Log and the game text still hold the line)"
 	},

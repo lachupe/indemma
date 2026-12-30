@@ -552,8 +552,6 @@ func marker_rect(marker: Node3D, camera: Camera3D) -> Rect2:
 		first = false
 	return rect
 
-## What is under `point` of the screen: {"row": a picture's loot row} for a picture, {"marker": "heap" or "herbs"} for
-## a marker, {} for neither. A picture over a marker is the picture's.
 func loot_at(point: Vector2, camera: Camera3D) -> Dictionary:
 	if camera == null or not is_visible_in_tree():
 		return {}
@@ -563,5 +561,5 @@ func loot_at(point: Vector2, camera: Camera3D) -> Dictionary:
 	for marker: Array in [[pile, "heap"], [herbs, "herbs"]]:
 		var marker_node: Node3D = marker[0]
 		if marker_rect(marker_node, camera).has_point(point):
-			return {"marker": marker[1]}
+			return {"marker": marker[1], "node": marker_node}
 	return {}

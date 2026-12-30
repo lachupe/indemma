@@ -36,7 +36,27 @@ func run() -> void:
 	bays_round_ways()
 	hung_signs()
 	shared_shapes()
+	kept_cuts()
 	end_test()
+
+
+func kept_cuts() -> void:
+	var crowns := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitCrown.PATH)), "crowns")
+	var cuts := HouseKitParts.Cuts.new()
+	var pieces := 0
+	for anchor: String in crowns:
+		var plan := {"placements": TypedRead.arr(TypedRead.dict(crowns, anchor), "miniature_ground")}
+		var alone := HouseKitParts.fill(plan)
+		var kept := HouseKitParts.fill(plan, HouseKitParts.Stock.new(true, cuts))
+		pieces += alone.laid.size()
+		check(kept.taken == alone.taken and kept.laid.size() == alone.laid.size(), anchor + ": the kept cuts fill the same pieces")
+		for at: int in mini(kept.laid.size(), alone.laid.size()):
+			var one := kept.laid[at]
+			var other := alone.laid[at]
+			check(one.vertices == other.vertices and one.normals == other.normals and one.coords == other.coords and one.tones == other.tones, anchor + ": a piece of a kept cut has the same points")
+			check(one.index == other.index and one.bold == other.bold and one.far == other.far and one.core == other.core, anchor + ": and the same faces")
+			check(one.material == other.material and one.colour == other.colour, anchor + ": and the same finish")
+	check(cuts.cut.size() * 5 < pieces, "a beam of a size already cut is not cut again: %d cuts for %d pieces" % [cuts.cut.size(), pieces])
 
 
 func shared_shapes() -> void:

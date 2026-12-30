@@ -346,6 +346,25 @@ func check_brows() -> void:
 			ends = minf(ends, point.y)
 	check(ends < 1.0, "and comes down past the side's ends: %.2f" % ends)
 
+	var kept_rect: Rect2 = group[ORDER.find("13")]["rect"]
+	var beside := Rect2(kept_rect.position - Vector2(0.0, kept_rect.size.y), kept_rect.size)
+	var outside_rooms: Array[Rect2] = [TUNNEL, beside]
+	plan["others"] = outside_rooms
+	var stopped: PackedVector3Array = PlaceEnvelope.brows_of(plan, group, PlaceEnvelope.noise_of(plan))["points"]
+	var within: int = 0
+	var reached: float = INF
+	var open_end: float = INF
+	for point: Vector3 in stopped:
+		if beside.grow(-0.05).has_point(Vector2(point.x, point.z)):
+			within += 1
+		reached = minf(reached, point.z)
+		if point.z > kept_rect.end.y + 1.5:
+			open_end = minf(open_end, point.y)
+	check(within == 0, "The rock never runs past its side's end into a room that is not of the place: %d vertices inside it" % within)
+	check(is_equal_approx(reached, kept_rect.position.y), "and still reaches the side's end: %.2f" % reached)
+	check(open_end < 1.0, "the other end comes down past the side as before: %.2f" % open_end)
+	plan["others"] = [TUNNEL] as Array[Rect2]
+
 	plan["canopy_top"] = PlaceEnvelope.CANOPY_TOP + Grid.LEVEL_HEIGHT
 	var high := PlaceEnvelope.brows_of(plan, group, PlaceEnvelope.noise_of(plan))
 	var sides: Array = high["sides"]
