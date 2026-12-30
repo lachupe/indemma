@@ -146,3 +146,7 @@ The user, 2026-12-30: "Tickets and send to corresponding sessions". Goes to the 
 ## Note 2026-12-30
 
 Reviewed by House kit by reading (builder: Hardening). On branch house-kit/after-bake2-1230 @ c8214242b8, for the bake after Bake 2. The commit rebuilds the three models only; test_tharbad_small passes, so they match the generator of cc32e7ab24. Not closed: test_tharbad_small_baked and both reported cameras after the bake.
+
+## Note 2026-12-30
+
+Gate of house-kit/after-bake2-1230 @ c8214242b8 on the old world: red (7 Python modules, 5 smokes, none names a file of these three fixes). To be gated again once Bake 2 is on main; not handed over for landing before that.
