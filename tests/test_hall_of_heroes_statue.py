@@ -12,6 +12,7 @@ PALE = "dwarf_king_statue_b_marble"
 PLAIN = "dwarf_king_statue_b"
 BODY = 0.3
 PIER_HALF = 0.87
+KEPT_OFF = 0.6 + 0.15
 SOUTH_DOOR, NORTH_DOOR, CENTRE = (0.0, -8.0), (0.0, 8.0), (0.0, 0.0)
 SPOTS = (SOUTH_DOOR, NORTH_DOOR, CENTRE, (0.0, -3.0), (0.0, 3.0), (-0.67, 3.37), (-1.34, 6.8))
 
@@ -61,6 +62,15 @@ class HallOfHeroesStatue(TestCase):
         box = self.footprint()
         for start, end in itertools.combinations(SPOTS, 2):
             self.assertGreater(walk_gap(start, end, box), BODY, (start, end))
+
+    def test_nobody_is_stood_in_its_base(self):
+        west, east, south, north = self.footprint()
+        middle, radius = (west + east) / 2, load("props/rules.json")["kinds"]["statue"]["footprint"]
+        reach = (north - south) / 2 - radius
+        self.assertGreater(reach, 0.0)
+        for corner in itertools.product((west, east), (south, north)):
+            held = min(math.dist(corner, (middle, end)) for end in (-reach, reach))
+            self.assertGreater(radius + KEPT_OFF - held, BODY - 0.01, corner)
 
     def test_the_six_columns_stay(self):
         self.assertEqual(sorted(map(tuple, self.columns)), sorted(itertools.product((-5.2, 5.2), (-4.8, 0.0, 4.8))))
