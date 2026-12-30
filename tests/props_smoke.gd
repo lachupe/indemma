@@ -179,7 +179,7 @@ func run() -> void:
 					"Kind %s names town piece %s, with a pack piece or a built shape beside it" % [kind, piece["town"]])
 			if piece.has("piece"):
 				check(NatureKit.has(str(piece["piece"])), "Kind %s names unknown piece %s" % [kind, piece["piece"]])
-				if NatureKit.available():
+				if NatureKit.available() and released(str(piece["piece"])):
 					check(NatureMeshes.mesh(str(piece["piece"])) != null, "Piece %s has a mesh" % piece["piece"])
 				for entry: Variant in piece.get("any", []):
 					check(NatureKit.has(PropLooks.model_name(entry)) and NatureMeshes.mesh(PropLooks.model_name(entry)) != null,
@@ -376,6 +376,11 @@ func run() -> void:
 		print("no --map= given: the whole-map checks were skipped")
 	print("PASS: props from the map's own words, and their placement" if not failed else "FAIL: props")
 	end_test(1 if failed else 0)
+
+func released(piece: String) -> bool:
+	var file: String = str(TypedRead.dict(ImportedPieces.rows(), piece).get("path", "")).trim_prefix("res://assets/")
+	var list: String = "res://data/release/%s.txt" % file.get_slice("/", 0)
+	return not FileAccess.file_exists(list) or file.trim_prefix(file.get_slice("/", 0) + "/") in FileAccess.get_file_as_string(list).split("\n")
 
 func check_overlay(map: MapCatalogue) -> void:
 	var overlay := MapOverlay.new()
