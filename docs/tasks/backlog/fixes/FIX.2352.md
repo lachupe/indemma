@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Each of the 15 walls stands or is named as rightly absent"}
+topic_plan: "self"
+fast_check: "tests/test_side_kits.py"
+deep_check: "landing gate"
 ---
 
 # FIX.2352 — 15 doorway walls outside Bree are missing in the shipped side file (11 in the Catacombs)
