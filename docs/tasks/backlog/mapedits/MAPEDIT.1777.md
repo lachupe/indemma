@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "681df299b764915b49a358f79b441820"
 requested_at: "2026-12-29T23:49:17Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Open a container tab not yet looked into: it says what it is doing (looking, waiting, empty, closed) and fills", "visual": "Seen in the game: it says what it is doing (looking, waiting, empty, closed) and fills"}
+topic_plan: "self"
+fast_check: "inventory_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1777 — why doesnt content load for the sable pouch?
