@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "After the next bake the six map tests pass with no ratchet rise"}
+topic_plan: "self"
+fast_check: "python unit tests of the changed bake steps"
+deep_check: "the six map tests on the next bake"
 ---
 
 # FIX.2392 — Map test reds after 0.6.0, next bake: outsides with air under one end, Mayor's Office roof gap, a Fornost market lamp, one wall kit, land over a Rivendell floor (entrances, rules_build, lid_height_map, lamp_spacing, place_people_drawn, instance_floors)
