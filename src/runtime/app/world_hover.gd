@@ -230,7 +230,8 @@ static func hovered_thing(ports: Contexts, thing_card: ThingCard, ground_loot: G
 				append_meshes(ground_loot.view.herbs if herb else ground_loot.view.pile, thing.meshes)
 				var icon: Variant = loot.get("icon")
 				if icon is Node:
-					var named: Node = (icon as Node).get_node_or_null("Name")
+					var shown: Node = icon
+					var named: Node = shown.get_node_or_null("Name")
 					if named != null:
 						thing.words.append(named)
 	return thing

@@ -122,9 +122,9 @@ func _paint(things: Array[Thing]) -> void:
 				told.append(word)
 	for word: Variant in _told:
 		if is_instance_valid(word) and word not in told:
-			_tell(word as Node, false)
+			_tell(word, false)
 	for word: Variant in told:
-		_tell(word as Node, true)
+		_tell(word, true)
 	_told = told
 
 static func _same(one: Thing, other: Thing) -> bool:
@@ -150,13 +150,16 @@ func _lay(thing: Thing, strength: float) -> void:
 func _lift() -> void:
 	for figure: Variant in _figures:
 		if is_instance_valid(figure):
-			(figure as EntityView).marks.set_hover(null)
+			var view: EntityView = figure
+			view.marks.set_hover(null)
 	_figures.clear()
 	for id: int in _laid:
 		var one: Array = _laid[id]
 		var found: Variant = one[0]
 		if is_instance_valid(found):
-			BodyMarks.lift_prop(found as MeshInstance3D, one[1] as Material)
+			var mesh: MeshInstance3D = found
+			var material: Material = one[1]
+			BodyMarks.lift_prop(mesh, material)
 	_laid.clear()
 
 static func _tell(word: Node, on: bool) -> void:
@@ -188,7 +191,8 @@ func _room_things() -> Array[Thing]:
 			var lying := Thing.new()
 			lying.colour = item
 			WorldHover.append_meshes(node, lying.meshes)
-			lying.words.assign(GroundItemsView.names(marker[1] as Node3D))
+			var icons: Node3D = marker[1]
+			lying.words.assign(GroundItemsView.names(icons))
 			out.append(lying)
 	var doors: DoorRow = _doors()
 	if doors != null:
@@ -208,7 +212,8 @@ static func thing_of(drawn: Dictionary, colour: Color) -> Thing:
 	if node is EntityView:
 		thing.figure = node
 	elif node is Node:
-		WorldHover.append_meshes(node as Node, thing.meshes)
+		var root: Node = node
+		WorldHover.append_meshes(root, thing.meshes)
 	var label: Variant = drawn.get("label")
 	if label is Node:
 		thing.words.append(label)

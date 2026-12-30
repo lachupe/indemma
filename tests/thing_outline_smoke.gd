@@ -93,7 +93,12 @@ func release_alt() -> void:
 	await pass_time(0.0)
 
 static func dark(of: Array) -> bool:
-	return of.all(func(mesh: Variant) -> bool: return not is_instance_valid(mesh) or is_zero_approx(strength((mesh as MeshInstance3D).material_overlay)))
+	for one: Variant in of:
+		if is_instance_valid(one):
+			var mesh: MeshInstance3D = one
+			if not is_zero_approx(strength(mesh.material_overlay)):
+				return false
+	return true
 
 func unwarmed(of: Array[MeshInstance3D]) -> PackedStringArray:
 	var shipped: Dictionary[String, bool] = {}
@@ -247,9 +252,11 @@ func run() -> void:
 	await release_alt()
 	check(lit().is_empty(), "Alt up removes at once: %d" % lit().size())
 	var changed: int = 0
-	for mesh: Variant in before:
-		if is_instance_valid(mesh) and (mesh as MeshInstance3D).material_overlay != before[mesh]:
-			changed += 1
+	for one: Variant in before:
+		if is_instance_valid(one):
+			var mesh: MeshInstance3D = one
+			if mesh.material_overlay != before[one]:
+				changed += 1
 	corpse = things()[CORPSE]["record"]["node"]
 	check(changed == 0 and tinted.material_overlay == tint and not corpse.plate.told and words_shown() == [false, false],
 		"every mesh wears what it wore and the words are gone: %d changed, %s" % [changed, words_shown()])
