@@ -79,7 +79,7 @@ func paved_from_side_to_side(stair: Dictionary) -> void:
 func faces_of(passage: Node3D) -> PackedVector3Array:
 	var faces := PackedVector3Array()
 	for named: String in ["Rock", "Paving"]:
-		faces.append_array((passage.get_node(named) as MeshInstance3D).mesh.get_faces())
+		faces.append_array(GpuReadback.faces((passage.get_node(named) as MeshInstance3D).mesh))
 	return faces
 
 
@@ -92,6 +92,7 @@ func stopped(faces: PackedVector3Array, from: Vector3, toward: Vector3) -> bool:
 
 func closed_round(stair: Dictionary, passage: Node3D) -> void:
 	var faces := faces_of(passage)
+	check(not faces.is_empty(), "The passage's faces can be read")
 	var across := HallPassage.sides(stair)
 	var narrow := HallPassage.throat(stair)
 	for x: float in [PASSAGE_FOOT + 0.37, 1.13, PASSAGE_JOG - 0.41, PASSAGE_THROAT, PASSAGE_OPENING]:
@@ -132,7 +133,7 @@ func stair_map(stair: Dictionary) -> MapCatalogue:
 	var overlay := MapOverlay.new()
 	bake_made_up(map, overlay)
 	BakedFixture.rooms(map, overlay)
-	map.layout.grounds["2"] = {HallStair.RECORD: stair}
+	map.layout.take_grounds({"2": {HallStair.RECORD: stair}})
 	return map
 
 

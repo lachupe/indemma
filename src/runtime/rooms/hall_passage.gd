@@ -63,7 +63,7 @@ static func hang(icon: PortalIcon, catalogue: MapCatalogue, overlay: MapOverlay,
 		fade(passage, true, icon.look_in_way)
 
 
-static func changed() -> void:
+static func recut() -> void:
 	LandHoles.version += 1
 
 
@@ -216,9 +216,9 @@ static func shell(stair: Dictionary, kit: String, material: Material) -> Node3D:
 			corners.append(Vector3(x, top(stair) + CUT_HIGH, z))
 	passage.set_meta(CUT, corners)
 	passage.add_to_group(GROUP)
-	passage.tree_entered.connect(changed)
-	passage.tree_exiting.connect(changed)
-	passage.visibility_changed.connect(changed)
+	passage.tree_entered.connect(recut)
+	passage.tree_exiting.connect(recut)
+	passage.visibility_changed.connect(recut)
 	return passage
 
 
