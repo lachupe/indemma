@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake Improvements"
 verification: {"scenario": "a module rewritten between import and first run makes its result again"}
 topic_plan: "self"
 fast_check: "tests/test_code_ran.py"
 deep_check: "rehearsal bake"
+implementers: ["Bake Improvements", "ff77d8ed-d1ad-58d4-92e5-1f90847e2494"]
+stage: "in-progress"
+branch: "fix/bake-tools-1230"
+worktree: "mume3d-baketools"
+assignment: {"session": "ff77d8ed-d1ad-58d4-92e5-1f90847e2494", "name": "Bake Improvements", "machine": "archalpha", "worktree": "mume3d-baketools", "branch": "fix/bake-tools-1230", "started": "2026-12-30T08:05:34Z"}
 ---
 
 # BAKE.163 — A source file saved while a bake runs is recorded with its new sum although the old code made the result
