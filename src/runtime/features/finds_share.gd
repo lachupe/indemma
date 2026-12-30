@@ -115,7 +115,7 @@ var _http := HTTPRequest.new()
 var dialer := HttpsDialer.new()
 ## "register", "records" or "picture" while a request is out (the smokes set it to hand took_answer() an answer).
 var busy: String = ""
-var posted: bool = false
+var on_wire: bool = false
 var _taken_back: Dictionary[String, Dictionary] = {}
 ## The outbox files of the batch out (took_records() settles them).
 var batch: Array[String] = []
@@ -320,7 +320,7 @@ func drop_unshared() -> void:
 		var fields: Dictionary = TypedRead.dict_of(record)
 		if TypedRead.text(fields, "kind") != "request":
 			continue
-		if busy == "records" and posted and path in batch:
+		if busy == "records" and on_wire and path in batch:
 			_taken_back[path] = TypedRead.dict(fields, "payload")
 		else:
 			drop_ticket(TypedRead.dict(fields, "payload"), NOT_SHARED_LEAD)
@@ -811,7 +811,7 @@ func _post(kind: String, path: String, body: Dictionary, headers: PackedStringAr
 		"the request could not be started on this computer")
 
 func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method, bytes: PackedByteArray, failure: String) -> void:
-	posted = false
+	on_wire = false
 	var reporting: bool = not outbox("reports").is_empty()
 	var choice: int = _choice
 	var parts: PackedStringArray = HttpsDialer.split_url(url)
@@ -828,7 +828,7 @@ func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method
 		if route.tls != null:
 			_http.set_tls_options(route.tls)
 		error = _http.request_raw(route.url(parts[3]), headers, method, bytes)
-		posted = error == OK
+		on_wire = error == OK
 	if error != OK:
 		busy = ""
 		batch.clear()
@@ -840,7 +840,7 @@ func _request(url: String, headers: PackedStringArray, method: HTTPClient.Method
 func took_answer(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
 	var kind: String = busy
 	busy = ""
-	posted = false
+	on_wire = false
 	var answer: Dictionary = read_answer(result, code, headers, body)
 	if answer.has("problem"):
 		batch.clear()

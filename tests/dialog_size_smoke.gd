@@ -117,7 +117,7 @@ func other_drops(share: FindsShare) -> void:
 	await settle(3)
 	send_out(share)
 	share.busy = "records"
-	share.set("posted", true)
+	share.set("on_wire", true)
 	share.set_shares(none)
 	await settle(3)
 	check(dropped(LOST_WORDS) == 0, "a request on its way is not told as dropped before the answer")
@@ -130,7 +130,7 @@ func other_drops(share: FindsShare) -> void:
 	await settle(3)
 	id = send_out(share)
 	share.busy = "records"
-	share.set("posted", true)
+	share.set("on_wire", true)
 	share.set_shares(none)
 	share.busy = ""
 	share.took_records(200, {"accepted": [id], "duplicate": [], "rejected": []})
