@@ -12,23 +12,37 @@ verification: {}
 # FIX.2401 — A cave's water opens to the bridge and the banks built over it, and no rock stands through their floors
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, to "Do you agree to that workshop move, on condition that the lid can be opened?": "Yes, this
+looks like exactly the right solution". The architect of the topic, 2026-12-30 (board d43d12c6fb7a): "General water opening
+under decks and adjoining banks with level exits, exact plane clipping and sealed dry roofs. Prove with in-memory tests on the
+trial and map-wide controls for all affected rooms. Check slivers, bank sightlines, 13385 seam and chute. No room-specific code."
+Outcome: the rock shell reads what stands over it by height, not by the storey's number. A cave's water is open to the bridge
+straight over it. A built room a level exit joins at nearly the same height is a neighbour at that height, whatever its storey.
+Every other built room over a cave has a closed rock roof under it and no rock through its floor.
+Not in it: the move of the Ost-in-Edhil workshops (its hand entries come after the review of this), the water's fall at the
+chute 13379, the flight of steps, any bake.
+Depends on: none
+Constraints: ADR 0095, FIX.1769 (the roof stands under the floor of the room above), the rules of the bake 1.4, 1.8, 2.6 and
+3.4. The two-dimensional field, the ribs and the walked ways stay as they are.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `cave.under_built` (bake/cave_shell/mesh.py:under) changes; it reads `room.bridge` (settled). New:
+`cave.level_with` (which built room is beside a cave at its height) and `cave.deck_over_water`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Topic acceptance: `docs/plan/ost-in-edhil.md`.
+- Under a bridge straight over a cave's water nothing of the rock stands between the deck and the water in the water's cell.
+- A level exit between a cave and a built room of the next storey, less than half a storey apart in height, is an open way with
+  rock closed round it, as between two rooms of one storey. Further apart it stays as it was.
+- No face of the shell stands in the room of a built room above it: exact on its footprint and on the plane under its floor.
+- The hollow under every built room above is closed. The check for loose edges looks there too.
+- The dry half under a bridge has a rock top, so that nobody looks from the deck into a dry cave.
+- Map-wide: a place with no built room over or beside a cave on another storey gives the same bytes as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_cave_shell_overhead.py, tests/test_cave_shell.py. Deep: tests/test_cave_shell_shipped.py and the before and after
+of every shell frame with a built room over a cave, in memory. No bake: the first picture comes with the coordinator's next bake.
 
 ## Decisions and evidence
 
