@@ -61,4 +61,67 @@ func run() -> void:
 		end_test(1)
 		return
 	check(not WayLid.door_parts(app.window.view_of("123242"), "north").is_empty(), "the north gate of room 123242 is found")
+	if not await a_path_way_takes_the_pointer(map):
+		end_test(1)
+		return
 	end_test()
+
+func settle(id: String) -> bool:
+	app.navigator.confirm_room(id, true)
+	if not await await_window(app.window):
+		return false
+	await create_timer(1.5).timeout
+	await process_frame
+	return true
+
+func without_lid(id: String, direction: String) -> MapRoomView:
+	var view: MapRoomView = app.window.view_of(id)
+	view.built_facts.way_lids[direction] = {"leaf": "none"}
+	var leaf: Node = view.get_node_or_null("Hatch_%s/DoorLeaf" % direction)
+	if leaf != null:
+		leaf.free()
+	return view
+
+func listed(direction: String) -> bool:
+	return app.contexts.ui.hud.doors.doors().any(func(one: Dictionary) -> bool: return str(one["dir"]) == direction)
+
+func a_path_way_takes_the_pointer(map: MapCatalogue) -> bool:
+	var ends: Array = [["108250", "up"], ["108251", "down"]]
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(map)
+	var fog: bool = policy.enabled
+	policy.enabled = true
+	for end: Array in ends:
+		policy.visit(end[0])
+	for end: Array in ends:
+		if not await settle(end[0]):
+			return false
+		var view: MapRoomView = without_lid(end[0], end[1])
+		var camera: Camera3D = view.get_viewport().get_camera_3d()
+		check(policy.way_unknown(map, end[0], end[1]), "%s %s is hidden and not found" % end)
+		check(WayLid.door_parts(view, end[1]).is_empty(), "%s %s, not found, has nothing to point at" % end)
+		var size: Vector2 = view.get_viewport().get_visible_rect().size
+		var taken: int = 0
+		for x: int in range(0, int(size.x), 32):
+			for y: int in range(0, int(size.y), 32):
+				taken += int(str(app.commands.door_at(Vector2(x, y), camera).get("dir", "")) == end[1])
+		check_eq(taken, 0, "%s %s, not found, takes no click anywhere" % end)
+	for end: Array in ends:
+		app.discovery.learn_discovery_secret(end[0], end[1], "searched")
+	for end: Array in ends:
+		if not await settle(end[0]):
+			return false
+		var view: MapRoomView = without_lid(end[0], end[1])
+		var camera: Camera3D = view.get_viewport().get_camera_3d()
+		var parts: Array[MeshInstance3D] = WayLid.door_parts(view, end[1])
+		check(listed(end[1]) and not WayLid.door_open(view, end[1]), "%s %s, found, is a closed door" % end)
+		check(not parts.is_empty(), "%s %s: the drawn path is the door's target" % end)
+		if parts.is_empty():
+			continue
+		var point: Vector2 = app.commands.box_on_screen(parts[0], camera).get_center()
+		check_eq(str(app.commands.door_at(point, camera).get("dir", "")), end[1], "%s %s: a click on the path takes the door" % end)
+		var lit: Array[MeshInstance3D] = WorldHover.collect_meshes(app.contexts, null, null, "door", {"dir": end[1]}, point)
+		check(lit.has(parts[0]) and parts[0].is_visible_in_tree(), "%s %s: hover lights the drawn path" % end)
+		var said: String = WorldHover.describe(app.contexts, app.contexts.ui.hud, null, "door", {"dir": end[1], "door": "path"})
+		check("path" in said and "closed" in said, "%s %s: hover names the door and its state: %s" % (end + [said]))
+	policy.enabled = fog
+	return true
