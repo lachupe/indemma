@@ -40,7 +40,8 @@ class Slab extends MeshInstance3D:
 static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary, kind: String, material: String, size: Vector2,
 		family: String, secret: bool, catalogue: MapCatalogue = null, found: bool = false) -> bool:
 	var turn := Transform3D.IDENTITY
-	var entry: Dictionary = view.door_entries[side] if side < view.door_entries.size() else {}
+	var seen: WayLookSide = WayLookSide.of(view, holder, side)
+	var entry: Dictionary = seen.entry
 	var carved: Dictionary = leaf.get("carved", {}) as Dictionary if leaf.get("carved") is Dictionary else {}
 	match kind:
 		"plank":
@@ -80,11 +81,11 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 				return false
 			var shell: TileStore = TileStore.of(catalogue)
 			var arch: Vector3 = Vector3.ZERO
-			if not shell.door_leaf(view.id, Grid.SIDES[side]).is_empty():
-				arch = shell.door_clear(view.id, Grid.SIDES[side])
+			if not shell.door_leaf(seen.room, Grid.SIDES[seen.side]).is_empty():
+				arch = shell.door_clear(seen.room, Grid.SIDES[seen.side])
 			if arch.x > 0.0:
-				return WayRubbleLook.hang(view, holder, turn, side, arch, Color.html(shell.rock_of[view.id]),
-					CaveSecretFaces.face_of(view, side, catalogue), catalogue)
+				return WayRubbleLook.hang(view, holder, turn, side, arch, Color.html(shell.rock_of[seen.room]),
+					CaveSecretFaces.face_of(catalogue if catalogue != null else view.room_build.catalogue, seen.room, seen.side), catalogue)
 			if kind == "plug":
 				WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
 			else:
@@ -189,7 +190,7 @@ const IVY_PROUD: float = 0.04
 static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, heap: bool = false, covering: Array = [],
 		catalogue: MapCatalogue = null) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(side) + ":leaf").hash()
+	rng.seed = (WayLookSide.of(view, holder, side).edge + ":leaf").hash()
 	var pool: Array[String] = NatureKit.present(DOOR_BOULDERS)
 	if pool.is_empty():
 		pool = NatureKit.present(NatureKit.BANK_ROCKS)
@@ -259,7 +260,7 @@ static func hang_vines(view: MapRoomView, leaf: MeshInstance3D, side: int, bound
 	if clumps.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(side) + ":vines").hash()
+	rng.seed = (WayLookSide.of(view, leaf.get_parent(), side).edge + ":vines").hash()
 	var shape: TriangleMesh = GpuReadback.triangles(leaf.mesh)
 	var unstretch := Basis.from_scale(Vector3(1.0 / stretch.x, 1.0 / stretch.y, 1.0 / stretch.z))
 	for face: float in [-1.0, 1.0]:
@@ -375,7 +376,8 @@ static func hang_slab_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D,
 	var material: Material
 	# The wall kit's own wall where the side wears one (MapRoomView.side_kits: the dwarven halls' courses), as the walls either
 	# side of the gap: the family's plain wall stood as a flat brown panel in a dwarven wall (119183 west, 2026-10-29).
-	var wall_kit: String = kit if not kit.is_empty() else view.side_kits[side] if side < view.side_kits.size() and not kit_family.is_empty() else ""
+	var seen: WayLookSide = WayLookSide.of(view, holder, side)
+	var wall_kit: String = kit if not kit.is_empty() else seen.kit if not kit_family.is_empty() else ""
 	var kit_wall: Mesh = CaveKit.mesh("wall", kit_family, wall_kit) if not kit_family.is_empty() else null
 	if kit_wall != null:
 		half = size.x * 0.5 - 0.03
@@ -385,7 +387,7 @@ static func hang_slab_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D,
 		far = bounds.end.z
 		# One of the shades the wall round it is drawn in (vary_wall()), chosen by the edge, so both rooms agree.
 		var rng := RandomNumberGenerator.new()
-		rng.seed = (view.edge_key(side) + ":slab").hash()
+		rng.seed = (seen.edge + ":slab").hash()
 		material = view.shaded_material(kit_wall, rng.randi() % view.SHADES.size() if kit_family == "natural" else 1 + rng.randi() % 3)
 	else:
 		half = size.x * 0.5 - 0.03
@@ -467,7 +469,7 @@ static func hang_furniture_leaf(view: MapRoomView, holder: Node3D, turn: Transfo
 	if float(spec["height"]) <= 0.0:
 		width = height
 	var depth: float = float(spec["depth"]) * (1.0 if not kit_family.is_empty() else 0.7)
-	var faces: int = view.door_faces[side] if side < view.door_faces.size() else 3
+	var faces: int = WayLookSide.of(view, holder, side).faces
 	var rest: Transform3D = leaf.rest
 	for face: int in [1, 2]:
 		if faces & face == 0:
@@ -535,20 +537,19 @@ static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:
 	result.origin = -Vector3(placed.get_center().x, placed.position.y, placed.get_center().z)
 	return result
 
-static func cloth_wall_faces(view: MapRoomView, side: int, kit_family: String, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> Vector2:
-	if catalogue != null and side >= 0 and side < view.normals.size():
+static func cloth_wall_faces(seen: WayLookSide, kit_family: String, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> Vector2:
+	if catalogue != null and seen.normal != Vector3.ZERO:
 		var ways: BakedEdges = BakedEdges.of(catalogue)
 		var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 		if pieces != null:
-			var rooms := Array(pieces.key_of(ways, view.id, side).split("|", false)).map(func(end: String) -> String: return end.get_slice(":", 0))
+			var rooms := Array(pieces.key_of(ways, seen.room, seen.side).split("|", false)).map(func(end: String) -> String: return end.get_slice(":", 0))
 			if WayObject.in_planned_wall(catalogue, rooms):
 				return Vector2(PLANNED_WALL_HALF, PLANNED_WALL_HALF)
-			var baked: Vector2 = pieces.wall_face_depths(ways, view.id, side, view.normals[side])
+			var baked: Vector2 = pieces.wall_face_depths(ways, seen.room, seen.side, seen.normal)
 			if baked.x >= 0.0:
 				return baked
 	if not kit_family.is_empty():
-		var wall_kit: String = view.side_kits[side] if side >= 0 and side < view.side_kits.size() else ""
-		var kit_wall: Mesh = CaveKit.mesh("wall", kit_family, wall_kit)
+		var kit_wall: Mesh = CaveKit.mesh("wall", kit_family, seen.kit)
 		if kit_wall != null:
 			var face: float = -kit_wall.get_aabb().position.z * CaveKit.FACE_DEPTH
 			return Vector2(face, face)
@@ -603,14 +604,15 @@ static func spin_thread(image: Image, from: Vector2, to: Vector2, radius: float)
 
 static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
 		make: String = "folded", carved: Dictionary = {}, opening_depth: float = 0.0, catalogue: MapCatalogue = null) -> void:
-	var near_faces: Vector2 = cloth_wall_faces(view, side, kit_family, opening_depth, catalogue)
+	var seen: WayLookSide = WayLookSide.of(view, holder, side)
+	var near_faces: Vector2 = cloth_wall_faces(seen, kit_family, opening_depth, catalogue)
 	var width: float = size.x + (0.1 if not kit_family.is_empty() else 0.2)
 	var top: float = size.y + 0.1
 	var height: float = top - 0.05
 	var named: String = str(carved.get("named", "")).to_lower()
 	var file: String = str(carved.get("file", ""))
 	var model: Mesh = CaveKit.loaded("door_model/" + named, file) if not file.is_empty() else null
-	var faces: int = view.door_faces[side] if side < view.door_faces.size() else 3
+	var faces: int = seen.faces
 	if make == "web" and faces == 3:
 		faces = 1
 	for face: int in [1, 2]:
@@ -627,7 +629,7 @@ static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, tu
 					* Transform3D(Basis(), -own.get_center())
 		else:
 			leaf.mesh = WayObject.hanging_sheet(width, height, make)
-			var material: Material = WayObject.hanging_dress(make, view.edge_key(side))
+			var material: Material = WayObject.hanging_dress(make, seen.edge)
 			leaf.material_override = material
 			leaf.set_meta("opaque_material", material)
 		var depth: float = leaf.mesh.get_aabb().size.z

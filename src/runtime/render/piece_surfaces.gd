@@ -53,6 +53,9 @@ static func ask_side(piece: GeometryInstance3D, asker: int, side: int, on: bool)
 		asked[asker] = sides
 	claim(piece, SIDE, null if asked.is_empty() else asked)
 
+static func seen_through(piece: GeometryInstance3D) -> bool:
+	return piece.has_meta(SIDE) or piece.has_meta(IN_WAY) or piece.has_meta(DECK) or piece.has_meta(SHELL)
+
 static func claims(piece: GeometryInstance3D, name: StringName, value: Variant) -> bool:
 	if not piece.has_meta(name):
 		return false
