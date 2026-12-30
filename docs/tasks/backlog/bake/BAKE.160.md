@@ -77,3 +77,7 @@ Performance, 2026-12-27, checked by Bake in step6w.log and step8s.log of 2026122
 - remaining: map door edits and door_looks edits still lay out; saving not measured in a bake
 - source: <storage>/topics/bake-160-1227/review.md
 - recorded_by: 29a42101-26b3-5da6-908d-7615aaec9d97
+
+## Note 2026-12-30
+
+2026-12-30: merged on origin/land/bake-improve-1230 (joined branch for the next shared bake); the 11 covering cave and layout test modules pass; no gate and no bake yet.
