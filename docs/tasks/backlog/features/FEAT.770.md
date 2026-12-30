@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "MUME Cockpit"
 verification: {"test": "wave4_text_core_smoke and menu_smoke: client messages stand under System in order, not in the Log; grey dot for them alone, yellow for people"}
 topic_plan: "self"
 fast_check: "wave4_text_core_smoke"
 deep_check: "menu_smoke, log_hookup_smoke, wave4_dialogs_smoke in quick_gate"
+implementers: ["MUME Cockpit", "f50c2f20-4afb-5db1-b857-cac41e9b5c54"]
+stage: "in-progress"
+branch: "feat/770-system-tab-1230"
+worktree: "mume3d-system-tab-1230"
+stage_note: "user 2026-12-30: start with this already"
+assignment: {"session": "f50c2f20-4afb-5db1-b857-cac41e9b5c54", "name": "MUME Cockpit", "machine": "archalpha", "worktree": "mume3d-system-tab-1230", "branch": "feat/770-system-tab-1230", "started": "2026-12-30T10:34:59Z"}
 ---
 
 # FEAT.770 — A System tab in the Communications window keeps the client's own messages with their times
