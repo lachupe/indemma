@@ -44,14 +44,17 @@ Fact and owner: none (`tools/facts.py who dressing_keep_outs.gd` names no fact).
 
 Openings are a client mesh cut, no baked data. Side trees need no change (low band 2.4-5.4 m).
 Stored dressing needs a re-bake before the mallorns show in play.
-Open: props (tree, ladder, flowers, beehive) still clear several mallorns in the three ground rooms; not decided.
+User approved ("Ok", 2026-12-30): "keep the mallorns where they crowd the flowers and beehive, and keep the ladder clear".
+Flowers and beehive clearing spares mallorns under a flet; the ladder still clears them.
+Open: the reading's own "tree" prop still clears mallorns (1, 1, 2 in 21851, 21890, 21807); rule unchanged.
 Findings: `storage/tmp/flet-mallorns-1230/notes.md`.
 
 ## Handoff / resume
 
 Updated: 2026-12-30 CET
-Commit: 07896eeab5
-Implemented: mallorns stand under flets; deck opening round each standing trunk.
-Validation: both smokes pass at 07896eeab5 with runtime dressing forced; no quick gate.
+Commit: f8e4bc1b66
+Implemented: mallorns stand under flets, also among flowers and beehive; deck opening round each standing trunk.
+Shown/hidden: 21851 4/3, 21890 4/2, 21807 4/2.
+Validation: both smokes pass at f8e4bc1b66 with runtime dressing forced; no quick gate.
 Next action: the user looks at the pictures; do not land before that.
-Blockers / unverified: no picture shows a trunk inside an opening; stored packs not re-baked.
+Blockers / unverified: pictures show trunks through the deck but no visible opening rim; stored packs not re-baked.
