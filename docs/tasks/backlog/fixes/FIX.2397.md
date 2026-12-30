@@ -99,9 +99,7 @@ a bundle in `keep/archive/mume3d-store/`; it was not there on 2026-12-30. Ask th
 
 ## Found beside it, not part of this ticket
 
-- `data/world/edges.json.gz` in the game repository: 299 MB of old versions, 83 commits in 30 days at 5 MB each. `gzip --rsyncable` cut
-  12 versions from 52 to 19 MB in git, for a file 9% larger; plain JSON is 134 MB, over GitHub's file limit. Python's `gzip`
-  (`bake/shared/gzip_io.py`) has no such option. It is bake code: only with a bake that runs anyway, in a ticket of its own.
+- `data/world/edges.json.gz` in the game repository grows by 5 MB with every release bake: BAKE.244 (split off by the user, 2026-12-30).
 - Local on arch: 1.6 GB of unreachable objects in the store clone, 1.5 GB in `mume3d/.git/rr-cache`, 61 GB in `storage/` (2026-12-29).
 
 ## Acceptance
