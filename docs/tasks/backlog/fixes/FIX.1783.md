@@ -1,7 +1,7 @@
 ---
 id: "FIX.1783"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "tools/quick_gate.sh --landing"
 implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
 landed: "38412f19e5a4 2026-12-30"
 landed_work: "86302ed4ebcf"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1783 — Lorien 21821 north: the city's white bridge is drawn 8 m east of the road and the gap in the hedge
@@ -81,3 +81,9 @@ On house-kit/next-bake2-1230 @ 52a7848dc8 for the 14:30 bake if its gate is gree
 ## House kit check 2026-12-30
 
 Fix 38412f19e5 is on main: at Caras Galadhon the road, the gap in the hedge and the bridge are laid on one line. No new picture was taken.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
