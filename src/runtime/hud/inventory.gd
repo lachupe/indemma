@@ -98,6 +98,7 @@ var _recovery_result: String = ""
 var _get_carried: int = -1
 var _carried_sought: bool = false
 var _opening_read: bool = false
+var _pressed: Array[String] = []
 var _automatic_refresh_failed: bool = false
 var _read_command: String = ""
 var _room_key: String = ""
@@ -799,6 +800,14 @@ func driving() -> bool:
 func may_speak() -> bool:
 	return ctx != null and ctx.session.gate.auto_wait().is_empty()
 
+func pressed(command: String) -> bool:
+	return command in _pressed and command in _recovery_commands
+
+func may_recover() -> bool:
+	if not _recovery_commands.is_empty() and pressed(_recovery_commands[0]):
+		return ctx != null and ctx.session.gate.read_wait(false, true).is_empty()
+	return may_speak()
+
 ## Whether a move the player asked for may go out now: driving and echo on (no password being typed). A fight does
 ## not hold it (decision 4).
 func may_send() -> bool:
@@ -1109,6 +1118,7 @@ func schedule_recovery(result: String = "", ground_operation: bool = false, open
 	_read_failures = 0
 	_carried_sought = false
 	_automatic_refresh_failed = false
+	_pressed.clear()
 	if not window.visible:
 		_recovery_commands.clear()
 		_refresh_due_ms = 0
@@ -1121,16 +1131,20 @@ func schedule_recovery(result: String = "", ground_operation: bool = false, open
 	var now: int = Time.get_ticks_msec()
 	if not opening or _carried_cut or char_items.carried_wanted() or char_items.carried_given_up() or stale(model.inventory_ms, now):
 		_recovery_commands.append("inventory")
-	if not _relook.is_empty():
-		_recovery_commands.append("@containers")
 	if opening and (_ground_dirty or stale(_ground_ms, now)):
 		_recovery_commands.append(room_query())
+	if not _relook.is_empty():
+		_recovery_commands.append("@containers")
+	if opening:
+		_pressed.assign(_recovery_commands)
+		_pressed.erase("@containers")
 	_recovery_retry_ms = Time.get_ticks_msec() + (0 if ground_operation else REFRESH_DELAY_MS)
 	_refresh_due_ms = 0
 
 func read_again(command: String, why: String) -> void:
 	if not window.visible:
 		return
+	_pressed.erase(command)
 	_read_failures += 1
 	if _read_failures >= 3:
 		_automatic_refresh_failed = true
@@ -1233,7 +1247,7 @@ func check_next_container() -> bool:
 	return false
 
 func request_recovery() -> bool:
-	if not window.visible or not _external_item_commands.is_empty() or _recovery_commands.is_empty() or operations.active or not may_speak() or choosing_items() or Time.get_ticks_msec() < _recovery_retry_ms:
+	if not window.visible or not _external_item_commands.is_empty() or _recovery_commands.is_empty() or operations.active or not may_recover() or choosing_items() or Time.get_ticks_msec() < _recovery_retry_ms:
 		return false
 	if _recovery_commands[0] == "@containers":
 		return check_next_container()
@@ -1253,7 +1267,7 @@ func recover_carried() -> bool:
 		_carried_sought = true
 		_asked_inventory_ms = Time.get_ticks_msec()
 		window.say("Refreshing state: inventory…")
-		if not _opening_read or char_items.carried_wanted():
+		if not _opening_read:
 			char_items.want_carried()
 			return true
 		char_items.resume_carried()
@@ -1261,9 +1275,12 @@ func recover_carried() -> bool:
 		_recovery_commands.clear()
 		_automatic_refresh_failed = true
 		window.say(char_items.carried_note(), HudStyle.ink(null, &"warning"))
-	elif _opening_read and not char_items.carried_asked() and not char_items.carried_wanted():
+	elif _opening_read and not char_items.carried_asked():
 		_recovery_retry_ms = Time.get_ticks_msec() + ASK_GAP_MS
-		return char_items.ask_carried(self)
+		var sent: bool = char_items.ask_carried(self, true, pressed("inventory"))
+		if sent:
+			_pressed.erase("inventory")
+		return sent
 	return false
 
 func carried_listed() -> void:
@@ -1303,7 +1320,7 @@ func read_equipment() -> bool:
 	if reader.waiting_for("equipment") or not may_take_turn("equipment"):
 		return false
 	var prior: int = char_items.equipment_received
-	if reader.ask("equipment", equipment_reply.bind(prior), AutoCommands.SOURCE_INVENTORY, "", false, self, Callable(), "inventory" not in _recovery_commands) != QuietRead.Way.QUIET:
+	if reader.ask("equipment", equipment_reply.bind(prior), AutoCommands.SOURCE_INVENTORY, "", false, self, Callable(), "inventory" not in _recovery_commands, pressed("equipment")) != QuietRead.Way.QUIET:
 		return false
 	_asked_equipment_ms = Time.get_ticks_msec()
 	return true
@@ -1337,7 +1354,7 @@ func read_room(command: String) -> bool:
 	if operations.active or reader.waiting_for(command) or not may_take_turn(command):
 		return false
 	var asked: int = Time.get_ticks_msec()
-	if reader.ask(command, room_reply.bind(command, asked), AutoCommands.SOURCE_INVENTORY, "", false, self) != QuietRead.Way.QUIET:
+	if reader.ask(command, room_reply.bind(command, asked), AutoCommands.SOURCE_INVENTORY, "", false, self, Callable(), false, pressed(command)) != QuietRead.Way.QUIET:
 		return false
 	_asked_ground_ms = asked
 	return true

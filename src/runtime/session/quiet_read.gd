@@ -78,7 +78,7 @@ func listen(link: MumeLink) -> void:
 ## for this very read, so it is the player's command (the gate does not hold it) though its source is named.
 ## Way.HELD: an automatic read of HELD_SOURCES that waits for the gate and goes when it opens.
 func ask(text: String, on_reply: Callable = Callable(), source: String = "", said: String = "", by_player: bool = false,
-		window: Node = null, mark_sheet: Callable = Callable(), bracket: bool = false) -> Way:
+		window: Node = null, mark_sheet: Callable = Callable(), bracket: bool = false, pressed: bool = false) -> Way:
 	if text != CommandSink.one_line(text) or not playing or not allowed():
 		return Way.NONE
 	if quiet < 1 or not send_package.is_valid():
@@ -86,11 +86,11 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 	if mark_sheet.is_valid() and (quiet < 2 or text != "info" or by_player or source != AutoCommands.SOURCE_CHARACTER_SHEET):
 		return Way.NONE
 	var request: Dictionary = {"want_bracket": bracket, "mark_sheet": mark_sheet, "window": window, "text": text, "on_reply": on_reply, "source": source,
-		"said": said if not said.is_empty() else text, "auto": not source.is_empty() and not by_player}
+		"said": said if not said.is_empty() else text, "auto": not source.is_empty() and not by_player, "pressed": pressed}
 	var taken: bool = not bool(request["auto"]) and take_over(request)
 	if waiting_for(text, not mark_sheet.is_valid() and not bool(request["auto"])):
 		return Way.NONE
-	if bool(request["auto"]) and not gate_open(text):
+	if bool(request["auto"]) and not gate_open(text, pressed):
 		if source in HELD_SOURCES and held.size() < HELD_LIMIT:
 			held.append(request)
 			return Way.HELD
@@ -171,11 +171,11 @@ func take_over(request: Dictionary) -> bool:
 func instant_read(text: String) -> bool:
 	return quiet >= 3 and text in ["info", "stat", LEVEL_REQUEST]
 
-func gate_open(text: String = "") -> bool:
+func gate_open(text: String = "", pressed: bool = false) -> bool:
 	if gate == null:
 		return true
 	var instant: bool = instant_read(text)
-	if not gate.read_wait(instant).is_empty():
+	if not gate.read_wait(instant, pressed).is_empty():
 		return false
 	if not instant or _recent_reads.size() < BURST_LIMIT:
 		return true
@@ -355,7 +355,7 @@ func tell_answer(request: Dictionary, reply: Dictionary) -> void:
 func send_next() -> void:
 	while out.is_empty() and settled() and not queue.is_empty():
 		var next: Dictionary = queue.pop_front()
-		if bool(next.get("auto", false)) and not gate_open(next["text"]):
+		if bool(next.get("auto", false)) and not gate_open(str(next["text"]), bool(next.get("pressed", false))):
 			if str(next.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 				held.append(next)
 			else:

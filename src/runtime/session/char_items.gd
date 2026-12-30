@@ -463,11 +463,11 @@ func resume_carried() -> void:
 func carried_given_up() -> bool:
 	return _unrecognised or _cuts >= CUTS_ALLOWED or _misses >= MISSES_ALLOWED
 
-func ask_carried(window: Node = null, bracket: bool = true) -> bool:
+func ask_carried(window: Node = null, bracket: bool = true, pressed: bool = false) -> bool:
 	if _asking or carried_given_up():
 		return false
 	if quiet != null and quiet.quiet >= 1:
-		_asking = quiet.ask("inventory", on_carried_reply, AutoCommands.SOURCE_INVENTORY, "", false, window, Callable(), bracket) != QuietRead.Way.NONE
+		_asking = quiet.ask("inventory", on_carried_reply, AutoCommands.SOURCE_INVENTORY, "", false, window, Callable(), bracket, pressed) != QuietRead.Way.NONE
 	elif sink != null and _commands.is_empty():
 		_asking = sink.send_auto("inventory", AutoCommands.SOURCE_INVENTORY)
 	if _asking:

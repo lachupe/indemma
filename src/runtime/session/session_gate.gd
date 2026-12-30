@@ -183,7 +183,7 @@ func auto_wait() -> String:
 func reading() -> bool:
 	return reading_source.is_valid() and bool(reading_source.call())
 
-func read_wait(instant: bool = false) -> String:
+func read_wait(instant: bool = false, pressed: bool = false) -> String:
 	if in_game:
 		sample()
 	if question_open():
@@ -199,7 +199,9 @@ func read_wait(instant: bool = false) -> String:
 	if not answered():
 		return UNANSWERED
 	var since: float = _input_from if combat_read else quiet_from
-	if since >= 0.0 and now() - since < quiet_seconds:
+	if pressed and held_by_flags():
+		return TOO_SOON
+	if not pressed and since >= 0.0 and now() - since < quiet_seconds:
 		return TOO_SOON
 	return ""
 

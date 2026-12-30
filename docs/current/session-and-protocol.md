@@ -232,7 +232,9 @@ by itself; the two ways out ask it: `CommandSink.send_auto()` / `send_auto_by()`
 the character's vitals and the room's people are known; until MUME has answered the player's last command; and for
 `SessionGate.QUIET_SECONDS` (5 s, never below 4) after the latest of the player's last command, its prompt, the fight's
 end, a room change and a delayed action or bash ending. A command the player typed or pressed a button for is never held
-(`QuietRead.ask(..., by_player)`). Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
+(`QuietRead.ask(..., by_player)`). The first reads of an inventory window the player just opened (`pressed`, MAPEDIT.1776) skip the
+5 s alone: a fight, an unanswered command, an open question and a delayed action or bash still hold them; a read that goes
+again, and the look into a container, wait the 5 s. Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
 level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle` or `fight`, or stops one it had
 queued because a fight began (FIX.2121: MMapper may know of a fight before the client does; nothing was sent, and Info says nothing of it).
 The open sheet asks again by its own schedule; a refusal because of a fight does not count towards the two failures that
