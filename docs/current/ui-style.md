@@ -257,21 +257,29 @@ the one marker the checks read (`HudStyle.GAME_INFO`); a plain control never use
 
 ## 8. Windows
 
-8.1 **One frame** (`HudStyle.window_ground()`, `window_head()`, `window_foot()`): `surface_window` ground, 1 px
-`outline`, radius 4, margin 12. Head: title (WINDOW, `title`) left, head actions, "×" right in a 28 x 28 hit; a rule under it. Body. A rule, then the foot: the receipt left, buttons right
-(5.4). No "Close" button elsewhere. Tabs are a TabBar in the head row or directly under it, never a second window
-title. Step screens whose dismiss is navigation keep that word in the foot and have no "×".
+8.1 **One frame and one shell** (`HudStyle.window_ground()`, `window_head()`, `window_foot()`, `WindowShell`):
+`surface_window` ground, 1 px `outline`, radius 4, margin 12. Every utility, reader and lookup window uses the
+five-region `WindowShell` anatomy in order:
+1. **Title bar** (`HudStyle.window_head()`): stable title (WINDOW, `title`) left; compact neutral utility buttons right
+   in exact order: `↻` Refresh (never `&"primary"`, tooltip names the operation, pending indicator when asking),
+   `↺` Reset position (shown when saved placement exists), `×` Close in a 28 × 28 hit; a rule under it.
+2. **Tabs** (`TabBar`): directly under the title bar; hidden for single-page windows without leaving a gap.
+3. **Controls strip**: expanding primary input left (optional), contextual options/chips/actions right; hidden when empty.
+4. **Body**: all remaining height — single pane or responsive master-detail (8.5). Zero body-level Refresh buttons.
+5. **Footer** (`HudStyle.window_foot()`): a rule, then dim status/count/waiting/error text left and optional secondary
+   action or keyboard hint right. No second "Close" button. Step screens whose dismiss is navigation keep that word in
+   the foot and have no "×".
 
 8.2 **Three size classes**, declared by the window, fitted by one place (`WindowPlace.fit(panel, &"compact" |
 &"list" | &"workspace")`, the classes in `WindowPlace.CLASSES`); no window sets `custom_minimum_size.x` from a constant
 of its own. A window that folds a pane where narrow (8.5) passes `may_fold`: it may then narrow to the compact class's
-least.
+least. Empty windows open at their useful reading size (`WindowPlace.class_size()`) so the first reply never jumps.
 
-| Class | Width (least - preferred - most) | Height | Windows |
+| Class | Width (least - preferred - most) | Min height / region limit | Windows |
 |---|---|---|---|
-| Compact | 320 - 400 - 480 | content, at most 0.7 of the screen | login, start, log off, inn, loot, prompts, confirmations |
-| List | 480 - 640 - 760 | content, at most 0.8 | trophies, skills, guild, offline profiles, graphics |
-| Workspace | 720 - 920 - 1080 | 0.8 of the region | character select, inventory and sheet, shop, settings, keys, room details |
+| Compact | 320 - 440 - 520 | 240 / 0.78 | login, start, log off, inn, loot, comms, prompts, confirmations |
+| List | 480 - 880 - 1040 | 360 / 0.92 | journal, field, trophies, skills, group, guild, offline profiles, graphics |
+| Workspace | 720 - 1160 - 1360 | 440 / 0.94 | people, news, room reader, character select, inventory and sheet, shop, settings, keys |
 
 8.3 **Content-sized within the class:** a window is as wide as its content's preferred width and as tall as its
 content, between the class's least and most. `WindowPlace.fit_content()` measures the window against its region.
@@ -308,8 +316,8 @@ Compact window in the middle, on request only. Why a step is slow is one dim lin
 With ADR 0209's logo screen the same bar is the logo screen's bar; there is one bar, not two.
 
 8.8 **Empty and waiting:** an empty list is one `text_dim` line in the list's place with its frame hidden
-(`ActionReceipt.show_empty()`), naming the way out ("No trophies listed yet · Refresh"); a list being asked for shows
-"Asking MUME…" there, never an empty frame.
+(`ActionReceipt.show_empty()`), never instructing the player to "Press Refresh"; a list being asked for shows
+"Asking MUME…" there, never an empty frame. Refresh lives solely in the `WindowShell` header (`↻`).
 
 ## 9. Lists and tables
 
@@ -335,9 +343,9 @@ exceptions take colour.
 9.5 **Show what the source shows.** A list made from MUME's own list keeps every column of it that a player
 uses to choose an entry, including last login and retirement status. In particular, a column is dropped only when it is in the details pane and never needed to choose between rows.
 
-9.6 Tools stand over the list in one row: search (expanding, with a "×" to clear) left, then filters, then actions
-that are not about one row (Refresh, Create…) right. Sorting is by the column heads, not by a row of buttons. The
-count ("14 characters", "212 trophies, 9 shown") is TINY `text_dim` under the list, left.
+9.6 Tools stand over the list in one row (the `WindowShell` controls strip): search (expanding, with a "×" to clear)
+left, then filters and contextual actions right (Refresh stays in the header `↻`). Sorting is by the column heads, not
+by a row of buttons. The count ("14 characters", "42 online · 4 shown") is SMALL `text_dim` in the footer, left.
 
 9.7 A long list scrolls inside the window with the head staying; the scroll bar is 6 wide, `outline` on `CLEAR`,
 `focus` under the pointer.
@@ -353,8 +361,9 @@ figures right-aligned over or beside it ("94 / 120") and its state word after ("
 moves, experience and travel points to the next level, a skill's knowledge, a trophy's knowledge, the burden, the
 start-up bar. One component in windows (`Meter.new(fill_token)`, `set_value(now, most, word)`, `set_percent(percent)`); the frame's
 `VitalBar` draws the same bar.
-The own health bar takes a colour per level (`VitalBar.TIER_INKS`) and a dark plate behind its figures, so that they read on
-the green and the yellow.
+The own health bar takes a colour per level (`VitalBar.TIER_INKS`). In the player's frame the figures of hit points, mana
+and moves stand on a dark plate (`VitalBar.plate_shown()`) with an opaque `shadow` outline, so that they read on full and
+empty bars; the fight line's two bars have no plate (`plated`).
 
 10.3 **A headline figure is a tile**: the figure at TITLE bold over its name at TINY `text_dim`, 64 wide, in a row
 (OB, DB, PB, Armour; the seven abilities). A figure that moved since the last reading flashes (6.6) and shows the

@@ -143,6 +143,7 @@ const MARKER_RADIUS: float = 0.6
 const ROW_SHADOW_REACH: float = 2.0
 const ROW_SHADOW_RADIUS: float = 1.1
 signal lying_changed
+signal redrawn
 
 func taken() -> Array[Vector3]:
 	return circles_of([pile, herbs])
@@ -313,6 +314,7 @@ func show_items(new_items: PackedStringArray) -> void:
 	LabelKinds.words_changed()
 	if shown != ([pile.visible, herbs.visible] as Array[bool]):
 		lying_changed.emit()
+	redrawn.emit()
 
 ## The rows' maker: GroundLoot hands it in with bind().
 func rows_maker() -> LootRows:
@@ -404,7 +406,8 @@ static func icon_centres(picked: Array[Dictionary]) -> PackedFloat32Array:
 		centres[place] -= middle
 	return centres
 
-## The pictures of `picked` over a marker, side by side, each with its short name under it.
+## The pictures of `picked` over a marker, side by side, each with its short name under it, hidden until the thing is
+## hovered or revealed (ThingOutlines).
 func place_icons(row_node: Node3D, picked: Array[Dictionary]) -> void:
 	var centres: PackedFloat32Array = icon_centres(picked)
 	for place: int in range(picked.size()):
@@ -414,9 +417,28 @@ func place_icons(row_node: Node3D, picked: Array[Dictionary]) -> void:
 		icon.position = Vector3(centres[place], 0.0, 0.0)
 		icon.set_meta("loot_row", row)
 		icon.add_child(picture_sprite(rows_maker().picture(row)))
-		icon.add_child(name_label(str(row.get("short", ""))))
+		var named: Label3D = name_label(str(row.get("short", "")))
+		named.name = "Name"
+		named.visible = false
+		icon.add_child(named)
 		row_node.add_child(icon)
 	row_node.visible = not picked.is_empty()
+
+static func names(row_node: Node3D) -> Array[Label3D]:
+	var found: Array[Label3D] = []
+	for icon: Node in row_node.get_children():
+		if not icon.is_queued_for_deletion():
+			var named := icon.get_node_or_null("Name") as Label3D
+			if named != null:
+				found.append(named)
+	return found
+
+static func pictures_of(icon: Node) -> Array[Sprite3D]:
+	var found: Array[Sprite3D] = []
+	for child: Node in icon.get_children():
+		if child is Sprite3D:
+			found.append(child)
+	return found
 
 static func picture_sprite(texture: Texture2D) -> Sprite3D:
 	var sprite := Sprite3D.new()

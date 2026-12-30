@@ -113,10 +113,10 @@ func receive(package: String, payload: Variant) -> void:
 			room_seen = true
 			ask_if_due()
 
-## The general table: what is known is replaced by it.
+## The general table: what is known is replaced by it. One cut short changes the lines it has and takes none away.
 func take_table(fields: Dictionary) -> void:
 	var previous: Dictionary = rows
-	rows = {}
+	rows = rows.duplicate() if Protocol.cut_short(fields) else {}
 	for one: Variant in fields.get("rows", []):
 		if not one is Dictionary:
 			continue
@@ -133,8 +133,7 @@ func take_table(fields: Dictionary) -> void:
 			"kind": str(kept.get("kind", ""))}
 	known = true
 	improved = {}
-	# Cut by the pager with nothing after it: the rest of the table is not known.
-	whole = bool(fields.get("complete", true))
+	whole = not Protocol.cut_short(fields)
 	take_sessions(fields)
 	received += 1
 	due = false

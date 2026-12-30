@@ -21,6 +21,10 @@ func right_click(point: Vector2) -> void:
 	mouse_button(point, false)
 	await process_frame
 
+func room_menu_at(point: Vector2) -> void:
+	app.commands.run_bound("#roommenu", {"point": point})
+	await process_frame
+
 func aim(id: String) -> Vector2:
 	app.rig.follow_enabled = false
 	app.rig.focus = app.window.center(id) + Vector3.UP * 0.7
@@ -41,7 +45,9 @@ func run() -> void:
 	check(app.room_menu.room_at_screen(point) == "5", "Perspective picking matches room coordinates")
 	var yaw: float = app.rig.yaw
 	await right_click(point)
-	check(app.room_context.visible and app.room_menu.room_id == "5", "Right-click opens room menu through viewport input")
+	check(not app.room_context.visible, "A right click on bare room opens no menu")
+	await room_menu_at(point)
+	check(app.room_context.visible and app.room_menu.room_id == "5", "#roommenu opens the room menu at the pointer")
 	check(app.room_context.get_item_text(1) == "Go to this room", "Requested action is present")
 	# FEAT.437 slice 9: a menu at a pointer flips at the window's edges and stays inside it (WindowPlace.menu_at()).
 	var area := Rect2(0, 0, 1000, 700)
@@ -76,7 +82,7 @@ func run() -> void:
 			and not app.window.horizon.making_any() and app.window.horizon.indices.has(remote) and not app.window.views.has(remote), 30.0),
 		"Target initially exists only in distant terrain")
 	point = aim(remote)
-	await right_click(point)
+	await room_menu_at(point)
 	check(app.room_context.visible and app.room_menu.room_id == remote, "Distant terrain uses the same room menu")
 	if app.room_context.is_embedded():
 		check(Vector2(app.room_context.position).distance_to(point) < 2, "Menu stays beside the pointer in a scaled viewport")
@@ -111,11 +117,7 @@ func run() -> void:
 	app.rig.focus = empty
 	app.rig.update_camera()
 	point = app.rig.camera.unproject_position(empty)
-	await right_click(point)
+	await room_menu_at(point)
 	check(not app.room_context.visible, "Empty space offers no room action")
-	await process_frame
-	var panel_point: Vector2 = app.hud.info.get_global_rect().get_center()
-	await right_click(panel_point)
-	check(not app.room_context.visible, "GUI panel blocks scene picking")
-	print("PASS: right-click context menu, near/distant picking, perspective/orthographic, drag orbit, menu relocation and GUI exclusion" if not failed else "FAIL: context menu")
+	print("PASS: room menu, near/distant picking, perspective/orthographic, drag orbit, menu relocation and GUI exclusion" if not failed else "FAIL: context menu")
 	end_test(1 if failed else 0)

@@ -134,12 +134,46 @@ func take_row(row: Dictionary) -> bool:
 		return examine_row(row)
 	return take(str(row.get("target", "")), {"loot": row})
 
-## `examine <word>` of a fixture's row, through the one sender.
+## `examine <word>` of a fixture's row: board/mail/sign fixtures go via quiet dialog capture, other fixtures via QuietRead.
 func examine_row(row: Dictionary) -> bool:
 	var word: String = str(row.get("target", "")).strip_edges()
 	if word.is_empty():
 		word = str(row.get("word", "")).strip_edges()
-	return ctx != null and not word.is_empty() and ctx.commands.send_to_mume("examine " + word)
+	if ctx == null or word.is_empty():
+		return false
+	var cmd: String = "examine " + word
+	var lower: String = word.to_lower()
+	var is_reader_fixture: bool = false
+	for kw: String in TextReaderState.BOARD_KEYWORDS + TextReaderState.SIGN_KEYWORDS + TextReaderState.MAIL_KEYWORDS:
+		if lower.contains(kw):
+			is_reader_fixture = true
+			break
+	if is_reader_fixture:
+		return ctx.commands.send_dialog(cmd)
+	var reader: QuietRead = ctx.session.quiet
+	if reader == null or reader.quiet < 1:
+		var unavailable: String = "Examine is unavailable without quiet reads."
+		if dialog.visible:
+			dialog.receipt.refused(unavailable)
+		else:
+			ctx.ui.flash(unavailable)
+		return false
+	var way: QuietRead.Way = reader.ask_dialog(cmd, func(reply: Dictionary) -> void:
+		var lines: PackedStringArray = []
+		for line: Variant in reply.get("lines", []):
+			var text_line: String = str(line).strip_edges()
+			if not text_line.is_empty():
+				lines.append(text_line)
+		var shown: String = " ".join(lines) if not lines.is_empty() else "Examine: %s." % str(reply.get("reason", reply.get("status", "no answer")))
+		if dialog.visible:
+			if lines.is_empty():
+				dialog.receipt.refused(shown)
+			else:
+				dialog.receipt.done(shown)
+		elif ctx != null:
+			ctx.ui.flash(shown),
+		"", true, dialog)
+	return way != QuietRead.Way.NONE
 
 func take_everything() -> bool:
 	return send_get(SubjectVerbs.pick_up_all())

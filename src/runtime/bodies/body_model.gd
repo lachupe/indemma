@@ -95,7 +95,6 @@ static func build_model(view: EntityView, path: String, height: float) -> bool:
 				RetargetedBody.set_clip_loop(view.animator, clip, true)
 		view.actions.play("idle")
 	add_life(view)
-	view.stylised = true
 	return true
 
 ## Separate scenes let the low setting load only its smaller textures. Profile paths stay

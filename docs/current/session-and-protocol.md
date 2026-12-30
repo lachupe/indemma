@@ -197,6 +197,22 @@ changes, in a fight only as one of the short reads below. `TeleportLook` sends o
 `Event.Moved` with no `dir` that no `Room.Info` followed (MUME moved the character without showing the room); a
 `Room.Info` or another move withdraws one still waiting (`QuietRead.withdraw()`).
 
+**What `QuietRead.ask()` promises.** It sends one read-only command quietly. `on_reply` is called once, when the read is
+over, however it ended. `Way.NONE` means nothing went and nothing will; `Way.HELD` means an automatic read of
+`HELD_SOURCES` waits for the gate. `source` names the automation that asks, empty for the player's own command;
+`said` is the words of its Log line; `by_player` says the player pressed a button for it.
+
+**The carried lists (MAPEDIT.1776, ADR 0606).** `CharStatRequest` asks `equipment` and `inventory` once each after the
+login's first room, owed until the gate opens like the login's `stat` (source `carried lists`), quiet and out of the
+Log. A list already known, or already asked, is not asked; a reconnect that kept the lists asks nothing. A core without
+quiet commands (`quiet` 0) asks nothing. Opening the inventory is the player's own command: equipment, inventory and
+ground are asked in the frame of the press, in that order, ahead of queued automatic reads and outside the four waiting
+places, one following another without the settle from `quiet` 3 on. A held login read is taken over by the pressed one,
+never sent twice. A pressed read refused as `not idle` or `fight` stays pressed and is sent again after the settle, at most
+`QuietRead.PRESSED_TRIES` times; a look into a container is not retried this way. Contents the window already knows stay
+shown while they are read again. Each opening writes one line to the client's log file: what was known and how old, the
+gate's reason at the press, and each read's queued, sent and replied times; no item names.
+
 **Dialog boundaries (FEAT.868).** With `quiet` 5, `bracket: true` also covers quiet `examine <target>`,
 `show <number>`, `prac`, `stat` and `score`. Use `container: true` on a bounded examination to require a
 complete container listing for that exact target. On trade requests the read actions are `shop.list`,
@@ -232,7 +248,8 @@ by itself; the two ways out ask it: `CommandSink.send_auto()` / `send_auto_by()`
 the character's vitals and the room's people are known; until MUME has answered the player's last command; and for
 `SessionGate.QUIET_SECONDS` (5 s, never below 4) after the latest of the player's last command, its prompt, the fight's
 end, a room change and a delayed action or bash ending. A command the player typed or pressed a button for is never held
-(`QuietRead.ask(..., by_player)`). Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
+(`QuietRead.ask(..., by_player)`). Nothing automatic holds the reads of an inventory window the player just opened
+(`pressed`, MAPEDIT.1776, ADR 0606): this rule is for the commands the client sends by itself. Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
 level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle` or `fight`, or stops one it had
 queued because a fight began (FIX.2121: MMapper may know of a fight before the client does; nothing was sent, and Info says nothing of it).
 The open sheet asks again by its own schedule; a refusal because of a fight does not count towards the two failures that
@@ -255,8 +272,8 @@ the answer in the Transcript, until the player switches those lines on (`AutoFil
 went has an answer there: MUME's lines, the named figures of a marked sheet read, or `not read: <reason>`. Dialog-button
 queries sent through `CommandSink.send_dialog()` (`TextDialogs._try_send()`) are likewise held out of the Log
 (`SkillIntelState.holds()` and `TextReaderState.holds()`, even if the window closes mid-reply) and tagged
-`AutoCommands.TAG` in the Transcript while preserving ANSI colours and keeping MUME's prompt visible, so they follow
-`AutoFilter.transcript_shown()` (ADR 0595); commands typed by the player always stay in the Transcript. When unread News
+`AutoCommands.TAG` in the Transcript while preserving ANSI colours, the prompt that ends the answer with them unless the Transcript ends at an event or a typed command, so they
+follow `AutoFilter.transcript_shown()` (ADR 0595); commands typed by the player always stay in the Transcript. When unread News
 tracking cannot be resolved locally (a post read by number before listing, an unparsed `news next`, `reset`, or partial
 `catchup`), `TextReaderState.unread_sync_needed` queues a gated `send_auto(section, AutoCommands.SOURCE_NEWS)` check
 that never auto-opens `GlobalReaderWindow`. A typed look still uses the public reply stream. FIX.1064 routes the figure menu and card's Examine replies through the quiet request back to
@@ -370,7 +387,7 @@ figure casts no shadow, and a tint, shell or rim on it shows weaker; silhouette 
 
 `CombatDirector` turns events into what figures do. Fight state is GMCP's; only events are text's. Blows play one
 exchange at a time (MUME has no rounds). The player's opponent is joined by a red tether on the floor; everyone
-fighting the player wears the hostile ring; `CombatCamera` closes in on a fight and gives way to the player's
+fighting the player wears no ring of their own, only the target and the selection do; `CombatCamera` closes in on a fight and gives way to the player's
 own zoom or pan: while the lines stand it frames everybody in them with their nameplates (`extents()`, `framed()`), about
 two thirds of the picture's shorter side (`FILL`) and inside the part the panels leave free, and it follows only a change
 large enough to see (`FURTHER_BY`, `CLOSER_BY`).
@@ -441,10 +458,10 @@ moments, gather, release, fizzle, backfire, carrier, impact, kill and ended, bef
 setting and the budget. The cue records `caster_is_player` and `target_is_player` independently where known.
 The cue's `carried` flag links its impact to its flight. Each moment's `positioned` says whether the relevant figure or an explicit point supplies a position.
 An unseen caster stays centred even when the target supplies fallback coordinates. A carrier and a release are silent: a spell lands with one sound at its impact (centred when it lands on the player).
-The impact is the carrier's or the affect line's where there is one (a `refresh` or `resisted` affect line sounds nothing). For any other
-cast whose spell is not in `CombatDirector.SPELLS`, `CombatDirector.on_element()` takes the prompt that follows the `done`, and
-`SpellLandings.take()` says which play `cast/land`: all but those an affect line since the last prompt told (`tell()`; the cure
-spells count as `heal`). `done` names no target, so `cast/land` is placed at the caster. Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
+The impact is the carrier's or the affect line's where there is one, the `refresh` of a good effect included (a `resisted` affect line sounds nothing). Any other
+cast whose spell is not in `CombatDirector.SPELLS` plays `cast/land` once: your own at the `done`, which MMapper sends after
+the prompt (`SpellLandings.owe()`, unless an affect line since the prompt before last told it, `tell()`; the cure spells count
+as `heal`), another's at the prompt that follows its `done` (`CombatDirector.on_element()`, `take()`). `done` names no target, so `cast/land` is placed at the caster. Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
 `lands_at` and `serial` (gather and its ended share one, as do a carrier's moments; `to` at the carrier). A caster with no figure still sounds (`source` null,
 `at` the target, else the caster, else the listener); `CombatDirector.on_unseen_cast()` keeps such casts by name with
 the ring's timeout. Blows and the parry's sparks never sound through it: they are CombatBlows' own. The sound engine
@@ -493,7 +510,7 @@ A spell's sounds hang off `FxPlayer.sounded` alone: only `SpellSounds` (`src/run
 `sound.world_source`) listens. Its events, found by `SoundCatalogue.heard_on()`: `cast.gather.<voice>.<class>` (a
 murmur, ended at the cast's next moment), `cast.fizzle.<voice>`, `cast.backfire.<voice>`, `spell.named.<spell>` first where a spell has its own row,
 else `spell.group.<group>.<voice>`, else `spell.land` (`spell.land.struck`), played once where the spell lands. A lost armour, shield or
-sanctuary rings through its `effect.spell.lost.*` reaction. Files come from `tools/sound_spells.py` (landings, none longer than 2.5 s) and the
+sanctuary rings through its `effect.spell.lost.*` reaction, and strength and shroud end with the armour's and the shield's. Files come from `tools/sound_spells.py` (landings, none longer than 2.5 s) and the
 `CASTS` and older `SPELLS` tables of `tools/sound_loops.py` (casts, 1.5 s).
 
 The echo of the world sounds is `RoomAcoustics` (`src/runtime/audio/room_acoustics.gd`, fact `sound.acoustics`): the
@@ -585,7 +602,8 @@ merged with `MMapper.Char.Followers` where MMapper sends it; paired by label, th
   a label or a group). A button waits for the answer or five seconds; nothing goes to followers all elsewhere.
 - **Keys** (Bindings in `data/config/system/keys.txt`): Ctrl+F1 assist, Ctrl+F2 hit, Ctrl+F3 kill, Ctrl+F4 bash, Ctrl+F9 rescue me, Ctrl+F12 stand;
   rest, sleep, wake and flee have none. Followers stand beside the player (`RoomOccupants` `PARTY_*`)
-  in a green bond ring, gold for the one orders go to.
+  in a thin, faint green bond ring, gold for the one orders go to (the circle rules: hud-and-input.md, "Circles on the
+  ground").
 
 ## The collector
 
