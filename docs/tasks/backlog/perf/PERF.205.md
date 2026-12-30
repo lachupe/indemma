@@ -245,3 +245,7 @@ User's walk on the laptop, 2026-12-27, with named timers: crowd 16-102 ms in the
 ## Note 2026-12-30
 
 Walls under the body, branch perf/205-under-body-1230 @ 05bcfd4282, handed over 2026-12-30. Cause: a find or a first visit changed 2 or 3 of a tile's 30 to 50 walls, and up to four whole tiles were let go and built again in one frame. Now the tile stands and only the changed walls are built again: under the body at once, elsewhere wall by wall in the slice. Headless on the rented machine, one run each at 0027357842, worst side_draw.under_body frame per step: room 117080 484 to 25 ms, 117611 185 to 20, 117079 171 to 13, 117613 165 to 14, 117610 94 to 15. 474 walls equal to newly built ones. Not better: the first arrival by jump, where the tiles are built for the first time (349 ms before; 717, 320, 323 after). No drawn walk yet. Still open here: people arriving in the room, 16 to 102 ms.
+
+## Note 2026-12-30
+
+The same probes on the final runtime code (3ed3af8aa6; the handed-over tip changes no runtime file after it), headless, one run: worst side_draw.under_body frame per step 117080 20 ms, 117611 18, 117613 14, 117079 12, 117610 9 (before: 484, 185, 165, 171, 94). The first arrival by jump still builds its tiles whole: 321 ms. Same picture: 474 walls in every room visited, none differs from newly built ones.
