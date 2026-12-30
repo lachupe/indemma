@@ -2,8 +2,9 @@
 its rectangle, with rock closed above and beside it. A row is {name, side: north | east | south | west, at, width, height, head, thickness}:
 `at` the middle of the opening in units along that side from the rectangle's south west corner, `height` over its sill, `head` the radius its
 top corners are rounded by, `thickness` the most rock it goes through (the hall's outline must stand that near the side or nearer, and
-LEAST_ROCK off it or farther). `sill` [west or south end, the other end], units over the hall's floor, raises it: the wall under it stays whole
-and its sill is a floor from the wall's face to the side. `recess` carries it on that many units beyond the side and closes it there;
+LEAST_ROCK off it or farther). `sill` raises it, units over the hall's floor: "street", the floor of the
+street a storey over the hall all along its width, or [west or south end, the other end]; the wall under it stays whole and its sill is a floor
+from the wall's face to the side. `recess` carries it on that many units beyond the side and closes it there;
 `open_above` {end: east | north | west | south, height} leaves that end of the recess open over that height beyond the side. `parapet` asks
 for one along the lip of its sill's floor (lips()). The wall is cut
 along the declared shape, never inside it (ROUGH only widens it), and the reveal is built on the cut's own points (lined()). A way out of a
@@ -37,6 +38,7 @@ SPIKE, FOOT_SPIKE = 0.04, 0.2
 ON_EDGE = 1e-3
 LIP_BACK, LIP_STATION, LIP_LEVEL = 0.25, 1.0, 0.05
 SIDE_STATION = 0.1
+STREET = "street"
 
 
 class Opening(NamedTuple):
@@ -56,11 +58,12 @@ class Opening(NamedTuple):
     parapet: bool = False
 
 
-def of_rows(hall, rows, box, outline, dark):
-    """The Openings of a hall's `rows`, checked against its rectangle `box`, its plan `outline` [(x, y)] and its `dark` height."""
+def of_rows(hall, rows, box, outline, dark, street=None):
+    """The Openings of a hall's `rows`, checked against its rectangle `box`, its plan `outline` [(x, y)] and its `dark` height; `street(o, x, y)` is the
+    street's floor over the hall's at the points (x, y) of the line of `o`'s side."""
     out = []
     for row in rows:
-        made = of_row(hall, row, box, dark)
+        made = of_row(hall, row, box, dark, street)
         for other in out:
             if other.name == made.name:
                 refuse(hall, made.name, "is named twice")
@@ -80,10 +83,10 @@ def refuse(hall, name, why):
 
 def onto(o):
     """Whether opening `o` lets the hall be seen into from a storey over its floor: it stands on a sill, or its recess is open above."""
-    return o.sill[0] > 0.0 or o.open_end != 0
+    return bool(o.sill) or o.open_end != 0
 
 
-def of_row(hall, row, box, dark):
+def of_row(hall, row, box, dark, street=None):
     name = str(row.get("name") or "without a name")
     if KEYS - set(row) or set(row) - KEYS - MORE or not row["name"]:
         refuse(hall, name, "wants %s, and may have %s" % (", ".join(sorted(KEYS)), ", ".join(sorted(MORE))))
@@ -94,8 +97,15 @@ def of_row(hall, row, box, dark):
     length = box[2] - box[0] if along[0] else box[3] - box[1]
     try:
         at, width, height, head, thickness = (float(row[key]) for key in ("at", "width", "height", "head", "thickness"))
-        sill = tuple(float(v) for v in row.get("sill", (0.0, 0.0)))
-        low, high = sill
+        if row.get("sill") == STREET:
+            stations = np.linspace(at - width / 2.0, at + width / 2.0, int(np.ceil(width / STEP)) + 1)
+            x, y = (start[k] + along[k] * stations for k in (0, 1))
+            sill = tuple(zip(stations.tolist(), np.asarray(street((start, along, out), x, y), float).tolist(), strict=True))
+        else:
+            low, high = (float(v) for v in row.get("sill", (0.0, 0.0)))
+            sill = ((at - width / 2.0, low), (at + width / 2.0, high)) if (low, high) != (0.0, 0.0) else ()
+        heights = [h for _, h in sill] or [0.0]
+        low, high = min(heights), max(heights)
         recess = float(row.get("recess", 0.0))
         end, over = 0, 0.0
         if "open_above" in row:
@@ -111,7 +121,9 @@ def of_row(hall, row, box, dark):
         refuse(hall, name, "has a head of %.1f, past half its width or its height" % head)
     if not LEAST_ROCK <= thickness <= MOST_ROCK:
         refuse(hall, name, "has %.1f of rock, not %.1f to %.1f" % (thickness, LEAST_ROCK, MOST_ROCK))
-    if min(low, high) < 0.0 or (low > 0.0) != (high > 0.0):
+    if not np.isfinite(heights).all():
+        refuse(hall, name, "has a sill on the street where no room stands")
+    if low < 0.0 or (sill and low <= 0.0):
         refuse(hall, name, "has a sill that is not wholly on the floor or wholly over it")
     if max(low, high) + height + ROUGH >= dark:
         refuse(hall, name, "reaches the hall's dark at %.1f" % dark)
@@ -146,21 +158,23 @@ def rock_depth(o, outline, s):
 
 
 def sill_at(o, s):
-    t = np.clip((s - o.at + o.width / 2.0) / o.width, 0.0, 1.0)
-    return o.sill[0] + (o.sill[1] - o.sill[0]) * t
+    if not o.sill:
+        return np.zeros(np.shape(s))
+    at, height = zip(*o.sill, strict=True)
+    return np.interp(s, at, height)
 
 
 def within(o, s, rise):
     """How far points `s` along the side and `rise` over the hall's floor lie inside the opening's shape, negative outside it: never less than
     the declared shape, its jambs and head widened by up to ROUGH."""
-    top = max(o.sill) + o.height if not o.sill[0] else sill_at(o, s) + o.height
+    top = sill_at(o, s) + o.height
     side = o.width / 2.0 - np.abs(s - o.at)
     under = top - rise
     round_x, round_y = o.head - side, o.head - under
     corner = (round_x > 0.0) & (round_y > 0.0)
     out = np.where(corner, o.head - np.hypot(np.maximum(round_x, 0.0), np.maximum(round_y, 0.0)), np.minimum(side, under))
     out = out + ROUGH * value_noise(s / 1.7 + o.at, rise / 1.3)
-    if o.sill[0]:
+    if o.sill:
         out = np.minimum(out, rise - sill_at(o, s))
     return out
 
@@ -169,8 +183,8 @@ def fronts(halls, faced):
     out = []
     for hall in halls:
         box = hall.boxes[0]
-        for way in sorted({o.out for o in hall.openings if o.sill[0]}):
-            row = [o for o in hall.openings if o.out == way and o.sill[0]]
+        for way in sorted({o.out for o in hall.openings if o.sill}):
+            row = [o for o in hall.openings if o.out == way and o.sill]
             o = row[0]
             s = np.arange(0.0, (box[2] - box[0] if o.along[0] else box[3] - box[1]) + SIDE_STATION, SIDE_STATION)
             deep = rock_depth(o, hall.outline, s)

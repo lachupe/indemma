@@ -6,14 +6,19 @@ mesh of a made-up hall with a mouth, a raised opening and a recess open at one e
 import os
 import sys
 import unittest
+from dataclasses import replace
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake import step_folders  # noqa: E402
 from bake.cave_shell import isles, mesh, openings  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
+from bake.inputs import hillside_spec  # noqa: E402
+from bake.shared import overlay_defaults  # noqa: E402
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 from tests.test_cave_shell import first_hit, heights_over, place, room, segment_hits  # noqa: E402
 
 DARK = 36.0
@@ -170,6 +175,45 @@ class Hall(unittest.TestCase):
         sill = (np.abs(mid[:, 1] - 8.0) < 0.01) & (-mid[:, 2] < self.y0 + INSET) & (np.abs(mid[:, 0] - self.x0 - CELL) < 4.0)
         self.assertTrue(sill.any())
         self.assertTrue((out[sill, 1] > 0.0).all())
+
+
+STREET_NAMES = {"10": {"server": "10"}, "11": {"server": "11"}}
+
+
+class SillOnAStreet(unittest.TestCase):
+    """A gallery over two street rooms a storey up whose hillside floor is level under the one and falls under the other."""
+    FLOOR = ((-0.25, 3.6), (0.5, 3.6), (1.25, 3.2))
+
+    def made(self, *streets):
+        rooms = [room(i + 1, x, y, dark=DARK) for i, (x, y) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1)))]
+        p = place(rooms, [("1", "2"), ("1", "3"), ("2", "4"), ("3", "4")])
+        for r in p.rooms.values():
+            r.unseen = True
+        for key, x in streets:
+            p.rooms[key] = replace(room(int(key), x, -1, owner="built"), storey=1)
+        ramp = [{"x": x, "points": [[-2.0, h], [0.0, h]]} for x, h in self.FLOOR]
+        hill = hillside_spec.Hillside({"storey": 1, "area": [-1.0, -2.0, 2.0, 0.0], "lines": ramp, "rooms": ["mume:10"], "ramps": {"mume:11": ramp}})
+        row = {"rooms": ["1", "2", "3", "4"], "isles": [], "openings": [dict(HIGH, sill="street")], "outline": [[x, y, 4] for x, y in LINE]}
+        p.isles = isles.isles_of(p.rooms, STREET_NAMES, p.links, {"hall": row}, hill)
+        return p
+
+    def test_the_sill_follows_the_streets_floor_all_across(self):
+        p = self.made(("10", 0), ("11", 1))
+        floor = mesh.build(StoreyField(p, 0))["floor"]
+        x0, y0 = p.isles[0].boxes[0][:2]
+        cells, heights = zip(*self.FLOOR, strict=True)
+        for east in np.arange(CELL - 4.6, CELL + 4.7, 0.4):
+            with self.subTest(east=east):
+                street = LEVEL_HEIGHT + float(np.interp((x0 + east) / CELL, cells, heights))
+                got = [h for h in heights_over(floor, x0 + east, y0 + INSET / 2.0) if h > 5.0]
+                self.assertTrue(got and abs(max(got) - street) < 0.02, (got, street))
+
+    def test_a_sill_on_a_street_no_room_stands_on_is_refused(self):
+        with self.assertRaisesRegex(ValueError, "the opening gallery has a sill on the street where no room stands"):
+            self.made()
+
+    def test_the_shells_step_wakes_on_the_hand_that_states_the_hillside(self):
+        self.assertTrue(step_folders.watches("7k", overlay_defaults.HAND))
 
 
 class WayThroughAnOpening(unittest.TestCase):

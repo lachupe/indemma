@@ -1282,6 +1282,7 @@
     "bake.cave_shell.masonry",
     "bake.cave_shell.mesh",
     "bake.cave_shell.mouths",
+    "bake.cave_shell.openings",
     "bake.cave_shell.outline",
     "bake.cave_shell.packing",
     "bake.cave_shell.pits",

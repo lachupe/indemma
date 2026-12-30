@@ -21,7 +21,7 @@ from bake.shared.cave_way_size import way_radius
 from bake.cave_shell.frame_rule import WET_TERRAINS
 from bake.cave_shell import chasms, isles, pits, space, tight_ways, tone, trunk_hollow, ways
 from bake.side_pieces import shell_rock
-from bake.inputs import room_materials
+from bake.inputs import hillside_spec, room_materials
 from bake.edges.edge_index import edges_by_room, edges_of_rows
 from bake.shared.mapxml import default_map, read_map
 from bake.shared.paths import ROOT
@@ -906,7 +906,7 @@ def run_sources(edges_path, map_path, pilot_path, ways):
     with open(pilot_path) as handle:
         pilot = json.load(handle)
     return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table), "tight": tight_ways.tight_rooms(map_path), "spans": tight_ways.spans(map_path),
-            "shafts": open_shafts(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
+            "shafts": open_shafts(), "hills": hillside_spec.read(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
             "looks": look_skies(edges_path, ways),
             "laid": {key: row["floor"] for key, row in room_materials.resolve().items() if row.get("floor")},
@@ -938,7 +938,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "forms": Strict("forms", {k: run["forms"](k) for k in keys}, keys), "chambers": Strict("chambers", {k: run["chambers"](k) for k in keys}, keys),
            "trunks": table["frames"][frame].get("trunks") or {},
            "tight": {k: run["tight"][k] for k in keys if k in run["tight"]}, "spans": {k: run["spans"][k] for k in keys if k in run["spans"]},
-           "shown": frame in run["shafts"], "ceilings": Strict("ceilings", run["ceilings"], servers),
+           "shown": frame in run["shafts"], "hill": run["hills"].get(frame), "ceilings": Strict("ceilings", run["ceilings"], servers),
            "envelopes": Strict("envelopes", run["envelopes"], servers),
            "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
            "files": run["files"], "laid": {k: run["laid"][s] for k, s in zip(keys, servers, strict=True) if s in run["laid"]}}
@@ -1060,7 +1060,8 @@ def load_from(inputs) -> Place:
                     place.drawn.add((k, STEP[d]))
     trunk_hollow.dig(place)
     place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
-    place.isles = isles.isles_of(rooms, names, place.links, pilot.get("isles", {}))
+    hill = hillside_spec.Hillside(inputs["hill"]) if inputs.get("hill") else None
+    place.isles = isles.isles_of(rooms, names, place.links, pilot.get("isles", {}), hill)
     isles.stand_in(place)
     spot_ways(place, records, hidden, index)
     isles.unframed(place)

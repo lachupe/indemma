@@ -15,6 +15,7 @@ import numpy as np
 from bake.cave_shell import openings, space
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.grid import LEVEL_HEIGHT
+from bake.shared.keys import room_key
 from bake.shared.noise import value_noise
 
 LEVEL_WAYS = ("north", "east", "south", "west")
@@ -129,7 +130,7 @@ def check_exits(name, key, exits, members, rooms, box, top):
                 raise ValueError("isles %s: the way up out of %s ends inside the hall, in %s" % (name, key, target))
 
 
-def isles_of(rooms, names, links, told):
+def isles_of(rooms, names, links, told, hill=None):
     """The halls of `told` of the frame's `rooms`: every room and isle of one, or none, fill one rectangle on one storey and floor; every level
     way out of an isle goes to a room of the hall; a way up out of one leaves the hall; nothing is built above inside the rectangle below the
     halls' dark."""
@@ -172,9 +173,42 @@ def isles_of(rooms, names, links, told):
             raise ValueError("isles %s: %s is built above it" % (name, ", ".join(over)))
         corners = [(box[0] + float(east), box[1] + float(north), float(radius)) for east, north, radius in row["outline"]]
         line = rounded_outline(name, corners, boxes)
-        holes = openings.of_rows(name, row.get("openings", ()), box, line, min(space.dark_over(r) for r in held))
+        holes = openings.of_rows(name, row.get("openings", ()), box, line, min(space.dark_over(r) for r in held), street_floor(rooms, names, held[0], hill))
         out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted), line, upper_of(name, row), holes))
     return out
+
+
+def on_line(line, room):
+    """Whether `room` lies beyond the side line `line` (start, along, out) with its edge on it."""
+    (px, py), _, (ox, oy) = line
+    x0, y0, x1, y1 = rect(room)
+    beyond = (x0 - px) * ox + (y0 - py) * oy, (x1 - px) * ox + (y1 - py) * oy
+    return abs(min(beyond)) <= ON_EDGE < max(beyond)
+
+
+def street_floor(rooms, names, hall_room, hill=None):
+    """street(line, x, y) of openings.of_rows(): the floor over the hall's of the street a storey up at the points (x, y) of the side line `line`,
+    that of the room across the line there or nearest along it, the hillside's (`hill`, hillside_spec.Hillside) where the room stands on one;
+    nan where no room of that storey is across the line."""
+    above = [r for r in rooms.values() if r.storey == hall_room.storey + 1]
+    under = hall_room.storey * LEVEL_HEIGHT + hall_room.floor
+
+    def street(line, x, y):
+        across = [r for r in above if on_line(line, r)]
+        (ax, ay), out = line[1], []
+        for px, py in zip(x, y, strict=True):
+            if not across:
+                out.append(math.nan)
+                continue
+            s = px * ax + py * ay
+            room = min(across, key=lambda r: max(rect(r)[0] * ax + rect(r)[1] * ay - s, s - rect(r)[2] * ax - rect(r)[3] * ay, 0.0))
+            key = room_key(room.id, names.get(room.id, {}).get("server"))
+            stood = hill is not None and hill.holds(key)
+            top = hill.storey * LEVEL_HEIGHT + float(hill.floor(key, px / CELL, py / CELL)) if stood else room.storey * LEVEL_HEIGHT + room.floor
+            out.append(top - under)
+        return out
+
+    return street
 
 
 def opened(rooms, pilot):
@@ -190,13 +224,13 @@ def opened(rooms, pilot):
         box = (min(r[0] for r in rects), min(r[1] for r in rects), max(r[2] for r in rects), max(r[3] for r in rects))
         above = [r for r in rooms.values() if r.storey == held[0].storey + 1]
         for told in row.get("openings", ()):
-            o = openings.of_row(name, told, box, math.inf)
+            o = openings.of_row(name, told, box, math.inf, street_floor(rooms, {}, held[0]))
             if not openings.onto(o):
                 continue
             for room in above:
                 x0, y0, x1, y1 = rect(room)
-                s, beyond = openings.placed(o, np.array((x0, x1)), np.array((y0, y1)))
-                if abs(beyond.min()) <= ON_EDGE < beyond.max() and min(s.max(), o.at + o.width / 2.0) - max(s.min(), o.at - o.width / 2.0) > ON_EDGE:
+                s = openings.placed(o, np.array((x0, x1)), np.array((y0, y1)))[0]
+                if on_line((o.start, o.along, o.out), room) and min(s.max(), o.at + o.width / 2.0) - max(s.min(), o.at - o.width / 2.0) > ON_EDGE:
                     out.add("%s:%s" % (room.id, openings.FACING[told["side"]]))
     return sorted(out)
 
