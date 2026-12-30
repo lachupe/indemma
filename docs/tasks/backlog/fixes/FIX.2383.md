@@ -6,23 +6,25 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The 13 ways stand where their hinge side puts them"}
+topic_plan: "self"
+fast_check: "gate_unknown_beyond_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2383 — Cloths and two growths hung from the other side of a way still stand a little off
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: left over from FIX.2370, review 177 of 2026-12-30. Seen while the room of the hinge side is not drawn.
+11 cloths stand up to 0.90 m off (by reading: way_looks.gd:606 takes the wall faces of the standing room in the hinge's frame).
+The boulder of 118891 east, seen from 119205, is fitted to the near cave opening (1.5 m deeper); the thicket of 113321 east by 0.21 m.
+Six hidden boulders set back by up to 1.75 m are meant so and stay.
+Outcome: these stand where the hinge side would put them.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The census of FIX.2370 (560 ways) counts none of the 13 as wrong in size or place; a check red before the cure.
+Capture rooms: 119205, 113331
 
 ## Validation
 
