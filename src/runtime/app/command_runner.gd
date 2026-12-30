@@ -1333,7 +1333,7 @@ func thing_press(thing_index: int, press: InputEventMouseButton) -> bool:
 
 func ground_press(thing_index: int, press: InputEventMouseButton) -> bool:
 	for row: Dictionary in ground_loot.view.rows:
-		if not TypedRead.flag(row, "own_model") and (row.get("indices", []) as Array).has(thing_index):
+		if not TypedRead.flag(row, "own_model") and TypedRead.arr(row, "indices").has(thing_index):
 			var target: String = str(row.get("target", ""))
 			return item_press({"point": ports.ui.viewport().get_mouse_position(), "item": target, "loot": row}, press)
 	return thing_press(thing_index, press)
