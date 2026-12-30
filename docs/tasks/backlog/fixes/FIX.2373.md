@@ -1,7 +1,7 @@
 ---
 id: "FIX.2373"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "bff6347e72e5 2026-12-30"
 landed_work: "26c881f1725a"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "be2a0782b942", "verdict": "land", "check": ["loot_dialog_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-179.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "bff6347e72e5 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged be2a0782b942, the work is 26c881f1725a) \u00b7 planned: scenario \u00b7 The acceptance's click or press acts at once on what the player aimed at"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2373 — Right click on a heap or herb patch marker does nothing
@@ -65,3 +65,9 @@ GroundItemsView.loot_at() gives a marker without a row, so CommandRunner has no 
 - check: loot_dialog_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-179.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
