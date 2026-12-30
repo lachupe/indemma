@@ -122,7 +122,7 @@ func step(by: int) -> bool:
 		return false
 	search.ask(field.text)
 	if by < 0 and search.at <= 0:
-		cancel()
+		_close(field.text, field.caret_column)
 		return true
 	search.step(by)
 	_show()

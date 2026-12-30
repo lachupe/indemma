@@ -591,7 +591,7 @@ a change of tab do. A hidden (`secret`) or read-only field never searches.
 Escape closes it through `DialogStack`. `LineSearch` is the search without the screen: newest first, each line once, letter
 case ignored. The command line is its first user, over the tab's 500 lines sent (`ConsolePanel.HISTORY_LINES`); there Up
 with something typed starts it too (`start_matching()`: only where something fits, else Up steps through the lines as on an
-empty line). Down past the newest match leaves the search.
+empty line). Down past the newest match leaves the search and keeps what is searched for in the field.
 
 ### Key hints
 
