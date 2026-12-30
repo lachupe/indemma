@@ -14,12 +14,13 @@ verification: {"scenario": "Hover an effect's icon: the tooltip says how long it
 topic_plan: "self"
 fast_check: "effects_strip_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "handed-over"
 branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
 worktree: "mume3d-hs-key"
 stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:47Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "9438b8589138", "verdict": "land", "check": ["effects_strip_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # MAPEDIT.1798 — dont we have spells timers? Why dont we show them in the tooltip at least?
@@ -137,3 +138,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1798.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-30 · 9438b8589138 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-30
+- sha: 9438b8589138
+- verdict: land
+- check: effects_strip_smoke
+- remaining: none
+- source: storage/tmp/hardening/review-1230-c.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
