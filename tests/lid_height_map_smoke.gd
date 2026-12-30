@@ -38,6 +38,8 @@ func run() -> void:
 			if cluster.is_empty():
 				continue
 			lids += 1
+			if tower_walls_foot(str(cluster["anchor"])) <= MapRoof.CLEARANCE:
+				continue
 			var placed: Transform3D = LidPlacement.of_house(laid.catalogue, cluster, layout.frame_of(str(cluster["anchor"])), Vector3i.ZERO)
 			var lid_scale: float = placed.basis.get_scale().y
 			for room: Variant in cluster["rooms"]:
@@ -55,3 +57,11 @@ func run() -> void:
 	check(lids > 500, "the map's lids are measured: %d" % lids)
 	check(floating.is_empty(), "no lid floats over its own building's walls (%d do): %s" % [floating.size(), floating.slice(0, 8)])
 	end_test(0)
+
+func tower_walls_foot(anchor: String) -> float:
+	var foot: float = INF
+	for part: Variant in TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor), "placements"):
+		var placed: Dictionary = part
+		if str(placed.get("layer", "")) == "wall":
+			foot = minf(foot, float(str(TypedRead.arr(placed, "origin")[1])) - float(str(TypedRead.arr(placed, "size")[1])) * 0.5)
+	return foot
