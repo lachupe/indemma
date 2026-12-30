@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The baked map's layout warns of no space whose every room is a smaller space's, and a forced spec apply puts back no line a hand removed.
+- The hut of Master Road keeps evidence that quotes its own room.
+- No shipped hand line is made for another frame than the one its room is drawn in.
+- Every room the place readings give a masonry stands under the ground.
 
 ## Validation
 
