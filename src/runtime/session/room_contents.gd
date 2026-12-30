@@ -15,13 +15,10 @@ extends Node
 #
 # MMapper.Room.Contents comes at the prompt that ends a room display, after the
 # MMapper.Map.Position of that move, and names the same room. It comes again, with `entered`
-# false, at the prompt after a reply that changed what is known of a container, so the state
-# here is always MMapper's: a Container event is passed on as it is, and the state it implies
-# arrives with the contents that follow it.
+# false, at the prompt after a reply that changed what is known of a container.
 #
 # What a looked-into container here holds is kept too (`looked`), from the two packages that say
-# it: MMapper.Room.Container for a look that listed things (action "look", with the object's
-# `index`), and MMapper.Char.Container with where "here" (matched to the object by its `target`).
+# it: MMapper.Room.Container for a look that listed things (action "look"), and MMapper.Char.Container with where "here" (matched to the object by its `target`).
 # It is only as good as its moment, as MMapper's own cache is: a new room display, and any
 # successful MMapper.Char.Item (a get, a put, anything moved), drop it, as does a get or put
 # aimed at that container. The client never edits a container's listing on its own guess.
@@ -29,9 +26,8 @@ extends Node
 # The room's own objects are the one list of what lies here (FIX.845): the room panel's things, the
 # Ground drawer and the pile all read `objects`. MUME's confirmed get off the ground and drop
 # (MMapper.Char.Item) change it at once (apply_item_event(), FIX.819's rule moved here), and
-# contents_changed tells every reader in the same frame; the next MMapper.Room.Contents has the last
-# word. MUME's other ways of moving a thing off the floor (a mob picking it up, sacrifice, junk) have no
-# MMapper event yet, so they wait for that listing.
+# contents_changed tells every reader in the same frame. MUME's other ways of moving a thing off the
+# floor (a mob picking it up, sacrifice, junk) have no MMapper event yet.
 #
 # It can stand on its own -- listen(link) -- or join the explorer through add_feature(), which
 # gives it the typed contexts (bind_contexts()); it then listens to the explorer's link itself, and
@@ -41,7 +37,7 @@ extends Node
 # src/runtime/features/container_view.gd, which brings this node into the explorer and follows its signals;
 # the functions marked Stub below are left for anything that would rather override them.
 
-## MMapper.Room.Contents arrived, or a confirmed get or drop changed the objects (`from_event`): the room's MUME id (-1 when MUME gave none) and its objects,
+## MMapper.Room.Contents arrived, or the objects moved without a new listing (`from_event`): the room's MUME id (-1 when MUME gave none) and its objects,
 ## each a Dictionary as the protocol spec describes: index, line, name, count, container,
 ## keyword, target and state.
 signal contents_changed(server_id: int, objects: Array)
@@ -73,12 +69,13 @@ var looked: Dictionary = {}
 ## How many of each package arrived, for the stubs and the tests.
 var contents_received: int = 0
 var events_received: int = 0
-## True while contents_changed is told of a get or drop applied from MMapper.Char.Item rather than a listing.
 var from_event: bool = false
 ## Names the things MUME's replies name (ItemClassifier.keyword()); set by the readers' composition.
 var classifier: ItemClassifier = null
 
 var _link: MumeLink = null
+var _told: Array[Dictionary] = []
+var _moved: bool = false
 
 func listen(link: MumeLink) -> void:
 	if _link == link:
@@ -110,15 +107,23 @@ func on_contents(payload: Dictionary) -> void:
 	server_id = MumeLink.server_id(payload)
 	seen = bool(payload.get("seen", true))
 	entered = bool(payload.get("entered", true))
+	var listed: Array[Dictionary] = _entries(payload.get("objects"))
+	if _moved and not entered and server_id == old_id and _is_told_again(listed):
+		_take_state(listed)
+		contents_received += 1
+		_tell_moved()
+		show_containers()
+		return
 	if entered or server_id != old_id:
 		looked.clear()
 	objects.clear()
-	var listed: Variant = payload.get("objects", [])
-	if listed is Array:
-		for entry: Variant in listed:
-			if entry is Dictionary:
-				objects.append(_object(entry))
+	for entry: Dictionary in listed:
+		objects.append(_object(entry))
 	count_grouped()
+	_told.clear()
+	_moved = false
+	for place: int in range(listed.size()):
+		_told.append(_told_row(listed[place], objects[place]))
 	for index: int in looked.keys():
 		var current: Dictionary = object_at(index)
 		if current.is_empty() or index >= previous.size() or not same_container(previous[index], current, previous):
@@ -131,6 +136,35 @@ func on_contents(payload: Dictionary) -> void:
 	contents_received += 1
 	contents_changed.emit(server_id, objects)
 	show_containers()
+
+static func _entries(listed: Variant) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if listed is Array:
+		for entry: Variant in listed:
+			if entry is Dictionary:
+				result.append(entry)
+	return result
+
+static func _told_row(entry: Dictionary, object: Dictionary) -> Dictionary:
+	return {"line": entry.get("line"), "name": entry.get("name"), "object": object, "state_of": object}
+
+func _is_told_again(listed: Array[Dictionary]) -> bool:
+	if listed.size() < _told.size():
+		return false
+	for place: int in range(_told.size()):
+		if listed[place].get("line") != _told[place]["line"] or listed[place].get("name") != _told[place]["name"]:
+			return false
+	return true
+
+func _take_state(listed: Array[Dictionary]) -> void:
+	for place: int in range(listed.size()):
+		var fresh: Dictionary = _object(listed[place])
+		if place < _told.size():
+			_told[place]["state_of"]["state"] = fresh["state"]
+		else:
+			var added: Dictionary = counted(fresh, classifier)
+			objects.append(added)
+			_told.append(_told_row(listed[place], added))
 
 func count_grouped() -> void:
 	var grouped: bool = false
@@ -200,7 +234,8 @@ func record_look(index: int, payload: Dictionary) -> void:
 	var target: String = "" if payload.get("target") == null else str(payload.target)
 	looked[index] = {"items": items, "listingMode": str(payload.get("listingMode", mode)), "target": target, "complete": complete}
 
-func on_container(event: Dictionary) -> void:
+func on_container(told: Dictionary) -> void:
+	var event: Dictionary = _at_our_place(told) if _moved else told
 	last_event = event
 	events_received += 1
 	var index: int = _id(event.get("index"))
@@ -217,6 +252,35 @@ func on_container(event: Dictionary) -> void:
 			looked.erase(index)
 	container_event.emit(event)
 	react_to_container(event)
+
+func _at_our_place(told: Dictionary) -> Dictionary:
+	var row: int = _id(told.get("index"))
+	var known: Dictionary = _told[row] if row >= 0 and row < _told.size() else {}
+	var target: String = "" if told.get("target") == null else str(told["target"])
+	var place: int = -1
+	if not target.is_empty():
+		place = _place_named(target)
+		if place >= 0 and not known.is_empty():
+			known["state_of"] = objects[place]
+	elif not known.is_empty():
+		place = _place_of_same(known["object"])
+	var event: Dictionary = told.duplicate()
+	event["index"] = place if place >= 0 else null
+	return event
+
+func _place_named(target: String) -> int:
+	var dot: int = target.find(".")
+	var word: String = target.substr(dot + 1).to_lower()
+	var ordinal: int = maxi(int(target.left(dot)), 1) if dot > 0 else 1
+	var seen_so_far: int = 0
+	for object: Dictionary in containers():
+		var keyword: String = "" if object.get("keyword") == null else str(object["keyword"]).to_lower()
+		if keyword.is_empty() or not ((word.length() >= 3 and keyword.begins_with(word)) or word.ends_with(keyword)):
+			continue
+		seen_so_far += int(object["count"])
+		if seen_so_far >= ordinal:
+			return int(object["index"])
+	return -1
 
 func on_char_container(payload: Dictionary) -> void:
 	var where: String = "" if payload.get("where") == null else str(payload.get("where"))
@@ -258,6 +322,7 @@ func leave_corpse(line: String, server: int) -> Dictionary:
 	if not is_for_room(server):
 		objects.clear()
 		looked.clear()
+		_told.clear()
 		server_id = server
 		seen = true
 	var row: Dictionary = _object({"index": 0, "line": line, "count": 1, "container": true, "keyword": "corpse"})
@@ -270,13 +335,20 @@ func leave_corpse(line: String, server: int) -> Dictionary:
 	return row
 
 func place_of(row: Dictionary) -> int:
-	for place: int in range(objects.size()):
-		if is_same(objects[place], row):
-			return place
+	var place: int = _place_of_same(row)
+	if place >= 0:
+		return place
 	var index: int = TypedRead.int_of(row, "index", -1)
 	return index if not row.is_empty() and object_at(index).get("line") == row.get("line") else -1
 
+func _place_of_same(row: Dictionary) -> int:
+	for place: int in range(objects.size()):
+		if is_same(objects[place], row):
+			return place
+	return -1
+
 func _tell_moved() -> void:
+	_moved = true
 	for place: int in range(objects.size()):
 		objects[place]["index"] = place
 		objects[place]["target"] = null
@@ -298,6 +370,7 @@ func take_from_holds(name: String, from: String) -> bool:
 	else:
 		items.remove_at(at)
 	objects[index]["holds"] = items
+	_moved = true
 	from_event = true
 	contents_changed.emit(server_id, objects)
 	from_event = false
@@ -404,6 +477,8 @@ func forget() -> void:
 	seen = true
 	entered = true
 	objects.clear()
+	_told.clear()
+	_moved = false
 	last_event = {}
 
 ## The objects MMapper takes for containers, in MUME's order.
