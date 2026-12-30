@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"visual": "No black shape stands outside the rock from the capture rooms"}
+topic_plan: "self"
+fast_check: "named by the worker"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.2379 — A black hole in the wall over the stair down in the dwarven crafts hall (69 north)
@@ -21,7 +24,7 @@ Outcome: the wall is closed, or the opening has rock or a passage behind it.
 
 - From 69 looking north no black hole shows; what stands there agrees with the room's exits and words.
 - The cause is named: a missing piece, a cut too large, or a room beyond that is not drawn.
-- Capture rooms: 69
+Capture rooms: 69
 
 ## Validation
 
