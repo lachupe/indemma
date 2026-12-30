@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "gate_unknown_beyond_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2383-hung-cloths-1230"
 worktree: "mume3d-bf-2383"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2383", "branch": "fix/2383-hung-cloths-1230", "started": "2026-12-30T05:59:45Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "f95e739e3d01", "verdict": "land", "check": ["gate_unknown_beyond_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-182.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2383 — Cloths and two growths hung from the other side of a way still stand a little off
@@ -57,3 +58,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 30 Dec, correction: the six hidden boulders are NOT set back on purpose. The side their rubble faces is read from the standing room but used in the hinge's frame, so they stand mirrored through the wall. They are cured with this ticket. The other 13 ways are cured on fix/2383-hung-cloths-1230 @ d59d80d8fa (census 19 wrong before, 6 after).
+
+## Independent review 2026-12-30 · f95e739e3d01 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: f95e739e3d01
+- verdict: land
+- check: gate_unknown_beyond_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-182.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
