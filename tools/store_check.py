@@ -45,10 +45,10 @@ every file of the store by its path there, sha256 and size, and the store commit
     tools/store.sh gitignore                 print the .gitignore block of the packs (it must stand in .gitignore)
     tools/store.sh world-files [--send | --prune [--yes]]
                                              FEAT.915: the baked worlds kept as release files of the store repository, one
-                                             file a bake, and what names each; --send sends those main and the release tags
-                                             name that have none yet (land.sh starts it after each landing); --prune lists
-                                             the files that nothing names and that are not among the newest few, and with
-                                             --yes removes them
+                                             file a bake, and what names each; --send sends those that landed in the last two
+                                             weeks or that a release tag names and that have none yet (land.sh starts it after
+                                             each landing); --prune lists the files that nothing names and that are not among
+                                             the newest few, and with --yes removes them
     tools/store.sh map-warn MAP              (run.sh) warn when MAP is not the map the bake was made from
 
 The store's layout (its README.md says the same):
@@ -2009,7 +2009,7 @@ def main(argv=None):
         ap.add_argument('--out', default=None, help='write verified.json into this folder, not FOLDER')
     elif command == 'world-files':
         does = ap.add_mutually_exclusive_group()
-        does.add_argument('--send', action='store_true', help='send the bakes main and the release tags name that have no file yet')
+        does.add_argument('--send', action='store_true', help='send the landed and released bakes that have no file yet')
         does.add_argument('--prune', action='store_true', help='list the files nothing names; with --yes remove them')
         ap.add_argument('--yes', action='store_true')
     elif command == 'verify-record':

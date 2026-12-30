@@ -96,9 +96,10 @@ Whatever reads files straight out of the store's git goes through `tools/store_i
 
 **Bakes as release files** (FEAT.915, ADR 0614): each landed bake also becomes a file of its own, `world-<id8>-<commit12>.bundle`, on the
 draft release `baked-worlds` of the store repository: a git bundle of the very commit `data/store.json` names. No later bake
-replaces it. `land.sh` starts `tools/store.sh world-files --send` in the background after each landing (log: `world-files.log` in
-the main checkout's `.git`); it sends every bake main or a release tag names that has no file yet, so a failed upload is made good
-by the next landing. A pull takes the file when neither branch holds the recorded world; a missing or damaged file is named and the
+replaces it. `land.sh` starts `tools/store.sh world-files --send` in the background after each landing (log: `world-files-<pid>.log` in
+the main checkout's `.git`; `INDEMMA_WORLD_FILES=off` leaves it out, for tests). It sends every bake that landed in the last 14 days and has
+no file yet, and one bake of an earlier release a run. The store clone holds an unsent bake (`refs/indemma/unsent-worlds/`) until its file
+is there, so the next landing makes a failed upload good and says that the last run had a fault. A pull takes the file when neither branch holds the recorded world; a missing or damaged file is named and the
 pull fails. It needs `gh`, signed in. `tools/store.sh world-files` lists the files and what names each. `--prune` lists those that no
 branch, release tag or local branch names and that are not among the newest five; `--prune --yes` removes them. Nothing else does.
 

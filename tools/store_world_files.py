@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import fcntl
+import glob
 import hashlib
 import json
 import os
@@ -14,8 +15,15 @@ TAG = 'baked-worlds'
 TITLE = 'Baked worlds (a store, never a release)'
 BODY = 'One file for each baked world (tools/store.sh world-files). Drafted on purpose; never publish it.'
 REFS = 'refs/indemma/worlds/'
+UNSENT = 'refs/indemma/unsent-worlds/'
 KEEP_LAST = 5
 KEEP_LOCAL = 3
+SENT_DAYS = 14
+ASK_SECONDS = 120
+MOVE_SECONDS = 2400
+TAKE_SECONDS = 900
+STALE_PART = 86400
+DONE = 'world-files: done'
 GITHUB = re.compile(r'github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?$')
 
 
@@ -36,11 +44,13 @@ class GitHub:
     def __init__(self, slug):
         self.slug, self.release = slug, None
 
-    def gh(self, *args, **how):
+    def gh(self, *args, seconds=ASK_SECONDS):
         try:
-            done = subprocess.run(['gh', 'api', *args], capture_output=True, check=False, **how)
+            done = subprocess.run(['gh', 'api', *args], capture_output=True, check=False, timeout=seconds)
         except OSError as error:
             raise Unreachable(f'gh cannot run: {error}') from error
+        except subprocess.TimeoutExpired as error:
+            raise Unreachable(f'gh gave no end within {seconds} s') from error
         if done.returncode != 0:
             raise Unreachable(f'gh api: {done.stderr.decode(errors="replace").strip()[:300]}')
         return done.stdout
@@ -51,7 +61,10 @@ class GitHub:
 
     def files(self):
         if self.release is None:
-            self.release = next((str(r['id']) for r in self.pages('releases') if r['draft'] and r['tag_name'] == TAG), None)
+            drafts = sorted(r['id'] for r in self.pages('releases') if r['draft'] and r['tag_name'] == TAG)
+            if len(drafts) > 1:
+                raise Unreachable(f'{len(drafts)} draft releases are named {TAG}; keep one by hand')
+            self.release = str(drafts[0]) if drafts else None
         rows = self.pages(f'releases/{self.release}/assets') if self.release else []
         return {r['name']: {'id': r['id'], 'bytes': r['size'], 'made': r['created_at'], 'whole': r['state'] == 'uploaded',
                             'sha256': (r.get('digest') or '').removeprefix('sha256:')} for r in rows}
@@ -62,15 +75,18 @@ class GitHub:
                            '-F', 'draft=true', '-f', f'body={BODY}')
             self.release = str(json.loads(made)['id'])
         self.gh('-X', 'POST', f'https://uploads.github.com/repos/{self.slug}/releases/{self.release}/assets?name={name}',
-                '-H', 'Content-Type: application/octet-stream', '--input', file)
+                '-H', 'Content-Type: application/octet-stream', '--input', file, seconds=MOVE_SECONDS)
 
     def get(self, name, row, file):
         with open(file, 'wb') as out:
             try:
                 done = subprocess.run(['gh', 'api', '-H', 'Accept: application/octet-stream',
-                                       f'repos/{self.slug}/releases/assets/{row["id"]}'], stdout=out, stderr=subprocess.PIPE, check=False)
+                                       f'repos/{self.slug}/releases/assets/{row["id"]}'], stdout=out, stderr=subprocess.PIPE,
+                                      check=False, timeout=TAKE_SECONDS)
             except OSError as error:
                 raise Unreachable(f'gh cannot run: {error}') from error
+            except subprocess.TimeoutExpired as error:
+                raise Unreachable(f'{name}: the download gave no end within {TAKE_SECONDS} s') from error
         if done.returncode != 0:
             raise Unreachable(f'{name}: {done.stderr.decode(errors="replace").strip()[:300]}')
 
@@ -111,6 +127,10 @@ def place(sc, repo):
 @contextlib.contextmanager
 def scratch(sc, repo, name):
     gitdir = sc.git(repo, 'rev-parse', '--absolute-git-dir').stdout.strip()
+    for old in glob.glob(os.path.join(glob.escape(gitdir), 'world-*.bundle.*.part')):
+        with contextlib.suppress(OSError):
+            if time.time() - os.path.getmtime(old) > STALE_PART:
+                os.remove(old)
     file = os.path.join(gitdir, f'{name}.{os.getpid()}.part')
     try:
         yield file
@@ -205,24 +225,45 @@ def recorded(sc, root, revisions):
 
 
 def lasting(ref):
-    return ref == 'main' or re.fullmatch(r'v\d.*', ref) is not None
+    return ref == 'main' or ref.startswith('release ')
+
+
+def label(ref):
+    if ref.startswith('refs/tags/'):
+        return 'release ' + ref.removeprefix('refs/tags/').removesuffix('^{}')
+    return ref.removeprefix('refs/heads/')
+
+
+def listed(sc, root, *patterns):
+    if sc.git(root, 'fetch', '-q', 'origin', check=False).returncode != 0:
+        raise sc.Stop('the game repository could not be fetched; which bakes are in use is not known')
+    said = sc.git(root, 'ls-remote', 'origin', *patterns, check=False)
+    if said.returncode != 0 or not said.stdout.strip():
+        raise sc.Stop('the game repository\'s branches could not be listed; which bakes are in use is not known')
+    return [(sha, label(ref)) for sha, ref in (line.split('\t', 1) for line in said.stdout.splitlines() if line)]
+
+
+def by_revision(rows):
+    revisions = {}
+    for sha, ref in rows:
+        if sha not in revisions or ref == 'main' or (lasting(ref) and not lasting(revisions[sha])):
+            revisions[sha] = ref
+    return revisions
 
 
 def named(sc, root):
-    if sc.git(root, 'fetch', '-q', 'origin', check=False).returncode != 0:
-        raise sc.Stop('the game repository could not be fetched; which bakes are in use is not known')
-    listed = sc.git(root, 'ls-remote', 'origin', 'refs/heads/*', 'refs/tags/v*', check=False)
-    if listed.returncode != 0 or not listed.stdout.strip():
-        raise sc.Stop('the game repository\'s branches could not be listed; which bakes are in use is not known')
-    rows = [line.split('\t', 1) for line in listed.stdout.splitlines() if line]
-    rows += [line.split('\t', 1) for line in
-             sc.git(root, 'for-each-ref', '--format=%(objectname)\there: %(refname:short)', 'refs/heads').stdout.splitlines()]
-    revisions = {}
-    for sha, ref in rows:
-        short = ref.removeprefix('refs/heads/').removeprefix('refs/tags/').removesuffix('^{}')
-        if sha not in revisions or lasting(short):
-            revisions[sha] = short
-    return recorded(sc, root, revisions)
+    rows = listed(sc, root, 'refs/heads/*', 'refs/tags/v*')
+    here = sc.git(root, 'for-each-ref', '--format=%(objectname)\there: %(refname:short)', 'refs/heads').stdout
+    return recorded(sc, root, by_revision(rows + [tuple(line.split('\t', 1)) for line in here.splitlines()]))
+
+
+def to_send(sc, root):
+    rows = listed(sc, root, 'refs/heads/main', 'refs/tags/v*')
+    tip = next((sha for sha, ref in rows if ref == 'main'), None)
+    if tip is None:
+        raise sc.Stop('the game repository has no main; which bakes landed is not known')
+    recent = sc.git(root, 'log', '--first-parent', '-m', f'--since={SENT_DAYS} days ago', '--format=%H', tip, '--', 'data/store.json')
+    return recorded(sc, root, by_revision(rows + [(sha, 'landed') for sha in recent.stdout.split()]))
 
 
 def state(sc, root, repo):
@@ -232,7 +273,7 @@ def state(sc, root, repo):
     why = {name: [f'one of the last {KEEP_LAST}'] for name in newest}
     for commit, world in worlds.items():
         why.setdefault(file_name(world['store'], commit), [])[:0] = sorted(set(world['why']), key=lambda r: (not lasting(r), r))
-    return worlds, where, files, why
+    return where, files, why
 
 
 @contextlib.contextmanager
@@ -247,34 +288,57 @@ def only_one(sc, repo):
         yield
 
 
+def hold(sc, repo, commits):
+    kept = sc.git(repo, 'for-each-ref', '--format=%(refname)', UNSENT).stdout.split()
+    for ref in kept:
+        if ref.removeprefix(UNSENT) not in commits:
+            sc.git(repo, 'update-ref', '-d', ref, check=False)
+    for commit in commits:
+        sc.git(repo, 'update-ref', UNSENT + commit, commit)
+
+
 def send_missing(sc, repo, worlds, where):
-    failed = 0
-    for commit, world in sorted(worlds.items()):
-        refs = sorted({ref for ref in world['why'] if lasting(ref)})
-        if not refs:
+    here = [commit for commit in worlds if sc.has_commit(repo, commit)]
+    hold(sc, repo, here)
+    files, faults, waiting = where.files(), [], []
+    for commit, world in worlds.items():
+        name, refs = file_name(world['store'], commit), sorted(set(world['why']), key=lambda r: (r != 'main', not lasting(r), r))
+        if files.get(name, {}).get('whole'):
+            sc.git(repo, 'update-ref', '-d', UNSENT + commit, check=False)
             continue
-        name = file_name(world['store'], commit)
-        if not sc.has_commit(repo, commit):
-            there = where.files().get(name)
-            if not there or not there['whole']:
-                print(f'gone     {name} ({", ".join(refs)}): no release file, and this store checkout lacks it')
-            continue
+        if commit in here:
+            waiting.append((refs, name, commit, world['store']))
+        elif refs[0] == 'main':
+            faults.append(name)
+            print(f'NOT sent {name} (main): this store checkout lacks it, and it has no release file')
+        elif lasting(refs[0]):
+            print(f'gone     {name} ({", ".join(refs)}): this store checkout lacks it, and it has no release file')
+    waiting.sort(key=lambda row: (row[0][0] != 'main', lasting(row[0][0]), row))
+    old = 0
+    for refs, name, commit, store in waiting:
+        if refs[0] not in ('main', 'landed'):
+            old += 1
+            if old > 1:
+                print(f'later    {name} ({", ".join(refs)}): one bake of an earlier release a run')
+                continue
         started = time.monotonic()
         try:
-            said = send(sc, repo, world['store'], commit, where)
-        except (Unreachable, sc.Stop) as error:
-            failed += 1
-            said = f'NOT sent: {error}'
-        print(f'file     {name} ({", ".join(refs)}): {said} ({time.monotonic() - started:.0f} s)', flush=True)
-    return 1 if failed else 0
+            said = f'file     {name} ({", ".join(refs)}): {send(sc, repo, store, commit, where)}'
+            sc.git(repo, 'update-ref', '-d', UNSENT + commit, check=False)
+        except (Unreachable, sc.Stop, OSError, subprocess.SubprocessError) as error:
+            faults.append(name)
+            said = f'NOT sent {name} ({", ".join(refs)}): {error}'
+        print(f'{said} ({time.monotonic() - started:.0f} s)', flush=True)
+    print(f'world-files: {len(faults)} bakes not sent' if faults else DONE)
+    return 1 if faults else 0
 
 
 def command(sc, root, repo, do_send=False, prune=False, yes=False):
     try:
         with only_one(sc, repo) if do_send or prune else contextlib.nullcontext():
-            worlds, where, files, why = state(sc, root, repo)
             if do_send:
-                return send_missing(sc, repo, worlds, where)
+                return send_missing(sc, repo, to_send(sc, root), place(sc, repo))
+            where, files, why = state(sc, root, repo)
             spare = [name for name in files if name not in why]
             if prune:
                 for name in spare:
@@ -290,5 +354,5 @@ def command(sc, root, repo, do_send=False, prune=False, yes=False):
                 print(f'{name}  {row["bytes"] / 1e6:.0f} MB{"" if row["whole"] else "  NOT WHOLE"}  {", ".join(reasons[:3])}{more}')
             print(f'{len(files)} files, {sum(r["bytes"] for r in files.values()) / 1e6:.0f} MB, {len(spare)} named by nothing')
             return 0
-    except Unreachable as error:
-        raise sc.Stop(f'the release files cannot be reached: {error}') from error
+    except (Unreachable, OSError, subprocess.SubprocessError) as error:
+        raise sc.Stop(f'the bakes\' release files: {error}') from error

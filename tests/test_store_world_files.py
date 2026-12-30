@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import contextlib
-import io
 import json
 import os
 import subprocess
@@ -133,7 +131,7 @@ class WorldFiles(StoreProject, unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertEqual(sorted(os.listdir(self.folder)), sorted([self.name(first), self.name(second)]))
         self.assertEqual(world_files.sha256(file), before)
-        self.assertIn('there already', self.files(do_send=True)[2])
+        self.assertEqual(self.files(do_send=True)[2], world_files.DONE + '\n')
 
     def test_a_missing_cut_changed_or_wrong_file_is_named_and_the_pull_fails(self):
         first, record = self.replaced()
@@ -167,7 +165,7 @@ class WorldFiles(StoreProject, unittest.TestCase):
 
     def test_prune_keeps_what_main_a_release_or_a_branch_names_and_the_newest(self):
         kept = [self.bake(b'GRID-TAG', tag='v0.1.0')[0], self.bake(b'GRID-BRANCH', branch='feat/x')[0]]
-        self.files(do_send=True)
+        world_files.send(store_check, self.a.repo, kept[0]['store'], kept[0]['commit'])
         world_files.send(store_check, self.a.repo, kept[1]['store'], kept[1]['commit'])
         spare = self.bake(b'GRID-SPARE')[0]
         self.files(do_send=True)
@@ -219,6 +217,70 @@ class WorldFiles(StoreProject, unittest.TestCase):
             code, _, out = self.files(do_send=True)
         self.assertEqual(code, 1)
         self.assertIn('did not arrive whole', out)
+
+    def test_a_bake_whose_upload_failed_is_sent_after_later_bakes_landed(self):
+        first = self.bake(b'GRID-1')[0]
+        with mock.patch.object(world_files.Folder, 'send', side_effect=world_files.Unreachable('HTTP 503')):
+            for grid in (b'GRID-2', b'GRID-3', b'GRID-4'):
+                code, _, out = self.files(do_send=True)
+                self.assertEqual(code, 1)
+                self.assertIn('NOT sent', out)
+                self.assertNotIn(world_files.DONE, out)
+                self.bake(grid)
+                for args in (('reflog', 'expire', '--expire=now', '--all'), ('prune', '--expire=now')):
+                    run('git', '-C', self.a.repo, *args)
+        code, _, out = self.files(do_send=True)
+        self.assertEqual(code, 0, out)
+        self.assertIn(self.name(first), os.listdir(self.folder))
+        self.assertEqual(len(os.listdir(self.folder)), 4)
+        self.assertEqual(store_check.git(self.a.repo, 'for-each-ref', world_files.UNSENT).stdout, '')
+
+    def test_one_bake_that_cannot_be_packed_holds_back_no_other(self):
+        broken = self.bake(b'GRID-1')[0]
+        good = self.bake(b'GRID-2')[0]
+        true_make = world_files.make
+
+        def make(sc, repo, commit, file):
+            if commit == broken['commit']:
+                raise subprocess.CalledProcessError(128, 'git bundle')
+            true_make(sc, repo, commit, file)
+
+        with mock.patch.object(world_files, 'make', make):
+            code, _, out = self.files(do_send=True)
+        self.assertEqual(code, 1)
+        self.assertIn(f'NOT sent {self.name(broken)}', out)
+        self.assertEqual(os.listdir(self.folder), [self.name(good)])
+
+    def test_an_unreadable_branch_stops_no_send_and_a_branch_is_no_release_by_its_name(self):
+        world = self.bake(b'GRID-1')[0]
+        unlanded = self.bake(b'GRID-2', branch='v2-try')[0]
+        self.a.write('indemma/data/store.json', b'<<<<<<< ours')
+        run('git', '-C', self.a.root, 'add', 'data/store.json')
+        run('git', '-C', self.a.root, '-c', 'user.email=t@example.com', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'bad')
+        run('git', '-C', self.a.root, 'push', '-q', 'origin', 'HEAD:refs/heads/broken')
+        code, stop, out = self.files(do_send=True)
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertEqual(os.listdir(self.folder), [self.name(world)])
+        self.assertNotIn(self.name(unlanded), out)
+
+    def test_main_s_own_bake_gone_from_the_checkout_is_a_fault(self):
+        self.bake(b'GRID-1')
+        with mock.patch.object(store_check, 'has_commit', return_value=False):
+            code, _, out = self.files(do_send=True)
+        self.assertEqual(code, 1)
+        self.assertIn('NOT sent', out)
+
+    def test_earlier_releases_are_sent_one_a_run_after_main(self):
+        worlds = [self.bake(f'GRID-{n}'.encode(), tag=f'v0.{n}.0')[0] for n in range(3)]
+        kinds = ['release v0.0.0', 'release v0.1.0', 'main']
+        wanted = {w['commit']: {'store': w['store'], 'why': [kind]} for w, kind in zip(worlds, kinds, strict=True)}
+        for world in worlds:
+            store_check.git(self.a.repo, 'update-ref', 'refs/keep/' + world['commit'], world['commit'])
+        with mock.patch.object(world_files, 'to_send', return_value=wanted):
+            _, _, out = self.files(do_send=True)
+            self.assertEqual(sorted(os.listdir(self.folder)), sorted([self.name(worlds[2]), self.name(worlds[0])]), out)
+            self.files(do_send=True)
+        self.assertEqual(len(os.listdir(self.folder)), 3)
 
     def test_only_the_newest_taken_bakes_stay_in_the_checkout(self):
         worlds = [self.bake(f'GRID-{n}'.encode())[0] for n in range(5)]
@@ -281,16 +343,39 @@ class OnGitHub(unittest.TestCase):
         self.assertIn('sent', world_files.send(store_check, self.repo, store, self.commit))
         self.assertTrue(any(c.startswith('DELETE') for c in self.calls()))
 
+    def test_a_transfer_that_hangs_ends_and_is_named(self):
+        with open(os.path.join(self.tmp.name, 'bin', 'gh'), 'w', encoding='utf-8') as out:
+            out.write('#!/usr/bin/env bash\nexec sleep 20\n')
+        with mock.patch.dict(world_files.GitHub.gh.__kwdefaults__, {'seconds': 0.3}):
+            self.assertIn('no end', world_files.take(store_check, self.repo, 'packs/world-1', self.commit))
+        with mock.patch.object(world_files, 'TAKE_SECONDS', 0.3), self.assertRaises(world_files.Unreachable):
+            world_files.GitHub('someone/some-store').get('n', {'id': 1}, os.path.join(self.tmp.name, 'n'))
+
+    def test_two_drafts_are_refused_and_an_old_part_file_goes(self):
+        two = [{'id': n, 'tag_name': world_files.TAG, 'draft': True} for n in (7, 8)]
+        with open(self.state, 'w', encoding='utf-8') as out:
+            json.dump({'releases': two, 'assets': {}, 'calls': []}, out)
+        with self.assertRaises(world_files.Unreachable):
+            world_files.send(store_check, self.repo, 'packs/world-1', self.commit)
+        old, new = (os.path.join(self.repo, '.git', f'world-1-abc.bundle.{n}.part') for n in (1, 2))
+        for file in (old, new):
+            with open(file, 'wb') as out:
+                out.write(b'x')
+        os.utime(old, (1, 1))
+        with world_files.scratch(store_check, self.repo, 'world-2.bundle'):
+            pass
+        self.assertEqual([os.path.exists(old), os.path.exists(new)], [False, True])
+
     def test_github_down_is_named_and_stops_nothing_else(self):
         with mock.patch.dict(os.environ, {'FAKE_GH_DOWN': '1'}):
             self.assertIn('503', world_files.take(store_check, self.repo, 'packs/world-1', self.commit))
             with self.assertRaises(world_files.Unreachable):
                 world_files.send(store_check, self.repo, 'packs/world-1', self.commit)
-            with contextlib.redirect_stdout(io.StringIO()) as out:
-                worlds = {self.commit: {'store': 'packs/world-1', 'why': ['main']}}
-                where = world_files.place(store_check, self.repo)
-                self.assertEqual(world_files.send_missing(store_check, self.repo, worlds, where), 1)
-            self.assertIn('NOT sent', out.getvalue())
+            worlds = {self.commit: {'store': 'packs/world-1', 'why': ['main']}}
+            with self.assertRaises(world_files.Unreachable):
+                world_files.send_missing(store_check, self.repo, worlds, world_files.place(store_check, self.repo))
+        held = store_check.git(self.repo, 'for-each-ref', '--format=%(refname)', world_files.UNSENT).stdout.split()
+        self.assertEqual(held, [world_files.UNSENT + self.commit])
         self.assertEqual(subprocess.run(['git', '-C', self.repo, 'for-each-ref', world_files.REFS], capture_output=True, text=True).stdout, '')
 
 

@@ -509,10 +509,13 @@ wait_store_upload() {
 }
 send_world_files() {
   [[ "${INDEMMA_WORLD_FILES:-on}" != off && -f "$main_checkout/tools/store_world_files.py" ]] || return 0
-  local file_log="$common/world-files.log"
-  if grep -q 'NOT sent\|^tools/store.sh world-files:' "$file_log" 2>/dev/null; then
-    note "the last run of the bakes' release files had a fault ($file_log); this one tries again" >&2
+  local file_log="$common/world-files-$$.log" last _old_flogs
+  last="$(ls -1t "$common"/world-files-*.log 2>/dev/null | head -n 1)"
+  if [[ -n "$last" ]] && [[ "$(tail -n 1 "$last")" != "world-files: done" ]]; then
+    note "the last run of the bakes' release files has not finished or had a fault ($last); this one sends what is missing" >&2
   fi
+  mapfile -t _old_flogs < <(ls -1t "$common"/world-files-*.log 2>/dev/null | tail -n +10)
+  (( ${#_old_flogs[@]} == 0 )) || rm -f -- "${_old_flogs[@]}"
   (cd "$main_checkout" && setsid tools/store.sh world-files --send > "$file_log" 2>&1 < /dev/null 8>&- 9>&- &)
   note "the bake's release file is sent in the background (log $file_log)"
 }

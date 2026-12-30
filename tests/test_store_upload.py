@@ -276,11 +276,12 @@ class LandParallelUpload(unittest.TestCase):
         self.assertIn('release file is sent in the background', r.stdout)
         world = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())['packs']['world']
         file = Path(self.bare_store + '.files') / store_world_files.file_name(world['store'], world['commit'])
-        log = Path(self.main_wt) / '.git' / 'world-files.log'
-        until = time.time() + 20
-        while time.time() < until and not (log.exists() and ': sent' in log.read_text()):
+        until, said = time.time() + 20, ''
+        while time.time() < until and store_world_files.DONE not in said:
             time.sleep(0.1)
-        self.assertTrue(file.is_file(), log.read_text() if log.exists() else 'no log')
+            said = ''.join(log.read_text() for log in (Path(self.main_wt) / '.git').glob('world-files-*.log'))
+        self.assertTrue(said.endswith(store_world_files.DONE + '\n'), said)
+        self.assertTrue(file.is_file(), said)
 
     def test_upload_ends_after_gate(self):
         _write_hook(self.bare_store, 'sleep 1.2')
