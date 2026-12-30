@@ -110,6 +110,9 @@ func has(name: String) -> bool:
 	return _find(name) >= 0
 
 ## When a line last told of the entry -- its renewal, else its taking hold -- or -1 when none did.
+static func began_at(entry: Dictionary) -> float:
+	return TypedRead.num(entry, "since", last_told(entry))
+
 static func last_told(entry: Dictionary) -> float:
 	if entry.has("refreshed"):
 		return float(entry["refreshed"])
@@ -184,8 +187,8 @@ func timing_of(entry: Dictionary, timer: Dictionary) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	if entry.is_empty():
 		return lines
-	var told: float = last_told(entry)
-	lines.append("On for %s" % span(maxf(now() - told, 0.0)) if told >= 0.0 else START_UNSEEN)
+	var began: float = began_at(entry)
+	lines.append("On for %s" % span(maxf(now() - began, 0.0)) if began >= 0.0 else START_UNSEEN)
 	var left: String = left_words(timer)
 	if not left.is_empty():
 		lines.append(left.left(1).to_upper() + left.substr(1))

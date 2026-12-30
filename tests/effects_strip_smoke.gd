@@ -194,6 +194,7 @@ func run() -> void:
 	check(strip.state_of("armour") == "bright", "renewed: bright again")
 	pass_time(EffectsStrip.BRIGHT_SECONDS + 0.1)
 	check(strip.state_of("armour") == "on" and hint("armour") == "armour · on 14 min", "and green again; the hint counts from when it took hold: %s" % hint("armour"))
+	check("On for 14 min" in strip.about_words("armour"), "a renewed effect's tooltip counts from its start too: %s" % strip.about_words("armour"))
 	stat(["armour", "shield", "bless"])
 	check(words() == ["Armour", "Shield", "Bless"] and strip.state_of("shield") == "on" and same(colour(cell("shield")), ModeLetters.colour(null, "on"))
 		and same(colour(cell("shield")), colour(cell("armour"))),
