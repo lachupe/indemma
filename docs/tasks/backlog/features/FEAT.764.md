@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- None of the eight ways (11969 east, 104576 east, 115027 east, 12112 south, 14094 east, 117013 south, 17242 north, 115247 north) draws the code-made ring of huts or the stone town.
+- Each shows a small outside fitting its room texts, inside its footprint, doors towards the way in, without a bake.
+- The user judges the pictures (the request is about looks).
 
 ## Validation
 
