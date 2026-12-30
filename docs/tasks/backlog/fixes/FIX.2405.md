@@ -12,36 +12,25 @@ verification: {}
 # FIX.2405 — Dum Khazdul 51: the vault is not drawn, the mine carts of 52 above hang in the air
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by High Worker on 2026-12-30 while checking the pictures of the Dum Khazdul ramp (MAPEDIT.1626); no user report.
+Outcome: room 51 (mume:5794796, south of the ramp 97313, a stair up to 52) draws its own vault, so that one no longer looks through it into 52, whose mine carts and crates seem to hang in the air. From 97313 the same hole shows as black over the wall of 51.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 51, looking up in any direction, its vault is closed, except for an opening over the stair to 52 if the stair needs one.
+- From 97313, looking through the way to 51, no black shows over 51's south wall.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Pictures `51:eyes:180:0.35` and `97313:eyes:165:0.12`. A test that fails while the vault is missing.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- The fault is on main bfe3f8e1bf too, so the ramp's branch did not bring it: `storage/rented/results/main-1230-115537-1348570/pics/room-51-south.png`. The same view on the ramp's branch: `storage/rented/results/fix-dum-khazdul-ramp-client-1230-1230-115537-1348571/pics/room-51-south.png`.
+- In both pictures the skirts, piers and corbels of 51 are drawn; its vault and ribs are not.
+- Not reproduced headless: a MapWindow at 97313 with ceilings on builds 51's ceiling whole (`plan["hole"]` empty, rays from the floor meet the vault at 4.9 m everywhere). So look at what differs in the running game: the hole taken from the stair's anchor (`RoomCeiling.plan_for`, `opening_for`) or something that hides or cuts the vault later. Cause unknown.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Next action: build the room as the running game does (enter 51) and print the hole of its ceiling plan.
