@@ -330,6 +330,7 @@ func refresh(id: String) -> void:
 	if id != current:
 		reach_preload.note_step(current, id, now_msec)
 	current = id
+	sides.order_ahead(id)
 	hillside_top = hillside_above(id)
 	if warmer.enabled:
 		KitLoad.history().visit(catalogue.field(current, "area", ""))

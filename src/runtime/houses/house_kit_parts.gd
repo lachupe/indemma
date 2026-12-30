@@ -116,10 +116,8 @@ class Stock:
 	func files_there() -> bool:
 		var there := true
 		for file: String in parts_short:
-			var path := TypedRead.text(HouseKitParts.table(), "folder") + file + ".glb"
-			KitLoad.ask(path)
-			if KitLoad.has(path):
-				in_memory[file] = KitLoad.loaded(path)
+			if HouseKitParts.file_there(file):
+				in_memory[file] = KitLoad.loaded(HouseKitParts.path_of(file))
 			else:
 				there = false
 		return there
@@ -234,8 +232,32 @@ static func piece_mesh(spec: Dictionary) -> Mesh:
 	return null if files.is_empty() else file_mesh(TypedRead.text_of(files.front()))
 
 
+static func path_of(file: String) -> String:
+	return TypedRead.text(table(), "folder") + file + ".glb"
+
+
+static func file_there(file: String) -> bool:
+	KitLoad.ask(path_of(file))
+	return KitLoad.has(path_of(file))
+
+
+static func files() -> Array[String]:
+	var found: Dictionary[String, bool] = {}
+	_files_in(table(), found)
+	return found.keys()
+
+
+static func _files_in(entry: Dictionary, found: Dictionary[String, bool]) -> void:
+	for field: String in entry:
+		if field == "files":
+			for file: String in TypedRead.arr(entry, field):
+				found[file] = true
+		elif entry[field] is Dictionary:
+			_files_in(TypedRead.dict(entry, field), found)
+
+
 static func file_mesh(file: String) -> Mesh:
-	return CaveKit.loaded("house_parts/" + file, TypedRead.text(table(), "folder") + file + ".glb")
+	return CaveKit.loaded("house_parts/" + file, path_of(file))
 
 
 static func shapes(file: String) -> Array[Dictionary]:

@@ -133,6 +133,24 @@ func supply_and_lay() -> void:
 	lay()
 
 
+func lay_from_stock() -> void:
+	lay()
+	if stock.parts_short.is_empty() and not stock.complete():
+		stock.supply_all()
+		lay()
+
+
+func start_from_stock() -> void:
+	task = Workers.start(lay_from_stock, null, true, "House frame")
+
+
+func done_from_stock() -> bool:
+	if task < 0 or not Workers.is_done(task):
+		return false
+	finish_task()
+	return stock.complete()
+
+
 func start() -> void:
 	var own := self
 	task = Workers.start(func() -> void: own.supply_and_lay(), null, true, "House draft")

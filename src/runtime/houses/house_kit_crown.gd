@@ -679,6 +679,10 @@ class Pour:
 			ModelMeshes.mark(meshes[key], waits)
 		return meshes[key]
 
+	func drop_sources() -> void:
+		for held: Dictionary in [tools, plain, middle, far, only_near, near_middle, parts, pressed, materials]:
+			held.clear()
+
 	func nodes() -> Array[MeshInstance3D]:
 		var made: Array[MeshInstance3D] = []
 		for key: String in kinds:
@@ -1398,7 +1402,6 @@ static func frame_out(finish: Dictionary, room: String, side: String) -> float:
 
 
 static func ground_frame(finish: Dictionary, room: String, side: String, window: Dictionary) -> Array:
-	var plan := TypedRead.dict(finish, "plan")
 	var frame := frame_of(finish, room, side)
 	var planned := TypedRead.arr(frame, "way")
 	var way: Array = [] if window.is_empty() else TypedRead.arr(window, "at") + [window.get("width"), window.get("height")]
@@ -1407,22 +1410,20 @@ static func ground_frame(finish: Dictionary, room: String, side: String, window:
 	for i: int in way.size():
 		if absf(TypedRead.num_of(way[i]) - TypedRead.num_of(planned[i])) > 0.01:
 			return []
-	var ground := TypedRead.arr(plan, "miniature_ground")
-	return TypedRead.arr(frame, "rows").map(func(at: Variant) -> Dictionary: return TypedRead.dict_of(ground[_as_int(at)]))
+	return frame_rows(finish, room, side)
 
 
-static func stand_frame(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3) -> void:
-	stand_rows(holder, finish, rows, centre, "GroundFrame")
+static func frame_rows(finish: Dictionary, room: String, side: String) -> Array:
+	var ground := TypedRead.arr(TypedRead.dict(finish, "plan"), "miniature_ground")
+	return TypedRead.arr(frame_of(finish, room, side), "rows").map(func(at: Variant) -> Dictionary: return TypedRead.dict_of(ground[_as_int(at)]))
+
+
+static func stand_frame(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3, frames := HouseFrames.new()) -> void:
+	frames.stand(holder, finish, rows, centre, "GroundFrame")
 
 
 static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3, label: String) -> void:
-	var offset := TypedRead.arr(finish, "offset")
-	var pour := Pour.new(true)
-	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
-	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
-	for node: MeshInstance3D in pour.nodes():
-		node.name = label
-		holder.add_child(node, true)
+	HouseFrames.new().stand(holder, finish, rows, centre, label)
 
 
 static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictionary]) -> bool:

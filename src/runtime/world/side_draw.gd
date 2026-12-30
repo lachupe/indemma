@@ -177,6 +177,14 @@ func _process(_delta: float) -> void:
 					_kits.build_looks(pieces, started + looks_left)
 					FrameBudget.end(&"side_draw.looks")
 					window.budget.spent(&"side_draw.looks", Time.get_ticks_usec() - started)
+			if _kits.frames.shelving():
+				var shelf_left: int = window.budget.take(&"side_draw.shelf", MapWindow.PRIORITY_PREFETCH)
+				if shelf_left > 0:
+					var shelf_started: int = Time.get_ticks_usec()
+					FrameBudget.begin(&"side_draw.shelf")
+					_kits.frames.shelve_some(shelf_started + shelf_left)
+					FrameBudget.end(&"side_draw.shelf")
+					window.budget.spent(&"side_draw.shelf", Time.get_ticks_usec() - shelf_started)
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
 			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
@@ -608,7 +616,7 @@ var _steps_tile := Vector4i(-1, 0, 0, 0)
 func stream_stats() -> Dictionary:
 	return {"side_wait_ms": Time.get_ticks_msec() - _near_since if _near_since >= 0 else -1,
 		"side_last_ms": _last_near_ms, "side_jobs": _wanted.size(), "side_mesh_waits": _mesh_waits, "side_fill_ms": _fill.took_ms,
-		"side_upload_worst_us": _upload_worst, "side_upload_bytes_worst": _upload_bytes_worst, "side_upload_p90_us": upload_p90()}
+		"side_upload_worst_us": _upload_worst, "side_upload_bytes_worst": _upload_bytes_worst, "side_upload_p90_us": upload_p90()}.merged(_kits.frames.stats())
 
 func upload_p90() -> int:
 	if _upload_spent.is_empty():
@@ -655,6 +663,8 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 			var tile: Vector4i = _wanted.pop_front()
 			if not built.has(tile):
 				take_steps(tile, upload_steps(tile))
+				if not _wanted.is_empty():
+					_steps.append_array(order_steps(_wanted[0]))
 			continue
 		bytes += int(_steps.pop_back().call())
 	FrameBudget.end(&"side_draw.upload")
@@ -668,6 +678,34 @@ func follow_ring(centre: Vector2, budget: FrameBudget) -> void:
 	if not work_waits():
 		_last_near_ms = Time.get_ticks_msec() - _near_since
 		_near_since = -1
+
+func order_ahead(id: String) -> void:
+	if pieces == null or catalogue == null or not catalogue.room_table.has(id):
+		return
+	var frame := pieces.frames.find(str(catalogue.layout.frame_of(id)))
+	if frame != _frame:
+		_kits.frames.tidy()
+	var here := attached.center(id)
+	var centre := Vector2(here.x + attached.origin.x * Grid.SIZE, -here.z + attached.origin.y * Grid.SIZE)
+	var first := Vector2i(((centre - Vector2.ONE * Grid.SIZE) / SidePieces.TILE).floor())
+	var last := Vector2i(((centre + Vector2.ONE * Grid.SIZE) / SidePieces.TILE).floor())
+	for x: int in range(first.x, last.x + 1):
+		for y: int in range(first.y, last.y + 1):
+			var tile := Vector4i(frame, attached.key_storey(id), x, y)
+			if not built.has(tile):
+				for step: Callable in order_steps(tile):
+					step.call()
+
+func order_steps(tile: Vector4i) -> Array[Callable]:
+	var steps: Array[Callable] = []
+	for edge: int in posed_of(tile)["edges"]:
+		if edge >= 0:
+			steps.append(_order_frames.bind(pieces.edges[edge], tile))
+	return steps
+
+func _order_frames(edge: String, tile: Vector4i) -> int:
+	_kits.order_frames(pieces, catalogue, edge, tile)
+	return 0
 
 func take_steps(tile: Vector4i, steps: Array[Callable]) -> void:
 	_steps = steps

@@ -28,6 +28,7 @@ var _cuts: Dictionary[String, Dictionary] = {}
 var here: String = ""
 var standing: String = ""
 var undrawn := Callable()
+var frames := HouseFrames.new()
 
 
 static func is_kit(mesh_name: String) -> bool:
@@ -1418,12 +1419,12 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 					headers.assign(headers.map(func(box: AABB) -> AABB: return LogWalls.set_in(behind_frame(box, boundary, normal), normal, set_back_by, 0.0)))
 					if along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 						var centre := frame_centre(catalogue.layout, owner, side, tile) - normal * HouseKitCrown.frame_out(plan_finish, owner, Grid.SIDES[side])
-						HouseKitCrown.stand_frame(holder, plan_finish, timbers, Vector3(centre.x, seats[0].x, centre.z))
+						HouseKitCrown.stand_frame(holder, plan_finish, timbers, Vector3(centre.x, seats[0].x, centre.z), frames)
 				if plan_finish.has("part") and along_tile(boundary, normal) and frame_edge(pieces, catalogue, owner, side) == edge:
 					var spot := frame_centre(catalogue.layout, owner, side, tile) - normal * TypedRead.num(TypedRead.dict(plan_finish, "part"), "out")
 					HouseWays.hang_front(holder, plan_finish, owner, Vector3(spot.x, seats[0].x, spot.z))
 			if owners == 2:
-				var logged := LogWalls.log_wall(holder, pieces, catalogue, edge, finishes, seats, boundary, tile, spans, opening, headers)
+				var logged := LogWalls.log_wall(holder, pieces, catalogue, edge, finishes, seats, boundary, tile, spans, opening, headers, frames)
 				if not logged.is_empty():
 					framing = logged
 					timbers = logged
@@ -1526,6 +1527,27 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		holder.visible = inside_shows(holder, here, standing, undrawn)
 		node.add_child(holder)
 	return made
+
+func order_frames(pieces: SidePieces, catalogue: MapCatalogue, edge: String, tile: Vector4i) -> void:
+	var finishes := BuildingIndex.resolved(catalogue, "finishes")
+	var faces := SidePieces.sides_of(edge).filter(func(face: Array) -> bool: return finishes.has(str(face[0])) and int(face[1]) >= 0)
+	if faces.is_empty():
+		return
+	var seats := wall_seats(edge, BuildingIndex.resolved(catalogue, "sockets"), tile.y)
+	if seats.is_empty():
+		return
+	finishes = HouseWays.finishes_on(catalogue, edge, finishes)
+	for face: Array in faces:
+		var room := str(face[0])
+		var side := int(face[1])
+		var finish := TypedRead.dict(finishes, room)
+		var logs := LogWalls.log_rows(finish, room, side)
+		var shared := faces.size() == 2 and not logs.is_empty()
+		if frame_edge(pieces, catalogue, room, side, shared) != edge:
+			continue
+		var rows := logs if shared else HouseKitCrown.frame_rows(finish, room, Grid.SIDES[side])
+		var centre := frame_centre(catalogue.layout, room, side, tile) - RectIndex.side_normal(side) * HouseKitCrown.frame_out(finish, room, Grid.SIDES[side])
+		frames.order(finish, rows, Vector3(centre.x, seats[0].x, centre.z))
 
 const WALLED_READING: String = "_walled"
 
