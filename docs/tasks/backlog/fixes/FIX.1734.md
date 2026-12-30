@@ -87,3 +87,7 @@ No arch: ADR 0427, the user: "Never put a single archway anywhere. Never". Only 
 ## Verification 2026-12-28: failed
 
 The landing 6bd69ee95379 names it in a `Fixes:` trailer, but its rooms (96294) printed the same before and after the package (tools/room_changes.py show FIX.1734): an unchanged room cannot pass, so it is open again.
+
+## House kit check 2026-12-30
+
+Stays open: 96294 north still wears the log cabin houses_small_cabin in tonight's world.
