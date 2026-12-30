@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "98e64e1b39b4ed94460f91a565e209f3"
 requested_at: "2026-12-29T23:53:17Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Open Players online with the Transcript up: no empty prompt lines are added", "visual": "Seen in the game: no empty prompt lines are added"}
+topic_plan: "self"
+fast_check: "quiet_read_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1778 — Each whois results in a new prompt in transcript. I cannot see results, but new prompt comes. We can
