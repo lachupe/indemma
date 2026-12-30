@@ -164,3 +164,7 @@ Main b144201cd4, pictures storage/rented/results/main-1230-054448-4067215/pics (
 ## Note 2026-12-30
 
 House kit, 2026-12-30: picture on the landed bake from the user's stored camera, before and after: <storage>/topics/after-bake2-1230/fornost-before-after.jpg. The west tower is much smaller and the town stands against the western cliff. Still wrong: seen from 3373 the tower's foot hangs over the cliff edge, and the road ends short of the gate. Not closed; cause being sought.
+
+## Note 2026-12-30
+
+Castle parts on level land, road joined to the painted road, deck across the dike: on house-kit/next-bake-1230 @ 360a8ed323, for the next bake. Not seen in the game yet.
