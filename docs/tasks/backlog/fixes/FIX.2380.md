@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-30
+
+inventory_smoke logs 'Node(ui_sounds.gd)::take: Cannot convert argument 1 from Object to Object': on_added() defers take(node: Node) and the control is freed before it runs. Harmless in play, same on main. Defer with the instance id instead.
