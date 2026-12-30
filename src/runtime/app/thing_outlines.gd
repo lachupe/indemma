@@ -1,18 +1,18 @@
 class_name ThingOutlines
 extends RefCounted
 
-## The one owner of which things in the room wear a silhouette and show their words: the thing under the pointer
-## (WorldHover), and every actionable thing of the room while Alt is held (the `things` peek). Painted again on events,
-## never by the frame.
-
 const HOVER_STRENGTH: float = 1.5
 const REVEAL_STRENGTH: float = 0.9
+const THING_FILL: float = 0.18
+const PICTURE_LIT: float = 1.25
 
 class Thing extends RefCounted:
 	var figure: EntityView = null
 	var meshes: Array[MeshInstance3D] = []
 	var words: Array[Node] = []
+	var pictures: Array[Sprite3D] = []
 	var colour: Color = Color.WHITE
+	var fill: float = THING_FILL
 
 var revealing: bool = false
 var _ports: Contexts = null
@@ -23,6 +23,7 @@ var _hovered_named: bool = false
 var _hovered_as: Array = []
 var _figures: Array = []
 var _laid: Dictionary[int, Array] = {}
+var _pictures: Dictionary[int, Array] = {}
 var _listed: Array = []
 var _told: Array = []
 var _sources: Array[Signal] = []
@@ -33,11 +34,10 @@ func bind(ports: Contexts, thing_card: ThingCard, ground_loot: GroundLoot) -> vo
 	_thing_card = thing_card
 	_ground_loot = ground_loot
 
-## `named`: the pill or a card already says the hovered thing's words, so they are not drawn a second time.
 func hover(thing: Thing, named: bool) -> void:
 	if thing != null and thing == _hovered and named == _hovered_named:
 		return
-	var as_drawn: Array = [] if thing == null else [thing.figure, thing.meshes, thing.words, thing.colour, named]
+	var as_drawn: Array = [] if thing == null else [thing.figure, thing.meshes, thing.words, thing.pictures, thing.colour, named]
 	if as_drawn == _hovered_as:
 		return
 	_hovered_as = as_drawn
@@ -97,6 +97,8 @@ static func _list_of(things: Array[Thing]) -> Array:
 		var one: Array = [thing.figure.get_instance_id() if is_instance_valid(thing.figure) else 0, thing.colour]
 		for mesh: MeshInstance3D in thing.meshes:
 			one.append(mesh.get_instance_id())
+		for picture: Sprite3D in thing.pictures:
+			one.append(picture.get_instance_id())
 		for word: Node in thing.words:
 			one.append(word.get_instance_id())
 		out.append(one)
@@ -134,7 +136,8 @@ static func _same(one: Thing, other: Thing) -> bool:
 	return one.meshes == other.meshes
 
 func _lay(thing: Thing, strength: float) -> void:
-	var material: ShaderMaterial = WorldHover.rim(thing.colour, strength)
+	var material: ShaderMaterial = WorldHover.rim(thing.colour, strength, thing.fill)
+	var unfilled: ShaderMaterial = WorldHover.rim(thing.colour, strength)
 	var figure: Variant = thing.figure
 	if is_instance_valid(figure):
 		var view: EntityView = figure
@@ -145,8 +148,33 @@ func _lay(thing: Thing, strength: float) -> void:
 		if not is_instance_valid(found):
 			continue
 		var mesh: MeshInstance3D = found
-		_laid[mesh.get_instance_id()] = [mesh, material]
-		BodyMarks.highlight_prop(mesh, material)
+		var worn: ShaderMaterial = unfilled if cut_out(mesh) else material
+		_laid[mesh.get_instance_id()] = [mesh, worn]
+		BodyMarks.highlight_prop(mesh, worn)
+	for index: int in range(thing.pictures.size()):
+		var held: Variant = thing.pictures[index]
+		if is_instance_valid(held):
+			var picture: Sprite3D = held
+			_grow(picture)
+
+func _grow(picture: Sprite3D) -> void:
+	var id: int = picture.get_instance_id()
+	if _pictures.has(id):
+		return
+	_pictures[id] = [picture, picture.scale]
+	picture.scale *= PICTURE_LIT
+
+static func cut_out(mesh: MeshInstance3D) -> bool:
+	if mesh.mesh == null:
+		return false
+	for surface: int in range(mesh.mesh.get_surface_count()):
+		var material: Material = mesh.get_active_material(surface)
+		if material is BaseMaterial3D:
+			if (material as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				return true
+		elif material is ShaderMaterial and (material as ShaderMaterial).get_shader_parameter("alpha_cut") != null:
+			return true
+	return false
 
 func _lift() -> void:
 	for figure: Variant in _figures:
@@ -162,6 +190,14 @@ func _lift() -> void:
 			var material: Material = one[1]
 			BodyMarks.lift_prop(mesh, material)
 	_laid.clear()
+	for id: int in _pictures:
+		var one: Array = _pictures[id]
+		var found: Variant = one[0]
+		if is_instance_valid(found):
+			var picture: Sprite3D = found
+			var before: Vector3 = one[1]
+			picture.scale = before
+	_pictures.clear()
 
 static func _tell(word: Node, on: bool) -> void:
 	if word is Nameplate:
@@ -194,6 +230,9 @@ func _room_things() -> Array[Thing]:
 			WorldHover.append_meshes(node, lying.meshes)
 			var icons: Node3D = marker[1]
 			lying.words.assign(GroundItemsView.names(icons))
+			for icon: Node in icons.get_children():
+				if not icon.is_queued_for_deletion():
+					lying.pictures.append_array(GroundItemsView.pictures_of(icon))
 			out.append(lying)
 	var doors: DoorRow = _doors()
 	if doors != null:

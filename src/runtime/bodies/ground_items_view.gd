@@ -433,6 +433,13 @@ static func names(row_node: Node3D) -> Array[Label3D]:
 				found.append(named)
 	return found
 
+static func pictures_of(icon: Node) -> Array[Sprite3D]:
+	var found: Array[Sprite3D] = []
+	for child: Node in icon.get_children():
+		if child is Sprite3D:
+			found.append(child)
+	return found
+
 static func picture_sprite(texture: Texture2D) -> Sprite3D:
 	var sprite := Sprite3D.new()
 	sprite.texture = texture

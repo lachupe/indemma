@@ -546,14 +546,17 @@ containers, corpses, boards, fountains and other fixtures, loot and doors have n
 `ThingOutlines` (`WorldHover.outlines`) alone lays both. The thing under the pointer is silhouetted, in every view; the
 pill at the cursor says its words, so they are not drawn over it too (without a pill or card they are). While Alt is
 held for 0.3 s (the `things` peek of `#peek reveal`, `Hud.THINGS_PEEK_AFTER`) every actionable thing of the room is silhouetted and shows its
-words, the hovered one brighter; people and mobs are not. The things are those a click acts on
+words, the hovered one brighter; people and mobs are not. A lit thing also has a light fill
+(`ThingOutlines.THING_FILL`), and a lit loot picture grows by `ThingOutlines.PICTURE_LIT` until it is let go: the
+pointer on one picture grows that one, Alt grows all. A hovered person or mob has the rim only, and so has a mesh whose
+material is cut out (`ThingOutlines.cut_out()`), which the fill would show as a solid card. The things are those a click acts on
 (`ContainerView.drawn_things()`, the ground's pile and herbs, the door row's doors), so a hidden door not yet found
 stays dark. It is painted again on events (contents, ground, corpses, the facts), nothing runs by the frame, and another
 key with Alt (the Alt+W look ahead) takes it away, or keeps it from showing when it comes within the 0.3 s. A
 prop's own overlay (ice, wet) is hidden by the silhouette while lit and comes back after; a door leaf rebuilt while
 Alt is held is lit at the next change of the room's facts. The words are a corpse's name plate and the names under the ground's
-pictures; other things have none over them. Each thing's colour is `WorldHover.color_for()`'s, one material per colour
-and strength (`WorldHover.rim()`).
+pictures; other things have none over them. Each thing's colour is `WorldHover.color_for()`'s, one material per colour,
+strength and fill (`WorldHover.rim()`).
 
 ### Input contexts and Escape
 
