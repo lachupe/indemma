@@ -6,23 +6,21 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The acceptance's click or press acts at once on what the player aimed at"}
+topic_plan: "self"
+fast_check: "click_views_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2373 — Right click on a heap or herb patch marker does nothing
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: a session, 2026-12-30, from reading the code of aiming and clicking (details in the notes below).
+Outcome: a right click on a heap or herb patch marker opens its list, as a left click does (decided by Bugfixing, 2026-12-30).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A right click on the marker of a heap and of a herb patch opens the same list as the left click; a check red before.
 
 ## Validation
 
