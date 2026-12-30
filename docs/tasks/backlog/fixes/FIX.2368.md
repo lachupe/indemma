@@ -61,3 +61,7 @@ Seen on main 39ef2040aa from 104381 looking east. The river now falls out of the
 ## Decisions and evidence
 
 30 Dec, Bugfixing: the same black shape on a picture of main from 1384 north (storage/topics/bugfixing-1224b/main-1230-sheet1.jpg, view 1989): it fills the whole mouth and stands past the rock at the right.
+
+## Decisions and evidence
+
+30 Dec, for the next BAKE (no client cure holds; pictures 2368-before-after.png, plan 2368-findings.md in storage/topics/bugfixing-1224b). (1) 1384 north, 7349 south: the opening under the bridge stands 3.5 m before its face (FIX.2312, model_footing.gd abutment_to_shore) because the land there rises over it; the bake has to lower the ground from the face to the shore to the opening's floor, width 8 stays. (2) 104381 east: the dark of the hole is wider than the cliff behind it; the bake sets the cliff behind its whole width or the hole's record gets narrower. (3) The fall at 104381 is buried by the sloping cliff, only strips of water show: stand it off the face; the foot at the water's level is on fix/2368-mouth-dark-1230 @ 688f0fa130 (waterfalls.gd), not landed alone.
