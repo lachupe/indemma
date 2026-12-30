@@ -12,17 +12,16 @@ verification: {}
 # FIX.2449 — In a room drawn wider than one cell, a rock or plant keeps figures and props off more ground than it covers
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the review of PERF.314 on 2026-12-30 by reading, not seen in play.
+`PropSlots._scatter_taken()` (src/runtime/rooms/prop_slots.gd) keeps a circle of the piece's own radius in the room's own
+units. A room drawn wider than one cell stretches those units, so on the ground the circle is as much too large as the
+room is wide: figures and props find fewer places there. 341 rooms are wider than one cell, 158 of them over 1.5.
+Outcome: a piece keeps the ground it covers as drawn, in a stretched room as in any other.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a room 3 cells wide a rock of 1 m keeps others 1 m away on the ground, along the room and across it.
+- In a room of one cell nothing changes.
 
 ## Validation
 
