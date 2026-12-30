@@ -52,3 +52,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec, review 170: with FIX.2338 the height told in 109555 is 0.74 m above the shell (0.39 before), so a hung lamp there could sit in the rock; none was found in the sample. First step: count the rough-cut rooms the cave shell draws and the hung things in them.
+
+## Decisions and evidence
+
+30 Dec, Bugfixing on pictures of main (run main-1230-003054-423617): 111213 north and 109555 north show no lamp, column or chimney ending in the air or in the rock. By this ticket's own acceptance: closed.
