@@ -10,6 +10,7 @@ verification: {"scenario": "Every wizard page names only keys, commands and clic
 topic_plan: "self"
 fast_check: "test_guide_keys"
 deep_check: "landing gate"
+track: "UX & UI"
 ---
 
 # FEAT.847 — Bring the first-run wizard in line with the game: texts, keys, aliases, clicks and pictures
