@@ -16,9 +16,9 @@ RUN printf 'Types: deb\nURIs: https://snapshot.ubuntu.com/ubuntu/%s\nSuites: nob
     && locale-gen en_US.UTF-8 \
     && ln -s /etc/vulkan/icd.d/nvidia_icd.json /usr/share/vulkan/icd.d/nvidia_icd.json
 
-ADD --checksum=sha256:5fb0ad8fb10728de5e0edc7d70b816263cbeed6760cea9d0bcd9846fd2039589 https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz /tmp/python.tar.gz
+ADD --checksum=sha256:5fb0ad8fb10728de5e0edc7d70b816263cbeed6760cea9d0bcd9846fd2039589 https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz /opt/python.tar.gz
 COPY python.lock /opt/indemma/python.lock
-RUN tar xzf /tmp/python.tar.gz -C /opt && rm /tmp/python.tar.gz \
+RUN tar xzf /opt/python.tar.gz -C /opt && rm /opt/python.tar.gz \
     && /opt/python/bin/python3 -m pip install -q --no-cache-dir --no-deps --require-hashes --only-binary=:all: -r /opt/indemma/python.lock
 COPY pins.py /opt/python/lib/python3.14/sitecustomize.py
 
@@ -27,8 +27,8 @@ COPY --from=qt /opt/godot-cpp /opt/godot-cpp
 COPY --from=qt /usr/include/immer /usr/include/immer
 RUN touch /opt/godot-cpp/.gdignore && chmod a+w /opt/godot-cpp/.gdignore
 
-ADD --checksum=sha256:cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4 https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip /tmp/godot.zip
-RUN mkdir -p /opt/godot && unzip -q /tmp/godot.zip -d /opt/godot && rm /tmp/godot.zip
+ADD --checksum=sha256:cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4 https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip /opt/godot.zip
+RUN mkdir -p /opt/godot && unzip -q /opt/godot.zip -d /opt/godot && rm /opt/godot.zip
 
 ENV PATH=/opt/python/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     LANG=en_US.UTF-8 \
