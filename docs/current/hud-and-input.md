@@ -799,7 +799,7 @@ figure's equipment, view only.
 ## Smart panel and quick actions
 
 `SmartPanel` ranks the actions offered from `data/ui/smart_panel.json` (`ActionModel.ranked()`), sends at most one
-command per press through the very function the matching button calls, and fades while MUME answers. `QuickStrip`
+command per press through the very function the matching button calls, and follows that command (below). `QuickStrip`
 shows its main action and two alternatives as three cells under the minimap while Settings › Interface › Quick
 actions is ticked (off as shipped, `quick_strip` false): its one face. A right click on a cell, the fight line's Flee
 and Rescue or the order row's Assist arms an action not possible yet; a second one on the cell takes it back. A
@@ -807,6 +807,30 @@ blocked press is said by `ActionNotice` above the action block.
 That line, just above the bottom bars, also shows the client's status words (`ui.tell()`, `#status`) for
 `ActionNotice.STATUS_SECONDS` in the plain text colour, with or without a game connected; a block's reason shows only in
 play.
+
+## A button follows its own command
+
+FEAT.719, [ADR 0520](../adr/0520-one-queue-to-mume-owned-by-the-core-an-answer-is-matched-by-its-words.md). The core's one queue decides what became of a line and says it in `MMapper.Command.State`
+([session and protocol](session-and-protocol.md#the-state-of-a-command)); the HUD only reads it. No HUD script keeps a list of what it waits for, nor a clock for
+it: `tests/architecture_smoke.gd` counts such lists as `awaited_answers`.
+
+- **The press.** `CommandPress.during(sender)` collects the lines that go out while `sender` runs and holds their states.
+  `CommandButton.send(control, sender)` makes the press and joins it to the control; `CommandButton.awaits(control)` asks.
+- **While it waits** the pressed button alone is dimmed (`HudStyle.HELD_ALPHA`), with a gold line along its foot, and takes no
+  second press. Hit, the skill buttons, the doors, a card's verbs, Look and Flee (`Look.LIGHT`) show the line only, and every
+  press goes. Steps, flee and typed lines are never held.
+- **How it ended** is one mark (`CommandMark`): a green check in a filled disc, MUME did it; a red cross in a filled disc, MUME
+  said no; a grey cross in an open ring, the command never left; a gold question mark in an open ring, it left and no clear
+  answer came. On a button it stands at the corner for three seconds; a light press gets one only when it failed. A command
+  answered only by its place in the order frees the button without a mark or words.
+- **The words** stand beside the action in a window (`ActionReceipt`, the mark before them). A button on a bar has no room for
+  words: a refusal and an unclear end are said on the line above the bars and under System. So is any end of a command
+  whose window was closed meanwhile.
+- **Unclear** is never called failed. A late answer from the core changes it to done or refused, and the button and
+  the words follow. After an unclear purchase the shop's Buy reads "Buy again", with "This may buy a second one."; buying more
+  than one piece asks once.
+- **Free at once.** A line the core never lists (before the game, while typing is hidden) holds nothing. A link that
+  drops ends every wait as unclear.
 
 ## Lower right: effects, modes and figures
 
@@ -829,8 +853,7 @@ critical moment goes to the alert beside the frame instead
 ([HUD v1 §8](../specs/hud-v1.md#8-effects-and-notices)). `StatsBar` shows OB, DB, PB from the last `stat`, `info` or
 `score`, fading with age; a click sends `stat`; each figure's tooltip is its long name and age ("Offensive bonus ·
 from stat, 2 min ago"). `ModeBadges` (bare words) sets mood, spellcasting effort and alertness. A click never flips a
-cell: it is pending (dimmed, a `partial` line along its foot, `HudStyle.pending()`) until MUME answers or five seconds
-pass. `SystemButtons` are 16 px line glyphs (`assets/ui/icons/system`) in framed 24 px squares, each with its name and
+cell: it waits for the end of its own command (below). `SystemButtons` are 16 px line glyphs (`assets/ui/icons/system`) in framed 24 px squares, each with its name and
 key as its tooltip, or why it is off ("No shop in this room").
 
 Directly below the variables, the settings row shows alertness only when known and different from normal,

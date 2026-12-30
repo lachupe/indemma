@@ -556,7 +556,7 @@ Whose a figure is: `GroupState.figures()` (by label, name, or place), never one 
   FEAT.681); frames say leads, following, protected. While nobody is known to lead, nothing guesses one from the list's
   order: Assist with nobody picked names nobody (`GroupState.leader_member()` is empty) and sends nothing. `FollowersState.bond_offers()` offers `follow <name>`,
   `follow self`, `protect <name>` (a switch), never on a creature or one fighting the player; each waits for the
-  package's change, MUME's refusal line or five seconds.
+  end of its own command.
 - **Group commands** (FEAT.482, `GroupState.group_offers()`): a member's frame menu offers Remove from group
   (`group <word> remove`) and Make leader (`group <word> transfer`) while the player leads or nobody is known to;
   the player's own frame offers Leave group (`group me`) unless the player leads, and Disband group
@@ -567,8 +567,7 @@ Whose a figure is: `GroupState.figures()` (by label, name, or place), never one 
   carries its member's id and kind;
   the choice, and the dialog's Disband, is checked again against the group as it stands (`GroupState.fresh_offer()`)
   and sends nothing where the leader, the members or the target changed meanwhile (the dialog closes when they do).
-  Each waits five seconds or until the group's members or leader change (`GroupState.revision`, raised at every such
-  change, so a change and back still ends the wait). Every `group ...` command is built by `GroupState`; a forbid on
+  Each waits for the end of its own command. Every `group ...` command is built by `GroupState`; a forbid on
   the `group.commands` row keeps any other file from writing one.
 - **Group ask** (FEAT.42, `GroupAsks`). The user, 2026-10-15, reviewing their Powwow setup: "We need a button for
   group tell in Indemma", and instead of Powwow's auto-grouping "Add a button 'group' when someone raises his hand in
@@ -600,11 +599,12 @@ player would want (a pool's word, room, position, affects), never for raw pool f
 Followers (charmed, tamed, summoned, a led mount) are `FollowersState`'s one list: `Group` members of type `npc`,
 merged with `MMapper.Char.Followers` where MMapper sends it; paired by label, then name. States: `following`,
 `refusing` (6 s; a count kept 5 min), `lost` (out of the room 1.5 s), `left`, `dead` (fading 3 s); an order's `reply`
-(ok, failed, none-here, syntax, asleep) ends its wait.
+(ok, failed, none-here, syntax, asleep) is said on the order row and ends no wait.
 
 - **Order bar** (`OrderBar`): Assist, Hit, Kill, Bash, Rescue me, Stand, Rest, Sleep, Wake, Flee, Open/Close at a
   door; `order followers <cmd>`, or `order <label> <cmd>` to the one picked ("Label it" and "Group it" where it lacks
-  a label or a group). A button waits for the answer or five seconds; nothing goes to followers all elsewhere.
+  a label or a group). A button waits for the end of its own command, which says
+  that MUME took the order, not what a follower did; nothing goes to followers all elsewhere.
 - **Keys** (Bindings in `data/config/system/keys.txt`): Ctrl+F1 assist, Ctrl+F2 hit, Ctrl+F3 kill, Ctrl+F4 bash, Ctrl+F9 rescue me, Ctrl+F12 stand;
   rest, sleep, wake and flee have none. Followers stand beside the player (`RoomOccupants` `PARTY_*`)
   in a thin, faint green bond ring, gold for the one orders go to (the circle rules: hud-and-input.md, "Circles on the
@@ -682,6 +682,20 @@ While a question is open nothing leaves that the player did not type or press. `
 timers and scripts and says so. `question_asked` drops what an earlier press had still to send: later steps and queued
 moves of the inventory, a waiting window command, Load all, a queued quiet read and a #travel walk.
 
+## The state of a command
+
+`MMapper.Command.State` ([spec §38](../specs/mmapper_frontend_protocol_spec.md)) says what the core's one queue made of
+each line: `waiting`, `sent`, then `done`, `refused`, `dropped` or `unclear`, with its `ground` (`words`, `state` or `order`).
+
+- `CommandSink` gives every line it sends an id, and says who sent it (`sender`) and from where (`source`).
+- `CommandStates.of(link)` is the one reader: it hands each state to the `CommandPress` that sent the line, and `ended` tells of
+  each press that is over. A trade request's lines are found by `operation.id` (`follow_request()`).
+- It has no clock. A line is free from the start where the core lists none: no `commandState` in `Session.State`, no character in the game,
+  hidden typing, an empty line. A line the core has not named is free when it names a later one, or when the session turns to such a
+  state. A dropped link ends what is open as `unclear`.
+- After `unclear` the core may still say `done` or `refused`; after any other end nothing changes.
+- A quiet read (`QuietRead`) has its own reply; `CommandPress.of_read()` shows it the same way.
+
 ## Shops and guilds
 
 ### The protocol
@@ -693,13 +707,13 @@ answers with `MMapper.Trade.Operation` (running, done, refused, stopped, failed,
 packages: `Shop.List`, `Shop.Deal`, `Guild.Teacher`, `Guild.Practised`, `Inn.Offer`, `Char.Skills`,
 `Char.Trophies`. MUME's viewer (`View.Text`, spec 34.5) is not TradeState's: ViewedTexts
 (`src/runtime/session/viewed_texts.gd`, FIX.847) writes each viewed text whole into the Transcript under its title. Nothing is asked until `MMapper.Session.State` says `trade`; an
-action refused `unsupported` disables its button. A costly action (`TradeState.COSTLY`) is given up 6 s after its last
-status: MMapper ends a step 5 s after its command left (ADR 0520). Any other request is given up after 10 s without a
-first answer, or 60 s quiet (360 s for a paged list). A final status that comes later replaces the client's own words.
+action refused `unsupported` disables its button. The client has no limit of its own: MMapper ends a step 5 s after its command
+left (ADR 0520), and the request's lines are followed by `MMapper.Command.State` (`operation.id`), so a late answer corrects an
+unclear end (`TradeState.correct()`).
 **No clear answer**: `TradeState.may_have_gone_through()` alone says whether a buy, sale, mend, resize, practice, rent
 or retirement that ended may still have gone through (spec 34.4, `unanswered`); the windows show
 `TradeState.unclear_words()`. Only the button pressed stays locked while the request runs; another says what is waited for. After an unclear purchase the shop's Buy
-reads "Buy again" for that piece until a clear answer comes or the room is left (`TradeState.unclear_buy`), also after the window was closed and opened again; nothing is sent by itself.
+reads "Buy again" for that piece until a clear answer comes or the room is left (`TradeState.buy_unclear()`), also after the window was closed and opened again; nothing is sent by itself.
 **The window** (`TradeWindow`): the sheet's panel, the keeper's last words, a status line with Cancel; a window never
 sends a MUME command or answers a pager itself.
 

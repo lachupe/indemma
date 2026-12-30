@@ -203,6 +203,22 @@ answer. A press sends that answer as written. The card closes when the question 
 nothing; you can still type the answer. Nothing is answered for you: while the question is open the game sends nothing
 by itself, your actions, timers and scripts do not send, and a #travel walk stops.
 
+## Whether a command went
+
+A button or window that sent something to MUME shows how that very command ended. While it waits the button is dimmed with a gold
+line along its foot; you can still walk, flee and type. Then a mark says what came of it, in a window with the words beside it:
+
+| Mark | Meaning |
+|---|---|
+| Green check | MUME did it |
+| Red cross | MUME refused; its words say why |
+| Grey cross | Not sent: it never reached MUME, and the words say why |
+| Gold question mark | It was sent, but no clear answer came: MUME may have done it |
+
+After an unclear purchase the button reads **Buy again**: look at your purse first, a second press may buy a second one. Buying more
+than one asks you to press again. Hit, skills, doors and Flee take every press; they show a mark only when it failed. Where a
+button has no room for words, a refusal or an unclear end is said on the line above the bars and under System.
+
 ## Typing commands
 
 Enter reaches the command line, Escape leaves it. Up and Down walk back through the lines sent, kept between runs,

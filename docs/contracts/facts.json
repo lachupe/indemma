@@ -16390,7 +16390,6 @@
       "src/runtime/hud/account_screen.gd",
       "src/runtime/hud/action_bar.gd",
       "src/runtime/hud/action_notice.gd",
-      "src/runtime/hud/action_receipt.gd",
       "src/runtime/hud/alias_buttons.gd",
       "src/runtime/hud/character_effects.gd",
       "src/runtime/hud/character_sheet.gd",
@@ -22409,6 +22408,44 @@
    ],
    "drawn_check": "tests/character_sheet_smoke.gd",
    "ticket": "MAPEDIT.1647",
+   "state": "settled"
+  },
+  {
+   "id": "command.state",
+   "sees": "the state of a command: whether a button's own line still waits, and whether MUME did it, refused it, never got it or gave no clear answer (decided by the core's one queue, MMapper.Command.State, spec 38; the client only reads it)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/command_states.gd:CommandStates",
+   "record": "",
+   "readers": [
+    "src/runtime/session/command_press.gd",
+    "src/runtime/session/trade_state.gd",
+    "src/runtime/hud/command_button.gd",
+    "src/runtime/hud/command_mark.gd",
+    "src/runtime/hud/action_receipt.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bMMAPPER_COMMAND_STATE\\b",
+     "allow": [
+      "src/runtime/session/protocol.gd",
+      "src/runtime/session/protocol_decoder.gd",
+      "src/runtime/session/protocol_frames.gd",
+      "src/runtime/session/command_states.gd"
+     ],
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.719 (one reader; every button follows its CommandPress)"
+    }
+   ],
+   "guards": [
+    "tests/command_state_smoke.gd",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/command_state_smoke.gd (each state's button, mark and words)",
+   "ticket": "FEAT.719",
    "state": "settled"
   }
  ],
