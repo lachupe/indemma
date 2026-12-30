@@ -116,7 +116,7 @@ func run() -> void:
 	fitted_in_either_order()
 	worn_rows_follow_the_fact()
 	smooth_rock_keeps_the_rock_layer()
-	a_way_over_boards_is_the_floor()
+	a_paved_way_is_the_floor()
 	numbers_cost()
 	one_bad_picture()
 	print("floor_pictures_smoke: " + ("FAILED" if failed else "ok"))
@@ -403,13 +403,14 @@ func smooth_rock_keeps_the_rock_layer() -> void:
 	FloorSlots.set_fact(plain, &"smooth_rock", true)
 	check_eq(held_slots(plain), held_slots(smooth), "late smoothing gives the same slots")
 
-func a_way_over_boards_is_the_floor() -> void:
+func a_paved_way_is_the_floor() -> void:
 	var picture := FloorPicture.new()
 	picture.kinds = PackedInt32Array([-1, -1, 3, -1])
-	for kind: int in [1, 3]:
-		var facts: Dictionary = {"terrain_type": 3, "floor_kind": kind, "culture_floor": 0, "ground_color": Color(0.5, 0.43, 0.31)}
-		var made: Array[Dictionary] = FloorSlots.slots_of(facts, picture)
-		check_eq(made[2], made[0], "a paved way over floor kind %d is drawn as the floor" % kind)
+	for kind: int in FloorSlots.STREET_FLOOR_KINDS:
+		for culture: int in [0, FloorSlots.CULTURE_PICTURE, FloorSlots.DWARVEN_TILES, FloorSlots.DWARVEN_GRAND]:
+			var facts: Dictionary = {"terrain_type": FloorSlots.PAVING, "floor_kind": kind, "culture_floor": culture, "ground_color": Color(0.5, 0.43, 0.31)}
+			var made: Array[Dictionary] = FloorSlots.slots_of(facts, picture)
+			check_eq(made[2], made[0], "a paved way over floor kind %d, culture %d, is drawn as the floor" % [kind, culture])
 
 func first_slot(material: ShaderMaterial, key: StringName) -> Vector4:
 	var column: Array = material.get_shader_parameter(key) as Array
