@@ -32,6 +32,10 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
+Found by the review of MAPEDIT.1611 (by reading, no picture): with the body in the cellar 6169 its level's lid holds no room
+the house stands on, so `MapRoof.build_turf_model` (src/runtime/rooms/map_roof.gd) skips every model row and the cottage gets
+size 0. From outside nothing changes. Proposal: use all rows when none is stood on, as `model_boxes` does in the bake.
+
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
 Mark proposals and name who decided each change.>
 
@@ -45,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "Tickets and send to corresponding sessions". Goes to the House kit track. Fix written by Hardening, not reviewed: 0d04eb807d, 6144614066, e05738b879 on origin/fix/2365-cellar-lid-1230, on Bake 2 content. Client code only (src/runtime/rooms/map_roof.gd), no bake needed, but it shows only with the caravanserai house of Bake 2. named_house_lid_smoke was red before; no green run read yet.
