@@ -23,6 +23,8 @@ var link_wait: Callable
 var withheld: Callable
 var _sending_auto: bool = false
 var _sending_dialog: bool = false
+var _sending_origin: DialogQuery.Origin = DialogQuery.Origin.PLAYER_TYPED
+var _active_query: DialogQuery = null
 
 static func over(link: MumeLink) -> CommandSink:
 	var sink := CommandSink.new()
@@ -69,13 +71,45 @@ func send(text: String, echo_line: bool = true) -> bool:
 func sending_dialog() -> bool:
 	return _sending_dialog or _sending_auto
 
+func sending_origin() -> DialogQuery.Origin:
+	return _sending_origin
+
+func sending_query() -> DialogQuery:
+	return _active_query
+
 func send_dialog(text: String, echo_line: bool = true) -> bool:
 	var outer: bool = _sending_dialog
+	var outer_origin: DialogQuery.Origin = _sending_origin
 	_sending_dialog = true
+	if not outer:
+		_sending_origin = DialogQuery.Origin.DIALOG_EXPLICIT
 	var went: bool = _send(text, echo_line)
 	_sending_dialog = outer
+	_sending_origin = outer_origin
 	if went and echo_line and player_sent.is_valid() and not _sending_auto and sending_rule().is_empty():
 		player_sent.call(text)
+	return went
+
+func send_dialog_query(query: DialogQuery, echo_line: bool = true) -> bool:
+	if query == null:
+		return false
+	if query.source.is_empty():
+		return _send_query(query, echo_line)
+	return send_auto_by(query.command, query.source, _send_query.bind(query, echo_line))
+
+func _send_query(query: DialogQuery, echo_line: bool) -> bool:
+	var outer_dialog: bool = _sending_dialog
+	var outer_origin: DialogQuery.Origin = _sending_origin
+	var outer_query: DialogQuery = _active_query
+	_sending_dialog = true
+	_sending_origin = query.origin
+	_active_query = query
+	var went: bool = _send(query.command, echo_line)
+	_sending_dialog = outer_dialog
+	_sending_origin = outer_origin
+	_active_query = outer_query
+	if went and echo_line and not query.is_automatic() and player_sent.is_valid() and not _sending_auto and sending_rule().is_empty():
+		player_sent.call(query.command)
 	return went
 
 func sending_rule() -> String:
@@ -99,7 +133,7 @@ func _send(given: String, echo_line: bool) -> bool:
 	if not link().send_command(text):
 		return false
 	var echoing: bool = remote_echo.is_valid() and bool(remote_echo.call())
-	var shower: Callable = echo_auto if (_sending_auto or _sending_dialog) and echo_auto.is_valid() else echo
+	var shower: Callable = echo_auto if (_sending_auto or _sending_dialog) else echo
 	if echoing and echo_line and shower.is_valid():
 		var source: String = sending_rule()
 		shower.call("> " + text + (" (%s)" % source if not source.is_empty() else ""))

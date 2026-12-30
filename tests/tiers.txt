@@ -1025,3 +1025,7 @@ discovery_notice_smoke fast
 question_card_smoke fast
 click_views_smoke fast
 thing_outline_smoke fast
+dialog_queries_smoke fast
+people_lookup_smoke fast
+window_shell_smoke fast
+unified_windows_smoke fast

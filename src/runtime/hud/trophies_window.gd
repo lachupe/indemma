@@ -28,8 +28,8 @@ var search := search_field("Find a trophy…")
 ## Players only (T3): a filter chip beside the search, local like it.
 var players_chip := small_button("Players")
 ## Refresh in the head, where every list window has it (T4, P3).
-var refresh_button := small_button("Refresh")
-## "Cut short" beside Refresh, in `warning`, while MUME's list did not come whole (T2).
+var refresh_button := small_button("↻")
+## "Cut short" in the footer, in `warning`, while MUME's list did not come whole (T2).
 var cut_note := HudStyle.text("List cut short", HudStyle.TINY_SIZE, &"warning")
 var list_head: ListRow.Head = HudStyle.list_head(COLUMNS) as ListRow.Head
 var rows_box := VBoxContainer.new()
@@ -50,13 +50,15 @@ func _init() -> void:
 	WindowPlace.fit(self, &"list")
 	title.text = "Trophies"
 	cut_note.name = "CutNote"
+	cut_note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	cut_note.visible = false
 	refresh_button.name = "RefreshButton"
+	refresh_button.custom_minimum_size = Vector2(HudStyle.WINDOW_HIT, HudStyle.WINDOW_HIT)
+	refresh_button.tooltip_text = "Refresh trophies"
+	refresh_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	refresh_button.pressed.connect(func() -> void: ask("char.trophies"))
-	for part: Control in [cut_note, refresh_button]:
-		part.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		head_row.add_child(part)
-		head_row.move_child(part, close_button.get_index())
+	head_row.add_child(refresh_button)
+	head_row.move_child(refresh_button, close_button.get_index())
 	var tools := HBoxContainer.new()
 	tools.name = "Tools"
 	tools.add_theme_constant_override("separation", HudStyle.GAP)
@@ -80,7 +82,7 @@ func _init() -> void:
 	column.add_child(empty_line)
 	summary.name = "Count"
 	column.add_child(summary)
-	add_footer()
+	add_footer([], [cut_note] as Array[Control])
 
 func bind(trade_state: TradeState) -> void:
 	super(trade_state)
@@ -143,7 +145,7 @@ func rebuild() -> void:
 	summary.visible = not (state == null or state.trophies.is_empty())
 	summary.text = ("%d trophies%s" % [all.size(), (", %d shown" % rows.size()) if rows.size() != all.size() else ""]) \
 		if summary.visible else ""
-	cut_note.visible = summary.visible and not bool(state.trophies.get("complete", true))
+	cut_note.visible = summary.visible and not TypedRead.flag(state.trophies, "complete", true)
 	update_buttons()
 
 func show_answer_state() -> void:
@@ -186,10 +188,7 @@ func make_row(row: Dictionary, at: int) -> ListRow:
 ## Why no row shows, in a short line naming the way out (guide 8.8): nothing listed yet, no trophies, or none matching.
 func empty_words(listed: int) -> String:
 	if state == null or state.trophies.is_empty():
-		# The way out is named only while it can be taken: offline or while asking, Refresh in the head is off and the
-		# line saying "Refresh" beside it read as a second, dim Refresh (FIX.857 point 13).
-		var can_ask: bool = state != null and state.offers("char.trophies") and not pending("char.trophies")
-		return list_words("char.trophies", "No trophies listed yet · Refresh" if can_ask else "No trophies listed yet",
+		return list_words("char.trophies", "No trophies listed yet",
 			"No trophies listed yet", "MUME gave no list of trophies", "The trophies did not come")
 	if listed == 0:
 		return "No trophies yet"
@@ -208,5 +207,7 @@ func shown_names() -> PackedStringArray:
 func update_buttons() -> void:
 	HudStyle.pending(refresh_button, false)
 	enable(refresh_button, "char.trophies")
+	if refresh_button.tooltip_text.is_empty():
+		refresh_button.tooltip_text = "Refresh trophies"
 	if status.is_pending():
 		HudStyle.pending(refresh_button, true)
