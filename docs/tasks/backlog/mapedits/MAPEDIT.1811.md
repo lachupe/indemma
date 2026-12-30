@@ -13,48 +13,34 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
-
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+“Will you start the sewers redesign after tharbad upper part?” and “Yes, move the staircase into the city. Sewers start N D. Keep going through the plan.”
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Preserve the city staircase from MAPEDIT.1591. North from the bar, then down into the cellar, must put the player in the dungeon. Keep the trapdoor to the sewer entrance hidden until discovered. Its return leads back up to the cellar.
+- The cellar currently sits below and five cells of travel away from the sewer entrance. Test the architect’s proposed one-room move. Preserve all other positions, including the world location of the frame, return point, pit, spiral and one-way passages. No automatic exit fixes or changes to the map seed.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Capture rooms: 11532, 116474, 116475, 11709, 11710
+
+Compare the solved upper city with the proposed layout. Keep 116 dungeon rooms, 256 outgoing directions and all seven directed frame crossings. Require 31 vertically aligned directions instead of 29, no losses and no other moved rooms. Test the closed, hidden and open states and both directions along the descent in both cameras in the scheduled package. No live character.
 
 ## Edit and acceptance
 
-Batch / shared handoff: <IDs or link; owner/worktree>
-Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
-Map identity: <when relevant>
-Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: <before → after; reason/evidence>
-Undo: <script/diff/journal and this ticket's touched entries>
-Undo restores: <before values; if the journal undoes only the batch, retain a per-ticket inverse>
-Dependencies / unresolved choices: <IDs or none>
+House Kit only, after MAPEDIT.1802–1804 handover. Tharbad reshaping owns architecture and review. Use tools/place_by_hand.py for the cellar local position. Southwest corner and size in 16 m cells, then local level. Preserve the existing dimensions.
 
-Check direction first, then passages, overlaps, frame crossings and miniature
-entrances. Keep the source grid separate from float layout, compare arrows and
-exemptions before/after, and do not overwrite the game's live overlay. One named
-place may be a hand exception; new heuristics/contracts or rebakes are separate scope.
+| Room | Current | Proposed |
+|---|---|---|
+| 11532 Bar | city 214.5 −190.5 0.75 1 0 | same |
+| 116474 Staircase | city 214.5 −189.5 1.375 1 0 | same |
+| 116475 Cellar | dungeons 227.5 −187.5 1 1 1 | dungeons 224.5 −191.5 1 1 4 |
+| 11709 Sewer entrance | dungeons 224.5 −191.5 1 1 3 | same |
+| 11710 Tunnel | dungeons 224.5 −190.5 1 1 3 | same |
+| 11711 Junction | dungeons 224.5 −189.5 1 1 3 | same |
+
+The design and boundary audit are in storage/topics/tharbad-30/sewer-architecture.md. Same 116 rooms checked against af8875f31c. First prove frame anchoring, floor and lid clearance, and the unchanged world return. If the proposed position changes another room or moves the parent frame, report measured effects before proceeding. Reverting the scoped hand edit and its spec must restore the prior local position. The designated writer refreshes found in the planned landing.
 
 ## Result and handoff
 
-Geometry acceptance: <expected result met, outstanding issue or not checked>
-Focused checks / batch quick gate: <shared report link; relevant verdicts>
-Found refresh: <not needed, pending or completed; designated writer/shared evidence>
-Visual acceptance: <not inspected, requested off-screen or user accepted; named view>
-Branch / SHA / dirty paths: <shared handoff link or record>
-Status / next action / blockers: <per-ticket result>
-
-Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
-ticket's evidence, undo and visual status distinct; headless green alone is not done.
+Planned. No sewer implementation, bake or visual acceptance yet.
