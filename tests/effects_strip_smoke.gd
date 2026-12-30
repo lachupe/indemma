@@ -582,13 +582,14 @@ func run() -> void:
 	await settle(5)
 	var hud: Hud = app.hud
 	var effects: EffectsStrip = hud.effects
-	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": 1000.0, "source": "line"}])])
+	var begun: float = app.char_sheet.affects.now() - 100.0
+	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": begun, "source": "line"}])])
 	await settle(2)
 	check(not effects.visible and app.char_sheet.affects.has("armour"), "before a character is in the game: tracked, not shown")
 	link.feed([ProtocolFrames.char_status_vars({"name": "Tester", "level": 10})])
 	link.feed([ProtocolFrames.char_vitals({"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90, "hidden": false})])
 	link.feed([ProtocolFrames.char_stat({"ob": 60, "db": 42, "pb": 55, "affects": ["armour", "noquit", "hunger", "stored spell armour"], "condition": ["hungry"]}),
-		ProtocolFrames.char_affects([{"name": "armour", "since": 1000.0, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
+		ProtocolFrames.char_affects([{"name": "armour", "since": begun, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
 	check(await await_until(func() -> bool: return effects.visible, 3.0, "the strip after entering the game"), "in the game: the strip shows by itself")
 	await settle(3)
 	check(Array(effects.good_words()) == ["Armour"] and Array(effects.trouble_words()) == ["Hungry", "No quit"],
@@ -614,7 +615,7 @@ func run() -> void:
 	(icons.cells["good:armour"] as Button).pressed.emit()
 	check(link.sent.slice(icon_mark) == ["cast 'armour'"] and effects.waiting("armour")
 		and (icons.cells["good:armour"] as Button).disabled, "the icon uses the lower strip's command and pending state")
-	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": 1000.0, "refreshed": 1060.0, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
+	link.feed([ProtocolFrames.char_affects([{"name": "armour", "since": begun, "refreshed": begun + 60.0, "source": "line"}, {"name": "noquit", "source": "stat"}, {"name": "hunger", "source": "stat"}])])
 	icons.refresh()
 	check(not (icons.cells["good:armour"] as Button).disabled, "a confirmed renewal enables both views again")
 	var console: ConsolePanel = app.console
@@ -625,9 +626,9 @@ func run() -> void:
 	check(effects.get_parent() == hud.status_corner.rows and is_equal_approx(at.end.x, right_edge)
 		and is_equal_approx(at.end.y, hud.variables.get_global_rect().position.y - StatusCorner.GROUP_GAP)
 		and is_equal_approx(hud.stats.get_global_rect().end.x, right_edge) and at.position.y >= hud.map_corner.end.y + Hud.MARGIN - 0.5
-		and at.position.x >= console.get_rect().end.x and effects.rows_used == 2
+		and at.position.x >= console.get_rect().end.x and effects.rows_used == 3
 		and hud.notices.get_global_rect().end.y <= column_top + 0.5,
-		"the troubles' column stands right-aligned just above the Stats header and below the minimap; the notices stand over its two rows: %s" % at)
+		"the troubles' column stands right-aligned just above the Stats header and below the minimap; the notices stand over its two rows and the row of armour: %s" % at)
 	var console_at: Rect2 = console.get_global_rect()
 	var in_row := func() -> bool:
 		var flags: Rect2 = modes.get_global_rect()
