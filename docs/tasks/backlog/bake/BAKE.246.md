@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding 2026-12-30
 
 Review of BAKE.241. bake/shared/code_ran.py _Memo.__call__: a hit hands on the files its making opened, but not a file the making found missing or a folder it listed. A kept state that saw the memo only as a hit does not notice when that file appears later (bake rules 3.2 and 4.9). Reproduced on made-up memos. No real case today: of the memos the land step reaches, regions.load and mouth_land._frames_bytes read by name files that are in the repository. Wanted: the memo keeps those rows of its making and hands them on, with a test in tests/test_code_ran.py.
+
+## State 2026-12-30
+
+Built in 9a6a7750e3 and reviewed: land. Left: a file missing when the memo was filled that appears later in the same run is recorded as present at the next hit, so an old result can read back; the base had this too, and no real case was found. Smallest fix: keep the stamp of the filling beside each row and record a change where it differs at the hit.
