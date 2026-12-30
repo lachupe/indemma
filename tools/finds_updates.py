@@ -7,8 +7,13 @@ key in the section of the file that owns the store. `pull` stores them in keep/f
 find; here they are read back, never from the Worker. Newest per (store, key, install) counts; a record with a later
 `taken` or `dropped` line in the log is decided.
 
-Apply = deep merge of `entry` into the file's entry at `key` (dictionaries merged, leaves and lists replaced; a new key is
-added in sorted place). The files keep their layout: one space indent, keys in file order, UTF-8, a final newline.
+Apply = merge of `entry` into the file's entry at `key` (merge_entry: dictionaries merged, leaves replaced, lists joined
+with main's first; a new key is added in sorted place). A client sends back what it was shipped with laid under what it
+learned, so: sources.seen and sources.examined stay one record each; a model counts only when dated after main's; rooms
+the map lacks, passing states, the names in <storage>/finds-updates/players.txt (one a line) and, as a mob's alias,
+another creature's key stay out. After the merge tools/mob_sides.py is run; a creature main has whose race or side would
+change is shown and held, not written (a line for it in data/mobs/sides_hand.json settles it). The files keep their
+layout: one space indent, keys in file order (mobs.json as tools/mob_sides.py writes it), UTF-8, a final newline.
 
 The store `rooms` (FEAT.867) is the map seed, data/map: an entry holds the name, description, area or terrain MUME gives
 now, and is written into the seed's room of that key. A room the seed lacks is only shown (its exits name the neighbours);
@@ -16,6 +21,7 @@ it has no place on the map, so it is never written here.
 """
 from __future__ import annotations
 
+import copy
 import datetime
 import json
 import re
@@ -30,6 +36,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import accept  # noqa: E402
 import finds  # noqa: E402
 
+import mob_sides  # noqa: E402
+
 from bake.shared import map_seed  # noqa: E402
 
 TEMPLATE = ROOT / "tools/finds/updates.html"
@@ -38,6 +46,9 @@ STORES = {"items": ("data/items/items.json", "items"), "exits": ("data/world/exi
 ROOM_FIELDS = ("name", "description", "area", "terrain")
 DECIDED = ("taken", "dropped")
 MISSING = object()
+ONE_RECORD = ("sources.seen", "sources.examined")
+PASSING = re.compile(r"(?i)\bridden by\b|\bfighting\b|\briding\b|\blying here, (mortally|stunned|incapac)"
+                     r"|\bresting here, singing|^some(thing|one) is here|\blinkless\b")
 SOMEBODY = re.compile(r"(?i)\(linkless\)|\bcorpse of\b")
 NO_THING = re.compile(r"(?m)^.+ (is in (an excellent|awful) condition|is in very bad shape|looks pretty hurt|has (a few|several|some)( \w+)* (scratches|bruises|wounds))\.|\bis using:|^OB: +-?\d+%|^(- )?\d+#: |messages? \(out of")
 INSIDE = re.compile(r"(?m)^In .*\((here|carried|used|worn)\) ?:")
@@ -119,6 +130,131 @@ def deep_merge(base, entry):
     return entry
 
 
+class Known:
+    """What a merge is held against: the map's rooms (None: no map), the players' names, the mobs' keys."""
+
+    def __init__(self, root: Path, players=(), mobs=()):
+        seed = root / STORES["rooms"][0]
+        self.rooms = {room.key for room in map_seed.read(seed).rooms} if map_seed.is_seed(seed) else None
+        words = "|".join(re.escape(name) for name in players if name)
+        self.players = re.compile(rf"(?i)\b({words})\b") if words else None
+        path = root / STORES["mobs"][0]
+        have = json.loads(path.read_text())["mobs"] if path.exists() else {}
+        self.creatures = {filed(key) for key in (*have, *mobs)}
+
+    def names_a_player(self, text) -> bool:
+        return bool(self.players and isinstance(text, str) and self.players.search(text))
+
+    def on_map(self, room) -> bool:
+        return self.rooms is None or room in self.rooms
+
+
+def filed(name: str) -> str:
+    """The key the client files a name under (MobDatabase.key_of)."""
+    return re.sub(r"^(a|an|the|some) ", "", name.lower().replace("*", "").strip().rstrip(".!").strip())
+
+
+def player_names(storage: Path) -> list[str]:
+    path = storage / "finds-updates" / "players.txt"
+    return [line.strip() for line in path.read_text().splitlines() if line.strip()] if path.exists() else []
+
+
+def allowed(known: Known, store: str, key: str, field: str, value) -> bool:
+    """Whether a list item the update adds under `field` may stay."""
+    if field == "rooms":
+        return known.on_map(value)
+    if store != "mobs":
+        return True
+    if known.names_a_player(value):
+        return False
+    if field == "room":
+        return not PASSING.search(str(value))
+    if field == "names":
+        other = filed(str(value))
+        return other == filed(key) or other not in known.creatures
+    return True
+
+
+def join(known: Known, store: str, key: str, base, value, path: str):
+    """`value` laid over `base` at `path`; MISSING when nothing of it may be written."""
+    field = path.rsplit(".", 1)[-1]
+    if path in ONE_RECORD and isinstance(value, list) and all(isinstance(record, dict) for record in value):
+        have = base if isinstance(base, list) else []
+        head = have[0] if have else {}
+        for record in value:
+            record = {k: v for k, v in record.items() if k != "looked_at"}
+            if path == "sources.examined" and known.names_a_player(record.get("description")):
+                continue
+            merged = join(known, store, key, head, record, path)
+            head = head if merged is MISSING else merged
+        return [head, *have[1:]] if head else MISSING
+    if isinstance(value, dict):
+        merged = dict(base) if isinstance(base, dict) else {}
+        for name, new in value.items():
+            if new is None:
+                merged.pop(name, None)
+                continue
+            if path.endswith("keeper.roles") and name not in merged and not known.on_map(name):
+                continue
+            if name == "first_seen" and isinstance(merged.get(name), str) and str(new) > merged[name]:
+                continue
+            if store == "mobs" and not path and name == "model" and isinstance(new, dict):
+                old = merged.get(name)
+                if not isinstance(old, dict) or str(new.get("at", "")) > str(old.get("at", "")):
+                    merged[name] = new
+                continue
+            result = join(known, store, key, merged.get(name, MISSING), new, f"{path}.{name}" if path else name)
+            if result is not MISSING:
+                merged[name] = result
+        return MISSING if value and not merged and not isinstance(base, dict) else merged
+    if isinstance(value, list):
+        joined = list(base) if isinstance(base, list) else []
+        for item in value:
+            if item not in joined and allowed(known, store, key, field, item):
+                joined.append(item)
+        return MISSING if value and not joined and not isinstance(base, list) else joined
+    return value
+
+
+def merge_entry(known: Known, store: str, key: str, current, entry: dict):
+    """The entry main would hold after taking `entry`; `current` is main's (MISSING: a new key)."""
+    merged = join(known, store, key, {} if current is MISSING else current, entry, "")
+    return {} if merged is MISSING else merged
+
+
+def one_record(value) -> bool:
+    return isinstance(value, list) and len(value) == 1 and isinstance(value[0], dict)
+
+
+def changes(current, merged: dict, prefix: str = "") -> list[dict]:
+    """The fields in which `merged` differs from `current`, as field_diff() gives them."""
+    have = current if isinstance(current, dict) else {}
+    rows = []
+    for key in [*merged, *(k for k in have if k not in merged)]:
+        path = f"{prefix}.{key}" if prefix else str(key)
+        old, new = have.get(key, MISSING), merged.get(key, MISSING)
+        if new is MISSING:
+            rows.append({"field": path, "old": old, "new": None, "added": False, "removed": True})
+            continue
+        if old == new:
+            continue
+        if path in ONE_RECORD and one_record(new) and (old is MISSING or one_record(old)):
+            rows.extend(changes(None if old is MISSING else old[0], new[0], path))
+        elif isinstance(new, dict) and new:
+            rows.extend(changes(None if old is MISSING else old, new, path))
+        else:
+            rows.append({"field": path, "old": None if old is MISSING else old, "new": new, "added": old is MISSING,
+                         "removed": False})
+    return rows
+
+
+def joinable(field: str, value) -> bool:
+    """A list two updates can both add to, or a day stamp: never a conflict."""
+    name = field.rsplit(".", 1)[-1]
+    return name in VOLATILE or (isinstance(value, list) and not field.startswith("model.")
+                                and not any(isinstance(item, (dict, list)) for item in value))
+
+
 def field_diff(current, entry, prefix: str = "") -> list[dict]:
     """The fields `entry` would change in `current`: [{field, old, new, added, removed}]. A field is a leaf (a scalar, a
     list, or a null that removes a key); removing a key that is absent changes nothing."""
@@ -196,9 +332,10 @@ def load_section(root: Path, store: str) -> dict:
     return json.loads((root / name).read_text())[section]
 
 
-def build_rows(records: list[dict], root: Path, store: str | None = None) -> tuple[list[dict], list[str], list[str]]:
+def build_rows(records: list[dict], root: Path, store: str | None = None, players=()) -> tuple[list[dict], list[str], list[str]]:
     """(review rows, ids already in main, ids of older records an newer one of the same install replaces)."""
     latest, older = newest(records)
+    known = Known(root, players, [r["payload"]["key"] for r in latest if r["payload"]["store"] == "mobs"])
     sections: dict[str, dict] = {}
     rows, same = [], []
     for record in latest:
@@ -208,8 +345,13 @@ def build_rows(records: list[dict], root: Path, store: str | None = None) -> tup
         section = sections.setdefault(payload["store"], load_section(root, payload["store"]))
         current = section.get(payload["key"], MISSING)
         entry = room_text(current, payload["entry"]) if payload["store"] == "rooms" else payload["entry"]
-        diff = field_diff(None if current is MISSING else current, entry)
-        if current is not MISSING and (deep_merge(current, entry) == current or only_volatile(diff)):
+        if payload["store"] == "rooms":
+            merged = None if current is MISSING else deep_merge(current, entry)
+            diff = field_diff(None if current is MISSING else current, entry)
+        else:
+            merged = merge_entry(known, payload["store"], payload["key"], current, entry)
+            diff = changes(None if current is MISSING else current, merged)
+        if (current is MISSING and merged == {}) or (current is not MISSING and (merged == current or only_volatile(diff))):
             same.append(record["id"])
             continue
         rows.append({"id": record["id"], "store": payload["store"], "key": payload["key"], "entry": entry,
@@ -223,7 +365,7 @@ def build_rows(records: list[dict], root: Path, store: str | None = None) -> tup
             if other is row or (other["store"], other["key"]) != (row["store"], row["key"]):
                 continue
             for field, value in ((d["field"], d["new"]) for d in other["diff"]):
-                if field in mine and mine[field] != value:
+                if field in mine and mine[field] != value and not joinable(field, value):
                     row["conflicts"].append({"field": field, "install": other["install"], "value": value})
         if row["conflicts"]:
             row["state"] = "conflict"
@@ -301,36 +443,74 @@ def insert_sorted(section: dict, key: str, value) -> dict:
     return {**section, key: value}
 
 
-def apply_decisions(decisions: dict, root: Path, write: bool) -> tuple[list[str], list[dict]]:
+def sides_of(data: dict, hand: dict) -> dict:
+    """{key: (race, side)} as tools/mob_sides.py gives them for `data`, which is left as it is."""
+    sided = copy.deepcopy(data)
+    mob_sides.apply(sided, hand)
+    return {key: (mob.get("race"), mob.get("side")) for key, mob in sided["mobs"].items()}
+
+
+def hold_changed_sides(data: dict, before: dict, hand: dict) -> dict[str, str]:
+    """Puts back every creature of `before` whose race or side the merge would change; {key: what would}."""
+    old, new = sides_of(before, hand), sides_of(data, hand)
+    held = {}
+    for key in before["mobs"]:
+        if key in new and new[key] != old[key]:
+            held[key] = ", ".join(f"{name} {was or 'none'} -> {now or 'none'}"
+                                  for name, was, now in zip(("race", "side"), old[key], new[key]) if was != now)
+            data["mobs"][key] = before["mobs"][key]
+    return held
+
+
+def apply_decisions(decisions: dict, root: Path, write: bool, players=()) -> tuple[list[str], list[dict]]:
     """(lines saying what changes, the taken results). With write, the files are rewritten (only if something changed)."""
     taken = [r for r in decisions.get("results", []) if r.get("verdict") == "take"]
     taken.sort(key=lambda r: r["id"])
     rooms = [r for r in taken if r["store"] == "rooms"]
     lines, held = apply_rooms(rooms, root, write) if rooms else ([], [])
     taken = [r for r in taken if r["store"] != "rooms"]
-    files = {}
+    for result in taken:
+        if result["store"] not in STORES or not isinstance(result.get("entry"), dict) or not result["key"]:
+            raise SystemExit(f"{result.get('id')}: not an update of a known store")
+    known = Known(root, players, [r["key"] for r in taken if r["store"] == "mobs"]) if taken else None
+    files, before, entries, kept = {}, {}, {}, []
     for result in taken:
         store, key = result["store"], result["key"]
-        if store not in STORES or not isinstance(result.get("entry"), dict) or not key:
-            raise SystemExit(f"{result.get('id')}: not an update of a known store")
         name, section = STORES[store]
         if name not in files:
             files[name] = json.loads((root / name).read_text())
+            before[name] = copy.deepcopy(files[name])
         table = files[name][section]
         current = table.get(key, MISSING)
-        merged = deep_merge({} if current is MISSING else current, result["entry"])
-        if current is not MISSING and merged == current:
+        if store == "exits" and current is MISSING and not known.on_map(key):
+            lines.append(f"exits {key}: NOT WRITTEN, the map has no such room; draw it on the map first")
+            continue
+        kept.append(result)
+        merged = merge_entry(known, store, key, current, result["entry"])
+        if (current is MISSING and not merged) or merged == current:
             continue
         files[name][section] = insert_sorted(table, key, merged)
-        shown = field_diff(None if current is MISSING else current, result["entry"])
-        lines.append(f"{store} {key}: " + ("new key" if current is MISSING else "changed ") +
-                     ", ".join(f"{d['field']}" for d in shown))
+        entries.setdefault((store, key), []).extend(changes(None if current is MISSING else current, merged))
+    mobs, hand = STORES["mobs"][0], root / "data/mobs/sides_hand.json"
+    if mobs in files and hand.exists():
+        rules = mob_sides.load_hand(str(hand))
+        for key, what in hold_changed_sides(files[mobs], before[mobs], rules).items():
+            lines.append(f"mobs {key}: HELD for review, not written: {what} (tools/mob_sides.py)")
+            entries.pop(("mobs", key), None)
+            kept = [r for r in kept if (r["store"], r["key"]) != ("mobs", key)]
+        if files[mobs] != before[mobs]:
+            mob_sides.apply(files[mobs], rules)
+    for (store, key), rows in entries.items():
+        name, section = STORES[store]
+        lines.append(f"{store} {key}: " + ("new key" if key not in before[name][section] else
+                                           "changed " + ", ".join(dict.fromkeys(row["field"] for row in rows))))
     if write:
         for name, data in files.items():
             path = root / name
-            if dump(data) != path.read_text():
-                path.write_text(dump(data))
-    return lines, taken + held
+            text = mob_sides.dump(data) if name == mobs and hand.exists() else dump(data)
+            if data != before[name] and text != path.read_text():
+                path.write_text(text)
+    return lines, kept + held
 
 
 def on_fresh_branch(root: Path) -> str:
