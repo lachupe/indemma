@@ -24,6 +24,23 @@ lost (19,540 frames and 59 long-frame lines). The sorted list of all 105 open ti
 | 5 | PERF.159, the first start after an update | a long start | 388 to 215 s in one pair |
 | 6 | PERF.206, PERF.50: work done in every standing frame | a low frame rate | 16 to 23 ms a frame |
 
+### Handed over on 30 Dec 2026, none landed yet
+
+Runtime code only, no bake; each merges cleanly with the others. The tickets stay open.
+
+| Branch | Ticket | Measured without a picture, on the rented machine |
+|---|---|---|
+| `perf/205-under-body-1230` | PERF.205 | a find in Bree: 484 to 20 ms in the worst step |
+| `perf/215-discovery-refresh-1230` | PERF.215 | see the ticket |
+| `perf/205-people-list-1230` | PERF.205 | see the ticket |
+| `perf/205-wall-frames-1230` | PERF.205 | first arrival in Bree, map known: 287 to 248 ms |
+| `perf/206-standing-leaves-1230` | PERF.206 | doors and windows while standing: 0.4 to 1.7 ms a frame to 0.03 to 0.10 |
+| `perf/206-ground-index-1230` | PERF.206 | the minute after arriving in a forest: 1.2 to 3.6 ms a frame less script time |
+
+PERF.159 has its proof (a cold start with the enhanced atmosphere, no engine error); closing it waits for the user.
+Next: `step.surround` on arrival (about 43 ms in Bree), what is left of the building ahead (PERF.206), PERF.300, PERF.245.
+Owed by all six: a play check on the laptop.
+
 ## The pause of 28 Dec 2026: what stood then
 
 Snapshot of main at `57462a6cf2`, before the resumption above.
