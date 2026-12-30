@@ -8,10 +8,7 @@ const SEATED: String = "seated"
 const MODELS: StringName = &"way_models"
 const UNFRAMED: String = "unframed"
 const LEAF_SKINS: String = "res://data/leaf_skins.json"
-const LEAF_OF: Dictionary = {
-	DoorwayOpenings.ARCH: "wallkits/mannish/door-leaf",
-	DoorwayOpenings.SQUARE: "props/meshy-openings/Door_Leaf_Planks",
-}
+const SQUARE_LEAF: String = "props/meshy-openings/Door_Leaf_Planks"
 
 static func hangs(face: Dictionary) -> bool:
 	return TypedRead.text(face, SEAT) == LINE or TypedRead.flag(face, SEATED)
@@ -62,10 +59,15 @@ static func leaf_model(row: Dictionary, f: String, shape: String) -> Dictionary:
 	var file := TypedRead.text(own, "file")
 	if TypedRead.text(TypedRead.dict(shapes, file.trim_prefix("res://assets/").get_basename()), "shape") == shape:
 		return own
-	var key: String = LEAF_OF[shape]
+	var key: String = plain_key(shape, TypedRead.text(leaf, "material"))
 	var measured := TypedRead.dict(shapes, key)
 	var size: Array = [TypedRead.num(measured, "width"), TypedRead.num(measured, "height"), TypedRead.num(measured, "depth")]
 	return {"file": "res://assets/%s.glb" % key, "kit": "", "pair": false, "size": size}
+
+static func plain_key(shape: String, material: String) -> String:
+	if shape != DoorwayOpenings.ARCH:
+		return SQUARE_LEAF
+	return WallKits.plain_leaf(material in WayLid.STONY).path.trim_prefix("res://assets/").get_basename()
 
 static func seated(row: Dictionary, f: String, width: float, height: float, shape: String) -> Dictionary:
 	var local := row.duplicate(true)
