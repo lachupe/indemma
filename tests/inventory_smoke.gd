@@ -1392,7 +1392,6 @@ func press_ahead_of_queue() -> void:
 	var reader: QuietRead = inventory.ctx.session.quiet
 	var clock: Array[float] = held_clock()
 	await opening_case(reader, clock, 31)
-	answer_all(reader, clock)
 	for named: String in ["a", "b", "c", "d"]:
 		reader.ask("examine " + named, Callable(), AutoCommands.SOURCE_COLLECTOR)
 	check(str(reader.out.get("text", "")) == "examine a" and reader.queue.size() == 3, "a collector read is out and three wait")
