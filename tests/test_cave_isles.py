@@ -6,6 +6,7 @@ what the shell takes of the rooms it stands round.
 import os
 import sys
 import unittest
+from dataclasses import replace
 from types import SimpleNamespace
 
 import numpy as np
@@ -15,7 +16,7 @@ from bake.cave_shell import isles, mesh, shell_members, space  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import StoreyField, over_halls  # noqa: E402
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
-from bake.side_pieces import frame_land  # noqa: E402
+from bake.side_pieces import frame_land, hold_proofs, side_frames  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
 
 DARK = 36.0
@@ -187,6 +188,31 @@ class Shell(unittest.TestCase):
         self.assertEqual((record["rooms"], record["isles"]), (["1"], [ISLE]))
         self.assertNotIn("isles", shell_members.record({"1": {}}, ["space:a"], {}))
         self.assertEqual(frame_land.shell_of_record(record)["rooms"], {"1", ISLE})
+
+    def test_a_side_a_storey_up_beside_an_opening_over_the_floor_is_one_the_shell_stands_open_into(self):
+        hole = {"side": "south", "width": 6.0, "height": 5.0, "head": 3.0, "thickness": 5.0}
+
+        def up(k, x, y, storey=1):
+            return replace(room(k, x, y, owner="built"), storey=storey)
+        rooms = made()[0] | {"10": up(10, 0, -1), "11": up(11, 1, -1), "12": up(12, -1, -1), "13": up(13, 0, -1, 2), "14": up(14, 0, 2)}
+
+        def faces(*openings):
+            return isles.opened(rooms, {"isles": {"hall": ROW["hall"] | {"openings": [dict(hole, name=str(i), **o) for i, o in enumerate(openings)]}}})
+        self.assertEqual(faces({"at": CELL / 2.0, "sill": [4.6, 4.5]}), ["10:north"])
+        self.assertEqual(faces({"at": CELL, "sill": [4.6, 4.5]}), ["10:north", "11:north"])
+        self.assertEqual(faces({"at": 1.5 * CELL, "recess": 4.0, "open_above": {"end": "east", "height": 4.6}}), ["11:north"])
+        self.assertEqual(faces({"at": CELL / 2.0}), [])
+        self.assertEqual(faces({"at": CELL / 2.0, "side": "north", "sill": [4.6, 4.6]}), ["14:south"])
+
+    def test_the_kits_pieces_leave_a_side_the_shell_stands_open_into_and_it_stays_closed(self):
+        land = {"pieces": {"10:north|": ["wall", "post"], "10:west|12:east": ["wall"]}}
+        framed = [{"result": {"pieces": {"2:south|11:north": ["wall"], "110:north|": ["wall"]}, "held": {}}}]
+        side_frames.stood_open(land, framed, ["10:north", "11:north"])
+        self.assertEqual(sorted(land["pieces"]), ["10:west|12:east"])
+        self.assertEqual(sorted(framed[0]["result"]["pieces"]), ["110:north|"])
+        self.assertEqual((land["held"], framed[0]["result"]["held"]), ({"10:north|": "shell_open"}, {"2:south|11:north": "shell_open"}))
+        self.assertEqual(side_frames.unproven_holds(land, framed, []), {})
+        self.assertNotIn("shell_open", hold_proofs.ROOM_DRAWN)
 
     def test_rock_stands_over_a_way_out_of_a_hall(self):
         built = R.Room("2", "Cave", "CAVERN", -0.5, 0.5, 1.0, 1.0, 0, 0.0, "", "built", True)

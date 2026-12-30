@@ -19,6 +19,7 @@ from bake.shared.noise import value_noise
 SIDES = {"north": ((0, 1), (1.0, 0.0), (0.0, 1.0)), "east": ((1, 0), (0.0, 1.0), (1.0, 0.0)),
          "south": ((0, 0), (1.0, 0.0), (0.0, -1.0)), "west": ((0, 0), (0.0, 1.0), (-1.0, 0.0))}
 ENDS = {"north": ("west", "east"), "south": ("west", "east"), "east": ("south", "north"), "west": ("south", "north")}
+FACING = {"north": "south", "south": "north", "east": "west", "west": "east"}
 KEYS = {"name", "side", "at", "width", "height", "head", "thickness"}
 MORE = {"sill", "recess", "open_above", "parapet", "why"}
 LEAST_ROCK = 0.5
@@ -75,6 +76,11 @@ def of_rows(hall, rows, box, outline, dark):
 
 def refuse(hall, name, why):
     raise ValueError("isles %s: the opening %s %s" % (hall, name, why))
+
+
+def onto(o):
+    """Whether opening `o` lets the hall be seen into from a storey over its floor: it stands on a sill, or its recess is open above."""
+    return o.sill[0] > 0.0 or o.open_end != 0
 
 
 def of_row(hall, row, box, dark):

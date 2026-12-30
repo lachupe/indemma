@@ -1206,6 +1206,17 @@ DECIDED = ("closed", "void", "opening", "drawn")
 OPEN_HELD = hold_proofs.OPEN_HELD
 
 
+def stood_open(result, framed, faces):
+    """Takes the kit's pieces off every side holding one of `faces` ("room:side", the shell's record "open") and holds it instead: the
+    shell's rock and its openings stand there, and the side stays closed."""
+    from bake.side_pieces import hold_proofs
+    faces = set(faces)
+    for r in [result] + [f["result"] for f in framed]:
+        for key in [k for k in r["pieces"] if faces & set(k.split("|"))]:
+            del r["pieces"][key]
+            r.setdefault("held", {})[key] = hold_proofs.SHELL_OPEN
+
+
 def held_rows(result, framed, edges, dropped=None, ringed=frozenset()):
     """{key: reason} of every closed side and way face the passes decided with no row of its own in the file's header (the study of
     2026-11-11: every side and way the bake decides gets a header row, its pieces or a held reason): of `edges` (side_portals.split()'s, the

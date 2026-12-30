@@ -6,6 +6,7 @@ to run into: {room, side, out, past}. `upper` {reach, over, every} lets the hall
 the rectangle (openings.py). cave_shell_pilot.json `only` (frame -> rooms) names the rooms of a frame the shell draws where it draws no others of it."""
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 from typing import NamedTuple
 
@@ -174,6 +175,30 @@ def isles_of(rooms, names, links, told):
         holes = openings.of_rows(name, row.get("openings", ()), box, line, min(space.dark_over(r) for r in held))
         out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted), line, upper_of(name, row), holes))
     return out
+
+
+def opened(rooms, pilot):
+    """The faces "room:side" of the rooms of `rooms`, a storey over a hall of `pilot`, whose side on the hall's line an opening that shows the
+    hall to that storey (openings.onto()) runs along: the shell's rock and its openings are that side."""
+    out = set()
+    for name, row in sorted(pilot.get("isles", {}).items()):
+        wanted = [str(k) for k in row["rooms"]] + [str(k) for k in row["isles"]]
+        held = [rooms[k] for k in wanted if k in rooms]
+        if len(held) != len(wanted):
+            continue
+        rects = [rect(r) for r in held]
+        box = (min(r[0] for r in rects), min(r[1] for r in rects), max(r[2] for r in rects), max(r[3] for r in rects))
+        above = [r for r in rooms.values() if r.storey == held[0].storey + 1]
+        for told in row.get("openings", ()):
+            o = openings.of_row(name, told, box, math.inf)
+            if not openings.onto(o):
+                continue
+            for room in above:
+                x0, y0, x1, y1 = rect(room)
+                s, beyond = openings.placed(o, np.array((x0, x1)), np.array((y0, y1)))
+                if abs(beyond.min()) <= ON_EDGE < beyond.max() and min(s.max(), o.at + o.width / 2.0) - max(s.min(), o.at - o.width / 2.0) > ON_EDGE:
+                    out.add("%s:%s" % (room.id, openings.FACING[told["side"]]))
+    return sorted(out)
 
 
 def stand_in(place):

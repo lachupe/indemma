@@ -102,6 +102,21 @@ class ChangeQueue(unittest.TestCase):
         self.assertTrue(shell_members.reads_change(reader, "frame", "gone", 0))
 
 
+class OpenFaces(unittest.TestCase):
+    def test_the_faces_the_shell_stands_open_into_are_read_back(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "pieces.sqlite")
+            store = Store(path)
+            opened = {"space:hall": ["9:north", "10:north"]}
+            with store.tx() as tx:
+                shell_members.put(tx, ROOMS, FRAMES, None, opened)
+            store.close()
+            read = shell_members.read(path)
+        self.assertEqual(read["open"], ["10:north", "9:north"])
+        self.assertEqual(read, shell_members.record(ROOMS, FRAMES, None, opened))
+        self.assertNotIn("open", shell_members.record(ROOMS, FRAMES))
+
+
 class Readers(unittest.TestCase):
     def test_a_kept_world_and_the_release_use_the_same_edge_table(self):
         table = {"frames": {"space:deep": {"rooms": {"7": []}}}, "edges": []}
@@ -111,7 +126,7 @@ class Readers(unittest.TestCase):
                 json.dump(table, handle)
             with mock.patch.object(shell_members, "members", return_value=(ROOMS, FRAMES)) as made:
                 self.assertEqual(shell_members.shell_record(path, "map"), shell_members.record(ROOMS, FRAMES))
-            made.assert_called_once_with(table, "map")
+            made.assert_called_once_with(table, "map", {})
 
     def test_the_frames_land_takes_the_record_not_a_folder(self):
         from bake.side_pieces import frame_land
@@ -126,7 +141,7 @@ class Readers(unittest.TestCase):
         with mock.patch.object(shell_members, "members", return_value=(ROOMS, FRAMES)) as made:
             path, scratch = world_bake.ways_store(ctx)
         try:
-            made.assert_called_once_with(table, "map")
+            made.assert_called_once_with(table, "map", {})
             self.assertEqual(shell_members.read(path), shell_members.record(ROOMS, FRAMES))
         finally:
             import shutil
@@ -145,7 +160,7 @@ class Readers(unittest.TestCase):
                     mock.patch.object(shell_members, "members", return_value=(ROOMS, FRAMES)) as made:
                 self.assertEqual(shell_members.main(["--map=map", "--store=" + store_path]), 0)
             loader.assert_called_once_with(store_file=store_path)
-            made.assert_called_once_with(table, "map")
+            made.assert_called_once_with(table, "map", {})
             self.assertEqual(shell_members.read(store_path), shell_members.record(ROOMS, FRAMES))
 
     def test_no_step_hands_another_a_shell_file(self):

@@ -2676,6 +2676,22 @@
    "state": "settled"
   },
   {
+   "id": "cave.open_sides",
+   "sees": "no kit wall or post stands on a side of a room a storey over a great hall where one of the hall's raised openings or the stair bay's open top runs along it: the cavern is seen there, and the side stays closed to walking",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/isles.py:opened",
+   "record": "the shell_frame pieces' open (data/world/cave_shell.bin)",
+   "readers": [
+    "bake/cave_shell/shell_members.py:members",
+    "bake/side_pieces/side_frames.py:stood_open"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "drawn_check": "tests/test_cave_isles.py (the faces beside a raised opening are named from the openings rows, the kit's pieces leave them and they stay closed)",
+   "ticket": "FEAT.912",
+   "state": "settled"
+  },
+  {
    "id": "cave.opening_crown",
    "sees": "the shape of the rock at a cave's opening: where a side between two rooms the shell draws is open, framed or shut by a leaf, the hollow ends at the opening's own height (its way record's) under a rounded, ragged crown of rock and narrows there to its width, so no square slot runs up to the roof; and the ground of a room lies level up to the rock toward a neighbour with no way between them",
    "stage": "cave shell",
