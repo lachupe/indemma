@@ -32,3 +32,7 @@ Capture rooms: 5944 6164 6165
 
 - <storage>/topics/mapfix-1230/shots/MAPEDIT.1611/5944-player.png (door left of the house)
 - <storage>/topics/mapfix-1230/shots/MAPEDIT.1611/5944-overview.png
+
+## Note 2026-12-30
+
+Cause and scope: storage/topics/mapfix-1230/2396.md (one door on the map, 6161|6165; no bake). Fixed by Bugfixing in c55a819819 with tests/model_leaf_smoke.gd on fix/2389-found-doors-1230; released to that session. For the picture: 5944, pose 5130.47,20.91,705.54, heading 203.9, down 25.5.
