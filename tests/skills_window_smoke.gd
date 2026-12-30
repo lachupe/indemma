@@ -52,13 +52,10 @@ func run() -> void:
 	check(str(skills.rows["bash"]["kind"]) == "skill", "the kind outlives a new table")
 	skills.receive(Protocol.MMAPPER_CHAR_SKILLS, TABLE)
 	check(skills.exact_pct("bash") == 68, "back in the band, the figure is trusted again")
-	var told: int = skills.received
-	skills.receive(Protocol.MMAPPER_CHAR_SKILLS, {"complete": true, "paged": false, "rows": [
-		{"name": "Cure light", "knowledge": "Superb", "trained": false, "mana": 10}]})
-	check(skills.rows.size() == 5 and skills.received == told and not skills.rows.has("cure light"),
-		"the example table of `help train`, with no practice sessions line, is not the character's list: %s" % [skills.rows.keys()])
 	skills.receive(Protocol.MMAPPER_CHAR_SKILLS, {"sessionsLeft": 3, "complete": false, "paged": true, "rows": [TABLE["rows"][0]]})
-	check(skills.rows.size() == 5 and skills.whole, "a table the pager cut does not shorten a whole one: %s" % [skills.rows.keys()])
+	check(skills.rows.size() == 5 and not skills.whole, "a table the pager cut takes no line away: %s" % [skills.rows.keys()])
+
+	skills.receive(Protocol.MMAPPER_CHAR_SKILLS, TABLE)
 
 	# The window.
 	var window: Control = WindowScript.new()

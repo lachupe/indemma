@@ -115,8 +115,6 @@ func receive(package: String, payload: Variant) -> void:
 
 ## The general table: what is known is replaced by it. One cut short changes the lines it has and takes none away.
 func take_table(fields: Dictionary) -> void:
-	if not own_table(fields):
-		return
 	var previous: Dictionary = rows
 	rows = rows.duplicate() if Protocol.cut_short(fields) else {}
 	for one: Variant in fields.get("rows", []):
@@ -135,19 +133,12 @@ func take_table(fields: Dictionary) -> void:
 			"kind": str(kept.get("kind", ""))}
 	known = true
 	improved = {}
-	var complete: bool = bool(fields.get("complete", true))
-	if not complete and whole:
-		rows = previous.merged(rows, true)
-	whole = whole or complete
+	whole = not Protocol.cut_short(fields)
 	take_sessions(fields)
 	received += 1
 	due = false
 	asked_at = -1.0
 	changed.emit()
-
-static func own_table(fields: Dictionary) -> bool:
-	var left: Variant = fields.get("sessionsLeft")
-	return left is int or left is float
 
 ## A skill improved by use: the one MUME named, else the one last used from a slot within IMPROVED_WINDOW.
 func take_improved(fields: Dictionary) -> void:
