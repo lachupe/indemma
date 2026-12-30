@@ -84,3 +84,7 @@ Blockers / unverified: nothing seen in the game yet
 ## Decisions and evidence
 
 2026-12-30: acceptance 3 is not strictly met: FIX.2408's strip shows under the water at the bank openings of 13386 (<storage>/topics/edhil-1230/c2-rays.md). Open: FIX.2408 in the same package, or the strip named as known. The placement itself does not change.
+
+## Decisions and evidence
+
+2026-12-30 later: the note before this one is wrong in part. The escaping look starts inside the rock, so no player has it. Left for a player: a sliver between the jamb and the wall's cut end from a bank's edge (FIX.2408's branch closes it), and the rock's top ending short of built rooms seen from the raised camera (old, general, own ticket). See the correction on c2-rays.md.
