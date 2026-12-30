@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-e7"
+owner: "Ost-in-Edhil worker"
 track: "Bugfixing"
 verification: {"scenario": "No look from a doorway or a bank beside an opening into a built room ends on nothing between the floor, the jamb and the cut end of the wall; no rock before a framed doorway"}
 topic_plan: "self"
@@ -16,8 +16,8 @@ implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "m
 stage: "handed-over"
 branch: "mapedit/edhil-workshops@5a45d561bf"
 worktree: "mume3d-jamb-floor"
-stage_note: "Joined branch with FIX.2401 and FIX.2412, on main of 2026-12-30 22:05. Gate 6 of 6 Godot tests and 46 Python modules passed; handover_check ok. Held for a normal bake; found.json is refreshed by the coordinator on the landing map."
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "mume-e7", "machine": "archalpha", "worktree": "mume3d-jamb-floor", "branch": "mapedit/edhil-workshops@5a45d561bf", "started": "2026-12-30T21:45:29Z"}
+stage_note: "Lands only inside the joined branch mapedit/edhil-workshops with MAPEDIT.1813, FIX.2401, FIX.2408 and FIX.2412, in the next normal package. Reviewed: land. Gate passed, handover_check ok. The look in the game after the bake is still open."
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-jamb-floor", "branch": "mapedit/edhil-workshops@5a45d561bf", "started": "2026-12-30T21:45:29Z"}
 ---
 
 # FIX.2408 — At the corners of every cave opening into a built room a strip of the floor is missing
