@@ -75,3 +75,7 @@ fix/2392-map-reds-1230 @ eefd1af393, pushed, not landed. All four remaining caus
 ## Note 2026-12-30
 
 2026-12-30: the hand scale 1.0 for 2217/110143 (7cff42809c) is taken out of the branch: the user chose on FIX.2208 to measure a named house model by its own walls and roof; FIX.2208's branch cures that red.
+
+## Note 2026-12-30
+
+Land part taken out of bake1230e (4ba35e2d58 on fix/one-roof-keys-1230 restores main's building_fronts.py). Measured over 96 plan fronts on the bake's own world: 9 badly standing before, 12 after, none cured; 16 left unlaid; worse 110944 W, 8557 E, 9062 N; it also opened a 1.56 gap at 117177 north (pads of 117154 S and 117263 E moved) and lost the seat of 119773 N. The code is 8d16bad110 + 213e8aa2fb. Before it comes back: a plan with no spot at full size falls back to the fitted seat, sides beside moved pads are checked, and houses over water or a deep drop get a plinth or a moved outside (the user's look). The lid check part of 213e8aa2fb stays in.
