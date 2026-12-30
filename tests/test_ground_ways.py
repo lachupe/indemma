@@ -555,7 +555,7 @@ class Plan(unittest.TestCase):
             self.assertEqual(ground_anchor.walked(way), list(way["profile"]))
 
 
-class BehindTheLeaf(unittest.TestCase):
+class BehindTheSide(unittest.TestCase):
     CELLS = MappingProxyType({0: (-1, 0, 0), 1: (0, 1, 0), 2: (1, 0, 0), 3: (0, -1, 0)})
 
     def placed(self, side, flags=("DOOR",), rise=3.0, found=None):
@@ -566,13 +566,14 @@ class BehindTheLeaf(unittest.TestCase):
                 entry["flags"] += flags
         way = ground_plan.plan(ways, "1", "2")
         before = dict(way)
-        with mock.patch.object(boundary, "flight_door_side", return_value=side if found is None else found):
-            ground_plan.behind_leaf(ways, way, "Stairs lead up.  ")
+        with mock.patch.object(boundary, "flight_side", return_value=side if found is None else found):
+            ground_plan.behind_side(ways, way, "Stairs lead up.  ")
         return laid, before, way
 
     def test_the_flight_climbs_from_the_shared_side_into_the_upper_room(self):
-        for side, (along, index, sign) in enumerate(((0, 0, -1.0), (2, 2, -1.0), (0, 1, 1.0), (2, 3, 1.0))):
-            laid, _before, way = self.placed(side)
+        turns = ((0, 0, -1.0), (2, 2, -1.0), (0, 1, 1.0), (2, 3, 1.0))
+        for (side, (along, index, sign)), flags in itertools.product(enumerate(turns), ((), ("DOOR",))):
+            laid, _before, way = self.placed(side, flags)
             foot, head = way["a"], way["b"]
             plane = ground_ends.bounds(laid, "1", 0.0)[index]
             inside = ground_ends.bounds(laid, "2", ground_ends.EDGE_KEEP)
@@ -595,8 +596,8 @@ class BehindTheLeaf(unittest.TestCase):
                 share = (point[along] - foot[along]) / (head[along] - foot[along])
                 self.assertAlmostEqual(point[1], foot[1] + (head[1] - foot[1]) * share, places=3, msg=side)
 
-    def test_the_flight_keeps_its_place_without_a_door_a_step_or_a_leaf_in_the_side(self):
-        for given in ({"flags": ()}, {"rise": 0.0}, {"found": -1}):
+    def test_the_flight_keeps_its_place_without_a_step_or_an_opening_in_the_side(self):
+        for given in ({"rise": 0.0}, {"found": -1}):
             _laid, before, way = self.placed(2, **given)
             self.assertEqual(way, before, given)
 

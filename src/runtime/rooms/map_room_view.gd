@@ -867,14 +867,15 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != facing or not window.has("at") or not window.has("width"):
 			continue
 		var far: String = str(face.get("far", ""))
+		var flight: bool = not TypedRead.text(face, "stands").is_empty()
 		if not TypedRead.flag(face, "exit") \
-				or not (WayRecords.shuts(row) or leads_elsewhere(layout, owner, facing, far) or passes_under(layout, owner, facing, far)) or HouseDoor.kept_from(catalogue, row, owner):
+				or not (flight or WayRecords.shuts(row) or leads_elsewhere(layout, owner, facing, far) or passes_under(layout, owner, facing, far)) or HouseDoor.kept_from(catalogue, row, owner):
 			continue
 		var centre: float = opening_centre(layout, pieces, ways, id, owner, side, window)
 		var high: float = float(window.get("height", 0.0))
 		var opening := Vector3(centre, float(window["width"]) * 0.5, drop + high)
 		found.append(opening)
-		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high, not TypedRead.text(face, "stands").is_empty()):
+		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high, flight):
 			blind.append(opening)
 			if built_passage(catalogue, owner, far):
 				passage.append(opening)

@@ -115,14 +115,16 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 	var style: Dictionary = RoomBands.side_style(view, side, kind) if kind in ["stone", "hedge"] else {}
 	if str(style.get("kind", "")) == "ruin_wall" and kind == "stone" and not door and not face and RoomBands.open_country(view, side):
 		kind = "rock"
+	var climbed: bool = bool(step.get("climb", false)) or bool(step.get("ledge", false))
 	if face and bool(step.get("climb", false)) and bool(WayOpenings.through(view, step).get("hidden", false)):
 		step = unseen(step)
 	FrameBudget.begin(&"side.face", view.id)
 	if face:
 		var rise: float = float(step["rise"])
 		var tree: bool = str(step.get("kind", "")) == "tree"
-		var walled_off: bool = not tree and not bool(step.get("climb", false)) and not bool(step.get("ledge", false)) \
-			and RoomFaces.wall_holds_drop(RoomBuild.side(view, side), rise)
+		var walled_off: bool = not tree and RoomFaces.wall_holds_drop(RoomBuild.side(view, side), rise, climbed)
+		if walled_off and climbed and not view.surfaced:
+			RoomFaces.stand_blind(view, surface, side, plane, RoomFaces.in_piece(step, view.piece_span))
 		if kind == "stone" and tree:
 			for piece: Node in surface.get_children():
 				if piece is Node3D:

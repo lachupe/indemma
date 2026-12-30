@@ -57,6 +57,13 @@ class AFlightBesideItsOtherEnd(unittest.TestCase):
                 self.assertNotEqual(closure["kind"], "none", "the wall stands around the opening")
             self.assertTrue(made["doorway"], kind)
 
+    def test_each_room_names_the_side_its_open_flight_leaves_by(self):
+        step, _made = self.made()
+        self.assertEqual((boundary.flight_side(step, "1", "2"), boundary.flight_side(step, "2", "1")), (2, 0))
+        for given in ({"kind": "ladder"}, {"origin": "terrain"}, {"terrain": "FIELD"}, {"beside": False}):
+            step, _made = self.made(**given)
+            self.assertEqual(boundary.flight_side(step, "1", "2"), -1, given)
+
     def test_the_pierced_wall_has_a_way_row_with_a_window_on_both_faces(self):
         for kind in ("stairs", "winding", "slope"):
             step, _made = self.made(kind=kind)
@@ -120,10 +127,10 @@ class ADooredFlightBesideItsOtherEnd(unittest.TestCase):
 
     def test_each_room_names_the_side_its_doored_flight_leaves_by(self):
         step, _held, _made = self.made()
-        self.assertEqual((boundary.flight_door_side(step, "1", "2"), boundary.flight_door_side(step, "2", "1")), (2, 0))
+        self.assertEqual((boundary.flight_side(step, "1", "2"), boundary.flight_side(step, "2", "1")), (2, 0))
         for given in ({"kind": "ladder"}, {"origin": "terrain"}):
             step, _held, _made = self.made(**given)
-            self.assertEqual(boundary.flight_door_side(step, "1", "2"), -1, given)
+            self.assertEqual(boundary.flight_side(step, "1", "2"), -1, given)
 
     def test_a_climbed_way_or_a_terrain_default_keeps_the_doored_wall_whole(self):
         for given in ({"kind": "ladder"}, {"origin": "terrain"}):

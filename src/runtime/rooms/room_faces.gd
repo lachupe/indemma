@@ -118,10 +118,8 @@ static func in_piece(step: Dictionary, span: Vector2) -> Dictionary:
 static func full_wall(baked: Dictionary, gates: bool) -> bool:
 	return RoomBuild.wall_run(baked, -Grid.SIZE * 0.5, Grid.SIZE * 0.5, gates)
 
-## Whether the bake's wall alone holds a drop of `rise`: it runs the whole side and its courses stand, without a gap, from
-## the lower floor to the upper one.
-static func wall_holds_drop(baked: Dictionary, rise: float) -> bool:
-	return full_wall(baked, false) and wall_reach(baked, rise) >= maxf(rise, 0.0) - SidePieces.STANDS_FROM
+static func wall_holds_drop(baked: Dictionary, rise: float, gates: bool = false) -> bool:
+	return full_wall(baked, gates) and wall_reach(baked, rise) >= maxf(rise, 0.0) - SidePieces.STANDS_FROM
 
 static func wall_reach(baked: Dictionary, rise: float) -> float:
 	var reach: float = minf(rise, 0.0)

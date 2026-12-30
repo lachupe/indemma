@@ -626,6 +626,8 @@ func own_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if absf(point.x - opening.x) < opening.y - 0.1 and point.y > 0.3 and point.y < opening.z - 0.1:
 				held += 1
 		check(rows.drawn() and held == 0, "the face stands beside the doorway and not in it: %d points" % held)
+	var climbed: Dictionary = step_at(catalogue, overlay, "5426", Grid.SIDES.find("east"))
+	check((climbed.get("openings", []) as Array).size() == 1, "a stair without a door to the room beside opens the face it climbs: %s" % [climbed])
 	sloped_doorway("104156:east|104157:west")
 	for door: Array in [["38009", 0]]:
 		var doored: Dictionary = step_at(catalogue, overlay, str(door[0]), int(door[1]))

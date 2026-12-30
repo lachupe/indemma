@@ -64,15 +64,15 @@ def mark(way, w, laid, lo, hi, hand):
         ground_between.as_piece(way, "arrow", "side")
 
 
-def behind_leaf(ways, way, text):
+def behind_side(ways, way, text):
     if str(way.get("piece", "")) not in ("steps", "path"):
         return
     w, laid = ways.w, ways.laid
     lo, hi, a, b = str(way["lo"]), str(way["hi"]), way["a"], way["b"]
-    if abs(b[1] - a[1]) <= FLAT or not mapped_door(w, lo, hi):
+    if abs(b[1] - a[1]) <= FLAT:
         return
     low_id, high_id = (lo, hi) if a[1] < b[1] else (hi, lo)
-    side = boundary.flight_door_side(w, low_id, high_id)
+    side = boundary.flight_side(w, low_id, high_id)
     if side < 0:
         return
     low, high = (a, b) if a[1] < b[1] else (b, a)
@@ -90,7 +90,7 @@ def behind_leaf(ways, way, text):
     ends = v.v3(*foot), v.v3(*head)
     laid_way = ground_between.between(laid, *(ends if a[1] < b[1] else ends[::-1]), False, "stairs", laid_model=True)
     way.update({key: laid_way[key] for key in ("a", "b", "profile", "rise", "run")})
-    ground_between.as_piece(way, "steps", "flight door")
+    ground_between.as_piece(way, "steps", "flight")
     ground_look.look_of(way, "", text, "|".join(sorted((lo, hi))))
 
 
