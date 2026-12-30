@@ -8,12 +8,13 @@ const DEPTH_RATIO: float = 0.38
 const SINK: float = 0.9
 const HEAP_STONES: Array[String] = ["grey_boulder", "cobble_a", "cobble_b"]
 const HEAP_KINDS: int = 3
-const HEAP_TRIANGLES: int = 375
+const HEAP_TRIANGLES: int = 225
 const HEAP_MERGE_ANGLE: float = 60.0
 const HEAP_SPLIT_ANGLE: float = 25.0
 const HEAP_BASE: float = 0.08
 const HEAP_SIZE := Vector2(0.6, 1.5)
 const HEAP_CELL: float = 0.14
+const HEAP_OPENING: float = 6.65
 const HEAP_RISE: float = 0.8
 const HEAP_CORE: float = 0.55
 const HEAP_FACE: float = 0.66
@@ -95,11 +96,12 @@ static func heaped(pool: Array[String], half: float, tall: float, one_sided: boo
 			places.append([])
 	if stones.is_empty():
 		return null
-	scatter_heap(places, half, tall, one_sided, rng)
+	var grow: float = maxf(1.0, sqrt(half * tall / HEAP_OPENING))
+	scatter_heap(places, half, tall, one_sided, grow, rng)
 	var cores := PackedFloat32Array()
 	for stone: WholeStone in stones:
 		cores.append(stone.core)
-	close_heap(places, cores, half, tall, core_depth(one_sided), rng)
+	close_heap(places, cores, half, tall, core_depth(one_sided), grow, rng)
 	var out := ArrayMesh.new()
 	for kind: int in range(stones.size()):
 		var placed: Array = places[kind]
@@ -119,10 +121,11 @@ static func heaped(pool: Array[String], half: float, tall: float, one_sided: boo
 	out.set_meta(FarLevels.MADE, false)
 	return out
 
-static func scatter_heap(places: Array[Array], half: float, tall: float, one_sided: bool, rng: RandomNumberGenerator) -> void:
+static func scatter_heap(places: Array[Array], half: float, tall: float, one_sided: bool, grow: float,
+		rng: RandomNumberGenerator) -> void:
 	var depth: float = clampf(tall * DEPTH_RATIO, DEPTH, MAX_DEPTH)
 	var core: Vector2 = core_depth(one_sided)
-	scatter(places, half, tall, HEAP_CORE, PackedFloat32Array(), Vector3(0.0, core.x, core.y), 0.0, rng)
+	scatter(places, half, tall, HEAP_CORE, PackedFloat32Array(), Vector3(0.0, core.x, core.y), 0.0, grow, rng)
 	var faces: Array[float] = [1.0, -1.0]
 	if one_sided:
 		faces = [1.0]
@@ -135,19 +138,19 @@ static func scatter_heap(places: Array[Array], half: float, tall: float, one_sid
 			outline.append(rng.randf_range(-0.18, 0.18))
 		outline.append(rng.randf_range(0.0, TAU))
 		var bulge: float = depth * HEAP_BULGE
-		scatter(places, half, tall, HEAP_FACE, outline, Vector3(bulge, back, back + 0.2), face, rng)
+		scatter(places, half, tall, HEAP_FACE, outline, Vector3(bulge, back, back + 0.2), face, grow, rng)
 		for _filler: int in range(HEAP_FILLERS):
 			var up: float = pow(rng.randf(), 1.4) * 0.7
 			var y: float = SINK + (tall - SINK) * up
 			var x: float = rng.randf_range(-1.0, 1.0) * heap_wide(outline, tall, y, 1.0)
 			var deep: float = bulge * pow(1.0 - up, 0.9) + back + rng.randf_range(0.45, 0.65)
-			put_stone(places, Vector3(x, y, deep * face), rng.randf_range(HEAP_SIZE.x, 0.8), rng)
+			put_stone(places, Vector3(x, y, deep * face), rng.randf_range(HEAP_SIZE.x, 0.8) * grow, rng)
 
 static func core_depth(one_sided: bool) -> Vector2:
 	return Vector2(0.4, 0.5) if one_sided else Vector2(-0.1, 0.1)
 
 static func close_heap(places: Array[Array], cores: PackedFloat32Array, half: float, tall: float, depth: Vector2,
-		rng: RandomNumberGenerator) -> void:
+		grow: float, rng: RandomNumberGenerator) -> void:
 	var disks := PackedVector3Array()
 	for kind: int in range(places.size()):
 		for placed: Transform3D in places[kind]:
@@ -163,24 +166,24 @@ static func close_heap(places: Array[Array], cores: PackedFloat32Array, half: fl
 					covered = true
 					break
 			if not covered:
-				var size: float = rng.randf_range(HEAP_SIZE.x, 0.9)
+				var size: float = rng.randf_range(HEAP_SIZE.x, 0.9) * grow
 				var kind: int = put_stone(places, Vector3(x, y, rng.randf_range(depth.x, depth.y)), size, rng)
 				disks.append(Vector3(x, y, cores[kind] * size))
-			x += HEAP_CELL
-		y += HEAP_CELL
+			x += HEAP_CELL * grow
+		y += HEAP_CELL * grow
 
 static func scatter(places: Array[Array], half: float, tall: float, core: float, outline: PackedFloat32Array, depth: Vector3,
-		face: float, rng: RandomNumberGenerator) -> void:
+		face: float, grow: float, rng: RandomNumberGenerator) -> void:
 	var low: float = SINK - 0.25
-	var columns: int = ceili(2.0 * half / HEAP_CELL)
-	var rows: int = ceili((tall - low) / HEAP_CELL)
+	var columns: int = ceili(2.0 * half / (HEAP_CELL * grow))
+	var rows: int = ceili((tall - low) / (HEAP_CELL * grow))
 	var cells := PackedVector3Array()
 	for column: int in range(columns):
 		for row: int in range(rows):
 			var x: float = -half + (column + 0.5) * 2.0 * half / columns
 			var y: float = low + (row + 0.5) * (tall - low) / rows
 			if face == 0.0 or (absf(x) < heap_wide(outline, tall, y, x) and y < heap_top(outline, half, x)):
-				cells.append(Vector3(y + rng.randf() * HEAP_RISE, x, y))
+				cells.append(Vector3(y + rng.randf() * HEAP_RISE * grow, x, y))
 	cells.sort()
 	var disks := PackedVector3Array()
 	for cell: Vector3 in cells:
@@ -193,7 +196,7 @@ static func scatter(places: Array[Array], half: float, tall: float, core: float,
 		if taken:
 			continue
 		var up: float = clampf((spot.y - low) / (tall - low), 0.0, 1.0)
-		var size: float = clampf(1.45 - 0.75 * up + rng.randf_range(-0.18, 0.18), HEAP_SIZE.x, HEAP_SIZE.y)
+		var size: float = clampf(1.45 - 0.75 * up + rng.randf_range(-0.18, 0.18), HEAP_SIZE.x, HEAP_SIZE.y) * grow
 		var radius: float = core * size
 		var at := Vector2(spot.x + rng.randf_range(-0.3, 0.3) * radius, spot.y + rng.randf_range(0.0, 0.55) * radius)
 		at = Vector2(clampf(at.x, -half + radius * 0.8, half - radius * 0.8), minf(at.y, tall - radius * 0.6))
