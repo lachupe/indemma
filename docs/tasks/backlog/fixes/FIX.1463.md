@@ -59,3 +59,7 @@ Held. The trunk half is proven (106310, 107037 are off the old drawer). Missing:
 ## Seen on main 2026-12-30 (Bugfixing)
 
 Picture run on main bfe3f8e1bf (storage/topics/bugfixing-1230/pics-main-bfe3f8e1bf: angmar-a, angmar-a-in, angmar-b): 102797 Dark Road lies under the citadel's flat stone roof, joined to it; 102825 Passage too. No question for the user is left: MAPEDIT.47 holds the user's words ('It is a citadel, so need roofs') and that the Dark Roads and the Black Square are 'walled, open on top: the user's 2026-10-15 answer'. So the passages, checkpoints and halls (INDOORS) keep the flat stone roof, and the roads and squares (CITY: 102796, 102797, 102799-102807, 102816-102823) stand open. 102797's roof is a step back from 16 Oct; only 102797 and 102825 were looked at. Look for what replaced map_buildings.off_streets().
+
+## Note 2026-12-30
+
+House kit, 2026-12-30: decided by the texts and MAPEDIT.47: passages 102824, 102825, 102830, 102835 keep a roof ("rounded ceiling", "barrel roof"); the Dark Roads and the Black Square are open on top. Being built on fix/1463-angmar-roads-1230 for a later bake.
