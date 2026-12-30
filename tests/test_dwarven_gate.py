@@ -28,7 +28,7 @@ class DwarvenGreatGate(unittest.TestCase):
         for name in dwarven_gate.PARTS:
             with self.subTest(name=name):
                 mesh = part_mesh.read(path(name))
-                self.assertEqual([s["surface"] for s in mesh], ["dwarven_stone"])
+                self.assertEqual([s["surface"] for s in mesh], ["dwarven_gate"])
                 self.assertLessEqual(part_mesh.triangles(mesh), CAPS[name])
                 self.assertEqual(part_mesh.open_edges(mesh), 0)
                 self.assertEqual(part_mesh.turned_away(mesh), 0)

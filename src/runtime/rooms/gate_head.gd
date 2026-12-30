@@ -18,7 +18,7 @@ static func holes(view: MapRoomView, catalogue: MapCatalogue, turn: int, scale: 
 		if TypedRead.text(doorway, "piece") != "gate" or height <= WallPieces.HEIGHT:
 			continue
 		var at := window_at(WayRecords.side_row(catalogue, view.id, Grid.SIDES[side]), view.id)
-		made.append(hole(side, turn, at, TypedRead.num(opening, "width") / scale, height / scale))
+		made.append(hole(side, turn, at, TypedRead.num(opening, "width"), height, scale))
 	return made
 
 static func window_at(row: Dictionary, id: String) -> Vector2:
@@ -29,12 +29,12 @@ static func window_at(row: Dictionary, id: String) -> Vector2:
 			return Vector2(TypedRead.num_of(at[0]), -TypedRead.num_of(at[1]))
 	return Vector2.ZERO
 
-static func hole(side: int, turn: int, at: Vector2, width: float, height: float) -> Array:
+static func hole(side: int, turn: int, at: Vector2, width: float, height: float, scale: float = 1.0) -> Array:
 	var normals: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 	var normal := normals[side]
 	var axis := Vector3(absf(normal.z), 0.0, absf(normal.x))
 	var centre := normal * Grid.SIZE * 0.5 + axis * Vector3(at.x, 0.0, at.y).dot(axis)
-	return [Basis(Vector3.UP, -turn * PI / 2.0) * centre, width * 0.5, height]
+	return [Basis(Vector3.UP, -turn * PI / 2.0) * centre, width * 0.5, height / scale]
 
 static func panels(gates: Array, from: Vector3, to: Vector3, normal: Vector3, bottom: float, top: float) -> Array:
 	var run := to - from

@@ -110,7 +110,9 @@ the composer's usual 4.0 m and taller than the wall: `way_gap()` in `bake/side_p
 `src/runtime/rooms/gate_head.gd` leaves the ceiling's wall out over its opening. A crown of two tiers round one great gem rises over a rune frieze. Each leaf is half the
 way, 2.5 x 6.2 x 0.3: wrought iron with a stepped fret in low relief towards the hall, one smooth stone plane towards the walkway, flush with the frame, inlaid along its
 hinge side and head and never along the meeting edge. `python3 -m tools.house_lab.dwarven_gate --out assets/house_parts/dwarven` models both (frame at most 10,000
-triangles, leaf 600); `tests/test_dwarven_gate.py` holds them.
+triangles, leaf 600); `tests/test_dwarven_gate.py` holds them. Their finish is `dwarven_gate` in
+`data/house_kit/materials.json`: smooth fine stone, the dwarves' bronze inlay and cool grey wrought iron. A part's surface is its material's name there, and each
+corner's slot picks the body (stone), the inlay or the iron; the vertex colour is only the tone.
 
 `assets/house_parts/elven/gate-wide.glb` is the elven one: 4.4 x 4.15 x 1.4, a pointed arch 2.8 x 3.6 m clear, one closed surface alike on both faces. `tools/blender/elven_gates.py` models it; the ashlar,
 the frieze and the vine round the arch are laid out of the picture of the kit's own `gate-open`.

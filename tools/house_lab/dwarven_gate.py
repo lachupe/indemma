@@ -8,9 +8,10 @@ from pathlib import Path
 import numpy as np
 
 from tools.house_lab import ring_parts as R
-from tools.house_lab.dwarven_parts import BRONZE, FINISH, IRON, STONE, face, join, lid
+from tools.house_lab.dwarven_parts import BRONZE, IRON, STONE, face, join, lid
 
 FRAME, LEAF = "great-gate", "great-gate-leaf"
+FINISH = "dwarven_gate"
 CLEAR_HALF, CLEAR_HEAD = 2.5, 6.2
 LINTEL = 6.5
 LEAF_DEEP, LEAF_FACE = 0.15, -0.07
@@ -23,7 +24,7 @@ HIGH = 11.2
 
 GOLD, COPPER = (0.9, 0.9, 0.74), (0.74, 0.6, 0.56)
 BLUE, DEEP_BLUE, GREEN, RED = (0.44, 0.54, 0.68), (0.27, 0.34, 0.47), (0.44, 0.56, 0.5), (0.6, 0.42, 0.37)
-IRON_BODY, STEEL, FIELD = (0.74, 0.87, 1.0), (0.48, 0.56, 0.68), (0.95, 0.95, 0.95)
+IRON_BODY, STEEL, FIELD = (0.62, 0.64, 0.68), (0.96, 0.98, 1.0), (0.95, 0.95, 0.95)
 
 
 def toned(made, corners, tone, slot):
@@ -238,7 +239,7 @@ def rivet(made, x, y, back, front, size=0.055):
 
 
 def strap(made, x0, x1, y0, y1, rivets, back=LEAF_FACE):
-    block(made, x0, y0, x1, y1, back, -0.135, STEEL, STONE, 0.02)
+    block(made, x0, y0, x1, y1, back, -0.135, STEEL, IRON, 0.02)
     for x in rivets:
         rivet(made, x, (y0 + y1) / 2, -0.135, -0.15)
 
@@ -313,19 +314,19 @@ def leaf(made):
         strap(made, -half, min(half, step_half(y1) - half) - 0.02, y0, y1, [half - 0.3 - i * (wide - 0.55) / 2 for i in range(3)])
     for x in (-half + 0.03, half - 0.2):
         for (_, low), (high, _) in pairwise([*strap_rows(), (CLEAR_HEAD - 0.4, 0.0)]):
-            block(made, x, low, x + 0.14, high, LEAF_FACE, -0.125, STEEL, STONE)
+            block(made, x, low, x + 0.14, high, LEAF_FACE, -0.125, STEEL, IRON)
     low, high = strap_rows()[1][1], strap_rows()[2][0]
     centre, tall = (low + high) / 2, 1.0
-    for i, (out, tone, slot) in enumerate(((0.8, STEEL, STONE), (0.66, GOLD, BRONZE), (0.52, IRON_BODY, IRON), (0.34, COPPER, BRONZE))):
+    for i, (out, tone, slot) in enumerate(((0.8, STEEL, IRON), (0.66, GOLD, BRONZE), (0.52, IRON_BODY, IRON), (0.34, COPPER, BRONZE))):
         prism(made, [(-half, centre - tall * out / 0.8), (-half + out * wide / 1.95, centre), (-half, centre + tall * out / 0.8)],
               LEAF_FACE, -0.09 - i * 0.015, tone, slot)
     facet(made, -half + 0.2, centre, 0.18, 0.3, -0.14, -0.14, -0.149, BLUE, STONE)
     for foot, rise in ((low + 0.06, 1), (high - 0.06, -1)):
         for i, reach in enumerate((1.95, 1.4, 0.85)):
             a, b = sorted((foot + rise * i * 0.27, foot + rise * (i + 1) * 0.27))
-            block(made, -half + 0.17, a, -half + 0.17 + reach, b, LEAF_FACE, -0.1 - i * 0.012, STEEL, STONE)
+            block(made, -half + 0.17, a, -half + 0.17 + reach, b, LEAF_FACE, -0.1 - i * 0.012, STEEL, IRON)
     top = strap_rows()[2][1]
-    block(made, -half + 0.3, top + 0.12, half - 0.62, top + 0.24, LEAF_FACE, -0.115, STEEL, STONE)
+    block(made, -half + 0.3, top + 0.12, half - 0.62, top + 0.24, LEAF_FACE, -0.115, STEEL, IRON)
 
 
 PARTS = {FRAME: frame, LEAF: leaf}
