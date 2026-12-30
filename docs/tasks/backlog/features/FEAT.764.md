@@ -53,3 +53,7 @@ The user, 2026-12-24, shown <storage>/verify-queue/plan-1224/MAPEDIT.1116/12112-
 ## House kit's plan 2026-12-24
 
 Two parts. (1) This place gets its own model, since its words are no village of cross-roofed houses: 12112 "structures, which have been covered with mud and thorny branches, and walled around by the same"; 12334 "walled with sheaves of grey-brown brush and thatched over with mud and canes ... one continuous room". So a low mound of joined huts of brush, cane and mud inside a thorn wall. (2) The common village symbol (TownModel.village) for every other place of the village family: small houses of the kit in place of the made-up blocks, built with the small-town work (FEAT.691). Starts after the small towns branch feat/city-miniatures-1224 is through its review, same files.
+
+## Note 2026-12-31
+
+31 Dec: House kit starts it on feat/764-village-symbol-1231. The ring of toy huts is the code symbol TownModel.village(), drawn at 7 places (Jasper's Tavern 11969 east, the farm 104576 east, Beorn's farmstead 115027 east, Hidden Village 12112 south, the small village 14094 east, the bandit camp 117013 south, Dwaling 17242 north), and a stone town symbol at the orc camp 115247 north. Plan: approved models or kit houses by each place's words, no bake. The field wall through Jasper's Tavern and the fence through the farm at 117418 east need the next bake. Study: storage/topics/toy-miniatures-1231/FINDINGS.md.
