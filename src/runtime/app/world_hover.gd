@@ -21,8 +21,8 @@ var _row: ThingOutlines.Thing = null
 static func warm_drawn() -> Array[Dictionary]:
 	return [{"material": rim(), "on": [ShaderWarmup.ON_FIGURES, ShaderWarmup.ON_KITS]}]
 
-static func rim(colour: Color = Color.WHITE, strength: float = ThingOutlines.HOVER_STRENGTH) -> ShaderMaterial:
-	return MaterialLibrary.shaded_with(SHADER, {"rim_color": colour, "rim_strength": strength})
+static func rim(colour: Color = Color.WHITE, strength: float = ThingOutlines.HOVER_STRENGTH, fill: float = 0.0) -> ShaderMaterial:
+	return MaterialLibrary.shaded_with(SHADER, {"rim_color": colour, "rim_strength": strength, "rim_fill": fill})
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -106,6 +106,7 @@ func light_row(ports: Contexts, hud: Hud) -> bool:
 		_row = ThingOutlines.Thing.new()
 		_row.figure = view
 		_row.colour = colour
+		_row.fill = 0.0
 	outlines.hover(_row, true)
 	_resting.drop()
 	zone = ""
@@ -214,6 +215,7 @@ static func hovered_thing(ports: Contexts, thing_card: ThingCard, ground_loot: G
 	match kind:
 		"mob", "player":
 			thing.figure = figure_of(ports, kind, context)
+			thing.fill = 0.0
 		"door":
 			thing.meshes = door_meshes(ports, TypedRead.text(context, "dir"))
 		"item":
@@ -231,6 +233,7 @@ static func hovered_thing(ports: Contexts, thing_card: ThingCard, ground_loot: G
 				var icon: Variant = loot.get("icon")
 				if icon is Node:
 					var shown: Node = icon
+					thing.pictures = GroundItemsView.pictures_of(shown)
 					var named: Node = shown.get_node_or_null("Name")
 					if named != null:
 						thing.words.append(named)

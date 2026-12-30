@@ -6,6 +6,68 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — Keep the five dungeon rooms in place when the stair belongs to the city. Only the prior base coordinates change.
+
+## 2026-12-30 — A room built over another no longer has its outer walls laid twice.
+
+## 2026-12-30 — Farmer Maggot's house has one thatched roof, and the Circular Temple in Fornost has a court and a round tower beside it.
+
+## 2026-12-30 — Fornost's halls, Tharbad's water gate and the refugees' pavilion wear roofs of their own, and Astroc's hall a dome of light and dark stone.
+
+## 2026-12-30 — A ruined elven wall closed over a doorway keeps its ruined stones.
+
+## 2026-12-30 — One more small hobbit home has a round-doored smial outside.
+
+## 2026-12-30 — Two ruined inns and a tumbled tower house now stand as broken stone buildings.
+
+## 2026-12-30 — Six small homes, stables and farm buildings now stand as houses of their own outside.
+
+## 2026-12-30 — Fornost's Grand Hall of Red no longer wears a small timber house.
+
+## 2026-12-30 — The top of Caras Galadhon's green wall is edged with turf instead of stone.
+
+## 2026-12-30 — The house with the pipeweed lounge in the Grey Havens wears its own roof.
+
+## 2026-12-30 — A house model can now stand on one room of a larger building.
+
+## 2026-12-30 — Bree's East Gate sounds like an iron gate again and can be seen through.
+
+## 2026-12-30 — Adjoining tower rooms no longer show a narrow slit in their side walls.
+
+## 2026-12-30 — The caravanserai's house stands two rooms west and two south of the clearing.
+
+## 2026-12-30 — A house model can now stand on one room of a larger building.
+
+## 2026-12-30 — Fornost's town now stands right beside the Old Castle's hill.
+
+## 2026-12-30 — Kit houses keep their own outside where a door became narrower.
+
+## 2026-12-30 — A house model can now stand on one room of a larger building.
+
+## 2026-12-30 — A package resumed after a failed bake goes back to the failed step at once; the checks left out run after the bake, before the landing (BAKE.171)
+
+## 2026-12-30 — Fornost's town stands closer to the Old Castle, which is smaller and has a much lower tower.
+
+## 2026-12-30 — From the room above Fornost's gate you see the portcullis below again.
+
+## 2026-12-30 — The dyer's workshop in the Blue Mountains keeps its built walls.
+
+## 2026-12-30 — The cliff on Fornost's west side is much lower and no longer towers over the whole town.
+
+## 2026-12-30 — In Fornost's gate tower you can see the open way east again instead of a wall.
+
+## 2026-12-30 — The chasm trail keeps its cut rock.
+
+## 2026-12-30 — Houses beside a narrow street keep their plaster walls instead of a bare timber frame.
+
+## 2026-12-30 — No strip of house wall with windows stands past the end of its house any more.
+
+## 2026-12-30 — Chiselled and squared rooms keep their builders' walls.
+
+## 2026-12-30 — The chamber under the large tree by the East Road is a place of its own, and the flat grey square above it is gone.
+
+## 2026-12-30 — The caves under Weathertop and other rooms their descriptions call rock are drawn as caves instead of brick halls.
+
 ## 2026-12-30 — A question from MUME that waits for an answer now pops up with a button for each answer, and the game sends nothing by itself while it is open.
 
 ## 2026-12-30 — A closed gate or door now stands in its opening even before you have seen the room behind it.
@@ -235,65 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — A hidden door's cover is now cut from the same stone, colour and form as the wall around it.
 
 ## 2026-12-29 — The distant town loads with the riverside market in place.
-
-## 2026-12-29 — none needed, the change comes with the house kit branch
-
-## 2026-12-29 — Tower roofs are counted as the towers they are drawn as.
-
-## 2026-12-29 — the Bruinen's ravine under Rivendell is as narrow as its river, without a dry shelf on either side
-
-## 2026-12-29 — the pond at the Bree pier is water seen from inside the town's own view as well
-
-## 2026-12-29 — The gate on the south side of the upper room at the Last Bridge fortress stands where the steps lead down.
-
-## 2026-12-29 — none, a test only.
-
-## 2026-12-29 — Rooms no longer look damaged because something nearby or underfoot is.
-
-## 2026-12-29 — A wooden hut beside rooms cut in rock keeps its wooden walls.
-
-## 2026-12-29 — A house and its cellar or upper room are built of the same walls again.
-
-## 2026-12-29 — Towers keep their walls where a house shares one roof.
-
-## 2026-12-29 — A room with one window now shows one window, on the wall its words name.
-
-## 2026-12-29 — The riverside shops face the newly opened bank.
-
-## 2026-12-29 — The drain meets the south wall of Tharbad’s east water gate.
-
-## 2026-12-29 — Tharbad’s alleys narrow between broad turns and open out onto the main roads.
-
-## 2026-12-29 — The western Greyflood runs clear of Tharbad’s streets and shops. West Alley leads to a wooden pier over the water.
-
-## 2026-12-29 — The market house stays beside Black Moon Street in the miniature view.
-
-## 2026-12-29 — The Tharbad loading model follows the new stair wing.
-
-## 2026-12-29 — Hedges and fences between two rooms stay see-through while they are in front of you.
-
-## 2026-12-29 — The distant roofs of Tharbad follow their lots when the streets change.
-
-## 2026-12-29 — A wall with a painting on it no longer stays a ghost.
-
-## 2026-12-29 — Coming back out of a house no longer leaves rooms with their walls cut off.
-
-## 2026-12-29 — Stairs going up and down from one room can share one spiral column instead of overlapping side by side.
-
-## 2026-12-29 — Tharbad’s eastern river gate clears Back Alley, where muddy footprints lead to the wall stairs.
-
-## 2026-12-29 — Tharbad’s stable now stands on the Greyflood bank, with a narrow lane between it and the market house.
-
-## 2026-12-29 — The dry floor of Gabil Felak is dressed smooth beneath the rough cavern walls.
-
-## 2026-12-29 — Stone shoulders frame the return to the sloping hall from the apartments.
-
-## 2026-12-29 — The rock above Gabil Felak continues past the wall heads to hide the adjacent roofs.
-
-## 2026-12-29 — Walls, roofs and floors no longer stay see-through after you walk on, or turn solid while they stand in front of you; models that load late open up like the rest.
-
-## 2026-12-29 — Walls and gates that still used the old models now use the new ones.
-
-## 2026-12-29 — The craft hall banners hang on the north wall. From the walkway a smooth stone face covers the exposed vault above the entrance.
-
-## 2026-12-29 — The Blue Mountains entrance has a wider carved frame and two iron doors with smooth stone backs.

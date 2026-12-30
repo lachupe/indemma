@@ -9084,7 +9084,7 @@
 			"suppress": ["house"]
 		},
 		"mume:2719631": {
-			"local": {"at": [230.0, -189.0, 2.0], "evidence": "MAPEDIT.439 (the user, 2026-11-07: \"this and western room should be placed next to northern rooms, it is one level\"): the Chamber of the Master Assassin on the storey of Before the Double Doors (93833, 230,-188,2), south of it, where its north exit leads from; it stood one storey lower. Undo: drop this line (spec hand-20261107-tharbad-sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [229.0, -180.0, 0.0]}
+			"local": {"at": [230.0, -189.0, 2.0], "evidence": "MAPEDIT.439 (the user, 2026-11-07: \"this and western room should be placed next to northern rooms, it is one level\"): the Chamber of the Master Assassin on the storey of Before the Double Doors (93833, 230,-188,2), south of it, where its north exit leads from; it stood one storey lower. Undo: drop this line (spec hand-20261107-tharbad-sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [230.0, -180.0, -1.0]}
 		},
 		"mume:272145": {
 			"position": {"at": [393.0, -59.0, 0.0], "evidence": "Junction in the Trail (7537) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [394.0, -59.0, 0.0]}
@@ -10745,7 +10745,7 @@
 		"mume:4366705": {
 			"masonry": "natural", "wall_kits_by_side": {"south": "finish_mould"},
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"The walls are jagged, with shards of rock sticking out\"; 'The southern wall is different from the rest in that it is covered in slime'. Undo: drop `masonry`, `wall_kits_by_side` and this note.",
-			"local": {"at": [229.0, -188.0, 1.0], "evidence": "MAPEDIT.489 \"this room may be normal sized\" (the user, MAPEDIT.489, 2026-11-07): An Ascending Passage in a full cell Undo: drop this line (spec hand_20261107_tharbad_sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [224.0, -188.0, 0.0]},
+			"local": {"at": [229.0, -188.0, 1.0], "evidence": "MAPEDIT.489 \"this room may be normal sized\" (the user, MAPEDIT.489, 2026-11-07): An Ascending Passage in a full cell Undo: drop this line (spec hand_20261107_tharbad_sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [224.0, -188.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.489 \"this room may be normal sized\" (the user, MAPEDIT.489, 2026-11-07); the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "in": "local", "origin": "hand"}
 		},
 		"mume:4367437": {
@@ -14218,7 +14218,7 @@
 			"local": {"at": [450.0, -92.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9244), its words: \"The eastern wall of the hall continues unabated with no break that can be seen.\". today x 449.5 y -92.5 1x1 storey 0 floor 0; after x 449.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [450.0, -92.0, 0.0]}
 		},
 		"mume:7960195": {
-			"local": {"at": [230.0, -190.875, 0.0], "evidence": "MAPEDIT.488 (the user, 2026-11-07, at A Storage Cave 11668: \"no need squeezing this room with the northern one\"): the Storage Cave is a full cell (MAPEDIT.488 in hand-20261107-tharbad-sewers); A Deserted Cave 11669 north of it fills the gap between it and A Dark Niche 11637 (1 x 1.25, -191.5 to -190.25), so its way south meets instead of leaving a gap. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [225.0, -191.0, -1.0]},
+			"local": {"at": [230.0, -190.875, 0.0], "evidence": "MAPEDIT.488 (the user, 2026-11-07, at A Storage Cave 11668: \"no need squeezing this room with the northern one\"): the Storage Cave is a full cell (MAPEDIT.488 in hand-20261107-tharbad-sewers); A Deserted Cave 11669 north of it fills the gap between it and A Dark Niche 11637 (1 x 1.25, -191.5 to -190.25), so its way south meets instead of leaving a gap. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [225.0, -190.0, -2.0]},
 			"size": {"cells": [1.0, 1.25], "evidence": "MAPEDIT.488 (the user, 2026-11-07, at A Storage Cave 11668; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-tharbad)", "in": "local", "origin": "hand"}
 		},
 		"mume:796273": {
@@ -14379,7 +14379,7 @@
 		"mume:8113207": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"This cave is quite large\". Undo: drop `masonry` and this note.",
-			"local": {"at": [230.0, -192.0, 0.0], "evidence": "MAPEDIT.488 \"no need squeezing this room with the northern one\" (the user, MAPEDIT.488, 2026-11-07): A Storage Cave in its own cell south of A Deserted Cave (11669), over An Old Treasure Cave (11667, 230,-192, a storey down) Undo: drop this line (spec hand_20261107_tharbad_sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [225.0, -192.0, -1.0]},
+			"local": {"at": [230.0, -192.0, 0.0], "evidence": "MAPEDIT.488 \"no need squeezing this room with the northern one\" (the user, MAPEDIT.488, 2026-11-07): A Storage Cave in its own cell south of A Deserted Cave (11669), over An Old Treasure Cave (11667, 230,-192, a storey down) Undo: drop this line (spec hand_20261107_tharbad_sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [225.0, -191.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.488 \"no need squeezing this room with the northern one\" (the user, MAPEDIT.488, 2026-11-07); the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "in": "local", "origin": "hand"}
 		},
 		"mume:8115811": {
@@ -14517,7 +14517,7 @@
 			"position": {"at": [405.0, -54.0, 0.0], "evidence": "Branch of the Bruinen (7605) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -54.0, 0.0]}
 		},
 		"mume:8271923": {
-			"local": {"at": [229.0, -189.0, 2.0], "evidence": "MAPEDIT.439 (the user, 2026-11-07: \"this and western room should be placed next to northern rooms, it is one level\"): the Cramped Antechamber west of the Chamber of the Master Assassin (74858 east exit), on the same storey as the northern rooms. Undo: drop this line (spec hand-20261107-tharbad-sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [228.0, -180.0, 0.0]},
+			"local": {"at": [229.0, -189.0, 2.0], "evidence": "MAPEDIT.439 (the user, 2026-11-07: \"this and western room should be placed next to northern rooms, it is one level\"): the Cramped Antechamber west of the Chamber of the Master Assassin (74858 east exit), on the same storey as the northern rooms. Undo: drop this line (spec hand-20261107-tharbad-sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [229.0, -180.0, -1.0]},
 			"region": "eriador"
 		},
 		"mume:8273143": {
@@ -26494,6 +26494,16 @@
 			"origin": "hand",
 			"parent": "space:the-dwarven-halls-of-the-blue-mountains",
 			"rooms": ["mume:10001746"]
+		},
+		"stack:mm:119840": {
+			"display": "miniature",
+			"evidence": "FIX.52 V (a building outside the towns, the user's answer 3): Maling's Chamber of Lightning (MMapper: 383,-9) straight over Mirasantika's Chamber (119840, 382,-9) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn (the user, 2026-10-03) (tools/place_by_hand.py, outside-towns)",
+			"front": "mume:954572 east",
+			"name": "Mirasantika's Chamber",
+			"number": 1927,
+			"origin": "hand",
+			"portals": {"mume:954572 east": {"own": true}},
+			"rooms": ["mm:119840", "mm:119841"]
 		}
 	},
 	"terrain": {},

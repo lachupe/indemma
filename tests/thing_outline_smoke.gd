@@ -14,6 +14,9 @@ const ORC: int = 11
 const CHEST: int = 0
 const CORPSE: int = 1
 const SECOND_CHEST: int = 2
+const CUT_OUT: int = 4
+const SWORD: int = 6
+const TORCH: int = 7
 const FIXTURES: Dictionary[int, Array] = {
 	3: ["a large bulletin board", "A large bulletin board, entitled \"Chronicles\", is mounted here."],
 	4: ["a marble fountain", "A marble fountain stands here."],
@@ -56,6 +59,12 @@ static func fixture(index: int) -> Dictionary:
 	found["container"] = false
 	return found
 
+static func thrown(index: int, named: String, keyword: String) -> Dictionary:
+	var found: Dictionary = thing(index, named.capitalize() + " lies here.", keyword)
+	found["name"] = named
+	found["container"] = false
+	return found
+
 func stand_props() -> void:
 	var view: Node3D = app.window.views["2"]
 	var props: Node = view.get_node_or_null("Props")
@@ -66,6 +75,10 @@ func stand_props() -> void:
 	for index: int in FIXTURES:
 		var prop := MeshInstance3D.new()
 		prop.mesh = BoxMesh.new()
+		if index == CUT_OUT:
+			var leaves := StandardMaterial3D.new()
+			leaves.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			prop.material_override = leaves
 		prop.set_meta("evidence", "contents: " + FIXTURES[index][1])
 		prop.position = Vector3(float(index - 4), 0.5, 1.0)
 		props.add_child(prop)
@@ -119,6 +132,70 @@ func unwarmed(of: Array[MeshInstance3D]) -> PackedStringArray:
 		missing.append("no rim kind on %d meshes" % of.size())
 	return missing
 
+static func fill(material: Material) -> float:
+	var at: Material = material
+	while at != null:
+		var shaded := at as ShaderMaterial
+		if shaded != null and shaded.shader == WorldHover.SHADER:
+			var value: Variant = shaded.get_shader_parameter("rim_fill")
+			return TypedRead.num_of(value)
+		at = at.next_pass
+	return 0.0
+
+func all_filled(of: Array[MeshInstance3D], wanted: float = ThingOutlines.THING_FILL) -> bool:
+	return not of.is_empty() and of.all(func(mesh: MeshInstance3D) -> bool: return is_equal_approx(fill(mesh.material_overlay), wanted))
+
+func loot_pictures() -> Array[Sprite3D]:
+	var found: Array[Sprite3D] = []
+	for icon: Node in app.objects_view.heap_icons.get_children():
+		if not icon.is_queued_for_deletion():
+			found.append_array(GroundItemsView.pictures_of(icon))
+	return found
+
+func pictures_at(wanted: float, count: int = 2) -> bool:
+	var found: Array[Sprite3D] = loot_pictures()
+	return found.size() == count and found.all(func(picture: Sprite3D) -> bool: return is_equal_approx(picture.scale.x, wanted))
+
+func picture_checks(lying: Array) -> void:
+	var pictures: Array[Sprite3D] = loot_pictures()
+	check(pictures.size() == 2, "two loot pictures stand over the pile: %d" % pictures.size())
+	if pictures.size() != 2:
+		return
+	pictures[0].scale = Vector3.ONE * 0.8
+	await hold_alt()
+	check(is_equal_approx(pictures[0].scale.x, 0.8 * ThingOutlines.PICTURE_LIT), "Alt grows a picture from its own size: %s" % pictures[0].scale.x)
+	await release_alt()
+	check(is_equal_approx(pictures[0].scale.x, 0.8), "and Alt up gives it that size back: %s" % pictures[0].scale.x)
+	pictures[0].scale = Vector3.ONE
+
+	var view: GroundItemsView = app.objects_view
+	var first: Node3D = view.heap_icons.get_child(0)
+	var at: Vector2 = view.icon_rect(first, root.get_camera_3d()).get_center()
+	var pointed: ThingOutlines.Thing = WorldHover.hovered_thing(app.contexts, app.thing_card, app.ground_loot, "item",
+		{"loot": first.get_meta("loot_row")}, at, Color.WHITE)
+	app.world_hover.outlines.hover(pointed, false)
+	check(is_equal_approx(pictures[0].scale.x, ThingOutlines.PICTURE_LIT) and is_equal_approx(pictures[1].scale.x, 1.0),
+		"the pointer on one loot picture lights that picture only: %s %s" % [pictures[0].scale.x, pictures[1].scale.x])
+	app.world_hover.outlines.hover(null, false)
+	check(pictures_at(1.0), "and it is its own size once the pointer leaves")
+
+	var orc: ThingOutlines.Thing = WorldHover.hovered_thing(app.contexts, app.thing_card, app.ground_loot, "mob",
+		{"figure": ORC}, Vector2.ZERO, Color.WHITE)
+	app.world_hover.outlines.hover(orc, false)
+	var worn: Array[MeshInstance3D] = under(app.occupants.view_of(ORC)).filter(
+		func(mesh: MeshInstance3D) -> bool: return strength(mesh.material_overlay) > 0.0)
+	check(all_filled(worn, 0.0), "a hovered mob has its rim and no fill: %d meshes" % worn.size())
+	app.world_hover.outlines.hover(null, false)
+
+	await hold_alt()
+	contents(lying.filter(func(object: Dictionary) -> bool: return object["index"] != SWORD))
+	await settle(30)
+	check(pictures_at(ThingOutlines.PICTURE_LIT, 1), "a picture redrawn while Alt is held is lit")
+	await release_alt()
+	check(pictures_at(1.0, 1), "and is its own size once Alt is up")
+	contents(lying)
+	await settle(30)
+
 func contents(objects: Array) -> void:
 	link.feed([[Protocol.MMAPPER_ROOM_CONTENTS, {"serverId": 102, "seen": true, "entered": true, "objects": objects}]])
 
@@ -157,7 +234,8 @@ func things() -> Dictionary:
 	return found
 
 func door_meshes(direction: String) -> Array[MeshInstance3D]:
-	return WorldHover.door_meshes(app.world_hover.outlines._ports, direction)
+	var ports: Contexts = app.contexts
+	return WorldHover.door_meshes(ports, direction)
 
 func words_shown() -> Array:
 	var found: Array = []
@@ -193,10 +271,11 @@ func run() -> void:
 	var lying: Array = [thing(CHEST, "A wooden chest stands in the corner.", "chest"), thing(CORPSE, "The corpse of a big orc is lying here.", "corpse")]
 	for index: int in FIXTURES:
 		lying.append(fixture(index))
+	lying.append(thrown(SWORD, "a long sword", "sword"))
+	lying.append(thrown(TORCH, "a torch", "torch"))
 	stand_props()
 	contents(lying)
 	await settle(30)
-	app.objects_view.show_items(PackedStringArray(["a long sword", "a torch"]))
 	app.session_controller.update_facts()
 	app.hud.doors.refresh()
 	await settle(30)
@@ -208,6 +287,7 @@ func run() -> void:
 	check(lit().is_empty(), "at rest nothing is lit: %d" % lit().size())
 	var corpse: EntityView = drawn[CORPSE]["record"]["node"]
 	check(not corpse.plate.told and words_shown() == [false, false], "at rest a thing shows no words: %s" % [words_shown()])
+	check(pictures_at(1.0), "at rest the loot pictures are their own size")
 	app.hud.peeks.set_process(false)
 	var tint := StandardMaterial3D.new()
 	var tinted: MeshInstance3D = drawn[CHEST]["meshes"][0]
@@ -242,6 +322,13 @@ func run() -> void:
 	check(dark(door_meshes("east")), "a hidden door not yet found stays dark")
 	check(dark(under(app.occupants.view_of(ORC))), "nobody standing here is lit")
 	check(corpse.plate.told and words_shown() == [true, true], "Alt shows the things' words: %s" % [words_shown()])
+	for index: int in [CHEST, CORPSE] + FIXTURES.keys():
+		if index != CUT_OUT:
+			check(all_filled(drawn[index]["meshes"]), "Alt fills thing %d" % index)
+	check(all_filled(drawn[CUT_OUT]["meshes"], 0.0), "a cut-out mesh is not filled, or it would show as a solid card")
+	check(all_filled(door_meshes("north")), "Alt fills the door")
+	check(all_filled(under(app.objects_view.pile)), "Alt fills the loot")
+	check(pictures_at(ThingOutlines.PICTURE_LIT), "Alt makes the loot pictures stand out")
 	var warmed: Array[MeshInstance3D] = door_meshes("north")
 	warmed.append_array(under(app.objects_view.pile))
 	warmed.append_array(drawn[CHEST]["meshes"])
@@ -260,14 +347,16 @@ func run() -> void:
 	corpse = things()[CORPSE]["record"]["node"]
 	check(changed == 0 and tinted.material_overlay == tint and not corpse.plate.told and words_shown() == [false, false],
 		"every mesh wears what it wore and the words are gone: %d changed, %s" % [changed, words_shown()])
+	check(pictures_at(1.0), "Alt up gives the loot pictures their size back")
 	tinted.material_overlay = null
 
 	await hold_alt()
 	var leaf: MeshInstance3D = door_meshes("north")[0]
-	IceCoat._coat_under(leaf.get_parent(), IceCoat.material(0.5))
+	IceCoat.coat_under(leaf.get_parent(), IceCoat.material(0.5))
 	check(is_equal_approx(strength(leaf.material_overlay), ThingOutlines.REVEAL_STRENGTH), "a door that freezes while lit stays lit")
 	await release_alt()
 	check(IceCoat.coated(leaf), "and wears its ice once Alt is up")
+	await picture_checks(lying)
 
 	await hold_alt()
 	drawn = things()

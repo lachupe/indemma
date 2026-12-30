@@ -636,7 +636,7 @@ func run() -> void:
 	frame("MMapper.Char.Command", {"id": "checkinv", "status": "observed"})
 	window.show_tab(to_pack.tab)
 	check(inventory.look_in(to_pack.tab, AutoCommands.SOURCE_INVENTORY), "opening a recovering tab preserves both endpoint checks")
-	check(inventory.request_recovery() and link.sent.back() == "examine equipment.backpack", "visible endpoint checked first")
+	check(link.sent.back() == "examine equipment.backpack", "the selected endpoint is looked into at once")
 	frame("MMapper.Char.Command", {"id": "first", "command": "examine equipment.backpack", "status": "pending"})
 	frame("MMapper.Char.Container", {"keyword": "backpack", "where": "used", "target": "equipment.backpack", "complete": false, "items": []})
 	frame("MMapper.Char.Command", {"id": "first", "status": "observed"})
@@ -1071,6 +1071,10 @@ func run() -> void:
 	inventory.close()
 
 	await first_open_turns()
+	await opening_after_activity()
+	await login_reads_both()
+	await press_ahead_of_queue()
+	await one_inventory_with_the_doubt()
 
 	if failed:
 		print("inventory smoke FAILED")
@@ -1093,6 +1097,15 @@ func first_open_turns() -> void:
 	collector.settle_ms = 0
 	collector.interval_ms = 0
 	collector.player_quiet_ms = 0
+	reader.gate.clock = reader.clock
+	collector.capture.abort()
+	frame("MMapper.Char.Inventory", inventory_payload(INVENTORY))
+	inventory.model.inventory_ms = -1000000
+	check(not inventory.char_items.carried_asked(), "no listing from before is still awaited as the window first opens")
+	link.receive("Room.Chars.Set []")
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "standing", "opponent": null})
+	clock[0] += reader.gate.quiet_seconds
+	check(reader.gate.read_wait().is_empty(), "the session's gate is open for an automatic read: %s" % reader.gate.read_wait())
 	frame("MMapper.Room.Contents", {"serverId": 1, "seen": true, "objects": [
 		{"index": 0, "name": "a metal helmet", "line": "A metal helmet lies here.", "count": 1}]})
 	check(collector.ready_to_speak(), "the background reader may speak while nothing is wanted")
@@ -1113,13 +1126,14 @@ func first_open_turns() -> void:
 	turn(reader, collector, clock)
 	inventory.close()
 
-	inventory._ground_dirty = true
+	frame("MMapper.Map.Position", {"serverId": 2, "name": "A Narrow Street"})
+	clock[0] += reader.gate.quiet_seconds
 	inventory.model.equipment_known = false
 	inventory.model.inventory_ms = -1000000
 	from = link.packages.size()
 	reader.ask("examine eldinor", Callable(), AutoCommands.SOURCE_COLLECTOR)
 	inventory.open()
-	for step: int in 3:
+	for step: int in 4:
 		turn(reader, collector, clock)
 	check(quiet_texts(from) == ["examine eldinor", "equipment", "inventory", inventory.room_query()],
 		"a stale Ground follows in the same run of turns, each read once: %s" % [quiet_texts(from)])
@@ -1127,19 +1141,199 @@ func first_open_turns() -> void:
 
 	inventory.model.equipment_known = false
 	inventory.open()
+	reader.stop()
+	frame("MMapper.Session.State", {"game": "playing", "upstream": "connected", "role": "driving", "echo": true, "itemCommands": 8, "quiet": 6})
 	for attempt: int in 3:
 		inventory.equipment_reply({"id": "", "text": "equipment", "status": "refused", "reason": "held back",
 			"complete": false, "local": true}, 0)
-	check(not inventory._automatic_refresh_failed and "equipment" in inventory._recovery_commands,
-		"a read that never left is not counted as a failed one")
+	check(not inventory.window.status.text.begins_with("Refresh paused"),
+		"a read that never left is not counted as a failed one: %s" % inventory.window.status.text)
+	await create_timer(inventory.ASK_GAP_MS / 1000.0 + 0.2).timeout
+	from = link.packages.size()
+	inventory.process_frame_work(0)
+	check(quiet_texts(from) == ["equipment"], "and it is asked again after the gap: %s" % [quiet_texts(from)])
 	inventory.close()
 	reader.stop()
+
+func opening_case(reader: QuietRead, clock: Array[float], room: int) -> void:
+	inventory.close()
+	reader.stop()
+	app.session_controller.on_link_state("disconnected")
+	app.session_controller.on_link_state("connected")
+	frame("MMapper.Session.State", {"game": "playing", "upstream": "connected", "role": "driving", "echo": true, "itemCommands": 8, "quiet": 6})
+	await settle()
+	link.receive("Room.Chars.Set []")
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "standing", "opponent": null})
+	frame("Room.Info", {"id": room, "name": "A Narrow Street"})
+	clock[0] += reader.gate.quiet_seconds
+	check(reader.gate.read_wait().is_empty(), "the gate is open before the case starts")
+
+func opens_at_once(reader: QuietRead, collector: Collector, clock: Array[float], after: String) -> void:
+	check(not reader.gate.read_wait().is_empty(), "an automatic read is held after " + after)
+	var from: int = link.packages.size()
+	inventory.open()
+	check(quiet_texts(from) == ["equipment"], "equipment goes at once after %s: %s" % [after, quiet_texts(from)])
+	turn(reader, collector, clock)
+	turn(reader, collector, clock)
+	check(quiet_texts(from) == ["equipment", "inventory", inventory.room_query()],
+		"the opening's reads follow after %s: %s" % [after, quiet_texts(from)])
+	turn(reader, collector, clock)
+
+func opens_held(why: String) -> void:
+	var from: int = link.packages.size()
+	inventory.open()
+	inventory.process_frame_work(0)
+	check(quiet_texts(from).is_empty(), "nothing goes %s: %s" % [why, quiet_texts(from)])
+
+func opening_after_activity() -> void:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = [5000.0]
+	reader.clock = func() -> float: return clock[0]
+	reader.gate.clock = reader.clock
+	reader.set_process(false)
+	inventory.set_process(false)
+	var collector: Collector = app.get("collector")
+	collector.set_process(false)
+
+	await opening_case(reader, clock, 11)
+	frame("MMapper.Input.Echo", {"source": "telnet", "text": "score"})
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+	opens_at_once(reader, collector, clock, "a typed command")
+	var later: int = link.packages.size()
+	frame("MMapper.Input.Echo", {"source": "telnet", "text": "score"})
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+	inventory.read_again(inventory.room_query(), "No answer came.")
+	await create_timer(inventory.ASK_GAP_MS / 1000.0 + 0.2).timeout
+	inventory.process_frame_work(0)
+	check(quiet_texts(later).is_empty(), "a later refresh keeps the quiet seconds: %s" % [quiet_texts(later)])
+
+	await opening_case(reader, clock, 12)
+	frame("Room.Info", {"id": 13, "name": "A Wide Street"})
+	opens_at_once(reader, collector, clock, "a room change")
+
+	await opening_case(reader, clock, 14)
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "fighting", "opponent": "an orc"})
+	opens_at_once(reader, collector, clock, "a blow in a fight")
+
+	await opening_case(reader, clock, 18)
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "fighting", "opponent": "an orc"})
+	inventory.window.visible = true
+	inventory.model.inventory_ms = -1000000
+	var polled: int = link.packages.size()
+	inventory.poll_visible(0)
+	inventory.request_fresh()
+	inventory.process_frame_work(0)
+	check(quiet_texts(polled).is_empty(), "in a fight a poll sends nothing: %s" % [quiet_texts(polled)])
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "standing", "opponent": null})
+	clock[0] += reader.gate.quiet_seconds
+	inventory.poll_visible(0)
+	check(not quiet_texts(polled).is_empty(), "the same poll goes once the fight is over")
+
+	await opening_case(reader, clock, 15)
+	frame("MMapper.Input.Echo", {"source": "telnet", "text": "score"})
+	clock[0] += reader.gate.quiet_seconds
+	opens_at_once(reader, collector, clock, "a command with no answer yet")
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+
+	await opening_case(reader, clock, 16)
+	frame("MMapper.Question.State", {"open": true, "id": 1, "text": "Are you sure?", "choices": ["yes", "no"]})
+	opens_held("while a question is open")
+	frame("MMapper.Question.State", {"open": false, "id": 1})
+
+	await opening_case(reader, clock, 17)
+	frame("Char.Vitals", {"waiting": true})
+	opens_at_once(reader, collector, clock, "the start of a delayed action")
+	frame("Char.Vitals", {"waiting": false})
+
+	await selected_tab_at_once(reader, clock)
+	await presses_within_the_quiet_seconds(reader, collector, clock)
+
+	await opening_case(reader, clock, 18)
+	frame("MMapper.Char.Equipment", equipment_payload())
+	var bag: Dictionary = backpack_payload()
+	bag["complete"] = false
+	frame("MMapper.Char.Container", bag)
+	var held: int = inventory.model.contents_of("used|backpack|1").get("items", []).size()
+	check(held > 0 and inventory.model.contents_unsure("used|backpack|1"), "the backpack is known and unsure")
+	frame("Room.Info", {"id": 19, "name": "A Wide Street"})
+	var from: int = link.packages.size()
+	inventory.open()
+	inventory.process_frame_work(0)
+	check(inventory.model.contents_of("used|backpack|1").get("items", []).size() == held,
+		"the unsure backpack keeps showing what is known while the opening waits")
+	turn(reader, collector, clock)
+	turn(reader, collector, clock)
+	check(quiet_texts(from) == ["inventory", inventory.room_query()],
+		"the Ground is asked at once, ahead of the look into the backpack: %s" % [quiet_texts(from)])
+	check(inventory.model.contents_of("used|backpack|1").get("items", []).size() == held,
+		"and the backpack is still shown")
+	for step: int in 4:
+		if str(reader.out.get("text", "")).begins_with("examine "):
+			break
+		await create_timer(inventory.ASK_GAP_MS / 1000.0 + 0.2).timeout
+		turn(reader, collector, clock)
+	check(str(reader.out.get("text", "")).begins_with("examine "), "the backpack is looked into: %s" % [reader.out.get("text", "")])
+	check(inventory.model.contents_of("used|backpack|1").get("items", []).size() == held,
+		"and what is known stays while that look is out")
+	inventory.close()
+	reader.stop()
+
+func selected_tab_at_once(reader: QuietRead, clock: Array[float]) -> void:
+	await opening_case(reader, clock, 20)
+	inventory.open()
+	for step: int in 3:
+		answer_out(reader, clock)
+	frame("MMapper.Char.Inventory", inventory_payload([["a small sack", null]]))
+	frame("Char.Vitals", {"hp": 90, "maxhp": 100, "position": "fighting", "opponent": "an orc"})
+	frame("MMapper.Input.Echo", {"source": "telnet", "text": "score"})
+	var from: int = link.packages.size()
+	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
+	var asked: Array = quiet_texts(from)
+	check(asked.size() == 1 and str(asked[0]).begins_with("examine "),
+		"a selected container with unknown contents is looked into at once, in a fight: %s" % [asked])
+	check(link.packages.slice(from).all(func(one: Array) -> bool:
+		return one[0] != Protocol.MMAPPER_INPUT_QUIET or not one[1].has("auto")), "and as the player's own read")
+	inventory.process_frame_work(0)
+	check(inventory.operations.active, "and the fight does not cancel it")
+	inventory.cancel_operation()
+
+func presses_within_the_quiet_seconds(reader: QuietRead, collector: Collector, clock: Array[float]) -> void:
+	await opening_case(reader, clock, 21)
+	inventory.open()
+	for step: int in 3:
+		answer_out(reader, clock)
+	frame("MMapper.Char.Inventory", inventory_payload([["a metal helmet", null], ["a loaf of bread", null],
+		["a water skin", null], ["a glass vial", null]]))
+	inventory.window.choose_tab(0, false)
+	frame("MMapper.Input.Echo", {"source": "telnet", "text": "score"})
+	collector.capture.output_received("* HP:Fine> ", "mud", true)
+	check(not reader.gate.read_wait().is_empty(), "within the quiet seconds of a typed command")
+	var helmet_source: Dictionary = inventory.window.cell_for("inventory", 0).source()
+	var bread_source: Dictionary = inventory.window.cell_for("inventory", 1).source()
+	var skin_source: Dictionary = inventory.window.cell_for("inventory", 2).source()
+	var vial_source: Dictionary = inventory.window.cell_for("inventory", 3).source()
+	check(inventory.use_item(helmet_source) and link.sent.back() == "use inventory.helmet", "Use goes at once")
+	frame("MMapper.Char.Command", {"id": "quickuse", "command": "use inventory.helmet", "status": "pending"})
+	frame("MMapper.Char.Command", {"id": "quickuse", "status": "observed"})
+	check(inventory.item_action("eat", bread_source) and link.sent.back() == "eat inventory.bread", "an item action goes at once")
+	frame("MMapper.Char.Command", {"id": "quickeat", "command": "eat inventory.bread", "status": "pending"})
+	frame("MMapper.Char.Command", {"id": "quickeat", "status": "observed"})
+	check(inventory.pour_liquid(skin_source, vial_source) and link.sent.back() == "pour inventory.skin inventory.vial",
+		"pouring goes at once")
+	inventory.cancel_operation()
 
 func quiet_texts(from: int) -> Array:
 	return link.packages.slice(from).filter(func(one: Array) -> bool: return one[0] == Protocol.MMAPPER_INPUT_QUIET).map(
 		func(one: Array) -> String: return str(one[1].text))
 
 func turn(reader: QuietRead, collector: Collector, clock: Array[float]) -> void:
+	answer_out(reader, clock)
+	if collector.ready_to_speak():
+		reader.ask("examine bulletin", Callable(), AutoCommands.SOURCE_COLLECTOR)
+	reader.tick()
+	inventory.process_frame_work(0)
+
+func answer_out(reader: QuietRead, clock: Array[float]) -> void:
 	var id: String = str(reader.out.get("id", ""))
 	var text: String = str(reader.out.get("text", ""))
 	if text == "equipment":
@@ -1152,7 +1346,77 @@ func turn(reader: QuietRead, collector: Collector, clock: Array[float]) -> void:
 		frame("MMapper.Input.Reply", {"id": id, "text": text, "status": "done", "reason": "", "lines": [], "paged": false, "complete": true})
 	inventory.process_frame_work(0)
 	clock[0] += QuietRead.SETTLE_SECONDS
-	if collector.ready_to_speak():
-		reader.ask("examine bulletin", Callable(), AutoCommands.SOURCE_COLLECTOR)
 	reader.tick()
 	inventory.process_frame_work(0)
+
+func held_clock() -> Array[float]:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = [9000.0]
+	reader.clock = func() -> float: return clock[0]
+	reader.gate.clock = reader.clock
+	reader.set_process(false)
+	inventory.set_process(false)
+	items.set_process(false)
+	return clock
+
+func answer_all(reader: QuietRead, clock: Array[float]) -> void:
+	clock[0] += QuietRead.SETTLE_SECONDS
+	reader.tick()
+	for step: int in 8:
+		answer_out(reader, clock)
+
+func reply_out(reader: QuietRead) -> void:
+	var text: String = str(reader.out.get("text", ""))
+	if text == "equipment":
+		frame("MMapper.Char.Equipment", equipment_payload())
+	elif text == "inventory":
+		frame("MMapper.Char.Inventory", inventory_payload(INVENTORY))
+	frame("MMapper.Input.Reply", {"id": str(reader.out.get("id", "")), "text": text, "status": "done", "reason": "", "lines": [], "paged": false, "complete": true})
+
+func login_reads_both() -> void:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = held_clock()
+	inventory.close()
+	items.forget()
+	var from: int = link.packages.size()
+	await opening_case(reader, clock, 30)
+	answer_all(reader, clock)
+	var asked: Array = quiet_texts(from)
+	check(asked.count("equipment") == 1 and asked.count("inventory") == 1, "after login both are asked once: %s" % [asked])
+	check(items.equipment_known and items.inventory_known, "and both are known")
+	inventory.open()
+	check(not inventory.window.slot_cell("wielded").is_empty(), "an opening shows the equipment in the same frame")
+	answer_all(reader, clock)
+
+func press_ahead_of_queue() -> void:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = held_clock()
+	await opening_case(reader, clock, 31)
+	for named: String in ["a", "b", "c", "d"]:
+		reader.ask("examine " + named, Callable(), AutoCommands.SOURCE_COLLECTOR)
+	check(str(reader.out.get("text", "")) == "examine a" and reader.queue.size() == 3, "a collector read is out and three wait")
+	inventory.open()
+	var waiting: Array = reader.queue.map(func(one: Dictionary) -> String: return str(one.text))
+	check(waiting == ["equipment", "inventory", inventory.room_query(), "examine b", "examine c", "examine d"],
+		"the press asks all three at once, ahead of the automatic reads: %s" % [waiting])
+	reply_out(reader)
+	reader.tick()
+	check(str(reader.out.get("text", "")) == "equipment", "the pressed read follows with no settle: %s" % [reader.out.get("text", "")])
+	reply_out(reader)
+	reader.tick()
+	check(str(reader.out.get("text", "")) == "inventory", "and the next one too: %s" % [reader.out.get("text", "")])
+	answer_all(reader, clock)
+
+func one_inventory_with_the_doubt() -> void:
+	var reader: QuietRead = inventory.ctx.session.quiet
+	var clock: Array[float] = held_clock()
+	await opening_case(reader, clock, 32)
+	answer_all(reader, clock)
+	reader.ask("examine a", Callable(), AutoCommands.SOURCE_COLLECTOR)
+	var from: int = link.packages.size()
+	items.doubt_carried()
+	items.process_frame_work(100.0)
+	inventory.open()
+	answer_all(reader, clock)
+	var asked: Array = quiet_texts(from)
+	check(asked.count("inventory") == 1, "the doubt and the press send one inventory: %s" % [asked])

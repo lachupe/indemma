@@ -926,7 +926,8 @@ func frame_view() -> void:
 	var height: float = ports.body.rig.camera.size
 	if ports.body.rig.camera.projection == Camera3D.PROJECTION_PERSPECTIVE:
 		height *= maxf(1.0, 1.6 / aspect)
-	ports.body.rig.camera.v_offset = -ports.ui.hud.view_lift() * height
+	var lift: float = 0.0 if mouse_looks() else ports.ui.hud.view_lift()
+	ports.body.rig.camera.v_offset = -lift * height
 
 func set_first_person(on: bool, to: StringName = &"") -> void:
 	if on == ports.body.first_person():

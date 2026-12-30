@@ -312,6 +312,7 @@ func setup_link() -> void:
 		occupants.way_point)
 	ports.ui.add_node(stat_request)
 	stat_request.reader = quiet
+	stat_request.carried = readers.char_items
 	stat_request.listen(ports.session.link_now())
 	ports.ui.add_node(teleport_look)
 	teleport_look.reader = quiet

@@ -98,7 +98,7 @@ func run() -> void:
 	check_give_by_drop()
 	check_containers_and_feedback()
 	check_action_bar()
-	check_ground_click()
+	await check_ground_click()
 	check_oil()
 	check_shop()
 	check_shop_left()
@@ -111,6 +111,7 @@ func run() -> void:
 	await check_sync()
 	await check_get_unrecognised(true)
 	await check_get_unrecognised(false)
+	await check_get_unrecognised(true, true)
 	app.queue_free()
 	await settle(2)
 	print("inventory_actions_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "all passed"])
@@ -393,8 +394,9 @@ func mouse(cell: Control, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT
 	var click := InputEventMouseButton.new()
 	click.button_index = button
 	click.pressed = pressed
-	click.position = cell.size / 2.0
-	cell._gui_input(click)
+	click.position = cell.get_global_rect().get_center()
+	click.global_position = click.position
+	root.push_input(click, true)
 
 func check_ground_click() -> void:
 	var window: Variant = inventory.window
@@ -410,14 +412,18 @@ func check_ground_click() -> void:
 	inventory.world_press = func(index: int, press: InputEventMouseButton) -> void:
 		pressed.append([index, press.double_click])
 	window.show_tab("")
+	await settle()
 	var mark: int = link.sent.size()
 	var cell: Control = window.cell_for("ground", 3)
+	await settle()
 	mouse(cell, true)
 	mouse(cell, false)
 	check(pressed.is_empty(), "under another tab a click only selects a Ground row: %s" % [pressed])
 	window.clear_selection()
 	window.show_tab(window.GROUND_TAB)
+	await settle()
 	cell = window.cell_for("ground", 3)
+	await settle()
 	mouse(cell, true)
 	cell.notification(Node.NOTIFICATION_DRAG_BEGIN)
 	mouse(cell, false)
@@ -437,7 +443,7 @@ func check_ground_click() -> void:
 	feed("MMapper.Room.Contents", {"serverId": 1, "seen": true, "entered": true, "objects": []})
 	state(0)
 
-func check_get_unrecognised(arrived: bool) -> void:
+func check_get_unrecognised(arrived: bool, tracked: bool = false) -> void:
 	var window: Variant = inventory.window
 	inventory.close()
 	inventory.forget()
@@ -448,8 +454,11 @@ func check_get_unrecognised(arrived: bool) -> void:
 	room()
 	inventory.open()
 	await drain()
-	window.transfer(ground_row(3), {"role": "inventory", "index": -1})
-	check(last_sent() == "get helmet", "unrecognised get: the helmet is asked for: %s" % last_sent())
+	var asked: Array[String] = drag(ground_row(3), {"role": "inventory", "index": -1})
+	check(asked == ["get helmet"], "unrecognised get: the helmet is asked for: %s" % [asked])
+	if tracked:
+		inventory.model.equipment_known = false
+	var read_tracked: bool = false
 	answer("get helmet", "unknown", [], ["You pick a metal helmet.", "MMapper: command observation timed out; refresh before retrying."])
 	check(not window.status.text.contains("timed out"), "unrecognised get: the timeout is not told before the listing is read: %s" % window.status.text)
 	var after: Array = [thing("a metal helmet"), thing("a dagger")] if arrived else [thing("a dagger")]
@@ -459,12 +468,14 @@ func check_get_unrecognised(arrived: bool) -> void:
 		elif quiet.out.get("text", "") in ["look", "examine"]:
 			answer_quiet("done", [])
 		elif inventory.operations.active and inventory.operations.command in ["equipment", "examine", "look"]:
+			read_tracked = read_tracked or inventory.operations.command == "equipment"
 			answer(inventory.operations.command, "observed", [])
 		if window.status.text.begins_with("State refreshed."):
 			break
 		await create_timer(0.1).timeout
 	check(window.status.text.begins_with("State refreshed.") and window.status.text.contains("timed out") != arrived,
 		"unrecognised get, %s: %s" % ["the thing came" if arrived else "nothing came", window.status.text])
+	check(not tracked or read_tracked, "unrecognised get: a tracked read finished before the listing")
 	inventory.close()
 	state(0)
 
@@ -1055,11 +1066,24 @@ func check_waiting_look() -> void:
 	inventory.window.refresh()
 	fighting = true
 	var before: int = link.sent.size()
-	inventory.window.choose_tab(inventory.window._tab_ids.find("carried|sack|1"), true)
-	check(link.sent.size() == before and inventory.window.container_note.text == "Contents not loaded · waiting to look inside",
-		"a tab opened while the client may not send says it waits: %s" % inventory.window.container_note.text)
+	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
+	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "),
+		"a tab the player opens in a fight is looked into at once: %s" % str(link.sent.slice(before)))
+	inventory.process_frame_work(0.1)
+	check(inventory.operations.active, "and the fight does not cancel the player's look")
+	inventory.operations.cancel("")
 	fighting = false
-	inventory._process(0.1)
+	inventory.window.choose_tab(0, false)
+	inventory.model.invalidate_contents("carried|sack|1")
+	inventory.dispatch("inventory", false)
+	check(inventory.operations.active, "a read of the window's own is out")
+	feed("MMapper.Char.Command", {"id": "beforesack", "command": "inventory", "status": "pending"})
+	before = link.sent.size()
+	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
+	check(link.sent.size() == before and inventory.window.container_note.text == "Contents not loaded · waiting to look inside",
+		"a tab opened while a read is out says it waits: %s" % inventory.window.container_note.text)
+	feed("MMapper.Char.Command", {"id": "beforesack", "status": "observed"})
+	inventory.process_frame_work(0.1)
 	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and looks by itself once it may: %s" % str(link.sent.slice(before)))
 	check(inventory.window.container_note.text == "Contents not loaded · looking inside…",
 		"a look on its way says so: %s" % inventory.window.container_note.text)
@@ -1067,7 +1091,7 @@ func check_waiting_look() -> void:
 	inventory.window.choose_tab(0, false)
 	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": false, "listingMode": "grouped"})
 	before = link.sent.size()
-	inventory.window.choose_tab(inventory.window._tab_ids.find("carried|sack|1"), true)
+	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
 	check(link.sent.size() == before and inventory.window.container_note.text == "Empty",
 		"a container looked into and empty says Empty at once: %s" % inventory.window.container_note.text)
 	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": true})

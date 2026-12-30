@@ -124,7 +124,7 @@ func every_setter(figure: EntityView) -> void:
 			var name: String = str(method["name"])
 			if not name.begins_with("set_"):
 				continue
-			var calls: Array[Array] = calls_of(name, TypedRead.arr(method, "args"), figure)
+			var calls: Array[Array] = calls_of(name, TypedRead.arr(method, "args"))
 			check(not calls.is_empty(), "%s.%s sets a state of a figure this test has no value for: add it to calls_of()"
 				% [script.resource_path.get_file(), name])
 			for given: Array in calls:
@@ -135,7 +135,7 @@ func every_setter(figure: EntityView) -> void:
 	figure.marks.set_shell_allowed(true)
 
 
-func calls_of(name: String, args: Array, figure: EntityView) -> Array[Array]:
+func calls_of(name: String, args: Array) -> Array[Array]:
 	match name:
 		"set_pose":
 			return [["sleeping"], ["standing"]]

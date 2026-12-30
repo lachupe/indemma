@@ -31,7 +31,8 @@ func run() -> void:
 	if not await SmallWorld.load_into(self, app):
 		return
 	await stand()
-	await compare()
+	if place("plant") != Vector3.INF and place("door") != Vector3.INF:
+		await compare()
 	print("click views smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -72,9 +73,18 @@ func place(thing: String) -> Vector3:
 			var icon: Node3D = app.ground_loot.view.heap_icons.get_child(0)
 			return icon.global_position + icon.global_transform.basis.y * 1.0
 		"plant":
-			return middle_of(app.ground_loot.view.herbs)
+			var herbs: Node3D = app.ground_loot.view.herb_icons
+			check(herbs.get_child_count() > 0, "the herb patch has a picture to click")
+			if herbs.get_child_count() == 0:
+				return Vector3.INF
+			var herb: Node3D = herbs.get_child(0)
+			return herb.global_position + herb.global_transform.basis.y * 1.0
 	var view: MapRoomView = app.window.view_of("1")
-	var leaf: MeshInstance3D = WayLid.door_parts(view, "west")[0]
+	var leaves: Array[MeshInstance3D] = WayLid.door_parts(view, "north")
+	check(not leaves.is_empty(), "the lane's north door has a leaf in the world")
+	if leaves.is_empty():
+		return Vector3.INF
+	var leaf: MeshInstance3D = leaves[0]
 	return leaf.global_transform * leaf.get_aabb().get_center()
 
 func look_from(how: String) -> void:
@@ -103,13 +113,14 @@ func aim_at(target: Vector3, how: String) -> Vector2:
 		app.fps.yaw = atan2(-toward.x, -toward.z)
 		app.fps.pitch = atan2(toward.y, Vector2(toward.x, toward.z).length())
 		app.fps.orient()
+	elif how == THIRD:
+		check(await turn_to_mark(app.rig, target), "the mouse turns %s under the mark in third person" % target)
+		app.rig.follow_enabled = false
 	else:
 		app.rig.follow_enabled = false
 		app.rig.focus = target
-		if how == HIGH:
-			app.rig.camera.size = 14
+		app.rig.camera.size = 14
 		app.rig.camera.h_offset = 0
-		app.rig.camera.v_offset = 0
 		app.rig.update_camera()
 	await settle(6)
 	return root.get_camera_3d().unproject_position(target) if how == HIGH else root.get_visible_rect().get_center()
@@ -156,7 +167,7 @@ func happened() -> Dictionary:
 		for index: int in range(menu.item_count):
 			words.append(menu.get_item_text(index))
 		opened.append("menu " + ", ".join(words))
-	return {"sent": Array(link.sent), "opened": Array(opened), "target": app.combat.targets.selected,
+	return {"sent": link.sent.duplicate(), "opened": Array(opened), "target": app.combat.targets.selected,
 		"shown": app.combat.targets.shown, "door": str(app.commands.engine.vars.get("door", ""))}
 
 func clear_up() -> void:
@@ -176,6 +187,9 @@ func compare() -> void:
 	for how: String in [HIGH, THIRD, FIRST]:
 		await look_from(how)
 		check(app.camera_controller.look.looking == (how != HIGH), "the pointer is taken in %s as it should be" % how)
+		if how == THIRD:
+			check(is_zero_approx(root.get_camera_3d().v_offset),
+				"the HUD lifts nothing while the mouse looks: %.3f" % root.get_camera_3d().v_offset)
 		await click_each(how, high, false)
 	await look_from(THIRD)
 	await click_each(THIRD, high, true)

@@ -197,6 +197,22 @@ changes, in a fight only as one of the short reads below. `TeleportLook` sends o
 `Event.Moved` with no `dir` that no `Room.Info` followed (MUME moved the character without showing the room); a
 `Room.Info` or another move withdraws one still waiting (`QuietRead.withdraw()`).
 
+**What `QuietRead.ask()` promises.** It sends one read-only command quietly. `on_reply` is called once, when the read is
+over, however it ended. `Way.NONE` means nothing went and nothing will; `Way.HELD` means an automatic read of
+`HELD_SOURCES` waits for the gate. `source` names the automation that asks, empty for the player's own command;
+`said` is the words of its Log line; `by_player` says the player pressed a button for it.
+
+**The carried lists (MAPEDIT.1776, ADR 0606).** `CharStatRequest` asks `equipment` and `inventory` once each after the
+login's first room, owed until the gate opens like the login's `stat` (source `carried lists`), quiet and out of the
+Log. A list already known, or already asked, is not asked; a reconnect that kept the lists asks nothing. A core without
+quiet commands (`quiet` 0) asks nothing. Opening the inventory is the player's own command: equipment, inventory and
+ground are asked in the frame of the press, in that order, ahead of queued automatic reads and outside the four waiting
+places, one following another without the settle from `quiet` 3 on. A held login read is taken over by the pressed one,
+never sent twice. A pressed read refused as `not idle` or `fight` stays pressed and is sent again after the settle, at most
+`QuietRead.PRESSED_TRIES` times; a look into a container is not retried this way. Contents the window already knows stay
+shown while they are read again. Each opening writes one line to the client's log file: what was known and how old, the
+gate's reason at the press, and each read's queued, sent and replied times; no item names.
+
 **Dialog boundaries (FEAT.868).** With `quiet` 5, `bracket: true` also covers quiet `examine <target>`,
 `show <number>`, `prac`, `stat` and `score`. Use `container: true` on a bounded examination to require a
 complete container listing for that exact target. On trade requests the read actions are `shop.list`,
@@ -232,7 +248,8 @@ by itself; the two ways out ask it: `CommandSink.send_auto()` / `send_auto_by()`
 the character's vitals and the room's people are known; until MUME has answered the player's last command; and for
 `SessionGate.QUIET_SECONDS` (5 s, never below 4) after the latest of the player's last command, its prompt, the fight's
 end, a room change and a delayed action or bash ending. A command the player typed or pressed a button for is never held
-(`QuietRead.ask(..., by_player)`). Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
+(`QuietRead.ask(..., by_player)`). Nothing automatic holds the reads of an inventory window the player just opened
+(`pressed`, MAPEDIT.1776, ADR 0606): this rule is for the commands the client sends by itself. Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
 level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle` or `fight`, or stops one it had
 queued because a fight began (FIX.2121: MMapper may know of a fight before the client does; nothing was sent, and Info says nothing of it).
 The open sheet asks again by its own schedule; a refusal because of a fight does not count towards the two failures that

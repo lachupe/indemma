@@ -19,6 +19,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/quiet_read_smoke.gd
 
 const LevelRequest = preload("res://src/runtime/session/char_level_request.gd")
+const CharItems = preload("res://src/runtime/session/char_items.gd")
 
 var failed: bool = false
 var link: OfflineLink
@@ -79,6 +80,8 @@ func run() -> void:
 	when_nothing_goes()
 	the_skills()
 	the_stat()
+	the_carried()
+	pressed_refused()
 	the_level()
 	for node: Node in [link, reads, filter]:
 		node.queue_free()
@@ -496,6 +499,66 @@ func the_stat() -> void:
 	reply(last_id(), "stat", "done", "", [])
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING.merged({"game": "menu"}, true)]])
 	stat.free()
+
+func the_carried() -> void:
+	var stat := CharStatRequest.new()
+	var items := CharItems.new()
+	root.add_child(stat)
+	root.add_child(items)
+	items.set_process(false)
+	items.listen(link)
+	stat.reader = reads
+	stat.carried = items
+	stat.listen(link)
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING.merged({"game": "menu"}, true)]])
+	next_turn()
+	packages.clear()
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING]])
+	link.feed([[Protocol.ROOM_INFO, {"id": 100, "name": "A street"}]])
+	var asked: Array[String] = []
+	for step: int in 3:
+		if reads.out.is_empty():
+			break
+		var text: String = str(reads.out.text)
+		asked.append(text)
+		if text == "equipment":
+			link.feed([[Protocol.MMAPPER_CHAR_EQUIPMENT, {"owner": "you", "items": []}]])
+		elif text == "inventory":
+			link.feed([[Protocol.MMAPPER_CHAR_INVENTORY, {"owner": "you", "peek": false, "items": []}]])
+		reply(last_id(), text, "done")
+		next_turn()
+	check(asked == ["stat", "equipment", "inventory"], "after login both lists are asked once: %s" % [asked])
+	check(items.equipment_known and items.inventory_known, "and both are known")
+	link.feed([[Protocol.ROOM_INFO, {"id": 101, "name": "A lane"}]])
+	check(packages.size() == 3, "and not again with the next room: %s" % [packages])
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING.merged({"game": "menu"}, true)]])
+	next_turn()
+	packages.clear()
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING]])
+	link.feed([[Protocol.ROOM_INFO, {"id": 100, "name": "A street"}]])
+	check(packages.size() == 1 and str(reads.out.text) == "stat", "lists still known are not asked again: %s" % [packages])
+	reply(last_id(), "stat", "done")
+	next_turn()
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING.merged({"game": "menu"}, true)]])
+	stat.free()
+	items.free()
+
+func pressed_refused() -> void:
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING.merged({"game": "menu"}, true)]])
+	next_turn()
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING]])
+	packages.clear()
+	replies.clear()
+	reads.ask("equipment", remember, AutoCommands.SOURCE_INVENTORY, "", false, null, Callable(), false, true)
+	check(packages.size() == 1, "a pressed read goes: %s" % [packages])
+	for attempt: int in 3:
+		reply(last_id(), "equipment", "refused", "not idle")
+		check(replies.is_empty(), "refused while busy, the press is not over")
+		next_turn()
+		check(packages.size() == attempt + 2, "and it is asked again: %s" % [packages])
+	reply(last_id(), "equipment", "refused", "not idle")
+	next_turn()
+	check(replies.size() == 1 and packages.size() == 4, "after three more tries it is over: %d, %s" % [replies.size(), packages])
 
 ## CharLevelRequest through it: its line as it was, MMapper.Char.Level as before.
 func the_level() -> void:

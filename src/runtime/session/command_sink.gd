@@ -149,6 +149,9 @@ func send_auto(text: String, source: String, said: String = "", echo_line: bool 
 func send_auto_by(said: String, source: String, sender: Callable) -> bool:
 	if not auto_refusal().is_empty():
 		return false
+	return send_pressed_by(said, source, sender)
+
+func send_pressed_by(said: String, source: String, sender: Callable) -> bool:
 	var outer: bool = _sending_auto
 	_sending_auto = true
 	var went: bool = bool(sender.call())

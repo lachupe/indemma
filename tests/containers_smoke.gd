@@ -405,15 +405,14 @@ func fallen_checks() -> void:
 	app.camera_controller.third_person()
 	app.camera_controller.set_third_mouse_look(true)
 	await settle()
-	aim(fowl)
-	app.rig.camera.v_offset = 0
-	await settle()
+	var extent: AABB = fowl.get_meta("extent", AABB())
+	var lying: Vector3 = fowl.global_transform * extent.get_center()
+	check(await turn_to_mark(app.rig, lying), "the mouse turns the fallen body under the mark in third person")
 	press.position = root.get_visible_rect().get_center()
 	link.sent.clear()
 	check(app.camera_controller.look.looking and app.commands.mouse(press) and link.sent == ["examine corpse"],
 		"so does a left click at the mark in third person: %s" % [link.sent])
 	app.camera_controller.set_third_mouse_look(false)
-	app.rig.follow_enabled = true
 	app.camera_controller.focus_room()
 	await settle()
 	var corpse_line: String = "The corpse of a rooster is lying here."

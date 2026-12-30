@@ -191,6 +191,7 @@ func one_door() -> void:
 	clock_now += 5.0
 
 func quick_offers() -> void:
+	say(Protocol.MMAPPER_CHAR_SKILLS, {"rows": [{"name": "bash", "knowledge": "Fair"}], "complete": true})
 	var quick: QuickButtons = hud.quick
 	quick.set_process(false)
 	quick.clear()
