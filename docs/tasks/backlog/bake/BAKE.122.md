@@ -1,11 +1,13 @@
 ---
 id: "BAKE.122"
 kind: "bake"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "feature"
 renamed_from: ["FEAT.502"]
 owner: "unassigned"
+closed: "2026-12-30"
+superseded_by: "BAKE.110"
 ---
 
 # BAKE.122 — Nightly audit of code_stages: sys.setprofile records the first stage each bake function runs in, fails where code_stages says later
@@ -38,3 +40,7 @@ Implemented: nothing yet
 Validation: none
 Next action: build it as its own branch
 Blockers / unverified: none
+
+## Superseded 2026-12-30 by BAKE.110
+
+The thing to audit is gone: bake/stale.py was deleted in 6826788b6d (2026-12-06) and bake/code_stages.py with changed_stage() and finer_stages() in f778c8d54b (2026-12-10). A step now runs again by the record of the code it really ran (ADR 0355, bake/shared/code_ran.py), so there is no static table of stages to check.
