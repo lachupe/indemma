@@ -100,7 +100,7 @@ class Faces:
                 elif (r, s) == (front["room"], front["dir"]):
                     named = "front"
                 elif s == front["dir"]:
-                    named = "side"
+                    named = "front" if hangs_apart(house["model"], "front") else "side"
                 else:
                     named = model_face(front["dir"], s)
                 return {"file": house["model"], "face": named, "leaf": own_leaf(house["model"], named)}
@@ -130,6 +130,11 @@ class Faces:
 def own_leaf(file, face):
     """Whether model `file` carries door leaves of its own on `face` (the table's)."""
     return bool(((table().get(key_of(file)) or {}).get("faces") or {}).get(face))
+
+
+def hangs_apart(file, face):
+    leaves = (((table().get(key_of(file)) or {}).get("faces") or {}).get(face) or {}).get("leaves") or ()
+    return str(file).startswith(PLANS) and len(leaves) > 1
 
 
 def shown_door(file, face):

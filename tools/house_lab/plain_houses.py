@@ -14,7 +14,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from bake.room_rules.side_records import kit_house
-from tools.house_lab import bree_crowns, burnt, elven_fitted, plan, rough, rough_houses, ruins
+from tools.house_lab import bree_crowns, burnt, caravanserai, elven_fitted, plan, rough, rough_houses, ruins
 from tools.house_lab import parts as P
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
@@ -69,6 +69,12 @@ def seats(free: list[tuple[Fraction, Fraction]], length: Fraction) -> list[Fract
     return out
 
 
+def way_middle(kind: dict, cell: tuple[int, int], side: str) -> Fraction | None:
+    if not kind.get("doors_on_ways") or side not in ("north", "south"):
+        return None
+    return cell[0] * P.CELL + P.CELL / 2 - (P.CELL - q(str(kind["body"][0]))) / 2
+
+
 def openings(design: kit_house.Design, kind: dict, rooms: dict) -> tuple[Opening, ...]:
     door, window = door_word(kind), P.FAMILY_PARTS[P.COUNTRY_FAMILY]["window_country"]
     corner = P.COUNTRY_HOUSE.corner
@@ -81,7 +87,7 @@ def openings(design: kit_house.Design, kind: dict, rooms: dict) -> tuple[Opening
             lo, hi = (held.x0, held.x1) if side in ("north", "south") else (held.z0, held.z1)
             free = [(lo + corner, hi - corner)]
             if face in design.cells[cell]:
-                at = snapped((lo + hi) / 2)
+                at = snapped(way_middle(kind, cell, side) or (lo + hi) / 2)
                 out.append(Opening(held.key, side, at, "door", door.length, f"way:{face}:{cell[0]}{cell[1]}"))
                 free = [(lo + corner, at - door.length / 2), (at + door.length / 2, hi - corner)]
             if cell in design.blind or kind["windows"] == 0 or (kind["windows"] == 1 and face == "back" and face not in design.cells[cell]):
@@ -249,6 +255,8 @@ def hand_built(design: kit_house.Design, kind: dict, fixture: plan.Fixture, midd
         return burnt.house(design.name, body)
     if form == "ruin":
         return ruins.ruin(design.name, body, infill, RUIN_TONE, design.state == "roofed", design.state == COTTAGE, fallen_of(design, body, fixture, middle))
+    if form == "caravanserai":
+        return caravanserai.house(design.name, body)
     if form == "hall":
         return rough_houses.hall(design.name, body, design.wall, colour or DAUB, infill, design.kind == "hall")
     if form == "roundhouse":
