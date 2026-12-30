@@ -13,9 +13,9 @@ verification: {}
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: 121458 "north needs a huge tree icon"; 121459 "actually a hollow trunk icon", "make it ONE instance, this room and room 1n".
+Rooms / stable keys: 121458 Stand of Trees, 121459 Inside a Tree, 121460 Hole in a Tree; 113336 Irikan's Cleric Study, 113334 A Breezy Treehouse
+Expected result: a dead hollow trunk at 121459; a plain timber door south of the study 113336
 
 Small compatible requests share one batch owner/worktree and validation report;
 follow the batch workflow in `docs/agent-workflow.md`.
@@ -24,11 +24,12 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- 121459 seen from 121458 is one 9.9 m dead hollow trunk facing south, no root over the walk, the stumps or the road, and its door works open and shut
+- South of 113336 stands a plain timber door at the study floor and no tree model; the way south, its door states and 113334 are unchanged
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
+Capture rooms: 121458 121459 113336
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
@@ -67,10 +68,3 @@ Found by reading the room texts for FIX.2246 (storage/topics/seated-leaf-1230/PL
 
 Architect's verdict (board 56542a52e804): 121459 the dead hollow trunk at 9.9 m facing south; check roots against route and stumps and both door states in 3.47 x 3.88 m. 113336: plain timber door at the study's floor, no tree indoors; keep the way south, rooms and contents. The inside of 113334 (one wall, open terrace) is separate later work. Plan: storage/topics/tree-shells-1230/PLAN.md. Needs a bake.
 
-## Note 2026-12-30
-
-Capture rooms: 121458 121459 113336
-
-## Acceptance
-
-- 121459 seen from 121458 is one 9.9 m dead hollow trunk facing south, no root over the walk, the stumps or the road, and its door works open and shut - South of 113336 stands a plain timber door at the study floor, no tree model; the way south, its door states and 113334 are unchanged
