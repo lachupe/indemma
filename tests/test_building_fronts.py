@@ -30,8 +30,8 @@ PLATE = {"c": [5.0, 5.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
 SHAPE = (100, 100)
 
 
-def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=(), on_water=False, gated=False, classes_dry=False):
-    m = {"key": "100:%s|2:x" % letter, "room": "100", "side": letter, "piece": piece, "set_into": set_into}
+def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=(), on_water=False, gated=False, classes_dry=False, key=""):
+    m = {"key": key or "100:%s|2:x" % letter, "room": "100", "side": letter, "piece": piece, "set_into": set_into}
     if on_water:
         m["on_water"] = True
     if gated:
@@ -138,6 +138,20 @@ class Fronts(unittest.TestCase):
         self.assertTrue(row["inside"], "set into a cliff or not, no pad on a gorge's edge")
         sites = {"sites": {"s": [{"entrances": [{"way": "1:east|2:west", "set_into": "cliff"}]}]}}
         self.assertEqual((bf.set_into_of(sites, "1:east|2:west"), bf.set_into_of(sites, "9:east|2:west"), bf.set_into_of(None, "x")), ("cliff", "", ""))
+
+    def test_the_cut_beside_a_front_leaves_no_notch_in_the_slope(self):
+        slope = lambda ex, ny: 15.0 + np.clip((4.95 - ex) * 16.0, 0.0, 9.0)
+        notched = []
+        for room in range(40):
+            land, new, row, laid, out, along = lay("s", slope, piece="house", hand={"along": 0, "width": 11.98, "depth": 10.02}, key="%d:south" % room)
+            self.assertNotIn("unlaid", row)
+            footprint = bf.rect(out, along, row["along"], row["width"] + 2.0 * bf.SIDE_PAD, row["depth"] + bf.BACK_PAD)
+            self.assertTrue(np.allclose(new[footprint], 15.0, atol=1e-3), "the house still stands on level land")
+            cut = land - new > bf.POINT
+            beside = np.abs(along - row["along"]) > row["width"] / 2.0 + bf.SIDE_PAD
+            if (bf.narrow(cut | footprint) & cut & beside & ~footprint).any():
+                notched.append(room)
+        self.assertEqual(notched, [])
 
     def test_a_door_in_the_rock_is_cut_into_a_face_however_high_it_stands(self):
         # MAPEDIT.1142, 15279 E ("To the east you notice a sheer rock face"): Caradhras stands 35-39 over the trail from the side line; the
