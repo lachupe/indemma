@@ -127,6 +127,7 @@ var _camera: Camera3D = null
 var _place := Transform3D()
 var _lens := Vector4.ZERO
 ## Where the subject was on screen when the card went up (subject_rect()).
+var _by_mark: bool = false
 var _stood := Rect2()
 var _refresh: float = 0.0
 ## What the card's lines and verbs were made from, to make them again only when it changes.
@@ -586,6 +587,7 @@ func open(wanted: StringName, which: int, direct: bool = false, crosshair: bool 
 	key = which
 	_line = str(object_at(which).get("line", "")) if wanted == THING else ""
 	_room = ctx.body.room()
+	_by_mark = crosshair
 	_shown_from = 0
 	_refresh = REFRESH_SECONDS
 	_camera = null
@@ -681,7 +683,7 @@ func stale() -> String:
 			return "a fight"
 	elif str(object_at(key).get("line", "")) != _line or object_at(key).is_empty():
 		return "left"
-	if ctx.session.gate.in_fight_self():
+	if _by_mark or ctx.session.gate.in_fight_self():
 		# A fight moves the view by itself (a hard blow's jolt, an earthquake, the framing easing in), and a thing's
 		# card is for looting in one: it goes only once its subject is no longer where the card was put beside it.
 		var now: Rect2 = subject_rect()

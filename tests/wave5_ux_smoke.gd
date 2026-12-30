@@ -175,7 +175,7 @@ func world_hover_and_door_checks(app: MapExplorer, link: OfflineLink) -> void:
 	hovered.meshes.append(cube)
 	hovered.colour = Color.GOLD
 	wh.outlines.hover(hovered, false)
-	check(cube.material_overlay == WorldHover.rim(Color.GOLD), "WorldHover attaches Option B rim material")
+	check(cube.material_overlay == WorldHover.rim(Color.GOLD, ThingOutlines.HOVER_STRENGTH, ThingOutlines.THING_FILL), "WorldHover attaches Option B rim material")
 	wh.clear()
 	check(cube.material_overlay == null and not wh.pill.visible, "WorldHover.clear restores mesh overlay and hides pill")
 	cube.queue_free()
