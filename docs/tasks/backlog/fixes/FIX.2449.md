@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "A rock in a wide room keeps others off only the ground it covers as drawn"}
 topic_plan: "self"
 fast_check: "stretched_footprint_smoke"
 deep_check: "none: the rule is one pure reader of a room view, held by the fast smoke"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/hall-ceiling-props-1231"
+worktree: "mume3d-bf-1784"
+stage_note: "worker W1, after FIX.2438"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/hall-ceiling-props-1231", "started": "2026-12-30T23:25:48Z"}
 ---
 
 # FIX.2449 — In a room drawn wider than one cell, a rock or plant keeps figures and props off more ground than it covers
