@@ -377,6 +377,9 @@ func step_clear(id: String) -> bool:
 ## spot where the room has one; the group on its own. Also tells the crowd where the room's ways
 ## in and out are, so that arrivals come through the right one.
 func place_people(id: String) -> void:
+	ports.session.occupants.later(LateWork.PLACES, place_people_now.bind(id), true)
+
+func place_people_now(id: String) -> void:
 	ports.session.occupants.await_floor()
 	ports.session.occupants.enter_room(id)
 	FrameBudget.begin(&"step.people.doors")

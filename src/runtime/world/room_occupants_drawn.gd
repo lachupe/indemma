@@ -11,6 +11,8 @@ static func listed(occ: RoomOccupants) -> Array[int]:
 	return found
 
 static func undrawn(occ: RoomOccupants) -> int:
+	if occ.behind():
+		return 0
 	var count: int = 0
 	for id: int in listed(occ):
 		if not occ.views.has(id):

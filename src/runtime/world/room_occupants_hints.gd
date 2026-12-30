@@ -50,6 +50,7 @@ static func hint_seen(occ: RoomOccupants, way: String, named: String, direction:
 ## Remove, so it is one still in the room, or one already walking out unrouted. A rider and its
 ## mount are two, and a line naming neither is not guessed at.
 static func sole_candidate(occ: RoomOccupants, way: String) -> String:
+	occ.bring_up_to_date()
 	prune(occ)
 	var found: Array[String] = []
 	var seen: Array[Object] = []

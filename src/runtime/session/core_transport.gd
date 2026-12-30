@@ -188,7 +188,10 @@ func _deliver(budget: bool) -> void:
 	var dropped: int = _link_thread.take_dropped()
 	if dropped > 0 and link != null:
 		link.decoder.drop(ProtocolDecoder.DROP_FLOOD, "%d packages over the queue's %d" % [dropped, LinkLimits.QUEUE_CAP], dropped)
-	for told: Array in _link_thread.take(_generation, budget):
+	FrameBudget.begin(&"session.take")
+	var taken: Array[Array] = _link_thread.take(_generation, budget)
+	FrameBudget.end(&"session.take")
+	for told: Array in taken:
 		match int(told[0]):
 			LinkThread.Told.PACKAGE:
 				if not _active or link == null:

@@ -108,7 +108,7 @@ func _lay_on_ground(_server_id: int, _objects: Array) -> void:
 	var lay: Callable = func() -> void: ctx.session.room_objects.take_contents(contents.objects)
 	var occupants: RoomOccupants = ctx.session.occupants
 	if occupants != null and belongs():
-		occupants.take_listing(not contents.from_event, lay)
+		occupants.later(LateWork.GROUND, occupants.take_listing.bind(not contents.from_event, lay))
 	else:
 		lay.call()
 

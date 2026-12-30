@@ -7545,6 +7545,44 @@
    "state": "settled"
   },
   {
+   "id": "link.late_drawing",
+   "sees": "when the room's people are drawn after MUME speaks: the text, the room card and the player's own step are in the frame that reads them; the figures, where they stand and the things on the floor follow in the next frame, in MUME's order, and a room left again before then is never drawn. A reader that needs a figure sooner (a blow, a social, a click) gets the crowd up to date first, so nobody reads an old one",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/late_work.gd:LateWork",
+   "record": "",
+   "readers": [
+    "src/runtime/session/mume_link.gd",
+    "src/runtime/session/room_chars.gd",
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/world/combat_director.gd",
+    "src/runtime/app/navigator.gd",
+    "src/runtime/features/container_view.gd",
+    "src/runtime/features/notable_mobs.gd",
+    "src/runtime/audio/fight_sounds.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "LateWork\\.new\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/mume_link.gd",
+      "src/runtime/session/room_chars.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.307"
+    }
+   ],
+   "guards": [
+    "tests/late_people_smoke.gd"
+   ],
+   "drawn_check": "tests/late_people_smoke.gd (the figures counted in the frame of the text and in the next, and sixty mixed deliveries against a crowd drawn at once)",
+   "ticket": "PERF.307",
+   "state": "settled"
+  },
+  {
    "id": "link.heartbeat",
    "sees": "the game's link to MUME reads and writes MUME's socket and runs the embedded core on its own thread whatever the frames do (a held or slow frame still answers MUME and puts typed lines on the wire); the frame's first work is the link's drain to the transcript, under the edge's limits; the longest gap between two drains is the minute line's heartbeat_gap_worst_ms (ADR 0313, PERF.90). The WebSocket to a separate MMapper stays on the main thread: that program holds MUME's socket itself, and the web export has no threads",
    "stage": "game runtime",

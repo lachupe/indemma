@@ -26,6 +26,7 @@ signal link_state_changed(state: String)
 ## One chunk of terminal output. Not necessarily a whole line: `go_ahead` marks a prompt.
 signal terminal_output(text: String, source: String, go_ahead: bool)
 var terminal_places: Array = []
+var late := LateWork.new()
 ## The room MUME (through MMapper) says the body is in, named by its `serverId` where MUME gives one. Never inferred
 ## from typed movement commands.
 signal position_changed(payload: Dictionary)
@@ -257,9 +258,12 @@ func _process(_delta: float) -> void:
 	FrameBudget.end()
 
 func process_frame_work(_delta: float) -> void:
+	late.catch_up()
 	if transport != null:
+		late.hold()
 		delivery_began.emit()
 		transport.poll()
+		late.let_go()
 		delivery_ended.emit()
 
 ## The transport's packages can flow: the link is connected and subscribes.
@@ -293,7 +297,9 @@ func receive(frame: String) -> void:
 
 func receive_package(package: String, body: String) -> void:
 	DelayMeter.note_package_begins(read_at, package == Protocol.MMAPPER_MAP_POSITION)
+	FrameBudget.begin(&"session.decode")
 	var kept: bool = decoder.decode(package, body)
+	FrameBudget.end(&"session.decode")
 	package_judged.emit(package, body, "" if kept else decoder.last_drop)
 	if kept:
 		dispatch(package, decoder.payload)

@@ -116,12 +116,11 @@ func _ready() -> void:
 		return
 	ctx.session.occupants.appearance_hooks.append(appearance)
 	ctx.ui.flag_sources.append(flag_words)
-	# Connected after RoomOccupants, which built the figure by the time these run.
-	ctx.session.room_chars.occupant_added.connect(func(id: int, _mob: Dictionary) -> void: retitle(id))
-	ctx.session.room_chars.occupant_updated.connect(func(id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
+	ctx.session.room_chars.late_added.connect(func(id: int, _mob: Dictionary) -> void: retitle(id))
+	ctx.session.room_chars.late_updated.connect(func(id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
 		if "name" in changed:
 			retitle(id))
-	ctx.session.room_chars.occupants_reset.connect(retitle_all)
+	ctx.session.room_chars.late_reset.connect(retitle_all)
 	ctx.session.occupants.figure_drawn.connect(retitle)
 	remember_keepers(ctx.session.mob_db)
 	learn_keepers(ctx.session.mob_db)
