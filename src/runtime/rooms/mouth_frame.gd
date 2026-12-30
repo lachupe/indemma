@@ -14,6 +14,7 @@ const FREE_MOUTHS: String = "res://data/props/free_mouths.json"
 ## How far before the inset's front (toward the room) a frame model's front stands: a hair proud of the face the bake cut.
 const FRAME_FRONT: float = -0.1
 const FRAME_OPENING: StringName = &"frame_opening"
+const FRAME_MODEL: StringName = &"frame_model"
 ## The deepest the opening's dark stands behind the inset's front: the bare opening's (PortalIcon.INSET_DARK), before the back of the
 ## bake's pocket, which ends just behind that plate (bake/planes/mouth_land.py POCKET_DEPTH, 0.65 behind the seat: the hill behind the plate is
 ## whole, MAPEDIT.887, FIX.531; 112998 S: a dark panel past the pocket's back went behind its wall, and the wall showed through).
@@ -162,7 +163,7 @@ static func build(icon: PortalIcon, frame: Dictionary, tone: Color) -> bool:
 		at = minf(FRAME_FRONT + float(o["dark"]) * scale.z, FRAME_DARK_MOST)
 	if not bool(row.get("hollow", false)):      # a model whose hollow is black itself needs no panel (the panel stood grey in it)
 		dark(icon, wide * 0.5, spring, at, tone, DARK_MARGIN, clear * 0.5)
-	icon.set_meta("frame_model", id)
+	icon.set_meta(FRAME_MODEL, id)
 	icon.set_meta(FRAME_OPENING, Vector2(wide, high))
 	return true
 
@@ -201,7 +202,7 @@ static func bare(icon: PortalIcon, frame: Dictionary, tone: Color) -> bool:
 	var high: float = float(size[1])
 	var spring: float = maxf(high - wide * 0.5, 0.2)
 	dark(icon, wide * 0.5, spring, PortalIcon.INSET_DARK, tone, 1.0, -1.0, high - spring)
-	icon.set_meta("frame_model", "bare")
+	icon.set_meta(FRAME_MODEL, "bare")
 	icon.set_meta(BARE_HIGH, high)
 	return true
 

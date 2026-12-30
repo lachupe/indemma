@@ -683,6 +683,7 @@ static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> b
 			var ahead: float = at_side.z + seat.x + CaveMouth.SEAT_FRONT - (front if dressed else 0.0)
 			icon.position += icon.transform.basis * Vector3(at_side.x - across, 0.0, ahead)
 			icon.set_meta("inset", at_side.z + seat.x)
+			HallPassage.hang(icon, root.catalogue, root.overlay, way)
 			return true
 		icon.position += icon.transform.basis * Vector3(0.0, 0.0, start - front)
 		return false

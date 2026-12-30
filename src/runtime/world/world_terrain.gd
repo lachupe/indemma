@@ -541,7 +541,12 @@ func follow_way_holes() -> void:
 		policy.secrets_changed.connect(_secret_found)
 	var layout: MapLayout = window.catalogue.layout if window.catalogue != null else null
 	var layout_at: Array = [layout.get_instance_id() if layout != null else 0, layout.version if layout != null else 0]
-	var seen: Array = [window.get_instance_id(), window.views_serial, LandHoles.version, window.origin, layout_at]
+	var passages: Array[Node] = []
+	if is_inside_tree():
+		passages = get_tree().get_nodes_in_group(HallPassage.GROUP)
+	var passages_shown: Array = passages.filter(func(node: Node) -> bool: return (node as Node3D).is_visible_in_tree()) \
+		.map(func(node: Node) -> int: return node.get_instance_id())
+	var seen: Array = [window.get_instance_id(), window.views_serial, LandHoles.version, window.origin, layout_at, passages_shown]
 	if seen == _holes_seen and not _holes_key.is_empty():
 		push_cuts()
 		return
@@ -553,7 +558,7 @@ func follow_way_holes() -> void:
 		if layout != null and layout.ground != null:
 			rects = floor_cuts(held_rooms(), layout.ground.land_draws, window.floor_drawn, layout.rect_of)
 		store_cuts(&"floors", rects)
-	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin]
+	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin, passages_shown]
 	if key != _holes_key:
 		_holes_key = key
 		var plan: Array[Rect2] = []
@@ -564,6 +569,12 @@ func follow_way_holes() -> void:
 		for world: Rect2 in HouseInside.openings(window.views):
 			houses.append(plan_of(world))
 		set_cuts(&"houses", houses)
+		var open := HallPassage.open_cuts(passages)
+		var passage_plan: Array[Rect2] = []
+		for world: Rect2 in open["rects"]:
+			passage_plan.append(plan_of(world))
+		var passage_ceilings: PackedFloat32Array = open["ceilings"]
+		set_cuts(&"passages", passage_plan, false, passage_ceilings)
 	else:
 		push_cuts()
 

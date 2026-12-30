@@ -116,7 +116,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var root := Node3D.new()
 	root.name = NODE
 	view.add_child(root)
-	root.add_child(treads(view, stair))
+	root.add_child(treads(view.stair_kit(), KitStair.material(view), stair))
 	var stone := MeshInstance3D.new()
 	stone.name = "Paving"
 	stone.mesh = paving(stair)
@@ -156,8 +156,8 @@ static func crested(mesh: Mesh, stair: Dictionary, spring: float, over: float, p
 	return result
 
 
-static func treads(view: MapRoomView, stair: Dictionary) -> MeshInstance3D:
-	var part := KitStair.step_of(view.stair_kit())
+static func treads(kit: String, material: Material, stair: Dictionary) -> MeshInstance3D:
+	var part := KitStair.step_of(kit)
 	var nose := KitStair.number("in_rooms", "nose")
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -176,7 +176,7 @@ static func treads(view: MapRoomView, stair: Dictionary) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = "Treads"
 	node.mesh = GpuReadback.made(tool)
-	node.material_override = KitStair.material(view)
+	node.material_override = material
 	node.rotation.y = PI / 2.0
 	DrawReach.none(node)
 	return node
@@ -186,30 +186,43 @@ static func paving(stair: Dictionary) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var half := Grid.SIZE * 0.5
-	var flights: Array = stair["flights"]
-	var lift := SurfaceRank.offset(SurfaceRank.Layer.APRON)
-	for metre: int in int(Grid.SIZE):
-		var from := -half + metre
-		var shade := 0.9 if metre % 2 == 0 else 0.82
-		if not stair["landings"].any(func(landing: Array) -> bool:
-				return at_the_end(landing) and from >= float(landing[0]) and from < float(landing[1])):
-			slab(tool, stair, from, from + 1.0, stair["road"], lift - PAVING, lift, shade, 2)
-		if from >= float(flights.front()[0]) and from < float(flights.back()[1]):
-			slab(tool, stair, from, from + 1.0, stair["kerb"], -UNDER, KERB_HIGH, 0.88, 1)
-		for beside: Array in beside_the_way(stair):
-			var parts := maxi(1, roundi((float(beside[1]) - float(beside[0])) / PIECE))
-			slab(tool, stair, from, from + 1.0, beside, lift - PAVING, lift, SIDE_SHADE, parts)
-	for landing: Array in stair["landings"]:
-		var strip: Array = across_all(stair) if at_the_end(landing) else stair["stair"]
-		var pieces := maxi(1, roundi((float(strip[1]) - float(strip[0])) / PIECE))
-		slab(tool, stair, float(landing[0]), float(landing[1]), strip, lift - PAVING, lift, 0.95, pieces)
+	pave(tool, stair, Vector2(-half, half), Vector2(-half, half))
 	return GpuReadback.made(tool)
 
 
-static func beside_the_way(stair: Dictionary) -> Array:
+static func pave(tool: SurfaceTool, stair: Dictionary, run: Vector2, sides: Vector2) -> void:
+	var flights: Array = stair["flights"]
+	var lift := SurfaceRank.offset(SurfaceRank.Layer.APRON)
+	for metre: int in int(run.y - run.x):
+		var from := run.x + metre
+		var shade := 0.9 if metre % 2 == 0 else 0.82
+		if not stair["landings"].any(func(landing: Array) -> bool:
+				return at_the_end(landing) and from >= float(landing[0]) and from < float(landing[1])):
+			paved(tool, stair, Vector2(from, from + 1.0), stair["road"], sides, Vector2(lift - PAVING, lift), shade, 2)
+		if from >= float(flights.front()[0]) and from < float(flights.back()[1]):
+			paved(tool, stair, Vector2(from, from + 1.0), stair["kerb"], sides, Vector2(-UNDER, KERB_HIGH), 0.88, 1)
+		for beside: Array in beside_the_way(stair, sides):
+			var parts := maxi(1, roundi((float(beside[1]) - float(beside[0])) / PIECE))
+			paved(tool, stair, Vector2(from, from + 1.0), beside, sides, Vector2(lift - PAVING, lift), SIDE_SHADE, parts)
+	for landing: Array in stair["landings"]:
+		var stretch := Vector2(maxf(float(landing[0]), run.x), minf(float(landing[1]), run.y))
+		if stretch.y <= stretch.x:
+			continue
+		var strip: Array = across_all(stair) if at_the_end(landing) else stair["stair"]
+		var pieces := maxi(1, roundi((float(strip[1]) - float(strip[0])) / PIECE))
+		paved(tool, stair, stretch, strip, sides, Vector2(lift - PAVING, lift), 0.95, pieces)
+
+
+static func paved(tool: SurfaceTool, stair: Dictionary, run: Vector2, strip: Array, sides: Vector2, heights: Vector2,
+		shade: float, across: int) -> void:
+	var within_sides := [maxf(float(strip[0]), sides.x), minf(float(strip[1]), sides.y)]
+	if float(within_sides[1]) - float(within_sides[0]) > JOINT:
+		slab(tool, stair, run.x, run.y, within_sides, heights.x, heights.y, shade, across)
+
+
+static func beside_the_way(stair: Dictionary, sides: Vector2) -> Array:
 	var way := across_all(stair)
-	var half := Grid.SIZE * 0.5
-	return [[-half, way[0]], [way[1], half]].filter(func(strip: Array) -> bool: return float(strip[1]) > float(strip[0]))
+	return [[sides.x, way[0]], [way[1], sides.y]].filter(func(strip: Array) -> bool: return float(strip[1]) > float(strip[0]))
 
 
 static func at_the_end(landing: Array) -> bool:
