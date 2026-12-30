@@ -30,6 +30,7 @@ func run() -> void:
 	if shared_before != null:
 		shared_before.unshare()
 	budget.share()
+	a_look_that_could_hold_the_frame_is_left_out(budget.delays)
 	link.use_transport(wire)
 	link.role = "driving"
 	root.add_child(link)
@@ -192,13 +193,6 @@ func play_windows() -> void:
 	rolling_figures()
 	check(KeyLook.may_look("X11") and not KeyLook.may_look("Wayland") and not KeyLook.may_look("Windows") and not KeyLook.may_look("macOS"),
 		"keys are looked for again only where a look can never hold the frame")
-	var drawn_by: String = DisplayServer.get_name()
-	var looks := DelayMeter.of_frame()
-	if looks != null and not KeyLook.may_look(drawn_by):
-		looks.looked_again(1)
-		KeyLook.look()
-		looks.input(5, 0)
-		check(looks.leaving(0) == 1, "on %s a look does nothing" % drawn_by)
 
 	measured.drawn(2040000)
 	check(measured.take_recent()["text_us"] == 90000, "sampling preserves undrawn text across the interval boundary")
@@ -208,6 +202,16 @@ func play_windows() -> void:
 	var hidden: Dictionary = measured.take_recent()
 	check(hidden["text_us"] == -1 and hidden["output_chars"] == 12 and not str(hidden).contains("private text"),
 		"an unseen frame has no text timing and the sample contains only counts and timings")
+
+func a_look_that_could_hold_the_frame_is_left_out(meter: DelayMeter) -> void:
+	var drawn_by: String = DisplayServer.get_name()
+	if KeyLook.may_look(drawn_by):
+		return
+	meter.looked_again(1)
+	KeyLook.look()
+	meter.input(5, 0)
+	check(DelayMeter.of_frame() == meter and meter.leaving(0) == 1, "on %s a look does nothing" % drawn_by)
+	meter.clear()
 
 func rolling_figures() -> void:
 	var meter := DelayMeter.new()
