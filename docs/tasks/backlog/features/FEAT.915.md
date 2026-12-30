@@ -10,12 +10,13 @@ verification: {"scenario": "A pull into an empty checkout gives the baked world 
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_store_check tests.test_store_upload tests.test_release_app_data"
 deep_check: "An already baked world packed, pushed to a local stand-in and pulled into an empty checkout, sha256 compared"
-implementers: ["Repository sizes", "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"]
 stage: "in-progress"
 branch: "feat/915-world-files"
 worktree: "mume3d-feat-915"
 stage_note: "Built on top of fix/2397-store-duplicates; land after it. Independent review and gate next."
 assignment: {"session": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8", "name": "Repository sizes", "machine": "archalpha", "worktree": "mume3d-feat-915", "branch": "feat/915-world-files", "started": "2026-12-30T16:02:37Z"}
+implementers: ["Repository sizes", "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"]
+review: {"reviewer": "indemma-reviewer (fresh context)", "day": "2026-12-30", "sha": "6cabc236424b", "verdict": "land", "check": ["test_store_world_files.py"], "remaining": "the store branches go with the switch to the new repository; two small things in the hand-off", "source": "<storage>/fix2397/review915/findings.md", "topic": {}, "recorded_by": "afbcd126-1744-5fc6-b9a8-1d68f64c9df8"}
 ---
 
 # FEAT.915 — Keep every released baked world as a GitHub release file, not on the store branches world and world-prev
@@ -103,3 +104,14 @@ unsent after 14 days loses its ref without a line in the log.
 Next action: hand over when the landing gate passed and FIX.2397 step 1 is on main. Last stage, at the switch to the new repository: no more branches, and the file is
 there before main names the bake.
 Blockers / unverified: no file was uploaded to GitHub yet; its time and memory use are not measured. A run sends at most two bakes, main's first; six wait today.
+
+## Independent review 2026-12-30 · 6cabc236424b · indemma-reviewer (fresh context)
+
+- reviewer: indemma-reviewer (fresh context)
+- day: 2026-12-30
+- sha: 6cabc236424b
+- verdict: land
+- check: test_store_world_files.py
+- remaining: the store branches go with the switch to the new repository; two small things in the hand-off
+- source: <storage>/fix2397/review915/findings.md
+- recorded_by: afbcd126-1744-5fc6-b9a8-1d68f64c9df8
