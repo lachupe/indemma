@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance tickets"
 verification: {"scenario": "A performance report sent from Settings arrives with its frame records"}
 topic_plan: "self"
 fast_check: "run_report_smoke: records packed, redacted, bounded, uploaded after the report"
 deep_check: "node --test in services/requests-worker, tests/test_finds_pull.py"
+implementers: ["Performance tickets", "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb"]
+stage: "handed-over"
+branch: "feat/run-report-telemetry-1230@4dbae61f06"
+worktree: "mume3d-under-body"
+stage_note: "Reviewed LAND, gate passed; the server deploy is the user's step before the release"
+assignment: {"session": "d166a7ab-cd58-5fc9-98a4-64cf6941fdbb", "name": "Performance tickets", "machine": "archalpha", "worktree": "mume3d-under-body", "branch": "feat/run-report-telemetry-1230@4dbae61f06", "started": "2026-12-30T21:20:04Z"}
 ---
 
 # FEAT.921 — The performance report carries the frame records
