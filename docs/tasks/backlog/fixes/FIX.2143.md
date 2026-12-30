@@ -81,3 +81,7 @@ Asked: 'May I hide those five ways until they are found, and leave 4599 east ope
 ## Note 2026-12-31
 
 31 Dec, pictures on main dd87acf460 (<storage>/topics/bugfixing-1230/caves-sheet-2.jpg): 105442 west, 113385 north and 119251 east show an open arch, 17342 south and 17860 down nothing. The capture turned Discovery on without clearing what is found, so this proves neither way. hidden_way_other_room_smoke is red for 119251 east and 17342 south (FIX.2450): when the way counts as open but not learnt, the covering room draws no cover. Next: the five ways with Discovery on and nothing found, then the smoke's case.
+
+## Note 2026-12-31
+
+31 Dec: the pictures of caves-2 used '#discovery on', which clears nothing; the right command is '#discovery unfound' / '#discovery found'. Both ordered for the five ways, log <storage>/topics/bugfixing-1230/hidden-ways.log. The red case of hidden_way_other_room_smoke is about a way that stands OPEN and is not learnt (work(one, true, true) empty), not about the closed unfound way.
