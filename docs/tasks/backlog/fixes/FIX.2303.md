@@ -10,11 +10,12 @@ verification: {"test": "The named Python tests are red before and green after"}
 topic_plan: "self"
 fast_check: "tests/test_code_ran.py tests/test_city_ring.py tests/test_entrance_fronts.py"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/bugfixing-bake-1230a"
 worktree: "mume3d-bf-2300"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/bugfixing-bake-1230a", "started": "2026-12-30T07:45:00Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+review: {"reviewer": "Opus reviewer a6b6b4893fa54d056 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "5a69a9e63b8a", "verdict": "land", "check": ["test_code_ran.py", "test_building_size.py"], "source": "storage/topics/bugfixing-1230/review-300.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2303 — building_size and side_kits: module-level dict caches passed to glb.measure bypass memo_sites
@@ -54,3 +55,14 @@ Implemented: none
 Validation: unverified (filed only; no code changes)
 Next action: fix and gate after this evening's bake
 Blockers / unverified: deferred until after evening bake per bc410bdf d4dd72b9ba0c
+
+## Independent review 2026-12-30 · 5a69a9e63b8a · Opus reviewer a6b6b4893fa54d056 (independent, read only)
+
+- reviewer: Opus reviewer a6b6b4893fa54d056 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 5a69a9e63b8a
+- verdict: land
+- check: test_code_ran.py, test_building_size.py
+- source: storage/topics/bugfixing-1230/review-300.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
