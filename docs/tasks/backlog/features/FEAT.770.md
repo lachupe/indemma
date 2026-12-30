@@ -22,7 +22,8 @@ assignment: {"session": "f50c2f20-4afb-5db1-b857-cac41e9b5c54", "name": "MUME Co
 ## Goal and scope
 
 Request: the user, 2026-12-24 (below) and 2026-12-30: "And start with this already." / "Same dot place. No new messages at all - no dot" /
-"new messages - yellow dot" / "Only system message - gray dot." / "move all system messages from the log to this stream."
+"new messages - yellow dot" / "Only system message - gray dot." / "move all system messages from the log to this stream." /
+"Lost connection - on the screen, in the ping up right panel and in the connectivity icon up right panel. And add info to this new chat log"
 Outcome: a System channel in Communications holds the words of `ui.tell()` with their time; they leave the Log; the line above the bars stays.
 Constraints: ADR 0608. No bake: client code only.
 
@@ -35,11 +36,13 @@ Fact and owner: the client's own messages; owner `CommsFeed.on_system()`, fed by
 - A channel set kept before this shows System; switched off it stays off and gives no dot.
 - With one speech channel and System shown, a quick reply still goes to that channel.
 - The answer to a typed `#` command stays in the Log.
+- Three pings in a row without a reply while playing: red "no reply" in the ping field, a broken red link mark, one red line above the bars and under System; the return is said.
+- A closed connection stands once under System with its reason, beside the start window's notice.
 
 ## Validation
 
 `wave4_text_core_smoke` (channel, order, dot, kept switch, reply), `menu_smoke` (told failure under System and not in the Log),
-`log_hookup_smoke`, `wave4_dialogs_smoke`, then `tools/quick_gate.sh --landing`. A look by the user in the game.
+`log_hookup_smoke` (lost connection under System), `link_quality_smoke` and `top_strip_smoke` (ping field and link mark), `wave4_dialogs_smoke`, then `tools/quick_gate.sh --landing`. A look by the user in the game.
 
 ## Decisions and evidence
 

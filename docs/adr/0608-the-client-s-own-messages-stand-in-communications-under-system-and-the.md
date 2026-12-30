@@ -9,6 +9,8 @@ The user, 2026-12-30:
 
 > move all system messages from the log to this stream.
 
+> Lost connection - on the screen, in the ping up right panel and in the connectivity icon up right panel. And add info to this new chat log
+
 ## Context
 Since FIX.1643 the client's own words (`ui.tell()`: failures, results, data collection, position) showed on the line above the bars for
 five seconds and stood in the Log as well, between the game's lines.
@@ -19,6 +21,12 @@ five seconds and stood in the Log as well, between the game's lines.
 - The answer to a `#` command the player gives stays in the Log and the Transcript: it shows nowhere else, so moving it would hide it.
 - System is shown unless switched off. Switched off it gives no dot either.
 - System messages have a store of their own, so they never push speech out, and they outlive a change of character.
+- A lost connection is said on the screen, in the ping field, in the link mark and under System. There are two cases:
+  - The network stops answering while the character plays: three pings in a row (15 seconds) without a reply after an earlier reply.
+    The ping reads "no reply" in red, the link mark breaks and turns red, and a red line above the bars and under System says that the
+    connection may be lost; the return of an answer is said too. A network that never let a ping through raises nothing.
+  - The connection closes: the start window opens with the reason and the top strip is hidden with the rest of the game, as before; the
+    reason now also stands under System, in red. One the player closed is told plainly, without colour.
 - System never decides where a quick reply goes: with Tells and System shown, a reply is still a tell.
 
 ## Why
@@ -28,7 +36,8 @@ The Log is for the game. A message missed on the line above the bars is found ag
 - Changes where FIX.1643 put the words: System instead of the Log. The words of a player's own `#status` rule go with them.
 - The yellow is the theme colour `partial` (yellow in every theme) and holds for the News dot too; the accent used before is blue in two
   themes and close to the grey in the third.
-- Open: the link's lines (connected, lost, an MMapper too old) stand in the Transcript only.
+- The link's other lines (connecting, connected, an MMapper too old) stand in the Transcript only.
+- The ping goes to MUME's web port, not to the game's own connection, so the words say "may be lost".
 
 ## Sources
-FEAT.770, FIX.1643; `src/runtime/session/comms_feed.gd`, `src/runtime/hud/system_buttons.gd`.
+FEAT.770, FIX.1643; `src/runtime/session/comms_feed.gd`, `src/runtime/hud/system_buttons.gd`, `src/runtime/session/link_quality.gd`.
