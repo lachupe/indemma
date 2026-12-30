@@ -438,9 +438,9 @@ func find_lasting() -> PackedStringArray:
 		for entry: Dictionary in affects.list():
 			var effect: String = entry["name"]
 			if places.has(effect) and bool(places[effect]["on"]) and CharAffects.began_at(entry) >= 0.0:
-				rows.append({"effect": effect, "left": TypedRead.num(countdown(effect), "seconds_left", INF)})
+				rows.append({"effect": effect, "ends": CharAffects.last_told(entry) + TypedRead.num(countdown(effect), "length", INF)})
 	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return float(a["left"]) > float(b["left"]) if a["left"] != b["left"] else order_of(str(a["effect"])) < order_of(str(b["effect"])))
+		return float(a["ends"]) > float(b["ends"]) if a["ends"] != b["ends"] else order_of(str(a["effect"])) < order_of(str(b["effect"])))
 	return PackedStringArray(rows.map(func(row: Dictionary) -> String: return row["effect"]))
 
 func time(mark: Mark, effect: String) -> void:
