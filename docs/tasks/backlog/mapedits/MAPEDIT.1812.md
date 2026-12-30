@@ -6,16 +6,19 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "Open archway in the hill from 87, the marble stair and walkway inside the mountain"}
+topic_plan: "self"
+fast_check: "test_side_small"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1812 — Blue Mountains halls: the marble stair 86 and the walkway 85 stand inside the mountain, an open archway in the hill leads in
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request (the user, 2026-12-30, shown that the texts put room 85 inside the mountain and asked whether to close it in as a high, lamplit cave mouth): "Oh, this needs to be done then. Keep it in the mountain, in the instance and add the stairs etc. Also, i guess remove the doorleaf outside, make the entrance have an opening, sort of like archway"
+Rooms / stable keys: 85 An Inlaid Stone Walkway (mume:1817127), 86 Marble Staircase (mume:9349375), 87 End of the Worn Trail (mume:5213486); beside them 77 Entrance Hall (mume:4207078), 88, 758, 760, 260, 515
+Expected result: 85 and 86 stand in the halls' place under the mountain: 85 closed in, high and lamplit, 86 a very large marble stair from 85 up to the surface with a paved road beside it. Outside, the hill west of 87 shows an open archway, lamplit, with the stair going down behind it, and no door leaf. The iron doors between 77 and 85 stay as the texts name them. Replaces the hand reading "sky open" of 2026-11-30 for 85.
 
 Small compatible requests share one batch owner/worktree and validation report;
 follow the batch workflow in `docs/agent-workflow.md`.
@@ -24,11 +27,14 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- From 87 looking west: an open archway in the hill, no leaf, lamplight and the marble stair going down behind it.
+- In 86: marble stair, carved walls with runes, torches, the smooth road beside the steps, rock overhead; no open sky.
+- In 85: inlaid stone floor, closed high rock, the smooth wall west; no open sky, no slab over the gate.
+- 87-86-85-77 walked both ways without a jump; 88, 758, 760, 260 and 515 keep their places and ways; no hole where 86 lay.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
+Capture rooms: 85, 86, 87, 77
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
