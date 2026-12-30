@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Found while building BAKE.240, by reading: side_kits.bounds() is a memo that swallows READ.add, so a piece's list depends on the worker's earlier pieces. About 25 side_first pieces showed such a list difference after a recompute. Evidence: storage/bake-improve-1230/w240/FINDINGS.md.
