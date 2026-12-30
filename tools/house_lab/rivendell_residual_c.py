@@ -24,8 +24,6 @@ MARBLE_VEIN = srgb_hex("#cfc9be")
 BRONZE = srgb_hex("#8d6b3c")
 GILDED_GOLD = srgb_hex("#cfa44a")
 GOLD_BRIGHT = srgb_hex("#e4c062")
-MIRROR_SILVER = srgb_hex("#c9d8e2")
-MIRROR_SHEEN = srgb_hex("#e6f1f7")
 PAINT_SKY = srgb_hex("#354d66")
 PAINT_PEAK = srgb_hex("#222b36")
 PAINT_SUN = srgb_hex("#d9a94e")
@@ -34,8 +32,6 @@ SILVER_BRIGHT = srgb_hex("#d4dce2")
 CANDLE_WAX = srgb_hex("#f2ecdc")
 CANDLE_GLOW = srgb_hex("#ffe29a")
 CRYSTAL_PRISM = srgb_hex("#d6ecff")
-DAYLIGHT_SKY = srgb_hex("#c5e4f5")
-DAYLIGHT_BRIGHT = srgb_hex("#e8f6ff")
 OAK_POLISH = srgb_hex("#8d613c")
 OAK_DARK = srgb_hex("#593d26")
 OAK_PALE = srgb_hex("#b5976d")
@@ -70,70 +66,6 @@ def _add_rod(mesh: WatertightMesh, p0: tuple[float, float, float], p1: tuple[flo
         sides,
         lambda _s, _i, c=col: c,
     )
-
-
-def build_mirror_arcade() -> WatertightMesh:
-    mesh = WatertightMesh()
-    mesh.add_box(-0.65, 0.02, -0.06, 0.65, 3.30, 0.04, MARBLE_VEIN)
-    mesh.add_box(-0.68, 0.0, -0.04, 0.68, 0.22, 0.19, MARBLE_WHITE, MARBLE_WHITE, MARBLE_VEIN)
-    mesh.add_box(-0.66, 0.21, -0.03, 0.66, 0.36, 0.155, MARBLE_VEIN)
-    mesh.add_box(-0.67, 0.35, -0.02, 0.67, 0.44, 0.18, GILDED_GOLD)
-    for sx in (-1.0, 1.0):
-        px0 = -0.68 if sx < 0 else 0.52
-        px1 = -0.52 if sx < 0 else 0.68
-        cx = sx * 0.60
-        mesh.add_box(px0, 0.435, -0.015, px1, 2.94, 0.165, MARBLE_WHITE)
-        for dx in (-0.04, 0.0, 0.04):
-            mesh.add_box(cx + dx - 0.012, 0.50, 0.158, cx + dx + 0.012, 2.86, 0.190 + (0.006 if dx == 0.0 else 0.0), MARBLE_VEIN)
-        mesh.add_box(px0 + 0.006, 2.93, -0.01, px1 - 0.006, 3.05, 0.20, GILDED_GOLD)
-    mesh.add_box(-0.51, 0.445, 0.035, 0.51, 2.97, 0.095, MIRROR_SILVER)
-    for idx, (x0, y0, x1, y1, z1) in enumerate((
-        (-0.42, 0.78, -0.08, 1.98, 0.106),
-        (-0.26, 1.38, 0.20, 2.52, 0.114),
-        (0.06, 0.90, 0.40, 1.84, 0.110),
-    )):
-        pts = [
-            np.array([x0, y0, z1 - 0.006], dtype=np.float64),
-            np.array([x1, y1, z1 - 0.006], dtype=np.float64),
-        ]
-        mesh.add_tube(pts, [0.020 + 0.002 * idx, 0.016], 6, lambda _s, _i: MIRROR_SHEEN)
-    arch_pts = [
-        np.array([-0.57 * math.cos(math.pi * i / 12.0), 2.96 + 0.42 * math.sin(math.pi * i / 12.0), 0.15], dtype=np.float64)
-        for i in range(13)
-    ]
-    mesh.add_tube(arch_pts, [0.07] * len(arch_pts), 8, lambda s, _i: GILDED_GOLD if s % 2 == 0 else BRONZE)
-    mesh.add_box(-0.68, 3.045, -0.03, 0.68, 3.16, 0.19, MARBLE_WHITE)
-    mesh.add_box(-0.14, 3.30, 0.07, 0.14, 3.50, 0.22, GOLD_BRIGHT)
-    mesh.add_octa_cluster(np.array([0.0, 3.32, 0.17], dtype=np.float64), 0.12, 0.11, 0.045, BRONZE, yaw=0.0)
-    return mesh
-
-
-def build_arcade_window() -> WatertightMesh:
-    mesh = WatertightMesh()
-    mesh.add_box(-0.65, 0.02, -0.06, 0.65, 3.30, 0.04, MARBLE_VEIN)
-    mesh.add_box(-0.68, 0.0, -0.04, 0.68, 0.80, 0.18, MARBLE_WHITE, MARBLE_WHITE, MARBLE_VEIN)
-    mesh.add_box(-0.67, 0.79, -0.02, 0.67, 0.90, 0.215, GILDED_GOLD)
-    for sx in (-1.0, 1.0):
-        px0 = -0.68 if sx < 0 else 0.52
-        px1 = -0.52 if sx < 0 else 0.68
-        cx = sx * 0.60
-        mesh.add_box(px0, 0.895, -0.015, px1, 2.94, 0.165, MARBLE_WHITE)
-        for dx in (-0.04, 0.0, 0.04):
-            mesh.add_box(cx + dx - 0.012, 0.96, 0.158, cx + dx + 0.012, 2.86, 0.190 + (0.006 if dx == 0.0 else 0.0), MARBLE_VEIN)
-        mesh.add_box(px0 + 0.006, 2.93, -0.01, px1 - 0.006, 3.05, 0.20, GILDED_GOLD)
-    mesh.add_box(-0.51, 0.895, 0.035, 0.51, 2.97, 0.092, DAYLIGHT_SKY)
-    mesh.add_box(-0.505, 2.02, 0.040, 0.505, 2.952, 0.096, DAYLIGHT_BRIGHT)
-    mesh.add_box(-0.028, 0.90, 0.088, 0.028, 2.965, 0.132, GILDED_GOLD)
-    for ty in (1.40, 1.94, 2.48):
-        mesh.add_box(-0.508, ty - 0.024, 0.090, 0.508, ty + 0.024, 0.124, BRONZE)
-    arch_pts = [
-        np.array([-0.57 * math.cos(math.pi * i / 12.0), 2.96 + 0.42 * math.sin(math.pi * i / 12.0), 0.15], dtype=np.float64)
-        for i in range(13)
-    ]
-    mesh.add_tube(arch_pts, [0.07] * len(arch_pts), 8, lambda s, _i: GILDED_GOLD if s % 2 == 0 else BRONZE)
-    mesh.add_box(-0.68, 3.045, -0.03, 0.68, 3.16, 0.19, MARBLE_WHITE)
-    mesh.add_box(-0.14, 3.30, 0.07, 0.14, 3.50, 0.22, MARBLE_WHITE)
-    return mesh
 
 
 def build_victory_painting() -> WatertightMesh:
@@ -468,8 +400,6 @@ def build_ranger_foot_chest() -> WatertightMesh:
 
 SPECS: dict[str, list[tuple[str, str, str, object]]] = {
     "C1": [
-        ("rivendell_mirror_arcade", "mirror-arcade.glb", "panel", build_mirror_arcade),
-        ("rivendell_arcade_window", "arcade-window.glb", "panel", build_arcade_window),
         ("rivendell_victory_painting", "victory-painting.glb", "panel", build_victory_painting),
         ("rivendell_grand_chandelier", "grand-chandelier.glb", "item", build_grand_chandelier),
     ],

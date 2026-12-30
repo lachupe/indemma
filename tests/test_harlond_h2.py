@@ -336,8 +336,9 @@ class HarlondH2Test(unittest.TestCase):
 
         counter = next(h for h in rooms["mume:5422399"]["hand"] if h["prop"] == "counter")
         v_bar, p_bar = _item_world_verts(counter)
-        front_run = v_bar[np.abs(v_bar[:, 2] - p_bar[2]) < 1.5]
-        self.assertGreater(float(front_run[:, 0].mean()), float(p_bar[0]) + 0.3)
+        along, out = v_bar[:, 2] - p_bar[2], v_bar[:, 0] - p_bar[0]
+        self.assertGreater(float(out[np.abs(along) < 1.5].min()), 0.3, "the panelled run stands east of the bartender")
+        self.assertLess(float(out[np.abs(along) > 1.8].min()), -0.9, "the returns reach back west from the run")
 
         v_clock, p_clock = _item_world_verts(find_item("mume:5422399", "harlond_seagull_tall_clock"))
         dial = v_clock[(v_clock[:, 1] > 2.10) & (v_clock[:, 1] < 2.50) & (np.abs(v_clock[:, 0] - p_clock[0]) < 0.17)]

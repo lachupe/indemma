@@ -25,7 +25,6 @@ PARTS = (
     ("bree_pond_pier", "pond-pier.glb", "block", 2),
     ("bree_wild_horse_statue", "wild-horse-statue.glb", "post", 3),
     ("bree_lane_plank_border", "lane-plank-border.glb", "block", 3),
-    ("bree_road_oak_tree", "road-oak-tree.glb", "broadleaf", 3),
     ("bree_walking_stick_statue", "walking-stick-statue.glb", "post", 3),
     ("bree_hitching_post", "hitching-post.glb", "fence", 3),
     ("bree_training_wooden_horse", "training-wooden-horse.glb", "block", 4),
@@ -68,7 +67,36 @@ def _tree_parts(item: dict, imported: dict) -> dict:
 
     wood, leaves = placed(np.vstack(wooden)), placed(np.vstack(leafy))
     low = wood[wood[:, 1] < 2.0]
-    return {"roots": (low.min(axis=0), low.max(axis=0)), "top": float(leaves[:, 1].max()), "crown_foot": float(leaves[:, 1].min())}
+    cards, first = [], 0
+    for mesh in doc["meshes"]:
+        for primitive in mesh["primitives"]:
+            count = doc["accessors"][primitive["attributes"]["POSITION"]]["count"]
+            if doc["materials"][primitive["material"]]["name"] == "leaves":
+                index = doc["accessors"][primitive["indices"]]
+                view = doc["bufferViews"][index["bufferView"]]
+                kind = {5123: "<u2", 5125: "<u4"}[index["componentType"]]
+                offset = _start + view.get("byteOffset", 0) + index.get("byteOffset", 0)
+                triangles = np.frombuffer(_raw, kind, index["count"], offset).reshape(-1, 3).astype(int)
+                cards.append(placed(points[first:first + count])[triangles])
+            first += count
+    return {
+        "roots": (low.min(axis=0), low.max(axis=0)), "top": float(leaves[:, 1].max()), "crown_foot": float(leaves[:, 1].min()),
+        "leaves": leaves, "cards": np.concatenate(cards),
+    }
+
+
+def _crowns_apart(first: np.ndarray, second: np.ndarray) -> float:
+    """The widest clear strip seen from above between two leaf crowns; below zero when they interlock."""
+    ways = np.array([(math.cos(a), math.sin(a)) for a in np.linspace(0.0, math.tau, 360, endpoint=False)])
+    return float(((second[:, [0, 2]] @ ways.T).min(axis=0) - (first[:, [0, 2]] @ ways.T).max(axis=0)).max())
+
+
+def _lowest_over_roads(cards: np.ndarray, half_width: float = 2.0) -> float:
+    """The lowest point of the leaf cards that lies over the north-south or the east-west road."""
+    weights = np.array([(i / 8, j / 8, 1 - (i + j) / 8) for i in range(9) for j in range(9 - i)])
+    spots = np.einsum("kj,tjc->tkc", weights, cards).reshape(-1, 3)
+    over = (np.abs(spots[:, 0]) < half_width) | (np.abs(spots[:, 2]) < half_width)
+    return float(spots[over, 1].min()) if over.any() else math.inf
 
 
 def _mesh_triangles(path: Path) -> list[tuple[np.ndarray, np.ndarray, np.ndarray]]:
@@ -416,6 +444,14 @@ class BreeDetailsTest(unittest.TestCase):
             self.assertGreater(parts["crown_foot"], float(statue_hi[1]) + 0.3, "the crown swallows the statue")
         self.assertGreater(float(west["roots"][0][0]), -7.5)
         self.assertLess(float(east["roots"][1][0]), 7.40)
+        self.assertGreater(_crowns_apart(west["leaves"], east["leaves"]), 0.1, "the two crowns interlock")
+        for parts in trees:
+            self.assertGreaterEqual(_lowest_over_roads(parts["cards"]), 2.5, "leaves hang low over a road")
+            leaves = parts["leaves"]
+            self.assertLess(float(np.abs(leaves[:, [0, 2]]).max()), 8.25, "the crown reaches into a neighbouring room")
+            for out, across in ((0, 2), (2, 0)):
+                beyond = leaves[(np.abs(leaves[:, out]) > 8.0) & (np.abs(leaves[:, across]) < 2.0)]
+                self.assertEqual(len(beyond), 0, "the crown stands in a neighbour's road")
         boxes = [("light_oak", parts["roots"][0], parts["roots"][1]) for parts in trees] + statues
         self.assertTrue(rivendell_landmarks.stand_clear_is_free(boxes, (0.0, 0.0, 0.0)))
         self.assertTrue(_way_corridor_is_free(boxes, (0.0, -8.0), (0.0, 8.0)))

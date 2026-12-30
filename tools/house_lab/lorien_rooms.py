@@ -382,48 +382,6 @@ def flet_bench() -> WatertightMesh:
     return mesh
 
 
-def council_chair() -> WatertightMesh:
-    mesh, half, seat, high = WatertightMesh(), 0.32, 0.46, 1.42
-    mesh.add_box(-half, seat - 0.07, -0.28, half, seat, 0.3, PALE_DARK, PALE)
-    mesh.add_box(-half + 0.05, seat, -0.23, half - 0.05, seat + 0.05, 0.26, GREEN_CLOTH, GREEN_CLOTH)
-    for side in (-1.0, 1.0):
-        x = side * (half - 0.03)
-        mesh.add_tube([at(x, 0.0, 0.27), at(x, seat - 0.04, 0.25)], [0.03, 0.036], 6, one(PALE_DARK))
-        mesh.add_tube([at(x, 0.0, -0.3), at(x, seat, -0.25), at(x * 0.96, 1.05, -0.29), at(x * 0.6, high - 0.1, -0.31), at(0.0, high, -0.32)], [0.03, 0.038, 0.034, 0.028, 0.018], 6, one(PALE_DARK))
-        mesh.add_tube([at(x, seat - 0.04, 0.25), at(x, 0.7, 0.24), at(x, 0.72, -0.26)], [0.028, 0.03, 0.026], 6, one(PALE))
-    for k in range(5):
-        x = (k - 2) * 0.095
-        mesh.add_box(x - 0.022, seat - 0.02, -0.32, x + 0.022, high - 0.03 - 0.075 * abs(k - 2), -0.265, PALE, PALE)
-    mesh.add_octa_cluster(at(0.0, high - 0.16, -0.262), 0.06, 0.09, 0.02, SILVER_BRIGHT)
-    return mesh
-
-
-def book_case() -> WatertightMesh:
-    mesh, rng = WatertightMesh(), random.Random("book-case")
-    half, deep, high = 0.75, 0.32, 2.05
-    for x in (-half, half - 0.05):
-        mesh.add_box(x, 0.0, -deep, x + 0.05, high, deep, PALE_DARK, PALE)
-    mesh.add_box(-half + 0.05, 0.1, -0.012, half - 0.05, high - 0.03, 0.012, PALE_DARK, PALE_DARK)
-    mesh.add_box(-half - 0.05, high, -deep - 0.04, half + 0.05, high + 0.06, deep + 0.04, PALE_DARK, PALE)
-    levels = (0.1, 0.56, 1.02, 1.48)
-    for y in levels:
-        mesh.add_box(-half + 0.05, y, -deep, half - 0.05, y + 0.04, deep, PALE_DARK, PALE)
-        for side in (-1.0, 1.0):
-            x = -half + 0.07
-            while x < half - 0.16:
-                wide, tall, out = rng.uniform(0.05, 0.11), rng.uniform(0.24, 0.37), rng.uniform(0.2, 0.26)
-                if rng.random() < 0.1:
-                    x += 0.12
-                    continue
-                near, far = sorted((side * 0.02, side * out))
-                tone = rng.choice(BOOKS) * rng.uniform(0.88, 1.08)
-                mesh.add_box(x, y + 0.04, near, x + wide - 0.006, y + 0.04 + tall, far, tone, tone)
-                x += wide
-    for x in (-half - 0.0, half):
-        mesh.add_octa_cluster(at(x, high + 0.12, 0.0), 0.05, 0.09, 0.05, SILVER)
-    return mesh
-
-
 def reading_table() -> WatertightMesh:
     mesh, half, high = WatertightMesh(), 0.95, 0.76
     mesh.add_box(-half, high - 0.06, -0.45, half, high, 0.45, PALE_DARK, PALE)
@@ -502,8 +460,8 @@ def silver_inlay() -> WatertightMesh:
 PARTS = {"marble-harp": (marble_harp, 0.45), "harp-statue": (harp_statue, 0.4), "bronze-bells": (bronze_bells, 0.7), "bonfire-stones": (bonfire_stones, 0.92),
          "twin-thrones": (twin_thrones, 0.6), "instrument-screen": (instrument_screen, 0.6), "armour-shelf": (armour_shelf, 0.5), "dye-buckets": (dye_buckets, 0.6),
          "garden-knot": (garden_knot, 0.95), "garden-fields": (garden_fields, 0.95), "hill-stair": (hill_stair, 0.6), "hill-steps": (hill_steps, 0.6),
-         "round-table": (round_table, 0.55), "flet-table": (flet_table, 0.55), "flet-bench": (flet_bench, 0.6), "council-chair": (council_chair, 0.6),
-         "book-case": (book_case, 0.7), "reading-table": (reading_table, 0.6), "rope-planks": (rope_planks, 0.8), "rope-rail": (rope_rail, 0.8), "silver-inlay": (silver_inlay, 0.35)}
+         "round-table": (round_table, 0.55), "flet-table": (flet_table, 0.55), "flet-bench": (flet_bench, 0.6),
+         "reading-table": (reading_table, 0.6), "rope-planks": (rope_planks, 0.8), "rope-rail": (rope_rail, 0.8), "silver-inlay": (silver_inlay, 0.35)}
 
 
 def main() -> None:

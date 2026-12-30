@@ -17,10 +17,10 @@ from tools.house_lab.rivendell_landmarks import EXACT_PIECE_KEYS, exact_item_wor
 
 KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
 LOW, MIDDLE, RAIL, BOLE, OPENING = 0.25, 2.2, 7.6, 4.0, 2.2
-FURNITURE = ("round-table", "flet-table", "flet-bench", "council-chair", "book-case", "reading-table", "rope-rail")
+FURNITURE = ("round-table", "flet-table", "flet-bench", "reading-table", "rope-rail")
 DECK, WALL_FACE, WALL_TOP, TREE = 0.13, 0.6, 4.15, "trees_1119_mallorn"
 LADDER, HALL = (6.2, 6.1), (7.0, 6.2)
-RETIRED = {"lorien_book_case", "lorien_council_chair"}
+SWAPPED = {"mume:9839529": ("forlond_lore_bookcase", "m3_elven_chair"), "mume:14949006": ("m3_elven_chair",)}
 OUT = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 
 
@@ -71,8 +71,10 @@ def pierces(first: np.ndarray, second: np.ndarray) -> bool:
 class LorienRooms(unittest.TestCase):
     def setUp(self):
         self.pieces = {key: row for key, row in read("data/props/imported_pieces.json")["pieces"].items() if row.get("kit") == KIT}
-        self.rooms = {room: [line for line in row.get("hand", []) if (line.get("pieces") or [""])[0] in self.pieces] for room, row in read("data/overlays/readings.json")["rooms"].items()}
+        self.rooms = {room: [line for line in row.get("hand", []) if (line.get("pieces") or [""])[0] in (*self.pieces, *SWAPPED.get(room, ()))]
+                      for room, row in read("data/overlays/readings.json")["rooms"].items()}
         self.rooms = {room: lines for room, lines in self.rooms.items() if lines}
+        self.made = {room: [line for line in lines if line["pieces"][0] in self.pieces] for room, lines in self.rooms.items()}
         self.kinds, self.imported = read("data/props/rules.json")["kinds"], read("data/props/imported_pieces.json")["pieces"]
         hand = read("data/overlays/readings.json")["rooms"]
         self.exact = {room: [line for line in hand[room]["hand"] if "at" in line and all(name in self.imported for name in line["pieces"])] for room in self.rooms}
@@ -96,9 +98,10 @@ class LorienRooms(unittest.TestCase):
         return np.stack([x + line["at"][0], line["at"][1] - south, spots[:, 1]], axis=1)
 
     def test_every_model_is_the_one_its_tool_makes_and_stands_somewhere(self):
-        used = {line["pieces"][0] for lines in self.rooms.values() for line in lines}
-        self.assertFalse(used & RETIRED, "retired as flat-coloured cartoon models (FEAT.922)")
-        self.assertEqual(used | RETIRED, set(self.pieces))
+        used = {line["pieces"][0] for lines in self.made.values() for line in lines}
+        self.assertEqual(used, set(self.pieces))
+        for room, names in SWAPPED.items():
+            self.assertLessEqual(set(names), {line["pieces"][0] for line in self.rooms[room]}, room)
         self.assertEqual({row["path"].rsplit("/", 1)[1] for row in self.pieces.values()}, {f"{name}.glb" for name in lorien_rooms.PARTS})
         with tempfile.TemporaryDirectory() as folder:
             for name, (make, rough) in lorien_rooms.PARTS.items():
@@ -119,7 +122,7 @@ class LorienRooms(unittest.TestCase):
             self.assertEqual(loose, [], name)
 
     def test_a_piece_keeps_its_made_size_and_stands_on_the_floor(self):
-        for room, lines in self.rooms.items():
+        for room, lines in self.made.items():
             for line in lines:
                 spots = self.vertices(line["pieces"][0])
                 self.assertAlmostEqual(line["height"], np.ptp(spots[:, 1]), delta=0.01, msg=room)

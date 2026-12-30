@@ -469,55 +469,6 @@ def build_lane_plank_border() -> WatertightMesh:
     return mesh
 
 
-def build_road_oak_tree() -> WatertightMesh:
-    mesh = WatertightMesh()
-    collar = [(0.48 * math.cos(math.tau * i / 10), 0.48 * math.sin(math.tau * i / 10)) for i in range(10)]
-    mesh.add_prism(collar, 0.0, 0.24, BARK_DARK, BARK, BARK_DARK)
-    for i in range(6):
-        ang = math.tau * i / 6.0 + 0.22
-        ca, sa = math.cos(ang), math.sin(ang)
-        root_pts = [
-            np.array([ca * 0.20, 0.56, sa * 0.20], dtype=np.float64),
-            np.array([ca * 0.46, 0.28, sa * 0.46], dtype=np.float64),
-            np.array([ca * 0.68, 0.14, sa * 0.68], dtype=np.float64),
-        ]
-        mesh.add_tube(root_pts, [0.16, 0.14, 0.11], 7, lambda _s, _i: BARK_DARK)
-    trunk_pts = [
-        np.array([0.0, 0.08, 0.0], dtype=np.float64),
-        np.array([0.04, 0.85, -0.02], dtype=np.float64),
-        np.array([-0.03, 1.78, 0.04], dtype=np.float64),
-        np.array([0.02, 2.75, -0.02], dtype=np.float64),
-    ]
-    mesh.add_tube(trunk_pts, [0.45, 0.40, 0.36, 0.33], 10, lambda s, _i: BARK if s % 2 == 0 else BARK_DARK)
-    boughs = (
-        (0.35, 0.92, 3.85, 0.20),
-        (1.92, 0.86, 3.95, 0.18),
-        (3.48, 0.90, 3.80, 0.19),
-        (5.05, 0.84, 4.02, 0.18),
-    )
-    for ang, reach, top_y, rad in boughs:
-        ca, sa = math.cos(ang), math.sin(ang)
-        pts = [
-            np.array([ca * 0.12, 2.38, sa * 0.12], dtype=np.float64),
-            np.array([ca * reach * 0.56, 3.05, sa * reach * 0.56], dtype=np.float64),
-            np.array([ca * reach, top_y, sa * reach], dtype=np.float64),
-        ]
-        mesh.add_tube(pts, [rad, rad * 0.78, rad * 0.52], 7, lambda _s, _i: BARK)
-    clusters = (
-        ((0.0, 4.45, 0.0), 1.14, 1.05, 1.12, LEAF_MID, 0.15, 0.05),
-        ((0.46, 3.95, 0.38), 0.78, 0.86, 0.76, LEAF_DARK, 0.42, -0.08),
-        ((-0.48, 4.02, 0.34), 0.76, 0.84, 0.74, LEAF_DARK, -0.35, 0.06),
-        ((-0.40, 4.08, -0.46), 0.78, 0.86, 0.76, LEAF_MID, 0.55, 0.07),
-        ((0.44, 3.98, -0.44), 0.76, 0.84, 0.74, LEAF_DARK, -0.52, -0.06),
-        ((0.28, 5.20, 0.24), 0.76, 0.84, 0.74, LEAF_LIGHT, 0.25, 0.08),
-        ((-0.28, 5.18, -0.22), 0.74, 0.82, 0.72, LEAF_LIGHT, -0.30, -0.07),
-        ((0.0, 5.56, 0.04), 0.66, 0.64, 0.64, LEAF_LIGHT, 0.62, 0.0),
-    )
-    for centre, rx, ry, rz, col, yaw, pitch in clusters:
-        mesh.add_octa_cluster(np.array(centre, dtype=np.float64), rx, ry, rz, col, yaw=yaw, pitch=pitch)
-    return mesh
-
-
 def build_walking_stick_statue() -> WatertightMesh:
     mesh = WatertightMesh()
     mesh.add_box(-0.39, 0.0, -0.39, 0.39, 0.18, 0.39, STATUE_DARK, STONE_MOSS, STATUE_DARK)
@@ -863,7 +814,6 @@ SPECS: dict[int, list[tuple[str, str, str, object]]] = {
     3: [
         ("bree_wild_horse_statue", "wild-horse-statue.glb", "post", build_wild_horse_statue),
         ("bree_lane_plank_border", "lane-plank-border.glb", "block", build_lane_plank_border),
-        ("bree_road_oak_tree", "road-oak-tree.glb", "broadleaf", build_road_oak_tree),
         ("bree_walking_stick_statue", "walking-stick-statue.glb", "post", build_walking_stick_statue),
         ("bree_hitching_post", "hitching-post.glb", "fence", build_hitching_post),
     ],
