@@ -177,6 +177,9 @@ func compare() -> void:
 	for how: String in [HIGH, THIRD, FIRST]:
 		await look_from(how)
 		check(app.camera_controller.look.looking == (how != HIGH), "the pointer is taken in %s as it should be" % how)
+		if how == THIRD:
+			check(is_zero_approx(root.get_camera_3d().v_offset),
+				"the HUD lifts nothing while the mouse looks: %.3f" % root.get_camera_3d().v_offset)
 		await click_each(how, high, false)
 	await look_from(THIRD)
 	await click_each(THIRD, high, true)
