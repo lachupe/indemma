@@ -298,7 +298,7 @@ def house_plans(town: dict, gem: dict) -> list[dict]:
             rect = (cx - width / 2, cy - depth / 2, cx + width / 2, cy + depth / 2)
             if rect[0] < -12.8 or rect[1] < 2.25 or rect[2] > 14.5 or rect[3] > (17.2 if rect[0] > 2.2 else 13.90):
                 continue
-            padded = (rect[0] - .09, rect[1] - .09, rect[2] + .09, rect[3] + .09)
+            padded = small_streets.grown(rect, .09)
             bank_pad = (rect[0] - .025, rect[1] - .025, rect[2] + .025, rect[3] + .025)
             if on_water(waterway, padded) or any(gap(padded, taken) for taken in reserved) or any(gap(bank_pad, bank) for bank in bank_boxes):
                 continue
@@ -395,6 +395,14 @@ def house_blocks(plans: list[dict]) -> list[list[dict]]:
         blocks[i] += blocks.pop(j)
 
 
+def same_row(a, b) -> bool:
+    """At the furthest distance, neighbours along either axis can share a silhouette."""
+    for axis in (0, 1):
+        if a[1 - axis::2] == b[1 - axis::2]:
+            return max(a[axis] - b[axis + 2], b[axis] - a[axis + 2]) <= ALLEY_HALF * 2
+    return False
+
+
 def far_solids(town: dict, gem: dict) -> list:
     solids = []
     for horizontal, start, end, low, high in wall_intervals(gem):
@@ -406,26 +414,34 @@ def far_solids(town: dict, gem: dict) -> list:
     plans = house_plans(town, gem)
     blocks = house_blocks(plans)
     streets = roads(town, gem)
+    # Keep one example of every surveyed facade. Repeated designs may join the next row.
+    facades = {}
     for plan in plans:
         if plan["tower"]:
             solids.append((tuple(plan["box"]), 7.1, house_tones(plan)[0], STONE_LIGHT))
         elif "exterior" in plan:
-            look = plan["exterior"]
-            rect = tuple(plan["box"])
-            for block in blocks.copy():
-                neighbour = joint([house["box"] for house in block])
-                if rect[1::2] != neighbour[1::2]:
-                    continue
-                separation = max(rect[0] - neighbour[2], neighbour[0] - rect[2])
-                if separation > ALLEY_HALF * 2:
-                    continue
-                whole = joint([rect, neighbour])
-                if any(gap(whole, street) for street in streets):
-                    continue
-                rect = whole
-                blocks.remove(block)
-            solids.append((rect, look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])))
+            if plan["design"] in facades:
+                blocks.append([plan])
+            else:
+                facades[plan["design"]] = plan
+    for plan in facades.values():
+        look = plan["exterior"]
+        rect = tuple(plan["box"])
+        for block in blocks.copy():
+            neighbour = joint([house["box"] for house in block])
+            if not same_row(rect, neighbour):
+                continue
+            whole = joint([rect, neighbour])
+            if any(gap(whole, street) for street in streets) or on_water(gem["waterway"], whole):
+                continue
+            rect = whole
+            blocks.remove(block)
+        solids.append((rect, look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])))
     for block in blocks:
+        if "exterior" in block[0]:
+            look = block[0]["exterior"]
+            solids.append((tuple(block[0]["box"]), look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])))
+            continue
         weights = [area(plan["box"]) for plan in block]
         ridge = float(np.average([house_heights(plan)[1] for plan in block], weights=weights))
         wall, roof = (np.average([house_tones(plan)[i] for plan in block], axis=0, weights=weights) for i in (0, 1))
@@ -665,7 +681,9 @@ def add_building(mesh: MeshBuilder, building: dict, ways: list, lod: int) -> Non
     eave, ridge = house_heights(building)
     look = house_look(building["rooms"][0], flat(rect))
     look.update(eave=eave, ridge=ridge, storeys=2, chimney=True)
-    small_streets.stone_house(mesh, flat(rect), toward_road(rect, ways), look, 3.0, lod)
+    # The near roof projects 0.15 m. Recess the walls to fit the 0.09 m plot margin.
+    footprint = small_streets.grown(flat(rect), -.07)
+    small_streets.stone_house(mesh, footprint, toward_road(rect, ways), look, 3.0, lod)
 
 
 def add_river_building(mesh: MeshBuilder, building: dict, lod: int) -> None:
