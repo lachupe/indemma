@@ -262,7 +262,7 @@ func run() -> void:
 		check(ModelMeshes.has(key), "cave %s: made ahead" % key)
 		var file := str(entry[1]).trim_prefix("res://assets/")
 		check(not file.begins_with("cavekit/") and not file.begins_with("dungeonkit/"), "no retired pack preload: %s" % file)
-		check(not file.begins_with("wallkits/") or file.begins_with("wallkits/eaves/") or file.begins_with("wallkits/low_walls/"), "no retired wall preload: %s" % file)
+		check(not file.begins_with("wallkits/") or file.begins_with("wallkits/eaves/"), "no retired wall preload: %s" % file)
 	for kit: String in WallKits.kits():
 		for piece: String in TypedRead.dict(WallKits.row(kit), "files"):
 			var path := WallKits.path_of(kit, piece)
