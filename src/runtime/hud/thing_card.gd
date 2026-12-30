@@ -530,12 +530,12 @@ func keeper_lines(id: int) -> Array[Dictionary]:
 
 # -- Opening and closing ----------------------------------------------------------------------------------------
 
-## Whether a click may open a card of `wanted` kind now: never while the pointer is taken, with Shift or Space
-## held, while the large map is open or the view is not in the body's room; a figure's not in a fight.
-func may_open(wanted: StringName) -> bool:
+## Whether a click may open a card of `wanted` kind now: never while the pointer is taken (a click at the crosshair
+## excepted: the card, a dialog, then frees the pointer), with Shift or Space held, while the large map is open or the view is not in the body's room; a figure's not in a fight.
+func may_open(wanted: StringName, crosshair: bool = false) -> bool:
 	if ctx == null or occupants == null or not occupants.visible or camera() == null:
 		return false
-	if pointer_taken() or Input.is_key_pressed(KEY_SHIFT) or (held.is_valid() and bool(held.call())):
+	if (pointer_taken() and not crosshair) or Input.is_key_pressed(KEY_SHIFT) or (held.is_valid() and bool(held.call())):
 		return false
 	if hud() != null and hud().map_large:
 		return false
@@ -556,22 +556,22 @@ func disarm() -> void:
 	_armed = false
 
 ## A left click on the thing at `index`: on its row, or on a container in the scene.
-func click_thing(index: int) -> bool:
-	return click(THING, index)
+func click_thing(index: int, crosshair: bool = false) -> bool:
+	return click(THING, index, crosshair)
 
-func click(wanted: StringName, which: int) -> bool:
+func click(wanted: StringName, which: int, crosshair: bool = false) -> bool:
 	if _dismissed == [wanted, which] and _dismissed_frame == Engine.get_process_frames():
 		return false
 	if kind == wanted and key == which:
 		close()
 		return false
-	return open(wanted, which, true)
+	return open(wanted, which, true, crosshair)
 
 ## Puts the card up for a subject, or moves it there, where it may be up (may_open()) and the subject has verbs;
 ## puts it away otherwise. `direct` says that a click on the subject itself asked for it (click()). Says whether
 ## it is up now.
-func open(wanted: StringName, which: int, direct: bool = false) -> bool:
-	if not may_open(wanted):
+func open(wanted: StringName, which: int, direct: bool = false, crosshair: bool = false) -> bool:
+	if not may_open(wanted, crosshair):
 		close()
 		return false
 	if (figure_verbs(which) if wanted == FIGURE else thing_verbs(which)).is_empty():

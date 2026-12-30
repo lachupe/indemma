@@ -18,6 +18,7 @@ var zone: String = ""
 var picks: int = 0
 var _resting := RestingPick.new()
 var _picked_under_card: bool = false
+var _picked_looking: bool = false
 
 static func warm_drawn() -> Array[Dictionary]:
 	return [{"material": rim(), "on": [ShaderWarmup.ON_FIGURES, ShaderWarmup.ON_KITS]}]
@@ -63,13 +64,13 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	var hud: Hud = ports.ui.hud
 	attach(hud)
 	var viewport: Viewport = ports.ui.viewport()
-	if viewport == null or looking or hud.map_large:
+	if viewport == null or hud.map_large:
 		clear()
 		return
 	if ports.ui.pickers_open() or ports.ui.profile_open():
 		clear()
 		return
-	if DialogStack.top(viewport.get_tree()) == null and light_row(ports, hud):
+	if not looking and DialogStack.top(viewport.get_tree()) == null and light_row(ports, hud):
 		return
 	if DialogStack.top(viewport.get_tree()) != null or WorldPointer.covered(viewport):
 		clear()
@@ -77,7 +78,7 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	if (room_context != null and room_context.visible) or hud.menu.any_popup_open():
 		clear()
 		return
-	var pos: Vector2 = viewport.get_mouse_position()
+	var pos: Vector2 = viewport.get_visible_rect().get_center() if looking else viewport.get_mouse_position()
 	if not viewport.get_visible_rect().has_point(pos):
 		clear()
 		return
@@ -85,13 +86,14 @@ func update(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, gro
 	if ports.body_view != null:
 		room = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
 	var under_card: bool = _hover_card_visible(hud)
-	if under_card != _picked_under_card:
+	if under_card != _picked_under_card or looking != _picked_looking:
 		_resting.drop()
 	if _resting.stands(pos, viewport, room):
 		return
-	pick(ports, commands, thing_card, ground_loot, hud, viewport, pos)
+	pick(ports, commands, thing_card, ground_loot, hud, viewport, pos, looking)
 	_resting.keep()
 	_picked_under_card = under_card
+	_picked_looking = looking
 
 func light_row(ports: Contexts, hud: Hud) -> bool:
 	var id: int = hud.info.hovered_person()
@@ -114,13 +116,13 @@ func light_row(ports: Contexts, hud: Hud) -> bool:
 	pill.visible = false
 	return true
 
-func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, ground_loot: GroundLoot, hud: Hud, viewport: Viewport, pos: Vector2) -> void:
+func pick(ports: Contexts, commands: CommandRunner, thing_card: ThingCard, ground_loot: GroundLoot, hud: Hud, viewport: Viewport, pos: Vector2, looking: bool) -> void:
 	picks += 1
 	var context: Dictionary = {"point": pos}
-	var kind: String = commands.object_at(pos, false, context)
+	var kind: String = commands.object_at(pos, looking, context)
 	if kind not in ["mob", "player", "door", "item"]:
 		clear()
-		zone = commands.zone_at(pos, false) if kind.is_empty() else ""
+		zone = commands.zone_at(pos, looking) if kind.is_empty() else ""
 		return
 	zone = ""
 	var colour: Color = color_for(ports, hud, kind, context)
