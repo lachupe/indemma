@@ -222,3 +222,7 @@ House kit, from the rooms' own words, as this ticket's open question asks for on
 ## Note 2026-12-25
 
 The stream in the fosse stays (review of bc85e492e4): the four fosse rooms' own words name it: 21823 "a small stream ... runs along it", 21829 "the thin layer of water flowing along the fosse", 21830 "a soft trickle of water". The earlier 'deep, dry' reading is superseded by these texts.
+
+## House kit check 2026-12-30
+
+Stays open: 22024 north wears a Rivendell battlement and no earth crest in tonight's world; 22041 south has its crest.
