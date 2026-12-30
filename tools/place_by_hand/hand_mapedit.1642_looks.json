@@ -1,0 +1,104 @@
+{
+ "name": "hand-mapedit.1642-looks",
+ "who": "the user, 2026-12-30 (MAPEDIT.1642)",
+ "rooms": [
+  {
+   "room": "map:5633",
+   "frame": "space:the-last-bridge-fortress",
+   "evidence": "MAPEDIT.1642: (order of 2026-12-30 with the tower's new plan): the Southern Battlements walk on flagstones, no grass two storeys up; its words name no floor of its own, the wall is stone. Undo: drop this line",
+   "fields": {
+    "materials": {
+     "culture": "mannish",
+     "how": {
+      "culture": "implied",
+      "roof": "implied",
+      "state": "stated",
+      "floor": "implied"
+     },
+     "roof": "stone",
+     "state": "ruined",
+     "floor": "flagstones",
+     "evidence": "MAPEDIT.1642: a wall walk two storeys up is paved, no grass; the rest is the room's reading. Undo: drop this field"
+    }
+   }
+  },
+  {
+   "room": "map:5637",
+   "frame": "space:the-last-bridge-fortress",
+   "evidence": "MAPEDIT.1642: (order of 2026-12-30 with the tower's new plan): The Gatehouse's Roof is flagstones, no grass two storeys up; its parapet is its side_kinds of MAPEDIT.16. Undo: drop this line",
+   "fields": {
+    "materials": {
+     "culture": "numenorean",
+     "family": "worked",
+     "how": {
+      "culture": "lore",
+      "roof": "building",
+      "walls": "stated",
+      "floor": "implied"
+     },
+     "roof": "stone",
+     "walls": "dressed_stone",
+     "floor": "flagstones",
+     "evidence": "MAPEDIT.1642: the roof of a stone gatehouse is paved, no grass; the rest is the room's reading. Undo: drop this field"
+    }
+   }
+  },
+  {
+   "room": "map:5635",
+   "frame": "space:the-last-bridge-fortress",
+   "evidence": "MAPEDIT.1642: (order of 2026-12-30 with the tower's new plan): few stones on the Western Battlements instead of many. Undo: drop this line",
+   "fields": {
+    "suppress": [
+     "rubble"
+    ],
+    "hand": [
+     {
+      "prop": "rubble",
+      "amount": "few",
+      "origin": "hand",
+      "where": "on the boards along the walk's sides",
+      "evidence": "MAPEDIT.1642: 5635 \"small sticks and stones upon the boards\": few, not many. Undo: drop this prop"
+     }
+    ]
+   }
+  },
+  {
+   "room": "map:5631",
+   "frame": "space:the-last-bridge-fortress",
+   "evidence": "MAPEDIT.1642: (order of 2026-12-30 with the tower's new plan): few stones on the Crumbling Stairs instead of many. Undo: drop this line",
+   "fields": {
+    "suppress": [
+     "rubble"
+    ],
+    "hand": [
+     {
+      "prop": "rubble",
+      "amount": "few",
+      "origin": "hand",
+      "where": "upon the stairs",
+      "evidence": "MAPEDIT.1642: 5631 \"Bits of useless rubble, upon many of the stairs\": few, small bits. Undo: drop this prop"
+     }
+    ]
+   }
+  },
+  {
+   "room": "map:5704",
+   "frame": "space:the-last-bridge-fortress",
+   "evidence": "MAPEDIT.1642: (order of 2026-12-30 with the tower's new plan): few baked stones in the temple's Entrance Hall; its broken columns and its rubble slope stay as the hand's own pieces (gems_hand.json). Undo: drop this line",
+   "fields": {
+    "suppress": [
+     "rubble"
+    ],
+    "hand": [
+     {
+      "prop": "rubble",
+      "amount": "few",
+      "origin": "hand",
+      "where": "on the hall's floor",
+      "evidence": "MAPEDIT.1642: 5704's \"piles of rubble\" are the slope and the heap the hand set; loose stones few, the broken columns stay. Undo: drop this prop"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -2632,9 +2632,11 @@
 		},
 		"mume:11447388": {
 			"boundaries": {"east": "stone", "west": "stone"},
+			"hand": [{"amount": "few", "evidence": "MAPEDIT.1642: 5635 \"small sticks and stones upon the boards\": few, not many. Undo: drop this prop", "origin": "hand", "prop": "rubble", "where": "on the boards along the walk's sides"}],
 			"local": {"at": [318.75, -68.0, 2.0], "evidence": "MAPEDIT.16: the Western Battlements (5635) two storeys up, the west wall's walk \"from the southwestern tower to the roof of a massive gatehouse\", over the south half of The Second Floor (5639) (no road_style: no exit of the room is a road, so a paved style draws nothing; its floor is boards in the words) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -63.0, 1.0]},
 			"side_kinds": {"east": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "west": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
+			"suppress": ["rubble"],
 			"vegetation": 0.0
 		},
 		"mume:11448917": {
@@ -3749,6 +3751,7 @@
 		"mume:12459352": {
 			"boundaries": {"north": "stone", "south": "stone"},
 			"local": {"at": [320.0, -69.0, 2.0], "evidence": "MAPEDIT.16: the Southern Battlements (5633) two storeys up along the south wall, over the west half of The Tower's Second Floor (5630), east of the Top of the Ruined Tower (5632) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -64.0, 1.0]},
+			"materials": {"culture": "mannish", "evidence": "MAPEDIT.1642: a wall walk two storeys up is paved, no grass; the rest is the room's reading. Undo: drop this field", "floor": "flagstones", "how": {"culture": "implied", "floor": "implied", "roof": "implied", "state": "stated"}, "roof": "stone", "state": "ruined"},
 			"road_style": "paved",
 			"side_kinds": {"north": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "south": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
@@ -4991,6 +4994,7 @@
 		"mume:13677323": {
 			"boundaries": {"east": "stone", "north": "stone", "south": "stone"},
 			"local": {"at": [319.25, -67.5, 2.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): The Gatehouse's Roof over the whole Armoury (5638) its way down leads to. Was [319.25, -67.0], 0.5 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -62.0, 1.0]},
+			"materials": {"culture": "numenorean", "evidence": "MAPEDIT.1642: the roof of a stone gatehouse is paved, no grass; the rest is the room's reading. Undo: drop this field", "family": "worked", "floor": "flagstones", "how": {"culture": "lore", "floor": "implied", "roof": "building", "walls": "stated"}, "roof": "stone", "walls": "dressed_stone"},
 			"side_kinds": {"east": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "north": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "south": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}},
 			"size": {"cells": [0.5, 2.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"},
 			"vegetation": 0.0
@@ -15614,9 +15618,11 @@
 		},
 		"mume:9229105": {
 			"ceiling_rise": 6.0,
+			"hand": [{"amount": "few", "evidence": "MAPEDIT.1642: 5704's \"piles of rubble\" are the slope and the heap the hand set; loose stones few, the broken columns stay. Undo: drop this prop", "origin": "hand", "prop": "rubble", "where": "on the hall's floor"}],
 			"local": {"at": [330.0, -69.0, 0.0], "evidence": "The Entrance Hall of the Temple (5704), what was the hut, a room of the one instance of the evil priest's zone (the user, 2026-12-11: \"what WAS the hut should be in the same instance as the whole evil proest zone. It must be places whre it was place in last release, rubble needs to be where it almost was. Just the room was too big.\"): two east and two south of the instance's entrance, The Guardroom (103155) (the user, 2026-12-11: \"Relative to the rest of the evil priest zone this room is located like EE SS of the entrance\"), straight south of Dark Hallway's choked south end (5622), with the rubble between them (5622: \"a draught of cold air coming from the south where the hallway is choked by debris\"; 5704: \"The back part of the hall is completely choked by the debris\"); smaller than the release's 1.25 by 1 cells. Undo: at [329.875, -69.25] (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [325.0, -74.0, 0.0]},
 			"materials": {"culture": "mannish", "evidence": "5704 \"The large domed hall ... the heavy granite columns that supported the roof have been broken to pieces which lie on the ground in piles of rubble\": a high stone dome over a broken floor (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field FIX.1569 completes the row with state ruined, culture mannish (a higher row replaces the reading below whole, so what it lacks is lost): \"the heavy granite columns that supported the roof have been broken to pieces which lie on the ground in piles of rubble\": ruined; the men's temple. Undo: drop `state`, `culture`.", "floor": "broken", "how": {"culture": "implied", "roof": "stated", "state": "stated"}, "roof": "stone", "state": "ruined"},
-			"size": {"cells": [0.75, 0.75], "evidence": "The Entrance Hall of the Temple, 0.75 by 0.75 cells, smaller than the last release's 1.25 by 1 (the user, 2026-12-11: \"Just the room was too big.\"). Undo: cells [1.25, 1.0]", "in": "local", "origin": "hand"}
+			"size": {"cells": [0.75, 0.75], "evidence": "The Entrance Hall of the Temple, 0.75 by 0.75 cells, smaller than the last release's 1.25 by 1 (the user, 2026-12-11: \"Just the room was too big.\"). Undo: cells [1.25, 1.0]", "in": "local", "origin": "hand"},
+			"suppress": ["rubble"]
 		},
 		"mume:9230120": {
 			"elevation": 1.0,
@@ -15668,8 +15674,10 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.484 (\"they should be properly connected to the room south of the northern gate\"); the size its position's evidence gives (tools/place_by_hand.py, tharbad)", "in": "local", "origin": "hand"}
 		},
 		"mume:9276546": {
+			"hand": [{"amount": "few", "evidence": "MAPEDIT.1642: 5631 \"Bits of useless rubble, upon many of the stairs\": few, small bits. Undo: drop this prop", "origin": "hand", "prop": "rubble", "where": "upon the stairs"}],
 			"local": {"at": [319.0, -69.0, 1.0], "evidence": "MAPEDIT.16: the Crumbling Stairs (5631) a storey up in the corner tower over the Ruined Tower (5588), under the Top of the Ruined Tower (5632) its way up leads to, west of The Tower's Second Floor (5630) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -64.0, 0.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
+			"suppress": ["rubble"]
 		},
 		"mume:9276787": {
 			"position": {"at": [452.0, -57.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Misty Mountains (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [452.0, -58.0, 0.0]}
