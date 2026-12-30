@@ -10,6 +10,7 @@ request_id: "3bd57a7073ef63fab3e354ed7769a634"
 requested_at: "2026-12-30T00:14:27Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1791 — failing bash should not throw you on the ground. It is about loosing balance, not falling and sittin
