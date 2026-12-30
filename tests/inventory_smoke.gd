@@ -1122,7 +1122,7 @@ func first_open_turns() -> void:
 	turn(reader, collector, clock)
 	inventory.close()
 
-	frame("Room.Info", {"id": 2, "name": "A Narrow Street"})
+	frame("MMapper.Map.Position", {"serverId": 2, "name": "A Narrow Street"})
 	clock[0] += reader.gate.quiet_seconds
 	inventory.model.equipment_known = false
 	inventory.model.inventory_ms = -1000000
