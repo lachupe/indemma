@@ -25,7 +25,8 @@ A wrong click then costs an examine, a target to correct or a label, never a blo
 
 ## Consequences
 - Replaces, for figures, the left and double click of FEAT.366, the right click of FEAT.58 and the small card kept by MAPEDIT.1442. `#card WORD` still shows that card.
-- With mouse look on, the right button keeps switching the camera and does not target.
+- Amended 2026-12-30 (MAPEDIT.1786): with mouse look on, in first and third person, a right click targets what the mark in the middle points at, as in the high view. The user: "it should work exactly as high view clicking". Before, the right button did not target there.
+- Amended 2026-12-30 (MAPEDIT.1786): a right click on bare room in the world does nothing; the room menu opens from the minimap or with `#roommenu` (formerly `#menu`). The user: "I would just hide this menu for now, btw. Not needed", "room click menu stays in minimap".
 - Open: whether figures should keep their places during a fight.
 
 ## Sources
