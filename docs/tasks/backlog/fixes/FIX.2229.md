@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Hardening"
+owner: "unassigned"
 track: "Hardening"
 verification: {"scenario": "A plain world line beside a quiet look's answer shows in the Transcript and is not part of the answer"}
 topic_plan: "self"
@@ -13,10 +13,6 @@ fast_check: "TestTradeLines"
 deep_check: "ctest of indemma-libs"
 review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-29", "sha": "indemma-libs:df73a9e78b04", "verdict": "land", "check": ["indemma-libs:TestTradeLines"], "source": "storage/tmp/hardening/review-2229.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "handed-over"
-branch: "fix/2229-quiet-world-lines-1229@df73a9e78b046c496beb16cfedbbe672c2c17e22"
-worktree: "indemma-libs-2229"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "indemma-libs-2229", "branch": "fix/2229-quiet-world-lines-1229@df73a9e78b046c496beb16cfedbbe672c2c17e22", "started": "2026-12-29T02:31:27Z"}
 ---
 
 # FIX.2229 — An unmarked line of the world in the same block as a quiet read's answer is taken as part of the answer and not shown
