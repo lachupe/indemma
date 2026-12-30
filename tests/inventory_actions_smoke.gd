@@ -398,6 +398,8 @@ func mouse(cell: Control, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT
 
 func check_ground_click() -> void:
 	var window: Variant = inventory.window
+	inventory.ctx.session.readers.room_contents.classifier = inventory.classifier
+	inventory.ctx.session.readers.room_contents.listen(link)
 	state(5)
 	wear([])
 	carry([])
@@ -432,6 +434,7 @@ func check_ground_click() -> void:
 	inventory.world_press = kept
 	window.show_tab("")
 	window.clear_selection()
+	feed("MMapper.Room.Contents", {"serverId": 1, "seen": true, "entered": true, "objects": []})
 	state(0)
 
 func check_get_unrecognised(arrived: bool) -> void:
@@ -1029,8 +1032,6 @@ var fighting: bool = false
 var said: int = 0
 
 func check_loot() -> void:
-	inventory.ctx.session.readers.room_contents.classifier = inventory.classifier
-	inventory.ctx.session.readers.room_contents.listen(link)
 	inventory.ctx.session.gate.room_fight_source = func() -> bool: return fighting
 	state(7)
 	wear([])
