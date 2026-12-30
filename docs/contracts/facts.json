@@ -1985,7 +1985,7 @@
   },
   {
    "id": "kit.course_height",
-   "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers(); across a drop of FACE_STEP or more only a built lower room has one that lies under the rock, whose neighbour has no wall of its own, or beside a house over an open room, and not where the record carries a doorway, FIX.1754, FIX.1920, FIX.1907; a tall one is stacked of several, FIX.1977) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot",
+   "sees": "how tall each wall-kit course stands where two rooms' floors differ on one side line: the lower room's course ends at the higher floor (tiers(); across a drop of FACE_STEP or more only a built lower room has one that lies under the rock, whose neighbour has no wall of its own, or beside a house over an open room, and not where the record carries a doorway, FIX.1754, FIX.1920, FIX.1907; a tall one is stacked of several, FIX.1977) and, once seated, TIER_SINK into the lifted course's foot at its slot (under_lifted()); a lower module left no taller than TIER_SINK goes, the lifted course alone walls the slot; a return beside a foot course fills only the height that no wall of another side drawn with it already fills there (foot_course.returns(), FIX.2333)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/side_kits.py:seat",
    "record": "data/world/side_pieces.bin",
@@ -2100,7 +2100,7 @@
     "tests/test_rooms_stacked.py",
     "tests/test_side_frames.py"
    ],
-   "drawn_check": "bake/tools/place_walls_census.py --stretches (one_floor: two keys drawn apart by their floors whose laid pieces stand on one floor; double: two keys drawn together laying one line twice; both read the laid side_pieces.bin)",
+   "drawn_check": "bake/tools/place_walls_census.py --stretches (one_floor: two keys drawn apart by their floors whose laid pieces stand on one floor; double: two keys drawn together laying one line twice, or two lines whose stone meets; two_lines: two walls on parallel lines with open space between their stone, not counted as double, each pair named with the count, 16 positions in the baked world FIX.2333 was measured on; all read the laid side_pieces.bin)",
    "ticket": "FIX.793 r8c (Fable review 2026-12-05 finding 7: four deciders of \"stacked\")",
    "state": "settled"
   },

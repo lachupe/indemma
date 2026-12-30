@@ -199,11 +199,7 @@ def _world(pt):
     return sp.plan_to_world(pt)
 
 
-def lay(pieces, world, edges):
-    """Adds to `pieces` {key: [Piece]} the courses under every gap (gaps()), as tall as the gap: more than one module high, as many courses as
-    keep each within STRETCH_MOST, the upper ones sunk TIER_SINK into the one below as a lifted tier is. Returns {key: [(face, [Piece])]}: the
-    courses laid and the lower room's face each wears (verify()'s T11 holds each course to that face's kit). The returns() of the steps the
-    courses leave against the walls beside them are laid and listed with them."""
+def lay(pieces, world, edges, together=lambda key, other: False):
     from bake.side_pieces import side_pieces as sp
     laid, under = defaultdict(list), []
     for rid, side, g, facts, facts_key, key, u0, u1, foot in gaps(pieces, world, edges):
@@ -233,17 +229,17 @@ def lay(pieces, world, edges):
         pieces[key] = [*pieces[key], *added]
         laid[key].append((face, added))
         under.append((g, face, facts_key, key, added))
+    near = sk.modules_near(pieces) if under else None
     for g, face, facts_key, key, added in under:
-        closing = returns(pieces, g, added, sk.file_of(sk.HALF, face, facts_key, "a", 0))
+        met = lambda p, key=key: [q for other, q in near(p) if other != key and together(key, other)]
+        closing = returns(pieces, g, added, met, sk.file_of(sk.HALF, face, facts_key, "a", 0))
         if closing:
             pieces[key] = [*pieces[key], *closing]
             laid[key].append((face, closing))
     return dict(laid)
 
 
-def returns(pieces, g, course, file):
-    """The returns (sk.returns(), sized by sk.closed_steps()) at the ends of the modules on the line of `course`, between a course piece and a
-    module beside it that stands in another depth: the side's own returns are made before the course is laid (side_kits.modules())."""
+def returns(pieces, g, course, met, file):
     from bake.side_pieces import side_pieces as sp
     mine = {id(p) for p in course}
     on = []
@@ -263,7 +259,7 @@ def returns(pieces, g, course, file):
         left, right = ([q for lo, hi, _, q in on if lo < u + d < hi] for d in (-NARROW, NARROW))
         here = {id(q) for lo, hi, own, q in on if own}
         backs = [b for b in sk.returns(sp, g, [(u, u, left, file), (u, u, right, file)]) if id(b.joins[0]) in here or id(b.joins[2]) in here]
-        for b in sk.closed_steps([*left, *right, *backs]):
+        for b in sk.closed_steps([*left, *right, *backs], met):
             if all(b is not q for q in (*left, *right)) and not any((o.u, o.v, o.z, o.h) == (b.u, b.v, b.z, b.h) for o in out):
                 out.append(b)
     return out

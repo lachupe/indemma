@@ -1184,24 +1184,16 @@ def run_miniatures(world, found_path, map_path=""):
     return miniature_census(table, found, head, rec, cells, read_ways(world))
 
 
-TWO_KEY_CLASSES = ("double", "one_floor", "end_meet", "corner", "own_corner", "two_lines", "apart", "inside_apart", "pseudo")
-# FIX.793 T3, the census of positions with two keys' pieces (`--stretches`). Two closing pieces of two keys, in one frame and storey, whose
-# heights meet and whose centres stand within half the narrower one's footprint, are one position. Its class, by rule (the first that fits;
-# a position's class is its worst pair's):
-#   pseudo        a key that names no face of a room (a ring, a dress, a lip, steps: bake/side_stretches.faces_of()): no side's course
-#   inside_apart  a building's inside walls (the header's `inside_only`) not shown to the other key's rooms: never drawn together
-#   own_corner    the two keys name two sides of one room meeting at its corner (one room's own two lines)
-#   corner        two lines across each other (a north or south side against an east or west one): two courses meeting at a corner
-#   end_meet      two keys on one line whose stretches (side_stretches.line_of(), else their pieces' centres) overlap by no more than
-#                 side_stretches.LEAST: two stretches' end pieces meeting where the stretches meet (owners()'s rule)
-#   apart         two keys the bake never draws together (two storeys of the map; two decks of one cell, side_frames.storey_decks();
-#                 side_stretches.drawn_together():
-#                 one room over the other on one rectangle,
-#                 another storey of one miniature drawn one at a time): two storeys' walls, never one course laid twice
-#   one_floor     two keys the bake draws apart by their floors (one room over the other, not storeys shown one at a time) whose pieces stand on one floor (their bases' medians within FLOOR_AGREE): a
-#                 storey's course laid on another storey's floor (a watchtower's top railed on the ground under it): a fault of where the
-#                 course stands, not of who owns the stretch
-#   double        two keys' courses on one line (or two parallel lines one footprint apart) drawn together: a stretch laid twice (T3: 0)
+TWO_KEY_CLASSES = {
+    "double": "two keys' courses drawn together on one line, or on two whose stone meets: a stretch laid twice, the count held at 0",
+    "one_floor": "two keys drawn apart by their floors whose pieces stand on one floor: a course laid on another storey's floor",
+    "end_meet": "two stretches of one line meeting end to end",
+    "corner": "two courses across each other",
+    "own_corner": "two sides of one room meeting at its corner",
+    "two_lines": "two walls on two parallel lines with open space between their stone: two walls side by side, not counted as double",
+    "apart": "two storeys, decks or drops never drawn together",
+    "inside_apart": "a building's inside wall not shown to the other key's rooms",
+    "pseudo": "a key that names no face of a room: a ring, a dress, a lip, steps"}
 AXIS = {"north": "x", "south": "x", "east": "y", "west": "y"}
 
 
@@ -1394,6 +1386,17 @@ class _Stone:       # a closing piece as side_stretches reads it (along(), cover
         self.x, self.y, self.role, self.ar = x, y, "core", ar
 
 
+def stretches_report(got, examples):
+    out = ["two keys' pieces at one position: %d positions" % got["positions"]]
+    for c, means in TWO_KEY_CLASSES.items():
+        out.append("%-12s %5d  %s" % (c, got["counts"][c], means))
+        if c in ("double", "one_floor", "two_lines"):
+            rows = sorted(got["pairs"].get(c, {}).items(), key=lambda row: (-row[1], str(row[0])))
+            shown = rows if c == "two_lines" else rows[:examples]
+            out += ["   %3d  %s + %s  [%s storey %s]" % ((n,) + k) for k, n in shown]
+    return out
+
+
 def held_shared(path, world, examples=12):
     """FIX.793 (the owner rule, ADR 0234): shared_holds() on side_pieces.bin at `path`, the land frame's closing pieces, `world`
     load_census_world()'s. A miniature's land side (held "miniature") is left out: its taker, the miniature's own sides, lays in the pass, and
@@ -1491,10 +1494,7 @@ def main(argv=None):
             print(json.dumps({"positions": got["positions"], "counts": got["counts"], "held_shared": shared,
                               "pairs": {c: sorted([list(k) + [n] for k, n in v.items()], key=lambda r: -r[-1]) for c, v in got["pairs"].items()}}, indent=1))
             return 0
-        print("two keys' pieces at one position (FIX.793 T3): %d positions; %s" % (got["positions"], ", ".join("%s %d" % kv for kv in got["counts"].items())))
-        for c in ("double", "one_floor"):
-            for k, n in got["pairs"].get(c, collections.Counter()).most_common(args.examples):
-                print("   %-9s %3d  %s + %s  [%s storey %s]" % ((c, n) + k))
+        print("\n".join(stretches_report(got, args.examples)))
         print("held for a drawer outside the pass, laid by another key too (the owner rule: 0): %s" % (", ".join("%s %d" % kv for kv in sorted(shared["counts"].items())) or "none"))
         for row in shared["examples"]:
             print("   %s (%s) + %s  %.2f cells" % row)

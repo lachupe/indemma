@@ -743,7 +743,9 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     for key, (ps, span, _look) in planks.items():
         result["pieces"][key], result["line_spans"][key] = ps, span
     under = way_mouths.cut(result["pieces"], world, base, frame_rooms, edges_of)
-    result["foot"] = foot_course.lay(result["pieces"], world, [*chosen, *own])
+    laid_by, together = sp.laid_together(result, world, edge_of)
+    result["foot"] = foot_course.lay(result["pieces"], world, [*chosen, *own],
+                                     lambda key, other: key in laid_by and other in laid_by and together(laid_by[key], laid_by[other]))
     result = sp.verify(result, world, [e for e in chosen if result["pieces"].get(e["key"]) or e.get("kind") not in WAY_KINDS + ("open",)], doc, ground, footing, beside)
     result["under_ways"], result["over_ways"] = under, way_mouths.still_across(result.get("over_ways") or {}, under)
     result["entrances"] = {k: v for k, v in (result.get("entrances") or {}).items() if k in kit | ways and result["pieces"].get(k)}

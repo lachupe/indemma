@@ -650,6 +650,20 @@ def seat(pieces, ground):
     return drawn
 
 
+def modules_near(pieces):
+    from bake.side_pieces import side_stretches as stretches
+    cells = {}
+    for key in sorted(pieces):
+        for p in pieces[key]:
+            if p.role == KIT and getattr(p, "joins", None) is None:
+                cells.setdefault((math.floor(p.x / stretches.SLOT_CELL), math.floor(p.y / stretches.SLOT_CELL)), []).append((key, p))
+
+    def near(p):
+        cx, cy = math.floor(p.x / stretches.SLOT_CELL), math.floor(p.y / stretches.SLOT_CELL)
+        return [row for dx, dy in itertools.product((-1, 0, 1), repeat=2) for row in cells.get((cx + dx, cy + dy), ())]
+    return near
+
+
 def under_lifted(ps):
     """One key's pieces `ps` (seat()): each unlifted module (TILED roles) ends TIER_SINK over the lowest foot of the lifted modules at its slot (one
     u), as tiers() lays it on the line's own floors; a lower course's STACKED ones end there too, though lifted off the land for T1. Returns the
@@ -1140,9 +1154,24 @@ def unmet(a, right, b, left):
     for p, others in ((a, right), (b, left)):
         for q in others:
             if q.role == KIT and abs(q.v - p.v) < abs(a.v - b.v) / 2.0:
-                spans = [part for foot, top in spans for part in ((foot, min(top, q.z)), (max(foot, q.z + q.h), top))]
-                spans = [(foot, top) for foot, top in spans if top > foot]
-    return [(foot, top) for foot, top in spans if top - foot > TIER_SINK + 0.01]
+                spans = beyond(spans, q)
+    return spans
+
+
+def beyond(spans, q):
+    parts = [part for foot, top in spans for part in ((foot, min(top, q.z)), (max(foot, q.z + q.h), top))]
+    return [(foot, top) for foot, top in parts if top > foot]
+
+
+def fills_step(q, back, a, b):
+    from bake.side_pieces import side_stretches as stretches
+    cos, sin = math.cos(back.yaw), math.sin(back.yaw)
+    if abs(math.sin(q.yaw - back.yaw)) > stretches.SLOT_PARALLEL or abs((q.y - back.y) * cos - (q.x - back.x) * sin) > stretches.SLOT_ACROSS:
+        return False
+    x, y, half = stone_of(q)
+    middle = x * cos + y * sin
+    ends = [p.x * cos + p.y * sin for p in (a, b)]
+    return middle - half <= min(ends) + FACE_DEPTH / 2.0 and middle + half >= max(ends) - FACE_DEPTH / 2.0
 
 
 def returns(P, g, spans):
@@ -1167,9 +1196,7 @@ def returns(P, g, spans):
     return out
 
 
-def closed_steps(ps):
-    """One key's pieces `ps` with each return (returns(): `joins`) sized from the modules as they now stand: a copy for every height the two
-    segments share and neither covers on the other's line, none where they share none."""
+def closed_steps(ps, others=lambda p: ()):
     kept = {id(p) for p in ps}
     out = []
     for p in ps:
@@ -1180,7 +1207,13 @@ def closed_steps(ps):
         a, left, b, right = joins
         if id(a) not in kept or id(b) not in kept:
             continue
-        for foot, top in unmet(a, [q for q in right if id(q) in kept], b, [q for q in left if id(q) in kept]):
+        spans = unmet(a, [q for q in right if id(q) in kept], b, [q for q in left if id(q) in kept])
+        for q in others(p):
+            if fills_step(q, p, a, b):
+                spans = beyond(spans, q)
+        for foot, top in spans:
+            if top - foot <= TIER_SINK + 0.01:
+                continue
             q = copy.copy(p)
             q.z, q.h, q.lift, q.joins = round(float(foot), 3), float(top - foot), max(a.lift, b.lift), None
             if not any((o.u, o.v, o.z, o.h) == (q.u, q.v, q.z, q.h) for o in out):

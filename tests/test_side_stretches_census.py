@@ -95,6 +95,15 @@ class Census(unittest.TestCase):
         self.assertEqual(cls("1:north|", "2:south|", True), "double")
         self.assertEqual(cls("1:north|", "3:north|", False), "double")
 
+    def test_the_report_names_every_class_and_every_pair_of_walls_on_two_lines(self):
+        pairs = {("%d:north|" % i, "%d:south|" % (i + 50), "land", 0): 1 for i in range(20)}
+        got = {"positions": 20, "counts": dict.fromkeys(pw.TWO_KEY_CLASSES, 0) | {"two_lines": 20}, "pairs": {"two_lines": pairs}}
+        text = "\n".join(pw.stretches_report(got, 3))
+        for name in pw.TWO_KEY_CLASSES:
+            self.assertIn(name, text)
+        for key, other, _, _ in pairs:
+            self.assertIn("%s + %s" % (key, other), text)
+
     def test_stone_stands_behind_the_line_its_wall_faces_from(self):
         deep, north, south = (-1.0, 0.0), math.pi, 0.0
         self.assertFalse(pw.stones_meet((0.0, 0.0, north, deep), (0.0, 2.0, south, deep)))
