@@ -33,6 +33,7 @@ func run() -> void:
 	await stand()
 	if place("plant") != Vector3.INF and place("door") != Vector3.INF:
 		await compare()
+		await doors_and_the_enemy()
 	print("click views smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -285,3 +286,79 @@ func click_each(how: String, high: Dictionary, behind_body: bool) -> void:
 					check(got["target"] == ORC, "%s targets the figure: %s" % [what, got])
 			else:
 				check(got == high[click], "%s does what it does from the high view: %s, there %s" % [what, got, high[click]])
+
+func set_fight(on: bool) -> void:
+	app.occupants.process_mode = Node.PROCESS_MODE_INHERIT
+	link.feed([[Protocol.CHAR_VITALS, {"position": "fighting" if on else "standing", "opponent": "a big orc" if on else null}]])
+	link.feed([ProtocolFrames.room_chars_set([{"id": ORC, "name": "a big orc", "type": "npc",
+		"desc": "A big orc is standing here.", "position": "fighting" if on else "standing", "fighting": "you" if on else null}])])
+	await settle(60)
+	check(app.contexts.session.gate.in_fight_self() == on, "the fight is %s" % on)
+	app.occupants.process_mode = Node.PROCESS_MODE_DISABLED
+
+func fade_door(on: bool) -> void:
+	for part: MeshInstance3D in WayLid.door_parts(app.window.view_of("1"), "north"):
+		PieceSurfaces.ask_side(part, get_instance_id(), 0, on)
+
+func stand_orc(at: Vector2, door: Vector3, deeper: float, beside: bool) -> void:
+	var camera: Camera3D = root.get_camera_3d()
+	var view: Node3D = app.occupants.view_of(ORC)
+	var middle: Vector3 = door + camera.project_ray_normal(at) * deeper
+	view.global_position = middle - Vector3.UP * FigurePick.drawn_height(view) * 0.5
+	if not beside:
+		return
+	for step: int in range(400):
+		if FigurePick.score(view, at, camera, FigurePick.BODY_REACH) >= 1.0:
+			break
+		view.global_position += camera.global_basis.x * 0.01
+	check(FigurePick.score(view, at, camera) < 1.0, "the pointer is a near miss of the orc: %.2f" % FigurePick.score(view, at, camera))
+
+func hover_card() -> HoverCard:
+	for child: Node in app.hud.popup_layer.get_children():
+		if child is HoverCard:
+			return child
+	return null
+
+func doors_and_the_enemy() -> void:
+	var places: Array[Array] = [["behind the door, on the body", 1.5, false], ["behind the door, beside", 1.5, true],
+		["before the door, on the body", -1.5, false], ["before the door, beside", -1.5, true]]
+	app.combat_camera.framing_enabled = false
+	for how: String in [HIGH, FIRST]:
+		for fight: bool in [false, true]:
+			await look_from(how)
+			await clear_up()
+			await set_fight(fight)
+			var door: Vector3 = place("door")
+			for faded: bool in [false, true]:
+				fade_door(faded)
+				for spot: Array in places:
+					var deeper: float = spot[1]
+					var beside: bool = spot[2]
+					var what: String = "%s, %s, door %s, orc %s" % [how, "fighting" if fight else "no fight",
+						"faded" if faded else "solid", spot[0]]
+					var mob: bool = (fight or faded) if deeper > 0.0 and not beside else deeper < 0.0 and (fight or not beside)
+					await clear_up()
+					var at: Vector2 = await aim_at(door, how)
+					stand_orc(at, door, deeper, beside)
+					await enemy_or_door(what, at, how, mob)
+			fade_door(false)
+	await set_fight(false)
+	app.occupants.process_mode = Node.PROCESS_MODE_INHERIT
+	app.combat_camera.framing_enabled = true
+
+func enemy_or_door(what: String, at: Vector2, how: String, mob: bool) -> void:
+	var camera: Camera3D = root.get_camera_3d()
+	var looking: bool = app.camera_controller.look.looking
+	check(app.commands.thing_under(at, camera).get("kind", "") == "door", "%s: the door is under the pointer too" % what)
+	var kind: String = app.commands.object_at(at, looking, {})
+	check(kind == ("mob" if mob else "door"), "%s: the click takes the %s: '%s'" % [what, "orc" if mob else "door", kind])
+	if how == HIGH:
+		var card: HoverCard = hover_card()
+		card.figure_under(root, Vector2(-1.0, -1.0), camera)
+		var named: int = card.figure_under(root, at, camera)
+		check(named == (ORC if mob else -1), "%s: the hover card names what the click takes: %d" % [what, named])
+	var stood: Transform3D = camera.global_transform
+	await press_at(at, MOUSE_BUTTON_RIGHT)
+	check(stood.is_equal_approx(camera.global_transform), "%s: the view held still for the press" % what)
+	var got: Dictionary = happened()
+	check((got["target"] == ORC) == mob and (got["door"] == "") == mob, "%s: the press does the same: %s" % [what, got])
