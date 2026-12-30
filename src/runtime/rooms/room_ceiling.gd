@@ -1,6 +1,7 @@
 extends RefCounted
 
 const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
+const GradedHall = preload("res://src/runtime/rooms/graded_hall.gd")
 const DwarvenFront = preload("res://src/runtime/rooms/dwarven_front.gd")
 
 
@@ -291,7 +292,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			var open := side < view.open_sides.size() and view.open_sides[side]
 			if open or view.doors.has(Grid.SIDES[side]) or bool(closure["opening"]) or bool(closure["door"]):
 				openings |= 1 << m
-	return {"skirts": skirts, "run_skirts": run_skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "seam_across": outline.get("across", []), "scale": scale,
+	var plan := {"skirts": skirts, "run_skirts": run_skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "seam_across": outline.get("across", []), "scale": scale,
 		"crags": crags, "dwarven": fitted, "dwarven_openings": openings, "ruby": ruby, "brackets_only": view.ground_facts.on_slope,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"column_stations": stations, "loose_columns": loose,
@@ -309,6 +310,9 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		"open_side": OverlaySchema.ROOF_SIDES.find(BakedRooms.roof_open_side(catalogue, view.id)) if mapped else -1,
 		"painted": vaulted and mapped and not ceiling_picture(view, catalogue, bool(outline.get("unseen", false))).is_empty(),
 	}
+	if fitted and mapped:
+		GradedHall.fit(view, catalogue, plan)
+	return plan
 
 static func grade_returns(catalogue: MapCatalogue, id: String, side: int) -> Array:
 	var layout := catalogue.layout
@@ -554,6 +558,8 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		outline["lift"] = snappedf(total - form, 0.05)
 		outline["edge"] = snappedf(float(outline["edge"]) + float(outline["lift"]), 0.01)
 		outline["rise"] = snappedf(form, 0.05)
+	if overlay != null and kind in [HEWN, VAULT]:
+		outline["edge"] = snappedf(float(outline["edge"]) + GradedHall.high_end(catalogue, id, outline), 0.01)
 	outline["hall"] = Rect2()
 	outline["hall_id"] = ""
 	if not hall.is_empty() and not kind.is_empty() and kind != TIMBER:
@@ -1267,6 +1273,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		if skirted:
 			key += str(plan.get("seam_skirts", []))
 		key += "|dwarven|%s|%s|%s" % [plan.get("dwarven_openings", 0), plan.get("ruby", false), plan.get("brackets_only", false)]
+		key += "|grade%s|%s" % [plan["turn"], plan["grade"]] if plan.has("grade") else ""
 	if bool(plan.get("crags", false)):
 		key += "|crags"
 	if not hole.has_area() and _meshes.has(key):
@@ -1343,6 +1350,8 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		_:
 			build_timber(surface, plan)
 	add_skirts(surface, plan, uv)
+	if plan.has("grade"):
+		GradedHall.build(surface, plan, uv)
 	var mesh: ArrayMesh = GpuReadback.made(surface)
 	if not hole.has_area():
 		_meshes[key] = mesh
@@ -2555,7 +2564,7 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 				for normal: Vector3 in [Vector3.LEFT, Vector3.RIGHT]:
 					DwarvenHall.ruby(surface, apex + normal * (width * 0.5 + 0.1) - Vector3.UP * 0.29, normal, 0.58, 0.54)
 			for side: int in [1, 3]:
-				if not DwarvenHall.jambs(plan, side):
+				if not DwarvenHall.bears(plan, side):
 					continue
 				var hand := -1.0 if side == 1 else 1.0
 				var y := vault_height(plan, hand * half) - depth - RIB_RECESS
@@ -2569,15 +2578,16 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 					quad(surface, left, right, right + up, left + up, -back, rib_colour, uv)
 					triangle(surface, left, left + up, left + back, Vector3.LEFT, rib_colour * 0.9, uv)
 					triangle(surface, right, right + up, right + back, Vector3.RIGHT, rib_colour * 0.9, uv)
-				if rib_x in interior and DwarvenHall.full_piers(plan):
+				var stand := DwarvenHall.pier_foot(plan, side, rib_x) if rib_x in interior else NAN
+				if not is_nan(stand):
 					var projection := half - DwarvenHall.PIER_FACE
-					var foot := Vector3(rib_x, 0.0, hand * (half - projection * 0.5))
+					var foot := Vector3(rib_x, stand, hand * (half - projection * 0.5))
 					surface.set_uv(uv)
-					DwarvenHall.support(surface, foot, y - 0.64, DwarvenHall.PILASTER_WIDTH, projection, true, Vector3.FORWARD * hand)
+					DwarvenHall.support(surface, foot, y - 0.64 - stand, DwarvenHall.PILASTER_WIDTH, projection, true, Vector3.FORWARD * hand)
 					if bool(plan.get("ruby", false)):
-						var collar := DwarvenHall.end_height(y - 0.64)
+						var collar := DwarvenHall.end_height(y - 0.64 - stand)
 						var jewel := foot + Vector3.UP * collar + Vector3.FORWARD * hand * projection * 0.36
-						DwarvenHall.ruby(surface, jewel, Vector3.FORWARD * hand, y - 0.64 - 2.0 * collar, 0.45)
+						DwarvenHall.ruby(surface, jewel, Vector3.FORWARD * hand, y - 0.64 - stand - 2.0 * collar, 0.45)
 				for tier: int in 3:
 					var reach := 1.25 - tier * 0.22
 					var span := minf(width + 0.36 - tier * 0.1, 2.0 * (half - absf(rib_x)))
@@ -2640,7 +2650,7 @@ static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vecto
 	var reach: float = width * 0.8
 	var haunch: float = reach + width
 	for side: int in [1, 3]:
-		if side_of(plan, side) != OPEN or side_runs_on(plan, side):
+		if side_of(plan, side) != OPEN or side_runs_on(plan, side) or GradedHall.springs(plan, side):
 			continue
 		var outer: float = -half if side == 1 else half
 		var inner: float = outer - signf(outer) * reach
