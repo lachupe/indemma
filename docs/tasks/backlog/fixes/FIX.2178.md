@@ -1,13 +1,15 @@
 ---
 id: "FIX.2178"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit track"
+closed: "2026-12-30"
+superseded_by: "MAPEDIT.1592"
 ---
 
 # FIX.2178 — Cream pillars and thin slabs stand on the street before a house (3895 south)
@@ -47,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 28 Dec: the pillars and slabs are the Library portico of room 3895, placed by hand from its words ("past a row of massive columns", FEAT.633). No placement rule is broken. Open for the user: keep it as it is, or give the columns a lintel and the wall's stone.
+
+## Superseded 2026-12-30 by MAPEDIT.1592
+
+Picture of main bfe3f8e1bf, 2026-12-30 (pics library, library-over): the columns stand in two pairs at the Library's entrance as its portico ('past a row of massive columns'), none stands loose on the street any more; MAPEDIT.1592 placed them anew on 29 Dec and holds the user's look at the place.
