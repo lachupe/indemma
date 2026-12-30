@@ -815,7 +815,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     measure("massifs")
     lap("massifs laid")
     snapshots.probe_world("planes.massifs", folder, "the massifs and up/down steps laid")
-    report["word_cliffs"] = kept_pass(keep, "word_cliffs", folder, {"sides": [vars(side) for side in cliff_sides]},
+    report["word_cliffs"] = kept_pass(keep, "word_cliffs", folder, {"sides": [side.values() for side in cliff_sides]},
                                       functools.partial(word_cliffs.apply, cliff_sides, folder, say), say)
     # the strong sides the stage left to the floors' order (a room across): measured too, as the word cliffs' own probes
     have = {(str(p_["room"]), p_["side"]) for p_ in probes}

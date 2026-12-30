@@ -21,6 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from bake.planes import word_cliffs as wc  # noqa: E402
 from bake.planes.stage_folder import StageFolder  # noqa: E402
+from bake.shared.surface_resume import key_parts  # noqa: E402
 
 BOX = {"west": 0, "north": 10}
 RECT = (4.5, 4.5, 1.0, 1.0)
@@ -202,6 +203,18 @@ class Candidates(unittest.TestCase):
                  "4": {"n": dict(CLIFF, source="rises")}, "5": {"n": dict(CLIFF)}}
         got = [st.rid for st in wc.candidates(facts, specs, BOX, massif_rooms={"5"})]
         self.assertEqual(got, ["1"])
+
+
+class Values(unittest.TestCase):
+    def test_a_sides_key_names_the_rooms_of_its_window_and_not_where_they_lie_in_memory(self):
+        def key(room):
+            st = side()[0]
+            for at in np.ndindex(st.owner.shape):
+                if st.owner[at]:
+                    st.owner[at] = "".join(list(room))
+            return key_parts("word_cliffs", {"sides": [st.values()]})["value sides"]
+        self.assertEqual(key("100"), key("100"))
+        self.assertNotEqual(key("100"), key("101"))
 
 
 class CutRims(unittest.TestCase):
