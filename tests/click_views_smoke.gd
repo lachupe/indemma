@@ -103,13 +103,14 @@ func aim_at(target: Vector3, how: String) -> Vector2:
 		app.fps.yaw = atan2(-toward.x, -toward.z)
 		app.fps.pitch = atan2(toward.y, Vector2(toward.x, toward.z).length())
 		app.fps.orient()
+	elif how == THIRD:
+		check(await turn_to_mark(app.rig, target), "the mouse turns %s under the mark in third person" % target)
+		app.rig.follow_enabled = false
 	else:
 		app.rig.follow_enabled = false
 		app.rig.focus = target
-		if how == HIGH:
-			app.rig.camera.size = 14
+		app.rig.camera.size = 14
 		app.rig.camera.h_offset = 0
-		app.rig.camera.v_offset = 0
 		app.rig.update_camera()
 	await settle(6)
 	return root.get_camera_3d().unproject_position(target) if how == HIGH else root.get_visible_rect().get_center()

@@ -301,6 +301,20 @@ static func after_the_hold(occupants: RoomOccupants, msec: int = RoomOccupantsLi
 	if occupants.line.refresh(occupants):
 		occupants.relayout(true)
 
+func turn_to_mark(rig: OrbitRig, target: Vector3) -> bool:
+	rig.follow_enabled = true
+	await settle(30)
+	var away: Vector3 = target - rig.focus
+	rig.yaw = atan2(-away.x, -away.z)
+	for step: int in range(240):
+		await settle(1)
+		var error: Vector2 = rig.camera.unproject_position(target) - root.get_visible_rect().get_center()
+		if not rig.camera.is_position_behind(target) and error.length() < 4.0:
+			await settle(6)
+			return true
+		rig.turn_by(error.limit_length(200.0) * 0.1)
+	return false
+
 func settle(frames: int = 3) -> void:
 	for i: int in range(frames):
 		await process_frame
