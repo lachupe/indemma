@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedit and small map fixes"
 request_id: "7fe704819410e46d6fe2558e7655226a"
 requested_at: "2026-12-30T18:41:04Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
@@ -14,6 +14,11 @@ track: "Bugfixing"
 topic_plan: "self"
 fast_check: "offline measure of the model against the ground and the opening, and the gem tests"
 deep_check: "the request camera and 8345 facing west after the bake"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
+stage: "in-progress"
+branch: "mapedit/1814-wolf-gate-1230"
+worktree: "mume3d-me-wolfgate"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-wolfgate", "branch": "mapedit/1814-wolf-gate-1230", "started": "2026-12-30T20:47:03Z"}
 ---
 
 # MAPEDIT.1814 — wolfgate needs to be a bit smaller, i would even say, inverted over Y axis, so that it is not that p
