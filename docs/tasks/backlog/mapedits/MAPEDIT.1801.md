@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 request_id: "ee4794dea2492bcf341e6d80f74bc21b"
 requested_at: "2026-12-30T00:47:11Z"
 reporter: "86c4c606"
@@ -13,8 +13,13 @@ verification: {"visual": "Room 105229 at the reported camera and up close"}
 topic_plan: "self"
 fast_check: "bridge_arch_smoke"
 deep_check: "landing gate"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
 track: "House kit"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "House kit Rivendell", "Mapedit and small map fixes"]
+stage: "in-progress"
+branch: "mapedit/rv-northern-crossing-1230"
+worktree: "mume3d-rv-northern-crossing-1230"
+stage_note: "Architect owns crossing, High Garden, strip and Winding Building. Study before build. Only the leafy hedge 30c9ad9710 is retained for combined review."
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-northern-crossing-1230", "branch": "mapedit/rv-northern-crossing-1230", "started": "2026-12-30T11:20:08Z"}
 ---
 
 # MAPEDIT.1801 — the bridge needs better models for the balls and tree stuff
