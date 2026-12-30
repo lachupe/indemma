@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1728"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,13 +14,12 @@ verification: {"visual": "The cliff west of Fornost's gate stands no higher than
 topic_plan: "self"
 fast_check: "test_fornost_cliff.py"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "27811143c17d 2026-12-30"
 landed_work: "e398ef2c61b6"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["test_fornost_cliff.py"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-fornost.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "27811143c17d 2026-12-30"}
 visual_proof: {"landed": "27811143c17d 2026-12-30", "scope": "28d202c092d57ee1af72e81ea31c5d2ea26c5151afda0635129c917e51de6338", "cameras": ["3854|3324.25:204.42:-300.99:284:36.4"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1728/6a672bad9e65ed796bf6471ce2962d173d3e299c3dadedbfddebb2807cd81527-2026-12-30-3854-player.png", "<keep>/finds/after-pictures/MAPEDIT.1728/0efca9d6c8fc31921e8a888a1d77c50852057244b1c7ae6ea6b9ca36dbc5fab9-2026-12-30-3854-overview.png"], "condition": "The cliff west of Fornost's gate stands no higher than 30 m", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "3854-player: from the reported camera the cliff west of the gate is about a third of its former height and no longer towers over the town."}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures after the next bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "e398ef2c61b6", "verdict": "land", "check": ["test_fornost_cliff.py"], "source": "storage/tmp/hardening/review-fornost.md", "landed": "27811143c17d 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1728 — Oww, this is way too high!
@@ -153,3 +152,13 @@ Outcome / batch / undo / visual acceptance: pending.
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1728/6a672bad9e65ed796bf6471ce2962d173d3e299c3dadedbfddebb2807cd81527-2026-12-30-3854-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1728/0efca9d6c8fc31921e8a888a1d77c50852057244b1c7ae6ea6b9ca36dbc5fab9-2026-12-30-3854-overview.png
+
+## Independent review 2026-12-29 · e398ef2c61b6 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: e398ef2c61b6
+- verdict: land
+- check: test_fornost_cliff.py
+- source: storage/tmp/hardening/review-fornost.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
