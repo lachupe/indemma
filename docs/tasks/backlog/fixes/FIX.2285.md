@@ -1,13 +1,15 @@
 ---
 id: "FIX.2285"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit track"
+closed: "2026-12-30"
+superseded_by: "FIX.2271"
 ---
 
 # FIX.2285 — Framed plain houses get rock under their own stone foot
@@ -50,3 +52,7 @@ Blockers / unverified: <explicit, or none>
 ## Source
 
 HKP-S12-2 in storage/topics/house-kit-proofread-1229/findings.md: 51 of 77 plain/*.json plans; same rule as FIX.2271, whose owner (Bugfixing) should cover it. Read, not seen.
+
+## Superseded 2026-12-30 by FIX.2271
+
+Cured by 2aac2b16f7 on main: plan_foot_depth no longer skips a plinth that ends above the floor. Counted on main a4ff71d72f: 76 of 81 plain plans hold a plinth, none gets depth 0, so no rock foot is added. Read and counted, no picture.
