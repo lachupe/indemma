@@ -6,30 +6,28 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "request_picture_smoke: a waiting ticket is told after a restart, once, never filed"}
+topic_plan: "self"
+fast_check: "request_picture_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2441 — Quitting the client while a ticket waits for the consent or picture answer loses the ticket without a word
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: a ticket waiting for the consent or picture answer is lost at quit.
+Outcome: its text is kept on this computer only and told at the next start. Client only, no bake.
+Constraints: nothing leaves the machine before a yes; no ticket text goes into a log.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A ticket waiting at quit is told with its text at the next start, once.
+- Nothing is filed or sent before a yes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Smoke: request_picture_smoke, finds_share_smoke.
 
 ## Decisions and evidence
 
