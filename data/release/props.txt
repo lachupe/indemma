@@ -220,6 +220,10 @@ meshy-bm-crafts/Dwarven_Bloomery_Furnace.glb
 meshy-bm-crafts/Dwarven_Bloomery_Furnace_Image_0.jpg
 meshy-bm-crafts/Dwarven_Hide_Frame.glb
 meshy-bm-crafts/Dwarven_Hide_Frame_Image_0.jpg
+meshy-bm-crafts/Dwarven_Loom.glb
+meshy-bm-crafts/Dwarven_Loom_Image_0.jpg
+meshy-bm-crafts/Dwarven_Potters_Wheel.glb
+meshy-bm-crafts/Dwarven_Potters_Wheel_Image_0.jpg
 meshy-bm-crafts/Dwarven_Pottery_Kiln.glb
 meshy-bm-crafts/Dwarven_Pottery_Kiln_Image_0.jpg
 meshy-bm-crafts/Dwarven_Smelting_Pot.glb
@@ -274,6 +278,8 @@ meshy-bm-halls/Dwarven_Grinding_Wheel.glb
 meshy-bm-halls/Dwarven_Grinding_Wheel_Image_0.jpg
 meshy-bm-halls/Dwarven_Iron_Bar_Cart.glb
 meshy-bm-halls/Dwarven_Iron_Bar_Cart_Image_0.jpg
+meshy-bm-halls/Dwarven_Iron_Stacks.glb
+meshy-bm-halls/Dwarven_Iron_Stacks_Image_0.jpg
 meshy-bm-halls/Dwarven_Mahal_Stalagmite.glb
 meshy-bm-halls/Dwarven_Mahal_Stalagmite_Image_0.jpg
 meshy-bm-halls/Dwarven_Marble_Counter.glb
@@ -306,6 +312,8 @@ meshy-bm-halls/Dwarven_Tool_Board.glb
 meshy-bm-halls/Dwarven_Tool_Board_Image_0.jpg
 meshy-bm-halls/Dwarven_Torch_Bracket.glb
 meshy-bm-halls/Dwarven_Torch_Bracket_Image_0.jpg
+meshy-bm-halls/Dwarven_Travel_Gear_Wall.glb
+meshy-bm-halls/Dwarven_Travel_Gear_Wall_Image_0.jpg
 meshy-bm-halls/Dwarven_Wall_Lantern.glb
 meshy-bm-halls/Dwarven_Wall_Lantern_Image_0.jpg
 meshy-bm-halls/Dwarven_Workbench.glb
@@ -1182,6 +1190,12 @@ meshy-models-1119/Minhiriath_Castle_Whole.glb
 meshy-models-1119/Minhiriath_Castle_Whole_Image_0.jpg
 meshy-models-1121-light/Light_Boulder.glb
 meshy-models-1121-light/Light_Boulder_Image_0.jpg
+meshy-models-1121-light/Light_Fence_Split_Rail.glb
+meshy-models-1121-light/Light_Fence_Split_Rail_Image_0.jpg
+meshy-models-1121-light/Light_Gate_Field.glb
+meshy-models-1121-light/Light_Gate_Field_Image_0.jpg
+meshy-models-1121-light/Light_Gate_Palisade.glb
+meshy-models-1121-light/Light_Gate_Palisade_Image_0.jpg
 meshy-models-1121-light/Light_Leaf_Crown.glb
 meshy-models-1121-light/Light_Leaf_Crown_Image_0.jpg
 meshy-models-1121-light/Light_Log.glb
