@@ -112,6 +112,14 @@ func row_freed_before_shown(window: GroupWindow, state: GroupState, list: Array)
 	await process_frame
 	OS.remove_logger(errors)
 	check(errors.lines.is_empty(), "A member row freed before it is scrolled to logs no engine error: %s" % [errors.lines])
+	errors = EngineErrors.new()
+	OS.add_logger(errors)
+	window.refresh()
+	window.refresh()
+	await process_frame
+	await process_frame
+	OS.remove_logger(errors)
+	check(errors.lines.is_empty(), "A member row rebuilt before it is scrolled to logs no engine error: %s" % [errors.lines])
 	window.close()
 
 func numeric_label_member_through_link(window: GroupWindow, state: GroupState) -> void:
