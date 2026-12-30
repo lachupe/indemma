@@ -114,7 +114,29 @@ func run() -> void:
 	hill_and_house()
 	ramp_and_house()
 	hill_and_ramp()
+	plans_kept()
 	end_test(1 if failed else 0)
+
+func plans_kept() -> void:
+	var map := town()
+	var policy := DiscoveryPolicy.of(map)
+	policy.configure(map, {}, true)
+	var index := index_of(map)
+	check(not index.stands_on(map), "plans never worked out stand on nothing")
+	index.configure(map)
+	check(index.stands_on(map), "plans worked out stand on their map")
+	policy.learn("home", "east")
+	policy.configure(map, {}, false)
+	check(index.stands_on(map), "what is discovered changes no house plan")
+	map.layout.version += 1
+	check(not index.stands_on(map), "a layout changed wants its plans again")
+	index.configure(map)
+	map.layout.surface_version += 1
+	check(not index.stands_on(map), "so does land changed under the houses")
+	index.configure(map)
+	index_of(map).configure(map)
+	check(not index.stands_on(map), "and plans another index worked out for the map")
+	check(not index.stands_on(town()), "another map has its own plans")
 
 func one_after_another() -> void:
 	var map := town()
