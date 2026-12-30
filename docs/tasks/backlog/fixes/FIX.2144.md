@@ -5,12 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "the listed sides draw by their near words"}
 topic_plan: "self"
 fast_check: "test_side_compose.py, red first"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/words-bake-1231"
+worktree: "mume3d-bf-words"
+stage_note: "W5: cause and rule, red first, no bake"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-words", "branch": "fix/words-bake-1231", "started": "2026-12-30T23:22:27Z"}
 ---
 
 # FIX.2144 — A hedge or wall named as far off is drawn on the room's own side, and 'eastward' is not read as a side
