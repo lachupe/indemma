@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 requests: ["962bd87e937daf73d6ee30cd8de62138"]
 verification: {"scenario": "9387 north shows one leaf, shut and open"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/doors-1230-new"
+worktree: "mume3d-bf-2368"
+stage_note: "With the door tickets of 30 Dec, one worker"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/doors-1230-new", "started": "2026-12-30T21:02:10Z"}
 ---
 
 # FIX.2433 — Goblins' Pass: the door north has two leaves
