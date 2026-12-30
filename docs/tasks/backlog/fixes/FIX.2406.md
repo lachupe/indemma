@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"
 verification: {"scenario": "With the one_roof keys bound, every building of the world lays out with no NotBuilt and no kit roof steps back to an older lid"}
 topic_plan: "self"
 fast_check: "tests/test_plain_lids.py tests/test_one_building_rule.py tests/test_edges_houses.py"
 deep_check: "offline full-asset layout of the whole world; in-game check after the bake"
+implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "fix/one-roof-keys-1230"
+worktree: "mume3d-hk-angmar"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d-hk-angmar", "branch": "fix/one-roof-keys-1230", "started": "2026-12-30T13:18:26Z"}
 ---
 
 # FIX.2406 — Rooms listed under one roof do not join: their keys are never bound
