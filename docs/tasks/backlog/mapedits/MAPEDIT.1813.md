@@ -57,6 +57,8 @@ Rooms (space:ost-in-edhil; place in cells, floor in metres over the storey 0):
 
 ## Validation
 
+Capture rooms: 13364, 13370, 13386, 13381
+
 Fast: tests.test_specs_apply. Deep: place_by_hand.py check on the applied spec, the routes and overlaps in memory, the rock's looks in memory.
 Then a look in the game after the bake.
 
