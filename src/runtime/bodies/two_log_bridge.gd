@@ -28,9 +28,10 @@ static func build(view: RoomObjectView) -> void:
 		var bark: Material = bark_of(real as PackedScene)
 		if bark == null:
 			return
-		for log: Variant in logs:
-			if is_instance_valid(log):
-				(log as MeshInstance3D).material_override = bark)
+		for each: Variant in logs:
+			if is_instance_valid(each):
+				var log: MeshInstance3D = each
+				log.material_override = bark)
 
 const BARK_MODEL: String = "res://assets/props/meshy-models-1121/Log_Fallen_Small.glb"
 
