@@ -64,3 +64,7 @@ Second independent review of 96c9976089 (Opus, high effort, asked for by the use
 ## First run and its fix, 2026-12-30
 
 stairs_smoke on 9680d3c589 (log storage/jobs/smoke-2402.engine.log): all 645 checks passed, 69 real ways measured as on the base, 101440 and 105225 among them, but exit 1: the test asked built rooms for their catalogue four times. Fixed by handing the catalogue in; tip 2e8e1c5309c6dceab2186dd6aed9f7e5150e786b, main 121fed1e14 (baked, bake1230e) merged. The rail there now follows the room's scale, which is never over 1, so the 1.30 m limit holds. Next: the landing gate, job gate-2402.
+
+## Landing gate 2026-12-30
+
+Green on 2e8e1c5309c6dceab2186dd6aed9f7e5150e786b with tonight's world (bake1230e): quick_gate --landing with stairs_smoke added passed in 1124 s, 4 of 4 Godot tests, 11 python modules. stairs_smoke: 645 checks, 69 real ways, normal end. Two independent reviews came before the run; the last change (the map is handed in instead of read from a built room) is later than review 2 and was judged by this gate only. Test only, no bake.
