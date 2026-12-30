@@ -288,7 +288,7 @@ func strained_checks() -> void:
 	for one: Dictionary in heard:
 		if one["phase"] != "ended":
 			said.append("%s:%s" % [one["cue"], one["facts"]["strained"]])
-	check(said == PackedStringArray(["cast/gather:true", "cast/release:true", "cast/gather:false", "cast/gather:false",
+	check(said == PackedStringArray(["cast/gather:true", "cast/release:true", "cast/land:true", "cast/gather:false", "cast/gather:false",
 		"cast/fizzle:true", "cast/gather:false"]),
 		"the player's cast begun or broken under the sun is strained, nobody else's and no later one: %s" % [said])
 	director.forget()
@@ -397,6 +397,7 @@ func every_spell_checks() -> void:
 	var room: Dictionary = await fight_room(["a burly orc"])
 	var director: CombatDirector = room["director"]
 	var feed: CombatFeed = room["feed"]
+	var actor: EntityView = room["actor"]
 	var engine := SoundEngine.new(SoundSettings.new(test_path("every-spell.cfg"), false), true)
 	root.add_child(engine)
 	engine.set_process(false)
@@ -405,7 +406,9 @@ func every_spell_checks() -> void:
 	var spells := SpellSounds.new(shots)
 	engine.add_child(spells)
 	var heard: Dictionary[String, int] = {}
-	director.fx.sounded.connect(func(_cue: StringName, phase: StringName, _source: Node3D, at: Vector3, facts: Dictionary) -> void:
+	var said := PackedStringArray()
+	director.fx.sounded.connect(func(cue: StringName, phase: StringName, _source: Node3D, at: Vector3, facts: Dictionary) -> void:
+		said.append("%s:%s" % [cue, phase])
 		if phase == &"impact" or phase == &"backfire":
 			heard[String(phase)] = int(heard.get(String(phase), 0)) + spells.moment_shots(String(phase), at, facts).size())
 	var prompt: Dictionary = {"tag": "prompt"}
@@ -414,7 +417,9 @@ func every_spell_checks() -> void:
 			if how == "refreshed" and not spell in LINES_AGAIN:
 				continue
 			director.forget()
+			actor.actions.cut()
 			heard.clear()
+			said.clear()
 			var named: Dictionary = {"detail": spell}
 			feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
 			if how == "backfired":
@@ -437,7 +442,7 @@ func every_spell_checks() -> void:
 			var landings: int = 0 if how == "backfired" else 1
 			var breaks: int = 1 if how == "backfired" else 0
 			check(int(heard.get("impact", 0)) == landings and int(heard.get("backfire", 0)) == breaks,
-				"%s %s plays %d landing and %d backfire sounds: %s" % [spell, how, landings, breaks, heard])
+				"%s %s plays %d landing and %d backfire sounds: %s of %s" % [spell, how, landings, breaks, heard, said])
 	director.forget()
 	engine.forget()
 	engine.free()
