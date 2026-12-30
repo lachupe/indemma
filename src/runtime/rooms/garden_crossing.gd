@@ -18,6 +18,7 @@ const RISER := 0.23
 const FLIGHT_DEEP := 0.3
 const LEG := 0.07
 const SPRING := 2.35
+const INSET := 0.3
 const RIB := Vector2(0.06, 0.15)
 const STONE := "white_stone"
 const WHITE := "f7f2e3"
@@ -49,11 +50,10 @@ static func arch_fit(catalogue: MapCatalogue, id: String, key: String) -> Dictio
 			var toward := 1.0 if MapLayout.HORIZONTAL[side] in ["east", "north"] else -1.0
 			var dims := layout.dims_of(id)
 			var scale := clampf(layout.scale_of(id), 0.01, 1.0)
-			var out := toward if along_x else -toward
 			var axis := 0 if along_x else 1
 			var land := layout.rect_of(under)
-			var edge := land.end[axis] if out > 0.0 else land.position[axis]
-			return {METRES: Vector3(dims[axis], scale, scale), TOWARD: toward, FOOT: absf(edge - layout.rect_of(id).get_center()[axis]) - 0.3,
+			var edge := land.end[axis] if toward > 0.0 else land.position[axis]
+			return {METRES: Vector3(dims[axis], scale, scale), TOWARD: toward, FOOT: absf(edge - layout.rect_of(id).get_center()[axis]) * Grid.SIZE - INSET,
 				DROP: drop_under(layout, id, under)}
 	return {}
 

@@ -184,7 +184,10 @@ func garden_crossing(laid: BakedMapLoad.Loaded) -> void:
 		var fit := TypedRead.dict(TypedRead.dict(slot, BridgeModel.FIT_SLOT), BridgeModel.CROSSING)
 		var under := RoomFloor.room_under(layout, id)
 		check(TypedRead.num(fit, GardenCrossing.DROP) > 3.0, "The arch %s knows how high it stands" % id)
-		check(TypedRead.num(fit, GardenCrossing.FOOT) < maxf(layout.rect_of(under).size.x, layout.rect_of(under).size.y), "and its far foot is in the room below")
+		var foot := TypedRead.num(fit, GardenCrossing.FOOT)
+		var metres: Vector3 = fit[GardenCrossing.METRES]
+		var land := layout.rect_of(under).size * Grid.SIZE
+		check(foot > ObjectBridges.DECK_LENGTH * 0.5 * metres.x and foot < maxf(land.x, land.y), "and its far foot stands past the curve's joint, in the room below: %.2f m" % foot)
 		check(GardenCrossing.carries(map, under, "up", "stairs", "stone") and GardenCrossing.carries(map, id, "down", "stairs", "stone"), "Both ends of its stair are one flight")
 	check(over_rooms > 0 and dry > 0 and arches > 0, "%d decks over rooms, %d over dry beds, %d garden arches were looked at" % [over_rooms, dry, arches])
 
