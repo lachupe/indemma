@@ -47,3 +47,7 @@ Round 1 at 1ae2d95bee: the stretched rubble mesh (the brown board) is gone in al
 ## Note 2026-12-30
 
 Round 2 at f8e4385716: tumbled boulders, look accepted by the session lead, pictures shown to the user (shots-2238/compare2.jpg), answer open. Review: HOLD for main-thread build time (8.6 ms median, 39.5 most) and one architecture red; builder resumed. review-2238.md
+
+## Note 2026-12-30
+
+Round 3 at 901bbd5c67: gate rule and duplicate merge cured, heaps kept once built, but the first build of a heap still takes 6.6 ms median, 24.8 most in one piece. Next: boulders of about 250 triangles instead of 800, same piles.
