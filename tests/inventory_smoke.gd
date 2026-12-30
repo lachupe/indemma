@@ -1350,6 +1350,7 @@ func answer_out(reader: QuietRead, clock: Array[float]) -> void:
 	inventory.process_frame_work(0)
 
 func held_clock() -> Array[float]:
+	var items: CharItemsScript = inventory.char_items
 	var reader: QuietRead = inventory.ctx.session.quiet
 	var clock: Array[float] = [9000.0]
 	reader.clock = func() -> float: return clock[0]
@@ -1374,6 +1375,7 @@ func reply_out(reader: QuietRead) -> void:
 	frame("MMapper.Input.Reply", {"id": str(reader.out.get("id", "")), "text": text, "status": "done", "reason": "", "lines": [], "paged": false, "complete": true})
 
 func login_reads_both() -> void:
+	var items: CharItemsScript = inventory.char_items
 	var reader: QuietRead = inventory.ctx.session.quiet
 	var clock: Array[float] = held_clock()
 	inventory.close()
@@ -1409,6 +1411,7 @@ func press_ahead_of_queue() -> void:
 
 func one_inventory_with_the_doubt() -> void:
 	var reader: QuietRead = inventory.ctx.session.quiet
+	var items: CharItemsScript = inventory.char_items
 	var clock: Array[float] = held_clock()
 	await opening_case(reader, clock, 32)
 	answer_all(reader, clock)
