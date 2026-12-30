@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 requests: ["MAPEDIT.1580"]
 track: "Bugfixing"
 verification: {"visual": "No black shape stands outside the rock from the capture rooms"}
@@ -13,10 +13,6 @@ topic_plan: "self"
 fast_check: "named by the worker"
 deep_check: "landing gate and pictures"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/2368-mouth-dark-1230"
-worktree: "mume3d-bf-2368"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/2368-mouth-dark-1230", "started": "2026-12-30T04:29:05Z"}
 ---
 
 # FIX.2368 — A black sheet hangs in the air over the waterfall out of 100528, and its foam line floats above the pool of 104381
