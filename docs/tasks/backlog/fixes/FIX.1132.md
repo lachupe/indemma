@@ -62,3 +62,7 @@ Part one landed 2026-12-24 (9f574f199c): the client lists every room it cannot f
 ## Note 2026-12-30
 
 30 Dec, Bugfixing. The user: 'one of the logs i've been in yasterday has hall of mandos'. Right: four requests sent from the running game on 29 Dec 2026, 15:35 to 15:37 UTC, name current_room 123251, Halls of Mandos (server id 10578781), as the player's room (MAPEDIT.1652 to 1655). So the client places the player there and does not fall back to 1187. Both acceptance lines are met: the room is in the map with its server id, and rooms the client cannot find are listed (9f574f199c, reviewed).
+
+## Note 2026-12-30
+
+Review 318 (30 Dec): both acceptance lines are met, may close. The landed commit 9f574f199c names it with Refs only; the next Bugfixing landing carries its Fixes trailer.
