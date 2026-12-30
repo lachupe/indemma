@@ -5,13 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "A room with a plank or rush floor shows no street setts over it; streets of stone look as before"}
 topic_plan: "self"
 fast_check: "a reading test of floor_is_street against the floor kinds"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "199aa461a405", "verdict": "hold", "check": ["floor_pictures_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1450-setts-1229"
+worktree: "mume3d-bf-1450"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1450", "branch": "fix/1450-setts-1229", "started": "2026-12-30T02:48:36Z"}
 ---
 
 # FIX.1450 — Street setts are painted over planks and rushes in six rooms
