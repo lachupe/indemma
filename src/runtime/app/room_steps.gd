@@ -218,11 +218,14 @@ func steep_ahead(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
 	return on_floor(view, ahead) and absf(ahead.y - from.y) > LEDGE * view.scale.y + reach * LEDGE_SLOPE
 
 func on_floor(view: MapRoomView, at: Vector3) -> bool:
+	if walker.top_of(_room) != null:
+		return walker.top_of(_room).holds(at)
 	return in_room(view, view.to_local(at)) and (view.bridge or _amid_things or StandClear.is_free(StandClear.solids(view), at))
 
 func push(view: MapRoomView, wanted: Vector3) -> void:
 	var ahead: Vector3 = feet() + wanted * BODY_ROOM * PlayScale.figure(ports.map.window(), _room)
-	if in_room(view, view.to_local(ahead)):
+	var top := walker.top_of(_room)
+	if top.holds(ahead) if top != null else in_room(view, view.to_local(ahead)):
 		if wanted.dot(_pushed_towards) < 0.0:
 			_pushed_way = ""
 		return

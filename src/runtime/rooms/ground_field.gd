@@ -53,6 +53,7 @@ var views: Dictionary = {}
 var sea: Callable = Callable()
 ## The window's shaped rooms (MapWindow.shaped), which the floors of the rooms are looked up in; null: no room is shaped.
 var shaped: ShapedRooms = null
+var top: ModelTop = null
 
 func _init(map: MapCatalogue = null, land_height: LandHeight = null, room_views: Dictionary = {}, sea_query: Callable = Callable(),
 		shaped_rooms: ShapedRooms = null) -> void:
@@ -128,6 +129,8 @@ func sea_at(x: float, z: float) -> Dictionary:
 ## hint, since the land knows no storeys (a place on a storey over the ground floor is not stood on the land under it);
 ## `otherwise` where none of those answers.
 func stand_y(x: float, z: float, y_hint: float, otherwise: float, reach: float = Grid.LEVEL_HEIGHT * 0.5) -> float:
+	if top != null and top.carries(Vector3(x, y_hint, z)):
+		return top.height(Vector3(x, y_hint, z))
 	var found: Dictionary = surface(x, z, y_hint, false)
 	if str(found["room"]).is_empty():
 		found = sea_at(x, z) if sea.is_valid() else {}
