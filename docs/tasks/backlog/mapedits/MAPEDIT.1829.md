@@ -58,3 +58,7 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Request 2026-12-30
+
+The user: "Fornost looks like childs toy. And the trees and huge tower to the west do not make it any better. I am not sure how to fix it." On the proposal of 20 to 25 larger town houses that no longer match the real ones one to one, the ruins at about half, the tower kept at about 5, no trees between town and castle, stone surface: "In theory we just need to rebalance the hill, the tower and the city size. May be shift the hill a bit to the west, to make it count. Well, try th etrial". Follows MAPEDIT.1726. A trial first, no bake: brief and notes in storage/topics/fornost-balance-1230, branch feat/fornost-balance-1230. The user looks at the pictures before anything goes to a planned bake.
