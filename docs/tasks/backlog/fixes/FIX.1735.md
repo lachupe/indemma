@@ -75,3 +75,7 @@ The ticket's premise was wrong (filed by Bugfixing). 17501: "The ventilation sha
 - remaining: 17501 itself: the room up the cliff is not cured
 - source: storage/topics/bugfixing-1224b/review-independent-1735.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decision 2026-12-30 (the user)
+
+Asked: 'Should I rebuild those four caves up the cliff for the next bake?' (1 rebuild all four as the text says, 2 keep holding). The user: '1'. The hold of 25 Dec is lifted. Wanted: 17501, 60808, 119695 and 119696 each a small cave open to the north, about seven yards of rock face below its edge, the way down over that edge and not a hole in the floor. Next bake; pictures to the user afterwards.
