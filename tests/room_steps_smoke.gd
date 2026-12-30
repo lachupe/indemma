@@ -10,6 +10,8 @@ const BRINK: String = "14"
 const PIT: String = "15"
 const GUARD: int = 31
 const HORSE: int = 32
+const WAY_REACH: float = 3.0
+const EDGES: Dictionary[Key, String] = {KEY_D: "east", KEY_S: "south"}
 const ROOM_HALF: float = 8.0
 const DECK: Rect2 = Rect2(-10.0, -1.0, 20.0, 2.0)
 
@@ -47,12 +49,11 @@ func run() -> void:
 	check(app.body_view.body_room == EAST_OF_LANE and not steps.about, "off, Shift and a letter take the step they always took")
 	steps.set_on(true)
 	await stays_in(steps)
-	await leaves_by_the_near_way(steps)
+	await letting_go_leaves_nowhere(steps)
 	await cut_off_goes_nowhere(steps)
 	await never_over_the_brink(steps)
 	await others_keep_their_place(steps)
 	await a_deck_holds_its_walker()
-	await a_push_at_the_side_offers_its_way(steps)
 	await out_of_what_one_stands_in()
 	await the_mount_walks(steps)
 	await only_from_a_known_place(steps)
@@ -96,19 +97,35 @@ func stays_in(steps: RoomSteps) -> void:
 		await settle(2)
 	check(least_inside, "the figure never leaves the room's floor")
 
-func leaves_by_the_near_way(steps: RoomSteps) -> void:
+func letting_go_leaves_nowhere(steps: RoomSteps) -> void:
+	for code: Key in EDGES:
+		var way: String = EDGES[code]
+		check(not app.catalogue.known_targets(LANE, way).is_empty(), "the lane has a way %s" % way)
+		await walk_up_to(code, way)
+		check(steps.about, "still walking about at the %s side" % way)
+		var there: Vector3 = app.actor.global_position
+		if code == KEY_S:
+			press(KEY_S, false, true)
+			await settle(3)
+		await let_go(code)
+		await create_timer(0.5).timeout
+		check(app.body_view.body_room == LANE, "letting go at the way %s stays: in %s" % [way, app.body_view.body_room])
+		check(not steps.about and RoomOccupants.flat_distance(app.actor.global_position, there) < 0.5, "and the figure stands where it walked to")
+
+func walk_up_to(code: Key, way: String) -> void:
+	await stand(EAST_OF_LANE)
 	await stand(LANE)
-	await hold(KEY_D, 1)
-	await await_until(func() -> bool: return steps.door == "east", 5.0, "the east way is pointed out")
-	check(app.body_view.body_room == LANE, "still in the room with Shift down")
-	await let_go(KEY_D)
-	await await_until(func() -> bool: return app.body_view.body_room != LANE, 2.0, "let go at the east way")
-	check(app.body_view.body_room == EAST_OF_LANE, "leaves by it: in %s" % app.body_view.body_room)
+	await hold(code, 1)
+	await reach(way)
+
+func reach(way: String) -> void:
+	var out: Vector3 = app.walker.doors_of(LANE)[way]
+	await await_until(func() -> bool: return RoomOccupants.flat_distance(app.actor.global_position, out) < WAY_REACH, 6.0, "walks up to the way %s" % way)
+	var off: float = RoomOccupants.flat_distance(app.actor.global_position, out)
+	check(off < WAY_REACH, "stands at the way %s: %.2f from it" % [way, off])
 
 func cut_off_goes_nowhere(steps: RoomSteps) -> void:
-	await stand(LANE)
-	await hold(KEY_D, 1)
-	await await_until(func() -> bool: return steps.door == "east", 5.0, "the east way again")
+	await walk_up_to(KEY_D, "east")
 	app.input_controller.cancel_holds()
 	await settle(4)
 	check(not steps.about and app.body_view.body_room == LANE, "the window losing the keyboard walks nobody out")
@@ -120,13 +137,12 @@ func never_over_the_brink(steps: RoomSteps) -> void:
 	var brink: Vector3 = app.walker.doors_of(BRINK)["east"]
 	var from: float = RoomOccupants.flat_distance(app.actor.global_position, brink)
 	await hold(KEY_D, 1)
-	for frame: int in range(150):
-		await process_frame
-		check_quiet(steps.door != "east", "the way into the pit is never offered")
+	await settle(150)
 	var left: float = RoomOccupants.flat_distance(app.actor.global_position, brink)
-	check(left < from - 1.0 and left < RoomSteps.DOOR_REACH, "it walked up to the brink: %.2f from it, %.2f at first" % [left, from])
+	check(steps.about and left < from - 1.0 and left < WAY_REACH, "it walked up to the brink: %.2f from it, %.2f at first" % [left, from])
 	await let_go(KEY_D)
 	await settle(4)
+	await create_timer(0.5).timeout
 	check(app.body_view.body_room == BRINK, "letting go at the brink stays: in %s" % app.body_view.body_room)
 
 func others_keep_their_place(steps: RoomSteps) -> void:
@@ -173,39 +189,6 @@ func a_deck_holds_its_walker() -> void:
 		await settle(2)
 	check(farthest < 1.0, "a narrow deck is not walked off: %.2f from its middle" % farthest)
 	check(along - app.actor.global_position.x > 1.0, "along the deck one walks: %.2f" % (along - app.actor.global_position.x))
-	deck.free()
-	if made != null:
-		made.free()
-
-func a_push_at_the_side_offers_its_way(steps: RoomSteps) -> void:
-	await stand(LANE)
-	var view: MapRoomView = app.window.view_of(LANE)
-	var made: Node3D = null
-	var props := view.get_node_or_null("Props") as Node3D
-	if props == null:
-		props = Node3D.new()
-		props.name = "Props"
-		view.add_child(props)
-		made = props
-	var deck := Node3D.new()
-	deck.name = "bridge"
-	deck.set_meta(ObjectBridges.RECT_META, DECK)
-	props.add_child(deck)
-	await hold(KEY_W, 60)
-	check(steps.door.is_empty(), "pushed against a side with no way, none is offered: %s" % steps.door)
-	app.input_controller.cancel_holds()
-	await settle(2)
-	await hold(KEY_S, 60)
-	var off: float = RoomOccupants.flat_distance(app.actor.global_position, app.walker.doors_of(LANE)["south"])
-	check(off > RoomSteps.DOOR_REACH and steps.door == "south", "pushed against the south side, its way is offered from %.2f: %s" % [off, steps.door])
-	press(KEY_S, false, true)
-	await settle(3)
-	check(steps.door == "south", "the letter up first, it still is")
-	press(KEY_W, true, true)
-	await settle(3)
-	check(steps.door.is_empty(), "turned back from the side, it is not: %s" % steps.door)
-	app.input_controller.cancel_holds()
-	await settle(2)
 	deck.free()
 	if made != null:
 		made.free()
@@ -280,10 +263,11 @@ func only_from_a_known_place(steps: RoomSteps) -> void:
 	app.link.sent.clear()
 	await hold(KEY_D, 1)
 	check(steps.about, "placed by the game, one walks about")
-	await await_until(func() -> bool: return steps.door == "east", 5.0, "the east way in the live game")
-	app.navigator.moves.sent("north", Time.get_ticks_msec())
+	await reach("east")
 	await let_go(KEY_D)
-	check(app.link.sent.is_empty(), "a move not yet answered: letting go sends nothing: %s" % [app.link.sent])
+	await create_timer(0.5).timeout
+	check(app.link.sent.is_empty() and app.body_view.body_room == LANE, "letting go at the east way sends the game nothing: %s" % [app.link.sent])
+	app.navigator.moves.sent("north", Time.get_ticks_msec())
 	await hold(KEY_D, 1)
 	check(not steps.about and app.link.sent.is_empty(), "nor does a walk start, nor a step go out: %s" % [app.link.sent])
 	app.input_controller.cancel_holds()
@@ -322,8 +306,11 @@ func a_refusal_says_why(steps: RoomSteps) -> void:
 	check(steps.why_not().is_empty(), "standing in a known room nothing is refused: %s" % steps.why_not())
 	app.actor.set_engaged(true)
 	check(steps.why_not().contains("fight"), "a fight is named: %s" % steps.why_not())
+	app.hud.info.set_notices_shown(false)
 	await hold(KEY_W, 2)
 	check(not steps.about, "and no walk starts")
+	check(app.hud.info.notice.visible and app.hud.info.notice.text.contains("fight"), "the reason shows though arrival notices are off")
+	app.hud.info.set_notices_shown(true)
 	app.input_controller.cancel_holds()
 	app.actor.set_engaged(false)
 
@@ -334,10 +321,6 @@ func only_those_spoken_with() -> void:
 	check(RoomSteps.spoken_with({"tag": "tell", "text": "You tell Beren 'Hail.'"}) == "Beren", "one you tell something")
 	check(RoomSteps.spoken_with({"tag": "say", "text": "Beren says to Luthien 'Hail.'"}).is_empty(), "not one who speaks to another")
 	check(RoomSteps.spoken_with({"tag": "yell", "text": "Beren yells 'Hail.'"}).is_empty(), "nor one who yells")
-
-func check_quiet(condition: bool, message: String) -> void:
-	if not condition:
-		check(false, message)
 
 func stand(room: String) -> void:
 	app.navigator.confirm_room(room, true)

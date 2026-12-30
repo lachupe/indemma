@@ -5,9 +5,6 @@ const WAYS: Dictionary[String, Vector2] = {"#walk forward": Vector2(0.0, 1.0), "
 	"#walk left": Vector2(-1.0, 0.0), "#walk right": Vector2(1.0, 0.0)}
 const LETTERS: Dictionary[Key, String] = {KEY_W: "#walk forward", KEY_S: "#walk back", KEY_A: "#walk left", KEY_D: "#walk right"}
 const PACE: float = 0.7
-const DOOR_REACH: float = 3.0
-const CLOSER: float = 0.5
-const TOWARDS: float = 0.75
 const BODY_ROOM: float = 0.9
 const LEDGE: float = 0.5
 const LEDGE_SLOPE: float = 1.5
@@ -15,8 +12,6 @@ const LOOK_AHEAD: float = 0.5
 const DECK_MARGIN: float = 0.4
 const LONGEST_FRAME: float = 0.05
 const SLIDES: Array[float] = [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0, 80.0, -80.0]
-const NO_WAY_OUT: Array[String] = ["FALL", "DAMAGE"]
-const SIGN_LIFT: float = 1.6
 
 var ports: Contexts
 var walker: Walker
@@ -24,18 +19,11 @@ var navigator: Navigator
 var presses: KeyPresses
 var on: bool = false
 var about: bool = false
-var door: String = ""
 var _held: Dictionary[HeldKeys.Hold, Vector2] = {}
 var _room: String = ""
 var _strayed: String = ""
 var _walking: EntityView = null
-var _doors: Dictionary[String, Vector3] = {}
-var _first_off: Dictionary[String, float] = {}
-var _sign: Node3D = null
 var _amid_things: bool = false
-var _pushed_way: String = ""
-var _pushed_at: Vector3 = Vector3.ZERO
-var _pushed_towards: Vector3 = Vector3.ZERO
 
 func _init(explorer_ports: Contexts, key_presses: KeyPresses) -> void:
 	ports = explorer_ports
@@ -54,7 +42,8 @@ func takes(key: InputEventKey, keyboard_owner: String) -> bool:
 		return false
 	var refused: String = "" if about else why_not()
 	if not refused.is_empty():
-		ports.ui.flash(refused)
+		ports.ui.tell(refused)
+		ports.ui.hud.info.show_notice(refused, InfoBar.NOTICE_SECONDS, true)
 		return true
 	if presses.held.is_empty():
 		presses.owner = keyboard_owner
@@ -109,11 +98,6 @@ func start() -> void:
 	_strayed = _room
 	_walking = RoomOccupants.mover(ports.body.actor)
 	_amid_things = not StandClear.is_free(StandClear.solids(ports.map.window().view_of(_room)), feet())
-	_pushed_way = ""
-	_doors = doors_to_leave_by(_room)
-	_first_off.clear()
-	for way: String in _doors:
-		_first_off[way] = RoomOccupants.flat_distance(_doors[way], feet())
 	ports.body.rig.resume_follow()
 	var shift := InputEventKey.new()
 	shift.keycode = KEY_SHIFT
@@ -123,21 +107,15 @@ func start() -> void:
 func _let_go(hold: HeldKeys.Hold) -> void:
 	_held.erase(hold)
 
-func _shift_up(hold: HeldKeys.Hold) -> void:
-	if not about:
-		return
-	var way: String = door if not hold.cancelled and _room == ports.body_view.body_room and fit_to_go() else ""
-	stop()
-	if not way.is_empty():
-		navigator.move_key(way, false)
+func _shift_up(_hold: HeldKeys.Hold) -> void:
+	if about:
+		stop()
 
 func stop() -> void:
 	stand_still()
 	_walking = null
 	about = false
 	_held.clear()
-	_doors.clear()
-	point_out("")
 
 func stand_still() -> void:
 	if is_instance_valid(_walking) and _walking.strolling:
@@ -167,9 +145,6 @@ func frame(delta: float) -> void:
 	var wanted: Vector3 = heading()
 	if wanted == Vector3.ZERO or not go(view, wanted, minf(delta, LONGEST_FRAME)):
 		stand_still()
-	if wanted != Vector3.ZERO:
-		push(view, wanted)
-	point_out(way_near())
 
 func back_in_line() -> void:
 	_strayed = ""
@@ -222,28 +197,6 @@ func on_floor(view: MapRoomView, at: Vector3) -> bool:
 		return walker.top_of(_room).holds(at)
 	return in_room(view, view.to_local(at)) and (view.bridge or _amid_things or StandClear.is_free(StandClear.solids(view), at))
 
-func push(view: MapRoomView, wanted: Vector3) -> void:
-	var ahead: Vector3 = feet() + wanted * BODY_ROOM * PlayScale.figure(ports.map.window(), _room)
-	var top := walker.top_of(_room)
-	if top.holds(ahead) if top != null else in_room(view, view.to_local(ahead)):
-		if wanted.dot(_pushed_towards) < 0.0:
-			_pushed_way = ""
-		return
-	_pushed_at = feet()
-	_pushed_towards = wanted
-	_pushed_way = ""
-	var middle: Vector3 = view.to_global(RoomArea.of(view).stand)
-	var most: float = TOWARDS
-	for way: String in Grid.SIDES:
-		if not _doors.has(way):
-			continue
-		var out: Vector3 = _doors[way] - middle
-		out.y = 0.0
-		var towards: float = out.normalized().dot(wanted)
-		if towards > most:
-			most = towards
-			_pushed_way = way
-
 static func in_room(view: MapRoomView, local: Vector3) -> bool:
 	var area: ActiveArea = RoomArea.of(view)
 	var deck: Node3D = FigureFloor.deck_of(view) if area.zone.is_empty() else null
@@ -270,56 +223,6 @@ func clear_of_people(from: Vector3, to: Vector3) -> bool:
 
 func feet() -> Vector3:
 	return RoomOccupants.mover(ports.body.actor).global_position
-
-func doors_to_leave_by(id: String) -> Dictionary[String, Vector3]:
-	var found: Dictionary[String, Vector3] = {}
-	var catalogue: MapCatalogue = ports.map.catalogue()
-	var doors: Dictionary = walker.doors_of(id)
-	for way: String in doors:
-		if leads_on(catalogue, id, way):
-			var at: Vector3 = doors[way]
-			found[way] = at
-	return found
-
-static func leads_on(catalogue: MapCatalogue, id: String, way: String) -> bool:
-	if catalogue.known_targets(id, way).is_empty():
-		return false
-	for flag: String in NO_WAY_OUT:
-		if TypedRead.arr(catalogue.room_table.exit_of(id, way), "flags").has(flag):
-			return false
-	return not catalogue.room_table.leads(id, way).any(func(target: String) -> bool: return BakedRooms.deathtrap(catalogue, target))
-
-func way_near() -> String:
-	if not _pushed_way.is_empty() and RoomOccupants.flat_distance(feet(), _pushed_at) < CLOSER * PlayScale.figure(ports.map.window(), _room):
-		return _pushed_way
-	var best: String = ""
-	var nearest: float = DOOR_REACH * PlayScale.figure(ports.map.window(), _room)
-	for way: String in _doors:
-		var off: float = RoomOccupants.flat_distance(_doors[way], feet())
-		if off < nearest and off < _first_off[way] - CLOSER * PlayScale.figure(ports.map.window(), _room):
-			best = way
-			nearest = off
-		elif off > _first_off[way]:
-			_first_off[way] = off
-	return best
-
-func point_out(way: String) -> void:
-	if way == door:
-		return
-	door = way
-	if is_instance_valid(_sign):
-		_sign.queue_free()
-	_sign = null
-	var view: MapRoomView = ports.map.window().view_of(_room) if not way.is_empty() else null
-	if view == null:
-		return
-	_sign = Node3D.new()
-	_sign.name = "RoomStepsSign"
-	view.add_child(_sign)
-	var label: SteadyLabel = RoomExits.marker_label(way, view.to_local(_doors[way]) + Vector3.UP * SIGN_LIFT, ThirdPersonKeys.LETTER_COLOR, _sign)
-	label.target_pixels = ThirdPersonKeys.LETTER_PIXELS
-	label.kind = LabelKinds.LETTERS
-	label.draw_over()
 
 static func spoken_with(element: Dictionary) -> String:
 	var told: String = LastTeller.sent_from_speech(element)
