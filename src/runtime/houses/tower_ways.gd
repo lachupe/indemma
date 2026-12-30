@@ -17,8 +17,8 @@ static func doorways(catalogue: MapCatalogue, tower: Dictionary) -> Array[Dictio
 		var apart := layout.centre_of(member) - layout.centre_of(str(members[0]))
 		var dims := layout.dims_of(member)
 		for side: String in Grid.SIDES:
-			var face := HouseDoor.entry_face(catalogue, member, side)
-			if not TypedRead.flag(face, "secret") or HouseDoor.kept_from_outside(catalogue, member, side):
+			var face := HouseDoor.known_face(catalogue, member, side)
+			if not TypedRead.flag(face, "secret"):
 				continue
 			var window := TypedRead.dict(face, "window")
 			var size := Vector2(maxf(WIDE, TypedRead.num(window, "width")), maxf(TALL, TypedRead.num(window, "height")))

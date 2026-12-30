@@ -36,6 +36,7 @@ func tower() -> MapCatalogue:
 		"faces": {"a": face(BEYOND, TOWER, "south", -8.0, false), "b": face(TOWER, BEYOND, "north", 8.0, true)}}}
 	map.set_meta(&"way_records", file)
 	map.set_meta(WayRecords.OURS, true)
+	map.set_meta(BakedEdges.HELD, BakedEdges.new())
 	return map
 
 func roof_over(map: MapCatalogue) -> MapRoof:
