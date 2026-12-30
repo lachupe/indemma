@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "way_object_rows, way_models_walk and smial_roofs smokes pass on the fix"}
+topic_plan: "self"
+fast_check: "the three smokes"
+deep_check: "the landing gate"
 ---
 
 # FIX.2391 — Map test reds after 0.6.0: two owners of a door face, the walk through the Dusty Barn front, the off-centre roof in the Earthen Cottage (way_object_rows, way_models_walk, smial_roofs)
