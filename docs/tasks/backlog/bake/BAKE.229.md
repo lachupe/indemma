@@ -45,3 +45,7 @@ Blockers / unverified: the stage time
 ## Audit against git 2026-12-27
 
 Checked against git: 6d45924cbf (perf/bake-229-1227) is part of origin/main da3e28cd31, so the stage handed-over was out of date and is cleared. The landing left it because it settles only `Fixes:` trailers. The ticket stays open: its acceptance is still to be judged. It was with Bake improvements, who can pick it up again for what is left. Its last stage note was: Reviewed: land. Step 8p 58 to 16 s with 8 workers, files equal to the bake's. Open: its time in a bake.
+
+## Audit 2026-12-30
+
+Done: a7487091b4; 8p's pool takes 7.9 s in the bake of 12-30, 93 s before. <storage>/bake-improve-1230/audit/E.md
