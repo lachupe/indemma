@@ -80,7 +80,10 @@ func _check_walks(soup: Soup) -> void:
 		var high := Vector3(18.9, FLOOR, lane)
 		_none(_walk(soup, low, high, HEADROOM), "up the Broad Stair %.1f off its middle" % lane)
 		_none(_walk(soup, high, low, HEADROOM), "down the Broad Stair %.1f off its middle" % lane)
-	_none(_walk(soup, Vector3(15.0, FLOOR, 0.013), Vector3(60.0, FLOOR, 0.013), HEADROOM), "along the hall and through the broken doors")
+	for side: float in [-2.4, 0.013, 2.4]:
+		_none(_walk(soup, Vector3(15.0, FLOOR, side), Vector3(60.0, FLOOR, side), HEADROOM), "along the hall and through the broken doors, %.1f off the middle" % side)
+	for side: float in [-11.5, 11.5]:
+		check(absf(soup.top(Vector3(STAIR_TOP - 0.2, FLOOR + REACH, side)) - FLOOR) < FLAT, "the stair head reaches the hall's full width at %.1f" % side)
 	for side: float in [-0.9, 0.013, 0.9]:
 		_none(_walk(soup, Vector3(32.0 + side, FLOOR, 0.0), Vector3(32.0 + side, FLOOR, -19.0), NORTH_HEADROOM), "through the north passage")
 
@@ -132,6 +135,9 @@ func _check_return(data: Dictionary, built: _Place.Built) -> void:
 	var stand := Vector3(16.0, FLOOR, 0.0)
 	var eye := _eye(stand, Vector3.ZERO)
 	var soup := _seen_from(built, eye)
+	check(_First.hidden_sides(built, eye).is_empty(), "no wall is hidden from a camera inside the hall")
+	var below := _First.hidden_sides(built, _eye(Vector3.ZERO, Vector3(14.0, 0.0, 0.0)))
+	check(below.size() == 1 and below[0].name == &"west", "at the stair foot only the west wall behind the camera is hidden")
 	var hidden := PackedStringArray()
 	for n: float in [-6.0, 0.013, 6.0]:
 		for x: float in [15.0, 18.0]:

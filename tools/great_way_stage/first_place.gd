@@ -89,6 +89,7 @@ class Work extends _Carving.Carver:
 		var clean := _Corner.looks(stones, part("roles"), StandardMaterial3D.new())
 		clean.erase("figure")
 		clean["joint"] = clean["pale"]
+		clean["floor"] = clean["pale"]
 		_Stones.polish(clean, part("polish"))
 		var foot := TypedRead.num(stair, "foot")
 		var spread := _Stones.spread(part("age"), Vector4(bound("west"), bound("east"), bound("half"), 0.0), feet(),
@@ -130,9 +131,9 @@ class Work extends _Carving.Carver:
 		var top := TypedRead.num(stair, "top")
 		var shade := TypedRead.num(data, "hall_tone")
 		var slabs := part("slabs")
-		face("pale", at(west, -half, 0), at(top, -half, 0), at(top, half, 0), at(west, half, 0), Vector3.UP, shade)
+		face("floor", at(west, -half, 0), at(top, -half, 0), at(top, half, 0), at(west, half, 0), Vector3.UP, shade)
 		joints(slabs, west, top, half, 0.0, TypedRead.num(slabs, "tone"))
-		face("pale", at(top, -half, hall), at(east, -half, hall), at(east, half, hall), at(top, half, hall), Vector3.UP, shade)
+		face("floor", at(top, -half, hall), at(east, -half, hall), at(east, half, hall), at(top, half, hall), Vector3.UP, shade)
 		joints(slabs, top, east, half, hall, TypedRead.num(slabs, "tone"))
 
 	func steps() -> void:
@@ -186,7 +187,7 @@ class Work extends _Carving.Carver:
 		var heart := (near[0] + near[2]) * 0.5
 		for i: int in 4:
 			var j := (i + 1) % 4
-			var role := "pale" if i == 0 and floored else "body"
+			var role := "floor" if i == 0 and floored else "body"
 			face(role, near[i], near[j], far[j], far[i], heart - (near[i] + near[j]) * 0.5, 1.0 if i == 0 and floored else 0.5)
 		face(end, far[0], far[1], far[2], far[3], wall.facing())
 
@@ -229,7 +230,7 @@ class Work extends _Carving.Carver:
 			gaps.append(Vector2(way.position.x - 0.6, way.end.x + 0.6))
 		pierced(wall, 0.0, top, 0.0, arch(half), holes)
 		pierced(wall, top, wall.long, hall, arch(half), holes)
-		courses(wall, 0.0, TypedRead.num(stair, "foot") - west, 0.0, [])
+		courses(wall, 0.0, top, 0.0, [])
 		courses(wall, top, wall.long, hall, gaps)
 		for along: Variant in TypedRead.arr(part("piers"), "along"):
 			var middle := TypedRead.num_of(along) - west
@@ -277,8 +278,8 @@ class Work extends _Carving.Carver:
 			reveal(wall, holes[i], TypedRead.num(shafts, "long"), TypedRead.num(shafts, "climb"), end, false)
 		var leaf := Vector3(0.3, TypedRead.num(held, "high") - 0.3, open - 0.1)
 		var east := bound("east")
-		block("dark", Transform3D(Basis(Vector3.UP, 0.7) * Basis(Vector3.BACK, 0.07), at(east - 0.9, open + 0.6, hall + leaf.y * 0.5)), leaf)
-		block("dark", Transform3D(Basis(Vector3.UP, 0.35) * Basis(Vector3.BACK, PI * 0.5 - 0.04), at(east - 5.2, -open - 2.2, hall + 0.25)), leaf)
+		block("dark", Transform3D(Basis(Vector3.UP, 1.12) * Basis(Vector3.BACK, 0.07), at(east - 1.8, open + 0.95, hall + leaf.y * 0.5 - 0.02)), leaf)
+		block("dark", Transform3D(Basis(Vector3.UP, 0.35) * Basis(Vector3.BACK, PI * 0.5), at(east - 5.2, -open - 2.2, hall + 0.14)), leaf)
 		for i: int in 14:
 			var size := 0.15 + 0.35 * pow(noise(i, 3.0), 2.0)
 			var spot := at(east - 1.0 - 7.0 * noise(i, 1.0), (3.4 + 5.0 * noise(i, 2.0)) * (1.0 if i % 3 == 0 else -1.0), hall + size * 0.35)
