@@ -11,11 +11,12 @@ verification: {"scenario": "Disjoint fractional rooms preserve the outer wall wh
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_side_city_stacked tests.test_city_ring"
 deep_check: "Landing gate and baked town ring census after integration"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-stacked-town-30"
 worktree: "mume3d-rv-stacked-town-30"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stacked-town-30", "branch": "fix/rv-stacked-town-30", "started": "2026-12-30T02:08:28Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "ringreview", "model": "gpt-6.3-astra", "day": "2026-12-30", "sha": "6d66be414f21", "verdict": "land", "check": ["test_side_city_stacked.py"], "source": "storage/topics/rv-outdoor-28/dec30/review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2301 — side_city stacked_town: integer cell check falsely suppresses outer edges on disjoint fractional rooms
@@ -56,3 +57,14 @@ Implemented: none
 Validation: unverified (filed only; no code changes)
 Next action: fix and gate after this evening's bake
 Blockers / unverified: deferred until after evening bake per bc410bdf d4dd72b9ba0c
+
+## Independent review 2026-12-30 · 6d66be414f21 · ringreview
+
+- reviewer: ringreview
+- model: gpt-6.3-astra
+- day: 2026-12-30
+- sha: 6d66be414f21
+- verdict: land
+- check: test_side_city_stacked.py
+- source: storage/topics/rv-outdoor-28/dec30/review.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
