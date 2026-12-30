@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1779"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,8 +17,8 @@ track: "House kit track"
 implementers: ["01a2ba48-15a0-7892-b09f-ea0ded9eaa7f", "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
 landed: "0e7a4eaacb52 2026-12-30"
 landed_work: "0e7a4eaacb52"
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1779 — What the heck is this patches on the wall to make it this narrow?
@@ -154,3 +154,9 @@ Gate 0e7a4eaacb passed and linked to FEAT.851 in Bake request 5de9d59cdc29. Veri
 ## House kit check 2026-12-30
 
 Fix 58ade96080 is on main; the Grey Havens architect has seen the pictures.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
