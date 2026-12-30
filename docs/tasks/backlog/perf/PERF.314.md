@@ -48,3 +48,7 @@ src/runtime/core/shape_points.gd
 - tests/batch_poses_smoke.gd, tests/gpu_readback_smoke.gd, tests/window_light_smoke.gd; tools/facts.py check.
 - The next real play log of the laptop: long frames with `props.nodes` and their wait for the graphics card, against
   28 and 29 December (0.35 to 0.58 s at almost every start, about half of it waiting).
+
+## Note 2026-12-30
+
+GPU trace, 2026-12-30. Main dd87acf460, headless on the rented machine, login and walks in Bree, Fornost and Moria (probe/readback-trace-1230, log readback-review-1230/trace-1.log). 7371 hidden reads: 6269 of a simple shape's points (BoxMesh 4397, CylinderMesh 1446, SphereMesh 224, QuadMesh 122, TorusMesh 54, 1 capsule), 5495 of them asked by PropPrefabs, all but 25 on the main thread; 1102 first single-piece writes to a batch filled whole (873 PropSlots.clear_scatter, 229 LocalSpaceRoot.unstretch_by). 4166 shape reads fall in four frames in a row (3167-3170), PropsAhead.prepare_some in the first room fill. Every caller found is one the branch perf/batch-readback-1230 covers. Counts only: a headless run has no card, so it does not say how long each waits. The same walk on the branch is queued.
