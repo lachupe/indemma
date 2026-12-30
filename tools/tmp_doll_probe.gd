@@ -71,4 +71,24 @@ func run() -> void:
 		at = Time.get_ticks_usec()
 		doll.free()
 		print("DOLL %d freed %.1f ms" % [turn, since(at)])
+	var held: Array[Resource] = []
+	for body: String in bodies:
+		var sharp: String = ModelTextures.resolve(body, true)
+		at = Time.get_ticks_usec()
+		var scene: Resource = load(sharp)
+		held.append(scene)
+		print("SPLIT %s load %.1f ms" % [sharp.get_file(), since(at)])
+		for again: int in 2:
+			at = Time.get_ticks_usec()
+			var stood: Node = (scene as PackedScene).instantiate()
+			print("SPLIT instantiate %.1f ms" % since(at))
+			stood.free()
+			var doll: EquipmentDoll = EquipmentDoll.new(SessionReaders.bare_classifier())
+			root.add_child(doll)
+			doll.show_items(worn)
+			at = Time.get_ticks_usec()
+			doll.set_body(body)
+			print("SPLIT body with its file in memory %.1f ms" % since(at))
+			await process_frame
+			doll.free()
 	quit()
