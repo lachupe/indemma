@@ -16351,8 +16351,10 @@
 		},
 		"space:a-breezy-treehouse": {
 			"display": "instance",
-			"evidence": "FEAT.92, the user's decision on a borderline nested place: A Breezy Treehouse is an instance (the user, 2026-10-23) (tools/place_by_hand.py, feat92-hand-round)",
-			"origin": "hand"
+			"evidence": "FEAT.92, the user's decision on a borderline nested place: A Breezy Treehouse is an instance (the user, 2026-10-23) (tools/place_by_hand.py, feat92-hand-round); MAPEDIT.1805 (the architect, 2026-12-30: \"approve plain timber door at study floor height, no whole tree indoors or hanging sill\"): the way south out of Irikan's Cleric Study 113336, inside the house, into A Breezy Treehouse 113334 is a plain door at the study's floor, with no outside model drawn for the place. Undo: drop this portal (the architect's verdict, 2026-12-30 (MAPEDIT.1805)) (tools/place_by_hand.py, hand-mapedit.1805-treehouse-door)",
+			"front": "mm:113336 south",
+			"origin": "hand",
+			"portals": {"mm:113336 south": {"evidence": "MAPEDIT.1805 (the architect, 2026-12-30: \"approve plain timber door at study floor height, no whole tree indoors or hanging sill\"): the way south out of Irikan's Cleric Study 113336, inside the house, into A Breezy Treehouse 113334 is a plain door at the study's floor, with no outside model drawn for the place. Undo: drop this portal", "look": "none"}}
 		},
 		"space:a-burnt-down-house": {
 			"display": "instance",
@@ -21401,15 +21403,16 @@
 		},
 		"space:inside-a-rotten-tree": {
 			"display": "instance",
-			"evidence": "MAPEDIT.890 (the user, 2026-11-16, at Stand of Trees 121458: \"north needs a huge tree icon\") and MAPEDIT.891 (the user, 2026-11-16, at Inside a Tree 121459: \"actually a hollow trunk icon\"): the way north of Stand of Trees (\"a peculiar-looking decayed tree that stands out from the rest of the in the thin line to the north\") into the hollow rotten trunk (\"The hollow trunk of the rotten tree opens up into a surprisingly vast space\") is drawn as a huge hollow trunk, the Tree_Trunk_Giant_Chamber model (as the trunk of hand-20261115-tree-trunk), in the north strip of the room's own cell (209.0,-114.9, 0.8 across: its north face flush with the cell edge, so it does not stand on the pond room 121461 at 209,-114), replacing the small door/hut icon. The model is a living tree: a decayed, dead hollow trunk is a model request (docs/model-requests.md row in the report). Undo: drop this line (the user, 2026-11-16 (mapedit requests 890, 891 at Stand of Trees 121458 and Inside a Tree 121459; batch mapedit-1116)) (tools/place_by_hand.py, hand-20261116-rotten-tree)",
+			"evidence": "MAPEDIT.890 and MAPEDIT.891 (the user, 2026-11-16: \"north needs a huge tree icon\", \"actually a hollow trunk icon\") and MAPEDIT.1805 (the architect, 2026-12-30, after the room texts: \"the rotten tree\", \"The hollow trunk of the rotten tree\"): the way north of Stand of Trees 121458 into the rotten tree is drawn as one dead hollow trunk 8.8 tall, Single_Tree_Hollow_Old, its hollow facing south, in place of the living mossy Tree_Trunk_Giant_Chamber. It stands 4.2 north of the middle of 121458 so that no root covers the standing spot or the way east and west, and its back ends at the cell's north edge, so it does not stand in the thistle patch 121461. Undo: the line of hand-20261116-rotten-tree as it was before MAPEDIT.1805 (the user, 2026-11-16 (mapedit requests 890, 891 at Stand of Trees 121458 and Inside a Tree 121459; batch mapedit-1116; MAPEDIT.1805, 2026-12-30)) (tools/place_by_hand.py, hand-20261116-rotten-tree)",
 			"family": "cave",
 			"front": "mume:854997 north",
 			"icon": "door",
-			"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
+			"model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
+			"model_height": 8.8,
 			"name": "Inside a Tree",
 			"number": 1512,
 			"origin": "hand",
-			"portals": {"mume:854997 north": {"at": [209.0, -114.9], "size": [0.8, 0.8]}},
+			"portals": {"mume:854997 north": {"at": [209.0, -114.738], "size": [0.47, 0.47]}},
 			"rooms": ["mume:4119350", "mume:485131"]
 		},
 		"space:inside-a-rough-shelter": {
