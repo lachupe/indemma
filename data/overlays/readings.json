@@ -10191,13 +10191,16 @@
 			"ceiling_rise": 10.0,
 			"note": "FEAT.897 (17808): The massive arched ceiling spans the long passage, with the marble statue at the centre.",
 			"suppress": ["column"],
+			"remove": ["baked:statue#0"],
+			"materials": {"culture": "dwarven", "evidence": "FEAT.897 (17808), House kit, 2026-12-30: \"Underneath foot, carved tiles possess elaborate designs\"; carved panels over flagstones, walls and roof as the materials reading has them. Undo: drop `materials`.", "family": "worked", "floor": "flagstones", "floor_look": "temple_panels", "how": {"culture": "stated", "floor": "stated", "roof": "desc", "walls": "building"}, "roof": "stone", "walls": "dressed_stone"},
 			"hand": [
 				{"prop": "column", "at": [-5.2, -4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
 				{"prop": "column", "at": [5.2, -4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
 				{"prop": "column", "at": [-5.2, 0.0], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
 				{"prop": "column", "at": [5.2, 0.0], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
 				{"prop": "column", "at": [-5.2, 4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
-				{"prop": "column", "at": [5.2, 4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."}
+				{"prop": "column", "at": [5.2, 4.8], "facing": 0, "evidence": "FEAT.897 (17808): The Doric columns run the length of the passage in three transverse pairs supporting the arch."},
+				{"prop": "statue:dwarven", "pieces": ["dwarf_king_statue_b_marble"], "anchor": "floor", "at": [1.95, 0.0], "facing": 180, "height": 4.2, "tint": "none", "evidence": "FEAT.897 (17808), House kit, 2026-12-30: \"A gigantic marble statue standing in the centre of the hall depicts a dwarf holding a gigantic weapon\"; in the central bay, east of the walk line, facing south. Undo: drop this row and `remove`."}
 			]
 		},
 		"mm:17809": {
