@@ -12,36 +12,37 @@ verification: {}
 # FEAT.916 — Remove the friend and do-not-anger system: no verdicts, no held attacks, no warnings
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30 (UX & UI session): "Remove the friend and do not anger sistem completely"
+Outcome: no verdict "friend" or "do not anger" anywhere: attacks go at the first press whoever is picked, no words about it on the fight bar,
+the cards or a typed line, no `#target friend`, no such field in the mob database or its tool. Which side somebody is on stays, since other
+features read it (battle line FEAT.756, room list colours, palette and ornaments ADR 0489, help spells' aim).
+Depends on: none. FEAT.719 (buttons show their command's state) changes some of the same files and tests: expect merge conflicts.
+Constraints: ADR 0612 (this decision); MUME's rule on robots: an armed action is never one against a player; ADR 0489. No bake.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: fight.side, now `src/runtime/session/fight_sides.gd:whose` (was `friend_rules.gd:whose`)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Hit, the attack key, a skill, a spell and a follower's order at a group member, an allied or neutral player, a keeper, a guard and one of
+  the player's own side are each sent at the first press.
+- The fight bar shows the bare name; no card line, no "Careful: ..." line on a typed attack.
+- The battle line, the room list's colours, the window's palette by side and Tab work as before.
+- `data/mobs/mobs.json` differs from before only by the field `do_not_anger` and its note.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/first_press_smoke.gd` (new, from friend_guard_smoke), `tests/fight_sides_smoke.gd` (new, from friend_sides_smoke), `exact_target_smoke`,
+`action_cutover_smoke`, `armed_actions_smoke`, `smart_panel_smoke`, `action_model_smoke`, `action_rules_smoke`, `room_card_smoke`,
+`thing_card_smoke`, `crowd_smoke`, `fight_wells_smoke`, `combat_smoke`, `profile_creation_smoke`, `scripts_compile_smoke`;
+`tests/test_mob_sides.py`, `tests/test_import_mobs.py`, `tests/test_fact_owners.py`, `tests/test_move_paths.py`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+ADR 0612. The user decided the removal; the interface session decided what stays (sides, MUME's own refusals, no arming against players).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Implemented: code, data, tests and docs on the branch; not yet run in the engine
+Next action: run the listed smokes, review, quick gate, hand over
+Blockers / unverified: none
