@@ -6,8 +6,11 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["FIX.2333"]
+verification: {"visual": "No wall of one building stands inside the other at 2247/2248 and 18794/18795"}
+topic_plan: "self"
+fast_check: "tests.test_place_walls"
+deep_check: "pictures after a bake"
 ---
 
 # MAPEDIT.1774 — Two pairs of buildings overlap at a corner: 2247/2248 and 18794/18795
