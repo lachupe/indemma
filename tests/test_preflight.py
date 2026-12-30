@@ -602,6 +602,8 @@ class Owed(unittest.TestCase):
             self.assertLess(time.monotonic(), deadline, "the probes never started")
             time.sleep(0.05)
         pids = [int(Path(f).read_text()) for f in files]
+        pids += [int(Path("/proc/%d/stat" % pid).read_text().rsplit(")", 1)[1].split()[1]) for pid in pids]
+        self.assertEqual(len(set(pids)), 4, "two probes and the runner of each")
         self.addCleanup(lambda: [os.kill(pid, signal.SIGKILL) for pid in pids if alive(pid)])
         running.terminate()
         running.wait(timeout=30)
