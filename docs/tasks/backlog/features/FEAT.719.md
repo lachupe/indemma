@@ -51,7 +51,7 @@ looks, since they are new on the bars.
 
 ## Decisions and evidence
 
-ADR 0520. The looks in `ui.md` 3b are a proposal: the user has not seen them.
+ADR 0520. The looks: decided by the user on 2026-12-30, see "Decision 2026-12-30" below; they replace `ui.md` 3b where the two differ.
 
 ## Handoff / resume
 
@@ -66,6 +66,26 @@ Blockers / unverified: FEAT.715 step 2.
 
 From the C++ session (board cd4435e1a749, 2026-12-22, K4 of FIX.1331): the core's 5 s clock stretches while a pager or a casting spinner runs, the shop's own 6 s (COSTLY_ANSWER_S, trade_state.gd process) does not. After a change of keeper in the same room the old purchase's late 'done' can then show beside the new keeper's Buy (trade_window.gd reset_footer). A misplaced message, no second purchase. Goes away when the window follows its own command's state and keeps no clock, which is this ticket.
 
-## Proposal 2026-12-30, not yet decided by the user
+## Proposal 2026-12-30, accepted the same day
 
 The user, 2026-12-30: "Lets refine feat 719, including the visuals part - do we want some display on the button itself? Net to it? In the dialog?" Proposed: the button shows only that it waits (dimmed, gold foot line, as HudStyle.pending()), the words stand beside it in the window (ActionReceipt), and on bars without room above the bars, only when refused or unclear. Unclear keeps the line and reads Buy again. Hit, skills and doors: the line only, a second press goes. Mock-up: <storage>/topics/cockpit-looks-1230/index.html. The core sends MMapper.Command.State (spec section 38); no script under src/ reads it yet, so that reader is the first step.
+
+## Decision 2026-12-30
+
+The user, 2026-12-30, on the proposal above and its mock-up: "Looks good. May be add some green check mark, red cross, gray cross and some
+uncertainty marker  too?"
+
+Decided: the proposal stands, and each end of a command has a mark before its words.
+
+| End | Mark | Meaning |
+|---|---|---|
+| Done | green check | MUME did it (only where the core took the answer by words or state) |
+| Refused | red cross | MUME said no; its reason in words |
+| Not sent | grey cross | the command never left |
+| Unclear | gold question mark | sent, no clear answer; the button reads Buy again |
+
+Chosen by the builder and shown in the mock-up, not the user's words: a filled disc where MUME answered and an open ring where it did not, so
+the two crosses differ by more than colour; on a bar button without room for words the mark sits on its corner for 3 seconds; Hit, skills and
+doors get a mark only when they failed.
+
+Still first: a reader of `MMapper.Command.State` in the client (spec section 38), since no script under src/ reads it.
