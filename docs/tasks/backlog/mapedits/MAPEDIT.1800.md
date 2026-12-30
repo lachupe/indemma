@@ -10,7 +10,7 @@ request_id: "c42cba5991d78c06741d16bb45b14a95"
 requested_at: "2026-12-30T00:45:44Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
-track: "Hardening"
+track: "House kit track"
 ---
 
 # MAPEDIT.1800 — and this one
