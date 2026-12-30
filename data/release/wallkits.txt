@@ -60,16 +60,6 @@ dwarven_defiled/wall-niche.glb
 dwarven_defiled/wall-niche_Image_0.jpg
 dwarven_defiled/wall.glb
 dwarven_defiled/wall_Image_0.jpg
-eaves/eaves-hide.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-eaves/eaves-hide_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-eaves/eaves-shingle.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-eaves/eaves-shingle_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-eaves/eaves-slate.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-eaves/eaves-slate_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-eaves/eaves-thatch.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-eaves/eaves-thatch_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-eaves/eaves-turf.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-eaves/eaves-turf_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 elven/corner.glb
 elven/corner_Image_0.jpg
 elven/door-leaf.glb
@@ -124,8 +114,8 @@ low_walls/earth-wall-crest.glb
 low_walls/earth-wall-crest_Image_0.jpg
 low_walls/low-wall-elven.glb
 low_walls/low-wall-elven_Image_0.jpg
-low_walls/parapet-elven.glb
-low_walls/parapet-elven_Image_0.jpg
+low_walls/parapet-elven.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+low_walls/parapet-elven_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 low_walls/parapet-mannish.glb
 low_walls/parapet-mannish_Image_0.jpg
 mannish/corner.glb
@@ -202,30 +192,30 @@ rough/wall-course.glb
 rough/wall-course_Image_0.jpg
 rough/wall-half.glb
 rough/wall-half_Image_0.jpg
-rough/wall-variant.glb
-rough/wall-variant_Image_0.jpg
-rough/wall.glb
-rough/wall_Image_0.jpg
+rough/wall-variant.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+rough/wall-variant_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+rough/wall.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+rough/wall_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 timber/gate-leaf.glb
 timber/gate-leaf_Image_0.jpg
 timber/gate.glb
 timber/gate_Image_0.jpg
-timber/post-foot.glb
-timber/post-foot_Image_0.jpg
-timber/post-head.glb
-timber/post-head_Image_0.jpg
-timber/post-shaft.glb
-timber/post-shaft_Image_0.jpg
-timber/wall-braced.glb
-timber/wall-braced_Image_0.jpg
+timber/post-foot.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+timber/post-foot_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+timber/post-head.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+timber/post-head_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+timber/post-shaft.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+timber/post-shaft_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+timber/wall-braced.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+timber/wall-braced_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 timber/wall-course.glb
 timber/wall-course_Image_0.jpg
 timber/wall-half-course.glb
 timber/wall-half-course_Image_0.jpg
 timber/wall-half.glb
 timber/wall-half_Image_0.jpg
-timber/wall.glb
-timber/wall_Image_0.jpg
+timber/wall.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+timber/wall_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 troll/gate.glb  # reserved: the warrens reshaping (FEAT.242; the user, 2026-11-30)
 troll/gate_Image_0.jpg  # reserved: the warrens reshaping (FEAT.242; the user, 2026-11-30)
 troll/wall-gouged.glb  # reserved: the warrens reshaping (FEAT.242; the user, 2026-11-30)

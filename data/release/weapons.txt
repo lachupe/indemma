@@ -62,17 +62,17 @@ meshy/Steel_Dagger.glb
 meshy/Steel_Dagger_Image_0.jpg
 meshy/Steel_Longsword.glb
 meshy/Steel_Longsword_Image_0.jpg
-quaternius/Axe_Double.glb
+quaternius/Axe_Double.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 quaternius/Axe_small.glb
 quaternius/Bow_Wooden.glb
 quaternius/Dagger.glb
+quaternius/DarkSteel.tres
+quaternius/DarkWood.tres
 quaternius/Hammer_Double.glb
 quaternius/License.txt
+quaternius/LightSteel.tres
+quaternius/LightWood.tres
 quaternius/Steel.tres
 quaternius/Sword.glb
 quaternius/Sword_big.glb
 quaternius/White.tres
-quaternius/DarkSteel.tres
-quaternius/DarkWood.tres
-quaternius/LightSteel.tres
-quaternius/LightWood.tres
