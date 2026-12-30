@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedit and small map fixes"
+owner: "mume-7c"
 request_id: "40bf3ec3ccabb9daf1478e7989bf2cbb"
 requested_at: "2026-12-30T02:26:27Z"
 reporter: "86c4c606"
@@ -13,12 +13,12 @@ verification: {"visual": "A picture shows it as the acceptance says"}
 topic_plan: "self"
 fast_check: "quick_strip_smoke or room_card_smoke"
 deep_check: "landing gate"
-stage: "in-progress"
+review: {"reviewer": "fresh indemma-reviewer a41081914c9fd7c5b", "model": "opus", "day": "2026-12-30", "sha": "c9f425faf5a3", "verdict": "land", "check": ["room_card_smoke"], "source": "storage/topics/mapfix-1230/review-1806-1807.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes", "mume-7c"]
+stage: "handed-over"
 branch: "fix/water-and-place-tips-1230"
 worktree: "mume3d-me-ui"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-ui", "branch": "fix/water-and-place-tips-1230", "started": "2026-12-30T08:07:46Z"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
-review: {"reviewer": "fresh indemma-reviewer a41081914c9fd7c5b", "model": "opus", "day": "2026-12-30", "sha": "c9f425faf5a3", "verdict": "land", "check": ["room_card_smoke"], "source": "storage/topics/mapfix-1230/review-1806-1807.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-ui", "branch": "fix/water-and-place-tips-1230", "started": "2026-12-30T08:07:46Z"}
 ---
 
 # MAPEDIT.1807 — Tooltip for "in an instance" should show, which instance, its name and may be a few stats
