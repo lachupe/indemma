@@ -121,6 +121,13 @@ class Carver extends RefCounted:
 		var axis := half * 0.55
 		for normal: Vector2 in [Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1)]:
 			var side := Vector2(-normal.y, normal.x)
+			for middle: float in [-axis, axis]:
+				var left := centre + normal * half + side * (middle - wide)
+				var right := centre + normal * half + side * (middle + wide)
+				var inner := normal * deep
+				for y: float in [low, top]:
+					face("body", at(left.x, left.y, y), at(right.x, right.y, y), at(right.x - inner.x, right.y - inner.y, y),
+						at(left.x - inner.x, left.y - inner.y, y), Vector3.UP if y == low else Vector3.DOWN, 0.5)
 			var line: Array[Vector2] = [Vector2(-half + clip, 0), Vector2(-axis - wide, 0), Vector2(-axis - wide, -deep), Vector2(-axis + wide, -deep),
 				Vector2(-axis + wide, 0), Vector2(axis - wide, 0), Vector2(axis - wide, -deep), Vector2(axis + wide, -deep),
 				Vector2(axis + wide, 0), Vector2(half - clip, 0)]

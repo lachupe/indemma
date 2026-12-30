@@ -29,7 +29,9 @@ class Work extends RefCounted:
 	var lines := GreatWay.Sheet.new()
 	var cheek := GreatWay.Sheet.new()
 	var carver: _Carving.Carver
+	var night := GreatWay.Sheet.new()
 	var pool_at := 0.0
+	var pool_north := 0.0
 	var pool_west := Vector2.ZERO
 	var pool_east := Vector2.ZERO
 
@@ -44,6 +46,7 @@ class Work extends RefCounted:
 			var held := TypedRead.dict_of(entry)
 			if TypedRead.int_of(held, "room") == room:
 				pool_at = TypedRead.num(held, "at")
+				pool_north = TypedRead.num(held, "north", 0.0)
 				pool_west = reach_of(TypedRead.arr(held, "west"))
 				pool_east = reach_of(TypedRead.arr(held, "east"))
 
@@ -68,7 +71,7 @@ class Work extends RefCounted:
 
 	func dim(spot: Vector3) -> float:
 		var across := TypedRead.arr(data, "across")
-		return pool(spot.x) * (1.0 - smoothstep(TypedRead.num_of(across[0]), TypedRead.num_of(across[1]), absf(spot.z)))
+		return pool(spot.x) * (1.0 - smoothstep(TypedRead.num_of(across[0]), TypedRead.num_of(across[1]), absf(spot.z + pool_north)))
 
 	func top_height() -> float:
 		return TypedRead.num(stair, "rise") * TypedRead.num(stair, "steps") * 2.0
@@ -216,27 +219,60 @@ class Work extends RefCounted:
 		var west := TypedRead.num(stair, "top")
 		var east := TypedRead.num(bounds, "east")
 		var y := top_height()
-		var rect := PackedVector2Array([Vector2(west, -half), Vector2(east, -half), Vector2(east, half), Vector2(west, half)])
+		var mouth := TypedRead.dict(data, "mouth")
+		var x := TypedRead.num(mouth, "x")
+		var side := TypedRead.num(mouth, "width") * 0.5
+		var end := -half - TypedRead.num(mouth, "long")
+		var rects: Array[PackedVector2Array] = [
+			PackedVector2Array([Vector2(west, -half), Vector2(east, -half), Vector2(east, half), Vector2(west, half)]),
+			PackedVector2Array([Vector2(x - side, end), Vector2(x + side, end), Vector2(x + side, -half), Vector2(x - side, -half)])]
 		for i: int in roundi((east - west) / 2.0):
 			for j: int in roundi(half):
 				var n := -half + 2.0 * j
 				patch(plaza, west + 2.0 * i, west + 2.0 * i + 2.0, n, n + 2.0, y - 0.012, colour("joint"), 1.0)
-		var rows := ceili(half / (radius * 1.5)) + 1
+		for i: int in 4:
+			var n := lerpf(-half, end, i / 4.0)
+			patch(plaza, x - side, x + side, lerpf(-half, end, (i + 1) / 4.0), n, y - 0.012, colour("joint"), 1.0 - (i + 1) / 4.0)
+		var rows := ceili(-end / (radius * 1.5)) + 1
 		for row: int in range(-rows, rows + 1):
 			for column: int in range(0, ceili((east - west) / flats) + 1):
 				var centre := Vector2(west + flats * column + (flats * 0.5 if posmod(row, 2) == 1 else 0.0), radius * 1.5 * row)
 				var hex := PackedVector2Array()
 				for corner: int in 6:
 					hex.append(centre + Vector2.from_angle(PI / 2.0 + PI / 3.0 * corner) * (radius - JOINT))
-				for piece: PackedVector2Array in Geometry2D.intersect_polygons(hex, rect):
-					var middle := Vector2.ZERO
-					for point: Vector2 in piece:
-						middle += point / piece.size()
-					var heart := at(middle.x, middle.y, y)
-					for e: int in piece.size():
-						var a := at(piece[e].x, piece[e].y, y)
-						var b := at(piece[(e + 1) % piece.size()].x, piece[(e + 1) % piece.size()].y, y)
-						tri(plaza, heart, a, b, Vector3.UP, colour("plaza"), Vector3(dim(heart), dim(a), dim(b)))
+				for rect: PackedVector2Array in rects:
+					for piece: PackedVector2Array in Geometry2D.intersect_polygons(hex, rect):
+						hexagon(piece, y)
+		courses(y)
+
+	func hexagon(piece: PackedVector2Array, y: float) -> void:
+		var middle := Vector2.ZERO
+		for point: Vector2 in piece:
+			middle += point / piece.size()
+		var heart := at(middle.x, middle.y, y)
+		for e: int in piece.size():
+			var a := at(piece[e].x, piece[e].y, y)
+			var b := at(piece[(e + 1) % piece.size()].x, piece[(e + 1) % piece.size()].y, y)
+			tri(plaza, heart, a, b, Vector3.UP, colour("plaza"), Vector3(plaza_tone(heart), plaza_tone(a), plaza_tone(b)))
+
+	func plaza_tone(spot: Vector3) -> float:
+		var past := (spot.z - TypedRead.num(bounds, "half")) / TypedRead.num(TypedRead.dict(data, "mouth"), "long")
+		return dim(spot) * (1.0 - clampf(past, 0.0, 1.0))
+
+	func courses(y: float) -> void:
+		var mouth := TypedRead.dict(data, "mouth")
+		var held := TypedRead.dict(mouth, "courses")
+		var wide := TypedRead.num(held, "wide") * 0.5
+		var north := TypedRead.num(held, "north")
+		var south := -TypedRead.num(bounds, "half")
+		var count := roundi((north - south) / TypedRead.num(held, "long"))
+		for hand: float in [-1.0, 1.0]:
+			var x := TypedRead.num(mouth, "x") + TypedRead.num(held, "off") * hand
+			for i: int in count:
+				var far := lerpf(south, north, float(i) / count)
+				var near := lerpf(south, north, float(i + 1) / count)
+				patch(plaza, x - wide, x + wide, far, near, y + 0.004, colour("joint"), 1.0)
+				patch(plaza, x - wide + JOINT, x + wide - JOINT, far + JOINT, near - JOINT, y + 0.008, colour("course"), 1.0)
 
 	func ground(x: float) -> float:
 		var foot := TypedRead.num(stair, "foot")
@@ -332,30 +368,36 @@ class Work extends RefCounted:
 		var mid := foot + flight_long()
 		var ramp := PackedFloat32Array([foot - west, mid - west, mid + TypedRead.num(stair, "landing") - west, TypedRead.num(stair, "top") - west])
 		var north := wall_line(Vector2(west, half), Vector2(east, half), Vector2(0, -1), ramp)
-		var door := TypedRead.dict(data, "throat")
-		var near := TypedRead.num(door, "x") - TypedRead.num(door, "width") * 0.5 - west
-		var far := near + TypedRead.num(door, "width")
 		var south: Dictionary[String, Vector2] = {"from": Vector2(west, -half), "run": Vector2(1, 0), "into": Vector2(0, 1)}
 		var marks := PackedFloat32Array(ramp)
-		marks.append_array(PackedFloat32Array([near, far, east - west]))
+		var shut: Array[Vector2] = []
+		for name: String in ["throat", "mouth"]:
+			var door := TypedRead.dict(data, name)
+			var near := TypedRead.num(door, "x") - TypedRead.num(door, "width") * 0.5 - west
+			var far := near + TypedRead.num(door, "width")
+			var spare := TypedRead.num(door, "pier", 0.0)
+			marks.append_array(PackedFloat32Array([near, far]))
+			shut.append(Vector2(near - spare, far + spare))
+		marks.append(east - west)
 		for i: int in ceili((east - west) / 4.0):
 			marks.append(4.0 * i)
 		marks.sort()
-		var high := TypedRead.num(door, "high")
 		for i: int in marks.size() - 1:
 			var a := marks[i]
 			var b := marks[i + 1]
 			if b - a < 0.01:
 				continue
-			if a > near - 0.01 and b < far + 0.01:
-				pane(south, a, b, high, 6.0, 0.0, colour("wall"), 1.0)
-				stretch(south, a, b, ROWS.find(6.0))
-			else:
-				stretch(south, a, b, 0)
+			var high := opening_over(a + west, b + west)
+			var first := 0
+			while ROWS[first] < high:
+				first += 1
+			if ROWS[first] > high:
+				pane(south, a, b, high, ROWS[first], 0.0, colour("wall"), 1.0)
+			stretch(south, a, b, first)
 		var back := wall_line(Vector2(west, -half), Vector2(west, half), Vector2(1, 0), PackedFloat32Array())
 		var front := wall_line(Vector2(east, half), Vector2(east, -half), Vector2(-1, 0), PackedFloat32Array())
 		for wall: Dictionary[String, Vector2] in [north, south]:
-			panels(wall, east - west, near, far)
+			panels(wall, east - west, shut)
 		carvings(north, TypedRead.num(stair, "top") - west + 2.0, east - west - 2.0)
 		carvings(front, 8.0, half * 2.0 - 8.0)
 		frame(front, half * 2.0 - 7.0, 2.0, 5.0, 5.5)
@@ -363,6 +405,14 @@ class Work extends RefCounted:
 		for hand: float in [-1.0, 1.0]:
 			sconce(back, half + 6.0 * hand, 7.0)
 			lamp(back, half + 10.0 * hand, 6.0)
+
+	func opening_over(a: float, b: float) -> float:
+		for name: String in ["throat", "mouth"]:
+			var door := TypedRead.dict(data, name)
+			var half := TypedRead.num(door, "width") * 0.5
+			if a > TypedRead.num(door, "x") - half - 0.01 and b < TypedRead.num(door, "x") + half + 0.01:
+				return TypedRead.num(door, "high")
+		return 0.0
 
 	func line(wall: Dictionary[String, Vector2], a: Vector2, b: Vector2, thick: float, paint: Color, tone: float, out: float) -> void:
 		var side := (b - a).normalized().orthogonal() * thick * 0.5
@@ -378,12 +428,12 @@ class Work extends RefCounted:
 		for i: int in 4:
 			line(wall, corners[i], corners[(i + 1) % 4], 0.22, colour("rune"), tone, 0.05)
 
-	func panels(wall: Dictionary[String, Vector2], long: float, near: float, far: float) -> void:
+	func panels(wall: Dictionary[String, Vector2], long: float, shut: Array[Vector2]) -> void:
 		var into: Vector2 = wall["into"]
 		var count := floori(long / 8.0)
 		for i: int in count:
 			var along := 2.5 + 8.0 * i
-			if into.y > 0.0 and along + 3.0 > near and along < far:
+			if into.y > 0.0 and shut.any(func(gap: Vector2) -> bool: return along + 3.0 > gap.x and along < gap.y):
 				continue
 			var tone := wall_tone(wall, along + 1.5)
 			frame(wall, along, 3.0, 3.0, 5.0)
@@ -535,37 +585,58 @@ class Work extends RefCounted:
 		return minf(1.0, pool(spot.x) * profile(maxf(0.0, spot.y - ground(spot.x))) * colour("wall").r)
 
 	func colonnade_light(spot: Vector3) -> float:
-		return maxf(pier_light(spot), 0.3 * dim(spot) if spot.y < 6.0 else 0.0)
+		return maxf(pier_light(spot), 0.3 * dim(spot) if spot.y - ground(spot.x) < 6.0 else 0.0)
 
-	func throat() -> void:
-		var door := TypedRead.dict(data, "throat")
+	func load_piers() -> void:
+		var mouth := TypedRead.dict(data, "mouth")
+		var x := TypedRead.num(mouth, "x")
+		var wide := TypedRead.num(mouth, "pier")
+		var off := (TypedRead.num(mouth, "width") + wide) * 0.5
+		var back := -TypedRead.num(bounds, "half")
+		var top := top_height() + TypedRead.num(mouth, "bearing")
+		var size := TypedRead.dict(TypedRead.dict(data, "ribs"), "pier")
+		var grow := wide * 0.5 / TypedRead.num(size, "foot")
+		var reach := off + TypedRead.num(size, "head") * grow
+		carver.light = colonnade_light
+		for hand: float in [-1.0, 1.0]:
+			carver.pier(x + off * hand, back + wide * 0.5, top_height(), top, size, grow)
+		carver.solid("body", Vector3(x - reach, back, top - 0.05), Vector3(x + reach, back + wide, top + TypedRead.num(mouth, "lintel")), 0.12)
+
+	func throat(name: String) -> void:
+		var door := TypedRead.dict(data, name)
 		var half := TypedRead.num(bounds, "half")
 		var x := TypedRead.num(door, "x")
 		var wide := TypedRead.num(door, "width") * 0.5
 		var high := TypedRead.num(door, "high")
 		var long := TypedRead.num(door, "long")
 		var paint := colour("wall")
+		var y := ground(x)
+		var lit := pool(x)
+		high += y
 		for i: int in 4:
 			var n0 := -half - long * i / 4.0
 			var n1 := -half - long * (i + 1) / 4.0
-			var near := 0.11 * (1.0 - i / 4.0)
-			var far := 0.11 * (1.0 - (i + 1) / 4.0)
+			var near := 0.11 * lit * (1.0 - i / 4.0)
+			var far := 0.11 * lit * (1.0 - (i + 1) / 4.0)
 			var tones := Vector4(near, near, far, far)
-			even(built.paving, [at(x - wide, n0, 0), at(x + wide, n0, 0), at(x + wide, n1, 0), at(x - wide, n1, 0)], Vector3.UP,
-				colour("hall"), 0.0)
+			if name == "throat":
+				even(built.paving, [at(x - wide, n0, y), at(x + wide, n0, y), at(x + wide, n1, y), at(x - wide, n1, y)], Vector3.UP,
+					colour("hall"), 0.0)
 			face(built.dressed, [at(x - wide, n0, high), at(x + wide, n0, high), at(x + wide, n1, high), at(x - wide, n1, high)],
 				Vector3.DOWN, paint, tones)
 			for hand: float in [-1.0, 1.0]:
 				var side := x + wide * hand
-				face(built.dressed, [at(side, n0, 0), at(side, n0, high), at(side, n1, high), at(side, n1, 0)], Vector3(-hand, 0, 0),
+				face(built.dressed, [at(side, n0, y), at(side, n0, high), at(side, n1, high), at(side, n1, y)], Vector3(-hand, 0, 0),
 					paint, Vector4(0.0, near, far, 0.0))
 		var end := -half - long
-		even(built.dressed, [at(x - wide, end, 0), at(x + wide, end, 0), at(x + wide, end, high), at(x - wide, end, high)],
+		even(night, [at(x - wide, end, y), at(x + wide, end, y), at(x + wide, end, high), at(x - wide, end, high)],
 			Vector3.FORWARD, Color.BLACK, 0.0)
+		if name != "throat":
+			return
 		var mouth: Dictionary[String, Vector2] = {"from": Vector2(x - wide, -half), "run": Vector2(1, 0), "into": Vector2(0, 1)}
 		for stroke: Array in [[Vector2(-0.25, 0), Vector2(-0.25, high + 0.25)], [Vector2(-0.25, high + 0.25), Vector2(wide * 2 + 0.25, high + 0.25)],
 				[Vector2(wide * 2 + 0.25, high + 0.25), Vector2(wide * 2 + 0.25, 0)]]:
-			line(mouth, stroke[0], stroke[1], 0.5, paint, 0.16, 0.05)
+			line(mouth, stroke[0], stroke[1], 0.5, paint, 0.16 * lit, 0.05)
 
 	func block(x: float, n: float, y: float, size: Vector3, yaw: float, paint: Color, tone: float) -> void:
 		var foot := PackedVector3Array()
@@ -589,6 +660,14 @@ class Work extends RefCounted:
 		var statues := TypedRead.dict(data, "statues")
 		var places := TypedRead.arr(statues, "stand")
 		places = places + [TypedRead.arr(statues, "fallen")]
+		for entry: Variant in TypedRead.arr(data, "pictures"):
+			var stand := TypedRead.arr(TypedRead.dict_of(entry), "stand")
+			if Vector2(x - TypedRead.num_of(stand[0]), n - TypedRead.num_of(stand[1])).length() < 1.5:
+				return true
+		var mouth := TypedRead.dict(data, "mouth")
+		var side := (TypedRead.num(mouth, "width") + TypedRead.num(mouth, "pier")) * 0.5
+		for hand: float in [-1.0, 1.0]:
+			places.append([TypedRead.num(mouth, "x") + side * hand, -TypedRead.num(bounds, "half") + TypedRead.num(mouth, "pier") * 0.5])
 		var piers := TypedRead.dict(data, "colonnade")
 		for along: Variant in TypedRead.arr(piers, "along"):
 			for hand: float in [-1.0, 1.0]:
@@ -737,6 +816,17 @@ class Work extends RefCounted:
 			var joint := stones["marble"].duplicate() as StandardMaterial3D
 			joint.albedo_color = Color(0.4, 0.4, 0.4)
 			_looks["joint"] = joint
+			var polish := TypedRead.dict(data, "polish")
+			for role: String in polish:
+				var asked := TypedRead.dict(polish, role)
+				var softer := _looks[role].duplicate() as StandardMaterial3D
+				softer.roughness = TypedRead.num(asked, "rough")
+				softer.metallic_specular = TypedRead.num(asked, "shine")
+				_looks[role] = softer
+			var dark := StandardMaterial3D.new()
+			dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			dark.albedo_color = Color.BLACK
+			_looks["night"] = dark
 		return _looks
 
 	func finish() -> void:
@@ -747,8 +837,9 @@ class Work extends RefCounted:
 		hang(built.stone, plain, "things")
 		hang(built.dressed, carver.materials["body"], "shell").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		hang(lines, plain, "lines").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hang(night, carver.materials["night"], "night").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		carver.hang_all()
-		built.own_count += plaza.count() + cheek.count() + lines.count() + carver.triangles
+		built.own_count += night.count() + plaza.count() + cheek.count() + lines.count() + carver.triangles
 
 
 static func build(data: Dictionary, room: int, bare: bool = false) -> _Place.Built:
@@ -761,7 +852,9 @@ static func build(data: Dictionary, room: int, bare: bool = false) -> _Place.Bui
 	work.vault()
 	if not bare:
 		work.colonnade()
-	work.throat()
+	work.throat("throat")
+	work.throat("mouth")
+	work.load_piers()
 	work.rubble()
 	work.bones()
 	work.trees()

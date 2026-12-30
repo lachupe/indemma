@@ -25,6 +25,12 @@ const LIT := 0.02
 const AIM_TRIANGLES := 60000
 const HALF_LANE := 5.0
 const HALF_SOUTH_LINE := 2.0
+const HALF_MOUTH := 3.0
+const PIER_ALONG: Array[float] = [-24.0, -8.0]
+const PIER_OFF := 10.0
+const GROOVE_OFF := 0.7524
+const GROOVE_IN := 1.27
+const FOOT_TOP := 2.85
 
 
 var failed: bool = false
@@ -90,6 +96,8 @@ func run() -> void:
 	_check_steps(floors)
 	_check_clear(built)
 	_check_walks(soup)
+	_check_grooves(soup)
+	_check_mouth(soup)
 	_check_pictures(built, soup)
 	_check_dark(built, "stair", 0.06, 27.0)
 	_check_seen(data, 34357, "hall", -32.0, 11.0, Vector2(1.0, 5.0))
@@ -151,8 +159,9 @@ func _check_clear(built: _Place.Built) -> void:
 			continue
 		var soup := Soup.new()
 		_pour(soup, instance.mesh as ArrayMesh, instance.transform)
+		var line_half := HALF_MOUTH if piece == "things" else HALF_SOUTH_LINE
 		for spot: Vector3 in soup.points:
-			if absf(spot.z) < HALF_LANE or (spot.z > 0.0 and absf(spot.x - STOPS[2].x) < HALF_SOUTH_LINE):
+			if absf(spot.z) < HALF_LANE or (spot.z > 0.0 and absf(spot.x - STOPS[2].x) < line_half):
 				loose.append("%s at %v" % [piece, spot])
 	_none(loose, "no rubble, bones or statue in the 10 wide lane or on the plaza line south")
 
@@ -161,7 +170,7 @@ func _check_walks(soup: Soup) -> void:
 	var walks: Array[PackedVector3Array] = [
 		PackedVector3Array([Vector3(-31.0, 0.0, 0.0), Vector3(63.0, 9.2, 0.0)]),
 		PackedVector3Array([Vector3(63.0, 9.2, 0.0), Vector3(-31.0, 0.0, 0.0)]),
-		PackedVector3Array([Vector3(40.0, 9.2, 0.0), Vector3(40.0, 9.2, 31.0)]),
+		PackedVector3Array([Vector3(40.0, 9.2, 0.0), Vector3(40.0, 9.2, 39.5)]),
 		PackedVector3Array([Vector3(-16.0, 0.0, 24.0), Vector3(-16.0, 0.0, 39.5)])]
 	var bad := PackedStringArray()
 	for route: PackedVector3Array in walks:
@@ -182,7 +191,38 @@ func _check_walks(soup: Soup) -> void:
 						bad.append("at %v blocked %.2f over the floor" % [spot, y - level])
 			if absf(last - route[1].y) > WEAR:
 				bad.append("ends at %.3f, not %.3f" % [last, route[1].y])
-	_none(bad, "the axis both ways, the plaza south line and the throat walk with no step over 0.21 and no gap")
+	_none(bad, "the axis both ways, the plaza south line through its mouth and the throat walk with no step over 0.21 and no gap")
+
+
+func _check_grooves(soup: Soup) -> void:
+	var open := PackedStringArray()
+	for x: float in PIER_ALONG:
+		for n: float in [-PIER_OFF, PIER_OFF]:
+			for along: float in [-GROOVE_OFF, GROOVE_OFF]:
+				for hand: float in [-1.0, 1.0]:
+					for spot: Vector3 in [Vector3(x + GROOVE_IN * hand, FOOT_TOP + 1.0, n + along), Vector3(x + along, FOOT_TOP + 1.0, n + GROOVE_IN * hand)]:
+						var level := soup.top(spot)
+						if absf(level - FOOT_TOP) > WEAR:
+							open.append("%v falls to %.2f" % [spot, level])
+	_none(open, "every groove of the four piers ends on a closed foot")
+
+
+func _check_mouth(soup: Soup) -> void:
+	var shut := PackedStringArray()
+	for x: float in [-2.8, 0.0, 2.8]:
+		for high: float in [0.4, 1.8, 6.5]:
+			var from := STOPS[2] + Vector3(x, high, 24.0)
+			var to := STOPS[2] + Vector3(x, high, 39.5)
+			if soup.blocked(from, to) or soup.blocked(to, from):
+				shut.append("x %.1f height %.1f" % [x, high])
+	_none(shut, "the plaza's south mouth is open 6 wide between its load piers")
+	var flush := PackedStringArray()
+	for x: float in [-1.7, 1.7]:
+		for z: float in [7.3, 18.1, 30.7]:
+			var level := soup.top(STOPS[2] + Vector3(x, FLOOR_REACH, z))
+			if absf(level - STOPS[2].y) > 0.0101:
+				flush.append("x %.1f z %.1f: %.3f" % [x, z, level])
+	_none(flush, "the dark courses lie flush in the plaza")
 
 
 func _check_pictures(built: _Place.Built, soup: Soup) -> void:
