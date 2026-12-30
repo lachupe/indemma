@@ -66,6 +66,15 @@ static func loose_spread(held: Dictionary, found: Dictionary[String, Variant]) -
 	return lit
 
 
+static func stair_spread(held: Dictionary, found: Dictionary[String, Variant], from: float, to: float) -> Dictionary[String, Variant]:
+	var lit: Dictionary[String, Variant] = found.duplicate()
+	var bounce := TypedRead.arr(held, "bounce")
+	lit["bounce"] = Vector3(TypedRead.num_of(bounce[0]), TypedRead.num_of(bounce[1]), TypedRead.num_of(bounce[2]))
+	lit["lean"] = TypedRead.num(held, "lean")
+	lit["climb"] = Vector2(from, to)
+	return lit
+
+
 static func aged(clean: StandardMaterial3D, asked: Dictionary[String, Variant], carved: bool) -> ShaderMaterial:
 	var made := ShaderMaterial.new()
 	made.shader = AGED_CARVED if carved else AGED

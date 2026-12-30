@@ -7,6 +7,8 @@ const _Corner = preload("res://tools/great_way_stage/corner_place.gd")
 const _Stones = preload("res://tools/great_way_stage/moria_stones.gd")
 const BENDS := 12
 const PROPPED := 0.1
+const LIP := 0.035
+const SNAPS := 9
 
 
 class Wall extends RefCounted:
@@ -98,7 +100,9 @@ class Work extends _Carving.Carver:
 		for role: String in clean:
 			spread["edge"] = Vector2(0.0, TypedRead.num(stair, "edge")) if role == "pale" else Vector2.ZERO
 			var asked := spread
-			if role == "joint":
+			if role == "pale":
+				asked = _Stones.stair_spread(part("age"), spread, foot, TypedRead.num(stair, "top"))
+			elif role == "joint":
 				asked = _Stones.joint_spread(part("age"), spread)
 			elif role == "break":
 				asked = _Stones.loose_spread(part("age"), spread)
@@ -152,7 +156,9 @@ class Work extends _Carving.Carver:
 			var y := rise * (k + 1)
 			var half := half_of_step(k)
 			face("pale", at(x0, -half, y), at(x1, -half, y), at(x1, half, y), at(x0, half, y), Vector3.UP)
-			face("pale", at(x0, -half, y - rise), at(x0, half, y - rise), at(x0, half, y), at(x0, -half, y), Vector3.LEFT, 0.6)
+			var lip := y - LIP
+			face("pale", at(x0, -half, y - rise), at(x0, half, y - rise), at(x0, half, lip), at(x0, -half, lip), Vector3.LEFT, 0.75)
+			face("pale", at(x0, -half, lip), at(x0, half, lip), at(x0, half, y), at(x0, -half, y), Vector3.LEFT, 0.25)
 			for hand: float in [-1.0, 1.0]:
 				if half > last and k > 0:
 					face("body", at(x0, hand * last, 0), at(x0, hand * half, 0), at(x0, hand * half, y - rise), at(x0, hand * last, y - rise), Vector3.LEFT)
@@ -286,16 +292,41 @@ class Work extends _Carving.Carver:
 		var east := bound("east")
 		block("dark", Transform3D(Basis(Vector3.UP, 1.12) * Basis(Vector3.BACK, 0.07), at(east - 1.8, open + 0.95, hall + leaf.y * 0.5 - 0.02)), leaf)
 		var lifted := leaf.y * sin(PROPPED)
-		var prop := Vector3(0.8, lifted * 0.92, 0.6)
-		var seat := Transform3D(Basis(Vector3.UP, 0.35) * Basis(Vector3.BACK, PI * 0.5 - PROPPED),
-			at(east - 5.2, -open - 2.2, hall + (lifted + leaf.x) * 0.5 - 0.02))
-		var under := seat * Vector3(0.0, leaf.y * 0.42, 0.0)
-		block("dark", seat, leaf)
+		var prop := Vector3(0.8, lifted * 0.8, 0.6)
+		var seat := Transform3D(Basis(Vector3.UP, -0.2) * Basis(Vector3.BACK, PI * 0.5 - PROPPED),
+			at(east - 9.0, -open - 2.6, hall + (lifted + leaf.x) * 0.5 - 0.02))
+		var under := seat * Vector3(0.0, leaf.y * 0.3, 0.0)
+		snapped_leaf(seat, leaf)
 		block("break", Transform3D(Basis(Vector3.UP, 0.8), Vector3(under.x, hall + prop.y * 0.5 - 0.02, under.z)), prop)
 		for i: int in 14:
 			var size := 0.15 + 0.35 * pow(noise(i, 3.0), 2.0)
 			var spot := at(east - 1.0 - 7.0 * noise(i, 1.0), (3.4 + 5.0 * noise(i, 2.0)) * (1.0 if i % 3 == 0 else -1.0), hall + size * 0.35)
 			block("break", Transform3D(Basis(Vector3(noise(i, 5.0), 1.0, noise(i, 6.0)).normalized(), TAU * noise(i, 4.0)), spot), Vector3(size, size * 0.8, size * 1.3))
+
+	func snapped_leaf(seat: Transform3D, size: Vector3) -> void:
+		var half := size * 0.5
+		var ends: Array[float] = []
+		for i: int in SNAPS + 1:
+			ends.append(half.y - (0.15 if i % 2 == 0 else 0.55) - 0.7 * noise(i, 9.0))
+		for hand: float in [-1.0, 1.0]:
+			var out := seat.basis * Vector3(hand, 0.0, 0.0)
+			for i: int in SNAPS:
+				var z0 := lerpf(-half.z, half.z, float(i) / SNAPS)
+				var z1 := lerpf(-half.z, half.z, float(i + 1) / SNAPS)
+				var x := half.x * hand
+				face("dark", seat * Vector3(x, -half.y, z0), seat * Vector3(x, -half.y, z1), seat * Vector3(x, ends[i + 1], z1),
+					seat * Vector3(x, ends[i], z0), out)
+			var edge := half.z * hand
+			var end := ends[0] if hand < 0.0 else ends[SNAPS]
+			face("dark", seat * Vector3(-half.x, -half.y, edge), seat * Vector3(half.x, -half.y, edge), seat * Vector3(half.x, end, edge),
+				seat * Vector3(-half.x, end, edge), seat.basis * Vector3(0.0, 0.0, hand))
+		face("dark", seat * Vector3(-half.x, -half.y, -half.z), seat * Vector3(half.x, -half.y, -half.z), seat * Vector3(half.x, -half.y, half.z),
+			seat * Vector3(-half.x, -half.y, half.z), seat.basis * Vector3.DOWN)
+		for i: int in SNAPS:
+			var z0 := lerpf(-half.z, half.z, float(i) / SNAPS)
+			var z1 := lerpf(-half.z, half.z, float(i + 1) / SNAPS)
+			face("break", seat * Vector3(-half.x, ends[i], z0), seat * Vector3(half.x, ends[i], z0), seat * Vector3(half.x, ends[i + 1], z1),
+				seat * Vector3(-half.x, ends[i + 1], z1), seat.basis * Vector3.UP)
 
 	func block(role: String, seat: Transform3D, size: Vector3) -> void:
 		for axis: int in 3:

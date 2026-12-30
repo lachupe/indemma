@@ -11,7 +11,7 @@
   "iron_door": {"half":2.5,"high":6.0,"deep":1.0},
   "east_door": {"half":2.6,"high":6.5,"long":5.0},
   "shafts": {"off":[-6.0,0.0,6.0],"low":19.6,"half":0.9,"high":3.0,"long":5.0,"climb":3.2},
-  "sun": {"energy":200.0,"range":48.0,"angle":5.0,"reach":22.0,"colour":[1.0,0.95,0.86]},
+  "sun": {"energy":200.0,"range":48.0,"angle":5.0,"reach":11.0,"colour":[1.0,0.95,0.86]},
   "light": {"near":9.0,"far":24.0,"low":10.0,"high":30.0,"day_from":12.0,"day_full":50.0,"day":0.9},
   "slabs": {"long":3.2,"wide":1.9,"joint":0.06,"tone":0.133},
   "hall_tone": 0.85,
@@ -20,7 +20,7 @@
   "polish": {"body":{"rough":0.55,"shine":0.3},"dark":{"rough":0.5,"shine":0.35}},
   "age": {
     "lanes": [[-7.0,0,56.0,0,1.5],[32.0,0,32.0,20.0,1.0]],
-    "worn":0.5,"base":0.92,"heap":0.28,"drift":3.5,"patchy":0.35,"broken":0.8,"pocket":0.9,"joint_dust":6.5,"spill":[0.08,0.068,0.052],"stain":0.4,"nose_dust":0.2,"wander":[0.22,2.2],
+    "worn":0.5,"base":0.92,"heap":0.28,"drift":3.5,"patchy":0.35,"broken":0.8,"pocket":0.9,"joint_dust":6.5,"spill":[0.08,0.068,0.052],"stain":0.4,"nose_dust":0.6,"bounce":[0.3,0.255,0.195],"lean":0.5,"wander":[0.22,2.2],
     "dust_colour":[0.15,0.155,0.165],"film":[0.704,0.8,0.92]
   },
   "stops": [

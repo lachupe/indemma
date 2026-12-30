@@ -15,7 +15,10 @@ void fragment() {
 	float tone = min(max(COLOR.r, max(COLOR.g, COLOR.b)), 1.0);
 	vec3 bare = texture(stone, UV / metres).rgb * tint * COLOR.rgb * film * (1.0 - stain_at(place, out_of));
 	ALBEDO = mix(bare, dust_on(place) * tone, lies);
-	EMISSION = ALBEDO * spill;
+	float rising = on_climb(place.x);
+	EMISSION = ALBEDO * (spill + bounce * rising);
+	vec3 slope = (VIEW_MATRIX * vec4(-0.7071, 0.7071, 0.0, 0.0)).xyz;
+	NORMAL = normalize(mix(NORMAL, slope, lean * rising));
 	ROUGHNESS = mix(rough, 0.95, lies);
 	SPECULAR = mix(shine, 0.1, lies) * tone;
 }

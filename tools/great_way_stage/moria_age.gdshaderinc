@@ -15,6 +15,9 @@ uniform float nose_dust = 0.2;
 uniform float broken = 0.0;
 uniform float pocket = 0.0;
 uniform vec3 spill = vec3(0.0);
+uniform vec3 bounce = vec3(0.0);
+uniform float lean = 0.0;
+uniform vec2 climb = vec2(0.0);
 uniform vec2 wander = vec2(0.22, 2.2);
 uniform vec4 lanes[4];
 uniform float lane_half[4];
@@ -40,11 +43,12 @@ float age_noise(vec2 p) {
 
 float untrodden(vec2 p) {
 	float stray = (age_noise(p * wander.x) - 0.5) * wander.y + (age_noise(p * 2.3) - 0.5) * 0.8 + (age_noise(p * 6.7) - 0.5) * 0.35;
+	vec2 bend = p + (vec2(age_noise(p * 0.13 + 3.0), age_noise(p * 0.13 + 41.0)) - 0.5) * 2.6;
 	float still = 1.0;
 	for (int i = 0; i < lane_count; i++) {
 		vec2 along = lanes[i].zw - lanes[i].xy;
-		float t = clamp(dot(p - lanes[i].xy, along) / max(dot(along, along), 0.0001), 0.0, 1.0);
-		float off = length(p - lanes[i].xy - along * t) + stray;
+		float t = clamp(dot(bend - lanes[i].xy, along) / max(dot(along, along), 0.0001), 0.0, 1.0);
+		float off = length(bend - lanes[i].xy - along * t) + stray;
 		still = min(still, smoothstep(lane_half[i] * 0.6, lane_half[i] * 1.4, off));
 	}
 	float scuffs = age_noise(p * 0.8 + 17.0) * 0.55 + age_noise(p * 2.9 + 5.0) * 0.3 + age_noise(p * 8.3) * 0.15;
@@ -93,4 +97,8 @@ float stain_at(vec3 place, vec3 facing) {
 	float runs = smoothstep(0.35, 0.75, age_noise(vec2(along * 0.9, place.y * 0.12)));
 	float clouds = smoothstep(0.4, 0.7, age_noise(vec2(along, place.y) * 0.3));
 	return (runs * 0.6 + clouds * 0.4) * stain * (1.0 - step(0.5, abs(facing.y)));
+}
+
+float on_climb(float x) {
+	return step(climb.x, x) * step(x, climb.y);
 }

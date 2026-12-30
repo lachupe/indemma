@@ -432,7 +432,6 @@ class Work extends RefCounted:
 		doors(back, half)
 		for hand: float in [-1.0, 1.0]:
 			sconce(back, half + 6.0 * hand, 7.0)
-			lamp(back, half + 10.0 * hand, 6.0)
 
 	func opening_over(a: float, b: float) -> float:
 		for name: String in ["throat", "mouth"]:
@@ -474,29 +473,24 @@ class Work extends RefCounted:
 						var tail: Vector2 = rune[stroke]
 						var tip: Vector2 = rune[stroke + 1]
 						line(wall, here + tail, here + tip, 0.06, colour("rune"), tone * 0.32, 0.045)
-			sconce(wall, along + 1.5, 9.4)
+			if i % 2 == 0:
+				sconce(wall, along + 5.5, 7.0)
 			if noise(i, into.y) < 0.3:
 				hole(wall, along + 5.5, 4.0 + 5.0 * noise(into.y, i))
-			if i < 5:
-				lamp(wall, along + 4.5, 6.5)
 
 	func sconce(wall: Dictionary[String, Vector2], along: float, high: float) -> void:
-		var tone := maxf(wall_tone(wall, along) * 0.3, 0.04)
-		var at_wall := spot_on(wall, along, high, 0.0)
-		var tip := spot_on(wall, along, high + 0.25, 0.6)
-		limb(built.dressed, at_wall, tip, 0.09, 0.09, 4, colour("fixture"), tone)
-		if noise(along, high) > 0.25:
-			limb(built.dressed, tip, tip + Vector3.UP * 0.45, 0.12, 0.34, 6, colour("fixture"), tone)
-
-	func lamp(wall: Dictionary[String, Vector2], along: float, high: float) -> void:
-		var tone := maxf(wall_tone(wall, along) * 0.3, 0.04)
-		var held := spot_on(wall, along, high, 0.7)
-		limb(built.dressed, spot_on(wall, along, high + 1.0, 0.0), held + Vector3.UP * 0.9, 0.05, 0.05, 3, colour("fixture"), tone)
-		limb(built.dressed, held + Vector3.UP * 0.9, held + Vector3.UP * 0.45, 0.03, 0.03, 3, colour("fixture"), tone)
-		if noise(high, along) < 0.35:
+		var tone := maxf(wall_tone(wall, along) * 0.8, 0.04)
+		var root := spot_on(wall, along, high, 0.0)
+		var plate := spot_on(wall, along, high, 0.14)
+		var paint := colour("fixture")
+		if noise(along, high) < 0.4:
+			hole(wall, along, high)
+			limb(built.dressed, spot_on(wall, along, high - 0.7, 0.0), spot_on(wall, along, high - 0.75, 0.35), 0.13, 0.1, 6, paint, tone)
 			return
-		limb(built.dressed, held + Vector3.UP * 0.45, held, 0.1, 0.3, 6, colour("fixture"), tone * 1.2)
-		limb(built.dressed, held, held + Vector3.DOWN * 0.25, 0.3, 0.05, 6, colour("fixture"), tone * 0.7)
+		limb(built.dressed, root, plate, 0.45, 0.4, 8, paint, tone)
+		var tip := spot_on(wall, along, high + 0.35, 1.1)
+		limb(built.dressed, plate, tip, 0.15, 0.13, 6, paint, tone)
+		limb(built.dressed, tip + Vector3.DOWN * 0.15, tip + Vector3.UP * 0.7, 0.2, 0.52, 8, paint, tone)
 
 	func hole(wall: Dictionary[String, Vector2], along: float, high: float) -> void:
 		var middle := spot_on(wall, along, high, 0.03)
@@ -875,7 +869,8 @@ class Work extends RefCounted:
 			_looks["joint"] = stones["marble"]
 			_Stones.polish(_looks, TypedRead.dict(data, "polish"))
 			var spread := age()
-			_looks["pale"] = _Stones.aged(_looks["pale"] as StandardMaterial3D, spread, false)
+			_looks["pale"] = _Stones.aged(_looks["pale"] as StandardMaterial3D,
+				_Stones.stair_spread(TypedRead.dict(data, "age"), spread, TypedRead.num(stair, "foot"), TypedRead.num(stair, "top")), false)
 			spread["edge"] = Vector2.ZERO
 			for role: String in ["body", "dark", "plaza"]:
 				_looks[role] = _Stones.aged(_looks[role] as StandardMaterial3D, spread, false)
