@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
+owner: "unassigned"
 request_id: "80c415704729495858cc2e7593cf0634"
 requested_at: "2026-12-30T00:05:53Z"
 reporter: "86c4c606"
@@ -15,10 +15,6 @@ topic_plan: "self"
 fast_check: "python test of the rule or hand rows"
 deep_check: "look at the baked room"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40"]
-stage: "in-progress"
-branch: "mapedit/reports-map-1230"
-worktree: "mume3d-hs-1611"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-1611", "branch": "mapedit/reports-map-1230", "started": "2026-12-30T00:43:00Z"}
 ---
 
 # MAPEDIT.1782 — grey havens is still in some hole, it has to be higher, it has to be on par with this bridge. both r
