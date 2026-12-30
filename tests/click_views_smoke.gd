@@ -98,6 +98,8 @@ func look_from(how: String) -> void:
 		THIRD:
 			controller.third_person()
 			controller.set_third_mouse_look(true)
+			app.rig.camera.size = 14
+			app.rig.update_camera()
 		FIRST:
 			controller.set_first_person(true)
 			controller.look.set_looking(true)
@@ -105,6 +107,8 @@ func look_from(how: String) -> void:
 
 func aim(thing: String, how: String) -> Vector2:
 	var at: Vector2 = await aim_at(place(thing), how)
+	if how == THIRD:
+		at = await aim_at(place(thing), how)
 	return root.get_camera_3d().unproject_position(place(thing)) if how == HIGH else at
 
 func aim_at(target: Vector3, how: String) -> Vector2:
