@@ -179,7 +179,7 @@ shows its hover card.
 
 Loot on the ground shows as small pictures: a left click lists everything lying here with Grab all, a right click
 gets that thing. Double click a thing in the room to take it.
-On the Ground tab of Equipment & inventory one click on a row takes the thing; on a chest or a corpse it opens its card.
+On the Ground tab of Equipment & inventory one click on a row takes the thing, all of them where the row counts several; on a chest or a corpse it opens its card.
 
 ## Inventory and the character
 

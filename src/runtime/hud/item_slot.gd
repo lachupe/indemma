@@ -50,7 +50,7 @@ var condition_dot: bool = false
 ## the cell's height; 0 draws it flat, as large as the cell's width allows (EquipmentDoll.upright_angle()).
 var upright: float = 0.0
 var _outline: Control
-var _world_press: Dictionary = {}
+var _row_press: Dictionary = {}
 
 func set_list_mode(enabled: bool) -> void:
 	list_mode = enabled
@@ -221,7 +221,7 @@ func _notification(what: int) -> void:
 			# Lit where the drop would go and, on the doll, only where the item is made to go: a hint, not a rule.
 			_accepts = window != null and data is Dictionary and bool(window.call("can_drop", self, data)) \
 				and (not window.has_method("hints") or bool(window.call("hints", self, data)))
-			_world_press = {}
+			_row_press = {}
 			queue_redraw()
 		NOTIFICATION_DRAG_END:
 			_accepts = false
@@ -232,13 +232,13 @@ func _gui_input(event: InputEvent) -> void:
 	if click == null or item.is_empty() or role in ["recipient", "view"] or window == null:
 		return
 	if not click.pressed:
-		var pressed: Dictionary = _world_press
-		_world_press = {}
+		var pressed: Dictionary = _row_press
+		_row_press = {}
 		if click.button_index == MOUSE_BUTTON_LEFT and not pressed.is_empty() and pressed == source() \
 				and Rect2(Vector2.ZERO, size).has_point(click.position):
 			window.press_ground_row(self, click)
 		return
-	_world_press = {}
+	_row_press = {}
 	if click.button_index == MOUSE_BUTTON_RIGHT:
 		if window.give_mode():
 			accept_event()
@@ -249,8 +249,8 @@ func _gui_input(event: InputEvent) -> void:
 		window.select_item(self, click.shift_pressed)
 		if window.give_mode():
 			return
-		if not click.shift_pressed and not click.double_click and window.clicks_in_world(self):
-			_world_press = source()
+		if not click.shift_pressed and not click.double_click and window.click_acts(self):
+			_row_press = source()
 		if click.double_click or role == "equipment":
 			window.browse_container(self)
 

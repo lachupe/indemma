@@ -963,7 +963,9 @@ func pickup_hint(source: Dictionary) -> String:
 		return "Waiting for MUME's answer to the last pickup."
 	if command_for(source, {"role": "inventory"}).is_empty():
 		return "Ground target is unclear. Use get with an explicit keyword in the command line."
-	return "Click to pick up." if window.ground_maximized else "Drag to Inventory to pick up."
+	if not window.ground_maximized:
+		return "Drag to Inventory to pick up."
+	return "Click for its card, or drag to Inventory to pick up." if bool(ground_item(source).get("container", false)) else "Click to pick up."
 
 ## A quiet, rate-limited room observation. Never poll through a drag or a pending item move.
 func choosing_items() -> bool:
@@ -1015,10 +1017,10 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 		refresh_status()
 		return false
 	if operations.active:
-		if source.is_empty() or target.is_empty() or commands.size() > 1:
+		if source.is_empty() or target.is_empty():
 			return false
-		_queued_move = {"command": command, "source": source.duplicate(true), "target": target.duplicate(true)}
-		if confirmed_mode and model.predict(source, target, 1):
+		_queued_move = {"command": command, "copies": commands.size(), "source": source.duplicate(true), "target": target.duplicate(true)}
+		if confirmed_mode and model.predict(source, target, commands.size()):
 			refresh_if_open()
 		window.say("Move queued until the current refresh finishes…")
 		return true
@@ -1884,7 +1886,11 @@ func process_frame_work(_delta: float) -> void:
 		source["kind"] = "mume_item"
 		model.revert()
 		if window.can_transfer(source, queued.target):
-			perform(command_for(source, window.command_target(queued.target)), source, queued.target)
+			var wanted: int = TypedRead.int_of(queued, "copies", 1)
+			if wanted > 1:
+				window.move_copies(source, queued.target, wanted)
+			else:
+				perform(command_for(source, window.command_target(queued.target)), source, queued.target)
 		else:
 			say_unnamed("The selected item changed during refresh. Select it again.", source, queued.target)
 	elif not operations.active and not _queued_look.is_empty() and (_queued_look_source.is_empty() or (may_press() and not reader_busy())):
