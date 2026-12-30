@@ -26,4 +26,50 @@ func run() -> void:
 			reaching.append(id)
 	check(joined > 0, "the map has rooms joined to a hall")
 	check(reaching.is_empty(), "no joined room's ceiling reaches the floor of a room over it: %s" % ", ".join(reaching))
+	stair_ends_closed(laid)
 	end_test()
+
+func stair_ends_closed(laid: BakedMapLoad.Loaded) -> void:
+	var index := BuildingIndex.new()
+	index.configure(laid.catalogue)
+	var open: PackedStringArray = []
+	var looked := 0
+	for id: String in laid.catalogue.room_table.ids():
+		if laid.catalogue.room_table.leads(id, "up").is_empty() \
+				or not Ceiling.outline_of(laid.catalogue, laid.overlay, id)["kind"] in [Ceiling.HEWN, Ceiling.VAULT]:
+			continue
+		var view := MapRoomView.new()
+		view.build_map_room(laid.catalogue, laid.overlay, id, index)
+		var plan: Dictionary = Ceiling.plan_for(view, laid.catalogue, laid.overlay)
+		view.free()
+		if bool(plan["domed"]) or Ceiling.broken_stone(plan):
+			continue
+		for side: int in [0, 2]:
+			var hole: Rect2 = plan["hole"]
+			if not Ceiling.hole_touches(hole, side) or Ceiling.side_runs_on(plan, side):
+				continue
+			var z := 0.0
+			var crown := -INF
+			for k: int in range(1, 8):
+				var at_z: float = lerpf(hole.position.y, hole.end.y, k / 8.0)
+				var high: float = Ceiling.vault_height(plan, at_z)
+				if high > crown:
+					z = at_z
+					crown = high
+			if crown - float(plan["edge"]) < 0.1:
+				continue
+			looked += 1
+			var outward: float = -1.0 if side == 0 else 1.0
+			var at := Vector3(outward * (Grid.SIZE / 2.0 - 0.5), (float(plan["edge"]) + crown) / 2.0, z)
+			if not meets(Ceiling.mesh_for(plan), at, at + Vector3.RIGHT * outward):
+				open.append("%s/%d" % [id, side])
+	print("stair ends: %d looked at, %d open" % [looked, open.size()])
+	check(looked > 0, "the map has stair openings at the end of a vault")
+	check(open.is_empty(), "a vault's end is closed under a stair opening: %d of %d open, first %s" % [open.size(), looked, ", ".join(open.slice(0, 12))])
+
+func meets(mesh: ArrayMesh, from: Vector3, to: Vector3) -> bool:
+	var faces: PackedVector3Array = mesh.get_faces()
+	for i: int in range(0, faces.size(), 3):
+		if Geometry3D.segment_intersects_triangle(from, to, faces[i], faces[i + 1], faces[i + 2]) != null:
+			return true
+	return false

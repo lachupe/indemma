@@ -2554,8 +2554,6 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		for s: int in range(COURSES):
 			var z0: float = -half + Grid.SIZE * s / COURSES
 			var z1: float = -half + Grid.SIZE * (s + 1) / COURSES
-			if not spans_hold(side_spans(hole, side), (z0 + z1) / 2.0):
-				continue
 			var marks: PackedFloat32Array = [z0, (z0 + z1) / 2.0, z1] if broken else PackedFloat32Array([z0, z1])
 			for m: int in range(marks.size() - 1):
 				var za: float = marks[m]
@@ -2707,12 +2705,6 @@ static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vecto
 				var toward := Vector3(signf(end - (a + b) / 2.0), 0.0, 0.0)
 				quad(surface, Vector3(end, low, outer), Vector3(end, low, inner), Vector3(end, top, far),
 					Vector3(end, edge, outer), toward, colour * 0.85, uv)
-
-static func spans_hold(spans: Array[Vector2], at: float) -> bool:
-	for span: Vector2 in spans:
-		if at > span.x and at < span.y:
-			return true
-	return false
 
 static func vault_feet(plan: Dictionary, hole: Rect2) -> Array[Array]:
 	var half: float = Grid.SIZE / 2.0
