@@ -6,7 +6,10 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Inspect the joined layout and return through the western fork and Crossroads in the game client"}
+topic_plan: "docs/plan/moria-junctions.md"
+fast_check: "Validate input, endpoints, ordinary play isolation and route geometry"
+deep_check: "Arch game-client run against the reviewed placement and normal camera plus independent review"
 ---
 
 # FEAT.919 — Moria M2 | inspect the joined backbone and difficult junctions in the game client
