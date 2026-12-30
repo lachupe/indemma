@@ -107,7 +107,7 @@ class Owners(unittest.TestCase):
 
     def floors_apart(self, low, high, **more):
         rs = {"98": {"rect": (0, 0, 1, 1), "floor": high, "sky": "underground"}, "99": {"rect": (1, 0, 2, 1), "floor": low, "sky": "underground"}}
-        by = {e["key"]: e for e in (lone("98", "east"), lone("99", "west"))}
+        by = {e["key"]: e for e in (lone("98", "east"), dict(lone("99", "west"), kind="opening", exit_a=True))}
         doorway = lambda k, a, b: k == "99:west|"
         return st.plan(rs, by, {k: KIT for k in by}, built, None, st.drawn_together({"rooms": rs}), own=doorway, **{k: f({"rooms": rs}) for k, f in more.items()})
 
