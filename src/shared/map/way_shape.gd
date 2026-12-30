@@ -87,14 +87,20 @@ static func upright_facing() -> Vector3:
 static func grand_winding(whole: Vector2) -> bool:
 	return whole.x >= size("winding").x * 2.0 and is_equal_approx(whole.x, whole.y)
 
-static func grand_steps() -> int:
+static func grand_turn_steps() -> int:
 	return int(_number("grand_winding_steps"))
+
+static func grand_steps(reach: float) -> int:
+	return grand_turn_steps() * maxi(1, roundi(reach / Grid.LEVEL_HEIGHT))
+
+static func grand_stands_free(whole: Vector2, reach: float) -> bool:
+	return grand_winding(whole) and grand_steps(reach) > grand_turn_steps()
 
 static func grand_height(i: int, up: bool, rise: float) -> float:
 	return (i + 1 if up else -i) * rise
 
 static func grand_spoke(step: float, up: bool) -> Vector3:
-	var angle: float = step * TAU / grand_steps()
+	var angle: float = step * TAU / grand_turn_steps()
 	return Vector3((-1.0 if up else 1.0) * sin(angle), 0.0, -cos(angle))
 
 static func winding_steps() -> int:
@@ -315,8 +321,9 @@ static func route(anchor: Dictionary, direction: String) -> PackedVector3Array:
 		points.append(Vector3(at.x, 0.0, at.y))
 	elif kind == "winding" and grand_winding(size_of(anchor)):
 		var radius: float = back * 0.72
-		var rise: float = reach_of(anchor, direction) / grand_steps()
-		for i: int in range((grand_steps() >> 1) - 1, -1, -1):
+		var count: int = grand_steps(reach_of(anchor, direction))
+		var rise: float = reach_of(anchor, direction) / count
+		for i: int in range((count >> 1) - 1, -1, -1):
 			points.append(grand_spoke(i + 0.5, up) * radius + Vector3.UP * grand_height(i, up, rise))
 		points.append(grand_spoke(0.5, up) * (back - 0.2) + Vector3.UP * grand_height(0, up, rise))
 	elif kind == "winding":

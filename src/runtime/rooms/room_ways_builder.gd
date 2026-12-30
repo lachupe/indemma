@@ -1144,12 +1144,13 @@ class Mesher:
 		hexa(corners, stuff, shade)
 
 	func grand_winding(up: bool, radius: float) -> void:
-		var rise: float = height / WayShape.grand_steps()
+		var count: int = WayShape.grand_steps(height)
+		var rise: float = height / count
 		var inner: float = radius * 0.21
 		var outer: float = radius - 0.08
 		var low: float = 0.0 if up else -height
 		tube(Vector3.UP * low, Vector3.UP * (low + height), inner, inner, "onyx", 16)
-		for i: int in range(WayShape.grand_steps()):
+		for i: int in range(count):
 			var a := WayShape.grand_spoke(i, up)
 			var b := WayShape.grand_spoke(i + 1, up)
 			var top: float = WayShape.grand_height(i, up, rise)
