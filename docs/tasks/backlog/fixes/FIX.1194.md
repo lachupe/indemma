@@ -1,11 +1,11 @@
 ---
 id: "FIX.1194"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 landed: "cdb4d3b3479e 2026-12-17"
 topic_plan: "self"
 fast_check: "tests/lid_seat_smoke.gd"
@@ -13,12 +13,9 @@ deep_check: "town_sides_smoke alone: 0 lids off their walls"
 verification: {"visual": "the roof's lowest edge sits on the walls' top with no plank band in 3917, 11532, 114395, 3898, 113256, 8010, 118157"}
 requests: ["MAPEDIT.1411", "MAPEDIT.1445", "MAPEDIT.1443", "MAPEDIT.1454"]
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "main"
-worktree: "mume3d-homes-1444"
-stage_note: "Assigned to House kit on the user's word (2026-12-24); not started"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-homes-1444", "branch": "main", "started": "2026-12-24T21:55:13Z"}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1194 — A lid sits on its walls at every scale and role (full size, squeezed, kit-built): no gap, no float, no plank, never missing while the house is entered
@@ -148,3 +145,9 @@ town_sides_smoke red on main c63e3ed04 (source A: full suite, rented machine, se
 ## House kit check 2026-12-30
 
 Fixes cdb4d3b347 and 758dd9909d are on main. town_sides_smoke, which measures lids off their walls, was green on main on 30 December (recorded in FIX.2357).
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
