@@ -70,9 +70,11 @@ static func catch_up(before: Dictionary, now: Dictionary) -> Dictionary:
 
 static func copied(value: Variant) -> Variant:
 	if value is Dictionary:
-		return (value as Dictionary).duplicate(true)
+		var fields: Dictionary = value
+		return fields.duplicate(true)
 	if value is Array:
-		return (value as Array).duplicate(true)
+		var rows: Array = value
+		return rows.duplicate(true)
 	return value
 
 static func compare(path: String, was: Dictionary, now: Dictionary, changed: Dictionary) -> void:
