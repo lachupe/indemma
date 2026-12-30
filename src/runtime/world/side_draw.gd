@@ -163,9 +163,19 @@ func _process(_delta: float) -> void:
 				_shell.clear_to(window.to_global(here) + Vector3.UP)
 			FrameBudget.end(&"side_draw.shell")
 			FrameBudget.begin(&"side_draw.follow")
+			FrameBudget.begin(&"z.discovery")
 			follow_discovery()
+			FrameBudget.end(&"z.discovery")
+			FrameBudget.begin(&"z.body")
 			follow_body(window.current)
-			follow_inside(window.inside_room(), window.current, roofing.undrawn if roofing != null else Callable(), roofing.walls_state() if roofing != null else 0)
+			FrameBudget.end(&"z.body")
+			FrameBudget.begin(&"z.walls_state")
+			var x_state: int = roofing.walls_state() if roofing != null else 0
+			FrameBudget.end(&"z.walls_state")
+			FrameBudget.begin(&"z.inside_room")
+			var x_room: String = window.inside_room()
+			FrameBudget.end(&"z.inside_room")
+			follow_inside(x_room, window.current, roofing.undrawn if roofing != null else Callable(), x_state)
 			FrameBudget.end(&"side_draw.follow")
 			follow_ring(centre, window.budget)
 			if _kits.looks_waiting():
@@ -412,7 +422,9 @@ func follow_body(body: String) -> void:
 func follow_inside(room: String, standing: String = "", undrawn: Callable = Callable(), lids: int = 0) -> void:
 	_room_now = room if standing.is_empty() else standing
 	if is_inside_tree():
+		FrameBudget.begin(&"z.leaves")
 		InsideOnly.follow(get_tree(), room, _room_now, undrawn)
+		FrameBudget.end(&"z.leaves")
 	_kits.undrawn = undrawn
 	if room == _kits.here and _room_now == _kits.standing and lids == _lids:
 		return
