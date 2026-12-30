@@ -1,7 +1,7 @@
 ---
 id: "FIX.1463"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 track: "House kit track"
 landed: "cddeff84f3d9 2026-12-30"
 landed_work: "1f7e3df2f877"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1463 — Passages and roads under a house roof: Angmar's keep (28) and the spiders' trunk (17) wear old house lids
@@ -70,3 +70,9 @@ On house-kit/next-bake2-1230 @ 52a7848dc8 for the 14:30 bake if its gate is gree
 ## House kit check 2026-12-30
 
 Fix cddeff84f3 is on main. In tonight's world the Dark Roads are open and the covered passages 102824, 102825 and 102835 keep their roofs. The spiders' trunk half was proven on 25 December.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
