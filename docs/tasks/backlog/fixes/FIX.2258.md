@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause of the dark four-cornered patches beside room 580 and of the black pit beside 2016 is named, with the step or code that makes it.
+- Neither shows in a picture from the same cameras after the cure; the same fault is counted over the whole map.
 
 ## Validation
 

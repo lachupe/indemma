@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 5424 east, with the secret found, shows one clear stone doorway: no post in it, no boulder over it; not found, a plain wall.
+- 5426 east opens where the stair climbs to 5425, seen from 5426's floor.
+- The rule that cures it is counted over the whole map, before and after.
 
 ## Validation
 
