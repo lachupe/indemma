@@ -46,8 +46,9 @@ Fact and owner: the state of a command; owner the core's queue (FEAT.715). The H
 
 ## Validation
 
-Headless scenarios that feed `MMapper.Command.State` for each state, and one per case 10 to 14. A look by the user at the waiting and unclear
-looks, since they are new on the bars.
+`command_state_smoke` (new): feeds `MMapper.Command.State` for each state and for cases 10 to 14 of `ui.md`, and checks the button, the mark and
+the words. `architecture_smoke`: no HUD script keeps a list of awaited answers or a timer for them. `wave4_dialogs_smoke` and `menu_smoke` as
+regression. A look by the user at the marks in the game.
 
 ## Decisions and evidence
 
@@ -59,8 +60,8 @@ Updated: 2026-12-22 Europe/Berlin
 Commit: none
 Implemented: nothing
 Validation: none
-Next action: refine and show the looks to the user once FEAT.715 step 2 (ids and `MMapper.Command.State`) stands.
-Blockers / unverified: FEAT.715 step 2.
+Next action: build. The core shipped with the client sends `MMapper.Command.State` (`commandState: 1`); checked 2026-12-30.
+Blockers / unverified: none.
 
 ## Note 2026-12-22
 
@@ -87,5 +88,7 @@ Decided: the proposal stands, and each end of a command has a mark before its wo
 Chosen by the builder and shown in the mock-up, not the user's words: a filled disc where MUME answered and an open ring where it did not, so
 the two crosses differ by more than colour; on a bar button without room for words the mark sits on its corner for 3 seconds; Hit, skills and
 doors get a mark only when they failed.
+
+A command that is `done` only by `order` was answered, but nobody knows whether it worked: the button comes free without any mark or words.
 
 Still first: a reader of `MMapper.Command.State` in the client (spec section 38), since no script under src/ reads it.
