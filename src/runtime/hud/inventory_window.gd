@@ -528,7 +528,7 @@ func build_info_side() -> Control:
 		_prefs.save("user://inventory_ui.cfg"))
 	toolbar.add_child(stack_button)
 	container_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	container_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	container_note.clip_text = true
 	side.add_child(container_note)
 	var tools := HFlowContainer.new()
 	side.add_child(tools)

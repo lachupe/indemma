@@ -1118,9 +1118,12 @@ func note_reads_whole(when: String) -> void:
 	for lap: int in 4:
 		await process_frame
 	var note: Label = inventory.window.container_note
-	var wide: float = note.get_theme_font("font").get_string_size(note.text, HORIZONTAL_ALIGNMENT_LEFT, -1, note.get_theme_font_size("font_size")).x
-	check(note.is_visible_in_tree() and note.get_visible_line_count() == note.get_line_count() and note.size.x * note.get_line_count() >= wide,
-		"%s: the note is read whole: '%s' needs %.0f, has %.0f in %d lines" % [when, note.text, wide, note.size.x, note.get_line_count()])
+	check(note.is_visible_in_tree() and note.size.x >= width_of(note.text),
+		"%s: the note is read whole: '%s' needs %.0f, has %.0f" % [when, note.text, width_of(note.text), note.size.x])
+
+func width_of(words: String) -> float:
+	var note: Label = inventory.window.container_note
+	return note.get_theme_font("font").get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, note.get_theme_font_size("font_size")).x
 
 func check_waiting_look() -> void:
 	inventory.operations.cancel("")
@@ -1145,6 +1148,8 @@ func check_waiting_look() -> void:
 	check(link.sent.size() == before and inventory.window.container_note.text == "Contents not loaded · waiting to look inside",
 		"a tab opened while a read is out says it waits: %s" % inventory.window.container_note.text)
 	await note_reads_whole("waiting")
+	for words: String in [CharItemsScript.READING, CharItemsScript.ASKING, CharItemsScript.PARTLY, CharItemsScript.UNRECOGNISED, CharItemsScript.UNANSWERED]:
+		check(width_of(words) <= inventory.window.CARRIED_LEAST, "a note about what you carry fits the narrowest list: '%s' %.0f" % [words, width_of(words)])
 	feed("MMapper.Char.Command", {"id": "beforesack", "status": "observed"})
 	inventory.process_frame_work(0.1)
 	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and looks by itself once it may: %s" % str(link.sent.slice(before)))
