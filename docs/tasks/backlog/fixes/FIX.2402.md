@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "stairs_smoke passes at 101440 and 105225 and still fails a railed stair whose treads are off its climb"}
+topic_plan: "self"
+fast_check: "stairs_smoke railed_checks"
+deep_check: "stairs_smoke on the baked map"
 ---
 
 # FIX.2402 — stairs_smoke measures a stair's treads, not the leaf rail over them
