@@ -31,6 +31,7 @@ From 8036 looking east at the entrance in 8037, the large left panel hangs below
 
 ## Validation
 
+Capture rooms: 8036, 8037, 8050
 Compare room 8036 at eye height facing east, pitch 0.11, clear weather at 12.5, against the reported view. Check oblique views from both sides for overlap, exposed ends and flicker. Verify 8037 and 8050 stair clearances and an unaffected assembly that shares the material.
 
 ## Edit and acceptance
