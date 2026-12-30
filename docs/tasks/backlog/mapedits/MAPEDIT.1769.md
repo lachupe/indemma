@@ -14,12 +14,12 @@ verification: {"visual": "Switch to first person in a room with several people, 
 topic_plan: "self"
 fast_check: "first_person_smoke"
 deep_check: "first_person_smoke"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "7749ea524e08 2026-12-30"
 landed_work: "81492117f3b2"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "81492117f3b2", "verdict": "land", "check": ["first_person_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-evening.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "7749ea524e08 2026-12-30"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["first_person_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "7749ea524e08 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; the picture check (the request stores a camera)"
+stage_note: "Missing to close: the picture check (the request stores a camera)"
 ---
 
 # MAPEDIT.1769 — We should fix NPCs, they shouldn't all turn around and to you as soon as you turn on FPS mode
@@ -147,4 +147,14 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: first_person_smoke
 - remaining: none
 - source: storage/tmp/hardening/review-evening.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-30 · dd87acf460a3 · indemma-reviewer (fresh, landed state)
+
+- reviewer: indemma-reviewer (fresh, landed state)
+- day: 2026-12-30
+- sha: dd87acf460a3
+- verdict: land
+- check: first_person_smoke
+- source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
