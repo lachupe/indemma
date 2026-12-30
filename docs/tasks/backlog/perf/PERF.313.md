@@ -42,7 +42,7 @@ Constraints: Keep all `detail_kind` values (1-5, 7-10), `surface_snow()` roof de
 ## Decisions and evidence
 
 - Coordinated with House Kit (`Hause Kit Worker`, board messages `efd86ea2ed50`, `9d94f18ada5c`, `0bcf31f4690d`).
-- Claude Fable review 1 (`storage/perf/palette-detail-313/fable-review.md`, HOLD on `ac31530589`) & review 2 (`fable-review-2.md`, HOLD on `f243983cc1`): fixed all blockers (committed native `2d_array_texture` `assets/render/palette_detail.png.import`, cast to `TextureLayered` with `push_error` on failure, added 9-layer binding assertion in `variance_smoke.gd`, preserved roof far-fade `0.95`/`0.96`, packed rock strata + gloss grain + paving grain/flagstones + masonry mortar into RGB channels, fixed paving side projection & 2D timber projection, unified ashlar seed `19`, removed comments from `palette_cutout.gdshader`). Unaddressed minor follow-ups noted by Fable: facts/provenance row for the generated atlas and 3x4 ashlar tone repeat on untiled kind-9 walls.
+- Claude Fable reviews (`storage/perf/palette-detail-313/fable-review.md`, `fable-review-2.md`, `fable-review-3.md`): final verdict **LAND** at `75a8738200`. Final implementation commits native `2d_array_texture` `assets/render/palette_detail.png.import` (`uid://c6lnbt2r7humh`, lossless, 9 slices, mipmaps), binds `palette_detail` directly in `project.godot` `[shader_globals]` (zero `static_var` or `blocking_load` in `palette.gd`), asserts the 9-layer 256px `TextureLayered` + `ProjectSettings` binding in `tests/variance_smoke.gd`, preserves roof far-fade `0.95`/`0.96`, packs rock strata + gloss grain + paving grain/flagstones + masonry mortar into RGB channels, fixes paving side projection & 2D timber projection with `+0.001` tie-break, unifies ashlar seed `19`, and removes comments from `palette_cutout.gdshader`. Follow-up noted by Fable: facts/provenance row for the generated atlas, 3x4 ashlar tone repeat on untiled kind-9 walls, and launcher export log check.
 - Measured on Mesa 26.2.7 Intel compiler (Mobile, `tools/shader_size/togl.py`):
   - `frame_soil`: 5,276 -> 2,217 (-3,059, -58.0%)
   - `cave_shell_top`: 5,062 -> 2,347 (-2,715, -53.6%)
@@ -64,9 +64,9 @@ Constraints: Keep all `detail_kind` values (1-5, 7-10), `surface_snow()` roof de
 
 ## Handoff / resume
 
-Updated: 2026-12-30T14:53+01:00
-Commit: perf/313-palette-detail-atlas-1230 (awaiting Claude Fable re-review + landing gate)
-Implemented: Offline 256x256x9 lossless Texture2DArray (`assets/render/palette_detail.png` + `.import`, built by `tools/palette_detail_atlas.py`), `PALETTE_NO_DETAIL` gating on 5 foliage/tuft/cutout shaders, dead `DETAIL_PLASTER` (6) removal, RGB-packed rock/paving/masonry channels.
-Validation: 70/70 Python tests (`test_shader_inputs`, `test_shader_branch_sampling`, `test_shader_derivatives`, `test_tangent_free_shaders`, `test_import_cache`, `test_asset_census`), `gdlint` 0 new findings, Mesa 26.2.7 SIMD8 table above; Godot landing gate + Claude Fable re-review pending.
-Next action: Complete Claude Fable re-review and `tools/quick_gate.sh --landing`, then hand over to coordinator.
-Blockers / unverified: None.
+Updated: 2026-12-30T17:16+01:00
+Commit: perf/313-palette-detail-atlas-1230 @ 75a8738200
+Implemented: Offline 256x256x9 lossless CompressedTexture2DArray (`assets/render/palette_detail.png` + `.import`, built by `tools/palette_detail_atlas.py`) bound directly via `project.godot` `[shader_globals]`, `PALETTE_NO_DETAIL` gating on 5 foliage/tuft/cutout shaders, dead `DETAIL_PLASTER` (6) removal, RGB-packed rock/paving/masonry channels, and `variance_smoke` binding check.
+Validation: `tools/quick_gate.sh --landing` PASSED on `75a8738200` (6/6 Godot smokes: `scripts_compile_smoke`, `shader_compile_smoke`, `architecture_smoke`, `overlay_source_smoke`, `warm_kinds_smoke`, `variance_smoke`; 28/28 Python modules; 0 ruff/gdlint findings). Mesa 26.2.7 SIMD8 drop -53.6% to -80.3% across all 17 palette shaders. Claude Fable independent review verdict: LAND (`storage/perf/palette-detail-313/fable-review-3.md`). No world bake required.
+Next action: Coordinator lands `perf/313-palette-detail-atlas-1230 @ 75a8738200`.
+Blockers / unverified: None (non-blocking visual capture recommended before release).
