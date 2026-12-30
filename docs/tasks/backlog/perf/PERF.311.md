@@ -11,13 +11,13 @@ topic_plan: "self"
 fast_check: "prioritize_play cases with the client's own readers, red before"
 deep_check: "stand-in arrivals at laptop frame times, before and after"
 track: "Bugfixing"
-stage: "in-progress"
-branch: "perf/311-quiet-known-1230"
-worktree: "mume3d-bf-964"
-stage_note: "Built, in test"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "perf/311-quiet-known-1230", "started": "2026-12-30T22:46:09Z"}
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-30", "sha": "35283c000818", "verdict": "land", "check": ["frame_budget_smoke"], "source": "<storage>/topics/bugfixing-1230/review-319.md", "held_by": ["Reviews (Antigravity)"], "answers": "Round 1 hold met: RoomChars.await_list()/forget() wired into SessionReaders.forget() (LEFT_GAME, IN_VOID, LINK_DOWN), on_link_state, and vitals.character_switched; frame_budget_smoke covers vitals-before-Set and same-room ROOM_INFO across all three paths.", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "handed-over"
+branch: "perf/311-quiet-known-1230@35283c0008"
+worktree: "mume3d-bf-964"
+stage_note: "gate passed, PLEASE LAND sent; the measured number is still to take"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "perf/311-quiet-known-1230@35283c0008", "started": "2026-12-30T23:10:05Z"}
 ---
 
 # PERF.311 — Quiet play counts as unknown, so the 30 fps fill and the claimed turns almost never switch on
