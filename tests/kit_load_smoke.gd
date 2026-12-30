@@ -212,21 +212,23 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func pool_reads_load_where_they_may() -> void:
+	var in_group := test_path("in_group.threadnote")
+	var in_task := test_path("in_task.threadnote")
 	var note := ThreadNote.new()
 	ResourceLoader.add_resource_format_loader(note)
 	var ran: Dictionary[String, int] = {}
 	var read := func(path: String) -> void:
 		ran[path] = OS.get_thread_caller_id()
 		KitLoad.loaded(path)
-	var group: int = WorkerThreadPool.add_group_task(func(_index: int) -> void: read.call("user://in_group.threadnote"), 1)
+	var group: int = WorkerThreadPool.add_group_task(func(_index: int) -> void: read.call(in_group), 1)
 	WorkerThreadPool.wait_for_group_task_completion(group)
-	var task: int = WorkerThreadPool.add_task(read.bind("user://in_task.threadnote"))
+	var task: int = WorkerThreadPool.add_task(read.bind(in_task))
 	WorkerThreadPool.wait_for_task_completion(task)
 	ResourceLoader.remove_resource_format_loader(note)
 	check_eq(note.threads.size(), 2, "both pool reads reach the loader")
-	check_eq(note.threads.get("user://in_group.threadnote", -1), ran.get("user://in_group.threadnote", -2),
+	check_eq(note.threads.get(in_group, -1), ran.get(in_group, -2),
 		"a group task reads on its own pool thread: a thread of its own per read hangs a windowed game whose whole pool waits")
-	check(note.threads.get("user://in_task.threadnote", -1) != ran.get("user://in_task.threadnote", -2),
+	check(note.threads.get(in_task, -1) != ran.get(in_task, -2),
 		"a single pool task reads on a thread of its own, which leaves no object behind")
 
 func land_bound_before_its_pictures() -> void:
