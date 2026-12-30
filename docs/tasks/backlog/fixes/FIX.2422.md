@@ -12,36 +12,29 @@ verification: {}
 # FIX.2422 — Dum Khazdul ramp 97313: black at the far end under the vault, and a dashed line along the plinth
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by the House kit session on 2026-12-30 in the pictures of the landed ramp (main 4018fb81e6, MAPEDIT.1626); no user report. High Worker asked for one ticket for both.
+Outcome: two faults of the ramp 97313 are gone.
+(a) From 97325 looking east, black shows at the far end of the ramp under the vault.
+(b) A fine dashed line runs along the top of the plinth on both sides of the ramp (a seam, or two faces in one plane; not measured).
+Depends on: (a) may be FIX.2405 (the vault of room 51 is not drawn); check that first.
+Not here: the lanterns at the floor (branch mapedit/1625-ramp-lamps-1230) and the old wall stubs at 97325 (branch fix/dum-khazdul-ramp-mouth-1230).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 97325 looking east, the ramp's far end shows stone or the next room, never black.
+- From 97313, along the ramp in both directions, the plinth's top edge is one clean line.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 2
+Pictures `97325:eyes:90`, `97313:eyes:335.9:0.04538`, `97313:eyes:206:0.12741`; a test for the cause once it is known.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Before pictures: storage/topics/ramp-1230-shots/sheet-after.jpg, details after-crops.jpg.
+- Cause of both unknown.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Next action: when FIX.2405 is fixed, take the first picture again; then measure the plinth's top faces for (b).
