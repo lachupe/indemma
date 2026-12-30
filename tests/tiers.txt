@@ -1023,3 +1023,4 @@ rock_door_clear_smoke map timeout=900
 start_storey_smoke map
 discovery_notice_smoke fast
 question_card_smoke fast
+gem_ready_smoke map own
