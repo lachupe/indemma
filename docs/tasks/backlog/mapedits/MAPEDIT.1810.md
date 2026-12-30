@@ -16,9 +16,9 @@ deep_check: "view of the three portals after a bake"
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+Request: "Please go on and fix the remaining crude stonework. Check both towns for the same issues." (the user, 2026-12-29/30, to the Grey Havens session)
+Rooms / stable keys: 1708 east (White Ship), 1725 north (fishing boat), 1616 west with 1699 (Elven Village entrance)
+Expected result: no crenellated or dry stone on the two decks and no rough walls beside the village entrance; the ship's rail and the white Havens wall there
 
 Small compatible requests share one batch owner/worktree and validation report;
 follow the batch workflow in `docs/agent-workflow.md`.
@@ -27,11 +27,13 @@ processing it; expand into a separate design only when the change needs one.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Seen from the decks 1708 and 1725, no stone wall stands on board; what closes a side is the ship's own.
+- From 1616 and from 1699 the Elven Village entrance has no small rough walls beside it.
+- All three ways still draw their portal and can be walked both ways, and the piers 1707 and 1724 stay as MAPEDIT.1809 leaves them.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
+Capture rooms: 1708, 1725, 1616, 1699
 Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
 
 ## Edit and acceptance
