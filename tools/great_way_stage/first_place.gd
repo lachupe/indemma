@@ -96,7 +96,12 @@ class Work extends _Carving.Carver:
 			Vector4(foot, 1.0e6, tread(), TypedRead.num(stair, "top") - foot))
 		for role: String in clean:
 			spread["edge"] = Vector2(0.0, TypedRead.num(stair, "edge")) if role == "pale" else Vector2.ZERO
-			_looks[role] = _Stones.aged(clean[role] as StandardMaterial3D, spread, false)
+			var asked := spread
+			if role == "joint":
+				asked = _Stones.joint_spread(part("age"), spread)
+			elif role == "break":
+				asked = _Stones.loose_spread(part("age"), spread)
+			_looks[role] = _Stones.aged(clean[role] as StandardMaterial3D, asked, false)
 		_looks["night"] = bare(Color.BLACK)
 		_looks["sky"] = bare(Color(0.86, 0.92, 1.0))
 		return _looks

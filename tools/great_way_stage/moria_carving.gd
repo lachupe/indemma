@@ -84,7 +84,7 @@ class Carver extends RefCounted:
 			face(role, at(from.x + bevel, from.y + bevel, y), at(to.x - bevel, from.y + bevel, y), at(to.x - bevel, to.y - bevel, y),
 				at(from.x + bevel, to.y - bevel, y), Vector3.UP if y > from.z else Vector3.DOWN, shade)
 
-	func pier(x: float, n: float, floor_at: float, high: float, size: Dictionary, grow: float = 1.0) -> void:
+	func pier(x: float, n: float, floor_at: float, high: float, size: Dictionary, grow: float = 1.0, cut: float = INF) -> void:
 		var centre := Vector2(x, n)
 		var shaft := TypedRead.num(size, "shaft") * grow
 		var foot := TypedRead.num(size, "foot") * grow
@@ -100,7 +100,12 @@ class Carver extends RefCounted:
 			under[i].x += floor_at
 		low += floor_at
 		turned("dark", centre, under, Vector2.ZERO)
-		_shaft(centre, shaft, clip, low, top, grow)
+		_shaft(centre, shaft, clip, low, minf(top, floor_at + cut), grow)
+		if floor_at + cut < top:
+			var open := ring(centre, Vector2.ONE * shaft, clip, floor_at + cut)
+			for i: int in open.size():
+				tri("body", at(x, n, floor_at + cut), open[i], open[(i + 1) % open.size()], Vector3.UP, 0.0)
+			return
 		var over: Array[Vector3] = [Vector3(top, shaft, clip)]
 		var y := top
 		for step: int in 3:

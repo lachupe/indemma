@@ -41,12 +41,14 @@ func run() -> void:
 	var built := _Gate.build(data, 34356)
 	var soup := Soup.new()
 	var cut := Soup.new()
+	soup.pour_all(built.root)
 	for child: Node in built.root.get_children():
+		if child.name == &"over":
+			continue
 		var instance := child as MeshInstance3D
 		if instance != null:
-			soup.pour(instance.mesh as ArrayMesh, instance.transform)
-			if instance.name != &"lintel":
-				cut.pour(instance.mesh as ArrayMesh, instance.transform)
+			cut.pour(instance.mesh as ArrayMesh, instance.transform)
+		cut.pour_all(child)
 	check(soup.points.size() / 3 == built.triangles(), "%d triangles built, %d drawn" % [built.triangles(), soup.points.size() / 3])
 	_check_stops(soup)
 	var floors := Soup.new()
@@ -237,9 +239,8 @@ func _check_return(data: Dictionary) -> void:
 
 
 func _check_lintel(built: _Place.Built) -> void:
-	var instance := built.root.get_node(^"lintel") as MeshInstance3D
 	var lintel := Soup.new()
-	lintel.pour(instance.mesh as ArrayMesh, instance.transform)
+	lintel.pour_all(built.root.get_node(^"over"))
 	var hidden := PackedStringArray()
 	for hand: float in [-1.0, 1.0]:
 		for i: int in 79:

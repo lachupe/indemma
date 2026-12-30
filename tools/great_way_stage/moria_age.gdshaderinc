@@ -12,6 +12,9 @@ uniform float drift = 3.0;
 uniform float patchy = 0.55;
 uniform float stain = 0.6;
 uniform float nose_dust = 0.2;
+uniform float broken = 0.0;
+uniform float pocket = 0.0;
+uniform vec3 spill = vec3(0.0);
 uniform vec2 wander = vec2(0.22, 2.2);
 uniform vec4 lanes[4];
 uniform float lane_half[4];
@@ -44,7 +47,7 @@ float untrodden(vec2 p) {
 		float off = length(p - lanes[i].xy - along * t) + stray;
 		still = min(still, smoothstep(lane_half[i] * 0.6, lane_half[i] * 1.4, off));
 	}
-	return still;
+	return max(still, broken * smoothstep(0.45, 0.65, age_noise(p * 0.8 + 17.0)));
 }
 
 float corner(vec2 p) {
@@ -71,6 +74,10 @@ float dust_at(vec3 place, vec3 facing) {
 	float lies = clamp(base + corner(p) * heap + (patches - 0.5) * patchy, 0.0, 1.0);
 	float bare = mix(1.0, nose_dust, step_edge(p.x));
 	return smoothstep(0.35, 0.85, facing.y) * mix(worn, 1.0, untrodden(p)) * lies * bare;
+}
+
+vec3 dust_on(vec3 place) {
+	return dust_colour * (1.0 + pocket * corner(place.xz) * (0.5 + age_noise(place.xz * 1.3)));
 }
 
 float stain_at(vec3 place, vec3 facing) {

@@ -14,7 +14,8 @@ void fragment() {
 	float lies = dust_at(place, out_of);
 	float tone = min(max(COLOR.r, max(COLOR.g, COLOR.b)), 1.0);
 	vec3 bare = texture(stone, UV / metres).rgb * tint * COLOR.rgb * film * (1.0 - stain_at(place, out_of));
-	ALBEDO = mix(bare, dust_colour * tone, lies);
+	ALBEDO = mix(bare, dust_on(place) * tone, lies);
+	EMISSION = ALBEDO * spill;
 	ROUGHNESS = mix(rough, 0.95, lies);
 	SPECULAR = mix(shine, 0.1, lies) * tone;
 }

@@ -6,8 +6,9 @@ const _Carving = preload("res://tools/great_way_stage/moria_carving.gd")
 const _Corner = preload("res://tools/great_way_stage/corner_place.gd")
 const _Stones = preload("res://tools/great_way_stage/moria_stones.gd")
 const JOINT := 0.02
+const STUMP := 2.6
 const ROWS: Array[float] = [0.0, 1.0, 3.0, 6.0, 9.0, 12.0, 16.0, 20.0, 25.0, 30.0]
-const PROFILE: Array[float] = [0.0, 0.02, 0.18, 0.28, 0.28, 0.2, 0.12, 0.05, 0.0, 0.0]
+const PROFILE: Array[float] = [0.17, 0.2, 0.26, 0.28, 0.28, 0.2, 0.12, 0.05, 0.0, 0.0]
 const RUNES: Array[Array] = [
 	[Vector2(0.0, 0.5), Vector2(0.26, 0.36), Vector2(0.0, 0.34), Vector2(0.26, 0.2)],
 	[Vector2(0.0, 0.5), Vector2(0.24, 0.37), Vector2(0.24, 0.37), Vector2(0.0, 0.24)],
@@ -29,7 +30,9 @@ class Work extends RefCounted:
 	var lines := GreatWay.Sheet.new()
 	var cheek := GreatWay.Sheet.new()
 	var carver: _Carving.Carver
+	var over: _Carving.Carver
 	var night := GreatWay.Sheet.new()
+	var gap_sheet := GreatWay.Sheet.new()
 	var bone_sheet := GreatWay.Sheet.new()
 	var tree_sheet := GreatWay.Sheet.new()
 	var pool_at := 0.0
@@ -44,6 +47,7 @@ class Work extends RefCounted:
 		bounds = TypedRead.dict(from, "bounds")
 		colours = TypedRead.dict(from, "colours")
 		carver = _Carving.Carver.new(built.root, looks())
+		over = aside("over")
 		for entry: Variant in TypedRead.arr(from, "pools"):
 			var held := TypedRead.dict_of(entry)
 			if TypedRead.int_of(held, "room") == room:
@@ -57,6 +61,12 @@ class Work extends RefCounted:
 			pool_east.y = maxf(pool_east.y, minf(widest, pool_east.y - moved))
 			pool_at = carrier.x
 			pool_north = carrier.y
+
+	func aside(name: String) -> _Carving.Carver:
+		var place := Node3D.new()
+		place.name = name
+		built.root.add_child(place)
+		return _Carving.Carver.new(place, carver.materials)
 
 	func reach_of(values: Array) -> Vector2:
 		return Vector2(TypedRead.num_of(values[0]), TypedRead.num_of(values[1]))
@@ -239,10 +249,10 @@ class Work extends RefCounted:
 		for i: int in roundi((east - west) / 2.0):
 			for j: int in roundi(half):
 				var n := -half + 2.0 * j
-				patch(plaza, west + 2.0 * i, west + 2.0 * i + 2.0, n, n + 2.0, y - 0.012, colour("joint"), 1.0)
+				patch(gap_sheet, west + 2.0 * i, west + 2.0 * i + 2.0, n, n + 2.0, y - 0.012, colour("joint"), 1.0)
 		for i: int in 4:
 			var n := lerpf(-half, end, i / 4.0)
-			patch(plaza, x - side, x + side, lerpf(-half, end, (i + 1) / 4.0), n, y - 0.012, colour("joint"), 1.0 - (i + 1) / 4.0)
+			patch(gap_sheet, x - side, x + side, lerpf(-half, end, (i + 1) / 4.0), n, y - 0.012, colour("joint"), 1.0 - (i + 1) / 4.0)
 		var rows := ceili(-end / (radius * 1.5)) + 1
 		for row: int in range(-rows, rows + 1):
 			for column: int in range(0, ceili((east - west) / flats) + 1):
@@ -281,7 +291,7 @@ class Work extends RefCounted:
 			for i: int in count:
 				var far := lerpf(south, north, float(i) / count)
 				var near := lerpf(south, north, float(i + 1) / count)
-				patch(plaza, x - wide, x + wide, far, near, y + 0.004, colour("joint"), 1.0)
+				patch(gap_sheet, x - wide, x + wide, far, near, y + 0.004, colour("joint"), 1.0)
 				patch(plaza, x - wide + JOINT, x + wide - JOINT, far + JOINT, near - JOINT, y + 0.008, colour("course"), 1.0)
 
 	func ground(x: float) -> float:
@@ -587,8 +597,9 @@ class Work extends RefCounted:
 		var grow := TypedRead.num(pier, "grow")
 		var stand := ground(x - TypedRead.num(pier, "foot") * grow)
 		carver.light = pier_light
+		over.light = pier_light
 		for hand: float in [-1.0, 1.0]:
-			carver.pier(x, half * hand, stand, TypedRead.num(ribs, "spring") + 0.5, pier, grow)
+			(carver if hand > 0.0 else over).pier(x, half * hand, stand, TypedRead.num(ribs, "spring") + 0.5, pier, grow)
 
 	func colonnade() -> void:
 		var ribs := TypedRead.dict(data, "ribs")
@@ -616,14 +627,17 @@ class Work extends RefCounted:
 		var size := TypedRead.dict(TypedRead.dict(data, "ribs"), "pier")
 		var grow := wide * 0.5 / TypedRead.num(size, "foot")
 		var reach := off + TypedRead.num(size, "head") * grow
-		carver.light = colonnade_light
-		for hand: float in [-1.0, 1.0]:
-			carver.pier(x + off * hand, back + wide * 0.5, top_height(), top, size, grow)
-		var over := _Carving.Carver.new(built.root, carver.materials)
 		over.light = colonnade_light
+		var stumps := aside("stumps")
+		stumps.light = colonnade_light
+		for hand: float in [-1.0, 1.0]:
+			over.pier(x + off * hand, back + wide * 0.5, top_height(), top, size, grow)
+			stumps.pier(x + off * hand, back + wide * 0.5, top_height(), top, size, grow, STUMP)
+		stumps.root.visible = false
 		over.solid("body", Vector3(x - reach, back, top - 0.05), Vector3(x + reach, back + wide, top + TypedRead.num(mouth, "lintel")), 0.12)
-		hang(over.sheets["body"], carver.materials["body"], "lintel")
-		built.own_count += over.sheets["body"].count()
+		for part: _Carving.Carver in [over, stumps]:
+			part.hang_all()
+			built.own_count += part.triangles
 
 	func throat(name: String) -> void:
 		var door := TypedRead.dict(data, name)
@@ -649,7 +663,7 @@ class Work extends RefCounted:
 			for hand: float in [-1.0, 1.0]:
 				var side := x + wide * hand
 				face(built.dressed, [at(side, n0, y), at(side, n0, high), at(side, n1, high), at(side, n1, y)], Vector3(-hand, 0, 0),
-					paint, Vector4(0.0, near, far, 0.0))
+					paint, tones)
 		var end := -half - long
 		even(night, [at(x - wide, end, y), at(x + wide, end, y), at(x + wide, end, high), at(x - wide, end, high)],
 			Vector3.FORWARD, Color.BLACK, 0.0)
@@ -855,7 +869,7 @@ class Work extends RefCounted:
 			var spread := age()
 			_looks["pale"] = _Stones.aged(_looks["pale"] as StandardMaterial3D, spread, false)
 			spread["edge"] = Vector2.ZERO
-			for role: String in ["body", "dark", "plaza", "joint", "break"]:
+			for role: String in ["body", "dark", "plaza"]:
 				_looks[role] = _Stones.aged(_looks[role] as StandardMaterial3D, spread, false)
 			var base: Variant = spread["base"]
 			for role: String in ["rubble", "bone", "tree"]:
@@ -863,8 +877,10 @@ class Work extends RefCounted:
 				loose.albedo_color = colour(role)
 				loose.metallic_specular = 0.2
 				spread["base"] = TypedRead.num(TypedRead.dict(data, "age"), "tree_base") if role == "tree" else base
-				_looks[role] = _Stones.aged(loose, spread, false)
+				_looks[role] = _Stones.aged(loose, _Stones.loose_spread(TypedRead.dict(data, "age"), spread), false)
 			spread["base"] = base
+			_looks["joint"] = _Stones.aged(_looks["joint"] as StandardMaterial3D, _Stones.joint_spread(TypedRead.dict(data, "age"), spread), false)
+			_looks["break"] = _Stones.aged(_looks["break"] as StandardMaterial3D, _Stones.loose_spread(TypedRead.dict(data, "age"), spread), false)
 			spread["lane_count"] = 0
 			spread["foot_count"] = 0
 			spread["room"] = Vector4(-1.0e6, 1.0e6, 1.0e6, 0.0)
@@ -879,6 +895,7 @@ class Work extends RefCounted:
 		var plain := built.look().wall_material()
 		hang(built.paving, carver.materials["pale"], "floors")
 		hang(plaza, carver.materials["plaza"], "plaza")
+		hang(gap_sheet, carver.materials["joint"], "gaps")
 		hang(cheek, carver.materials["body"], "cheeks")
 		hang(built.stone, carver.materials["rubble"], "things")
 		hang(bone_sheet, carver.materials["bone"], "bones")
@@ -887,7 +904,12 @@ class Work extends RefCounted:
 		hang(lines, plain, "lines").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		hang(night, carver.materials["night"], "night").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		carver.hang_all()
-		built.own_count += night.count() + plaza.count() + cheek.count() + lines.count() + bone_sheet.count() + tree_sheet.count() + carver.triangles
+		built.own_count += night.count() + plaza.count() + gap_sheet.count() + cheek.count() + lines.count() + bone_sheet.count() + tree_sheet.count() + carver.triangles
+
+
+static func show_south(built: _Place.Built, shown: bool) -> void:
+	(built.root.get_node(^"over") as Node3D).visible = shown
+	(built.root.get_node(^"stumps") as Node3D).visible = not shown
 
 
 static func lintel_shown(data: Dictionary, eye: Vector3, stand: Vector3) -> bool:

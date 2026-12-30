@@ -100,9 +100,8 @@ func _shot(built: _Place.Built, picture: Dictionary, path: String) -> void:
 		camera.look_at(look, Vector3.UP)
 		camera.make_current()
 	var whole: Dictionary[MeshInstance3D, Material] = {}
-	var lintel := built.root.get_node_or_null(^"lintel") as MeshInstance3D
-	if lintel != null:
-		lintel.visible = kind != "game" or _Gate.lintel_shown(built.data, app.rig.camera.global_position - shift, stand - shift)
+	if TypedRead.text(built.data, "name") == "gate":
+		_Gate.show_south(built, kind != "game" or _Gate.lintel_shown(built.data, app.rig.camera.global_position - shift, stand - shift))
 	if TypedRead.text(built.data, "name") == "first":
 		_First.show_sides(built, app.rig.camera.global_position - shift, kind != "game")
 	var cut: _Place.Built = null

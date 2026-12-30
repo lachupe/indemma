@@ -29,7 +29,7 @@ static func polish(looks: Dictionary[String, Material], asked: Dictionary) -> vo
 
 static func spread(held: Dictionary, room: Vector4, feet: PackedVector3Array, flight: Vector4) -> Dictionary[String, Variant]:
 	var found: Dictionary[String, Variant] = {}
-	for name: String in ["worn", "base", "heap", "drift", "patchy", "stain", "nose_dust"]:
+	for name: String in ["worn", "base", "heap", "drift", "patchy", "stain", "nose_dust", "broken", "pocket"]:
 		found[name] = TypedRead.num(held, name)
 	for name: String in ["dust_colour", "film"]:
 		var three := TypedRead.arr(held, name)
@@ -50,6 +50,20 @@ static func spread(held: Dictionary, room: Vector4, feet: PackedVector3Array, fl
 	found["room"] = room
 	found["flight"] = flight
 	return found
+
+
+static func joint_spread(held: Dictionary, found: Dictionary[String, Variant]) -> Dictionary[String, Variant]:
+	var filled: Dictionary[String, Variant] = found.duplicate()
+	var dust: Vector3 = found["dust_colour"]
+	filled["dust_colour"] = dust * TypedRead.num(held, "joint_dust")
+	return filled
+
+
+static func loose_spread(held: Dictionary, found: Dictionary[String, Variant]) -> Dictionary[String, Variant]:
+	var lit: Dictionary[String, Variant] = found.duplicate()
+	var spill := TypedRead.arr(held, "spill")
+	lit["spill"] = Vector3(TypedRead.num_of(spill[0]), TypedRead.num_of(spill[1]), TypedRead.num_of(spill[2]))
+	return lit
 
 
 static func aged(clean: StandardMaterial3D, asked: Dictionary[String, Variant], carved: bool) -> ShaderMaterial:
