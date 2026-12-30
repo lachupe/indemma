@@ -2,7 +2,7 @@
 id: "MAPEDIT.1799"
 kind: "mapedit"
 status: "open"
-priority: "P1"
+priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
