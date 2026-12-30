@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1818.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-31
+
+31 Dec: stream courses inside places and water under bridges are built on mapedit/streams-in-places-1230 and reviewed: fix first (seating of banks and walls, one water room below another, tests). Being mended; needs the bake. Review: storage/topics/lorien-1230/REVIEW-STREAMS.md.
