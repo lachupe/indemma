@@ -1,7 +1,7 @@
 ---
 id: "FIX.2393"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,6 +14,7 @@ landed: "02b6a92d350c 2026-12-30"
 track: "Bugfixing"
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
 review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-30", "sha": "dd87acf460", "verdict": "land", "check": ["big_places_smoke", "hut_frontage_smoke", "hand_lines_fresh_smoke", "map_smoke", "test_readings_places.py"], "source": "<storage>/topics/bugfixing-1230/review-320.md", "landed": "02b6a92d350c 2026-12-30", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
+closed: "2026-12-30"
 ---
 
 # FIX.2393 — Map test reds after 0.6.0, next bake: stale layout record 119840, a hut evidence text, a hand line frame, Cold Entryway masonry (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places)
