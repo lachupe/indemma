@@ -20,12 +20,12 @@ assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c
 # FIX.2418 — Rock of the cave passage 5400 hides most of the steps behind 5424's east door
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found while checking FIX.2240 on 2026-12-30: with the secret found and the door open, rock of cave room 5400 fills 5424's east doorway and hides most of the steps up to 5400.
+Outcome: the ground of 5400's hidden way down (its patch in the cave shell) lies under the treads of the stair the game lays there and still meets both rooms' floors. The stair, the stair models' bed and the walls do not change.
+Depends on: FIX.2240 for the doorway itself (on main a dark panel still covers it); a bake of the cave shell.
+Constraints: one owner per fact; nothing of the way shows before it is found; no rule for a single room.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: way.model_bed (ground_way_builder.gd MODEL_BED) and way.tread_rise (ground_way_builder.gd STEP_RISE), both new rows, both read by bake/cave_shell/mesh.py passage_ground()
 
 ## Acceptance
 
@@ -34,9 +34,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_cave_shell_ways.py` HiddenFlight: the ground lies under the treads of the laid stair (heights kept in `tests/fixtures/hidden_flight.json`) and under plain steps, meets both floors, takes the game's own bed and rise; unfound, the shell of the upper room is the same to the byte.
+- `tests/hidden_flight_smoke.gd` (map tier): the stair drawn on 5424's hidden way up on the real map is way_rock_cut_steps with the kept tread heights.
+- Still to do after the bake: pictures of 5424 east and 5400 west with the way found, and 5424 east with it not found.
 
 ## Decisions and evidence
 
