@@ -12,11 +12,12 @@ verification: {"visual": "No black shape stands outside the rock from the captur
 topic_plan: "self"
 fast_check: "named by the worker"
 deep_check: "landing gate and pictures"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2368-openings-bake-1230"
 worktree: "mume3d-bf-2368"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/2368-openings-bake-1230", "started": "2026-12-30T08:22:59Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a9eeff284ee0a5d16 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "8b2d89ea30c0", "verdict": "land", "check": ["waterfalls_smoke"], "remaining": "part a: the opening at 1384 north stands before its face; the count of mouths of that kind", "source": "storage/topics/bugfixing-1230/review-302.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2368 — A black sheet hangs in the air over the waterfall out of 100528, and its foam line floats above the pool of 104381
@@ -69,3 +70,15 @@ Seen on main 39ef2040aa from 104381 looking east. The river now falls out of the
 ## State 2026-12-30 13:55 (Bugfixing)
 
 Judged from before and after pictures (storage/topics/bugfixing-1230/2368-round3-sheet.jpg): at 104381 the water falls in front of the rock and meets the pool, and the dark of the hole lies on the cliff and ends at its edge: cured, no bake, branch fix/2368-hole-fall-1230 being made clean. 7349 south: the door sits on its rock, nothing to cure. OPEN: 1384 north, the opening under the bridge stands 3.5 before its face, its right side past the rock. Tried and rejected: a stone frame carried out to it (a flat slab, worse). Left: lower the ground before the opening in the bake (2368-findings.md a, choice 2; the road's end would drop about 4), or another shape for it; a decision with a picture.
+
+## Independent review 2026-12-30 · 8b2d89ea30c0 · Opus reviewer a9eeff284ee0a5d16 (independent, read only)
+
+- reviewer: Opus reviewer a9eeff284ee0a5d16 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 8b2d89ea30c0
+- verdict: land
+- check: waterfalls_smoke
+- remaining: part a: the opening at 1384 north stands before its face; the count of mouths of that kind
+- source: storage/topics/bugfixing-1230/review-302.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
