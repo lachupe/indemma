@@ -534,10 +534,10 @@ def drawn_together(world, inside=None):
     S3: 107784 / 107787, two half-cell rooms side by side, laid two thickets on their cell's line; two rooms back to back, or side by side in
     one cell, stand on one ground and their courses are one line's; indoor rooms FACE_STEP or more apart do not, FIX.1908:
     the one wall stood on one floor and left the other room's side the cut of the land; under the rock they still do, the drop there is
-    foot_course's; under it, rooms whose walls never meet in height, a wall's height or more apart, keep their own too) or another storey of one miniature holds them (side_small.twin_unseen()),
+    foot_course's; under it, beside a way, rooms whose walls never meet in height, a wall's height or more apart, keep their own too) or another storey of one miniature holds them (side_small.twin_unseen()),
     the rule side_small.untwinned() lays a twin's own side by, or one is a building's inside not shown to the other's rooms (`inside`:
     side_pieces.run()'s `inside`, {key: the rooms it is shown to})."""
-    from bake.shared import grid
+    from bake.shared import edge_way, grid
     from bake.side_pieces import foot_course as fc
     from bake.side_pieces import side_small as sm
     rooms, storeys, inside = world.get("rooms") or {}, world.get("mini_storeys"), inside or {}
@@ -547,7 +547,7 @@ def drawn_together(world, inside=None):
 
     def no_wall_meets(a, b):
         ours, theirs = sm.rooms_of(a), sm.rooms_of(b)
-        if not ours or not theirs or not all(r in sunk for r in (*ours, *theirs)):
+        if not (edge_way.is_way(a) or edge_way.is_way(b)) or not ours or not theirs or not all(r in sunk for r in (*ours, *theirs)):
             return False
         return all(abs(float(every[r].get("floor", 0.0)) - float(every[q].get("floor", 0.0))) >= grid.WALL_HEIGHT for r in ours for q in theirs)
 
