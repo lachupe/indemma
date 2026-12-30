@@ -84,3 +84,7 @@ The user in play, 2026-12-22, version 0.3.0, at Hummock Lane (117710), verbatim:
 ## Note 2026-12-30
 
 The user, 2026-12-30: 'My original question and original will came from the hundreds of bugs because the old city kit djust disassembled, the roof did not fit and was flying etc. So the same code builds the new models? The same bugs are possible with the new kit?' House kit's answer: yes, walls are still laid per room side and most old roofs apart from them. Count on world-dbe85e8a (tools/house_drawers.py): roof_older 498 places, 609 rooms, 47.0 percent of roofs. Goal set by House kit from these words and told to the user: one plan per building with walls, corners, doors and roof made together, then the wall-by-side and old lid code goes. Order: old roofs (houses and farms, then inns, temples, towers), other buildings with panel walls, built halls underground, code. Pictures of the first houses go to the user before the rest. Study: storage/topics/one-plan-1230.
+
+## Note 2026-12-31
+
+31 Dec, review of the 12 pilot houses @ 2348e5b340: fix first. One repeated thatched house whatever the words say (shed, stable, tiny hut); the ground wall still hangs per room side and can fall back to the old panel. Being mended: ground wall poured from the same plan with no fallback, looks from each room's words, outside equal to inside, a smoke over the 12. Review: storage/topics/one-plan-1230/REVIEW.md.
