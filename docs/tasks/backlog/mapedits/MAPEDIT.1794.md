@@ -5,7 +5,7 @@ status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 request_id: "cff683555967c23a0b7c2104c96f9c0a"
 requested_at: "2026-12-30T00:18:36Z"
 reporter: "86c4c606"
@@ -15,11 +15,12 @@ topic_plan: "self"
 fast_check: "click_views_smoke containers_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 landed: "650084891bc7 2026-12-30"
-landed_work: "9438b8589138"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "hold", "check": ["containers_smoke"], "remaining": "A click on a fresh corpse before the room is listed again sends \"examine corpse\"; no card opens.", "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "650084891bc7 2026-12-30", "holders": ["indemma-reviewer (fresh, landed state)"], "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the rest of the work: A click on a fresh corpse before the room is listed again sends \"examine corpse\"; no card opens.; a closing verdict (the review of 2026-12-30 by indemma-reviewer (fresh, landed state) says hold); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Kill something and click its corpse without looking, in every view: the card opens and stays; no large ring"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+stage: "in-progress"
+branch: "fix/one-corpse-1230"
+worktree: "mume3d-hs-models"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "fix/one-corpse-1230", "started": "2026-12-30T21:43:15Z"}
 ---
 
 # MAPEDIT.1794 — could not click on the corpse until i looked in the room. The yellow marker is also not really requi
