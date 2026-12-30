@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.2220 — 32 houses show a door on a hidden, covered way before the player finds it

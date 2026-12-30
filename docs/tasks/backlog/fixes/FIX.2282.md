@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.2282 — 33 objects of Forlond and Harlond are drawn far darker than their colours say

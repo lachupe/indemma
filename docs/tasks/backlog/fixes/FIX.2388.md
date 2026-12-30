@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {"visual": "22020 and 22021 have clear furniture and usable approaches while the mallorn still surrounds the talan."}
 topic_plan: "docs/plan/house-kit-track.md"
+track: "House kit track"
 ---
 
 # FIX.2388 — Lórien, keep mallorn foliage clear of the Great Library and adjoining hall

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.2287 — Turned and open faces left in house part models, and thirteen slits in the orc camp gate pillars

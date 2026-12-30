@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.2414 — Regenerate the elven roofs for the joined elven houses, and the Havens miniatures with them
