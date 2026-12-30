@@ -10,12 +10,13 @@ verification: {"scenario": "Underground, the water is drawn from a bridge over i
 topic_plan: "self"
 fast_check: "a smoke on made-up rooms beside tests/bank_storey_smoke.gd"
 deep_check: "the rooms of the whole map whose drawn storeys change"
-stage: "in-progress"
-branch: "fix/2412-underground-storeys-over-water"
-worktree: "mume3d-under-storeys"
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-under-storeys", "branch": "fix/2412-underground-storeys-over-water", "started": "2026-12-30T13:14:39Z"}
-implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
 review: {"reviewer": "edhil_visibility_review", "model": "Codex GPT-6.3 Astra high", "day": "2026-12-30", "sha": "c6b9c7c42ab8", "verdict": "land", "check": ["test_cave_shell_overhead.py", "open_rock_sights_smoke", "graded_hall_smoke"], "source": "storage/topics/edhil-1230/2412-resolution.md and storage/jobs/gate-fix2412-3.log", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f"}
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+stage: "handed-over"
+branch: "mapedit/edhil-workshops@5a45d561bf"
+worktree: "mume3d-under-storeys"
+stage_note: "Lands only inside the joined branch mapedit/edhil-workshops with MAPEDIT.1813, FIX.2401, FIX.2408 and FIX.2412, in the next normal package. Reviewed: land. Gate passed, handover_check ok. The look in the game after the bake is still open."
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-under-storeys", "branch": "mapedit/edhil-workshops@5a45d561bf", "started": "2026-12-30T21:47:07Z"}
 ---
 
 # FIX.2412 — Underground, the game does not draw the water under a bridge a storey up, nor the bridge and banks from the water
