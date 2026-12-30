@@ -111,3 +111,7 @@ one-line cures that look asked for, with tests, not looked at again. No landing 
   from any landing (at night), let the gate only hold.
 - Left, exotic, no present test found that meets them: in a Godot test a failed lookup, a stat or an exec through an outside link into the repository that the
   test deletes or renames, or that was made under one folder name and used under another; in both readers a missing name through an older link to /proc/self/cwd.
+
+## Audit 2026-12-30
+
+On main with ba3f8c9c9b: a fix on a failed bake asks only the checks it concerns. The same after a good bake and a red gate is BAKE.239. Holding parts by their recorded reads stays off (TEST_RECORD): the user decides.
