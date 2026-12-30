@@ -10,6 +10,7 @@ verification: {}
 topic_plan: "self"
 fast_check: "probe of the frame's side pieces"
 deep_check: "view of the three portals after a bake"
+track: "Bugfixing"
 ---
 
 # MAPEDIT.1810 — Grey Havens: rough stone beside the way on the ship and boat decks and at the Elven Village entrance
