@@ -24977,6 +24977,14 @@
 			"origin": "hand",
 			"state": "rejected"
 		},
+		"space:the-entrance": {
+			"display": "miniature",
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west”: The Golden Knife stands at its full size in Tharbad on a 28 by 20 m plot off the whole cells, so the three by two cells it touches are stated here. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-quay)",
+			"front": "mume:7672139 south",
+			"origin": "hand",
+			"portals": {"mume:7672139 south": {"at": [211.0, -190.5], "size": [3.0, 2.0]}},
+			"scale": 1.0
+		},
 		"space:the-entrance-dwaling-home": {
 			"display": "instance",
 			"evidence": "MAPEDIT.292 (the user, 2026-10-31, at The Entrance 113416: \"legendhome\"): The Entrance 113416 a legend home, 3 rooms (The Entrance 113416, Fastolph's Lounge 113417, Fastolph's Master Bedroom 119454), entered from Path to Dwaling 108546 (road) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; The Entrance: room 113416 \"on each side of the hole\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",

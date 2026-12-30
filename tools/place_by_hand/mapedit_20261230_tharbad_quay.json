@@ -288,5 +288,25 @@
 			],
 			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west” (the user, 2026-12-30): Move the pier eight metres east with both side walls. Keep open water on the south. Undo: drop this line"
 		}
-	]
+	],
+	"spaces": {
+		"space:the-entrance": {
+			"display": "miniature",
+			"front": "map:11565 south",
+			"portals": {
+				"map:11565 south": {
+					"at": [
+						211.0,
+						-190.5
+					],
+					"size": [
+						3.0,
+						2.0
+					]
+				}
+			},
+			"scale": 1.0,
+			"evidence": "MAPEDIT.1802 “the southern Inn house moves as much east as possible, freeing about half a room to the west”: The Golden Knife stands at its full size in Tharbad on a 28 by 20 m plot off the whole cells, so the three by two cells it touches are stated here. Undo: drop this line"
+		}
+	}
 }
