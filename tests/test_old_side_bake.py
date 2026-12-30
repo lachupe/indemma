@@ -50,7 +50,7 @@ class AnOldBakeIsRefused(unittest.TestCase):
                     side_pieces_file.of_bytes(packed(schema, meshes))
 
     def test_the_games_schema_is_the_bakes(self):
-        with open(os.path.join(ROOT, "src", "runtime", "rooms", "side_pieces.gd"), encoding="utf-8") as handle:
+        with open(os.path.join(ROOT, "src", "shared", "map", "side_pieces_file.gd"), encoding="utf-8") as handle:
             text = handle.read()
         self.assertEqual(int(re.search(r"^const SCHEMA: int = (\d+)", text, re.M).group(1)), side_pieces_file.SCHEMA)
 

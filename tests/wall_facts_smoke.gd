@@ -7,6 +7,19 @@ const REAL_MAP: String = "res://data/map"
 const EVERY: int = 4
 const SEED: int = 207
 
+class OneArrival extends BakedEdges:
+	var arrival := EdgeWay.new()
+
+	func _init() -> void:
+		arrival.a = "2"
+		arrival.one_way = true
+
+	func loaded() -> bool:
+		return true
+
+	func record_at(id: String, side: int) -> EdgeWay:
+		return arrival if id == "2" and side == 1 else null
+
 var overlay: MapOverlay = null
 
 func _initialize() -> void:
@@ -91,25 +104,12 @@ func upright_ways() -> void:
 	unfound.vertical_way_hidden(corridor(), "1", "up")
 	check(not unfound.beyond.is_empty(), "a wall that asks about a way up or down stops the step: the file cannot say it")
 
-func arrival_map() -> MapCatalogue:
-	var map := MapCatalogue.new()
-	var ways: Dictionary = {"1": {"east": "2"}, "2": {"west": "1"}, "3": {"east": "2"}}
-	for id: String in ways:
-		LayoutOrder.add_room(map, id, Vector3i(id.to_int() * 3, 0, 0), "CAVERN", ways[id])
-	bake_made_up(map, LayoutOrder.empty_overlay())
-	return map
-
 func solid_arrivals() -> void:
-	var map: MapCatalogue = arrival_map()
-	var arriving: Array[String] = []
-	var others: Array[String] = []
-	for id: String in map.room_table.ids():
-		for side: int in 4:
-			(arriving if ArrivalWalls.arrives(map, id, side) else others).append(ArrivalWalls.key_of(id, side))
-	check(not arriving.is_empty() and not others.is_empty(), "a made-up room has a side where a one-way way arrives, and sides where none does")
-	var key: String = arriving[0]
+	var map: MapCatalogue = corridor()
+	map.set_meta(BakedEdges.HELD, OneArrival.new())
+	var key: String = ArrivalWalls.key_of("2", 1)
 	check_eq(SolidArrivals.keys(map, pieces_header(key)), PackedStringArray([key]), "a closed kit wall where a way only arrives is solid")
-	check_eq(SolidArrivals.keys(map, pieces_header(others[0])), PackedStringArray(), "not on a side where none arrives")
+	check_eq(SolidArrivals.keys(map, pieces_header(ArrivalWalls.key_of("2", 3))), PackedStringArray(), "not on a side where none arrives")
 	check_eq(SolidArrivals.keys(map, pieces_header(key, {"entrances": {key: []}})), PackedStringArray(), "not where an entrance stands")
 	check_eq(SolidArrivals.keys(map, pieces_header(key, {}, SidePiecesFile.KIT)), PackedStringArray(), "not where the side is not closed")
 	check_eq(SolidArrivals.keys(map, pieces_header(key, {}, SidePiecesFile.CLOSED | SidePiecesFile.KIT, [])), PackedStringArray(), "not where the wall has no layout")

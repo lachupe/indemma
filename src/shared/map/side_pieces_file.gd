@@ -41,7 +41,7 @@ static func of_raw(bytes: PackedByteArray) -> SidePiecesFile:
 	var file := SidePiecesFile.new()
 	file.raw = bytes
 	file.records_at = HEAD_AT + bytes.decode_u32(4)
-	file.header = TypedRead.dict_of(JSON.parse_string(bytes.slice(HEAD_AT, file.records_at).get_string_from_utf8()))
+	file.header = TypedRead.dict_of(JsonFile.parse_quiet(bytes.slice(HEAD_AT, file.records_at).get_string_from_utf8()))
 	if TypedRead.int_val(file.header.get("schema", 0)) != SCHEMA:
 		return refused("unknown header or schema")
 	return file

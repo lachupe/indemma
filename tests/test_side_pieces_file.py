@@ -60,8 +60,10 @@ class MeshNumber(unittest.TestCase):
         self.assertEqual((int(words[0]), int(words[14])), (1, 1))
 
     def test_the_game_reads_the_record_where_the_bake_writes_it(self):
-        with open(PROJECT + "/src/runtime/rooms/side_pieces.gd", encoding="utf-8") as handle:
-            said = dict(re.findall(r"^const (RECORD|SCHEMA|MESH_AT): int = (\d+)$", handle.read(), re.M))
+        said = {}
+        for name in ("/src/runtime/rooms/side_pieces.gd", "/src/shared/map/side_pieces_file.gd"):
+            with open(PROJECT + name, encoding="utf-8") as handle:
+                said.update(re.findall(r"^const (RECORD|SCHEMA|MESH_AT): int = (\d+)$", handle.read(), re.M))
         fields = spf.RECORD.fields or {}
         self.assertEqual({k: int(v) for k, v in said.items()}, {"RECORD": spf.RECORD.itemsize, "SCHEMA": spf.SCHEMA, "MESH_AT": fields["mesh"][1]})
         self.assertEqual({k: fields[k][1] for k in ("variant", "role", "x", "y", "z", "yaw", "w", "h", "rgb", "edge")},
