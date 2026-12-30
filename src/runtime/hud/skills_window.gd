@@ -186,12 +186,13 @@ func line_of(key: String, row: Dictionary) -> Dictionary:
 	var improved: bool = false
 	if skills != null and skills.known:
 		exact = skills.exact_pct(key)
-		spell = skills.is_spell(key)
 		improved = skills.improved_since(key)
+	if skills != null and skills.known and skills.rows.has(key):
+		spell = skills.is_spell(key)
 	else:
 		var kept: Dictionary = remembered.get("pct", {}) if remembered.get("pct") is Dictionary else {}
 		if kept.has(key) and (range_of.is_empty() or (int(kept[key]) >= int(range_of[0]) and (int(kept[key]) <= int(range_of[1]) or int(range_of[0]) > 100))):
-			exact = int(kept[key])
+			exact = int(kept[key]) if exact < 0 else exact
 		var kind: String = str(row.get("kind", ""))
 		spell = kind == "spell" if not kind.is_empty() else float(row.get("mana", -1.0)) >= 0.0 or not str(row.get("casting", "")).is_empty()
 	return {"name": str(row.get("name", key)) if not str(row.get("name", "")).is_empty() else key.capitalize(),
