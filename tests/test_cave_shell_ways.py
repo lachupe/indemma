@@ -588,12 +588,12 @@ class Cut(unittest.TestCase):
             self.assertEqual(R.look_skies(edges, (None,)), {})
             with tempfile.TemporaryDirectory(dir=folder) as world:
                 with gzip.open(os.path.join(world, "rooms.json.gz"), "wt") as handle:
-                    json.dump({"rooms": {"7": {"look_sky": "roofed", "undrawn": False}, "8": {"look_sky": "open", "undrawn": True}}}, handle)
+                    json.dump({"rooms": {"7": {"look_sky": "roofed", "bridge": True, "undrawn": False}, "8": {"look_sky": "open", "bridge": True, "undrawn": True}}}, handle)
                 self.assertEqual(R.look_skies(os.path.join(world, "edges.json.gz")), {"7": "roofed"})
             store = Store(pieces)
             with store.tx() as tx:
-                tx.put("room_fact", "mume:7", {"id": 7, "look_sky": "open", "undrawn": False}, "test")
-                tx.put("room_fact", "mume:8", {"id": 8, "look_sky": "open", "undrawn": True}, "test")
+                tx.put("room_fact", "mume:7", {"id": 7, "look_sky": "open", "bridge": False, "undrawn": False}, "test")
+                tx.put("room_fact", "mume:8", {"id": 8, "look_sky": "open", "bridge": True, "undrawn": True}, "test")
             store.close()
             self.assertEqual(R.look_skies(edges, (pieces,)), {"7": "open"})
 
@@ -1421,7 +1421,7 @@ class FloorStep(unittest.TestCase):
         both = lambda value: {"1": value, "2": value}
         return R.load_from({"frame": "space:test", "rows": {"1": row(0.0, 0.0, "CAVERN"), "2": row(1.0, -self.STEP, terrain)}, "mine": [edge],
                             "pilot": {}, "doors": {}, "names": both({"name": "Cavern", "desc": ""}), "art": {}, "forms": both("natural"),
-                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [],
+                            "chambers": both(True), "trunks": {}, "tight": {}, "spans": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "bridges": [],
                             "records": {"schema": 1, "ends": ends, "sides": {"rows": {}}}, "index": {}})
 
     def line(self, p):

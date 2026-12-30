@@ -238,7 +238,7 @@ class WaysUpAndDown(unittest.TestCase):
         row = lambda west: [west, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "", "", "CAVERN"]
         inputs = {"frame": "space:test", "rows": {"1": row(0.0), "2": row(1.0)}, "mine": [], "pilot": {}, "doors": {},
                   "names": both({"name": "", "desc": ""}), "art": {}, "forms": both("natural"), "chambers": {"1": True, "2": False}, "trunks": {},
-                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "records": None, "index": {}}
+                  "tight": {}, "shown": False, "ceilings": {}, "envelopes": {}, "floor_rows": [], "open_land": [], "bridges": [], "records": None, "index": {}}
         for said, want in (("small", [(True, False), (False, False)]), ("broad", [(False, False), (False, True)])):
             rooms = R.load_from(dict(inputs, spans=both(said))).rooms
             self.assertEqual([(rooms[k].small, rooms[k].broad) for k in "12"], want, said)

@@ -1063,6 +1063,7 @@ class StoreyField:
         vine veil's patch at 110035 stood off the tiles' walls and ran its cap flat past their rolled edge). `window` (x0, y0, x1, y1): grid()
         only round it. `tiles`: the field the tiles are built of, where `place` has a hidden way up or down shown (rooms.Place.found()): what a
         patch's edges ease out to."""
+        place = R.seen_from(place, storey)
         self.place, self.storey, self.seed, self.window, self.tiles = place, storey, seed, window, tiles
         self.members = place.on(storey)
         self._shapes, self._kept = {}, {}

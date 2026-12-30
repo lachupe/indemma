@@ -27,7 +27,7 @@ from bake.shared.mapxml import default_map, read_map
 from bake.shared.paths import ROOT
 from bake.side_pieces.ruined_kits import RUINED_KITS
 
-from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
+from bake.shared.grid import CELL_UNITS as CELL, LEVEL_HEIGHT as LEVEL
 from bake.shared import call_cache, code_ran, hand_layer_files, keyed_table, meet, world_io
 
 
@@ -137,27 +137,37 @@ def records_source(edges_path, ways=None):
 
 
 @code_ran.memo()
-def _looks_at(source):
+def _drawn_facts_at(source):
     if isinstance(source, tuple):
         if source[0] is None:
             return {}
         from bake.shared.store import Store
         store = Store(source[0], create=False)
         try:
-            return {str(fact["id"]): fact["look_sky"] for fact in store.reader().all("room_fact").values() if not fact["undrawn"]}
+            return {str(fact["id"]): (fact["look_sky"], fact["bridge"]) for fact in store.reader().all("room_fact").values() if not fact["undrawn"]}
         finally:
             store.close()
     if not os.path.exists(source):
         return {}
     with gzip.open(source, "rt", encoding="utf-8") as handle:
-        return {k: fact["look_sky"] for k, fact in json.load(handle)["rooms"].items() if not fact["undrawn"]}
+        return {k: (fact["look_sky"], fact["bridge"]) for k, fact in json.load(handle)["rooms"].items() if not fact["undrawn"]}
+
+
+def drawn_facts(edges_path, ways_store=None):
+    """{room id: (its look_sky, whether it is a bridge)} of every drawn room: the baked room facts of the store the way records come from
+    (records_source()), else of the rooms file beside the edge table; empty where there are none."""
+    source = records_source(edges_path, ways_store)
+    return _drawn_facts_at(source if isinstance(source, tuple) else os.path.join(os.path.dirname(source), "rooms.json.gz"))
 
 
 def look_skies(edges_path, ways_store=None):
-    """{room id: its look_sky} of every drawn room, the sky the game asks of a room (BakedRooms.look_sky()): the baked room facts of the store the way records come
-    from (records_source()), else of the rooms file beside the edge table; empty where there are none."""
-    source = records_source(edges_path, ways_store)
-    return _looks_at(source if isinstance(source, tuple) else os.path.join(os.path.dirname(source), "rooms.json.gz"))
+    """{room id: its look_sky} of every drawn room, the sky the game asks of a room (BakedRooms.look_sky())."""
+    return {k: sky for k, (sky, _bridge) in drawn_facts(edges_path, ways_store).items()}
+
+
+def bridges(edges_path, ways_store=None):
+    """The ids of the drawn rooms that are a bridge (fact room.bridge)."""
+    return {k for k, (_sky, bridge) in drawn_facts(edges_path, ways_store).items() if bridge}
 
 
 def way_records(edges_path, ways=None):
@@ -265,6 +275,7 @@ class Room:
     crossings: dict = field(default_factory=dict)
     framed: set = field(default_factory=set)
     desc: str = ""
+    bridge: bool = False
 
     @property
     def centre(self):
@@ -353,6 +364,7 @@ class Place:
     pits: list = field(default_factory=list)
     drawn: set = field(default_factory=set)
     hidden_landings: list = field(default_factory=list)
+    banks: tuple = ()
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the
@@ -393,6 +405,54 @@ class Place:
             + [r for r in self.outside.values() if r.storey == storey]
 
 
+def over_base(room, storey):
+    """The height of `room`'s floor over the base of `storey`."""
+    return (room.storey - storey) * LEVEL + room.floor
+
+
+def overlap(a, b):
+    """The rectangle (x0, y0, x1, y1) in units two rooms' cells have in common, None where they have none."""
+    x0, x1 = max(a.west, b.west), min(a.west + a.width, b.west + b.width)
+    y0, y1 = max(a.south, b.south), min(a.south + a.height, b.south + b.height)
+    return (x0 * CELL, y0 * CELL, x1 * CELL, y1 * CELL) if x1 - x0 > TOUCH and y1 - y0 > TOUCH else None
+
+
+def deck_over_water(over, room):
+    """Whether built room `over` is a bridge straight over the open water of shell room `room`, a storey up: nothing of the rock lies between
+    them. A room filled with water to its roof (UNDERWATER) has no surface to look down on and keeps its roof."""
+    return over.bridge and not over.shell and over.storey == room.storey + 1 and room.shell and room.wet and room.terrain != "UNDERWATER" \
+        and overlap(over, room) is not None
+
+
+def spans_water(place, over, storey):
+    return any(deck_over_water(over, r) for r in place.rooms.values() if r.storey == storey)
+
+
+def level_with(place, r, o):
+    """Whether a way between shell room `r` and room `o` is walked on one level: they are of one storey, or `o` is a built room whose floor
+    lies less than half a storey from `r`'s, whatever storey the map gives it. A bridge over the water of `r`'s storey is over it, never beside it."""
+    if o.storey == r.storey:
+        return True
+    return not o.shell and abs(over_base(o, r.storey) - r.floor) < LEVEL / 2.0 and not spans_water(place, o, r.storey)
+
+
+def seen_from(place, storey):
+    """`place` as the rock of `storey` meets it: a built room of another storey that a way of one of the storey's rooms leads into on one level
+    (level_with()) stands on `storey`, its floor as high as it is. The place itself where there is none."""
+    level = [(k, step, other) for k, step, _way, other in place.stubs] + [(k, step, other) for k, step, _side, other in place.secrets]
+    beside = {}
+    for k, step, other in level:
+        o = place.rooms.get(str(other))
+        if place.rooms[k].storey == storey and o is not None and o.storey != storey and end_of(place, k, other, step) != OUT_END:
+            beside[o.id] = replace(o, storey=storey, floor=over_base(o, storey))
+    if not beside:
+        return place
+    seen = copy.copy(place)
+    seen.rooms = {k: beside.get(k, room) for k, room in place.rooms.items()}
+    seen.banks = tuple(sorted(beside))
+    return seen
+
+
 ROOM_END, OPEN_END, OUT_END = "room", "open", "out"
 
 
@@ -406,7 +466,7 @@ def end_of(place, k, other, step):
         return OPEN_END
     if o is None:
         return OUT_END
-    if o.shell or o.storey != r.storey or o in place.voids:
+    if o.shell or not level_with(place, r, o) or o in place.voids:
         return OUT_END
     side = shared_side(r, o)
     if side is None or step_to(r, side) != (int(step[0]), int(step[1])):
@@ -904,7 +964,7 @@ def run_sources(edges_path, map_path, pilot_path, ways):
     return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table), "tight": tight_ways.tight_rooms(map_path), "spans": tight_ways.spans(map_path),
             "shafts": open_shafts(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
-            "looks": look_skies(edges_path, ways),
+            "looks": look_skies(edges_path, ways), "bridges": bridges(edges_path, ways),
             "laid": {key: row["floor"] for key, row in room_materials.resolve().items() if row.get("floor")},
             "files": {name: call_cache.file_sha(os.path.join(ROOT, name)) for name in LOAD_FILES}}
 
@@ -939,6 +999,7 @@ def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_sh
            "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
            "files": run["files"], "laid": {k: run["laid"][s] for k, s in zip(keys, servers, strict=True) if s in run["laid"]}}
     out["open_land"] = open_land(out["mine"], names, run["looks"])
+    out["bridges"] = sorted(k for k in keys if k in run["bridges"])
     doc, index = run["records"], run["index"]
     if doc is not None:
         sides = {key for k in keys for key in index.get(str(k), ())}
@@ -1004,6 +1065,7 @@ def load_from(inputs) -> Place:
         room.wear = tone.wear_of_text(names[k].get("name", "") if k in names else "", names[k].get("desc", "") if k in names else "")
         room.art_sides = art.get(k, ())
         room.laid = inputs.get("laid", {}).get(k, "")
+        room.bridge = k in inputs["bridges"]
         said = inputs["spans"].get(k)
         room.tight, room.small = k in inputs["tight"], inputs["tight"].get(k, False) or (room.chamber and said == tight_ways.SMALL)
         room.broad = said == tight_ways.BROAD and not (room.tight or room.chamber)

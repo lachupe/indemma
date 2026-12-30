@@ -2539,22 +2539,66 @@
   },
   {
    "id": "cave.under_built",
-   "sees": "a cave's roof stands under the floor of the built room above it, measured from the storeys' base and that room's lift, not from the cave's own floor: a sunk cave under a hall rises to the hall's floor, a raised one stops below it",
+   "sees": "no rock of a cave stands in a built room of a storey above it: the plane 0.3 under that room's floor, measured from the storeys' base and that room's lift, not from the cave's own floor, cuts the rock exactly on the room's rectangle and lays what is above it flat on the plane, so a dry cave keeps a closed roof there; a sunk cave under a hall rises to the hall's floor, a raised one stops below it",
    "stage": "cave shell",
    "owner": "bake/cave_shell/mesh.py:under",
    "record": "data/world/cave_shell.bin (the shell's walls, roof and jambs)",
    "readers": [
     "bake/cave_shell/mesh.py:under_built",
     "bake/cave_shell/mesh.py:roof_limit",
-    "bake/cave_shell/mesh.py:own_height"
+    "bake/cave_shell/mesh.py:own_height",
+    "bake/cave_shell/mesh.py:slabs_of",
+    "bake/cave_shell/overhead.py:pressed"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_cave_shell.py"
+    "tests/test_cave_shell.py",
+    "tests/test_cave_shell_overhead.py"
    ],
-   "drawn_check": "tests/test_cave_shell.py (the roof of a sunk and a raised cave under a lifted built room stands at that room's floor)",
-   "ticket": "FIX.1769",
+   "drawn_check": "tests/test_cave_shell.py (the roof of a sunk and a raised cave under a lifted built room stands at that room's floor), tests/test_cave_shell_overhead.py (the cut lies on the rectangle and the plane, and the dry roof under a room stays closed)",
+   "ticket": "FIX.1769, FIX.2401",
+   "state": "settled"
+  },
+  {
+   "id": "cave.deck_over_water",
+   "sees": "from a bridge straight over a cave's open water, a storey up, the water is seen: the rock is open over the water inside the bridge's rectangle, the rest of that rectangle is the rock's flat top, and the sides of the cut are rock, open only where the hollow goes on; a room filled with water to its roof (UNDERWATER) keeps its roof",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/rooms.py:deck_over_water",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof, tops and jambs)",
+   "readers": [
+    "bake/cave_shell/rooms.py:spans_water",
+    "bake/cave_shell/mesh.py:slabs_of",
+    "bake/cave_shell/mesh.py:deck_faces"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_overhead.py"
+   ],
+   "drawn_check": "tests/test_cave_shell_overhead.py (looks straight down and level from a deck end on water or rock, never past it)",
+   "ticket": "FIX.2401",
+   "state": "settled"
+  },
+  {
+   "id": "cave.level_with",
+   "sees": "which built rooms stand beside a cave room: those of its storey, and those of another storey that a level way joins and whose floor lies less than half a storey from the cave's; the cave opens onto such a room's side at that room's own floor, and rock closes the step under the floor's edge; a bridge over the cave's water is over it, never beside it",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/rooms.py:level_with",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof, tops and jambs)",
+   "readers": [
+    "bake/cave_shell/rooms.py:end_of",
+    "bake/cave_shell/rooms.py:seen_from",
+    "bake/cave_shell/field.py:StoreyField",
+    "bake/cave_shell/step.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_overhead.py"
+   ],
+   "drawn_check": "tests/test_cave_shell_overhead.py (a bank of the next storey joined by a level way is open to the water, and no look passes under its floor)",
+   "ticket": "FIX.2401",
    "state": "settled"
   },
   {
@@ -13071,7 +13115,8 @@
    "record": "rooms.json.gz rooms[id].bridge, rooms[id].water_under",
    "readers": [
     "src/runtime/rooms/map_room_view.gd",
-    "src/runtime/rooms/map_terrain.gd"
+    "src/runtime/rooms/map_terrain.gd",
+    "bake/cave_shell/rooms.py:bridges"
    ],
    "mirrors": [],
    "forbid": [

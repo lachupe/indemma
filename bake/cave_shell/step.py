@@ -149,6 +149,7 @@ def frame_prep(inputs):
 
 def hidden_sets(place, storey):
     """The hidden ways of each patch of the storey (secrets.wanted()); the storey's field is made only where a level way's reach may bear on them."""
+    place = room_data.seen_from(place, storey)
     both = secrets.hidden_ways(place, storey) and any(place.rooms[row[0]].storey == storey for row in place.secrets)
     return secrets.wanted(place, storey, StoreyField(place, storey) if both else None)
 
@@ -190,8 +191,8 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
 
 
 def openings_task(place_bytes, spots, storey, cuts, aprons):
-    place = placed(place_bytes, spots)
-    f = storey_field(place, storey, cuts, aprons)
+    f = storey_field(placed(place_bytes, spots), storey, cuts, aprons)
+    place = f.place
     out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey), "seams": mesh.seam_roofs(f)}
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
@@ -223,8 +224,8 @@ def joined_rooms(parts, grown):
 
 
 def secret_task(place_bytes, spots, storey, some, cuts, aprons):
-    place = placed(place_bytes, spots)
-    main = storey_field(place, storey, cuts, aprons)
+    main = storey_field(placed(place_bytes, spots), storey, cuts, aprons)
+    place = main.place
     before = {k for k, door in place.doors.items() if "clear" in door}
     rows = [(key, patch, pack.compress(raw), len(raw)) for key, patch, raw in secrets.patches(place, storey, aprons, main, which=[some])]
     return rows, {k: door["clear"] for k, door in place.doors.items() if "clear" in door and k not in before}
