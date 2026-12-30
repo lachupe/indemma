@@ -77,3 +77,6 @@ Found by reading the room texts for FIX.2246 (storage/topics/seated-leaf-1230/PL
 
 Architect's verdict (board 56542a52e804): 121459 the dead hollow trunk at 9.9 m facing south; check roots against route and stumps and both door states in 3.47 x 3.88 m. 113336: plain timber door at the study's floor, no tree indoors; keep the way south, rooms and contents. The inside of 113334 (one wall, open terrace) is separate later work. Plan: storage/topics/tree-shells-1230/PLAN.md. Needs a bake.
 
+## Note 2026-12-30
+
+Review 2026-12-30: land. Corrected after it: the trunk is 8.8 m tall and ends at its cell's north edge (22d5b6cc2f), it stood 0.9 m inside the thistle patch 121461. In house-kit/next-bake-1230. To look at: stumps at 121458 may stand in the root flare; 113336, an indoor study by its text, is baked as an open-sky hill room, so its door is a leaf between posts: separate later work with the treehouse's inside.
