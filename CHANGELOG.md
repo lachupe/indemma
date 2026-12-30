@@ -6,6 +6,28 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — Paved ways no longer paint paving stones over wooden or rush floors.
+
+## 2026-12-30 — A small game window on Mobile with Enhanced glow keeps every glow level its size can hold.
+
+## 2026-12-30 — The grass blades of Caras Galadhon are no longer nearly black on the Compatibility renderer.
+
+## 2026-12-30 — A shut door seen only from its far side now has the same size, height and place as from its own side.
+
+## 2026-12-30 — A door hung from the far side of a doorway keeps its shape in rooms drawn stretched or small.
+
+## 2026-12-30 — The first visit to a room with a large landmark prepares its models in small steps instead of all at once.
+
+## 2026-12-30 — A door hung from the far side of a doorway now stands on the right floor in places with more than one height.
+
+## 2026-12-30 — The great gates of two elder places now look and stand the same before you have been through them.
+
+## 2026-12-30 — In a cave one room in from an opening, a way out seen through the next room now shows the real sky instead of black.
+
+## 2026-12-30 — Flat stone roofs show their stone slabs instead of a plain beige surface.
+
+## 2026-12-30 — Chests and other things lit by Alt or the pointer show more of their own colours in the dark.
+
 ## 2026-12-30 — The guide shown to new players has new pictures from today's game and corrected wording.
 
 ## 2026-12-30 — The Who and Where window is redesigned: search players as you type and see a player's details beside the list.
@@ -275,25 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — none needed, covered by the stair fix
 
 ## 2026-12-29 — The distant town shows the moved mansion and two new houses.
-
-## 2026-12-29 — Natural holes in cave floors show their rock wall going down into the dark, instead of a flat black disc.
-
-## 2026-12-29 — Rivendell’s northern tower and small house gain winding stairs with leaf-patterned rails. The temple stair keeps its oak treads and gains matching openwork.
-
-## 2026-12-29 — Tharbad’s eastern bridge now crosses the river on short, narrow planks. Footprints turn east through the mud, and houses rise over Chapman’s Lane.
-
-## 2026-12-29 — none needed, refinement before integration.
-
-## 2026-12-29 — The shafts of built stairs going down show courses of stone darkening with depth, instead of a smooth brown that looked like a lid.
-
-## 2026-12-29 — Minas Brethil now surrounds a square fountain court, with matching gate towers and a long eastern hall.
-
-## 2026-12-29 — Roofs open over upper rooms in Fornost’s garrison and over interior rooms of multi-room houses.
-
-## 2026-12-29 — Hollow oaks and Elven homes grown from branches now show ribbed bark and interwoven boughs.
-
-## 2026-12-29 — Master Road follows Tharbad’s straight south wall past the guard hut to the white arch. Longer approaches pass new houses beside the mansion.
-
-## 2026-12-29 — Roots form three walls of Sudo's Homestead and bark covers the east wall of Gray's Dwelling.
-
-## 2026-12-29 — The Great Library of Caras Galadhon now has living mallorn walls between its carved screens and hanging curtains.
