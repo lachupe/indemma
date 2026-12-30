@@ -161,16 +161,12 @@ func run() -> void:
 	var rows: Variant = inventory.window.room_browser
 	var drawn: int = rows.revision
 	app.group.apply_update({"id": 7, "hp": 40})
-	await settle()
-	check(not inventory.window.visible and rows.revision == drawn, "a closed inventory draws no rows for the room's people")
-	inventory.window.show()
-	app.room_chars.apply_add({"id": 13, "name": "a thief", "type": "npc"})
 	app.room_chars.apply_set([{"id": 10, "name": "a guard", "type": "npc"}, {"id": 11, "name": "Linn", "type": "ally"},
 		{"id": 12, "name": "a Dwarven steward", "type": "npc"}])
-	inventory.window.room_button.button_pressed = true
 	await settle()
-	check(rows.revision == drawn + 1 and rows.entries.size() == 3, "an open one draws them once for a frame's changes: %d times, %d rows"
-		% [rows.revision - drawn, rows.entries.size()])
+	check(not inventory.window.visible and rows.revision == drawn, "a closed inventory draws no rows for the room's people")
+	inventory.window.refresh_people()
+	inventory.window.room_button.button_pressed = true
 	await settle()
 	var steward_row: Control = null
 	for cell: Control in inventory.window.room_browser.pool:
@@ -198,7 +194,6 @@ func run() -> void:
 		var linn_lines: Array[Dictionary] = inventory.person_lines("11")
 		check(not linn_lines.is_empty() and linn_lines[0].text == "Linn" and linn_lines.size() >= 2, "a group member gets a figure card too")
 	inventory.window.room_button.button_pressed = false
-	inventory.window.hide()
 	app.room_chars.apply_set([{"id": 10, "name": "a guard", "type": "npc"}, {"id": 11, "name": "Linn", "type": "ally"}])
 	app.room_chars.apply_remove(11)
 	check(inventory.window.present_people().size() == 1, "room departure updates inventory drawer")
@@ -239,6 +234,15 @@ func run() -> void:
 	check(window.carried_note.text == "Not known yet" and window.equipment_note.text == "Equipment not known yet",
 		"before any listing, the window says it does not know yet")
 	check(window.cell_for("inventory", 0) == null, "and the grid is empty")
+	drawn = rows.revision
+	app.room_chars.apply_add({"id": 10, "name": "a guard", "type": "npc"})
+	app.room_chars.apply_add({"id": 13, "name": "a thief", "type": "npc"})
+	await process_frame
+	check(rows.revision == drawn + 1 and rows.entries.size() == 2, "an open one draws them once for a frame's changes: %d times, %d rows"
+		% [rows.revision - drawn, rows.entries.size()])
+	app.room_chars.apply_set([])
+	await process_frame
+	check(rows.entries.is_empty(), "and none once they have gone")
 
 	# -- Listings fill it --
 	frame("MMapper.Char.Equipment", equipment_payload())
