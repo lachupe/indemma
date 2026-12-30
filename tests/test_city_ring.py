@@ -1348,6 +1348,9 @@ class TownCourse(unittest.TestCase):
         self.assertIn("r:south|", R["result"]["plan"])
         self.assertIn("r:west|", R["result"]["plan"])
         self.assertTrue(all(row["gate"] for row in R["result"]["plan"].values()))
+        wall_key = R["result"]["apart"]["r:south|"]
+        self.assertNotIn(wall_key, R["result"]["gate_ways"])
+        self.assertTrue(self.wall({wall_key: pieces[wall_key]}))
         arches = self.wall(pieces, "Gate_Arch")
         self.assertEqual(len(arches), 1)
         self.assertAlmostEqual(arches[0].h, 6.5, places=3)
@@ -1397,6 +1400,29 @@ class TownCourse(unittest.TestCase):
             "a": {"room": "outside", "dir": "north", "secret": True, "covered": covered_outside, "window": {"height": 2.6, "width": 1.1}},
             "b": {"room": "r", "dir": "south", "secret": True, "covered": covered_r, "window": {"height": 2.6, "width": 1.1}}}}}
         return world, edges
+
+    def test_a_gate_stands_alone_when_the_course_wall_is_cleared(self):
+        world, edges = self.way_world(False)
+        with mock.patch.object(ring, "clear", return_value=[]):
+            R, pieces, _, _ = self.lay(world, edges)
+        result = R["result"]
+        edge = "r:south|"
+        key = result["apart"][edge]
+        self.assertTrue(result["plan"][edge]["arch_gate"])
+        self.assertEqual(result["gate_ways"], {key: edge})
+        self.assertEqual(set(R["course"]["geos"]), {key})
+        self.assertEqual(set(pieces), {key})
+        self.assertEqual(len(self.wall(pieces, "Gate_Arch")), 1)
+
+    def test_a_cut_keeps_its_plan_without_a_wall_or_gate_model(self):
+        world, edges = self.way_world(True, portal=False)
+        with mock.patch.object(ring, "clear", return_value=[]):
+            R, pieces, _, _ = self.lay(world, edges)
+        result = R["result"]
+        self.assertTrue(result["plan"]["r:south|"]["cut"])
+        self.assertNotIn("r:south|", result["apart"])
+        self.assertEqual(result["gate_ways"], {})
+        self.assertEqual(pieces, {})
 
     def wall_answers(self, R, pieces, world, edges, framed=()):
         from bake.side_pieces import side_pieces as sp
