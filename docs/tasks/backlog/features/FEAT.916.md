@@ -53,6 +53,8 @@ ADR 0612. The user decided the removal; the interface session decided what stays
 ## Handoff / resume
 
 Updated: 2026-12-30
-Implemented: code, data, tests and docs on the branch; not yet run in the engine
-Next action: run the listed smokes, review, quick gate, hand over
+Implemented: code, data, tests and docs on the branch
+Validation: review 2026-12-30 "land" @ 67ab18fcaf (`<storage>/topics/no-friend-guard-1230/review.md`), if the last smokes pass; four small gaps in the
+tests named there are left
+Next action: the last smokes, merge of main, quick gate, hand over
 Blockers / unverified: none
