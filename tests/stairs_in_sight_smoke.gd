@@ -32,6 +32,7 @@ func run() -> void:
 		in_front_of_the_line(str(flight[0]), str(flight[1]))
 	steps_in_sight(DOORED[0], DOORED[1])
 	map.set_meta(RoomTiles.META, TileStore.new())
+	WayRecords.forget(map)
 	for flight: Array in OPEN_FLIGHTS:
 		stand_behind(str(flight[0]), str(flight[1]))
 	for flight: Array in OPEN_FLIGHTS:
@@ -68,7 +69,6 @@ func stand_behind(lower: String, upper: String) -> void:
 			line.append((way["a"] as Vector3).lerp(way["b"] as Vector3, float(k) / PIECES))
 		way["profile"] = line
 		record["place"] = JSON.from_native(place)
-	file._anchors.clear()
 
 class StairLine:
 	static func past(layout: MapLayout, id: String, at: Vector3, toward: Vector3) -> float:
