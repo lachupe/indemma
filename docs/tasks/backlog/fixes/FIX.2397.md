@@ -36,7 +36,7 @@ files as before, and a push that says so before the store grows too large again.
 and pausing the store pushes each need the user's word first. Building and testing the tool change does not.
 
 Constraints: ADR 0457 (the library keeps every asset, no tool removes one, the user curates), ADR 0474 (release packs).
-The baked world stays on the branches `world` and `world-prev`, as now.
+The baked world stays on the branches `world` and `world-prev` until FEAT.915 (release files, agreed by the user 2026-12-30) is built.
 
 ## Measured 2026-12-30
 
@@ -125,7 +125,8 @@ store; nothing went to GitHub.
 Way back: until step 7 lands, un-archive the old repository and point the clones at it again.
 
 Size after it: 4.0 GB, about 4.4 GB after two more bakes. What keeps it under 5 GB, by effect:
-- The two bakes as release assets of the private repository instead of branches: 1.1 GB less for good. Changes the bake's publishing, a ticket of its own.
+- The bakes as release files of the private repository instead of branches: agreed by the user, 2026-12-30, FEAT.915. About 0.7 GB less at the start,
+  1.1 GB after two more bakes.
 - Step 4, bodies built on pull: about 0.3 GB, not 0.56.
 - Fewer pushes of unfinished models: 826 MB of the last 2610 MB were replaced within days.
 - Without any of these the new repository passes 5 GB in one to three weeks. 10 GB is GitHub's recommended maximum, not a block.
