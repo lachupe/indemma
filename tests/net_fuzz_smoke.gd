@@ -363,7 +363,7 @@ func upload_rounds(rounds: int) -> int:
 		var whole: bool = json
 		match rng.randi_range(0, 19):
 			0:
-				body = body.slice(0, rng.randi_range(0, body.size()))
+				body = body.slice(0, rng.randi_range(0, body.size() - 1))
 				whole = false
 			1:
 				body = random_bytes(rng.randi_range(0, 64))

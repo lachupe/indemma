@@ -24,8 +24,7 @@ var _fade: Tween = null
 func _init() -> void:
 	name = "CommandMark"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	custom_minimum_size = Vector2(SIDE, SIDE)
-	size = custom_minimum_size
+	size = Vector2(SIDE, SIDE)
 	visible = false
 	HudStyle.on_theme(self, queue_redraw)
 

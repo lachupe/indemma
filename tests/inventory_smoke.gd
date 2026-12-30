@@ -509,7 +509,7 @@ func run() -> void:
 	check(drag(pickup_source, window.inventory_target).is_empty(), "no duplicate pickup while awaiting observation")
 	check(inventory.pickup_hint(pickup_source).begins_with("Waiting for MUME's answer"), "and the window says what it waits for")
 	check(not inventory.request_ground(), "refresh waits briefly for the operation response")
-	link.feed([ProtocolFrames.command_state(inventory._ground_press.lines[0].id, "refused", {"answer": ["You can't."]})])
+	link.feed([ProtocolFrames.command_state(str(link.frames.back()[1]["id"]), "refused", {"answer": ["You can't."]})])
 	check(inventory.command_for(pickup_source, {"role": "inventory"}) == "get helmet", "the answer alone frees the row, without an item line or a clock")
 	router.session = plain
 	frame("MMapper.Char.Item", {"action": "get", "item": "a metal helmet", "text": "You get a metal helmet."})
