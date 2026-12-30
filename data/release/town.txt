@@ -20,8 +20,8 @@ meshy-elven/Valinor_Swan_Haven.glb
 meshy-elven/Valinor_Swan_Haven_Image_0.jpg
 meshy-mannish/Bree_East_Gate_Tower.glb
 meshy-mannish/Bree_East_Gate_Tower_Image_0.jpg
-meshy-mannish/Bree_Village.glb
-meshy-mannish/Bree_Village_Image_0.jpg
+meshy-mannish/Bree_Village.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-mannish/Bree_Village_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 meshy-mannish/Cozy_Cottage.glb
 meshy-mannish/Cozy_Cottage_Image_0.jpg
 meshy-mannish/Gabled_Timber_House.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)

@@ -114,8 +114,8 @@ low_walls/earth-wall-crest.glb
 low_walls/earth-wall-crest_Image_0.jpg
 low_walls/low-wall-elven.glb
 low_walls/low-wall-elven_Image_0.jpg
-low_walls/parapet-elven.glb
-low_walls/parapet-elven_Image_0.jpg
+low_walls/parapet-elven.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+low_walls/parapet-elven_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 low_walls/parapet-mannish.glb
 low_walls/parapet-mannish_Image_0.jpg
 mannish/corner.glb
@@ -192,30 +192,30 @@ rough/wall-course.glb
 rough/wall-course_Image_0.jpg
 rough/wall-half.glb
 rough/wall-half_Image_0.jpg
-rough/wall-variant.glb
-rough/wall-variant_Image_0.jpg
-rough/wall.glb
-rough/wall_Image_0.jpg
+rough/wall-variant.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+rough/wall-variant_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+rough/wall.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+rough/wall_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 timber/gate-leaf.glb
 timber/gate-leaf_Image_0.jpg
 timber/gate.glb
 timber/gate_Image_0.jpg
-timber/post-foot.glb
-timber/post-foot_Image_0.jpg
-timber/post-head.glb
-timber/post-head_Image_0.jpg
-timber/post-shaft.glb
-timber/post-shaft_Image_0.jpg
-timber/wall-braced.glb
-timber/wall-braced_Image_0.jpg
+timber/post-foot.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+timber/post-foot_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+timber/post-head.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+timber/post-head_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+timber/post-shaft.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+timber/post-shaft_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+timber/wall-braced.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+timber/wall-braced_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 timber/wall-course.glb
 timber/wall-course_Image_0.jpg
 timber/wall-half-course.glb
 timber/wall-half-course_Image_0.jpg
 timber/wall-half.glb
 timber/wall-half_Image_0.jpg
-timber/wall.glb
-timber/wall_Image_0.jpg
+timber/wall.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+timber/wall_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 troll/gate.glb  # reserved: the warrens reshaping (FEAT.242; the user, 2026-11-30)
 troll/gate_Image_0.jpg  # reserved: the warrens reshaping (FEAT.242; the user, 2026-11-30)
 troll/wall-gouged.glb  # reserved: the warrens reshaping (FEAT.242; the user, 2026-11-30)

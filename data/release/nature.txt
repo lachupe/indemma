@@ -4,13 +4,13 @@
 # drawn. tools/asset_census.py check fails on a used file missing here.
 castle/Textures/colormap.png
 castle/door.glb
-castle/flag-banner-long.glb
+castle/flag-banner-long.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 castle/flag-pennant.glb
 castle/ground-hills.glb
 castle/ground.glb
 castle/metal-gate.glb
-castle/rocks-large.glb
-castle/rocks-small.glb
+castle/rocks-large.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+castle/rocks-small.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 castle/tower-base.glb
 castle/tower-hexagon-base.glb
 castle/tower-hexagon-mid.glb
@@ -23,11 +23,11 @@ dungeon/barrel.glb
 dungeon/chair.glb
 dungeon/column.glb
 dungeon/pot.glb
-dungeon/shield-round.glb
+dungeon/shield-round.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 dungeon/table.glb
 dungeon/weapon-spear.glb
 dungeon/weapon-sword.glb
-dungeon/wood-support.glb
+dungeon/wood-support.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 fantasytown/Textures/colormap.png
 fantasytown/cart.glb
 fantasytown/fountain-round-detail.glb
@@ -35,7 +35,7 @@ fantasytown/roof-gable-end.glb
 fantasytown/roof-gable.glb
 fantasytown/roof-high-point.glb
 fantasytown/roof-point.glb
-fantasytown/stall-red.glb
+fantasytown/stall-red.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 fantasytown/wall-wood-door.glb
 fantasytown/wall-wood.glb
 fantasytown/watermill.glb
@@ -45,7 +45,7 @@ forest/fence.glb
 forest/flag.glb
 forest/ladder.glb
 forest/plant.glb
-forest/rocks-low.glb
+forest/rocks-low.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 forest/stones.glb
 forest/target.glb
 graveyard/Textures/colormap.png
@@ -53,94 +53,94 @@ graveyard/altar-stone.glb
 graveyard/bench.glb
 graveyard/candle-multiple.glb
 graveyard/coffin.glb
-graveyard/crypt-door.glb
+graveyard/crypt-door.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 graveyard/fire-basket.glb
-graveyard/gravestone-cross.glb
-graveyard/gravestone-round.glb
-graveyard/gravestone-wide.glb
+graveyard/gravestone-cross.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+graveyard/gravestone-round.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+graveyard/gravestone-wide.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 graveyard/hay-bale.glb
-graveyard/iron-fence.glb
+graveyard/iron-fence.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 graveyard/lightpost-single.glb
 graveyard/urn-round.glb
-megakit-bushes/Bush_Common_Flowers.bin
-megakit-bushes/Bush_Common_Flowers.gltf
-megakit-bushes/Flowers.png
-megakit-bushes/Leaves_NormalTree_C.png
-megakit-rocks/PathRocks_Diffuse.png
-megakit-rocks/Pebble_Round_1.bin
-megakit-rocks/Pebble_Round_1.gltf
-megakit-rocks/Pebble_Round_2.bin
-megakit-rocks/Pebble_Round_2.gltf
-megakit-rocks/Pebble_Round_3.bin
-megakit-rocks/Pebble_Round_3.gltf
-megakit-rocks/Pebble_Round_4.bin
-megakit-rocks/Pebble_Round_4.gltf
-megakit-rocks/Pebble_Round_5.bin
-megakit-rocks/Pebble_Round_5.gltf
-megakit-rocks/Pebble_Square_1.bin
-megakit-rocks/Pebble_Square_1.gltf
-megakit-rocks/Pebble_Square_2.bin
-megakit-rocks/Pebble_Square_2.gltf
-megakit-rocks/Pebble_Square_3.bin
-megakit-rocks/Pebble_Square_3.gltf
-megakit-rocks/Pebble_Square_4.bin
-megakit-rocks/Pebble_Square_4.gltf
-megakit-rocks/Pebble_Square_5.bin
-megakit-rocks/Pebble_Square_5.gltf
-megakit-rocks/Pebble_Square_6.bin
-megakit-rocks/Pebble_Square_6.gltf
-megakit-rocks/Rock_Medium_1.bin
-megakit-rocks/Rock_Medium_1.gltf
-megakit-rocks/Rock_Medium_2.bin
-megakit-rocks/Rock_Medium_2.gltf
-megakit-rocks/Rock_Medium_3.bin
-megakit-rocks/Rock_Medium_3.gltf
-megakit-rocks/Rocks_Diffuse.png
+megakit-bushes/Bush_Common_Flowers.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-bushes/Bush_Common_Flowers.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-bushes/Flowers.png  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-bushes/Leaves_NormalTree_C.png  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/PathRocks_Diffuse.png  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Round_1.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Round_1.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Round_2.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Round_2.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Round_3.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Round_3.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Round_4.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Round_4.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Round_5.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Round_5.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_1.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_1.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_2.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_2.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_3.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_3.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_4.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_4.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_5.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_5.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_6.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Pebble_Square_6.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Rock_Medium_1.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Rock_Medium_1.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Rock_Medium_2.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Rock_Medium_2.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Rock_Medium_3.bin  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Rock_Medium_3.gltf  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+megakit-rocks/Rocks_Diffuse.png  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 naturekit/bridge_stone.glb
 naturekit/bridge_wood.glb
 naturekit/canoe.glb
 naturekit/crops_cornStageC.glb
-naturekit/crops_wheatStageB.glb
-naturekit/flower_purpleA.glb
-naturekit/flower_redA.glb
-naturekit/flower_yellowA.glb
+naturekit/crops_wheatStageB.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/flower_purpleA.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/flower_redA.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/flower_yellowA.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 naturekit/grass.glb
 naturekit/grass_large.glb
 naturekit/grass_leafs.glb
-naturekit/grass_leafsLarge.glb
+naturekit/grass_leafsLarge.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 naturekit/log.glb
-naturekit/log_large.glb
-naturekit/mushroom_redGroup.glb
-naturekit/mushroom_tanGroup.glb
-naturekit/path_stone.glb
-naturekit/path_stoneCircle.glb
+naturekit/log_large.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/mushroom_redGroup.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/mushroom_tanGroup.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/path_stone.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/path_stoneCircle.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 naturekit/plant_flatShort.glb
-naturekit/plant_flatTall.glb
-naturekit/rock_largeA.glb
-naturekit/rock_largeB.glb
-naturekit/rock_largeC.glb
-naturekit/rock_largeD.glb
-naturekit/rock_largeE.glb
-naturekit/rock_largeF.glb
-naturekit/rock_smallA.glb
-naturekit/rock_smallB.glb
-naturekit/rock_smallC.glb
-naturekit/rock_smallFlatA.glb
-naturekit/rock_tallA.glb
-naturekit/rock_tallB.glb
-naturekit/rock_tallC.glb
-naturekit/rock_tallE.glb
-naturekit/rock_tallG.glb
-naturekit/rock_tallH.glb
-naturekit/rock_tallI.glb
-naturekit/rock_tallJ.glb
-naturekit/statue_block.glb
-naturekit/statue_columnDamaged.glb
-naturekit/stone_largeA.glb
-naturekit/stone_largeC.glb
-naturekit/stone_smallA.glb
-naturekit/stone_tallB.glb
-naturekit/stump_old.glb
+naturekit/plant_flatTall.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_largeA.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_largeB.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_largeC.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_largeD.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_largeE.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_largeF.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_smallA.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_smallB.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_smallC.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_smallFlatA.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_tallA.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_tallB.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_tallC.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_tallE.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_tallG.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_tallH.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_tallI.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/rock_tallJ.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/statue_block.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/statue_columnDamaged.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/stone_largeA.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/stone_largeC.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/stone_smallA.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/stone_tallB.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+naturekit/stump_old.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 naturekit/tree_default.glb
 naturekit/tree_default_dark.glb
 naturekit/tree_default_fall.glb
@@ -175,17 +175,17 @@ survival/chest.glb
 survival/fence-fortified.glb
 survival/grass.glb
 survival/resource-planks.glb
-survival/resource-stone-large.glb
-survival/rock-a.glb
-survival/rock-b.glb
-survival/rock-c.glb
-survival/rock-flat-grass.glb
-survival/rock-flat.glb
+survival/resource-stone-large.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+survival/rock-a.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+survival/rock-b.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+survival/rock-c.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+survival/rock-flat-grass.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+survival/rock-flat.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 survival/signpost.glb
 survival/tent.glb
 survival/tool-hammer.glb
-survival/tool-pickaxe.glb
-survival/tree-autumn-tall.glb
+survival/tool-pickaxe.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+survival/tree-autumn-tall.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 survival/tree-trunk.glb
 survival/tree.glb
 survival/workbench-anvil.glb

@@ -1182,14 +1182,14 @@ meshy-models-1119/Minhiriath_Castle_Whole.glb
 meshy-models-1119/Minhiriath_Castle_Whole_Image_0.jpg
 meshy-models-1121-light/Light_Boulder.glb
 meshy-models-1121-light/Light_Boulder_Image_0.jpg
-meshy-models-1121-light/Light_Fence_Split_Rail.glb
-meshy-models-1121-light/Light_Fence_Split_Rail_Image_0.jpg
-meshy-models-1121-light/Light_Fence_Wattle.glb
-meshy-models-1121-light/Light_Fence_Wattle_Image_0.jpg
-meshy-models-1121-light/Light_Gate_Field.glb
-meshy-models-1121-light/Light_Gate_Field_Image_0.jpg
-meshy-models-1121-light/Light_Gate_Palisade.glb
-meshy-models-1121-light/Light_Gate_Palisade_Image_0.jpg
+meshy-models-1121-light/Light_Fence_Split_Rail.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-models-1121-light/Light_Fence_Split_Rail_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-models-1121-light/Light_Fence_Wattle.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-models-1121-light/Light_Fence_Wattle_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-models-1121-light/Light_Gate_Field.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-models-1121-light/Light_Gate_Field_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-models-1121-light/Light_Gate_Palisade.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-models-1121-light/Light_Gate_Palisade_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 meshy-models-1121-light/Light_Leaf_Crown.glb
 meshy-models-1121-light/Light_Leaf_Crown_Image_0.jpg
 meshy-models-1121-light/Light_Log.glb
@@ -1212,8 +1212,8 @@ meshy-models-1121-light/Light_Tree_Dead_Tall.glb
 meshy-models-1121-light/Light_Tree_Dead_Tall_Image_0.jpg
 meshy-models-1121-light/Light_Tree_Fir.glb
 meshy-models-1121-light/Light_Tree_Fir_Image_0.jpg
-meshy-models-1121-light/Light_Tree_Mallorn.glb
-meshy-models-1121-light/Light_Tree_Mallorn_Image_0.jpg
+meshy-models-1121-light/Light_Tree_Mallorn.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-models-1121-light/Light_Tree_Mallorn_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 meshy-models-1121-light/Light_Tree_Pine.glb
 meshy-models-1121-light/Light_Tree_Pine_Image_0.jpg
 meshy-models-1121-light/Light_Tree_Round_Dark.glb
@@ -1609,14 +1609,14 @@ meshy-ruins-props/Spider_Egg_Sacs.glb
 meshy-ruins-props/Spider_Egg_Sacs_Image_0.jpg
 meshy-ruins-props/Stone_Blocks_Pile.glb
 meshy-ruins-props/Stone_Blocks_Pile_Image_0.jpg
-meshy-rustic-lod/Rustic_Bush_A_Lod.glb
-meshy-rustic-lod/Rustic_Bush_B_Lod.glb
-meshy-rustic-lod/Rustic_Bush_C_Lod.glb
-meshy-rustic-lod/Rustic_Bush_D_Lod.glb
-meshy-rustic-lod/Rustic_Bush_Double_Lod.glb
-meshy-rustic-lod/Rustic_Bush_E_Lod.glb
-meshy-rustic-lod/Rustic_Bush_F_Lod.glb
-meshy-rustic-lod/Rustic_Bush_Wide_Lod.glb
+meshy-rustic-lod/Rustic_Bush_A_Lod.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-rustic-lod/Rustic_Bush_B_Lod.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-rustic-lod/Rustic_Bush_C_Lod.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-rustic-lod/Rustic_Bush_D_Lod.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-rustic-lod/Rustic_Bush_Double_Lod.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-rustic-lod/Rustic_Bush_E_Lod.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-rustic-lod/Rustic_Bush_F_Lod.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-rustic-lod/Rustic_Bush_Wide_Lod.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 meshy-rustic/Rustic_Banner_Post.glb
 meshy-rustic/Rustic_Banner_Post_Image_0.jpg
 meshy-rustic/Rustic_Banner_Post_Image_2.jpg
@@ -1674,10 +1674,10 @@ meshy-rustic/Rustic_Crate_Small_Image_2.jpg
 meshy-rustic/Rustic_Drying_Rack.glb
 meshy-rustic/Rustic_Drying_Rack_Image_0.jpg
 meshy-rustic/Rustic_Drying_Rack_Image_2.jpg
-meshy-rustic/Rustic_Drying_Rack_Leaning_Image_0.jpg
-meshy-rustic/Rustic_Drying_Rack_Leaning_Image_2.jpg
-meshy-rustic/Rustic_Drying_Rack_Long_Image_0.jpg
-meshy-rustic/Rustic_Drying_Rack_Long_Image_2.jpg
+meshy-rustic/Rustic_Drying_Rack_Leaning_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-rustic/Rustic_Drying_Rack_Leaning_Image_2.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-rustic/Rustic_Drying_Rack_Long_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-rustic/Rustic_Drying_Rack_Long_Image_2.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 meshy-rustic/Rustic_Fence_Broken.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Fence_Broken_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Fence_Broken_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
@@ -2057,10 +2057,10 @@ meshy-trees-1119/Tree_Holly.glb
 meshy-trees-1119/Tree_Holly_Image_0.jpg
 meshy-trees-1119/Tree_Holly_LOD1.glb
 meshy-trees-1119/Tree_Holly_LOD2.glb
-meshy-trees-1119/Tree_Mallorn.glb
-meshy-trees-1119/Tree_Mallorn_Image_0.jpg
-meshy-trees-1119/Tree_Mallorn_LOD1.glb
-meshy-trees-1119/Tree_Mallorn_LOD2.glb
+meshy-trees-1119/Tree_Mallorn.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-trees-1119/Tree_Mallorn_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-trees-1119/Tree_Mallorn_LOD1.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
+meshy-trees-1119/Tree_Mallorn_LOD2.glb  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 meshy-trees-1119/Tree_Pine.glb
 meshy-trees-1119/Tree_Pine_Image_0.jpg
 meshy-trees-1119/Tree_Pine_LOD1.glb
@@ -2118,7 +2118,7 @@ meshy-troll-warrens/Troll_Timber_Supports.glb.import
 meshy-troll-warrens/Troll_Timber_Supports_Image_0.jpg
 meshy-troll-warrens/Troll_Timber_Supports_Image_0.jpg.import
 meshy-urgent/Cave_Mouth_Overhang_Rock.glb
-meshy-urgent/Cave_Mouth_Overhang_Rock_8k_Image_0.jpg
+meshy-urgent/Cave_Mouth_Overhang_Rock_8k_Image_0.jpg  # reserved: FIX.964: only a list of all models named it, not in list a or c: the user retires or binds it
 meshy-urgent/Cave_Mouth_Overhang_Rock_Image_0.jpg
 meshy-urgent/Column_Stump_Ruin.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-urgent/Column_Stump_Ruin_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
