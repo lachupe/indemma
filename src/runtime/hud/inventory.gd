@@ -1019,8 +1019,11 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 	if operations.active:
 		if source.is_empty() or target.is_empty():
 			return false
+		if commands.size() > 1 and source.get("role") != "ground":
+			window.say("Not moved: the window is still reading. Try again in a moment.", HudStyle.ink(null, &"warning"))
+			return false
 		_queued_move = {"command": command, "copies": commands.size(), "source": source.duplicate(true), "target": target.duplicate(true)}
-		if confirmed_mode and model.predict(source, target, commands.size()):
+		if confirmed_mode and model.predict(source, target, 1):
 			refresh_if_open()
 		window.say("Move queued until the current refresh finishes…")
 		return true
