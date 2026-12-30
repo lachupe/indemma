@@ -348,6 +348,7 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 		FrameBudget.end(&"z.some")
 		FrameBudget.begin(&"z.end")
 		known = gather_end(state)
+		print("SIZES rooms=%d holes=%d claims=%d" % [state["rooms"].size(), state["holes"].size(), SpaceRead.footprints(catalogue.layout, space).size()])
 		FrameBudget.end(&"z.end")
 		if not known.is_empty():
 			remember(key, known)
@@ -688,7 +689,10 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	FrameBudget.begin(&"z.front_land")
 	var land: Dictionary = front_land(catalogue, overlay, space)
 	FrameBudget.end(&"z.front_land")
+	FrameBudget.begin(&"z.claims")
 	var claims: Dictionary = SpaceRead.footprints(layout, space)
+	FrameBudget.end(&"z.claims")
+	FrameBudget.begin(&"z.claim_loop")
 	for cell: Vector3i in claims:
 		if cell.z == storey and DiscoveryPolicy.of(catalogue).space_drawn(catalogue, StringName(str(claims[cell]))):
 			var rect: Rect2 = SurroundMesh.window_rect(RectIndex.cell_rect(cell), origin)
@@ -701,6 +705,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				else footprint_cut(cell, [] as Array[Rect2])
 			for cut: Rect2 in cuts:
 				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": RectIndex.units(cell - origin).y, "sky": ""})
+	FrameBudget.end(&"z.claim_loop")
 	FrameBudget.begin(&"z.chimney")
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
 	FrameBudget.end(&"z.chimney")
@@ -718,9 +723,11 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	FrameBudget.end(&"z.works")
 	if not works.is_empty():
 		look["earthworks"] = works
+	FrameBudget.begin(&"z.land_file")
 	var frame_land: FrameLandFile = FrameLandFile.of(catalogue)
 	if bool(state["land"]) and not frame_land.cap_of(space, storey).is_empty(): look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin, "storey": storey}
 	if not frame_land.shell_plane(space, storey).is_empty(): look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin}
+	FrameBudget.end(&"z.land_file")
 	if bool(state["has_sea"]) and not bool(state["land"]):
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
 		if not is_nan(level):

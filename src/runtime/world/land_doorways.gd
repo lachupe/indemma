@@ -26,7 +26,9 @@ static func gaps_of(catalogue: MapCatalogue, id: String) -> Array:
 	var asked: Array = []
 	var steps: Array[Dictionary] = [] as Array[Dictionary]
 	if not layout.ground.surfaced(id):
+		FrameBudget.begin(&"z.steps_across")
 		steps = MapRoomView.steps_across(catalogue, id, layout.realised(id))
+		FrameBudget.end(&"z.steps_across")
 	for side: int in range(steps.size()):
 		var step: Dictionary = steps[side]
 		if not bool(step.get("face", false)):
@@ -35,7 +37,10 @@ static func gaps_of(catalogue: MapCatalogue, id: String) -> Array:
 			var facing: String = Grid.SIDES[side if owner == id else (side + 2) % 4]
 			if DiscoveryPolicy.row_conceals(WayRecords.side_row(catalogue, str(owner), facing)):
 				asked.append([str(owner), facing, kept(catalogue, str(owner), facing)])
-		for opening: Vector3 in MapRoomView.step_openings(catalogue, id, side, step):
+		FrameBudget.begin(&"z.openings")
+		var openings := MapRoomView.step_openings(catalogue, id, side, step)
+		FrameBudget.end(&"z.openings")
+		for opening: Vector3 in openings:
 			if opening.z > 0.0:
 				gaps.append([side, opening])
 	catalogue.derived_set(KEPT, id, {"stamp": stamp, "asked": asked, "gaps": gaps})
