@@ -50,3 +50,7 @@ Seen on a first read of the pages, 2026-12-28 (against the branches of FEAT.797,
 Updated: 2026-12-28 (Europe/Berlin)
 Next action: wait for the landings of 2026-12-28, then read all pages against main.
 Blockers / unverified: FEAT.797, 798, 801, 812 not on main at 02:09.
+
+## State 2026-12-30
+
+Commit 4ce98f2719 (on main) re-made every page's picture from today's game and corrected the texts, the action panel page among them. Still missing: no page names the right-hand column. The remaining work is that page, with the War button of FEAT.918, and a recheck of the texts against main.
