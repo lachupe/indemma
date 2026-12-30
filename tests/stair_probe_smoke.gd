@@ -54,6 +54,7 @@ func run() -> void:
 func look(map: MapCatalogue, lo: String, hi: String, low: bool) -> void:
 	app.navigator.confirm_room(lo if low else hi, true)
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
+	app.camera_controller.set_first_person(true)
 	await create_timer(1.5).timeout
 	var way: Dictionary = RoomAnchors.placed_ways(map, lo, ["up"])["up"]["ground_way"]
 	var points: PackedVector3Array = way["profile"]
