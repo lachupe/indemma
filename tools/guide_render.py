@@ -49,7 +49,7 @@ def keys_in_the_world(_shots_dir, by_cmd):
 
     bx, by = 630, 390
     g.slots(s, bx, by)
-    for i, (badge, word) in enumerate(((k_q1, "open gate"), (k_q2, "kill orc"), (k_q3, "flee"))):
+    for i, (badge, word) in enumerate(((k_q1, "open gate"), (k_q2, "rescue Sam"), (k_q3, "escape"))):
         x0 = bx + 20 + i * 182
         s.rrect((x0, by - 72, x0 + 166, by - 14), 10, fill=g.GOLD, outline=g.INK, width=3.0, seed=20 + i)
         s.rrect((x0 + 8, by - 96, x0 + 88, by - 64), 6, fill=g.DARK, outline=g.INK, width=2.0, seed=30 + i)
@@ -112,16 +112,16 @@ def words_and_commands(shots_dir, by_cmd):
 
     src = shot_path(shots_dir, "hud-calm.png") or shot_path(shots_dir, "transcript.png")
     if src:
-        g.pin(s, src, (0, 480, 760, 1080), 370, 38, 520, 410, -0.8, "the Log (filtered) and command line", 2, true_colour=True)
+        g.pin(s, src, (0, 862, 520, 1080), 370, 96, 540, 226, -0.8, "the Log (filtered) and command line", 2, true_colour=True)
     else:
         g.terminal(s, 420, 80, 460, 390, seed=2)
 
     g.note(s, (36, 76), "Log (default):\nshort filtered lines\n— chat, combat &\nevents, not room spam", 23, 1.5)
-    g.arrow(s, (286, 162), (436, 272), -20, 3)
+    g.arrow(s, (286, 162), (392, 262), -20, 3)
 
     b_ent = g.key_combo(s, 72, 376, k_enter, size=52, seed=4)
     g.note(s, (76, 444), "to type", 26, -1.5)
-    g.arrow(s, (b_ent[2] + 14, 404), (432, 434), 18, 5)
+    g.arrow(s, (b_ent[2] + 14, 404), (392, 312), 10, 5)
 
     g.key_combo(s, 946, 98, k_esc, size=50, seed=6, lit=False)
     g.note(s, (946, 162), "leave command line", 23, 1.2)
@@ -238,10 +238,10 @@ def two_keyboards(shots_dir, by_cmd):
         for c, digit in enumerate(row):
             g.key_combo(s, pad_x + c * 52, pad_y + r * 52, digit, size=44, seed=30 + r * 3 + c)
 
-    s.rrect((944, 404, 1168, 492), 12, fill=(244, 234, 206), outline=g.INK, width=2.4, seed=40)
+    s.rrect((944, 404, 1128, 492), 12, fill=(244, 234, 206), outline=g.INK, width=2.4, seed=40)
     s.text((966, 420), "oe n", g.MONO, 22, g.INK)
     s.text((966, 452), "tt hello", g.MONO, 22, g.INK)
-    g.mascot(s, 1186, 540, 0.9, "point", seed=41)
+    g.mascot(s, 1196, 552, 0.9, "point", seed=41)
     return s
 
 
@@ -249,24 +249,27 @@ def doors(shots_dir, by_cmd):
     s = g.blank(63)
     k_q1 = g.key_for_command(by_cmd, lambda c: c == "#quick 1", "Alt+1")
     k_q6 = g.key_for_command(by_cmd, lambda c: c == "#quick 6", "Alt+6")
-    src = shot_path(shots_dir, "bar-fight.png") or shot_path(shots_dir, "bar-door.png")
-    if src:
-        g.pin(s, src, (400, 810, 1520, 1080), 170, 38, 940, 226, -0.5, "contextual quick actions appear above your twelve slots", 2, true_colour=True)
+    door = shot_path(shots_dir, "bar-door.png")
+    fight = shot_path(shots_dir, "bar-fight.png")
+    if door and fight:
+        g.pin(s, door, (690, 880, 1230, 1080), 60, 38, 560, 208, -0.5, "at a shut gate", 2, true_colour=True)
+        g.pin(s, fight, (930, 880, 1470, 1080), 666, 38, 560, 208, 0.5, "in a fight", 3, true_colour=True)
     else:
         g.slots(s, 360, 240)
 
-    g.note(s, (56, 338), "next to a door:", 23, 0.8)
-    for i, label in enumerate(("Open", "Close", "Call", "Say open", "Lock", "Pick")):
-        x0 = 248 + i * 144
-        s.rrect((x0, 328, x0 + 130, 372), 8, fill=g.GOLD, outline=g.INK, width=2.4, seed=20 + i)
-        g.note(s, (x0 + 65, 337), label, 21, 0, anchor="ma")
+    g.note(s, (56, 338), "at a shut door:", 23, 0.8)
+    x0 = 248
+    for i, label in enumerate(("Open", "Unlock", "Pick", "Call", "Say open")):
+        s.rrect((x0, 328, x0 + 140, 372), 8, fill=g.GOLD, outline=g.INK, width=2.4, seed=20 + i)
+        g.note(s, (x0 + 70, 337), label, 21, 0, anchor="ma")
+        x0 += 156
 
     g.note(s, (56, 404), "in a fight:", 23, -0.8)
-    for i, label in enumerate(("Rescue friend", "Flee", "Escape")):
-        w = 186 if i == 0 else 130
-        x0 = 248 + (0 if i == 0 else 204 + (i - 1) * 144)
+    x0 = 248
+    for i, (label, w) in enumerate((("Rescue a friend", 200), ("Escape", 140))):
         s.rrect((x0, 394, x0 + w, 438), 8, fill=g.GOLD, outline=g.INK, width=2.4, seed=30 + i)
         g.note(s, (x0 + w // 2, 403), label, 21, 0, anchor="ma")
+        x0 += w + 16
 
     g.note(s, (56, 480), f"keys {k_q1} to {k_q6} run quick buttons", 24, 1.0)
     g.note(s, (56, 526), "#quick NAME=COMMAND adds one of your own", 22, -0.6, path=g.MONO)

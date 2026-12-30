@@ -180,9 +180,6 @@ func set_body(model: String) -> void:
 	figure_stage.present(figure)
 	figure.configure_creature({"model": model, "height": FIGURE_HEIGHT, "tint": Color(0.5, 0.5, 0.5)}, "")
 	figure.rotation.y = FIGURE_TURN
-	for child: Node in figure.get_children():
-		if child is MeshInstance3D and (child as MeshInstance3D).mesh is TorusMesh:
-			(child as MeshInstance3D).visible = false
 	if is_instance_valid(figure.plate):
 		figure.plate.visible = false
 	dress_figure()

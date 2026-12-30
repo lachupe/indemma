@@ -4,9 +4,7 @@ extends Node3D
 # Someone standing in a room: the player, a mob, a member of the group.
 #
 # The body is a rigged character rather than a capsule, and the animation follows what the
-# figure is actually doing -- standing, or walking while the move tween runs. Identity stays
-# readable from above through a tinted ring at the feet, because a stylised character seen
-# from the map camera is otherwise hard to pick out of a crowd.
+# figure is actually doing -- standing, or walking while the move tween runs.
 #
 # What a figure shows follows what MUME says of it (set_pose), what it does (act), how fast it
 # goes (move_path) and what it sits on (set_mounted). A position MUME holds for a while -- sitting,
@@ -524,8 +522,6 @@ var spirit: bool = false
 var first_person: bool = false
 
 var animator: AnimationPlayer
-## Falls back to the old capsule when the character pack is absent.
-var stylised: bool = false
 ## The profile stage always uses the detailed player texture, regardless of world quality.
 var high_quality_preview: bool = false
 ## What this figure goes back to when it is not walking somewhere.
@@ -650,7 +646,6 @@ func configure_creature(appearance: Dictionary, title: String) -> void:
 				attach_accessory(str(accessory.get("kind", "")), accessory)
 			else:
 				attach_accessory(str(entry), {})
-	marks.mark(tint)
 	plate.position.y = height + 0.32
 	if plate.get_parent() == null:
 		add_child(plate)
@@ -661,7 +656,6 @@ func configure(tint: Color, title: String, identity: String = "") -> void:
 	_height = HEIGHT
 	if not BodyModel.build_character(self, identity):
 		BodyModel.build_capsule(self, MaterialLibrary.standard(tint, 0.65))
-	marks.mark(tint)
 	plate.position.y = HEIGHT + 0.32
 	if plate.get_parent() == null:
 		add_child(plate)
@@ -707,7 +701,6 @@ func rebody(appearance: Dictionary, title: String) -> void:
 		remove_child(child)
 		child.queue_free()
 	animator = null
-	stylised = false
 	clips.clear()
 	action_clips.clear()
 	own_clips.clear()
@@ -912,13 +905,15 @@ static func base(pose: String) -> String:
 		return "idle"
 	return pose
 
-## What a figure is to the player, shown as a thin ring on the ground outside the target's (set_bond()): nothing,
-## a player of their group, a follower of theirs, the follower their orders go to.
-enum Bond { NONE, GROUP, FOLLOWER, PICKED }
-const BOND_COLOURS: Array[Color] = [Color.BLACK, Color(0.56, 0.84, 0.62), Color(0.56, 0.84, 0.62), Color(0.96, 0.80, 0.42)]
-## The ring's inner and outer radius: a group's player and a follower, and the wider one of the follower picked.
-const BOND_RING := Vector2(0.64, 0.69)
-const BOND_RING_PICKED := Vector2(0.62, 0.73)
+## What a figure is to the player, shown as a thin faint ring on the ground outside the target's (set_bond()): nothing,
+## a player of their group, a follower of theirs, the follower their orders go to, the player themselves.
+enum Bond { NONE, GROUP, FOLLOWER, PICKED, SELF }
+const BOND_COLOURS: Array[Color] = [Color.BLACK, Color(0.56, 0.84, 0.62), Color(0.56, 0.84, 0.62), Color(0.96, 0.80, 0.42),
+	Color(0.24, 0.8, 0.82)]
+## The ring's inner and outer radius: a group's player, a follower and oneself, and the wider one of the follower picked.
+const BOND_RING := Vector2(0.655, 0.675)
+const BOND_RING_PICKED := Vector2(0.645, 0.685)
+const BOND_ALPHA: float = 0.35
 var bond: Bond = Bond.NONE
 
 ## One of the player's own who is close to death (TODO 12.3; CombatGroup.mark_group()): the ring is the wider

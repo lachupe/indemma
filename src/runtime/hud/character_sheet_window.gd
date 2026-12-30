@@ -123,10 +123,10 @@ class AgeGauge extends HBoxContainer:
 
 var head: HBoxContainer
 var age_gauge := AgeGauge.new()
+var foot: HBoxContainer
 var close_button := Button.new()
 var window_title := HudStyle.text("Character", HudStyle.WINDOW_SIZE, &"title")
 var refresh_button := Button.new()
-var head_actions := HBoxContainer.new()
 var status := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var lead := HudStyle.text(NONE, HudStyle.WINDOW_SIZE, &"title")
 var lead_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
@@ -176,21 +176,17 @@ func _init() -> void:
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(page)
-	head_actions.alignment = BoxContainer.ALIGNMENT_END
-	head_actions.add_theme_constant_override("separation", HudStyle.GAP)
-	freshness_line.name = "Freshness"
-	freshness_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	freshness_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	freshness_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	freshness_line.clip_text = true
-	freshness_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	freshness_line.mouse_filter = Control.MOUSE_FILTER_STOP
-	freshness_line.visible = false
-	head_actions.add_child(freshness_line)
 	refresh_button.name = "RefreshButton"
-	add_button(head_actions, refresh_button, "Refresh", REFRESH)
+	refresh_button.custom_minimum_size = Vector2(HudStyle.WINDOW_HIT, HudStyle.WINDOW_HIT)
+	refresh_button.tooltip_text = "Refresh character sheet"
+	refresh_button.text = "↻"
+	refresh_button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	refresh_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	HudStyle.keep_keys_away(refresh_button)
+	refresh_button.pressed.connect(func() -> void: command_requested.emit(REFRESH))
+	buttons[REFRESH] = [refresh_button]
 	close_button.name = "CloseButton"
-	head = HudStyle.window_head(window_title, func() -> void: closed.emit(), [head_actions] as Array[Control], close_button)
+	head = HudStyle.window_head(window_title, func() -> void: closed.emit(), [refresh_button] as Array[Control], close_button)
 	page.add_child(head)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -211,10 +207,31 @@ func _init() -> void:
 	var right := add_column()
 	build_combat_and_vitals(left)
 	build_right_cards(right)
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.custom_minimum_size = Vector2(COLUMN_LEAST, 0)
+
+	foot = HudStyle.window_foot([])
+	foot.custom_minimum_size.y = WindowShell.FOOT_HEIGHT
+	foot.visible = false
+	status.name = "Status"
+	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	status.clip_text = true
+	status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	status.visible = false
-	column.add_child(status)
+	freshness_line.name = "Freshness"
+	freshness_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	freshness_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	freshness_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	freshness_line.clip_text = true
+	freshness_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	freshness_line.mouse_filter = Control.MOUSE_FILTER_STOP
+	freshness_line.visible = false
+	freshness_line.visibility_changed.connect(_sync_foot_visibility)
+	var gap_idx: int = foot.get_node("Gap").get_index()
+	foot.add_child(status)
+	foot.move_child(status, gap_idx)
+	foot.add_child(freshness_line)
+	foot.move_child(freshness_line, gap_idx + 1)
+	page.add_child(foot)
 
 func build_lead() -> Control:
 	var card := PanelContainer.new()
@@ -844,10 +861,15 @@ func button_for(command: String) -> Button:
 	var found: Array = buttons.get(command, [])
 	return found[0] if not found.is_empty() else null
 
+func _sync_foot_visibility() -> void:
+	if foot != null:
+		foot.visible = status.visible or freshness_line.visible
+
 func say(text: String, colour: Color = HudStyle.ink(null, &"text_dim")) -> void:
 	status.text = text
 	status.visible = not text.is_empty()
 	status.add_theme_color_override("font_color", colour)
+	_sync_foot_visibility()
 
 func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes: CharModes = null) -> void:
 	var said := func(key: String) -> Variant: return sheet.value(key) if sheet != null else null
@@ -1150,6 +1172,7 @@ func say_freshness() -> void:
 	freshness_line.text = ("Out of date: %s" % ", ".join(old)) if not old.is_empty() else ""
 	freshness_line.tooltip_text = freshness_line.text
 	freshness_line.visible = not old.is_empty()
+	_sync_foot_visibility()
 
 func set_part(id: String, lines: PackedStringArray, freshness: String) -> void:
 	texts[id] = "\n".join(lines)

@@ -660,6 +660,8 @@ func crowned_rooms() -> Dictionary[String, bool]:
 func undrawn(rooms: PackedStringArray) -> bool:
 	var housed := false
 	for id: String in rooms:
+		if local_spaces.under_shell(id):
+			return false
 		var lid: MapRoof = window.lid_of(id)
 		if lid != null and lid.draws_walls_of(id):
 			return false
@@ -677,6 +679,8 @@ func walls_state() -> int:
 	for lid: MapRoof in lids:
 		if lid.draws_walls() or (not lid.bodied.is_empty() and lid.visible and not lid.taken_inside):
 			state = state * 31 + lid.get_instance_id()
+	for root: LocalSpaceRoot in local_spaces.shelled_roots():
+		state = state * 31 + root.shell.get_instance_id()
 	return state
 
 static func lid_covers(roof: MapRoof, eye: Vector3, focus: Vector3) -> bool:

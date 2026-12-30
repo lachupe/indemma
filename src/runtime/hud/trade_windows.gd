@@ -230,7 +230,9 @@ func open_trophies() -> void:
 	var target: TrophiesWindowScript = ensure_trophies()
 	target.open()
 	on_top(target)
-	if state.trophies.is_empty():
+	var queries: DialogQueries = ctx.session.readers.dialog_queries if ctx != null and ctx.session.readers != null else null
+	var stale: bool = queries == null or not queries.is_fresh("trophies")
+	if state.trophies.is_empty() or stale:
 		target.ask("char.trophies", {}, AutoCommands.SOURCE_TROPHIES, "trop")
 
 func trophies_open() -> bool:
@@ -454,10 +456,8 @@ func show_item(number: int, on_text: Callable) -> bool:
 	var text: String = "show %d" % number
 	var reader: QuietRead = ctx.session.quiet
 	if reader == null or reader.quiet < 1:
-		var went: bool = ctx.commands.send_to_mume(text, true)
-		if went:
-			on_text.call("Asked; the keeper's answer is in the Log.")
-		return went
+		on_text.call("Show is unavailable without quiet reads.")
+		return false
 	var way: QuietRead.Way = reader.ask_dialog(text, func(reply: Dictionary) -> void:
 		var lines: PackedStringArray = []
 		for line: Variant in reply.get("lines", []):
@@ -473,6 +473,10 @@ func show_item(number: int, on_text: Callable) -> bool:
 func on_answer_ended(op: Dictionary) -> void:
 	var id: String = str(op.get("id", ""))
 	var how: String = str(op.get("status", ""))
+	if str(op.get("action", "")) == "char.trophies" and how == "done":
+		var queries: DialogQueries = ctx.session.readers.dialog_queries if ctx != null and ctx.session.readers != null else null
+		if queries != null:
+			queries.mark_fresh_kind("trophies")
 	if char_items != null and str(op.get("action", "")).begins_with("shop.") and TradeState.may_have_gone_through(op):
 		char_items.carried_unknown()
 		char_items.want_carried()

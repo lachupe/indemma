@@ -8,6 +8,7 @@ signal comms_pin_changed(on: bool)
 signal view_kept
 signal laid_out
 signal exits_peek_changed(active: bool)
+signal things_peek_changed(active: bool)
 
 const INSET: float = 0.0
 const BOTTOM_INSET: float = 4.0
@@ -72,6 +73,8 @@ var _menu_panel_empty := StyleBoxEmpty.new()
 var group_shown: bool = true
 var hints := KeyHints.new()
 var hints_layer := CanvasLayer.new()
+## How long Alt is held before the room's usable things show: a chord (Alt+W) comes sooner and shows nothing.
+const THINGS_PEEK_AFTER: float = 0.3
 var peeks := Peeks.new()
 var cycle_strip := CycleStrip.new()
 var bindings: InputBindings = InputBindings.as_shipped()
@@ -102,6 +105,7 @@ var strip := QuickStrip.new()
 var doors := DoorRow.new()
 var quick := QuickButtons.new()
 var effects := EffectsStrip.new()
+var needs := NeedOffers.new()
 var frame_effects := CharacterEffects.new()
 var stats := StatsBar.new()
 var messages := FloatingMessages.new()
@@ -279,6 +283,12 @@ func _ready() -> void:
 	add_child(peeks)
 	peeks.add(hints.peek())
 	peeks.add(TimeGutter.peek(func() -> ConsolePanel: return console))
+	var things_peek := Peeks.Peek.new()
+	things_peek.name = "things"
+	things_peek.show_after = THINGS_PEEK_AFTER
+	things_peek.show = func() -> void: things_peek_changed.emit(true)
+	things_peek.hide = func() -> void: things_peek_changed.emit(false)
+	peeks.add(things_peek)
 	var exits_peek := Peeks.Peek.new()
 	exits_peek.name = "exits"
 	exits_peek.show_after = 0.0
@@ -911,6 +921,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	effects.bind(sheet.affects if sheet != null else null, spell_buttons, send, session_gate)
 	notices.bind(sheet.affects if sheet != null else null, icons, sheet.needs if sheet != null else null, session_gate,
 		reaction_places.warn)
+	notices.timer_of = effects.countdown
 
 func bind_profiles(store: ProfileStore) -> void:
 	if store == null:
@@ -933,6 +944,11 @@ func bind_actions(model: ActionModel, session_gate: SessionGate) -> void:
 	smart.bind_actions(model)
 	effects.bind_actions(model)
 	notice().bind(model, session_gate)
+
+func bind_items(items: NeedOffers.CharItemsScript) -> void:
+	needs.bind(quick, effects.flags, items)
+	if not effects.refreshed.is_connected(needs.sync):
+		effects.refreshed.connect(needs.sync)
 
 func bind_pk(switch: PkSwitch) -> void:
 	if switch == null:
@@ -1205,11 +1221,9 @@ func place_text_overlays(log_right: float, corner_left: float, bars_top: float, 
 	if is_instance_valid(skill_intel):
 		skill_intel.set_covered(transcript_covers_screen())
 		if skill_intel.visible:
-			var room: float = corner_region(WindowPlace.CORNER_LEAST).end.x - log_right - MARGIN
-			var wide: float = clampf(room, WindowPlace.CORNER_LEAST.x, SkillIntelWindow.PREFERRED_WIDTH)
-			var corner: Rect2 = corner_region(Vector2(wide, WindowPlace.CORNER_LEAST.y))
+			var intel_area: Rect2 = window_area()
 			var comms_rect: Rect2 = Rect2(comms_drawer.position, comms_drawer.size) if is_instance_valid(comms_drawer) and comms_drawer.visible else Rect2()
-			skill_intel.place_at_default(SkillIntelWindow.default_rect(corner, log_right + MARGIN, maxf(under_map() + MARGIN, top_bar_end), MARGIN, comms_rect))
+			skill_intel.place_at_default(SkillIntelWindow.anchored_rect(intel_area, skill_intel.preferred_size(), MARGIN, comms_rect))
 	if is_instance_valid(prompt_field) and prompt_field.visible:
 		var bottom_offset: float = PromptField.DEFAULT_BOTTOM_OFFSET
 		var shift_x: float = 0.0

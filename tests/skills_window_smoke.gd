@@ -52,6 +52,10 @@ func run() -> void:
 	check(str(skills.rows["bash"]["kind"]) == "skill", "the kind outlives a new table")
 	skills.receive(Protocol.MMAPPER_CHAR_SKILLS, TABLE)
 	check(skills.exact_pct("bash") == 68, "back in the band, the figure is trusted again")
+	skills.receive(Protocol.MMAPPER_CHAR_SKILLS, {"sessionsLeft": 3, "complete": false, "paged": true, "rows": [TABLE["rows"][0]]})
+	check(skills.rows.size() == 5 and not skills.whole, "a table the pager cut takes no line away: %s" % [skills.rows.keys()])
+
+	skills.receive(Protocol.MMAPPER_CHAR_SKILLS, TABLE)
 
 	# The window.
 	var window: Control = WindowScript.new()
@@ -114,8 +118,8 @@ func run() -> void:
 	card.free()
 	bare.free()
 	var prac: Button = window.get("refresh_button")
-	check(prac.text == "Refresh" and prac.name == "RefreshSkills" and prac.get_parent() == window.get("head_row"),
-		"Refresh stands in the head (T4): %s" % prac.text)
+	check(prac.text == "↻" and prac.name == "RefreshSkills" and prac.get_parent() == window.get("head_row"),
+		"Refresh stands in the head: %s" % prac.text)
 	# The picked row's difficulty and class stand under the list (K2).
 	var missile: ListRow = window.call("row_of", "magic missile")
 	missile.picked.emit(missile)
@@ -163,6 +167,16 @@ func run() -> void:
 	check(str(shown.get("summary").text).contains("kept from"), "and says it is kept: %s" % shown.get("summary").text)
 	check(not fresh.known and fresh.knows("bash") == ActionFacts.UNSAID, "nothing is known from the file")
 	check(int(fresh.pct.get("bash", -1)) == 68, "the kept figures join KnownSkills'")
+	var cut: Dictionary = {"sessionsLeft": 3, "complete": false, "paged": true, "rows": [{"name": "bash", "knowledge": "Good"}]}
+	fresh.receive(Protocol.MMAPPER_CHAR_SKILLS, cut)
+	IoQueue.flush_shared()
+	names = shown.call("shown_names")
+	check(names.size() == 5 and shown.call("cell", "bash", 1) == "Good", "a cut table replaces no line of the kept list: %s" % [names])
+	check(shown.call("group_titles") == PackedStringArray(["SKILLS (3)", "SPELLS (2)"]), "and the kept spells stay spells: %s" % [shown.call("group_titles")])
+	check((JsonFile.read(path) as Dictionary).get("rows", {}).size() == 5, "and is not kept in its place")
+	skills.receive(Protocol.MMAPPER_CHAR_SKILLS, cut)
+	check(skills.rows.size() == 5 and str(skills.rows["bash"]["knowledge"]) == "Good" and not skills.whole,
+		"nor of the list MUME gave before: %s" % [skills.rows.keys()])
 	later.call("close")
 	check(not shown.visible, "close closes it")
 
