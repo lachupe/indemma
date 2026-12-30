@@ -57,3 +57,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 WIP fix/2392-map-reds-1230 @ 8d16bad110 (gate passed, pushed, not landed): the bake now seats house kit outsides where the game draws them. Next: on the bake check entrances/rules_build for 1191 N, 110813 S, 8228 E, 14400 N; a front left unlaid (river or drop under its own footprint) needs a moved outside or a plan plinth decision. Not started: lid_height_map 2217 (and 101440), lamp_spacing Fornost Market Square, place_people_drawn 4367 E, instance_floors 8044. Adviser rows storage/coordinator/FABLE-REDS-1230.md.
+
+## Note 2026-12-30
+
+fix/2392-map-reds-1230 @ eefd1af393, pushed, not landed. All four remaining causes done: 4367 test (4287b6da18), Market Square lamp (bfafb7f53b), Mayor's Office hand scale (7cff42809c, needs bake; found.json stale, not regenerated), tower-body lid check (0132ecbd49), 8044 land (eefd1af393). quick_gate --landing: red only on lid_height_map_smoke 2217, which waits for the bake. Next: independent review, bake, then check entrances/rules_build and lid_height_map.
