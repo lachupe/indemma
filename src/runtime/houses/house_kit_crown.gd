@@ -985,13 +985,12 @@ static func shut_bays(catalogue: MapCatalogue, crown: Dictionary) -> Dictionary:
 			dropped.append_array(TypedRead.arr(twin, "drops"))
 	var kept: Array = []
 	for piece: Dictionary in TypedRead.arr(crown, "placements"):
-		if dropped.has(TypedRead.text(piece, "key")):
-			continue
-		var home := _home_in(TypedRead.text(piece, "key"), homes)
-		if home.is_empty() or TypedRead.text(piece, "key").get_file() == "backing":
-			kept.append(piece)
-		else:
+		var key := TypedRead.text(piece, "key")
+		var home := _home_in(key, homes)
+		if not home.is_empty() and key.get_file() != "backing":
 			homes[home] = true
+		elif not dropped.has(key):
+			kept.append(piece)
 	for twin: Dictionary in TypedRead.arr(crown, "shut"):
 		var home := _home_in(TypedRead.text(twin, "key"), homes)
 		if not home.is_empty() and homes[home]:

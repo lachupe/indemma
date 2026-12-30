@@ -409,6 +409,8 @@ func planned_bays() -> void:
 			policy.configure(map, {}, on)
 			check_eq(keys_of(HouseKitCrown.front_shut(map, plan, front)), unfound if on else doored, "%s, Discovery %s: the front bay" % [kind, on])
 			check_eq(keys_of(HouseKitCrown.shut_bays(map, named)), unfound if on else doored, "%s, Discovery %s: a bay that names its way" % [kind, on])
+		var emptied := {"placements": bay, "shut": [wall.merged({"way": ["home", "north"], "drops": ["leaf/0", "front/bay/door"]}, true)]}
+		check_eq(keys_of(HouseKitCrown.shut_bays(map, emptied)), unfound, "%s: a bay whose every piece gives way still gets its wall" % kind)
 		policy.learn("home", "north")
 		check_eq(keys_of(HouseKitCrown.front_shut(map, plan, front)), doored, "%s, found: the front bay has its door" % kind)
 		check_eq(keys_of(HouseKitCrown.shut_bays(map, named)), doored, "%s, found: so has the bay that names its way" % kind)
