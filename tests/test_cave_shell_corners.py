@@ -70,22 +70,45 @@ class Corners(unittest.TestCase):
                                     ((x, y), sign * along, up, off, down))
             self.assertGreater(looks, 100)
 
+    def ends(self, f, side, middle):
+        ends, real = [], mesh.turned_to_jamb
+
+        def kept(*a):
+            ends.append((a[1], real(*a)))
+            return ends[-1][1]
+
+        with unittest.mock.patch.object(mesh, "turned_to_jamb", side_effect=kept):
+            mesh.build(f)
+        return [(cut, got) for cut, got in ends if abs(side - cut.points[0, 0]) < mesh.OPEN_NEAR and abs(-cut.points[0, 2] - middle) < C / 2]
+
+    def carried(self, f, side, middle):
+        return [got[0] for _cut, got in self.ends(f, side, middle) if got is not None]
+
     def test_every_cut_end_of_the_wall_beside_a_way_is_carried_to_the_jamb(self):
         for _wet, _floor, f, _parts, side, middle in self.each():
-            ends, real = [], mesh.turned_to_jamb
-
-            def kept(*a, ends=ends, real=real):
-                ends.append((a[1], real(*a)))
-                return ends[-1][1]
-
-            with unittest.mock.patch.object(mesh, "turned_to_jamb", side_effect=kept):
-                mesh.build(f)
-            beside = [(cut, got) for cut, got in ends if abs(side - cut.points[0, 0]) < mesh.OPEN_NEAR and abs(-cut.points[0, 2] - middle) < C / 2]
+            beside = self.ends(f, side, middle)
             self.assertGreaterEqual(len(beside), 2)
             for cut, got in beside:
                 self.assertIsNotNone(got)
                 strip = np.concatenate([part[0] for part in got])
                 self.assertLess(np.abs(cut.points[:, None] - strip[None]).sum(axis=2).min(axis=1).max(), 1e-6)
+
+    def test_the_foot_of_the_wall_carried_to_the_jamb_stands_under_the_floor_drawn_beside_it(self):
+        looks = 0
+        for _wet, _floor, f, parts, side, middle in self.each():
+            faces = {n: facing(p) for n, p in parts.items() if n in ("floor", "bed")}
+            for sign in (-1.0, 1.0):
+                cut = [got for got in self.carried(f, side, middle) if (got[0][:, 2].mean() < -middle) == (sign > 0.0)]
+                for low, _tri in cut:
+                    foot = low[low[:, 1] < low[:2, 1].max() + 1e-9]
+                    for share in (0.1, 0.5, 0.9):
+                        x, h, z = foot[0] + (foot[1] - foot[0]) * share
+                        if x > side:
+                            continue
+                        looks += 1
+                        self.assertTrue(seen(faces, np.array([x, h + 3.0, z + 0.01 * sign]), np.array([0.0, -1.0, 0.0]), 3.0),
+                                        (round(float(side - x), 2), round(float(-z - middle), 2)))
+        self.assertGreater(looks, 30)
 
     def test_the_rock_beside_a_bank_never_stands_proud_of_its_side(self):
         line = joins.Side((8.0, -8.0, 8.0, 8.0), (-1, 0))

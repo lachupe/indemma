@@ -1382,15 +1382,16 @@ def cut_columns(gap, column):
 def turned_to_jamb(line, cut, runs, back, lap):
     """((points, triangles), (points, triangles)) under and over the rock's top: the wall carried on from its cut end `cut` straight to the jamb
     (`back`(along, height) deep) of the side `line`, or None where that end is not at one of its `runs`. The two met only in plan, and a look
-    along the side went between them."""
+    along the side went between them. Its foot goes as deep under the wall's as the jamb's does under the floor: the sill dips towards the side."""
     along = (cut.points[:, 0] - line.x0) * line.ux + (-cut.points[:, 2] - line.y0) * line.uy
     deep = (cut.points[:, 0] - line.x0) * line.step[0] + (-cut.points[:, 2] - line.y0) * line.step[1]
     if not (-OPEN_NEAR < deep[0] < OPEN_NEAR + CUT_PAST and any(a <= along[0] <= b for a, b in runs)):
         return None
     to = JAMB_OFF + np.array([float(back(np.array([a]), h)[0]) for a, h in zip(along, cut.points[:, 1], strict=True)]) - lap
-    v = joins.turned_in(line, cut.points, to, cut.first)
+    column = np.concatenate([cut.points[:1] - [0.0, SINK, 0.0], cut.points])
+    v = joins.turned_in(line, column, np.concatenate([to[:1], to]), cut.first)
     out = []
-    for low, high in ((0, cut.low), (cut.low, len(cut.points) - 1)):
+    for low, high in ((0, cut.low + 1), (cut.low + 1, len(column) - 1)):
         part = v[2 * low:2 * (high + 1)]
         tri = open_quads(0, high - low, 2)
         out.append((part, tri[np.linalg.norm(np.cross(part[tri[:, 1]] - part[tri[:, 0]], part[tri[:, 2]] - part[tri[:, 0]]), axis=1) > 1e-9]))
