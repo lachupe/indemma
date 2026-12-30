@@ -179,6 +179,9 @@ func refresh_begins(step: String) -> void:
 	inventory.model.equipment_known = step != "equipment"
 	inventory.schedule_recovery("", step == "examine")
 	await refresh_due()
+	for turn: int in range(3):
+		if str(app.session_controller.quiet.out.get("text", "")) == "info":
+			await answer([])
 	check(inventory.request_recovery() and quiet_reads(step).size() == 1, "the refresh's %s read is out: %s" % [step, link.packages])
 
 func old_answer(step: String) -> void:
