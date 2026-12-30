@@ -54,11 +54,15 @@ func run() -> void:
 			var lid_scale: float = placed.basis.get_scale().y
 			if HouseKitCrown.is_plan(model) and not own_gaps.has(model):
 				own_gaps[model] = _roof_gap(TypedRead.dict_of(JsonFile.fixed(model)))
-			var has_own: bool = own_gaps.has(model) and not is_nan(own_gaps[model])
+			var has_own: bool = own_gaps.has(model)
 			if has_own:
 				by_model += 1
 				var scale: float = _most_fit(layout, cluster, TypedRead.dict_of(JsonFile.fixed(model))) * maxf(lid_scale, 1.0)
-				if _floats(own_gaps[model], scale):
+				if is_nan(own_gaps[model]):
+					if _has_roof(TypedRead.dict_of(JsonFile.fixed(model))):
+						floating.append("%s %s: %s roof stands over none of its own walls" % [key,
+							laid.catalogue.room_table.name_of(key), model.get_file()])
+				elif _floats(own_gaps[model], scale):
 					floating.append("%s %s: %s roof stands %.2f over its own walls" % [key,
 						laid.catalogue.room_table.name_of(key), model.get_file(), own_gaps[model] * scale])
 			for room: Variant in cluster["rooms"]:
@@ -80,6 +84,10 @@ func run() -> void:
 	check(by_model > 0, "named house models are measured by their own walls and roof: %d" % by_model)
 	check(floating.is_empty(), "no lid floats over its own building's walls (%d do): %s" % [floating.size(), floating.slice(0, 8)])
 	end_test(0)
+
+func _has_roof(plan: Dictionary) -> bool:
+	return TypedRead.arr(plan, "placements").any(func(row: Variant) -> bool:
+		return TypedRead.text(TypedRead.dict_of(row), "layer") in ROOF_LAYERS)
 
 func _floats(gap: float, scale: float) -> bool:
 	return gap * scale > MapRoof.CLEARANCE + TOLERANCE
