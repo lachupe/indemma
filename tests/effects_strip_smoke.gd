@@ -222,6 +222,20 @@ func an_effect_stands_as_a_row_with_its_time() -> void:
 	check(not shield.visible, "it ends: its row goes")
 	free_strip()
 
+func rows_hold_their_order_while_the_clock_runs() -> void:
+	fresh_strip()
+	strip.size = Vector2(300.0, 600.0)
+	told.publish()
+	line("strength", "up")
+	line("shield", "up")
+	affects.clock = func() -> float:
+		unix += 0.001
+		return unix
+	strip.refresh()
+	check(strip.row_rect(cell("shield")).position.y < strip.row_rect(cell("strength")).position.y,
+		"two that end together stand in the table's order, however the clock moves between two looks at it")
+	free_strip()
+
 func run() -> void:
 	await settle(2)
 
@@ -236,6 +250,7 @@ func run() -> void:
 	wound_icon_goes_with_the_wound()
 	every_icon_of_the_row_says_what_it_is()
 	an_effect_stands_as_a_row_with_its_time()
+	rows_hold_their_order_while_the_clock_runs()
 
 	fresh_strip()
 	check(strip.visible and words().is_empty() and troubles().is_empty() and not strip.unknown.visible and strip.rows_used == 0,
