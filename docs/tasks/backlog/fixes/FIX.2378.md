@@ -10,11 +10,12 @@ verification: {"scenario": "With tickets not shared the start log holds no scrip
 topic_plan: "self"
 fast_check: "finds_share_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/bugfixing-nobake-1230c"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230c", "started": "2026-12-30T04:26:02Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "26279f19b331", "verdict": "land", "check": ["finds_share_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-177.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2378 — With tickets not shared the sender of finds writes a script error every few seconds
@@ -55,3 +56,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 30 Dec: finds_share_smoke red without the cure (script error, scratch-2378-red-1230-052608-3907487), green with it @ 26279f19b3 (fix-bugfixing-nobake-1230c-1230-052608-3907489). On fix/bugfixing-nobake-1230c; the independent review comes with number 177.
+
+## Independent review 2026-12-30 · 26279f19b331 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 26279f19b331
+- verdict: land
+- check: finds_share_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-177.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
