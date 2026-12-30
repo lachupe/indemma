@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
 track: "Bugfixing"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2368-openings-bake-1230"
 worktree: "mume3d-bf-2368"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/2368-openings-bake-1230", "started": "2026-12-30T08:23:04Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Reviews (Antigravity)", "model": "Neon", "day": "2026-12-30", "sha": "81d6d5a7837f", "verdict": "land", "check": ["test_underground_in_a_space.py"], "remaining": "Post-bake visual check of 111354, 111353, 111351, 111350; run tools/found_refresh.sh before baking.", "source": "<storage>/topics/bugfixing-1230/review-316.md", "topic": {}, "recorded_by": "a0e895b6-df63-46c6-abb0-413419ccc780"}
 ---
 
 # FIX.1997 — Underground rooms beside open land show a sky mixed with rock, or a black one
@@ -132,3 +133,15 @@ The built part has landed (3f25bb5136 is in main). Left: 37498 east (open shaft 
 ## Note 2026-12-30
 
 30 Dec, Bugfixing: 111354 stands in 111353's cave space by a hand line (place_by_hand, name spider-hatchery-1997), on fix/1997-closed-sides-bake-1230 @ 81d6d5a7837f5e37984b93e4358370785df37fae; landing gate PASSED, needs a bake. The room moves one cell to 577,-86,0, its own map cell inside the space; 1 of 30057 rooms differs. Not in the bake of 30 Dec 22:00; found.json must be refreshed (tools/found_refresh.sh) before the bake that takes it. Open: independent review, views from both ends (111354, 111353, 111351, 111350) after the bake.
+
+## Independent review 2026-12-30 · 81d6d5a7837f · Reviews (Antigravity)
+
+- reviewer: Reviews (Antigravity)
+- model: Neon
+- day: 2026-12-30
+- sha: 81d6d5a7837f
+- verdict: land
+- check: test_underground_in_a_space.py
+- remaining: Post-bake visual check of 111354, 111353, 111351, 111350; run tools/found_refresh.sh before baking.
+- source: <storage>/topics/bugfixing-1230/review-316.md
+- recorded_by: a0e895b6-df63-46c6-abb0-413419ccc780
