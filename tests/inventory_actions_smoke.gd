@@ -1055,11 +1055,29 @@ func check_waiting_look() -> void:
 	fighting = true
 	var before: int = link.sent.size()
 	inventory.window.choose_tab(inventory.window._tab_ids.find("carried|sack|1"), true)
-	check(link.sent.size() == before and inventory.window.container_note.text == "Waiting to look inside…",
+	check(link.sent.size() == before and inventory.window.container_note.text == "Contents not loaded · waiting to look inside",
 		"a tab opened while the client may not send says it waits: %s" % inventory.window.container_note.text)
 	fighting = false
 	inventory._process(0.1)
 	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and looks by itself once it may: %s" % str(link.sent.slice(before)))
+	check(inventory.window.container_note.text == "Contents not loaded · looking inside…",
+		"a look on its way says so: %s" % inventory.window.container_note.text)
+	inventory.operations.cancel("")
+	inventory.window.choose_tab(0, false)
+	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": false, "listingMode": "grouped"})
+	before = link.sent.size()
+	inventory.window.choose_tab(inventory.window._tab_ids.find("carried|sack|1"), true)
+	check(link.sent.size() == before and inventory.window.container_note.text == "Empty",
+		"a container looked into and empty says Empty at once: %s" % inventory.window.container_note.text)
+	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": true})
+	inventory.window.update_storage_note()
+	check(inventory.window.container_note.text == "Contents not loaded · container is closed",
+		"a closed one says that is why: %s" % inventory.window.container_note.text)
+	inventory.model.invalidate_contents("carried|sack|1")
+	inventory.window.update_storage_note()
+	check(inventory.window.container_note.text == "Not looked inside yet", "with no look out it claims none: %s" % inventory.window.container_note.text)
+	inventory.load_shown_tab()
+	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and opening the window on that tab looks")
 	inventory.operations.cancel("")
 	inventory.window.choose_tab(0, false)
 

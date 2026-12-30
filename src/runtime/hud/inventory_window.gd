@@ -840,24 +840,31 @@ func update_storage_note() -> void:
 		else:
 			container_note.text = "Ground · %d rows · %d items" % [storage.order.size(), storage.visible_quantity()]
 		return
-	if not shown_tab.is_empty() and listing.is_empty() and controller != null and controller.has_method("waits_to_look") and bool(controller.call("waits_to_look", shown_tab)):
-		container_note.text = "Waiting to look inside…"
-	elif (shown_tab.is_empty() and not model.inventory_known) or (not shown_tab.is_empty() and listing.is_empty()):
+	if not shown_tab.is_empty() and listing.is_empty():
+		container_note.text = unread_words()
+	elif shown_tab.is_empty() and not model.inventory_known:
 		container_note.text = "Contents not loaded"
 	elif bool(listing.get("closed", false)) and not shown_tab.is_empty():
-		container_note.text = "Container is closed"
+		container_note.text = "Contents not loaded · container is closed"
 	elif listing.get("complete") == false:
 		container_note.text = "Partial listing · Examine again"
-	elif listing.get("listingMode") == "grouped":
-		container_note.text = "Grouped listing · Examine for item order"
 	elif storage.entries.is_empty():
 		container_note.text = "Empty"
+	elif listing.get("listingMode") == "grouped":
+		container_note.text = "Grouped listing · Examine for item order"
 	elif storage.order.is_empty():
 		container_note.text = "No matching items"
 	else:
 		container_note.text = "%d rows · %d items" % [storage.order.size(), storage.visible_quantity()]
 	if shown_tab.is_empty() and model.inventory_known and model.char_items != null and not model.char_items.carried_note().is_empty():
 		container_note.text = model.char_items.carried_note()
+
+func unread_words() -> String:
+	if controller != null and controller.has_method("waits_to_look") and bool(controller.call("waits_to_look", shown_tab)):
+		return "Contents not loaded · waiting to look inside"
+	if controller != null and controller.has_method("looks_into") and bool(controller.call("looks_into", shown_tab)):
+		return "Contents not loaded · looking inside…"
+	return "Not looked inside yet"
 
 func held_or(otherwise: String, source: Dictionary, target: Dictionary = {}) -> String:
 	var held: String = str(controller.call("held_words", source, target)) if controller != null and controller.has_method("held_words") else ""
