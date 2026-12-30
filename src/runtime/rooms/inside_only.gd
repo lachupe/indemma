@@ -122,6 +122,7 @@ static func viewers(row: Dictionary, face: String, walled: PackedStringArray, ow
 
 static func stands_elsewhere(catalogue: MapCatalogue, row: Dictionary) -> bool:
 	var beside := WayObject.face_rooms(row)
+	var judged := false
 	for side: Variant in TypedRead.dict(row, "faces").values():
 		var wall := TypedRead.text(TypedRead.dict_of(side), "wall")
 		if not wall.begins_with("model:"):
@@ -130,8 +131,10 @@ static func stands_elsewhere(catalogue: MapCatalogue, row: Dictionary) -> bool:
 		if members.is_empty():
 			continue
 		var house := TypedRead.dict(TypedRead.dict(BuildingIndex.cluster_of(catalogue, str(members[0])), "roof"), "house")
-		return not beside.any(func(room: String) -> bool: return MapRoof.stood_on(house, room))
-	return false
+		if beside.any(func(room: String) -> bool: return MapRoof.stood_on(house, room)):
+			return false
+		judged = true
+	return judged
 
 static func tag(node: Node3D, rooms: PackedStringArray) -> void:
 	if rooms.is_empty():
