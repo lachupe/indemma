@@ -15,7 +15,7 @@ branch: "fix/2389-found-doors-1230"
 worktree: "mume3d-bf-2389"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2389", "branch": "fix/2389-found-doors-1230", "started": "2026-12-30T11:23:24Z"}
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume-7c"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "969faab22fce", "verdict": "land", "check": ["model_leaf_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-186.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "951605691fa0", "verdict": "land", "check": ["model_leaf_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-188.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2396 — A plank door stands alone in the grass by the Caravanserai, no wall around it (seen from 5944)
@@ -51,4 +51,15 @@ Cause and scope: storage/topics/mapfix-1230/2396.md (one door on the map, 6161|6
 - verdict: land
 - check: model_leaf_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-186.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-30 · 951605691fa0 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 951605691fa0
+- verdict: land
+- check: model_leaf_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-188.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
