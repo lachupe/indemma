@@ -72,7 +72,7 @@ func _row(seat: String, worn: String = "") -> Dictionary:
 			"faces": {"a": {"room": "1", "dir": "north", "frame": "space:x", "wall": "model:space:x",
 					"window": {"at": [0.0, 0.0], "width": 1.2, "height": 2.2, "depth": 0.2}}, "b": outer}}
 	if worn != "":
-		row["leaf"].merge({"kind": "kit", "per_face": {"b": {"model": {"file": worn, "kit": "x", "pair": false, "size": [0.82, 3.6, 0.12]}}}}, true)
+		row["leaf"].merge({"kind": "kit", "per_face": {"b": {"model": {"file": worn, "kit": worn.get_base_dir().get_file(), "pair": false, "size": [0.82, 3.6, 0.12]}}}}, true)
 	return row
 
 func _way(seat: String, worn: String = "", material: String = "timber") -> WayObject:
