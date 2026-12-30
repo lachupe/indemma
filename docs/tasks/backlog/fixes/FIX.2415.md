@@ -15,7 +15,7 @@ branch: "fix/lantern-brighter-1230"
 worktree: "mume3d-moria-gate-1229"
 assignment: {"session": "8d4accec-9c08-5e32-94ed-04f5d44ea98e", "name": "Moria", "machine": "archalpha", "worktree": "mume3d-moria-gate-1229", "branch": "fix/lantern-brighter-1230", "started": "2026-12-30T13:12:40Z"}
 implementers: ["8d4accec-9c08-5e32-94ed-04f5d44ea98e", "Moria"]
-review: {"reviewer": "indemma-reviewer (fresh agent), lantern 1230", "day": "2026-12-30", "sha": "b4475d18b372", "verdict": "land", "check": ["lighting_smoke"], "remaining": "lighting_smoke's own run on this tip; the before and after pictures of 101448 to the user", "source": "<storage>/durins-gate-1229/review-2415.md", "topic": {}, "recorded_by": "8d4accec-9c08-5e32-94ed-04f5d44ea98e"}
+review: {"reviewer": "indemma-reviewer (fresh agent), lantern 1230", "day": "2026-12-30", "sha": "c76942b8fbfa", "verdict": "land", "check": ["lighting_smoke"], "source": "<storage>/durins-gate-1229/review-2415.md", "topic": {}, "recorded_by": "8d4accec-9c08-5e32-94ed-04f5d44ea98e"}
 ---
 
 # FIX.2415 — The light the player carries under rock is one step brighter
@@ -89,5 +89,15 @@ The user, 30 December: "Well, make the lantern light stronger or so, so that you
 - verdict: land
 - check: lighting_smoke
 - remaining: lighting_smoke's own run on this tip; the before and after pictures of 101448 to the user
+- source: <storage>/durins-gate-1229/review-2415.md
+- recorded_by: 8d4accec-9c08-5e32-94ed-04f5d44ea98e
+
+## Independent review 2026-12-30 · c76942b8fbfa · indemma-reviewer (fresh agent), lantern 1230
+
+- reviewer: indemma-reviewer (fresh agent), lantern 1230
+- day: 2026-12-30
+- sha: c76942b8fbfa
+- verdict: land
+- check: lighting_smoke
 - source: <storage>/durins-gate-1229/review-2415.md
 - recorded_by: 8d4accec-9c08-5e32-94ed-04f5d44ea98e
