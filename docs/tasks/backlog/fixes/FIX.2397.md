@@ -109,17 +109,20 @@ store; nothing went to GitHub.
 ## Switch to the new repository (proposal of 2026-12-30, waits for the user's word)
 
 1. Step 1 lands first, on the old repository. It costs nothing there (the pictures are in its history) and stops new duplicates.
-2. Open branches merge main, so that they have the new tool. Older tools cannot rebuild a left-out picture from a fresh repository, and an old
+2. Open branches merge main, so that they have the new tool. An older tool finds a left-out picture only where the old history is on disk (the archive ref),
+   not in a new clone, and an old
    tool in a library checkout whose pull failed can drop pictures by a push.
 3. The user says when: no package, no bake, no model push. Store pushes pause for about an hour.
 4. Take the duplicates out of the newest content, make two commits (the pack versions main names, then the newest), push in parts under 2 GB with
    `world` and `world-prev`. Measure, and pull into an empty checkout from it before anyone switches.
-5. Names: the old repository is renamed (`indemma-store-2026`, archived, read-only, private) and the new one takes `indemma-store`, so no address in any
-   checkout changes. An old clone then stops at its first pull instead of mixing the histories.
+5. Names: the new repository gets a new name; the old one keeps `indemma-store` and is archived where it is (read-only, private). A forgotten clone can
+   then still pull and its push is refused by GitHub. Not the other way round: if the new one took the old name, a push from a forgotten clone would
+   rebase its 264 commits onto the new history (`send()`; read in the code, not tried). To change: `REPO_URL`, docs, `tools/rename_repos.py`. The local
+   folder keeps its name, so no path changes.
 6. Each clone (arch, laptop, rented machine) is switched by hand: keep the old main as `refs/archive/main` where the old history is already on disk
    (arch, laptop), a plain new clone elsewhere. A pre-commit hook in each store clone refuses a picture that an index already names, whatever the tool's age.
 7. `data/store.json` is recorded again (`commit`, the world's `commit`) and lands.
-Way back: until step 7 lands, rename the two repositories back.
+Way back: until step 7 lands, un-archive the old repository and point the clones at it again.
 
 Size after it: 4.0 GB, about 4.4 GB after two more bakes. What keeps it under 5 GB, by effect:
 - The two bakes as release assets of the private repository instead of branches: 1.1 GB less for good. Changes the bake's publishing, a ticket of its own.
