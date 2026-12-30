@@ -1145,7 +1145,7 @@ func first_open_turns() -> void:
 	frame("MMapper.Session.State", {"game": "playing", "upstream": "connected", "role": "driving", "echo": true, "itemCommands": 8, "quiet": 6})
 	for attempt: int in 3:
 		inventory.equipment_reply({"id": "", "text": "equipment", "status": "refused", "reason": "held back",
-			"complete": false, "local": true}, 0, inventory._refresh_round)
+			"complete": false, "local": true}, 0, inventory.refresh_round)
 	check(not inventory.window.status.text.begins_with("Refresh paused"),
 		"a read that never left is not counted as a failed one: %s" % inventory.window.status.text)
 	await create_timer(inventory.ASK_GAP_MS / 1000.0 + 0.2).timeout
