@@ -118,18 +118,23 @@ func rock_past_a_side() -> void:
 			buried += 1
 	check(buried == 0, "Water from a hole in a slope is thrown clear of the rock under it: %d points inside" % buried)
 
-	var recess := PackedVector3Array([Vector3(-5.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), Vector3(3.0, 2.0, 3.0), Vector3(5.0, 2.0, 3.0)])
+	var bulge := func(cell: Vector2) -> float:
+		return clampf(((cell.x - 0.5) * Grid.SIZE - clampf(cell.y * Grid.SIZE - 1.0, 0.0, 2.0)) * 0.8 + 2.4, 0.0, 4.0)
+	var recess := {"columns": Waterfalls.rock_columns(bulge, Vector2(0.5, 0.0), Vector2.RIGHT, Vector2(0.0, Waterfalls.HOLE_COLUMN / Grid.SIZE), 20),
+		"first": -20.0 * Waterfalls.HOLE_COLUMN, "near": -Waterfalls.HOLE_SEEK * Grid.SIZE, "step": Waterfalls.SLOPE_STEP * Grid.SIZE, "face": 0.0, "base": 0.0}
 	var dark: PackedVector3Array = Waterfalls.hole_mesh({"out": Vector3.LEFT, "lip": Vector3(0.0, 2.4, 0.0), "scale": 1.0, "width": 6.67,
 		"hole_high": 2.4, "recess": recess}).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var off_rock: int = 0
 	var deep: int = 0
+	var top: float = 0.0
 	for v: Vector3 in dark:
-		var offset: float = -v.z
-		var wanted: float = lerpf(2.0, 3.0, clampf((v.y - 2.4) / 2.4, 0.0, 1.0)) * clampf((offset - 1.0) * 0.5, 0.0, 1.0)
-		deep += 1 if offset >= 3.0 else 0
-		if absf(v.x + Waterfalls.OPENING_OFF - wanted) > 0.01:
+		var wanted: float = (v.y - 2.4) / 0.8 + clampf(-v.z - 1.0, 0.0, 2.0)
+		deep += 1 if -v.z >= 3.0 else 0
+		top = maxf(top, v.y)
+		if v.y < 3.7 and absf(v.x + Waterfalls.OPENING_OFF - wanted) > 0.01:
 			off_rock += 1
-	check(deep > 0 and off_rock == 0, "Each column of a hole's dark lies on the rock behind it: %d of %d points off it" % [off_rock, dark.size()])
+	check(deep > 0 and off_rock == 0, "Each point of a hole's dark lies on the rock behind it at its own height: %d of %d points off it" % [off_rock, dark.size()])
+	check(top > 3.6 and top <= 4.001, "The dark ends where the rock ends: top %.2f" % top)
 
 	var basin := {"side": "east", "partner": "wall", "basin": 10.0, "drop": 12.2}
 	check(OverlaySchema.valid_value("waterfall", basin) and not OverlaySchema.valid_value("waterfall", basin.merged({"behind": "opening"})), "Only a closed side can overlook a basin")
@@ -468,3 +473,54 @@ func real_map(map_path: String, census: bool) -> void:
 	if not drops.is_empty():
 		print("Drops: least %.2f, median %.2f, most %.2f" % [drops[0], drops[drops.size() / 2], drops[drops.size() - 1]])
 	check(not drawn.is_empty(), "At least one of the readings' waterfalls is drawn")
+	var measured: int = 0
+	for id: String in ids:
+		if not entries[id].has("hole"):
+			continue
+		app.navigator.request_room(id, true)
+		await await_frames_until(func() -> bool: return app.window.drawn_whole() and app.window.current == id, 60.0)
+		await frames(3)
+		for fall: Dictionary in (app.window.waterfalls as Waterfalls).falls_of(id):
+			if bool(fall.get("hole", false)) and str(fall["top"]) == id:
+				measured += 1
+				dark_on_rock(catalogue, fall)
+	check(measured > 0, "A fall from a hole in the rock is drawn")
+
+func dark_on_rock(catalogue: MapCatalogue, fall: Dictionary) -> void:
+	var id: String = str(fall["top"])
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(id)
+	var land: FrameLandFile = FrameLandFile.of(catalogue)
+	var height := func(at: Vector3) -> float:
+		var cell := Vector2(app.window.origin.x + at.x / Grid.SIZE, app.window.origin.y - at.z / Grid.SIZE)
+		if frame == MapLayout.WORLD and not land.has_frame(frame):
+			return layout.ground.land_at_point(cell.x * Grid.SIZE, -cell.y * Grid.SIZE)
+		return land.bed_at(frame, cell)
+	var dark := (fall["node"] as Node).get_node("Opening") as MeshInstance3D
+	var arrays: Array = dark.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var samples := points.duplicate()
+	for face: int in range(0, corners.size(), 3):
+		samples.append((points[corners[face]] + points[corners[face + 1]] + points[corners[face + 2]]) / 3.0)
+	var inward: Vector3 = -(fall["out"] as Vector3)
+	var inside: int = 0
+	var adrift: int = 0
+	var worst := Vector2(INF, -INF)
+	for sample: Vector3 in samples:
+		var at: Vector3 = dark.transform * sample
+		var level: float = at.y + app.window.origin.z * Grid.LEVEL_HEIGHT
+		var gap: float = INF
+		var before: float = INF
+		for k: int in range(-120, 121):
+			var high: float = height.call(at + inward * (k * 0.05))
+			if high >= level:
+				gap = -INF if k == -120 else (k - 1 + (level - before) / (high - before)) * 0.05
+				break
+			before = high
+		inside += 1 if gap < 0.0 else 0
+		adrift += 1 if gap > 0.25 else 0
+		worst = Vector2(minf(worst.x, gap), maxf(worst.y, gap))
+	print("  dark of the hole at %s: %d points, %d triangles, stands %.2f..%.2f before the rock" % [id, points.size(), corners.size() / 3, worst.x, worst.y])
+	check(inside == 0 and adrift == 0, "The dark of the hole at %s lies on its rock: of %d points %d are inside it, %d more than 0.25 before it" % [id,
+		samples.size(), inside, adrift])

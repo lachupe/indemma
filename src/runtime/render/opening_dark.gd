@@ -109,6 +109,7 @@ static func divide(arrays: Array, bend: Callable) -> void:
 	var points := PackedVector3Array()
 	var colours := PackedColorArray()
 	var indices := PackedInt32Array()
+	var kept := PackedInt32Array()
 	for face: int in range(0, corners.size(), 3):
 		var a: int = corners[face]
 		var b: int = corners[face + 1]
@@ -128,9 +129,20 @@ static func divide(arrays: Array, bend: Callable) -> void:
 				if j < BEND_PARTS - i - 1:
 					indices.append_array([row + j + 1, next + j, next + j + 1])
 			row = next
-	arrays[Mesh.ARRAY_VERTEX] = points
-	arrays[Mesh.ARRAY_COLOR] = colours
-	arrays[Mesh.ARRAY_INDEX] = indices
+	var moved := PackedInt32Array()
+	var held := PackedVector3Array()
+	var tinted := PackedColorArray()
+	for i: int in points.size():
+		moved.append(held.size() if points[i].is_finite() else -1)
+		if points[i].is_finite():
+			held.append(points[i])
+			tinted.append(colours[i])
+	for face: int in range(0, indices.size(), 3):
+		if moved[indices[face]] >= 0 and moved[indices[face + 1]] >= 0 and moved[indices[face + 2]] >= 0:
+			kept.append_array([moved[indices[face]], moved[indices[face + 1]], moved[indices[face + 2]]])
+	arrays[Mesh.ARRAY_VERTEX] = held
+	arrays[Mesh.ARRAY_COLOR] = tinted
+	arrays[Mesh.ARRAY_INDEX] = kept
 
 static func snapped_vector(v: Vector3) -> Vector3:
 	return Vector3(snappedf(v.x, 0.001), snappedf(v.y, 0.001), snappedf(v.z, 0.001))
