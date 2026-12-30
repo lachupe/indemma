@@ -64,6 +64,36 @@ class TharbadDetailsTest(unittest.TestCase):
                 boxes.extend(rivendell_landmarks.exact_item_world_aabbs(item, size, self.bounds, self.rules_kinds, self.imported))
         return boxes
 
+    def test_west_pier_meets_the_channel_with_room_for_boats_on_three_sides(self) -> None:
+        pier, west, tip, east = [self.layout["mume:" + key] for key in ("13375", "430298", "14200787", "14409953")]
+
+        def bounds(room):
+            x, y, _ = room["local"]["at"]
+            w, h = room["size"]["cells"]
+            return x - w / 2, y - h / 2, x + w / 2, y + h / 2
+
+        left, end, right, bank = bounds(pier)
+        self.assertEqual((bounds(west)[2], bounds(east)[0]), (left, right))
+        for flank in (west, east):
+            self.assertLess(bounds(flank)[1], end)
+            self.assertGreaterEqual(bounds(flank)[3], bank)
+        self.assertEqual(bounds(tip), (left, bounds(west)[1], right, end))
+        self.assertEqual((end - tip["local"]["at"][1]) * grid.CELL_UNITS, 4)
+        for room in (tip, east):
+            self.assertEqual(room["place"]["spot:player"]["at"], [0, 0])
+
+    def test_shadows_street_aligns_with_the_guild_yard_and_shop(self) -> None:
+        centres = []
+        for south, north in (("3439159", "512382"), ("5430824", "13191146"), ("11514935", "6493003")):
+            road, building = self.layout["mume:" + south], self.layout["mume:" + north]
+            x, y, z = road["local"]["at"]
+            self.assertEqual(building["local"]["at"], [x, y + 1, z])
+            for room in (road, building):
+                self.assertEqual(room.get("size", {}).get("cells", [1, 1]), [1, 1])
+            centres.append((x, y))
+        x, y = centres[0]
+        self.assertEqual(centres, [(x + i, y) for i in range(3)])
+
     def test_11526_boards_only_span_the_river_and_leave_the_west_open(self) -> None:
         key = "mume:1395213"
         patch = self.readings[key]
