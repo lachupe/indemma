@@ -14,6 +14,14 @@ The user asked “I'd like to get to some milestone. Backbone and difficult part
 - Compare all room positions and exit pairs with the previous joined study. Check stops, swept passages, vaults, all 30 straight links, 13 crossings and 55 district links together. Preserve both approved mine boundaries. A blocked link remains visible in the report. Never hide a conflict by detaching a room.
 - Save the reproducible review build and a room-by-room change list privately. A graph tour establishes placement only. Before landing a playable section, check the candidate on the target game revision, review independently, prove continuous footing and returns in the normal camera and give the coordinator the gated branch and remaining holds. Coordinate bake inputs with the next package. Resume stone detail after the placement review.
 
+## Moria worker assignments · 30 December 2026
+
+The user said “Graphics and orcish caves kit are gone. Assign their tasks to the same usual claude workers”. Moria Crossroads assigns and reviews both workstreams. Keep M2 placement independent of the two trials.
+
+- **Moria High, Claude on Arch** owns Crossroads stone surfaces under FEAT.898. Start from c7 at a92ddca282. Test joint depth, sparse chisel marks, chips and worn stair edges under 3.4 light with zero falloff. Keep the approach geometry, crowd, staircase and camera fixed for the comparison.
+- **Claude Sonnet, Moria Orc Quarters** owns FEAT.799. Verify the 85-room work already on main at 79f84d8b48, check the dark-orc dining hall and west Durghash outpost against room descriptions, then report missing assets and the throne, forge, barracks and pit views. Preserve dwarven construction and hidden exits.
+- Send remaining Moria surface and orc dressing work to regular Claude workers through Moria Crossroads. Shared dwarven parts remain with Dwarven Kit. Follow the existing review and package process before changing game data.
+
 ## Work order · 29 December 2026
 
 The Moria architect in Codex owns the overall plan, room placement, route sections, the choice of architectural forms and visual review. Claude implements each bounded Moria task from that plan and returns the evidence. The Dwarven Kit session owns precise shared parts, their dimensions and their use in other dwarven places. Moria uses the shared profiles. Send a measured request to the kit owner when a needed piece is missing.
