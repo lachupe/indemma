@@ -281,14 +281,23 @@ PLACE_KINDS = {"drystone_wall": 3.0, "hedgerow": 2.0, "fence": 2.0}
 
 NATURAL_SURROUND = words.pattern(r"forests?|woods?|woodlands?|trees?|hills?|mountains?|peaks?|cliffs?|crags?|rocks?|ridges?|slopes?|heights?|"
                                  r"valleys?|vale|river|waters?|lakes?|sea", words.MARSH_ALT, r"reeds?|bushes|brush|thickets?|undergrowth|darkness|mists?|fog")
-BUILT_SURROUND = re.compile(r"\b(walls?|walled|fences?|fenced|hedges?|hedged|palisades?|stockades?|ramparts?|railings?|dikes?|dykes?)\b")
+BUILT_SURROUND = re.compile(r"\b(walls?|walled|(?:stone)?fences?|fenced|hedges?|hedgerows?|hedged|palisades?|stockades?|ramparts?|railings?|dikes?|dykes?)\b")
+OPEN_GROUND = words.pattern(r"fields?|plains?|grass\w*|meadows?|pastures?|lands?|landscape|countryside")
+ROUND_ABOUT = ("surround", "encircl", "ringed")
+LAND_ABOUT = "surrounding"
 
 
 def built_enclosing(text):
-    """Whether a sentence of `text` (lower case) says something BUILT encloses the place: an ENCLOSING word in a sentence that names a built
-    thing, or names no natural one ("a six feet high stone wall completes the enclosure" counts; "the great forests that surround it" does not)."""
     for sent in re.split(r"(?<=[.!?])\s+", text):
-        if ENCLOSING.search(sent) and (BUILT_SURROUND.search(sent) or not NATURAL_SURROUND.search(sent)):
+        hits = [hit.group(1) for hit in ENCLOSING.finditer(sent)]
+        if not hits:
+            continue
+        if BUILT_SURROUND.search(sent):
+            return True
+        if NATURAL_SURROUND.search(sent):
+            continue
+        open_ground = OPEN_GROUND.search(sent)
+        if any(not hit.startswith(LAND_ABOUT) and not (open_ground and hit.startswith(ROUND_ABOUT)) for hit in hits):
             return True
     return False
 
