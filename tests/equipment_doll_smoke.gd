@@ -120,6 +120,24 @@ func run() -> void:
 	view.size = Vector2(1100, 640)
 	for i: int in range(6):
 		await process_frame
+	view.model.set_inventory([{"name": "a loaf of bread", "count": 1, "text": "a loaf of bread"}])
+	view.refresh()
+	for i: int in range(6):
+		await process_frame
+	var still: Rect2 = doll.get_global_rect()
+	view.select_item(view.cell_for("inventory", 0))
+	view.feedback.add("You get a loaf of bread from a leather backpack.")
+	view.say("State refreshed. " + "You cannot carry that much weight at the moment. ".repeat(3))
+	for i: int in range(6):
+		await process_frame
+	check(view.action_bar.visible and doll.get_global_rect() == still,
+		"picking a thing and MUME's answers leave the doll its size: %s, was %s" % [doll.get_global_rect(), still])
+	view.clear_selection()
+	view.feedback.clear()
+	view.say("")
+	for i: int in range(6):
+		await process_frame
+	check(doll.get_global_rect() == still, "and letting go of it too: %s, was %s" % [doll.get_global_rect(), still])
 	var middle: float = doll.cell("head").get_rect().get_center().x
 	for slot: String in ["body", "waist", "legs", "feet"]:
 		check(is_equal_approx(doll.cell(slot).get_rect().get_center().x, middle), "%s stands in the middle column under the helm" % slot)

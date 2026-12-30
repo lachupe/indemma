@@ -128,7 +128,7 @@ var status := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var feedback := ItemFeedback.new()
 const BAR_SHOWN: int = 5
 const CARRIED_TO_GROUND: float = 2.0
-var action_bar := HBoxContainer.new()
+var action_bar := HFlowContainer.new()
 var more_button := Button.new()
 var custom_row := HBoxContainer.new()
 var custom_field := LineEdit.new()
@@ -215,11 +215,11 @@ func _init(sorter: ItemClassifier = null, kept: Model = null) -> void:
 	_fit_doll = LayoutOnce.new(fit_doll, "inventory doll")
 	for grows: Control in [body, doll]:
 		grows.resized.connect(_fit_doll.request)
-	build_action_bar(column)
-	column.add_child(feedback)
+	build_action_bar(_info_side)
+	_info_side.add_child(feedback)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
-	column.add_child(foot)
+	_info_side.add_child(foot)
 	drop_cell = make_cell("drop", DOLL_CELL)
 	drop_cell.custom_minimum_size = Vector2(DOLL_CELL * 2.0, DOLL_CELL * 0.7)
 	drop_cell.caption = "Drop"
@@ -1409,7 +1409,7 @@ func collect_actions() -> void:
 
 func build_action_bar(column: VBoxContainer) -> void:
 	action_bar.name = "ActionBar"
-	action_bar.add_theme_constant_override("separation", 8)
+	action_bar.add_theme_constant_override("h_separation", 8)
 	action_bar.visible = false
 	column.add_child(action_bar)
 	custom_row.name = "CustomCommand"
