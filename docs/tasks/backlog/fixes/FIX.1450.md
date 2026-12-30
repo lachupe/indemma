@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "a reading test of floor_is_street against the floor kinds"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "199aa461a405", "verdict": "hold", "check": ["floor_pictures_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1450 — Street setts are painted over planks and rushes in six rooms
@@ -56,3 +57,15 @@ terrain_body.gdshaderinc floor_is_street leaves out two kinds of laid floor (pla
 ## Held 2026-12-23
 
 Held for hand-over until Shader's perf/18 branches, which rework terrain_body.gdshaderinc, have landed; then rebase.
+
+## Independent review 2026-12-30 · 199aa461a405 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 199aa461a405
+- verdict: hold
+- check: floor_pictures_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-174.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
