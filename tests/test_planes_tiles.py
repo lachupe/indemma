@@ -13,6 +13,7 @@ import itertools
 import json
 import os
 import pickle
+import shutil
 import sys
 import tempfile
 import time
@@ -27,11 +28,11 @@ from bake.edge_land import land_cells_step, side_banks
 from bake.layout_rooms import stair_pieces
 from bake.people import people_pieces
 from bake.planes import planes_faces as pf
-from bake.shared import code_ran, map_seed, paths, pool_size
+from bake.shared import code_ran, map_seed, paths, pool_size, store
 from bake.shared.land_samples import load_fine
 from bake.shared.world_io import WorldFolder
 from bake.surface import constraint_pieces, surface_bake, surface_io
-from bake.planes import massifs, planes_faces_stage, planes_keep, planes_region, side_kinds
+from bake.planes import face_kinds, massifs, planes_faces_stage, planes_join, planes_keep, planes_region, side_kinds
 
 
 class CourseLevels(unittest.TestCase):
@@ -314,6 +315,33 @@ class TileReport(unittest.TestCase):
         self.assertEqual(report["side_facts_final"]["lost"], [])
         self.assertEqual(shape_checks.blade_points(after["wide"], box, cells={(1, 1), (2, 1), (1, 2), (2, 2)}), [])
         self.assertLess(float(after["wide"][free_beyond].max() - np.median(after["wide"][own_core])), blade_census.BLADE_DROP)
+
+    def test_the_passes_after_the_tiles_are_read_back_where_nothing_moved_and_run_again_where_a_room_did(self):
+        def stage(floor):
+            shutil.rmtree(world, ignore_errors=True)
+            calls.clear()
+            rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": floor, "name": "Field"},
+                     {"id": "2", "x": 2, "y": 1, "terrain": "WATER", "f": 9.0, "name": "Pond"}]
+            report, _logs = self.run_stage(world, 1.0, 1, rooms=rooms, keep={"store": "planes.land"})
+            names = sorted(entry.name for entry in world.iterdir() if entry.is_file() and entry.name != "map")
+            return report, {name: (world / name).read_bytes() for name in names}, sorted(calls)
+
+        def counted(name, call):
+            def counting(*given, **named):
+                calls.append(name)
+                return call(*given, **named)
+            return counting
+        calls = []
+        with tempfile.TemporaryDirectory() as root:
+            world = Path(root) / "world"
+            env = {store.ENV: str(Path(root) / "store" / "pieces.sqlite"), "SCRATCH": str(Path(root) / "scratch"), "MUME_BAKE_CALL_CACHE": ""}
+            with (mock.patch.dict(os.environ, env), mock.patch.object(planes_join, "join_tiles", counted("join", planes_join.join_tiles)),
+                  mock.patch.object(face_kinds, "run", counted("face_kinds", face_kinds.run))):
+                first, again, other, back = stage(12.0), stage(12.0), stage(14.0), stage(12.0)
+        self.assertEqual([made[2] for made in (first, again, other, back)], [["face_kinds", "join"], [], ["face_kinds", "join"], ["face_kinds", "join"]])
+        self.assertEqual(again[:2], first[:2])
+        self.assertEqual(back[:2], first[:2])
+        self.assertNotEqual(other[1]["height_fine.bin"], first[1]["height_fine.bin"])
 
     def outcomes(self, root, jobs, prime=None):
         kept = root / "outcomes"

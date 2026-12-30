@@ -23,6 +23,7 @@ paint_classes.bin, world.json, massifs.json, steps.json, and planes_faces.json (
 """
 import argparse
 import collections
+import functools
 import hashlib
 import json
 import os
@@ -36,7 +37,7 @@ import zlib
 # One thread for OpenMP before numpy loads it: a forked child's large sort would wait on its parent's OpenMP team (world_bake.py).
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 from bake.planes import abrupt_face, footprint_levels
-from bake.planes.stage_folder import StageFolder
+from bake.planes.stage_folder import StageFolder, kept_pass
 from bake.surface import constraint_pieces, surface_plates
 from bake.surface import surface_bake as sb
 from bake.water import marsh as marsh_rule
@@ -809,7 +810,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     measure("massifs")
     lap("massifs laid")
     snapshots.probe_world("planes.massifs", folder, "the massifs and up/down steps laid")
-    report["word_cliffs"] = word_cliffs.apply(cliff_sides, folder, say)
+    report["word_cliffs"] = kept_pass(keep, "word_cliffs", folder, {"sides": [vars(side) for side in cliff_sides]},
+                                      functools.partial(word_cliffs.apply, cliff_sides, folder, say), say)
     # the strong sides the stage left to the floors' order (a room across): measured too, as the word cliffs' own probes
     have = {(str(p_["room"]), p_["side"]) for p_ in probes}
     probes.extend(p_ for p_ in report["word_cliffs"].pop("probes", []) if (str(p_["room"]), p_["side"]) not in have)
@@ -831,7 +833,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
                         held_faces, people_pieces.stored_ids(store_paths.bake_store()), keep, solved["levels"], found_spaces)
     if join_case:
         say("planes and faces: join case: %d files in %s" % (len(write_join_case(join_case, folder, joining)), join_case))
-    report["joined"] = planes_join.join_tiles(pf, sb, folder, **joining)
+    report["joined"] = kept_pass(keep, "join", folder, {name: value for name, value in joining.items() if name not in JOIN_RUN_ARGS},
+                                 functools.partial(planes_join.join_tiles, pf, sb, folder, **joining), say)
     report["mouth_land"] = report["joined"].pop("mouth_land", None)
     say("planes and faces: doors: %(doors)d portal doors, %(held)d thresholds held at their floors (%(points_moved)d points, the most "
         "%(most).2f)" % report["joined"]["doors"])
@@ -851,7 +854,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     report["side_facts_final"] = {"by_pass": by_pass, "lost": final["rows"]}
     # the faces' kinds on the final land (FEAT.91 package 6): faces.bin, after the last pass that changes the land
     from bake.planes import face_kinds
-    report["face_kinds"] = face_kinds.run(folder, map_path, say, abrupt=pc.abrupt_faces)
+    report["face_kinds"] = kept_pass(keep, "face_kinds", folder, {"map": map_path, "abrupt": [(sorted(sides), owner) for sides, owner in pc.abrupt_faces.items()]},
+                                     functools.partial(face_kinds.run, folder, map_path, say, abrupt=pc.abrupt_faces), say)
     # FIX.688: the gem beds' rim cliffs (owner "cliff") join the census beside the room pairs' faces
     report["abrupt_face_sides"] = abrupt_face.summary(abrupt_sides, report["face_kinds"].pop("rims", None))
     if report["abrupt_face_sides"]["rims"]:

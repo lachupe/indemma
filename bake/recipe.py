@@ -40,6 +40,7 @@ from bake.edges import look_receipts
 from bake.paint import secret_walks
 from bake.props import prop_receipts
 from bake.people import transform_people
+from bake.planes import stage_folder
 from bake.props import prop_queue, transform_props
 from bake.props import kinds as props_kinds
 from bake.room_rules import settle_input
@@ -239,7 +240,7 @@ RELEASE_STEPS = {
                writes=(heights_pieces.GROUND_FILE,) + tuple(("store", kind) for kind in heights_pieces.KINDS + HEIGHTS_KINDS)),
     "5": Code(sources=True, entry=WORLD_BAKE, data=(split_way.ROOF_WALKS,),
               reads=SMALL_READS + (("store", transform_people.OUTPUT), ("store", "layout_stair")) + EDGE_READS + ROOM_IDS + tuple(("store", kind) for kind in heights_pieces.KINDS),
-              writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + HANDED_KINDS + surface_resume.STORE_KINDS)),
+              writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + HANDED_KINDS + surface_resume.STORE_KINDS + stage_folder.KEPT_KINDS)),
     "6e": Code(sources=MAP, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
                reads=tuple(("store", kind) for kind in transform_edge_land.inputs("land")),
                writes=tuple(("store", kind) for kind in ("land_answer", "land_asked", side_way_pieces.KIND, "edge_land.inputs", "edge_land.code"))),
