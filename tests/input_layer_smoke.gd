@@ -99,10 +99,11 @@ func world_answers(point: Vector2, reaches: bool, where: String) -> void:
 	var focus: Vector3 = rig.focus
 	await drag(point, MOUSE_BUTTON_MIDDLE)
 	var pan: bool = not rig.focus.is_equal_approx(focus)
-	var size_was: float = rig.camera.size
+	# The zoom's goal, not the eased size: an earlier notch may still be easing in.
+	var size_was: float = rig.zoom_target()
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, true)
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, false)
-	var zoom: bool = not is_equal_approx(rig.camera.size, size_was)
+	var zoom: bool = not is_equal_approx(rig.zoom_target(), size_was)
 	rig.right_clicked.disconnect(on_ask)
 	var got: Array[bool] = [left, right, orbit, pan, zoom]
 	var hovered: Control = app.get_viewport().gui_get_hovered_control()
@@ -141,15 +142,15 @@ func rebind_controls() -> void:
 	check(not rig.focus.is_equal_approx(focus) and is_equal_approx(rig.yaw, yaw), "the right drag pans without orbiting")
 	await drag(point, MOUSE_BUTTON_MIDDLE)
 	check(not is_equal_approx(rig.yaw, yaw), "the middle drag now orbits")
-	var size: float = rig.camera.size
+	var size: float = rig.zoom_target()
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, true)
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, false)
-	check(is_equal_approx(size, rig.camera.size), "an unbound wheel never zooms")
+	check(is_equal_approx(size, rig.zoom_target()), "an unbound wheel never zooms")
 	for input: String in ["line:Ctrl+U", "line:Ctrl+K", "Mouse Right", "Middle", "Wheel Down"]:
 		app.commands.engine.reset_binding(InputBindings.key_of(input))
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, true)
 	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, false)
-	check(not is_equal_approx(size, rig.camera.size), "reset restores the zoom binding")
+	check(not is_equal_approx(size, rig.zoom_target()), "reset restores the zoom binding")
 
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
@@ -542,13 +543,13 @@ func panels_pass_the_mouse() -> void:
 	label = console.transcript
 	var bar: VScrollBar = label.get_v_scroll_bar()
 	var inside: Vector2 = label.get_global_rect().get_center()
-	var size_was: float = app.rig.camera.size
+	var size_was: float = app.rig.zoom_target()
 	var at: float = bar.value
 	await mouse_button(inside, MOUSE_BUTTON_WHEEL_UP, true)
 	await mouse_button(inside, MOUSE_BUTTON_WHEEL_UP, false)
-	check(bar.value < at and is_equal_approx(app.rig.camera.size, size_was), "the wheel scrolls a long Log, not the camera: %f -> %f, %f" % [at, bar.value, app.rig.camera.size])
+	check(bar.value < at and is_equal_approx(app.rig.zoom_target(), size_was), "the wheel scrolls a long Log, not the camera: %f -> %f, %f" % [at, bar.value, app.rig.zoom_target()])
 	bar.value = bar.max_value
 	await settle()
 	await mouse_button(inside, MOUSE_BUTTON_WHEEL_DOWN, true)
 	await mouse_button(inside, MOUSE_BUTTON_WHEEL_DOWN, false)
-	check(is_equal_approx(app.rig.camera.size, size_was), "and at its end the notch zooms nothing behind it: %f" % app.rig.camera.size)
+	check(is_equal_approx(app.rig.zoom_target(), size_was), "and at its end the notch zooms nothing behind it: %f" % app.rig.zoom_target())
