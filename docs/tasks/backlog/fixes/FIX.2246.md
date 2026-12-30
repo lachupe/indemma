@@ -96,3 +96,7 @@ General fallback handed over for landing: fix/2246-seated-arch-leaf-main-1230 @ 
 ## Note 2026-12-30
 
 30 December. Recount verified against the three pinned blobs of world-237857c2 (3d11c681c17e). 30057 rooms, 3847 shell rooms, zero old full-height or shell-only sides and zero unresolved. 174 low sides in 11 frames, 158 elven and 16 earth. Three removed Rivendell keys need checking. Arch owns low walls, eaves, runtime fallbacks and the building recount. See docs/plan/house-kit-migration-1230.md and house-kit-inventory-1229.md. No deletion until client, export and shell audits pass.
+
+## Note 2026-12-30
+
+The user to the Moria session, 30 December: "Tell all sessions to stop using them, remove them everywhere", on the hewn walls (dwarven_hewn, dwarven_cut, cut_rock), after hearing that they are laid by the same wall kit code as the old and city walls. And: "Our goal, as house kit, is to eradicate city kits". Sent to all sessions. Not for the stopped package bake1230e.
