@@ -2457,6 +2457,10 @@
 		"mume:11270315": {
 			"position": {"at": [364.0, -162.0, 0.0], "evidence": "MAPEDIT.77 (d) (the user, 2026-10-20: \"14969 and then 14968, 14963, 14738, 14737, 14740 and consequently all rooms to the east all need to move west and connect straight to their actual western neighbours\"): Icy Ledge 14960 four west with the climb, (368,-162) to (364,-162); the Rimy Cave (14961, 14962, space:rimy-cave) is entered from its east side as before. Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json) (the user, 2026-10-20) (tools/place_by_hand.py, mapedit77-festering-lake)", "origin": "hand", "was": [368.0, -162.0, 0.0]}
 		},
+		"mume:11281232": {
+			"local": {"at": [326.0, -68.0, -3.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [326.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [326.0, -71.0, -3.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:11282148": {
 			"local": {"at": [351.0, -31.5, -4.0], "evidence": "MAPEDIT.1214 (the user, 2026-11-25, at Precipitous Slope 109757: \"and place this one above down exit too, or rather U N of the down exit\"): the same rule for the other ways up and down of the caves: the Brink 109683 over the ravine 109682 and the cavern 109701 under the Limestone Shaft 109702; half a cell south, since the loop over 109700 is one cell longer on the map than its ways allow. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -20.0, -4.0]}
 		},
@@ -2591,8 +2595,8 @@
 		},
 		"mume:1141816": {
 			"hand": [{"anchor": "floor", "at": [0.0, 4.2], "evidence": "MAPEDIT.1173 (the user, 2026-11-25, at Tower Stairwell 5587: \"exit north may be a normal stair going north up here\"): a narrow stone flight against the north side, one storey high, rising north to The Tower's Second Floor (5630). The room: \"These stairs lead up towards the second level of the tower. They were built very narrow\". Undo: drop this line", "facing": 180.0, "height": 4.6, "pieces": ["way_rock_cut_steps"], "prop": "slab_stair", "tint": "none"}],
-			"local": {"at": [321.0, -70.0, 0.0], "evidence": "MAPEDIT.16: the Tower Stairwell (5587) one cell south, east of the Ruined Tower's southern half, so that its stair north goes north and up into The Tower's Second Floor (5630), whose south side stands over its north side one storey up (the user: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -69.0, 0.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
+			"local": {"at": [321.0, -69.0, 0.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tower Stairwell east of the Ruined Tower (5588), under the east half of The Tower's Second Floor (5630), its stair climbing north inside the cell (MAPEDIT.16: \"5587 should have an actual exit north leading north and up to the room 5630\"). Was [321.0, -70.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -69.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:11420320": {
 			"wall_kit": "havens_wall"
@@ -2892,6 +2896,10 @@
 		"mume:11656483": {
 			"position": {"at": [355.0, -140.0, 0.0], "evidence": "MAPEDIT.147 (the user, 2026-10-26, at 118662 Mountain Slope: \"this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 room spot for them. THen room 118647, and 118662 will be able to move like S E, which will make the exit UP and DOWN in the room 118647 work properly. THe exit south in 118662 will be an entrace \\\"on the wall\\\" then\"): the spur's cluster moved together one south and two east into the free cells 354-356,-141 and 355,-140 (every exit in it keeps its direction), so 118647 stands directly south of the Box Canyon 118646 (its way down, 118646's way up) and 118658 directly east of the Tiny Mountain Vale 118657 (its way down, the Vale's way up). Mountain Slope, directly east of 118647 (its west exit); its way south into the Weatherworn Gully (118664, an instance) a mouth on the wall of its south side. Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit142-147-redhorn-west)", "origin": "hand", "was": [353.0, -139.0, 0.0]}
 		},
+		"mume:11667003": {
+			"local": {"at": [324.0, -68.0, -2.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the passage under the tunnels three cells north with them, its ways unchanged. Was [324.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [324.0, -71.0, -2.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:11667171": {
 			"position": {"at": [445.0, -63.0, 0.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Mountain Peak (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "was": [446.0, -63.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
@@ -2952,7 +2960,9 @@
 			"size": {"cells": [0.5, 1.0], "evidence": "8038 Jeweller 4 cells west; the size its position's evidence gives (tools/place_by_hand.py, mapedit854-rivendell-shift)", "in": "local", "origin": "hand"}
 		},
 		"mume:11710299": {
-			"materials": {"culture": "dwarven", "evidence": "MAPEDIT.1175 (the user, 2026-11-25: \"the room desc suggests this is a dwarven stonework? hewn?\"): 5594 \"The walls and the floor of the passage are black granite ... reminiscent of dwarven stonework, but the shapes are lighter\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"}
+			"local": {"at": [323.0, -68.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the tunnels under the fort three cells north with the Tower Basement (5599), their ways to each other unchanged. Was [323.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [323.0, -71.0, -1.0]},
+			"materials": {"culture": "dwarven", "evidence": "MAPEDIT.1175 (the user, 2026-11-25: \"the room desc suggests this is a dwarven stonework? hewn?\"): 5594 \"The walls and the floor of the passage are black granite ... reminiscent of dwarven stonework, but the shapes are lighter\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"culture": "stated", "floor": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:11712311": {
 			"local": {"at": [339.0, -202.0, 0.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): the mine laid out on three levels by its ways; the top level is the entrance's. A Dusty Mine Entrance 13752 (from Base of the Misty Mountains 13688, west) at its south end. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [339.0, -201.0, 0.0]},
@@ -3966,7 +3976,9 @@
 			"local": {"at": [440.0, -90.0, -2.0], "evidence": "FEAT.776 goblin-town layout fix 10 (the user, 2026-12-25, on letting the troll lair grow: \"yes\"): Lair of the Trolls (9483), its words: \"stretches yet higher above your head\". today x 439.5 y -90.5 1x1 storey -2 floor 0; after x 439.5 y -90.5 1x1 storey -2 floor -4.6 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [440.0, -90.0, -2.0]}
 		},
 		"mume:12691907": {
-			"materials": {"evidence": "5593 Damp Tunnel, the same hewn granite as the passage east of it (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"}
+			"local": {"at": [322.0, -68.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the tunnels under the fort three cells north with the Tower Basement (5599), their ways to each other unchanged. Was [322.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [322.0, -71.0, -1.0]},
+			"materials": {"evidence": "5593 Damp Tunnel, the same hewn granite as the passage east of it (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "walls": "stated"}, "tone": "dark", "walls": "hewn_rock"},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:12701170": {
 			"local": {"at": [383.0, -135.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -135.0, 0.0]}
@@ -4590,6 +4602,10 @@
 		"mume:13220437": {
 			"position": {"at": [406.0, -45.0, 0.0], "evidence": "Broken Forest (17782) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [407.0, -45.0, 0.0]}
 		},
+		"mume:13221982": {
+			"local": {"at": [324.0, -68.0, -3.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [324.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [324.0, -71.0, -3.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:13237139": {
 			"local": {"at": [351.0, -33.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -22.0, -2.0]}
 		},
@@ -4602,6 +4618,10 @@
 		},
 		"mume:1324923": {
 			"wall_kit": "finish_pale_wood"
+		},
+		"mume:13255421": {
+			"local": {"at": [323.0, -68.0, -2.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the passage under the tunnels three cells north with them, its ways unchanged. Was [323.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [323.0, -71.0, -2.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:13263155": {
 			"wall_kits_by_side": {"west": "havens_timber"}
@@ -4824,6 +4844,10 @@
 			"position": {"at": [333.0, -167.0, 0.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1286 (the user, 2026-11-28: \"Take this and western rooms out of the instance and place them next to eastern room\"): Before a Stone House 13420 (\"Abruptly the trail ends here. You are standing before a simple stone dwelling\") out of the instance, in the world west of Shadowed Path 13421 at (333,-167); its way north into A Crude Stone Shelter 13419 is the instance's way in. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "was": [334.0, -155.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand"}
 		},
+		"mume:13503596": {
+			"local": {"at": [322.0, -70.0, -3.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [322.0, -73.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [322.0, -73.0, -3.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:13505003": {
 			"suppress": ["altar"]
 		},
@@ -4966,9 +4990,9 @@
 		},
 		"mume:13677323": {
 			"boundaries": {"east": "stone", "north": "stone", "south": "stone"},
-			"local": {"at": [319.25, -67.0, 2.0], "evidence": "MAPEDIT.16: The Gatehouse's Roof (5637) two storeys up, straight over The Gatehouse's Armoury (5638) its way down leads to, the gatehouse three storeys high over the Ruined Gatehouse (5579) (no road_style: no exit of the room is a road, so a paved style draws nothing; its words give the roof no paving) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -62.0, 1.0]},
+			"local": {"at": [319.25, -67.5, 2.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): The Gatehouse's Roof over the whole Armoury (5638) its way down leads to. Was [319.25, -67.0], 0.5 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -62.0, 1.0]},
 			"side_kinds": {"east": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "north": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "south": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}},
-			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
+			"size": {"cells": [0.5, 2.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"},
 			"vegetation": 0.0
 		},
 		"mume:13678238": {
@@ -5575,6 +5599,10 @@
 		"mume:14384783": {
 			"position": {"at": [600.0, -80.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Ascent of Trees 111820 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -82.0, 0.0]}
 		},
+		"mume:14384935": {
+			"local": {"at": [320.0, -68.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the tunnels under the fort three cells north with the Tower Basement (5599), their ways to each other unchanged. Was [320.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -71.0, -1.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:14387887": {
 			"materials": {"culture": "elven", "evidence": "wall_kit finish_pale_wood_blind: \"A Wooden House\", no window in its words; culture elven (implied) the Elven Village; floor planks and roof timber (implied) a wooden house. Undo: drop this field and the room's wall_kit (FEAT.842, spec feat842-elven-village)", "floor": "planks", "how": {"culture": "implied", "floor": "implied", "roof": "implied"}, "roof": "timber"},
 			"wall_kit": "finish_pale_wood_blind"
@@ -5596,8 +5624,8 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.508 (the user, 2026-11-07, at The Ventilation Room 17493; the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-barrows)", "in": "local", "origin": "hand"}
 		},
 		"mume:14396405": {
-			"local": {"at": [319.25, -67.0, 1.0], "evidence": "MAPEDIT.16: The Gatehouse's Armoury (5638) a storey straight over the Ruined Gatehouse (5579) its way down leads to, in the east half of its cell, under The Gatehouse's Roof (5637) its way up leads to (the user: \"5638 should be above 5579!\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [318.0, -64.0, 0.0]},
-			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
+			"local": {"at": [319.25, -67.5, 1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): The Gatehouse's Armoury as long as The Second Floor (5639) beside it, over the Ruined Gatehouse (5579) and the guard room (5580); no empty shaft over the guard room, and room for the stair and the hatch. Was [319.25, -67.0], 0.5 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [318.0, -64.0, 0.0]},
+			"size": {"cells": [0.5, 2.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:14398460": {
 			"local": {"at": [383.0, -131.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -131.0, 0.0]}
@@ -5806,7 +5834,9 @@
 			"local": {"at": [384.0, -116.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [383.0, -119.0, -1.0]}
 		},
 		"mume:14550950": {
-			"door_leaves": {"west": "kit"}
+			"door_leaves": {"west": "kit"},
+			"local": {"at": [321.5, -69.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tunnel from the Tower Basement (5599) east to under the fallen tower (5586) its way up leads to. Was [321.0, -72.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -72.0, -1.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:14551021": {
 			"elevation": -1.0,
@@ -5962,6 +5992,10 @@
 			"position": {"at": [543.0, -75.0, 0.0], "evidence": "MAPEDIT.1064 (the user, 2026-11-18, at At the Bottom of a Ravine 107792: \"unsqueeze and move this room 1n\"): At the Bottom of a Ravine 107792 a whole cell, half a cell north (543,-75), west of In a Narrow Ravine 107791 (its way east). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "was": [543.0, -72.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1064 (the user, 2026-11-18, at At the Bottom of a Ravine 107792; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand"}
 		},
+		"mume:14675762": {
+			"local": {"at": [324.0, -69.0, -2.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the lower tunnels three cells north with the tunnels above, their ways unchanged. Was [324.0, -72.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [324.0, -72.0, -2.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:14683148": {
 			"local": {"at": [423.5, -83.0, 1.0], "evidence": "FEAT.776 room scale: its words: \"This is a significant cavern's westernmost segment\". today x 423.5 y -83.5 1x1 storey 1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, well-in-the-cavern)", "origin": "hand", "space": "space:well-in-the-cavern", "was": [424.0, -83.0, 1.0]},
 			"size": {"cells": [2.0, 1.0], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, well-in-the-cavern)", "in": "local", "origin": "hand"}
@@ -6083,7 +6117,9 @@
 		},
 		"mume:14805821": {
 			"ceiling_rise": 0.5,
-			"materials": {"evidence": "MAPEDIT.1176 (the user, 2026-11-25: \"this room somehow is still rocking old cave walls\"): 5595 \"The ceiling here is very low, and the black granite walls curve inwards slightly below it, just short of forming an arched roof or a dome\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "roof": "stated", "walls": "stated"}, "roof": "stone", "tone": "dark", "walls": "hewn_rock"}
+			"local": {"at": [324.0, -68.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the tunnels under the fort three cells north with the Tower Basement (5599), their ways to each other unchanged. Was [324.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [324.0, -71.0, -1.0]},
+			"materials": {"evidence": "MAPEDIT.1176 (the user, 2026-11-25: \"this room somehow is still rocking old cave walls\"): 5595 \"The ceiling here is very low, and the black granite walls curve inwards slightly below it, just short of forming an arched roof or a dome\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "roof": "stated", "walls": "stated"}, "roof": "stone", "tone": "dark", "walls": "hewn_rock"},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:14807536": {
 			"door_looks": {"north": "rockdoor"},
@@ -6478,6 +6514,10 @@
 		},
 		"mume:15164803": {
 			"local": {"at": [349.0, -32.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [352.0, -17.0, -3.0]}
+		},
+		"mume:15165778": {
+			"local": {"at": [324.0, -69.0, -3.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [324.0, -72.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [324.0, -72.0, -3.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:15166429": {
 			"local": {"at": [592.0, -58.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 112300 Cavernous Crossing, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, cavern-112300)", "origin": "hand", "space": "space:dark-cave", "was": [591.0, -58.0, 0.0]}
@@ -8098,6 +8138,10 @@
 			"local": {"at": [92.0, -191.5, 0.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (92, -191.5) at -9.2 to (92, -191.5) at +2.3, units over the main floor; Pandora's line: pandora:mume2015:19518]", "origin": "reading", "space": "space:moria", "was": [92.0, -191.5, -2.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:16704986": {
+			"local": {"at": [320.0, -69.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tower Basement under the Ruined Tower (5588) its way up leads to. Was [320.0, -72.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -72.0, -1.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:16705680": {
 			"local": {"at": [449.0, -69.0, -2.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Back Cave (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:sloping-corridor", "was": [450.0, -69.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
@@ -8939,6 +8983,10 @@
 			"local": {"at": [221.75, -9.0, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the hidden door west of Wall Street (3879) into A Hunting Lodge (18858, a legend home drawn only as a door, taking no cell) opened onto the Herb Shop's (108515) east wall, which has no exit (over_ways 108515:east over 3879:west). The Herb Shop drawn half a cell wide in the west half of its cell (x 221.5..222): its only way, north into At the Well (3890), kept; the lodge's door now opens onto the free half cell behind Wall Street, the Herb Shop's east wall half a cell from it. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:fornost-erain", "was": [222.0, -9.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
 		},
+		"mume:2539337": {
+			"local": {"at": [325.0, -68.0, -2.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the passage under the tunnels three cells north with them, its ways unchanged. Was [325.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [325.0, -71.0, -2.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:254416": {
 			"position": {"at": [545, -76.75, 0.0], "evidence": "MAPEDIT.64: the user, 2026-10-18, \"we need place reading of 107788 and its rooms. this subarea starts at 107778, 107805, 107493, 106369 ... It needs reading and attempt to lay it out correctly, as descriptions suggest. Goal - integrate it into the main landmass of the forest south\", the reading docs/tasks/backlog/mapedits/MAPEDIT.64-reading.json; On a Wide Ledge, on the hill's south face under the Flat Shelf (the shelf's way down) and over the Expanse of Black Moss 107708 (its climb down): the ledge \"narrows toward both north and south\", its door west into the orc caverns (cave:mume:254416, an instance, its mouth on the ledge's west side); storey 0 (outdoor: heights by land, not storeys) (the user, 2026-10-18 (MAPEDIT.64)) (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand", "was": [546.0, -72.0, 0.0]},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.64; the size its position's evidence gives (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand"}
@@ -8989,8 +9037,8 @@
 			"wall_kit": "finish_pale_wood_blind"
 		},
 		"mume:2602442": {
-			"local": {"at": [320.0, -68.5, 0.0], "evidence": "laptop map-edit batch, 2026-11-29: MAPEDIT.1171 (the user, 2026-11-25: \"Make it normal sized\", of the Ruined Tower 5588): the Old Courtyard 5581 (\"Before you stands the last remaining guard tower ... a bronze door\") two cells deep, down to the tower made one cell, as its neighbour Old Courtyard 5584 already reaches the Tower Stairwell (MAPEDIT.16); its ways north (5582) and east (5584) keep meeting. Undo: drop this line (laptop map-edit batch, 2026-11-29 (the user, 2026-11-25: MAPEDIT.1171 and 1183 at the Last Bridge Fortress)) (tools/place_by_hand.py, hand-20261129-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -68.0, 0.0]},
-			"size": {"cells": [1.0, 2.0], "evidence": "laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-last-bridge)", "in": "local", "origin": "hand"}
+			"local": {"at": [320.0, -68.0, 0.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Old Courtyard one cell again, the Ruined Tower (5588) now reaching up to it from the south. Was [320.0, -68.5], 1.0 by 2.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -68.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:2613145": {
 			"local": {"at": [504.5, -88.0, -1.0], "evidence": "MAPEDIT.1044 (the user, 2026-11-18, at Underground Tunnel 104839: \"may this room be not in the same instance? Place the rooms next to each other like east & west and up down next to each other\"): read: the five tunnel rooms stay one instance; Underground Tunnel 104839, reached down from both Narrow Tunnel 104840 and Deep inside the Ground 104838, a storey under both, two cells wide (504-505,-88). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "space": "space:narrow-tunnel-3", "was": [504.0, -88.0, -1.0]},
@@ -9231,6 +9279,10 @@
 			"local": {"at": [267.0, -62.75, 0.0], "evidence": "FIX.2249: \"This hall connects the shadowy dome to the north to a large hall that runs east-west\": it stands between 80012 and 95812, not three cells west. Undo: drop this line (FIX.2249, the user's rule on up and down rooms, 2026-12-29) (tools/place_by_hand.py, stairs-fix.2249)", "origin": "hand", "space": "space:weathertop", "was": [264.0, -62.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "FIX.2249; the size its position's evidence gives (tools/place_by_hand.py, stairs-fix.2249)", "in": "local", "origin": "hand"}
 		},
+		"mume:2907417": {
+			"local": {"at": [321.0, -68.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the tunnels under the fort three cells north with the Tower Basement (5599), their ways to each other unchanged. Was [321.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -71.0, -1.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:2920292": {
 			"local": {"at": [14.0, -40.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: A Marble Hall 97396 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [18.0, -41.0, -1.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
@@ -9285,6 +9337,10 @@
 		},
 		"mume:2964105": {
 			"local": {"at": [338.0, -191.0, -1.0], "evidence": "Badly-Cut Tunnel (13906) stays where the first layout of this place (data/overlays/pandora_seed.json) stands it, stated here so that it is held together with the rooms this spec places beside it (FEAT.776, MAPEDIT.1432) (the user, 2026-12-26) (tools/place_by_hand.py, natural-cavern-2)", "origin": "hand", "space": "space:natural-cavern-2", "was": [337.0, -193.0, 2.0]}
+		},
+		"mume:2964174": {
+			"local": {"at": [322.0, -69.0, -2.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the lower tunnels three cells north with the tunnels above, their ways unchanged. Was [322.0, -72.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [322.0, -72.0, -2.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:2972866": {
 			"local": {"at": [480.75, -51.0, -1.0], "evidence": "FEAT.776 room scale: its words: \"This old tunnel was once dry\". today x 480.5 y -51.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, a-flooded-escape-tunnel)", "origin": "hand", "space": "space:a-flooded-escape-tunnel", "was": [481.0, -51.0, -1.0]},
@@ -9637,6 +9693,10 @@
 		"mume:3295923": {
 			"boundaries": {"west": "stone"},
 			"note": "FEAT.633 (2026-12-26): 18812 South Fort Courtyard (\"four earthen walls surround a sienna dirt courtyard\"); closes the west side with the room's earth wall look instead of thicket."
+		},
+		"mume:3300133": {
+			"local": {"at": [326.0, -68.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the east tunnels three cells north with the row they stand in, their ways unchanged. Was [326.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [326.0, -71.0, -1.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:3306239": {
 			"wall_kit": "finish_gapped_board"
@@ -11623,6 +11683,10 @@
 		"mume:5262204": {
 			"elevation": 0.6
 		},
+		"mume:5262651": {
+			"local": {"at": [323.0, -69.0, -2.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the lower tunnels three cells north with the tunnels above, their ways unchanged. Was [323.0, -72.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [323.0, -72.0, -2.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:5271142": {
 			"position": {"at": [457.25, -47, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): A Mountainside (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35)", "origin": "hand", "was": [462.0, -47.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit35)", "origin": "hand"}
@@ -12598,6 +12662,10 @@
 			"local": {"at": [371.25, -131.75, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept FEAT.776 room scale (the user, 2026-12-26): its words: \"This chamber, connected through empty doorways to the west and south, is large but sparsely furnished.\". Undo of the size: back to 1x1 at (371.0, -132.0) there (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [372.0, -132.0, -1.0]},
 			"size": {"cells": [1.5, 1.5], "evidence": "the user, 2026-11-24; the size its position's evidence gives (tools/place_by_hand.py, abr-troll-caverns)", "in": "local", "origin": "hand"}
 		},
+		"mume:6302669": {
+			"local": {"at": [325.0, -68.0, -3.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [325.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [325.0, -71.0, -3.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:6307414": {
 			"position": {"at": [192.0, -82.5, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) At +23,+27 it would lie on 3113 The High Hay. It stands two cells deep between 17318 and 17374, and both exits meet. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [166.0, -114.0, 0.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -13089,8 +13157,8 @@
 			"local": {"at": [218.0, -12.0, 0.0], "evidence": "MAPEDIT.604 (the user, 2026-11-13, at The Exercise Yard 3856: \"easy solution to the miniature problem and western wall - move this room 1n, where it belongs\"): the Exercise Yard one cell north, 218,-12 (MMapper's empty cell), south of Animal's Court (3857, 218,-11) its way north, west of the Entrance Hall (116181) its way east, and east of By the Gate (3854) with no way: a wall (MAPEDIT.603); the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -13.0, 0.0]}
 		},
 		"mume:678378": {
-			"local": {"at": [321.0, -68.5, 0.0], "evidence": "MAPEDIT.16: the Old Courtyard (5584) two cells deep, down to the Tower Stairwell (5587) moved south, the east half of The Tower's Second Floor (5630) over its southern half (\"the southern battlement still stands high above your head\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -68.0, 0.0]},
-			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
+			"local": {"at": [321.0, -68.0, 0.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Old Courtyard one cell again, the Tower Stairwell (5587) now standing straight south of it. Was [321.0, -68.5], 1.0 by 2.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -68.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:6785609": {
 			"local": {"at": [213.0, -17.0, 0.0], "evidence": "FIX.64 (the user, 2026-10-04: close the jump inside A Long Hallway by squeezes, not by stretching): A Kitchen (102531), with the kitchen's wing moved two rows south, so that the Kitchen stands straight north of A Long Hallway (102530), which MMapper drew three rows apart (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:a-long-hallway", "was": [213.0, -15.0, 0.0]},
@@ -13850,8 +13918,8 @@
 			"position": {"at": [599.0, -79.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Gully in the Forest 111821 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [599.0, -81.0, 0.0]}
 		},
 		"mume:7602400": {
-			"local": {"at": [320.0, -70.0, 0.0], "evidence": "laptop map-edit batch, 2026-11-29: MAPEDIT.1171 (the user, 2026-11-25, at the Ruined Tower 5588: \"i think there is no need to make this room this huge. Make it normal sized\"): the Ruined Tower from two cells by two (MAPEDIT.16, 2026-10-15) to one cell, the south-east quarter it held (320,-70), so its way east still meets the Tower Stairwell (5587, \"To the east a stone staircase begins to spiral\") and its hidden bronze door north meets the Old Courtyard (5581), which reaches down to it (the next line). Undo: drop this line (laptop map-edit batch, 2026-11-29 (the user, 2026-11-25: MAPEDIT.1171 and 1183 at the Last Bridge Fortress)) (tools/place_by_hand.py, hand-20261129-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -69.0, 0.0]},
-			"size": {"cells": [1.0, 1.0], "evidence": "laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-last-bridge)", "in": "local", "origin": "hand"}
+			"local": {"at": [319.5, -69.0, 0.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Ruined Tower under the Crumbling Stairs (5631) and the west half of The Tower's Second Floor (5630), one cell deep and two wide so the tower's three levels share one south and one west wall; north to the Old Courtyard (5581), east to the Tower Stairwell (5587), down to the Tower Basement (5599); not the four cells called huge in MAPEDIT.1171. Was [320.0, -70.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -69.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:7609679": {
 			"position": {"at": [396.0, -59.0, 0.0], "evidence": "Trail under the Cliffs (7534) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [397.0, -59.0, 0.0]}
@@ -14963,6 +15031,10 @@
 			"local": {"at": [480.0, -50.25, -1.0], "evidence": "FEAT.776 room scale: its words: \"isn't more than about four or five feet high and not much wider\". today x 479.5 y -50.5 1x1 storey -1. Undo: drop this line (the user, 2026-12-26) (tools/place_by_hand.py, a-flooded-escape-tunnel)", "origin": "hand", "space": "space:a-flooded-escape-tunnel", "was": [480.0, -50.0, -1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "FEAT.776 room scale; the size its position's evidence gives (tools/place_by_hand.py, a-flooded-escape-tunnel)", "in": "local", "origin": "hand"}
 		},
+		"mume:8681581": {
+			"local": {"at": [327.0, -68.0, -1.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the east tunnels three cells north with the row they stand in, their ways unchanged. Was [327.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [327.0, -71.0, -1.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:8682859": {
 			"local": {"at": [392.0, -26.0, -1.0], "evidence": "8056 Hall of Fire 4 cells west: the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -24.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.779 (the user, 2026-11-14, at the Hall of Fire 8056; the size its position's evidence gives (tools/place_by_hand.py, hand-20261115-rivendell)", "in": "local", "origin": "hand"}
@@ -15069,6 +15141,10 @@
 		},
 		"mume:8796098": {
 			"local": {"at": [379.0, -126.0, -3.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1263 (the user, 2026-11-28, at Dark, Cramped Cavern 119261: \"this room should be 1w, then the exit down may be a slope or stair going D E\"): one cell west, from (380,-126) to (379,-126), against Low Roofed Tunnel 118903 (its hidden door west); Low-ceilinged Tunnel 119256 stays below at (380,-126), so the way down is no longer stacked and is drawn as one narrow stair in the lower room climbing west to this room (ADR 0098): going down, it leads east. Undo: drop this line (spec hand-20261129-troll-caves) (the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-troll-caves)", "origin": "hand", "space": "space:the-troll-caves", "was": [379.0, -126.0, -3.0]}
+		},
+		"mume:8800314": {
+			"local": {"at": [323.0, -67.0, -3.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [323.0, -70.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [323.0, -70.0, -3.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:8820323": {
 			"local": {"at": [28.0, -46.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [26.0, -46.0, 0.0]}
@@ -15376,8 +15452,8 @@
 			"wall_kit": "finish_gapped_board"
 		},
 		"mume:906363": {
-			"local": {"at": [322.0, -71.75, -3.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Bend in a Wide Tunnel's (123180) way north climbs to At an Accumulation of Debris (123179) across the south wall of A Blind Alley-way (123178) under it, which has no exit (over_ways 123178:south over 123180:north). The alley drawn half a cell deep in the north half of its cell (y -72..-71.5): still under the debris (123179, its way up) and west of A Rocky Junction (123176, its way east); the bend's way north now climbs over the free half cell. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [322.0, -72.0, -3.0]},
-			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
+			"local": {"at": [322.0, -68.75, -3.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [322.0, -71.75], 1.0 by 0.5. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [322.0, -72.0, -3.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:9068073": {
 			"dressed": true,
@@ -15572,8 +15648,16 @@
 				"exit:west": {"at": [-5.25, 5.25]}
 			}
 		},
+		"mume:9266506": {
+			"local": {"at": [323.0, -68.0, -3.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [323.0, -71.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [323.0, -71.0, -3.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
+		},
 		"mume:9268441": {
 			"position": {"at": [249.0, -82.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Path around the Cliff 4625 one north (249,-83) to (249,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [249.0, -83.0, 0.0]}
+		},
+		"mume:9270049": {
+			"local": {"at": [323.0, -69.0, -3.0], "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [323.0, -72.0], 1.0 by 1.0. Undo: drop this line (the user, 2026-12-30 (MAPEDIT.1642)) (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [323.0, -72.0, -3.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1642; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1642-last-bridge)", "in": "local", "origin": "hand"}
 		},
 		"mume:9270067": {
 			"position": {"at": [207.0, -93.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [185.0, -122.0, 0.0]},

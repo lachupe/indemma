@@ -1,0 +1,452 @@
+{
+ "name": "hand-mapedit.1642-last-bridge",
+ "who": "the user, 2026-12-30 (MAPEDIT.1642)",
+ "rooms": [
+  {
+   "room": "map:5588",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    319.5,
+    -69.0,
+    0
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Ruined Tower under the Crumbling Stairs (5631) and the west half of The Tower's Second Floor (5630), one cell deep and two wide so the tower's three levels share one south and one west wall; north to the Old Courtyard (5581), east to the Tower Stairwell (5587), down to the Tower Basement (5599); not the four cells called huge in MAPEDIT.1171. Was [320.0, -70.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5587",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    321.0,
+    -69.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tower Stairwell east of the Ruined Tower (5588), under the east half of The Tower's Second Floor (5630), its stair climbing north inside the cell (MAPEDIT.16: \"5587 should have an actual exit north leading north and up to the room 5630\"). Was [321.0, -70.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5581",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    320.0,
+    -68.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Old Courtyard one cell again, the Ruined Tower (5588) now reaching up to it from the south. Was [320.0, -68.5], 1.0 by 2.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5584",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    321.0,
+    -68.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Old Courtyard one cell again, the Tower Stairwell (5587) now standing straight south of it. Was [321.0, -68.5], 1.0 by 2.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5638",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    319.25,
+    -67.5,
+    1
+   ],
+   "size": [
+    0.5,
+    2.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): The Gatehouse's Armoury as long as The Second Floor (5639) beside it, over the Ruined Gatehouse (5579) and the guard room (5580); no empty shaft over the guard room, and room for the stair and the hatch. Was [319.25, -67.0], 0.5 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5637",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    319.25,
+    -67.5,
+    2
+   ],
+   "size": [
+    0.5,
+    2.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): The Gatehouse's Roof over the whole Armoury (5638) its way down leads to. Was [319.25, -67.0], 0.5 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5599",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    320.0,
+    -69.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tower Basement under the Ruined Tower (5588) its way up leads to. Was [320.0, -72.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5598",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    321.5,
+    -69.0,
+    -1
+   ],
+   "size": [
+    2.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the Tunnel from the Tower Basement (5599) east to under the fallen tower (5586) its way up leads to. Was [321.0, -72.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5591",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    320.0,
+    -68.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the tunnels under the fort three cells north with the Tower Basement (5599), their ways to each other unchanged. Was [320.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5592",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    321.0,
+    -68.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the tunnels under the fort three cells north with the Tower Basement (5599), their ways to each other unchanged. Was [321.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5593",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    322.0,
+    -68.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the tunnels under the fort three cells north with the Tower Basement (5599), their ways to each other unchanged. Was [322.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5594",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    323.0,
+    -68.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the tunnels under the fort three cells north with the Tower Basement (5599), their ways to each other unchanged. Was [323.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5595",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    324.0,
+    -68.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the tunnels under the fort three cells north with the Tower Basement (5599), their ways to each other unchanged. Was [324.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5597",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    323.0,
+    -68.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the passage under the tunnels three cells north with them, its ways unchanged. Was [323.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5596",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    324.0,
+    -68.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the passage under the tunnels three cells north with them, its ways unchanged. Was [324.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:5600",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    325.0,
+    -68.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the passage under the tunnels three cells north with them, its ways unchanged. Was [325.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123183",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    326.0,
+    -68.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the east tunnels three cells north with the row they stand in, their ways unchanged. Was [326.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123184",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    327.0,
+    -68.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the east tunnels three cells north with the row they stand in, their ways unchanged. Was [327.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123179",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    322.0,
+    -69.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the lower tunnels three cells north with the tunnels above, their ways unchanged. Was [322.0, -72.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123177",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    323.0,
+    -69.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the lower tunnels three cells north with the tunnels above, their ways unchanged. Was [323.0, -72.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123185",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    324.0,
+    -69.0,
+    -2
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the lower tunnels three cells north with the tunnels above, their ways unchanged. Was [324.0, -72.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123187",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    323.0,
+    -67.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [323.0, -70.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123175",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    323.0,
+    -68.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [323.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123174",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    324.0,
+    -68.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [324.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123173",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    325.0,
+    -68.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [325.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123172",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    326.0,
+    -68.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [326.0, -71.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123178",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    322.0,
+    -68.75,
+    -3
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [322.0, -71.75], 1.0 by 0.5. Undo: drop this line"
+  },
+  {
+   "room": "map:123176",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    323.0,
+    -69.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [323.0, -72.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123186",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    324.0,
+    -69.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [324.0, -72.0], 1.0 by 1.0. Undo: drop this line"
+  },
+  {
+   "room": "map:123180",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    322.0,
+    -70.0,
+    -3
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1642: (the user, 2026-12-30, on putting the whole tower in one line: \"I'd prefer a relayout, but with aligned plan\"): the deepest tunnels three cells north with the tunnels above, their ways to each other unchanged. Was [322.0, -73.0], 1.0 by 1.0. Undo: drop this line"
+  }
+ ],
+ "watch": [
+  5579,
+  5580,
+  5582,
+  5583,
+  5585,
+  5586,
+  5589,
+  5590,
+  5630,
+  5631,
+  5632,
+  5633,
+  5634,
+  5635,
+  5636,
+  5639,
+  100878,
+  5606,
+  5617,
+  5619,
+  5622,
+  5704,
+  103155,
+  120210
+ ]
+}
