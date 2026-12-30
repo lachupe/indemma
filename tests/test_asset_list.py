@@ -95,6 +95,31 @@ class FromOutputs(Fixture):
         self.assertEqual(rooms[R1]["culture_x"], "may")           # a culture's appearance may stand in any room of the kind
         self.assertNotIn("spare", rooms[R1])                      # a comment's prose names nothing
 
+    def overlay(self, room, regions=None):
+        with open(os.path.join(self.world, "overlay.var"), "wb") as handle:
+            handle.write(godot_variant.file_bytes({"data": {"rooms": {"1": dict(room, server_id="r1")}, "regions": regions or {}}}))
+
+    def test_a_hand_item_counts_its_own_pieces_or_else_its_kinds(self):
+        self.overlay({"hand": [{"prop": "chest@north", "pieces": ["spare"]}, {"prop": "never"}]})
+        data = self.generate()
+        self.assertEqual(data["rooms"][R1], {"spare": "drawn", "rule_spare": "drawn"})
+
+    def test_added_listed_and_scattered_items_count(self):
+        self.overlay({"add": ["table:stone@north", {"prop": "never"}], "props": [{"prop": "chest"}], "accents": ["spare"]},
+                     {"r": {"accents": ["boulder"]}})
+        rooms = self.generate()["rooms"]
+        self.assertEqual((rooms[R1]["look_stone"], rooms[R1]["rule_spare"], rooms[R1]["any_a"], rooms[R1]["spare"]),
+                         ("drawn", "drawn", "may", "may"))
+        self.assertEqual(rooms["region:r"]["boulder"], "may")
+
+    def test_a_used_piece_names_its_stand_ins(self):
+        self.put(al.RULES, dict(RULES, model_set={"replaced": {"lone": "gem"}, "light_of": {"gem": "spare", "rule_spare": "leaf"},
+                                                  "light_pairs": {"look_stone": "boulder"}}))
+        pieces = self.generate()["pieces"]
+        self.assertEqual((pieces["spare"]["status"], pieces["spare"]["named_by"]), ("named", ["stands for lone"]))
+        self.assertIn("stands for look_stone", pieces["boulder"]["named_by"])
+        self.assertNotIn("stands for rule_spare", pieces["leaf"]["named_by"])     # its owner is rule-only: nothing lays it
+
     def test_sides_portals_sockets_mouths(self):
         data = self.generate()
         rooms, pieces = data["rooms"], data["pieces"]
