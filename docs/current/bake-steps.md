@@ -509,7 +509,9 @@ for the whole map each run; the log has a line for each part. To see what a tile
   climbs or falls to that floor, so the relief kept here is the one the game draws.
 - **Writes**: `way_end`, `way_reads`, read by 7k, 8s and 8w; `land.baked_ground`, whose relief 7s reads.
 - **Redo**: per room from `way_reads`; the layout runs whole in Python each time (about 30 s). A changed edge, door or side row does not
-  wake it: of the edges it reads the land's answers alone (`BASE_INPUTS`). A change in the code the step ran decides every room again, on
+  wake it: of the edges it reads the land's answers alone (`BASE_INPUTS`). Nor does a change of a room's hand line in `door_leaves`,
+  `door_sizes`, `doorway_kits` or `one_sided_doors` wake it or 8s (`input_view.reads_way()`): both layouts load the layers without these
+  fields (`overlay_defaults.EDGE_ONLY_FIELDS`, `land_input.MODES`). A change in the code the step ran decides every room again, on
   the bake's pool (`way_trace.decided_on_pool()`, pool `way_ends`): all rooms are still decided, only faster (about 150 s for 6w and 8s together,
   measured by the author outside a bake with 2 workers, not in a bake). No change narrows to the rooms that ran the changed code. `land_layout.py` is in the code records of 3l,
   6e, 6w, 8 and 8s, so a change to it wakes all five. The land under all the points the rooms read is sampled at once and once

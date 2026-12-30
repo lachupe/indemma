@@ -689,10 +689,10 @@ def _changed_inputs(tag, previous, advance=None):
                 from importlib import import_module
                 reads_change = import_module(_code(tag).entry).reads_change
             else:
-                def reads_change(tx, kind, key):
-                    return affected(transformer, tx, kind, key, previous[kind])
+                def reads_change(tx, kind, key, since):
+                    return affected(transformer, tx, kind, key, since)
             moved = {kind for kind in moved if now[kind] < previous[kind] or
-                     any(reads_change(tx, kind, key) for key in tx.moved(kind, previous[kind], now[kind]))}
+                     any(reads_change(tx, kind, key, previous[kind]) for key in tx.moved(kind, previous[kind], now[kind]))}
         finally:
             store.close()
     if not moved and now != previous and advance is not None:

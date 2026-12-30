@@ -6,6 +6,7 @@ import os
 from functools import cached_property
 
 from bake.shared import found_layer, hand_layer_files
+from bake.shared.overlay_defaults import EDGE_ONLY_FIELDS
 
 FOUND = found_layer.REL
 LAYOUT_ROOM = "data/overlays/" + os.path.basename(hand_layer_files.path_of("layout")) + "#rooms#"
@@ -34,6 +35,15 @@ def space_named(entry_key):
 
 def reads_non_fact(kind, key):
     return not (kind == "entry" and is_found_fact(key))
+
+
+def reads_way(tx, kind, key, since):
+    if not reads_non_fact(kind, key):
+        return False
+    if kind != "entry" or not key.startswith(LAYOUT_ROOM):
+        return True
+    changed = tx.changed_fields(kind, key, since)
+    return changed is None or not changed <= set(EDGE_ONLY_FIELDS)
 
 
 def spaces_of(view):
