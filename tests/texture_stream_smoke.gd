@@ -73,6 +73,7 @@ func run() -> void:
 	await process_frame
 	check_mip_reads()
 	check_load()
+	check_leaves()
 	check_painting()
 	await check_drawn()
 	await check_budget()
@@ -171,6 +172,90 @@ func check_load() -> void:
 	var plain: Texture2D = ResourceLoader.load(PICTURE, "", ResourceLoader.CACHE_MODE_IGNORE) as Texture2D
 	check(plain != null and not plain.has_meta(Stream.DETAIL), "a stopped stream loads no picture")
 	check(loaded != null and plain != null and loaded.get_size() == plain.get_size(), "the small picture keeps the layout size")
+
+func check_leaves() -> void:
+	for plant: Array in [["tevy-shrubs/Tevy_Heather_Carpet", "heather"], ["tevy-plants/Tevy_Clover_Patch", "clover"],
+			["tevy-shrubs/Tevy_Bilberry_Bush", "bilberry"]]:
+		var model: String = "res://assets/props/%s" % plant[0]
+		var sheet: String = "%s_%s_levels_color.png" % [model, plant[1]]
+		var samples: PackedVector2Array = leaf_samples(model + "_LOD1.glb")
+		check(samples.size() > 0, "%s has cutout leaves to sample" % plant[1])
+		if samples.is_empty():
+			continue
+		var whole: Stream.Detail = sheet_detail(sheet, "high")
+		var full: float = leaf_cover(whole.near, samples)
+		check(full > 0.1, "%s is leafy in its whole picture" % plant[1])
+		for tier: String in ["minimum", "low"]:
+			var detail: Stream.Detail = sheet_detail(sheet, tier)
+			var shares := {"near": leaf_cover(detail.near, samples) / full, "small": leaf_cover(detail.small, samples) / full}
+			print("Leaf cover %s %s: near %.2f small %.2f of %.3f" % [plant[1], tier, shares["near"], shares["small"], full])
+			for which: String in shares:
+				var share: float = shares[which]
+				check(share > 0.45 and share < 1.5, "%s keeps its leaves and gaps in the %s %s picture: %.2f" % [plant[1], tier, which, share])
+			check_eq(detail.near.get_data_size(), Stream.limited(whole.near, Stream.LIMITS[tier]).get_data_size(), "the same memory for %s" % plant[1])
+
+func sheet_detail(path: String, tier: String) -> Stream.Detail:
+	stream = Stream.new()
+	stream.quality = tier
+	stream.attach(self)
+	var started: int = Time.get_ticks_usec()
+	var loaded: Texture2D = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as Texture2D
+	print("Leaf sheet %s %s read in %d us" % [path.get_file(), tier, Time.get_ticks_usec() - started])
+	stream.stop(self)
+	return detail_of(loaded)
+
+func leaf_samples(path: String) -> PackedVector2Array:
+	var samples := PackedVector2Array()
+	var scene: Node = (load(path) as PackedScene).instantiate()
+	for node: Node in scene.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (node as MeshInstance3D).mesh
+		for surface: int in mesh.get_surface_count():
+			var material := mesh.surface_get_material(surface) as BaseMaterial3D
+			if material == null or material.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+				continue
+			check_eq(material.alpha_scissor_threshold, 0.5, "the cut the sample assumes")
+			var arrays: Array = mesh.surface_get_arrays(surface)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var bounds := Rect2(uvs[0], Vector2.ZERO)
+			for uv: Vector2 in uvs:
+				bounds = bounds.expand(uv)
+			print("Leaf mesh %s: %d triangles, uv %s" % [path.get_file(), floori(indices.size() / 3.0), bounds])
+			var areas := PackedFloat32Array()
+			for at: int in range(0, indices.size(), 3):
+				areas.append((points[indices[at + 1]] - points[indices[at]]).cross(points[indices[at + 2]] - points[indices[at]]).length())
+			var dice := RandomNumberGenerator.new()
+			dice.seed = 1
+			for sample: int in 20000:
+				var at: int = 3 * dice.rand_weighted(areas)
+				var a: float = dice.randf()
+				var b: float = dice.randf()
+				if a + b > 1.0:
+					a = 1.0 - a
+					b = 1.0 - b
+				samples.append(uvs[indices[at]] * (1.0 - a - b) + uvs[indices[at + 1]] * a + uvs[indices[at + 2]] * b)
+	scene.free()
+	return samples
+
+func leaf_cover(picture: Image, samples: PackedVector2Array) -> float:
+	var flat := Image.create_from_data(picture.get_width(), picture.get_height(), false, picture.get_format(),
+		picture.get_data().slice(0, picture.get_mipmap_offset(1) if picture.has_mipmaps() else picture.get_data_size()))
+	check_eq(flat.decompress(), OK, "the sheet unpacks")
+	var size: Vector2i = flat.get_size()
+	var passing: int = 0
+	for uv: Vector2 in samples:
+		var at: Vector2 = uv * Vector2(size) - Vector2(0.5, 0.5)
+		var from := Vector2i(at.floor())
+		var part: Vector2 = at - at.floor()
+		var alpha: float = 0.0
+		for step: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+			var texel: Vector2i = from + step
+			alpha += flat.get_pixel(posmod(texel.x, size.x), posmod(texel.y, size.y)).a \
+				* (part.x if step.x == 1 else 1.0 - part.x) * (part.y if step.y == 1 else 1.0 - part.y)
+		if alpha >= 0.5:
+			passing += 1
+	return float(passing) / samples.size()
 
 func check_painting() -> void:
 	stream = Stream.new()
