@@ -56,8 +56,7 @@ func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate() as MapExplorer
 	app.auto_load = false
 	app.persist_settings = false
-	app.link.free()
-	app.link = OfflineLink.new()
+	var link: OfflineLink = _Guide.take_offline(app)
 	guide = _Guide.new(app, study)
 	root.add_child(app)
 	await settle()
@@ -65,6 +64,11 @@ func run() -> void:
 		return
 	root.add_child(guide)
 	refusal_checks()
+	link.driving = true
+	link.attached = true
+	check(not guide.begin().is_empty(), "a client with a session is refused")
+	link.driving = false
+	link.attached = false
 	check_eq(guide.begin(), "", "the stage opens on the map it was made for")
 	arrive("5")
 	await settle()
@@ -75,6 +79,7 @@ func run() -> void:
 	await fold_checks()
 	await leave_checks()
 	await secret_checks()
+	check(app.navigator.free_travel() and link.frames.is_empty() and link.opened == 0, "every step was taken offline, nothing was sent")
 	end_test()
 
 func refusal_checks() -> void:

@@ -32,7 +32,18 @@ func _init(explorer: MapExplorer, from: _Study) -> void:
 	walker = _StudyWalker.new(app.contexts, study, Vector3.ZERO)
 	app.walker = walker
 
+static func take_offline(explorer: MapExplorer) -> OfflineLink:
+	var link := OfflineLink.new()
+	link.attached = false
+	link.driving = false
+	link.open_state = ""
+	explorer.link.free()
+	explorer.link = link
+	return link
+
 func begin() -> String:
+	if not app.navigator.free_travel():
+		return "the client is not travelling offline"
 	var why: String = study.mismatch(app.catalogue)
 	if not why.is_empty():
 		return why

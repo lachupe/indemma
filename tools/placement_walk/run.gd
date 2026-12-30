@@ -14,6 +14,7 @@ const BENDS_APART: float = 4.0
 
 var app: MapExplorer
 var guide: _Guide
+var offline: OfflineLink
 var study := _Study.new()
 var out: String = ""
 var steps: Array[Dictionary] = []
@@ -44,9 +45,7 @@ func run() -> void:
 		return
 	app.auto_load = false
 	app.persist_settings = false
-	var offline := OfflineLink.new()
-	app.link.free()
-	app.link = offline
+	offline = _Guide.take_offline(app)
 	guide = _Guide.new(app, study)
 	guide.walker.pace = clampf(HeadlessWorld.argument("pace", "6").to_float(), 1.0, 60.0)
 	root.add_child(app)
@@ -213,6 +212,8 @@ func _picture(name: String, told: Dictionary) -> void:
 
 func _finish() -> void:
 	var rig: OrbitRig = app.rig
+	if not offline.frames.is_empty() or offline.opened > 0:
+		failures.append("the walk was not offline: %d frames sent, %d connections asked for" % [offline.frames.size(), offline.opened])
 	var evidence: Dictionary = {
 		"placement": {"name": study.placement, "sha256": study.sha, "rooms": study.rooms.size()},
 		"paths": study.paths,
@@ -221,6 +222,7 @@ func _finish() -> void:
 		"room": app.body_view.body_room,
 		"camera": {"mode": app.camera_controller.mode(), "tilt": rig.pitch, "size": rig.camera.size, "yaw": rig.yaw, "follows": rig.follow_enabled},
 		"drawn": DisplayServer.get_name() != "headless",
+		"offline": {"free_travel": app.navigator.free_travel(), "sent": offline.frames.size(), "opened": offline.opened},
 		"steps": steps,
 		"failures": failures,
 	}
