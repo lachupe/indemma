@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const HALF: float = Grid.SIZE * 0.5
-const FROM: Array[float] = [3.0, 5.0, 7.5, 8.5, 10.0]
+const FROM: Array[float] = [3.0, 5.0, 7.5, 8.5, 10.0, 13.0, 16.0, 20.0, 24.0]
 const PAST: float = 0.2
 const ALONG: Array[float] = [-6.0, -4.0, -2.0, -0.5, 0.5, 2.0, 4.0, 6.0]
 const ABOVE: Array[float] = [0.03, 0.08, 0.14]
