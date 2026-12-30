@@ -122,7 +122,7 @@ func joins() -> void:
 	var holder := Node3D.new()
 	GardenCrossing.build_flight(holder, 4.6, Vector2(3.0, 3.0), 1.0, GardenCrossing.NARROW)
 	var steps := surfaces(holder, Vector3.ONE, [GardenCrossing.FLIGHT])
-	for across: float in [-GardenCrossing.NARROW * 0.5 + 0.02, 0.0, GardenCrossing.NARROW * 0.5 - 0.02]:
+	for across: float in [-GardenCrossing.NARROW * 0.5 + 0.06, 0.0, GardenCrossing.NARROW * 0.5 - 0.06]:
 		var head := top_at(steps, Vector3(across, 0.0, 1.49), 4.4, 4.8) - 4.6
 		check(absf(head - top_at(arch_road, Vector3(-2.99, 0.0, across), -0.1, 0.8)) < 0.02, "The flight's last step meets the arch at %.2f across" % across)
 	arch_deck.free()

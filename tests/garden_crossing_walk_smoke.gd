@@ -3,6 +3,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const ON_WALK := 0.12
+const SLOWER := 0.2
 
 var failed: bool = false
 var app: Node3D
@@ -65,7 +66,10 @@ func take(from: String, to: String, arch: String, out: String) -> void:
 	var said := "%s to %s" % [from, to]
 	var way: String = app.walker.step_way(from, to)
 	check(not way.is_empty(), "%s: there is a way to walk" % said)
+	Engine.time_scale = SLOWER
 	app.navigator.confirm_room(to)
+	var drawn: MapRoomView = app.window.view_of(arch)
+	var ready := drawn != null and drawn.has_meta(DrawnGround.DECK_ARCH)
 	var actor: EntityView = app.actor
 	var start := actor.position
 	check(actor.motion != null and actor.motion.is_running(), "%s: the figure walks, it does not jump" % said)
@@ -91,11 +95,16 @@ func take(from: String, to: String, arch: String, out: String) -> void:
 				aside = maxf(aside, absf(local.z if along else local.x))
 				off = maxf(off, absf(at.y - Walker.deck_height(deck, at)))
 		await process_frame
+	Engine.time_scale = 1.0
 	check(actor.motion == null or not actor.motion.is_running(), "%s: the walk ends" % said)
+	await settle_window(app.window)
+	while actor.motion != null and actor.motion.is_running() and Time.get_ticks_msec() < limit:
+		await process_frame
 	check(actor.position.distance_to(app.walker.player_spot(to, app.walker.came_in_by(from, to, way))) < 0.05, "%s: on the figure's own spot" % said)
 	check(under < 0.1 and above < GardenCrossing.RISE + 0.1, "%s: the figure never leaves the way: %.2f under, %.2f over" % [said, under, above])
 	check(aside <= GardenCrossing.NARROW * 0.5 and off < ON_WALK, "%s: on the arch it keeps between the rails and on the stone: %.2f aside, %.2f off" % [said, aside, off])
 	check(over_arch > 0 or way in ["up", "down"], "%s: the figure was seen on the arch" % said)
 	if way == "up":
 		check(start.y < high - 0.5, "%s: it comes up the flight, not out of the air: %.2f under" % [said, high - start.y])
-	print("Walked %s (%s): from %s to %s, %d frames on the arch, %.2f aside, %.2f off its height" % [said, way, start, actor.position, over_arch, aside, off])
+	print("Walked %s (%s), the arch %s at the first step: from %s to %s, %d frames on the arch, %.2f aside, %.2f off its height" % [
+		said, way, "drawn" if ready else "not drawn", start, actor.position, over_arch, aside, off])

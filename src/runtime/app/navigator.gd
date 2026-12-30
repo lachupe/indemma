@@ -357,11 +357,27 @@ func room_key(id: String) -> String:
 func room_dressed(id: String) -> void:
 	if id != ports.body_view.body_room or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(id):
 		return
+	stand_on_deck(id)
 	if step_clear(id):
 		return
 	var occupants: RoomOccupants = ports.session.occupants
 	if walker.floor_rect(id) != occupants.room_rect or occupants.ground_view != ports.map.window().view_of(id):
 		place_people(id)
+
+func stand_on_deck(id: String) -> void:
+	var view: MapRoomView = ports.map.window().view_of(id)
+	if id != ports.body_view.body_room or view == null or not view.bridge or not view.has_meta(DrawnGround.DECK_ARCH):
+		return
+	var actor: EntityView = ports.body.actor
+	var carrier: EntityView = actor.saddle.mount if actor.saddle.mount != null and is_instance_valid(actor.saddle.mount) else actor
+	if carrier.motion != null and carrier.motion.is_running():
+		var after := stand_on_deck.bind(id)
+		if not carrier.motion.finished.is_connected(after):
+			carrier.motion.finished.connect(after, CONNECT_ONE_SHOT)
+		return
+	var goal: Vector3 = walker.on_drawn_ground(carrier.position, id)
+	if not is_equal_approx(goal.y, carrier.position.y):
+		actor.move_to(goal, RoomOccupants.WALK_SECONDS)
 
 func step_clear(id: String) -> bool:
 	var view: MapRoomView = ports.map.window().view_of(id)
