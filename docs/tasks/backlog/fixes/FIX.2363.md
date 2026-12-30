@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-30
 
 Request: the user, 2026-12-30: "I want them ticketed". From the red tests of package wide1229b (FIX.2357). entrance_models_smoke: place model lines drawn nowhere 32 (ceiling 0) in the gate, a room line drawn nowhere (mume:11996910 In the Kiln); check how many remain after the second bake.
+
+## Decisions and evidence
+
+30 Dec, measured on main a4ff71d72f, rented run main-1230-084650-1136930: green: entrance_models_smoke, place and room model lines drawn nowhere 0. Left: an independent review that the check still means the same and that the place is cured.
