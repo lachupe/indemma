@@ -7,6 +7,10 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 track: "Bugfixing"
+verification: {"scenario": "No released file is unused: the census no longer takes a list of all models as a use"}
+topic_plan: "self"
+fast_check: "tests/test_asset_list.py tests/test_asset_census.py tests/test_release_closure.py"
+deep_check: "landing gate"
 ---
 
 # FIX.964 — 186 installed models are drawn by nothing (the asset list counts them as named): place, mark superseded or reject, by kit
