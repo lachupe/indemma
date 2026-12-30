@@ -12,23 +12,25 @@ verification: {}
 # FIX.2409 — A figure walks straight through a great rock or other large model between two rooms
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: from the coordinator: a figure walking between two rooms goes straight through a large model standing between them,
+as at the Carrock (8930 to 8931, 8914 to 8930).
+Outcome: a leg that crosses the footprint of a large model bends round it by the shorter side, a body's width clear, and keeps its
+duration. Client only: no baked data, no hand layer, no bake.
+Constraints: models that are entered, walked under or walked onto keep their straight way; where no clear way round exists within the
+two rooms the straight walk stays.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: how a walk goes round a large model (docs/contracts/facts.json)
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Walking 8930 to 8931 and 8914 to 8930, either way, the figure goes round the rock and not through it.
+- A walk that starts or ends beside or inside the footprint ends at its usual spot and never loops.
+- A walk that crosses no such model is as it was, and so is one with no clear way round within its two rooms.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- Fast: walk_round_smoke. Deeper: arrival_spots_smoke, path_walk_smoke.
+- Visual follow-up: a film of the two walks at the Carrock.
 
 ## Decisions and evidence
 
