@@ -6,8 +6,8 @@ const HOST: String = "3855"
 const CHAPEL: String = "17858"
 const BESIDE_CHAPEL: String = "17857"
 const BELOW: Array[String] = ["17860", "14411", "115506", "116945"]
-const WIDER: String = "5630"
-const NARROWER: String = "5639"
+const WIDER: String = "114531"
+const NARROWER: String = "3775"
 const WALL_MARGIN: float = 0.5
 
 var failed: bool = false
@@ -189,8 +189,8 @@ func a_body_on_a_wider_or_narrower_room_keeps_to_its_drawn_rect(room: String, si
 	roof.get_parent().free()
 
 func run() -> void:
-	a_body_on_a_wider_or_narrower_room_keeps_to_its_drawn_rect(WIDER, Vector2(2.0, 1.0), Vector2(0.5, 0.0))
-	a_body_on_a_wider_or_narrower_room_keeps_to_its_drawn_rect(NARROWER, Vector2(0.5, 2.0), Vector2(-0.25, 0.5))
+	a_body_on_a_wider_or_narrower_room_keeps_to_its_drawn_rect(WIDER, Vector2(1.5, 1.5), Vector2(0.0, -0.25))
+	a_body_on_a_wider_or_narrower_room_keeps_to_its_drawn_rect(NARROWER, Vector2(0.625, 1.0), Vector2(0.1875, 0.0))
 	a_tower_room_has_a_building_and_walls_to_the_ground()
 	a_tower_without_a_foot_stands_beside_its_neighbour()
 	a_tower_room_above_the_ground_brings_its_own_walls_down()
