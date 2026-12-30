@@ -263,8 +263,17 @@ func parapet_stands_on_its_line() -> void:
 	check(is_equal_approx(rail.end.y, 9.0 + CaveShellDraw.PARAPET_HIGH) and rail.position.y > 9.5, "the coping tops it and the bay under it is open")
 	check(rail.size.x > (stones[2] * post).size.x * 4.0, "the parapet is pierced: its balusters fill little of a bay")
 
+func pool_lies_level_and_faces_up() -> void:
+	var ring := PackedVector3Array([Vector3(2.0, -0.6, 0.0), Vector3(0.0, -0.6, -1.0), Vector3(-2.0, -0.6, 0.0), Vector3(0.0, -0.6, 1.0)])
+	var points: PackedVector3Array = CaveShellDraw.pool_face(ring).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	check_eq(points.size(), ring.size() * 3, "a pool's face is a fan over its ring")
+	for at: int in ring.size():
+		var a: Vector3 = points[at * 3]
+		check(is_equal_approx(a.y, -0.6) and Plane(a, points[at * 3 + 1], points[at * 3 + 2]).normal.y > 0.99, "level, its front up")
+
 func run() -> void:
 	parapet_stands_on_its_line()
+	pool_lies_level_and_faces_up()
 	var errors := Errors.new()
 	OS.add_logger(errors)
 	var folder: String = ProjectSettings.globalize_path(test_path("tile_store"))

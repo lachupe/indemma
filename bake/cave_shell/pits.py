@@ -28,6 +28,7 @@ BANK_STEEPEST = 0.15
 BANK_ROUGHEST = 0.12
 BANK_GRAIN = 1.3
 FLAT_EASE = 1.0
+WATER_POINTS = 48
 
 
 @dataclass(frozen=True)
@@ -99,6 +100,7 @@ class Pit(Sunk):
     bank: Bank | None = None
     half: tuple = ()
     mid: tuple = ()
+    water: float = 0.0
 
     @property
     def flat_middle(self):
@@ -196,7 +198,7 @@ def pits_of(rooms, lines, climbs, told):
         radii = tuple(float(size) for size in np.broadcast_to(row["radius"], 2))
         bank = bank_of(key, row["bank"]) if "bank" in row else None
         pit = Pit(room.storey, room.centre[0] + east, room.centre[1] + north, room.floor, depth, key, radii, float(np.radians(row.get("turn", 0.0))),
-                  bank, tuple(room.half), tuple(room.centre))
+                  bank, tuple(room.half), tuple(room.centre), float(row.get("water", 0.0)))
         if depth <= 0.0 or min(radii) <= pit.run + pit.rough:
             raise ValueError("pit in %s: radius %.2f, depth %.2f leave no floor in it" % (key, min(radii), depth))
         if any(abs(at) + reach + WALK_CLEAR > half * PLAN_MOST + SLACK for at, reach, half in zip((east, north), pit.reach, room.half, strict=True)):
@@ -207,6 +209,9 @@ def pits_of(rooms, lines, climbs, told):
             near = all(abs(at - to) < reach + half - SLACK for at, to, reach, half in zip((pit.x, pit.y), other.centre, pit.reach, other.half, strict=True))
             if near and -depth - pit.rough - LEVEL_HEIGHT < (other.storey - room.storey) * LEVEL_HEIGHT < 0.0:
                 raise ValueError("pit in %s: room %s lies under it" % (key, other.id))
+        rim = bank.fall + bank.rough if bank else 0.0
+        if "water" in row and not rim < pit.water < depth:
+            raise ValueError("pit in %s: its water, %.2f down, wants to lie under its rim (%.2f) and over its floor (%.2f)" % (key, pit.water, rim, depth))
         out.append(pit)
     return out
 
@@ -224,6 +229,20 @@ def rings(f):
 def ovals(f):
     """The fields of the hollow over each pit that is not round."""
     return [pit.hollow for pit in on(f) if isinstance(pit, Pit) and not pit.round]
+
+
+def waters(f, over):
+    """[[[x, height, z]]] the face of each pit's water on the storey, `water` under its own room's floor (`over` it): the pit's oval, whose edge the
+    ground round the hollow hides."""
+    out = []
+    at = np.linspace(0.0, 2.0 * np.pi, WATER_POINTS, endpoint=False)
+    for pit in on(f):
+        if isinstance(pit, Pit) and pit.water:
+            along, across = pit.radii[0] * np.cos(at), pit.radii[1] * np.sin(at)
+            x = pit.x + along * np.cos(pit.turn) - across * np.sin(pit.turn)
+            y = pit.y + along * np.sin(pit.turn) + across * np.cos(pit.turn)
+            out.append([[round(float(a), 3), round(float(pit.floor + over - pit.water), 3), round(float(-b), 3)] for a, b in zip(x, y, strict=True)])
+    return out
 
 
 def off(f, x, y):

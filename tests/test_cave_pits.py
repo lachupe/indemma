@@ -192,6 +192,19 @@ class Pits(unittest.TestCase):
         self.assertLess(max(offs["bedroll:orcish"]), -pit.run - pit.rough)
         self.assertGreater(min(offs["barricade"]), 0.0)
 
+    def test_a_pits_water_lies_under_its_rim_and_fills_its_hollow(self):
+        p = dug({"1": BANKED["1"] | {"water": 0.45}})
+        f, pit = StoreyField(p, 0), p.pits[0]
+        face = np.array(pits.waters(f, mesh.FLOOR_OVER)[0])
+        level = pit.floor + mesh.FLOOR_OVER - 0.45
+        np.testing.assert_allclose(face[:, 1], level, atol=1e-3)
+        np.testing.assert_allclose(pit.off(face[:, 0], -face[:, 2]), 0.0, atol=2e-3)
+        self.assertGreater(float(ground(f, *round_it(pit, 0.05)).min()), level)
+        self.assertLess(float(ground(f, *ring(pit, 0.5 * RADIUS)).max()), level)
+        self.assertEqual(pits.waters(StoreyField(dug(BANKED), 0), mesh.FLOOR_OVER), [])
+        for water in (0.3, DEPTH):
+            self.assertRaisesRegex(ValueError, "its water", dug, {"1": BANKED["1"] | {"water": water}})
+
     def test_the_rim_is_broken(self):
         p = dug()
         f, pit = StoreyField(p, 0), p.pits[0]

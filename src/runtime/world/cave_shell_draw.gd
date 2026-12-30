@@ -35,6 +35,8 @@ const PARAPET_BALUSTER: float = 0.14
 const PARAPET_COPING := Vector2(0.14, 0.3)
 const PARAPET_PARTS: Dictionary[String, String] = {"post": "stair-newel", "coping": "stair-cheek"}
 const PARAPET_FOLDER: String = "res://assets/house_parts/dwarven/"
+const POOL_WATER := Color(0.2, 0.28, 0.3)
+const POOL_GLOSS: float = 0.12
 
 func _init() -> void:
 	name = "CaveShellDraw"
@@ -63,6 +65,7 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 		var fill: RoomFill = RoomFill.of(window.catalogue) if window != null and window.catalogue != null else null
 		ask_near(frame, storeys, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), fill if fill != null and fill.shells == file else null)
 		stand_parapets(frame, storeys)
+		stand_pools(frame, storeys)
 	_formations.follow(file, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
 	_secrets.follow(self, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
 	FrameBudget.end()
@@ -131,6 +134,37 @@ func stand_parapets(frame: String, storeys: Array[int]) -> void:
 		_built[key] = node
 		add_child(node)
 		place(key)
+
+func stand_pools(frame: String, storeys: Array[int]) -> void:
+	var rows: Dictionary = TypedRead.dict(file.frames[frame], "pools")
+	for storey: int in storeys:
+		var key: String = "%s|%d|pool" % [frame, storey]
+		if _built.has(key) or not rows.has(str(storey)):
+			continue
+		var node := Node3D.new()
+		node.name = "Pools_%d" % storey
+		for ring: Array in TypedRead.arr(rows, str(storey)):
+			var points := PackedVector3Array()
+			for point: Array in ring:
+				points.append(Vector3(float(point[0]), float(point[1]), float(point[2])))
+			var face := MeshInstance3D.new()
+			face.mesh = pool_face(points)
+			face.material_override = MaterialLibrary.standard(POOL_WATER, POOL_GLOSS)
+			node.add_child(face)
+		_built[key] = node
+		add_child(node)
+
+static func pool_face(ring: PackedVector3Array) -> ArrayMesh:
+	var middle := Vector3.ZERO
+	for point: Vector3 in ring:
+		middle += point / ring.size()
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_normal(Vector3.UP)
+	for at: int in ring.size():
+		for point: Vector3 in [middle, ring[(at + 1) % ring.size()], ring[at]]:
+			tool.add_vertex(point)
+	return GpuReadback.shown(tool)
 
 static func parapet_part(part: String) -> Mesh:
 	return CaveKit.loaded("dwarven/" + PARAPET_PARTS[part], PARAPET_FOLDER + PARAPET_PARTS[part] + ".glb")
