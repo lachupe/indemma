@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-bc"
 requests: ["032d528dd1c44a8629738e4467224f91"]
 verification: {"scenario": "In 8137 no sky shows above the arch east"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
+stage: "in-progress"
+branch: "fix/seen-1230-new"
+worktree: "mume3d-bf-2426"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/seen-1230-new", "started": "2026-12-30T20:20:30Z"}
 ---
 
 # FIX.2434 — Handsome Cavern: a strip of sky shows through the rock above the arch east
