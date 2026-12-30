@@ -57,3 +57,7 @@ None yet. Whether storeys drawn together underground bring lids, light or fading
 Updated: 2026-12-30
 Next action: the topic's architect decides whether it goes before the workshops' move (C2) or with it.
 Blockers / unverified: read in the code only.
+
+## Built, not run in the game
+
+Branch fix/2412-underground-storeys-over-water @ 26b9ee93f4, on C1 f3b2679f88. The bake names the rooms that see each other through open rock (fact cave.sights); the game draws those rooms only. Today's map: 0 of 608 shell frames have any. Approved Ost-in-Edhil layout, in memory: 9 rooms (13361 13364 13367 13370 with 13379 13381 13382 13383 13386). Python tests pass. Blocker: no Godot run yet, so scripts are not compiled and tests/open_rock_sights_smoke.gd has not run. Evidence: storage topics/edhil-1230/f2412.md.
