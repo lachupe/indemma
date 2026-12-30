@@ -89,7 +89,7 @@ func taken_by_get_all(object: Dictionary) -> bool:
 ## drink from, a sarcophagus to open -- stays on the room card, where its card offers them; a container is not fixed at all (is_fixed()).
 func is_inert(object: Dictionary) -> bool:
 	var kind: Dictionary = kind_named(GroundItems.shown_name(object))
-	return not reads_as_person(object) and is_fixed(object) and (kind.get("verbs", []) as Array).is_empty() and kind.get("container") != true
+	return not reads_as_person(object) and is_fixed(object) and TypedRead.arr(kind, "verbs").is_empty() and kind.get("container") != true
 
 ## `objects` without the inert ones: what the room card lists. What is only not takable stays there while it can be acted on.
 func without_inert(objects: Array) -> Array[Dictionary]:
