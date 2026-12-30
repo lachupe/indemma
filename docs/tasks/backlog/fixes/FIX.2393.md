@@ -73,3 +73,7 @@ The landing 1f7e3df2f877 names it in a `Fixes:` trailer, but its rooms (119840) 
 ## Note 2026-12-30
 
 map_smoke and test_readings_places.py are green (run scratch-bf-check-main-1230-1230-230914-2068675 on main dd87acf460, 2026-12-30).
+
+## Note 2026-12-30
+
+All five checks of this ticket are green on main dd87acf460: big_places, hut_frontage and hand_lines_fresh (run scratch-bf-check-main-1230-1230-233718-2585453), map_smoke and test_readings_places.py (run ...-230914-2068675). The 'failed' verdict came only from room 119840 printing the same; its fault was a stale layout record, which draws nothing, so no change on screen is expected.
