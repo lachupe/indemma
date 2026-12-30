@@ -92,7 +92,10 @@ package is queued or running.
 ## Handoff / resume
 
 Updated: 2026-12-30
-Commit: feat/915-world-files @ fcff05ebd7 (the reviewed 6cabc23642 and one empty commit with a Mirror-checked line), on top of fix/2397-store-duplicates (land after it; it needs a bake for the same reason, ride with one that
+Commit: two branches, together byte for byte the reviewed 6cabc23642 (split because a changed land.sh lands alone and this needs a bake: together they would
+cost a bake of their own). A: feat/915-world-files @ 0ffd0abcf5, the release files, the pull and the command, rides with a bake that runs anyway. B:
+feat/915-send-after-landing @ dd30c69b28, land.sh starts the send; after A is on main it lands alone without a bake (merge main, gate). Until B has landed run
+`tools/store.sh world-files --send` by hand after a bake landed; the first such run is the first real upload, watch it. A stands, on top of fix/2397-store-duplicates (land after it; it needs a bake for the same reason, ride with one that
 runs anyway). First stage of the plan: each landed bake gets its file in the background after the landing, a pull falls back to it, and the branches
 `world` and `world-prev` stay. Decision: ADR 0614.
 Changed from the plan: the file is sent after the landing, not inside it (pushing a bake as a branch took 5 to 13 minutes in four landings). A bake that is
@@ -101,8 +104,8 @@ Validation: a real bake sent to a local stand-in and taken back, 67 of 67 files 
 small ones (`<storage>/fix2397/review915/findings.md`), repaired in 8fa749275a. Second: hold, a bake behind a later merge was missed; repaired in 6cabc23642. Third: land.
 To do with the last stage, both small: a bake that can never be sent keeps one of the two places of every run (do not count failed ones); a landed bake still
 unsent after 14 days loses its ref without a line in the log.
-Landing gate PASSED on fcff05ebd7 (20 Python modules), handover_check ok: "needs bake; lands alone (R3)".
-Next action: hand over when FIX.2397 step 1 is on main and no package is queued or running. Last stage, at the switch to the new repository: no more branches, and the file is
+Landing gate PASSED on the whole (fcff05ebd7, 20 Python modules); A's own gate is running.
+Next action: hand A over, after or together with FIX.2397 step 1; then B. Last stage, at the switch to the new repository: no more branches, and the file is
 there before main names the bake.
 Blockers / unverified: no file was uploaded to GitHub yet; its time and memory use are not measured. A run sends at most two bakes, main's first; six wait today.
 
