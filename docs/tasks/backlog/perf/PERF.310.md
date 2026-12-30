@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Switch the whole-map view off and on in Bree with an open gate: no door leaf is built again and the switch takes less time than before"}
+topic_plan: "self"
+fast_check: "layout_exits_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # PERF.310 — Turning the whole-map view on or off in a dense town rebuilds the shut gates' leaves for ways that are not shown
