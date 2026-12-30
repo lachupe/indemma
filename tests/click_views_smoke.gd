@@ -80,8 +80,8 @@ func place(thing: String) -> Vector3:
 			var herb: Node3D = herbs.get_child(0)
 			return herb.global_position + herb.global_transform.basis.y * 1.0
 	var view: MapRoomView = app.window.view_of("1")
-	var leaves: Array[MeshInstance3D] = WayLid.door_parts(view, "west")
-	check(not leaves.is_empty(), "the lane's west door has a leaf in the world")
+	var leaves: Array[MeshInstance3D] = WayLid.door_parts(view, "north")
+	check(not leaves.is_empty(), "the lane's north door has a leaf in the world")
 	if leaves.is_empty():
 		return Vector3.INF
 	var leaf: MeshInstance3D = leaves[0]
