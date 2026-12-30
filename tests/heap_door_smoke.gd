@@ -39,7 +39,6 @@ func run() -> void:
 	var walled: Array[String] = []
 	var spread: Array[float] = []
 	var triangles: Array[int] = []
-	var far: Array[int] = []
 	var cold: Array[float] = []
 	var warm: Array[float] = []
 	var kept: Array[float] = []
@@ -79,7 +78,7 @@ func run() -> void:
 				shown_shut.append(named + ", found")
 			if shelled:
 				var clear: Vector3 = shell.door_clear(room, direction)
-				judge_shut(view, direction, clear, named, walled, open_through, spread, triangles, far)
+				judge_shut(view, direction, clear, named, walled, open_through, spread, triangles)
 				judge_one_sided(view, direction, clear, named, open_through)
 				if not guarded and NatureKit.available():
 					guarded = true
@@ -101,12 +100,11 @@ func run() -> void:
 	policy.configure(map, {}, false)
 	spread.sort()
 	triangles.sort()
-	far.sort()
 	if not cold.is_empty():
 		for times: Array[float] in [cold, warm, kept]:
 			times.sort()
-		print("heap_door_smoke: a shut heap has %d triangles (most %d), %d at its farthest level (most %d); stone sizes spread %.2f (least %.2f)"
-				% [triangles[triangles.size() / 2], triangles[-1], far[far.size() / 2], far[-1], spread[spread.size() / 2], spread[0]])
+		print("heap_door_smoke: a shut heap has %d triangles (most %d); stone sizes spread %.2f (least %.2f)"
+				% [triangles[triangles.size() / 2], triangles[-1], spread[spread.size() / 2], spread[0]])
 		print("heap_door_smoke: hanging it takes %.1f ms cold (most %.1f), %.1f with its stones made (most %.1f), %.1f drawn again (most %.1f)"
 				% [cold[cold.size() / 2], cold[-1], warm[warm.size() / 2], warm[-1], kept[kept.size() / 2], kept[-1]])
 	print("heap_door_smoke: shut in a shell: walled %d, seen through %d" % [walled.size(), open_through.size()])
@@ -146,14 +144,13 @@ func stones_of_size(view: MapRoomView, direction: String) -> int:
 	return count
 
 func judge_shut(view: MapRoomView, direction: String, clear: Vector3, named: String, walled: Array[String],
-		open_through: Array[String], spread: Array[float], triangles: Array[int], far: Array[int]) -> void:
+		open_through: Array[String], spread: Array[float], triangles: Array[int]) -> void:
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() != direction:
 			continue
 		for leaf: MeshInstance3D in WayObject.hung_leaves(way):
 			var faces: PackedVector3Array = faces_of(leaf)
 			triangles.append(faces.size() / 3)
-			far.append(far_triangles(leaf.mesh))
 			var sizes: Vector2 = sizes_of_stones(faces)
 			spread.append(sizes.x)
 			if sizes.x < SIZES_SPREAD or sizes.y >= 0.0:
@@ -181,16 +178,6 @@ func faces_of(leaf: MeshInstance3D) -> PackedVector3Array:
 	var faces := PackedVector3Array()
 	gather(leaf, Door.of(leaf).frame.affine_inverse() * leaf.transform, faces)
 	return faces
-
-func far_triangles(mesh: Mesh) -> int:
-	var count: int = 0
-	for surface: int in range(mesh.get_surface_count()):
-		var levels: Dictionary = FarLevels.own_levels(mesh, surface)
-		if levels.is_empty():
-			count += GpuReadback.arrays(mesh, surface)[Mesh.ARRAY_INDEX].size() / 3
-		else:
-			count += (levels[levels.keys().max()] as PackedInt32Array).size() / 3
-	return count
 
 func see_through(faces: PackedVector3Array, clear: Vector3, named: String, open_through: Array[String]) -> void:
 	var shape := TriangleMesh.new()

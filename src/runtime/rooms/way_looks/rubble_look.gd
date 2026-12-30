@@ -8,6 +8,9 @@ const DEPTH_RATIO: float = 0.38
 const SINK: float = 0.9
 const HEAP_STONES: Array[String] = ["grey_boulder", "cobble_a", "cobble_b"]
 const HEAP_KINDS: int = 3
+const HEAP_TRIANGLES: int = 225
+const HEAP_MERGE_ANGLE: float = 60.0
+const HEAP_SPLIT_ANGLE: float = 25.0
 const HEAP_BASE: float = 0.08
 const HEAP_SIZE := Vector2(0.6, 1.5)
 const HEAP_CELL: float = 0.14
@@ -18,8 +21,6 @@ const HEAP_BULGE: float = 0.57
 const HEAP_FILLERS: int = 7
 const HEAP_KEY: String = "heap_stone:"
 const PILED_KEY: String = "heap_piled:"
-const HEAP_ROWS: int = 32
-const HEAP_ROW_STEPS: int = 3
 const TINT: float = 1.05
 const LIFT: float = 0.02
 const TALL: float = 3.0
@@ -41,41 +42,6 @@ class WholeStone:
 	extends ArrayMesh
 
 	var core: float = INF
-	var _levels: Dictionary = {}
-	var _levelled: bool = false
-	var _rows: Dictionary[float, PackedInt32Array] = {}
-	var _laid: int = 0
-
-	func level() -> void:
-		if _levelled:
-			return
-		_levelled = true
-		_levels = FarLevels.levels_of(GpuReadback.arrays(self, 0), get_aabb().get_longest_axis_size())
-
-	func lay_rows(count: int) -> void:
-		level()
-		if count <= _laid:
-			return
-		var points: int = surface_get_array_len(0)
-		for edge: float in _levels:
-			var one: PackedInt32Array = _levels[edge]
-			var row: PackedInt32Array = _rows.get(edge, PackedInt32Array())
-			row.resize(count * one.size())
-			var slot: int = _laid * one.size()
-			for copy: int in range(_laid, count):
-				var shift: int = copy * points
-				for corner: int in one:
-					row[slot] = corner + shift
-					slot += 1
-			_rows[edge] = row
-		_laid = count
-
-	func lods(count: int) -> Dictionary:
-		lay_rows(count)
-		var out: Dictionary = {}
-		for edge: float in _rows:
-			out[edge * HEAP_SIZE.y] = _rows[edge].slice(0, count * (_levels[edge] as PackedInt32Array).size())
-		return out
 
 static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0,
 		catalogue: MapCatalogue = null) -> bool:
@@ -114,15 +80,7 @@ static func warm_pieces() -> Array[Callable]:
 	for piece: String in stone_pool():
 		out.append(func() -> void: NatureMeshes.mesh(piece, true))
 		out.append(func() -> void: whole_stone(piece))
-		out.append(func() -> void: warm_stone(piece, 0))
-		for step: int in range(1, HEAP_ROW_STEPS + 1):
-			out.append(func() -> void: warm_stone(piece, step * HEAP_ROWS))
 	return out
-
-static func warm_stone(piece: String, rows: int) -> void:
-	var stone := whole_stone(piece) as WholeStone
-	if stone != null:
-		stone.lay_rows(rows)
 
 static func heaped(pool: Array[String], half: float, tall: float, one_sided: bool, colour: Color, edge: String) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
@@ -156,8 +114,9 @@ static func heaped(pool: Array[String], half: float, tall: float, one_sided: boo
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for at: Transform3D in placed:
 			GpuReadback.append(tool, stones[kind], 0, at)
-		GpuReadback.add_surface(out, Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays(), [], stones[kind].lods(placed.size()))
+		GpuReadback.add_surface(out, Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays())
 		out.surface_set_material(out.get_surface_count() - 1, tinted(stones[kind], colour))
+	out.set_meta(FarLevels.MADE, false)
 	return out
 
 static func scatter_heap(places: Array[Array], half: float, tall: float, one_sided: bool, rng: RandomNumberGenerator) -> void:
@@ -332,12 +291,66 @@ static func make_whole_stone(piece: String) -> Mesh:
 		out[Mesh.ARRAY_TANGENT] = out_tangents
 	out[Mesh.ARRAY_TEX_UV] = out_uvs
 	out[Mesh.ARRAY_INDEX] = out_index
+	var light: Array = lightened(out, HEAP_TRIANGLES)
 	var stone := WholeStone.new()
-	GpuReadback.add_held(stone, Mesh.PRIMITIVE_TRIANGLES, out)
+	GpuReadback.add_held(stone, Mesh.PRIMITIVE_TRIANGLES, light)
 	stone.surface_set_material(0, source.surface_get_material(0))
-	for point: Vector3 in out_points:
-		stone.core = minf(stone.core, point.length())
+	stone.core = inner_radius(light)
 	return stone
+
+static func lightened(arrays: Array, triangles: int) -> Array:
+	var simplifier := ImporterMesh.new()
+	simplifier.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	simplifier.generate_lods(HEAP_MERGE_ANGLE, HEAP_SPLIT_ANGLE, [])
+	var full: Array = simplifier.get_surface_arrays(0)
+	var best: PackedInt32Array = full[Mesh.ARRAY_INDEX]
+	for level: int in range(simplifier.get_surface_lod_count(0)):
+		var index: PackedInt32Array = simplifier.get_surface_lod_indices(0, level)
+		if absi(index.size() / 3 - triangles) < absi(best.size() / 3 - triangles):
+			best = index
+	return only_drawn(full, best)
+
+static func only_drawn(arrays: Array, index: PackedInt32Array) -> Array:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var moved: Dictionary[int, int] = {}
+	var order := PackedInt32Array()
+	var drawn := PackedInt32Array()
+	for corner: int in index:
+		if not moved.has(corner):
+			moved[corner] = order.size()
+			order.append(corner)
+		drawn.append(moved[corner])
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	var kept := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var tangents := PackedFloat32Array()
+	for corner: int in order:
+		kept.append(points[corner])
+		normals.append((arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)[corner])
+		uvs.append((arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array)[corner])
+		if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
+			tangents.append_array((arrays[Mesh.ARRAY_TANGENT] as PackedFloat32Array).slice(corner * 4, corner * 4 + 4))
+	out[Mesh.ARRAY_VERTEX] = kept
+	out[Mesh.ARRAY_NORMAL] = normals
+	if not tangents.is_empty():
+		out[Mesh.ARRAY_TANGENT] = tangents
+	out[Mesh.ARRAY_TEX_UV] = uvs
+	out[Mesh.ARRAY_INDEX] = drawn
+	return out
+
+static func inner_radius(arrays: Array) -> float:
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var radius: float = INF
+	for k: int in range(0, index.size(), 3):
+		var a: Vector3 = points[index[k]]
+		var b: Vector3 = points[index[k + 1]]
+		var c: Vector3 = points[index[k + 2]]
+		radius = minf(radius, minf(a.length(), minf(b.length(), c.length())))
+		radius = minf(radius, ((a + b + c) / 3.0).length())
+	return radius
 
 static func largest_part(points: PackedVector3Array, index: PackedInt32Array) -> PackedInt32Array:
 	var welded: Dictionary[Vector3, int] = {}
