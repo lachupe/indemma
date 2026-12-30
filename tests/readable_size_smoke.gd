@@ -87,15 +87,13 @@ func figure_rule() -> void:
 	root.add_child(figure)
 	figure.configure(Color(0.6, 0.5, 0.4), "Orc", "orc")
 	figure.global_position = Vector3(5.0, 0.0, 5.0)
-	var ring: Node3D = null
-	for child: Node in figure.get_children():
-		if child is MeshInstance3D and child != figure.plate:
-			ring = child
-	var ring_size: float = ring.scale.x if ring != null else 1.0
+	figure.marks.set_bond(EntityView.Bond.SELF)
+	var ring: Node3D = figure.marks.bond_ring
+	var ring_size: float = ring.scale.x
 	# The play view, the figure at the dial's own point: true size.
 	view(figure.global_position, 25.0, figure.global_position, 21.0)
 	figure.sizing.to(ReadableSize.factor(camera, figure.global_position))
-	check(figure.sizing.held == 1.0 and (ring == null or ring.scale.x == ring_size), "near, in the play view, the figure is its true size: %.3f" % figure.sizing.held)
+	check(figure.sizing.held == 1.0 and ring.scale.x == ring_size, "near, in the play view, the figure is its true size: %.3f" % figure.sizing.held)
 	figure.plate.frame(0.1)
 	var plate_near: float = figure.plate.global_transform.basis.get_scale().x
 	# Zoomed far out: drawn larger, at the floor; its own size kept.
@@ -107,7 +105,7 @@ func figure_rule() -> void:
 	check(figure.sizing.held > 1.0 and (tall >= DistanceDial.hold_pixels(dial) - 0.5 or figure.sizing.held >= float(dial["hold"]["most"]) - 0.01),
 		"zoomed out the figure is drawn larger, at least the floor: x%.2f, %.1f px" % [figure.sizing.held, tall])
 	check(figure.scale == Vector3.ONE and is_equal_approx(figure.figure_height(), EntityView.HEIGHT), "its own size stays: %s" % str(figure.scale))
-	check(ring == null or is_equal_approx(ring.scale.x, ring_size * figure.sizing.held), "the ring at its feet follows the drawn size")
+	check(is_equal_approx(ring.scale.x, ring_size * figure.sizing.held), "the ring at its feet follows the drawn size")
 	figure.marks.set_targeted(true)
 	figure.sizing.to(factor)
 	check(is_equal_approx(figure.marks.target_ring.scale.x, figure.sizing.held), "a selection ring made while held is drawn at the factor: %.2f" % figure.marks.target_ring.scale.x)

@@ -20,8 +20,7 @@ const HATCH: float = 3.0
 const HATCH_ALPHA: float = 0.6
 ## Space kept between the text and the bar's ends.
 const INSET: float = 4.0
-## The dark outline round the bar's text, in pixels (shadowed()).
-const TEXT_OUTLINE: int = 3
+const TEXT_OUTLINE: int = 4
 
 var _trough: StyleBoxFlat = HudStyle.soft_panel(HudStyle.ink(null, &"surface_dense"), 3, 0.0, 0.0)
 var _fill_box: StyleBoxFlat = HudStyle.soft_panel(HudStyle.fade(1.0), 2, 0.0, 0.0)
@@ -76,7 +75,7 @@ const TIER_INKS: Dictionary[Tier, StringName] = {
 	Tier.GOOD: &"good", Tier.HURT: &"partial", Tier.WOUNDED: &"warning", Tier.DANGER: &"danger"}
 const PULSE_SECONDS: float = 0.7
 const PULSE_DEPTH: float = 0.35
-const PLATE_ALPHA: float = 0.68
+const PLATE_ALPHA: float = 0.82
 const PLATE_PAD: float = 5.0
 const LARGE_FROM: float = 16.0
 var tier: Tier = Tier.NONE
@@ -348,13 +347,16 @@ func _draw() -> void:
 		draw_mark(ghost, GHOST_ALPHA)
 	if shown_mark() >= 0.0:
 		draw_mark(shown_mark(), 1.0)
-	if show_text and levels and plated and not dying:
+	if plate_shown():
 		draw_plate()
 	_edge_box.border_color = DYING_EDGE if dying else Color(0, 0, 0, 0.55)
 	_edge_box.set_border_width_all(1)
 	draw_style_box(_edge_box, area)
 	if show_text:
 		draw_text()
+
+func plate_shown() -> bool:
+	return show_text and plated and not dying
 
 func shown_mark() -> float:
 	return dragging if dragging >= 0.0 else marker
@@ -449,9 +451,6 @@ func plate_rect(font: Font, left: float, text: String, align: HorizontalAlignmen
 	var from: float = left + (width - words) * spare - PLATE_PAD
 	return Rect2(from, 1.0, words + PLATE_PAD * 2.0, size.y - 2.0).intersection(Rect2(Vector2.ONE, size - Vector2(2.0, 2.0)))
 
-## Text with a dark outline all round, so that it reads over the fill and the trough alike, and where it stands across
-## the fill's end ("70/120" half on red, half on the dark trough: the picture verdict of 2026-12-03, FIX.857 point 12; a
-## one-pixel drop shadow did not carry it there).
 func shadowed(font: Font, at: Vector2, text: String, align: HorizontalAlignment, width: float, font_size: int, colour: Color) -> void:
-	draw_string_outline(font, at, text, align, width, font_size, TEXT_OUTLINE, Color(HudStyle.ink(self, &"shadow"), 0.85))
+	draw_string_outline(font, at, text, align, width, font_size, TEXT_OUTLINE, HudStyle.ink(self, &"shadow"))
 	draw_string(font, at, text, align, width, font_size, colour)

@@ -6,6 +6,38 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — The guide shown to new players has new pictures from today's game and corrected wording.
+
+## 2026-12-30 — The Who and Where window is redesigned: search players as you type and see a player's details beside the list.
+
+## 2026-12-30 — News, help, skills, trophies, group, character and messages windows share one new window layout.
+
+## 2026-12-30 — The inventory and equipment are read after login, open filled at once, and their buttons work at once, also in a fight.
+
+## 2026-12-30 — Hold Alt to outline everything you can use in the room; names of loot and corpses show only on hover or with Alt.
+
+## 2026-12-30 — In first and third person, left and right clicks act just as they do from the high view, and a fresh corpse can be clicked at once.
+
+## 2026-12-30 — In Equipment & inventory, clicking a thing on the Ground tab works like clicking it in the world.
+
+## 2026-12-30 — Only your target and selection have bright circles; chests, boards, fountains and other things no longer stand on a glowing ring.
+
+## 2026-12-30 — When you are thirsty or hungry, a quick button offers to drink or eat what you carry, from the worn container when it matters.
+
+## 2026-12-30 — A bash that misses makes you stagger instead of dropping you to the ground.
+
+## 2026-12-30 — An effect's tooltip says how long it has been on and about how long it has left.
+
+## 2026-12-30 — A spell's landing sounds once, breath of briskness can be heard, and strength and shroud sound as they wear off.
+
+## 2026-12-30 — The numbers on your health, mana and moves bars are easier to read.
+
+## 2026-12-30 — The minimap shows which way you are looking in third person as well.
+
+## 2026-12-30 — Graphics has a new Anti-aliasing choice, MSAA 4x: thin edges shimmer less, at the most cost to the graphics card.
+
+## 2026-12-30 — Grass no longer covers a cave's stairs down once they are found, or lies inside a stair cut.
+
 ## 2026-12-30 — The arched doors of the two tree homes now wear plank door leaves.
 
 ## 2026-12-30 — After changing character, the first room you stand in is discovered for the new character, never for the one that left.
@@ -265,35 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — Roots form three walls of Sudo's Homestead and bark covers the east wall of Gray's Dwelling.
 
 ## 2026-12-29 — The Great Library of Caras Galadhon now has living mallorn walls between its carved screens and hanging curtains.
-
-## 2026-12-29 — none needed, smoke coverage
-
-## 2026-12-29 — In the evening separate windows of one wall or house now each light for themselves instead of as one group.
-
-## 2026-12-29 — The outlying dwarven halls have higher vaults, paired pillars and domes that respect the storey above.
-
-## 2026-12-29 — The Handsome Cavern in the Misty Mountains now rises in a broad polished dome above the entrance arch.
-
-## 2026-12-29 — The dark four-way crossings have paired torch-bearing piers and taller mural vaults on either side.
-
-## 2026-12-29 — In the evening both panes of one upper window at a house in west Bree are now lit or dark together.
-
-## 2026-12-29 — Coming off stairs, ramps and ladders taller or lower than a storey, your figure now starts on the way itself, not beside or beyond it.
-
-## 2026-12-29 — Gates in small rooms are as tall as the fence beside them.
-
-## 2026-12-29 — Elven tree-house walls can now grow from ribbed bark with interlaced branches and sprays of green and gold leaves.
-
-## 2026-12-29 — none needed, lint only
-
-## 2026-12-29 — Fornost keeps Dreary Glade and its stair inside a straight east wall, and both gate towers now reach the same height.
-
-## 2026-12-29 — Six streams arc into the fountain in Rivendell beneath a softly glowing crystal at Ulmo's feet.
-
-## 2026-12-29 — The coloured petals in Lórien’s Woodland Shrine now fit into the glass without a second layer behind them.
-
-## 2026-12-29 — The Long Tunnel under Weathertop is three times as long, as its words say.
-
-## 2026-12-29 — Caves, dens and earth cellars are rough rock now, and only walls the story calls cut or dug are hewn.
-
-## 2026-12-29 — none, no visible change.

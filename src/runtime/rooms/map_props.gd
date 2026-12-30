@@ -1433,7 +1433,7 @@ static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dict
 	if room.sky == BakedRooms.UNDERGROUND:
 		RenderLayers.set_rock(holder, true)
 	if room.has_meta(IceCoat.META):
-		IceCoat._coat_under(holder, IceCoat.material(float(room.get_meta(IceCoat.META))))
+		IceCoat.coat_under(holder, IceCoat.material(float(room.get_meta(IceCoat.META))))
 	MaterialLibrary.keep_under(holder)
 	return true
 

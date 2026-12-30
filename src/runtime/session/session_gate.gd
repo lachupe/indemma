@@ -183,11 +183,13 @@ func auto_wait() -> String:
 func reading() -> bool:
 	return reading_source.is_valid() and bool(reading_source.call())
 
-func read_wait(instant: bool = false) -> String:
+func read_wait(instant: bool = false, pressed: bool = false) -> String:
 	if in_game:
 		sample()
 	if question_open():
 		return QUESTION
+	if pressed:
+		return why_not(SEND)
 	var combat_read: bool = instant and in_game and fight_in_room()
 	var why: String = why_not(SEND if combat_read else ASK)
 	if not why.is_empty():

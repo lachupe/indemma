@@ -120,6 +120,11 @@ func run() -> void:
 	view.size = Vector2(1100, 640)
 	for i: int in range(6):
 		await process_frame
+	view.model.set_inventory([{"name": "a loaf of bread", "count": 1, "text": "a loaf of bread"}])
+	view.refresh()
+	for i: int in range(6):
+		await process_frame
+	await picking_leaves_the_doll()
 	var middle: float = doll.cell("head").get_rect().get_center().x
 	for slot: String in ["body", "waist", "legs", "feet"]:
 		check(is_equal_approx(doll.cell(slot).get_rect().get_center().x, middle), "%s stands in the middle column under the helm" % slot)
@@ -332,6 +337,40 @@ func run() -> void:
 	print("Equipment doll smoke: %d checks, %d failures" % [checks_run, failures])
 	end_test(1 if failures else 0)
 
+
+func picking_leaves_the_doll() -> void:
+	var hud := Hud.new()
+	root.add_child(hud)
+	await process_frame
+	var window := View.new()
+	window.controller = recorder
+	hud.add_popup(window)
+	root.size = Vector2i(1540, 720)
+	hud.layout(Vector2(root.size))
+	window.model.set_equipment(full_set())
+	window.model.set_inventory([carried("a loaf of bread")])
+	window.visible = true
+	window.refresh()
+	for i: int in range(12):
+		await process_frame
+	var doll: EquipmentDoll = window.doll
+	var still: Rect2 = doll.get_global_rect()
+	window.select_item(window.cell_for("inventory", 0))
+	window.feedback.add("You get a loaf of bread from a leather backpack.")
+	window.say("State refreshed. " + "You cannot carry that much weight at the moment. ".repeat(3))
+	for i: int in range(12):
+		await process_frame
+	check(window.action_bar.visible and doll.get_global_rect() == still,
+		"picking a thing and MUME's answers leave the doll its size: %s, was %s" % [doll.get_global_rect(), still])
+	window.clear_selection()
+	window.feedback.clear()
+	window.say("")
+	for i: int in range(12):
+		await process_frame
+	check(doll.get_global_rect() == still, "and letting go of it too: %s, was %s" % [doll.get_global_rect(), still])
+	root.size = Vector2i(1600, 900)
+	hud.queue_free()
+	await process_frame
 
 func layout_loop() -> void:
 	var hud := Hud.new()

@@ -53,8 +53,8 @@ func serve(_map_path: String, _plan: Dictionary, out: String, fixed: bool, boote
 	quit(0)
 
 func lay(choice: String) -> void:
-	root.msaa_3d = Viewport.MSAA_2X if choice.begins_with("msaa2") else Viewport.MSAA_DISABLED
 	AntiAliasing.lay(root, choice.trim_prefix("msaa2_") if choice != "msaa2" and choice != "bands" else "off")
+	root.msaa_3d = Viewport.MSAA_2X if choice.begins_with("msaa2") else Viewport.MSAA_DISABLED
 	root.use_debanding = choice != "off"
 
 func timed(choice: String) -> float:
