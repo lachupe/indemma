@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2724d9c998fdd3742c8d4e2edc33ea30"
 requested_at: "2026-12-30T00:08:53Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Pick a growing plant: no timeout message once it is carried", "visual": "Seen in the game: no timeout message once it is carried"}
+topic_plan: "self"
+fast_check: "inventory_actions_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1785 — command observation timed out because we do not have a match for "you picked a X". We also do not co
