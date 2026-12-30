@@ -29,6 +29,7 @@ func run() -> void:
 	await inner_doors_seen_from_beyond()
 	await house_doors_seen_from_the_street()
 	await secret_ways_unfound()
+	await doors_between_unlike_rooms()
 	if not failed:
 		print("PASS: a way hangs one set of leaves, from its hinge where that stands and else from the known face, and an unfound secret hangs none")
 	end_test(1 if failed else 0)
@@ -175,6 +176,50 @@ func secret_ways_unfound() -> void:
 		if seen >= 3:
 			break
 	check(seen >= 1, "an unfound secret way was looked at")
+
+func doors_between_unlike_rooms() -> void:
+	var layout := app.catalogue.layout
+	await unlike_pair("of another size", func(house: String, near: String) -> bool:
+		return absf(MapLayout.room_scale(layout, house) / MapLayout.room_scale(layout, near) - 1.0) > 0.25)
+	await unlike_pair("on another floor", func(house: String, near: String) -> bool:
+		return not (layout.ground.surfaced(house) and layout.ground.surfaced(near)) \
+			and absf(RectIndex.room_transform(layout, house).origin.y - RectIndex.room_transform(layout, near).origin.y) > 1.0)
+
+func unlike_pair(how: String, unlike: Callable) -> void:
+	var seen := false
+	for row: Dictionary in leaf_rows(false):
+		var face := other_face(row)
+		var house := hinge_room(row)
+		var near := TypedRead.text(face, "room")
+		if face.is_empty() or not TypedRead.dict(TypedRead.dict(row, "leaf"), "hung").is_empty() or not unlike.call(house, near):
+			continue
+		var key := TypedRead.text(row, "key")
+		var said := "%s from %s, the far room %s" % [key, near, how]
+		await stand_knowing(near)
+		if app.catalogue.drawn(house) or standing(key).size() != 1:
+			continue
+		seen = true
+		var stood := bounds(key)
+		await learn_watching(key, house, false, said)
+		await stand_knowing(house)
+		var ways := standing(key)
+		check(ways.size() == 1 and ways[0].face == WayObject.hinge_of(row), said + ": the hinge face hangs it from its own room")
+		var hung := bounds(key)
+		check(stood.size.distance_to(hung.size) < POSE, "%s: the leaf has the hinge's size: %s / %s" % [said, stood.size, hung.size])
+		check(absf(stood.position.y - hung.position.y) < POSE, "%s: the leaf has the hinge's foot: %.2f / %.2f" % [said, stood.position.y, hung.position.y])
+		check(stood.get_center().distance_to(hung.get_center()) < POSE, "%s: the leaf has the hinge's place: %s / %s" % [said, stood.get_center(), hung.get_center()])
+		break
+	check(seen, "a door to a room %s is seen from the known side" % how)
+
+func bounds(key: String) -> AABB:
+	var out := AABB()
+	var begun := false
+	for way: WayObject in standing(key):
+		for leaf: MeshInstance3D in shown_leaves(way):
+			var box := leaf.global_transform * leaf.get_aabb()
+			out = out.merge(box) if begun else box
+			begun = true
+	return out
 
 func stand_knowing(room: String) -> void:
 	var policy := DiscoveryPolicy.of(app.catalogue)

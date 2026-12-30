@@ -185,12 +185,15 @@ func reseat() -> void:
 		frame_node(Placement.view_ground(view))
 
 func hinge_frame() -> Transform3D:
-	var hinge := TypedRead.dict(TypedRead.dict(row, "faces"), hinge_of(row))
+	var seat := hinge_of(row)
+	var hinge := TypedRead.dict(TypedRead.dict(row, "faces"), seat)
 	var layout := _catalogue.layout
-	var beyond := RectIndex.room_transform(layout, own_room()).affine_inverse() * RectIndex.room_transform(layout, TypedRead.text(hinge, "room"))
-	var there := window_transform(hinge)
-	var at := transform.affine_inverse() * (beyond * there.origin)
-	return Transform3D(window_transform(own_face()).basis.inverse() * there.basis, Vector3(at.x, 0.0, at.z))
+	var room := TypedRead.text(hinge, "room")
+	var there := window_transform(hinge, MapLayout.room_scale(layout, room)) * placed_in_city(MallornFrames.gate_of(TypedRead.text(row, "key")), seat)
+	var mouthed := mouth_seated(there.origin, hinge, mouth_of(_catalogue, hinge), layout.dims_of(room))
+	there.origin = mouthed if mouthed.is_finite() else Vector3(there.origin.x, DrawnGround.unbuilt(_catalogue, room, there.origin), there.origin.z)
+	var beyond := RectIndex.room_transform(layout, own_room()).affine_inverse() * RectIndex.room_transform(layout, room)
+	return transform.affine_inverse() * beyond * there
 
 func holds_hinge() -> bool:
 	return face == hinge_of(row)
@@ -477,18 +480,21 @@ func seat_mouth(catalogue: MapCatalogue, room_id: String) -> bool:
 	return seat_mouth_of(mouth, dims)
 
 func seat_mouth_of(mouth: Dictionary, dims: Vector2 = Vector2.ONE) -> bool:
-	if mouth.is_empty():
+	var seated := mouth_seated(position, row["faces"][face], mouth, dims)
+	if not seated.is_finite():
 		return false
-	var face_row: Dictionary = row["faces"][face]
+	position = seated
+	return true
+
+static func mouth_seated(at: Vector3, face_row: Dictionary, mouth: Dictionary, dims: Vector2) -> Vector3:
 	var side: int = Grid.SIDES.find(str(face_row.get("dir", "")))
-	if side < 0:
-		return false
+	if mouth.is_empty() or side < 0:
+		return Vector3.INF
 	var seat: Vector2 = mouth["seat"] as Vector2
 	var out: Vector3 = RectIndex.side_normal(side) * (seat.x + CaveMouth.SEAT_FRONT)
 	var along: Vector3 = Vector3(seat.y, 0.0, 0.0) if side == 1 or side == 3 else Vector3(0.0, 0.0, -seat.y)
 	var shift: Vector3 = out + along
-	position = Vector3(position.x + shift.x / maxf(dims.x, 0.01), -float(mouth.get("sink", 0.0)), position.z + shift.z / maxf(dims.y, 0.01))
-	return true
+	return Vector3(at.x + shift.x / maxf(dims.x, 0.01), -float(mouth.get("sink", 0.0)), at.z + shift.z / maxf(dims.y, 0.01))
 
 static func mouth_word(seats: Variant, face_row: Dictionary) -> String:
 	if not seats is Dictionary:
