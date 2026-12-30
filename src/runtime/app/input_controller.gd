@@ -175,13 +175,13 @@ func presses_of() -> KeyPresses:
 	presses.bindings = bindings()
 	return presses
 
-## Who has the keyboard: the top-most dialog and the text field with the caret, as one word. A change while keys are
-## held ends them (watch_holds()).
 func keyboard_owner() -> String:
 	var top: Control = DialogStack.top(ports.ui.viewport().get_tree())
 	var focused: Control = ports.ui.viewport().gui_get_focus_owner()
 	var field: bool = focused is LineEdit or focused is TextEdit
-	return "%d/%d" % [top.get_instance_id() if top != null else 0, focused.get_instance_id() if field else 0]
+	var window: Window = Window.get_focused_window()
+	return "%d/%d/%d" % [top.get_instance_id() if top != null else 0, focused.get_instance_id() if field else 0,
+		window.get_instance_id() if window != null else 0]
 
 ## Every held key let go as cancelled (FEAT.478): the window lost the keyboard, the link went down. Each Hold's end
 ## runs once, told it was cut off; `release:` bindings run (Alt's: the ghost home); nothing collected fires.

@@ -82,7 +82,7 @@ def surface_of(folder):
     """surface.json of `folder` (a path or a WorldFolder), parsed, None where the folder has none: the one reader of the surface's document
     the side stage reads through."""
     world = as_folder(folder)
-    return world.load(SURFACE) if world.exists(SURFACE) else None
+    return world.json(SURFACE) if world.exists(SURFACE) else None
 
 
 EdgesPiece = collections.namedtuple("EdgesPiece", "stage")

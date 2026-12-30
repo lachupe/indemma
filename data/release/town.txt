@@ -22,8 +22,8 @@ meshy-elven/Valinor_Swan_Haven.glb
 meshy-elven/Valinor_Swan_Haven_Image_0.jpg
 meshy-mannish/Bree_East_Gate_Tower.glb
 meshy-mannish/Bree_East_Gate_Tower_Image_0.jpg
-meshy-mannish/Bree_Village.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy-mannish/Bree_Village_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+meshy-mannish/Bree_Village.glb  # reserved: tests/entrance_models_smoke.gd loads it (ADR 0457 rule 4); nothing draws it
+meshy-mannish/Bree_Village_Image_0.jpg  # reserved: tests/entrance_models_smoke.gd loads it (ADR 0457 rule 4); nothing draws it
 meshy-mannish/Cozy_Cottage.glb
 meshy-mannish/Cozy_Cottage_Image_0.jpg
 meshy-mannish/Gabled_Timber_House.glb

@@ -108,7 +108,7 @@ def woken(tx, catalogue, checked, kept, stage, state, whole):
     from bake.inputs import input_view
     if whole:
         return set(catalogue.keys)
-    changed = [(kind, key) for kind, key in tx.changed(inputs(stage), state["seen"]) if input_view.reads_non_fact(kind, key)]
+    changed = [(kind, key) for kind, key in tx.changed(inputs(stage), state["seen"]) if input_view.reads_way(tx, kind, key, state["seen"])]
     tokens = tokens_of(changed, catalogue, stage, tx=tx)
     if tokens is WHOLE:
         return set(catalogue.keys)

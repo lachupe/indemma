@@ -14,6 +14,8 @@ OFFSET = "offset"
 LOOK_DOOR = "door"
 LOOK_NONE = "none"
 LOOK_MODEL = "model"
+LOOK_UNSEEN = "unseen"
+DOOR_ONLY_LOOKS = (LOOK_DOOR, LOOK_UNSEEN)
 INSTANCE = "instance"
 LEGEND_HOME = "legendhome"
 HOUSE_ICONS = ("house", "hut")
@@ -47,7 +49,7 @@ def front_said(entry):
 
 
 def says_display(entry):
-    return "display" in entry or str(front_said(entry).get("look", "")) == LOOK_DOOR
+    return "display" in entry or str(front_said(entry).get("look", "")) in DOOR_ONLY_LOOKS
 
 
 def said_fit(entry):
@@ -121,7 +123,7 @@ def said_word(file_word):
 
 
 def said_display(entry):
-    if str(front_said(entry).get("look", "")) == LOOK_DOOR:
+    if str(front_said(entry).get("look", "")) in DOOR_ONLY_LOOKS:
         return LEGEND_HOME
     if "display" not in entry:
         return ""
@@ -130,6 +132,10 @@ def said_display(entry):
 
 def said_nothing_outside(entry):
     return str(front_said(entry).get("look", "")) == LOOK_NONE
+
+
+def said_unseen(entry):
+    return str(front_said(entry).get("look", "")) == LOOK_UNSEEN
 
 
 def said_stands(entry):

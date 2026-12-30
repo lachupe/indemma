@@ -337,6 +337,13 @@ class Looks(unittest.TestCase):
                 seen = [plots.seen_look(each, found[each["key"]]) for each in (one, other)]
                 self.assertLess(plots.alike(*seen), 3, (one["key"], other["key"], seen))
 
+    def test_a_house_of_several_rooms_as_wide_as_deep_wears_gables_for_it_has_no_ridge_to_hip(self):
+        rows = {str(x + 40 * y): row(x, y) for x, y in itertools.product(range(0, 40, 3), (0, 1))}
+        squares = [house(*(str(x + at) for at in (0, 1, 40, 41)), kind="farmhouse") for x in range(0, 36, 6)]
+        rows.update({room: row(int(room) % 40, int(room) // 40) for one in squares for room in one["rooms"]})
+        found = plots.looks(rows, squares)
+        self.assertEqual({plots.seen_look(one, found[one["key"]])[0][2] for one in squares}, {"gable"})
+
     def test_a_lone_house_keeps_its_look_when_another_village_house_far_off_goes(self):
         rows = {"1": row(0, 0), "2": row(9, 9)}
         self.assertEqual(plots.looks(rows, [house("1"), house("2")])["mume:1"], plots.looks(rows, [house("1")])["mume:1"])

@@ -66,7 +66,7 @@ class VineyardCottage(unittest.TestCase):
         rules = read("props/rules.json")["kinds"]
         boxes = landmarks.exact_item_world_aabbs(self.item, dims, self.bounds, rules, self.catalogue, holder_y)
         rail_start = threshold + min((8 + line["at"][1]) * rooms[CLIMB]["size"][1]
-                                     for line in self.drawn[CLIMB]["hand"] if "rivendell_vineyard_railing" in line["pieces"])
+                                     for line in self.drawn[CLIMB]["hand"] if "rivendell_vineyard_railing" in line.get("pieces", []))
         self.assertEqual(len(boxes), len(self.bounds))
         for key, lo, hi in boxes:
             self.assertGreater(lo[0], -dims[0] * CELL_UNITS / 2, key)

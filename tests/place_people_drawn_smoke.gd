@@ -55,8 +55,9 @@ func run() -> void:
 			"%s (%s, %s by the %s): resolve()'s culture is the record's people: %s" % [id, catalogue.room_table.name_of(id), people, level, patch.get("culture", "")])
 		for pair: Array in faces[id]:
 			var baked: Dictionary = (pair[0] as Dictionary)["kit_" + str(pair[1])]
-			check(str(baked.get("culture", "")) == PlacePeople.kit_culture(catalogue, id),
-				"%s's %s face as baked carries its people's record (%s, by the %s): baked %s, the record %s" % [id,
-				(pair[0] as Dictionary).get("dir_" + str(pair[1]), ""), people, level, baked.get("culture", ""), PlacePeople.kit_culture(catalogue, id)])
+			var wearer: String = str(baked.get("of", id))
+			check(str(baked.get("culture", "")) == PlacePeople.kit_culture(catalogue, wearer),
+				"%s's %s face as baked carries the people's record of %s, whose wall it wears: baked %s, the record %s" % [id,
+				(pair[0] as Dictionary).get("dir_" + str(pair[1]), ""), wearer, baked.get("culture", ""), PlacePeople.kit_culture(catalogue, wearer)])
 	print("place_people_drawn_smoke: %s" % [picked])
 	end_test(0)
