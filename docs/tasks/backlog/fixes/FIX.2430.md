@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["4ec21f2c6626dc7de7e18504ebe58936"]
+verification: {"scenario": "From 103155 the southern room's dome is off like the other roofs"}
+topic_plan: "self"
+fast_check: "a check of the rule that fails before the fix"
+deep_check: "landing gate and a picture from the stored camera"
 ---
 
 # FIX.2430 — Last Bridge Fortress: from the Guardroom the southern room keeps its domed roof while the rest is cut away
