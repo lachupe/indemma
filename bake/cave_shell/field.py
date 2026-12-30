@@ -24,6 +24,7 @@ from __future__ import annotations
 import copy
 from dataclasses import dataclass
 from itertools import pairwise
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -898,6 +899,15 @@ LEDGE_EPS = MEET_WITHIN * CELL
 LEDGE_LAP = 3.6
 
 
+def over_halls(f):
+    """(centre x, centre y, half width, half depth, corner) of each built room of a storey above standing beside a hall of the storey and over
+    no built room of it: the hall keeps out from under it, or its ceiling drops there to that room's floor in one black sheet."""
+    above = [o for o in f.place.rooms.values() if o.storey > f.storey and not o.shell and o not in f.place.voids]
+    taken = [*f.built, *(SimpleNamespace(centre=((x0 + x1) / 2, (y0 + y1) / 2), half=((x1 - x0) / 2, (y1 - y0) / 2)) for x0, y0, x1, y1 in isles.boxes(f))]
+    clear = lambda a, b: any(abs(a.centre[i] - b.centre[i]) >= a.half[i] + b.half[i] - MEET_WITHIN for i in (0, 1))
+    return [(*o.centre, o.half[0] + 1.0, o.half[1] + 1.0, 0.01) for o in above if isles.boxes(f) and all(clear(o, b) for b in taken)]
+
+
 def void_ledges(field_obj):
     place, storey = field_obj.place, field_obj.storey
     rects = list(dict.fromkeys(place.open_over(storey)))
@@ -1377,6 +1387,7 @@ class StoreyField:
         """Negative where a built room keeps the cave out at plan points (shut_by())."""
         alone = self.kept("shut_alone", lambda: rects([(*b.centre, *b.half, 0.01) for b, _level, passing in self.beside_built if not passing]))
         out = nearest(rect_rows, alone, x, y)
+        out = np.minimum(out, nearest(rect_rows, self.kept("shut_over", lambda: rects(over_halls(self))), x, y))
         for row in self.passed:
             out = np.minimum(out, shut_by(x, y, *row))
         return out

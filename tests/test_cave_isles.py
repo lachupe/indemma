@@ -6,13 +6,14 @@ what the shell takes of the rooms it stands round.
 import os
 import sys
 import unittest
+from types import SimpleNamespace
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.cave_shell import isles, mesh, shell_members, space  # noqa: E402
 from bake.cave_shell import rooms as R  # noqa: E402
-from bake.cave_shell.field import StoreyField  # noqa: E402
+from bake.cave_shell.field import StoreyField, over_halls  # noqa: E402
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 from bake.side_pieces import frame_land  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
@@ -138,6 +139,18 @@ class Dark(unittest.TestCase):
         self.assertEqual(space.dark_over(rooms["1"]), DARK)
         self.assertEqual(space.dark_over(rooms[ISLE]), space.UNSEEN_HEIGHT)
         self.assertEqual(space.UNSEEN_HEIGHT, 18.0)
+
+
+class Above(unittest.TestCase):
+    def test_a_hall_keeps_out_from_under_a_built_room_above_that_stands_beside_it(self):
+        def at(x, y, storey):
+            return SimpleNamespace(centre=(x, y), half=(8.0, 8.0), storey=storey, shell=False)
+        beside, over_way, way = at(0.0, -16.0, -1), at(32.0, -16.0, -1), at(32.0, -16.0, -2)
+        hall = SimpleNamespace(storey=-2, boxes=[(-8.0, -8.0, 40.0, 24.0)])
+        f = SimpleNamespace(storey=-2, built=[way], place=SimpleNamespace(rooms={"1": beside, "2": over_way, "3": way}, voids=[], isles=[hall]))
+        self.assertEqual([row[:2] for row in over_halls(f)], [beside.centre])
+        f.place.isles = []
+        self.assertEqual(over_halls(f), [])
 
 
 class Shell(unittest.TestCase):
