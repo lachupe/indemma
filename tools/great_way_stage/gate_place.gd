@@ -749,8 +749,7 @@ static func build(data: Dictionary, room: int, bare: bool = false) -> _Place.Bui
 	var work := Work.new(data, room)
 	work.stair_floor()
 	work.hall_floor()
-	if not bare:
-		work.hall_slabs()
+	work.hall_slabs()
 	work.plaza_floor()
 	work.walls()
 	work.vault()
