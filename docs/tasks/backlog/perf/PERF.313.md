@@ -6,7 +6,6 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "Shader Size (PERF.313)"
-implementers: ["3e448be4-65c3-4445-a648-1f69e19e18bb", "Shader Size (PERF.313)"]
 stage: "in-progress"
 branch: "perf/313-palette-detail-atlas-1230"
 worktree: "mume3d-palette-detail"
@@ -16,6 +15,8 @@ verification: {"measurement": "All 17 palette shaders drop by >50% (-1,918 to -3
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "test_shader_inputs, shader_compile_smoke, variance_smoke, Mesa Intel SIMD8 measurement"
 deep_check: "quick_gate --landing, Forward+/Mobile/Compatibility compile, Claude Fable independent review"
+implementers: ["3e448be4-65c3-4445-a648-1f69e19e18bb", "Shader Size (PERF.313)"]
+review: {"reviewer": "Claude Fable", "model": "fable", "day": "2026-12-30", "sha": "75a8738200fd", "verdict": "land", "check": ["variance_smoke", "shader_compile_smoke"], "measured": "All 17 palette* shaders drop 53.6%-80.3% (-1,918 to -3,193 SIMD8 instructions) on Mesa 26.2.7", "source": "storage/perf/palette-detail-313/fable-review-3.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # PERF.313 — Bake palette surface_detail patterns offline into a Texture2DArray and gate foliage shaders
@@ -70,3 +71,15 @@ Implemented: Offline 256x256x9 lossless CompressedTexture2DArray (`assets/render
 Validation: `tools/quick_gate.sh --landing` PASSED on `75a8738200` (6/6 Godot smokes: `scripts_compile_smoke`, `shader_compile_smoke`, `architecture_smoke`, `overlay_source_smoke`, `warm_kinds_smoke`, `variance_smoke`; 28/28 Python modules; 0 ruff/gdlint findings). Mesa 26.2.7 SIMD8 drop -53.6% to -80.3% across all 17 palette shaders. Claude Fable independent review verdict: LAND (`storage/perf/palette-detail-313/fable-review-3.md`). No world bake required.
 Next action: Coordinator lands `perf/313-palette-detail-atlas-1230 @ 75a8738200`.
 Blockers / unverified: None (non-blocking visual capture recommended before release).
+
+## Independent review 2026-12-30 · 75a8738200fd · Claude Fable
+
+- reviewer: Claude Fable
+- model: fable
+- day: 2026-12-30
+- sha: 75a8738200fd
+- verdict: land
+- check: variance_smoke, shader_compile_smoke
+- measured: All 17 palette* shaders drop 53.6%-80.3% (-1,918 to -3,193 SIMD8 instructions) on Mesa 26.2.7
+- source: storage/perf/palette-detail-313/fable-review-3.md
+- recorded_by: unregistered
