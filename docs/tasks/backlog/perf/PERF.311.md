@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "Online, standing still in an empty room before any fight, the pacing is clear and the waiting scene fills"}
 topic_plan: "self"
 fast_check: "prioritize_play cases with the client's own readers, red before"
 deep_check: "stand-in arrivals at laptop frame times, before and after"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "perf/311-quiet-known-1230"
+worktree: "mume3d-bf-964"
+stage_note: "Built, in test"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "perf/311-quiet-known-1230", "started": "2026-12-30T22:46:09Z"}
 ---
 
 # PERF.311 — Quiet play counts as unknown, so the 30 fps fill and the claimed turns almost never switch on
