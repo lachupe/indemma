@@ -58,3 +58,7 @@ This is one of the central places for all players, safe room where they can rest
 ## Crossroads crowd study, 29 December
 
 Preview only 4f02d1a4fc. 225 smoke checks, 15 High captures in storage/moria-long-stair-1229/shots/c3. Compare trial/Crossroads.html. Moved north pier pair clears both rim views. At 36 retain 3 m aisle, but stacked labels, tight groups, partial small stair framing and eye-level road blind stretch remain. World files supplemented locally from main. Do not land before map integration and review fixes.
+
+## Note 2026-12-30
+
+The user, 30 December, on the Gate and Crossroads pictures: "You have brand new halls, yellowish (is this correct?) and lights in the walls, working and functional. But moria is abandoned orc inhabited place. Who does the lights? Who fixes the things? It should be dirty, dark, covered with dust and may be a little cobwebs. (very little, dust is better) I mean figuratively, not extactly do this". Then: "What you do right now is the brand new look, and it looks great." Section 'Age over the good work' in docs/plan/moria-design.md.
