@@ -62,7 +62,6 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 		return
 	if icon == null or not icon.has_meta(CaveMouth.KNOB) or root.catalogue == null or not applies(root):
 		return
-	var on_face: Vector3 = icon.position
 	if icon.way_in().has(BankMouth.SILL):
 		bank_to_shore(root, origin)
 	if str(icon.get_meta(CaveMouth.LOOK, "")) == CaveMouth.ABUTMENT:
@@ -88,10 +87,6 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 		if where.level - knob_low(root, origin, box) >= FOOT_LEAST and row.has("back") and stand_back(root, origin, box, float(row["back"])):
 			where.level = knob_low(root, origin, box)
 	Placement.place(icon, where, Placement.Footing.INTO_FACE)
-	if str(icon.get_meta(CaveMouth.LOOK, "")) == CaveMouth.ABUTMENT and icon.has_meta("shore_back"):
-		var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, icon.way_in())
-		BridgeAbutment.carry_out(icon, root.catalogue, str(way.get("room", "")), icon.get_meta(MouthFrame.FRAME_OPENING),
-			(icon.transform.affine_inverse() * on_face).z)
 	if is_nan(water):
 		var air: float = where.level - knob_low(root, origin, box)
 		if air > 0.0:
