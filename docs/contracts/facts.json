@@ -19499,7 +19499,6 @@
       "src/runtime/bodies/fire_view.gd",
       "src/runtime/bodies/social_billboard.gd",
       "src/runtime/data/creature_catalogue.gd",
-      "src/runtime/features/container_view.gd",
       "src/runtime/ground/palette.gd",
       "src/runtime/render/weather_view.gd",
       "src/runtime/rooms/terrain_dressing.gd",
@@ -19535,7 +19534,6 @@
       "src/runtime/bodies/body_props.gd",
       "src/runtime/bodies/fire_view.gd",
       "src/runtime/bodies/social_billboard.gd",
-      "src/runtime/features/container_view.gd",
       "src/runtime/ground/palette.gd",
       "src/runtime/render/weather_view.gd",
       "src/runtime/rooms/terrain_dressing.gd",
@@ -19562,7 +19560,6 @@
       "src/runtime/render/material_library.gd"
      ],
      "known": [
-      "src/runtime/bodies/body_marks.gd",
       "src/runtime/bodies/body_props.gd",
       "src/runtime/bodies/fire_view.gd",
       "src/runtime/bodies/social_billboard.gd",
