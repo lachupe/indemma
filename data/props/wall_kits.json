@@ -210,7 +210,7 @@
 		"timber_gate": {"file": "../house_parts/timber/gate-leaf", "size": [1.43, 3.46, 0.2], "pair": true}
 	},
 	"stepped_heads": {
-		"files": ["house_parts/dwarven/gate-wide", "house_parts/dwarven/gate-wide-ruined", "house_parts/dwarven/gate", "house_parts/dwarven/gate-ruined", "wallkits/dwarven/gate", "wallkits/dwarven/gate-ruined", "wallkits/dwarven_defiled/gate"],
+		"files": ["house_parts/dwarven/gate-wide", "house_parts/dwarven/gate-wide-ruined", "house_parts/dwarven/gate", "house_parts/dwarven/gate-ruined"],
 		"arched_in": {"areas": ["Moria"], "spaces": ["space:moria"]}
 	},
 	"plain_leaves": [
@@ -990,8 +990,8 @@
 			"leaf": "none",
 			"beside_roof": "elven_house",
 			"even": true,
-			"files": {"gate_open": "../house_parts/rivendell/gate"},
-			"own_leaf": {"file": "../house_parts/rivendell/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
+			"files": {"gate_open": "../house_parts/grey_havens/gate"},
+			"own_leaf": {"file": "../house_parts/grey_havens/door-leaf", "size": [0.82, 3.6, 0.12], "pair": true}
 		},
 		"elven_house": {
 			"people": "elven",
