@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d7a043acc01bc6f8802a17fe47992ed5"
 requested_at: "2026-12-29T23:48:29Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Press I right after a command, in a fight, and first after login: equipment is asked in the frame of the press, inventory and ground on each reply; known contents stay shown", "visual": "Seen in the game: equipment is asked in the frame of the press, inventory and ground on each reply; known contents stay shown"}
+topic_plan: "self"
+fast_check: "inventory_smoke quiet_read_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1776 — very long pause for the first time you open inventory. like 5 seconds at least
