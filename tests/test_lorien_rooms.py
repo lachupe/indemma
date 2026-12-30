@@ -16,6 +16,7 @@ from tools.house_lab import lorien_grounds, lorien_rooms, part_mesh  # noqa: E40
 from tools.house_lab.rivendell_landmarks import EXACT_PIECE_KEYS, exact_item_world_aabbs, stand_clear_is_free, write_glb  # noqa: E402
 
 KIT, HALF, PATH, REACH_UP = "lorien-rooms-1226", 8.0, 1.3, 2.4
+MADE_SIZE_KITS = (KIT, "lorien-flet-1224")
 LOW, MIDDLE, RAIL, BOLE, OPENING = 0.25, 2.2, 7.6, 4.0, 2.2
 FURNITURE = ("round-table", "flet-table", "flet-bench", "council-chair", "book-case", "reading-table", "rope-rail")
 DECK, WALL_FACE, WALL_TOP, TREE = 0.13, 0.6, 4.15, "trees_1119_mallorn"
@@ -130,8 +131,17 @@ class LorienRooms(unittest.TestCase):
         for room, lines in self.rooms.items():
             for line in lines:
                 spots = self.vertices(line["pieces"][0])
-                self.assertAlmostEqual(line["height"], np.ptp(spots[:, 1]), delta=0.01, msg=room)
                 self.assertTrue(-0.05 <= spots[:, 1].min() <= 0.001, room)
+
+    def test_a_line_of_the_city_draws_its_piece_at_the_height_it_was_made(self):
+        made = {name for name, row in self.imported.items() if row.get("kit") in MADE_SIZE_KITS}
+        heights = {}
+        for room, row in read("data/overlays/readings.json")["rooms"].items():
+            for line in row.get("hand", []):
+                for name in made.intersection(line.get("pieces") or []):
+                    heights.setdefault(name, float(np.ptp(self.vertices(name)[:, 1])))
+                    self.assertAlmostEqual(line["height"], heights[name], delta=0.01, msg=(room, name))
+        self.assertIn("lorien_stone_basin", heights)
 
     def test_a_piece_stays_in_its_room_and_leaves_the_paths_free(self):
         blocks = texts()
