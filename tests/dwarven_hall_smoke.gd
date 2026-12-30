@@ -102,6 +102,23 @@ func check_cut_ribs(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOver
 	check(is_equal_approx(Ceiling.bearing_height(plan, Vector3(4, 0, 0), crown), crown), "Missing masonry cannot carry a column")
 
 
+func check_return_walls() -> void:
+	for stretch: float in [1.0, 2.0, 2.5]:
+		var depth := Hall.return_depth(stretch)
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		Hall.return_wall(tool, [Vector3(-8, 0, 7.98), Vector3(-6, 0, 7.98), Vector3(0, 0, 1)] as Array[Vector3], 0.0, 4.0, depth)
+		var low := INF
+		var points: PackedVector3Array = tool.commit_to_arrays()[Mesh.ARRAY_VERTEX]
+		for point: Vector3 in points:
+			if absf(point.y - 4.0) < 0.001:
+				low = minf(low, point.z)
+		var out := (8.0 - low) * stretch
+		check(out < Hall.PANEL_DEPTH or out >= Hall.COLUMN_DEPTH,
+			"An end wall that hides the wall behind it hides its columns too, in a room %.1f cells deep: %.2f" % [stretch, out])
+	check(is_equal_approx(Hall.return_depth(1.0), Hall.RETURN_DEPTH), "In a room of one cell the end wall keeps its depth")
+
+
 func check_loose_rows() -> void:
 	var room := MapRoomView.new()
 	room.id = "1"
@@ -337,6 +354,7 @@ func run() -> void:
 	check_placement()
 	check_vault_span()
 	check_bearings()
+	check_return_walls()
 	check_loose_rows()
 	for name: String in ["gate", "door-leaf", "wall-niche", "wall-band", "corner", "wall-ruined", "wall-ruined-b", "gate-ruined", "corner-broken"]:
 		check(Hall.panel_kind(WallKits.kit_path("dwarven/" + name)).is_empty(), "Keep " + name)
