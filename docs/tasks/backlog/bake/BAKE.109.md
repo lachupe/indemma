@@ -344,3 +344,7 @@ The user, 2026-11-09: "work in parallel on the bake performance improvements ...
 ## Refresh 2026-12-22
 
 Unchanged inputs in a release: package win1300-1220 ran the steps 2, 3, 5, 6e, 6w, 7, 8t, 8te and 8f in 0 to 1 s each (<storage>/packages/win1300-1220/land.log). That answers the title. Left: the one-room edit against a clean bake, and what new planes code costs (PERF.77, whole-map passes).
+
+## Audit 2026-12-30
+
+The title is met: an unchanged resume of package wide1230 (attempt 5) replayed every step in 52 s. Not met is the target carried over from FEAT.163 and FEAT.223, that a one-room hand edit costs about 6 to 8 minutes: attempt 8 took 1200 s after a hand layout change. BAKE.241 cuts step 5 for a changed land_hand.json line; the whole-map passes of 3l, 5h, 7s and 8 remain.
