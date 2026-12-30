@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause and way to fix
 
 30 Dec, House kit, by code reading, not yet seen in play: door_state.gd's rule is that a door opens away from the character. WayObject.swing() calls WayLid.swing_leaves() without `away`, so the leaves it hangs always swing into their own room; from 111188 looking north both stand edge-on before the arch like two posts (storage/rented/results/main-1230-003054-423617/pics/2288.png). Hatches, up and down doors, gem gates and house-model leaves follow the rule. Way: give WayObject's leaves the same `away` from DoorState, both copies of the door; room across needs space for the leaf. Client only, no bake. After bake1230e has landed (it changes way_object.gd). Pictures before and after of a plank door, a gate and a hidden-door leaf; first visible change gets the user's look.
+
+## Cause and way to fix
+
+Picture tool (#doors open): a first try is commit 4b0ba3e222, taken back out of fix/2288-doorway-posts-1230; its check in capture_console_smoke fails (the door does not swing away). Redo it with the doors themselves.
