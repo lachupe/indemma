@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1bbbb065e118f914e1635cade6f8bdb2"
 requested_at: "2026-12-30T00:16:04Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Thirsty or hungry with a skin or food carried: a quick button offers to drink or eat", "visual": "Seen in the game: a quick button offers to drink or eat"}
+topic_plan: "self"
+fast_check: "inventory_actions_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1792 — add quici action, if you are thirsy - drink container, usualy skin, we know this from inventory
