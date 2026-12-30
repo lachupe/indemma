@@ -1,5 +1,5 @@
 """What a way is drawn as (facts.json way.style): the hand's line, then the laid stone floor of a room under a roof or in rock, then the terrain;
-and the floor's side of it, a paved way over laid stone, boards or rushes drawn as the bare floor (FloorSlots.STREET_FLOOR_KINDS).
+and the floor's side of it, a paved way over laid stone drawn as the bare floor (FloorSlots.STREET_FLOOR_KINDS).
 
     python3 -m unittest tests.test_way_style
 """
@@ -94,16 +94,10 @@ class DrawnFloor(unittest.TestCase):
             with self.subTest(floor):
                 self.assertIn(self.kinds[floor], streets)
 
-    def test_a_paved_way_over_boards_and_rushes_draws_the_floor(self):
-        streets = street_kinds()
-        for floor in ("planks", "rushes"):
-            with self.subTest(floor):
-                self.assertIn(self.kinds[floor], streets)
-
     def test_the_check_tells_setts_from_the_floor(self):
         streets = street_kinds()
         self.assertNotIn(self.kinds["earth"], streets)
-        self.assertNotIn(self.kinds["gravel"], streets)
+        self.assertNotIn(self.kinds["planks"], streets)
 
 
 if __name__ == "__main__":
