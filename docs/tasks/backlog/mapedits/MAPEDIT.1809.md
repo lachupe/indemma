@@ -10,6 +10,7 @@ verification: {"visual": "Not looked at yet: street views after the bake"}
 topic_plan: "self"
 fast_check: "tests/test_town_returns.py"
 deep_check: "street views after the bake"
+track: "Bugfixing"
 ---
 
 # MAPEDIT.1809 — Grey Havens: crude town stone and a timber fence between the white walls
