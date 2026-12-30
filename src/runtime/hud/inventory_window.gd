@@ -1608,6 +1608,10 @@ func run_quick_action(index: int) -> void:
 		say(held_or("Wait for the current operation to finish, or select the item again if it changed.", _menu_source, action.target), HudStyle.ink(null, &"warning"))
 
 func browse_container(cell: Control) -> void:
+	if cell.role == "ground":
+		if bool(cell.item.get("container", false)) and controller != null and controller.has_method("open_ground_container"):
+			controller.call("open_ground_container", cell.source())
+		return
 	var id: String = model.tab_for(cell.role, cell.index)
 	if not id.is_empty():
 		choose_tab(_tab_ids.find(id), true)

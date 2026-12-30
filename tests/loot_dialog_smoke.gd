@@ -386,6 +386,12 @@ func ground_tab_clicks() -> void:
 	check(app.thing_card.up() and app.thing_card.kind == ThingCard.THING and app.thing_card.key == 3 and link.sent.is_empty(),
 		"a click on the chest's row opens the card a click on the chest opens: %s %s" % [app.thing_card.kind, app.thing_card.key])
 	app.thing_card.close()
+	await settle(2)
+	link.sent.clear()
+	await click_at(row_point(inventory, "chest"))
+	await click_at(row_point(inventory, "chest"), MOUSE_BUTTON_LEFT, true)
+	check(inventory.window.shown_tab == "room|chest" and not app.thing_card.up(),
+		"a double click on the chest's row opens its tab, the card gone: %s %s" % [inventory.window.shown_tab, app.thing_card.up()])
 	inventory.close()
 
 func row_point(inventory: InventoryScript, word: String) -> Vector2:
