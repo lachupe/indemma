@@ -6,23 +6,24 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "With tickets not shared the start log holds no script error of finds_share.gd"}
+topic_plan: "self"
+fast_check: "finds_share_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2378 — With tickets not shared the sender of finds writes a script error every few seconds
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: Bugfixing, 2026-12-30, seen in the start log of two capture runs. src/runtime/features/finds_share.gd:685 `send_next()`
+puts an untyped empty list into a typed one whenever tickets are not among the things shared and nothing else waits.
+The player sees nothing in the game, but the log fills with a script error at every round of the sender.
+Outcome: the sender passes such a round without an error.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With tickets not shared and an empty outbox `send_next()` writes no error and sends nothing.
+- With tickets shared a waiting picture still goes.
 
 ## Validation
 
