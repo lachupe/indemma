@@ -611,7 +611,7 @@ const LEVEL_CELL: float = 16.0
 
 ## How many times the shaped rooms changed (ShapedRooms.shaped_changed()); 0 with none.
 func shaped_version() -> int:
-	return int(shaped.surface_index().get("version", 0)) if shaped != null else 0
+	return shaped.version() if shaped != null else 0
 
 func level_candidates(point: Vector3) -> Array:
 	var version: int = shaped_version()

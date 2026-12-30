@@ -32,22 +32,10 @@ func surface_room(point: Vector3) -> Dictionary:
 	const ON: float = 0.5
 	var result: Dictionary = {}
 	var nearest: float = INF
-	var index: Dictionary = surface_index()
-	var complete: bool = bool(index["complete"])
-	var candidates: Array = SurfaceIndex.at(index, point) if complete else []
-	var slots: int = candidates.size() if complete else rooms.size()
-	var last: int = rooms.size() - 1
-	for k: int in range(slots):
-		var i: int = int(candidates[k]) if complete else last - k
-		var room: Node3D = rooms[i].get_ref() as Node3D
-		# A room freed since is let go: kept, after 150 steps over hills 703 of 740 entries were
-		# dead, and every call walked them all (the review of 2026-09-30, about 6 ms a step after 1,000 steps).
-		if room == null:
-			rooms.remove_at(i)
-			shaped_changed()
-			continue
-		# A frame kept built but hidden, the one a space was entered from, is not walked on.
-		if not room.is_inside_tree() or not room.is_visible_in_tree():
+	var near: Array = _index.at(rooms, point)
+	for k: int in range(near.size() - 1, -1, -1):
+		var room: Node3D = (near[k] as WeakRef).get_ref() as Node3D
+		if room == null or not room.is_inside_tree() or not room.is_visible_in_tree():
 			continue
 		var local: Vector3 = room.global_transform.affine_inverse() * point
 		if maxf(absf(local.x), absf(local.z)) * RoomGroundFacts.of(room).relief_scale > 8.0:
@@ -89,12 +77,8 @@ static func beside_floor(room: Node3D, local: Vector3) -> float:
 ## stands over the land drawn under it, and is in the camera's way from any height.
 func shaped_top(point: Vector3) -> float:
 	var top: float = NAN
-	var index: Dictionary = surface_index()
-	var complete: bool = bool(index["complete"])
-	var candidates: Array = SurfaceIndex.at(index, point) if complete else []
-	var slots: int = candidates.size() if complete else rooms.size()
-	for k: int in range(slots):
-		var room: Node3D = rooms[int(candidates[k]) if complete else k].get_ref() as Node3D
+	for entry: WeakRef in _index.at(rooms, point):
+		var room: Node3D = entry.get_ref() as Node3D
 		if room == null or not room.is_inside_tree() or not room.is_visible_in_tree():
 			continue
 		var local: Vector3 = room.global_transform.affine_inverse() * point
@@ -111,12 +95,8 @@ func shaped_top(point: Vector3) -> float:
 func shaped_top_on(point: Vector3) -> Vector2:
 	var top: float = NAN
 	var on: float = 0.0
-	var index: Dictionary = surface_index()
-	var complete: bool = bool(index["complete"])
-	var candidates: Array = SurfaceIndex.at(index, point) if complete else []
-	var slots: int = candidates.size() if complete else rooms.size()
-	for k: int in range(slots):
-		var room: Node3D = rooms[int(candidates[k]) if complete else k].get_ref() as Node3D
+	for entry: WeakRef in _index.at(rooms, point):
+		var room: Node3D = entry.get_ref() as Node3D
 		if room == null or not room.is_inside_tree() or not room.is_visible_in_tree():
 			continue
 		var local: Vector3 = room.global_transform.affine_inverse() * point
@@ -136,22 +116,17 @@ func shaped_top_on(point: Vector3) -> Vector2:
 				on = 1.0
 	return Vector2(top, on)
 
-## The index surface_at() looks rooms up in (SurfaceIndex), over rooms: plain data, held here beside the list.
-var _surface_index: Dictionary = {"version": 0}
+var _index := SurfaceIndex.new()
+var _version: int = 0
 
-## Lists a built room whose ground is shaped (MapTerrain.build()).
 func add(room: Node3D) -> void:
 	Threads.assert_main("ShapedRooms is the main thread's")
-	rooms.append(weakref(room))
+	_index.add(rooms, room)
 	shaped_changed()
 
-## Says rooms gained, lost or replaced an entry, or a shaped room was re-placed: the index is built again at the
-## next lookup. Called by every writer of the list (build(), the dead-entry removals) and by MapWindow.make_room().
 func shaped_changed() -> void:
 	Threads.assert_main("ShapedRooms is the main thread's")
-	_surface_index["version"] = int(_surface_index.get("version", 0)) + 1
+	_version += 1
 
-func surface_index() -> Dictionary:
-	if not SurfaceIndex.current(_surface_index, rooms):
-		SurfaceIndex.build(_surface_index, rooms)
-	return _surface_index
+func version() -> int:
+	return _version
