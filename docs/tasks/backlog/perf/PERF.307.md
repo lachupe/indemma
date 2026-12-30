@@ -179,3 +179,7 @@ The user: "Is it possible to add both numbers as metrics, next to FPS, on the dr
 ## Review of the delays beside the FPS (2026-12-30)
 
 indemma-reviewer, a fresh agent, read 2277739c22..HEAD of perf/307-delay-card-1230: HOLD at 67a2a96a87 (a full ring's sample times had no guard; no green strip test yet), then LAND at e889d5d720 on the condition that the landing gate passes there with top_strip_smoke and input_output_delay_smoke. It did: 23 of 23, both among them. Left for the next docs edit: docs/current/hud-and-input.md still says 'Both fields are a StatField'; there are three.
+
+## Next: text ready a few ms after its packet (the user, 2026-12-30)
+
+The user: "I guess I talk about the number from received net packet to handed it over to 'draw it in the next vsync' moment. I guess for graphics this is more complicated. How can we improve exactly the text rendering part?" and, on the plan: "Ow, will that really work? First, please get a review from fable and codex, including details graphical and threading parts". The plan is <storage>/perf/hud-first-1230/plan.md; both reviews go beside it. Nothing is built before they are read.
