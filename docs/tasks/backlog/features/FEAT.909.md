@@ -6,8 +6,11 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Hardening"
+verification: {"scenario": "Room with people, chest, board and loot: at rest, hover, Alt held: circles only for target and selection; outlines and words on hover or after 0.3 s of Alt"}
+topic_plan: "self"
+fast_check: "thing_outline_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # FEAT.909 — Ground circles only for selection and target; holding Alt outlines everything usable
