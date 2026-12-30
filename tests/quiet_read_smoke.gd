@@ -421,6 +421,10 @@ func the_skills() -> void:
 		{"name": "Bash", "knowledge": "Fair", "class": "Warrior"}, {"name": "Kick", "knowledge": "Good", "class": "Warrior"}]}]])
 	check(known.known and known.whole and known.knows("bash") == ActionFacts.YES and known.knowledge("kick") == "Good"
 		and known.sessions_left == 4 and not known.outstanding(), "MMapper.Char.Skills is the table, as before, and answers it")
+	link.feed([[Protocol.MMAPPER_CHAR_SKILLS, {"complete": true, "paged": false, "rows": [
+		{"name": "Cure light", "knowledge": "Superb", "class": "Cleric", "mana": 10}]}]])
+	check(known.rows.size() == 2 and known.knows("cure light") == ActionFacts.NO,
+		"the example table in `help train`, with no sessions line before it, is not the character's list: %s" % [known.rows.keys()])
 	var before: int = changes[0]
 	reply(last_id(), "prac", "done", "", ["You have 4 practice sessions left.", "Bash  Fair", "Kick  Good"])
 	check(known.rows.size() == 2 and changes[0] == before, "the reply after it changes nothing: its lines are not read")
