@@ -57,3 +57,7 @@ Part one landed 2026-12-24 (9f574f199c): the client lists every room it cannot f
 ## Note 2026-12-30
 
 30 Dec, Bugfixing. The user, 2026-12-30, on the question where to get the missing rooms: 'they are in one of the maps though!' Checked, and right: this ticket's premise is wrong. The Halls of Mandos (server id 10578781) is room 123251 of our map since 5c29780699 (2026-12-11), taken from MUME's own map (github.com/MUME/arda), which MMapper's build holds on arch at MMapper/build-frontend/map/arda; a request of 2026-12-13 already names 123251 as the player's room (FIX.1129). Not found out: why the live test of 13 Dec still fell back to 1187 (an older map on the laptop is a guess). Compared by server id: the nazgum-faine map has no room we lack, the adra map 5, MUME's own map 68 (forest, river and ferry rooms among them); not checked whether these are old ids of rooms we hold. No map source is to be asked of the user. Next: compare the 68 with our rooms by name and place; then a live look at 123251.
+
+## Note 2026-12-30
+
+30 Dec, Bugfixing. The user: 'one of the logs i've been in yasterday has hall of mandos'. Right: four requests sent from the running game on 29 Dec 2026, 15:35 to 15:37 UTC, name current_room 123251, Halls of Mandos (server id 10578781), as the player's room (MAPEDIT.1652 to 1655). So the client places the player there and does not fall back to 1187. Both acceptance lines are met: the room is in the map with its server id, and rooms the client cannot find are listed (9f574f199c, reviewed).
