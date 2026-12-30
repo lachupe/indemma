@@ -10,6 +10,7 @@ verification: {"visual": "North then down enters the dungeon from the inn. The h
 topic_plan: "self"
 fast_check: "Compare solved cellar, aligned trapdoor, unchanged room positions, frame seat and directed graph."
 deep_check: "Check the descent and return with the trapdoor hidden, known and open in both cameras in the shared package."
+track: "Bugfixing"
 ---
 
 # MAPEDIT.1811 — Tharbad sewers — align the hidden inn cellar trapdoor over the sewer entrance
