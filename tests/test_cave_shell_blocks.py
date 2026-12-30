@@ -115,6 +115,44 @@ class Blocks(unittest.TestCase):
             with mock.patch.multiple(field, BLOCK=block, TABLE=table):
                 self.assertEqual({what for what, numbers in readings(self.p, X, Y).items() if numbers != whole[what]}, set(), (block, table))
 
+    def test_a_block_asked_again_reads_what_a_fresh_field_reads(self):
+        X, Y = points()
+        f = StoreyField(self.p, 0)
+
+        def asked(at):
+            return [at(X, Y), at.blends(X, Y, ("wander",)), at.blends(X, Y, FINISHES), at.neck_rock(X, Y)]
+
+        fresh = [numbers.tobytes() for numbers in asked(StoreyField(self.p, 0))]
+        for _again in range(2):
+            got = asked(f)
+            self.assertEqual([numbers.tobytes() for numbers in got], fresh)
+            for numbers in got:
+                numbers += 1.0
+
+    def test_the_wall_drags_each_point_as_its_nearest_outline_point_moved(self):
+        draw = np.random.default_rng(3)
+        pts = draw.uniform(-60.0, 60.0, (1500, 2))
+        line = draw.permutation(len(pts))[:200]
+        pts[line[:40]] = np.round(pts[line[:40]] / 8.0) * 8.0
+        pts[line[40:60]] = pts[line[:20]]
+        inner = np.ones(len(pts), bool)
+        inner[line] = False
+        move = draw.uniform(-2.0, 2.0, (len(line), 2))
+        to = np.stack([pts[line, 0] + move[:, 0], np.zeros(len(line)), -(pts[line, 1] + move[:, 1])], axis=1)
+        mx, my = to[:, 0] - pts[line, 0], -to[:, 2] - pts[line, 1]
+        size = np.hypot(mx, my)
+        expected = pts.copy()
+        for k in np.flatnonzero(inner):
+            d = np.hypot(pts[k, 0] - pts[line, 0], pts[k, 1] - pts[line, 1])
+            near = int(np.argmin(d))
+            share = np.clip(1.0 - d[near] / (2.0 * size[near] + mesh.DRAG), 0.0, 1.0)
+            expected[k] += mx[near] * share, my[near] * share
+        expected[line, 0], expected[line, 1] = to[:, 0], -to[:, 2]
+        self.assertGreater(int((expected[inner] != pts[inner]).any(axis=1).sum()), 100)
+        for chunk in (7, 4096):
+            x, y = mesh.drawn_along(pts, inner, line, to, chunk)
+            self.assertEqual(np.stack([x, y], axis=1).tobytes(), expected.tobytes(), chunk)
+
     def test_a_table_row_is_its_own_shape(self):
         X, Y = points()
         x, y = X.ravel(), Y.ravel()

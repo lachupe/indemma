@@ -2232,14 +2232,25 @@ def drawn_along(pts, inner, line, to, chunk=4096):
     size = np.hypot(mx, my)
     idx = np.flatnonzero(inner)
     reach = 2.0 * float(size.max()) + DRAG
-    for s in range(0, len(idx), chunk):
-        k = idx[s:s + chunk]
-        d = np.hypot(px[k, None] - lx[None, :], py[k, None] - ly[None, :])
-        near = np.argmin(d, axis=1)
-        dist = d[np.arange(len(k)), near]
-        share = np.clip(1.0 - dist / (2.0 * size[near] + DRAG), 0.0, 1.0) * (dist < reach)
-        px[k] += mx[near] * share
-        py[k] += my[near] * share
+    squares = np.floor(np.stack([px[idx], py[idx]], axis=1) / reach).astype(np.int64)
+    _, own = np.unique(squares, axis=0, return_inverse=True)
+    order = np.argsort(own.ravel(), kind="stable")
+    wide = reach + 1e-6
+    for group in np.split(idx[order], np.flatnonzero(np.diff(own.ravel()[order])) + 1):
+        if not len(group):
+            continue
+        close = np.flatnonzero((lx >= px[group].min() - wide) & (lx <= px[group].max() + wide)
+                               & (ly >= py[group].min() - wide) & (ly <= py[group].max() + wide))
+        if not len(close):
+            continue
+        for s in range(0, len(group), chunk):
+            k = group[s:s + chunk]
+            d = np.hypot(px[k, None] - lx[None, close], py[k, None] - ly[None, close])
+            least = np.argmin(d, axis=1)
+            near, dist = close[least], d[np.arange(len(k)), least]
+            share = np.clip(1.0 - dist / (2.0 * size[near] + DRAG), 0.0, 1.0) * (dist < reach)
+            px[k] += mx[near] * share
+            py[k] += my[near] * share
     px[line], py[line] = to[:, 0], -to[:, 2]
     return px, py
 
