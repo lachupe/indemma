@@ -197,12 +197,12 @@ func real_strip() -> void:
 	var delay_width: float = delays.size.x
 	var meter := DelayMeter.new()
 	delays.show_delays(meter, 0)
-	check(delays.rows == PackedStringArray(["↑— ms", "↓— ms"]), "nothing measured: dashes: %s" % delays.rows)
+	check(delays.rows == PackedStringArray(["↑—", "↓—"]), "nothing measured: dashes: %s" % delays.rows)
 	meter.add(DelayMeter.SEND, 12000, 1000)
 	meter.add(DelayMeter.TEXT, 5000000, 1000)
 	delays.show_delays(meter, 2000)
 	await settle(2)
-	check(delays.rows == PackedStringArray(["↑12 ms", "↓999 ms"]) and is_equal_approx(delays.size.x, delay_width),
+	check(delays.rows == PackedStringArray(["↑12", "↓999"]) and is_equal_approx(delays.size.x, delay_width),
 		"key to sent over text to drawn, capped, in one width: %s" % delays.rows)
 	stats.toggle()
 	check(not delays.visible, "the delays hide with the FPS")

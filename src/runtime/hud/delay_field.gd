@@ -16,7 +16,7 @@ func _init() -> void:
 func show_delays(delays: DelayMeter, now_usec: int) -> void:
 	_delays = delays
 	_now_usec = now_usec
-	show_reading("↑%s ms" % rolling(DelayMeter.SEND), "↓%s ms" % rolling(DelayMeter.TEXT), &"text", &"text")
+	show_reading("↑%s" % rolling(DelayMeter.SEND), "↓%s" % rolling(DelayMeter.TEXT), &"text", &"text")
 
 func rolling(path: String) -> String:
 	if _delays == null:
@@ -25,7 +25,7 @@ func rolling(path: String) -> String:
 	return NONE if recent.count == 0 else "%d" % roundi(minf(recent.mean, CAP))
 
 func widest_texts() -> PackedStringArray:
-	return PackedStringArray(["↑999 ms", "↓999 ms", "↑— ms", "↓— ms"])
+	return PackedStringArray(["↑999", "↓999", "↑—", "↓—"])
 
 func words() -> String:
 	return section(_delays, _now_usec)
