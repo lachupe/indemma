@@ -257,3 +257,7 @@ People arriving, branch perf/205-people-list-1230 @ 555be682b1, handed over 2026
 ## Note 2026-12-30
 
 First arrival in a town: perf/205-wall-frames-1230 @ 16ef1bb4bf handed over. A kind of beam in a timber frame is worked out once and kept while the walls are drawn. Bree's 188 frames 717 to 395 ms, same points and faces; arrival frame at 117078, headless, median of seven pairs 366 to 313 ms. Tried and dropped: frames made ahead on workers (perf/205-first-arrival-1230): working out what to order cost 114 ms on the main thread and the whole frame grew. Left in that frame: room panel's first use 55 to 90 ms, surround 20 to 30. Owed by the review, not blocking: a test that asks one piece for two of its files.
+
+## Note 2026-12-30
+
+Correction to the first-arrival figure of perf/205-wall-frames-1230: 366 to 313 ms was measured with a brand-new explorer (--discovery), who has one room drawn. Repeated with the whole map known, room 117078, headless on the rented machine: arrival frame 275, 277, 297, 307 ms before (median 287), 235, 248, 254 ms after (median 248); walls under the body 187 to 151 ms. Four runs before, three after: the fourth run after ended with signal 11 while the main thread built a cave mesh in the start room (CaveShellMeshes.add_batch, GpuReadback.add_shown), before the walk to Bree and in code the branch does not touch; it looks like the engine's headless fault of FIX.2257, not proven.
