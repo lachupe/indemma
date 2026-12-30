@@ -240,7 +240,7 @@ static func lay(out: Array[PackedFloat32Array], triangles: Array[Array], box: AA
 				for k: int in range(1, piece.size() - 1):
 					for vertex: PackedFloat32Array in [piece[0], piece[k], piece[k + 1]]:
 						out.append(mapped(vertex, rail, from, span / box.size.x, half))
-			if run == runs - 1 and blossom(triangle):
+			if blossom(triangle):
 				for k: int in [2, 1, 0]:
 					var mirrored := triangle[k].duplicate()
 					for axis: int in [POSITION + 2, NORMAL + 2, TANGENT + 2, TANGENT + 3]:
