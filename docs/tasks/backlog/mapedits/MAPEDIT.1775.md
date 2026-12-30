@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ten map edits 1227"
 requests: ["MAPEDIT.1019"]
 verification: {"visual": "The figure in 9606 stands on the rock's top, the cave mouth is in the rock, walks go round it"}
 topic_plan: "self"
 fast_check: "arrival_spots_smoke"
 deep_check: "pictures after a bake"
+implementers: ["7c9c9544-631c-59f0-8b4a-404938212f80", "Ten map edits 1227"]
+stage: "in-progress"
+branch: "mapedit/next-1230"
+worktree: "mume3d-last-mapedits-1229"
+stage_note: "after FIX.2333 and FIX.2366"
+assignment: {"session": "7c9c9544-631c-59f0-8b4a-404938212f80", "name": "Ten map edits 1227", "machine": "archalpha", "worktree": "mume3d-last-mapedits-1229", "branch": "mapedit/next-1230", "started": "2026-12-30T00:14:11Z"}
 ---
 
 # MAPEDIT.1775 — The Carrock, step 2: the flat top with its climb, the cave mouth in the rock, and two walks round it
