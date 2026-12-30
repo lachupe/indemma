@@ -44,3 +44,7 @@ Whether the figure or the camera ever sees the strip in the game is not checked;
 Updated: 2026-12-30
 Next action: find which part should reach the corner, the floor's rim or the sill.
 Blockers / unverified: seen only in memory, not in a picture.
+
+## Decisions and evidence
+
+2026-12-30: the strip can be seen, in memory, no picture. With the workshops moved (MAPEDIT.1813) it lies under the water at the bank openings of 13386, mostly the north corners by 13370 and 13364: about 0.02 x 0.03 rad from the raised camera (tilt 0.25 to 1.35, 8 to 36 away), a sliver from a bank's edge, nothing for a swimmer. No built room is drawn behind it. Evidence: <storage>/topics/edhil-1230/c2-rays.md. Take these four corners as a case.
