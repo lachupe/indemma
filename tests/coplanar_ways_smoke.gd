@@ -24,7 +24,7 @@ func run() -> void:
 		return
 	window = app.window
 	var ids: Array[String] = []
-	ids.assign(app.catalogue.room_table.keys())
+	ids.assign(app.catalogue.room_table.ids())
 	ids.sort()
 	var framed: Array[String] = []
 	for id: String in ids:
