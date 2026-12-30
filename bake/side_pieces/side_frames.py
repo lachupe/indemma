@@ -685,24 +685,28 @@ def hill_front(here, e):
 
 def lower_doorways(base, rows, edges_of, storey):
     from bake.side_pieces import side_pieces as sp
-    out = []
+    floors = defaultdict(list)
     for rid in sorted(r for r in rows if int(rows[r][4]) < storey):
-        room = storey_rooms(base, rows, (rid,))
-        if not room:
-            continue
-        sill = float(rows[rid][5]) + (int(rows[rid][4]) - storey) * LEVEL_HEIGHT
-        for e in edges_of.get(rid, ()):
-            opening = (e.get("doorway") or {}).get("opening")
-            if not opening or e.get("kind") not in KIT_WAY_KINDS:
-                continue
-            if e["a"] != rid:
-                e = dict(e, a=rid, b=e["a"], dir_a=e.get("dir_b") or sc.opposite(e.get("dir_a") or ""))
-            g = sp.geo_of({"rooms": room}, e, {}, {})
-            if g is None:
-                continue
-            scale = room[rid].get("scale", 1.0)
-            way = sp.exit_way(g, g.L / 2.0, opening["width"], None, scale)
-            out.append(dict(way, hl=opening["depth"] * scale / 2.0, sill=sill, head=opening["height"] * scale))
+        floors[int(rows[rid][4])].append(rid)
+    out = []
+    for low, rids in sorted(floors.items()):
+        here = storey_rooms(base, rows, rids)
+        scales = {rid: r["scale"] for rid, r in here.items() if "scale" in r}
+        for rid in sorted(here):
+            sill = float(rows[rid][5]) + (low - storey) * LEVEL_HEIGHT
+            for e in map(sc.void_way, edges_of.get(rid, ())):
+                opening = (e.get("doorway") or {}).get("opening")
+                if not opening or e.get("kind") not in KIT_WAY_KINDS:
+                    continue
+                if e["a"] not in here:
+                    e = dict(e, a=rid, b=e["a"], dir_a=e.get("dir_b") or sc.opposite(e.get("dir_a") or ""))
+                e = hill_front(here, e)
+                g = sp.geo_of({"rooms": here}, e, {}, {})
+                if g is None:
+                    continue
+                scale = side_small.scale_of({"scales": scales}, e)
+                way = sp.exit_way(g, g.L / 2.0, opening["width"], None, scale)
+                out.append(dict(way, hl=opening["depth"] * scale / 2.0, sill=sill, head=opening["height"] * scale))
     return out
 
 

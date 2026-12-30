@@ -901,7 +901,10 @@ def ways_hit(P, g, ps, ground, index, apart=None):
         lying = None if w.get("bridge") else (np.array([p.yaw for p in tested]), np.array([thin_of(p) for p in tested]))
         sill = w.get("sill")
         at = ground.at if sill is None else lambda X, Y, z=sill: np.full(len(X), z)
-        if len(way_clear.corridor_hits(*cols, at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], lying=lying, head=w.get("head", way_clear.HEAD_ROOM))):
+        hit = way_clear.corridor_hits(*cols, at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], lying=lying, head=w.get("head", way_clear.HEAD_ROOM))
+        if sill is not None:
+            hit = hit[(cols[4] + cols[3])[hit] > sill]
+        if len(hit):
             out.append(w)
     return out
 
