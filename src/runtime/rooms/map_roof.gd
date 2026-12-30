@@ -575,8 +575,8 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 				view.set_meta(HouseDoor.AXIS, part[4])
 				var out: Vector3 = part[5]
 				view.set_meta(HouseDoor.OUT, (seat.basis * out).normalized())
+			DrawReach.cast(view)
 			if not plan.is_empty():
-				DrawReach.cast(view)
 				PieceSurfaces.dress(view, {&"house_shade": HouseKitCrown.shade_of(anchor_id)})
 				if TypedRead.flag(plan, "old"):
 					PieceSurfaces.dress(view, {&"house_age": HouseKitCrown.OLD})
