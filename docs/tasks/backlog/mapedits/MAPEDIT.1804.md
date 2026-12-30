@@ -57,3 +57,7 @@ room | before | after (SW x,y,width,height in space:tharbad; storey unchanged)
 ## Note 2026-12-30
 
 User 2026-12-30 “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!” From here the Tharbad session owns the plans and review. House Kit workers own all remaining execution, starting from 33764a8a0d.
+
+## Note 2026-12-30
+
+User 30 December “Keep pushing, Also use opus high worker on arch HIgh worker”. Assigned second independent review of dock and Knife, roofs and infill to High Worker on Arch with Opus High, accepted ecb01bd4c31f. First review by Codex. Both before Godot, House Kit still owns implementation. Solved c7e4146aec shows 39 intended room changes and zero unexpected changes. Check updated main sentry floor before clearance.
