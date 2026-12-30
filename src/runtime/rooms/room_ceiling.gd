@@ -2554,8 +2554,6 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		for s: int in range(COURSES):
 			var z0: float = -half + Grid.SIZE * s / COURSES
 			var z1: float = -half + Grid.SIZE * (s + 1) / COURSES
-			if not spans_hold(side_spans(hole, side), (z0 + z1) / 2.0):
-				continue
 			var marks: PackedFloat32Array = [z0, (z0 + z1) / 2.0, z1] if broken else PackedFloat32Array([z0, z1])
 			for m: int in range(marks.size() - 1):
 				var za: float = marks[m]
