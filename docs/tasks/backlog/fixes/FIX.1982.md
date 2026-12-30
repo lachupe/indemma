@@ -1,7 +1,7 @@
 ---
 id: "FIX.1982"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ topic_plan: "self"
 fast_check: "a headless probe of such a room"
 deep_check: "quick_gate.sh --landing"
 track: "Bugfixing"
+user_word: {"quote": "If no camera angle available -> close.", "day": "2026-12-29", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.1982 — Rooms up a tree inside a miniature with its own land may still cut a hole in that land (suspected, instance_surround.gd)
@@ -53,3 +55,9 @@ Checked 2026-12-28 by worker fix-1982 from code and data, no Godot run: all 94 r
 ## Decisions and evidence
 
 30 Dec, Bugfixing: by code and data no fault in the 94 rooms up a tree; the picture of 22618 was taken from under the ground and shows nothing usable.
+
+## Closed by the user, 2026-12-29
+
+> If no camera angle available -> close.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
