@@ -47,6 +47,7 @@ extends RefCounted
 signal replied(line: String)
 signal frame_drawn
 
+const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 const PREFIX: String = "Capture: "
 const SIDES: Array[String] = ["north", "east", "south", "west"]
 ## How many times #shot draws a near-black picture again and the frames before each.
@@ -529,7 +530,7 @@ func _shot(args: PackedStringArray, reply: Dictionary) -> String:
 	# `ui`: a picture of the interface over the view as it stands (a popup mid-interaction): only a laid-out frame of it
 	# (ui_settled), not the world's settled, which a test's next steps cannot wait for.
 	if doors_open:
-		open_doors(app.window)   # the rooms a #goto built since #doors open too
+		draw_doors(true)
 	var wanted: Array[String] = [CaptureEvents.UI if ui_only else CaptureEvents.SETTLED]
 	var error: String = await wait_for(wanted)
 	reply["waited_for"] = CaptureEvents.UI if ui_only else CaptureEvents.SETTLED
@@ -704,15 +705,21 @@ func _mobs(args: PackedStringArray) -> String:
 	events.mark()
 	return ""
 
-## #doors open|shut: every door of the rooms built drawn open (a swung leaf, a wall kit's doorway standing open), and those
-## a later #goto builds at each #shot; without a session every door is drawn shut.
 func _doors(args: PackedStringArray) -> String:
 	if args.is_empty() or not args[0] in ["open", "shut"]:
 		return "#doors takes open or shut"
 	doors_open = args[0] == "open"
-	open_doors(app.window, doors_open)
+	draw_doors(doors_open)
 	events.mark()
 	return ""
+
+func draw_doors(open: bool) -> void:
+	open_doors(app.window, open)
+	var doors := app.get_node_or_null("DoorState") as DoorStateScript
+	if doors == null or not open:
+		return
+	for direction: String in Grid.SIDES + ["up", "down"]:
+		doors.draw(direction, true, false)
 
 func open_doors(node: Node, open: bool = true) -> void:
 	if node is MapRoomView:
