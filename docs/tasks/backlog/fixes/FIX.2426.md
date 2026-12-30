@@ -6,8 +6,11 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["6e352f4533d7dbb3017ff37a7a25872a"]
+verification: {"live": "In first person #createticket opens the consent dialog with a free mouse, it can be answered and the ticket is sent"}
+topic_plan: "self"
+fast_check: "smoke: a real dialog window frees the pointer and closing gives it back"
+deep_check: "landing gate"
 ---
 
 # FIX.2426 — #createticket in first person: the consent dialog opens without the mouse, so it cannot be answered
