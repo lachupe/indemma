@@ -4,8 +4,6 @@ extends RefCounted
 const PER_MODEL: int = 3
 const TOTAL: int = 24
 const WARM: int = 12
-const STEP_USEC: int = 2000
-const LOAD_FRAMES: int = 600
 const NODE_SIGNALS: Array[StringName] = [&"tree_entered", &"tree_exiting", &"tree_exited", &"ready", &"visibility_changed",
 	&"child_entered_tree", &"child_exiting_tree"]
 const SKELETON_SIGNALS: Array[StringName] = [&"skeleton_updated", &"pose_updated", &"rest_updated", &"bone_list_changed",
@@ -46,11 +44,11 @@ var _spare: Dictionary[String, Array] = {}
 var _recent: Array[String] = []
 var _wanted: Array[String] = []
 var _spares_wanted: Array[String] = []
-var _making: Dictionary = {}
+var _making: BodyMaking
 var _warm_wanted: Array[String] = []
 var _warm_keep: Dictionary[String, bool] = {}
 var _ahead: Dictionary[String, bool] = {}
-var _aside: Dictionary = {}
+var _aside: BodyMaking
 var _known: Dictionary[String, bool] = {}
 var _closed: bool = false
 
@@ -257,8 +255,8 @@ func first_use(path: String) -> bool:
 
 func want(path: String) -> void:
 	path = ModelTextures.resolve(path)
-	if str(_making.get("path", "")) == path:
-		_making["ahead"] = false
+	if _is_making(path):
+		_making.ahead = false
 	elif not path in _wanted:
 		_wanted.append(path)
 
@@ -283,7 +281,7 @@ func ahead() -> int:
 	return _ahead.size()
 
 func warming() -> bool:
-	if not _aside.is_empty() or TypedRead.flag_of(_making.get("ahead", false)):
+	if _aside != null or making_ahead():
 		return true
 	for path: String in _warm_wanted:
 		if not _known.has(path) and held(path) == 0 and ResourceLoader.exists(path):
@@ -305,158 +303,90 @@ func spare(path: String) -> void:
 	path = ModelTextures.resolve(path)
 	if _closed or path.is_empty() or holder == null or not holder.is_inside_tree() or not spread:
 		return
-	if held(path) == 0 and not path in _spares_wanted and not path in _wanted and str(_making.get("path", "")) != path:
+	if held(path) == 0 and not path in _spares_wanted and not path in _wanted and not _is_making(path):
 		_spares_wanted.append(path)
 
 func busy() -> bool:
-	return not _making.is_empty() or not _wanted.is_empty() or not _spares_wanted.is_empty()
+	return _making != null or not _wanted.is_empty() or not _spares_wanted.is_empty()
 
 func tying() -> bool:
-	return _making.has("task")
+	return _making != null and _making.working()
+
+func making_ahead() -> bool:
+	return _making != null and _making.ahead
+
+func _is_making(path: String) -> bool:
+	return _making != null and _making.path == path
 
 func step(idle: bool, quiet: bool = true) -> void:
 	if _closed or holder == null or not holder.is_inside_tree():
 		return
-	if TypedRead.flag_of(_making.get("ahead", false)):
+	if making_ahead():
 		if not _wanted.is_empty():
 			_aside = _making
-			_making = {}
+			_making = null
 		elif not quiet:
 			return
-	if _making.is_empty():
-		var path: String = ""
-		while path.is_empty() and not _wanted.is_empty():
-			path = _wanted.pop_front()
-			if _known.has(path) or held(path) > 0:
-				path = ""
-		if not path.is_empty() and str(_aside.get("path", "")) == path:
-			_making = _aside
-			_aside = {}
-			_making["ahead"] = false
-		elif not path.is_empty():
-			_making = {"path": path, "state": "load", "frames": 0}
-		else:
-			while path.is_empty() and idle and not _spares_wanted.is_empty():
-				path = _spares_wanted.pop_front()
-				if held(path) > 0 or held() >= total:
-					path = ""
-			if not path.is_empty():
-				_making = {"path": path, "state": "load", "frames": 0}
-			elif not (idle and quiet and spread):
-				return
-			elif not _aside.is_empty():
-				_making = _aside
-				_aside = {}
-			else:
-				while path.is_empty() and not _warm_wanted.is_empty():
-					path = _warm_wanted.pop_front()
-					if _known.has(path) or held(path) > 0 or not ResourceLoader.exists(path):
-						path = ""
-				if path.is_empty():
-					return
-				_making = {"path": path, "state": "load", "frames": 0, "ahead": true}
+	if _making == null:
+		_making = _next_making(idle, quiet)
+	if _making == null:
+		return
 	steps += 1
-	if TypedRead.flag_of(_making.get("ahead", false)):
+	if _making.ahead:
 		warm_steps += 1
-	var making: String = _making["path"]
-	var state: String = str(_making["state"])
+	var state: String = str(BodyMaking.State.find_key(_making.state)).to_lower()
 	var started: int = Time.get_ticks_usec()
-	_advance(making, state)
+	_making.step()
 	var took: int = Time.get_ticks_usec() - started
 	if took > worst_step_usec:
 		worst_step_usec = took
-		worst_step = "%s %s" % [state, making.get_file()]
+		worst_step = "%s %s" % [state, _making.path.get_file()]
+	if _making.state == BodyMaking.State.DONE:
+		_keep_spare(_making)
+		_making = null
+	elif _making.state == BodyMaking.State.FAILED:
+		_known[_making.path] = true
+		push_warning("RigPool: no body could be made from %s; its figures are built without the pool" % _making.path)
+		_making = null
 
-func _advance(making: String, state: String) -> void:
-	match state:
-		"load":
-			_making["frames"] = TypedRead.int_val(_making["frames"]) + 1
-			var got: Resource = KitLoad.loaded(making)
-			if got is PackedScene:
-				_making["scene"] = got
-				_making["state"] = "build"
-			elif got != null or KitLoad.failed(making) or TypedRead.int_val(_making["frames"]) > LOAD_FRAMES:
-				_give_up()
-		"build":
-			_build_spare()
-		"ties":
-			_tie()
-		"scan":
-			var scan: RetargetedBody.ContactScan = _making["scan"]
-			var body: Variant = _making.get("body")
-			if not is_instance_valid(body):
-				_give_up()
-			elif scan.step(STEP_USEC):
-				var contact: Dictionary = scan.result()
-				RetargetedBody.keep_contact(making, contact)
-				var scanned: Node3D = body
-				(scanned as RetargetedBody).take_contact(contact)
-				_keep_spare(scanned)
+func _next_making(idle: bool, quiet: bool) -> BodyMaking:
+	while not _wanted.is_empty():
+		var path: String = _wanted.pop_front()
+		if _known.has(path) or held(path) > 0:
+			continue
+		if _aside != null and _aside.path == path:
+			var back: BodyMaking = _taken_up()
+			back.ahead = false
+			return back
+		return BodyMaking.new(path, holder)
+	while idle and not _spares_wanted.is_empty():
+		var path: String = _spares_wanted.pop_front()
+		if held(path) == 0 and held() < total:
+			return BodyMaking.new(path, holder)
+	if not (idle and quiet and spread):
+		return null
+	if _aside != null:
+		return _taken_up()
+	while not _warm_wanted.is_empty():
+		var path: String = _warm_wanted.pop_front()
+		if _known.has(path) or held(path) > 0 or not ResourceLoader.exists(path):
+			continue
+		var made := BodyMaking.new(path, holder)
+		made.ahead = true
+		return made
+	return null
 
-func _build_spare() -> void:
-	var path: String = _making["path"]
-	var scene: PackedScene = _making.get("scene")
-	var body: Node3D = RetargetedBody.instantiate_body(scene)
-	if body == null:
-		_give_up()
-		return
-	if RetargetedBody.wants_library(body) and ResourceLoader.exists(path):
-		body.free()
-		var rig := RetargetedBody.new()
-		holder.add_child(rig)
-		var fine: bool = rig.build(path, true)
-		holder.remove_child(rig)
-		if not fine:
-			rig.free()
-			_give_up()
-			return
-		_making["body"] = rig
-		_making["jobs"] = HeadTies.jobs_of(rig.target_skeleton)
-		_making["state"] = "ties"
-		_tie()
-		return
-	_keep_spare(body)
+func _taken_up() -> BodyMaking:
+	var back: BodyMaking = _aside
+	_aside = null
+	return back
 
-func _tie() -> void:
-	var held_body: Variant = _making.get("body")
-	if not is_instance_valid(held_body):
-		_give_up()
-		return
-	var jobs: Array[HeadTies.Job] = _making["jobs"]
-	if not jobs.is_empty():
-		if not _making.has("task"):
-			_making["task"] = Workers.start(HeadTies.run_all.bind(jobs.duplicate()), null, true, "RigPool ties")
-			return
-		if not Workers.is_done(TypedRead.int_val(_making["task"])):
-			return
-		var job: HeadTies.Job = jobs.pop_front()
-		job.finish()
-		if not jobs.is_empty():
-			return
-	_end_task(_making)
-	var rig: RetargetedBody = held_body
-	var path: String = _making["path"]
-	if RetargetedBody.has_contact(path) or rig.hip_motion == null:
-		_keep_spare(rig)
-		return
-	_making["scan"] = RetargetedBody.ContactScan.new(rig.target_skeleton)
-	_making["state"] = "scan"
-
-static func _end_task(making: Dictionary) -> void:
-	if not making.has("task"):
-		return
-	var task: int = making["task"]
-	Workers.wait(task)
-	Workers.forget(task)
-	making.erase("task")
-
-func _keep_spare(body: Node3D) -> void:
-	var path: String = _making["path"]
-	var for_zone: bool = TypedRead.flag_of(_making.get("ahead", false))
-	_making = {}
+func _keep_spare(making: BodyMaking) -> void:
+	var path: String = making.path
+	var body: Node3D = making.take()
 	adopt(body, path)
 	MaterialLibrary.pin(path)
-	if for_zone:
+	if making.ahead:
 		warmed += 1
 		if not _warm_keep.has(path) or held() >= total or _ahead.size() >= warm_most:
 			_free_body(body)
@@ -467,20 +397,12 @@ func _keep_spare(body: Node3D) -> void:
 	_spare[path] = spares
 	_touch(path)
 
-func _give_up() -> void:
-	var path: String = str(_making.get("path", ""))
-	_known[path] = true
-	push_warning("RigPool: no body could be made from %s; its figures are built without the pool" % path)
-	_drop_making()
-
 func _drop_making() -> void:
-	var body: Variant = _making.get("body")
-	_end_task(_making)
-	_making = {}
-	_free_body(body)
+	if _making != null:
+		_making.drop()
+	_making = null
 
 func _drop_aside() -> void:
-	var body: Variant = _aside.get("body")
-	_end_task(_aside)
-	_aside = {}
-	_free_body(body)
+	if _aside != null:
+		_aside.drop()
+	_aside = null

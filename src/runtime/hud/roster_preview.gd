@@ -26,16 +26,16 @@ func _init() -> void:
 	resized.connect(func() -> void: stage.size = Vector2i(size.max(custom_minimum_size) * RENDER_SCALE))
 
 func show_model(path: String, height: float) -> void:
-	if path == model and body != null:
+	if path == model and (body != null or stage.waiting()):
 		return
 	clear()
 	if path.is_empty() or not is_visible_in_tree():
 		return
 	model = path
-	body = EntityView.new()
-	body.high_quality_preview = true
-	stage.present(body)
-	body.configure_creature({"model": path, "height": height, "tint": ring_tint}, "")
+	stage.stand({"model": path, "height": height, "tint": ring_tint}, wear)
+
+func wear(figure: EntityView) -> void:
+	body = figure
 	body.rotation.y = TURN
 	body.set_pose("standing")
 

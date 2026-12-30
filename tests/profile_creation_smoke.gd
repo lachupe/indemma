@@ -222,8 +222,10 @@ func run() -> void:
 	screen.show_creation()
 	check(screen.pose_row.get_child_count() == screen.POSES.size(), "a button for each of the preview's poses")
 	screen.pose_clicked("Sit")
+	check(await await_frames_until(func() -> bool: return not screen.preview_viewport.waiting(), 60.0), "the preview ends its work")
 	check(screen.preview_pose == "Sit" and (screen.preview_body == null or screen.preview_body.target() == "sit"),
-		"the Sit button seats the preview figure")
+		"the Sit button seats the preview figure, also one still being made")
+	check(screen.preview_body != null or not ResourceLoader.exists(screen.chosen_body()), "an installed body stands in the preview")
 	var sit: Button = screen.pose_row.get_node("Sit")
 	var stand: Button = screen.pose_row.get_node("Stand")
 	check(sit.toggle_mode and sit.button_pressed and not stand.button_pressed, "the pose shown is the pressed one (FIX.776 P4)")

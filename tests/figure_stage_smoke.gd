@@ -15,6 +15,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	await check_stage()
+	await check_stand()
 	await check_previews()
 	check_bodies_held()
 	end_test(1 if failed else 0)
@@ -43,6 +44,45 @@ func check_stage() -> void:
 	await settle()
 	check(stage.shown == null and not is_instance_valid(third), "clear() takes the figure away")
 	stage.queue_free()
+
+
+func check_stand() -> void:
+	var bodies: Array[String] = []
+	for body: String in Avatars.new().bodies():
+		if bodies.size() < 3 and body.contains("/players/") and ResourceLoader.exists(body):
+			bodies.append(body)
+	check_eq(bodies.size(), 3, "three player bodies are installed")
+	if bodies.size() < 3:
+		return
+	var stage := FigureStage.new()
+	root.add_child(stage)
+	var stood: Array[EntityView] = []
+	var keep: Callable = func(figure: EntityView) -> void: stood.append(figure)
+	var before: Dictionary = GpuReadback.count()
+	stage.stand({"model": bodies[0], "height": 1.8}, keep)
+	stage.stand({"model": bodies[1], "height": 1.8}, keep)
+	check(stood.is_empty() and stage.waiting(), "a figure is not built in the frame that asks for it")
+	check(await await_frames_until(func() -> bool: return not stage.waiting(), 60.0), "the figure asked for last is shown")
+	check(stood.size() == 1 and stage.shown == stood[0], "one overtaken while it was made never stands")
+	check(stood[0].skeleton != null and stood[0].model is RetargetedBody and stood[0].model.get_parent() == stood[0],
+		"it stands in its own body")
+	check(RetargetedBody.has_contact(ModelTextures.resolve(bodies[1], true)), "its skin is read for the floor")
+	check_eq(int(GpuReadback.count()["main_ties"]) - int(before["main_ties"]), 0, "no head is tied on the main thread")
+	check_eq(int(GpuReadback.count()["main_reads"]) - int(before["main_reads"]), 0, "and no model's vertices are read there")
+	stage.stand({"model": bodies[2], "height": 1.8}, keep)
+	await process_frame
+	root.remove_child(stage)
+	root.add_child(stage)
+	check(await await_frames_until(func() -> bool: return stood.size() == 2, 60.0), "a stage moved in the tree still makes its figure")
+	stage.stand({"model": bodies[0], "height": 1.8}, keep)
+	await process_frame
+	stage.clear()
+	await settle()
+	check(stood.size() == 2 and stage.shown == null and not stage.waiting(), "clear() ends the making")
+	stage.stand({"model": "res://assets/creatures/none.glb", "height": 1.8}, keep)
+	check(await await_frames_until(func() -> bool: return stood.size() == 3, 60.0), "a body that cannot be read stands as the plain shape")
+	stage.queue_free()
+	await settle()
 
 
 func check_previews() -> void:

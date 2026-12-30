@@ -1108,10 +1108,11 @@ func update_preview() -> void:
 		clear_preview()
 		return
 	var height: float = races.height(current(race, race_ids))
-	preview_body = EntityView.new()
-	preview_body.high_quality_preview = true
-	preview_viewport.present(preview_body)
-	preview_body.configure_creature({"model": path, "height": height, "tint": ring_tint}, "")
+	preview_body = null
+	preview_viewport.stand({"model": path, "height": height, "tint": ring_tint}, stand_preview)
+
+func stand_preview(figure: EntityView) -> void:
+	preview_body = figure
 	preview_body.rotation.y = preview_turn
 	show_pose(preview_pose)
 	if _cycle.is_inside_tree():

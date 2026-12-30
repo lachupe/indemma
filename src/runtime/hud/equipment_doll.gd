@@ -168,17 +168,17 @@ func build_stage() -> void:
 ## Stands the character's body in the doll: `model` is the body's scene, as the player's profile chose it, or "" for
 ## none. Every race at FIGURE_HEIGHT (decision 10). The same model again keeps the figure as it is.
 func set_body(model: String) -> void:
-	if model == figure_model and (figure != null or model.is_empty()):
+	if model == figure_model and (figure != null or figure_stage.waiting() or model.is_empty()):
 		return
 	figure_model = model
 	figure = null
 	if model.is_empty() or not ResourceLoader.exists(model):
 		figure_stage.clear()
 		return
-	figure = EntityView.new()
-	figure.high_quality_preview = true
-	figure_stage.present(figure)
-	figure.configure_creature({"model": model, "height": FIGURE_HEIGHT, "tint": Color(0.5, 0.5, 0.5)}, "")
+	figure_stage.stand({"model": model, "height": FIGURE_HEIGHT, "tint": Color(0.5, 0.5, 0.5)}, wear_body)
+
+func wear_body(body: EntityView) -> void:
+	figure = body
 	figure.rotation.y = FIGURE_TURN
 	if is_instance_valid(figure.plate):
 		figure.plate.visible = false

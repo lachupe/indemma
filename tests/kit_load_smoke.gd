@@ -426,10 +426,10 @@ func rig_pool_reads_through_kit_load() -> void:
 	slow.spread = true
 	slow.want(body)
 	var steps: int = 0
-	while slow.busy() and steps <= RigPool.LOAD_FRAMES + 2:
+	while slow.busy() and steps <= BodyMaking.LOAD_FRAMES + 2:
 		slow.step(false)
 		steps += 1
-	check(not slow.busy() and steps > RigPool.LOAD_FRAMES, "a body that never arrives is given up after LOAD_FRAMES (%d steps)" % steps)
+	check(not slow.busy() and steps > BodyMaking.LOAD_FRAMES, "a body that never arrives is given up after LOAD_FRAMES (%d steps)" % steps)
 	slow.close()
 	KitLoad.close()
 	holder.free()
