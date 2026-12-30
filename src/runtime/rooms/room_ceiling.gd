@@ -197,11 +197,15 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			elif their_top < float(outline["tops"][side]) * scale - SEAM_LEAST:
 				lower[side] = their_top / scale
 	var roofs: Array[float] = [-1.0, -1.0, -1.0, -1.0]
+	var seam_arches: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 	for side: int in range(4):
 		var seam: Vector2 = TileStore.of(catalogue).seam_of(view.id, side) if mapped and room_sides[side] == OPEN else Vector2.ZERO
 		if seam != Vector2.ZERO:
 			lower[side] = minf(seam.x / scale, lower[side] if lower[side] >= 0.0 else float(outline["tops"][side]))
 			roofs[side] = seam.y / scale
+			var arch: Vector3 = TileStore.of(catalogue).seam_arch(view.id, side)
+			if arch != Vector3.ZERO:
+				seam_arches[side] = arch / scale
 	if (vaulted or beams >= 0) and mapped:
 		for side: int in range(4):
 			if room_through[side] or room_sides[side] != OPEN or side % 2 != (int(outline["axis"]) if vaulted else beams):
@@ -291,7 +295,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			var open := side < view.open_sides.size() and view.open_sides[side]
 			if open or view.doors.has(Grid.SIDES[side]) or bool(closure["opening"]) or bool(closure["door"]):
 				openings |= 1 << m
-	return {"skirts": skirts, "run_skirts": run_skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "seam_across": outline.get("across", []), "scale": scale,
+	return {"skirts": skirts, "run_skirts": run_skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "seam_arches": seam_arches, "seam_across": outline.get("across", []), "scale": scale,
 		"crags": crags, "dwarven": fitted, "dwarven_openings": openings, "ruby": ruby, "brackets_only": view.ground_facts.on_slope,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"column_stations": stations, "loose_columns": loose,
@@ -1269,6 +1273,9 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		key += "|dwarven|%s|%s|%s" % [plan.get("dwarven_openings", 0), plan.get("ruby", false), plan.get("brackets_only", false)]
 	if bool(plan.get("crags", false)):
 		key += "|crags"
+	var sa: Array = plan.get("seam_arches", [])
+	if sa.any(func(v: Vector3) -> bool: return v != Vector3.ZERO):
+		key += "|sa" + str(sa)
 	if not hole.has_area() and _meshes.has(key):
 		return _meshes[key]
 	var surface := SurfaceTool.new()
@@ -1571,21 +1578,96 @@ static func side_ends(plan: Dictionary, side: int) -> Array[Vector3]:
 	var plane: Vector3 = normal * (half - float(plan.get("inset", SIDE_INSET)))
 	return [plane - tangent * half, plane + tangent * half, normal]
 
+const SEAM_ARCH_STEPS: int = 16
+
+static func seam_arch_height(arch: Vector3, along: float, cap_crown: float) -> float:
+	var half_w: float = arch.x
+	var crown: float = minf(arch.z, cap_crown)
+	var spring: float = minf(arch.y, crown)
+	var u: float = clampf(absf(along) / maxf(half_w, 0.001), 0.0, 1.0)
+	return spring + (crown - spring) * sqrt(maxf(0.0, 1.0 - u * u))
+
+static func add_arched_strip(surface: SurfaceTool, ends: Array[Vector3], bottom: float, top: float, arch: Vector3,
+		cap_crown: float, pad: float, toward: Vector3, colour: Color, uv: Vector2) -> void:
+	var along: Vector3 = (ends[1] - ends[0]) / Grid.SIZE
+	var middle: Vector3 = (ends[0] + ends[1]) * 0.5
+	var half: float = Grid.SIZE * 0.5 + pad
+	var half_w: float = minf(arch.x, half)
+	for span: Vector2 in [Vector2(-half, -half_w), Vector2(half_w, half)]:
+		if span.y - span.x > 0.001 and top > bottom:
+			var a: Vector3 = middle + along * span.x
+			var b: Vector3 = middle + along * span.y
+			quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * top, a + Vector3.UP * top, toward, colour, uv)
+	for k: int in range(SEAM_ARCH_STEPS):
+		var a0: float = -half_w * cos(PI * float(k) / float(SEAM_ARCH_STEPS))
+		var a1: float = -half_w * cos(PI * float(k + 1) / float(SEAM_ARCH_STEPS))
+		var y0: float = maxf(bottom, seam_arch_height(arch, a0, cap_crown))
+		var y1: float = maxf(bottom, seam_arch_height(arch, a1, cap_crown))
+		if y0 >= top and y1 >= top:
+			continue
+		var p0: Vector3 = middle + along * a0
+		var p1: Vector3 = middle + along * a1
+		quad(surface, p0 + Vector3.UP * minf(y0, top), p1 + Vector3.UP * minf(y1, top), p1 + Vector3.UP * top, p0 + Vector3.UP * top, toward, colour, uv)
+
+static func add_arch_return(surface: SurfaceTool, proud_ends: Array[Vector3], closed_ends: Array[Vector3], bottom: float,
+		arch: Vector3, cap_crown: float, colour: Color, uv: Vector2) -> void:
+	var along: Vector3 = (proud_ends[1] - proud_ends[0]) / Grid.SIZE
+	var p_mid: Vector3 = (proud_ends[0] + proud_ends[1]) * 0.5
+	var c_mid: Vector3 = (closed_ends[0] + closed_ends[1]) * 0.5
+	var half_w: float = arch.x
+	var crown: float = minf(arch.z, cap_crown)
+	var spring: float = minf(arch.y, crown)
+	if spring > bottom:
+		for hand: float in [-1.0, 1.0]:
+			var off: Vector3 = along * (hand * half_w)
+			quad(surface, p_mid + off + Vector3.UP * bottom, c_mid + off + Vector3.UP * bottom,
+				c_mid + off + Vector3.UP * spring, p_mid + off + Vector3.UP * spring, -along * hand, colour, uv)
+	for k: int in range(SEAM_ARCH_STEPS):
+		var t0: float = PI * float(k) / float(SEAM_ARCH_STEPS)
+		var t1: float = PI * float(k + 1) / float(SEAM_ARCH_STEPS)
+		var tm: float = (t0 + t1) * 0.5
+		var a0: float = -half_w * cos(t0)
+		var a1: float = -half_w * cos(t1)
+		var y0: float = spring + (crown - spring) * sin(t0)
+		var y1: float = spring + (crown - spring) * sin(t1)
+		var toward: Vector3 = (along * cos(tm) + Vector3.DOWN * sin(tm)).normalized()
+		quad(surface, p_mid + along * a0 + Vector3.UP * y0, p_mid + along * a1 + Vector3.UP * y1,
+			c_mid + along * a1 + Vector3.UP * y1, c_mid + along * a0 + Vector3.UP * y0, toward, colour, uv)
+
 static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 	var bottoms: Array = plan.get("seam_skirts", [])
 	if bottoms.all(func(bottom: float) -> bool: return bottom < 0.0):
 		return null
 	var unseen: bool = bool(plan.get("unseen", false))
+	var arches: Array = plan.get("seam_arches", [])
+	var cap_crown: float = vault_height(plan, 0.0)
 	var closed: Dictionary = plan.duplicate()
 	closed.erase("run_skirts")
 	closed.erase("room_sides")
 	closed["skirts"] = bottoms.map(func(bottom: float) -> float: return minf(bottom, standard_edge()) if unseen else bottom)
+	var saved_skirts: Array = (closed["skirts"] as Array).duplicate()
+	for side: int in range(bottoms.size()):
+		var arch: Vector3 = arches[side] if side < arches.size() else Vector3.ZERO
+		if arch != Vector3.ZERO and float(bottoms[side]) >= 0.0 and not unseen:
+			(closed["skirts"] as Array)[side] = -1.0
 	if unseen:
 		closed["inset"] = SEAM_DARK_INSET
 	var uv: Vector2 = swatch(str(plan["family"]))
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	add_skirts(surface, closed, uv)
+	var tops: Array = plan.get("tops", [])
+	var proud: Dictionary = plan.duplicate()
+	proud["inset"] = -SIDE_INSET
+	for side: int in range(bottoms.size()):
+		var arch: Vector3 = arches[side] if side < arches.size() else Vector3.ZERO
+		var bottom: float = float(saved_skirts[side])
+		if arch == Vector3.ZERO or bottom < 0.0 or unseen:
+			continue
+		var top: float = maxf(float(plan["edge"]) + 0.05, float(tops[side]) + 0.05) if side < tops.size() else float(plan["edge"]) + 0.05
+		var c_ends: Array[Vector3] = side_ends(closed, side)
+		add_arched_strip(surface, c_ends, bottom, top, arch, cap_crown, 0.0, -c_ends[2], Color(0.8, 0.8, 0.8), uv)
+		add_arch_return(surface, side_ends(proud, side), c_ends, bottom, arch, cap_crown, Color(0.8, 0.8, 0.8), uv)
 	for side: int in range(bottoms.size() if unseen else 0):
 		var from: float = float(closed["skirts"][side])
 		if from < 0.0:
@@ -1595,21 +1677,23 @@ static func seam_face(plan: Dictionary, caves: Array[String] = []) -> ArrayMesh:
 		quad(surface, front[0] + Vector3.UP * from, front[1] + Vector3.UP * from, back[1] + Vector3.UP * from, back[0] + Vector3.UP * from,
 			Vector3.DOWN, CaveLight.BACKDROP, uv)
 	var face: ArrayMesh = GpuReadback.made(surface)
-	var proud: Dictionary = plan.duplicate()
-	proud["inset"] = -SIDE_INSET
 	for side: int in range(bottoms.size()):
 		var bottom: float = float(bottoms[side])
 		var high: float = float(plan["seam_roofs"][side])
 		if bottom < 0.0 or high <= bottom or is_equal_approx(high, bottom):
 			continue
 		var ends: Array[Vector3] = side_ends(proud, side)
-		var past: Vector3 = (ends[1] - ends[0]).normalized() * SIDE_INSET
-		var from: Vector3 = ends[0] - past
-		var to: Vector3 = ends[1] + past
+		var arch: Vector3 = arches[side] if side < arches.size() else Vector3.ZERO
 		var rock := SurfaceTool.new()
 		rock.begin(Mesh.PRIMITIVE_TRIANGLES)
-		quad(rock, from + Vector3.UP * bottom, to + Vector3.UP * bottom, to + Vector3.UP * high, from + Vector3.UP * high,
-			ends[2], Color.WHITE, uv)
+		if arch != Vector3.ZERO:
+			add_arched_strip(rock, ends, bottom, high, arch, cap_crown, SIDE_INSET, ends[2], Color.WHITE, uv)
+		else:
+			var past: Vector3 = (ends[1] - ends[0]).normalized() * SIDE_INSET
+			var from: Vector3 = ends[0] - past
+			var to: Vector3 = ends[1] + past
+			quad(rock, from + Vector3.UP * bottom, to + Vector3.UP * bottom, to + Vector3.UP * high, from + Vector3.UP * high,
+				ends[2], Color.WHITE, uv)
 		GpuReadback.made(rock, face)
 		caves.append(str(plan["seam_across"][side]))
 	return face if face.get_surface_count() > 0 else null
@@ -2508,12 +2592,37 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 					strip(surface, piece, bz0, bh0, bz1, bh1, Color(shade, shade, shade), uv)
 	var end_colour := Color(0.78, 0.78, 0.78)
 	var through: Array = plan.get("through", [])
+	var seam_arches: Array = plan.get("seam_arches", [])
+	var turn_of: int = int(plan["turn"])
+	var cap_crown: float = vault_height(plan, 0.0)
 	for side: int in [0, 2]:
 		var state: String = side_of(plan, side)
 		if state == OPEN and side < through.size() and bool(through[side]):
 			continue
 		var end: float = -half if side == 0 else half
 		var low: float = edge - (NOTCH_DEEP if broken else 0.3) if state == WALL else edge
+		var world_side: int = posmod(side - turn_of, 4)
+		var arch: Vector3 = seam_arches[world_side] if world_side < seam_arches.size() else Vector3.ZERO
+		if arch != Vector3.ZERO:
+			var half_w: float = minf(arch.x, half)
+			var toward := Vector3(-signf(end), 0.0, 0.0)
+			for s: int in range(COURSES):
+				var z0: float = -half + Grid.SIZE * s / COURSES
+				var z1: float = -half + Grid.SIZE * (s + 1) / COURSES
+				for run: Vector2 in runs_less(Vector2(z0, z1), [Vector2(-half_w, half_w)]):
+					if run.y - run.x > 0.001:
+						quad(surface, Vector3(end, low, run.x), Vector3(end, low, run.y),
+							Vector3(end, vault_height(plan, run.y) + 0.05, run.y),
+							Vector3(end, vault_height(plan, run.x) + 0.05, run.x), toward, end_colour, uv)
+			for k: int in range(SEAM_ARCH_STEPS):
+				var za: float = -half_w * cos(PI * float(k) / float(SEAM_ARCH_STEPS))
+				var zb: float = -half_w * cos(PI * float(k + 1) / float(SEAM_ARCH_STEPS))
+				var ya: float = maxf(low, seam_arch_height(arch, za, cap_crown))
+				var yb: float = maxf(low, seam_arch_height(arch, zb, cap_crown))
+				var ta: float = vault_height(plan, za) + 0.05
+				var tb: float = vault_height(plan, zb) + 0.05
+				quad(surface, Vector3(end, ya, za), Vector3(end, yb, zb), Vector3(end, tb, zb), Vector3(end, ta, za), toward, end_colour, uv)
+			continue
 		for s: int in range(COURSES):
 			var z0: float = -half + Grid.SIZE * s / COURSES
 			var z1: float = -half + Grid.SIZE * (s + 1) / COURSES
@@ -2587,6 +2696,15 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		var l: float = rib_x - width / 2.0
 		var r: float = rib_x + width / 2.0
 		var spans := rib_spans(plan, rib_x, gone)
+		var rib_side: int = 0 if is_equal_approx(rib_x, -half + width / 2.0) else (2 if is_equal_approx(rib_x, half - width / 2.0) else -1)
+		if rib_side >= 0:
+			var ws: int = posmod(rib_side - turn_of, 4)
+			var rib_arch: Vector3 = seam_arches[ws] if ws < seam_arches.size() else Vector3.ZERO
+			if rib_arch != Vector3.ZERO:
+				var cut_spans: Array[Vector2] = []
+				for span: Vector2 in spans:
+					cut_spans.append_array(runs_less(span, [Vector2(-rib_arch.x, rib_arch.x)]))
+				spans = cut_spans
 		for s: int in range(COURSES):
 			for span: Vector2 in spans:
 				var run := rib_course(span, s)

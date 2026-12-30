@@ -126,11 +126,72 @@ def give_brow_cuts(f, cuts):
     f.kept("brows", lambda: cuts)
 
 
+def dome_arches(f):
+    def make():
+        out = []
+        for dome in f.place.domes:
+            if dome.storey != f.storey:
+                continue
+            for arch in dome.arch_openings:
+                room = f.place.rooms.get(arch.room)
+                other = f.place.rooms.get(arch.to)
+                if room is None or other is None:
+                    continue
+                step = rooms.STEP[arch.side]
+                side = fields.into_built(f.place, arch.room, arch.to, step)
+                if side is None:
+                    continue
+                mid = rooms.side_point(room, step)
+                out.append({
+                    "side": side,
+                    "inward": fields.inward(f.place, arch.room, side),
+                    "mid": mid,
+                    "half_w": arch.width / 2.0,
+                    "spring": arch.spring,
+                    "height": arch.height,
+                    "depth": dome.inset,
+                    "built_id": arch.to,
+                })
+        return out
+    return f.kept("dome_arches", make)
+
+
+def in_smooth_dome(f, px, py):
+    px, py = np.asarray(px, float), np.asarray(py, float)
+    out = np.zeros(px.shape, float)
+    for dome in f.place.domes:
+        if dome.storey == f.storey and dome.smooth:
+            x0, y0, x1, y1 = dome.box
+            inside = (px >= x0 - 0.1) & (px <= x1 + 0.1) & (py >= y0 - 0.1) & (py <= y1 + 0.1)
+            out = np.where(inside, 1.0, out)
+    return out
+
+
+def arched_openings(f, px, py, fl, ce):
+    arches = dome_arches(f)
+    if not arches:
+        return ce
+    px, py, fl, ce = np.asarray(px, float), np.asarray(py, float), np.asarray(fl, float), np.array(ce, float)
+    for arch in arches:
+        mx, my = arch["mid"]
+        dx, dy = arch["inward"]
+        deep = (px - mx) * dx + (py - my) * dy
+        along = np.abs((px - mx) * (-dy) + (py - my) * dx)
+        half_w = arch["half_w"]
+        u = np.clip(along / max(half_w, 1e-6), 0.0, 1.0)
+        arch_h = fl + arch["spring"] + (arch["height"] - arch["spring"]) * np.sqrt(np.maximum(1.0 - u * u, 0.0))
+        past_in = np.maximum(deep - arch["depth"], 0.0)
+        past_side = np.maximum(along - half_w, 0.0)
+        flare = arch_h + np.hypot(past_in, past_side) * 2.0
+        ce = np.where(deep >= -0.5, np.minimum(ce, flare), ce)
+    return ce
+
+
 def unparted(f, px, py):
     """(floor, ceiling) at plan points as the rooms alone have them, no brow parting two ceilings: what the ground, the walls' foot and a
     passage's roof keep to."""
     fl, ce = ramped(f, px, py, *graded(f, px, py, *blended(f, px, py)))
-    return fl, crowned(f, px, py, fl, lofted(f, px, py, vaulted(f, px, py, ce)))
+    return fl, arched_openings(f, px, py, fl, crowned(f, px, py, fl, lofted(f, px, py, vaulted(f, px, py, ce))))
 
 
 def heights(f, px, py, way=None):
@@ -143,7 +204,7 @@ def heights(f, px, py, way=None):
     fl, ce = blended(f, px, py, way)
     fl, ce = graded(f, px, py, fl, ce)
     fl, ce = ramped(f, px, py, fl, ce)
-    return fl, rounded(f, px, py, fl, crowned(f, px, py, fl, lofted(f, px, py, vaulted(f, px, py, ce)), way), way)
+    return fl, arched_openings(f, px, py, fl, rounded(f, px, py, fl, crowned(f, px, py, fl, lofted(f, px, py, vaulted(f, px, py, ce)), way), way))
 
 
 def vaulted(f, px, py, ce):
@@ -638,6 +699,9 @@ def roof_field(f, X, Y, F, base, seed):
     """The cave's rough ceiling over `base`: it rises away from the walls, as much as the rooms' forms let it (Finish.rise), lumpy by their
     Finish.lump, broken up into fallen-out slabs by their Finish.slab (a collapsed hollow's). What hangs from it reads this same height."""
     soft, rise, lump, slab = f.blends(X, Y, ("soft", "rise", "lump", "slab"))
+    smooth = in_smooth_dome(f, X, Y)
+    soft = soft * (1.0 - smooth)
+    slab = slab * (1.0 - smooth)
     away = np.clip(-F, 0, 6)
     roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
@@ -1312,6 +1376,7 @@ def jambs(f, seed=SEED, wall=None):
         return floor_field(f, x, y, f(x, y), seed)
 
     shafts = [box for _k, box in shaft_boxes(f.place, f.storey)]
+    arches_by_side = {(arch["side"], arch["built_id"]): arch for arch in dome_arches(f)}
     for step, side, built, ways in fields.closing_rows(f.place, f.storey):
         if f.window is not None and not (side[0] <= f.window[2] and side[2] >= f.window[0] and side[1] <= f.window[3] and side[3] >= f.window[1]):
             continue
@@ -1320,9 +1385,10 @@ def jambs(f, seed=SEED, wall=None):
         gaps = [(a, b) for a, b in gaps if b - a >= 1e-3]
         over = built.floor + BUILT_CEILING
         framed = framed_side(f, side, built)
+        arched = (side, built.id) in arches_by_side
 
-        def back(along, h, framed=framed, ways=ways, line=line):
-            return np.zeros(np.shape(along)) if framed or not ways else joins.relief(line, along, h, seed, joins.solid_depth(f, line, along))
+        def back(along, h, framed=framed, arched=arched, ways=ways, line=line):
+            return np.zeros(np.shape(along)) if framed or arched or not ways else joins.relief(line, along, h, seed, joins.solid_depth(f, line, along))
 
         def rows_to(bottom, top):
             return max(1, int(np.ceil(float((top - bottom).max()) / HIGH_STEP)))
@@ -1337,15 +1403,15 @@ def jambs(f, seed=SEED, wall=None):
             low = strip(low, line, along, fl - SINK, top + JAMB_OVER, LOW_ROWS, back)
             crown = np.maximum(over, top + JAMB_OVER)
             if (crown > top + JAMB_OVER + 1e-3).any():
-                high = strip(high, line, along, top + JAMB_OVER, crown, LOW_ROWS if framed else rows_to(top, crown), back)
+                high = strip(high, line, along, top + JAMB_OVER, crown, LOW_ROWS if framed or arched else rows_to(top, crown), back)
         for a, b in gaps:
             along = columns(a, b)
             px, py = line.at(along, JAMB_OFF)
             roof = np.minimum(roof_at(px, py), over)
             if (over > roof).any():
-                high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
+                high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed or arched else rows_to(roof, over), back)
             sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, joins.sill_reach(line, (a, b), shafts)))
-            if framed:
+            if framed or arched:
                 continue
             foot = float(min(built.floor, heights(f, px, py)[0].min())) - joins.LIP_FOOT
             made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, built.floor, lambda x, y, over=over: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over)
@@ -1364,7 +1430,10 @@ def seam_roofs(f):
     roof stands over the hollow along that side]}} of the storey's closing rows: between the two the built room's own ceiling closes its side
     (room_ceiling.gd plan_for())."""
     out = {}
+    arches_by_side = {(arch["side"], arch["built_id"]): arch for arch in dome_arches(f)}
+    snap_sides = set(snap_opening_sides(f))
     for step, (x0, y0, x1, y1), built, _ways in fields.closing_rows(f.place, f.storey):
+        side_box = (x0, y0, x1, y1)
         t = np.linspace(0.0, 1.0, int(np.ceil(np.hypot(x1 - x0, y1 - y0) / JAMB_STEP)) + 1)
         px, py = x0 + (x1 - x0) * t + step[0] * JAMB_OFF, y0 + (y1 - y0) * t + step[1] * JAMB_OFF
         F = f(px, py)
@@ -1374,7 +1443,13 @@ def seam_roofs(f):
         side = str(next(i for i, name in enumerate(rooms.SIDES) if rooms.STEP[name] == (int(step[0]), int(step[1]))))
         sides = out.setdefault(str(built.id), {})
         high = max(float(roof[F < 0.0].max()) - built.floor, sides.get(side, [0.0, 0.0])[1])
-        sides[side] = [BUILT_CEILING, round(high, 2)]
+        if side_box in snap_sides:
+            high += 0.05
+        arch = arches_by_side.get((side_box, built.id))
+        if arch is not None:
+            sides[side] = [BUILT_CEILING, round(high, 2), round(arch["half_w"], 3), round(arch["spring"], 3), round(arch["height"], 3)]
+        else:
+            sides[side] = [BUILT_CEILING, round(high, 2)]
     return out
 
 
@@ -1539,6 +1614,7 @@ class WallLine(NamedTuple):
     room: np.ndarray
     low: np.ndarray
     high: np.ndarray
+    smooth: np.ndarray | None = None
 
 
 def wall_row(f, line, seed, h):
@@ -1548,7 +1624,9 @@ def wall_row(f, line, seed, h):
     lean = leaning(t, tall, line.natural)
     bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
         + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
-    push = (lean + line.rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - line.notch * water_lines(h - fl)) * line.kept
+    rough = line.rough if line.smooth is None else line.rough * (1.0 - line.smooth)
+    lean = lean if line.smooth is None else lean * (1.0 - line.smooth)
+    push = (lean + rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - line.notch * water_lines(h - fl)) * line.kept
     up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
     push = drawn_in(push, line.half * TUNNEL_CURVE * round_arch(up), line.tunnel * line.kept)
     push = drawn_in(push, arch_push(px, py, h, fl, tall, line.room / LEAN_SHARE, seed), line.arch)
@@ -1565,8 +1643,10 @@ def wall_line(f, px, py, nx, ny, fl, tall, throats, bounds, room=np.inf):
     clear = np.minimum(lean_off_arrows(f, px, py), lean_off_collars(f, px, py))
     tunnel, half, _bowl = f.tunnelled(px, py)
     arch = at_openings(px, py, nx, ny, throats) * arched
+    smooth = in_smooth_dome(f, px, py)
     return WallLine(px, py, nx, ny, fl, tall, natural, fine / fields.FINISHES["natural"].fine, notch, half, tunnel, arch,
-                    arched * (1.0 - at_necks(f, px, py)), clear, evened(px, py, np.minimum(lean_room(f, px, py, nx, ny), room)), *bounds)
+                    arched * (1.0 - at_necks(f, px, py)), clear, evened(px, py, np.minimum(lean_room(f, px, py, nx, ny), room)), *bounds,
+                    smooth if smooth.any() else None)
 
 
 def unparted_line(f, px, py, nx, ny):
@@ -2033,6 +2113,45 @@ def bed_mesh(f, CX, CY, CF, M, top, floor, built, rim):
     return v, tri
 
 
+def snap_opening_sides(f):
+    domes = [d for d in f.place.domes if d.storey == f.storey and d.snap_openings]
+    if not domes:
+        return []
+    out = []
+    for side in getattr(f, "openings", []):
+        x0, y0, x1, y1 = side
+        for dome in domes:
+            bx0, by0, bx1, by1 = dome.box
+            if x0 == x1 and (abs(x0 - bx0) < 0.05 or abs(x0 - bx1) < 0.05) and min(y1, by1) > max(y0, by0):
+                out.append(side)
+                break
+            if y0 == y1 and (abs(y0 - by0) < 0.05 or abs(y0 - by1) < 0.05) and min(x1, bx1) > max(x0, bx0):
+                out.append(side)
+                break
+    return out
+
+
+def snap_dome_openings(f, pts, rings, loops):
+    sides = snap_opening_sides(f)
+    if not sides:
+        return pts, loops
+    pts = pts.copy()
+    loops = [lp.copy() for lp in loops]
+    for ring, lp in zip(rings, loops, strict=True):
+        for k, idx in enumerate(ring):
+            px, py = float(pts[idx, 0]), float(pts[idx, 1])
+            for x0, y0, x1, y1 in sides:
+                if x0 == x1 and abs(px - x0) < OPEN_NEAR and min(y0, y1) - 0.05 <= py <= max(y0, y1) + 0.05:
+                    pts[idx, 0] = x0
+                    lp[k, 0] = x0
+                    break
+                if y0 == y1 and abs(py - y0) < OPEN_NEAR and min(x0, x1) - 0.05 <= px <= max(x0, x1) + 0.05:
+                    pts[idx, 1] = y0
+                    lp[k, 1] = y0
+                    break
+    return pts, loops
+
+
 def plan_of(f):
     """(the storey's grid X, Y and its hollow there, its plan mesh's points, triangles, their cells and the outline's loops (outline.cells(),
     finer()), the loops softened, how many points the grid itself gave), made once a field. A window's outline (a hidden way's patch)
@@ -2044,7 +2163,9 @@ def plan_of(f):
         CX, CY = np.meshgrid(cx, cy)
         CF = f(CX, CY)
         pts, tri, cell, rings = outline.cells(cx, cy, CF)
-        return CX, CY, CF, *finer(f, pts, tri, cell, rings, [f.soften(pts[ids]) for ids in rings]), len(pts)
+        pts, tri, cell, rings, loops = finer(f, pts, tri, cell, rings, [f.soften(pts[ids]) for ids in rings])
+        pts, loops = snap_dome_openings(f, pts, rings, loops)
+        return CX, CY, CF, pts, tri, cell, rings, loops, len(pts)
 
     return f.kept("plan", make)
 
@@ -2095,7 +2216,7 @@ def build(f, seed=SEED):
     outside = open_rooms(f)
     if outside:
         parts["hill"] = seen_from(outside, hill(f, CX, CY, CF, (roof, wall, high, end, end_high), loops, heads, seed))
-    return shaded(opened_mouths(f, parts, seed))
+    return shaded(opened_mouths(f, parts, seed), f)
 
 
 FINE_NEAR, FINE_EDGE, FINE_PASSES = 1.2, 0.4, 3
@@ -2106,6 +2227,17 @@ def finer(f, pts, tri, cell, ids, loops):
     rock over it rises within LINTEL_IN, which the grid of GRID alone smeared over a whole cell, a slanting edge either side of every
     opening. The line's own points, already softened (`loops`), are cut with it."""
     boxes = [box for box, _height in getattr(f, "crowns", [])]
+    for arch in dome_arches(f):
+        mx, my = arch["mid"]
+        dx, dy = arch["inward"]
+        ex, ey = mx + dx * arch["depth"], my + dy * arch["depth"]
+        hw = arch["half_w"] + 0.5
+        boxes.append((
+            min(mx, ex) - abs(dy) * hw - 0.5,
+            min(my, ey) - abs(dx) * hw - 0.5,
+            max(mx, ex) + abs(dy) * hw + 0.5,
+            max(my, ey) + abs(dx) * hw + 0.5,
+        ))
     if not (boxes or pits.on(f)) or not len(tri):
         return pts, tri, cell, ids, loops
     soft = pts.copy()
@@ -2250,37 +2382,44 @@ def drawn_along(pts, inner, line, to, chunk=4096):
 ONE_FACE = (("walls", "walls_high"),)
 
 
-def shaded(parts):
+def _weld_pair(out, names, mask_fn=None):
+    held = [name for name in names if name in out]
+    if len(held) < 2:
+        return
+    v = np.concatenate([out[name][0] for name in held])
+    tri = np.concatenate([out[name][2] + sum(len(out[m][0]) for m in held[:k]) for k, name in enumerate(held)])
+    _, first = np.unique(np.round(v, 4), axis=0, return_inverse=True)
+    first = first.reshape(-1)
+    n = np.zeros(v.shape)
+    face = np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
+    for k in range(3):
+        np.add.at(n, first[tri[:, k]], -face)
+    n = n[first]
+    n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+    which = np.concatenate([np.full(len(out[name][0]), k) for k, name in enumerate(held)])
+    lo = np.full(first.max() + 1, len(held))
+    hi = np.full(first.max() + 1, -1)
+    np.minimum.at(lo, first, which)
+    np.maximum.at(hi, first, which)
+    shared = lo[first] != hi[first]
+    if mask_fn is not None:
+        shared = shared & mask_fn(v)
+    at = 0
+    for name in held:
+        pv, pn, pt = out[name]
+        take = shared[at:at + len(pv)]
+        out[name] = (pv, np.where(take[:, None], n[at:at + len(pv)], pn), pt)
+        at += len(pv)
+
+
+def shaded(parts, f=None):
     """{name: (points, normals, triangles)} of {name: (points, triangles)}: each part's normals, but where the parts of one face (ONE_FACE)
     meet, the points they share take one normal, from the triangles of both."""
     out = {name: (v, normals(v, tri), tri) for name, (v, tri) in parts.items() if len(tri)}
     for names in ONE_FACE:
-        held = [name for name in names if name in out]
-        if len(held) < 2:
-            continue
-        v = np.concatenate([out[name][0] for name in held])
-        tri = np.concatenate([out[name][2] + sum(len(out[m][0]) for m in held[:k]) for k, name in enumerate(held)])
-        _, first = np.unique(np.round(v, 4), axis=0, return_inverse=True)
-        first = first.reshape(-1)
-        n = np.zeros(v.shape)
-        face = np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
-        for k in range(3):
-            np.add.at(n, first[tri[:, k]], -face)      # summed at each welded point, then handed back to each copy of it
-        n = n[first]
-        n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-        # only a point the parts share takes the welded normal: a corner within one part (a jamb's upright edge) keeps its own
-        which = np.concatenate([np.full(len(out[name][0]), k) for k, name in enumerate(held)])
-        lo = np.full(first.max() + 1, len(held))
-        hi = np.full(first.max() + 1, -1)
-        np.minimum.at(lo, first, which)
-        np.maximum.at(hi, first, which)
-        shared = lo[first] != hi[first]
-        at = 0
-        for name in held:
-            pv, pn, pt = out[name]
-            take = shared[at:at + len(pv)]
-            out[name] = (pv, np.where(take[:, None], n[at:at + len(pv)], pn), pt)
-            at += len(pv)
+        _weld_pair(out, names)
+    if f is not None and any(d.storey == f.storey and d.smooth for d in f.place.domes):
+        _weld_pair(out, ("walls_high", "ceiling"), lambda v: in_smooth_dome(f, v[:, 0], -v[:, 2]) > 0.0)
     return out
 
 

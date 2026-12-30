@@ -5,7 +5,7 @@ import os
 
 import numpy as np
 
-from bake.shared import gate_tower, keyed_table, kit_ways, outer_crowns, walk_opening
+from bake.shared import cave_arches, gate_tower, keyed_table, kit_ways, outer_crowns, walk_opening
 from bake.room_rules import wall_kits, wall_packs
 from bake.edges import doors, doorway_openings, houses
 from bake.room_rules.room_facts import look, wear as room_wear, words
@@ -958,7 +958,7 @@ def without_piece(way, opening):
 def framed(record):
     if record.get("kind", "") not in WAY_KINDS:
         return
-    opening = outer_crowns.opening_of(str((record.get("portal") or {}).get("space", "")))
+    opening = outer_crowns.opening_of(str((record.get("portal") or {}).get("space", ""))) or cave_arches.opening_of(record)
     if not opening:
         return
     old = record.get("doorway")

@@ -41,20 +41,38 @@ DOME_PLAN_SQUARENESS = 3.0
 DOME_SWELL_FULLNESS = 0.62
 
 
+class ArchOpening(NamedTuple):
+    room: str
+    side: str
+    to: str
+    width: float
+    spring: float
+    height: float
+
+
 class Dome(NamedTuple):
     """One vault over a hall of several rooms."""
     storey: int
     box: tuple
     top: float
     hole: float
+    squareness: float = DOME_PLAN_SQUARENESS
+    fullness: float = DOME_SWELL_FULLNESS
+    inset: float = 2.0
+    corner: float = 5.0
+    smooth: bool = False
+    snap_openings: bool = False
+    arch_openings: tuple = ()
 
     def over(self, x, y):
         """0 at the foot of the vault and outside it, 1 at its top."""
         x0, y0, x1, y1 = self.box
+        if self.smooth:
+            x0, y0, x1, y1 = x0 + self.inset, y0 + self.inset, x1 - self.inset, y1 - self.inset
         u = np.abs((np.asarray(x, float) - (x0 + x1) / 2) / ((x1 - x0) / 2))
         v = np.abs((np.asarray(y, float) - (y0 + y1) / 2) / ((y1 - y0) / 2))
-        out = np.minimum((u ** DOME_PLAN_SQUARENESS + v ** DOME_PLAN_SQUARENESS) ** (1.0 / DOME_PLAN_SQUARENESS), 1.0)
-        return (1.0 - out ** 2) ** DOME_SWELL_FULLNESS
+        out = np.minimum((u ** self.squareness + v ** self.squareness) ** (1.0 / self.squareness), 1.0)
+        return (1.0 - out ** 2) ** self.fullness
 
     def hole_box(self):
         x, y, half = (self.box[0] + self.box[2]) / 2, (self.box[1] + self.box[3]) / 2, self.hole / 2
@@ -93,7 +111,27 @@ def domes_of(rooms, links, told):
                 and min(o.centre[1] + o.half[1], box[3]) > max(o.centre[1] - o.half[1], box[1])]
         if over:
             raise ValueError("dome %s: it rises into %s" % (name, ", ".join(sorted(over))))
-        out.append(Dome(held[0].storey, box, top, float(row["hole"])))
+        held_ids = {r.id for r in held}
+        arches = []
+        for item in row.get("arch_openings", ()):
+            rid, side, to = str(item["room"]), str(item["side"]), str(item["to"])
+            width, spring, height = float(item["width"]), float(item["spring"]), float(item["height"])
+            if rid not in held_ids or side not in SIDE or width <= 0.0 or not (0.0 < spring < height):
+                raise ValueError("dome %s: invalid arch opening %s" % (name, item))
+            arches.append(ArchOpening(rid, side, to, width, spring, height))
+        out.append(Dome(
+            held[0].storey,
+            box,
+            top,
+            float(row["hole"]),
+            float(row.get("squareness", DOME_PLAN_SQUARENESS)),
+            float(row.get("fullness", DOME_SWELL_FULLNESS)),
+            float(row.get("inset", 2.0)),
+            float(row.get("corner", 5.0)),
+            bool(row.get("smooth", False)),
+            bool(row.get("snap_openings", False)),
+            tuple(arches),
+        ))
     return out
 
 

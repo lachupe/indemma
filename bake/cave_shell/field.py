@@ -290,10 +290,12 @@ class Hollows:
 
     def __init__(self, rows):
         boxes, box_of, tubes, tube_of, radii = [], [], [], [], []
-        for i, (points, radius, square, _end) in enumerate(rows):
+        for i, row in enumerate(rows):
+            points, radius, square, _end = row[:4]
+            corner = row[4] if len(row) > 4 else radius * 0.3
             for (ax, ay), (bx, by) in zip(points[:-1], points[1:]):
                 if square and (abs(ax - bx) < 1e-6 or abs(ay - by) < 1e-6):
-                    boxes.append(((ax + bx) / 2, (ay + by) / 2, abs(ax - bx) / 2 + radius, abs(ay - by) / 2 + radius, radius * 0.3))
+                    boxes.append(((ax + bx) / 2, (ay + by) / 2, abs(ax - bx) / 2 + radius, abs(ay - by) / 2 + radius, corner))
                     box_of.append(i)
                 else:
                     tubes.append((ax, ay, bx, by))
@@ -336,15 +338,16 @@ def through(room, direction, past):
     return points + [end]
 
 
-def stub(room, direction, end=R.OUT_END):
+def stub(room, direction, end=R.OUT_END, radius=None, corner=None):
     """The hollow of a way out of `room` (a row of Hollows): along its walking line, ended flat STUB_PAST beyond the room's side; toward an
     open room a round mouth MOUTH_REACH beyond it, through the rock's whole edge."""
-    radius = room.way
+    radius = room.way if radius is None else radius
     if end == R.OPEN_END:
         return through(room, direction, max(MOUTH_REACH - radius, 0.0)), radius, False, None
     bx, by = R.side_point(room, direction)
     dx, dy = direction
-    return through(room, direction, STUB_PAST + radius), radius, room.form not in ROUND_FORMS, (bx, by, dx, dy)
+    row = (through(room, direction, STUB_PAST + radius), radius, room.form not in ROUND_FORMS, (bx, by, dx, dy))
+    return row if corner is None else (*row, corner)
 
 
 def mouth_line(room, direction):
@@ -824,10 +827,10 @@ def blocks(place, members):
 VAULT_IN, VAULT_CORNER = 2.0, 5.0
 
 
-def vault_row(box):
+def vault_row(box, inset=VAULT_IN, corner=VAULT_CORNER):
     """The numbers rounded_rect() reads of a vaulted hall's floor (space.Dome): one hollow from wall to wall, no rock left between its rooms."""
     x0, y0, x1, y1 = box
-    return ((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 - VAULT_IN, (y1 - y0) / 2 - VAULT_IN, VAULT_CORNER)
+    return ((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 - inset, (y1 - y0) / 2 - inset, corner)
 
 
 def prepared_side(r, side):
@@ -1014,7 +1017,7 @@ class Shapes:
         self.blocks = columns([(x, y, BLOCK_RADIUS) for x, y in f.blocks], 3)
         self.seats = rects([(*seat, SEAT_CLEAR) for seat in f.kept_seats])
         self.collars, self.kept_collars = rects(map(collar_row, f.collars)), rects(map(collar_row, f.kept_collars))
-        self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
+        self.vaults = rects([vault_row(dome.box, dome.inset, dome.corner) for dome in f.place.domes if dome.storey == f.storey])
         self.over = rects([outline_row(*box) for box in f.void_ledges])
         self.pits, self.ovals = columns(pits.rings(f), 3), pits.ovals(f)
         self.chasms, self.joins = [chasm.hollow for chasm in chasms.on(f)], rects([outline_row(*box) for box in chasms.joins(f)])
@@ -1035,7 +1038,20 @@ class Shapes:
     @staticmethod
     def ways_out(f, stubs, paths=()):
         """(the Hollows of the ways out `stubs` of the field, then of the hidden `paths`, how each melts in)."""
-        rows = [stub(r, direction, f.end(r, o, direction)) for r, direction, _way, o in stubs] + [path_hollow(*row) for row in paths]
+        arches = {
+            (arch.room, R.STEP[arch.side], arch.to): arch
+            for dome in f.place.domes
+            if dome.storey == f.storey
+            for arch in dome.arch_openings
+        }
+        rows = []
+        for r, direction, _way, o in stubs:
+            arch = arches.get((r.id, (int(direction[0]), int(direction[1])), str(o)))
+            if arch is not None:
+                rows.append(stub(r, direction, f.end(r, o, direction), radius=arch.width / 2.0 + 0.05, corner=0.05))
+            else:
+                rows.append(stub(r, direction, f.end(r, o, direction)))
+        rows += [path_hollow(*row) for row in paths]
         return Hollows(rows), [FINISHES[r.form].melt for r, _d, _w, _o in stubs] + [min(FINISHES[a.form].melt, FINISHES[b.form].melt) for a, b, _path in paths]
 
     def reach(self, f):

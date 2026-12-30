@@ -32,6 +32,7 @@
     "bake.shared.godot_read",
     "bake.shared.godot_variant",
     "bake.shared.found_layer",
+    "bake.shared.cave_arches",
     "bake.shared.keyed_table",
     "bake.shared.outer_crowns",
     "bake.shared.overlay_defaults",

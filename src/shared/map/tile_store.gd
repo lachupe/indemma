@@ -231,7 +231,11 @@ static func parsed(text: PackedByteArray) -> Variant:
 
 func seam_of(id: String, side: int) -> Vector2:
 	var held: Array = (seams.get(id, {}) as Dictionary).get(str(side), [])
-	return Vector2(float(held[0]), float(held[1])) if held.size() == 2 else Vector2.ZERO
+	return Vector2(float(held[0]), float(held[1])) if held.size() >= 2 else Vector2.ZERO
+
+func seam_arch(id: String, side: int) -> Vector3:
+	var held: Array = (seams.get(id, {}) as Dictionary).get(str(side), [])
+	return Vector3(float(held[2]), float(held[3]), float(held[4])) if held.size() >= 5 else Vector3.ZERO
 
 func look_of(frame: String) -> String:
 	return str((frames.get(frame, {}) as Dictionary).get("rock", "6a6058"))
