@@ -82,3 +82,7 @@ The user, 2026-12-30: "The highlight should appear after a brief delay, i guess.
 - remaining: a look at pictures from the game
 - source: storage/tmp/hardening/review-909-fable.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Note 2026-12-30
+
+Pictures from the game judged by Hardening on main 4c59e68677 (test room, dark): at rest only circles on self, group and target; Alt lights door, chests, corpses, loot, board and fountain from above, in third and in first person; the pointer lights the board and the loot. Alt shows after 445 to 524 ms, gpu +0.12 ms, frame time unchanged. Fault: the fill of 0.18 turned chests and corpses nearly white in the dark; 0.05 on fix/alt-fill-1230. Compared in storage/tmp/hardening/alt-fill-compare-above.png and -first.png.
