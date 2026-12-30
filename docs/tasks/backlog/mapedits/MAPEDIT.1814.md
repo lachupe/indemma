@@ -10,6 +10,7 @@ request_id: "7fe704819410e46d6fe2558e7655226a"
 requested_at: "2026-12-30T18:41:04Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "10947ad3"
+track: "Bugfixing"
 ---
 
 # MAPEDIT.1814 — wolfgate needs to be a bit smaller, i would even say, inverted over Y axis, so that it is not that p
