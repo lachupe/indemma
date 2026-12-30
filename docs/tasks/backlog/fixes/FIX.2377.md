@@ -26,7 +26,7 @@ Outcome: A house door whose space has no drawn outside hangs its leaf in the way
 
 ## Acceptance
 
-- 98918 north hangs one leaf, and so does the west house door of the small test map.
+- 98918 north hangs one leaf. (Amended 2026-12-30 by Bugfixing: the small test map's west house door is an entrance whose own model brings its leaf in a real bake; the fixture runs no planes stage, so no leaf there is right.)
 - No side with a hidden face changes.
 
 ## Validation
