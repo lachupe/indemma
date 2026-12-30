@@ -1354,6 +1354,12 @@ func mark_unread(tab: String, unread: bool) -> void:
 func lines_of(tab: String) -> PackedStringArray:
 	return _store[tab].lines if _store.has(tab) else PackedStringArray()
 
+func ends_at_prompt() -> bool:
+	var at: int = _main.size() - 1
+	while at >= 0 and _main.kind_at(at) == AutoCommands.TAG:
+		at -= 1
+	return at >= 0 and _main.kind_at(at) == "mud" and ExamineCapture.is_prompt(strip_bbcode(_main.line_at(at)))
+
 func edited_of(tab: String) -> bool:
 	return _views.has(tab) and _views[tab].edited
 

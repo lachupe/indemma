@@ -621,9 +621,25 @@ func check_window_link() -> void:
 		"reconnect sends once, with no text carried over")
 	reader.close()
 	await check_toolbox_placement(app, dialogs, link)
+	check_hidden_answer_prompt(app, dialogs, link)
 	await check_unread_notice(app, dialogs)
 	app.queue_free()
 	await settle(3)
+
+func check_hidden_answer_prompt(app: MapExplorer, dialogs: TextDialogs, link: OfflineLink) -> void:
+	var shown: Callable = func() -> int: return "\n".join(app.console.lines_of("main")).count("o HP:Fine>")
+	var ask: Callable = func(name: String) -> void: dialogs.skill_intel.command_requested.emit("whois " + name)
+	link.terminal_output.emit("A bird sings.\no HP:Fine>", "mud", true)
+	var before: int = shown.call()
+	ask.call("Kwarin")
+	link.terminal_output.emit("Kwarin is a Dwarf.\no HP:Fine>", "mud", true)
+	ask.call("Bramur")
+	link.terminal_output.emit("Bramur is an Elf.\no HP:Fine>", "mud", true)
+	check(shown.call() == before, "a hidden answer takes its prompt with it: %s" % shown.call())
+	link.terminal_output.emit("A pony has arrived.\n", "mud", false)
+	ask.call("Tolmir")
+	link.terminal_output.emit("Tolmir is a Man.\no HP:Fine>", "mud", true)
+	check(shown.call() == before + 1, "the prompt after an event stays: %s" % shown.call())
 
 func _viewed_button(window: GlobalReaderWindow, label: String) -> Button:
 	for quick: Button in window.viewed_buttons:
