@@ -196,7 +196,7 @@ func settle() -> Array[String]:
 		_faces.drain()
 		while _faces.pending() > 0:
 			_faces.poll()
-		while _replace_prop(_next_replacement(false)) or _props_piece(false):
+		while _replace_prop(_next_replacement(false)) or props_step(false):
 			pass
 		if window.pending.is_empty() and _building.is_empty() and _ahead.is_empty() and window.plans.pending() == 0:
 			break
@@ -418,7 +418,7 @@ func _drop(job: Piecework) -> void:
 		_building.erase(job.id)
 		window.pending.erase(job.id)
 
-func _props_piece(window_only: bool) -> bool:
+func props_step(window_only: bool) -> bool:
 	var view: MapRoomView = _props_view(window_only)
 	if view == null:
 		return false
@@ -450,6 +450,9 @@ func _props_of(view: MapRoomView) -> void:
 	var key: int = view.get_instance_id()
 	var started: int = Time.get_ticks_usec()
 	var piece: int = _props_step[key]
+	if PROP_STAGES[piece] == &"room.gems" and not _gems_ready(view):
+		_note_piece(view.id, RoomRung.PROPS, started)
+		return
 	window.props_piece(view, PROP_STAGES[piece])
 	_note_piece(view.id, RoomRung.PROPS, started)
 	if piece + 1 >= PROP_STAGES.size():
@@ -458,6 +461,12 @@ func _props_of(view: MapRoomView) -> void:
 		_props_step.erase(key)
 	else:
 		_props_step[key] = piece + 1
+
+func _gems_ready(view: MapRoomView) -> bool:
+	FrameBudget.begin(&"room.gems", view.id)
+	var ready: bool = GemReady.step(view, window.catalogue)
+	FrameBudget.end(&"room.gems")
+	return ready
 
 func _note_piece(id: String, rung: int, started: int) -> void:
 	pieces_run += 1
