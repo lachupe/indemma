@@ -94,6 +94,7 @@ var _trace_from: int = -1
 var _trace_head: String = ""
 var _trace_reads: Dictionary = {}
 var _pressed: Array[String] = []
+var _press_waits: bool = false
 var _automatic_refresh_failed: bool = false
 var _read_command: String = ""
 var _room_key: String = ""
@@ -206,7 +207,8 @@ func _init() -> void:
 		_inspect_action = false
 		_delayed_action = false
 		_operation_mutates = false
-		_ground_operation = false)
+		_ground_operation = false
+		press_waiting())
 
 var world_press: Callable = Callable()
 
@@ -507,15 +509,26 @@ func open() -> void:
 	window.refresh()
 	refresh_status()
 	ask_what_moved()
-	if confirmed_mode and not operations.active:
-		schedule_recovery("Inventory opened.", false, true)
-		_recovery_retry_ms = 0
+	if confirmed_mode:
 		start_trace()
-		request_recovery()
-		ask_pressed_rest()
+		_press_waits = true
+		press_waiting()
 	else:
 		request_fresh(true)
 	load_shown_tab()
+
+func press_waiting() -> void:
+	if not _press_waits or operations.active or not _external_item_commands.is_empty() or not window.visible:
+		return
+	_press_waits = false
+	schedule_recovery("Inventory opened.", false, true)
+	_recovery_retry_ms = 0
+	request_recovery()
+	ask_pressed_rest()
+
+func drop_recovery() -> void:
+	_recovery_commands.clear()
+	_pressed.clear()
 
 func ask_pressed_rest() -> void:
 	var reader: QuietRead = ctx.session.quiet if ctx != null else null
@@ -788,6 +801,7 @@ func on_trade_operation(op: Dictionary) -> void:
 func close() -> void:
 	end_trace("closed")
 	window.visible = false
+	_press_waits = false
 	if ctx != null and ctx.session.quiet != null:
 		ctx.session.quiet.cancel_pending(self)
 	operations.cancel("Inventory closed; remaining commands cancelled.")
@@ -813,6 +827,7 @@ func refresh_if_open() -> void:
 
 ## The link dropped: nothing observed outlives it.
 func forget() -> void:
+	_press_waits = false
 	operations.cancel("Disconnected; remaining commands cancelled.")
 	confirmed_mode = false
 	separate_room_queries = false
@@ -1192,6 +1207,7 @@ func schedule_recovery(result: String = "", ground_operation: bool = false, open
 	_read_failures = 0
 	_carried_sought = false
 	_automatic_refresh_failed = false
+	var owed: PackedStringArray = PackedStringArray(_recovery_commands) if opening else PackedStringArray()
 	_pressed.clear()
 	if not window.visible:
 		_recovery_commands.clear()
@@ -1200,12 +1216,12 @@ func schedule_recovery(result: String = "", ground_operation: bool = false, open
 	_recovery_commands.clear()
 	if ground_operation:
 		_recovery_commands.append(room_query())
-	if _equipment_dirty or not model.equipment_known:
+	if _equipment_dirty or not model.equipment_known or "equipment" in owed:
 		_recovery_commands.append("equipment")
 	var now: int = Time.get_ticks_msec()
-	if not opening or _carried_cut or char_items.carried_wanted() or char_items.carried_given_up() or stale(model.inventory_ms, now):
+	if not opening or "inventory" in owed or _carried_cut or char_items.carried_wanted() or char_items.carried_given_up() or stale(model.inventory_ms, now):
 		_recovery_commands.append("inventory")
-	if opening and (_ground_dirty or stale(_ground_ms, now)):
+	if opening and (_ground_dirty or stale(_ground_ms, now) or room_query() in owed):
 		_recovery_commands.append(room_query())
 	if not _relook.is_empty():
 		_recovery_commands.append("@containers")
@@ -1595,7 +1611,7 @@ func use_item(source: Dictionary) -> bool:
 	if selector.is_empty():
 		say_unnamed("The item changed. Select it again.", source)
 		return false
-	_recovery_commands.clear()
+	drop_recovery()
 	_queued_look = ""
 	window.say("Waiting for MUME’s use response…")
 	return dispatch("use " + str(source.role) + "." + selector, true, true)
@@ -1624,7 +1640,7 @@ func item_action(verb: String, source: Dictionary) -> bool:
 	if selector.is_empty():
 		say_unnamed("The item changed. Select it again.", source)
 		return false
-	_recovery_commands.clear()
+	drop_recovery()
 	_queued_look = ""
 	_delayed_action = verb in ["butcher", "scalp", "cook", "recite", "whet"]
 	_ground_operation = role == "ground"
@@ -1666,7 +1682,7 @@ func pour_liquid(source: Dictionary, destination: Dictionary, room_water: bool =
 	if into.is_empty() or from.is_empty() or from == into:
 		say_unnamed("The source or destination changed. Select it again.", source, destination)
 		return false
-	_recovery_commands.clear()
+	drop_recovery()
 	_relook.clear()
 	return dispatch("pour " + from + " " + into, true, true)
 
@@ -1754,6 +1770,7 @@ func on_command_observed(event: Dictionary) -> void:
 	if not owned and _external_ground_pending and event.get("status") != "pending" and event.get("action") in ["get", "drop"]:
 		_external_ground_pending = false
 		schedule_recovery("Ground operation finished.", true)
+	press_waiting()
 
 func carried_asked_beside(command: String) -> bool:
 	return command == "inventory" and operations.command != "inventory" and char_items != null and char_items.carried_asked()
@@ -1854,7 +1871,7 @@ func process_frame_work(_delta: float) -> void:
 	if not operations.active and not _queued_move.is_empty():
 		var queued: Dictionary = _queued_move
 		_queued_move = {}
-		_recovery_commands.clear()
+		drop_recovery()
 		_recovery_command = ""
 		var source: Dictionary = queued.source
 		source["kind"] = "mume_item"
