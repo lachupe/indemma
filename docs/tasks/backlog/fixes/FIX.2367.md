@@ -8,8 +8,9 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "cbb89015e941 2026-12-30"
+review: {"reviewer": "Opus reviewer a6b6b4893fa54d056 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "cbb89015e9", "verdict": "land", "check": ["town_sides_smoke"], "source": "storage/topics/bugfixing-1230/review-300.md", "landed": "cbb89015e941 2026-12-30", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.2367 --session=ID"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.2367 --session=NAME)"
 ---
 
 # FIX.2367 — Tharbad: a city side stays walled beside unclaimed ground (town_sides red)
@@ -60,3 +61,14 @@ Supersedes the earlier note: fixed at cbb89015e9 (closure() records town_side; s
 ## Decisions and evidence
 
 30 Dec, measured on main a4ff71d72f, rented run main-1230-084650-1136930: green: town_sides_smoke, 74 checks. Left: an independent review that the check still means the same and that the place is cured.
+
+## Independent review 2026-12-30 · cbb89015e9 · Opus reviewer a6b6b4893fa54d056 (independent, read only)
+
+- reviewer: Opus reviewer a6b6b4893fa54d056 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: cbb89015e9
+- verdict: land
+- check: town_sides_smoke
+- source: storage/topics/bugfixing-1230/review-300.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
