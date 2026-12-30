@@ -12,36 +12,41 @@ verification: {}
 # FIX.2425 — From the raised camera the rock's top stops up to one unit short of a built room's side, a bare strip along the whole side
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found 2026-12-30 while FIX.2408 was tested, not asked by the user. The architect of the Ost-in-Edhil topic (board 2ff3fcb61876):
+"File the cap issue separately, no cap edits."
+Seen from above by the raised (map) camera, the rock's top beside a built room ends up to one unit short of that room's side, along the
+whole side, not only at a way. In the strip there is no rock top; the look goes down behind the jamb. In made-up rooms (a cave room
+with an ordinary built room east of it, storey 0) the last 0.1 to 1.0 units are bare on both flanks of the opening.
+Outcome: the rock's top beside a built room ends on that room's side, with nothing over the room's floor and no gap before it.
+Not in it: the floor and the upright face at a way (FIX.2408), looks under a bank's floor edge (FIX.2417).
+Depends on: none.
+Constraints: no rock over a built room's floor (mesh.in_built(), the user, 2026-11-25: Storage Room 5591 in the Last Bridge Fortress).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `cave.built_footprint` (bake/cave_shell/field.py:built_beside); the code is bake/cave_shell/mesh.py:cap_mesh.
+Likely cause (read in the code, not proved by a change): cap_mesh() drops grid points inside a built room, so the last kept grid line
+is up to one GRID step (1.0) before the side; its other edges are drawn onto their lines (onto_line()), this one is not.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In made-up rooms a look straight down at 0.05 to 1.0 units off a built room's side, on the rock beside the way, meets rock.
+- No triangle of the cap lies over a built room's floor.
+- Loose edges and folds of the shell stay as they were in every frame.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Not routed yet. A new test beside tests/test_cave_shell_corners.py, then an in-memory comparison of every frame.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- storage/topics/edhil-1230/f2408_topsyn.py CHECKOUT plain draws the strip as text (f2408_topsyn_plain.txt); f2408_top.py shows it at
+  banks 13370 and 13364.
+- Not checked: whether anything else the game draws there hides the strip, and how visible it is in a picture. Hence P3.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Commit: none
+Implemented: nothing
+Validation: seen in made-up rooms at 0eb78f6dbb; the strip is there with and without FIX.2408
+Next action: write the failing test, then end the cap on the side's line
+Blockers / unverified: how it looks in the game
