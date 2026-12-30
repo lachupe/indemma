@@ -716,6 +716,29 @@ func index_at(point: Vector2) -> int:
 	var record: Dictionary = pick(point)
 	return int(record["index"]) if not record.is_empty() else -1
 
+func fallen_at(point: Vector2) -> Dictionary:
+	if ctx == null or ctx.session.occupants == null:
+		return {}
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return {}
+	var occupants: RoomOccupants = ctx.session.occupants
+	var newer: int = 0
+	for at: int in range(occupants.corpses.here.size() - 1, -1, -1):
+		var corpse: RoomCorpses.Corpse = occupants.corpses.here[at]
+		if corpse.listed:
+			continue
+		newer += 1
+		var figure: EntityView = corpse.body()
+		if figure == null or figure == occupants.player or not figure.is_visible_in_tree() or occupants.id_of(figure) >= 0:
+			continue
+		var box: AABB = RoomCorpses.box_of(corpse)
+		var held: float = figure.sizing.held
+		var drawn: Rect2 = PropTooltip.screen_rect(camera, figure.global_transform, AABB(box.position * held, box.size * held))
+		if drawn.has_area() and drawn.grow(PropTooltip.SLACK).has_point(point):
+			return {"word": "corpse" if newer == 1 else "%d.corpse" % newer, "title": "corpse of %s" % corpse.title}
+	return {}
+
 func node_of(index: int) -> Node3D:
 	for record: Dictionary in shown:
 		if int(record.get("index", -1)) == index:
