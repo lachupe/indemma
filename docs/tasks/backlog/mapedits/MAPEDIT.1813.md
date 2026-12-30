@@ -10,11 +10,12 @@ verification: {"visual": "From both banks and both bridges one stretch of water 
 topic_plan: "self"
 fast_check: "tests.test_specs_apply"
 deep_check: "place_by_hand.py check on the applied spec; routes, overlaps and rock looks in memory"
-implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
 stage: "in-progress"
 branch: "mapedit/edhil-workshops"
 worktree: "mume3d-edhil-workshops"
 assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-workshops", "branch": "mapedit/edhil-workshops", "started": "2026-12-30T17:23:36Z"}
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+review: {"reviewer": "edhil_c2_review", "model": "Codex GPT-6.3 high", "day": "2026-12-30", "sha": "5a45d561bf11", "verdict": "land", "check": ["test_specs_apply.py", "test_hand_exits_meet.py", "test_cave_shell_corners.py", "open_rock_sights_smoke"], "source": "storage/topics/edhil-1230/c2-independent.md and storage/jobs/joined-gate-edhil.log", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f"}
 ---
 
 # MAPEDIT.1813 — Ost-in-Edhil: the workshops stand on both banks of the water (13359 to 13374 five cells south, one storey up)
@@ -92,3 +93,14 @@ Blockers / unverified: nothing seen in the game yet
 ## Decisions and evidence
 
 2026-12-30: applied on mapedit/edhil-workshops @ cde66aebee. Dry run and apply ok; check names one pair, 13374 up 13357, a portal between two spaces that did not meet before either. 84 new values, 20 rooms, nothing changed or removed. Evidence: <storage>/topics/edhil-1230/c2-probe/RESULT.md. Open: gate, found.json, bake, the look.
+
+## Independent review 2026-12-30 · 5a45d561bf11 · edhil_c2_review
+
+- reviewer: edhil_c2_review
+- model: Codex GPT-6.3 high
+- day: 2026-12-30
+- sha: 5a45d561bf11
+- verdict: land
+- check: test_specs_apply.py, test_hand_exits_meet.py, test_cave_shell_corners.py, open_rock_sights_smoke
+- source: storage/topics/edhil-1230/c2-independent.md and storage/jobs/joined-gate-edhil.log
+- recorded_by: 01a2c13c-3375-7841-aaf7-c541898cc20f
