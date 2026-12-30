@@ -153,7 +153,7 @@ BESIDE_GAP = 0.02
 BESIDE_OVERLAP = 0.25
 RECT_EPSILON = 0.001
 NOBODY = ()
-WATER_TERRAIN = None
+WATER_TERRAIN = vocab.terrain("water")
 BUILT_OR_DUG = vocab.terrain("built_or_dug")
 
 
@@ -466,10 +466,6 @@ def terrain_of(layout, id):
 
 
 def water(layout, id):
-    from bake.shared import vocab
-    global WATER_TERRAIN
-    if WATER_TERRAIN is None:
-        WATER_TERRAIN = vocab.terrain("water")
     return terrain_of(layout, id) in WATER_TERRAIN
 
 

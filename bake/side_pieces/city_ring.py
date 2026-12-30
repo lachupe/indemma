@@ -128,8 +128,6 @@ def is_ring_piece(p):
 
 
 KIT_PIECES = ("wall", "tower", "gate")
-_KIT_FILES = None
-_ASSEMBLY_FILES = None
 
 
 def mesh_path(record):
@@ -143,26 +141,22 @@ def curtain_records():
     return gem_layout.pieces()
 
 
+@code_ran.memo()
 def kit_ring_files():
-    global _KIT_FILES
-    if _KIT_FILES is None:
-        records = curtain_records()
-        files = set()
-        for kit in WALL_KITS.values():
-            for key in KIT_PIECES:
-                file = mesh_path(records.get(kit.get(key) or ""))
-                if file:
-                    files.add(file)
-        _KIT_FILES = sorted(files)
-    return _KIT_FILES
+    records = curtain_records()
+    files = set()
+    for kit in WALL_KITS.values():
+        for key in KIT_PIECES:
+            file = mesh_path(records.get(kit.get(key) or ""))
+            if file:
+                files.add(file)
+    return sorted(files)
 
 
+@code_ran.memo()
 def assembly_files():
-    global _ASSEMBLY_FILES
-    if _ASSEMBLY_FILES is None:
-        from bake.inputs import gate_assembly
-        _ASSEMBLY_FILES = sorted({*gate_assembly.files(), *town_hedge.files()})
-    return _ASSEMBLY_FILES
+    from bake.inputs import gate_assembly
+    return sorted({*gate_assembly.files(), *town_hedge.files()})
 
 
 def curtain_wall(spec):

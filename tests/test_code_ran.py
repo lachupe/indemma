@@ -801,6 +801,7 @@ def memo_sites(path):
         tree = ast.parse(handle.read(), path)
     found = []
     named = {}
+    unset = {}
     for node in tree.body:
         if isinstance(node, (ast.Assign, ast.AnnAssign)):
             target = node.targets[0] if isinstance(node, ast.Assign) else node.target
@@ -809,6 +810,8 @@ def memo_sites(path):
             empty = empty or (isinstance(value, ast.Call) and getattr(value.func, "id", "") in ("dict", "list", "set") and not value.args)
             if isinstance(target, ast.Name) and empty:
                 named[target.id] = node.lineno
+            if isinstance(target, ast.Name) and isinstance(value, ast.Constant) and value.value is None:
+                unset[target.id] = node.lineno
     for function in ast.walk(tree):
         if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
             for decorator in function.decorator_list:
@@ -825,14 +828,38 @@ def memo_sites(path):
                     held = node.func.value.id
                 elif isinstance(node, ast.Global):
                     for global_name in node.names:
-                        if global_name in named:
-                            found.append((named[global_name], global_name))
+                        if global_name in named or global_name in unset:
+                            found.append(({**unset, **named}[global_name], global_name))
                 if held in named:
                     found.append((named[held], held))
     return sorted(set(found))
 
 
 class Memos(unittest.TestCase):
+    def found_in(self, source):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "held.py")
+            write(path, source)
+            return [what for _, what in memo_sites(path)]
+
+    def test_a_value_kept_in_a_global_that_starts_as_none_is_a_memo(self):
+        self.assertEqual(self.found_in("""\
+            KEPT = None
+            TYPED: list | None = None
+            FIXED = None
+
+
+            def kept():
+                global KEPT, TYPED
+                if KEPT is None:
+                    KEPT, TYPED = 1, []
+                return KEPT
+
+
+            def fixed():
+                return FIXED
+            """), ["KEPT", "TYPED"])
+
     def test_no_bare_lru_cache_and_no_module_level_memo_in_the_bake(self):
         rule = []
         folders = folder_modules()
