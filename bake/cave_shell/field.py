@@ -28,7 +28,7 @@ from itertools import pairwise
 import numpy as np
 
 from bake.land import face_line
-from bake.cave_shell import chasms, joins, outline, pits, shaft_edge
+from bake.cave_shell import chasms, isles, joins, outline, pits, shaft_edge
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell import trunk_hollow
@@ -1014,7 +1014,7 @@ class Shapes:
         self.blocks = columns([(x, y, BLOCK_RADIUS) for x, y in f.blocks], 3)
         self.seats = rects([(*seat, SEAT_CLEAR) for seat in f.kept_seats])
         self.collars, self.kept_collars = rects(map(collar_row, f.collars)), rects(map(collar_row, f.kept_collars))
-        self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
+        self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey] + [vault_row(box) for box in isles.boxes(f)])
         self.over = rects([outline_row(*box) for box in f.void_ledges])
         self.pits, self.ovals = columns(pits.rings(f), 3), pits.ovals(f)
         self.chasms, self.joins = [chasm.hollow for chasm in chasms.on(f)], rects([outline_row(*box) for box in chasms.joins(f)])

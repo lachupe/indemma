@@ -132,6 +132,9 @@ def frame_prep(inputs):
     info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell),
             "forms": {r.id: r.owner for r in place.rooms.values() if r.shell},
             "surfaces": {r.id: tone.surface_of(r) for r in place.rooms.values() if r.shell}}
+    stood = sorted(k for held in place.isles for k in held.isles)
+    if stood:
+        info["isles"] = stood
     shafts = shaft_edge.lines(place)
     if shafts:
         info["shafts"] = shafts

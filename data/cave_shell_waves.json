@@ -614,6 +614,13 @@
     "space:within-the-mountain-crevice"
    ],
    "rule": "under_rock"
+  },
+  {
+   "wave": 7,
+   "note": "Gabil Felak, the Dwarves' great cavern (FEAT.912): of its frame only the rooms cave_shell_pilot.json `only` names",
+   "frames": [
+    "space:the-dwarven-halls-of-the-blue-mountains"
+   ]
   }
  ]
 }

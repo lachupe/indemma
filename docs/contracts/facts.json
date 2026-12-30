@@ -21447,6 +21447,48 @@
    "state": "open"
   },
   {
+   "id": "cave.isles",
+   "sees": "which built rooms stand free inside one cave: the hollow runs round and under them, no kit floor, wall or ceiling is built for them, their models stay",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "data/world/cave_shell.bin frames[].isles; the shell_frame pieces' isles",
+   "readers": [
+    "bake/cave_shell/isles.py:isles_of",
+    "bake/cave_shell/shell_members.py",
+    "bake/cave_shell/rooms.py:floor_rooms",
+    "bake/side_pieces/frame_land.py:shell_of_record",
+    "bake/side_pieces/side_pieces.py",
+    "src/shared/map/tile_store.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_isles.py"
+   ],
+   "drawn_check": "tests/test_cave_isles.py (the guard, the record and the rock over a way out of such a hall)",
+   "ticket": "FEAT.912",
+   "state": "open"
+  },
+  {
+   "id": "cave.dark_height",
+   "sees": "how high over a cave room's floor the black of a ceiling lost to darkness begins",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/space.py:dark_over",
+   "record": "rooms.Room.dark (data/cave_shell_pilot.json dark)",
+   "readers": [
+    "bake/cave_shell/mesh.py:own_height",
+    "bake/tools/cave_shell_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_isles.py"
+   ],
+   "drawn_check": "tests/test_cave_isles.py (a told room's dark and every other room's)",
+   "ticket": "FEAT.912",
+   "state": "open"
+  },
+  {
    "id": "cave.pit",
    "sees": "where a pit is sunk in a cave room's floor, how wide and how deep: its steep sides, its broken rim, the floor below and the walk kept round it",
    "stage": "cave shell",

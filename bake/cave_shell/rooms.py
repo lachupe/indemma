@@ -19,7 +19,7 @@ from bake.room_rules.room_facts import death_kind
 from bake.shared import vocab
 from bake.shared.cave_way_size import way_radius
 from bake.cave_shell.frame_rule import WET_TERRAINS
-from bake.cave_shell import chasms, pits, space, tight_ways, tone, trunk_hollow, ways
+from bake.cave_shell import chasms, isles, pits, space, tight_ways, tone, trunk_hollow, ways
 from bake.side_pieces import shell_rock
 from bake.inputs import room_materials
 from bake.edges.edge_index import edges_by_room, edges_of_rows
@@ -238,6 +238,7 @@ class Room:
     shape: str = "rect"      # "rect" or "circle"
     ceiling: float = 0.0     # units over the floor; 0: by its kind (mesh.HEIGHT)
     unseen: bool = False     # the ceiling is lost in darkness
+    dark: float = 0.0
     bore: float = 0.0
     bowl: float = 0.0
     passage: float = 0.0
@@ -350,6 +351,7 @@ class Place:
     supports: dict = field(default_factory=dict)
     floor_models: list = field(default_factory=list)
     domes: list = field(default_factory=list)
+    isles: list = field(default_factory=list)
     pits: list = field(default_factory=list)
     drawn: set = field(default_factory=set)
     hidden_landings: list = field(default_factory=list)
@@ -678,7 +680,9 @@ def floor_rooms(table, map_path, pilot_path=None) -> set:
     names = read_map(map_path)
     with open(pilot_path or os.path.join(ROOT, "data", "cave_shell_pilot.json"), encoding="utf-8") as handle:
         pilot = json.load(handle)
-    return {k for k, (_frame, room) in owners(table, names, pilot).items() if room.owner in FINISHES}
+    owned = owners(table, names, pilot)
+    shell = {k: {"frame": frame} for k, (frame, room) in owned.items() if room.owner in FINISHES}
+    return set(shell) | {k for held in isles.stood(shell, pilot).values() for k in held}
 
 
 def open_shafts():
@@ -991,7 +995,7 @@ def load_from(inputs) -> Place:
     """The frame as the shell draws it, from frame_inputs() alone."""
     frame, rows, mine, names, pilot = inputs["frame"], inputs["rows"], inputs["mine"], inputs["names"], inputs["pilot"]
     table = {"doors": inputs["doors"]}
-    rooms = frame_rooms(table, rows, names, pilot, inputs["forms"].__getitem__, inputs["chambers"].__getitem__, mine)
+    rooms = isles.withheld(frame, frame_rooms(table, rows, names, pilot, inputs["forms"].__getitem__, inputs["chambers"].__getitem__, mine), pilot)
     art = inputs["art"]
     for k, room in rooms.items():
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))
@@ -1056,7 +1060,10 @@ def load_from(inputs) -> Place:
                     place.drawn.add((k, STEP[d]))
     trunk_hollow.dig(place)
     place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
+    place.isles = isles.isles_of(rooms, names, place.links, pilot.get("isles", {}))
+    isles.stand_in(place)
     spot_ways(place, records, hidden, index)
+    isles.unframed(place)
     lines = lines_by_room(place)
     place.pits = pits.pits_of(rooms, lines, {k for k, *_ in place.vertical}, pilot.get("pits", {})) \
         + chasms.chasms_of(rooms, lines, pilot.get("chasms", []))

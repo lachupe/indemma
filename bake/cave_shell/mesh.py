@@ -11,9 +11,10 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
-from bake.cave_shell import aprons, brows, chasms, field as fields, joins, outline, pits, rooms, untangle
+from bake.cave_shell import aprons, brows, chasms, field as fields, isles, joins, outline, pits, rooms, untangle
 from bake.cave_shell import mouths as open_mouths
 from bake.cave_shell.distinct import distinct
+from bake.cave_shell.space import dark_over
 from bake.shared.noise import value_noise
 from bake.cave_shell import trunk_hollow
 
@@ -26,7 +27,6 @@ UNDER_ROOM = 4.3    # the highest a ceiling stands under a room of the storey ab
 HIGH = ("high ", "great ", "vast ", "huge ")
 MASSIF_GROW = fields.MASSIF_GROW
 CAP_OVER = 0.25
-UNSEEN_HEIGHT = 18.0   # a ceiling lost in darkness: walls fade into the dark sheet there
 LOW_ROWS = 7           # wall rows up to the rock's top
 HIGH_STEP = 0.9        # units of wall a row above it
 FLOOR_OVER = 0.03      # over the room's own floor, which stays under it
@@ -103,7 +103,7 @@ def room_height(place, r):
 def own_height(place, r):
     """What a room was told, else by its kind. The shell's storey above is not drawn from below, so a told ceiling may rise past it."""
     if r.unseen:
-        return UNSEEN_HEIGHT
+        return dark_over(r)
     if r.ceiling > 0:
         return r.ceiling
     tall = HEIGHT["high"] if r.name.lower().startswith(HIGH) or (r.big and r.folk) else HEIGHT["chamber" if r.chamber else "passage"]
@@ -293,7 +293,10 @@ def roof_limit(f, px, py):
         met = (np.abs(np.clip(cx, px.min(), px.max()) - cx) < hx) & (np.abs(np.clip(cy, py.min(), py.max()) - cy) < hy)
         for x, y, half_x, half_y, low in table[:, met].T:
             top[(np.abs(px - x) < half_x) & (np.abs(py - y) < half_y) & (top > low)] = low
-    return np.minimum(top, under_passed(f, px, py))
+    top = np.minimum(top, under_passed(f, px, py))
+    for box in isles.boxes(f):
+        top = np.where(past_box(box, px, py) <= 0.0, np.inf, top)
+    return top
 
 
 def passed_reach(f, px, py, built, level, passing, lower):
@@ -417,7 +420,7 @@ def massif(f, px, py):
         return f(px, py) - trunk_hollow.WALL
     grown = f.kept("massif", lambda: fields.rects([(*r.centre, r.half[0] + MASSIF_GROW, r.half[1] + MASSIF_GROW, 3.0) for r in f.members]))
     m = fields.in_blocks(lambda x, y: fields.melted(np.full(x.shape, 1e9), fields.rect_rows(grown, x, y), [3.0] * len(f.members)), *f.bent(px, py))
-    m = fields.melted_near(m, [fields.outline_rect(px, py, *box) - MASSIF_GROW for box in chasms.cells(f)], 3.0)
+    m = fields.melted_near(m, [fields.outline_rect(px, py, *box) - MASSIF_GROW for box in [*chasms.cells(f), *isles.boxes(f)]], 3.0)
     for (dx, dy), (x0, y0, x1, y1), _built, _ways in fields.closing_rows(f.place, f.storey):
         far = EDGE_IN + EDGE_OUT
         sx0, sx1 = sorted((x0, x1 + dx * far))
@@ -487,6 +490,8 @@ def floor_field(f, X, Y, CF, seed):
     level = stands_flat(f, X, Y)
     if lines:
         level = level * np.clip(f.near_lines(X, Y, lines) / OPEN_LEVEL, 0.0, 1.0)
+    for box in isles.boxes(f):
+        level = level * np.clip(past_box(box, X, Y) / WAY_LEVEL, 0.0, 1.0)
     free = free * level
     soft = f.blended(X, Y, "soft")
     roll = (value_noise(X / 3.7 + seed, Y / 3.7) * 0.34 + value_noise(X / 11.0, Y / 11.0 + seed) * 0.5
@@ -1320,6 +1325,7 @@ def jambs(f, seed=SEED, wall=None):
         gaps = [(a, b) for a, b in gaps if b - a >= 1e-3]
         over = built.floor + BUILT_CEILING
         framed = framed_side(f, side, built)
+        crest = isles.crest(f, side)
 
         def back(along, h, framed=framed, ways=ways, line=line):
             return np.zeros(np.shape(along)) if framed or not ways else joins.relief(line, along, h, seed, joins.solid_depth(f, line, along))
@@ -1335,7 +1341,7 @@ def jambs(f, seed=SEED, wall=None):
             top, _m, fl, _ce = rock_top(f, px, py, f(px, py), seed)
             fl = np.minimum(water_bed(f, px, py, fl), built.floor)
             low = strip(low, line, along, fl - SINK, top + JAMB_OVER, LOW_ROWS, back)
-            crown = np.maximum(over, top + JAMB_OVER)
+            crown = np.maximum(over if crest is None else max(over, crest), top + JAMB_OVER)
             if (crown > top + JAMB_OVER + 1e-3).any():
                 high = strip(high, line, along, top + JAMB_OVER, crown, LOW_ROWS if framed else rows_to(top, crown), back)
         for a, b in gaps:
@@ -1344,6 +1350,9 @@ def jambs(f, seed=SEED, wall=None):
             roof = np.minimum(roof_at(px, py), over)
             if (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
+            if crest is not None:
+                sill, up = np.full(len(along), over), np.full(len(along), max(crest, over))
+                high = strip(high, line, along, sill, up, LOW_ROWS if framed else rows_to(sill, up), back)
             sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, joins.sill_reach(line, (a, b), shafts)))
             if framed:
                 continue
@@ -2297,6 +2306,8 @@ def under_built_above(f, part):
     for o in above:
         (cx, cy), (hx, hy) = o.centre, o.half
         into |= (np.abs(px - cx) < hx) & (np.abs(py - cy) < hy) & (h > (o.storey - f.storey) * LEVEL - 0.3)
+    for box in isles.boxes(f):
+        into &= past_box(box, px, py) > isles.SIDE_KEPT
     return v, tri[~into]
 
 

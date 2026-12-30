@@ -1,0 +1,166 @@
+"""A hall with rooms standing free inside it (bake/cave_shell/isles.py, FEAT.912): what the guard takes and refuses, how high its dark stands, and
+what the shell takes of the rooms it stands round.
+
+    python3 -m unittest tests.test_cave_isles
+"""
+import os
+import sys
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.cave_shell import isles, mesh, shell_members, space  # noqa: E402
+from bake.cave_shell import rooms as R  # noqa: E402
+from bake.cave_shell.field import StoreyField  # noqa: E402
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+from bake.side_pieces import frame_land  # noqa: E402
+from tests.test_cave_shell import place, room  # noqa: E402
+
+DARK = 36.0
+CELLS = {"1": (0, 0), "2": (1, 0), "3": (0, 1), "4": (1, 1)}
+ISLE = "4"
+ROW = {"hall": {"rooms": ["1", "2", "3"], "isles": [ISLE]}}
+LINKS = [("1", "2"), ("1", "3")]
+
+
+def made():
+    rooms = {k: room(int(k), x, y, owner="built" if k == ISLE else "natural", dark=0.0 if k == ISLE else DARK) for k, (x, y) in CELLS.items()}
+    names = {ISLE: {"exits": [("west", ["3"], []), ("south", ["2"], [])]}}
+    return rooms, names, list(LINKS)
+
+
+class Guard(unittest.TestCase):
+    def refused(self, why, rooms, names, links, told=None):
+        with self.assertRaisesRegex(ValueError, why):
+            isles.isles_of(rooms, names, links, told or ROW)
+
+    def test_rooms_and_isles_filling_a_rectangle_are_a_hall(self):
+        hall = isles.isles_of(*made(), ROW)[0]
+        self.assertEqual((hall.rooms, hall.isles, len(hall.boxes)), (("1", "2", "3"), (ISLE,), 1))
+        x0, y0, x1, y1 = hall.boxes[0]
+        self.assertEqual((x1 - x0, y1 - y0), (2 * CELL, 2 * CELL))
+
+    def test_a_frame_without_the_hall_has_none(self):
+        self.assertEqual(isles.isles_of({"9": room(9, 0, 0)}, {}, [], ROW), [])
+
+    def test_a_room_missing_or_told_twice_is_refused(self):
+        rooms, names, links = made()
+        del rooms["2"]
+        self.refused("not every room", rooms, names, links)
+        self.refused("not every room", *made(), {"hall": {"rooms": ["1", "2", "3", ISLE], "isles": [ISLE]}})
+
+    def test_a_built_room_or_a_cave_isle_is_refused(self):
+        rooms, names, links = made()
+        rooms["2"].owner = "built"
+        self.refused("cave rooms", rooms, names, links)
+        rooms, names, links = made()
+        rooms[ISLE].owner = "natural"
+        self.refused("cave rooms", rooms, names, links)
+
+    def test_two_floors_or_no_rectangle_are_refused(self):
+        rooms, names, links = made()
+        rooms[ISLE].floor = 2.0
+        self.refused("one storey and floor", rooms, names, links)
+        rooms, names, links = made()
+        rooms[ISLE].west += 1.0
+        self.refused("no rectangle", rooms, names, links)
+
+    def test_rooms_side_by_side_without_a_way_are_refused(self):
+        rooms, names, _links = made()
+        self.refused("no way between", rooms, names, LINKS[:1])
+
+    def test_a_level_way_out_of_the_hall_is_refused(self):
+        for direction in isles.LEVEL_WAYS:
+            rooms, names, links = made()
+            names[ISLE]["exits"] = [(direction, ["99"], [])]
+            self.refused("not a room of the hall", rooms, names, links)
+
+    def test_a_way_up_leaves_the_hall_and_a_way_down_is_refused(self):
+        rooms, names, links = made()
+        names[ISLE]["exits"] = [("up", ["99"], [])]
+        self.assertEqual(len(isles.isles_of(rooms, names, links, ROW)), 1)
+        rooms["99"] = room(99, 1, 2)
+        rooms["99"].storey = 1
+        self.assertEqual(len(isles.isles_of(rooms, names, links, ROW)), 1)
+        for direction, target, why in (("up", "1", "stays in the hall"), ("down", "99", "has a way down")):
+            names[ISLE]["exits"] = [(direction, [target], [])]
+            self.refused(why, rooms, names, links)
+        names[ISLE]["exits"] = [("up", ["99"], [])]
+        rooms["99"] = room(99, 1, 1)
+        rooms["99"].storey = 1
+        self.refused("ends inside the hall", rooms, names, links)
+
+    def test_a_room_above_below_the_dark_is_refused(self):
+        rooms, names, links = made()
+        rooms["99"] = room(99, 0, 0)
+        rooms["99"].storey = 1
+        self.refused("built above", rooms, names, links)
+        rooms["99"].storey = 9
+        self.assertEqual(len(isles.isles_of(rooms, names, links, ROW)), 1)
+        rooms["99"] = room(99, 1, 2)
+        rooms["99"].storey = 1
+        self.assertEqual(len(isles.isles_of(rooms, names, links, ROW)), 1)
+        self.refused("built above", rooms, names, links, {"hall": dict(ROW["hall"], bows=[{"room": ISLE, "side": "north", "out": 6.0, "past": [0.0, 0.0]}])})
+
+    def test_a_bow_stands_past_an_outer_side_into_no_room(self):
+        def told(**bow):
+            return {"hall": dict(ROW["hall"], bows=[dict({"room": ISLE, "side": "north", "out": 6.0, "past": [2.0, 0.0]}, **bow)])}
+        self.assertEqual(len(isles.isles_of(*made(), told())[0].boxes), 2)
+        self.refused("outer side", *made(), told(room="2"))
+        self.refused("past no room", *made(), told(room="99"))
+        rooms, names, links = made()
+        rooms["99"] = room(99, 2, 1.25)
+        self.refused("runs into a room", rooms, names, links, told(past=[0.0, 4.0]))
+
+
+class Dark(unittest.TestCase):
+    def test_a_told_room_stands_its_own_dark_and_every_other_the_usual_one(self):
+        rooms, _names, _links = made()
+        self.assertEqual(space.dark_over(rooms["1"]), DARK)
+        self.assertEqual(space.dark_over(rooms[ISLE]), space.UNSEEN_HEIGHT)
+        self.assertEqual(space.UNSEEN_HEIGHT, 18.0)
+
+
+class Shell(unittest.TestCase):
+    def test_only_the_named_cave_rooms_of_a_frame_are_drawn(self):
+        def cave():
+            return {k: room(int(k), x, 0) for k, x in (("1", 0), ("2", 1))}
+        pilot = {"only": {"space:a": ["1"]}}
+        self.assertEqual({k: r.shell for k, r in isles.withheld("space:a", cave(), pilot).items()}, {"1": True, "2": False})
+        self.assertEqual({k: r.shell for k, r in isles.withheld("space:b", cave(), pilot).items()}, {"1": True, "2": True})
+
+    def test_the_record_names_the_isles_apart_and_the_land_counts_them(self):
+        pilot = {"isles": ROW}
+        stood = isles.stood({"1": {"frame": "space:a"}}, pilot)
+        self.assertEqual(stood, {"space:a": [ISLE]})
+        self.assertEqual(isles.stood({"9": {"frame": "space:a"}}, pilot), {})
+        record = shell_members.record({"1": {}}, ["space:a"], stood)
+        self.assertEqual((record["rooms"], record["isles"]), (["1"], [ISLE]))
+        self.assertNotIn("isles", shell_members.record({"1": {}}, ["space:a"], {}))
+        self.assertEqual(frame_land.shell_of_record(record)["rooms"], {"1", ISLE})
+
+    def test_rock_stands_over_a_way_out_of_a_hall(self):
+        built = R.Room("2", "Cave", "CAVERN", -0.5, 0.5, 1.0, 1.0, 0, 0.0, "", "built", True)
+        p = place([room(1, 0, 0, dark=DARK)], [])
+        p.rooms["2"] = built
+        p.stubs.append(("1", R.STEP["north"], "open", "2"))
+
+        def lowest_top():
+            v = np.concatenate([part[0] for part in mesh.jambs(StoreyField(p, 0))[:2]])
+            return min(float(v[np.abs(v[:, 0] - x) < 1.0, 1].max()) for x in np.arange(-CELL / 2 + 1.0, CELL / 2, 2.0))
+
+        def over_the_way():
+            v, tri = mesh.jambs(StoreyField(p, 0))[1]
+            mid = v[tri].mean(axis=1) if len(tri) else np.zeros((0, 3))
+            return int(((np.abs(mid[:, 0]) < 1.0) & (mid[:, 1] > mesh.BUILT_CEILING + 1.0)).sum())
+        p.rooms["1"].unseen = True
+        self.assertEqual(over_the_way(), 0)
+        self.assertLess(lowest_top(), DARK)
+        p.isles = [isles.Isles("hall", 0, ((-CELL / 2, -CELL / 2, CELL / 2, CELL / 2),), (), ("1",))]
+        self.assertGreater(over_the_way(), 0)
+        self.assertGreater(lowest_top(), DARK)
+
+
+if __name__ == "__main__":
+    unittest.main()

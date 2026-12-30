@@ -78,7 +78,7 @@ import time
 import numpy as np
 
 from bake.shared.paths import ROOT
-from bake.cave_shell import checks, mesh, packing, rooms as R, secrets
+from bake.cave_shell import checks, mesh, packing, rooms as R, secrets, space
 from bake.tiles import pack
 from bake.cave_shell.field import MOUTH_REACH, STUB_PAST, StoreyField, inward, opening_rows, openings, way_end
 from bake.cave_shell.shaft_edge import BITE, ShaftEdge
@@ -692,7 +692,7 @@ def lid_holes(place, storey, view):
             e = p0[i] + d[i]
             if shaft(e[:1], -e[2:])[0] < 0.0 or any(min(a, c) < e[0] < max(a, c) and min(b, f) < e[2] < max(b, f) for a, b, c, f in keep_out):
                 continue
-            up = np.array([(0.0, r.floor + mesh.UNSEEN_HEIGHT + LID_OVER + LID_ROOF - e[1], 0.0)])
+            up = np.array([(0.0, r.floor + space.dark_over(r) + LID_OVER + LID_ROOF - e[1], 0.0)])
             k, f = first_of(e[None], up, view, LID_SEEN, (e[0], e[2], e[0], e[2]), 0.5)
             through += int(not (np.isfinite(k[0]) and f[0]))
         if back + through >= LID_LEAST:

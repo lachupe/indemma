@@ -1274,6 +1274,7 @@
     "bake.cave_shell.frame_rule",
     "bake.cave_shell.frame_slice",
     "bake.cave_shell.hall_owner",
+    "bake.cave_shell.isles",
     "bake.cave_shell.joins",
     "bake.cave_shell.masonry",
     "bake.cave_shell.mesh",

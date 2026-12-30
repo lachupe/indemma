@@ -1428,8 +1428,10 @@ NO_SHELL = {"rooms": frozenset(), "frames": frozenset()}
 
 
 def shell_of_record(record):
-    """The cave shell's record (bake/cave_shell/shell_members.py: {"rooms", "frames"}) as the sets shelled() asks."""
-    return {"rooms": frozenset(str(rid) for rid in record["rooms"]), "frames": frozenset(str(fid) for fid in record["frames"])}
+    """The cave shell's record (bake/cave_shell/shell_members.py: {"rooms", "frames", "isles"}) as the sets shelled() asks: the rooms the shell
+    stands round (isles) are its too, as it draws their floor."""
+    return {"rooms": frozenset(str(rid) for rid in record["rooms"]) | frozenset(str(rid) for rid in record.get("isles", ())),
+            "frames": frozenset(str(fid) for fid in record["frames"])}
 
 
 def shelled(fid, rows, shell):

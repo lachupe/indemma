@@ -1,0 +1,174 @@
+"""A hall with rooms standing free inside it (cave_shell_pilot.json `isles`: name -> {rooms, isles, bows}): `rooms` are cave rooms, `isles` the
+built rooms inside their rectangle that the hollow runs round and under. `bows` push the hollow out past one side of a room: {room, side, out,
+past}. cave_shell_pilot.json `only` (frame -> rooms) names the rooms of a frame the shell draws where it draws no others of it."""
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import NamedTuple
+
+from bake.cave_shell import space
+from bake.shared.grid import CELL_UNITS as CELL
+from bake.shared.grid import LEVEL_HEIGHT
+
+LEVEL_WAYS = ("north", "east", "south", "west")
+ON_EDGE = 1e-3
+PAST_DARK = 2.0
+SIDE_KEPT = 1.0
+
+
+class Isles(NamedTuple):
+    name: str
+    storey: int
+    boxes: tuple
+    isles: tuple
+    rooms: tuple
+
+
+def withheld(frame, rooms, pilot):
+    """`rooms` as the shell draws them: in a frame of `only`, every cave room it does not name is left as built."""
+    named = pilot.get("only", {}).get(frame)
+    if named is not None:
+        for key, room in rooms.items():
+            if room.shell and key not in named:
+                rooms[key] = replace(room, owner="built")
+    return rooms
+
+
+def rect(room):
+    return (room.west * CELL, room.south * CELL, (room.west + room.width) * CELL, (room.south + room.height) * CELL)
+
+
+def overlaps(a, b):
+    return min(a[2], b[2]) - max(a[0], b[0]) > ON_EDGE and min(a[3], b[3]) - max(a[1], b[1]) > ON_EDGE
+
+
+def bow_box(name, row, room, box):
+    x0, y0, x1, y1 = rect(room)
+    side, out = row["side"], float(row["out"])
+    before, after = (float(v) for v in row["past"])
+    if side in ("north", "south"):
+        at = y1 if side == "north" else y0
+        if abs(at - box[3 if side == "north" else 1]) > ON_EDGE:
+            raise ValueError("isles %s: the bow past %s is not on the hall's outer side" % (name, row["room"]))
+        return (x0 - before, at - out, x1 + after, at + out)
+    at = x1 if side == "east" else x0
+    if abs(at - box[2 if side == "east" else 0]) > ON_EDGE:
+        raise ValueError("isles %s: the bow past %s is not on the hall's outer side" % (name, row["room"]))
+    return (at - out, y0 - before, at + out, y1 + after)
+
+
+def check_exits(name, key, exits, members, rooms, box, top):
+    for direction, targets, _flags in exits:
+        for target in (str(t) for t in targets):
+            if direction in LEVEL_WAYS:
+                if target not in members:
+                    raise ValueError("isles %s: the way %s out of %s leads to %s, not a room of the hall" % (name, direction, key, target))
+                continue
+            if direction != "up":
+                raise ValueError("isles %s: %s has a way %s" % (name, key, direction))
+            if target in members or target == key:
+                raise ValueError("isles %s: the way up out of %s stays in the hall" % (name, key))
+            other = rooms.get(target)
+            if other is not None and overlaps(rect(other), box) and other.storey * LEVEL_HEIGHT + other.floor < top:
+                raise ValueError("isles %s: the way up out of %s ends inside the hall, in %s" % (name, key, target))
+
+
+def isles_of(rooms, names, links, told):
+    """The halls of `told` of the frame's `rooms`: every room and isle of one, or none, fill one rectangle on one storey and floor; every level
+    way out of an isle goes to a room of the hall; a way up out of one leaves the hall; nothing is built above inside the rectangle below the
+    halls' dark."""
+    out = []
+    for name, row in sorted(told.items()):
+        wanted, isle_ids = [str(k) for k in row["rooms"]], [str(k) for k in row["isles"]]
+        held = [rooms[k] for k in wanted if k in rooms]
+        isles = [rooms[k] for k in isle_ids if k in rooms]
+        if not held and not isles:
+            continue
+        if len(held) != len(wanted) or len(isles) != len(isle_ids) or set(wanted) & set(isle_ids):
+            raise ValueError("isles %s: not every room and isle of it is here once" % name)
+        if not all(r.shell for r in held) or any(r.shell for r in isles):
+            raise ValueError("isles %s: its rooms are cave rooms and its isles are not" % name)
+        every = held + isles
+        if len({(r.storey, r.floor) for r in every}) != 1:
+            raise ValueError("isles %s: not on one storey and floor" % name)
+        rects = [rect(r) for r in every]
+        box = (min(r[0] for r in rects), min(r[1] for r in rects), max(r[2] for r in rects), max(r[3] for r in rects))
+        filled = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects)
+        if abs(filled - (box[2] - box[0]) * (box[3] - box[1])) > ON_EDGE or any(overlaps(a, b) for i, a in enumerate(rects) for b in rects[i + 1:]):
+            raise ValueError("isles %s: its rooms and isles fill no rectangle" % name)
+        if not space.joined(held, links):
+            raise ValueError("isles %s: two of its rooms side by side have no way between them" % name)
+        storey = held[0].storey
+        top = storey * LEVEL_HEIGHT + held[0].floor + min(space.dark_over(r) for r in held)
+        for room in isles:
+            check_exits(name, room.id, names.get(room.id, {}).get("exits", ()), set(wanted), rooms, box, top)
+        boxes = [box]
+        for bow in row.get("bows", ()):
+            at = str(bow["room"])
+            if at not in wanted and at not in isle_ids:
+                raise ValueError("isles %s: the bow past %s is past no room of it" % (name, at))
+            made = bow_box(name, bow, rooms[at], box)
+            if any(o.storey == storey and o.id not in wanted and o.id not in isle_ids and overlaps(rect(o), made) for o in rooms.values()):
+                raise ValueError("isles %s: the bow past %s runs into a room" % (name, at))
+            boxes.append(made)
+        over = sorted(o.id for o in rooms.values() if o.storey > storey and o.storey * LEVEL_HEIGHT + o.floor < top and any(overlaps(rect(o), b) for b in boxes))
+        if over:
+            raise ValueError("isles %s: %s is built above it" % (name, ", ".join(over)))
+        out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted)))
+    return out
+
+
+def stand_in(place):
+    """Takes the isles out of the rooms the shell draws round, and the ways into them out of the shell's ways."""
+    gone = {k for hall in place.isles for k in hall.isles}
+    if not gone:
+        return
+    for key in gone:
+        del place.rooms[key]
+    place.stubs = [s for s in place.stubs if s[0] not in gone and str(s[3]) not in gone]
+    place.closings = [c for c in place.closings if c[0] not in gone]
+    place.drawn = {(k, step) for k, step in place.drawn if k not in gone}
+
+
+def unframed(place):
+    """Takes the frames the way records stand on sides toward an isle out of the place: nothing stands on those sides."""
+    gone = {k for hall in place.isles for k in hall.isles}
+    if not gone:
+        return
+    place.windows = [w for w in place.windows if str(w[3]) not in gone]
+    place.framed = [f for f in place.framed if str(f[3].get("room", "")) not in gone]
+
+
+def of(f):
+    """The halls of the storey field `f`."""
+    return [hall for hall in f.place.isles if hall.storey == f.storey]
+
+
+def smooth(f, room):
+    """Whether nothing grows in `room`: a hall of isles has its floor smoothed."""
+    return any(room.id in hall.rooms for hall in of(f))
+
+
+def boxes(f):
+    return [box for hall in of(f) for box in hall.boxes]
+
+
+def crest(f, side):
+    """How high the rock stands on `side` (x0, y0, x1, y1) toward a built room where that side is a hall's: past its dark, over the way too,
+    so nothing shows out of the hall above it. None for any other side."""
+    x0, y0, x1, y1 = side
+    for hall in of(f):
+        if any(x0 <= b[2] + ON_EDGE and x1 >= b[0] - ON_EDGE and y0 <= b[3] + ON_EDGE and y1 >= b[1] - ON_EDGE for b in hall.boxes):
+            return min(f.place.rooms[k].floor + space.dark_over(f.place.rooms[k]) for k in hall.rooms) + PAST_DARK
+    return None
+
+
+def stood(shell_rooms, pilot):
+    """{frame: its isle rooms' ids} of the pilot's halls the shell draws (`shell_rooms` {id: {"frame"}}): rooms the shell stands round, whose
+    floor and sides it takes and draws no field for."""
+    out = {}
+    for row in pilot.get("isles", {}).values():
+        first = str(row["rooms"][0])
+        if first in shell_rooms:
+            out.setdefault(shell_rooms[first]["frame"], []).extend(sorted(str(k) for k in row["isles"]))
+    return out

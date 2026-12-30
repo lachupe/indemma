@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from bake.cave_shell import mesh, pits
+from bake.cave_shell import isles, mesh, pits
 from bake.cave_shell.field import segment
 from bake.cave_shell.query import STAND, WAY_HALF
 
@@ -272,7 +272,7 @@ def rim_stones(f, r):
 
 
 def room_pieces(f, r):
-    return plan_room(f, r) + rim_stones(f, r)
+    return [] if isles.smooth(f, r) else plan_room(f, r) + rim_stones(f, r)
 
 
 def aprons(f, plans):

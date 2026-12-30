@@ -21,6 +21,13 @@ SIDE = {"north": "n", "east": "e", "south": "s", "west": "w"}
 ACROSS = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}
 NOT_REACHED = ("wall",)        # a side the words close: the cave stops at the room
 
+UNSEEN_HEIGHT = 18.0
+
+
+def dark_over(room):
+    """Units over a room's floor the dark of a ceiling lost to it begins: its own (cave_shell_pilot.json `dark`), else UNSEEN_HEIGHT."""
+    return room.dark or UNSEEN_HEIGHT
+
 
 def read_ceilings():
     return keyed_table.columns(keyed_table.load(CEILING_LAYER)["rooms"], "ceiling_unseen", "ceiling_rise")
@@ -166,6 +173,8 @@ def fill(place, names, pilot, ceilings=None, envelopes=None):
         if room.id in hand:
             room.unseen, room.ceiling = False, 0.0
             apply_ceiling(room, hand[room.id])
+        if room.id in pilot.get("dark", {}):
+            room.unseen, room.ceiling, room.dark = True, 0.0, float(pilot["dark"][room.id])
     tunnels_of(place.rooms, pilot.get("tunnels", {}))
     passages_of(place.rooms, pilot.get("passages", {}))
     for k, envelope in held.items():

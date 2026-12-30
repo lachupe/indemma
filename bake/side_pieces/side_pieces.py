@@ -2610,10 +2610,11 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     framed_in = {rid: fid for fid, f in (table.get("frames") or {}).items() for rid in f["rooms"]}
     told = {rid: {"frame": framed_in.get(rid, ""), "watery": r["watery"], "sky": r["sky"]} for rid, r in (facts or {}).items()}
     gem_doors = [door for socket in way_records.sockets_of(world_io.surface_of(folder)) for door in way_records.gem_doors(socket)]
+    shelled = {str(r) for name in ("rooms", "isles") for r in (shell or {}).get(name) or ()}
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
-                                                                    model_doors.Faces(table, gem_doors), world.get("mini_rooms"), set((shell or {}).get("rooms") or ()),
+                                                                    model_doors.Faces(table, gem_doors), world.get("mini_rooms"), shelled,
                                                                     plot_doorways(table.get("plots") or (), world["way_sides"]), world["building_laid"],
-                                                                    shell_take(set((shell or {}).get("rooms") or ()), told), (shell or {}).get("passages"))
+                                                                    shell_take(shelled, told), (shell or {}).get("passages"))
     for key, back in line_backs(world["rooms"], world["way_sides"]).items():
         if key in result["face_walls"]:
             result["face_walls"][key]["back"] = back

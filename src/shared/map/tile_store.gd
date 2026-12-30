@@ -114,7 +114,7 @@ static func read(named: String) -> TileStore:
 	store.start = HEADER + length
 	store.opened = handle
 	for frame: String in store.frames:
-		for room: Variant in store.frames[frame].get("rooms", []):
+		for room: Variant in (store.frames[frame].get("rooms", []) as Array) + (store.frames[frame].get("isles", []) as Array):
 			store.owned[str(room)] = true
 			store.rock_of[str(room)] = str(store.frames[frame].get("rock", ""))
 			store.frame_of[str(room)] = frame
