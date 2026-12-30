@@ -73,3 +73,7 @@ Focused checks passed in tests/test_bree_crowns.py (4), structure_dial_smoke (94
 ## Check 2026-12-22 (House kit)
 
 Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game yet. Closes after one look on the landed build (view in the House kit capture list).
+
+## House kit check 2026-12-30
+
+Stays open: the fix c2274ff553 is on main, but the ticket asks for the user's own prototype check and a look on the landed build. Neither is recorded.
