@@ -40,6 +40,7 @@ class LandInputs:
     sea: Any
     curve: Any
     aloft: Any = frozenset()
+    grounds: Any = dataclasses.field(default_factory=dict)
 
 
 def prior_at(grid, small, sea, curve, x, y):
@@ -71,6 +72,9 @@ def laid(inputs, height, height_report):
     clusters = flat_clusters(rooms, floors, grounded, solve_out)
     flat = {room_id: level for group, level in clusters for room_id in group}
     height_report["flat_clusters"] = len(clusters)
+    for room_id, level in inputs.grounds.values():
+        if room_id in floors:
+            floors[room_id] = flat[room_id] = level
     by_texel = collections.defaultdict(list)
     for room_id, value in sorted(floors.items(), key=lambda row: str(row[0])):
         room = rooms[room_id]
@@ -97,7 +101,9 @@ def laid(inputs, height, height_report):
                   if (x + dx, y + dy) not in cells for value in room_cells.get((x + dx, y + dy), [])]
         front = space["front"]
         ground_room = space.get("ground_room") or ""
+        stated_room = inputs.grounds.get(space_id, ("",))[0]
         stand_room = ground_room if ground_room in floors else (front if space["stands_front"] and front in floors else "")
+        stand_room = stated_room if stated_room in floors else stand_room
         stands = bool(stand_room)
         if stands:
             level = flat.get(stand_room, floors[stand_room])
