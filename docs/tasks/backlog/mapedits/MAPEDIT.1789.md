@@ -159,3 +159,7 @@ Second review: FIX FIRST only for the test's call of a hover helper main had rem
 ## Note 2026-12-30
 
 Handed over for the next bake: fda46bebda, gate passed. Pictures after the bake.
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "Land everything, orga decides when it goes in, i will take a look later". The coordinator sets the time; the ticket stays open for the user's look.
