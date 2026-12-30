@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "mume-bc"
 requests: ["bdb2edc55f070342111270c94dab0691"]
 verification: {"scenario": "The ladder down from 5549 touches the bridge"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
+stage: "in-progress"
+branch: "fix/seen-1230-new"
+worktree: "mume3d-bf-2426"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/seen-1230-new", "started": "2026-12-30T20:20:34Z"}
 ---
 
 # FIX.2428 — The Last Bridge: the ladder down hangs free, away from the bridge
