@@ -198,7 +198,7 @@ func websocket_flood() -> void:
 	check(server.listen(0, "127.0.0.1") == OK, "a local server listens on a free port")
 	var link := MumeLink.new()
 	root.add_child(link)
-	link.set_process(false)
+	link.held = true
 	var heard: Array[int] = []
 	PackageRouter.of(link).on(Protocol.CHAR_VITALS,
 		func(_package: String, payload: Variant) -> void: heard.append(int((payload as Dictionary).get("hp", -1))))
@@ -254,7 +254,7 @@ func core_flood() -> void:
 	transport.clock = SessionClock.frozen_at(50.0)
 	link.use_transport(transport)
 	root.add_child(link)
-	link.set_process(false)
+	link.held = true
 	var heard: Array[int] = []
 	var every: Array[String] = []
 	var router: PackageRouter = PackageRouter.of(link)

@@ -120,6 +120,7 @@ var decoder := ProtocolDecoder.new()
 var origin: Dictionary = {}
 var read_at: int = -1
 var placed: bool = false
+var held: bool = false
 var _keeps_wire: bool = false
 
 var _dialog_reads: Dictionary = {}
@@ -254,6 +255,8 @@ func send_package(package: String, payload: Variant = null) -> bool:
 
 func _on_process_frame() -> void:
 	DelayMeter.note_looked()
+	if held:
+		return
 	FrameBudget.begin(&"session")
 	DelayMeter.note_drain()
 	process_frame_work(0.0)

@@ -107,7 +107,7 @@ func load_seeds() -> void:
 func build() -> void:
 	link = MumeLink.new()
 	root.add_child(link)
-	link.set_process(false)
+	link.held = true
 	readers = SessionReaders.build(ReactionRules.shipped())
 	var quiet: QuietRead = readers.quiet
 	quiet.may_send = func() -> bool: return false

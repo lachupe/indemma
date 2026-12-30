@@ -131,6 +131,17 @@ func run() -> void:
 	check(not pictures.is_empty() and pictures[0], "two steps read together: the text is drawn before either is walked")
 	check(drawn_in("1") and not link.late.waiting() and app.occupants.views.get(horse_of("1")) == horse and app.actor.saddle.mount == horse,
 		"two steps read together: the last room's people stand, the horse under the player")
+	var passed: Array[Array] = step_into("2", "east")
+	passed[-1] = [Protocol.MMAPPER_ROOM_CONTENTS, {"serverId": SERVERS["2"], "seen": true, "entered": true, "objects": [
+		{"index": 0, "line": "A long sword lies here.", "name": "a long sword", "count": 1, "container": false, "keyword": "sword"}]}]
+	await process_frame
+	in_a_frame(passed + step_into("1", "west").slice(0, -1))
+	await process_frame
+	check(app.body_view.body_room == "1" and app.room_objects.objects.is_empty(),
+		"the things of a room passed through are not laid in the next: %s" % str(app.room_objects.objects))
+	in_a_frame(passed)
+	await process_frame
+	check(app.room_objects.objects.size() == 1, "and those of the room entered are: %s" % str(app.room_objects.objects))
 	RenderingServer.frame_post_draw.disconnect(note_picture)
 	print("late step smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)

@@ -38,12 +38,12 @@ const PLAYING: Dictionary = {"game": "playing", "upstream": "connected", "role":
 
 func build() -> void:
 	link = OfflineLink.new()
-	link.set_process(false)
+	link.held = true
 	reads = QuietRead.new()
 	filter = TranscriptFilter.new()
 	for node: Node in [link, reads, filter]:
 		root.add_child(node)
-	link.set_process(false)
+	link.held = true
 	reads.set_process(false)
 	reads.clock = func() -> float: return t
 	reads.may_send = func() -> bool: return driving

@@ -25,7 +25,7 @@ class Listener:
 	func _init(root: Node) -> void:
 		wire.link = link
 		link.transport = wire
-		link.set_process(false)
+		link.held = true
 		for node: Node in [link, chars, crowd]:
 			root.add_child(node)
 		chars.listen(link)
@@ -74,6 +74,7 @@ func run() -> void:
 	await passed_through_never_drawn()
 	await left_before_the_step()
 	await same_as_at_once()
+	await held_reads_nothing()
 	print("late people smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -125,6 +126,18 @@ func left_before_the_step() -> void:
 	await process_frame
 	side.in_a_frame([])
 	check(drawn(side) == [21], "then the new room stands")
+	side.free_all()
+
+func held_reads_nothing() -> void:
+	var side := Listener.new(root)
+	side.wire.coming = [room(HERE)]
+	await process_frame
+	await process_frame
+	check(side.chars.order.is_empty() and not side.wire.coming.is_empty(), "a held link leaves what waits unread")
+	side.link.held = false
+	await process_frame
+	await process_frame
+	check(side.chars.order.size() == HERE.size() and side.wire.coming.is_empty(), "and reads it when it is let go")
 	side.free_all()
 
 func same_as_at_once() -> void:

@@ -432,7 +432,7 @@ func records_answer(share: FindsShare, code: int, headers: PackedStringArray, bo
 func offer_after_login(folder: String) -> void:
 	var link := OfflineLink.new()
 	root.add_child(link)
-	link.set_process(false)
+	link.held = true
 	var vitals := CharVitals.new()
 	root.add_child(vitals)
 	var t: Array[float] = [100.0]

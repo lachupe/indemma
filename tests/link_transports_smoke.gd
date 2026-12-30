@@ -145,8 +145,8 @@ func same_packages() -> void:
 	socket_link.use_transport(WebSocketTransport.new())
 	root.add_child(core_link)
 	root.add_child(socket_link)
-	core_link.set_process(false)
-	socket_link.set_process(false)
+	core_link.held = true
+	socket_link.held = true
 	var by_core: Array[Array] = []
 	var by_socket: Array[Array] = []
 	record(core_link, by_core)
