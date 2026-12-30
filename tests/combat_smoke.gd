@@ -16,6 +16,7 @@ extends "res://tests/test_support.gd"
 
 const SideBySide = preload("res://tests/side_by_side.gd")
 const CrosshairMark = preload("res://src/runtime/hud/crosshair.gd")
+const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 
 var failed: bool = false
 
@@ -397,7 +398,7 @@ func layout_checks() -> void:
 	var lay: Vector3 = downed.position
 	chars.apply_remove(10)
 	# The room laid out again for the other view gives everyone new places, the one lying down too.
-	occupants.relay_view(Vector3(1.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), true)
+	lay_for_view(occupants, Vector3(1.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0))
 	check(occupants.views[12].moving(), "the others walk to their places for the new view")
 	check(downed.is_down() and downed.position == lay, "someone lying incapacitated is not walked to a new place")
 	chars.apply_update({"id": 11, "position": "standing"})
@@ -406,6 +407,10 @@ func layout_checks() -> void:
 		"and walks to its place once it gets up")
 	occupants.queue_free()
 	chars.free()
+
+func lay_for_view(occupants: RoomOccupants, facing: Vector3, look: Vector3) -> void:
+	occupants.change_view(facing, look, true)
+	FiguresProbe.lay_anew(occupants)
 
 ## The middle of where `ids` stand, flat.
 func middle_of(occupants: RoomOccupants, ids: Array) -> Vector3:
@@ -447,7 +452,7 @@ func crowd_checks() -> void:
 	# From the eyes, looking north-east: everyone within the view, and still spread.
 	var eyes := Vector3(1.0, 0.0, -1.0).normalized()
 	occupants.set_viewer(viewer, north, true, rect, [], north, false)
-	occupants.relay_view(eyes, eyes, true)
+	lay_for_view(occupants, eyes, eyes)
 	var walking: int = 0
 	for id: int in occupants.views:
 		walking += 1 if occupants.views[id].moving() else 0

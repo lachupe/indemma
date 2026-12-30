@@ -33,6 +33,8 @@ const InnDialogScript = preload("res://src/runtime/hud/inn_dialog.gd")
 const TrophiesWindowScript = preload("res://src/runtime/hud/trophies_window.gd")
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 
+signal quit_asked
+
 ## The figures of the character sheet the purse is made of.
 const PURSE_KEYS: PackedStringArray = ["gold", "silver", "copper"]
 ## The deals that change the purse.
@@ -172,6 +174,9 @@ func ensure_inn() -> InnDialogScript:
 		return inn
 	inn = InnDialogScript.new()
 	_mount_window(inn)
+	inn.quit_pressed.connect(func() -> void:
+		close(inn)
+		quit_asked.emit())
 	return inn
 
 func ensure_trophies() -> TrophiesWindowScript:

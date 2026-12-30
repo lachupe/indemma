@@ -721,7 +721,7 @@ static func follow_turf_walls(window: MapWindow, roof: MapRoof, inside: bool) ->
 	if window == null or window.catalogue == null:
 		return
 	var touched: Dictionary[String, bool] = {}
-	for id: String in roof.rooms:
+	for id: String in roof.holding():
 		touched[id] = true
 		for side: int in range(4):
 			for other: Variant in window.catalogue.layout.beside(id, side):

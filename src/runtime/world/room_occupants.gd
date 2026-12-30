@@ -229,6 +229,7 @@ signal departed(named: String, direction: String, ran: bool)
 var views: Dictionary[int, EntityView] = {}
 var slots: Dictionary[int, int] = {}
 var _spot_of: Dictionary[int, Vector3] = {}
+var _stayed: Dictionary[int, Vector3] = {}
 var _fight_at: Dictionary[int, Vector3] = {}
 var _fight_point: Dictionary[int, Vector3] = {}
 class FightPlace extends RefCounted:
@@ -276,9 +277,6 @@ var ground_view: MapRoomView = null
 ## the other, or RoomChars.PLAYER. Room.Chars' `fighting` wins as soon as it names anyone.
 var _hint_foe: Dictionary[int, int] = {}
 var _kept: Dictionary[int, int] = {}
-## Until when (msec) changes to the keepers' spots are walked rather than put (set_spots()): just
-## after the room was laid out again for the other view (relay_view()).
-var _walk_until: int = 0
 ## Characters MUME has said are dead. They are not walked out when they leave the list, nor to a
 ## new place when the others move up: a corpse does not get up and go. Nor do they keep a place in
 ## the rows, since from "R.I.P." on MUME counts a corpse among the room's objects and numbers the
@@ -569,32 +567,13 @@ func set_room_scale(value: float) -> void:
 			if views[id] != own:
 				place(id)
 
-## The room's spots for roles, and for the group, in world space. Who keeps to a role's spot and
-## who stands on the floor can change with them, so the room is laid out again first, and everyone
-## is put in their place at once, as when the player comes in -- except just after the room was laid
-## out again for the other view (relay_view()), when the keepers' spots follow the player's new facing
-## a frame later (NotableMobs.keep_spots()) and are walked to, as everyone else's are. `by_hand` says whether a hand
-## placed the group's spot, which only then is stood at (party_places()); one who passes the spot on as it is
-## (NotableMobs) leaves it out, and it stays what it was.
 func set_spots(roles: Dictionary, group: Vector3, by_hand: bool = group_anchored) -> void:
-	# Where everyone is to stand by the spots given before, read before they are replaced: read after, a keeper's
-	# old place was its new spot already, it was not walked there, and it stayed where the other view had it --
-	# where the eyes do not look (TODO FIX.37: the ranger of Fornost's Ranger's Guild, left at the west wall).
-	var walking: bool = Time.get_ticks_msec() < _walk_until and not _awaits_floor
-	var before: Dictionary = {}
-	if walking:
-		for id: int in views:
-			before[id] = stand_point(id, mob_of(id))
 	role_spots = roles
 	if not group.is_equal_approx(group_anchor) or by_hand != group_anchored:
 		RoomOccupantsParty.forget_party(self, Party.PLAYER)
 	group_anchor = group
 	group_anchored = by_hand
 	spots_level = -1
-	if walking:
-		relayout(false)
-		walk_changed(views.keys(), before)
-		return
 	relayout(false)
 	for id: int in views:
 		place(id)
@@ -637,18 +616,54 @@ func take_listing(listed: bool, lay: Callable) -> void:
 	lay.call()
 	_at_once = false
 
-func relay_view(facing: Vector3, camera_look: Vector3, from_eyes: bool) -> void:
-	var before: Dictionary = {}
-	for id: int in views:
-		before[id] = stand_point(id, mob_of(id))
+func change_view(facing: Vector3, camera_look: Vector3, from_eyes: bool) -> void:
 	viewer_facing = flat_or(facing, viewer_facing)
 	look = flat_or(camera_look, viewer_facing)
 	eyes = from_eyes
+	_stayed = _spot_of.duplicate()
 	spots_level = -1
-	forget_places()
-	_walk_until = Time.get_ticks_msec() + 1000
-	relayout(false)
-	walk_changed(views.keys(), before)
+	RoomOccupantsCrowd.take_level(self, crowd_level, crowd_wide)
+	if eyes:
+		step_out_of_camera()
+
+func step_out_of_camera() -> void:
+	var near: float = BODY_HALF_WIDTH * unit()
+	for id: int in views:
+		var view: EntityView = views[id]
+		if _dead.has(id) or view.saddle.mount != null or view == own_mount_view() or view.is_down():
+			continue
+		var from: Vector3 = stand_point(id, mob_of(id))
+		if flat_distance(from, viewer) >= near:
+			continue
+		var taken: Array[Vector3] = []
+		for other: int in views:
+			if other != id and has_place(other):
+				var at: Vector3 = stand_point(other, mob_of(other))
+				taken.append(Vector3(at.x, at.z, person_room()))
+		var spot: Vector3 = RoomOccupantsFloor.nearest_fitting(legal_places(), from, func(candidate: Vector3) -> bool:
+			return flat_distance(candidate, viewer) >= near and room_free(candidate, taken, person_room()))
+		if not spot.is_finite():
+			continue
+		_fight_at.erase(id)
+		_fight_held.erase(id)
+		_party_at.erase(id)
+		_party_as.erase(id)
+		_overflow.erase(id)
+		_spot_of[id] = spot
+		_stayed[id] = spot
+		mover(view).move_to(grounded(spot), WALK_SECONDS)
+
+func keep_stayed(laid: Array[int], taken: Array[Vector3]) -> Dictionary[int, bool]:
+	var held: Dictionary[int, bool] = {}
+	for id: int in laid:
+		if _fight_at.has(id) or _party_at.has(id) or not _spot_of.has(id):
+			continue
+		var at: Vector3 = _spot_of[id]
+		var room: float = fight_rooms[id]
+		if _stayed.get(id, Vector3.INF) == at and room_free(at, taken, room) and RoomOccupantsFloor.clear_floor(self, at):
+			taken.append(Vector3(at.x, at.z, room))
+			held[id] = true
+	return held
 
 static func flat_or(direction: Vector3, fallback: Vector3) -> Vector3:
 	var flat := Vector3(direction.x, 0.0, direction.z)
@@ -668,6 +683,7 @@ func forget_places() -> void:
 	RoomOccupantsCrowd.take_level(self, 0, false)
 	crowd_most = 0
 	_spot_of.clear()
+	_stayed.clear()
 	clear_fight()
 	_fight_held.clear()
 	_overflow.clear()
@@ -1502,6 +1518,7 @@ func drop_figure(id: int) -> EntityView:
 func forget(id: int) -> void:
 	slots.erase(id)
 	_spot_of.erase(id)
+	_stayed.erase(id)
 	_fight_at.erase(id)
 	_fight_held.erase(id)
 	_party_at.erase(id)

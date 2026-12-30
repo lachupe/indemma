@@ -21,6 +21,7 @@ const LEFT_OUT: Dictionary[String, String] = {
 	"LoginDialog": "needs a server to reach; the first window of a run",
 	"AccountScreen": "needs a login",
 	"OfflineScreen": "the first window of a run",
+	"QuestionCard": "MUME's question, up only while it waits for an answer, with no head to drag: Escape proved in question_card_smoke",
 	"ExaminePopup": "a card tied to a point (FEAT.684)",
 	"ThingCard": "a card tied to a point (FEAT.684)",
 	"HoverCard": "a card tied to a point (FEAT.684)",
