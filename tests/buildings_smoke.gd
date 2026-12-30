@@ -490,6 +490,10 @@ func edges_missed(placed: Transform3D, walls: Array, low: Vector3, high: Vector3
 	for side: int in broken:
 		if not outer.has(side):
 			outer[side] = broken[side]
+	var rails: Dictionary[int, AABB] = outer_pieces(placed, walls, "tower_rail", middle)
+	for side: int in rails:
+		if not outer.has(side):
+			outer[side] = (rails[side] as AABB).grow(0.9)
 	var worst: float = INF if outer.is_empty() else 0.0
 	for side: int in range(4):
 		if not outer.has(side):
@@ -555,6 +559,13 @@ func edge_checks() -> void:
 	check(edges_missed(Transform3D.IDENTITY, walls.slice(1), low, high, shut) == INF, "A tower side with no wall fails")
 	check(edges_missed(Transform3D.IDENTITY, walls.slice(1), low, high, west) < 0.05, "A side the layout closes with other rooms needs none")
 	check(edges_missed(Transform3D.IDENTITY, [], low, high, [0, 1, 2, 3]) == INF, "A tower with no wall at all fails")
+	var rails: Array[Dictionary] = []
+	for wall: Dictionary in walls:
+		var at: Array = wall["origin"]
+		rails.append({"part": "tower_rail", "size": [minf(wall["size"][0], 7.0), 0.2, minf(wall["size"][2], 7.0)],
+			"origin": [at[0] * 0.875, 1.0, at[2] * 0.875]})
+	check(edges_missed(Transform3D.IDENTITY, rails, low, high, shut) < 0.05, "An open platform railed on four sides needs no wall")
+	check(edges_missed(Transform3D.IDENTITY, rails.slice(1), low, high, shut) == INF, "A platform side with neither rail nor wall fails")
 
 func roof_skin(roof: Node) -> Array[PackedVector3Array]:
 	var skin: Array[PackedVector3Array] = []
