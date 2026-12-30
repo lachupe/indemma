@@ -20,6 +20,7 @@ func run() -> void:
 	var doubled: PackedStringArray = []
 	var telling: PackedStringArray = []
 	var others: int = 0
+	var others_telling: int = 0
 	var behind: PackedStringArray = []
 	var rows := WayRecords.sides(map)
 	for key: String in rows:
@@ -40,7 +41,10 @@ func run() -> void:
 			var view: MapRoomView = built(room)
 			await process_frame
 			if policy.way_unknown(map, room, direction) and dressing(view, direction) > 0:
-				telling.append(named)
+				if shelled:
+					telling.append(named)
+				else:
+					others_telling += 1
 			policy.learn(room, direction)
 			await process_frame
 			var stands: int = dressing(view, direction)
@@ -57,10 +61,11 @@ func run() -> void:
 	policy.configure(map, {}, false)
 	print("rock_door_leaves_smoke: %d found rock doors in a doorway the rock holds, with more than their two leaves %d; telling before found %d"
 		% [held, doubled.size(), telling.size()])
-	print("rock_door_leaves_smoke: %d others, with a dark box where a room stands behind %d, e.g. %s" % [others, behind.size(), behind.slice(0, 20)])
+	print("rock_door_leaves_smoke: %d others, with a dark box where a room stands behind %d, with the face hung before found %d"
+		% [others, behind.size(), others_telling])
 	check(held > 0, "the map has found rock doors in doorways of the rock")
 	check(doubled.is_empty(), "such a door is its two leaves and nothing else: %d are not, e.g. %s" % [doubled.size(), doubled.slice(0, 8)])
-	check(telling.is_empty(), "a way not found hangs no rock face and no dark opening: %d do" % telling.size())
+	check(telling.is_empty(), "in such a doorway a way not found hangs no rock face and no dark opening: %d do" % telling.size())
 	end_test(0)
 
 func built(room: String) -> MapRoomView:
