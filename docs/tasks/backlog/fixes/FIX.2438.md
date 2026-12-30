@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "From 42132 looking east in first person the hall's vault reaches its east end; a map smoke holds every room of a hall from every eye in it, within a counted budget"}
 topic_plan: "self"
 fast_check: "hall_eyes_smoke"
 deep_check: "ceiling_halls_smoke elven_lids_map_smoke and before/after picture of 42132"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/hall-ceiling-props-1231"
+worktree: "mume3d-bf-1784"
+stage_note: "great hall far end without ceiling in first person"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/hall-ceiling-props-1231", "started": "2026-12-30T23:22:49Z"}
 ---
 
 # FIX.2438 — In first person inside, the far end of a great hall has no ceiling: a black opening high over the far wall (seen from 42132 looking east, hall h41099)
