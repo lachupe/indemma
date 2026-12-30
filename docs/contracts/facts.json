@@ -11583,6 +11583,7 @@
     "bake/tools/cave_owner_census.py",
     "src/shared/map/frame_land_file.gd:shell_plane",
     "src/runtime/world/instance_surround.gd",
+    "src/runtime/world/surround_mesh.gd",
     "src/runtime/world/surround_field.gd"
    ],
    "mirrors": [],
