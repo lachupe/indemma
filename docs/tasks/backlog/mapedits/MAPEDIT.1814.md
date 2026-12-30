@@ -1,0 +1,129 @@
+---
+id: "MAPEDIT.1814"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "7fe704819410e46d6fe2558e7655226a"
+requested_at: "2026-12-30T18:41:04Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "10947ad3"
+---
+
+# MAPEDIT.1814 — wolfgate needs to be a bit smaller, i would even say, inverted over Y axis, so that it is not that p
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "8345",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "8345"
+  },
+  "created_at": "2026-12-30T18:41:04Z",
+  "description": "wolfgate needs to be a bit smaller, i would even say, inverted over Y axis, so that it is not that peaky on this side",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 282580,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 122.4,
+      "looking_down_degrees": 15.9,
+      "position": [
+        6931.92,
+        62.48,
+        262.8
+      ]
+    },
+    "format": "webp",
+    "height": 1080,
+    "width": 1920
+  },
+  "request_id": "7fe704819410e46d6fe2558e7655226a",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          462,
+          -53
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          462,
+          -53,
+          10.8967390060425
+        ]
+      },
+      "key": "mume:15758418",
+      "map_id": "8345",
+      "mmapper_cell": [
+        462,
+        -54,
+        0
+      ],
+      "name": "At the Wolf Gate"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "10947ad3",
+    "client_version": "0.6.0",
+    "world_key": "",
+    "received_at": "2026-12-30T18:41:11.317Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands low on the rock slopes, looking southeast (heading 122.4°, between east and south) and tilted down about 16°, at height y≈62. The viewed room is At the Wolf Gate (map id 8345), which has exits east and west.
+
+**What is drawn:**
+- **Ground:** Grey stone cliffs fill the foreground and both sides. A pale dirt track winds up the centre-left, passing a small figure (likely the player, Agronom) near the middle.
+- **Central feature (right of centre, mid-to-foreground):** A tall dark grey block with a stepped, slightly overhanging top slab. Its bottom edge sits near ground level with a dark shadow beneath. This is the most likely "wolf gate" structure.
+- **Right:** A large pale grey wedge with a sharp angled edge, rising behind the dark block.
+- **Left:** Tan and brown rock spires clustered on the slope, and a grey cliff face.
+- **Distance:** A flat green-grey plain with a lake or river, a dark blue-grey tower, a ruined structure on the left, and the "Mirkwood" label drawn over the plain.
+- **Sky:** Pale blue. Thin yellow lines and a yellow arrow cross the scene, probably exit or path markers.
+
+**What looks wrong against the request:** The request asks that the wolf gate be smaller and flipped over the Y axis so the peak is not on this side. The dark block's top is the peaked, overhanging part visible here, so it should be shrunk and inverted vertically. I can't confirm the exact shape from this angle.
+
+**Also seen:** The yellow marker lines look like floating exit arrows rather than attached geometry. The dark block's base seems to hover slightly above the rock. The chat log shows several queued mapedit "add a picture" requests, which are unrelated to the model.
+
+**Likely target:** At the Wolf Gate (map id 8345). Confidence is high for the room. Confidence is moderate that the dark central block is the piece meant by "wolfgate," since the bug-report text and framing point to it.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1814.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
