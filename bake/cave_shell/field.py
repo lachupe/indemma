@@ -1129,8 +1129,9 @@ class StoreyField:
         self.mouths = [(r, d, R.across(place, r.id, o, d)) for r, d, _w, o in ways if self.end(r, o, d) == R.OPEN_END]
         self.openings = [s for s in (into_built(place, r.id, o, d) for r, d, _w, o in ways) if s is not None]
         self.openings += [side for k, _other, side, _at in passage_openings(place) if k in ids]
-        holed = [into_built(place, r.id, o, d) for r, d, _w, o in ways if holes_through.covers(isles.of(self), *R.side_point(r, d), d)]
-        self.unwalled = [side for side in self.openings if side not in holed]
+        holed = [(r, d, o) for r, d, _w, o in ways if holes_through.covers(isles.of(self), *R.side_point(r, d), d)]
+        self.unwalled = [side for side in self.openings if side not in [into_built(place, r.id, o, d) for r, d, o in holed]]
+        self.holed_lines = {line for r, d, o in holed for line in [*stub_lines(r, d), *([mouth_line(r, d)] if self.end(r, o, d) == R.OPEN_END else [])]}
         blind = [(r, d) for r, d, _w, o in ways if R.end_of(place, r.id, o, d) == R.OUT_END and not self.beside_shell(r, o, d)]
         self.way_ends = [way_end(r, d) for r, d in blind]
         self.blind_ends = [(R.side_point(r, d), d, end_half(r)) for r, d in blind]
@@ -1399,7 +1400,7 @@ class StoreyField:
         if self._guarded is None:
             self._guarded = []
             ribs = segments([row[2] for row in self.ribs])
-            for line in self.lines:
+            for line in [line for line in self.lines if line not in self.holed_lines]:
                 n = max(2, int(np.hypot(line[2] - line[0], line[3] - line[1]) / 0.5) + 1)
                 x, y = np.linspace(line[0], line[2], n), np.linspace(line[1], line[3], n)
                 near = (nearest(segment_rows, ribs, x, y) < RIB_HALF + WALK_CLEAR).any()

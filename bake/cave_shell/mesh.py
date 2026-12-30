@@ -2117,6 +2117,7 @@ def build(f, seed=SEED):
     top, M, _floor, _ce = rock_top(f, CX, CY, CF, seed, floor, CE)
     built = in_built(f, CX, CY)
     cap = cap_mesh(f, CX, CY, CF, top, M, lambda x, y: rock_top(f, x, y, f(x, y), seed)[0])
+    (rim, cap), _ = openings.cut(isles.of(f), level, [(rim, None), (cap, None)])
     bed = bed_mesh(f, CX, CY, CF, M, top, water_bed(f, CX, CY, floor), built, rim)
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed,
              "end": end, "end_high": end_high}

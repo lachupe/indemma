@@ -121,6 +121,12 @@ class Hall(unittest.TestCase):
         self.assertIsNone(first_hit(self.parts, self.at(8.0, 2.0, CELL), self.at(0.0, 2.0, CELL)))
         self.assertIsNotNone(first_hit(self.parts, self.at(8.0, 7.0, CELL), self.at(0.0, 7.0, CELL)))
 
+    def test_nothing_of_the_wall_hangs_inside_a_mouth_over_its_floor(self):
+        for east in np.arange(0.2, INSET + 2.0, 0.2):
+            for north in np.arange(CELL - 2.5, CELL + 2.6, 0.5):
+                with self.subTest(east=east, north=north):
+                    self.assertIsNone(first_hit(self.parts, self.at(east, 4.5, north), self.at(east, 1.0, north)))
+
     def test_a_raised_opening_is_open_over_its_sill_and_whole_under_it(self):
         self.assertIsNone(first_hit(self.parts, self.at(CELL, 10.0, 8.0), self.at(CELL, 10.0, 0.0)))
         self.assertIsNotNone(first_hit(self.parts, self.at(CELL, 6.0, 8.0), self.at(CELL, 6.0, 0.0)))
@@ -158,6 +164,39 @@ class WayThroughAnOpening(unittest.TestCase):
                 start = (self.x0 + east, 2.0, -(self.y0 + WIDE - 4.0))
                 self.assertIsNotNone(first_hit(self.parts, start, (start[0], 2.0, -(self.y0 + WIDE + 12.0))))
                 self.assertTrue(heights_over(self.parts["floor"], self.x0 + east, self.y0 + WIDE + 4.0))
+
+
+class MouthOnAWay(unittest.TestCase):
+    OFF = 2.5
+
+    @classmethod
+    def setUpClass(cls):
+        rooms = [room(i + 1, x, y, dark=DARK) for i, (x, y) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1)))]
+        p = place(rooms, [("1", "2"), ("1", "3"), ("2", "4"), ("3", "4")])
+        for r in p.rooms.values():
+            r.unseen = True
+        p.rooms["5"] = room(5, 0, 2, owner="built")
+        p.stubs.append(("3", R.STEP["north"], "open", "5"))
+        near = WIDE - cls.OFF
+        line = [LINE[0], LINE[1], (LINE[2][0], near), (LINE[3][0], near)]
+        row = {"rooms": ["1", "2", "3", "4"], "isles": [], "openings": [dict(MOUTH, side="north", at=CELL / 2)],
+               "outline": [[x, y, 0] for x, y in line]}
+        p.isles = isles.isles_of(p.rooms, {}, p.links, {"hall": row})
+        cls.parts = mesh.build(StoreyField(p, 0))
+        cls.x0, cls.y0 = p.isles[0].boxes[0][:2]
+
+    def north(self, height, to):
+        x = self.x0 + CELL / 2
+        return first_hit(self.parts, (x, height, -(self.y0 + WIDE - 12.0)), (x, height, -(self.y0 + to)))
+
+    def test_the_way_goes_through_to_the_side_on_a_floor(self):
+        self.assertIsNone(self.north(2.0, WIDE))
+        self.assertTrue(heights_over(self.parts["floor"], self.x0 + CELL / 2, self.y0 + WIDE - 1.0))
+
+    def test_over_the_mouth_the_wall_stands_as_the_outline_has_it_with_no_slot_to_the_side(self):
+        for height in (8.0, 16.0, 30.0):
+            with self.subTest(height=height):
+                self.assertIsNotNone(self.north(height, WIDE - 1.0))
 
 
 if __name__ == "__main__":
