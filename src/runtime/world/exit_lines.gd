@@ -360,7 +360,8 @@ func ends_at(window: MapWindow, id: String, direction: String) -> PackedVector3A
 		var at: Vector3 = place * (NORMALS[side] * Grid.SIZE * 0.5) + Vector3.UP * LIFT
 		var turn: Vector3 = place * (NORMALS[side] * (Grid.SIZE * 0.5 + STUB)) + Vector3.UP * LIFT
 		return PackedVector3Array([at, turn])
-	var well: Vector3 = window.ground_placement(id) * stairwell(window, id, direction) + Vector3.UP * LIFT
+	var climb := ModelTop.way_in_room(window.catalogue, id, direction)
+	var well: Vector3 = (place * climb if climb.is_finite() else window.ground_placement(id) * stairwell(window, id, direction)) + Vector3.UP * LIFT
 	return PackedVector3Array([well, well])
 
 func stairwell(window: MapWindow, id: String, direction: String) -> Vector3:

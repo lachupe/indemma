@@ -11930,6 +11930,30 @@
    "state": "settled"
   },
   {
+   "id": "room.model_top",
+   "sees": "a room that is the top of a model standing on the room below it: where on the model the player, the crowd and the things on the ground stand and at what height, where its way up and down begins and ends, and the path a figure climbs between the two rooms",
+   "stage": "6 game",
+   "owner": "src/runtime/world/model_top.gd:height",
+   "record": "data/places/model_tops.json `tops`",
+   "readers": [
+    "src/runtime/app/walker.gd",
+    "src/runtime/app/navigator.gd",
+    "src/runtime/app/room_steps.gd",
+    "src/runtime/rooms/ground_field.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/world/exit_lines.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/model_top_smoke.gd",
+    "tests/model_top_walk_smoke.gd"
+   ],
+   "drawn_check": "tests/model_top_walk_smoke.gd asks the drawn model's own triangles for the height of the top and of the climb",
+   "ticket": "FIX.2410",
+   "state": "settled"
+  },
+  {
    "id": "house.legend_garden",
    "sees": "whether a legend home is a garden in a town that has the town look: a legend home (house.plot_design) whose layout space record says door_look garden (its rooms' names a garden, layout_placement.GARDEN_WORDS) and whose parent town frame has a row in data/house_kit/plot_houses.json `towns`. One record in the layout's space, read alike by bake and game: it takes no plot house and stands as wall-kit walls and gate under the open sky inside and out with no lid, its wall face on the closed-side line (HouseKitCrown.PROUD outside the cell); the sky over its rooms is not read from this record: the sky is asked while the layout is built, before a home's legend_house and garden record exist, so a garden's rooms are open by the terrain's and sun's answer, or by a hand row in the `open` table of data/house_kit/house_types.json (bake sky.py and the found SkyRule both read that one table; 3874, 102587 and 102596 are open by it, 102594 and 108508 need no row); any other legend home takes its stored plot house or its roofed kit house",
    "stage": "3 bake layout and the game",

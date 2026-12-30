@@ -237,8 +237,8 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1, walked
 	ports.body.actor.visible = true
 	show_observed()
 	var view: MapRoomView = ports.map.window().view_of(id)
-	ports.ui.objects_view.keep_in = func(at: Vector3) -> Vector3: return walker.hold_on_floor(id, RoomArea.hold_in(ports.map.window().view_of(id), at))
-	ports.ui.objects_view.set_anchor(ports.map.window().in_room(id, RoomArea.of(view).stand) if view != null else ports.map.window().center(id), PlayScale.figure(ports.map.window(), id),
+	ports.ui.objects_view.keep_in = func(at: Vector3) -> Vector3: return walker.hold_on_floor(id, RoomArea.hold_in(ports.map.window().view_of(id), at) if walker.top_of(id) == null else at)
+	ports.ui.objects_view.set_anchor(walker.seated(id, ports.map.window().in_room(id, RoomArea.of(view).stand) if view != null else ports.map.window().center(id)), PlayScale.figure(ports.map.window(), id),
 		func(at: Vector3) -> float: return walker.ground_field().stand_y(at.x, at.z, at.y, at.y),
 		func() -> int: return walker.ground_field().shaped_version())
 	if body_observed():
@@ -360,13 +360,13 @@ func room_dressed(id: String) -> void:
 	if step_clear(id):
 		return
 	var occupants: RoomOccupants = ports.session.occupants
-	if walker.floor_rect(id) != occupants.room_rect or occupants.ground_view != ports.map.window().view_of(id):
+	if walker.floor_rect(id) != occupants.room_rect or occupants.ground_view != walker.crowd_view(id):
 		place_people(id)
 
 func step_clear(id: String) -> bool:
 	var view: MapRoomView = ports.map.window().view_of(id)
 	var actor: EntityView = ports.body.actor
-	if view == null or view.bridge or StandClear.is_free(StandClear.solids(view), actor.bound_for()):
+	if view == null or view.bridge or walker.top_of(id) != null or StandClear.is_free(StandClear.solids(view), actor.bound_for()):
 		return false
 	actor.move_to(walker.player_spot(id, ports.body.came_from()), RoomOccupants.WALK_SECONDS)
 	place_people(id)
@@ -382,12 +382,16 @@ func place_people(id: String) -> void:
 	FrameBudget.begin(&"step.people.doors")
 	ports.session.occupants.doors = walker.doors_of(id)
 	FrameBudget.end(&"step.people.doors")
-	ports.session.occupants.ground_view = ports.map.window().view_of(id)
+	ports.session.occupants.ground_view = walker.crowd_view(id)
 	ports.session.occupants.water_at = func(at: Vector3) -> String: return walker.water_at(id, at)
 	ports.session.occupants.stand_player = func(at: Vector3) -> Vector3: return walker.on_drawn_ground(at, id)
 	ports.session.occupants.ground = walker.ground_field()
-	ports.session.occupants.set_anchor(ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "mobs"))
-	ports.session.occupants.set_spots(ports.map.window().role_spots(id), ports.map.window().spot(id, "group"), TypedRead.flag(TypedRead.dict(ports.map.window().places(id), "spot:group"), "by_hand"))
+	ports.session.occupants.set_anchor(walker.seated(id, ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "mobs")))
+	var roles: Dictionary = ports.map.window().role_spots(id)
+	for role: String in roles:
+		var plate: Vector3 = roles[role]
+		roles[role] = walker.seated(id, plate)
+	ports.session.occupants.set_spots(roles, walker.seated(id, ports.map.window().spot(id, "group")), TypedRead.flag(TypedRead.dict(ports.map.window().places(id), "spot:group"), "by_hand"))
 	ports.session.occupants.set_water(walker.room_water(id))
 	ports.session.occupants.set_room_scale(PlayScale.figure(ports.map.window(), id))
 	var crowd: Dictionary = ports.map.window().places(id).get("spot:mobs", {})

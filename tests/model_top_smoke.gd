@@ -1,0 +1,53 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const STEEPEST: float = 50.0
+const LONGEST: float = 2.0
+const RISE: float = 0.6
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check_record(key: String, top: ModelTop) -> void:
+	check(not top.foot.is_empty() and not top.gem.is_empty() and top.climb.size() >= 2, key + " names its model, the room below and a climb")
+	var columns: int = TypedRead.arr_of(top.heights[0]).size()
+	check(top.heights.size() >= 2 and columns >= 2, key + " has a grid of heights")
+	check(top.heights.all(func(line: Variant) -> bool: return TypedRead.arr_of(line).size() == columns), key + " has a full grid")
+	for i: int in range(1, top.climb.size()):
+		var on := top.climb[i] - top.climb[i - 1]
+		check(on.length() <= LONGEST and rad_to_deg(atan2(absf(on.y), Vector2(on.x, on.z).length())) <= STEEPEST, "%s climbs in steps a figure can take, at %d" % [key, i])
+	var last := top.climb[-1]
+	check(absf(top.height(last) - last.y) <= RISE, key + " climbs onto its top")
+
+func check_place() -> void:
+	var top := ModelTop.read({"foot": "below", "gem": "rock", "corner": [-2.0, 1.0], "step": 2.0,
+		"heights": [[10.0, 12.0, 12.0], [10.0, 12.0, 14.0]], "climb": [[3.0, 0.0, 0.0], [0.0, 11.0, 2.0]]})
+	top.room = "above"
+	top.place = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(100.0, 5.0, 50.0))
+	var at := func(x: float, z: float) -> Vector3: return top.place * Vector3(x, 0.0, z)
+	check(is_equal_approx(top.height(at.call(-1.0, 1.0) as Vector3), 16.0), "a height lies between its corners")
+	check(is_equal_approx(top.height(at.call(1.0, 3.0) as Vector3), 18.0), "the far corner of the grid is read")
+	check(is_equal_approx(top.height(at.call(9.0, 9.0) as Vector3), 19.0), "past the edge the edge's height holds")
+	check(top.holds(top.middle()) and top.rect().has_point(Vector2(top.middle().x, top.middle().z)), "the middle is on the top")
+	check(top.rect().size.is_equal_approx(Vector2(2.0, 4.0)), "a turned model turns its top")
+	check(not top.holds(at.call(-2.0, 2.0) as Vector3), "a body stays off the edge")
+	check(top.carries(top.middle()) and not top.carries(top.middle() + Vector3.DOWN * 10.0), "the ground under the model is not its top")
+	var up := top.route("below", "above")
+	var down := top.route("above", "below")
+	down.reverse()
+	check(up.size() == 2 and up == down, "the same way up and down")
+	check(up[-1].is_equal_approx(top.place * top.climb[-1]), "the climb ends on the top")
+	check(top.route("elsewhere", "above").is_empty(), "only the room below climbs it")
+	var field := GroundField.new()
+	field.top = top
+	var stood := top.middle()
+	check(is_equal_approx(field.stand_y(stood.x, stood.z, stood.y + 0.5, NAN), stood.y), "everyone up there stands on the model")
+	check(is_equal_approx(field.stand_y(stood.x, stood.z, 0.0, 1.0), 1.0), "those below do not")
+
+func run() -> void:
+	var rows := ModelTop.rows()
+	check(not rows.is_empty(), "the record is read")
+	for key: String in rows:
+		check_record(key, ModelTop.read(TypedRead.dict(rows, key)))
+	check_place()
+	end_test()

@@ -1034,3 +1034,5 @@ model_leaf_smoke fast
 tower_found_doors_smoke fast
 graded_hall_map_smoke map
 graded_hall_smoke fast
+model_top_smoke fast
+model_top_walk_smoke map

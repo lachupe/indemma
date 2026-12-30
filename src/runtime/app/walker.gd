@@ -40,7 +40,35 @@ func water_at(id: String, at: Vector3) -> String:
 var _figures := FigureWalk.new()
 
 func ground_field() -> GroundField:
-	return _figures.walk_field(ports.map.catalogue(), ports.map.window(), land)
+	var field := _figures.walk_field(ports.map.catalogue(), ports.map.window(), land)
+	field.top = top_of(ports.body_view.body_room)
+	return field
+
+var _top: ModelTop = null
+var _top_asked: Array = []
+
+func top_of(id: String) -> ModelTop:
+	var window: MapWindow = ports.map.window()
+	if window == null:
+		return null
+	var asked: Array = [id, window.catalogue, window.active_frame, window.origin]
+	if asked != _top_asked:
+		_top_asked = asked
+		_top = ModelTop.atop(window.catalogue, id, window.active_frame, window.origin)
+	return _top
+
+func climb_of(id: String) -> ModelTop:
+	var window: MapWindow = ports.map.window()
+	return ModelTop.climbed(window.catalogue, id, window.active_frame, window.origin) if window != null else null
+
+func crowd_view(id: String) -> MapRoomView:
+	return ports.map.window().view_of(id) if top_of(id) == null else null
+
+func seated(id: String, at: Vector3) -> Vector3:
+	var top := top_of(id)
+	if top == null:
+		return at
+	return top.on_top(hold_on_floor(id, top.middle() + at - ports.map.window().center(id)))
 
 func drawn_field() -> GroundField:
 	return _figures.drawn(ports.map.catalogue(), ports.map.window(), land_now)
@@ -78,6 +106,9 @@ func body_water(figure: EntityView, id: String, seconds: float) -> void:
 			figure.set_water(kind))
 
 func floor_rect(id: String) -> Rect2:
+	var top := top_of(id)
+	if top != null:
+		return top.rect()
 	var cell: Rect2 = RoomOccupants.floor_rect_of(ports.map.window().placement(id))
 	var view: MapRoomView = ports.map.window().view_of(id)
 	var deck: Node3D = FigureFloor.deck_of(view)
@@ -270,6 +301,17 @@ func roof_route(from: String, to: String) -> PackedVector3Array:
 	var catalogue := ports.map.catalogue()
 	return RoofWalk.route(RoofWalk.of(catalogue, from), RoofWalk.of(catalogue, to), window.center(from), window.center(to))
 
+func climb_model(figure: EntityView, climb: PackedVector3Array, to: String, duration: float) -> Vector3:
+	var spot := player_spot(to, "")
+	var towards := RectIndex.flat(climb[-1] - climb[0])
+	var path := ground_path(figure.position, climb[0]) if top_of(to) != null else PackedVector3Array()
+	path.append_array(climb)
+	path.append_array(PackedVector3Array([spot]) if top_of(to) != null else ground_path(climb[-1], spot))
+	size_at_door(figure, to, duration)
+	figure.face_towards(towards)
+	figure.move_path(path, duration)
+	return towards.normalized()
+
 func walk_into(figure: EntityView, from: String, to: String, duration: float, walked: String = "") -> Vector3:
 	settle_size(figure)
 	var ridge := roof_route(from, to)
@@ -278,6 +320,10 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		figure.face_towards(ahead)
 		figure.move_path(ridge, duration)
 		return ahead
+	var top := climb_of(to)
+	var climb := top.route(from, to) if top != null else PackedVector3Array()
+	if not climb.is_empty():
+		return climb_model(figure, climb, to, duration)
 	var way: String = step_way(from, to, walked)
 	if way == "enter" or way == "leave":
 		var arrive: String = arrival_side(from, to)
@@ -693,6 +739,9 @@ func arrival_side(from: String, to: String) -> String:
 	return str(RectIndex.crossing(ports.map.catalogue().layout, from, to).get("arrive", ""))
 
 func player_spot(id: String, came_from: String) -> Vector3:
+	var top := top_of(id)
+	if top != null:
+		return top.middle()
 	return on_drawn_ground(cleared_spot(id, came_from, off_ways(id, spot_in_room(id, came_from))), id)
 
 func off_ways(id: String, point: Vector3) -> Vector3:
@@ -723,6 +772,9 @@ func cleared_spot(id: String, came_from: String, point: Vector3) -> Vector3:
 func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 	if ports.map.catalogue() == null or ports.map.window() == null:
 		return point
+	var top := top_of(room) if not room.is_empty() else null
+	if top != null:
+		return top.on_top(point)
 	var view: MapRoomView = ports.map.window().views.get(room) if not room.is_empty() else null
 	var roof := (view.roof_walk if view != null else RoofWalk.of(ports.map.catalogue(), room)) if not room.is_empty() else null
 	if roof != null:
@@ -873,6 +925,10 @@ func stairwell_box(id: String, way: String) -> AABB:
 		Vector3(rect.size.x, top - bottom, rect.size.y))
 
 func stair_point(id: String, direction: String) -> Vector3:
+	var top := climb_of(id)
+	var climb := top.mouth(ports.map.catalogue(), id, direction) if top != null else Vector3.INF
+	if climb.is_finite():
+		return climb
 	var anchors: Dictionary = ports.map.window().places(id)
 	if anchors.has("exit:" + direction):
 		var anchor: Dictionary = anchors["exit:" + direction]
