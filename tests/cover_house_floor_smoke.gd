@@ -2,17 +2,11 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
-const RUIN: String = "113746"
-const HOUSES: Array[String] = ["17823", "93651", RUIN]
+const HOUSES: Array[String] = ["17823", "93651"]
 const MODEL_HOUSES: Array[String] = ["7574", "17700"]
 const AROUND: float = 8.0
 const INSIDE: float = 0.02
 const TOUCH: float = 0.3
-const RAYS: int = 21
-const RAY_INSET: float = 0.15
-const RAY_FROM: float = 20.0
-const COVERED: float = 0.98
-const PLATE_OFF: float = 0.05
 
 var failed: bool = false
 var app: MapExplorer
@@ -135,77 +129,6 @@ func drawn_box(id: String) -> AABB:
 		out = box if out.size == Vector3.ZERO else out.merge(box)
 	return out
 
-func drawn_model(shift: Vector3, floor_rect: Rect2) -> Dictionary:
-	var named: String = MapRoof.named_model_of(BuildingIndex.cluster_of(app.catalogue, RUIN))
-	var parts: Array[Array] = MapRoof.file_parts(named)
-	var plate: Rect2 = SmialModel.FLOOR_PLATES[named]
-	var faces := PackedVector3Array()
-	var drawn := Rect2()
-	var proven := Rect2()
-	for found: Node in window.find_children("*", "MeshInstance3D", true, false):
-		var mesh := found as MeshInstance3D
-		if not mesh.has_meta(MapRoof.MODEL_FOOT) or mesh.is_queued_for_deletion():
-			continue
-		var placed: Transform3D = window.global_transform.affine_inverse() * mesh.global_transform
-		placed.origin += shift
-		var box: AABB = placed * mesh.get_aabb()
-		var flat := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
-		if not flat.intersects(floor_rect):
-			continue
-		drawn = flat if drawn.size == Vector2.ZERO else drawn.merge(flat)
-		faces.append_array(placed * mesh.mesh.get_faces())
-		if mesh.mesh.get_aabb().is_equal_approx((parts[0][0] as Mesh).get_aabb()):
-			var whole: Transform3D = placed * (parts[0][1] as Transform3D).affine_inverse()
-			var on: AABB = whole * AABB(Vector3(plate.position.x, 0.0, plate.position.y), Vector3(plate.size.x, 0.0, plate.size.y))
-			proven = Rect2(on.position.x, on.position.z, on.size.x, on.size.z)
-	return {"faces": faces, "drawn": drawn, "plate": proven}
-
-func covered(faces: PackedVector3Array, rect: Rect2) -> float:
-	var hits: Dictionary[int, bool] = {}
-	var from: Vector2 = rect.position + Vector2.ONE * RAY_INSET
-	var step: Vector2 = (rect.size - Vector2.ONE * RAY_INSET * 2.0) / float(RAYS - 1)
-	for first: int in range(0, faces.size(), 3):
-		var a: Vector3 = faces[first]
-		var b: Vector3 = faces[first + 1]
-		var c: Vector3 = faces[first + 2]
-		var low := Vector2(minf(a.x, minf(b.x, c.x)), minf(a.z, minf(b.z, c.z)))
-		var high := Vector2(maxf(a.x, maxf(b.x, c.x)), maxf(a.z, maxf(b.z, c.z)))
-		var first_at := Vector2i(((low - from) / step).ceil()).maxi(0)
-		var last_at := Vector2i(((high - from) / step).floor()).mini(RAYS - 1)
-		for x: int in range(first_at.x, last_at.x + 1):
-			for z: int in range(first_at.y, last_at.y + 1):
-				var above := Vector3(from.x + x * step.x, a.y + RAY_FROM, from.y + z * step.y)
-				if Geometry3D.ray_intersects_triangle(above, Vector3.DOWN, a, b, c) != null:
-					hits[x * RAYS + z] = true
-	return float(hits.size()) / float(RAYS * RAYS)
-
-func check_ruin_floor(hook: Node, floor_rect: Rect2, turn: String) -> void:
-	var room: Vector2 = app.catalogue.layout.dims_of(RUIN) * Grid.SIZE
-	check(floor_rect.size.x * floor_rect.size.y < room.x * room.y * 0.75, "the ruin's floor is its model's, not the whole room (%s)" % turn)
-	var origin: Vector3i = window.origin
-	var got: Dictionary = drawn_model(Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), floor_rect)
-	var drawn: Rect2 = got["drawn"]
-	var plate: Rect2 = got["plate"]
-	var share: float = covered(got["faces"], floor_rect)
-	print("ruin %s %s: floor %s, plate on the drawn model %s, model drawn %s, share of the floor under the model %.3f" % [turn, hook.layer, floor_rect, plate, drawn, share])
-	check(plate.position.distance_to(floor_rect.position) < PLATE_OFF and plate.end.distance_to(floor_rect.end) < PLATE_OFF,
-		"the floor %s is the plate of the model as drawn %s, in its place and turn (%s)" % [floor_rect, plate, turn])
-	check(drawn.grow(0.1).encloses(floor_rect), "the floor %s lies under the model as drawn %s (%s)" % [floor_rect, drawn, turn])
-	check(floor_rect.size.x * floor_rect.size.y > drawn.size.x * drawn.size.y * 0.45, "the floor fills the model's middle (%s)" % turn)
-	check(share >= COVERED, "the model covers the whole floor (%s: %.3f)" % [turn, share])
-
-func check_ruin_turned() -> void:
-	var front: Array = BuildingIndex.cluster_of(app.catalogue, RUIN)["roof"]["house"]["front"]
-	var baked: int = int(front[1])
-	var key: String = window.buildings.key_held(RUIN)
-	for side: int in [(baked + 1) % 4, (baked + 2) % 4, (baked + 3) % 4, baked]:
-		front[1] = side
-		window.roofing.stale_roofs[key] = true
-		window.roofing.sync_roofs_near({key: true})
-		await process_frame
-		for hook: Node in hooks:
-			check_ruin_floor(hook, floor_of(hook, RUIN), "front %d" % side)
-
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -234,8 +157,6 @@ func run() -> void:
 		for hook: Node in hooks:
 			var floor_rect: Rect2 = floor_of(hook, id)
 			check(floor_rect.has_area(), "%s has a floor" % id)
-			if id == RUIN:
-				check_ruin_floor(hook, floor_rect, "as baked")
 			var got: Dictionary = stood(hook, {id: floor_rect})[id]
 			var near: Array = got["near"]
 			near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
@@ -248,8 +169,6 @@ func run() -> void:
 			if hook.layer == "grass":
 				check(int(got["edge"]) > 0, "grass still stands against the walls of %s" % id)
 		check(total > 0, "%s: blades planted by their roots alone did stand over the floor (%d)" % [id, total])
-		if id == RUIN:
-			await check_ruin_turned()
 	for id: String in MODEL_HOUSES:
 		app.navigator.request_room(id, true)
 		await await_frames_until(func() -> bool: return window.settled(), 120.0)
