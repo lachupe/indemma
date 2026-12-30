@@ -46,7 +46,7 @@ const WARM_USER: PackedStringArray = ["cache", "shader_cache", "vulkan", "sync",
 ## tests/test_shared_statics.py holds that each names a static var its script declares (cache_dir and accent_look had
 ## moved to other scripts and mume_link's two were gone, so three were put back nowhere until 2026-11-05). ladybirds: a profile loaded sets it.
 const STATICS: Dictionary = {
-	"res://src/runtime/world/keeper_roles.gd": ["known_roles"],
+	"res://src/runtime/world/keeper_roles.gd": ["known_roles", "_role_by_name"],
 	"res://src/runtime/rooms/map_room_view.gd": ["listed_openings"],
 	"res://tools/found_gd/layout/space_rules_load.gd": ["cache_dir"],
 	"res://src/runtime/session/spider_comfort.gd": ["ladybirds"],

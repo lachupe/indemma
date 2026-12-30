@@ -199,6 +199,10 @@ func role_checks() -> void:
 	for name: String in roles:
 		var role: String = KeeperRoles.role_of(name)
 		check(role == roles[name], "%s keeps the role %s, not %s" % [name, roles[name] if not str(roles[name]).is_empty() else "none", role])
+	KeeperRoles.remember("a hobbit", "innkeeper")
+	check(KeeperRoles.role_of("a hobbit") == "innkeeper", "a name asked before is read again once it is said to keep a role")
+	KeeperRoles.remember("a hobbit", "")
+	check(KeeperRoles.role_of("a hobbit").is_empty(), "and once that is taken back")
 	notables.free()
 
 ## The default spot is ahead of the player whichever way they face and wherever they stand.
