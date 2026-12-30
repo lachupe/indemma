@@ -92,3 +92,7 @@ Split off: FIX.2418 (cave rock over the steps behind 5424's east door), FIX.2419
 - check: stairs_in_sight_smoke
 - source: <storage>/topics/mapfix-1230/review-2240-round2.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Note 2026-12-30
+
+Reviewed LAND at 82412f6484. Acceptance 1 (a clear doorway at 5424 east) is only half met: the dark is gone, the cave rock over the steps is FIX.2418. Pictures of 5424 west, 5425 west and 109560 north with the next bake's stairs are queued.
