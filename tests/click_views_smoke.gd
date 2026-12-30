@@ -108,8 +108,22 @@ func look_from(how: String) -> void:
 func aim(thing: String, how: String) -> Vector2:
 	var at: Vector2 = await aim_at(place(thing), how)
 	if how == THIRD:
-		at = await aim_at(place(thing), how)
+		check(await follow_to_mark(thing), "the mouse follows the %s to the mark" % thing)
 	return root.get_camera_3d().unproject_position(place(thing)) if how == HIGH else at
+
+func follow_to_mark(thing: String) -> bool:
+	for step: int in range(600):
+		var camera: Camera3D = root.get_camera_3d()
+		var stood: Transform3D = camera.global_transform
+		await settle(1)
+		var error: Vector2 = camera.unproject_position(place(thing)) - root.get_visible_rect().get_center()
+		if error.length() < 4.0:
+			if stood.is_equal_approx(camera.global_transform):
+				return true
+			continue
+		app.rig.turn_by(error.limit_length(200.0) * 0.1)
+		app.rig.update_camera()
+	return false
 
 func aim_at(target: Vector3, how: String) -> Vector2:
 	if how == FIRST:
