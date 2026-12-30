@@ -11,11 +11,12 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "tests/test_side_kits.py"
 deep_check: "pictures of 8036, 8037 and 8050 on the baked main"
 landed: "972d1fba14e7 2026-12-30"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
 stage: "in-progress"
 branch: "mapedit/1808-front-panels-1230"
 worktree: "mume3d-me-rvfront"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvfront", "branch": "mapedit/1808-front-panels-1230", "started": "2026-12-30T20:47:09Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
+review: {"reviewer": "afe52700777f56509", "model": "opus", "day": "2026-12-30", "sha": "8f415ab952de", "verdict": "land", "check": ["test_hillside.py"], "source": "<storage>/topics/mapfix-1230/review-1808.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1808 — Rivendell, match the front stone panels over the entrance arch
@@ -80,3 +81,14 @@ Branch mapedit/1808-front-panels-1230 @ 11c883e813b4ebce6f623b62a0d9f8cfe8644fc5
 ## Review answered
 
 Pushed 8f415ab952 on mapedit/1808-front-panels-1230. The level ground beside a house now stops where a lane of its storey begins: lane 105227 has 32 pieces again, the floating bay is gone, 8058 stays level. Rule 5.16 and two tests added. Needs a bake (bake.needs: side_frames.py). No picture seen.
+
+## Independent review 2026-12-30 · 8f415ab952de · afe52700777f56509
+
+- reviewer: afe52700777f56509
+- model: opus
+- day: 2026-12-30
+- sha: 8f415ab952de
+- verdict: land
+- check: test_hillside.py
+- source: <storage>/topics/mapfix-1230/review-1808.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
