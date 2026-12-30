@@ -139,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 <keep>/finds/request-pictures/MAPEDIT.1814.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
 
 Capture rooms: 8345
+
+## User's word 2026-12-30
+
+Asked "Should I take the Wolf Gate from Bugfixing and build it?", the user: "Yes, please". Taken by Mapedit and small map fixes.
