@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Ost-in-Edhil worker"
 verification: {"visual": "From both banks and both bridges one stretch of water is seen with the workshops on both sides, and nothing overlaps", "scenario": "The four ways between the banks and the water meet and every other way leads where it did"}
 topic_plan: "self"
 fast_check: "tests.test_specs_apply"
 deep_check: "place_by_hand.py check on the applied spec; routes, overlaps and rock looks in memory"
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+stage: "in-progress"
+branch: "mapedit/edhil-workshops"
+worktree: "mume3d-edhil-workshops"
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-edhil-workshops", "branch": "mapedit/edhil-workshops", "started": "2026-12-30T17:23:36Z"}
 ---
 
 # MAPEDIT.1813 — Ost-in-Edhil: the workshops stand on both banks of the water (13359 to 13374 five cells south, one storey up)
