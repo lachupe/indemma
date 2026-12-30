@@ -92,3 +92,7 @@ Branch fix/1324-huts-1224 @ 20d1d294d7, pushed, not gated, no PLEASE LAND. door_
 - remaining: bake, then pictures of 13233-13235: two round huts facing west, no door piece between
 - source: storage/verify-queue/review-repaired-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## House kit check 2026-12-30
+
+Stays open. In tonight's world 13234 has no hut, but 13235 still has one though it should be an open yard.
