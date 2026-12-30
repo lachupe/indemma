@@ -239,7 +239,7 @@ func put_meta(source: Mesh, name: StringName, value: Variant) -> void:
 
 func planned_deck(id: String) -> void:
 	var plans: RoomPlans = app.window.plans
-	var source: Mesh = NatureMeshes.mesh(PropLooks.bridge_model(OverlayKeys.stable_key(app.catalogue, id)))
+	var source: Mesh = NatureMeshes.mesh(BridgeCatalogue.model(OverlayKeys.stable_key(app.catalogue, id)))
 	check(source != null, "%s: its bridge has a model" % id)
 	if source == null:
 		return
@@ -280,7 +280,7 @@ func planned_deck(id: String) -> void:
 	app.window.retire(view)
 
 func bridge_source(id: String) -> Mesh:
-	return NatureMeshes.mesh(PropLooks.bridge_model(OverlayKeys.stable_key(app.catalogue, id)))
+	return NatureMeshes.mesh(BridgeCatalogue.model(OverlayKeys.stable_key(app.catalogue, id)))
 
 func carves(source: Mesh, on_main: bool) -> Vector2i:
 	var found := Vector2i.ZERO

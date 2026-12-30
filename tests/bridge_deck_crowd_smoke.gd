@@ -38,16 +38,16 @@ func check_armed() -> Array[Vector2i]:
 	for id: String in app.catalogue.room_table.ids():
 		if not BakedRooms.flag(app.catalogue, id, "bridge"):
 			continue
-		var facts: RoomWalls = ShellFacts.of(app.catalogue, app.overlay, id, null)
+		var facts: RoomWalls = ShellFacts.of(app.catalogue, app.overlay, id)
 		var known: Array[Dictionary] = KnownWays.side_facts(app.catalogue, id, DiscoveryPolicy.of(app.catalogue))
 		var slot: Dictionary = slot_of(id, facts)
 		var openings: Array = TypedRead.arr(slot, "openings")
 		var rects: Array[Rect2] = DeckSpans.deck_rects(int(slot.get("turn", 0)), openings, width)
-		var level: bool = not DeckArms.level_deck(app.catalogue, app.overlay, id).is_empty()
+		var level: bool = not DeckWays.level_deck(app.catalogue, app.overlay, id).is_empty()
 		for side: int in range(4):
 			var out: Vector3 = Basis(Vector3.UP, -float(slot["yaw"])) * OUTWARD[side]
 			var dry: bool = TypedRead.arr(known[side], "targets").any(
-				func(other: Variant) -> bool: return DeckArms.dry(app.catalogue, id, str(other)))
+				func(other: Variant) -> bool: return DeckWays.dry(app.catalogue, id, str(other)))
 			var has_arm: bool = openings.any(func(row: Vector3) -> bool: return DeckSpans.is_arm(row) and row.z * out.z > 0.5)
 			check(not has_arm or (dry and level), "%s: an arm %s leads only to a known dry way off a level deck" % [id, Grid.SIDES[side]])
 			if dry and level:
@@ -70,7 +70,7 @@ func slot_of(id: String, facts: RoomWalls) -> Dictionary:
 	room.shell_facts = facts
 	for closed: Dictionary in facts.sides:
 		room.open_sides.append(bool(closed[ShellFacts.OPENED if bool(closed[ShellFacts.SEGMENTED]) else ShellFacts.OPENING]))
-	var slot: Dictionary = PropSlots.span_slot(room, Grid.SIDES.find(PropNames.side_of(DeckArms.deck_of(app.catalogue, app.overlay, id))))
+	var slot: Dictionary = PropSlots.span_slot(room, Grid.SIDES.find(PropNames.side_of(DeckWays.deck_of(app.catalogue, app.overlay, id))))
 	room.free()
 	return slot
 

@@ -1,6 +1,50 @@
 class_name WayKnowledge
 extends RefCounted
 
+func discovering() -> bool:
+	return false
+
+func mapped(_id: String) -> bool:
+	return true
+
+func drawn(_id: String) -> bool:
+	return true
+
+func building_drawn(_map: MapCatalogue, _frame: StringName, _cell: Vector3i) -> bool:
+	return true
+
+func side_concealed(_row: Dictionary) -> bool:
+	return false
+
+func houses_standing(_map: MapCatalogue) -> Dictionary[String, String]:
+	return {}
+
+func house_parted(_map: MapCatalogue, _rooms: Array) -> bool:
+	return false
+
+func house_shut(_map: MapCatalogue, _rooms: Array, _kept: Callable) -> bool:
+	return false
+
+func exits(map: MapCatalogue, id: String) -> Dictionary:
+	return shown_exits(map, id)
+
+func shown_exits(map: MapCatalogue, id: String) -> Dictionary:
+	var shown: Dictionary = {}
+	for direction: String in map.room_table.exits(id):
+		if not way_unknown(map, id, direction):
+			shown[direction] = map.room_table.exit_of(id, direction)
+	return shown
+
+func known_outgoing(map: MapCatalogue, id: String, direction: String) -> Array[String]:
+	if way_unknown(map, id, direction):
+		return []
+	return map.room_table.outgoing(id, direction)
+
+func known_targets(map: MapCatalogue, id: String, direction: String) -> Array[String]:
+	if way_unknown(map, id, direction):
+		return []
+	return map.room_table.leads(id, direction)
+
 func way_unknown(_map: MapCatalogue, _id: String, _direction: String) -> bool:
 	return false
 

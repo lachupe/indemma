@@ -1946,6 +1946,35 @@
     }
    }
   },
+  "wall_facts": {
+   "modules": [
+    "bake.wall_facts",
+    "bake.wall_facts.produce"
+   ],
+   "imports": {},
+   "code": {
+    "wall_facts": {
+     "python": [
+      "bake.wall_facts.produce"
+     ]
+    }
+   },
+   "rows": {
+    "wall_facts": {
+     "code": "wall_facts",
+     "godot": [
+      "bake/wall_facts/produce.gd"
+     ],
+     "data": [
+      "data/props/imported_pieces.json",
+      "data/props/rules.json",
+      "data/world/bake.json",
+      "data/world/map_lineage.json",
+      "data/world/rule_settings.json"
+     ]
+    }
+   }
+  },
   "side_chunks": {
    "modules": [
     "bake.side_chunks",

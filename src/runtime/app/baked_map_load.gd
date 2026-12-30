@@ -79,6 +79,10 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	var why: String = BakedWorld.lay(catalogue, loaded.overlay, surface)
 	if why.is_empty():
 		why = BakedEdges.of(catalogue).refused
+	if why.is_empty():
+		var walls_at: int = Time.get_ticks_usec()
+		why = WallFacts.open(catalogue)
+		loaded.timings["wall_facts_ms"] = _ms_since(walls_at)
 	if not why.is_empty():
 		return _failed(loaded, progress, "layout", why)
 	if surface.loaded and MapBake.fits(surface, catalogue):
@@ -88,7 +92,8 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	PeopleFloor.read_ahead(catalogue)
 	loaded.timings["people_floors_ms"] = _ms_since(floors_at)
 	Prof.end("load.people_floors")
-	_end(loaded, progress, "layout", "layout_ms", at, {"done": loaded.layout.frames.spaces.size(), "people_floors_ms": loaded.timings["people_floors_ms"]})
+	_end(loaded, progress, "layout", "layout_ms", at, {"done": loaded.layout.frames.spaces.size(), "people_floors_ms": loaded.timings["people_floors_ms"],
+		"wall_facts_ms": loaded.timings["wall_facts_ms"]})
 	if opts.ground_prep.is_valid():
 		at = _begin(progress, "ground")
 		loaded.ground = opts.ground_prep.call(catalogue, loaded.layout, loaded.overlay)

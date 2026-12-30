@@ -52,8 +52,9 @@ data, and it is kept even when nothing draws it yet.
 *Held by* review. *From* 0055, 0526.
 
 **1.6 Steps are Python.** Godot makes a result only in `8f`, because the land painter is a shader, and it draws the land there once so that no
-player's computer has to; and in `8g`, because the game's own `GroundRaster` is to have no twin in Python (0350). `8t` still builds the rooms in Godot; it is to become Python. One more
-step with Godot needs the user's word. Godot hands its result to its Python driver and never writes the store.
+player's computer has to; and in `8g`, because the game's own `GroundRaster` is to have no twin in Python (0350). And in `8r`, because the wall rules are the
+game's own: the player's finds change the walls while they play, so the game keeps them, and Python is to have no twin (the user, 2026-12-30, BAKE.207).
+`8t` still builds the rooms in Godot; it is to become Python. One more step with Godot needs the user's word. Godot hands its result to its Python driver and never writes the store.
 *Held by* `test_bake_rules_page.Steps.test_godot_starts_only_where_the_page_says`. *From* 0350, 0458, 0526.
 
 **1.7 A stopped bake goes on where it was.** A step that is stopped leaves the store as it was, or with finished units that stay
@@ -450,6 +451,7 @@ takes the whole map.
 | `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |
+| `8r` | works out what every drawn room's four walls are made of while nothing is found, in Godot (no earlier step can hold it: it needs the finished layout and the rooms' looks; one run over the map, because the start of Godot and the reading of the world take longer than the rooms) | room |
 | `8u` | draws where the grounds, roads and shores of a room floor lie, as one small picture | picture |
 | `8ue` | writes the floor pictures as one file | file |
 | `8c` | packs the side pieces that changed into tiles | tile |

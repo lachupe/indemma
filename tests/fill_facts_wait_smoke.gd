@@ -29,7 +29,6 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	overlay = LayoutOrder.empty_overlay()
 	switch_env(PerformanceSwitches.PREPARE_WORLD, "0")
-	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
 	switch_env(PerformanceSwitches.PREPARE_PIECES, "0")
 	switch_env(PerformanceSwitches.PREPARE_FACES, "0")
 	switch_env(PerformanceSwitches.PREPARE_PROPS, "0")
@@ -137,7 +136,7 @@ func flat_facts(walls: RoomWalls) -> String:
 func prepared_as_on_demand(fill: RoomFill, map: MapCatalogue, when: String, counted: bool = true) -> void:
 	var produced: int = fill.closures_produced
 	for id: String in map.room_table.ids():
-		check_eq(flat_facts(fill.shell_facts(map, overlay, id, null)), flat_facts(ShellFacts.of(map, overlay, id, null)),
+		check_eq(flat_facts(fill.shell_facts(map, overlay, id)), flat_facts(ShellFacts.of(map, overlay, id)),
 			"%s: the walls' facts %s equal the ones made on demand" % [id, when])
 	if counted:
 		check_eq(fill.closures_produced, produced, "every room %s is answered by what the fill prepared" % when)
@@ -152,7 +151,7 @@ func worker_keeps_main_build_clock(map: MapCatalogue) -> void:
 	var before: Dictionary[StringName, int] = BuildClock.calls.duplicate()
 	var worker: Thread = Workers.thread(func() -> void:
 		var at: int = BuildClock.now()
-		ShellFacts.of(map, reading, "2", null)
+		ShellFacts.of(map, reading, "2")
 		BuildClock.lap(&"worker", at))
 	worker.wait_to_finish()
 	check(before.has(&"catalogue.exits_of") and BuildClock.calls == before, "worker facts leave the main thread's nested build counts alone")
@@ -309,7 +308,7 @@ func a_new_setting_in_mid_fill_makes_the_facts_again() -> void:
 
 func a_find_while_a_batch_is_out_leaves_nothing_stale() -> void:
 	var map: MapCatalogue = corridor()
-	var before: String = flat_facts(ShellFacts.of(map, overlay, "2", null))
+	var before: String = flat_facts(ShellFacts.of(map, overlay, "2"))
 	var fill: RoomFill = started(map)
 	var held: Dictionary = hold_pool()
 	OS.delay_msec(READ_MS)
@@ -317,11 +316,11 @@ func a_find_while_a_batch_is_out_leaves_nothing_stale() -> void:
 	var began: int = Time.get_ticks_msec()
 	DiscoveryPolicy.of(map).learn("2", "east")
 	check(Time.get_ticks_msec() - began < STEP_MOST_MS, "a secret found does not wait for the worker threads")
-	var asked: String = flat_facts(fill.shell_facts(map, overlay, "2", null))
+	var asked: String = flat_facts(fill.shell_facts(map, overlay, "2"))
 	check(asked != before, "a room asked for while a batch is out is made with what is now known")
 	release_pool(held)
 	run_out(fill)
-	check_eq(flat_facts(fill.shell_facts(map, overlay, "2", null)), asked, "the late batch leaves the newer facts")
+	check_eq(flat_facts(fill.shell_facts(map, overlay, "2")), asked, "the late batch leaves the newer facts")
 	prepared_as_on_demand(fill, map, "after a find with a batch out")
 
 func a_find_after_a_batch_is_made_leaves_nothing_stale() -> void:
@@ -427,7 +426,6 @@ func count_of(faces: Dictionary) -> int:
 
 func faces_out(map: MapCatalogue) -> Array:
 	switch_env(PerformanceSwitches.PREPARE_WORLD, "1")
-	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "0")
 	switch_env(PerformanceSwitches.PREPARE_FACES, "1")
 	var fill: RoomFill = started(map)
 	var deadline: int = Time.get_ticks_msec() + RUN_MOST_MS
@@ -447,7 +445,6 @@ func faces_out(map: MapCatalogue) -> Array:
 func faces_done(fill: RoomFill) -> void:
 	run_out(fill)
 	switch_env(PerformanceSwitches.PREPARE_WORLD, "0")
-	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
 	switch_env(PerformanceSwitches.PREPARE_FACES, "0")
 
 func the_faces_are_the_fresh_ones(fill: RoomFill, map: MapCatalogue, when: String) -> void:
@@ -556,5 +553,4 @@ func closing_while_the_faces_task_is_out_waits_for_it() -> void:
 	check(fill.face_batch == null and fill.dropped_groups.is_empty(), "closing keeps no faces task")
 	releaser.wait_to_finish()
 	switch_env(PerformanceSwitches.PREPARE_WORLD, "0")
-	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
 	switch_env(PerformanceSwitches.PREPARE_FACES, "0")

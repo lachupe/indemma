@@ -325,7 +325,7 @@
  "src/map/sea_level.gd": "tools/found_gd/ground/sea_level.gd",
  "src/map/settled_land.gd": "bake/layout/settled_land.gd",
  "src/map/settlement.gd": "tools/found_gd/rooms/settlement.gd",
- "src/map/side_gaps.gd": "src/runtime/map/side_gaps.gd",
+ "src/map/side_gaps.gd": "src/shared/map/side_gaps.gd",
  "src/map/sky_rule.gd": "tools/found_gd/rooms/sky_rule.gd",
  "src/map/space_claims.gd": "src/shared/map/space_claims.gd",
  "src/map/space_doors.gd": "src/shared/map/space_doors.gd",
@@ -1055,5 +1055,11 @@
  "src/shared/world/shaders/land_paint.gdshaderinc": "bake/land_painter/land_paint.gdshaderinc",
  "src/shared/world/shaders/road_surface.gdshaderinc": "bake/land_painter/road_surface.gdshaderinc",
  "src/shared/world/shaders/road_wear.gdshaderinc": "bake/land_painter/road_wear.gdshaderinc",
- "src/shared/world/shaders/mountain_surface.gdshaderinc": "bake/land_painter/mountain_surface.gdshaderinc"
+ "src/shared/world/shaders/mountain_surface.gdshaderinc": "bake/land_painter/mountain_surface.gdshaderinc",
+ "src/runtime/rooms/shell_facts.gd": "src/shared/rooms/shell_facts.gd",
+ "src/runtime/rooms/room_walls.gd": "src/shared/rooms/room_walls.gd",
+ "src/runtime/rooms/wall_columns.gd": "src/shared/rooms/wall_columns.gd",
+ "src/runtime/rooms/deck_shape.gd": "src/shared/rooms/deck_shape.gd",
+ "src/runtime/profile/known_exits.gd": "src/shared/map/known_exits.gd",
+ "src/runtime/map/side_gaps.gd": "src/shared/map/side_gaps.gd"
 }

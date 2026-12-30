@@ -245,6 +245,7 @@ OUTPUTS = {
     "far_levels.3.bin": ("world", True),
     "layout.var": ("world", True),
     "room_rows.bin": ("world", True),
+    "wall_facts.bin": ("world", True),
     "overlay.var": ("world", True),
     "ground.bin": ("world", True),
     "height.bin": ("world", True),

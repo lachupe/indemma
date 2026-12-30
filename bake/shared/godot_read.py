@@ -13,6 +13,7 @@ from bake.shared import godot_bytes
 STRING_NAME, NODE_PATH = 21, 22
 VECTORS = {5: "ff", 6: "ii", 9: "fff", 10: "iii", 12: "ffff", 13: "iiii", 20: "ffff"}
 PACKED = {30: "i", 31: "q", 32: "f", 33: "d"}
+PACKED_VECTORS = {35: "ff", 36: "fff"}
 PACKED_BYTES, PACKED_STRINGS = 29, 34
 TYPED_BUILTIN = 1
 
@@ -103,6 +104,10 @@ class _Bytes:
         if kind in PACKED:
             (count,) = self.unpack("I")
             return list(self.unpack("%d%s" % (count, PACKED[kind])))
+        if kind in PACKED_VECTORS:
+            form = PACKED_VECTORS[kind].replace("f", "d") if wide else PACKED_VECTORS[kind]
+            (count,) = self.unpack("I")
+            return [list(self.unpack(form)) for _ in range(count)]
         if kind == PACKED_STRINGS:
             (count,) = self.unpack("I")
             return [self.text() for _ in range(count)]

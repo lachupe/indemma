@@ -697,29 +697,21 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	var lazy := RoomFill.new()
 	lazy.store = store
 	switch_env(PerformanceSwitches.PREPARE_WORLD, "0")
-	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "0")
 	switch_env(PerformanceSwitches.PREPARE_PIECES, "0")
 	switch_env(PerformanceSwitches.PREPARE_FACES, "0")
 	switch_env(PerformanceSwitches.PREPARE_PROPS, "0")
 	lazy.start(catalogue, overlay, str(chosen.keys()[0]))
 	lazy.fill_now()
-	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0 and lazy.closures_made == 0 and lazy.pieces_made == 0,
+	check(lazy.ready() and lazy.floors_made == 0 and lazy.dressings_made == 0 and lazy.pieces_made == 0,
 		"switched off, the fill reads the tiles and prepares nothing ahead")
 	fill_makes_the_pieces(store, str(chosen.keys()[0]))
 	fill_waits_only_for_models_that_come(store, str(chosen.keys()[0]))
-	var walls_only := RoomFill.new()
-	walls_only.store = store
-	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
-	walls_only.start(catalogue, overlay, str(chosen.keys()[0]))
-	walls_only.fill_now()
-	check(walls_only.closures_made > 0 and walls_only.floors_made == 0, "the walls' facts are prepared by their own switch")
-	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "0")
 	switch_env(PerformanceSwitches.PREPARE_WORLD, "1")
 	var floors_only := RoomFill.new()
 	floors_only.store = store
 	floors_only.start(catalogue, overlay, str(chosen.keys()[0]))
 	floors_only.fill_now()
-	check(floors_only.floors_made > 0 and floors_only.closures_made == 0, "the whole world prepared leaves the walls' facts to the room's build")
+	check(floors_only.floors_made > 0, "the whole world prepared makes the floors")
 	check(floors_only.faces_made == 0 and floors_only.face_rows(str(chosen.keys()[0]), 0, Transform3D.IDENTITY, {}, {}) == null,
 		"with the faces' switch off, the room's build makes its rock faces")
 	switch_env(PerformanceSwitches.PREPARE_FACES, "1")
@@ -732,15 +724,9 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 	check_eq(faces.face_misses, 0, "nothing asked the faces' rows before a room was built")
 	var id_built: String = str(chosen.keys()[0])
 	fill_changes_tree_kit(store, id_built)
-	var produced: int = floors_only.closures_produced
-	floors_only.shell_facts(catalogue, overlay, id_built, null)
-	floors_only.shell_facts(catalogue, overlay, id_built, null)
-	check_eq(floors_only.closures_produced, produced + 2, "with the walls' facts off, the room's build makes them each time")
-	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "1")
 	fill.start(catalogue, overlay, str(chosen.keys()[0]))
 	fill.fill_now()
 	switch_env(PerformanceSwitches.PREPARE_WORLD, "")
-	switch_env(PerformanceSwitches.PREPARE_WALL_FACTS, "")
 	switch_env(PerformanceSwitches.PREPARE_PIECES, "")
 	switch_env(PerformanceSwitches.PREPARE_FACES, "")
 	switch_env(PerformanceSwitches.PREPARE_PROPS, "")
@@ -814,7 +800,7 @@ func flat_facts(walls: RoomWalls) -> String:
 func walls_answer(fill: RoomFill, ids: Array, when: String, map: MapCatalogue = catalogue) -> void:
 	for id: String in ids:
 		if map.drawn(id):
-			check_eq(flat_facts(fill.shell_facts(map, overlay, id, null)), flat_facts(ShellFacts.of(map, overlay, id, null)),
+			check_eq(flat_facts(fill.shell_facts(map, overlay, id)), flat_facts(ShellFacts.of(map, overlay, id)),
 				"%s: the walls' facts %s equal the ones made on demand" % [id, when])
 
 func fill_prepares_shell_facts(fill: RoomFill, chosen: Dictionary, policy: DiscoveryPolicy) -> void:
@@ -823,9 +809,9 @@ func fill_prepares_shell_facts(fill: RoomFill, chosen: Dictionary, policy: Disco
 		if not catalogue.drawn(id):
 			continue
 		var used: int = fill.closures_used
-		var held: RoomWalls = fill.shell_facts(catalogue, overlay, id, null)
+		var held: RoomWalls = fill.shell_facts(catalogue, overlay, id)
 		check_eq(fill.closures_used, used + 1, "%s: the room build takes the prepared shell facts" % id)
-		var again: RoomWalls = fill.shell_facts(catalogue, overlay, id, null)
+		var again: RoomWalls = fill.shell_facts(catalogue, overlay, id)
 		for side: int in 4:
 			check(is_same(held.sides[side], again.sides[side]) and held.sides[side].is_read_only(), "%s: side %d points at one shared read-only record" % [id, side])
 		check(is_same(held.floor, again.floor) and held.floor.is_read_only() and is_same(held.own, again.own) and held.own.is_read_only(),
@@ -834,14 +820,14 @@ func fill_prepares_shell_facts(fill: RoomFill, chosen: Dictionary, policy: Disco
 	var learnt: String = str(chosen.keys()[0])
 	policy.learn(learnt, "north")
 	var produced: int = fill.closures_produced
-	fill.shell_facts(catalogue, overlay, learnt, null)
+	fill.shell_facts(catalogue, overlay, learnt)
 	check_eq(fill.closures_produced, produced + 1, "a secret found in a room makes its shell facts anew")
-	fill.shell_facts(catalogue, overlay, learnt, null)
+	fill.shell_facts(catalogue, overlay, learnt)
 	check_eq(fill.closures_produced, produced + 1, "and they are kept again")
 	walls_answer(fill, chosen.keys(), "after a secret is found")
 	policy.configure(catalogue, {}, policy.enabled)
 	produced = fill.closures_produced
-	fill.shell_facts(catalogue, overlay, str(chosen.keys()[-1]), null)
+	fill.shell_facts(catalogue, overlay, str(chosen.keys()[-1]))
 	check_eq(fill.closures_produced, produced + 1, "new knowledge makes every room's shell facts anew")
 	walls_answer(fill, chosen.keys(), "after the knowledge is configured again")
 
@@ -863,12 +849,11 @@ func finds_change_the_facts() -> void:
 	for id: String in ["1", "2", "4"]:
 		policy.visit(id)
 	var fill := RoomFill.new()
-	fill.prepare_walls = true
 	var ids: Array = map.room_table.ids()
 	walls_answer(fill, ids, "with a room not entered", map)
 	policy.visit("3")
 	var produced: int = fill.closures_produced
-	fill.shell_facts(map, overlay, "2", null)
+	fill.shell_facts(map, overlay, "2")
 	check_eq(fill.closures_produced, produced + 1, "a room entered has its neighbour's facts made anew")
 	walls_answer(fill, ids, "once the room is entered", map)
 	produced = fill.closures_produced
@@ -876,10 +861,10 @@ func finds_change_the_facts() -> void:
 	check_eq(fill.closures_produced, produced, "nothing new is known, so no facts are made")
 	var before: Dictionary = {}
 	for id: String in ids:
-		before[id] = flat_facts(fill.shell_facts(map, overlay, id, null))
+		before[id] = flat_facts(fill.shell_facts(map, overlay, id))
 	policy.learn("2", "east")
 	for id: String in ["2", "3"]:
-		check(flat_facts(fill.shell_facts(map, overlay, id, null)) != before[id], "%s: the secret door found changes the facts of the rooms on both its sides" % id)
+		check(flat_facts(fill.shell_facts(map, overlay, id)) != before[id], "%s: the secret door found changes the facts of the rooms on both its sides" % id)
 	walls_answer(fill, ids, "once the secret door is found", map)
 	policy.configure(map, {}, false)
 	walls_answer(fill, ids, "with Discovery off", map)

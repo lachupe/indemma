@@ -1,7 +1,5 @@
 class_name SideGaps
 extends RefCounted
-## Unoccupied stretches just across a rectangle's side inside a partially occupied cell.
-## Empty cells at the perimeter and cells claimed by a space are not layout gaps.
 
 static func runs(layout: MapLayout, id: String, side: int, visible: Callable = Callable()) -> Array[Vector2]:
 	var rect: Rect2 = layout.rect_of(id)
@@ -28,8 +26,6 @@ static func runs(layout: MapLayout, id: String, side: int, visible: Callable = C
 			if other != id and not layout.undrawn(other) and layout.ground.same_band(id, other) \
 					and (not visible.is_valid() or TypedRead.flag_of(visible.call(other))) and not candidates.has(other):
 				candidates.append(other)
-	# A corner of a room may occupy the cell without reaching this side. Its projected
-	# interval still cuts the side so the diagnostic covers exactly the empty stretch.
 	for other: String in candidates:
 		var shared: Vector2 = RectIndex.overlap(layout, id, other, side)
 		for at: float in [shared.x, shared.y]:
@@ -60,7 +56,6 @@ static func runs(layout: MapLayout, id: String, side: int, visible: Callable = C
 				result.append(Vector2(cuts[k], cuts[k + 1]))
 	return result
 
-## Keep openings intact; subdivide only the plain boundary pieces intersecting a gap.
 static func mark(pieces: Array[Dictionary], gaps: Array[Vector2]) -> Array[Dictionary]:
 	if gaps.is_empty():
 		return pieces
@@ -69,8 +64,6 @@ static func mark(pieces: Array[Dictionary], gaps: Array[Vector2]) -> Array[Dicti
 		if not TypedRead.arr(piece, "rooms").is_empty() or TypedRead.flag(piece, "way") or TypedRead.flag(piece, "open") or TypedRead.flag(piece, "closed"):
 			result.append(piece)
 			continue
-		# Cut where a gap begins or ends, a gap's end a sliver from the piece's own snapped onto it: every piece is kept
-		# whole, end to end, however short (FIX.252: a sliver dropped here left the side open there).
 		var at_gaps: Array[float] = []
 		for gap: Vector2 in gaps:
 			at_gaps.append(gap.x)

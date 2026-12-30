@@ -678,7 +678,7 @@ static func look(sources: Sources, id: String) -> Dictionary:
 	add(found, "Wall kit", patch.get("wall_kit", ""), "WallKitRule")
 	if patch.get("dressing") is Dictionary:
 		add(found, "Complex dressing", str(patch["dressing"].get("wears", "")), "ComplexRule", str(patch["dressing"].get("why", "")))
-	var materials: Dictionary = RoomMaterials.materials_of(catalogue, overlay, id)
+	var materials: Dictionary = MaterialFacts.materials_of(catalogue, overlay, id)
 	for key: Variant in materials:
 		var value: Variant = materials[key]
 		var why: String = ""

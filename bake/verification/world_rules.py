@@ -197,6 +197,28 @@ def secret_face_faults(edges, header, held=frozenset(), doors=None):
     return out
 
 
+def wall_facts_secret_faults(edges, facts):
+    """The faces of `edges` whose secret the walls of wall_facts.bin (`facts`) tell: a face hidden from its room names an exit, or a way hidden from both
+    its rooms stands open or has a door where the edge's own answer for the unfound way has none."""
+    columns, sides = facts["columns"], ("west", "north", "east", "south")
+    row_of, out = {room: at for at, room in enumerate(columns["ids"])}, []
+    for edge in edges:
+        hidden = edge.get("discovery") or {}
+        both = bool(hidden.get("secret_a")) and bool(hidden.get("secret_b"))
+        for name, face in faces_of(edge):
+            room, _colon, side = face.rpartition(":")
+            row = row_of.get(int(room)) if room.isdigit() and hidden.get("secret_" + name) and side in sides else None
+            made = -1 if row is None else columns["side_at"][row * len(sides) + sides.index(side)]
+            if made < 0:
+                continue
+            told = columns["sides"][made]
+            parts = [part for part in (told["pieces"] if told["segmented"] else [told]) if not told["segmented"] or str(edge.get("b" if name == "a" else "a")) in part["rooms"]]
+            unfound = [run["hidden"] for run in (edge.get("runs_" + name) or {}).values() if run.get("hidden")]
+            if any(part["entry"] or both and any(part[word] and not any(run.get(word) for run in unfound) for word in ("opening", "door")) for part in parts):
+                out.append(face)
+    return out
+
+
 def art_window_faults(edges, header, pieces, windows):
     """A window panel on a face whose words fill that wall with art (KitFace's `art`); `windows` the kit files with a window."""
     filled = {tuple(face.rsplit(":", 1)) for edge in edges for name, face in faces_of(edge) if (edge.get("kit_" + name) or {}).get("art")}

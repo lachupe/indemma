@@ -20,8 +20,8 @@ func check_builders_floor() -> void:
 	var overlay := MapOverlay.new()
 	overlay.looks = BakedRooms.looks(map)
 	check_eq(RoomFloor.bridge_bed(map, "1"), RoomFloor.Bed.DRY, "The made-up bridge stands over a dry bed")
-	check_eq(str(RoomMaterials.floor_look(map, overlay, "1")[RoomMaterials.CULTURE]), "", "A deck's builders pave no dry bed under it")
-	check_eq(str(RoomMaterials.floor_look(map, overlay, "2")[RoomMaterials.CULTURE]), "elven", "A room that is no bridge keeps its builders' floor")
+	check_eq(str(MaterialFacts.floor_look(map, overlay, "1")[MaterialFacts.CULTURE]), "", "A deck's builders pave no dry bed under it")
+	check_eq(str(MaterialFacts.floor_look(map, overlay, "2")[MaterialFacts.CULTURE]), "elven", "A room that is no bridge keeps its builders' floor")
 	check_numbers(map, overlay)
 
 func check_numbers(map: MapCatalogue, overlay: MapOverlay) -> void:

@@ -5,7 +5,6 @@ const AUTO_SKIP: String = "INDEMMA_AUTO_SKIP_PREPARATION"
 const CFG: String = RendererChoice.CFG
 const SECTION: String = "performance"
 const PREPARE_WORLD: String = "prepare_world"
-const PREPARE_WALL_FACTS: String = "prepare_wall_facts"
 const PREPARE_PIECES: String = "prepare_pieces"
 const PREPARE_COVER: String = "prepare_cover"
 const PREPARE_FACES: String = "prepare_faces"
@@ -16,10 +15,6 @@ const SWITCHES: Array[Dictionary] = [
 		"name": "Prepare the whole world at start", "default": true, "env": "INDEMMA_PREPARE_WORLD",
 		"words": "Makes every room's floors, dressing and cave shells once while the loading screen stands, and keeps them"
 			+ " in memory (about 1.1 GB). With limited RAM, Auto prepares nearby rooms first. Takes effect at the next start."},
-	{"key": PREPARE_WALL_FACTS, "ram_mb": 80, "depends_on": "wall count",
-		"name": "Prepare the walls' facts at start", "default": true, "env": "INDEMMA_PREPARE_WALL_FACTS",
-		"words": "Works out what every room's walls are made of while the loading screen stands, and keeps it (an estimated 80 MB,"
-			+ " 13-22 s more loading); saves about 0.4 ms a room when it is built. Takes effect at the next start."},
 	{"key": PREPARE_PIECES, "ram_mb": -1, "depends_on": "unique side pieces",
 		"name": "Make the side pieces at start", "default": true, "env": "INDEMMA_PREPARE_PIECES",
 		"words": "Makes every wall piece, cave formation, door leaf, door cover and cloth once while the loading screen stands,"

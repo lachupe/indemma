@@ -15,14 +15,6 @@ class ArrivalEdges extends BakedEdges:
 	func record_at(_id: String, _side: int) -> EdgeWay:
 		return arrival
 
-class ArrivalWall extends SidePieces:
-	func _init() -> void:
-		loaded = true
-		edge_index = {"1:east|": 0}
-		closed = PackedByteArray([1])
-		_walls = PackedInt32Array([0])
-		_layouts = [[0, []]]
-
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -130,12 +122,11 @@ func protected_boundaries() -> void:
 	ways.arrival.b = "3"
 	ways.arrival.one_way = true
 	ways.arrival.exit_b = true
-	var wall := ArrivalWall.new()
-	ways.bake_pieces = wall
 	map.set_meta(BakedEdges.HELD, ways)
+	ArrivalWalls.hold(map, PackedStringArray([ArrivalWalls.key_of("1", 2)]))
 	var street: Dictionary = {"kind": "stone", "opening": false, "door": false}
 	facts.open_to_unclaimed(map, LayoutOrder.empty_overlay(), 2, {"unclaimed": true}, street)
 	check(street["kind"] == "stone", "A one-way arrival keeps its separately built solid wall")
-	wall.entrances["1:east|"] = [0, 1.7]
+	ArrivalWalls.hold(map, PackedStringArray())
 	facts.open_to_unclaimed(map, LayoutOrder.empty_overlay(), 2, {"unclaimed": true}, street)
 	check(street["kind"] == "none", "An entrance does not count as a solid arrival wall")
