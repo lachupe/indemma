@@ -24,7 +24,7 @@ Fact and owner: land.laid_ground (new), bake/planes/laid_ground.py:laid_step.
 - Both ends of the bridge stand on dry ground (tests/test_rivendell_river.py).
 - Whoever walks the river through 7135, 6969, 6945 and 6944 stands in water (tests/test_laid_ground.py).
 - The miniature's cell is not sunk: no grey pit under or beside the house (picture after the bake).
-- Outside the valley only the cell of Fornost's old castle (217,-28) changes, its hill no longer sunk (picture after the bake).
+- Outside the valley only the owner of Fornost's old castle's cell (217,-28) changes; its look stays (trial pictures before and after are the same).
 - The user looks at the valley in the game after the bake.
 
 ## Validation
@@ -79,3 +79,11 @@ Blockers / unverified: <explicit, or none>
 ## State 2026-12-30: the bridge and the south bank
 
 The user, 2026-12-30: "Rivendell most importantly. ... The valley still does not fit what we have. Rivendell needs some reshaped valley, esp. connection for the bridge on the other side. The actual miniature itself is probably OK, though looks like childs toy from close." MAPEDIT.1617, .1618 and .1619 were closed by the word "Close all landed tickets", not by a look; this request keeps their subject open here. Measured on the bake of d59c69df41 (files only, no Godot), z south of the middle of cell (386,-76), at the bridge x=-2: shelf 14.0 to z=-3; river bed 9.5 from z=-1 to z=7 (level 10.0); bank 12.2 at z=8, 14.7 at z=9, then 16.4 at z=13.5 and 17.3 in 7487. The old bridge ended at z=6.05, deck 14.42, over land at 9.6. Cause: bed_half 3.5 was applied, but the baked channel lies about 3 south of the middle of the cell and is 9 wide with its banks; tests/test_rivendell_river.py assumed it centred, so it passed. The third of a room given up by 119699 and 7487 (decision 2026-12-25) is in the bake. The water mask is dry at x=0..6, z=-1..7 (land 9.1-9.8, under the level 10.0), between the foot of the great fall and the bridge; not yet seen in a picture. Without a bake: fix/rivendell-bridge-bank-1230 @ b2cf3ae31b, the bridge 2.85 longer, its end at z=8.9 on land 14.45. test_rivendell_small and test_rivendell_river pass (15); the landing gate, a review and a picture are missing. Proposed, needs a bake, waits for the user: the south edge of the river goes from z=7.5 to about 4.5, and from there one green slope of about 45 degrees rises to the end of the bridge at z=9; the dry gap is filled with water. The falls, the shelf, the river level and the rooms stay. No existing hand row that shifts a channel sideways was found; it may need bake code.
+
+## State 2026-12-30, 23:10: handed over for the next planned bake
+
+Branch feat/733-open-valley-1230 @ ccb6fac0e2 (holds the unlanded fix/rivendell-bridge-bank-1230). Landing gate passed, needs a bake: 3, 3l, 5, 5h, 6e, 6w, 7, 7k, 7p, 7s, 8, 8f, 8i, 8s, 8w, world. Never baked: the pictures are of a trial pasted into the shipped land (storage/topics/rv-valley-1230, before/ and after10/).
+One fresh review (review/REVIEW.md there, on a186acdf30). Its must-fix, a document line, is done. Its finding 2, dry middles of 7135, 6945 and 6944, was a fault: the stream now runs through them, with a test; that change and the merge of main came after the review and passed the gate, not a second review.
+The four pictures of this exact shape went to the user on 2026-12-30; no answer yet. "Looks much better, keep working!" was said of the version before.
+After the bake: run tests/test_laid_ground.py and tests/test_rivendell_river.py on the baked land (skipped until then), take the four views again, look at the patch's north-west corner.
+Known and left: gravel round the house (the moor behind rises 9), angular rock by the falls, the paved path ends at 7487 ("there is no way to climb down it"). Asked of the user: order finer materials for the house from the Graphics session.
