@@ -24,10 +24,9 @@ func run() -> void:
 		joined += 1
 		if Ceiling.reaches_floor_over(laid.catalogue, laid.overlay, id):
 			reaching.append(id)
-	for id: String in laid.catalogue.room_table.ids():
-		var outline: Dictionary = Ceiling.outline_of(laid.catalogue, laid.overlay, id)
-		print("PROBE shape %s %s hall %s axis %s edge %.2f rise %.2f lift %.2f box %s" % [id, outline["kind"], outline["hall_id"], outline.get("axis"),
-			float(outline["edge"]), float(outline["rise"]), float(outline["lift"]), outline["hall"]])
+	for id: String in ["1", "51", "37929", "42132", "42156", "109496"]:
+		print("PROBE words %s up %d name %s | %s" % [id, Ceiling.nearest_over(laid.catalogue.layout, id),
+			laid.catalogue.field(id, "name", ""), str(Ceiling.RoomWords.joined(laid.catalogue, id)).replace("\n", " ")])
 	check(joined > 0, "the map has rooms joined to a hall")
 	check(reaching.is_empty(), "no joined room's ceiling reaches the floor of a room over it: %s" % ", ".join(reaching))
 	end_test()
