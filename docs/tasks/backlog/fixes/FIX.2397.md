@@ -192,7 +192,11 @@ Landing: `tools/landing_kind.py` says "needs bake", only because `bake/recipe.py
 Nothing the bake writes changes. Never start a bake for it: it rides with the next one that runs anyway.
 Next action: step 1 is queued for the next bake (the landing session, 2026-12-30 15:34, board 165ebd9909b9; that bake waits for the user's yes); then FEAT.915,
 then ask the user for the hour of the switch and tell the landing session: no package, bake or landing may run in it.
-Blockers / unverified: the hour of the switch; where the bundle of 2026-10-29 is. `test_store_upload` failed once in
+Blockers / unverified: the hour of the switch; the bundle of 2026-10-29 counts as lost. The user, 2026-12-30: "Either gone or in the
+WD backup". Looked for by name on the WD drive (the project's backup folder: `keep/`, its archive, the cleanup, removed-checkout and release folders, the
+packed home data; the drive's top folders two or three levels deep) and in the store clone: not found, and the clone has no commit older than the cut. Not every
+folder of the drive was searched. So store history before 2026-10-29 is gone as far as known; the old GitHub repository holds everything since: archive it,
+never delete it. `test_store_upload` failed once in
 21 runs on a loaded machine, cause not found.
 
 ## Independent review 2026-12-30 · d6f5ca18fb07 · indemma-reviewer (fresh context)
