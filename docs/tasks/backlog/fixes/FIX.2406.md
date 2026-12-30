@@ -62,3 +62,7 @@ Fix on branch fix/one-roof-keys-1230 (54aa465792): the keys are bound in `overla
 ## Note 2026-12-30
 
 Farmhouse design built and 1361 keeps its roof on fix/one-roof-keys-1230 @ c2dca63d2d; last round: Dwaling's inn rule and one tower pair. Then review and gate, for the bake after 12-30's 14:30 one
+
+## Note 2026-12-30
+
+Review HOLD at 8011fab0c0: one more unbuilt house design (78443-78445) and a lost kit roof (104625/104626); being fixed. Gate and buildings checks otherwise green (two old reds, FIX.2413)
