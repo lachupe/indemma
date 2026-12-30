@@ -683,7 +683,7 @@ func stale() -> String:
 			return "a fight"
 	elif str(object_at(key).get("line", "")) != _line or object_at(key).is_empty():
 		return "left"
-	if _by_mark or ctx.session.gate.in_fight_self():
+	if ctx.session.gate.in_fight_self() or (_by_mark and _stood.has_area()):
 		# A fight moves the view by itself (a hard blow's jolt, an earthquake, the framing easing in), and a thing's
 		# card is for looting in one: it goes only once its subject is no longer where the card was put beside it.
 		var now: Rect2 = subject_rect()
