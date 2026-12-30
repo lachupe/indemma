@@ -76,3 +76,7 @@ Reverse order on the same Goblin-town input gave 23.08 CPU s with reuse and 29.6
 ## Packed replay on the combined branch, 2026-12-26
 
 On 9ad118704c, reran tiles_task with five saved real storeys (bear cave, Goblin-town, Moria, Old-mine and Troll Caves). All 49 packed tiles matched the reference cave_shell.bin and cached task results exactly, including triangle counts, folds and loose edges. Five resume and per-room tests also passed. Arch evidence in ~/mume/storage/topics/performance-laptop-1226/build/{cave-replay.run,resume.log,checkrim.log,outline.log}. Coordinator request 6c9d4393c446. The complete file, openings and whole-step time and memory remain package checks.
+
+## Note 2026-12-30
+
+2026-12-30: merged on origin/land/bake-improve-1230 (joined branch for the next shared bake); the 11 covering cave and layout test modules pass; no gate and no bake yet.
