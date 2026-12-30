@@ -5,7 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.architecture_scan import Source, additional_hits, mume_reads, pattern_hits, typing_report, untyped_choices
+from tools.architecture_scan import (Source, additional_hits, carried, deferred_report, mume_reads, pattern_hits, typing_report,
+                                     untyped_choices)
 from tools.text_check import Rules
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,6 +65,13 @@ print('@warning_ignore("unsafe_cast")')
             self.assertEqual(report["ignores"], 3)
             self.assertEqual(len(report["problems"]), 2)
             self.assertIn("example.gd:6", report["problems"][0])
+
+    def test_the_report_names_a_node_carried_to_a_later_call(self):
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "src").mkdir()
+            (Path(folder) / "src/example.gd").write_text("func a(node: Node) -> void:\n\tdress.call_deferred(node)\n")
+            problems = typing_report(Path(folder), self.settings(2))["problems"]
+            self.assertTrue(any("src/example.gd:2: a later call carries `node`" in problem for problem in problems), problems)
 
     def test_a_typed_list_never_takes_an_untyped_literal_from_a_ternary(self):
         sample = """var a: Array[int] = list() if ready else []
@@ -212,3 +220,52 @@ class B:
     func read(text): return text.match('b')
 """
         self.assertEqual(mume_reads(Source(sample)), [7])
+
+
+class LaterCalls(unittest.TestCase):
+    def found(self, sample):
+        return [name for _line, name in carried(Source(sample))]
+
+    def test_a_node_carried_to_a_later_call_is_refused(self):
+        sample = """var queue := IoQueue.new()
+var scroll: ScrollContainer
+
+func a(node: Node, rows: Array, loose) -> void:
+	dress.call_deferred(node)
+	scroll.ensure_control_visible.call_deferred(scroll)
+	root.add_child.call_deferred(queue)
+	call_deferred("dress", loose)
+	set_deferred(&"owner", node.owner)
+	each.call_deferred(rows)
+	dress.bind(node).call_deferred()
+	get_tree().create_timer(1.0).timeout.connect(
+		dress.bind(node))
+	Later.after(scroll, 1.0, dress.bind(node))
+	Later.deferred(dress.bind(node), [])
+	get_tree().call_group_flags(SceneTree.GROUP_CALL_DEFERRED, &"all", &"dress", node)
+	signalled.connect(func(one: Node) -> void:
+		dress.call_deferred(one))
+"""
+        self.assertEqual(self.found(sample), ["node", "scroll", "queue", "loose", "node.owner", "rows", "node", "node", "node", "node", "node", "one"])
+
+    def test_values_and_the_owner_of_a_timer_are_allowed(self):
+        sample = """enum Kind { A }
+var beside: Rect2
+
+func a(node: Node, index: int, names: Array[String], kind: Kind, then: Callable) -> void:
+	place.call_deferred(beside)
+	switch.call_deferred(index, names, kind, then, "node", &"x", -1.5, true, null, Vector2.ZERO, Box.LIMIT)
+	take.call_deferred(node.get_instance_id())
+	then.call_deferred(then.call())
+	set_deferred("size", get_combined_minimum_size())
+	call_deferred("open")
+	dress.call_deferred()
+	Later.deferred(dress, [node])
+	Later.after(node, 1.0, dress.bind(node, index))
+	get_tree().create_timer(1.0).timeout.connect(dress.bind(index))
+	button.pressed.connect(dress.bind(node))
+"""
+        self.assertEqual(self.found(sample), [])
+
+    def test_the_tree_carries_none(self):
+        self.assertEqual(deferred_report(ROOT, ["res://src"]), [])
