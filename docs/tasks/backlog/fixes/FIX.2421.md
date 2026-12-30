@@ -69,3 +69,7 @@ Run on main 6e3ff35f04 on the rented machine (storage/rented/results/main-1230-1
 - check: door_words_smoke, way_markers_smoke, edge_kinds_smoke, quiet_room_smoke, unclaimed_strips_smoke
 - source: storage/topics/bugfixing-1230/review-307.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Note 2026-12-30
+
+The five are green except stairs_smoke, red for new places (run scratch-bf-check-main-1230-1230-230914-2068675 on main dd87acf460, 2026-12-30): 101440 stairs up (top 3.47, far end 2.30) and 105225 winding up (top 5.53, far end 4.60).
