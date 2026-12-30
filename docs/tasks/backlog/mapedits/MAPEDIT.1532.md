@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.1532"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 request_id: "0503e30e20135bbcd90050fc28328895"
 requested_at: "2026-12-25T00:10:56Z"
 track: "House kit"
@@ -14,10 +14,8 @@ topic_plan: "self"
 fast_check: "bridge catalogue and hand-layout tests"
 deep_check: "rented tests and shots"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "fix/modelled-bridges-1532-1225"
-worktree: "mume3d-causeway-1236"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-causeway-1236", "branch": "fix/modelled-bridges-1532-1225", "started": "2026-12-25T00:32:53Z"}
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1532 — Not exactly straight line here. And the bridge - didn't we say we will get rid of all the procedural
@@ -163,3 +161,9 @@ Assigned to House kit. In work on fix/modelled-bridges-1532-1225, with a census 
 ## House kit check 2026-12-30
 
 Fix df8e6bfe16 is on main. Bridge 117068 is the modelled stone humpback, and test_bridge_road_line holds the road, the bridge and the approach on one line. No new picture.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
