@@ -1366,6 +1366,22 @@ def step_under(line, bottom, floor):
     return v, tri[:, ::-1]
 
 
+def cheeks(f, line, sign, at, deepest, built, over, back, seed):
+    """((points, triangles), (points, triangles)) under and over the rock's top: the upright rock between a jamb and the cut end of the cave's wall
+    beside a way into a built room, looking along the side into the hollow (joins.cheek()): without it a look along the side goes between the two."""
+    px, py = line.at(np.full(3, at), np.linspace(0.0, deepest, 3))
+    top, _m, fl, _ce = rock_top(f, px, py, f(px, py), seed)
+    foot, head = float(np.minimum(water_bed(f, px, py, fl), built.floor).min()) - SINK, float(top.min()) + JAMB_OVER
+    out = []
+    for low, high in ((foot, head), (head, max(over, head))):
+        rows = face_rows(np.array([low]), np.array([high]))
+        v, n = joins.cheek_face(line, at, deepest, lambda h: JAMB_OFF + float(back(np.array([at]), h)[0]), np.linspace(low, high, rows + 1))
+        tri = open_quads(0, rows if high - low > 1e-3 else 0, n)
+        front = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
+        out.append((v, tri[:, ::-1] if float((front[:, 0] * line.ux - front[:, 2] * line.uy).sum()) * sign > 0 else tri))
+    return tuple(out)
+
+
 def lintel_at(f, x, y, seed):
     return roof_field(f, x, y, f(x, y), heights(f, x, y)[1], seed) - LINTEL_LAP
 
@@ -1492,7 +1508,13 @@ def jambs(f, seed=SEED, wall=None):
             roof = np.minimum(roof_at(px, py), over)
             if (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
-            sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, joins.sill_reach(line, (a, b), shafts)))
+            reach = joins.sill_reach(line, (a, b), shafts)
+            sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, reach, joins.corner_ends(f, line, (a, b), reach, shafts)))
+            for end, sign in ((a, -1.0), (b, 1.0)):
+                stood = joins.cheek(f, line, end, sign, wall)
+                if stood is not None:
+                    below, above = cheeks(f, line, sign, *stood, built, over, back, seed)
+                    low, high = added(low, *below), added(high, *above)
             if built.id in f.place.banks and (np.maximum(ground_at(px, py), heights(f, px, py)[0]) < built.floor - joins.SILL_LEVEL).all():
                 feet.append(float(ground_at(*line.at(columns(max(a - WALL_REACH, 0.0), min(b + WALL_REACH, line.length)), JAMB_OFF)).min()) - SINK)
             if framed:

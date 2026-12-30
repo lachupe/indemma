@@ -25,6 +25,8 @@ SILL_RISE = 0.3
 SILL_DROP = 0.6
 SILL_CLEAR = 0.3
 SILL_LEAST = 0.06
+CORNER_LOOK, CORNER_MOST = 0.1, 4.0
+CHEEK_NEAR, CHEEK_CUT, CHEEK_REACH, CHEEK_BEHIND, CHEEK_DEEP, CHEEK_STEP = 0.1, 0.8, 2.0, 0.05, 1.3, 0.5
 
 
 class Side:
@@ -156,9 +158,59 @@ def sill_reach(line, gap, shafts):
     return max(reach, SILL_LEAST)
 
 
-def sill(line, gap, ground_at, level, reach=SILL_IN):
-    a, b = max(0.0, gap[0] - SILL_LAP), min(line.length, gap[1] + SILL_LAP)
+def sill_span(line, gap):
+    return max(0.0, gap[0] - SILL_LAP), min(line.length, gap[1] + SILL_LAP)
+
+
+def corner_ends(f, line, gap, reach, shafts):
+    ends, deep = [], np.arange(CORNER_LOOK, reach + CORNER_LOOK / 2.0, CORNER_LOOK)
+    for end, sign, room in zip(sill_span(line, gap), (-1.0, 1.0), (0.0, line.length), strict=True):
+        out = np.arange(0.0, min(abs(room - end), CORNER_MOST) + 1e-9, CORNER_LOOK)
+        A, D = np.meshgrid(end + sign * out, deep, indexing="ij")
+        hollow = (f(*line.at(A.reshape(-1), D.reshape(-1))).reshape(A.shape) < 0.0).any(axis=1)
+        far = 0.0 if not hollow[0] else float(out[len(hollow) - 1 if hollow.all() else int(np.argmin(hollow))])
+        to = float(np.clip(end + sign * (far + SILL_LAP), 0.0, line.length)) if far else end
+        ends.append(to if sill_reach(line, (min(end, to), max(end, to)), shafts) >= reach else end)
+    return tuple(ends)
+
+
+def cheek(f, line, end, sign, wall):
+    along, deep = np.zeros(0), np.zeros(0)
+    if wall is not None and len(wall):
+        along = (wall[:, 0] - line.x0) * line.ux + (wall[:, 1] - line.y0) * line.uy
+        deep = (wall[:, 0] - line.x0) * line.step[0] + (wall[:, 1] - line.y0) * line.step[1]
+    cut = along[(deep > -CHEEK_NEAR) & (deep < CHEEK_CUT) & (np.abs(along - end) < CHEEK_REACH)]
+    if not len(cut):
+        return None
+    first = float((cut * sign).max()) + CHEEK_BEHIND
+    out = np.arange(first, first + CHEEK_REACH, CORNER_LOOK) * sign
+    looks = np.arange(0.0, CHEEK_DEEP + CORNER_LOOK / 2.0, CORNER_LOOK)
+    A, D = np.meshgrid(out, np.maximum(looks, 0.02), indexing="ij")
+    rock = f(*line.at(A.reshape(-1), D.reshape(-1))).reshape(A.shape) > 0.0
+    stands = np.flatnonzero(rock[:, looks <= CHEEK_CUT].all(axis=1) & (out > 0.0) & (out < line.length))
+    if not len(stands):
+        return None
+    at, here = float(out[stands[0]]), rock[stands[0]]
+    deepest = float(looks[-1 if here.all() else int(np.argmin(here)) - 1])
+    return at, deepest
+
+
+def cheek_face(line, at, deepest, inner, heights):
+    across = np.linspace(0.0, 1.0, max(2, int(np.ceil(deepest / CHEEK_STEP)) + 1))
+    n, placed = len(across), []
+    for h in heights:
+        from_ = min(inner(h) - CHEEK_BEHIND, deepest - CHEEK_BEHIND)
+        x, y = line.at(np.full(n, at), from_ + (deepest - from_) * across)
+        placed.append(np.stack([x, np.full(n, h), -y], axis=1))
+    return np.concatenate(placed), n
+
+
+def sill(line, gap, ground_at, level, reach=SILL_IN, ends=None):
+    a, b = sill_span(line, gap)
     along = np.linspace(a, b, max(2, int(np.ceil((b - a) / SILL_STEP)) + 1))
+    first, last = ends or (a, b)
+    before, after = (int(np.ceil(abs(d) / SILL_STEP)) for d in (a - first, last - b))
+    along = np.concatenate([np.linspace(first, a, before + 1)[:-1], along, np.linspace(b, last, after + 1)[1:]])
     deep = np.array([-SILL_OUT, 0.0, reach / 3.0, reach * 2.0 / 3.0, reach])
     A, D = np.meshgrid(along, deep)
     x, y = line.at(A.reshape(-1), np.maximum(D.reshape(-1), 0.02))
