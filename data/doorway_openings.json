@@ -51,9 +51,9 @@
   },
   "house_parts/dwarven/great-gate-leaf": {
    "depth": 0.3,
-   "height": 4.0,
+   "height": 4.1,
    "shape": "square",
-   "width": 1.8
+   "width": 1.95
   },
   "house_parts/elven/gate-wide-leaf": {
    "depth": 0.12,
@@ -431,9 +431,9 @@
   },
   "house_parts/dwarven/great-gate": {
    "depth": 0.3,
-   "height": 4.0,
+   "height": 4.1,
    "shape": "square",
-   "width": 3.6
+   "width": 3.9
   },
   "house_parts/earth_walls/gate": {
    "depth": 1.36,
