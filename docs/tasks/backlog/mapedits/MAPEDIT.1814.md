@@ -152,3 +152,7 @@ Asked "Should I take the Wolf Gate from Bugfixing and build it?", the user: "Yes
 ## The user's shape 2026-12-30
 
 The user, 2026-12-30, on the outline: "Right now wolf gate entrance is like /-|" and "It could be |-\". Read as: mirror the model left to right (sloped and upright side swap), a bit smaller, the door still on 8345 west. This settles the open choice in the acceptance: mirrored, not turned round.
+
+## Correction 2026-12-30: the sketch is the side profile
+
+The note "The user's shape" read the sketch as left and right; that was this session's misreading, not the user's words. Measured on the model: from the side (door left, back right) its top rises from 7.8 to 11.35 model units and ends in an upright back, which is "/-|"; from the front it is nearly a box. So "|-\" = tall over the door, falling to the back, a bit smaller, the door still on 8345 west. A left-right mirror does not give it; the rock is reshaped. Figures: <storage>/topics/mapfix-1230/wolf-gate-1814.md
