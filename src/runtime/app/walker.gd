@@ -318,7 +318,9 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		figure.face_towards(inward, 0.0)
 		figure.move_path(ground_path(door, goal), duration)
 		return inward.normalized() if inward.length() > 0.01 else facing_of(figure)
-	var doors: PackedVector3Array = city_stops(from, to)
+	var doors: PackedVector3Array = stair_stops(from, to, way, figure.position, goal)
+	if doors.is_empty():
+		doors = city_stops(from, to)
 	if doors.is_empty():
 		doors = road_stops(from, to, way, figure.position, goal)
 	if doors.is_empty():
@@ -331,6 +333,28 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	size_at_door(figure, to, duration * side_crossed(from, way, figure.position, goal))
 	figure.move_path(ground_path(figure.position, goal), duration)
 	return towards.normalized() if towards.length() > 0.01 else facing_of(figure)
+
+func stair_stops(from: String, to: String, way: String, start: Vector3, goal: Vector3) -> PackedVector3Array:
+	var stops := PackedVector3Array()
+	var window := ports.map.window()
+	var catalogue := ports.map.catalogue()
+	if window == null or catalogue == null or (way != "west" and way != "east"):
+		return stops
+	var room := to
+	var toward := BakedRooms.opposite(way)
+	var spot := goal
+	var stair := HallStair.of(catalogue, to)
+	if stair.is_empty():
+		room = from
+		toward = way
+		spot = start
+		stair = HallStair.of(catalogue, from)
+	if stair.is_empty():
+		return stops
+	var local := window.placement(room).affine_inverse() * spot
+	for point: Vector3 in HallStair.route(stair, toward, local, room == to):
+		stops.append(window.in_room(room, point))
+	return stops
 
 func city_stops(from: String, to: String) -> PackedVector3Array:
 	var stops := PackedVector3Array()
@@ -693,6 +717,9 @@ func arrival_side(from: String, to: String) -> String:
 	return str(RectIndex.crossing(ports.map.catalogue().layout, from, to).get("arrive", ""))
 
 func player_spot(id: String, came_from: String) -> Vector3:
+	var stair := HallStair.of(ports.map.catalogue(), id)
+	if not stair.is_empty() and ports.map.window() != null:
+		return on_drawn_ground(ports.map.window().in_room(id, HallStair.standing(stair)), id)
 	return on_drawn_ground(cleared_spot(id, came_from, off_ways(id, spot_in_room(id, came_from))), id)
 
 func off_ways(id: String, point: Vector3) -> Vector3:

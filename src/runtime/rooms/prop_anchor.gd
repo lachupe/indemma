@@ -25,7 +25,9 @@ static func resolve(line: Dictionary, room: MapRoomView = null, catalogue: MapCa
 	return on_the_ramp(on_the_rock(PropPlan.anchored(line), line, room), line, room, catalogue)
 
 static func on_the_ramp(slot: Dictionary, line: Dictionary, room: MapRoomView, catalogue: MapCatalogue) -> Dictionary:
-	if room == null or catalogue == null or slot.is_empty() or str(line["anchor"]) != "wall" or not RoomCeiling.DwarvenHall.fitted(room, catalogue):
+	if room == null or catalogue == null or slot.is_empty() or not RoomCeiling.DwarvenHall.fitted(room, catalogue):
+		return slot
+	if str(line["anchor"]) != "wall" or (room.has_meta(DrawnGround.WALKED_FLOOR) and not Placement.hung_as_given(slot)):
 		return slot
 	var edge := GradedHall.edge_of(catalogue, room.id)
 	if not edge.is_empty():

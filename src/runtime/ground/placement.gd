@@ -400,6 +400,9 @@ static func view_ground(view: Node) -> Callable:
 		return LandPoints.land_through(kept_ground, Vector3i.ZERO, placed)
 	return func(local: Vector3) -> float: return DrawnGround.in_room(view, local)
 
+static func hung_as_given(slot: Dictionary) -> bool:
+	return bool(slot.get("floating", false)) or (bool(slot.get("exact", false)) and bool(slot.get("hung", false))) or slot.has("measured") or slot.has("fresco")
+
 ## view_ground() for a node under `parent`, a descendant of `view` (a holder of props, a group of pieces): the view's ground read
 ## through the transforms between them.
 static func under_ground(view: Node3D, parent: Node3D) -> Callable:

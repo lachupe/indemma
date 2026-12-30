@@ -179,6 +179,7 @@ func floor_tint() -> Color:
 var _build_step: int = 0
 
 const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
+const GradedHall = preload("res://src/runtime/rooms/graded_hall.gd")
 const FACE_ROCK := Color(0.64, 0.62, 0.57)
 const FACE_LEAVES := Color(0.33, 0.39, 0.29)
 const FACE_NOTCH: float = 1.3
@@ -324,6 +325,7 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	else:
 		MapTerrain.build(self, catalogue, patch, overlay)
 		BedStair.build(self)
+		HallStair.build(self, catalogue)
 	TreeWordsJob.plan(self, catalogue, patch)
 	if roof_walk == null and spiral_share.is_empty() and StoreyRead.see_through(catalogue.layout, id, catalogue.drawn):
 		MapTerrain.see_through_floor(self, catalogue)
@@ -547,7 +549,7 @@ func build_lamp() -> void:
 	var lamp := OmniLight3D.new()
 	lamp.name = "RoomLamp"
 	var at: Vector3 = settings["position"]
-	if lamp_source != null and sky != BakedRooms.ROOFED:
+	if has_meta(DrawnGround.WALKED_FLOOR) or (lamp_source != null and sky != BakedRooms.ROOFED):
 		at.y += DrawnGround.in_room(self, at)
 	lamp.position = at
 	lamp.light_color = settings["color"]
@@ -1159,6 +1161,8 @@ func build_boundary(side: int, opening: bool, door: bool, across: Dictionary, no
 	surface.set_meta("plane_center", normals[side] * Grid.SIZE / 2)
 	if roof_walk == null and not MallornFrames.laid(id):
 		RoomSides.build_side(self, side, opening, door, shell, surface, across, nobody)
+		if GradedHall.stepped(_catalogue, id):
+			GradedHall.follow(shell, GradedHall.edge_of(_catalogue, id))
 
 var soil: Dictionary = {}
 

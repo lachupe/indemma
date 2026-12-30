@@ -22,12 +22,22 @@ const PLINTH := 0.55
 const JAMB := 0.3
 const KERB := 0.12
 const KERB_LEAST := 0.1
+const SHEAR_SPAN := 1.0
+const SLOPE_STEP := 0.1
 
 
 static func edge_of(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 	if catalogue == null or catalogue.layout == null or catalogue.layout.ground == null or not catalogue.layout.ground.on_slope(id):
 		return PackedFloat32Array()
 	return catalogue.layout.ground.edge(id)
+
+
+static func stepped(catalogue: MapCatalogue, id: String) -> bool:
+	return not edge_of(catalogue, id).is_empty() and not HallStair.of(catalogue, id).is_empty()
+
+
+static func side_rise(catalogue: MapCatalogue, id: String, side: int) -> float:
+	return floor_at(edge_of(catalogue, id), at(side, 0.0, Grid.SIZE * 0.5)) if stepped(catalogue, id) else 0.0
 
 
 static func floor_at(edge: PackedFloat32Array, local: Vector3) -> float:
@@ -49,7 +59,7 @@ static func lowest(edge: PackedFloat32Array, from: Vector3, to: Vector3) -> floa
 
 static func high_end(catalogue: MapCatalogue, id: String, outline: Dictionary) -> float:
 	var edge := edge_of(catalogue, id)
-	if edge.is_empty() or not DwarvenHall.selected(catalogue, id, WallKits.row("dwarven")):
+	if edge.is_empty() or stepped(catalogue, id) or not DwarvenHall.selected(catalogue, id, WallKits.row("dwarven")):
 		return 0.0
 	var high := 0.0
 	for side: int in 4:
@@ -61,7 +71,8 @@ static func high_end(catalogue: MapCatalogue, id: String, outline: Dictionary) -
 
 static func measure(view: MapRoomView, catalogue: MapCatalogue, plan: Dictionary) -> Dictionary:
 	var edge := edge_of(catalogue, view.id)
-	if edge.is_empty() or TypedRead.flag(plan, "domed") or TypedRead.flag(plan, "unseen") or TypedRead.flag(plan, "painted") \
+	if edge.is_empty() or stepped(catalogue, view.id) or TypedRead.flag(plan, "domed") or TypedRead.flag(plan, "unseen") \
+			or TypedRead.flag(plan, "painted") \
 			or (plan["hole"] as Rect2).has_area():
 		return {}
 	var openings: Array[Array] = []
@@ -230,3 +241,70 @@ static func section_of(plan: Dictionary, side: int, from: float, to: float) -> A
 static func course(tool: SurfaceTool, section: Array[Vector3], bottom: float, top: float, depth: float, shade: float) -> void:
 	var centre := (section[0] + section[1]) * 0.5 - section[2] * depth * 0.5 + Vector3.UP * (bottom + top) * 0.5
 	DwarvenHall.block(tool, centre, (section[1] - section[0]).abs() + Vector3.UP * (top - bottom) + section[2].abs() * depth, shade)
+
+
+static func follow(node: Node3D, edge: PackedFloat32Array, into: Transform3D = Transform3D.IDENTITY) -> void:
+	var place := into * node.transform
+	if node is MeshInstance3D:
+		shear_instance(node as MeshInstance3D, edge, place)
+	elif node is MultiMeshInstance3D:
+		shift_instances(node as MultiMeshInstance3D, edge, place)
+	elif node is Light3D:
+		node.position.y += floor_at(edge, place.origin) / into.basis.get_scale().y
+		return
+	for child: Node in node.get_children():
+		if child is Node3D:
+			follow(child as Node3D, edge, place)
+
+
+static func shear_instance(node: MeshInstance3D, edge: PackedFloat32Array, place: Transform3D) -> void:
+	if node.mesh == null:
+		return
+	var overrides: Array[Material] = []
+	for surface: int in node.get_surface_override_material_count():
+		overrides.append(node.get_surface_override_material(surface))
+	node.mesh = sheared(node.mesh, edge, place)
+	for surface: int in mini(overrides.size(), node.get_surface_override_material_count()):
+		node.set_surface_override_material(surface, overrides[surface])
+
+
+static func shift_instances(node: MultiMeshInstance3D, edge: PackedFloat32Array, place: Transform3D) -> void:
+	if node.multimesh == null:
+		return
+	var moved := node.multimesh.duplicate() as MultiMesh
+	for index: int in moved.instance_count:
+		var here := moved.get_instance_transform(index)
+		var seen := place * here.origin
+		here.origin = place.affine_inverse() * (seen + Vector3.UP * floor_at(edge, seen))
+		moved.set_instance_transform(index, here)
+	node.multimesh = moved
+
+
+static func sheared(mesh: Mesh, edge: PackedFloat32Array, place: Transform3D) -> ArrayMesh:
+	var result := ArrayMesh.new()
+	for surface: int in mesh.get_surface_count():
+		var primitive := GpuReadback.surface_primitive(mesh, surface)
+		var arrays := GpuReadback.arrays(mesh, surface).duplicate(true)
+		if primitive == Mesh.PRIMITIVE_TRIANGLES:
+			arrays = RoomCeiling.finer(arrays, SHEAR_SPAN)
+		GpuReadback.add_held(result, primitive as Mesh.PrimitiveType, sheared_arrays(arrays, edge, place))
+		result.surface_set_material(surface, mesh.surface_get_material(surface))
+	return result
+
+
+static func sheared_arrays(arrays: Array, edge: PackedFloat32Array, place: Transform3D) -> Array:
+	var back := place.affine_inverse()
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array else PackedVector3Array()
+	for index: int in points.size():
+		var seen := place * points[index]
+		if index < normals.size():
+			var normal := back.basis.transposed() * normals[index]
+			normal.x -= (floor_at(edge, seen + Vector3.RIGHT * SLOPE_STEP) - floor_at(edge, seen + Vector3.LEFT * SLOPE_STEP)) / (2.0 * SLOPE_STEP) * normal.y
+			normal.z -= (floor_at(edge, seen + Vector3.BACK * SLOPE_STEP) - floor_at(edge, seen + Vector3.FORWARD * SLOPE_STEP)) / (2.0 * SLOPE_STEP) * normal.y
+			normals[index] = (place.basis.transposed() * normal).normalized()
+		points[index] = back * (seen + Vector3.UP * floor_at(edge, seen))
+	arrays[Mesh.ARRAY_VERTEX] = points
+	if not normals.is_empty():
+		arrays[Mesh.ARRAY_NORMAL] = normals
+	return arrays

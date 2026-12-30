@@ -137,6 +137,8 @@ static func build(view: MapRoomView, catalogue: MapCatalogue = null, overlay: Ma
 		const DwarvenGalleries = preload("res://src/runtime/rooms/dwarven_galleries.gd")
 		DwarvenGalleries.build(node, view, catalogue, plan)
 	DwarvenFront.close(node, view, catalogue, overlay, plan)
+	if GradedHall.stepped(catalogue, view.id):
+		GradedHall.follow(node, GradedHall.edge_of(catalogue, view.id))
 	return node
 
 static func refresh_columns(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -147,6 +149,8 @@ static func refresh_columns(view: MapRoomView, catalogue: MapCatalogue, overlay:
 	if not ribbed(plan):
 		return
 	node.mesh = lifted(mesh_for(plan), view.ground_facts.relief, TypedRead.int_of(plan, "turn"), TypedRead.num(plan, "scale"))
+	if GradedHall.stepped(catalogue, view.id):
+		GradedHall.shear_instance(node, GradedHall.edge_of(catalogue, view.id), node.transform)
 	node.set_meta("ceiling_plan", plan)
 
 static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, point: Vector3, column: bool = false) -> float:
@@ -164,6 +168,8 @@ static func height_over(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 	if column and ribbed(plan):
 		top = bearing_height(plan, own, height) * TypedRead.num(plan, "scale")
 		top += GroundHeight.room_lift_at(view.ground_facts.relief, Vector2(point.x, point.z))
+	if GradedHall.stepped(catalogue, view.id):
+		top += GradedHall.floor_at(GradedHall.edge_of(catalogue, view.id), point)
 	return top
 
 static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
@@ -186,14 +192,15 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			if room_sides[side] != OPEN:
 				continue
 			var beyond: String = str(outline["across"][side])
-			if beyond.is_empty():
+			if beyond.is_empty() or (GradedHall.stepped(catalogue, view.id) and BakedRooms.look_sky(catalogue, beyond) == BakedRooms.OPEN):
 				continue
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond)
-			var their_top: float = float(theirs["tops"][(side + 2) % 4]) * MapLayout.room_scale(catalogue.layout, beyond) \
-				+ floor_of(catalogue, beyond) - floor_of(catalogue, view.id)
+			var step: float = floor_of(catalogue, beyond) - floor_of(catalogue, view.id) \
+				+ GradedHall.side_rise(catalogue, beyond, (side + 2) % 4) - GradedHall.side_rise(catalogue, view.id, side)
+			var their_top: float = float(theirs["tops"][(side + 2) % 4]) * MapLayout.room_scale(catalogue.layout, beyond) + step
 			var kit: bool = kit_roofed(catalogue, beyond)
 			if not kit:
-				their_top = minf(their_top, standard_edge() * scale + floor_of(catalogue, beyond) - floor_of(catalogue, view.id))
+				their_top = minf(their_top, standard_edge() * scale + step)
 			if kit and not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
 					and (str(theirs["kind"]) in ROCKY) == (kind in ROCKY) and drawn_alike(catalogue, view.id, beyond, side):
 				room_through[side] = true
@@ -295,7 +302,8 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			if open or view.doors.has(Grid.SIDES[side]) or bool(closure["opening"]) or bool(closure["door"]):
 				openings |= 1 << m
 	var plan := {"skirts": skirts, "run_skirts": run_skirts, "seam_skirts": seam_skirts, "seam_roofs": roofs, "seam_across": outline.get("across", []), "scale": scale,
-		"crags": crags, "dwarven": fitted, "dwarven_openings": openings, "ruby": ruby, "brackets_only": view.ground_facts.on_slope,
+		"crags": crags, "dwarven": fitted, "dwarven_openings": openings, "ruby": ruby,
+		"brackets_only": view.ground_facts.on_slope and not GradedHall.stepped(catalogue, view.id),
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"column_stations": stations, "loose_columns": loose,
 		"variant": seed % (VARIANTS if ROCKY.has(kind) else BUILT_VARIANTS), "turn": turn,

@@ -3,6 +3,7 @@ extends RefCounted
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const DwarvenHall = preload("res://src/runtime/rooms/dwarven_hall.gd")
 const GateHead = preload("res://src/runtime/rooms/gate_head.gd")
+const GradedHall = preload("res://src/runtime/rooms/graded_hall.gd")
 const NODE := "HallFront"
 const PIER := 2.4
 const COURSE := 0.8
@@ -11,6 +12,8 @@ const OVER_ROOF := 0.08
 const BED := 0.02
 const PROUD := 0.05
 const JOINT := 0.03
+const SILL := 0.05
+const ARCH_SHADE := 0.72
 
 static func close(ceiling: MeshInstance3D, view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, plan: Dictionary) -> void:
 	var painted := bool(plan.get("painted", false))
@@ -20,12 +23,17 @@ static func close(ceiling: MeshInstance3D, view: MapRoomView, catalogue: MapCata
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tool.set_uv(RoomCeiling.swatch(str(plan["family"])))
 	var built := false
+	var stair := HallStair.of(catalogue, view.id) if GradedHall.stepped(catalogue, view.id) else {}
 	for side: int in 4:
-		if not painted:
-			var world_side := posmod(side - int(plan["turn"]), 4)
-			var other := RoomCeiling.beside_one(catalogue, view.id, world_side)
-			if other.is_empty() or BakedRooms.look_sky(catalogue, other) != BakedRooms.OPEN:
-				continue
+		var world_side := posmod(side - int(plan["turn"]), 4)
+		var other := RoomCeiling.beside_one(catalogue, view.id, world_side)
+		var open := not other.is_empty() and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN
+		if not painted and not open:
+			continue
+		if open and not stair.is_empty():
+			built = true
+			beside_the_arch(tool, plan, side, stair, "%s:%s" % [other, Grid.SIDES[(world_side + 2) % 4]], catalogue)
+			continue
 		if not inside_the_hall(view.id, catalogue, overlay, plan, side):
 			built = true
 			wall(tool, plan, side, painted)
@@ -41,6 +49,35 @@ static func close(ceiling: MeshInstance3D, view: MapRoomView, catalogue: MapCata
 	node.material_override = RoomCeiling.material_for(view, plan)
 	DrawReach.none(node)
 	ceiling.add_child(node)
+
+static func beside_the_arch(tool: SurfaceTool, plan: Dictionary, side: int, stair: Dictionary, way: String,
+		catalogue: MapCatalogue) -> void:
+	var half := Grid.SIZE * 0.5
+	var normal: Vector3 = RoomCeiling.NORMALS[side]
+	var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
+	var centre := (Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0) * Vector3(0.0, 0.0, HallStair.middle(stair))).dot(along)
+	var arch := arch_of(catalogue, way)
+	var top := (height(plan, 0.0, normal.z * half) if side % 2 == 1 else crown(plan)) + RoomCeiling.FACE_OVER
+	var head := minf(arch.y / float(plan["scale"]), top)
+	var gates := TypedRead.arr(plan, "gates")
+	var uv := RoomCeiling.swatch(str(plan["family"]))
+	var rise := Vector2(-SILL, top)
+	flat(tool, gates, normal, BED + half, Vector2(-half - PROUD, centre - arch.x), rise, ARCH_SHADE, uv)
+	flat(tool, gates, normal, BED + half, Vector2(centre + arch.x, half + PROUD), rise, ARCH_SHADE, uv)
+	if head < top:
+		flat(tool, gates, normal, BED + half, Vector2(centre - arch.x, centre + arch.x), Vector2(head, top), ARCH_SHADE, uv)
+
+static func arch_of(catalogue: MapCatalogue, way: String) -> Vector2:
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
+	var frame: Dictionary = TypedRead.dict(TypedRead.dict(seats as Dictionary, "frames"), way) if seats is Dictionary else {}
+	var bare := TypedRead.arr(frame, "bare")
+	if bare.size() == 2:
+		return Vector2(float(bare[0]) * 0.5, float(bare[1]))
+	var opening := TypedRead.dict(MouthFrame.row_of(TypedRead.text(frame, "model")), "opening")
+	var scale := TypedRead.arr(frame, "scale")
+	if opening.is_empty() or scale.size() != 3:
+		return Vector2(PIER, INF)
+	return Vector2(float(TypedRead.arr(opening, "x")[1]) * float(scale[0]), TypedRead.num(opening, "top") * float(scale[1]))
 
 static func inside_the_hall(id: String, catalogue: MapCatalogue, overlay: MapOverlay, plan: Dictionary, side: int) -> bool:
 	if RoomCeiling.side_runs_on(plan, side):

@@ -3,6 +3,7 @@ extends RefCounted
 
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const GradedHall = preload("res://src/runtime/rooms/graded_hall.gd")
 
 static func mural_item(key: String, items: Array[Dictionary]) -> Dictionary:
 	if not PropNames.has_kind(MURAL):
@@ -640,6 +641,9 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 			var holder: Node3D = MapProps.place(group, {"place": "wall", "pieces": [{"piece": str(choice["piece"]), "height": 3.05}]}, "", slot, room)
 			hang(holder, slot["wall_art"])
 			holder.name = MURAL
+			if catalogue != null and bool(laid["band"]) and GradedHall.stepped(catalogue, room.id):
+				holder.position.y = 0.0
+				GradedHall.follow(holder, GradedHall.edge_of(catalogue, room.id))
 			for meta: Array in [["name", MURAL], ["kind", MURAL], ["appearance", ""], ["index", index], ["item", item["id"]],
 					["origin", item["origin"]], ["evidence", str(item.get("evidence", ""))], ["authored", false], ["pinned", false],
 					["footprint", 0.0], ["carries", []], ["scenery", false], ["movable", false], ["art", art], ["picture", str(choice["picture"])]]:
@@ -820,7 +824,9 @@ const ART_PASSES: int = 64
 static func art_wall_height(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, normal: Vector3) -> float:
 	if catalogue == null or room == null or room.sky == BakedRooms.OPEN:
 		return 0.0
-	return RoomCeiling.height_over(room, catalogue, overlay, normal * (Grid.SIZE / 2.0 - 1.0))
+	var point := normal * (Grid.SIZE / 2.0 - 1.0)
+	var floor_rise := GradedHall.floor_at(GradedHall.edge_of(catalogue, room.id), point) if GradedHall.stepped(catalogue, room.id) else 0.0
+	return RoomCeiling.height_over(room, catalogue, overlay, point) - floor_rise
 
 static func art_choices(spec: Dictionary, art: Dictionary, room: MapRoomView, catalogue: MapCatalogue = null,
 		overlay: MapOverlay = null, key: String = "") -> Array[Dictionary]:

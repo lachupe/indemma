@@ -1,0 +1,170 @@
+class_name HallStair
+extends RefCounted
+
+const NODE := "HallStair"
+const RECORD := "sr"
+const TINT := "f6f1df"
+const LIFT := 0.02
+const PIECE := 2.0
+const UNDER := 0.06
+const KERB_HIGH := 0.25
+const PAVING := 0.06
+const JOINT := 0.03
+const NOSING := 0.05
+
+
+static func of(catalogue: MapCatalogue, id: String) -> Dictionary:
+	if catalogue == null or catalogue.layout == null:
+		return {}
+	var record := TypedRead.dict(catalogue.layout.ground_record(id), RECORD)
+	if record.is_empty():
+		return {}
+	var stair := record.duplicate()
+	stair["off"] = 0.0
+	var edge := catalogue.layout.ground.edge(id) if catalogue.layout.ground != null else PackedFloat32Array()
+	if edge.size() == ReliefMaths.GRID_SIZE:
+		var foot: Array = record["landings"][0]
+		stair["off"] = ReliefMaths.grid_height(edge, Vector2(float(foot[0]) + 0.5, 0.0)) - float(foot[2])
+	return stair
+
+
+static func ramp(stair: Dictionary, x: float) -> float:
+	var height := 0.0
+	for flight: Array in stair["flights"]:
+		if x < float(flight[0]):
+			break
+		height = lerpf(float(flight[2]), float(flight[3]), clampf(inverse_lerp(float(flight[0]), float(flight[1]), x), 0.0, 1.0))
+	return height + float(stair["off"])
+
+
+static func within(stair: Dictionary, strip: String, z: float) -> bool:
+	return z >= float(stair[strip][0]) and z <= float(stair[strip][1])
+
+
+static func middle(stair: Dictionary) -> float:
+	return (float(stair["stair"][0]) + float(stair["stair"][1])) * 0.5
+
+
+static func walked(local: Vector3, stair: Dictionary) -> float:
+	if within(stair, "stair", local.z):
+		for flight: Array in stair["flights"]:
+			if local.x >= float(flight[0]) and local.x < float(flight[1]):
+				var going := (float(flight[1]) - float(flight[0])) / int(flight[4])
+				var tread := floori((local.x - float(flight[0])) / going)
+				return tread_top(stair, flight, tread)
+	elif not within(stair, "road", local.z):
+		return ramp(stair, local.x)
+	return ramp(stair, local.x) + LIFT
+
+
+static func tread_top(stair: Dictionary, flight: Array, tread: int) -> float:
+	return lerpf(float(flight[2]), float(flight[3]), float(tread + 1) / int(flight[4])) + float(stair["off"]) + LIFT
+
+
+static func standing(stair: Dictionary) -> Vector3:
+	var landing: Array = stair["landings"][1]
+	var local := Vector3((float(landing[0]) + float(landing[1])) * 0.5, 0.0, middle(stair))
+	local.y = walked(local, stair)
+	return local
+
+
+static func route(stair: Dictionary, way: String, spot: Vector3, entering: bool) -> PackedVector3Array:
+	var foot: Array = stair["landings"][0]
+	var gate := Grid.SIZE * 0.5 if way == "east" else (float(foot[0]) + float(foot[1])) * 0.5
+	var from := gate if entering else spot.x
+	var to := spot.x if entering else gate
+	var stations: Array[float] = []
+	for flight: Array in stair["flights"]:
+		var going := (float(flight[1]) - float(flight[0])) / int(flight[4])
+		for tread: int in int(flight[4]):
+			var riser := float(flight[0]) + going * tread
+			for x: float in [riser - NOSING, riser + NOSING]:
+				if x > minf(from, to) and x < maxf(from, to):
+					stations.append(x)
+	stations.sort()
+	if from > to:
+		stations.reverse()
+	if entering:
+		stations.push_front(gate)
+	else:
+		stations.push_back(gate)
+	var points := PackedVector3Array()
+	for x: float in stations:
+		var point := Vector3(x, 0.0, middle(stair))
+		point.y = walked(point, stair)
+		points.append(point)
+	return points
+
+
+static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var stair := of(catalogue, view.id)
+	if stair.is_empty():
+		return
+	view.set_meta(DrawnGround.WALKED_FLOOR, HallStair.walked.bind(stair))
+	var root := Node3D.new()
+	root.name = NODE
+	view.add_child(root)
+	root.add_child(treads(view, stair))
+	var stone := MeshInstance3D.new()
+	stone.name = "Paving"
+	stone.mesh = paving(stair)
+	stone.material_override = HouseKitCrown.shared_crown_material(TypedRead.text(stair, "material"), TINT)
+	DrawReach.none(stone)
+	root.add_child(stone)
+
+
+static func treads(view: MapRoomView, stair: Dictionary) -> MeshInstance3D:
+	var part := KitStair.step_of(view.stair_kit())
+	var nose := KitStair.number("in_rooms", "nose")
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var south := float(stair["stair"][1])
+	var wide := south - float(stair["stair"][0])
+	var pieces := maxi(1, roundi(wide / PIECE))
+	for flight: Array in stair["flights"]:
+		var going := (float(flight[1]) - float(flight[0])) / int(flight[4])
+		var rise := (float(flight[3]) - float(flight[2])) / int(flight[4])
+		for tread: int in int(flight[4]):
+			var top := tread_top(stair, flight, tread)
+			var riser := float(flight[0]) + going * tread
+			for piece: int in pieces:
+				var size := Vector3(wide / pieces, rise + UNDER, going + nose)
+				KitStair.lay_block(tool, part, AABB(Vector3(-south + size.x * piece, top - size.y, riser - nose), size))
+	var node := MeshInstance3D.new()
+	node.name = "Treads"
+	node.mesh = GpuReadback.made(tool)
+	node.material_override = KitStair.material(view)
+	node.rotation.y = PI / 2.0
+	DrawReach.none(node)
+	return node
+
+
+static func paving(stair: Dictionary) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half := Grid.SIZE * 0.5
+	for metre: int in int(Grid.SIZE):
+		var from := -half + metre
+		var shade := 0.9 if metre % 2 == 0 else 0.82
+		slab(tool, stair, from, from + 1.0, stair["road"], LIFT - PAVING, LIFT, shade, 2)
+	for landing: Array in stair["landings"]:
+		slab(tool, stair, float(landing[0]), float(landing[1]), stair["stair"], LIFT - PAVING, LIFT, 0.95, 3)
+	var foot: Array = stair["landings"][0]
+	var last: Array = stair["flights"].back()
+	for metre: int in int(Grid.SIZE):
+		var from := -half + metre
+		if from >= float(foot[1]) and from < float(last[1]):
+			slab(tool, stair, from, from + 1.0, stair["kerb"], -UNDER, KERB_HIGH, 0.88, 1)
+	return GpuReadback.made(tool)
+
+
+static func slab(tool: SurfaceTool, stair: Dictionary, from: float, to: float, strip: Array, bottom: float, top: float,
+		shade: float, across: int) -> void:
+	var wide := (float(strip[1]) - float(strip[0])) / across
+	var run := Vector3(to - from - JOINT, ramp(stair, to) - ramp(stair, from), 0.0)
+	for piece: int in across:
+		var centre := Vector3((from + to) * 0.5, (ramp(stair, from) + ramp(stair, to) + bottom + top) * 0.5,
+			float(strip[0]) + wide * (piece + 0.5))
+		tool.set_color(Color(shade, shade, shade))
+		HouseKitCrown.append_box(tool, Vector3.ONE,
+			Transform3D(Basis(run, Vector3.UP * (top - bottom), Vector3.BACK * (wide - JOINT)), centre))

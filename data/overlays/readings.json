@@ -2740,6 +2740,7 @@
 		"mume:9349375": {
 			"sky": "underground",
 			"curated": true,
+			"ceiling_rise": 3.2,
 			"note": "MAPEDIT.1812, 2026-12-30 (the user: \"Keep it in the mountain, in the instance and add the stairs etc.\"): Marble Staircase (86) is inside the halls, under a closed vault. Undo: drop this entry."
 		},
 		"mume:10958360": {
