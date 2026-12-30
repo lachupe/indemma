@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Under rock the floor 0, 3 and 7 body lengths away is lighter than before; houses, open sky and backdrop unchanged"}
+topic_plan: "self"
+fast_check: "lighting_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2415 — The light the player carries under rock is one step brighter
