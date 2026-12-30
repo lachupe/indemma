@@ -335,8 +335,13 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 		var state: Dictionary = _preparing if not _preparing.is_empty() and _preparing["key"] == key \
 			else gather_begin(catalogue, overlay, window, space, storey, key)
 		_preparing = {}
+		FrameBudget.begin(&"x.s.rooms")
 		gather_some(state, -1)
+		FrameBudget.end(&"x.s.rooms")
+		FrameBudget.begin(&"x.s.end")
 		known = gather_end(state)
+		FrameBudget.end(&"x.s.end")
+		print("XSURROUND ", Engine.get_process_frames(), " ", space, "@", storey, " rooms ", (state["rooms"] as Array).size(), " holes ", (state["holes"] as Array).size())
 		if not known.is_empty():
 			remember(key, known)
 	if known.is_empty():
@@ -658,7 +663,10 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	var storey: int = state["storey"]
 	var origin: Vector3i = state["origin"]
 	var holes: Array[Dictionary] = state["holes"]
+	FrameBudget.begin(&"x.s.front_land")
 	var land: Dictionary = front_land(catalogue, overlay, space)
+	FrameBudget.end(&"x.s.front_land")
+	FrameBudget.begin(&"x.s.claims")
 	var claims: Dictionary = SpaceRead.footprints(layout, space)
 	for cell: Vector3i in claims:
 		if cell.z == storey and DiscoveryPolicy.of(catalogue).space_drawn(catalogue, StringName(str(claims[cell]))):
@@ -672,15 +680,22 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				else footprint_cut(cell, [] as Array[Rect2])
 			for cut: Rect2 in cuts:
 				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": RectIndex.units(cell - origin).y, "sky": ""})
+	FrameBudget.end(&"x.s.claims")
+	FrameBudget.begin(&"x.s.chimney")
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
+	FrameBudget.end(&"x.s.chimney")
 	if holes.is_empty():
 		return {}
 	holes.append_array(way_tiles(catalogue, window, space, storey, holes, ways_in_sight(catalogue, window, space, storey)))
+	FrameBudget.begin(&"x.s.rock")
 	var rock: Color = rock_of(catalogue, overlay, state["under"])
+	FrameBudget.end(&"x.s.rock")
+	FrameBudget.begin(&"x.s.works")
 	var look: Dictionary = {"rock": rock, "grounds": land["grounds"], "green": land["green"], "wedges": state["wedges"]}
 	var works: Dictionary = SurroundMesh.earthworks_of(catalogue, space, storey, origin)
 	if not works.is_empty():
 		look["earthworks"] = works
+	FrameBudget.end(&"x.s.works")
 	var frame_land: FrameLandFile = FrameLandFile.of(catalogue)
 	if bool(state["land"]) and not frame_land.cap_of(space, storey).is_empty(): look["land_cap"] = {"file": frame_land, "frame": str(space), "origin": origin, "storey": storey}
 	if not frame_land.shell_plane(space, storey).is_empty(): look["shell_plane"] = {"file": frame_land, "frame": str(space), "storey": storey, "origin": origin}
@@ -697,8 +712,10 @@ static func gather_end(state: Dictionary) -> Dictionary:
 					holes.append(seed)
 			look["sea_y"] = level - RectIndex.units(origin).y
 	var seed: int = hash(str(space))
+	FrameBudget.begin(&"x.s.job")
 	var job := {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]),
 		"frame_land": state["land"], "grounds": land["grounds"], "storey": storey, "floors": job_floors(state, holes)}
+	FrameBudget.end(&"x.s.job")
 	if SpaceRead.is_wreck(layout, space):
 		look["green"] = 0.0
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
@@ -708,7 +725,9 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				bounds = hole["rect"] if bounds.size == Vector2.ZERO else bounds.merge(hole["rect"])
 			job["under_sea"] = {"y": level - RectIndex.units(origin).y, "rect": bounds}
 		job["cache"] = "%d|%s|%s" % [seed, look, holes.hash()]
+	FrameBudget.begin(&"x.s.land_of")
 	var land_values: Dictionary = land_of(state, land["grounds"], job["floors"])
+	FrameBudget.end(&"x.s.land_of")
 	job["cache"] += "|land %s" % [land_values.get("key", "")]
 	return {"job": job, "frame": space, "level": storey, "kinds": state["kinds"], "counts": state["counts"], "land": land_values,
 		"looking_out": (state["looking_out"] as Dictionary).duplicate(true), "ground": land["grounds"][0], "rock": rock,

@@ -381,6 +381,17 @@ func renew_walls(tiles: Array) -> void:
 		var node: Node3D = built.get(tile)
 		if node != null and SideKitDraw.outdated(node, catalogue):
 			print("XRELEASE ", Engine.get_process_frames(), " ", tile)
+			var x_old := 0
+			var x_all := 0
+			for x_holder: Node in node.get_children():
+				if x_holder.has_meta(SideKitDraw.CLOSED_META):
+					x_all += 1
+					var x_held: Array = x_holder.get_meta(SideKitDraw.CLOSED_META)
+					var x_now := SideKitDraw.side_state(catalogue, str(x_held[0]), x_held[2])
+					if x_now != x_held[1]:
+						x_old += 1
+						print("XOLD ", x_held[0], " ", x_held[1], " > ", x_now)
+			print("XSTALE ", x_old, " of ", x_all, " recorded, ", node.get_child_count(), " holders")
 			release(tile)
 			_ring_dirty = true
 
