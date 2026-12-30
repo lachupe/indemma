@@ -11,11 +11,12 @@ verification: {"visual": "No black shape stands outside the rock from the captur
 topic_plan: "self"
 fast_check: "named by the worker"
 deep_check: "landing gate and pictures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2368-mouth-dark-1230"
 worktree: "mume3d-bf-2368"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/2368-mouth-dark-1230", "started": "2026-12-30T04:29:11Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "da5ea7fc7d2a", "verdict": "land", "check": ["place_envelope_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-180.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2379 — A black hole in the wall over the stair down in the dwarven crafts hall (69 north)
@@ -52,3 +53,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-30 · da5ea7fc7d2a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: da5ea7fc7d2a
+- verdict: land
+- check: place_envelope_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-180.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
