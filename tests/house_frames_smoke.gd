@@ -78,3 +78,5 @@ func kept_while_drawn(wall: Array) -> void:
 	frames.order(wall[0], wall[1], CENTRE + Vector3.RIGHT)
 	frames.tidy()
 	check(frames.in_work() == 0, "a frame nobody came for is dropped")
+	Workers.end_all()
+	check(Workers.let_go_out() == 0, "the quit waits for the dropped frame")
