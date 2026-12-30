@@ -157,3 +157,7 @@ Blockers / unverified: step 3 not approved; reach.py's smoke on a real landing d
 ## Current work 2026-12-15
 
 Bake reshaping confirmed active reach tests with PERF.79 on `bake/queue-followup-1215`. Check edits in different frames against full output, unaffected tiles and elapsed time. The earlier gate covered only a slice.
+
+## Audit 2026-12-30
+
+The files this ticket owned (bake/stale.py, bake/reach.py) are gone; the piece stores and the step rows do that work now. Its open rest, one changed height redoing every tile of step 5, is built as BAKE.241 on perf/bake-241-1230, in review, not landed. Close this one when BAKE.241 has landed and a bake has shown it.
