@@ -49,3 +49,7 @@ Taken over after the user pointed out that it was the one map edit still open. T
 ## Note 2026-12-30
 
 Reviewed on main 39ef2040aa, plan and pictures. Nothing moved. 1. The tower's upper floors 5631 and 5632 stand over no room: they were placed over the Ruined Tower 5588 when it was 2 x 2 cells; it was later made one cell and kept the south-east quarter. 2. The tower's second floor 5630 and the battlements 5633, 5634 cross the south half of the courtyard, one row north of the tower's ground floor. 3. Gatehouse and western battlements stand over their rooms. Crowded: 5704 (about 17 lumps of rubble on a small floor), 5638 (stair and hatch on half a cell), 5635 and 5631 (rubble). Also wrong: grass floors on 5633 and on the gatehouse roof 5637. Proposal A, before and after (middle, size): 5588 (320,-70) 1x1 to (319.5,-69) 2x1; 5587 (321,-70) 1x1 to (321,-69) 1x1; 5581 (320,-68.5) 1x2 to (320,-68) 1x1; 5584 (321,-68.5) 1x2 to (321,-68) 1x1. All three levels then share the south and west wall. Proposal B: no room moves, masonry under the overhang only. Waits for the user's choice.
+
+## Note 2026-12-30
+
+The user decided, 2026-12-30, asked to choose between A (put the whole tower in one line) and B (move no rooms, add stonework): "I'd prefer a relayout, but with aligned plan." So the rooms move, proposal A, and every level is checked to stand on the one below, the cellars under the towers included.
