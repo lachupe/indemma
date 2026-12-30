@@ -43,6 +43,12 @@ every file of the store by its path there, sha256 and size, and the store commit
                                              where the store holds this checkout's version as its current one)
     tools/store.sh restore [NAME]            the sets a pull kept (none named), or put set NAME's files back
     tools/store.sh gitignore                 print the .gitignore block of the packs (it must stand in .gitignore)
+    tools/store.sh world-files [--send | --prune [--yes]]
+                                             FEAT.915: the baked worlds kept as release files of the store repository, one
+                                             file a bake, and what names each; --send sends those main and the release tags
+                                             name that have none yet (land.sh starts it after each landing); --prune lists
+                                             the files that nothing names and that are not among the newest few, and with
+                                             --yes removes them
     tools/store.sh map-warn MAP              (run.sh) warn when MAP is not the map the bake was made from
 
 The store's layout (its README.md says the same):
@@ -55,7 +61,9 @@ The baked world lives on the store's branch `world` (WORLD_BRANCH; the user, 202
 holding packs/world-<id8>/ and its manifest, replaced and force-pushed by each release, so that old land does not pile up
 in the store's history; the release it replaces moves to `world-prev` (WORLD_PREV_BRANCH) in the same push, one more round,
 so a release pushed from a branch that never lands does not leave main without its land. The main branch holds the rest
-(its history keeps the world packs and grids of before).
+(its history keeps the world packs and grids of before). Each landed bake is also kept as a file of its own on the draft
+release `baked-worlds` of the store repository (tools/store_world_files.py, FEAT.915): a git bundle of the same commit.
+A pull whose recorded world is on neither branch takes it from there.
 
 The packs (PACKS; S1 of docs/tasks/optimize/PLAN.md, 2026-10-21): folders of the checkout that Indemma's git no longer
 tracks and that move to the store as a unit, everything in them (models, pictures, .import and .uid files, READMEs
@@ -101,6 +109,7 @@ import release_set  # noqa: E402
 import house_pack  # noqa: E402
 import store_upload  # noqa: E402
 import store_inside  # noqa: E402
+import store_world_files  # noqa: E402
 
 REPO_URL = 'https://github.com/lachupe/indemma-store'
 RECORD = os.path.join('data', 'store.json')
@@ -1124,7 +1133,7 @@ def pull_packs(root, repo, record, link_from=None, park=False):
     world = packs.get('world', {})
     if world.get('branch') and world_rev(repo, world) is None:
         print(f'the world branch holds {world_store(repo, world_head(repo)) or "nothing"}, not this record\'s {world["store"]} '
-              f'(commit {(world.get("commit") or "none")[:12]}): a later release replaced it; merge indemma\'s main')
+              f'(commit {(world.get("commit") or "none")[:12]}): a later release replaced it and no release file gave it; merge indemma\'s main')
     return lost
 
 
@@ -1336,6 +1345,9 @@ def pull(root=ROOT, fetch=True, link_from=None, kind=None):
         head = fetch_world(repo)
         print(f'world branch: {world_store(repo, head) + " at " + head[:12] if head else "none on GitHub"}')
     record = load_record(root) or {}
+    world = (record.get('packs') or {}).get('world') or {}
+    if fetch and world.get('branch') and world.get('commit') and world_rev(repo, world) is None:
+        print(f'world    {store_world_files.take(sys.modules[__name__], repo, world["store"], world["commit"])}')
     if record.get('packs'):
         pull_packs(root, repo, record, link_from if link_from is not None else main_checkout(root), park=(kind == 'release'))
     missing, differing, _ = compare([e for e in placed(root) if not e.get('why')], {})
@@ -1995,6 +2007,11 @@ def main(argv=None):
     elif command == 'verified':
         ap.add_argument('folder', nargs='?', default=os.path.join(ROOT, 'data/world'))
         ap.add_argument('--out', default=None, help='write verified.json into this folder, not FOLDER')
+    elif command == 'world-files':
+        does = ap.add_mutually_exclusive_group()
+        does.add_argument('--send', action='store_true', help='send the bakes main and the release tags name that have no file yet')
+        does.add_argument('--prune', action='store_true', help='list the files nothing names; with --yes remove them')
+        ap.add_argument('--yes', action='store_true')
     elif command == 'verify-record':
         ap.add_argument('--strict-world', action='store_true')
         ap.add_argument('--quiet', action='store_true')
@@ -2012,6 +2029,8 @@ def main(argv=None):
                                              everything=a.everything, only=a.only.split(',') if a.only else None,
                                              add_maps=a.add_map, prune=a.prune, stage_only=a.stage_only)
             if command == 'upload-world': return store_upload.upload_world(sys.modules[__name__])
+            if command == 'world-files':
+                return store_world_files.command(sys.modules[__name__], ROOT, need_repo(), a.send, a.prune, a.yes)
             if command == 'verify-record': return store_upload.verify_record(sys.modules[__name__], strict_world=a.strict_world, quiet=a.quiet)
             if command == 'record': write_record(); return 0
             if command == 'world-ready':

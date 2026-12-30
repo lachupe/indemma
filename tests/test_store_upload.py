@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tests'))
 sys.path.insert(0, ROOT)
 import store_check  # noqa: E402
 import store_upload  # noqa: E402
+import store_world_files  # noqa: E402
 import test_store_check  # noqa: E402
 
 
@@ -153,6 +154,7 @@ class LandParallelUpload(unittest.TestCase):
         self._git(self.main_wt, 'config', 'user.email', 'lachupe@gmail.com')
         self._git(self.main_wt, 'config', 'user.name', 'Test')
         for rel in ('tools/land.sh', 'tools/store.sh', 'tools/store_check.py', 'tools/store_upload.py', 'tools/store_inside.py',
+                    'tools/store_world_files.py',
                     'tools/store_paths.py', 'tools/release_set.py', 'tools/house_pack.py', 'tools/texture_imports.py',
                     'tools/lib/land_turns.sh', 'tools/lib/conflict_resolvers.sh', 'tools/lib/path_lists.sh',
                     'tools/lib/disk_floor.sh', 'tools/lib/stale_tools.sh', 'tools/machine.sh', 'tools/lib/machine.sh'):
@@ -247,7 +249,8 @@ class LandParallelUpload(unittest.TestCase):
         p.chmod(p.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
     def _env(self, **extra):
-        env = {**os.environ, 'MUME_STORE_REPO': self.store_wt, 'MUME_STORAGE': self.storage, 'LAND_REMOTE': 'origin'}
+        env = {**os.environ, 'MUME_STORE_REPO': self.store_wt, 'MUME_STORAGE': self.storage, 'LAND_REMOTE': 'origin',
+               'INDEMMA_WORLD_FILES': 'off'}
         env.update(extra)
         return env
 
@@ -265,6 +268,19 @@ class LandParallelUpload(unittest.TestCase):
         self.assertNotEqual(self._main_head(), before_main)
         rec = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())
         self.assertEqual(store_check.origin_head(self.store_wt, store_check.WORLD_BRANCH), rec['packs']['world']['commit'])
+
+    def test_the_landed_bake_gets_its_release_file_after_the_landing(self):
+        r = subprocess.run(['bash', 'tools/land.sh', '--session=Test', '--gate', '--bake'], cwd=self.branch_wt,
+                           env=self._env(GATE_SLEEP='0', INDEMMA_WORLD_FILES='on'), capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('release file is sent in the background', r.stdout)
+        world = json.loads((Path(self.branch_wt) / 'data' / 'store.json').read_text())['packs']['world']
+        file = Path(self.bare_store + '.files') / store_world_files.file_name(world['store'], world['commit'])
+        log = Path(self.main_wt) / '.git' / 'world-files.log'
+        until = time.time() + 20
+        while time.time() < until and not (log.exists() and ': sent' in log.read_text()):
+            time.sleep(0.1)
+        self.assertTrue(file.is_file(), log.read_text() if log.exists() else 'no log')
 
     def test_upload_ends_after_gate(self):
         _write_hook(self.bare_store, 'sleep 1.2')

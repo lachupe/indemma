@@ -94,6 +94,14 @@ lists the picture, its `.import` is stored as before, and a picture that differs
 rebuild PATH" in a pull: the `.glb` in the store does not give the picture back; push the pack again from a checkout that has it.
 Whatever reads files straight out of the store's git goes through `tools/store_inside.py at_commit()`.
 
+**Bakes as release files** (FEAT.915, ADR 0614): each landed bake also becomes a file of its own, `world-<id8>-<commit12>.bundle`, on the
+draft release `baked-worlds` of the store repository: a git bundle of the very commit `data/store.json` names. No later bake
+replaces it. `land.sh` starts `tools/store.sh world-files --send` in the background after each landing (log: `world-files.log` in
+the main checkout's `.git`); it sends every bake main or a release tag names that has no file yet, so a failed upload is made good
+by the next landing. A pull takes the file when neither branch holds the recorded world; a missing or damaged file is named and the
+pull fails. It needs `gh`, signed in. `tools/store.sh world-files` lists the files and what names each. `--prune` lists those that no
+branch, release tag or local branch names and that are not among the newest five; `--prune --yes` removes them. Nothing else does.
+
 **Traps**: a hard-linked pack file in a worktree must be replaced by writing a new file and renaming it over, never
 written through (it would change the main checkout's); `store.sh check` in the main checkout names such a file and
 `pull` mends it. A worktree whose Godot import rewrote `.import` files may push them (the packs track them for their
