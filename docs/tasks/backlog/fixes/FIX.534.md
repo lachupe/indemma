@@ -1,17 +1,15 @@
 ---
 id: "FIX.534"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House kit", "Tickets Verification"]
-stage: "in-progress"
-branch: "fix/elven-arches-534-1224"
-worktree: "mume3d-elven-arches"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-elven-arches", "branch": "fix/elven-arches-534-1224", "started": "2026-12-24T21:01:19Z"}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.534 — Wall follow-ups after FIX.532
@@ -96,3 +94,9 @@ The user: 'They should be elven. Send to house kit anyways. He is reworking the 
 ## House kit check 2026-12-30
 
 Fixes a8e82dca6c and 7d1d431d78 are on main. In tonight's world 1685 north and 8050 north wear elven walls and gates, which the review of 29 December still missed. MAPEDIT.818 and MAPEDIT.822 are done, test_place_walls passes. No new picture.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
