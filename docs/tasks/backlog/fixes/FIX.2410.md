@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "entering 9606 the figure stands on the rock's flat top and 9601 up climbs its steps"}
+topic_plan: "self"
+fast_check: "tests/model_top_smoke.gd"
+deep_check: "rented tests and pictures of rooms 9601 and 9606"
 ---
 
 # FIX.2410 — Atop the Carrock you stand beside the rock, not on its flat top
