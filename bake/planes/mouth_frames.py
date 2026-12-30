@@ -248,17 +248,47 @@ def half_of(frame, rows=None):
     return float(frame["scale"][0]) * max(middle - float(b[0]), float(b[1]) - middle)
 
 
+GAP_SLACK = 0.01
+
+
+def pocket_half(frame, rows=None):
+    """Units the pocket behind `frame` (frames_of()'s entry) is cut either side of its middle: half its model's measured opening where that
+    opening is wider than POCKET_WIDTH (a gate built at its own size), else half POCKET_WIDTH (a fitted model, a bare frame, none; a bare
+    opening's walls are mouth_sunk's). Pure."""
+    plain = POCKET_WIDTH / 2.0
+    row = frame and next((r for r in (table() if rows is None else rows) if r["id"] == frame.get("model")), None)
+    if not row:
+        return plain
+    x = row["opening"]["x"]
+    half = float(frame["scale"][0]) * (float(x[1]) - float(x[0])) / 2.0
+    return half if half > plain + GAP_SLACK else plain
+
+
+def planned_gap(m, band=False, rows=None):
+    """pocket_half() of the frames a mouth `m` may stand (planned_picks()), the widest: what lay() cuts before the face is measured. Pure."""
+    rows = table() if rows is None else rows
+    return max([pocket_half(got, rows) for got in planned_picks(m, band, rows)])
+
+
+def planned_picks(m, band, rows):
+    """pick() of `m` at its nominal face, or (a lip's, an earth body's, a crawl's: known only once laid) at every face to the highest
+    stamp."""
+    from bake.planes import mouth_land as ml
+    look, crawl, value = m.get("look") or {}, bool(m.get("crawl")), m.get("value", "")
+    nominal = frame_face({"value": value, "band": band, "crawl": crawl})
+    faces = [nominal] if not (band or crawl or value in EARTH) else [k * 0.5 for k in range(1, int(max(ml.HEIGHTS.values()) * 2) + 1)]
+    return [pick(rows, value, m.get("room", ""), f, crawl, style(look)) for f in faces]
+
+
 def planned_half(m, band=False, rows=None):
     """The half width of the frame a mouth `m` ({room, value, crawl, look}: mouths_of() and its reading) will stand, before it is laid
     (bake/planes/mouth_land.py lay(): its terrace level before the whole frame): pick() at its face (frame_face(); a lip's, an earth body's or a
     crawl's face known only once laid: the widest over every face to the highest stamp), else the widest model of its pool."""
-    from bake.planes import mouth_land as ml
     rows = table() if rows is None else rows
     look, crawl, value = m.get("look") or {}, bool(m.get("crawl")), m.get("value", "")
     styled = style(look)
     nominal = frame_face({"value": value, "band": band, "crawl": crawl})
-    faces = [nominal] if not (band or crawl or value in EARTH) else [k * 0.5 for k in range(1, int(max(ml.HEIGHTS.values()) * 2) + 1)]
-    halves = [half_of(pick(rows, value, m.get("room", ""), f, crawl, styled), rows) for f in faces]
+    halves = [half_of(got, rows) for got in planned_picks(m, band, rows)]
     kinds = {CRAWL_KIND} if crawl else {styled, value} - {""}
     widest = [half_of({"model": r["id"], "scale": s}, rows) for r in rows if kinds & set(r.get("kinds", ()))
               for s in (fit(r, nominal, crawl),) if s is not None]
@@ -310,32 +340,32 @@ def mouth_looks(sites):
     return out
 
 
-def fill_of(out, along, seat):
+def fill_of(out, along, seat, gap=POCKET_WIDTH / 2.0):
     """Units from a drawn frame's front (FRAME_AHEAD before `seat`: units past the side, or [out, along]) to INTO_BACK past the first row of
     points behind its pocket (bake/planes/mouth_land.py regions()' back: the rock left standing at the face's height, pocket_fault()); None where
     no point is there. The land between the pocket's last floor point and that row is a ramp one grid step (2 units) long: a frame ending
     at POCKET_DEPTH stood before it, open to the sky behind its back (the user, 2026-11-17, 2718 W, MAPEDIT.887: "the back side of the
     entrance does not touch the actual wall"; FIX.511: "like a portal almost standing in front of the mountain"). Pure."""
     from bake.planes.mouth_land import regions
-    back = regions(out, along, seat)[2]
+    back = regions(out, along, seat, gap)[2]
     if not back.any():
         return None
     s = float(seat[0]) if isinstance(seat, (list, tuple)) else float(seat)
     return round(float(out[back].min()) - s + FRAME_AHEAD + INTO_BACK, 2)
 
 
-def face_top(out, along, seat, over):
+def face_top(out, along, seat, over, gap=POCKET_WIDTH / 2.0):
     """Units over the door's floor the land round a pocket bake/planes/mouth_land.py laid at `seat` stands (`over`: the land minus the floor,
     on points `out`, `along`): the lowest of the medians of its two flanks (FACE_FLANK units beside its walls) and its back, rounded to a
     tenth; None where no point is there. An earth body's frame stands no higher (frame_face(): a model proud of the face it is set into
     reads as a block stood before the hill)."""
     import numpy as np
-    from bake.planes.mouth_land import POCKET_DEPTH, POCKET_HALF
+    from bake.planes.mouth_land import POCKET_DEPTH
     seat, at = (float(seat[0]), float(seat[1])) if isinstance(seat, (list, tuple)) else (float(seat), 0.0)
     a = along - at
     depth = (out >= seat) & (out < seat + max(POCKET_DEPTH, 2.0))
-    beside = (np.abs(a) >= POCKET_HALF) & (np.abs(a) < POCKET_HALF + FACE_FLANK) & depth
-    back = (np.abs(a) < POCKET_HALF) & (out >= seat + POCKET_DEPTH) & (out < seat + POCKET_DEPTH + FACE_FLANK)
+    beside = (np.abs(a) >= gap) & (np.abs(a) < gap + FACE_FLANK) & depth
+    back = (np.abs(a) < gap) & (out >= seat + POCKET_DEPTH) & (out < seat + POCKET_DEPTH + FACE_FLANK)
     tops = [float(np.median(over[m])) for m in (beside & (a < 0), beside & (a > 0), back) if m.any()]
     return round(min(tops), 1) if tops else None
 

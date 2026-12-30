@@ -38,6 +38,7 @@ of the cell beyond stands RISE or more over it (bake/tools/verify.py verify_mout
 world folder (SEATS), and the report is mouth_land.json beside word_cliffs.json."""
 from __future__ import annotations
 
+import functools
 import json
 import math
 import os
@@ -87,7 +88,7 @@ SHORE_ROCK = 1
 SHORE_DRY = 2
 APRON = 0.8
 APRON_REACH = 14.0
-POCKET_WIDTH = 2.6 + 1.0
+POCKET_WIDTH = mouth_frames.POCKET_WIDTH
 POCKET_DEPTH = 0.6 - 0.2 + 0.25
 POCKET_HALF = POCKET_WIDTH / 2.0
 BODY_DEPTH = 0.6 + 1.6 + 0.5
@@ -405,19 +406,19 @@ def foot_of(value, key, plate, letter, run, band=False):
     return float(us[rising[0]]) if rising.size else None
 
 
-def body_lift(u, v, top, crag, key, earth=False, snug=None):
+def body_lift(u, v, top, crag, key, earth=False, snug=None, gap=POCKET_HALF):
     """The body a pocket is cut into (E21 rule 3), over points `u` (units before the pocket's front, behind it negative) and `v` (across):
     (height over the floor, weight 0..1). A round outline (each its own warp, seeded by `key`: never a straight line) wide and deep enough
-    that the pocket's walls and face (POCKET_HALF + POCKET_RIM either side, POCKET_DEPTH + FACE_DEPTH behind the front) lie wholly inside,
+    that the pocket's walls and face (`gap` + POCKET_RIM either side, POCKET_DEPTH + FACE_DEPTH behind the front) lie wholly inside,
     `top` and up to `crag` more over the floor there, and a skirt round it (BODY_SKIRT of its radius; an earth knoll's wider) over which its
     weight falls to 0. `snug` (half, deep): only as big as the opening needs (the user, 2026-11-17, 2718 W: "still quite massive"; 118877
     E: "still too massive"): the frame's half width and POCKET_RIM either side, its depth (mouth_frames.fill_of()) and FACE_DEPTH behind
     the front, a rounded box (BODY_ROUND) with no BODY_SPREAD, its front where the old body's stood. Pure."""
     sa, sb = seed_of(key)
-    wa, wd = POCKET_HALF + POCKET_RIM, BODY_DEPTH + FACE_DEPTH
+    wa, wd = gap + POCKET_RIM, BODY_DEPTH + FACE_DEPTH
     front = BODY_FRONT - wd / 2.0
     if snug:
-        wa, wd = max(float(snug[0]), POCKET_HALF) + POCKET_RIM, float(snug[1]) + FACE_DEPTH
+        wa, wd = max(float(snug[0]), gap) + POCKET_RIM, float(snug[1]) + FACE_DEPTH
     centre = -wd / 2.0
     a = wa if snug else wa * BODY_SPREAD
     b = np.where(u > centre, front + wd / 2.0, wd / 2.0 * (1.0 if snug else BODY_SPREAD))
@@ -521,14 +522,14 @@ def knoll_lift(u, v, top, crag, key, half):
 
 
 def pocket(land, ex, ny, seat, facing, floor, reach, keep=None, least=None, most=None, top=BAND_HEIGHT, key="", crag=0.0, earth=False,
-           half=POCKET_HALF, snug=None, mound=False, knoll=False):
+           half=POCKET_HALF, snug=None, mound=False, knoll=False, gap=POCKET_HALF):
     """The pocket the game's inset fills, cut at a terrace's back (E13): (new land, wall, area), `wall` a field positive in the walls and
     negative in the pocket and before it (its crossings are the cuts), `area` the points it set (its footprint). `seat`: (x, y) in cells, the middle of the pocket's front line, which
     IS the seat; `facing`: (dx, dy) out of the face toward the open side; `floor`: the door's floor; `reach`: units before the front over
     which the threshold is cleared. The pocket is cut into a BODY, never raised as one (E21 rule 3): where the land round it stands lower
     than the opening's `top` (BAND_HEIGHT; a neighbour's step's height where that step is the back wall, E20), the body (body_lift(): a
     round outline seeded by `key`, `crag` on its top, an `earth` knoll's skirt wider) is raised there first, easing into the land round it;
-    then inside (POCKET_WIDTH across, POCKET_DEPTH deep behind the front) and over the threshold before it (the opening's whole width, not
+    then inside (`gap` either side, POCKET_DEPTH deep behind the front) and over the threshold before it (the opening's whole width, not
     only the middle line; `half`: the frame's half width where wider) the land is cut to the floor; the body never stands before the
     frame's width (its skirt reached 4.2 units into the room, a ridge 2.5 high before 2783 W's opening); `snug`: body_lift()'s; `knoll`: a
     hillside way's small hill (knoll_lift()) in place of the body. `keep`
@@ -540,12 +541,12 @@ def pocket(land, ex, ny, seat, facing, floor, reach, keep=None, least=None, most
     u = dx * fx + dy * fy
     v = dx * fy - dy * fx
     av = np.abs(v)
-    inside = (av < POCKET_HALF) & (u <= 0.0) & (u > -POCKET_DEPTH)
-    threshold = (av < max(POCKET_HALF, half)) & (u > 0.0) & (u <= reach)
+    inside = (av < gap) & (u <= 0.0) & (u > -POCKET_DEPTH)
+    threshold = (av < max(gap, half)) & (u > 0.0) & (u <= reach)
     back = -u - POCKET_DEPTH + EDGE
-    wall = np.where(av < POCKET_HALF, np.where(u > 0.0, back, np.maximum(av - POCKET_HALF + EDGE, back)),
-                    np.minimum(EDGE - u, np.maximum(np.maximum(av - POCKET_HALF + EDGE, u), back)))
-    near = (av <= POCKET_HALF + POCKET_RIM) & (u > -(POCKET_DEPTH + FACE_DEPTH))
+    wall = np.where(av < gap, np.where(u > 0.0, back, np.maximum(av - gap + EDGE, back)),
+                    np.minimum(EDGE - u, np.maximum(np.maximum(av - gap + EDGE, u), back)))
+    near = (av <= gap + POCKET_RIM) & (u > -(POCKET_DEPTH + FACE_DEPTH))
     wall = np.where(near, wall, -1.0)
     floor = np.broadcast_to(np.asarray(floor, np.float64), land.shape)
     if knoll:
@@ -553,11 +554,11 @@ def pocket(land, ex, ny, seat, facing, floor, reach, keep=None, least=None, most
     elif mound:
         height, weight = mound_lift(u, v, top, crag, key, half)
     else:
-        height, weight = body_lift(u, v, top, crag, key, earth, snug)
+        height, weight = body_lift(u, v, top, crag, key, earth, snug, gap)
     body = land + (floor + height - land) * weight
     if most is not None:
         body = np.minimum(body, np.maximum(most, land))
-    raised = (weight > 0.0) & (body > land + 0.05) & ~((av < max(POCKET_HALF, half)) & (u > 0.0))
+    raised = (weight > 0.0) & (body > land + 0.05) & ~((av < max(gap, half)) & (u > 0.0))
     level = np.where(raised, body, land)
     lo = floor if least is None else np.maximum(floor, np.minimum(land, least))
     level = np.where(inside | threshold, lo, level)
@@ -576,18 +577,18 @@ def rim_most(value, band=False, crawl=False):
     return top + crag + TOLERANCE, face + TOLERANCE
 
 
-def regions(out, along, seat):
+def regions(out, along, seat, gap=POCKET_HALF):
     """The parts of the pocket at `seat` (units past the side, or [out, along]: its front's middle) on points (`out`, `along` in units from
     the side and its middle): (threshold, inside, back, flank) masks: the threshold from MOUTH_IN inside the room to the front over the
     opening's width, the pocket, the first points behind its back across it, the first beside it on each line along it. Pure."""
     seat, at = (float(seat[0]), float(seat[1])) if isinstance(seat, (list, tuple)) else (float(seat), 0.0)
     step = CELL / 8.0
     a = np.abs(along - at)
-    across = a < POCKET_HALF
+    across = a < gap
     thr = across & (out >= min(-MOUTH_IN, seat - MOUTH_IN)) & (out < seat)
     inside = across & (out >= seat) & (out < seat + POCKET_DEPTH)
     back = across & (out >= seat + POCKET_DEPTH) & (out < seat + POCKET_DEPTH + step)
-    flank = (a >= POCKET_HALF) & (a < POCKET_HALF + step) & (out >= seat) & (out < seat + max(POCKET_DEPTH, step))
+    flank = (a >= gap) & (a < gap + step) & (out >= seat) & (out < seat + max(POCKET_DEPTH, step))
     return thr, inside, back, flank
 
 
@@ -619,7 +620,8 @@ def bar_before(out, along, over, seat, depth, half=POCKET_HALF):
     return (float(-out[bar].min()), float(over[bar].max())) if bar.any() else (0.0, 0.0)
 
 
-def pocket_fault(out, along, over, seat, step=None, water=False, crawl=False, roof=None, deck=None, half=None):
+def pocket_fault(out, along, over, seat, step=None, water=False, crawl=False, roof=None, deck=None, half=None,
+                 gap=POCKET_HALF):
     """Why the pocket at seat `seat` (units past the side, or [out, along]: the front of the pocket, slid along the side by `along`) does not
     hold on points (`out`, `along` in units from the side and its middle, `over` the land minus the door's floor), None where it does: the
     threshold clear (LIP) over the opening's width, every point in the pocket (often none: it ends at the plate) at the floor (+-LIP), and the walls (regions())
@@ -636,7 +638,7 @@ def pocket_fault(out, along, over, seat, step=None, water=False, crawl=False, ro
         over = np.where(deck, 0.0, over)
     if roof is not None:
         over = np.where(roof, np.inf, over)
-    thr, inside, back, flank = regions(out, along, seat)
+    thr, inside, back, flank = regions(out, along, seat, gap)
     if thr.any() and float(over[thr].max()) > LIP + TOLERANCE:
         return "the threshold stands %.1f over the floor, %.1f at most" % (float(over[thr].max()), LIP)
     if half:
@@ -657,13 +659,13 @@ def pocket_fault(out, along, over, seat, step=None, water=False, crawl=False, ro
     return None
 
 
-def blocked(out, along, seat, over, parts, water=False, least=INSET_HEIGHT):
+def blocked(out, along, seat, over, parts, water=False, least=INSET_HEIGHT, gap=POCKET_HALF):
     """What holds the land the pocket at `seat` needs (E20): ([names of `parts` in the way], step). `parts`: {name: mask} of the land that is
     another's (UNLAID's names: the water and its strip, the other walks, the other rooms' stand areas, the earlier mouths' ground); `over`:
     the land minus the door's floor. A stand area in the first points behind the pocket's back that stands INSET_HEIGHT or more over the
     floor is no clash: that step is the back wall as it stands (`step`, its least height over the floor). At a `water` room the water in
     the threshold and the pocket is the floor, never in a wall. `least`: the step's least height (top_of(): CRAWL_TOP for a crawl). Pure."""
-    thr, inside, back, flank = regions(out, along, seat)
+    thr, inside, back, flank = regions(out, along, seat, gap)
     ground = thr | inside
     walls = back | flank
     names, step = [], None
@@ -684,20 +686,20 @@ def blocked(out, along, seat, over, parts, water=False, least=INSET_HEIGHT):
     return names, (None if names else step)
 
 
-def water_under_floor(out, along, seat, level, floor):
+def water_under_floor(out, along, seat, level, floor, gap=POCKET_HALF):
     """Whether the water before a dry room's side lies under its floor by more than OPEN_LOW: `level` is the stored level of the water's
     reach at each point (NaN where the bake wrote no water, water_levels()), and the highest over the seat's regions is the water a door
     there meets. A steep bank at the floor beside water that fills a valley below does not hold it up (8466 N, FIX.1093). Pure."""
-    thr, inside, back, flank = regions(out, along, seat)
+    thr, inside, back, flank = regions(out, along, seat, gap)
     met = (thr | inside | back | flank) & np.isfinite(level)
     return bool(met.any()) and float(level[met].max()) < float(floor) - OPEN_LOW
 
 
-def rock_foot(out, along, over, foot, top):
+def rock_foot(out, along, over, foot, top, gap=POCKET_HALF):
     """Units past the side where rock already stands to the opening's `top` over the floor across the pocket's width (`over`: the land
     before the mouth minus the door's floor), its foot first within FOOT_MID behind the face's `foot`; `foot` where none does. The pocket
     (its front that foot) is cut into that rock, never a body raised a strip before it (E21 rule 3: 7645 N's block before its cliff). Pure."""
-    across = np.abs(along) < POCKET_HALF
+    across = np.abs(along) < gap
     for o in np.arange(float(foot), float(foot) + FOOT_MID + 1e-6, SLIDE_STEP):
         band = across & (out >= o) & (out < o + CELL / 8.0)
         if band.any() and float(over[band].min()) >= top - TOLERANCE:
@@ -859,7 +861,7 @@ def merge_cuts(sub, bits):
     sub |= bits
 
 
-def band_back(bits, new, held, path, out, along, seat):
+def band_back(bits, new, held, path, out, along, seat, gap=POCKET_HALF):
     height, width = new.shape
     for da, db, bit, shift in ((0, 1, 1, 2), (1, 0, 2, 5)):
         a, b = np.s_[:height - da, :width - db], np.s_[da:, db:]
@@ -869,7 +871,7 @@ def band_back(bits, new, held, path, out, along, seat):
         edge = (inside >= seat[0] + POCKET_DEPTH) & (inside < BAND_DEPTH) & (np.maximum(out[a], out[b]) >= BAND_DEPTH)
         edge &= np.where(forward, ~held[a] & path[b], path[a] & ~held[b])
         drop = np.where(forward, new[a] - new[b], new[b] - new[a])
-        steep = edge & (across < POCKET_HALF) & (drop >= CUT_LEAST)
+        steep = edge & (across < gap) & (drop >= CUT_LEAST)
         if not steep.any():
             continue
         paired = edge.copy()
@@ -1013,12 +1015,13 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
     cx, cy = middle(plate)
     width = 2.0 * min(MOUTH_HALF, run * 0.45)
     framed = mouth_frames.planned_half(m, band) if framed is None else framed
+    gap = POCKET_HALF if bare else mouth_frames.planned_gap(m, band)
     narrowest = max(TERRACE_LEAST, framed + TERRACE_MARGIN)
     if hill:
         width = min(width, 2.0 * narrowest)
         top = max(top, float(fitted["top"]) + mouth_frames.UNDER_LAND) if fitted and fitted.get("top") is not None else top
     if value in ROCK and not band:
-        foot = rock_foot(out, along, hd - base, foot, top)
+        foot = rock_foot(out, along, hd - base, foot, top, gap)
     up_most, down_most = rim_most(value, band, crawl)
     lip = (lift > FOOTPRINT_LIFT) & (np.abs(along) <= run / 2.0 + BAND_END) if band else np.zeros(hd.shape, bool)
     crag = BAND_CRAG if band else CRAG.get(value, BAND_CRAG)
@@ -1026,10 +1029,10 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
     first = chosen = None
     at_middle = None
     tore = dip = None
-    lasts = hand_seats(m["hand"]) if m.get("hand") else []
-    seats = seats_to_try(foot, run, water, m.get("along"))
+    lasts = hand_seats(m["hand"], gap) if m.get("hand") else []
+    seats = seats_to_try(foot, run, water, m.get("along"), gap)
     if shore:
-        seats += mouth_water.bank_seats(out, along, hd - base, run, seats, regions, POCKET_HALF, WATER_REACH,
+        seats += mouth_water.bank_seats(out, along, hd - base, run, seats, functools.partial(regions, gap=gap), gap, WATER_REACH,
                                         None if roof is None else np.isfinite(roof))
     moved = near = None
     cleared = False
@@ -1037,7 +1040,7 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         last = any(seat is h for h in lasts)
         if last and (not tore or near is not None):
             continue
-        names, step = blocked(out, along, seat, new - base, parts, water, step_least)
+        names, step = blocked(out, along, seat, new - base, parts, water, step_least, gap)
         if at_middle is None:
             at_middle = names
         if names:
@@ -1045,7 +1048,7 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         o, at = seat
         seat_xy = (cx + (sx * (half + o) + (at if letter in "ns" else 0.0)) / CELL,
                    cy + (sy * (half + o) + (at if letter in "ew" else 0.0)) / CELL)
-        bar, _height = bar_before(out, along, new - base, seat, m.get("stand_in"), max(POCKET_HALF, framed))
+        bar, _height = bar_before(out, along, new - base, seat, m.get("stand_in"), max(gap, framed))
         if not whole and (cleared or bar == 0.0):
             continue
         reach = max(max(o, 0.0) + MOUTH_IN, o + bar if whole else 0.0)
@@ -1053,13 +1056,13 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
                              mouth_sunk.TOP + TOLERANCE if bare else FACE_LEAST, narrowest=narrowest)
         p_new, wall, area = pocket(t_new, ex, ny, seat_xy, (-sx, -sy), base, reach, held, least, most, mouth_sunk.TOP if bare else
                                    top if step is None else min(top, step), m["key"], mouth_sunk.CRAG if bare else crag, value == "hump", framed,
-                                   (framed, BODY_DEPTH + (mouth_frames.fill_of(out, along, seat) or POCKET_DEPTH) - POCKET_DEPTH) if snug and not bare else None, bare,
-                                   hill)
+                                   (framed, BODY_DEPTH + (mouth_frames.fill_of(out, along, seat, gap) or POCKET_DEPTH) - POCKET_DEPTH) if snug and not bare else None, bare,
+                                   hill, gap)
         wall = mouth_sunk.cuts(out, along, seat, wall) if bare else wall
         p_new = under_roof(p_new, roof, ~held)
         p_new = p_new if cap is None else np.minimum(p_new, np.maximum(hd, base + cap))
-        p_new = off_line(p_new, hd, out, along, seat, ~held, POCKET_HALF + POCKET_RIM)
-        ground = np.logical_or(*regions(out, along, seat)[:2])
+        p_new = off_line(p_new, hd, out, along, seat, ~held, gap + POCKET_RIM)
+        ground = np.logical_or(*regions(out, along, seat, gap)[:2])
         area = area | ((mouth_sunk.walls_of(out, along, seat) if bare else np.zeros(hd.shape, bool)) & ~held)
         p_new, filled, left = close_hollows(hd, p_new, ~held, drain | ground)
         area = area | filled
@@ -1082,14 +1085,14 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         kept = stored(p_new).astype(np.float64)
         fault = mouth_sunk.fault(out, along, kept - base, seat, hd - base) if bare else \
             pocket_fault(out, along, kept - base, seat, step, water, crawl, None if roof is None else roofed(kept, roof, base),
-                         own_deck(plate, roof, door_floor(plate)), framed)
+                         own_deck(plate, roof, door_floor(plate)), framed, gap)
         tried = (seat, step, p_new, psi, wall, area, fault, rim_margin(up, down, up_most, down_most))
         if fault is not None and fault.startswith(DIPS):
             dip = dip or fault
             continue
         if fault is None:
             cleared = whole
-            rank = grade(tried[-1], out, along, kept - base, seat, fitted if value in ROCK else None)
+            rank = grade(tried[-1], out, along, kept - base, seat, fitted if value in ROCK else None, gap)
             if rank >= SET_IN:
                 chosen = tried
                 break
@@ -1100,7 +1103,7 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
     chosen = chosen or (near[1] if near else None)
     if chosen is None and first is None:
         dip = dip or (not water and "water" in (at_middle or []) and bool(seats) and level is not None
-                      and water_under_floor(out, along, seats[0], level, door_floor(plate)))
+                      and water_under_floor(out, along, seats[0], level, door_floor(plate), gap))
         row["unlaid"] = UNLAID[m["shut"]] if m.get("shut") else UNLAID["tear"] if tore else UNLAID["dip"] if dip else \
             UNLAID["moves"] if moved else next(UNLAID[k] for k in UNLAID if k in at_middle)
         if tore:
@@ -1108,19 +1111,19 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         return None, None, row, None
     seat, step, new_p, psi, wall, area, fault, margin = chosen or first
     row["rim_margin"] = round(float(margin), 3)
-    _bar, height = bar_before(out, along, new_p - base, seat, m.get("stand_in"))
+    _bar, height = bar_before(out, along, new_p - base, seat, m.get("stand_in"), gap)
     if height > 0.0:
         row["barred"] = round(height, 2)
-    thr = regions(out, along, seat)[0] & ~held
+    thr = regions(out, along, seat, gap)[0] & ~held
     if thr.any() and float((hd - base)[thr].max()) > LIP + TOLERANCE:
         row["tilted"] = True
     if any(seat is h for h in lasts):
         row["hand"] = True
     if fault is None:
         row["seat"] = [round(float(seat[0]), 2), round(float(seat[1]), 2)] + ([step] if step is not None else [])
-        row["face_top"] = mouth_frames.face_top(out, along, seat, new_p - base)
-        row.update(framed=round(float(framed), 3), run=round(float(run), 2))
-        row["fill"] = mouth_frames.fill_of(out, along, seat)
+        row["face_top"] = mouth_frames.face_top(out, along, seat, new_p - base, gap)
+        row.update(framed=round(float(framed), 3), run=round(float(run), 2), **({"gap": round(float(gap), 3)} if gap > POCKET_HALF else {}))
+        row["fill"] = mouth_frames.fill_of(out, along, seat, gap)
         row.update({"frame_first": fitted["model"]} if fitted and fitted["model"] else {"bare": True} if bare else {})
     else:
         row["unseated"] = fault
@@ -1132,7 +1135,7 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         for key in ("water", "mouth"):
             if parts.get(key) is not None:
                 path &= ~parts[key]
-        band_back(bits, new_p, held, path, out, along, seat)
+        band_back(bits, new_p, held, path, out, along, seat, gap)
         row["cut_edges"] = int(np.count_nonzero(bits & 1) + np.count_nonzero(bits & 2))
     return result
 
@@ -1154,12 +1157,12 @@ UP_LOW = "the bank is no face over its sill: the rock at the water"
 UP_LOOSE = "its pocket does not hold in the bank: the rock at the water"
 
 
-def bank_face(out, along, over, back):
+def bank_face(out, along, over, back, gap=POCKET_HALF):
     """Whether a face stands behind a bank pocket whose front is `back` units past the side (`over`: the land minus the mouth's floor): across
     the opening's width, within FACE_REACH behind the pocket's back, the land stands INSET_HEIGHT or more over the floor (its upper quarter:
     the cliff's top, the opening and its lintel cut into it), never a body raised alone on a low bank (FIX.645: 12721's cliff yes, 4745's
     grassy bank no). Pure."""
-    behind = (np.abs(along) < POCKET_HALF) & (out >= back + POCKET_DEPTH) & (out < back + POCKET_DEPTH + FACE_REACH)
+    behind = (np.abs(along) < gap) & (out >= back + POCKET_DEPTH) & (out < back + POCKET_DEPTH + FACE_REACH)
     return bool(behind.any()) and float(np.percentile(over[behind], 75)) >= INSET_HEIGHT - TOLERANCE
 
 
@@ -1189,7 +1192,8 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
     half = (plate.get("part") or [CELL, CELL])[0 if letter in "ew" else 1] / 2.0
     cx, cy = middle(plate)
     back = shore + BANK_BACK
-    if m.get("up") and not bank_face(out, along, hd - floor, back):
+    gap = mouth_frames.planned_gap(dict(m, crawl=False))
+    if m.get("up") and not bank_face(out, along, hd - floor, back, gap):
         row["skipped"] = UP_LOW
         return None, None, row, None
     seat_xy = (cx + sx * (half + back) / CELL, cy + sy * (half + back) / CELL)
@@ -1198,7 +1202,7 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
     new, psi = terrace(hd, ex, ny, seat_xy, (-sx, -sy), base, 2.0 * min(MOUTH_HALF, run * 0.9), BANK_BACK + MOUTH_IN, m["key"],
                        held, least, most, narrowest=max(TERRACE_LEAST, framed + TERRACE_MARGIN))
     new, wall, area = pocket(new, ex, ny, seat_xy, (-sx, -sy), base, BANK_BACK + MOUTH_IN, held, least, most, key=m["key"], crag=BAND_CRAG,
-                             earth=True, half=framed)
+                             earth=True, half=framed, gap=gap)
     new = under_roof(new, roof, ~held)
     row["shore"] = round(shore, 2)
     mine = ((psi > -FACE_DEPTH) | area) & ~held
@@ -1209,12 +1213,12 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
         row["rim"] = [round(up, 1), round(down, 1)]
         return None, None, row, None
     fault = pocket_fault(out, along, np.where(wet, 0.0, new - base), back, roof=None if roof is None else roofed(new, roof, base),
-                         half=framed)
+                         half=framed, gap=gap)
     if fault is None:
         row["seat"] = [round(float(back), 2), 0.0]
-        row["face_top"] = mouth_frames.face_top(out, along, back, np.where(wet, 0.0, new - base))
-        row["framed"] = round(float(framed), 3)
-        row["fill"] = mouth_frames.fill_of(out, along, back)
+        row["face_top"] = mouth_frames.face_top(out, along, back, np.where(wet, 0.0, new - base), gap)
+        row.update(framed=round(float(framed), 3), **({"gap": round(float(gap), 3)} if gap > POCKET_HALF else {}))
+        row["fill"] = mouth_frames.fill_of(out, along, back, gap)
     else:
         row["unseated"] = fault
     bits, edges = cut_bits((wall,), new, keep)

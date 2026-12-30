@@ -24,7 +24,7 @@ def rim_margin(up, down, up_most, down_most):
 SET_IN = (2, 0.0)
 
 
-def grade(margin, out, along, over, seat, fitted=None):
+def grade(margin, out, along, over, seat, fitted=None, gap=None):
     """The rank of a seat that keeps the rules (rim_margin() `margin`), higher is better, the first of equals laid: SET_IN where it is well
     inside E21's range (RIM_EASE) and the frame chosen first (`fitted`: bake/planes/mouth_relief.py first_frame(), its `box`; lay_once() gives a
     rock's only, a knoll's rounded flanks fall away beside any frame) stands set into
@@ -37,18 +37,18 @@ def grade(margin, out, along, over, seat, fitted=None):
     if not box:
         return SET_IN
     from bake.planes import mouth_setin
-    got = mouth_setin.measure(out, along, over, seat, box)
+    got = mouth_setin.measure(out, along, over, seat, box, gap=gap)
     return SET_IN if got is None or not mouth_setin.open_of(got, box[2]) else (1, 0.0)
 
 
-def seats_to_try(foot, run, water=False, hand=None):
-    """The seats [out, along] a pocket tries, in order (E20): along the side nearest first (|along| <= run/2 - POCKET_HALF - POCKET_RIM), and on
+def seats_to_try(foot, run, water=False, hand=None, gap=None):
+    """The seats [out, along] a pocket tries, in order (E20): along the side nearest first (|along| <= run/2 - `gap` (the pocket's half width, POCKET_HALF for none) - POCKET_RIM), and on
     each from the face's foot back toward the room, at most SLIDE_BACK into the own cell. A `water` room's first goes on from the foot up
     the water, to WATER_REACH past the side (the water is its threshold: its mouth is where the water meets the face, 18518 N, 116953 W).
     `hand`: where along the side a hand stood the way (its portal's hand_front `along`, FIX.555): "nearest" is to it, kept in the side
     (the hand's own place first, then the side's steps nearest it), where the game stands the model; else to the side's middle."""
     from bake.planes.mouth_land import ALONG_STEP, POCKET_HALF, POCKET_RIM, SLIDE_BACK, SLIDE_STEP, WATER_REACH
-    most = max(run / 2.0 - POCKET_HALF - POCKET_RIM, 0.0)
+    most = max(run / 2.0 - (gap or POCKET_HALF) - POCKET_RIM, 0.0)
     alongs = [0.0]
     k = 1
     while k * ALONG_STEP <= most + 1e-6:
@@ -69,13 +69,14 @@ def seats_to_try(foot, run, water=False, hand=None):
     return [[o, a] for a in alongs for o in outs]
 
 
-def hand_seats(hand):
+def hand_seats(hand, gap=None):
     """A hand's site set into its room (MAPEDIT.606): the seats inside the room it tries last, the pocket's back on the side line at the
     hand's depth (at most HAND_DEEPEST) first, then shallower by SLIDE_STEP to the side line, each at the hand's `along` first, then slid
     along within its `width` (ALONG_STEP, nearest first)."""
-    from bake.planes.mouth_land import ALONG_STEP, POCKET_WIDTH, SLIDE_STEP
+    from bake.planes.mouth_land import ALONG_STEP, POCKET_HALF, SLIDE_STEP
     deep, at = min(float(hand.get("depth", HAND_DEEPEST)), HAND_DEEPEST), float(hand.get("along", 0.0))
-    room = max((float(hand.get("width", POCKET_WIDTH)) - POCKET_WIDTH) / 2.0, 0.0)
+    wide = 2.0 * (gap or POCKET_HALF)
+    room = max((float(hand.get("width", wide)) - wide) / 2.0, 0.0)
     alongs = [at] + [at + sign * k * ALONG_STEP for k in range(1, int(room / ALONG_STEP + 1e-6) + 1) for sign in (1, -1)]
     return [[round(-deep + k * SLIDE_STEP, 3), round(a, 3)] for k in range(int(deep / SLIDE_STEP + 1e-6) + 1) for a in alongs]
 

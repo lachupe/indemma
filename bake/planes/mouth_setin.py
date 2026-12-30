@@ -48,7 +48,7 @@ def grid_land(over, out, along):
     return land
 
 
-def measure(out, along, over, seat, box, depth=None, land=None):
+def measure(out, along, over, seat, box, depth=None, land=None, gap=None):
     """{back, sides}: a frame of `box` (frame_box(); `depth` in place of its own) laid at `seat` ([out, along]: its front
     mouth_frames.FRAME_AHEAD before it) on the land `over` (the land minus the door's floor, on points `out`, `along`): the land at its
     back's plane over the pocket's width (the medians of the grid's rows, linear between them), and the median of the land just outside
@@ -61,7 +61,7 @@ def measure(out, along, over, seat, box, depth=None, land=None):
     s_out, s_at = float(seat[0]), float(seat[1]) if len(seat) > 1 else 0.0
     front = s_out - mouth_frames.FRAME_AHEAD
     back = front + depth
-    middle = np.abs(along - s_at) < ml.POCKET_HALF
+    middle = np.abs(along - s_at) < (gap or ml.POCKET_HALF)
     behind = profile(over, middle & (out >= front - 2.0) & (out <= back + 4.0), out, back)
     land = land or grid_land(over, out, along)
     reads = front + np.arange(0.0, depth + 1e-6, SIDE_STEP)

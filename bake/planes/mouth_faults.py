@@ -51,9 +51,10 @@ def mouth_faults(mouths, plates, fine, box, seats=None, excepted=None, excused=N
             from bake.planes import mouth_sunk
             why = mouth_sunk.fault(out, along, over, [float(seat[0]), float(seat[1]) if len(seat) > 1 else 0.0])
         else:
+            frame = (frames or {}).get(named)
             why = ml.pocket_fault(out, along, over, [float(seat[0]), float(seat[1]) if len(seat) > 1 else 0.0], step, water, low,
                                   ml.roofed(fine[j0:j1, i0:i1].astype(np.float64), roof[j0:j1, i0:i1], floor),
-                                  ml.own_deck(plate, roof[j0:j1, i0:i1], floor), mf.half_of((frames or {}).get(named)))
+                                  ml.own_deck(plate, roof[j0:j1, i0:i1], floor), mf.half_of(frame), mf.pocket_half(frame))
         if why is not None:
             faults.append((m["key"], "%s: %s (seat %.1f)" % (m["value"], why, float(seat[0]))))
     return checked, faults

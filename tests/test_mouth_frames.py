@@ -11,10 +11,15 @@ whose every model would stand proud of its knoll a bare opening under its face.
 import os
 import sys
 import unittest
+from unittest import mock
+
+import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.planes import mouth_frames as mf  # noqa: E402
+from bake.planes import mouth_land as ml  # noqa: E402
+from tests import test_mouth_land as land  # noqa: E402
 
 
 def row(rid, kinds, span=2.0, high=3.0, width=4.0, tall=4.0, deep=1.0, sill=0.0):
@@ -86,6 +91,27 @@ class MouthFrames(unittest.TestCase):
         got = mf.pick(rows, "rock_face", "1", 12.0, styled=mf.style(look))
         self.assertEqual(got, {"model": "dwarven_great_arch", "scale": [1.8, 1.8, 1.8]})
         self.assertNotEqual(mf.pick(rows, "rock_face", "1", 6.0, styled=mf.style(look))["model"], got["model"], "never proud of its face")
+
+    def test_a_frame_wider_than_the_pocket_gets_a_pocket_of_its_own_opening(self):
+        rows = mf.table()
+        self.assertAlmostEqual(mf.pocket_half({"model": "dwarven_great_arch", "scale": [1.8, 1.8, 1.8]}, rows), 2.52)
+        for plain in ({"model": "a", "scale": [1.801, 1.0, 1.0]}, {"bare": [5.0, 4.0], "open": True}, None):
+            self.assertEqual(mf.pocket_half(plain, [row("a", ["outcrop"])]), mf.POCKET_WIDTH / 2.0, plain)
+        look = {"culture": "dwarven", "kind": "archway", "set_into": "cliff", "door": "none"}
+        m = {"key": "1:w|2:x", "room": "100", "side": "n", "value": "rock_face", "look": look}
+        self.assertEqual(mf.planned_gap(dict(m, look={})), mf.POCKET_WIDTH / 2.0)
+        win = ml.window_of(land.PLATE, "n", land.BOX)
+        j0, j1, i0, i1 = win
+        ex, ny = land.grid()
+        ground = np.where(ny > 5.75, 27.0, 15.0).astype(np.float32)[j0:j1, i0:i1]
+        stands = [(np.hypot(ex[j0:j1, i0:i1] - 5.0, ny[j0:j1, i0:i1] - 5.0) < 0.3, 15.0)]
+        with mock.patch.object(ml, "pocket", wraps=ml.pocket) as cut:
+            _new, _bits, laid, _footprint = ml.lay(m, land.PLATE, ground, win, land.BOX, np.zeros(ground.shape, bool), stands)
+        self.assertEqual((laid.get("gap"), cut.call_args.args[-1]), (2.52, 2.52), laid)
+        u, along = np.meshgrid([1.0, -0.3], [0.2, 2.2], indexing="ij")
+        for gap, same in ((2.52, True), (mf.POCKET_WIDTH / 2.0, False)):
+            floor = ml.pocket(np.full(u.shape, 27.0), along / ml.CELL, -u / ml.CELL, (0.0, 0.0), (0.0, -1.0), 15.0, 2.0, gap=gap)[0]
+            self.assertEqual(bool(np.allclose(floor[:, 0], floor[:, 1])), same, (gap, floor))
 
     def test_the_table_measures_every_row(self):
         for r in mf.table():
