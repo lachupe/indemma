@@ -271,7 +271,9 @@ static func parts(name: String) -> Array[Array]:
 static func prop_piece(piece: Dictionary) -> Node3D:
 	var name: String = str(piece["smial"])
 	var entry: Dictionary = models().get(name, {})
-	var found: Array[Array] = parts(name) if not entry.is_empty() else []
+	var found: Array[Array] = []
+	if not entry.is_empty():
+		found = parts(name)
 	if found.is_empty():
 		return null
 	var low: Vector3 = as_vector(entry.get("low", []))

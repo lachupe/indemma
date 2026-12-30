@@ -1,5 +1,6 @@
 class_name FigurePick
 
+const BODY_REACH: float = 16.0
 
 static func drawn_height(view: Node3D) -> float:
 	return (view as EntityView).figure_height() if view is EntityView else EntityView.HEIGHT
@@ -18,3 +19,7 @@ static func score(view: Node3D, screen: Vector2, camera: Camera3D, reach: float 
 	var beside: Vector3 = middle + camera.global_basis.x * foot.distance_to(head)
 	var tall: float = camera.unproject_position(middle).distance_to(camera.unproject_position(beside))
 	return (low + along * share).distance_to(screen) / maxf(minf(along.length(), tall) * RoomOccupants.BODY_SHARE, reach)
+
+static func stands_behind(view: Node3D, thing: Vector3, camera: Camera3D) -> bool:
+	var beyond: Vector3 = view.global_position - Vector3(thing.x, view.global_position.y, thing.z)
+	return beyond.dot(-camera.global_basis.z) > 0.0

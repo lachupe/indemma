@@ -264,8 +264,12 @@ opening request (the shop's `list`, the guild's practice table, the trophies) is
 (FIX.1645, `TradeState.HELD_SOURCES`): `request()` with one of those sources keeps it in `owed`, status `waiting` ("The practice table: waiting
 for a quiet moment to ask…"), while another trade runs, a quiet read is out or the gate is shut, and `send_owed()` sends
 it each frame the session is free; closing the window cancels it. Before, it was refused once and never asked again
-(Info, then Guild at once: "The practice table: refused — busy" for good). The innkeeper card's click and the log off
-dialog ask once and say why when they may not. Any other automatic command is dropped and
+(Info, then Guild at once: "The practice table: refused — busy" for good). A press is the player's own and is
+not held by the quiet (ADR 0606): the innkeeper card's click asks `inn.offer` as the player's own; the character
+sheet's opening `info` is a pressed read (held as the client's own only under an open question or where nothing can be
+sent), while the open sheet's later reads wait; a press on a people tab whose list is no longer fresh
+(`DialogQueries.FRESHNESS_S`) asks without waiting for the quiet, but waits for the end of a fight. The log off
+dialog asks once and says why when it may not. Any other automatic command is dropped and
 asked again by its window's own schedule. While a quiet read is out (`QuietRead.reading()`),
 `auto_wait()` also says `command unanswered` (FIX.1644): MMapper's item command tracker calls a reply ambiguous when two
 commands wait for one prompt, so an automatic `equipment` sent behind the login's `prac` took the practice table as its
