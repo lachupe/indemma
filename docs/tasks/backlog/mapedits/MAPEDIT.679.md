@@ -110,3 +110,7 @@ The cause is not a placement on the map. FIX.773 covers it; this place is in its
 ## Handed to the coordinator 2026-12-27
 
 Its work is on claude/mapedit-orphans-1227-abd506 at ba7ff617707a34f188d30e357562076b5b1240c7, sent with PLEASE LAND (message 898010e3ea45). No Fixes trailer; after landing, what the review record names as remaining is still open.
+
+## Note 2026-12-30
+
+Picture check 2026-12-30 (main 595e56391a, storage/topics/mapfix-1230/shots2/MAPEDIT.679): not fixed. The hedge north of 104164 covers only the western half of the side; the eastern half is an open grass bank one can see and walk over (104164-side-north.png, 104164-close.png). The fox half stays done.
