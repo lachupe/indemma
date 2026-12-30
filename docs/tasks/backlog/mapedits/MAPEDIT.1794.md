@@ -1,0 +1,140 @@
+---
+id: "MAPEDIT.1794"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "cff683555967c23a0b7c2104c96f9c0a"
+requested_at: "2026-12-30T00:18:36Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1794 — could not click on the corpse until i looked in the room. The yellow marker is also not really requi
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "2051",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "2051"
+  },
+  "created_at": "2026-12-30T00:18:36Z",
+  "description": "could not click on the corpse until i looked in the room. The yellow marker is also not really required, i think. Too big, too noticable",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 137220,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 197,
+      "looking_down_degrees": 37.8,
+      "position": [
+        1462.22,
+        22,
+        837.45
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "cff683555967c23a0b7c2104c96f9c0a",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          117,
+          -88
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          117,
+          -88,
+          2.79381799697876
+        ]
+      },
+      "key": "mume:5335815",
+      "map_id": "2051",
+      "mmapper_cell": [
+        117,
+        -88,
+        0
+      ],
+      "name": "Far Downs"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T00:18:42.536Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View**
+
+The camera looks from the south-southwest side of the room at heading 197° (roughly south, slightly west), tilted down about 38°, at height 22 with a 40° field of view. The viewed room is Far Downs (map id 2051), which is also the current room. The player, Agronom, stands in it near the centre-bottom of the view.
+
+**What is drawn**
+
+- **Ground:** open grassland in olive-green, with tufts of tall grass, mostly in the upper half of the view. No walls, doors, stairs, water or cliffs are visible.
+- **Rocks:** dark brown boulders scattered on the grass: one upper-left, one upper-centre, one far left edge, and one large one at the bottom-left.
+- **Figures:** Agronom, a bearded armoured figure, stands centre-left of the view inside a cyan ring, which marks the player.
+- **Corpse:** a wild bull corpse lies on its back, right of the player and nearer the viewer, with its legs up.
+- **Marker:** a large orange ring surrounds the corpse and its footprint covers much of the lower-right of the view. A floating label "corpse of wild bull" sits above it.
+- **Other overlays:** a yellow "A" floats on the grass at lower-left. A bug-report box covers the lower-centre and contains the player's draft text.
+- **Minimap:** top-right, showing the wider map; it is not part of the room.
+
+**What looks wrong against the request**
+
+- **Orange corpse ring (lower-right, around the bull):** the request says it is too big and too noticeable and not really required. It should be removed, or shrunk to a small unobtrusive mark, leaving the corpse itself to be clickable.
+- **Corpse label above the ring:** it is tied to the same marker and should go with it.
+
+Also seen:
+- The yellow "A" at lower-left is an unexplained floating glyph.
+- The bug-report box overlaps the corpse area.
+
+**Likely target**
+
+Far Downs, map id 2051 (high confidence). The corpse of the wild bull is the object the request points at, and the orange ring is the marker it asks to remove.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1794.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

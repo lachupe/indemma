@@ -1,0 +1,130 @@
+---
+id: "MAPEDIT.1777"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "681df299b764915b49a358f79b441820"
+requested_at: "2026-12-29T23:49:17Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1777 — why doesnt content load for the sable pouch?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "1672",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "1672"
+  },
+  "created_at": "2026-12-29T23:49:17Z",
+  "description": "why doesnt content load for the sable pouch?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 123530,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 0,
+      "looking_down_degrees": 45.8,
+      "position": [
+        208.21,
+        15.79,
+        844.97
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "681df299b764915b49a358f79b441820",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          39,
+          -87
+        ],
+        "frame": "space:seagull-inn-2",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:the-grey-havens",
+        "position": [
+          39,
+          -87,
+          0
+        ]
+      },
+      "key": "mume:5422399",
+      "map_id": "1672",
+      "mmapper_cell": [
+        39,
+        -87,
+        0
+      ],
+      "name": "Seagull Inn"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-29T23:49:24.505Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The screenshot is a 2D client window over the 3D scene, not a map view. The camera context puts the viewpoint at heading 0 (north up), looking down 45.8° from height 15.8, with a 40° field of view. The viewed and current room is Seagull Inn (map id 1672).
+
+**2. What is drawn:**
+- **Background 3D scene:** a grey flagstone floor and a pale wall edge at the top. A round brown object sits lower left. Details are hard to make out behind the panel.
+- **Equipment & inventory window:** a dark translucent panel covering the centre and right.
+  - Left: a paper-doll silhouette with slots for helmet, cloak, cuirass, gauntlets, greaves and boots. A pickaxe-like weapon is in the right hand and a shield in the left.
+  - Right: tabs Inventory (4), Keyring, Backpack, **Sable pouch** (selected), Ground. Below are a search field, "All types", "Server order", Grid/Stacked, and the text "Contents not loaded".
+  - Buttons: Examine, Get..., Actions..., Sell (greyed).
+  - Bottom: a "Ground (0)" dropdown, Maximize, and five item icons along the bottom edge, one outlined yellow (the pouch).
+- **Bug report box:** "why doesnt content load for the sable pouch?", overlapping the Open/Close/Lock row.
+- **Transcript (left):** shows a queued "#createticket: mapedit request" line.
+
+**3. What looks wrong against the request:** The Sable pouch tab shows "Contents not loaded" instead of the pouch's items, which is the fault the request describes. Nothing in the picture shows a map or room-geometry problem.
+- Also seen: the bug-report box covers part of the action-button row; the Sell button is greyed out.
+
+**4. Captured rooms:** Seagull Inn, map id 1672 (key mume:5422399). I am fairly confident (about 80%) the request concerns the inventory panel rather than any room. I cannot tell from the picture which piece of the map, if any, it points at.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1777.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

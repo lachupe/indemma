@@ -1,0 +1,129 @@
+---
+id: "MAPEDIT.1783"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "a5d268e4ee7611ab00b9c4b711709628"
+requested_at: "2026-12-30T00:07:30Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1783 — i got to be able to click things in FPS too!
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "1482",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "1482"
+  },
+  "created_at": "2026-12-30T00:07:30Z",
+  "description": "i got to be able to click things in FPS too!",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 108338,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 200.7,
+      "looking_down_degrees": 21.1,
+      "position": [
+        1040,
+        8.73,
+        797
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "a5d268e4ee7611ab00b9c4b711709628",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          91,
+          -85
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          91,
+          -85,
+          1.55952787399292
+        ]
+      },
+      "key": "mume:11568071",
+      "map_id": "1482",
+      "mmapper_cell": [
+        91,
+        -85,
+        0
+      ],
+      "name": "Vegetable Garden"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T00:07:36.550Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands in the Vegetable Garden (map id 1482) at about 8.7 units high, heading 200.7° (roughly south-southwest), tilted about 21° downward with a 72° field of view. The player is in the room, looking at its ground and the building behind it. The crosshair sits at the centre of the picture.
+
+**What is drawn:**
+- **Ground:** dark, night-lit earth in the foreground and lower centre, with a grey-brown patch under the items.
+- **Items (centre, near):** a small cluster on the ground: a woody evergreen plant (top, label "woody evergreen..."), a many-branched shrub (left, label "many-branched..."), a bulb of garlic, a carrot, a potato and an onion, each with a floating name label. A dark grey block sits just below the cluster.
+- **Building (far, ahead):** a plastered house wall with a green wooden door on the left and a lit four-pane window on the right, under a thatched roof edge.
+- **Left and right:** a stone wall and a thatched or fenced structure on the left, and dark rocks and a tree or bush on the right.
+- **Overlays:** a context panel "On the ground (9 things)" hangs over the right side of the view. A "bug report" text box with typed text sits across the lower middle, partly covering the item list. A bottom prompt reads "Open fence · e". Exit tags read N, E[door], S[door].
+
+**What looks wrong against the request:**
+- The request asks that items be clickable in first-person view. The ground items show labels but no hover highlight or selection, so the mouse-look view does not appear to pick them up.
+- The item list says 9 things, but only six are labelled in the 3D view; the second bulb, carrot and potato are stacked under single labels, and the turnip is not labelled at all.
+- Also seen: the bug report box covers part of the item list; the dark grey block under the items looks like an unlabelled placeholder.
+
+**Likely target:** The ground item cluster in Vegetable Garden (map id 1482), with high confidence. Confidence that the problem is in the item picking, rather than the room geometry, is moderate.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1783.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

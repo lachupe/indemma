@@ -1,0 +1,132 @@
+---
+id: "MAPEDIT.1786"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "cc25ebcbc694fbbb352c664728fc416c"
+requested_at: "2026-12-30T00:09:56Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1786 — right click in fps does not work
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "1963",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "1963"
+  },
+  "created_at": "2026-12-30T00:09:56Z",
+  "description": "right click in fps does not work",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 144488,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 142.6,
+      "looking_down_degrees": 6.2,
+      "position": [
+        1293,
+        8.5,
+        848
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "cc25ebcbc694fbbb352c664728fc416c",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          107,
+          -88
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          107,
+          -88,
+          1.50602924823761
+        ]
+      },
+      "key": "mume:1817310",
+      "map_id": "1963",
+      "mmapper_cell": [
+        107,
+        -88,
+        0
+      ],
+      "name": "Quiet Fields"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T00:10:02.759Z"
+  }
+}
+```
+
+## What the picture shows
+
+1. **View:** First-person camera at about height 8.5, standing (the status shows "standing"), looking southeast (heading about 143°, between east and south) and tilted down about 6°. The viewed room is Quiet Fields (map id 1963), which is also the current room.
+
+2. **What is drawn:**
+   - **Ground:** Open grassland, green and brown, with tall yellow-green grass in the foreground and a dirt track or path running across the middle distance.
+   - **Trees:** A large tree at the right edge, a cluster of trees in the centre, and a line of trees and low hills along the horizon.
+   - **Sky and light:** A pale sun near the left horizon, with a hazy sky.
+   - **Figures:** A brown fox, labelled "Brown fox", in the lower centre of the view, with a faint target ring under it.
+   - **Overlays:**
+     - Top-left: character panel (Agronom, HP 394/394, mana 93/93, moves 129/148) and the room title "Quiet Fields #1963".
+     - Top-right: minimap with room cells, yellow roads, and labels such as "Black Altar".
+     - Centre: a "bug report:" input box containing the text "right click in fps does not work".
+     - Bottom-left: chat log of mapedit request messages.
+     - Bottom-right: target and door indicators, and an action bar.
+
+3. **What looks wrong against the request:** The request says right click in FPS does not work, but the picture shows no right-click menu or context response in the 3D view. The only open panel is the bug-report box, which is the reporting UI itself. The fox is the nearby mob, not a room piece. Nothing in the 3D scene is clearly broken, and no room geometry is visibly wrong.
+   - **Also seen:** The chat repeats "The fence seems to be closed" several times, which is unrelated to the request.
+
+4. **Likely pieces:** The request points at the FPS mouse handling, not at a map room. The only captured room is Quiet Fields (1963), which is the viewed room, and I am confident about that because the header and context both name it. Whether the map itself is involved is a guess (low confidence).
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1786.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

@@ -1,0 +1,130 @@
+---
+id: "MAPEDIT.1785"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "2724d9c998fdd3742c8d4e2edc33ea30"
+requested_at: "2026-12-30T00:08:53Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1785 — command observation timed out because we do not have a match for "you picked a X". We also do not co
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "1482",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "1482"
+  },
+  "created_at": "2026-12-30T00:08:53Z",
+  "description": "command observation timed out because we do not have a match for \"you picked a X\". We also do not compare the inventory from before and after commnd, it seems",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 129136,
+    "camera": {
+      "fov_degrees": 72,
+      "heading_degrees": 200.7,
+      "looking_down_degrees": 21.1,
+      "position": [
+        1040,
+        8.73,
+        797
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "2724d9c998fdd3742c8d4e2edc33ea30",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          91,
+          -85
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          91,
+          -85,
+          1.55952787399292
+        ]
+      },
+      "key": "mume:11568071",
+      "map_id": "1482",
+      "mmapper_cell": [
+        91,
+        -85,
+        0
+      ],
+      "name": "Vegetable Garden"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T00:08:59.447Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera heading is 200.7°, so it looks roughly south-southwest, with the view tilted about 21° down from a height of about 8.7. The viewed and current room is Vegetable Garden (map id 1482). The capture is mostly a 2D overlay on top of the 3D scene, not a map view.
+
+**2. What is drawn:**
+- **Overlay panel (centre):** an "Equipment & inventory" window on the Ground tab, listing 6 rows and 9 items: many-branched shrub, bulb of garlic ×2, carrot ×2, potato ×2, onion, turnip.
+- **Equipment doll (centre-left):** a figure with armour pieces, a red gem, a gold ring and a pickaxe-like tool in slot R, all drawn over a dark silhouette.
+- **Item replies box (bottom):** "You can't wear that on your body", "You get a Grey Havens map", and "State refreshed. MMapper: command observation timed out; refresh before retrying."
+- **Bug-report field:** a yellow-outlined text box reading "...nventory from before and after commnd, it seems", cut off at the end.
+- **Chat log (left):** lines including "You pick a woody, many-stemmed plant.", "→ Rosemary" and several "→ Thyme" lines, plus the room header Vegetable Garden #1482 with exits N, E [door], S [door].
+- **Background 3D scene:** brown dirt ground, a dark wall or post at the left edge, and a minimap at top right.
+
+**3. What looks wrong against the request:**
+- The line "You pick a woody, many-stemmed plant." is in the log with no matching pattern (the request's "you picked a X" case). The chat shows "You picked" is absent; the text is "You pick", so this is the likely unmatched line.
+- The report text box shows "commnd", a typo in the user's note, not a map fault.
+- Also seen: the item list is grouped with counts (×2), which is UI state, not map content.
+
+**4. Likely target:** The request concerns the command-observation parser and the inventory before/after comparison, not a map piece. The room it relates to is Vegetable Garden (1482). Confidence that the picture is about the chat-parsing and inventory-diff logic is high; confidence about the exact unmatched string is moderate, since the log line is the only visible candidate.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1785.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

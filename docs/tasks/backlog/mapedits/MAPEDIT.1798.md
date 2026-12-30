@@ -1,0 +1,129 @@
+---
+id: "MAPEDIT.1798"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "dfe58a78c4ce498b3feeb1f65489cd76"
+requested_at: "2026-12-30T00:27:00Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1798 — dont we have spells timers? Why dont we show them in the tooltip at least?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "117078",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "117078"
+  },
+  "created_at": "2026-12-30T00:27:00Z",
+  "description": "dont we have spells timers? Why dont we show them in the tooltip at least?",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 173812,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 84,
+      "looking_down_degrees": 38.4,
+      "position": [
+        3465.89,
+        20.32,
+        1202.33
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "dfe58a78c4ce498b3feeb1f65489cd76",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          244,
+          -110
+        ],
+        "frame": "space:bree",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "space:bree",
+        "position": [
+          244,
+          -110,
+          0.434782594442368
+        ]
+      },
+      "key": "mume:15496063",
+      "map_id": "117078",
+      "mmapper_cell": [
+        244,
+        -110,
+        0
+      ],
+      "name": "Sign of the Prancing Pony Inn"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T00:27:07.546Z"
+  }
+}
+```
+
+## What the picture shows
+
+1. **View:** The camera looks east (heading 84°, nearly due east) and tilts down about 38°, at height 20.3, down a cobbled street between timber-framed buildings. The viewed room is Sign of the Prancing Pony Inn (map id 117078), which is also the current room.
+
+2. **What is drawn:**
+   - **Ground:** Grey-blue cobblestones, with a darker, worn track running up the middle.
+   - **Left (west) side:** Dark timber-framed walls with diagonal bracing and windows, plus a hanging banner showing a white horse on blue.
+   - **Right (east) side:** Grey stone walls, timber framing, and a small orange lantern glow near the edge.
+   - **Centre-right:** A large grey stone fountain with blue water, labelled "Iodvin" nearby.
+   - **Foreground centre:** A pack horse labelled "Pack horse".
+   - **Figures:** A character near the horse, and Iodvin the Beorning (labelled) by the fountain, with a blue selection ring.
+   - **Overlay:** Top-left shows the Shield tooltip ("A shield of force: harder to hit, missiles turned."). A minimap of Bree is top-right, and a bug-report text box sits mid-lower screen.
+
+3. **Against the request:** The request asks for spell timers to be shown in the tooltip. The Shield tooltip has no duration or remaining-time line, so the timer is missing from the tooltip. This is a UI issue, not a map issue; no map element is wrong against the request's words.
+   - **Also seen:** Nothing in the 3D scene looks broken (no gaps, floating or sunken pieces, or overlapping walls). The minimap shows only ordinary room cells.
+
+4. **Likely target:** Sign of the Prancing Pony Inn (map id 117078) is the viewed room, but the request concerns the spell tooltip rather than any room. I am fairly sure no map piece is the point of the request. The inn is only the location the screenshot was taken in.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1798.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

@@ -1,0 +1,131 @@
+---
+id: "MAPEDIT.1791"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "3bd57a7073ef63fab3e354ed7769a634"
+requested_at: "2026-12-30T00:14:27Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+reporter: "86c4c606"
+---
+
+# MAPEDIT.1791 — failing bash should not throw you on the ground. It is about loosing balance, not falling and sittin
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "108250",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "108250"
+  },
+  "created_at": "2026-12-30T00:14:27Z",
+  "description": "failing bash should not throw you on the ground. It is about loosing balance, not falling and sitting.",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "290b69765db228609d7b9d25fe11acc812444f9432c3da9f01872812e522d6b2",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 215294,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 55,
+      "looking_down_degrees": 10.9,
+      "position": [
+        1420.3,
+        9.8,
+        851.22
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "3bd57a7073ef63fab3e354ed7769a634",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          115,
+          -88
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          115,
+          -88,
+          1.8333899974823
+        ]
+      },
+      "key": "mume:5070282",
+      "map_id": "108250",
+      "mmapper_cell": [
+        115,
+        -88,
+        0
+      ],
+      "name": "At the Foot of the Scarp"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-30T00:14:34.014Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands behind the player's character at display position (1420, 10, 851) and looks northeast-ish (heading 55°, between north and east), tilted about 11° down at 40° field of view. The player stands in At the Foot of the Scarp (map id 108250), which is both the current and viewed room. The on-screen compass shows E at left and W at right.
+
+**What is drawn:**
+- Ground: open meadow of green grass with tall yellow-tipped blades across the whole view.
+- Far background: rocky cliff top-left, pine trees centre and top, distant rocky ridge at top right.
+- Props: a grey-green bush at upper left; a dark brown rectangular slab at left (wall or board, unclear); pale grey stone slabs at bottom left and bottom centre, probably path or edging.
+- Figures: the player's character, seen from behind and upright, holding a shield and weapon. A grey wolf corpse is labelled "corpse of Grey wolf" in the middle distance, with a small grey carcass near the player's right hand.
+- Labels: "path" with a cyan ring at bottom centre (exit or path marker); "target: —" and "door: u · path" in the bottom-right HUD.
+- Open dialog: a "bug report" box reading "It is about loosing balance, not falling and sitting."
+- Transcript panel: "As a grey wolf avoids your bash, you topple over and lose your balance."; the status panel shows "standing".
+
+**What looks wrong against the request:**
+- The 3D character is drawn upright and the status says "standing", so the picture does not show a fall or sit pose. The complaint is about the game message and balance state, not the model.
+- The transcript message itself says "topple over", which matches the reported problem wording. The bug report spells "loosing"; the correct spelling is "losing".
+- Also seen: the dark brown slab at left and the pale grey slabs at the bottom are unlabelled and may be stray pieces; I cannot confirm they are broken.
+
+**Likely target:** At the Foot of the Scarp (map id 108250), where the failed bash happened. Confidence is high, since it is the only captured room and the viewed room. The relevant piece is the bash-failure message and balance handling, not a map geometry issue; the map itself is not the problem here.
+
+_Read at intake on 2026-12-30 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1791.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
