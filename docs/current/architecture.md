@@ -100,6 +100,7 @@ skipped), and compares each count with `tests/architecture_allowlist.json`.
 | `misfiled` | a `src/` file whose directory's layer (its `src/<directory>/*` line) is not the layer its own line gives it, or that sits at the top of `src/` (ARCH.18); none today | |
 | `tools_from_src` | `res://tools/` or `res://bake/` named in `src/` (ARCH.18, ARCH.22b): the export leaves `tools/*` and `bake/*` out, so the game and editor never load from them | |
 | `surround_shell` | `TileStore` or a `"shell"` key in `instance_surround.gd` and `surround_*.gd` (FIX.652): the bake's SHELL points (`FrameLandFile.shell_plane()`) decide who owns a cave shell frame's rock; none today | |
+| `awaited_answers` | in `src/runtime/hud/` and the trade, followers and group state: a member list of what waits for MUME (`var pending: Dictionary`, `_asked`, `awaiting` ...), a limit for it (`AWAIT_SECONDS`, `GIVE_UP_MS` ...) or `HudStyle.pending(` with its timer (FEAT.719); a button follows its own command through `CommandButton`/`CommandPress` | |
 | `upward_edge` | the files of a higher layer a `src/` file names | |
 
 The allowlist's keys:

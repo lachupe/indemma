@@ -1,0 +1,279 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const O := CommandPress.Outcome
+const InventoryOperations = preload("res://src/runtime/hud/inventory_operations.gd")
+
+var failed: bool = false
+var link: OfflineLink
+var sink: CommandSink
+
+func run() -> void:
+	check_states()
+	check_never_listed()
+	check_link_drop()
+	await check_buttons()
+	await check_marks()
+	await check_receipts()
+	await check_toggle_twice()
+	await check_other_rescue()
+	await check_light_presses()
+	await check_operations()
+	await check_trade()
+	check_reads()
+	if link != null:
+		link.free()
+	end_test(1 if failed else 0)
+
+func open_link(session: Dictionary = {}) -> void:
+	if link != null:
+		link.free()
+	link = OfflineLink.new()
+	link.set_state("connected")
+	sink = CommandSink.over(link)
+	CommandStates.of(link)
+	link.feed([ProtocolFrames.session_state(session)])
+
+func press(text: String) -> CommandPress:
+	return CommandPress.during(sink.send.bind(text), "test")
+
+func id_of(command: CommandPress, index: int = 0) -> String:
+	return command.lines[index].id
+
+func tell(command: CommandPress, state: String, fields: Dictionary = {}) -> void:
+	link.feed([ProtocolFrames.command_state(id_of(command), state, fields)])
+
+func check_states() -> void:
+	open_link()
+	var command: CommandPress = press("buy 3")
+	var sent: Dictionary = link.frames.back()[1]
+	check(sent["text"] == "buy 3" and sent["id"] == id_of(command) and sent["sender"] == "button" and sent["source"] == "test",
+		"a press names its line: %s" % sent)
+	check(command.waits(), "a press waits from the moment it is made")
+	for state: String in ["waiting", "sent"]:
+		tell(command, state)
+		check(command.waits(), "%s waits" % state)
+	tell(command, "unclear", {"reason": "no answer", "costs": true})
+	check(command.outcome() == O.UNCLEAR and command.costs() and not command.words().contains("failed"), "unclear is not failed: %s" % command.words())
+	tell(command, "done", {"ground": "words", "answer": ["You now have a helmet."]})
+	check(command.outcome() == O.DONE and command.words() == "You now have a helmet.", "a late answer corrects unclear: %s" % command.words())
+	tell(command, "refused", {"answer": ["No."]})
+	check(command.outcome() == O.DONE, "nothing changes a line after done")
+	command = press("climb")
+	tell(command, "done", {"ground": "order"})
+	check(command.outcome() == O.FREE and command.words().is_empty(), "answered by order is free, not a success")
+	command = press("open gate")
+	tell(command, "refused", {"answer": ["It seems to be locked."]})
+	check(command.outcome() == O.REFUSED and command.words() == "It seems to be locked.", "refused says MUME's words")
+	command = press("sneak")
+	tell(command, "dropped", {"reason": "echo changed"})
+	check(command.words() == "Not sent: a password is being typed.", "dropped says why in plain words: %s" % command.words())
+	var first: CommandPress = press("rescue Sam")
+	var second: CommandPress = press("rescue Pip")
+	tell(second, "done", {"ground": "words"})
+	check(not first.waits() or first.lines[0].state == CommandLine.ASKED, "another line's answer is not this one's")
+	link.feed([ProtocolFrames.command_state("t-9", "done", {"text": "rescue Sam", "ground": "words"})])
+	check(second.outcome() == O.DONE, "a line of nobody here changes nothing")
+
+func check_never_listed() -> void:
+	for session: Dictionary in [{"game": "menu"}, {"echo": false}, {"commandState": 0}] as Array[Dictionary]:
+		open_link(session)
+		check(press("list").outcome() == O.FREE, "no wait where the core lists nothing: %s" % session)
+	open_link()
+	check(press("").outcome() == O.FREE, "an empty line is never listed")
+	var early: CommandPress = press("climb")
+	link.feed([ProtocolFrames.session_state({"echo": false})])
+	check(early.outcome() == O.FREE, "typing hidden before the core named the line: free")
+	open_link()
+	early = press("climb")
+	var known: CommandPress = press("swim")
+	tell(known, "sent")
+	check(early.outcome() == O.FREE and known.waits(), "a later line named first: the earlier one was never listed")
+	link.feed([ProtocolFrames.session_state({"game": "menu"})])
+	check(known.waits(), "a listed line ends by the core's word")
+	var taken: CommandPress = press("ride")
+	check(taken.outcome() == O.FREE, "at the menu nothing waits")
+
+func check_link_drop() -> void:
+	open_link()
+	var command: CommandPress = press("rescue Sam")
+	tell(command, "sent")
+	var heard: Array[CommandPress] = []
+	CommandStates.of(link).ended.connect(func(one: CommandPress) -> void: heard.append(one))
+	link.close()
+	check(command.outcome() == O.UNCLEAR and heard == [command], "a link that drops ends the wait as unclear, once: %d" % heard.size())
+	link.driving = false
+	var refused: CommandPress = press("rescue Sam")
+	check(not refused.went and refused.outcome() == O.FREE and refused.lines.is_empty(), "a line that did not go waits for nothing")
+	link.free()
+	link = null
+
+func made_button(words: String = "Go") -> Button:
+	var button := Button.new()
+	button.text = words
+	button.name = words
+	root.add_child(button)
+	return button
+
+func mark_of(control: Control) -> CommandMark:
+	return CommandButton.joined(control).mark
+
+func foot_shown(control: Control) -> bool:
+	var line: ColorRect = control.get_node_or_null(^"PendingLine") as ColorRect
+	return line != null and line.visible
+
+func press_of(control: Control) -> CommandPress:
+	return CommandButton.joined(control).press
+
+func check_buttons() -> void:
+	open_link()
+	var button: Button = made_button()
+	var other: Button = made_button("Other")
+	check(CommandButton.send(button, sink.send.bind("change mood brave")), "the press goes")
+	check(button.disabled and foot_shown(button) and CommandButton.awaits(button), "a locked button waits: dimmed, with a foot line")
+	check(not other.disabled and not CommandButton.awaits(other), "only the pressed button is locked")
+	var before: int = link.sent.size()
+	check(not CommandButton.send(button, sink.send.bind("change mood brave")) and link.sent.size() == before, "a waiting button sends nothing")
+	check(sink.send("north") and sink.send("flee") and link.sent.size() == before + 2, "steps, flee and typed lines go while a button waits")
+	for row: Array in [["done", {"ground": "words"}, O.DONE], ["refused", {"answer": ["No."]}, O.REFUSED],
+			["dropped", {"reason": "never left"}, O.DROPPED], ["unclear", {"reason": "no answer"}, O.UNCLEAR]]:
+		tell(press_of(button), str(row[0]), row[1] as Dictionary)
+		check(not button.disabled and not foot_shown(button) and mark_of(button).visible and mark_of(button).outcome == int(row[2]),
+			"%s frees the button and shows its mark" % row[0])
+		CommandButton.send(button, sink.send.bind("change mood brave"))
+		check(button.disabled and not mark_of(button).visible, "the next press takes the mark off")
+	tell(press_of(button), "done", {"ground": "order"})
+	check(not button.disabled and not mark_of(button).visible, "answered by order: free, no mark")
+	CommandButton.send(button, sink.send.bind("ride"))
+	tell(press_of(button), "unclear", {"reason": "no answer"})
+	tell(press_of(button), "done", {"ground": "words"})
+	check(mark_of(button).outcome == O.DONE, "a late answer changes the mark")
+	CommandButton.send(button, sink.send.bind("ride"))
+	link.close()
+	check(not button.disabled and mark_of(button).outcome == O.UNCLEAR, "a link that drops frees the button")
+	var bar_press: CommandPress = press_of(button)
+	check(not CommandButton.words_above(bar_press).is_empty(), "a bar's unclear end is said above the bars")
+	bar_press.window_open = func() -> bool: return true
+	check(CommandButton.words_above(bar_press).is_empty(), "an open window says its own")
+	bar_press.window_open = func() -> bool: return false
+	check(not CommandButton.words_above(bar_press).is_empty(), "a closed window's end is said above the bars")
+	button.free()
+	other.free()
+
+func check_marks() -> void:
+	var mark := CommandMark.new()
+	root.add_child(mark)
+	for outcome: O in [O.DONE, O.REFUSED, O.DROPPED, O.UNCLEAR] as Array[O]:
+		mark.show_outcome(outcome)
+		check(mark.visible and not mark.strokes().is_empty(), "outcome %d has a mark" % outcome)
+	for outcome: O in [O.FREE, O.WAITING] as Array[O]:
+		mark.show_outcome(outcome)
+		check(not mark.visible, "outcome %d has none" % outcome)
+	var tokens: Dictionary = {}
+	for token: StringName in CommandMark.TOKENS.values():
+		tokens[token] = true
+	check(tokens.size() == 4 and CommandMark.TOKENS[O.REFUSED] == &"danger", "each mark has its own colour token")
+	mark.free()
+
+func check_receipts() -> void:
+	open_link()
+	var receipt := ActionReceipt.new()
+	var go: Button = made_button()
+	root.add_child(receipt)
+	receipt.guard([go] as Array[Control])
+	var command: CommandPress = press("give bread sam")
+	receipt.follow(command, "Giving bread to Sam…", "Gave bread to Sam.")
+	check(receipt.is_pending() and go.disabled and not receipt.mark.visible, "a receipt waits with its press")
+	tell(command, "unclear", {"reason": "no answer"})
+	check(receipt.state == ActionReceipt.UNCLEAR and not go.disabled and receipt.mark.outcome == O.UNCLEAR, "unclear stays, with its mark")
+	tell(command, "done", {"ground": "words"})
+	check(receipt.state == ActionReceipt.DONE and receipt.text == "Gave bread to Sam." and receipt.mark.outcome == O.DONE, "and becomes done")
+	receipt.dropped("Not sent: the connection is closed.")
+	check(receipt.mark.outcome == O.DROPPED and receipt.theme_type_variation == &"HudDim", "dropped is grey")
+	receipt.free()
+	go.free()
+
+func check_toggle_twice() -> void:
+	open_link()
+	var letters := ModeLetters.new()
+	root.add_child(letters)
+	letters.send = sink.send
+	letters.press("S")
+	letters.press("S")
+	check(link.sent.count("sneak") == 1, "a mode letter pressed twice while MUME is slow goes once: %s" % [link.sent])
+	link.feed([ProtocolFrames.char_vitals({"sneak": true})])
+	check(letters.waiting("S"), "the letter waits for its own answer")
+	tell(press_of(letters.buttons["S"] as Button), "unclear", {"reason": "no answer"})
+	check(not letters.waiting("S") and mark_of(letters.buttons["S"] as Button).visible, "an unanswered toggle says so on the letter")
+	letters.free()
+
+func check_other_rescue() -> void:
+	open_link()
+	var bar := TargetBar.new()
+	root.add_child(bar)
+	bar.gate = SessionGate.playing_when(func() -> bool: return true)
+	bar.send = sink.send
+	bar.request_rescue("sam")
+	check(bar.waiting("rescue") and not bar.waiting("assist"), "Rescue waits, Assist does not")
+	link.feed([ProtocolFrames.combat_event("rescue", "Pip heroically rescues Bob!", {"actor": "Pip", "target": "Bob"})])
+	link.feed([ProtocolFrames.command_state("t-1", "done", {"text": "rescue bob", "ground": "words"})])
+	check(bar.waiting("rescue"), "someone else's rescue does not free the button")
+	tell(press_of(bar.rescue_button()), "refused", {"answer": ["You can't do that."]})
+	check(not bar.waiting("rescue"), "its own answer does")
+	bar.free()
+
+func check_light_presses() -> void:
+	open_link()
+	var hit: Button = made_button("Hit")
+	for time: int in range(2):
+		check(CommandButton.send(hit, sink.send.bind("hit orc"), CommandButton.Look.LIGHT), "Hit always goes")
+	check(link.sent.count("hit orc") == 2 and not hit.disabled and foot_shown(hit), "a light press shows the foot line and locks nothing")
+	tell(press_of(hit), "done", {"ground": "words"})
+	check(not foot_shown(hit) and not mark_of(hit).visible, "a light press that worked has no mark")
+	CommandButton.send(hit, sink.send.bind("hit orc"), CommandButton.Look.LIGHT)
+	tell(press_of(hit), "refused", {"answer": ["They aren't here."]})
+	check(mark_of(hit).outcome == O.REFUSED, "a light press that failed has one")
+	hit.free()
+
+func check_operations() -> void:
+	open_link()
+	var operations := InventoryOperations.new()
+	var heard: Array[String] = []
+	operations.completed.connect(func(status: String, _message: String) -> void: heard.append(status))
+	operations.command_requested.connect(func(command: String) -> void:
+		operations.follow(CommandPress.during(sink.send.bind(command), "inventory"), func() -> bool: return true))
+	operations.start([func() -> Dictionary: return {"command": "get bread"}])
+	check(operations.active, "a move waits for its own line")
+	link.feed([ProtocolFrames.command_state(operations.bridge_id, "unclear", {"reason": "no answer"})])
+	check(heard == ["unknown"], "and ends by the core's word: %s" % [heard])
+
+func check_trade() -> void:
+	open_link()
+	var trade := TradeState.new()
+	root.add_child(trade)
+	trade.sink = sink
+	trade.listen(link)
+	link.feed([ProtocolFrames.session_state()])
+	var id: String = trade.request("shop.buy", {"number": 3})
+	var line: Dictionary = {"text": "buy 3", "costs": true, "operation": {"id": id, "action": "shop.buy", "step": 1, "steps": 1}}
+	link.feed([ProtocolFrames.command_state(id + "#1", "sent", line)])
+	check(trade.busy() and TradeState.lines_open(trade.operation(id)), "a purchase is followed by its request")
+	link.feed([ProtocolFrames.command_state(id + "#1", "unclear", line.merged({"reason": "no answer"}))])
+	link.feed([[Protocol.MMAPPER_TRADE_OPERATION, {"id": id, "action": "shop.buy", "status": "stopped", "step": 1, "steps": 1,
+		"reason": "no clear answer", "unanswered": true}]])
+	check(not trade.busy() and trade.buy_unclear({"number": 3}) and not trade.buy_unclear({"number": 4}), "unclear: this piece reads Buy again")
+	link.feed([ProtocolFrames.command_state(id + "#1", "done", line.merged({"ground": "words", "answer": ["You now have a helmet."]}))])
+	check(str(trade.operation(id)["status"]) == "done" and not trade.buy_unclear({}), "a late answer settles the purchase")
+	trade.free()
+
+func check_reads() -> void:
+	var read: CommandPress = CommandPress.of_read("stat")
+	check(read.waits() and read.text() == "stat", "a quiet read waits for its own reply")
+	read.reply({"status": "refused", "reason": "a fight is on"})
+	check(read.outcome() == O.DROPPED and read.words() == "Not sent: a fight is on.", "a read that never went says its true reason: %s" % read.words())
+	read = CommandPress.of_read("info")
+	read.reply({"status": "timeout"})
+	check(read.outcome() == O.UNCLEAR and not read.words().contains("failed"), "a read without an answer is unclear: %s" % read.words())
+	read = CommandPress.of_read("info")
+	read.reply({"status": "done", "lines": ["OB: 60"]})
+	check(read.outcome() == O.DONE, "a read that came is done")

@@ -85,6 +85,8 @@ const COUNTED_DIRS: Dictionary[String, Array] = {
 	"overlay_raw": ["res://src/"], "item_classifier": ["res://src/"], "link_map_match": ["res://src/"],
 	"session_time": ["res://src/runtime/session/"],
 	"hud_colour_literal": ["res://src/runtime/hud/"], "hud_colour_const": ["res://src/runtime/hud/"],
+	"awaited_answers": ["res://src/runtime/hud/", "res://src/runtime/session/trade_state.gd", "res://src/runtime/session/followers_state.gd",
+		"res://src/runtime/session/group_state.gd"],
 }
 const TEST_KINDS: Array[String] = ["fake_link", "discovery_swap"]
 const FOUND_KINDS: Array[String] = ["map_bake_read", "discovery_swap"]
@@ -193,6 +195,7 @@ const KINDS: Dictionary[String, String] = {
 	"map_bake_baking": "\\bBakeFolder\\.baking\\(",
 	"hud_colour_literal": "\\bColor\\.(?:html|from_hsv|from_string|hex)\\(|\\bColor8?\\(\\s*(?:[-+]?\\.?[0-9]|\"#?[0-9A-Fa-f]{3,8}\")|\\bColor\\.[A-Z][A-Z_]*\\b|#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?\\b",
 	"discovery_reach": "(?<!\\bapp)(?<!\\bexplorer)(?<!\\bedge)\\.discovery\\b(?!\\s*=[^=])|\\.discovery\\s*=\\s*DiscoveryPolicy\\b",
+	"awaited_answers": "\\bHudStyle\\.pending\\(|\\bsettle_pending\\(|\\b(?:const|var)\\s+_?(?:AWAIT|PENDING|WAIT|ANSWER|FIRST_ANSWER|COSTLY_ANSWER|GIVEN?_UP|WAIT_GIVE_UP)_(?:SECONDS|MS|S)\\b|^var\\s+_?(?:pending|waiting|awaiting|awaited|asked|unanswered)\\w*\\s*(?::\\s*(?:Dictionary|Array)\\b(?!\\[String, CommandPress\\])|:?=\\s*[\\[{])",
 	"hud_colour_const": "\\bHudStyle\\.(?:GROUND|DENSE|EDGE|TEXT|DIM|TITLE|WARNING|DANGER|ACCENT|SOFT|FAINT)\\b",
 }
 
@@ -214,6 +217,7 @@ func run() -> void:
 	check_map_bake_read()
 	check_net_edge()
 	check_discovery_swap()
+	check_awaited_answers()
 	check_typing()
 	var layers_read: bool = count_upward(counts)
 	count_forwarders(counts)
@@ -492,6 +496,15 @@ func check_discovery_swap() -> void:
 		check(rx.search(line.replace("KNOWLEDGE", "discovery")) != null, "discovery_swap counts %s" % line)
 	for line: String in ["if map.KNOWLEDGE == null:", "var held: RefCounted = map.KNOWLEDGE", "cameras.KNOWLEDGE = explorer.KNOWLEDGE"]:
 		check(rx.search(line.replace("KNOWLEDGE", "discovery")) == null, "discovery_swap leaves %s alone" % line)
+
+func check_awaited_answers() -> void:
+	var rx := RegEx.create_from_string(KINDS["awaited_answers"])
+	for line: String in ["var pending: Dictionary = {}", "var _asked: Dictionary[String, Dictionary] = {}", "const AWAIT_SECONDS: float = 5.0",
+			"const PENDING_SECONDS: float = 8.0", "	settle_pending()", "HudStyle.pending(button, true)", "var awaiting: Array[String] = []"]:
+		check(rx.search(line) != null, "awaited_answers counts %s" % line)
+	for line: String in ["var _asked: Dictionary[String, CommandPress] = {}", "CommandButton.awaits(button)", "var _asked: bool = false",
+			"HudStyle.hold(control, waits)"]:
+		check(rx.search(line) == null, "awaited_answers leaves %s alone" % line)
 
 func check_bake_read() -> void:
 	var rx := RegEx.create_from_string(bake_read_pattern())

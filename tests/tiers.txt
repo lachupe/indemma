@@ -1030,3 +1030,4 @@ dialog_queries_smoke fast
 people_lookup_smoke fast
 window_shell_smoke fast
 unified_windows_smoke fast
+command_state_smoke fast
