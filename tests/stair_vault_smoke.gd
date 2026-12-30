@@ -24,19 +24,16 @@ func run() -> void:
 		joined += 1
 		if Ceiling.reaches_floor_over(laid.catalogue, laid.overlay, id):
 			reaching.append(id)
-	var near: PackedStringArray = ["1"]
-	for hop: int in 2:
-		for id: String in near.duplicate():
-			for side: int in 4:
-				var other: String = Ceiling.beside_one(laid.catalogue, id, side)
-				if not other.is_empty() and not other in near:
-					near.append(other)
-	for id: String in near:
-		var o: Dictionary = Ceiling.outline_of(laid.catalogue, laid.overlay, id)
-		var beside: Array = []
-		for side: int in 4:
-			beside.append(Ceiling.beside_one(laid.catalogue, id, side))
-		print("PROBE %s %s hall %s axis %s edge %.2f rise %.2f sides %s tops %s across %s beside %s beams %s kit %s floor %.2f scale %.2f up %s rect %s" % [id, o["kind"], o["hall_id"], o.get("axis"), o["edge"], o["rise"], o["sides"], o["tops"], o["across"], beside, o["beams"], Ceiling.kit_roofed(laid.catalogue, id), Ceiling.floor_of(laid.catalogue, id), MapLayout.room_scale(laid.catalogue.layout, id), laid.catalogue.field(id, "terrain", ""), laid.catalogue.layout.rect_of(id)])
+	var index := BuildingIndex.new()
+	index.configure(laid.catalogue)
+	for id: String in ["1", "0", "5", "2"]:
+		var view := MapRoomView.new()
+		view.build_map_room(laid.catalogue, laid.overlay, id, index)
+		var plan := Ceiling.plan_for(view, laid.catalogue, laid.overlay)
+		print("PROBE %s up %s anchors %s" % [id, view.vertical_exits, view.anchors.get("exit:up", {})])
+		for key: String in ["kind", "edge", "rise", "axis", "turn", "sides", "room_sides", "through", "tops", "skirts", "run_skirts", "seam_skirts", "hole", "room_hole", "hall_id", "painted", "dwarven", "lift", "look", "picture", "open_side"]:
+			print("PROBE %s %s %s" % [id, key, plan.get(key)])
+		view.free()
 	check(joined > 0, "the map has rooms joined to a hall")
 	check(reaching.is_empty(), "no joined room's ceiling reaches the floor of a room over it: %s" % ", ".join(reaching))
 	end_test()
