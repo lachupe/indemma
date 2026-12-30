@@ -69,3 +69,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Verification
 
 Capture rooms: 1642, 1669, 1685, 1758, 1707
+
+## Note 2026-12-31
+
+Already built: fix/havens-rest-walls-1230 @ fb5cb5e606, merged in mapedit/1810-decks-and-village-1230 @ a964e8441a; lands with that branch. Not rebuilt. Table: <storage>/topics/bugfixing-1230/w6-havens.md
