@@ -18,8 +18,9 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
 landed: "3fb26f34a68f 2026-12-30"
 landed_work: "3fb26f34a68f"
 review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["masonry_rule_smoke"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map2.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "3fb26f34a68f 2026-12-30"}
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: pictures after the next bake; the picture check (the request stores a camera)"
+visual_proof: {"landed": "3fb26f34a68f 2026-12-30", "scope": "5ee3866bdd5d78bf663c0766c682fa45487df7a4cdd62a6824e39f3e2ccdbe4b", "cameras": ["5101|3829.95:28.52:967.68:15.7:36.7"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1678/37fbb04c01a6bfba75f564c5d083fa3b8cedfab86c3b99590b0b595365f84e77-2026-12-30-5101-player.png", "<keep>/finds/after-pictures/MAPEDIT.1678/07c5948431619ca6b754f4d173fc410d3921cc39939a7157fe450f0372b1e42f-2026-12-30-5101-overview.png"], "condition": "The reported room is drawn as a cave, with no built wall kit", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "5101-player: the Troll-Home is a round rock hollow with rock walls. The built wall in front belongs to 5103 above it, whose text names stone cladding."}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: pictures after the next bake"
 ---
 
 # MAPEDIT.1678 — is this a troll home? This should be a cave
@@ -151,3 +152,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - remaining: pictures after the next bake
 - source: storage/tmp/hardening/review-map2.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-30: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1678/37fbb04c01a6bfba75f564c5d083fa3b8cedfab86c3b99590b0b595365f84e77-2026-12-30-5101-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1678/07c5948431619ca6b754f4d173fc410d3921cc39939a7157fe450f0372b1e42f-2026-12-30-5101-overview.png
