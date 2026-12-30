@@ -1395,7 +1395,6 @@
     "bake.edges.doorway_openings": "the table of what the doorway models measure (document): a model that brings its own floor is seated by that floor's measured heights",
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, used to find a frame's ways out",
     "bake.coarse_plan.coarse_bodies": "the coarse marks' one writer into an edge table (lay_marks): the land's side plan is composed on the table with step 5's marks",
-    "bake.sockets.gem_fronts": "the building fronts' one rule (own, apply, hand_fronts): the land's side plan is composed on the edge table with its fronts, as step 7's",
     "bake.edges.edge_pieces": "the edges' interface (SCHEMA, load_table): the side pieces' small rooms read the edge table's pieces, the land's side plan the whole table",
     "bake.land.face_line": "the face line's rule (toward, bounded, WANDER): a frame's land lays its faces by the land's one face-line rule",
     "bake.land.landform_field": "the hill rooms and the stated-dry rooms of the land step's compiled objects (hill_and_dry)",
