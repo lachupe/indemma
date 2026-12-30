@@ -62,3 +62,7 @@ The Tharbad session asked House kit to take HKP-S11-3 (13 props, merchant vessel
 ## All tools with this fault
 
 HKP-P2-1: rivendell_landmarks.srgb_hex returns linear colours; palette.gdshaderinc multiplies COLOR as sRGB and palette_opaque converts again (read in the shader; havens_small.srgb_hex, which the miniatures use, does not convert). 172 models of 18 tools; clean: alkarambar door-left/right, crystal-inlay(-single), the *_glow parts. Plan: one A/B picture of about six models first (makers may have tuned the hex by eye), then the one function and all rebuilds in one commit, House kit does all of it.
+
+## Acceptance
+
+- Before and after pictures of six models in the game's material, before left and after right. - The affected models are drawn in the colours their makers wrote; geometry and anchors are unchanged.
