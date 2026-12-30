@@ -104,7 +104,8 @@ static func tag_leaves(view: MapRoomView, side: int) -> void:
 	var edge_rooms: PackedStringArray = view.room_build.wall_rooms(view.id, side) if not walled.is_empty() else PackedStringArray()
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() == Grid.SIDES[side]:
-			var seen: PackedStringArray = viewers(way.row, way.face, walled, roofed(view.catalogue_of(), view.id))
+			var seen: PackedStringArray = viewers(way.row, way.face, walled, roofed(view.catalogue_of(), view.id),
+					stands_elsewhere(view.catalogue_of(), way.row))
 			tag(way, seen)
 			if not WayObject.behind_model(way.row, way.face):
 				mark_leaf(way, seen, walled, edge_rooms)
@@ -113,10 +114,27 @@ static func mark_leaf(leaf: Node, seen: PackedStringArray, walled: PackedStringA
 	if not walled.is_empty() and seen == walled and not edge_rooms.is_empty():
 		leaf.set_meta(WALL, edge_rooms)
 
-static func viewers(row: Dictionary, face: String, walled: PackedStringArray, own_house: PackedStringArray) -> PackedStringArray:
+static func viewers(row: Dictionary, face: String, walled: PackedStringArray, own_house: PackedStringArray,
+		elsewhere: bool = false) -> PackedStringArray:
 	if WayObject.behind_model(row, face):
 		return own_house
-	return PackedStringArray() if WayObject.on_model(row, face) else walled
+	return PackedStringArray() if WayObject.on_model(row, face) and not elsewhere else walled
+
+static func stands_elsewhere(catalogue: MapCatalogue, row: Dictionary) -> bool:
+	var beside := WayObject.face_rooms(row)
+	var judged := false
+	for side: Variant in TypedRead.dict(row, "faces").values():
+		var wall := TypedRead.text(TypedRead.dict_of(side), "wall")
+		if not wall.begins_with("model:"):
+			continue
+		var members := SpaceRead.members_of(catalogue.layout, StringName(wall.trim_prefix("model:")))
+		if members.is_empty():
+			continue
+		var house := TypedRead.dict(TypedRead.dict(BuildingIndex.cluster_of(catalogue, str(members[0])), "roof"), "house")
+		if beside.any(func(room: String) -> bool: return MapRoof.stood_on(house, room)):
+			return false
+		judged = true
+	return judged
 
 static func tag(node: Node3D, rooms: PackedStringArray) -> void:
 	if rooms.is_empty():

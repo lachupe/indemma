@@ -415,9 +415,9 @@ func price_on_click(id: int) -> void:
 	if _asked or not _pending.is_empty() or not state.offer_here().is_empty():
 		return
 	_asked = true
-	ask_price(id, false, AutoCommands.SOURCE_INN)
+	ask_price(id)
 
-func ask_price(id: int, arming: bool = false, auto_source: String = "") -> bool:
+func ask_price(id: int, arming: bool = false) -> bool:
 	var state: TradeState = trade_state()
 	if state == null or awaiting("inn.offer"):
 		return false
@@ -426,7 +426,7 @@ func ask_price(id: int, arming: bool = false, auto_source: String = "") -> bool:
 	_note = ""
 	var sent: String = ""
 	if state.refusal().is_empty() and ctx.commands.press(&"offer", about(id)):
-		sent = trade.ensure_inn().ask("inn.offer", {}, auto_source, "offer")
+		sent = trade.ensure_inn().ask("inn.offer", {}, "", "offer")
 		if sent.is_empty():
 			_note = state.last_refusal
 		else:

@@ -133,7 +133,9 @@ func open() -> void:
 	_next_repeat = at + REPEAT_S
 	_opening_due = at - sheet.last_info >= REOPEN_S
 	if full_due():
-		ask(WindowScript.REFRESH, false)
+		var gate: SessionGate = ctx.session.quiet.gate if ctx.session.quiet != null else null
+		var pressed: bool = gate != null and not gate.question_open() and gate.why_not(SessionGate.SEND).is_empty()
+		ask(WindowScript.REFRESH, pressed, self)
 	elif at - sheet.last_marked >= REOPEN_S:
 		_next_repeat = at
 
@@ -197,7 +199,7 @@ func poll(idle_ms: int) -> void:
 		return
 	var due: bool = not _needs.is_empty()
 	if full_due() or sheet.last_info == -INF or (due and reader.quiet < 2):
-		ask(WindowScript.REFRESH, false)
+		ask(WindowScript.REFRESH, false, self)
 		return
 	if reader.quiet < 2 or (not due and (at < _next_repeat or (sheet.last_marked != -INF and at - sheet.last_bonuses < REPEAT_S))):
 		return
@@ -324,11 +326,7 @@ func on_vitals() -> void:
 
 # -- Speaking to MUME -----------------------------------------------------------------------------
 
-## A button's command, or the opening's `info`: the reads of QUIET_SAID quietly (QuietRead), only while
-## this client drives the session and no trade runs; anything else echoed like one typed. Says in the
-## status line when it did not go. `by_player`: a button the player pressed for it; the opening's own `info` is the
-## window's (it waits for the session's gate, FIX.714).
-func ask(command: String, by_player: bool = true) -> void:
+func ask(command: String, by_player: bool = true, cancels_with: Node = null) -> void:
 	if not QUIET_SAID.has(command):
 		if ctx == null or not ctx.session.gate.why_not(SessionGate.SEND).is_empty() or not ctx.commands.send_to_mume(command):
 			window.say("Not sent. Check the connection and session.")
@@ -341,7 +339,7 @@ func ask(command: String, by_player: bool = true) -> void:
 	var way: QuietRead.Way = QuietRead.Way.NONE
 	if reader != null:
 		var callback: Callable = on_full_reply if command == WindowScript.REFRESH else Callable()
-		way = reader.ask(command, callback, AutoCommands.SOURCE_CHARACTER_SHEET, QUIET_SAID[command], by_player, null if by_player else self)
+		way = reader.ask(command, callback, AutoCommands.SOURCE_CHARACTER_SHEET, QUIET_SAID[command], by_player, cancels_with)
 		if way != QuietRead.Way.NONE and command == WindowScript.REFRESH:
 			_last_attempt = sheet.now()
 	if way == QuietRead.Way.NONE:
