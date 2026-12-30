@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
+review: {"reviewer": "Opus reviewer aa1a9a6f6b5e1e003 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "9a70735520aa", "verdict": "land", "check": ["stair_vault_smoke", "ceiling_halls_smoke"], "source": "storage/topics/bugfixing-1230/review-308.md", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2405 — Dum Khazdul 51: the vault is not drawn, the mine carts of 52 above hang in the air
@@ -35,3 +36,14 @@ Pictures `51:eyes:180:0.35` and `97313:eyes:165:0.12`. A test that fails while t
 
 Updated: 2026-12-30
 Next action: build the room as the running game does (enter 51) and print the hole of its ceiling plan.
+
+## Independent review 2026-12-30 · 9a70735520aa · Opus reviewer aa1a9a6f6b5e1e003 (independent, read only)
+
+- reviewer: Opus reviewer aa1a9a6f6b5e1e003 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 9a70735520aa
+- verdict: land
+- check: stair_vault_smoke, ceiling_halls_smoke
+- source: storage/topics/bugfixing-1230/review-308.md
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
