@@ -123,8 +123,9 @@ _SHORT: dict = {}
 READ = None
 PROPS: dict = {}
 ELVEN_LOW = "elven_low"
-CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
+CRESTS = {"earth": ("../house_parts/earth_walls/bank-crest", 1.2, 1.0),
           "rivendell_rail": ("../house_parts/rivendell/balustrade-run", 1.0, 1.0),
+          "rivendell_trellis": ("../house_parts/rivendell/trellis", 1.05, 1.0),
           "rivendell_dark_rail": ("../house_parts/rivendell/balustrade-dark", 1.0, 1.0),
           "havens_rail": ("../house_parts/grey_havens/balustrade-run", 1.0, 1.0),
           "palisade": ("../house_parts/bree_line/palisade-a", 2.4, 1.0),
@@ -135,7 +136,7 @@ CRESTS = {"earth": ("low_walls/earth-wall-crest", 1.2, 1.0),
           "woodsman_rail": ("../house_parts/woodsman/rail", 0.98, 1.0),
           "lorien_screen": ("../house_parts/lorien/screen-slits", 2.08, 1.0),
           "orc_rail": ("../house_parts/orc_camp/rail", 1.0, 1.0),
-          ELVEN_LOW: ("low_walls/low-wall-elven", 1.0, 1.0)}
+          ELVEN_LOW: ("../house_parts/rivendell/garden-wall", 1.0, 1.0)}
 RAILS = frozenset(CRESTS) - {"earth"}
 PROPS.update({wall_kits.kit_file(file): depth for file, _, depth in list(bl.PIECES.values()) + list(CRESTS.values())})
 
@@ -1480,7 +1481,7 @@ def way_piece(P, g, rec, ground, looks, face_yaw, way, laid, blind=False):
 
 def seams(P, g, ground, looks, face_yaw, laid):
     """A natural wall's spurs: at each join but the middle one's neighbours' (MapRoomView.soften_seams(): 4 units either side of the middle), now
-    and then, on each face, a unit in, small and turned any way, on the ground at its foot."""
+    and then, on each face, a unit in, small and turned any way, on the ground at its foot. A side too short to reach a join has none there."""
     out = []
     for k, (face, sign) in enumerate((("a", -1.0), ("b", 1.0))):
         if face not in laid:
@@ -1490,6 +1491,8 @@ def seams(P, g, ground, looks, face_yaw, laid):
         file = wall_kits.kit_file(files.get("spur") or files.get("corner") or stand_in)
         width, height = bounds(file)[:2]
         for u in (g.L / 2.0 - SEGMENT, g.L / 2.0 + SEGMENT):
+            if u < 0.0 or u > g.L:
+                continue
             rng = random.Random(sc.seed_of(g.key, face, "seam", round(u, 1)))
             if rng.random() > SEAM_SHARE:
                 continue

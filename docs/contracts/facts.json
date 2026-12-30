@@ -2870,6 +2870,26 @@
    "state": "settled"
   },
   {
+   "id": "way.hill_lane",
+   "sees": "the lane a hand's `path_course.up` lays up a town's hillside in place of the arrow at the seam: its line eased at the bends, the ground under both edges of its gravel, each stair's treads, the walk from either end and the floor both rooms keep clear",
+   "stage": "8s ways seated on the final land",
+   "owner": "bake/ways/hill_lane.py:way_of",
+   "record": "data/world/ways.json.gz (the ground way's `profile`, `width`, `stairs` and `gravel`, each end's `lane_kept`; exported by bake/ways/way_export.py)",
+   "readers": [
+    "src/runtime/rooms/hill_lane_builder.gd:build",
+    "src/shared/map/room_spots.gd:route_kept",
+    "bake/ways/way_receipts.py:hill_course"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_hill_lane.py"
+   ],
+   "drawn_check": "tests/hill_lane_smoke.gd",
+   "ticket": "MAPEDIT.1800",
+   "state": "settled"
+  },
+  {
    "id": "way.ground_piece",
    "sees": "which piece draws a way over the ground between two rooms: the hand's kind, a ladder or ledge the pair's words name, else the profile (a face taller than a ladder climbs, ground_piece.ladder_most(), a ledge: the switchback cut up it, never one tall ladder; a sheer face a ladder can climb, or rooms too narrow for a ledge, a ladder; a steep face with room a ledge; no face a path or steps)",
    "stage": "6w ways on the land",
@@ -4013,8 +4033,38 @@
    "state": "settled"
   },
   {
+   "id": "face.unseen",
+   "sees": "a way into a legend home of which nothing is drawn from one side (the portal look unseen): no gate, leaf, frame, label, click target, collision or wall strip there; the exit, its door and the inside face stay",
+   "stage": "4 edges",
+   "owner": "bake/edges/way_sides.py:face_of",
+   "record": "data/world/edges.json.gz#sides rows[].faces.a|b.unseen (the edge row keeps portal.look unseen)",
+   "readers": [
+    "bake/shared/edge_way.py:unseen_face",
+    "bake/side_pieces/side_compose.py:plan_openings",
+    "bake/side_pieces/side_pieces.py:face_walls",
+    "bake/ways/way_records.py:set_walls",
+    "bake/verification/way_rules.py:door_parts",
+    "src/shared/map/way_records.gd:unseen",
+    "src/runtime/rooms/way_object.gd:seats_face",
+    "src/runtime/rooms/way_seat.gd:waits",
+    "src/runtime/rooms/house_door.gd:entry_face",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/side_pieces.gd:window_spot",
+    "src/runtime/world/side_kit_draw.gd:course_spans"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_unseen_portal.py",
+    "tests/unseen_portal_smoke.gd"
+   ],
+   "drawn_check": "tests/unseen_portal_smoke.gd run() (the outer face makes no way object, the inside face keeps its door)",
+   "ticket": "MAPEDIT.1799",
+   "state": "settled"
+  },
+  {
    "id": "way.side_drawn",
-   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; while the other room's face in the same frame is covered and the way is shut and unfound, the leaf keeps to its own room (WayObject.keeps_to_own_room(), FIX.1513): set back until it stands behind the line between the rooms, what is deeper than its half pressed flat there, its collider with it and its name shown in its own room only, the cover filling its own half (WayObject.leaf_end() is where the one stops and the other begins); a leaf built higher than that cover over a tolerance of 0.05 (WayObject.cover_height()) or behind a cover one can see through (a fence: WayObject.seen_through()) is not drawn while the player stands in the room it is secret from nor in a third room, tagged to its own room (InsideOnly.tag(), read against the player's room MapWindow.current, FIX.1517), its collider staying, and is drawn whole at its own height from its own room; a leaf not higher than its cover is drawn for every room; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327); the model owns the leaf only: a covered face whose cover continues a wall (a course's stones, a kit's wall: WayObject.closes_wall()) has that cover until the find, on the model's own face too, and after it nothing but the way's name; a cover that is the leaf itself (cover.of leaf, no wall on the line) is the model's and is not drawn on its face (FIX.1539); where the way is drawn as a free-standing rock mouth (the bake's mouth word knob, free_rock or water_rock), the mouth stands with what fills the way: not drawn while the cover shows, and the found leaf stands in the mouth, sized to its opening, not on the side line behind the rock (CaveMouth.knob_of(), FIX.2152)",
+   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open; while the other room's face in the same frame is covered and the way is shut and unfound, the leaf keeps to its own room (WayObject.keeps_to_own_room(), FIX.1513): set back until it stands behind the line between the rooms, what is deeper than its half pressed flat there, its collider with it and its name shown in its own room only, the cover filling its own half (WayObject.leaf_end() is where the one stops and the other begins); a leaf built higher than that cover over a tolerance of 0.05 (WayObject.cover_height()) or behind a cover one can see through (a fence: WayObject.seen_through()) is not drawn while the player stands in the room it is secret from nor in a third room, tagged to its own room (InsideOnly.tag(), read against the player's room MapWindow.current, FIX.1517), its collider staying, and is drawn whole at its own height from its own room; a leaf not higher than its cover is drawn for every room; nothing at all on a face the row marks `falls` (WayObject.draws_face(), FIX.1095); where a model draws the way (WayObject.model_face()), the model owns the face it stands on, unless the way hangs that leaf itself (WaySeat.hangs()), and WayObject every other face of a way with a door, shown while the model is taken off (InsideOnly, FIX.1327); the model owns the leaf only: a covered face whose cover continues a wall (a course's stones, a kit's wall: WayObject.closes_wall()) has that cover until the find, on the model's own face too, and after it nothing but the way's name; a cover that is the leaf itself (cover.of leaf, no wall on the line) is the model's and is not drawn on its face (FIX.1539); where the way is drawn as a free-standing rock mouth (the bake's mouth word knob, free_rock or water_rock), the mouth stands with what fills the way: not drawn while the cover shows, and the found leaf stands in the mouth, sized to its opening, not on the side line behind the rock (CaveMouth.knob_of(), FIX.2152)",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_object.gd:filling",
    "record": "",
@@ -11591,7 +11641,7 @@
   },
   {
    "id": "model.face_leaf",
-   "sees": "whether a building or entrance model carries a way's door itself on the face the way meets (its own leaf the door state moves, HouseDoor, in the doorway it was cut from), so the model draws that door on the face it stands on and WayObject the other face (WayObject.model_face(), FIX.1327); elsewhere WayObject's leaf (FIX.934; the user: \"refactor, not per-case fixes\"; the owner rule: \"there might be a miniature or instance logo behind. In this case the miniatore or instance should always take ownership though\")",
+   "sees": "whether a building or entrance model carries a way's door itself on the face the way meets (its own leaf the door state moves, HouseDoor, in the doorway it was cut from), so the model draws that door on the face it stands on and WayObject the other face, and a face whose leaf the way hangs itself (WaySeat.hangs()) is not the model's (WayObject.model_face(), FIX.1327); elsewhere WayObject's leaf (FIX.934; the user: \"refactor, not per-case fixes\"; the owner rule: \"there might be a miniature or instance logo behind. In this case the miniatore or instance should always take ownership though\")",
    "stage": "5 planes stage (the side stage)",
    "owner": "tools/model_doors.py:measure",
    "record": "data/model_doors.json (each model's leaf_ nodes per face and the doorway they stand in, measured on its mesh by tools/model_doors.py); bake/room_rules/model_doors.py:Faces answers per way face (the model file, the face of it the way meets, its own leaf), side_pieces.face_walls() hands it to bake/ways/way_records.py:set_walls, which writes the face's `model` {file, face} and, where the model's own leaf is the way's door, the row's drawer \"model:<space>\" (MODEL_LEAF_BY) into data/world/ways.json.gz#sides; the house model's file and turn are the house record's (fact house.front, edges.json.gz#houses)",
@@ -12509,6 +12559,8 @@
    "record": "data/world/edges.json.gz#sides (rows[].faces.a|b.window.at, faces.a.hill_join for a shared opening across hillside storeys, WaySides.face_of(); carried into data/world/ways.json.gz#sides); a way that touches a cave shell room crosses its side at ONE place, read from these faces by bake/cave_shell/rooms.py:set_crossings (the built room's face where one of the two rooms is built, else, where the two faces of a row stand apart, the face nearer the middle of the side the rooms share; held off the ends of that side), and bake/ways/way_records.py:set_shell_crossings moves the other face's window along its side onto it after the shell step (a reconciliation of two faces of one way, not a second place: gone once face_of() sets both faces of a row at one plan point)",
    "readers": [
     "bake/side_pieces/side_portals.py:split",
+    "bake/side_pieces/side_compose.py:front_shift",
+    "bake/layout_py/ground_model.py:to_hand_front",
     "src/shared/map/rect_index.gd:door_local",
     "src/runtime/houses/street_dressing.gd:lane_bend",
     "src/runtime/rooms/side_pieces.gd:opened_door",
@@ -12525,6 +12577,7 @@
    "guards": [
     "tests/test_door_local_parity.py",
     "tests/test_edges_sides.py",
+    "tests/test_hand_front.py",
     "tests/test_way_window_gates.py",
     "tests/test_hill_doors.py"
    ],
@@ -14616,7 +14669,7 @@
   },
   {
    "id": "side.wall_top_crest",
-   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322; a kept walk of Men or Dunedain stands the house kit's stone battlement, its worn twin where the room's words call this tower or battlement crumbling (battlements.WORN_OWN); a side the edge bake gave no kit facts takes an elven or silvan builder's elven run, ruined as the room wears it (battlements.people_of()), never the stone of Men; earth walls with spikes/stakes take Breastwork_Timber_Stakes, or, where the words say how far the spikes stand into the air (battlements.stake_height(), kept as `spike_height` and `spike_words`), the town ring's palisade run (city_ring.MODULE) that high over the walk, earth walls without spikes take earth-wall-crest), a watch platform's low timber rail where the room's own words name a rail or tied leather strips (watch_platform from room_fact), an earth wall top's turf crest (Caras Galadhon's green earth wall, the earth-wall-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of(); `end_gaps` reserves the named distances from the room side's ends on every actual stretch of its railing), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441); a hand's low parapet on the side (`side_kinds` parapet with `height` low) is that course at the low wall's height under a room's kit too (kit_face.room_face(), FEAT.633). A room of an upper storey (or a deck over the ground) lays none of these on a side where a ring course's gate assembly wall (one with no walk of its own) tops out above its floor: the wall is its barricade, the side held `course_wall` (city_ring.rail_on_course_wall(), FEAT.633). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
+   "sees": "what stands on a wall top's closed sides instead of a room-high wall: a battlement room's merlon run (FEAT.322; a kept walk of Men or Dunedain stands the house kit's stone battlement, its worn twin where the room's words call this tower or battlement crumbling (battlements.WORN_OWN); a side the edge bake gave no kit facts takes an elven or silvan builder's elven run, ruined as the room wears it (battlements.people_of()), never the stone of Men; earth walls with spikes/stakes take Breastwork_Timber_Stakes, or, where the words say how far the spikes stand into the air (battlements.stake_height(), kept as `spike_height` and `spike_words`), the town ring's palisade run (city_ring.MODULE) that high over the walk, earth walls without spikes take house_parts/earth_walls/bank-crest), a watch platform's low timber rail where the room's own words name a rail or tied leather strips (watch_platform from room_fact), an earth wall top's turf crest (Caras Galadhon's green earth wall, the bank-crest model, FIX.212), the balustrade of the place's kit (`rail` in data/props/wall_kits.json) where the room's own words name a balcony, balustrade or railing and no other material for it or a hand sets it on the side (`side_kinds` railing with its `make`, under a roof too: kit_face.crest_of(); `end_gaps` reserves the named distances from the room side's ends on every actual stretch of its railing), the elven low wall on the low town edge of an elven place (side_compose.low_town_walls(); any other people's is the drystone course) (railed(): such a side is no town course and no low ring, FEAT.633), else one plain course of the family's stone (FIX.441); a hand's low parapet on the side (`side_kinds` parapet with `height` low) is that course at the low wall's height under a room's kit too (kit_face.room_face(), FEAT.633). A room of an upper storey (or a deck over the ground) lays none of these on a side where a ring course's gate assembly wall (one with no walk of its own) tops out above its floor: the wall is its barricade, the side held `course_wall` (city_ring.rail_on_course_wall(), FEAT.633). FIX.212: the earth wall tops were drawn as a 1.2 course of grey stone, the walk a stone box",
    "stage": "bake: side pieces",
    "owner": "bake/side_pieces/side_kits.py:parapet",
    "record": "data/world/side_pieces.bin (the side's kit pieces)",

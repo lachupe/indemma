@@ -7,7 +7,7 @@ import unittest
 from bake.room_rules import wall_kits
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OLD = re.compile(r"^(wallkits/(?!low_walls/|eaves/)|cavekit/|dungeonkit/)")
+OLD = re.compile(r"^(wallkits/(?!eaves/)|cavekit/|dungeonkit/)")
 ALLOWED = {"dwarven", "dwarven_ruined", "dwarven_defiled", "dwarven_cut", "numenorean", "mannish", "mannish_ruined", "numenorean_ruined", "orcish",
            "orcish_hewn", "elven", "elven_ruined", "elven_house", "elven_house_ruined"}
 REQUIRED = {"pillar", "rubble", "shelf", "stairs", "wall", "wall_half", "wall_detail", "corner", "gate"}

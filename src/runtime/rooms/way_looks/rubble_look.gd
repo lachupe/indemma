@@ -80,7 +80,7 @@ static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: Mesh
 	if stones.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(side) + ":pile").hash()
+	rng.seed = (WayLookSide.of(view, holder, side).edge + ":pile").hash()
 	var pile := Node3D.new()
 	pile.name = PILE
 	pile.transform = turn
@@ -214,7 +214,7 @@ static func foot_stones(view: MapRoomView, leaf: MeshInstance3D, side: int, foot
 	if stones.is_empty():
 		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(side) + ":rubble").hash()
+	rng.seed = (WayLookSide.of(view, leaf.get_parent(), side).edge + ":rubble").hash()
 	var unstretch := Basis.from_scale(Vector3(1.0 / stretch.x, 1.0 / stretch.y, 1.0 / stretch.z))
 	var faces: Array[float] = [1.0, -1.0]
 	if face != 0:

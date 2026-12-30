@@ -103,6 +103,7 @@ var orders := OrderBar.new()
 var smart := SmartPanel.new()
 var strip := QuickStrip.new()
 var doors := DoorRow.new()
+var hover_card := HoverCard.new()
 var quick := QuickButtons.new()
 var effects := EffectsStrip.new()
 var needs := NeedOffers.new()
@@ -423,7 +424,7 @@ func _ready() -> void:
 	laid_out.connect(func() -> void:
 		if info.details.visible:
 			info.details.place_beside(info.get_global_rect()))
-	add_overlay(HoverCard.new())
+	add_overlay(hover_card)
 
 func build_pregame_bar() -> void:
 	pregame_bar.name = "PregameBar"

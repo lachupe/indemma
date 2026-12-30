@@ -91,7 +91,7 @@ static func _add_preload(entries: Array[Array], seen: Dictionary[String, bool], 
 static func _retired_file(path: String) -> bool:
 	var file := path.simplify_path().trim_prefix("res://assets/")
 	if file.begins_with(WallKits.FOLDER):
-		return not file.begins_with("wallkits/eaves/") and not file.begins_with("wallkits/low_walls/")
+		return not file.begins_with("wallkits/eaves/")
 	return file.begins_with("cavekit/") or file.begins_with("dungeonkit/")
 
 static func preload_entries() -> Array[Array]:

@@ -569,6 +569,11 @@ class ABuiltHouseIsNoHole(Made):
                 self.assertFalse(self.smial(model=folder + "cottage.json"))
                 self.assertFalse(self.smial(model=folder + "cottage.json", rooms=3))
 
+    def test_a_kennel_is_no_hole(self):
+        for said in ("This building is simply a big doghouse.", "The dog house smells.", "A row of kennels."):
+            with self.subTest(said=said):
+                self.assertFalse(self.smial(said=said))
+
     def test_words_that_say_a_hole_hold_against_a_named_plan(self):
         self.assertTrue(self.smial(model=door_models.model_doors.HOBBIT + "cottage.json", said="A hobbit hole dug into the hill."))
 

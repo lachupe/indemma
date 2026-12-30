@@ -257,7 +257,7 @@ class RivendellShelterShrinePetTest(unittest.TestCase):
         layout = _load("data/overlays/layout_hand.json")["rooms"]["mume:14364494"]
         self.assertEqual(layout["size"]["cells"], [0.25, 1.0])
         self.assertNotIn("wall_kit", layout)
-        low_wall_path = ROOT / "assets" / "wallkits" / "low_walls" / "low-wall-elven.glb"
+        low_wall_path = ROOT / "assets" / "house_parts" / "rivendell" / "garden-wall.glb"
         booth_verts = np.vstack([s["vertices"] for s in part_mesh.read(ASSETS / "pet-stand-booth.glb")])
         for sx in (-1.0, 1.0):
             bar = booth_verts[
@@ -268,13 +268,9 @@ class RivendellShelterShrinePetTest(unittest.TestCase):
             self.assertGreater(len(bar), 0, sx)
             self.assertLessEqual(float(bar[:, 2].min()), -0.30, sx)
             self.assertGreaterEqual(float(bar[:, 2].max()), 0.30, sx)
-        if low_wall_path.is_file():
-            lw_lo, lw_hi = part_mesh.bounds(part_mesh.read(low_wall_path))
-            wall_depth = max(abs(float(lw_lo[2])), abs(float(lw_hi[2])))
-            wall_height = float(lw_hi[1])
-        else:
-            wall_depth = 0.25
-            wall_height = 1.0
+        lw_lo, lw_hi = part_mesh.bounds(part_mesh.read(low_wall_path))
+        wall_depth = max(abs(float(lw_lo[2])), abs(float(lw_hi[2])))
+        wall_height = float(lw_hi[1])
         west_limit = -2.0 + wall_depth
         z_limit = 8.0 - wall_depth
         for scale_mode in (1.0, None):

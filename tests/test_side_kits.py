@@ -501,6 +501,24 @@ class UnderRock(unittest.TestCase):
 
 
 
+class Spurs(unittest.TestCase):
+    """A natural wall's spurs stand at the joins four units either side of its middle, never past the side's own ends."""
+
+    def spurs(self, length):
+        found = []
+        for i in range(40):
+            g = SimpleNamespace(key="rest:west/%d#0" % i, L=length, xy=lambda u, v: (u, v), uv=lambda x, y: (x, y))
+            with mock.patch.object(sk, "piece", side_effect=lambda P, g, mesh, role, u, *more: u):
+                found += sk.seams(None, g, ground_of(lambda x, y: x * 0.0), {0: None, 1: None}, None, {"a": "orc_rock"})
+        return found
+
+    def test_a_side_too_short_to_reach_a_join_has_none(self):
+        self.assertEqual(self.spurs(3.0), [])
+
+    def test_a_whole_side_keeps_both_joins(self):
+        self.assertEqual(set(self.spurs(12.0)), {2.0, 10.0})
+
+
 class RockBehind(unittest.TestCase):
     """FIX.816 (the user, 2026-12-03: "hewn-35 seems to have double walls"): under the rock a wall with nobody across is its room's one block;
     its outer face lays no module, since nothing but rock looks at it. Under the sky the outer face stays (the land looks at it)."""

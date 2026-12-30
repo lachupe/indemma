@@ -1,0 +1,17 @@
+{
+ "name": "hand-mapedit.1805-treehouse-door",
+ "who": "the architect's verdict, 2026-12-30 (MAPEDIT.1805)",
+ "rooms": [],
+ "spaces": {
+  "space:a-breezy-treehouse": {
+   "front": "map:113336 south",
+   "portals": {
+    "map:113336 south": {
+     "look": "none",
+     "evidence": "MAPEDIT.1805 (the architect, 2026-12-30: \"approve plain timber door at study floor height, no whole tree indoors or hanging sill\"): the way south out of Irikan's Cleric Study 113336, inside the house, into A Breezy Treehouse 113334 is a plain door at the study's floor, with no outside model drawn for the place. Undo: drop this portal"
+    }
+   },
+   "evidence": "MAPEDIT.1805 (the architect, 2026-12-30: \"approve plain timber door at study floor height, no whole tree indoors or hanging sill\"): the way south out of Irikan's Cleric Study 113336, inside the house, into A Breezy Treehouse 113334 is a plain door at the study's floor, with no outside model drawn for the place. Undo: drop this portal"
+  }
+ }
+}
