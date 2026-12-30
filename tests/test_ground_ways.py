@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
 from bake.room_rules.room_facts import reads  # noqa: E402
-from bake.shared import grid, ground_reach, plate_rim  # noqa: E402
+from bake.shared import grid, ground_reach, plate_rim, relief_height  # noqa: E402
 from bake.shared.cave_way_size import WAY_NARROW, WAY_TIGHT  # noqa: E402
 from bake.ways import (  # noqa: E402
     deck_ends,
@@ -595,6 +595,14 @@ class BehindTheSide(unittest.TestCase):
             for point in points:
                 share = (point[along] - foot[along]) / (head[along] - foot[along])
                 self.assertAlmostEqual(point[1], foot[1] + (head[1] - foot[1]) * share, places=3, msg=side)
+
+    def test_an_open_flight_keeps_its_place_where_the_lower_floor_already_rises_to_the_upper_one(self):
+        relief = [0.0] * relief_height.LIFT_AT + [0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+        with mock.patch.object(land_layout.LandLayout, "relief", lambda _laid, rid: relief if rid == "1" else []):
+            _laid, before, way = self.placed(2, ())
+            self.assertEqual(way, before)
+            _laid, before, way = self.placed(2, ("DOOR",))
+            self.assertNotEqual(way, before)
 
     def test_the_flight_keeps_its_place_without_a_step_or_an_opening_in_the_side(self):
         for given in ({"rise": 0.0}, {"found": -1}):

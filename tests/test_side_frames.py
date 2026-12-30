@@ -488,12 +488,8 @@ class WayAcrossALine(unittest.TestCase):
     KEY = "h0r0:east|h0r1:west"
     LOW = 4.6
 
-    def pieces(self, floors, reliefs, door=True, scale=None, flight=False):
+    def pieces(self, floors, reliefs, door=True, scale=None):
         table, facts = house_frame(n=2, floors=floors, door=door, scale=scale)
-        if flight:
-            crossed = next(e for e in table["edges"] if e["key"] == self.KEY)
-            crossed.update(exit_a=False, exit_b=False, flight_a="down", flight_b="up", way_kind="open")
-            crossed.pop("door")
         framed = sf.lay_frames(pw.make_world(facts), table, reliefs=reliefs)
         return next(f["result"]["pieces"].get(self.KEY) or [] for f in framed)
 
@@ -523,13 +519,6 @@ class WayAcrossALine(unittest.TestCase):
                     ps = self.pieces(floors, reliefs, scale=scale)
                     self.assertAlmostEqual(self.door_and_cover(ps)[0].z, walk, delta=0.02)
                     self.assertEqual(self.open_beside(ps), [])
-
-    def test_the_doorway_of_a_stair_to_the_room_beside_stands_at_the_stairs_foot_whatever_the_walk_says(self):
-        for name, floors, reliefs, _walk in self.cases():
-            with self.subTest(name):
-                ps = self.pieces(floors, reliefs, flight=True)
-                self.assertAlmostEqual(self.door_and_cover(ps)[0].z, min(floors.values(), default=0.0), delta=0.02)
-                self.assertEqual(self.open_beside(ps), [])
 
     def test_the_cover_never_stands_in_the_doorway(self):
         for name, floors, reliefs, _walk in self.cases():

@@ -8,7 +8,7 @@ import math
 from bake.room_rules.side_records import boundary
 from bake.ways import deck_ends, ground_between, ground_ends, ground_look
 from bake.layout.land_layout import OFFSETS
-from bake.shared import grid
+from bake.shared import grid, relief_height
 from bake.shared import vec32 as v
 from bake.ways.ground_faces import CLIMB_RISE_LEAST, FLAT, SAMPLE
 from bake.shared.ground_reach import applies, side_toward
@@ -64,6 +64,15 @@ def mark(way, w, laid, lo, hi, hand):
         ground_between.as_piece(way, "arrow", "side")
 
 
+def floors_meet(laid, low, high, side):
+    heights = []
+    for rid, facing in ((low, side), (high, (side + 2) % 4)):
+        relief = laid.relief(rid)
+        lift = relief_height.side_lift(relief, relief_height.LIFT_AT, facing, 0.0) if len(relief) > relief_height.LIFT_AT else 0.0
+        heights.append(laid.stand_height(rid) + lift)
+    return abs(heights[0] - heights[1]) <= FLAT
+
+
 def behind_side(ways, way, text):
     if str(way.get("piece", "")) not in ("steps", "path"):
         return
@@ -73,7 +82,7 @@ def behind_side(ways, way, text):
         return
     low_id, high_id = (lo, hi) if a[1] < b[1] else (hi, lo)
     side = boundary.flight_side(w, low_id, high_id)
-    if side < 0:
+    if side < 0 or (not mapped_door(w, lo, hi) and floors_meet(laid, low_id, high_id, side)):
         return
     low, high = (a, b) if a[1] < b[1] else (b, a)
     along, across = (0, 2) if side in (0, 2) else (2, 0)

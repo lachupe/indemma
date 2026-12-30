@@ -548,9 +548,9 @@ def way_through(world, e, opening):
     rec.update({"doorway": doorless(e), "door": bool(e.get("door")), "entrance": dict(opening["entrance"], width=WAY_GAP), "secret": bool(opening.get("secret")),
                 "model": sb.model_of(e["key"], world.get("models") or frozenset()),
                 "frame": opening.get("frame", "land"), "kind": e["kind"]})
-    if e.get("flight_a") or e.get("flight_b"):
-        return dict(rec, flight=True)
     walk = walk_line.crossing(world, e)
+    if e.get("door") and (e.get("flight_a") or e.get("flight_b")):
+        rec = dict(rec, flight=True)
     return dict(rec, walk=walk) if walk else rec
 
 
