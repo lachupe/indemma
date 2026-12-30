@@ -4340,7 +4340,6 @@ exit south
   exitflag DOOR
 exit east
   to 4600
-  doorflag HIDDEN
   exitflag DOOR
 description
 |Dank and narrow crypts wind here below the citadel and down under the plains.
