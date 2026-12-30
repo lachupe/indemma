@@ -158,3 +158,7 @@ The architect, 30 December (36bfb7ceab14), on Moria's long roads: one continuous
 ## Note 2026-12-30
 
 Durin's Gate trial, 30 December: first of two reviews said hold (a test limit the rubble breaks, stone tints not turned to linear light, joints and loose things without the right dust). All mended on feat/moria-durins-gate-1229 @ 0c417e0a62, with the brighter lantern and main merged. Second review started. No engine run yet: the test and the one picture batch wait for that review and for package bake1230e to land.
+
+## Note 2026-12-30
+
+The architect, 30 December (25eb0651ab33): First Hall and Broad Stair approved for trial. 24 m clear, pier rows at 7 m, crown around 34 m; pairs at room middles and seams, omitted or shifted at the north opening, stair landing and shaft-lit threshold; none in the tread run; 14 m clear walk across the stair mouth, edges flaring into the hall; the upper floor cut back over the flight, headroom checked both ways; daylight rakes across the shafts, dust at their feet. The 20 wall readings are agreed. Each capture run is agreed with the architect first. Plan: storage/moria-walls-1230/first-hall-plan.md.
