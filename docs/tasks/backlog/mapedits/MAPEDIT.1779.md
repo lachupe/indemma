@@ -146,3 +146,7 @@ The user: "3 Yes, that is a mistake, file a ticket assign to grey havens session
 ## Note 2026-12-30
 
 The only bay_kit profile in either town added four projecting blocks in front of existing wall runs. Removed it. Before and after room 1670 stays at 40.15625,-88 with 5 m between wall axes, 1.6 m road now throughout instead of 2.5/1.6/2.5. Retained both openings and 14 cm lamp clearance after static review caught loss of lamp on a narrower plot. Undo by restoring the 1670 profile. Verify report view and eye level after landing.
+
+## Note 2026-12-30
+
+Gate 0e7a4eaacb passed and linked to FEAT.851 in Bake request 5de9d59cdc29. Verified on wide1230 world with new profile in storage/readings/havens-replace/arch30/h-patches.png and h-passage.png. Four projections gone, worn lamp visible on west pavement, both ends open. Separate short crenellated infill southeast and rail northeast referred to House Kit partner for origin and scope, message 30c8d2154311. Preserve existing layout.
