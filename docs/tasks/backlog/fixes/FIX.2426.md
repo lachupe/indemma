@@ -13,7 +13,7 @@ fast_check: "smoke: a real dialog window frees the pointer and closing gives it 
 deep_check: "landing gate"
 track: "Bugfixing"
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "mume-bc"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/2426-dialog-size-and-request-1230"
 worktree: "mume3d-bf-2426"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "mume-bc", "machine": "archalpha", "worktree": "mume3d-bf-2426", "branch": "fix/2426-dialog-size-and-request-1230", "started": "2026-12-30T19:51:31Z"}
