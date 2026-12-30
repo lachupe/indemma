@@ -121,3 +121,7 @@ Released: waits on FIX.1374 (a land-stage change that needs a bake to judge). No
 - remaining: post-bake visual check on 5370 (incl. stone pieces) and 5323
 - source: storage/reviews/FIX.1374-MAPEDIT.502-8db4b36ffd.md
 - recorded_by: a9a91e17-df8f-46ad-abdc-539d15cf2989
+
+## Note 2026-12-30
+
+Picture check 2026-12-30 (main 595e56391a, storage/topics/mapfix-1230/shots2/MAPEDIT.502): half fixed. The hill now rises directly north of 5370 and no longer stands one or two rooms away (FIX.1374). Not fixed: the stone pieces still look molded; a smooth grey block with square sides stands on the slope with its foot off the ground (5370-side-north.png), and a row of the same flat-topped blocks lies on the crest (5370-overview.png).
