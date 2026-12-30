@@ -269,10 +269,8 @@ def side_schema(world):
 
 def layout_changes(world, record):
     from bake.edges import edge_pieces
-    from bake.side_pieces import side_compose, side_pieces_file
+    from bake.side_pieces import side_compose
     from bake.shared import manifest
-    from bake.shared import paths as store_paths
-    from bake.ways import way_records
     held = set(record.get("outputs") or {})
     changes = ["%s (this code's bake writes it)" % name for name in sorted(manifest.OUTPUTS)
                if name not in held and name != "manifest.json" and name not in manifest.CHECK_ONLY]
@@ -282,6 +280,15 @@ def layout_changes(world, record):
     plan = side_schema(world)
     if plan != side_compose.SCHEMA:
         changes.append("sides.json of schema %r (this code's side plan writes %d)" % (plan, side_compose.SCHEMA))
+    return changes
+
+
+def checked_changes(world):
+    """layout_changes() of the files the bake's checks read and its side stage does not."""
+    from bake.side_pieces import side_pieces_file
+    from bake.shared import paths as store_paths
+    from bake.ways import way_records
+    changes = []
     pieces = os.path.join(world, "side_pieces.bin")
     if os.path.exists(pieces):
         schema = side_pieces_file.read_header(pieces).get("schema")
@@ -353,7 +360,7 @@ def probe_copy(part, rules, world, scratch):
     if needed:
         print("%s: NOT RUN: the world lacks %s (%s does not hold the recorded bytes)" % (part, ", ".join(needed), sides_store()))
         return copy, left, NOT_RUN
-    changes = layout_changes(copy, needs.record(world) or {})
+    changes = layout_changes(copy, needs.record(world) or {}) + (checked_changes(copy) if part == "checks" else [])
     if changes:
         print("%s: LAYOUT CHANGED: the kept world predates %s; %s run in the bake, on the world it lays out" % (part, "; ".join(changes), rules))
         return copy, left, LAYOUT

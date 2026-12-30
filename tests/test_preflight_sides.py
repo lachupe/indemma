@@ -192,7 +192,7 @@ class KeptWorld(unittest.TestCase):
         self.assertEqual(len(changes), 1)
         self.assertTrue(changes[0].startswith("edges.json.gz"))
 
-    def test_side_pieces_or_way_records_of_another_schema_are_a_layout_change(self):
+    def test_side_pieces_or_way_records_of_another_schema_are_a_layout_change_for_the_checks_alone(self):
         from bake.edges import edge_pieces
         from bake.side_pieces import side_pieces_file
         from bake.ways import way_records
@@ -201,10 +201,13 @@ class KeptWorld(unittest.TestCase):
                                        (way_records.NAME, way_records.SCHEMA, lambda schema: gzip.compress(json.dumps({"schema": schema, "ends": {}}).encode()))):
             with self.subTest(name):
                 self.put(self.world, name, written(current))
-                self.assertEqual(preflight.layout_changes(self.world, self.complete_record()), [])
+                self.assertEqual(preflight.checked_changes(self.world), [])
                 self.put(self.world, name, written(current - 1))
-                changes = preflight.layout_changes(self.world, self.complete_record())
-                self.assertEqual([c.split(" (")[0] for c in changes], ["%s of schema %d" % (name, current - 1)])
+                self.put(self.world, "manifest.json", json.dumps(self.complete_record()).encode())
+                with mock.patch.object(preflight, "kept_world", return_value=[]), mock.patch("builtins.print") as said:
+                    codes = [preflight.probe_copy(part, "they", self.world, self.tmp)[2] for part in ("sides", "checks")]
+                self.assertEqual(codes, [0, preflight.LAYOUT])
+                self.assertIn("%s of schema %d (" % (name, current - 1), said.call_args[0][0])
                 os.remove(os.path.join(self.world, name))
 
     def side_pieces(self, schema):
