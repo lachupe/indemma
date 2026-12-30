@@ -110,7 +110,7 @@ static func build_arch(deck: Node3D, fit: Dictionary) -> void:
 	var body := Bridge.Growth.new()
 	var leaves := Bridge.Growth.new()
 	for side: float in [-1.0, 1.0]:
-		for i: int in 3:
+		for i: int in post_bays(span):
 			var at := box_at(i, side, span)
 			flower_box(clay, body, leaves, at, Vector3.RIGHT, i + int(side))
 			brackets(stone, at, side, span)
@@ -125,8 +125,14 @@ static func build_arch(deck: Node3D, fit: Dictionary) -> void:
 	deck.set_meta(ObjectBridges.WIDTH_META, width)
 	deck.set_meta(ObjectBridges.RECT_META, Rect2(-ObjectBridges.DECK_LENGTH * 0.25, -width * 0.5, ObjectBridges.DECK_LENGTH * 0.5, width))
 
+static func post_bays(span: float) -> int:
+	return maxi(1, roundi(span / (PANEL * BAY)))
+
+static func post_at(i: int, span: float) -> float:
+	return lerpf(-span * 0.5, span * 0.5 - 0.1, float(i) / post_bays(span))
+
 static func box_at(i: int, side: float, span: float) -> Vector3:
-	var x := lerpf(-span * 0.5, span * 0.5 - FLARE, (i + 0.5) / 3.0)
+	var x := minf((post_at(i, span) + post_at(i + 1, span)) * 0.5, span * 0.5 - FLARE - BOX.x * 0.5 - EDGE * 0.5)
 	return Vector3(x, lift_at(x, span) + COPING + RAIL - BOX.y * 0.5 - 0.02, (NARROW * 0.5 + EDGE * 0.5 + HANDRAIL - SEATED + BOX.z * 0.5) * side)
 
 static func brackets(tool: SurfaceTool, at: Vector3, side: float, span: float) -> void:
@@ -153,14 +159,14 @@ static func arch_walk(tool: SurfaceTool, span: float) -> void:
 		for side: int in 2:
 			edges[side].append(coping(at + Vector3.BACK * ((half + EDGE * 0.5) * (side * 2.0 - 1.0)), Vector3.BACK, -DEEP, COPING))
 	loft(tool, slab)
-	var bays := BAY * maxi(1, roundi(span / (PANEL * BAY)))
+	var bays := BAY * post_bays(span)
 	for side: int in 2:
 		var rings: Array[PackedVector3Array] = []
 		rings.assign(edges[side])
 		loft(tool, rings)
 		var feet: Array[Vector3] = []
 		for i: int in bays + 1:
-			var x := lerpf(-span * 0.5, span * 0.5 - 0.1, float(i) / bays)
+			var x := lerpf(post_at(0, span), post_at(post_bays(span), span), float(i) / bays)
 			feet.append(Vector3(x, lift_at(x, span) + COPING, (half_at(x, span) + EDGE * 0.5) * (side * 2.0 - 1.0)))
 		rail(tool, feet, Vector3.BACK, true)
 

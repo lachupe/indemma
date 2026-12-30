@@ -91,8 +91,11 @@ func boxes_seated(deck: Node3D, metres: Vector3, stone: Array[Array], toward: fl
 	var gap := nearest - rail - GardenCrossing.HANDRAIL
 	check(gap <= 0.0 and gap > -0.03, "The clay boxes rest against the outside of the rails: %.3f m clear" % gap)
 	var unheld := 0
-	for i: int in 3:
+	var on_post := 0
+	for i: int in GardenCrossing.post_bays(6.0):
 		for side: float in [-1.0, 1.0]:
+			for post: int in GardenCrossing.post_bays(6.0) + 1:
+				on_post += int(absf(GardenCrossing.box_at(i, side, 6.0).x - GardenCrossing.post_at(post, 6.0)) < GardenCrossing.BOX.x * 0.5 + 0.11)
 			var at := GardenCrossing.box_at(i, side, 6.0) * Vector3(toward, 1.0, toward)
 			var held := 0
 			for end: float in [-1.0, 1.0]:
@@ -100,6 +103,7 @@ func boxes_seated(deck: Node3D, metres: Vector3, stone: Array[Array], toward: fl
 				held += int(absf(top_at(stone, under, at.y - 0.3, at.y) - (at.y - GardenCrossing.BOX.y * 0.5)) < 0.03)
 			unheld += int(held != 2)
 	check(lowest > 0.6 and unheld == 0, "Every box stands on two brackets: %d do not" % unheld)
+	check(on_post == 0, "No post of the rail stands in a box: %d do" % on_post)
 
 func joins() -> void:
 	var arch_metres: Vector3 = FIT["metres"]

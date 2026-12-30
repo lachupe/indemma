@@ -68,6 +68,7 @@ func take(from: String, to: String, arch: String, out: String) -> void:
 	app.navigator.confirm_room(to)
 	var actor: EntityView = app.actor
 	var start := actor.position
+	check(actor.motion != null and actor.motion.is_running(), "%s: the figure walks, it does not jump" % said)
 	var low: float = minf(app.window.center(from).y, app.window.center(to).y)
 	var high: float = maxf(app.window.center(from).y, app.window.center(to).y)
 	var over_arch := 0
@@ -94,6 +95,7 @@ func take(from: String, to: String, arch: String, out: String) -> void:
 	check(actor.position.distance_to(app.walker.player_spot(to, app.walker.came_in_by(from, to, way))) < 0.05, "%s: on the figure's own spot" % said)
 	check(under < 0.1 and above < GardenCrossing.RISE + 0.1, "%s: the figure never leaves the way: %.2f under, %.2f over" % [said, under, above])
 	check(aside <= GardenCrossing.NARROW * 0.5 and off < ON_WALK, "%s: on the arch it keeps between the rails and on the stone: %.2f aside, %.2f off" % [said, aside, off])
+	check(over_arch > 0 or way in ["up", "down"], "%s: the figure was seen on the arch" % said)
 	if way == "up":
 		check(start.y < high - 0.5, "%s: it comes up the flight, not out of the air: %.2f under" % [said, high - start.y])
 	print("Walked %s (%s): from %s to %s, %d frames on the arch, %.2f aside, %.2f off its height" % [said, way, start, actor.position, over_arch, aside, off])
