@@ -156,3 +156,7 @@ Review of edc17f631e: HOLD. The gap was measured on the town's east side; really
 - remaining: none
 - source: <storage>/tmp/hardening/review-1726b.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Seen 2026-12-30
+
+Main b144201cd4, pictures storage/rented/results/main-1230-054448-4067215/pics (fornost-south, fornost-sw, fornost-sw-far). The small city stands directly at the east foot of the hill with the watchtower on it, its gate towards the road, and the watchtower is small enough to fit the city. Still to judge by the user: the overall picture. Seen beside it: the large dark tower east of the road is taller than the whole city, and the cobbled road ends short of the gate with only a faint track between.
