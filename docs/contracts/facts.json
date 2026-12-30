@@ -6360,7 +6360,7 @@
       "src/runtime/core/batch_poses.gd"
      ],
      "known": [],
-     "removed_by": "FIX.1001 (a batch keeping its colours and custom data beside its poses; the far map's level keeping its buffer)",
+     "removed_by": "PERF.314",
      "sample": [
       "\t\t\tvar placed: Transform3D = source.get_instance_transform(i)",
       "\tvar data: PackedFloat32Array = batch.buffer"
@@ -6388,7 +6388,10 @@
       "src/runtime/world/map_horizon.gd"
      ],
      "known": [],
-     "removed_by": "PERF.314 (the far map and the filler's shadow layers fill their own batches piece by piece, which keeps the renderer's copy on the CPU)"
+     "removed_by": "PERF.314 (the far map and the filler's shadow layers fill their own batches piece by piece, which keeps the renderer's copy on the CPU)",
+     "sample": [
+      "\t\t\tbatch.multimesh.set_instance_transform(i, local)"
+     ]
     }
    ],
    "guards": [

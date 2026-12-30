@@ -40,6 +40,7 @@ func tail(rows: PackedFloat32Array, index: int) -> PackedFloat32Array:
 func run() -> void:
 	cleared()
 	turned()
+	stood_round()
 	held()
 	print("Batch poses smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -76,8 +77,31 @@ func turned() -> void:
 		var was: Transform3D = BatchPoses.from_rows(given, index * STRIDE)
 		check(drawn(batch, index).is_equal_approx(Transform3D(back * was.basis, was.origin)), "piece %d keeps its shape in a stretched room" % index)
 		check(tail(batch.multimesh.buffer, index) == tail(given, index), "piece %d keeps its colour in a stretched room" % index)
+		check((BatchPoses.of(batch)[index] as Transform3D).is_equal_approx(was), "piece %d is still known at its own size in a stretched room" % index)
 	check(batch.multimesh.visible_instance_count == 2, "a batch turned back draws as many pieces as before")
 	batch.free()
+
+func stood_round() -> void:
+	for yaw: float in [0.0, PI * 0.5]:
+		var place := Vector3(3.0, 0.0, 1.0)
+		var rows := BatchPoses.to_rows([Transform3D(Basis(Vector3.UP, yaw), place)])
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.instance_count = 1
+		many.buffer = rows
+		var batch := MultiMeshInstance3D.new()
+		batch.name = "Terrain_scatter"
+		batch.multimesh = many
+		batch.set_meta("decorative", true)
+		BatchPoses.keep_rows(batch, rows, 12)
+		var room := MapRoomView.new()
+		room.add_child(batch)
+		var before := PropSlots.occupied(room)
+		check(not before.is_empty(), "a rock takes its place in the room")
+		LocalSpaceRoot.unstretch_by(room, Vector2(5.0, 0.375))
+		check(BatchPoses.from_rows(many.buffer, 0).basis.get_scale().distance_to(Vector3.ONE) > 0.5, "the room is drawn stretched, the rock turned back")
+		check(PropSlots.occupied(room) == before, "a rock at yaw %.2f takes as much room in a stretched room: %s, not %s" % [yaw, PropSlots.occupied(room), before])
+		room.free()
 
 func held() -> void:
 	var given := laid()

@@ -37,12 +37,15 @@ static func draw_rows(node: MultiMeshInstance3D, rows: PackedFloat32Array) -> vo
 	node.multimesh.buffer = rows
 
 static func move(node: MultiMeshInstance3D, moved: Dictionary[int, Transform3D]) -> void:
+	var poses: Array = of(node)
+	for index: int in moved:
+		if index < poses.size():
+			poses[index] = moved[index]
+	_draw(node, moved)
+
+static func _draw(node: MultiMeshInstance3D, moved: Dictionary[int, Transform3D]) -> void:
 	if moved.is_empty():
 		return
-	if has(node):
-		var poses: Array = of(node)
-		for index: int in moved:
-			poses[index] = moved[index]
 	if node.has_meta(ROWS):
 		var held: Array = node.get_meta(ROWS)
 		var rows: PackedFloat32Array = rows_of(node).duplicate()
@@ -60,19 +63,17 @@ static func move(node: MultiMeshInstance3D, moved: Dictionary[int, Transform3D])
 			node.multimesh.set_instance_transform(index, moved[index])
 
 static func turn(node: MultiMeshInstance3D, back: Basis) -> void:
-	var poses: Array = []
+	var poses: Array = of(node)
 	if node.has_meta(ROWS):
 		poses = _poses_in(node)
-	elif has(node):
-		poses = of(node).duplicate()
-	else:
+	elif not has(node):
 		for index: int in range(node.multimesh.instance_count):
 			poses.append(node.multimesh.get_instance_transform(index))
 	var turned: Dictionary[int, Transform3D] = {}
 	for index: int in range(poses.size()):
 		var pose: Transform3D = poses[index]
 		turned[index] = Transform3D(back * pose.basis, pose.origin)
-	move(node, turned)
+	_draw(node, turned)
 
 static func _posed(node: Node) -> bool:
 	if not node.has_meta(ROWS):
