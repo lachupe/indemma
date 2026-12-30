@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"
 track: "House kit track"
 verification: {"judgement": "The user or House kit judges before and after pictures of six models in the game's material"}
 topic_plan: "self"
 fast_check: "covering house lab tests of the affected tools"
 deep_check: "game pictures of one Forlond and one Harlond room after the rebuild"
+implementers: ["bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "fix/2282-linear-twice-1230"
+worktree: "mume3d-hk-colours"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d-hk-colours", "branch": "fix/2282-linear-twice-1230", "started": "2026-12-30T17:52:42Z"}
 ---
 
 # FIX.2282 — 33 objects of Forlond and Harlond are drawn far darker than their colours say
