@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"judgement": "The user or House kit judges before and after pictures of six models in the game's material"}
+topic_plan: "self"
+fast_check: "covering house lab tests of the affected tools"
+deep_check: "game pictures of one Forlond and one Harlond room after the rebuild"
 ---
 
 # FIX.2282 — 33 objects of Forlond and Harlond are drawn far darker than their colours say
