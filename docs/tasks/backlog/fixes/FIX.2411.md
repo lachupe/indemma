@@ -49,3 +49,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Pictures: storage/topics/bugfixing-1224b/2389-sheet.png, first row. A blind arch in a wall comes also from a reading archway on a side without an open way (FIX.1241, side_kits.py blind_of), so the cause is open. A cure in the wall pieces needs a bake.
