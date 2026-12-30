@@ -180,6 +180,25 @@ func grand_height_checks() -> void:
 			var short := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 			RoomWaysBuilder.shape(short, "winding", side, WayShape.size_of(anchor), "stone", "stone", false, anchor)
 			check(short.dark_mesh() != null, "a one-storey grand stair keeps its lined well")
+	grand_well_rail_checks()
+
+func grand_well_rail_checks() -> void:
+	var whole := Vector2(12.0, 12.0)
+	var reach: float = Grid.LEVEL_HEIGHT * 2.0
+	check(WayShape.grand_well_posts(whole, Grid.LEVEL_HEIGHT).is_empty(), "a one-turn grand stair has no well rail")
+	var posts: PackedVector3Array = WayShape.grand_well_posts(whole, reach)
+	var edge: float = whole.x / 2.0 + WayShape.opening_margin()
+	var step: float = TAU / WayShape.grand_turn_steps()
+	var off: float = fposmod(atan2(posts[0].x, -posts[0].z), TAU)
+	check(off > step and is_equal_approx(fposmod(atan2(posts[-1].x, -posts[-1].z) + step, TAU), step),
+		"the well rail runs from past the step-off round to the top tread")
+	for i: int in range(posts.size()):
+		check(Vector2(posts[i].x, posts[i].z).length() > edge, "a well rail post stands on the floor past the well's lip")
+		if i > 0:
+			check(posts[i].distance_to(posts[i - 1]) < edge * step * 1.05, "the well rail has no other gap")
+	for p: Vector3 in [WayShape.grand_spoke(0.5, false), Vector3.FORWARD]:
+		var at: float = atan2(p.x, -p.z)
+		check(at >= 0.0 and at < off, "the walk onto the stair crosses the lip where no rail stands")
 
 func round_stairwell_checks() -> void:
 	check(WayShape.round_hole({"way": "winding"}), "winding stairwell down exit has a round hole")

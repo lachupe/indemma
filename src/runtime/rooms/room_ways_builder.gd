@@ -1167,6 +1167,14 @@ class Mesher:
 			var slope: Vector3 = Vector3.UP * rise * (0.5 if up else -0.5)
 			tube(a * (inner + 0.1) + rail - slope, b * (inner + 0.1) + rail + slope, 0.07, 0.07, "brass", 8)
 			steps += 1
+		if not up:
+			well_rail(WayShape.grand_well_posts(Vector2.ONE * radius * 2.0, height))
+
+	func well_rail(posts: PackedVector3Array) -> void:
+		for i: int in range(posts.size()):
+			box(posts[i] + Vector3.UP * 0.45, Vector3(WayShape.GRAND_POST, 0.9, WayShape.GRAND_POST), "onyx")
+			if i > 0:
+				tube(posts[i - 1] + Vector3.UP * 0.9, posts[i] + Vector3.UP * 0.9, 0.07, 0.07, "brass", 8)
 
 	func winding(up: bool, stuff: String, outer: float = 1.5, inner: float = 0.16, post: bool = true) -> void:
 		var h: float = height
