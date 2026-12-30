@@ -120,7 +120,7 @@ class PiecesOfOneModelShareTheirAnswer(unittest.TestCase):
         closes = [rng.random() < 0.5 for _ in ps]
         long = next(m for row in rows.values() for m in row.get("pairs", {}))
         places = {"desolation": {"3": ("burnt",)}, "people": {"4": "hobbit"}, "hand": {("5", "east"): long}, "housed": {}}
-        alone = [side_variants.choose(p.mesh, p.kind, k, p.x, p.y, c, places)[0] for p, k, c in zip(ps, keys, closes)]
+        alone = [side_variants.choose(p.mesh, p.kind, k, p.x, p.y, c, places)[0] for p, k, c in zip(ps, keys, closes, strict=True)]
         with mock.patch.object(side_variants, "families", side_effect=side_variants.families) as asked:
             self.assertEqual(side_variants.column(ps, keys, closes, places).tolist(), alone)
         self.assertEqual(asked.call_count, 1)
