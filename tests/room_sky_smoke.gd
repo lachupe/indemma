@@ -54,3 +54,9 @@ func bodies_of_water() -> void:
 		rule.sunless_water(first)
 		for id: String in sunless:
 			check_eq(rule.sunless_water(id), bool(sunless[id]), "water %s, asked after %s, is one body with its neighbours" % [id, first])
+		var found := SpaceRules.new(map, overlay)
+		found.index_map()
+		found.sky_rule().sunless_water(found._index[first])
+		for id: String in sunless:
+			check_eq(found.sky_rule().sunless_water(found._index[id]), bool(sunless[id]), "the found pass answers alike: water %s, asked after %s" % [id, first])
+		found.release()
