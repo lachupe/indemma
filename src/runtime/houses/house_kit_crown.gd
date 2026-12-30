@@ -569,6 +569,12 @@ static func turf_material(crowned: bool = false) -> Material:
 
 
 static func crown_material(kind: String, colour: String) -> Material:
+	FrameBudget.begin(&"q.material")
+	var x_out: Material = x_crown_material(kind, colour)
+	FrameBudget.end(&"q.material")
+	return x_out
+
+static func x_crown_material(kind: String, colour: String) -> Material:
 	if kind == "turf":
 		return turf_material()
 	var mat := HouseScans.material_for(kind, colour)
@@ -601,6 +607,12 @@ static func course_values(kind: String) -> Dictionary:
 
 
 static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: String, sz: Vector3, xform: Transform3D,
+		stock: HouseKitParts.Stock) -> void:
+	FrameBudget.begin(&"q.emit")
+	x__emit_piece(tool, p, part, kind, sz, xform, stock)
+	FrameBudget.end(&"q.emit")
+
+static func x__emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: String, sz: Vector3, xform: Transform3D,
 		stock: HouseKitParts.Stock) -> void:
 	if kind == "box" and part in ["thatch_eave", "thatch_ridge", "ridge"]:
 		_roof_cap(tool, sz, xform, part != "ridge")
@@ -678,9 +690,13 @@ class Pour:
 
 	func mesh_of(key: String) -> ArrayMesh:
 		if not meshes.has(key):
+			FrameBudget.begin(&"q.sheet")
 			var sheet: Sheet = pressed[key] if pressed.has(key) else Sheet.new(self, key)
+			FrameBudget.end(&"q.sheet")
 			pressed.erase(key)
+			FrameBudget.begin(&"q.mesh")
 			meshes[key] = sheet.mesh(only_shown)
+			FrameBudget.end(&"q.mesh")
 			ModelMeshes.mark(meshes[key], waits)
 		return meshes[key]
 
@@ -865,6 +881,12 @@ class Panes:
 
 static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,
 		stock: HouseKitParts.Stock = HouseKitParts.Stock.new()) -> void:
+	FrameBudget.begin(&"q.append")
+	x_append_plan(src, shift, body, foot, panes, icon, stock)
+	FrameBudget.end(&"q.append")
+
+static func x_append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,
+		stock: HouseKitParts.Stock = HouseKitParts.Stock.new()) -> void:
 	var placements := TypedRead.arr(src, "placements")
 	var filled := HouseKitParts.fill(src, stock)
 	if not stock.parts_short.is_empty():
@@ -939,6 +961,11 @@ static func curtain_wall(src: Dictionary, piece: Dictionary) -> bool:
 
 
 static func _append_relief(tool: SurfaceTool, size: Vector3, pose: Transform3D, sides: bool) -> void:
+	FrameBudget.begin(&"q.relief")
+	x__append_relief(tool, size, pose, sides)
+	FrameBudget.end(&"q.relief")
+
+static func x__append_relief(tool: SurfaceTool, size: Vector3, pose: Transform3D, sides: bool) -> void:
 	var half := size * 0.5
 	var back := -half.z if sides else half.z
 	var corners: Array[Vector3] = []

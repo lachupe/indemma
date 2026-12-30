@@ -6,6 +6,7 @@ func run() -> void:
 	if not await load_world(HeadlessWorld.argument("start", local_reference("1"))):
 		return
 	begin_stats()
+	census()
 	var compare := HeadlessWorld.argument("compare", "") == "yes"
 	var sides: SideDraw = app.window.sides
 	for leg: String in HeadlessWorld.argument("legs", "").split(",", false):
@@ -93,3 +94,43 @@ func same_as_new(sides: SideDraw, room: String) -> void:
 				wrong += 1
 				print("EXTRA room=", room, " tile=", tile, " ", name)
 	print("SAME room=%s tiles=%d walls=%d wrong=%d waiting=%s counted=%s>%s" % [room, tiles, walls, wrong, sides.call(&"work_waits") if sides.has_method(&"work_waits") else "-", counted, [sides.instances, sides.layers]])
+
+func census() -> void:
+	var finishes := BuildingIndex.resolved(app.catalogue, "finishes")
+	var frames := 0
+	var pieces := 0
+	var spent := 0
+	var vertices := 0
+	var meshes := 0
+	var same: Dictionary = {}
+	var by_space: Dictionary = {}
+	for id: String in finishes:
+		var finish := TypedRead.dict(finishes, id)
+		var plan := TypedRead.dict(finish, "plan")
+		var ground := TypedRead.arr(plan, "miniature_ground")
+		var sides := TypedRead.dict(TypedRead.dict(plan, "frames"), id)
+		for side: String in sides:
+			var rows: Array = TypedRead.arr(TypedRead.dict(sides, side), "rows").map(func(at: Variant) -> Dictionary: return TypedRead.dict_of(ground[int(at)]))
+			if rows.is_empty():
+				continue
+			frames += 1
+			pieces += rows.size()
+			same[hash([plan.get("family", ""), rows])] = true
+			var space := app.catalogue.layout.frame_of(id)
+			by_space[space] = int(by_space.get(space, 0)) + 1
+			if frames % 5 != 0:
+				continue
+			var holder := Node3D.new()
+			var from := Time.get_ticks_usec()
+			HouseKitCrown.stand_rows(holder, finish, rows, Vector3.ZERO, "Census")
+			spent += Time.get_ticks_usec() - from
+			for piece: Node in holder.get_children():
+				meshes += 1
+				var shape := (piece as MeshInstance3D).mesh as ArrayMesh
+				for surface: int in shape.get_surface_count():
+					vertices += shape.surface_get_array_len(surface)
+			holder.free()
+	print("CENSUS finishes=", finishes.size(), " frames=", frames, " same=", same.size(), " pieces=", pieces, " fifth: ms=", spent / 1000, " meshes=", meshes, " vertices=", vertices)
+	var spaces: Array = by_space.keys()
+	spaces.sort_custom(func(a: Variant, b: Variant) -> bool: return by_space[a] > by_space[b])
+	print("CENSUS spaces ", spaces.slice(0, 14).map(func(name: Variant) -> String: return "%s %d" % [name, by_space[name]]))
