@@ -11,12 +11,11 @@ verification: {"scenario": "the acceptance points hold in a test that is red bef
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/1705-gem-slices-1229"
-worktree: "mume3d-bf-1705"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1705", "branch": "fix/1705-gem-slices-1229", "started": "2026-12-29T21:59:29Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "149a2758db4b", "verdict": "land", "check": ["gem_ready_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-176.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+stage: "in-progress"
+branch: "fix/bugfixing-nobake-1230c"
+worktree: "mume3d-bf-1784"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230c", "started": "2026-12-30T05:58:43Z"}
 ---
 
 # FIX.1705 — Entering room 117061 holds the main thread 439 ms while its large model is stood
