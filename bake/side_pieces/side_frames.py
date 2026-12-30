@@ -451,7 +451,8 @@ def wears_the_houses_wall(edge, f, held):
 def rest_edge(key, line, low, high, faces_left):
     """The closed edge `key` along `low` to `high` of line (axis, place), with the facts of each (room, side, its edge) of `faces_left` as its
     faces a and b. An open room's face that is the front of the house it shares its edge with ends with that house (MAPEDIT.1641);
-    its people stay (`culture_a`, `culture_b`), by which side_compose.low_town_walls() knows whose low wall stands there."""
+    its people stay (`culture_a`, `culture_b`), by which side_compose.low_town_walls() knows whose low wall stands there, and so does the
+    railing a hand set on the side, on a rest of that room alone."""
     (k, place), rest = line, {"key": key, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)"}
     rest["stretch"] = [[low, place], [high, place]] if k == 1 else [[place, low], [place, high]]
     for to, (room, side, face) in zip("ab", faces_left, strict=False):
@@ -462,6 +463,9 @@ def rest_edge(key, line, low, high, faces_left):
             names = ("closure", "outdoors")
             if (face.get("kit_" + f) or {}).get("culture"):
                 rest["culture_" + to] = face["kit_" + f]["culture"]
+            rail = (face.get("kit_" + f) or {}).get("hand_rail")
+            if rail and len(faces_left) == 1:  # beside another room, one face's facts alone would lay nothing (side_kits.decide())
+                rest["kit_" + to] = {"cause": "stone", "family": "worked", **{k: v for k, v in face["kit_" + f].items() if k == "culture"}, **rail}
         for name in names:
             if face.get(name + "_" + f) is not None:
                 rest[name + "_" + to] = face[name + "_" + f]

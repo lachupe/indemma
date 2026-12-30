@@ -207,6 +207,21 @@ class Facing(unittest.TestCase):
             self.assertFalse([p.mesh for p in pieces if p.role.startswith("kit_") and low not in p.mesh], culture)
             self.assertTrue(any(p.role == "kit_wall" for p in framed[0]["result"]["pieces"][shared]), culture)
 
+    def test_a_hands_railing_stands_past_the_ways_where_a_house_front_ends(self):
+        rail = wall_kits.kit_file(sk.CRESTS["rivendell_trellis"][0])
+        for held in ({"low": 1.0, "crest": "rivendell_trellis"}, None):
+            table, facts, shared = self.beside_a_house(False)
+            if held:
+                table["edges"][0] = dict(table["edges"][0], kit_a=dict(table["edges"][0]["kit_a"], hand_rail=held))
+            for rid in ("road", "lane"):
+                del table["frames"][HALL]["rooms"][rid], facts[rid]
+            table["edges"] = table["edges"][:1]
+            facts["park"] = tf.fact("CITY")
+            pieces = tf.laid(table, facts)[0]["result"]["pieces"]
+            rest, = [e for e in self.left(table) if ("park", "north") in ((e["a"], e["dir_a"]), (e.get("b"), e.get("dir_b")))]
+            self.assertEqual({rail in p.mesh for p in pieces[rest["key"]]}, {bool(held)}, held)
+            self.assertFalse([p for p in pieces[shared] if rail in p.mesh], held)
+
     def test_what_faces_nobody_stays_the_rooms_own(self):
         table, _ = crossing("s")
         table["frames"][HALL]["rooms"]["n"][1:4] = [90.375, 1.0, 1.125]

@@ -125,6 +125,7 @@ PROPS: dict = {}
 ELVEN_LOW = "elven_low"
 CRESTS = {"earth": ("../house_parts/earth_walls/bank-crest", 1.2, 1.0),
           "rivendell_rail": ("../house_parts/rivendell/balustrade-run", 1.0, 1.0),
+          "rivendell_trellis": ("../house_parts/rivendell/trellis", 1.05, 1.0),
           "rivendell_dark_rail": ("../house_parts/rivendell/balustrade-dark", 1.0, 1.0),
           "havens_rail": ("../house_parts/grey_havens/balustrade-run", 1.0, 1.0),
           "palisade": ("../house_parts/bree_line/palisade-a", 2.4, 1.0),
