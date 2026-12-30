@@ -494,10 +494,12 @@ func free_standing(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon, c
 		return ""
 	var box: AABB = ModelFooting.bounds(icon)
 	var at: Vector3 = (front.transform * icon.transform) * Vector3(box.get_center().x, 0.0, box.position.z + 0.6)
-	var ground: float = layout.ground.at(at.x, at.z)
+	var room: String = front.outside_room()
+	var storey: int = layout.storey_of(room)
+	var ground: float = layout.ground.room_floor(room) + storey * Grid.LEVEL_HEIGHT if storey < 0 else layout.ground.at(at.x, at.z)
 	var sill: float = (front.transform * icon.transform).origin.y
 	if sill > ground + 0.1 or sill < ground - ModelFooting.KNOB_SINK - ModelFooting.FOOT_LEAST - 0.1:
-		return "its sill %.2f off the land %.2f at its front" % [sill, ground]
+		return "its sill %.2f off the %s %.2f at its front" % [sill, "room floor" if storey < 0 else "land", ground]
 	return ""
 
 static func buried(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon) -> bool:
@@ -560,7 +562,9 @@ func knob_under_the_land_rule() -> void:
 		ModelFooting.knob_on_land(made, Vector3i.ZERO)
 		check(map.layout.storey_of("1") == storey, "The made-up room is on storey %d" % storey)
 		if storey < 0:
-			check(is_zero_approx(icon.position.y), "A knob beside a room under the land stays at the room's floor: %.2f" % icon.position.y)
+			var sill: float = made.position.y + icon.position.y
+			var floor_y: float = map.layout.ground.room_floor("1") + storey * Grid.LEVEL_HEIGHT - ModelFooting.KNOB_SINK
+			check(absf(sill - floor_y) < 0.01, "A knob beside a room under the land stands at the room's floor: %.2f, floor %.2f" % [sill, floor_y])
 		else:
 			check(icon.position.y > 1.0, "A knob beside a room on the land stands on the land: %.2f" % icon.position.y)
 		holder.free()

@@ -70,8 +70,7 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	if box.size == Vector3.ZERO:
 		return
 	var water: float = door_floor(root, origin) if icon.has_meta(CaveMouth.WATER) else NAN
-	if is_nan(water) and root.catalogue.layout.storey_of(root.outside_room()) < 0:
-		return
+	var deep: float = door_floor(root, origin) if is_nan(water) and root.catalogue.layout.storey_of(root.outside_room()) < 0 else NAN
 	for piece: MeshInstance3D in icon.pieces.duplicate():
 		if Placement.is_foot(piece):
 			icon.pieces.erase(piece)
@@ -82,6 +81,9 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	if not is_nan(water):
 		where.level = (root.transform.affine_inverse() * Vector3(0.0, water, 0.0)).y - KNOB_SINK + minf(box.position.y, 0.0)
 		where.close_air = false
+	elif not is_nan(deep):
+		where.level = (root.transform.affine_inverse() * Vector3(0.0, deep, 0.0)).y - KNOB_SINK
+		where.close_air = false
 	else:
 		where.level = front_land(where.ground, icon, box) - KNOB_SINK
 		where.close_air = false
@@ -89,7 +91,7 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 		if where.level - knob_low(root, origin, box) >= FOOT_LEAST and row.has("back") and stand_back(root, origin, box, float(row["back"])):
 			where.level = knob_low(root, origin, box)
 	Placement.place(icon, where, Placement.Footing.INTO_FACE)
-	if is_nan(water):
+	if is_nan(water) and is_nan(deep):
 		var air: float = where.level - knob_low(root, origin, box)
 		if air > 0.0:
 			add_foot(icon, box, air + FOOT_SINK, root.look())
