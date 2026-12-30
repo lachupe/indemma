@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 track: "House kit track"
 verification: {"scenario": "Standalone gate survives a course with no surviving wall modules and retains its way and plan"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_side_city_stacked tests.test_city_ring"
 deep_check: "Landing gate and baked town ring census after integration"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-course-gate-30"
+worktree: "mume3d-rv-course-gate-30"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-course-gate-30", "branch": "fix/rv-course-gate-30", "started": "2026-12-30T02:08:42Z"}
 ---
 
 # FIX.2302 — city_ring lay_course_ring: empty wall keys skip gate plan_rows, apart, gate_ways and standalone gate pieces
