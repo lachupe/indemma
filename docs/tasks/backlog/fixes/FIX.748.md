@@ -64,3 +64,7 @@ Next action: a model request (skill indemma-request-model) for a grey hexagonal 
 ceiling, with a ring bench round its foot, chosen by the words "hexagonal"; then the column kind's appearance by those words.
 Picture wanted of today's main: 102813 eyes 180 and orbit, to judge whether the stretched texture is still there (which
 pool piece is drawn decides it).
+
+## House kit check 2026-12-30
+
+Stays open: the column is still the generic one in tonight's world.
