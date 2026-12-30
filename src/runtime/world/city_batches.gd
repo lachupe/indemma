@@ -290,7 +290,8 @@ static func thinned(mesh: Mesh, surfaces: Array[Array], kept: Array[PackedInt32A
 	for surface_at: int in surfaces.size():
 		var arrays: Array = surfaces[surface_at]
 		arrays[Mesh.ARRAY_INDEX] = kept[surface_at]
-		GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var packed: int = (mesh as ArrayMesh).surface_get_format(surface_at) & Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES if mesh is ArrayMesh else 0
+		GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, packed)
 		made.surface_set_material(made.get_surface_count() - 1, mesh.surface_get_material(surface_at))
 	return made
 
