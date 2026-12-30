@@ -17,6 +17,8 @@ worktree: "mume3d-bf-2383"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2383", "branch": "fix/2383-hung-cloths-1230", "started": "2026-12-30T05:59:45Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "f95e739e3d01", "verdict": "land", "check": ["gate_unknown_beyond_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-182.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+requests: []
+dropped_requests: ["FIX.2370"]
 ---
 
 # FIX.2383 — Cloths and two growths hung from the other side of a way still stand a little off
@@ -73,3 +75,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 Review 182 (30 Dec): LAND. The census holds 681 ways: 560 were measured (19 stood wrong before, 0 after) and 121 were skipped as alike, so the 19 counts only the measured ones; the cure is by rule and covers the rest. The six boulders were mirrored through the wall, not set back on purpose as review 177 said. Not done here: the opened rubble pile still reads the standing view's room (rubble_look.gd), and the time of a reseat was not measured. Taken into fix/bugfixing-nobake-1230d as a8541f0a6b.
+
+## Request link 2026-12-30
+
+FIX.2370 is only quoted: this fault was found while that one was cured (requests none. dropped FIX.2370, which held requests of its own that are not settled there)
