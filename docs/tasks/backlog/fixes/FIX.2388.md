@@ -6,9 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {"visual": "22020 and 22021 have clear furniture and usable approaches while the mallorn still surrounds the talan."}
 topic_plan: "docs/plan/house-kit-track.md"
 track: "House kit track"
+verification: {"visual": "22020 and 22021 have clear furniture and usable approaches while the mallorn still surrounds the talan."}
+fast_check: "tests/test_lorien_flet_dressing.py measures mallorn triangles against the two rooms"
+deep_check: "mallorn_city_smoke and eye views of 22020 and 22021 against the same published base"
 ---
 
 # FIX.2388 — Lórien, keep mallorn foliage clear of the Great Library and adjoining hall
