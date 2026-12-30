@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 verification: {"scenario": "big_places, map_smoke, hut_frontage, hand_lines_fresh and readings_places smokes on a bake of the branch; pass=all five pass"}
 topic_plan: "self"
 fast_check: "tests.test_place_by_hand"
 deep_check: "map-smokes"
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
+stage: "in-progress"
+branch: "fix/2393-map-reds-1230"
+worktree: "mume3d-red-2393"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-red-2393", "branch": "fix/2393-map-reds-1230", "started": "2026-12-30T08:14:04Z"}
 ---
 
 # FIX.2393 — Map test reds after 0.6.0, next bake: stale layout record 119840, a hut evidence text, a hand line frame, Cold Entryway masonry (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places)
