@@ -10,11 +10,12 @@ verification: {"scenario": "One room inside a cave mouth the sky seen through th
 topic_plan: "self"
 fast_check: "outdoor_ways_rule_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/2047-far-sky-1229"
 worktree: "mume3d-bf-1784"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/2047-far-sky-1229", "started": "2026-12-30T02:49:00Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "4753cc830cf6", "verdict": "hold", "check": ["outdoor_ways_rule_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-175.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2047 — 91 underground rooms one room behind a cave mouth show a dim patch of sky mixed with rock through the far opening
@@ -62,3 +63,15 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 30 Dec: cure @ 4753cc830c, 57 rooms gain the real sky, 14 only through a door. Judged by Bugfixing on pictures: 8137 east clearly better; 7918 south looks the same because rock fills its view, not a fault of this ticket. Review 175 under way.
+
+## Independent review 2026-12-30 · 4753cc830cf6 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 4753cc830cf6
+- verdict: hold
+- check: outdoor_ways_rule_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-175.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
