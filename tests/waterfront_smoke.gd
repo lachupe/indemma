@@ -446,15 +446,22 @@ func check_vessels(map: MapCatalogue, overlay: MapOverlay) -> void:
 			check(view.bridge and deck != null and str(deck.get_meta("appearance", "")) == look, "%s is built as a %s (%s)" % [id, look, deck])
 			var water: Array = BakedRooms.record(map, id, "waterfront").get("water_sides", [])
 			for side: int in range(4):
-				var railed: bool = Grid.SIDES[side] in water and map.room_table.leads(id, Grid.SIDES[side]).is_empty()
+				var gangway: bool = str(BakedEdges.portal_on(map, id, Grid.SIDES[side]).get("icon", "")) == "ship"
+				var railed: bool = gangway or Grid.SIDES[side] in water and map.room_table.leads(id, Grid.SIDES[side]).is_empty()
 				var rail: Node3D = view.get_node_or_null("Bulwark_" + Grid.SIDES[side]) as Node3D
 				check((rail != null) == railed,
-					"%s has a bulwark on a water side no way leaves by, and nowhere else (%s, want %s)" % [id, Grid.SIDES[side], railed])
+					"%s has a bulwark on a water side no way leaves by and on its gangway's side, and nowhere else (%s, want %s)" % [id, Grid.SIDES[side], railed])
+				check(rail == null or spans_middle(rail) != gangway, "%s's bulwark %s is open where the gangway comes aboard, and only there" % [id, Grid.SIDES[side]])
 				var end: float = (ObjectBridges.FERRY_LENGTH if look == "ferry_hull" else Grid.SIZE) / 2
 				check(rail == null or is_equal_approx(rail.position.length(), end),
 					"%s's bulwark %s stands at its hull's end, %.2f off the middle (%s)" % [id, Grid.SIDES[side], end, rail.position if rail != null else null])
 				check(Grid.SIDES[side] in view.doors or str(view.boundary_styles[side]) == "none",
 					"%s has no wall on its %s side (%s)" % [id, Grid.SIDES[side], view.boundary_styles[side]])
+
+func spans_middle(rail: Node3D) -> bool:
+	return rail.find_children("*", "MeshInstance3D", true, false).any(func(piece: MeshInstance3D) -> bool:
+		var box: AABB = piece.transform * piece.get_aabb()
+		return box.position.x < ObjectBridges.GANGWAY_GAP / 2 - 0.01 and box.end.x > -ObjectBridges.GANGWAY_GAP / 2 + 0.01)
 
 func ship_spaces(layout: MapLayout) -> Array[StringName]:
 	var found: Array[StringName] = []

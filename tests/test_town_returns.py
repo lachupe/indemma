@@ -22,6 +22,11 @@ def street(**facts):
     return here, [way]
 
 
+def portal_keys(edges):
+    portals = [e for e in edges if e.get("portal")]
+    return {e["key"] for e in portals} | {"%s:%s|" % face for e in portals for face in side_frames.faces(e)}
+
+
 def rests(here, edges, town):
     return side_frames.rests(here, {rid: room["rect"] for rid, room in here.items()}, edges, 0, frozenset(), town)
 
@@ -128,8 +133,19 @@ class TownReturns(unittest.TestCase):
         self.assertEqual([rest["key"] for rest in bare if not hold_proofs.open_by(rest)], [])
         said = wall_kits.return_row([HAVENS])
         self.assertLessEqual(set(said["low"]), set(found))
-        faces = {"%s:%s|" % face for e in own for face in side_frames.faces(e) if (e.get("portal") or {}).get("icon") == "ship"}
-        self.assertLessEqual(set(said["open"]), faces)
+        self.assertLessEqual(set(said["open"]), portal_keys(own))
+
+    @unittest.skipUnless(EDGES.exists(), "no baked world")
+    def test_every_way_left_open_is_a_portals_and_every_gangway_is_open_on_deck(self):
+        table = pw.read_edges(str(EDGES))
+        for place, said in wall_kits.part("returns").items():
+            own = [e for e in table["edges"] if {e.get("a"), e.get("b")} & set(table["frames"][place]["rooms"])]
+            self.assertLessEqual(set(said.get("open", ())), portal_keys(own), place)
+        decks = {rid: place for place, frame in table["frames"].items() if frame.get("vessel") for rid, row in frame["rooms"].items() if row[8] == "open"}
+        gangways = {(decks[room], "%s:%s|" % (room, side)) for e in table["edges"] if (e.get("portal") or {}).get("look") == "model" and e["portal"].get("icon") == "ship"
+                    for room, side in side_frames.faces(e) if room in decks}
+        self.assertTrue(gangways)
+        self.assertEqual([key for place, key in sorted(gangways) if key not in wall_kits.return_row([place]).get("open", ())], [])
 
 
 if __name__ == "__main__":

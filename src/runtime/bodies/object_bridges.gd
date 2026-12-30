@@ -911,7 +911,7 @@ static func build_ferry_hull(view: RoomObjectView) -> void:
 	for z: float in [-FERRY_LENGTH / 2 + 0.1, FERRY_LENGTH / 2 - 0.1]:
 		view.box(Vector3(0, -LandCodecs.DECK_THICKNESS - FERRY_DRAFT / 2, z), Vector3(FERRY_BEAM, FERRY_DRAFT, 0.2), hull)
 	# The bulwarks along the long sides, either side of the gangplank's gap.
-	var gap: float = FERRY_PLANK_WIDTH / 2 + 0.3
+	var gap: float = GANGWAY_GAP / 2
 	var run: float = FERRY_LENGTH / 2 - gap
 	var timber: StandardMaterial3D = view.material(Color(0.27, 0.20, 0.13))
 	for x: float in [-FERRY_BEAM / 2 + 0.12, FERRY_BEAM / 2 - 0.12]:
@@ -939,20 +939,26 @@ const FERRY_PLANK_TILT: float = 0.12
 const HULL_DEPTH: float = 2.4
 ## How high a vessel's bulwark stands over its deck.
 const BULWARK_HEIGHT: float = 0.9
+const GANGWAY_GAP: float = FERRY_PLANK_WIDTH + 0.6
 
 ## A vessel's bulwark along one outboard side of its deck (TODO FIX.77: "rails or gunwales instead of walls"), in the
 ## frame build_quay_edge() has: along x, the deck inboard at -z, standing on the deck's edge. Planking between stout
 ## timbers with a cap rail, as high as a man's waist, so that the deck reads as a ship's and the sea shows over it.
-static func build_bulwark(view: RoomObjectView, length: float) -> void:
+static func build_bulwark(view: RoomObjectView, length: float, gap: float = 0.0) -> void:
 	var planking: Array[StandardMaterial3D] = [view.material(Color(0.36, 0.27, 0.18)), view.material(Color(0.31, 0.24, 0.16))]
 	var timber: StandardMaterial3D = view.material(Color(0.27, 0.20, 0.13))
-	for row: int in range(2):
-		view.box(Vector3(0, BULWARK_HEIGHT * (0.25 + 0.5 * row), -0.12), Vector3(length, BULWARK_HEIGHT * 0.48, 0.1), planking[row])
-	var posts: int = int(length / 2.0) + 1
-	for i: int in range(posts):
-		var x: float = clampf(-length / 2 + i * 2.0, -length / 2 + 0.12, length / 2 - 0.12)
-		view.box(Vector3(x, BULWARK_HEIGHT / 2, -0.22), Vector3(0.18, BULWARK_HEIGHT, 0.18), timber)
-	view.box(Vector3(0, BULWARK_HEIGHT + 0.05, -0.15), Vector3(length, 0.1, 0.34), timber)
+	var run: float = length if gap <= 0.0 else (length - gap) / 2
+	var middles: Array[float] = [0.0]
+	if gap > 0.0:
+		middles = [-(gap + run) / 2, (gap + run) / 2]
+	for middle: float in middles:
+		for row: int in range(2):
+			view.box(Vector3(middle, BULWARK_HEIGHT * (0.25 + 0.5 * row), -0.12), Vector3(run, BULWARK_HEIGHT * 0.48, 0.1), planking[row])
+		var spans: int = maxi(1, roundi(run / 2.0))
+		for i: int in range(spans + 1):
+			var x: float = clampf(-run / 2 + i * run / spans, -run / 2 + 0.12, run / 2 - 0.12)
+			view.box(Vector3(middle + x, BULWARK_HEIGHT / 2, -0.22), Vector3(0.18, BULWARK_HEIGHT, 0.18), timber)
+		view.box(Vector3(middle, BULWARK_HEIGHT + 0.05, -0.15), Vector3(run, 0.1, 0.34), timber)
 
 ## A landing inside a room at its water (FIX.73's second step, the user: "Give them a small landing"), for a waterfront
 ## indoors or under rock, in the frame build_quay_edge() has but with the water inside the room: a band of still dark

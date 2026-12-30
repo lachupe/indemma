@@ -505,7 +505,8 @@ func build_vessel_rails(catalogue: MapCatalogue) -> void:
 	if str(deck_front.get("kind", "")) != BakedRooms.VESSEL or miniature or not MapLayout.unit_room(catalogue.layout, id):
 		return
 	for side: int in range(4):
-		if not Grid.SIDES[side] in deck_front.get("water_sides", []) or not catalogue.room_table.leads(id, Grid.SIDES[side]).is_empty():
+		var gangway: bool = str(BakedEdges.portal_on(catalogue, id, Grid.SIDES[side]).get("icon", "")) == "ship"
+		if not gangway and (not Grid.SIDES[side] in deck_front.get("water_sides", []) or not catalogue.room_table.leads(id, Grid.SIDES[side]).is_empty()):
 			continue
 		var rail := RoomObjectView.new()
 		rail.name = "Bulwark_" + Grid.SIDES[side]
@@ -513,7 +514,7 @@ func build_vessel_rails(catalogue: MapCatalogue) -> void:
 			ObjectBridges.build_bulwark(rail, ObjectBridges.FERRY_BEAM)
 			rail.position = normals[side] * (ObjectBridges.FERRY_LENGTH / 2)
 		else:
-			ObjectBridges.build_bulwark(rail, Grid.SIZE)
+			ObjectBridges.build_bulwark(rail, Grid.SIZE, ObjectBridges.GANGWAY_GAP if gangway else 0.0)
 			rail.position = normals[side] * (Grid.SIZE / 2)
 		rail.rotation.y = atan2(normals[side].x, normals[side].z)
 		add_child(rail)

@@ -194,7 +194,10 @@
 		"old_stone_ruins": {"open": true, "kits": {"numenorean": "old_stone_ruined", "numenorean_ruined": "old_stone_ruined", "mannish_ruined": "old_stone_ruined"}}
 	},
 	"returns": {
-		"space:the-grey-havens": {"kit": "havens_wall", "low": {"rest:104478:west|1758:east": 1.6, "rest:1644:north|1650:south": 1.6}, "open": ["1707:west|", "1724:south|"]}
+		"space:the-grey-havens": {"kit": "havens_wall", "low": {"rest:104478:west|1758:east": 1.6, "rest:1644:north|1650:south": 1.6}, "open": ["1616:west|1699:east", "1707:west|", "1724:south|"]},
+		"space:the-white-ship": {"open": ["1814:north|"]},
+		"space:the-white-ship-2": {"open": ["1708:east|"]},
+		"space:a-large-fishing-boat": {"open": ["1725:north|"]}
 	},
 	"streets": {
 		"space:tharbad": {
