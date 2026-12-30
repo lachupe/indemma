@@ -11,6 +11,7 @@ verification: {"scenario": "In 9321 the shut way down shows a door"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
+track: "Bugfixing"
 ---
 
 # FIX.2432 — Goblin-town, the Great Hall: the way down has a door in the game but is drawn as an open hole
