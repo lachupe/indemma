@@ -29,7 +29,7 @@ const FIGHT: String = "fight"
 const PASSING_REFUSALS: PackedStringArray = [NOT_IDLE, FIGHT]
 const PRESSED_REFUSALS: PackedStringArray = [NOT_IDLE, FIGHT, "busy"]
 const SETTLE_SECONDS: float = 0.5
-const HELD_LIMIT: int = 8
+const HELD_LIMIT: int = 6
 
 ## (package: String, payload: Dictionary): MumeLink.send_package.
 var send_package: Callable
