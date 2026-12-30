@@ -322,6 +322,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0557 — On a bridge people stand on the whole deck, and an empty heap takes no floor](0557-on-a-bridge-people-stand-on-the-whole-deck-and-an-empty-heap-takes-no.md) · accepted · combat, crowd, bridges
 - [0565 — The Log leaves the automatic command lines out unless asked; the Transcript carries them](0565-the-log-leaves-the-automatic-command-lines-out-unless-asked-the-transc.md) · accepted, revised in part by 0595 · hud, log
 - [0566 — A room's containers stand where the room puts them, not where the player looks](0566-a-room-s-containers-stand-where-the-room-puts-them-not-where-the-playe.md) · accepted · rooms, containers, runtime
+- [0615 — A corpse is one of the room's things from the death on](0615-a-corpse-is-one-of-the-room-s-things-from-the-death-on.md) · accepted · corpses, containers, runtime
 - [0579 — The modern room view keeps MUME's order, sets its lines as syntax and folds only mobs](0579-the-modern-room-view-keeps-mumes-order-and-folds-only-mobs.md) · accepted · hud, input, settings
 - [0580 — Capture and sharing need consent, and avatars travel by a group tell the player clicks](0580-capture-and-sharing-need-consent-and-avatars-travel-by-a-group-tell-th.md) · accepted · data, hud, protocol, settings
 - [0581 — Chosen avatars are kept on the project's server as a list every joined client fetches](0581-chosen-avatars-are-kept-on-the-server-as-a-list.md) · accepted · data, hud, protocol, settings
@@ -372,7 +373,8 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **client**: 0223, 0272, 0480, 0481, 0483, 0486, 0534, 0556, 0564, 0598
 - **combat**: 0264, 0268, 0275, 0463, 0528, 0557, 0612
 - **communication**: 0508
-- **containers**: 0566
+- **containers**: 0566, 0615
+- **corpses**: 0615
 - **crowd**: 0557
 - **culture**: 0074, 0150, 0174, 0231, 0456, 0482, 0490, 0496, 0568, 0589
 - **data**: 0047, 0055, 0060, 0120, 0175, 0580, 0581, 0584, 0592
@@ -469,7 +471,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **roofs**: 0174, 0259, 0384, 0501, 0530, 0548
 - **room-info**: 0491
 - **rooms**: 0108, 0144, 0186, 0190, 0360, 0374, 0375, 0428, 0449, 0476, 0492, 0501, 0508, 0532, 0566
-- **runtime**: 0566
+- **runtime**: 0566, 0615
 - **scale**: 0069, 0091, 0479
 - **secrets**: 0504
 - **security**: 0468
