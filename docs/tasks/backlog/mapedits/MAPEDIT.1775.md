@@ -6,8 +6,11 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["MAPEDIT.1019"]
+verification: {"visual": "The figure in 9606 stands on the rock's top, the cave mouth is in the rock, walks go round it"}
+topic_plan: "self"
+fast_check: "arrival_spots_smoke"
+deep_check: "pictures after a bake"
 ---
 
 # MAPEDIT.1775 — The Carrock, step 2: the flat top with its climb, the cave mouth in the rock, and two walks round it
