@@ -183,6 +183,7 @@ func run() -> void:
 	street_face_after_a_visit_inside()
 	outside_callers_after_a_visit_inside()
 	inside_callers_after_a_visit_outside()
+	planned_bays()
 	print("hidden_house_side_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -389,3 +390,25 @@ func inside_callers_after_a_visit_outside() -> void:
 	policy.learn("home", "north")
 	check_eq(MapRoomView.shell_blind(map, "home", north).size(), 1, "found, the dark stands behind the opening")
 	check_eq(RoomBuild.runs_of(map, facts), [1], "and the ceiling's edge leaves the way clear")
+
+func keys_of(plan: Dictionary) -> Array:
+	return TypedRead.arr(plan, "placements").map(func(piece: Dictionary) -> String: return str(piece["key"]))
+
+func planned_bays() -> void:
+	var bay: Array = [{"key": "front/bay/door", "part": "door"}, {"key": "leaf/0", "part": "door_leaf"}]
+	var wall := {"key": "front/bay/shut", "part": "wall", "face": "front", "drops": ["leaf/0"]}
+	var front: Array = [[0, 0], Grid.SIDES.find("north"), [0, 1], "door", "home"]
+	var doored := ["front/bay/door", "leaf/0"]
+	for kind: String in ["covered", "open"]:
+		var map := town(way_row(kind, kind))
+		var policy := DiscoveryPolicy.of(map)
+		var plan := {"placements": bay, "shut": [wall]}
+		var named := {"placements": bay, "shut": [wall.merged({"way": ["home", "north"]})]}
+		var unfound: Array = ["front/bay/shut"] if kind == "covered" else doored
+		for on: bool in [false, true]:
+			policy.configure(map, {}, on)
+			check_eq(keys_of(HouseKitCrown.front_shut(map, plan, front)), unfound if on else doored, "%s, Discovery %s: the front bay" % [kind, on])
+			check_eq(keys_of(HouseKitCrown.shut_bays(map, named)), unfound if on else doored, "%s, Discovery %s: a bay that names its way" % [kind, on])
+		policy.learn("home", "north")
+		check_eq(keys_of(HouseKitCrown.front_shut(map, plan, front)), doored, "%s, found: the front bay has its door" % kind)
+		check_eq(keys_of(HouseKitCrown.shut_bays(map, named)), doored, "%s, found: so has the bay that names its way" % kind)

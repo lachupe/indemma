@@ -979,8 +979,14 @@ static func shut_bays(catalogue: MapCatalogue, crown: Dictionary) -> Dictionary:
 			homes[TypedRead.text(twin, "key").get_base_dir()] = false
 	if homes.is_empty():
 		return crown
+	var dropped: Array = []
+	for twin: Dictionary in TypedRead.arr(crown, "shut"):
+		if homes.has(TypedRead.text(twin, "key").get_base_dir()):
+			dropped.append_array(TypedRead.arr(twin, "drops"))
 	var kept: Array = []
 	for piece: Dictionary in TypedRead.arr(crown, "placements"):
+		if dropped.has(TypedRead.text(piece, "key")):
+			continue
 		var home := _home_in(TypedRead.text(piece, "key"), homes)
 		if home.is_empty() or TypedRead.text(piece, "key").get_file() == "backing":
 			kept.append(piece)
@@ -993,12 +999,33 @@ static func shut_bays(catalogue: MapCatalogue, crown: Dictionary) -> Dictionary:
 	return crown.merged({"placements": kept}, true)
 
 
+static func front_shut(catalogue: MapCatalogue, plan: Dictionary, front: Array) -> Dictionary:
+	if front.size() < 5 or not plan.has("shut"):
+		return plan
+	var way := [str(front[4]), Grid.SIDES[TypedRead.int_val(front[1])]]
+	var twins := TypedRead.arr(plan, "shut").map(func(twin: Dictionary) -> Dictionary: return twin.merged({"way": way}) if twin.get("face") == "front" else twin)
+	return shut_bays(catalogue, plan.merged({"shut": twins}, true))
+
+
+static func shut_seen(catalogue: MapCatalogue, space_id: String) -> Array:
+	return TypedRead.arr(outer_row(space_id), "shut").filter(func(twin: Dictionary) -> bool: return twin.has("way")) \
+			.map(func(twin: Dictionary) -> bool: return HouseDoor.kept_from_outside(catalogue, str(twin["way"][0]), str(twin["way"][1])))
+
+
+static func _model_ways_seen(catalogue: MapCatalogue, room: String) -> Array:
+	var model := BakedEdges.model_on(catalogue, room)
+	if not is_plan(model) or not TypedRead.dict_of(JsonFile.fixed(model)).has("shut"):
+		return []
+	return Grid.SIDES.map(func(side: String) -> bool: return HouseDoor.kept_from_outside(catalogue, room, side))
+
+
 static func ways_seen(catalogue: MapCatalogue, rooms: Array) -> Array:
 	if catalogue == null or not catalogue.discovering():
 		return []
 	var fornost := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(FORNOST_PATH)), "crowns")
 	return rooms.filter(func(room: String) -> bool: return fornost.has(room)).map(func(room: String) -> Array: return crown_openings(catalogue, TypedRead.dict(fornost, room))) \
-			+ rooms.map(func(room: String) -> Array: return TowerWays.doorways(catalogue, TypedRead.dict(BuildingIndex.tower_bodies(), room)))
+			+ rooms.map(func(room: String) -> Array: return TowerWays.doorways(catalogue, TypedRead.dict(BuildingIndex.tower_bodies(), room))) \
+			+ rooms.map(func(room: String) -> Array: return _model_ways_seen(catalogue, room))
 
 
 static func crown_openings(catalogue: MapCatalogue, crown: Dictionary) -> Array[AABB]:
@@ -1766,11 +1793,12 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")], icon.kind != PortalIcon.WAYMARK)
 	if src.is_empty():
 		return false
-	src = shut_bays(icon.catalogue_of(), src)
 	if src.has("way") and icon.catalogue_of() != null:
 		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
 		if not portal_fits(src, row, space_id, icon.catalogue_of()):
 			return false
+	src = shut_bays(icon.catalogue_of(), src)
+	var walled := src.has("way") and not TypedRead.arr(src, "placements").any(func(p: Dictionary) -> bool: return p.get("part") == "door_leaf")
 	var body := Pour.new()
 	var foot := Pour.new()
 	var panes := Panes.new(space_id, true)
@@ -1808,7 +1836,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 		icon.add_child(panes.node())
 	icon.glows.append_array(ChimneySmoke.of_plan(icon, src, Transform3D.IDENTITY, icon.hearth(), space_id))
 	_place_props(icon, src)
-	if src.get("lamp", true) == false or TypedRead.flag(TypedRead.dict(src, "look"), "blind"):
+	if walled or src.get("lamp", true) == false or TypedRead.flag(TypedRead.dict(src, "look"), "blind"):
 		icon.set_meta(NO_LAMP_META, true)
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
