@@ -1,5 +1,5 @@
 # 0191 — Effects split: troubles in a right-edge column that grows upward, good effects in the row under the portrait
-Status: accepted
+Status: accepted, revised in part by 0609
 Date: 2026-11-30   Decided by: the user (via the coordinator, the laptop channel)
 Tags: hud, ui   Tickets: FEAT.412, FEAT.419
 

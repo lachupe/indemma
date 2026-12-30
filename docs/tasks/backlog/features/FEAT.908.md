@@ -12,17 +12,16 @@ verification: {}
 # FEAT.908 — Effects that last stand as notifications in the lower right corner with a timer ticking up against the expected time
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the user, 2026-12-30 (words under Decisions and evidence).
+Outcome: an effect on the player whose start was seen stands as a row in the lower right column (icon, time on it against its usual time); a trouble's row carries the same time. The icons under the portrait stay.
+Constraints: ADR 0184 (community timings are defaults, none for a contested effect), ADR 0191 (troubles' column), ADR 0609 (this change).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A spell taken while playing shows a row at the right edge: icon and "2:10 / 26:00", counting up each second; with no known usual time only "2:10".
+- Its tooltip has the name, what it is, the community's usual time, the character's own average where measured, how long it is on and about how long is left; it says when an effect can end early or has no usual time.
+- An effect only `stat` listed (start not seen) has no row; it stays under the portrait.
+- Troubles keep the foot of the column; short of room the good effects give way and no trouble folds for them.
 
 ## Validation
 
