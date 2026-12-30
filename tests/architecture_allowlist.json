@@ -282,7 +282,6 @@
 			"res://src/runtime/bodies/floating_text.gd": 1,
 			"res://src/runtime/world/ground_discovery.gd": 87,
 			"res://src/runtime/world/ground_textures.gd": 17,
-			"res://src/runtime/rooms/map_props.gd": 1,
 			"res://src/runtime/rooms/map_terrain.gd": 1,
 			"res://src/runtime/world/room_occupants_bodies.gd": 13,
 			"res://src/runtime/world/room_occupants_crowd.gd": 55,

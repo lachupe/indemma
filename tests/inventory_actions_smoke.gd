@@ -98,7 +98,7 @@ func run() -> void:
 	check_give_by_drop()
 	check_containers_and_feedback()
 	check_action_bar()
-	check_ground_click()
+	await check_ground_click()
 	check_oil()
 	check_shop()
 	check_shop_left()
@@ -393,8 +393,9 @@ func mouse(cell: Control, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT
 	var click := InputEventMouseButton.new()
 	click.button_index = button
 	click.pressed = pressed
-	click.position = cell.size / 2.0
-	cell._gui_input(click)
+	click.position = cell.get_global_rect().get_center()
+	click.global_position = click.position
+	root.push_input(click, true)
 
 func check_ground_click() -> void:
 	var window: Variant = inventory.window
@@ -410,14 +411,18 @@ func check_ground_click() -> void:
 	inventory.world_press = func(index: int, press: InputEventMouseButton) -> void:
 		pressed.append([index, press.double_click])
 	window.show_tab("")
+	await settle()
 	var mark: int = link.sent.size()
 	var cell: Control = window.cell_for("ground", 3)
+	await settle()
 	mouse(cell, true)
 	mouse(cell, false)
 	check(pressed.is_empty(), "under another tab a click only selects a Ground row: %s" % [pressed])
 	window.clear_selection()
 	window.show_tab(window.GROUND_TAB)
+	await settle()
 	cell = window.cell_for("ground", 3)
+	await settle()
 	mouse(cell, true)
 	cell.notification(Node.NOTIFICATION_DRAG_BEGIN)
 	mouse(cell, false)
@@ -1055,11 +1060,11 @@ func check_waiting_look() -> void:
 	inventory.window.refresh()
 	fighting = true
 	var before: int = link.sent.size()
-	inventory.window.choose_tab(inventory.window._tab_ids.find("carried|sack|1"), true)
+	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
 	check(link.sent.size() == before and inventory.window.container_note.text == "Contents not loaded · waiting to look inside",
 		"a tab opened while the client may not send says it waits: %s" % inventory.window.container_note.text)
 	fighting = false
-	inventory._process(0.1)
+	inventory.process_frame_work(0.1)
 	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and looks by itself once it may: %s" % str(link.sent.slice(before)))
 	check(inventory.window.container_note.text == "Contents not loaded · looking inside…",
 		"a look on its way says so: %s" % inventory.window.container_note.text)
@@ -1067,7 +1072,7 @@ func check_waiting_look() -> void:
 	inventory.window.choose_tab(0, false)
 	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": false, "listingMode": "grouped"})
 	before = link.sent.size()
-	inventory.window.choose_tab(inventory.window._tab_ids.find("carried|sack|1"), true)
+	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
 	check(link.sent.size() == before and inventory.window.container_note.text == "Empty",
 		"a container looked into and empty says Empty at once: %s" % inventory.window.container_note.text)
 	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": true})

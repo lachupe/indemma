@@ -157,7 +157,8 @@ func things() -> Dictionary:
 	return found
 
 func door_meshes(direction: String) -> Array[MeshInstance3D]:
-	return WorldHover.door_meshes(app.world_hover.outlines._ports, direction)
+	var ports: Contexts = app.contexts
+	return WorldHover.door_meshes(ports, direction)
 
 func words_shown() -> Array:
 	var found: Array = []
@@ -264,7 +265,7 @@ func run() -> void:
 
 	await hold_alt()
 	var leaf: MeshInstance3D = door_meshes("north")[0]
-	IceCoat._coat_under(leaf.get_parent(), IceCoat.material(0.5))
+	IceCoat.coat_under(leaf.get_parent(), IceCoat.material(0.5))
 	check(is_equal_approx(strength(leaf.material_overlay), ThingOutlines.REVEAL_STRENGTH), "a door that freezes while lit stays lit")
 	await release_alt()
 	check(IceCoat.coated(leaf), "and wears its ice once Alt is up")
