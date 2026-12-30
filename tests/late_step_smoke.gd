@@ -111,13 +111,14 @@ func run() -> void:
 		check(link.late.forced == 0, "step %d: nothing in the client asks for the people while MUME's text is being read" % turn)
 		check(link.late.waiting(), "step %d: the people wait for the next frame" % turn)
 		check(app.body_view.body_room == room and app.body_view.current == room, "step %d: the room card and the map name the new room with the text" % turn)
-		check(link.late.has(LateWork.STEP) and not RoomOccupants.mover(app.actor).moving(), "step %d: the world has done nothing with the step yet" % turn)
+		check(link.late.has(LateWork.STEP) and app.ground_cover.body_room != room, "step %d: the world has done nothing with the step yet" % turn)
 		await process_frame
 		check(RoomOccupants.mover(app.actor).moving(), "step %d: the player walks in the frame of the text" % turn)
 		check(not pictures.is_empty() and pictures[0], "step %d: a picture with the text comes before the people and the world" % turn)
 		check(drawn_in(room), "step %d: room %s's people stand when the frame ends" % [turn, room])
-		check(not link.late.waiting() and app.hud.minimap.body == room and app.window.view_of(room) != null and app.ground_cover.body_room == room,
-			"step %d: nothing is left waiting when the frame ends: the minimap, the rooms and the ground follow" % turn)
+		check(not link.late.waiting() and app.ground_cover.body_room == room, "step %d: nothing is left waiting when the frame ends: ground at %s" % [turn, app.ground_cover.body_room])
+		check(app.hud.minimap.body == room, "step %d: the minimap stands at the new room: %s" % [turn, app.hud.minimap.body])
+		check(app.window.current == room, "step %d: the rooms are built round the new one: %s" % [turn, app.window.current])
 		check(app.occupants.views.get(horse_of(room)) == horse and app.actor.saddle.mount == horse,
 			"step %d: the horse comes along under the player, with somebody picked in the room left" % turn)
 	await process_frame
