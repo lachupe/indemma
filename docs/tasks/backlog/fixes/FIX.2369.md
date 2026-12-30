@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+The user, 2026-12-30: align with the original Codex architect before building ('Mark the ticket to align with the original codex architector'; the Codex sessions are back). The wall as read: mume3d-knowledge/readings/lorien-2026-12-24/buildings.md, Build: earth with turf, no stone.
