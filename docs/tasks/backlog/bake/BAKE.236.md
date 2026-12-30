@@ -67,3 +67,7 @@ Blockers / unverified: <explicit, or none>
 - remaining: step 7k wall time in the next cave bake
 - source: <storage>/topics/bake-236-1227/review.md
 - recorded_by: 29a42101-26b3-5da6-908d-7615aaec9d97
+
+## Note 2026-12-30
+
+2026-12-30: merged on origin/land/bake-improve-1230 (joined branch for the next shared bake); the 11 covering cave and layout test modules pass; no gate and no bake yet.
