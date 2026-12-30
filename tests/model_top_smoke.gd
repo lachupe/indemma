@@ -39,6 +39,8 @@ func check_place() -> void:
 	check(up.size() == 2 and up == down, "the same way up and down")
 	check(up[-1].is_equal_approx(top.place * top.climb[-1]), "the climb ends on the top")
 	check(top.route("elsewhere", "above").is_empty(), "only the room below climbs it")
+	check(ModelTop.on_climb(up, up[1] + Vector3.RIGHT * 0.4) == 1, "a figure on the climb goes on from there")
+	check(ModelTop.on_climb(up, up[0] + Vector3.RIGHT * 5.0) == -1, "a figure beside the rock starts at the foot")
 	var field := GroundField.new()
 	field.top = top
 	var stood := top.spot()

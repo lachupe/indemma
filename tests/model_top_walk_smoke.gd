@@ -39,11 +39,30 @@ func check_climb(app: Node, id: String) -> void:
 			check(absf(body.global_position.y - here.height(body.global_position)) <= 0.1, "its feet are on the model in %s" % id)
 			check(is_equal_approx(app.contexts.session.occupants.room_rect.get_area(), here.rect().get_area()), "the crowd has the top of %s for its floor" % id)
 		else:
+			check(body.global_position.distance_to(app.walker.player_spot(top.foot, "up")) <= 1.0, "it stands where the people of %s make room for it" % top.foot)
 			check(here == null and absf(body.global_position.y - app.window.center(top.foot).y) <= 1.5, "back down it is on the ground of %s" % top.foot)
+	await check_turned_back(app, id, top.foot, body)
 	var view: MapRoomView = app.window.view_of(top.foot)
 	if view != null:
 		check_drawn(view, app.walker.top_of(id))
 	check(view != null and view.find_child("WayArrow_up", true, false) != null, "the way up is shown at %s" % top.foot)
+
+func check_turned_back(app: Node, id: String, foot: String, body: Node3D) -> void:
+	app.navigator.confirm_room(foot, true)
+	for i: int in range(60):
+		await process_frame
+	var climb: PackedVector3Array = app.walker.climb_of(id).route(foot, id)
+	body.global_position = climb[climb.size() / 2]
+	app.walker.walk_into(body, foot, id, 0.8, "up")
+	var highest: float = body.global_position.y
+	var lowest: float = highest
+	for i: int in range(150):
+		await process_frame
+		lowest = minf(lowest, body.global_position.y)
+	check(lowest >= highest - 1.0, "from halfway up it goes on, not back to the foot: %.2f under %.2f" % [lowest, highest])
+	app.navigator.confirm_room(foot, true)
+	for i: int in range(60):
+		await process_frame
 
 func check_drawn(view: MapRoomView, top: ModelTop) -> void:
 	var meshes: Array[MeshInstance3D] = []

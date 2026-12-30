@@ -3,6 +3,7 @@ extends RefCounted
 
 const PATH := "res://data/places/model_tops.json"
 const EDGE: float = 0.4
+const ON_CLIMB: float = 1.0
 
 var room: String = ""
 var foot: String = ""
@@ -106,6 +107,15 @@ static func way_in_room(catalogue: MapCatalogue, id: String, direction: String) 
 	var top := climbed(catalogue, id, frame)
 	var at := top.mouth(catalogue, id, direction) if top != null else Vector3.INF
 	return RectIndex.room_transform(catalogue.layout, id, frame).affine_inverse() * at if at.is_finite() else Vector3.INF
+
+static func on_climb(points: PackedVector3Array, at: Vector3) -> int:
+	var nearest: int = -1
+	var away: float = ON_CLIMB
+	for k: int in points.size():
+		if points[k].distance_to(at) < away:
+			nearest = k
+			away = points[k].distance_to(at)
+	return nearest
 
 func route(from: String, to: String) -> PackedVector3Array:
 	var points := PackedVector3Array()

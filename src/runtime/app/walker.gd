@@ -304,8 +304,9 @@ func roof_route(from: String, to: String) -> PackedVector3Array:
 func climb_model(figure: EntityView, climb: PackedVector3Array, to: String, duration: float) -> Vector3:
 	var spot := player_spot(to, "")
 	var towards := RectIndex.flat(climb[-1] - climb[0])
-	var path := ground_path(figure.position, climb[0]) if top_of(to) != null else PackedVector3Array()
-	path.append_array(climb)
+	var joined := ModelTop.on_climb(climb, figure.position)
+	var path := ground_path(figure.position, climb[0]) if top_of(to) != null and joined < 0 else PackedVector3Array()
+	path.append_array(climb.slice(maxi(joined, 0)))
 	path.append_array(PackedVector3Array([spot]) if top_of(to) != null else ground_path(climb[-1], spot))
 	var walked: float = 0.0
 	var at := figure.position
@@ -330,6 +331,9 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	var climb := top.route(from, to) if top != null else PackedVector3Array()
 	if not climb.is_empty():
 		return climb_model(figure, climb, to, duration)
+	var left := climb_of(from)
+	if left != null and ModelTop.on_climb(left.route(left.foot, left.room), figure.position) > 0:
+		figure.snap(player_spot(from, ""))
 	var way: String = step_way(from, to, walked)
 	if way == "enter" or way == "leave":
 		var arrive: String = arrival_side(from, to)
@@ -763,6 +767,10 @@ func player_spot(id: String, came_from: String) -> Vector3:
 	var top := top_of(id)
 	if top != null:
 		return top.spot()
+	if came_from == "up" or came_from == "down":
+		var climb := climb_of(id)
+		if climb != null and climb.mouth(ports.map.catalogue(), id, came_from).is_finite():
+			came_from = ""
 	return on_drawn_ground(cleared_spot(id, came_from, off_ways(id, spot_in_room(id, came_from))), id)
 
 func off_ways(id: String, point: Vector3) -> Vector3:
