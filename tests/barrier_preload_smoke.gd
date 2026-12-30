@@ -260,13 +260,21 @@ func run() -> void:
 	for entry: Array in CaveKit.preload_entries():
 		var key: String = str(entry[0])
 		check(ModelMeshes.has(key), "cave %s: made ahead" % key)
+		var file := str(entry[1]).trim_prefix("res://assets/")
+		check(not file.begins_with("cavekit/") and not file.begins_with("dungeonkit/"), "no retired pack preload: %s" % file)
+		check(not file.begins_with("wallkits/") or file.begins_with("wallkits/eaves/") or file.begins_with("wallkits/low_walls/"), "no retired wall preload: %s" % file)
+	for kit: String in WallKits.kits():
+		for piece: String in TypedRead.dict(WallKits.row(kit), "files"):
+			var path := WallKits.path_of(kit, piece)
+			if path.begins_with("res://assets/props/") and ResourceLoader.exists(path):
+				check(ModelMeshes.has(CaveKit.FILE_KEY + path), "%s keeps its %s prop preload" % [kit, piece])
 	var copies_before: int = GpuReadback.count()["copies"]
 	var wall_path: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY)
 	var wall: Mesh = CaveKit.mesh("wall")
 	check(wall != null, "cave wall mesh returned from preload")
 	check(is_same(wall, ModelMeshes.found(CaveKit.FILE_KEY + wall_path)), "claiming preloaded cave wall reuses preloaded mesh")
-	var open_path: String = WallKits.path_of("elven", "gate_open")
-	var open_gate: Mesh = CaveKit.mesh("gate_open", WallKits.base("elven"), "elven")
+	var open_path: String = WallKits.path_of("rivendell_house", "gate_open")
+	var open_gate: Mesh = CaveKit.mesh("gate_open", WallKits.base("rivendell_house"), "rivendell_house")
 	check(open_gate != null, "cave gate_open mesh returned from preload")
 	check(is_same(open_gate, ModelMeshes.found(CaveKit.FILE_KEY + open_path)), "claiming preloaded cave gate_open reuses preloaded mesh")
 	check_eq(GpuReadback.count()["copies"], copies_before, "claiming preloaded cave wall and gate_open triggers no copies")

@@ -165,7 +165,8 @@ static func void_way(record: Dictionary) -> bool:
 	return str(record.get("kind", "")) == EdgeWay.VOID and str(record.get("b", "")).is_empty() and bool(record.get("exit_a", false))
 
 static func mouth_piece(family: String) -> String:
-	return "gate_rock" if ResourceLoader.exists(WallKits.CAVE_ROOT % [str(WallKits.packs().get(family, WallKits.packs()[WallKits.DEFAULT_FAMILY])), WallKits.way_files()["gate_rock"]]) else "gate"
+	var path := WallKits.path_of(WallKits.stand_in(family), "gate_rock")
+	return "gate_rock" if not path.is_empty() and ResourceLoader.exists(path) else "gate"
 
 static func across_kit(face: Dictionary, other: Dictionary) -> String:
 	var theirs: String = str(other.get("kit", ""))
@@ -316,14 +317,12 @@ static func way_piece(record: Dictionary, family: String, piece: String) -> Dict
 		for face: Dictionary in by_cause(faces):
 			if not str(face.get("look", "")).is_empty():
 				return {"file": "look/%s/%s" % [str(face["look"]), piece], "kit": "", "own": false, "piece": piece}
-	var packs: Array[String] = [WallKits.packs()["natural"] if family == "natural" else ""]
-	for face: Variant in faces:
-		packs.append(face_pack(face as Dictionary))
-	var pack: String = WallKits.packs()["natural"] if WallKits.packs()["natural"] in packs \
-		else WallKits.packs()["worked"] if WallKits.packs()["worked"] in packs else ""
-	if pack.is_empty() or not ResourceLoader.exists(WallKits.CAVE_ROOT % [pack, WallKits.way_files()[piece]]):
+	if family != "natural" and not faces.any(func(face: Variant) -> bool: return not face_pack(face as Dictionary).is_empty()):
 		return {"file": "", "kit": "", "own": false, "piece": piece}
-	return {"file": "%s/%s" % [pack, WallKits.way_files()[piece]], "kit": "", "own": false, "piece": piece}
+	var natural := TypedRead.dict(TypedRead.dict(WallKits.table(), "retired"), "natural_face")
+	var stand := TypedRead.text(natural, "rough" if family == "natural" else "worked")
+	var path := WallKits.path_of(stand, piece if WallKits.has_piece(stand, piece) else "gate")
+	return {"file": path.trim_prefix("res://assets/").trim_suffix(".glb"), "kit": "", "own": false, "piece": piece}
 
 static func by_cause(faces: Array) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

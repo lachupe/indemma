@@ -233,7 +233,10 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 		var posed: Dictionary = SideDraw.pose_chunk(decoded, pieces, {}, {})
 		var prepared: Dictionary = draw.kit_prepared(posed)
 		for edge: String in prepared["groups"]:
-			if not pieces.edge_index.has(edge) or pieces.cave_rock(shells, pieces.edge_index[edge]).is_empty():
+			if not pieces.edge_index.has(edge):
+				continue
+			var cave_colour := pieces.cave_rock(shells, pieces.edge_index[edge])
+			if cave_colour.is_empty():
 				continue
 			var cave := Vector3.ZERO
 			for face: Array in SidePieces.sides_of(edge):
@@ -242,19 +245,27 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 			var ours: Dictionary[Mesh, String] = {}
 			var both_rooms: Dictionary[Mesh, bool] = {}
 			var lone: Dictionary[Mesh, bool] = {}
-			var at: Vector4 = SideKitDraw.wall_line(pieces, edge, shells.owned, map.layout, tile)
-			var line := Vector3(at.x, at.y, at.z)
+			var original: Dictionary[Array, ShaderMaterial] = {}
 			for row: Array in (prepared["groups"][edge] as Dictionary).values():
 				var facts: Dictionary = pieces.kit_meshes.get(str(row[0]), {})
 				var path: String = TypedRead.text(facts, "path")
 				if WallKits.bare_rock(path.trim_prefix("res://assets/").get_basename()):
 					var shape: Mesh = kits.mesh_of(str(row[0]), facts)
+					if shape == null:
+						check(false, "(n) missing cave kit mesh %s on %s" % [row[0], edge])
+						continue
 					ours[shape] = str(row[0])
 					both_rooms[shape] = path.get_file().begins_with("gate")
 					var plan := Rect2(shape.get_aabb().position.x, shape.get_aabb().position.z, shape.get_aabb().size.x, shape.get_aabb().size.z)
 					lone[shape] = plan.grow(-0.2).has_point(Vector2.ZERO)
+					var own := kits.material_of(shape, str(row[0]), row[1], int(row[2]), facts)
+					for pose: Transform3D in SideKitDraw.poses_of(row[4]):
+						original[[shape, pose]] = own
 			if ours.is_empty():
 				continue
+			var shell := RockSkin.shared(Color(cave_colour), SideKitDraw.NATURAL_STONE)
+			var plane := SideKitDraw.wall_line(pieces, edge, shells.owned, map.layout, tile)
+			var line := Vector3(plane.x, plane.y, plane.z)
 			var holder := Node3D.new()
 			kits.build(pieces, holder, {"tile": tile, "groups": {edge: prepared["groups"][edge]}, "locals": prepared["locals"], "lines": prepared["lines"]}, map)
 			for layer: Node in holder.find_children("*", "MultiMeshInstance3D", true, false):
@@ -262,7 +273,7 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 				if not ours.has(multi.mesh):
 					continue
 				var material := (layer as MultiMeshInstance3D).material_override as ShaderMaterial
-				var rock: bool = material != null and material.shader == Palette.ROCK_SHADER
+				var rock: bool = material == shell
 				if both_rooms[multi.mesh]:
 					gates["%s %s" % [edge, ours[multi.mesh]]] = true
 					if not rock:
@@ -274,13 +285,13 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 						seams[edge] = true
 						if not rock:
 							flat.append("%s %s" % [edge, ours[multi.mesh]])
-					elif rock:
+					elif material == null or material != original.get([multi.mesh, pose]):
 						spilt.append("%s %s" % [edge, ours[multi.mesh]])
 			holder.free()
 	draw.free()
 	print("(n) %d seams have cave kit walls towards the cave, %d cave kit gates checked" % [seams.size(), gates.size()])
-	check(not seams.is_empty() and not gates.is_empty() and flat.is_empty(), "(n) every cave kit wall towards a cave and every cave kit gate wears its rock (%d flat): %s" % [flat.size(), flat.slice(0, SHOWN)])
-	check(spilt.is_empty(), "(n) none turned from the cave does (%d do): %s" % [spilt.size(), spilt.slice(0, SHOWN)])
+	check(not seams.is_empty() and not gates.is_empty() and flat.is_empty(), "(n) cave-side walls, spurs and gates wear the cave rock (%d flat): %s" % [flat.size(), flat.slice(0, SHOWN)])
+	check(spilt.is_empty(), "(n) built-side pieces keep their original material (%d changed): %s" % [spilt.size(), spilt.slice(0, SHOWN)])
 
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate() as MapExplorer

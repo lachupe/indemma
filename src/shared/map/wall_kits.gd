@@ -231,12 +231,10 @@ static func variants_of(kit: String, piece: String) -> Array:
 
 const DEFAULT_FAMILY: String = "natural"
 
-const WALL_FILE: String = "template-wall"
-
 const CAVE_ROOT: String = "res://assets/%s/%s.glb"
 
 static func available(family: String = DEFAULT_FAMILY) -> bool:
-	return ResourceLoader.exists(CAVE_ROOT % [str(packs().get(family, packs()[DEFAULT_FAMILY])), WALL_FILE])
+	return ResourceLoader.exists(path_of(stand_in(family), "wall"))
 
 static func under_roof(kit: String) -> String:
 	return str((table()["roofed"] as Dictionary).get(kit, kit))

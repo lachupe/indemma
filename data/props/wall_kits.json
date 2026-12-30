@@ -294,7 +294,8 @@
 			"base": "natural",
 			"stone": "rock",
 			"leaf": "stone", "own_leaf": {"file": "../house_parts/dwarven/door-leaf", "size": [1.38, 2.69, 0.25], "pair": false}, "named_leaves": [{"has": ["stone", "marble", "granite", "slab", "rock"]}, {"has": ["door", "gate", "iron", "oak", "wood"], "file": "../house_parts/dwarven/door-leaf-iron", "size": [1.38, 2.69, 0.25], "pair": false}],
-			"pillar_parts": {"foot": "../house_parts/dwarven/pillar-foot", "shaft": "../house_parts/dwarven/pillar-shaft", "head": "../house_parts/dwarven/pillar-head"}, "files": {"wall": "../house_parts/dwarven/cave-wall", "wall_half": "../house_parts/dwarven/cave-wall-half", "wall_detail": "../house_parts/dwarven/cave-wall-detail", "gate": "../house_parts/dwarven/gate-cave", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail"},
+			"pillar_parts": {"foot": "../house_parts/dwarven/pillar-foot", "shaft": "../house_parts/dwarven/pillar-shaft", "head": "../house_parts/dwarven/pillar-head"}, "files": {"wall": "../house_parts/dwarven/cave-wall", "wall_half": "../house_parts/dwarven/cave-wall-half", "wall_detail": "../house_parts/dwarven/cave-wall-detail", "gate": "../house_parts/dwarven/gate-cave", "gate_rock": "../house_parts/dwarven/gate-cave-rock", "corner": "../house_parts/dwarven/cave-corner", "spur": "../house_parts/dwarven/cave-detail",
+				"pillar": "../house_parts/rock/pillar", "rubble": "../house_parts/rock/rubble", "shelf": "../house_parts/rock/shelf", "stairs": "../house_parts/hewn/stairs"},
 			"detail_share": 0.3
 		},
 		"dwarven_hewn": {
@@ -1294,7 +1295,8 @@
 			"own_colour": true,
 			"rough": true,
 			"leaf": "stone",
-			"files": {"wall": "../house_parts/old_stone/wall", "wall_half": "../house_parts/old_stone/wall-half", "wall_detail": "../house_parts/old_stone/wall-slit", "gate": "../house_parts/old_stone/gate", "corner": "../house_parts/old_stone/corner"},
+			"files": {"wall": "../house_parts/old_stone/wall", "wall_half": "../house_parts/old_stone/wall-half", "wall_detail": "../house_parts/old_stone/wall-slit", "gate": "../house_parts/old_stone/gate", "corner": "../house_parts/old_stone/corner",
+				"pillar": "../house_parts/hewn/pillar", "rubble": "../house_parts/hewn/rubble", "shelf": "../house_parts/hewn/shelf", "stairs": "../house_parts/hewn/stairs"},
 			"detail_share": 0,
 			"front": ["wall", "wall_detail"],
 			"pillar_parts": {"foot": "../house_parts/old_stone/pillar-foot", "shaft": "../house_parts/old_stone/pillar-shaft", "head": "../house_parts/old_stone/pillar-head"},
