@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The steps from 5424 up to 5400 show through 5424's east doorway once found; unfound nothing gives the way away"}
+topic_plan: "self"
+fast_check: "a test on the cave shell's floor over a stair's run"
+deep_check: "pictures of 5424 east and 5400 west"
 ---
 
 # FIX.2418 — Rock of the cave passage 5400 hides most of the steps behind 5424's east door
@@ -21,8 +24,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With the secret found and the door open, the steps from 5424 up to 5400 show through 5424's east doorway, as they do at 109560 north.
+- With the secret not found, nothing in 5424 gives the way away.
 
 ## Validation
 
