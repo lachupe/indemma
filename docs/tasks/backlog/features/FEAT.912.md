@@ -12,36 +12,28 @@ verification: {}
 # FEAT.912 — Gabil Felak as one real cavern: cave shell, stair in the cliff, gallery above
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, 2026-12-30, on a picture of 61 at the spiral stair): "Uhh no, i do not like it. Why not use cave code for this? As it looks like, you replaced the old wall kit with some new. There is the same hard cutoff line, because the kit cannot go any higher. Then there are straigh lines of the nearby rooms, which are not integrated well into the cavern either. And what about the second floor - it is hanging out there, in the air? Is it in the same cavern? If it is, we need a proper concept and a proper build". Later the same hour: "The stairway is cool though".
+Outcome: the nine rooms of Gabil Felak (60-64, 66-68, 73) are one cave shell, as Felak Mahal 22 and 25 are; the spiral stair keeps its look and stands in the south cliff; above it 48, 97311 and 97310 open north over the cavern; solid rock stands toward the apartments cavern 97325-97328.
+Replaces the rock drawn over the kit walls for MAPEDIT.1622, 1623 and 1624 (branch fix/gabil-felak-1230, never landed).
+Constraints: the three mountains, pool 66, the smooth dry floor and every exit stay. The ramp 97313 belongs to another session. Goes with a planned bake, none of its own.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No wall kit piece on the nine rooms, and no top edge of the rock below the dark.
+- From 63 the "large opening in the south wall" is seen above; from 97311 one looks north over the cavern.
+- Nothing of 97325-97328 is seen from the nine rooms except through 97368.
+- The stair 18059 to 48 looks as before and is walked both ways.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Capture rooms: 63, 61, 60, 66, 97311, 48
+place_envelope_smoke and the cave shell tests; plan and south elevation to scale before any code.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Concept, draft 1, with the room texts and positions: `storage/topics/gabil-felak-1230/CONCEPT-CAVERN.md`. The dwarven architect corrects and owns it.
+- Open: the height of the gallery. The texts say fifty feet, the layout has one storey, and the ramp 97313 closes the loop.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
