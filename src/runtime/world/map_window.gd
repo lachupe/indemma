@@ -13,6 +13,9 @@ var stand_in_renew: StandInRenew = StandInRenew.new(self)
 var ladder: RoomLadder = RoomLadder.new(self)
 var desired: Array[String] = []
 var grade_doors: Array[String] = []
+var sight_rooms: Array[String] = []
+var sight_storeys: Array[int] = []
+var side_rooms: Array[String] = []
 var pending: Array[String] = []
 var far_galleries: Dictionary[String, MeshInstance3D] = {}
 var far_rooms: Dictionary[String, bool] = {}
@@ -49,6 +52,7 @@ func storeys_drawn() -> Array[int]:
 	var out: Array[int] = []
 	out.assign(range(mini(lowest_storey, horizon.level), house_top() + 1))
 	return out
+
 var surround_level: int = 0
 var body_pin: String = ""
 var _left: Array = []
@@ -336,12 +340,7 @@ func refresh(id: String) -> void:
 	var around: String = id
 	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
-	grade_doors.clear()
-	if layout.frame_of(id) != MapLayout.WORLD and layout.ground_record(id).has("hb"):
-		var levels := levels_drawn(id)
-		for room: String in desired:
-			if layout.storey_of(room) not in levels:
-				grade_doors.append(room)
+	follow_linked(id)
 	_radius_seen = radius
 	pending.clear()
 	var wanted: Dictionary[String, bool] = {}
@@ -1538,6 +1537,12 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 					return result
 				if to in layout.beside(around, side) and layout.storey_of(to) not in levels and to not in result and not layout.deathtrap(to):
 					result.append(to)
+	var near := Rect2(layout.centre_of(around), Vector2.ZERO).grow(reach / Grid.SIZE)
+	for room: String in seen_through_rock(around, levels):
+		if result.size() >= most:
+			return result
+		if room not in result and near.intersects(layout.rect_of(room)):
+			result.append(room)
 	for level: int in levels:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
 			if result.size() >= most:
@@ -1545,6 +1550,34 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 			if candidate != around and not layout.undrawn(candidate):
 				result.append(candidate)
 	return result
+
+func seen_through_rock(around: String, levels: Array[int]) -> Array[String]:
+	var layout: MapLayout = catalogue.layout
+	var frame: StringName = layout.frame_of(around)
+	return TileStore.of(catalogue).sights_of(around).filter(func(room: String) -> bool:
+		return catalogue.room_table.has(room) and layout.frame_of(room) == frame and layout.storey_of(room) not in levels and not layout.undrawn(room))
+
+func follow_linked(id: String) -> void:
+	var layout: MapLayout = catalogue.layout
+	var levels := levels_drawn(id)
+	var seen := seen_through_rock(id, levels)
+	var graded: bool = layout.frame_of(id) != MapLayout.WORLD and layout.ground_record(id).has("hb")
+	grade_doors.clear()
+	sight_rooms.clear()
+	sight_storeys.clear()
+	side_rooms.clear()
+	for room: String in desired:
+		var storey: int = layout.storey_of(room)
+		if storey in levels:
+			continue
+		if graded:
+			grade_doors.append(room)
+		if room in seen:
+			sight_rooms.append(room)
+			if storey not in sight_storeys:
+				sight_storeys.append(storey)
+		if graded or room in seen:
+			side_rooms.append(room)
 
 func hillside_above(id: String) -> int:
 	if regime != ViewRegime.EYES:

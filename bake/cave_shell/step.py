@@ -135,6 +135,9 @@ def frame_prep(inputs):
     shafts = shaft_edge.lines(place)
     if shafts:
         info["shafts"] = shafts
+    seen = room_data.sights(place)
+    if seen:
+        info["sights"] = seen
     doors = copy.deepcopy(place.doors)
     ways.seat({storey: StoreyField(place, storey) for storey in place.storeys()}, place)
     ways.floor_rises(place)

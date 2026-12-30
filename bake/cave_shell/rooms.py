@@ -420,7 +420,7 @@ def overlap(a, b):
 def deck_over_water(over, room):
     """Whether built room `over` is a bridge straight over the open water of shell room `room`, a storey up: nothing of the rock lies between
     them. A room filled with water to its roof (UNDERWATER) has no surface to look down on and keeps its roof."""
-    return over.bridge and not over.shell and over.storey == room.storey + 1 and room.shell and room.wet and room.terrain != "UNDERWATER" \
+    return over.bridge and not over.shell and over.storey == room.storey + 1 and open_water(room) \
         and overlap(over, room) is not None
 
 
@@ -476,6 +476,46 @@ def end_of(place, k, other, step):
     if side is None or step_to(r, side) != (int(step[0]), int(step[1])):
         return OUT_END
     return ROOM_END if o.covered else OPEN_END
+
+
+SHUT_WAYS = frozenset(("door", "gate", "portal", "hidden"))
+
+
+def open_water(room):
+    """Whether shell room `room` has a water surface to look at from above."""
+    return room.shell and room.wet and room.terrain != "UNDERWATER"
+
+
+def sights(place):
+    """{room id: [room id]}: the rooms of other storeys each room sees where the rock is open between storeys. One sheet of water (open_water()
+    rooms joined by ways with no door), the bridges over it (deck_over_water()) and the rooms an open level way joins to it (level_with()) see
+    each other. Water with no such room on another storey has no row, and neither has a room behind a door or a way that is hidden."""
+    rooms = place.rooms
+    beside = {}
+    for a, b, way, _path in place.links:
+        if way not in SHUT_WAYS:
+            beside.setdefault(a, set()).add(b)
+            beside.setdefault(b, set()).add(a)
+    for k, step, way, other in place.stubs:
+        if way not in SHUT_WAYS and end_of(place, k, other, step) == ROOM_END:
+            beside.setdefault(k, set()).add(str(other))
+    waters = {k for k, r in rooms.items() if open_water(r)}
+    built = [r for r in rooms.values() if r.bridge]
+    found, left = {}, set(waters)
+    while left:
+        sheet, queue = set(), [left.pop()]
+        while queue:
+            k = queue.pop()
+            sheet.add(k)
+            near = (beside.get(k, set()) & waters) - sheet
+            queue += near
+            left -= near
+        party = sheet.union(*(beside.get(k, ()) for k in sheet), (o.id for o in built if any(deck_over_water(o, rooms[k]) for k in sheet)))
+        for k in party:
+            others = {o for o in party if rooms[o].storey != rooms[k].storey}
+            if others:
+                found.setdefault(k, set()).update(others)
+    return {k: sorted(others) for k, others in sorted(found.items())}
 
 
 def natural_mouth(place, k, other, step):

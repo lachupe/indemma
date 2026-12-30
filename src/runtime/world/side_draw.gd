@@ -151,14 +151,15 @@ func _process(_delta: float) -> void:
 			_near_since = -1
 		if visible and pieces != null:
 			FrameBudget.begin(&"side_draw.place")
-			follow_frame(pieces.frames.find(str(window.active_frame)), window.storeys_drawn(), window.grade_doors)
+			var storeys: Array[int] = window.storeys_drawn()
+			follow_frame(pieces.frames.find(str(window.active_frame)), storeys, window.side_rooms)
 			follow_origin(window.origin)
 			FrameBudget.end(&"side_draw.place")
 			FrameBudget.begin(&"side_draw.shell")
 			pieces.use_shells(TileStore.of(window.catalogue))
-			_shell.follow(pieces.shells(), str(window.active_frame), window.storeys_drawn(), window.origin, here, window)
+			_shell.follow(pieces.shells(), str(window.active_frame), storeys, window.origin, here, window)
 			_shell.cut_holes(window.views, window.to_global(here), window.catalogue, window.views_serial)
-			_shell.follow_cells(window.catalogue)
+			_shell.follow_cells(window.catalogue, storeys, window.sight_rooms)
 			if window.catalogue.room_table.has(window.current):
 				_shell.clear_to(window.to_global(here) + Vector3.UP)
 			FrameBudget.end(&"side_draw.shell")

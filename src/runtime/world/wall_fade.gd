@@ -413,10 +413,10 @@ func update_bridge() -> void:
 		_faded_decks[id] = view.rung
 
 func decks_now(layout: MapLayout) -> Array[String]:
-	var seen: Array = [layout.get_instance_id(), layout.version, layout.places.version, window.current]
+	var seen: Array = [layout.get_instance_id(), layout.version, layout.places.version, window.current, window.sight_rooms]
 	if seen != _decks_for:
-		_decks_for = seen
-		_decks = decks_over(layout, window.current, window.shown_storey(window.current))
+		_decks_for = seen.duplicate(true)
+		_decks = decks_over(layout, window.current, window.shown_storey(window.current), window.sight_rooms)
 	return _decks
 
 func update_storey_cuts() -> void:
@@ -563,12 +563,7 @@ static func apply_storey_cut(node: Node, cut_y: float) -> void:
 		var above: bool = active and piece.mesh != null and (piece.global_transform * piece.get_aabb()).end.y > cut_y
 		PieceSurfaces.claim(piece, PieceSurfaces.CUT_AT, cut_y if above else null)
 
-## What stands over the body's room `id` and is seen through while it is there (update_bridge()): the deck over it
-## (LayoutLand.deck_over(): the bridge it runs under, a deck in its cell well over its floor), then every room of each
-## storey over its own up to `shown`, the highest storey drawn with the body there (MapWindow.shown_storey(), the fact
-## window.storeys: decided there, only read here), whose rectangle shares area with its own: the bridge deck over the
-## Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks, stood over the body.
-static func decks_over(layout: MapLayout, id: String, shown: int) -> Array[String]:
+static func decks_over(layout: MapLayout, id: String, shown: int, seen: Array[String] = []) -> Array[String]:
 	var found: Array[String] = []
 	var deck: String = layout.ground.deck_over(id)
 	if not deck.is_empty():
@@ -576,6 +571,10 @@ static func decks_over(layout: MapLayout, id: String, shown: int) -> Array[Strin
 	var frame: StringName = layout.frame_of(id)
 	for storey: int in range(layout.storey_of(id) + 1, shown + 1):
 		for other: String in layout.taken_by(layout.rect_of(id), frame, storey, found + [id]):
+			found.append(other)
+	var rect: Rect2 = layout.rect_of(id).grow(-MapLayout.RECT_EPSILON)
+	for other: String in seen:
+		if other not in found and layout.frame_of(other) == frame and layout.storey_of(other) > layout.storey_of(id) and layout.rect_of(other).intersects(rect):
 			found.append(other)
 	return found
 

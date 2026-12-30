@@ -325,5 +325,63 @@ class Banks(unittest.TestCase):
                     self.assertEqual(len(mesh.loose_edges(f, parts)[0]), 0)
 
 
+
+class Sights(unittest.TestCase):
+    def water(self, x, y, *more, links=(("1", "2"), ("2", "3"))):
+        wet = [water_room(k, x, y + k - 1) for k in (1, 2, 3)]
+        for r in wet:
+            r.floor = 4.0
+        return place([*wet, *more], links)
+
+    def test_a_sheet_of_water_and_the_bridge_over_it_see_each_other(self):
+        for x, y in PLACES:
+            p = self.water(x, y, built(9, x, y + 1, bridge=True), built(8, x + 3, y), room(7, x + 4, y))
+            self.assertEqual(R.sights(p), {"1": ["9"], "2": ["9"], "3": ["9"], "9": ["1", "2", "3"]})
+
+    def test_a_level_bank_of_the_next_storey_and_the_water_see_each_other(self):
+        for x, y in PLACES:
+            p = self.water(x, y, built(8, x + 1, y, floor=-0.6))
+            self.assertEqual(R.sights(p), {})
+            p.stubs.append(("1", R.STEP["east"], "open", "8"))
+            self.assertEqual(R.sights(p), {"1": ["8"], "2": ["8"], "3": ["8"], "8": ["1", "2", "3"]})
+
+    def test_the_shore_an_open_way_joins_sees_the_bridge_and_no_further_room_does(self):
+        for x, y in PLACES:
+            shore, inland = room(5, x + 1, y), room(6, x + 2, y)
+            p = self.water(x, y, shore, inland, built(9, x, y + 1, bridge=True), links=(("1", "2"), ("2", "3"), ("1", "5"), ("5", "6")))
+            seen = R.sights(p)
+            self.assertEqual(seen["5"], ["9"])
+            self.assertEqual(seen["9"], ["1", "2", "3", "5"])
+            self.assertNotIn("6", seen)
+
+    def test_a_door_a_hidden_way_and_a_far_step_keep_rooms_out(self):
+        for x, y in PLACES:
+            for way in sorted(R.SHUT_WAYS):
+                p = self.water(x, y, built(8, x + 1, y, floor=-0.6), built(9, x, y + 1, bridge=True))
+                p.stubs.append(("1", R.STEP["east"], way, "8"))
+                self.assertNotIn("8", R.sights(p), way)
+            p = self.water(x, y, built(8, x + 1, y, floor=-0.6), built(9, x, y + 1, bridge=True))
+            p.secrets.append(("1", R.STEP["east"], "east", "8"))
+            self.assertNotIn("8", R.sights(p))
+            p = self.water(x, y, built(8, x + 1, y, floor=2.3))
+            p.stubs.append(("1", R.STEP["east"], "open", "8"))
+            self.assertEqual(R.sights(p), {})
+
+    def test_two_sheets_with_no_open_way_between_them_stay_apart(self):
+        for x, y in PLACES:
+            p = self.water(x, y, built(9, x, y, bridge=True), links=(("2", "3"),))
+            self.assertEqual(R.sights(p), {"1": ["9"], "9": ["1"]})
+
+    def test_a_room_filled_with_water_a_dry_cave_and_a_hall_that_is_no_bridge_see_no_other_storey(self):
+        for x, y in PLACES:
+            p = self.water(x, y, built(9, x, y + 1))
+            self.assertEqual(R.sights(p), {})
+            p = self.water(x, y, built(9, x, y + 1, bridge=True))
+            for k in "123":
+                p.rooms[k].terrain = "UNDERWATER"
+            self.assertEqual(R.sights(p), {})
+            p = place([room(1, x, y), built(9, x, y, bridge=True)])
+            self.assertEqual(R.sights(p), {})
+
 if __name__ == "__main__":
     unittest.main()

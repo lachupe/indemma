@@ -2604,6 +2604,33 @@
    "state": "settled"
   },
   {
+   "id": "cave.sights",
+   "sees": "which rooms of another storey are drawn with the body in a room of a cave because the rock between them is open: one sheet of a cave's open water (its rooms joined by ways with no door), the bridges straight over it and the rooms an open level way joins to it see each other, both ways; nothing else of those storeys shows, neither a dry cave beside them, nor a room behind a door or a hidden way, nor a hidden way's opening; in the view from above the shell of a linked storey shows only round the linked rooms, and the surround's rock is open over them",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/rooms.py:sights",
+   "record": "data/world/cave_shell.bin (frames[].sights: room to the rooms of other storeys; left out where there are none)",
+   "readers": [
+    "bake/cave_shell/step.py",
+    "src/shared/map/tile_store.gd:sights_of",
+    "src/runtime/world/map_window.gd:seen_through_rock",
+    "src/runtime/world/map_window.gd:follow_linked",
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/world/cave_shell_draw.gd:follow",
+    "src/runtime/world/cave_shell_cells.gd:cells_of",
+    "src/runtime/world/wall_fade.gd:decks_over",
+    "src/runtime/world/instance_surround.gd:open_rock"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell_overhead.py",
+    "tests/open_rock_sights_smoke.gd"
+   ],
+   "drawn_check": "tests/open_rock_sights_smoke.gd (in the game: from the water its bridge and banks are drawn, from the bridge its water, and the dry grotto, the room behind the hall and the cave past the water never)",
+   "ticket": "FIX.2412",
+   "state": "settled"
+  },
+  {
    "id": "cave.built_footprint",
    "sees": "beside a cave, a built room keeps the cave's rock and faces out of its footprint where it stands at the cave's height or a way leads into it; where a cave room beside it passes wholly over or under it, that part of the footprint is the cave's, and the rock there stays under that room's floor or over its ceiling",
    "stage": "cave shell",
@@ -11561,7 +11588,7 @@
   },
   {
    "id": "window.storeys",
-   "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6)",
+   "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6); single rooms of another storey are cave.sights",
    "stage": "game runtime",
    "owner": "tools/found_gd/layout/storeys.gd:bank_rooms",
    "record": "",

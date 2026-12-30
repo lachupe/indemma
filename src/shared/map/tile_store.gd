@@ -50,6 +50,7 @@ var tile: float = 128.0
 var materials: Array = []
 var doors: Dictionary = {}
 var seams: Dictionary = {}
+var sights: Dictionary = {}
 var frame_of: Dictionary[String, String] = {}
 var surface_of: Dictionary[String, String] = {}
 var rock_of: Dictionary[String, String] = {}
@@ -120,6 +121,7 @@ static func read(named: String) -> TileStore:
 			store.frame_of[str(room)] = frame
 		store.surface_of.merge(store.frames[frame].get("surfaces", {}) as Dictionary)
 		store.doors.merge(store.frames[frame].get("doors", {}) as Dictionary)
+		store.sights.merge(TypedRead.dict(store.frames[frame] as Dictionary, "sights"))
 		for room: Variant in store.frames[frame].get("seams", {}):
 			(store.seams.get_or_add(str(room), {}) as Dictionary).merge(store.frames[frame]["seams"][room] as Dictionary, true)
 	return store
@@ -240,6 +242,11 @@ func hall_of(frame: String, place: String) -> Dictionary:
 	if not frames.has(frame):
 		return {}
 	return ((frames[frame] as Dictionary).get("halls", {}) as Dictionary).get(place, {})
+
+func sights_of(id: String) -> Array[String]:
+	var seen: Array[String] = []
+	seen.assign(TypedRead.arr(sights, id))
+	return seen
 
 func door_leaf(id: String, side: String) -> String:
 	return str((doors.get("%s:%s" % [id, side], {}) as Dictionary).get("leaf", ""))
