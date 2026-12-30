@@ -1,7 +1,8 @@
 """A hall with rooms standing free inside it (cave_shell_pilot.json `isles`: name -> {rooms, isles, bows, outline}): `rooms` are cave rooms,
 `isles` the built rooms inside their rectangle that the hollow runs round and under. `outline` is the hall's plan: corners [east, north, radius]
 in units from the rectangle's south west corner, each rounded to its radius. `bows` widen the rectangle past one side of a room for the outline
-to run into: {room, side, out, past}. cave_shell_pilot.json `only` (frame -> rooms) names the rooms of a frame the shell draws where it draws no others of it."""
+to run into: {room, side, out, past}. `upper` {reach, over, every} lets the hall's walls drift that far in and out of their foot's line from
+`over` units above the floor, a bend every `every` units, so the upper rock does not follow the plan. cave_shell_pilot.json `only` (frame -> rooms) names the rooms of a frame the shell draws where it draws no others of it."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -12,12 +13,18 @@ import numpy as np
 from bake.cave_shell import space
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.grid import LEVEL_HEIGHT
+from bake.shared.noise import value_noise
 
 LEVEL_WAYS = ("north", "east", "south", "west")
 ON_EDGE = 1e-3
 PAST_DARK = 2.0
 SIDE_KEPT = 1.0
 ARC_STEP = 1.0
+REACH_MOST = 4.0
+OVER_LEAST = 6.0
+EVERY_LEAST = 8.0
+UPPER_RISE = 5.0
+UPPER_NEAR, UPPER_FAR = 3.0, 6.0
 
 
 class Isles(NamedTuple):
@@ -27,6 +34,7 @@ class Isles(NamedTuple):
     isles: tuple
     rooms: tuple
     outline: tuple
+    upper: tuple
 
 
 def withheld(frame, rooms, pilot):
@@ -89,6 +97,19 @@ def rounded_outline(name, corners, boxes):
     return tuple(line)
 
 
+def upper_of(name, row):
+    """(reach, over, every) of a hall's `upper`; no reach where the row has none."""
+    if "upper" not in row:
+        return (0.0, OVER_LEAST, EVERY_LEAST)
+    try:
+        reach, over, every = (float(row["upper"][key]) for key in ("reach", "over", "every"))
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError("isles %s: its upper wants reach, over and every" % name) from error
+    if not (0.0 < reach <= REACH_MOST and over >= OVER_LEAST and every >= EVERY_LEAST):
+        raise ValueError("isles %s: its upper reaches %.1f over %.1f every %.1f: it would fold or come down on the ways" % (name, reach, over, every))
+    return (reach, over, every)
+
+
 def check_exits(name, key, exits, members, rooms, box, top):
     for direction, targets, _flags in exits:
         for target in (str(t) for t in targets):
@@ -147,7 +168,7 @@ def isles_of(rooms, names, links, told):
         if over:
             raise ValueError("isles %s: %s is built above it" % (name, ", ".join(over)))
         corners = [(box[0] + float(east), box[1] + float(north), float(radius)) for east, north, radius in row["outline"]]
-        out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted), rounded_outline(name, corners, boxes)))
+        out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted), rounded_outline(name, corners, boxes), upper_of(name, row)))
     return out
 
 
@@ -189,6 +210,26 @@ def boxes(f):
 def outlines(f):
     """The sides [(x0, y0, x1, y1)] of each hall's plan."""
     return [[(*a, *b) for a, b in zip(hall.outline, hall.outline[1:] + hall.outline[:1], strict=True)] for hall in of(f)]
+
+
+def upper(f, x, y, rise):
+    """How far the rock of a hall's wall stands into the hall past its foot's line at plan points `rise` units over the floor, negative behind it."""
+    out = np.zeros(len(x))
+    for hall, sides in zip(of(f), outlines(f), strict=True):
+        reach, over, every = hall.upper
+        if not reach:
+            continue
+        x0, y0, x1, y1 = np.array(sides).T
+        dx, dy = x1 - x0, y1 - y0
+        sq = np.maximum(dx * dx + dy * dy, ON_EDGE * ON_EDGE)
+        px, py = x[:, None] - x0, y[:, None] - y0
+        along = np.clip((px * dx + py * dy) / sq, 0.0, 1.0)
+        near = np.hypot(px - along * dx, py - along * dy).min(axis=1)
+        share = np.clip((rise - over) / UPPER_RISE, 0.0, 1.0)
+        share = share * share * (3.0 - 2.0 * share) * np.clip((UPPER_FAR - near) / (UPPER_FAR - UPPER_NEAR), 0.0, 1.0)
+        drift = value_noise(x / every + rise / (1.5 * every), y / every - rise / (1.5 * every) + 3.1)
+        out += reach * share * np.clip(2.4 * (drift - 0.5), -1.0, 1.0)
+    return out
 
 
 def shaped(f, members):

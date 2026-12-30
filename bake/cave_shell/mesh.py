@@ -1574,6 +1574,7 @@ def wall_row(f, line, seed, h):
     up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
     push = drawn_in(push, line.half * TUNNEL_CURVE * round_arch(up), line.tunnel * line.kept)
     push = drawn_in(push, arch_push(px, py, h, fl, tall, line.room / LEAN_SHARE, seed), line.arch)
+    push = push + isles.upper(f, px, py, h - fl) * line.kept
     push = np.minimum(np.minimum(push, line.room), line.clear)
     push = off_built_push(f, px, py, nx, ny, push)
     push = in_bounds(push, line.low, line.high)

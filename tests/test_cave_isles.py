@@ -46,6 +46,23 @@ class Guard(unittest.TestCase):
     def test_a_frame_without_the_hall_has_none(self):
         self.assertEqual(isles.isles_of({"9": room(9, 0, 0)}, {}, [], ROW), [])
 
+    def test_the_upper_rock_drifts_in_and_out_above_the_ways_and_never_below(self):
+        upper = {"reach": 3.0, "over": 7.0, "every": 13.0}
+        halls = isles.isles_of(*made(), {"hall": dict(ROW["hall"], upper=upper)})
+        f = SimpleNamespace(storey=0, place=SimpleNamespace(isles=halls))
+        x = np.linspace(4.0, 2 * CELL - 4.0, 200)
+        y = np.full(len(x), halls[0].boxes[0][1])
+        x, y = x + halls[0].boxes[0][0], y
+        np.testing.assert_array_equal(isles.upper(f, x, y, np.full(len(x), upper["over"])), 0.0)
+        high = isles.upper(f, x, y, np.linspace(14.0, 80.0, len(x)))
+        self.assertLessEqual(float(np.abs(high).max()), upper["reach"])
+        self.assertGreater(float(np.ptp(high)), upper["reach"] / 2.0)
+        np.testing.assert_array_equal(isles.upper(f, x[:1] - 4.0 + CELL, y[:1] + CELL, np.full(1, 20.0)), 0.0)
+
+    def test_an_upper_that_would_fold_or_come_down_on_the_ways_is_refused(self):
+        for upper in ({"reach": 9.0, "over": 7.0, "every": 13.0}, {"reach": 3.0, "over": 2.0, "every": 13.0}, {"reach": 3.0, "over": 7.0}):
+            self.refused("isles hall: its upper", *made(), {"hall": dict(ROW["hall"], upper=upper)})
+
     def test_a_room_missing_or_told_twice_is_refused(self):
         rooms, names, links = made()
         del rooms["2"]
@@ -188,7 +205,7 @@ class Shell(unittest.TestCase):
         p.rooms["1"].unseen = True
         self.assertEqual(over_the_way(), 0)
         self.assertLess(lowest_top(), DARK)
-        p.isles = [isles.Isles("hall", 0, ((-CELL / 2, -CELL / 2, CELL / 2, CELL / 2),), (), ("1",), ((-CELL / 2, -CELL / 2), (CELL / 2, -CELL / 2), (CELL / 2, CELL / 2), (-CELL / 2, CELL / 2)))]
+        p.isles = [isles.Isles("hall", 0, ((-CELL / 2, -CELL / 2, CELL / 2, CELL / 2),), (), ("1",), ((-CELL / 2, -CELL / 2), (CELL / 2, -CELL / 2), (CELL / 2, CELL / 2), (-CELL / 2, CELL / 2)), (0.0, isles.OVER_LEAST, isles.EVERY_LEAST))]
         self.assertGreater(over_the_way(), 0)
         self.assertGreater(lowest_top(), DARK)
 
