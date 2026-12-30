@@ -193,11 +193,27 @@ func compare() -> void:
 		await click_each(how, high, false)
 	await look_from(THIRD)
 	await click_each(THIRD, high, true)
+	await card_while_the_camera_settles()
 	await clear_up()
 	for how: String in [HIGH, THIRD, FIRST]:
 		await look_from(how)
 		await bare_room(how)
 	await minimap_menu()
+
+func card_while_the_camera_settles() -> void:
+	await look_from(THIRD)
+	await clear_up()
+	var at: Vector2 = await aim("corpse", THIRD)
+	await press_at(at, MOUSE_BUTTON_LEFT)
+	check(app.thing_card.up(), "the mark opens the corpse's card in third person")
+	app.rig.focus += Vector3(0.05, 0.0, 0.0)
+	app.rig.update_camera()
+	await settle(3)
+	check(app.thing_card.up(), "the card stays while the camera settles")
+	app.rig.yaw += 1.0
+	app.rig.update_camera()
+	await settle(3)
+	check(not app.thing_card.up(), "the card goes once the view turns away")
 
 func bare_room(how: String) -> void:
 	await clear_up()

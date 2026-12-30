@@ -1272,6 +1272,7 @@ func opening_after_activity() -> void:
 		"the Ground is asked at once, ahead of the look into the backpack: %s" % [quiet_texts(from)])
 	check(inventory.model.contents_of("used|backpack|1").get("items", []).size() == held,
 		"and the backpack is still shown")
+	clock[0] += reader.gate.quiet_seconds
 	for step: int in 4:
 		if str(reader.out.get("text", "")).begins_with("examine "):
 			break
@@ -1385,10 +1386,14 @@ func login_reads_both() -> void:
 	var reader: QuietRead = inventory.ctx.session.quiet
 	var clock: Array[float] = held_clock()
 	inventory.close()
+	frame("MMapper.Session.State", {"game": "menu", "upstream": "connected", "role": "driving", "echo": true, "itemCommands": 8, "quiet": 6})
 	items.forget()
 	var from: int = link.packages.size()
 	await opening_case(reader, clock, 30)
-	answer_all(reader, clock)
+	for step: int in 8:
+		clock[0] += reader.gate.quiet_seconds
+		reader.tick()
+		answer_out(reader, clock)
 	var asked: Array = quiet_texts(from)
 	check(asked.count("equipment") == 1 and asked.count("inventory") == 1, "after login both are asked once: %s" % [asked])
 	check(items.equipment_known and items.inventory_known, "and both are known")
@@ -1497,9 +1502,9 @@ func press_the_session_refuses() -> void:
 	frame("MMapper.Question.State", {"open": false, "id": 2})
 
 	await opening_case(reader, clock, 38)
-	frame("MMapper.Session.State", {"game": "playing", "upstream": "connected", "role": "watching", "echo": true,
-		"itemCommands": 8, "quiet": 6})
+	link.driving = false
 	opens_held("while another client drives")
+	link.driving = true
 
 func refuse_out(reader: QuietRead, reason: String) -> void:
 	frame("MMapper.Input.Reply", {"id": str(reader.out.get("id", "")), "text": str(reader.out.get("text", "")),
