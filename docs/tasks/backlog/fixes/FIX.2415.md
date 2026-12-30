@@ -33,7 +33,12 @@ Three steps were shown on paper (floor light about x1.6, x2.4 and x4 against tha
 
 > 1
 
-Outcome: the light the player carries under rock goes from strength 1.8 with falloff 0.31 to 2.6 with falloff 0.10, in every cave.
+Outcome: the light the player carries under rock goes from strength 1.8 with falloff 0.31 to 3.4 with falloff 0 (the second step), in every cave.
+The user first answered "1", saw that step in the game beside the old light (`<storage>/durins-gate-1229/lantern-before-after.png`)
+and decided on 2026-12-30:
+
+> Land number 2
+
 Houses, the open sky and the backdrop stay. No bake.
 Depends on: none
 Constraints: FIX.1379 (the pool is read from `CaveLight`), FIX.796 (the backdrop stays darker than the darkest rock).
@@ -42,9 +47,9 @@ Fact and owner: none; the values live in `src/runtime/render/cave_light.gd` only
 
 ## Acceptance
 
-- Under rock the floor 0, 3 and 7 body lengths from the figure is lighter than with 1.8 / 0.31.
+- Under rock the floor 0, 3 and 7 body lengths from the figure is at least twice as light as with 1.8 / 0.31.
 - Under a roof and under the open sky the carried light is unchanged; the backdrop stays darker than the darkest rock.
-- One game picture of 101448 before and after goes to the user before the landing.
+- A before and after picture of 101448 went to the user before the landing (done with step 1; step 2 follows from it by the words above).
 
 ## Validation
 
