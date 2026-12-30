@@ -52,3 +52,7 @@ Read from the picture and the data at filing, not run in the game:
 
 Implemented: nothing yet
 Next action: Bugfixing
+
+## Note 2026-12-30
+
+Still so on main (2026-12-30), not cured. Cause: the old_stone* wall kits in data/props/wall_kits.json say leaf: stone though the kit's own leaf is timber; bake/edges/door_look.py:425-430 gives a hidden door the material stone and way_sides.py:374 makes it a plain slab. 19 hidden ways of the kind. Decision (Bugfixing session, from the user's words 'why is this door out of stone'): once found, the door wears the kit's own timber leaf; before it is found nothing changes. Only hidden doors change, not the kits' other doors. Bake edge/door look: goes with a later bake, never a bake of its own.
