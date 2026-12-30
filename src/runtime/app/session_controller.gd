@@ -871,7 +871,7 @@ func on_combat_event(element: Dictionary) -> void:
 	hud.reaction_places.tell(XmlStream.text(element), Reactions.FIGHT_LINE)
 
 func on_group_changed() -> void:
-	RoomOccupantsParty.party_changed(occupants)
+	occupants.later(LateWork.PARTY, RoomOccupantsParty.party_changed.bind(occupants), true)
 
 const MEMBER_FIGURE_FIELDS: PackedStringArray = ["mapid", "label", "name", "type"]
 

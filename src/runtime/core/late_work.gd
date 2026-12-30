@@ -5,6 +5,8 @@ signal caught_up()
 
 const PEOPLE: StringName = &"late.people"
 const NEW_ROOM: StringName = &"late.new_room"
+const PARTY: StringName = &"late.party"
+const DRAWN: StringName = &"late.drawn"
 const PLACES: StringName = &"late.places"
 const GROUND: StringName = &"late.ground"
 

@@ -388,7 +388,7 @@ func on_room_drawn() -> void:
 
 func pick_opponent() -> void:
 	if occupants != null:
-		RoomOccupantsDrawn.settle(occupants)
+		occupants.later(LateWork.DRAWN, RoomOccupantsDrawn.settle.bind(occupants), true)
 	if targets.selected < 0 and vitals != null and vitals.engaged() and not targets.lost:
 		var id: int = targets.opponent_id()
 		if id >= 0:
