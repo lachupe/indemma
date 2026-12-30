@@ -64,9 +64,11 @@ func check_stone_surfaces(roof: MapRoof) -> void:
 			check(front_faces_match_normals(one.mesh), "%s shows its front face where its normal points" % label)
 
 func check_slab_edge(roof: MapRoof) -> void:
-	var one: Array[Vector3i] = [roof.covered_cells[0]]
+	var one: Array[Vector3i] = [Vector3i.ZERO]
+	var both: Dictionary[Vector3i, bool] = {Vector3i.ZERO: true, Vector3i(1, 0, 0): true}
+	var reach: Dictionary[Vector3i, Array] = {Vector3i.ZERO: [true, true, true, true]}
 	var held: int = roof.pieces.size()
-	StoneRoof.build(roof, one, roof._present, roof._eaves, roof._anchor_cell, {"tint": Palette.COUNTRY})
+	StoneRoof.build(roof, one, both, reach, Vector3i.ZERO, {"tint": Palette.COUNTRY})
 	var arrays: Array = GpuReadback.arrays(roof.pieces[held + 1].mesh, 0)
 	var closed: bool = false
 	for normal: Vector3 in arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array:
