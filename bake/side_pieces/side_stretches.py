@@ -61,11 +61,14 @@ def across(axis, p):
     return ((p.y if axis == "x" else p.x) + SHIFT) / CELL
 
 
-def reach(line, ps, toward):
-    """How far a key's course `ps` stands across from its line `line` (line_of()'s first part) towards the higher (`toward` 1) or the lower
-    (-1) coordinate, in lattice units: its stones' farthest (their place across and their visible radius), its way's furniture left out; 0 for
-    none. A course that stands out on its far side only reaches nothing on this one."""
-    return max([toward * (across(line[0], p) - line[1]) + getattr(p, "wr", getattr(p, "ar", 0.0)) / CELL for p in ps if p.role not in WAY_ROLES] or [0.0])
+def stands_over(line, ps, toward, gap, lo, hi):
+    spans = []
+    for p in ps:
+        if p.role not in WAY_ROLES and toward * (across(line[0], p) - line[1]) + getattr(p, "wr", getattr(p, "ar", 0.0)) / CELL > gap:
+            at, half = along(line[0], p), getattr(p, "ar", 0.0) / CELL
+            if min(hi, at + half) > max(lo, at - half):
+                spans.append((max(lo, at - half), min(hi, at + half)))
+    return sum(b - a for a, b in merged(spans)) > (hi - lo) / 2.0
 
 
 def footprint(rooms, e):
@@ -82,8 +85,9 @@ def footprint(rooms, e):
 def one_lines(rooms, by_key, pieces):
     """{key: line}: the keys whose courses stand on one line together (FIX.934 slice 1d, the thin rooms): two keys on parallel lines of one
     storey stand on ONE line where they stand on one footprint (their rooms drawn on one cell: two opposite sides of one room, or two rooms'
-    parallel sides in one cell), overlap along it by more than LEAST, and one course's stones reach across the other's line (reach(), towards it:
-    a town wall standing outward of a room's east side never joins that side to the west one). A room drawn thinner than its course (18762 Under the Barn, 0.096 cell; 105510/105511, 0.073 cell wide) laid
+    parallel sides in one cell), overlap along it by more than LEAST, and one course's stones reach across the other's line along most of the
+    shared stretch (stands_over(): a town wall standing outward of a room's east side never joins that side to the west one, one boulder
+    standing out never joins two courses). A room drawn thinner than its course (18762 Under the Barn, 0.096 cell; 105510/105511, 0.073 cell wide) laid
     a course on both sides one footprint apart: two courses on one place. The join is the keys', never their whole lines: with each such key
     go the keys of its own line that overlap it along (a twin, a face back to back: they stay on its line), and all of them read the lowest
     line of the set. plan(), owners(), others(), covered(), unclosed() and way_spans() read the lines through it (line_of()'s `joined`): one
@@ -95,7 +99,7 @@ def one_lines(rooms, by_key, pieces):
             continue
         ln = line_of(rooms, e)
         if ln is not None:
-            keyed[key] = (ln, {t: reach(ln[0], ps, t) for t in (1, -1)}, footprint(rooms, e))
+            keyed[key] = (ln, ps, footprint(rooms, e))
     cells = {}
     for key, (ln, _, cs) in keyed.items():
         for cell in cs:
@@ -113,11 +117,12 @@ def one_lines(rooms, by_key, pieces):
             parent[max(a, b)] = min(a, b)
     for keys in cells.values():
         for i, k1 in enumerate(keys):
-            (l1, lo1, hi1), d1, _ = keyed[k1]
+            (l1, lo1, hi1), p1, _ = keyed[k1]
             for k2 in keys[i + 1:]:
-                (l2, lo2, hi2), d2, _ = keyed[k2]
+                (l2, lo2, hi2), p2, _ = keyed[k2]
                 up = 1 if l2[1] > l1[1] else -1
-                if l1 != l2 and abs(l1[1] - l2[1]) < max(d1[up], d2[-up]) and min(hi1, hi2) - max(lo1, lo2) > LEAST:
+                gap, lo, hi = abs(l1[1] - l2[1]), max(lo1, lo2), min(hi1, hi2)
+                if l1 != l2 and hi - lo > LEAST and (stands_over(l1, p1, up, gap, lo, hi) or stands_over(l2, p2, -up, gap, lo, hi)):
                     union(k1, k2)
                     met.update((k1, k2))
     if not met:
