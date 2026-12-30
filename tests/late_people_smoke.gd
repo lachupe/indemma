@@ -72,7 +72,7 @@ func run() -> void:
 	await text_before_figures()
 	await asked_for_is_there()
 	await passed_through_never_drawn()
-	await sudden_departure_first()
+	await left_before_the_step()
 	await same_as_at_once()
 	print("late people smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
@@ -114,14 +114,14 @@ func passed_through_never_drawn() -> void:
 	check(resets == [2] and drawn(side) == [21, 22], "a room left again within one delivery is never built: %s, %s" % [str(resets), str(drawn(side))])
 	side.free_all()
 
-func sudden_departure_first() -> void:
+func left_before_the_step() -> void:
 	var side := Listener.new(root)
 	side.at_once([room(HERE)])
 	var gone: Array = []
 	side.chars.late_removed.connect(func(id: int, _mob: Dictionary) -> void: gone.append([id, side.chars.occupants.size()]))
 	await process_frame
 	side.in_a_frame([[Protocol.ROOM_CHARS_REMOVE, 12], [Protocol.ROOM_INFO, {"id": 2}], room([21] as Array[int])])
-	check(gone == [[12, 2]], "who left before the step is seen off from the old room: %s" % str(gone))
+	check(gone.is_empty() and side.link.late.waiting(), "the room left is not drawn again before the new one's text: %s" % str(gone))
 	await process_frame
 	side.in_a_frame([])
 	check(drawn(side) == [21], "then the new room stands")

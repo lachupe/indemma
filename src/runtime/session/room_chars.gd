@@ -366,9 +366,6 @@ var _room_id: String = ""
 var _room_shown: bool = false
 
 func leave_late_room() -> void:
-	if late.has(LateWork.PEOPLE) and not late.has(LateWork.NEW_ROOM):
-		late.catch_up()
-		return
 	for old: StringName in [LateWork.NEW_ROOM, LateWork.PEOPLE, LateWork.PARTY, LateWork.DRAWN]:
 		late.drop(old)
 

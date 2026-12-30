@@ -62,7 +62,8 @@ func drawn_in(room: String) -> bool:
 	return ids.size() == PEOPLE + 1 and ids.all(func(id: int) -> bool: return floori(id / 100.0) == int(room))
 
 func note_picture() -> void:
-	pictures.append(link.late.waiting() and app.window.budget.draws_early and shown_in_log("turn %d" % current_turn))
+	pictures.append(link.late.waiting() and app.window.budget.draws_early and shown_in_log("turn %d" % current_turn)
+		and app.hud.info.title.text == app.catalogue.room_table.name_of(app.body_view.body_room))
 
 func shown_in_log(words: String) -> bool:
 	return app.console.find_children("*", "RichTextLabel", true, false).any(func(label: RichTextLabel) -> bool:
@@ -115,8 +116,20 @@ func run() -> void:
 		check(RoomOccupants.mover(app.actor).moving(), "step %d: the player walks in the frame of the text" % turn)
 		check(not pictures.is_empty() and pictures[0], "step %d: a picture with the text comes before the people and the world" % turn)
 		check(drawn_in(room), "step %d: room %s's people stand when the frame ends" % [turn, room])
+		check(not link.late.waiting() and app.hud.minimap.body == room and app.window.view_of(room) != null and app.ground_cover.body_room == room,
+			"step %d: nothing is left waiting when the frame ends: the minimap, the rooms and the ground follow" % turn)
 		check(app.occupants.views.get(horse_of(room)) == horse and app.actor.saddle.mount == horse,
 			"step %d: the horse comes along under the player, with somebody picked in the room left" % turn)
+	await process_frame
+	link.late.forced = 0
+	pictures.clear()
+	current_turn = 4
+	in_a_frame(step_into("2", "east") + step_into("1", "west"))
+	check(link.late.forced == 0 and app.body_view.body_room == "1", "two steps read together: the last room is named with the text")
+	await process_frame
+	check(not pictures.is_empty() and pictures[0], "two steps read together: the text is drawn before either is walked")
+	check(drawn_in("1") and not link.late.waiting() and app.occupants.views.get(horse_of("1")) == horse and app.actor.saddle.mount == horse,
+		"two steps read together: the last room's people stand, the horse under the player")
 	RenderingServer.frame_post_draw.disconnect(note_picture)
 	print("late step smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)

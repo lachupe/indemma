@@ -280,6 +280,8 @@ func take_picture(rest: String) -> Dictionary:
 		return failed("shot PATH: a new .png file")
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
+	while ports.map.window().budget.draws_early:
+		await RenderingServer.frame_post_draw
 	var picture: Image = GpuReadback.screen(get_tree().root.get_texture())
 	if picture == null:
 		return failed("this client draws no picture")

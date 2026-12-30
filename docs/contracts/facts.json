@@ -7546,7 +7546,7 @@
   },
   {
    "id": "link.late_drawing",
-   "sees": "when the room's people are drawn after MUME speaks: the text, the room card and the minimap's place are in the first picture of the frame that reads them, drawn before the world runs; the player's own step, the rooms built for it, the figures, where they stand and the things on the floor follow after that picture (in the next frame when no position came), in MUME's order, and a room left again before then is never drawn. A reader that needs a figure sooner (a blow, a social, a click) gets the crowd up to date first, so nobody reads an old one",
+   "sees": "when the room's people are drawn after MUME speaks: the text, the room card and the minimap's place are in the first picture of the frame that reads them, drawn before the world runs; the player's own step, the rooms built for it, the figures, where they stand and the things on the floor follow after that picture (in the next frame when no position came), in MUME's order. The people of a room left again before then are never drawn; the player's step through it is walked. A reader that needs a figure while the packages are read (a blow, a social) gets the crowd up to date first; a click or a key found right after the early picture still meets the figures that picture shows",
    "stage": "game runtime",
    "owner": "src/runtime/core/late_work.gd:LateWork",
    "record": "",
@@ -7577,9 +7577,10 @@
     }
    ],
    "guards": [
-    "tests/late_people_smoke.gd"
+    "tests/late_people_smoke.gd",
+    "tests/late_step_smoke.gd"
    ],
-   "drawn_check": "tests/late_people_smoke.gd (the figures counted in the frame of the text and in the next, and sixty mixed deliveries against a crowd drawn at once)",
+   "drawn_check": "tests/late_people_smoke.gd (the figures counted in the frame of the text and in the next, and sixty mixed deliveries against a crowd drawn at once); tests/late_step_smoke.gd (the text and the room card in the early picture, before the player's step, and nothing left waiting when the frame ends)",
    "ticket": "PERF.307",
    "state": "settled"
   },
