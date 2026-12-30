@@ -85,7 +85,7 @@ def way_unknown(catalogue, rid, direction):
 
 
 def secret_door(entry):
-    return "DOOR" in entry.get("flags", ()) and "HIDDEN" in entry.get("door_flags", ())
+    return "HIDDEN" in entry.get("door_flags", ())
 
 
 SEAMLESS_DOOR = ("NO_BLOCK", "NO_BREAK", "NO_PICK")
@@ -656,7 +656,9 @@ def is_smial(w, rooms):
     if region_around(w, rooms) not in SMIAL_REGIONS:
         return False
     said = "".join(" " + text(w, rid) for rid in rooms if rid in w.catalogue.rooms)
-    if words.rx("smial.HOLE_WORDS").search(said):
+    inn = any(rid in w.catalogue.rooms and words.rx("smial.INN_WORDS").search(w.catalogue.name(rid).lower()) for rid in rooms)
+    dug = words.rx("smial.ROUND_WORDS").sub("", said) if inn else said
+    if words.rx("smial.HOLE_WORDS").search(dug):
         return True
     if words.rx("smial.HOUSE_WORDS").search(said) or named_a_built_house(w, rooms):
         return False

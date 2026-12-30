@@ -204,13 +204,14 @@ def floors_beside(ground, rids):
     return out
 
 
-def side_grounds(rooms, deck=0, land=None, storey=0, support=None, borne=None):
+def side_grounds(rooms, deck=0, land=None, storey=0, support=None, borne=None, under=()):
     made, beside = {}, {}
     upper = {rid for rid, r in rooms.items() if any(r["floor"] > q["floor"] and pw.stacked(r, q) for q in rooms.values())}
 
     def on(over):
         if over not in made:
             ground = flat_ground(rooms, deck, land, storey, over)
+            ground.under = under
             made[over] = (ground, None if support is None else on_land.lower(ground, support))
         return made[over]
 
@@ -413,6 +414,7 @@ def storey_world(base, frame_rooms, rids, models=(), stands=None):
     world["placed"] = base.get("placed") or {}
     world["city_rooms"] = base["city_rooms"]
     world["hand_sides"] = base.get("hand_sides") or {}
+    world["hand_parapets"] = base.get("hand_parapets") or frozenset()
     world["places"] = base.get("places") or {}
     world["sea_cliffs"] = base.get("sea_cliffs") or set()
     world["frame_rows"], world["frame_facts"], world["stands_before"] = frame_rooms, base["rooms"], stands or {}
@@ -467,13 +469,22 @@ def wears_the_houses_wall(edge, f, held):
 
 def rest_edge(key, line, low, high, faces_left):
     """The closed edge `key` along `low` to `high` of line (axis, place), with the facts of each (room, side, its edge) of `faces_left` as its
-    faces a and b. An open room's face that is the front of the house it shares its edge with ends with that house (MAPEDIT.1641)."""
+    faces a and b. An open room's face that is the front of the house it shares its edge with ends with that house (MAPEDIT.1641);
+    its people stay (`culture_a`, `culture_b`), by which side_compose.low_town_walls() knows whose low wall stands there, and so does the
+    railing a hand set on the side, on a rest of that room alone."""
     (k, place), rest = line, {"key": key, "kind": "closed", "kind_by": "the room's own wall past its ways (FIX.417)"}
     rest["stretch"] = [[low, place], [high, place]] if k == 1 else [[place, low], [place, high]]
     for to, (room, side, face) in zip("ab", faces_left, strict=False):
         f = "a" if face.get("a") == room and face.get("dir_a") == side else "b"
         rest.update({to: room, "dir_" + to: side})
-        names = ("closure", "outdoors") if wears_the_houses_wall(face, f, [room for room, _, _ in faces_left]) else ("kit", "closure", "outdoors")
+        names = ("kit", "closure", "outdoors")
+        if wears_the_houses_wall(face, f, [room for room, _, _ in faces_left]):
+            names = ("closure", "outdoors")
+            if (face.get("kit_" + f) or {}).get("culture"):
+                rest["culture_" + to] = face["kit_" + f]["culture"]
+            rail = (face.get("kit_" + f) or {}).get("hand_rail")
+            if rail and len(faces_left) == 1:  # beside another room, one face's facts alone would lay nothing (side_kits.decide())
+                rest["kit_" + to] = {"cause": "stone", "family": "worked", **{k: v for k, v in face["kit_" + f].items() if k == "culture"}, **rail}
         for name in names:
             if face.get(name + "_" + f) is not None:
                 rest[name + "_" + to] = face[name + "_" + f]
@@ -688,7 +699,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         return None
     seen, chosen, course, kit, client, ways, planks = set(), [], set(), set(), set(), set(), {}
     own = [sc.void_way(e) for rid in sorted(here) for e in edges_of.get(rid, ())]
-    remaining = rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city)
+    remaining = side_open.left_to_tower(frame_rooms, rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city), own)
     own = [hill_front(here, e) for e in own]
     world["ring_edges"] = [e for e in own if edge_deck(here, e) == deck]
     world["storey_edges"] = own
@@ -727,9 +738,10 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     chosen = sc.low_town_walls(world, chosen)
     composed = sc.compose(world, chosen)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
-    ground, footing = side_grounds(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0, support, borne)
-    rows, storey = dict(grounds or {}, **frame_rooms), int(frame_rooms[rids[0]][4])
-    (footing or ground).under, (footing or ground).drawn = piece_footing.rooms_under(rows, storey), piece_footing.rooms_at(rows, storey)
+    rows, storey = dict(grounds or {}, **frame_rooms), int(frame_rooms[rids[0]][4]) if rids else 0
+    under = piece_footing.rooms_under(rows, storey)
+    ground, footing = side_grounds(here, deck, land, storey, support, borne, under)
+    (footing or ground).under, (footing or ground).drawn = under, piece_footing.rooms_at(rows, storey)
     world["house_rows"] = city_fillers.footprints(world, ground)
     result = sp.run(world, chosen, doc, ground, support=footing, beside=beside)
     split_spans = [e["key"] for e in chosen if e.get("across") and e.get("stretch")]
@@ -831,6 +843,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["shells"] = table.get("shells") or {}
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
+    base["hand_parapets"] = side_hand.hand_parapets(map_path, overlays_dir)
     base["places"] = places or {}
     base["fillers"] = city_fillers.load(overlays_dir, table)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)

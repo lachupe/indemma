@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-repair-cradle",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-havens-details/forlond-ship-repair-hull.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "havens-repair-cradle",
+    "forlond",
+    "cradled white-timber ship hull with patched flank breach, snapped mast stub, and repair scaffold"
+   ],
+   "note": "Approved with final fit and repairs. cradled white-timber ship hull with patched flank breach, snapped mast stub, and repair scaffold for Shipyard (1728)",
+   "picture": "things/prop/havens-repair-cradle",
+   "shows": "cradled white-timber ship hull with patched flank breach, snapped mast stub, and repair scaffold",
+   "source": "meshy/havens-repair-cradle",
+   "verdict": "accepted",
+   "why": "Patched planks and the cradle are distinct. Align the long axis with the existing shipyard berth."
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

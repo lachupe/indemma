@@ -39,14 +39,15 @@ def shipped(props_path=""):
     return layers
 
 
-def space_keys(entry, translate):
-    """OverlayKeys.space_keys(): a copy of a space's entry with each room key it holds passed through `translate`."""
+def space_keys(entry, translate, member=None):
+    """OverlayKeys.space_keys(): a copy of a space's entry with each room key it holds passed through `translate`, its `one_roof` groups'
+    through `member`."""
     result = room_overlay.clone(entry)
     for field in ("rooms", "add", "remove", "house_join"):
         if isinstance(result.get(field), list):
             result[field] = [str(translate(key)) if isinstance(key, str) else key for key in result[field]]
     if isinstance(result.get("one_roof"), list):
-        result["one_roof"] = [[str(translate(key)) if isinstance(key, str) else key for key in group] if isinstance(group, list) else group
+        result["one_roof"] = [[str((member or translate)(key)) if isinstance(key, str) else key for key in group] if isinstance(group, list) else group
                               for group in result["one_roof"]]
     if isinstance(result.get("seed"), str):
         result["seed"] = str(translate(result["seed"]))
@@ -80,8 +81,9 @@ def bind_spaces(candidate, catalogue, own=False):
     spaces = candidate.get("spaces", {})
     bound, ranks = {}, {}
     translate = lambda room: bound_key(room, catalogue, own=own)
+    member = lambda room: found_room(room, catalogue, own=own)
     for key, value in spaces.items():
-        entry = space_keys(value, translate)
+        entry = space_keys(value, translate, member)
         if isinstance(entry.get("parent"), str) and entry["parent"]:
             entry["parent"] = bound_space_id(entry["parent"], catalogue, own=own)
         target = bound_space_id(key, catalogue, own=own)
@@ -90,7 +92,7 @@ def bind_spaces(candidate, catalogue, own=False):
 
 
 def found_room(key, catalogue, own=False):
-    if key.startswith(SERVER_PREFIX):
+    if catalogue is not None and key.startswith(SERVER_PREFIX):
         return str(catalogue.server_ids.get(key[len(SERVER_PREFIX):], "")) or key
     return bound_key(key, catalogue, own=own)
 

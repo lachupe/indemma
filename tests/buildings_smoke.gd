@@ -435,13 +435,17 @@ func lid_fit_checks(map_path: String) -> void:
 						tall, placed.basis.get_scale().y])
 			var worst: float = 0.0
 			var walls := TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor), "placements")
-			if plan.is_empty() and not walls.is_empty():
+			var joined: bool = plan.is_empty() \
+				and (cluster["rooms"] as Array).any(func(member: Variant) -> bool: return str(member) != anchor)
+			if not plan.is_empty() or walls.is_empty():
+				for k: int in 2:
+					worst = maxf(worst, maxf(absf(corners[k].x - want[k].x), absf(corners[k].z - want[k].z)))
+			elif not joined:
 				worst = edges_missed(placed, walls, want[0].min(want[1]), want[0].max(want[1]),
 					open_sides(laid.catalogue, anchor, cluster["rooms"], drawn)
 						+ platform_ways(walls, cluster["rooms"].map(func(member: Variant) -> Dictionary: return laid.catalogue.room_table.exits(str(member)))))
-			else:
-				for k: int in 2:
-					worst = maxf(worst, maxf(absf(corners[k].x - want[k].x), absf(corners[k].z - want[k].z)))
+			if joined:
+				worst = maxf(worst, joined_house_miss(laid.catalogue, laid.overlay, cluster, placed, base, not walls.is_empty()))
 			if worst > 0.05:
 				off.append("%s %s (%s) %.2f" % [key, laid.catalogue.room_table.name_of(key), str(frame), worst])
 	var terraces: int = 0
@@ -483,6 +487,91 @@ func lid_fit_checks(map_path: String) -> void:
 	check(lowered > 0, "MAPEDIT.14: the map has lids over rooms drawn lower than full size: %d" % lowered)
 	check(high.is_empty(), "MAPEDIT.14: a lid over rooms drawn lower stands as low as they are (%d of %d do not): %s"
 		% [high.size(), lowered, high.slice(0, 10)])
+
+func joined_house_miss(world: MapCatalogue, visuals: MapOverlay, cluster: Dictionary, placed: Transform3D, base: Vector3,
+		tower_led: bool) -> float:
+	var roof := MapRoof.new()
+	roof.map_catalogue = world
+	roof.map_overlay = visuals
+	roof.read(cluster)
+	var anchor: String = roof.anchor_id
+	var over := HouseKitCrown.roofs_over(roof, anchor)
+	var lidded := TypedRead.dict(TypedRead.dict(over[0], "crown"), "at") if not over.is_empty() else {}
+	var towers := BuildingIndex.tower_bodies()
+	var stands: Array[String] = []
+	for room: String in roof.rooms:
+		if not stands.has(room) and not lidded.has(room) and not TypedRead.arr(TypedRead.dict(towers, room), "placements").is_empty():
+			stands.append(room)
+	if stands.is_empty():
+		roof.free()
+		return 0.0
+	var shifts: Dictionary[String, Vector3] = {}
+	var targets := HouseKitCrown.plans_on(roof, anchor, over)
+	for target: Dictionary in targets:
+		if not target.has("body_of") and not over.is_empty():
+			continue
+		var room := TypedRead.text(target, "body_of", anchor)
+		var rows := TypedRead.arr(TypedRead.dict(target, "crown"), "placements")
+		if not rows.is_empty() and rows != HouseKitCrown.annex_of(room):
+			shifts[room] = target["shift"]
+	var from: Vector3i = roof.cells[maxi(roof.rooms.find(anchor), 0)]
+	var worst: float = 0.0
+	var bodied: Dictionary[String, bool] = {}
+	var exits: Array = roof.rooms.map(func(member: String) -> Dictionary: return world.room_table.exits(member))
+	for room: String in stands:
+		if not shifts.has(room):
+			worst = INF
+			continue
+		var tower := TypedRead.dict(towers, room)
+		var walls := TypedRead.arr(tower, "placements")
+		var own := world.layout.rect_of(room)
+		bodied[room] = true
+		for member: String in TypedRead.arr(tower, "rooms"):
+			if roof.rooms.has(member):
+				own = own.merge(world.layout.rect_of(member))
+				bodied[member] = true
+		var low := base + on_ground(own.position, from)
+		var high := base + on_ground(own.end, from)
+		worst = maxf(worst, edges_missed(placed * Transform3D(Basis.IDENTITY, shifts[room]), walls, low.min(high), low.max(high),
+			open_sides(world, room, roof.rooms, own) + platform_ways(walls, exits)))
+	var rest: Dictionary[String, Rect2] = {}
+	var exposed: Array[String] = []
+	for i: int in roof.cells.size():
+		var room: String = roof.rooms[i]
+		if bodied.has(room):
+			continue
+		var square := Rect2(Vector2(roof.cells[i].x, roof.cells[i].y) - Vector2.ONE * 0.5, Vector2.ONE)
+		rest[room] = square.merge(rest[room]) if rest.has(room) else square
+		if roof.covered_cells.has(roof.cells[i]):
+			exposed.append(room)
+	if over.is_empty():
+		if not exposed.is_empty() and not HouseKitCrown.leaves_cells(roof, targets):
+			worst = INF
+	elif not exposed.all(func(room: String) -> bool: return over_roofs(over, room)):
+		worst = INF
+	if tower_led:
+		if not over.is_empty() and not lidded.is_empty():
+			var block := TypedRead.text(TypedRead.dict(over[0], "crown"), "block")
+			var stored: Vector3 = placed * (over[0]["shift"] as Vector3)
+			var meant := base + on_ground(world.layout.centre_of(block), from)
+			worst = maxf(worst, maxf(absf(stored.x - meant.x), absf(stored.z - meant.z)))
+		for room: String in rest:
+			var rect := world.layout.rect_of(room)
+			for pair: Array in [[rest[room].position, rect.position], [rest[room].end, rect.end]]:
+				var laid_on: Vector3 = placed * on_ground(pair[0], from)
+				var meant := base + on_ground(pair[1], from)
+				worst = maxf(worst, maxf(absf(laid_on.x - meant.x), absf(laid_on.z - meant.z)))
+	roof.free()
+	return worst
+
+func over_roofs(over: Array[Dictionary], room: String) -> bool:
+	return over.any(func(target: Dictionary) -> bool:
+		var crown := TypedRead.dict(target, "crown")
+		var at := TypedRead.dict(crown, "at")
+		return at.has(room) if not at.is_empty() else TypedRead.arr(crown, "rooms").has(room))
+
+func on_ground(point: Vector2, from: Vector3i) -> Vector3:
+	return Vector3((point.x - from.x) * Grid.SIZE, 0.0, -(point.y - from.y) * Grid.SIZE)
 
 func edges_missed(placed: Transform3D, walls: Array, low: Vector3, high: Vector3, open: Array[int]) -> float:
 	var middle: Vector3 = (low + high) * 0.5

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.shared import edge_way, gate_tower, walk_opening
+from bake.shared import edge_way, gate_tower, hand_front, walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
 from bake.edges import door_look, doorway_openings, doors, kit_face, portal_look, portals, way_opening
@@ -30,7 +30,6 @@ LAND_PIECES = (portal_look.PIECE_CUT, portal_look.PIECE_INSET)
 WINDOW_STEP = 0.001
 TOUCHING = 0.001
 MEASURED_LATER = "WayObject; a model whose face has a measured leaf takes it (way_records.set_walls())"
-HAND_ALONG_MOST = 8.0 - 5.5 / 2.0
 
 
 def part(e, name):
@@ -105,7 +104,7 @@ def front_along(e, f, length=1.0):
     front = part(portal, "hand_front")
     if str(portal.get("face", "")) != f or "along" not in front or portal.get("gated", False):
         return None
-    return min(max(float(front["along"]) / length, -HAND_ALONG_MOST), HAND_ALONG_MOST)
+    return hand_front.along(front["along"], length)
 
 
 def reaches_over(rect, other, side):

@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import records
 import task_index
+import ticket_ids
 
 
 def row(ident, priority="P1", status="open", title="A title", kind="fix"):
@@ -320,6 +321,7 @@ class Scratch:
         task_index.load.__defaults__ = (root, None)
         task_index.find.__defaults__ = (root,)
         sys.argv = [str(root / "tools/task_index.py"), *args]
+        ticket_ids.SAID.clear()  # each command is a process of its own; here they share one
         os.chdir(clone)
         code = 0
         try:
