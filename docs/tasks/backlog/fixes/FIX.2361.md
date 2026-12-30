@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-30
 
 Request: the user, 2026-12-30: "I want them ticketed". From the red tests of package wide1229b (FIX.2357). side_one_drawer_smoke, 899 flat pieces, for example side 13164:north|13165:south. Fix exists: fix/red-cavewalls-1229 @ 1ddb87927a, merged in integration/bake2-1230; needs no rebake of its own.
+
+## Decisions and evidence
+
+30 Dec, measured on main a4ff71d72f, rented run main-1230-084650-1136930: green: side_one_drawer_smoke, 25 checks. Left: an independent review that the check still means the same and that the place is cured.
