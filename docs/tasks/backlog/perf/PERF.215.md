@@ -54,3 +54,7 @@ next login reads the drawn figure.
 
 Updated: 2026-12-30 CET
 Next action: name the parts of the refresh with the arrival probe
+
+## Note 2026-12-30
+
+Branch perf/215-discovery-refresh-1230 @ 058f9af7c1, handed over 2026-12-30. Cause: every Discovery refresh worked out all house plans again, though they do not depend on what is discovered, and built every house round the body in one frame. Now the plans stand while the map, layout, land, sides and edges do; houses wait for the window's frames; thrown-away tables are cleared on a worker. Headless on the loaded rented machine, one run each: the refresh 1749 to 230 ms, the login frame 2890 to 1475 ms, a repeated refresh 810 to 182 ms. 15797 lines of what is drawn: none differ (minimap: the first 6000 squares). Not met: no frame over 250 ms. Left in the login frame: side_draw.under_body 666 ms (PERF.205, first arrival), step.bounds 327, step.surround 111, entrances 51 and the refresh's own 47. Not done: timing scopes for every part over 50 ms. No drawn login on the laptop yet. Possible follow-up from the review: LocalSpaces.resync_spaces() still builds every waiting house at once when a way is learned meanwhile (as main does).
