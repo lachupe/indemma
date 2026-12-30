@@ -84,11 +84,44 @@ static func room_well(catalogue: MapCatalogue, id: String, storey: int, origin: 
 	if FrameLandFile.of(catalogue).water_under(layout.frame_of(id), layout.rect_of(id)):
 		return found
 	var anchor: Dictionary = RoomAnchors.placed_ways(catalogue, id, ["down"]).get("down", {})
-	if anchor.is_empty() or not WayShape.has_down_opening(anchor) or layout.ground.surfaced(id):
+	if anchor.is_empty() or layout.ground.surfaced(id) or not RoomFloor.cuts_down(catalogue, id, patch):
 		return found
-	if not RoomFloor.cuts_down(catalogue, id, patch):
+	if anchor.has("ground_way"):
+		return ground_wells(catalogue, id, storey, origin, anchor)
+	if not WayShape.has_down_opening(anchor):
 		return found
 	if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, "down"):
 		return found
 	found.append(shell_well(anchor, GroundTable.pose_of(layout.rect_of(id), storey, origin)))
 	return found
+
+static func ground_wells(catalogue: MapCatalogue, id: String, storey: int, origin: Vector3i, anchor: Dictionary) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	var store: TileStore = TileStore.of(catalogue)
+	if not store.frame_of.has(id) or WayShape.arrow_only(anchor) or bool((anchor["ground_way"] as Dictionary).get("land", false)):
+		return found
+	var to_window := Vector2(-origin.x, origin.y) * Grid.SIZE
+	var hidden: Array[String] = CaveSecretFaces.floor_ways(store, id, storey)
+	var open: bool = hidden.is_empty() and not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, "down")
+	for way: String in hidden:
+		if not CaveSecretFaces.known(catalogue, way):
+			continue
+		if CaveSecretFaces.walked(catalogue, way):
+			var cut: Rect2 = CaveSecretFaces.floor_rect(store, id, way)
+			found.append(Rect2(cut.position + to_window, cut.size))
+		else:
+			open = true
+	if open:
+		var course: Rect2 = course_rect(anchor["ground_way"])
+		if course.has_area():
+			found.append(Rect2(course.position + to_window, course.size))
+	return found
+
+static func course_rect(way: Dictionary) -> Rect2:
+	var points: PackedVector3Array = way.get("profile", PackedVector3Array())
+	if points.is_empty():
+		return Rect2()
+	var box := Rect2(Vector2(points[0].x, points[0].z), Vector2.ZERO)
+	for point: Vector3 in points:
+		box = box.expand(Vector2(point.x, point.z))
+	return box.grow(WayShape.width() * 0.5 + WayShape.opening_margin())
