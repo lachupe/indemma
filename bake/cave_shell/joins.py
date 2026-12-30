@@ -195,11 +195,11 @@ def cheek(f, line, end, sign, wall):
     return at, deepest
 
 
-def cheek_face(line, at, deepest, inner, heights):
+def cheek_face(line, at, deepest, inner, heights, lap=CHEEK_BEHIND):
     across = np.linspace(0.0, 1.0, max(2, int(np.ceil(deepest / CHEEK_STEP)) + 1))
     n, placed = len(across), []
     for h in heights:
-        from_ = min(inner(h) - CHEEK_BEHIND, deepest - CHEEK_BEHIND)
+        from_ = min(inner(h) - lap, deepest - CHEEK_BEHIND)
         x, y = line.at(np.full(n, at), from_ + (deepest - from_) * across)
         placed.append(np.stack([x, np.full(n, h), -y], axis=1))
     return np.concatenate(placed), n
