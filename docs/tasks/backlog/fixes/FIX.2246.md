@@ -147,3 +147,7 @@ fix/2246-loose-pieces-1230 @ 76f83188f8187f39edeb29d156d7e89df1eba2b4, on top of
 ## Loose pieces reviewed 2026-12-31
 
 Reviews (not the builder) on 76f83188f8: LAND, ready for a first Godot run (storage/reviews-1230/review-2246-loose-pieces.md). Its one suggestion is built: loose_stone_smoke now lays whole cave floors, tip 0ca9db9af6fb508e53b02df91915a6fc40523591, not run yet. Second look before the run asked of bc410bdf.
+
+## Note 2026-12-31
+
+31 Dec: hewn walls outside Moria: fix/2246-hewn-vote-1230 @ 5d03cfd007 ready for the next bake after review and mends (rooms move to the cave shell or to built walls by their words). Old kit fallbacks: fix/2246-old-kit-fallbacks-1230, being mended after review. Loose pieces: fix/2246-loose-pieces-1230. Hewn faces that remain are in storage/topics/hewn-out-1230/BUILT.md and REVIEW.md, so the ticket stays open.
