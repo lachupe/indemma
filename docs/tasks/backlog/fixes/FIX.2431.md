@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["9e048af6701b227dae6806e7811365ef"]
+verification: {"scenario": "Round 101331 no room hangs above the ground"}
+topic_plan: "self"
+fast_check: "a check of the rule that fails before the fix"
+deep_check: "landing gate and a picture from the stored camera"
 ---
 
 # FIX.2431 — Rivendell: rooms round the Path Bordered by Pine Trees hang in the air with no terrain under them
