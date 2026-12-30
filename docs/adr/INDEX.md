@@ -124,6 +124,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0553 — The land near the camera is read from pictures the bake draws](0553-the-land-near-the-camera-is-read-from-pictures-the-bake-draws.md) · accepted · land, shaders, bake, perf, graphics
 - [0555 — The land place file ships in four parts, whole tiles to a part](0555-land-place-file-in-parts.md) · accepted · bake, release, land, perf
 - [0601 — Quiet play drops to about 30 frames a second while the scene is missing something](0601-quiet-play-drops-to-about-30-frames-a-second-while-the-scene-is-missin.md) · accepted · perf, streaming
+- [0614 — Every landed bake is kept as a release file of its own](0614-every-landed-bake-is-kept-as-a-release-file-of-its-own.md) · accepted · store, release, bake, tooling
 
 ## Land, layout and sides
 
@@ -357,7 +358,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538, 0563, 0585, 0589, 0590
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489, 0540
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568, 0596, 0610
+- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553, 0555, 0568, 0596, 0610, 0614
 - **blue-mountains**: 0087, 0479, 0490
 - **bridges**: 0332, 0506, 0557, 0610
 - **bugs**: 0019
@@ -458,7 +459,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **ratchets**: 0518
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
 - **references**: 0075, 0124
-- **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477, 0537, 0555, 0572
+- **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477, 0537, 0555, 0572, 0614
 - **render**: 0271, 0465, 0477, 0478, 0527, 0536, 0539, 0561, 0576, 0611
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538, 0552, 0563, 0585, 0600, 0602
 - **repositories**: 0470, 0514
@@ -488,7 +489,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **spending**: 0484, 0485
 - **stabilize**: 0417
 - **start-up**: 0209, 0271, 0465, 0469, 0477, 0478, 0486, 0536, 0539, 0561, 0576
-- **store**: 0254, 0265, 0289, 0291, 0312, 0350, 0457, 0458, 0459, 0461, 0464, 0466, 0467, 0472, 0485
+- **store**: 0254, 0265, 0289, 0291, 0312, 0350, 0457, 0458, 0459, 0461, 0464, 0466, 0467, 0472, 0485, 0614
 - **streaming**: 0428, 0463, 0469, 0476, 0532, 0573, 0575, 0601
 - **studies**: 0204
 - **surface**: 0467
@@ -497,7 +498,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **tests**: 0173, 0212, 0223, 0450, 0471, 0490, 0513, 0518, 0544
 - **theme**: 0489
 - **tickets**: 0222, 0296, 0365, 0448, 0509, 0511, 0519, 0521, 0522, 0549
-- **tooling**: 0022, 0173, 0437, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522, 0537, 0549, 0550, 0572
+- **tooling**: 0022, 0173, 0437, 0457, 0474, 0475, 0477, 0507, 0509, 0510, 0512, 0516, 0517, 0519, 0521, 0522, 0537, 0549, 0550, 0572, 0614
 - **tools**: 0220
 - **transcript**: 0433, 0595
 - **trees**: 0432, 0440, 0503, 0560, 0587
