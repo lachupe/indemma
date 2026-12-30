@@ -766,8 +766,6 @@ static func bodies_of(view: Node3D) -> Array[Node3D]:
 			var marks_object: Object = marks
 			if TypedRead.flag_of(marks_object.call("owns", spatial)):
 				continue
-		if spatial is MeshInstance3D and (spatial as MeshInstance3D).mesh is TorusMesh:
-			continue
 		found.append(spatial)
 	return found
 

@@ -289,7 +289,7 @@ func set_enabled(on: bool) -> void:
 func update_light(lighting: MapLighting) -> void:
 	if not visible:
 		return
-	var exposure: float = float(lighting.shown.get("exposure", 0.0))
+	var exposure: float = float(lighting.sky_view.get("exposure", 0.0))
 	var values: Dictionary = lighting.dome.values
 	var tint: Color = lighting.tint()
 	material.set_shader_parameter("fade", fade_of(lighting.closeness(), exposure))

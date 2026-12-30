@@ -957,7 +957,7 @@ func update_views() -> void:
 	var lighting: MapLighting = parent.get("lighting") as MapLighting if parent != null else null
 	if lighting == null:
 		return
-	city.haze(lighting.shown.get("horizon", SkyModel.DAY_HORIZON) as Color)
+	city.haze(lighting.sky_view.get("horizon", SkyModel.DAY_HORIZON) as Color)
 	var tint: Color = lighting.tint()
 	var values: Dictionary = lighting.dome.values
 	for node: Node3D in views.values():

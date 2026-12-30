@@ -926,7 +926,8 @@ func frame_view() -> void:
 	var height: float = ports.body.rig.camera.size
 	if ports.body.rig.camera.projection == Camera3D.PROJECTION_PERSPECTIVE:
 		height *= maxf(1.0, 1.6 / aspect)
-	ports.body.rig.camera.v_offset = -ports.ui.hud.view_lift() * height
+	var lift: float = 0.0 if mouse_looks() else ports.ui.hud.view_lift()
+	ports.body.rig.camera.v_offset = -lift * height
 
 func set_first_person(on: bool, to: StringName = &"") -> void:
 	if on == ports.body.first_person():
@@ -1034,7 +1035,8 @@ func keep_map_pointer(tree: SceneTree = null) -> void:
 func pointer_wanted(tree: SceneTree) -> bool:
 	if _free_hold != null and not _free_hold.ended:
 		return true
-	return tree != null and DialogStack.needs_pointer(tree)
+	return tree != null and (DialogStack.needs_pointer(tree) or ports.ui.viewport().get_embedded_subwindows().any(
+		func(window: Window) -> bool: return window is PopupMenu and window.visible))
 
 ## Puts the first-person camera in this figure's eyes, and hides that figure and only that one:
 ## during a peek the body stays in sight where it was left.

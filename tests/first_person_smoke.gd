@@ -667,5 +667,13 @@ func third_person_mouse() -> void:
 	controller.set_third_mouse_look(false)
 	await settle(1)
 	check(not app.camera_controller.look.looking and not app.hud.crosshair.visible, "unticked, the pointer is free at once")
+	app.rig.yaw += 1.0
+	app.rig.update_camera()
+	await settle(2)
+	var ahead: Vector3 = -app.rig.camera.global_basis.z
+	var seen: float = fposmod(atan2(ahead.x, -ahead.z), TAU)
+	check(is_equal_approx(app.hud.minimap.heading, seen) and app.hud.minimap.view_arrow().size() == 3,
+		"in third person the minimap points where the camera looks: %f, the camera %f" % [app.hud.minimap.heading, seen])
 	controller.focus_room()
 	await settle(3)
+	check(is_nan(app.hud.minimap.heading), "and the high view shows no looking direction")

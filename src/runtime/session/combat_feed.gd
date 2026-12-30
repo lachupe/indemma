@@ -41,8 +41,6 @@ signal self_changed(event: Dictionary)
 ## or empty. CombatDirector.on_move_refused() stumbles the figure -- the mount, for a mount's
 ## refusal -- and says refusal_words() beside the player and on the room panel's line.
 signal move_refused(reason: String, obstacle: String, event: Dictionary)
-## A bash that missed: `attacker` lost their balance and is on the ground, `target` is not.
-## CombatDirector.on_bash_dodged() floors the one and has the other dodge.
 signal bash_dodged(attacker: String, target: String, event: Dictionary)
 ## Somebody got over being bashed: the player, "Your head stops stinging.", or with `who` naming
 ## them somebody else, "X seems to have recovered his senses." CombatDirector.on_bash_recovered()

@@ -65,14 +65,19 @@ func is_open() -> bool:
 func open() -> void:
 	load_kept()
 	window.open()
+	if skills != null and skills.playing and ctx != null and ctx.session.readers != null:
+		var queries: DialogQueries = ctx.session.readers.dialog_queries
+		if queries != null and not queries.is_fresh("skills") and ctx.session.gate.auto_wait().is_empty():
+			if not skills.outstanding():
+				skills.ask()
 
 func close() -> void:
 	window.visible = false
 
-## A table came, or what is known changed: kept for the character, once MUME's own table is there.
+## A table came, or what is known changed: kept for the character, once MUME's own whole table is there.
 func on_changed() -> void:
 	load_kept()
-	if skills == null or not skills.known or character().is_empty():
+	if skills == null or not skills.known or not skills.whole or character().is_empty():
 		return
 	var kept: Dictionary = skills.snapshot()
 	kept["saved"] = Time.get_date_string_from_system()

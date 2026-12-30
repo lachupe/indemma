@@ -3,8 +3,6 @@ extends RefCounted
 
 var view: EntityView
 var _solid: Dictionary[int, Array] = {}
-var _ring_material: StandardMaterial3D
-var _ring_node: MeshInstance3D = null
 var target_ring: MeshInstance3D
 var chosen_ring: MeshInstance3D
 var bond_ring: MeshInstance3D
@@ -35,6 +33,8 @@ const SHELLS: Dictionary[String, Dictionary] = {
 const SHELL_STEPS: int = 4
 const SHELL_IN: float = 0.6
 const SHELL_OUT: float = 0.5
+## A prop's overlay under its highlight, kept on the mesh while the highlight lies over it.
+const UNDER_HIGHLIGHT: StringName = &"under_highlight"
 
 func _init(figure: EntityView) -> void:
 	view = figure
@@ -43,42 +43,9 @@ func owns(child: Node) -> bool:
 	return child == target_ring or child == chosen_ring or child == bond_ring
 
 func forget_body() -> void:
-	_ring_node = null
-	_ring_material = null
 	_overlaid.clear()
 	_laid = null
 	_hover = null
-
-func mark(tint: Color) -> void:
-	if not view.stylised:
-		return
-	var ring := MeshInstance3D.new()
-	var disc := ShapeLibrary.make_torus(0.38, 0.44, 16)
-	ring.mesh = disc
-	var material := StandardMaterial3D.new()
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(tint, RING_ALPHA)
-	material.emission_enabled = true
-	material.emission = tint
-	material.emission_energy_multiplier = 0.3
-	ring.material_override = material
-	ring.position.y = 0.04
-	DrawReach.none(ring)
-	view.add_child(ring)
-	_ring_material = material
-	_ring_node = ring
-
-const RING_ALPHA: float = 0.5
-
-func set_ring_tint(tint: Color) -> void:
-	if _ring_material == null:
-		return
-	_ring_material.albedo_color = Color(tint, RING_ALPHA)
-	_ring_material.emission = tint
-
-func set_ring_shown(on: bool) -> void:
-	if _ring_node != null:
-		_ring_node.visible = on
 
 func set_targeted(on: bool) -> void:
 	if on and target_ring == null:
@@ -94,11 +61,15 @@ func set_chosen(on: bool) -> void:
 		chosen_ring.visible = on
 
 func pick_ring(mesh: Mesh, colour: Color, lift: float) -> MeshInstance3D:
+	var ring: MeshInstance3D = ring_piece(mesh, colour)
+	ring.position.y = lift
+	view.add_child(ring)
+	return ring
+
+static func ring_piece(mesh: Mesh, colour: Color) -> MeshInstance3D:
 	var ring := MeshInstance3D.new()
 	ring.mesh = mesh
 	ring.material_override = MaterialLibrary.standard(colour, 1.0, MaterialLibrary.UNSHADED)
-	ring.position.y = lift
-	view.add_child(ring)
 	return ring
 
 static func dashed_ring() -> ArrayMesh:
@@ -133,7 +104,7 @@ func set_spirit(on: bool) -> void:
 	var spirit_material: ShaderMaterial = MaterialLibrary.shaded(EntityView.SPIRIT_SHADER)
 	for node: Node in view.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
-		if mesh.get_parent() is FireView:
+		if mesh.get_parent() is FireView or owns(mesh):
 			continue
 		if on:
 			_solid[mesh.get_instance_id()] = [mesh.material_override, mesh.cast_shadow]
@@ -220,9 +191,31 @@ func set_hover(mat: Material) -> void:
 	_hover = mat
 	refresh_overlay()
 
-static func set_prop_overlay(mesh: MeshInstance3D, mat: Material) -> void:
-	if is_instance_valid(mesh):
-		mesh.material_overlay = mat
+static func highlight_prop(mesh: MeshInstance3D, mat: Material) -> void:
+	if not mesh.has_meta(UNDER_HIGHLIGHT):
+		mesh.set_meta(UNDER_HIGHLIGHT, [mesh.material_overlay])
+	mesh.material_overlay = mat
+
+static func lift_prop(mesh: MeshInstance3D, ours: Material) -> void:
+	if not mesh.has_meta(UNDER_HIGHLIGHT):
+		return
+	if mesh.material_overlay == ours:
+		mesh.material_overlay = prop_overlay_under(mesh)
+	mesh.remove_meta(UNDER_HIGHLIGHT)
+
+static func prop_overlay_under(shape: GeometryInstance3D) -> Material:
+	var under: Array = shape.get_meta(UNDER_HIGHLIGHT)
+	return under[0]
+
+## The overlay a prop wears of its own, a highlight over it or not.
+static func prop_overlay(shape: GeometryInstance3D) -> Material:
+	return prop_overlay_under(shape) if shape.has_meta(UNDER_HIGHLIGHT) else shape.material_overlay
+
+static func coat_prop(shape: GeometryInstance3D, mat: Material) -> void:
+	if shape.has_meta(UNDER_HIGHLIGHT):
+		shape.set_meta(UNDER_HIGHLIGHT, [mat])
+	else:
+		shape.material_overlay = mat
 
 func layer() -> Material:
 	var colour: Color = overlay_colour()
@@ -331,7 +324,8 @@ func _show_bond() -> void:
 		view.add_child(bond_ring)
 	var ring: Vector2 = EntityView.BOND_RING_PICKED if view.bond == EntityView.Bond.PICKED or view.peril else EntityView.BOND_RING
 	bond_ring.mesh = MaterialLibrary.shapes().torus(ring.x, ring.y, 24)
-	bond_ring.material_override = MaterialLibrary.standard(bond_colour(), 1.0, MaterialLibrary.UNSHADED)
+	bond_ring.material_override = MaterialLibrary.standard(Color(bond_colour(), EntityView.BOND_ALPHA), 1.0,
+		MaterialLibrary.UNSHADED | MaterialLibrary.ALPHA)
 	bond_ring.visible = true
 
 func set_affect(name: String, on: bool) -> void:
@@ -383,4 +377,5 @@ func overlaid() -> bool:
 static func warm_drawn() -> Array[Dictionary]:
 	return [{"material": MaterialLibrary.shaded(EntityView.SPIRIT_SHADER), "on": [ShaderWarmup.ON_FIGURES]},
 		{"material": MaterialLibrary.shaded(SHELL_SHADER), "on": [ShaderWarmup.ON_FIGURES]},
-		{"material": tint_material(), "on": [ShaderWarmup.ON_FIGURES]}]
+		{"material": tint_material(), "on": [ShaderWarmup.ON_FIGURES]},
+		{"piece": ring_piece(dashed_ring(), CHOSEN_COLOUR)}]

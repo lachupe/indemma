@@ -2,7 +2,6 @@ class_name GroupWindow
 extends PanelContainer
 
 const TITLE: String = "Group"
-const WIDTH: float = 460.0
 const SCALE_WORDS: Dictionary = {"small": "Small", "normal": "Normal", "large": "Large"}
 const STAND_WORDS: Dictionary = {"top": "Across the top", "left": "Down the side"}
 const NEW_WORDS: Dictionary = {"show": "Appear by themselves", "ask": "Wait until I enable them"}
@@ -12,8 +11,9 @@ const INTRODUCE_WORDS: String = "Introduce myself"
 const INTRODUCE_HINT: String = "Tells your group: %s\nWho plays with Indemma then sees the avatar and body you chose. Everybody else only reads the words."
 const ALONE_HINT: String = "There is nobody in your group to tell."
 const ABSENT_WORDS: String = "Not in the group"
+const PREFERRED_HEIGHT: float = 480.0
 
-var view: GroupView
+var view: GroupView = null
 var region: Callable
 var frames_shown: Callable
 var set_frames_shown: Callable
@@ -22,37 +22,102 @@ var greeting: Callable
 var introduce: Callable
 var focus_id: int = 0
 
-var title := HudStyle.label(TITLE, HudStyle.WINDOW_SIZE, &"title")
-var close_button := Button.new()
-var scroll := ScrollContainer.new()
-var rows := VBoxContainer.new()
-var column: VBoxContainer
+var shell := WindowShell.new()
+var title: Label = null
+var refresh_button: Button = null
+var close_button: Button = null
+var active_tab: String = "members"
+var members_scroll := ScrollContainer.new()
+var members_rows := VBoxContainer.new()
+var layout_scroll := ScrollContainer.new()
+var layout_rows := VBoxContainer.new()
+var rows: VBoxContainer = null
+var column: VBoxContainer = null
 var controls: Dictionary[String, Control] = {}
 var _filling: bool = false
 var _queued: bool = false
+var _target_rows: VBoxContainer = null
 
 func _init() -> void:
 	name = "GroupWindow"
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
-	var frame := VBoxContainer.new()
-	frame.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
-	add_child(frame)
-	close_button.name = "Close"
-	frame.add_child(HudStyle.window_head(title, close, [], close_button))
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	frame.add_child(scroll)
-	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
-	scroll.add_child(rows)
+	WindowPlace.fit(self, &"list", true)
+
+	add_child(shell)
+	shell.configure(TITLE, &"list", true)
+	title = shell.title_label
+	refresh_button = shell.refresh_button
+	close_button = shell.close_button
+	shell.set_refresh_state("Rebuild group list", true, false, true)
+	shell.refresh_requested.connect(refresh)
+	shell.close_requested.connect(close)
+	shell.reset_position_requested.connect(_on_reset_position)
+	shell.tab_selected.connect(select_tab)
+
+	shell.set_tabs([
+		{"id": "members", "label": "Members"},
+		{"id": "layout", "label": "Layout"},
+	], active_tab)
+
+	members_scroll.name = "MembersScroll"
+	members_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	members_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	members_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	members_rows.name = "MembersRows"
+	members_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	members_rows.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
+	members_scroll.add_child(members_rows)
+
+	layout_scroll.name = "LayoutScroll"
+	layout_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layout_rows.name = "LayoutRows"
+	layout_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout_rows.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
+	layout_scroll.add_child(layout_rows)
+
+	rows = members_rows
+	shell.set_body_single(members_scroll)
+
+func _exit_tree() -> void:
+	for scroll_pane: ScrollContainer in [members_scroll, layout_scroll]:
+		if is_instance_valid(scroll_pane) and scroll_pane.get_parent() == null:
+			scroll_pane.free()
+	view = null
+	region = Callable()
+	frames_shown = Callable()
+	set_frames_shown = Callable()
+	put_cards_back = Callable()
+	greeting = Callable()
+	introduce = Callable()
+
+func _on_reset_position() -> void:
+	WindowFrame.forget(self)
+	shell.set_reset_visible(false)
+
+func select_tab(tab_id: String) -> void:
+	if tab_id != "members" and tab_id != "layout":
+		return
+	active_tab = tab_id
+	shell.select_tab(active_tab, false)
+	if active_tab == "layout":
+		rows = layout_rows
+		shell.set_body_single(layout_scroll)
+	else:
+		rows = members_rows
+		shell.set_body_single(members_scroll)
 
 func bind(source: GroupView) -> void:
 	view = source
-	view.changed.connect(queue_refresh)
+	if view != null:
+		view.changed.connect(queue_refresh)
 
 func open(at_member: int = 0) -> void:
 	focus_id = at_member
+	if at_member > 0:
+		select_tab("members")
 	refresh()
 	DialogStack.present(self)
 	place()
@@ -64,8 +129,10 @@ func place() -> void:
 	if not is_inside_tree():
 		return
 	var area: Rect2 = region.call() if region.is_valid() else get_viewport_rect()
+	var wanted_w: float = minf(WindowPlace.class_width(&"list", area.size), area.size.x)
+	var wanted_h: float = minf(maxf(PREFERRED_HEIGHT, WindowPlace.class_min_height(&"list")), area.size.y)
 	position = area.position
-	size = Vector2(minf(WIDTH, area.size.x), area.size.y)
+	size = Vector2(wanted_w, wanted_h)
 	WindowFrame.settle(self, place)
 
 func queue_refresh() -> void:
@@ -76,21 +143,35 @@ func queue_refresh() -> void:
 func refresh() -> void:
 	_queued = false
 	if view == null:
+		shell.set_status("No group active")
 		return
 	_filling = true
 	controls.clear()
+	for box: VBoxContainer in [members_rows, layout_rows]:
+		for old: Node in box.get_children():
+			box.remove_child(old)
+			old.queue_free()
+
 	column = null
-	for old: Node in rows.get_children():
-		rows.remove_child(old)
-		old.queue_free()
+	_target_rows = members_rows
 	fill_greeting()
-	fill_layout()
 	fill_members()
+
+	column = null
+	_target_rows = layout_rows
+	fill_layout()
+
 	HudStyle.window_type(self)
 	_filling = false
-	var focused: Control = controls.get("member:%d" % focus_id)
-	if focused != null:
-		scroll.ensure_control_visible.call_deferred(focused)
+
+	var arranged: Array[Dictionary] = view.arranged()
+	var core_count: int = arranged.filter(func(row: Dictionary) -> bool: return row["tier"] == &"core").size()
+	shell.set_status("%d in group · %d core" % [arranged.size(), core_count])
+
+	if active_tab == "members":
+		var focused: Control = controls.get("member:%d" % focus_id)
+		if focused != null:
+			members_scroll.ensure_control_visible.call_deferred(focused)
 
 func fill_greeting() -> void:
 	if not greeting.is_valid():
@@ -107,18 +188,20 @@ func fill_greeting() -> void:
 func fill_layout() -> void:
 	section("Layout")
 	if frames_shown.is_valid():
-		check("frames", "Group frames", bool(frames_shown.call()), func(on: bool) -> void:
+		check("frames", "Group frames", TypedRead.flag_of(frames_shown.call(), true), func(on: bool) -> void:
 			if set_frames_shown.is_valid():
 				set_frames_shown.call(on))
 	var kept: Dictionary = view.settings()
+	var core_places: int = TypedRead.int_of(kept, "core_places", 0)
+	var most_shown: int = TypedRead.int_of(kept, "most_shown", core_places)
 	var places: Array = range(0, GroupView.CORE_MOST + 1)
-	choice("core_places", "Core places", places, places.map(func(n: int) -> String: return "%d" % n), int(kept["core_places"]))
-	var most: Array = range(int(kept["core_places"]), GroupView.SHOWN_MOST + 1)
-	choice("most_shown", "Most shown", most, most.map(func(n: int) -> String: return "%d" % n), int(kept["most_shown"]))
-	choice("size", "Card size", Array(GroupView.SIZES), Array(GroupView.SIZES).map(func(key: String) -> String: return SCALE_WORDS[key]), str(kept["size"]))
-	choice("stands", "Stands", Array(GroupView.STANDS), Array(GroupView.STANDS).map(func(key: String) -> String: return STAND_WORDS[key]), str(kept["stands"]))
+	choice("core_places", "Core places", places, places.map(func(n: int) -> String: return "%d" % n), core_places)
+	var most: Array = range(core_places, GroupView.SHOWN_MOST + 1)
+	choice("most_shown", "Most shown", most, most.map(func(n: int) -> String: return "%d" % n), most_shown)
+	choice("size", "Card size", Array(GroupView.SIZES), Array(GroupView.SIZES).map(func(key: String) -> String: return SCALE_WORDS[key]), TypedRead.text(kept, "size"))
+	choice("stands", "Stands", Array(GroupView.STANDS), Array(GroupView.STANDS).map(func(key: String) -> String: return STAND_WORDS[key]), TypedRead.text(kept, "stands"))
 	var news: Array = [GroupView.NEW_SHOW, GroupView.NEW_ASK]
-	choice("new_members", "New members", news, news.map(func(key: String) -> String: return NEW_WORDS[key]), str(kept["new_members"]))
+	choice("new_members", "New members", news, news.map(func(key: String) -> String: return NEW_WORDS[key]), TypedRead.text(kept, "new_members"))
 	var reset: Button = HudStyle.window_button(null, "Reset", &"", func() -> void:
 		view.reset()
 		if put_cards_back.is_valid():
@@ -130,14 +213,15 @@ func fill_layout() -> void:
 func fill_members() -> void:
 	var arranged: Array[Dictionary] = view.arranged()
 	var kept: Dictionary = view.settings()
+	var core_places: int = TypedRead.int_of(kept, "core_places", 0)
 	for tier: StringName in SECTIONS:
 		var members: Array[Dictionary] = arranged.filter(func(row: Dictionary) -> bool: return row["tier"] == tier)
 		if members.is_empty() and tier != &"core":
 			continue
-		members.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["place"]) < int(b["place"]))
+		members.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return TypedRead.int_of(a, "place") < TypedRead.int_of(b, "place"))
 		var heading: String = "%s · %d" % [SECTION_WORDS[tier], members.size()]
 		if tier == &"core":
-			heading = "%s · %d of %d places" % [SECTION_WORDS[tier], members.size(), int(kept["core_places"])]
+			heading = "%s · %d of %d places" % [SECTION_WORDS[tier], members.size(), core_places]
 		section(heading)
 		for row: Dictionary in members:
 			member_row(row)
@@ -146,18 +230,19 @@ func fill_members() -> void:
 		return
 	section("%s · %d" % [ABSENT_WORDS, absent.size()])
 	for row: Dictionary in absent:
-		var forget: Button = HudStyle.window_button(null, "Forget", &"", func() -> void: view.forget(str(row["name"])))
-		var made: SettingsWindow.Row = SettingsWindow.row("%s · %s" % [str(row["name"]), choice_name(StringName(str(row["as"])))], forget)
+		var member_name: String = TypedRead.text(row, "name")
+		var forget: Button = HudStyle.window_button(null, "Forget", &"", func() -> void: view.forget(member_name))
+		var made: SettingsWindow.Row = SettingsWindow.row("%s · %s" % [member_name, choice_name(StringName(TypedRead.text(row, "as")))], forget)
 		column.add_child(made)
-		controls["absent:%s" % GroupView.key_of(str(row["name"]))] = forget
+		controls["absent:%s" % GroupView.key_of(member_name)] = forget
 
 static func choice_name(choice: StringName) -> String:
 	return str(GroupFrames.CHOICE_WORDS.get(choice, String(choice)))
 
 func member_row(row: Dictionary) -> void:
-	var id: int = int(row["id"])
+	var id: int = TypedRead.int_of(row, "id")
 	var member: Dictionary = view.state.member_of(id) if view.state != null else {}
-	var named: String = str(row["name"])
+	var named: String = TypedRead.text(row, "name")
 	var picker := OptionButton.new()
 	picker.name = "Shown%d" % id
 	picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -177,7 +262,7 @@ func section(words: String) -> void:
 	column = VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	rows.add_child(column)
+	_target_rows.add_child(column)
 	HudStyle.group_heading(column, words)
 
 func choice(key: String, words: String, values: Array, names: Array, current: Variant) -> OptionButton:

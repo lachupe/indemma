@@ -4310,6 +4310,10 @@ package). MMapper never sends `prac` by itself: a frontend that wants the skills
 after login, with `MMapper.Input.Quiet {"text":"prac"}` (section 36), which keeps the table out of the terminal
 and answers MUME's pager. Replayed as last sent; forgotten with the rest of the replay cache.
 
+The page `help train` prints an example table under the same heading, and MMapper publishes it as this package, one
+row and no `sessionsLeft` (the live game, 2026-12-30). MUME's own table follows its sessions line, so Indemma drops a
+package without `sessionsLeft` (`MumeLink.dispatch`).
+
 #### `MMapper.Inn.Offer` (module `MMapper.Inn`), event, not replayed
 
 The innkeeper's quote to `offer` or `rent`: `'It will cost you 12 gold coins, 5 silver pennies, and
