@@ -173,9 +173,9 @@ func _init() -> void:
 			_queued_move.clear()
 		if status == "unknown" and _operation_mutates and operations.last_lines.size() > 0:
 			note_unread(operations.last_command, str(operations.last_lines.back()))
-		if status != "unknown":
+		if status != "unknown" and _operation_mutates:
 			_get_carried = -1
-		if _get_carried >= 0 and window.visible:
+		if _operation_mutates and _get_carried >= 0 and window.visible:
 			window.say("Checking what arrived…")
 		elif _operation_mutates or status != "observed":
 			window.say(message, HudStyle.ink(null, &"warning") if status != "observed" else HudStyle.ink(null, &"text"))

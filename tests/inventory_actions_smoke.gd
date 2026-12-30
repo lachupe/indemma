@@ -111,6 +111,7 @@ func run() -> void:
 	await check_sync()
 	await check_get_unrecognised(true)
 	await check_get_unrecognised(false)
+	await check_get_unrecognised(true, true)
 	app.queue_free()
 	await settle(2)
 	print("inventory_actions_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "all passed"])
@@ -442,7 +443,7 @@ func check_ground_click() -> void:
 	feed("MMapper.Room.Contents", {"serverId": 1, "seen": true, "entered": true, "objects": []})
 	state(0)
 
-func check_get_unrecognised(arrived: bool) -> void:
+func check_get_unrecognised(arrived: bool, tracked: bool = false) -> void:
 	var window: Variant = inventory.window
 	inventory.close()
 	inventory.forget()
@@ -455,6 +456,9 @@ func check_get_unrecognised(arrived: bool) -> void:
 	await drain()
 	var asked: Array[String] = drag(ground_row(3), {"role": "inventory", "index": -1})
 	check(asked == ["get helmet"], "unrecognised get: the helmet is asked for: %s" % [asked])
+	if tracked:
+		inventory.model.equipment_known = false
+	var read_tracked: bool = false
 	answer("get helmet", "unknown", [], ["You pick a metal helmet.", "MMapper: command observation timed out; refresh before retrying."])
 	check(not window.status.text.contains("timed out"), "unrecognised get: the timeout is not told before the listing is read: %s" % window.status.text)
 	var after: Array = [thing("a metal helmet"), thing("a dagger")] if arrived else [thing("a dagger")]
@@ -464,12 +468,14 @@ func check_get_unrecognised(arrived: bool) -> void:
 		elif quiet.out.get("text", "") in ["look", "examine"]:
 			answer_quiet("done", [])
 		elif inventory.operations.active and inventory.operations.command in ["equipment", "examine", "look"]:
+			read_tracked = read_tracked or inventory.operations.command == "equipment"
 			answer(inventory.operations.command, "observed", [])
 		if window.status.text.begins_with("State refreshed."):
 			break
 		await create_timer(0.1).timeout
 	check(window.status.text.begins_with("State refreshed.") and window.status.text.contains("timed out") != arrived,
 		"unrecognised get, %s: %s" % ["the thing came" if arrived else "nothing came", window.status.text])
+	check(not tracked or read_tracked, "unrecognised get: a tracked read finished before the listing")
 	inventory.close()
 	state(0)
 
