@@ -69,3 +69,7 @@ Measured on main on the rented machine, run main-1225-023519: the stage room.gem
 - check: gem_ready_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-176.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+30 Dec: the gems are readied one mesh or colour per call, landed with fix/bugfixing-nobake-1230c. Left: the crown of Weathertop stands in one call of 685.6 ms (headless); GemStand should give the list that GemReady repeats; nothing measured in play.
