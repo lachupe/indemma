@@ -40,3 +40,7 @@ Cause: <storage>/topics/after-bake2-1230/FAULTS.md section 3.
 ## Handoff / resume
 
 Updated: 2026-12-30. Being built on fix/seen-after-bake2-1230.
+
+## Note 2026-12-30
+
+Capture rooms: 3144 3145. Kennel word rule and room 3146 one storey down built on fix/seen-after-bake2-1230 (House kit); in review, goes with the next bake.
