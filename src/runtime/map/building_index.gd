@@ -212,7 +212,9 @@ static func crown_cluster(anchor: String, members: Array, keys: Dictionary, clus
 
 func renew_approaches() -> void:
 	if catalogue != null and catalogue.layout != null:
+		FrameBudget.begin(&"x.b.approaches")
 		catalogue.layout.ground.building_approaches = house_approaches.standing(catalogue, resolved(catalogue, "sockets"), kept_from, revealed_since)
+		FrameBudget.end(&"x.b.approaches")
 
 func compatible_plans(plans: Dictionary) -> Dictionary:
 	var candidates := {}

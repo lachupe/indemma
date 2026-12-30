@@ -507,14 +507,24 @@ func prepare_map() -> void:
 	if source == null or not source.ready():
 		return
 	_preparing = true
+	FrameBudget.begin(&"x.m.marks")
 	source.prepare_marks()
+	FrameBudget.end(&"x.m.marks")
+	FrameBudget.begin(&"x.m.entrances")
 	use_entrances(source.entrances())
+	FrameBudget.end(&"x.m.entrances")
 	_preparation = Preparation.new()
+	FrameBudget.begin(&"x.m.source")
 	_preparation.grid = source.preparation_source()
+	FrameBudget.end(&"x.m.source")
 	_preparation.everything = show_all
+	FrameBudget.begin(&"x.m.native")
 	_preparation.native_body = BandBodies.native_if_wanted()
+	FrameBudget.end(&"x.m.native")
 	_preparation.queued_usec = Time.get_ticks_usec()
+	FrameBudget.begin(&"x.m.start")
 	_preparation.task = Workers.start(_preparation.build, null, false, "Minimap.rooms")
+	FrameBudget.end(&"x.m.start")
 	set_process(true)
 
 func preparing() -> bool:
@@ -591,7 +601,9 @@ func use_entrances(ways: Array[Dictionary]) -> void:
 	_entrances_near.clear()
 
 func invalidate() -> void:
+	FrameBudget.begin(&"x.m.stop")
 	stop_preparation()
+	FrameBudget.end(&"x.m.stop")
 	_lines_into.clear()
 	_cells.clear()
 	_extent.clear()
@@ -599,8 +611,10 @@ func invalidate() -> void:
 	_entrances_near.clear()
 	_written_for.clear()
 	_marked_for.clear()
+	FrameBudget.begin(&"x.m.tiles")
 	forget_tiles()
 	place_tiles()
+	FrameBudget.end(&"x.m.tiles")
 	if _preload_enabled:
 		prepare_map()
 

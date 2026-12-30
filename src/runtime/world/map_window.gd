@@ -1929,7 +1929,9 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		mass.queue_free()
 	masses.clear()
 	RoomFill.halt_on(catalogue)
+	FrameBudget.begin(&"x.r.buildings")
 	buildings.configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts, HouseDoor.kept_from, DiscoveryPolicy.revealed_since)
+	FrameBudget.end(&"x.r.buildings")
 	surround.key = ""
 	aim_far()
 	_spaces_at_once = true

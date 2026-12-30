@@ -347,9 +347,13 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 	policy.found_doors_only = found_doors_only()
 	apply_sign_options(policy)
 	if full:
+		FrameBudget.begin(&"x.d.configure")
 		policy.configure(ports.map.catalogue(), ports.session.knowledge().data, discovery_enabled())
+		FrameBudget.end(&"x.d.configure")
 		# The Zones of the rooms found before count silently (FEAT.6, decision 8).
+		FrameBudget.begin(&"x.d.zones")
 		zones.count_found(ports.map.catalogue(), ports.session.knowledge())
+		FrameBudget.end(&"x.d.zones")
 		mob_panel.discovery_mode = policy.enabled
 		if mob_panel.visible:
 			mob_panel.show_selected()
@@ -359,13 +363,17 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 	var changed: Array[String] = visited.duplicate()
 	changed.append_array(learned)
 	if full and (was_enabled or policy.enabled):
+		FrameBudget.begin(&"x.d.minimap")
 		ports.ui.hud.minimap.invalidate()
+		FrameBudget.end(&"x.d.minimap")
 	elif not changed.is_empty():
 		ports.ui.hud.minimap.reveal(changed)
 	if ports.body_view.current.is_empty() or ports.map.window().catalogue == null:
 		return
 	if full:
+		FrameBudget.begin(&"x.d.settle")
 		settle_discovery_view()
+		FrameBudget.end(&"x.d.settle")
 		if was_enabled or policy.enabled:
 			ports.map.window().reload_visuals(true)
 	else:
@@ -398,7 +406,9 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 			ports.map.window().rebuild_rooms(rebuild)
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
 	if full:
+		FrameBudget.begin(&"x.d.prepare_base")
 		ports.map.terrain.prepare_base(ports.map.catalogue(), ports.map.window())
+		FrameBudget.end(&"x.d.prepare_base")
 	ports.ui.update_room_details()
 
 ## The rooms built beside the rooms `visited`, or leading into them, that speak of them now they are
