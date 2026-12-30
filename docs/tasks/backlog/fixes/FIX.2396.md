@@ -5,16 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "mume-7c"
+owner: "unassigned"
 verification: {"visual": "Seen from 5944 no door stands alone in the grass by the Caravanserai"}
 topic_plan: "self"
 fast_check: "a smoke or Python test the fixer names"
 deep_check: "picture at the camera of MAPEDIT.1611"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume-7c"]
-stage: "in-progress"
-branch: "fix/2396-loose-door-1230"
-worktree: "mume3d-me-door"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-door", "branch": "fix/2396-loose-door-1230", "started": "2026-12-30T10:31:08Z"}
 ---
 
 # FIX.2396 — A plank door stands alone in the grass by the Caravanserai, no wall around it (seen from 5944)
