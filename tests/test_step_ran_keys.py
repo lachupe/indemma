@@ -367,7 +367,7 @@ class RanKeys(unittest.TestCase):
     def test_a_question_over_a_kind_the_step_writes_afterwards_is_an_ordinary_child(self):
         self.steps["a"] = self.steps["a"]._replace(writes=("one.txt", "thing"))
         with mock.patch.dict(os.environ, {"ASK_THEN_PUT": "1"}), mock.patch.object(step_folders, "kind_writes", lambda tag: ("thing",) if tag == "a" else ()), \
-                mock.patch.object(step_folders, "file_writes", lambda tag: ("one.txt",)):
+                mock.patch.object(step_folders, "file_writes", return_value=("one.txt",)):
             self.run_step()
             self.assertNotIn("asked", self.held(), "the step wrote the kind after it asked: the question cannot be asked again over the same store")
             self.assertIn(self.name("asked_more.py"), self.held()["code"])
