@@ -11,9 +11,8 @@ const IN_ROCK: float = 0.3
 const STONE_LEAST: float = 0.6
 const SHUT_SHOWS: int = 5
 const STRETCHED: float = 1.5
-const IN_ROWS: float = 0.5
+const SIZES_SPREAD: float = 0.18
 const STONE_SEEN: float = 0.5
-const ROW_PERIODS := Vector3(0.2, 1.2, 0.01)
 const OPENING: float = 0.85
 const RAYS := Vector2i(17, 25)
 const SILL: float = 0.1
@@ -39,8 +38,8 @@ func run() -> void:
 	var bare: Array[String] = []
 	var few: Array[String] = []
 	var stretched: Array[String] = []
-	var coursed: Array[String] = []
-	var heights: Array[float] = []
+	var walled: Array[String] = []
+	var spread: Array[float] = []
 	var triangles: Array[int] = []
 	var built: Array[float] = []
 	var open_through: Array[String] = []
@@ -77,7 +76,7 @@ func run() -> void:
 			if laid_stones(view, direction).size() > 0:
 				shown_shut.append(named + ", found")
 			if shelled:
-				judge_shut(view, direction, shell.door_clear(room, direction), named, stretched, coursed, open_through, heights, triangles)
+				judge_shut(view, direction, shell.door_clear(room, direction), named, stretched, walled, open_through, spread, triangles)
 				time_build(view, direction, shell.door_clear(room, direction), built)
 			WayObject.hold_open(view, true)
 			await process_frame
@@ -93,17 +92,18 @@ func run() -> void:
 				few.append("%s: %d" % [named, big])
 			view.free()
 	policy.configure(map, {}, false)
-	heights.sort()
+	spread.sort()
 	triangles.sort()
 	var first_build: float = built[0] if not built.is_empty() else 0.0
 	built.sort()
 	if not built.is_empty():
-		print("heap_door_smoke: a shut heap has %d triangles (most %d) and builds in %.1f ms (most %.1f, first %.1f); rows measure %.2f (most %.2f)"
+		print("heap_door_smoke: a shut heap has %d triangles (most %d) and builds in %.1f ms (most %.1f, first %.1f); stone sizes spread %.2f (least %.2f)"
 				% [triangles[triangles.size() / 2], triangles[-1], built[built.size() / 2], built[-1], first_build,
-				heights[heights.size() / 2], heights[-1]])
-	print("heap_door_smoke: shut in a shell: stretched %d, in rows %d, seen through %d" % [stretched.size(), coursed.size(), open_through.size()])
+				spread[spread.size() / 2], spread[0]])
+	print("heap_door_smoke: shut in a shell: stretched %d, walled %d, seen through %d" % [stretched.size(), walled.size(), open_through.size()])
 	check(stretched.is_empty(), "shut, the heap is stones in their own proportions: %d are stretched, e.g. %s" % [stretched.size(), stretched.slice(0, 8)])
-	check(coursed.is_empty(), "shut, the stones do not lie in rows: %d do, e.g. %s" % [coursed.size(), coursed.slice(0, 8)])
+	check(walled.is_empty(), "shut, the stones are of many sizes, the big ones low, not coursed like a wall: %d are not, e.g. %s"
+			% [walled.size(), walled.slice(0, 8)])
 	check(open_through.is_empty(), "shut, the heap closes the opening: %d do not, e.g. %s" % [open_through.size(), open_through.slice(0, 8)])
 	print("heap_door_smoke: faces by kind %s; shown while shut %d, standing as one piece %d, hovering %d, in rock %d, in the way %d, no stones %d, fewer stones than shut %d"
 		% [tally, shown_shut.size(), standing.size(), hovering.size(), in_rock.size(), in_way.size(), bare.size(), few.size()])
@@ -137,8 +137,8 @@ func stones_of_size(view: MapRoomView, direction: String) -> int:
 			count += 1
 	return count
 
-func judge_shut(view: MapRoomView, direction: String, clear: Vector3, named: String, stretched: Array[String], coursed: Array[String],
-		open_through: Array[String], heights: Array[float], triangles: Array[int]) -> void:
+func judge_shut(view: MapRoomView, direction: String, clear: Vector3, named: String, stretched: Array[String], walled: Array[String],
+		open_through: Array[String], spread: Array[float], triangles: Array[int]) -> void:
 	for way: WayObject in WayObject.of_view(view):
 		if way.direction() != direction:
 			continue
@@ -150,10 +150,10 @@ func judge_shut(view: MapRoomView, direction: String, clear: Vector3, named: Str
 			var faces := PackedVector3Array()
 			gather(leaf, door.frame.affine_inverse() * leaf.transform, faces)
 			triangles.append(faces.size() / 3)
-			var rows: float = in_rows(faces)
-			heights.append(rows)
-			if rows > IN_ROWS:
-				coursed.append("%s: %.2f" % [named, rows])
+			var sizes: Vector2 = sizes_of_stones(faces)
+			spread.append(sizes.x)
+			if sizes.x < SIZES_SPREAD or sizes.y >= 0.0:
+				walled.append("%s: sizes spread %.2f, the bigger lie %.2f higher" % [named, sizes.x, sizes.y])
 			var shape := TriangleMesh.new()
 			shape.create_from_faces(faces)
 			for from: float in [-1.0, 1.0]:
@@ -180,7 +180,7 @@ func time_build(view: MapRoomView, direction: String, clear: Vector3, built: Arr
 	view.remove_child(holder)
 	holder.free()
 
-func in_rows(faces: PackedVector3Array) -> float:
+func sizes_of_stones(faces: PackedVector3Array) -> Vector2:
 	var welded: Dictionary[Vector3, int] = {}
 	var joined := PackedInt32Array()
 	var of := PackedInt32Array()
@@ -198,28 +198,31 @@ func in_rows(faces: PackedVector3Array) -> float:
 	for k: int in range(faces.size()):
 		var part: int = root_of(joined, of[k])
 		boxes[part] = boxes[part].expand(faces[k]) if boxes.has(part) else AABB(faces[k], Vector3.ZERO)
-	var front: Array[float] = []
-	var back: Array[float] = []
+	var stones: Array[Vector2] = []
 	for box: AABB in boxes.values():
 		if box.get_longest_axis_size() >= STONE_SEEN:
-			(front if box.get_center().z > 0.0 else back).append(box.get_center().y)
-	return minf(levelled(front), levelled(back))
+			stones.append(Vector2(box.get_longest_axis_size(), box.get_center().y))
+	if stones.size() < 2:
+		return Vector2.ZERO
+	stones.sort()
+	var mean: float = 0.0
+	for stone: Vector2 in stones:
+		mean += stone.x / stones.size()
+	var variance: float = 0.0
+	var higher: float = 0.0
+	var half: int = stones.size() / 2
+	for k: int in range(stones.size()):
+		variance += (stones[k].x - mean) ** 2 / stones.size()
+		if k < half:
+			higher -= stones[k].y / half
+		elif k >= stones.size() - half:
+			higher += stones[k].y / half
+	return Vector2(sqrt(variance) / mean, higher)
 
 func root_of(joined: PackedInt32Array, at: int) -> int:
 	while joined[at] != at:
 		at = joined[at]
 	return at
-
-func levelled(heights: Array[float]) -> float:
-	var most: float = 0.0
-	var period: float = ROW_PERIODS.x
-	while period <= ROW_PERIODS.y and not heights.is_empty():
-		var sum := Vector2.ZERO
-		for height: float in heights:
-			sum += Vector2.from_angle(TAU * height / period)
-		most = maxf(most, sum.length() / heights.size())
-		period += ROW_PERIODS.z
-	return most
 
 func gather(node: Node3D, local: Transform3D, faces: PackedVector3Array) -> void:
 	var piece := node as MeshInstance3D
