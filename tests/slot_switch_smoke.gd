@@ -254,7 +254,9 @@ func one_name_twice() -> void:
 
 func another_character() -> void:
 	var vitals: CharVitals = app.combat.targets.vitals
-	var first: String = vitals.character
+	var first: String = "Firstone"
+	vitals.character = first
+	skills.update()
 	typed("#slot 1 Rest=rest")
 	typed("#action >draw ^You draw a bow.=#slot 1 Shoot=shoot orc")
 	engine.hear("You draw a bow.")
