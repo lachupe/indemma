@@ -1,20 +1,20 @@
 ---
 id: "FIX.2390"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
+owner: "unassigned"
 verification: {"scenario": "The seven named smokes end green on the baked map"}
 topic_plan: "self"
 fast_check: "the seven named smokes"
 deep_check: "landing gate map tier"
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
-stage: "handed-over"
-branch: "fix/2390-map-reds-1230"
-worktree: "mume3d-red-2390"
-assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-red-2390", "branch": "fix/2390-map-reds-1230", "started": "2026-12-30T08:06:36Z"}
+landed: "9b8aab167d1d 2026-12-30"
+landed_work: "e8766e741776"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The seven named smokes end green on the baked map"
 ---
 
 # FIX.2390 — Map test reds after 0.6.0, no bake: stale tests and warm-up list (instance_cache, stairs, cover_house_floor, entrance_position, face_rows, props, warm_held)
