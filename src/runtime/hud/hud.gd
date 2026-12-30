@@ -149,6 +149,7 @@ var unread_banner: Control = null
 var mode_notice := UnreadBanner.new()
 
 func line_sent(text: String) -> void:
+	needs.line_sent(text)
 	var change: Array[String] = CharModes.change_of(text)
 	if change.is_empty():
 		return

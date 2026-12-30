@@ -14,6 +14,9 @@ var items: CharItemsScript
 var room: RoomContentsScript
 var fixed: FixedObjects
 var _offered: Dictionary = {}
+var _fill: Dictionary[String, String] = {}
+var _filled: Dictionary[String, bool] = {}
+var _room_id: int = -1
 
 func bind(buttons: QuickButtons, needs: EffectBubbles, carried: CharItemsScript, here: RoomContentsScript, fixtures: FixedObjects) -> void:
 	quick = buttons
@@ -21,6 +24,41 @@ func bind(buttons: QuickButtons, needs: EffectBubbles, carried: CharItemsScript,
 	items = carried
 	room = here
 	fixed = fixtures
+	follow(room.contents_changed, on_contents)
+	follow(items.inventory_changed, on_carried)
+	follow(items.equipment_changed, on_carried)
+	follow(items.carried_doubt_changed, rescan)
+	rescan()
+
+func follow(source: Signal, handler: Callable) -> void:
+	if not source.is_connected(handler):
+		source.connect(handler)
+
+func on_contents(_server_id: int, _objects: Array) -> void:
+	if room.server_id != _room_id or (room.server_id < 0 and room.entered and not room.from_event):
+		_filled.clear()
+	_room_id = room.server_id
+	rescan()
+
+func on_carried(_listed: Array) -> void:
+	rescan()
+
+func line_sent(text: String) -> void:
+	var into: String = FixtureVerbs.filled_by(text)
+	if into.is_empty() or _fill.is_empty():
+		return
+	_filled[into] = true
+	rescan()
+
+func rescan() -> void:
+	_fill.clear()
+	var water: String = FixtureVerbs.water_source(room.objects, fixed, items.classifier)
+	if not water.is_empty():
+		for held: Dictionary in items.carried_of("drink"):
+			if not _filled.has(FixtureVerbs.vessel(held)):
+				_fill["Fill · %s" % held["keyword"]] = FixtureVerbs.fill_command(water, held)
+				break
+	sync()
 
 func sync() -> void:
 	if items == null:
@@ -31,11 +69,9 @@ func sync() -> void:
 		var found: Array[Dictionary] = items.carried_of(str(row["category"])) if told.has(row["need"]) else ([] as Array[Dictionary])
 		if not found.is_empty():
 			wanted[str(row["label"]) % found[0]["keyword"]] = str(row["command"]) % [found[0]["place"], found[0]["word"]]
-	var water: String = FixtureVerbs.water_source(room.objects, fixed, items.classifier)
-	if not water.is_empty():
-		var vessels: Array[Dictionary] = items.carried_of("drink")
-		if not vessels.is_empty():
-			wanted["Fill · %s" % vessels[0]["keyword"]] = FixtureVerbs.fill_command(water, vessels[0])
+	if room.objects.is_empty() or (items.inventory.is_empty() and items.equipment.is_empty()):
+		_fill.clear()
+	wanted.merge(_fill)
 	for label: String in _offered.keys():
 		if not wanted.has(label):
 			if quick.entry_of(label) == _offered[label]:

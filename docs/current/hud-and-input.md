@@ -120,7 +120,9 @@ MAPEDIT.1792). Both take only a free place below every `#quick` button, send not
 ends or nothing carried answers it. In a room whose contents hold a water source (a fixture whose kind has `fill`),
 "Fill · WORD" offers the first drink container known to be carried or worn and sends what the thing card's Fill sends,
 `pour SOURCE WORD` (`pour SOURCE equipment.WORD` for a worn one; `FixtureVerbs`, MAPEDIT.1806). How full a container is,
-is not recorded, so it is offered whenever both are there.
+is not recorded: once a `pour` into a container was sent here, from any place (`Hud.line_sent()`), it is not offered again
+until the character has left the room, and the next carried one is. It follows the room's contents and the carried lists as
+they change.
 
 The same bar holds the saved place buttons (FEAT.370). `#quick -room [ID]|-mob WORD|-item WORD [-pri N] LABEL=COMMAND` is a
 rule of core.txt (`-char`: the character's file) that stands only while the body is in that room, a mob that answers to WORD

@@ -26,8 +26,17 @@ static func holds_water(kind: Dictionary) -> bool:
 	return "fill" in TypedRead.arr(kind, "verbs")
 
 static func fill_command(source: String, held: Dictionary) -> String:
-	var into: String = str(held["word"])
-	return "pour %s %s" % [source, "equipment." + into if held["place"] == "equipment" else into]
+	return "pour %s %s" % [source, vessel(held)]
+
+static func vessel(held: Dictionary) -> String:
+	var word: String = str(held["word"])
+	return "equipment." + word if held["place"] == "equipment" else word
+
+static func filled_by(command: String) -> String:
+	var words: PackedStringArray = command.to_lower().split(" ", false)
+	if words.size() != 3 or words[0].length() < 2 or not "pour".begins_with(words[0]) or words[2] == "out":
+		return ""
+	return words[2].trim_prefix("inventory.")
 
 static func water_source(objects: Array[Dictionary], fixed: FixedObjects, sorter: ItemClassifier) -> String:
 	for index: int in range(objects.size()):
