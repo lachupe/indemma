@@ -721,9 +721,8 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 			one["large"] = bool(one.get("large", false)) or catalogue.field(key, "terrain", "") == "CAVERN" \
 				or matches(WordLists.rx("room_ceiling.LARGE_WORDS"), RoomWords.joined(catalogue, key))
 		for name: String in halls:
-			var box: Rect2 = halls[name]["box"]
 			halls[name]["unseen"] = name.ends_with("|unseen")
-			halls[name]["axis"] = 1 if box.size.y > box.size.x + 0.01 else 0
+			halls[name]["axis"] = hall_axis(halls[name]["box"])
 			halls[name]["over"] = hall_over(halls[name]["under"])
 		kept = {"source": source, "halls": halls, "of_room": of_room}
 		overlay.set_meta(&"ceiling_halls", kept)
@@ -774,6 +773,8 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 				continue
 			if base_kind(catalogue, overlay, other) != kind or own_place(catalogue, other):
 				continue
+			if not stands_under(halls[name]["box"], catalogue.layout.rect_of(other)):
+				continue
 			joined[other] = name
 			var hall: Dictionary = halls[name]
 			hall["rooms"] = int(hall["rooms"]) + 1
@@ -785,6 +786,13 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 			(hall["under"] as Array).append(nearest)
 	for other: String in joined:
 		of_room[other] = joined[other]
+
+static func hall_axis(box: Rect2) -> int:
+	return 1 if box.size.y > box.size.x + 0.01 else 0
+
+static func stands_under(box: Rect2, rect: Rect2) -> bool:
+	var across: int = 0 if hall_axis(box) == 1 else 1
+	return minf(rect.end[across], box.end[across]) - maxf(rect.position[across], box.position[across]) > 0.01
 
 const OWN_PLACE_FLAGS: Array[String] = ["SHOP", "FOOD_SHOP", "PET_SHOP", "WEAPON_SHOP", "ARMOUR_SHOP", "RENT", "GUILD",
 	"SCOUT_GUILD", "MAGE_GUILD", "CLERIC_GUILD", "WARRIOR_GUILD", "RANGER_GUILD", "POSTMAN", "MAIL", "BANK"]
