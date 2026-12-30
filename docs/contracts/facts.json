@@ -12819,7 +12819,7 @@
   },
   {
    "id": "shell.hollow_closed",
-   "sees": "a cave's hollow seen from inside as one closed surface: floor, walls, ceiling and dark sheet meet edge to edge, the walls standing on the line the floor and the ceiling are cut to (their foot and head the floor's and the ceiling's edge), no sight line out through the lid or past a wall's foot, open only at a declared opening (a way's side into a built room, a void's column, a built room); a way's opening up or down is no declared opening: its lining stands on the cut edge's own points (ways.rim_loops(), ways.lining()), so the hollow is closed round it too; beside a way into a built room the floor runs on to the jamb behind the hollow's rounded corner (joins.corner_ends()) and an upright face stands between the jamb and the wall's cut end (joins.cheek()), so no look along the side goes between them",
+   "sees": "a cave's hollow seen from inside as one closed surface: floor, walls, ceiling and dark sheet meet edge to edge, the walls standing on the line the floor and the ceiling are cut to (their foot and head the floor's and the ceiling's edge), no sight line out through the lid or past a wall's foot, open only at a declared opening (a way's side into a built room, a void's column, a built room); a way's opening up or down is no declared opening: its lining stands on the cut edge's own points (ways.rim_loops(), ways.lining()), so the hollow is closed round it too; beside a way into a built room the floor runs on to the jamb behind the hollow's rounded corner (joins.corners()) and the wall goes on from each of its cut ends straight to the jamb (mesh.turned_to_jamb()), so no look along the side goes between them; beside a bank the jamb never stands proud of the side, since no rock may stand in the bank's room",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/mesh.py:build",
    "record": "the shell's tiles (floor, walls, walls_high, ceiling, dark: points shared on the file's grid)",
@@ -12844,7 +12844,7 @@
     "tests/test_cave_shell_closed.py",
     "tests/test_cave_shell_corners.py"
    ],
-   "drawn_check": "tests/test_cave_shell_closed.py test_the_hollow_is_closed_but_at_its_declared_openings (the built parts welded on the file's grid, as the tiles carry them: every edge used by two triangles but at a declared opening); the bake's own check, bake/cave_shell/step.py LOOSE_MOST",
+   "drawn_check": "tests/test_cave_shell_closed.py test_the_hollow_is_closed_but_at_its_declared_openings (the built parts welded on the file's grid, as the tiles carry them: every edge used by two triangles but at a declared opening); the bake's own check, bake/cave_shell/step.py LOOSE_MOST; tests/test_cave_shell_corners.py (looks straight down at both jambs of a way and along the side from a bank: the edges beside a declared opening, which the welded count leaves out)",
    "ticket": "FIX.796 step 3 (MAPEDIT.1261, REQ-69: 118902 Lofty Cavern's torn lid)",
    "state": "open"
   },

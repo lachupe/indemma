@@ -1,5 +1,6 @@
 import itertools
 import unittest
+import unittest.mock
 
 import numpy as np
 
@@ -63,17 +64,51 @@ class Corners(unittest.TestCase):
                     if f(np.array([side + 0.02]), np.array([middle + sign * along]))[0] >= 0.0:
                         continue
                     looks += 1
-                    self.assertTrue(seen(faces, np.array([side + 0.001, floor + up, -(middle + sign * along)]), np.array([off, -down, -0.8 * sign]), 60.0),
+                    look = np.array([off, -down, -0.8 * sign])
+                    eye = np.array([side, floor + up, -(middle + sign * along)]) - look * (0.3 / off)
+                    self.assertTrue(seen(faces, eye, look, 60.0),
                                     ((x, y), sign * along, up, off, down))
             self.assertGreater(looks, 100)
 
-    def test_the_sill_inside_an_opening_stays_as_it_was(self):
+    def test_every_cut_end_of_the_wall_beside_a_way_is_carried_to_the_jamb(self):
+        for _wet, _floor, f, _parts, side, middle in self.each():
+            ends, real = [], mesh.turned_to_jamb
+
+            def kept(*a, ends=ends, real=real):
+                ends.append((a[1], real(*a)))
+                return ends[-1][1]
+
+            with unittest.mock.patch.object(mesh, "turned_to_jamb", side_effect=kept):
+                mesh.build(f)
+            beside = [(cut, got) for cut, got in ends if abs(side - cut.points[0, 0]) < mesh.OPEN_NEAR and abs(-cut.points[0, 2] - middle) < C / 2]
+            self.assertGreaterEqual(len(beside), 2)
+            for cut, got in beside:
+                self.assertIsNotNone(got)
+                strip = np.concatenate([part[0] for part in got])
+                self.assertLess(np.abs(cut.points[:, None] - strip[None]).sum(axis=2).min(axis=1).max(), 1e-6)
+
+    def test_the_rock_beside_a_bank_never_stands_proud_of_its_side(self):
         line = joins.Side((8.0, -8.0, 8.0, 8.0), (-1, 0))
-        plain, _tri = joins.sill(line, (5.6, 10.4), lambda x, y: 0.1 * x + 0.05 * y, 0.0)
-        longer, _tri = joins.sill(line, (5.6, 10.4), lambda x, y: 0.1 * x + 0.05 * y, 0.0, ends=(4.0, 12.0))
-        kept = {tuple(p) for p in np.round(longer, 9)}
-        self.assertLessEqual({tuple(p) for p in np.round(plain, 9)}, kept)
-        self.assertGreater(len(longer), len(plain))
+        along = np.linspace(0.0, 16.0, 161)
+        for height in np.arange(0.0, 4.0, 0.25):
+            deep = [joins.relief(line, along, np.full(161, height), 3.0, np.full(161, 1.0), proud) for proud in (joins.PROUD, 0.0)]
+            self.assertGreaterEqual(float(deep[1].min()), 0.0)
+            self.assertTrue((deep[1] >= deep[0]).all())
+
+    def test_a_shaft_by_a_corner_shortens_that_corners_floor_alone(self):
+        line, gap = joins.Side((8.0, -8.0, 8.0, 8.0), (-1, 0)), (5.6, 10.4)
+
+        def open_hollow(x, y):
+            return np.abs(y) - 5.0
+
+        plain = joins.corners(open_hollow, line, gap, [])
+        self.assertEqual([reach for _span, reach in plain], [joins.SILL_IN] * 2)
+        self.assertEqual([span for span, _reach in plain], [tuple(np.clip(span, 0.0, line.length)) for span, _reach in plain])
+        x, y = line.at(12.0, 0.9)
+        held = joins.corners(open_hollow, line, gap, [(x - 0.4, y - 0.4, x, y + 0.4)])
+        self.assertEqual([span for span, _reach in held], [span for span, _reach in plain])
+        self.assertEqual(held[0][1], joins.SILL_IN)
+        self.assertLess(held[1][1], 0.9)
 
     def test_the_hollow_stays_closed_and_the_rock_keeps_out_of_the_hall(self):
         for _wet, _floor, f, parts, side, _middle in self.each():

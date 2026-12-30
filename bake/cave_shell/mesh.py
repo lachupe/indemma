@@ -1366,21 +1366,34 @@ def step_under(line, bottom, floor):
     return v, tri[:, ::-1]
 
 
-def cheeks(f, line, sign, at, deepest, built, over, back, seed, framed):
-    """((points, triangles), (points, triangles)) under and over the rock's top: the upright rock between a jamb and the cut end of the cave's wall
-    beside a way into a built room, looking along the side into the hollow (joins.cheek()): without it a look along the side goes between the
-    two. It laps a broken jamb a little and is flush with the flat one behind a framed doorway, so that no rock stands before the frame."""
-    px, py = line.at(np.full(3, at), np.linspace(0.0, deepest, 3))
-    top, _m, fl, _ce = rock_top(f, px, py, f(px, py), seed)
-    foot, head = float(np.minimum(water_bed(f, px, py, fl), built.floor).min()) - SINK, float(top.min()) + JAMB_OVER
+class Cut(NamedTuple):
+    """A column where the cave's wall is left out on one side of it (open_at()): its points from foot to head, how many of its rows stand
+    under the rock's top, and whether the wall goes on after it."""
+    points: np.ndarray
+    low: int
+    first: bool
+
+
+def cut_columns(gap, column):
+    after, before = gap & np.roll(gap, -1), gap & np.roll(gap, 1)
+    return [Cut(np.array([row[c] for row in column]), LOW_ROWS, bool(before[c])) for c in np.flatnonzero(after != before)]
+
+
+def turned_to_jamb(line, cut, runs, back, lap):
+    """((points, triangles), (points, triangles)) under and over the rock's top: the wall carried on from its cut end `cut` straight to the jamb
+    (`back`(along, height) deep) of the side `line`, or None where that end is not at one of its `runs`. The two met only in plan, and a look
+    along the side went between them."""
+    along = (cut.points[:, 0] - line.x0) * line.ux + (-cut.points[:, 2] - line.y0) * line.uy
+    deep = (cut.points[:, 0] - line.x0) * line.step[0] + (-cut.points[:, 2] - line.y0) * line.step[1]
+    if not (-OPEN_NEAR < deep[0] < OPEN_NEAR + CUT_PAST and any(a <= along[0] <= b for a, b in runs)):
+        return None
+    to = JAMB_OFF + np.array([float(back(np.array([a]), h)[0]) for a, h in zip(along, cut.points[:, 1], strict=True)]) - lap
+    v = joins.turned_in(line, cut.points, to, cut.first)
     out = []
-    for low, high in ((foot, head), (head, max(over, head))):
-        rows = face_rows(np.array([low]), np.array([high]))
-        v, n = joins.cheek_face(line, at, deepest, lambda h: JAMB_OFF + float(back(np.array([at]), h)[0]), np.linspace(low, high, rows + 1),
-                                0.0 if framed else joins.CHEEK_BEHIND)
-        tri = open_quads(0, rows if high - low > 1e-3 else 0, n)
-        front = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
-        out.append((v, tri[:, ::-1] if float((front[:, 0] * line.ux - front[:, 2] * line.uy).sum()) * sign > 0 else tri))
+    for low, high in ((0, cut.low), (cut.low, len(cut.points) - 1)):
+        part = v[2 * low:2 * (high + 1)]
+        tri = open_quads(0, high - low, 2)
+        out.append((part, tri[np.linalg.norm(np.cross(part[tri[:, 1]] - part[tri[:, 0]], part[tri[:, 2]] - part[tri[:, 0]]), axis=1) > 1e-9]))
     return tuple(out)
 
 
@@ -1461,7 +1474,7 @@ def deck_faces(f, seed, wall, roof):
     return out
 
 
-def jambs(f, seed=SEED, wall=None):
+def jambs(f, seed=SEED, wall=None, cuts=()):
     from bake.cave_shell.ways import shaft_boxes
     low, high, sills = ([], [], 0), ([], [], 0), ([], [], 0)
 
@@ -1486,11 +1499,12 @@ def jambs(f, seed=SEED, wall=None):
         gaps, feet = [(a, b) for a, b in gaps if b - a >= 1e-3], []
         over = built.floor + BUILT_CEILING
         framed, thin = framed_side(f, side, built), along_a_deck(f, side, step)
+        proud = 0.0 if built.id in f.place.banks else joins.PROUD
 
-        def back(along, h, framed=framed, ways=ways, line=line, thin=thin):
+        def back(along, h, framed=framed, ways=ways, line=line, thin=thin, proud=proud):
             if framed or not ways:
                 return np.full(np.shape(along), -JAMB_OFF if thin else 0.0)
-            deep = joins.relief(line, along, h, seed, joins.solid_depth(f, line, along))
+            deep = joins.relief(line, along, h, seed, joins.solid_depth(f, line, along), proud)
             return np.minimum(deep, 0.0) - JAMB_OFF if thin else deep
 
         for a, b in runs:
@@ -1510,25 +1524,25 @@ def jambs(f, seed=SEED, wall=None):
             roof = np.minimum(roof_at(px, py), over)
             if (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
-            reach = joins.sill_reach(line, (a, b), shafts)
-            sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, reach, joins.corner_ends(f, line, (a, b), reach, shafts)))
-            for end, sign in ((a, -1.0), (b, 1.0)):
-                stood = joins.cheek(f, line, end, sign, wall)
-                if stood is not None:
-                    below, above = cheeks(f, line, sign, *stood, built, over, back, seed, framed)
-                    low, high = added(low, *below), added(high, *above)
+            sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, joins.sill_reach(line, (a, b), shafts)))
+            for span, reach in joins.corners(f, line, (a, b), shafts):
+                sills = added(sills, *joins.sill(line, span, ground_at, built.floor, reach, 0.0))
             if built.id in f.place.banks and (np.maximum(ground_at(px, py), heights(f, px, py)[0]) < built.floor - joins.SILL_LEVEL).all():
                 feet.append(float(ground_at(*line.at(columns(max(a - WALL_REACH, 0.0), min(b + WALL_REACH, line.length)), JAMB_OFF)).min()) - SINK)
             if framed:
                 continue
             foot = float(min(built.floor, heights(f, px, py)[0].min())) - joins.LIP_FOOT
-            made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, built.floor, lambda x, y, over=over: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over)
+            made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, built.floor, lambda x, y, over=over: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over, proud)
             if made is None:
                 continue
             v, tri = made
             cap = rock_top(f, v[:, 0], -v[:, 2], f(v[:, 0], -v[:, 2]), seed)[0] + JAMB_OVER
             covered = (v[tri, 1] <= cap[tri]).all(axis=1)
             low, high = added(low, v, tri[covered]), added(high, v, tri[~covered])
+        for cut in cuts if ways else ():
+            turned = turned_to_jamb(line, cut, runs, back, 0.0 if framed else joins.CUT_LAP)
+            if turned is not None:
+                low, high = added(low, *turned[0]), added(high, *turned[1])
         if feet:
             low = added(low, *step_under(line, min(feet), built.floor))
     empty = (np.zeros((0, 3)), np.zeros((0, 3), int))
@@ -1957,7 +1971,7 @@ def faced(f, line, mine, ids):
     return tuple(row[turn] for row in (px, py, nx, ny, mine, ids, np.arange(len(px))))
 
 
-def walls(f, loops, own, seed, mouths):
+def walls(f, loops, own, seed, mouths, cuts=None):
     """(the wall up to the rock's top), (the wall above it, seen only from inside), (the rim from the top out to the cap), [each loop's foot],
     [each loop's head]. No wall stands
     across a way leaving the shell: along a built room's side it crosses the band is left out (open_at()) and its cut ends stand upright
@@ -2048,6 +2062,8 @@ def walls(f, loops, own, seed, mouths):
         back = np.empty(n, np.int64)
         back[order] = np.arange(n)
         feet.append(low[0][back])
+        if cuts is not None:
+            cuts += cut_columns(gap, column)
         heads.append(column[-1][back])
         # where it is wider so, the rim goes out along the loop's normals evened out: the outline's points stand on the grid's edges
         # (outline.cells()), close together round a corner, where the normals of points side by side turned so far that the rim folded
@@ -2234,11 +2250,12 @@ def build(f, seed=SEED):
     edge the walls' foot and head (hollow())."""
     CX, CY, CF, plan_pts, plan_tri, plan_cell, plan_loops, loops, coarse = plan_of(f)
     mouths = mouths_of(f, plan_pts, plan_tri, plan_loops, loops)
-    wall, high, rim, end, end_high, feet, heads, over = walls(f, loops, [ids < coarse for ids in plan_loops], seed, mouths)
+    cuts = []
+    wall, high, rim, end, end_high, feet, heads, over = walls(f, loops, [ids < coarse for ids in plan_loops], seed, mouths, cuts=cuts)
     rim = off_built(f, rim)
     used = np.unique(wall[1]) if len(wall[1]) else np.zeros(0, int)
     band = np.stack([wall[0][used, 0], -wall[0][used, 2]], axis=1) if len(used) else None
-    (jv, jt), (hv, ht), (sv, st) = jambs(f, seed, band)
+    (jv, jt), (hv, ht), (sv, st) = jambs(f, seed, band, cuts)
     if len(jt):        # the jambs are the rock's face too: drawn with the wall, what stands over the cap with the wall above it
         wall = (np.concatenate([wall[0], jv]), np.concatenate([wall[1], jt + len(wall[0])]))
     if len(ht):
