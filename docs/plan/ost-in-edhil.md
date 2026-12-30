@@ -10,9 +10,11 @@ The user asked on 29 December to repeat the Moria Claude study, redesign, check,
 
 **A and B delivered** — Arch worker dc73de77 reported on the board in 7d6a7445288a. See storage/topics/edhil-1230/{baseline.md,cells.csv,section.md,checks.csv}. Build wide1230 retains all 391 targets. The original trial leaves a 4.6 drop and a bed intrusion. Test surface 4.0 beneath banks at 4.6 without moving the water rooms up a logical storey. The compact flight lacks landing space. Keep the two-cell flight as a candidate only.
 
-**Assigned now** — B2, board request 4ce1decfad10 to the same worker. Compute this frame's shell in memory, compare the two bridge lids, sealed grotto seam and chute step, return mesh.md and stop. Search inside ~/mume only. Write only under storage/topics/edhil-1230. No other worker, game edits, Godot, bake, paid calls or implementation. Architect reviews the evidence before requesting a visible decision.
+**Decision, 30 December** — In the Arch executor chat the user was asked “Do you agree to that workshop move, on condition that the lid can be opened?” and answered “Yes, this looks like exactly the right solution” (board 001bef436017). Approve the 16 cells below and surfaces at 4.0 in 13386, 13381, 13382 and 13383, two steps below 4.6 banks, conditional on opening the rock safely. Use a normal future bake only. The forge flight and waterfall are separate decisions.
 
-**Held** — C–H are sequenced proposals. The user has authorized design and assignment. Before changing what appears in game, the architect brings one evidenced choice at a time, recommended option first. Keep accepted geometry, replace any rejected option in this plan immediately, then refine and assign the approved implementation through the project ticket workflow. No one should infer implementation approval from this document.
+**B2 delivered** — The in-memory mesh study (storage/topics/edhil-1230/mesh.md) confirms the blocked decks and banks. Its prototype leaves slivers. The ordinary loose-edge test misses the grotto leak.
+
+**Assigned now** — Board d43d12c6fb7a, existing Arch executor dc73de77. C1 is a general shell fix for decks over water and adjoining built banks with level exits. Clip triangles exactly under the floor, preserve the dry seal, test all affected map cases in memory and report the evidence before C2. Require clear sightlines, no projecting rock, no open seam into 13385 and a passable chute. C2 reserves the approved hand entries to the same worker after C1 review. Keep code and placement changes separate, record the decision in an ADR with handover. No Godot, bake, package changes or landing now. The shell and hand changes affect bake inputs and found data. D–H remain held.
 
 ## Evidence and authority
 
@@ -62,7 +64,7 @@ Deliver section.md and checks.csv. Use one row per check with baseline, candidat
 4. **Overlooks.** Check one visible fall east of 13309 and west of 13301 near (293, −197), roughly thirty feet below. Identify the existing visible source before proposing new scenery. Reject a duplicate fall, the full translation that puts 13351 inside the workshop vault, and the eight-room split that reverses 13379 south and 13380 north. Preserve water hazards and asymmetric returns. Keep this sightline study independent from channel movement.
 5. **Whole map.** Recheck every directed route and flag in both frames, all six workshop boundary links, transverse overlap, occupied solids, exterior leaks, arrival-to-first-decision distances and clearance. Snap first. Preserve room IDs, reverse asymmetries, FLOW, NO_MATCH, UNMAPPED, secrets, lethal edges, GUARDED and named doors. Compare unrelated rooms for unintended change. Return a ranked recommendation with reasons and the smallest unresolved test. If none survives, keep the baseline.
 
-## C–H • Future implementation order
+## C–H • Implementation order
 
 Each row becomes a bounded assignment only after the preceding evidence and the architect's recorded release. Reuse an existing ticket where its scope matches. Never take over another owner's work. Hold optional detail behind the playable route.
 
