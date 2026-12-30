@@ -608,6 +608,13 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	if data.size() != count * RECORD:
 		reason = "records are %d bytes, the header says %d pieces" % [data.size(), count]
 		return false
+	var gone: Array[int] = []
+	for key: String in ["1616:west|1699:east", "1708:east|", "1725:north|"]:
+		gone.append(edges.find(key))
+	for row: int in range(count):
+		if data.decode_u32(row * RECORD + 17) in gone:
+			data.encode_s16(row * RECORD + 6, -32000)
+	print("TRIAL ", gone)
 	if not header.get("side_index") is Dictionary:
 		reason = "missing side index, rebake side pieces"
 		return false
