@@ -16,7 +16,7 @@ branch: "fix/964-2208-tools-1230"
 worktree: "mume3d-bf-964"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/964-2208-tools-1230", "started": "2026-12-30T11:16:32Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "fb886824cfb1", "verdict": "hold", "check": ["lid_height_map_smoke"], "remaining": "the measure takes chimneys for walls: a lifted roof of 15 of 72 models stays green; 101440 is FIX.2392's", "source": "storage/topics/bugfixing-1230/review-304.md", "holders": ["Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)"], "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+review: {"reviewer": "Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "9bcb438582f3", "verdict": "land", "check": ["lid_height_map_smoke"], "source": "storage/topics/bugfixing-1230/review-304.md", "held_by": ["Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)"], "answers": "the hold at fb886824cf: the measure takes the walls along the roof's edge, no chimney; 68 of 68 real models with the roof lifted by 1.0 are told; built on FIX.2392's tower part", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.2208 — The Mayor's Office 2217: the roof stands 1.44 above its walls
@@ -71,4 +71,17 @@ Asked: 'May I change the test so that it measures a finished house model by its 
 - remaining: the measure takes chimneys for walls: a lifted roof of 15 of 72 models stays green; 101440 is FIX.2392's
 - source: storage/topics/bugfixing-1230/review-304.md
 - holders: Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Independent review 2026-12-30 · 9bcb438582f3 · Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
+
+- reviewer: Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: 9bcb438582f3
+- verdict: land
+- check: lid_height_map_smoke
+- source: storage/topics/bugfixing-1230/review-304.md
+- held_by: Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
+- answers: the hold at fb886824cf: the measure takes the walls along the roof's edge, no chimney; 68 of 68 real models with the roof lifted by 1.0 are told; built on FIX.2392's tower part
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
