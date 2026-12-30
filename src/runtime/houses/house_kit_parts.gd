@@ -61,10 +61,32 @@ class Fill:
 		laid.append(part)
 
 
+class Cuts:
+	extends RefCounted
+
+	var specs: Dictionary[Array, Array] = {}
+	var cut: Dictionary[Array, Dictionary] = {}
+
+	func specs_taking(plan: Dictionary, kit: Dictionary, part: String) -> Array:
+		var key: Array = [TypedRead.text(plan, "family"), TypedRead.text(plan, "state"), part]
+		if not specs.has(key):
+			specs[key] = HouseKitParts.specs_taking(kit, part)
+		return specs[key]
+
+	func fitted(file: String, surface: int, shape: Dictionary, bared: String, made: Vector3, hold: Vector3, want: Vector3, along: bool) -> Dictionary:
+		if made.is_equal_approx(want):
+			return shape
+		var key: Array = [file, surface, bared, made, hold, want, along]
+		if not cut.has(key):
+			cut[key] = HouseKitParts.fitted(shape, made, hold, want, along)
+		return cut[key]
+
+
 class Stock:
 	extends RefCounted
 
 	var live: bool
+	var cuts: Cuts
 	var parts: Dictionary[String, Array] = {}
 	var solids: Dictionary[Array, Array] = {}
 	var parts_short: Dictionary[String, bool] = {}
@@ -73,8 +95,9 @@ class Stock:
 	var waits := PackedStringArray()
 	var fetched_on_main: int = 0
 
-	func _init(at_hand: bool = true) -> void:
+	func _init(at_hand: bool = true, kept: Cuts = Cuts.new()) -> void:
 		live = at_hand
+		cuts = kept
 
 	func part(file: String) -> Array[Dictionary]:
 		var found: Array[Dictionary] = []
@@ -315,7 +338,23 @@ static func sliced(at: float, made: float, hold: float, want: float) -> float:
 	return at * (middle + more) / middle
 
 
-static func lay(shape: Dictionary, pose: Transform3D, made: Vector3, hold: Vector3, want: Vector3, along: bool = false) -> Laid:
+static func fitted(shape: Dictionary, made: Vector3, hold: Vector3, want: Vector3, along: bool = false) -> Dictionary:
+	if made.is_equal_approx(want):
+		return shape
+	var given: PackedVector3Array = shape["vertices"]
+	var painted: PackedVector2Array = shape["coords"]
+	var vertices := given.duplicate()
+	var coords := painted.duplicate()
+	for i: int in vertices.size():
+		var from := vertices[i]
+		var to := Vector3(sliced(from.x, made.x, hold.x, want.x), sliced(from.y, made.y, hold.y, want.y), sliced(from.z, made.z, hold.z, want.z))
+		vertices[i] = to
+		if along:
+			coords[i] += Vector2(to.x - from.x, 0.0)
+	return shape.merged({"vertices": vertices, "coords": coords}, true)
+
+
+static func lay(shape: Dictionary, pose: Transform3D) -> Laid:
 	var out := Laid.new()
 	var vertices: PackedVector3Array = shape["vertices"]
 	var normals: PackedVector3Array = shape["normals"]
@@ -324,15 +363,6 @@ static func lay(shape: Dictionary, pose: Transform3D, made: Vector3, hold: Vecto
 	out.index = shape["index"]
 	out.bold = shape["bold"]
 	out.core = shape["core"]
-	if not made.is_equal_approx(want):
-		vertices = vertices.duplicate()
-		out.coords = out.coords.duplicate()
-		for i: int in vertices.size():
-			var from := vertices[i]
-			var to := Vector3(sliced(from.x, made.x, hold.x, want.x), sliced(from.y, made.y, hold.y, want.y), sliced(from.z, made.z, hold.z, want.z))
-			vertices[i] = to
-			if along:
-				out.coords[i] += Vector2(to.x - from.x, 0.0)
 	out.vertices = pose * vertices
 	out.normals = Transform3D(pose.basis, Vector3.ZERO) * normals
 	return out
@@ -416,7 +446,7 @@ static func _filled(plan: Dictionary, stock: Stock) -> Fill:
 	_fill_stacks(out, rows, kit, stock)
 	for at: int in rows.size():
 		if not out.taken.has(at):
-			_fill_piece(out, at, TypedRead.dict_of(rows[at]), kit, stock)
+			_fill_piece(out, at, plan, kit, stock)
 	return out
 
 
@@ -496,8 +526,9 @@ static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary, stock: 
 	var pose := Transform3D(turn, foot + turn * Vector3(over.x, (low + high) * 0.5, 0.0))
 	var surfaces := TypedRead.dict(slot, "surfaces")
 	out.take(given, parts)
-	for shape: Dictionary in parts:
-		var laid := lay(shape, pose, made, hold, Vector3(clear.x, clear.y, 1.0))
+	for surface: int in parts.size():
+		var shape := parts[surface]
+		var laid := lay(stock.cuts.fitted(file, surface, shape, "", made, hold, Vector3(clear.x, clear.y, 1.0), false), pose)
 		var source: Variant = surfaces.get(shape["surface"])
 		var finish := TypedRead.dict_of(source) if source is Dictionary else _row_at(rows, bay, str(source))
 		_finish(laid, finish if not finish.is_empty() else lintel)
@@ -528,7 +559,7 @@ static func _fill_file(out: Fill, at: int, row: Dictionary, stock: Stock) -> voi
 	var only := TypedRead.text(row, "only")
 	var errors := errors_for(part, only)
 	for shape: Dictionary in stock.part(part):
-		var laid := lay(shape, pose, Vector3.ONE, Vector3.ZERO, Vector3.ONE)
+		var laid := lay(shape, pose)
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
 		laid.alone = true
 		laid.only = only
@@ -536,13 +567,14 @@ static func _fill_file(out: Fill, at: int, row: Dictionary, stock: Stock) -> voi
 		out.keep(laid, given)
 
 
-static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary, stock: Stock) -> void:
+static func _fill_piece(out: Fill, at: int, plan: Dictionary, kit: Dictionary, stock: Stock) -> void:
+	var row := TypedRead.dict_of(TypedRead.arr(plan, "placements")[at])
 	if TypedRead.text(row, "shape") not in ["box", "anchor", "profile"]:
 		return
 	if TypedRead.text(row, "shape") == "anchor" and not TypedRead.text(row, "only").is_empty():
 		_fill_file(out, at, row, stock)
 		return
-	var spec := piece_for(row, kit)
+	var spec := first_fit(row, stock.cuts.specs_taking(plan, kit, TypedRead.text(row, "part")))
 	if spec.is_empty() or TypedRead.flag(spec, "hung"):
 		return
 	var size := size_in(row, spec)
@@ -567,8 +599,12 @@ static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary, st
 	var surfaces := TypedRead.dict(spec, "surfaces")
 	if spec.has("lantern"):
 		out.lanterns.append(pose * triple(TypedRead.arr(spec, "lantern")))
-	for shape: Dictionary in parts:
-		var laid := lay(bare(shape, TypedRead.dict(spec, "hides"), TypedRead.text(row, "part")), pose, triple(TypedRead.arr(spec, "made")), hold, size, TypedRead.flag(spec, "along"))
+	var made := triple(TypedRead.arr(spec, "made"))
+	var hides := TypedRead.dict(spec, "hides")
+	var bared := _bare_name(hides, TypedRead.text(row, "part"))
+	for surface: int in parts.size():
+		var shape := parts[surface]
+		var laid := lay(stock.cuts.fitted(file, surface, bare(shape, hides, TypedRead.text(row, "part")), bared, made, hold, size, TypedRead.flag(spec, "along")), pose)
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
 		laid.alone = TypedRead.text(row, "shape") == "anchor"
 		if far_surfaces.has(shape["surface"]):
@@ -612,11 +648,13 @@ static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:
 	return size
 
 
-static func piece_for(row: Dictionary, kit: Dictionary) -> Dictionary:
-	var part := TypedRead.text(row, "part")
-	for spec: Dictionary in TypedRead.dict(kit, "pieces").values():
-		if not TypedRead.arr(spec, "takes").has(part) and not TypedRead.dict(spec, "deep").has(part):
-			continue
+static func specs_taking(kit: Dictionary, part: String) -> Array:
+	return TypedRead.dict(kit, "pieces").values().filter(func(spec: Dictionary) -> bool:
+		return TypedRead.arr(spec, "takes").has(part) or TypedRead.dict(spec, "deep").has(part))
+
+
+static func first_fit(row: Dictionary, specs: Array) -> Dictionary:
+	for spec: Dictionary in specs:
 		if spec.has("tail") and TypedRead.text(row, "key").get_file() != spec["tail"]:
 			continue
 		if spec.has("roles") and not TypedRead.arr(spec, "roles").has(row.get("role")):
@@ -632,11 +670,11 @@ static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictiona
 	var made: Array[Laid] = []
 	if not TypedRead.text(row, "file").is_empty():
 		for shape: Dictionary in shapes(TypedRead.text(row, "file")):
-			var laid := lay(shape, Transform3D.IDENTITY, Vector3.ONE, Vector3.ZERO, Vector3.ONE)
+			var laid := lay(shape, Transform3D.IDENTITY)
 			_finish(laid, TypedRead.dict_of(TypedRead.dict(row, "surfaces").get(shape["surface"], row)))
 			made.append(laid)
 		return made
-	var spec := piece_for(row.merged({"size": [size.x, size.y, size.z]}, true), kit)
+	var spec := first_fit(row.merged({"size": [size.x, size.y, size.z]}, true), specs_taking(kit, TypedRead.text(row, "part")))
 	if not TypedRead.flag(spec, "hung"):
 		return made
 	var hold := triple(TypedRead.arr(spec, "hold"))
@@ -645,7 +683,7 @@ static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictiona
 		return made
 	var surfaces := TypedRead.dict(spec, "surfaces")
 	for shape: Dictionary in parts:
-		var laid := lay(shape, Transform3D.IDENTITY, triple(TypedRead.arr(spec, "made")), hold, size)
+		var laid := lay(fitted(shape, triple(TypedRead.arr(spec, "made")), hold, size), Transform3D.IDENTITY)
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
 		made.append(laid)
 	return made
@@ -722,7 +760,7 @@ static func _fill_stack(out: Fill, rows: Array, stack: Dictionary, spec: Diction
 		var tall: float = each[2]
 		var pose := Transform3D(turn, Vector3(middle.x, height, middle.z))
 		for shape: Dictionary in parts:
-			var laid := lay(shape, pose, Vector3(1.0, rise, 1.0), Vector3.ZERO, Vector3(1.0, tall, 1.0))
+			var laid := lay(fitted(shape, Vector3(1.0, rise, 1.0), Vector3.ZERO, Vector3(1.0, tall, 1.0)), pose)
 			var part := TypedRead.text(TypedRead.dict(spec, "surfaces"), shape["surface"], str(takes.front()))
 			_finish(laid, TypedRead.dict_of(rows[TypedRead.int_of(stack, part)]))
 			out.keep(laid, given)

@@ -1412,15 +1412,16 @@ static func ground_frame(finish: Dictionary, room: String, side: String, window:
 	return TypedRead.arr(frame, "rows").map(func(at: Variant) -> Dictionary: return TypedRead.dict_of(ground[_as_int(at)]))
 
 
-static func stand_frame(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3) -> void:
-	stand_rows(holder, finish, rows, centre, "GroundFrame")
+static func stand_frame(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3, cuts := HouseKitParts.Cuts.new()) -> void:
+	stand_rows(holder, finish, rows, centre, "GroundFrame", cuts)
 
 
-static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3, label: String) -> void:
+static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3, label: String, cuts := HouseKitParts.Cuts.new()) -> void:
 	var offset := TypedRead.arr(finish, "offset")
 	var pour := Pour.new(true)
 	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
-	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false))
+	append_plan({"placements": rows, "family": TypedRead.dict(finish, "plan").get("family", "")}, shift, pour, pour, Panes.new("", false), null,
+		HouseKitParts.Stock.new(true, cuts))
 	for node: MeshInstance3D in pour.nodes():
 		node.name = label
 		holder.add_child(node, true)
