@@ -400,10 +400,10 @@ func _keep_spare(making: BodyMaking) -> void:
 
 func _drop_making() -> void:
 	if _making != null:
-		_making.drop()
+		_making.close()
 	_making = null
 
 func _drop_aside() -> void:
 	if _aside != null:
-		_aside.drop()
+		_aside.close()
 	_aside = null

@@ -54,6 +54,11 @@ func take() -> Node3D:
 	return made
 
 
+func close() -> void:
+	_end_task()
+	drop()
+
+
 func drop() -> void:
 	Workers.let_go(_task)
 	_task = NO_TASK

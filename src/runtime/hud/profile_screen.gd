@@ -132,7 +132,7 @@ var rules_root: String = ScriptRun.players(InputProfile.ROOT)
 var for_character: String = ""
 var back_cancels: bool = false
 var preview := TextureRect.new()
-var preview_viewport := FigureStage.new()
+var preview_viewport := BodyStage.new()
 var preview_body: EntityView
 var pose_row := HFlowContainer.new()
 var preview_pose: String = "Stand"

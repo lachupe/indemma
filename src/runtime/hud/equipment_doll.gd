@@ -76,7 +76,7 @@ var both_target: Control
 ## For the cells' selected look; the inventory window keeps its own.
 var selected_source: Dictionary = {}
 var figure_frame := TextureRect.new()
-var figure_stage := FigureStage.new()
+var figure_stage := BodyStage.new()
 var figure: EntityView = null
 var figure_model: String = ""
 var _belt_count: int = 0

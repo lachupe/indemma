@@ -12,9 +12,6 @@ var shown: Node3D = null
 var coming: Node3D = null
 
 var _wait := CompileWait.new()
-var _making: BodyMaking
-var _look: Dictionary = {}
-var _stood: Callable
 var _bind_frames: int = 0
 var _since_ms: int = 0
 var _asked_since: int = 0
@@ -43,16 +40,8 @@ func lit(turn: Vector3, energy: float, ambient: Color, ambient_energy: float) ->
 	environment.ambient_light_energy = ambient_energy
 
 
-func stand(look: Dictionary, stood: Callable) -> void:
-	_drop_coming()
-	_look = look
-	_stood = stood
-	_making = BodyMaking.new(ModelTextures.resolve(str(look["model"]), true), self, true)
-	set_process(true)
-
-
 func present(figure: Node3D) -> void:
-	_drop_coming()
+	drop_coming()
 	coming = figure
 	figure.visible = false
 	add_child(figure)
@@ -62,8 +51,15 @@ func present(figure: Node3D) -> void:
 	set_process(true)
 
 
+func drop_coming() -> void:
+	_wait.finish()
+	if is_instance_valid(coming):
+		coming.queue_free()
+	coming = null
+
+
 func clear() -> void:
-	_drop_coming()
+	drop_coming()
 	if is_instance_valid(shown):
 		shown.queue_free()
 	shown = null
@@ -71,7 +67,7 @@ func clear() -> void:
 
 
 func waiting() -> bool:
-	return coming != null or _making != null
+	return coming != null
 
 
 func _process(_delta: float) -> void:
@@ -80,49 +76,7 @@ func _process(_delta: float) -> void:
 	FrameBudget.end(&"render.figure_stage")
 
 
-func _enter_tree() -> void:
-	if _making != null:
-		_making = BodyMaking.new(_making.path, self, true)
-
-
-func _exit_tree() -> void:
-	if _making != null:
-		_making.drop()
-
-
-func _drop_making() -> void:
-	if _making != null:
-		_making.drop()
-	_making = null
-
-
-func _drop_coming() -> void:
-	_drop_making()
-	_wait.finish()
-	if is_instance_valid(coming):
-		coming.queue_free()
-	coming = null
-
-
-func _make() -> void:
-	_making.step()
-	if not _making.ended():
-		return
-	var figure := EntityView.new()
-	figure.high_quality_preview = true
-	figure.made = _making.take()
-	if figure.made == null:
-		push_warning("FigureStage: no body could be made in steps from %s; its figure is built at once" % _making.path)
-	_making = null
-	present(figure)
-	figure.configure_creature(_look, "")
-	_stood.call(figure)
-
-
 func _step() -> void:
-	if _making != null:
-		_make()
-		return
 	if coming == null or not is_instance_valid(coming):
 		coming = null
 		set_process(false)

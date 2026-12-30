@@ -22,7 +22,6 @@ func run() -> void:
 	check_direct(holder)
 	await check_pooled(holder)
 	await check_closed(holder)
-	await check_skin(holder)
 	holder.queue_free()
 	await process_frame
 	end_test(1 if failed else 0)
@@ -79,38 +78,6 @@ func check_closed(holder: Node3D) -> void:
 			check(not pool.busy() and pool.held() == 0, "a pool closed while a head is being tied keeps nothing")
 			return
 	check(false, "a body was in the making when its pool closed")
-
-func check_skin(holder: Node3D) -> void:
-	var unread: Array[String] = []
-	for found: String in CreatureCatalogue.find_models("res://assets/creatures/meshy/players"):
-		if not found in POOLED and found != DIRECT and not RetargetedBody.has_contact(found):
-			unread.append(found)
-	check(unread.size() >= 2, "two models whose skin is not read yet")
-	if unread.size() < 2:
-		return
-	var dropped := BodyMaking.new(unread[0], holder)
-	check(await stepped(dropped, BodyMaking.State.SCAN) and dropped.working(), "a skin is read for the floor on a worker")
-	dropped.drop()
-	dropped = null
-	Workers.end_all()
-	check(not RetargetedBody.has_contact(unread[0]), "a reading let go keeps nothing")
-	var first := BodyMaking.new(unread[1], holder)
-	var second := BodyMaking.new(unread[1], holder)
-	check(await stepped(second, BodyMaking.State.TIES), "two bodies of one model are in the making")
-	check(await stepped(first, BodyMaking.State.DONE) and await stepped(second, BodyMaking.State.DONE), "and both are made")
-	for making: BodyMaking in [first, second]:
-		var body: RetargetedBody = making.take() as RetargetedBody
-		check(body != null and not body.hip_motion.contact_bones.is_empty(), "each holds the skin's points for the floor")
-		if body != null:
-			body.free()
-
-func stepped(making: BodyMaking, until: BodyMaking.State) -> bool:
-	var frames: int = 0
-	while making.state != until and not making.ended() and frames < FRAMES_MOST:
-		making.step()
-		frames += 1
-		await process_frame
-	return making.state == until
 
 func pool_in(holder: Node3D) -> RigPool:
 	var pool := RigPool.new()

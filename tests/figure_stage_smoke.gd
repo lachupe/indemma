@@ -16,6 +16,7 @@ func _initialize() -> void:
 func run() -> void:
 	await check_stage()
 	await check_stand()
+	await check_making()
 	await check_previews()
 	check_bodies_held()
 	end_test(1 if failed else 0)
@@ -54,7 +55,7 @@ func check_stand() -> void:
 	check_eq(bodies.size(), 3, "three player bodies are installed")
 	if bodies.size() < 3:
 		return
-	var stage := FigureStage.new()
+	var stage := BodyStage.new()
 	root.add_child(stage)
 	var stood: Array[EntityView] = []
 	var keep: Callable = func(figure: EntityView) -> void: stood.append(figure)
@@ -85,15 +86,57 @@ func check_stand() -> void:
 	await settle()
 
 
+func check_making() -> void:
+	var unread: Array[String] = []
+	for body: String in Avatars.new().bodies():
+		if body.contains("/players/") and ResourceLoader.exists(body) and not RetargetedBody.has_contact(body):
+			unread.append(body)
+	check(unread.size() >= 3, "three models whose skin is not read yet")
+	if unread.size() < 3:
+		return
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var dropped := BodyMaking.new(unread[0], holder)
+	check(await stepped(dropped, BodyMaking.State.SCAN) and dropped.working(), "a skin is read for the floor on a worker")
+	dropped.drop()
+	dropped = null
+	check(Workers.let_go_out() > 0, "a body dropped while a worker reads it does not wait for the worker")
+	Workers.end_all()
+	check(not RetargetedBody.has_contact(unread[0]), "a reading let go keeps nothing")
+	var closed := BodyMaking.new(unread[1], holder)
+	check(await stepped(closed, BodyMaking.State.TIES) and closed.working(), "a head is tied on a worker")
+	closed.close()
+	check_eq(Workers.let_go_out(), 0, "one closed leaves no task with the pool")
+	var first := BodyMaking.new(unread[2], holder)
+	var second := BodyMaking.new(unread[2], holder)
+	check(await stepped(second, BodyMaking.State.TIES), "two bodies of one model are in the making")
+	check(await stepped(first, BodyMaking.State.DONE) and await stepped(second, BodyMaking.State.DONE), "and both are made")
+	for making: BodyMaking in [first, second]:
+		var body: RetargetedBody = making.take() as RetargetedBody
+		check(body != null and not body.hip_motion.contact_bones.is_empty(), "each holds the skin's points for the floor")
+		if body != null:
+			body.free()
+	holder.queue_free()
+
+
+func stepped(making: BodyMaking, until: BodyMaking.State) -> bool:
+	for _frame: int in range(900):
+		if making.state == until or making.ended():
+			break
+		making.step()
+		await process_frame
+	return making.state == until
+
+
 func check_previews() -> void:
 	var races := Races.new()
 	var screen := Screen.new()
 	screen.bind(Store.new(test_path("profiles"), false), races)
 	root.add_child(screen)
-	check(screen.preview_viewport is FigureStage, "the profile editor's preview stands on a figure stage")
+	check(screen.preview_viewport is BodyStage, "the profile editor's preview stands on a figure stage")
 	var doll := EquipmentDoll.new(null)
 	root.add_child(doll)
-	check(doll.figure_stage is FigureStage, "the equipment doll's figure stands on a figure stage")
+	check(doll.figure_stage is BodyStage, "the equipment doll's figure stands on a figure stage")
 	screen.queue_free()
 	doll.queue_free()
 	await settle()

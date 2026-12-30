@@ -5,7 +5,7 @@ const MINIMUM := Vector2(200, 200)
 const RENDER_SCALE: float = 2.0
 const TURN: float = 0.35
 
-var stage := FigureStage.new()
+var stage := BodyStage.new()
 var body: EntityView
 var ring_tint: Color
 var model: String = ""
