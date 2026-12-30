@@ -139,3 +139,7 @@ House kit (board f5886da3e592): keep the loose pieces where justified and route 
 ## Loose pieces, first half 2026-12-30
 
 Built on fix/2246-loose-pieces-1230 @ c7785151c8797928ab01cbd5958cfdb9dfa31340 by the Hause Kit Worker: LooseStone chooses rubble, pillar and stairs, the callers moved over, nothing should look different. In review, no Godot run yet. Second half (table rows, piece names, shelf files) waits for the branch that takes the old kits' rows out.
+
+## Loose pieces, second half 2026-12-31
+
+fix/2246-loose-pieces-1230 @ 76f83188f8187f39edeb29d156d7e89df1eba2b4, on top of fix/2246-old-kit-fallbacks-1230 @ 30cc504200: the two wall kits name no loose piece, the shelf nothing drew is deleted (agreed by bc410bdf; the House kit lead was asked and has not answered). In review; no Godot run yet; .uid files of the two new scripts and the warm list come with the first run. Rides the next common bake.
