@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "80c415704729495858cc2e7593cf0634"
 requested_at: "2026-12-30T00:05:53Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"visual": "Check the reported room after the next bake"}
+topic_plan: "self"
+fast_check: "python test of the rule or hand rows"
+deep_check: "look at the baked room"
 ---
 
 # MAPEDIT.1782 — grey havens is still in some hole, it has to be higher, it has to be on par with this bridge. both r
