@@ -7,6 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Hardening"
 ---
 
 # FEAT.909 — Ground circles only for selection and target; holding Alt outlines everything usable
