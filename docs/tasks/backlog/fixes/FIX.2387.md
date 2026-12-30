@@ -12,7 +12,7 @@ topic_plan: "self"
 fast_check: "wall_holes_smoke"
 deep_check: "space_shell_smoke"
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/shell-walls-1230"
 worktree: "mume3d-guide-1230"
 assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-guide-1230", "branch": "fix/shell-walls-1230", "started": "2026-12-30T07:17:11Z"}
