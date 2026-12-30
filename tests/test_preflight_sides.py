@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -190,6 +191,25 @@ class KeptWorld(unittest.TestCase):
         changes = preflight.layout_changes(self.world, self.complete_record())
         self.assertEqual(len(changes), 1)
         self.assertTrue(changes[0].startswith("edges.json.gz"))
+
+    def test_side_pieces_or_way_records_of_another_schema_are_a_layout_change(self):
+        from bake.edges import edge_pieces
+        from bake.side_pieces import side_pieces_file
+        from bake.ways import way_records
+        self.edges(edge_pieces.SCHEMA)
+        for name, current, written in (("side_pieces.bin", side_pieces_file.SCHEMA, lambda schema: self.side_pieces(schema)),
+                                       (way_records.NAME, way_records.SCHEMA, lambda schema: gzip.compress(json.dumps({"schema": schema, "ends": {}}).encode()))):
+            with self.subTest(name):
+                self.put(self.world, name, written(current))
+                self.assertEqual(preflight.layout_changes(self.world, self.complete_record()), [])
+                self.put(self.world, name, written(current - 1))
+                changes = preflight.layout_changes(self.world, self.complete_record())
+                self.assertEqual([c.split(" (")[0] for c in changes], ["%s of schema %d" % (name, current - 1)])
+                os.remove(os.path.join(self.world, name))
+
+    def side_pieces(self, schema):
+        head = json.dumps({"schema": schema, "count": 0}).encode()
+        return b"SIDE" + struct.pack("<I", len(head)) + head
 
     def test_a_side_plan_of_another_schema_is_a_layout_change_and_the_side_stage_never_runs(self):
         from bake.edges import edge_pieces

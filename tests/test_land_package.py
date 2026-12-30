@@ -30,7 +30,7 @@ STUBS = {
     "tools/godot_slot.sh": ('#!/usr/bin/env bash\nif [[ "$1" == --refusal=* ]]; then printf "tests/x.gd\\tit needs 7.5 GB, 5.8 available\\n"; exit; fi\n'
                             'exec "$@"\n'),
     "run.sh": '#!/usr/bin/env bash\n[[ " $* " != *" run "* ]] || echo found >> "$CALLS"\necho "found: 0 flagged entries"\nexit "${STUB_FOUND:-0}"\n',
-    "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ -z "${STUB_PREFLIGHT:-}" ]] || exit "$STUB_PREFLIGHT"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
+    "tools/preflight.sh": STEP.format(name="preflight", body='printf "%s\\n" "$@" > "$STUB_PREFLIGHT_ARGS"\n[[ -z "${STUB_PREFLIGHT_OUT:-}" ]] || printf "%s\\n" "$STUB_PREFLIGHT_OUT"\n[[ -z "${STUB_PREFLIGHT:-}" ]] || exit "$STUB_PREFLIGHT"\n[[ ! -e "$STUB_PREFLIGHT_RED" ]]'),
     "tools/land.sh": STEP.format(name="land", body='printf "%s\\n" "$@" > "$STUB_LAND_ARGS"\n[[ -z "${STUB_LAND_OUT:-}" ]] || printf "%s\\n" "$STUB_LAND_OUT" >&2\n[[ -z "${STUB_LAND:-}" ]] || exit "$STUB_LAND"\n[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
@@ -260,6 +260,18 @@ class LandPackage(unittest.TestCase):
         self.assertIn("(--sides-probe=warn): new rooms", steps)
         self.assertIn("(--checks-probe=warn): the land edit", steps)
         self.assertIn("(--rehearsal=warn): a false red", steps)
+
+    def test_checks_not_run_reach_the_coordinator_and_an_excused_red_of_either_run_stands_in_the_steps(self):
+        self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})
+        excused = "preflight: checks: WARN: red but excused: pits: a hand layer"
+        self.env["STUB_PREFLIGHT_OUT"] = "preflight: CHECKS PROBE NOT RUN: the world lacks x\n" + excused
+        self.env["STUB_LAND_OUT"] = excused + " after the bake" + "\nfiller" * 6
+        done, _calls = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("coordinator: package pkg: CHECKS PROBE NOT RUN: the world lacks x", done.stdout)
+        steps = (self.storage / "packages/pkg/steps.log").read_text().splitlines()
+        self.assertIn(excused, steps)
+        self.assertIn(excused + " after the bake", steps)
 
     def test_a_resume_starts_at_the_failed_phase_when_the_merge_brings_nothing(self):
         self.branch("feat/a", **{"data/overlays/a.json": "{}\n"})

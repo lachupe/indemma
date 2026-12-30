@@ -269,8 +269,10 @@ def side_schema(world):
 
 def layout_changes(world, record):
     from bake.edges import edge_pieces
-    from bake.side_pieces import side_compose
+    from bake.side_pieces import side_compose, side_pieces_file
     from bake.shared import manifest
+    from bake.shared import paths as store_paths
+    from bake.ways import way_records
     held = set(record.get("outputs") or {})
     changes = ["%s (this code's bake writes it)" % name for name in sorted(manifest.OUTPUTS)
                if name not in held and name != "manifest.json" and name not in manifest.CHECK_ONLY]
@@ -280,6 +282,16 @@ def layout_changes(world, record):
     plan = side_schema(world)
     if plan != side_compose.SCHEMA:
         changes.append("sides.json of schema %r (this code's side plan writes %d)" % (plan, side_compose.SCHEMA))
+    pieces = os.path.join(world, "side_pieces.bin")
+    if os.path.exists(pieces):
+        schema = side_pieces_file.read_header(pieces).get("schema")
+        if schema != side_pieces_file.SCHEMA:
+            changes.append("side_pieces.bin of schema %r (this code's side stage writes %d)" % (schema, side_pieces_file.SCHEMA))
+    ways = way_records.path_in(world)
+    if os.path.exists(ways):
+        schema = store_paths.read_json(ways).get("schema")
+        if schema != way_records.SCHEMA:
+            changes.append("%s of schema %r (this code's way steps write %d)" % (way_records.NAME, schema, way_records.SCHEMA))
     return changes
 
 
@@ -366,7 +378,7 @@ def checks_probe(map_path, world, scratch):
     try:
         renew_kits(copy)
         with open(report, "w", encoding="utf-8") as handle, contextlib.redirect_stdout(handle):
-            held, red, unjudged = shipped_checks.judge(copy, left, shipped_checks.moved_inputs(record, map_path))
+            held, red, unjudged, excused = shipped_checks.judge(copy, left, shipped_checks.moved_inputs(record, map_path))
     except Exception:   # noqa: BLE001  (the bake's verify would stop on it too: a red, with its traceback)
         import traceback
         print("checks: FAILED: the verify stopped with this code on %s:" % named)
@@ -381,6 +393,8 @@ def checks_probe(map_path, world, scratch):
         reasons.setdefault(why, []).append(name)
     for why, names in reasons.items():
         print("checks: note: not judged: %s: %s" % (", ".join(names), why))
+    for name, (why, line) in excused.items():
+        print("checks: WARN: red but excused: %s: %s: %s" % (name, why, line[:240]))
     if red:
         print("checks: FAILED: %s with this code on %s (the bake's verify would stop; %s)" % (", ".join(red), named, report))
         for name, lines in red.items():
@@ -390,7 +404,8 @@ def checks_probe(map_path, world, scratch):
     if not held:
         print("checks: LAYOUT CHANGED: no check can be judged on the kept world; the bake checks run in the bake")
         return LAYOUT
-    print("checks: %d checks hold with this code on %s, %d not judged (%.0f s)" % (len(held), named, len(unjudged), time.time() - began))
+    print("checks: %d checks hold with this code on %s, %d not judged, %d red but excused (%.0f s)" % (
+        len(held), named, len(unjudged), len(excused), time.time() - began))
     return 0
 
 

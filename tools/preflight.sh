@@ -24,7 +24,11 @@
 #      as a failed bake left it). Where it cannot run (no copy of the bake-only files with the recorded bytes, <storage>/preflight-sides/ or
 #      a release keep), the last line says "SIDES PROBE NOT RUN (why)": the bake is unprobed. --sides-probe=warn (the coordinator's
 #      recorded override, tools/land_package.sh --sides-probe=warn:REASON) turns its red into a WARN line;
-#   6. when a bake follows, the rehearsal bake (tools/rehearsal.py): the release's own steps on a made-up map of a few rooms, in a scratch
+#   6. when a bake follows, this tree's bake checks on the kept release's world (tools/preflight.py checks, about a minute and a half,
+#      beside the side probe): a check this tree tightened and that world breaks fails here by its name; --checks-probe=warn
+#      (tools/land_package.sh --checks-probe=warn:REASON) turns that red into a WARN line. A narrowed run (--since) owes them, but runs
+#      them when the check code or a check's limits changed;
+#   7. when a bake follows, the rehearsal bake (tools/rehearsal.py): the release's own steps on a made-up map of a few rooms, in a scratch
 #      folder: a first run, one told to run again, an edited one and a cold one. A step that stops or breaks its folder rule
 #      fails here by its name; --rehearsal=warn (the coordinator's recorded override, tools/land_package.sh --rehearsal=warn:REASON) turns
 #      that red into a WARN line. Results that differ between the runs, or a step with nothing to make, are a WARN line and "REHEARSAL DIFFERS" in the last one, never a
@@ -108,6 +112,9 @@ fi
 if (( narrow )); then
   bake_owed=(checks rehearsal)
   (( bake_follows )) || [[ -e "$owe" ]] || bake_owed=()
+  if (( bake_follows )) && printf '%s\n' "${changed[@]+"${changed[@]}"}" | grep -E '^(bake/verification/|data/(count|verify)_bands\.json$)' > /dev/null; then
+    checks=1 bake_owed=(rehearsal)
+  fi
   owe_these "${wide[@]/#/python }" "${specs[@]/#/spec }" map-bound "${bake_owed[@]+"${bake_owed[@]}"}"
   modules=("${concerned[@]+"${concerned[@]}"}") rehearse=0
   mapfile -t specs < <(printf '%s\n' "${specs[@]+"${specs[@]}"}" | grep -Fx -f <(printf '%s\n' "${changed[@]}" | grep .))
@@ -127,7 +134,13 @@ if (( ${#modules[@]} )); then
   python_pid=$!
 fi
 sides_pid="" checks_pid="" rehearsal_pid=""
-trap '[[ -z "$rehearsal_pid" ]] || kill "$rehearsal_pid" 2>/dev/null' EXIT
+tree_of() { local child; echo "$1"; for child in $(ps -o pid= --ppid "$1"); do tree_of "$child"; done; }
+stop_parts() {
+  local pid all=()
+  for pid in $sides_pid $checks_pid; do mapfile -t -O "${#all[@]}" all < <(tree_of "$pid"); done
+  [[ -z "$rehearsal_pid$sides_pid$checks_pid" ]] || kill $rehearsal_pid "${all[@]+"${all[@]}"}" 2>/dev/null
+}
+trap stop_parts EXIT
 trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -145,7 +158,7 @@ fi
 if [[ -n "$owed" ]]; then :
 elif (( bake_follows == 0 )); then
   echo "preflight: checks: no bake needed, data/world is the bake of this tree (bake/needs.py): not run"
-elif (( narrow )); then
+elif (( narrow && ! checks )); then
   echo "preflight: checks: owed, they run before the landing: not run now"
 fi
 if (( checks )); then
@@ -205,11 +218,15 @@ fi
 probe_not_run="" probe_layout=""
 probe_said() {
   local probe="$1" code="$2" warn="$3" rules="$4" why
+  checks_lines() { [[ "$probe" != checks ]] || grep "^checks: " "$out/checks.log" | sed 's/^/preflight: /'; }
+  red_lines() { if [[ "$probe" == checks ]]; then checks_lines; else grep -v "^$probe: note" "$out/$probe.log" | sed 's/^/preflight:   /'; fi; }
   if (( code == 0 )); then
-    grep "^$probe: " "$out/$probe.log" | tail -n 3 | sed 's/^/preflight: /'
+    if [[ "$probe" == checks ]]; then checks_lines
+    else grep "^$probe: " "$out/$probe.log" | tail -n 3 | sed 's/^/preflight: /'; fi
   elif (( code == 3 )); then
     probe_layout+="; $probe: layout changed: $rules run in the bake"
-    grep -m 1 "^$probe: LAYOUT CHANGED: " "$out/$probe.log" | sed 's/^/preflight: /'
+    if [[ "$probe" == checks ]]; then checks_lines
+    else grep -m 1 "^$probe: LAYOUT CHANGED: " "$out/$probe.log" | sed 's/^/preflight: /'; fi
   elif (( code == 2 )); then
     why="$(grep -m 1 "^$probe: NOT RUN: " "$out/$probe.log" | sed "s/^$probe: NOT RUN: //")"
     why="${why:-no reason said; $out/$probe.log}"
@@ -217,17 +234,17 @@ probe_said() {
     echo "preflight: ${probe^^} PROBE NOT RUN: $why"
   elif (( warn )); then
     echo "preflight: WARN: $rules are red with this code on the kept world, held as a warning (--$probe-probe=warn, the coordinator's override; $out/$probe.log):"
-    grep -v "^$probe: note" "$out/$probe.log" | sed 's/^/preflight:   /'
+    red_lines
   else
     status=1
     [[ "$probe" != checks ]] || left+=(checks)
     echo "preflight: FAILED: $rules with this code on the kept world ($out/$probe.log):"
-    grep -v "^$probe: note" "$out/$probe.log" | sed 's/^/preflight:   /'
+    red_lines
   fi
 }
 sides_code=0 checks_code=0
-[[ -z "$sides_pid" ]] || { wait "$sides_pid"; sides_code=$?; probe_said sides "$sides_code" "$sides_warn" "the side rules"; }
-[[ -z "$checks_pid" ]] || { wait "$checks_pid"; checks_code=$?; probe_said checks "$checks_code" "$checks_warn" "the bake checks"; }
+[[ -z "$sides_pid" ]] || { wait "$sides_pid"; sides_code=$?; sides_pid=""; probe_said sides "$sides_code" "$sides_warn" "the side rules"; }
+[[ -z "$checks_pid" ]] || { wait "$checks_pid"; checks_code=$?; checks_pid=""; probe_said checks "$checks_code" "$checks_warn" "the bake checks"; }
 rehearsal_code=0 rehearsal_said=""
 rehearsed="$rehearsal_pid"
 [[ -z "$rehearsed" ]] || { wait "$rehearsed"; rehearsal_code=$?; rehearsal_pid=""; }

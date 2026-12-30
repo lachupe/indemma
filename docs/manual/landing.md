@@ -122,13 +122,16 @@ probe says `sides: LAYOUT CHANGED: the kept world predates X` and the preflight 
 other false red of new code on the old world (new rooms, a frame whose land the package brings) has one recorded way out, the
 coordinator's `land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). When a bake follows, this tree's bake checks run on the shipped world as well (BAKE.137; `tools/preflight.py checks`, about 80 s
 beside the side probe, on a copy made the same way, with a scratch piece store): a check the branch tightened and today's world
-breaks fails the preflight by its name, `preflight/checks/check-report.txt` holds the verify's lines. A world that lacks an output
-this code's bake writes, or of an older layout, prints `checks: LAYOUT CHANGED` and passes; a world that cannot be completed prints
-`CHECKS PROBE NOT RUN (why)`. A check is not judged, and named with the reason, when it is judged against the bake's piece store
-(`door_secrets`, `layout_pieces`, `far_levels`, `land_place`), is `manifest`, or is red where the shipped world cannot answer: it
-asked for a file or a field the world lacks, or read a bake input that changed since the world's bake (a hand layer, the map; the
-limits `data/count_bands.json` and `data/verify_bands.json` never excuse it). Any other red the package's own change repairs has one
-recorded way out, `land_package.sh --checks-probe=warn:REASON` (a WARN in steps.log). When a bake follows, the rehearsal bake
+breaks fails the preflight by its name, `preflight/checks/check-report.txt` holds the verify's lines. A world that lacks an
+output this code's bake writes, or of an older layout (the edge table, the side plan, the side pieces, the way records), prints
+`checks: LAYOUT CHANGED` and passes; a world that cannot be completed prints `CHECKS PROBE NOT RUN (why)`. A check is not
+judged, and named with the reason, when it is judged against the bake's piece store (`door_secrets`, `layout_pieces`,
+`far_levels`, `land_place`), is `manifest`, or asks for a file the world lacks: `surface_floors` is not judged while the keep
+lacks `rock.bin`. A red is excused only where the check read a bake input that changed since the world's bake (a hand layer, the
+map, a table), and is then its own line, `checks: WARN: red but excused: NAME: why: its first failing line`, in preflight.log
+and steps.log. What every check holds excuses nothing: the limits `data/count_bands.json` and `data/verify_bands.json`, the
+vocabulary `data/vocab/`, and what loading the world alone reads (`data/world/bake.json`). Any other red the package's own
+change repairs has one recorded way out, `land_package.sh --checks-probe=warn:REASON` (a WARN in steps.log). When a bake follows, the rehearsal bake
 (`tools/rehearsal.py`, [what it runs](tests-and-gates.md), three and a half minutes on a calm integrator, up to seven on a busy one, two runs beside each other; seconds when it is held)
 runs the release's own steps on a made-up map. A step that stops or breaks its folder rule fails the preflight; a result that differs
 between its runs, or a step with nothing to make, is a WARN and `REHEARSAL DIFFERS` in the last line, never a red; `REHEARSAL NOT RUN (why)` says it could not run. A false red has the
@@ -191,7 +194,8 @@ lock and the push, `land.sh --owed-preflight=FILE` runs what is owed (`tools/pre
 one, or one without a slot, stays on it and stops the landing. A resume that merges nothing runs only the parts still owed. A fix or a
 drop after that owes the whole list again, also when every part had passed: the emptied file stays and says that this package has owed checks,
 until a whole preflight passes or the package starts anew. The side probe is not owed: the bake runs the side rules itself. The bake checks are owed like the rehearsal; their
-`--checks-probe=warn:REASON` reaches the owed run too. A plain run owes nothing: it runs the whole preflight.
+`--checks-probe=warn:REASON` reaches the owed run too. A narrowed run does not owe them but runs them before the bake when
+`bake/verification/`, `data/count_bands.json` or `data/verify_bands.json` changed since the pass. A plain run owes nothing: it runs the whole preflight.
 
 <a id="parts-held-bake171"></a>
 **Parts held (BAKE.171).** A phase that runs again asks only the parts that need it. A part is one Python test

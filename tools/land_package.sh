@@ -899,7 +899,7 @@ phase_land() {
   [[ -z "$tests" ]] || again+=("--tests=$tests")
   tools/land.sh --session="Coordinator" --gate "${again[@]}" "${bake[@]}" "${owed[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
   code=$?
-  grep -E '^preflight: (FAILED|PASSED|NO SLOT|WARN|REHEARSAL|still owed)' "$log_dir/land.log" >> "$log_dir/steps.log"
+  grep -E '^preflight: (FAILED|PASSED|NO SLOT|WARN|REHEARSAL|still owed|checks: WARN)' "$log_dir/land.log" >> "$log_dir/steps.log"
   tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
   [[ "$code $drops" == "1 yes" ]] && drop_red_branches
   if (( code == 7 )); then
