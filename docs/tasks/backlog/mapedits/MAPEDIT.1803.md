@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Tharbad reshaping"
 verification: {"visual": "Thirsty Ranger\u2019s extends 6 m east including both roofs. Keep the 10 m street, stairs and roof circuit. Restore 11573 above the vaulted gate without obstructing water per \u201cThe alley may be a well full room above east gate, isnt it?\u201d"}
 topic_plan: "self"
 fast_check: "Solve layout and check every changed edge, both ways, plus plot fit and spec drift."
 deep_check: "Package bake and inspect full approaches, collision and group placement at the revised streets and river."
+implementers: ["01a2bf6d-8c74-79d2-83a6-f602c358202f", "Tharbad reshaping"]
+stage: "in-progress"
+branch: "mapedit/tharbad-tower-30"
+worktree: "mume3d-tharbad-tower-30"
+assignment: {"session": "01a2bf6d-8c74-79d2-83a6-f602c358202f", "name": "Tharbad reshaping", "machine": "archalpha", "worktree": "mume3d-tharbad-tower-30", "branch": "mapedit/tharbad-tower-30", "started": "2026-12-30T02:10:36Z"}
 ---
 
 # MAPEDIT.1803 — Tharbad Old Tower Street, enlarged inn roofs and vaulted Back Alley
