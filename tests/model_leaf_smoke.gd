@@ -69,9 +69,19 @@ func seen_from(outside: String, inside: String, rooms: Array[String]) -> Array[b
 	view.free()
 	return out
 
+func two_models_beside_one_of_them() -> void:
+	var map := house()
+	map.layout.buildings["keys"]["yard"] = "shed"
+	map.layout.buildings["clusters"]["shed"] = {"roof": {"house": {"rooms": ["yard"], "house_stands": ["yard"]}}}
+	map.layout.frames.spaces[&"space:shed"] = {"members": ["yard"]}
+	var row := way_row("yard", "back")
+	row["faces"]["b"]["wall"] = "model:space:shed"
+	check(not InsideOnly.stands_elsewhere(map, row), "a leaf between two model houses is not hidden while one of them stands beside it")
+
 func run() -> void:
 	var off_model := seen_from("out", "back", ["out", "back"])
 	check_eq(off_model, [false, true] as Array[bool], "beside a room the house's model does not stand on, a leaf goes with its wall: unseen outside, seen inside")
 	var on_model := seen_from("yard", "front", ["yard", "front"])
 	check_eq(on_model, [true, true] as Array[bool], "on the room the model stands on, the leaf is seen from outside and inside")
+	two_models_beside_one_of_them()
 	end_test()

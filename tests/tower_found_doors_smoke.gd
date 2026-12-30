@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const RoofFit = preload("res://tests/roof_fit.gd")
 const TOWER: String = "5588"
 const BEYOND: String = "5581"
 const WAY: String = "5581:south|5588:north"
@@ -14,6 +15,7 @@ func _initialize() -> void:
 func run() -> void:
 	the_wall_is_whole_until_the_way_is_found()
 	the_wall_is_open_without_discovery()
+	a_tower_with_a_found_door_is_still_measured()
 	print("tower_found_doors_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -88,3 +90,10 @@ func the_wall_is_open_without_discovery() -> void:
 	var map := tower()
 	DiscoveryPolicy.of(map).configure(map, {}, false)
 	check_eq(in_doorway(rows_over(map)), 0, "with Discovery off the door stands in an open wall")
+
+func a_tower_with_a_found_door_is_still_measured() -> void:
+	var map := tower()
+	DiscoveryPolicy.of(map).configure(map, {}, false)
+	var roof := roof_over(map)
+	check_eq(RoofFit.tower_rows(roof), rows_over(map), "a tower with a found door is still measured as a tower, by the body that is drawn")
+	roof.free()
