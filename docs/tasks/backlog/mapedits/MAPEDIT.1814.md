@@ -195,3 +195,7 @@ Shown the before and after drawing (wolf-gate-1814-new.png) and asked about the 
 - check: test_land_rock_surfaces.py
 - source: <storage>/topics/mapfix-1230/review-1814.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## After the bake
+
+Pictures: the request camera, 8345 facing west, and from the south (an old open wedge in the flat side wall now ends about 1.1 m higher; does the mountain cover it?); the tone of the rock against the cliff. Then retire the old model Goblin_Town_Wolfs_Gate from the release list only: its .glb must stay in the store, because the new gate's picture is taken out of it (FIX.2397).
