@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — A smaller download: models the game never draws are left out of it.
+
+## 2026-12-30 — Houses such as the Caravanserai now cast a shadow in daylight, like the trees and fences beside them.
+
 ## 2026-12-30 — The dark behind a waterfall that pours from a hole now follows the rock and no longer stands in the air.
 
 ## 2026-12-30 — The water that pours from a hole in a cliff now falls in front of the rock and meets the pool.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — once you have found a hidden stair, figures and your own character stand on it also where it opens from below; ladders and holes stay as before.
 
 ## 2026-12-29 — Smoother mouse-wheel zoom (~100 ms ease), pace-smoothed follow on straight high-view runs, and a new 'Reduce camera movement' setting in Camera & View.
-
-## 2026-12-29 — none needed, a test's id only
-
-## 2026-12-29 — In a cave, figures and your own steps now go down the ramp of a secret stair once you have found it, instead of hovering over the opening.
