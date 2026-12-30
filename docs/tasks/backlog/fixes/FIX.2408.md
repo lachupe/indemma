@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Ost-in-Edhil worker"
 verification: {"scenario": "No look down beside an opening into a built room falls into nothing"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell"
 deep_check: "the same looks at every such opening of the map, in memory"
 track: "Bugfixing"
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+stage: "in-progress"
+branch: "fix/2408-floor-reaches-jamb"
+worktree: "mume3d-jamb-floor"
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-jamb-floor", "branch": "fix/2408-floor-reaches-jamb", "started": "2026-12-30T17:47:34Z"}
 ---
 
 # FIX.2408 — At the corners of every cave opening into a built room a strip of the floor is missing
