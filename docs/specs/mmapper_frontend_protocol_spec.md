@@ -2442,8 +2442,8 @@ bounded to 64 pending commands and 4096 replies per command. `text` contains at 
 
 `observed` is evidence, not an atomic transaction guarantee: MUME does not echo IDs. Frontends
 must check the intended item/source/destination against replies, reconcile fresh snapshots,
-and stop on unknown, refused, partial or ambiguous results. If no prompt arrives, time out
-locally and refresh before retrying. The bridge expires observations after 15 seconds and keeps the command window ambiguous until a real prompt drains it; the client has a 17-second fallback. Elapsed time never implies success. `MMapper.Input.Command`
+and stop on unknown, refused, partial or ambiguous results. If no prompt arrives, wait for
+the line's `MMapper.Command.State` (section 38) or the bridge's own end and refresh before retrying. The bridge expires observations after 15 seconds and keeps the command window ambiguous until a real prompt drains it; the client keeps no clock of its own. Elapsed time never implies success. `MMapper.Input.Command`
 does not accept request IDs; the bridge ID identifies the actual outbound command after mapper
 handling. Pending mutations (not read-only queries) and successful item events invalidate cached personal/ground
 observations. Clients must invalidate their copies on these events too. Disconnect clears caches.
@@ -4448,8 +4448,8 @@ What a frontend does with it:
 
 - Only the action asked for stays locked while the operation runs, and nothing is asked again by
   itself.
-- When no status of a costly action comes for a little over 5 seconds (an older core waits 15), it
-  gives the action up and unlocks it. A final status that comes later replaces its words.
+- It keeps no clock of its own: the action unlocks at its final status or, for an answer that comes later,
+  takes the words of the line's corrected `MMapper.Command.State` (section 38).
 - After `unanswered` true on an action that costs or gives something it says that the action may
   have gone through and what to check, and does not give the last line of `text` as the reason.
 - Its own endings (it gave up, it cancelled before an answer, the link went) are unanswered too.

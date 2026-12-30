@@ -438,6 +438,13 @@ func run() -> void:
 	asked.changed.emit()
 	check(popup.consider_line.text.contains("No clear answer"), "and one without a clear answer says so: %s" % popup.consider_line.text)
 	consider.pressed.emit()
+	asked = popup.considering
+	asked.lines[0].state = CommandLine.DONE
+	asked.lines[0].ground = CommandLine.BY_ORDER
+	asked.changed.emit()
+	link.feed([ProtocolFrames.char_consider("some-luck", 5, "You would need some luck!", {"target": "orc"})])
+	check(popup.consider_line.text == "Consider: You would need some luck!", "a verdict just after its command's end is shown: %s" % popup.consider_line.text)
+	consider.pressed.emit()
 	mud(PROMPT, true)
 	mud(PROMPT, true)
 	popup.close()

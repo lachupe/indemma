@@ -96,7 +96,11 @@ static func _line_of(press: CommandPress, id: String) -> CommandLine:
 
 func _tell(press: CommandPress) -> void:
 	press.changed.emit()
-	if press.request.is_empty() and not press.waits():
+	var outcome: CommandPress.Outcome = press.outcome()
+	if not press.request.is_empty() or outcome == press.told:
+		return
+	press.told = outcome
+	if outcome != CommandPress.Outcome.WAITING:
 		ended.emit(press)
 
 func _note_order(id: String) -> void:
@@ -136,6 +140,7 @@ func _on_link_state(state: String) -> void:
 	if state != LINK_LOST:
 		return
 	_end_lines(func(_line: CommandLine) -> bool: return true, CommandLine.UNCLEAR, LINK_LOST)
+	_requests.clear()
 
 func _trim() -> void:
 	var unclear: Array[String] = []

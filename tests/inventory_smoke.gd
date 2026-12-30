@@ -501,10 +501,17 @@ func run() -> void:
 	window.show()
 	await settle()
 	var pickup_source: Dictionary = window.cell_for("ground", 0).source()
+	var router: PackageRouter = PackageRouter.of(link)
+	var plain: SessionState = router.session
+	router.session = SessionState.of({"role": "driving", "upstream": "connected", "game": "playing", "commandState": 1})
 	check(drag(pickup_source, window.inventory_target) == "get helmet", "Ground to Inventory sends get helmet")
 	check(window.ground_items.size() == 1, "pickup does not optimistically erase ground")
 	check(drag(pickup_source, window.inventory_target).is_empty(), "no duplicate pickup while awaiting observation")
+	check(inventory.pickup_hint(pickup_source).begins_with("Waiting for MUME's answer"), "and the window says what it waits for")
 	check(not inventory.request_ground(), "refresh waits briefly for the operation response")
+	link.feed([ProtocolFrames.command_state(inventory._ground_press.lines[0].id, "refused", {"answer": ["You can't."]})])
+	check(inventory.command_for(pickup_source, {"role": "inventory"}) == "get helmet", "the answer alone frees the row, without an item line or a clock")
+	router.session = plain
 	frame("MMapper.Char.Item", {"action": "get", "item": "a metal helmet", "text": "You get a metal helmet."})
 	inventory._refresh_due_ms = Time.get_ticks_msec()
 	inventory._asked_ground_ms = -1000000

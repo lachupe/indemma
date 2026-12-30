@@ -39,9 +39,6 @@ const REFRESH_DELAY_MS: int = 1200
 ## The least time between two requests for the same listing.
 const ASK_GAP_MS: int = 3000
 const REFRESH_KEPT_MS: int = 10000
-## How long a pickup or drop waits for MUME's answer before another ground move may go (FIX.819): the answer, never a
-## room listing, frees the Ground list.
-const GROUND_REPLY_MS: int = 5000
 const OBSERVING: String = "Observing: another client drives this session, so nothing is moved from here."
 const OFFLINE: String = "Not connected to MMapper."
 
@@ -102,8 +99,7 @@ var _room_key: String = ""
 ## The targets of the room's containers opened as tabs in this room ("2.corpse", FIX.819): by the Ground drawer's Look
 ## in or Get all, or by any look into them (the room menu's); forgotten when the character moves.
 var _room_targets: Dictionary = {}
-## When the last ground move went whose answer has not come, -1 for none: no second pickup of the same row meanwhile.
-var _ground_move_ms: int = -1
+var _ground_press: CommandPress = null
 var classifier: ItemClassifier = SessionReaders.bare_classifier()
 var model := Model.new(classifier)
 var window := InventoryWindowScript.new(classifier, model)
@@ -302,7 +298,7 @@ func bind_room() -> void:
 			_room_key = key
 			_room_targets.clear()
 			refresh_room_tabs()
-			_ground_move_ms = -1
+			_ground_press = null
 			_ground_dirty = true
 			_asked_ground_ms = Time.get_ticks_msec() # Allow the move’s own room display to arrive.
 			window.ground_items.clear()
@@ -315,7 +311,6 @@ func bind_room() -> void:
 func refresh_room_ground(_server_id: int, objects: Array) -> void:
 	if room_contents == null or not room_contents.from_event:
 		_ground_ms = Time.get_ticks_msec()
-		_ground_move_ms = -1
 		_ground_dirty = false
 	window.ground_items.clear()
 	if room_contents != null and room_contents.seen:
@@ -853,7 +848,7 @@ func forget() -> void:
 	window.ground_note.text = "Waiting for room observations…"
 	_room_key = ""
 	_ground_dirty = true
-	_ground_move_ms = -1
+	_ground_press = null
 	_room_targets.clear()
 	_ground_ms = -1000000
 	_asked_ground_ms = -1000000
@@ -938,7 +933,7 @@ func command_for(source: Dictionary, target: Dictionary, preview: bool = false) 
 	# the get is the first step of the move (perform_all()), the wear, wield or hold its last.
 	if target.get("role") != "inventory" and not (confirmed_mode and target.get("role") == "equipment"):
 		return ""
-	if _ground_move_ms >= 0 and Time.get_ticks_msec() - _ground_move_ms < GROUND_REPLY_MS:
+	if ground_move_waits():
 		return ""
 	var index: int = int(source.get("index", -1))
 	if index < 0 or index >= window.ground_items.size():
@@ -958,8 +953,11 @@ func ground_target(index: int) -> String:
 			"count": int(item.get("count", 1))})
 	return LootRows.plain_target(objects, index, classifier)
 
+func ground_move_waits() -> bool:
+	return (_ground_press != null and _ground_press.waits()) or (_ground_operation and _operation_mutates and operations.active)
+
 func pickup_hint(source: Dictionary) -> String:
-	if _ground_move_ms >= 0 and Time.get_ticks_msec() - _ground_move_ms < GROUND_REPLY_MS:
+	if ground_move_waits():
 		return "Waiting for MUME's answer to the last pickup."
 	if command_for(source, {"role": "inventory"}).is_empty():
 		return "Ground target is unclear. Use get with an explicit keyword in the command line."
@@ -1038,6 +1036,20 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 	_equipment_dirty = _equipment_dirty or source.get("role") == "equipment" or target.get("role") == "equipment"
 	var original: Dictionary = ground_item(source) if source.get("role") == "ground" else model.item_at(source).duplicate(true)
 	_get_carried = carried_count() if command.begins_with("get ") and model.inventory_known else -1
+	var press: CommandPress = CommandPress.during(send_move.bind(commands, source, target, original), "inventory")
+	press.window_open = func() -> bool: return window.visible
+	if confirmed_mode and model.predict(source, target, commands.size()):
+		refresh_if_open()
+	if source.get("role") == "ground" or target.get("role") in ["ground", "drop"]:
+		_ground_dirty = true
+		_ground_press = press
+	_last_command_ms = Time.get_ticks_msec()
+	_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
+	window.say("Waiting for MUME…" if confirmed_mode else "")
+	return true
+
+func send_move(commands: Array, source: Dictionary, target: Dictionary, original: Dictionary) -> void:
+	var command: String = str(commands[0])
 	if confirmed_mode and source.get("role") in ["container", "equipment", "ground"] and target.get("role") in ["container", "equipment"]:
 		var destination: Dictionary = target.duplicate(true)
 		var destination_container: Dictionary = model.tab_of(str(target.get("tab", ""))).duplicate(true)
@@ -1068,15 +1080,6 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 		dispatch_all(commands, reply_matches.bind(original) if not original.is_empty() else Callable(), source.get("role") == "inventory")
 	else:
 		dispatch(command, true, true, reply_matches.bind(original) if not original.is_empty() and not command.begins_with("get all ") and not command.begins_with("get all.") else Callable())
-	if confirmed_mode and model.predict(source, target, commands.size()):
-		refresh_if_open()
-	if source.get("role") == "ground" or target.get("role") in ["ground", "drop"]:
-		_ground_dirty = true
-		_ground_move_ms = Time.get_ticks_msec()
-	_last_command_ms = Time.get_ticks_msec()
-	_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
-	window.say("Waiting for MUME…" if confirmed_mode else "")
-	return true
 
 func room_query() -> String:
 	return RoomContentsScript.READ_COMMAND if separate_room_queries else "look"
@@ -1805,8 +1808,6 @@ func on_item_event(event: Dictionary) -> void:
 		model.confirm(event)
 		refresh_if_open()
 		return
-	if action in ["get", "drop", "refused"]:
-		_ground_move_ms = -1
 	var ground_change: bool = action == "drop" or (action == "get" and str(event.get("container", "") if event.get("container") != null else "").is_empty())
 	if confirmed_mode and ground_change and not operations.active:
 		_external_ground_pending = true

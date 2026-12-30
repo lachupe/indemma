@@ -10,6 +10,7 @@ const REFUSED: String = "refused"
 const DROPPED: String = "dropped"
 const UNCLEAR: String = "unclear"
 const BY_ORDER: String = "order"
+const ASKS_TO_REPEAT: String = "asks to repeat"
 const OPEN: PackedStringArray = [ASKED, WAITING, SENT]
 const FINAL: PackedStringArray = [UNLISTED, DONE, REFUSED, DROPPED]
 
@@ -45,6 +46,12 @@ func end(to: String, why: String) -> void:
 	if state in OPEN:
 		state = to
 		reason = why
+
+func turned_down() -> bool:
+	return state == REFUSED and reason != ASKS_TO_REPEAT
+
+func asks_to_repeat() -> bool:
+	return state == REFUSED and reason == ASKS_TO_REPEAT
 
 func open() -> bool:
 	return state in OPEN

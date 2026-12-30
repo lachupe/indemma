@@ -487,7 +487,8 @@ func settle_consider() -> void:
 	if considering == null or considering.waits():
 		return
 	var words: String = considering.words()
-	considering = null
+	if considering.failed():
+		considering = null
 	if up():
 		say_consider(words if not words.is_empty() else "no verdict.")
 

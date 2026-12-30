@@ -24,18 +24,20 @@ var request: String = ""
 var lines: Array[CommandLine] = []
 var went: bool = false
 var window_open: Callable = Callable()
+var outer: CommandPress = null
+var told: Outcome = Outcome.WAITING
 var _queued: CommandLine = null
 
 static func during(sender: Callable, from: String = "") -> CommandPress:
 	var press := CommandPress.new()
 	press.source = from
-	var outer: CommandPress = _under_way
+	press.outer = _under_way
 	_under_way = press
 	var said: Variant = sender.call()
-	_under_way = outer
+	_under_way = press.outer
 	press.went = said == null or bool(said)
-	if outer != null:
-		outer.join(press)
+	if press.outer != null:
+		press.outer.join(press)
 	return press
 
 func join(inner: CommandPress) -> void:
@@ -49,10 +51,10 @@ func stand_in_queue(command: String) -> void:
 
 func leave_queue(sender: Callable) -> bool:
 	lines.erase(_queued)
-	var outer: CommandPress = _under_way
+	var before: CommandPress = _under_way
 	_under_way = self
 	var said: bool = bool(sender.call())
-	_under_way = outer
+	_under_way = before
 	if not said:
 		lines.append(_queued)
 		_queued.end(CommandLine.DROPPED, "")
@@ -116,10 +118,12 @@ func failed() -> bool:
 	return outcome() in [Outcome.REFUSED, Outcome.DROPPED, Outcome.UNCLEAR]
 
 func has_window() -> bool:
-	return not window_open.is_null()
+	return not window_open.is_null() or (outer != null and outer.has_window())
 
 func shown_beside() -> bool:
-	return window_open.is_valid() and bool(window_open.call())
+	if window_open.is_valid() and bool(window_open.call()):
+		return true
+	return outer != null and outer.shown_beside()
 
 func text() -> String:
 	return lines[0].text if not lines.is_empty() else ""

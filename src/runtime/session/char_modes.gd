@@ -43,9 +43,6 @@ const CHANGES: Dictionary[String, String] = {"mood": "mood", "spellcasting": "sp
 ## The client's shorter names for them (`#change cast quick`, `#change alert paranoid`).
 const CHANGE_NAMES: Dictionary[String, String] = {"cast": "spellcasting", "effort": "spellcasting", "alert": "alertness"}
 
-## The setting a `change` line sets, as MUME reads it, abbreviations included (`cha mo agg`): [key, value], the value
-## the whole word where it is one of the known ones (MOODS, SPELL_EFFORTS) and as typed otherwise; [] for any other line.
-## FEAT.413: every way such a line goes (typed, an alias, a key, a button) makes the HUD wait for MUME's answer.
 static func setting_of(word: String) -> String:
 	var said: String = word.strip_edges().to_lower()
 	if CHANGE_NAMES.has(said):

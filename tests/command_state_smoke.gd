@@ -19,7 +19,10 @@ func run() -> void:
 	await check_other_rescue()
 	await check_light_presses()
 	await check_operations()
-	await check_trade()
+	check_trade()
+	check_trade_doubts()
+	check_ended_once()
+	check_window_of_the_outer_press()
 	check_reads()
 	await check_queue()
 	await check_field()
@@ -279,6 +282,81 @@ func check_trade() -> void:
 	link.feed([ProtocolFrames.command_state(id + "#1", "done", line.merged({"ground": "words", "answer": ["You now have a helmet."]}))])
 	check(str(trade.operation(id)["status"]) == "done" and not trade.buy_unclear({}), "a late answer settles the purchase")
 	trade.free()
+
+func open_trade() -> TradeState:
+	open_link()
+	var trade := TradeState.new()
+	root.add_child(trade)
+	trade.sink = sink
+	trade.listen(link)
+	link.feed([ProtocolFrames.session_state()])
+	return trade
+
+func tell_step(id: String, action: String, step: int, state: String, fields: Dictionary = {}) -> void:
+	link.feed([ProtocolFrames.command_state("%s#%d" % [id, step], state,
+		{"text": action, "costs": true, "operation": {"id": id, "action": action, "step": step}}.merged(fields))])
+
+func end_trade(id: String, action: String, status: String, fields: Dictionary = {}) -> void:
+	link.feed([[Protocol.MMAPPER_TRADE_OPERATION, {"id": id, "action": action, "status": status, "step": 1, "steps": 1}.merged(fields, true)]])
+
+func check_trade_doubts() -> void:
+	var trade: TradeState = open_trade()
+	for late: String in ["done", "refused"]:
+		var mend: String = trade.request("shop.mend", {"item": "helm"})
+		tell_step(mend, "shop.mend", 1, "unclear", {"reason": "unknown answer", "answer": ["I can't mend that."]})
+		end_trade(mend, "shop.mend", "done")
+		var op: Dictionary = trade.operation(mend)
+		check(TradeState.may_have_gone_through(op) and TradeState.unclear_words(op).begins_with("No clear answer."), "unknown words of the keeper are no green mend")
+		tell_step(mend, "shop.mend", 1, late, {"ground": "words", "answer": ["The words."]})
+		check(str(op["status"]) == late and not TradeState.may_have_gone_through(op), "until the line itself is %s: %s" % [late, op["status"]])
+	var plain: String = trade.request("shop.mend", {"item": "helm"})
+	tell_step(plain, "shop.mend", 1, "done", {"ground": "words"})
+	end_trade(plain, "shop.mend", "done")
+	check(not TradeState.may_have_gone_through(trade.operation(plain)), "a mend the keeper priced is done")
+
+	var retire: String = trade.request("inn.retire")
+	tell_step(retire, "inn.retire", 1, "refused", {"reason": "asks to repeat"})
+	tell_step(retire, "inn.retire", 2, "unclear", {"reason": "no answer"})
+	end_trade(retire, "inn.retire", "stopped", {"step": 2, "steps": 2, "reason": "no clear answer", "unanswered": true})
+	tell_step(retire, "inn.retire", 2, "done", {"ground": "state"})
+	check(str(trade.operation(retire)["status"]) == "done" and not TradeState.mume_refused(trade.operation(retire)),
+		"the first retire only asks to repeat, it refuses nothing: %s" % trade.operation(retire)["status"])
+
+	var buy: String = trade.request("shop.buy", {"number": 3})
+	tell_step(buy, "shop.buy", 1, "unclear", {"reason": "no answer"})
+	end_trade(buy, "shop.buy", "stopped", {"reason": "no clear answer", "unanswered": true})
+	var again: String = trade.request("shop.buy", {"number": 3})
+	tell_step(again, "shop.buy", 1, "dropped", {"reason": "cancelled"})
+	end_trade(again, "shop.buy", "cancelled", {"unanswered": false})
+	check(trade.buy_unclear({"number": 3}), "a second purchase that never left settles nothing about the first")
+	trade.free()
+
+func check_ended_once() -> void:
+	open_link()
+	var heard: Array[int] = []
+	CommandStates.of(link).ended.connect(func(press: CommandPress) -> void: heard.append(press.outcome()))
+	var button: Button = made_button()
+	CommandButton.send(button, sink.send.bind("bash"))
+	var told: Array[int] = []
+	CommandButton.joined(button).ended.connect(func(press: CommandPress) -> void: told.append(press.outcome()))
+	var command: CommandPress = press_of(button)
+	tell(command, "unclear", {"reason": "unknown answer", "answer": ["One."]})
+	tell(command, "unclear", {"reason": "unknown answer", "answer": ["One.", "Two."]})
+	check(heard == [O.UNCLEAR] and told == [O.UNCLEAR], "more words of an unclear answer are not said again: %s, %s" % [heard, told])
+	tell(command, "done", {"ground": "words"})
+	check(heard == [O.UNCLEAR, O.DONE] and told == [O.UNCLEAR, O.DONE], "its correction is: %s, %s" % [heard, told])
+	button.free()
+
+func check_window_of_the_outer_press() -> void:
+	open_link()
+	var open: Array[bool] = [true]
+	var inner: Array[CommandPress] = []
+	var outer: CommandPress = CommandPress.during(func() -> void: inner.append(press("get sword")))
+	outer.window_open = func() -> bool: return open[0]
+	tell(inner[0], "refused", {"answer": ["You can't."]})
+	check(inner[0].shown_beside() and CommandButton.words_above(inner[0]).is_empty(), "what the window says is not said above the bars too")
+	open[0] = false
+	check(CommandButton.words_above(inner[0]) == "You can't.", "with the window closed it is: %s" % CommandButton.words_above(inner[0]))
 
 func check_reads() -> void:
 	var read: CommandPress = CommandPress.of_read("stat")

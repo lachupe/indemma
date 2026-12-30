@@ -10,6 +10,7 @@ const NODE: NodePath = ^"CommandButton"
 var press: CommandPress = null
 var look: Look = Look.LOCKED
 var mark := CommandMark.new()
+var _shown: CommandPress.Outcome = CommandPress.Outcome.WAITING
 
 static func send(control: Control, sender: Callable, how: Look = Look.LOCKED) -> bool:
 	if how == Look.LOCKED and awaits(control):
@@ -40,6 +41,7 @@ func take(made: CommandPress, how: Look) -> void:
 		press.changed.disconnect(refresh)
 	press = made
 	look = how
+	_shown = CommandPress.Outcome.WAITING
 	press.changed.connect(refresh)
 	refresh()
 
@@ -53,6 +55,9 @@ func refresh() -> void:
 	if waits:
 		mark.show_outcome(CommandPress.Outcome.FREE)
 		return
+	if press.outcome() == _shown:
+		return
+	_shown = press.outcome()
 	if look == Look.LOCKED or press.failed():
 		mark.flash(press.outcome())
 	ended.emit(press)

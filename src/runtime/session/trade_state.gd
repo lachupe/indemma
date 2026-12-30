@@ -380,7 +380,7 @@ func on_lines(id: String) -> void:
 	var op: Dictionary = operations.get(id, {})
 	if op.is_empty() or not str(op["status"]) in FINISHED or lines_open(op):
 		return
-	if may_have_gone_through(op):
+	if may_have_gone_through(op) or (op["status"] == "done" and turned_down(op["press"])):
 		correct(op)
 	operation_changed.emit(op)
 
@@ -388,10 +388,10 @@ func correct(op: Dictionary) -> void:
 	var press: CommandPress = op["press"]
 	if press.count_of(CommandLine.UNCLEAR) > 0 or press.lines.is_empty():
 		return
-	var done: int = press.count_of(CommandLine.DONE)
+	var done: int = press.lines.filter(func(line: CommandLine) -> bool: return line.state == CommandLine.DONE or line.asks_to_repeat()).size()
 	var steps: int = maxi(whole(op.get("steps", 1)), 1)
 	op["unanswered"] = false
-	if press.count_of(CommandLine.REFUSED) > 0:
+	if turned_down(press):
 		op.merge({"status": "refused", "step": done + 1, "reason": "refused", "text": [press.answer()]}, true)
 	elif done >= steps:
 		op.merge({"status": "done", "reason": ""}, true)
@@ -399,6 +399,9 @@ func correct(op: Dictionary) -> void:
 		op.merge({"status": "stopped", "step": done + 1, "reason": "the rest was not sent"}, true)
 	else:
 		op.merge({"status": "cancelled", "reason": press.words()}, true)
+
+static func turned_down(press: CommandPress) -> bool:
+	return press != null and press.lines.any(func(line: CommandLine) -> bool: return line.turned_down())
 
 static func lines_open(op: Dictionary) -> bool:
 	var press: CommandPress = op.get("press")
@@ -418,8 +421,11 @@ static func piece_asked(args: Dictionary) -> Dictionary:
 
 static func may_have_gone_through(op: Dictionary) -> bool:
 	var status: String = str(op.get("status", ""))
-	if not str(op.get("action", "")) in COSTLY or not status in FINISHED or status == "done" or bool(op.get("local", false)):
+	if not str(op.get("action", "")) in COSTLY or not status in FINISHED or bool(op.get("local", false)):
 		return false
+	if status == "done":
+		var press: CommandPress = op.get("press")
+		return press != null and press.count_of(CommandLine.UNCLEAR) > 0
 	if op.get("unanswered") is bool:
 		return op["unanswered"]
 	return status != "refused" and not (status == "stopped" and reason_of(op) in CLEAR_STOPS)
@@ -428,7 +434,11 @@ static func never_sent(op: Dictionary) -> bool:
 	if op.get("unanswered") is bool and op["unanswered"]:
 		return false
 	var status: String = str(op.get("status", ""))
-	return (status == "refused" and whole(op.get("step", 0)) <= 0) or _expired_unsent(op)
+	return (status == "refused" and whole(op.get("step", 0)) <= 0) or _expired_unsent(op) or _nothing_left(op)
+
+static func _nothing_left(op: Dictionary) -> bool:
+	var press: CommandPress = op.get("press")
+	return press != null and not press.lines.is_empty() and press.count_of(CommandLine.DROPPED) == press.lines.size()
 
 static func _expired_unsent(op: Dictionary) -> bool:
 	return op.get("unanswered") is bool and not op["unanswered"] and str(op.get("status", "")) == "failed" and reason_of(op) == "timeout" \
@@ -470,7 +480,7 @@ static func partial_words(op: Dictionary) -> String:
 static func mume_refused(op: Dictionary) -> bool:
 	var press: CommandPress = op.get("press")
 	if press != null and not press.lines.is_empty():
-		return press.count_of(CommandLine.REFUSED) > 0
+		return turned_down(press)
 	var status: String = str(op.get("status", ""))
 	return status == "refused" or (status == "stopped" and reason_of(op) in CLEAR_STOPS)
 

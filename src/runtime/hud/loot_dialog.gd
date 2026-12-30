@@ -62,6 +62,7 @@ var _asked: Dictionary = {}
 ## The rows of the take that is pending, by name, and their count; the rows a settled take left, by name.
 var _taking: Dictionary = {}
 var _left: Dictionary = {}
+var _doubted: bool = false
 
 func _init() -> void:
 	name = "LootDialog"
@@ -204,14 +205,22 @@ func press_all() -> void:
 	wait_for(press, "Grab all: asked MUME…")
 
 func wait_for(press: CommandPress, words: String) -> void:
+	if taking_press != null:
+		taking_press.changed.disconnect(show_take)
 	taking_press = press
+	_doubted = false
 	press.window_open = is_visible_in_tree
-	press.changed.connect(take_failed)
+	press.changed.connect(show_take)
 	receipt.pending(words)
 
-func take_failed() -> void:
-	if taking_press == null or not taking_press.failed() or not receipt.is_pending():
+func show_take() -> void:
+	if taking_press.outcome() == CommandPress.Outcome.DONE and _doubted:
+		_doubted = false
+		receipt.done(taking_press.words())
+	if not taking_press.failed() or not (receipt.is_pending() or _doubted):
 		return
+	_doubted = taking_press.outcome() == CommandPress.Outcome.UNCLEAR
+	_asked.clear()
 	match taking_press.outcome():
 		CommandPress.Outcome.REFUSED:
 			receipt.refused(taking_press.words())
@@ -219,6 +228,7 @@ func take_failed() -> void:
 			receipt.dropped(taking_press.words())
 		_:
 			receipt.unclear(taking_press.words())
+	show_rows(title.text, rows)
 
 ## The server's word on what is left came (the listing after the take's quiet look, GroundLoot): what was asked for and
 ## is still listed is marked "left", and the receipt names the result -- all taken, some, or none.
