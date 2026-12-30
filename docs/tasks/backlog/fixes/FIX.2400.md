@@ -105,3 +105,7 @@ Independent review of d31e19bfc2: hold. Split records are split again on load, a
 - check: mobs_smoke
 - source: storage/intake-1230/review-2400.md
 - recorded_by: 70cfa538-d356-51e6-ba1b-d249785ce418
+
+## Decision 2026-12-30: roles stay
+
+The user, 2026-12-30, in chat, asked whether players' clients should go on sending that a creature is a shopkeeper or guildmaster and in which room: "Yes". This is how the branch behaves already; no change needed.
