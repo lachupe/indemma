@@ -54,6 +54,11 @@ def secret_door_faults(edges, doors):
     return out
 
 
+def open_hidden_faults(key, records):
+    """[`key`] where a record of the edge is flagged hidden by the map and is no secret."""
+    return [key] if any(hidden.get("hidden") and not hidden.get("secret") for hidden in (edge.get("discovery") or {} for edge in records)) else []
+
+
 def secret_piece_faults(key, records, doors):
     """secret_door_faults() of an edge's `records` by the store's pieces: `key` the edge's own ("face|face" by room key), `doors` {face by room key: door}."""
     out = []

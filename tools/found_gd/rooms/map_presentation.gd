@@ -893,7 +893,7 @@ static func secret_door(entry: Dictionary) -> bool:
 	return result
 
 static func _secret_door_body(entry: Dictionary) -> bool:
-	return "DOOR" in entry.get("flags", []) and "HIDDEN" in entry.get("door_flags", [])
+	return "HIDDEN" in entry.get("door_flags", [])
 
 static func opposite(direction: String) -> String:
 	return {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}.get(direction, "")

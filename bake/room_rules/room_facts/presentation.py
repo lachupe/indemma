@@ -85,7 +85,7 @@ def way_unknown(catalogue, rid, direction):
 
 
 def secret_door(entry):
-    return "DOOR" in entry.get("flags", ()) and "HIDDEN" in entry.get("door_flags", ())
+    return "HIDDEN" in entry.get("door_flags", ())
 
 
 SEAMLESS_DOOR = ("NO_BLOCK", "NO_BREAK", "NO_PICK")

@@ -80,14 +80,14 @@ def rooms_of(path):
 
 
 def hidden_ways(rooms):
-    from bake.shared import exit_rule, vocab
+    from bake.shared import vocab
     back = vocab.opposite(6)
     rooms = list(rooms)
     by_id = {r.id: r for r in rooms}
     out = set()
     for r in rooms:
         for e in r.exits:
-            if "HIDDEN" not in e.flags and not ("HIDDEN" in e.doorflags and exit_rule.DOOR in e.flags):
+            if "HIDDEN" not in e.flags and "HIDDEN" not in e.doorflags:
                 continue
             out.add((r.id, e.dir))
             for t in e.to:
