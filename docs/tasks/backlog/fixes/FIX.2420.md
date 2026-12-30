@@ -28,3 +28,7 @@ Constraints: client code only, no bake; the state of a command is the core's (pr
 ## Findings of the second review of FEAT.719 (4d902897ce)
 
 None of these blocks FEAT.719; all are rare. Builds on feat/719-command-marks-1230. 1. trade_state.gd on_lines() emits operation_changed also when the outcome did not change: with the shop window closed, more words on an unclear mend or purchase say "No clear answer" again and ask for the carried list again. Emit only at a changed outcome. 2. examine_popup.gd settle_consider(): after a Consider that ended without a verdict, a typed consider of another figure would be shown in the open dialog. 3. loot_dialog.gd close() keeps _doubted: a late answer can land on the receipt of a list opened again within about 5 s. 4. trade_state.gd correct(): a Retire refused at its second step reads "1 of 2 went; stopped" and not a red cross with MUME's words.
+
+## Findings of the third review of FEAT.719 (24c04deb1b)
+
+5. effects_strip.gd:274: a good effect's row is greyed while a recast waits for MUME, so its card cannot be opened by a click until the answer comes. 6. character_sheet.gd:147: a sheet closed during its read can show a question mark on Refresh when opened again within 3 s. Correction to the message of 24c04deb1b: quiet_looks_smoke was seen red on the feat/770 base; that main itself is red is read from a61ac58a9e, not run.
