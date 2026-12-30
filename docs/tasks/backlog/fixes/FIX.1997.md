@@ -120,3 +120,7 @@ The built part has landed (3f25bb5136 is in main). Left: 37498 east (open shaft 
 - check: outdoor_ways_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-176.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+30 Dec, Bugfixing on pictures (2372-sheet.png): the cure for 111354 on fix/1997-knob-mouth-1230 @ dd8ce867b3 is NOT taken. The mouth stands on the floor now, but alone in a room without walls, with the horizon on both sides. The real fault: this room under the land has no rock on its sides. For the next bake: closed sides, then the mouth in the west wall; the code is a start.
