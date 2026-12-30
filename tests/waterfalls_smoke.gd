@@ -118,6 +118,19 @@ func rock_past_a_side() -> void:
 			buried += 1
 	check(buried == 0, "Water from a hole in a slope is thrown clear of the rock under it: %d points inside" % buried)
 
+	var recess := PackedVector3Array([Vector3(-5.0, 0.0, 0.0), Vector3(1.0, 0.0, 0.0), Vector3(3.0, 2.0, 3.0), Vector3(5.0, 2.0, 3.0)])
+	var dark: PackedVector3Array = Waterfalls.hole_mesh({"out": Vector3.LEFT, "lip": Vector3(0.0, 2.4, 0.0), "scale": 1.0, "width": 6.67,
+		"hole_high": 2.4, "recess": recess}).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var off_rock: int = 0
+	var deep: int = 0
+	for v: Vector3 in dark:
+		var offset: float = -v.z
+		var wanted: float = lerpf(2.0, 3.0, clampf((v.y - 2.4) / 2.4, 0.0, 1.0)) * clampf((offset - 1.0) * 0.5, 0.0, 1.0)
+		deep += 1 if offset >= 3.0 else 0
+		if absf(v.x + Waterfalls.OPENING_OFF - wanted) > 0.01:
+			off_rock += 1
+	check(deep > 0 and off_rock == 0, "Each column of a hole's dark lies on the rock behind it: %d of %d points off it" % [off_rock, dark.size()])
+
 	var basin := {"side": "east", "partner": "wall", "basin": 10.0, "drop": 12.2}
 	check(OverlaySchema.valid_value("waterfall", basin) and not OverlaySchema.valid_value("waterfall", basin.merged({"behind": "opening"})), "Only a closed side can overlook a basin")
 	var edge := Vector3(8.0, 6.0, 0.0)
