@@ -261,6 +261,16 @@ class Banks(unittest.TestCase):
             self.assertEqual([k for k, _other, _side in mesh.fields.opening_rows(f.place, 0)], ["1"])
             self.assertEqual(len(mesh.loose_edges(f, mesh.build(f))[0]), 0)
 
+    def test_a_way_that_ends_on_its_own_outside_cell_makes_no_bank_of_the_room_past_it(self):
+        for floor in (0.0, 4.0):
+            cave, field = room(1, 10, 10), built(2, 11, 10)
+            cave.floor, field.sky = floor, "open"
+            p = place([cave, field])
+            way(p, 1, "east", 2)
+            p.outside[("1", R.STEP["east"])] = R.outside_of(cave, "east")
+            self.assertIs(R.seen_from(p, 0), p)
+            self.assertEqual(R.end_of(p, "1", "2", R.STEP["east"]), R.OPEN_END)
+
     def bank_parts(self, x, y, floor, storey, water=4.0):
         wet, bank = water_room(1, x, y), built(2, x + 1, y, floor, storey)
         wet.floor = water

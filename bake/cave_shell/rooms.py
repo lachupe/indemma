@@ -439,12 +439,15 @@ def level_with(place, r, o):
 
 def seen_from(place, storey):
     """`place` as the rock of `storey` meets it: a built room of another storey that a way of one of the storey's rooms leads into on one level
-    (level_with()) stands on `storey`, its floor as high as it is. The place itself where there is none."""
+    (level_with()) stands on `storey`, its floor as high as it is. A way that ends on its own outside cell (place.outside) leads into none.
+    The place itself where there is none."""
     level = [(k, step, other) for k, step, _way, other in place.stubs] + [(k, step, other) for k, step, _side, other in place.secrets]
     beside = {}
     for k, step, other in level:
         o = place.rooms.get(str(other))
-        if place.rooms[k].storey == storey and o is not None and o.storey != storey and end_of(place, k, other, step) != OUT_END:
+        if place.rooms[k].storey != storey or o is None or o.storey == storey or (k, (int(step[0]), int(step[1]))) in place.outside:
+            continue
+        if end_of(place, k, other, step) != OUT_END:
             beside[o.id] = replace(o, storey=storey, floor=over_base(o, storey))
     if not beside:
         return place
