@@ -107,3 +107,7 @@ Stale stage `gate` cleared: people fix `e51bb5e6fe` landed 2026-12-17; model rul
 - remaining: bake; 12864 east waits on model building:dunland-round-house-ruined; west rough stone dwelling
 - source: storage/verify-queue/review-five-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## House kit check 2026-12-30
+
+Stays open: 8cbf042017 is not on main.
