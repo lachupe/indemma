@@ -13,38 +13,58 @@ deep_check: "Landing gate"
 ---
 
 # FIX.2400 — Play data: a creature's description is filed without its condition and equipment, and sightings and flags stay on the player's machine
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, in chat, on reviewing pushed play data:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> why do we log something like that?
+> * sources.seen.room: ["Angdil the elven smith is here, fashioning exquisite armour and weaponry."]
+> This is a normal or may be not so normal, but stil ljust mob in a room. Not an examine
+> Also, why do we log where we SAW the mob at all. I mean, log it on the players machine, but this is not critical. Do not send it to the remote server.
+
+> The description also picks everything with it. There is a description, then there is condition, and it might be different line.
+> There there is this is using line and his equipment. May be this line never comes. We need to only store the description and
+> equipment is stored separately. So, we need to extract description from all the lines below. Which are variative.
+
+> * sources.seen.flags: ["hidden"]
+> Also this is very dynamic no need to push updates every time for this flag
+
+Outcome:
+1. An examine reply is split once, where it is filed: the description; the condition line, not kept; the equipment, kept as its own field.
+2. `sources.seen` (rooms, room lines, flags, labels, names, first day) stays on the player's machine and never enters an update.
+   A change in it alone queues nothing.
+3. Older clients keep sending the old shape: tools/finds_updates.py drops their sightings and splits their descriptions by the same rule.
+4. The shipped data/mobs/mobs.json is cleaned by the same rule.
+
+Not in this ticket: what is sent of items, objects and exits.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- An examine with equipment, one without it, and one with another condition ("is in very bad shape", "seems unwearied and is in ...")
+  each give the description alone; the equipment, where there is some, stands apart.
+- A description whose own prose holds words like "looks" or "is in" keeps every line.
+- A reply with no condition line is not filed as a creature's description.
+- A reply that describes another creature than the one filed is not filed under it (`examine man` answered by the innkeeper).
+- Meeting a creature, in a new room, with a new line or a new flag, queues no update; the local record still grows.
+- No shipped description holds a condition or an equipment line.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A smoke on the filing and the outbox; tests/test_finds_updates.py for old clients' records.
 
-## Decisions and evidence
+## Facts found (2026-12-30, main 67464d597f)
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- src/runtime/session/mob_database.gd: record_examined() keeps the whole reply; own_entry() puts seen and examined into every update,
+  so a new sighting alone sends the creature again.
+- Of 1233 creature updates ever received, 638 held no examine at all, only a sighting (or a model beside it).
+- 102 distinct examine texts were received. 98 have exactly this shape: description, one condition line directly before
+  "X is using:" (70) or at the end (28). The other 4 are no examine replies: a passing line, a drawing, a spell line, a refusal.
+- 64 of the 65 shipped descriptions hold a condition line, 38 an equipment list.
+- src/runtime/hud/examine_popup.gd already splits a reply for its window (is using, condition words). One splitter must serve both.
+  AGENTS.md puts MUME text parsing in the shared C++ libraries: decide in refinement where the one splitter lives.
+- No bake code names data/mobs/mobs.json, so no rebake is expected; confirm before hand-over.
 
-## Handoff / resume
+## Open question
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+`sources.seen.keeper` (who is a shopkeeper or guildmaster in which room) sits inside the sightings and would stop arriving too.
