@@ -333,7 +333,7 @@
 			"res://tests/input_routing_smoke.gd": 2,
 			"res://tests/instance_surround_smoke.gd": 4,
 			"res://tests/inventory_actions_smoke.gd": 8,
-			"res://tests/inventory_smoke.gd": 78,
+			"res://tests/inventory_smoke.gd": 77,
 			"res://tests/inventory_visual_smoke.gd": 7,
 			"res://tests/io_queue_smoke.gd": 4,
 			"res://tests/item_artwork_smoke.gd": 4,
