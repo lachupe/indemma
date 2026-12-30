@@ -150,3 +150,7 @@ The kit session approved the dust for the trial (message a1c943f80106): dust 0.1
 ## Note 2026-12-30
 
 The architect, 30 December (c43b9a72acd8): the wall split for Moria is adopted: great halls get fitted full-span walls, Durin's Gate first, then the First Hall and Broad Stair (34064, 34065); dug rooms, tunnels and mines a continuous dressed cut-rock shell, natural rock rough, laid masonry where named; every opening and existing wall stays until its replacement works. The Gate trial's test and one batch of pictures may run after both reviews and after bake1230e has landed.
+
+## Note 2026-12-30
+
+The architect, 30 December (36bfb7ceab14), on Moria's long roads: one continuous great-hall treatment along each built road (Hwain's, Durin's, Azaghal's, Mahal's and the others); cornice, base, openings and pier rhythm continuous at room seams. Break only at an evidenced threshold: chasm, exposed span, natural cave, collapse, gate or deliberate transition. No enclosing a bridge, shaft or open drop. Actual widths, entrances and direction changes stay; no generic panels.
