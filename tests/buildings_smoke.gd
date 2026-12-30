@@ -494,7 +494,7 @@ func edges_missed(placed: Transform3D, walls: Array, low: Vector3, high: Vector3
 	var rails: Dictionary[int, AABB] = outer_pieces(placed, walls, "tower_rail", middle)
 	for side: int in rails:
 		if not outer.has(side):
-			outer[side] = (rails[side] as AABB).grow(0.9)
+			outer[side] = (rails[side] as AABB).grow(0.5)
 	var worst: float = INF if outer.is_empty() else 0.0
 	for side: int in range(4):
 		if not outer.has(side):
@@ -650,6 +650,25 @@ func pierces(faces: PackedVector3Array, ceiling: PackedVector3Array) -> bool:
 				var flat := Plane(ceiling[j], ceiling[j + 1], ceiling[j + 2])
 				if minf(flat.distance_to(from), flat.distance_to(to)) < -0.01 and maxf(flat.distance_to(from), flat.distance_to(to)) > 0.01:
 					return true
+		var face := Plane(faces[i], faces[i + 1], faces[i + 2])
+		var around: AABB = AABB(faces[i], Vector3.ZERO).expand(faces[i + 1]).expand(faces[i + 2]).grow(0.01)
+		if face.normal == Vector3.ZERO or not held.intersects(around):
+			continue
+		for j: int in range(0, ceiling.size(), 3):
+			var flat := Plane(ceiling[j], ceiling[j + 1], ceiling[j + 2])
+			var low: float = INF
+			var high: float = -INF
+			for k: int in range(3):
+				low = minf(low, flat.distance_to(faces[i + k]))
+				high = maxf(high, flat.distance_to(faces[i + k]))
+			if low >= -0.01 or high <= 0.01:
+				continue
+			for k: int in range(3):
+				var from: Vector3 = ceiling[j + k]
+				var to: Vector3 = ceiling[j + (k + 1) % 3]
+				if minf(face.distance_to(from), face.distance_to(to)) < -0.01 and maxf(face.distance_to(from), face.distance_to(to)) > 0.01 \
+						and Geometry3D.segment_intersects_triangle(from, to, faces[i], faces[i + 1], faces[i + 2]) != null:
+					return true
 	return false
 
 func ceiling_checks() -> void:
@@ -658,6 +677,10 @@ func ceiling_checks() -> void:
 	var through := PackedVector3Array([Vector3(1.0, 1.2, 1.0), Vector3(2.0, 2.5, 1.0), Vector3(1.0, 1.5, 2.0)])
 	check(not pierces(below, ceiling), "A part under the ceiling does not pierce it")
 	check(pierces(through, ceiling), "A part standing through the ceiling pierces it")
+	var wide := PackedVector3Array([Vector3(4.0, 1.0, -20.0), Vector3(4.0, 1.0, 20.0), Vector3(4.0, 30.0, 0.0)])
+	check(pierces(wide, ceiling), "A large face cut by the ceiling's edge pierces it")
+	var beyond := PackedVector3Array([Vector3(9.0, 1.0, -20.0), Vector3(9.0, 1.0, 20.0), Vector3(9.0, 30.0, 0.0)])
+	check(not pierces(beyond, ceiling), "A face at the ceiling's corner does not pierce it")
 
 func survey_clearance(map_path: String) -> void:
 	skin_checks()
@@ -702,6 +725,7 @@ func survey_clearance(map_path: String) -> void:
 	print("Lids: %d buildings with a room up a tree beside them sampled as well" % by_tree)
 	print("Lids: %d of %d buildings left out, drawn in a frame of their own (lid_fit_checks)" % [found.size() - keys.size(), found.size()])
 	var sampled: int = 0
+	var unceiled: Dictionary[String, int] = {}
 	var lifted: int = 0
 	var worst: float = -INF
 	var worst_where: String = ""
@@ -767,11 +791,13 @@ func survey_clearance(map_path: String) -> void:
 		holder.catalogue = world
 		holder.overlay = visuals
 		var ceilings: Array[PackedVector3Array] = []
+		var ceiled: Dictionary[String, bool] = {}
 		for id: String in members:
 			var view: MapRoomView = views[id]
 			view.set_ceiling(not roof.keeps_inside)
 			if view.ceiling != null and view.ceiling.visible and view.ceiling.mesh != null:
 				ceilings.append(view.ceiling.global_transform * view.ceiling.mesh.get_faces())
+				ceiled[id] = true
 		for piece: MeshInstance3D in built:
 			if piece.mesh == null or piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 				continue
@@ -791,6 +817,12 @@ func survey_clearance(map_path: String) -> void:
 					worst_where = "%s in building %s" % [holder.get_path_to(piece), cluster["anchor"]]
 				if into > 0.0 and not stands_over(piece.global_transform * piece.mesh.get_faces(), lid, skin):
 					var faces: PackedVector3Array = piece.global_transform * piece.mesh.get_faces()
+					var owner: Node = piece
+					while not owner is MapRoomView:
+						owner = owner.get_parent()
+					var room: String = (owner as MapRoomView).id
+					if not ceiled.has(room) if members.has(room) else ceilings.is_empty():
+						unceiled[room] = unceiled.get(room, 0) + 1
 					check(not ceilings.any(func(ceiling: PackedVector3Array) -> bool: return pierces(faces, ceiling)),
 						"%s stands through a ceiling under the lid of building %s" % [holder.get_path_to(piece), cluster["anchor"]])
 					continue
@@ -798,8 +830,8 @@ func survey_clearance(map_path: String) -> void:
 		holder.queue_free()
 		await process_frame
 		sampled += 1
-	print("Lids over %d sampled buildings: %d lifted by what was built under them; the nearest thing comes to %.2f of a lid (%s)"
-		% [sampled, lifted, -worst, worst_where])
+	print("Lids over %d sampled buildings: %d lifted by what was built under them; the nearest thing comes to %.2f of a lid (%s); %d parts under the roof's skin are in rooms without a ceiling mesh (%s)"
+		% [sampled, lifted, -worst, worst_where, unceiled.values().reduce(func(sum: int, count: int) -> int: return sum + count, 0), unceiled])
 	check(sampled > 0, "The sample exercised a building")
 
 class MapHolder extends Node3D:

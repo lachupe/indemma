@@ -91,7 +91,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		+ "|%s|%d|%s|%s|%s|%s" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], WayShape.shell_cut(anchor), anchor.get(WayMouth.TOPS, ""),
 			anchor.get(WayMouth.SKIRT_TOPS, ""), anchor.get(WayMouth.OPEN_AIR, false)] + "|%s" % [anchor.get(WayMouth.INTO_TREE, false)] \
 		+ "|%s|%s|%s|%s|%s" % [anchor.get(KitStair.KIT, ""), ledge, carved_rail, returning, anchor.get(KitStair.BROKEN, false)] \
-		+ "|%.2f" % view.wall_scale
+		+ ("|%.2f" % view.wall_scale if carved_rail or (kind == "stairs" and material == "wood") else "")
 	var meshes: Array = ModelMeshes.keep(_meshes, key, func() -> Array:
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family, view.wall_kit if of_kit else "") if kit else Vector2.ZERO)
 		mesher.own_normals = walled
@@ -103,7 +103,8 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 				KitStair.return_landing(mesher, size)
 			parts = KitStair.laid(stair_kit, direction == "up", reach, size, true, not ledge.is_empty(), bool(anchor[KitStair.BROKEN]))
 		elif carved_rail:
-			parts = KitStair.spiral_balustrade(direction == "up", reach) if kind == "winding" else KitStair.balustrade(direction == "up", reach, size, door)
+			parts = KitStair.spiral_balustrade(direction == "up", reach, view.wall_scale) if kind == "winding" \
+				else KitStair.balustrade(direction == "up", reach, size, door, view.wall_scale)
 		return [mesher.solid_mesh(), mesher.plain_mesh(), mesher.rough_mesh(), mesher.model, mesher.timber_mesh(), mesher.dark_mesh(), mesher.shaft_mesh(),
 			mesher.colour_of(mesher.shaft_stuff), parts])
 	if meshes[2] != null:
