@@ -10,12 +10,13 @@ verification: {"visual": "Seen from 5944 no door stands alone in the grass by th
 topic_plan: "self"
 fast_check: "a smoke or Python test the fixer names"
 deep_check: "picture at the camera of MAPEDIT.1611"
-stage: "in-progress"
-branch: "fix/2389-found-doors-1230"
-worktree: "mume3d-bf-2389"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2389", "branch": "fix/2389-found-doors-1230", "started": "2026-12-30T11:23:24Z"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume-7c"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "951605691fa0", "verdict": "land", "check": ["model_leaf_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-188.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "mume-7c"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1230e@a637e7c5743d88c1451f16189578a7a5e32e9326"
+worktree: "mume3d-bf-2389"
+stage_note: "Gate --landing passed on this SHA; no bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2389", "branch": "fix/bugfixing-nobake-1230e@a637e7c5743d88c1451f16189578a7a5e32e9326", "started": "2026-12-30T12:57:21Z"}
 ---
 
 # FIX.2396 — A plank door stands alone in the grass by the Caravanserai, no wall around it (seen from 5944)
