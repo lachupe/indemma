@@ -51,3 +51,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+30 Dec: finds_share_smoke red without the cure (script error, scratch-2378-red-1230-052608-3907487), green with it @ 26279f19b3 (fix-bugfixing-nobake-1230c-1230-052608-3907489). On fix/bugfixing-nobake-1230c; the independent review comes with number 177.
