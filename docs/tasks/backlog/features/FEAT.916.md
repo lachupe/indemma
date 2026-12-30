@@ -10,11 +10,12 @@ verification: {"scenario": "Hit, key, skill, spell and follower order at a group
 topic_plan: "self"
 fast_check: "tests/first_press_smoke.gd"
 deep_check: "tests/crowd_smoke.gd"
-implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX & UI"]
 stage: "in-progress"
 branch: "feat/916-no-friend-guard-1230"
 worktree: "mume3d-no-friend-guard-1230"
 assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "UX & UI", "machine": "archalpha", "worktree": "mume3d-no-friend-guard-1230", "branch": "feat/916-no-friend-guard-1230", "started": "2026-12-30T13:54:46Z"}
+implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX & UI"]
+review: {"reviewer": "independent reviewer agent", "day": "2026-12-30", "sha": "67ab18fcafb3", "verdict": "land", "check": ["first_press_smoke"], "source": "<storage>/topics/no-friend-guard-1230/review.md, Second look 2026-12-30", "topic": {}, "recorded_by": "46d34696-f2b1-5ba7-8bc7-c8618efef713"}
 ---
 
 # FEAT.916 — Remove the friend and do-not-anger system: no verdicts, no held attacks, no warnings
@@ -58,3 +59,13 @@ Validation: review 2026-12-30 "land" @ 67ab18fcaf (`<storage>/topics/no-friend-g
 tests named there are left
 Next action: the last smokes, merge of main, quick gate, hand over
 Blockers / unverified: none
+
+## Independent review 2026-12-30 · 67ab18fcafb3 · independent reviewer agent
+
+- reviewer: independent reviewer agent
+- day: 2026-12-30
+- sha: 67ab18fcafb3
+- verdict: land
+- check: first_press_smoke
+- source: <storage>/topics/no-friend-guard-1230/review.md, Second look 2026-12-30
+- recorded_by: 46d34696-f2b1-5ba7-8bc7-c8618efef713
