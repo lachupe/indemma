@@ -11,6 +11,7 @@ verification: {"live": "In first person #createticket opens the consent dialog w
 topic_plan: "self"
 fast_check: "smoke: a real dialog window frees the pointer and closing gives it back"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2426 — #createticket in first person: the consent dialog opens without the mouse, so it cannot be answered
