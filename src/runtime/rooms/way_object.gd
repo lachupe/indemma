@@ -193,7 +193,9 @@ func hinge_frame() -> Transform3D:
 	var level := level_of(RectIndex.shape_back_of(layout, room))
 	var mouthed := mouth_seated(there.origin, hinge, mouth_of(_catalogue, hinge), layout.dims_of(room))
 	there.origin = mouthed if mouthed.is_finite() else Vector3(there.origin.x, unbuilt_floor(_catalogue, room, there.origin), there.origin.z)
-	var beyond := RectIndex.room_transform(layout, own_room()).affine_inverse() * RectIndex.room_transform(layout, room)
+	var view := room_view()
+	var frame: StringName = view.placed_in if view != null else MapLayout.WORLD
+	var beyond := RectIndex.room_transform(layout, own_room(), frame).affine_inverse() * RectIndex.room_transform(layout, room, frame)
 	return transform.affine_inverse() * beyond * Transform3D(level * there.basis, there.origin)
 
 static func unbuilt_floor(catalogue: MapCatalogue, id: String, local: Vector3) -> float:
