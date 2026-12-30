@@ -76,3 +76,7 @@ User on the living-wood wall preview in House kit Rivendell — “Ow, nice. wel
 ## Note 2026-12-30
 
 Verified 30 Dec on published world-b57018b5, Git objects matched main df6f5363f5. Of 30,057 rooms, zero legacy wall side references and zero unresolved side keys. 177 low-wall sides remain separately with House kit. See storage/topics/rv-outdoor-28/dec30/check-b57018b5. This covers the baked side table only, not runtime props or visual quality.
+
+## Note 2026-12-30
+
+From the dwarven house-kit session, now in House kit's door scope: WaySeat.LEAF_OF (src/runtime/rooms/way_seat.gd:12, 56-70) still falls back to wallkits/mannish/door-leaf when the opening's shape does not match (way_object.gd:451; tests/model_seat_smoke.gd:9). No place where it shows is known yet. Goes with fix/dwarf-retire-probes-1229 after Bake 2.
