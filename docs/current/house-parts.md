@@ -208,7 +208,7 @@ A bay's end tucks in behind its front edge (`TUCK`): neighbours overlap by 2 %, 
 
 ## Hand props in the scanned materials
 
-`python3 -m tools.house_lab.textured_props` models the Rivendell arcade window and mirror arcade of the Hall of Mirrors and the library bookcase of Fornost in `assets/house_parts/textured_props/`, each wearing one finish of `data/house_kit/materials.json`.
+`python3 -m tools.house_lab.textured_props` models the Rivendell arcade window and mirror arcade of the Hall of Mirrors and the library bookcase of Fornost in `assets/house_parts/textured_props/`, each wearing one finish of `data/house_kit/materials.json`. The mirrors are the one part no scan wears: `UV2.x` -1.75 has the wall shader draw smooth dark glass that gives back the vertex colour as a painted reflection. The bookcase's shelves open on its +Z side, so a placement's `facing` is the bearing its books look at.
 
 ## The oak post
 

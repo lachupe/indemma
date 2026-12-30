@@ -125,8 +125,8 @@
     "orc_hide": {"base": {"material": "orc_skin"}, "outer": {"material": "orc_straw"}, "frame": {"material": "orc_wood"}},
     "orc_tower": {"base": {"material": "orc_wood"}, "outer": {"material": "orc_skin"}, "frame": {"material": "orc_mud"}},
     "orc_bone": {"base": {"material": "orc_wood"}, "outer": {"material": "orc_bone"}, "frame": {"material": "orc_skin"}},
-    "rivendell_marble_gilt": {"base": {"material": "white_stone", "colour": "e4e0d4"}, "outer": {"material": "silver_inlay", "colour": "a98c55"}, "frame": {"material": "silver_inlay", "colour": "b9c2c8"}},
-    "gondor_library_case": {"base": {"material": "oak"}, "outer": {"material": "patina_wood"}, "frame": {"material": "even_plaster", "colour": "d2c4a0"}}
+    "rivendell_marble_gilt": {"base": {"material": "white_plaster", "colour": "f6e0b6"}, "outer": {"material": "silver_inlay", "colour": "a98c55"}, "frame": {"material": "silver_inlay", "colour": "b9c2c8"}},
+    "gondor_library_case": {"base": {"material": "patina_wood", "colour": "7c6046"}, "outer": {"material": "patina_wood", "colour": "8a6c4e"}, "frame": {"material": "even_plaster", "colour": "dcd4c2"}}
   },
   "glass_pieces": {"lorien_glass": "clear_glass"},
   "variation": {"house": 0.07},

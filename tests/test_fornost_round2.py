@@ -346,10 +346,9 @@ class FornostRound2Test(unittest.TestCase):
                     self.assertLessEqual(float(bmax[2]), half_y - 0.05, (rid, item, bmin, bmax))
                 boxes.extend(item_boxes)
                 piece = item["pieces"][0]
-                if piece in ("fornost_library_bookcase", "fornost_writing_desk", "fornost_alchemist_bench"):
+                if piece in ("fornost_writing_desk", "fornost_alchemist_bench"):
                     glb_name = piece.removeprefix("fornost_").replace("_", "-") + ".glb"
-                    folder = textured_props.OUT_DIR if piece == "fornost_library_bookcase" else fornost_round2.FOLDER
-                    mesh = part_mesh.read(folder / glb_name)[0]
+                    mesh = part_mesh.read(fornost_round2.FOLDER / glb_name)[0]
                     v, t = mesh["vertices"], mesh["triangles"]
                     tri = v[t]
                     cross = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
@@ -358,17 +357,9 @@ class FornostRound2Test(unittest.TestCase):
                     back_mask = (nrm[:, 2] > 0.95) & (np.abs(tri[:, :, 2].mean(axis=1) - back_z) < 0.06)
                     if back_mask.any():
                         yaw = math.radians(180.0 - float(item["facing"]))
-                        c, s = math.cos(yaw), math.sin(yaw)
-                        bx, bz = s * back_z, c * back_z
-                        ax, ay = item["at"]
-                        if piece == "fornost_library_bookcase":
-                            if ax > 5.0:
-                                self.assertGreater(bx, 0.1, item)
-                            elif ay > 5.0:
-                                self.assertLess(bz, -0.1, item)
-                            elif ay < -5.0:
-                                self.assertGreater(bz, 0.1, item)
-                        elif piece == "fornost_writing_desk":
+                        c = math.cos(yaw)
+                        bz = c * back_z
+                        if piece == "fornost_writing_desk":
                             self.assertLess(bz, -0.1, item)
                         elif piece == "fornost_alchemist_bench":
                             self.assertGreater(bz, 0.1, item)

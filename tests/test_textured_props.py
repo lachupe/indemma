@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import unittest
 from pathlib import Path
 
@@ -15,7 +16,7 @@ WORN = {
     "rivendell_mirror_arcade": "mirror-arcade",
     "fornost_library_bookcase": "library-bookcase",
 }
-PANE = -1.5
+PANE, GLASS = -1.9, -1.5
 
 
 def _load(rel: str) -> dict:
@@ -58,6 +59,33 @@ class TexturedPropsTest(unittest.TestCase):
         for key, path in self.files.items():
             panes = part_mesh.read(path)[0]["slots"][:, 0] < PANE
             self.assertEqual(bool(panes.any()), key == "rivendell_arcade_window", key)
+
+    def test_the_arcade_mirrors_are_looking_glass(self) -> None:
+        """The wall shader draws UV2.x between the two marks as smooth dark glass that gives back its vertex colour; only the mirror wears it."""
+        shader = (ROOT / "src/runtime/houses/shaders/house_relief.gdshaderinc").read_text(encoding="utf-8")
+        self.assertIn(f"UV2.x < {GLASS} && UV2.x > {PANE}", shader)
+        for key, path in self.files.items():
+            surface = part_mesh.read(path)[0]
+            glass = (surface["slots"][:, 0] > PANE) & (surface["slots"][:, 0] < GLASS)
+            self.assertEqual(bool(glass.any()), key == "rivendell_mirror_arcade", key)
+            if glass.any():
+                red, _green, blue = surface["tones"][glass, :3].mean(axis=0)
+                self.assertGreater(float(blue), float(red), "the glass leans blue")
+                self.assertLess(float(blue), 0.3, "the glass is dark")
+
+    def test_every_library_bookcase_shows_its_shelves_to_the_room(self) -> None:
+        """The books stand on the side the shelves open to; a placement's facing is the bearing that side looks at."""
+        surface = part_mesh.read(self.files["fornost_library_bookcase"])[0]
+        books = surface["vertices"][surface["slots"][:, 0] < -0.5]
+        self.assertGreater(float(books[:, 2].mean()), 0.0, "the shelves open on the model's +Z")
+        rows = [row for room in _load("data/overlays/readings.json")["rooms"].values() for row in room.get("hand", [])
+                if "fornost_library_bookcase" in row.get("pieces", [])]
+        self.assertGreaterEqual(len(rows), 4)
+        for row in rows:
+            east, north = row["at"]
+            bearing = math.radians(row["facing"])
+            towards = -(math.sin(bearing) * east + math.cos(bearing) * north) / math.hypot(east, north)
+            self.assertGreater(towards, 0.7, row)
 
     def test_closed_solids_without_flicker_that_fill_their_catalogue_box(self) -> None:
         for key, path in self.files.items():

@@ -1,5 +1,6 @@
 """Hand props that wear the house kit's scanned materials in place of flat colours: each GLB is one surface whose material names a finish of
-data/house_kit/materials.json "pieces", whose UV2.x picks the slot of that finish and whose vertex colour is a light tint over the scan."""
+data/house_kit/materials.json "pieces", whose UV2.x picks the slot of that finish and whose vertex colour is a light tint over the scan.
+A mirror's glass is the exception: the wall shader draws its vertex colour as the reflection itself."""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +17,9 @@ OUT_DIR = Path(__file__).resolve().parents[2] / "assets" / "house_parts" / "text
 ARCADE, BOOKCASE = "rivendell_marble_gilt", "gondor_library_case"
 SPRING, FAN_HALF, FAN_RISE = 3.05, 0.47, 0.29
 PANE_LOW, PANE_HIGH = -2.25, -2.375
-LEATHERS = ((0.23, 0.075, 0.05), (0.075, 0.11, 0.075), (0.07, 0.09, 0.15), (0.25, 0.14, 0.055), (0.13, 0.08, 0.055), (0.34, 0.23, 0.12), (0.17, 0.045, 0.05))
+LOOKING_GLASS = -1.75
+LEATHERS = ((0.23, 0.075, 0.05), (0.075, 0.11, 0.075), (0.07, 0.09, 0.15), (0.25, 0.14, 0.055), (0.13, 0.08, 0.055), (0.34, 0.23, 0.12), (0.17, 0.045, 0.05), (0.62, 0.5, 0.31))
+BOUND = 1.35
 GILDING, VELLUM, PAGES = (1.0, 0.82, 0.45), (0.86, 0.76, 0.56), (0.92, 0.86, 0.68)
 
 
@@ -98,9 +101,9 @@ def arcade_frame(part, sill):
     part.box((-0.65, 0.02, -0.06), (0.65, SPRING, 0.035), marble(0.8), BASE, seed())
     back = marble(0.82)
     plate(part, fan_rows(0.61, 0.43), -0.06, 0.035, lambda x, y: back, BASE, seed())
-    part.box((-0.68, 0.0, -0.05), (0.68, 0.17, 0.215), marble(0.86), BASE, seed(), 0.022, soil=0.1)
+    part.box((-0.68, 0.0, -0.05), (0.68, 0.17, 0.215), marble(0.94), BASE, seed(), 0.022)
     part.box((-0.67, 0.165, -0.045), (0.67, 0.215, 0.195), marble(), BASE, seed(), 0.02)
-    part.box((-0.66, 0.21, -0.04), (0.66, sill - 0.12, 0.155), marble(0.88), BASE, seed(), 0.012)
+    part.box((-0.66, 0.21, -0.04), (0.66, sill - 0.12, 0.155), marble(0.95), BASE, seed(), 0.012)
     if sill > 0.6:
         for x in (-0.33, 0.33):
             for low, high in (((x - 0.29, 0.255), (x + 0.29, 0.295)), ((x - 0.29, sill - 0.205), (x + 0.29, sill - 0.165)),
@@ -156,18 +159,21 @@ def arcade_window():
     return part
 
 
+def reflection(x, y):
+    """What a dark silvered glass gives back at height `y`: the floor, the lit cream wall across the hall, the cooler ceiling, and two slanting gleams."""
+    heights = (0.44, 1.1, 1.7, 2.4, 3.35)
+    tones = ((0.035, 0.04, 0.052), (0.05, 0.058, 0.072), (0.125, 0.122, 0.118), (0.075, 0.1, 0.14), (0.12, 0.17, 0.235))
+    band = x * 0.9 + y * 0.45
+    gleam = 0.11 * math.exp(-((band - 0.95) / 0.16) ** 2) + 0.07 * math.exp(-((band - 1.55) / 0.09) ** 2)
+    return tuple(float(np.interp(y, heights, [tone[k] for tone in tones])) + gleam * share for k, share in enumerate((0.85, 0.95, 1.05)))
+
+
 def mirror_arcade():
     part = Part("textured-mirror-arcade")
     arcade_frame(part, 0.44)
 
-    def silver(x, y):
-        band = x * 0.9 + y * 0.45
-        sheen = 0.1 * math.exp(-((band - 0.95) / 0.16) ** 2) + 0.06 * math.exp(-((band - 1.55) / 0.09) ** 2)
-        light = 0.8 + sheen + 0.04 * (y - 0.44) / 3.0
-        return (light * 0.97, light, light * 1.02)
-
-    plate(part, pane_rows(0.44, SPRING, wide=12, tall=30), 0.035, 0.06, silver, FRAME, 0.0)
-    plate(part, fan_rows(FAN_HALF + 0.005, FAN_RISE + 0.005), 0.035, 0.06, silver, FRAME, 0.0)
+    plate(part, pane_rows(0.44, SPRING, wide=12, tall=30), 0.035, 0.06, reflection, LOOKING_GLASS, 0.0)
+    plate(part, fan_rows(FAN_HALF + 0.005, FAN_RISE + 0.005), 0.035, 0.06, reflection, LOOKING_GLASS, 0.0)
     gold = muted(part.rng, 0.9, 0.05, 0.04)
     for x in (-0.508, 0.508):
         part.box((x - 0.014, 0.44, 0.055), (x + 0.014, SPRING, 0.092), gold, OUTER, part.rng.uniform(0, 8), 0.009)
@@ -184,7 +190,7 @@ def book(part, x, foot, wide, high, back, front, lean, leather):
         [(x0 + lean * (y0 - foot) / high, y0, z1), (x1 + lean * (y0 - foot) / high, y0, z1), (x1 + lean * (y0 - foot) / high, y0, z0),
          (x0 + lean * (y0 - foot) / high, y0, z0), (x0 + lean * (y1 - foot) / high, y1, z1), (x1 + lean * (y1 - foot) / high, y1, z1),
          (x1 + lean * (y1 - foot) / high, y1, z0), (x0 + lean * (y1 - foot) / high, y1, z0)], tone, slot, seed, bevel)
-    block(x, x + wide, foot, foot + high, back + 0.012, front, leather, OUTER, min(0.012, wide * 0.3))
+    block(x, x + wide, foot, foot + high, back + 0.012, front, leather, FRAME, min(0.012, wide * 0.3))
     block(x + 0.006, x + wide - 0.006, foot + high - 0.004, foot + high + 0.004, back, front - 0.02, muted(rng, 0.9, 0.08, 0.03), FRAME, 0.002)
     if rng.random() < 0.6:
         for share in (0.16, 0.8) if rng.random() < 0.7 else (0.72,):
@@ -193,8 +199,8 @@ def book(part, x, foot, wide, high, back, front, lean, leather):
 
 
 def leather_of(rng):
-    faded = rng.uniform(0.75, 1.35)
-    return tuple(c * faded for c in rng.choice(LEATHERS))
+    faded = rng.uniform(0.8, 1.2)
+    return tuple(c * faded * BOUND for c in rng.choice(LEATHERS))
 
 
 def shelve(part, x, end, foot):
@@ -209,7 +215,7 @@ def shelve(part, x, end, foot):
             for _ in range(rng.randrange(2, 5)):
                 thick = rng.uniform(0.035, 0.065)
                 slip = rng.uniform(-0.012, 0.012)
-                part.box((x + 0.01 + slip, level, -0.14), (x + long + slip, level + thick, rng.uniform(0.11, 0.18)), leather_of(rng), OUTER, rng.uniform(0, 8), 0.01)
+                part.box((x + 0.01 + slip, level, -0.14), (x + long + slip, level + thick, rng.uniform(0.11, 0.18)), leather_of(rng), FRAME, rng.uniform(0, 8), 0.01)
                 part.box((x + long + slip - 0.004, level + 0.008, -0.13), (x + long + slip + 0.004, level + thick - 0.008, 0.09), muted(rng, 0.85, 0.06, 0.03), FRAME, rng.uniform(0, 8), 0.002)
                 level += thick
             x += long + 0.025
@@ -254,25 +260,28 @@ def scroll(part, x, y, radius, front, turn):
 def library_bookcase():
     part = Part("textured-library-bookcase")
     rng = part.rng
-    wood = lambda light=0.92: muted(rng, light, 0.07, 0.04)
-    seed = lambda: rng.uniform(0.0, 8.0)
-    for x in np.linspace(-1.24, 1.24, 17)[:-1]:
-        part.box((x, 0.1, -0.255), (x + 0.155, 2.466, -0.205), wood(0.66), TURNED, seed(), 0.006)
+    wood = lambda light=0.92: muted(rng, light, 0.04, 0.02)
+    # One seed for all the woodwork, so the scan runs on as one calm grain. The grain stands upright in BASE and lies along in TURNED.
+    seed = 0.0
+    for i, x in enumerate(np.linspace(-1.24, 1.24, 11)[:-1]):
+        deep = 0.005 * (i % 2)
+        part.box((x - 0.001, 0.1, -0.255 + deep), (x + 0.249, 2.466, -0.2 - 2 * deep), wood(0.74 if i % 3 else 0.66), BASE, seed, 0.008)
     for low, high, half, deep, light, bevel in (
         (0.0, 0.085, 1.32, 0.28, 0.8, 0.014), (0.08, 0.115, 1.295, 0.262, 0.95, 0.016),
         (2.46, 2.5, 1.27, 0.245, 0.85, 0.01), (2.495, 2.555, 1.29, 0.262, 0.95, 0.028), (2.55, 2.62, 1.32, 0.28, 0.9, 0.018),
     ):
-        part.box((-half, low, -deep if deep == 0.28 else -0.27), (half, high, deep), wood(light), BASE, seed(), bevel)
+        part.box((-half, low, -deep if deep == 0.28 else -0.27), (half, high, deep), wood(light), TURNED, seed, bevel)
     for x in (-1.235, 0.0, 1.235):
         half = 0.045 if x == 0.0 else 0.065
-        part.box((x - half, 0.11, -0.265), (x + half, 2.47, 0.235), wood(), TURNED, seed(), 0.014)
-        part.box((x - half - 0.008, 0.108, 0.2), (x + half + 0.008, 0.23, 0.262), wood(), TURNED, seed(), 0.012)
-        part.box((x - half - 0.008, 2.34, 0.2), (x + half + 0.008, 2.468, 0.262), wood(), TURNED, seed(), 0.012)
-        lathe(part, x, 0.232, [(0.23, 0.028), (0.27, 0.032), (0.3, 0.022), (1.2, 0.026), (2.27, 0.02), (2.3, 0.032), (2.34, 0.028)], wood(), TURNED, seed(), 12)
+        for back, front in ((-0.265, -0.019), (-0.011, 0.235)):
+            part.box((x - half, 0.11, back), (x + half, 2.47, front), wood(), BASE, seed, 0.009)
+        part.box((x - half - 0.008, 0.108, 0.2), (x + half + 0.008, 0.23, 0.262), wood(), TURNED, seed, 0.012)
+        part.box((x - half - 0.008, 2.34, 0.2), (x + half + 0.008, 2.468, 0.262), wood(), TURNED, seed, 0.012)
+        lathe(part, x, 0.232, [(0.23, 0.028), (0.27, 0.032), (0.3, 0.022), (1.2, 0.026), (2.27, 0.02), (2.3, 0.032), (2.34, 0.028)], wood(), OUTER, seed, 12)
     for y in (0.56, 1.04, 1.52, 2.0):
         for low, high in ((-1.18, -0.04), (0.04, 1.18)):
-            part.box((low, y - 0.036, -0.225), (high, y + 0.026, 0.222), wood(), BASE, seed(), 0.008)
-            part.box((low, y - 0.028, 0.214), (high, y + 0.018, 0.236), wood(0.98), BASE, seed(), 0.012)
+            part.box((low, y - 0.036, -0.225), (high, y + 0.026, 0.222), wood(), TURNED, seed, 0.008)
+            part.box((low, y - 0.028, 0.214), (high, y + 0.018, 0.236), wood(0.98), TURNED, seed, 0.012)
     for foot in (0.114, 0.585, 1.065, 1.545, 2.025):
         for low, high in ((-1.166, -0.05), (0.05, 1.166)):
             shelve(part, low + rng.uniform(0.0, 0.015), high, foot)
