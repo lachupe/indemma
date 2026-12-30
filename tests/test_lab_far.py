@@ -43,6 +43,13 @@ class FarModel(unittest.TestCase):
             with self.subTest(house=key, heading=heading):
                 self.assertLessEqual(len(model["placements"]) * 10, len(model["near"]["placements"]))
 
+    def test_a_stepped_house_without_a_roof_has_a_far_block_for_every_part(self):
+        for name, rooms in (("a wide room under a narrow one", (plan.room("g", 0, 0, 32, 16), plan.room("t", 0, 0, 16, 16, 1))),
+                            ("a wide room under a tall one", (plan.room("a", 0, 0, 32, 16), plan.room("b", 0, 0, 16, 16, 1, levels=2)))):
+            with self.subTest(house=name):
+                stepped = plan.Fixture("stepped", name, rooms=rooms, family="castle", roof="battlements", size=(plan.P.q(32), plan.P.q(16)))
+                self.assertEqual(far.far_faults(far.far_model(stepped)), [])
+
     def test_a_missing_block_is_caught(self):
         model = copy.deepcopy(self.models[("cottage", 0)])
         model["placements"] = [p for p in model["placements"] if p["part"] != "far_walls"]

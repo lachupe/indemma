@@ -4,6 +4,7 @@ import dataclasses
 import itertools
 import json
 import math
+import tempfile
 import unittest
 from pathlib import Path
 from typing import ClassVar
@@ -15,7 +16,7 @@ from bake.room_rules import wall_kits
 from bake.room_rules.side_records import plot_house
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from tools.house_lab import block_roof as B
-from tools.house_lab import elven_homes, elven_roofs, part_mesh, past_walls
+from tools.house_lab import elven_homes, elven_roofs, hedge_parts, part_mesh, past_walls, ring_parts
 from tools.house_lab import flight as L
 from tools.house_lab import hull as H
 
@@ -780,6 +781,21 @@ class JoinedHouses(unittest.TestCase):
                 self.assertEqual(sorted(elven_roofs.runs_on(rows, edges, ["1", "2"])), wanted)
 
 
+class HedgeEnds(unittest.TestCase):
+    def test_no_face_of_a_modelled_hedge_is_wound_against_its_normals(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name, made in (("hedge-a", hedge_parts.Hedge), ("low-hedge-a", hedge_parts.LowHedge)):
+                path = Path(folder) / f"{name}.glb"
+                path.write_bytes(ring_parts.glb(name, "leaves", *made(name).arrays(), (hedge_parts.PICTURE, hedge_parts.NORMAL)))
+                with self.subTest(made=name):
+                    self.assertEqual(part_mesh.turned_away(part_mesh.read(path)), 0)
+
+    def test_the_low_hedges_in_the_project_are_wound_with_their_normals(self):
+        for letter in "ab":
+            with self.subTest(hedge=letter):
+                self.assertEqual(part_mesh.turned_away(part_mesh.read(ROOT / "assets" / "house_parts" / "bree_line" / f"low-hedge-{letter}.glb")), 0)
+
+
 class DwarvenStairs(unittest.TestCase):
     spec = L.table()
 
@@ -803,6 +819,16 @@ class DwarvenStairs(unittest.TestCase):
         self.assertLessEqual(max(reach) - min(reach), 6.0)
         with self.assertRaises(ValueError):
             L.rows(4.6, 1.6, 3.0, self.spec)
+
+    def test_a_straight_flight_that_fits_its_run_is_not_turned(self):
+        for rise, run in ((0.69, 1.0), (1.09, 1.6), (1.29, 1.9)):
+            with self.subTest(rise=rise, run=run):
+                rows = L.rows(rise, 2.0, run, self.spec)
+                self.assertEqual([r for r in rows if r["part"] == "landing"], [])
+
+    def test_a_turn_takes_the_landing_out_of_its_run(self):
+        with self.assertRaises(ValueError):
+            L.rows(0.71, 1.0, 1.1, self.spec)
 
     def test_the_words_give_the_width(self):
         self.assertEqual([L.width_of(words, 12.0, self.spec) for words in ("a narrow stair", "Dark Stairs", "these wide stairs", "The Grand Stair")], [1.6, 4.0, 12.0, 12.0])
