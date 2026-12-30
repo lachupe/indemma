@@ -72,7 +72,9 @@ static func of_views(views: Dictionary) -> Array[Rect2]:
 	return found
 
 static func shell_well(anchor: Dictionary, pose: Transform3D) -> Rect2:
-	var hole: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.opening_margin())
+	return posed(RoomSpots.hole_rect(anchor).grow(WayShape.opening_margin()), pose)
+
+static func posed(hole: Rect2, pose: Transform3D) -> Rect2:
 	var a: Vector3 = pose * Vector3(hole.position.x, 0.0, hole.position.y)
 	var b: Vector3 = pose * Vector3(hole.end.x, 0.0, hole.end.y)
 	return Rect2(minf(a.x, b.x), minf(a.z, b.z), absf(b.x - a.x), absf(b.z - a.z))
@@ -99,7 +101,12 @@ static func way_open(catalogue: MapCatalogue, id: String, patch: Dictionary) -> 
 static func ground_wells(catalogue: MapCatalogue, id: String, storey: int, origin: Vector3i, way: Dictionary, patch: Dictionary) -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	var store: TileStore = TileStore.of(catalogue)
-	if not store.frame_of.has(id) or bool(way.get("land", false)):
+	if bool(way.get("land", false)):
+		return found
+	if not store.frame_of.has(id):
+		var run: Rect2 = StairRun.floor_hole(catalogue, id, way, DiscoveryPolicy.of(catalogue)) if way_open(catalogue, id, patch) else Rect2()
+		if run.has_area():
+			found.append(posed(run, GroundTable.pose_of(catalogue.layout.rect_of(id), storey, origin)))
 		return found
 	var hidden: Array[String] = CaveSecretFaces.floor_ways(store, id, storey)
 	for key: String in hidden:

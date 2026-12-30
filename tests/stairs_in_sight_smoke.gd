@@ -32,6 +32,7 @@ func run() -> void:
 		in_front_of_the_line(str(flight[0]), str(flight[1]))
 	steps_in_sight(DOORED[0], DOORED[1])
 	map.set_meta(RoomTiles.META, TileStore.new())
+	WayRecords.forget(map)
 	for flight: Array in OPEN_FLIGHTS:
 		stand_behind(str(flight[0]), str(flight[1]))
 	for flight: Array in OPEN_FLIGHTS:
@@ -68,7 +69,6 @@ func stand_behind(lower: String, upper: String) -> void:
 			line.append((way["a"] as Vector3).lerp(way["b"] as Vector3, float(k) / PIECES))
 		way["profile"] = line
 		record["place"] = JSON.from_native(place)
-	file._anchors.clear()
 
 class StairLine:
 	static func past(layout: MapLayout, id: String, at: Vector3, toward: Vector3) -> float:
@@ -198,6 +198,14 @@ func open_from_above(lower: String, upper: String) -> void:
 					var depth: float = ((hit["at"] as Vector3) - sight.foot).dot(sight.out)
 					if depth > 0.0:
 						covered.append(spot)
+	var layout: MapLayout = map.layout
+	var cut: Array[Rect2] = LandHoles.room_well(map, upper, layout.storey_of(upper), window.origin, overlay.resolve(map, upper))
+	var bare: Array[float] = []
+	for share: float in [0.1, 0.5, 0.95]:
+		var at: Vector3 = sight.foot.lerp(sight.head, share)
+		if not cut.any(func(well: Rect2) -> bool: return well.has_point(Vector2(at.x, at.z))):
+			bare.append(share * RUN)
+	check(bare.is_empty(), "the land under the floor of %s is open over the steps too, but not %s in: %s" % [upper, bare, cut])
 	check(covered.is_empty(), "the floor of %s is open over the steps down to %s: %d: %s" % [upper, lower, covered.size(), "; ".join(covered.slice(0, 4))])
 	check(open.is_empty(), "no hole round the steps seen from %s down to %s: %d: %s" % [upper, lower, open.size(), "; ".join(open.slice(0, 4))])
 	window.free()
