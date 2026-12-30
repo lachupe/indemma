@@ -79,3 +79,7 @@ The ticket's premise was wrong (filed by Bugfixing). 17501: "The ventilation sha
 ## Decision 2026-12-30 (the user)
 
 Asked: 'Should I rebuild those four caves up the cliff for the next bake?' (1 rebuild all four as the text says, 2 keep holding). The user: '1'. The hold of 25 Dec is lifted. Wanted: 17501, 60808, 119695 and 119696 each a small cave open to the north, about seven yards of rock face below its edge, the way down over that edge and not a hole in the floor. Next bake; pictures to the user afterwards.
+
+## Correction to the decision, 2026-12-30
+
+The question to the user described all four rooms by 17501's text; that was wrong for three. Read from data/map: only 17501 is a cave facing north about seven yards up a sheer face (down to 17394). 60808 (from 60181, exit west) is a narrow, icy cleft high on the WESTERN side, a slide of about five meters. 119695 (down to 13539) and 119696 (down to 13538) are narrow, icy clefts high on the NORTHERN side, falls of about five and eight meters. The user chose 'rebuild all four as the text says', so each is built by its own text: a cleft in ice, not a cave, for the three. The user is told of the correction in the same chat. No floor hole was shown for these three; only 17501's is proven. All three are death traps: nothing about that goes into public text beyond the room words.
