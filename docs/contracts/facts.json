@@ -8271,7 +8271,7 @@
   },
   {
    "id": "floor.bed_stair",
-   "sees": "whether steps lie on the straight ramp of a built floor (floor.built), including a hand-placed stair on the lower side of an adjoining street across storeys (map_elevation.street_stairs): where the ramp takes more than BedStair.LEAST_GAP, treads as wide as the ramp from the lower floor to the upper with closed cheeks, of the wall kit's step (KitStair.step_of()) in the room's stone (KitStair.material()); none where the room's own way up or down stands on the ramp, none on a secret side until its way is found (the ramp is not there), and no flight to a far room (way.far_flight) on a side that has them",
+   "sees": "whether steps lie on the straight ramp of a built floor (floor.built), including a hand-placed stair on the lower side of an adjoining street across storeys (map_elevation.street_stairs, whose ramp runs 14 of 16 units instead of 5 in a room less than a cell deep, relief_height.stair_code): where the ramp takes more than BedStair.LEAST_GAP, treads as wide as the ramp from the lower floor to the upper with closed cheeks, of the wall kit's step (KitStair.step_of()) in the room's stone (KitStair.material()); none where the room's own way up or down stands on the ramp, none on a secret side until its way is found (the ramp is not there), and no flight to a far room (way.far_flight) on a side that has them",
    "stage": "runtime: rooms",
    "owner": "src/runtime/rooms/bed_stair.gd:flights",
    "record": "",
@@ -16643,7 +16643,7 @@
   },
   {
    "id": "ceiling.room_form",
-   "sees": "what hangs over a room seen from inside it and where it ends: its kind (rock, cut, hewn vault, vault, timber, the dark when out of sight), its edge, lift and rise under the room over it, its sides (a wall, open into a neighbour's ceiling, or a mouth onto nothing roofed), and at every mouth a face up from the ceiling's edge over the whole side outside a way's opening, the flat dark too (FIX.1019: Durin's Chimney's dark and The Endless Stair's vault hung over their open sides); the ceiling follows the room's floor lift",
+   "sees": "what hangs over a room seen from inside it and where it ends: its kind (rock, cut, hewn vault, vault, timber, the dark when out of sight), its edge, lift and rise under the room over it (a built room the hand raises by a storey or more and gives a stair to a side has a flat ceiling a storey up, so that the stair's head is clear: is_stairwell), its sides (a wall, open into a neighbour's ceiling, or a mouth onto nothing roofed), and at every mouth a face up from the ceiling's edge over the whole side outside a way's opening, the flat dark too (FIX.1019: Durin's Chimney's dark and The Endless Stair's vault hung over their open sides); the ceiling follows the room's floor lift",
    "stage": "game: room build",
    "owner": "src/runtime/rooms/room_ceiling.gd:plan_for",
    "record": "data/house_kit/ceilings.json (the words that say stone or boards over a roofed room; stone_picture.layers, each people's plaster layer, stone_picture.named, its pale dressed stone where the roof record's basis is `named`, and stone_picture.stones, the slate or dark slate ceiling layer named by materials.roof_stone: the room's own words put stone overhead, data/vocab/roof_words.json STONE_OVER less STONE_GONE, SLATE_OVER and SLATE_DARK)",
@@ -22287,7 +22287,7 @@
   },
   {
    "id": "house.tower_body",
-   "sees": "the walls, floors' courses, slits, crown or parapet that hold up an upper tower room, or the timber posts, decks and rails under one that stands on poles, so that no tower room hangs in the air (on a top the words open to the sky the tower adds no crown, parapet or ragged edge: the side's edge there is the bake's, battlements.roof_edge), or why a tower gets none (a tree, a wall top, a cave, a body of its own); and which tower tops the words open to the sky (the table's unceiled list), which with a roof baked gone makes a room roofless for its ceiling, its roof's shade and its daylight (BuildingIndex.roofless, the one place asked)",
+   "sees": "the walls, floors' courses, slits, crown or parapet that hold up an upper tower room, or the timber posts, decks and rails under one that stands on poles, so that no tower room hangs in the air, a room the hand raises by a storey or more keeping its walls up beside the room that fills the rest of the plan above it and its ground storey standing under that room too, a stair the hand states to a side having its doorway in the wall at its head only, and the open land's side along that room's outline laying nothing of its own before the tower's wall (side_open.left_to_tower) (on a top the words open to the sky the tower adds no crown, parapet or ragged edge: the side's edge there is the bake's, battlements.roof_edge), or why a tower gets none (a tree, a wall top, a cave, a body of its own); and which tower tops the words open to the sky (the table's unceiled list), which with a roof baked gone makes a room roofless for its ceiling, its roof's shade and its daylight (BuildingIndex.roofless, the one place asked)",
    "stage": "3 bake Python",
    "owner": "tools/house_lab/tower_bodies.py:plans",
    "record": "data/house_kit/tower_bodies.json (ordinary house-kit rows per storey anchor, written by the owner from the laid map)",

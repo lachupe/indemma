@@ -80,10 +80,10 @@ BESIDE = re.compile(r"\b(?:before|below|beneath|under|beside|near|outside)\s+(?:
 WOODEN = re.compile(r"\b(?:planks|boards|wooden\s+(?:platform|floor|roof|part\s+of))\b", re.I)
 
 
-def room_is(world, rid, outdoors=False, facts=None):
+def room_is(world, rid, outdoors=False, facts=None, stated=False):
     room = (world.get("rooms") or {}).get(rid)
     row = (world.get("frame_rows") or {}).get(rid)
-    if not room or row is None or len(row) <= SKY or (int(row[STOREY]) <= 0 and float(row[FLOOR]) < ELEVATED_WALK) or not (NAME.search(room.get("name") or "") or LEAN.search(room.get("text") or "")):
+    if not room or row is None or len(row) <= SKY or (int(row[STOREY]) <= 0 and float(row[FLOOR]) < ELEVATED_WALK) or not (stated or NAME.search(room.get("name") or "") or LEAN.search(room.get("text") or "")):
         return False
     return row[SKY] == OPEN or bool(outdoors) or (facts is not None and not facts.get("roofed", True))
 
@@ -126,8 +126,11 @@ def side_of(world, e, k):
     if e.get("kind") not in CLOSED_KINDS or not e.get(k):
         return None
     side = e.get("dir_a") if k == "a" else (e.get("dir_b") or OPPOSITE.get(e.get("dir_a") or ""))
-    if side not in SIDES or not room_is(world, e[k], e.get("outdoors_" + k), e.get("kit_" + k)):
+    if side not in SIDES:
         return None
+    if not room_is(world, e[k], e.get("outdoors_" + k), e.get("kit_" + k)):
+        stated = (e[k], side) in (world.get("hand_parapets") or ())
+        return RUN if stated and room_is(world, e[k], e.get("outdoors_" + k), e.get("kit_" + k), True) else None
     leaned = LEAN.search(world["rooms"][e[k]].get("text") or "")
     return KERB if not leaned and faces_in(world, e[k], side) else RUN
 
