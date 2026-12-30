@@ -18,7 +18,7 @@ static func hangs(face: Dictionary) -> bool:
 
 static func waits(row: Dictionary, f: String) -> bool:
 	var face := TypedRead.dict(TypedRead.dict(row, "faces"), f)
-	return TypedRead.text(face, SEAT) == FRONT and not TypedRead.flag(face, SEATED) and not TypedRead.flag(face, "falls")
+	return TypedRead.text(face, SEAT) == FRONT and not TypedRead.flag(face, SEATED) and not TypedRead.flag(face, "falls") and not WayRecords.unseen(face)
 
 static func moved(icon: Node3D) -> void:
 	if icon.is_inside_tree():
