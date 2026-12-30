@@ -16,6 +16,8 @@ func run() -> void:
 				for state: String in [Ceiling.WALL, Ceiling.OPEN, Ceiling.MOUTH]:
 					end_checks(kind, dwarven, side, state)
 				through_checks(kind, dwarven, side)
+				for state: String in [Ceiling.WALL, Ceiling.OPEN]:
+					joint_checks(kind, dwarven, side, state)
 	end_test(1 if failed else 0)
 
 func snap_checks() -> void:
@@ -67,3 +69,32 @@ func through_checks(kind: String, dwarven: bool, side: int) -> void:
 	plan["through"] = through
 	var middle := lerpf(TypedRead.num(plan, "edge"), Ceiling.vault_height(plan, 0.1), 0.5)
 	check(not end_crossed(plan, side, middle), "%s%s: no wall where the vault runs on past end %d" % [kind, " dwarven" if dwarven else "", side])
+
+func faces_met(faces: PackedVector3Array, side: int, at: Vector2) -> int:
+	var toward := -1.0 if side == 0 else 1.0
+	var end := toward * Grid.SIZE * 0.5
+	var from := Vector3(end - toward * 0.05, at.y, at.x)
+	var to := Vector3(end + toward * 0.05, at.y, at.x)
+	var met: Dictionary[int, int] = {-1: 0, 1: 0}
+	for i: int in range(0, faces.size(), 3):
+		if Geometry3D.segment_intersects_triangle(from, to, faces[i], faces[i + 1], faces[i + 2]) == null:
+			continue
+		var facing := (faces[i + 1] - faces[i]).cross(faces[i + 2] - faces[i])
+		met[1 if facing.x > 0.0 else -1] += 1
+	return maxi(met[-1], met[1])
+
+func joint_checks(kind: String, dwarven: bool, side: int, state: String) -> void:
+	var half := Grid.SIZE * 0.5
+	var to_springing := Rect2(-half if side == 0 else half - 5.0, -half, 5.0, 9.6)
+	for hole: Rect2 in [opening(side), to_springing]:
+		var plan := vault(kind, dwarven, side, state, hole)
+		var faces := GpuReadback.faces(Ceiling.mesh_for(plan))
+		var edge := TypedRead.num(plan, "edge")
+		var what := "%s%s, end %d %s, opening %s" % [kind, " dwarven" if dwarven else "", side, state, hole]
+		for z: float in [-7.83, -7.41, -5.87, -2.71, -1.13, 0.11, 1.03, 1.49]:
+			if z <= hole.position.y or z >= hole.end.y:
+				continue
+			for over: float in [-0.09, -0.03, 0.02, 0.043, 0.2]:
+				var y := Ceiling.course_height(plan, z) + over
+				if y > edge + 0.005:
+					check_eq(faces_met(faces, side, Vector2(z, y)), 1, "%s: one stone face at z %.2f, %.2f from the vault's line" % [what, z, over])
