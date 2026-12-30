@@ -171,9 +171,12 @@ func _exit_tree() -> void:
 	RenderingServer.frame_pre_draw.disconnect(_fit_glow)
 
 func _fit_glow() -> void:
-	var viewport: Viewport = get_viewport()
-	var drawn := Vector2i(viewport.get_texture().get_size() * viewport.scaling_3d_scale)
-	GraphicsSettings.fit_glow(environment, drawn)
+	GraphicsSettings.fit_glow(environment, drawn_size(get_viewport()))
+
+static func drawn_size(viewport: Viewport) -> Vector2i:
+	var window := viewport as Window
+	var pixels: Vector2 = Vector2(window.size) if window != null else viewport.get_texture().get_size()
+	return Vector2i(pixels * viewport.scaling_3d_scale)
 
 func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("linear_output", 0.0 if RenderPath.srgb_output() else 1.0)
