@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"scenario": "Standalone gate survives a course with no surviving wall modules and retains its way and plan"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_side_city_stacked tests.test_city_ring"
+deep_check: "Landing gate and baked town ring census after integration"
 ---
 
 # FIX.2302 — city_ring lay_course_ring: empty wall keys skip gate plan_rows, apart, gate_ways and standalone gate pieces
