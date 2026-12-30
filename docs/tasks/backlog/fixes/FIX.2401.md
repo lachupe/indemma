@@ -10,12 +10,13 @@ verification: {"scenario": "Water open under decks and to level banks; every dry
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead tests.test_cave_shell"
 deep_check: "tests/test_cave_shell_shipped.py and an in-memory before/after of every frame with a built room over a cave"
-implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "mume-e7"]
 stage: "handed-over"
 branch: "fix/2401-shell-water-under-decks@fd4d31f10420"
 worktree: "mume3d-shell-water"
 stage_note: "Gate passed. One independent review first; not to land before it. Bake only with the coordinator's next normal one."
 assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "mume-e7", "machine": "archalpha", "worktree": "mume3d-shell-water", "branch": "fix/2401-shell-water-under-decks@fd4d31f10420", "started": "2026-12-30T12:38:38Z"}
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "mume-e7"]
+review: {"reviewer": "edhil_c1_review", "model": "Codex GPT-6.3 Astra high", "day": "2026-12-30", "sha": "fd4d31f10420", "verdict": "hold", "check": ["test_cave_shell_overhead.py"], "remaining": "Correct low roof, bank intrusion, south gap, shared-bank height test and dry storey stability. Extend deterministic controls and complete handover 8.2 and 8.5.", "source": "storage/topics/edhil-1230/c1-independent.md, findings 1\u20135", "holders": ["edhil_c1_review"], "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f"}
 ---
 
 # FIX.2401 — A cave's water opens to the bridge and the banks built over it, and no rock stands through their floors
@@ -68,3 +69,16 @@ Implemented: exact cut by the floors above, open water under a bridge, banks by 
 Validation: tools/quick_gate.sh --landing on the tip; map-wide control in memory over the 48 frames with a built room over a cave.
 Next action: one independent review, then the coordinator's next normal bake. C2 (the workshops' hand entries) only after the review.
 Blockers / unverified: no picture before a bake.
+
+## Independent review 2026-12-30 · fd4d31f10420 · edhil_c1_review
+
+- reviewer: edhil_c1_review
+- model: Codex GPT-6.3 Astra high
+- day: 2026-12-30
+- sha: fd4d31f10420
+- verdict: hold
+- check: test_cave_shell_overhead.py
+- remaining: Correct low roof, bank intrusion, south gap, shared-bank height test and dry storey stability. Extend deterministic controls and complete handover 8.2 and 8.5.
+- source: storage/topics/edhil-1230/c1-independent.md, findings 1–5
+- holders: edhil_c1_review
+- recorded_by: 01a2c13c-3375-7841-aaf7-c541898cc20f
