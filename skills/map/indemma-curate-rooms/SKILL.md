@@ -16,7 +16,9 @@ step, e.g. writing many hand lines from finished cards ([agent workflow, "Fresh 
 The user, 2026-11-29: "when you go line by line, room by room ... read the descriptions as a book and keeping the lore in
 mind, add or remove or adjust things on the map"; "We will apply it zone per zone, carefully. BM is a case study." And
 2026-11-30: "Later in the world, we will apply the same skill to all 30k rooms." The Blue Mountains (FEAT.285) is the worked
-example; its state notes and review sheets are under storage/bm-halls/.
+example. Under the root printed by `python3 tools/store_paths.py knowledge`, read
+`readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md`.
+The original survey is in `page.tpl.html` beside it. Check both against current decisions.
 
 Work in a worktree branch; the coordinator lands and bakes (indemma-gate-and-hand-over). A worktree that makes or installs models
 is a library checkout: `tools/store.sh pull --local --library` first (ADR 0196). Pinned `hand` lines show in a capture from
@@ -25,13 +27,15 @@ are not proven that way, and baked layers need their tool or the package. Work i
 
 ## The pass, per zone
 
-1. **Shape first.** Layout, levels, ceilings, landmarks (big models), ground; dressing waits until the shapes stand
-   (indemma-map-edits, indemma-place-assets for landmarks).
-2. **Cards.** `python3 tools/zone_rooms.py --area "AREA"` (or `--rooms ID,...`; `--areas` lists them) writes
+1. **Cards.** `python3 tools/zone_rooms.py --area "AREA"` (or `--rooms ID,...`; `--areas` lists them) writes
    storage/zones/<area>/cards.md: each room's words, key, exits, what it draws today, its hand lines, and an empty card.
    Read them in walking order, as a book, with the lore of the place and age (who lives here, when).
    Then list, per HALL or STREET, what its words say and what holds for the whole place though one room says it (a floor, a
    ceiling, a painted sky); one-room things (a park, a well) stay in their room. Show the user the list before editing.
+   [Connect clues across rooms](../indemma-looksmaxing/references/read-and-study.md#connect-facts-before-choosing-assets)
+   as you read, including what should be seen or hidden from the next street or level.
+2. **Shape first.** Use those relationships to choose layout, levels, ceilings, landmarks and ground
+   (indemma-map-edits, indemma-place-assets for landmarks). Dressing waits until the shapes stand.
 3. **Pictures before.** `tools/verify_capture.sh VIEWS OUT` (CHECKOUT defaults to this one): one line a view,
    `name:mapid:eyes:BEARING[:PITCH]` at eye level (pitch in radians, 0.6 looks up at a ceiling) or
    `name:mapid:orbit:YAW:PITCH:SIZE` from above (e.g. `:orbit:0:0.8:55` a room, `:orbit:0:1.2:110` a cavern). Never while a

@@ -19,6 +19,8 @@ Where it is kept: ADR 0096 and the indemma-where-files-go skill. Reading runs: `
 3. **Open the study folder at the start**, in indemma-knowledge (game and lore) or Indemma `docs/` (Indemma's own engineering): a README with date, ticket, question, how it was done, what came out, where raw files live. One topic per folder.
 4. **Method**:
    - Rooms and the map: read the rooms' own words and both rooms of each way; counts from the repo's census tools (`tools/*_census.py`, `.gd` probes) or a short script in the scratchpad, never by guess.
+     For a place study, [connect clues across rooms](../../map/indemma-looksmaxing/references/read-and-study.md#connect-facts-before-choosing-assets)
+     on the first reading, including views beyond the exits. Carry the relationships into the finding.
    - Many reads by a model: a run folder for `tools/claude_batch.py` (made by the job tool, e.g. `model_writeup.py prepare`, `gem_study.py prepare`), `estimate RUN`, then a pilot `submit RUN --limit N --yes` only after the user's yes to the price; `status`, `fetch`, then the job tool's `store` checks every answer (verbatim quotes, known keys). Raw runs go to `keep/readings-runs/`.
    - The web or outside sources: say what is a source and what is an estimate; quote, do not paraphrase numbers.
    - A design call that would stop a ticket: a Fable adviser (model `fable`); record "decided by Fable, DATE".

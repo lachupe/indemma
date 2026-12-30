@@ -18,6 +18,8 @@ Owners this touches (ADR 0212, `tools/facts.py who`): `room.hand_position` (tool
 
 1. Worktree branch, then `tools/worktree_setup.sh` (else "geo failed (2)"). Pick up the MAPEDIT ticket(s) via `indemma-task-records` (`python3 tools/task_index.py pickup ID [ID...] --branch=BRANCH`: sets `in-progress`, records session name, worktree and branch, and assigns `owner`). The coordinator lands and bakes; no `preview_bake.sh` (method 11-25: sessions code and push). Never write `data/world_overlay.json` or `found.json` from a worktree.
 2. Read the ticket's rooms and words, both rooms of each exit; layout follows the exits (a room sits where its ways lead).
+   For layout changes, [check the affected relationships](../indemma-looksmaxing/references/read-and-study.md#connect-facts-before-choosing-assets)
+   before placing rooms. Include sightlines across closed sides and grade changes along the return route.
    A ticket that asks for a model ("we need a model here", a named building or thing no installed piece draws): indemma-request-model
    adds the row with this ticket as its ticket and the ticket gets a `Waits on model: <thing id>` line; do the room's layout now;
    the model is made, installed and placed into this room through that row, and the ticket is judged once it stands there.

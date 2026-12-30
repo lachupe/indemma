@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-21
+checked: 2026-12-30
 ---
 # Looksmaxing a settlement
 
@@ -22,7 +22,8 @@ a boundary. Distinguish the outside miniature from the full-size instance.
 
 ## Connect the evidence
 
-Read across room and system boundaries. Ask what has to follow if two statements are both true.
+On the first reading, [connect facts across rooms](../../skills/map/indemma-looksmaxing/references/read-and-study.md#connect-facts-before-choosing-assets).
+Ask what has to follow if two statements are both true.
 For every defining relationship keep one row in the study, linked to the active ticket or its owner.
 Use this small table again after integration. Ordinary details can share a row.
 
