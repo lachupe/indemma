@@ -4,6 +4,8 @@ import struct
 
 import numpy as np
 
+from bake.shared import code_ran
+
 MAGIC = b"glTF"
 VERSION = 2
 JSON_CHUNK = 0x4E4F534A
@@ -51,14 +53,26 @@ def container_json(handle, size):
     return json.loads(body)
 
 
-def measure(path, key, cache, bounds):
+@code_ran.memo()
+def read_again(path):
+    with open(path, "rb"):
+        return path
+
+
+def measured(path, key, cache, take):
+    if key in cache:
+        read_again(path)
+        return cache[key]
     with open(path, "rb") as handle:
-        if key not in cache:
-            try:
-                cache[key] = bounds(container_json(handle, os.fstat(handle.fileno()).st_size))
-            except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
-                raise ValueError(f"Cannot measure model {path}: {error}") from error
+        try:
+            cache[key] = take(handle)
+        except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
+            raise ValueError(f"Cannot measure model {path}: {error}") from error
     return cache[key]
+
+
+def measure(path, key, cache, bounds):
+    return measured(path, key, cache, lambda handle: bounds(container_json(handle, os.fstat(handle.fileno()).st_size)))
 
 
 def binary_chunk(data):
@@ -95,12 +109,8 @@ def corners(doc, binary, mesh):
 
 
 def measure_corners(path, key, cache, mesh_of, take):
-    with open(path, "rb") as handle:
-        if key not in cache:
-            try:
-                doc = container_json(handle, os.fstat(handle.fileno()).st_size)
-                handle.seek(0)
-                cache[key] = take(corners(doc, binary_chunk(handle.read()), mesh_of(doc)))
-            except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
-                raise ValueError(f"Cannot measure model {path}: {error}") from error
-    return cache[key]
+    def read(handle):
+        doc = container_json(handle, os.fstat(handle.fileno()).st_size)
+        handle.seek(0)
+        return take(corners(doc, binary_chunk(handle.read()), mesh_of(doc)))
+    return measured(path, key, cache, read)

@@ -552,7 +552,10 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   hand receipts and the layout before the first Godot step.
 - **7s side pieces** (`bake/side_pieces/side_pieces.py`): wall modules, rocks and hedges along every composed side, each
   standing on the final land (about 550,000 pieces), the frames' land, the way walls, the hand receipts. Per side key,
-  resumable from checkpoints. Step 5 and 7s share front selection, requested dimensions and rock doors in
+  resumable from checkpoints. With every piece read back it still reads the plan, compares every side's view and checks the rules
+  on the whole map; the log line `clock side pieces` names the seconds of each part. The storeys of the world that hold rooms
+  off the land are laid each run: to compare all they read costs about as much as to lay them (BAKE.240).
+  Step 5 and 7s share front selection, requested dimensions and rock doors in
   `bake/planes/front_rules.py`. Step 5 fits the model and terrain in `building_fronts.py`. The sides read the resulting
   footprints from `mouth_seats.json` and the land from step 5, so a change to the fit code alone leaves their code keys intact.
   It also reads `data/props/hand_gatehouse.json`: the gap the ring's wall leaves for a hand-made gatehouse
