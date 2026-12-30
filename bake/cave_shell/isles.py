@@ -2,7 +2,8 @@
 `isles` the built rooms inside their rectangle that the hollow runs round and under. `outline` is the hall's plan: corners [east, north, radius]
 in units from the rectangle's south west corner, each rounded to its radius. `bows` widen the rectangle past one side of a room for the outline
 to run into: {room, side, out, past}. `upper` {reach, over, every} lets the hall's walls drift that far in and out of their foot's line from
-`over` units above the floor, a bend every `every` units, so the upper rock does not follow the plan. cave_shell_pilot.json `only` (frame -> rooms) names the rooms of a frame the shell draws where it draws no others of it."""
+`over` units above the floor, a bend every `every` units, so the upper rock does not follow the plan. `openings` are holes through the wall toward a side of
+the rectangle (openings.py). cave_shell_pilot.json `only` (frame -> rooms) names the rooms of a frame the shell draws where it draws no others of it."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -10,7 +11,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from bake.cave_shell import space
+from bake.cave_shell import openings, space
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.grid import LEVEL_HEIGHT
 from bake.shared.noise import value_noise
@@ -35,6 +36,7 @@ class Isles(NamedTuple):
     rooms: tuple
     outline: tuple
     upper: tuple
+    openings: tuple = ()
 
 
 def withheld(frame, rooms, pilot):
@@ -168,7 +170,9 @@ def isles_of(rooms, names, links, told):
         if over:
             raise ValueError("isles %s: %s is built above it" % (name, ", ".join(over)))
         corners = [(box[0] + float(east), box[1] + float(north), float(radius)) for east, north, radius in row["outline"]]
-        out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted), rounded_outline(name, corners, boxes), upper_of(name, row)))
+        line = rounded_outline(name, corners, boxes)
+        holes = openings.of_rows(name, row.get("openings", ()), box, line, min(space.dark_over(r) for r in held))
+        out.append(Isles(name, storey, tuple(boxes), tuple(isle_ids), tuple(wanted), line, upper_of(name, row), holes))
     return out
 
 
@@ -205,6 +209,14 @@ def smooth(f, room):
 
 def boxes(f):
     return [box for hall in of(f) for box in hall.boxes]
+
+
+def floor_of(f):
+    """The floor the halls of the storey field `f` stand on, one to a storey."""
+    floors = {f.place.rooms[k].floor for hall in of(f) for k in hall.rooms}
+    if len(floors) > 1:
+        raise ValueError("isles: two halls of one storey on two floors")
+    return floors.pop() if floors else 0.0
 
 
 def outlines(f):

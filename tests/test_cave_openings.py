@@ -1,0 +1,129 @@
+"""The openings declared in a hall's plan (bake/cave_shell/openings.py, FEAT.912): what the guard takes and refuses, the shape that is cut, and the
+mesh of a made-up hall with a mouth, a raised opening and a recess open at one end.
+
+    python3 -m unittest tests.test_cave_openings
+"""
+import os
+import sys
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.cave_shell import isles, mesh, openings  # noqa: E402
+from bake.cave_shell.field import StoreyField  # noqa: E402
+from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+from tests.test_cave_shell import first_hit, heights_over, place, room  # noqa: E402
+
+DARK = 36.0
+WIDE = 2 * CELL
+INSET = 1.5
+BOX = (0.0, 0.0, WIDE, WIDE)
+LINE = ((INSET, INSET), (WIDE - INSET, INSET), (WIDE - INSET, WIDE - INSET), (INSET, WIDE - INSET))
+MOUTH = {"name": "mouth", "side": "west", "at": CELL, "width": 8, "height": 5, "head": 3, "thickness": 3}
+HIGH = {"name": "gallery", "side": "south", "at": CELL, "width": 10, "height": 5, "head": 3, "thickness": 3, "sill": [8, 8]}
+BAY = {"name": "stair", "side": "north", "at": CELL, "width": 10, "height": 12, "head": 4, "thickness": 3, "recess": 8,
+       "open_above": {"end": "east", "height": 7}}
+
+
+def told(*rows):
+    return openings.of_rows("hall", rows, BOX, LINE, DARK)
+
+
+class Guard(unittest.TestCase):
+    def refused(self, why, *rows):
+        with self.assertRaisesRegex(ValueError, "isles hall: the opening " + why):
+            told(*rows)
+
+    def test_a_mouth_a_raised_opening_and_a_recess_are_taken(self):
+        self.assertEqual([o.name for o in told(MOUTH, HIGH, BAY)], ["mouth", "gallery", "stair"])
+
+    def test_a_row_short_of_a_key_or_with_a_key_of_its_own_is_refused_by_name(self):
+        self.refused("mouth wants", {k: v for k, v in MOUTH.items() if k != "head"})
+        self.refused("mouth wants", dict(MOUTH, depth=2))
+
+    def test_what_a_row_may_not_say_is_refused(self):
+        for why, row in (("mouth is on no side", dict(MOUTH, side="up")),
+                         ("mouth has a value", dict(MOUTH, width="wide")),
+                         ("mouth is 1.0 wide", dict(MOUTH, width=1, head=0)),
+                         ("mouth leaves its side", dict(MOUTH, at=1)),
+                         ("mouth has a head", dict(MOUTH, head=4.5)),
+                         ("mouth has 20.0 of rock", dict(MOUTH, thickness=20)),
+                         ("mouth has a sill", dict(MOUTH, sill=[0, 4])),
+                         ("mouth reaches the hall's dark", dict(MOUTH, height=36)),
+                         ("gallery has a recess", dict(HIGH, recess=4)),
+                         ("mouth is open above", dict(MOUTH, open_above={"end": "north", "height": 3})),
+                         ("stair has a value", dict(BAY, open_above={"end": "south", "height": 3}))):
+            with self.subTest(why):
+                self.refused(why, row)
+
+    def test_a_wall_nearer_or_farther_than_the_rock_told_is_refused(self):
+        self.refused("mouth finds the hall's wall", dict(MOUTH, thickness=1))
+
+    def test_two_of_one_name_or_two_across_one_another_are_refused(self):
+        self.refused("mouth is named twice", MOUTH, dict(MOUTH, side="east"))
+        self.refused("other overlaps the opening mouth", MOUTH, dict(MOUTH, name="other", at=CELL + 4))
+
+
+class Shape(unittest.TestCase):
+    def test_the_cut_is_never_narrower_or_lower_than_told_and_only_a_little_wider(self):
+        o = told(MOUTH)[0]
+        side, rise = np.meshgrid(np.linspace(-6.0, 6.0, 97), np.linspace(0.0, 8.0, 65))
+        got = openings.within(o, o.at + side, rise)
+        head_x, head_y = np.maximum(np.abs(side) - (4 - 3), 0.0), np.maximum(rise - (5 - 3), 0.0)
+        inside = (np.abs(side) <= 4) & (rise <= 5) & (np.hypot(head_x, head_y) <= 3)
+        self.assertTrue((got[inside] >= 0.0).all())
+        self.assertTrue((got[(np.abs(side) > 4 + openings.ROUGH) | (rise > 5 + openings.ROUGH)] < 0.0).all())
+
+    def test_nothing_is_cut_under_a_sill(self):
+        o = told(HIGH)[0]
+        s = np.linspace(o.at - 5.0, o.at + 5.0, 41)
+        self.assertTrue((openings.within(o, s, np.full(len(s), 7.9)) < 0.0).all())
+
+    def test_the_wall_by_an_opening_keeps_no_drift_and_far_from_it_all(self):
+        halls = [type("H", (), {"openings": told(MOUTH)})]
+        np.testing.assert_array_equal(openings.calm(halls, np.array([INSET, WIDE]), np.array([float(CELL), float(CELL)])), [0.0, 1.0])
+
+
+class Hall(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rooms = [room(i + 1, x, y, dark=DARK) for i, (x, y) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1)))]
+        p = place(rooms, [("1", "2"), ("1", "3"), ("2", "4"), ("3", "4")])
+        for r in p.rooms.values():
+            r.unseen = True
+        row = {"rooms": ["1", "2", "3", "4"], "isles": [], "openings": [MOUTH, HIGH, BAY],
+               "outline": [[x, y, 4] for x, y in LINE]}
+        p.isles = isles.isles_of(p.rooms, {}, p.links, {"hall": row})
+        cls.f = StoreyField(p, 0)
+        cls.parts = mesh.build(cls.f)
+        cls.x0, cls.y0 = p.isles[0].boxes[0][:2]
+
+    def at(self, east, height, north):
+        return (self.x0 + east, height, -(self.y0 + north))
+
+    def test_the_hollow_stays_closed_but_for_what_the_openings_declare(self):
+        holes, folds = mesh.loose_edges(self.f, self.parts)
+        self.assertEqual((len(holes), len(folds)), (0, 0))
+
+    def test_a_mouth_is_open_to_its_side_and_the_rock_stands_over_it(self):
+        self.assertIsNone(first_hit(self.parts, self.at(8.0, 2.0, CELL), self.at(0.0, 2.0, CELL)))
+        self.assertIsNotNone(first_hit(self.parts, self.at(8.0, 7.0, CELL), self.at(0.0, 7.0, CELL)))
+
+    def test_a_raised_opening_is_open_over_its_sill_and_whole_under_it(self):
+        self.assertIsNone(first_hit(self.parts, self.at(CELL, 10.0, 8.0), self.at(CELL, 10.0, 0.0)))
+        self.assertIsNotNone(first_hit(self.parts, self.at(CELL, 6.0, 8.0), self.at(CELL, 6.0, 0.0)))
+        sill = heights_over(self.parts["floor"], self.x0 + CELL, self.y0 + INSET / 2.0)
+        self.assertTrue(any(abs(h - 8.0) < 0.01 for h in sill), sill)
+
+    def test_a_sills_faces_turn_up_out_of_the_rock(self):
+        v, _n, tri = self.parts["floor"]
+        a, b, c = (v[tri[:, k]] for k in range(3))
+        out, mid = -np.cross(b - a, c - a), (a + b + c) / 3.0
+        sill = (np.abs(mid[:, 1] - 8.0) < 0.01) & (-mid[:, 2] < self.y0 + INSET) & (np.abs(mid[:, 0] - self.x0 - CELL) < 4.0)
+        self.assertTrue(sill.any())
+        self.assertTrue((out[sill, 1] > 0.0).all())
+
+
+if __name__ == "__main__":
+    unittest.main()

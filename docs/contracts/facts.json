@@ -2659,6 +2659,23 @@
    "state": "settled"
   },
   {
+   "id": "cave.hall_opening",
+   "sees": "an opening declared in a great hall's wall (cave_shell_pilot.json `isles` row `openings`): its mouth's size and rounded head, a raised opening's sill over the hall's floor with whole rock under it, a recess behind it, and the rock that closes beside and above it; a way out of a hall room through one has no tunnel of its own",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/openings.py:of_rows",
+   "record": "data/world/cave_shell.bin (the shell's walls and floor)",
+   "readers": [
+    "bake/cave_shell/isles.py:isles_of",
+    "bake/cave_shell/mesh.py:build",
+    "bake/cave_shell/field.py:Shapes"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "drawn_check": "tests/test_cave_openings.py (a ray through a mouth and over a sill meets no rock, one above and under them does; the hollow has no open edge but what the openings declare)",
+   "ticket": "FEAT.912",
+   "state": "settled"
+  },
+  {
    "id": "cave.opening_crown",
    "sees": "the shape of the rock at a cave's opening: where a side between two rooms the shell draws is open, framed or shut by a leaf, the hollow ends at the opening's own height (its way record's) under a rounded, ragged crown of rock and narrows there to its width, so no square slot runs up to the roof; and the ground of a room lies level up to the rock toward a neighbour with no way between them",
    "stage": "cave shell",

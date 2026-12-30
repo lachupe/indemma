@@ -29,7 +29,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from bake.land import face_line
-from bake.cave_shell import chasms, isles, joins, outline, pits, shaft_edge
+from bake.cave_shell import chasms, isles, joins, openings as holes_through, outline, pits, shaft_edge
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell import trunk_hollow
@@ -1024,7 +1024,7 @@ class Shapes:
         links = [(path, *link_radius(rooms[a], rooms[b])) for a, b, _way, path in f.links]
         self.links = Hollows([(path, radius, square, None) for path, radius, _melt, square in links])
         self.link_melts = [melt for _path, _radius, melt, _square in links]
-        self.stubs, self.stub_melts = self.ways_out(f, f.stubs)
+        self.stubs, self.stub_melts = self.ways_out(f, [s for s in f.stubs if not holes_through.covers(isles.of(f), *R.side_point(s[0], s[1]), s[1])])
         self.passages = Hollows([passage_hollow(*row) for row in f.passages])
         self.passage_melts = [FINISHES[row[0].form].melt for row in f.passages]
         self.approaches = Hollows([(points, r.way, False, None) for r, points in f.approaches if len(points) > 1])

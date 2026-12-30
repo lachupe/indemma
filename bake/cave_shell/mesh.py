@@ -11,7 +11,7 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
-from bake.cave_shell import aprons, brows, chasms, field as fields, isles, joins, outline, pits, rooms, untangle
+from bake.cave_shell import aprons, brows, chasms, field as fields, isles, joins, openings, outline, pits, rooms, untangle
 from bake.cave_shell import mouths as open_mouths
 from bake.cave_shell.distinct import distinct
 from bake.cave_shell.space import dark_over
@@ -1329,7 +1329,9 @@ def jambs(f, seed=SEED, wall=None):
         crest = isles.crest(f, side)
 
         def back(along, h, framed=framed, ways=ways, line=line):
-            return np.zeros(np.shape(along)) if framed or not ways else joins.relief(line, along, h, seed, joins.solid_depth(f, line, along))
+            if framed or not ways:
+                return np.zeros(np.shape(along))
+            return joins.relief(line, along, h, seed, joins.solid_depth(f, line, along)) * openings.calm(isles.of(f), *line.at(along, 0.0))
 
         def rows_to(bottom, top):
             return max(1, int(np.ceil(float((top - bottom).max()) / HIGH_STEP)))
@@ -1370,7 +1372,7 @@ def jambs(f, seed=SEED, wall=None):
             sill, up = np.full(len(along), over), np.full(len(along), crest)
 
             def hooded(at, h, back=back, line=line, over=over, crest=crest):
-                return back(at, h) + joins.hood(line, at, h, over, crest, seed)
+                return back(at, h) + joins.hood(line, at, h, over, crest, seed) * openings.calm(isles.of(f), *line.at(at, 0.0))
 
             v, tri = strip(([], [], 0), line, along, sill, up, rows_to(sill, up), hooded)[:2]
             v, tri = v[0], tri[0]
@@ -1574,7 +1576,7 @@ def wall_row(f, line, seed, h):
     up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
     push = drawn_in(push, line.half * TUNNEL_CURVE * round_arch(up), line.tunnel * line.kept)
     push = drawn_in(push, arch_push(px, py, h, fl, tall, line.room / LEAN_SHARE, seed), line.arch)
-    push = push + isles.upper(f, px, py, h - fl) * line.kept
+    push = push + isles.upper(f, px, py, h - fl) * line.kept * openings.calm(isles.of(f), px, py)
     push = np.minimum(np.minimum(push, line.room), line.clear)
     push = off_built_push(f, px, py, nx, ny, push)
     push = in_bounds(push, line.low, line.high)
@@ -2085,6 +2087,9 @@ def build(f, seed=SEED):
     rim = off_built(f, rim)
     used = np.unique(wall[1]) if len(wall[1]) else np.zeros(0, int)
     (jv, jt), (hv, ht), (sv, st) = jambs(f, seed, np.stack([wall[0][used, 0], -wall[0][used, 2]], axis=1) if len(used) else None)
+    level = isles.floor_of(f)
+    (wall, high, (jv, jt), (hv, ht)), taken = openings.cut(isles.of(f), level, [(wall, None), (high, None), ((jv, jt), BUILT_CEILING),
+                                                                              ((hv, ht), BUILT_CEILING)])
     if len(jt):        # the jambs are the rock's face too: drawn with the wall, what stands over the cap with the wall above it
         wall = (np.concatenate([wall[0], jv]), np.concatenate([wall[1], jt + len(wall[0])]))
     if len(ht):
@@ -2115,6 +2120,11 @@ def build(f, seed=SEED):
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed,
              "end": end, "end_high": end_high}
     parts = {name: under_built_above(f, part) for name, part in parts.items()}
+    for o, gone in taken:
+        parts["floor"] = openings.stitch(parts["floor"], gone)
+        for name, (v, tri) in zip(("floor", "walls"), openings.lined(o, level, gone), strict=True):
+            if len(tri):
+                parts[name] = (np.concatenate([parts[name][0], v]), np.concatenate([parts[name][1], tri + len(parts[name][0])]))
     outside = open_rooms(f)
     if outside:
         parts["hill"] = seen_from(outside, hill(f, CX, CY, CF, (roof, wall, high, end, end_high), loops, heads, seed))
@@ -2355,7 +2365,7 @@ def loose_edges(f, parts, names=HOLLOW):
     pos = np.zeros((first.max() + 1, 3))
     pos[first] = v
     mid = (pos[loose[:, 0]] + pos[loose[:, 1]]) / 2.0
-    past = ~declared(f, mid[:, 0], -mid[:, 2])
+    past = ~(declared(f, mid[:, 0], -mid[:, 2]) | openings.ends(isles.of(f), isles.floor_of(f), mid[:, 0], -mid[:, 2], mid[:, 1]))
     return mid[past & once], mid[past & ~once]
 
 
