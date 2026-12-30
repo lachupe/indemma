@@ -60,6 +60,19 @@ class Rule(unittest.TestCase):
             for e in edges:
                 self.assertIs(bl.with_facts(world, e), e)
 
+    def test_a_side_the_hand_states_as_a_parapet_is_a_run_and_its_other_sides_are_not(self):
+        world, edges = fort(name="The Gatehouse's Roof")
+        self.assertEqual([bl.side_of(world, e, "a") for e in edges], [None, None])
+        world["hand_parapets"] = frozenset({("w", "north")})
+        self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.RUN, None])
+        self.assertLessEqual(bl.with_facts(world, edges[0])["kit_a"]["low"], bl.MOST)
+
+    def test_a_stated_parapet_on_the_ground_or_under_a_roof_is_read_as_it_is(self):
+        for world, edges in (fort(name="Old Road", storey=0), fort(name="Old Road", sky="roofed")):
+            world["hand_parapets"] = frozenset({("w", "north"), ("w", "south")})
+            for e in edges:
+                self.assertIs(bl.with_facts(world, e), e)
+
     def test_a_lower_room_not_named_as_the_places_inside_is_outside(self):
         world, edges = fort(yard="Before the Gates")
         self.assertEqual([bl.side_of(world, e, "a") for e in edges], [bl.RUN, bl.RUN])

@@ -396,6 +396,7 @@ def storey_world(base, frame_rooms, rids, models=(), stands=None):
     world["placed"] = base.get("placed") or {}
     world["city_rooms"] = base["city_rooms"]
     world["hand_sides"] = base.get("hand_sides") or {}
+    world["hand_parapets"] = base.get("hand_parapets") or frozenset()
     world["places"] = base.get("places") or {}
     world["sea_cliffs"] = base.get("sea_cliffs") or set()
     world["frame_rows"], world["frame_facts"], world["stands_before"] = frame_rooms, base["rooms"], stands or {}
@@ -814,6 +815,7 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["shells"] = table.get("shells") or {}
     base["way_sides"] = way_records.sides(table)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)
+    base["hand_parapets"] = side_hand.hand_parapets(map_path, overlays_dir)
     base["places"] = places or {}
     base["fillers"] = city_fillers.load(overlays_dir, table)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
