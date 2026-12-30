@@ -102,3 +102,7 @@ Main da3e28cd31 holds 10ffdaaec3: 9 of the 24 census rooms cured. Left: 15 rooms
 ## Note 2026-12-28
 
 The built part has landed (3f25bb5136 is in main). Left: 37498 east (open shaft in sight, keeps the mixed sky) and 111354 west (open land all round, no wall for a dark to stand behind). No code for them yet. Notes: storage/bugfix-1226 on arch (HANDOVER-2026-12-28.md).
+
+## Decisions and evidence
+
+30 Dec, Bugfixing: outdoor_ways_smoke was a stale test since FIX.2176, corrected on fix/1997-ways-smoke-1229 @ 7c56d1c657 (review 176). Room 37498 keeps its mixed sky, because its open shaft would show the full sky too. Room 111354: fix/1997-cave-sky-1229 @ 6a32eaddfd HELD: north and up are better, but west, into the cave, open sky shows and no mouth; find out first why the mouth is not seen there.
