@@ -11,6 +11,7 @@ verification: {"scenario": "In 8137 no sky shows above the arch east"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
+track: "Bugfixing"
 ---
 
 # FIX.2434 — Handsome Cavern: a strip of sky shows through the rock above the arch east
