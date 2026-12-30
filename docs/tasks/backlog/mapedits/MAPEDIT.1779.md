@@ -10,6 +10,7 @@ request_id: "174121429584b1c7579e722f68496ba6"
 requested_at: "2026-12-29T23:54:18Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1779 — What the heck is this patches on the wall to make it this narrow?
