@@ -127,3 +127,7 @@ Pre-bake report of 29 December 2026. Compare the recorded camera and the whole r
 ## Note 2026-12-29
 
 Checked by Hardening 2026-12-29 21:25: every commit of feat/dwarf-bm-reports-1229@b20e3ad932 is contained in integration/bake-1229-1300; waits for that bake's landing and a look.
+
+## Note 2026-12-30
+
+Implementation given to House kit by the architect (board 9715141e3c11). First round is measurement and plan: storage/topics/dum-khazdul-ramp-1230/.
