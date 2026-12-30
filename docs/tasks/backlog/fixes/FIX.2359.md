@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "connected_profile_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
+review: {"reviewer": "Bugfixing main session (the held test corrected as review 174 asked; run 1230-012221 follow-up 4 of 4)", "model": "opus", "day": "2026-12-30", "sha": "83af2e05aadf", "verdict": "land", "check": ["slot_switch_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2359 — A change of character can count the first room for the character that left, or not at all
@@ -46,3 +47,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-30 · 83af2e05aadf · Bugfixing main session (the held test corrected as review 174 asked; run 1230-012221 follow-up 4 of 4)
+
+- reviewer: Bugfixing main session (the held test corrected as review 174 asked; run 1230-012221 follow-up 4 of 4)
+- model: opus
+- day: 2026-12-30
+- sha: 83af2e05aadf
+- verdict: land
+- check: slot_switch_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-174.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
