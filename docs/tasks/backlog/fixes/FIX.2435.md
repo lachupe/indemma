@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 requests: ["7dfe95c7dbb1a48cd5a42652f820394a"]
 verification: {"scenario": "Opening 8150 east slides the boulder sideways"}
 topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/doors-1230-new"
+worktree: "mume3d-bf-2368"
+stage_note: "With the door tickets of 30 Dec, one worker"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2368", "branch": "fix/doors-1230-new", "started": "2026-12-30T21:02:06Z"}
 ---
 
 # FIX.2435 — Vast Cavern: the boulder door slides down into the floor; it should slide left or right
