@@ -184,7 +184,7 @@
    "fields": {
     "elevation": 4.0
    },
-   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": the water of  stands 4.0 over its storey, two steps under the raised banks at 4.6; its place is unchanged. Undo: drop this line"
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": the water of room 13382 stands 4.0 over its storey, two steps under the raised banks at 4.6; its place is unchanged. Undo: drop this line"
   },
   {
    "room": "map:13383",
@@ -192,7 +192,7 @@
    "fields": {
     "elevation": 4.0
    },
-   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": the water of  stands 4.0 over its storey, two steps under the raised banks at 4.6; its place is unchanged. Undo: drop this line"
+   "evidence": "MAPEDIT.1813, asked \"Do you agree to that workshop move, on condition that the lid can be opened?\" the user said \"Yes, this looks like exactly the right solution\": the water of room 13383 stands 4.0 over its storey, two steps under the raised banks at 4.6; its place is unchanged. Undo: drop this line"
   }
  ]
 }
