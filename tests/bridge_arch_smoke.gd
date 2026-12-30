@@ -292,8 +292,9 @@ func garden_span() -> void:
 		point = Vector3(-16.0 / 3.0, 0.0, lerpf(-4.0, 0.0, t))
 		check(is_zero_approx(drawn_top(pieces, point)), "West entry joins the bend at %s" % point)
 	for side: float in [-1.0, 1.0]:
-		check(drawn_top(pieces, Vector3(0, 0, 1.8 * side)) > 1.0, "Both hedges follow the deck")
-		check(drawn_top(pieces, Vector3(3.9, 0, 2.6 * side)) > 1.0, "The hedges widen around the landing")
+		check(drawn_top(pieces, Vector3(0, 0, 2.1 * side)) > 1.0, "Both hedges follow the deck")
+		check(drawn_top(pieces, Vector3(3.9, 0, 2.95 * side)) > 1.0, "The hedges widen around the landing")
+	garden_hedges(deck)
 	deck.free()
 	var key := "mume:1211593"
 	var arch := bool(PropLooks.bridge_fit(key).get(BridgeModel.FIT_ARCH, false))
@@ -318,6 +319,40 @@ func garden_span() -> void:
 		BridgeArch.seat_floor_items(props, model, profile)
 		check(is_equal_approx(harp.position.y, profile[crest] - 0.43 * BridgeModel.SINK), "Floor ornaments rest on the measured deck")
 	props.free()
+
+func garden_hedges(deck: Node3D) -> void:
+	var model: Mesh = NatureMeshes.mesh(BridgeModel.GardenBridge.HEDGE_PIECE)
+	var hedges := deck.get_node_or_null(BridgeModel.GardenBridge.HEDGES_NODE) as MeshInstance3D
+	check(model != null and hedges != null, "The garden hedge model stands on the curving bridge")
+	if model == null or hedges == null:
+		return
+	check(not deck.has_node("Shoots") and not deck.has_node("Blossom"), "No loose tufts stand beside the hedge model")
+	check(hedges.mesh.get_surface_count() == model.get_surface_count()
+		and hedges.mesh.surface_get_material(0) == model.surface_get_material(0), "The hedge keeps the model's materials")
+	var triangles: int = 0
+	for found: Node in deck.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (found as MeshInstance3D).mesh
+		for surface: int in mesh.get_surface_count():
+			var arrays := GpuReadback.arrays(mesh, surface)
+			var order: Variant = arrays[Mesh.ARRAY_INDEX]
+			var corners: int = (order as PackedInt32Array).size() if order != null else 0
+			triangles += (corners if corners > 0 else (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
+	check(triangles < 9000, "The curving bridge stays within its triangle budget: %d" % triangles)
+	var road := deck.get_node(BridgeModel.HighBridge.ROAD_NODE) as MeshInstance3D
+	var walk: Array[Array] = [[GpuReadback.triangles(road.mesh), Transform3D.IDENTITY]]
+	var over: int = 0
+	for point: Vector3 in GpuReadback.arrays(hedges.mesh, 0)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+		over += int(drawn_top(walk, Vector3(point.x, 0.0, point.z)) > -INF)
+	check(over == 0, "No hedge vertex hangs over the walk: %d" % over)
+	var green: Array[Array] = [[GpuReadback.triangles(hedges.mesh), Transform3D.IDENTITY]]
+	for rail: BridgeModel.GardenBridge.Rail in BridgeModel.GardenBridge.rails(model):
+		var gaps: int = 0
+		var s := 0.05
+		while s < rail.length() - 0.05:
+			var point := BridgeModel.GardenBridge.scaled(rail.at(s, 0.0, 0.0))
+			gaps += int(drawn_top(green, point) < 1.0)
+			s += 0.1
+		check(gaps == 0, "The hedge runs join without a gap: %d open samples" % gaps)
 
 func high_span() -> void:
 	var slot := {}
