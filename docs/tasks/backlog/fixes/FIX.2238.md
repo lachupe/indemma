@@ -43,3 +43,7 @@ Next action: build after FIX.2171 has landed (same files).
 ## Note 2026-12-30
 
 Round 1 at 1ae2d95bee: the stretched rubble mesh (the brown board) is gone in all 174 shut heaps of cave shells, but the stones stand in rows like a dry-stone wall; sent back for a tumbled pile. Pictures: storage/topics/mapfix-1230/shots-2238/compare.jpg
+
+## Note 2026-12-30
+
+Round 2 at f8e4385716: tumbled boulders, look accepted by the session lead, pictures shown to the user (shots-2238/compare2.jpg), answer open. Review: HOLD for main-thread build time (8.6 ms median, 39.5 most) and one architecture red; builder resumed. review-2238.md
