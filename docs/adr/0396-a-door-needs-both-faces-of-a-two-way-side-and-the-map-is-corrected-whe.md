@@ -25,3 +25,8 @@ The user: a door belongs to both sides; a one-face flag is a map inconsistency, 
 
 ## Sources
 FIX.928 record (Slices 2 and 3); storage/one-face-doors-1216/FINDINGS.md and TABLE.md; docs/contracts/facts.json door.faces.
+
+## Amendment 2026-12-30 (the user, FIX.2143)
+Asked whether the hidden ways whose door stands on one face only may be hidden until found, still without a door ("Hide them until found"), the user answered: "1 hide".
+- A one-face door stays no door. But a way the map flags hidden is a secret until found, with or without a door: "no secret" above no longer holds for it. Going through from either end finds it. This agrees with ADR 0504 (secret and hidden are one thing).
+- A way whose hidden flag looks like a map error stays open and is listed in FIX.2143.
