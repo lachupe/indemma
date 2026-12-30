@@ -5,18 +5,19 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Ost-in-Edhil worker"
+owner: "mume-e7"
 track: "Bugfixing"
-stage: "in-progress"
-branch: "fix/2408-floor-reaches-jamb"
-worktree: "mume3d-jamb-floor"
-assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-jamb-floor", "branch": "fix/2408-floor-reaches-jamb", "started": "2026-12-30T17:47:34Z"}
 verification: {"scenario": "No look from a doorway or a bank beside an opening into a built room ends on nothing between the floor, the jamb and the cut end of the wall; no rock before a framed doorway"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_corners tests.test_cave_joins"
 deep_check: "storage/topics/edhil-1230/f2408_final.py, f2408_origin.py and f2408_hash.py over every frame, f2408_banks2.py at the banks, in memory"
-implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
 review: {"reviewer": "edhil_jamb_review", "model": "Codex GPT-6.3 high", "day": "2026-12-30", "sha": "32a19dc412d6", "verdict": "land", "check": ["test_cave_shell_corners.py", "test_cave_joins.py"], "source": "storage/topics/edhil-1230/2408-independent.md and board 43c07da1dacf", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f"}
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "mume-e7"]
+stage: "handed-over"
+branch: "mapedit/edhil-workshops@5a45d561bf"
+worktree: "mume3d-jamb-floor"
+stage_note: "Joined branch with FIX.2401 and FIX.2412, on main of 2026-12-30 22:05. Gate 6 of 6 Godot tests and 46 Python modules passed; handover_check ok. Held for a normal bake; found.json is refreshed by the coordinator on the landing map."
+assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "mume-e7", "machine": "archalpha", "worktree": "mume3d-jamb-floor", "branch": "mapedit/edhil-workshops@5a45d561bf", "started": "2026-12-30T21:45:29Z"}
 ---
 
 # FIX.2408 — At the corners of every cave opening into a built room a strip of the floor is missing
