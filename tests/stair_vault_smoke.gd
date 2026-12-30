@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const Ceiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const MeshRays = preload("res://tests/mesh_rays.gd")
 
 var app: MapExplorer
 
@@ -25,7 +26,15 @@ func dump(id: String, when: String) -> void:
 	print("PROBE %s %s: ceiled %s open_over %s overhead %s walled %s kind %s painted %s unseen %s hole %s room_hole %s edge %.2f rise %.2f anchors_up %s" % [when, id,
 		view.ceiled, view.open_over, view.overhead, app.window.turf_walled(id), plan["kind"], plan.get("painted"), plan.get("unseen"), plan["hole"], plan["room_hole"],
 		float(plan["edge"]), float(plan["rise"]), view.anchors.get("exit:up", {})])
+	print("PROBE %s %s plan: %s" % [when, id, plan])
 	var node: MeshInstance3D = view.ceiling
+	if node != null and node.mesh != null:
+		var faces: PackedVector3Array = node.mesh.get_faces()
+		for z: float in [-7.5, -5.0, -2.5, 0.0, 2.5, 5.0, 7.5]:
+			var row: PackedStringArray = []
+			for x: float in [-7.5, -5.0, -2.5, 0.0, 2.5, 5.0, 7.5]:
+				row.append("%.2f" % MeshRays.over(faces, Vector3(x, 1.0, z)))
+			print("PROBE   over z %.1f: %s" % [z, " ".join(row)])
 	if node == null:
 		print("PROBE %s %s: no ceiling node" % [when, id])
 		return
@@ -58,11 +67,12 @@ func run() -> void:
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
 	while app.loading:
 		await process_frame
-	for id: String in ["97313", "51"]:
+	for id: String in ["51"]:
 		app.navigator.confirm_room(id, true)
 		await settle_scene()
 		app.camera_controller.set_first_person(true)
 		await settle_scene()
-		for shown: String in ["97313", "51", "52"]:
+		for shown: String in ["51", "52"]:
 			dump(shown, "from " + id)
-	end_test()
+	check(false, "probe only")
+	end_test(1)
