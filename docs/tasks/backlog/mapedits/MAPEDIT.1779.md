@@ -9,7 +9,6 @@ owner: "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"
 request_id: "174121429584b1c7579e722f68496ba6"
 requested_at: "2026-12-29T23:54:18Z"
 reporter: "86c4c606"
-track: "Hardening"
 verification: {"visual": "Check the reported room after the next bake"}
 topic_plan: "self"
 fast_check: "python test of the rule or hand rows"
@@ -19,6 +18,7 @@ stage: "in-progress"
 branch: "mapedit/reports-map-1230"
 worktree: "mume3d-hs-1611"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "machine": "archalpha", "worktree": "mume3d-hs-1611", "branch": "mapedit/reports-map-1230", "started": "2026-12-30T00:43:02Z"}
+track: "House kit track"
 ---
 
 # MAPEDIT.1779 — What the heck is this patches on the wall to make it this narrow?
@@ -138,3 +138,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Note 2026-12-30
 
 Goes into the bake after Bake 2 (package wide1230 was frozen before this report).
+
+## Assignment 2026-12-30
+
+The user: "3 Yes, that is a mistake, file a ticket assign to grey havens session. I hope it will be back soon." So this ticket belongs to the session House Kit Grey Havens and waits for it. It was not running at 02:00 on 30 December.
