@@ -1,7 +1,7 @@
 ---
 id: "FIX.2365"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,6 +10,8 @@ verification: {}
 track: "House kit track"
 implementers: ["Hardening"]
 review: {"reviewer": "House kit", "day": "2026-12-30", "sha": "6144614066", "verdict": "land", "check": ["named_house_lid_smoke"], "source": "storage/jobs/hk-after2.log", "topic": {}, "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user's words as passed on by the Bugfixing session on the board; proof: 84bfa34f8c, 945c89564a, c8214242b8 on main, named_house_lid_smoke passed", "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
+closed: "2026-12-30"
 ---
 
 # FIX.2365 — Standing in the caravanserai's cellar, its house model is drawn at no size
@@ -78,3 +80,9 @@ named_house_lid_smoke, plain_lids, kit_load and scripts_compile smokes pass on c
 ## Note 2026-12-30
 
 Gate of house-kit/after-bake2-1230 @ c8214242b8 on the old world: red (7 Python modules, 5 smokes, none names a file of these three fixes). To be gated again once Bake 2 is on main; not handed over for landing before that.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user's words as passed on by the Bugfixing session on the board; proof: 84bfa34f8c, 945c89564a, c8214242b8 on main, named_house_lid_smoke passed. Recorded by bc410bdf-7d74-5f6b-bc84-caa0fd7f992c.
