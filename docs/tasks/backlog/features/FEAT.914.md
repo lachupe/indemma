@@ -51,7 +51,21 @@ A new smoke over room contents: the oak with its branch, without it, no tree, an
 - data/items/room_objects.json files the majestic oak as a plain fixture tree; some other trees stand under stationary_mobs.
   src/runtime/session/fixed_objects.gd treats a tree as fixed, with nothing to do but Examine.
 
+## Trees that bear something (2026-12-30)
+
+The user on "On the sprawling, twisted tree (here): Nothing.": "This is a mob, i think, not sure". The evidence says object:
+- The reply is the game's listing of what lies on a thing, as for a bench; a creature's reply is a description and a condition line.
+- The client files a reply under objects only when no creature in Room.Chars answers to the word.
+- data/map holds the line in 24 rooms; in 15 the next line is hawthorn berries on the tree ("On the tree, there are a few hawthorn
+  berries."). So "Nothing." means picked bare.
+- data/items/room_objects.json lists it under stationary_mobs, sorted by a model. Not yet settled by a live look at Room.Chars.
+
+The map shows the same shape for other trees: apples and plums ("On the tree's branches ..."), pine nuts, the perfect oak branch. One rule
+can serve all: a tree in the room's objects, and what is on it now.
+
 ## Open points
+
+- Confirm in the game that the sprawling tree is no creature, then move its line, and check the other trees under stationary_mobs.
 
 - Does the bake draw the three mapped oaks permanently? Then the tree shows when it is not there, and only a bake changes that.
 - Which other tree lines come and go.
