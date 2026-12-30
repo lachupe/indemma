@@ -10,11 +10,12 @@ verification: {"scenario": "Under rock the floor 0, 3 and 7 body lengths away is
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "landing gate"
-implementers: ["8d4accec-9c08-5e32-94ed-04f5d44ea98e", "Moria"]
 stage: "in-progress"
 branch: "fix/lantern-brighter-1230"
 worktree: "mume3d-moria-gate-1229"
 assignment: {"session": "8d4accec-9c08-5e32-94ed-04f5d44ea98e", "name": "Moria", "machine": "archalpha", "worktree": "mume3d-moria-gate-1229", "branch": "fix/lantern-brighter-1230", "started": "2026-12-30T13:12:40Z"}
+implementers: ["8d4accec-9c08-5e32-94ed-04f5d44ea98e", "Moria"]
+review: {"reviewer": "indemma-reviewer (fresh agent), lantern 1230", "day": "2026-12-30", "sha": "b4475d18b372", "verdict": "land", "check": ["lighting_smoke"], "remaining": "lighting_smoke's own run on this tip; the before and after pictures of 101448 to the user", "source": "<storage>/durins-gate-1229/review-2415.md", "topic": {}, "recorded_by": "8d4accec-9c08-5e32-94ed-04f5d44ea98e"}
 ---
 
 # FIX.2415 — The light the player carries under rock is one step brighter
@@ -74,3 +75,14 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 The user, 30 December: "Well, make the lantern light stronger or so, so that you see enough of it", "Propose different strength", "This us about game play after all!", and of three steps shown on paper (floor light about x1.6, x2.4, x4) he chose: "1". Strength 1.8 to 2.6, falloff 0.31 to 0.10, all caves; houses and open sky unchanged; no bake. Earlier requests: FIX.1379. One real game picture goes to him before it lands.
+
+## Independent review 2026-12-30 · b4475d18b372 · indemma-reviewer (fresh agent), lantern 1230
+
+- reviewer: indemma-reviewer (fresh agent), lantern 1230
+- day: 2026-12-30
+- sha: b4475d18b372
+- verdict: land
+- check: lighting_smoke
+- remaining: lighting_smoke's own run on this tip; the before and after pictures of 101448 to the user
+- source: <storage>/durins-gate-1229/review-2415.md
+- recorded_by: 8d4accec-9c08-5e32-94ed-04f5d44ea98e
