@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Follow-up of FIX.2336, which opened the standing height only over cuts in cave rooms (CaveRoomField). FIX.2240 cuts the plain floors of 5424, 5425 and 95860 along the stair after the next bake; DrawnGround.in_room knows no cut there. A figure taking the stair follows it (walker); set spots keep off the run; only other figures or free steps crossing the opening would stand at the closed floor's height. Read from the code, not seen in the game.
+
+## Note 2026-12-30
+
+Also: after FIX.2418 (branch fix/2418-2381-cave-floor-cuts-1230 @ 7c87b89883) the rock under the flight 5424|5400 lies lower, so a figure standing on those steps (not one walking the way) sinks 0.21 on average, 0.43 at most. Smallest cure, from the code, not built: CaveRoomField.stand_at takes the higher of the patch's floor and the laid stair's faces (group PieceSurfaces.STAIR_MODELS).
