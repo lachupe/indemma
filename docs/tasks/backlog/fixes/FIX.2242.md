@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "Compare alpha coverage on imported LOD1 UVs at each texture tier"
 deep_check: "Compare cutout foliage at base and near residency on Minimum and Laptop in Godot"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-nobake-1230b"
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59"
 worktree: "mume3d-bf-1784"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230b", "started": "2026-12-30T02:08:25Z"}
+stage_note: "In the no-bake branch, landing gate green; PLEASE LAND sent 2026-12-30"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230b@9f91290b0a373dc6a2d3244a2ecbabd80042bf59", "started": "2026-12-30T02:08:51Z"}
 ---
 
 # FIX.2242 — Keep heather and clover visible when Minimum streams small foliage textures
