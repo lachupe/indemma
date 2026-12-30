@@ -112,3 +112,7 @@ User approved the 32 replacements. Repair rig and webs, install in both towns, h
 ## Note 2026-12-29
 
 Rented release for 1a076b3638 verified 23494 files, bad 0. Added regression checks for opacity, emission, double-sided webs and rig. Imported on rental, archive sync succeeded. Three legacy generator byte-test failures reproduced identically on rented unchanged main 4d478bd92e, these tests were green on Arch.
+
+## Note 2026-12-30
+
+User 30 Dec “Use the house kit worker sessions for all implementations. Give it full and strict execution plans, review its work. You are the architect!” House Kit partner 85466093 implemented test and material fixes 9e65b824da and 4f206aac0a under written plans, reviewed and merged. Final remote 0e7a4eaacb52d1fd60f9f047ee84d0cee9ed0879 passed landing gate 132s, all 3 Godot and 42 Python modules. Hand-over check passed, sent to Bake 5de9d59cdc29. After shared bake run storage/readings/havens-replace/check-bake.py and shoot.sh from synced worktree, inspect rig, webs, streets and both harbours. Earlier arch30 views verify architecture only.
