@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Found by the FIX.2390 fixer (2026-12-30): props_smoke red, room 21851 draws no tree with kit trees on (26 of 27 in the 0.6.0 release log). Unverified suspect: the fits() refusal of the wider mallorn trunk, src/shared/rooms/terrain_placing.gd:208. Related open item in FIX.2360 (the reading's own tree prop still clears mallorns). Establish what the player sees first; a fix that changes bake inputs goes with a later bake.
