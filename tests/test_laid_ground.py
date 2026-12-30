@@ -97,16 +97,32 @@ class HandRowsAgree(unittest.TestCase):
                 if room in levels:
                     self.assertLessEqual(height, levels[room] - water_verdict.SHEET_BED + HEIGHT_ROUNDING, room)
 
+    def middles(self):
+        """{room of water: the names its middle's four points have in the patch's water}, of the rooms whose middle lies in the patch."""
+        path = paths.map_path()
+        if not os.path.exists(path):
+            self.skipTest("no map at %s" % path)
+        cells, out = laid_ground.by_cell([shipped_patch()]), {}
+        for i, r in room_reading.load(path).items():
+            points = {(row, column): water for row, column, _, _, water in cells.get(tuple(r["at"][:2]), ())}
+            middle = [points.get((j, k)) for j in (FINE // 2 - 1, FINE // 2) for k in (FINE // 2 - 1, FINE // 2)]
+            if r["at"][2] == 0 and r["terrain"] in WATER_TERRAINS and None not in middle:
+                out[str(i)] = middle
+        return out
+
+    def test_who_walks_the_river_stands_in_it(self):
+        middles = self.middles()
+        self.assertTrue(middles)
+        self.assertEqual({i: water for i, water in middles.items() if "" in water}, {})
+
     def test_no_bed_width_stands_beside_the_patch_for_a_room_whose_water_it_gives(self):
-        patch, beds = shipped_patch(), hand_readers.read_land_extras()["bed_half"]
-        self.assertFalse({"6969", "6945", "6944"} & set(beds))
-        self.assertLessEqual({"6969", "6945", "6944"}, set(patch["rooms"]))
+        self.assertEqual(set(self.middles()) & set(hand_readers.read_land_extras()["bed_half"]), set())
 
 
 class SolvedLand(unittest.TestCase):
     """The patch through the whole planes stage (tiles, laying, join, banks, pits, decks) on the rooms round Rivendell, moved into
-    a small box of their own. The box cuts the river above the pools 7064, 7135 and 7065, whose level
-    it therefore cannot decide."""
+    a small box of their own. The box cuts the river above the pools 7064 and 7065, whose level it therefore
+    cannot decide."""
     maxDiff = None
 
     def rooms(self):
@@ -131,7 +147,7 @@ class SolvedLand(unittest.TestCase):
             folder = Path(root) / "valley"
             report, log = test_planes_tiles.TileReport().run_stage(folder, 1.0, 1, rooms=self.rooms(), size=8, cells=(-5, 6, -5, 6), box=box)
             self.assertEqual(json.loads(report)["failed"], [], log[-5:])
-            got = differences(folder, moved, box, cut=("7064", "7135", "7065"))
+            got = differences(folder, moved, box, cut=("7064", "7065"))
         self.assertEqual({k: v[:8] for k, v in got.items()}, {"height": [], "water": [], "level": []}, {k: len(v) for k, v in got.items()})
 
 

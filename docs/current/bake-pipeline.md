@@ -184,7 +184,8 @@ a face band's top off the bisector of the two stand areas (within the gap the ba
 cliff's and a land feature's foot, an up/down step's cut, the massifs' plateau parting (each rect read at the warped point). One
 field over the world, so the two rooms of a side, two tiles and the two sides at a corner read the same line; a word cliff whose
 whole bays would stand a blade takes them shallower (`SHARES`). The river's closing joins no dry strip between waters a face's drop
-apart (a pool over the river keeps its bank, 7658), and a water room's middle disc is labelled its own water.
+apart (a pool over the river keeps its bank, 7658), and a water room's middle disc is labelled its own water (in
+laid ground the patch says which points are whose water, bake/planes/laid_ground.py; a test keeps each river room's middle wet).
 Environment switches (default on): `PF_SIDE_FACTS`, `PF_LAND_FEATURES`, `PF_MASSIFS`, `PF_STEPS`,
 `PF_WORD_CLIFFS` (`=off` leaves the term out). It writes `planes_faces.json` (tiles, seconds, joins, massifs, `timing`: the
 stage's parts in seconds, also its log's last lines).
