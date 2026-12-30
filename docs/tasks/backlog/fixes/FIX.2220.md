@@ -54,3 +54,7 @@ A house must show no door on a way that is hidden and covered until the player f
 ## Decisions and evidence
 
 30 Dec 20:05, House kit: slice 1 (11 houses with kit plans) built, client half on fix/2220-quiet-house-walls-1230 @ a9247223f5, unrun in the engine; the regenerated plans are bake input and go with the bake after bake1230e (storage/topics/house-kit-1228/NEXT-BAKE-AFTER-1230E.md). Slice 1b: two hull-built houses need an infill. Slice 2: the whole models.
+
+## Note 2026-12-31
+
+31 Dec: engine tests of 9cc2f38891 on the rented machine: 14 of 17 pass; the 3 red ones fail the same way on main dd87acf460, so none is this branch's. Pictures ordered (hk-quiet-shots).
