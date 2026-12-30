@@ -28,6 +28,13 @@ const TAKEN_A_FRAME: int = 2
 const GROUND_DUST: Color = Color(0.56, 0.52, 0.47)
 const GROUND_SHARE: float = 0.5
 const GROUND_LIFT: float = 0.05
+const PARAPET_HIGH: float = 0.9
+const PARAPET_BAY: float = 1.4
+const PARAPET_POST: float = 0.25
+const PARAPET_BALUSTER: float = 0.14
+const PARAPET_COPING := Vector2(0.14, 0.3)
+const PARAPET_PARTS: Dictionary[String, String] = {"post": "stair-newel", "coping": "stair-cheek"}
+const PARAPET_FOLDER: String = "res://assets/house_parts/dwarven/"
 
 func _init() -> void:
 	name = "CaveShellDraw"
@@ -55,6 +62,7 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 	if file != null and file.frames.has(frame):
 		var fill: RoomFill = RoomFill.of(window.catalogue) if window != null and window.catalogue != null else null
 		ask_near(frame, storeys, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), fill if fill != null and fill.shells == file else null)
+		stand_parapets(frame, storeys)
 	_formations.follow(file, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
 	_secrets.follow(self, frame, storeys, origin, inside, here + Vector3(origin.x * Grid.SIZE, 0.0, -origin.y * Grid.SIZE), window)
 	FrameBudget.end()
@@ -97,6 +105,83 @@ func ask_near(frame: String, storeys: Array[int], at: Vector3, fill: RoomFill = 
 	for row: Array in wanted.slice(0, ASKED_MOST - _asked.size()):
 		_asked[row[1]] = true
 		_jobs.run(&"cave_shell", _jobs.stamp(&"cave_shell"), CaveShellMeshes.batches_of.bind(file, row[2]), take_up.bind(str(row[1])))
+
+func stand_parapets(frame: String, storeys: Array[int]) -> void:
+	var rows: Dictionary = TypedRead.dict(file.frames[frame], "parapets")
+	for storey: int in storeys:
+		var key: String = "%s|%d|parapet" % [frame, storey]
+		if _built.has(key) or not rows.has(str(storey)):
+			continue
+		var post: Mesh = parapet_part("post")
+		var coping: Mesh = parapet_part("coping")
+		if post == null or coping == null or ModelMeshes.is_stand_in(post) or ModelMeshes.is_stand_in(coping):
+			return
+		var stones: Array[Transform3D] = []
+		var copings: Array[Transform3D] = []
+		for line: Variant in TypedRead.arr(rows, str(storey)):
+			var points := PackedVector3Array()
+			for point: Variant in TypedRead.arr_of(line):
+				var at: Array = TypedRead.arr_of(point)
+				points.append(Vector3(TypedRead.num_of(at[0]), TypedRead.num_of(at[1]), TypedRead.num_of(at[2])))
+			parapet_places(points, post.get_aabb(), coping.get_aabb(), stones, copings)
+		var node := Node3D.new()
+		node.name = "Parapet_%d" % storey
+		node.add_child(parapet_run(post, stones))
+		node.add_child(parapet_run(coping, copings))
+		_built[key] = node
+		add_child(node)
+		place(key)
+
+static func parapet_part(part: String) -> Mesh:
+	return CaveKit.loaded("dwarven/" + PARAPET_PARTS[part], PARAPET_FOLDER + PARAPET_PARTS[part] + ".glb")
+
+static func parapet_run(mesh: Mesh, places: Array[Transform3D]) -> MultiMeshInstance3D:
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = mesh
+	many.instance_count = places.size()
+	for at: int in places.size():
+		many.set_instance_transform(at, places[at])
+	var run := MultiMeshInstance3D.new()
+	run.multimesh = many
+	return run
+
+static func parapet_posts(line: PackedVector3Array) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var length: float = 0.0
+	for at: int in range(1, line.size()):
+		length += line[at - 1].distance_to(line[at])
+	if length <= 0.0:
+		return out
+	var bays: int = maxi(ceili(length / PARAPET_BAY), 1)
+	var passed: float = 0.0
+	var from: int = 1
+	for post: int in bays + 1:
+		var want: float = length * post / bays
+		while from < line.size() - 1 and passed + line[from - 1].distance_to(line[from]) < want:
+			passed += line[from - 1].distance_to(line[from])
+			from += 1
+		var step: float = line[from - 1].distance_to(line[from])
+		out.append(line[from - 1].lerp(line[from], clampf((want - passed) / step, 0.0, 1.0) if step > 0.0 else 0.0))
+	return out
+
+static func parapet_places(line: PackedVector3Array, post: AABB, coping: AABB, stones: Array[Transform3D], copings: Array[Transform3D]) -> void:
+	var posts: PackedVector3Array = parapet_posts(line)
+	var under: float = PARAPET_HIGH - PARAPET_COPING.x
+	for at: int in posts.size() - 1:
+		var run: Vector3 = posts[at + 1] - posts[at]
+		var along: Vector3 = run.normalized()
+		var middle: Vector3 = posts[at].lerp(posts[at + 1], 0.5)
+		if at == 0:
+			stones.append(fitted(post, posts[0], Vector3(PARAPET_POST, PARAPET_HIGH, PARAPET_POST), along))
+		stones.append(fitted(post, posts[at + 1], Vector3(PARAPET_POST, PARAPET_HIGH, PARAPET_POST), along))
+		stones.append(fitted(post, middle, Vector3(PARAPET_BALUSTER, under, PARAPET_BALUSTER), along))
+		copings.append(fitted(coping, middle + Vector3.UP * under, Vector3(run.length(), PARAPET_COPING.x, PARAPET_COPING.y), along))
+
+static func fitted(box: AABB, foot: Vector3, size: Vector3, along: Vector3) -> Transform3D:
+	var side: Vector3 = along.cross(Vector3.UP).normalized()
+	var basis := Basis(along * (size.x / box.size.x), Vector3.UP * (size.y / box.size.y), side * (size.z / box.size.z))
+	return Transform3D(basis, foot - basis * Vector3(box.get_center().x, box.position.y, box.get_center().z))
 
 static func warm_drawn() -> Array[Dictionary]:
 	var store: TileStore = TileStore.read(BakeFolder.folder().path_join(TileStore.NAME))

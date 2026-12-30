@@ -21,7 +21,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
 from bake.shared import call_cache, code_ran, fault
-from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, shaft_edge, surface, tone, zones
+from bake.cave_shell import formations, isles, mesh, openings, packing, ways, rooms as room_data, secrets, shaft_edge, surface, tone, zones
 from bake.tiles import pack
 from bake.cave_shell.field import StoreyField
 from bake.cave_shell.frame_rule import shell_takes
@@ -186,6 +186,7 @@ def tiles_task(place_bytes, spots, storey, cuts, aprons):
     holes, folds = mesh.loose_edges(f, parts)
     out["loose"] = [[round(float(c), 1) for c in m] for m in holes]
     out["folds"] = len(folds)
+    out["parapets"] = openings.lips(isles.of(f), isles.floor_of(f), parts.get("floor"))
     for (tx, tz), batches in sorted(packing.tiles_of(parts).items()):
         raw = packing.pack_tile(batches, lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out["tiles"].append(("%d,%d" % (tx, tz), pack.compress(raw), len(raw)))
@@ -432,6 +433,8 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
             widths.update(part.get("windows", {}))
             for room, sides in part["seams"].items():
                 row["seams"].setdefault(room, {}).update(sides)
+            if part.get("parapets"):
+                row.setdefault("parapets", {})[str(storey)] = part["parapets"]
             triangles += part["triangles"]
             folds += part.get("folds", 0)
             if part.get("loose"):

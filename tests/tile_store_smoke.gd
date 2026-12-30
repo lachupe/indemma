@@ -245,7 +245,26 @@ func inline_shell_reads_are_made_once(file: TileStore) -> void:
 	fill.fill_now()
 	check(fill.ready() and fill.shells_made == 1 and fill.shell_meshes("space:a|0|0,0").size() == 2, "inline shell reads also make the tile's meshes")
 
+func parapet_stands_on_its_line() -> void:
+	var line := PackedVector3Array([Vector3(0.0, 9.0, 2.0), Vector3(4.0, 9.0, 2.0), Vector3(7.0, 8.7, 2.0)])
+	var posts: PackedVector3Array = CaveShellDraw.parapet_posts(line)
+	check(posts.size() > 2 and posts[0].is_equal_approx(line[0]) and posts[-1].is_equal_approx(line[2]), "a parapet's posts run from end to end of its line")
+	for at: int in posts.size() - 1:
+		check(posts[at].distance_to(posts[at + 1]) <= CaveShellDraw.PARAPET_BAY + 0.001, "no bay is wider than told")
+	var post := AABB(Vector3(-0.25, 0.0, -0.25), Vector3(0.5, 1.16, 0.5))
+	var coping := AABB(Vector3(-0.5, -0.55, -0.16), Vector3(1.0, 0.68, 0.32))
+	var stones: Array[Transform3D] = []
+	var copings: Array[Transform3D] = []
+	CaveShellDraw.parapet_places(line, post, coping, stones, copings)
+	check(copings.size() == posts.size() - 1 and stones.size() == posts.size() * 2 - 1, "a coping a bay, a post between bays and a baluster in each")
+	var first: AABB = stones[0] * post
+	check(is_equal_approx(first.position.y, 9.0) and is_equal_approx(first.end.y, 9.0 + CaveShellDraw.PARAPET_HIGH), "a post stands on the floor, as high as told")
+	var rail: AABB = copings[0] * coping
+	check(is_equal_approx(rail.end.y, 9.0 + CaveShellDraw.PARAPET_HIGH) and rail.position.y > 9.5, "the coping tops it and the bay under it is open")
+	check(rail.size.x > (stones[2] * post).size.x * 4.0, "the parapet is pierced: its balusters fill little of a bay")
+
 func run() -> void:
+	parapet_stands_on_its_line()
 	var errors := Errors.new()
 	OS.add_logger(errors)
 	var folder: String = ProjectSettings.globalize_path(test_path("tile_store"))

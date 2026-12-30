@@ -53,6 +53,7 @@ class Guard(unittest.TestCase):
                          ("mouth has a sill", dict(MOUTH, sill=[0, 4])),
                          ("mouth reaches the hall's dark", dict(MOUTH, height=36)),
                          ("gallery has a recess", dict(HIGH, recess=4)),
+                         ("mouth has a parapet", dict(MOUTH, parapet=True)),
                          ("mouth is open above", dict(MOUTH, open_above={"end": "north", "height": 3})),
                          ("stair has a value", dict(BAY, open_above={"end": "south", "height": 3}))):
             with self.subTest(why):
@@ -132,6 +133,19 @@ class Hall(unittest.TestCase):
         self.assertIsNotNone(first_hit(self.parts, self.at(CELL, 6.0, 8.0), self.at(CELL, 6.0, 0.0)))
         sill = heights_over(self.parts["floor"], self.x0 + CELL, self.y0 + INSET / 2.0)
         self.assertTrue(any(abs(h - 8.0) < 0.01 for h in sill), sill)
+
+    def test_a_parapets_line_runs_on_the_sill_just_inside_its_lip_over_the_hall(self):
+        self.assertEqual(openings.lips(self.f.place.isles, 0.0, self.parts["floor"]), [])
+        asked = [hall._replace(openings=tuple(o._replace(parapet=True) for o in hall.openings if o.name == "gallery")) for hall in self.f.place.isles]
+        (line,) = openings.lips(asked, 0.0, self.parts["floor"])
+        east = [x - self.x0 for x, _h, _z in line]
+        self.assertAlmostEqual(min(east), CELL - 5.0 + openings.LIP_BACK, delta=0.1)
+        self.assertAlmostEqual(max(east), CELL + 5.0 - openings.LIP_BACK, delta=0.1)
+        for x, h, z in line:
+            self.assertAlmostEqual(h, 8.0, delta=0.01)
+            north = -z - self.y0
+            self.assertTrue(heights_over(self.parts["floor"], x, self.y0 + north), (x, north))
+            self.assertFalse([h for h in heights_over(self.parts["floor"], x, self.y0 + north + 2.0 * openings.LIP_BACK) if abs(h - 8.0) < 0.1])
 
     def test_a_sills_faces_turn_up_out_of_the_rock(self):
         v, _n, tri = self.parts["floor"]

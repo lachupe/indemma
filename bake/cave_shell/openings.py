@@ -4,7 +4,8 @@ its rectangle, with rock closed above and beside it. A row is {name, side: north
 top corners are rounded by, `thickness` the most rock it goes through (the hall's outline must stand that near the side or nearer, and
 LEAST_ROCK off it or farther). `sill` [west or south end, the other end], units over the hall's floor, raises it: the wall under it stays whole
 and its sill is a floor from the wall's face to the side. `recess` carries it on that many units beyond the side and closes it there;
-`open_above` {end: east | north | west | south, height} leaves that end of the recess open over that height beyond the side. The wall is cut
+`open_above` {end: east | north | west | south, height} leaves that end of the recess open over that height beyond the side. `parapet` asks
+for one along the lip of its sill's floor (lips()). The wall is cut
 along the declared shape, never inside it (ROUGH only widens it), and the reveal is built on the cut's own points (lined()). A way out of a
 hall room through an opening has no tunnel of its own in the field (covers()): the opening is its way."""
 from __future__ import annotations
@@ -19,7 +20,7 @@ SIDES = {"north": ((0, 1), (1.0, 0.0), (0.0, 1.0)), "east": ((1, 0), (0.0, 1.0),
          "south": ((0, 0), (1.0, 0.0), (0.0, -1.0)), "west": ((0, 0), (0.0, 1.0), (-1.0, 0.0))}
 ENDS = {"north": ("west", "east"), "south": ("west", "east"), "east": ("south", "north"), "west": ("south", "north")}
 KEYS = {"name", "side", "at", "width", "height", "head", "thickness"}
-MORE = {"sill", "recess", "open_above", "why"}
+MORE = {"sill", "recess", "open_above", "parapet", "why"}
 LEAST_ROCK = 0.5
 MOST_ROCK = 8.0
 LEAST_WIDE, LEAST_HIGH = 2.0, 2.5
@@ -33,6 +34,7 @@ HALVINGS = 24
 SAME = 0.05
 SPIKE, FOOT_SPIKE = 0.04, 0.2
 ON_EDGE = 1e-3
+LIP_BACK, LIP_STATION, LIP_LEVEL = 0.25, 1.0, 0.05
 
 
 class Opening(NamedTuple):
@@ -49,6 +51,7 @@ class Opening(NamedTuple):
     recess: float
     open_end: int
     open_over: float
+    parapet: bool = False
 
 
 def of_rows(hall, rows, box, outline, dark):
@@ -109,7 +112,10 @@ def of_row(hall, row, box, dark):
         refuse(hall, name, "has a recess that is past %.1f or behind a sill" % MOST_RECESS)
     if end and not (recess and 0.0 < over < height):
         refuse(hall, name, "is open above a height only in a recess, between its floor and its head")
-    return Opening(name, start, along, out, at, width, height, head, thickness, sill, recess, end, over)
+    parapet = row.get("parapet", False)
+    if parapet not in (False, True) or (parapet and not low > 0.0):
+        refuse(hall, name, "has a parapet, true or false, only over a sill")
+    return Opening(name, start, along, out, at, width, height, head, thickness, sill, recess, end, over, bool(parapet))
 
 
 def placed(o, x, y):
@@ -395,3 +401,35 @@ def lined(o, floor, holes):
         return v, np.arange(len(v)).reshape(-1, 3)[:, ::-1]
 
     return mesh(floors), mesh(rocks)
+
+
+def lips(halls, floor, ground):
+    """[[[x, height, z]]] for each opening that wants a parapet: the line it stands on, LIP_BACK in from where the sill's floor of the storey's
+    `ground` (points, ..., triangles) ends over the hall."""
+    out = []
+    wanted = [o for hall in halls for o in hall.openings if o.parapet]
+    if not wanted or ground is None:
+        return out
+    v, tri = ground[0], ground[-1]
+    _, first, which = np.unique(np.round(v, 4), axis=0, return_index=True, return_inverse=True)
+    welded = first[which.reshape(-1)][tri]
+    pairs = np.sort(np.concatenate([welded[:, [0, 1]], welded[:, [1, 2]], welded[:, [2, 0]]]), axis=1)
+    edges, count = np.unique(pairs, axis=0, return_counts=True)
+    a, b = v[edges[count == 1, 0]], v[edges[count == 1, 1]]
+    for o in wanted:
+        (sa, da), (sb, db) = (placed(o, p[:, 0], -p[:, 2]) for p in (a, b))
+        lip = (np.abs(a[:, 1] - floor - sill_at(o, sa)) < LIP_LEVEL) & (np.abs(b[:, 1] - floor - sill_at(o, sb)) < LIP_LEVEL)
+        lip &= (np.abs(sb - sa) > np.abs(db - da)) & (np.maximum(da, db) < -LAP)
+        half = o.width / 2.0 - LIP_BACK
+        line = []
+        for s in np.linspace(o.at - half, o.at + half, int(np.ceil(2.0 * half / LIP_STATION)) + 1):
+            over = lip & ((sa - s) * (sb - s) <= 0.0) & (sa != sb)
+            if not over.any():
+                continue
+            d = (da[over] + (db[over] - da[over]) * (s - sa[over]) / (sb[over] - sa[over])).min() + LIP_BACK
+            x = o.start[0] + o.along[0] * s + o.out[0] * d
+            y = o.start[1] + o.along[1] * s + o.out[1] * d
+            line.append([round(float(c), 2) for c in (x, floor + sill_at(o, s), -y)])
+        if len(line) > 1:
+            out.append(line)
+    return out

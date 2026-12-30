@@ -512,9 +512,9 @@
         {"name": "70", "side": "north", "at": 112.0, "width": 8.0, "height": 5.0, "head": 3.0, "thickness": 5.0},
         {"name": "69", "side": "east", "at": 80.0, "width": 6.0, "height": 4.5, "head": 2.5, "thickness": 5.0},
         {"name": "stair bay", "side": "south", "at": 45.0, "width": 18.0, "height": 15.0, "head": 6.0, "thickness": 7.0, "recess": 15.5, "open_above": {"end": "east", "height": 9.2}},
-        {"name": "gallery west", "side": "south", "at": 73.5, "width": 15.0, "height": 5.4, "head": 4.0, "thickness": 6.0, "sill": [9.2, 9.09]},
-        {"name": "gallery middle", "side": "south", "at": 92.5, "width": 17.0, "height": 6.0, "head": 5.0, "thickness": 6.0, "sill": [9.07, 8.94]},
-        {"name": "gallery east", "side": "south", "at": 111.0, "width": 14.0, "height": 4.9, "head": 3.5, "thickness": 6.0, "sill": [8.91, 8.8]}
+        {"name": "gallery west", "side": "south", "at": 73.5, "width": 15.0, "height": 5.4, "head": 4.0, "thickness": 6.0, "sill": [9.2, 9.09], "parapet": true},
+        {"name": "gallery middle", "side": "south", "at": 92.5, "width": 17.0, "height": 6.0, "head": 5.0, "thickness": 6.0, "sill": [9.07, 8.94], "parapet": true},
+        {"name": "gallery east", "side": "south", "at": 111.0, "width": 14.0, "height": 4.9, "head": 3.5, "thickness": 6.0, "sill": [8.91, 8.8], "parapet": true}
       ],
       "why": "FEAT.912: one cavern round the three carved mountains, which stand free in it; long bays run out into rock nothing is built in and rock shoulders stand between the middles of its rooms, so no side of it is straight. Undo: drop this row."
     }
