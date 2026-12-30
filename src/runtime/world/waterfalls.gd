@@ -49,6 +49,7 @@ const REACH_BEHIND: float = 0.3
 const WALL_HIGH: float = 2.6
 const HOLE_HIGH: float = 1.5
 const HOLE_SPAN: float = 0.6
+const HOLE_COLUMN: float = 0.25
 const HOLE_SEEK: float = 0.375
 const SLOPE_STEP: float = 1.0 / 64.0
 const HOLE_TINT := Color(0.16, 0.155, 0.15)
@@ -244,7 +245,7 @@ static func shape_key(fall: Dictionary, spray: bool) -> String:
 	return var_to_str([fall["top"], fall["foot"], fall["side"], fall["profile"], fall["width"], fall["scale"],
 		fall.get("hanging", false), fall["tint"], spray, fall.get("behind", ""), fall.get("reaches", false), fall.get("hole", false), fall.get("sheet", false),
 		TypedRead.num(fall, "basin"), fall.get("channel"), fall.get("outlet_width"), fall.get("outlet_direction"), fall.get("fed"),
-		fall.get("hole_high", HOLE_HIGH), fall.get("lean", 0.0)])
+		fall.get("hole_high", HOLE_HIGH), fall.get("lean", 0.0), fall.get("recess")])
 
 func placed(window: MapWindow, field: GroundField, id: String) -> Dictionary:
 	var before: Dictionary = _placed.get(id, {})
@@ -527,15 +528,27 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 	if entry.has("hole"):
 		rock = rock_past(window.catalogue, id, side, TypedRead.num(entry, "along", 0.0), TypedRead.num(entry, "hole", 0.0), hole_high)
 	var bored: bool = not is_nan(rock.x)
+	var side_length: float = (placed * (normal * half + along * half) - placed * (normal * half - along * half)).length()
+	var width: float = minf(float(entry.get("width", WIDTH_LAND)) * scale, side_length * SIDE_SHARE)
+	var recess := PackedVector3Array()
+	if bored:
+		var axis: Vector3 = Vector3.FORWARD if absf(normal.x) > 0.5 else Vector3.RIGHT
+		var stretch: float = (placed.basis * normal).length()
+		var turn: float = Vector3(normal.z, 0.0, -normal.x).dot(axis)
+		var reach: float = width * HOLE_SPAN * (1.0 + OpeningDark.WANDER * 0.5)
+		for k: int in range(-int(ceilf(reach / HOLE_COLUMN)), int(ceilf(reach / HOLE_COLUMN)) + 1):
+			var offset: float = k * HOLE_COLUMN
+			var there: Vector2 = rock_past(window.catalogue, id, side,
+				TypedRead.num(entry, "along", 0.0) + turn * offset / (stretch * Grid.SIZE), TypedRead.num(entry, "hole", 0.0), hole_high)
+			if not is_nan(there.x):
+				recess.append(Vector3(offset, (there.x - rock.x) * stretch, (there.y - rock.y) * stretch))
 	var high: float = (TypedRead.num(entry, "hole") if bored else TypedRead.num(entry, "drop", WALL_HIGH)) * scale
 	if bored:
 		var face: Vector3 = placed * (normal * (half + rock.x) + shift)
 		foot = Vector3(face.x, foot.y, face.z)
 	var lip: Vector3 = foot + Vector3.UP * high
-	var side_length: float = (placed * (normal * half + along * half) - placed * (normal * half - along * half)).length()
-	var width: float = minf(float(entry.get("width", WIDTH_LAND)) * scale, side_length * SIDE_SHARE)
 	return {"top": id, "foot": id, "side": side, "lip": lip, "out": out, "drop": high, "width": width,
-		"hole": bored, "hole_high": hole_high, "lean": (rock.y - rock.x) / hole_high if bored else 0.0,
+		"hole": bored, "hole_high": hole_high, "recess": recess, "lean": (rock.y - rock.x) / hole_high if bored else 0.0,
 		"behind": "opening" if shown_opening else "", "sheet": sheet, "scale": scale, "basin": basin,
 		"profile": PackedVector3Array([lip, foot]), "hanging": true, "wall": true, "reaches": false,
 		"reach_lip": Vector3(NAN, NAN, NAN), "reach_out": Vector3.ZERO, "foot_unseen": false, "unseen": false,
@@ -888,7 +901,21 @@ static func hole_mesh(fall: Dictionary) -> ArrayMesh:
 	var out: Vector3 = fall["out"]
 	var scale: float = float(fall["scale"])
 	var base: Vector3 = (fall["lip"] as Vector3) + out * OPENING_OFF * scale + Vector3.DOWN * 0.1 * scale
-	return OpeningDark.arch_fan(base, out, float(fall["width"]) * HOLE_SPAN, float(fall["hole_high"]) * scale)
+	var high: float = float(fall["hole_high"]) * scale
+	var recess: PackedVector3Array = fall.get("recess", PackedVector3Array())
+	var onto_rock := func(point: Vector3) -> Vector3:
+		var depth: Vector2 = recess_at(recess, (point - base).dot(Vector3(-out.z, 0.0, out.x)))
+		return point - out * lerpf(depth.x, depth.y, clampf((point.y - (fall["lip"] as Vector3).y) / high, 0.0, 1.0))
+	return OpeningDark.arch_fan(base, out, float(fall["width"]) * HOLE_SPAN, high, Callable() if recess.is_empty() else onto_rock)
+
+static func recess_at(recess: PackedVector3Array, offset: float) -> Vector2:
+	var after: int = 0
+	while after < recess.size() and recess[after].x < offset:
+		after += 1
+	var low: Vector3 = recess[maxi(after - 1, 0)]
+	var next: Vector3 = recess[mini(after, recess.size() - 1)]
+	var share: float = 0.0 if next.x <= low.x else clampf((offset - low.x) / (next.x - low.x), 0.0, 1.0)
+	return Vector2(low.y, low.z).lerp(Vector2(next.y, next.z), share)
 
 static func face_mesh(fall: Dictionary) -> ArrayMesh:
 	var placed: Array = opening_at(fall)
