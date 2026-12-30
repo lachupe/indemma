@@ -15,7 +15,7 @@ branch: "fix/2412-underground-storeys-over-water"
 worktree: "mume3d-under-storeys"
 assignment: {"session": "dc73de77-bf43-56c9-b76a-2f66ea4efb29", "name": "Ost-in-Edhil worker", "machine": "archalpha", "worktree": "mume3d-under-storeys", "branch": "fix/2412-underground-storeys-over-water", "started": "2026-12-30T13:14:39Z"}
 implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
-review: {"reviewer": "edhil_visibility_review", "model": "Codex GPT-6.3 Astra high", "day": "2026-12-30", "sha": "2491f04c3a36", "verdict": "land", "check": ["test_cave_shell_overhead.py", "open_rock_sights_smoke"], "source": "storage/topics/edhil-1230/2412-resolution.md and storage/jobs/gate-fix2412-2.log", "held_by": ["edhil_visibility_review"], "answers": "Linked mask excludes occupied unknown rooms. Both banks, water, deck, lighting and hidden ways tested. Corrected fixture and array casts. 608 frame comparisons matched. Gate passed in 378 s, 44 Python modules and 13 headless tests including scripts_compile_smoke and open_rock_sights_smoke. Check approaches visually with C2 after normal package.", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f"}
+review: {"reviewer": "edhil_visibility_review", "model": "Codex GPT-6.3 Astra high", "day": "2026-12-30", "sha": "c6b9c7c42ab8", "verdict": "land", "check": ["test_cave_shell_overhead.py", "open_rock_sights_smoke", "graded_hall_smoke"], "source": "storage/topics/edhil-1230/2412-resolution.md and storage/jobs/gate-fix2412-3.log", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f"}
 ---
 
 # FIX.2412 — Underground, the game does not draw the water under a bridge a storey up, nor the bridge and banks from the water
@@ -106,3 +106,14 @@ Branch fix/2412-underground-storeys-over-water @ 26b9ee93f4, on C1 f3b2679f88. T
 ## Decisions and evidence
 
 2026-12-30 18:20: tip c6b9c7c42a (main 6ae8089e0b merged in). Gate passed, 14 of 14 Godot tests and 44 Python modules, handover_check ok. The merge with MAPEDIT.1625 keeps rooms reached by a way apart from rooms seen through open rock; graded_hall_smoke holds both. Lands with FIX.2401 in one package; needs the normal bake (5, 6c, 7k). Not seen in the game yet.
+
+## Independent review 2026-12-30 · c6b9c7c42ab8 · edhil_visibility_review
+
+- reviewer: edhil_visibility_review
+- model: Codex GPT-6.3 Astra high
+- day: 2026-12-30
+- sha: c6b9c7c42ab8
+- verdict: land
+- check: test_cave_shell_overhead.py, open_rock_sights_smoke, graded_hall_smoke
+- source: storage/topics/edhil-1230/2412-resolution.md and storage/jobs/gate-fix2412-3.log
+- recorded_by: 01a2c13c-3375-7841-aaf7-c541898cc20f
