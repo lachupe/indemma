@@ -871,11 +871,28 @@ def plan(kind: str, seed: str, side: str, text: str = "", open_sides: tuple[str,
     return laid(look_of(kind, seed, text, open_sides, side), seed, side)
 
 
-def laid(look: Look, seed: str, side: str) -> dict:
-    build = Build(look, seed.rpartition(":")[2])
+def shut_front(look: Look, seed: str, way: list[str], rows: list[dict]) -> list[dict]:
+    opened, flanked, shut = (Build(look, seed) for _ in range(3))
+    opened.door()
+    front, at = opened.front, look.shift
+    flanked.opening("door", front, at)
+    half = table()["doors"][look.door][0] / 2 + 0.12
+    shut.wall(front, at - half, at + half)
+    shut.footing(front, at - half - 0.08, at + half + 0.08)
+    stands = {row["key"] for row in flanked.rows}
+    drops = [row["key"] for row in opened.rows if row["key"] not in stands]
+    drops += [row["key"] for row in rows if "/door/" in row["key"] and not row["key"].startswith(f"{seed}/door/")]
+    first = f"{opened.rows[0]['key'].partition('/')[0]}/door/shut"
+    return [row | ({"key": f"{first}/{n}"} if n else {"key": first, "way": way, "drops": drops}) for n, row in enumerate(shut.rows)]
+
+
+def laid(look: Look, seed: str, side: str, way: list[str] | None = None) -> dict:
+    name = seed.rpartition(":")[2]
+    build = Build(look, name)
     rows = build.made()
+    shut = shut_front(look, name, way, rows) if way and not look.blind else []
     yaw = FACING[side] - SIDES[build.front]
-    for row in rows:
+    for row in rows + shut:
         for name in ("origin", "pivot"):
             if name in row:
                 row[name] = [round(v, 4) for v in turned(tuple(row[name]), yaw)]
@@ -889,4 +906,5 @@ def laid(look: Look, seed: str, side: str) -> dict:
     for name in ("elven", "blind", "window_groups", "doorways"):
         if not look_data[name]:
             del look_data[name]
-    return {"key": f"home-{look.kind}", "family": FAMILY, "placements": rows, "door_foot": [round(v, 4) for v in foot], "door_side": side, "look": look_data}
+    made = {"key": f"home-{look.kind}", "family": FAMILY, "placements": rows, "door_foot": [round(v, 4) for v in foot], "door_side": side, "look": look_data}
+    return made | {"shut": shut} if shut else made
