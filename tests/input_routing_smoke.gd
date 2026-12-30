@@ -486,6 +486,19 @@ func escape_order(console: ConsolePanel) -> void:
 	await settle(2)
 	await send(KEY_ESCAPE, 0)
 	check(app.camera_controller.look.looking, "Escape again takes the pointer back")
+	app.fps.pitch = -1.0
+	app.fps.orient()
+	await settle(3)
+	var sent: int = (app.link as OfflineLink).sent.size()
+	await click(root.get_visible_rect().size * 0.5, MOUSE_BUTTON_RIGHT)
+	check(app.room_context.visible and app.room_menu.room_id == app.body_view.current,
+		"a right click while looking opens the menu of what the mark in the middle points at: '%s', open %s" % [
+			app.room_menu.room_id, app.room_context.visible])
+	check(not app.camera_controller.look.looking and app.room_context.visible, "and the pointer is free while the menu is up")
+	await click(world)
+	check(not app.room_context.visible and (app.link as OfflineLink).sent.size() == sent,
+		"a click beside the menu closes it and does nothing else")
+	check(app.camera_controller.look.looking and app.first_person, "and the pointer is taken again")
 	# FIX.677: an open dialog frees the pointer while it is up, and the eyes take it back when it closes.
 	app.main_menu.open_settings(SettingsWindow.INTERFACE)
 	await settle(2)

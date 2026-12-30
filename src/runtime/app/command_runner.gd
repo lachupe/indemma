@@ -1028,10 +1028,12 @@ func mouse(button: InputEventMouseButton) -> bool:
 	var looking: bool = ports.body.look.looking
 	var point: Vector2 = ports.ui.viewport().get_visible_rect().get_center() if looking else button.position
 	var context: Dictionary = {"point": point}
+	if looking:
+		context["crosshair"] = true
 	var on: String = str(first["on"]) if not first.is_empty() else thing_at(point, looking, context)
 	if not first.is_empty():
 		context = first["context"]
-	elif button.button_index == MOUSE_BUTTON_LEFT and context.has("figure"):
+	elif button.button_index == MOUSE_BUTTON_LEFT and (context.has("figure") or looking and not on.is_empty()):
 		_first_click = {"on": on, "context": context}
 	if on == "zone" and button.button_index == MOUSE_BUTTON_LEFT and not (button.shift_pressed or button.alt_pressed or button.ctrl_pressed):
 		land_zones.open_card(TypedRead.text(context, "zone"))
@@ -1167,7 +1169,7 @@ func card(args: String, context: Dictionary) -> void:
 	elif context.has("loot"):
 		ground_loot.open()
 	elif context.has("thing"):
-		thing_card.click_thing(TypedRead.int_val(context["thing"]))
+		thing_card.click_thing(TypedRead.int_val(context["thing"]), context.has("crosshair"))
 	else:
 		engine.said.emit("#card: nothing to show a card of here.", true)
 
@@ -1402,7 +1404,7 @@ func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		context[kind] = ports.session.room_chars.exact_for(figure)
 		context["figure"] = figure
 		return kind
-	var loot: Dictionary = ground_loot.loot_at(point) if not looking else {}
+	var loot: Dictionary = ground_loot.loot_at(point)
 	if camera != null and not looking and not loot.has("row") and own_figure_at(point, camera):
 		return OWN_FIGURE
 	if not loot.is_empty():
@@ -1410,12 +1412,12 @@ func object_at(point: Vector2, looking: bool, context: Dictionary) -> String:
 		context["item"] = str(row.get("target", ""))
 		context["loot"] = row
 		return "item"
-	var thing: int = thing_card.container_at(point) if not looking else -1
+	var thing: int = thing_card.container_at(point)
 	if thing >= 0:
 		context["item"] = str(thing_card.containers.contents.call("target_for", thing)) if thing_card.containers != null else ""
 		context["thing"] = thing
 		return "item"
-	var door: Dictionary = door_at(point, camera) if not looking else {}
+	var door: Dictionary = door_at(point, camera)
 	if not door.is_empty():
 		context["door"] = DoorRow.word_of(door)
 		context["dir"] = str(door["dir"])
