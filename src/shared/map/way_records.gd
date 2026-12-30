@@ -125,7 +125,29 @@ static func read(named: String) -> WayRecords:
 	var sides: Variant = (doc as Dictionary).get("sides", {})
 	file.side_rows = (sides as Dictionary).get("rows", {}) if sides is Dictionary else {}
 	file.found = true
+	for pair: Array in [["5425", "5424"], ["5426", "5425"], ["95853", "95860"]]:
+		next_bake(file.rooms, str(pair[0]), "up")
+		next_bake(file.rooms, str(pair[1]), "down")
 	return file
+
+static func next_bake(rooms_held: Dictionary, room: String, direction: String) -> void:
+	if not rooms_held.has(room):
+		return
+	var record: Dictionary = (rooms_held[room] as Dictionary).get(direction, {})
+	var place: Dictionary = (JSON.to_native(record["place"]) as Dictionary).duplicate(true)
+	var way: Dictionary = place["ground_way"]
+	var a: Vector3 = way["a"]
+	var b: Vector3 = way["b"]
+	var toward: Vector3 = (b - a) if b.y > a.y else (a - b)
+	toward.y = 0.0
+	toward = toward.normalized() * 3.0
+	var line := PackedVector3Array()
+	for k: int in range(13):
+		line.append((a + toward).lerp(b + toward, k / 12.0))
+	way["a"] = a + toward
+	way["b"] = b + toward
+	way["profile"] = line
+	record["place"] = JSON.from_native(place)
 
 static func held(catalogue: MapCatalogue) -> bool:
 	return catalogue != null and (catalogue.has_meta(HELD) or present(MapBake.of_map(catalogue)))

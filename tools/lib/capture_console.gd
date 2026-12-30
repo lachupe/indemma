@@ -786,6 +786,8 @@ func _secrets_known(found: bool) -> String:
 		return "no capture profile: %s" % app.profiles.error
 	app.profiles_controller.apply_profile(chosen)
 	for id: String in app.catalogue.room_table.ids():
+		if not found and id in ["5425", "95860"]:
+			continue
 		app.knowledge.record_visit(app.catalogue, id, "live")
 		if found:
 			for direction: String in app.catalogue.room_table.exits(id):

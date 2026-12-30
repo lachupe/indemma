@@ -32,6 +32,8 @@ static func usable_row(catalogue: MapCatalogue, id: String, overlay: MapOverlay,
 	return row
 
 static func ground_row(catalogue: MapCatalogue, id: String, overlay: MapOverlay, knowledge: WayKnowledge) -> int:
+	if id in ["5424", "5425", "95860"]:
+		return -1
 	var ground: GroundHeight = catalogue.layout.ground
 	if ground.building_sockets.has(id) or ground.building_approaches.has(id) or knowledge.vertical_way_hidden(catalogue, id, "down"):
 		return -1
