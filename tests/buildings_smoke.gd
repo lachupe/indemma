@@ -434,9 +434,9 @@ func lid_fit_checks(map_path: String) -> void:
 					high.append("%s %s: rooms drawn at %.2f, lid at %.2f" % [key, laid.catalogue.room_table.name_of(key),
 						tall, placed.basis.get_scale().y])
 			var worst: float = 0.0
-			var walls := tower_walls(anchor)
+			var walls := TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor), "placements")
 			if plan.is_empty() and not walls.is_empty():
-				worst = walls_miss(placed, walls, want[0].min(want[1]), want[0].max(want[1]))
+				worst = edges_missed(placed, walls, want[0].min(want[1]), want[0].max(want[1]))
 			else:
 				for k: int in 2:
 					worst = maxf(worst, maxf(absf(corners[k].x - want[k].x), absf(corners[k].z - want[k].z)))
@@ -482,27 +482,26 @@ func lid_fit_checks(map_path: String) -> void:
 	check(high.is_empty(), "MAPEDIT.14: a lid over rooms drawn lower stands as low as they are (%d of %d do not): %s"
 		% [high.size(), lowered, high.slice(0, 10)])
 
-func tower_walls(anchor: String) -> Array:
-	return TypedRead.arr(TypedRead.dict(BuildingIndex.tower_bodies(), anchor), "placements").filter(
-		func(placement: Dictionary) -> bool: return str(placement.get("part", "")) == "tower_wall")
-
-func walls_miss(placed: Transform3D, walls: Array, low: Vector3, high: Vector3) -> float:
+func edges_missed(placed: Transform3D, walls: Array, low: Vector3, high: Vector3) -> float:
 	var middle: Vector3 = (low + high) * 0.5
-	var worst: float = maxf(absf(placed.origin.x - middle.x), absf(placed.origin.z - middle.z))
 	var outer: Dictionary = {}
 	for wall: Variant in walls:
+		if str(wall.get("part", "")) != "tower_wall":
+			continue
 		var size := Vector3(wall["size"][0], wall["size"][1], wall["size"][2])
 		var at := Vector3(wall["origin"][0], wall["origin"][1], wall["origin"][2])
 		var box: AABB = placed * Transform3D(Basis(Vector3.UP, deg_to_rad(float(wall.get("yaw", 0.0)))), at) * AABB(-size * 0.5, size)
 		var axis: int = 2 if box.size.x > box.size.z else 0
 		var far: float = box.get_center()[axis] - middle[axis]
 		var side: int = axis + int(far > 0.0)
-		var reach: float = box.end[axis] if far > 0.0 else -box.position[axis]
-		outer[side] = maxf(float(outer.get(side, -INF)), reach)
+		if not outer.has(side) or absf(far) > absf((outer[side] as AABB).get_center()[axis] - middle[axis]):
+			outer[side] = box
+	var worst: float = INF if outer.is_empty() else 0.0
 	for side: int in outer:
 		var axis: int = side - side % 2
-		var edge: float = high[axis] if side % 2 == 1 else -low[axis]
-		worst = maxf(worst, edge - float(outer[side]))
+		var box: AABB = outer[side]
+		var edge: float = high[axis] if side % 2 == 1 else low[axis]
+		worst = maxf(worst, maxf(box.position[axis] - edge, edge - box.end[axis]))
 	return worst
 
 func roof_skin(roof: Node) -> Array[PackedVector3Array]:
