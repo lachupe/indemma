@@ -75,3 +75,7 @@ Blockers / unverified: <explicit, or none>
 - source: storage/topics/bugfixing-1224b/review-independent-175.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Decisions and evidence
+
+30 Dec, review 175: HOLD. The 57 rooms also take the full outdoor exposure, tint and mist, so a lightning flash is 4 to 8 times stronger there. Back in work: sky only; what the dim area seen from 7917 and 7918 is must be named.
