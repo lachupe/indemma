@@ -10,6 +10,7 @@ request_id: "d7a043acc01bc6f8802a17fe47992ed5"
 requested_at: "2026-12-29T23:48:29Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1776 — very long pause for the first time you open inventory. like 5 seconds at least
