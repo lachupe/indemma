@@ -175,6 +175,13 @@
     "with": "look east"
    }
   },
+  "mume:15496063": {
+   "east": {
+    "at": "2026-12-27",
+    "description": "The Old East Road continues east towards the east gate, the Bree stables, and the sawmill district.",
+    "with": "look east"
+   }
+  },
   "mume:15795058": {
    "west": {
     "at": "2026-10-10",
@@ -339,6 +346,14 @@
     "with": "look east"
    }
   },
+  "mume:4423844": {
+   "west": {
+    "at": "2026-12-29",
+    "description": "A smaller room lies to the west, through a tall and narrow door. Above the door a sign reading 'Game Room' has been nailed to the wall.",
+    "door": "door",
+    "with": "look west"
+   }
+  },
   "mume:4543235": {
    "north": {
     "at": "2026-12-18",
@@ -359,6 +374,28 @@
     "description": "",
     "nothing": true,
     "with": "look east"
+   }
+  },
+  "mume:4878120": {
+   "east": {
+    "at": "2026-12-29",
+    "description": "Looking eastwards a large park opens up, with pathways and patches of herbs and plants growing.",
+    "with": "look east"
+   },
+   "north": {
+    "at": "2026-12-29",
+    "description": "The street goes on northbound towards more shops, passing between houses before arriving at central Bree.",
+    "with": "look north"
+   },
+   "south": {
+    "at": "2026-12-29",
+    "description": "The street carries on further down south into the southern parts of the Bree trade district.",
+    "with": "look south"
+   },
+   "west": {
+    "at": "2026-12-29",
+    "description": "Through large open windows and a door the Bree bakery can be seen, making the street filled with a delicious smell of fresh pastry.",
+    "with": "look west"
    }
   },
   "mume:5213486": {
@@ -420,6 +457,13 @@
     "at": "2026-10-10",
     "description": "",
     "nothing": true,
+    "with": "look north"
+   }
+  },
+  "mume:6790524": {
+   "north": {
+    "at": "2026-12-29",
+    "description": "The sign has various wooden boards pointing in different directions. \"Westhill Residential Area\" is carved into a board pointing north. Another sign pointing northeast has the words \"Prancing Pony Inn\" carved into it. The final sign pointing south has \"Southern Bluffs\" written on it in black letters.",
     "with": "look north"
    }
   },

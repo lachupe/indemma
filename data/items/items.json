@@ -487,6 +487,21 @@
    "source": "https://mumedb.org/item/a+banded+ring/",
    "with": "mumedb"
   },
+  "banded sapphire ring": {
+   "at": "2026-12-29",
+   "description": "A translucent, deep blue sapphire, cut in cabochon shape, has been mounted on\nthis elaborately chiselled and enruned ring; a white six-rayed star shines in\nthe centre of the jewel. The tarnished ring is made of two woven bands and\nemits a dim twinkling light.\nThis ring feels quite precious to you.",
+   "keywords": [
+    "sapphire"
+   ],
+   "kind": "carried",
+   "names": [
+    "a banded sapphire ring"
+   ],
+   "slots": [
+    "finger"
+   ],
+   "with": "examine sapphire"
+  },
   "bar of gold": {
    "at": "2025-10-14",
    "description": "This heavy bar has been carefully moulded, allowing it to be easily transported.",
@@ -5592,6 +5607,18 @@
    ],
    "source": "https://mumedb.org/item/a+dwarven+beard-comb/",
    "with": "mumedb"
+  },
+  "dúnadan blade": {
+   "at": "2026-12-29",
+   "description": "Forged long ago by the Men of Westernesse, this blade still gleams as new. A\nrelic of the wars against the men of Carn Dûm and their Witch-king, it has\nwaited long years for the chance to shed the blood of the Dark Lord's servants\nonce again.",
+   "keywords": [
+    "blade"
+   ],
+   "kind": "carried",
+   "names": [
+    "a Dúnadan blade"
+   ],
+   "with": "examine blade"
   },
   "ebony tunic": {
    "at": "2026-01-27",
@@ -11222,6 +11249,45 @@
    "source": "https://mumedb.org/item/a+lightning-shaped+pendant/",
    "with": "mumedb"
   },
+  "line:a brightly-painted signboard hangs from the street-lamp": {
+   "at": "2026-12-29",
+   "description": "n                  n\n        ______))_________________))_____\n       //     U                  U      \\\n       ||  |\\      The                  |\n       ||__| )     ,_                   |\n       ||//) \\\\    |_)                  |\n       ||//   |\\   | R A N C I N G      |\n       ||X ,_ )    ,_                   |\n       || ) G |    |_)                  |\n       ||/   /     | O N Y              |\n       ||   |     ,_,                   |\n       ||   |      |                    |\n       ||==\\|     ,|, N N               |\n       || @||                           |\n       ||=='/                           |\n       ||       The finest fare and     |\n       ||      accommodation in Bree!   |\n       \\\\_______________________________/",
+   "keywords": [
+    "signboard"
+   ],
+   "kind": "object",
+   "line": "A brightly-painted signboard hangs from the street-lamp.",
+   "rooms": [
+    "mume:15496063"
+   ],
+   "with": "examine signboard"
+  },
+  "line:a bulb of garlic with green stems is here": {
+   "at": "2026-12-29",
+   "description": "This ivory coloured bulb of garlic consists of several sections. A spicy,\npungent aroma, emanating from the partly crushed sections of the bulb, flows in\nthe air around it.",
+   "keywords": [
+    "bulb"
+   ],
+   "kind": "object",
+   "line": "A bulb of garlic with green stems is here.",
+   "rooms": [
+    "mume:11568071"
+   ],
+   "with": "examine bulb"
+  },
+  "line:a carrot is growing here": {
+   "at": "2026-12-29",
+   "description": "The carrot is long and reddish yellow with still a few strands of green leaves\nattached to the top. It is still quite dirty and upon closer examination it\nappears as if a small creature has taken a number of bites out of the juicy\ncarrot.",
+   "keywords": [
+    "carrot"
+   ],
+   "kind": "object",
+   "line": "A carrot is growing here.",
+   "rooms": [
+    "mume:11568071"
+   ],
+   "with": "examine carrot"
+  },
   "line:a circular stone well has been built here": {
    "at": "2026-10-10",
    "description": "It is full of a clear liquid.",
@@ -11273,9 +11339,55 @@
    "rooms": [
     "mume:15795058",
     "mume:15949170",
-    "mume:16565912"
+    "mume:16565912",
+    "mume:8682859",
+    "mume:4489332",
+    "mume:6457160"
    ],
    "with": "examine chessboard"
+  },
+  "line:a golden, firm onion is here": {
+   "at": "2026-12-29",
+   "description": "The surface of this onion is coloured light brown. Some small fragments of dirt\nare attached to the roots. The odour of this vegetable is quite noticeable.",
+   "keywords": [
+    "onion"
+   ],
+   "kind": "object",
+   "line": "A golden, firm onion is here.",
+   "rooms": [
+    "mume:11568071"
+   ],
+   "with": "examine onion"
+  },
+  "line:a graceful and slender tree grows here": {
+   "at": "2026-12-29",
+   "description": "The tree grows from the ground, with a ring of white marble encircling its roots. Although its pale green leaves flutter in the breeze, its branches never sway. Within the trunk, embedded deep, is a white crystal which gives off a gentle radiance, chasing away the shadows.",
+   "keywords": [
+    "tree"
+   ],
+   "kind": "object",
+   "line": "A graceful and slender tree grows here.",
+   "rooms": [
+    "mume:377071",
+    "mume:5897439",
+    "mume:4273492",
+    "mume:15866573",
+    "mume:10942769"
+   ],
+   "with": "examine tree"
+  },
+  "line:a heavy iron key with a large handle has been left here": {
+   "at": "2026-12-29",
+   "description": "Age has formed a layer of rust around the handle of this huge key. Relatively fresh scratches indicate the key has recently been used.",
+   "keywords": [
+    "key"
+   ],
+   "kind": "object",
+   "line": "A heavy iron key with a large handle has been left here.",
+   "rooms": [
+    "mume:8861838"
+   ],
+   "with": "examine key"
   },
   "line:a huge clock is standing here": {
    "at": "2026-10-10",
@@ -11289,9 +11401,24 @@
     "mume:15795058",
     "mume:11103264",
     "mume:5583725",
-    "mume:1680494"
+    "mume:1680494",
+    "mume:5422399",
+    "mume:6527585"
    ],
    "with": "examine clock"
+  },
+  "line:a large potato is growing here": {
+   "at": "2026-12-29",
+   "description": "This humpy potato is still dusty and covered with soil. Its skin is brown-red\nand its pulp is yellow. It can accompany meat or fish for a complete meal.",
+   "keywords": [
+    "potato"
+   ],
+   "kind": "object",
+   "line": "A large potato is growing here.",
+   "rooms": [
+    "mume:11568071"
+   ],
+   "with": "examine potato"
   },
   "line:a large stone fireplace with a roaring fire warms the room": {
    "at": "2026-10-01",
@@ -11306,7 +11433,9 @@
     "mume:4423844",
     "mume:16565912",
     "mume:11830926",
-    "mume:1680494"
+    "mume:1680494",
+    "mume:2738595",
+    "mume:8682859"
    ],
    "with": "examine fireplace"
   },
@@ -11325,6 +11454,59 @@
    ],
    "with": "examine torch"
   },
+  "line:a low, many-branched shrub covers the ground here": {
+   "at": "2026-12-30",
+   "description": "This shrub is more bush-like, with no central stalk. The leaves on each stem\nare opposing, and stalkless. Overall, this shrub is under a foot in height, but\nspreads out to almost a foot in diameter.",
+   "keywords": [
+    "shrub"
+   ],
+   "kind": "object",
+   "line": "A low, many-branched shrub covers the ground here.",
+   "rooms": [
+    "mume:11568071"
+   ],
+   "with": "examine shrub"
+  },
+  "line:a mailbox stands here stuffed full of messages": {
+   "at": "2026-12-29",
+   "description": "You see a mailbox which has tons of old useless mail in other peoples slots.\nYou wish they would read their mail and throw away the useless messages so that\nyou would have room to leave them a note.",
+   "keywords": [
+    "mailbox"
+   ],
+   "kind": "object",
+   "line": "A mailbox stands here stuffed full of messages.",
+   "rooms": [
+    "mume:2178027"
+   ],
+   "with": "examine mailbox"
+  },
+  "line:a map has been dropped here": {
+   "at": "2026-12-29",
+   "description": "This is a map of the town of Grey Havens. Since it is a large town it is\ndivided into two parts.\n\nTo see the map of Harlond on the southern shore of the Gulf of Lhûn, type \"look\nHarlond\".\n\nTo see the map of Forlond on the northern shore, type \"look Forlond\".\n\nIf you have just arrived in the Grey Havens either by praying from the Hall of\nMandos or by the East Gate, you are in the southern part (Harlond).",
+   "keywords": [
+    "map"
+   ],
+   "kind": "object",
+   "line": "A map has been dropped here.",
+   "rooms": [
+    "mume:12235545",
+    "mume:10673363"
+   ],
+   "with": "examine map"
+  },
+  "line:a note is stuck to the wall": {
+   "at": "2026-12-29",
+   "description": "Seagull Inn\n\nBest beverages in Harlond.\n\nWe are open all hours.\n\nUse 'list' to see our drinks and food.\nUse 'buy' to buy\n\n\n\n                                 Eldinor",
+   "keywords": [
+    "note"
+   ],
+   "kind": "object",
+   "line": "A note is stuck to the wall.",
+   "rooms": [
+    "mume:5422399"
+   ],
+   "with": "examine note"
+  },
   "line:a raft has been left here": {
    "at": "2026-12-27",
    "description": "This raft looks like nothing more than a couple of tree-branches lashed\ntogether.",
@@ -11337,6 +11519,20 @@
     "mume:8058646"
    ],
    "with": "examine raft"
+  },
+  "line:a round turnip is growing here": {
+   "at": "2026-12-29",
+   "description": "This nicely shaped round turnip is quite large. While mostly white-skinned, its\nupper part is of a reddish colour. It appears quite wholesome to eat.",
+   "keywords": [
+    "turnip"
+   ],
+   "kind": "object",
+   "line": "A round turnip is growing here.",
+   "rooms": [
+    "mume:11568071",
+    "mume:14457159"
+   ],
+   "with": "examine turnip"
   },
   "line:a timetable for the coach to tharbad has been nailed on to a wall": {
    "at": "2026-10-01",
@@ -11364,6 +11560,33 @@
    ],
    "with": "look sign"
   },
+  "line:a wooden direction sign is here": {
+   "at": "2026-12-29",
+   "description": "The sign has various wooden boards pointing in different directions. \"Westhill\nResidential Area\" is carved into a board pointing north. Another sign pointing\nnortheast has the words \"Prancing Pony Inn\" carved into it. The final sign\npointing south has \"Southern Bluffs\" written on it in black letters.",
+   "keywords": [
+    "sign"
+   ],
+   "kind": "object",
+   "line": "A wooden direction sign is here.",
+   "rooms": [
+    "mume:6790524"
+   ],
+   "with": "examine sign"
+  },
+  "line:a wooden painted map of bree is here, nailed to a post": {
+   "at": "2026-12-29",
+   "description": "A large, bright map is painted on several planks of wooden, nailed to a short\nwooden post. The map indicates that you are at the West Gate of Bree.\n\n    #####GREAT##HEDGE## | S  |      ||      | S  |     |&\n   #######OF##BREE##### | U  |______||______| U  |_____|&&&&&&&&&&&&&\n  ##____________ ______ | B  |      || Hob  | B  |     | Sawyer     \\&&\n  ##     |Chief| |Mayor||    |Home  ||  hole|    |Home |         Bree \\&&\n  ##Jail ,_   _| |_   _||    |__,,__||__,,__|    |__,,_|        \\  Saw \\~~&\n ##______|     | |Secr.||                   |                    \\________\\&\n ##Warr  |_   _| |_   _|| H   Bree hills    ^\\                   | Tanner &\n ##Guild |              | I  |______  Play- ^^|__   __    M         shop &&\n ##       Training Park   L  ,      \\  ground \\       |   I             &&\n ##Quarter Ground         L  |Burrow|         |       |   L      |______&&\n ##Master               |    |   ___|_________|  Pet  |   L     /       &&\n ##     ''''''''''''''''| R  |   |       \\     \\  shop|         |Ranger &&\n #Trai -----\\ Garden      O  |   |  Common|Inn |__  __|   R     | guild &&\n# ning |Mage \\  .-----.   A  |___|_  room |Room|      |   O    /_       &&\n# Yard \\Tower \\/ Tent  \\| D  |     |     /     |Stable|   A             &&\n###////////////\\_______/|    |Game |Bar    PPI |      |   D    Archery   &&\n###|-------| ////_____//|    |_____|_____|__  _|_   __|       |  range    &&\n###| Harry |   / Home | |                 SPPI                |___________&&\n###|__,,___|  /__,,___| |  Old East Road         COBBLE S     | Hobbit| & &&\n  % West <--- YOU ARE HERE!        ___,,__  O   ______   T     \\  Hole| & &&\n  % Gate    Old_East Road    |     |     |  l        |    R     |__,,_| & &&\n###''''''''''''''''     | M  |     |Home |  d   Bazar| ^   E            & &&\n### Creek   Pond \\|Home , A  |_   _|_____|      _____| ^^   E      Park & &&\n###======|  **** ||_____| S  |Quest|        E   Herb | ^^^^  T          & &&\n###_____ \\  ***  |______| O  |rang |Baker   a    shop| ^^^^&&&&&&&&&&&&&&&&&\n ##Poor \\/ ***    |Build| N  |_____|_____   s   _____| ^^&& Guard|Bree  &&\n ##house|  Pier   |offic,           Shady   t    Rope| ^^&& Stati|Tower &&\n ##__,,_|______   |_____| R   _____ dealer      Carvr| ^^&& on          &&\n ##                       O  ,Thief|------  R  ----------,&&&&&&&       &&\n ##__,,______   _     D A    |guild|Fletchr  oad                   East %\n ##      \\#|Seer |     ___,, \\_____|------            ______  __   Gate %\n  # Ceme |#| of  |    |     \\| Forge  Smith     Armour|     ''  |        &&\n  # tary __, Bree|    |Clint||        shop      shop /  Ferny   |  Park  &&\n  ##     |# \\____| S  |_____/\\______________________|  Home     |        &&\n  ######### /    | U  |     \\                  &&&&&&&&&&&&&&&&&&&&&&&&&&&\n     #######|    | B  |     |############&&&&&&&",
+   "keywords": [
+    "map"
+   ],
+   "kind": "object",
+   "line": "A wooden painted map of Bree is here, nailed to a post.",
+   "rooms": [
+    "mume:6681408",
+    "mume:4543235"
+   ],
+   "with": "examine map"
+  },
   "line:a woody evergreen plant grows here, with many stems reaching upward": {
    "at": "2026-12-26",
    "description": "Its pine-scented evergreen branches reach nearly three feet. They are covered\nin needlelike leaves, and are dotted with small, pale blue flowers. The stems\ncascade about the ground.",
@@ -11373,7 +11596,8 @@
    "kind": "object",
    "line": "A woody evergreen plant grows here, with many stems reaching upward.",
    "rooms": [
-    "mume:8642706"
+    "mume:8642706",
+    "mume:11568071"
    ],
    "with": "examine woody"
   },
@@ -11390,6 +11614,19 @@
    ],
    "with": "examine pint"
   },
+  "line:an old signpost stands next to a junction in the road": {
+   "at": "2026-12-29",
+   "description": "An old signpost stands here, its text and arrows hand-drawn with great care.\nThe sign shows that Bree is located to the east, the way to the Grey Havens can\nbe found to the west, and the road to Greenholm lies to the south.\n          _.--._                      _.__\n .\"--\"---\"      \"\"-..._        _...--\"    \"\\___...--\"\\.__./\"\\.\n/                      \"\"\"----\"                              |\n|                                                            |\n|                                         ------\\           '\n|        BREE                             ------/           |\n '                                                           \"\n\"                                                            |\n '                                        /------            |\n '       THE GREY HAVENS                  \\------            '\n|                                                            |\n|                                                            |\n'                                            ||             '\n |       VILLAGE OF GREENHOLM                ||            '\n '                                           \\/             \"\n\\  __     _.--._                                     .      /\n -\"  \"---\" |   |\"\"-..._        _...--\"..---_.--._\"-----...\"\"\n           |   |       \"\"\"----\"            |   |\n           |   |                           |   |\n           |   |                           |   | _\n         ' |   /                         \\\\|   |/\n        __\\|  /\"__                       _\\|   /*__",
+   "keywords": [
+    "signpost"
+   ],
+   "kind": "object",
+   "line": "An old signpost stands next to a junction in the road.",
+   "rooms": [
+    "mume:16717883"
+   ],
+   "with": "examine signpost"
+  },
   "line:the water of a tiny stream flows softly over the rocks here": {
    "at": "2026-10-10",
    "description": "It is full of a clear liquid.",
@@ -11402,6 +11639,19 @@
     "mume:13212455"
    ],
    "with": "examine water"
+  },
+  "line:there is a large sign attached to the wall near the entrance": {
+   "at": "2026-12-29",
+   "description": "Welcome to the SPICY SWORDFISH INN\n\nOpen noon to 4 am.\n\nBest fish and fowl in the area.\nPlease sit down at one of our tables and we will serve you.\n\nWe do require that you eat your meal here. You may not take it with you.\nYou can take any drinks you buy here out of the restaurant though.\nIf this room is full we have more tables to the south.\nWe guarantee you will enjoy it and that you will be completely satisfied.\n\nWe suggest you try the swordfish. It is our speciality.\n\n                                        The management.",
+   "keywords": [
+    "sign"
+   ],
+   "kind": "object",
+   "line": "There is a large sign attached to the wall near the entrance.",
+   "rooms": [
+    "mume:7693954"
+   ],
+   "with": "examine sign"
   },
   "line:there is a lit street-lamp on the border of the street, illuminating the area": {
    "at": "2026-10-01",
