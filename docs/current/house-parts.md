@@ -469,7 +469,7 @@ In this order:
 5. A cellar or basement (`under_house`) of Men whose words name a house above it, or whose way up leads to a roofed room: boards on joists.
 6. Underground, or named for a `no_house` word (road, square, passage, passageway, checkpoint, junction, tunnel, prison, dungeon, catacombs, cistern, barrow, grave, pit, tube, cellar, cellars, basement), and not a `stone_over` word: `men_look`, plain masonry.
 
-Rooms of one hall (ADR 0190: the read halls and the open rooms joined to them by `join_open_rooms`, which compares the kind before any look) share one look: rough rock
+Rooms of one hall (ADR 0190: the read halls and the open rooms joined to them by `join_open_rooms`, which compares the kind before any look and leaves out a room where the hall's ceiling would reach the floor of a room over it) share one look: rough rock
 if any member says cave, else the commonest look when every member has one, else none (the hall keeps its stone). So no lake or hall changes its ceiling in the middle.
 
 `looks` names each look: its kind, the house material of its boards, the colours of boards and beams. Plain masonry is a flat vault without ribs.

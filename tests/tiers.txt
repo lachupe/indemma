@@ -1037,3 +1037,5 @@ graded_hall_smoke fast
 hill_lane_smoke fast
 unseen_portal_smoke fast
 dialog_pointer_smoke fast
+dialog_size_smoke fast
+stair_vault_smoke map
