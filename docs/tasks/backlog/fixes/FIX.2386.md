@@ -13,11 +13,11 @@ fast_check: "smial word tests, overlay_check, place_by_hand"
 deep_check: "next planned bake, then stills of 3144 and 3145 from low and high"
 ---
 
-# FIX.2386 — Maggot's farm: the kennel wears a hobbit hole over its walls, and an underground room is drawn at ground level
+# FIX.2386 — Maggot's farm: the kennel wears a hobbit hole over its walls, and one storey is drawn at the wrong height
 ## Goal and scope
 
 Request: seen by the House kit session in its pictures of the landed bake, 2026-12-30.
-Outcome: the kennel 3145 is a plank building under one plain roof; the underground room of the farm lies below ground.
+Outcome: the kennel 3145 is a plank building under one plain roof; storeys stand at their measured heights.
 Depends on: none
 Constraints: needs the next planned bake, none of its own.
 
@@ -43,4 +43,4 @@ Updated: 2026-12-30. Being built on fix/seen-after-bake2-1230.
 
 ## Note 2026-12-30
 
-Capture rooms: 3144 3145. Kennel word rule and room 3146 one storey down built on fix/seen-after-bake2-1230 (House kit); in review, goes with the next bake.
+Capture rooms: 3144 3145. Kennel word rule and the storey line built on fix/seen-after-bake2-1230 (House kit); in review, goes with the next bake.
