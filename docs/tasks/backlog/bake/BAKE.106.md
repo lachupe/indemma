@@ -81,3 +81,7 @@ On perf/bake-106-pool-record-1223 @ 544d8b45af, pushed, not gated and not landed
 - remaining: pools in a step's own process print no line; seconds in a real bake
 - source: <storage>/bake-review-1221/checks/morning/REVIEW-106.md
 - recorded_by: d869c508-761f-535d-9205-e0d6efccbc04
+
+## Audit 2026-12-30
+
+Done: 544d8b45af on main, BAKE.198 built on it. Only FALLING entries fall; that was accepted in the second version of this record. <storage>/bake-improve-1230/audit/B.md
