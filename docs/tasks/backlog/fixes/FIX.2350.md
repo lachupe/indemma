@@ -1,13 +1,15 @@
 ---
 id: "FIX.2350"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
+closed: "2026-12-30"
+superseded_by: "FIX.2349"
 ---
 
 # FIX.2350 — Things hung from a cave-shell ceiling are measured against a ceiling the player does not see
@@ -56,3 +58,7 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 30 Dec, Bugfixing on pictures of main (run main-1230-003054-423617): 111213 north and 109555 north show no lamp, column or chimney ending in the air or in the rock. By this ticket's own acceptance: closed.
+
+## Superseded 2026-12-30 by FIX.2349
+
+FIX.2349 measures things against the drawn rock ceiling; pictures of 111213 and 109555 show nothing ending in the air
