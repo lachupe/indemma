@@ -14,12 +14,12 @@ verification: {"scenario": "Click a thing on the Ground tab: it is picked up, as
 topic_plan: "self"
 fast_check: "loot_dialog_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "692456620b88 2026-12-30"
 landed_work: "9438b8589138"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "87eac4041ff0", "verdict": "land", "check": ["loot_dialog_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-a.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "692456620b88 2026-12-30"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "hold", "check": ["loot_dialog_smoke"], "remaining": "A single click on a thing on the Ground tab only opens the \"On the ground\" list and picks up nothing.", "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "692456620b88 2026-12-30", "holders": ["indemma-reviewer (fresh, landed state)"], "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; a review of what landed (55 commit(s) with changes after the judged 87eac4041ff0); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Click a thing on the Ground tab: it is picked up, as by a click in the world"
+stage_note: "Missing to close: the rest of the work: A single click on a thing on the Ground tab only opens the \"On the ground\" list and picks up nothing.; a closing verdict (the review of 2026-12-30 by indemma-reviewer (fresh, landed state) says hold); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Click a thing on the Ground tab: it is picked up, as by a click in the world"
 ---
 
 # MAPEDIT.1784 — clickin here should try to LOOT
@@ -148,4 +148,16 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: loot_dialog_smoke
 - remaining: none
 - source: storage/tmp/hardening/review-1230-a.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-30 · dd87acf460a3 · indemma-reviewer (fresh, landed state)
+
+- reviewer: indemma-reviewer (fresh, landed state)
+- day: 2026-12-30
+- sha: dd87acf460a3
+- verdict: hold
+- check: loot_dialog_smoke
+- remaining: A single click on a thing on the Ground tab only opens the "On the ground" list and picks up nothing.
+- source: storage/topics/hardening-1230/verify/review-landed.md
+- holders: indemma-reviewer (fresh, landed state)
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
