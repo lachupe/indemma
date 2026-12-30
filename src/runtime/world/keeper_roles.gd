@@ -27,6 +27,7 @@ const NOT_KEEPERS: Array[String] = ["apprentice", "assistant", "pupil", "student
 ## Names a feature has said keep a role, whatever their words: the named keepers of the notable
 ## table, and the mob database's shop, guild and rent entries. Phrase (see name_words) -> role.
 static var known_roles: Dictionary = {}
+static var _role_by_name: Dictionary[String, String] = {}
 
 ## The role a character's name says it has, or "" for anyone else. Whole words, the way
 ## CreatureCatalogue matches names, so that a "guildmaster's apprentice" is not one.
@@ -35,7 +36,11 @@ static var known_roles: Dictionary = {}
 ## table's Vig, the mob database's "old wise druid"); and then what MUME calls its keepers
 ## (ROLE_WORDS), unless the name says it is someone else there (NOT_KEEPERS).
 static func role_of(name: String) -> String:
-	var words: PackedStringArray = RoomSpots.name_words(name)
+	if not _role_by_name.has(name):
+		_role_by_name[name] = read_role(RoomSpots.name_words(name))
+	return _role_by_name[name]
+
+static func read_role(words: PackedStringArray) -> String:
 	for role: String in RoomSpots.ROLES:
 		if role in words:
 			return role
@@ -54,12 +59,14 @@ static func role_of(name: String) -> String:
 ## Says that a name keeps a role, from here on: `role` one of ROLES, or "" to take it back.
 static func remember(name: String, role: String) -> void:
 	var phrase: String = " ".join(RoomSpots.name_words(name))
-	if phrase.is_empty():
+	var kept: String = role if role in RoomSpots.ROLES else ""
+	if phrase.is_empty() or known_roles.get(phrase, "") == kept:
 		return
-	if role in RoomSpots.ROLES:
-		known_roles[phrase] = role
-	else:
+	if kept.is_empty():
 		known_roles.erase(phrase)
+	else:
+		known_roles[phrase] = kept
+	_role_by_name.clear()
 
 ## The role of the known name that starts earliest among `words`, the longest where two start
 ## together, or "".
