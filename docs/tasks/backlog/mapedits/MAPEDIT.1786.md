@@ -131,3 +131,11 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1786.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-30
+
+The user, 2026-12-30, on the room menu that a right click opens: "But this is the same for high view - right click targets, but if you click on a room, opens a menu. I would just hide this menu for now, btw. Not needed". So: in every view a right click on a thing targets it, and on bare room it does nothing; the menu code and the #menu command stay, hidden from the click only. The minimap has its own menu and keeps it.
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "#menu sounds too ambiguois, shall it be room menu?" The command is renamed to #roommenu.
