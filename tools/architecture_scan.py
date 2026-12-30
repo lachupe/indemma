@@ -109,6 +109,30 @@ class Source:
             yield row, reason
 
 
+def top_level(expression):
+    depth, kept = 0, []
+    for char in expression.strip():
+        if char in ")]}":
+            depth -= 1
+        if not depth:
+            kept.append(char)
+        if char in "([{":
+            depth += 1
+    return "".join(kept)
+
+
+def untyped_choices(source):
+    for number, code, _ in source.statements:
+        if not (found := TYPED_DECLARATION.search(code)):
+            continue
+        value = code[found.end():].strip()
+        while top_level(value) == "()":
+            value = value[1:-1].strip()
+        parts = re.split(r"\bif\b|\belse\b", top_level(value))
+        if len(parts) > 1 and any(branch.strip() in ("[]", "{}") for branch in parts[::2]):
+            yield number
+
+
 def typing_report(root: Path, settings: dict) -> dict:
     excluded = [folder for folder, level in settings["rules"].items() if level == 0]
     ceilings = settings["ceilings"]
@@ -122,6 +146,9 @@ def typing_report(root: Path, settings: dict) -> dict:
             if any(part.startswith(".") for part in path.relative_to(root).parts):
                 continue
             text = path.read_text(encoding="utf-8")
+            if folder == "res://src":
+                problems.extend(f"{path.relative_to(root)}:{line}: a typed list cannot take [] or {{}} from a ternary; "
+                                "declare it empty and fill it under an if" for line in untyped_choices(Source(text)))
             if "@warning_ignore" not in text:
                 continue
             for line, reason in Source(text).suppressions(set(settings["warnings"])):
@@ -135,6 +162,7 @@ def typing_report(root: Path, settings: dict) -> dict:
     return {"excluded": len(excluded), "ignores": len(ignores), "problems": problems}
 
 
+TYPED_DECLARATION = re.compile(r"\bvar\s+\w+\s*:\s*(?:Array|Dictionary)\[[^=]*=")
 LOAD = re.compile(r"\b(?:(?:pre)?load\s*\(|extends)$")
 PRIVATE = re.compile(r"(?=(\b\w+|\)|\])\s*\.\s*(_[a-z]\w*))")
 CLASS = re.compile(r"\s*class\s+(\w+)")

@@ -67,6 +67,7 @@ const REFRESH_SECONDS: float = 0.25
 var occupants: RoomOccupants = null
 ## The player's group, for the pools of a member; null where there is none.
 var group: GroupState = null
+var takes := Callable()
 var card := PanelContainer.new()
 var column := VBoxContainer.new()
 ## The figure whose card is up (its Room.Chars id), or -1.
@@ -197,6 +198,8 @@ func step(delta: float) -> void:
 func figure_under(viewport: Viewport, at: Vector2, camera: Camera3D) -> int:
 	if not _resting.stands(at, viewport, occupants.anchor):
 		_found = occupants.figure_at(at, camera)
+		if _found >= 0 and takes.is_valid() and not takes.call(_found, at):
+			_found = -1
 		_resting.keep()
 	return _found
 
