@@ -44,8 +44,6 @@ var model: Mesh:
 	get:
 		read |= READ_MODEL
 		return model
-const GREY_FOUNTAIN: Dictionary = {"pools": [[0.55, 1.18], [1.39, 0.52]], "falls": [[1.42, 0.62, 0.55, 0.86, 8, 0.1], [2.0, 0.02, 1.39, 0.3, 4, 0.05]]}
-const WHITE_FOUNTAIN: Dictionary = {"pools": [[0.71, 1.28], [1.89, 0.76]], "falls": [[1.92, 0.86, 0.71, 1.12, 8, 0.12], [2.75, 0.02, 1.89, 0.4, 4, 0.06]]}
 const COBWEB_HEIGHT: float = 1.6
 const COBWEB_TOP: float = 2.1
 const COBWEB_SHARE: float = 0.6
@@ -778,7 +776,8 @@ func build_fountain_water() -> void:
 		var crystal: StandardMaterial3D = material(Color(0.72, 0.95, 1.0, 0.72), 0.08, MaterialLibrary.ALPHA, 0.0, Color(0.56, 0.9, 1.0), 1.25)
 		mesh(shapes.built("ulmo_crystal", fountain_crystal), Vector3(0, 1.19, 0.74), crystal)
 		return
-	ModelWater.fill(self, "white" if appearance == "white_carved" else "grey", WHITE_FOUNTAIN if appearance == "white_carved" else GREY_FOUNTAIN)
+	var piece: String = "ks2_fountain_white_carved" if appearance == "white_carved" else "ks2_fountain_grey_stone_town"
+	ModelWater.fill(self, piece, TypedRead.dict(ImportedPieces.row(piece), "flowing_water"))
 
 func build_windmill_tower() -> void:
 	cylinder(Vector3(0, 1.8, 0), 1.1, 3.6, stone, 0.85)

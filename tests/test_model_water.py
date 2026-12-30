@@ -13,10 +13,11 @@ sys.path.insert(0, str(ROOT))
 from tests.test_roofs_seen_from_below import crossings, spots  # noqa: E402
 from tools.house_lab import part_mesh  # noqa: E402
 
+PIECES = json.loads((ROOT / "data" / "props" / "imported_pieces.json").read_text())["pieces"]
+
 
 def watered() -> dict[str, dict]:
-    pieces = json.loads((ROOT / "data" / "props" / "imported_pieces.json").read_text())["pieces"]
-    return {name: row for name, row in pieces.items() if "water" in row}
+    return {name: row | {"water": row[field]} for name, row in PIECES.items() for field in ("water", "flowing_water") if field in row}
 
 
 class ModelWater(unittest.TestCase):
@@ -37,6 +38,15 @@ class ModelWater(unittest.TestCase):
                 self.assertGreaterEqual(end, start, name)
                 self.assertTrue(strands >= 1 and half > 0, name)
                 self.assertTrue(any(level == foot and end < radius for level, radius in pools), (name, foot))
+
+    def test_every_town_fountain_the_words_set_running_has_its_water_in_its_row(self) -> None:
+        kind = json.loads((ROOT / "data" / "props" / "rules.json").read_text())["kinds"]["fountain"]
+        lists = [kind["pieces"], *(look["pieces"] for look in kind["appearances"].values() if "pieces" in look)]
+        running = {piece["piece"] for pieces in lists if {"procedural": "fountain_water", "runs": True} in pieces for piece in pieces if "piece" in piece}
+        self.assertTrue(running)
+        for name in running:
+            self.assertTrue(PIECES[name]["flowing_water"]["pools"] and PIECES[name]["flowing_water"]["falls"], name)
+            self.assertNotIn("water", PIECES[name], name)
 
 
 if __name__ == "__main__":

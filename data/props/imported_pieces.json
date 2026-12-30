@@ -7091,6 +7091,7 @@
 			"depth": 2.9891,
 			"height": 1.749,
 			"centre": true,
+			"flowing_water": {"pools": [[0.55, 1.18], [1.39, 0.52]], "falls": [[1.42, 0.62, 0.55, 0.86, 8, 0.1], [2.0, 0.02, 1.39, 0.3, 4, 0.05]]},
 			"kit": "kits-study2-props",
 			"item": 3,
 			"what": "a grey stone town fountain: wide low round basin, stepped pedestal and upper bowl, dark water; 3.0 m across"
@@ -7101,6 +7102,7 @@
 			"depth": 2.9994,
 			"height": 2.457,
 			"centre": true,
+			"flowing_water": {"pools": [[0.71, 1.28], [1.89, 0.76]], "falls": [[1.92, 0.86, 0.71, 1.12, 8, 0.12], [2.75, 0.02, 1.89, 0.4, 4, 0.06]]},
 			"kit": "kits-study2-props",
 			"item": 4,
 			"what": "a white carved marble fountain, Elven in tone: scalloped basin, leaf-carved column, upper bowl; 3.0 m across"
