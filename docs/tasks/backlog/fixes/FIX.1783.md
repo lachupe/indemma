@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit worker"
 track: "House kit track"
 verification: {"visual": "Road, hedge gap and white bridge on one line from 21821 north; the city unmoved"}
 topic_plan: "self"
 fast_check: "test_side_small"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["House kit worker", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"]
+stage: "in-progress"
+branch: "fix/1783-galadhon-road-1230"
+worktree: "mume3d-hk-galadhon"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "House kit worker", "machine": "archalpha", "worktree": "mume3d-hk-galadhon", "branch": "fix/1783-galadhon-road-1230", "started": "2026-12-30T11:17:05Z"}
 ---
 
 # FIX.1783 — Lorien 21821 north: the city's white bridge is drawn 8 m east of the road and the gap in the hedge
