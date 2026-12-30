@@ -10,6 +10,7 @@ request_id: "654afa671751f36eaa9939ff96f18166"
 requested_at: "2026-12-30T00:07:54Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1784 — clickin here should try to LOOT
