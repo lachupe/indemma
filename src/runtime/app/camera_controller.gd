@@ -1030,13 +1030,10 @@ func keep_map_pointer(tree: SceneTree = null) -> void:
 		_free_took_pointer = false
 		look.set_looking(true)
 
-## Whether something needs the pointer free while the view would look (FIX.677): an open dialog (DialogStack), or the
-## free key held.
 func pointer_wanted(tree: SceneTree) -> bool:
 	if _free_hold != null and not _free_hold.ended:
 		return true
-	return tree != null and (DialogStack.needs_pointer(tree) or ports.ui.viewport().get_embedded_subwindows().any(
-		func(window: Window) -> bool: return window is PopupMenu and window.visible))
+	return tree != null and DialogStack.needs_pointer(tree)
 
 ## Puts the first-person camera in this figure's eyes, and hides that figure and only that one:
 ## during a peek the body stays in sight where it was left.

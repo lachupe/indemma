@@ -5,8 +5,9 @@ from __future__ import annotations
 
 import math
 
+from bake.room_rules.room_facts import words as room_words
 from bake.room_rules.side_records import boundary
-from bake.ways import deck_ends, ground_between, ground_ends, ground_look
+from bake.ways import deck_ends, ground_between, ground_ends, ground_look, hill_lane
 from bake.layout.land_layout import OFFSETS
 from bake.shared import grid
 from bake.shared import vec32 as v
@@ -46,6 +47,10 @@ def mapped_ways(w, a, b):
 
 def mapped_door(w, a, b):
     return any("DOOR" in (entry.get("flags") or ()) or str(entry.get("door_name", "")) for entry in mapped_ways(w, a, b))
+
+
+def mapped_path(w, a, b):
+    return any(room_words.rx("ground_ways.PATH_NAMES").search(str(entry.get("door_name", ""))) for entry in mapped_ways(w, a, b))
 
 
 def mapped_climb(w, a, b):
@@ -105,7 +110,11 @@ def _model_way(w, laid, lo, hi, a, b, hand, model):
 
 
 def _open_way(w, laid, lo, hi):
-    """The way of two rooms that meet on their town's hillside: the ground itself, from floor to floor over the line they share."""
+    """The way of two rooms that meet on their town's hillside: the ground itself, from floor to floor over the line they share, or along the lane a hand laid."""
+    lane = hill_lane.way_of(w, laid, lo, hi)
+    if lane:
+        lane["lo"], lane["hi"], lane["builder"] = lo, hi, builder_of(w, lo, hi, lane["a"], lane["b"])
+        return lane
     side = side_toward(laid, lo, hi)
     (west, south, wide, deep), theirs = laid.rect_of(lo), laid.rect_of(hi)
     if side in (0, 2):
@@ -169,7 +178,7 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
     climb = "" if hand else aloft_climb(laid, lo, hi, a, b)
     result = ground_between.between(laid, a, b, ground_ends.on_land(laid, lo, hi), hand or climb, decked, False,
                                     laid.has_land() and laid.land_holds(lo), laid.has_land() and laid.land_holds(hi), said,
-                                    ground_ends.wide_enough(laid, lo, hi))
+                                    ground_ends.wide_enough(laid, lo, hi), mapped_path(w, lo, hi))
     if climb:
         result["chosen_by"] = "aloft"
     if beside >= 0:

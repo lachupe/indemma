@@ -89,6 +89,9 @@ static func framed(catalogue: Object, kind: String) -> Array:
 static func side_concealed(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return catalogue != null and catalogue.discovering() and catalogue.side_concealed(side_row(catalogue, id, direction))
 
+static func unseen(face: Dictionary) -> bool:
+	return TypedRead.flag(face, "unseen")
+
 static func conceals(face: Dictionary) -> bool:
 	return TypedRead.flag(face, "secret") and TypedRead.flag(face, "covered")
 

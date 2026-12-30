@@ -17,7 +17,7 @@ KINDS = (ROOM, FRAME)
 BY = "cave_shell_members"
 
 
-def reads_change(tx, kind, key):
+def reads_change(tx, kind, key, since):
     """Changes to a member frame or to a frame the shell now takes must run. edge_kept only locates endpoints. The order and explicit waves are checked separately."""
     if kind == "edge_kept":
         return False

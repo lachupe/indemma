@@ -47,6 +47,7 @@ func run() -> void:
 	check_shape(views)
 	check_road(views)
 	check_standing(views)
+	check_long_statue()
 	check_dressing(views)
 	check_forests(views)
 	check_growth(views, overlay)
@@ -152,6 +153,23 @@ func check_standing(views: Dictionary[String, MapRoomView]) -> void:
 	check(many.size() > placed.size() and spilled > 0, "a crowd too big for the disc spills along the ways: %d of %d on them" % [spilled, many.size()])
 	for marker: Vector3 in GroundItemsView.marker_places(area.stand, 1.0, area.stand + Vector3(0, 0, 3.0)):
 		check(area.holds(marker), "the loot heap and herbs lie on the area: %s" % marker)
+
+func check_long_statue() -> void:
+	var holder := Node3D.new()
+	for told: Array in [["kind", "statue"], ["footprint", 1.0], ["extent", AABB(Vector3(-0.5, 0.0, -0.8), Vector3(1.0, 2.0, 1.6))]]:
+		holder.set_meta(str(told[0]), told[1])
+	holder.scale = Vector3.ONE * 2.25
+	check(FigureFloor.placed_footprints(holder).size() == 1, "a statue of its kind's own size takes one circle")
+	holder.set_meta("exact", true)
+	var none: Array[Vector3] = []
+	for turn: float in [0.0, PI / 2.0]:
+		holder.rotation.y = turn
+		var taken: Array[Vector3] = FigureFloor.placed_footprints(holder)
+		var along: Vector3 = holder.basis.z.normalized()
+		for reach: float in [-2.2, 2.2]:
+			check(not FigureFloor.allows(null, along * reach, RoomOccupants.PROP_CLEARANCE, taken, none), "nobody stands in a tall statue's base, turned %.1f" % turn)
+		check(FigureFloor.allows(null, along.cross(Vector3.UP) * 1.8, RoomOccupants.PROP_CLEARANCE, taken, none), "beside its narrow side there is room, turned %.1f" % turn)
+	holder.free()
 
 func check_dressing(views: Dictionary[String, MapRoomView]) -> void:
 	var low_on: int = 0

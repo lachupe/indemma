@@ -459,7 +459,7 @@ class Shipped(unittest.TestCase):
             for way, said in (space.get("portals") or {}).items():
                 front = self.layer["rooms"].get(way.rsplit(" ", 1)[0], {}).get("local", {})
                 if front.get("space") in hillside_spaces:
-                    self.assertEqual(said.get("look"), "door", "%s in %s dropped look=door" % (key, front.get("space")))
+                    self.assertIn(said.get("look"), ("door", "unseen"), "%s in %s dropped look=door" % (key, front.get("space")))
                     side = way.rsplit(" ", 1)[1]
                     if "at" in said and side in SIDE_OUT:
                         cells = self.layer["rooms"][way.rsplit(" ", 1)[0]].get("size", {}).get("cells", [1.0, 1.0])

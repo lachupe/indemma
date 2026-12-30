@@ -1064,7 +1064,8 @@ static func window_spot(catalogue: MapCatalogue, id: String, side: int) -> Vecto
 	for pair: Array in WayRecords.sides_of(catalogue, id):
 		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
 		var window: Dictionary = TypedRead.dict(face, "window")
-		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret"):
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret") \
+				or WayRecords.unseen(face):
 			continue
 		var at: Array = window["at"]
 		return Vector3(float(at[0]), 0.0, -float(at[1]))

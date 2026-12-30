@@ -167,6 +167,22 @@ class StreetStair(unittest.TestCase):
                 self.assertEqual(way_receipts.way("stairs", direction, {"stair_relief": ground}, {}, {})[0], "taken")
                 self.assertEqual(way_receipts.way("stairs", back, {"stair_relief": ground}, {}, {})[0], "moved")
 
+    def test_a_shallow_room_gives_its_stair_the_depth_it_has(self):
+        from bake.layout_py.godot_values import Vector2
+        from bake.ways import way_receipts
+        for direction, dx, dy in WAYS:
+            for depth, run in ((0.5, 14.0), (1.0, 5.0), (2.0, 5.0)):
+                with self.subTest(direction=direction, depth=depth):
+                    back = next(d for d, x, y in WAYS if (x, y) == (-dx, -dy))
+                    rooms = {"a": room("a", 0, 0, "CITY", {direction: "b"}), "b": room("b", dx, dy, "CITY", {back: "a"}, 1)}
+                    view, layout = laid(rooms, {}, {"a": {"ways": {direction: "stairs"}}})
+                    layout.rects.sizes["a"] = Vector2(depth if dx else 1, depth if dy else 1)
+                    layout.rects.centres["a"] = Vector2(dx * (1 - depth) / 2, dy * (1 - depth) / 2)
+                    for along, rise in ((8.0, 4.6), (8.0 - run / 2, 2.3), (8.0 - run, 0.0)):
+                        self.assertAlmostEqual(height(view, layout, "a", dx * along, -dy * along), rise, places=5)
+                    record = {"stair_relief": relief(view, layout, "a")}
+                    self.assertEqual(way_receipts.way("stairs", direction, record, {}, {})[0], "taken")
+
     def test_a_street_stair_does_not_harden_natural_ground(self):
         for terrain in ("FIELD", "WATER"):
             rooms = {"a": room("a", 0, 0, terrain, {"north": "b"}), "b": room("b", 0, 1, "CITY", {"south": "a"}, 1)}

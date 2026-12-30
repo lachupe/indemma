@@ -62,6 +62,7 @@ func run() -> void:
 	var cave: String = pair(map, overlay, 7, "CAVERN", "CAVERN", "", true, "A cave.")
 	var timber: String = pair(map, overlay, 8, "INDOORS", "FIELD", "", true, "A cabin.", "A trail.")
 	overlay.set_room_entry(timber, {"materials": {"walls": "timber"}})
+	overlay.set_room_entry(bars, {"doorway_kits": {"east": "old_stone"}})
 	var handed: String = pair(map, overlay, 9, "INDOORS", "INDOORS", "", false, "A heavy curtain hangs in the doorway to the east.")
 	overlay.set_room_entry(handed, {"door_looks": {"east": "rock"}})
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
