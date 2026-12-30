@@ -91,3 +91,7 @@ Must land together with its own bake: 11 orphaned plot designs are removed on th
 ## Note 2026-12-30
 
 Handed to Bake for 2026-12-30 22:00: fix/one-roof-keys-1230 @ 9e13f78e63 (contains next-bake2 @ d922037f37). Needs the found refresh and the bake. Lid check repaired and proved red on two broken towers. After the bake look at: farmhouse 104625/104626, barnyard 117467, cart path barns 120667 and 120674, Jasper's tavern 17798, orc outpost 9177, castle 11453, Angmar 102823. Older fault seen on main too: bare brown ceilings without a lid at Angmar 102808 and 102848 as seen from 102823, cause unknown.
+
+## Note 2026-12-30
+
+Final for the bake of 2026-12-30: fix/one-roof-keys-1230 @ cf4b677aa3 (contains the whole queue and 33 door rows for FEAT.851 and the hobbit burrow). tools/found_refresh.sh refuses once after this fix, because found.json's placements stamp is made from the bound hand data and the one_roof keys now bind; the package's found phase (run, accept, bake-input) is not affected.
