@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "66e230abad113b12aab495f79296d867"
 requested_at: "2026-12-30T00:12:18Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Cast shield, one backfire and one success: the landing sounds once, only when it lands", "visual": "Seen in the game: the landing sounds once, only when it lands"}
+topic_plan: "self"
+fast_check: "spell_sounds_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1788 — I casted shield, backfired once, landed once. The landing sound happened twice
