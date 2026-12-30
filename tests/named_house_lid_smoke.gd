@@ -14,6 +14,7 @@ func run() -> void:
 	_a_house_round_the_figure_opens_only_towards_the_eye()
 	_a_built_model_marks_its_plate_where_it_stands()
 	_a_house_stands_on_the_room_the_record_names()
+	_every_model_house_casts_its_shadow()
 	end_test(0)
 
 func _layout() -> MapLayout:
@@ -128,6 +129,23 @@ func _a_hill_house_wears_turf_only_where_no_land_lies_under_it() -> void:
 			for piece: String in ["TurfApron", "TurfWorn"]:
 				check_eq(piece in roof.labels, row[1], "%s lays its own %s only where the frame it is drawn in has no land" % [label, piece])
 			roof.free()
+
+func _every_model_house_casts_its_shadow() -> void:
+	var drawn := Rect2(-Grid.SIZE / 2.0, -Grid.SIZE / 2.0, Grid.SIZE, Grid.SIZE)
+	var specs: Array[Dictionary] = [{"rect": drawn, "sides": ["bank", "bank", "bank", "front"], "banks": [0.0, 0.0, 0.0, 0.0]}]
+	for named: String in ["", "res://assets/props/meshy-houses/Large_Tent.glb", "res://assets/town/meshy-shire/Hobbit_Stone_Cottage.glb"]:
+		var roof := MapRoof.new()
+		roof.anchor_id = "7"
+		roof.named_model = named
+		check(roof.build_turf_model(specs, Vector3.BACK, 0.0), "the house '%s' stands as a model" % named)
+		var seen: int = 0
+		for at: int in roof.pieces.size():
+			if roof.labels[at] != MapRoof.TURF_MODEL:
+				continue
+			seen += 1
+			check_eq(roof.pieces[at].cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "piece %d of the house '%s' casts its shadow" % [at, named])
+		check(seen > 0, "the house '%s' has pieces of its model" % named)
+		roof.free()
 
 func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 	var wood := Palette.shade(null, Color(0.5, 0.4, 0.3), 1.0, 0.0, Palette.DETAIL_NONE)
