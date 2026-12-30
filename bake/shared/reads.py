@@ -152,7 +152,7 @@ class Recording:
 
     def moved(self, kind, path, now):
         """Whether the file changed since it was read: `now` (digest()) is not what it summed to at the reading, or an opened one has another stamp."""
-        held = self.data.get(path) if kind in ("f", "v") else None
+        held = self.data.get(path) if kind in ("f", "v", "l") else None
         if held is not None and _data_kind(path, held) == kind and now != ("none" if held == "missing" else held):
             return True
         return kind == "f" and (kind, path) in self._reads and self._reads[(kind, path)] != _stamp(path)
@@ -165,7 +165,7 @@ class Recording:
         name_of = _namer({os.path.abspath(p): n for p, n in (names or {}).items()}, os.path.abspath(paths.scratch(create=False)))
         out = []
         for kind, path in self.rows([os.path.abspath(p) for p in leave]):
-            now = digest(kind, path)
+            now = _sees(kind, path, self.data.get(path))
             out.append([kind, name_of(path), REWRITTEN if self.moved(kind, path, now) else now])
         return sorted(out)
 
@@ -532,7 +532,17 @@ def _path_of(name, paths):
 
 
 def _data_kind(path, sha):
+    if sha.startswith("list:"):
+        return "l"
     return "v" if parted(path) or sha.startswith(("read:", "folder:")) else "f"
+
+
+def _sees(kind, path, seen):
+    """What the read sees now, in the form of `seen`: a listing that data handed on is held by data_sums.list_sha(), any other read by digest()."""
+    if kind == "l" and (seen or "").startswith("list:"):
+        from bake.shared.data_sums import list_sha
+        return list_sha(path)
+    return digest(kind, path)
 
 
 def hand_on(fingerprint_, paths=None):
@@ -543,7 +553,7 @@ def hand_on(fingerprint_, paths=None):
     for kind, name, seen in fingerprint_:
         path = os.path.abspath(_path_of(name, paths))
         touch(path, kind)
-        if kind in ("f", "v"):
+        if kind in ("f", "v") or seen.startswith("list:"):
             data[path] = "missing" if seen == "none" else seen
     code_ran._handed(data)
 
@@ -555,6 +565,6 @@ def unchanged(fingerprint_, paths=None):
         if foreign(name):
             return False
         path = _path_of(name, paths)
-        if seen == REWRITTEN or path is None or digest(kind, os.path.abspath(path)) != seen:
+        if seen == REWRITTEN or path is None or _sees(kind, os.path.abspath(path), seen) != seen:
             return False
     return True

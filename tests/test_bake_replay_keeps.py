@@ -18,7 +18,7 @@ ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 from bake import recipe
 from tests import scratch_tree  # noqa: E402
-from bake.shared import code_ran, keyed_table, paths, reads, surface_resume, tile_keep  # noqa: E402
+from bake.shared import code_ran, data_sums, keyed_table, paths, reads, surface_resume, tile_keep  # noqa: E402
 from bake.shared.store import ENV as STORE_ENV, Tx  # noqa: E402
 
 
@@ -391,6 +391,28 @@ class StoreKeepTests(unittest.TestCase):
         with surface_resume.making("surface state") as (outer, _record):
             self.assertEqual(keep.load("k1"), {"state": 1})
         self.assertIn(["f", table, reads.file_sha(table)], reads.data_fingerprint(outer))
+
+    def test_a_making_that_was_handed_a_folders_listing_is_read_back_until_a_file_joins_it(self):
+        folder = os.path.join(self.tmp.name, "rooms")
+        os.makedirs(folder)
+        open(os.path.join(folder, "000.txt"), "w").close()
+        listing = data_sums.list_sha(folder)
+        for walked in (False, True):
+            with self.subTest(walked=walked):
+                with surface_resume.making("surface state", callers=False) as (made, record):
+                    code_ran._handed({folder: listing})
+                    if walked:
+                        os.listdir(folder)
+                kept = reads.making_fingerprint(made)
+                self.assertEqual(kept, [["l", folder, listing]])
+                keep = surface_resume.StoreKeep(store_path=self.store_path)
+                keep.save("k1", {"state": 1}, {}, reads=kept, code=record.code())
+                with surface_resume.making("surface state") as (outer, again):
+                    self.assertEqual(keep.load("k1"), {"state": 1})
+                self.assertIn(["l", folder, listing], reads.making_fingerprint(outer))
+                self.assertEqual(again.handed_data()[folder], listing)
+        open(os.path.join(folder, "001.txt"), "w").close()
+        self.assertIsNone(surface_resume.StoreKeep(store_path=self.store_path).load("k1"))
 
     def test_each_slot_holds_one_state_of_its_own(self):
         code = code_ran.sums([os.path.abspath(__file__)])
