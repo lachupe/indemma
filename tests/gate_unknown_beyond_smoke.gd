@@ -5,6 +5,7 @@ const MapSource = preload("res://tests/map_source.gd")
 const WATCH_FRAMES: int = 40
 const FAR_CELLS: float = 100.0
 const POSE: float = 0.05
+const RUBBLE: PackedStringArray = ["plug", "boulder", "heap"]
 const Doors = preload("res://src/runtime/features/door_state.gd")
 
 var app: MapExplorer
@@ -223,6 +224,8 @@ func doors_between_unlike_rooms() -> void:
 		return kind_of(key) == "cloth" and wall_depths(key, house).distance_to(wall_depths(key, near)) > POSE * 2.0)
 	await unlike_pair("behind a growth on another edge", func(key: String, house: String, near: String) -> bool:
 		return kind_of(key) == "thicket" and edge_of(key, house) != edge_of(key, near))
+	await unlike_pair("behind rubble over a way hidden from that room only", func(key: String, house: String, near: String) -> bool:
+		return RUBBLE.has(kind_of(key)) and hidden_from_the_first_only(key, house, near))
 
 func kind_of(key: String) -> String:
 	return TypedRead.text(TypedRead.dict(row_of(key), "leaf"), "kind")
@@ -239,6 +242,38 @@ func side_in(key: String, room: String) -> int:
 		if TypedRead.text(TypedRead.dict(faces, f), "room") == room:
 			return Grid.SIDES.find(TypedRead.text(TypedRead.dict(faces, f), "dir"))
 	return -1
+
+func hidden_from_the_first_only(key: String, house: String, near: String) -> bool:
+	var policy := DiscoveryPolicy.of(app.catalogue)
+	policy.configure(app.catalogue, {}, true)
+	policy.visit(near)
+	var one := side_in(key, house)
+	var other := side_in(key, near)
+	return one >= 0 and other >= 0 and policy.way_unknown(app.catalogue, house, Grid.SIDES[one]) \
+		and not policy.way_unknown(app.catalogue, near, Grid.SIDES[other])
+
+func pieces(key: String) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for way: WayObject in standing(key):
+		for leaf: MeshInstance3D in shown_leaves(way):
+			out.append(leaf)
+			for node: Node in leaf.find_children("*", "MeshInstance3D", true, false):
+				if (node as MeshInstance3D).is_visible_in_tree():
+					out.append(node as MeshInstance3D)
+	return out
+
+func boxed(meshes: Array[MeshInstance3D]) -> AABB:
+	var out := AABB()
+	for index: int in meshes.size():
+		var box := meshes[index].global_transform * meshes[index].get_aabb()
+		out = box if index == 0 else out.merge(box)
+	return out
+
+func shown_as(key: String) -> Array:
+	var labels := 0
+	for way: WayObject in standing(key):
+		labels += 1 if way.label != null and way.label.is_visible_in_tree() else 0
+	return [standing(key).size(), pieces(key).size(), labels, all_open(key)]
 
 func wall_depths(key: String, room: String) -> Vector2:
 	var ways := BakedEdges.of(app.catalogue)
@@ -263,6 +298,8 @@ func unlike_pair(how: String, unlike: Callable) -> void:
 			continue
 		seen = true
 		var stood := bounds(key)
+		var heaped := boxed(pieces(key))
+		var shown := shown_as(key)
 		await learn_watching(key, house, false, said)
 		await stand_knowing(house)
 		var ways := standing(key)
@@ -271,6 +308,11 @@ func unlike_pair(how: String, unlike: Callable) -> void:
 		check(stood.size.distance_to(hung.size) < POSE, "%s: the leaf has the hinge's size: %s / %s" % [said, stood.size, hung.size])
 		check(absf(stood.position.y - hung.position.y) < POSE, "%s: the leaf has the hinge's foot: %.2f / %.2f" % [said, stood.position.y, hung.position.y])
 		check(stood.get_center().distance_to(hung.get_center()) < POSE, "%s: the leaf has the hinge's place: %s / %s" % [said, stood.get_center(), hung.get_center()])
+		if RUBBLE.has(kind_of(key)):
+			var whole := boxed(pieces(key))
+			check_eq(shown, shown_as(key), said + ": as many ways, pieces and labels as from the hinge, and as shut")
+			check(heaped.position.distance_to(whole.position) < POSE and heaped.end.distance_to(whole.end) < POSE,
+				"%s: the heap covers and faces as from the hinge: %s / %s" % [said, heaped, whole])
 		break
 	check(seen, "a door to a room %s is seen from the known side" % how)
 

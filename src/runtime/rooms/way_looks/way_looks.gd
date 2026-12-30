@@ -85,7 +85,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 				arch = shell.door_clear(seen.room, Grid.SIDES[seen.side])
 			if arch.x > 0.0:
 				return WayRubbleLook.hang(view, holder, turn, side, arch, Color.html(shell.rock_of[seen.room]),
-					CaveSecretFaces.face_of(view, side, catalogue), catalogue)
+					CaveSecretFaces.face_of(catalogue if catalogue != null else view.room_build.catalogue, seen.room, seen.side), catalogue)
 			if kind == "plug":
 				WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
 			else:
