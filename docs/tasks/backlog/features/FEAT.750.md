@@ -42,3 +42,7 @@ BAKE.188 (bakes and tests in one pinned image) is closed into this ticket. Its p
 ## Note 2026-12-30
 
 2026-12-30: requirements collected and measured in docs/plan/docker-image.md, part A (read first). Ubuntu 24.04 and the PyPI numpy with pins instead of a compiled one: 0 of 60 test calculations differ between the test machine and the rented one with the pins, 13 as the machines are. The image is the Vast instance's own image; bwrap never works in a normal instance, but works in Docker on our machines as a normal user. The packs, not the software, are the larger wait on a new machine. Evidence: <keep>/machine-image-1230/. Nothing built. Next: the user's go for step 1 (image and start check). Open: the Bake session's conditions (board fe45d4f0ad2c).
+
+## Note 2026-12-30
+
+2026-12-30, step 1 done: tools/image on feat/machine-image-1230 @ bc176600f7, landing gate passed, handed over for landing. Built on the test machine: indemma-machine:2026.12.31.2 (670 MB, sha256 be7385d05678), copy and review in <keep>/machine-image-1230/, not published. The step, sandbox and look-ahead tests pass in it. Vast's first start raises no package in it. The user, 2026-12-30: 'i do not want this scripts, images etc to affect bake in any way. I mean, if we change them, it is our decision. Bake does not start from 0 without data, does not rerender everything.' Not tested: Vulkan on NVIDIA in the image, a real Vast machine, a processor of another kind. Next: the user's answer on a public image, then step 2 (Vast template, setup in the repository).
