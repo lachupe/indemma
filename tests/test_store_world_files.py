@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)
 import store_check  # noqa: E402
 import store_world_files as world_files  # noqa: E402
+
 from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
 from tests.test_store_check import Machine, StoreProject, run  # noqa: E402
 
@@ -229,11 +230,37 @@ class WorldFiles(StoreProject, unittest.TestCase):
                 self.bake(grid)
                 for args in (('reflog', 'expire', '--expire=now', '--all'), ('prune', '--expire=now')):
                     run('git', '-C', self.a.repo, *args)
-        code, _, out = self.files(do_send=True)
-        self.assertEqual(code, 0, out)
+        for sent in (2, 4):
+            code, _, out = self.files(do_send=True)
+            self.assertEqual(code, 0, out)
+            self.assertEqual(len(os.listdir(self.folder)), sent)
         self.assertIn(self.name(first), os.listdir(self.folder))
-        self.assertEqual(len(os.listdir(self.folder)), 4)
         self.assertEqual(store_check.git(self.a.repo, 'for-each-ref', world_files.UNSENT).stdout, '')
+
+    def test_a_failed_bake_is_sent_after_a_branch_with_its_own_bake_lands_by_merge(self):
+        self.bake(b'GRID-0')
+        run('git', '-C', self.a.root, 'branch', 'side')
+        first = self.bake(b'GRID-1')[0]
+        with mock.patch.object(world_files.Folder, 'send', side_effect=world_files.Unreachable('HTTP 503')):
+            self.files(do_send=True)
+        run('git', '-C', self.a.root, 'checkout', '-q', '--force', 'side')
+        second = self.bake(b'GRID-2', branch='side')[0]
+        run('git', '-C', self.a.root, '-c', 'user.email=t@example.com', '-c', 'user.name=t', '-c', 'commit.gpgsign=false',
+            'merge', '-q', '-X', 'ours', '-m', 'main into side', 'main')
+        run('git', '-C', self.a.root, 'push', '-q', 'origin', 'HEAD:refs/heads/main')
+        self.assertEqual(self.record(self.a)['packs']['world']['commit'], second['commit'])
+        for _ in range(2):
+            code, _, out = self.files(do_send=True)
+            self.assertEqual(code, 0, out)
+        self.assertIn(self.name(first), os.listdir(self.folder))
+        self.assertIn(self.name(second), os.listdir(self.folder))
+
+    def test_main_s_bake_is_held_though_the_game_repository_cannot_be_reached(self):
+        world = self.bake(b'GRID-1')[0]
+        run('git', '-C', self.a.root, 'remote', 'set-url', 'origin', self.game + '-gone')
+        self.assertEqual(self.files(do_send=True)[0], 'stop')
+        held = store_check.git(self.a.repo, 'for-each-ref', '--format=%(refname)', world_files.UNSENT).stdout.split()
+        self.assertEqual(held, [world_files.UNSENT + world['commit']])
 
     def test_one_bake_that_cannot_be_packed_holds_back_no_other(self):
         broken = self.bake(b'GRID-1')[0]
@@ -270,7 +297,7 @@ class WorldFiles(StoreProject, unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn('NOT sent', out)
 
-    def test_earlier_releases_are_sent_one_a_run_after_main(self):
+    def test_two_bakes_are_sent_a_run_and_main_s_is_first(self):
         worlds = [self.bake(f'GRID-{n}'.encode(), tag=f'v0.{n}.0')[0] for n in range(3)]
         kinds = ['release v0.0.0', 'release v0.1.0', 'main']
         wanted = {w['commit']: {'store': w['store'], 'why': [kind]} for w, kind in zip(worlds, kinds, strict=True)}
@@ -278,7 +305,8 @@ class WorldFiles(StoreProject, unittest.TestCase):
             store_check.git(self.a.repo, 'update-ref', 'refs/keep/' + world['commit'], world['commit'])
         with mock.patch.object(world_files, 'to_send', return_value=wanted):
             _, _, out = self.files(do_send=True)
-            self.assertEqual(sorted(os.listdir(self.folder)), sorted([self.name(worlds[2]), self.name(worlds[0])]), out)
+            self.assertEqual(sorted(os.listdir(self.folder)), sorted([self.name(worlds[2]), self.name(worlds[0])]))
+            self.assertIn('later', out)
             self.files(do_send=True)
         self.assertEqual(len(os.listdir(self.folder)), 3)
 

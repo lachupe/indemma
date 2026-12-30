@@ -21,7 +21,8 @@ KEEP_LOCAL = 3
 SENT_DAYS = 14
 ASK_SECONDS = 120
 MOVE_SECONDS = 2400
-TAKE_SECONDS = 900
+TAKE_SECONDS = 300
+SEND_AT_ONCE = 2
 STALE_PART = 86400
 DONE = 'world-files: done'
 GITHUB = re.compile(r'github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?$')
@@ -262,7 +263,7 @@ def to_send(sc, root):
     tip = next((sha for sha, ref in rows if ref == 'main'), None)
     if tip is None:
         raise sc.Stop('the game repository has no main; which bakes landed is not known')
-    recent = sc.git(root, 'log', '--first-parent', '-m', f'--since={SENT_DAYS} days ago', '--format=%H', tip, '--', 'data/store.json')
+    recent = sc.git(root, 'log', '--full-history', '-m', f'--since={SENT_DAYS} days ago', '--format=%H', tip, '--', 'data/store.json')
     return recorded(sc, root, by_revision(rows + [(sha, 'landed') for sha in recent.stdout.split()]))
 
 
@@ -314,13 +315,9 @@ def send_missing(sc, repo, worlds, where):
         elif lasting(refs[0]):
             print(f'gone     {name} ({", ".join(refs)}): this store checkout lacks it, and it has no release file')
     waiting.sort(key=lambda row: (row[0][0] != 'main', lasting(row[0][0]), row))
-    old = 0
-    for refs, name, commit, store in waiting:
-        if refs[0] not in ('main', 'landed'):
-            old += 1
-            if old > 1:
-                print(f'later    {name} ({", ".join(refs)}): one bake of an earlier release a run')
-                continue
+    for refs, name, _, _ in waiting[SEND_AT_ONCE:]:
+        print(f'later    {name} ({", ".join(refs)}): held here, a next run sends it')
+    for refs, name, commit, store in waiting[:SEND_AT_ONCE]:
         started = time.monotonic()
         try:
             said = f'file     {name} ({", ".join(refs)}): {send(sc, repo, store, commit, where)}'
@@ -337,6 +334,9 @@ def command(sc, root, repo, do_send=False, prune=False, yes=False):
     try:
         with only_one(sc, repo) if do_send or prune else contextlib.nullcontext():
             if do_send:
+                now = sc.main_world(repo, root)
+                if now:
+                    sc.git(repo, 'update-ref', UNSENT + now, now)
                 return send_missing(sc, repo, to_send(sc, root), place(sc, repo))
             where, files, why = state(sc, root, repo)
             spare = [name for name in files if name not in why]
