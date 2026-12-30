@@ -142,3 +142,7 @@ The Gate trial's darkness is measured from whoever carries the light, same reach
 ## Note 2026-12-30
 
 The user, 30 December: "Well, make the lantern light stronger or so, so that you see enough of it", then "Propose different strength" and "This us about game play after all!". Three strengths put to the user on paper (floor light x1.7, x2.4, x4 against today; energy/falloff 2.6/0.10, 3.4/0.0, 4.6/-0.15, today 1.8/0.31). Earlier requests: FIX.1379 (28 November, 1 December, 24 December). The choice is the user's; no code changed yet.
+
+## Note 2026-12-30
+
+The kit session approved the dust for the trial (message a1c943f80106): dust 0.15/0.155/0.165, roughness 0.95, shine 0.10, residual lane polish; granite grain and marble veins stay on worn treads; no shared material change. The branch already holds these values. To check in the picture run, at eye height: the lane at the plaza south threshold (mouth-low, mouth-return) and the stair nosings (stair-low).
