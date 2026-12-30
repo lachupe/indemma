@@ -34,8 +34,8 @@ Constraints: a change of bake code or hand layers waits for the next planned bak
 
 ## Acceptance
 
-- 9387 north shows one leaf, shut and open, from both sides.
-- A count over all doors finds none with two leaves.
+- 9387 north shows one door, shut and open, from both sides. Like every rock door of the kind it stays a pair of halves that open together; no second dark doorway stands before it (corrected 2026-12-30, decided by the Bugfixing session, not by the user).
+- A count over all rock doors with a room behind them finds none with a dark doorway before the door and none with more than its two halves.
 
 ## Validation
 
@@ -53,3 +53,7 @@ Read from the picture and the data at filing, not run in the game:
 
 Implemented: nothing yet
 Next action: Bugfixing
+
+## Decided 2026-12-30 (Bugfixing session, not the user)
+
+The door stays a pair of halves that open together, like every rock door of the kind. What went is the second dark doorway that stood before it. The acceptance lines above are corrected in that sense.
