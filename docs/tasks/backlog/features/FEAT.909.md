@@ -17,7 +17,7 @@ worktree: "mume3d-hs-key"
 stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:56Z"}
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
-review: {"reviewer": "fable", "day": "2026-12-30", "sha": "d33643a72fdc", "verdict": "land", "check": ["thing_outline_smoke"], "remaining": "a look at pictures from the game", "source": "storage/tmp/hardening/review-909-fable.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+review: {"reviewer": "independent reviewer (sonnet)", "day": "2026-12-30", "sha": "302e25347fb9", "verdict": "land", "check": ["thing_outline_smoke"], "remaining": "corpses seen from above still look pale (the rim, not the fill); not seen in daylight; no test pins the fill's strength, the pictures are the proof", "source": "storage/tmp/hardening/review-alt-fill-1230.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FEAT.909 — Ground circles only for selection and target; holding Alt outlines everything usable
@@ -86,3 +86,14 @@ The user, 2026-12-30: "The highlight should appear after a brief delay, i guess.
 ## Note 2026-12-30
 
 Pictures from the game judged by Hardening on main 4c59e68677 (test room, dark): at rest only circles on self, group and target; Alt lights door, chests, corpses, loot, board and fountain from above, in third and in first person; the pointer lights the board and the loot. Alt shows after 445 to 524 ms, gpu +0.12 ms, frame time unchanged. Fault: the fill of 0.18 turned chests and corpses nearly white in the dark; 0.05 on fix/alt-fill-1230. Compared in storage/tmp/hardening/alt-fill-compare-above.png and -first.png.
+
+## Independent review 2026-12-30 · 302e25347fb9 · independent reviewer (sonnet)
+
+- reviewer: independent reviewer (sonnet)
+- day: 2026-12-30
+- sha: 302e25347fb9
+- verdict: land
+- check: thing_outline_smoke
+- remaining: corpses seen from above still look pale (the rim, not the fill); not seen in daylight; no test pins the fill's strength, the pictures are the proof
+- source: storage/tmp/hardening/review-alt-fill-1230.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
