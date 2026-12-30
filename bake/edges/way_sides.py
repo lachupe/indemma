@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.shared import edge_way, gate_tower, walk_opening
+from bake.shared import edge_way, gate_tower, vocab, walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
 from bake.edges import door_look, doorway_openings, doors, kit_face, portal_look, portals, way_opening
@@ -166,7 +166,27 @@ def hand_holds(step, edge, f, faces, rect, side, stretch):
     return low - TOUCHING <= middle - half and middle + half <= high + TOUCHING
 
 
-def centre_windows(step, edge, faces, placed):
+def dry_stretch(step, faces, side, rects, low, high):
+    spans = [(low, high)]
+    for f, rect in zip(FACES, rects):
+        rid = faces[f]["room"]
+        if not (step.overlay.rooms().get(rid) or {}).get("open_over_water"):
+            continue
+        toward = SIDES.index(faces[f]["dir"])
+        line = (rect if toward in (0, 3) else geometry.end(rect))[side % 2]
+        for below in step.layout.under(rid):
+            if step.floors.water_terrain(below) not in vocab.terrain("water"):
+                continue
+            water = geometry.piece_rect(step.layout, below)
+            near, far = geometry.side_span(water, 1 - side % 2)
+            if not near <= line <= far:
+                continue
+            a, b = geometry.side_span(water, side)
+            spans = [(x, y) for lo, hi in spans for x, y in ((lo, min(hi, a)), (max(lo, b), hi)) if x < y]
+    return max(spans, key=lambda span: span[1] - span[0], default=(low, high))
+
+
+def centre_windows(step, edge, faces, placed, *, check_water=False):
     natural = walk_opening.natural(edge)
     if natural:
         for face in faces.values():
@@ -174,8 +194,14 @@ def centre_windows(step, edge, faces, placed):
     passage = str(edge.get("way_kind", "")) == "open" and not edge.get("door") and not edge.get("portal")
     shared = shared_stretch(step, faces, passage)
     if shared is None:
-        return False
+        return False, False
     side, rects, (low, high) = shared
+    on_bank = False
+    if check_water and passage and not placed:
+        dry = dry_stretch(step, faces, side, rects, low, high)
+        if dry != (low, high) and float(dry[1] - dry[0]) * float(geometry.GRID_SIZE) >= walk_opening.CLEAR_WAY:
+            low, high = dry
+            on_bank = True
     held = {f for f, rect in zip(FACES, rects) if placed and hand_holds(step, edge, f, faces, rect, side, (low, high))}
     if natural and not held:
         length = float(high - low) * float(geometry.GRID_SIZE)
@@ -189,7 +215,7 @@ def centre_windows(step, edge, faces, placed):
         start, end = geometry.side_span(rect, side)
         offset = ((float(low) - float(start)) + (float(high) - float(end))) * 0.5
         faces[f]["window"]["at"][1 - side % 2] = snapped(offset * float(geometry.GRID_SIZE) / float(end - start))
-    return not held
+    return not held, on_bank
 
 
 def face_of(step, e, f, rid, door, size, scale):
@@ -570,8 +596,10 @@ def row(step, e):
     placed = hand_placed(e, faces, shuts)
     if not placed and hill_neighbours(step, faces):
         faces["a"]["hill_join"] = True
-    shared = centre_windows(step, e, faces, placed)
+    shared, on_bank = centre_windows(step, e, faces, placed, check_water=True)
     by["window"] = window_by(e, door, kind, opening, shared, placed)
+    if on_bank:
+        by["window"] += " above the dry bank"
     if any(face.get("falls") for face in faces.values()):
         by["falls"] = ("the room's waterfall comes down on the side with its dark opening behind (mouth_water.opening_behind()): the falling "
                        "water and its opening are the way in, never a rock or a door piece (MAPEDIT.25, FIX.1095); WayObject draws nothing there")
@@ -593,6 +621,8 @@ def row(step, e):
     drawer, by_drawer = drawer_of(step, e, portal, faces, shuts)
     made = {"key": str(e.get("key", "")), "faces": faces, "kind": kind, "leaf": leaf, "frame": frame, "opening": dict(opening),
             "states": ["open", "closed"] if shuts else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}
+    if on_bank:
+        made["on_bank"] = True
     if walk_opening.natural(e):
         made["way_kind"] = e["way_kind"]
     if disagree:

@@ -4836,7 +4836,7 @@
 				"north": {"kind": "parapet", "height": "low", "evidence": "MAPEDIT.1590 (the user, 2026-12-29), room 11573: “Stone stairs, built into the city wall itself”. Keep the view down to the stair foot. Undo: drop this line."},
 				"east": {"kind": "parapet", "height": "low", "evidence": "MAPEDIT.1590 (the user, 2026-12-29): “THis must be a section ofthe wall?” The block ends here above the gate. Undo: drop this line."}
 			},
-			"note": "MAPEDIT.1590, MAPEDIT.1632: Open landing north of the East Gate. The armoury stands south, the prints approach from the west and the stone stairs descend to Chapman’s Lane."
+			"note": "MAPEDIT.1803: Full stone landing over the East Gate vault. The armoury stands south, the prints approach from the west and the stone stairs descend to Chapman’s Lane."
 		},
 		"mume:13998700": {
 			"environment": "interior",
@@ -8876,8 +8876,8 @@
 		"mume:159377": {
 			"curated": true,
 			"hand": [
-				{"prop": "wall_relief", "pieces": ["tharbad_gloomy_window_upper"], "anchor": "wall", "side": "north", "along": 0.375, "off": 0.0, "up": -2.25, "facing": 180.0, "height": 2.25, "tint": "none", "evidence": "by hand: MAPEDIT.1598 (the user, 2026-12-29): \"stuff is hanging in the air\". Mount the \"dark and gloomy windows\" seen from 11542 under the north eaves of 11582. Undo: restore the upper pair on 11542."},
-				{"prop": "wall_relief", "pieces": ["tharbad_gloomy_window_upper"], "anchor": "wall", "side": "north", "along": 0.625, "off": 0.0, "up": -2.25, "facing": 180.0, "height": 2.25, "tint": "none", "evidence": "by hand: MAPEDIT.1598 (the user, 2026-12-29): \"stuff is hanging in the air\". Mount the \"dark and gloomy windows\" seen from 11542 under the north eaves of 11582. Undo: restore the upper pair on 11542."}
+				{"prop": "wall_relief", "pieces": ["tharbad_gloomy_window_upper"], "anchor": "wall", "side": "north", "along": 0.2727272727, "off": 0.0, "up": -2.25, "facing": 180.0, "height": 2.25, "tint": "none", "evidence": "by hand: MAPEDIT.1598 (the user, 2026-12-29): \"stuff is hanging in the air\". Mount the \"dark and gloomy windows\" seen from 11542 under the north eaves of 11582. MAPEDIT.1803: Keep the pair six and ten metres from the west end. Undo: restore 0.375 and 0.625 on the narrower roof."},
+				{"prop": "wall_relief", "pieces": ["tharbad_gloomy_window_upper"], "anchor": "wall", "side": "north", "along": 0.4545454545, "off": 0.0, "up": -2.25, "facing": 180.0, "height": 2.25, "tint": "none", "evidence": "by hand: MAPEDIT.1598 (the user, 2026-12-29): \"stuff is hanging in the air\". Mount the \"dark and gloomy windows\" seen from 11542 under the north eaves of 11582. MAPEDIT.1803: Keep the pair six and ten metres from the west end. Undo: restore 0.375 and 0.625 on the narrower roof."}
 			],
 			"note": "MAPEDIT.1598, 2026-12-29. The upper windows share the roof body\u2019s visibility. Undo: restore the pair on 11542."
 		},

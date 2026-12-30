@@ -112,10 +112,13 @@ class TharbadDetailsTest(unittest.TestCase):
         central = vertices[abs(vertices[:, 2]) < 4]
         self.assertGreater(central[:, 1].min(), 3.5)
         [(lo, hi)] = [(lo, hi) for name, lo, hi in boxes if name == "tharbad_mud_tracks"]
-        landing_y = self.layout["mume:7119690"]["local"]["at"][1]
-        turn = (self.layout[key]["local"]["at"][1] - landing_y) * grid.CELL_UNITS
+        landing = self.layout["mume:7119690"]
+        river = self.layout["mume:16410503"]
+        centre = self.layout[key]["local"]["at"][1]
+        north, lip = [(centre - row["local"]["at"][1] - row["size"]["cells"][1] / 2) * grid.CELL_UNITS for row in (landing, river)]
+        turn = (north + lip) / 2
         self.assertTrue(0.9 < lo[0] < 1.15 and 4.25 < hi[0] < 4.5)
-        self.assertTrue(0 < lo[2] < turn < hi[2] < 7)
+        self.assertTrue(north < lo[2] < turn < hi[2] < lip - 1)
         self.assertTrue(lo[1] <= 0 < hi[1] < 0.1)
         places = _load("data/overlays/play_zones_hand.json")["play_zones"]
         [place] = [row for row in places if key in row["rooms"]]
@@ -176,9 +179,10 @@ class TharbadDetailsTest(unittest.TestCase):
                 if idx < len(own):
                     self.assertFalse(set(own[idx]) & set(rivendell_landmarks.EXACT_PIECE_KEYS))
         roof_y = self.layout[roof_key]["local"]["at"][2] * grid.LEVEL_HEIGHT
-        offset = (0.0, roof_y, grid.CELL_UNITS)
+        dims = self.layout[roof_key]["size"]["cells"]
+        offset = ((dims[0] - 1) * grid.CELL_UNITS / 2, roof_y, grid.CELL_UNITS)
         lower = self._world_boxes(key)
-        upper = [(name, lo + offset, hi + offset) for name, lo, hi in self._world_boxes(roof_key)]
+        upper = [(name, lo + offset, hi + offset) for name, lo, hi in self._world_boxes(roof_key, dims)]
         self.assertEqual([name for name, _, _ in lower], ["tharbad_gloomy_window_lower"] * 2)
         self.assertEqual([name for name, _, _ in upper], ["tharbad_gloomy_window_upper"] * 2)
         boxes = lower + upper
