@@ -73,10 +73,11 @@ import numpy as np
 
 from bake.room_rules import model_doors, model_pool
 from bake.inputs import folk
-from bake.shared import vocab
+from bake.shared import outer_crowns, vocab
 from bake.shared.grid import STEP_MAX, east_cells, north_cells
 from bake.edges.door_sites import PAD_IN, approach, level_of
 from bake.planes import building_size
+from bake.ways import way_records
 from bake.planes.front_rules import CITY, CLIFF_SET, PIECES, ROCK_DOOR, fronts_of, size_of
 
 TOWERS = ("tower", "dark_tower")
@@ -94,8 +95,7 @@ AIR_KEEP = 0.5
 CLASS_WET_LARGEST = 12.0
 CLASS_WATER = 127
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUTER_PLANS = tuple(os.path.join(PROJECT, "data", "house_kit", *name.split("/")) for name in
-                    ("outer_crowns.json", "outer/forts.json", "outer/homes.json", "outer/hobbit.json", "outer/rock_homes.json", "outer/ruins.json"))
+OUTER_PLANS = tuple(os.path.join(PROJECT, *name.split("/")) for name in outer_crowns.KIT_TABLES)
 DOOR_TURN = {"north": (1, 0), "south": (-1, 0), "east": (0, 1), "west": (0, -1)}
 ALONG_OF_PLAN_X = {"n": -1.0, "s": 1.0, "e": 1.0, "w": -1.0}
 WATER_UNDER = "water under the model"
@@ -220,8 +220,8 @@ def plan_span(plan):
 
 
 def plan_box(plan):
-    """(width, depth, lateral) of a house kit plan as the game stands it (HouseDoor.on_threshold(): full size, its door's foot on the side
-    line's middle, its door turned to the room): the width across, the depth past the door, and how far the middle of the width lies off the
+    """(width, depth, lateral) of a house kit plan as the game stands it (HouseDoor.on_threshold(): full size, its door's foot at the way's
+    window, its door turned to the room): the width across, the depth past the door, and how far the middle of the width lies off the
     door along the model's +X. Pure."""
     cos, sin = DOOR_TURN[plan["door_side"]]
     fx, _, fz = plan["door_foot"]
@@ -311,6 +311,22 @@ def lean_of(m, plate, rooms_at, exits):
         room = rooms_at.get((int(round(bx + sign * tx)), int(round(by + sign * ty))))
         closed.append(room is not None and (room, toward[(sign * tx, sign * ty)]) not in exits)
     return 0 if closed[0] == closed[1] else (-1 if closed[0] else 1)
+
+
+def door_of(sides, m, plate):
+    """Units along the side the door of front `m` stands off its middle: its way's window on the room's face (`sides`: way_records.sides()),
+    in the room's frame, stretched over the room's rectangle `plate` as the game draws it (HouseDoor.on_threshold()). Pure."""
+    from bake.planes import mouth_land as ml
+    window = way_records.window_of(sides.get(m["key"]) or {}, m["room"])
+    if not window or not window.get("at"):
+        raise ValueError("building front %s: no window of room %s to stand its plan's door at" % (m["key"], m["room"]))
+    axis = 1 if m["side"] in "ew" else 0
+    return float(window["at"][axis]) * (plate.get("part") or [ml.CELL, ml.CELL])[axis] / ml.CELL
+
+
+def plan_at(m):
+    """Units along the side the middle of front `m`'s plan stands: its door (door_of()) plus the plan's own offset off it (plan_box()). Pure."""
+    return m["door"] + ALONG_OF_PLAN_X[m["side"]] * m["plan"]
 
 
 def slides_of(at0, run):
@@ -457,10 +473,12 @@ def window(plate, m, box):
     from bake.planes import mouth_land as ml
     foot = (0.0, 0.0)
     hand = m.get("hand") or {}
-    if max(float(hand.get("width", 0.0)), float(hand.get("depth", 0.0))) >= ml.CELL:
+    plan = m.get("plan")
+    if plan is not None or max(float(hand.get("width", 0.0)), float(hand.get("depth", 0.0))) >= ml.CELL:
         width, depth = size_of(m)
         half = (plate.get("part") or [ml.CELL, ml.CELL])[0 if m["side"] in "ns" else 1] / 2.0
-        foot = (max(half, abs(float(hand.get("along", 0.0)))) + width / 2.0 + SIDE_PAD + MARGIN, depth + GAPS[-1] + MARGIN)
+        at = float(hand.get("along", 0.0)) if plan is None else plan_at(m)
+        foot = (max(half, abs(at)) + width / 2.0 + SIDE_PAD + MARGIN, depth + GAPS[-1] + MARGIN)
     return ml.window_of(plate, m["side"], box, WINDOW_IN, foot)
 
 
@@ -506,7 +524,7 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     hand = m.get("hand") or {}
     if hand:
         row["hand"] = dict(hand)
-    at0 = along_of(m, run, width) if plan is None else ALONG_OF_PLAN_X[m["side"]] * plan
+    at0 = along_of(m, run, width) if plan is None else plan_at(m)
     shares = SHRINK if plan is None else SHRINK[:1]
 
     def over(trial):
@@ -1056,7 +1074,7 @@ def one_house(fronts):
 
 
 INTERNAL = frozenset(("key", "room", "side", "dir", "look", "into", "space", "by", "lean", "only", "size", "model_file", "footprint",
-                      "unlaid", "by_land", "near_tall", "storeys", "ground_room"))
+                      "unlaid", "by_land", "near_tall", "storeys", "ground_room", "door"))
 
 
 def written(row):
@@ -1152,7 +1170,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     if people is None:
         raise ValueError("building fronts: no people (the people step's file, the bake's --people)")
     from bake.planes import mouth_land as ml
-    from bake.planes import entrance_fronts, small_seats
+    from bake.planes import aloft_fronts, entrance_fronts, house_faults, small_seats
     culture = functools.partial(people_of_front, people)
     frames = world.parsed("edges.json.gz").get("frames") if world.exists("edges.json.gz") else {}
     storeys = entrance_fronts.levels(frames)
@@ -1167,6 +1185,11 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
         if m["room"] in plates and "c" in plates[m["room"]]:
             m["lean"] = lean_of(m, plates[m["room"]], rooms_at, exits)
     mark_on_water(fronts)
+    sides_rows = way_records.sides(world.parsed("edges.json.gz"))
+    standing = {**plates, **aloft_fronts.frames(heights.get("fixed"))}
+    for m in fronts:
+        if "plan" in m and "c" in standing.get(m["room"], {}):
+            m["door"] = door_of(sides_rows, m, standing[m["room"]])
     mouth_keys = {(m["room"], m["side"]) for m in mouths}
     fronts += entrance_fronts.extra_fronts(edges, {(f["room"], f["side"]) for f in fronts} | mouth_keys
                                            | {(str(r.get("room")), str(r.get("side"))) for r in mouths_rows},
@@ -1200,7 +1223,6 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
                 held[win[0]:win[1], win[2]:win[3]] |= mask
     from bake.surface import desolation
     from bake.shared.world_io import read_raster
-    from bake.planes import aloft_fronts, house_faults
     spec = world.load("world.json").get("classes")
     classes = read_raster(world, spec, depth=4) if spec and world.exists(spec["file"]) else None
     water = world.load("water.json") if world.exists("water.json") else {}

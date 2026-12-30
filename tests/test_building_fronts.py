@@ -1148,9 +1148,11 @@ class Outside(unittest.TestCase):
 class Plans(unittest.TestCase):
     """A front whose outside is a house kit plan: the game stands the plan full size on its door, so the bake seats it there or not at all."""
 
-    def front(self, land_at=None):
+    def front(self, land_at=None, window_at=(8.0, 0.0)):
         m = {"key": "100:e|2:x", "room": "100", "side": "e", "piece": "hut", "space": "space:x", "hand": {"along": 4.0}}
         m = bf.fit_models([m], caps={}, smials=frozenset(), plans={"space:x": (9.0, 6.0, 1.0)})[0]
+        sides = {m["key"]: {"faces": {"a": {"room": "100", "dir": "east", "window": {"at": list(window_at)}}}}}
+        m["door"] = bf.door_of(sides, m, PLATE)
         win = bf.window(PLATE, m, BOX)
         j0, j1, i0, i1 = win
         ex, ny = _whole()
@@ -1162,6 +1164,17 @@ class Plans(unittest.TestCase):
         row = self.front()
         self.assertEqual((row["width"], row["depth"], row["along"]), (9.0, 6.0, 1.0))
         self.assertNotIn("slid", row)
+
+    def test_its_door_stands_at_the_ways_window_off_the_sides_middle(self):
+        for at in (5.25, -5.25):
+            row = self.front(window_at=(8.0, at))
+            self.assertEqual(row["along"], at + 1.0)
+            self.assertNotIn("slid", row)
+
+    def test_the_window_is_stretched_over_the_rooms_rectangle(self):
+        m = {"key": "k", "room": "100", "side": "w"}
+        sides = {"k": {"faces": {"a": {"room": "100", "window": {"at": [-8.0, -2.88]}}}}}
+        self.assertEqual(bf.door_of(sides, m, dict(PLATE, part=[16.0, 8.0])), -1.44)
 
     def test_it_is_never_shrunk_slid_or_stood_inside(self):
         row = self.front(lambda ex, ny: np.where(ex > ex.mean(), -40.0, 15.0))
