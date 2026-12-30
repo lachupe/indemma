@@ -1,7 +1,7 @@
 ---
 id: "FIX.1774"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,6 +12,8 @@ fast_check: "the named tests"
 deep_check: "landing gate"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1774 — Tharbad: a hut stands on top of the north gate, and a dark zigzag trench runs beside it
@@ -75,3 +77,9 @@ Checked against git: 8d8984495c (fix/bugfixing-joint-1225k) is part of origin/ma
 ## House kit check 2026-12-30
 
 Fix 6c205219ea is on main, reviewed as land. test_frame_land passes on tonight's world, and the furrow left over, FIX.1918, is done. No new picture.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
