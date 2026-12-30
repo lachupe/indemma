@@ -154,3 +154,7 @@ The architect, 30 December (c43b9a72acd8): the wall split for Moria is adopted: 
 ## Note 2026-12-30
 
 The architect, 30 December (36bfb7ceab14), on Moria's long roads: one continuous great-hall treatment along each built road (Hwain's, Durin's, Azaghal's, Mahal's and the others); cornice, base, openings and pier rhythm continuous at room seams. Break only at an evidenced threshold: chasm, exposed span, natural cave, collapse, gate or deliberate transition. No enclosing a bridge, shaft or open drop. Actual widths, entrances and direction changes stay; no generic panels.
+
+## Note 2026-12-30
+
+Durin's Gate trial, 30 December: first of two reviews said hold (a test limit the rubble breaks, stone tints not turned to linear light, joints and loose things without the right dust). All mended on feat/moria-durins-gate-1229 @ 0c417e0a62, with the brighter lantern and main merged. Second review started. No engine run yet: the test and the one picture batch wait for that review and for package bake1230e to land.
