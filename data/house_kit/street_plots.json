@@ -1,4 +1,5 @@
 {
+  "mume:11379534": {"frame": "space:tharbad", "side": "east", "design": "shuttered_house", "inset_m": 2, "request": "MAPEDIT.1803"},
   "mume:12905908": {"frame": "space:tharbad", "side": "north", "design": "shuttered_house", "request": "MAPEDIT.1508"},
   "mume:3061762": {"frame": "space:tharbad", "side": "north", "design": "white_house", "request": "MAPEDIT.1509"},
   "mume:7826068": {"frame": "space:tharbad", "side": "north", "design": "painted_house", "request": "MAPEDIT.1510"},
