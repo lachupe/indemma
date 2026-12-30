@@ -320,7 +320,24 @@ func may_go(record: Variant) -> bool:
 	var payload: Dictionary = TypedRead.dict(fields, "payload")
 	var store: String = TypedRead.text(payload, "store")
 	var key: String = TypedRead.text(payload, "key")
-	return shares.get(part_of(store, key), false) and not (store == ITEMS and ThingWords.private(key, TypedRead.dict(payload, "entry")))
+	return shares.get(part_of(store, key), false) and not spent(record) \
+		and not (store == ITEMS and ThingWords.private(key, TypedRead.dict(payload, "entry")))
+
+static func outdated(record: Variant) -> bool:
+	var payload: Dictionary = TypedRead.dict(TypedRead.dict_of(record), "payload")
+	var entry: Dictionary = TypedRead.dict(payload, "entry")
+	return TypedRead.text(payload, "store") == MOBS and MobDatabase.update_of(entry).get("sources") != entry.get("sources")
+
+static func current(record: Variant) -> Variant:
+	if not outdated(record):
+		return record
+	var made: Dictionary = (record as Dictionary).duplicate(true)
+	var payload: Dictionary = made["payload"]
+	payload["entry"] = MobDatabase.lasting(str(payload.get("key", "")), payload["entry"] as Dictionary)
+	return made
+
+static func spent(record: Variant) -> bool:
+	return outdated(record) and (TypedRead.dict(TypedRead.dict_of(current(record)), "payload").get("entry", {}) as Dictionary).is_empty()
 
 func settle_offer() -> void:
 	if not asked:
@@ -693,7 +710,7 @@ func send_next() -> void:
 	var records: Array = []
 	for path: String in batch:
 		var record: Variant = JsonFile.read(path)
-		records.append(record)
+		records.append(current(record))
 		if record is Dictionary and str(record.get("kind", "")) == "request":
 			batch_requests.append(str(record.get("id", "")))
 	if install_id.is_empty() or token.is_empty():
@@ -711,11 +728,16 @@ func shared_batch() -> Array[String]:
 		elif updates_wait <= 0.0:
 			updates.append(path)
 	var files: Array[String] = []
+	var stale: PackedStringArray = []
 	for path: String in requests + updates:
-		if may_go(JsonFile.read(path)):
+		var record: Variant = JsonFile.read(path)
+		if spent(record):
+			stale.append(path)
+		elif may_go(record):
 			files.append(path)
 			if files.size() == BATCH:
 				break
+	leave(stale, {})
 	return files
 
 func kind_of(path: String) -> String:

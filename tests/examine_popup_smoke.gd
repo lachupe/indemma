@@ -353,7 +353,7 @@ func run() -> void:
 	app.thing_card.take_figure(ORC, verb_of(app.thing_card.figure_verbs(ORC), &"examine"))
 	await orc_reply()
 	check(not popup.as_doll and not popup.doll.visible and not popup.gear_head.visible, "another figure opens on the list again; no gear, no Doll button")
-	check(popup.up() and popup.title.text == "A big orc" and popup.condition_line.text == "The big orc is in an excellent condition."
+	check(popup.up() and popup.title.text == "A big orc" and popup.condition_line.text == "The big orc is in an excellent condition." and popup.description_line.text == "A big, ugly orc with yellow teeth."
 		and item_lines().is_empty(), "a creature's card: its name, its condition line, no gear: %s / %s" % [popup.title.text, popup.condition_line.text])
 	# No timer: it stays however long the pointer is away.
 	popup.step(1000.0)

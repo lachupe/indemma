@@ -4868,15 +4868,13 @@
   },
   "cup": {
    "at": "2026-10-03",
-   "description": "It is full of a clear liquid.",
    "keywords": [
     "cup"
    ],
    "kind": "carried",
    "names": [
     "a cup"
-   ],
-   "with": "examine cup"
+   ]
   },
   "cup of thistle tea": {
    "at": "2026-02-18",
@@ -4988,7 +4986,6 @@
   },
   "dark coloured flask": {
    "at": "2026-10-03",
-   "description": "It is full of a black liquid.",
    "keywords": [
     "flask"
    ],
@@ -4998,8 +4995,7 @@
    ],
    "slots": [
     "belt"
-   ],
-   "with": "examine flask"
+   ]
   },
   "dark curved sword": {
    "at": "2020-05-10",
@@ -11290,7 +11286,6 @@
   },
   "line:a circular stone well has been built here": {
    "at": "2026-10-10",
-   "description": "It is full of a clear liquid.",
    "keywords": [
     "well"
    ],
@@ -11299,12 +11294,10 @@
    "rooms": [
     "mume:6856793",
     "mume:1680494"
-   ],
-   "with": "examine well"
+   ]
   },
   "line:a clear spring babbles as cool water trickles out of the ground": {
    "at": "2026-12-26",
-   "description": "It is full of a clear liquid.",
    "keywords": [
     "spring"
    ],
@@ -11312,8 +11305,7 @@
    "line": "A clear spring babbles as cool water trickles out of the ground.",
    "rooms": [
     "mume:10112450"
-   ],
-   "with": "examine spring"
+   ]
   },
   "line:a dense carpet of blue flowers dip their heads in the breeze": {
    "at": "2026-10-10",
@@ -11603,7 +11595,6 @@
   },
   "line:an amber-coloured pint of ale sits here in a large frosty mug": {
    "at": "2026-10-10",
-   "description": "It is full of a brown liquid.",
    "keywords": [
     "pint"
    ],
@@ -11611,8 +11602,7 @@
    "line": "An amber-coloured pint of ale sits here in a large frosty mug.",
    "rooms": [
     "mume:15795058"
-   ],
-   "with": "examine pint"
+   ]
   },
   "line:an old signpost stands next to a junction in the road": {
    "at": "2026-12-29",
@@ -11629,7 +11619,6 @@
   },
   "line:the water of a tiny stream flows softly over the rocks here": {
    "at": "2026-10-10",
-   "description": "It is full of a clear liquid.",
    "keywords": [
     "water"
    ],
@@ -11637,8 +11626,7 @@
    "line": "The water of a tiny stream flows softly over the rocks here.",
    "rooms": [
     "mume:13212455"
-   ],
-   "with": "examine water"
+   ]
   },
   "line:there is a large sign attached to the wall near the entrance": {
    "at": "2026-12-29",

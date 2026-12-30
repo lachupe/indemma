@@ -45,6 +45,22 @@ func part_taken_back(share: FindsShare, one: Dictionary) -> void:
 	share.send_next()
 	check(share.busy.is_empty() and share.batch.is_empty(), "the avatar alone: a round of the sender sends nothing and is no error")
 	share.set_shares(DataProgramDialog.all_of(true))
+	share.queue_update("mobs", "an orc", {"sources": {"seen": [{"rooms": ["mume:1"], "flags": ["hidden"]}]}}, "")
+	share.queue_update("mobs", "a man", {"sources": {"examined": [{"description": "A man.\nA man is in an excellent condition."}]}}, "")
+	share.queue_update("mobs", "a cat", {"sources": {"examined": [{"description": "A cat.", "equipment": []}]}}, "")
+	share.queue_update("mobs", "a dog", {"model": {"archetype": "dog", "by": "hand"}, "sources": {"seen": [{"rooms": ["mume:1"]}],
+		"examined": [{"description": "A dog.\nA dog is in an excellent condition.", "looked_at": 1}]}}, "")
+	share.drop_unshared()
+	var sent: Dictionary = {}
+	for path: String in share.shared_batch():
+		var payload: Dictionary = FindsShare.current(JsonFile.read(path))["payload"]
+		sent[payload["key"]] = payload["entry"]
+	check(sent.keys().size() == 3 and sent.has("a cat") and not sent.has("an orc") and share.outbox().size() == 3,
+		"FIX.2400: a queued old-shape update with nothing lasting is dropped: %s" % [sent.keys()])
+	check(sent.get("a man") == {"sources": {"examined": [{"description": "A man.", "equipment": []}]}}
+		and sent.get("a dog") == {"sources": {"examined": [{"description": "A dog.", "equipment": []}]}, "model": {"archetype": "dog", "by": "hand"}},
+		"one with a good examine or a hand's model goes in the new shape: %s" % [sent])
+	share.leave(PackedStringArray(share.outbox()), {})
 
 const STORED: Array[Array] = [["rooms", "mume:1", FindsShare.ROOMS], ["exits", "mume:1/north", FindsShare.EXITS], ["items", "engraved broadsword", FindsShare.ITEMS],
 	["mobs", "an orc", FindsShare.MOBS], ["items", "line:a well is here", FindsShare.OBJECTS]]

@@ -146,7 +146,7 @@ func room_checks() -> void:
 	check(str(app.sent) == str(["examine rat"]), "The creature is asked first: %s" % str(app.sent))
 	tick()
 	check(app.sent.size() == 1, "Nothing more goes while a look waits for its reply")
-	answer("A big grey rat, its whiskers twitching.")
+	answer("A big grey rat, its whiskers twitching.\nA giant rat is in an excellent condition.")
 	check(str(db.entry("giant rat").get("description", "")) == "A big grey rat, its whiskers twitching.", "The creature's reply is in the mob database")
 	tick()
 	check(app.sent.back() == "examine chest", "then the first object")
@@ -200,7 +200,7 @@ func room_checks() -> void:
 func known_checks() -> void:
 	collector.exits.entries["mume:200"] = {"north": {"description": "Known already."}}
 	collector.items.entries[ItemDatabase.object_key("A stone bench stands here.")] = {"description": "Cold stone."}
-	db.record_examined("grey wolf", "examine wolf", "wolf", "A lean grey wolf with yellow eyes, watching you.")
+	db.record_examined("grey wolf", "examine wolf", "wolf", "A lean grey wolf with yellow eyes, watching you.\nA grey wolf is in an excellent condition.")
 	chars.apply_set([{"id": 10, "name": "a grey wolf", "type": "npc"}, {"id": 11, "name": "a brown bear", "type": "npc"}])
 	package("Room.Info", {"id": 200, "exits": {"n": {"id": 201}, "s": {"id": 202}}})
 	package("MMapper.Room.Contents", {"serverId": 200, "objects": [object(0, "A stone bench stands here."), object(1, CHEST, "chest"),
@@ -440,6 +440,7 @@ func private_words_checks() -> void:
 		store.record_object("An elf stands here.", "mume:1", "elf", "examine elf", "Fair and tall.\n%s\n<wielded> a longsword" % state)
 	store.record_object("Somebody is here.", "mume:1", "me", "examine me", "OB: 20%, DB: 26%, PB: 22%, Armour: 19%.")
 	store.record_item("a leather pouch", "", "pouch", "examine pouch", "In a leather pouch (carried):\na ring")
+	store.record_object("A large oak table stands here.", "mume:1", "table", "examine table", "On the large oak table (here):\na mug\nIt is full of a clear liquid.")
 	check(store.entries.is_empty(), "corpses, boards, the living, a score and mere contents are not kept: %s" % str(store.entries.keys()))
 	store.record_object("A wooden chest stands here.", "mume:1", "chest", "examine chest", "A chest of oak.\nIn a wooden chest (here):\na golden ring")
 	check_eq(str(store.entries["line:a wooden chest stands here"]["description"]), "A chest of oak.", "of a chest its looks are kept, not what lies in it")
@@ -454,7 +455,7 @@ func private_words_checks() -> void:
 
 ## A word guessed from an object's line that a creature answers to is not used.
 func collision_checks() -> void:
-	db.record_examined("giant rat", "examine rat", "rat", "A big grey rat, its whiskers twitching.")
+	db.record_examined("giant rat", "examine rat", "rat", "A big grey rat, its whiskers twitching.\nA giant rat is in an excellent condition.")
 	chars.apply_set([{"id": 20, "name": "a giant rat", "type": "npc"}])
 	package("Room.Info", {"id": 500, "exits": {}})
 	package("MMapper.Room.Contents", {"serverId": 500, "objects": [object(0, "The statue of a rotting rat lies here.")]})
@@ -762,5 +763,5 @@ func week_checks() -> void:
 	clock.advance(2.0 * day)
 	enter_named(304, 5, "a red stag")
 	check(collector.commands() == PackedStringArray(["examine stag"]), "FIX.1082: eight days on it is asked again: %s" % str(collector.commands()))
-	db.record_examined("grey fox", "examine fox", "fox", "A lean grey fox with yellow eyes, watching you.")
+	db.record_examined("grey fox", "examine fox", "fox", "A lean grey fox with yellow eyes, watching you.\nA grey fox is in an excellent condition.")
 	check(db.looked_recently("grey fox"), "FIX.1082: a look by the player counts as well")

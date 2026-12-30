@@ -323,7 +323,16 @@
     "examined": [
      {
       "at": "2026-12-27",
-      "description": "This dwarf putters happily around his shop, examining inventory and moving\nboxes from one pile to another. He is friendly and eager to help, though a bit\ndisorganized.\nAlthof the shopkeeper is in an excellent condition.\nAlthof the shopkeeper is using:\n<held>               a shop key\n<worn on head>       a grey wool hat (used)\n<worn on body>       a chequered shirt (well-maintained)\n<worn on legs>       a plain pair of pants (flawless)\n<worn on feet>       a black pair of padded boots (satisfactory)\n<worn on finger>     a ring\n<worn as belt>       a plain leather belt",
+      "description": "This dwarf putters happily around his shop, examining inventory and moving\nboxes from one pile to another. He is friendly and eager to help, though a bit\ndisorganized.",
+      "equipment": [
+       "<held>               a shop key",
+       "<worn on head>       a grey wool hat",
+       "<worn on body>       a chequered shirt",
+       "<worn on legs>       a plain pair of pants",
+       "<worn on feet>       a black pair of padded boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a plain leather belt"
+      ],
       "keywords": [
        "shopkeeper"
       ],
@@ -1403,7 +1412,8 @@
     "examined": [
      {
       "at": "2026-10-10",
-      "description": "A badger is wandering about his business, which only he knows. Two large eyes\nupon his curious black and white face consider you for a moment and then turn\naway to more pressing matters.\nA badger is in an excellent condition.",
+      "description": "A badger is wandering about his business, which only he knows. Two large eyes\nupon his curious black and white face consider you for a moment and then turn\naway to more pressing matters.",
+      "equipment": [],
       "keywords": [
        "badger"
       ],
@@ -1761,7 +1771,14 @@
     "examined": [
      {
       "at": "2026-12-18",
-      "description": "A fairly short man, Barliman Butterbur looks tired from work. His red cheeks suggest a rather happy if busy life. Having lived all his life in Bree, he is rather suspicious of strangers, especially in these strange times.\nBarliman is in an excellent condition.\nBarliman is using:\n<worn on body>       a white shirt (well-maintained)\n<worn on legs>       a pair of soft leather trousers (satisfactory)\n<worn on feet>       a pair of rigid leather boots (flawless)\n<worn on finger>     a ring\n<worn as belt>       a studded leather belt",
+      "description": "A fairly short man, Barliman Butterbur looks tired from work. His red cheeks suggest a rather happy if busy life. Having lived all his life in Bree, he is rather suspicious of strangers, especially in these strange times.",
+      "equipment": [
+       "<worn on body>       a white shirt",
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a studded leather belt"
+      ],
       "keywords": [
        "butterbur"
       ],
@@ -1812,7 +1829,14 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "A tired looking Bartender who hates trouble in his bar.\nA barman is in an excellent condition.\nA barman is using:\n<worn on body>       a black shirt (worn)\n<worn on legs>       a black pair of pants (flawless)\n<worn on feet>       a pair of high boots (well-maintained)\n<worn on finger>     a ring\n<worn as belt>       a brown leather belt",
+      "description": "A tired looking Bartender who hates trouble in his bar.",
+      "equipment": [
+       "<worn on body>       a black shirt",
+       "<worn on legs>       a black pair of pants",
+       "<worn on feet>       a pair of high boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a brown leather belt"
+      ],
       "keywords": [
        "barman"
       ],
@@ -2023,7 +2047,8 @@
     "examined": [
      {
       "at": "2026-10-03",
-      "description": "This beagle seems perfectly suited for hunting small prey like game birds or\nrabbits. It seems eager to please.\nA beagle is in an excellent condition.",
+      "description": "This beagle seems perfectly suited for hunting small prey like game birds or\nrabbits. It seems eager to please.",
+      "equipment": [],
       "keywords": [
        "beagle"
       ],
@@ -2266,7 +2291,10 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "The beggar looks like she is fed up with life.\nA beggar is in an excellent condition.\nA beggar is using:\n<worn as belt>       a plain leather belt",
+      "description": "The beggar looks like she is fed up with life.",
+      "equipment": [
+       "<worn as belt>       a plain leather belt"
+      ],
       "keywords": [
        "beggar"
       ],
@@ -3092,7 +3120,8 @@
     "examined": [
      {
       "at": "2026-10-10",
-      "description": "You see an ugly creature with sharp claws and long fangs, which are aiming for\nyour throat.\nA bloodthirsty bat is in an excellent condition.",
+      "description": "You see an ugly creature with sharp claws and long fangs, which are aiming for\nyour throat.",
+      "equipment": [],
       "keywords": [
        "bat"
       ],
@@ -3421,7 +3450,8 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "It seems to be a young, playful pig at this age, but in a year or so this will\nbe an aggressive beast.\nA boar cub is in an excellent condition.",
+      "description": "It seems to be a young, playful pig at this age, but in a year or so this will\nbe an aggressive beast.",
+      "equipment": [],
       "keywords": [
        "cub"
       ],
@@ -4441,7 +4471,8 @@
     "examined": [
      {
       "at": "2026-12-27",
-      "description": "This reddish-brown fox is about thirty inches long from head to body, with a\nfifteen-inch long white-tipped tail. The animal has a reputation for cunning\nand intelligence, as it has well developed senses of sight, smell and hearing.\nIt is an omnivorous creature, feeding on birds, squirrels, insects, hares and\nvegetation; voles appear to be its preferred nourishment.\nA brown fox is in an excellent condition.",
+      "description": "This reddish-brown fox is about thirty inches long from head to body, with a\nfifteen-inch long white-tipped tail. The animal has a reputation for cunning\nand intelligence, as it has well developed senses of sight, smell and hearing.\nIt is an omnivorous creature, feeding on birds, squirrels, insects, hares and\nvegetation; voles appear to be its preferred nourishment.",
+      "equipment": [],
       "keywords": [
        "fox"
       ],
@@ -5049,7 +5080,8 @@
     "examined": [
      {
       "at": "2026-10-10",
-      "description": "It is, on closer inspection, not really an animal, but a variable number of\nbrightly-coloured, translucent planes of breathtaking beauty and delicacy. The\nplanes pulse, waver, sometimes disappear, but are always replaced by another.\nNone of the planes move, but through continuous replacement, the butterfly\ndoes, in random sweeps.\nA butterfly is in an excellent condition.",
+      "description": "It is, on closer inspection, not really an animal, but a variable number of\nbrightly-coloured, translucent planes of breathtaking beauty and delicacy. The\nplanes pulse, waver, sometimes disappear, but are always replaced by another.\nNone of the planes move, but through continuous replacement, the butterfly\ndoes, in random sweeps.",
+      "equipment": [],
       "keywords": [
        "butterfly"
       ],
@@ -5968,7 +6000,16 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "This burly fellow looks around him with an air of indifference. He is ready to\nfight on your side, for the right price; but he seems equally ready to defend\nhimself from troublemakers.\nA citizen mercenary is in an excellent condition.\nA citizen mercenary is using:\n<wielded>            a longsword (flawless)\n<worn on body>       a rigid leather breastplate (worn)\n<worn on legs>       a violet pair of pants (worn)\n<worn on feet>       a pair of rigid leather boots (satisfactory)\n<worn on finger>     a ring\n<worn as belt>       a black leather belt\n<worn on belt>       a lit lantern",
+      "description": "This burly fellow looks around him with an air of indifference. He is ready to\nfight on your side, for the right price; but he seems equally ready to defend\nhimself from troublemakers.",
+      "equipment": [
+       "<wielded>            a longsword",
+       "<worn on body>       a rigid leather breastplate",
+       "<worn on legs>       a violet pair of pants",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a black leather belt",
+       "<worn on belt>       a lit lantern"
+      ],
       "keywords": [
        "mercenary"
       ],
@@ -6019,7 +6060,14 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "The clerk is an average sized man with thick, brown hair and glasses. Sitting\nbehind a small wooden bench, he seems completely lost in a book and just points\nhis finger towards a sign on the wall when you approach.\nThe clerk is in an excellent condition.\nThe clerk is using:\n<worn on body>       a chequered shirt (flawless)\n<worn on legs>       a pair of soft leather trousers (marred)\n<worn on feet>       a pair of sandals (flawless)\n<worn on finger>     a ring\n<worn as belt>       a spotted leather belt",
+      "description": "The clerk is an average sized man with thick, brown hair and glasses. Sitting\nbehind a small wooden bench, he seems completely lost in a book and just points\nhis finger towards a sign on the wall when you approach.",
+      "equipment": [
+       "<worn on body>       a chequered shirt",
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a pair of sandals",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a spotted leather belt"
+      ],
       "keywords": [
        "clerk"
       ],
@@ -6068,7 +6116,19 @@
     "examined": [
      {
       "at": "2026-12-18",
-      "description": "This is a rather small dwarf with a large red nose. His face is covered in a thick and curly beard and he is fully dressed in a single colour as is custom for the dwarves of the Blue Mountains. His build is stoutly muscled and it definitely seems like he is fond of drink from the stench about him.\nClint is in an excellent condition.\nClint is using:\n<worn on forearm>    a wooden target shield (satisfactory)\n<worn on head>       a blue hood (used)\n<worn on body>       a blue shirt (neglected)\n<worn about body>    a blue cloak (worn)\n<worn on arms>       a blue pair of sleeves (satisfactory)\n<worn on legs>       a blue pair of pants (marred)\n<worn on feet>       a pair of soft leather boots (flawless)\n<worn on finger>     a ring\n<worn as belt>       a blue leather belt\n<worn on belt>       a lit lantern",
+      "description": "This is a rather small dwarf with a large red nose. His face is covered in a thick and curly beard and he is fully dressed in a single colour as is custom for the dwarves of the Blue Mountains. His build is stoutly muscled and it definitely seems like he is fond of drink from the stench about him.",
+      "equipment": [
+       "<worn on forearm>    a wooden target shield",
+       "<worn on head>       a blue hood",
+       "<worn on body>       a blue shirt",
+       "<worn about body>    a blue cloak",
+       "<worn on arms>       a blue pair of sleeves",
+       "<worn on legs>       a blue pair of pants",
+       "<worn on feet>       a pair of soft leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a blue leather belt",
+       "<worn on belt>       a lit lantern"
+      ],
       "keywords": [
        "clint"
       ],
@@ -6299,7 +6359,17 @@
     "examined": [
      {
       "at": "2026-10-11",
-      "description": "An impressive set of grey-peppered sideburns frame the face of this middle-aged\nman. He is a tall and broad, with a well-chiseled chin, wide mouth, and a set\nof piercing pale blue eyes. He is clad in dark leather with a gleaming metal\nbreastplate and is able to stand straight and true. He is skilled and commands\nthe forces of Fornost against the evils found in the north.\nThe Commandant is in an excellent condition.\nThe Commandant is using:\n<wielded>            a broadsword (flawless)\n<held>               a Fornost gate key\n<worn on body>       a fine metal breastplate (satisfactory)\n<worn about body>    a plain cloak (well-maintained)\n<worn on arms>       a fine pair of rigid leather sleeves (used)\n<worn on legs>       a fine pair of rigid leather trousers (flawless)\n<worn on feet>       a fine pair of rigid leather boots (neglected)\n<worn on finger>     a ring",
+      "description": "An impressive set of grey-peppered sideburns frame the face of this middle-aged\nman. He is a tall and broad, with a well-chiseled chin, wide mouth, and a set\nof piercing pale blue eyes. He is clad in dark leather with a gleaming metal\nbreastplate and is able to stand straight and true. He is skilled and commands\nthe forces of Fornost against the evils found in the north.",
+      "equipment": [
+       "<wielded>            a broadsword",
+       "<held>               a Fornost gate key",
+       "<worn on body>       a fine metal breastplate",
+       "<worn about body>    a plain cloak",
+       "<worn on arms>       a fine pair of rigid leather sleeves",
+       "<worn on legs>       a fine pair of rigid leather trousers",
+       "<worn on feet>       a fine pair of rigid leather boots",
+       "<worn on finger>     a ring"
+      ],
       "keywords": [
        "commandant"
       ],
@@ -6438,7 +6508,8 @@
     "examined": [
      {
       "at": "2026-10-10",
-      "description": "This long-horned cow has a long shaggy double coat of red hair. Her coat is so\nwoolly that it allows her to be able to withstand the cold and rain with ease.\nA pair of curved horns sweep out from her head, pointing upwards.\nA shaggy cow is in an excellent condition.",
+      "description": "This long-horned cow has a long shaggy double coat of red hair. Her coat is so\nwoolly that it allows her to be able to withstand the cold and rain with ease.\nA pair of curved horns sweep out from her head, pointing upwards.",
+      "equipment": [],
       "keywords": [
        "cow"
       ],
@@ -6655,7 +6726,8 @@
     "examined": [
      {
       "at": "2026-12-26",
-      "description": "Bearing numerous scars and a pronounced limp, this malnourished animal is an\nunfortunate victim of the cruelties of this land. Seeking only to spend its\ndays finding fresh grasses and clear water, it is often harassed by predators.\nA crippled deer is in very bad shape.",
+      "description": "Bearing numerous scars and a pronounced limp, this malnourished animal is an\nunfortunate victim of the cruelties of this land. Seeking only to spend its\ndays finding fresh grasses and clear water, it is often harassed by predators.",
+      "equipment": [],
       "keywords": [
        "deer"
       ],
@@ -7082,7 +7154,8 @@
     "examined": [
      {
       "at": "2026-12-11",
-      "description": "This rabbit has short legs, a rather small tail and short, dark ears. The creature is coloured dark-grey to brown with its underparts white. It is about thirteen inches long and weighs about two pounds.\nA cute, bouncing rabbit is in an excellent condition.",
+      "description": "This rabbit has short legs, a rather small tail and short, dark ears. The creature is coloured dark-grey to brown with its underparts white. It is about thirteen inches long and weighs about two pounds.",
+      "equipment": [],
       "keywords": [
        "rabbit"
       ],
@@ -7877,7 +7950,8 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "The horse, with big eyes and a beautiful black mane, looks like it has not been\ncompletely tamed yet.\nA horse is in an excellent condition.",
+      "description": "The horse, with big eyes and a beautiful black mane, looks like it has not been\ncompletely tamed yet.",
+      "equipment": [],
       "keywords": [
        "horse"
       ],
@@ -9204,7 +9278,13 @@
     "examined": [
      {
       "at": "2026-12-27",
-      "description": "This is a very young dwarf; he has not even grown a beard yet. He is surrounded\nwith attention wherever he goes, for the dwarves dwindle as a people, and so\nfew are born to replace them.\nA dwarven child is in an excellent condition.\nA dwarven child is using:\n<held>               a wooden top\n<worn on body>       a plain shirt (flawless)\n<worn on legs>       a plain pair of pants (satisfactory)\n<worn on feet>       a pair of soft leather boots (used)",
+      "description": "This is a very young dwarf; he has not even grown a beard yet. He is surrounded\nwith attention wherever he goes, for the dwarves dwindle as a people, and so\nfew are born to replace them.",
+      "equipment": [
+       "<held>               a wooden top",
+       "<worn on body>       a plain shirt",
+       "<worn on legs>       a plain pair of pants",
+       "<worn on feet>       a pair of soft leather boots"
+      ],
       "keywords": [
        "child"
       ],
@@ -9508,7 +9588,11 @@
     "examined": [
      {
       "at": "2026-12-28",
-      "description": "The stocky dwarven female seems like she is accustomed to hardship. Living with\nthe brashness of miners has made her formidable indeed. You decide that this\nfemale is not the kind that will giggle and run off if you accost her, she will\nmore likely punch you in the face.\nA dwarven female is in an excellent condition.\nA dwarven female is using:\n<worn on legs>       a pair of soft leather trousers (used)\n<worn on feet>       a pair of sandals (used)",
+      "description": "The stocky dwarven female seems like she is accustomed to hardship. Living with\nthe brashness of miners has made her formidable indeed. You decide that this\nfemale is not the kind that will giggle and run off if you accost her, she will\nmore likely punch you in the face.",
+      "equipment": [
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a pair of sandals"
+      ],
       "keywords": [
        "female"
       ],
@@ -9968,7 +10052,15 @@
     "examined": [
      {
       "at": "2026-12-27",
-      "description": "The sergeant is a sturdy young dwarf with a full dark beard. He seems cheerful\nby nature, but is well trained, confident in his authority, and ready to give\nsavage battle at a moment's notice if the security of the dwarves or their king\ndemands it.\nA dwarven sergeant is in an excellent condition.\nA dwarven sergeant is using:\n<wielded>            a battle axe (well-maintained)\n<worn on body>       a guardsman's shirt (satisfactory)\n<worn on legs>       a pair of guardsman's pants (worn)\n<worn on feet>       a sturdy pair of rigid leather boots (flawless)\n<worn around neck>   a sergeant's brooch\n<worn as belt>       a plain leather belt",
+      "description": "The sergeant is a sturdy young dwarf with a full dark beard. He seems cheerful\nby nature, but is well trained, confident in his authority, and ready to give\nsavage battle at a moment's notice if the security of the dwarves or their king\ndemands it.",
+      "equipment": [
+       "<wielded>            a battle axe",
+       "<worn on body>       a guardsman's shirt",
+       "<worn on legs>       a pair of guardsman's pants",
+       "<worn on feet>       a sturdy pair of rigid leather boots",
+       "<worn around neck>   a sergeant's brooch",
+       "<worn as belt>       a plain leather belt"
+      ],
       "keywords": [
        "sergeant"
       ],
@@ -10492,7 +10584,19 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "A tall and strong Dúnadan soldier on watch duty.\nA Dúnadan gateguard is in an excellent condition.\nA Dúnadan gateguard is using:\n<wielded>            a falchion (used)\n<worn as shield>     a large metal full shield (used)\n<worn on head>       a sturdy, soft leather helmet (used)\n<worn on body>       a guardsman's shirt (used)\n<worn on hands>      a sturdy pair of rigid leather gloves (worn)\n<worn on legs>       a pair of guardsman's pants (flawless)\n<worn on feet>       a sturdy pair of rigid leather boots (used)\n<worn on finger>     a ring\n<worn as belt>       a plain leather belt\n<worn on belt>       a lantern",
+      "description": "A tall and strong Dúnadan soldier on watch duty.",
+      "equipment": [
+       "<wielded>            a falchion",
+       "<worn as shield>     a large metal full shield",
+       "<worn on head>       a sturdy, soft leather helmet",
+       "<worn on body>       a guardsman's shirt",
+       "<worn on hands>      a sturdy pair of rigid leather gloves",
+       "<worn on legs>       a pair of guardsman's pants",
+       "<worn on feet>       a sturdy pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a plain leather belt",
+       "<worn on belt>       a lantern"
+      ],
       "keywords": [
        "gateguard"
       ],
@@ -10574,7 +10678,21 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "Strong in stature, he stands before you clothed in sturdy armour with his\ntrusty sword by his side. He stands almost six feet tall with dark hair and a\nstern look on his face.\nA Dúnadan soldier is in an excellent condition.\nA Dúnadan soldier is using:\n<wielded>            a sabre (satisfactory)\n<worn as shield>     a full metal shield (flawless)\n<worn on head>       a rigid leather helmet (well-maintained)\n<worn on body>       a sturdy, rigid leather breastplate (worn)\n<worn about body>    a blue cloak (well-maintained)\n<worn on arms>       a pair of rigid leather sleeves (neglected)\n<worn on hands>      a sturdy pair of rigid leather gloves (satisfactory)\n<worn on legs>       a pair of rigid leather trousers (satisfactory)\n<worn on feet>       a fine pair of rigid leather boots (well-maintained)\n<worn on finger>     a ring\n<worn as belt>       a blue leather belt\n<worn on belt>       a lit hooded brass lantern",
+      "description": "Strong in stature, he stands before you clothed in sturdy armour with his\ntrusty sword by his side. He stands almost six feet tall with dark hair and a\nstern look on his face.",
+      "equipment": [
+       "<wielded>            a sabre",
+       "<worn as shield>     a full metal shield",
+       "<worn on head>       a rigid leather helmet",
+       "<worn on body>       a sturdy, rigid leather breastplate",
+       "<worn about body>    a blue cloak",
+       "<worn on arms>       a pair of rigid leather sleeves",
+       "<worn on hands>      a sturdy pair of rigid leather gloves",
+       "<worn on legs>       a pair of rigid leather trousers",
+       "<worn on feet>       a fine pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a blue leather belt",
+       "<worn on belt>       a lit hooded brass lantern"
+      ],
       "keywords": [
        "soldier"
       ],
@@ -10646,7 +10764,8 @@
     "examined": [
      {
       "at": "2026-10-10",
-      "description": "This large bird of prey has a powerful curved beak, strong talons and a\nwingspan of seven feet. In flight it uses air currents and thermals to soar in\nits hunt for food. It flies with its wings outstretched and its feathers\nslightly separated and upturned.\nAn eagle is in an excellent condition.",
+      "description": "This large bird of prey has a powerful curved beak, strong talons and a\nwingspan of seven feet. In flight it uses air currents and thermals to soar in\nits hunt for food. It flies with its wings outstretched and its feathers\nslightly separated and upturned.",
+      "equipment": [],
       "keywords": [
        "eagle"
       ],
@@ -11490,7 +11609,8 @@
     "examined": [
      {
       "at": "2026-10-10",
-      "description": "This proud elk cow is the queen of the forest. She does not like to be\ndisturbed.\nAn elk cow is in an excellent condition.",
+      "description": "This proud elk cow is the queen of the forest. She does not like to be\ndisturbed.",
+      "equipment": [],
       "keywords": [
        "cow"
       ],
@@ -14847,7 +14967,18 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "The officer looks like a man you wouldn't want to tangle with.\nAn experienced Dúnadan officer is in an excellent condition.\nAn experienced Dúnadan officer is using:\n<wielded>            a longsword (flawless)\n<worn as shield>     a large wooden full shield (flawless)\n<worn on head>       a soft leather helmet (flawless)\n<worn on body>       a metal breastplate (used)\n<worn on legs>       a fine pair of soft leather trousers (well-maintained)\n<worn on feet>       a fine pair of soft leather boots (flawless)\n<worn on finger>     a ring\n<worn as belt>       a blue leather belt\n<worn on belt>       a lit hooded brass lantern",
+      "description": "The officer looks like a man you wouldn't want to tangle with.",
+      "equipment": [
+       "<wielded>            a longsword",
+       "<worn as shield>     a large wooden full shield",
+       "<worn on head>       a soft leather helmet",
+       "<worn on body>       a metal breastplate",
+       "<worn on legs>       a fine pair of soft leather trousers",
+       "<worn on feet>       a fine pair of soft leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a blue leather belt",
+       "<worn on belt>       a lit hooded brass lantern"
+      ],
       "keywords": [
        "officer"
       ],
@@ -15166,7 +15297,8 @@
     "examined": [
      {
       "at": "2026-12-27",
-      "description": "This small brown and white deer nibbles at the vegetation, glancing up every\nfew seconds to look for danger with its liquid brown eyes.\nA fallow deer is in an excellent condition.",
+      "description": "This small brown and white deer nibbles at the vegetation, glancing up every\nfew seconds to look for danger with its liquid brown eyes.",
+      "equipment": [],
       "keywords": [
        "deer"
       ],
@@ -15286,7 +15418,18 @@
     "examined": [
      {
       "at": "2026-10-10",
-      "description": "An old man is here, leaning on his walking-stick. His dark skin and blue eyes\nstand as a contrast to his shoulder-long white hair. His face is covered by a\nlong grey beard, hanging almost down to his chest. A weary expression on his\nface makes him look older than he really is, but the faint glow that can be\nseen in his eyes suggests that this man still has things undone in life.\nFardur is in an excellent condition.\nFardur is using:\n<held>               a walking stick\n<worn on body>       a white shirt (flawless)\n<worn about body>    a brown cloak (well-maintained)\n<worn on legs>       a grey pair of pants (worn)\n<worn on feet>       a sturdy pair of soft leather boots (worn)\n<worn on finger>     a ring\n<worn as belt>       a grey leather belt\n<worn on belt>       a hunting knife (well-maintained)\n<worn on belt>       a lantern",
+      "description": "An old man is here, leaning on his walking-stick. His dark skin and blue eyes\nstand as a contrast to his shoulder-long white hair. His face is covered by a\nlong grey beard, hanging almost down to his chest. A weary expression on his\nface makes him look older than he really is, but the faint glow that can be\nseen in his eyes suggests that this man still has things undone in life.",
+      "equipment": [
+       "<held>               a walking stick",
+       "<worn on body>       a white shirt",
+       "<worn about body>    a brown cloak",
+       "<worn on legs>       a grey pair of pants",
+       "<worn on feet>       a sturdy pair of soft leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a grey leather belt",
+       "<worn on belt>       a hunting knife",
+       "<worn on belt>       a lantern"
+      ],
       "keywords": [
        "guide"
       ],
@@ -15466,7 +15609,8 @@
     "examined": [
      {
       "at": "2026-12-26",
-      "description": "The belly of this fat rabbit touches the ground and it doesn't even seem to\nnotice you approach.\nA fat rabbit is in an excellent condition.",
+      "description": "The belly of this fat rabbit touches the ground and it doesn't even seem to\nnotice you approach.",
+      "equipment": [],
       "keywords": [
        "rabbit"
       ],
@@ -18183,7 +18327,8 @@
     "examined": [
      {
       "at": "2026-12-26",
-      "description": "Standing as tall as most men this huge beast of a warg is a nightmare of fangs,\ntalons and fur. Its yellow eyes are bloodstained and its huge jaw hangs open,\nas if it is sniffing its prey close by.\nA great black warg is in an excellent condition.",
+      "description": "Standing as tall as most men this huge beast of a warg is a nightmare of fangs,\ntalons and fur. Its yellow eyes are bloodstained and its huge jaw hangs open,\nas if it is sniffing its prey close by.",
+      "equipment": [],
       "keywords": [
        "warg"
       ],
@@ -18790,7 +18935,22 @@
     "examined": [
      {
       "at": "2026-12-26",
-      "description": "Although Lindon is mostly free from the creatures of Sauron, Elves can still be\nfound hunting along the borders of their land. This is an experienced hunter\nbefore you, tall but stealthy in his movements. His skill in tracking has been\nhoned over several ages, and his speed with the blade sharpened through many\nbattles. Those that become his prey are hunted down swiftly and without mercy.\nA grey-cloaked elven huntsman is in an excellent condition.\nA grey-cloaked elven huntsman is using:\n<wielded>            a longsword (flawless)\n<worn on head>       a green hood (flawless)\n<worn on body>       a brown shirt (marred)\n<worn about body>    a grey cloak (flawless)\n<worn on arms>       a pair of cotton sleeves (satisfactory)\n<worn on legs>       a pair of soft leather trousers (well-maintained)\n<worn on feet>       a pair of rigid leather boots (satisfactory)\n<worn around neck>   a grey scarf (flawless)\n<worn on finger>     a ring\n<worn on back>       a longbow\n<worn across back>   a quiver\n<worn as belt>       a plain silken sash\n<worn on belt>       a hunting knife (used)",
+      "description": "Although Lindon is mostly free from the creatures of Sauron, Elves can still be\nfound hunting along the borders of their land. This is an experienced hunter\nbefore you, tall but stealthy in his movements. His skill in tracking has been\nhoned over several ages, and his speed with the blade sharpened through many\nbattles. Those that become his prey are hunted down swiftly and without mercy.",
+      "equipment": [
+       "<wielded>            a longsword",
+       "<worn on head>       a green hood",
+       "<worn on body>       a brown shirt",
+       "<worn about body>    a grey cloak",
+       "<worn on arms>       a pair of cotton sleeves",
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn around neck>   a grey scarf",
+       "<worn on finger>     a ring",
+       "<worn on back>       a longbow",
+       "<worn across back>   a quiver",
+       "<worn as belt>       a plain silken sash",
+       "<worn on belt>       a hunting knife"
+      ],
       "keywords": [
        "huntsman"
       ],
@@ -19059,7 +19219,20 @@
     "examined": [
      {
       "at": "2026-12-18",
-      "description": "Once an imposing figure, age and old injury have forced this Dúnadan into retirement. Clad in worn, weather-beaten clothing, he bears the scars of countless battles. A grizzled salt-and-pepper beard adorns his face, framing eyes that once blazed with intensity but now reflect the wisdom of age. Despite fading strength, he retains an air of resilience, a testament to a lifetime of vigilance against the encroachment of dark forces.\nA grizzled old ranger is in an excellent condition.\nA grizzled old ranger is using:\n<wielded>            a longsword (neglected)\n<worn on head>       a sturdy, rigid leather helmet (neglected)\n<worn on body>       a sturdy, rigid leather breastplate (satisfactory)\n<worn on arms>       a sturdy pair of rigid leather sleeves (flawless)\n<worn on hands>      a sturdy pair of rigid leather gloves (worn)\n<worn on legs>       a sturdy pair of rigid leather trousers (flawless)\n<worn on feet>       a sturdy pair of rigid leather boots (flawless)\n<worn on finger>     a ring\n<worn as belt>       a violet leather belt\n<worn on belt>       a hunting knife (used)\n<worn on belt>       a lantern",
+      "description": "Once an imposing figure, age and old injury have forced this Dúnadan into retirement. Clad in worn, weather-beaten clothing, he bears the scars of countless battles. A grizzled salt-and-pepper beard adorns his face, framing eyes that once blazed with intensity but now reflect the wisdom of age. Despite fading strength, he retains an air of resilience, a testament to a lifetime of vigilance against the encroachment of dark forces.",
+      "equipment": [
+       "<wielded>            a longsword",
+       "<worn on head>       a sturdy, rigid leather helmet",
+       "<worn on body>       a sturdy, rigid leather breastplate",
+       "<worn on arms>       a sturdy pair of rigid leather sleeves",
+       "<worn on hands>      a sturdy pair of rigid leather gloves",
+       "<worn on legs>       a sturdy pair of rigid leather trousers",
+       "<worn on feet>       a sturdy pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a violet leather belt",
+       "<worn on belt>       a hunting knife",
+       "<worn on belt>       a lantern"
+      ],
       "keywords": [
        "ranger"
       ],
@@ -19290,7 +19463,17 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "A burly man, who works from morning till night stands over the counter here.\nMeeting your stare back dispassionately, his only concern is whether you have a\nware to sell, or something to buy.\nA grocer is in an excellent condition.\nA grocer is using:\n<wielded>            a dirk (well-maintained)\n<worn on body>       a violet shirt (used)\n<worn about body>    a grey cloak (satisfactory)\n<worn on legs>       a black pair of pants (well-maintained)\n<worn on feet>       a pair of shoes (flawless)\n<worn on finger>     a ring\n<worn on finger>     a ring\n<worn as belt>       a red leather belt",
+      "description": "A burly man, who works from morning till night stands over the counter here.\nMeeting your stare back dispassionately, his only concern is whether you have a\nware to sell, or something to buy.",
+      "equipment": [
+       "<wielded>            a dirk",
+       "<worn on body>       a violet shirt",
+       "<worn about body>    a grey cloak",
+       "<worn on legs>       a black pair of pants",
+       "<worn on feet>       a pair of shoes",
+       "<worn on finger>     a ring",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a red leather belt"
+      ],
       "keywords": [
        "grocer"
       ],
@@ -21513,7 +21696,8 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "The horse, with big eyes and a beautiful black mane, looks like it has not been\ncompletely tamed yet.\nA horse is in an excellent condition.",
+      "description": "The horse, with big eyes and a beautiful black mane, looks like it has not been\ncompletely tamed yet.",
+      "equipment": [],
       "keywords": [
        "horse"
       ],
@@ -21592,7 +21776,8 @@
     "examined": [
      {
       "at": "2026-12-26",
-      "description": "Foaled somewhere on the grassy plains of Rohan, the horse has grown strong and\nagile. His blue eyes seem to possess a knowing glimmer of intelligence, and it\nappears he will bear only those whom he chooses.\nA horse of the Rohirrim seems unwearied and is in an excellent condition.",
+      "description": "Foaled somewhere on the grassy plains of Rohan, the horse has grown strong and\nagile. His blue eyes seem to possess a knowing glimmer of intelligence, and it\nappears he will bear only those whom he chooses.",
+      "equipment": [],
       "keywords": [
        "rohirrim"
       ],
@@ -22567,16 +22752,6 @@
    "race": "man",
    "room": [],
    "sources": {
-    "examined": [
-     {
-      "at": "2026-10-10",
-      "description": "The deepening gloom announces another sunset outside.",
-      "keywords": [
-       "innkeeper"
-      ],
-      "with": "examine innkeeper"
-     }
-    ],
     "seen": [
      {
       "first_seen": "2026-09-23",
@@ -23134,7 +23309,12 @@
     "examined": [
      {
       "at": "2026-12-26",
-      "description": "Thorin sits here haughtily inspecting his visitors.\nThis is a very proud king.\nKing Thorin II is in an excellent condition.\nKing Thorin II is using:\n<worn on head>       a silver crown\n<worn on body>       a purple tunic (flawless)\n<worn on feet>       a pair of sandals (well-maintained)",
+      "description": "Thorin sits here haughtily inspecting his visitors.\nThis is a very proud king.",
+      "equipment": [
+       "<worn on head>       a silver crown",
+       "<worn on body>       a purple tunic",
+       "<worn on feet>       a pair of sandals"
+      ],
       "keywords": [
        "oakenshield"
       ],
@@ -26443,7 +26623,12 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "A short-haired young boy, with brown eyes. His clothing is dirty from play.\nA little boy is in an excellent condition.\nA little boy is using:\n<worn on body>       a brown shirt (well-maintained)\n<worn on legs>       a grey pair of pants (used)\n<worn as belt>       a plain leather belt",
+      "description": "A short-haired young boy, with brown eyes. His clothing is dirty from play.",
+      "equipment": [
+       "<worn on body>       a brown shirt",
+       "<worn on legs>       a grey pair of pants",
+       "<worn as belt>       a plain leather belt"
+      ],
       "keywords": [
        "boy"
       ],
@@ -26573,7 +26758,8 @@
     "examined": [
      {
       "at": "2026-09-23",
-      "description": "The little dog is less than two feet in length. From the solid white on his\nfeet to the black ring around his left eye, his furry white coat is covered\nwith colourful spots. His pink tongue sticks out, and his tail wags happily.\nA little dog is in an excellent condition.",
+      "description": "The little dog is less than two feet in length. From the solid white on his\nfeet to the black ring around his left eye, his furry white coat is covered\nwith colourful spots. His pink tongue sticks out, and his tail wags happily.",
+      "equipment": [],
       "keywords": [
        "dog"
       ],
@@ -26667,7 +26853,12 @@
     "examined": [
      {
       "at": "2026-12-03",
-      "description": "You see a plump, young girl with curly hair and large brown eyes.\nA little girl is in an excellent condition.\nA little girl is using:\n<worn on body>       a fine spotted dress (flawless)\n<worn on feet>       a pair of sandals (well-maintained)\n<worn as belt>       an orange leather belt",
+      "description": "You see a plump, young girl with curly hair and large brown eyes.",
+      "equipment": [
+       "<worn on body>       a fine spotted dress",
+       "<worn on feet>       a pair of sandals",
+       "<worn as belt>       an orange leather belt"
+      ],
       "keywords": [
        "girl"
       ],
@@ -27453,7 +27644,16 @@
     "examined": [
      {
       "at": "2026-09-23",
-      "description": "He is a full-bearded fellow, dressed like someone who makes their living\noutdoors - possibly a hunter, farm-hand, or logger. He returns your gaze\nfrankly and without fear.\nA man is in an excellent condition.\nA man is using:\n<worn on head>       a grey hat (flawless)\n<worn on body>       a red shirt (well-maintained)\n<worn about body>    a heavy wool coat (well-maintained)\n<worn on arms>       a pink pair of sleeves (flawless)\n<worn on legs>       a fine pair of soft leather trousers (well-maintained)\n<worn on feet>       a pair of rigid leather boots (used)\n<worn as belt>       a plain leather belt",
+      "description": "He is a full-bearded fellow, dressed like someone who makes their living\noutdoors - possibly a hunter, farm-hand, or logger. He returns your gaze\nfrankly and without fear.",
+      "equipment": [
+       "<worn on head>       a grey hat",
+       "<worn on body>       a red shirt",
+       "<worn about body>    a heavy wool coat",
+       "<worn on arms>       a pink pair of sleeves",
+       "<worn on legs>       a fine pair of soft leather trousers",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn as belt>       a plain leather belt"
+      ],
       "keywords": [
        "man"
       ],
@@ -28399,7 +28599,15 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "The merchant is a stout, fat man dressed in expensive-looking clothes. He looks\naround, as if trying to figure out if anyone has anything worth buying or\nselling.\nA merchant is in an excellent condition.\nA merchant is using:\n<worn on body>       a brown shirt (flawless)\n<worn on arms>       a brown pair of sleeves (well-maintained)\n<worn on legs>       a black pair of pants (flawless)\n<worn on feet>       a pair of shoes (marred)\n<worn on finger>     a ring\n<worn as belt>       a plain leather belt",
+      "description": "The merchant is a stout, fat man dressed in expensive-looking clothes. He looks\naround, as if trying to figure out if anyone has anything worth buying or\nselling.",
+      "equipment": [
+       "<worn on body>       a brown shirt",
+       "<worn on arms>       a brown pair of sleeves",
+       "<worn on legs>       a black pair of pants",
+       "<worn on feet>       a pair of shoes",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a plain leather belt"
+      ],
       "keywords": [
        "merchant"
       ],
@@ -29288,7 +29496,8 @@
     "examined": [
      {
       "at": "2026-10-11",
-      "description": "A well built mule, bred specifically in the high mountains for carrying\nburdensome loads over long distances. This animal looks stocky and muscular.\nAble to carry packages or people over long distances, its endurance is great\nand friendship everlasting.\nA mountain mule is in an excellent condition.",
+      "description": "A well built mule, bred specifically in the high mountains for carrying\nburdensome loads over long distances. This animal looks stocky and muscular.\nAble to carry packages or people over long distances, its endurance is great\nand friendship everlasting.",
+      "equipment": [],
       "keywords": [
        "mule"
       ],
@@ -30107,7 +30316,15 @@
     "examined": [
      {
       "at": "2026-12-18",
-      "description": "A typical Bree Hobbit, small and chubby. He has worked in the Prancing Pony Inn for many a year, and knows most of the regulars.\nNob is in an excellent condition.\nNob is using:\n<worn on body>       an orange shirt (worn)\n<worn about body>    a scarlet cloak (satisfactory)\n<worn on arms>       a blue pair of sleeves (flawless)\n<worn on legs>       a grey pair of pants (used)\n<worn on finger>     a ring\n<worn as belt>       a purple leather belt",
+      "description": "A typical Bree Hobbit, small and chubby. He has worked in the Prancing Pony Inn for many a year, and knows most of the regulars.",
+      "equipment": [
+       "<worn on body>       an orange shirt",
+       "<worn about body>    a scarlet cloak",
+       "<worn on arms>       a blue pair of sleeves",
+       "<worn on legs>       a grey pair of pants",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a purple leather belt"
+      ],
       "keywords": [
        "nob"
       ],
@@ -30610,7 +30827,12 @@
     "examined": [
      {
       "at": "2026-09-23",
-      "description": "This old man is a bit slow on his feet, but still seems to get around quite\nwell.\nAn old man is in an excellent condition.\nAn old man is using:\n<worn on body>       a black shirt (flawless)\n<worn on legs>       a brown pair of pants (worn)\n<worn as belt>       a green leather belt",
+      "description": "This old man is a bit slow on his feet, but still seems to get around quite\nwell.",
+      "equipment": [
+       "<worn on body>       a black shirt",
+       "<worn on legs>       a brown pair of pants",
+       "<worn as belt>       a green leather belt"
+      ],
       "keywords": [
        "man"
       ],
@@ -30835,7 +31057,14 @@
     "examined": [
      {
       "at": "2026-10-03",
-      "description": "The tailor is a nice old man, clad in simple but smart clothing.\nAn old tailor is in an excellent condition.\nAn old tailor is using:\n<worn on body>       a black shirt (flawless)\n<worn on legs>       a black pair of pants (flawless)\n<worn on feet>       a pair of shoes (flawless)\n<worn on finger>     a ring\n<worn as belt>       a grey leather belt",
+      "description": "The tailor is a nice old man, clad in simple but smart clothing.",
+      "equipment": [
+       "<worn on body>       a black shirt",
+       "<worn on legs>       a black pair of pants",
+       "<worn on feet>       a pair of shoes",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a grey leather belt"
+      ],
       "keywords": [
        "tailor"
       ],
@@ -31938,7 +32167,8 @@
     "examined": [
      {
       "at": "2026-09-23",
-      "description": "This horse follows his master, and carries whatever he is given. Stout, yet\nstrong, this pack horse is used on long hauls often carrying the weight of his\nmaster and his master's belongings.\nA pack horse is in an excellent condition.",
+      "description": "This horse follows his master, and carries whatever he is given. Stout, yet\nstrong, this pack horse is used on long hauls often carrying the weight of his\nmaster and his master's belongings.",
+      "equipment": [],
       "keywords": [
        "horse"
       ],
@@ -32348,7 +32578,8 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "Smaller and stockier than a horse, this animal would probably not be the best\nmount for a person of large stature, but would be ideal for a hobbit or a\ndwarf.\nA pony is in an excellent condition.",
+      "description": "Smaller and stockier than a horse, this animal would probably not be the best\nmount for a person of large stature, but would be ideal for a hobbit or a\ndwarf.",
+      "equipment": [],
       "keywords": [
        "pony"
       ],
@@ -32878,7 +33109,8 @@
     "examined": [
      {
       "at": "2026-10-10",
-      "description": "This rabbit has short legs, a rather small tail and short, dark ears. The\ncreature is coloured dark-grey to brown with its underparts white. It is about\nthirteen inches long and weighs about two pounds.\nA cute, bouncing rabbit is in an excellent condition.",
+      "description": "This rabbit has short legs, a rather small tail and short, dark ears. The\ncreature is coloured dark-grey to brown with its underparts white. It is about\nthirteen inches long and weighs about two pounds.",
+      "equipment": [],
       "keywords": [
        "rabbit"
       ],
@@ -33287,7 +33519,15 @@
     "examined": [
      {
       "at": "2026-10-03",
-      "description": "He is an expert ranger who seems to be very experienced in all mixed skills.\nHis clothes are brown like the natural life and he has a lot of dust on his\nboots.\nA ranger is in an excellent condition.\nA ranger is using:\n<wielded>            a stiletto (satisfactory)\n<worn on head>       a green hood (satisfactory)\n<worn on body>       a green shirt (satisfactory)\n<worn about body>    a grey cloak (satisfactory)\n<worn on legs>       a green pair of pants (worn)\n<worn on feet>       a pair of soft leather boots (flawless)",
+      "description": "He is an expert ranger who seems to be very experienced in all mixed skills.\nHis clothes are brown like the natural life and he has a lot of dust on his\nboots.",
+      "equipment": [
+       "<wielded>            a stiletto",
+       "<worn on head>       a green hood",
+       "<worn on body>       a green shirt",
+       "<worn about body>    a grey cloak",
+       "<worn on legs>       a green pair of pants",
+       "<worn on feet>       a pair of soft leather boots"
+      ],
       "keywords": [
        "ranger"
       ],
@@ -33669,7 +33909,17 @@
     "examined": [
      {
       "at": "2026-12-26",
-      "description": "You see an old dwarf with a very long beard. He holds a clay pipe in one hand\nand large smoke rings hover around him. His eyes are filled with wisdom and he\nponders your presence.\nRekk the pipeweed trader is in an excellent condition.\nRekk the pipeweed trader is using:\n<held>               a shop key\n<held>               a clay pipe\n<worn on body>       a plain shirt (used)\n<worn on arms>       a pair of cotton sleeves (well-maintained)\n<worn on legs>       a plain pair of pants (satisfactory)\n<worn on feet>       a pair of soft leather boots (used)\n<worn as belt>       a plain leather belt\n<worn on belt>       a belt pouch",
+      "description": "You see an old dwarf with a very long beard. He holds a clay pipe in one hand\nand large smoke rings hover around him. His eyes are filled with wisdom and he\nponders your presence.",
+      "equipment": [
+       "<held>               a shop key",
+       "<held>               a clay pipe",
+       "<worn on body>       a plain shirt",
+       "<worn on arms>       a pair of cotton sleeves",
+       "<worn on legs>       a plain pair of pants",
+       "<worn on feet>       a pair of soft leather boots",
+       "<worn as belt>       a plain leather belt",
+       "<worn on belt>       a belt pouch"
+      ],
       "keywords": [
        "trader"
       ],
@@ -34383,7 +34633,8 @@
     "examined": [
      {
       "at": "2026-10-10",
-      "description": "The rooster is angry that you have come in to his home. He looks at you with\nglaring eyes, and protects his hens.\nA rooster is in an excellent condition.",
+      "description": "The rooster is angry that you have come in to his home. He looks at you with\nglaring eyes, and protects his hens.",
+      "equipment": [],
       "keywords": [
        "rooster"
       ],
@@ -34564,7 +34815,16 @@
     "examined": [
      {
       "at": "2026-09-23",
-      "description": "He is a full-bearded fellow, dressed like someone who makes their living\noutdoors - possibly a hunter, farm-hand, or logger. He returns your gaze\nfrankly and without fear.\nA man is in an excellent condition.\nA man is using:\n<worn on head>       a grey hat (flawless)\n<worn on body>       a red shirt (well-maintained)\n<worn about body>    a heavy wool coat (well-maintained)\n<worn on arms>       a pink pair of sleeves (flawless)\n<worn on legs>       a fine pair of soft leather trousers (well-maintained)\n<worn on feet>       a pair of rigid leather boots (used)\n<worn as belt>       a plain leather belt",
+      "description": "He is a full-bearded fellow, dressed like someone who makes their living\noutdoors - possibly a hunter, farm-hand, or logger. He returns your gaze\nfrankly and without fear.",
+      "equipment": [
+       "<worn on head>       a grey hat",
+       "<worn on body>       a red shirt",
+       "<worn about body>    a heavy wool coat",
+       "<worn on arms>       a pink pair of sleeves",
+       "<worn on legs>       a fine pair of soft leather trousers",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn as belt>       a plain leather belt"
+      ],
       "keywords": [
        "man"
       ],
@@ -34994,7 +35254,14 @@
     "examined": [
      {
       "at": "2026-09-23",
-      "description": "The scholar looks as stodgy as he does wise. So disapproving of others is his\nmanner it is impossible to tell if he has noticed and refused to acknowledge\nyour presence or has not noticed you at all.\nA scholar is in an excellent condition.\nA scholar is using:\n<held>               a quill pen\n<worn on body>       a brown shirt (flawless)\n<worn on legs>       a chequered pair of pants (flawless)\n<worn on feet>       a pair of shoes (flawless)\n<worn as belt>       a green leather belt",
+      "description": "The scholar looks as stodgy as he does wise. So disapproving of others is his\nmanner it is impossible to tell if he has noticed and refused to acknowledge\nyour presence or has not noticed you at all.",
+      "equipment": [
+       "<held>               a quill pen",
+       "<worn on body>       a brown shirt",
+       "<worn on legs>       a chequered pair of pants",
+       "<worn on feet>       a pair of shoes",
+       "<worn as belt>       a green leather belt"
+      ],
       "keywords": [
        "scholar"
       ],
@@ -35150,7 +35417,15 @@
     "examined": [
      {
       "at": "2026-12-26",
-      "description": "The secretary barely seems to notice you as she goes about her business. The\nsecretary says 'Sorry, but I am terribly busy today.'\nThe secretary says 'If you've seen a crime, complain and I will make a note.'\nThe secretary says 'Otherwise have a seat, and I might get back to you later.'\nA secretary is in an excellent condition.\nA secretary is using:\n<held>               a quill pen\n<worn on body>       a soft green dress (used)\n<worn on feet>       a pair of heavy shoes (satisfactory)\n<worn around neck>   a white scarf (flawless)\n<worn on finger>     a ring\n<worn as belt>       a grey leather belt",
+      "description": "The secretary barely seems to notice you as she goes about her business. The\nsecretary says 'Sorry, but I am terribly busy today.'\nThe secretary says 'If you've seen a crime, complain and I will make a note.'\nThe secretary says 'Otherwise have a seat, and I might get back to you later.'",
+      "equipment": [
+       "<held>               a quill pen",
+       "<worn on body>       a soft green dress",
+       "<worn on feet>       a pair of heavy shoes",
+       "<worn around neck>   a white scarf",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a grey leather belt"
+      ],
       "keywords": [
        "secretary"
       ],
@@ -35288,7 +35563,13 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "The servant is skinny and wears old clothes. He has a sad look and seems a\nlittle nervous about your presence, hoping to be unnoticed.\nA servant is in an excellent condition.\nA servant is using:\n<worn on body>       a purple shirt (satisfactory)\n<worn on legs>       a grey pair of pants (flawless)\n<worn on feet>       a pair of rigid leather boots (well-maintained)\n<worn as belt>       a plain leather belt",
+      "description": "The servant is skinny and wears old clothes. He has a sad look and seems a\nlittle nervous about your presence, hoping to be unnoticed.",
+      "equipment": [
+       "<worn on body>       a purple shirt",
+       "<worn on legs>       a grey pair of pants",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn as belt>       a plain leather belt"
+      ],
       "keywords": [
        "servant"
       ],
@@ -37609,7 +37890,8 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "The thin squirrel has a grey coloured fur with every here and there a few light\nbrown spots. Whitish fur rings cover its eyes, protecting the squirrel from too\nintense sunlight. This creature measures about seventeen inches, with a six\ninch long fluffy tail.\nA squirrel is in an excellent condition.",
+      "description": "The thin squirrel has a grey coloured fur with every here and there a few light\nbrown spots. Whitish fur rings cover its eyes, protecting the squirrel from too\nintense sunlight. This creature measures about seventeen inches, with a six\ninch long fluffy tail.",
+      "equipment": [],
       "keywords": [
        "squirrel"
       ],
@@ -38152,7 +38434,8 @@
     "examined": [
      {
       "at": "2026-10-10",
-      "description": "The stray dog is roughly two feet in length. His fur is coloured in shades from\nlight to dark brown and only a ring of black around his right eye is darker.\nHis black, wet nose constantly finds new, interesting smells as he snuffles\naround while his tail wags without pause. The dog's right ear is slightly bent\ndown, while his eyes seem to beg you to 'give' him some food.\nA stray dog is in an excellent condition.",
+      "description": "The stray dog is roughly two feet in length. His fur is coloured in shades from\nlight to dark brown and only a ring of black around his right eye is darker.\nHis black, wet nose constantly finds new, interesting smells as he snuffles\naround while his tail wags without pause. The dog's right ear is slightly bent\ndown, while his eyes seem to beg you to 'give' him some food.",
+      "equipment": [],
       "keywords": [
        "dog"
       ],
@@ -40036,7 +40319,17 @@
     "examined": [
      {
       "at": "2026-12-26",
-      "description": "This is a male dwarf, ageing, battle-scarred, with a white beard and an unkempt\nmane of white hair coming down to his shoulders. He moves with a warrior's\nmien, but his joints are stiff now; time has dealt harshly with him. Unable to\ncleave orc-necks with his great axe now, he divides his time between the\nale-house and his duties as a guide to King Thorin's halls.\nThurn is in an excellent condition.\nThurn is using:\n<wielded>            a battle axe (used)\n<worn on body>       a metal breastplate (satisfactory)\n<worn about body>    a brown bear fur (satisfactory)\n<worn on legs>       a fine pair of soft leather trousers (well-maintained)\n<worn on feet>       a sturdy pair of soft leather boots (flawless)\n<worn as belt>       a studded leather belt\n<worn on belt>       a water skin\n<worn on belt>       a lantern",
+      "description": "This is a male dwarf, ageing, battle-scarred, with a white beard and an unkempt\nmane of white hair coming down to his shoulders. He moves with a warrior's\nmien, but his joints are stiff now; time has dealt harshly with him. Unable to\ncleave orc-necks with his great axe now, he divides his time between the\nale-house and his duties as a guide to King Thorin's halls.",
+      "equipment": [
+       "<wielded>            a battle axe",
+       "<worn on body>       a metal breastplate",
+       "<worn about body>    a brown bear fur",
+       "<worn on legs>       a fine pair of soft leather trousers",
+       "<worn on feet>       a sturdy pair of soft leather boots",
+       "<worn as belt>       a studded leather belt",
+       "<worn on belt>       a water skin",
+       "<worn on belt>       a lantern"
+      ],
       "keywords": [
        "thurn"
       ],
@@ -40288,7 +40581,14 @@
     "examined": [
      {
       "at": "2026-09-23",
-      "description": "He is about five feet four inches, has sandy hair, and seems to be in his\nthirties. He has a placid, yet industrious look about him; possibly he is one\nof the craftsmen or shopkeepers who live in the town.\nA townsman is in an excellent condition.\nA townsman is using:\n<worn on body>       an orange shirt (satisfactory)\n<worn on legs>       a green pair of pants (well-maintained)\n<worn on feet>       a pair of shoes (satisfactory)\n<worn as belt>       a brown leather belt\n<worn on belt>       a lantern",
+      "description": "He is about five feet four inches, has sandy hair, and seems to be in his\nthirties. He has a placid, yet industrious look about him; possibly he is one\nof the craftsmen or shopkeepers who live in the town.",
+      "equipment": [
+       "<worn on body>       an orange shirt",
+       "<worn on legs>       a green pair of pants",
+       "<worn on feet>       a pair of shoes",
+       "<worn as belt>       a brown leather belt",
+       "<worn on belt>       a lantern"
+      ],
       "keywords": [
        "townsman"
       ],
@@ -40442,7 +40742,8 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "This powerful snake has a mottled green and brown skin. In amongst the branches\nof the tree it almost seems to vanish.\nA tree-snake is in an excellent condition.",
+      "description": "This powerful snake has a mottled green and brown skin. In amongst the branches\nof the tree it almost seems to vanish.",
+      "equipment": [],
       "keywords": [
        "tree-snake"
       ],
@@ -40662,7 +40963,18 @@
     "examined": [
      {
       "at": "2026-10-01",
-      "description": "Tundur is an old man, but once he was probably a soldier of the garrison. He\nstill wears the old uniform, but it isn't as clean as it should be and it seems\na bit worn out.\nTundur the Lamplighter is in an excellent condition.\nTundur the Lamplighter is using:\n<held>               a lit hooded brass lantern\n<worn on head>       a grey wool hat (flawless)\n<worn on body>       a chequered shirt (used)\n<worn on arms>       a pair of rigid leather sleeves (well-maintained)\n<worn on hands>      a sturdy pair of rigid leather gloves (satisfactory)\n<worn on legs>       a pair of soft leather trousers (worn)\n<worn on feet>       a fine pair of rigid leather boots (neglected)\n<worn on finger>     a ring\n<worn as belt>       a studded leather belt",
+      "description": "Tundur is an old man, but once he was probably a soldier of the garrison. He\nstill wears the old uniform, but it isn't as clean as it should be and it seems\na bit worn out.",
+      "equipment": [
+       "<held>               a lit hooded brass lantern",
+       "<worn on head>       a grey wool hat",
+       "<worn on body>       a chequered shirt",
+       "<worn on arms>       a pair of rigid leather sleeves",
+       "<worn on hands>      a sturdy pair of rigid leather gloves",
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a fine pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a studded leather belt"
+      ],
       "keywords": [
        "lamplighter"
       ],
@@ -41391,7 +41703,14 @@
     "examined": [
      {
       "at": "2026-12-28",
-      "description": "Short and stubby, all dressed in leather this dwarf glances at your outfit with\na greedy look upon his bearded face. A large scar runs across his forehead and\nhis hands are filled with calluses.\nVubur the innkeeper is in an excellent condition.\nVubur the innkeeper is using:\n<worn on body>       a soft leather jerkin (flawless)\n<worn on arms>       a pair of rigid leather sleeves (flawless)\n<worn on legs>       a sturdy pair of soft leather trousers (worn)\n<worn on finger>     a ring\n<worn as belt>       a studded leather belt",
+      "description": "Short and stubby, all dressed in leather this dwarf glances at your outfit with\na greedy look upon his bearded face. A large scar runs across his forehead and\nhis hands are filled with calluses.",
+      "equipment": [
+       "<worn on body>       a soft leather jerkin",
+       "<worn on arms>       a pair of rigid leather sleeves",
+       "<worn on legs>       a sturdy pair of soft leather trousers",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a studded leather belt"
+      ],
       "keywords": [
        "innkeeper"
       ],
@@ -43115,7 +43434,12 @@
     "examined": [
      {
       "at": "2026-09-23",
-      "description": "This middle-aged woman is perhaps a mother or midwife, judging by her attire.\nHer friendly smile appears to be shared often with friends and strangers alike.\nA woman is in an excellent condition.\nA woman is using:\n<worn on body>       a fine green dress (flawless)\n<worn on feet>       a pair of soft leather boots (well-maintained)\n<worn on finger>     a ring",
+      "description": "This middle-aged woman is perhaps a mother or midwife, judging by her attire.\nHer friendly smile appears to be shared often with friends and strangers alike.",
+      "equipment": [
+       "<worn on body>       a fine green dress",
+       "<worn on feet>       a pair of soft leather boots",
+       "<worn on finger>     a ring"
+      ],
       "keywords": [
        "woman"
       ],
@@ -43955,7 +44279,18 @@
     "examined": [
      {
       "at": "2026-12-26",
-      "description": "Although he seems to be a mere stripling, this young man is no less bold than\nhis more fearsome elders. Until he is skilled enough to face fiercer opponents,\nhe does his duty by guiding inexperienced travellers along the highways of\nMiddle-earth.\nA young ranger is in an excellent condition.\nA young ranger is using:\n<wielded>            a longsword (flawless)\n<worn on head>       a green hood (satisfactory)\n<worn on body>       a sturdy, soft leather jerkin (flawless)\n<worn about body>    a green cloak (used)\n<worn on arms>       a green pair of sleeves (satisfactory)\n<worn on legs>       a grey pair of pants (well-maintained)\n<worn on feet>       a pair of rigid leather boots (flawless)\n<worn as belt>       a green leather belt\n<worn on belt>       a lantern",
+      "description": "Although he seems to be a mere stripling, this young man is no less bold than\nhis more fearsome elders. Until he is skilled enough to face fiercer opponents,\nhe does his duty by guiding inexperienced travellers along the highways of\nMiddle-earth.",
+      "equipment": [
+       "<wielded>            a longsword",
+       "<worn on head>       a green hood",
+       "<worn on body>       a sturdy, soft leather jerkin",
+       "<worn about body>    a green cloak",
+       "<worn on arms>       a green pair of sleeves",
+       "<worn on legs>       a grey pair of pants",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn as belt>       a green leather belt",
+       "<worn on belt>       a lantern"
+      ],
       "keywords": [
        "ranger"
       ],
