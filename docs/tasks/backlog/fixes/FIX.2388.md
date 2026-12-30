@@ -62,3 +62,7 @@ Built 1d12e244041b on fix/2388-library-foliage-1230, not landed. Words relied on
 - remaining: beyond 48 m the simpler crown still reaches into the rooms; four findings of the review mended afterwards in e6cac2afc1 and 05b2375859
 - source: storage/topics/house-kit-1228/library/REVIEW-2388.md
 - recorded_by: bc410bdf-7d74-5f6b-bc84-caa0fd7f992c
+
+## Note 2026-12-30
+
+Handed over for landing: fix/2388-library-foliage-1230 @ ec6d69ac44, landing gate passed, no bake.
