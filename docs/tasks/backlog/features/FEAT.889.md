@@ -178,3 +178,7 @@ First Hall and Broad Stair trial drafted on feat/moria-first-hall-1230 @ 65f05c4
 ## Note 2026-12-30
 
 Durin's Gate trial, first engine run 30 December @ 936712b534: great_way_gate_smoke passed (27 checks), 20 pictures in storage/durins-gate-1229/run-1230 with look.md. Nothing burnt under the 3.4 lantern. To mend: floor too clean, wall feet black, loose stones' dark sides, load pier heads before the normal camera. Sent to the architect for judgement.
+
+## Note 2026-12-30
+
+The architect, 30 December (523ef59e6987): the Gate passes for massing and legible approach, still a lighting and material trial. All four fixes adopted, the dust also in the First Hall: traffic polish a narrow broken path, heavier dust pockets at pier feet and recesses, darkness beyond the lantern kept. Check reverse views for the high doors' silhouettes and clipped pier tops. First Hall slot free; report completion.
