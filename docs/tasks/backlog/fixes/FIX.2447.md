@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Found 2026-12-30
+
+In a run with real drawing (inventory_actions and equipment_doll smokes, origin/main dd87acf460): SCRIPT ERROR "Invalid type in function _swap_in: the Object-derived class of argument 2 (previously freed) is not a subclass of the expected argument class", from src/runtime/render/kit_load.gd _deliver. KitLoad.instance() binds the stand-in node into the late call; when its owner is freed before the model arrives, the typed parameter `standing: Node` refuses the freed object before the is_instance_valid check in the body can run. The player sees nothing, an error stands in the log; a headless smoke never loads late, so no test holds it. Root: a late call should not hold a node that may be gone (keep its instance id and look it up). The same class: other callables bound with nodes for KitLoad.late; check them all, `into()` captures its target in a lambda. Needs a test that frees the node before delivery.
