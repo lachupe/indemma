@@ -13,9 +13,9 @@ esac
 own="$workspace/storage/machine-image"
 mkdir -p "$own/home" "$own/scratch" "$own/cache"
 options=(
-  --rm --init --stop-timeout=600 --network=host --pid=host --ipc=host
+  --rm -i --init --stop-timeout=600 --network=host --pid=host --ipc=host
   --security-opt seccomp=unconfined --security-opt systempaths=unconfined
-  --user "$(id -u):$(id -g)"
+  --mount type=volume,dst=/tmp --user "$(id -u):$(id -g)"
   -v /etc/passwd:/etc/passwd:ro -v /etc/group:/etc/group:ro -v /etc/localtime:/etc/localtime:ro
   -v "$workspace:$workspace:ro" -v "$common:$common" -v "$root:$root" -v "$own:$own"
   -e "HOME=$own/home" -e "SCRATCH=$own/scratch" -e "MUME_CACHE=$own/cache" -w "$PWD"
@@ -24,5 +24,5 @@ options=(
 if compgen -G '/etc/cdi/nvidia*' > /dev/null || compgen -G '/var/run/cdi/nvidia*' > /dev/null; then
   options+=(--device nvidia.com/gpu=all)
 fi
-[[ ! -t 0 || ! -t 1 ]] || options+=(-it)
+[[ ! -t 0 || ! -t 1 ]] || options+=(-t)
 exec docker run "${options[@]}" "$image" "$@"

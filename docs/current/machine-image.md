@@ -20,6 +20,7 @@ does not start from 0 without data, does not rerender everything."
   because a step's record holds the text of the Python version; so it is not done before kept results stay valid across the move.
 - What the bake needs of a script is met by the image, not by a change of the script: `tools/headless_gpu_run.sh` belongs to step 8f and
   looks for NVIDIA's Vulkan file in `/usr/share/vulkan/icd.d`, so the image holds a link there.
+  The look-ahead (`bake/look_ahead.py`) needs bubblewrap's overlays, which Ubuntu 24.04's version lacks, so the image builds 0.13.1.
 
 *Held by* `tests/test_machine_image.py`.
 
@@ -34,7 +35,7 @@ does not start from 0 without data, does not rerender everything."
 | `fingerprint.py`, `fingerprint.json` | 79 small calculations and what they must give |
 | `start_check.py` | says processor, graphics card and whether bwrap works, and compares the numbers; exit 1 when one differs |
 | `build.sh TAG` | builds, checks and names `indemma-machine:TAG`; never replaces a tag; exit 75 while a package holds the machine |
-| `run.sh TAG COMMAND...` | runs a command of a worktree in the image |
+| `run.sh TAG COMMAND...` | runs a command of a worktree in the image. Each run has a `/tmp` of its own on the disk, gone when it ends: an overlay, which the look-ahead uses, cannot lie on the container's own file system |
 
 ## Why the pins
 

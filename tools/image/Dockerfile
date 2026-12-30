@@ -4,7 +4,7 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-cert
 
 FROM ghcr.io/lachupe/indemma-builder:linux-qt6.12.0@sha256:7e91016a9bc29da636f14267e273c8631f7a733690003a3523c234a7bb79ef4f AS qt
 
-FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09
+FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09 AS system
 LABEL org.opencontainers.image.source="https://github.com/lachupe/indemma"
 ARG SNAPSHOT=20261230T000000Z
 COPY --from=certificates /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
@@ -16,6 +16,15 @@ RUN printf 'Types: deb\nURIs: https://snapshot.ubuntu.com/ubuntu/%s\nSuites: nob
     && locale-gen en_US.UTF-8 \
     && ln -s /etc/vulkan/icd.d/nvidia_icd.json /usr/share/vulkan/icd.d/nvidia_icd.json
 
+FROM system AS bubblewrap
+ADD --checksum=sha256:0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz /opt/bubblewrap.tar.xz
+RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends meson libcap-dev \
+    && tar xJf /opt/bubblewrap.tar.xz -C /opt \
+    && meson setup --prefix=/usr/local --buildtype=release -Dman=disabled -Dtests=false /opt/bubblewrap-0.13.1/build /opt/bubblewrap-0.13.1 \
+    && meson install -C /opt/bubblewrap-0.13.1/build
+
+FROM system
+COPY --from=bubblewrap /usr/local/bin/bwrap /usr/local/bin/bwrap
 ADD --checksum=sha256:5fb0ad8fb10728de5e0edc7d70b816263cbeed6760cea9d0bcd9846fd2039589 https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.14.10%2B20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz /opt/python.tar.gz
 COPY python.lock /opt/indemma/python.lock
 RUN tar xzf /opt/python.tar.gz -C /opt && rm /opt/python.tar.gz \
