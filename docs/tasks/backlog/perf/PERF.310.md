@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "layout_exits_smoke"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
-stage: "in-progress"
-branch: "integration/nonbake-1230d"
+stage: "handed-over"
+branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
 worktree: "mume3d-hs-key"
-assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:45:21Z"}
+stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:53Z"}
 ---
 
 # PERF.310 — Turning the whole-map view on or off in a dense town rebuilds the shut gates' leaves for ways that are not shown
