@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Hit, key, skill, spell and follower order at a group member, keeper, guard and neutral player are sent at the first press; sides still lay the battle line"}
+topic_plan: "self"
+fast_check: "tests/first_press_smoke.gd"
+deep_check: "tests/crowd_smoke.gd"
 ---
 
 # FEAT.916 — Remove the friend and do-not-anger system: no verdicts, no held attacks, no warnings
