@@ -180,9 +180,10 @@ func ask_run_report() -> void:
 	if report_dialog == null:
 		report_dialog = ConfirmationDialog.new()
 		report_dialog.title = "Send a performance report?"
-		report_dialog.dialog_text = ("Send your graphics card, driver, graphics settings and versions, and the frame records\n"
-			+ "of this run and the last ones: frame times, what slow frames spent them on, memory,\n"
-			+ "the times of day and the numbers of the rooms you were in?\n"
+		report_dialog.dialog_text = ("Send your system details (operating system, processor, memory, graphics card, driver,\n"
+			+ "screen and window size), graphics settings and versions, and the frame records of this\n"
+			+ "run and the last ones: frame times, what slow frames spent them on, memory use, dates\n"
+			+ "and times, room numbers, where the camera was and whether there was a fight?\n"
 			+ "No character name, chat, commands or screenshots are included.\n"
 			+ "The report uses your installation ID and retries if offline.\n"
 			+ "Your sharing preferences stay unchanged.")

@@ -89,7 +89,7 @@ class Queue(unittest.TestCase):
         self.fake.records = [attached, coming, lost]
         self.worker.fetch_bytes = lambda url, token: packed if attached["id"] in url and attached in self.fake.records else None
         summary = finds.pull(self.worker, self.out, self.root, keep_pictures=False)
-        self.assertEqual((summary["run_reports"], summary["telemetry"]), (2, 1))
+        self.assertEqual((summary["run_reports"], summary["telemetry"], summary["telemetry_named"]), (2, 1, 2))
         self.assertEqual(self.fake.ids(), [6])
         kept = list((self.out / "run-reports" / "telemetry").iterdir())
         self.assertEqual([path.name for path in kept], [f"{attached['id']}.jsonl.gz"])

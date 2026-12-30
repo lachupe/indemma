@@ -457,7 +457,8 @@ def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None
             if shot.is_file() and tickets[record["id"]] in rows:
                 keep_picture(root, rows[tickets[record["id"]]], shot, kept or pictures_dir())
         swept = sweep_shots(shots, waiting={record["id"] for record in records if record["id"] not in done})
-    return {"finds": kinds, "run_reports": len(reports), "telemetry": sum(path is not None for path in telemetry), "already_filed": len(already), "deleted": len(deleted),
+    return {"finds": kinds, "run_reports": len(reports), "telemetry": sum(path is not None for path in telemetry),
+            "telemetry_named": sum(bool(record["payload"].get("telemetry")) for record in reports), "already_filed": len(already), "deleted": len(deleted),
             "waiting": len(records) - len(finds) - len(already), "pictures": len(with_pictures),
             "pictures_fetched": fetched, "pictures_swept": swept, "keeps_pictures": keep_pictures}
 
@@ -595,7 +596,7 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
         summary = pull(worker, out, root)
         if summary["run_reports"]:
             print(f"Stored {summary['run_reports']} performance reports in {out / 'run-reports' / 'records'}, "
-                  f"{summary['telemetry']} with frame records in {out / 'run-reports' / 'telemetry'}")
+                  f"{summary['telemetry']} of {summary['telemetry_named']} frame records in {out / 'run-reports' / 'telemetry'}")
         print(f"stored finds {summary['finds']} in {out}; {summary['already_filed']} requests were already tickets; "
               f"{summary['deleted']} deleted on the Worker")
         if summary["keeps_pictures"]:
