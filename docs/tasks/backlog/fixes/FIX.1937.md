@@ -12,6 +12,7 @@ fast_check: "the new test of the cure"
 deep_check: "picture of 116587 west"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-27", "sha": "69c149908fb0", "verdict": "land", "check": ["test_built_floor.py"], "remaining": "bake with pictures of 116587 west, 96001, 116597 west, 37443; side_draw_smoke and face_rows_smoke green on the bake", "source": "storage/topics/bugfixing-1224b/review-independent-67.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+track: "Bugfixing"
 ---
 
 # FIX.1937 — Moria 116587 west: the lava room's own bank stands as a dark panel before the wall, and the end of the bridge sticks through it

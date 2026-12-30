@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2447 — A model that arrives after its window closed prints a script error

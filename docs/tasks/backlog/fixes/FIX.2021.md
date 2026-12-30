@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2021 — The piece store accepts Infinity and NaN: give the unset footprint_centre a real value, then refuse them

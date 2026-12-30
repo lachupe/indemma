@@ -10,6 +10,7 @@ verification: {"scenario": "A malformed complete field raises no script error"}
 topic_plan: "self"
 fast_check: "net_fuzz_smoke"
 deep_check: "net_fuzz_smoke with a longer search by hand"
+track: "Bugfixing"
 ---
 
 # FIX.2444 — A skills list with a number for complete raises a script error

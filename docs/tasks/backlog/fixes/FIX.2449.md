@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2449 — In a room drawn wider than one cell, a rock or plant keeps figures and props off more ground than it covers

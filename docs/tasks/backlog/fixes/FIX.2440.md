@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2440 — From inside a cave a hall's side shows through where the cave's own wall is left out beside the doorway, and at the end of a hall's side

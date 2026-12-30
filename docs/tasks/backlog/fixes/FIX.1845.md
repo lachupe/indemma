@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "tests/test_water_bake.py"
 deep_check: "whole-map count of low banks before and after"
 implementers: ["Bugfixing laptop", "a7ee910a-777f-44de-a4ca-93f747924e99"]
+track: "Bugfixing"
 ---
 
 # FIX.1845 — Plain 118814 lies 8 under the stream 118771 that shares its side

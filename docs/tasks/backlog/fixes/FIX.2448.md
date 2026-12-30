@@ -10,6 +10,7 @@ verification: {"scenario": "room_steps_smoke: letting go at the east and south w
 topic_plan: "self"
 fast_check: "room_steps_smoke"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2448 — Letting go of Shift after walking about never leaves the room

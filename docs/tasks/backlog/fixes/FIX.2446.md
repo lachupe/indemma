@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2446 — Every Godot run rewrites the settings files of two mural pictures, and the store check then refuses the hand-over

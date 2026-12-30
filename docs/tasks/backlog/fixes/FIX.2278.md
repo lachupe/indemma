@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "80d5682e9d38", "verdict": "land", "check": ["test_family_parts.py"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+track: "Bugfixing"
 ---
 
 # FIX.2278 — House tools: far walls missing on a stepped building without a roof, hedge end shaded inside out, three lesser faults

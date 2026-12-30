@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "position_sync_smoke"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Bug fix tickets", "worker FIX.1132"]
+track: "Bugfixing"
 ---
 
 # FIX.1132 — Halls of Mandos (and other rooms added since the community maps) are not in our map; the client falls back to room 1187

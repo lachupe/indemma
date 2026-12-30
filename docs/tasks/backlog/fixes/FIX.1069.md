@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "60f5407bed", "verdict": "land", "check": ["test_ground_owners.py"], "remaining": "bake, then drawn_ground_smoke green; a view of an unseen plate room", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+track: "Bugfixing"
 ---
 
 # FIX.1069 — A world plate's permanent cut stands before its room is drawn: with discovery on (a room not seen) and while the window streams, the land is cut for seen:<room> plates with nothing drawn

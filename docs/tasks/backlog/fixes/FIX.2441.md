@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2441 — Quitting the client while a ticket waits for the consent or picture answer loses the ticket without a word

@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "a smoke on CaveSecretFaces for 4020 down"
 deep_check: "pictures of 4020, nothing found and all found"
 implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
+track: "Bugfixing"
 ---
 
 # FIX.2381 — A cave floor stays whole over a way down that is open to see from above

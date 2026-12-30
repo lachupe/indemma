@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 fast_check: "open_rock_sights_smoke"
+track: "Bugfixing"
 ---
 
 # FIX.2423 — With Discovery on, the cave shell's mask uses one cell for a room bigger than a cell or off the grid

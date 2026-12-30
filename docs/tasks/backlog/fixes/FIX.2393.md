@@ -12,6 +12,7 @@ fast_check: "tests.test_place_by_hand"
 deep_check: "map-smokes"
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
 landed: "02b6a92d350c 2026-12-30"
+track: "Bugfixing"
 ---
 
 # FIX.2393 — Map test reds after 0.6.0, next bake: stale layout record 119840, a hut evidence text, a hand line frame, Cold Entryway masonry (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places)

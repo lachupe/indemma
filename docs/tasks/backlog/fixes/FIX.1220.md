@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "a rule test on the stage changed"
 deep_check: "bake; water_verdict census"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+track: "Bugfixing"
 ---
 
 # FIX.1220 — River Lhun's sea reach at 104303: the water sheet stops in a hard edge against the land to the north-east instead of running on

@@ -10,6 +10,7 @@ verification: {"scenario": "the acceptance lines hold in the count and in pictur
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2049 — Doors whose foot is far from the ground before them: sort a list of 150 (117802 east, 120663 south, 120878 west, 11993 north)

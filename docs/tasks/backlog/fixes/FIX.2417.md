@@ -10,6 +10,7 @@ verification: {"scenario": "No look from a cave under a raised hall's floor ends
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_overhead"
 deep_check: "every shell storey before and after, in memory"
+track: "Bugfixing"
 ---
 
 # FIX.2417 — A cave a storey below a built hall of its own storey shows nothing under the hall's floor (Moria 41094 beside 41091)

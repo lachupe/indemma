@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 blocked_on: ""
+track: "Bugfixing"
 ---
 
 # FIX.892 — A rock's top stacked over its foot draws no rock: the cell's land should rise from the foot to the top (22650, 17792; FIX.568 follow-up)

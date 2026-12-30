@@ -12,6 +12,7 @@ verification: {"scenario": "each closed water side over an empty cell has its gr
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_mountain_banks"
 deep_check: "python3 tools/low_banks.py on the next kept bake"
+track: "Bugfixing"
 ---
 
 # FIX.1890 — Empty land beside a river stands under the water (closed sides over empty cells)

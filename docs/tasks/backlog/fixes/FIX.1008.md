@@ -6,6 +6,7 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+track: "Bugfixing"
 ---
 
 # FIX.1008 — Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round

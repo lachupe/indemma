@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "a rule test of the prop step"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+track: "Bugfixing"
 ---
 
 # FIX.1456 — Props are set where a side's hedge, fence or rocks now stand (29 places, deepest 120839 east 1.8)

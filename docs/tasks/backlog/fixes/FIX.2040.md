@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
 implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
+track: "Bugfixing"
 ---
 
 # FIX.2040 — At nine doorways the two rooms' records disagree about the ground's height, so the door keeps its old foot (96000|96001, 37597|37598 and seven more)

@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.2419 — Figures crossing the open stair in the floor of 5424, 5425 and 95860 hover at floor height

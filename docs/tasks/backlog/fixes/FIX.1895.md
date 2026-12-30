@@ -12,6 +12,7 @@ fast_check: "python3 tests/test_water_direction.py"
 deep_check: "python3 tools/uphill_water.py on the next kept bake"
 implementers: ["Bugfixing laptop", "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0", "session fix-1895-1890"]
 review: {"reviewer": "independent subagent a0daa882", "model": "claude-opus", "day": "2026-12-26", "sha": "b2c037ded2c5", "verdict": "land", "check": ["test_water_direction.py"], "remaining": "Part only, no Fixes line. Left: 23 uphill stretches (180 rooms) by the replay; water_levels.py calls room_reaches() without the course; step_rivers() still takes the higher room as upstream (rule 5.10); steps of unknown direction can grow (13); course_left and course_refused have no reader outside tests; a dropped looping flag is not listed. Whole-map counts are a replay, not a solve.", "source": "Three HOLDs (e35ffc3ac7: a hand-kept room got a new rise, the cut knew only some holds, a flag loop could hang; 8efe1fa9c6: up/down steps with both ends held were not held; 4f6540551d: two wrong tests), then LAND as a part at b2c037ded2 on a green run: 7 test files passed; landing gate red only on the two known from 1226d (props_smoke 7 trees_1119, test_look_ahead 9).", "topic": {}, "recorded_by": "a56baaac-bcaf-4ac6-850e-4e4f6c8c03c0"}
+track: "Bugfixing"
 ---
 
 # FIX.1895 — Water runs uphill where no flow fact says which way it goes, the stream at 118794 by 5.9
