@@ -338,6 +338,7 @@ func follow_profiles() -> void:
 func apply_profile(chosen: Dictionary) -> void:
 	if chosen.is_empty() or ports.session.profiles() == null:
 		return
+	var first_time: bool = chosen.has("created") and chosen.get("created") == chosen.get("last_used")
 	ports.session.knowledge().flush()
 	ports.session.set_profile(chosen)
 	ports.session.profiles().touch(ports.session.profile())
@@ -357,6 +358,7 @@ func apply_profile(chosen: Dictionary) -> void:
 	ports.ui.viewport().get_window().title = "%s · %s" % [str(ProjectSettings.get_setting("application/config/name", "MUME")), ProfileStore.label_of(ports.session.profile())]
 	main_menu.keys_for_profile()
 	check_observed()
+	discovery.announce_mode(DiscoveryController.BY_NEW_PROFILE if first_time else DiscoveryController.BY_PROFILE)
 
 func on_profile_edited(saved: Dictionary) -> void:
 	if saved.get("slug", "") != ports.session.profile().get("slug", ""):
@@ -371,6 +373,7 @@ func on_profile_edited(saved: Dictionary) -> void:
 	ports.session.profiles().set_discovery(ports.session.profile(), DiscoveryOptions.of(saved))
 	apply_appearance(rebody)
 	discovery.refresh_discovery(true)
+	discovery.announce_mode(DiscoveryController.BY_CLICK)
 	main_menu.keys_for_profile()
 	ports.ui.tell("Profile updated.")
 
