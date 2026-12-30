@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Decisions and evidence
+
+Found with FIX.2380, by reading, none seen firing. A typed node argument in call_deferred fails its conversion when the node is freed first, before the callee can test it. Places: src/runtime/features/door_state.gd:118 (dress_view), src/runtime/hud/group_window.gd:174 (ensure_control_visible), src/runtime/hud/room_reader_window.gd:401 and global_reader_window.gd:556 (ReaderPane.scroll_if_ancestor). Wanted: one way to defer a call on a node by its instance id, used at all five, and a check that forbids the old form. No bake.
