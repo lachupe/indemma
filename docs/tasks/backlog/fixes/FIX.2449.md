@@ -6,8 +6,11 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "A rock in a wide room keeps others off only the ground it covers as drawn"}
+topic_plan: "self"
+fast_check: "stretched_footprint_smoke"
+deep_check: "none: the rule is one pure reader of a room view, held by the fast smoke"
 ---
 
 # FIX.2449 — In a room drawn wider than one cell, a rock or plant keeps figures and props off more ground than it covers
