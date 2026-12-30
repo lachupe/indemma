@@ -39,18 +39,29 @@ class TharbadSmallBaked(unittest.TestCase):
                 self.assertFalse(any(small.gap(box, other) for other in occupied))
         self.assertFalse(any(small.gap(a["box"], b["box"]) for a, b in combinations(self.houses, 2)))
 
-    def test_distant_houses_keep_the_waterway_and_streets_clear(self):
+    def test_every_house_stands_once_at_the_horizon_clear_of_water_and_streets(self):
         blocks = small.house_blocks(self.houses, self.town, self.gem)
-        self.assertLessEqual(len(blocks), 10)
-        self.assertTrue(any(block[0]["mansion"] for block in blocks))
+        shown = [p["rooms"] for block in blocks for p in block] + [p["rooms"] for p in self.houses if p["tower"]]
+        self.assertEqual(sorted(shown), sorted(p["rooms"] for p in self.houses))
         self.assertEqual({p["design"] for p in self.houses if "exterior" in p},
                          {b[0]["design"] for b in blocks if "exterior" in b[0]})
         reserved = small.roads(self.town, self.gem) + small.gate_boxes(self.gem) + list(small.bridge_boxes(self.town, self.gem).values())
+        reserved += [tuple(p["box"]) for p in self.houses if p["tower"]]
         for block in blocks:
             box = small.joint([p["box"] for p in block])
             self.assertFalse(small.on_water(self.gem["waterway"], box))
             self.assertFalse(any(small.gap(box, other) for other in reserved))
             reserved.append(box)
+
+    def test_distant_roofs_keep_the_footprint_and_height_of_their_block(self):
+        blocks = small.house_blocks(self.houses, self.town, self.gem)
+        shapes = small.far_houses(self.houses, self.town, self.gem)
+        self.assertEqual([shape["rect"] for shape in shapes], [small.joint([p["box"] for p in block]) for block in blocks])
+        self.assertEqual([shape["ridged"] for shape in shapes], [not any(p["mansion"] for p in block) for block in blocks])
+        for block, shape in zip(blocks, shapes, strict=True):
+            tops = [p["exterior"]["ridge"] * small.STREET_HEIGHT if "exterior" in p else small.house_heights(p)[1] for p in block]
+            self.assertGreaterEqual(shape["ridge"], min(tops) - 1e-6)
+            self.assertLessEqual(shape["ridge"], max(tops) + 1e-6)
 
     def test_river_frontages_hold_dry_bank_and_leave_the_way_between(self):
         plans = small.river_plans(self.town, self.gem)

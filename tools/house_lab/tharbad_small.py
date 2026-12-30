@@ -47,6 +47,7 @@ DARK = np.array([0.20, 0.20, 0.19])
 PAVING = np.array([0.52, 0.49, 0.43])
 LOD_LIMITS = (19500, 4900, 300)
 BLOCK_WASTE = 10.0
+FAR_BLOCKS = 16
 STREET_HEIGHT = .30
 GROUND = 0.035
 GROUND_STEP = (0.5, 1.0)
@@ -389,7 +390,7 @@ def house_blocks(plans: list[dict], town: dict, gem: dict) -> list[list[dict]]:
     def landmark(plan):
         return plan["mansion"] or facades.get(plan.get("design")) is plan
 
-    while len(blocks) > 10:
+    while len(blocks) > FAR_BLOCKS:
         options = []
         bounds = [joint([p["box"] for p in block]) for block in blocks]
         for i, j in itertools.combinations(range(len(blocks)), 2):
@@ -408,10 +409,28 @@ def house_blocks(plans: list[dict], town: dict, gem: dict) -> list[list[dict]]:
     for block in blocks:
         block.sort(key=lambda p: (landmark(p), "exterior" in p, area(p["box"])), reverse=True)
     blocks.sort(key=lambda block: (landmark(block[0]), sum(area(p["box"]) for p in block)), reverse=True)
-    return blocks[:10]
+    return blocks
 
 
-def far_solids(town: dict, gem: dict) -> list:
+def far_houses(plans: list[dict], town: dict, gem: dict) -> list[dict]:
+    houses = []
+    for block in house_blocks(plans, town, gem):
+        rect = joint([p["box"] for p in block])
+        along_x = rect[2] - rect[0] >= rect[3] - rect[1]
+        if "exterior" in block[0]:
+            look = block[0]["exterior"]
+            ridge, wall, roof = look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])
+            along_x = look["along_x"] if len(block) == 1 else along_x
+        else:
+            weights = [area(plan["box"]) for plan in block]
+            ridge = float(np.average([house_heights(plan)[1] for plan in block], weights=weights))
+            wall, roof = (np.average([house_tones(plan)[i] for plan in block], axis=0, weights=weights) for i in (0, 1))
+        houses.append({"rect": rect, "ridge": ridge, "wall": wall, "roof": roof, "along_x": along_x,
+                       "ridged": not any(plan["mansion"] for plan in block)})
+    return houses
+
+
+def far_solids(plans: list[dict], houses: list[dict], gem: dict) -> list:
     solids = []
     for horizontal, start, end, low, high in wall_intervals(gem):
         solids.append(((start, low, end, high) if horizontal else (low, start, high, end), WALL_HEIGHT, STONE, STONE_LIGHT))
@@ -419,21 +438,19 @@ def far_solids(town: dict, gem: dict) -> list:
         solids.append(((x - 1.5, y - 1.5, x + 1.5, y + 1.5), 6.0, STONE, STONE_LIGHT))
     for entry in gem["exits"]:
         solids.extend((rect, 5.6, STONE_LIGHT, STONE) for rect in gate_posts(entry))
-    plans = house_plans(town, gem)
-    for plan in plans:
-        if plan["tower"]:
-            solids.append((tuple(plan["box"]), 7.1, house_tones(plan)[0], STONE_LIGHT))
-    for block in house_blocks(plans, town, gem):
-        rect = joint([p["box"] for p in block])
-        if "exterior" in block[0]:
-            look = block[0]["exterior"]
-            solids.append((rect, look["ridge"] * STREET_HEIGHT, srgb_hex(look["wall"]), srgb_hex(look["roof"])))
-            continue
-        weights = [area(plan["box"]) for plan in block]
-        ridge = float(np.average([house_heights(plan)[1] for plan in block], weights=weights))
-        wall, roof = (np.average([house_tones(plan)[i] for plan in block], axis=0, weights=weights) for i in (0, 1))
-        solids.append((rect, ridge, wall, roof))
+    solids.extend((tuple(plan["box"]), 7.1, house_tones(plan)[0], STONE_LIGHT) for plan in plans if plan["tower"])
+    solids.extend((house["rect"], house["ridge"], house["wall"], house["roof"]) for house in houses if not house["ridged"])
     return solids
+
+
+def add_ridge(mesh: MeshBuilder, rect, ridge: float, wall, roof, along_x: bool) -> None:
+    x0, y0, x1, y1 = rect
+    start, end, left, right = (x0, x1, -y1, -y0) if along_x else (-y1, -y0, x0, x1)
+    first, last = ([np.array([a, h, across] if along_x else [across, h, a])
+                    for h, across in ((0.0, left), (0.0, right), (ridge, (left + right) / 2))] for a in (start, end))
+    for face, colour in ((first, wall), (last[::-1], wall), ([first[1], last[1], last[2], first[2]], roof),
+                         ([first[2], last[2], last[0], first[0]], roof)):
+        mesh.add_fan(face if along_x else face[::-1], colour)
 
 
 def spans(lo: float, hi: float, cuts: list[tuple[float, float]]) -> list[tuple[float, float]]:
@@ -902,7 +919,12 @@ def build_lod(town: dict, gem: dict, patch: np.ndarray, lod: int) -> tuple[MeshB
     add_ground(mesh, town, gem, patch, lod)
     ground = len(mesh.verts), len(mesh.indices)
     if lod == 2:
-        add_solids(mesh, far_solids(town, gem))
+        plans = house_plans(town, gem)
+        houses = far_houses(plans, town, gem)
+        add_solids(mesh, far_solids(plans, houses, gem))
+        for house in houses:
+            if house["ridged"]:
+                add_ridge(mesh, house["rect"], house["ridge"], house["wall"], house["roof"], house["along_x"])
     else:
         add_ring(mesh, gem, lod)
     for entry in gem["exits"]:

@@ -128,6 +128,25 @@ class TharbadSmall(unittest.TestCase):
                     self.assertTrue(np.any(np.all(np.isclose(colours, small.srgb_hex(appearance)), axis=1)),
                                     (path.name, design, part, appearance))
 
+    def test_a_distant_roof_is_six_outward_triangles_without_a_base(self):
+        wall, roof = np.array([.4, .3, .2]), np.array([.7, .1, .1])
+        for along_x in (True, False):
+            with self.subTest(along_x=along_x):
+                mesh = small.MeshBuilder()
+                small.add_ridge(mesh, (2.0, 3.0, 5.0, 8.0), 4.0, wall, roof, along_x)
+                points = np.array(mesh.verts, dtype=float) * (-1, 1, -1)
+                faces = points[np.array(mesh.indices).reshape(-1, 3)]
+                self.assertEqual(len(faces), 6)
+                np.testing.assert_allclose(points.min(axis=0), (2, 0, -8))
+                np.testing.assert_allclose(points.max(axis=0), (5, 4, -3))
+                normals = np.cross(faces[:, 1] - faces[:, 0], faces[:, 2] - faces[:, 0])
+                normals /= np.linalg.norm(normals, axis=1)[:, None]
+                self.assertTrue(np.all(np.einsum("ij,ij->i", normals, faces.mean(axis=1) - (3.5, 1.0, -5.5)) > 0))
+                self.assertEqual(np.count_nonzero(np.isclose(normals[:, 1], 0)), 2)
+                self.assertEqual(np.count_nonzero(normals[:, 1] > .1), 4)
+                top = points[np.isclose(points[:, 1], 4)]
+                self.assertEqual(np.ptp(top[:, 0 if along_x else 2]), 3 if along_x else 5)
+
     def test_river_frontages_follow_full_size_bank_models_at_near_lods(self):
         gems = hand_layers.gems()
         expected = {row["id"] for row in gems if row.get("piece") in ("tharbad_river_wide_front", "tharbad_river_narrow_front")}
