@@ -1452,10 +1452,14 @@ CacheInfo = collections.namedtuple("CacheInfo", "hits misses maxsize currsize")
 
 
 def _reads():
-    """bake/shared/reads.py, which imports this module; None while it is being imported (a memo filled by a module it imports)."""
+    """bake/shared/reads.py, which imports this module; None while it is being imported (a memo filled by a module it imports) and where it cannot
+    be (a tool on the standard library alone, as tools/layout_editor/export.py), so nothing records there."""
     held = sys.modules.get("bake.shared.reads")
     if held is None:
-        from bake.shared import reads as held
+        try:
+            from bake.shared import reads as held
+        except ImportError:
+            return None
     return held if hasattr(held, "recording") else None
 
 

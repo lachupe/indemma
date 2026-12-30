@@ -7,10 +7,13 @@ from __future__ import annotations
 import os
 
 from bake import bake_inputs, needs
+from bake.shared import paths as store_paths
 from bake.shared import surface_resume
 from bake.shared.common import PROJECT
 from bake.shared.data_sums import parted
+from bake.side_pieces import side_pieces_file
 from bake.verification import checks
+from bake.ways import way_records
 
 LIMITS = ("data/count_bands.json", "data/verify_bands.json")
 SHARED_FOLDERS = ("data/vocab",)
@@ -30,6 +33,22 @@ def moved_inputs(record, map_path, project=PROJECT):
     if "arg:map" in names:
         moved[os.path.abspath(map_path)] = "the map"
     return moved
+
+
+def layout_changes(world):
+    """What tools/preflight.py layout_changes() says, of the files the checks read and the side stage does not."""
+    changes = []
+    pieces = os.path.join(world, "side_pieces.bin")
+    if os.path.exists(pieces):
+        schema = side_pieces_file.read_header(pieces).get("schema")
+        if schema != side_pieces_file.SCHEMA:
+            changes.append("side_pieces.bin of schema %r (this code's side stage writes %d)" % (schema, side_pieces_file.SCHEMA))
+    ways = way_records.path_in(world)
+    if os.path.exists(ways):
+        schema = store_paths.read_json(ways).get("schema")
+        if schema != way_records.SCHEMA:
+            changes.append("%s of schema %r (this code's way steps write %d)" % (way_records.NAME, schema, way_records.SCHEMA))
+    return changes
 
 
 def _files(made):

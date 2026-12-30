@@ -283,25 +283,6 @@ def layout_changes(world, record):
     return changes
 
 
-def checked_changes(world):
-    """layout_changes() of the files the bake's checks read and its side stage does not."""
-    from bake.side_pieces import side_pieces_file
-    from bake.shared import paths as store_paths
-    from bake.ways import way_records
-    changes = []
-    pieces = os.path.join(world, "side_pieces.bin")
-    if os.path.exists(pieces):
-        schema = side_pieces_file.read_header(pieces).get("schema")
-        if schema != side_pieces_file.SCHEMA:
-            changes.append("side_pieces.bin of schema %r (this code's side stage writes %d)" % (schema, side_pieces_file.SCHEMA))
-    ways = way_records.path_in(world)
-    if os.path.exists(ways):
-        schema = store_paths.read_json(ways).get("schema")
-        if schema != way_records.SCHEMA:
-            changes.append("%s of schema %r (this code's way steps write %d)" % (way_records.NAME, schema, way_records.SCHEMA))
-    return changes
-
-
 KIT_FILES = ("file", "drawn", "arch")
 
 
@@ -360,7 +341,10 @@ def probe_copy(part, rules, world, scratch):
     if needed:
         print("%s: NOT RUN: the world lacks %s (%s does not hold the recorded bytes)" % (part, ", ".join(needed), sides_store()))
         return copy, left, NOT_RUN
-    changes = layout_changes(copy, needs.record(world) or {}) + (checked_changes(copy) if part == "checks" else [])
+    changes = layout_changes(copy, needs.record(world) or {})
+    if part == "checks":
+        from bake.verification import shipped_checks
+        changes += shipped_checks.layout_changes(copy)
     if changes:
         print("%s: LAYOUT CHANGED: the kept world predates %s; %s run in the bake, on the world it lays out" % (part, "; ".join(changes), rules))
         return copy, left, LAYOUT

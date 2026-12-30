@@ -26,6 +26,7 @@ from bake.land import warp
 from bake.land import arda_cache
 from bake.land import arda
 from bake.shared import shapefile, surface_resume  # noqa: E402
+from tests import scratch_tree  # noqa: E402
 
 
 class SheetBedsInParts(unittest.TestCase):
@@ -244,8 +245,9 @@ class ArdaCache(unittest.TestCase):
 
     def test_a_table_read_at_an_import_makes_the_entry_again_and_a_read_back_names_it(self):
         self.addCleanup(arda_cache._MEMORY.clear)
-        with tempfile.TemporaryDirectory(dir=ROOT, prefix=".arda-made-up-") as folder, \
-                mock.patch.dict(os.environ, {"MUME_CACHE": os.path.join(folder, "cache")}):
+        folder = scratch_tree.folder("arda_made_up_")
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        with mock.patch.dict(os.environ, {"MUME_CACHE": os.path.join(folder, "cache")}):
             os.mkdir(os.path.join(folder, "cache"))
             table = pathlib.Path(folder, "table.json")
             table.write_text('{"v": 1}', encoding="utf-8")
@@ -706,33 +708,34 @@ class StampResume(unittest.TestCase):
         from bake.land import fine_stage as fs
         from bake.shared import reads
         real = fs.fine_stamp
-        with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(__file__))) as folder:
-            before, own = (os.path.join(folder, name) for name in ("before.json", "own.json"))
+        folder = scratch_tree.folder("stamp_reads_")
+        self.addCleanup(shutil.rmtree, folder, ignore_errors=True)
+        before, own = (os.path.join(folder, name) for name in ("before.json", "own.json"))
 
-            def write(path, text):
-                with open(path, "w") as handle:
-                    handle.write(text)
+        def write(path, text):
+            with open(path, "w") as handle:
+                handle.write(text)
 
-            def stamp(*args):
-                with open(own) as handle:
-                    handle.read()
-                return real(*args)
+        def stamp(*args):
+            with open(own) as handle:
+                handle.read()
+            return real(*args)
 
-            write(before, "{}")
-            write(own, "{}")
-            process = reads.start()
-            self.addCleanup(reads.stop, process)
-            with mock.patch.object(reads, "_PROCESS", [process]), mock.patch.object(fs, "fine_stamp", stamp):
-                with open(before) as handle:
-                    handle.read()
-                self.run_stage(folder)
-                self.assertIn(("f", before), process.reads)
-                write(before, '{"another": 1}')
-                _, _, said = self.run_stage(folder)
-                self.assertTrue(any("field read back" in m for m in said), said)
-                write(own, '{"another": 1}')
-                _, _, said = self.run_stage(folder)
-                self.assertTrue(any("read files that changed" in m and own in m for m in said), said)
+        write(before, "{}")
+        write(own, "{}")
+        process = reads.start()
+        self.addCleanup(reads.stop, process)
+        with mock.patch.object(reads, "_PROCESS", [process]), mock.patch.object(fs, "fine_stamp", stamp):
+            with open(before) as handle:
+                handle.read()
+            self.run_stage(folder)
+            self.assertIn(("f", before), process.reads)
+            write(before, '{"another": 1}')
+            _, _, said = self.run_stage(folder)
+            self.assertTrue(any("field read back" in m for m in said), said)
+            write(own, '{"another": 1}')
+            _, _, said = self.run_stage(folder)
+            self.assertTrue(any("read files that changed" in m and own in m for m in said), said)
 
     def test_a_set_read_back_otherwise_ordered_still_hits(self):
         members = {"7"} | {"x%d" % i for i in range(40)}

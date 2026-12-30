@@ -195,13 +195,14 @@ class KeptWorld(unittest.TestCase):
     def test_side_pieces_or_way_records_of_another_schema_are_a_layout_change_for_the_checks_alone(self):
         from bake.edges import edge_pieces
         from bake.side_pieces import side_pieces_file
+        from bake.verification import shipped_checks
         from bake.ways import way_records
         self.edges(edge_pieces.SCHEMA)
         for name, current, written in (("side_pieces.bin", side_pieces_file.SCHEMA, lambda schema: self.side_pieces(schema)),
                                        (way_records.NAME, way_records.SCHEMA, lambda schema: gzip.compress(json.dumps({"schema": schema, "ends": {}}).encode()))):
             with self.subTest(name):
                 self.put(self.world, name, written(current))
-                self.assertEqual(preflight.checked_changes(self.world), [])
+                self.assertEqual(shipped_checks.layout_changes(self.world), [])
                 self.put(self.world, name, written(current - 1))
                 self.put(self.world, "manifest.json", json.dumps(self.complete_record()).encode())
                 with mock.patch.object(preflight, "kept_world", return_value=[]), mock.patch("builtins.print") as said:
