@@ -75,3 +75,7 @@ Farmhouse design built and 1361 keeps its roof on fix/one-roof-keys-1230 @ c2dca
 ## Note 2026-12-30
 
 Review HOLD at 8011fab0c0: one more unbuilt house design (78443-78445) and a lost kit roof (104625/104626); being fixed. Gate and buildings checks otherwise green (two old reds, FIX.2413)
+
+## Note 2026-12-30
+
+Second review HOLD at f6abb39839: stale tower_bodies.json and one map smoke that would go red after the bake; being repaired, all stored tables keyed by building are checked. Not for the bake waiting now
