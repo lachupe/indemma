@@ -298,8 +298,6 @@ def painted_side(key, plot, walls):
 def tile_of(rows, members):
     def tile(axis):
         lengths = [rows[room][axis] for room in members]
-        # Joined rooms can share a wall without either width dividing the other.
-        # Whole-metre widths have an exact common tile (e.g. 12 m and 10 m use 2 m).
         metres = [length * CELL_UNITS for length in lengths]
         if all(abs(value - round(value)) < WHOLE_WITHIN for value in metres):
             return math.gcd(*map(round, metres)) / CELL_UNITS

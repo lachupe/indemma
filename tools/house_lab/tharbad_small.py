@@ -378,11 +378,9 @@ def area(rect) -> float:
 
 
 def house_blocks(plans: list[dict], town: dict, gem: dict) -> list[list[dict]]:
-    """At the horizon ten silhouettes fit beside the tower, walls and gates."""
     blocks = [[plan] for plan in plans if not plan["tower"]]
     apart = [tuple(plan["box"]) for plan in plans if plan["tower"]]
     apart += roads(town, gem) + gate_boxes(gem) + list(bridge_boxes(town, gem).values())
-    # Give the largest example of each surveyed facade its own colour, even in a row.
     facades = {}
     for plan in sorted(plans, key=lambda p: area(p["box"]), reverse=True):
         if "exterior" in plan:
@@ -670,7 +668,6 @@ def add_building(mesh: MeshBuilder, building: dict, ways: list, lod: int) -> Non
     eave, ridge = house_heights(building)
     look = house_look(building["rooms"][0], flat(rect))
     look.update(eave=eave, ridge=ridge, storeys=2, chimney=True)
-    # The near roof projects 0.15 m. Recess the walls to fit the 0.09 m plot margin.
     footprint = small_streets.grown(flat(rect), -.07)
     small_streets.stone_house(mesh, footprint, toward_road(rect, ways), look, 3.0, lod)
 

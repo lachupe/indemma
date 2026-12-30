@@ -81,7 +81,7 @@ func street(room: String) -> void:
 	for direction: String in fronts:
 		var side := Grid.SIDES.find(direction)
 		var normal := RectIndex.side_normal(side)
-		var middle := RoomTown.alley_plot(profile, side, bend).get_center()
+		var middle := RoomTown.alley_plot(profile, side, bend, spread, TypedRead.num(HouseKitCrown.street_profile(room), "front_setback_m")).get_center()
 		var group := view.get_node_or_null("AlleyHouses/" + direction + "/RingHouse/HouseKitCrown")
 		check(group != null, room + " missing surveyed frontage " + direction)
 		if group == null:
