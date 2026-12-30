@@ -5,18 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
 track: "Performance track"
 verification: {"scenario": "the acceptance points hold in a test that is red before the cure"}
 topic_plan: "self"
 fast_check: "a test red before the cure"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1"
-worktree: "mume3d-bf-1784"
-stage_note: "Landing gate green; PLEASE LAND sent 2026-12-30"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1784", "branch": "fix/bugfixing-nobake-1230c@20e4c526b1bcc6c35fee3bb14618cc363378d6d1", "started": "2026-12-30T05:59:08Z"}
+implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "land/release-060"
+worktree: "indemma-landing"
+assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "indemma-landing", "branch": "land/release-060", "started": "2026-12-30T06:47:37Z"}
 ---
 
 # FIX.1705 — Entering room 117061 holds the main thread 439 ms while its large model is stood
