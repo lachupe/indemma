@@ -207,7 +207,7 @@ class PatchChecks(unittest.TestCase):
             platforms = json.load(file)["rooms"]
         guards = {side["make"] for room in platforms for side in room["fields"].get("side_kinds", {}).values() if side["kind"] == "railing"}
         self.assertEqual(guards, {"lorien_rail", "lorien_screen"})
-        self.assertEqual(set(oc.RAIL_MAKES), rails | guards | {DARK_RAIL})
+        self.assertEqual(set(oc.RAIL_MAKES), rails | guards | {DARK_RAIL, "rivendell_trellis"})
         self.assertLessEqual(set(oc.RAIL_MAKES), side_kits.RAILS)
 
     def test_a_waterfall_down_a_wall_names_its_side(self):

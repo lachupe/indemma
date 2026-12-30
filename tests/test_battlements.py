@@ -5,6 +5,7 @@ yard a knee-high kerb, a face the edge bake left without facts is closed all the
     python3 -m unittest tests.test_battlements
 """
 import unittest
+from pathlib import Path
 
 import numpy as np
 
@@ -135,7 +136,7 @@ class Rule(unittest.TestCase):
         self.assertIn("Breastwork_Timber_Stakes", bl.piece_of(e1["face_kit"], False)[0])
         e2 = bl.with_facts(loaded, closed("2", "south"))["kit_a"]
         self.assertEqual(e2["face_kit"], "earth")
-        self.assertIn("earth-wall-crest", bl.piece_of(e2["face_kit"], False)[0])
+        self.assertIn("bank-crest", bl.piece_of(e2["face_kit"], False)[0])
         e3 = bl.with_facts(loaded, closed("3", "north", kit_a=dict(stone(), look="earth", roofed=True)))["kit_a"]
         self.assertEqual(e3["crest"], bl.WATCH_RAIL)
         self.assertEqual(bl.WATCH_RAIL, "woodsman_rail")
@@ -282,6 +283,16 @@ class Laid(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(sk.HERE, "assets", wall_kits.kit_file(file) + ".glb")), file)
             self.assertLessEqual(high, bl.MOST)
             self.assertIn(wall_kits.kit_file(file), sk.PROPS)
+
+    def test_no_crest_or_battlement_row_names_the_old_wall_kit(self):
+        for file, _, _ in [*bl.PIECES.values(), *sk.CRESTS.values()]:
+            self.assertFalse(wall_kits.kit_file(file).startswith("wallkits/"), file)
+
+    def test_the_game_and_the_bake_name_no_low_wall_of_the_old_wall_kit(self):
+        root = Path(sk.HERE)
+        named = [str(path.relative_to(root)) for folder, ending in (("src", "gd"), ("bake", "py")) for path in (root / folder).rglob("*." + ending)
+                 if "low_walls/" in path.read_text(encoding="utf-8")]
+        self.assertEqual([], named)
 
 
 class EarthCrest(unittest.TestCase):

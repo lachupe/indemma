@@ -509,7 +509,7 @@ def town_courses(world, edges):
 
 
 def low_town_walls(world, edges):
-    """`edges` with each stone side on a town's stated low edge in a place of elven people (a kit face's `culture`) given the low wall of their own
+    """`edges` with each stone side on a town's stated low edge in a place of elven people (a kit face's or a rest's `culture`) given the low wall of their own
     make, as its faces' `crest` and `low` (side_kits.CRESTS): the closed side is that run (side_kits.parapet()), no course and no ring stands on
     it (side_kits.railed()). These are the sides the town's course would close (town_courses()) and those of a room under a roof that would get
     the low field wall (side_kits.decide() "field"). Any other people's low wall stays the course."""
@@ -521,10 +521,11 @@ def low_town_walls(world, edges):
     outer, out = side_city.outer_faces(world, edges), []
     for e in edges:
         given = [k for k in ("kit_a", "kit_b") if e.get(k)]
-        if any(e[k].get("culture") == "elven" for k in given) and (town.get(e["key"]) == course or (e["key"] not in town and e["key"] in outer
+        bare = ["kit_" + s for s in "ab" if e.get("culture_" + s) == "elven" and not e.get("kit_" + s)]
+        if (bare or any(e[k].get("culture") == "elven" for k in given)) and (town.get(e["key"]) == course or (e["key"] not in town and e["key"] in outer
                 and e.get("kind") in ("closed", "void") and any(stated.get(area_of.get(e.get(s))) == "low_wall" for s in "ab")
                 and not any(sk.railed(e[k]) for k in given) and not sh.town_side(world, e) and sk.decide(world, e) == "field")):
-            e = dict(e, **{k: dict(e[k], crest=sk.ELVEN_LOW, low=high) for k in given})
+            e = dict(e, **{k: dict(e.get(k) or {"cause": "stone", "family": "worked", "culture": "elven"}, crest=sk.ELVEN_LOW, low=high) for k in given + bare})
         out.append(e)
     return out
 
