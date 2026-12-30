@@ -10,6 +10,7 @@ extends RefCounted
 
 ## The view's meta key: the opening's four corners in the view's frame (x east, z south), cut OpeningMargin past the way's hole.
 const META: StringName = &"land_hole"
+const PASSAGE_HALF: float = 2.6
 ## Bumped whenever a view's mark is set or dropped: the land gathers the marks again only then (or when the window's rooms change).
 static var version: int = 0
 
@@ -78,50 +79,48 @@ static func shell_well(anchor: Dictionary, pose: Transform3D) -> Rect2:
 
 static func room_well(catalogue: MapCatalogue, id: String, storey: int, origin: Vector3i, patch: Dictionary = {}) -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	if not catalogue.drawn(id) or not ExitRule.exit_of(catalogue.exits_of(id).get("down", {})):
-		return found
 	var layout: MapLayout = catalogue.layout
-	if FrameLandFile.of(catalogue).water_under(layout.frame_of(id), layout.rect_of(id)):
+	if not catalogue.drawn(id) or FrameLandFile.of(catalogue).water_under(layout.frame_of(id), layout.rect_of(id)):
 		return found
 	var anchor: Dictionary = RoomAnchors.placed_ways(catalogue, id, ["down"]).get("down", {})
-	if anchor.is_empty() or layout.ground.surfaced(id) or not RoomFloor.cuts_down(catalogue, id, patch):
+	if anchor.is_empty() or layout.ground.surfaced(id):
 		return found
 	if anchor.has("ground_way"):
-		return ground_wells(catalogue, id, storey, origin, anchor)
-	if not WayShape.has_down_opening(anchor):
-		return found
-	if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, "down"):
+		return ground_wells(catalogue, id, storey, origin, anchor["ground_way"], patch)
+	if not way_open(catalogue, id, patch) or not WayShape.has_down_opening(anchor):
 		return found
 	found.append(shell_well(anchor, GroundTable.pose_of(layout.rect_of(id), storey, origin)))
 	return found
 
-static func ground_wells(catalogue: MapCatalogue, id: String, storey: int, origin: Vector3i, anchor: Dictionary) -> Array[Rect2]:
+static func way_open(catalogue: MapCatalogue, id: String, patch: Dictionary) -> bool:
+	return ExitRule.exit_of(catalogue.exits_of(id).get("down", {})) and RoomFloor.cuts_down(catalogue, id, patch) \
+		and not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, "down")
+
+static func ground_wells(catalogue: MapCatalogue, id: String, storey: int, origin: Vector3i, way: Dictionary, patch: Dictionary) -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	var store: TileStore = TileStore.of(catalogue)
-	if not store.frame_of.has(id) or WayShape.arrow_only(anchor) or bool((anchor["ground_way"] as Dictionary).get("land", false)):
+	if not store.frame_of.has(id) or bool(way.get("land", false)):
 		return found
-	var to_window := Vector2(-origin.x, origin.y) * Grid.SIZE
 	var hidden: Array[String] = CaveSecretFaces.floor_ways(store, id, storey)
-	var open: bool = hidden.is_empty() and not DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, "down")
-	for way: String in hidden:
-		if not CaveSecretFaces.known(catalogue, way):
-			continue
-		if CaveSecretFaces.walked(catalogue, way):
-			var cut: Rect2 = CaveSecretFaces.floor_rect(store, id, way)
-			found.append(Rect2(cut.position + to_window, cut.size))
-		else:
-			open = true
-	if open:
-		var course: Rect2 = course_rect(anchor["ground_way"])
-		if course.has_area():
-			found.append(Rect2(course.position + to_window, course.size))
+	for key: String in hidden:
+		if CaveSecretFaces.known(catalogue, key):
+			found.append(CaveSecretFaces.floor_rect(store, id, key))
+	if hidden.is_empty() and way_open(catalogue, id, patch) and within_shell(catalogue, store, id):
+		found.append(course_rect(way))
+	var to_window := Vector2(-origin.x, origin.y) * Grid.SIZE
+	for i: int in range(found.size()):
+		found[i].position += to_window
 	return found
 
+static func within_shell(catalogue: MapCatalogue, store: TileStore, id: String) -> bool:
+	for target: String in catalogue.known_outgoing(id, "down"):
+		if store.frame_of.get(target) == store.frame_of[id]:
+			return true
+	return false
+
 static func course_rect(way: Dictionary) -> Rect2:
-	var points: PackedVector3Array = way.get("profile", PackedVector3Array())
-	if points.is_empty():
-		return Rect2()
+	var points: PackedVector3Array = way["profile"]
 	var box := Rect2(Vector2(points[0].x, points[0].z), Vector2.ZERO)
 	for point: Vector3 in points:
 		box = box.expand(Vector2(point.x, point.z))
-	return box.grow(WayShape.width() * 0.5 + WayShape.opening_margin())
+	return box.grow(PASSAGE_HALF)

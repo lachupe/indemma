@@ -101,9 +101,11 @@ func land_open_under_each_known_way() -> void:
 		check(found.size() == 1 and found[0].is_equal_approx(open), "once %s is found no land lies in the floor's cut (%s, cut %s)" % [way, found, open])
 	file.frames["space:a"]["secrets"] = {}
 	policy.configure(map, {}, false)
+	check(LandHoles.room_well(map, "7", 0, origin).is_empty(), "a way out of the shell that was never hidden leaves the land whole")
+	file.frame_of["8"] = "space:a"
 	var plain: Array[Rect2] = LandHoles.room_well(map, "7", 0, Vector3i.ZERO)
-	var course: Rect2 = Rect2(1.0, 2.0, 3.0, 0.0).grow(WayShape.width() * 0.5 + WayShape.opening_margin())
-	check(plain.size() == 1 and plain[0].is_equal_approx(course), "a way that was never hidden opens the land along its course (%s, course %s)" % [plain, course])
+	var course: Rect2 = Rect2(1.0, 2.0, 3.0, 0.0).grow(LandHoles.PASSAGE_HALF)
+	check(plain.size() == 1 and plain[0].is_equal_approx(course), "a way that was never hidden opens the land as wide as the shell's passage along its course (%s, course %s)" % [plain, course])
 
 func land_map() -> MapCatalogue:
 	var out: MapCatalogue = cave_map()
@@ -111,7 +113,7 @@ func land_map() -> MapCatalogue:
 	out.layout.take_grounds({"7": {"f": 0.0}})
 	BakedFixture.room_rows(out, {"7": {"exits": {"down": {"visible": true, "target": "8"}}}})
 	var profile := PackedVector3Array([Vector3(1.0, 0.0, 2.0), Vector3(4.0, -3.0, 2.0)])
-	var down: Dictionary = {"at": [4.0, 4.0], "room_name": "Room 7", "place": JSON.from_native({"ground_way": {"piece": "steps", "profile": profile}})}
+	var down: Dictionary = {"at": [4.0, 4.0], "room_name": "Room 7", "place": JSON.from_native({"facing_way": "arrow", "ground_way": {"piece": "steps", "profile": profile}})}
 	WayRecords.of(out).rooms["7"] = {"down": down}
 	out.set_meta(WayRecords.OURS, true)
 	return out
