@@ -6,7 +6,7 @@ root="$(git rev-parse --show-toplevel)"
 common="$(git rev-parse --path-format=absolute --git-common-dir)"
 workspace="$(dirname "$(dirname "$common")")"
 case "$root" in
-  "$(dirname "$common")" | */indemma-landing)
+  "$(dirname "$common")" | */indemma-landing | "${LAND_WORKTREE:-$workspace/indemma-landing}")
     echo "run.sh: not in the shared or the landing checkout; use a worktree" >&2
     exit 2 ;;
 esac
@@ -20,6 +20,7 @@ options=(
   -v "$workspace:$workspace:ro" -v "$common:$common" -v "$root:$root" -v "$own:$own"
   -e "HOME=$own/home" -e "SCRATCH=$own/scratch" -e "MUME_CACHE=$own/cache" -w "$PWD"
 )
+[[ ! -d "$common/gate-results" ]] || options+=(-v "$common/gate-results:$common/gate-results:ro")
 [[ ! -d "$root/data/world" ]] || options+=(-v "$root/data/world:$root/data/world:ro")
 if compgen -G '/etc/cdi/nvidia*' > /dev/null || compgen -G '/var/run/cdi/nvidia*' > /dev/null; then
   options+=(--device nvidia.com/gpu=all)

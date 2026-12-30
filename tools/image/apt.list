@@ -38,7 +38,6 @@ lsof
 make
 mesa-vulkan-drivers
 ninja-build
-openssh-server
 openssl
 pkg-config
 procps

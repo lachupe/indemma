@@ -9,7 +9,7 @@ if docker image inspect "$name" > /dev/null 2>&1; then
 fi
 trial="indemma-machine:trial-$$"
 trap 'docker image rm "$trial" > /dev/null 2>&1 || true' EXIT
-nice -n 15 docker build --build-arg "IMAGE_NAME=$name" --tag "$trial" tools/image
+docker build --build-arg "IMAGE_NAME=$name" --tag "$trial" tools/image
 docker run --rm --network=none "$trial" python3 /opt/indemma/start_check.py
 docker tag "$trial" "$name"
 docker image inspect "$name" --format 'build.sh: {{index .RepoTags 0}} {{.Id}} {{.Size}} bytes'

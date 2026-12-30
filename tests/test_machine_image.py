@@ -2,7 +2,7 @@
 
     python3 -m unittest tests.test_machine_image
 """
-# guards: tools/image/run.sh tools/image/start_check.py tools/image/fingerprint.json bake/shared/manifest.py
+# guards: tools/image/run.sh tools/image/start_check.py tools/image/fingerprint.json tools/image/apt.list bake/shared/manifest.py bake/release.sh tools/land.sh tools/land_package.sh
 import json
 import os
 import subprocess
@@ -28,7 +28,7 @@ class TheBakeStaysApart(unittest.TestCase):
             self.assertEqual(inside, [], name)
 
     def test_no_bake_file_names_the_image(self):
-        named = subprocess.run(["git", "grep", "-lE", r"tools/image|tools\.image|indemma-machine", "--", "bake", "run.sh", "tools/land.sh", "tools/land_package.sh"],
+        named = subprocess.run(["git", "grep", "-lE", r"tools/image|tools\.image|indemma-machine", "--", "bake", "run.sh", "tools/lib", ":(glob)tools/land*", ":(glob)tools/bake*"],
                                cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(named.stdout, "")
 
@@ -65,6 +65,9 @@ class RunShell(unittest.TestCase):
         done = self.run_in(folder)
         self.assertEqual(done.returncode, 0, done.stderr)
         words = done.stdout.splitlines()
+        self.assertNotIn("--privileged", words)
+        self.assertEqual([word for word in words if word.startswith(("--volume", "--mount=", "-v=", "--volumes-from"))], [])
+        self.assertEqual([words[at + 1] for at, word in enumerate(words) if word == "--mount"], ["type=volume,dst=/tmp"])
         mounts = [words[at + 1].split(":") for at, word in enumerate(words) if word == "-v"]
         return {mount[1]: mount[2:] != ["ro"] for mount in mounts}
 
@@ -77,9 +80,20 @@ class RunShell(unittest.TestCase):
         folder = self.worktree("work")
         self.assertIs(self.writable(folder)[str(folder / "data" / "world")], False)
 
+    def test_the_gates_records_are_read_only(self):
+        records = self.shared / ".git" / "gate-results"
+        records.mkdir()
+        self.assertIs(self.writable(self.worktree("work"))[str(records)], False)
+
     def test_the_shared_and_the_landing_checkout_are_refused(self):
         for folder in (self.shared, self.worktree("indemma-landing")):
             self.assertEqual(self.run_in(folder).returncode, 2, folder.name)
+
+
+class NoKeys(unittest.TestCase):
+    def test_no_package_that_makes_private_keys_when_it_is_installed(self):
+        packages = (IMAGE / "apt.list").read_text().split()
+        self.assertEqual([name for name in packages if name in {"openssh-server", "ssl-cert", "dropbear", "tinysshd"}], [])
 
 
 class StartCheck(unittest.TestCase):

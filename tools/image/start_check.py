@@ -25,7 +25,8 @@ def processor():
 
 
 def sandbox():
-    command = ("bwrap", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/dev/shm", "--", "echo", "yes")
+    command = ("bwrap", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/dev/shm",
+               "--overlay-src", str(HERE), "--tmp-overlay", str(HERE), "--", "echo", "yes")
     return output(*command).strip() == "yes"
 
 
