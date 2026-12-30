@@ -102,6 +102,9 @@ class Fine(Part):
         self.turned([self.vertex((x, low, z), (0.0, -1.0, 0.0), tone, TURNED, seed) for x, z in corners], np.array((0.0, -1.0, 0.0)))
 
 
+BED_LOW, BED_TONE = -0.03, (0.56, 0.55, 0.52)
+
+
 def boards(made, z0, z1, ends, seed_from=0):
     rng = made.rng
     for (left0, right0), (left1, right1) in ends:
@@ -117,7 +120,9 @@ def boards(made, z0, z1, ends, seed_from=0):
             low = [(left0 + (right0 - left0) * t, z0) for t in (a, b)]
             high = [(left1 + (right1 - left1) * t, z1) for t in (b, a)]
             made.board(low + high, pale(rng), rng.uniform(0, 9))
-        made.under([(left0, z0), (right0, z0), (right1, z1), (left1, z1)], -0.055, pale(rng, 0.8), rng.uniform(0, 9))
+        strip = [(left0, z0), (right0, z0), (right1, z1), (left1, z1)]
+        made.turned([made.vertex((x, BED_LOW, z), (0.0, 1.0, 0.0), BED_TONE, TURNED, 1.0) for x, z in strip], np.array((0.0, 1.0, 0.0)))
+        made.under(strip, -0.055, pale(rng, 0.8), rng.uniform(0, 9))
 
 
 def deck_reach(z):
@@ -1390,6 +1395,24 @@ def shingles(made, rings, tone, slot, sides, course=0.34):
                 made.turned([made.vertex(p, (math.cos(a), -0.2, math.sin(a)), lit * 0.6, slot, 1.0) for p in (quad[0], quad[1], quad[1] - (0, 0.07, 0), quad[0] - (0, 0.07, 0))], np.array((math.cos((a + b) / 2), 0.0, math.sin((a + b) / 2))))
 
 
+def ceiling(made, rings, sides, rafters):
+    """The inner face of a roof of `shingles`: boards round the slope under the shingles, and `rafters` that carry them."""
+    rng = made.rng
+    spot = lambda ring, k, low, count: np.array((max(0.05, ring[1] - 0.05) * math.cos(math.tau * k / count), ring[0] - low, max(0.05, ring[2] - 0.05) * math.sin(math.tau * k / count)))
+    for low, high in pairwise(rings):
+        for k in range(sides):
+            quad = [spot(low, k, 0.09, sides), spot(low, k + 1, 0.09, sides), spot(high, k + 1, 0.09, sides), spot(high, k, 0.09, sides)]
+            out = -unit(np.cross(quad[1] - quad[0], quad[3] - quad[0]))
+            out = out if out[1] < 0 else -out
+            made.turned([made.vertex(p, out, pale(rng, 0.84, 0.05), TURNED, 1.0 + k % 5) for p in quad], out)
+        for k in range(rafters):
+            foot = 0.08 if low is rings[0] else 0.0
+            made.stick(spot(low, k, 0.16, rafters) * (1.0 - foot) + spot(high, k, 0.16, rafters) * foot, spot(high, k, 0.16, rafters), 0.055, 0.08, pale(rng, 0.94, 0.02), BASE, 3.0)
+    for (xa, za), (xb, zb) in pairwise([(rings[0][1] * math.cos(math.tau * k / sides), rings[0][2] * math.sin(math.tau * k / sides)) for k in range(sides + 1)]):
+        y = rings[0][0]
+        made.turned([made.vertex(p, (0.0, -1.0, 0.0), pale(rng, 0.8, 0.03), TURNED, 2.0) for p in ((xa, y, za), (xb, y, zb), (xb * 0.985, y - 0.09, zb * 0.985), (xa * 0.985, y - 0.09, za * 0.985))], np.array((0.0, -1.0, 0.0)))
+
+
 DOME = ((0.0, 1.0), (0.3, 0.86), (0.56, 0.66), (0.78, 0.42), (0.92, 0.2), (1.0, 0.0))
 
 
@@ -1432,6 +1455,7 @@ def hall(name):
     grown = 0.75
     rings = [(eave - 0.12 + rise * (peak - eave + 0.12), max(0.12, (across + grown) * share), max(0.12, (along + grown) * share)) for rise, share in DOME]
     shingles(made, rings, gold, BASE, max(posts, 8) * 2)
+    ceiling(made, rings, max(posts, 8) * 2, max(posts, 8))
     made.round([((0.0, y, 0.0), r, [1.0] * 10) for y, r in ((peak - 0.15, 0.2), (peak + 0.05, 0.24), (peak + 0.4, 0.08), (peak + 0.7, 0.16), (peak + 1.5, 0.0))], silver(rng), OUTER, 0.4, 10)
     return made
 
@@ -1455,7 +1479,9 @@ def tower(name):
                 p, q = (np.array((reach * math.cos(u), y, reach * math.sin(u))) for u in (a, b))
                 made.stick(p, q, 0.13, 0.06, pale(rng, 1.0, 0.01), BASE, 2.0)
                 made.stick(p * (1.03, 1, 1.03), q * (1.03, 1, 1.03), 0.005, 0.014, silver(rng), OUTER, 0.4)
-    shingles(made, [(high + 0.02 + 2.6 * rise, max(0.1, (reach + 0.45) * share), max(0.1, (reach + 0.45) * share)) for rise, share in DOME], np.array((0.88, 0.89, 0.9)), OUTER, 24)
+    rings = [(high + 0.02 + 2.6 * rise, max(0.1, (reach + 0.45) * share), max(0.1, (reach + 0.45) * share)) for rise, share in DOME]
+    shingles(made, rings, np.array((0.88, 0.89, 0.9)), OUTER, 24)
+    ceiling(made, rings, 24, 12)
     made.round([((0.0, y, 0.0), r, [1.0] * 8) for y, r in ((high + 2.5, 0.16), (high + 2.8, 0.2), (high + 3.9, 0.0))], silver(rng), OUTER, 0.4, 8)
     return made
 
