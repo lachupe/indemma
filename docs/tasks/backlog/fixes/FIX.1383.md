@@ -78,3 +78,7 @@ Proven by running bake.side_pieces.side_compose on the real map (edges.json.gz p
 ## Josie's smial 2840 south left out, 2026-12-23
 
 The Small Street part stays as approved. Counting a legend home that is dug in as a hobbit's house (old tip 561389581037c582de76492ee72cadfcfab60100) is taken out: Hobbit_Hole.glb stands on 114940 inside the instance, the street face draws no house and no posts, so without the wall a bare plank door would stand alone at 2840 S. Ways forward: a house at the street for Josie's smial (a map edit), or posts at the street face from free_frame() in way_records.py, which then must ignore the other face's laid frame (about 6 other rows, not measured). Report: storage/mapedit-batch/1223/reports/street.md.
+
+## House kit check 2026-12-30
+
+Fix d45b9791ab is on main. In the world landed tonight (bake1230e) rooms 2426, 2427 and 2428 carry no wall pieces on their north sides. Read from the baked data, no new picture.
