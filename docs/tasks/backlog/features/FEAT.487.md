@@ -125,3 +125,7 @@ Next action: a live capture of each spell's output (north-up? the disc's scale; 
 character) on a mage, then the spec section and MMapper readers
 Blockers / unverified: the disc's orientation and scale; whether a room's magical key is the same for all players
 (if per character, keep the learned keys in the client profile, not in MMapper's shared map)
+
+## Proposal 2026-12-30, not yet decided by the user
+
+The user, 2026-12-30: "How could we display it? Zooming out greatly is not nice, minimap is too small. Do we want some enchanced map for that? I think locate life gives a huge map." By the recordings the big map comes from locate KEY; locate life prints a list with a distance word and a key, no direction. Proposed: no new map. The minimap keeps its zoom and gets an arrow on its rim; a click on it or on a row of People and Field's Locate page opens the large map fitted to the player and the finds, and closing it restores the zoom. A list row gets a pin only where its key is known to be a room, else its distance word. Mock-up: <storage>/topics/cockpit-looks-1230/index.html. First step stays a live cast: which way is up, and how many rooms one step of the map is.
