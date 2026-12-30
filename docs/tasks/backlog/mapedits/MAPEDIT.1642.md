@@ -65,3 +65,7 @@ Built at 374ba16977 (30 rooms), gate passed, but the review held it: the stair f
 ## Note 2026-12-30
 
 The amended tower fits and the engine makes the stair, but the stairwell's outer walls stop at the first storey and the stair may be too steep in half a cell. A worker closes both (hand pieces first, a small rule only if needed). Not in the next bake unless it is ready.
+
+## Note 2026-12-30
+
+Second review at 9455173eb6: FIX FIRST. Open: the ground under the second floor (north of the stairwell) has no wall to the courts; 1.8 m headroom at the stair's head under a 2.7 m doorway; the courts' south shows a fence instead of the tower's stone; the facts page. All four with the worker.
