@@ -236,7 +236,7 @@ class RockIsNeverLent(unittest.TestCase):
 
     def test_a_room_with_no_masonry_that_loses_lent_rock_stays_a_cave(self):
         got = self.drawn({"materials": {"walls": "hewn_rock", "how": {"walls": "building"}}})
-        self.assertEqual(got, wall_kits.cave_face())
+        self.assertEqual(got, wall_kits.natural_face("", "cave"))
 
     def test_a_room_whose_own_words_say_rock_keeps_it(self):
         got = self.drawn({"masonry": "worked", "materials": {"walls": "hewn_rock", "how": {"walls": "stated"}}}, "A cellar cut into the rock.")

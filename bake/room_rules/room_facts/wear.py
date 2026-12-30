@@ -463,7 +463,7 @@ def renewed_alone(w, rid, source, family, kit, wall_look, people, lent=True):
         held = renewed_alone(w, rid, source, family, kit, wall_look, people, lent=False)
         if rock_kit(held[0]) or "masonry" in mine:
             return held
-        return wall_kits.cave_face(), held[1], held[2]
+        return wall_kits.natural_face("", "cave"), held[1], held[2]
     return new, wall, desolated
 
 
