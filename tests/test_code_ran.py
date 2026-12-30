@@ -772,6 +772,10 @@ STATE_NOT_MEMOS = {
     ("bake/surface/cover_field.py", "SOLVING"): "the window handed to the tile jobs",
     ("bake/side_pieces/side_kits.py", "LOOKS"): "the look rows of one run",
     ("bake/side_pieces/side_kits.py", "TABLE"): "the kit table of the edge file in hand",
+    ("bake/side_pieces/side_kits.py", "_BOXES"): "the boxes this run read, for side_keys.Memo.finish(); no reader answers from it",
+    ("bake/side_pieces/side_kits.py", "_SHORT"): "the shortfalls this run read, for side_keys.Memo.finish(); no reader answers from it",
+    ("bake/planes/building_size.py", "BOUNDS"): "the sizes this run read, for side_keys.Memo.finish(); no reader answers from it",
+    ("bake/side_pieces/side_pieces.py", "PLACES"): "the places of the world in hand (side_fallen fills it)",
 }
 
 
@@ -832,6 +836,10 @@ def memo_sites(path):
                             found.append(({**unset, **named}[global_name], global_name))
                 if held in named:
                     found.append((named[held], held))
+                if isinstance(node, ast.Call):
+                    for given in [*node.args, *(keyword.value for keyword in node.keywords)]:
+                        if isinstance(given, ast.Name) and given.id in named:
+                            found.append((named[given.id], given.id))
     return sorted(set(found))
 
 
@@ -859,6 +867,25 @@ class Memos(unittest.TestCase):
             def fixed():
                 return FIXED
             """), ["KEPT", "TYPED"])
+
+    def test_a_module_table_handed_to_a_call_is_a_memo(self):
+        self.assertEqual(self.found_in("""\
+            BY_PLACE: dict = {}
+            BY_NAME = {}
+            FULL = {"a": 1}
+
+
+            def placed(path, measure):
+                return measure(path, BY_PLACE)
+
+
+            def named(path, measure):
+                return measure(path, cache=BY_NAME)
+
+
+            def full(path, measure):
+                return measure(path, FULL)
+            """), ["BY_PLACE", "BY_NAME"])
 
     def test_no_bare_lru_cache_and_no_module_level_memo_in_the_bake(self):
         rule = []

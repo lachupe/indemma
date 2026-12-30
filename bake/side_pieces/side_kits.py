@@ -165,7 +165,8 @@ def box(file):
     """(lo, hi) corners [x, y, z] of model `file`'s first mesh (as CaveKit.loaded() takes it), read from the .glb under assets/."""
     if READ is not None:
         READ.add(("box", file))
-    return glb.measure(os.path.join(HERE, "assets", file + ".glb"), file, _BOXES, _first_mesh_box)
+    _BOXES[file] = glb.measure(os.path.join(HERE, "assets", file + ".glb"), _first_mesh_box)
+    return _BOXES[file]
 
 
 def _first_mesh(doc):
@@ -192,7 +193,8 @@ def stone_short(file):
         return 0.0, 0.0
     if READ is not None:
         READ.add(("short", file))
-    return glb.measure_corners(os.path.join(HERE, "assets", file + ".glb"), file, _SHORT, _first_mesh, short_of_box)
+    _SHORT[file] = glb.measure_corners(os.path.join(HERE, "assets", file + ".glb"), _first_mesh, short_of_box)
+    return _SHORT[file]
 
 
 def short_of_box(triangles):
