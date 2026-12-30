@@ -143,7 +143,7 @@ Almost nothing. That is the point of Moria, and it makes each source worth placi
 
 | Source | Where | Colour and reach | Proposal |
 |---|---|---|---|
-| **What you carry** | everywhere | lantern and torch warm, staff cool, gem in its own colour | The main light. Near walls and floor read clearly, then a quick fall into black. Keep the reach the user asked for on 24 December (FIX.1379) |
+| **What you carry** | everywhere | lantern and torch warm, staff cool, gem in its own colour | The main light. Near walls and floor read clearly, then a quick fall into black. The user made it one step stronger and farther on 30 December, for play: strength 2.6, falloff 0.10 (FIX.2415, not landed yet) |
 | **Daylight** | rooms with a window or shaft to the outside, at the eastern face, the western face and the top ([list](#daylight)) | cold blue grey from high shafts; warm in the east in the early morning | Visible shafts of light on dust. They follow the hour and the weather. The strongest contrast in Moria |
 | **Fires and torches of those who live there** | orcs, trolls and the Royal Deeps: about 25 rooms | orange, unsteady, smoky, short | A fire means danger ahead. Its glow may show at an open doorway before the fire does, never past a door or a hidden way |
 | **Lava** | Halls of Fire, the Red Eye, the Forge Caves: 26 rooms speak of it | deep red, from below, wide and slow | Light the undersides of bridges, platforms and roofs. Faces are lit from beneath |
