@@ -12,36 +12,32 @@ verification: {}
 # FEAT.918 — War button in the right-hand column: war page, Warlords, Conquerors, Explorers one click away
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: "Where is the warlord list after all??" and, told it is News -> Viewed -> Warlords: "This is way too far. May be we need a whole it's own button War" (the user, 2026-12-30, to the Mapedit and small map fixes session)
+Outcome: a `War` button of its own in the right-hand column (`SideColumn`), which opens the war pages at once: War, Warlords, Conquerors, Explorers.
+Depends on: none
+Constraints: MUME commands stay `view war`, `view warlords`, `view conquerors`, `view explorers` (FIX.2353).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- One click on `War` in the right-hand column opens the war pages; the Warlords list is at most one more click away.
+- The button has its own picture and the tooltip "War (War of the Ring, Warlords, Conquerors, Explorers)".
+- The column with seven buttons still fits at the smallest supported window height.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/menu_smoke.gd` (counts six side buttons today), `tests/wave4_dialogs_smoke.gd`, `tests/key_hints_smoke.gd`, `tests/zones_smoke.gd`.
+- A picture of the column and the opened window for the user's first look.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Where it is today: `src/runtime/hud/global_reader_window.gd` `VIEWED_QUICK_ACTIONS`; the column's buttons are `src/runtime/hud/side_column.gd` `GROUPS`; their pictures are listed in `src/runtime/hud/system_buttons.gd`.
+- Proposal (not decided by the user): War becomes a section of its own in the News window, and the button opens that section, as the Journal and Field buttons open theirs. The four buttons then leave Viewed.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30 +01:00
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: the UX & UI track takes it
+Blockers / unverified: none
