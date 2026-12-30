@@ -185,13 +185,22 @@ func an_effect_stands_as_a_row_with_its_time() -> void:
 	for _second: int in 3:
 		pass_time(1.0)
 	check(blinks[0] == 0, "the ticking leaves the row standing, so its tooltip can open: %d changes" % blinks[0])
+	strip.size.x = 60.0
+	check(mark.word.is_empty() and not strip.terse, "a time wider than the column leaves its icon alone and takes no other row's words")
+	strip.size.x = 300.0
+	check(mark.word == "2:14 / 26:00", "room again: its time is back: %s" % mark.word)
+	check(shield.get_theme_stylebox("normal") is StyleBoxFlat and (shield.get_theme_stylebox("normal") as StyleBoxFlat).bg_color.a > 0.5,
+		"a ground behind the time, as the troubles have, to read it over any view")
 	stat(["armour", "shield", "dark aura", "bless", "noquit"])
+	check(strip.row_rect(cell("dark aura")).position.y < strip.row_rect(shield).position.y and strip.row_rect(shield).position.y < strip.row_rect(cell("armour")).position.y,
+		"the sooner it ends the nearer the foot; one of no known time on top")
 	check(not cell("bless").visible and strip.state_of("bless") == "on", "a start nobody saw has no time to tell: it stays under the portrait only")
 	var no_quit: Button = strip.trouble_cells["No quit"]
 	check(is_equal_approx(strip.row_rect(no_quit).end.y, strip.size.y) and strip.rows_used == 4 and strip.row_rect(shield).end.y < strip.row_rect(no_quit).position.y,
 		"the troubles stand at the foot, the good effects over them")
 	strip.max_rows = 2
 	strip.arrange()
+	check(cell("armour").visible and not shield.visible and not cell("dark aura").visible, "the one that ends soonest keeps its row")
 	check(no_quit.visible and strip.rows_used == 2 and not strip.more.visible and strip.folded_troubles.is_empty(),
 		"short of room the good effects give way, never a trouble")
 	strip.max_rows = 12
