@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 The user, 2026-12-30: "Also the texts, do not show them per default, show when alt is pressed of hovered over. Same logic, i think. We can later thing of highlighting legend loot". Read as: labels over things (loot, corpses, containers, boards and so on) follow the silhouette; nameplates of people and mobs stay.
+
+## Note 2026-12-30
+
+The user, 2026-12-30, on the silhouettes and labels part: "Let fable review it. also from the performance perspective". And: "This alt and circles change is something I would like to see in it" (this landing).
