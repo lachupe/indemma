@@ -78,6 +78,7 @@ func run() -> void:
 	await group_spot()
 	await fighting()
 	await clicks_and_marks()
+	standing_rings()
 	await leaving()
 	print("group figures smoke " + ("FAILED (%d)" % failures if failed else "OK"))
 	end_test(1 if failed else 0)
@@ -441,6 +442,33 @@ func clicks_and_marks() -> void:
 	column.set_picked(0)
 	check(bond(EAGLE) == EntityView.Bond.FOLLOWER, "back to all: no figure shows the pick")
 	camera.queue_free()
+
+func ground_rings(id: int) -> Array[MeshInstance3D]:
+	var found: Array[MeshInstance3D] = []
+	for child: Node in occupants.views[id].get_children():
+		var piece := child as MeshInstance3D
+		if piece != null and piece.visible and piece.mesh is TorusMesh:
+			found.append(piece)
+	return found
+
+func standing_rings() -> void:
+	director.targets.select(ORC)
+	for id: int in [52, 53, 54, 55]:
+		check(ground_rings(id).is_empty(), "a figure that is nobody of the group has no circle: %d has %d" % [id, ground_rings(id).size()])
+	for id: int in [GANDALF, SAM, EAGLE, WOLF]:
+		var rings: Array[MeshInstance3D] = ground_rings(id)
+		check(rings.size() == 1, "one of the group has one circle: %d has %d" % [id, rings.size()])
+		if rings.size() != 1:
+			continue
+		var torus: TorusMesh = rings[0].mesh
+		var drawn := rings[0].material_override as StandardMaterial3D
+		check(torus.outer_radius - torus.inner_radius < 0.03 and drawn != null and drawn.albedo_color.a <= 0.4
+			and drawn.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA, "and it is thin and faint: %d" % id)
+	occupants.views[SAM].marks.set_peril(true)
+	var hurt := ground_rings(SAM)[0].material_override as StandardMaterial3D
+	check(Color(hurt.albedo_color, 1.0).is_equal_approx(EntityView.PERIL_COLOUR) and hurt.albedo_color.a <= 0.4,
+		"close to death the circle is the danger colour, as faint: %s" % hurt.albedo_color)
+	occupants.views[SAM].marks.set_peril(false)
 
 # -- Leaving ------------------------------------------------------------------------------------
 

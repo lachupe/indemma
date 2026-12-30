@@ -585,7 +585,8 @@ merged with `MMapper.Char.Followers` where MMapper sends it; paired by label, th
   a label or a group). A button waits for the answer or five seconds; nothing goes to followers all elsewhere.
 - **Keys** (Bindings in `data/config/system/keys.txt`): Ctrl+F1 assist, Ctrl+F2 hit, Ctrl+F3 kill, Ctrl+F4 bash, Ctrl+F9 rescue me, Ctrl+F12 stand;
   rest, sleep, wake and flee have none. Followers stand beside the player (`RoomOccupants` `PARTY_*`)
-  in a green bond ring, gold for the one orders go to.
+  in a thin, faint green bond ring, gold for the one orders go to (the circle rules: hud-and-input.md, "Circles on the
+  ground").
 
 ## The collector
 

@@ -66,6 +66,7 @@ func run() -> void:
 	check(view.contents in app.features and view.contents.get_parent() == app,
 		"and brought the room contents in as a feature of its own")
 	check(view in app.context_providers, "it offers items in the room menu")
+	check(app.actor.get_node_or_null("Bond") != null, "the player's own figure has its faint circle")
 	var before: String = JSON.stringify(app.overlay.data)
 
 	await spawned_checks()
