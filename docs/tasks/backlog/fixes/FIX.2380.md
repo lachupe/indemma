@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "A control freed before it is taken logs no engine error"}
 topic_plan: "self"
 fast_check: "ui_sounds_smoke"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/2380-small-faults-1230"
+worktree: "mume3d-bf-2380"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2380", "branch": "fix/2380-small-faults-1230", "started": "2026-12-30T08:12:34Z"}
 ---
 
 # FIX.2380 — ui_sounds: a control freed before its deferred take() logs an engine error
