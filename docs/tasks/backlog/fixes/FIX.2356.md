@@ -11,11 +11,12 @@ verification: {"scenario": "the nearer room is built first in a shared test proc
 topic_plan: "self"
 fast_check: "room_ladder_smoke"
 deep_check: "landing gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/ladder-order-1229"
 worktree: "mume3d-bf-2311"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2311", "branch": "fix/ladder-order-1229", "started": "2026-12-29T21:37:36Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "b3043ab402c5", "verdict": "land", "check": ["room_ladder_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-174.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.2356 — A farther room can overtake a nearer one while the land fills (room_ladder_smoke red in full gates)
@@ -60,3 +61,14 @@ Blockers / unverified: <explicit, or none>
 ## Decisions and evidence
 
 29 Dec, through Orga Small: the user wants this investigated and suspects the frame-budget change of PERF.308 (49eeb86da9). The first red (4f63dac24e) is without PERF.308; it is measured with and without it.
+
+## Independent review 2026-12-30 · b3043ab402c5 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: b3043ab402c5
+- verdict: land
+- check: room_ladder_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-174.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
