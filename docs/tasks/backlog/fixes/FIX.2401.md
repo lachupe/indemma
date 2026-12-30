@@ -58,6 +58,10 @@ of every shell frame with a built room over a cave, in memory. No bake: the firs
 
 - ADR 0610 holds the rule. Numbers and limits: <storage>/topics/edhil-1230/c1.md, scripts c1_*.py and m_*.py beside it.
 - 2026-12-30, worker: a room filled with water to its roof (UNDERWATER) keeps its roof under a bridge.
+- 2026-12-30, the independent review of fd4d31f10420 said HOLD (<storage>/topics/edhil-1230/c1-independent.md). Corrected: a roof
+  lower than the bridge goes too; rock and hill leave a bank's room; the rock beside a bridge reaches the roof that was built, so no
+  gap is left where the water falls away; nearness is asked of each way; a hall of the cave's own storey keeps its shape (the gap
+  it had there is FIX.2417). 13368 is a platform with no water under it, not a third bridge.
 - 2026-12-30, worker: the narrower hole check went to FIX.2407; the floor strip at openings, old and new alike, to FIX.2408.
 - FIX.2412: underground the game does not draw the water's storey from a bridge over it, nor the banks from the water. No picture yet.
 
@@ -66,19 +70,17 @@ of every shell frame with a built room over a cave, in memory. No bake: the firs
 Updated: 2026-12-30
 Commit: branch fix/2401-shell-water-under-decks
 Implemented: exact cut by the floors above, open water under a bridge, banks by height, the rock step under a bank's floor.
-Validation: tools/quick_gate.sh --landing on the tip; map-wide control in memory over the 48 frames with a built room over a cave.
-Next action: one independent review, then the coordinator's next normal bake. C2 (the workshops' hand entries) only after the review.
+Validation: tools/quick_gate.sh --landing on the tip; every shell frame of the map before and after, in memory.
+Next action: the architect's answer to the corrected HOLD, then the coordinator's next normal bake. C2 (the workshops' hand
+entries) only after FIX.2412 too.
 Blockers / unverified: no picture before a bake.
 
-## Independent review 2026-12-30 · fd4d31f10420 · edhil_c1_review
+Bake (rules 8.2 and 8.5), only as part of the next normal package:
 
-- reviewer: edhil_c1_review
-- model: Codex GPT-6.3 Astra high
-- day: 2026-12-30
-- sha: fd4d31f10420
-- verdict: hold
-- check: test_cave_shell_overhead.py
-- remaining: Correct low roof, bank intrusion, south gap, shared-bank height test and dry storey stability. Extend deterministic controls and complete handover 8.2 and 8.5.
-- source: storage/topics/edhil-1230/c1-independent.md, findings 1–5
-- holders: edhil_c1_review
-- recorded_by: 01a2c13c-3375-7841-aaf7-c541898cc20f
+- Steps that run once: 5 the land (745 s for the whole step), 6c the cave shell's members (8 s), 7k the cave shell (270 s). These
+  are the full costs in docs/current/bake-steps.md, not a forecast for a kept run. 5 and 6c wake only because rooms.py is their
+  code too.
+- Outputs that must stay equal: all 40 land files and the store rows of 5, the `shell_room` and `shell_frame` rows of 6c, the play
+  zones and the shell way kinds of 7k. What 5 and 6c take from rooms.py (the shell's floors, members and ice floors) is the same for
+  old and new code on today's map.
+- Outputs that change: `cave_shell.bin`, only in storeys with a built room over or against the cave, 39 of the map's.

@@ -16,11 +16,13 @@ side were kept or dropped whole, which left holes under dry rooms and splinters 
 ## Decision
 1. The plane under a built room's floor cuts the rock below it exactly, on the room's rectangle. What stands above the plane is
    laid flat on it. A dry cave under a built room therefore keeps a closed roof, and no rock stands in the room.
-2. Under a bridge (`room.bridge`) straight over a cave's open water, one storey up, the rock is open over the water. The rest of
-   the bridge's rectangle has a rock top. The sides of the cut are rock, open only where the hollow goes on. A room filled with
+2. Under a bridge (`room.bridge`) straight over a cave's open water, one storey up, the rock is open from the water up to the
+   bridge, however low the water's own roof is. The rest of the bridge's rectangle has a rock top. The sides of the cut are rock, open only where the hollow goes on. A room filled with
    water to its roof (UNDERWATER) keeps its roof.
 3. A built room that a level way joins to a cave, with floors less than half a storey apart, is beside that cave whatever storey
-   the map gives it. The cave opens onto its side at its own floor, and rock closes the step under the floor's edge.
+   the map gives it. This is asked of each way by itself: a second way into the same room from far below stays blind. The cave
+   opens onto its side at its own floor, rock closes the step under the floor's edge, and no rock or hill stands in it above its
+   floor. A built room of the cave's own storey keeps the shape it had.
 4. No list of rooms and no hand value: all three follow from the rooms' heights, the terrain and the bridge fact.
 
 ## Why
@@ -28,8 +30,8 @@ Height decides what stands beside or over what in the game. The storey number is
 the height as soon as a layout lifts a room.
 
 ## Consequences
-- The rock step also closes places where a cave lies a storey below a built room's floor with a level way between them. In Moria
-  (41094 beside 41091) the look under the hall's floor went into nothing before.
+- The same step under a hall of the cave's own storey (Moria 41094 beside 41091) is an older gap and stays; FIX.2417 holds it.
+- Corrected 2026-12-30 after the independent review: the low roof, the question asked of each way, and the unchanged own storey.
 - On the map of 2026-12-30 rules 2 and 3 find no room yet. The layout that uses them, the workshops of Ost-in-Edhil, is a
   separate change by hand, after the review of this one.
 - The bake's hole check still forgives edges under built rooms above; FIX.2407 narrows that.
