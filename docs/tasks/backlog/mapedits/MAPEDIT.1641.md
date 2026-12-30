@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedit and small map fixes"
 request_id: "d7da48428bef72c26bb8a2dfce160c89"
 requested_at: "2026-12-29T14:11:07Z"
 reporter: "86c4c606"
@@ -14,8 +14,13 @@ verification: {"visual": "In room 117664 every window belongs to a house body wi
 topic_plan: "self"
 fast_check: "test_side_stretch.py"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "42f7335ac9fa 2026-12-30"
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "Mapedit and small map fixes", "hardening-swarm"]
+stage: "in-progress"
+branch: "main"
+worktree: "mume3d"
+stage_note: "picture check on the baked world; the false front's side was baked away"
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d", "branch": "main", "started": "2026-12-30T08:04:25Z"}
 ---
 
 # MAPEDIT.1641 — this window has nothing behind it, no house of anything
