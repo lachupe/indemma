@@ -180,3 +180,24 @@ static func follow(tree: SceneTree, room: String, standing: String = "", undrawn
 		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room, here, undrawn)
 		if (leaf as Node3D).visible != shown:
 			(leaf as Node3D).visible = shown
+	compare(tree, room, here, undrawn, judged.size())
+
+static var frames: int = 0
+static var asked: int = 0
+static var full: int = 0
+static var wrong: int = 0
+
+static func compare(tree: SceneTree, room: String, here: String, undrawn: Callable, count: int) -> void:
+	frames += 1
+	asked += count
+	for leaf: Node in tree.get_nodes_in_group(LEAVES):
+		full += 1
+		var shown: bool = shows(leaf, here if leaf.has_meta(WayObject.LEAF_KIND) or leaf.has_meta(STANDING) else room, here, undrawn)
+		if (leaf as Node3D).visible != shown:
+			wrong += 1
+			if wrong <= 60:
+				print("LEAFDIFF room=%s here=%s should=%s wall=%s blind=%s facing=%s meta=%s kind=%s path=%s" % [room, here, shown, leaf.has_meta(WALL),
+					leaf.has_meta(BLIND), leaf.has_meta(FACING), leaf.has_meta(META), leaf.has_meta(WayObject.LEAF_KIND), leaf.get_path()])
+			(leaf as Node3D).visible = shown
+	if frames % 500 == 0:
+		print("LEAVES frames=%d judged=%d full=%d wrong=%d" % [frames, asked, full, wrong])
