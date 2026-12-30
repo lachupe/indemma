@@ -42,10 +42,12 @@ class TheCrestOfAnEarthWall(unittest.TestCase):
     def lawn_side(self, floor):
         step = wall_room(floor)
         with mock.patch.object(step.floors, "city_lawn", return_value=True):
-            return boundary.own_side(step, "1", "CITY", "none")
+            terrain = step.floors.water_terrain("1", "FIELD")
+            self.assertEqual(terrain, "FIELD")
+            return boundary.own_side(step, "1", terrain, "none")
 
     def test_the_towns_lawn_leaves_no_side_of_an_earth_walls_top_open(self):
-        self.assertEqual(self.lawn_side(LEVEL_HEIGHT)["kind"], "stone")
+        self.assertEqual(self.lawn_side(LEVEL_HEIGHT), {"kind": "stone", "town_side": True})
         self.assertEqual(self.lawn_side(0.0), {"kind": "none", "open_by": "lawn"})
 
 
