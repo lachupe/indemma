@@ -61,10 +61,11 @@ def across(axis, p):
     return ((p.y if axis == "x" else p.x) + SHIFT) / CELL
 
 
-def depth(line, ps):
-    """How far across its line `line` (line_of()'s first part) a key's course `ps` stands, in lattice units: its stones' farthest reach from
-    the line (their place across it and their visible radius), its way's furniture left out; 0 for none."""
-    return max([abs(across(line[0], p) - line[1]) + getattr(p, "wr", getattr(p, "ar", 0.0)) / CELL for p in ps if p.role not in WAY_ROLES] or [0.0])
+def reach(line, ps, toward):
+    """How far a key's course `ps` stands across from its line `line` (line_of()'s first part) towards the higher (`toward` 1) or the lower
+    (-1) coordinate, in lattice units: its stones' farthest (their place across and their visible radius), its way's furniture left out; 0 for
+    none. A course that stands out on its far side only reaches nothing on this one."""
+    return max([toward * (across(line[0], p) - line[1]) + getattr(p, "wr", getattr(p, "ar", 0.0)) / CELL for p in ps if p.role not in WAY_ROLES] or [0.0])
 
 
 def footprint(rooms, e):
@@ -81,8 +82,8 @@ def footprint(rooms, e):
 def one_lines(rooms, by_key, pieces):
     """{key: line}: the keys whose courses stand on one line together (FIX.934 slice 1d, the thin rooms): two keys on parallel lines of one
     storey stand on ONE line where they stand on one footprint (their rooms drawn on one cell: two opposite sides of one room, or two rooms'
-    parallel sides in one cell), overlap along it by more than LEAST, and stand closer than the deeper course's own depth (depth(): its stones
-    reach across the other line). A room drawn thinner than its course (18762 Under the Barn, 0.096 cell; 105510/105511, 0.073 cell wide) laid
+    parallel sides in one cell), overlap along it by more than LEAST, and one course's stones reach across the other's line (reach(), towards it:
+    a town wall standing outward of a room's east side never joins that side to the west one). A room drawn thinner than its course (18762 Under the Barn, 0.096 cell; 105510/105511, 0.073 cell wide) laid
     a course on both sides one footprint apart: two courses on one place. The join is the keys', never their whole lines: with each such key
     go the keys of its own line that overlap it along (a twin, a face back to back: they stay on its line), and all of them read the lowest
     line of the set. plan(), owners(), others(), covered(), unclosed() and way_spans() read the lines through it (line_of()'s `joined`): one
@@ -94,7 +95,7 @@ def one_lines(rooms, by_key, pieces):
             continue
         ln = line_of(rooms, e)
         if ln is not None:
-            keyed[key] = (ln, depth(ln[0], ps), footprint(rooms, e))
+            keyed[key] = (ln, {t: reach(ln[0], ps, t) for t in (1, -1)}, footprint(rooms, e))
     cells = {}
     for key, (ln, _, cs) in keyed.items():
         for cell in cs:
@@ -115,7 +116,8 @@ def one_lines(rooms, by_key, pieces):
             (l1, lo1, hi1), d1, _ = keyed[k1]
             for k2 in keys[i + 1:]:
                 (l2, lo2, hi2), d2, _ = keyed[k2]
-                if l1 != l2 and abs(l1[1] - l2[1]) < max(d1, d2) and min(hi1, hi2) - max(lo1, lo2) > LEAST:
+                up = 1 if l2[1] > l1[1] else -1
+                if l1 != l2 and abs(l1[1] - l2[1]) < max(d1[up], d2[-up]) and min(hi1, hi2) - max(lo1, lo2) > LEAST:
                     union(k1, k2)
                     met.update((k1, k2))
     if not met:
@@ -285,8 +287,8 @@ def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, fi
     `spared` {key: [(lo, hi)]} the spans of its line a key has no reason to lay (a plot model's or a mouth's: side_pieces.run()'s `taken`,
     `trimmed`, in lattice units): it owns nothing there. Only keys with an edge in `by_key` and a line take part; `together(e1, e2)` as
     owners()'s. `first(key, a, b)`: the precedence on the stretch (a, b) before plan_rank() (side_pieces.owners_before(): a miniature or instance
-    behind, ADR 0505; the ring where it is the line's closure; a way with a leaf where it hangs, holds_way()). `own(key, a, b)`: among keys plan_rank() holds equal, whether the
-    wall on (a, b) is the key's own (side_pieces.own_wall()); the lower key only after it. side_pieces passes as `spared` the spans its candidate stones stand nothing on (bare()): a key
+    behind, ADR 0505; the ring where it is the line's closure; a way with a leaf where it hangs, holds_way()). `own(key, a, b)`: among keys plan_rank() holds equal, how much the
+    wall on (a, b) is the key's own (side_pieces.own_rank()); the lower key only after it. side_pieces passes as `spared` the spans its candidate stones stand nothing on (bare()): a key
     owns nothing where it would lay nothing.
     `outside`: the keys whose stretch a drawer outside this pass closes (a way-in or building model, an instance's icon, a gem: held for it
     before the pass, side_pieces.OUTSIDE_HELD; they lay no stone here): each owns its whole stretch before any key of the pass (the user's
@@ -381,7 +383,7 @@ def plan_rank(e, rooms, rec, built, own=False):
     from bake.side_pieces import side_kits as sk
     shared = bool(e.get("a")) and bool(e.get("b"))
     scale = min([(rooms.get(r) or {}).get("scale", 1.0) for r in (e.get("a"), e.get("b")) if r] or [1.0])
-    return (rec.get("blocker") == sk.KIT, -scale, bool(built(rec)), shared, bool(own), tuple(-ord(c) for c in e["key"]))
+    return (rec.get("blocker") == sk.KIT, -scale, bool(built(rec)), shared, int(own), tuple(-ord(c) for c in e["key"]))
 
 
 class Lines:
