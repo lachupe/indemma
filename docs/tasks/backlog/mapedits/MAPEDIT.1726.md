@@ -5,7 +5,7 @@ status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"
 request_id: "5602c2460a3e992d054278faf0fa6098"
 requested_at: "2026-12-29T01:08:10Z"
 reporter: "86c4c606"
@@ -14,12 +14,12 @@ verification: {"visual": "The reported view shows the acceptance line met"}
 topic_plan: "self"
 fast_check: "the module of the changed bake step or data file"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "59865cb23632 2026-12-30"
-landed_work: "d1337dec41d5"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "4a7947bc3097", "verdict": "land", "check": ["test_fornost_small.py"], "remaining": "none", "source": "<storage>/tmp/hardening/review-1726b.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "59865cb23632 2026-12-30"}
-stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; the picture check (the request stores a camera)"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "hardening-swarm"]
+stage: "in-progress"
+branch: "fix/seen-after-bake2-1230"
+worktree: "mume3d-hk-seen"
+assignment: {"session": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "name": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c", "machine": "archalpha", "worktree": "mume3d-hk-seen", "branch": "fix/seen-after-bake2-1230", "started": "2026-12-30T05:36:25Z"}
 ---
 
 # MAPEDIT.1726 — anyways the city must be closer to the west. the tower on the hill to the west got to be smaller. th
