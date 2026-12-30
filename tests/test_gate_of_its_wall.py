@@ -53,8 +53,8 @@ def as_before(record):
 
 
 class EachHalfOfASplitWayWearsItsOwnWallsGate(unittest.TestCase):
-    cut = hall("dwarven", cause="cave", inner=True, across="natural")
-    elf = hall("elven", cause="cave", inner=True, across="natural")
+    cut = hall("dwarven_hall", cause="cave", inner=True, across="natural")
+    elf = hall("rivendell_wall", cause="cave", inner=True, across="natural")
     rock = hall("", family="natural", cause="building", built=False, across="worked")
 
     def halves(self, faces, cells):
@@ -73,9 +73,9 @@ class EachHalfOfASplitWayWearsItsOwnWallsGate(unittest.TestCase):
             record, halves = self.apart(*faces)
             before = as_before(record)
             with self.subTest(built=built):
-                self.assertNotIn(before["file"], own_files("dwarven"))
+                self.assertNotIn(before["file"], own_files("dwarven_hall"))
                 self.assertEqual(halves[other], before)
-                self.assertIn(halves[built]["file"], own_files("dwarven"))
+                self.assertIn(halves[built]["file"], own_files("dwarven_hall"))
                 self.assertGreaterEqual(kit_face.width_of(halves[built]), kit_face.width_of(before))
                 self.assertEqual(record["doorway"], before)
                 self.assertEqual(self.per_face(record), ["doorway_" + built])
@@ -116,7 +116,7 @@ class EachHalfOfASplitWayWearsItsOwnWallsGate(unittest.TestCase):
         for faces in ((self.cut, self.rock), (self.rock, self.cut), (self.cut, self.elf)):
             record, _ = self.halves(faces, {"1": 0.0, "2": 1.0})
             with self.subTest(a=faces[0]["kit"], b=faces[1]["kit"]):
-                self.assertIn(record["doorway"]["file"], own_files("dwarven"))
+                self.assertIn(record["doorway"]["file"], own_files("dwarven_hall"))
                 self.assertEqual(self.per_face(record), [])
 
     def test_a_half_never_carries_the_other_faces_arch_nor_a_landing_any(self):
@@ -147,23 +147,23 @@ class AGateInABuiltWallIsItsWalls(unittest.TestCase):
         self.assertGreater(own, 0)
 
     def test_a_wall_of_rock_keeps_its_rock_arch(self):
-        rock = hall("dwarven_cut", family="natural", cause="cave", built=False)
+        rock = hall("dwarven_hewn", family="natural", cause="cave", built=False)
         record = towards_rock(rock)
         self.assertEqual(kit_face.doorway(record), kit_face.doorway_in(record, "natural"))
 
     def test_a_kit_wall_lining_the_room_frames_the_way_through_rock_from_either_side(self):
-        rock = hall("dwarven_cut", family="natural", cause="cave", built=False)
-        cut = hall("dwarven", cause="cave", inner=True)
+        rock = hall("dwarven_hewn", family="natural", cause="cave", built=False)
+        cut = hall("dwarven_hall", cause="cave", inner=True)
         for faces in ((cut, rock), (rock, cut)):
             record = towards_rock(faces[0], b="2", dir_b="west", kit_b=faces[1], narrows=True, owned_by={"room": "1" if faces[0] is rock else "2", "by": "cave"})
             with self.subTest(first=faces[0]["kit"]):
                 got = kit_face.doorway(record)
-                self.assertIn(got["file"], own_files("dwarven"), got["file"])
+                self.assertIn(got["file"], own_files("dwarven_hall"), got["file"])
                 self.assertGreaterEqual(kit_face.width_of(got), kit_face.width_of(kit_face.doorway_in(record, "natural")))
 
     def lined_way(self, area):
-        rock = hall("dwarven_cut", family="natural", cause="cave", built=False)
-        record = towards_rock(rock, b="2", dir_b="west", kit_b=hall("dwarven", cause="cave", inner=True), owned_by={"room": "1", "by": "cave"})
+        rock = hall("dwarven_hewn", family="natural", cause="cave", built=False)
+        record = towards_rock(rock, b="2", dir_b="west", kit_b=hall("dwarven_hall", cause="cave", inner=True), owned_by={"room": "1", "by": "cave"})
         step = two_rooms({"1": 0.0, "2": 1.0})
         step.catalogue.field = lambda _rid, name, default="": area if name == "area" else default
         step.overlay = overlay.Overlay({"rooms": {}, "areas": regions.load()["areas"]}, None)
@@ -173,10 +173,10 @@ class AGateInABuiltWallIsItsWalls(unittest.TestCase):
         record, got = self.lined_way("Moria")
         self.assertEqual(got, as_before(record))
         _, elsewhere = self.lined_way("the Blue Mountains")
-        self.assertIn(elsewhere["file"], own_files("dwarven"))
+        self.assertIn(elsewhere["file"], own_files("dwarven_hall"))
 
     def test_the_linings_gate_is_never_narrower_than_the_arch_it_replaces(self):
-        rock = hall("dwarven_cut", family="natural", cause="cave", built=False)
+        rock = hall("dwarven_hewn", family="natural", cause="cave", built=False)
         for kit in built_kits():
             record = towards_rock(rock, b="2", dir_b="west", kit_b=hall(kit, cause="cave", inner=True), narrows=True, owned_by={"room": "1", "by": "cave"})
             arch = as_before(record)
@@ -186,24 +186,24 @@ class AGateInABuiltWallIsItsWalls(unittest.TestCase):
                     self.assertGreaterEqual(kit_face.width_of(kit_face.from_its_wall(record, way)), width)
 
     def test_the_standing_walls_own_kit_is_asked_not_the_sides(self):
-        walls = (hall("dwarven", cause="cave"), hall("elven", cause="cave", inner=True))
+        walls = (hall("dwarven_hall", cause="cave"), hall("rivendell_wall", cause="cave", inner=True))
         for faces in (walls, walls[::-1]):
             record = towards_rock(faces[0], b="2", dir_b="west", kit_b=faces[1], side_kit=faces[0]["kit"] if faces[0] is walls[0] else faces[1]["kit"])
             with self.subTest(a=faces[0]["kit"]):
-                self.assertEqual({s["kit"] for s in kit_face.wall_gates(record, walls[1])}, {"elven"})
-                self.assertEqual({s["kit"] for s in kit_face.wall_gates({**record, "side_kit": "elven"}, walls[0])}, {"dwarven"})
+                self.assertEqual({s["kit"] for s in kit_face.wall_gates(record, walls[1])}, {"rivendell_wall"})
+                self.assertEqual({s["kit"] for s in kit_face.wall_gates({**record, "side_kit": "rivendell_wall"}, walls[0])}, {"dwarven_hall"})
 
     def test_the_narrow_gate_is_taken_where_it_is_wide_enough(self):
-        record = towards_rock(hall("dwarven"), door={"family": ""})
+        record = towards_rock(hall("dwarven_hall"), door={"family": ""})
         rock = as_before(towards_rock(hall("", family="natural", cause="cave", built=False)))
         for width, piece in ((1.0, "gate"), (rock["opening"]["width"], "gate_hewn")):
             got = kit_face.from_its_wall(record, {**rock, "opening": {**rock["opening"], "width": width}})
             with self.subTest(width=width):
                 self.assertEqual((got["piece"], got["of"]), ("gate", piece))
-                self.assertEqual(got["file"], kit_face.model_file(wall_kits.path_of("dwarven", piece)))
+                self.assertEqual(got["file"], kit_face.model_file(wall_kits.path_of("dwarven_hall", piece)))
 
     def test_the_chosen_gate_is_worn_as_its_kit_wears_it(self):
-        kit = "dwarven_ruined"
+        kit = "dwarven_hall_ruined"
         plain = kit_face.model_file(wall_kits.path_of(kit, "gate_hewn"))
         worn = set()
         for at in range(40):
@@ -219,7 +219,7 @@ class AGateInABuiltWallIsItsWalls(unittest.TestCase):
                 with self.subTest(kit=kit, file=file):
                     lo, hi = sk.box(file)
                     self.assertGreaterEqual(hi[0] - lo[0], sk.WAY_GAP)
-                    self.assertGreaterEqual(round(hi[1], 3), round(sk.bounds("wallkits/dwarven/wall")[1], 3))
+                    self.assertGreaterEqual(round(hi[1], 3), round(sk.bounds("house_parts/dwarven/wall")[1], 3))
 
 
 if __name__ == "__main__":

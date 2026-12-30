@@ -27,7 +27,7 @@ WAITING, ALLEY, BEND, CHAPMAN, HEAP, ARMOURY = "mume:1535923", "mume:16542074", 
 SIDES = ("north", "south", "east", "west")
 WALLS = {MEMOIR: ("finish_silver_stone", ("north", "south", "east")), MARQUEE: ("finish_wool", SIDES), MAYOR: ("finish_ochre_board", ("south", "east", "west")),
          RECEPTION: ("tharbad_town", ("south",)), CORRIDOR: ("tharbad_town", ("west",)), WORKSHOP: ("tharbad_town", ()), LANE: ("tharbad_town", ("north", "east", "west")),
-         OFFICE: ("tharbad_house", ("east", "west")), CHANNEL: ("numenorean", ("north",)), PIT: ("numenorean", ()), LANDING: ("mannish", ()),
+         OFFICE: ("tharbad_house", ("east", "west")), CHANNEL: ("fornost_blind", ("north",)), PIT: ("fornost_blind", ()), LANDING: ("fornost_blind", ()),
          WAITING: ("finish_oak_panel", ("west",)), ALLEY: ("tharbad_town", ()), BEND: ("tharbad_town", ()), ARMOURY: ("tharbad_house", ())}
 WINDOWED = {(OFFICE, "north")}
 LEAVES = {name for name in parts.PARTS if name.startswith("tharbad-leaf-")}

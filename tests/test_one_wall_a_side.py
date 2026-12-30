@@ -42,12 +42,13 @@ class TheKitPiecesOfOneSide(unittest.TestCase):
         table = wall_kits.table()
         pairs = list(table["roofed"].items()) + list(RUINED_KITS.items())
         pairs += [(kit, row[name]) for kit, row in table["kits"].items() for name in ("beside_roof", "outside") if row.get(name)]
+        pairs = [pair for pair in pairs if all(wall_kits.has_piece(kit, "wall") for kit in pair)]
         for one, other in pairs:
             self.assertEqual(one_wall.mixed([kit_piece(one), kit_piece(other)]), "", (one, other))
 
     def test_two_kits_of_two_lines_are_two_walls(self):
         lines = {}
-        for kit in wall_kits.kits():
+        for kit in (name for name in wall_kits.kits() if wall_kits.has_piece(name, "wall")):
             lines.setdefault(one_wall.line_of(kit), kit)
         stand_ins = wall_kits.stand_in_walls()
         kits = [kit for kit in lines.values()
@@ -56,7 +57,7 @@ class TheKitPiecesOfOneSide(unittest.TestCase):
         self.assertEqual(one_wall.mixed([kit_piece(kits[0]), kit_piece(kits[1])]), one_wall.TWO_KITS)
 
     def test_a_mirrored_copy_is_the_same_piece(self):
-        kit = next(iter(wall_kits.kits()))
+        kit = next(name for name in wall_kits.kits() if wall_kits.has_piece(name, "wall"))
         self.assertEqual(one_wall.mixed([kit_piece(kit), kit_piece(kit) + ":m"]), "")
 
     def test_a_packs_module_stands_in_for_a_kit_of_its_family_only(self):
@@ -93,7 +94,7 @@ class TheKitPiecesOfOneSide(unittest.TestCase):
 
 class AKitAndALookOnOneSide(unittest.TestCase):
     def setUp(self):
-        self.kit = next(iter(wall_kits.kits()))
+        self.kit = next(name for name in wall_kits.kits() if wall_kits.has_piece(name, "wall"))
         self.pieces = [kit_piece(self.kit), mesh("look/timber/wall")]
 
     def test_is_named(self):

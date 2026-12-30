@@ -136,7 +136,7 @@ class PostOverLowerRoom(unittest.TestCase):
     def test_a_laid_post_carries_its_own_floor(self):
         flat = tk.Buildings("test_one_post_per_corner_stood_by_its_middle")
         flat.setUp()
-        _, result = flat.flat(tk.house_map("dwarven"))
+        _, result = flat.flat(tk.house_map("dwarven_hall"))
         posts = [p for ps in result["pieces"].values() for p in ps if p.role == "kit_post"]
         self.assertTrue(posts)
         for p in posts:
