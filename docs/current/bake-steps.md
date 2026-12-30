@@ -209,7 +209,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.floor_numbers`, `.file`, `.held` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
-| 8r | wall facts | Godot (`bake/wall_facts/produce.gd`) | 46 s, 24 s of it the rooms (by hand, outside a bake) | 5's `room_floors.var` and `heights.var`, 7's `edges.var`, 7s's `side_pieces.bin` and `frame_land.bin`, 3r, 8, 8w, 8x | `wall_facts.bin` **E** |
+| 8r | wall facts | Godot (`bake/wall_facts/produce.gd`) | 46 s, 24 s of it the rooms (by hand, outside a bake) | world files (the land, 7's `edges.var`, 7s's `side_pieces.bin` and `frame_land.bin`), 3r, 8's `overlay.var`, 8w, 8x | `wall_facts.bin` **E** |
 | 8u | floor pictures | Python, Mesa software renderer | not timed | store `room_tiles.floor_numbers`, its GLSL, `data/render/floor_tiles.json` | store `floor_picture` |
 | 8ue | floor pictures export | Python | not timed | store `floor_picture` | `floor_pictures.bin` **E** |
 | 8m | room table | Python | 4 s | the map seed | `map.var` **E** |

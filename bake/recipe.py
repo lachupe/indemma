@@ -185,7 +185,10 @@ ROOM_TILES_READS = world_files((
     ("8x", "layout.var"), ("8x", "room_rows.bin"), ("8", "overlay.var"), ("3r", "rooms.var"), ("8w", "ways.var"),
     ("data", "data/world/features.json.gz")) + tuple(("store", kind) for kind in room_tiles_producer.INPUTS)
 
-WALL_FACTS_READS = world_files(("edges.var", "frame_land.bin", "heights.var", "room_floors.var", "side_pieces.bin")) + (
+WALL_FACTS_READS = world_files((
+    "classes.bin", "cover.bin", "cuts.bin", "edges.var", "faces.bin", "frame_land.bin", "height.bin", "height_fine.bin", "heights.var", "land_cells.bin",
+    "massifs.var", "room_floors.var", "sea_mask.bin", "sea_mask.var", "side_banks.var", "side_pieces.bin", "surface_mask.bin", "surface.var", "water.bin",
+    "water_sheet.bin", "water.var", "world.var")) + (
     ("8x", "layout.var"), ("8x", "room_rows.bin"), ("8", "overlay.var"), ("3r", "rooms.var"), ("8w", "ways.var"))
 
 

@@ -426,7 +426,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 8t | the rooms' ground and trees produced where their input changed | Godot shards | 3r 5 7 7c 7s 7k 8w 8 8x, features.json.gz; store 3r | 6 kinds | 177.0 s |
 | 8tp | the room tiles packed where a room changed | Python | store 3 | 3 kinds | 38.4 s |
 | 8te | room_tiles.bin from the store | Python | store 4 | room_tiles.bin | 0.7 s |
-| 8r | what every room's walls are made of while nothing is found | Godot | 3r 5 7 7s 8 8w 8x | wall_facts.bin | 46 s by hand |
+| 8r | what every room's walls are made of while nothing is found | Godot | 3r 5 7 7c 7s 8 8w 8x | wall_facts.bin | 46 s by hand |
 | 8u | the floor pictures of the rooms with a road, a border or a shore, drawn offline | Python (Mesa) | store 1 | 1 kind | not timed |
 | 8ue | floor_pictures.bin from the store | Python | store 1 | floor_pictures.bin | not timed |
 | 9 | the release's manifest and the game's binary twins of its JSON files | Python | every release file | manifest.json | 6.8 s |
@@ -447,7 +447,7 @@ map -> bake begin (cell, room, exit, reading into the store)
   5 7 7p 7c -> 7y (verify the land)            5 6c 7 -> 7s -> 7k (with 6e 6w 7v)
   5 7c and the pieces of 3l..7k -> 8s -> 8w -> 8 -> 8x, 8o, 8i, 8g -> 8f (with 5 7 7c 7p 7s) -> 8n
   3r 5 7 7c 7s 7k 8w 8 8x -> 8t -> 8tp -> 8te      7s -> 8c -> 8ce
-  3r 5 7 7s 8 8w 8x -> 8r
+  3r 5 7 7c 7s 8 8w 8x -> 8r
   all release files -> 9 manifest -> 10 verify -> 11 place into data/world -> 12 store push
 ```
 
