@@ -5,14 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "3670b4f90062", "verdict": "land", "check": ["test_wayin_drawn.py"], "remaining": "17501 itself: the room up the cliff is not cured", "source": "storage/topics/bugfixing-1224b/review-independent-1735.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 verification: {"visual": "17501, 60808, 119695 and 119696 stand on their faces as their words say"}
 topic_plan: "self"
 fast_check: "a test of the four rooms' floors over the land, red first"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/hidden-and-clefts-bake-1230"
+worktree: "mume3d-bf-2143"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2143", "branch": "fix/hidden-and-clefts-bake-1230", "started": "2026-12-30T11:16:39Z"}
 ---
 
 # FIX.1735 — The mouth of the ventilation shaft (17501 south) is drawn on the ground, the words place it up the cliff
