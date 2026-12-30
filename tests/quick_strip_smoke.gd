@@ -186,6 +186,7 @@ func run() -> void:
 	await off_again()
 	nothing_by_itself()
 	offers_for_needs()
+	offers_for_water()
 	hud.queue_free()
 	await settle(3)
 	await the_menu()
@@ -201,7 +202,9 @@ func offers_for_needs() -> void:
 	var carried := NeedOffers.CharItemsScript.new()
 	carried.classifier = ItemClassifier.new()
 	hud.add_child(carried)
-	hud.bind_items(carried)
+	var room := NeedOffers.RoomContentsScript.new()
+	hud.add_child(room)
+	hud.bind_items(carried, room, FixedObjects.new())
 	var ran: Array[String] = []
 	hud.quick.run = func(command: String, _values: Dictionary) -> void: ran.append(command)
 	var offered: Callable = func() -> Array:
@@ -226,6 +229,84 @@ func offers_for_needs() -> void:
 	say("Char.Vitals", {"hungry": false})
 	check(offered.call() == [], "fed and watered: no offer")
 	carried.queue_free()
+
+# -- Water in the room --------------------------------------------------------------------------------
+
+func offers_for_water() -> void:
+	var carried := NeedOffers.CharItemsScript.new()
+	carried.classifier = ItemClassifier.new()
+	hud.add_child(carried)
+	var room := NeedOffers.RoomContentsScript.new()
+	room.classifier = carried.classifier
+	hud.add_child(room)
+	var fixed := FixedObjects.new()
+	hud.bind_items(carried, room, fixed)
+	var ran: Array[String] = []
+	hud.quick.run = func(command: String, _values: Dictionary) -> void: ran.append(command)
+	var offered: Callable = func() -> Array:
+		hud.effects.refresh()
+		return Array(hud.quick.labels()).filter(func(label: String) -> bool: return label.begins_with("Fill · "))
+	var fountain: Dictionary = {"line": "A large fountain, made from grey stone, pours water from its centre.", "name": "a large fountain"}
+	var here: Callable = func(objects: Array) -> void:
+		room.receive(Protocol.MMAPPER_ROOM_CONTENTS, {"seen": true, "entered": true, "objects": objects})
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a leather waterskin"}]})
+	here.call([{"line": "A wooden bench stands here.", "name": "a wooden bench"}])
+	check(offered.call() == [], "a waterskin where there is no water: no offer: %s" % [hud.quick.labels()])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a short sword"}]})
+	here.call([fountain])
+	check(offered.call() == [], "a fountain with nothing known to fill: no offer: %s" % [hud.quick.labels()])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a leather waterskin"}]})
+	check(offered.call() == ["Fill · waterskin"] and ran.is_empty(), "at a fountain the waterskin is offered to be filled and nothing is sent: %s %s" % [offered.call(), ran])
+	var card: Array = FixtureVerbs.verbs(fountain, "fountain", fixed.kind_named("a large fountain"), carried, carried.classifier, true).filter(
+		func(verb: Dictionary) -> bool: return verb["id"] == &"fill")
+	hud.quick.press("Fill · waterskin")
+	check(ran == ["pour fountain waterskin"] and card.size() == 1 and card[0]["command"] == ran[0], "the click is the thing card's Fill: %s %s" % [ran, card])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": []})
+	check(offered.call() == [], "the container gone, the offer is gone")
+	carried.receive(Protocol.MMAPPER_CHAR_EQUIPMENT, {"owner": "you", "items": [{"name": "a water skin", "slot": "belt"}]})
+	ran.clear()
+	check(offered.call() == ["Fill · skin"], "a skin worn on the belt is offered: %s" % [offered.call()])
+	hud.quick.press("Fill · skin")
+	check(ran == ["pour fountain equipment.skin"], "and filled where it hangs: %s" % [ran])
+	here.call([])
+	check(offered.call() == [], "gone from the fountain, no offer")
+	var shown: Callable = func() -> Array:
+		return Array(hud.quick.labels()).filter(func(label: String) -> bool: return label.begins_with("Fill · "))
+	var walk: Callable = func(id: int, objects: Array) -> void:
+		room.receive(Protocol.MMAPPER_ROOM_CONTENTS, {"serverId": id, "seen": true, "entered": true, "objects": objects})
+	carried.receive(Protocol.MMAPPER_CHAR_EQUIPMENT, {"owner": "you", "items": []})
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a leather waterskin"}]})
+	walk.call(1, [fountain])
+	check(shown.call() == ["Fill · waterskin"], "walking to water offers at once, with no effect or need changing: %s" % [shown.call()])
+	walk.call(2, [])
+	check(shown.call() == [], "and walking away takes it: %s" % [shown.call()])
+	walk.call(1, [fountain])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": []})
+	check(shown.call() == [], "the carried list changing takes it at once: %s" % [shown.call()])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a leather waterskin"}]})
+	check(shown.call() == ["Fill · waterskin"], "and brings it at once")
+	hud.quick.run = func(command: String, _values: Dictionary) -> void: hud.needs.line_sent(command)
+	hud.quick.press("Fill · waterskin")
+	check(shown.call() == [], "once the fill is sent it is not offered again here: %s" % [shown.call()])
+	walk.call(1, [fountain])
+	check(shown.call() == [], "a new look at the same room keeps it withdrawn: %s" % [shown.call()])
+	walk.call(2, [])
+	walk.call(1, [fountain])
+	check(shown.call() == ["Fill · waterskin"], "back after leaving, it is offered again: %s" % [shown.call()])
+	hud.needs.line_sent("pour waterskin out")
+	hud.needs.line_sent("poke fountain waterskin")
+	check(shown.call() == ["Fill · waterskin"], "emptying it or another verb is no fill: %s" % [shown.call()])
+	hud.needs.line_sent("po fount inventory.waterskin")
+	check(shown.call() == [], "a fill typed by hand withdraws it too: %s" % [shown.call()])
+	walk.call(2, [])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a leather waterskin"}, {"name": "a silver flagon"}]})
+	walk.call(1, [fountain])
+	hud.needs.line_sent("pour fountain waterskin")
+	check(shown.call() == ["Fill · flagon"], "with a second container that one is next: %s" % [shown.call()])
+	hud.needs.line_sent("pour fountain flagon")
+	check(shown.call() == [], "both filled, nothing offered: %s" % [shown.call()])
+	carried.queue_free()
+	room.queue_free()
 
 # -- On as shipped ----------------------------------------------------------------------------------
 
