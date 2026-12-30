@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"test": "tests/test_landing.py: a skipped or failed release closure check stops the landing"}
 topic_plan: "self"
 fast_check: "tests/test_landing.py"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/tools-small-1231"
+worktree: "mume3d-bf-964"
+stage_note: "W3 tools-small"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/tools-small-1231", "started": "2026-12-30T23:25:31Z"}
 ---
 
 # FIX.2439 — A bake or a change of the release lists can land although the check that every used model is in the release was skipped (test_release_closure without a store checkout)
