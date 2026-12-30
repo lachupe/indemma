@@ -80,3 +80,7 @@ fix/2392-map-reds-1230 @ eefd1af393, pushed, not landed. All four remaining caus
 ## Note 2026-12-30
 
 Land part taken out of bake1230e (4ba35e2d58 on fix/one-roof-keys-1230 restores main's building_fronts.py). Measured over 96 plan fronts on the bake's own world: 9 badly standing before, 12 after, none cured; 16 left unlaid; worse 110944 W, 8557 E, 9062 N; it also opened a 1.56 gap at 117177 north (pads of 117154 S and 117263 E moved) and lost the seat of 119773 N. The code is 8d16bad110 + 213e8aa2fb. Before it comes back: a plan with no spot at full size falls back to the fitted seat, sides beside moved pads are checked, and houses over water or a deep drop get a plinth or a moved outside (the user's look). The lid check part of 213e8aa2fb stays in.
+
+## Note 2026-12-30
+
+On main dd87acf460 lid_height_map, lamp_spacing, place_people_drawn and instance_floors are green. Left: entrances and rules_build. Four portal models float over the ground: Abandoned Mountain Cabin 8228 east by 1.92, Elostirion 1191 north by 6.60, Rundown Entryway 110813 south by 9.17, Remains of an Inn 14400 north by 1.53; and the Guardroom by the Covered Bridge stands on water.
