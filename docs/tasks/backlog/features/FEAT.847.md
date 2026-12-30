@@ -5,12 +5,18 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "UX/UI improvements"
 verification: {"scenario": "Every wizard page names only keys, commands and clicks that work as written, and its picture shows the game of today"}
 topic_plan: "self"
 fast_check: "test_guide_keys"
 deep_check: "landing gate"
 track: "UX & UI"
+implementers: ["46d34696-f2b1-5ba7-8bc7-c8618efef713", "UX/UI improvements"]
+stage: "in-progress"
+branch: "feat/847-guide-column-1230"
+worktree: "mume3d-guide-column-1230"
+stage_note: "remaining: a page for the right-hand column, fact check; texts and pictures landed 12-30 in 4ce98f2719"
+assignment: {"session": "46d34696-f2b1-5ba7-8bc7-c8618efef713", "name": "UX/UI improvements", "machine": "archalpha", "worktree": "mume3d-guide-column-1230", "branch": "feat/847-guide-column-1230", "started": "2026-12-30T20:17:43Z"}
 ---
 
 # FEAT.847 — Bring the first-run wizard in line with the game: texts, keys, aliases, clicks and pictures
