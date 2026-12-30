@@ -82,3 +82,7 @@ Room 8048 east: a solid black bar the full width of the east wall, between the w
 ## Note 2026-12-25
 
 Tip of feat/rivendell-one-look-1224 is 1484d40829 (supersedes b29c93e723); rented tests 11 of 11 passed there: structure_dial, elven_roof, wall_kits, side_draw, town_sides, architecture, scripts_compile, kit_stair, ceilings, house_parts, far_ways
+
+## House kit check 2026-12-30
+
+Fix 95192b7a58 is on main. In tonight's world the walls at 13353, 114535 and 8048 are 4.15 m high and their corners 4.11 to 4.15 m, so no post stands over the wall. Proven by the baked heights, not by a new picture.
