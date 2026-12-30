@@ -222,6 +222,11 @@ func check_ground_kept(world: BakedMapLoad.Loaded, state: Dictionary, floors: Ar
 		for column: Vector2i in columns_of(thing["rect"], corner, per):
 			var k: int = column.y * size.x + column.x
 			lowest[k] = minf(lowest.get(k, INF), float(str(thing["floor"])))
+	for found: Dictionary in floors:
+		if found.has("behind"):
+			for column: Vector2i in columns_of((found["rect"] as Rect2).grow(Grid.SIZE / per), corner, per):
+				var k: int = column.y * size.x + column.x
+				lowest[k] = minf(lowest.get(k, INF), float(str(found["floor"])))
 	var baked: PackedFloat32Array = FrameLand.drawn_heights(land, frame, Vector3i.ZERO, shown)
 	var kept: PackedFloat32Array = FrameLand.drawn_heights(land, frame, Vector3i.ZERO, shown, floors)
 	for thing: Dictionary in stands:
