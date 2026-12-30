@@ -94,3 +94,7 @@ Not done, needs the gate's real aperture. 34444:north|34459:south has leaf bould
 ## Moved out
 
 The rock over the whole archway is FIX.1679 (needs a bake).
+
+## House kit check 2026-12-30
+
+Fix 6ca0c4a878 is on main. In tonight's world 118667 west and 118668 east have whole walls and 118668 south a gate. The rock over the arch is its own ticket, FIX.1679, still open. Read from the baked data, no new picture.
