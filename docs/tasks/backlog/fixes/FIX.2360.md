@@ -38,22 +38,20 @@ Fact and owner: none (`tools/facts.py who dressing_keep_outs.gd` names no fact).
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+`tests/dressing_flet_keep_out_smoke.gd`, `tests/props_smoke.gd`; visual: pictures of 21851, 21890 and 21807 for the user.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Openings are a client mesh cut, no baked data. Side trees need no change (low band 2.4-5.4 m).
+Stored dressing needs a re-bake before the mallorns show in play.
+Open: props (tree, ladder, flowers, beehive) still clear several mallorns in the three ground rooms; not decided.
+Findings: `storage/tmp/flet-mallorns-1230/notes.md`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30 CET
+Commit: 07896eeab5
+Implemented: mallorns stand under flets; deck opening round each standing trunk.
+Validation: both smokes pass at 07896eeab5 with runtime dressing forced; no quick gate.
+Next action: the user looks at the pictures; do not land before that.
+Blockers / unverified: no picture shows a trunk inside an opening; stored packs not re-baked.
