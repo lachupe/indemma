@@ -74,3 +74,7 @@ The black boxes are the dark back that tools/blender/door_leaves.py builds behin
 ## Decisions and evidence
 
 29 Dec, the user: "All the house kits and town tickets assign to house kit track." Handed from Bugfixing to the House kit track. Earlier work: branch fix/2035-ruin-black-boxes-1227; read the notes above before starting anew.
+
+## House kit check 2026-12-30
+
+Stays open: 598eb8c994 is not on main.
