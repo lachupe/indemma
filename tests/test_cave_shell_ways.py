@@ -1397,7 +1397,7 @@ class HiddenFlight(unittest.TestCase):
             kept = json.load(handle)
         self.assertEqual(kept["rise"], self.RISE)
         ground = self.ground_of()
-        for across, row in zip(kept["across"], kept["treads"]):
+        for across, row in zip(kept["across"], kept["treads"], strict=True):
             along = (np.arange(len(row)) + 0.5) / len(row) * kept["run"]
             over = np.array(row) - self.RISE - ground(along, np.full(along.shape, -across))
             clear = over[along > self.FOOT]
