@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+On main 4018fb81e6 the two first reds are gone (211ad8442d). Now red there: buildings_smoke: the leaf InlaySlab of 13226 east stands through a ceiling; the Portal_house walls of 2474 reach 2.92 m into the lid of building 17722. plain_lids_smoke: _a_joined_house_keeps_every_tower_body opens made-up maps that were never baked (4 reads)
