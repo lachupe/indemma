@@ -6,23 +6,25 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A way across flags, marble and dwarven floors shows no dark band"}
+topic_plan: "self"
+fast_check: "floor_pictures_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.2372 — A paved way across flags, marble or dwarven floors may show as a dark band
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: left over from FIX.1450, review 175 of 2026-12-30 (from the code, not yet seen on a picture).
+A paved way across a floor of flags, marble, broken flags, the two dwarven floors or picture grass mixes in the picture's black
+slot colour (src/runtime/rooms/floor_slots.gd, `slots_of()`). FIX.1450 cured it for boards and rushes only.
+Outcome: no way across a floor is darker than its stones and the floor beside it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Count the rooms per floor kind where a way takes a black slot colour, and look at one picture of each kind first. No dark band to see: close it.
+- One rule for all kinds, so `BOARDED_FLOOR_KINDS` can go if it is no longer needed; a check red before the cure.
+- Capture rooms: name one per floor kind from the count
 
 ## Validation
 
