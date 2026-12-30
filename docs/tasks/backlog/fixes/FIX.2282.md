@@ -74,3 +74,7 @@ HKP-P2-1: rivendell_landmarks.srgb_hex returns linear colours; palette.gdshaderi
 ## Comparison 2026-12-30
 
 Claim confirmed in the code for all 18 tools, and a 19th (dwarven_tomb.py): 173 models. Six models drawn before and after with the game's palette shader: storage/topics/house-kit-1228/colours/sheet.jpg (scripts beside it, table with hex values in table.txt of the run fix-2282-linear-twice-1230-1230-190841-3182154). Seen: Tharbad front, Bree oak and the books gain clearly; light woods (Forlond hull, Harlond counter, Lorien bookcase) and Rivendell's gold turn pale. Proposal to the user: correct all, and write the woods and golds a step deeper so that they stay warm. Waits for the user's answer; nothing recoloured yet.
+
+## Note 2026-12-30
+
+The user, 2026-12-30, on the colour sheet (six pairs, left as in the game, right corrected): 'I hope all on the right als lower model on the left are gone? They are too cartoonish, not fitting the style'. So the brighter colours are not wanted and nothing is recoloured. Read as the right column of the sheet (Harlond counter, Rivendell arcade window, Bree road oak) and the lower left one (Lorien bookcase); none of them is gone, all six still stand in the game. The fault is the models' own style, flat faces and flat colours: replacement goes to its own ticket.
