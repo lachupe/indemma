@@ -4,6 +4,132 @@ Planning only: no code changed, no image built, no bake, Godot or test run. Fact
 `pacman -Q`, `docker images`, `docker info`, `numpy.show_config()`, one `docker run --rm` of the existing builder to read
 its versions). **[unverified]** marks what was not checked against code or a run.
 
+## A. Requirements, measured 2026-12-30 (read this part first)
+
+Request: the user, 2026-12-30: "We likely need our own docker image or at least an image we can use inside their image? Align with
+bake and rented machine handover sessions. Collect all requirements. [...] So that Bake stays stable across machines, at least as
+stable as possible. This should also in theory speed up deployment, so that we dont have to install stuff manually in every new
+machine we want to use." Ticket FEAT.750. Where this part and the plan of 24 December below differ, this part holds; findings 2, 3
+and 14 and decisions D3 to D7 below are corrected by it. Nothing is built yet. Asked: the rented machine session (answered 12-30),
+the Bake session (see A.7).
+
+### A.1 What was measured
+
+A script of 60 small calculations (`<keep>/machine-image-1230/fingerprint.py`: BLAS, LAPACK, numpy's own functions, libm, sorting,
+zlib) ran on the test machine and on the rented one. It tests the libraries, not the bake.
+
+| Compared | Different of 60 |
+|---|---|
+| Test machine as it is, rented machine as it is | 13: every BLAS and LAPACK result, `einsum`, libm `sinh` `tanh` `erf` |
+| The rented machine's Python and Ubuntu 24.04 in a container on the test machine, the rented machine | 3: `dot`, `norm`, `solve` |
+| The same, OpenBLAS held to one thread on both | 0 |
+| The same, one thread and the processor choices pinned (A.3) on both | 0 |
+| The same container twice on one machine | 0 |
+| That Python with one thread on the test machine without a container | 3: libm `sinh` `tanh` `erf` (glibc 2.44 against 2.39) |
+| One machine, an older processor imitated for numpy only | 16 numpy functions |
+| One machine, an older processor imitated for OpenBLAS only (one thread) | 7 BLAS and LAPACK results |
+
+What follows:
+- **Same packages are not enough.** OpenBLAS splits a long sum by its number of threads, so 12 and 32 hardware threads gave
+  different sums from one library. That also breaks rule 3.4 of the bake ("with one worker or eight") wherever OpenBLAS is used.
+- **Both processors were Zen 5.** Without the pins another processor (the laptop, another rented one) takes other code. The pins
+  are proven on these two processors only.
+- **numpy need not be compiled.** The ready PyPI wheel with the pins is enough; decision D6 is replaced.
+- **A pinned Python without a container is not enough** on the test machine: its libm moves with every system update, and the bake
+  uses `tanh` (`bake/land/relief_land.py`, `bake/cave_shell/mesh.py`, `bake/cave_shell/shaft_edge.py`).
+- That these differences explain all 19 differing bake files of 23 December is likely, not proven: only a land step compared
+  byte for byte proves it (A.6, step 4). The files of that comparison are gone from `storage/`.
+
+Why now: on 2026-12-30 at 10:23 a system update moved numpy 2.5.5 to 2.6.0 on the test machine, with blas, lapack and the NVIDIA
+driver. The next bake runs every Python step again, though step 5's 39 files came out byte-equal (BAKE.245, BAKE.241).
+
+### A.2 One image, two ways to use it
+
+Not an image inside Vast's image: a normal Vast instance forbids Docker inside. Our image is the instance's own image there, and
+the same image runs under Docker on our machines.
+
+| | Our machines | Vast, normal instance | Vast, virtual machine |
+|---|---|---|---|
+| How the image starts | `tools/in_image.sh` | chosen in a Vast template | only Vast's own `vastai/kvm` images start; ours runs in Docker inside |
+| bwrap (sealed Godot steps 8g 8f 8t) | works as a normal user with `seccomp=unconfined` and `systempaths=unconfined` (tested 12-30); refused as root | never (tested) | expected to work, not tested |
+| For | bakes, tests, gates | tests, gates, pictures, trial bakes | a full bake elsewhere, if ever wanted; beta, slow start, few hosts |
+
+### A.3 What the image must hold
+
+1. Ubuntu 24.04 by digest (`sha256:541f4bc6...` pulled 12-30). It replaces 22.04 (D5): the rented machine has run our tests and
+   gates on it since 23 December, its git is newer, and its apt can be tied to a date.
+2. **apt tied to one snapshot date, inside the finished image too** (`Snapshot:` in `ubuntu.sources`). Vast's start script runs
+   `apt-get update` and `apt-get install openssh-server tmux wget curl less locales sudo software-properties-common git rsync` on
+   the first start; without the date that can raise packages, and glibc with them. All of these are installed beforehand.
+3. Python 3.14.10 (python-build-standalone, by sha256), numpy 2.5.5 and the other packages by hash, from one lock file made of
+   `storage/rented/venv-requirements.txt`, `tools/requirements-dev.txt` and what the bake imports. Today those lists disagree
+   (PyYAML 6.0.5 and 6.0.4). numpy 2.5.5 or 2.6.0: whichever the last landed bake used when the image is built.
+4. Static Qt 6.12.0 for `libmumecore_godot.so`: from the release builder image, or `<keep>/rented-qt-6.12.0-static.tar.zst` (built
+   by hand on the rented machine; it was the only copy until 12-30). `CMAKE_PREFIX_PATH` set.
+5. Godot 4.7.2 by sha256, `GODOT_BIN` set.
+6. bubblewrap, xvfb, cage, wlr-randr, Vulkan loader and Mesa fallback, gcc, cmake, ninja, ripgrep, shellcheck, zstd, locale
+   `en_US.UTF-8`; node only if a test needs it (check: it was installed by hand).
+7. `NVIDIA_DRIVER_CAPABILITIES=all`. The driver comes from the host, its Vulkan file in `/etc/vulkan/icd.d`; `headless_gpu_run.sh`
+   looks only in `/usr/share/vulkan/icd.d`, so it must look in both.
+8. The pins, for every process: `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1`, `OPENBLAS_CORETYPE=Haswell`,
+   `NPY_DISABLE_CPU_FEATURES=X86_V4,AVX512_ICL`, `PYTHONHASHSEED=0`. Their price in bake time is not measured.
+9. The fingerprint script and its expected result. Every start compares; a different result refuses bakes and says which part
+   differs. This is the check that a new kind of processor is safe.
+10. Never in the image: keys, game files, packs, our code. So it may be public.
+
+Not needed: Vast's desktop image, which unpacks to about 14 GB in `/usr` and `/opt`. Size of ours: aim for under 2.5 GB unpacked.
+
+### A.4 What a new Vast machine must do by itself
+
+- **Template:** our image by a tag that is never reused (Vast's documents name no digests; the start check compares ours), SSH launch
+  mode, disk 300 GB or more (304 GB are used now, 130 of them old results), start script `rented_start.sh`.
+- **SSH mode replaces the image's entry point,** so what we need at start stands in the start script and works when repeated.
+- **Checked before anything is copied:** upload from the test machine (vast-3990x was given up at 0.2 MB/s), Vulkan names the NVIDIA
+  card, processor has AVX2, free disk, memory, clock (the present machine's is about 50 minutes off).
+- **The rest of `setup.sh`** shrinks to: clone the two public repositories, write `machine.conf` and `limits.sh`, copy `remote.sh`,
+  bring the packs, native libraries, first import. Then one proof run: `rented.sh gate main`.
+- **It belongs in the repository.** Today all of it lies in `storage/rented/` on one machine, in no version control, and
+  `setup.sh` was never run from start to end.
+- Root: tests run as root there and some fail for it. The image gets a normal user for our work, as bwrap needs one anyway.
+
+### A.5 Where the time of a new machine goes
+
+| Part | Now | With the image |
+|---|---|---|
+| Packages, Godot, Python, Qt | about 25 min of hand work on 23 December (16:36 to 17:02) | the image download (Vast does not bill while it loads) |
+| The store's git history: `setup.sh` copies all 8.5 GB | about 36 min at the 3.9 MB/s measured 12-30 | **nothing: not needed**, the running machine works with 93 MB of plain files |
+| Main's packs, 5.3 GB from the test machine | about 23 min at that speed, over an hour on a bad day (700-900 MB took 15 min) | the same, or about 8 min from GitHub at the 11 MB/s measured once there |
+| Native libraries, first import | not measured | the same |
+
+So the image removes the hand work, but **the packs are the larger wait**. Ways, best first: (a) fetch the packs from the private store
+on GitHub with a key that can only read that one repository, deleted with the machine; (b) keep sending them from the test machine;
+(c) a Vast volume, which stays tied to one physical machine. (a) changes the user's rule "no keys there".
+
+### A.6 Order of work, each step useful alone
+
+1. **Image and start check:** `tools/image/` (Dockerfile, lock files, fingerprint). Proof: the fingerprint equals on the test machine
+   and on one other; bwrap and Vulkan probes. Built when no package runs. No bake.
+2. **Rented machines:** template, start script and `setup.sh` in the repository, without the store's history. Proof: a new machine
+   from nothing to a green `gate main` with no hand step, with its time per part.
+3. **Tests and gates on the test machine in the image** (needs the NVIDIA container toolkit for picture tests: sudo and a Docker
+   restart between packages).
+4. **The land step (5) alone in the image** on the test machine and on a rented one, from one copied store, byte for byte. Needs the
+   coordinator's word (ADR 0515).
+5. **The first bake in the image,** only at a landing bake that runs anyway: every step runs again and players load a new world pack.
+   The image and its number become part of what a kept result names, which also settles BAKE.245.
+6. A bake made on a rented machine is landed only after 4 and 5 and after a way for `land_package.sh` to take it exists. Not
+   planned here.
+
+After step 5 a system update on the test machine no longer touches a bake, except the NVIDIA driver, which redraws the far view (8f).
+
+### A.7 Open
+
+- The Bake session's conditions: asked 2026-12-30 (board fe45d4f0ad2c), not answered yet.
+- For the user, one at a time: build it at all now; public or private image; a read-only key for the packs; the NVIDIA toolkit (sudo);
+  the one full bake and world pack of step 5.
+- Unknown: whether the pins hold on the laptop's processor; whether the pins slow the bake; how Vast treats a template whose image is
+  changed under a running instance (not needed if tags are never reused).
+
 ## 0. Answers to the user's questions, short
 
 - **How to set it up:** one image `indemma-dev`, built once from a Dockerfile in the repo with every version pinned (base by
@@ -166,10 +292,10 @@ Asked of the user (they change a key, sudo, or what players download); the rest 
 |---|---|---|---|---|
 | D1 | The first image bake changes the world's bytes slightly (full rebake, ~85 min, one new world pack for players) | accept, at the next batch landing bake | keep host Python bakes forever (no freeze) | user |
 | D2 | NVIDIA in Docker | install `nvidia-container-toolkit` on arch (sudo, Docker restart, not during a bake), CDI mode (`--device nvidia.com/gpu=all`) | 8f alone on the host (breaks the one-image rule for one step) | user (sudo) |
-| D3 | How the rented machine gets the image for production | private ghcr image plus a read-only `read:packages` token in the vast instance setup, revoked when the machine goes (2026-12-31) | public image (holds nothing private: Ubuntu, Python, Qt Core static, Godot; still "public", so the user's word); stay at `proot` | user (key there) |
-| D4 | Rented for stage 1 | `proot` of the exported image root, no key | new instance from the image | Fable |
-| D5 | Base | Ubuntu 22.04 by digest, the same as the release builder (one toolchain: gcc-12, glibc 2.35) | Ubuntu 24.04 (newer git 2.43, cage 0.1.5, glibc 2.39) | Fable |
-| D6 | BLAS and kernels | numpy 2.5.5 built from source in the image against Ubuntu's reference BLAS/LAPACK, `cpu-dispatch=none`, fixed baseline (x86-64-v3 if the laptop has AVX2 [unverified], else v2), threads 1 | PyPI wheel (scipy-openblas) with `OPENBLAS_CORETYPE` pinned and threads 1 | Fable, after stage 1 |
+| D3 | How the rented machine gets the image for production | **replaced 12-30:** a public image (A.3, point 10) needs no key; else a read-only registry token in the Vast template | public image (holds nothing private: Ubuntu, Python, Qt Core static, Godot; still "public", so the user's word); stay at `proot` | user (key there) |
+| D4 | Rented for stage 1 | **replaced 12-30:** a new instance made from the image | new instance from the image | Fable |
+| D5 | Base | **replaced 12-30:** Ubuntu 24.04 by digest (A.3) | Ubuntu 24.04 (newer git 2.43, cage 0.1.5, glibc 2.39) | Fable |
+| D6 | BLAS and kernels | **replaced 12-30:** the PyPI wheel with the pins of A.3; no compile | PyPI wheel (scipy-openblas) with `OPENBLAS_CORETYPE` pinned and threads 1 | Fable, after stage 1 |
 | D7 | Python | python-build-standalone 3.14.10 by sha256 (what rented runs; no compile) | CPython compiled in the image with its gcc | Fable |
 | D8 | bwrap in Docker | `--security-opt systempaths=unconfined --security-opt seccomp=unconfined` (the container is a freezer, not a security boundary) | Docker-level isolation per Godot step (a bigger rework of `isolated()`) | Fable |
 | D9 | Where agents run | on the host; heavy commands (bake, tests, gates, Godot, native build) go through `tools/in_image.sh` | whole sessions inside a container | Fable |
