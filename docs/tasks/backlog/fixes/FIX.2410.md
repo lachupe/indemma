@@ -12,23 +12,23 @@ verification: {}
 # FIX.2410 — Atop the Carrock you stand beside the rock, not on its flat top
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: MAPEDIT.1019 (the user's words there); the rock keeps its present size and place.
+Outcome: entering 9606 the figure stands on the flat top of the rock model and 9601 up / 9606 down climbs the rock. Client only, no
+bake; the low ledge of land beside the rock stays until a later bake.
+Constraints: no input of the bake changes (gems_hand.json, roof_walks.json).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: new: room.model_top, src/runtime/world/model_top.gd
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Entering 9606 the figure and the camera are on the flat top of the rock, about 13 m over 9601's floor.
+- Going 9601 up and 9606 down the figure climbs the rock's east side between its foot and its top.
+- People and things of 9606 stand on the top; free walking stays on it.
+- A room with no row in the new data file stands and climbs as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/model_top_smoke.gd. Pictures of rooms 9601 and 9606 on the rented machine.
 
 ## Decisions and evidence
 
