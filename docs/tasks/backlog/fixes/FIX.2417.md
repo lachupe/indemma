@@ -6,42 +6,40 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No look from a cave under a raised hall's floor ends on nothing"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_cave_shell_overhead"
+deep_check: "every shell storey before and after, in memory"
 ---
 
 # FIX.2417 — A cave a storey below a built hall of its own storey shows nothing under the hall's floor (Moria 41094 beside 41091)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Found 2026-12-30 while proving FIX.2401, not asked by the user. Where a cave lies about a storey below the floor of a built room
+of its own storey and a level way joins them, nothing closes the step under that floor's edge: in Moria, from 41094 toward the
+hall 41091, 40 of 100 looks at the side went under the hall's floor into nothing. It is an old fault. FIX.2401 closed it for a
+time in 12 storeys; its review asked that a room of the cave's own storey keep its shape there, so it is its own change.
+Outcome: rock closes the step under such a floor, as it does under a bank of another storey (`mesh.step_under`).
+Depends on: FIX.2401 (the function it would reuse).
+Constraints: ADR 0610; the walked way and its sill stay as they are.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `cave.built_footprint` (bake/cave_shell/field.py:built_beside).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Looks from the cave at the side under the raised floor all end on rock, on made-up rooms and at 41094.
+- The hollow stays closed (0 loose edges); no storey without such a step changes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: a test in tests/test_cave_shell_overhead.py. Deep: every storey of the map before and after, in memory; about 12 change.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Numbers: <storage>/topics/edhil-1230/c1.md. Whether a player's view shows the gap in the game is not checked.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30
+Next action: decide whether to widen `mesh.jambs()`'s step to rooms of the cave's own storey, with the map's before and after.
+Blockers / unverified: seen only in memory, not in a picture.
