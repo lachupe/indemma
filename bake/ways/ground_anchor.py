@@ -8,12 +8,14 @@ import math
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import fposmod, snapped
 from bake.shared import vec32 as v
+from bake.ways import hill_lane
 from bake.ways.ground_ends import CELL, rect
 from bake.ways.way_records import Packed
 
 KIND_OF = {"path": "slope", "steps": "stairs", "ladder": "ladder", "rope": "rope_ladder", "arrow": "slope", "model": "stairs",
-           "ledge": "slope"}
+           "ledge": "slope", "lane": "slope"}
 DEGREES = 180.0 / math.pi
+HALF = CELL / 2
 
 
 def middle_of(laid, rid):
@@ -57,11 +59,24 @@ def anchor_for(laid, rid, way):
         bearing = fposmod(math.atan2(-out[0], out[2]) * DEGREES, 360.0)
     piece = str(way["piece"])
     drawn = str(way["builder"]) == rid
-    return {"at": [snapped(east, 0.01), snapped(north, 0.01), snapped(here[1] - laid.stand_height(rid), 0.01)],
+    kept = {"lane_kept": lane_kept(laid, rid, way)} if piece == hill_lane.PIECE else {}
+    return {**kept, "at": [snapped(east, 0.01), snapped(north, 0.01), snapped(here[1] - laid.stand_height(rid), 0.01)],
             "facing": snapped(bearing, 0.1), "size": [ws.number("width"), 2.0], "way": KIND_OF[piece], "ground_way": way,
             "to": str(way["hi"] if mine else way["lo"]), "drawn_here": drawn and piece != "arrow",
             "facing_way": "arrow" if piece == "arrow" or not drawn else "ground",
             "reach": snapped(max(abs(float(way["rise"])), 0.3), 0.01), "ground_route": ground_route(laid, rid, way)}
+
+
+def lane_kept(laid, rid, way):
+    (east, north), dims, kept = middle_of(laid, rid), laid.dims_of(rid), []
+    margin = ws.number("way_kept")
+    for corners in hill_lane.floors(way):
+        xs, zs = [x - east * CELL for x, _ in corners], [z + north * CELL for _, z in corners]
+        west, near = (min(xs) - margin) / dims[0], (min(zs) - margin) / dims[1]
+        wide, deep = (max(xs) + margin) / dims[0] - west, (max(zs) + margin) / dims[1] - near
+        if west < HALF and west + wide > -HALF and near < HALF and near + deep > -HALF:
+            kept.append([snapped(value, 0.001) for value in (west, near, wide, deep)])
+    return kept
 
 
 def _plain(p):

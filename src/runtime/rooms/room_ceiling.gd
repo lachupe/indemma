@@ -387,7 +387,7 @@ static func aligned(rect: Rect2, other: Rect2, side: int) -> bool:
 	return along.y - along.x >= (rect.size.y if side % 2 == 0 else rect.size.x) - 0.01
 
 static func lifted(mesh: ArrayMesh, relief: PackedFloat32Array, turn: int, scale: float = 1.0) -> ArrayMesh:
-	if mesh == null or not rises(relief):
+	if mesh == null or not relief_lifts(relief):
 		return mesh
 	var result := ArrayMesh.new()
 	for surface: int in range(mesh.get_surface_count()):
@@ -395,7 +395,7 @@ static func lifted(mesh: ArrayMesh, relief: PackedFloat32Array, turn: int, scale
 		GpuReadback.add_held(result, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return result
 
-static func rises(relief: PackedFloat32Array) -> bool:
+static func relief_lifts(relief: PackedFloat32Array) -> bool:
 	if relief.size() < ReliefMaths.LIFT_AT + 9:
 		return false
 	for k: int in range(9):
@@ -500,6 +500,10 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		if look.is_empty():
 			kind = hall_kind(hall, kind)
 		large = large or bool(hall.get("large", false))
+	var stairwell: bool = not ROCKY.has(kind) and is_stairwell(catalogue, overlay, id)
+	if stairwell and hall.is_empty() and catalogue.layout != null:
+		var layout: MapLayout = catalogue.layout
+		above = not layout.taken_by(layout.rect_of(id), layout.frame_of(id), layout.storey_of(id) + 1, [id]).is_empty()
 	var sides: Array[String] = []
 	var across: Array[String] = []
 	var timber: Array[bool] = []
@@ -533,22 +537,22 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		if outline["cap"] == INF and catalogue.layout != null:
 			if not hall.is_empty():
 				if int(hall["over"]) > 1:
-					outline["cap"] = Grid.LEVEL_HEIGHT * int(hall["over"]) - STOREY_GAP
+					outline["cap"] = cap_under(int(hall["over"]))
 			else:
 				for up: int in range(2, int(ceilf((float(outline["edge"]) + total) / Grid.LEVEL_HEIGHT)) + 1):
 					if room_over(catalogue.layout, id, up):
-						outline["cap"] = Grid.LEVEL_HEIGHT * up - STOREY_GAP
+						outline["cap"] = cap_under(up)
 						break
 		if outline["cap"] != INF:
 			total = clampf(total, 0.0, float(outline["cap"]) - float(outline["edge"]))
 		var rocky: bool = ROCKY.has(kind)
 		var share: float = ROCK_SHARE if rocky else VAULT_SHARE
 		var form: float = 0.0 if kind == TIMBER else minf(total, clampf(total * share, float(RISE.get(ROCK if rocky else kind, 0.0)), ROCK_MOST if rocky else VAULT_MOST))
-		var most: float = LIFT_MOST_UNDER if rocky or kind == HEWN else LIFT_MOST_ROOFED
+		var most: float = LIFT_MOST_UNDER if rocky or kind == HEWN or stairwell else LIFT_MOST_ROOFED
 		var high_rock := kind == ROCK and not hall.is_empty() and total - form > most \
 			and str(catalogue.layout.space_of(id)) in TypedRead.arr(WallKits.row("dwarven"), "fitted_halls")
 		var apart := (unseen or high_rock) and catalogue.layout != null and catalogue.layout.frame_of(id) != MapLayout.WORLD
-		if unseen:
+		if unseen or stairwell:
 			form = 0.0
 			if not apart:
 				total = minf(total, most)
@@ -591,6 +595,12 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	if styles.is_empty():
 		_outlines[id] = outline
 	return outline
+
+static func is_stairwell(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var stated: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
+	var ways: Dictionary = TypedRead.dict(stated, "ways")
+	return TypedRead.num(stated, "ceiling_rise") >= Grid.LEVEL_HEIGHT \
+		and BakedRooms.SIDES.any(func(side: String) -> bool: return TypedRead.text(ways, side) == "stairs")
 
 const VAULT_SHARE: float = 0.3
 const VAULT_MOST: float = 4.0
@@ -682,53 +692,62 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 	var source: String = "%d:%d" % [catalogue.get_instance_id(), (overlay.rooms() as Dictionary).size()]
 	var kept: Dictionary = overlay.get_meta(&"ceiling_halls", {})
 	if str(kept.get("source", "")) != source:
-		var halls: Dictionary = {}
-		var of_room: Dictionary = {}
-		var rooms: Dictionary = overlay.rooms()
-		for key: Variant in rooms:
-			var entry: Variant = rooms[key]
-			if not entry is Dictionary or not (entry as Dictionary).get("ceiling_hall") is String or not catalogue.room_table.has(str(key)):
-				continue
-			var name: String = "%s|%s|%d" % [(entry as Dictionary)["ceiling_hall"], SpaceSchema.seed_of(catalogue.layout, str(catalogue.layout.frame_of(str(key)))), catalogue.layout.storey_of(str(key))]
-			var rise: Variant = (entry as Dictionary).get("ceiling_rise")
-			if (entry as Dictionary).get("ceiling_unseen") == true and not (rise is float or rise is int):
-				name += "|unseen"
-			var rect: Rect2 = catalogue.layout.rect_of(str(key))
-			var one: Dictionary = halls.get(name, {})
-			if one.is_empty():
-				one = {"id": name, "box": rect, "rooms": 0, "rise": 0.0, "under": []}
-				halls[name] = one
-			if rise is float or rise is int:
-				one["rise"] = maxf(float(one["rise"]), float(rise))
-				if (entry as Dictionary).get("ceiling_unseen") == true:
-					one["clearance"] = maxf(float(one.get("clearance", 0.0)), monument_clearance(overlay.resolve(catalogue, str(key))))
-			one["box"] = (one["box"] as Rect2).merge(rect)
-			one["rooms"] = int(one["rooms"]) + 1
-			var nearest: int = 0
-			for up: int in range(1, HALL_OVER_MOST + 1):
-				if room_over(catalogue.layout, str(key), up):
-					nearest = up
-					break
-			(one["under"] as Array).append(nearest)
-			of_room[str(key)] = name
-		join_open_rooms(catalogue, overlay, halls, of_room)
-		for key: String in of_room:
-			var one: Dictionary = halls[of_room[key]]
-			var kinds: Dictionary = one.get_or_add("kinds", {})
-			var own: String = base_kind(catalogue, overlay, key)
-			(one.get_or_add("members", []) as Array).append(key)
-			kinds[own] = int(kinds.get(own, 0)) + 1
-			one["large"] = bool(one.get("large", false)) or catalogue.field(key, "terrain", "") == "CAVERN" \
-				or matches(WordLists.rx("room_ceiling.LARGE_WORDS"), RoomWords.joined(catalogue, key))
-		for name: String in halls:
-			var box: Rect2 = halls[name]["box"]
-			halls[name]["unseen"] = name.ends_with("|unseen")
-			halls[name]["axis"] = 1 if box.size.y > box.size.x + 0.01 else 0
-			halls[name]["over"] = hall_over(halls[name]["under"])
-		kept = {"source": source, "halls": halls, "of_room": of_room}
-		overlay.set_meta(&"ceiling_halls", kept)
+		var barred: Dictionary[String, bool] = {}
+		var reaching: Array[String] = [""]
+		while not reaching.is_empty():
+			kept = gathered_halls(catalogue, overlay, barred)
+			kept["source"] = source
+			overlay.set_meta(&"ceiling_halls", kept)
+			_outlines.clear()
+			reaching.clear()
+			var joined: Dictionary = kept["joined"]
+			for other: String in joined:
+				if reaches_floor_over(catalogue, overlay, other):
+					reaching.append(other)
+					barred["%s %s" % [joined[other], other]] = true
 	var hall: Dictionary = (kept["halls"] as Dictionary).get((kept["of_room"] as Dictionary).get(id, ""), {})
 	return hall if int(hall.get("rooms", 0)) > 1 else {}
+
+static func gathered_halls(catalogue: MapCatalogue, overlay: MapOverlay, barred: Dictionary[String, bool]) -> Dictionary:
+	var halls: Dictionary = {}
+	var of_room: Dictionary = {}
+	var rooms: Dictionary = overlay.rooms()
+	for key: Variant in rooms:
+		var entry: Variant = rooms[key]
+		if not entry is Dictionary or not (entry as Dictionary).get("ceiling_hall") is String or not catalogue.room_table.has(str(key)):
+			continue
+		var name: String = "%s|%s|%d" % [(entry as Dictionary)["ceiling_hall"], SpaceSchema.seed_of(catalogue.layout, str(catalogue.layout.frame_of(str(key)))), catalogue.layout.storey_of(str(key))]
+		var rise: Variant = (entry as Dictionary).get("ceiling_rise")
+		if (entry as Dictionary).get("ceiling_unseen") == true and not (rise is float or rise is int):
+			name += "|unseen"
+		var rect: Rect2 = catalogue.layout.rect_of(str(key))
+		var one: Dictionary = halls.get(name, {})
+		if one.is_empty():
+			one = {"id": name, "box": rect, "rooms": 0, "rise": 0.0, "under": []}
+			halls[name] = one
+		if rise is float or rise is int:
+			one["rise"] = maxf(float(one["rise"]), float(rise))
+			if (entry as Dictionary).get("ceiling_unseen") == true:
+				one["clearance"] = maxf(float(one.get("clearance", 0.0)), monument_clearance(overlay.resolve(catalogue, str(key))))
+		one["box"] = (one["box"] as Rect2).merge(rect)
+		one["rooms"] = int(one["rooms"]) + 1
+		(one["under"] as Array).append(nearest_over(catalogue.layout, str(key)))
+		of_room[str(key)] = name
+	var joined: Dictionary = join_open_rooms(catalogue, overlay, halls, of_room, barred)
+	for key: String in of_room:
+		var one: Dictionary = halls[of_room[key]]
+		var kinds: Dictionary = one.get_or_add("kinds", {})
+		var own: String = base_kind(catalogue, overlay, key)
+		(one.get_or_add("members", []) as Array).append(key)
+		kinds[own] = int(kinds.get(own, 0)) + 1
+		one["large"] = bool(one.get("large", false)) or catalogue.field(key, "terrain", "") == "CAVERN" \
+			or matches(WordLists.rx("room_ceiling.LARGE_WORDS"), RoomWords.joined(catalogue, key))
+	for name: String in halls:
+		var box: Rect2 = halls[name]["box"]
+		halls[name]["unseen"] = name.ends_with("|unseen")
+		halls[name]["axis"] = 1 if box.size.y > box.size.x + 0.01 else 0
+		halls[name]["over"] = hall_over(halls[name]["under"])
+	return {"halls": halls, "of_room": of_room, "joined": joined}
 
 static func hall_kind(hall: Dictionary, own: String) -> String:
 	var make: Array = []
@@ -744,7 +763,8 @@ static func hall_kind(hall: Dictionary, own: String) -> String:
 			best = kind
 	return best
 
-static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls: Dictionary, of_room: Dictionary) -> void:
+static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls: Dictionary, of_room: Dictionary,
+		barred: Dictionary[String, bool]) -> Dictionary:
 	var rooms: Dictionary = overlay.rooms()
 	var members: Array = of_room.keys().filter(func(key: Variant) -> bool: return int((halls[of_room[key]] as Dictionary)["rooms"]) > 1)
 	members.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a).naturalnocasecmp_to(str(b)) < 0)
@@ -774,17 +794,35 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 				continue
 			if base_kind(catalogue, overlay, other) != kind or own_place(catalogue, other):
 				continue
+			if barred.has("%s %s" % [name, other]):
+				continue
 			joined[other] = name
 			var hall: Dictionary = halls[name]
 			hall["rooms"] = int(hall["rooms"]) + 1
-			var nearest: int = 0
-			for up: int in range(1, HALL_OVER_MOST + 1):
-				if room_over(catalogue.layout, other, up):
-					nearest = up
-					break
-			(hall["under"] as Array).append(nearest)
+			(hall["under"] as Array).append(nearest_over(catalogue.layout, other))
 	for other: String in joined:
 		of_room[other] = joined[other]
+	return joined
+
+static func nearest_over(layout: MapLayout, id: String) -> int:
+	for up: int in range(1, HALL_OVER_MOST + 1):
+		if room_over(layout, id, up):
+			return up
+	return 0
+
+static func cap_under(up: int) -> float:
+	return Grid.LEVEL_HEIGHT * up - STOREY_GAP
+
+static func lid_of(outline: Dictionary) -> float:
+	var half: float = Grid.SIZE / 2.0
+	var hall: Rect2 = outline["hall"]
+	var middle: Vector2 = hall.get_center()
+	return profile(float(outline["edge"]), float(outline["rise"]), hall, int(outline["axis"]),
+		clampf(middle.x, -half, half), clampf(middle.y, -half, half))
+
+static func reaches_floor_over(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var up: int = nearest_over(catalogue.layout, id)
+	return up > 0 and lid_of(outline_of(catalogue, overlay, id)) * MapLayout.room_scale(catalogue.layout, id) > cap_under(up)
 
 const OWN_PLACE_FLAGS: Array[String] = ["SHOP", "FOOD_SHOP", "PET_SHOP", "WEAPON_SHOP", "ARMOUR_SHOP", "RENT", "GUILD",
 	"SCOUT_GUILD", "MAGE_GUILD", "CLERIC_GUILD", "WARRIOR_GUILD", "RANGER_GUILD", "POSTMAN", "MAIL", "BANK"]
@@ -861,7 +899,7 @@ static func shape(kind: String, large: bool, above: bool, sides: Array[String]) 
 	var rise: float = float((LARGE_RISE if large else RISE).get(kind, 0.0))
 	var cap: float = INF
 	if above:
-		cap = Grid.LEVEL_HEIGHT - STOREY_GAP
+		cap = cap_under(1)
 		edge = minf(edge, cap)
 		rise = clampf(cap - edge, 0.0, rise)
 	var along_x: int = int(sides[0] == OPEN) + int(sides[2] == OPEN)
@@ -2056,7 +2094,7 @@ static func rock_drawn(view: MapRoomView, plan: Dictionary, point: Vector3) -> f
 	return rock_height(plan, at.x, at.y)
 
 static func lifted_height(relief: PackedFloat32Array, plan: Dictionary, face: PackedVector3Array, at: Vector2, flat: float) -> float:
-	if not rises(relief):
+	if not relief_lifts(relief):
 		return flat
 	var turn: int = TypedRead.int_of(plan, "turn")
 	var scale: float = TypedRead.num(plan, "scale")
@@ -2526,8 +2564,6 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		for s: int in range(COURSES):
 			var z0: float = -half + Grid.SIZE * s / COURSES
 			var z1: float = -half + Grid.SIZE * (s + 1) / COURSES
-			if not spans_hold(side_spans(hole, side), (z0 + z1) / 2.0):
-				continue
 			var marks: PackedFloat32Array = [z0, (z0 + z1) / 2.0, z1] if broken else PackedFloat32Array([z0, z1])
 			for m: int in range(marks.size() - 1):
 				var za: float = marks[m]
@@ -2679,12 +2715,6 @@ static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vecto
 				var toward := Vector3(signf(end - (a + b) / 2.0), 0.0, 0.0)
 				quad(surface, Vector3(end, low, outer), Vector3(end, low, inner), Vector3(end, top, far),
 					Vector3(end, edge, outer), toward, colour * 0.85, uv)
-
-static func spans_hold(spans: Array[Vector2], at: float) -> bool:
-	for span: Vector2 in spans:
-		if at > span.x and at < span.y:
-			return true
-	return false
 
 static func vault_feet(plan: Dictionary, hole: Rect2) -> Array[Array]:
 	var half: float = Grid.SIZE / 2.0

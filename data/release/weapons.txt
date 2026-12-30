@@ -62,7 +62,6 @@ meshy/Steel_Dagger.glb
 meshy/Steel_Dagger_Image_0.jpg
 meshy/Steel_Longsword.glb
 meshy/Steel_Longsword_Image_0.jpg
-quaternius/Axe_Double.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 quaternius/Axe_small.glb
 quaternius/Bow_Wooden.glb
 quaternius/Dagger.glb

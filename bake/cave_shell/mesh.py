@@ -1021,12 +1021,11 @@ def rim_unfolded(px, py, nx, ny, width):
 RIDGE_STEP = 0.2
 
 
-def rim_to_ridge(f, px, py, nx, ny, width):
+def rim_to_ridge(f, px, py, nx, ny, width, before):
     """`width` of the rim out from the wall's top, narrowed so that it ends on the ridge of the rock it covers (where the field stops
     rising along its normal): over rock thinner than twice the rim (a rib, a neck's band) the rims of its two faces meet on its middle
     line and close its top, neither standing out over the hollow past it."""
     out = width.copy()
-    before = f(px, py)
     live = np.ones(np.shape(px), bool)
     for t in np.arange(RIDGE_STEP, RIM + 1e-9, RIDGE_STEP):
         here = f(px + nx * t, py + ny * t)
@@ -1047,6 +1046,28 @@ def rim_in_rock(f, px, py, nx, ny, width):
             break
         out = np.where(past, width * share, out)
     return out
+
+
+def rim_edge(f, px, py, nx, ny, width):
+    """The rim's outer edge (x, y), `width` out at most. Where it is wider so, the rim goes out along the loop's normals evened out: the
+    outline's points stand on the grid's edges (outline.cells()), close together round a corner, where the normals of points side by side
+    turned so far that the rim folded and was narrowed to nothing. Each direction's width is measured once: every measure is a point's own."""
+    before = f(px, py)
+
+    def raw_width(dx, dy):
+        ridge = rim_to_ridge(f, px, py, dx, dy, width, before)
+        clear = rim_off_built(f, px, py, dx, dy, ridge)
+        return rim_in_rock(f, px, py, dx, dy, clear)
+
+    sx, sy = outline.smooth(np.stack([nx, ny], axis=1), RIM_EVEN).T
+    size = np.maximum(np.hypot(sx, sy), 1e-6)
+    sx, sy = sx / size, sy / size
+    smoothed = raw_width(sx, sy)
+    original = raw_width(nx, ny)
+    even = rim_unfolded(px, py, sx, sy, smoothed) > rim_unfolded(px, py, nx, ny, original) + 1e-6
+    nx, ny = np.where(even, sx, nx), np.where(even, sy, ny)
+    wide = rim_unfolded(px, py, nx, ny, np.where(even, smoothed, original))
+    return px + nx * wide, py + ny * wide
 
 
 def rock_top(f, X, Y, CF, seed, floor=None, CE=None):
@@ -1366,6 +1387,38 @@ def step_under(line, bottom, floor):
     return v, tri[:, ::-1]
 
 
+class Cut(NamedTuple):
+    """A column where the cave's wall is left out on one side of it (open_at()): its points from foot to head, how many of its rows stand
+    under the rock's top, and whether the wall goes on after it."""
+    points: np.ndarray
+    low: int
+    first: bool
+
+
+def cut_columns(gap, column):
+    after, before = gap & np.roll(gap, -1), gap & np.roll(gap, 1)
+    return [Cut(np.array([row[c] for row in column]), LOW_ROWS, bool(before[c])) for c in np.flatnonzero(after != before)]
+
+
+def turned_to_jamb(line, cut, runs, back, lap):
+    """((points, triangles), (points, triangles)) under and over the rock's top: the wall carried on from its cut end `cut` straight to the jamb
+    (`back`(along, height) deep) of the side `line`, or None where that end is not at one of its `runs`. The two met only in plan, and a look
+    along the side went between them. Its foot goes as deep under the wall's as the jamb's does under the floor: the sill dips towards the side."""
+    along = (cut.points[:, 0] - line.x0) * line.ux + (-cut.points[:, 2] - line.y0) * line.uy
+    deep = (cut.points[:, 0] - line.x0) * line.step[0] + (-cut.points[:, 2] - line.y0) * line.step[1]
+    if not (-OPEN_NEAR < deep[0] < OPEN_NEAR + CUT_PAST and any(a <= along[0] <= b for a, b in runs)):
+        return None
+    to = JAMB_OFF + np.array([float(back(np.array([a]), h)[0]) for a, h in zip(along, cut.points[:, 1], strict=True)]) - lap
+    column = np.concatenate([cut.points[:1] - [0.0, SINK, 0.0], cut.points])
+    v = joins.turned_in(line, column, np.concatenate([to[:1], to]), cut.first)
+    out = []
+    for low, high in ((0, cut.low + 1), (cut.low + 1, len(column) - 1)):
+        part = v[2 * low:2 * (high + 1)]
+        tri = open_quads(0, high - low, 2)
+        out.append((part, tri[np.linalg.norm(np.cross(part[tri[:, 1]] - part[tri[:, 0]], part[tri[:, 2]] - part[tri[:, 0]]), axis=1) > 1e-9]))
+    return tuple(out)
+
+
 def lintel_at(f, x, y, seed):
     return roof_field(f, x, y, f(x, y), heights(f, x, y)[1], seed) - LINTEL_LAP
 
@@ -1443,7 +1496,7 @@ def deck_faces(f, seed, wall, roof):
     return out
 
 
-def jambs(f, seed=SEED, wall=None):
+def jambs(f, seed=SEED, wall=None, cuts=()):
     from bake.cave_shell.ways import shaft_boxes
     low, high, sills = ([], [], 0), ([], [], 0), ([], [], 0)
 
@@ -1468,11 +1521,12 @@ def jambs(f, seed=SEED, wall=None):
         gaps, feet = [(a, b) for a, b in gaps if b - a >= 1e-3], []
         over = built.floor + BUILT_CEILING
         framed, thin = framed_side(f, side, built), along_a_deck(f, side, step)
+        proud = 0.0 if built.id in f.place.banks else joins.PROUD
 
-        def back(along, h, framed=framed, ways=ways, line=line, thin=thin):
+        def back(along, h, framed=framed, ways=ways, line=line, thin=thin, proud=proud):
             if framed or not ways:
                 return np.full(np.shape(along), -JAMB_OFF if thin else 0.0)
-            deep = joins.relief(line, along, h, seed, joins.solid_depth(f, line, along))
+            deep = joins.relief(line, along, h, seed, joins.solid_depth(f, line, along), proud)
             return np.minimum(deep, 0.0) - JAMB_OFF if thin else deep
 
         for a, b in runs:
@@ -1493,18 +1547,24 @@ def jambs(f, seed=SEED, wall=None):
             if (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
             sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, joins.sill_reach(line, (a, b), shafts)))
+            for span, reach in joins.corners(f, line, (a, b), shafts):
+                sills = added(sills, *joins.sill(line, span, ground_at, built.floor, reach, 0.0))
             if built.id in f.place.banks and (np.maximum(ground_at(px, py), heights(f, px, py)[0]) < built.floor - joins.SILL_LEVEL).all():
                 feet.append(float(ground_at(*line.at(columns(max(a - WALL_REACH, 0.0), min(b + WALL_REACH, line.length)), JAMB_OFF)).min()) - SINK)
             if framed:
                 continue
             foot = float(min(built.floor, heights(f, px, py)[0].min())) - joins.LIP_FOOT
-            made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, built.floor, lambda x, y, over=over: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over)
+            made = joins.lip(f, line, (a, b), [w for w in ways if a <= w <= b], foot, built.floor, lambda x, y, over=over: np.minimum(roof_at(x, y), over), seed, JAMB_OFF, over, proud)
             if made is None:
                 continue
             v, tri = made
             cap = rock_top(f, v[:, 0], -v[:, 2], f(v[:, 0], -v[:, 2]), seed)[0] + JAMB_OVER
             covered = (v[tri, 1] <= cap[tri]).all(axis=1)
             low, high = added(low, v, tri[covered]), added(high, v, tri[~covered])
+        for cut in cuts if ways else ():
+            turned = turned_to_jamb(line, cut, runs, back, 0.0 if framed else joins.CUT_LAP)
+            if turned is not None:
+                low, high = added(low, *turned[0]), added(high, *turned[1])
         if feet:
             low = added(low, *step_under(line, min(feet), built.floor))
     empty = (np.zeros((0, 3)), np.zeros((0, 3), int))
@@ -1933,7 +1993,7 @@ def faced(f, line, mine, ids):
     return tuple(row[turn] for row in (px, py, nx, ny, mine, ids, np.arange(len(px))))
 
 
-def walls(f, loops, own, seed, mouths):
+def walls(f, loops, own, seed, mouths, cuts=None):
     """(the wall up to the rock's top), (the wall above it, seen only from inside), (the rim from the top out to the cap), [each loop's foot],
     [each loop's head]. No wall stands
     across a way leaving the shell: along a built room's side it crosses the band is left out (open_at()) and its cut ends stand upright
@@ -2024,25 +2084,15 @@ def walls(f, loops, own, seed, mouths):
         back = np.empty(n, np.int64)
         back[order] = np.arange(n)
         feet.append(low[0][back])
+        if cuts is not None:
+            cuts += cut_columns(gap, column)
         heads.append(column[-1][back])
-        # where it is wider so, the rim goes out along the loop's normals evened out: the outline's points stand on the grid's edges
-        # (outline.cells()), close together round a corner, where the normals of points side by side turned so far that the rim folded
-        # and was narrowed to nothing
         along = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(px), np.diff(py)))])
         around = along[-1] + np.hypot(px[0] - px[-1], py[0] - py[-1])
         at = np.flatnonzero(mine)
-        px, py, nx, ny = px[at], py[at], nx[at], ny[at]
-
-        def rim_width(nx, ny):
-            return rim_unfolded(px, py, nx, ny, rim_in_rock(f, px, py, nx, ny, rim_off_built(f, px, py, nx, ny, rim_to_ridge(f, px, py, nx, ny, RIM * rim_kept[at]))))
-
-        sx, sy = outline.smooth(np.stack([nx, ny], axis=1), RIM_EVEN).T
-        size = np.maximum(np.hypot(sx, sy), 1e-6)
-        even = rim_width(sx / size, sy / size) > rim_width(nx, ny) + 1e-6
-        nx, ny = np.where(even, sx / size, nx), np.where(even, sy / size, ny)
-        wide = rim_width(nx, ny)
-        ox = np.interp(along, along[at], px + nx * wide, period=around)
-        oy = np.interp(along, along[at], py + ny * wide, period=around)
+        rx, ry = rim_edge(f, px[at], py[at], nx[at], ny[at], RIM * rim_kept[at])
+        ox = np.interp(along, along[at], rx, period=around)
+        oy = np.interp(along, along[at], ry, period=around)
         out = np.stack([ox, np.minimum(top + 0.2, rock_top(f, ox, oy, f(ox, oy), seed)[0]), -oy], axis=1)
         rim_v.append(np.concatenate([low[-1], out]))
         rim_i.append(without_open(quads(rim_n, 1, n), rim_n, n, gap))
@@ -2210,11 +2260,12 @@ def build(f, seed=SEED):
     edge the walls' foot and head (hollow())."""
     CX, CY, CF, plan_pts, plan_tri, plan_cell, plan_loops, loops, coarse = plan_of(f)
     mouths = mouths_of(f, plan_pts, plan_tri, plan_loops, loops)
-    wall, high, rim, end, end_high, feet, heads, over = walls(f, loops, [ids < coarse for ids in plan_loops], seed, mouths)
+    cuts = []
+    wall, high, rim, end, end_high, feet, heads, over = walls(f, loops, [ids < coarse for ids in plan_loops], seed, mouths, cuts=cuts)
     rim = off_built(f, rim)
     used = np.unique(wall[1]) if len(wall[1]) else np.zeros(0, int)
     band = np.stack([wall[0][used, 0], -wall[0][used, 2]], axis=1) if len(used) else None
-    (jv, jt), (hv, ht), (sv, st) = jambs(f, seed, band)
+    (jv, jt), (hv, ht), (sv, st) = jambs(f, seed, band, cuts)
     if len(jt):        # the jambs are the rock's face too: drawn with the wall, what stands over the cap with the wall above it
         wall = (np.concatenate([wall[0], jv]), np.concatenate([wall[1], jt + len(wall[0])]))
     if len(ht):
@@ -2388,14 +2439,25 @@ def drawn_along(pts, inner, line, to, chunk=4096):
     size = np.hypot(mx, my)
     idx = np.flatnonzero(inner)
     reach = 2.0 * float(size.max()) + DRAG
-    for s in range(0, len(idx), chunk):
-        k = idx[s:s + chunk]
-        d = np.hypot(px[k, None] - lx[None, :], py[k, None] - ly[None, :])
-        near = np.argmin(d, axis=1)
-        dist = d[np.arange(len(k)), near]
-        share = np.clip(1.0 - dist / (2.0 * size[near] + DRAG), 0.0, 1.0) * (dist < reach)
-        px[k] += mx[near] * share
-        py[k] += my[near] * share
+    squares = np.floor(np.stack([px[idx], py[idx]], axis=1) / reach).astype(np.int64)
+    _, own = np.unique(squares, axis=0, return_inverse=True)
+    order = np.argsort(own.ravel(), kind="stable")
+    wide = reach + 1e-6
+    for group in np.split(idx[order], np.flatnonzero(np.diff(own.ravel()[order])) + 1):
+        if not len(group):
+            continue
+        close = np.flatnonzero((lx >= px[group].min() - wide) & (lx <= px[group].max() + wide)
+                               & (ly >= py[group].min() - wide) & (ly <= py[group].max() + wide))
+        if not len(close):
+            continue
+        for s in range(0, len(group), chunk):
+            k = group[s:s + chunk]
+            d = np.hypot(px[k, None] - lx[None, close], py[k, None] - ly[None, close])
+            least = np.argmin(d, axis=1)
+            near, dist = close[least], d[np.arange(len(k)), least]
+            share = np.clip(1.0 - dist / (2.0 * size[near] + DRAG), 0.0, 1.0) * (dist < reach)
+            px[k] += mx[near] * share
+            py[k] += my[near] * share
     px[line], py[line] = to[:, 0], -to[:, 2]
     return px, py
 

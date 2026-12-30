@@ -10,12 +10,16 @@ const OPEN_DEGREES: float = 80.0
 static func group_of(room: String, direction: String) -> StringName:
 	return StringName("house_door:%s:%s" % [room, direction])
 
-static func entry_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
+static func own_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
 	var row := WayRecords.side_row(catalogue, room, direction)
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		if face.get("room") == room and face.get("dir") == direction and face.has("window"):
 			return face
 	return {}
+
+static func entry_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
+	var face := own_face(catalogue, room, direction)
+	return {} if WayRecords.unseen(face) else face
 
 static func known_face(catalogue: MapCatalogue, room: String, direction: String) -> Dictionary:
 	var kept := catalogue != null and kept_from(catalogue, WayRecords.side_row(catalogue, room, direction), room)

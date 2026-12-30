@@ -10,6 +10,8 @@ from tools.house_lab import plot_houses  # noqa: E402
 
 
 class EveryDesignTheLayoutAsksFor(unittest.TestCase):
+    """The plots come from data/overlays/layout_hand.json: a changed layout can ask for a house nobody stored, and the bake stops on it."""
+
     @classmethod
     def setUpClass(cls):
         cls.needed = plot_houses.needed()

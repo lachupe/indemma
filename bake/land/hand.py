@@ -71,7 +71,8 @@ def read_at_statements(path, rooms):
         if not isinstance(raw, dict) or raw.get("kind") != "at":
             continue
         entry = {"id": str(raw.get("id", "")), "kind": "at", "rooms": [str(r) for r in (raw.get("rooms") or [])], "height": raw.get("height"),
-                 "reason": str(raw.get("reason") or ""), "author": str(raw.get("author") or ""), "made": str(raw.get("made") or ""), "request": str(raw.get("request") or "")}
+                 "reason": str(raw.get("reason") or ""), "author": str(raw.get("author") or ""), "made": str(raw.get("made") or ""), "request": str(raw.get("request") or ""),
+                 "ground": [str(s) for s in (raw.get("ground") or [])]}
         why = None
         if len(entry["rooms"]) != 1 or not isinstance(entry["height"], (int, float)):
             why = "malformed"
@@ -84,6 +85,11 @@ def read_at_statements(path, rooms):
         else:
             valid.append(entry)
     return valid, refused
+
+
+def stated_grounds(path, rooms):
+    """{space id: (room, height)} of the `at` statements that name the spaces whose ground is the room's (`ground` [space ids])."""
+    return {space: (entry["rooms"][0], entry["height"]) for entry in read_at_statements(path, rooms)[0] for space in entry["ground"]}
 
 
 def read_top_statements(path, rooms):

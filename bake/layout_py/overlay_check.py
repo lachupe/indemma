@@ -10,6 +10,7 @@ import json
 import math
 import os
 import re
+from itertools import pairwise
 
 from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout_py import godot_math as gm
@@ -88,6 +89,7 @@ ROAD_STYLES = ("trail", "dirt", "gravel", "paved")
 STREET_FLOORS = ("earth", "sand", "gravel", "cobbles", "broken", "paved")
 BOUNDARY_SIDES = ("west", "north", "east", "south")
 PATH_COURSES = ("straight",)
+HILL_COURSE_WIDTH = (1.6, 8.0)
 BOUNDARY_KINDS = ("stone", "rock", "hedge", "none")
 TOWN_EDGE_KINDS = ("stone", "rock", "hedge", "none", "fence", "low_wall", "town_wall")
 ELVEN_ROOFS = ("white_tile", "weathered_shingle")
@@ -96,7 +98,7 @@ ROOF_SIDES = ("west", "north", "east", "south")
 SIDE_KINDS = ("sea_edge", "open_water", "cliff", "crag", "scree", "ruin_wall", "thorns", "wood_edge", "brush", "fence", "bank", "hedge",
               "parapet", "low_wall", "earth_wall", "palisade", "town_wall", "railing")
 SIDE_PARTS = ("kind", "height", "evidence", "along", "gate", "cliff", "seen", "make", "end_gaps")
-RAIL_MAKES = ("rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen", "orc_rail")
+RAIL_MAKES = ("rivendell_rail", "havens_rail", "havens_barricade", "rivendell_wood_rail", "rivendell_dark_rail", "lorien_rail", "lorien_screen", "orc_rail", "rivendell_trellis")
 SIDE_HEIGHTS = ("low", "high")
 SIDE_ALONG = ("west half", "east half", "north half", "south half", "west end", "east end", "north end", "south end")
 SLOTS = ("floor_nw", "floor_ne", "floor_sw", "floor_se", "floor_center", "edge_north", "edge_south", "edge_east", "edge_west")
@@ -125,7 +127,7 @@ LAYOUTS = ("held", "named", "over")
 SPACE_ORIGINS = ("rule", "hand", "pandora")
 SPACE_WALLS = ("dungeon",)
 SPACE_STATES = (space_ids.REJECTED, space_schema.ACCEPTED)
-PORTAL_LOOKS = ("none", "door", "model")
+PORTAL_LOOKS = ("none", "door", "model", "unseen")
 LINE_ORIGINS = ("hand", "macro", "relax", "pandora", "relief", "reading")
 CLIMB_RISE = (0.3, 13.8)
 CLIMB_RUN = (3.0, 12.5)
@@ -302,7 +304,7 @@ def valid_portal_field(field, given, said, across):
     if field == "over_line":
         return across and finite_number(given) and 0.0 < float(given) <= FOOTPRINT_REACH and "size" in said
     if field == "look":
-        return among(given, PORTAL_LOOKS)
+        return among(given, PORTAL_LOOKS) and (given != space_schema.LOOK_UNSEEN or across)
     if field == "stands":
         return given == "room"
     if field == "icon":
@@ -917,10 +919,31 @@ def valid_places(value):
     return True
 
 
+def valid_hill_course(value):
+    if not isinstance(value, dict) or not {"points", "width"} <= set(value) <= {"points", "width", "stairs"}:
+        return False
+    points, stairs = value["points"], value.get("stairs", [])
+    if not isinstance(points, list) or len(points) < 2 or not isinstance(stairs, list):
+        return False
+    if not all(isinstance(point, list) and len(point) == 2 and all(finite_number(part) for part in point) for point in points):
+        return False
+    if any(points[i] == points[i + 1] for i in range(len(points) - 1)):
+        return False
+    if not finite_number(value["width"]) or not HILL_COURSE_WIDTH[0] <= float(value["width"]) <= HILL_COURSE_WIDTH[1]:
+        return False
+    if not all(finite_number(at) and float(at) == math.floor(float(at)) and 0 <= float(at) < len(points) - 1 for at in stairs):
+        return False
+    return all(float(a) < float(b) for a, b in pairwise(stairs))
+
+
 def valid_path_course(value):
     if not isinstance(value, dict) or not value:
         return False
     for side, said in value.items():
+        if side == "up":
+            if not valid_hill_course(said):
+                return False
+            continue
         if side not in BOUNDARY_SIDES:
             return False
         if isinstance(said, list):

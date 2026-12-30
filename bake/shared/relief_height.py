@@ -16,10 +16,12 @@ LEVEL_MIDDLE = 4.4
 ABUTMENT_CODE = 4
 STRAIGHT_CODE = 8
 RAMP_CODE = 16
+LONGER_CODE = 32
 LINE_LEVEL = 0.875
 RAMP_LEVEL = 0.375
 RAMP_CHEEK = 0.125
 RAMP_REACH = 5.0
+SHALLOW_REACH = 14.0
 WALL_REACH = 1.0
 LAND_AT = 11
 LIFT_AT = 12
@@ -253,11 +255,20 @@ def stair_gap(gap):
     return gap > RAMP_REACH * 0.5 + 0.0005
 
 
+def stair_code(side, depth):
+    longer = int(SHALLOW_REACH - RAMP_REACH) if depth < 1.0 else 0
+    return side + STRAIGHT_CODE + RAMP_CODE + longer * LONGER_CODE
+
+
+def ramp_reach(code, middle):
+    return min(max(math.ceil(2.0 * middle - 0.001), WALL_REACH), RAMP_REACH) + code // LONGER_CODE
+
+
 def ramp_height(relief, k, local):
     side, middle = int(relief[k]) % ABUTMENT_CODE, relief[k + 3]
     toward = (-local[0], -local[1], local[0], local[1])[side]
     along = local[1] if side % 2 == 0 else local[0]
-    reach = min(max(math.ceil(2.0 * middle - 0.001), WALL_REACH), RAMP_REACH)
+    reach = ramp_reach(int(relief[k]), middle)
     rise = min(max(1.0 - (SIZE * 0.5 - toward) / reach, 0.0), 1.0)
     t = abs(along - (relief[k + 1] + relief[k + 2]) * 0.5) / max((relief[k + 2] - relief[k + 1]) * 0.5, 0.0001)
     return middle * rise * min(max((RAMP_LEVEL + RAMP_CHEEK - t) / RAMP_CHEEK, 0.0), 1.0)

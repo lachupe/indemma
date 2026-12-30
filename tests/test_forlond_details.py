@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from bake.layout_py import overlay_check
+from tests import havens_models
 from tools.house_lab import bree_details, forlond_details, part_mesh, rivendell_landmarks
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -151,6 +152,7 @@ class ForlondDetailsTest(unittest.TestCase):
         cls.stand_ins = _load("data/render/model_stand_ins.json")["models"]
         cls.provenance = _load("data/asset-provenance.json")["packs"]
         cls.bounds = {key: part_mesh.bounds(part_mesh.read(ASSETS / fname)) for key, fname, _shape, _batch in PARTS}
+        havens_models.installed_bounds(cls.bounds, cls.imported)
 
     def _world_boxes(self, room_key: str) -> list[tuple[str, object, object]]:
         boxes = []
@@ -178,12 +180,17 @@ class ForlondDetailsTest(unittest.TestCase):
                 self.assertFalse(_boxes_overlap_3d(boxes[i], boxes[j]), f"{label}: {boxes[i][0]} overlaps {boxes[j][0]}")
 
     def test_glbs_are_deterministic_watertight_single_node_without_coplanar_overlaps(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            out_dir = Path(tmp)
-            forlond_details.generate(out_dir)
+        with tempfile.TemporaryDirectory() as tmp_a, tempfile.TemporaryDirectory() as tmp_b:
+            out_a = Path(tmp_a)
+            out_b = Path(tmp_b)
+            forlond_details.generate(out_a)
+            forlond_details.generate(out_b)
             for _key, fname, _shape, _batch in PARTS:
                 path = ASSETS / fname
-                self.assertEqual((out_dir / fname).read_bytes(), path.read_bytes(), fname)
+                rebuilt_a = (out_a / fname).read_bytes()
+                rebuilt_b = (out_b / fname).read_bytes()
+                self.assertEqual(rebuilt_a, rebuilt_b, fname)
+                havens_models.assert_glb_matches(self, path.read_bytes(), rebuilt_a, f"forlond_details/{fname}")
                 mesh = part_mesh.read(path)
                 doc = _header(path)
                 self.assertEqual((len(doc["meshes"]), len(doc["nodes"]), len(doc["materials"])), (1, 1, 1), fname)
@@ -207,6 +214,10 @@ class ForlondDetailsTest(unittest.TestCase):
             self.assertIn(shape, valid_shapes, key)
             self.assertIn(row["stand_in"], valid_shapes, key)
             self.assertEqual(row["stand_in"], shape, key)
+            if row["kit"] == "havens-details":
+                res_path = "res://assets/props/meshy-havens-details/" + key.replace("_", "-") + ".glb"
+                path = ROOT / res_path.removeprefix("res://")
+                size = self.bounds[key][1] - self.bounds[key][0]
             self.assertEqual(row["path"], res_path)
             self.assertFalse(row["centre"])
             self.assertAlmostEqual(row["width"], float(size[0]), delta=0.001)
@@ -396,6 +407,53 @@ class ForlondDetailsTest(unittest.TestCase):
         boxes_supply = all_boxes["mume:4634633"]
         self.assertTrue(_way_corridor_is_free(boxes_supply, (0.0, 8.0), (0.0, 0.0)))
         self.assertTrue(_way_corridor_is_free(boxes_supply, (8.0, 0.0), (0.0, 0.0)))
+
+    def test_near_zero_normalization_rejects_out_of_scope_mutations(self) -> None:
+        def mutate_attr(raw: bytes, channel: str, value: float) -> bytes:
+            json_len = struct.unpack_from("<I", raw, 12)[0]
+            doc = json.loads(raw[20 : 20 + json_len])
+            bin_start = 28 + json_len
+            primitive = doc["meshes"][0]["primitives"][0]
+            accessor = doc["accessors"][primitive["attributes"][channel]]
+            view = doc["bufferViews"][accessor["bufferView"]]
+            offset = bin_start + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+            out = bytearray(raw)
+            struct.pack_into("<f", out, offset, value)
+            return bytes(out)
+
+        def mutate_header(raw: bytes) -> bytes:
+            json_len = struct.unpack_from("<I", raw, 12)[0]
+            header = raw[20 : 20 + json_len]
+            marker = b'"glTF"' if b'"glTF"' in header else b'"2.0"'
+            pos = header.index(marker) + 1
+            out = bytearray(raw)
+            out[20 + pos] = ord("X")
+            return bytes(out)
+
+        helm_rel = "forlond_details/white-ship-helm.glb"
+        helm = (ASSETS / "white-ship-helm.glb").read_bytes()
+        rib_rel = "forlond_details/ship-ribcage-hull.glb"
+        rib = (ASSETS / "ship-ribcage-hull.glb").read_bytes()
+        table_rel = "harlond_h2/seagull-sailor-table.glb"
+        table = (ROOT / "assets" / "house_parts" / table_rel).read_bytes()
+        mast_rel = "forlond_details/white-ship-mainmast.glb"
+        mast = (ASSETS / "white-ship-mainmast.glb").read_bytes()
+
+        havens_models.assert_glb_matches(self, mutate_attr(helm, "NORMAL", 0.0), mutate_attr(helm, "NORMAL", 6e-15), helm_rel)
+        havens_models.assert_glb_matches(self, mutate_attr(rib, "POSITION", 0.0), mutate_attr(rib, "POSITION", 2.5e-18), rib_rel)
+
+        cases = (
+            (helm_rel, mutate_attr(helm, "NORMAL", 0.0), mutate_attr(helm, "NORMAL", 1.2e-14)),
+            (rib_rel, mutate_attr(rib, "POSITION", 0.0), mutate_attr(rib, "POSITION", 6e-18)),
+            (helm_rel, mutate_attr(helm, "POSITION", 0.0), mutate_attr(helm, "POSITION", 7.5e-19)),
+            (table_rel, mutate_attr(table, "NORMAL", 0.0), mutate_attr(table, "NORMAL", 1.5e-15)),
+            (mast_rel, mutate_attr(mast, "NORMAL", 0.0), mutate_attr(mast, "NORMAL", 1e-20)),
+            (helm_rel, mutate_attr(helm, "TEXCOORD_0", 0.0), mutate_attr(helm, "TEXCOORD_0", 1e-20)),
+            (helm_rel, helm, mutate_header(helm)),
+        )
+        for rel_path, shipped, mutated in cases:
+            with self.subTest(rel_path=rel_path), self.assertRaises(AssertionError):
+                havens_models.assert_glb_matches(self, shipped, mutated, rel_path)
 
 
 if __name__ == "__main__":
