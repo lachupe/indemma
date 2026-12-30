@@ -59,6 +59,12 @@ class ScratchTree(unittest.TestCase):
         rows, _notes = ac.census_of(self.root, PACKS, tracked=self.tracked, unread=("data/doors.json",))
         self.assertEqual(rows["assets/p/listed_model.glb"]["status"], "unreferenced")
 
+    def test_a_list_of_all_models_is_no_use_of_a_file(self):
+        self.put("src/a.gd", 'const RECORD: String = "res://data/render/model_stand_ins.json"\n', True)
+        self.put("data/render/model_stand_ins.json", '{"models": {"res://assets/p/listed_model.glb": ["block"]}}', True)
+        self.put("assets/p/listed_model.glb", b"glTF")
+        self.assertEqual(self.census()[0]["assets/p/listed_model.glb"], "unreferenced")
+
     def test_the_statuses(self):
         # a script names a model; its extracted picture and its .import follow it
         self.put("src/a.gd", 'const MODEL: String = "res://assets/p/used.glb"\n# "res://assets/p/commented.glb"\n', True)

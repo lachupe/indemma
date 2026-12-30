@@ -122,6 +122,21 @@ class FromOutputs(Fixture):
         self.assertEqual(al.status_of([], [], {"model_doors:models": {"kind": "data", "n": 1}, "code x": {"kind": "code", "n": 1}}), "named")
         self.assertEqual(sum(data["counts"].values()), len(PIECES))
 
+    def test_a_mural_counts_by_the_picture_its_wall_row_names(self):
+        names = ("mural_named", "mural_beside", "carved_tree_relief", "mural_framed", "mural_unnamed")
+        self.put(al.PIECES, {"pieces": {**PIECES, **{n: {"path": "res://assets/murals/%s.tscn" % n} for n in names}}})
+        self.put(al.MURALS, {"walls": {"mume:w1": {"pieces": [{"picture": "named", "also": ["mural_beside"]},
+                                                              {"picture": "carved-tree"},
+                                                              {"picture": "framed", "medium": "framed_painting"},
+                                                              {"picture": "not-installed"}, {"picture": ""}]}},
+                             "ceilings": {"mume:w2": {"picture": "res://assets/murals/sky.jpg"}}})
+        data = self.generate()
+        status = {n: data["pieces"][n]["status"] for n in names}
+        self.assertEqual(status, {"mural_named": "may", "mural_beside": "may", "carved_tree_relief": "may",
+                                  "mural_framed": "unused", "mural_unnamed": "unused"})
+        self.assertEqual(data["rooms"]["mume:w1"], {"carved_tree_relief": "may", "mural_beside": "may", "mural_named": "may"})
+        self.assertNotIn("res://assets/murals/sky.jpg", data["files"])
+
     def test_a_piece_an_attribute_picker_may_return_is_never_unused(self):
         way = {"kind": "stairs", "materials": ["stone"], "slope": 0.6}
         os.makedirs(os.path.join(self.root, "m"))
