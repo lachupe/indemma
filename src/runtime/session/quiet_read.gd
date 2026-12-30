@@ -5,6 +5,7 @@ extends Node
 ## complete}, or one made here for a request that never left or was never answered (`local` true).
 signal ended(reply: Dictionary)
 signal vital_request(id: String, verb: String, marked: bool, automatic: bool)
+signal traced(stage: String, text: String, outcome: String)
 
 ## How a request went: not at all, or as a quiet command (now, or waiting its turn).
 enum Way { NONE, QUIET, HELD }
@@ -21,15 +22,14 @@ const BURST_LIMIT: int = 3
 const ID_PREFIX: String = "indemma-"
 const ROOM_QUIET: int = 6
 const ROOM_QUERIES: PackedStringArray = ["look", "examine"]
-## The sources whose reads wait for the gate rather than being dropped (FIX.714): each is owed once and not asked again.
 const HELD_SOURCES: PackedStringArray = [AutoCommands.SOURCE_SKILLS, AutoCommands.SOURCE_LEVEL,
-	AutoCommands.SOURCE_CHARACTER_SHEET, AutoCommands.SOURCE_TELEPORT]
+	AutoCommands.SOURCE_CHARACTER_SHEET, AutoCommands.SOURCE_TELEPORT, AutoCommands.SOURCE_CARRIED]
 const NOT_IDLE: String = "not idle"
 const FIGHT: String = "fight"
 const PASSING_REFUSALS: PackedStringArray = [NOT_IDLE, FIGHT]
 const SETTLE_SECONDS: float = 0.5
-## How many reads may wait for the gate.
-const HELD_LIMIT: int = 4
+const HELD_LIMIT: int = 8
+const PRESSED_TRIES: int = 3
 
 ## (package: String, payload: Dictionary): MumeLink.send_package.
 var send_package: Callable
@@ -80,7 +80,7 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 		return Way.NONE
 	var request: Dictionary = {"want_bracket": bracket, "mark_sheet": mark_sheet, "window": window, "text": text, "on_reply": on_reply, "source": source,
 		"said": said if not said.is_empty() else text, "auto": not source.is_empty() and not by_player, "pressed": pressed}
-	var taken: bool = (not bool(request["auto"]) or pressed) and take_over(request)
+	var taken: bool = (not bool(request["auto"]) or (pressed and gate_open(text, pressed))) and take_over(request)
 	if waiting_for(text, not mark_sheet.is_valid() and not bool(request["auto"])):
 		return Way.NONE
 	if bool(request["auto"]) and not gate_open(text, pressed):
@@ -99,6 +99,8 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 		queue.append(request)
 	else:
 		return Way.NONE
+	if queue.has(request) or held.has(request):
+		traced.emit("queued", text, "")
 	if not bool(request["auto"]) and gate != null:
 		gate.player_sent(text)
 	return Way.QUIET
@@ -119,6 +121,7 @@ func cancel_pending(window: Node) -> void:
 		sent["window"] = null
 		sent["auto"] = false
 		sent["again"] = false
+		sent["pressed"] = false
 		sent["on_reply"] = Callable()
 		out["on_reply"] = Callable()
 	for pending: Array[Dictionary] in [held, queue]:
@@ -156,7 +159,8 @@ func settled() -> bool:
 	return now() >= _settled_at
 
 func holds(text: String) -> bool:
-	return (held + queue).any(func(one: Dictionary) -> bool: return one["text"] == text and bool(one["auto"]))
+	return (held + queue).any(func(one: Dictionary) -> bool:
+		return one["text"] == text and bool(one["auto"]) and not bool(one.get("pressed", false)))
 
 func take_over(request: Dictionary) -> bool:
 	var taken: bool = false
@@ -240,7 +244,8 @@ func marker_slots(request: Dictionary) -> int:
 		return 0
 	var text: String = request["text"]
 	if text in ["inventory", "equipment"]:
-		return 2 if request["auto"] and not request.get("pressed", false) and request["source"] == AutoCommands.SOURCE_INVENTORY else 0
+		var own: bool = request["source"] in [AutoCommands.SOURCE_INVENTORY, AutoCommands.SOURCE_CARRIED]
+		return 2 if request["auto"] and not request.get("pressed", false) and own else 0
 	if quiet < 5 or not gate_open("", bool(request.get("pressed", false))):
 		return 0
 	if text == "stat":
@@ -298,6 +303,7 @@ func dispatch(request: Dictionary, already_accepted: bool) -> bool:
 	if out.get("id") != id:
 		return false
 	out.erase("sending")
+	traced.emit("sent", text, "")
 	return true
 
 func receive(package: String, payload: Variant) -> void:
@@ -331,12 +337,18 @@ func finish(reply: Dictionary) -> void:
 	if _dialog_link != null and request.get("text") == "prac":
 		_dialog_link.finish_dialog(out.id, reply.get("status") == "done")
 	out = {}
-	_settled_at = now() if processed else now() + SETTLE_SECONDS
 	var sheet_poll: bool = request.get("source") == AutoCommands.SOURCE_CHARACTER_SHEET and request.get("window") != null
 	var passing: bool = not processed and unsent_for(reply) in PASSING_REFUSALS
+	var press_follows: bool = not passing and quiet >= 3 and not queue.is_empty() and bool(queue[0].get("pressed", false))
+	_settled_at = now() if processed or press_follows else now() + SETTLE_SECONDS
+	if passing and bool(request.get("pressed", false)) and not bool(request.get("container", false)) \
+			and int(request.get("tries", 0)) < PRESSED_TRIES:
+		request["tries"] = int(request.get("tries", 0)) + 1
+		request["again"] = false
+		queue.push_front(request)
+		return
+	traced.emit("replied", str(request.get("text", "")), ("%s %s" % [reply.get("status", ""), reply.get("reason", "")]).strip_edges())
 	tell_answer(request, reply)
-	if passing:
-		request["pressed"] = false
 	if not sheet_poll and passing and bool(request.get("auto", false)) \
 			and str(request.get("source", "")) in HELD_SOURCES and held.size() < HELD_LIMIT:
 		held.append(request)
@@ -377,6 +389,7 @@ func end_unsent(request: Dictionary, status: String, reason: String, tell: bool)
 		_dialog_link.finish_dialog(request.id, false)
 	var reply: Dictionary = {"id": str(request.get("id", "")), "text": str(request["text"]), "status": status, "reason": reason,
 		"lines": [], "paged": false, "complete": false, "local": true}
+	traced.emit("replied", str(request["text"]), ("%s %s" % [status, reason]).strip_edges())
 	var on_reply: Callable = request.get("on_reply", Callable())
 	if on_reply.is_valid():
 		on_reply.call(reply)
