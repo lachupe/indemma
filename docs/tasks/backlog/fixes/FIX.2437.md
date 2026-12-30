@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"scenario": "door_leaf_fit_smoke: leaves open away from the body's room in both copies", "visual": "before and after pictures of a plank door, a gate and a found hidden door"}
 topic_plan: "self"
 fast_check: "door_leaf_fit_smoke"
 deep_check: "landing gate"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
+stage: "in-progress"
+branch: "fix/door-leaves-1231"
+worktree: "mume3d-bf-2377"
+stage_note: "W2"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2377", "branch": "fix/door-leaves-1231", "started": "2026-12-30T23:26:11Z"}
 ---
 
 # FIX.2437 — Leaves of ordinary room doors open toward the character, not away as the rule says
