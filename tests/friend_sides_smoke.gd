@@ -130,7 +130,7 @@ func run() -> void:
 	var before: String = FileAccess.get_file_as_string(path)
 	db.local_path = ROOT.path_join("own.json")
 	db.mobs["snaga"] = {"seen": {"names": ["A snaga"], "first_seen": "2026-10-01"}}
-	db.touch("snaga")
+	db.touch("snaga", {})
 	check(db.save_file() == OK, "the client's own parts are saved")
 	var kept: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(db.local_path))
 	check(FileAccess.get_file_as_string(path) == before and kept["mobs"]["snaga"]["sources"].has("seen") and not kept["mobs"]["snaga"].has("race"),
