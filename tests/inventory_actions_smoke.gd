@@ -109,6 +109,8 @@ func run() -> void:
 	await check_loot()
 	await check_nothing_worn()
 	await check_sync()
+	await check_get_unrecognised(true)
+	await check_get_unrecognised(false)
 	app.queue_free()
 	await settle(2)
 	print("inventory_actions_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "all passed"])
@@ -429,6 +431,37 @@ func check_ground_click() -> void:
 	inventory.operations.cancel()
 	window.show_tab("")
 	window.clear_selection()
+	state(0)
+
+func check_get_unrecognised(arrived: bool) -> void:
+	var window: Variant = inventory.window
+	inventory.close()
+	inventory.forget()
+	inventory.set_process(true)
+	state(7)
+	wear([])
+	carry([thing("a dagger")])
+	room()
+	inventory.open()
+	await drain()
+	window.transfer(ground_row(3), {"role": "inventory", "index": -1})
+	check(last_sent() == "get helmet", "unrecognised get: the helmet is asked for: %s" % last_sent())
+	answer("get helmet", "unknown", [], ["You pick a metal helmet.", "MMapper: command observation timed out; refresh before retrying."])
+	check(not window.status.text.contains("timed out"), "unrecognised get: the timeout is not told before the listing is read: %s" % window.status.text)
+	var after: Array = [thing("a metal helmet"), thing("a dagger")] if arrived else [thing("a dagger")]
+	for lap: int in range(40):
+		if quiet.out.get("text", "") == "inventory":
+			carry(after)
+		elif quiet.out.get("text", "") in ["look", "examine"]:
+			answer_quiet("done", [])
+		elif inventory.operations.active and inventory.operations.command in ["equipment", "examine", "look"]:
+			answer(inventory.operations.command, "observed", [])
+		if window.status.text.begins_with("State refreshed."):
+			break
+		await create_timer(0.1).timeout
+	check(window.status.text.begins_with("State refreshed.") and window.status.text.contains("timed out") != arrived,
+		"unrecognised get, %s: %s" % ["the thing came" if arrived else "nothing came", window.status.text])
+	inventory.close()
 	state(0)
 
 func check_containers_and_feedback() -> void:
