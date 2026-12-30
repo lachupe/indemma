@@ -114,3 +114,7 @@ Architect, 30 December 03:46: mine stair adopted as design candidate (offset fli
 ## Note 2026-12-30
 
 Gate trial, 30 December: first and independent second review done (storage/durins-gate-1229/review-4.md), tip dca77893e5. Architect 08:59: 'south mouth' means the plaza's mouth toward the bend, still a wall; the one picture batch shows the hall's south passage in High and eye, and the plaza looking south in High labelled as the BEFORE view. No new mouth is added to the trial. The picture run waits for the release owner's word, 0.6.0 is still a draft.
+
+## Note 2026-12-30
+
+Gate trial @ dca77893e5: great_way_gate_smoke passed (15 checks), one picture batch of 20 done. storage/durins-gate-1229/pictures-4.md and shots/g4/. Four piers and marble flags read well both ways. Faults: open groove bottoms on the shafts, brass-like shine on the piers, a glowing back wall in the hall's south passage, far joints dashed at eye level, 65,712 triangles against 60,000. plaza-south is the before view, the plaza mouth is still a wall. With the architect.
