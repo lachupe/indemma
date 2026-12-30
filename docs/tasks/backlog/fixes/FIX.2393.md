@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "big_places, map_smoke, hut_frontage, hand_lines_fresh and readings_places smokes on a bake of the branch; pass=all five pass"}
+topic_plan: "self"
+fast_check: "tests.test_place_by_hand"
+deep_check: "map-smokes"
 ---
 
 # FIX.2393 — Map test reds after 0.6.0, next bake: stale layout record 119840, a hut evidence text, a hand line frame, Cold Entryway masonry (big_places, map_smoke, hut_frontage, hand_lines_fresh, readings_places)
