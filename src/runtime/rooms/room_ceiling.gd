@@ -692,7 +692,7 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 			reaching.clear()
 			var joined: Dictionary = kept["joined"]
 			for other: String in joined:
-				if reaches_floor_over(catalogue, overlay, other):
+				if false and reaches_floor_over(catalogue, overlay, other):
 					reaching.append(other)
 					barred["%s %s" % [joined[other], other]] = true
 	var hall: Dictionary = (kept["halls"] as Dictionary).get((kept["of_room"] as Dictionary).get(id, ""), {})
