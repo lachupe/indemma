@@ -77,3 +77,7 @@ Measured 2026-12-30 (storage/topics/galadhon-road-1230): road and hedge gap at 0
 ## Note 2026-12-30
 
 On house-kit/next-bake2-1230 @ 52a7848dc8 for the 14:30 bake if its gate is green; review's blocker (folders.json) fixed
+
+## House kit check 2026-12-30
+
+Fix 38412f19e5 is on main: at Caras Galadhon the road, the gap in the hedge and the bridge are laid on one line. No new picture was taken.
