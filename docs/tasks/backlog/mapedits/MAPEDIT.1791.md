@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "3bd57a7073ef63fab3e354ed7769a634"
 requested_at: "2026-12-30T00:14:27Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"scenario": "A bash misses or is avoided: the basher staggers and
 topic_plan: "self"
 fast_check: "combat_timing_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "integration/nonbake-1230d"
+worktree: "mume3d-hs-key"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:46:46Z"}
 ---
 
 # MAPEDIT.1791 — failing bash should not throw you on the ground. It is about loosing balance, not falling and sittin
