@@ -5,17 +5,13 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "927ad807-151c-5fc8-8bcf-b5815dc2ebac"
+owner: "unassigned"
 verification: {"scenario": "After the next bake the six map tests pass with no ratchet rise"}
 topic_plan: "self"
 fast_check: "python unit tests of the changed bake steps"
 deep_check: "the six map tests on the next bake"
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "claude-sonnet-5-6", "day": "2026-12-30", "sha": "eefd1af3934a", "verdict": "hold", "check": ["test_building_fronts.py"], "remaining": "off-middle plan door seating, lid check exemption, then the bake proof", "source": "<storage>/coordinator/FIX.2392-review.md", "holders": ["indemma-reviewer (fresh read-only agent)"], "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
 implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac"]
-stage: "in-progress"
-branch: "fix/2392-map-reds-1230"
-worktree: "mume3d-red-2392"
-assignment: {"session": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "name": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "machine": "archalpha", "worktree": "mume3d-red-2392", "branch": "fix/2392-map-reds-1230", "started": "2026-12-30T08:06:30Z"}
 ---
 
 # FIX.2392 — Map test reds after 0.6.0, next bake: outsides with air under one end, Mayor's Office roof gap, a Fornost market lamp, one wall kit, land over a Rivendell floor (entrances, rules_build, lid_height_map, lamp_spacing, place_people_drawn, instance_floors)
