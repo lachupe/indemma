@@ -16,6 +16,8 @@ Where each room's pieces come from (the bake's outputs; FEAT.398 step 1):
              `pieces`, their `any` lists and the kind's `appearances`). A kind's lone piece is `drawn`; one of an `any` list, or a piece of
              an appearance the room's look does not name (a culture's, a facet's), is `may`: the game picks it by a hash of the room and
              slot, the room's culture and the item's state (PropLooks.any_piece()), which no output records.
+  murals     data/props/murals.json `walls`: the pictures a room's wall art names, each the piece mural_NAME; `may`, since the
+             game hangs one only where a wall can carry it.
   sides      side_pieces.bin (every composed side's pieces, by edge): a kit piece by its file (exact); a stone, log, fence... by its
              record's variant in its mesh's family (data/props/side_families.json, the bake's choice: exact).
   portals    edges.json.gz: each portal's model (the bake decides the entrance's look), counted in the room of its face; `models`, the
@@ -58,6 +60,7 @@ SCHEMA = 1
 PIECES = "data/props/imported_pieces.json"
 RULES = "data/props/rules.json"
 FAMILIES = "data/props/side_families.json"
+MURALS = "data/props/murals.json"
 UNUSED = ("rule-only", "unused")
 CATALOGUE_ONLY = frozenset({"model_doors:models", "model_stand_ins:models", "tree_trial:_comment", "library:images"})
 CATALOGUE_FILES = ("data/model_doors.json", "data/render/model_stand_ins.json", "data/images/library.json")
@@ -191,6 +194,18 @@ def props_uses(uses, props, rules, key_to_id):
                     uses.use(room, piece, other == look and piece in e, "%s:%s" % (label, other))
 
 
+def mural_uses(uses, murals, key_to_id):
+    for key, row in (murals.get("walls") or {}).items():
+        for art in row.get("pieces") or []:
+            if art.get("medium") == "framed_painting" or not art.get("picture"):
+                continue
+            for picture in [art["picture"]] + list(art.get("also") or []):
+                named = str(picture).removeprefix("mural_")
+                under = named.replace("-", "_")
+                piece = next((n for n in ("mural_" + named, named, under + "_relief", under) if n in uses.pieces), None)
+                uses.use(key_to_id.get(key, key), piece, False, "murals wall art")
+
+
 def side_uses(uses, head, records, models):
     meshes, kits, edges = head.get("meshes", []), (head.get("kits") or {}).get("meshes", {}), head.get("edges", [])
     seen = set()
@@ -298,6 +313,7 @@ def generate(world, map_path=None, root=ROOT, release="", scan=True):
         mm = pandora_survey.load_mmapper(map_path)
         key_to_id = {key: str(i) for i, key in room_keys.overlay_keys(mm).items()}
     props_uses(uses, {"rooms": props_released.rooms(world)}, read(os.path.join(root, RULES), {}), key_to_id)
+    mural_uses(uses, read(os.path.join(root, MURALS), {}), key_to_id)
     sides = os.path.join(world, "side_pieces.bin")
     if os.path.exists(sides):
         side_uses(uses, *side_records(sides), read(os.path.join(root, FAMILIES))["families"])
