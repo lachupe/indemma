@@ -14,12 +14,12 @@ verification: {"scenario": "Left click a person, corpse, loot, door and plant in
 topic_plan: "self"
 fast_check: "click_views_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "cc36373570c6 2026-12-30"
 landed_work: "9438b8589138"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "87eac4041ff0", "verdict": "land", "check": ["click_views_smoke"], "remaining": "none", "source": "storage/tmp/hardening/review-1230-a.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "cc36373570c6 2026-12-30"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["click_views_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "cc36373570c6 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 stage: "shots"
-stage_note: "landed 2026-12-30; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: none; a review of what landed (55 commit(s) with changes after the judged 87eac4041ff0); the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Left click a person, corpse, loot, door and plant in first and third person: each does what it does from the high view"
+stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Left click a person, corpse, loot, door and plant in first and third person: each does what it does from the high view"
 ---
 
 # MAPEDIT.1783 — i got to be able to click things in FPS too!
@@ -147,4 +147,14 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: click_views_smoke
 - remaining: none
 - source: storage/tmp/hardening/review-1230-a.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-30 · dd87acf460a3 · indemma-reviewer (fresh, landed state)
+
+- reviewer: indemma-reviewer (fresh, landed state)
+- day: 2026-12-30
+- sha: dd87acf460a3
+- verdict: land
+- check: click_views_smoke
+- source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
