@@ -65,3 +65,7 @@ Found while curing MAPEDIT.1638: 11 in the Catacombs, one each in Moria, Beorn's
 - source: storage/topics/bugfixing-1230/review-305.md
 - holders: Opus reviewer a8fe2488076eb60cc (independent, read only)
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Note 2026-12-30
+
+30 Dec, Bugfixing: round 3 on fix/open-walls-bake-1230 @ abbafab03202930555a6f91f6d5b504125bd607a answers review 305 (walls lost in height where floors differ): by a replay with heights 65 sides gain cover, all 13 named sides stand at full height, the seven Moria sides of the review are whole again. One side reads 0.94 instead of 1.0 (Moria 37756 north; a corner post the measure leaves out stands there), to be looked at. Landing gate PASSED, needs a bake (steps 5, 7, 7s). Open: second review, bake, pictures. Not in the bake of 30 Dec.
