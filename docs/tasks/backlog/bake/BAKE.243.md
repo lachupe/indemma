@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Found while building BAKE.240 (bake rules 2.5 and 3.4): with one worker 1766 of 1773 storeys got other bytes, with two workers 293 (298 with the old code). The 400 compared held equal values, apart from the model size list in 11 (BAKE.242). Output files do not move. Evidence: storage/bake-improve-1230/w240/FINDINGS.md.
