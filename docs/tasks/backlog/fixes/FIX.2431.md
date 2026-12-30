@@ -12,12 +12,13 @@ topic_plan: "self"
 fast_check: "a check of the rule that fails before the fix"
 deep_check: "landing gate and a picture from the stored camera"
 track: "Bugfixing"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
 stage: "in-progress"
 branch: "fix/2431-rivendell-ground-1230"
 worktree: "mume3d-me-rvground"
 stage_note: "cause first; the valley itself is FEAT.733's"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-rvground", "branch": "fix/2431-rivendell-ground-1230", "started": "2026-12-30T20:49:59Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
+review: {"reviewer": "aabe538af1c0a36e9", "model": "opus", "day": "2026-12-30", "sha": "336cabbc3997", "verdict": "land", "check": ["instance_floors_smoke"], "source": "<storage>/topics/mapfix-1230/review-2431.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # FIX.2431 — Rivendell: rooms round the Path Bordered by Pine Trees hang in the air with no terrain under them
@@ -56,3 +57,14 @@ Next action: Bugfixing
 ## Cause 2026-12-30
 
 The land is baked rightly (0 to 0.2 m under the path). The client digs it away: InstanceSurround.gather_end (src/runtime/world/instance_surround.gd) digs every legend home's claimed cell to the bare storey height (-9.2) though the home stands at 4.6 to 6.4; the pine path lies in the same cells, so 14 to 15.5 m open under 101330, 101331, 101333, 101334, 101336. Not the plan of 24 December. Cure: dig to the height the claiming space stands at; client only, no bake. 28 spaces stand off their storey: Rivendell 17, Bree 10, Valinor 1. Findings: <storage>/topics/mapfix-1230/rivendell-hang-2431.md
+
+## Independent review 2026-12-30 · 336cabbc3997 · aabe538af1c0a36e9
+
+- reviewer: aabe538af1c0a36e9
+- model: opus
+- day: 2026-12-30
+- sha: 336cabbc3997
+- verdict: land
+- check: instance_floors_smoke
+- source: <storage>/topics/mapfix-1230/review-2431.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
