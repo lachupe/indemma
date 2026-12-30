@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "574f02d22479a81cdf81d35b3c7d4a23"
 requested_at: "2026-12-30T00:13:43Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"scenario": "Read hits, mana and moves on their bars at night: th
 topic_plan: "self"
 fast_check: "hud_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "integration/nonbake-1230d"
+worktree: "mume3d-hs-key"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:46:41Z"}
 ---
 
 # MAPEDIT.1790 — the HP number is not very recognisable
