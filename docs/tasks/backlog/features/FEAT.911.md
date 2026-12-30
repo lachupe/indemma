@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 requests: ["MAPEDIT.1787"]
+track: "Combat track"
 ---
 
 # FEAT.911 — Fighters ready the next blow and strike when it lands, timed from the fight so far
