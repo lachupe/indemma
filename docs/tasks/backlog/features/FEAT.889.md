@@ -194,3 +194,7 @@ Both hall smokes pass in the engine @ fa5dbef53e (First Hall 33 checks, 35,664 t
 ## Note 2026-12-30
 
 30 Dec: both Moria trial halls pass their tests at feat/moria-first-hall-1230 @ 9e75b3a049 after review 3; new pictures wait for the architect's release of the capture slot. Gate has 69,128 triangles, aim 60,000.
+
+## Note 2026-12-31
+
+The user, 2026-12-31, after the second pictures of Durin's Gate and the First Hall (9e75b3a049): 'Now this gives a good vibe!' A first look at the mood, not yet a closing acceptance.
