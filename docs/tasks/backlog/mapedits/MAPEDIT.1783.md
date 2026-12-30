@@ -10,6 +10,7 @@ request_id: "a5d268e4ee7611ab00b9c4b711709628"
 requested_at: "2026-12-30T00:07:30Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+track: "Hardening"
 ---
 
 # MAPEDIT.1783 — i got to be able to click things in FPS too!
