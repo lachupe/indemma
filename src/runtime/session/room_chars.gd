@@ -352,8 +352,8 @@ func apply_set(list: Array) -> void:
 				if not id in order:
 					order.append(id)
 	_pairs_known = false
-	occupants_reset.emit()
 	late.put(LateWork.NEW_ROOM, late_reset.emit)
+	occupants_reset.emit()
 	people_changed.emit()
 
 const NO_ROOM: PackedStringArray = ["", "0"]

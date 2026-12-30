@@ -30,8 +30,13 @@ func street() -> MapCatalogue:
 	return map
 
 func people_of(room: String) -> Array:
-	return range(PEOPLE).map(func(index: int) -> Dictionary:
+	var people: Array = range(PEOPLE).map(func(index: int) -> Dictionary:
 		return {"id": int(room) * 100 + index, "name": "a rugged-looking man", "type": "npc", "position": "standing"})
+	people.append({"id": horse_of(room), "name": "a trained horse", "type": "npc", "position": "standing", "riding": "you"})
+	return people
+
+func horse_of(room: String) -> int:
+	return int(room) * 100 + PEOPLE
 
 func step_into(room: String, way: String) -> Array[Array]:
 	return [[Protocol.CHAR_VITALS, {"mp": 80 - int(room)}], [Protocol.EVENT_MOVED, {"dir": way}],
@@ -54,7 +59,7 @@ func in_a_frame(packages: Array[Array]) -> void:
 
 func drawn_in(room: String) -> bool:
 	var ids: Array[int] = app.occupants.views.keys()
-	return ids.size() == PEOPLE and ids.all(func(id: int) -> bool: return floori(id / 100.0) == int(room))
+	return ids.size() == PEOPLE + 1 and ids.all(func(id: int) -> bool: return floori(id / 100.0) == int(room))
 
 func note_picture() -> void:
 	pictures.append(link.late.waiting() and app.window.budget.draws_early and shown_in_log("turn %d" % current_turn))
@@ -90,21 +95,28 @@ func run() -> void:
 	link.feed(step_into("1", "west"))
 	await settle(3)
 	check(drawn_in("1"), "the first room's people are drawn")
+	var horse: EntityView = app.occupants.views[horse_of("1")]
+	check(app.actor.saddle.mount == horse, "the player rides the first room's horse")
 	app.early_picture.may_draw = func() -> bool: return true
 	RenderingServer.frame_post_draw.connect(note_picture)
 	for turn: int in 4:
 		var room: String = "2" if turn % 2 == 0 else "1"
 		await process_frame
+		app.combat.targets.select(int("1" if room == "2" else "2") * 100, true)
 		link.late.forced = 0
 		pictures.clear()
 		current_turn = turn
 		in_a_frame(step_into(room, "east" if room == "2" else "west"))
 		check(link.late.forced == 0, "step %d: nothing in the client asks for the people while MUME's text is being read" % turn)
 		check(link.late.waiting(), "step %d: the people wait for the next frame" % turn)
-		check(app.body_view.body_room == room and app.actor.moving(), "step %d: the player walks in the frame of the text" % turn)
+		check(app.body_view.body_room == room and app.body_view.current == room, "step %d: the room card and the map name the new room with the text" % turn)
+		check(link.late.has(LateWork.STEP) and not RoomOccupants.mover(app.actor).moving(), "step %d: the world has done nothing with the step yet" % turn)
 		await process_frame
+		check(RoomOccupants.mover(app.actor).moving(), "step %d: the player walks in the frame of the text" % turn)
 		check(not pictures.is_empty() and pictures[0], "step %d: a picture with the text comes before the people and the world" % turn)
 		check(drawn_in(room), "step %d: room %s's people stand when the frame ends" % [turn, room])
+		check(app.occupants.views.get(horse_of(room)) == horse and app.actor.saddle.mount == horse,
+			"step %d: the horse comes along under the player, with somebody picked in the room left" % turn)
 	RenderingServer.frame_post_draw.disconnect(note_picture)
 	print("late step smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)

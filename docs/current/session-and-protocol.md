@@ -85,7 +85,9 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
   (`SceneTree.process_frame`, before any node runs; `link.heartbeat`, ADR 0313), and its readers set the Log, the room and the
   bars in that call. When the player's position came with it, the frame is drawn twice: `EarlyPicture`
   (`src/runtime/app/early_picture.gd`, PERF.307), the first node of the frame, draws the text and the room at once
-  (`RenderingServer.force_draw`), and the world then does the step's work for the picture at the frame's end. Without a
+  (`RenderingServer.force_draw`), and the world then does the step's work for the picture at the frame's end: `Navigator.take_room` changes the
+  body's room, the room card and the minimap in the call that reads the position, and leaves `step_in_world` (the rooms, the light, the land,
+  the walking figure) as the first job of `LateWork` (ADR 0611). Without a
   position the text is drawn with its frame, and not twice either while the world is loading or the window is not drawn. What the room's people look like is late (`LateWork`,
   `link.late_drawing`, PERF.307): `RoomChars` changes at once and its `occupant_*` signals with it, for whoever keeps state;
   its `late_*` signals, the people's places and the things on the floor run right after the early picture, or at the start of the next frame where there was none, in MUME's order,

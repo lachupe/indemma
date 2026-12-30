@@ -3,12 +3,15 @@ extends RefCounted
 
 signal caught_up()
 
+const STEP: StringName = &"late.step"
 const PEOPLE: StringName = &"late.people"
 const NEW_ROOM: StringName = &"late.new_room"
 const PARTY: StringName = &"late.party"
 const DRAWN: StringName = &"late.drawn"
+const PICKED: StringName = &"late.picked"
 const PLACES: StringName = &"late.places"
 const GROUND: StringName = &"late.ground"
+const DISCOVERY: StringName = &"late.discovery"
 
 class Job:
 	var owner: StringName
@@ -45,6 +48,15 @@ func put(owner: StringName, work: Callable) -> void:
 	else:
 		catch_up()
 		work.call()
+
+func put_first(owner: StringName, work: Callable) -> void:
+	if _running or not (_holding or _resting()):
+		put(owner, work)
+		return
+	var place: int = 0
+	while place < _jobs.size() and _jobs[place].owner == owner:
+		place += 1
+	_jobs.insert(place, Job.new(owner, work))
 
 func put_newest(owner: StringName, work: Callable) -> void:
 	drop(owner)

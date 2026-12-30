@@ -240,8 +240,8 @@ var _strained: bool = false
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 
 func _init() -> void:
-	targets.picked.connect(on_picked)
-	targets.shown_changed.connect(on_shown)
+	targets.picked.connect(func(old: int, id: int) -> void: draw_later(on_picked.bind(old, id)))
+	targets.shown_changed.connect(func(old: int, id: int) -> void: draw_later(on_shown.bind(old, id)))
 	targets.player_words = state_words
 	var strip := ShapeLibrary.make_box(Vector3(0.06, 0.012, 1.0))
 	_tether.mesh = strip
@@ -336,6 +336,12 @@ func forget_sides() -> void:
 	if occupants != null:
 		occupants.line.forget_sides()
 
+func draw_later(work: Callable) -> void:
+	if occupants != null:
+		occupants.later(LateWork.PICKED, work)
+	else:
+		work.call()
+
 func on_picked(old: int, id: int) -> void:
 	var was: EntityView = occupants.view_of(old) if occupants != null else null
 	if was != null:
@@ -393,7 +399,7 @@ func pick_opponent() -> void:
 		var id: int = targets.opponent_id()
 		if id >= 0:
 			targets.select(id, false)
-	face_engaged()
+	draw_later(face_engaged)
 
 func face_engaged() -> void:
 	if vitals == null or not vitals.engaged():

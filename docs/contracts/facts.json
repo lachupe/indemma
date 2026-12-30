@@ -7546,7 +7546,7 @@
   },
   {
    "id": "link.late_drawing",
-   "sees": "when the room's people are drawn after MUME speaks: the text, the room card and the player's own step are in the first picture of the frame that reads them, drawn before the world runs; the figures, where they stand and the things on the floor follow after that picture (in the next frame when no position came), in MUME's order, and a room left again before then is never drawn. A reader that needs a figure sooner (a blow, a social, a click) gets the crowd up to date first, so nobody reads an old one",
+   "sees": "when the room's people are drawn after MUME speaks: the text, the room card and the minimap's place are in the first picture of the frame that reads them, drawn before the world runs; the player's own step, the rooms built for it, the figures, where they stand and the things on the floor follow after that picture (in the next frame when no position came), in MUME's order, and a room left again before then is never drawn. A reader that needs a figure sooner (a blow, a social, a click) gets the crowd up to date first, so nobody reads an old one",
    "stage": "game runtime",
    "owner": "src/runtime/core/late_work.gd:LateWork",
    "record": "",
@@ -7556,6 +7556,7 @@
     "src/runtime/world/room_occupants.gd",
     "src/runtime/world/combat_director.gd",
     "src/runtime/app/navigator.gd",
+    "src/runtime/app/discovery_controller.gd",
     "src/runtime/features/container_view.gd",
     "src/runtime/features/notable_mobs.gd",
     "src/runtime/audio/fight_sounds.gd"

@@ -193,9 +193,6 @@ func follow_exit(direction: String, target: String) -> void:
 	elif not door_shut(direction):
 		request_room(target, false, direction)
 
-## Where the body is, and the room it stands in. Future live events enter here: destination
-## identity is authoritative, including portals. The view goes with the body, except while a
-## ghost is out, when only the body moves and the ghost keeps looking where it is.
 func confirm_room(id: String, relocate: bool = false, received_ms: int = -1, walked: String = "") -> bool:
 	FrameBudget.begin(&"step")
 	ports.ui.hold_present()
@@ -216,7 +213,6 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1, walked
 		ports.ui.flash("This room is new since the last bake: drawn plain, its exits unknown, until the next bake.")
 	var way: String = "" if relocate else walker.step_way(ports.body_view.body_room, id, taken)
 	var walk: bool = not way.is_empty()
-	var crossed: bool = way == "enter" or way == "leave"
 	var from: String = ports.body_view.body_room
 	ports.body_view.stand(id)
 	if ports.session.readers != null and ports.session.readers.track != null:
@@ -226,14 +222,38 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1, walked
 		stop_route(RELOCATED)
 	else:
 		route_arrived(id)
+	var duration: float = ports.body.timing.observe(Time.get_ticks_msec() if received_ms < 0 else received_ms,
+		ports.body.actor.sneaking)
+	if not walk:
+		ports.body.timing.last_received_ms = -1
+	if body_observed():
+		ports.session.room_objects.clear()
+	ports.session.mob_db.room = room_key(id)
+	ports.ui.combat.body_moved(walk)
+	if not ports.body_view.peeking:
+		look_at_room(id)
+	ports.ui.hud.minimap.centre_on(ports.body_view.current, ports.body_view.body_room)
+	ports.ui.refresh_present()
+	discovery.note_visit(id, from, walk)
+	ports.session.link_now().late.put_first(LateWork.STEP, step_in_world.bind(id, from, way, taken, relocate, duration))
+	return true
+
+func step_in_world(id: String, from: String, way: String, taken: String, relocate: bool, duration: float) -> void:
+	if ports.map.loading() or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(id):
+		return
+	ports.ui.hold_present()
+	walk_in_world(id, from, way, taken, relocate, duration)
+	ports.ui.release_present()
+
+func walk_in_world(id: String, from: String, way: String, taken: String, relocate: bool, duration: float) -> void:
+	var walk: bool = not way.is_empty()
+	var crossed: bool = way == "enter" or way == "leave"
 	ports.map.window().hint_line(moves.line(ports.map.catalogue(), id, Time.get_ticks_msec()))
 	ports.ui.ground_cover.body_room = id
 	ports.ui.lighting.stepped()
 	ports.body.set_came_from(walker.arrival_side(from, id) if crossed else walker.came_in_by(from, id, way))
-	var duration: float = ports.body.timing.observe(Time.get_ticks_msec() if received_ms < 0 else received_ms,
-		ports.body.actor.sneaking)
 	if not ports.body_view.peeking:
-		view_room(id, relocate)
+		show_room(id, relocate)
 	ports.body.actor.visible = true
 	show_observed()
 	var view: MapRoomView = ports.map.window().view_of(id)
@@ -241,9 +261,6 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1, walked
 	ports.ui.objects_view.set_anchor(ports.map.window().in_room(id, RoomArea.of(view).stand) if view != null else ports.map.window().center(id), PlayScale.figure(ports.map.window(), id),
 		func(at: Vector3) -> float: return walker.ground_field().stand_y(at.x, at.z, at.y, at.y),
 		func() -> int: return walker.ground_field().shaped_version())
-	if body_observed():
-		ports.session.room_objects.clear()
-	ports.session.mob_db.room = room_key(id)
 	if walk and crossed:
 		ports.body.set_facing(walker.walk_into(ports.body.actor, from, id, duration, taken))
 		ports.body.travel_zoom.reset()
@@ -271,22 +288,16 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1, walked
 				ports.body.rig.glide(ports.body.actor, JUMP_GLIDE_SECONDS)
 			else:
 				ports.body.rig.follow(ports.body.actor, true)
-		ports.body.timing.last_received_ms = -1
 	if ports.body.first_person():
 		ports.body.set_facing(camera_controller.fps_forward())
 	walker.body_water(ports.body.actor, id, duration if walk else 0.0)
 	FrameBudget.begin(&"step.people")
 	place_people(id)
 	FrameBudget.end()
-	ports.ui.combat.body_moved(walk)
 	if free_travel() and session_controller != null and session_controller.offline_doors != null:
 		session_controller.offline_doors.arrive(id)
-	ports.ui.hud.minimap.centre_on(ports.body_view.current, ports.body_view.body_room)
-	ports.ui.refresh_present()
-	discovery.note_visit(id, from, walk)
 	if ports.body.first_person() and DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 		discovery.queue_discovery_refresh()
-	return true
 
 ## How long the map camera takes to glide to a room jumped to (glides()), whatever the distance.
 const JUMP_GLIDE_SECONDS: float = 0.5
@@ -308,19 +319,24 @@ func glides(from: String, to: String, relocate: bool) -> bool:
 func calm_pace() -> void:
 	ports.body.travel_zoom.calm(Time.get_ticks_msec())
 
-## Moves what is being looked at: the rooms built in detail, the light, the room panel and the
-## minimap. It is the body's business to follow; this only moves the eye.
 func view_room(id: String, relocate: bool) -> void:
+	look_at_room(id)
+	show_room(id, relocate)
+
+func look_at_room(id: String) -> void:
 	ports.body_view.view(id)
+	FrameBudget.begin(&"step.panel")
+	ports.ui.hud.minimap.centre_on(ports.body_view.current, ports.body_view.body_room)
+	ports.ui.update_room_details()
+	FrameBudget.end()
+
+func show_room(id: String, relocate: bool) -> void:
 	FrameBudget.begin(&"step.light")
 	ports.ui.lighting.enter(ports.map.catalogue(), ports.map.overlay(), id, relocate)
 	FrameBudget.end()
 	ports.body.set_underfoot_rock(ports.ui.lighting.sky == BakedRooms.UNDERGROUND)
-	# The frames on the body's way out are kept while the eyes are elsewhere, as those on the way out of the room
-	# looked at are (MapWindow.pin_way_out()).
 	ports.map.window().body_pin = ports.body_view.body_room
 	ports.map.window().refresh(id)
-	# On a perch the horizon and the land centre on its foot, whose cell the miniature stands in.
 	var ground: String = id
 	FrameBudget.begin(&"step.horizon_view")
 	ports.map.horizon_view.follow(ports.map.catalogue(), ports.map.window(), ground)
@@ -328,27 +344,15 @@ func view_room(id: String, relocate: bool) -> void:
 	FrameBudget.begin(&"step.land")
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ground)
 	FrameBudget.end()
-	# The whole level's, discovered or not: with Discovery mode on the camera still goes out over the
-	# land where nothing has been found, which shows the land alone.
 	var low := Vector2(ports.map.window().horizon.full_minimum.x, ports.map.window().horizon.full_minimum.z)
 	var high := Vector2(ports.map.window().horizon.full_maximum.x, ports.map.window().horizon.full_maximum.z)
 	ports.body.rig.pan_bounds = Rect2(low, high - low).grow(128)
-	# Inside a local space the distant map is the space's own, and so are the bounds and how far out
-	# the camera goes: the rest of the world is not drawn there to be looked at.
-	# In a local space the camera goes out a little past the space's rooms and no further (FIX.15):
-	# further out the surround round an instance runs to fog and the view gets silly.
 	var extent: float = maxf(high.x - low.x, high.y - low.y)
 	if ports.map.window().active_frame == MapLayout.WORLD:
 		ports.body.rig.max_zoom = maxf(12000.0, extent * 2.5)
 	else:
 		ports.body.rig.max_zoom = clampf(extent * INSTANCE_ZOOM_SHARE, INSTANCE_ZOOM_RANGE.x, INSTANCE_ZOOM_RANGE.y)
-		# The zoom the player chose is what the pace scales each frame, so it is brought in too, and
-		# the camera follows it in over the next frames (pace_zoom() holds it under the limit).
 		ports.body.set_zoom_base(minf(ports.body.zoom_base(), ports.body.rig.max_zoom / maxf(camera_controller.view_scale(), 0.001)))
-	FrameBudget.begin(&"step.panel")
-	ports.ui.hud.minimap.centre_on(ports.body_view.current, ports.body_view.body_room)
-	ports.ui.update_room_details()
-	FrameBudget.end()
 
 func room_key(id: String) -> String:
 	var server: String = ports.map.catalogue().room_table.server_of(id)
