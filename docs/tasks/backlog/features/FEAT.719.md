@@ -112,3 +112,7 @@ Still first: a reader of `MMapper.Command.State` in the client (spec section 38)
 - check: command_state_smoke, architecture_smoke
 - source: reviews-719/review-3.md in storage
 - recorded_by: f50c2f20-4afb-5db1-b857-cac41e9b5c54
+
+## Built 2026-12-30
+
+Commit 24c04deb1b on feat/719-command-marks-1230, which holds feat/770-system-tab-1230. Gate: quick_gate --landing passed, 55 of 55 tests. Every acceptance line is met. One line of the scope is not done as written: ExamineCapture keeps its prompt count, because the core's answer is cut at 32 lines and carries no prompt, and the capture joins longer texts; no button or window waits by it. The account menu and login keep a timer, because the core lists nothing before the game. Small leftovers of the reviews: FIX.2420. Not yet looked at in the game: the foot words, the marks and the greyed Field buttons.
