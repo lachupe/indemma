@@ -192,6 +192,23 @@ func real_strip() -> void:
 		steady.append(Vector2(index, 50.0 if index >= 98 else 10.0))
 	stats.show_frames(steady, {})
 	check(stats.rows == PackedStringArray(["93 fps", "50 ms"]), "average FPS, and the time 99 of 100 frames stay under: %s" % stats.rows)
+	var delays: DelayField = stats.delay_field
+	check(delays.visible and delays.get_index() == stats.get_index() + 1, "the delays stand right of the FPS")
+	var delay_width: float = delays.size.x
+	var meter := DelayMeter.new()
+	delays.show_delays(meter, 0)
+	check(delays.rows == PackedStringArray(["↑—", "↓—"]), "nothing measured: dashes: %s" % delays.rows)
+	meter.add(DelayMeter.SEND, 12000, 1000)
+	meter.add(DelayMeter.TEXT, 5000000, 1000)
+	delays.show_delays(meter, 2000)
+	await settle(2)
+	check(delays.rows == PackedStringArray(["↑12", "↓999"]) and is_equal_approx(delays.size.x, delay_width),
+		"key to sent over text to drawn, capped, in one width: %s" % delays.rows)
+	stats.toggle()
+	check(not delays.visible, "the delays hide with the FPS")
+	stats.toggle()
+	check(delays.visible, "and come back with it")
+	await settle(2)
 	var quick: Array[Vector2] = [Vector2(0.0, 0.001)]
 	var stuck: Array[Vector2] = [Vector2(0.0, 5000.0)]
 	for frames: Array[Vector2] in [quick, stuck]:
@@ -218,7 +235,7 @@ func real_strip() -> void:
 		"offline: dashes in the same width: %s" % ping.rows)
 
 	stats.show_frames(steady, {})
-	check(stats.tooltip_text.contains("99% 50.0") and stats.tooltip_text.contains("median 10.0") and stats.tooltip_text.split("\n").size() == 2,
+	check(stats.tooltip_text.contains("99% 50.0") and stats.tooltip_text.contains("median 10.0") and stats.tooltip_text.contains("Key or click → sent"),
 		"hovering explains the frame times: %s" % stats.tooltip_text)
 	press_at(stats.get_global_rect().get_center())
 	await settle(2)

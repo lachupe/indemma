@@ -33,7 +33,7 @@ func _initialize() -> void:
 func run() -> void:
 	link = OfflineLink.new()
 	root.add_child(link)
-	link.set_process(false)
+	link.held = true
 	vitals = CharVitals.new()
 	root.add_child(vitals)
 	gate = SessionGate.new()

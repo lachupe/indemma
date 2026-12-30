@@ -72,7 +72,7 @@ func with_core() -> void:
 	transport.clock = SessionClock.frozen_at(50.0)
 	link.use_transport(transport)
 	root.add_child(link)
-	link.set_process(false)
+	link.held = true
 	PackageRouter.of(link).on_every(func(package: String, payload: Variant) -> void: seen.append([package, payload]))
 	link.open()
 	transport.flush()

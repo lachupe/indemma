@@ -240,8 +240,8 @@ var _strained: bool = false
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 
 func _init() -> void:
-	targets.picked.connect(on_picked)
-	targets.shown_changed.connect(on_shown)
+	targets.picked.connect(func(old: int, id: int) -> void: draw_later(on_picked.bind(old, id)))
+	targets.shown_changed.connect(func(old: int, id: int) -> void: draw_later(on_shown.bind(old, id)))
 	targets.player_words = state_words
 	var strip := ShapeLibrary.make_box(Vector3(0.06, 0.012, 1.0))
 	_tether.mesh = strip
@@ -299,8 +299,8 @@ func bind(source: CombatFeed, state: CharVitals, room: RoomChars, crowd: RoomOcc
 		vitals.vitals_changed.connect(func() -> void: _pairs_stale = true)
 	watch_pick()
 	if chars != null:
-		chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: _pairs_stale = true)
-		chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
+		chars.late_added.connect(func(_id: int, _mob: Dictionary) -> void: _pairs_stale = true)
+		chars.late_updated.connect(func(_id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
 			if "fighting" in changed or "name" in changed:
 				_pairs_stale = true)
 
@@ -310,22 +310,23 @@ func watch_pick() -> void:
 	if chars == null or chars.occupants_reset.is_connected(on_room_reset):
 		return
 	chars.occupants_reset.connect(on_room_reset)
+	chars.late_reset.connect(on_room_drawn)
 	if occupants != null:
 		occupants.figure_drawn.connect(on_figure_drawn)
+	chars.late_removed.connect(func(_id: int, _mob: Dictionary) -> void: _pairs_stale = true)
 	chars.occupant_removed.connect(func(id: int, _mob: Dictionary) -> void:
-		_pairs_stale = true
 		if id == targets.selected:
 			targets.drop_pick()
 		targets.track_aim())
-	chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void:
-		_plates_stale = true
-		targets.track_aim())
-	chars.occupant_updated.connect(func(id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
+	chars.late_added.connect(func(_id: int, _mob: Dictionary) -> void: _plates_stale = true)
+	chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: targets.track_aim())
+	chars.late_updated.connect(func(id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
+		if "name" in changed:
+			_plates.erase(id)
 		if "labels" in changed or "name" in changed:
-			# A renamed figure's nameplate was written afresh, without its label.
-			if "name" in changed:
-				_plates.erase(id)
-			_plates_stale = true
+			_plates_stale = true)
+	chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
+		if "labels" in changed or "name" in changed:
 			targets.track_aim())
 
 func whose_side(id: int) -> FriendRules.Whose:
@@ -334,6 +335,12 @@ func whose_side(id: int) -> FriendRules.Whose:
 func forget_sides() -> void:
 	if occupants != null:
 		occupants.line.forget_sides()
+
+func draw_later(work: Callable) -> void:
+	if occupants != null:
+		occupants.later(LateWork.PICKED, work)
+	else:
+		work.call()
 
 func on_picked(old: int, id: int) -> void:
 	var was: EntityView = occupants.view_of(old) if occupants != null else null
@@ -368,31 +375,31 @@ func on_figure_drawn(id: int) -> void:
 	face_engaged()
 
 func on_room_reset() -> void:
+	if targets.selected >= 0 and not chars.occupants.has(targets.selected):
+		targets.drop_pick()
+		if vitals == null or not vitals.engaged():
+			targets.lost = false
+	targets.track_aim()
+
+func on_room_drawn() -> void:
 	_pairs_stale = true
 	_plates.clear()
 	_plates_stale = true
 	_faced_opponent = -1
-	if targets.selected >= 0 and chars.occupants.has(targets.selected):
-		var view: EntityView = living_view(targets.selected)
-		if view != null:
-			view.marks.set_targeted(true)
-	elif targets.selected >= 0:
-		targets.drop_pick()
-		# Out of a fight this is another room, not a death: nothing was lost here.
-		if vitals == null or not vitals.engaged():
-			targets.lost = false
+	var view: EntityView = living_view(targets.selected) if targets.selected >= 0 else null
+	if view != null:
+		view.marks.set_targeted(true)
 	if occupants != null:
 		on_shown(-1, targets.shown_id())
-	targets.track_aim()
 
 func pick_opponent() -> void:
 	if occupants != null:
-		RoomOccupantsDrawn.settle(occupants)
+		occupants.later(LateWork.DRAWN, RoomOccupantsDrawn.settle.bind(occupants), true)
 	if targets.selected < 0 and vitals != null and vitals.engaged() and not targets.lost:
 		var id: int = targets.opponent_id()
 		if id >= 0:
 			targets.select(id, false)
-	face_engaged()
+	draw_later(face_engaged)
 
 func face_engaged() -> void:
 	if vitals == null or not vitals.engaged():

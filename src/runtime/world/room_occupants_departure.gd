@@ -141,6 +141,7 @@ static func fade_away(view: EntityView, seconds: float, rider: EntityView = null
 		gone.call()
 
 static func die_leaving(occ: RoomOccupants, name: String) -> EntityView:
+	occ.bring_up_to_date()
 	var named: String = RoomOccupants.match_name(name)
 	if named.is_empty():
 		return null

@@ -226,7 +226,11 @@ signal drawn_changed()
 ## (match_name()), the way they went, and whether they had just tried to flee. For where a member of the group
 ## went (CombatGroup.on_departed(), TODO 12.3); it changes nothing here.
 signal departed(named: String, direction: String, ran: bool)
-var views: Dictionary[int, EntityView] = {}
+var views: Dictionary[int, EntityView] = {}:
+	get:
+		if chars != null:
+			chars.late.needed()
+		return views
 var slots: Dictionary[int, int] = {}
 var _spot_of: Dictionary[int, Vector3] = {}
 var _stayed: Dictionary[int, Vector3] = {}
@@ -373,33 +377,35 @@ const STANDING_WORDS: PackedStringArray = ["standing", "fighting"]
 
 func bind(source: RoomChars) -> void:
 	chars = source
-	chars.occupant_added.connect(func(id: int, mob: Dictionary) -> void:
+	chars.late_added.connect(func(id: int, mob: Dictionary) -> void:
 		FrameBudget.begin(&"crowd")
 		races.hear_mob(mob)
 		RoomOccupantsDrawn.settle(self, id)
 		FrameBudget.end(&"crowd"))
-	chars.occupant_updated.connect(func(id: int, mob: Dictionary, changed: PackedStringArray) -> void:
+	chars.late_updated.connect(func(id: int, mob: Dictionary, changed: PackedStringArray) -> void:
 		FrameBudget.begin(&"crowd")
 		races.hear_mob(mob)
 		RoomOccupantsBodies.update_occupant(self, id, mob, changed)
 		mark_one(id)
 		RoomOccupantsDrawn.settle(self)
 		FrameBudget.end(&"crowd"))
-	chars.occupant_removed.connect(func(id: int, mob: Dictionary) -> void:
+	chars.late_removed.connect(func(id: int, mob: Dictionary) -> void:
 		FrameBudget.begin(&"crowd")
 		RoomOccupantsDeparture.remove_occupant(self, id, mob)
 		RoomOccupantsDrawn.settle(self)
 		FrameBudget.end(&"crowd"))
-	chars.occupants_restated.connect(func() -> void:
+	chars.late_restated.connect(func() -> void:
 		FrameBudget.begin(&"crowd")
 		RoomOccupantsDrawn.restated(self)
 		FrameBudget.end(&"crowd"))
-	chars.occupants_reset.connect(func() -> void:
+	chars.late_reset.connect(func() -> void:
 		FrameBudget.begin(&"crowd")
 		for mob: Dictionary in chars.occupants.values():
 			races.hear_mob(mob)
 		rebuild()
 		mark_all()
+		if RoomOccupantsDrawn.undrawn(self) > 0:
+			drawn_changed.emit()
 		FrameBudget.end(&"crowd"))
 
 ## FEAT.125: whether `mob` is a creature nobody has examined yet -- no description in any source of the mob database --
@@ -1313,7 +1319,24 @@ func _process(_delta: float) -> void:
 	process_frame_work(_delta)
 	FrameBudget.end()
 
+func behind() -> bool:
+	return chars != null and chars.late.waiting()
+
+func later(job: StringName, work: Callable, newest_only: bool = false) -> void:
+	if chars == null:
+		work.call()
+	elif newest_only:
+		chars.late.put_newest(job, work)
+	else:
+		chars.late.put(job, work)
+
+func bring_up_to_date() -> void:
+	if chars != null:
+		chars.late.needed()
+
 func process_frame_work(_delta: float) -> void:
+	if behind():
+		return
 	RoomOccupantsBodies.give_bodies(self)
 	corpses.tick()
 	settle_heights()
@@ -1628,6 +1651,7 @@ func body_came(view: EntityView) -> void:
 ## line says is dead: it dies where it stands instead of leaving (RoomOccupantsDeparture.die_leaving()). Null when
 ## there is none.
 func leaving_figure(name: String) -> EntityView:
+	bring_up_to_date()
 	var named: String = match_name(name)
 	for index: int in range(departing.size() - 1, -1, -1):
 		var view: Variant = departing[index].get("view")
@@ -1638,6 +1662,7 @@ func leaving_figure(name: String) -> EntityView:
 func dying_departure(name: String) -> EntityView: return RoomOccupantsDeparture.die_leaving(self, name)
 
 func cancel_unrouted_out(view: EntityView) -> void:
+	bring_up_to_date()
 	for index: int in range(_unrouted.size() - 1, -1, -1):
 		var walker: Dictionary = _unrouted[index]
 		if walker.get("way") == "out" and walker.get("view") == view:
