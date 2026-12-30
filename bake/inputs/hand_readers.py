@@ -122,7 +122,7 @@ def read_land_extras(path=None):
 
 
 def read_ground_patches(path=None):
-    """land_hand.json's `ground_patches` (FEAT.733): ground a person approved as it stood on a trial, {id, rooms, at {cell [x, y],
+    """land_hand.json's `ground_patches` (FEAT.733): the ground of a trial a person is steering, {id, rooms, at {cell [x, y],
     point [column, row]}, heights, held, water, reason, author, made, request}. `at` is the patch's north-west point: its cell of the map and
     the point in the cell from the west and the north. One string or list per row from north to south, two units a point: `heights` in
     units, `held` "1" where the bake keeps the height, `water` "." dry or the place in `rooms` (from 1) of the room whose water it is.

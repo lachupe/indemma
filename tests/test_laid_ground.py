@@ -87,7 +87,7 @@ class Patches(unittest.TestCase):
 
 
 class HandRowsAgree(unittest.TestCase):
-    def test_the_approved_beds_lie_under_their_rooms_hand_levels(self):
+    def test_the_patchs_beds_lie_under_their_rooms_hand_levels(self):
         patch, levels = shipped_patch(), hand_levels()
         for heights, water in zip(patch["heights"], patch["water"], strict=True):
             for height, mark in zip(heights, water, strict=True):
@@ -102,7 +102,7 @@ class HandRowsAgree(unittest.TestCase):
 
 
 class SolvedLand(unittest.TestCase):
-    """The approved ground through the whole planes stage (tiles, laying, join, banks, pits, decks) on the rooms round Rivendell, moved into
+    """The patch through the whole planes stage (tiles, laying, join, banks, pits, decks) on the rooms round Rivendell, moved into
     the tile tests' small box."""
 
     def rooms(self):
@@ -119,7 +119,7 @@ class SolvedLand(unittest.TestCase):
                         "f": levels.get(i, 12.0 if r["terrain"] in WATER_TERRAINS else 20.0), "exits": [e for e in exits if e[1]]})
         return out
 
-    def test_the_join_leaves_every_approved_point_its_height_and_water(self):
+    def test_the_join_leaves_every_held_point_its_height_and_water(self):
         patch = shipped_patch()
         (x, y), box = patch["at"]["cell"], {"west": -6, "east": 8, "south": -6, "north": 8}
         moved = dict(patch, at={"cell": [x - HOUSE[0], y - HOUSE[1]], "point": patch["at"]["point"]})
@@ -132,7 +132,7 @@ class SolvedLand(unittest.TestCase):
 
 
 class ShippedLand(unittest.TestCase):
-    def test_the_baked_land_is_the_approved_ground(self):
+    def test_the_baked_land_is_the_patch(self):
         if not (WORLD / "height_fine.bin").exists():
             self.skipTest("no baked land")
         patch, world = shipped_patch(), WorldFolder(str(WORLD))

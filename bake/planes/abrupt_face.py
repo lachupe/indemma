@@ -320,7 +320,7 @@ class Guard:
         return wall_points(self.part, self.mask)
 
     def laid(self):
-        """Bool over the grid: the held points of the hand's approved ground (bake/planes/laid_ground.py): their water is approved too."""
+        """Bool over the grid: the held points of the hand's laid ground (bake/planes/laid_ground.py): their water is the hand's too."""
         return self.mask & (self.part == LAID)
 
     def hold(self, fine, name):

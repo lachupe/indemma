@@ -1,8 +1,8 @@
-"""The hand's approved ground in the planes stage (FEAT.733): a patch of points whose heights and water a person approved on a trial of
+"""The hand's laid ground in the planes stage (FEAT.733): a patch of points whose heights and water a person steers on a trial of
 the shipped land (data/overlays/land_hand.json `ground_patches`, hand_readers.read_ground_patches()), held as the canyons' walls are held.
 
 by_cell(patches) is the planes context's `laid_ground` ({cell: its points}: a tile is solved again where a cell within its reach changed).
-laid_step(ctx) gives the held points of the window the part abrupt_face.LAID at the approved heights, over any canyon or crest there; the
+laid_step(ctx) gives the held points of the window the part abrupt_face.LAID at the patch's heights, over any canyon or crest there; the
 stand of a dry room, a bridge and a gem's bed keep their own plates; the stand of a room of water shrinks to the points the patch gives
 its water. They then go the held points' way: abrupt_face.hold() in the tile, abrupt_face.Guard through the join. The patch's water is
 exact on every point of the patch, held or not (water(), called by planes_faces.carve_and_fill()): each wet point belongs to its room's

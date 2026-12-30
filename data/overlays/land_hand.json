@@ -9,7 +9,7 @@
 		"`walks` (MAPEDIT.1303): the walked way between two rooms at most `grade` steep (rise over run), softer than its rooms' class lets the surface walk it (bake/hand.py walk_grades(): the surface's corridor bends to that grade, the side land lays its band at it). Required: id (LW.n, tools/hand_ids.py new LW), rooms [a, b], grade (over 0, at most 1), reason, author, made.",
 		"`not_crest` (MAPEDIT.1307): rooms that are never a crest room whatever their words (tools/land_crest.py crests(): no ridge line room, no knife faces), each {id NR.n, room, reason, author, made}; read by tools/land_compile.py the way `not_canyon` is.",
 		"`not_hill` (FIX.1385): rooms that are never a hill member whatever their words or land reading (bake/surface/land_hills.py members_of(): no hill body, no lift, no hill face), each {id NH.n (tools/hand_ids.py new NH), room, reason, author, made, request}; read by bake/surface/land_compile.py the way `not_canyon` is.",
-		"`ground_patches` (FEAT.733): ground a person approved as it stood on a trial; the bake keeps the heights and the water of each patch as given (bake/inputs/hand_readers.py read_ground_patches() has the fields, bake/planes/laid_ground.py lays them). Undo: drop the patch.",
+		"`ground_patches` (FEAT.733): the ground of a trial a person is steering; the bake keeps the heights and the water of each patch as given (bake/inputs/hand_readers.py read_ground_patches() has the fields, bake/planes/laid_ground.py lays them). Undo: drop the patch.",
 		"`level_floor` (MAPEDIT.941): rooms whose floor is held level, whatever tilt their ground may take (bake/planes/room_planes.py solve()): {id LF.n, room, reason, author, made}. Undo: drop the row."
 	],
 	"summits": [
@@ -1133,16 +1133,16 @@
 		{
 			"id": "NC.7",
 			"room": "6969",
-			"reason": "The Rapids in the River Bruinen 6969 run through the open valley round Rivendell, no canyon. FEAT.733 (the user, 2026-12-30, of Rivendell's valley: \"The valley still does not fit what we have. Rivendell needs some reshaped valley, esp. connection for the bridge on the other side.\"; of the approved trial: \"Much better, but keep improving. The river should be may be smaller and closer height wise\", \"Looks much better, keep working!\"). The two rooms are one canyon body of their own; the gorge upstream (7045, 7064, 7065, 7135, 7136) is another and stays. The user keeps the valley open round the house although the words speak of a gorge. Undo: drop NC.7, NC.8 and GP.1 and bake again.",
-			"author": "the user",
+			"reason": "The Rapids in the River Bruinen 6969 run through the open valley round Rivendell, no canyon. FEAT.733 (the user, 2026-12-30, of Rivendell's valley: \"The valley still does not fit what we have. Rivendell needs some reshaped valley, esp. connection for the bridge on the other side.\"; of the trials' pictures: \"Much better, but keep improving. The river should be may be smaller and closer height wise\", and of the version before this one: \"Looks much better, keep working!\"; the numbers are the session's, from the trial the user is steering). The two rooms are one canyon body of their own; the gorge upstream (7045, 7064, 7065, 7135, 7136) is another and stays. The user keeps the valley open round the house although the words speak of a gorge. Undo: drop NC.7, NC.8 and GP.1 and bake again.",
+			"author": "Claude (FEAT.733 session, 2026-12-30), from the user's words",
 			"made": "2026-12-30",
 			"request": "FEAT.733"
 		},
 		{
 			"id": "NC.8",
 			"room": "6945",
-			"reason": "The River Bruinen 6945 below the Rapids runs out of the open valley round Rivendell, no canyon. FEAT.733 (the user, 2026-12-30, of Rivendell's valley: \"The valley still does not fit what we have. Rivendell needs some reshaped valley, esp. connection for the bridge on the other side.\"; of the approved trial: \"Much better, but keep improving. The river should be may be smaller and closer height wise\", \"Looks much better, keep working!\"). The two rooms are one canyon body of their own; the gorge upstream (7045, 7064, 7065, 7135, 7136) is another and stays. The user keeps the valley open round the house although the words speak of a gorge. Undo: drop NC.7, NC.8 and GP.1 and bake again.",
-			"author": "the user",
+			"reason": "The River Bruinen 6945 below the Rapids runs out of the open valley round Rivendell, no canyon. FEAT.733 (the user, 2026-12-30, of Rivendell's valley: \"The valley still does not fit what we have. Rivendell needs some reshaped valley, esp. connection for the bridge on the other side.\"; of the trials' pictures: \"Much better, but keep improving. The river should be may be smaller and closer height wise\", and of the version before this one: \"Looks much better, keep working!\"; the numbers are the session's, from the trial the user is steering). The two rooms are one canyon body of their own; the gorge upstream (7045, 7064, 7065, 7135, 7136) is another and stays. The user keeps the valley open round the house although the words speak of a gorge. Undo: drop NC.7, NC.8 and GP.1 and bake again.",
+			"author": "Claude (FEAT.733 session, 2026-12-30), from the user's words",
 			"made": "2026-12-30",
 			"request": "FEAT.733"
 		}
@@ -1261,8 +1261,8 @@
 			"id": "GP.1",
 			"rooms": ["7064", "6969", "6945", "6944", "6941", "7065"],
 			"at": {"cell": [383, -74], "point": [7, 6]},
-			"reason": "FEAT.733, Rivendell's open green valley: the ground round the house as the user approved it on the trial of the shipped land, 2026-12-30. The user: \"The valley still does not fit what we have. Rivendell needs some reshaped valley, esp. connection for the bridge on the other side.\"; \"So far we tried like 5 times and it did not work and looked bad\"; of the trials: \"Much better, but keep improving. The river should be may be smaller and closer height wise\"; \"Looks much better, keep working!\". The valley round the house lies open although 7487, 6969 and 6945 speak of cliffs; the cliffs stay upstream. The heights of the water are HS.73, HS.74, HS.75, HS.76, HS.843, HS.845 and HS.898 of heights_hand.json: change them together. Undo: drop this patch and bake again.",
-			"author": "the user",
+			"reason": "FEAT.733, Rivendell's open green valley: the ground round the house on the trial the user is steering, 2026-12-30; this exact shape is not approved yet. The user: \"The valley still does not fit what we have. Rivendell needs some reshaped valley, esp. connection for the bridge on the other side.\"; \"So far we tried like 5 times and it did not work and looked bad\"; of the trials' pictures: \"Much better, but keep improving. The river should be may be smaller and closer height wise\"; of the version before this one: \"Looks much better, keep working!\". Since that version: a gentler bank by the falls, a real fall from 6945 to 6944 and the corner of 7135's bed under water. The valley round the house lies open although 7487, 6969 and 6945 speak of cliffs; the cliffs stay upstream. The heights of the water are HS.73, HS.74, HS.75, HS.76, HS.843, HS.845 and HS.898 of heights_hand.json: change them together. Undo: drop this patch and bake again.",
+			"author": "Claude (FEAT.733 session, 2026-12-30), from the user's words",
 			"made": "2026-12-30",
 			"request": "FEAT.733",
 			"heights": [
@@ -1278,10 +1278,10 @@
 				[15.44, 15.37, 15.53, 16.02, 16.36, 16.38, 16.23, 16.2, 16.39, 16.84, 17.78, 18.08, 17.89, 17.83, 17.62, 16.86, 15.67, 14.97, 14.4, 13.2, 13.2, 13.2, 13.2, 13.2, 16.22, 15.07, 14.31, 15.22, 17.38, 17.5, 16.53, 14.44, 14.01, 15.02, 14.64, 13.3, 12.8, 12.8, 12.8, 13.3, 14.41, 23.38, 23.44, 23.5, 23.56],
 				[14.37, 14.34, 14.49, 14.73, 14.95, 15.07, 15.16, 15.22, 15.37, 15.7, 16.25, 16.44, 16.23, 16.19, 16.08, 15.71, 14.77, 13.96, 13.46, 12.5, 12.5, 12.5, 12.5, 12.5, 15.65, 16.88, 16.22, 15.6, 15.05, 14.77, 14.59, 14.45, 14.33, 13.3, 13.3, 12.8, 12.8, 12.8, 13.3, 17.41, 18.34, 19.09, 19.12, 19.2, 23.59],
 				[12.94, 13.19, 13.39, 13.46, 13.59, 13.76, 14.08, 14.37, 14.54, 14.57, 14.95, 15.11, 14.9, 14.81, 14.74, 14.57, 13.91, 13.21, 12.87, 12.5, 12.5, 12.5, 12.5, 12.5, 15.25, 15.9, 15.3, 14.71, 13.3, 13.3, 12.8, 12.8, 12.8, 12.8, 12.8, 12.8, 13.3, 13.3, 14.77, 17.28, 18.22, 18.8, 19.14, 20.05, 23.78],
-				[11.29, 12.11, 12.38, 12.32, 12.41, 12.5, 13.03, 13.48, 13.73, 13.58, 13.62, 13.81, 13.62, 13.46, 13.41, 13.27, 12.78, 12.47, 12.3, 12.5, 12.5, 12.5, 12.5, 12.5, 14.3, 14.94, 14.41, 13.3, 12.8, 12.8, 12.8, 12.8, 12.8, 12.8, 13.3, 13.3, 12.3, 15.03, 15.5, 17.31, 17.97, 18.64, 19.89, 20.81, 23.81],
-				[11.29, 11.58, 11.75, 11.82, 11.91, 12.01, 12.26, 12.61, 12.82, 12.64, 12.45, 12.39, 12.25, 12.0, 11.94, 11.76, 11.55, 11.55, 11.55, 11.55, 11.55, 12.0, 12.6, 13.2, 14.25, 13.3, 12.8, 12.8, 12.8, 12.8, 12.8, 13.3, 13.3, 14.48, 14.73, 15.03, 15.39, 15.8, 16.25, 17.05, 18.36, 19.34, 20.72, 21.61, 23.92],
-				[11.29, 11.16, 11.21, 11.33, 11.42, 11.51, 11.56, 11.76, 11.92, 11.82, 11.61, 11.55, 10.6, 10.1, 10.1, 10.1, 10.1, 10.6, 10.6, 10.6, 10.6, 10.6, 10.6, 10.1, 10.1, 12.8, 12.8, 12.8, 12.8, 13.3, 14.65, 14.98, 15.23, 15.43, 15.64, 15.88, 16.2, 16.58, 17.03, 17.7, 18.94, 20.28, 21.72, 22.41, 24.02],
-				[10.6, 10.59, 10.55, 10.63, 10.69, 10.76, 10.84, 10.95, 11.1, 11.09, 11.55, 10.6, 10.1, 10.1, 10.6, 10.6, 10.6, 10.6, 10.1, 10.1, 10.1, 10.1, 10.1, 10.1, 10.1, 13.3, 13.3, 13.3, 14.25, 14.4, 15.11, 15.55, 15.87, 16.14, 16.41, 16.7, 16.8, 17.05, 17.7, 18.59, 19.75, 21.03, 22.02, 23.0, 24.12],
+				[11.29, 12.11, 12.38, 12.32, 12.41, 12.5, 13.03, 13.48, 13.73, 13.58, 13.62, 13.81, 13.62, 13.46, 13.41, 13.27, 12.78, 12.47, 12.3, 12.5, 12.5, 12.5, 12.5, 12.5, 14.3, 14.94, 14.41, 13.3, 12.8, 12.8, 12.8, 12.8, 12.8, 12.8, 13.3, 13.3, 13.3, 15.03, 15.5, 17.31, 17.97, 18.64, 19.89, 20.81, 23.81],
+				[11.29, 11.58, 11.75, 11.82, 11.91, 12.01, 12.26, 12.61, 12.82, 12.64, 12.45, 12.39, 12.25, 12.0, 11.94, 11.76, 11.55, 11.55, 11.55, 11.55, 11.55, 12.0, 12.6, 13.2, 14.25, 13.3, 12.8, 12.8, 12.8, 12.8, 12.8, 13.3, 13.3, 14.48, 14.73, 15.03, 15.39, 15.8, 16.25, 17.55, 18.59, 19.34, 20.72, 21.61, 23.92],
+				[11.29, 11.16, 11.21, 11.33, 11.42, 11.51, 11.56, 11.76, 11.92, 11.82, 11.61, 11.55, 10.6, 10.1, 10.1, 10.1, 10.1, 10.6, 10.6, 10.6, 10.6, 10.6, 10.6, 10.1, 10.1, 12.8, 12.8, 12.8, 12.8, 13.3, 14.65, 14.98, 15.23, 15.43, 15.64, 15.88, 16.2, 16.58, 17.03, 18.25, 19.34, 20.5, 21.72, 22.41, 24.02],
+				[10.6, 10.59, 10.55, 10.63, 10.69, 10.76, 10.84, 10.95, 11.1, 11.09, 11.55, 10.6, 10.1, 10.1, 10.6, 10.6, 10.6, 10.6, 10.1, 10.1, 10.1, 10.1, 10.1, 10.1, 10.1, 13.3, 13.3, 13.3, 14.25, 14.4, 15.11, 15.55, 15.87, 16.14, 16.41, 16.7, 17.06, 17.5, 18.08, 18.88, 19.86, 21.03, 22.02, 23.0, 24.12],
 				[10.05, 9.99, 9.85, 9.93, 10.0, 10.05, 10.14, 10.25, 10.39, 10.5, 11.55, 10.1, 10.1, 10.6, 11.55, 11.55, 11.55, 11.55, 11.55, 11.55, 10.6, 10.6, 10.6, 13.05, 13.55, 14.25, 14.25, 14.38, 14.91, 15.55, 15.94, 16.16, 16.38, 16.69, 17.0, 17.34, 17.7, 18.11, 18.64, 19.36, 20.3, 21.33, 22.17, 23.08, 24.23],
 				[9.52, 9.38, 9.32, 9.25, 9.24, 9.3, 9.41, 9.53, 9.9, 10.5, 11.55, 10.1, 10.1, 11.55, 11.55, 10.94, 11.21, 11.53, 11.8, 11.84, 11.79, 11.84, 12.23, 12.7, 13.05, 13.58, 14.36, 15.34, 15.96, 16.52, 16.77, 16.81, 16.95, 17.27, 17.62, 17.98, 18.36, 18.83, 19.36, 19.98, 20.7, 21.45, 22.2, 22.95, 23.69],
 				[9.0, 8.85, 8.85, 8.85, 8.85, 8.85, 8.85, 9.23, 9.8, 10.36, 10.85, 8.8, 8.8, 9.3, 10.36, 11.2, 11.75, 12.18, 12.88, 12.88, 12.88, 12.88, 13.28, 13.57, 14.11, 14.79, 15.66, 16.42, 16.95, 17.34, 17.56, 17.67, 17.73, 17.98, 18.33, 18.69, 19.11, 19.64, 20.19, 20.64, 21.06, 21.55, 22.22, 22.84, 23.44],
@@ -1346,7 +1346,7 @@
 				"...................................11111.....",
 				".................................111111......",
 				"............................1111111111.......",
-				"...........................111111111.........",
+				"...........................1111111111........",
 				".........................11111111............",
 				"............222222222222211111...............",
 				"...........22222222222222111.................",
