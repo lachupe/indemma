@@ -2,7 +2,7 @@ class_name LinkThread
 extends RefCounted
 
 enum Ask { OPEN, CLOSE, SEND, SYNC, FEED, MUD_CLOSED, HOLD, CALL, FENCE, KEEP_WIRE, CLOCK }
-enum Told { PACKAGE, CLOSED, SYNC, WRITTEN, WIRE, READ }
+enum Told { PACKAGE, ENDING, CLOSED, SYNC, WRITTEN, WIRE, READ }
 
 const IDLE_USEC: int = 1000
 
@@ -305,12 +305,16 @@ func _ended(why: String) -> void:
 		_core.call(&"connection_failed", why if not why.is_empty() else "closed")
 	_drop_stream()
 	_core.call(&"tick", clock.msec())
+	why = _fault_or(why if not why.is_empty() else "MUME closed the connection")
+	_tell([Told.ENDING, _generation, why])
 	_take_packages()
-	var fault: String = _take_fault()
-	if not fault.is_empty():
-		why = "the embedded core failed (%s)" % fault
+	why = _fault_or(why)
 	_active = false
-	_tell([Told.CLOSED, _generation, why if not why.is_empty() else "MUME closed the connection"])
+	_tell([Told.CLOSED, _generation, why])
+
+func _fault_or(why: String) -> String:
+	var fault: String = _take_fault()
+	return why if fault.is_empty() else "the embedded core failed (%s)" % fault
 
 func _tell(told: Array) -> void:
 	_mutex.lock()

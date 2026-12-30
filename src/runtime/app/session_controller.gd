@@ -449,6 +449,7 @@ func setup_link() -> void:
 	ports.ui.login_dialog().back_pressed.connect(func() -> void: ports.session.link_now().close())
 	hud.gate.login_form_wanted.connect(back_to_login_form)
 	hud.add_popup(ports.ui.login_dialog())
+	hud.link.quality.silence_changed.connect(on_silence)
 	lifecycle.on_session_state(SessionLifecycle.Stage.LOGIN, on_login_state)
 	ports.ui.set_account_screen(AccountScreenScript.new())
 	ports.ui.account_screen().bind(PackageRouter.of(ports.session.link_now()), sink.send, func() -> bool:
@@ -1220,10 +1221,7 @@ func install_sink() -> void:
 				readers.skill_intel.note_command(text, from_dialog, query),
 		func(text: String) -> void:
 			note_group_tell_sent(text)
-			note_tell_sent(text),
-		func(text: String) -> void:
-			if ui.hud != null:
-				ui.hud.line_sent(text)]
+			note_tell_sent(text)]
 	sink.on_unechoed = func(said: String) -> void: capture.capture.login_noted.emit(said)
 
 func note_tell_sent(text: String) -> void:
@@ -1276,6 +1274,8 @@ func on_link_state(state: String) -> void:
 	elif state == "disconnected":
 		var lost: String = ports.session.link_now().last_error
 		hud.reaction_places.tell(lost if not lost.is_empty() else "Disconnected.", Reactions.LINK_LOST)
+		if _session_upstream == "connected":
+			tell_closed(lost, not lost.is_empty())
 		set_remote_echo(true)
 		ports.ui.login_dialog().end()
 		hud.gate.set_terminal_login(false)
@@ -1297,6 +1297,22 @@ func on_link_state(state: String) -> void:
 		if not ports.session.game_away().is_empty():
 			ports.session.set_game_away("")
 			show_body()
+
+func tell_closed(why: String, by_itself: bool) -> void:
+	var words: String = "Disconnected. " + AwayWords.closed(why) if by_itself else "Disconnected."
+	if by_itself and ports.session.game_away() in ["", "void"]:
+		tell_lost(words)
+	else:
+		ports.ui.tell(words)
+
+func tell_lost(words: String) -> void:
+	ports.ui.status.say(words, HudStyle.markup_colour(&"danger"))
+
+func on_silence(silent: bool) -> void:
+	if silent:
+		tell_lost("%s. The connection may be lost." % hud.link.quality.silence_words())
+	else:
+		ports.ui.tell("%s answers again." % hud.link.quality.host)
 
 func forget_features() -> void:
 	tell_receipts.forget()
@@ -1321,12 +1337,6 @@ func on_input_echo(_package: String, payload: Variant) -> void:
 		collector.capture.external_command(text)
 	if actions != null:
 		actions.external_command(text)
-	if group != null and group.following != null:
-		group.following.external_command(text)
-	if hud != null and hud.orders != null:
-		hud.orders.external_command(text)
-	if hud != null and not text.is_empty():
-		hud.line_sent(text)
 
 func on_session_state(payload: Dictionary) -> void:
 	var state: SessionState = SessionState.of(payload)
@@ -1348,6 +1358,7 @@ func on_session_state(payload: Dictionary) -> void:
 	if upstream == "disconnected":
 		commands.engine.forget_partial()
 		if was == "connected":
+			tell_closed(ports.session.link_now().last_error, true)
 			leave_game("gone")
 	elif game in ["rented", "quit", "menu", "void"]:
 		leave_game(game)
@@ -1376,7 +1387,8 @@ func leave_game(why: String) -> void:
 	ports.ui.show_away()
 	var words: Array = AwayWords.of(why)
 	hud.reaction_places.tell("%s. %s" % [words[0], words[1]], Reactions.LINK_AWAY)
-	ports.ui.tell(str(words[0]) + ".")
+	if why != "gone":
+		ports.ui.tell(str(words[0]) + ".")
 
 func return_to_game() -> void:
 	if ports.session.game_away().is_empty():
@@ -1400,7 +1412,6 @@ func on_game_package(package: String, payload: Variant) -> void:
 		tutorial_offers.sync_room(hud, TypedRead.int_val(frame.get("id")), ports.session.profile(), ports.session.race_table())
 	if package == Protocol.MMAPPER_CHAR_REFUSED and payload is Dictionary:
 		actions.refused_event(frame)
-		group.following.refused(frame)
 		if str(frame.get("reason", "")) != ActionModel.REASON_QUEUED:
 			navigator.stop_route(str(frame.get("text", "refused")).strip_edges())
 	if package == Protocol.MMAPPER_COMBAT_EVENT and payload is Dictionary:

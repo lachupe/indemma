@@ -29,6 +29,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/quick_strip_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const TESTER: Dictionary = {"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100}
 const GANDALF: Dictionary = {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100, "leader": true}
 const BASH_LINE: String = "An orc sends you sprawling with a powerful bash."
@@ -61,6 +62,7 @@ func _initialize() -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	all_sent += 1
 	return true
 
@@ -318,17 +320,19 @@ func the_chain() -> void:
 	pass_time()
 	await settle(2)
 	check(words()[0] == "Wake" and KeyHints.hint_of(strip.cells[0]) == "Wake · a fight in the room", "asleep while the group fights: Wake: %s" % [words()])
-	check(click(strip.cells[0]) == ["wake"] and panel.sends == before + 1 and not panel.pending.is_empty(),
+	check(click(strip.cells[0]) == ["wake"] and panel.sends == before + 1 and panel.made.waits(),
 		"a click sends `wake`, once, by the panel's press: its counter and its wait")
-	check(is_equal_approx(strip.cells[0].modulate.a, SmartPanel.WAITING_ALPHA) and strip.cells[0].text == "Wake", "while it waits the cell fades, its word whole")
+	check(is_equal_approx(strip.cells[0].modulate.a, HudStyle.HELD_ALPHA) and strip.cells[0].text == "Wake", "while it waits the cell fades, its word whole")
 	var mashed: Array[String] = []
 	for press: int in range(5):
 		clock_now += 0.1
 		mashed.append_array(click(strip.cells[0]))
 	check(mashed.is_empty() and panel.sends == before + 1, "clicks while it waits do nothing: %s" % [mashed])
+	Answers.answer(strip)
 	say("Char.Vitals", {"position": "sitting"})
-	check(panel.pending.is_empty() and words()[0] == "Stand", "MUME answers (sitting): the ranking is taken afresh: %s" % [words()])
+	check(not panel.made.waits() and words()[0] == "Stand", "MUME answers (sitting): the ranking is taken afresh: %s" % [words()])
 	check(click(strip.cells[0]) == ["stand"], "the next click sends `stand`")
+	Answers.answer(strip)
 	say("Char.Vitals", {"position": "standing"})
 	check(words().slice(0, 2) == ["Assist", "Flee"] and KeyHints.hint_of(strip.cells[0]) == "Assist Gandalf",
 		"standing, the leader fighting: the verb alone, whom in the hint: %s, '%s'" % [words(), KeyHints.hint_of(strip.cells[0])])
@@ -339,8 +343,9 @@ func the_chain() -> void:
 	pass_time()
 	check(click(strip.cells[0]) == ["assist gandalf"] and bar.waiting("assist"), "the next click sends `assist gandalf`, through the fight line's own wait")
 	check(click(strip.cells[0]).is_empty() and act(bar.press_assist).is_empty(), "one wait: neither the cell nor the Assist button sends again")
+	Answers.answer(strip)
 	say("Char.Vitals", {"position": "fighting", "opponent": "an orc", "opponent-hits": "fine"})
-	check(not bar.waiting("assist") and panel.pending.is_empty() and panel.sends == before + 3, "MUME answers (an opponent): three clicks, three commands")
+	check(not bar.waiting("assist") and not panel.made.waits() and panel.sends == before + 3, "MUME answers (an opponent): three clicks, three commands")
 
 # -- The fight: an alternative's press, a state that is no action ------------------------------------
 

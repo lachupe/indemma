@@ -45,6 +45,7 @@ var scroll := ScrollContainer.new()
 var grab_all := Button.new()
 ## The take's states, left of Grab all (FEAT.433).
 var receipt := ActionReceipt.new()
+var taking_press: CommandPress = null
 var close_button := Button.new()
 ## The rows shown, as handed in.
 var rows: Array[Dictionary] = []
@@ -61,6 +62,7 @@ var _asked: Dictionary = {}
 ## The rows of the take that is pending, by name, and their count; the rows a settled take left, by name.
 var _taking: Dictionary = {}
 var _left: Dictionary = {}
+var _doubted: bool = false
 
 func _init() -> void:
 	name = "LootDialog"
@@ -166,7 +168,8 @@ func press_row(index: int) -> void:
 	if index < 0 or index >= rows.size() or not take.is_valid() or receipt.is_pending():
 		return
 	var row: Dictionary = rows[index]
-	if bool(take.call(row)):
+	var press: CommandPress = CommandPress.during(take.bind(row), "loot")
+	if press.went:
 		var key: String = str(row.get("name", ""))
 		_asked[key] = int(row.get("count", 1))
 		_left.erase(key)
@@ -178,11 +181,14 @@ func press_row(index: int) -> void:
 		# A fixture is looked at, not taken: nothing to wait for.
 		if not fixture:
 			_taking = {key: int(row.get("count", 1))}
-			receipt.pending("Taking %s…" % key)
+			wait_for(press, "Taking %s…" % key)
 
 ## Grab all: everything that can be taken asked at once, then nothing more until its answer is settled.
 func press_all() -> void:
-	if receipt.is_pending() or not take_all.is_valid() or not bool(take_all.call()):
+	if receipt.is_pending() or not take_all.is_valid():
+		return
+	var press: CommandPress = CommandPress.during(take_all, "loot")
+	if not press.went:
 		return
 	_taking.clear()
 	_left.clear()
@@ -196,7 +202,33 @@ func press_all() -> void:
 		if state != null:
 			state.text = TAKING
 			HudStyle.tint(state, &"text_dim")
-	receipt.pending("Grab all: asked MUME…")
+	wait_for(press, "Grab all: asked MUME…")
+
+func wait_for(press: CommandPress, words: String) -> void:
+	if taking_press != null:
+		taking_press.changed.disconnect(show_take)
+	taking_press = press
+	_doubted = false
+	press.window_open = is_visible_in_tree
+	press.changed.connect(show_take)
+	receipt.pending(words)
+
+func show_take() -> void:
+	if taking_press.outcome() == CommandPress.Outcome.DONE and _doubted:
+		_doubted = false
+		receipt.done(taking_press.words())
+	if not taking_press.failed() or not (receipt.is_pending() or _doubted):
+		return
+	_doubted = taking_press.outcome() == CommandPress.Outcome.UNCLEAR
+	_asked.clear()
+	match taking_press.outcome():
+		CommandPress.Outcome.REFUSED:
+			receipt.refused(taking_press.words())
+		CommandPress.Outcome.DROPPED:
+			receipt.dropped(taking_press.words())
+		_:
+			receipt.unclear(taking_press.words())
+	show_rows(title.text, rows)
 
 ## The server's word on what is left came (the listing after the take's quiet look, GroundLoot): what was asked for and
 ## is still listed is marked "left", and the receipt names the result -- all taken, some, or none.
@@ -221,7 +253,7 @@ func settle() -> void:
 		receipt.done("Took %s%s." % [str(asked.keys()[0]), (" ×%d" % asked_pieces) if asked_pieces > 1 else ""] if asked.size() == 1
 			else "Took all %d." % asked_pieces)
 	elif left_pieces >= asked_pieces:
-		receipt.refused("Nothing was taken; MUME's answer is in the log.")
+		receipt.unclear("Nothing was taken; MUME's answer is in the log.")
 	else:
 		receipt.partial("Took %d of %d; %d left (marked)." % [asked_pieces - left_pieces, asked_pieces, left_pieces])
 	show_rows(title.text, rows)

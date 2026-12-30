@@ -41,12 +41,6 @@ extends PanelContainer
 # `group <its keyword>`, the way "Label it" works, while one figure in the room can only be that follower; with a
 # label it takes the other orders meanwhile (`order <label> ...`).
 #
-# A button pressed fades and takes no further press until MUME answers or AWAIT_SECONDS pass (as the fight line's
-# Assist; the answers are listed at on_*()). With the package MUME's own answer to the order ends the wait at once
-# (on_reply()): "Ok.", a refusal ("You failed to control X.": the refusing followers' lines flash, in the group's
-# column), "You have no loyal subjects here." (the row goes: see above), "Order who to
-# do what?" and "In your dreams, or what?" (the pill says so too). Without the package the wait ends as before.
-#
 # The keys are bindings to plain commands (FEAT.365: `Ctrl+F1=order $follower assist`, $follower being address()),
 # and each button says in small type the key bound exactly to its command (command_line()). No tooltips.
 #
@@ -103,10 +97,6 @@ const NOTICE_SECONDS: float = 2.0
 ## The rules' row for MUME's "You have no loyal subjects here." (data/ui/action_rules.json).
 const NOBODY_RULE: String = "order.nobody_here"
 const NOBODY_RESULT: String = "none-here"
-const AWAIT_SECONDS: float = 5.0
-const WAITING_ALPHA: float = 0.45
-## The orders a change of a follower's position answers.
-const POSTURES: Array[String] = ["stand", "rest", "sleep", "wake"]
 
 ## One order's button: its words, and after them its key in small type while it has one.
 class OrderButton extends Button:
@@ -179,9 +169,6 @@ var mode := Button.new()
 var aim := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 ## Order key -> its button.
 var buttons: Dictionary[String, OrderButton] = {}
-## What waits for MUME's answer: order key (or LABEL_KEY, GROUP_KEY) -> {"at": seconds, "target": Room.Chars id or
-## -1, "command": the line sent}.
-var pending: Dictionary = {}
 ## What the pill says instead of whom the orders go to, and until when (seconds); "" for nothing.
 var notice: String = ""
 var notice_until: float = 0.0
@@ -237,36 +224,10 @@ func bind(source: TargetState, sender: Callable, session_gate: SessionGate, grou
 	gate = session_gate
 	group = group_state
 	frames = column
-	if group != null and not group.member_updated.is_connected(on_member_updated):
-		group.member_updated.connect(on_member_updated)
 	following = group.following if group != null else null
 	if following != null and not following.reply.is_connected(on_reply):
 		following.reply.connect(on_reply)
-	listen()
 	refresh()
-
-## The followers' answers, from the fight's feed and the room's characters, whenever the fight has them.
-func listen() -> void:
-	var feed: CombatFeed = targets.feed if targets != null else null
-	if feed != _feed:
-		if _feed != null and is_instance_valid(_feed) and _feed.assist.is_connected(on_assist):
-			_feed.assist.disconnect(on_assist)
-			_feed.rescue.disconnect(on_rescue)
-			_feed.bash.disconnect(on_bash)
-			_feed.flee.disconnect(on_flee)
-		_feed = feed
-		if _feed != null:
-			_feed.assist.connect(on_assist)
-			_feed.rescue.connect(on_rescue)
-			_feed.bash.connect(on_bash)
-			_feed.flee.connect(on_flee)
-	var chars: RoomChars = targets.chars if targets != null else null
-	if chars != _chars:
-		if _chars != null and is_instance_valid(_chars) and _chars.occupant_updated.is_connected(on_occupant_updated):
-			_chars.occupant_updated.disconnect(on_occupant_updated)
-		_chars = chars
-		if _chars != null:
-			_chars.occupant_updated.connect(on_occupant_updated)
 
 ## The action model the orders ask before they are sent, and are dimmed by (see the head of the file).
 func bind_actions(source: ActionModel) -> void:
@@ -325,16 +286,6 @@ func now() -> float:
 
 func playing() -> bool:
 	return gate != null and gate.playing()
-
-func external_command(line: String) -> void:
-	if pending.is_empty():
-		return
-	var words: PackedStringArray = line.strip_edges().to_lower().split(" ", false)
-	if words.is_empty():
-		return
-	if words[0] in ["flee", "order", "ord", "orde"]:
-		pending.clear()
-		refresh()
 
 # -- Whom the orders go to --------------------------------------------------------------------
 
@@ -600,8 +551,11 @@ func wait_of(key: String) -> String:
 	var first: String = first_does()
 	return first if not first.is_empty() and key == str(ORDERS[0]["key"]) else key
 
+func button_of(key: String) -> Button:
+	return buttons[str(ORDERS[0]["key"]) if key in [LABEL_KEY, GROUP_KEY] else key]
+
 func waiting(key: String) -> bool:
-	return pending.has(key)
+	return CommandButton.awaits(button_of(key))
 
 ## Sends `command`, and says whether it went.
 func dispatch(command: String) -> bool:
@@ -617,7 +571,7 @@ func press(key: String) -> bool:
 		return false
 	var wait: String = wait_of(key)
 	var command: String = command_of(key)
-	if command.is_empty() or waiting(wait):
+	if command.is_empty() or (waiting(wait) and key != "flee"):
 		return false
 	# An order is the model's to stop (and to let through on a second press); labelling and grouping, and a bar
 	# without a model, keep the hard rule: nobody in reach, nothing sent.
@@ -629,10 +583,9 @@ func press(key: String) -> bool:
 		return false
 	elif not model.press(action_of(key), order_about(key)):
 		return false
-	if not dispatch(command):
+	var how: CommandButton.Look = CommandButton.Look.LIGHT if key == "flee" else CommandButton.Look.LOCKED
+	if not CommandButton.send(buttons[key], dispatch.bind(command), how):
 		return false
-	var takes_target: bool = wait == key and key in ["hit", "kill", "bash"]
-	pending[wait] = {"at": now(), "target": target_id() if takes_target else -1, "command": command}
 	refresh()
 	return true
 
@@ -648,76 +601,7 @@ func is_follower(name: String) -> bool:
 			return true
 	return false
 
-func answer(wait_keys: Array) -> void:
-	var any: bool = false
-	for key: Variant in wait_keys:
-		any = pending.erase(key) or any
-	if any:
-		refresh()
-
-## MMapper.Combat.Event `assist` by a follower answers Assist.
-func on_assist(_phase: String, helper: String, _ally: String, _event: Dictionary) -> void:
-	if is_follower(helper):
-		answer(["assist"])
-
-## A follower's `rescue`, done or failed, answers Rescue me.
-func on_rescue(_phase: String, rescuer: String, _rescued: String, _event: Dictionary) -> void:
-	if is_follower(rescuer):
-		answer(["rescue"])
-
-## A follower's bash answers Bash, its flight Flee.
-func on_bash(event: Dictionary) -> void:
-	if is_follower(str(event.get("actor", ""))):
-		answer(["bash"])
-
-func on_flee(event: Dictionary) -> void:
-	if is_follower(str(event.get("actor", ""))):
-		answer(["flee"])
-
-## Room.Chars: a follower's position changing answers Stand, Rest, Sleep and Wake; the target's `fighting`
-## changing, or a follower's, answers Hit and Kill; a label arriving answers Label it.
-func on_occupant_updated(id: int, mob: Dictionary, changed: PackedStringArray) -> void:
-	var ours: bool = is_follower(str(mob.get("name", ""))) and not RoomChars.is_player(mob)
-	if "position" in changed and ours:
-		answer(POSTURES)
-	if "fighting" in changed:
-		for key: String in ["hit", "kill"]:
-			if pending.has(key) and (ours or int(pending[key]["target"]) == id):
-				answer([key])
-	if "labels" in changed and ours:
-		answer([LABEL_KEY])
-
-## Group.Update of a creature: its position answers the same four, its label Label it.
-func on_member_updated(_id: int, member: Dictionary, changed: PackedStringArray) -> void:
-	if not GroupState.is_npc(member):
-		return
-	if "position" in changed:
-		answer(POSTURES)
-	if "label" in changed:
-		answer([LABEL_KEY])
-
-## MUME's own answer to an order, from MMapper's followers package: the wait of the order it answers ends at once,
-## whatever the answer; one that reached nobody or was not understood is said on the pill for NOTICE_SECONDS. The
-## order answered is the pending one whose line is `order <who> <order>`, else the oldest pending one of that verb
-## (an order typed by hand is answered too, and is nobody's wait). The refusing followers' lines flash in the
-## group's column, which hears the same answer.
 func on_reply(answer: Dictionary) -> void:
-	var said: String = squeezed("order %s %s" % [answer.get("who", ""), answer.get("order", "")])
-	var verb: String = str(answer.get("order", "")).strip_edges().get_slice(" ", 0).to_lower()
-	var found: String = ""
-	var by_verb: String = ""
-	for key: String in pending:
-		if key in [LABEL_KEY, GROUP_KEY]:
-			continue
-		if squeezed(str(pending[key].get("command", ""))) == said:
-			found = key
-			break
-		if key == verb and by_verb.is_empty():
-			by_verb = key
-	if found.is_empty():
-		found = by_verb
-	if not found.is_empty():
-		pending.erase(found)
 	var words: String = str(NOTICES.get(str(answer.get("result", "")), ""))
 	# Nobody here takes orders, in MUME's own word: the row goes until a follower to order arrives (wanted()).
 	if str(answer.get("result", "")) == NOBODY_RESULT:
@@ -728,15 +612,7 @@ func on_reply(answer: Dictionary) -> void:
 		notice_until = now() + NOTICE_SECONDS
 	refresh()
 
-## A line in lower case with single spaces, to compare what was sent with what MMapper says was ordered.
-static func squeezed(line: String) -> String:
-	return " ".join(line.to_lower().split(" ", false))
-
-func settle_pending() -> void:
-	for key: String in pending.keys():
-		if now() - float(pending[key]["at"]) > AWAIT_SECONDS or (key == LABEL_KEY and not needs_label()) \
-				or (key == GROUP_KEY and not needs_group()):
-			pending.erase(key)
+func settle_notice() -> void:
 	if not notice.is_empty() and now() >= notice_until:
 		notice = ""
 
@@ -773,18 +649,16 @@ func process_frame_work(_delta: float) -> void:
 	refresh()
 
 func refresh() -> void:
-	listen()
 	var show: bool = wanted()
 	if show != visible:
 		visible = show
 		shown_changed.emit(show)
 	if not show:
-		if not pending.is_empty() or _shown != "" or not notice.is_empty():
-			pending.clear()
+		if _shown != "" or not notice.is_empty():
 			notice = ""
 			_shown = ""
 		return
-	settle_pending()
+	settle_notice()
 	var first: String = first_does()
 	var labelling: bool = not first.is_empty()
 	var reach: bool = in_reach()
@@ -793,7 +667,7 @@ func refresh() -> void:
 	var at: String = target_word() if not address().is_empty() else ""
 	var found: Dictionary = order_answer()
 	var blocked: bool = said != whom_text() and notice.is_empty()
-	var parts: PackedStringArray = [said, first, str(reach), ",".join(PackedStringArray(pending.keys())), leaf, at, whom_text(),
+	var parts: PackedStringArray = [said, first, str(reach), str(buttons.keys().filter(waiting)), leaf, at, whom_text(),
 		str(found.get("status", "")), str(found.get("verified", ""))]
 	var lines: Dictionary = {}
 	for order: Dictionary in ORDERS + DOOR_ORDERS:
@@ -821,6 +695,6 @@ func refresh() -> void:
 		button.show_words((GROUP_TEXT if first == GROUP_KEY else LABEL_TEXT) if labels else str(order["text"]), key_of(key))
 		# With a model an order nobody is in reach of is dimmed and still takes the press; labelling and grouping do not.
 		button.disabled = str(lines[key]).is_empty() or wait or (not reach and (model == null or labels))
-		button.modulate.a = WAITING_ALPHA if wait else (1.0 if labels or button.disabled else ActionNotice.alpha_of(found))
+		button.modulate.a = HudStyle.HELD_ALPHA if wait else (1.0 if labels or button.disabled else ActionNotice.alpha_of(found))
 		if bool(order.get("door", false)):
 			button.visible = not leaf.is_empty()

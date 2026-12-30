@@ -877,13 +877,19 @@ func use(entry: Dictionary) -> void:
 		return
 	if model != null and not model.press(action_of(entry), about(entry)):
 		return
-	var went: Variant = send.call(command_for(entry, aim_of(entry)))
-	if went == null or bool(went):
+	if send_from(entry, send.bind(command_for(entry, aim_of(entry)))):
 		if known != null:
 			known.note_used(str(entry["name"]))
 		light(place_of(entry))
 		used.emit(place_of(entry))
 		refresh()
+
+func send_from(entry: Dictionary, sender: Callable) -> bool:
+	var press: CommandPress = CommandPress.during(sender, "skills")
+	var button: Button = buttons.get(place_of(entry))
+	if press.went and button != null:
+		CommandButton.follow(button, press, CommandButton.Look.LIGHT)
+	return press.went
 
 static func is_command(entry: Dictionary) -> bool:
 	return bool(entry.get("custom", false))
@@ -893,11 +899,11 @@ func use_command(entry: Dictionary) -> void:
 	if line.is_empty():
 		return
 	if run_cell.is_valid():
-		run_cell.call(line, str(entry.get("ask", "")), entry.get("values", {}))
+		send_from(entry, func() -> void: run_cell.call(line, str(entry.get("ask", "")), entry.get("values", {})))
 	elif run.is_valid():
-		run.call(line)
+		send_from(entry, run.bind(line))
 	elif send.is_valid() and playing():
-		send.call(line)
+		send_from(entry, send.bind(line))
 	else:
 		return
 	light(place_of(entry))

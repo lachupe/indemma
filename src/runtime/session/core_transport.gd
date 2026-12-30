@@ -202,6 +202,9 @@ func _deliver(budget: bool) -> void:
 				link.origin = told[5]
 				link.receive_package(str(told[2]), str(told[3]))
 				link.origin = {}
+			LinkThread.Told.ENDING:
+				if _active and link != null:
+					link.last_error = str(told[2])
 			LinkThread.Told.CLOSED:
 				if link != null:
 					link.last_error = str(told[2])

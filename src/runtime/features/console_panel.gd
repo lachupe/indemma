@@ -665,12 +665,6 @@ func write_reply(text: String, color: String = "", bold: bool = false) -> void:
 	write_log_note(text, color, {"plain": text, "text": text, "local": true, "route": "log", "source": "client command",
 		"tags": ["client"]}, bold)
 
-func write_status(words: String, color: String = "", bold: bool = false) -> void:
-	if words.is_empty():
-		return
-	write_log_note(words, color, {"plain": words, "text": words, "local": true, "route": "log", "source": "status",
-		"tags": ["client"]}, bold)
-
 func dim_line(text: String, color: String = "") -> String:
 	return "[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)]
 

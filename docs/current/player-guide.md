@@ -27,7 +27,9 @@ The keys below are the ones the game ships with. You can change every one of the
    can play now; a click shows the rest (race, profile, where, rent) with Info, and **Play [name]** plays it. Create
    character… at the list's head is its own step. Each character plays its own profile; one without a profile gets one
    made first. Opened while playing, the window names the character in the game and only shows.
-4. If the connection closes, the start window shows the reason.
+4. If the connection closes, the start window shows the reason, and it stays in Communications under **System**. If the
+   network stops answering while you are connected, after about 20 seconds the ping reads **no reply** in red, the link mark
+   breaks and turns red, and a line above the bars and under **System** says so.
 
 An online **profile** uses the MUME character's name. It stores sex, side, race and subrace, class (warrior, ranger,
 scout, healer, mage), a body chosen in a turning preview, and the map mode. A click on the portrait top left opens
@@ -61,10 +63,13 @@ timestamps, or the Log’s own and automatic commands on or off. Choose **More s
 and scrollback. Gags, levels and marks are at the bottom of that window. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
-**Communications** (O) lists what is said: tells, group, room, tales and the rest, one button each. **Pin** keeps it on
-screen while you play. Its gear opens the settings: whether the pinned window is transparent and has its border, title and
-ornaments, and when the lines show their time: always, while Ctrl is held, or never. With the title off, point at the
-window to get it back.
+**Communications** (O) lists what is said: tells, group, room, tales and the rest, one button each. **System** there
+holds the client's own messages (something failed, was saved or sent, your position is unknown), which also show for a
+moment above the bars. The dot on the button is yellow for something said, News included, and grey when only the
+client has something to tell. The answer to a `#` command you type stays in the Log. **Pin** keeps the window on
+screen while you play. Its gear opens the settings: whether the pinned window is transparent and has its border, title
+and ornaments, and when the lines show their time: always, while Ctrl is held, or never. With the title off, point at
+the window to get it back.
 
 ## Moving
 
@@ -197,6 +202,22 @@ A question from MUME with listed answers, such as `[yes/no]`, shows as a card ov
 answer. A press sends that answer as written. The card closes when the question is over. **Escape** hides it and sends
 nothing; you can still type the answer. Nothing is answered for you: while the question is open the game sends nothing
 by itself, your actions, timers and scripts do not send, and a #travel walk stops.
+
+## Whether a command went
+
+A button or window that sent something to MUME shows how that very command ended. While it waits the button is dimmed with a gold
+line along its foot; you can still walk, flee and type. Then a mark says what came of it, in a window with the words beside it:
+
+| Mark | Meaning |
+|---|---|
+| Green check | MUME did it |
+| Red cross | MUME refused; its words say why |
+| Grey cross | Not sent: it never reached MUME, and the words say why |
+| Gold question mark | It was sent, but no clear answer came: MUME may have done it |
+
+After an unclear purchase the button reads **Buy again**: look at your purse first, a second press may buy a second one. Buying more
+than one asks you to press again. Hit, skills, doors and Flee take every press; they show a mark only when it failed. Where a
+button has no room for words, a refusal or an unclear end is said on the line above the bars and under System.
 
 ## Typing commands
 

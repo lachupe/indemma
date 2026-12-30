@@ -20,6 +20,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/armed_actions_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const TESTER: Dictionary = {"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 100, "maxhp": 100}
 const GANDALF: Dictionary = {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100, "leader": true}
 const WOLF: Dictionary = {"id": 30, "name": "a black wolf", "type": "npc", "label": "one", "mapid": 100, "hp": 100, "hp-string": "fine"}
@@ -59,6 +60,7 @@ func _initialize() -> void:
 ## The one way anything reaches MUME here. Outside a press it is the failure this test is for.
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	all_sent.append(text)
 	if not pressing:
 		unpressed.append(text)
@@ -119,7 +121,7 @@ func right_click(control: Control) -> void:
 
 func large_text() -> String:
 	var offer: Dictionary = strip.shown[0] if strip.visible else {}
-	return "" if offer.is_empty() else str(offer["words"]) + (" — NOW" if bool(offer.get("lit", false)) and panel.pending.is_empty() else "")
+	return "" if offer.is_empty() else str(offer["words"]) + (" — NOW" if bool(offer.get("lit", false)) and not panel.holds(offer) else "")
 
 func alt_words() -> Array[String]:
 	var found: Array[String] = []
@@ -258,7 +260,7 @@ func the_assist() -> void:
 	check(click(strip.cells[0]) == ["assist gandalf"] and model.armed().is_empty() and "assist|gandalf:sent" in events,
 		"ONE press sends `assist gandalf`, and it is armed no more")
 	check(click(strip.cells[0]).is_empty() and all_sent == ["assist gandalf"], "a second press while it waits sends nothing: %s" % [all_sent])
-	bar.pending.clear()
+	Answers.answer(bar)
 	calm_room()
 
 func the_endings() -> void:
@@ -283,7 +285,7 @@ func the_endings() -> void:
 	check(large_text() == "Assist Gandalf — NOW", "lit again")
 	check(act(bar.press_assist) == ["assist gandalf"] and model.armed().is_empty() and events.back() == "assist|gandalf:sent",
 		"sent by the fight line's own Assist: armed no more")
-	bar.pending.clear()
+	Answers.answer(bar)
 	calm_room()
 
 # -- Three at most; never against players or friends ----------------------------------------------------
@@ -355,7 +357,7 @@ func the_cap_and_the_players() -> void:
 	pass_time(1.0)
 	check(large_text() == "Order assist — NOW" and all_sent.size() == 2, "fighting a creature: '%s', and nothing went" % large_text())
 	check(click(strip.cells[0]) == ["order followers assist"] and not armed_keys().has("order.assist|"), "the press sends the order, once")
-	orders.pending.clear()
+	Answers.answer(orders)
 	for armed_key: String in armed_keys():
 		panel.cancel(armed_key)
 	say("Room.Chars.Update", {"id": 7, "fighting": null})

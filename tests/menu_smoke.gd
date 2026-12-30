@@ -671,12 +671,15 @@ func control_checks(registry: MenuRegistry) -> void:
 	app.commands.run_typed("#createticket the door is missing")
 	check("\n".join(app.console.lines_of("log")).contains("#createticket: "), "the answer to #createticket is in the Log")
 	app.contexts.ui.tell("Could not save overlay.")
-	check("\n".join(app.console.lines_of("log")).contains("Could not save overlay."), "a told failure is in the Log")
+	var system_told := func(words: String) -> int:
+		return app.readers.comms_feed.messages_for("system").filter(func(row: Dictionary) -> bool: return row["plain"] == words).size()
+	check(system_told.call("Could not save overlay.") == 1 and not "\n".join(app.console.lines_of("log")).contains("Could not save overlay."),
+		"a told failure is in Communications under System and not in the Log")
 	check(hud.notice().shown_text() == "Could not save overlay." and hud.notice().is_visible_in_tree(),
 		"and on the line above the bars, with no game connected: '%s'" % hud.notice().shown_text())
 	app.contexts.ui.tell("Overlay saved.")
 	app.contexts.ui.tell("Could not save overlay.")
-	check("\n".join(app.console.lines_of("log")).count("Could not save overlay.") == 2, "a failure told again is in the Log again")
+	check(system_told.call("Could not save overlay.") == 2, "a failure told again is in System again")
 	app.contexts.ui.tell("The overlay file changed on disk. ".repeat(10))
 	await process_frame
 	await process_frame

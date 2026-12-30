@@ -25,6 +25,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/action_cutover_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const Keys = preload("res://tests/hud_keys_support.gd")
 const ASSIST_WORDS: String = "No way! You are fighting for your life!"
 const NO_FOLLOWERS: String = "You have no loyal subjects here."
@@ -57,6 +58,7 @@ func _initialize() -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	return true
 
 ## One package to everything that reads it, as the link would hand it out; then the facts, as the session does.
@@ -72,8 +74,8 @@ func tell() -> void:
 
 ## Nothing waits for MUME any more: the next press is taken.
 func answered() -> void:
-	bar.pending.clear()
-	orders.pending.clear()
+	Answers.answer(bar)
+	Answers.answer(orders)
 	bar.refresh()
 	orders.refresh()
 

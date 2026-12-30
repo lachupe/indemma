@@ -13,6 +13,7 @@ extends "res://tests/test_support.gd"
 ## them instead. A new file that registers must join the registry, never this list.
 const OUTSIDE: Dictionary[String, String] = {
 	"char_affects.gd": "CharSheet.affects, under char_sheet",
+	"command_states.gd": "one for each link (CommandStates.of()): it names the lines CommandSink sends",
 	"mume_link.gd": "the link itself",
 	"session_gate.gd": "the session context's gate (ARCH.20, FIX.714): its quiet clock resets on the link's and the session's state",
 	"session_lifecycle.gd": "the explorer's own member",

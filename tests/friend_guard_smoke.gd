@@ -21,6 +21,7 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/friend_guard_smoke.gd
 
+const Answers = preload("res://tests/command_answer_support.gd")
 const Keys = preload("res://tests/hud_keys_support.gd")
 const TESTER: Dictionary = {"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100}
 const GANDALF: Dictionary = {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100}
@@ -74,6 +75,7 @@ func _initialize() -> void:
 
 func record(text: String) -> bool:
 	sent.append(text)
+	Answers.enrol(text)
 	return true
 
 func say(package: String, payload: Variant) -> void:
@@ -83,8 +85,8 @@ func say(package: String, payload: Variant) -> void:
 
 func tell() -> void:
 	model.update(ActionFacts.gather(vitals, modes, chars, group, sheet.affects))
-	bar.pending.clear()
-	orders.pending.clear()
+	Answers.answer(bar)
+	Answers.answer(orders)
 	bar.refresh()
 	orders.refresh()
 

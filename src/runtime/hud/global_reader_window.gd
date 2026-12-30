@@ -709,7 +709,7 @@ func _sync_section_controls() -> void:
 
 	var tip: String = "Rebuild %s list" % SECTION_LABELS[active_section] if active_section == "viewed" \
 		else "Refresh %s" % SECTION_LABELS[active_section]
-	shell.set_refresh_state(tip, true, false, true)
+	shell.set_refresh_state(tip, true, true)
 
 func _ask_help(topic: String) -> void:
 	var clean: String = topic.strip_edges()

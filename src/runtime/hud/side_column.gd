@@ -57,8 +57,8 @@ func refresh() -> void:
 		var entry: MenuRegistry.Entry = registry.find(pair[1]) if registry != null else null
 		SystemButtons.refresh_button(button, entry, words_of(button), SystemButtons.key_in(key_of, entry))
 
-func set_badge(button_name: String, count: int) -> void:
-	SystemButtons.badge_on(get_node_or_null(NodePath(button_name)) as Button, count)
+func set_badge(button_name: String, count: int, quiet: int = 0) -> void:
+	SystemButtons.badge_on(get_node_or_null(NodePath(button_name)) as Button, count, quiet)
 
 func button_of(id: StringName) -> Button:
 	for pair: Array in _entries:
@@ -71,5 +71,5 @@ func repaint() -> void:
 		var button: Button = pair[0]
 		SystemButtons.tint(button)
 		var badge := button.get_node_or_null("Badge") as SystemButtons.BadgeOverlay
-		if badge != null and badge.count > 0:
+		if badge != null and badge.shows():
 			badge.queue_redraw()
