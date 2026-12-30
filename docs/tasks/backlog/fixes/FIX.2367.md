@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 2026-12-30: 5d8136bda2 does not fix it (town_sides_smoke still 3). The baked edge records of 11535 E, 11574 S, 11575 S are kind stone with no town_side; bake/edges/accents.py closure() drops the flag, so open_to_unclaimed opens them. Proposed: record town_side there (bake from the edges step), after checking kit_face.py and checks.py readers. Do not land as is.
+
+## Note 2026-12-30
+
+Supersedes the earlier note: fixed at cbb89015e9 (closure() records town_side; shell_facts keeps such a side walled). Needs the bake from the edges step. Proof: closures recomputed on a copy of the indemma-landing store: 120228 records, 191 gain only town_side, 4 differ for another reason (room 2201, rock to stone). town_sides_smoke with those 191 flags injected: side check passes; lid and East Gate checks still fail. Runtime walls 11 sides: 11535 E, 11574 S, 11575 S, and also 11513 N, 11517 E, 11520 S, 3779 N, 8043 W, 104152 N, 120170 E and W. No full edges step or gate run.
