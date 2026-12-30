@@ -171,3 +171,7 @@ Measured again from what there is, 2026-12-30 (the user: "RTT from the key press
 ## What the early picture costs a step (2026-12-30)
 
 One client, full map, hidden 60 Hz output on the test machine under heavy load, the early picture switched on and off in turn, 13 recorded steps each way. With it: text drawn 64 ms into the frame (p90 77), whole frame 160 ms (p90 191). Without it: whole frame 136 ms (p90 153), the text only with that picture. Own CPU work 55 against 53 ms. The cost is the one extra picture (31 ms avg here, about 10 ms on a quieter machine) and its wait; no other hidden work was found. This is the trade ADR 0611 chose, so nothing was changed. Small sample, loaded machine: the laptop walk after landing decides.
+
+## The two delays beside the FPS (the user, 2026-12-30)
+
+The user: "Is it possible to add both numbers as metrics, next to FPS, on the dropdown?" and "And add the whole section, with rolling window, mean, and P50, P95 and P99 values. Add the rolling window value next to FPS on the panel". Built on perf/307-delay-card-1230 (on top of the branch handed over): DelayField beside the FPS shows key press to sent over MUME's text to drawn, the mean of the last 60 s; the FPS card and the field's own card give mean, P50, P95 and P99 of the last 60 s and of the last 512. Claude's choices: a window of 60 s (keys are few), the mean on the panel, shown and hidden with the FPS.
