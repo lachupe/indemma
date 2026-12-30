@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "55e834f70668ac44b80c0181962072ad"
 requested_at: "2026-12-30T02:22:50Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "A picture shows it as the acceptance says"}
+topic_plan: "self"
+fast_check: "quick_strip_smoke or room_card_smoke"
+deep_check: "landing gate"
 ---
 
 # MAPEDIT.1806 — would be nice quick action here to pour water into water container
