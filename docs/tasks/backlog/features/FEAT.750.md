@@ -50,3 +50,7 @@ BAKE.188 (bakes and tests in one pinned image) is closed into this ticket. Its p
 ## Image uploaded to GitHub's registry (2026-12-30)
 
 The user, 2026-12-30, on publishing the image publicly as ghcr.io/lachupe/indemma-machine: "I guess push". Uploaded as ghcr.io/lachupe/indemma-machine:2026.12.31.3, digest sha256:1565a56550ac4085ee45d6c6e0b1ce9080a86b54ec3f7b71774509e4cf4bdf8a, 553 MB compressed. GitHub made the package private; the switch to public is on its settings page and cannot be undone. This version adds the licence texts and NOTICE.md and drops 115 MB of archives; all other tool files are identical to 2026.12.31.2, on which the checks ran. The first upload was refused partway ("denied"), a second one went through. Next: Vast template and start script; renting a machine to try them needs the word of the user.
+
+## The image stays private (2026-12-30)
+
+The user, 2026-12-30: "Lets keep it private for now". This replaces the "I guess push" for a public image: ghcr.io/lachupe/indemma-machine stays private, nobody switches it. What follows: a rented machine can load it only with a login given to Vast (a token that may only read packages), which needs the word of the user because of the rule of no keys on rented machines; without it a new machine is installed by setup.sh as before. docs/current/machine-image.md on the branch says "because the image is public" in the NOTICE.md row: to correct with the next commit of this ticket.
