@@ -183,7 +183,7 @@ static func placement_taken(room: MapRoomView, firm: Array[Vector3]) -> Array[Ve
 	return taken
 
 static func _scatter_taken(room: MapRoomView) -> Array[Vector3]:
-	var result := CaveFormations.footprints(room)
+	var own := CaveFormations.footprints(room)
 	for child: Node in room.get_children():
 		var batch := child as MultiMeshInstance3D
 		if batch == null or not bool(batch.get_meta("decorative", false)):
@@ -203,7 +203,24 @@ static func _scatter_taken(room: MapRoomView) -> Array[Vector3]:
 			var radius: float = reach * pose.basis.get_scale().x * DialRanks.floor_share(room, kind, pose.origin)
 			if radius < GROUND_COVER:
 				continue
-			result.append(Vector3(pose.origin.x, pose.origin.z, radius))
+			own.append(Vector3(pose.origin.x, pose.origin.z, radius))
+	var squeeze := Vector2(minf(room.shape_back.x.x / room.shape_back.y.y, 1.0), minf(room.shape_back.z.z / room.shape_back.y.y, 1.0))
+	if squeeze == Vector2.ONE:
+		return own
+	var result: Array[Vector3] = []
+	for circle: Vector3 in own:
+		result.append_array(ground_footprints(circle, squeeze))
+	return result
+
+static func ground_footprints(circle: Vector3, squeeze: Vector2) -> Array[Vector3]:
+	var radius: float = circle.z * minf(squeeze.x, squeeze.y)
+	var out: float = circle.z * maxf(squeeze.x, squeeze.y) - radius
+	var axis: Vector2 = Vector2.RIGHT if squeeze.x > squeeze.y else Vector2.DOWN
+	var steps: int = maxi(1, ceili(out / radius))
+	var result: Array[Vector3] = []
+	for step: int in range(-steps, steps + 1):
+		var at: Vector2 = Vector2(circle.x, circle.y) + axis * (out * step / steps)
+		result.append(Vector3(at.x, at.y, radius))
 	return result
 
 static func _append_firm(room: MapRoomView, result: Array[Vector3]) -> void:
