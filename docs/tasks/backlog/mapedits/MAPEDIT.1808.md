@@ -14,23 +14,23 @@ topic_plan: "docs/plan/house-kit-track.md"
 
 ## Request
 
-Request: <the user's words or a faithful short description>
-Rooms / stable keys: <IDs and names; relevant adjacent rooms>
-Expected result: <what should change in geometry/presentation>
+The user wrote on 30 December 2026
 
-Small compatible requests share one batch owner/worktree and validation report;
-follow the batch workflow in `docs/agent-workflow.md`.
-These three lines are sufficient to file a request. Fill the remaining fields when
-processing it; expand into a separate design only when the change needs one.
+> The frontal stone panels do not quite match
+>
+> Send work to the high worker on arch
+
+From 8036 looking east at the entrance in 8037, the large left panel hangs below the smaller courses over the painted arch. Inspect the returns on both sides and the gallery above (8050). Confirm the mesh owner before editing.
 
 ## Acceptance
 
-- <The requested change and how to see it, including nearby geometry that must remain correct.>
+- Match the scale and finish of the stone courses and give the frieze a clean termination where the depth changes.
+- Preserve the painted arch, supports, parapet, stair landings and clear view into the courtyard. Keep all exits and elevations.
+- Check the cause and bake impact before a fix. Keep this work out of any running package.
 
 ## Validation
 
-Capture rooms: <room numbers for manual entries>
-Use the reported camera for its room when available. Specify the relevant side and a view of the entire room.
+Compare room 8036 at eye height facing east, pitch 0.11, clear weather at 12.5, against the reported view. Check oblique views from both sides for overlap, exposed ends and flicker. Verify 8037 and 8050 stair clearances and an unaffected assembly that shares the material.
 
 ## Edit and acceptance
 
