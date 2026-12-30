@@ -23,6 +23,7 @@ from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import Layout  # noqa: E402
 from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
 from bake.room_rules.room_facts.people import People  # noqa: E402
+from bake.room_rules.room_facts.sky import WATER_ROOMS  # noqa: E402
 from bake.room_rules.room_facts.world import World  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from tests import way_kinds  # noqa: E402
@@ -366,6 +367,24 @@ class Rules(unittest.TestCase):
                 w.sky._water = {}
                 for rid in w.sky._fill_water(first):
                     self.assertEqual(w.sky._water[rid], rows["sunless"][rid], (first, rid))
+
+    def test_a_body_of_water_is_walked_to_its_end(self):
+        last = 40 + WATER_ROOMS + 20
+        rooms = {rid: [str(9000 + rid), "An Underground Lake", "Moria", "WATER", (rid, 0, 0), {"east": [rid + 1]} if rid < last else {}, {},
+                       "The dark water of an underground lake."] for rid in range(40, last + 1)}
+        rooms[39] = ["9039", "A Tunnel", "Moria", "TUNNEL", (39, 0, 0), {"east": [40]}, {}, "A plain tunnel."]
+        with tempfile.TemporaryDirectory(prefix="room_facts_long_water_") as tmp:
+            write_map(os.path.join(tmp, "map"), rooms)
+            write_project(os.path.join(tmp, "project"))
+            catalogue = Catalogue.read(os.path.join(tmp, "map"))
+            views = layout_views(catalogue)
+            views.pop("meta")
+            w = World(catalogue, Overlay.load(catalogue, os.path.join(tmp, "project")), People({}), Layout({catalogue.ids[k]: v for k, v in views.items()}))
+            self.assertGreater(w.sky.water_says(str(last)), 0)
+            for first in ("40", str(last)):
+                w.sky._water = {}
+                self.assertEqual(len(w.sky._fill_water(first)), last - 39, first)
+                self.assertEqual({rid for rid in map(str, range(40, last + 1)) if not w.sky._water[rid]}, set(), first)
 
     def test_a_water_room_whose_sky_is_stated_or_sunlit_starts_no_water_body(self):
         rooms = {
