@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request 2026-12-30
+
+The user, 2026-12-30, on landing wide1230 with failing tests postponed: "Land the bake, we are really late." Failing at the whole gate (3b08d79d9b): test_door_fit test_fornost_small test_place_walls test_side_small warm_kinds_smoke (hand_edits_hold_smoke has a fix, fix/tharbad-sewer-bases-30). Outcome: each green on main or its own ticket.
