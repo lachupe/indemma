@@ -996,6 +996,23 @@
    ],
    "origin": "hand",
    "evidence": "MAPEDIT.1598 (the user, 2026-12-29): \"nothing blocks west now\". Low dry stone along the ancient causeway above the quay, clear of the north gate and east road. Undo: drop this line."
+  },
+  "fix2246-thorns-111193-south": {
+   "kind": "thorns",
+   "sides": [
+    "111193 south"
+   ],
+   "origin": "hand",
+   "evidence": "111193: \"A natural barrier made of a variety of low, thorny bushes and flowering plants protects travellers from a fall to the Bruinen river\"; no exit south. Undo: drop this line."
+  },
+  "fix2246-hedge-1796-perimeter": {
+   "kind": "hedge",
+   "sides": [
+    "1796 north",
+    "1796 south"
+   ],
+   "origin": "hand",
+   "evidence": "1796: \"This circular court ... unadorned hedges mark the perimeter\"; exits east and west only. Undo: drop this line."
   }
  }
 }

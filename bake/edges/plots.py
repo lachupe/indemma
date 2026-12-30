@@ -252,8 +252,12 @@ def looks(rows, houses):
     for house in sorted(houses, key=lambda one: (bool(one.get("joined")), one["key"])):
         beside = [chosen[other["key"]][1] for other in houses if other["key"] in chosen and neighbours(rows, house["rooms"], other["rooms"])]
         options, best = looks_of(house), None
+        across, along = (side / tile for side, tile in zip(house_row(rows, house["rooms"])[2:4], tile_of(rows, house["rooms"]), strict=True))
+        square = abs(across - along) <= WHOLE_WITHIN and across > 1.0 + WHOLE_WITHIN
         for turn in range(TRIES):
             look = tuple(drawn(house["key"], choice, turn, len(options[choice])) for choice in CHOICES)
+            if square and options["roofs"][look[0]][2] != "gable":
+                continue
             seen = seen_look(house, look)
             cost = (max((alike(seen, other) for other in beside), default=0), sum(alike(seen, other) for other in beside), turn)
             best = min(best or (cost, look, seen), (cost, look, seen), key=lambda found: found[0])

@@ -136,6 +136,15 @@ class Record(Fixture):
         self.rewrite("right", "return VALUE", "return VALUE + 1")
         self.assertFalse(code_ran.unchanged(held, self.root))
 
+    def test_a_file_saved_between_its_import_and_its_first_run_is_changed_in_the_record(self):
+        self.rewrite("steps", "x + 1", "x + 5")
+        with self.step() as record:
+            self.assertEqual(self.story.run(1), 4.0)
+            held = record.code()
+        self.assertEqual(held[self.pkg + "/steps.py"], code_ran.CHANGED)
+        self.assertNotEqual(held[self.pkg + "/story.py"], code_ran.CHANGED)
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
     def test_a_function_run_inside_the_record_is_held_and_a_module_only_imported_is_not(self):
         with self.step() as record:
             self.story.run(1)
@@ -772,6 +781,12 @@ STATE_NOT_MEMOS = {
     ("bake/surface/cover_field.py", "SOLVING"): "the window handed to the tile jobs",
     ("bake/side_pieces/side_kits.py", "LOOKS"): "the look rows of one run",
     ("bake/side_pieces/side_kits.py", "TABLE"): "the kit table of the edge file in hand",
+    ("bake/layout_py/map_layout.py", "WATER_TERRAIN"): "the names of the water terrains; the module's body reads the same table at import, so every record holds it",
+    ("bake/floor_pictures/produce.py", "_PICTURES"): "the drawer of the floor pictures; filled only in a worker forked for step 8u, so its record holds all it read",
+    ("bake/side_pieces/side_kits.py", "_BOXES"): "the boxes this run read, for side_keys.Memo.finish(); no reader answers from it",
+    ("bake/side_pieces/side_kits.py", "_SHORT"): "the shortfalls this run read, for side_keys.Memo.finish(); no reader answers from it",
+    ("bake/planes/building_size.py", "BOUNDS"): "the sizes this run read, for side_keys.Memo.finish(); no reader answers from it",
+    ("bake/side_pieces/side_pieces.py", "PLACES"): "the places of the world in hand (side_fallen fills it)",
 }
 
 
@@ -801,6 +816,7 @@ def memo_sites(path):
         tree = ast.parse(handle.read(), path)
     found = []
     named = {}
+    unset = {}
     for node in tree.body:
         if isinstance(node, (ast.Assign, ast.AnnAssign)):
             target = node.targets[0] if isinstance(node, ast.Assign) else node.target
@@ -809,6 +825,8 @@ def memo_sites(path):
             empty = empty or (isinstance(value, ast.Call) and getattr(value.func, "id", "") in ("dict", "list", "set") and not value.args)
             if isinstance(target, ast.Name) and empty:
                 named[target.id] = node.lineno
+            if isinstance(target, ast.Name) and isinstance(value, ast.Constant) and value.value is None:
+                unset[target.id] = node.lineno
     for function in ast.walk(tree):
         if isinstance(function, (ast.FunctionDef, ast.AsyncFunctionDef)):
             for decorator in function.decorator_list:
@@ -825,14 +843,61 @@ def memo_sites(path):
                     held = node.func.value.id
                 elif isinstance(node, ast.Global):
                     for global_name in node.names:
-                        if global_name in named:
-                            found.append((named[global_name], global_name))
+                        if global_name in named or global_name in unset:
+                            found.append(({**unset, **named}[global_name], global_name))
                 if held in named:
                     found.append((named[held], held))
+                if isinstance(node, ast.Call):
+                    for given in [*node.args, *(keyword.value for keyword in node.keywords)]:
+                        if isinstance(given, ast.Name) and given.id in named:
+                            found.append((named[given.id], given.id))
     return sorted(set(found))
 
 
 class Memos(unittest.TestCase):
+    def found_in(self, source):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "held.py")
+            write(path, source)
+            return [what for _, what in memo_sites(path)]
+
+    def test_a_value_kept_in_a_global_that_starts_as_none_is_a_memo(self):
+        self.assertEqual(self.found_in("""\
+            KEPT = None
+            TYPED: list | None = None
+            FIXED = None
+
+
+            def kept():
+                global KEPT, TYPED
+                if KEPT is None:
+                    KEPT, TYPED = 1, []
+                return KEPT
+
+
+            def fixed():
+                return FIXED
+            """), ["KEPT", "TYPED"])
+
+    def test_a_module_table_handed_to_a_call_is_a_memo(self):
+        self.assertEqual(self.found_in("""\
+            BY_PLACE: dict = {}
+            BY_NAME = {}
+            FULL = {"a": 1}
+
+
+            def placed(path, measure):
+                return measure(path, BY_PLACE)
+
+
+            def named(path, measure):
+                return measure(path, cache=BY_NAME)
+
+
+            def full(path, measure):
+                return measure(path, FULL)
+            """), ["BY_PLACE", "BY_NAME"])
+
     def test_no_bare_lru_cache_and_no_module_level_memo_in_the_bake(self):
         rule = []
         folders = folder_modules()
@@ -1219,6 +1284,40 @@ class Spool(Fixture):
             with unittest.mock.patch.object(code_ran.os, "write", return_value=3):
                 with self.assertRaisesRegex(OSError, "short write"):
                     code_ran._spool(run.spool, self.path("deep"))
+
+    def in_a_worker(self, work):
+        pid = os.fork()
+        if pid == 0:
+            code = 1
+            try:
+                work()
+                code_ran.settle()
+                code = 0
+            finally:
+                os._exit(code)
+        self.assertEqual(os.waitpid(pid, 0)[1], 0)
+
+    def test_a_file_a_worker_imports_first_and_that_is_saved_then_is_changed_in_the_record(self):
+        write(self.path("lazy"), "def go():\n    return 1\n")
+
+        def work():
+            lazy = __import__(self.pkg + ".lazy", fromlist=["go"])
+            write(self.path("lazy"), "def go():\n    return 22222\n")
+            assert lazy.go() == 1
+        with self.step() as record:
+            self.in_a_worker(work)
+            held = record.code()
+        self.assertEqual(held, {self.pkg + "/lazy.py": code_ran.CHANGED})
+
+    def test_two_workers_stamps_of_one_file_leave_it_changed_whichever_comes_first(self):
+        path = self.path("steps")
+        now = code_ran.source_stamp(path)
+        old = (*now[:3], now[3] - 1, now[4])
+        for stamps, same in (((now, now), True), ((now, old), False), ((old, now), False), ((now, None), False)):
+            with self.subTest(stamps=stamps), self.step() as record:
+                for stamp in stamps:
+                    code_ran._spool_file(record, path, stamp)
+                self.assertEqual(record.code()[self.pkg + "/steps.py"] != code_ran.CHANGED, same)
 
     def test_forked_writers_under_a_looping_hand_up_join_each_line_once(self):
         writers, lines = 4, 300

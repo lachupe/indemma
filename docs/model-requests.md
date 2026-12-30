@@ -811,3 +811,32 @@ without placements.
 | `prop:havens-armazacs-sorter` | Forlond 1762, Tall 2.78m antique magical sorting instrument | FEAT.851 | P2 | placed | havens_armazacs_sorter in 1762 | prop |
 | `prop:havens-redwood-rest` | Forlond 1764, A connected group of outdoor furniture in beautifully weathered redwood, two short backless benches facing each other at opposite short ends of a narrow rectangular table on shared sturdy timber runners, 2.75m total length | FEAT.851 | P2 | placed | havens_redwood_rest in 1764 | prop |
 | `prop:havens-velvet-settle` | Forlond 1776, A long low 2.47m carved walnut settle with a continuous padded deep wine velvet back and seat, rounded wood arms, small worn brass upholstery studs and stout feet | FEAT.851 | P2 | placed | havens_velvet_settle in 1776 | prop |
+| `prop:havens-young-tree` | Forlond 1763 and Harlond 1704, young indoor silver-barked tree planted in a carved marble planter bed | FEAT.851 | P2 | placed | forlond_foyer_tree in 1763 | prop |
+| `prop:havens-golden-grove` | Forlond 1763, towering green-and-red standard of Lorien with golden mallorn emblem | FEAT.851 | P2 | placed | forlond_lorien_standard in 1763 | prop |
+| `prop:havens-tree-column` | Forlond 17836, polished white marble column carved as a rooted tree with spreading bough capital | FEAT.851 | P2 | placed | forlond_crystal_tree_column in 17836 | prop |
+| `prop:havens-tide-sculpture` | Forlond 1773, marble and sea-tinted twin sculpture of Osse with bronze trident and Uinen with calm ripple veil | FEAT.851 | P2 | placed | forlond_osse_uinen_sculpture in 1773 | prop |
+| `prop:havens-storm-fresco` | Forlond 1773, framed marble sea-wave fresco panel with deep blue storm swells behind calm aqua ripples | FEAT.851 | P2 | placed | forlond_sea_wave_fresco in 1773 | prop |
+| `prop:havens-repair-cradle` | Forlond 1728, cradled white-timber ship hull with patched flank breach, snapped mast stub, and repair scaffold | FEAT.851 | P2 | placed | forlond_ship_repair_hull in 1728 | prop |
+| `prop:havens-swan-prow` | Forlond 1841, snow-white curving swan-neck prow with burnished gold beak, golden-sapphire eyes, and breast-rope bollards on the White Ship foredeck (1841) | FEAT.851 | P2 | placed | forlond_white_ship_prow in 1841 | prop |
+| `prop:havens-deeds-chart` | Harlond 18862, framed city division map board with dotted property grid | FEAT.851 | P2 | placed | harlond_deeds_map_board in 18862 | prop |
+| `prop:havens-rigging-coils` | Harlond 1673, stacked coils of tarred hemp, coarse rigging and pale elven rope | FEAT.851 | P2 | placed | harlond_rope_coils in 1673 | prop |
+| `prop:havens-spring-flowers` | Harlond 1690, low stone garden bed with leafy bush and white and yellow flowers | FEAT.851 | P2 | placed | harlond_cirdan_flower_bush in 1690 | prop |
+| `prop:havens-spring-pool` | Harlond 1690, octagonal marble and stone natural-spring private bath with rock spout | FEAT.851 | P2 | placed | harlond_cirdan_spring_bath in 1690 | prop |
+| `prop:havens-ship-weaving` | Harlond 1691, colourful woven Havens swan-ship tapestry on bronze rod | FEAT.851 | P2 | placed | harlond_cirdan_tapestry in 1691 | prop |
+| `prop:havens-calm-carving` | Harlond 17877, framed ocean relief panel depicting gentle calm sea ripples | FEAT.851 | P2 | placed | harlond_sanctuary_calm_sea_panel in 17877 | prop |
+| `prop:havens-whirlpool-carving` | Harlond 17877, framed ocean relief panel depicting a raging maelstrom | FEAT.851 | P2 | placed | harlond_sanctuary_maelstrom_panel in 17877 | prop |
+| `prop:havens-sea-font` | Harlond 17877, octagonal marble sanctuary font holding a glowing pale-blue sea-crystal orb | FEAT.851 | P2 | placed | harlond_sanctuary_radiance_font in 17877 | prop |
+| `prop:havens-luggage-shelves` | Harlond 1675, travellers' luggage stowage rack filled with trunks and packs | FEAT.851 | P2 | placed | harlond_seagull_luggage_rack in 1675 | prop |
+| `prop:havens-tide-clock` | Harlond 1672, huge standing maritime tallcase clock with cream dial and pendulum | FEAT.851 | P2 | placed | harlond_seagull_tall_clock in 1672 | prop |
+| `prop:havens-hauberk-rack` | Harlond 1634, wall display rack of shiny elven chain-mail hauberks and fine leather cuirasses | FEAT.851 | P2 | placed | harlond_armour_display in 1634 | prop |
+| `prop:havens-dew-trellis` | Harlond 1666, garden timber trellis strung with dew-glistening cobwebs | FEAT.851 | P2 | placed | harlond_cobweb_trellis in 1666 | prop |
+| `prop:havens-mariners-case` | Harlond 1702, framed marine painting and sea-artefact display cabinet with astrolabe, spyglass, coral and shell | FEAT.851 | P2 | placed | harlond_sea_artefact_shelf in 1702 | prop |
+| `prop:havens-blossom-court` | Harlond 1645, Slender white-flowering luminous elven tree planted in the centre of Light Court | FEAT.851 | P2 | placed | havens_light_court_tree in 1645 | prop |
+| `prop:havens-fishing-rig` | Harlond 1725, four-masted rigging with billowing cream sails, shrouds, and drying fishing nets | FEAT.851 | P2 | placed | havens_fishing_boat_masts in 1725 | prop |
+| `prop:havens-draped-lab` | Harlond 1704, draped alchemical laboratory bench with glass flasks and stacked timber wine rack | FEAT.851 | P2 | placed | havens_observatory_lab_drape in 1704 | prop |
+| `prop:havens-well-of-osse` | Harlond 1669, large marble Elven wellhead with clear fresh water and slate canopy | FEAT.851 | P2 | placed | havens_osse_well in 1669 | prop |
+| `prop:havens-trophy-board` | Harlond 1701, wall trophy board with mounted swordfish, wrought-iron anchor, draped nets, and duck-calling instruments | FEAT.851 | P2 | placed | havens_swordfish_trophies in 1701 | prop |
+| `prop:havens-guild-desk` | Forlond 1736, mage alchemy table with flasks, spell sheets and small iron heating brazier | FEAT.851 | P2 | placed | forlond_arcane_table in 1736 | prop |
+| `prop:havens-lore-press` | Forlond 1736, 1748, 1765, tall pale-wood elven lore bookcase packed with chronicles and scrolls | FEAT.851 | P2 | placed | forlond_lore_bookcase in 1736, 1748, 1765 | prop |
+| `prop:havens-herbal-press` | Forlond 1736, arcane wall shelf stocked with colourful potions and dried herbs | FEAT.851 | P2 | placed | forlond_potion_shelf in 1736 | prop |
+| `prop:havens-spice-cargo` | Harlond 95615, timber dunnage cargo crib stacked with spice chests and fragrant crates | FEAT.851 | P2 | placed | harlond_spice_dunnage in 95615 | prop |

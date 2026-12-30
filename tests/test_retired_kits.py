@@ -24,7 +24,7 @@ from bake.room_rules.room_facts.people import People  # noqa: E402
 from bake.room_rules.room_facts.world import World  # noqa: E402
 
 OLD_FOLDERS = ("wallkits/", "cavekit/", "dungeonkit/")
-KEPT_FOLDERS = ("wallkits/low_walls/", "wallkits/eaves/")
+KEPT_FOLDERS = ("wallkits/eaves/",)
 DWARVEN_WAITING = {"dwarven", "dwarven_ruined", "dwarven_defiled", "dwarven_cut"}
 OLD_KIT_ROWS = DWARVEN_WAITING | {
     "elven", "elven_house", "elven_house_ruined",
