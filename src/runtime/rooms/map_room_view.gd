@@ -810,6 +810,8 @@ static func closed_behind(catalogue: MapCatalogue, id: String, direction: String
 	var side: int = Grid.SIDES.find(direction)
 	if side < 0:
 		return false
+	if mouth_stands(catalogue, id, direction):
+		return true
 	if SidePieces.shell_drawn(catalogue, id, side) and not shell_ends_open(catalogue, id, side, far):
 		return true
 	if catalogue.drawn(far) and catalogue.layout.beside(id, side).has(far) and catalogue.layout.ground.floor_gap(far, id) >= Grid.LEVEL_HEIGHT:
@@ -818,6 +820,11 @@ static func closed_behind(catalogue: MapCatalogue, id: String, direction: String
 	if not steps.is_empty() and bool(steps[side].get("face", false)):
 		return false
 	return not (level_step(catalogue, id, side).get("blind", []) as Array).is_empty()
+
+static func mouth_stands(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return catalogue.layout.portals_from(id).any(func(portal: Dictionary) -> bool:
+		return str(portal["dir"]) == direction and bool(portal["front"]) and str(portal["look"]) == "model" \
+			and CaveMouth.worded(catalogue, catalogue.layout.space(StringName(str(portal["space"])))))
 
 static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
 	for gate: Dictionary in layout.sized_portals():

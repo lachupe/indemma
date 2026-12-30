@@ -68,11 +68,15 @@ func run() -> void:
 	catalogue.index_room(room("21", "TUNNEL", [-100, 0, 0], {}))
 	catalogue.index_room(room("51", "CAVERN", [-260, 0, 0], {"east": "52"}))
 	catalogue.index_room(room("52", "FIELD", [-259, 0, 0], {"west": "51"}))
+	catalogue.index_room(room("53", "CAVERN", [-280, 0, 0], {"east": "54", "west": "55"}))
+	catalogue.index_room(room("54", "FIELD", [-279, 0, 0], {"west": "53"}))
+	catalogue.index_room(room("55", "CAVERN", [-281, 0, 0], {"east": "53"}))
 	var overlay := MapOverlay.new()
 	bake_made_up(catalogue, overlay)
 	var spaces: Dictionary = {}
 	for at: Array in [["13", "14 down"], ["19", "20 west"], ["21", "1 north"], ["22", "23 west"], ["15", "16 up"], ["17", "18 west"], ["5", "6 west"], ["7", "8 west"], ["3", "4 west"], ["35", "36 west"]]:
 		spaces["space:%s" % at[0]] = {"rooms": [at[0]], "front": at[1], "origin": "hand", "display": "instance"}
+	spaces["space:55"] = {"rooms": ["55"], "front": "53 west", "origin": "hand", "display": "instance", "icon": "cave"}
 	spaces["space:2"] = {"rooms": ["2", "27"], "front": "1 west", "origin": "hand", "display": "instance"}
 	spaces["space:28"] = {"rooms": ["28", "29"], "front": "30 west", "origin": "hand", "display": "instance"}
 	spaces["space:44"] = {"rooms": ["44", "45", "47"], "front": "46 west", "origin": "hand", "display": "instance"}
@@ -189,6 +193,19 @@ func run() -> void:
 		"a way out near the open shaft keeps the shaft's dark")
 	lighting.enter(catalogue, overlay, "47", true)
 	check(lighting.over_void and shows_sky(lighting), "far down the same storey, where the shaft is out of sight, the way out shows the sky")
+
+	var seats_path: String = catalogue.bake_folder.path_join(BakeFolder.MOUTH_SEATS)
+	for word: String in ["none", "knob"]:
+		var seats_file := FileAccess.open(seats_path, FileAccess.WRITE)
+		seats_file.store_string(JSON.stringify({"drawn": {"53:west": {"drawn": word}}}))
+		seats_file.close()
+		BakedFixture.twin(seats_path)
+		WorldPack.forget()
+		check(OutdoorWays.shows_outside(catalogue, "53", "east", MapRoomView.closed_behind) == (word != "none"),
+			"a cave mouth standing on the way deeper in holds its own dark, so the way out shows the sky; with no mouth drawn it does not (%s)" % word)
+	lighting.enter(catalogue, overlay, "53", true)
+	check(shows_sky(lighting) and not OutdoorWays.shows_outside(catalogue, "53", "west", MapRoomView.closed_behind),
+		"and the sky stands there unmixed, never at the mouth itself")
 
 	var doors: Dictionary[String, bool] = {"open": false}
 	lighting.door_open = func(_id: String, _direction: String) -> bool: return doors["open"]
