@@ -105,6 +105,19 @@ class Owners(unittest.TestCase):
         rs = {"94": {"rect": (0, 0, 1, 1), "floor": 0.0}, "95": {"rect": (1, 0, 2, 1), "floor": 4.0}}      # a step between two rooms side by side
         self.assertEqual(len(plan(rs, lone("94", "east"), lone("95", "west"), together=st.drawn_together({"rooms": rs}))), 1)
 
+    def floors_apart(self, low, high, **more):
+        rs = {"98": {"rect": (0, 0, 1, 1), "floor": high, "sky": "underground"}, "99": {"rect": (1, 0, 2, 1), "floor": low, "sky": "underground"}}
+        by = {e["key"]: e for e in (lone("98", "east"), lone("99", "west"))}
+        doorway = lambda k, a, b: k == "99:west|"
+        return st.plan(rs, by, {k: KIT for k in by}, built, None, st.drawn_together({"rooms": rs}), own=doorway, **{k: f({"rooms": rs}) for k, f in more.items()})
+
+    def test_rooms_whose_walls_never_meet_in_height_each_keep_a_wall_beside_a_doorway(self):
+        self.assertEqual(self.floors_apart(-9.0, 2.5), {})
+
+    def test_the_higher_room_owns_a_stretch_the_lower_ones_course_cannot_reach(self):
+        self.assertEqual(list(self.floors_apart(-1.0, 2.5, over=st.drawn_above)), ["99:west|"])  # its doorway takes no wall from the floor above
+        self.assertEqual(list(self.floors_apart(0.5, 2.5, over=st.drawn_above)), ["98:east|"])   # one stretched course reaches both: the doorway's key
+
     def test_the_owner_laying_nothing_on_its_span_is_found_never_mended(self):
         rs = rooms(**{"60": (0, 0, 2, 1), "61": (0, 0, 2, 1)})
         e1, e2 = lone("60", "north"), lone("61", "north")
