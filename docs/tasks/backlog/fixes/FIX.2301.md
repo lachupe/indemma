@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit Rivendell"
 track: "House kit track"
 verification: {"scenario": "Disjoint fractional rooms preserve the outer wall while genuine stacked rooms still suppress it"}
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_side_city_stacked tests.test_city_ring"
 deep_check: "Landing gate and baked town ring census after integration"
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+stage: "in-progress"
+branch: "fix/rv-stacked-town-30"
+worktree: "mume3d-rv-stacked-town-30"
+assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-stacked-town-30", "branch": "fix/rv-stacked-town-30", "started": "2026-12-30T02:08:28Z"}
 ---
 
 # FIX.2301 — side_city stacked_town: integer cell check falsely suppresses outer edges on disjoint fractional rooms
