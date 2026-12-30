@@ -115,6 +115,24 @@ func face_starts_where_the_wall_ends(map: MapCatalogue, view: MapRoomView) -> bo
 	check(seen == 0 or lowest > reach - 0.4, "room %s's face begins where the wall ends, not at the lower floor: %.2f, wall %.2f" % [view.id, lowest, reach])
 	return true
 
+func walls_hold_drops() -> void:
+	var whole: Array = [{"from": -8.0, "to": 8.0, "kind": "wall", "face": 7.6}]
+	var stacked: Dictionary = {"walled": true, "outside_model": false, "stretches": whole,
+		"heights": [Vector2(-4.6, 0.0), Vector2(0.0, 4.0)] as Array[Vector2]}
+	check(RoomFaces.wall_holds_drop(stacked, -4.6), "a wall with a lower course holds the drop below its room: no second face stands there")
+	check(RoomFaces.wall_holds_drop(stacked, 4.0), "a wall as high as the land holds the drop above its room")
+	check(not RoomFaces.wall_holds_drop(stacked, -9.2), "a lower course that ends above the lower floor leaves the face")
+	check(not RoomFaces.wall_holds_drop(stacked, 5.0), "a wall lower than the land leaves the face")
+	var gapped: Dictionary = stacked.duplicate()
+	gapped["heights"] = [Vector2(-9.2, -5.2), Vector2(-4.05, 4.0)] as Array[Vector2]
+	check(not RoomFaces.wall_holds_drop(gapped, -9.2), "a gap between two courses leaves the face")
+	var doored: Dictionary = stacked.duplicate()
+	doored["stretches"] = [{"from": -8.0, "to": -2.0, "kind": "wall", "face": 7.6}, {"from": -2.0, "to": 2.0, "kind": "gate", "face": 7.6},
+		{"from": 2.0, "to": 8.0, "kind": "wall", "face": 7.6}]
+	check(not RoomFaces.wall_holds_drop(doored, -4.6), "a way through the wall leaves the face")
+	check(RoomFaces.wall_holds_drop(doored, -4.6, true), "a wall with a gate in it holds the drop a stair through that gate climbs")
+	check(not RoomFaces.wall_holds_drop({}, -4.6), "a side the bake did not wall keeps its face")
+
 func climbed_walls_have_no_rock(map: MapCatalogue, window: MapWindow) -> void:
 	var held: Array[String] = []
 	var rocky: Array[String] = []
@@ -150,21 +168,3 @@ func climbed_walls_have_no_rock(map: MapCatalogue, window: MapWindow) -> void:
 			window.retire(view)
 	check(rocky.is_empty(), "no rock face stands before a wall a stair passes through: %s" % ", ".join(rocky))
 	check(shut.is_empty(), "the dark behind the stair's opening still stands: %s" % ", ".join(shut))
-
-func walls_hold_drops() -> void:
-	var whole: Array = [{"from": -8.0, "to": 8.0, "kind": "wall", "face": 7.6}]
-	var stacked: Dictionary = {"walled": true, "outside_model": false, "stretches": whole,
-		"heights": [Vector2(-4.6, 0.0), Vector2(0.0, 4.0)] as Array[Vector2]}
-	check(RoomFaces.wall_holds_drop(stacked, -4.6), "a wall with a lower course holds the drop below its room: no second face stands there")
-	check(RoomFaces.wall_holds_drop(stacked, 4.0), "a wall as high as the land holds the drop above its room")
-	check(not RoomFaces.wall_holds_drop(stacked, -9.2), "a lower course that ends above the lower floor leaves the face")
-	check(not RoomFaces.wall_holds_drop(stacked, 5.0), "a wall lower than the land leaves the face")
-	var gapped: Dictionary = stacked.duplicate()
-	gapped["heights"] = [Vector2(-9.2, -5.2), Vector2(-4.05, 4.0)] as Array[Vector2]
-	check(not RoomFaces.wall_holds_drop(gapped, -9.2), "a gap between two courses leaves the face")
-	var doored: Dictionary = stacked.duplicate()
-	doored["stretches"] = [{"from": -8.0, "to": -2.0, "kind": "wall", "face": 7.6}, {"from": -2.0, "to": 2.0, "kind": "gate", "face": 7.6},
-		{"from": 2.0, "to": 8.0, "kind": "wall", "face": 7.6}]
-	check(not RoomFaces.wall_holds_drop(doored, -4.6), "a way through the wall leaves the face")
-	check(RoomFaces.wall_holds_drop(doored, -4.6, true), "a wall with a gate in it holds the drop a stair through that gate climbs")
-	check(not RoomFaces.wall_holds_drop({}, -4.6), "a side the bake did not wall keeps its face")
