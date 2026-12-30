@@ -61,7 +61,7 @@ of every shell frame with a built room over a cave, in memory. No bake: the firs
 - 2026-12-30, the independent review of fd4d31f10420 said HOLD (<storage>/topics/edhil-1230/c1-independent.md). Corrected: a roof
   lower than the bridge goes too; rock and hill leave a bank's room; the rock beside a bridge reaches the roof that was built, so no
   gap is left where the water falls away; nearness is asked of each way; a hall of the cave's own storey keeps its shape (the gap
-  it had there is FIX.2417). 13368 is a platform with no water under it, not a third bridge.
+  it had there is FIX.2417). The run over all 608 frames also found a false bank at a cave mouth (100838), corrected too. 13368 is a platform with no water under it, not a third bridge.
 - 2026-12-30, worker: the narrower hole check went to FIX.2407; the floor strip at openings, old and new alike, to FIX.2408.
 - FIX.2412: underground the game does not draw the water's storey from a bridge over it, nor the banks from the water. No picture yet.
 
@@ -83,4 +83,5 @@ Bake (rules 8.2 and 8.5), only as part of the next normal package:
 - Outputs that must stay equal: all 40 land files and the store rows of 5, the `shell_room` and `shell_frame` rows of 6c, the play
   zones and the shell way kinds of 7k. What 5 and 6c take from rooms.py (the shell's floors, members and ice floors) is the same for
   old and new code on today's map.
-- Outputs that change: `cave_shell.bin`, only in storeys with a built room over or against the cave, 39 of the map's.
+- Outputs that change: `cave_shell.bin`, only in storeys whose rock a built room of a higher storey stands over or beside:
+  43 of the map's 807.
