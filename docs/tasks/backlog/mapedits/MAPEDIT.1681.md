@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1681"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -14,13 +14,12 @@ verification: {"visual": "The reported room is drawn as a cave, with no built wa
 topic_plan: "self"
 fast_check: "masonry_rule_smoke"
 deep_check: "picture of the reported view on the new bake"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
 landed: "f1b9edd9ca61 2026-12-30"
 landed_work: "3fb26f34a68f"
-review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["masonry_rule_smoke"], "remaining": "pictures after the next bake", "source": "storage/tmp/hardening/review-map2.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "f1b9edd9ca61 2026-12-30"}
 visual_proof: {"landed": "f1b9edd9ca61 2026-12-30", "scope": "a552c1a89aefcac93ce5515e7e0598a84b53eef30ad2622cfe332a8d72b92fa7", "cameras": ["5117|3679.43:33.98:941.88:0.8:37.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1681/2f9c4a6b3ac90fbda2b5a61e4de3c162d2c50bdad95ebe848f7ed571238c2ee6-2026-12-30-5117-player.png", "<keep>/finds/after-pictures/MAPEDIT.1681/d5ea3b214e498e0dde4b0b9b35312a9bc47d115b69e89237cc36d1d5d5199377-2026-12-30-5117-overview.png"], "condition": "The reported room is drawn as a cave, with no built wall kit", "head": "595e56391ad38c7927d240093df0c8828e7e6869", "reason": "5117-player: the passage is a rock tunnel from the south to the winding stair, no masonry."}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures after the next bake"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-29", "sha": "3fb26f34a68f", "verdict": "land", "check": ["masonry_rule_smoke"], "source": "storage/tmp/hardening/review-map2.md", "landed": "f1b9edd9ca61 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-30"
 ---
 
 # MAPEDIT.1681 — also cave, roughly hewn says the description
@@ -160,3 +159,13 @@ Outcome / batch / undo / visual acceptance: pending.
 The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1681/2f9c4a6b3ac90fbda2b5a61e4de3c162d2c50bdad95ebe848f7ed571238c2ee6-2026-12-30-5117-player.png
 - <keep>/finds/after-pictures/MAPEDIT.1681/d5ea3b214e498e0dde4b0b9b35312a9bc47d115b69e89237cc36d1d5d5199377-2026-12-30-5117-overview.png
+
+## Independent review 2026-12-29 · 3fb26f34a68f · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-29
+- sha: 3fb26f34a68f
+- verdict: land
+- check: masonry_rule_smoke
+- source: storage/tmp/hardening/review-map2.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
