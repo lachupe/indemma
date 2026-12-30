@@ -26,7 +26,7 @@ const LEAST_BRIGHTNESS: float = 0.45
 ## The node the gem stands under, in the room's view.
 const NODE_NAME: String = "Gem"
 ## A gem model's front faces north at turn 0, as a prop facing 0 does (Compass.yaw_of(0.0)); `turn` turns it counter clockwise.
-const FRONT_YAW: float = PI
+const FRONT_YAW: float = GemLeaves.FRONT_YAW
 const CHANNEL_BED: float = 0.65
 
 ## Stands the drawn gem room `view` carries (carrier()) under it; null where it carries none, or its model is not installed. A gem that
@@ -120,19 +120,11 @@ static func stand_floor(view: MapRoomView, row: Dictionary, layout: MapLayout) -
 	var holder := Node3D.new()
 	holder.name = NODE_NAME + "Floor"
 	var own: Transform3D = Transform3D(RectIndex.size_basis(layout, view.id), RectIndex.size_offset(layout, view.id))
-	holder.transform = own.affine_inverse() * floor_spot(row)
+	holder.transform = own.affine_inverse() * GemLeaves.floor_spot(row)
 	holder.set_meta("gem", str(row.get("id", "")))
 	holder.add_child(model)
 	view.add_child(holder)
 	return holder
-
-## Where a floor model stands in its room's frame (the frame's 0 is the room's floor): its bottom on the floor (less a sunk base), `at`
-## [east, north] units from the room's middle, turned by its `turn`, at its `scale`. The bake's numbers only.
-static func floor_spot(row: Dictionary) -> Transform3D:
-	var at: Array = row.get("at", [0.0, 0.0])
-	var scale: float = float(row.get("scale", 1.0))
-	var place := Vector3(float(at[0]), -float(row.get("sink", 0.0)) * scale, -float(at[1]))
-	return Transform3D(Basis(Vector3.UP, FRONT_YAW + deg_to_rad(float(row.get("turn", 0.0)))).scaled(Vector3.ONE * scale), place)
 
 static func mark_models(view: MapRoomView, layout: MapLayout, id: String) -> void:
 	if layout.ground == null or layout.ground.land.surface == null:
@@ -148,7 +140,7 @@ static func mark_models(view: MapRoomView, layout: MapLayout, id: String) -> voi
 		if layout.frame_of(owner) != frame:
 			continue
 		var middle := Transform3D(Basis.IDENTITY, RectIndex.room_transform(layout, owner, frame).origin - RectIndex.size_offset(layout, owner))
-		var stands: Transform3D = into * middle * floor_spot(row)
+		var stands: Transform3D = into * middle * GemLeaves.floor_spot(row)
 		for part: Array in footprint(row):
 			parts.append(stands * AABB(Vector3(part[0], 0.0, part[1]), Vector3(float(part[2]) - float(part[0]), 1.0, float(part[3]) - float(part[1]))))
 	view.set_meta(StandClear.MODELS, parts)

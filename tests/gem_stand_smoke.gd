@@ -287,7 +287,7 @@ func _floor_model(surface: WorldSurfaceScript) -> void:
 	surface.read_sockets({"list": [], "floor": [row, refused]})
 	check(surface.floor_gems_of("21").size() == 1 and surface.floor_gems_of("22").is_empty(), "only a drawn floor model reaches its room")
 	check(surface.socket_of("21").is_empty(), "a floor model is no bed of the land")
-	var at: Transform3D = GemStand.floor_spot(row)
+	var at: Transform3D = GemLeaves.floor_spot(row)
 	check(at.origin.is_equal_approx(Vector3(3.0, -0.5, 2.0)), "a floor model stands at its place, its sunk base under the floor: %s" % at.origin)
 	check(absf(at.basis.get_scale().x - 2.0) <= 1e-4, "at its scale")
 	surface.read_sockets({"list": []})

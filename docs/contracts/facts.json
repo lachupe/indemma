@@ -11933,7 +11933,7 @@
    "id": "room.model_top",
    "sees": "a room that is the top of a model standing on the room below it: where on the model the player, the crowd and the things on the ground stand and at what height, where its way up and down begins and ends, and the path a figure climbs between the two rooms",
    "stage": "6 game",
-   "owner": "src/runtime/world/model_top.gd:height",
+   "owner": "src/runtime/rooms/model_top.gd:height",
    "record": "data/places/model_tops.json `tops`",
    "readers": [
     "src/runtime/app/walker.gd",

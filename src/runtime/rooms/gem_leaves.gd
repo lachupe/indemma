@@ -7,6 +7,7 @@ extends RefCounted
 ## faces, so hidden and shut it is that wall; open it is pushed out and slid aside (Door.slide). A model with no cut has no `leaves`, and
 ## draws as it always did.
 
+const FRONT_YAW: float = PI
 ## What a cut model's leaf node is called.
 const NODE_PREFIX: String = "leaf_"
 
@@ -191,6 +192,14 @@ static func panel_mesh(piece: String, spec: Dictionary) -> ArrayMesh:
 	cut[key] = mesh
 	PANELS.set_meta(CUT, cut)
 	return mesh
+
+## Where a floor model stands in its room's frame (the frame's 0 is the room's floor): its bottom on the floor (less a sunk base), `at`
+## [east, north] units from the room's middle, turned by its `turn`, at its `scale`. The bake's numbers only.
+static func floor_spot(row: Dictionary) -> Transform3D:
+	var at: Array = row.get("at", [0.0, 0.0])
+	var scale: float = float(row.get("scale", 1.0))
+	var place := Vector3(float(at[0]), -float(row.get("sink", 0.0)) * scale, -float(at[1]))
+	return Transform3D(Basis(Vector3.UP, FRONT_YAW + deg_to_rad(float(row.get("turn", 0.0)))).scaled(Vector3.ONE * scale), place)
 
 static func part_spot(part: Dictionary, sink: float) -> Transform3D:
 	var at: Array = part["at"]

@@ -41,7 +41,7 @@ static func stood(catalogue: MapCatalogue, key: String, frame: StringName, origi
 	for row: Dictionary in layout.ground.land.surface.floor_gems_of(made.foot):
 		if TypedRead.text(row, "id") == made.gem:
 			var middle: Vector3 = RectIndex.room_transform(layout, made.foot, frame, origin).origin - RectIndex.size_offset(layout, made.foot)
-			made.place = Transform3D(Basis.IDENTITY, middle) * GemStand.floor_spot(row)
+			made.place = Transform3D(Basis.IDENTITY, middle) * GemLeaves.floor_spot(row)
 			return made
 	return null
 
