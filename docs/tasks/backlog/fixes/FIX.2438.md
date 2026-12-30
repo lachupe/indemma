@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"scenario": "From 42132 looking east in first person the hall's vault reaches its east end; a map smoke holds every room of a hall from every eye in it, within a counted budget"}
+topic_plan: "self"
+fast_check: "hall_eyes_smoke"
+deep_check: "ceiling_halls_smoke elven_lids_map_smoke and before/after picture of 42132"
 ---
 
 # FIX.2438 — In first person inside, the far end of a great hall has no ceiling: a black opening high over the far wall (seen from 42132 looking east, hall h41099)
@@ -22,8 +25,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Inside, in first person, every room of a hall joined under one vault is built while the eye stands in or beside that hall, up to a counted budget of rooms.
+- Rooms outside halls keep today's reach (EYES_REACH_INSIDE); seen from 42132 looking east the vault reaches the east end.
 
 ## Validation
 
