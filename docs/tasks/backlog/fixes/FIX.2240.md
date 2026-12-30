@@ -5,17 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Mapedit and small map fixes"
+owner: "mume-7c"
 verification: {"visual": "The rooms' pictures after the next bake"}
 topic_plan: "self"
 fast_check: "tests/test_side_kits.py"
 deep_check: "landing gate"
-stage: "in-progress"
+review: {"reviewer": "af7f5b054c3306a13", "model": "opus", "day": "2026-12-30", "sha": "82412f64842b", "verdict": "land", "check": ["stairs_in_sight_smoke"], "source": "<storage>/topics/mapfix-1230/review-2240-round2.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes", "mume-7c"]
+stage: "handed-over"
 branch: "fix/2240-2258-stairs-patches-1230"
 worktree: "mume3d-me-hedge"
-assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-hedge", "branch": "fix/2240-2258-stairs-patches-1230", "started": "2026-12-30T08:24:04Z"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
-review: {"reviewer": "af7f5b054c3306a13", "model": "opus", "day": "2026-12-30", "sha": "82412f64842b", "verdict": "land", "check": ["stairs_in_sight_smoke"], "source": "<storage>/topics/mapfix-1230/review-2240-round2.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-hedge", "branch": "fix/2240-2258-stairs-patches-1230", "started": "2026-12-30T08:24:04Z"}
 ---
 
 # FIX.2240 — Stairs 5424 east and 5426 east still end at a closed wall or a door half hidden by rock
