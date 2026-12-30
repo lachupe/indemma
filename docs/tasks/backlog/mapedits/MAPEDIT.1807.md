@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "40bf3ec3ccabb9daf1478e7989bf2cbb"
 requested_at: "2026-12-30T02:26:27Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
+verification: {"visual": "A picture shows it as the acceptance says"}
+topic_plan: "self"
+fast_check: "quick_strip_smoke or room_card_smoke"
+deep_check: "landing gate"
 ---
 
 # MAPEDIT.1807 — Tooltip for "in an instance" should show, which instance, its name and may be a few stats
