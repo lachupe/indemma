@@ -1,7 +1,7 @@
 ---
 id: "FIX.2383"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -17,8 +17,8 @@ implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "a8541f0a6bf5 2026-12-30"
 landed_work: "26c881f1725a"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "f95e739e3d01", "verdict": "land", "check": ["gate_unknown_beyond_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-182.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "a8541f0a6bf5 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (it judged f95e739e3d01, the work is 26c881f1725a) \u00b7 planned: scenario \u00b7 The 13 ways stand where their hinge side puts them"
+user_word: {"quote": "Close all landed tickets.", "day": "2026-12-30", "source": "the user to the Bugfixing session", "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+closed: "2026-12-30"
 ---
 
 # FIX.2383 — Cloths and two growths hung from the other side of a way still stand a little off
@@ -79,3 +79,9 @@ Review 182 (30 Dec): LAND. The census holds 681 ways: 560 were measured (19 stoo
 ## Request link 2026-12-30
 
 FIX.2370 is only quoted: this fault was found while that one was cured (requests none. dropped FIX.2370, which held requests of its own that are not settled there)
+
+## Closed by the user, 2026-12-30
+
+> Close all landed tickets.
+
+Source: the user to the Bugfixing session. Recorded by aa55e664-a0ca-5ae3-9c90-6bfe7efdd737.
