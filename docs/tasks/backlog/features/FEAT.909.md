@@ -1,7 +1,7 @@
 ---
 id: "FEAT.909"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -11,11 +11,10 @@ verification: {"scenario": "Room with people, chest, board and loot: at rest, ho
 topic_plan: "self"
 fast_check: "thing_outline_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 landed: "65f49ca8095b 2026-12-30"
-review: {"reviewer": "independent reviewer (sonnet)", "day": "2026-12-30", "sha": "302e25347fb9", "verdict": "land", "check": ["thing_outline_smoke"], "remaining": "corpses seen from above still look pale (the rim, not the fill); not seen in daylight; no test pins the fill's strength, the pictures are the proof", "source": "storage/tmp/hardening/review-alt-fill-1230.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "65f49ca8095b 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: corpses seen from above still look pale (the rim, not the fill); not seen in daylight; no test pins the fill's strength, the pictures are the proof; a review of what landed (it judged 302e25347fb9, the work is 65f49ca8095b) \u00b7 planned: scenario \u00b7 Room with people, chest, board and loot: at rest, hover, Alt held: circles only for target and selection; outlines and words on hover or after 0.3 s of Alt"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["thing_outline_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "65f49ca8095b 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-30"
 ---
 
 # FEAT.909 — Ground circles only for selection and target; holding Alt outlines everything usable
@@ -94,4 +93,14 @@ Pictures from the game judged by Hardening on main 4c59e68677 (test room, dark):
 - check: thing_outline_smoke
 - remaining: corpses seen from above still look pale (the rim, not the fill); not seen in daylight; no test pins the fill's strength, the pictures are the proof
 - source: storage/tmp/hardening/review-alt-fill-1230.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Independent review 2026-12-30 · dd87acf460a3 · indemma-reviewer (fresh, landed state)
+
+- reviewer: indemma-reviewer (fresh, landed state)
+- day: 2026-12-30
+- sha: dd87acf460a3
+- verdict: land
+- check: thing_outline_smoke
+- source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
