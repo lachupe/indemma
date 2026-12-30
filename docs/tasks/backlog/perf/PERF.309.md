@@ -53,3 +53,7 @@ Implemented: nothing yet
 Validation: none
 Next action: after PERF.308 has landed, give each of the four a claimed turn
 Blockers / unverified: whether any of them is starved in real play
+
+## Queued 2026-12-30
+
+The user handed this to the session Optimize (branch of PERF.307) on 2026-12-30 as the next work after PERF.308, and said it can wait until someone sees it happen. It comes after PERF.307; not picked up yet, nothing built. Still found by code reading only. Re-checked on PERF.307's branch: the four still ask yield_scenery() and claim no turn (map_filler.gd:87, exit_lines.gd:138, world_terrain.gd:305 and :325, cave_formation_draw.gd:20 and :47).
