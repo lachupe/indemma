@@ -3917,9 +3917,6 @@
 			"local": {"at": [351.0, -191.0, -5.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Chasm Trail (MMapper 60841): \"On and on the chasm trail continues along the northern wall\": under the first turn's bend, the void south of it; no wall to the north and south (`boundaries`): the void or another room of the open shaft lies there with no way between (the edge of a drop), or nobody does and the cave's own rock stands there (no dressed stone stretched down the face)", "origin": "hand", "space": "space:dunland"},
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60841: \"along the northern wall of the chasm\"; \"the wall of the cavern\": nothing of built stone"
 		},
-		"mume:1264144": {
-			"position": {"at": [406.0, -44.0, 0.0], "evidence": "Rock Face (7972) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [407.0, -42.0, 0.0]}
-		},
 		"mume:12642363": {
 			"position": {"at": [448.75, -51, 0.0], "evidence": "MAPEDIT.45 item 6: A Small Sidetrail the west half of its cell, its twin 8492 in the east half (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "was": [449.0, -51.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.45 item 6; the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
