@@ -22,11 +22,13 @@ five seconds and stood in the Log as well, between the game's lines.
 - System is shown unless switched off. Switched off it gives no dot either.
 - System messages have a store of their own, so they never push speech out, and they outlive a change of character.
 - A lost connection is said on the screen, in the ping field, in the link mark and under System. There are two cases:
-  - The network stops answering while the character plays: three pings in a row (15 seconds) without a reply after an earlier reply.
+  - The network stops answering while MUME is connected: three pings in a row (about 20 seconds) without a reply after an earlier reply.
     The ping reads "no reply" in red, the link mark breaks and turns red, and a red line above the bars and under System says that the
     connection may be lost; the return of an answer is said too. A network that never let a ping through raises nothing.
   - The connection closes: the start window opens with the reason and the top strip is hidden with the rest of the game, as before; the
-    reason now also stands under System, in red. One the player closed is told plainly, without colour.
+    reason now also stands under System, in red. One the player closed, and MUME closing after a rent or a quit, is told plainly.
+  - The reason is the true one. The built-in core's link hands it over before the session state that says MUME is gone; before this every
+    broken connection read "MUME closed the connection", in the start window too.
 - System never decides where a quick reply goes: with Tells and System shown, a reply is still a tell.
 
 ## Why
