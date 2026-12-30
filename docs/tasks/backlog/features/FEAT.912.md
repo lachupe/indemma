@@ -65,3 +65,7 @@ Job A done: the rock shell with its seven openings, feat/912-gabil-cavern-1230 @
 ## Note 2026-12-30
 
 Architect's next checks on the shell before a bake: full width at the thresholds, the 4 cm sill offsets, the 153 floor samples without floor, wall slivers, reveal edges recounted; then the 64-tread stair with the gallery views. The evenly spaced ledges of the wall go with FEAT.920. Job B is at c811051b1e; job C (client) in work.
+
+## Note 2026-12-30
+
+Job C, the client half, is on the branch: feat/912-gabil-cavern-1230 @ d9cf760742. Cavern and street drawn together by a named rule (3 rooms more from the cavern, 13 from the street), stair climbs 9.2 m with the same treads, pierced parapet and well rail from dwarven house parts, water face in the pool, figure stands near the openings. No engine run and no bake yet; independent review in work. The dark wet patches round the pool stay as they are for now.
