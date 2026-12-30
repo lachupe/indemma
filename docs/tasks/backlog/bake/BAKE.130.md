@@ -1,11 +1,13 @@
 ---
 id: "BAKE.130"
 kind: "bake"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: ["FEAT.605"]
 owner: "unassigned"
+closed: "2026-12-30"
+superseded_by: "FEAT.586"
 ---
 
 # BAKE.130 — Bring found refresh and readings’ sides into the piece store (1 and 1s)
@@ -61,3 +63,7 @@ Implemented: nothing yet
 Validation: none
 Next action: start when the track takes it
 Blockers / unverified: none
+
+## Superseded 2026-12-30 by FEAT.586
+
+Decided the other way under this ticket's old number: 08a802e6ba (FEAT.605, ADR 0352, 2026-12-13) took steps 1 and 1s out of the release bake. found.json and readings_sides.json are made while authoring; the bake only checks that they are fresh (bake/release.sh, bake/layout_py/found_fresh.py) and the package refreshes them in its own phase.
