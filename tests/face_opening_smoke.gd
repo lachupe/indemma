@@ -556,7 +556,11 @@ func drawn_dark(catalogue: MapCatalogue, overlay: MapOverlay, doorways: Dictiona
 			var side: int = doorway[0]
 			var opening: Vector3 = doorway[1]
 			if view == null or not dark_behind(catalogue, window, view, side, opening):
-				empty.append("%s %s" % [id, Grid.SIDES[side]])
+				var darks: Array[String] = []
+				for node: Node in window.find_children("*", "MeshInstance3D", true, false):
+					if node.has_meta(RoomFaces.BLIND) and view != null:
+						darks.append("%s %s %s" % [view.to_local((node as Node3D).global_position), node.get_meta(RoomFaces.BLIND), (node as Node3D).is_visible_in_tree()])
+				empty.append("%s %s (opening %s, step %s, darks %s)" % [id, Grid.SIDES[side], opening, view.side_steps[side] if view != null else {}, darks])
 		window.free()
 	check(empty.is_empty() and not doorways.is_empty(), "the built room draws the dark behind each such doorway: %s" % ", ".join(empty))
 

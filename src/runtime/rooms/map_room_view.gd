@@ -875,7 +875,7 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, owner: S
 		var high: float = float(window.get("height", 0.0))
 		var opening := Vector3(centre, float(window["width"]) * 0.5, drop + high)
 		found.append(opening)
-		if parted and (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high, not stair.is_empty()):
+		if (owner == id or drop < -ElevationRead.SAME) and dark_behind(catalogue, owner, facing, far, high, not stair.is_empty()):
 			blind.append(opening)
 			if built_passage(catalogue, owner, far):
 				passage.append(opening)
