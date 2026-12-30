@@ -45,3 +45,10 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+Depends on FIX.2406 (one_roof keys bind) being baked.
+
+Problem: since the one_roof keys bind, 17 rooms of elven houses in hidden-passage, elven-village-2 and the-grey-havens stand in one building with their neighbours, but data/house_kit/elven_roofs.json was planned before: it keeps inner gables between them, and 1361 (entranceway farmhouse) still has an elven roof of its own beside a kit lid.
+Do: after a bake with the one_roof fix, run tools/house_lab/elven_roofs.py on the new world. Then rebuild assets/house_parts/small_towns/havens_harlond*.glb and havens_forlond*.glb (tools/house_lab/havens_small.py --world=<baked world> --half=both, with their import records and stand-ins): elven_roofs.json is in their fingerprint, so tests/test_havens_small_landmarks.py fails until they are. Decide 1361: regenerating drops its elven roof (the joined house reads mannish), so lid all five rooms in own_lids.py and remove FARMHOUSE_BARE.
+Look: the Grey Havens miniature and houses 1502/1503, 1592/1593, 1599-1604, 1692/1693, 1701/1702, 1734/1735, 1958/1959.
+Cost: the file is a bake input (step 3l), so it rides on a planned bake; the miniatures need a baked world first.
