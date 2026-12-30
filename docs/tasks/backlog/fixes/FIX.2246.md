@@ -92,3 +92,7 @@ HOLD: the leaf was chosen by material and size, not by the rooms' words. 121459 
 ## Note 2026-12-30
 
 General fallback handed over for landing: fix/2246-seated-arch-leaf-main-1230 @ f3f179c668, landing gate passed, no bake. The two trees themselves: MAPEDIT.1805.
+
+## Note 2026-12-30
+
+30 December. Recount verified against the three pinned blobs of world-237857c2 (3d11c681c17e). 30057 rooms, 3847 shell rooms, zero old full-height or shell-only sides and zero unresolved. 174 low sides in 11 frames, 158 elven and 16 earth. Three removed Rivendell keys need checking. Arch owns low walls, eaves, runtime fallbacks and the building recount. See docs/plan/house-kit-migration-1230.md and house-kit-inventory-1229.md. No deletion until client, export and shell audits pass.
