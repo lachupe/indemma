@@ -2078,6 +2078,7 @@
   "bake.tools.wall_furniture_census",
   "bake.verification.checks",
   "bake.verification.place_checks",
+  "bake.verification.shipped_checks",
   "bake.verification.space_lists",
   "bake.verification.way_rules",
   "bake.verification.world_rules",
