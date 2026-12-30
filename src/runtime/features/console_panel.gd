@@ -1237,7 +1237,7 @@ func leave_behind(_delta: float) -> bool:
 	return overdue_lines() > 0
 
 func is_selecting() -> bool:
-	return _views[channel].label.get_selection_from() >= 0 or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	return _views[channel].label.get_selection_from() >= 0
 
 func drop_oldest() -> void:
 	var view: TabView = _views[channel]
