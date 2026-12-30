@@ -127,9 +127,16 @@ func note_room_info(payload: Variant) -> void:
 	_room_info_arrival = not _room_info_id.is_empty() and said != _room_info_id
 	_room_info_id = said
 	_room_info_pending = said
-	if ports.body_view.body_confirmed and ports.map.catalogue() != null and ports.map.catalogue().room_table.has(ports.body_view.body_room) \
-			and ports.map.catalogue().room_table.server_of(ports.body_view.body_room) == said:
-		note_visit(ports.body_view.body_room, ports.body_view.body_room)
+	count_room_stood_in(_room_info_arrival)
+
+func count_room_stood_in(arrival: bool) -> void:
+	var catalogue: MapCatalogue = ports.map.catalogue()
+	var room: String = ports.body_view.body_room
+	if not ports.body_view.body_confirmed or catalogue == null or not catalogue.room_table.has(room) or catalogue.room_table.server_of(room) != _room_info_id:
+		return
+	_room_info_arrival = arrival
+	_room_info_pending = _room_info_id
+	note_visit(room, room)
 
 ## The game has gone, or MMapper has: no Room.Info heard so far is evidence any more.
 func forget_room_info() -> void:

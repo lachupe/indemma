@@ -350,8 +350,8 @@ func apply_profile(chosen: Dictionary) -> void:
 	follow_profiles()
 	ports.session.profiles().open_profile(ports.session.profile())
 	ports.session.vitals.note_floor()
-	discovery.forget_room_info()
 	discovery.refresh_discovery(true)
+	discovery.count_room_stood_in(false)
 	var prefs: Dictionary = TypedRead.dict(ports.session.profile(), "prefs")
 	settings.restore(Settings.CHARACTER, prefs)
 	ports.ui.viewport().get_window().title = "%s · %s" % [str(ProjectSettings.get_setting("application/config/name", "MUME")), ProfileStore.label_of(ports.session.profile())]
