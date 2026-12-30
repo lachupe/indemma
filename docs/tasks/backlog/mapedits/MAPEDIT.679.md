@@ -73,6 +73,13 @@ review: {"reviewer": "Fresh Opus review of orphan batch", "model": "opus", "day"
 }
 ```
 
+## Acceptance
+
+- 104163, 104164 and 104165 north show one unbroken hedge from corner to corner, about nine feet over the trail's edge (words of 3410: "In places it looms as much as nine feet above the ground").
+- No spot on those three sides looks walkable; the ways that exist stay open and other rooms' hedges keep their look, or are listed.
+
+Capture rooms: 104163 104164 104165 3413
+
 ## Processing and acceptance
 
 Process with compatible small requests in one batch. Verify the requested result
