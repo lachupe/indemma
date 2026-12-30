@@ -5,12 +5,17 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "A way across flags, marble and dwarven floors shows no dark band"}
 topic_plan: "self"
 fast_check: "floor_pictures_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/2372-dark-ways-1230"
+worktree: "mume3d-bf-2372"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2372", "branch": "fix/2372-dark-ways-1230", "started": "2026-12-30T05:59:52Z"}
 ---
 
 # FIX.2372 — A paved way across flags, marble or dwarven floors may show as a dark band
