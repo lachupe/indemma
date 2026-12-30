@@ -61,3 +61,7 @@ Seen in pictures of 4020 for FIX.2366: with nothing found, 4020 shows a small do
 ## Note 2026-12-30
 
 Correction: the cause in the first note is wrong. The baked cut is keyed 4020:down, not 3852:up (read from the frame's secrets rows). edges.json.gz says 3852:up|4020:down is secret from 3852 only (secret_b false), and KnownWays.secret_of(4020, down) reads that face, so by the code the floor should open without any find. The picture u4020e shows it whole with a down arrow. Cause not known: start at which of the two is off, the baked cut (4020:down made a hidden way although its own side is open), or the client's opening of it. Pictures: storage/rented/results/fix-2366-grass-in-cut-1230-1230-043949-3277091/u4020e.png and f4020e.png.
+
+## Note 2026-12-30
+
+Cause (2418-2381.md): the baked cut 4020:down exists and counts as known with nothing found, but its floor is whole over the ladder, because shell_spots in way_records.py skips ground ends. The ladder hangs outside the cliff over 3852's pond. Decision by the map-fix session, not the user (one obscure room, decided from the reading): end the tunnel at the lip as an open mouth in the cliff, since 3852's waterfall comes from "a hole in the side of the cliff"; not a lined shaft, which would hang as a rock tube in the air. The mouth must not show from 3852 until the way up is known. This is a new kind of patch end (shell and town cliff open too), more than a small fix: free to take, plan first.
