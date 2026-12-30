@@ -399,6 +399,7 @@ func layout_loop() -> void:
 				window.model.set_equipment(loot)
 			window.visible = true
 			window.refresh()
+			print("AT ", width, "x", height)
 			for frame: int in range(12):
 				resizes[0] = 0
 				await process_frame

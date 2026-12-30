@@ -449,6 +449,7 @@ func fit_doll() -> void:
 		return
 	var share: float = clampf(wanted / columns, 0.05, 0.97)
 	var ratio: float = share / (1.0 - share)
+	print("FIT win ", size, " body ", body.size, " doll ", doll.size, " side ", _info_side.size, " sidemin ", _info_side.get_combined_minimum_size(), " rows ", _info_side.get_children().map(func(c: Control) -> float: return c.size.y if c.visible else -1.0), " ratio ", _doll_side.size_flags_stretch_ratio, " -> ", ratio)
 	if absf(ratio - _doll_side.size_flags_stretch_ratio) > 0.01:
 		_doll_side.size_flags_stretch_ratio = ratio
 
