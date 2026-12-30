@@ -2707,8 +2707,8 @@
 			"local": {"at": [351.0, -34.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [358.0, -23.0, -2.0]}
 		},
 		"mume:11514935": {
-			"local": {"at": [211.75, -193.875, 0.0], "evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Widen the turn to meet both Main Street approaches and keep the marked north wall. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "origin": "hand", "space": "space:tharbad", "was": [212.0, -194.0, 0.0]},
-			"size": {"cells": [1.5, 0.75], "evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "in": "local", "origin": "hand"}
+			"local": {"at": [211.0, -194.0, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Line up both approaches of Main Street and keep the writing on the north wall. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [212.0, -194.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Line up both approaches of Main Street and keep the writing on the north wall. Undo; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "in": "local", "origin": "hand"}
 		},
 		"mume:11515534": {
 			"wall_kit": "finish_gapped_board"
@@ -4557,6 +4557,9 @@
 			"elevation": 9.2,
 			"local": {"at": [446.0, -65.0, -1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": A Crumbling Shaft (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:sloping-corridor", "was": [447.0, -65.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
+		},
+		"mume:13191146": {
+			"local": {"at": [210.0, -193.0, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Centre the yard over the street opposite the mansion. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [211.0, -193.0, 0.0]}
 		},
 		"mume:13195996": {
 			"region": "goblin_caves"
@@ -7950,7 +7953,8 @@
 			"position": {"at": [134.0, -89.0, 0.0], "evidence": "MAPEDIT.289/290: A Cupboard 2219, south of the Mayor's Office 2217, in the world at its own cell (134,-89) (free), so the Michel Delving space keeps only the tunnels (the user, 2026-10-31). Undo: drop this line (spec hand-20261101-shire-east) (the user, 2026-10-31 (mapedit batch 2026-11-01, group C2)) (tools/place_by_hand.py, hand-20261101-shire-east)", "origin": "hand", "was": [134.0, -89.0, 0.0]}
 		},
 		"mume:16542074": {
-			"local": {"at": [215.0, -195.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -196.0, 0.0]}
+			"local": {"at": [215.0, -194.875, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Hold the north wall and give four metres south to the inner block between the two painted walls. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -196.0, 0.0]},
+			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Hold the north wall and give four metres south to the inner block between the two painted walls. Undo; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "in": "local", "origin": "hand"}
 		},
 		"mume:16546647": {
 			"local": {"at": [367.0, -139.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [368.0, -139.0, -2.0]}
@@ -8711,7 +8715,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1606 (the user, at Long Tunnel 5137; the size its position's evidence gives (tools/place_by_hand.py, long-tunnel-1229)", "in": "local", "origin": "hand"}
 		},
 		"mume:2264877": {
-			"local": {"at": [216.0, -196.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -197.0, 0.0]}
+			"local": {"at": [216.125, -196.0, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Keep the outer wall and give four metres to the inner block beside the west gate. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -197.0, 0.0]},
+			"size": {"cells": [0.75, 1.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Keep the outer wall and give four metres to the inner block beside the west gate. Undo; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "in": "local", "origin": "hand"}
 		},
 		"mume:2265412": {
 			"elevation": 8.4,
@@ -8831,8 +8836,8 @@
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:2384914": {
-			"local": {"at": [211.0, -194.625, 0.0], "evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Lengthen the Main Street approach next to the new northern home. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "origin": "hand", "space": "space:tharbad", "was": [212.0, -195.0, 0.0]},
-			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "in": "local", "origin": "hand"}
+			"local": {"at": [211.0, -194.75, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Meet the straight north row on the full width of Main Street east of the mansion. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [212.0, -195.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Meet the straight north row on the full width of Main Street east of the mansion. Undo; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "in": "local", "origin": "hand"}
 		},
 		"mume:2391348": {
 			"position": {"at": [250.0, -81.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Path among the Bushes 4616 one north (250,-82) to (250,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [250.0, -82.0, 0.0]}
@@ -9416,7 +9421,8 @@
 			"elevation": 1.6
 		},
 		"mume:3061762": {
-			"local": {"at": [215.0, -197.0, 0.0], "evidence": "MAPEDIT.419 \"move this whole city souther block 1n to avoid this jump between 11498 and 11499\" (the user, MAPEDIT.419, 2026-11-07): the city's southern block moved one north, which closes the gap between Black Moon Street 11498 (216,-193) and A Small Dark Path 11499 (216,-195); the Chief of Thieves' house north of Master Road (11509) is one room's model (MAPEDIT.417 asked for two, 419 later says one: the later wins) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -198.0, 0.0]}
+			"local": {"at": [215.0, -197.125, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Keep the south wall straight and free four metres north for the white house. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [215.0, -198.0, 0.0]},
+			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Keep the south wall straight and free four metres north for the white house. Undo; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "in": "local", "origin": "hand"}
 		},
 		"mume:3062112": {
 			"elevation": 9.2,
@@ -9782,8 +9788,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
 		},
 		"mume:3439159": {
-			"local": {"at": [209.25, -194.0, 0.0], "evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Keep the west turn wide at the heads of the two new house fronts. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "origin": "hand", "space": "space:tharbad", "was": [210.0, -194.0, 0.0]},
-			"size": {"cells": [1.5, 1.0], "evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "in": "local", "origin": "hand"}
+			"local": {"at": [209.0, -194.0, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Join Shadows’ Street squarely at the west wall. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [210.0, -194.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Join Shadows’ Street squarely at the west wall. Undo; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "in": "local", "origin": "hand"}
 		},
 		"mume:3441889": {
 			"wall_kit": "bree_stone_blind",
@@ -11466,6 +11472,9 @@
 		"mume:5120948": {
 			"local": {"at": [340.0, -70.0, -1.0], "evidence": "MAPEDIT.1360 (the user, 2026-12-05, at Dark Dip in the Valley 6923: \"and this room should be part of the instance 1n of it\"), MAPEDIT.1196 (the user, 2026-11-25: \"add this room to the western instance\"; 2026-12-08: \"Yes, this is the instance, west is the door, north also leads into the same instance through fall room\"): keeps its cell, level with Dreadful Cave 116313, its way west, and straight under Very Steep Passage 119854, its way up. Undo: drop this line and the space's line (spec mapedit-20261221-dark-dip) together, and apply tools/place_by_hand/arrows.json again for 6923's old place (the user, 2026-12-05) (tools/place_by_hand.py, mapedit-20261221-dark-dip)", "origin": "hand", "space": "space:entrance-to-a-dreadful-cave", "was": [340.0, -70.0, 0.0]}
 		},
+		"mume:512382": {
+			"local": {"at": [209.0, -193.0, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Move the guild with the yard to the west wall. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [210.0, -193.0, 0.0]}
+		},
 		"mume:5126870": {
 			"position": {"at": [233.0, -169.0, 0.0], "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446: \"take this room, room 1s and 1s one up. Take them out of the instance and align according to the parent room west. The castle icon shall be recreated and will take two rooms, One west of 11427 and another north of this room\"; the user, 2026-11-30: \"Why is the forest patch and the castle NOT moved east, close to the entrance\"): Deep in the Forest 99267 moves (+4,+4) from its MMapper cell (229,-173) to (233,-169), with the whole island (gate, guardpost, old well, forest patch), so the island stands beside the castle wall rooms At the Castle Wall 11426/11427 and the icon north of the gate. Undo: drop this line (the user, 2026-11-30 (MAPEDIT.1298 follow-up: \"Why is the forest patch and the castle NOT moved east, close to the entrance\")) (tools/place_by_hand.py, hand-mapedit.1298-castle-island-east)", "origin": "hand", "was": [229.0, -173.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1298 (the user, 2026-11-28, at At the Outer Castlegate 11446; the size its position's evidence gives (tools/place_by_hand.py, hand-mapedit.1298-castle-island-east)", "origin": "hand"}
@@ -11773,8 +11782,8 @@
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
 		"mume:5430824": {
-			"local": {"at": [210.5, -193.875, 0.0], "evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”): Keep the north way to the yard across the eastern eight metres. Undo: drop this line (the user, 2026-12-29) (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "origin": "hand", "space": "space:tharbad", "was": [211.0, -194.0, 0.0]},
-			"size": {"cells": [1.0, 0.75], "evidence": "MAPEDIT.1635 (the user, 2026-12-29, “May be the whole chieftains block should be more west south? And the south wall then straight?” and “Ok, lets go with this concept!”); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261229-tharbad-streets)", "in": "local", "origin": "hand"}
+			"local": {"at": [210.0, -194.0, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Line up the street with the yard entrance above the mansion. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [211.0, -194.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Line up the street with the yard entrance above the mansion. Undo; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "in": "local", "origin": "hand"}
 		},
 		"mume:5434879": {
 			"elevation": -9.2,
@@ -12799,6 +12808,7 @@
 			"local": {"at": [352.0, -20.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [359.0, -8.0, -4.0]}
 		},
 		"mume:6493003": {
+			"local": {"at": [211.0, -193.0, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Move the shop with the yard and keep a full wall at the marked corner. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [212.0, -193.0, 0.0]},
 			"suppress": ["weapon_rack", "anvil"]
 		},
 		"mume:6495007": {
@@ -12939,6 +12949,10 @@
 		},
 		"mume:6635919": {
 			"local": {"at": [28.0, -49.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [26.0, -49.0, 0.0]}
+		},
+		"mume:6636701": {
+			"local": {"at": [212.5, -194.0, 0.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Reach the new junction without moving the east end of Main Street. Undo: drop this line (the user, 2026-12-30) (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "origin": "hand", "space": "space:tharbad", "was": [213.0, -194.0, 0.0]},
+			"size": {"cells": [2.0, 1.0], "evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Reach the new junction without moving the east end of Main Street. Undo; the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261230-tharbad-south)", "in": "local", "origin": "hand"}
 		},
 		"mume:6638479": {
 			"wall_kit": "havens_wall"

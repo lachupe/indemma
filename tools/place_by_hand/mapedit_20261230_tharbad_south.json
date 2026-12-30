@@ -1,0 +1,148 @@
+{
+	"name": "mapedit-20261230-tharbad-south",
+	"who": "the user, 2026-12-30",
+	"rooms": [
+		{
+			"room": "map:11502",
+			"frame": "space:tharbad",
+			"at": [
+				216.125,
+				-196.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Keep the outer wall and give four metres to the inner block beside the west gate. Undo: drop this line",
+			"size": [
+				0.75,
+				1.0
+			]
+		},
+		{
+			"room": "map:11504",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-197.125,
+				0.0
+			],
+			"evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Keep the south wall straight and free four metres north for the white house. Undo: drop this line",
+			"size": [
+				1.0,
+				0.75
+			]
+		},
+		{
+			"room": "map:11515",
+			"frame": "space:tharbad",
+			"at": [
+				215.0,
+				-194.875,
+				0.0
+			],
+			"evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Hold the north wall and give four metres south to the inner block between the two painted walls. Undo: drop this line",
+			"size": [
+				1.0,
+				0.75
+			]
+		},
+		{
+			"room": "map:11517",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-194.75,
+				0.0
+			],
+			"evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Meet the straight north row on the full width of Main Street east of the mansion. Undo: drop this line",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:11519",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-194.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Join Shadows’ Street squarely at the west wall. Undo: drop this line",
+			"size": [
+				1.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:11520",
+			"frame": "space:tharbad",
+			"at": [
+				210.0,
+				-194.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Line up the street with the yard entrance above the mansion. Undo: drop this line",
+			"size": [
+				1.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:11521",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-194.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Line up both approaches of Main Street and keep the writing on the north wall. Undo: drop this line",
+			"size": [
+				1.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:11522",
+			"frame": "space:tharbad",
+			"at": [
+				212.5,
+				-194.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Reach the new junction without moving the east end of Main Street. Undo: drop this line",
+			"size": [
+				2.0,
+				1.0
+			]
+		},
+		{
+			"room": "map:11555",
+			"frame": "space:tharbad",
+			"at": [
+				210.0,
+				-193.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Centre the yard over the street opposite the mansion. Undo: drop this line"
+		},
+		{
+			"room": "map:11556",
+			"frame": "space:tharbad",
+			"at": [
+				211.0,
+				-193.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Move the shop with the yard and keep a full wall at the marked corner. Undo: drop this line"
+		},
+		{
+			"room": "map:11557",
+			"frame": "space:tharbad",
+			"at": [
+				209.0,
+				-193.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.1804 “I really do not like all this uneven connections” (the user, 2026-12-30). Move the guild with the yard to the west wall. Undo: drop this line"
+		}
+	]
+}
