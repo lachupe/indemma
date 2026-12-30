@@ -1,7 +1,7 @@
 {
 	"name": "rivendell-vineyard-route",
 	"who": "the user, MAPEDIT.1799 and MAPEDIT.1800: \"Do exit up with staid then long lane, then one more drawn exit up next to the last room, and then the player lands in the room 1n. Actually, sort of this fake roads, so that every room represents the exits properly.\"",
-	"note": "Points are cells of the town's frame (x = X / 16, y = -Z / 16), from the foot up, without heights: the bake lays them on the hillside. `stairs`: the points a stair starts at, each running straight to the next point. `width`: the clear walk. In world units the points are X,Z 6370,408 / 6370,396 / 6370,392 / 6365,380 / 6371,364 / 6368,352 / 6365,340 / 6371,330 / 6368,322 / 6368,320 / 6368,310.",
+	"note": "Points are cells of the town's frame (x = X / 16, y = -Z / 16), from the foot up, without heights: the bake lays them on the hillside. `stairs`: the points a stair starts at, each running straight to the next point. `width`: the clear walk. The three benches at the bends are hand rows of 101335 in data/overlays/readings.json, beside its railing: a `hand` list here would replace the one there. In world units the points are X,Z 6370,408 / 6370,396 / 6370,392 / 6365,380 / 6371,364 / 6368,352 / 6365,340 / 6371,330 / 6368,322 / 6368,320 / 6368,310.",
 	"rooms": [
 		{
 			"room": "map:8020",
