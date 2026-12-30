@@ -6177,8 +6177,9 @@
    "note": "place reading (tools/readings_places.py, batch P2): ost-in-edhil-648794, pr-1 Pool of Light: under_rock, hewn; stated \"Carved out of the granite and polished smooth\"; walls hewn"
   },
   "mume:8231176": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): stone-hallway-1264144, pr-1 Cold Entryway: under_rock, hewn; implied \"The bare stone walls and trodden floor\"; walls hewn"
+   "sky": "underground",
+   "note": "place reading (tools/readings_places.py, batch P1): stone-hallway-1264144, pr-1 Cold Entryway: under_rock, hewn; implied \"The bare stone walls and trodden floor\" | place reading (tools/readings_places.py, batch P1): stone-hallway-1264144, pr-1 Cold Entryway: under_rock, hewn; implied \"The bare stone walls and trodden floor\"; walls hewn",
+   "masonry": "hewn"
   },
   "mume:8242394": {
    "masonry": "hewn",
