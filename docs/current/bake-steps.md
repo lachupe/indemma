@@ -557,6 +557,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   resumable from checkpoints. Step 5 and 7s share front selection, requested dimensions and rock doors in
   `bake/planes/front_rules.py`. Step 5 fits the model and terrain in `building_fronts.py`. The sides read the resulting
   footprints from `mouth_seats.json` and the land from step 5, so a change to the fit code alone leaves their code keys intact.
+  Beside a front's footprint a cut deeper than one land point (2 units) is at least three points long both ways, else the land
+  stays as it was (`building_fronts.without_notches()`), so no narrow notch is left in the slope.
   It also reads `data/props/hand_gatehouse.json`: the gap the ring's wall leaves for a hand-made gatehouse
   (Tharbad's south gate), by the way's edge key; that way gets no kit gate piece and no lintel wall.
   A doorway between two rooms of one frame stands at the height the walk crosses its line, read from the relief in 6w's `land.baked_ground`
