@@ -7,7 +7,6 @@ area: "fix"
 renamed_from: []
 owner: "Ost-in-Edhil worker"
 track: "Bugfixing"
-implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
 stage: "in-progress"
 branch: "fix/2408-floor-reaches-jamb"
 worktree: "mume3d-jamb-floor"
@@ -16,6 +15,8 @@ verification: {"scenario": "No look from a doorway or a bank beside an opening i
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_cave_shell_corners tests.test_cave_joins"
 deep_check: "storage/topics/edhil-1230/f2408_final.py, f2408_origin.py and f2408_hash.py over every frame, f2408_banks2.py at the banks, in memory"
+implementers: ["Ost-in-Edhil worker", "dc73de77-bf43-56c9-b76a-2f66ea4efb29"]
+review: {"reviewer": "edhil_jamb_review", "model": "Codex GPT-6.3 high", "day": "2026-12-30", "sha": "32a19dc412d6", "verdict": "land", "check": ["test_cave_shell_corners.py", "test_cave_joins.py"], "source": "storage/topics/edhil-1230/2408-independent.md and board 43c07da1dacf", "topic": {}, "recorded_by": "01a2c13c-3375-7841-aaf7-c541898cc20f"}
 ---
 
 # FIX.2408 — At the corners of every cave opening into a built room a strip of the floor is missing
@@ -73,3 +74,14 @@ Of the 3795 looks straight down that meet no floor, 3286 start behind the drawn 
 ## Correction, 2026-12-30 22:05
 
 The note above says 18 origins at 34407 were joined under the strip's foot. That was one way; with the foot sunk they are still joined, by a second one over the lip that the code before this fix has too (FIX.2443). At 34407, 11693 and 98606 every old face is still drawn and the tip only adds faces, so it opens no way that was not open before. Banks 13370 and 13364 on the tip with the workshops' new layout: 0 lost of 16000 looks. Evidence: storage/topics/edhil-1230/f2408_residual.py, f2408_banks3_*.txt, f2408_flood_sunk.txt.
+
+## Independent review 2026-12-30 · 32a19dc412d6 · edhil_jamb_review
+
+- reviewer: edhil_jamb_review
+- model: Codex GPT-6.3 high
+- day: 2026-12-30
+- sha: 32a19dc412d6
+- verdict: land
+- check: test_cave_shell_corners.py, test_cave_joins.py
+- source: storage/topics/edhil-1230/2408-independent.md and board 43c07da1dacf
+- recorded_by: 01a2c13c-3375-7841-aaf7-c541898cc20f
