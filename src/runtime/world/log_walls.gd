@@ -61,6 +61,13 @@ static func casings(line: Vector3, seat: Vector3, spans: Array, window: Dictiona
 
 static func log_wall(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, edge: String, finishes: Dictionary,
 		seats: Array[Vector3], line: Vector3, tile: Vector4i, spans: Array, window: Dictionary, headers: Array[AABB]) -> Array:
+	FrameBudget.begin(&"l.log_wall")
+	var x_out: Array = x_log_wall(holder, pieces, catalogue, edge, finishes, seats, line, tile, spans, window, headers)
+	FrameBudget.end(&"l.log_wall")
+	return x_out
+
+static func x_log_wall(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, edge: String, finishes: Dictionary,
+		seats: Array[Vector3], line: Vector3, tile: Vector4i, spans: Array, window: Dictionary, headers: Array[AABB]) -> Array:
 	var faces: Array = []
 	for face: Array in SidePieces.sides_of(edge):
 		var room := str(face[0])

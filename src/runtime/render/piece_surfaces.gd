@@ -69,6 +69,11 @@ static func _same(before: Variant, value: Variant) -> bool:
 	return before == value
 
 static func dress(piece: GeometryInstance3D, values: Dictionary[StringName, Variant]) -> void:
+	FrameBudget.begin(&"p.dress")
+	x_dress(piece, values)
+	FrameBudget.end(&"p.dress")
+
+static func x_dress(piece: GeometryInstance3D, values: Dictionary[StringName, Variant]) -> void:
 	for held: StringName in [&"opaque_material", &"faded_material"]:
 		if piece.has_meta(held) and piece.get_meta(held) is ShaderMaterial:
 			var worn: ShaderMaterial = piece.get_meta(held)

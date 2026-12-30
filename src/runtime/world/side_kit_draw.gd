@@ -39,6 +39,12 @@ func use(pieces: SidePieces) -> void:
 	_looks_done = false
 
 func mesh_of(mesh_name: String, facts: Dictionary) -> Mesh:
+	FrameBudget.begin(&"k.mesh_of")
+	var x_out: Mesh = x_mesh_of(mesh_name, facts)
+	FrameBudget.end(&"k.mesh_of")
+	return x_out
+
+func x_mesh_of(mesh_name: String, facts: Dictionary) -> Mesh:
 	if facts.has("look"):
 		return ModelMeshes.keep(_built, mesh_name, make_mesh.bind(mesh_name, facts))
 	return ModelMeshes.keep(_meshes, mesh_name, make_mesh.bind(mesh_name, facts))
@@ -122,6 +128,12 @@ static func box_sizes(rows: PackedFloat32Array) -> Dictionary:
 	return out
 
 func box_of(mesh_name: String, facts: Dictionary, size: Vector3) -> Mesh:
+	FrameBudget.begin(&"k.box_of")
+	var x_out: Mesh = x_box_of(mesh_name, facts, size)
+	FrameBudget.end(&"k.box_of")
+	return x_out
+
+func x_box_of(mesh_name: String, facts: Dictionary, size: Vector3) -> Mesh:
 	var key := box_key(mesh_name, size)
 	if _cuts.has(key):
 		_take_cut(key)
@@ -185,6 +197,12 @@ static func ended_square(module: Mesh) -> Mesh:
 	return ModelMeshes.named_as(module, core) if core != null else null
 
 func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}, hone: bool = false) -> ShaderMaterial:
+	FrameBudget.begin(&"k.material_of")
+	var x_out: ShaderMaterial = x_material_of(mesh, mesh_name, look, shade, facts, hone)
+	FrameBudget.end(&"k.material_of")
+	return x_out
+
+func x_material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}, hone: bool = false) -> ShaderMaterial:
 	var key: String = "%s|%s|%d" % [mesh_name.trim_suffix(":m"), str(look), shade]
 	if hone:
 		key += "|honed"
@@ -243,6 +261,12 @@ static func worn_look(look: Array, rock: String) -> Array:
 	return worn
 
 static func cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, shells: TileStore, rock: String, line: Vector3) -> Dictionary:
+	FrameBudget.begin(&"k.cave_faces")
+	var x_out: Dictionary = x_cave_faces(groups, meshes, edge, shells, rock, line)
+	FrameBudget.end(&"k.cave_faces")
+	return x_out
+
+static func x_cave_faces(groups: Dictionary, meshes: Dictionary, edge: String, shells: TileStore, rock: String, line: Vector3) -> Dictionary:
 	var outward := Vector3.ZERO
 	for face: Array in SidePieces.sides_of(edge):
 		if shells.owns(str(face[0])):
@@ -284,6 +308,12 @@ static func lining_of(finish: Dictionary, side: String) -> Dictionary:
 	return TypedRead.dict(finish, "faces").get(side, finish)
 
 func wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
+	FrameBudget.begin(&"k.wall_finish")
+	var x_out: ShaderMaterial = x_wall_finish(edge, finishes)
+	FrameBudget.end(&"k.wall_finish")
+	return x_out
+
+func x_wall_finish(edge: String, finishes: Dictionary) -> ShaderMaterial:
 	var faces := SidePieces.sides_of(edge)
 	for face: Array in faces:
 		var room := str(face[0])
@@ -427,6 +457,12 @@ static func knee_brace(tool: SurfaceTool, size: Vector3, beam: float, hand: floa
 		HouseKitCrown._emit_quad(tool, start - depth, end - depth, end + depth, start + depth, normal)
 
 func wall_panel(facts: Dictionary) -> Mesh:
+	FrameBudget.begin(&"k.wall_panel")
+	var x_out: Mesh = x_wall_panel(facts)
+	FrameBudget.end(&"k.wall_panel")
+	return x_out
+
+func x_wall_panel(facts: Dictionary) -> Mesh:
 	var size := Vector3(float(facts["width"]), float(facts["height"]), 1.0 / float(facts["depth"]))
 	var framing: Array = facts.get("framing", ["stud", "brace"] if str(facts["piece"]) == "wall_detail" else [])
 	var glass: Rect2 = facts.get("glass", Rect2())
@@ -478,6 +514,12 @@ func piece_finish(finish: ShaderMaterial, mesh_name: String) -> ShaderMaterial:
 	return frame_material()
 
 func frame_material(paint: String = "") -> ShaderMaterial:
+	FrameBudget.begin(&"k.frame_material")
+	var x_out: ShaderMaterial = x_frame_material(paint)
+	FrameBudget.end(&"k.frame_material")
+	return x_out
+
+func x_frame_material(paint: String = "") -> ShaderMaterial:
 	var key := "house|gate|" + paint
 	if not _materials.has(key):
 		_materials[key] = HouseScans.material_for("timber", paint, Palette.HOUSE_WALL) as ShaderMaterial
@@ -621,6 +663,12 @@ static func shifted_spans(spans: Array, shift: float) -> Array:
 	return spans.map(func(span: Dictionary) -> Dictionary: return span.merged({"from": TypedRead.num(span, "from") + shift, "to": TypedRead.num(span, "to") + shift}, true))
 
 static func spans_beside(pieces: SidePieces, catalogue: MapCatalogue, edge: String, id: String, side: int, line: Vector3, tile: Vector4i, neighbours: Array[String]) -> Array:
+	FrameBudget.begin(&"k.spans_beside")
+	var x_out: Array = x_spans_beside(pieces, catalogue, edge, id, side, line, tile, neighbours)
+	FrameBudget.end(&"k.spans_beside")
+	return x_out
+
+static func x_spans_beside(pieces: SidePieces, catalogue: MapCatalogue, edge: String, id: String, side: int, line: Vector3, tile: Vector4i, neighbours: Array[String]) -> Array:
 	var house_finishes := BuildingIndex.resolved(catalogue, "finishes")
 	var tangent := Vector3.UP.cross(RectIndex.side_normal(side))
 	var beside: Array = []
@@ -714,6 +762,12 @@ static func corner_blocks(joint: Vector3, outward: Vector3, height: float, drop:
 		posts.append(AABB(corner + Vector3(-0.44, height - collar, -0.44), Vector3(0.88, collar, 0.88)))
 
 static func wall_bed(catalogue: MapCatalogue, rooms: PackedStringArray, level: int, seat: float) -> float:
+	FrameBudget.begin(&"k.wall_bed")
+	var x_out: float = x_wall_bed(catalogue, rooms, level, seat)
+	FrameBudget.end(&"k.wall_bed")
+	return x_out
+
+static func x_wall_bed(catalogue: MapCatalogue, rooms: PackedStringArray, level: int, seat: float) -> float:
 	var beds := BuildingIndex.resolved(catalogue, "beds")
 	var layout := catalogue.layout
 	var bed := seat
@@ -724,6 +778,13 @@ static func wall_bed(catalogue: MapCatalogue, rooms: PackedStringArray, level: i
 	return bed
 
 static func join_corner(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, id: String,
+		seat: Vector3, line: Vector3, half: float, stretch: Vector2, spans: Array, bed: float, tile: Vector4i, bases: Array[AABB], finish: Dictionary, neighbours: Array[String]) -> PackedStringArray:
+	FrameBudget.begin(&"k.join_corner")
+	var x_out: PackedStringArray = x_join_corner(holder, pieces, catalogue, id, seat, line, half, stretch, spans, bed, tile, bases, finish, neighbours)
+	FrameBudget.end(&"k.join_corner")
+	return x_out
+
+static func x_join_corner(holder: Node3D, pieces: SidePieces, catalogue: MapCatalogue, id: String,
 		seat: Vector3, line: Vector3, half: float, stretch: Vector2, spans: Array, bed: float, tile: Vector4i, bases: Array[AABB], finish: Dictionary, neighbours: Array[String]) -> PackedStringArray:
 	var relied := PackedStringArray()
 	var side := int(seat.z)
@@ -894,6 +955,12 @@ static func bay_glass(pose: Transform3D, line: Vector3, windows: Array, spans: A
 	return Rect2()
 
 func planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: Vector3, bed: float, finish: Material, bases: Array[AABB], framing: Array, windows: Array, more: Array = []) -> Vector2i:
+	FrameBudget.begin(&"k.planned_panels")
+	var x_out: Vector2i = x_planned_panels(holder, spans, seats, line, bed, finish, bases, framing, windows, more)
+	FrameBudget.end(&"k.planned_panels")
+	return x_out
+
+func x_planned_panels(holder: Node3D, spans: Array, seats: Array[Vector3], line: Vector3, bed: float, finish: Material, bases: Array[AABB], framing: Array, windows: Array, more: Array = []) -> Vector2i:
 	var poses := panel_runs(spans, seats, line, bed, bases)
 	var groups := {}
 	for pose: Transform3D in poses:
@@ -1100,6 +1167,12 @@ func stand_face(holder: Node3D, foot: AABB, normal: Vector3, floor_y: float) -> 
 
 
 func wall_runs(groups: Dictionary, pieces: SidePieces, paired: bool, merged: bool) -> Array[AABB]:
+	FrameBudget.begin(&"k.wall_runs")
+	var x_out: Array[AABB] = x_wall_runs(groups, pieces, paired, merged)
+	FrameBudget.end(&"k.wall_runs")
+	return x_out
+
+func x_wall_runs(groups: Dictionary, pieces: SidePieces, paired: bool, merged: bool) -> Array[AABB]:
 	var runs: Array[AABB] = []
 	for group: String in groups:
 		var row: Array = groups[group]
@@ -1128,6 +1201,13 @@ func wall_runs(groups: Dictionary, pieces: SidePieces, paired: bool, merged: boo
 
 
 func pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, run: AABB,
+		holder: Node3D, design: String, ring: Array, pieces: SidePieces) -> AABB:
+	FrameBudget.begin(&"k.pave_wall")
+	var x_out: AABB = x_pave_wall(catalogue, edge, tile, run, holder, design, ring, pieces)
+	FrameBudget.end(&"k.pave_wall")
+	return x_out
+
+func x_pave_wall(catalogue: MapCatalogue, edge: String, tile: Vector4i, run: AABB,
 		holder: Node3D, design: String, ring: Array, pieces: SidePieces) -> AABB:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
 	if tile.x == 0 or layout == null or not run.has_volume() or pieces.stands_in_earth(edge) or (ring.is_empty() and SidePieces.is_ring(edge)):
@@ -1211,6 +1291,12 @@ static func yard_fence(holder: Node3D, centre: Vector3, normal: Vector3, height:
 	HouseKitCrown.add_beams(holder, "FenceRails", rails, HouseScans.material_for("oak", "664932"))
 
 static func stand_fence(holder: Node3D, pieces: SidePieces, edge: String, tile: Vector4i, catalogue: MapCatalogue, height: float, open_posts := false) -> bool:
+	FrameBudget.begin(&"k.stand_fence")
+	var x_out: bool = x_stand_fence(holder, pieces, edge, tile, catalogue, height, open_posts)
+	FrameBudget.end(&"k.stand_fence")
+	return x_out
+
+static func x_stand_fence(holder: Node3D, pieces: SidePieces, edge: String, tile: Vector4i, catalogue: MapCatalogue, height: float, open_posts := false) -> bool:
 	if catalogue == null:
 		return false
 	var layout := catalogue.layout
@@ -1254,6 +1340,11 @@ static func brow_room(catalogue: MapCatalogue, edge: String, sockets: Dictionary
 	return above if ground - (sockets[house] as Vector2).x >= BROW_DROP else ""
 
 static func rail_brow(holder: Node3D, catalogue: MapCatalogue, edge: String, sockets: Dictionary, seat: Vector3, line: Vector4, tile: Vector4i) -> void:
+	FrameBudget.begin(&"k.rail_brow")
+	x_rail_brow(holder, catalogue, edge, sockets, seat, line, tile)
+	FrameBudget.end(&"k.rail_brow")
+
+static func x_rail_brow(holder: Node3D, catalogue: MapCatalogue, edge: String, sockets: Dictionary, seat: Vector3, line: Vector4, tile: Vector4i) -> void:
 	var above := brow_room(catalogue, edge, sockets)
 	var normal := RectIndex.side_normal(int(seat.z))
 	var along := line.x if absf(normal.z) > 0.5 else -line.z
@@ -1280,6 +1371,12 @@ func carving_of(part: String, pick: int, flat: float) -> Mesh:
 	return _meshes[key]
 
 func add_carving(holder: Node3D, part: String, pick: int, flat: float, rows: PackedFloat32Array, scale: float) -> Vector2i:
+	FrameBudget.begin(&"k.add_carving")
+	var x_out: Vector2i = x_add_carving(holder, part, pick, flat, rows, scale)
+	FrameBudget.end(&"k.add_carving")
+	return x_out
+
+func x_add_carving(holder: Node3D, part: String, pick: int, flat: float, rows: PackedFloat32Array, scale: float) -> Vector2i:
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.mesh = carving_of(part, pick, flat)
@@ -1296,6 +1393,12 @@ func add_carving(holder: Node3D, part: String, pick: int, flat: float, rows: Pac
 	return Vector2i(multi.instance_count, 1)
 
 func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
+	FrameBudget.begin(&"k.build")
+	var x_out: Vector2i = x_build(pieces, node, prepared, catalogue)
+	FrameBudget.end(&"k.build")
+	return x_out
+
+func x_build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: MapCatalogue) -> Vector2i:
 	var house_finishes := BuildingIndex.resolved(catalogue, "finishes")
 	var sockets := BuildingIndex.resolved(catalogue, "sockets")
 	var fences: Dictionary = JsonFile.fixed(StreetDressing.FENCES)
@@ -1530,6 +1633,12 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 const WALLED_READING: String = "_walled"
 
 static func readings(catalogue: MapCatalogue, edges: Array) -> Array:
+	FrameBudget.begin(&"k.readings")
+	var x_out: Array = x_readings(catalogue, edges)
+	FrameBudget.end(&"k.readings")
+	return x_out
+
+static func x_readings(catalogue: MapCatalogue, edges: Array) -> Array:
 	var out: Array = []
 	for edge: String in edges:
 		var rooms := blind_rooms(catalogue, edge)
@@ -1580,12 +1689,23 @@ static func closed_spans(spans: Array) -> Array:
 	return closed
 
 static func edge_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String, walled: bool = false) -> Array:
+	FrameBudget.begin(&"k.edge_spans")
+	var x_out: Array = x_edge_spans(catalogue, pieces, edge, walled)
+	FrameBudget.end(&"k.edge_spans")
+	return x_out
+
+static func x_edge_spans(catalogue: MapCatalogue, pieces: SidePieces, edge: String, walled: bool = false) -> Array:
 	var spans := HouseDoor.laid_spans(catalogue, pieces, edge)
 	if spans.all(func(span: Dictionary) -> bool: return span["kind"] == "wall") or not (walled or closes_edge(catalogue, edge)):
 		return spans
 	return closed_spans(spans)
 
 static func hold_state(holder: Node, catalogue: MapCatalogue, edge: String, relied := PackedStringArray(), closing := PackedStringArray()) -> void:
+	FrameBudget.begin(&"k.hold_state")
+	x_hold_state(holder, catalogue, edge, relied, closing)
+	FrameBudget.end(&"k.hold_state")
+
+static func x_hold_state(holder: Node, catalogue: MapCatalogue, edge: String, relied := PackedStringArray(), closing := PackedStringArray()) -> void:
 	holder.set_meta(CLOSED_META, [edge, side_state(catalogue, edge, relied, closing), relied, closing])
 
 static func outdated(node: Node3D, catalogue: MapCatalogue) -> bool:
@@ -1627,6 +1747,12 @@ static func side_state(catalogue: MapCatalogue, edge: String, relied := PackedSt
 		+ JoinedWalls.whole_on(catalogue, edge) + HouseWays.side_state(catalogue, edge)
 
 func add_open_form(holder: Node3D, whole: MultiMeshInstance3D, mesh_name: String, facts: Dictionary, form: Dictionary, row: Array) -> Vector2i:
+	FrameBudget.begin(&"k.add_open_form")
+	var x_out: Vector2i = x_add_open_form(holder, whole, mesh_name, facts, form, row)
+	FrameBudget.end(&"k.add_open_form")
+	return x_out
+
+func x_add_open_form(holder: Node3D, whole: MultiMeshInstance3D, mesh_name: String, facts: Dictionary, form: Dictionary, row: Array) -> Vector2i:
 	var shapes: Dictionary[String, Mesh] = {}
 	for part: String in form:
 		var own: Dictionary = facts.duplicate()
@@ -1670,6 +1796,12 @@ static func mark_wall(holder: Node, edge_rooms: PackedStringArray) -> void:
 		holder.set_meta(InsideOnly.WALL, edge_rooms)
 
 static func inside_shows(holder: Node, room: String, standing_in: String = "", undrawn_by: Callable = Callable()) -> bool:
+	FrameBudget.begin(&"k.inside_shows")
+	var x_out: bool = x_inside_shows(holder, room, standing_in, undrawn_by)
+	FrameBudget.end(&"k.inside_shows")
+	return x_out
+
+static func x_inside_shows(holder: Node, room: String, standing_in: String = "", undrawn_by: Callable = Callable()) -> bool:
 	return InsideOnly.shows(holder, room, standing_in, undrawn_by)
 
 static func follow_inside(built: Dictionary, room: String, standing_in: String = "", undrawn_by: Callable = Callable()) -> void:

@@ -425,6 +425,12 @@ func shows(edge: int) -> bool:
 	return pieces.stands(edge, catalogue) and pieces.drawn_with(edge, catalogue, _body)
 
 func mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:
+	FrameBudget.begin(&"d.mask_of")
+	var x_out: PackedByteArray = x_mask_of(tile, posed)
+	FrameBudget.end(&"d.mask_of")
+	return x_out
+
+func x_mask_of(tile: Vector4i, posed: Dictionary) -> PackedByteArray:
 	var edges := PackedInt32Array(posed["edges"])
 	var mask := PackedByteArray()
 	mask.resize(edges.size())
@@ -826,6 +832,12 @@ func upload(tile: Vector4i) -> int:
 	return bytes
 
 func upload_steps(tile: Vector4i) -> Array[Callable]:
+	FrameBudget.begin(&"d.upload_steps")
+	var x_out: Array[Callable] = x_upload_steps(tile)
+	FrameBudget.end(&"d.upload_steps")
+	return x_out
+
+func x_upload_steps(tile: Vector4i) -> Array[Callable]:
 	var posed: Dictionary = _fill.posed.get(tile, EMPTY_POSED)
 	if facts_stale(posed):
 		_fill.again(tile)
@@ -853,6 +865,12 @@ func upload_steps(tile: Vector4i) -> Array[Callable]:
 	return steps
 
 func prepared_of(posed: Dictionary) -> Dictionary:
+	FrameBudget.begin(&"d.prepared_of")
+	var x_out: Dictionary = x_prepared_of(posed)
+	FrameBudget.end(&"d.prepared_of")
+	return x_out
+
+func x_prepared_of(posed: Dictionary) -> Dictionary:
 	var prepared: Dictionary = kit_prepared(posed)
 	var courses := BuildingIndex.resolved(catalogue, "courses")
 	if not courses.is_empty():
@@ -867,6 +885,12 @@ func prepared_of(posed: Dictionary) -> Dictionary:
 	return prepared
 
 func _add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictionary, part: Vector2i) -> int:
+	FrameBudget.begin(&"d.add_layer")
+	var x_out: int = x__add_layer(tile, node, key, layer_facts, part)
+	FrameBudget.end(&"d.add_layer")
+	return x_out
+
+func x__add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictionary, part: Vector2i) -> int:
 	var own: bool = bool(layer_facts["own"])
 	var dialled: bool = bool(layer_facts["dialled"])
 	var stride: int = 12 + (0 if own else 4) + (4 if dialled else 0)
@@ -913,6 +937,12 @@ func _add_layer(tile: Vector4i, node: Node3D, key: String, layer_facts: Dictiona
 	return (row[0] as PackedFloat32Array).size() * 4
 
 func _add_bank(tile: Vector4i, node: Node3D, bank: Array) -> int:
+	FrameBudget.begin(&"d.add_bank")
+	var x_out: int = x__add_bank(tile, node, bank)
+	FrameBudget.end(&"d.add_bank")
+	return x_out
+
+func x__add_bank(tile: Vector4i, node: Node3D, bank: Array) -> int:
 	var piece := MeshInstance3D.new()
 	piece.name = "Side_bank"
 	piece.mesh = bank[1]
@@ -934,6 +964,12 @@ func _add_kits(node: Node3D, prepared: Dictionary) -> int:
 	return 0
 
 func _finish_upload(tile: Vector4i, node: Node3D) -> int:
+	FrameBudget.begin(&"d.finish_upload")
+	var x_out: int = x__finish_upload(tile, node)
+	FrameBudget.end(&"d.finish_upload")
+	return x_out
+
+func x__finish_upload(tile: Vector4i, node: Node3D) -> int:
 	mask_kits(node, masks[tile])
 	style_frames(node)
 	node.visible = shown_tile(tile)

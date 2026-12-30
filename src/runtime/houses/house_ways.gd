@@ -128,6 +128,11 @@ static func side_state(catalogue: MapCatalogue, edge: String) -> Array:
 	return state
 
 static func hang_front(holder: Node3D, finish: Dictionary, room: String, centre: Vector3) -> void:
+	FrameBudget.begin(&"h.hang_front")
+	x_hang_front(holder, finish, room, centre)
+	FrameBudget.end(&"h.hang_front")
+
+static func x_hang_front(holder: Node3D, finish: Dictionary, room: String, centre: Vector3) -> void:
 	var part := TypedRead.dict(finish, "part")
 	if TypedRead.text(part, "front") == room:
 		HouseKitCrown.stand_rows(holder, finish, TypedRead.arr(part, "hung"), centre, "PaintedDoor" if TypedRead.arr(part, "ways").is_empty() else "HouseTrade")

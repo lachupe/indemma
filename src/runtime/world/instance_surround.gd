@@ -247,6 +247,12 @@ static func room_ground(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	return Color(str(resolved.get("ground_color", Vocab.ground_colours().get(country, Vocab.ground_colour("FIELD")))))
 
 static func front_land(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> Dictionary:
+	FrameBudget.begin(&"s.front_land")
+	var x_out: Dictionary = x_front_land(catalogue, overlay, space)
+	FrameBudget.end(&"s.front_land")
+	return x_out
+
+static func x_front_land(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var front_room: String = str(layout.front_way(outer_space(layout, space)).get("room", ""))
 	var first: Color = front_ground(catalogue, overlay, space)
@@ -277,6 +283,12 @@ static func front_land(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 	return {"grounds": grounds, "green": green}
 
 static func rock_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array[String]) -> Color:
+	FrameBudget.begin(&"s.rock_of")
+	var x_out: Color = x_rock_of(catalogue, overlay, rooms)
+	FrameBudget.end(&"s.rock_of")
+	return x_out
+
+static func x_rock_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array[String]) -> Color:
 	var families: Dictionary[String, int] = {}
 	var patches: Dictionary[String, Dictionary] = {}
 	for id: String in rooms:
@@ -367,6 +379,12 @@ static func grade_rooms(window: MapWindow, space: StringName, storey: int) -> Ar
 	return [] as Array[String]
 
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
+	FrameBudget.begin(&"s.key_of")
+	var x_out: String = x_key_of(catalogue, window, space, storey)
+	FrameBudget.end(&"s.key_of")
+	return x_out
+
+static func x_key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
 	return "%s|%d|%d|%d|%s|%d|%d|%s|%s|%s|%s" % [space, storey, land_level(window, space, storey), catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
 		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()), ways_in_sight(catalogue, window, space, storey),
@@ -427,6 +445,13 @@ func _keep_made(made: Variant, cache: String) -> void:
 
 static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName, storey: int,
 		name: String) -> Dictionary:
+	FrameBudget.begin(&"s.gather_begin")
+	var x_out: Dictionary = x_gather_begin(catalogue, overlay, window, space, storey, name)
+	FrameBudget.end(&"s.gather_begin")
+	return x_out
+
+static func x_gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName, storey: int,
+		name: String) -> Dictionary:
 	var state: Dictionary = gather_state(catalogue, overlay, space, storey, window.origin, name, body_place(catalogue.layout, space, window.current),
 		left_to_land(window, space))
 	var rooms: Array[String] = state["rooms"]
@@ -451,6 +476,12 @@ static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: St
 		"inside": inside, "left": left}
 
 static func gather_some(state: Dictionary, until: int) -> bool:
+	FrameBudget.begin(&"s.gather_some")
+	var x_out: bool = x_gather_some(state, until)
+	FrameBudget.end(&"s.gather_some")
+	return x_out
+
+static func x_gather_some(state: Dictionary, until: int) -> bool:
 	var catalogue: MapCatalogue = state["catalogue"]
 	var overlay: MapOverlay = state["overlay"]
 	var layout: MapLayout = catalogue.layout
@@ -584,6 +615,12 @@ static func held_in(window: MapWindow, space: StringName) -> Dictionary[String, 
 	return inputs.held_in(space)
 
 static func left_to_land(window: MapWindow, space: StringName) -> Dictionary[String, bool]:
+	FrameBudget.begin(&"s.left_to_land")
+	var x_out: Dictionary[String, bool] = x_left_to_land(window, space)
+	FrameBudget.end(&"s.left_to_land")
+	return x_out
+
+static func x_left_to_land(window: MapWindow, space: StringName) -> Dictionary[String, bool]:
 	var held: Dictionary[String, bool] = held_in(window, space)
 	var left: Dictionary[String, bool] = {}
 	for id: String in held:
@@ -616,12 +653,24 @@ static func footprint_cut(cell: Vector3i, plates: Array[Rect2]) -> Array[Rect2]:
 	return cuts
 
 static func land_of(state: Dictionary, grounds: Array, floors: Array) -> Dictionary:
+	FrameBudget.begin(&"s.land_of")
+	var x_out: Dictionary = x_land_of(state, grounds, floors)
+	FrameBudget.end(&"s.land_of")
+	return x_out
+
+static func x_land_of(state: Dictionary, grounds: Array, floors: Array) -> Dictionary:
 	if not bool(state["land"]):
 		return {}
 	var shown := TypedRead.int_of(state, "land_level", TypedRead.int_of(state, "storey"))
 	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, shown, floors, state["wells"], state.get("overlay") as MapOverlay)
 
 static func job_floors(state: Dictionary, holes: Array[Dictionary]) -> Array:
+	FrameBudget.begin(&"s.job_floors")
+	var x_out: Array = x_job_floors(state, holes)
+	FrameBudget.end(&"s.job_floors")
+	return x_out
+
+static func x_job_floors(state: Dictionary, holes: Array[Dictionary]) -> Array:
 	if not bool(state["land"]):
 		return []
 	var floors := FrameLand.floors_of(holes)
@@ -650,6 +699,12 @@ static func job_floors(state: Dictionary, holes: Array[Dictionary]) -> Array:
 	return floors
 
 static func gather_end(state: Dictionary) -> Dictionary:
+	FrameBudget.begin(&"s.gather_end")
+	var x_out: Dictionary = x_gather_end(state)
+	FrameBudget.end(&"s.gather_end")
+	return x_out
+
+static func x_gather_end(state: Dictionary) -> Dictionary:
 	var catalogue: MapCatalogue = state["catalogue"]
 	var overlay: MapOverlay = state["overlay"]
 	var window: MapWindow = state["window"]
@@ -718,6 +773,11 @@ func _take_made(made: Variant, job: Dictionary) -> void:
 	take(made if made is Dictionary else {}, job)
 
 func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> void:
+	FrameBudget.begin(&"s.restore")
+	x_restore(known, catalogue, window)
+	FrameBudget.end(&"s.restore")
+
+func x_restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> void:
 	var started: int = Time.get_ticks_usec()
 	abandon()
 	clear()
@@ -736,6 +796,12 @@ func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> v
 	take({}, job)
 
 static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> Array:
+	FrameBudget.begin(&"s.ways_in_sight")
+	var x_out: Array = x_ways_in_sight(catalogue, window, space, storey)
+	FrameBudget.end(&"s.ways_in_sight")
+	return x_out
+
+static func x_ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> Array:
 	var land: FrameLandFile = FrameLandFile.of(catalogue)
 	var ways: Array = land.way_out_cells(space)
 	var layout: MapLayout = catalogue.layout
@@ -753,6 +819,13 @@ static func mouth_in_sight(here: Vector2, room: Rect2, side: String) -> bool:
 	return absf(facing.cross(off)) < absf(facing.cross(room.size)) * 0.5 and facing.dot(off) < absf(facing.dot(room.size)) * 0.5
 
 static func way_tiles(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, holes: Array[Dictionary],
+		ways: Array) -> Array[Dictionary]:
+	FrameBudget.begin(&"s.way_tiles")
+	var x_out: Array[Dictionary] = x_way_tiles(catalogue, window, space, storey, holes, ways)
+	FrameBudget.end(&"s.way_tiles")
+	return x_out
+
+static func x_way_tiles(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, holes: Array[Dictionary],
 		ways: Array) -> Array[Dictionary]:
 	var layout: MapLayout = catalogue.layout
 	var tiles: Array[Dictionary] = []
@@ -788,6 +861,12 @@ static func wedge_of(id: String, rect: Rect2, floor_y: float, side: String) -> D
 	return {"room": id, "apex": middle - facing * half_side * WEDGE_BACK, "facing": facing, "side": middle, "floor": floor_y}
 
 static func views_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, wedges: Array[Dictionary]) -> Array[Dictionary]:
+	FrameBudget.begin(&"s.views_of")
+	var x_out: Array[Dictionary] = x_views_of(catalogue, window, space, wedges)
+	FrameBudget.end(&"s.views_of")
+	return x_out
+
+static func x_views_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, wedges: Array[Dictionary]) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var layout: MapLayout = catalogue.layout
 	var front_room: String = str(layout.front_way(outer_space(layout, space)).get("room", ""))
@@ -823,6 +902,11 @@ static func round_place(catalogue: MapCatalogue, window: MapWindow, space: Strin
 	return place
 
 func add_views(wanted: Array) -> void:
+	FrameBudget.begin(&"s.add_views")
+	x_add_views(wanted)
+	FrameBudget.end(&"s.add_views")
+
+func x_add_views(wanted: Array) -> void:
 	if wanted.is_empty() or map_window == null:
 		return
 	var ground: Dictionary = map_window.horizon.world_ground(_catalogue)
@@ -981,6 +1065,11 @@ func update_views() -> void:
 		relief.set_shader_parameter("daylight", float(lighting.hours.get("daylight", 1.0)))
 
 func clear() -> void:
+	FrameBudget.begin(&"s.clear")
+	x_clear()
+	FrameBudget.end(&"s.clear")
+
+func x_clear() -> void:
 	for child: Node in get_children():
 		if child == city:
 			continue
@@ -1012,6 +1101,11 @@ static func keep(made: Dictionary, cache: String) -> Dictionary:
 	return kept
 
 func take(made: Dictionary, job: Dictionary) -> void:
+	FrameBudget.begin(&"s.take")
+	x_take(made, job)
+	FrameBudget.end(&"s.take")
+
+func x_take(made: Dictionary, job: Dictionary) -> void:
 	var taking: int = Time.get_ticks_usec()
 	var cache: String = str(job.get("cache", ""))
 	var kept: Dictionary = _made.get(cache, {})
@@ -1037,7 +1131,9 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		rock.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(rock)
 	if bool(job.get("frame_land", false)):
+		FrameBudget.begin(&"s.frame_land")
 		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, frame_material(looks["ground"]))
+		FrameBudget.end(&"s.frame_land")
 		plant_groves(TypedRead.dict(TypedRead.dict(kept, "land"), "trees"))
 	elif kept["ground"] != null:
 		ground = MeshInstance3D.new()
@@ -1048,8 +1144,12 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		DrawReach.none(ground)
 		ground.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(ground)
+	FrameBudget.begin(&"s.city")
 	city.follow(frame, map_window.origin, _catalogue, threaded)
+	FrameBudget.end(&"s.city")
+	FrameBudget.begin(&"s.waters")
 	waters.take(kept, job)
+	FrameBudget.end(&"s.waters")
 	tufts.add_cover({} if bool(job.get("frame_land", false)) else kept["cover"])
 	add_views(job.get("views", []))
 	faded = false
@@ -1061,6 +1161,11 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		"skies": counts.duplicate(), "rock": kept["rock_points"], "ground": kept["ground_points"]}
 
 func plant_groves(trees: Dictionary) -> void:
+	FrameBudget.begin(&"s.plant_groves")
+	x_plant_groves(trees)
+	FrameBudget.end(&"s.plant_groves")
+
+func x_plant_groves(trees: Dictionary) -> void:
 	for species: String in trees:
 		var piece: String = GROVE_MODELS[species]
 		var mesh := Filler.dressed(piece, "", {}, false)

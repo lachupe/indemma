@@ -391,6 +391,11 @@ static func lapped(boards: Array[AABB], out: Vector3) -> Array[AABB]:
 
 
 static func add_course(holder: Node3D, label: String, boxes: Array[AABB], material: Material) -> void:
+	FrameBudget.begin(&"c.add_course")
+	x_add_course(holder, label, boxes, material)
+	FrameBudget.end(&"c.add_course")
+
+static func x_add_course(holder: Node3D, label: String, boxes: Array[AABB], material: Material) -> void:
 	var beams: Array[Transform3D] = []
 	for box: AABB in boxes:
 		beams.append(Transform3D(Basis.from_scale(box.size), box.get_center()))
@@ -1398,6 +1403,12 @@ static func frame_out(finish: Dictionary, room: String, side: String) -> float:
 
 
 static func ground_frame(finish: Dictionary, room: String, side: String, window: Dictionary) -> Array:
+	FrameBudget.begin(&"c.ground_frame")
+	var x_out: Array = x_ground_frame(finish, room, side, window)
+	FrameBudget.end(&"c.ground_frame")
+	return x_out
+
+static func x_ground_frame(finish: Dictionary, room: String, side: String, window: Dictionary) -> Array:
 	var plan := TypedRead.dict(finish, "plan")
 	var frame := frame_of(finish, room, side)
 	var planned := TypedRead.arr(frame, "way")
@@ -1416,6 +1427,11 @@ static func stand_frame(holder: Node3D, finish: Dictionary, rows: Array, centre:
 
 
 static func stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3, label: String) -> void:
+	FrameBudget.begin(&"c.stand_rows")
+	x_stand_rows(holder, finish, rows, centre, label)
+	FrameBudget.end(&"c.stand_rows")
+
+static func x_stand_rows(holder: Node3D, finish: Dictionary, rows: Array, centre: Vector3, label: String) -> void:
 	var offset := TypedRead.arr(finish, "offset")
 	var pour := Pour.new(true)
 	var shift := centre - Vector3(_as_float(offset[0]), 0.0, -_as_float(offset[1])) * Grid.SIZE
