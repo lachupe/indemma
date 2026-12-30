@@ -13,6 +13,7 @@ var _link: _Study.Link = null
 var _legs: Array[PackedVector3Array] = []
 var _joined: bool = false
 var _walk: Tween = null
+var _ended: bool = false
 var _was := Vector3.INF
 
 func _init(explorer_ports: Contexts, from: _Study, at: Vector3) -> void:
@@ -83,7 +84,10 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 			var placed: PackedVector3Array = []
 			for point: Vector3 in leg:
 				placed.append(base + point)
-			if not ahead.is_empty() and ahead[-1][-1].distance_to(placed[0]) < 0.01:
+			if ahead.is_empty():
+				placed.insert(0, figure.position)
+				ahead.append(placed)
+			elif ahead[-1][-1].distance_to(placed[0]) < 0.01:
 				var run: PackedVector3Array = ahead[-1]
 				run.append_array(placed.slice(1))
 				ahead[-1] = run
@@ -91,6 +95,7 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 				ahead.append(placed)
 	_link = taken
 	_legs = ahead
+	_ended = false
 	_next_leg(figure)
 	var way: Vector3 = _heading(figure.position)
 	figure.face_towards(way)
@@ -98,6 +103,23 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 
 func walked_link(figure: EntityView) -> _Study.Link:
 	return _link if _walk != null and figure.motion == _walk and _walk.is_running() else null
+
+func path() -> Array[PackedVector3Array]:
+	return _legs.duplicate()
+
+func due(figure: EntityView) -> Vector3:
+	if walked_link(figure) != null:
+		return along(_legs[0], pace * _walk.get_total_elapsed_time())
+	return _legs[-1][-1] if _ended else Vector3.INF
+
+static func along(line: PackedVector3Array, metres: float) -> Vector3:
+	var left: float = metres
+	for k: int in line.size() - 1:
+		var length: float = line[k].distance_to(line[k + 1])
+		if left < length:
+			return line[k].lerp(line[k + 1], left / length)
+		left -= length
+	return line[-1]
 
 func left_to_walk(figure: EntityView) -> float:
 	var metres: float = 0.0
@@ -123,12 +145,14 @@ func _next_leg(figure: EntityView) -> void:
 		at = point
 	figure.move_path(leg, metres / pace)
 	_walk = figure.motion
-	if _legs.size() < 2:
-		return
+	var then: Callable = _cross_fold if _legs.size() > 1 else _end
 	if figure.motion == null:
-		_cross_fold(figure)
+		then.call(figure)
 	else:
-		figure.motion.finished.connect(_cross_fold.bind(figure))
+		figure.motion.finished.connect(then.bind(figure))
+
+func _end(_figure: EntityView) -> void:
+	_ended = true
 
 func _cross_fold(figure: EntityView) -> void:
 	var offset: Vector3 = _legs[1][0] - _legs[0][-1]

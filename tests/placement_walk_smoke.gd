@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 const SmallWorld = preload("res://tests/small_world.gd")
 const _Study = preload("res://tools/placement_walk/study.gd")
 const _Guide = preload("res://tools/placement_walk/guide.gd")
+const _StudyWalker = preload("res://tools/placement_walk/study_walker.gd")
 
 const FOOT: float = 0.45
 const STRAY: float = 0.1
@@ -88,7 +89,7 @@ func run() -> void:
 	await settle()
 	check(app.actor.global_position.is_equal_approx(stop("5")), "a jump stands on the room's stop")
 	check(not app.window.visible and guide.stage.visible, "the study is drawn and today's rooms are not")
-	leap_checks()
+	measure_checks()
 	await walk_checks()
 	await turn_checks()
 	await fold_checks()
@@ -123,35 +124,68 @@ func go(way: String, to: String) -> void:
 	app.navigator.move_key(way, false)
 	check_eq(app.body_view.body_room, to, "the key %s goes where the map's exit goes" % way)
 
-func leaps_by(moved: float, covered: float, timed: float) -> bool:
-	return moved > minf(covered, timed) + STRAY
+func measure_checks() -> void:
+	var bent: PackedVector3Array = [Vector3.ZERO, Vector3(10, 0, 0), Vector3(10, 0, 0), Vector3(10, 0, 10)]
+	var due: Vector3 = _StudyWalker.along(bent, 15.0)
+	check(due.is_equal_approx(Vector3(10, 0, 5)), "fifteen metres along a bent way lie behind its bend: %v" % due)
+	check(due.distance_to(Vector3(10, 0, 8)) > STRAY and due.distance_to(Vector3(7.5, 0, 2.5)) > STRAY, "a skip ahead and a cut corner are both off it")
+	check(_StudyWalker.along(bent, 99.0).is_equal_approx(Vector3(10, 0, 10)), "and it ends at its end")
 
-func leap_checks() -> void:
-	check(not leaps_by(5.6, 5.6, 5.6), "a long frame's whole step is no leap")
-	check(leaps_by(5.6, 5.6, 0.8), "a jump ahead on the way is one")
-	check(leaps_by(156.0, 1.0, 200.0), "and so is a fold, however long its frame")
+func off_lines(point: Vector3, links: Array[_Study.Link]) -> float:
+	var least: float = INF
+	for link: _Study.Link in links:
+		for leg: PackedVector3Array in link.legs:
+			for k: int in leg.size() - 1:
+				least = minf(least, Geometry3D.get_closest_point_to_segment(point, leg[k], leg[k + 1]).distance_to(point))
+	return least
 
-func follow(what: String, links: Array[_Study.Link], leaps: int = 0) -> void:
+func path_checks(what: String, legs: Array[PackedVector3Array], links: Array[_Study.Link]) -> void:
+	var astray: PackedStringArray = []
+	for n: int in legs.size():
+		for k: int in legs[n].size() - 1:
+			var from: Vector3 = legs[n][k] - guide.walker.base
+			var to: Vector3 = legs[n][k + 1] - guide.walker.base
+			var beside: bool = n == 0 and k == 0 and off_lines(from, links) > STRAY
+			if beside and to.distance_to(links[0].legs[0][0]) < STRAY:
+				continue
+			for point: Vector3 in [from, from.lerp(to, 0.5), to]:
+				if off_lines(point, links) > STRAY:
+					astray.append("leg %d from %v to %v: %v is %.2f m off, %.2f allowed" % [n, from, to, point, off_lines(point, links), STRAY])
+	check(astray.is_empty(), "%s: the way taken is the way drawn %s" % [what, "; ".join(astray.slice(0, 3))])
+
+func follow(what: String, links: Array[_Study.Link], folds: int = 0) -> void:
 	check(app.actor.moving(), what + ": the way is walked")
+	var legs: Array[PackedVector3Array] = guide.walker.path()
+	check_eq(legs.size(), folds + 1, what + ": the way has its folds")
+	path_checks(what, legs, links)
+	check(guide.walker.due(app.actor).distance_to(app.actor.global_position) < STRAY, what + ": the walk begins where the figure stands")
+	var crossed: Array[Vector3] = []
+	var note: Callable = func(offset: Vector3) -> void: crossed.append(offset)
+	guide.walker.folded.connect(note)
 	var worst: float = 0.0
-	var leapt: int = 0
-	var was: Vector3 = app.actor.global_position
+	var strays: PackedStringArray = []
+	var frame: int = 0
 	var until: int = Time.get_ticks_msec() + 30000
-	var left: float = guide.walker.left_to_walk(app.actor)
 	while app.actor.moving() and Time.get_ticks_msec() < until:
-		var timed: float = guide.walker.pace * root.get_process_delta_time()
 		await process_frame
+		frame += 1
 		var at: Vector3 = app.actor.global_position
-		var covered: float = left - guide.walker.left_to_walk(app.actor)
-		leapt += 1 if leaps_by(at.distance_to(was), covered, timed) else 0
-		left -= covered
-		was = at
+		var due: Vector3 = guide.walker.due(app.actor)
+		if at.distance_to(due) > STRAY:
+			strays.append("frame %d of %.3f s, %d folds passed, %.3f s into the leg at %.1f m/s: at %v, due at %v, %.2f m apart, %.2f allowed" % [
+				frame, root.get_process_delta_time(), crossed.size(), app.actor.motion.get_total_elapsed_time() if app.actor.motion != null else -1.0,
+				guide.walker.pace, at - guide.walker.base, due - guide.walker.base, at.distance_to(due), STRAY])
 		var least: float = INF
 		for link: _Study.Link in links:
 			least = minf(least, study.floor_gap(link, at - guide.walker.base))
 		worst = maxf(worst, least)
+	guide.walker.folded.disconnect(note)
+	check(strays.is_empty(), "%s: the figure is where its walk has brought it, %d of %d frames not: %s" % [what, strays.size(), frame, "; ".join(strays.slice(0, 3))])
+	check_eq(crossed.size(), folds, what + ": the walk jumps at its folds only")
+	for k: int in mini(crossed.size(), legs.size() - 1):
+		var offset: Vector3 = legs[k + 1][0] - legs[k][-1]
+		check(crossed[k].distance_to(offset) < STRAY and offset.length() > Grid.SIZE, "%s: fold %d jumps %v, drawn %v" % [what, k, crossed[k], offset])
 	check(worst <= FOOT, "%s: the feet stay on a floor, worst %.2f m" % [what, worst])
-	check_eq(leapt, leaps, what + ": the walk leaps only at its fold")
 	check(app.actor.global_position.distance_to(stop(app.body_view.body_room)) < 0.05, what + ": the walk ends on the room's stop")
 
 func walk_checks() -> void:
@@ -213,6 +247,15 @@ func leave_checks() -> void:
 	await follow("up the stair after a jump", [study.link_of("6", "70", "up")], 1)
 	go("down", "6")
 	await follow("and down", [study.link_of("70", "6", "down")], 1)
+	arrive("5")
+	app.actor.stroll(app.actor.position + Vector3(0.0, 0.0, 3.0), 1.0, 0.1)
+	go("west", "1")
+	go("north", "3")
+	await follow("two steps from beside the stop", [study.link_of("5", "1", "west"), study.link_of("1", "3", "north")])
+	arrive("5")
+	go("west", "1")
+	arrive("6")
+	check(not guide.walker.due(app.actor).is_finite(), "a walk cut short has no end to be at")
 	arrive("5")
 	guide.walker.pace = SLOW
 	go("west", "1")

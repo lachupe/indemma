@@ -7,6 +7,7 @@ const _Guide = preload("res://tools/placement_walk/guide.gd")
 const REFUSED: int = 2
 const FAILED: int = 1
 const FOOT: float = 0.5
+const STRAY: float = 0.1
 const REST_FRAMES: int = 45
 const BEND: float = 30.0
 const BENDS_MOST: int = 4
@@ -19,6 +20,7 @@ var study := _Study.new()
 var out: String = ""
 var steps: Array[Dictionary] = []
 var failures: PackedStringArray = []
+var folds: int = 0
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -47,6 +49,7 @@ func run() -> void:
 	app.persist_settings = false
 	offline = _Guide.take_offline(app)
 	guide = _Guide.new(app, study)
+	guide.walker.folded.connect(func(_offset: Vector3) -> void: folds += 1)
 	guide.walker.pace = clampf(HeadlessWorld.argument("pace", "6").to_float(), 1.0, 60.0)
 	root.add_child(app)
 	app.readers.use_clock(offline.clock)
@@ -136,6 +139,7 @@ func _step(way: String) -> bool:
 	var link: _Study.Link = study.link_of(from, to, way) if study.has(from) and study.has(to) else null
 	var walkable: bool = link != null and link.walkable()
 	var name: String = "%02d-%s-%s-%s" % [steps.size(), from, way, to]
+	folds = 0
 	app.navigator.move_key(way, false)
 	if app.body_view.body_room != to:
 		failures.append("%s: the client stands in %s" % [name, app.body_view.body_room])
@@ -148,6 +152,8 @@ func _step(way: String) -> bool:
 		failures.append("%s: %s" % [name, "a drawn way was not walked" if walkable else "walked where no floor is drawn"])
 	var worst: float = 0.0
 	var worst_at := Vector3.ZERO
+	var strayed: float = 0.0
+	var strayed_at: String = ""
 	var metres: float = guide.walker.left_to_walk(app.actor)
 	var most: float = metres / guide.walker.pace * 2.0 + 10.0
 	var bends: PackedVector3Array = _bends(link) if walkable else PackedVector3Array()
@@ -161,6 +167,11 @@ func _step(way: String) -> bool:
 			if gap > worst:
 				worst = gap
 				worst_at = at
+			var due: Vector3 = guide.walker.due(app.actor)
+			var off: float = due.distance_to(app.actor.global_position)
+			if off > strayed:
+				strayed = off
+				strayed_at = "at %v, due at %v, %.2f m apart, %.2f m allowed, %.3f s into the step" % [at, due - guide.walker.base, off, STRAY, seconds]
 		if not bends.is_empty() and at.distance_to(bends[0]) < 1.0:
 			bends.remove_at(0)
 			await _picture("%s-bend%d" % [name, TypedRead.arr(told, "pictures").size() + 1], told)
@@ -169,6 +180,12 @@ func _step(way: String) -> bool:
 	told["worst_gap_m"] = snappedf(worst, 0.001) if worst < INF else -1.0
 	if walkable and worst > FOOT:
 		failures.append("%s: the feet left the floor at %v" % [name, worst_at])
+	told["worst_stray_m"] = snappedf(strayed, 0.001) if strayed < INF else -1.0
+	told["folds"] = folds
+	if walkable and strayed > STRAY:
+		failures.append("%s: the figure left its way: %s" % [name, strayed_at])
+	if walkable and folds != link.legs.size() - 1:
+		failures.append("%s: %d folds, the way has %d" % [name, folds, link.legs.size() - 1])
 	if app.actor.moving():
 		failures.append("%s: still walking after %.0f s" % [name, seconds])
 	if study.has(to) and app.actor.global_position.distance_to(guide.walker.player_spot(to, "")) > 0.05:
