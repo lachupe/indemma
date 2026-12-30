@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Moria"
 verification: {"scenario": "Under rock the floor 0, 3 and 7 body lengths away is lighter than before; houses, open sky and backdrop unchanged"}
 topic_plan: "self"
 fast_check: "lighting_smoke"
 deep_check: "landing gate"
+implementers: ["8d4accec-9c08-5e32-94ed-04f5d44ea98e", "Moria"]
+stage: "in-progress"
+branch: "fix/lantern-brighter-1230"
+worktree: "mume3d-moria-gate-1229"
+assignment: {"session": "8d4accec-9c08-5e32-94ed-04f5d44ea98e", "name": "Moria", "machine": "archalpha", "worktree": "mume3d-moria-gate-1229", "branch": "fix/lantern-brighter-1230", "started": "2026-12-30T13:12:40Z"}
 ---
 
 # FIX.2415 — The light the player carries under rock is one step brighter
