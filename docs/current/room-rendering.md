@@ -365,7 +365,8 @@ on neighbouring cells meet, a room a hand drew narrower keeping its size while i
 rectangle (`MapLayout.scale_of()`), so one building's rooms stand one height under one lid. The building's key is its lowest room id. Every roofed group has a lid whatever its size, except a group in
 rock (`under_rock()`: its ways lead only to rooms under rock), a group with a room of its own under rock (`sunk()`), a
 town's streets (`streets()`, whose off-street groups are buildings of their own), a room up a tree (its canopy roofs it)
-and `lidless()` rooms. `building` in the overlay puts a room in or out by hand. The index is lazy: only the window's
+and `lidless()` rooms. Inside an instance rooms do not join through their exits, so the streets are looked for over
+the exits (`on_street()`): a street room there has no lid of its own either. `building` in the overlay puts a room in or out by hand. The index is lazy: only the window's
 rooms are asked.
 
 **The lid** (`MapRoof.build()`): one ridge per building the long way, a gable where the ridge reaches the footprint's
