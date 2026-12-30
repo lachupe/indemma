@@ -226,7 +226,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	var room_hole := Rect2()
 	var up: Dictionary = view.anchors.get("exit:up", {})
 	if "up" in view.vertical_exits and WayShape.drawn_room_end(up) and WayShape.top_of(up, "up") > edge - 0.4:
-		room_hole = opening_for(WayShape.stairwell_rect("up", up))
+		room_hole = opening_for(WayShape.stairwell_rect("up", up), up)
 	var skirts: Array[float] = []
 	var seam_skirts: Array[float] = [-1.0, -1.0, -1.0, -1.0]
 	var relief: PackedFloat32Array = view.ground_facts.relief
@@ -1219,17 +1219,18 @@ static func box_in(mesh_view: MeshInstance3D, room: Node3D) -> AABB:
 		walk = walk.get_parent()
 	return into * mesh_view.mesh.get_aabb()
 
-static func opening_for(stairs: Rect2) -> Rect2:
+static func opening_for(stairs: Rect2, up: Dictionary) -> Rect2:
 	var half: float = Grid.SIZE / 2.0
+	var snap: Vector3 = WayShape.back_of(up).get_scale() * SIDE_SNAP
 	var grown: Rect2 = stairs.grow(WayShape.opening_margin())
 	var x0: float = clampf(grown.position.x, -half, half)
 	var z0: float = clampf(grown.position.y, -half, half)
 	var x1: float = clampf(grown.end.x, -half, half)
 	var z1: float = clampf(grown.end.y, -half, half)
-	if x0 - -half < SIDE_SNAP: x0 = -half
-	if half - x1 < SIDE_SNAP: x1 = half
-	if z0 - -half < SIDE_SNAP: z0 = -half
-	if half - z1 < SIDE_SNAP: z1 = half
+	if x0 - -half < snap.x: x0 = -half
+	if half - x1 < snap.x: x1 = half
+	if z0 - -half < snap.z: z0 = -half
+	if half - z1 < snap.z: z1 = half
 	if x1 - x0 < 0.5 or z1 - z0 < 0.5:
 		return Rect2()
 	return Rect2(x0, z0, x1 - x0, z1 - z0)
@@ -2517,8 +2518,6 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		for s: int in range(COURSES):
 			var z0: float = -half + Grid.SIZE * s / COURSES
 			var z1: float = -half + Grid.SIZE * (s + 1) / COURSES
-			if not spans_hold(side_spans(hole, side), (z0 + z1) / 2.0):
-				continue
 			var marks: PackedFloat32Array = [z0, (z0 + z1) / 2.0, z1] if broken else PackedFloat32Array([z0, z1])
 			for m: int in range(marks.size() - 1):
 				var za: float = marks[m]
@@ -2669,12 +2668,6 @@ static func add_springing_ribs(surface: SurfaceTool, plan: Dictionary, uv: Vecto
 				var toward := Vector3(signf(end - (a + b) / 2.0), 0.0, 0.0)
 				quad(surface, Vector3(end, low, outer), Vector3(end, low, inner), Vector3(end, top, far),
 					Vector3(end, edge, outer), toward, colour * 0.85, uv)
-
-static func spans_hold(spans: Array[Vector2], at: float) -> bool:
-	for span: Vector2 in spans:
-		if at > span.x and at < span.y:
-			return true
-	return false
 
 static func vault_feet(plan: Dictionary, hole: Rect2) -> Array[Array]:
 	var half: float = Grid.SIZE / 2.0

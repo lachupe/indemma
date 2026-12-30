@@ -65,7 +65,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var model: String = "" if arrow_only else chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
 	var ledge := KitStair.ledge_kit(view.catalogue_of(), view.id, direction, view.wall_kit, size) if kind == "stairs" and material == "stone" and not arrow_only else ""
 	var stair_kit := view.stair_kit() if ledge.is_empty() else ledge
-	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not (KitStair.words_keep_model(stair_kit) and asked_for(model, room_words(view))) \
+	var of_kit: bool = not arrow_only and hand_model(view, direction).is_empty() and not (KitStair.words_keep_model(stair_kit) and asked_for(model, room_words(view)) and not KitStair.called_fine(anchor)) \
 		and KitStair.draws(stair_kit, kind, material, WayMouth.finish_of(anchor), reach, size, direction == "up")
 	var carved_rail := not arrow_only and (kind == "winding" or (kind == "stairs" and material == "wood")) \
 		and WayMouth.finish_of(anchor) == WayShape.FINISHED and hand_model(view, direction).is_empty() and str(anchor.get("way_model", "")).is_empty() \
@@ -81,7 +81,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	if not model.is_empty():
 		anchor = anchor.duplicate()
 		anchor["way_model"] = model
-	var returning := of_kit and stair_kit == KitStair.OWN and KitStair.has_return(stair_kit, size, direction, anchor, room_words(view))
+	var returning := of_kit and stair_kit == KitStair.OWN and KitStair.has_return(stair_kit, size, view.id, direction, anchor)
 	var walled: bool = kit and view.in_rock() and not of_kit
 	var walls: String = view.masonry if WallKits.packs().has(view.masonry) else family
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s|%s|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
