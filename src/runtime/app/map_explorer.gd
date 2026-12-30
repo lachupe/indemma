@@ -877,13 +877,13 @@ func process_frame_work(delta: float) -> void:
 		input_controller._context_button = MOUSE_BUTTON_NONE
 	var eye: Camera3D = get_viewport().get_camera_3d()
 	texture_stream.tick(eye)
-	var seen: float = NAN
+	var heading: float = NAN
 	if eye != null:
 		var ahead: Vector3 = -eye.global_transform.basis.z
 		if Vector2(ahead.x, ahead.z).length_squared() > 0.0001:
-			seen = fposmod(atan2(ahead.x, -ahead.z), TAU)
-			hud.minimap.set_compass(seen)
-	hud.minimap.look_towards(fps.bearing() if first_person else (seen if camera_controller.mode() == CameraController.THIRD_PERSON else NAN))
+			heading = fposmod(atan2(ahead.x, -ahead.z), TAU)
+			hud.minimap.set_compass(heading)
+	hud.minimap.look_towards(fps.bearing() if first_person else (heading if camera_controller.mode() == CameraController.THIRD_PERSON else NAN))
 	camera_controller.keep_map_pointer(get_tree())
 	world_hover.update(contexts, commands, thing_card, ground_loot, room_context, camera_controller.look.looking)
 	zones.hover(world_hover.zone, get_viewport().get_mouse_position())
