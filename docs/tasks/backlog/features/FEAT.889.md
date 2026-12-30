@@ -110,3 +110,7 @@ Mine stair on paper (storage/durins-gate-1229/gate-stair): an offset flight of 4
 ## Note 2026-12-30
 
 Architect, 30 December 03:46: mine stair adopted as design candidate (offset flight, working face 2 x 2, upper walkways round an open well). The two-storey jump is an explicit engine hold: no global rule change, no build this round. For any future Gate trial the Warehouse arrival stands at east 87.0, 4 m east of its proposed centre, to pass from the junction stop. Existing drawings stay. Paper batch closed; Copper Road lowering still held for review. State: storage/durins-gate-1229/RESUME.md.
+
+## Note 2026-12-30
+
+Gate trial, 30 December: first and independent second review done (storage/durins-gate-1229/review-4.md), tip dca77893e5. Architect 08:59: 'south mouth' means the plaza's mouth toward the bend, still a wall; the one picture batch shows the hall's south passage in High and eye, and the plaza looking south in High labelled as the BEFORE view. No new mouth is added to the trial. The picture run waits for the release owner's word, 0.6.0 is still a draft.
