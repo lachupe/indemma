@@ -673,9 +673,13 @@ class Pour:
 
 	func mesh_of(key: String) -> ArrayMesh:
 		if not meshes.has(key):
+			var x := Time.get_ticks_usec()
 			var sheet: Sheet = pressed[key] if pressed.has(key) else Sheet.new(self, key)
+			HouseKitParts.x_add("sheet", x)
+			x = Time.get_ticks_usec()
 			pressed.erase(key)
 			meshes[key] = sheet.mesh(only_shown)
+			HouseKitParts.x_add("mesh", x)
 			ModelMeshes.mark(meshes[key], waits)
 		return meshes[key]
 
@@ -861,7 +865,10 @@ class Panes:
 static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour, panes: Panes, icon: PortalIcon = null,
 		stock: HouseKitParts.Stock = HouseKitParts.Stock.new()) -> void:
 	var placements := TypedRead.arr(src, "placements")
+	var x := Time.get_ticks_usec()
 	var filled := HouseKitParts.fill(src, stock)
+	HouseKitParts.x_add("fill", x)
+	x = Time.get_ticks_usec()
 	if not stock.parts_short.is_empty():
 		return
 	var levels := detail_levels()
@@ -874,6 +881,8 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 		var row := TypedRead.dict_of(placements[laid.rows[0]])
 		var held_by := TypedRead.text(row, "part")
 		(foot if held_by in GROUND_PARTS or laid.material == GROUND_STONE else body).lay(laid, curtain_wall(src, row))
+	HouseKitParts.x_add("shift", x)
+	x = Time.get_ticks_usec()
 	for at: int in placements.size():
 		var p := TypedRead.dict_of(placements[at])
 		var sz: Vector3 = _as_vec3(p.get("size"))
@@ -919,7 +928,10 @@ static func append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour,
 				held = pour.only_near
 			elif level == TypedRead.int_of(levels, "middle"):
 				held = pour.near_middle
+		var y := Time.get_ticks_usec()
 		_emit_piece(pour.tool_of(mat_name, colour, held, stands), p, part, kind, sz, pose, stock)
+		HouseKitParts.x_add("emit", y)
+	HouseKitParts.x_add("emit_loop", x)
 
 
 static func walls_a_room(src: Dictionary) -> bool:

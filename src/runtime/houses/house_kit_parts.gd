@@ -14,6 +14,12 @@ enum Level { BOTH, FAR, RELIEF, FORM }
 const LEVEL_ERRORS: Array[float] = [0.02, 0.045]
 
 
+static var x_t: Dictionary = {}
+
+static func x_add(name: String, from: int) -> void:
+	var had: int = x_t.get(name, 0)
+	x_t[name] = had + Time.get_ticks_usec() - from
+
 class Laid:
 	extends RefCounted
 
@@ -440,13 +446,21 @@ static func _filled(plan: Dictionary, stock: Stock) -> Fill:
 	var out := Fill.new()
 	var rows := TypedRead.arr(plan, "placements")
 	var kit := kit_of(plan)
+	var x := Time.get_ticks_usec()
 	var bays := bays_in(rows)
+	x_add("bays_in", x)
+	x = Time.get_ticks_usec()
 	for key: String in bays:
 		_fill_bay(out, rows, bays[key], kit, stock)
+	x_add("fill_bay", x)
+	x = Time.get_ticks_usec()
 	_fill_stacks(out, rows, kit, stock)
+	x_add("stacks", x)
+	x = Time.get_ticks_usec()
 	for at: int in rows.size():
 		if not out.taken.has(at):
 			_fill_piece(out, at, plan, kit, stock)
+	x_add("pieces", x)
 	return out
 
 

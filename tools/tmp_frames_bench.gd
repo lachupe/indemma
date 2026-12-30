@@ -31,5 +31,7 @@ func run() -> void:
 			for surface: int in mesh.get_surface_count():
 				sum.update(var_to_bytes(mesh.surface_get_arrays(surface)))
 		print("BENCH turn=%d walls=%d nodes=%d ms=%.1f sum=%s" % [turn, walls.size(), holder.get_child_count(), took / 1000.0, sum.finish().hex_encode().left(16)])
+		print("SPLIT ", HouseKitParts.x_t)
+		HouseKitParts.x_t.clear()
 		holder.free()
 	quit(0)
