@@ -203,6 +203,46 @@ class TheVoteCutsNoTimberFromRock(unittest.TestCase):
                 self.assertEqual(wear.renewal(w, "1", "1", "worked", "", "", "mannish")[0], mine)
 
 
+class RockIsNeverLent(unittest.TestCase):
+    def test_a_rock_kit_casts_no_ballot_in_its_building(self):
+        w = World({"1": {}, "2": {}})
+        for rock in ("cut_rock", "dwarven_hewn", "dwarven_cut"):
+            kits = {"1": rock, "2": "bree_stone_blind"}
+            with mock.patch.object(wear, "renewed_alone", lambda _w, rid, *_said, held=kits: (held[rid], "", "")), \
+                    mock.patch.object(wear, "state_of", return_value=""):
+                self.assertEqual(wear.building_vote(w, ["1", "2"])[0], "bree_stone_blind", rock)
+
+    def test_boards_stay_boards_in_a_building_that_holds_a_room_of_rock(self):
+        w = World({"1": {}, "2": {}})
+        kits = {"1": "bree_board_blind", "2": "cut_rock"}
+        with mock.patch.object(wear, "renewed_alone", lambda _w, rid, *_said, held=kits: (held[rid], "", "")), \
+                mock.patch.object(wear, "joins_building", return_value=True), \
+                mock.patch.object(wear, "building_wear", return_value=("bree_stone_blind", "stone")), \
+                mock.patch.object(wear, "building_first", return_value="1"), \
+                mock.patch.object(wear, "building_rooms", return_value=["1", "2"]), \
+                mock.patch.object(wear, "state_of", return_value=""):
+            self.assertEqual(wear.renewal(w, "1", "1", "worked", "", "", "mannish")[0], "bree_board_blind")
+
+    def drawn(self, mine, words=""):
+        lender = {"wall_kit": "numenorean", "materials": {"walls": "hewn_rock", "how": {"walls": "stated"}}}
+        w = World({"1": mine, "2": lender}, words={"1": words, "2": "This cellar was cut into the rock."})
+        return wear.renewed_alone(w, "1", "2", "worked", "numenorean", "", "numenorean")[0]
+
+    def test_rock_walls_and_words_lent_by_another_room_leave_a_built_wall(self):
+        borrowed = {"walls": "hewn_rock", "how": {"walls": "building"}}
+        got = self.drawn({"masonry": "worked", "materials": borrowed})
+        self.assertNotIn(wall_kits.row(got).get("stone"), ("hewn", "rock"), got)
+        self.assertTrue(got)
+
+    def test_a_room_with_no_masonry_that_loses_lent_rock_stays_a_cave(self):
+        got = self.drawn({"materials": {"walls": "hewn_rock", "how": {"walls": "building"}}})
+        self.assertEqual(got, wall_kits.cave_face())
+
+    def test_a_room_whose_own_words_say_rock_keeps_it(self):
+        got = self.drawn({"masonry": "worked", "materials": {"walls": "hewn_rock", "how": {"walls": "stated"}}}, "A cellar cut into the rock.")
+        self.assertEqual(got, "cut_rock")
+
+
 class SaidStoneStays(unittest.TestCase):
     def test_dressed_stone_in_a_rooms_own_words_is_not_outvoted_by_timber_neighbours(self):
         stone = {"materials": {"walls": "dressed_stone", "how": {"walls": "stated"}}}

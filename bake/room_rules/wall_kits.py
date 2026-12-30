@@ -277,6 +277,10 @@ def natural_face(people, words):
     return str(kits_of["worked" if worked else "rough"])
 
 
+def cave_face():
+    return str(part("retired")["natural_face"]["rough"])
+
+
 def dwarven_room_rock(kit, name, description):
     reads.touch(part_token("dwarven_default"))
     if kit not in table().get("dwarven_default", {}).values():
