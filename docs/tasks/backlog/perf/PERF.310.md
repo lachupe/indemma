@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 verification: {"scenario": "Switch the whole-map view off and on in Bree with an open gate: no door leaf is built again and the switch takes less time than before"}
 topic_plan: "self"
 fast_check: "layout_exits_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "integration/nonbake-1230d"
+worktree: "mume3d-hs-key"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:45:21Z"}
 ---
 
 # PERF.310 — Turning the whole-map view on or off in a dense town rebuilds the shut gates' leaves for ways that are not shown
