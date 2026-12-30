@@ -95,22 +95,7 @@ func run() -> void:
 	print("great_way_gate_smoke: %d triangles, aim under %d" % [built.triangles(), AIM_TRIANGLES])
 	print("great_way_gate_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "ok"])
 	built.root.free()
-	_check_colonnade(data)
-	print("great_way_gate_smoke: %d checks with the piers, %s" % [checks_run, "FAILED" if failed else "ok"])
 	end_test(1 if failed else 0)
-
-
-func _check_colonnade(data: Dictionary) -> void:
-	var built := _Gate.build(data, 34357, false, true)
-	var soup := Soup.new()
-	for child: Node in built.root.get_children():
-		var instance := child as MeshInstance3D
-		if instance != null:
-			_pour(soup, instance.mesh as ArrayMesh, instance.transform)
-	print("great_way_gate_smoke: %d triangles with the piers" % built.triangles())
-	_check_walks(soup)
-	_check_pictures(built, soup)
-	built.root.free()
 
 
 func _pour(soup: Soup, mesh: ArrayMesh, xform: Transform3D) -> void:

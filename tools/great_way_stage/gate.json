@@ -16,7 +16,7 @@
     "joint": [0.12,0.11,0.1],
     "plaza": [1.0,1.0,1.0]
   },
-  "slabs": {"long":3.2,"wide":1.9,"joint":0.035},
+  "slabs": {"long":3.2,"wide":1.9,"joint":0.02},
   "roughness": {"granite":0.45,"gabbro":0.35,"marble":0.4,"plaza":0.4},
   "bounds": {"west":-32.0,"east":64.0,"half":32.0,"high":46.0},
   "stair": {"foot":0.0,"top":32.0,"rise":0.2,"tread":0.6,"steps":23,"landing":4.4,"width":60.0,"cheek":2.0,"cheek_high":0.6,"wear":0.025,"lane":10.0,"nose":0.05,"edge":0.1,"tread_tone":0.78,"lip":0.05},
@@ -51,10 +51,9 @@
   ],
   "pictures": [
     {"name":"hall-east","from":34357,"kind":"game","stand":[-16,0,0],"eye":[-16,0,1.7],"look":[0,0,0]},
-    {"name":"hall-east-slabs","from":34357,"slabs":true,"kind":"game","stand":[-16,0,0],"eye":[-16,0,1.7],"look":[0,0,0]},
-    {"name":"hall-east-piers","from":34357,"colonnade":true,"kind":"game","stand":[-16,0,0],"eye":[-16,0,1.7],"look":[0,0,0]},
-    {"name":"hall-piers-low","from":34357,"colonnade":true,"kind":"eye","stand":[-16,0,0],"eye":[-27,-3,1.7],"look":[0,2,6.0]},
+    {"name":"hall-east-bare","from":34357,"bare":true,"kind":"game","stand":[-16,0,0],"eye":[-16,0,1.7],"look":[0,0,0]},
     {"name":"hall-low","from":34357,"kind":"eye","stand":[-16,0,0],"eye":[-27,-3,1.7],"look":[0,2,6.0]},
+    {"name":"hall-low-bare","from":34357,"bare":true,"kind":"eye","stand":[-16,0,0],"eye":[-27,-3,1.7],"look":[0,2,6.0]},
     {"name":"hall-foot","from":34357,"kind":"game","stand":[-5,0,0],"eye":[-5,0,1.7],"look":[9,0,0]},
     {"name":"stair-low","from":34357,"kind":"eye","stand":[-4,0,0],"eye":[-10,0,1.7],"look":[6,0,2.6]},
     {"name":"doors-west","from":34357,"kind":"eye","stand":[-20,0,0],"eye":[-12,0,1.7],"look":[-32,0,9.0]},

@@ -586,6 +586,10 @@ class Work extends RefCounted:
 		var statues := TypedRead.dict(data, "statues")
 		var places := TypedRead.arr(statues, "stand")
 		places = places + [TypedRead.arr(statues, "fallen")]
+		var piers := TypedRead.dict(data, "colonnade")
+		for along: Variant in TypedRead.arr(piers, "along"):
+			for hand: float in [-1.0, 1.0]:
+				places.append([along, TypedRead.num(piers, "off") * hand])
 		for entry: Variant in places:
 			var spot := TypedRead.arr_of(entry)
 			if Vector2(x - TypedRead.num_of(spot[0]), n - TypedRead.num_of(spot[1])).length() < 3.2:
@@ -741,16 +745,16 @@ class Work extends RefCounted:
 		built.own_count += plaza.count() + cheek.count() + lines.count() + carver.triangles
 
 
-static func build(data: Dictionary, room: int, slabs: bool = false, colonnade: bool = false) -> _Place.Built:
+static func build(data: Dictionary, room: int, bare: bool = false) -> _Place.Built:
 	var work := Work.new(data, room)
 	work.stair_floor()
 	work.hall_floor()
-	if slabs:
+	if not bare:
 		work.hall_slabs()
 	work.plaza_floor()
 	work.walls()
 	work.vault()
-	if colonnade:
+	if not bare:
 		work.colonnade()
 	work.throat()
 	work.rubble()
