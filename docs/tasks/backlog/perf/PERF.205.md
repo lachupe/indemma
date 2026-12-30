@@ -265,3 +265,7 @@ Correction to the first-arrival figure of perf/205-wall-frames-1230: 366 to 313 
 ## Note 2026-12-30
 
 Arrival surroundings: perf/205-surround-ask-1230@27f4d01483 handed over. The rock and shell questions ask the land file's header: Bree 13.7 -> 0 ms, Grey Havens 23.0 -> 0 ms, way out in sight 5.1 -> 0.1 ms (headless, fast machine). The whole arrival frame shows no gain yet (Bree about 290 ms, Grey Havens 148 ms); left there: doorways, the first sky read, the rooms loop.
+
+## Note 2026-12-30
+
+The equipment figure (equipment window and an examined player's card) builds its body in one frame: 87 to 259 ms on the rented machine headless, against 1 ms for its cells and pictures (probe/doll-split-1230). set_body() loads the sharp-textured model file, builds the rig and binds the clips at once. It fits the four unnamed 260 to 930 ms frames of the laptop at the inn; not proven there, the frame has no scope name. Next: load the model file ahead on a worker, build in steps, name the scope.
