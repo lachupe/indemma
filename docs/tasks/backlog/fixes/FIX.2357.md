@@ -36,3 +36,7 @@ Next action: land the fixes already on integration/bake-1229-1300 (lighting, elv
 ## Decisions and evidence
 
 30 Dec, measured on main a4ff71d72f, rented run main-1230-084650-1136930: green: elven_lids_map, entrance_models, lighting, room_materials, side_one_drawer, town_sides, test_city_crowns, test_door_fit, test_hand_wall_kits_baked, test_house_drawers_ratchet. Red: props_smoke, warm_held_smoke. test_tharbad_small_baked: see its own log.
+
+## Note 2026-12-30
+
+warm_held_smoke and test_tharbad_small_baked.py are green (run scratch-bf-check-main-1230-1230-230914-2068675 on main dd87acf460, 2026-12-30); all others were green on a4ff71d72f. Only props_smoke is left, as in FIX.2371: FIX.2416 and fix/props-smoke-released-1230.
