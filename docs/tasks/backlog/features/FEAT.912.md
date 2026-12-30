@@ -45,3 +45,7 @@ place_envelope_smoke and the cave shell tests; plan and south elevation to scale
 ## Handoff / resume
 
 Updated: 2026-12-30
+
+## Note 2026-12-30
+
+The user, 2026-12-30: "Keep the black higher then the peaks". The vault and the darkness lie above the tops of all three carved mountains; every peak is seen whole and none is shrunk for it.
