@@ -169,3 +169,9 @@ The user, 2026-12-30: "#menu sounds too ambiguois, shall it be room menu?" The c
 - check: click_views_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Retake 2026-12-31
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): in first person the right click opens the door's menu and examines the corpse and the sword (Log), but on the person nothing changes: the hint says 'R target' and no target shows, and the figure is not in view
+Missing view: first person at eye height, a person in clear view, before and after the right click, with the 'target: <name>' button at the lower right in the picture
+Capture plan: 655a51b7e1ab6ee38a7eeb2578ec94dc057ef80841ce71a70ee249875bf6d5a0

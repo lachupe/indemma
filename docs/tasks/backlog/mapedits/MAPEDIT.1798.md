@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1798"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "8314b275b6e3 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["effects_strip_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "8314b275b6e3 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Hover an effect's icon: the tooltip says how long it has been on and about how long is left"
+visual_proof: {"landed": "8314b275b6e3 2026-12-30", "scope": "acedd359687e47f05d825592dcdde2b3969bdf84048b57780f2c5e8bfad6b58a", "cameras": ["117078|3465.89:20.32:1202.33:84:38.4"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1798/2a421ab428540ced2409c21d6efb8a0fef82049c9e9a53b74c21a8806993788e-2026-12-31-117078-player.png", "<keep>/finds/after-pictures/MAPEDIT.1798/24b74acb47047c439a2c8b823395599469d9446e81d8d3907f9aff17b9e5737b-2026-12-31-117078-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1798/f1cbc315917def42eb5bf0ba6df8b8e688a339b451313351ed3c97064a35f1cf-2026-12-31-tooltip.png"], "condition": "Seen in the game: the tooltip says how long it has been on and about how long is left", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes: the Shield tooltip gives the times (tooltip)"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1798 — dont we have spells timers? Why dont we show them in the tooltip at least?
@@ -158,3 +158,10 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: effects_strip_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1798/2a421ab428540ced2409c21d6efb8a0fef82049c9e9a53b74c21a8806993788e-2026-12-31-117078-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1798/24b74acb47047c439a2c8b823395599469d9446e81d8d3907f9aff17b9e5737b-2026-12-31-117078-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1798/f1cbc315917def42eb5bf0ba6df8b8e688a339b451313351ed3c97064a35f1cf-2026-12-31-tooltip.png

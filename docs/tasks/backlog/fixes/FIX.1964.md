@@ -217,3 +217,9 @@ Frame cost, 2026-12-29, RTX 3060 Ti, 1920x1080, Forward+, tip cbc94e9bf5, SMAA a
 - check: graphics_settings_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Retake 2026-12-31
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the dark patches of the player's picture are gone, the north door is clean planks in all stills; but flicker needs movement, and in the step pairs the door does not move (default SMAA: at most 1 of 255 levels differs), so they do not test it. The ticket's record also measured remaining jitter at the default setting
+Missing view: room 123232, the player's camera toward the north door: 6 or more frames in a row of a real slow camera move (the door shifts by some pixels), door cropped large, once with the default anti-aliasing and once with MSAA 4x; also the Anti-aliasing list opened with MSAA 4x in it
+Capture plan: 84b73bed0345cda45a736552885ef13859b3ce95b087e703f6f64271299a00da

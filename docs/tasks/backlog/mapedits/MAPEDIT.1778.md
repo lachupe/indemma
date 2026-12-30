@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1778"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "e8b6c18b512d 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["wave4_dialogs_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "e8b6c18b512d 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Open Players online with the Transcript up: no empty prompt lines are added"
+visual_proof: {"landed": "e8b6c18b512d 2026-12-30", "scope": "8cfbc89fc5d82716a3c9859e86158b8dd7c829d7c7cbd65538c9bf202b8ad94e", "cameras": ["1669|224:15.79:848.65:0:45.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1778/b2dbc65383ef3aedd2a53a3a45bcf22a175e1bd22a25433bffd15a9a610addee-2026-12-31-1669-player.png", "<keep>/finds/after-pictures/MAPEDIT.1778/3ca94b73d28c4dc7bc52b52d16e2aecf2f53bdfe1186a4432484d9950b1c3a7a-2026-12-31-1669-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1778/11bf5d510289954505c6990eaf13df8751862fcbc0fecbbe8b065f1fc1280712-2026-12-31-transcript-after-three-whois.png"], "condition": "Seen in the game: no empty prompt lines are added", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes: after three whois the Transcript holds no run of bare prompts and the result is readable (transcript-after-three-whois)"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1778 — Each whois results in a new prompt in transcript. I cannot see results, but new prompt comes. We can
@@ -160,3 +160,10 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: wave4_dialogs_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1778/b2dbc65383ef3aedd2a53a3a45bcf22a175e1bd22a25433bffd15a9a610addee-2026-12-31-1669-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1778/3ca94b73d28c4dc7bc52b52d16e2aecf2f53bdfe1186a4432484d9950b1c3a7a-2026-12-31-1669-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1778/11bf5d510289954505c6990eaf13df8751862fcbc0fecbbe8b065f1fc1280712-2026-12-31-transcript-after-three-whois.png

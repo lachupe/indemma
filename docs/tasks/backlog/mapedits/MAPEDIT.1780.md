@@ -167,3 +167,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: equipment_doll_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Retake 2026-12-31
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the figure keeps its size when a row is chosen and replies appear, but no picture shows a drag or a drop, which is what the words name
+Missing view: room 1701, Equipment & inventory window at one window size, three pictures: before, while an item is dragged over the figure, and after the drop with a refusal reply; the figure must have the same size in all three
+Capture plan: 56974c2ffbd5bd9745730e7094fcbfb6316deed66288bb5fdf61d5c6d41eb32d

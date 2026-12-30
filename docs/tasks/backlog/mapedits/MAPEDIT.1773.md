@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1773"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "97fb9a4909b5 2026-12-30"
 landed_work: "81492117f3b2"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["log_off_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "97fb9a4909b5 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+visual_proof: {"landed": "97fb9a4909b5 2026-12-30", "scope": "b615975ad8f2bcce6b13adf50312d8693c4d463d9c46b921ae53426912f70e41", "cameras": ["117079|3488:17.83:1195.41:0:45.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1773/0ee9418bed5885e4b568d2afc0d1b047a76ba339f8f7074ce3cd2fa273f6d2dd-2026-12-31-117079-player.png", "<keep>/finds/after-pictures/MAPEDIT.1773/cf01850a8f1ca8f2b42fd6a7c8b09bed3e8008f5321cb93898bbdd13ea533244-2026-12-31-117079-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1773/c8a68f529652616d1e0dfa2f7d1cc009a59422158075be6577937c0a03c61d9f-2026-12-31-after-quit-now.png", "<keep>/finds/after-pictures/MAPEDIT.1773/caa053efcb3e1d008e3720d789ff9b75cb2cb8edb91c9e93cb94766cf5165173-2026-12-31-inn-window.png"], "condition": "Open the inn window, press Quit now, cancel", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes: a red 'Quit now' stands at the lower left of the inn window (inn-window), and it asks first, with 'Quit and drop equipment' and 'Cancel' (after-quit-now)"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1773 — The inn dialog is missing the QUIT NOW option
@@ -159,3 +159,11 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: log_off_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1773/0ee9418bed5885e4b568d2afc0d1b047a76ba339f8f7074ce3cd2fa273f6d2dd-2026-12-31-117079-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1773/cf01850a8f1ca8f2b42fd6a7c8b09bed3e8008f5321cb93898bbdd13ea533244-2026-12-31-117079-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1773/c8a68f529652616d1e0dfa2f7d1cc009a59422158075be6577937c0a03c61d9f-2026-12-31-after-quit-now.png
+- <keep>/finds/after-pictures/MAPEDIT.1773/caa053efcb3e1d008e3720d789ff9b75cb2cb8edb91c9e93cb94766cf5165173-2026-12-31-inn-window.png

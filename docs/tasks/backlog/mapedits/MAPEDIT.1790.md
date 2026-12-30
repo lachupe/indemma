@@ -157,3 +157,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: unit_frame_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Retake 2026-12-31
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the numbers on the top left bars are clear (full, low), but the hits number that is hard to read in the player's picture is 394/394 over light green in the fight strip at the bottom centre, and no picture shows that strip; full moves (148/148 over green) are not shown either
+Missing view: room 108250 in a fight with HUD on: the fight strip at the bottom centre (Flee, own hits, enemy) with full hits, and the top left bars with full hits and full moves
+Capture plan: 2d28b9751cb219a5040b412f7d0ed6cfb5d41e13adb879a30b247a8dd44e14cf

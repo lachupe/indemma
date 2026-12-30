@@ -160,3 +160,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: combat_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Retake 2026-12-31
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the basher's body is not in any of the four pictures, only shadows on the ground, so staggering on the feet or falling cannot be told
+Missing view: room 108250 or the fight studio, eye height from the side, 3 to 4 moments right after a failed bash: the basher's whole body with the feet on the ground
+Capture plan: 5dfa414582278a8842cb142f72edd524e62ba72720dde614e67ab84705b753a1

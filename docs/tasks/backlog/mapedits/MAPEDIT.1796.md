@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1796"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "78438a6692c1 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["first_person_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "78438a6692c1 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Turn the view in third person: the minimap shows the way you look"
+visual_proof: {"landed": "78438a6692c1 2026-12-30", "scope": "c66877a5ac4d08ce2f988e7bff0defcb52831fbe8e3d911aed6d2d3bf1d7d44a", "cameras": ["2292|1948.9:7.68:913.54:289.4:11.7"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1796/b899774b520bb8758463337a72274ab5213f666e58bc8d744f062cbbc0c338cd-2026-12-31-2292-player.png", "<keep>/finds/after-pictures/MAPEDIT.1796/ae193d01a2c3c216a8f844ff88b80c8f64df7675444a2e47e2a08d0077f8209c-2026-12-31-2292-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1796/6f0e0ea886f11fb4d4e10c2d88dabfab6ceb7de40ca01e8eb538f581e0c43f3d-2026-12-31-third-person-a.png", "<keep>/finds/after-pictures/MAPEDIT.1796/3a3c100d7fc0d200dc0e7d4fcc03bd3284811ac996c9b8c7cbcad8b69dc2937c-2026-12-31-third-person-b-turned.png"], "condition": "Seen in the game: the minimap shows the way you look", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes: an arrow at the player's dot on the minimap points the way of the view and turns with it"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1796 — third person minimap SHOULD also show where I am looking
@@ -165,3 +165,11 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: first_person_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1796/b899774b520bb8758463337a72274ab5213f666e58bc8d744f062cbbc0c338cd-2026-12-31-2292-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1796/ae193d01a2c3c216a8f844ff88b80c8f64df7675444a2e47e2a08d0077f8209c-2026-12-31-2292-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1796/6f0e0ea886f11fb4d4e10c2d88dabfab6ceb7de40ca01e8eb538f581e0c43f3d-2026-12-31-third-person-a.png
+- <keep>/finds/after-pictures/MAPEDIT.1796/3a3c100d7fc0d200dc0e7d4fcc03bd3284811ac996c9b8c7cbcad8b69dc2937c-2026-12-31-third-person-b-turned.png

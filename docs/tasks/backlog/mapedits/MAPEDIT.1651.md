@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1651"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "5eb503d3d610 2026-12-30"
 landed_work: "352c23dcf063"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["question_card_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "5eb503d3d610 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+visual_proof: {"landed": "5eb503d3d610 2026-12-30", "scope": "2ab475e32e6e47f571bbde5d7fb277fcda0efb7e390aa71397fe8f9f75e2d1e7", "cameras": ["18052|-461:26.25:1256.81:0:45.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1651/50be6d65457078f30e5f3085414f7eb2985e26a8aabfccbe017e9c4cafb70b1f-2026-12-31-18052-player.png", "<keep>/finds/after-pictures/MAPEDIT.1651/4f25232e7f934757d826dba6d8c329751472e7f22428b37a12cdf8644be5a741-2026-12-31-18052-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1651/21dc80a271eb5d387a04f7e95949d1db0998e18d0fc618af28afcc62e77fb3af-2026-12-31-question-card.png"], "condition": "The question about leaving retirement stands as a card with yes and no", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes: the question stands as a framed card at the top centre, 'Are you sure you want to leave retirement?', with buttons yes and no (question-card)"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1651 — Oh, this quistion did NOT appear on my screen, this needs a raise and be shown as selection
@@ -158,3 +158,10 @@ Client reviewed LAND at ab7f325f27; joined in integration/reports-client-1230 (w
 - check: question_card_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1651/50be6d65457078f30e5f3085414f7eb2985e26a8aabfccbe017e9c4cafb70b1f-2026-12-31-18052-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1651/4f25232e7f934757d826dba6d8c329751472e7f22428b37a12cdf8644be5a741-2026-12-31-18052-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1651/21dc80a271eb5d387a04f7e95949d1db0998e18d0fc618af28afcc62e77fb3af-2026-12-31-question-card.png

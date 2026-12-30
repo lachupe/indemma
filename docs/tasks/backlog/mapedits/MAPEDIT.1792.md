@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1792"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "095ae7583bc9 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["quick_strip_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "095ae7583bc9 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Thirsty or hungry with a skin or food carried: a quick button offers to drink or eat"
+visual_proof: {"landed": "095ae7583bc9 2026-12-30", "scope": "8bd1220fface27ac934ed7ac9bd2adc14f5a0a10356c430d7ee4a0e64829011b", "cameras": ["2051|1471.84:18.68:849.61:277.2:22.1"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1792/e15a25ce1a671eb9d54ad6718f17aaa543267f20da134fc5a461218155a10b52-2026-12-31-2051-player.png", "<keep>/finds/after-pictures/MAPEDIT.1792/0f0f3c7c78313073b37efea106fae0df9ccf1d15fff5be8e76c6ceaf5a60acd1-2026-12-31-2051-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1792/e3cad5e56c1d438bbcf945d9155faa8338f33344ae9e39e6dda7563e15ae4193-2026-12-31-thirsty-offer.png"], "condition": "Seen in the game: a quick button offers to drink or eat", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes: while 'Thirsty' shows at the lower right, a quick button 'Alt+1 - Drink - skin' stands above the hotkeys (thirsty-offer)"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1792 — add quici action, if you are thirsy - drink container, usualy skin, we know this from inventory
@@ -158,3 +158,10 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: quick_strip_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1792/e15a25ce1a671eb9d54ad6718f17aaa543267f20da134fc5a461218155a10b52-2026-12-31-2051-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1792/0f0f3c7c78313073b37efea106fae0df9ccf1d15fff5be8e76c6ceaf5a60acd1-2026-12-31-2051-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1792/e3cad5e56c1d438bbcf945d9155faa8338f33344ae9e39e6dda7563e15ae4193-2026-12-31-thirsty-offer.png

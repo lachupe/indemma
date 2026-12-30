@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1795"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "51274e2e0ca0 2026-12-30"
 landed_work: "9438b8589138"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["hud_on_change_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "51274e2e0ca0 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Set a target or a door: its button lights up briefly"
+visual_proof: {"landed": "51274e2e0ca0 2026-12-30", "scope": "34436475f632a586ffc2ce770a4ceb1a426c2ef40d70fca3c5de31d597a29909", "cameras": ["17701|1983.92:9.86:828.64:347:21.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1795/62c770aed1b0274fdb9aa1046e8303a4cbf44f53497176e750809dbb815ac5d4-2026-12-31-17701-player.png", "<keep>/finds/after-pictures/MAPEDIT.1795/018a1201aa99b2d5c5b565a6bcf5e3bed33a42c9dfe5a2adceb566d1787b489a-2026-12-31-17701-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1795/cf8551e35682e72cdb56078133c4af03bf5aa3a1ce3e48971d9acfa6326e34e0-2026-12-31-1-before-target.png", "<keep>/finds/after-pictures/MAPEDIT.1795/f6dd2d9dd28246164c619226552ce4b7cdb1c1dd4e5aeba58aff90c4a4d27506-2026-12-31-2-target-set.png", "<keep>/finds/after-pictures/MAPEDIT.1795/5ff830b99ae9234d12fbe4ba19bc0e0bd6706a36c7c2d64ea93632c97f316466-2026-12-31-3-later.png", "<keep>/finds/after-pictures/MAPEDIT.1795/6bc1f0c4ca6b1d4edc7b557150a67c9ab1ce79fd1a4d119f4f4741b092e3feb8-2026-12-31-door-set.png"], "condition": "Seen in the game: its button lights up briefly", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes: the variable's button lights up with a gold rim and fill at the moment of setting: 'target: Orc' (2-target-set), plain again later (3-later), and 'door: u - exit' (door-set), lower right"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1795 — we need s sort of message for the moment when we set target or set door, or the variable blinking
@@ -159,3 +159,13 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: hud_on_change_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1795/62c770aed1b0274fdb9aa1046e8303a4cbf44f53497176e750809dbb815ac5d4-2026-12-31-17701-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1795/018a1201aa99b2d5c5b565a6bcf5e3bed33a42c9dfe5a2adceb566d1787b489a-2026-12-31-17701-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1795/cf8551e35682e72cdb56078133c4af03bf5aa3a1ce3e48971d9acfa6326e34e0-2026-12-31-1-before-target.png
+- <keep>/finds/after-pictures/MAPEDIT.1795/f6dd2d9dd28246164c619226552ce4b7cdb1c1dd4e5aeba58aff90c4a4d27506-2026-12-31-2-target-set.png
+- <keep>/finds/after-pictures/MAPEDIT.1795/5ff830b99ae9234d12fbe4ba19bc0e0bd6706a36c7c2d64ea93632c97f316466-2026-12-31-3-later.png
+- <keep>/finds/after-pictures/MAPEDIT.1795/6bc1f0c4ca6b1d4edc7b557150a67c9ab1ce79fd1a4d119f4f4741b092e3feb8-2026-12-31-door-set.png

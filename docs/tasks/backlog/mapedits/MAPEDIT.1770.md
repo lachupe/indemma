@@ -164,3 +164,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: room_card_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Retake 2026-12-31
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): the Log area is empty in the picture after the position changes, no line of any kind shows, so it does not prove that the MMapper position lines are gone
+Missing view: Bree near room 117079, HUD on: the Log at the lower left with other lines readable (a room name, a said line) after several steps with MMapper position changes
+Capture plan: 5543101445b4f0d8102ec04d65a977d6b364009e59d3d91841f848b7b35d3f57

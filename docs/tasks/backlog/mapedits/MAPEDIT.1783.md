@@ -158,3 +158,9 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: click_views_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Retake 2026-12-31
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): in first person a left click opens the card of the person and the corpse and the window of the things on the ground, but the door picture shows only the hint '2xL toggle' and no effect of a click
+Missing view: first person at eye height toward a closed door, before and after the double left click: the open/close command in the Log and the door leaf changed
+Capture plan: bdb24d8003b6c090cde74454b0b9a8210b323c0078351d853089b563b29a9f4d

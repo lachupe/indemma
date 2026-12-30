@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1771"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,8 +18,8 @@ landed: "19bdf8cc6496 2026-12-30"
 landed_work: "81492117f3b2"
 implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
 review: {"reviewer": "indemma-reviewer (fresh, landed state)", "day": "2026-12-30", "sha": "dd87acf460a3", "verdict": "land", "check": ["emote_picker_smoke"], "source": "storage/topics/hardening-1230/verify/review-landed.md", "landed": "19bdf8cc6496 2026-12-30", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera)"
+visual_proof: {"landed": "19bdf8cc6496 2026-12-30", "scope": "0db6476d73153a4dd0611da578cdb7450c3e6d7a0faf3454186a6b280264efb4", "cameras": ["117079|3488:10.88:1188.66:0:45.8"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1771/a2b36fd61f1655ccb4e9eee1bd82a5de82989a74643912a2e8b6284e2020aef5-2026-12-31-117079-player.png", "<keep>/finds/after-pictures/MAPEDIT.1771/e314ea87825ffda17c15ea47cba3b50ecd79afa32b753c8fe376f6611ee551b0-2026-12-31-117079-overview.png", "<keep>/finds/after-pictures/MAPEDIT.1771/84e3b3f279ede58dbbc60608b354cddc22628ebe3561bfb866b039a6b138058b-2026-12-31-picker-nothing-pointed-at.png"], "condition": "Open the picker without pointing at a cell", "head": "dd87acf460a33d452029f491ba238659a1cd2c9b", "reason": "yes: the picker with nothing pointed at has an empty lower left corner, no 'beckon' (picker-nothing-pointed-at)"}
+closed: "2026-12-31"
 ---
 
 # MAPEDIT.1771 — why is there "beckon" in the lower left corner of the smiley selector?
@@ -158,3 +158,10 @@ Outcome / batch / undo / visual acceptance: pending.
 - check: emote_picker_smoke
 - source: storage/topics/hardening-1230/verify/review-landed.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Verification 2026-12-31: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1771/a2b36fd61f1655ccb4e9eee1bd82a5de82989a74643912a2e8b6284e2020aef5-2026-12-31-117079-player.png
+- <keep>/finds/after-pictures/MAPEDIT.1771/e314ea87825ffda17c15ea47cba3b50ecd79afa32b753c8fe376f6611ee551b0-2026-12-31-117079-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1771/84e3b3f279ede58dbbc60608b354cddc22628ebe3561bfb866b039a6b138058b-2026-12-31-picker-nothing-pointed-at.png
