@@ -80,3 +80,7 @@ The user in play, 2026-12-22, version 0.3.0, at Hummock Lane (117710), verbatim:
 | Request | Room | Words | Picture |
 | --- | --- | --- | --- |
 | a249447102492a7185a51ae917251fe1 | 117710 | this ugly cover of this type of houses got to be fixed. Both the color, the simplistic structure and the fact that it has this tearing on the left side | <keep>/finds/request-pictures/a249447102492a7185a51ae917251fe1.webp |
+
+## Note 2026-12-30
+
+The user, 2026-12-30: 'My original question and original will came from the hundreds of bugs because the old city kit djust disassembled, the roof did not fit and was flying etc. So the same code builds the new models? The same bugs are possible with the new kit?' House kit's answer: yes, walls are still laid per room side and most old roofs apart from them. Count on world-dbe85e8a (tools/house_drawers.py): roof_older 498 places, 609 rooms, 47.0 percent of roofs. Goal set by House kit from these words and told to the user: one plan per building with walls, corners, doors and roof made together, then the wall-by-side and old lid code goes. Order: old roofs (houses and farms, then inns, temples, towers), other buildings with panel walls, built halls underground, code. Pictures of the first houses go to the user before the rest. Study: storage/topics/one-plan-1230.
