@@ -166,3 +166,7 @@ The architect, 30 December (25eb0651ab33): First Hall and Broad Stair approved f
 ## Note 2026-12-30
 
 The architect, 30 December (2f97073c9304): First Hall pier pairs at 20, 28, 36 and 44 m from the Broad Stair's stop, an even 8 m; 5.5 m clear at the stair head; check that the return view down the stair frames the axis between the first pair.
+
+## Note 2026-12-30
+
+Durin's Gate trial, second review 30 December (review-6.md): hold for one line, the paints were read before they were set; mended as the reviewer asked on feat/moria-durins-gate-1229 @ 936712b534, no third review needed. Next: great_way_gate_smoke once, then one batch of 20 pictures, both after bake1230e has landed and agreed with the architect.
