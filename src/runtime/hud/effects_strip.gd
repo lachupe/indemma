@@ -311,7 +311,6 @@ func take_list(at: float) -> void:
 			pending.erase(effect)
 		place["on"] = true
 		place["told"] = told
-		place["since"] = float(entry.get("since", -1.0))
 		place["source"] = str(entry.get("source", ""))
 		places[effect] = place
 	for effect: String in places.keys():
@@ -348,8 +347,8 @@ func hint_of(effect: String) -> String:
 		"off": return KeyHints.worded(effect, "off")
 	if str(place["source"]) == "stat" and float(place["told"]) < 0.0:
 		return KeyHints.worded(effect, "from stat")
-	if float(place["since"]) >= 0.0:
-		return KeyHints.worded(effect, "on %s" % StatsBar.span(maxf(affects.now() - float(place["since"]), 0.0)))
+	if float(place["told"]) >= 0.0:
+		return KeyHints.worded(effect, "on %s" % CharAffects.span(maxf(affects.now() - float(place["told"]), 0.0)))
 	return KeyHints.worded(effect, "on")
 
 func record(effect: String, seconds: float) -> void:
@@ -378,10 +377,7 @@ func learned(effect: String) -> float:
 func countdown(effect: String) -> Dictionary:
 	if affects == null:
 		return {}
-	var told: float = -1.0
-	for entry: Dictionary in affects.list():
-		if str(entry["name"]) == effect:
-			told = CharAffects.last_told(entry)
+	var told: float = CharAffects.last_told(entry_of(effect))
 	if told < 0.0:
 		return {}
 	var mine: float = learned(effect)
@@ -403,37 +399,25 @@ func time(mark: Mark, effect: String) -> void:
 		mark.queue_redraw()
 
 func countdown_words(effect: String) -> String:
-	var timer: Dictionary = countdown(effect)
-	if timer.is_empty():
-		return ""
-	var left: float = float(timer["seconds_left"])
-	if left < 0.0:
-		return "over its usual time"
-	return "about %s left (%s)" % [StatsBar.span(left), "measured" if bool(timer["measured"]) else "~ community-observed"]
+	return CharAffects.left_words(countdown(effect))
 
-
-func up_words(effect: String) -> String:
-	if affects == null:
-		return ""
-	for entry: Dictionary in affects.list():
-		if str(entry["name"]) == effect and entry.has("since"):
-			return "up %s" % StatsBar.span(maxf(affects.now() - float(entry["since"]), 0.0))
-	return ""
+func entry_of(effect: String) -> Dictionary:
+	if affects != null:
+		for entry: Dictionary in affects.list():
+			if str(entry["name"]) == effect:
+				return entry
+	return {}
 
 func about_words(key: String) -> String:
 	if not places.has(key):
 		for trouble: Dictionary in troubles:
 			if str(trouble["key"]) == key:
-				return timed_words(str(trouble.get("tooltip", trouble["word"])),
-					str(trouble.get("effect", "")) if int(trouble.get("count", 1)) <= 1 else "")
-	return timed_words(affects.tooltip_of(key) if affects != null else key.capitalize(), key)
-
-func timed_words(said: String, effect: String) -> String:
-	var lines: PackedStringArray = [said]
-	for timed: String in [up_words(effect), countdown_words(effect)]:
-		if not timed.is_empty():
-			lines.append(timed.left(1).to_upper() + timed.substr(1))
-	return "\n".join(lines)
+				var lines: PackedStringArray = [str(trouble.get("tooltip", trouble["word"]))]
+				if affects != null and int(trouble.get("count", 1)) <= 1:
+					var effect: String = str(trouble.get("effect", ""))
+					lines.append_array(affects.timing_of(entry_of(effect), countdown(effect)))
+				return "\n".join(lines)
+	return affects.tooltip_of(key, entry_of(key), countdown(key)) if affects != null else key.capitalize()
 
 func find_troubles() -> Array[Dictionary]:
 	var found: Dictionary = {}
@@ -457,10 +441,10 @@ func find_troubles() -> Array[Dictionary]:
 			if EffectBubbles.EFFECTS.has(flag):
 				if int(flags.live(flag)[0]) != 0 and not found.has(flag):
 					found[flag] = {"key": flag, "word": flags.word_of(flag), "hint": "", "rank": int(RANK.get(flag, AFTER)),
-						"tooltip": affects.tooltip_of(effect, entry), "picture": flag, "effect": effect}
+						"tooltip": affects.tooltip_of(effect), "picture": flag, "effect": effect}
 				continue
 			var word: String = word_of(effect)
-			var told: String = affects.tooltip_of(effect, entry)
+			var told: String = affects.tooltip_of(effect)
 			if found.has(word):
 				found[word]["hint"] = "%s · %s" % [found[word]["hint"], effect]
 				found[word]["tooltip"] = str(found[word].get("tooltip", told))
@@ -530,10 +514,9 @@ func on_cell_input(effect: String, event: InputEvent) -> void:
 
 func card_words(key: String) -> String:
 	if places.has(key):
-		var lines: PackedStringArray = [affects.tooltip_of(key) if affects != null else key.capitalize(), hint_of(key)]
-		var timed: String = countdown_words(key)
-		if not timed.is_empty():
-			lines.append(timed.left(1).to_upper() + timed.substr(1))
+		var lines: PackedStringArray = [about_words(key)]
+		if state_of(key) in ["faded", "off"]:
+			lines.append(hint_of(key))
 		if can_cast(key):
 			lines.append("Double-click to cast it again.")
 		return "\n".join(lines)

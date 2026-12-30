@@ -907,6 +907,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	effects.bind(sheet.affects if sheet != null else null, spell_buttons, send, session_gate)
 	notices.bind(sheet.affects if sheet != null else null, icons, sheet.needs if sheet != null else null, session_gate,
 		reaction_places.warn)
+	notices.timer_of = effects.countdown
 
 func bind_profiles(store: ProfileStore) -> void:
 	if store == null:
