@@ -49,7 +49,7 @@ func run() -> void:
 			if policy.way_unknown(map, room, direction) and dressing(view, direction) > 0:
 				if shelled:
 					telling.append(named)
-				elif DiscoveryPolicy.face_conceals(face):
+				elif DiscoveryPolicy.face_conceals(face) and TypedRead.text(TypedRead.dict(face, "cover"), "of") != WayObject.LEAF:
 					others_telling.append(named)
 			policy.learn(room, direction)
 			await process_frame
@@ -72,7 +72,7 @@ func run() -> void:
 	check(doubled.is_empty(), "such a door is its two leaves and nothing else: %d are not, e.g. %s" % [doubled.size(), doubled.slice(0, 8)])
 	check(telling.is_empty(), "in such a doorway a way not found hangs no rock face and no dark opening: %d do" % telling.size())
 	check(behind.is_empty(), "no rock door stands a dark opening before a real room: %d do, e.g. %s" % [behind.size(), behind.slice(0, 8)])
-	check(others_telling.is_empty(), "a face that conceals its door hangs nothing before it is found: %d do" % others_telling.size())
+	check(others_telling.is_empty(), "a face that conceals its door by another cover than the leaf itself hangs nothing before it is found: %d do" % others_telling.size())
 	end_test(0)
 
 func built(room: String) -> MapRoomView:

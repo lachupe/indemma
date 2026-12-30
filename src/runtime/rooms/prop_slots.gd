@@ -7,6 +7,7 @@ const WaterQuads = preload("res://src/runtime/ground/water_quads.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const TREE_SHELVES: StringName = &"tree_shelves"
+const STONE_RESTS: StringName = &"stone_rests"
 const GROUND_COVER: float = 0.4
 const GROUND_COVER_KINDS: Array[String] = ["grass", "grass_large", "reed", "stones", "scree", "slab_grass"]
 const ACCENT_INSET: float = 0.45
@@ -170,6 +171,13 @@ static func is_ground_cover(kind: String) -> bool:
 static func scatter_kind(batch: Node) -> String:
 	return String(batch.name).trim_prefix("Terrain_").trim_prefix(FeatureDressing.BATCH_PREFIX)
 
+static func keep_off(room: MapRoomView, rect: Rect2) -> void:
+	var held: Array[Rect2] = []
+	held.assign(room.get_meta(STONE_RESTS, []) as Array)
+	if not held.has(rect):
+		held.append(rect)
+	room.set_meta(STONE_RESTS, held)
+
 static func occupied(room: MapRoomView, scatter: bool = true) -> Array[Vector3]:
 	var result: Array[Vector3] = _scatter_taken(room) if scatter else ([] as Array[Vector3])
 	_append_firm(room, result)
@@ -224,6 +232,8 @@ static func _append_firm(room: MapRoomView, result: Array[Vector3]) -> void:
 	result.append_array(RoomCliffs.cliff_taken(room))
 	result.append_array(RoomTrees.trunk_taken(room))
 	result.append_array(MallornFlet.taken(room))
+	for rest: Rect2 in room.get_meta(STONE_RESTS, []):
+		result.append_array(rect_footprints(rest))
 
 static func on_named_side(slot: Dictionary, toward: String) -> bool:
 	var direction: Vector3 = toward_direction(toward)
