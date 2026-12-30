@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found 2026-12-30
 
 Request: the user, 2026-12-30: "I want them ticketed". From the red tests of package wide1229b (FIX.2357). elven_lids_map_smoke: 2 of 108 rooms with a planned roof do not draw it (1763, 1776). town_sides_smoke: the lids of 3774 Eastern Tower, 3775 Eastern Stairway and 3781 Western Stairway are short by 0.70.
+
+## Decisions and evidence
+
+30 Dec, measured on main a4ff71d72f, rented run main-1230-084650-1136930: green: elven_lids_map_smoke, 824 checks, and town_sides_smoke, no lid off its room or walls of 552. Left: an independent review that the check still means the same and that the place is cured.
