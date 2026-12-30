@@ -79,3 +79,7 @@ Review HOLD at 8011fab0c0: one more unbuilt house design (78443-78445) and a los
 ## Note 2026-12-30
 
 Second review HOLD at f6abb39839: stale tower_bodies.json and one map smoke that would go red after the bake; being repaired, all stored tables keyed by building are checked. Not for the bake waiting now
+
+## Note 2026-12-30
+
+Basketmaker's House 104625 and Bedroom 104626 share one roof: the bedroom's text says it is 'separated from the main part of the house by a screen', and MAPEDIT.1038 (the user) made the farm one instance. The bedroom loses the lower roof of its own.
