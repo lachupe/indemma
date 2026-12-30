@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 
-from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
+from bake.shared.grid import CELL_UNITS as CELL, rects_overlap, sized
 from bake.side_plan.side_hand import hand_of
 from bake.sockets import waterway
 CITY_TERRAIN = "CITY"
@@ -94,7 +94,7 @@ def stands_of(table):
 
 
 def town_columns(world, rooms=None):
-    """{(x, y): [(room, storey)]}, by cell, of the town's rooms (city_rooms()) where they stand: world["stands"] (stands_of()) else the room's cell
+    """{(x, y): [(sized rectangle, storey)]}, by cell, of the town's rooms (city_rooms()) where they stand: world["stands"] (stands_of()) else the room's cell
     at its z. Returned with {room: (rect, storey)}. stacked_town()'s input."""
     every = dict(world.get("plates") or {}, **world["rooms"])
     stands = world.get("stands") or {}
@@ -105,8 +105,9 @@ def town_columns(world, rooms=None):
         if st is None:
             continue
         where[rid] = (st[:4], st[4])
+        entry = (sized(st), st[4])
         for cell in cells_of(st[:4]):
-            column.setdefault(cell, []).append((rid, st[4]))
+            column.setdefault(cell, []).append(entry)
     return column, where
 
 
@@ -116,6 +117,14 @@ def cells_of(rect, eps=1e-6):
     return [(cx, cy) for cx in range(math.floor(x0 + 0.5 + eps), math.ceil(x1 - 0.5 - eps) + 1) for cy in range(math.floor(y0 + 0.5 + eps), math.ceil(y1 - 0.5 - eps) + 1)]
 
 
+def overlapping_storeys(column, bounds):
+    rect = sized(bounds)
+    for cell in cells_of(bounds):
+        for other, storey in column.get(cell, ()):
+            if rects_overlap(rect, other):
+                yield storey
+
+
 def stacked_town(here, side, columns):
     """Whether town rooms stand across `here`'s `side` at another storey, or over its own cells (a bridge over a street, Tharbad's 11526 over 11575,
     their rooms in a frame): the side looks under the town, not out of it, so it is no outer edge (MapPresentation.town_stacked(): the game's
@@ -123,10 +132,10 @@ def stacked_town(here, side, columns):
     column, where = columns
     if here not in where or side not in SIDE_STEP:
         return False
-    (x0, y0, x1, y1), z = where[here]
+    bounds, z = where[here]
+    x0, y0, x1, y1 = bounds
     probe = {"north": (x0, y1, x1, y1 + 0.5), "south": (x0, y0 - 0.5, x1, y0), "east": (x1, y0, x1 + 0.5, y1), "west": (x0 - 0.5, y0, x0, y1)}[side]
-    return any(o != here and oz != z for cell in cells_of(probe) for o, oz in column.get(cell, ())) or \
-        any(o != here and oz > z for cell in cells_of((x0, y0, x1, y1)) for o, oz in column.get(cell, ()))
+    return any(oz != z for oz in overlapping_storeys(column, probe)) or any(oz > z for oz in overlapping_storeys(column, bounds))
 
 
 def town_edges(map_path, overlays_dir):

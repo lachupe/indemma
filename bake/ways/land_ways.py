@@ -113,13 +113,13 @@ def commit_stamp(tx, stage, land_stamp):
         staged.put(baked_layout.FIELD, baked_layout.STATE, dict(top, land_stamp=land_stamp), baked_layout.WRITER)
 
 
-def reads_change(tx, kind, key):
+def reads_change(tx, kind, key, since):
     from bake.inputs import input_view
-    return input_view.reads_non_fact(kind, key)
+    return input_view.reads_way(tx, kind, key, since)
 
 
 def relevant_changes(tx, kinds, since):
-    return [(kind, key) for kind, key in tx.changed(kinds, since) if reads_change(tx, kind, key)]
+    return [(kind, key) for kind, key in tx.changed(kinds, since) if reads_change(tx, kind, key, since)]
 
 
 def decide(store, made, project=None, say=print, outer_run=None, land_stamp=None):

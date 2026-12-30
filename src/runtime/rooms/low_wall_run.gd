@@ -1,31 +1,12 @@
 class_name LowWallRun
 extends RefCounted
 
-## A low wall along a closed side of dressed stone, in place of the room-high wall (RoomSides.build_side()): the side
-## kinds "parapet" (a wall top's battlement, FIX.71: Atop the City Wall 1710 and the others MapPresentation.wall_top()
-## finds) and "low_wall" (a town's edge its area states a low wall, FIX.57's rest: the elven towns that name no wall).
-## Each is one Meshy piece 4 units long (CaveKit.SEGMENT), its ends cut flat so sections stand end to end, set in a
-## straight row from corner to corner on the room's side of the line, nothing wandering: a built thing.
-##
-## Not a band (RoomBands, native/band_body): the side stays the coarse kind stone, which no band draws.
-##
-## Corners: a row along a north or south side runs the whole side; one along a west or east side stops a wall's
-## thickness short of each corner, so two rows meeting at a corner neither overlap nor leave a gap.
-
-## Side kind, or side kind and make ("parapet_elven"), -> {file under assets/wallkits (WallKits.ROOT), thick: its depth
-## across the side in units}. The parapet of Men (Fornost) and of the Elves (the Grey Havens, MapPresentation.
-## parapet_make(), the user 2026-10-15), the elven low garden wall, and the turf crest of Caras Galadhon's green earth
-## wall (earth_wall, MapPresentation.earth_wall_top(), 2026-10-15).
 const PIECES: Dictionary = {
 	"parapet": {"file": "../house_parts/old_stone/battlement", "thick": 0.6, "name": "Parapet"},
 	"parapet_elven": {"file": "../house_parts/rivendell/battlement", "thick": 0.6, "name": "ParapetElven"},
-	"low_wall": {"file": "low_walls/low-wall-elven", "thick": 0.5, "name": "LowWall"},
-	"earth_wall": {"file": "low_walls/earth-wall-crest", "thick": 1.0, "name": "EarthWall"},
-	# An open timber watch platform's rail (MapPresentation.watch_platform(), the user at 98356, 2026-10-25: "open with
-	# roof and some half walls"): built here (timber_rail()), no Meshy piece.
+	"low_wall": {"file": "../house_parts/rivendell/garden-wall", "thick": 0.5, "name": "LowWall"},
+	"earth_wall": {"file": "../house_parts/earth_walls/bank-crest", "thick": 1.0, "name": "EarthWall"},
 	"parapet_timber": {"built": true, "thick": 0.36, "name": "ParapetTimber"},
-	# A palisaded settlement's outer ring (PalisadeRing, FEAT.200): the urgent batch's village palisade run,
-	# a Meshy piece of the props pack (`path`), centred on its origin, stood at its own height (`height`).
 	"palisade": {"path": "res://assets/props/meshy-urgent/Palisade_Run_Village.glb", "thick": 0.44, "height": 2.4, "length": 4.0,
 		"name": "Palisade"},
 }

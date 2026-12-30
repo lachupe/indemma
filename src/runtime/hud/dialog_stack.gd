@@ -111,9 +111,7 @@ static func close_top(tree: SceneTree) -> bool:
 		dialog.hide()
 	return true
 
-## Whether an open dialog needs the pointer free (FIX.677): any but those marked KEEPS_LOOK.
 static func needs_pointer(tree: SceneTree) -> bool:
-	for dialog: Control in open_dialogs(tree):
-		if not bool(dialog.get_meta(KEEPS_LOOK, false)):
-			return true
-	return false
+	return tree.root.get_embedded_subwindows().any(
+		func(window: Window) -> bool: return not window.unfocusable) or open_dialogs(tree).any(
+		func(dialog: Control) -> bool: return not dialog.get_meta(KEEPS_LOOK, false))

@@ -1510,9 +1510,6 @@ meshy/low/props/meshy-moria-gate/Moria_Marble_Stair_Image_0.jpg
 meshy/low/props/meshy-mossy-stone/Mossy_Arch_Frame_C.glb
 meshy/low/props/meshy-mossy-stone/Mossy_Arch_Frame_C_Image_0.jpg
 meshy/low/props/meshy-mossy-stone/Mossy_Arch_Frame_C_Image_2.jpg
-meshy/low/props/meshy-mossy-stone/Mossy_Floor_Slab.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/props/meshy-mossy-stone/Mossy_Floor_Slab_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/props/meshy-mossy-stone/Mossy_Floor_Slab_Image_2.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy/low/props/meshy-mossy-stone/Mossy_Pillar_Square_A.glb
 meshy/low/props/meshy-mossy-stone/Mossy_Pillar_Square_A_Image_0.jpg
 meshy/low/props/meshy-mossy-stone/Mossy_Pillar_Square_A_Image_2.jpg
@@ -1692,10 +1689,6 @@ meshy/low/props/meshy-rustic/Rustic_Crate_Small_Image_2.jpg
 meshy/low/props/meshy-rustic/Rustic_Drying_Rack.glb
 meshy/low/props/meshy-rustic/Rustic_Drying_Rack_Image_0.jpg
 meshy/low/props/meshy-rustic/Rustic_Drying_Rack_Image_2.jpg
-meshy/low/props/meshy-rustic/Rustic_Drying_Rack_Leaning_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/props/meshy-rustic/Rustic_Drying_Rack_Leaning_Image_2.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/props/meshy-rustic/Rustic_Drying_Rack_Long_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/props/meshy-rustic/Rustic_Drying_Rack_Long_Image_2.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy/low/props/meshy-rustic/Rustic_Fence_Broken.glb
 meshy/low/props/meshy-rustic/Rustic_Fence_Broken_Image_0.jpg
 meshy/low/props/meshy-rustic/Rustic_Fence_Broken_Image_2.jpg
@@ -2058,8 +2051,8 @@ meshy/low/town/meshy-elven/Valinor_Swan_Haven.glb
 meshy/low/town/meshy-elven/Valinor_Swan_Haven_Image_0.jpg
 meshy/low/town/meshy-mannish/Bree_East_Gate_Tower.glb
 meshy/low/town/meshy-mannish/Bree_East_Gate_Tower_Image_0.jpg
-meshy/low/town/meshy-mannish/Bree_Village.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/town/meshy-mannish/Bree_Village_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
+meshy/low/town/meshy-mannish/Bree_Village.glb  # reserved: tests/entrance_models_smoke.gd loads it (ADR 0457 rule 4); nothing draws it
+meshy/low/town/meshy-mannish/Bree_Village_Image_0.jpg  # reserved: tests/entrance_models_smoke.gd loads it (ADR 0457 rule 4); nothing draws it
 meshy/low/town/meshy-mannish/Cozy_Cottage.glb
 meshy/low/town/meshy-mannish/Cozy_Cottage_Image_0.jpg
 meshy/low/town/meshy-mannish/Moss_Cottage.glb
@@ -2213,18 +2206,8 @@ meshy/low/wallkits/timber/gate-leaf.glb
 meshy/low/wallkits/timber/gate-leaf_Image_0.jpg
 meshy/low/wallkits/timber/gate.glb
 meshy/low/wallkits/timber/gate_Image_0.jpg
-meshy/low/wallkits/timber/post-foot.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/wallkits/timber/post-foot_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/wallkits/timber/post-head.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/wallkits/timber/post-head_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/wallkits/timber/post-shaft.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/wallkits/timber/post-shaft_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/wallkits/timber/wall-braced.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/wallkits/timber/wall-braced_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy/low/wallkits/timber/wall-half.glb
 meshy/low/wallkits/timber/wall-half_Image_0.jpg
-meshy/low/wallkits/timber/wall.glb  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
-meshy/low/wallkits/timber/wall_Image_0.jpg  # reserved: nothing draws it (FIX.964), no named use: the user decides retire or bind
 meshy/low/weapons/meshy/Axe_of_Durin.glb
 meshy/low/weapons/meshy/Axe_of_Durin_Image_0.jpg
 meshy/low/weapons/meshy/Backsword.glb

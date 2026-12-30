@@ -476,7 +476,8 @@ static func build_vertical_door(view: MapRoomView, catalogue: MapCatalogue, entr
 	var door_lid: Dictionary = WayLid.lid_of(view, direction)
 	if str(door_lid.get("leaf", "")).is_empty():
 		WayLid.count(view, WayLid.UNBAKED)
-	if not hang_lid(view, hatch, door_lid, direction, center, opening) and WayMouth.stand_in_lid(anchor):
+	var lidless: bool = str(door_lid.get("leaf", "")) == "none"
+	if not lidless and not hang_lid(view, hatch, door_lid, direction, center, opening) and WayMouth.stand_in_lid(anchor):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
 		var stony: Material = stone_lid(view, catalogue, door_lid, direction, seamless)
