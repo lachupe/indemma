@@ -11,12 +11,13 @@ topic_plan: "self"
 fast_check: "click_views_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
-stage: "in-progress"
-branch: "fix/2375-clicks-1230"
-worktree: "mume3d-bf-2375"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2375", "branch": "fix/2375-clicks-1230", "started": "2026-12-30T04:28:26Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "be2a0782b942", "verdict": "land", "check": ["unknown_house_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-179.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-nobake-1230d@26c881f1725a0eb96469c806471e3dd0cebaf2fd"
+worktree: "mume3d-bf-2375"
+stage_note: "Gate --landing passed on this SHA; for 0.6.1, no bake"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2375", "branch": "fix/bugfixing-nobake-1230d@26c881f1725a0eb96469c806471e3dd0cebaf2fd", "started": "2026-12-30T10:09:50Z"}
 ---
 
 # FIX.2374 — Doors of unvisited houses in explorer mode are seen but cannot be clicked
