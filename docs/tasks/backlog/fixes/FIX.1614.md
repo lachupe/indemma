@@ -1,11 +1,11 @@
 ---
 id: "FIX.1614"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 worker_size: "medium"
 requests: ["MAPEDIT.1444"]
 verification: {"test": "tests/test_fornost_cliff.py proves that no room or home of the town lies under the sewer"}
@@ -13,12 +13,9 @@ topic_plan: "self"
 fast_check: "tests/test_fornost_cliff.py"
 deep_check: "tests/waterfalls_smoke.gd, and pictures of the capture rooms after the bake"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "House kit worker, Fornost cliff"]
-stage: "in-progress"
-branch: "merge/bake-night-1224"
-worktree: "indemma-landing"
-stage_note: "Assigned to House kit on the user's word (2026-12-24: 'assign them to yourself'); not started unless a branch is named"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "indemma-landing", "branch": "merge/bake-night-1224", "started": "2026-12-24T21:47:38Z"}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0)", "recorded_by": "6f05406a-8f1e-50de-9ca7-a08a71901553"}
+closed: "2026-12-30"
 ---
 
 # FIX.1614 — Two Fornost homes push their roofs through the sewer rooms over them (119733 under 4018, 119734 beside 4019 and 4020)
@@ -82,3 +79,9 @@ The 91 m cliff west of Fornost's gate becomes 30 m on fix/reports-fornost-1229 (
 ## House kit check 2026-12-30
 
 Fix 563523a3af is on main. test_fornost_cliff passes on tonight's world and the review said land.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: the user to the Bugfixing session, about 22:00, relayed on the board (a8d646a8baa0). Recorded by 6f05406a-8f1e-50de-9ca7-a08a71901553.
