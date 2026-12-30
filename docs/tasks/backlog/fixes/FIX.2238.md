@@ -67,3 +67,7 @@ Decision (session lead): boulders of 225 triangles (compare3.jpg); large opening
 - check: heap_door_smoke
 - source: <storage>/topics/mapfix-1230/review-2238.md
 - recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
+
+## Note 2026-12-30
+
+Ready: fix/2238-fallen-stones-1230 @ 4b7c4f4388 (one clean commit, replaces fix/2238-stone-heap-1230), review LAND, landing gate passed, no bake. Held only for the user's word on the new look in 174 places; pictures shown 2026-12-30.
