@@ -344,9 +344,11 @@ func refresh(id: String) -> void:
 	if warmer.enabled:
 		KitLoad.history().visit(catalogue.field(current, "area", ""))
 	var around: String = id
-	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
+	var linked := linked_rooms(around, reach_for(id) * Grid.SIZE)
+	var routed := routed_rooms(around, reach_for(id) * Grid.SIZE, linked.size())
+	desired = joined(routed, linked)
 	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
-	follow_linked(id)
+	follow_linked(id, routed)
 	_radius_seen = radius
 	pending.clear()
 	var wanted: Dictionary[String, bool] = {}
@@ -1532,9 +1534,26 @@ func place_name(frame: StringName) -> String:
 var _spaces_at_once: bool = false
 
 func window_rooms(around: String, reach: float) -> Array[String]:
+	var linked := linked_rooms(around, reach)
+	return joined(routed_rooms(around, reach, linked.size()), linked)
+
+static func joined(routed: Array[String], linked: Array[String]) -> Array[String]:
+	var result: Array[String] = routed.duplicate()
+	for room: String in linked:
+		if room not in result:
+			result.append(room)
+	return result
+
+func linked_rooms(around: String, reach: float) -> Array[String]:
+	var layout: MapLayout = catalogue.layout
+	var near := Rect2(layout.centre_of(around), Vector2.ZERO).grow(reach / Grid.SIZE)
+	return seen_through_rock(around, levels_drawn(around)).filter(func(room: String) -> bool: return near.intersects(layout.rect_of(room))).slice(0, limit - 1)
+
+func routed_rooms(around: String, reach: float, kept: int = 0) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var result: Array[String] = [around]
-	var most: int = maxi(limit, WHOLE_STOREY_MOST) if reach > EYES_REACH * Grid.SIZE and storey_reach(around) > 0 else limit
+	var whole: bool = reach > EYES_REACH * Grid.SIZE and storey_reach(around) > 0
+	var most: int = (maxi(limit, WHOLE_STOREY_MOST) if whole else limit) - kept
 	var levels := levels_drawn(around)
 	if layout.frame_of(around) != MapLayout.WORLD and layout.ground_record(around).has("hb"):
 		for side: int in 4:
@@ -1543,14 +1562,6 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 					return result
 				if to in layout.beside(around, side) and layout.storey_of(to) not in levels and to not in result and not layout.deathtrap(to):
 					result.append(to)
-	var near := Rect2(layout.centre_of(around), Vector2.ZERO).grow(reach / Grid.SIZE)
-	var linked: Array[String] = []
-	for room: String in seen_through_rock(around, levels):
-		if result.size() >= most:
-			return result
-		if room not in result and near.intersects(layout.rect_of(room)):
-			result.append(room)
-			linked.append(room)
 	for level: int in levels:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
 			if result.size() >= most:
@@ -1558,7 +1569,7 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 			if candidate != around and not layout.undrawn(candidate):
 				result.append(candidate)
 	if regime == ViewRegime.EYES and layout.frame_of(around) != MapLayout.WORLD:
-		over_ramps(around, reach, levels, most, result, linked)
+		over_ramps(around, reach, levels, most, result)
 	return result
 
 func seen_through_rock(around: String, levels: Array[int]) -> Array[String]:
@@ -1569,12 +1580,11 @@ func seen_through_rock(around: String, levels: Array[int]) -> Array[String]:
 	return known.filter(func(room: String) -> bool:
 		return catalogue.room_table.has(room) and layout.frame_of(room) == frame and layout.storey_of(room) not in levels and not layout.undrawn(room))
 
-func follow_linked(id: String) -> void:
+func follow_linked(id: String, routed: Array[String]) -> void:
 	var layout: MapLayout = catalogue.layout
 	var levels := levels_drawn(id)
 	var seen := seen_through_rock(id, levels)
 	var instanced: bool = layout.frame_of(id) != MapLayout.WORLD
-	var graded: bool = layout.ground_record(id).has("hb")
 	grade_doors.clear()
 	sight_rooms.clear()
 	sight_storeys.clear()
@@ -1583,7 +1593,7 @@ func follow_linked(id: String) -> void:
 		var storey: int = layout.storey_of(room)
 		if storey in levels:
 			continue
-		if instanced and (graded or room not in seen):
+		if instanced and room in routed:
 			grade_doors.append(room)
 		if room in seen:
 			sight_rooms.append(room)
@@ -1594,13 +1604,13 @@ func follow_linked(id: String) -> void:
 
 const PAST_RAMP: int = 2
 
-func over_ramps(around: String, reach: float, levels: Array[int], most: int, result: Array[String], linked: Array[String]) -> void:
+func over_ramps(around: String, reach: float, levels: Array[int], most: int, result: Array[String]) -> void:
 	var layout := catalogue.layout
 	var ground := layout.ground
 	var edge: Array[String] = []
 	var past: Dictionary[String, int] = {}
 	for room: String in result:
-		if room not in linked and layout.ground_record(room).has("hb") and BakedRooms.look_sky(catalogue, room) != BakedRooms.OPEN:
+		if layout.ground_record(room).has("hb") and BakedRooms.look_sky(catalogue, room) != BakedRooms.OPEN:
 			edge.append(room)
 			if layout.storey_of(room) not in levels:
 				past[room] = 0 if ground.on_slope(room) else 1
