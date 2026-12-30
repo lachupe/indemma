@@ -10,12 +10,13 @@ verification: {"scenario": "Switch the whole-map view off and on in Bree with an
 topic_plan: "self"
 fast_check: "layout_exits_smoke"
 deep_check: "tools/quick_gate.sh --landing"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "handed-over"
 branch: "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d"
 worktree: "mume3d-hs-key"
 stage_note: "PLEASE LAND: landing gate green on the rented machine, 52 game tests and 29 Python modules"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d@9438b858913869517b2da520d373187b37c5473d", "started": "2026-12-30T04:57:53Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening", "hardening-swarm"]
+review: {"reviewer": "indemma-reviewer", "day": "2026-12-30", "sha": "9438b8589138", "verdict": "land", "check": ["gate_unknown_beyond_smoke"], "measured": "leaves rebuilt per switch 4 before, 0 after; away 12.2 ms before, 4.0 ms after; back 10.2 ms before, 5.3 ms after", "remaining": "none", "source": "storage/tmp/hardening/review-1230-c.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # PERF.310 — Turning the whole-map view on or off in a dense town rebuilds the shut gates' leaves for ways that are not shown
@@ -62,3 +63,15 @@ Blockers / unverified: <explicit, or none>
 ## Measured 2026-12-30
 
 Bree, whole-map view switched off and on 9 times at gate 115251:north|115477:south (546 ways, 61 views, 1140 rooms known), headless on the rented machine, one run, before and after in the same job. Leaves rebuilt per switch: before 4 away and 4 back; after 0 and 0. Time of the switch call plus the next two frames, median (most), ms: away 12.2 (14.5) before, 4.0 (7.8) after; back 10.2 (12.7) before, 5.3 (8.7) after. Two idle frames for comparison: 4.4 before, 3.1 after, so part of the difference is run-to-run load. Before = way_object.gd of 352c23dcf0; after = d9d92f4628 on fix/hardening-older-1230. Not measured with a GPU renderer.
+
+## Independent review 2026-12-30 · 9438b8589138 · indemma-reviewer
+
+- reviewer: indemma-reviewer
+- day: 2026-12-30
+- sha: 9438b8589138
+- verdict: land
+- check: gate_unknown_beyond_smoke
+- measured: leaves rebuilt per switch 4 before, 0 after; away 12.2 ms before, 4.0 ms after; back 10.2 ms before, 5.3 ms after
+- remaining: none
+- source: storage/tmp/hardening/review-1230-c.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
