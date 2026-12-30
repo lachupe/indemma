@@ -119,7 +119,7 @@ func a_path_way_takes_the_pointer(map: MapCatalogue) -> bool:
 			continue
 		var point: Vector2 = app.commands.box_on_screen(parts[0], camera).get_center()
 		check_eq(str(app.commands.door_at(point, camera).get("dir", "")), end[1], "%s %s: a click on the path takes the door" % end)
-		var lit: Array[MeshInstance3D] = WorldHover.collect_meshes(app.contexts, null, null, "door", {"dir": end[1]}, point)
+		var lit: Array[MeshInstance3D] = WorldHover.door_meshes(app.contexts, end[1])
 		check(lit.has(parts[0]) and parts[0].is_visible_in_tree(), "%s %s: hover lights the drawn path" % end)
 		var said: String = WorldHover.describe(app.contexts, app.contexts.ui.hud, null, "door", {"dir": end[1], "door": "path"})
 		check("path" in said and "closed" in said, "%s %s: hover names the door and its state: %s" % (end + [said]))
