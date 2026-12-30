@@ -1508,6 +1508,9 @@ meshy/low/props/meshy-moria-gate/Moria_Marble_Stair_Image_0.jpg
 meshy/low/props/meshy-mossy-stone/Mossy_Arch_Frame_C.glb
 meshy/low/props/meshy-mossy-stone/Mossy_Arch_Frame_C_Image_0.jpg
 meshy/low/props/meshy-mossy-stone/Mossy_Arch_Frame_C_Image_2.jpg
+meshy/low/props/meshy-mossy-stone/Mossy_Floor_Slab.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy/low/props/meshy-mossy-stone/Mossy_Floor_Slab_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy/low/props/meshy-mossy-stone/Mossy_Floor_Slab_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy/low/props/meshy-mossy-stone/Mossy_Pillar_Square_A.glb
 meshy/low/props/meshy-mossy-stone/Mossy_Pillar_Square_A_Image_0.jpg
 meshy/low/props/meshy-mossy-stone/Mossy_Pillar_Square_A_Image_2.jpg
@@ -1817,6 +1820,8 @@ meshy/low/props/meshy-rustic/Rustic_Well_Low_Image_2.jpg
 meshy/low/props/meshy-rustic/Rustic_Wheelbarrow.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy/low/props/meshy-rustic/Rustic_Wheelbarrow_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy/low/props/meshy-rustic/Rustic_Wheelbarrow_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy/low/props/meshy-singles-b/Single_Archway_Mossy_Slabs.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy/low/props/meshy-singles-b/Single_Archway_Mossy_Slabs_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy/low/props/meshy-singles-b/Single_Bones_Heap.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy/low/props/meshy-singles-b/Single_Bones_Heap_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy/low/props/meshy-singles-b/Single_Cart_Weathered.glb
@@ -1840,6 +1845,9 @@ meshy/low/props/meshy-singles-b/Single_Tree_Hollow_Old.glb
 meshy/low/props/meshy-singles-b/Single_Tree_Hollow_Old_Image_0.jpg
 meshy/low/props/meshy-singles-b/Single_Well_Stone_Roofed.glb
 meshy/low/props/meshy-singles-b/Single_Well_Stone_Roofed_Image_0.jpg
+meshy/low/props/meshy-singles-c/Deathtrap_Skull_Pole.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy/low/props/meshy-singles-c/Deathtrap_Skull_Pole_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy/low/props/meshy-singles-c/Deathtrap_Skull_Pole_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy/low/props/meshy-singles-c/Iron_Prison_Cage.glb
 meshy/low/props/meshy-singles-c/Iron_Prison_Cage_Image_0.jpg
 meshy/low/props/meshy-singles-c/Sailboat.glb
@@ -2034,6 +2042,8 @@ meshy/low/props/meshy-ways/Way_Stone_Arch_Plain.glb
 meshy/low/props/meshy-ways/Way_Stone_Arch_Plain_Image_0.jpg
 meshy/low/town/meshy-dwarven/Blue_Mountains_Hold.glb
 meshy/low/town/meshy-dwarven/Blue_Mountains_Hold_Image_0.jpg
+meshy/low/town/meshy-elven/Caras_Galadhon.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy/low/town/meshy-elven/Caras_Galadhon_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy/low/town/meshy-elven/Elven_Lighthouse.glb
 meshy/low/town/meshy-elven/Elven_Lighthouse_Image_0.jpg
 meshy/low/town/meshy-elven/Grey_Havens_City.glb

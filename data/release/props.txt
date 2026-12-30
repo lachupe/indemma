@@ -81,6 +81,10 @@ meshy-amonsul/Crown_Whole.glb
 meshy-amonsul/Crown_Whole_Image_0.jpg
 meshy-amonsul/Fallen_Blocks.glb
 meshy-amonsul/Fallen_Blocks_Image_0.jpg
+meshy-amonsul/Rune_Stone.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Rune_Stone_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Tower_Stump_Tall.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Tower_Stump_Tall_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-arcane-workshop/Arcane_Banners_Pair.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Banners_Pair_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Banners_Pair_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
@@ -220,6 +224,10 @@ meshy-bm-crafts/Dwarven_Bloomery_Furnace.glb  # reserved: FEAT.507 list c, made 
 meshy-bm-crafts/Dwarven_Bloomery_Furnace_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-crafts/Dwarven_Hide_Frame.glb
 meshy-bm-crafts/Dwarven_Hide_Frame_Image_0.jpg
+meshy-bm-crafts/Dwarven_Loom.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-crafts/Dwarven_Loom_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-crafts/Dwarven_Potters_Wheel.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-crafts/Dwarven_Potters_Wheel_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-crafts/Dwarven_Pottery_Kiln.glb
 meshy-bm-crafts/Dwarven_Pottery_Kiln_Image_0.jpg
 meshy-bm-crafts/Dwarven_Smelting_Pot.glb
@@ -274,6 +282,8 @@ meshy-bm-halls/Dwarven_Grinding_Wheel.glb
 meshy-bm-halls/Dwarven_Grinding_Wheel_Image_0.jpg
 meshy-bm-halls/Dwarven_Iron_Bar_Cart.glb
 meshy-bm-halls/Dwarven_Iron_Bar_Cart_Image_0.jpg
+meshy-bm-halls/Dwarven_Iron_Stacks.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Iron_Stacks_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Mahal_Stalagmite.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Mahal_Stalagmite_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Marble_Counter.glb
@@ -306,6 +316,8 @@ meshy-bm-halls/Dwarven_Tool_Board.glb
 meshy-bm-halls/Dwarven_Tool_Board_Image_0.jpg
 meshy-bm-halls/Dwarven_Torch_Bracket.glb
 meshy-bm-halls/Dwarven_Torch_Bracket_Image_0.jpg
+meshy-bm-halls/Dwarven_Travel_Gear_Wall.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Travel_Gear_Wall_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Wall_Lantern.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Wall_Lantern_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Workbench.glb
@@ -1353,6 +1365,9 @@ meshy-moria-gate/Moria_Marble_Stair_Image_0.jpg
 meshy-mossy-stone/Mossy_Arch_Frame_C.glb
 meshy-mossy-stone/Mossy_Arch_Frame_C_Image_0.jpg
 meshy-mossy-stone/Mossy_Arch_Frame_C_Image_2.jpg
+meshy-mossy-stone/Mossy_Floor_Slab.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Floor_Slab_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Floor_Slab_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-mossy-stone/Mossy_Pillar_Square_A.glb
 meshy-mossy-stone/Mossy_Pillar_Square_A_Image_0.jpg
 meshy-mossy-stone/Mossy_Pillar_Square_A_Image_2.jpg
@@ -1374,6 +1389,8 @@ meshy-mossy-stone/Mossy_Wall_Fragment_Low_Image_2.jpg
 meshy-mossy-stone/Mossy_Wall_Fragment_Stepped.glb
 meshy-mossy-stone/Mossy_Wall_Fragment_Stepped_Image_0.jpg
 meshy-mossy-stone/Mossy_Wall_Fragment_Stepped_Image_2.jpg
+meshy-next/Amon_Sul_Ring_Wall.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-next/Amon_Sul_Ring_Wall_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-next/Cave_Door_Iron.glb
 meshy-next/Cave_Door_Iron_Image_0.jpg
 meshy-next/Cave_Door_Rockslab.glb
@@ -1804,6 +1821,8 @@ meshy-rustic/Rustic_Well_Low_Image_2.jpg
 meshy-rustic/Rustic_Wheelbarrow.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Wheelbarrow_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Wheelbarrow_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Archway_Mossy_Slabs.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Archway_Mossy_Slabs_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-b/Single_Bones_Heap.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-b/Single_Bones_Heap_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-b/Single_Cart_Weathered.glb
@@ -1827,6 +1846,9 @@ meshy-singles-b/Single_Tree_Hollow_Old.glb
 meshy-singles-b/Single_Tree_Hollow_Old_Image_0.jpg
 meshy-singles-b/Single_Well_Stone_Roofed.glb
 meshy-singles-b/Single_Well_Stone_Roofed_Image_0.jpg
+meshy-singles-c/Deathtrap_Skull_Pole.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-c/Deathtrap_Skull_Pole_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-c/Deathtrap_Skull_Pole_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-c/Iron_Prison_Cage.glb
 meshy-singles-c/Iron_Prison_Cage_Image_0.jpg
 meshy-singles-c/Sailboat.glb
@@ -1849,6 +1871,8 @@ meshy-singles-d/Single_Shelf_Weathered_Timber.glb
 meshy-singles-d/Single_Shelf_Weathered_Timber_Image_0.jpg
 meshy-singles-d/Single_Signboard_Rustic.glb
 meshy-singles-d/Single_Signboard_Rustic_Image_0.jpg
+meshy-singles-d/Single_Trapdoor_Hatch.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-d/Single_Trapdoor_Hatch_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-d/Single_Wagon_Stones.glb
 meshy-singles-d/Single_Wagon_Stones_Image_0.jpg
 meshy-singles-d/Single_Wall_Crenellated_Mossy.glb
@@ -2089,7 +2113,9 @@ meshy-troll-warrens/Troll_Hanging_Roots.glb
 meshy-troll-warrens/Troll_Hanging_Roots.glb.import
 meshy-troll-warrens/Troll_Hanging_Roots_Image_0.jpg
 meshy-troll-warrens/Troll_Hanging_Roots_Image_0.jpg.import
+meshy-troll-warrens/Troll_Hoard.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-troll-warrens/Troll_Hoard.glb.import
+meshy-troll-warrens/Troll_Hoard_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-troll-warrens/Troll_Hoard_Image_0.jpg.import
 meshy-troll-warrens/Troll_Refuse_Mound.glb
 meshy-troll-warrens/Troll_Refuse_Mound.glb.import
@@ -2099,7 +2125,9 @@ meshy-troll-warrens/Troll_Skull_Niche.glb
 meshy-troll-warrens/Troll_Skull_Niche.glb.import
 meshy-troll-warrens/Troll_Skull_Niche_Image_0.jpg
 meshy-troll-warrens/Troll_Skull_Niche_Image_0.jpg.import
+meshy-troll-warrens/Troll_Slab_Stair.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-troll-warrens/Troll_Slab_Stair.glb.import
+meshy-troll-warrens/Troll_Slab_Stair_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-troll-warrens/Troll_Slab_Stair_Image_0.jpg.import
 meshy-troll-warrens/Troll_Sleeping_Pile.glb
 meshy-troll-warrens/Troll_Sleeping_Pile.glb.import

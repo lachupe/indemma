@@ -4,6 +4,8 @@
 # drawn. tools/asset_census.py check fails on a used file missing here.
 meshy-dwarven/Blue_Mountains_Hold.glb
 meshy-dwarven/Blue_Mountains_Hold_Image_0.jpg
+meshy-elven/Caras_Galadhon.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-elven/Caras_Galadhon_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-elven/Elven_Cottage.glb
 meshy-elven/Elven_Cottage_Image_0.png
 meshy-elven/Elven_House.glb
