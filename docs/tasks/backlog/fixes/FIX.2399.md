@@ -1,7 +1,7 @@
 ---
 id: "FIX.2399"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 landed: "902104af90df 2026-12-30"
 landed_work: "902104af90df"
 review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-30", "sha": "902104af90df", "verdict": "land", "check": ["named_house_lid_smoke"], "remaining": "At the MAPEDIT.1611 camera (5944, noon) the Caravanserai's house still shows no shadow: it stands about 77 from the eye, past the sun-shadow reach of about 75 there (MapLighting.shadow_reach). Either the reach changes, with its cost measured, or the user accepts the shadow only from cameras whose reach covers the house.", "source": "<storage>/topics/hardening-1230/review-FIX.2399.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "landed": "902104af90df 2026-12-30"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: At the MAPEDIT.1611 camera (5944, noon) the Caravanserai's house still shows no shadow: it stands about 77 from the eye, past the sun-shadow reach of about 75 there (MapLighting.shadow_reach). Either the reach changes, with its cost measured, or the user accepts the shadow only from cameras whose reach covers the house.; camera unclear: the text of FIX.2399 names MAPEDIT.1611; say whose request it is with task_index.py set FIX.2399 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 From 5944 at noon the Caravanserai's house casts a shadow on the grass, as the trees and fences near it do"
+user_word: {"quote": "Yes", "day": "2026-12-30", "source": "Hardening session chat, answering: 'Is it fine for distant houses to have no shadow when you're zoomed in, so I can close FIX.2399?'", "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
+closed: "2026-12-30"
 ---
 
 # FIX.2399 — The Caravanserai's house casts no shadow on the grass
@@ -50,3 +50,9 @@ Not the cause (read in the code, 12-30): a missing DrawReach.cast() in PortalIco
 - remaining: At the MAPEDIT.1611 camera (5944, noon) the Caravanserai's house still shows no shadow: it stands about 77 from the eye, past the sun-shadow reach of about 75 there (MapLighting.shadow_reach). Either the reach changes, with its cost measured, or the user accepts the shadow only from cameras whose reach covers the house.
 - source: <storage>/topics/hardening-1230/review-FIX.2399.md
 - recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
+
+## Closed by the user, 2026-12-30
+
+> Yes
+
+Source: Hardening session chat, answering: 'Is it fine for distant houses to have no shadow when you're zoomed in, so I can close FIX.2399?'. Recorded by 46f91bd7-5e26-53a3-a65b-c0a9a926bf40.
