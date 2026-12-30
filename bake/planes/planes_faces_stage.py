@@ -579,9 +579,11 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     hold_decks(pc, hdoc.get("fixed") or {}, aloft_deck.exits_of(mapxml.rooms_of(map_path)))
     # the hand's edges of word-rocks (land_hand.json `rock_edges`: 101929's south sheer, north climbable)
     pc.rock_edges.update(pf.load_rock_edges(hand_layer_files.path_of("land")))
-    from bake.inputs.hand_readers import read_land_extras
+    from bake.inputs.hand_readers import read_ground_patches, read_land_extras
+    from bake.planes import laid_ground
     pc.level_floor.update(read_land_extras()["level_floor"])
     pc.bed_half.update(read_land_extras()["bed_half"])
+    pc.laid_ground.update(laid_ground.by_cell(read_ground_patches()))
     # the walls and drops the rooms' words state on a side (tools/side_facts.py): PF_SIDE_FACTS=off leaves them out
     if env("PF_SIDE_FACTS", "on") != "off":
         from bake.side_plan import side_facts

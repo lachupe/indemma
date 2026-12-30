@@ -984,6 +984,7 @@
     "bake.planes.house_footprint",
     "bake.planes.instance_rules",
     "bake.planes.join_pieces",
+    "bake.planes.laid_ground",
     "bake.planes.land_features",
     "bake.planes.massifs",
     "bake.planes.mouth_body",
