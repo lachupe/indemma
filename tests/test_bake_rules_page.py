@@ -47,6 +47,7 @@ OWN_PROCESSES = {"bake/planes/planes_faces_stage.py", "bake/shared/piece_runner.
 STARTS = ("Process", "fork", "forkpty", "Pool", "ThreadPool", "ProcessPoolExecutor", "ThreadPoolExecutor", "Thread")
 MAKING = "bake/shared/surface_resume.py"
 RUNNER = "bake/step_folders.py"
+MEMO_FILL = "bake/shared/code_ran.py"
 CODE_ALONE = {
     "bake/floor_pictures/produce.py run": "the record of step 8u itself: each picture is kept by its stamp",
     "bake/shared/step_record.py begin": "the record of a whole release step, whose files the runner compares",
@@ -233,7 +234,7 @@ def functions(tree):
 class KeptResults(unittest.TestCase):
     def test_the_making_of_a_kept_result_is_recorded_one_way(self):
         found = sorted(rel for rel, tree in bake_modules() if called(tree, "reads.recording"))
-        self.assertEqual(found, [MAKING], "rule 4.9: record it with surface_resume.making(), which also names the files that came from memory")
+        self.assertEqual(found, sorted([MAKING, MEMO_FILL]), "rule 4.9: record it with surface_resume.making(), which also names the files that came from memory")
 
     def test_no_kept_result_is_recorded_by_its_code_alone(self):
         alone = {"%s %s" % (rel, node.name) for rel, tree in bake_modules() if rel != MAKING for node in functions(tree)

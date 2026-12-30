@@ -571,6 +571,50 @@ class Record(Fixture):
             held = code_ran.code()
         self.assertEqual(sorted(held), [self.pkg + "/memo.py", self.pkg + "/steps.py"])
 
+    def test_a_memo_hit_hands_on_what_its_fill_did_not_find_and_the_folders_it_listed(self):
+        from bake.shared import reads, surface_resume
+        write(os.path.join(self.root, self.pkg, "look.py"), """\
+            import os
+            from bake.shared import code_ran
+
+
+            @code_ran.memo()
+            def there(path):
+                return os.path.exists(path)
+
+
+            @code_ran.memo()
+            def read(path):
+                try:
+                    with open(path) as handle:
+                        return handle.read()
+                except OSError:
+                    return None
+
+
+            @code_ran.memo()
+            def listed(path):
+                return sorted(os.listdir(path))
+            """)
+        look = __import__(self.pkg + ".look", fromlist=["there"])
+        folder = os.path.join(self.root, "folder")
+        os.mkdir(folder)
+        asked, opened, new = (os.path.join(folder, name) for name in ("asked", "opened", "new"))
+        calls = ((look.there, asked, asked), (look.read, opened, opened), (look.listed, folder, new))
+        made = []
+        for memo, argument, appears in calls:
+            memo(argument)
+            with surface_resume.making("fixture", callers=False) as (recording, _record):
+                memo(argument)
+            made.append((memo.__name__, recording.fingerprint(), appears))
+        for name, fingerprint, appears in made:
+            with self.subTest(name):
+                self.assertTrue(reads.unchanged(fingerprint))
+                with open(appears, "w") as handle:
+                    handle.write("x")
+                self.assertFalse(reads.unchanged(fingerprint))
+                os.remove(appears)
+
     def test_a_memo_hit_in_a_forked_worker_reaches_the_parent(self):
         memo = __import__(self.pkg + ".memo", fromlist=["filled"])
         with self.step():

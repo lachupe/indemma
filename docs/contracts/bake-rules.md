@@ -230,8 +230,9 @@ line used.
 `test_bake_layering.BakeLayering.test_bake_code_leaves_the_search_path_alone`. *From* 0459, 0460.
 
 **5.5 A value kept in memory goes through `code_ran.memo`.** No `lru_cache`, no table of a module that fills while it runs. What is the state of a
-run and no kept value stands in the test by name, with its reason.
-*Held by* `test_code_ran.Memos`. *From* 0459.
+run and no kept value stands in the test by name, with its reason. A memo that is hit hands on what its filling used: its code, its data, and the files
+it looked for and did not find and the folders it listed (4.9).
+*Held by* `test_code_ran.Memos` and `test_code_ran.Record.test_a_memo_hit_hands_on_what_its_fill_did_not_find_and_the_folders_it_listed`. *From* 0459.
 
 **5.6 Python that a step starts goes through `bake/shared/step_record.py`,** so that its reads and its code count for the step.
 *Held by* `test_step_record_contract.Contract`, `test_bake_import_contracts.PythonStarts`. *From* 0459.

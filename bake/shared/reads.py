@@ -343,6 +343,14 @@ def _stat(path, *a, **k):
     return _REAL_STAT(path, *a, **k)
 
 
+def unhanded(rec, data):
+    """The (kind, path) reads of `rec` that `data` ({path: sum}, a code record's) does not name: files looked for and not found, folders
+    listed, files only stat'ed. A memo keeps them of its fill and touches them at every hit; rows() drops those that are no input."""
+    return tuple((kind, path) for (kind, path), stamp in rec.reads.items()
+                 if (kind in ("s", "l") or stamp is None or path not in data)
+                 and not (path.endswith(IGNORED_SUFFIXES) or "__pycache__" in path or path.startswith(SYSTEM)))
+
+
 def start():
     """A Recording of every read from now until stop() (nested recordings each hold the inner reads too)."""
     if not _HOOKED:
