@@ -102,6 +102,7 @@ var strip := QuickStrip.new()
 var doors := DoorRow.new()
 var quick := QuickButtons.new()
 var effects := EffectsStrip.new()
+var needs := NeedOffers.new()
 var frame_effects := CharacterEffects.new()
 var stats := StatsBar.new()
 var messages := FloatingMessages.new()
@@ -928,6 +929,11 @@ func bind_actions(model: ActionModel, session_gate: SessionGate) -> void:
 	smart.bind_actions(model)
 	effects.bind_actions(model)
 	notice().bind(model, session_gate)
+
+func bind_items(items: NeedOffers.CharItemsScript) -> void:
+	needs.bind(quick, effects.flags, items)
+	if not effects.refreshed.is_connected(needs.sync):
+		effects.refreshed.connect(needs.sync)
 
 func bind_pk(switch: PkSwitch) -> void:
 	if switch == null:

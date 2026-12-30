@@ -89,9 +89,7 @@ func run() -> void:
 		var settled: Node3D = containers.shown[0]["node"]
 		check(Vector2(settled.position.x, settled.position.z).is_equal_approx(original_xz),
 			"a floor rebuild keeps the corpse's horizontal position")
-		var ring: MeshInstance3D = containers.shown[0]["ring"]
-		check(absf(ring.global_position.y - ContainerView.RING_LIFT - floor_mesh.global_position.y) < GAP,
-			"the selection ring follows the new floor")
+		check(not is_instance_valid(containers.shown[0].get("ring")), "a corpse at rest wears no ring")
 
 	containers.clear_shown()
 	check(chest.transform.is_equal_approx(original), "clearing the listing returns the matched prop to its place")

@@ -312,7 +312,9 @@ func several_doors() -> void:
 	var explicit: Array[String] = ["exit u"]
 	row.read_explicit = func() -> String: return explicit[0]
 	row.write_explicit = func(words: String) -> void: explicit[0] = words
+	hud.variables.door_value.remove_meta(&"action_flash")
 	hud.variables.refresh()
+	check(hud.variables.door_value.has_meta(&"action_flash"), "the door chip lights up when the door changes")
 	check(hud.variables.door_value.text == "door: u · exit" and row.command_of("open") == "open exit up",
 		"an explicit door selection is shared by Stats and the door actions")
 	check(row.next_door() and explicit[0] == "gate east" and row.selection_text() == "e · gate",

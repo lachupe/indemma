@@ -255,8 +255,8 @@ the answer in the Transcript, until the player switches those lines on (`AutoFil
 went has an answer there: MUME's lines, the named figures of a marked sheet read, or `not read: <reason>`. Dialog-button
 queries sent through `CommandSink.send_dialog()` (`TextDialogs._try_send()`) are likewise held out of the Log
 (`SkillIntelState.holds()` and `TextReaderState.holds()`, even if the window closes mid-reply) and tagged
-`AutoCommands.TAG` in the Transcript while preserving ANSI colours and keeping MUME's prompt visible, so they follow
-`AutoFilter.transcript_shown()` (ADR 0595); commands typed by the player always stay in the Transcript. When unread News
+`AutoCommands.TAG` in the Transcript while preserving ANSI colours, the prompt that ends the answer with them, so they
+follow `AutoFilter.transcript_shown()` (ADR 0595); commands typed by the player always stay in the Transcript. When unread News
 tracking cannot be resolved locally (a post read by number before listing, an unparsed `news next`, `reset`, or partial
 `catchup`), `TextReaderState.unread_sync_needed` queues a gated `send_auto(section, AutoCommands.SOURCE_NEWS)` check
 that never auto-opens `GlobalReaderWindow`. A typed look still uses the public reply stream. FIX.1064 routes the figure menu and card's Examine replies through the quiet request back to
@@ -441,10 +441,10 @@ moments, gather, release, fizzle, backfire, carrier, impact, kill and ended, bef
 setting and the budget. The cue records `caster_is_player` and `target_is_player` independently where known.
 The cue's `carried` flag links its impact to its flight. Each moment's `positioned` says whether the relevant figure or an explicit point supplies a position.
 An unseen caster stays centred even when the target supplies fallback coordinates. A carrier and a release are silent: a spell lands with one sound at its impact (centred when it lands on the player).
-The impact is the carrier's or the affect line's where there is one (a `refresh` or `resisted` affect line sounds nothing). For any other
-cast whose spell is not in `CombatDirector.SPELLS`, `CombatDirector.on_element()` takes the prompt that follows the `done`, and
-`SpellLandings.take()` says which play `cast/land`: all but those an affect line since the last prompt told (`tell()`; the cure
-spells count as `heal`). `done` names no target, so `cast/land` is placed at the caster. Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
+The impact is the carrier's or the affect line's where there is one, the `refresh` of a good effect included (a `resisted` affect line sounds nothing). Any other
+cast whose spell is not in `CombatDirector.SPELLS` plays `cast/land` once: your own at the `done`, which MMapper sends after
+the prompt (`SpellLandings.owe()`, unless an affect line since the prompt before last told it, `tell()`; the cure spells count
+as `heal`), another's at the prompt that follows its `done` (`CombatDirector.on_element()`, `take()`). `done` names no target, so `cast/land` is placed at the caster. Visual priority stays separate. Other facts include `spell`, `school`, `level`, `group`, `class`, `voice`, `strained`,
 `lands_at` and `serial` (gather and its ended share one, as do a carrier's moments; `to` at the carrier). A caster with no figure still sounds (`source` null,
 `at` the target, else the caster, else the listener); `CombatDirector.on_unseen_cast()` keeps such casts by name with
 the ring's timeout. Blows and the parry's sparks never sound through it: they are CombatBlows' own. The sound engine
@@ -493,7 +493,7 @@ A spell's sounds hang off `FxPlayer.sounded` alone: only `SpellSounds` (`src/run
 `sound.world_source`) listens. Its events, found by `SoundCatalogue.heard_on()`: `cast.gather.<voice>.<class>` (a
 murmur, ended at the cast's next moment), `cast.fizzle.<voice>`, `cast.backfire.<voice>`, `spell.named.<spell>` first where a spell has its own row,
 else `spell.group.<group>.<voice>`, else `spell.land` (`spell.land.struck`), played once where the spell lands. A lost armour, shield or
-sanctuary rings through its `effect.spell.lost.*` reaction. Files come from `tools/sound_spells.py` (landings, none longer than 2.5 s) and the
+sanctuary rings through its `effect.spell.lost.*` reaction, and strength and shroud end with the armour's and the shield's. Files come from `tools/sound_spells.py` (landings, none longer than 2.5 s) and the
 `CASTS` and older `SPELLS` tables of `tools/sound_loops.py` (casts, 1.5 s).
 
 The echo of the world sounds is `RoomAcoustics` (`src/runtime/audio/room_acoustics.gd`, fact `sound.acoustics`): the

@@ -133,8 +133,7 @@ func take_table(fields: Dictionary) -> void:
 			"kind": str(kept.get("kind", ""))}
 	known = true
 	improved = {}
-	# Cut by the pager with nothing after it: the rest of the table is not known.
-	whole = bool(fields.get("complete", true))
+	whole = not Protocol.cut_short(fields)
 	take_sessions(fields)
 	received += 1
 	due = false

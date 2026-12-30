@@ -6,6 +6,22 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-30 — A question from MUME that waits for an answer now pops up with a button for each answer, and the game sends nothing by itself while it is open.
+
+## 2026-12-30 — A closed gate or door now stands in its opening even before you have seen the room behind it.
+
+## 2026-12-30 — Switching into or out of first person no longer makes the people in the room move or turn.
+
+## 2026-12-30 — While you walk, the camera zooms out less far and moves in and out more gently.
+
+## 2026-12-30 — The inn window has a Quit now button, which asks twice before you lose your things.
+
+## 2026-12-30 — The smiley picker shows a name only while you point at or choose a smiley.
+
+## 2026-12-30 — The Log no longer repeats how your position is being tracked.
+
+## 2026-12-30 — The ground at the Caravanserai on the Old East Road is no longer replaced by a dark slab.
+
 ## 2026-12-29 — The room is no longer printed each time the Inventory window or the coin look asks about it, and an open Inventory window no longer fills the transcript with room descriptions.
 
 ## 2026-12-29 — Openings in rock are no longer buried in the ground, under bridges too, and their brushwood fits them and lies beside them when pulled away.
@@ -281,19 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-29 — The craft hall banners hang on the north wall. From the walkway a smooth stone face covers the exposed vault above the entrance.
 
 ## 2026-12-29 — The Blue Mountains entrance has a wider carved frame and two iron doors with smooth stone backs.
-
-## 2026-12-29 — the glass dome over the vale of Rivendell no longer vanishes when seen from a little way off
-
-## 2026-12-29 — The dwarven great hall is now broad and daylit, with a long feasting board and benches.
-
-## 2026-12-29 — Hide-roofed watch towers are no longer left without a roof.
-
-## 2026-12-29 — Houses of several rooms can wear one roof.
-
-## 2026-12-29 — Rooms that are only dusty or abandoned keep sound walls, buildings look more of a piece, and more rooms show the windows their descriptions mention.
-
-## 2026-12-29 — Hide-roofed watch towers keep their leather canopy.
-
-## 2026-12-29 — the Placid Pond south of Bree has water, and its pier stands on it
-
-## 2026-12-29 — Dwarven halls, mines and cave fallbacks are built of the new walls.

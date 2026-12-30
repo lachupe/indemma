@@ -1,6 +1,7 @@
 class_name EffectsStrip
 extends Control
 
+signal refreshed
 
 const BRIGHT_SECONDS: float = 2.0
 const FADED_SECONDS: float = 15.0
@@ -411,6 +412,29 @@ func countdown_words(effect: String) -> String:
 	return "about %s left (%s)" % [StatsBar.span(left), "measured" if bool(timer["measured"]) else "~ community-observed"]
 
 
+func up_words(effect: String) -> String:
+	if affects == null:
+		return ""
+	for entry: Dictionary in affects.list():
+		if str(entry["name"]) == effect and entry.has("since"):
+			return "up %s" % StatsBar.span(maxf(affects.now() - float(entry["since"]), 0.0))
+	return ""
+
+func about_words(key: String) -> String:
+	if not places.has(key):
+		for trouble: Dictionary in troubles:
+			if str(trouble["key"]) == key:
+				return timed_words(str(trouble.get("tooltip", trouble["word"])),
+					str(trouble.get("effect", "")) if int(trouble.get("count", 1)) <= 1 else "")
+	return timed_words(affects.tooltip_of(key) if affects != null else key.capitalize(), key)
+
+func timed_words(said: String, effect: String) -> String:
+	var lines: PackedStringArray = [said]
+	for timed: String in [up_words(effect), countdown_words(effect)]:
+		if not timed.is_empty():
+			lines.append(timed.left(1).to_upper() + timed.substr(1))
+	return "\n".join(lines)
+
 func find_troubles() -> Array[Dictionary]:
 	var found: Dictionary = {}
 	if not playing():
@@ -513,11 +537,8 @@ func card_words(key: String) -> String:
 		if can_cast(key):
 			lines.append("Double-click to cast it again.")
 		return "\n".join(lines)
-	for trouble: Dictionary in troubles:
-		if str(trouble["key"]) == key:
-			var timed_trouble: String = countdown_words(str(trouble.get("effect", "")))
-			var said: String = str(trouble.get("tooltip", trouble["word"]))
-			return said if timed_trouble.is_empty() else "%s\n%s" % [said, timed_trouble.left(1).to_upper() + timed_trouble.substr(1)]
+	if troubles.any(func(trouble: Dictionary) -> bool: return str(trouble["key"]) == key):
+		return about_words(key)
 	return ""
 
 func open_card(key: String) -> void:
@@ -526,6 +547,10 @@ func open_card(key: String) -> void:
 	if cell == null or words.is_empty():
 		return
 	card_of = key
+	show_card(cell, words)
+	_card_opened = Engine.get_process_frames()
+
+func show_card(cell: Button, words: String) -> void:
 	card_text.text = words
 	card.reset_size()
 	var wanted: Vector2 = card.get_combined_minimum_size()
@@ -535,7 +560,6 @@ func open_card(key: String) -> void:
 	card.size = wanted
 	card.global_position = Vector2(maxf(at.position.x - wanted.x - 6.0, 0.0), maxf(at.get_center().y - wanted.y * 0.5, 0.0))
 	card.visible = true
-	_card_opened = Engine.get_process_frames()
 
 func close_card() -> void:
 	card_of = ""
@@ -571,7 +595,7 @@ func trouble_colour(key: String) -> Color:
 
 
 func make_cell(node: String, word: String, clickable: bool, pill: bool = false) -> Button:
-	var button := Button.new()
+	var button := HudStyle.LiveTip.new()
 	if pill:
 		HudStyle.trouble_pill(button, word)
 	else:
@@ -619,7 +643,7 @@ func refresh() -> void:
 		dress(marks[effect], effect, "", state in ["faded", "off"], state == "faded", waiting(effect), false, 0)
 		time(marks[effect], effect if state in ["on", "bright"] else "")
 		KeyHints.set_hint(button, hint_of(effect))
-		HudStyle.game_info(button, affects.tooltip_of(effect) if affects != null else effect.capitalize())
+		(button as HudStyle.LiveTip).say(about_words(effect))
 		button.modulate = ModeLetters.waiting_fade(waiting(effect))
 	troubles = column_of(find_troubles(), at)
 	var present: Dictionary = {}
@@ -640,14 +664,19 @@ func refresh() -> void:
 		dress(trouble_marks[key], str(trouble["picture"]), "" if terse else shown_word(trouble), false, false, false, true, int(trouble.get("count", 1)))
 		time(trouble_marks[key], str(trouble.get("effect", "")))
 		KeyHints.set_hint(cell, str(trouble["hint"]))
-		HudStyle.game_info(cell, str(trouble.get("tooltip", "")))
+		(cell as HudStyle.LiveTip).say(about_words(key))
 	for key: String in began.keys():
 		if not present.has(key):
 			began.erase(key)
 	_was_shown = show
+	if card.visible:
+		var words: String = card_words(card_of)
+		if not words.is_empty() and words != card_text.text:
+			show_card(cells.get(card_of, trouble_cells.get(card_of)) as Button, words)
 	if visible != show:
 		visible = show
 	arrange()
+	refreshed.emit()
 
 func column_of(found: Array[Dictionary], at: float) -> Array[Dictionary]:
 	var kept: Array[Dictionary] = []

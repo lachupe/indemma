@@ -128,7 +128,7 @@ var status := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var feedback := ItemFeedback.new()
 const BAR_SHOWN: int = 5
 const CARRIED_TO_GROUND: float = 2.0
-var action_bar := HBoxContainer.new()
+var action_bar := HFlowContainer.new()
 var more_button := Button.new()
 var custom_row := HBoxContainer.new()
 var custom_field := LineEdit.new()
@@ -215,11 +215,11 @@ func _init(sorter: ItemClassifier = null, kept: Model = null) -> void:
 	_fit_doll = LayoutOnce.new(fit_doll, "inventory doll")
 	for grows: Control in [body, doll]:
 		grows.resized.connect(_fit_doll.request)
-	build_action_bar(column)
-	column.add_child(feedback)
+	build_action_bar(_info_side)
+	_info_side.add_child(feedback)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
-	column.add_child(foot)
+	_info_side.add_child(foot)
 	drop_cell = make_cell("drop", DOLL_CELL)
 	drop_cell.custom_minimum_size = Vector2(DOLL_CELL * 2.0, DOLL_CELL * 0.7)
 	drop_cell.caption = "Drop"
@@ -840,7 +840,9 @@ func update_storage_note() -> void:
 		else:
 			container_note.text = "Ground · %d rows · %d items" % [storage.order.size(), storage.visible_quantity()]
 		return
-	if (shown_tab.is_empty() and not model.inventory_known) or (not shown_tab.is_empty() and listing.is_empty()):
+	if not shown_tab.is_empty() and listing.is_empty() and controller != null and controller.has_method("waits_to_look") and bool(controller.call("waits_to_look", shown_tab)):
+		container_note.text = "Waiting to look inside…"
+	elif (shown_tab.is_empty() and not model.inventory_known) or (not shown_tab.is_empty() and listing.is_empty()):
 		container_note.text = "Contents not loaded"
 	elif bool(listing.get("closed", false)) and not shown_tab.is_empty():
 		container_note.text = "Container is closed"
@@ -1349,6 +1351,13 @@ func select_item(cell: Control, shift: bool = false) -> void:
 	else:
 		say(held_or("%s · Actions or right-click to move" % str(cell.item.get("name", "")), selected_source))
 
+func clicks_in_world(cell: Control) -> bool:
+	return cell.role == "ground" and ground_maximized and not give_mode()
+
+func press_in_world(cell: Control, press: InputEventMouseButton) -> void:
+	if controller != null and controller.has_method("press_ground"):
+		controller.call("press_ground", cell.source(), press)
+
 func context_for(cell: Control) -> void:
 	if give_mode():
 		return
@@ -1401,7 +1410,7 @@ func collect_actions() -> void:
 
 func build_action_bar(column: VBoxContainer) -> void:
 	action_bar.name = "ActionBar"
-	action_bar.add_theme_constant_override("separation", 8)
+	action_bar.add_theme_constant_override("h_separation", 8)
 	action_bar.visible = false
 	column.add_child(action_bar)
 	custom_row.name = "CustomCommand"

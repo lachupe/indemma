@@ -183,6 +183,7 @@ func run() -> void:
 	await the_room_under_it()
 	await off_again()
 	nothing_by_itself()
+	offers_for_needs()
 	hud.queue_free()
 	await settle(3)
 	await the_menu()
@@ -191,6 +192,37 @@ func run() -> void:
 		return
 	print("PASS: the quick actions over the action block: on as shipped and nothing when switched off, the minimap's width and three equal cells, no strip with nothing to do, a lone alternative in the second place, the verb alone and whom in the hint, every word whole at 1422 and 1280, the panel's own press and gate, dim and armed and lit, the side panels under the minimap and the log clear of it, hidden under the large map and out of the game, the menu's tick kept and restored")
 	end_test(0)
+
+# -- Thirst and hunger ------------------------------------------------------------------------------
+
+func offers_for_needs() -> void:
+	var carried := NeedOffers.CharItemsScript.new()
+	carried.classifier = ItemClassifier.new()
+	hud.add_child(carried)
+	hud.bind_items(carried)
+	var ran: Array[String] = []
+	hud.quick.run = func(command: String, _values: Dictionary) -> void: ran.append(command)
+	var offered: Callable = func() -> Array:
+		hud.effects.refresh()
+		return Array(hud.quick.labels()).filter(func(label: String) -> bool:
+			return label.begins_with("Drink · ") or label.begins_with("Eat · "))
+	say("Char.Vitals", {"thirsty": true, "hungry": false})
+	check(offered.call() == [], "thirsty with nothing known to be carried: no offer: %s" % [hud.quick.labels()])
+	carried.receive(Protocol.MMAPPER_CHAR_INVENTORY, {"items": [{"name": "a loaf of bread"}]})
+	check(offered.call() == [], "thirsty with no container: nothing, and bread is not offered for thirst: %s" % [hud.quick.labels()])
+	carried.receive(Protocol.MMAPPER_CHAR_EQUIPMENT, {"owner": "you", "items": [{"name": "a water skin", "slot": "belt"}]})
+	var drink: Array = offered.call()
+	check(drink.size() == 1 and str(drink[0]).begins_with("Drink · ") and ran.is_empty(),
+		"a water skin on the belt is offered and nothing is sent: %s %s" % [drink, ran])
+	if drink.size() == 1:
+		hud.quick.press(str(drink[0]))
+		check(ran == ["drink " + str(drink[0]).trim_prefix("Drink · ")], "the click drinks from it: %s" % [ran])
+	say("Char.Vitals", {"thirsty": false, "hungry": true})
+	var eat: Array = offered.call()
+	check(eat.size() == 1 and str(eat[0]).begins_with("Eat · "), "hunger is treated alike, and the drink offer is gone: %s" % [eat])
+	say("Char.Vitals", {"hungry": false})
+	check(offered.call() == [], "fed and watered: no offer")
+	carried.queue_free()
 
 # -- On as shipped ----------------------------------------------------------------------------------
 

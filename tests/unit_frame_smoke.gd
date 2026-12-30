@@ -236,6 +236,19 @@ func health_scale_check() -> void:
 	check(not bar.pulsing() and is_zero_approx(bar.pulse), "the pulse stops when health rises")
 	wimpy_mark_check(bar)
 	bar.queue_free()
+	figures_plate_check()
+
+func figures_plate_check() -> void:
+	var frame := UnitFrame.new()
+	root.add_child(frame)
+	for pool: VitalBar in [frame.hp, frame.mana, frame.moves]:
+		check(pool.call("plate_shown") == true, "the figures of %s stand on a plate, not on the fill" % pool.name)
+	for palette: StringName in UiTheme.names():
+		for token: StringName in [&"good", &"partial", &"warning", &"danger", &"hp", &"mana", &"moves"]:
+			var behind: Color = VitalBar.behind_words(UiTheme.colour(palette, token), UiTheme.colour(palette, &"shadow"))
+			var contrast: float = contrast_of(UiTheme.colour(palette, &"text"), behind)
+			check(contrast >= 10.0, "%s: the figures read on a full %s bar: %.1f" % [palette, token, contrast])
+	frame.queue_free()
 
 func wimpy_mark_check(bar: VitalBar) -> void:
 	for palette: StringName in UiTheme.names():

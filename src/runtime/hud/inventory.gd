@@ -94,6 +94,7 @@ var _recovery_command: String = ""
 var _recovery_retry_ms: int = 0
 var _read_failures: int = 0
 var _recovery_result: String = ""
+var _get_carried: int = -1
 var _carried_sought: bool = false
 var _opening_read: bool = false
 var _automatic_refresh_failed: bool = false
@@ -170,7 +171,11 @@ func _init() -> void:
 			_queued_move.clear()
 		if status == "unknown" and _operation_mutates and operations.last_lines.size() > 0:
 			note_unread(operations.last_command, str(operations.last_lines.back()))
-		if _operation_mutates or status != "observed":
+		if status != "unknown":
+			_get_carried = -1
+		if _get_carried >= 0 and window.visible:
+			window.say("Checking what arrived…")
+		elif _operation_mutates or status != "observed":
 			window.say(message, HudStyle.ink(null, &"warning") if status != "observed" else HudStyle.ink(null, &"text"))
 		if _recovery_command == "@containers":
 			var confirmed: bool = status == "observed" and model.contents_complete(_checking_tab)
@@ -185,7 +190,7 @@ func _init() -> void:
 			if status == "observed" and not _recovery_commands.is_empty() and _recovery_commands[0] == _recovery_command:
 				_recovery_commands.pop_front()
 				if _recovery_commands.is_empty() and not _unverified_tabs:
-					window.say("State refreshed. " + _recovery_result)
+					say_refreshed()
 			else:
 				read_again(_recovery_command, message)
 			_recovery_command = ""
@@ -204,6 +209,8 @@ func _init() -> void:
 		_delayed_action = false
 		_operation_mutates = false
 		_ground_operation = false)
+
+var world_press: Callable = Callable()
 
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts
@@ -326,6 +333,11 @@ func refresh_room_ground(_server_id: int, objects: Array) -> void:
 		window.ground_note.text = "Ground is not visible"
 	window.refresh_ground()
 	refresh_room_tabs()
+
+func press_ground(source: Dictionary, press: InputEventMouseButton) -> void:
+	var index: int = int(source.get("index", -1))
+	if world_press.is_valid() and index >= 0 and index < window.ground_items.size():
+		world_press.call(int(window.ground_items[index].get("index", -1)), press)
 
 ## The room's containers as tabs (FIX.819): each one opened here (_room_targets) or that RoomContents holds a listing
 ## for, with that listing; RoomContents is the one owner of what a container here holds.
@@ -939,6 +951,7 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 	_ground_operation = source.get("role") == "ground" or target.get("role") in ["ground", "drop"]
 	_equipment_dirty = _equipment_dirty or source.get("role") == "equipment" or target.get("role") == "equipment"
 	var original: Dictionary = ground_item(source) if source.get("role") == "ground" else model.item_at(source).duplicate(true)
+	_get_carried = carried_count() if command.begins_with("get ") and model.inventory_known else -1
 	if confirmed_mode and source.get("role") in ["container", "equipment", "ground"] and target.get("role") in ["container", "equipment"]:
 		var destination: Dictionary = target.duplicate(true)
 		var destination_container: Dictionary = model.tab_of(str(target.get("tab", ""))).duplicate(true)
@@ -998,7 +1011,12 @@ func look_in(tab_id: String, source: String = "") -> bool:
 	# The player's Look in goes in a fight too (a corpse is looted while the next mob fights); the window's own waits.
 	if not (may_send() if source.is_empty() else may_speak()) or (operations.active and _operation_mutates):
 		refresh_status()
-		return false
+		if source.is_empty() or not may_send():
+			return false
+		_queued_look = tab_id
+		_queued_look_source = source
+		window.update_storage_note()
+		return true
 	if operations.active:
 		_queued_look = tab_id
 		_queued_look_source = source
@@ -1015,6 +1033,9 @@ func look_in(tab_id: String, source: String = "") -> bool:
 	else:
 		ctx.sink().send_auto_by(query, AutoCommands.SOURCE_INVENTORY, func() -> bool: return dispatch(query, true))
 	return true
+
+func waits_to_look(tab_id: String) -> bool:
+	return _queued_look == tab_id and not _queued_look_source.is_empty()
 
 ## Asks for the equipment and the inventory where what is known is stale and a request may go
 ## out. True when anything was asked.
@@ -1119,7 +1140,7 @@ func finish_container_checks() -> void:
 	if _unverified_tabs:
 		window.say("Container contents unconfirmed. Look inside again.", HudStyle.ink(null, &"warning"))
 	elif _recovery_commands.is_empty():
-		window.say("State refreshed. " + _recovery_result)
+		say_refreshed()
 
 func marked_look(tab_id: String, target: String, by_player: bool) -> bool:
 	if not confirmed_mode or operations.active or ctx == null or not may_send() or not may_speak():
@@ -1237,7 +1258,18 @@ func carried_listed() -> void:
 	_recovery_commands.erase("inventory")
 	_recovery_retry_ms = Time.get_ticks_msec()
 	if _recovery_commands.is_empty():
-		window.say("State refreshed. " + _recovery_result)
+		say_refreshed()
+
+func say_refreshed() -> void:
+	var arrived: bool = _get_carried >= 0 and carried_count() > _get_carried
+	_get_carried = -1
+	window.say(("State refreshed. " + ("" if arrived else _recovery_result)).strip_edges())
+
+func carried_count() -> int:
+	var total: int = 0
+	for item: Dictionary in model.inventory:
+		total += int(item.get("count", 1))
+	return total
 
 func held_words(source: Dictionary, target: Dictionary = {}) -> String:
 	return model.held_note(source, target)
@@ -1309,7 +1341,7 @@ func room_reply(reply: Dictionary, command: String, asked: int) -> void:
 		_recovery_commands.pop_front()
 		_recovery_retry_ms = Time.get_ticks_msec()
 		if _recovery_commands.is_empty() and not _unverified_tabs:
-			window.say("State refreshed. " + _recovery_result)
+			say_refreshed()
 
 func read(command: String) -> bool:
 	if command == "equipment" and ctx != null and ctx.session.quiet != null and ctx.session.quiet.quiet >= 4:
@@ -1700,10 +1732,12 @@ func process_frame_work(_delta: float) -> void:
 			perform(command_for(source, window.command_target(queued.target)), source, queued.target)
 		else:
 			say_unnamed("The selected item changed during refresh. Select it again.", source, queued.target)
-	elif not operations.active and not _queued_look.is_empty():
+	elif not operations.active and not _queued_look.is_empty() and (_queued_look_source.is_empty() or may_speak()):
 		var tab_id: String = _queued_look
 		_queued_look = ""
-		look_in(tab_id, _queued_look_source)
+		if _queued_look_source.is_empty() or (window.shown_tab == tab_id and model.contents_of(tab_id).is_empty()):
+			look_in(tab_id, _queued_look_source)
+		window.update_storage_note()
 	elif confirmed_mode and not _recovery_commands.is_empty():
 		request_recovery()
 	if window.visible:

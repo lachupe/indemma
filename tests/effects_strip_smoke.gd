@@ -318,7 +318,35 @@ func run() -> void:
 	hero_icons.size = Vector2(640, 32)
 	root.add_child(hero_icons)
 	hero_icons.refresh()
-	var ring: CharacterEffects.StateMark = hero_icons.cell_for("shield", false).get_node("StateMark")
+	var icon := hero_icons.cell_for("shield", false) as HudStyle.LiveTip
+	var ring: CharacterEffects.StateMark = icon.get_node("StateMark")
+	pass_time(70.0)
+	hero_icons.refresh()
+	check(icon.tooltip_text.ends_with("\nUp 1 min\nAbout 24 min left (~ community-observed)"),
+		"the avatar's tooltip says how long it has been up and about how long it lasts: %s" % icon.tooltip_text)
+	var open_tip := icon._make_custom_tooltip(icon.tooltip_text) as Label
+	pass_time(120.0)
+	hero_icons.refresh()
+	check(open_tip.text.ends_with("\nUp 3 min\nAbout 22 min left (~ community-observed)"), "an open tooltip counts on: %s" % open_tip.text)
+	open_tip.free()
+	check(strip.cells["shield"].tooltip_text == icon.tooltip_text, "the strip's cell says the same")
+	line("armour", "up")
+	line("dark aura", "up")
+	strip.refresh()
+	pass_time(120.0)
+	check(strip.about_words("dark aura").ends_with("\nUp 2 min"),
+		"no known length: only how long it has been up: %s" % strip.about_words("dark aura"))
+	strip.open_card("armour")
+	var first_card: String = strip.card_text.text
+	pass_time(120.0)
+	check(strip.card.visible and strip.card_text.text != first_card, "an open card counts on: %s" % strip.card_text.text)
+	strip.close_card()
+	line("armour", "down")
+	line("dark aura", "down")
+	line("shield", "down")
+	strip.refresh()
+	line("shield", "up")
+	strip.refresh()
 	check(not ring.timer.is_empty() and not ring.timer.measured, "the avatar shows a community ring")
 	check(is_equal_approx(shield_mark.left, 1.0) and not shield_mark.measured and not shield_mark.overrun,
 		"a spell just up: a full ring, community-observed (dashed): %.3f" % shield_mark.left)
