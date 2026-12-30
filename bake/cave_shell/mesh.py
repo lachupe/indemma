@@ -390,8 +390,8 @@ def graded(f, px, py, fl, ce):
 PASSAGE_FADE = 2.0     # units past a side passage's hollow over which its ramp eases out to the storey's own floor and roof
 
 
+MODEL_BED = 0.25
 TREAD_RISE = 0.32
-UNDER_TREADS = TREAD_RISE / 2.0 + 0.02
 STEP_OFF = 0.5
 
 
@@ -404,10 +404,13 @@ def passage_ground(f, px, py, foot, head, span):
     ramp, off = fields.passage_ramp(px, py, foot, head, span)
     if (foot, head) not in f.stepped:
         return ramp, off
-    dx, dy = head[0] - foot[0], head[1] - foot[1]
-    past = ((px - head[0]) * dx + (py - head[1]) * dy) / max(np.hypot(dx, dy), 1e-9)
-    drop = UNDER_TREADS * (1.0 - np.clip(past / STEP_OFF, 0.0, 1.0))
-    return np.maximum(ramp - drop, min(foot[2], head[2])), off
+    low, high = sorted((foot, head), key=lambda end: end[2])
+    dx, dy = high[0] - low[0], high[1] - low[1]
+    run = max(np.hypot(dx, dy), 1e-9)
+    past = ((px - high[0]) * dx + (py - high[1]) * dy) / run
+    bed = MODEL_BED * np.clip(-past / run, 0.0, 1.0)
+    drop = bed + TREAD_RISE * (1.0 - np.clip(past / STEP_OFF, 0.0, 1.0))
+    return np.maximum(ramp - drop, low[2]), off
 
 
 def ramped(f, px, py, fl, ce):

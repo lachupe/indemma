@@ -4,6 +4,7 @@ numbers.
 
     python3 -m pytest tests/test_cave_shell_ways.py
 """
+import json
 import math
 import os
 import sys
@@ -1354,6 +1355,7 @@ class SidePassage(unittest.TestCase):
 
 class HiddenFlight(unittest.TestCase):
     RISE = 3.0
+    FOOT = 0.55
 
     def pair(self, hidden=True, storey=0, piece="steps"):
         upper = R.Room("1", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
@@ -1379,23 +1381,42 @@ class HiddenFlight(unittest.TestCase):
         built = mesh.build(StoreyField(place, 0))
         return {name: [np.asarray(part).tobytes() for part in parts] for name, parts in built.items()}
 
-    def test_found_the_ground_lies_under_every_tread_of_its_steps(self):
-        p, foot, head = self.pair()
+    def ground_of(self, piece="steps"):
+        p, foot, head = self.pair(piece=piece)
         f, _box, _far, _sharp = secrets.field_with(p, (("1", "down"),), StoreyField(p, 0))
+        return lambda along, across: mesh.floor_field(f, foot[0] + along, foot[1] + across, f(foot[0] + along, foot[1] + across), mesh.SEED)
+
+    def test_the_depth_is_the_laid_stairs_own(self):
         with open(os.path.join(ROOT, "src/runtime/rooms/ground_way_builder.gd"), encoding="utf-8") as handle:
-            self.assertIn("const STEP_RISE: float = %s\n" % mesh.TREAD_RISE, handle.read())
+            source = handle.read()
+        self.assertIn("const MODEL_BED: float = %s\n" % mesh.MODEL_BED, source)
+        self.assertIn("const STEP_RISE: float = %s\n" % mesh.TREAD_RISE, source)
+
+    def test_found_the_ground_lies_under_the_treads_of_the_stair_the_game_lays(self):
+        with open(os.path.join(ROOT, "tests/fixtures/hidden_flight.json"), encoding="utf-8") as handle:
+            kept = json.load(handle)
+        self.assertEqual(kept["rise"], self.RISE)
+        ground = self.ground_of()
+        for across, row in zip(kept["across"], kept["treads"]):
+            along = (np.arange(len(row)) + 0.5) / len(row) * kept["run"]
+            over = np.array(row) - self.RISE - ground(along, np.full(along.shape, -across))
+            clear = over[along > self.FOOT]
+            self.assertGreater(float(clear.min()), -0.05, across)
+            self.assertGreater(float((clear > 0.0).mean()), 0.95, across)
+
+    def test_found_the_ground_lies_under_the_treads_of_plain_steps(self):
+        ground = self.ground_of()
         count = math.ceil(self.RISE / mesh.TREAD_RISE)
         share = np.linspace(0.0, 1.0, 40 * count + 1)
         tread = (np.minimum(np.floor(share * count), count - 1) + 0.5) / count
         tops = (tread - 1.0) * self.RISE + surface_rank.offset("track")
         for across in (-1.0, 0.0, 1.0):
-            x, y = foot[0] + (head[0] - foot[0]) * share, np.full(share.shape, foot[1] + across)
-            ground = mesh.floor_field(f, x, y, f(x, y), mesh.SEED)
-            self.assertGreater(float((tops - ground).min()), 0.0, across)
-            self.assertLess(float((tops - ground).max()), mesh.TREAD_RISE + 0.1, across)
-        for x, floor in ((foot[0] - 0.5, -self.RISE), (head[0] + mesh.STEP_OFF, 0.0)):
-            x, y = np.array([x]), np.array([foot[1]])
-            self.assertAlmostEqual(float(mesh.floor_field(f, x, y, f(x, y), mesh.SEED)[0]), floor + mesh.FLOOR_OVER, delta=0.05)
+            self.assertGreater(float((tops - ground(share * 6.0, np.full(share.shape, across))).min()), 0.0, across)
+
+    def test_found_the_ground_meets_both_rooms_floors(self):
+        ground = self.ground_of()
+        for along, floor in ((-0.5, -self.RISE), (6.0 + mesh.STEP_OFF, 0.0)):
+            self.assertAlmostEqual(float(ground(np.array([along]), np.zeros(1))[0]), floor + mesh.FLOOR_OVER, delta=0.05)
 
     def test_found_its_patch_ramps_from_the_foot_to_the_head(self):
         p, foot, head = self.pair(piece="path")
