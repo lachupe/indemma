@@ -21356,7 +21356,7 @@
   },
   {
    "id": "city.mallorn_clearings",
-   "sees": "which rooms of a talan keep the great tree's leaves out: the box of the room in which no crown or spray clump of the tree at its corner is drawn",
+   "sees": "which rooms of a talan keep the great tree's leaves out: the box of the room in which no crown or spray clump of the near forms (within 48 m) of the tree at its corner is drawn",
    "stage": "committed table",
    "owner": "tools/house_lab/lorien_city.py:clearings",
    "record": "data/house_kit/lorien_city.json trees[].clear",

@@ -269,16 +269,35 @@ static func boxes(rows: Array) -> Array[AABB]:
 	return out
 
 
-static func cleared(mesh: Mesh, stood: Transform3D, keep_out: Array[AABB]) -> ArrayMesh:
-	var made := ArrayMesh.new()
+static func surfaces_of(mesh: Mesh) -> Array[Array]:
+	var out: Array[Array] = []
 	for surface_at: int in mesh.get_surface_count():
-		var arrays: Array = GpuReadback.arrays(mesh, surface_at).duplicate()
+		out.append(GpuReadback.arrays(mesh, surface_at).duplicate())
+	return out
+
+
+static func kept_of(surfaces: Array[Array], stood: Transform3D, keep_out: Array[AABB]) -> Array[PackedInt32Array]:
+	var out: Array[PackedInt32Array] = []
+	for arrays: Array in surfaces:
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-		arrays[Mesh.ARRAY_INDEX] = kept_leaves(points, order, stood, keep_out)
+		out.append(kept_leaves(points, order, stood, keep_out))
+	return out
+
+
+static func thinned(mesh: Mesh, surfaces: Array[Array], kept: Array[PackedInt32Array]) -> ArrayMesh:
+	var made := ArrayMesh.new()
+	for surface_at: int in surfaces.size():
+		var arrays: Array = surfaces[surface_at]
+		arrays[Mesh.ARRAY_INDEX] = kept[surface_at]
 		GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		made.surface_set_material(made.get_surface_count() - 1, mesh.surface_get_material(surface_at))
 	return made
+
+
+static func cleared(mesh: Mesh, stood: Transform3D, keep_out: Array[AABB]) -> ArrayMesh:
+	var surfaces := surfaces_of(mesh)
+	return thinned(mesh, surfaces, kept_of(surfaces, stood, keep_out))
 
 
 static func kept_leaves(points: PackedVector3Array, order: PackedInt32Array, stood: Transform3D, keep_out: Array[AABB]) -> PackedInt32Array:
