@@ -13,36 +13,32 @@ requests: ["513cf17fa4141b9c23927a655da790b3"]
 # FIX.2436 — Misty Mountains: the small camp by the Source of the River is a solid block covered in dark rock
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, by #createticket, client 0.6.0. The words verbatim:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> the camp is somehow full solid, covered in something
+
+Room 8206 (Trail through the Mountains), request 513cf17fa4141b9c23927a655da790b3, picture `<keep>/finds/request-pictures/513cf17fa4141b9c23927a655da790b3.webp`, camera `{"fov_degrees": 72, "heading_degrees": 166.2, "looking_down_degrees": -8.1, "position": [6736, 127.21, 275]}`.
+
+Outcome: as under Acceptance, cured at the cause for every place of the kind.
+Constraints: a change of bake code or hand layers waits for the next planned bake; say so in the ticket (docs/contracts/bake-rules.md).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Seen from 8206 and 8211 the camp reads as a camp: open, with nothing solid filling or covering it.
+- If the cause is a rule (a roof, a rock cover or a lid put on an open camp), it is cured for every camp.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A check of the rule that fails on the state of 2026-12-30 where one can be written, then a picture from the stored camera.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from the picture and the data at filing, not run in the game:
+
+- The picture, first person from 8206 looking south-south-east, shows a large closed block with sloped sides of dark rock, a pale rim and a black flat top, where the camp should be.
+- The camp meant is probably room 8236: 8211 (south of 8206) says "to the east you spy a small camp", and its exit east goes to 8236. To be confirmed from the camera in the request.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing yet
+Next action: Bugfixing
