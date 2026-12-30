@@ -26,6 +26,7 @@ zlib) ran on the test machine and on the rented one. It tests the libraries, not
 | The same, one thread and the processor choices pinned (A.3) on both | 0 |
 | The same container twice on one machine | 0 |
 | That Python with one thread on the test machine without a container | 3: libm `sinh` `tanh` `erf` (glibc 2.44 against 2.39) |
+| numpy 2.5.5 and 2.6.0 from PyPI in that container, with the pins, and with one thread only (test machine) | 0 |
 | One machine, an older processor imitated for numpy only | 16 numpy functions |
 | One machine, an older processor imitated for OpenBLAS only (one thread) | 7 BLAS and LAPACK results |
 
@@ -61,9 +62,9 @@ the same image runs under Docker on our machines.
 2. **apt tied to one snapshot date, inside the finished image too** (`Snapshot:` in `ubuntu.sources`). Vast's start script runs
    `apt-get update` and `apt-get install openssh-server tmux wget curl less locales sudo software-properties-common git rsync` on
    the first start; without the date that can raise packages, and glibc with them. All of these are installed beforehand.
-3. Python 3.14.10 (python-build-standalone, by sha256), numpy 2.5.5 and the other packages by hash, from one lock file made of
+3. Python 3.14.10 (python-build-standalone, by sha256), numpy 2.6.0 and the other packages by hash, from one lock file made of
    `storage/rented/venv-requirements.txt`, `tools/requirements-dev.txt` and what the bake imports. Today those lists disagree
-   (PyYAML 6.0.5 and 6.0.4). numpy 2.5.5 or 2.6.0: whichever the last landed bake used when the image is built.
+   (PyYAML 6.0.5 and 6.0.4). The next landing bake takes numpy 2.6.0 (Bake session, 12-30), so the image does too.
 4. Static Qt 6.12.0 for `libmumecore_godot.so`: from the release builder image, or `<keep>/rented-qt-6.12.0-static.tar.zst` (built
    by hand on the rented machine; it was the only copy until 12-30). `CMAKE_PREFIX_PATH` set.
 5. Godot 4.7.2 by sha256, `GODOT_BIN` set.
@@ -114,7 +115,7 @@ on GitHub with a key that can only read that one repository, deleted with the ma
 3. **Tests and gates on the test machine in the image** (needs the NVIDIA container toolkit for picture tests: sudo and a Docker
    restart between packages).
 4. **The land step (5) alone in the image** on the test machine and on a rented one, from one copied store, byte for byte. Needs the
-   coordinator's word (ADR 0515).
+   coordinator's word (ADR 0515). Then, before any such bake lands, every step's outputs in the same way (A.7).
 5. **The first bake in the image,** only at a landing bake that runs anyway: every step runs again and players load a new world pack.
    The image and its number become part of what a kept result names, which also settles BAKE.245.
 6. A bake made on a rented machine is landed only after 4 and 5 and after a way for `land_package.sh` to take it exists. Not
@@ -124,7 +125,16 @@ After step 5 a system update on the test machine no longer touches a bake, excep
 
 ### A.7 Open
 
-- The Bake session's conditions: asked 2026-12-30 (board fe45d4f0ad2c), not answered yet.
+- **The Bake session's conditions** (answered 2026-12-30, board 5a403f4368b2) before a bake made in the image or on a rented machine is
+  landed: the image pinned by digest; the same commit and map as a bake of the test machine, and every step's outputs byte-equal to it in
+  one full comparison; the release verify passed; the store packs pushed; no machine paths in the manifest; the user's word before the
+  first one. For a rented machine the push has to run from the test machine, which holds the keys.
+- A first bake in the image on the test machine need not equal the last one made outside it (libm and BLAS differ, A.1). So the full
+  comparison is between two bakes in the image, on two machines; to be agreed with the Bake session.
+- Bake would like the image before the next system update of the test machine: a new numpy or Python there wakes every Python step.
+- Kept runs are tied to the path of their checkout, so a container mounts the workspace at the same path.
+- Bake times of 12-30 on the test machine: a full run 1606 s, after a hand-layer change 1200 s, all replayed 52 s, with about 11 min of
+  checks before and 10 min of gate after; the longest in the logs 3725 s. The 85 minutes below are out of date.
 - For the user, one at a time: build it at all now; public or private image; a read-only key for the packs; the NVIDIA toolkit (sudo);
   the one full bake and world pack of step 5.
 - Unknown: whether the pins hold on the laptop's processor; whether the pins slow the bake; how Vast treats a template whose image is
