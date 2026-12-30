@@ -1,7 +1,7 @@
 ---
 id: "BAKE.161"
 kind: "bake"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -10,6 +10,8 @@ verification: {"scenario": "a changed edge with a solved storey makes the story 
 topic_plan: "self"
 fast_check: "tests/test_story_cache.py"
 deep_check: "rehearsal bake, next normal bake"
+closed: "2026-12-30"
+superseded_by: "BAKE.153"
 ---
 
 # BAKE.161 — The kept story shifts name no edge kind: with a solved storey a changed edge could leave an old shift
@@ -48,3 +50,7 @@ Implemented: nothing
 Validation: none
 Next action: find out whether the edges can move a shift at all
 Blockers / unverified: inferred from the code, never seen happening
+
+## Superseded 2026-12-30 by BAKE.153
+
+No case is left: since 670c7332fd (2026-12-23) the kept story shifts are made only in the heights step of its own (5h, bake/land/heights_step.py), which declares no edge read and hands its trial passes no edges. Found by reading at origin/main 6e3ff35f04. A later pass of 5h that starts to read edges would bring the question back.
