@@ -71,6 +71,7 @@ func run() -> void:
 	connected_cascade()
 	await synthetic()
 	await secret_arch()
+	await water_foot()
 	var map_path: String = ""
 	var census: bool = false
 	for argument: String in OS.get_cmdline_user_args():
@@ -116,6 +117,21 @@ func rock_past_a_side() -> void:
 	var extent := pool.get_aabb()
 	check(extent.position.x >= edge.x - 0.001 and extent.end.y < edge.y, "Even the near shore is clear of the dry path")
 
+func dark_under_its_rock() -> void:
+	var lip := Vector3(0.0, 2.0, 0.0)
+	var rock := func(point: Vector3) -> float: return 6.0 if point.z <= 1.0 else 1.0
+	var fall := {"lip": lip, "out": Vector3.LEFT, "scale": 1.0, "width": 6.0, "hole_high": 2.4,
+		"brim": Waterfalls.brim_of(rock, lip, Vector3.LEFT, 4.5, 2.0)}
+	var shape := Waterfalls.hole_mesh(fall).get_faces()
+	var over: float = 0.0
+	var whole: float = 0.0
+	for point: Vector3 in shape:
+		if point.z > 1.5:
+			over = maxf(over, point.y - lip.y)
+		else:
+			whole = maxf(whole, point.y - lip.y)
+	check(over < 0.01 and whole > 2.0, "The dark of a hole ends where its rock ends: %.2f over it past the rock, %.2f on it" % [over, whole])
+
 func connected_cascade() -> void:
 	var upper := {"side": "east", "partner": "wall", "drop": 36.0, "basin": 9.0, "cascade": "gorge"}
 	var lower := {"side": "east", "partner": "wall", "drop": 6.0, "behind": "opening", "cascade": "gorge"}
@@ -156,6 +172,28 @@ func connected_cascade() -> void:
 	var river := Waterfalls.cascade_mesh(path, 9.0, 8.0, Vector3.LEFT)
 	var extent := river.get_aabb()
 	check(is_equal_approx(extent.end.y, foot.y) and is_equal_approx(extent.position.y, lip.y), "The stream stays between its pool and the final plunge")
+
+func water_foot() -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i.ZERO, "WATER", {})
+	add_room(map, "2", Vector3i.LEFT, "FIELD", {})
+	var overlay := MapOverlay.new()
+	overlay.set_room_entry("1", fall_entry("west", "wall"))
+	BakedFixture.land(map.layout, func(x: int, _y: int) -> float: return 3.0 + (DROP if x < 0 else 0.0))
+	bake_made_up(map, overlay)
+	var window := MapWindow.new()
+	root.add_child(window)
+	window.configure(map, overlay, "1")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	await frames(3)
+	var falls := (window.waterfalls as Waterfalls).falls_of("1")
+	check(falls.size() == 1, "A wall fall into a water room is drawn")
+	if falls.size() == 1:
+		var foot: Vector3 = (falls[0]["profile"] as PackedVector3Array)[1]
+		var water: float = window.placement("1").origin.y
+		check(absf(foot.y - water) < 0.1, "Its foot lies on the room's water, not up its bank: foot %.2f, water %.2f" % [foot.y, water])
+	window.queue_free()
+	await frames(2)
 
 func secret_arch() -> void:
 	var map := MapCatalogue.new()
@@ -237,6 +275,7 @@ func synthetic() -> void:
 		and (bare[0]["node"] as Node3D).has_node("Face") and not (bare[0]["node"] as Node3D).has_node("Opening"),
 		"Room 18 states a hole and has no rock past its side: an ordinary fall")
 	rock_past_a_side()
+	dark_under_its_rock()
 	check(falls.falls_of("15").is_empty(), "no sheet on a side with a way: %s" % str(falls.skipped.get("15", "")))
 	var first: Array[Dictionary] = falls.falls_of("1")
 	check(first.size() == 1, "Room 1 has its fall")

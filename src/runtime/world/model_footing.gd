@@ -64,8 +64,6 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 		return
 	if icon.way_in().has(BankMouth.SILL):
 		bank_to_shore(root, origin)
-	if str(icon.get_meta(CaveMouth.LOOK, "")) == CaveMouth.ABUTMENT:
-		abutment_to_shore(root, origin)
 	var box: AABB = bounds(icon)
 	if box.size == Vector3.ZERO:
 		return
@@ -185,13 +183,6 @@ static func bank_to_shore(root: LocalSpaceRoot, origin: Vector3i) -> void:
 		for depth: float in [0.3, 0.6, 0.9]:
 			spots.append(front + Vector3(x, 0.0, depth * float(icon.get_meta(BankMouth.DEEP, 2.0))))
 	move_to_shore(root, origin, spots, door_floor(root, origin) + float(icon.get_meta(BankMouth.SILL, 0.0)))
-
-static func abutment_to_shore(root: LocalSpaceRoot, origin: Vector3i) -> void:
-	var face: float = float(root.icon.get_meta(CaveMouth.KNOB_BACKING))
-	var spots := PackedVector3Array()
-	for across: float in [-0.5, 0.0, 0.5]:
-		spots.append(Vector3(across * CaveMouth.ABUT_OPENING.x, 0.0, face))
-	move_to_shore(root, origin, spots, door_floor(root, origin))
 
 static func move_to_shore(root: LocalSpaceRoot, origin: Vector3i, spots: PackedVector3Array, highest: float) -> void:
 	var icon: PortalIcon = root.icon

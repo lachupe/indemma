@@ -50,6 +50,7 @@ const WALL_HIGH: float = 2.6
 const HOLE_HIGH: float = 1.5
 const HOLE_SPAN: float = 0.6
 const HOLE_SEEK: float = 0.375
+const BRIM_STEP: float = 0.5
 const SLOPE_STEP: float = 1.0 / 64.0
 const HOLE_TINT := Color(0.16, 0.155, 0.15)
 const WALL_SINK: float = 0.6
@@ -511,10 +512,11 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 		foot = basin_foot(FrameLandFile.of(window.catalogue), frame, edge, out, basin, window.origin)
 	else:
 		var middle_y: float = placed.origin.y if sheet else ground_y(window, field, id, placed * Vector3.ZERO)
+		var level: bool = sheet or (is_water(window.catalogue, id) and not is_nan(middle_y))
 		var from: float = half - WALL_SINK * scale / (placed.basis * normal).length()
 		while from > half * 0.25:
 			var point: Vector3 = placed * (normal * from + shift)
-			var y: float = middle_y if sheet else ground_y(window, field, id, point)
+			var y: float = middle_y if level else ground_y(window, field, id, point)
 			if not is_nan(y) and (is_nan(middle_y) or absf(y - middle_y) <= WALL_LEVEL * scale):
 				foot = Vector3(point.x, y, point.z)
 				break
@@ -531,14 +533,48 @@ func wall_fall(window: MapWindow, field: GroundField, id: String, side: int, ent
 		var face: Vector3 = placed * (normal * (half + rock.x) + shift)
 		foot = Vector3(face.x, foot.y, face.z)
 	var lip: Vector3 = foot + Vector3.UP * high
+	var brim := PackedFloat32Array()
 	var side_length: float = (placed * (normal * half + along * half) - placed * (normal * half - along * half)).length()
 	var width: float = minf(float(entry.get("width", WIDTH_LAND)) * scale, side_length * SIDE_SHARE)
-	return {"top": id, "foot": id, "side": side, "lip": lip, "out": out, "drop": high, "width": width,
+	if bored:
+		brim = brim_of(func(point: Vector3) -> float: return rock_y(window, field, id, point),
+			lip, out, width * HOLE_SPAN * (1.0 + OpeningDark.WANDER), HOLE_SEEK * Grid.SIZE * scale)
+	return {"top": id, "foot": id, "side": side, "lip": lip, "out": out, "drop": high, "width": width, "brim": brim,
 		"hole": bored, "hole_high": hole_high, "lean": (rock.y - rock.x) / hole_high if bored else 0.0,
 		"behind": "opening" if shown_opening else "", "sheet": sheet, "scale": scale, "basin": basin,
 		"profile": PackedVector3Array([lip, foot]), "hanging": true, "wall": true, "reaches": false,
 		"reach_lip": Vector3(NAN, NAN, NAN), "reach_out": Vector3.ZERO, "foot_unseen": false, "unseen": false,
 		"tint": STREAM_TINT}
+
+static func brim_of(height: Callable, face: Vector3, out: Vector3, span: float, deep: float) -> PackedFloat32Array:
+	var along := Vector3(-out.z, 0.0, out.x)
+	var half: int = int(ceilf(span / BRIM_STEP))
+	var brim := PackedFloat32Array()
+	for k: int in range(-half, half + 1):
+		var highest: float = -INF
+		for back: int in range(int(ceilf(deep / BRIM_STEP)) + 1):
+			var y: float = height.call(face + along * k * BRIM_STEP - out * back * BRIM_STEP)
+			if not is_nan(y):
+				highest = maxf(highest, y)
+		brim.append(INF if highest == -INF else highest)
+	return brim
+
+static func brim_at(brim: PackedFloat32Array, offset: float) -> float:
+	var at: float = clampf(offset / BRIM_STEP + (brim.size() - 1) * 0.5, 0.0, brim.size() - 1.0)
+	var low: float = brim[floori(at)]
+	var high: float = brim[ceili(at)]
+	if is_inf(low) or is_inf(high):
+		return maxf(low, high)
+	return lerpf(low, high, at - floorf(at))
+
+func rock_y(window: MapWindow, field: GroundField, id: String, point: Vector3) -> float:
+	var view: MapRoomView = window.views.get(id)
+	if view == null:
+		return NAN
+	var world: Vector3 = window.to_global(point)
+	var found: Dictionary = field.surface(world.x, world.z, view.global_position.y + FigureWalk.offset_of(view))
+	var y: float = float(found.get("ground_y", NAN))
+	return NAN if is_nan(y) else window.to_local(Vector3(world.x, y, world.z)).y
 
 static func basin_foot(land: FrameLandFile, frame: StringName, edge: Vector3, out: Vector3, basin: float, origin: Vector3i) -> Vector3:
 	var foot := edge - out * basin
@@ -887,7 +923,12 @@ static func hole_mesh(fall: Dictionary) -> ArrayMesh:
 	var out: Vector3 = fall["out"]
 	var scale: float = float(fall["scale"])
 	var base: Vector3 = (fall["lip"] as Vector3) + out * OPENING_OFF * scale + Vector3.DOWN * 0.1 * scale
-	return OpeningDark.arch_fan(base, out, float(fall["width"]) * HOLE_SPAN, float(fall["hole_high"]) * scale)
+	var brim: PackedFloat32Array = fall.get("brim", PackedFloat32Array())
+	var along := Vector3(-out.z, 0.0, out.x)
+	var under := Callable()
+	if not brim.is_empty():
+		under = func(point: Vector3) -> float: return minf(point.y, maxf(base.y, brim_at(brim, along.dot(point - base))))
+	return OpeningDark.arch_fan(base, out, float(fall["width"]) * HOLE_SPAN, float(fall["hole_high"]) * scale, under)
 
 static func face_mesh(fall: Dictionary) -> ArrayMesh:
 	var placed: Array = opening_at(fall)
