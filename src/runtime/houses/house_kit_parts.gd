@@ -42,15 +42,8 @@ class Fill:
 	var lanterns := PackedVector3Array()
 	var waits := PackedStringArray()
 
-	func take(rows: PackedInt32Array, parts: Array[Dictionary], flat: bool = false, form: bool = false) -> void:
-		var level: Level = Level.RELIEF if flat else Level.BOTH
-		for shape: Dictionary in parts:
-			var bold: PackedInt32Array = shape["bold"]
-			var whole: PackedInt32Array = shape["index"]
-			if bold.size() < whole.size():
-				level = Level.FAR
-		if form and level == Level.FAR:
-			level = Level.FORM
+	func take(rows: PackedInt32Array, parts: Array[Dictionary]) -> void:
+		var level := HouseKitParts.level_of(parts)
 		for at: int in rows:
 			taken[at] = level
 
@@ -61,25 +54,78 @@ class Fill:
 		laid.append(part)
 
 
+class Cut:
+	extends RefCounted
+
+	var shapes: Array[Dictionary] = []
+	var far: Array[PackedInt32Array] = []
+	var level: Level = Level.BOTH
+
+
+class Piece:
+	extends RefCounted
+
+	var spec: Dictionary
+	var size: Vector3
+	var set_in: float
+	var upright: bool
+	var hold: Vector3
+	var files: Array
+	var surfaces: Dictionary
+	var _part: String
+	var _flat: bool
+	var _cuts: Dictionary[String, Cut] = {}
+
+	func _init(row: Dictionary, kit: Dictionary) -> void:
+		spec = HouseKitParts.piece_for(row, kit)
+		_part = TypedRead.text(row, "part")
+		size = HouseKitParts.size_in(row, spec)
+		var deep := TypedRead.num(TypedRead.dict(spec, "deep"), _part, size.z)
+		set_in = (deep - size.z) * 0.5
+		size.z = deep
+		upright = TypedRead.flag(spec, "along") and size.y > size.x
+		if upright:
+			size = Vector3(size.y, size.x, size.z)
+		var grow := TypedRead.num(spec, "grow") * 2.0
+		size += Vector3(grow, 0.0, grow)
+		hold = HouseKitParts.triple(TypedRead.arr(spec, "hold"))
+		files = TypedRead.arr(spec, "files")
+		surfaces = TypedRead.dict(spec, "surfaces")
+		_flat = TypedRead.flag(spec, "along") and TypedRead.text(row, "role") == "detail"
+
+	func posed(row: Dictionary) -> Transform3D:
+		var pose := Transform3D(HouseKitParts.turn_of(row), HouseKitParts.point(row, "origin")).translated_local(Vector3(0.0, 0.0, set_in))
+		return pose.rotated_local(Vector3.BACK, PI * 0.5) if upright else pose
+
+	func drawn() -> bool:
+		return not spec.is_empty() and not TypedRead.flag(spec, "hung")
+
+	func cut_from(file: String, parts: Array[Dictionary]) -> Cut:
+		if not _cuts.has(file):
+			_cuts[file] = _cut(parts)
+		return _cuts[file]
+
+	func _cut(parts: Array[Dictionary]) -> Cut:
+		var made := Cut.new()
+		var far_surfaces := TypedRead.arr(spec, "far")
+		made.level = HouseKitParts.level_of(parts, _flat, not far_surfaces.is_empty())
+		for shape: Dictionary in parts:
+			var bared := HouseKitParts.bare(shape, TypedRead.dict(spec, "hides"), _part)
+			made.shapes.append(HouseKitParts.fitted(bared, HouseKitParts.triple(TypedRead.arr(spec, "made")), hold, size, TypedRead.flag(spec, "along")))
+			made.far.append(HouseKitParts.facing_out(shape) if far_surfaces.has(shape["surface"]) else PackedInt32Array())
+		return made
+
+
 class Cuts:
 	extends RefCounted
 
-	var specs: Dictionary[Array, Array] = {}
-	var cut: Dictionary[Array, Dictionary] = {}
+	var pieces: Dictionary[Array, Piece] = {}
 
-	func specs_taking(plan: Dictionary, kit: Dictionary, part: String) -> Array:
-		var key: Array = [TypedRead.text(plan, "family"), TypedRead.text(plan, "state"), part]
-		if not specs.has(key):
-			specs[key] = HouseKitParts.specs_taking(kit, part)
-		return specs[key]
-
-	func fitted(file: String, surface: int, shape: Dictionary, bared: String, made: Vector3, hold: Vector3, want: Vector3, along: bool) -> Dictionary:
-		if made.is_equal_approx(want):
-			return shape
-		var key: Array = [file, surface, bared, made, hold, want, along]
-		if not cut.has(key):
-			cut[key] = HouseKitParts.fitted(shape, made, hold, want, along)
-		return cut[key]
+	func piece(plan: Dictionary, row: Dictionary, kit: Dictionary) -> Piece:
+		var key: Array = [plan.get("family"), plan.get("state"), row.get("part"), row.get("role"), row.get("size"), TypedRead.text(row, "key").get_file()]
+		if not pieces.has(key):
+			pieces[key] = Piece.new(row, kit)
+		return pieces[key]
 
 
 class Stock:
@@ -450,6 +496,16 @@ static func _filled(plan: Dictionary, stock: Stock) -> Fill:
 	return out
 
 
+static func level_of(parts: Array[Dictionary], flat: bool = false, form: bool = false) -> Level:
+	var level: Level = Level.RELIEF if flat else Level.BOTH
+	for shape: Dictionary in parts:
+		var bold: PackedInt32Array = shape["bold"]
+		var whole: PackedInt32Array = shape["index"]
+		if bold.size() < whole.size():
+			level = Level.FAR
+	return Level.FORM if form and level == Level.FAR else level
+
+
 static func bays_in(rows: Array) -> Dictionary[String, Bay]:
 	var bays: Dictionary[String, Bay] = {}
 	for at: int in rows.size():
@@ -526,9 +582,8 @@ static func _fill_bay(out: Fill, rows: Array, bay: Bay, kit: Dictionary, stock: 
 	var pose := Transform3D(turn, foot + turn * Vector3(over.x, (low + high) * 0.5, 0.0))
 	var surfaces := TypedRead.dict(slot, "surfaces")
 	out.take(given, parts)
-	for surface: int in parts.size():
-		var shape := parts[surface]
-		var laid := lay(stock.cuts.fitted(file, surface, shape, "", made, hold, Vector3(clear.x, clear.y, 1.0), false), pose)
+	for shape: Dictionary in parts:
+		var laid := lay(fitted(shape, made, hold, Vector3(clear.x, clear.y, 1.0)), pose)
 		var source: Variant = surfaces.get(shape["surface"])
 		var finish := TypedRead.dict_of(source) if source is Dictionary else _row_at(rows, bay, str(source))
 		_finish(laid, finish if not finish.is_empty() else lintel)
@@ -574,41 +629,25 @@ static func _fill_piece(out: Fill, at: int, plan: Dictionary, kit: Dictionary, s
 	if TypedRead.text(row, "shape") == "anchor" and not TypedRead.text(row, "only").is_empty():
 		_fill_file(out, at, row, stock)
 		return
-	var spec := first_fit(row, stock.cuts.specs_taking(plan, kit, TypedRead.text(row, "part")))
-	if spec.is_empty() or TypedRead.flag(spec, "hung"):
+	var piece := stock.cuts.piece(plan, row, kit)
+	if not piece.drawn():
 		return
-	var size := size_in(row, spec)
-	var pose := Transform3D(turn_of(row), point(row, "origin"))
-	var deep := TypedRead.num(TypedRead.dict(spec, "deep"), TypedRead.text(row, "part"), size.z)
-	pose = pose.translated_local(Vector3(0.0, 0.0, (deep - size.z) * 0.5))
-	size.z = deep
-	if TypedRead.flag(spec, "along") and size.y > size.x:
-		pose = pose.rotated_local(Vector3.BACK, PI * 0.5)
-		size = Vector3(size.y, size.x, size.z)
-	var grow := TypedRead.num(spec, "grow") * 2.0
-	size += Vector3(grow, 0.0, grow)
-	var files := TypedRead.arr(spec, "files")
-	var hold := triple(TypedRead.arr(spec, "hold"))
-	var file := TypedRead.text_of(files[absi(TypedRead.text(row, "key").hash()) % files.size()])
+	var file := TypedRead.text_of(piece.files[absi(TypedRead.text(row, "key").hash()) % piece.files.size()])
 	var parts := stock.part(file)
-	if parts.is_empty() or not holds(size, hold):
+	if parts.is_empty() or not holds(piece.size, piece.hold):
 		return
+	var pose := piece.posed(row)
+	var cut := piece.cut_from(file, parts)
 	var given := PackedInt32Array([at])
-	var far_surfaces := TypedRead.arr(spec, "far")
-	out.take(given, parts, TypedRead.flag(spec, "along") and TypedRead.text(row, "role") == "detail", not far_surfaces.is_empty())
-	var surfaces := TypedRead.dict(spec, "surfaces")
-	if spec.has("lantern"):
-		out.lanterns.append(pose * triple(TypedRead.arr(spec, "lantern")))
-	var made := triple(TypedRead.arr(spec, "made"))
-	var hides := TypedRead.dict(spec, "hides")
-	var bared := _bare_name(hides, TypedRead.text(row, "part"))
-	for surface: int in parts.size():
-		var shape := parts[surface]
-		var laid := lay(stock.cuts.fitted(file, surface, bare(shape, hides, TypedRead.text(row, "part")), bared, made, hold, size, TypedRead.flag(spec, "along")), pose)
-		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
+	out.taken[at] = cut.level
+	if piece.spec.has("lantern"):
+		out.lanterns.append(pose * triple(TypedRead.arr(piece.spec, "lantern")))
+	for surface: int in cut.shapes.size():
+		var shape := cut.shapes[surface]
+		var laid := lay(shape, pose)
+		_finish(laid, TypedRead.dict_of(piece.surfaces.get(shape["surface"], row)))
 		laid.alone = TypedRead.text(row, "shape") == "anchor"
-		if far_surfaces.has(shape["surface"]):
-			laid.far = facing_out(shape)
+		laid.far = cut.far[surface]
 		out.keep(laid, given)
 
 
@@ -648,13 +687,11 @@ static func size_in(row: Dictionary, spec: Dictionary) -> Vector3:
 	return size
 
 
-static func specs_taking(kit: Dictionary, part: String) -> Array:
-	return TypedRead.dict(kit, "pieces").values().filter(func(spec: Dictionary) -> bool:
-		return TypedRead.arr(spec, "takes").has(part) or TypedRead.dict(spec, "deep").has(part))
-
-
-static func first_fit(row: Dictionary, specs: Array) -> Dictionary:
-	for spec: Dictionary in specs:
+static func piece_for(row: Dictionary, kit: Dictionary) -> Dictionary:
+	var part := TypedRead.text(row, "part")
+	for spec: Dictionary in TypedRead.dict(kit, "pieces").values():
+		if not TypedRead.arr(spec, "takes").has(part) and not TypedRead.dict(spec, "deep").has(part):
+			continue
 		if spec.has("tail") and TypedRead.text(row, "key").get_file() != spec["tail"]:
 			continue
 		if spec.has("roles") and not TypedRead.arr(spec, "roles").has(row.get("role")):
@@ -674,7 +711,7 @@ static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictiona
 			_finish(laid, TypedRead.dict_of(TypedRead.dict(row, "surfaces").get(shape["surface"], row)))
 			made.append(laid)
 		return made
-	var spec := first_fit(row.merged({"size": [size.x, size.y, size.z]}, true), specs_taking(kit, TypedRead.text(row, "part")))
+	var spec := piece_for(row.merged({"size": [size.x, size.y, size.z]}, true), kit)
 	if not TypedRead.flag(spec, "hung"):
 		return made
 	var hold := triple(TypedRead.arr(spec, "hold"))
