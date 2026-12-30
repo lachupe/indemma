@@ -1966,8 +1966,6 @@
       "bake/wall_facts/produce.gd"
      ],
      "data": [
-      "data/props/imported_pieces.json",
-      "data/props/rules.json",
       "data/world/bake.json",
       "data/world/map_lineage.json",
       "data/world/rule_settings.json"

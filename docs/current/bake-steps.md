@@ -36,7 +36,7 @@ Out: the files the game loads from `data/world/` (the land, water, paint, cover,
 room tiles, far levels and their records), `manifest.json` (what was made from what) and `verified.json` (the verify's
 stamp). The store push (step 12) uploads them as the world pack.
 
-In between: [the steps](../contracts/bake-rules.md#9-the-steps), three of which start Godot. A cold release took about 65 minutes on the test machine while the land was laid twice (until BAKE.102); most of it is
+In between: [the steps](../contracts/bake-rules.md#9-the-steps), four of which start Godot. A cold release took about 65 minutes on the test machine while the land was laid twice (until BAKE.102); most of it is
 four steps (`3` edges, `5h` the heights, `5` the land, `8f` the far levels).
 
 ```
@@ -737,8 +737,13 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   (`WallFacts`, `src/shared/rooms/wall_facts.gd`).
 - **Read by** the game while it opens the map (`BakedMapLoad`). It works a room out itself only where a question that the file recorded
   for the room now has another answer (a found way, a visited room) or a listed opening changes it.
-- **Hard part**: the file must not tell a secret. Every row is made with nothing found; a room that asked about an unfound way carries
-  the question, never the answer. Step 10 checks it (the check `wall_facts`).
+- **Hard part**: no wall in the file may show a secret. Every row is made with nothing found; a room that asked about an unfound way carries
+  the question beside the row, so the file does list those ways, as `edges.var` already does. Step 10 checks the walls (the check `wall_facts`):
+  a face hidden from its room names no exit; a way hidden from both its rooms opens, has a door or mouth, or lacks its wall only where
+  the edge's own answer for the unfound way says so (a room without any wall, and a front where the house itself stands, tell nothing by it).
+  Ways up and down are not in the file: a wall that asks about one stops the step.
+- **The solid arrivals**: a closed, laid wall where a way only arrives. The step reads them from the header of `side_pieces.bin` through the
+  game's own reader (`SidePiecesFile`, which refuses another schema).
 - **Whole map each run**, 24 s of rules: Godot's start and the reading of the world take as long, and the side of one room asks its
   neighbours. The step does not run when nothing it reads changed.
 - **Traps**: a change of the wall rules in `src/shared/rooms` wakes this step, and the game shows it only after the bake. A room whose

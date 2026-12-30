@@ -11,7 +11,7 @@ class RowSides extends PlotSides:
 	func _init(rows: Array) -> void:
 		super()
 		roles = PackedStringArray(["kit_wall", "kit_door"])
-		_role_flags = PackedByteArray([SidePieces.KIT, 0])
+		_role_flags = PackedByteArray([SidePiecesFile.KIT, 0])
 		data = PackedByteArray()
 		data.resize(rows.size() * SidePieces.RECORD)
 		for i: int in range(rows.size()):

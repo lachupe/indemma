@@ -22,15 +22,15 @@ func run() -> void:
 		done(1)
 		return
 	var pieces: String = MapBake.in_map(world.catalogue, BakeFolder.SIDE_PIECES)
-	var head: Dictionary = SolidArrivals.header(pieces)
-	if head.is_empty():
-		push_error("wall_facts: no side pieces read from %s" % pieces)
+	var file: SidePiecesFile = SidePiecesFile.read(pieces)
+	if not file.reason.is_empty():
+		push_error("wall_facts: %s: %s" % [pieces, file.reason])
 		done(1)
 		return
 	var began: int = Time.get_ticks_msec()
 	world.catalogue.begin_with(UnfoundWays.new())
 	var facts := WallFacts.new()
-	facts.make(world.catalogue, world.overlay, SolidArrivals.keys(world.catalogue, head))
+	facts.make(world.catalogue, world.overlay, SolidArrivals.keys(world.catalogue, file.header))
 	var took: int = Time.get_ticks_msec() - began
 	if not facts.left_out.is_empty():
 		for id: String in facts.left_out:

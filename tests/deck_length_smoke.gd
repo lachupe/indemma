@@ -1,14 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A room's deck reaches the sides its ways leave by (FIX.495; DeckShape.turned()). A room drawn over a rectangle
-# other than a cell keeps what stands in it to its shape at the room's scale (unstretch_by()); a deck kept so in a room
-# narrower than long stopped short of its ends, a slab floating in its ravine (118738 Weathered Narrow Bridge, half a cell
-# wide). Any room: along its crossing a deck is drawn the room's length, across it and up at the room's scale; a crossing
-# of bridges both ways; any other prop as before.
-#
-#   ./run.sh --headless --script tests/deck_length_smoke.gd
-
 var failed: bool = false
 
 func run() -> void:
@@ -20,8 +12,7 @@ func run() -> void:
 			var deck := Node3D.new()
 			deck.name = "bridge"
 			deck.rotation.y = yaw
-			var drawn: Basis = stretch * DeckShape.turned(deck, Basis.IDENTITY, back) * deck.basis
-			# The deck's own X (its length) as drawn, in cells of the room's frame.
+			var drawn: Basis = stretch * DeckShape.turned("bridge", deck.basis, Basis.IDENTITY, back) * deck.basis
 			var length: Vector3 = drawn.x
 			var along_room: float = dims.x if absf(cos(yaw)) > 0.5 else dims.y
 			check(is_equal_approx(length.length(), along_room), "a deck at yaw %.2f in a room of %s is drawn %.3f long, the room %.3f" % [yaw, dims, length.length(), along_room])
@@ -29,12 +20,12 @@ func run() -> void:
 			deck.free()
 		var cross := Node3D.new()
 		cross.name = "bridge_cross"
-		var both: Basis = stretch * DeckShape.turned(cross, Basis.IDENTITY, back)
+		var both: Basis = stretch * DeckShape.turned("bridge_cross", Basis.IDENTITY, Basis.IDENTITY, back)
 		check(is_equal_approx(both.x.length(), dims.x) and is_equal_approx(both.z.length(), dims.y), "a crossing of bridges in a room of %s reaches all four sides" % dims)
 		cross.free()
 		var other := Node3D.new()
 		other.name = "barrel"
-		check(DeckShape.turned(other, Basis.IDENTITY, back) == back, "a prop that is no deck keeps its shape in a room of %s" % dims)
+		check(DeckShape.turned("barrel", Basis.IDENTITY, Basis.IDENTITY, back) == back, "a prop that is no deck keeps its shape in a room of %s" % dims)
 		other.free()
 	print("Deck length smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

@@ -53,7 +53,7 @@ data, and it is kept even when nothing draws it yet.
 
 **1.6 Steps are Python.** Godot makes a result only in `8f`, because the land painter is a shader, and it draws the land there once so that no
 player's computer has to; and in `8g`, because the game's own `GroundRaster` is to have no twin in Python (0350). And in `8r`, because the wall rules are the
-game's own: the player's finds change the walls while they play, so the game keeps them, and Python is to have no twin (the user, 2026-12-30, BAKE.207).
+game's own: the player's finds change the walls while they play, so the game keeps them, and a copy in Python would be a second owner (the step: the user, 2026-12-30, BAKE.207).
 `8t` still builds the rooms in Godot; it is to become Python. One more step with Godot needs the user's word. Godot hands its result to its Python driver and never writes the store.
 *Held by* `test_bake_rules_page.Steps.test_godot_starts_only_where_the_page_says`. *From* 0350, 0458, 0526.
 
@@ -482,7 +482,7 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sum of `rooms.var`, by which the game knows that the baked prop list and appearances fit its rooms; the sum belongs in `manifest.json` of step `9` | BAKE.235 |
 | 2.5 3.4 | The stored bytes of `frame_storeys` of `7s` depend on how many workers made them; the values and the output files do not | BAKE.243 |
-| 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
+| 2.6 | Ten steps from `7p` to `8t`, and `8r`, read files of other steps | FEAT.586 |
 | 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g`, `8t` and `8m` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta`, `surface_inputs` and the two of `heights_objects` are documents about the whole map, each in one piece | FEAT.586 |
 | 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | BAKE.164 |

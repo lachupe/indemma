@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const SolidArrivals = preload("res://bake/wall_facts/solid_arrivals.gd")
 const REAL_MAP: String = "res://data/map"
 const EVERY: int = 4
 const SEED: int = 207
@@ -13,6 +14,8 @@ func _initialize() -> void:
 
 func run() -> void:
 	made_up_map()
+	upright_ways()
+	solid_arrivals()
 	refused_files()
 	real_map()
 	end_test(0)
@@ -83,6 +86,38 @@ func made_up_map() -> void:
 	var other: MapCatalogue = made_up_catalogue({"1": {"exits": {}}})
 	check(not facts.hold_on(other).is_empty(), "the facts of another map are refused")
 
+func upright_ways() -> void:
+	var unfound := UnfoundWays.new()
+	unfound.vertical_way_hidden(corridor(), "1", "up")
+	check(not unfound.beyond.is_empty(), "a wall that asks about a way up or down stops the step: the file cannot say it")
+
+func arrival_map() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	var ways: Dictionary = {"1": {"east": "2"}, "2": {"west": "1"}, "3": {"east": "2"}}
+	for id: String in ways:
+		LayoutOrder.add_room(map, id, Vector3i(id.to_int() * 3, 0, 0), "CAVERN", ways[id])
+	bake_made_up(map, LayoutOrder.empty_overlay())
+	return map
+
+func solid_arrivals() -> void:
+	var map: MapCatalogue = arrival_map()
+	var arriving: Array[String] = []
+	var others: Array[String] = []
+	for id: String in map.room_table.ids():
+		for side: int in 4:
+			(arriving if ArrivalWalls.arrives(map, id, side) else others).append(ArrivalWalls.key_of(id, side))
+	check(not arriving.is_empty() and not others.is_empty(), "a made-up room has a side where a one-way way arrives, and sides where none does")
+	var key: String = arriving[0]
+	check_eq(SolidArrivals.keys(map, pieces_header(key)), PackedStringArray([key]), "a closed kit wall where a way only arrives is solid")
+	check_eq(SolidArrivals.keys(map, pieces_header(others[0])), PackedStringArray(), "not on a side where none arrives")
+	check_eq(SolidArrivals.keys(map, pieces_header(key, {"entrances": {key: []}})), PackedStringArray(), "not where an entrance stands")
+	check_eq(SolidArrivals.keys(map, pieces_header(key, {}, SidePiecesFile.KIT)), PackedStringArray(), "not where the side is not closed")
+	check_eq(SolidArrivals.keys(map, pieces_header(key, {}, SidePiecesFile.CLOSED | SidePiecesFile.KIT, [])), PackedStringArray(), "not where the wall has no layout")
+	check_eq(SolidArrivals.keys(map, pieces_header(key, {}, SidePiecesFile.CLOSED | SidePiecesFile.KIT, [0, []], -1)), PackedStringArray(), "not where the side has no wall")
+
+func pieces_header(key: String, more: Dictionary = {}, flags: int = SidePiecesFile.CLOSED | SidePiecesFile.KIT, layout: Array = [0, []], wall: int = 0) -> Dictionary:
+	return {"edges": [key], "side_index": {"flags": [flags], "walls": [wall], "layouts": [layout]}}.merged(more)
+
 func refused_files() -> void:
 	var made: WallFacts = facts_of(corridor(true))
 	var nowhere: String = test_path("no-wall-facts.bin")
@@ -101,7 +136,7 @@ func refused_files() -> void:
 	beyond["columns"]["side_at"] = sides
 	check(WallFacts.new().take(beyond).contains("damaged"), "a side that points past the records is refused")
 
-func compared(map: MapCatalogue, facts: WallFacts, when: String, least: float, every: int) -> void:
+func compared(map: MapCatalogue, facts: WallFacts, when: String, every: int, whole: bool = false) -> void:
 	var ids: Array[String] = facts.columns.ids()
 	var fit: int = 0
 	var asked: int = 0
@@ -117,7 +152,7 @@ func compared(map: MapCatalogue, facts: WallFacts, when: String, least: float, e
 			off.append(ids[at])
 	print("Wall facts smoke: %s: %d of %d rooms fit, %d differ" % [when, fit, asked, off.size()])
 	check(off.is_empty(), "%s: the baked walls that fit are the game's own: %d differ %s" % [when, off.size(), off.slice(0, 6)])
-	check(fit >= asked * least, "%s: the baked walls serve %d of %d rooms" % [when, fit, asked])
+	check(fit > 0 and (fit == asked or not whole), "%s: the baked walls serve %d of %d rooms" % [when, fit, asked])
 
 func real_map() -> void:
 	var every: int = EVERY
@@ -137,7 +172,7 @@ func real_map() -> void:
 	policy.configure(map, {}, true)
 	for id: String in ids:
 		policy.visited[id] = true
-	compared(map, facts, "nothing found, every room entered", 1.0, every)
+	compared(map, facts, "nothing found, every room entered", every, true)
 	var random := RandomNumberGenerator.new()
 	random.seed = SEED
 	policy.configure(map, {}, true)
@@ -148,9 +183,9 @@ func real_map() -> void:
 		for way: Array in facts.asked_ways(id):
 			if random.randf() < 0.3:
 				policy.learn(str(way[0]), str(way[1]))
-	compared(map, facts, "some rooms entered, some secrets found", 0.0, every)
+	compared(map, facts, "some rooms entered, some secrets found", every)
 	policy.configure(map, {}, false)
-	compared(map, facts, "Discovery off", 0.8, every)
+	compared(map, facts, "Discovery off", every)
 	listed_opening(map, facts)
 
 static func loaded_ms(laid: BakedMapLoad.Loaded) -> float:

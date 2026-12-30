@@ -48,10 +48,10 @@ func expect(ways: BakedEdges, found: int, reads: int, said: int, when: String) -
 func run() -> void:
 	var folder: String = ProjectSettings.globalize_path(test_path("side_pieces_refused_smoke"))
 	DirAccess.make_dir_recursive_absolute(folder)
-	var good: Dictionary = {"schema": SidePieces.SCHEMA, "inside_only": {}, "count": 0, "tiles": [],
+	var good: Dictionary = {"schema": SidePiecesFile.SCHEMA, "inside_only": {}, "count": 0, "tiles": [],
 		"side_index": {"flags": [], "shell": [], "role_flags": [], "walls": [], "tile_edges": []}}
 	var old: Dictionary = good.duplicate()
-	old["schema"] = SidePieces.SCHEMA - 1
+	old["schema"] = SidePiecesFile.SCHEMA - 1
 	write_pieces(folder, old)
 	var map := made_up_catalogue({})
 	map.bake_folder = folder

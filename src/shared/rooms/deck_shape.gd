@@ -3,11 +3,11 @@ extends RefCounted
 
 const DECKS: Array[String] = ["bridge", "drawbridge", "bridge_cross"]
 
-static func turned(thing: Node3D, carry: Basis, back: Basis) -> Basis:
-	if not str(thing.name) in DECKS or back == Basis.IDENTITY:
+static func turned(kind: String, shape: Basis, carry: Basis, back: Basis) -> Basis:
+	if not kind in DECKS or back == Basis.IDENTITY:
 		return back
-	var along: Vector3 = (carry * thing.basis).x
-	var cross: bool = str(thing.name) == "bridge_cross"
+	var along: Vector3 = (carry * shape).x
+	var cross: bool = kind == "bridge_cross"
 	var on_x: bool = cross or absf(along.x) >= absf(along.z)
 	var on_z: bool = cross or absf(along.z) >= absf(along.x)
 	return Basis.from_scale(Vector3(1.0 if on_x else back.x.x, back.y.y, 1.0 if on_z else back.z.z))

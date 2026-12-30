@@ -18,6 +18,8 @@ BAKE_GD = {
     "bake/steps/far_rasters.gd",
     "bake/steps/far_tiles.gd",
     "bake/steps/land_painter_bind.gd",
+    "bake/wall_facts/produce.gd",
+    "bake/wall_facts/solid_arrivals.gd",
 }
 
 
@@ -33,7 +35,7 @@ def relative(path):
 class FoundGdOutsideBake(unittest.TestCase):
     def test_bake_holds_only_the_release_steps_scripts(self):
         self.assertEqual(set(tracked("bake/*.gd")), BAKE_GD,
-                         "bake/ holds the GDScript of the far and room tile steps only; the found tool's scripts live in tools/found_gd/")
+                         "bake/ holds the GDScript of the far, room tile and wall facts steps only; the found tool's scripts live in tools/found_gd/")
 
     def test_no_release_step_reaches_the_found_tool(self):
         reached = {}

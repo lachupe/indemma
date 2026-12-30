@@ -992,9 +992,11 @@
    "owner": "bake/side_pieces/side_frames.py:side_index",
    "record": "data/world/side_pieces.bin#side_index",
    "readers": [
+    "src/shared/map/side_pieces_file.gd",
     "src/runtime/rooms/side_pieces.gd",
     "src/runtime/rooms/room_build.gd",
-    "src/runtime/rooms/prop_wall_art.gd"
+    "src/runtime/rooms/prop_wall_art.gd",
+    "bake/wall_facts/solid_arrivals.gd"
    ],
    "mirrors": [],
    "forbid": [
