@@ -1,6 +1,6 @@
 extends RefCounted
 
-const FORMAT: int = 1
+const FORMAT: int = 2
 const WALKED: Array[String] = ["level", "step", "proposed", "paper"]
 
 class Room:
@@ -11,6 +11,7 @@ class Room:
 	var edges: Array[PackedVector3Array] = []
 
 class Route:
+	var ends: PackedStringArray = []
 	var kind: String
 	var title: String
 	var source: String
@@ -33,7 +34,7 @@ class Link:
 
 class Closure:
 	var room: String
-	var secret: Array[PackedStringArray] = []
+	var other: String
 	var edges: Array[PackedVector3Array] = []
 	var lid: Array[Rect2] = []
 
@@ -117,6 +118,7 @@ func _room_of(data: Dictionary) -> Room:
 
 func _route_of(data: Dictionary) -> Route:
 	var route := Route.new()
+	route.ends = TypedRead.strings(data, "ends")
 	route.kind = TypedRead.text(data, "kind")
 	route.title = TypedRead.text(data, "title")
 	route.source = TypedRead.text(data, "source")
@@ -148,9 +150,7 @@ func _take_link(values: Array) -> void:
 func _closure_of(data: Dictionary) -> Closure:
 	var closure := Closure.new()
 	closure.room = TypedRead.text(data, "room")
-	for way: Variant in TypedRead.arr(data, "secret"):
-		var named: Array = TypedRead.arr_of(way)
-		closure.secret.append(PackedStringArray([TypedRead.text_of(named[0]), TypedRead.text_of(named[1])]))
+	closure.other = TypedRead.text(data, "other")
 	for edge: Variant in TypedRead.arr(data, "edges"):
 		closure.edges.append(_edge(TypedRead.arr_of(edge), rooms[closure.room].level))
 	for part: Variant in TypedRead.arr(data, "lid"):
@@ -164,6 +164,9 @@ func links_of(id: String) -> Array[Link]:
 	var out: Array[Link] = []
 	out.assign(_links.get(id, []))
 	return out
+
+func drawn_between(from: String, to: String) -> Array[Link]:
+	return links_of(from).filter(func(link: Link) -> bool: return link.to == to and (link.walkable() or link.route >= 0))
 
 func link_of(from: String, to: String, walked: String) -> Link:
 	var first: Link = null

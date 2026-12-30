@@ -157,9 +157,9 @@ class Walks(unittest.TestCase):
         rooms = placement(r1=(0, 0, 0, [[0, 0, 2, 2]]), r2=(2, 0, -8, None), r3=(0, 1.5, 0, None))
         made = stage(rooms, ways, [path("1", "down", "2", ([[-10, 0, 0], [25, 0, -8]], 5))], hidden=[("1", "down"), ("1", "north")])
         hall = [s for s in made["shut"] if s["room"] == "1"]
-        lid = next(s for s in hall if s["secret"] == [["1", "down"]])["lid"]
+        lid = next(s for s in hall if s["other"] == "2")["lid"]
         self.assertTrue(floors.inside(lid, 0, 0))
-        door = next(s for s in hall if ["1", "north"] in s["secret"])["edges"]
+        door = next(s for s in hall if s["other"] == "3")["edges"]
         self.assertAlmostEqual(sum(high - low for _, _, low, high in door), 16.0)
         open_rim = [e for e in made["rooms"]["1"]["edges"] if e[0] == 1 and e[1] == 16.0]
         self.assertAlmostEqual(sum(high - low for _, _, low, high in open_rim), 16.0)

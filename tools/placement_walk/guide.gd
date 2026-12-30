@@ -25,6 +25,7 @@ var note: String = ""
 var _label := Label.new()
 var _room: String = ""
 var _revision: int = -1
+var _walking: bool = false
 
 func _init(explorer: MapExplorer, from: _Study) -> void:
 	app = explorer
@@ -89,12 +90,16 @@ func _process(delta: float) -> void:
 		var box := AABB(study.extent.position + walker.base, study.extent.size)
 		app.rig.pan_bounds = Rect2(box.position.x, box.position.z, box.size.x, box.size.z).grow(Grid.SIZE)
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
-	if here == _room and policy.map_revision == _revision:
+	var walking: bool = walker.walked_link(app.actor) != null
+	var told: bool = here == _room and policy.map_revision == _revision
+	if told and walking == _walking:
 		return
+	stage.show_known(unknown, here, walking and policy.map_revision == _revision)
 	_revision = policy.map_revision
-	stage.show_known(unknown)
-	_tell(_room, here)
-	_room = here
+	_walking = walking
+	if not told:
+		_tell(_room, here)
+		_room = here
 
 func _tell(from: String, here: String) -> void:
 	if not study.has(here):
@@ -113,7 +118,7 @@ func _tell(from: String, here: String) -> void:
 				note += "\nOpen points: " + " ".join(route.holds)
 	elif not from.is_empty() and from != here:
 		var jumped: _Study.Link = study.link_of(from, here, "")
-		note = "Jumped, no floor walked" + (": " + jumped.note if jumped != null and not jumped.note.is_empty() else "")
+		note = "Jumped, no floor walked" + (": " + jumped.note if jumped != null and not jumped.note.is_empty() and not unknown(from, jumped.way) else "")
 	if not note.is_empty():
 		lines.append(note)
 	lines.append(ways_of(here))

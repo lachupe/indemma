@@ -91,16 +91,27 @@ func build(from: _Study) -> void:
 func look_from(feet: Vector3) -> void:
 	material.set_shader_parameter(&"feet", feet)
 
-func show_known(unknown: Callable) -> void:
+func show_known(unknown: Callable, here: String, walking: bool) -> void:
 	for k: int in _closures.size():
-		_closures[k].visible = study.closures[k].secret.all(func(way: PackedStringArray) -> bool: return TypedRead.flag_of(unknown.call(way[0], way[1])))
-	var shown: Dictionary[int, bool] = {}
-	for id: String in study.rooms:
-		for link: _Study.Link in study.links_of(id):
-			if link.route >= 0 and not shown.get(link.route, false):
-				shown[link.route] = not TypedRead.flag_of(unknown.call(link.from, link.way))
+		var closure: _Study.Closure = study.closures[k]
+		_closures[k].visible = not _way_seen(closure.room, closure.other, unknown, here) and not (walking and not _closures[k].visible)
 	for k: int in _routes.size():
-		_routes[k].visible = shown.get(k, true)
+		var ends: PackedStringArray = study.routes[k].ends
+		_routes[k].visible = _way_seen(ends[0], ends[1], unknown, here) or (walking and _routes[k].visible)
+
+func _way_seen(a: String, b: String, unknown: Callable, here: String) -> bool:
+	if here == a or here == b:
+		return _way_known(here, b if here == a else a, unknown)
+	return _way_known(a, b, unknown) and _way_known(b, a, unknown)
+
+func _way_known(from: String, to: String, unknown: Callable) -> bool:
+	var ways: Array[_Study.Link] = study.drawn_between(from, to)
+	if ways.is_empty():
+		ways = study.drawn_between(to, from)
+	return ways.any(func(link: _Study.Link) -> bool: return not TypedRead.flag_of(unknown.call(link.from, link.way)))
+
+func road_shown(index: int) -> bool:
+	return _routes[index].visible
 
 func closed(index: int) -> bool:
 	return _closures[index].visible

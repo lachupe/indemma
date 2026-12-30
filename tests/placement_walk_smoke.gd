@@ -6,6 +6,7 @@ const _Study = preload("res://tools/placement_walk/study.gd")
 const _Guide = preload("res://tools/placement_walk/guide.gd")
 
 const FOOT: float = 0.45
+const STRAY: float = 0.1
 const QUICK: float = 40.0
 const SLOW: float = 6.0
 
@@ -47,8 +48,21 @@ func made() -> Dictionary:
 			["1", "up", "69", "outside", -1, "", []], ["3", "north", "9", "outside", -1, "", []],
 			["5", "east", "7", "outside", -1, "", []], ["5", "south", "8", "outside", -1, "", []],
 		],
-		"shut": [{"room": "1", "secret": [["1", "north"], ["3", "south"]], "edges": [[1, 8, -8, 8]], "lid": []}],
+		"shut": [
+			{"room": "1", "other": "3", "edges": [[1, 8, -8, 8]], "lid": []}, {"room": "3", "other": "1", "edges": [[1, 8, -8, 8]], "lid": []},
+			{"room": "1", "other": "5", "edges": [[0, 8, -8, 8]], "lid": []}, {"room": "5", "other": "1", "edges": [[0, 8, -8, 8]], "lid": []},
+		],
 	}
+
+func world_text() -> String:
+	var text: String = SmallWorld.rooms_text()
+	for change: Array in [
+		["exit east\n  to 5\n", "exit east\n  doorname hedge\n  to 5\n  exitflag DOOR\n  doorflag HIDDEN\n"],
+		["exit west\n  to 1\n", "exit west\n  doorname hedge\n  to 1\n  exitflag DOOR\n"],
+	]:
+		check_eq(text.count(str(change[0])), 1, "the small world has this exit once: " + str(change[0]))
+		text = text.replace(str(change[0]), str(change[1]))
+	return text
 
 func run() -> void:
 	study.take(made())
@@ -60,7 +74,7 @@ func run() -> void:
 	guide = _Guide.new(app, study)
 	root.add_child(app)
 	await settle()
-	if not await SmallWorld.load_into(self, app):
+	if not await SmallWorld.load_into(self, app, await SmallWorld.made(world_text())):
 		return
 	root.add_child(guide)
 	refusal_checks()
@@ -74,6 +88,7 @@ func run() -> void:
 	await settle()
 	check(app.actor.global_position.is_equal_approx(stop("5")), "a jump stands on the room's stop")
 	check(not app.window.visible and guide.stage.visible, "the study is drawn and today's rooms are not")
+	leap_checks()
 	await walk_checks()
 	await turn_checks()
 	await fold_checks()
@@ -108,16 +123,28 @@ func go(way: String, to: String) -> void:
 	app.navigator.move_key(way, false)
 	check_eq(app.body_view.body_room, to, "the key %s goes where the map's exit goes" % way)
 
+func leaps_by(moved: float, covered: float, timed: float) -> bool:
+	return moved > minf(covered, timed) + STRAY
+
+func leap_checks() -> void:
+	check(not leaps_by(5.6, 5.6, 5.6), "a long frame's whole step is no leap")
+	check(leaps_by(5.6, 5.6, 0.8), "a jump ahead on the way is one")
+	check(leaps_by(156.0, 1.0, 200.0), "and so is a fold, however long its frame")
+
 func follow(what: String, links: Array[_Study.Link], leaps: int = 0) -> void:
 	check(app.actor.moving(), what + ": the way is walked")
 	var worst: float = 0.0
 	var leapt: int = 0
 	var was: Vector3 = app.actor.global_position
 	var until: int = Time.get_ticks_msec() + 30000
+	var left: float = guide.walker.left_to_walk(app.actor)
 	while app.actor.moving() and Time.get_ticks_msec() < until:
+		var timed: float = guide.walker.pace * root.get_process_delta_time()
 		await process_frame
 		var at: Vector3 = app.actor.global_position
-		leapt += 1 if at.distance_to(was) > guide.walker.pace * root.get_process_delta_time() * 2.0 + 0.5 else 0
+		var covered: float = left - guide.walker.left_to_walk(app.actor)
+		leapt += 1 if leaps_by(at.distance_to(was), covered, timed) else 0
+		left -= covered
 		was = at
 		var least: float = INF
 		for link: _Study.Link in links:
@@ -199,12 +226,47 @@ func leave_checks() -> void:
 	await settle()
 	check(app.actor.global_position.distance_to(stop("1")) < 0.05 and guide.stage.visible, "and the way back leads into the study")
 
+func closed(pair: String) -> bool:
+	var first: int = {"1-3": 0, "1-5": 2}[pair]
+	check_eq(guide.stage.closed(first), guide.stage.closed(first + 1), "both edges of the door %s say the same" % pair)
+	return guide.stage.closed(first)
+
+func told(id: String, way: String) -> bool:
+	return guide.ways_of(id).contains(way + ":")
+
 func secret_checks() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
-	check(not guide.stage.closed(0) and guide.ways_of("1").contains("north"), "a known secret way is open and told")
+	check(not closed("1-3") and not closed("1-5") and told("1", "north") and told("1", "east"), "known secret ways are open and told")
 	policy.configure(app.catalogue, {}, true)
+	for id: String in study.rooms:
+		policy.visit(id)
 	await settle()
-	check(guide.stage.closed(0) and not guide.ways_of("1").contains("north"), "a secret way not found is closed and not told")
+	check(closed("1-3") and not told("1", "north") and not told("3", "south"), "a way secret from both sides is closed and not told")
+	check(closed("1-5") and not told("1", "east"), "a way secret from this side only is closed and not told here")
+	app.navigator.move_key("east", false)
+	check_eq(app.body_view.body_room, "1", "and its key goes nowhere")
+	arrive("3")
+	await settle()
+	check(closed("1-3") and closed("1-5"), "a third room does not give the way away")
+	arrive("5")
+	await settle()
+	check(not closed("1-5") and told("5", "west"), "from the side that shows it the way is open and told")
+	guide.walker.pace = SLOW
+	go("west", "1")
+	await settle()
+	check(not closed("1-5"), "it stays open round the figure walking through")
+	await follow("through a door secret from behind", [study.link_of("5", "1", "west")])
+	await settle()
+	check(closed("1-5") and not told("1", "east"), "and is closed again from its secret side")
+	stair_checks()
 	policy.configure(app.catalogue, {}, false)
 	await settle()
-	check(not guide.stage.closed(0), "and opens once known")
+	check(not closed("1-3") and not closed("1-5"), "and all open once known")
+
+func stair_checks() -> void:
+	var secret_up: Callable = func(id: String, way: String) -> bool: return id == "6" and way == "up"
+	for seen: Array in [["6", false], ["1", false], ["70", true]]:
+		guide.stage.show_known(secret_up, str(seen[0]), false)
+		check_eq(guide.stage.road_shown(0), seen[1], "a road secret from below, seen from room %s" % seen[0])
+	guide.stage.show_known(secret_up, "6", true)
+	check(guide.stage.road_shown(0), "a road stays under the figure that walks it")

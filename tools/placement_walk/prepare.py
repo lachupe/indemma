@@ -15,7 +15,7 @@ from bake.shared import paths as store_paths  # noqa: E402
 from tools.placement_walk import floors  # noqa: E402
 
 ROOT = store_paths.ROOT
-FORMAT = 1
+FORMAT = 2
 CELL = 16.0
 STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 FLAT = 14.0
@@ -416,7 +416,7 @@ class Study:
             if link["kind"] not in WALKED or pair in seen:
                 continue
             seen.add(pair)
-            secret = [[k["a"], k["way"]] for k in self.links if {k["a"], k["b"]} == set(pair[0]) and (k["a"], k["way"]) in self.hidden]
+            secret = any({k["a"], k["b"]} == set(pair[0]) and (k["a"], k["way"]) in self.hidden for k in self.links)
             for here, there in ((link["a"], link["b"]), (link["b"], link["a"])):
                 floor = self.rooms[here]
                 strips = self.routes[link["route"]]["strips"] if link["route"] >= 0 else []
@@ -425,7 +425,7 @@ class Study:
                 if secret:
                     whole = floors.rim(floor.boxes)
                     left = floors.rim(floor.boxes, boxes)
-                    shut.append(dict(room=here, secret=secret, edges=[e for line in whole for e in taken(line, left)],
+                    shut.append(dict(room=here, other=there, edges=[e for line in whole for e in taken(line, left)],
                                      lid=[list(r) for r in floors.merged(floor.lids.get(link["route"], ()))]))
         return {name: floors.rim(floor.boxes, openings[name]) for name, floor in self.rooms.items()}, shut
 
