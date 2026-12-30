@@ -74,3 +74,7 @@ Main 146bda4fbd, before the bake. 2463: still loose lengths of grey battlemented
 ## Note 2026-12-30
 
 Pictures of main 39ef2040aa. 14411 north and east: from inside one clean wall is seen, the second copy stands in the same line. 2463: grey battlemented wall lengths still stand loose on the grass east and south, with gaps between them. One wall each: 6169, 13404, 13235, 5047, 5048. 109774, 116335, 13420 and 13143 show no doubled wall in these views.
+
+## Note 2026-12-30
+
+Independent review of 25fcbbefb4: the ring fix (14411) and the overlap census may land, split onto fix/2333-ring-census-1230 @ 993233ac23, landing gate running. The rule for a wall's end pieces is held: laid in memory it gives 4 new T10 failures in Moria (37922/37923, 34353/34354), which would stop a bake. It is being reworked on fix/2333-end-modules-1230. Known red, also on plain main: ring_inner 4 > 0 at 18807. The two real corner overlaps are MAPEDIT.1774. Pictures wanted after the bake: 14411 north and east (the upper and lower wall share one plane between 14.4 and about 15.6, so look for flicker).
