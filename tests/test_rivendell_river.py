@@ -2,10 +2,13 @@ import json
 import os
 import unittest
 
-from bake.inputs.hand_readers import read_land_extras
-from bake.planes import canyon_planes, planes_faces
+from bake.shared import land_samples
+from bake.shared.world_io import as_folder
 from tools.house_lab import rivendell_small
 
+CELL = land_samples.CELL
+EMBED = 0.2
+STEP = 0.6
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 
@@ -21,18 +24,20 @@ class RivendellRiver(unittest.TestCase):
     def setUpClass(cls):
         cls.gem = next(r for r in overlay("gems_hand.json")["gems"] if r["id"] == "gem.rivendell-house")
         cls.level = {r["rooms"][0]: r["height"] for r in overlay("heights_hand.json")["statements"] if r["kind"] == "at" and len(r["rooms"]) == 1}
-        cls.halves = canyon_planes.bed_halves([{"rooms": {"6969": {"bed_half": 5.0}, "6945": {"bed_half": 5.0}}}], read_land_extras()["bed_half"])
-        cls.half, _depth, cls.rise = canyon_planes.channel(["6969"], cls.halves, planes_faces.CANYON, None)
-        cls.north = cls.gem["offset"][1] - rivendell_small.BRIDGE["z0"]
-        cls.south = rivendell_small.BRIDGE["z1"] - cls.gem["offset"][1]
 
-    def test_both_ends_are_off_the_water(self):
-        self.assertGreater(self.north, self.half)
-        self.assertGreater(self.south, self.half)
-
-    def test_the_south_bank_may_reach_the_bridge_end(self):
-        bank = self.level["6969"] - 0.2 + self.rise * (self.south - self.half)
-        self.assertGreaterEqual(bank, self.gem["level"] + rivendell_small.BRIDGE["end"])
+    def test_both_ends_of_the_bridge_stand_on_the_baked_land(self):
+        path = os.path.join(ROOT, "data", "world")
+        world = as_folder(path) if os.path.isdir(path) else None
+        if world is None or not world.exists("height_fine.bin"):
+            self.skipTest("no baked land")
+        spec, (east, north) = rivendell_small.BRIDGE, self.gem["cells"][0]
+        deck = self.gem["level"] + spec["end"]
+        for end, inward in ((spec["z0"], 1.0), (spec["z1"], -1.0)):
+            for x in (spec["x"] - spec["half"], spec["x"] + spec["half"]):
+                place = (east + (self.gem["offset"][0] + x) / CELL, north + (self.gem["offset"][1] - end - inward * EMBED) / CELL)
+                land = land_samples.sample(world.fine, world.box, *place)
+                self.assertGreater(land, deck - spec["end_thick"], (end, x))
+                self.assertLess(land, deck + STEP, (end, x))
 
     def test_the_water_stands_close_under_the_house(self):
         self.assertLessEqual(self.gem["level"] - self.level["6969"], 4.0)

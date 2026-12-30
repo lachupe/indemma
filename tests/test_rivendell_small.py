@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 BUILDS = (rivendell_small.build_lod0, rivendell_small.build_lod1, rivendell_small.build_lod2)
 TOWN_FRAME = np.array([-1.0, 1.0, -1.0])
-PIXEL, GRID = 0.05, 360
+PIXEL, GRID = 0.05, 420
 
 
 def triangles_of(mesh) -> np.ndarray:
@@ -29,7 +29,7 @@ def sight(corners: np.ndarray, turn: float, down: float) -> tuple[np.ndarray, np
     a, e = math.radians(turn), math.radians(down)
     way = -np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)])
     right = np.array([math.cos(a), 0.0, -math.sin(a)])
-    held = corners - np.array([1.2, 1.5, 3.0])
+    held = corners - np.array([1.2, 1.5, 5.4])
     across, tall, deep = held @ right / PIXEL + GRID / 2, held @ np.cross(right, -way) / -PIXEL + GRID / 2, held @ way
     nearest, seen = np.full((GRID, GRID), np.inf), np.full((GRID, GRID), -1)
     for i, (x, y, d) in enumerate(zip(across, tall, deep, strict=True)):
