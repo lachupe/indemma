@@ -13,36 +13,32 @@ requests: ["9e048af6701b227dae6806e7811365ef"]
 # FIX.2431 — Rivendell: rooms round the Path Bordered by Pine Trees hang in the air with no terrain under them
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-30, by #createticket, client 0.6.0. The words verbatim:
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+> this rooms are flying, no terrain underneeth
+
+Room 101331 (Path Bordered by Pine Trees), request 9e048af6701b227dae6806e7811365ef, picture `<keep>/finds/request-pictures/9e048af6701b227dae6806e7811365ef.webp`, camera `{"fov_degrees": 40, "heading_degrees": 242.7, "looking_down_degrees": 51.8, "position": [5895.4, 51.07, -268.22]}`.
+
+Outcome: as under Acceptance, cured at the cause for every place of the kind.
+Constraints: a change of bake code or hand layers waits for the next planned bake; say so in the ticket (docs/contracts/bake-rules.md).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Every outdoor or ground-floor room of `space:rivendell-2` near 101331 stands on terrain: no open air below its floor.
+- The check covers all of Rivendell, not a list of rooms.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A check of the rule that fails on the state of 2026-12-30 where one can be written, then a picture from the stored camera.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Read from the picture and the data at filing, not run in the game:
+
+- The picture shows the long boarded and walled rooms beside the path standing on brown earth walls above flat green ground lying far lower, with gaps between them.
+- `data/overlays/layout_hand.json` puts 101331 at storey -2 by the Rivendell plan of 2026-12-24; the land under the rooms beside it did not follow. Which rooms exactly is to be read from the picture and its camera (request in this ticket).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: nothing yet
+Next action: Bugfixing
