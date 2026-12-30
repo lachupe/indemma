@@ -8,12 +8,16 @@ from pathlib import Path
 import numpy as np
 
 from bake.side_pieces import city_ring
-from bake.sockets import socket_bed, socket_fit
+from bake.sockets import curtain_walls, gem_layout, socket_bed, socket_fit
 from tools.house_lab import fornost_small as f
 from tools.house_lab import small_ground, small_ways
 
 ROOT = Path(__file__).resolve().parents[1]
 WORLD = ROOT / "data/world"
+STAND_INS = ROOT / "data/render/model_stand_ins.json"
+FOOT_LIFT, HANGING_SHARE = 0.3, 0.1
+SPANNING = ("deck", "door_leaf")
+KNOWN_HANGING = {("gem.minhiriath-castle", "urgent_town_wall_corner_tower", (-11.035, -3.535))}
 
 
 def gem_row(ident: str) -> dict:
@@ -23,6 +27,34 @@ def gem_row(ident: str) -> dict:
 def stands_at(row: dict) -> tuple[float, float]:
     offset = row.get("offset", (0.0, 0.0))
     return tuple(sum(cell[axis] for cell in row["cells"]) / len(row["cells"]) * small_ground.CELL + offset[axis] for axis in (0, 1))
+
+
+def stood_parts(row: dict, baked: dict, pieces: dict) -> list[dict]:
+    gem = (pieces.get(row.get("piece")) or {}).get("gem")
+    listed = list(row.get("parts") or (gem_layout.KITS.get(row.get("kit")) or {}).get("parts") or ()) + curtain_walls.parts(row, gem, pieces)
+    parts, _ = gem_layout.expand(listed, row.get("drop"), row.get("add"))
+    hints = row.get("hints") or {key: row.get(key) for key in ("keep_clear", "lane_width", "drop", "add")}
+    return baked.get("parts", []) if gem_layout.wanted(parts, hints) else parts
+
+
+def foot_over_land(part: dict, baked: dict, record: dict, box: list, land, points: int = 41) -> np.ndarray:
+    (low_x, low_y, low_z), (width, _, depth) = box[1], box[2]
+    if record.get("centre"):
+        low_x, low_z = -width / 2.0, -depth / 2.0
+    share = (np.arange(points) + 0.5) / points
+    u, w = np.meshgrid(share, share)
+    scale, grown = part.get("scale", 1.0), baked.get("scale", 1.0)
+    x, z = (low_x + u * width) * scale, (low_z + w * depth) * scale
+    own = math.radians(part.get("turn", 0.0))
+    across = x * math.cos(own) + z * math.sin(own) - part["at"][0]
+    along = -x * math.sin(own) + z * math.cos(own) + part["at"][1]
+    turn = math.radians(180.0 + baked.get("turn", 0.0))
+    east = (across * math.cos(turn) + along * math.sin(turn)) * grown
+    south = (-across * math.sin(turn) + along * math.cos(turn)) * grown
+    foot = baked["level"] + (part.get("rise", 0.0) + (min(0.0, low_y) - record.get("sink", 0.0)) * scale) * grown
+    centre_x, centre_y = baked["centre"]
+    under = [land(centre_x + e / small_ground.CELL, centre_y - s / small_ground.CELL) for e, s in zip(east.ravel(), south.ravel(), strict=True)]
+    return foot - np.array(under)
 
 
 def geometry(path: Path) -> tuple[dict, np.ndarray, np.ndarray, np.ndarray]:
@@ -184,6 +216,31 @@ class FornostSmallTests(unittest.TestCase):
         self.assertLessEqual(tall, 2.5 * records["fornost_small"]["height"])
         self.assertGreater(tall, records["fornost_small"]["height"])
         self.assertLess(castle["size"][0], records["fornost_small"]["width"])
+
+    def test_no_gem_part_hangs_over_the_land(self):
+        if not (WORLD / "surface.json").is_file():
+            self.skipTest("no baked world")
+        heights = small_ground.load_world_height_fine(WORLD)
+        rows = {row["id"]: row for row in f.load(ROOT / "data/overlays/gems_hand.json")["gems"]}
+        pieces, boxes = gem_layout.pieces(), f.load(STAND_INS)["models"]
+        hanging, seen = {}, set()
+        for baked in f.load(WORLD / "surface.json")["sockets"]["list"]:
+            row = rows.get(baked["id"])
+            if not row or not baked.get("drawn"):
+                continue
+            for part in stood_parts(row, baked, pieces):
+                record = pieces.get(part["piece"])
+                box = record and boxes.get(record["path"])
+                if not box or box[0] in SPANNING:
+                    continue
+                seen.add(row["id"])
+                gap = foot_over_land(part, baked, record, box, lambda x, y: small_ground.sample_world_height(heights, x, y))
+                share = float((gap > FOOT_LIFT).mean())
+                key = row["id"], part["piece"], tuple(part["at"])
+                if share > HANGING_SHARE and key not in KNOWN_HANGING:
+                    hanging[key] = round(share, 2), round(float(gap.max()), 2)
+        self.assertIn("gem.fornost-old-castle", seen)
+        self.assertEqual({}, hanging)
 
     def test_the_icon_keeps_its_outline_when_the_town_shares_the_minas_approach(self):
         plan = f.load(f.ICON_PLAN)
