@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-30
+
+Found with FIX.2240 (2026-12-30): with the secret found and the door open, the baked cave shell floor of 5400 lies over most of the treads, so from 5424 an orange rock ramp fills the doorway and only the stair's two side strips show. Picture: storage/topics/mapfix-1230/shots-2240-round2/f5424-east.png. Before FIX.2240 a dark panel hid it. Expected: the steps show through the doorway. 109560 north up to 109557 has the same make-up; its picture is in shots-2240-round3. Cause is in the cave shell bake, not in the stair code.
