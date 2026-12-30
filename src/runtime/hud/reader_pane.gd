@@ -368,12 +368,14 @@ static func _armies_markup(armies: Dictionary) -> String:
 	var west: Array[PackedStringArray] = armies["west"]
 	var dark: Array[PackedStringArray] = armies["dark"]
 	var head: String = armies["head"]
+	var gutter: String = "[cell padding=%d,0,0,0]" % HudStyle.GAP_COLUMN
 	var cells: PackedStringArray = ["[cell][/cell][cell=1][b]%s[/b][/cell]" % WarPage.WEST_HEADING,
-		"[cell][/cell][cell=1][b]%s[/b][/cell]" % WarPage.DARK_HEADING]
+		"%s[/cell][cell=1][b]%s[/b][/cell]" % [gutter, WarPage.DARK_HEADING]]
 	for row: int in maxi(west.size(), dark.size()):
 		for side: Array[PackedStringArray] in [west, dark]:
 			var entry: PackedStringArray = side[row] if row < side.size() else PackedStringArray(["", ""])
-			cells.append("[cell]%s[/cell][cell=1]%s[/cell]" % [AnsiText.escape(entry[0]), AnsiText.escape(entry[1])])
+			var rank_cell: String = gutter if side == dark else "[cell]"
+			cells.append("%s%s[/cell][cell=1]%s[/cell]" % [rank_cell, AnsiText.escape(entry[0]), AnsiText.escape(entry[1])])
 	var table: String = "[table=4]%s[/table]" % "".join(cells)
 	return table if head.is_empty() else "%s\n\n%s" % [AnsiText.escape(head), table]
 
