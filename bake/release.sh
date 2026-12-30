@@ -120,8 +120,12 @@ finish() {
   fi
   if kept="$(python3 -m bake.step_folders keep "--work=$work" "--tag=$current_tag" "--title=$current_title" \
     "--label=$(basename "$(realpath -m "$target")")" ${kept_record:+"--record=$kept_record"} -- "${argv[@]}")"; then
+    if [[ -z "$kept" ]]; then
+      echo "release bake: refused before its first step (above): this run holds nothing and is not kept; the next one goes on from the run before it" >&2
+      return
+    fi
     echo "release bake: the failed run is kept in $kept (failed.json); nothing placed, nothing pushed; continue it: $(resume_line "$kept")" >&2
-    (( trial )) || python3 -m bake.look_ahead start "--kept=$kept" "--tag=$current_tag" "--map=$map" $( (( stopped )) && echo --stopped) >&2 \
+    (( trial )) || [[ -z "$current_tag" ]] || python3 -m bake.look_ahead start "--kept=$kept" "--tag=$current_tag" "--map=$map" $( (( stopped )) && echo --stopped) >&2 \
       || echo "release bake: the look-ahead did not start (above); the kept run is untouched" >&2
   else
     echo "release bake: the failed run could not be kept; its folder is $work" >&2

@@ -309,6 +309,16 @@ class LandPackage(unittest.TestCase):
             self.assertIn(f"--bake-first={passed_at}", self.args("land"))
             self.assertIn(f"--owed-preflight={owed}", self.args("land"))
 
+    def test_a_fix_after_a_finished_bake_asks_what_it_changed_and_owes_the_rest(self):
+        passed_at = self.package_with_a_kept_bake()
+        (self.tmp / "kept-bake/failed.json").unlink()
+        self.branch("fix/one", **{"tools/one.py": "x = 1\n"})
+        done, calls = self.run_package("--resume", "pkg", "fix/one")
+        self.assertIn("land", calls, done.stdout + done.stderr)
+        self.assertIn(f"--since={passed_at}", self.args("preflight"))
+        self.assertIn(f"--owe={self.pkg / 'preflight-owed.txt'}", self.args("preflight"))
+        self.assertFalse([a for a in self.args("land") if a.startswith(("--bake-first=", "--bake-resume="))], "a finished bake is taken over, not continued")
+
     def test_a_kept_failed_bake_whose_preflight_never_passed_gets_the_whole_preflight(self):
         self.package_with_a_kept_bake()
         phases = self.pkg / "phases"

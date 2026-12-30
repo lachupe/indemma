@@ -149,7 +149,7 @@ if (( dry )); then
   [[ -z "$bake_manual" ]] || git -C "$here" merge-base --is-ancestor origin/main "land/$name" || echo "  2. --bake-manual: REFUSED, origin/main brings commits (a real run exits 5)"
   echo "  3. then land/$name's own tools/land_package.sh goes on, at the first phase not done:"
   echo "     done: $(paste -sd' ' "$phases_file" 2>/dev/null || echo none)"
-  echo "     (a merge that brings new commits runs each phase after it for what they changed; with a kept failed bake only the preflight checks they concern come before the bake)"
+  echo "     (a merge that brings new commits runs each phase after it for what they changed; with a kept bake, failed or finished, only the preflight checks they concern come first)"
   [[ ! -s "$owed_file" ]] || echo "     owed before the landing: $(wc -l < "$owed_file") preflight parts ($owed_file)"
   echo "  4. main: $(git -C "$here" rev-list --count "land/$name..origin/main") new commit(s) since land/$name (the resume merges them first, before the branches; land.sh merges what moves later)"
   if [[ -d "$wt" ]]; then
@@ -666,6 +666,10 @@ if (( changed )); then
 elif [[ -s "$phases_file" ]]; then
   step "the merge brought nothing new: phases done in an earlier attempt stay done ($(paste -sd' ' "$phases_file"))"
 fi
+baked_before() {
+  local kept; kept="$(cat "$log_dir/bake-kept" 2>/dev/null)"
+  (( resume )) && [[ -n "$kept" && -d "$kept" ]]
+}
 goes_on_from_a_failed_bake() {
   local kept; kept="$(cat "$log_dir/bake-kept" 2>/dev/null)"
   (( resume )) && [[ -n "$kept" && -f "$kept/failed.json" ]]
@@ -767,7 +771,7 @@ phase_preflight() {
     rehearsal_flag=(--rehearsal=warn)
     step "WARN: the rehearsal bake's red is held as a warning by the coordinator (--rehearsal=warn): $rehearsal_warn"
   fi
-  if (( resume )) && [[ -s "$passed_at_file" ]] && { goes_on_from_a_failed_bake || [[ -s "$owed_file" ]]; }; then
+  if (( resume )) && [[ -s "$passed_at_file" ]] && { baked_before || [[ -s "$owed_file" ]]; }; then
     since=("--since=$(< "$passed_at_file")")
   fi
   tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "--owe=$owed_file" "${since[@]+"${since[@]}"}" "${sides_flag[@]+"${sides_flag[@]}"}" "${rehearsal_flag[@]+"${rehearsal_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1

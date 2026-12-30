@@ -508,6 +508,32 @@ class ReleaseResume(StubRelease):
         self.assertEqual(self.failed(folder)["tag"], "3")
         self.assertEqual(self.traced(), ["3l", "3"])
 
+    def refuse_before_the_first_step(self):
+        with open(os.path.join(self.project, "bake/layout_py/found_fresh.py"), "w") as handle:
+            handle.write("raise SystemExit('found_fresh: made from other inputs')\n")
+
+    def test_a_bake_refused_before_its_first_step_is_not_kept_and_the_record_still_names_the_run_before(self):
+        folder, record = self.fail_at_3l()
+        self.refuse_before_the_first_step()
+        done = self.release("--kept-record=" + record)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(self.traced(), [])
+        self.assertEqual((self.kept(), self.scratch_left()), ([folder], []), done.stderr)
+        with open(record) as handle:
+            self.assertEqual(handle.read().strip(), folder)
+        self.assertIn("holds nothing and is not kept", done.stderr)
+
+    def test_a_resume_refused_before_its_first_step_leaves_the_failed_run_as_it_was(self):
+        folder, record = self.fail_at_3l()
+        before = self.failed(folder)
+        started = len(self.looked())
+        self.refuse_before_the_first_step()
+        done = self.release("--resume=" + folder, "--kept-record=" + record)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual((self.kept(), self.failed(folder)), ([folder], before))
+        self.assertEqual(self.looked()[started:], ["stop"], "a look-ahead has no failed step to start behind")
+        self.assertIn("--resume=" + folder, done.stderr)
+
     def test_a_changed_early_file_runs_that_step_again(self):
         folder, _ = self.fail_at_3l()
         with open(os.path.join(self.project, "bake/s_2.py"), "a") as handle:

@@ -1121,6 +1121,23 @@ class TryAll(StepProject, unittest.TestCase):
                 self.assertEqual(self.run_try_all()[0], 0)
                 self.assertEqual(self.ran(), ["a", "b", "c"])
 
+    def test_a_run_that_never_began_inherits_on_its_resume_and_one_that_began_does_not(self):
+        from bake import bake_store_driver
+        with mock.patch("bake.inputs.ingest.ingest"), mock.patch.object(store_paths, "scratch", return_value=self.tmp):
+            bake_store_driver.begin("map", self.work, self.work)
+            self.run_try_all()
+            self.ran()
+            step_folders.keep_good(self.work, "trial")
+            os.makedirs(self.work)
+            with open(os.path.join(self.work, step_folders.FAILED), "w") as handle:
+                handle.write('{"tag": ""}')
+            bake_store_driver.begin("map", self.work, self.work)
+            self.assertEqual((self.run_try_all()[0], self.ran()), (0, []))
+            for tag in ("a", "b", "c"):
+                step_folders.remove(self.work, tag)
+            bake_store_driver.begin("map", self.work, self.work)
+            self.assertEqual((self.run_try_all()[0], self.ran()), (0, ["a", "b", "c"]), "a restart from the first step was asked for by name")
+
     def test_a_change_in_the_declared_store_inputs_or_outputs_invalidates_the_step(self):
         self.seed_done()
         self.steps["a"] = recipe.Code(reads=(("store", "room"),), writes=("one.txt",))

@@ -1443,6 +1443,11 @@ def bake_kept(name=""):
     return os.path.join(base, name) if name else base
 
 
+def begun(work):
+    """Whether the bake of `work` got past its refusals: the store's begin wrote its record, or a step has a folder."""
+    return os.path.isfile(os.path.join(work, ".store", "begin.json")) or any(os.path.isdir(folder(work, tag)) for tag in order())
+
+
 def _store_id(work):
     try:
         with open(os.path.join(work, ".store", "begin.json")) as handle:
@@ -1516,8 +1521,16 @@ def _commit():
 
 
 def keep(work, tag, title, label, argv, record=None):
-    """The failed run `work` kept for its resume (moved under bake_failed() unless it is there) with failed.json: the step that failed."""
+    """The failed run `work` kept for its resume (moved under bake_failed() unless it is there) with failed.json: the step that failed. A run
+    that was refused before it began holds nothing to resume: it is removed, `record` still names the run before it, and None comes back. A
+    resumed run refused before its first step keeps the failed.json it had."""
     work = os.path.realpath(work)
+    if not begun(work):
+        _writable(work)
+        shutil.rmtree(work)
+        return None
+    if not tag and os.path.isfile(os.path.join(work, FAILED)):
+        return work
     if work.startswith(os.path.realpath(bake_failed()) + os.sep):
         dest = work
     else:
@@ -1625,7 +1638,7 @@ def main(argv=None):
         print(keep_good(a.work, a.label))
         return 0
     if a.what == "keep":
-        print(keep(a.work, a.tag, a.title, a.label, rest, a.record or None))
+        print(keep(a.work, a.tag, a.title, a.label, rest, a.record or None) or "")
         return 0
     for path in sweep(a.spared or None):
         print("release.sh: removed the kept run %s (a failed one older than %d days or past the newest %d, a good one past the newest %d)"
