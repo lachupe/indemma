@@ -27,6 +27,9 @@ const PILE_TOUCH: float = 0.4
 const LANE: float = 0.7
 const ROLL_CLEAR: float = 0.05
 const ROLL_STEP: float = 0.25
+const REST_BACK: float = 3.0
+const REST_ROUND: int = 8
+const REST_SLACK: float = 0.25
 
 static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0,
 		catalogue: MapCatalogue = null, one_stone: bool = false) -> bool:
@@ -74,36 +77,112 @@ static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int
 	var offset := Transform3D(rot, Vector3(-pivot.x / stretch.x, ground / stretch.y, -pivot.z / stretch.z)) * Transform3D(Basis(), -foot)
 	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, WayLid.ASIDE)
 	if one_stone:
-		roll_aside(view, holder, turn, leaf, clear.x, whole)
+		roll_aside(view, holder, turn, leaf, side, clear.x, whole, catalogue if catalogue != null else view.room_build.catalogue)
 	else:
 		lay(view, holder, turn, leaf, side, clear.x, tall, colour, catalogue)
 	return true
 
-static func roll_aside(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, half: float, shut: AABB) -> void:
-	var field: CaveRoomField = CaveRoomField.of(view)
+static func roll_aside(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, side: int, half: float, shut: AABB,
+		catalogue: MapCatalogue) -> void:
+	var seen: WayLookSide = WayLookSide.of(view, holder, side)
+	var rest: Vector2 = resting(catalogue, WayRecords.side_row(catalogue, seen.room, Grid.SIDES[seen.side]))
 	var whole: Transform3D = to_view(view, holder) * turn
-	var behind: float = maxf(shut.end.z, 0.0)
-	var slide := Vector3.ZERO
-	var roomiest: float = -INF
-	for hand: float in [1.0, -1.0]:
-		var across: float = half + ROLL_CLEAR - shut.position.x if hand > 0.0 else -(half + ROLL_CLEAR + shut.end.x)
-		var middle: Vector3 = shut.get_center() + Vector3(across, 0.0, 0.0)
-		var back: float = 0.0 if field != null else behind
-		var room: float = 0.0
-		if field != null:
-			var at: Vector3 = whole * Vector3(middle.x, 0.0, middle.z)
-			while field.depth_at(at.x, at.z) < 0.0 and back < behind:
-				back = minf(back + ROLL_STEP, behind)
-				at = whole * Vector3(middle.x, 0.0, middle.z - back)
-			room = field.depth_at(at.x, at.z)
-		if room > roomiest:
-			roomiest = room
-			slide = Vector3(across, 0.0, -back)
+	var hand: float = rest.x * (-1.0 if whole.basis.x.dot(along_of(seen.side)) < 0.0 else 1.0)
+	var across: float = half + ROLL_CLEAR - shut.position.x if hand > 0.0 else -(half + ROLL_CLEAR + shut.end.x)
 	var door: Door = Door.of(leaf)
 	door.open_angle = 1.0
-	door.slide = slide
+	door.slide = Vector3(across, 0.0, -rest.y - shut.get_center().z)
 	door.fixed = true
 	WayLid.turn_leaf(view, 0.0, leaf)
+	var middle: Vector3 = whole * (shut.get_center() + door.slide)
+	var wide: Vector2 = Vector2(shut.size.x, shut.size.z)
+	if absf(along_of(seen.side).z) > 0.5:
+		wide = Vector2(wide.y, wide.x)
+	PropSlots.keep_off(view, Rect2(Vector2(middle.x, middle.z) - wide * 0.5, wide))
+
+static func along_of(side: int) -> Vector3:
+	return Vector3.RIGHT if absf(RectIndex.side_normal(side).z) > 0.5 else Vector3.FORWARD
+
+static func resting(catalogue: MapCatalogue, row: Dictionary) -> Vector2:
+	var places: Array[Dictionary] = rest_places(catalogue, row)
+	var best := Vector2(1.0, 0.0)
+	var most: float = -1.0
+	var back: float = 0.0
+	while back <= REST_BACK and most < 1.0:
+		for hand: float in [1.0, -1.0]:
+			var share: float = 1.0
+			for place: Dictionary in places:
+				share = minf(share, free_share(place, hand, back))
+			if share > most:
+				most = share
+				best = Vector2(hand, back)
+		back += ROLL_STEP
+	return best
+
+static func rest_places(catalogue: MapCatalogue, row: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var faces: Dictionary = TypedRead.dict(row, "faces")
+	var names: Array = faces.keys()
+	names.sort()
+	var one: bool = str(row.get("drawer", "")) == WayObject.DRAWER and names.size() == 2 \
+			and TypedRead.dict(faces, names[0]).get("frame") == TypedRead.dict(faces, names[1]).get("frame") \
+			and not names.any(func(f: Variant) -> bool: return TypedRead.flag(TypedRead.dict(faces, str(f)), "secret"))
+	var shell: TileStore = TileStore.of(catalogue)
+	var clear := Vector3.ZERO
+	for f: Variant in names:
+		var face: Dictionary = TypedRead.dict(faces, str(f))
+		if clear.x <= 0.0:
+			clear = shell.door_clear(TypedRead.text(face, "room"), TypedRead.text(face, "dir"))
+	for f: Variant in names:
+		var face: Dictionary = TypedRead.dict(faces, str(f))
+		var room: String = TypedRead.text(face, "room")
+		var direction: String = TypedRead.text(face, "dir")
+		var side: int = Grid.SIDES.find(direction)
+		if side < 0 or clear.x <= 0.0 or not catalogue.room_table.has(room) or one and str(f) != WayObject.hinge_of(row):
+			continue
+		var ways: Array[Vector3] = []
+		for named: String in catalogue.exits_of(room):
+			var other: int = Grid.SIDES.find(named)
+			if other >= 0 and other != side:
+				ways.append(RectIndex.side_normal(other))
+		var field: CaveRoomField = CaveRoomField.of_room(catalogue, room)
+		var through: float = 1.0 if CaveSecretFaces.face_of(catalogue, room, side) == 0 else 0.5
+		out.append({
+			"at": WayObject.window_transform(face).origin,
+			"into": -RectIndex.side_normal(side),
+			"along": along_of(side),
+			"arch": clear.x,
+			"half": clear.x + LIP + WIDEN * maxf(clear.y - TALL, 0.0),
+			"deep": through * clampf((clear.y + LIP + SINK) * DEPTH_RATIO, DEPTH, MAX_DEPTH),
+			"field": field,
+			"ways": ways,
+			"solid": CaveFormations.footprints_of(field, shell.formation_kinds),
+		})
+	return out
+
+static func free_share(place: Dictionary, hand: float, back: float) -> float:
+	var field: CaveRoomField = place["field"] as CaveRoomField
+	var at: Vector3 = place["at"]
+	var into: Vector3 = place["into"]
+	var along: Vector3 = place["along"]
+	var half: float = place["half"]
+	var deep: float = place["deep"]
+	var middle: float = hand * (float(place["arch"]) + ROLL_CLEAR + half)
+	var free: int = 0
+	for index: int in range(REST_ROUND * 2 + 1):
+		var reach: float = 0.0 if index == 0 else (1.0 if index <= REST_ROUND else 0.5)
+		var angle: float = TAU * index / REST_ROUND
+		var out: float = back + sin(angle) * reach * deep
+		var point: Vector3 = at + along * (middle + cos(angle) * reach * half) + into * out
+		var barred: bool = field.depth_at(point.x, point.z) < -REST_SLACK if field != null else out < -REST_SLACK
+		var flat := Vector3(point.x, 0.0, point.z)
+		for way: Vector3 in place["ways"]:
+			barred = barred or flat.dot(way) > 0.0 and flat.cross(way).length() < LANE
+		for circle: Vector3 in place["solid"]:
+			barred = barred or Vector2(point.x - circle.x, point.z - circle.y).length() < circle.z
+		if not barred:
+			free += 1
+	return float(free) / (REST_ROUND * 2 + 1)
 
 static func lay(view: MapRoomView, holder: Node3D, turn: Transform3D, leaf: MeshInstance3D, side: int, half: float, tall: float,
 		colour: Variant = null, catalogue: MapCatalogue = null) -> void:
