@@ -945,10 +945,13 @@ class KitWalls(unittest.TestCase):
 
     def test_a_missing_course_is_reported_by_the_check_without_the_cures_own_reading(self):
         from bake.side_pieces import foot_course
-        table, facts = self.below_a_higher_room()
         with unittest.mock.patch.object(foot_course, "lay", return_value={}), unittest.mock.patch.object(foot_course, "gaps", return_value=[]):
+            table, facts = self.below_a_higher_room(up=3.6)
             framed = laid(table, facts)
-        self.assertTrue(self.t12(framed))
+            self.assertTrue(self.t12(framed))
+            table, facts = self.below_a_higher_room()
+            feet = self.west_of_h0r0(table, laid(table, facts))
+        self.assertTrue(any(foot <= 0.5 and top >= 3.5 for foot, top in feet), feet)
 
     def steps_under(self, left, right):
         from bake.side_pieces import foot_course

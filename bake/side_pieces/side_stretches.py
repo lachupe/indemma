@@ -537,9 +537,9 @@ def drawn_together(world, inside=None):
     foot_course's; under it, rooms whose walls never meet in height, a wall's height or more apart, keep their own too) or another storey of one miniature holds them (side_small.twin_unseen()),
     the rule side_small.untwinned() lays a twin's own side by, or one is a building's inside not shown to the other's rooms (`inside`:
     side_pieces.run()'s `inside`, {key: the rooms it is shown to})."""
+    from bake.shared import grid
     from bake.side_pieces import foot_course as fc
     from bake.side_pieces import side_small as sm
-    from bake.shared import grid
     rooms, storeys, inside = world.get("rooms") or {}, world.get("mini_storeys"), inside or {}
     every = dict(world.get("plates") or {}, **rooms)
     under = fc.underground(dict(world, rooms=every))
