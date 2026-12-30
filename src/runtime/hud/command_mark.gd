@@ -9,7 +9,9 @@ const RING_WIDTH: float = 1.6
 const STROKE_WIDTH: float = 2.2
 const CURVE_STEPS: int = 8
 const TICK: PackedVector2Array = [Vector2(5.5, 10.5), Vector2(8.7, 13.7), Vector2(14.5, 7.0)]
-const CROSS: Array[PackedVector2Array] = [[Vector2(6.5, 6.5), Vector2(13.5, 13.5)], [Vector2(13.5, 6.5), Vector2(6.5, 13.5)]]
+const FALLING: PackedVector2Array = [Vector2(6.5, 6.5), Vector2(13.5, 13.5)]
+const RISING: PackedVector2Array = [Vector2(6.5, 13.5), Vector2(13.5, 6.5)]
+const CORNER_OUT: float = 0.35
 const TOKENS: Dictionary[CommandPress.Outcome, StringName] = {
 	CommandPress.Outcome.DONE: &"good", CommandPress.Outcome.REFUSED: &"danger",
 	CommandPress.Outcome.DROPPED: &"text_dim", CommandPress.Outcome.UNCLEAR: &"partial",
@@ -26,6 +28,17 @@ func _init() -> void:
 	size = custom_minimum_size
 	visible = false
 	HudStyle.on_theme(self, queue_redraw)
+
+func sit_on_corner() -> void:
+	z_index = 1
+	anchor_left = 1.0
+	anchor_right = 1.0
+	anchor_top = 0.0
+	anchor_bottom = 0.0
+	offset_left = SIDE * (CORNER_OUT - 1.0)
+	offset_right = SIDE * CORNER_OUT
+	offset_top = -SIDE * CORNER_OUT
+	offset_bottom = SIDE * (1.0 - CORNER_OUT)
 
 static func has_mark(of: CommandPress.Outcome) -> bool:
 	return TOKENS.has(of)
@@ -54,7 +67,7 @@ func strokes() -> Array[PackedVector2Array]:
 			_bend(hook, Vector2(7.3, 4.6), Vector2(12.7, 4.6), Vector2(12.7, 7.8))
 			_bend(hook, Vector2(12.7, 9.7), Vector2(10.0, 9.7), Vector2(10.0, 11.9))
 			return [hook, PackedVector2Array([Vector2(10.0, 14.3), Vector2(10.0, 14.6)])]
-	return CROSS
+	return [FALLING, RISING]
 
 static func _bend(into: PackedVector2Array, out_of: Vector2, towards: Vector2, end: Vector2) -> void:
 	var start: Vector2 = into[-1]

@@ -103,6 +103,7 @@ const NO_TRADE: String = "MMapper does not trade yet"
 
 func enable(button: Button, action: String, ok: bool = true) -> void:
 	button.disabled = not ok or state == null or not state.offers(action) or pending(action)
+	HudStyle.foot_line(button, state != null and pending(action))
 	button.tooltip_text = NO_TRADE if state != null and not state.supported else ""
 
 func _notification(what: int) -> void:

@@ -1010,7 +1010,8 @@ func check_replies() -> void:
 		"and a failure its reason: %s" % shop.buy_receipt.text)
 	shop.buy_button.pressed.emit()
 	finish("stopped", {"step": 1, "steps": 1, "reason": "no clear answer", "unanswered": true})
-	check(shop.buy_button.text == "Buy again", "an unclear purchase: %s" % shop.buy_button.text)
+	check(shop.buy_button.text == "Buy again" and (shop.buy_button.get_node(^"PendingLine") as ColorRect).visible,
+		"an unclear purchase keeps the foot line: %s" % shop.buy_button.text)
 	var unclear: String = TradeState.unclear_words({"action": "shop.buy"})
 	var piece: Dictionary = shop.chosen.duplicate()
 	feature.close(shop)

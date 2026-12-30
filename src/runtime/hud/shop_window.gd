@@ -1150,6 +1150,7 @@ func update_buttons() -> void:
 	else:
 		var again: bool = state != null and state.buy_unclear(chosen_piece())
 		buy_button.text = "Buy %d? Press again" % many if _asking_count == many else ("Buy again" if again else "Buy %d" % many)
+		HudStyle.foot_line(buy_button, again or pending("shop.buy"))
 		if again and buy_receipt.state in [ActionReceipt.IDLE, ActionReceipt.UNCLEAR]:
 			buy_receipt.unclear(BUY_AGAIN_WORDS)
 	buy_total.text = ("= %s" if bool(price[1]) else "≈ %s") % TradeState.money(each * many) if each >= 0 else "= —"

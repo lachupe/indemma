@@ -166,6 +166,10 @@ func check_marks() -> void:
 	for outcome: O in [O.DONE, O.REFUSED, O.DROPPED, O.UNCLEAR] as Array[O]:
 		mark.show_outcome(outcome)
 		check(mark.visible and not mark.strokes().is_empty(), "outcome %d has a mark" % outcome)
+		for stroke: PackedVector2Array in mark.strokes():
+			for point: Vector2 in stroke:
+				check(point.distance_to(Vector2(CommandMark.VIEW, CommandMark.VIEW) * 0.5) < CommandMark.RADIUS,
+					"outcome %d is drawn inside its disc: %s" % [outcome, point])
 	for outcome: O in [O.FREE, O.WAITING] as Array[O]:
 		mark.show_outcome(outcome)
 		check(not mark.visible, "outcome %d has none" % outcome)
@@ -174,6 +178,13 @@ func check_marks() -> void:
 		tokens[token] = true
 	check(tokens.size() == 4 and CommandMark.TOKENS[O.REFUSED] == &"danger", "each mark has its own colour token")
 	mark.free()
+	for wide: float in [40.0, 160.0] as Array[float]:
+		var button: Button = made_button()
+		var corner: CommandMark = mark_of(button)
+		button.size = Vector2(wide, 34.0)
+		check(corner.get_rect().has_point(Vector2(button.size.x, 0.0)) and corner.size.is_equal_approx(Vector2(CommandMark.SIDE, CommandMark.SIDE))
+			and corner.z_index > button.z_index, "the mark sits on the button's corner, over its neighbours: %s of %s" % [corner.get_rect(), button.size])
+		button.free()
 
 func check_receipts() -> void:
 	open_link()
@@ -183,9 +194,9 @@ func check_receipts() -> void:
 	receipt.guard([go] as Array[Control])
 	var command: CommandPress = press("give bread sam")
 	receipt.follow(command, "Giving bread to Sam…", "Gave bread to Sam.")
-	check(receipt.is_pending() and go.disabled and not receipt.mark.visible, "a receipt waits with its press")
+	check(receipt.is_pending() and go.disabled and foot_shown(go) and not receipt.mark.visible, "a receipt waits with its press")
 	tell(command, "unclear", {"reason": "no answer"})
-	check(receipt.state == ActionReceipt.UNCLEAR and not go.disabled and receipt.mark.outcome == O.UNCLEAR, "unclear stays, with its mark")
+	check(receipt.state == ActionReceipt.UNCLEAR and not go.disabled and not foot_shown(go) and receipt.mark.outcome == O.UNCLEAR, "unclear stays, with its mark")
 	tell(command, "done", {"ground": "words"})
 	check(receipt.state == ActionReceipt.DONE and receipt.text == "Gave bread to Sam." and receipt.mark.outcome == O.DONE, "and becomes done")
 	receipt.dropped("Not sent: the connection is closed.")

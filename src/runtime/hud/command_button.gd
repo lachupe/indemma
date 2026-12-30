@@ -32,8 +32,7 @@ static func joined(control: Control) -> CommandButton:
 		button.name = "CommandButton"
 		control.add_child(button, false, Node.INTERNAL_MODE_BACK)
 		control.add_child(button.mark, false, Node.INTERNAL_MODE_BACK)
-		button.mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-		button.mark.position += Vector2(CommandMark.SIDE * 0.35, -CommandMark.SIDE * 0.35)
+		button.mark.sit_on_corner()
 	return button
 
 func take(made: CommandPress, how: Look) -> void:

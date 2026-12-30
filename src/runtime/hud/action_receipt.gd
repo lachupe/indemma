@@ -136,6 +136,7 @@ func _hold() -> void:
 			continue
 		if control is BaseButton:
 			_held[control] = (control as BaseButton).disabled
+			HudStyle.foot_line(control, true)
 			(control as BaseButton).disabled = true
 		elif control is LineEdit:
 			_held[control] = (control as LineEdit).editable
@@ -150,6 +151,7 @@ func _release() -> void:
 			continue
 		if control is BaseButton:
 			(control as BaseButton).disabled = _held[control]
+			HudStyle.foot_line(control, false)
 		elif control is LineEdit:
 			(control as LineEdit).editable = _held[control]
 		elif control is SpinBox:

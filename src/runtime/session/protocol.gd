@@ -254,4 +254,4 @@ static func room_id_of(fields: Dictionary) -> String:
 	return str(int(raw)) if raw is float or raw is int else str(raw) if raw is String else ""
 
 static func cut_short(payload: Dictionary) -> bool:
-	return payload.get("complete", true) == false
+	return not TypedRead.flag(payload, "complete", true)
