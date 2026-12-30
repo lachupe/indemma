@@ -77,3 +77,7 @@ Blockers / unverified: deferred until after evening bake per bc410bdf d4dd72b9ba
 - check: test_code_ran.py, test_building_size.py
 - source: storage/topics/bugfixing-1230/review-301.md
 - recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
+
+## Note 2026-12-30
+
+30 Dec, Bugfixing: joined with BAKE.240 on fix/bugfixing-bake-1230b @ b612c06f1b602db6550caaf0bd288331dc110a33 (a model is opened once, later records still name the file); review 306 LAND, gate 59 modules passed, needs a bake; in the queue for the bake of 30 Dec 22:00.
