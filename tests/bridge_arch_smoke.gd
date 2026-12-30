@@ -14,11 +14,24 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/bridge_arch_smoke.gd
 
+class LateReader extends KitLoad.Reader:
+	var done := false
+
+	func ask(_resolved: String) -> bool:
+		return true
+
+	func status(_resolved: String) -> ResourceLoader.ThreadLoadStatus:
+		return ResourceLoader.THREAD_LOAD_LOADED if done else ResourceLoader.THREAD_LOAD_IN_PROGRESS
+
+	func take(resolved: String) -> Resource:
+		return ResourceLoader.load(resolved)
+
 var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	late_leaves()
 	arch_checks()
 	imported_profile()
 	white_bridge()
@@ -281,6 +294,24 @@ func white_bridge() -> void:
 		var profile: PackedFloat32Array = deck.get_meta(BridgeModel.PROFILE)
 		check(absf(profile[0]) < 0.03 and absf(profile[-1]) < 0.03 and profile[BridgeModel.INTERVALS >> 1] > 0.8, "Both ends rest on the banks, the crown stands over them: %s" % str(profile))
 	deck.free()
+
+func late_leaves() -> void:
+	var was: KitLoad.Reader = KitLoad.reader
+	var reader := LateReader.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var deck := BridgeModel.make(BridgeModel.GARDEN)
+	var gone := BridgeModel.make(BridgeModel.GARDEN)
+	check(deck.get_node_or_null("Leaves") == null, "The leaf model is still on its way when the bridge is built")
+	gone.free()
+	reader.done = true
+	KitLoad.settle()
+	check(deck.find_children("Leaves*", "MeshInstance3D", true, false).size() == 1, "The hedges get their leaves once the late model is in")
+	hedges_joined(deck)
+	deck.free()
+	KitLoad.close()
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
 
 func garden_span() -> void:
 	var deck := BridgeModel.make(BridgeModel.GARDEN)
