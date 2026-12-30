@@ -229,7 +229,7 @@ func real_strip() -> void:
 		"offline: dashes in the same width: %s" % ping.rows)
 
 	stats.show_frames(steady, {})
-	check(stats.tooltip_text.contains("99% 50.0") and stats.tooltip_text.contains("median 10.0") and stats.tooltip_text.contains("Key press → sent"),
+	check(stats.tooltip_text.contains("99% 50.0") and stats.tooltip_text.contains("median 10.0") and stats.tooltip_text.contains("Key or click → sent"),
 		"hovering explains the frame times: %s" % stats.tooltip_text)
 	press_at(stats.get_global_rect().get_center())
 	await settle(2)

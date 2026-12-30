@@ -3,7 +3,7 @@ extends StatField
 
 const CAP: float = 999.0
 const NONE: String = "—"
-const PATHS: Dictionary[String, String] = {DelayMeter.SEND: "Key press → sent", DelayMeter.TEXT: "MUME's text → drawn"}
+const PATHS: Dictionary[String, String] = {DelayMeter.SEND: "Key or click → sent (at most)", DelayMeter.TEXT: "MUME's text → drawn"}
 
 var _delays: DelayMeter = null
 var _now_usec: int = 0

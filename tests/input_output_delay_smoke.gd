@@ -214,7 +214,8 @@ func rolling_figures() -> void:
 	check(meter.recent(DelayMeter.SEND, now + DelayMeter.ROLLING_USEC).count == 0, "a quiet minute empties the rolling window")
 	for extra: int in range(DelayMeter.WINDOW):
 		meter.add(DelayMeter.SEND, 7000, now)
-	check(meter.kept(DelayMeter.SEND).count == DelayMeter.WINDOW and meter.recent(DelayMeter.SEND, now).p99 == 7.0,
+	check(meter.kept(DelayMeter.SEND).count == DelayMeter.WINDOW and meter.recent(DelayMeter.SEND, now).count == DelayMeter.WINDOW
+		and meter.recent(DelayMeter.SEND, now).p99 == 7.0,
 		"a new sample takes the oldest one's place and time")
 	meter.clear()
 	check(meter.recent(DelayMeter.SEND, now).count == 0, "clearing forgets both")

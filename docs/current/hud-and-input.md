@@ -26,7 +26,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/app/world_hover.gd`, `thing_outlines.gd` | The pointer's pill, and the silhouettes and words of what can be used in the room |
 | `src/runtime/hud/thing_card.gd`, `subject_verbs.gd`, `hover_card.gd`, `examine_popup.gd` | The thing card, the one list of a subject's verbs, the hover card, the details (examine) dialog |
 | `src/runtime/hud/minimap.gd`, `map_clock.gd`, `clock_card.gd`, `game_clock_label.gd`, `zone_card.gd`, `zone_notice.gd` | The minimap and large map, MUME's time and moon under it with their card, the Zone card and Zone found notice |
-| `src/runtime/hud/top_strip.gd`, `stat_field.gd`, `pinned_card.gd` (the card a click on a field or on the clock opens), `frame_stats.gd`, `delay_field.gd`, `ping_field.gd`, `mark_button.gd` | The top strip, its two explained number fields and its drawn state marks |
+| `src/runtime/hud/top_strip.gd`, `stat_field.gd`, `pinned_card.gd` (the card a click on a field or on the clock opens), `frame_stats.gd`, `delay_field.gd`, `ping_field.gd`, `mark_button.gd` | The top strip, its three explained number fields and its drawn state marks |
 | `src/runtime/hud/edge_menu.gd`, `menu_registry.gd`, `settings_window.gd`, `system_buttons.gd`, `graphics_dialog.gd` | The corner game menu, the registry of every entry, the Settings window, the lower-right system buttons, the Graphics tab |
 | `src/runtime/hud/target_bar.gd`, `action_buttons.gd`, `action_bar.gd`, `order_bar.gd` | Fight line, action cells, commands and followers' orders |
 | `src/runtime/hud/variables_line.gd`, `door_row.gd` | The Stats header and its door actions |

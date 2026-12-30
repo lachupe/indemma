@@ -84,7 +84,7 @@ func widest_texts() -> PackedStringArray:
 	return PackedStringArray(["999 fps", "999 ms", "— fps", "— ms"])
 
 func words() -> String:
-	return "%s\n%s" % [explanation(_frames, _play), delay_field.words()]
+	return "%s\n%s" % [explanation(_frames, _play), delay_field.tooltip_text]
 
 static func sorted_times(frames: Array[Vector2]) -> Array[float]:
 	var times: Array[float] = []
@@ -132,8 +132,8 @@ static func ms(usec: int) -> String:
 static func play_tip(sample: Dictionary) -> String:
 	var lines: PackedStringArray = [
 		"Peak ms over %.2f s" % (TypedRead.int_of(sample, "span_us") / 1000000.0),
-		"Button→wire %s · bytes→screen %s" % [ms(TypedRead.int_of(sample, "send_us")), ms(TypedRead.int_of(sample, "show_us"))],
-		"Text→screen %s · room→screen %s" % [ms(TypedRead.int_of(sample, "text_us")), ms(TypedRead.int_of(sample, "room_us", -1))],
+		"Key→sent %s · bytes→drawn %s" % [ms(TypedRead.int_of(sample, "send_us")), ms(TypedRead.int_of(sample, "show_us"))],
+		"Text→drawn %s · room→drawn %s" % [ms(TypedRead.int_of(sample, "text_us")), ms(TypedRead.int_of(sample, "room_us", -1))],
 		"Poll gap %s · main %s · stream %s / %s" % [ms(TypedRead.int_of(sample, "poll_gap_us")), ms(TypedRead.int_of(sample, "held_us")), ms(TypedRead.int_of(sample, "stream_us")), ms(TypedRead.int_of(sample, "budget_us"))],
 		"Packages %d · chars %d · backlogs %d" % [sample["packages"], sample["output_chars"], sample["backlogs"]]
 	]
