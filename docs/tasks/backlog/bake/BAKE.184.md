@@ -69,3 +69,7 @@ Review round 3 (perf/bake-184-1227 @ 8ca388a140): implemented recorded-reach des
 ## Verification 2026-12-27: failed
 
 The landing e741f3eda2f3 names it in a `Fixes:` trailer, but its rooms (106063) printed the same before and after the package (tools/room_changes.py show BAKE.184): an unchanged room cannot pass, so it is open again.
+
+## Audit 2026-12-30
+
+Done by 8ca388a140: the stamp hashes the exact window that was read. <storage>/bake-improve-1230/audit/E.md
