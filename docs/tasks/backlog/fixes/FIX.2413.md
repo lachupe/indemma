@@ -6,30 +6,28 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"test": "plain_lids_smoke passes on the landing branch"}
+topic_plan: "self"
+fast_check: "tests/plain_lids_smoke.gd"
+deep_check: "tests/buildings_smoke.gd"
 ---
 
 # FIX.2413 — buildings_smoke is red on main: a trunk reaches into the lid of 110034 and an uncovered cell has no lid
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found on main on 2026-12-30 by another session: buildings_smoke and plain_lids_smoke are red and no landing list runs them.
+Outcome: plain_lids_smoke is green on main; the lines of buildings_smoke at 13226 east and at 2474 into 17722 stay with FIX.2031 and FIX.2084.
+Cause of the plain_lids_smoke red (by reading): since FIX.2389 a tower's body asks the way records, and the made-up catalogue of the check has none.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- plain_lids_smoke passes, and the made-up house still keeps every tower body.
+- No check or limit is loosened.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Test-only proof: plain_lids_smoke. buildings_smoke is run beside it and must show no line that FIX.2031 does not list.
 
 ## Decisions and evidence
 
