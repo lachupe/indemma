@@ -100,6 +100,7 @@ const MODULES: PackedStringArray = [
 	Protocol.SUBSCRIBE_MMAPPER_INPUT,
 	Protocol.SUBSCRIBE_MMAPPER_LOG,
 	Protocol.SUBSCRIBE_MMAPPER_COMM,
+	Protocol.SUBSCRIBE_MMAPPER_QUESTION,
 ]
 
 var url: String = DEFAULT_URL
@@ -303,6 +304,8 @@ func dispatch(package: String, payload: Variant) -> void:
 	var fields: Dictionary = payload if payload is Dictionary else {}
 	if package == Protocol.MMAPPER_SESSION_STATE:
 		role = str(fields.get("role", "observing"))
+	if package == Protocol.MMAPPER_CHAR_SKILLS and fields.get("sessionsLeft") == null:
+		return
 	if not _dialog_reads.is_empty() and stage_dialog(package, fields):
 		return
 	package_received.emit(package, payload)

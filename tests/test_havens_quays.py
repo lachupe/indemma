@@ -100,6 +100,22 @@ class HavensQuaysH5Test(unittest.TestCase):
                 row = catalogue[piece_id]
                 np.testing.assert_allclose(high - low, [row["width"], row["height"], row["depth"]], atol=0.001)
 
+    def test_pier_barrier_rails_stop_inside_end_posts(self):
+        mesh = havens_quays.pier_barrier()
+        pale = havens_quays.srgb_hex(havens_quays.PALE)
+        rail_xs = [
+            float(mesh.verts[i + k][0])
+            for i in range(0, len(mesh.verts), 3)
+            if np.allclose(mesh.cols[i][:3], pale, atol=1e-4)
+            and float(np.mean([mesh.verts[i + j][1] for j in range(3)])) < 0.95
+            for k in range(3)
+        ]
+        self.assertTrue(rail_xs)
+        self.assertLessEqual(max(abs(x) for x in rail_xs), 1.1 + 1e-5)
+        glb = _read_single_mesh(havens_quays.BARRIER_MODEL)
+        low, high = part_mesh.bounds(glb)
+        self.assertAlmostEqual(float(high[0] - low[0]), 2.44, places=2)
+
     def test_h5_waterfronts_sea_edges_and_walkway_clearances(self):
         keys = _room_keys({"1662", "1653", "1707", "1646", "1650"})
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]

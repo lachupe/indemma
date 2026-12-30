@@ -106,6 +106,20 @@ class CensusMove(unittest.TestCase):
                            "space:home": {"house_apart": True, "model": OLD, "evidence": "MAPEDIT.281 (the user: \"legendhome\")"},
                            "space:mine": {"model": MINE, "evidence": "MAPEDIT.906 (the user: \"a better icon\")"}}}
 
+    def test_a_moved_model_leaves_the_census_entry_its_in_place_flag(self):
+        flag = {"icon": "hut", "with": "mume:99"}
+        for name, note in (("a note of step 2", STEP2), ("no one's choice", "a rule")):
+            with self.subTest(line=name):
+                layer = {"rooms": {"mume:1": {"house_model": OLD, "note": note}}, "spaces": {}}
+                census = {"rooms": {"mume:1": {"house_in_place": dict(flag)}}, "spaces": {}}
+                house_waves.census_move(layer, census, {"spaces": {}})
+                self.assertEqual(census["rooms"]["mume:1"]["house_model"], OLD)
+                self.assertEqual(census["rooms"]["mume:1"].get("house_in_place"), flag)
+        key = sorted(house_waves.CENSUS_TOO)[0]
+        census = {"rooms": {key: {"house_in_place": dict(flag)}}, "spaces": {}}
+        house_waves.census_move({"rooms": {key: {"house_model": MINE, "note": USER}}, "spaces": {}}, census, {"spaces": {}})
+        self.assertEqual(census["rooms"][key].get("house_in_place"), flag)
+
     def test_the_rules_models_move_down_and_the_users_stay(self):
         layer, census = self.layer(), {"rooms": {}, "spaces": {}}
         spec = {"spaces": {"space:wave": {"model": OLD, "front": "x"}, "space:same": {"model": NEW}}}

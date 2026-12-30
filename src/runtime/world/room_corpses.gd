@@ -76,6 +76,8 @@ func fell(view: EntityView, mob: Dictionary) -> void:
 		here.append(corpse)
 		_awake.append(corpse)
 	_note(corpse, view, mob)
+	show_as_thing(view, corpse.title)
+	changed.emit(corpse)
 
 func player_fell(view: EntityView, name: String) -> void:
 	var corpse := Corpse.new()
@@ -110,6 +112,8 @@ func release(view: EntityView) -> void:
 		corpse.view = null
 		_awake.erase(corpse)
 		here.erase(corpse)
+		view.plate.tell(true)
+		changed.emit(corpse)
 
 func listed(objects: Array[Dictionary], displayed: bool) -> Dictionary[int, Corpse]:
 	var spare: Array[Corpse] = here.filter(func(corpse: Corpse) -> bool: return corpse.listed)
@@ -150,6 +154,7 @@ func remove(corpse: Corpse) -> void:
 	here.erase(corpse)
 	_drop_body(corpse)
 	occ.relayout(true)
+	changed.emit(corpse)
 
 func from_listing(object: Dictionary) -> Corpse:
 	var corpse := Corpse.new()
@@ -230,8 +235,12 @@ func _drop_body(corpse: Corpse) -> void:
 	wake(corpse)
 	corpse.view = null
 	_awake.erase(corpse)
-	if view != null and occ.id_of(view) < 0:
+	if view == null:
+		return
+	if occ.id_of(view) < 0:
 		RoomOccupantsDeparture.fade_away(view, RoomOccupants.UNSEEN_FADE_SECONDS)
+	else:
+		view.plate.tell(true)
 
 func body_came(view: EntityView) -> void:
 	var corpse: Corpse = of_view(view)
@@ -320,6 +329,7 @@ static func box_of(corpse: Corpse) -> AABB:
 	return AABB(Vector3(-tall * 0.5, 0.0, -tall * 0.5), Vector3(tall, corpse.view.body_width() * GUESSED_WIDTH, tall))
 
 static func name_plate(plate: Nameplate, title: String) -> void:
+	plate.tell(false)
 	plate.wrap_names(LabelKinds.THINGS)
 	plate.set_colour(LABEL_COLOUR)
 	plate.set_title("corpse of %s" % title)
@@ -331,7 +341,8 @@ static func words_over(node: Node3D, title: String) -> Nameplate:
 	return plate
 
 static func show_as_thing(view: EntityView, title: String) -> void:
-	view.marks.set_ring_shown(false)
+	view.marks.set_bond(EntityView.Bond.NONE)
+	view.marks.set_peril(false)
 	view.marks.set_targeted(false)
 	view.marks.set_chosen(false)
 	view.plate.set_marked(false)

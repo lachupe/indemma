@@ -49,13 +49,9 @@ static func on_bank(layout: MapLayout, room: String, way: Dictionary, at: Vector
 ## How far into the land at its front a knob's foot stands (knob_on_land()).
 const KNOB_SINK: float = 0.2
 
-## A cave's knob (CaveMouth.build_knob(): a mouth the bake laid no pocket for) stands on the land at its front, whatever level the
-## footing gave it: its room's floor may lie far under the slope its side line runs on (8464 E on a mountain's side stood 28 units
-## under the land), and a mouth under the land is no mouth. Its foot KNOB_SINK in the land there.
 static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	var icon: PortalIcon = root.icon
 	if icon != null and icon.has_meta(StoneRing.META) and applies(root):
-		# A ring of stones round a way down (StoneRing): every stone lies on the land under it, no foot of rock under the ring.
 		for piece: MeshInstance3D in icon.pieces.duplicate():
 			if Placement.is_foot(piece):
 				icon.pieces.erase(piece)
@@ -65,14 +61,14 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 			Placement.drape(icon, icon.pieces, LandPoints.ground_through(root.catalogue.layout, origin, root.transform), icon.position.y)
 		return
 	if icon == null or not icon.has_meta(CaveMouth.KNOB) or root.catalogue == null or not applies(root):
-		return      # (a knob in a room of a miniature stands on that room's floor, as seat() left it)
+		return
 	if icon.way_in().has(BankMouth.SILL):
-		bank_to_shore(root, origin)     # a cave's mouth up out of a river: against the bank's foot, never in its land (FIX.636)
+		bank_to_shore(root, origin)
+	if str(icon.get_meta(CaveMouth.LOOK, "")) == CaveMouth.ABUTMENT:
+		abutment_to_shore(root, origin)
 	var box: AABB = bounds(icon)
 	if box.size == Vector3.ZERO:
 		return
-	# In place of the foot seat() gave it at its old level: on a slope the land falls away under its back or its sides, and a foot of
-	# rock goes down to the lowest land under it (Placement.place() INTO_FACE: its base at the level, the air under it the foot).
 	for piece: MeshInstance3D in icon.pieces.duplicate():
 		if Placement.is_foot(piece):
 			icon.pieces.erase(piece)
@@ -82,24 +78,27 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	where.box = box
 	var water: float = door_floor(root, origin) if icon.has_meta(CaveMouth.WATER) else NAN
 	if not is_nan(water):
-		# The rock at the water (CaveMouth.look_of() BANK): its sill (its base, MouthFrame.FLOOR_CLIP) KNOB_SINK under the
-		# room's floor, which is its water's surface (GroundHeight.baked_floor(): a room of water stands at its reach's level), so the
-		# opening sits at the waterline; sunk only, no foot of rock (one showed through the water as a pale slab, 116953 W, 15674 E).
-		# (its bounds reach under the sill to the wet rock it stands on, BankMouth.UNDER: that rock goes under the water, the base stays)
 		where.level = (root.transform.affine_inverse() * Vector3(0.0, water, 0.0)).y - KNOB_SINK + minf(box.position.y, 0.0)
 		where.close_air = false
 	else:
-		where.level = float(where.ground.call(icon.transform * Vector3(box.get_center().x, 0.0, box.position.z + 0.6))) - KNOB_SINK
-		# ... on the lowest land under it where that is less than a foot's worth lower: no sliver of air under it
-		var low: float = knob_low(root, origin, box)
+		where.level = front_land(where.ground, icon, box) - KNOB_SINK
+		where.close_air = false
 		var row: Dictionary = marker_row(root)
-		if where.level - low >= FOOT_LEAST and row.has("back") and stand_back(root, origin, box, float(row["back"])):
+		if where.level - knob_low(root, origin, box) >= FOOT_LEAST and row.has("back") and stand_back(root, origin, box, float(row["back"])):
 			where.level = knob_low(root, origin, box)
-		elif where.level - low < FOOT_LEAST:
-			where.level = minf(where.level, low)
-	var foot: float = float(Placement.place(icon, where, Placement.Footing.INTO_FACE)["foot"])
-	if foot > 0.0 and is_nan(water):
-		add_foot(icon, box, foot + FOOT_SINK, root.look())
+	Placement.place(icon, where, Placement.Footing.INTO_FACE)
+	if is_nan(water):
+		var air: float = where.level - knob_low(root, origin, box)
+		if air > 0.0:
+			add_foot(icon, box, air + FOOT_SINK, root.look())
+
+static func front_land(ground: Callable, icon: PortalIcon, box: AABB) -> float:
+	var opening: Vector2 = icon.get_meta(MouthFrame.FRAME_OPENING, Vector2.ZERO)
+	var highest: float = -INF
+	for across: float in [-0.35, 0.0, 0.35]:
+		for depth: float in [0.0, 0.6]:
+			highest = maxf(highest, float(ground.call(icon.transform * Vector3(box.get_center().x + across * opening.x, 0.0, box.position.z + depth))))
+	return highest
 
 static func knob_low(root: LocalSpaceRoot, origin: Vector3i, box: AABB) -> float:
 	return (root.transform.affine_inverse() * Vector3(0.0, ground_under(root.catalogue.layout, box, root.transform * root.icon.transform, origin).x, 0.0)).y
@@ -178,26 +177,35 @@ static func submerge(root: LocalSpaceRoot, origin: Vector3i) -> void:
 const SHORE_REACH: float = 8.0
 const SHORE_STEP: float = 0.5
 
-## Moves the mouth of `root` up out of a river (BankMouth, FIX.636; stood with its front on the side line, to_side()) back toward its room
-## until the bank no longer stands in its rock (the land under it, across it and to its back, no higher than its sill over the water, the
-## room's floor): its back against the bank's foot where the bank rises inside the room, in the water as FIX.635's free rock; where the
-## water reaches the line it stays.
 static func bank_to_shore(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	var icon: PortalIcon = root.icon
+	var front := Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front", bounds(icon).position.z)))
+	var spots := PackedVector3Array()
+	for x: float in [-1.0, 0.0, 1.0]:
+		for depth: float in [0.3, 0.6, 0.9]:
+			spots.append(front + Vector3(x, 0.0, depth * float(icon.get_meta(BankMouth.DEEP, 2.0))))
+	move_to_shore(root, origin, spots, door_floor(root, origin) + float(icon.get_meta(BankMouth.SILL, 0.0)))
+
+static func abutment_to_shore(root: LocalSpaceRoot, origin: Vector3i) -> void:
+	var face: float = float(root.icon.get_meta(CaveMouth.KNOB_BACKING))
+	var spots := PackedVector3Array()
+	for across: float in [-0.5, 0.0, 0.5]:
+		spots.append(Vector3(across * CaveMouth.ABUT_OPENING.x, 0.0, face))
+	move_to_shore(root, origin, spots, door_floor(root, origin))
+
+static func move_to_shore(root: LocalSpaceRoot, origin: Vector3i, spots: PackedVector3Array, highest: float) -> void:
+	var icon: PortalIcon = root.icon
 	var layout: MapLayout = root.catalogue.layout
-	var water: float = door_floor(root, origin)
-	if layout.ground == null or is_nan(water):
+	if layout.ground == null or is_nan(highest):
 		return
 	var placed: Transform3D = root.transform * icon.transform
-	var front := Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front", bounds(icon).position.z)))
 	var back: float = 0.0
 	while back < SHORE_REACH:
 		var high: float = -INF
-		for x: float in [-1.0, 0.0, 1.0]:
-			for depth: float in [0.3, 0.6, 0.9]:
-				var at: Vector3 = placed * (front + Vector3(x, 0.0, depth * float(icon.get_meta(BankMouth.DEEP, 2.0)) - back))
-				high = maxf(high, layout.ground.at_local(Vector2(at.x, at.z), origin))
-		if is_nan(high) or high <= water + float(icon.get_meta(BankMouth.SILL, 0.0)):
+		for spot: Vector3 in spots:
+			var at: Vector3 = placed * (spot - Vector3(0.0, 0.0, back))
+			high = maxf(high, layout.ground.at_local(Vector2(at.x, at.z), origin))
+		if is_nan(high) or high <= highest:
 			break
 		back += SHORE_STEP
 	if back > 0.0:
@@ -1113,7 +1121,7 @@ static func support_house(roof: MapRoof, layout: MapLayout, origin: Vector3i) ->
 	if scale <= 0.0 or box.size.y <= 0.0:
 		return
 	var top := box.position.y
-	var floor_y := roof.position.y + origin.z * Grid.LEVEL_HEIGHT + top * scale
+	var floor_y := roof.position.y + top * scale
 	var drop := floor_y - ground_under(layout, box, roof.transform, origin).x
 	if drop <= 0.08:
 		var low := Vector2(box.position.x, box.position.z)

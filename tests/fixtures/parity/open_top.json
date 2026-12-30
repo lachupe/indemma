@@ -1,0 +1,20 @@
+{
+  "doc": "SkyRule.open_words() and bake/room_rules/room_facts/sky.py open_words(): do a room's lowercased words say it is an open tower top.",
+  "rows": {
+    "you stand on top of the tower. a low parapet runs about you.": true,
+    "atop the old watch tower you can see for many miles.": true,
+    "this is the highest accessible point in the tower.": true,
+    "this is the highest point of the keep.": true,
+    "you are on the roof of the keep.": true,
+    "you are protected by low, broken battlements.": true,
+    "this platform is not enclosed.": true,
+    "the platform lies under the open sky.": true,
+    "a stair winds up towards the top of the tower.": false,
+    "from here the guards once reached the battlements.": false,
+    "atop the tower the ceiling is low.": false,
+    "atop the tower a narrow window looks out.": false,
+    "atop the tower the roof above has held.": false,
+    "atop the tower you are covered by a slate roof.": false,
+    "atop the tower the space is enclosed.": false
+  }
+}

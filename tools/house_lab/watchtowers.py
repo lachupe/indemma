@@ -513,7 +513,187 @@ def rubble(mesh, rng, spec):
                 break
 
 
-KINDS = {"white_tower": white_tower, "isengard_guardtower": isengard_guardtower, "dark_tower": dark_tower}
+def shifted(point, shape):
+    x, y, z = point
+    for name, bend in (("lean", lambda up: (0.13 * max(0.0, up - 5.5), 0.0)),
+                       ("slump", lambda up: (0.14 * math.sin(math.pi * min(1.0, up / 4.6)), 0.22 * min(1.0, up / 4.45)))):
+        way_x, way_z = shape[name]
+        half = shape["body"] / 2
+        near = max(0.0, 1.0 - math.hypot(x - way_x * half, z - way_z * half) / 2.2)
+        out, sink = bend(y)
+        x, y, z = x + way_x * out * near * 0.707, y - sink * near, z + way_z * out * near * 0.707
+    return x, y, z
+
+
+def shifted_frame(frame, shape):
+    def at(s, y, d):
+        return shifted(frame(s, y, d), shape)
+    return at
+
+
+def crest_of(points):
+    along, high = zip(*points, strict=True)
+    return lambda s: float(np.interp(s, along, high))
+
+
+def broken_stone(mesh, frame, s, low, high, d, tone, level, worn, buried):
+    (a, b), (left, right), (near, out) = s, high, d
+    back = [frame(a, low, near), frame(b, low, near), frame(b, right, near), frame(a, left, near)]
+    front = [frame(a + worn, low + worn, out), frame(b - worn, low + worn, out), frame(b - worn, right - worn, out), frame(a + worn, left - worn, out)]
+    mesh.solid(back + front, tone, "body", level, near=BURIED if buried else (), far=(HEXA[1],))
+
+
+def broken_wall(mesh, frame, shape, crest, holes, side):
+    rng, half, thick, floor = mesh.rng, shape["body"] / 2, shape["thick"], shape["floor"]
+    rise, long, joint, y, row = 0.58, 1.26, 0.016, 0.0, 0
+    while y < max(crest(s) for s in np.linspace(-half, half, 60)) + 0.2:
+        marks = [-half]
+        step = long * (0.5 if row % 2 else 1.0)
+        while marks[-1] + step < half - 0.35:
+            marks.append(marks[-1] + step * rng.uniform(0.72, 1.28))
+            step = long
+        for a, b in pairwise([*marks, half]):
+            spans = [(a, min(b, half))]
+            for left, right, foot, head in holes:
+                if foot < y + rise - 0.05 and head > y + 0.05:
+                    spans = [(p, q) for s, t in spans for p, q in ((s, min(t, left)), (max(s, right), t))]
+            for p, q in spans:
+                middle = max(floor + 0.25, crest((p + q) / 2) + rng.uniform(-0.24, 0.24))
+                deep = y + rise > middle - 0.65
+                if q - p < 0.16 or middle < y + 0.24 or (not deep and y > 1.2 and rng.random() < 0.035):
+                    continue
+                tip = min(0.11, max(-0.11, (crest(q) - crest(p)) * 0.3)) + rng.uniform(-0.04, 0.04)
+                tops = [min(y + rise - joint, max(high, y + 0.16)) for high in (middle - tip, middle + tip)]
+                corner = side and min(p + half, half - q) < thick
+                back = -thick * rng.uniform(0.82, 1.08) if deep and not corner else -0.04
+                broken_stone(mesh, frame, (p + joint, q - joint), y + joint, tops, (back, rng.uniform(0.015, 0.075)), hard_grey(rng), MIDDLE, rng.uniform(0.012, 0.04), back > -0.1)
+        y += rise
+        row += 1
+
+
+def broken_core(mesh, frame, shape, crest, reach, hole):
+    half, thick, floor = shape["body"] / 2, shape["thick"], shape["floor"]
+    marks = {round(v, 4) for v in np.linspace(-reach, reach, max(2, round(reach / 0.34)) + 1).tolist()}
+    if hole:
+        marks = {v for v in marks if abs(abs(v) - hole[0]) > 0.2} | {-hole[0], hole[0]}
+    for a, b in pairwise(sorted(marks)):
+        low = hole[1] if hole and abs(a + b) / 2 < hole[0] else 0.0
+        top = [max(floor + 0.12, crest(s) - 0.55) for s in (a, b)]
+        bent = min(half - abs(a), half - abs(b)) < 2.3
+        breaks = [low, *(v for v in ((2.3, floor + 0.3, 5.5) if bent else ()) if low < v < min(top) - 0.1)]
+        for k, start in enumerate(breaks):
+            ends = [breaks[k + 1]] * 2 if k + 1 < len(breaks) else top
+            points = [frame(s, v, d) for d in (-thick, -0.03) for s, v in ((a, start), (b, start), (b, ends[1]), (a, ends[0]))]
+            mesh.solid(points, grey(mesh.rng.uniform(0.5, 0.64), 0.012), "body", CORE)
+
+
+def arrow_slit(mesh, frame, at, low, tall):
+    mesh.block(frame, (at - 0.09, at + 0.09), (low, low + tall), (-0.12, 0.012), DARK, "trim", CORE)
+    for way in (-1, 1):
+        for k, (a, b) in enumerate(pairwise(np.linspace(low, low + tall, 4).tolist())):
+            wide = 0.32 if k % 2 else 0.22
+            x = sorted((at + way * 0.09, at + way * (0.09 + wide)))
+            mesh.block(frame, x, (a + 0.008, b - 0.008), (-0.05, 0.11), grey(mesh.rng.uniform(0.9, 1.0)), "body", MIDDLE, 0.014, far=(HEXA[1],))
+    for y0, y1, out in ((low - 0.2, low, 0.17), (low + tall, low + tall + 0.3, 0.14)):
+        mesh.block(frame, (at - 0.44, at + 0.44), (y0, y1), (-0.05, out), grey(mesh.rng.uniform(0.86, 0.96)), "body", MIDDLE, 0.02, far=(HEXA[1],))
+
+
+def leaf_card(mesh, points, tone, level):
+    mesh.face(points, tone, "accent", level)
+    mesh.face([points[0], *points[:0:-1]], tone, "accent", level)
+
+
+def moss(mesh, at, wide, tall, sides=8):
+    rng = mesh.rng
+    ring = [at(math.cos(math.tau * i / sides) * wide * rng.uniform(0.45, 1.2), math.sin(math.tau * i / sides) * tall * rng.uniform(0.45, 1.2)) for i in range(sides)]
+    centre, tone = at(0.0, 0.0), grey(rng.uniform(0.7, 1.0), 0.03)
+    for one, other in pairwise([*ring, ring[0]]):
+        leaf_card(mesh, [centre, one, other], tone, MIDDLE)
+
+
+def creeper(mesh, frame, strand):
+    rng = mesh.rng
+    _, along, high, spread, leaves = strand
+    sway = lambda y: along + 0.28 * math.sin(y * 1.7 + along) + 0.12 * math.sin(y * 4.3)
+    for a, b in pairwise(np.linspace(0.0, high * 0.92, max(3, round(high / 0.62))).tolist()):
+        points = [frame(sway(v) + w, v, d) for d in (0.03, 0.1) for w, v in ((-0.03, a), (0.03, a), (0.022, b), (-0.022, b))]
+        mesh.solid(points, grey(rng.uniform(0.5, 0.66)), "trim", FINE)
+    for _ in range(leaves):
+        share = rng.random() ** 1.35
+        y = max(0.25, share * high + rng.uniform(-0.12, 0.12))
+        s = sway(y) + rng.gauss(0.0, spread * (1.05 - 0.7 * share))
+        d, turn, size = rng.uniform(0.09, 0.19), rng.uniform(-1.1, 1.1), rng.uniform(0.13, 0.23)
+        u, v = (math.cos(turn) * size * 0.8, math.sin(turn) * size * 0.8), (-math.sin(turn) * size, math.cos(turn) * size)
+        points = [frame(s - v[0], y - v[1], d), frame(s + u[0], y + u[1], d + 0.035), frame(s + v[0], y + v[1], d), frame(s - u[0], y - u[1], d - 0.02)]
+        leaf_card(mesh, points, grey(rng.uniform(0.62, 1.0), 0.02), MIDDLE if rng.random() < 0.3 else FINE)
+
+
+def chunk(mesh, centre, size, level):
+    rng = mesh.rng
+    turn, tip = rng.uniform(0.0, math.tau), rng.uniform(-0.3, 0.3)
+    spin = np.array([[math.cos(turn), 0.0, math.sin(turn)], [0.0, 1.0, 0.0], [-math.sin(turn), 0.0, math.cos(turn)]])
+    lean = np.array([[math.cos(tip), -math.sin(tip), 0.0], [math.sin(tip), math.cos(tip), 0.0], [0.0, 0.0, 1.0]])
+    corners = np.array([(x + rng.uniform(-0.17, 0.17), y + rng.uniform(-0.2, 0.2), z + rng.uniform(-0.17, 0.17)) for y in (-0.5, 0.5) for x, z in ((-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5))]) * size @ (spin @ lean).T
+    corners[:, 1] -= corners[:, 1].min()
+    mesh.solid(corners + centre, slate_grey(rng), "body", level)
+
+
+def fallen(mesh, box, base, count, big):
+    rng, (x0, x1, z0, z1) = mesh.rng, box
+    for i in range(count):
+        share = 1.0 - 0.6 * i / count
+        size = np.array([rng.uniform(0.55, 0.9), rng.uniform(0.28, 0.46), rng.uniform(0.4, 0.62)]) * share * big
+        chunk(mesh, (rng.uniform(x0, x1), base - 0.02, rng.uniform(z0, z1)), size, CORE if i == 0 else MIDDLE if i % 2 else FINE)
+
+
+def ruined_watchtower(shape):
+    mesh = Mesh(shape["file"])
+    rng, half, thick, floor = mesh.rng, shape["body"] / 2, shape["thick"], shape["floor"]
+    door, outer = shape["door"], shape["across"] / 2
+    front, head = door["wide"] / 2 + 0.6, door["tall"] + 0.6
+    faces = [shifted_frame(frame, shape) for frame, _ in faces_of((-half, half, -half, half))]
+    crests = [crest_of(points) for points in shape["crest"]]
+    for i, (frame, crest) in enumerate(zip(faces, crests, strict=True)):
+        side = i >= 2
+        holes = [(-front, front, 0.0, head)] if i == 0 else []
+        holes += [(at - 0.3, at + 0.3, low - 0.2, low + tall + 0.3) for face, at, low, tall in shape["slits"] if face == i]
+        broken_core(mesh, frame, shape, crest, half - thick if side else half, (front, head) if i == 0 else None)
+        broken_wall(mesh, frame, shape, crest, holes, side)
+        for face, at, low, tall in shape["slits"]:
+            if face == i:
+                arrow_slit(mesh, frame, at, low, tall)
+        for _ in range(9):
+            s, wide, tall = rng.uniform(-half + 0.5, half - 0.5), rng.uniform(0.22, 0.62), rng.uniform(0.16, 0.5)
+            if i == 0 and abs(s) < front + wide + 0.1:
+                continue
+            moss(mesh, lambda u, v, frame=frame, s=s: frame(s + u, max(0.01, 0.16 + v), 0.092), wide, tall)
+        for _ in range(2):
+            s = rng.uniform(-half + 0.9, half - 0.9)
+            x, y, z = frame(s, max(floor + 0.3, crest(s) - 0.16), -thick / 2)
+            chunk(mesh, (x, y, z), np.array([rng.uniform(0.4, 0.6), 0.26, rng.uniform(0.34, 0.46)]), MIDDLE)
+    for strand in shape["ivy"]:
+        creeper(mesh, faces[strand[0]], strand)
+    inner = half - thick
+    mesh.box((-inner, floor - 0.22, -inner), (inner, floor - 0.04, inner), grey(0.5), "trim", CORE)
+    marks = np.linspace(-inner, inner, 14).tolist()
+    for a, b in pairwise(marks):
+        mesh.box((a + 0.008, floor - 0.06, -inner), (b - 0.008, floor + rng.uniform(-0.008, 0.012), inner), grey(rng.uniform(0.66, 1.0), 0.015), "trim", MIDDLE)
+    for heap in shape["inside"]:
+        fallen(mesh, heap["box"], floor, heap["stones"], 0.95)
+    for x, z, turn, long in shape["beams"]:
+        way, over = np.array([math.cos(turn), 0.0, math.sin(turn)]), np.array([-math.sin(turn), 0.0, math.cos(turn)])
+        points = [np.array([x, floor, z]) + way * a + over * b + (0.0, c + (a + long / 2) * 0.07, 0.0) for c in (0.0, 0.22) for a, b in ((-long / 2, -0.11), (long / 2, -0.11), (long / 2 - 0.2 * (c > 0), 0.11), (-long / 2, 0.11))]
+        mesh.solid(points, grey(rng.uniform(0.55, 0.72)), "trim", MIDDLE)
+    doorway(mesh, door["wide"] / 2, door["tall"], outer, -half + 0.1, 0.72, 0.62, 0.0, hard_grey)
+    mesh.box((-front, 0.0, -outer - 0.2), (front, 0.09, -outer + 0.3), grey(0.7), "body", MIDDLE)
+    for heap in shape["rubble"]:
+        fallen(mesh, heap["box"], 0.0, heap["stones"], 1.0)
+        x0, x1, z0, z1 = heap["box"]
+        moss(mesh, lambda u, v, x=(x0 + x1) / 2, z=(z0 + z1) / 2: (x + u, 0.035, z + v), 0.55, 0.3, 7)
+    return mesh
+
+
+KINDS = {"white_tower": white_tower, "isengard_guardtower": isengard_guardtower, "dark_tower": dark_tower, "ruined_watchtower": ruined_watchtower}
 
 
 def shapes():
@@ -526,7 +706,7 @@ def made(shape):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Models the White Tower, Isengard's guard tower and the Dark Tower from data/house_kit/forts.json (docs/current/house-parts.md)")
+    parser = argparse.ArgumentParser(description="Models the White Tower, Isengard's guard tower, the Dark Tower and the ruined watchtower from data/house_kit/forts.json (docs/current/house-parts.md)")
     parser.add_argument("--out", type=Path, default=forts.FOLDER)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()

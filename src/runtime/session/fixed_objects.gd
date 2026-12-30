@@ -12,6 +12,7 @@ const ITEMS_PATH: String = "res://data/items/items.json"
 const ARTICLES: PackedStringArray = ["a ", "an ", "the ", "some "]
 const CARRIED_CONTAINERS: PackedStringArray = ["backpack", "rucksack", "knapsack", "pack", "sack", "bag", "pouch", "satchel",
 	"haversack", "purse", "wallet", "basket", "quiver"]
+const PERSON_HERE: String = "\\s(?:is|are)\\s+(?:standing|sitting|resting|sleeping)\\s+here\\b"
 
 var _lines: Dictionary = {}
 var _read: bool = false
@@ -66,7 +67,17 @@ func is_fixed(object: Dictionary) -> bool:
 	var given: Variant = object.get("name")
 	if given is String and _known.has(plain_name(given)):
 		return false
-	return is_fixed_name(GroundItems.shown_name(object))
+	return reads_as_person(object) or is_fixed_name(GroundItems.shown_name(object))
+
+func reads_as_person(object: Dictionary) -> bool:
+	_load()
+	var given: Variant = object.get("name")
+	if given is String and not (given as String).is_empty():
+		return false
+	var line: String = str(object.get("line", "")).strip_edges()
+	if object.get("container") == true or _lines.has(line) or is_fixed_name(line.trim_suffix(".")):
+		return false
+	return WordLists.compiled(PERSON_HERE).search(line) != null
 
 func taken_by_get_all(object: Dictionary) -> bool:
 	if object.get("container") != true:
@@ -78,7 +89,7 @@ func taken_by_get_all(object: Dictionary) -> bool:
 ## drink from, a sarcophagus to open -- stays on the room card, where its card offers them; a container is not fixed at all (is_fixed()).
 func is_inert(object: Dictionary) -> bool:
 	var kind: Dictionary = kind_named(GroundItems.shown_name(object))
-	return is_fixed(object) and (kind.get("verbs", []) as Array).is_empty() and kind.get("container") != true
+	return not reads_as_person(object) and is_fixed(object) and TypedRead.arr(kind, "verbs").is_empty() and kind.get("container") != true
 
 ## `objects` without the inert ones: what the room card lists. What is only not takable stays there while it can be acted on.
 func without_inert(objects: Array) -> Array[Dictionary]:

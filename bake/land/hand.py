@@ -213,16 +213,17 @@ def water_floors(specs, rooms, realised, fixed, deathtraps, land_extras, falls, 
     return moved
 
 
-def hand_floors(specs, rooms, statements_path, land_extras):
-    """Applies the hand's absolute floors and the lakes to the specs (floors as float16), before the fine grid is stamped. A lake stands as high as its
-    neighbours allow: its level is the lowest floor of the world's rooms that touch it less `step`, its shore room just above (review 22).
-    Returns heights.json's `hand_floors`: rows {id, kind, rooms, was, now, held}."""
+def hand_floors(specs, rooms, statements_path, land_extras, decks=None):
     by_id = {spec["id"]: spec for spec in specs}
     rows = []
     valid, refused = read_at_statements(statements_path, rooms)
     rows.extend(refused)
     for entry in valid:
         room = entry["rooms"][0]
+        if decks and room in decks:
+            was, now = decks[room]
+            rows.append(dict(entry, was=round(was, 3), now=now, held=True))
+            continue
         spec = by_id.get(room)
         if spec is None:
             rows.append(dict(entry, held=False, why="not on storey 0 of the world frame"))
@@ -234,7 +235,7 @@ def hand_floors(specs, rooms, statements_path, land_extras):
     rows.extend(refused_tops)
     rows.extend(top_floors(specs, tops, {entry["rooms"][0] for entry in valid}))
     from bake.land import horns as horns_
-    hand_horns = horns_.read_hand_horns()        # (a horn's seat stands its room at its height: 38005 on Celebdil's, FEAT.227 Ridges B)
+    hand_horns = horns_.read_hand_horns()
     rows.extend(summit_floors(specs, read_hand_summits() + horns_.seat_summits(hand_horns)))
     for lake in land_extras.get("lakes") or []:
         members = [r for r in lake["rooms"] if r in by_id]

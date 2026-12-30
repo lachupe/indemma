@@ -410,6 +410,17 @@ class ModelReach(unittest.TestCase):
             boxes = sm.model_boxes(self.world(rooms, {"a": "res://hut.glb", "b": "res://hut.glb"}), {"a": "building", "b": "building"}, edges)
         self.assertTrue(all(self.covered(boxes, rooms, r, s) for r in rooms for s in ("west", "north", "east", "south")))
 
+    def test_a_model_a_hand_stands_on_one_room_is_drawn_over_that_room_alone(self):
+        rooms = {"a": (0.0, 0.0, 1.0, 1.0), "b": (1.0, 0.0, 2.0, 1.0)}
+        edges = [{"key": "a:east|b:west", "a": "a", "b": "b", "dir_a": "east", "dir_b": "west", "exit_a": True, "exit_b": True}]
+        world = self.world(rooms, {"a": "res://hut.glb", "b": "res://hut.glb"})
+        world["model_off"] = sm.model_off({"houses": [{"rooms": ["a", "b"], "house_stands": ["a"]}]})
+        with mock.patch.object(sm, "model_size", return_value=(8.0, 4.0, 8.0)):
+            boxes = sm.model_boxes(world, {"a": "building", "b": "building"}, edges)
+        self.assertEqual(world["model_off"], frozenset({"b"}))
+        self.assertEqual(boxes["a"], boxes["b"])
+        self.assertAlmostEqual((boxes["a"][0] + boxes["a"][2]) / 2.0, 0.0)
+
     def test_the_footprint_is_held_to_a_kit_houses_height(self):
         w, s, e, n = sm.drawn_footprint([(0.0, 0.0, 1.0, 1.0)], (8.0, 8.35, 8.0))     # scale 1: 8 units in the middle of 16
         self.assertAlmostEqual(e - w, 8.0)

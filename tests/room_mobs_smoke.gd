@@ -257,6 +257,28 @@ func check_view(view: MapRoomView, label: String) -> int:
 		failed = true
 	return holders.size()
 
+func check_beside_pick() -> void:
+	var view := SubViewport.new()
+	view.size = Vector2i(1280, 800)
+	root.add_child(view)
+	var camera := Camera3D.new()
+	camera.fov = 72.0
+	view.add_child(camera)
+	var figure := Node3D.new()
+	figure.scale = Vector3.ONE * 1.9 / EntityView.HEIGHT
+	view.add_child(figure)
+	var eye := Vector3(0.0, 1.55, 0.0)
+	var mark := Vector2(view.size) * 0.5
+	figure.position = Vector3(-2.5, 0.0, 1.08)
+	camera.look_at_from_position(eye, Vector3(0.46, 0.16, 1.95))
+	var beside: float = FigurePick.score(figure, mark, camera)
+	check(beside >= 1.0, "a figure beside the eye and out of the picture is not under the mark: %.2f" % beside)
+	figure.position = Vector3(0.0, 0.0, 3.0)
+	camera.look_at_from_position(eye, Vector3(0.0, 0.95, 3.0))
+	var ahead: float = FigurePick.score(figure, mark + Vector2(40.0, 0.0), camera)
+	check(ahead < 1.0, "a figure in front keeps its width: %.2f" % ahead)
+	view.queue_free()
+
 func check_sizes(mobs: RoomMobs) -> void:
 	for node: Node in app.get_tree().get_nodes_in_group(RoomMobs.TREE_GROUP):
 		for holder: Node in node.get_children():
@@ -402,6 +424,7 @@ func run() -> void:
 	check(int(bodied.call()) == int(shown.call()) and int(shown.call()) > 0, "Every mob in view has its one figure: %d of %d, %d waiting" % [int(bodied.call()), int(shown.call()), mobs.waiting()])
 	check(int(mobs.counters["bodies"]) == int(bodied.call()), "As many bodies as figures: %d" % int(mobs.counters["bodies"]))
 	check_sizes(mobs)
+	check_beside_pick()
 	if meadow != null and meadow.has_node(RoomMobs.GROUP_NAME):
 		var tallest: Dictionary[String, float] = {}
 		for child: Node in meadow.get_node(RoomMobs.GROUP_NAME).get_children():

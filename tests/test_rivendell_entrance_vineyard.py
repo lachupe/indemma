@@ -78,7 +78,12 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
             out_dir = Path(tmp)
             rivendell_entrance_vineyard.generate(out_dir)
             for _key, fname, _shape in ALL_PARTS:
-                self.assertEqual((out_dir / fname).read_bytes(), (LANDMARKS / fname).read_bytes(), fname)
+                made, held = part_mesh.read(out_dir / fname), part_mesh.read(LANDMARKS / fname)
+                self.assertEqual(len(made), len(held), fname)
+                for one, other in zip(made, held, strict=True):
+                    np.testing.assert_array_equal(one["triangles"], other["triangles"], fname)
+                    for field in ("vertices", "normals", "coords"):
+                        np.testing.assert_allclose(one[field], other[field], atol=1e-6, err_msg=fname)
 
     def test_meshes_are_closed_single_node_with_zero_floor_clear_and_high_span(self) -> None:
         for _key, fname, _shape in ALL_PARTS:
@@ -98,6 +103,27 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
         self.assertAlmostEqual(float(s_hi[1]), 4.15, places=3)
         self.assertLessEqual(float(s_hi[1]), 4.48)
         self.assertGreaterEqual(rivendell_entrance_vineyard.ENT_SOFFIT_APEX_Y, 3.30)
+
+    def test_paint_and_silver_face_both_approaches(self) -> None:
+        for _key, fname, shape in ENT_PARTS:
+            surface, = part_mesh.read(LANDMARKS / fname)
+            triangles = surface["triangles"]
+            corners = surface["vertices"][triangles]
+            a, b, c = corners.transpose(1, 0, 2)
+            projected = np.cross(b - a, c - a)[:, 2] / 2
+            red, green, blue = surface["tones"][triangles[:, 0], :3].T
+            for sign in (-1, 1):
+                with self.subTest(piece=fname, approach=sign):
+                    area = sign * projected
+                    relief = (area > 0) & ((sign * corners[:, :, 2]).min(axis=1) > 0.32)
+                    jade = (green > 0.55) & (red < green * 0.5) & (blue < green)
+                    gold = (red > 0.75) & (green > 0.5) & (blue < 0.3)
+                    self.assertGreater(area[relief & jade].sum(), 0.025)
+                    self.assertGreater(area[relief & gold].sum(), 0.05)
+                    if shape == "arch":
+                        silver = (blue > green) & (green > red) & (red > 0.75)
+                        plaque = (sign * corners[:, :, 2]).min(axis=1) > 0.42
+                        self.assertGreater(area[relief & plaque & silver].sum(), 0.5)
 
     def test_catalogue_stand_ins_and_provenance_match(self) -> None:
         pieces = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"]

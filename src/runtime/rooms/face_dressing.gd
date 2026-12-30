@@ -220,3 +220,19 @@ static func held_back(column: Array[Vector3], plane: Vector3, toward: Vector3, s
 ## metres (held_back()), and how far under the gate's top it begins to stand out again.
 const GATE_HOLD_EASE: float = 1.2
 const GATE_HOLD_TOP: float = 1.0
+
+static func stairs_at(catalogue: MapCatalogue, id: String, side: int) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	for pair: Variant in WayRecords.sides_of(catalogue, id):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str((pair as Array)[0])), "faces"), str((pair as Array)[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or TypedRead.text(face, "stands").is_empty() or TypedRead.flag(face, "secret") \
+				or not window.has("at") or not window.has("width"):
+			continue
+		found.append(Vector3(MapRoomView.opening_centre(catalogue.layout, SidePieces.of(ways), ways, id, id, side, window), float(window["width"]) * 0.5, 0.0))
+	return found
+
+static func on_stair(stairs: Array[Vector3], along: float, half: float) -> bool:
+	return stairs.any(func(stair: Vector3) -> bool: return along + half > stair.x and along - half < stair.y)

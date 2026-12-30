@@ -9,7 +9,7 @@ extends RefCounted
 # can be acted on, the evidence says which prop it is. A takable thing that is also drawn (room_objects.json also_props,
 # a skeleton) is no fixture and stays loot; an inert one (snow, a statue) has nothing to do and is not tied.
 #
-# A tied prop is picked, ringed and placed for the card as a container is (it joins ContainerView's records with
+# A tied prop is picked, outlined and placed for the card as a container is (it joins ContainerView's records with
 # `fixture` true); its verbs are the thing card's (ThingCard.thing_verbs(): FixtureVerbs), in the room menu too.
 
 ## The fewest characters of a reading's quote that tie it to a line: a few words, not one.

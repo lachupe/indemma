@@ -2,7 +2,7 @@ class_name HouseScans
 extends RefCounted
 
 const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
-const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
+const RELIEF_SHADER: Shader = Palette.RELIEF_SHADER
 const BOARDS: Dictionary[String, Texture2D] = {
 	"prancing_pony": preload("res://assets/house_parts/sign-prancing-pony.webp"),
 	"oak_bark": preload("res://assets/house_parts/oak-bark.webp"),
@@ -95,6 +95,16 @@ static func shared_for(kind: String, painted: String = "", shader: Shader = RELI
 static func piece_finish(mesh: Mesh) -> Dictionary:
 	var said: Material = mesh.surface_get_material(0) if mesh != null and mesh.get_surface_count() > 0 else null
 	return TypedRead.dict(TypedRead.dict(spec_doc(), "pieces"), said.resource_name) if said != null else {}
+
+
+static func glass_material(mesh: Mesh) -> StandardMaterial3D:
+	var said: Material = mesh.surface_get_material(0) if mesh != null and mesh.get_surface_count() > 0 else null
+	var kind := TypedRead.text(TypedRead.dict(spec_doc(), "glass_pieces"), said.resource_name) if said != null else ""
+	if kind.is_empty():
+		return null
+	var entry := TypedRead.dict(TypedRead.dict(spec_doc(), "materials"), kind)
+	return MaterialLibrary.standard(Color.WHITE, TypedRead.num(entry, "rough", 1.0),
+		MaterialLibrary.ALPHA | MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF)
 
 
 static func piece_material(mesh: Mesh, turns: bool = false) -> ShaderMaterial:

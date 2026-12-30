@@ -217,12 +217,9 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 		check(false, "(n) the bake has side chunks")
 		draw.free()
 		return
-	var cave_folder: String = CaveKit.path_of("wall", WallKits.DEFAULT_FAMILY).get_base_dir()
-	var spur: String = CaveKit.path_of("pillar", WallKits.DEFAULT_FAMILY)
 	var kits := SideKitDraw.new()
 	var seams: Dictionary[String, bool] = {}
 	var gates: Dictionary[String, bool] = {}
-	var ways: Array = WallKits.way_files().values()
 	var flat: Array[String] = []
 	var spilt: Array[String] = []
 	for tile: Vector4i in chunks.where:
@@ -244,13 +241,18 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 					cave = -RectIndex.side_normal(int(face[1]))
 			var ours: Dictionary[Mesh, String] = {}
 			var both_rooms: Dictionary[Mesh, bool] = {}
+			var lone: Dictionary[Mesh, bool] = {}
+			var at: Vector4 = SideKitDraw.wall_line(pieces, edge, shells.owned, map.layout, tile)
+			var line := Vector3(at.x, at.y, at.z)
 			for row: Array in (prepared["groups"][edge] as Dictionary).values():
 				var facts: Dictionary = pieces.kit_meshes.get(str(row[0]), {})
 				var path: String = TypedRead.text(facts, "path")
-				if path.get_base_dir() == cave_folder and path != spur:
+				if WallKits.bare_rock(path.trim_prefix("res://assets/").get_basename()):
 					var shape: Mesh = kits.mesh_of(str(row[0]), facts)
 					ours[shape] = str(row[0])
-					both_rooms[shape] = ways.has(path.get_file().get_basename())
+					both_rooms[shape] = path.get_file().begins_with("gate")
+					var plan := Rect2(shape.get_aabb().position.x, shape.get_aabb().position.z, shape.get_aabb().size.x, shape.get_aabb().size.z)
+					lone[shape] = plan.grow(-0.2).has_point(Vector2.ZERO)
 			if ours.is_empty():
 				continue
 			var holder := Node3D.new()
@@ -267,7 +269,8 @@ func cave_kit_seams(map: MapCatalogue, pieces: SidePieces) -> void:
 						flat.append("%s %s" % [edge, ours[multi.mesh]])
 					continue
 				for pose: Transform3D in SideKitDraw.poses_of(multi.buffer):
-					if (pose * multi.mesh.get_aabb().get_center() - pose.origin).dot(cave) > 0.0:
+					var body: Vector3 = pose.origin - line if lone[multi.mesh] else pose * multi.mesh.get_aabb().get_center() - pose.origin
+					if body.dot(cave) > 0.0:
 						seams[edge] = true
 						if not rock:
 							flat.append("%s %s" % [edge, ours[multi.mesh]])

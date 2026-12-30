@@ -49,7 +49,7 @@ from bake.room_tiles import kinds as room_tiles_kinds, produce as room_tiles_pro
 from bake.side_chunks import kinds as side_chunks_kinds
 from bake.side_pieces import tile_pieces
 from bake.rooms import map_table, room_floors, transform_rooms
-from bake.shared import code_ran, found_layer, hand_layer_files, land_surface_pieces, room_ids, surface_resume, way_shape, world_io
+from bake.shared import code_ran, found_layer, hand_layer_files, keyed_table, land_surface_pieces, room_ids, surface_resume, way_shape, world_io
 from bake.shared.common import PROJECT
 from bake.shared.manifest import WAYS_RECORDS
 from bake.shared import outer_crowns
@@ -218,7 +218,9 @@ RELEASE_STEPS = {
                   reads=store_reads(transform_props.STEP),
                   writes=tuple(("store", kind) for kind in props_kinds.KINDS + prop_queue.PRIVATE + ("props.code",))),
     "3l": Code(sources=True, data=("data/world/rule_settings.json", way_shape.TABLE, "data/props/ways.json",
-                                    "data/vocab/ground_colours.json", "data/vocab/space_kinds.json", "data/house_kit/plot_houses.json"), entry="bake.layout_rooms.transform_layout_rooms",
+                                    "data/vocab/ground_colours.json", "data/vocab/space_kinds.json", "data/house_kit/plot_houses.json",
+                                    "data/vocab/room_sizes.json", "data/house_kit/elven_roofs.json", "data/house_kit/mallorn_frames.json", "data/house_kit/beorn_crowns.json",
+                                    "data/house_kit/roof_crowns.json", "data/house_kit/bree_crowns.json", "data/house_kit/fornost_crowns.json", "data/house_kit/outer_crowns.json"), entry="bake.layout_rooms.transform_layout_rooms",
                reads=store_reads(transform_layout_rooms.STEP),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"),
                        ("store", transform_layout_rooms.STAIR_FILE), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
@@ -267,7 +269,7 @@ RELEASE_STEPS = {
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
     "7y": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(LAND_VERIFY_FILES),
                writes=verdicts("land") + (("store", "verify.sheet.code"), ("store", "verify.sheet.window"))),
-    "7s": Code(sources=PLACEMENT + (found_layer.REL,), rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json", split_way.ROOF_WALKS, outer_crowns.TABLE, "data/overlays/fillers_hand.json"),
+    "7s": Code(sources=PLACEMENT + (found_layer.REL,), rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET, "data/props/side_families.json", split_way.ROOF_WALKS, outer_crowns.TABLE, "data/model_doors.json", keyed_table.PIECES, "data/overlays/fillers_hand.json"),
                reads=world_files(SIDE_READS) + (WORLD_META, WORLD_SURFACE, WORLD_EDGES, ("store", "people"))
                + tuple(("store", kind) for kind in ("shell_room", "shell_frame", "room_fact", baked_layout.kind_of(baked_layout.GROUND, baked_layout.LAND), hand_receipts.book_kind("world")) + SIDE_KINDS),
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND, hand_receipts.book_kind(hand_receipts.SIDES)))),

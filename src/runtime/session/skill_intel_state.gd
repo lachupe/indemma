@@ -13,10 +13,12 @@ signal achievements_read(lines: PackedStringArray)
 signal custom_line_added(entry: Dictionary)
 signal cleared
 signal reply_started(tab: String)
+signal reply_finished(mode: String, ok: bool, owner: DialogQuery)
 signal asking_changed
 
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
 const UNCLAIMED_TAG: String = "text"
+const SKILL_TAG: String = "combat.skill"
 const QUESTS: String = "quests"
 const ACHIEVEMENTS: String = "achievements"
 const RAW_MODES: PackedStringArray = ["locate_obj", PlayerList.WHO, PlayerList.WHERE, QUESTS, ACHIEVEMENTS]
@@ -52,12 +54,20 @@ var dismissed: bool = false
 var commands: InfoCommands = InfoCommands.shipped()
 var shown: Callable = Callable()
 var _asked_at: float = 0.0
+var _last_asked: Dictionary[String, float] = {}
 var _mode: String = "":
 	set(value):
 		var was: String = _mode
 		_mode = value
+		if value.is_empty():
+			_from_dialog = false
+			_owner_query = null
+			_origin = DialogQuery.Origin.PLAYER_TYPED
 		if was != value:
 			asking_changed.emit()
+var _from_dialog: bool = false
+var _owner_query: DialogQuery = null
+var _origin: DialogQuery.Origin = DialogQuery.Origin.PLAYER_TYPED
 var _asked_tab: String = ""
 var queued_tab: String = "":
 	set(value):
@@ -73,7 +83,17 @@ func _init() -> void:
 	custom_feed.clock = clock
 
 func listen(link: MumeLink) -> void:
-	PackageRouter.of(link).on(Protocol.MMAPPER_CHAR_WHOIS, _on_whois)
+	var router: PackageRouter = PackageRouter.of(link)
+	router.on(Protocol.MMAPPER_CHAR_WHOIS, _on_whois)
+	router.on(Protocol.MMAPPER_CHAR_TRACK, _on_track)
+
+func _on_track(_package: String, payload: Variant) -> void:
+	if not payload is Dictionary:
+		return
+	if TypedRead.text(payload as Dictionary, "kind").strip_edges().to_lower() == "none":
+		room_tracks = []
+		track_raw = PackedStringArray()
+		track_room_updated.emit([] as Array[Dictionary], track_raw)
 
 func _on_whois(_package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
@@ -91,6 +111,7 @@ func _still_asked(asked: String) -> bool:
 func forget() -> void:
 	dismissed = false
 	_asked_at = 0.0
+	_last_asked.clear()
 	var was_hunting: bool = bool(hunting.get("active", false))
 	room_tracks.clear()
 	track_raw.clear()
@@ -128,6 +149,14 @@ func stop_hunting() -> void:
 func asking_whois() -> bool:
 	return _mode == "whois"
 
+func whois_answered() -> String:
+	return _whois_answered
+
+func whois_pending_name() -> String:
+	if not _whois_asked.is_empty():
+		return _whois_asked[-1]
+	return _whois_answered
+
 func awaiting_reply() -> bool:
 	_drop_unanswered()
 	return not _mode.is_empty()
@@ -136,8 +165,14 @@ func _drop_unanswered() -> void:
 	if _mode.is_empty() or not _buf.is_empty():
 		return
 	if float(wait_clock.call()) - _asked_at > REPLY_WAIT:
+		var expired_mode: String = _mode
+		var expired_owner: DialogQuery = _owner_query
 		_whois_asked.clear()
 		_mode = ""
+		reply_finished.emit(expired_mode, false, expired_owner)
+
+func since_asked(tab: String) -> float:
+	return float(wait_clock.call()) - _last_asked[tab] if _last_asked.has(tab) else INF
 
 func asking(tab: String) -> bool:
 	return queued_tab == tab or (awaiting_reply() and _asked_tab == tab)
@@ -145,16 +180,27 @@ func asking(tab: String) -> bool:
 func scouting() -> String:
 	return _mode_arg if _mode == "scout" else ""
 
-func note_command(raw_command: String) -> void:
+func owner_query() -> DialogQuery:
+	return _owner_query
+
+func reply_origin() -> DialogQuery.Origin:
+	return _origin
+
+func note_command(raw_command: String, from_dialog: bool = false, query: DialogQuery = null) -> void:
 	var hit: InfoCommands.Hit = commands.match_line(raw_command)
 	if hit == null:
+		# Never clear dialog ownership when an unrelated typed command arrives mid-reply.
 		return
 	var trimmed: String = raw_command.strip_edges()
 	var rest: String = trimmed.substr(trimmed.find(" ") + 1).strip_edges() if trimmed.find(" ") >= 0 else ""
 	dismissed = false
+	_from_dialog = from_dialog or (query != null and query.is_dialog())
+	_owner_query = query
+	_origin = query.origin if query != null else (DialogQuery.Origin.DIALOG_EXPLICIT if _from_dialog else DialogQuery.Origin.PLAYER_TYPED)
 	_buf.clear()
 	_asked_at = float(wait_clock.call())
 	_asked_tab = hit.tab
+	_last_asked[hit.tab] = _asked_at
 	if hit.mode != "whois":
 		_whois_asked.clear()
 	match hit.mode:
@@ -198,10 +244,24 @@ func note_command(raw_command: String) -> void:
 		reply_started.emit(hit.tab)
 
 func holds(entry: Dictionary) -> bool:
-	if _mode.is_empty() or dismissed or not (shown.is_valid() and bool(shown.call())):
+	if _mode.is_empty():
+		return false
+	if not _from_dialog and (dismissed or not (shown.is_valid() and bool(shown.call()))):
+		return false
+	var about: String = str(entry.get("about", ""))
+	if about in ["comm", "group", "combat", "fight", "move"]:
+		return false
+	var plain: String = str(entry.get("plain", ""))
+	if DialogQueries.is_unrelated_event_line(plain):
 		return false
 	var tags: Array = TypedRead.arr_of(entry.get("tags", []))
-	return tags.is_empty() or (tags.size() == 1 and str(tags[0]) == UNCLAIMED_TAG)
+	if tags.is_empty() or (tags.size() == 1 and str(tags[0]) == UNCLAIMED_TAG):
+		return true
+	return _from_dialog and _mode == "track_room" and tags.size() == 1 and str(tags[0]) == SKILL_TAG \
+		and plain.strip_edges().to_lower().begins_with("you carefully examine the ground around you")
+
+func hides_transcript() -> bool:
+	return not _mode.is_empty() and _from_dialog
 
 func feed_terminal(text: String, go_ahead: bool = false) -> void:
 	var clean: String = AnsiText.strip(text).replace("\r", "")
@@ -304,8 +364,11 @@ func _flush_mode() -> void:
 	if _mode == "whois" and not dismissed and _whois_asked.size() > 1:
 		_whois_asked.remove_at(0)
 		return
+	var done_mode: String = _mode
+	var done_owner: DialogQuery = _owner_query
 	_whois_asked.clear()
 	_mode = ""
+	reply_finished.emit(done_mode, true, done_owner)
 
 func _apply_hunt_track(track_hit: Dictionary, raw: String) -> void:
 	var target_name: String = _mode_arg if not _mode_arg.is_empty() else str(track_hit.get("target", ""))

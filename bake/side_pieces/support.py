@@ -45,3 +45,20 @@ def lower(floor, support):
         ground.cuts = cuts
     ground.closed = floor.closed
     return ground
+
+
+def carried(ground, floor, spans):
+    import copy
+
+    import numpy as np
+    rows, cols = ground.fine.shape
+    east, north = np.meshgrid(ground.west + (np.arange(cols) + 0.5) / ground.per, ground.north + 1.0 - (np.arange(rows) + 0.5) / ground.per)
+    on_wall = np.zeros((rows, cols), bool)
+    for axis, lo, hi in spans:
+        along = east if axis == "x" else north
+        on_wall |= (along >= lo - 1.0 / ground.per) & (along <= hi + 1.0 / ground.per)
+    out = copy.copy(ground)
+    out.fine = np.where(on_wall, floor.fine, ground.fine)
+    if ground.cuts is not None:
+        out.cuts = np.where(on_wall, 0, ground.cuts).astype(np.uint8)
+    return out

@@ -18,6 +18,7 @@ from bake.edges import plots, plots_beside
 from bake.edges.plots_beside import SIDES, standing, surroundings
 from bake.inputs import hand_gatehouse, open_air
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
+from bake.side_pieces import city_ring
 from tools.house_lab import bree, bree_dome, broken_roof, framing, gate_tower, laid_town, sorcerer_tower
 from tools.house_lab import parts as P
 from tools.house_lab import plan
@@ -35,6 +36,7 @@ q = P.q
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway"))
 WALL_FACE = P.q(str(plots_beside.WALL_FACE))
 LANE_SKY = 0.4
+LIFTED_GATE_INSET = 0.25
 BAY, CORNER_BAY, CORNER_LEAST = q(6), q(5), q("3.5")
 WIDEST_RANGE = P.CELL + 2 * (WALL_FACE + P.TIMBER_HOUSE.jetty[0])
 ON_THE_LINE = q(0)
@@ -662,28 +664,6 @@ def ground_frames(doc: dict, anchor_xz: tuple[float, float], rooms: tuple[Ground
 SIGN_BESIDE, SIGN_HIGH, SIGN_REACH = 1.1, 4.0, 1.1
 
 
-def inn_sign(crown: dict, room: str, side: str, picture: str) -> dict:
-    frame = crown["frames"][room][side]
-    doors = [p for p in (crown["placements"][at] for at in frame["rows"]) if p["part"] == "door" and p["key"].endswith("/lintel")]
-    if len(doors) != 1:
-        raise ValueError(f"{room}: a sign hangs beside the one door of its side")
-    door = doors[0]
-    yaw = math.radians(door["yaw"])
-    along, away = (math.cos(yaw), -math.sin(yaw)), (math.sin(yaw), math.cos(yaw))
-    x, z = crown["offsets"][crown["rooms"].index(room)]
-    aside = door["size"][0] / 2 + SIGN_BESIDE
-    middle = (P.CELL * x, -P.CELL * z)
-    reach = sum((o - m) * a for o, m, a in zip((door["origin"][0], door["origin"][2]), middle, along, strict=False)) + aside + SIGN_REACH
-    half = [float(P.CELL) / 2 * v for v in crown["size"]]
-    level = side in ("north", "south")
-    if reach > half[not level]:
-        raise ValueError(f"{room}: no wall beside the door for a sign")
-    face = half[level] + frame["out"]
-    at = [m + a * (face) + s * (reach - SIGN_REACH) for m, a, s in zip(middle, away, along, strict=False)]
-    return {"key": f"sign/{side}", "part": "inn_sign", "shape": "anchor", "role": "detail", "layer": "wall",
-            "origin": [round(at[0], 4), SIGN_HIGH, round(at[1], 4)], "size": [0.0, 0.0, 0.0], "yaw": door["yaw"], "pitch": 0.0, "material": picture}
-
-
 def outer_rows(doc: dict, anchor_xz: tuple[float, float], foot: Foot | None = None, foot_doc: dict | None = None) -> list[dict]:
     ox, oz = anchor_xz
     foot_xz = foot.anchor_xz if foot else anchor_xz
@@ -964,14 +944,15 @@ def build_crowns() -> dict:
         own = LOOKS["own"].get(crown["rooms"][0], {})
         if "dome" in own:
             bree_dome.replace_roof(crown, own["dome"])
-        sign = own.get("sign")
-        if sign:
-            crown["placements"].append(inn_sign(dict(crown, placements=crown["miniature_ground"]), *sign))
         crown["small"] = small_form(crown["miniature_ground"] + crown["placements"])
     return {"schema": "house-kit-crowns-1", "space": TOWN_FRAMES[0], "crowns": crowns,
             "gate_models": {"11507:south|11602:north": {"gatehouse": "south-gatehouse", "leaves": {"left": "south-gate-leaf-left", "right": "south-gate-leaf-right", "half": hand_gatehouse.read()["11507:south|11602:north"]["passage_half"], "at": 1.4, "high": 5.4}},
-                            "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7,
+                            "3373:north|3855:south": {"lift_frame": "space:fornost-erain", "bars": 7, "at": lifted_gate_plane(),
                                                       "outer_pair": "opening_door_leaf_studded_gate"}}}
+
+
+def lifted_gate_plane() -> float:
+    return round(city_ring.course_wall(None)[3] - LIFTED_GATE_INSET, 3)
 
 
 def main() -> None:

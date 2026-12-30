@@ -20,12 +20,14 @@ from bake.side_pieces import piece_footing
 from bake.side_pieces import gap_rule
 from bake.side_pieces import way_clear
 from bake.side_pieces import crown_cells
+from bake.side_pieces import side_canopy as cn
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frame as sf
 from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_water as sw
 from bake.side_pieces import side_small as sm
 from bake.side_pieces import side_kits as sk
+from bake.ways import way_records
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 
@@ -594,6 +596,85 @@ class Canopy(unittest.TestCase):
                 self.assertEqual(result["failures"]["T1"], [])
 
 
+class MallornCanopy(unittest.TestCase):
+    def test_a_mallorn_flets_crown_is_gold_and_leaves_the_deck_five_metres_clear(self):
+        rooms = {"t": dict(room(0, 0), floor=14.0, area="Lorien"), "g": room(1, 0)}
+        edges = [closed("t", "north"), closed("t", "east", "g", "west")]
+        world = pw.make_world(rooms)
+        world["plates"], world["aloft"] = {}, {"t"}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground(10.0)), world, edges, doc, flat_ground(10.0))
+        for key in ("t:north|", "t:east|g:west"):
+            ps = result["pieces"][key]
+            self.assertEqual({p.mesh for p in ps}, {"crown", "limb"}, key)
+            self.assertGreaterEqual(min(p.z + p.lift for p in ps), 14.0 + 5.0, key)
+            for p in ps:
+                if p.mesh == "crown":
+                    h, s, v = colorsys.rgb_to_hsv(*(((p.tint >> sh) & 255) / 255.0 for sh in (16, 8, 0)))
+                    self.assertTrue(0.09 <= h <= 0.16 and s >= 0.5 and v >= 0.5, (key, h, s, v))
+
+
+class UnderDecks(unittest.TestCase):
+    def test_no_side_tree_reaches_through_a_deck(self):
+        deck, ground, stood = 12.0, types.SimpleNamespace(at=lambda x, y: 0.0), []
+        ground.of = lambda key: ground
+        side = types.SimpleNamespace(CELL=sp.CELL, pw=sp.pw, sm=sp.sm, plan_to_world=sp.plan_to_world,
+                                     stand=lambda ground, ps: (stood.extend(ps) or ps, 0))
+        world = {"rooms": {"up": {"x": 0, "y": 0, "floor": deck}}, "aloft": {"up"}}
+
+        def tree(x, h):
+            return types.SimpleNamespace(mesh="tree", x=x, y=0.0, wr=0.5, h=h, lift=0.0)
+
+        inside, leaning, apart, short = tree(0.0, 16.0), tree(sp.CELL / 2.0 + 2.0, 16.0), tree(3.0 * sp.CELL, 16.0), tree(0.0, 6.0)
+        cn.under_decks(side, world, {"k": [inside, leaning, apart, short]}, ground)
+        self.assertEqual(stood, [inside, leaning])
+        self.assertLess(inside.h, deck)
+        self.assertLess(leaning.h, deck)
+        self.assertEqual((apart.h, short.h), (16.0, 6.0))
+
+    def test_no_stub_is_left_under_a_low_deck(self):
+        world = {"rooms": {"up": {"x": 0, "y": 0, "floor": 2.0}}, "aloft": {"up"}}
+        ground = types.SimpleNamespace(at=lambda x, y: 0.0)
+        ground.of = lambda key: ground
+        unmoved = lambda *args, **kwargs: (args[0] if isinstance(args[0], list) else args[1], 0)
+        side = types.SimpleNamespace(CELL=sp.CELL, pw=sp.pw, sm=sp.sm, gap_rule=sp.gap_rule, plan_to_world=sp.plan_to_world,
+                                     blocking_spans=lambda ps: [(p.u - 1.0, p.u + 1.0) for p in ps], stand=unmoved, clear_ways=unmoved)
+        g = types.SimpleNamespace(L=sp.CELL, xy=lambda u, v: (sp.CELL / 2.0 + 2.0 + v, u - sp.CELL / 2.0))
+
+        def piece(mesh, h):
+            x, y = g.xy(8.0, 0.0)
+            return types.SimpleNamespace(mesh=mesh, u=8.0, v=0.0, x=x, y=y, wr=0.5, h=h, lift=0.0)
+
+        alone, at_exit, backed, rock = piece("tree", 6.0), piece("tree", 6.0), piece("tree", 6.0), piece("rock", 2.0)
+        pieces = {"shut": [alone], "exit": [at_exit], "backed": [backed, rock]}
+        cn.under_decks(side, world, pieces, ground, {key: g for key in pieces}, {"shut", "backed"})
+        self.assertEqual((pieces["shut"], alone.h, pieces["exit"], pieces["backed"]), ([alone], 6.0, [], [rock]))
+        self.assertEqual(cn.headroom(side, [(-8.0, -8.0, 8.0, 8.0, 2.0)], ground, alone), float("inf"))
+
+
+class WalledRing(unittest.TestCase):
+    def test_a_side_without_an_exit_closes_outside_the_paved_ring(self):
+        from bake.room_rules import aloft_tree
+        rid, ring = next(iter(aloft_tree.walled_rings().items()))
+        rooms = {rid: room(0, 0, "FOREST"), "n": room(0, 1, "FOREST"), "w": room(-1, 0, "FOREST"), "e": room(1, 0, "FOREST")}
+        edges = [closed(rid, "north", "n", "south"), closed("w", "east", rid, "west"), opening(rid, "east", "e", "west")]
+        edges[2].update(exit_a=True, exit_b=True)
+        world = pw.make_world(rooms)
+        world["plates"], world["hand_sides"] = {}, {key: {"kind": "hedge"} for key in (edges[0]["key"], edges[1]["key"])}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground(10.0)), world, edges, doc, flat_ground(10.0))
+        for edge, (axis, sign) in zip(edges[:2], (("y", 1.0), ("x", -1.0))):
+            laid = result["pieces"][edge["key"]]
+            self.assertTrue(laid, edge["key"])
+            for p in laid:
+                self.assertGreaterEqual(math.hypot(p.x, p.y) - p.wr, ring - 1e-6, edge["key"])
+                self.assertGreaterEqual(sign * getattr(p, axis), sp.CELL / 2.0 - 1e-6, edge["key"])
+        self.assertFalse(result["pieces"].get(edges[2]["key"]))
+        self.assertFalse({k: v for k, v in result["failures"].items() if v})
+
+
 class CanopyTones(unittest.TestCase):
     def setUp(self):
         from bake.room_rules import aloft_tree
@@ -786,8 +867,57 @@ class EntranceRules(unittest.TestCase):
             self.assertEqual(rec["entrance"]["state"], "closed", terrain)
             posts = [p for p in ps if p.role == "frame" and p.mesh == "post"]
             self.assertEqual(len(posts), 2, terrain)
-            self.assertTrue(all(p.h == sf.FIELD_GATE_H for p in posts), terrain)
+            course = sf.top_beside([p for p in ps if sf.stands_in_course(p)], *sp.entrance_gap(g, rec))
+            self.assertEqual(course is not None, terrain == "FIELD", terrain)
+            self.assertEqual([round(p.z + p.h - p.under, 6) for p in posts] if course else [p.h for p in posts], [round(course, 6) if course else sf.FIELD_GATE_H] * 2, terrain)
             self.assertFalse([p for p in ps if p.role == "lintel"], terrain)
+
+    def gated(self, scales, declared=True):
+        rooms = {"a": room(0, 0, "FIELD", "A thick hedge runs along the east."), "b": room(1, 0, "FIELD")}
+        rects = {"a": (0.5, -0.25), "b": (0.5, -0.25)}
+        for rid, scale in scales.items():
+            pw.drawn_at(rooms[rid], [rects[rid][0] - (scale if rid == "a" else 0.0), -scale / 2.0, scale, scale, 0, scale])
+        e = opening("a", "east", "b", "west", "door")
+        e["door"], e["discovery"] = {"names": ["", ""], "flags": []}, {"secret": False}
+        world = pw.make_world(rooms)
+        world["plates"], world["scales"] = {}, dict(scales)
+        composed = sc.compose(world, [e])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.run(world, [e], doc, flat_ground())
+        window = {"at": [0.0, 0.0], "width": 1.2, "height": 2.2, "depth": 0.6}
+        row = {"key": self.KEY, "drawer": "way_object", "kind": "door", "leaf": {"kind": "timber_gate", "hinge": "a", "size": [1.2, 3.5]},
+               "faces": {f: {"room": f, "dir": side, "frame": "world", "wall": "kit", "window": dict(window)} for f, side in (("a", "east"), ("b", "west"))}}
+        if not declared:
+            result["sides"][self.KEY] = {k: v for k, v in result["sides"][self.KEY].items() if k != "entrance"}
+        answers = sp.face_walls(result, [], {self.KEY: row}, {self.KEY: e})[0]
+        way_records.set_walls({"sides": {"schema": 1, "rows": {self.KEY: row}}}, answers)
+        return result, row
+
+    def test_a_gate_is_drawn_as_tall_as_the_laid_course_beside_it_at_any_scale_of_its_rooms(self):
+        for scales in ({}, {"a": 0.5, "b": 0.5}, {"b": 0.5}, {"a": 0.707}):
+            result, row = self.gated(scales)
+            g, rec = result["geos"][self.KEY], result["sides"][self.KEY]
+            uc, w = sp.entrance_gap(g, rec)
+            k = min(scales.values(), default=1.0)
+            half = w * k / 2.0
+            course = [p for p in result["pieces"][self.KEY] if sf.stands_in_course(p)]
+            sides = [[p.z + p.h - 10.0 for p in course if (p.u < uc - half if left else p.u > uc + half) and abs(p.u - uc) - p.ar <= half + max(w * k, 2.5 * k)] for left in (True, False)]
+            want = min(max(side) for side in sides)
+            self.assertGreater(want, 0.3, scales)
+            for f, face in row["faces"].items():
+                seat = (row["leaf"].get("per_face") or {}).get(f, row["leaf"])
+                self.assertEqual(seat.get("kind", row["leaf"]["kind"]), "field_gate", scales)
+                self.assertAlmostEqual(seat["size"][1] * scales.get(f, 1.0), want, delta=0.02, msg=(scales, f))
+                self.assertAlmostEqual(face["window"]["height"], seat["size"][1], msg=(scales, f))
+            for post in (p for p in result["pieces"][self.KEY] if p.role == "frame"):
+                self.assertAlmostEqual(post.z + post.h - 10.0, want, delta=0.03, msg=scales)
+
+    def test_a_gate_whose_side_names_no_entrance_is_as_tall_as_the_lower_side_of_its_middle(self):
+        result, row = self.gated({}, declared=False)
+        g = result["geos"][self.KEY]
+        course = [p for p in result["pieces"][self.KEY] if sf.stands_in_course(p)]
+        near = [[p.z + p.h - 10.0 for p in course if (p.u <= g.L / 2 if left else p.u >= g.L / 2) and abs(p.u - g.L / 2) - p.ar <= sf.GATE_REACH] for left in (True, False)]
+        self.assertAlmostEqual(row["leaf"]["size"][1], min(max(side) for side in near if side), delta=0.02)
 
     def test_r1_a_secret_door_in_a_hedge_is_never_framed(self):
         rec, ps, g = self.lay(text="A thick hedge runs along the east.", way="door", door={"names": ["", ""], "flags": [], "secret": True})

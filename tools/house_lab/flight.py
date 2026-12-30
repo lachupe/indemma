@@ -36,9 +36,16 @@ def bonded(length: float, unit: float, course: int) -> list[tuple[float, float]]
     return [((a + b) / 2, b - a) for a, b in pairwise(edges) if b - a > size / 4]
 
 
+def _steps(rise: float, spec: dict) -> int:
+    return max(1, round(rise / spec["step"]["rise"]))
+
+
+def _most(run: float, spec: dict) -> int:
+    return max(1, math.floor(run / spec["step"]["tread"] + 1e-9))
+
+
 def flights(rise: float, run: float, spec: dict) -> tuple[int, list[int]]:
-    steps = max(1, round(rise / spec["step"]["rise"]))
-    most = max(1, math.floor(run / spec["step"]["tread"] + 1e-9))
+    steps, most = _steps(rise, spec), _most(run, spec)
     if steps <= most:
         return steps, [steps]
     first = min(math.ceil(steps / 2), most)
@@ -49,7 +56,7 @@ def flights(rise: float, run: float, spec: dict) -> tuple[int, list[int]]:
 
 def rows(rise: float, width: float, run: float, spec: dict, open_sides: tuple[int, ...] = (-1, 1), broken: tuple[int, ...] = ()) -> list[dict]:
     tread, unit = spec["step"]["tread"], spec["step"]["unit"]
-    count, legs = flights(rise, run if rise / spec["step"]["rise"] * tread <= run else run - width, spec)
+    count, legs = flights(rise, run if _steps(rise, spec) <= _most(run, spec) else run - width, spec)
     high = rise / count
     out: list[dict] = []
 

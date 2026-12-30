@@ -112,6 +112,7 @@ var _socket_rooms: Dictionary[String, Dictionary] = {}
 var _failed_rooms: Dictionary[String, Dictionary] = {}
 ## Room id -> the models on its own floor (`sockets.floor`, floor_gems_of()).
 var _floor_rooms: Dictionary = {}
+var _floor_solid_rooms: Dictionary = {}
 var side_banks: WorldRows = null
 ## The cliffs of the solved surface (world.json `surface.cuts`, cuts.bin): R8, one byte a fine point, bit 0 a cut to the east, bit 1
 ## to the south; null where the bake wrote none or it does not fit the fine grid. GroundHeight splits the quads they cross.
@@ -273,12 +274,12 @@ func load_ownership(folder: String) -> void:
 		if parsed is Dictionary:
 			read_sockets((parsed as Dictionary).get("sockets"))
 
-## Takes surface.json's `sockets` ({"list": [row]}): the rows drawn (sockets), by room (socket_of()).
 func read_sockets(document: Variant) -> void:
 	sockets.clear()
 	_socket_rooms.clear()
 	_failed_rooms.clear()
 	_floor_rooms.clear()
+	_floor_solid_rooms.clear()
 	if not document is Dictionary or not (document as Dictionary).get("list") is Array:
 		return
 	for row: Variant in (document as Dictionary)["list"]:
@@ -298,6 +299,11 @@ func read_sockets(document: Variant) -> void:
 				if not _floor_rooms.has(str(id)):
 					_floor_rooms[str(id)] = []
 				(_floor_rooms[str(id)] as Array).append(row)
+			if (row as Dictionary).has("over"):
+				for id: Variant in ((row as Dictionary).get("rooms", {}) as Dictionary).keys() + ((row as Dictionary)["over"] as Array):
+					if not _floor_solid_rooms.has(str(id)):
+						_floor_solid_rooms[str(id)] = []
+					(_floor_solid_rooms[str(id)] as Array).append(row)
 
 ## Whether a model on room `id`'s own floor is itself the room's way `direction` (the row's `is_way`, bake/sockets/socket_bed.py floor_row()): the
 ## tower is the way up, so no ladder or stair is drawn beside it, only the arrow (the user, 2026-11-23).
@@ -310,6 +316,9 @@ func floor_gem_is_way(id: String, direction: String) -> bool:
 ## The models standing on room `id`'s own floor (surface.json `sockets.floor`, bake/sockets/socket_bed.py floor_row(): no bed), [] for none.
 func floor_gems_of(id: String) -> Array:
 	return _floor_rooms.get(id, [])
+
+func floor_solids_of(id: String) -> Array:
+	return _floor_solid_rooms.get(id, [])
 
 ## The drawn gem room `id` has a place on ({} for none).
 func socket_of(id: String) -> Dictionary:

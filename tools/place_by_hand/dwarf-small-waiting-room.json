@@ -1,0 +1,65 @@
+{
+ "name": "dwarf-small-waiting-room",
+ "who": "House kit, 2026-12-29",
+ "rooms": [
+  {
+   "room": "map:119484",
+   "frame": "space:a-waiting-room",
+   "at": [
+    346.125,
+    -174.875,
+    0.0
+   ],
+   "evidence": "FEAT.897: \"A grand table, plain and strong, stands almost as long as the room itself\" in \"this huge hall\": a cell and a quarter each way, the doorway from the Waiting Room kept.",
+   "size": [
+    1.25,
+    1.25
+   ]
+  },
+  {
+   "room": "map:119483",
+   "frame": "space:a-waiting-room",
+   "at": [
+    345.0,
+    -175.0,
+    0.0
+   ],
+   "evidence": "FEAT.897: stays, the Great Hall opening east of it."
+  },
+  {
+   "room": "map:14697",
+   "frame": "space:a-waiting-room",
+   "at": [
+    344.0,
+    -175.0,
+    0.0
+   ],
+   "evidence": "FEAT.897: stays west of the Waiting Room."
+  },
+  {
+   "room": "map:14700",
+   "frame": "space:a-waiting-room",
+   "at": [
+    345.875,
+    -176.0,
+    0.0
+   ],
+   "evidence": "FEAT.897: \"Much smaller than the last one\" gives a 12 m square under a low ceiling. Keep the west doorway centred against the 16 m Silent Chamber. Undo: restore one cell at (346, -176, 0).",
+   "size": [
+    0.75,
+    0.75
+   ]
+  },
+  {
+   "room": "map:14701",
+   "frame": "space:a-waiting-room",
+   "at": [
+    345.0,
+    -176.0,
+    0.0
+   ],
+   "evidence": "FEAT.897: stays south of the Waiting Room."
+  }
+ ],
+ "spaces": {}
+}

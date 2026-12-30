@@ -6,9 +6,6 @@ const OVERHANG: float = 4.0
 const MOST_TILES: int = 16
 const HELD: StringName = &"drawn_faces"
 
-## The work a worker thread must do before `view`'s room may lay its props: the triangles of every tile a cast from one of its
-## hung pieces can reach and nobody holds yet. An invalid Callable when the room hangs nothing on the drawn rock or they are all
-## held. The view keeps what is held (meta HELD), so no cast of its own unpacks a tile again.
 static func wanted(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Callable:
 	var field: CaveRoomField = CaveRoomField.of(view)
 	if field == null or not field.rock.is_valid() or overlay == null or not hangs(catalogue, overlay, view.id):
@@ -40,7 +37,11 @@ static func hangs(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> b
 	var key: String = OverlayKeys.stable_key(catalogue, id)
 	if not PropWallArt.mural_item(key, items).is_empty() or not (PropWallArt.wall_art(key).get("pieces", []) as Array).is_empty():
 		return true
-	return items.any(func(item: Dictionary) -> bool: return item.get("anchor", "") == "wall" or PropNames.kind_of(str(item["prop"])) == PropWallArt.MURAL)
+	return items.any(func(item: Dictionary) -> bool: return item.get("anchor", "") == "wall" or PropNames.kind_of(str(item["prop"])) == PropWallArt.MURAL \
+		or reaches_up(PropNames.kind_row(PropNames.kind_of(str(item["prop"])))))
+
+static func reaches_up(spec: Dictionary) -> bool:
+	return bool(spec.get("to_ceiling", false)) or (spec.get("arranged") is bool and bool(spec["arranged"]))
 
 static func make(file: TileStore, rows: Dictionary[String, Array]) -> Array[TriangleMesh]:
 	var made: Array[TriangleMesh] = []

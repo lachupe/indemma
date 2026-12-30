@@ -37,6 +37,7 @@ const BLEEDING: String = "bleeding"
 const BLEED_QUIET_SECONDS: float = 90.0
 ## What `stat` lists that is not an effect on the character.
 const NOT_AN_EFFECT: String = "stored spell"
+const START_UNSEEN: String = "On, but its start was not seen"
 
 ## Unix seconds now; a test replaces it.
 var default_clock := SessionClock.new()
@@ -108,7 +109,9 @@ func list() -> Array[Dictionary]:
 func has(name: String) -> bool:
 	return _find(name) >= 0
 
-## When a line last told of the entry -- its renewal, else its taking hold -- or -1 when none did.
+static func began_at(entry: Dictionary) -> float:
+	return TypedRead.num(entry, "since", last_told(entry))
+
 static func last_told(entry: Dictionary) -> float:
 	if entry.has("refreshed"):
 		return float(entry["refreshed"])
@@ -164,16 +167,39 @@ static func wound_label(entry: Dictionary) -> String:
 		state = ", ".join(parts)
 	return words + (": " + state if not state.is_empty() else "")
 
-## An effect's tooltip (round 4; the user, 2026-10-11: "There should be tooltip on effect notifications"): its name,
-## the table's one line of what it does, and `left` seconds where known: "Armour\nA magical armour: ...\nabout 3 min left".
-func tooltip_of(name: String, entry: Dictionary = {}, left: float = -1.0) -> String:
+static func span(seconds: float) -> String:
+	if seconds < 60.0:
+		return "%d s" % int(seconds)
+	if seconds < 3600.0:
+		return "%d min" % int(seconds / 60.0)
+	return "%d h" % int(seconds / 3600.0)
+
+static func left_words(timer: Dictionary) -> String:
+	if timer.is_empty():
+		return ""
+	var left: float = float(timer["seconds_left"])
+	if left < 0.0:
+		return "over its usual time"
+	return "about %s left (%s)" % [span(left), "measured" if bool(timer["measured"]) else "~ community-observed"]
+
+func timing_of(entry: Dictionary, timer: Dictionary) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if entry.is_empty():
+		return lines
+	var began: float = began_at(entry)
+	lines.append("On for %s" % span(maxf(now() - began, 0.0)) if began >= 0.0 else START_UNSEEN)
+	var left: String = left_words(timer)
+	if not left.is_empty():
+		lines.append(left.left(1).to_upper() + left.substr(1))
+	return lines
+
+func tooltip_of(name: String, entry: Dictionary = {}, timer: Dictionary = {}) -> String:
 	var title: String = wound_label(entry) if name == "wound" and not entry.is_empty() else name.capitalize()
 	var lines: PackedStringArray = [title]
 	var about: String = str(look_of(name).get("about", ""))
 	if not about.is_empty():
 		lines.append(about)
-	if left > 0.0:
-		lines.append("about %s left" % (("%d min" % ceili(left / 60.0)) if left >= 90.0 else ("%d s" % roundi(left))))
+	lines.append_array(timing_of(entry, timer))
 	return "\n".join(lines)
 
 ## MMapper's own list, whole.

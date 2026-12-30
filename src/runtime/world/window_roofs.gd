@@ -391,7 +391,7 @@ func roof_stale(key: String) -> bool:
 		return true
 	if bool(roofs[key].get_meta("over_drawn", false)) == (level + 1 <= top_storey()):
 		return false
-	return (window.buildings.building(key).get("capped", []) as Array).has(true)
+	return (window.buildings.building(key).get("capped", []) as Array).has(true) or lid_cluster(key).is_empty()
 
 func resident(key: String) -> bool:
 	for room: Variant in window.buildings.building(key).get("rooms", []):
@@ -537,26 +537,22 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
 		if over_body(roof):
-			roof.take_off(true)
+			open_lid(roof, true, false, window.transparent_walls, eye, focus, false)
 			follow_turf_walls(window, roof, true)
 			follow_way_lids(window.views, roof, true, window.catalogue)
-			roof.set_faded(false)
 			continue
 		if not stands_in_detail(roof):
-			roof.take_off(false)
+			open_lid(roof, false, false, window.transparent_walls, eye, focus, covers_figure(roof, eye, focus))
 			follow_way_lids(window.views, roof, false, window.catalogue)
-			roof.set_faded(window.transparent_walls and walls_faded(roof))
 			continue
 		var inside: bool = roof.holds(window.current)
-		roof.take_off(inside)
+		open_lid(roof, false, inside, window.transparent_walls, eye, focus, not inside and covers_figure(roof, eye, focus))
 		follow_turf_walls(window, roof, inside)
 		follow_way_lids(window.views, roof, inside, window.catalogue)
-		if inside:
-			roof.set_faded(window.transparent_walls and roof.front_blocks(eye, focus))
-			continue
-		var model: bool = roof.has_meta("turf_model")
-		roof.set_faded(window.transparent_walls and (roof.blocks(eye, focus) and SightCone.Model.covers(roof.pieces, eye, focus) if model
-			else roof.blocks(eye, focus) or walls_faded(roof)))
+	if camera.is_inside_tree():
+		for house: Node in camera.get_tree().get_nodes_in_group(MapRoof.STANDING_HOUSE):
+			var standing := house as MapRoof
+			standing.set_faded(window.transparent_walls and standing.blocks(eye, focus))
 	update_shells(eye)
 	for cell: Vector3i in window.masses:
 		var mass: Node3D = window.masses[cell]
@@ -566,10 +562,7 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 			continue
 		var in_way: bool = window.transparent_walls and lid.blocks(eye, focus)
 		lid.set_faded(in_way)
-		if bool(walls.get_meta("faded", false)) != in_way:
-			walls.set_meta("faded", in_way)
-			var opaque: Material = walls.get_meta("opaque_material") as Material
-			walls.material_override = Chamber.translucent_copy(opaque) if in_way else opaque
+		PieceSurfaces.fade(walls, PieceSurfaces.IN_WAY, in_way)
 
 ## The shells (shells_of()) hidden now.
 var hidden_shells: Array[Node3D] = []
@@ -598,36 +591,24 @@ func update_shells(eye: Vector3) -> void:
 		open_shell(shell, true, floor_y)
 	hidden_shells = hidden
 
+const TowerPassages = preload("res://src/runtime/rooms/tower_passages.gd")
 const LID_OVER: float = 3.4
-const SHELL_ALPHA: float = 0.6
 const BASE_UNDER: float = 0.25
 const SHELL_FLOOR_STEP: float = 0.05
 static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 	var middle: Vector3 = (shell.get_meta("shell_box", AABB()) as AABB).get_center()
+	var floor_step: float = snappedf(floor_y, SHELL_FLOOR_STEP)
+	var values: Dictionary[StringName, Variant] = {&"cut_y": floor_step + LID_OVER, &"cut_below": floor_step + BASE_UNDER,
+		&"shell_middle": Vector2(middle.x, middle.z)}
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
-		var mesh := node as MeshInstance3D
-		if not open:
-			if mesh.has_meta("shell_open"):
-				mesh.material_override = mesh.get_meta("shell_own") as Material
-				mesh.remove_meta("shell_open")
-			continue
-		if not mesh.has_meta("shell_open"):
-			var own: Material = mesh.get_active_material(0)
-			if own == null:
-				continue
-			mesh.set_meta("shell_own", mesh.material_override)
-			mesh.set_meta("shell_open", true)
-			mesh.material_override = Palette.shelled(own as ShaderMaterial, SHELL_ALPHA) if own is ShaderMaterial \
-				else MaterialLibrary.see_through(own, SHELL_ALPHA)
-		var floor_step: float = snappedf(floor_y, SHELL_FLOOR_STEP)
-		if mesh.material_override is ShaderMaterial:
-			Palette.wear(mesh, Palette.with_values(mesh.material_override as ShaderMaterial, {&"cut_y": floor_step + LID_OVER,
-				&"cut_below": floor_step + BASE_UNDER, &"shell_middle": Vector2(middle.x, middle.z)}))
+		if not node.has_meta(TowerPassages.LINING):
+			PieceSurfaces.claim(node as MeshInstance3D, PieceSurfaces.SHELL, values if open else null)
 
+const SHELLS: StringName = &"shells"
 static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	var props: Node3D = view.get_node_or_null("Props") as Node3D
-	if view.has_meta("shells") and int(view.get_meta("shells_of", 0)) == (props.get_instance_id() if props != null else 0):
-		return view.get_meta("shells")
+	if view.has_meta(SHELLS) and int(view.get_meta("shells_of", 0)) == (props.get_instance_id() if props != null else 0):
+		return view.get_meta(SHELLS)
 	var found: Array[Node3D] = []
 	if props != null:
 		var middle: Vector3 = view.global_position
@@ -644,7 +625,7 @@ static func shells_of(view: MapRoomView) -> Array[Node3D]:
 					and box.has_point(middle + Vector3.UP * 0.5):
 				holder.set_meta("shell_box", box)
 				found.append(holder as Node3D)
-	view.set_meta("shells", found)
+	view.set_meta(SHELLS, found)
 	view.set_meta("shells_of", props.get_instance_id() if props != null else 0)
 	return found
 
@@ -659,6 +640,54 @@ func over_body(roof: MapRoof) -> bool:
 		if over_rooms.has(id):
 			return true
 	return false
+
+static func open_lid(roof: MapRoof, over: bool, inside: bool, see_through: bool, eye: Vector3, focus: Vector3, in_way: bool) -> void:
+	roof.take_off(over or inside)
+	var fade: bool = in_way
+	if over:
+		fade = not roof.walls_stand() or roof.blocks(eye, focus)
+	elif inside:
+		fade = roof.front_blocks(eye, focus) or roof.walls_stand() and roof.blocks(eye, focus)
+	roof.set_faded(see_through and fade)
+
+func crowned_rooms() -> Dictionary[String, bool]:
+	var found: Dictionary[String, bool] = {}
+	for roof: MapRoof in roofs.values():
+		for id: String in roof.rooms if roof.walls_room else roof.walled_rooms:
+			found[id] = true
+	return found
+
+func undrawn(rooms: PackedStringArray) -> bool:
+	var housed := false
+	for id: String in rooms:
+		if local_spaces.under_shell(id):
+			return false
+		var lid: MapRoof = window.lid_of(id)
+		if lid != null and lid.draws_walls_of(id):
+			return false
+		if lid == null:
+			var key: String = window.buildings.key_of(id)
+			if key.is_empty() or BridgeModel.roofs_itself(window.catalogue, TypedRead.arr(window.buildings.building(key), "rooms")):
+				continue
+		housed = true
+	return housed
+
+func walls_state() -> int:
+	var lids: Array[MapRoof] = space_lids()
+	lids.append_array(roofs.values())
+	var state := 0
+	for lid: MapRoof in lids:
+		if lid.draws_walls() or (not lid.bodied.is_empty() and lid.visible and not lid.taken_inside):
+			state = state * 31 + lid.get_instance_id()
+	for root: LocalSpaceRoot in local_spaces.shelled_roots():
+		state = state * 31 + root.shell.get_instance_id()
+	return state
+
+static func lid_covers(roof: MapRoof, eye: Vector3, focus: Vector3) -> bool:
+	return roof.blocks(eye, focus) and (not roof.has_meta("turf_model") or SightCone.Model.covers_figure(roof.pieces, eye, focus))
+
+func covers_figure(roof: MapRoof, eye: Vector3, focus: Vector3) -> bool:
+	return lid_covers(roof, eye, focus) or not roof.has_meta("turf_model") and walls_faded(roof)
 
 func walls_faded(roof: MapRoof) -> bool:
 	for id: String in roof.rooms:
@@ -696,7 +725,7 @@ static func follow_turf_walls(window: MapWindow, roof: MapRoof, inside: bool) ->
 	if window == null or window.catalogue == null:
 		return
 	var touched: Dictionary[String, bool] = {}
-	for id: String in roof.rooms:
+	for id: String in roof.holding():
 		touched[id] = true
 		for side: int in range(4):
 			for other: Variant in window.catalogue.layout.beside(id, side):

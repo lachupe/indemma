@@ -67,7 +67,7 @@ SEEN_READS = {
     "gate": {"timber_gate", "field_gate", "palisade_gate", "iron_gate", "portcullis", "pair", "kit", "plank"},
 }
 ## What a found secret's `found_leaf` hangs as (WayLid.FOUND_AS): the look shown once found, and with Discovery off.
-FOUND_AS = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab"}
+FOUND_AS = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab", "board": "plank"}
 ## Reads whose way is open (no leaf is right).
 OPEN_READS = {"archway", "gap_in_hedge"}
 WAY_KINDS = {"opening", "drawn", "vertical"}

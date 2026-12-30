@@ -802,6 +802,11 @@ func bare_explorer() -> void:
 		and inn.rent_button.get_meta(HudStyle.ROLE, &"") == &"", "before the price, Offer is the primary")
 	inn.offer_button.pressed.emit()
 	check(last_request().get("action") == "inn.offer", "Offer asks for the quote")
+	var sorry: String = "An elven innkeeper tells you 'I am sorry, but you can't rent now.'"
+	finish("failed", {"reason": "timeout", "unanswered": false, "text": [sorry]})
+	check(inn.inn_receipt.state == ActionReceipt.REFUSED and inn.inn_receipt.text == "Offer: " + sorry,
+		"an answer MMapper does not read is shown in the innkeeper's words, not as never sent: %s" % inn.inn_receipt.text)
+	inn.offer_button.pressed.emit()
 	feed("MMapper.Inn.Offer", {"keeper": "the innkeeper", "perDayCopper": 24594,
 		"perDayText": "12 gold coins, 5 silver pennies, and 94 copper pennies",
 		"lastsText": "You have enough money for at least five years!"})
@@ -855,12 +860,11 @@ func bare_explorer() -> void:
 	# FEAT.435: with nothing to show, a short line in place of the table, the search kept.
 	check(not feature.trophies.list.visible and feature.trophies.empty_line.visible and feature.trophies.search.visible
 		and feature.trophies.empty_line.text.begins_with("No trophies listed yet"), "nothing listed: a short line: %s" % feature.trophies.empty_line.text)
-	# The rule (FIX.857 point 13): the line names Refresh only while Refresh can be pressed.
 	feature.trophies.update_buttons()
 	feature.trophies.rebuild()
-	check(feature.trophies.empty_line.text.contains("Refresh") == (not feature.trophies.refresh_button.disabled),
-		"the empty line names Refresh only while it can be pressed: \"%s\", Refresh %s" % [feature.trophies.empty_line.text,
-		"off" if feature.trophies.refresh_button.disabled else "on"])
+	check(not feature.trophies.empty_line.text.contains("Refresh") and feature.trophies.refresh_button.text == "↻"
+		and feature.trophies.cut_note.get_parent() == feature.trophies.foot,
+		"empty state omits Refresh wording, header uses icon, and cut note sits in footer: \"%s\"" % feature.trophies.empty_line.text)
 	feed("MMapper.Char.Trophies", {"paged": true, "complete": true, "rows": [
 		{"name": "a hungry wolf", "kills": 12, "knowledgePct": 45},
 		{"name": "the cave troll", "kills": 3, "knowledgePct": 80},

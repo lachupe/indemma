@@ -25,6 +25,8 @@ CROWN_PARTS = frozenset((
     "bargeboard", "dormer_wall", "dormer_roof", "thatch_eave",
 ))
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
+KHUZUR = "space:house-15120"
+OPERABLE_LEAVES = ("plank", "kit")
 PLINTH_TOP = 0.25
 PLINTH_DEPTH = 5.60
 HOMES = (
@@ -180,8 +182,8 @@ def _entry_of(space: str, members: list[str], rows: dict) -> tuple[str, dict, di
     window = face["window"]
     row = rows[key]
     size = [window["width"], window["height"]]
-    if "closed" not in row["states"] or row["leaf"]["kind"] != "plank" or row["leaf"]["size"] != size:
-        raise ValueError(f"{space}: {key} needs a fitted operable plank door")
+    if "closed" not in row["states"] or row["leaf"]["kind"] not in OPERABLE_LEAVES or row["leaf"]["size"] != size:
+        raise ValueError(f"{space}: {key} needs a fitted operable door")
     for end in row["faces"].values():
         if [end["window"]["width"], end["window"]["height"]] != size:
             raise ValueError(f"{space}: {key} has incompatible door openings")
@@ -215,7 +217,7 @@ YARD_WALL_HIGH = 3.9
 YARD_WALL_THICK = 0.5
 YARD_WALL_SINK = 0.4
 MANSION_DEEP = 7.5
-MANSION_LONG = 13.4
+MANSION_LONG = YARD_CELL - YARD_WALL_THICK
 YARD_OPENING = (2.75, 3.4)
 YARD_FOUNTAIN = {"model": "res://assets/props/meshy-ks2/Fountain_White_Carved.glb", "across": 3.2, "deep": 3.2, "tall": 2.6}
 
@@ -286,7 +288,7 @@ def home_kind(names: list[str], kind: str) -> str:
 
 def home_plan(look: homes.Look, seed: str, old: bool, space: str, members: list[str], rows: dict) -> dict:
     key, face, row, size = _entry_of(space, members, rows)
-    return homes.laid(look, seed, face["dir"]) | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
+    return homes.laid(homes.fitted(look, size), seed, face["dir"]) | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
 def site_of(space: str, record: dict, members: list[str], rows: dict) -> home_site.Site:
@@ -331,13 +333,17 @@ def authored_crowns() -> dict:
     }
 
 
+def khuzur_plan(rows: dict) -> dict:
+    return portal_plan(_khuzur_fixture(), ["15120", "15121"], KHUZUR, rows)
+
+
 def build_outer_crowns() -> dict:
     sys.path.insert(0, str(ROOT / "tools"))
     import house_drawers
 
     rows = way_records.read_sides(way_records.path_in(EDGES_PATH.parent))
     spaces = {
-        "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
+        KHUZUR: khuzur_plan(rows),
         **authored_crowns(),
     }
     spaces |= home_plans(house_drawers.Baked(str(ROOT)), HOMES, rows)

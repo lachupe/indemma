@@ -58,7 +58,7 @@ const BEHIND: int = 16
 const LIP_OUT: float = 0.02
 const LIP_IN: float = 0.01
 ## The shaft's shade at the cut (OpeningDark.shaft()'s UV.y): the lip darkens from the floor's stone to this, the walls on to the dark.
-const LIP_DEPTH: float = 0.4
+const LIP_DEPTH: float = 0.08
 
 static func reach() -> float:
 	return CLEAR + BAND - WayShape.opening_margin() + 0.35
@@ -93,14 +93,16 @@ static func stand_in_lid(anchor: Dictionary) -> bool:
 
 static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) -> Dictionary:
 	var out: Dictionary = anchor.duplicate()
-	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
-	if out[FINISH] == NATURAL and direction == "down" and planked(view, anchor):
-		out[FINISH] = FINISHED
+	out[FINISH] = opening_finish(WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock()), direction, anchor, planked(view, anchor))
 	out[SEED] = seed_of(view.id, direction)
 	out[OPEN_AIR] = (view.sky == BakedRooms.OPEN and free_standing(anchor)) or view.built_facts.open_air.get(direction, false)
 	out.merge(view.built_facts.way_trees.get(direction, {INTO_TREE: false, TREE_MODEL: "", TREE_PLATFORM: 0.0}), true)
 	out[DECK] = view.aloft
 	return out
+
+static func opening_finish(finish: String, direction: String, anchor: Dictionary, planks: bool) -> String:
+	var winds: bool = WayShape.round_hole(anchor) and not WayShape.shell_cut(anchor)
+	return FINISHED if finish == NATURAL and direction == "down" and (planks or winds) else finish
 
 static func planked(view: MapRoomView, anchor: Dictionary) -> bool:
 	if not bool(anchor.get("way_door", false)) or WayShape.shell_cut(anchor):

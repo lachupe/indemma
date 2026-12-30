@@ -33,6 +33,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.add_feature(explorer.thing_card.containers)
 	var inventory: Node = preload("res://src/runtime/hud/inventory.gd").new()
 	explorer.add_feature(inventory)
+	inventory.set("world_press", explorer.commands.ground_press)
 	var char_items: CharItemsScript = inventory.get("char_items")
 	explorer.contexts.ui.sound.things.bind_items(char_items.item_event)
 	explorer.contexts.ui.sound.things.bind_commands(char_items.command_observed)
@@ -195,6 +196,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	body.host_view_mode = func() -> StringName: return explorer.view_mode
 	body.travel_zoom = explorer.travel_zoom
 	body.combat_camera = explorer.combat_camera
+	cameras.bind_rig()
 	explorer.contexts.session.host_link_open = func() -> bool: return explorer.link.is_open()
 	body.timing = explorer.timing
 	body.host_set_came_from = func(side: String) -> void: explorer.body_came_from = side

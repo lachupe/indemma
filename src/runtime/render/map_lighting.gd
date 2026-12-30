@@ -108,6 +108,7 @@ const BEYOND_GROUND: float = 0.7
 var covered: Array[AABB] = []
 var level_out: bool = false
 var _ways_out: Array[Dictionary] = []
+var _ways_beyond: Array[Dictionary] = []
 var room: String = ""
 var _outside_share: float = 1.0
 var _outside_seen_shut: bool = true
@@ -122,8 +123,13 @@ var void_floor: float = 0.0
 const VOID_FOG_UNDER: float = 12.0
 const VOID_FOG_HEIGHT: float = 0.012
 const OUTSIDE_FILL: float = 0.8
+const SKY_KEYS: Array[String] = ["background", "zenith", "horizon", "fog_color", "exposure", "mist"]
 var current: Dictionary = {}
 var shown: Dictionary = {}
+var sky_view: Dictionary = {}
+var _sky_current: Dictionary = {}
+var _sky_goal: Dictionary = {}
+var _sky_beyond: bool = false
 var zoom: float = 20.0
 var eye_distance: float = 30.0
 
@@ -162,7 +168,7 @@ var _outside_open: float = 1.0
 func _init() -> void:
 	HeldNodes.own(self)
 	_skies_probe.resize(12)
-	_state_probe.resize(18)
+	_state_probe.resize(19)
 
 func _enter_tree() -> void:
 	RenderingServer.frame_pre_draw.connect(_fit_glow)
@@ -171,9 +177,12 @@ func _exit_tree() -> void:
 	RenderingServer.frame_pre_draw.disconnect(_fit_glow)
 
 func _fit_glow() -> void:
-	var viewport: Viewport = get_viewport()
-	var drawn := Vector2i(viewport.get_texture().get_size() * viewport.scaling_3d_scale)
-	GraphicsSettings.fit_glow(environment, drawn)
+	GraphicsSettings.fit_glow(environment, drawn_size(get_viewport()))
+
+static func drawn_size(viewport: Viewport) -> Vector2i:
+	var window := viewport as Window
+	var pixels: Vector2 = Vector2(window.size) if window != null else viewport.get_texture().get_size()
+	return Vector2i(pixels * viewport.scaling_3d_scale)
 
 func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("linear_output", 0.0 if RenderPath.srgb_output() else 1.0)
@@ -419,11 +428,15 @@ func _stand(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool
 	_ways_out.clear()
 	if wanted == BakedRooms.UNDERGROUND:
 		_ways_out.append_array(ways_outdoors(catalogue, id, closed_behind))
+	_ways_beyond.clear()
+	if mouth > 0.0:
+		_ways_beyond.append_array(ways_beyond(catalogue, id, closed_behind))
 	covered.clear()
 	if not _ways_out.is_empty():
 		covered.append_array(rooms_around(catalogue, id))
 	way_out = way_out_open()
 	level_out = not open_sides_of(_ways_out).is_empty()
+	_sky_beyond = sky_beyond()
 	_outside_seen_shut = sees_outside(wanted, mouth, looking_out, catalogue, id) or daylight == Daylight.FULL
 	outside_seen = level_out or _outside_seen_shut
 	gloom = gloom_of(catalogue, overlay, id) if wanted == BakedRooms.OPEN else 0.0
@@ -485,15 +498,47 @@ static func ways_outdoors(catalogue: MapCatalogue, id: String, behind: Callable)
 	for direction: String in _WAYS:
 		if not OutdoorWays.leads_outdoors(catalogue, id, direction):
 			continue
-		var back: String = BakedRooms.opposite(direction)
-		var door: bool = ExitRule.map_door(TypedRead.dict(catalogue.exits_of(id), direction))
-		for far: String in catalogue.known_targets(id, direction):
-			door = door or (id in catalogue.known_targets(far, back) and ExitRule.map_door(TypedRead.dict(catalogue.exits_of(far), back)))
-		found.append({"direction": direction, "door": door, "beside": OutdoorWays.shows_land_beside(catalogue, id, direction)})
+		found.append({"direction": direction, "door": doored(catalogue, id, direction), "beside": OutdoorWays.shows_land_beside(catalogue, id, direction)})
 	return found
+
+static func ways_beyond(catalogue: MapCatalogue, id: String, behind: Callable) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if catalogue == null or not catalogue.room_table.has(id) or OutdoorWays.sky_would_show_behind(catalogue, id, behind):
+		return found
+	for through: String in Grid.SIDES:
+		if WayRecords.side_concealed(catalogue, id, through):
+			continue
+		for far: String in catalogue.known_targets(id, through):
+			if far == id or not catalogue.room_table.has(far) or not OutdoorWays.stands_beside(catalogue, id, through, far):
+				continue
+			for way: Dictionary in ways_outdoors(catalogue, far, behind):
+				if str(way["direction"]) in Grid.SIDES:
+					way.merge({"from": far, "through": through, "through_door": doored(catalogue, id, through)})
+					found.append(way)
+	return found
+
+static func doored(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	var back: String = BakedRooms.opposite(direction)
+	var door: bool = ExitRule.map_door(TypedRead.dict(catalogue.exits_of(id), direction))
+	for far: String in catalogue.known_targets(id, direction):
+		door = door or (id in catalogue.known_targets(far, back) and ExitRule.map_door(TypedRead.dict(catalogue.exits_of(far), back)))
+	return door
 
 func way_out_open() -> bool:
 	return _ways_out.any(way_shows)
+
+func sky_beyond() -> bool:
+	return first_person and not looking_out and not way_out and _ways_beyond.any(way_shows)
+
+func sky_goal(open_now: Dictionary, wanted: Dictionary) -> Dictionary:
+	for key: String in SKY_KEYS:
+		_sky_goal[key] = wanted[key]
+	if _sky_beyond:
+		for key: String in ["zenith", "horizon", "exposure", "mist"]:
+			_sky_goal[key] = open_now[key]
+		_sky_goal["background"] = (open_now["background"] as Color).lerp(open_now["horizon"], BEYOND_GROUND)
+		_sky_goal["fog_color"] = open_now["horizon"]
+	return _sky_goal
 
 func open_sides() -> PackedInt32Array:
 	return open_sides_of(_ways_out) if sky == BakedRooms.UNDERGROUND else PackedInt32Array()
@@ -507,13 +552,18 @@ func open_sides_of(ways: Array[Dictionary]) -> PackedInt32Array:
 	return sides
 
 func way_shows(way: Dictionary) -> bool:
-	return not bool(way["door"]) or (door_open.is_valid() and bool(door_open.call(room, str(way["direction"]))))
+	return door_shows(str(way.get("from", room)), str(way["direction"]), bool(way["door"])) \
+			and door_shows(room, str(way.get("through", "")), bool(way.get("through_door", false)))
+
+func door_shows(id: String, direction: String, door: bool) -> bool:
+	return not door or (door_open.is_valid() and bool(door_open.call(id, direction)))
 
 func follow_ways_out() -> void:
-	if _ways_out.is_empty():
+	if _ways_out.is_empty() and _ways_beyond.is_empty():
 		return
 	way_out = way_out_open()
 	level_out = not open_sides_of(_ways_out).is_empty()
+	_sky_beyond = sky_beyond()
 	outside_seen = level_out or _outside_seen_shut
 
 static func sees_outside(wanted: String, share: float, looks_out: bool, catalogue: MapCatalogue, id: String) -> bool:
@@ -535,7 +585,7 @@ static func own_daylight(wanted: String, catalogue: MapCatalogue, overlay: MapOv
 	if told is bool:
 		return Daylight.FULL if told else Daylight.NONE
 	var roof: String = BakedRooms.roof_state(catalogue, id)
-	if not roof.is_empty() and roof != BakedRooms.WHOLE:
+	if BuildingIndex.roofless(catalogue, id) or not roof.is_empty() and roof != BakedRooms.WHOLE:
 		return Daylight.FULL
 	return Daylight.WINDOW if windows.is_valid() and bool(windows.call(catalogue, overlay, id)) else Daylight.NONE
 
@@ -560,6 +610,7 @@ func snap(wanted: String) -> void:
 	_mume_daylight = day_share(outdoor(0.0))
 	follow_daylight(open_now)
 	current = target(sky, open_now).duplicate()
+	_sky_current = sky_goal(open_now, current).duplicate()
 	_outside_sun = outside_sun(open_now, current)
 	_outside_open = 1.0 if open_sun_outside() else 0.0
 	_outside_share = 1.0 if outside_seen else 0.0
@@ -733,6 +784,7 @@ func advance(delta: float) -> void:
 	_outside_share = eased(_outside_share, 1.0 if outside_seen else 0.0, weight)
 	if current != wanted:
 		ease_current(wanted, weight)
+	ease_toward(_sky_current, sky_goal(open_now, wanted), weight)
 	follow_light_direction(delta)
 	_lamp_weight = clampf(1.0 - exp(-LAMP_RESPONSE * delta), 0.0, 1.0)
 	if _warm_view != null or _time - _applied_at >= REFRESH or (unlike_applied() and _moved()):
@@ -745,15 +797,18 @@ static func eased(from: float, to: float, weight: float) -> float:
 	return to if absf(next - to) <= SETTLED else next
 
 func ease_current(wanted: Dictionary, weight: float) -> void:
+	ease_toward(current, wanted, weight)
+
+static func ease_toward(held: Dictionary, wanted: Dictionary, weight: float) -> void:
 	for key: String in wanted:
-		if not current.has(key):
-			current[key] = wanted[key]
-		elif current[key] is Color:
+		if not held.has(key):
+			held[key] = wanted[key]
+		elif held[key] is Color:
 			var goal: Color = wanted[key]
-			var next: Color = (current[key] as Color).lerp(goal, weight)
-			current[key] = goal if next.is_equal_approx(goal) else next
+			var next: Color = (held[key] as Color).lerp(goal, weight)
+			held[key] = goal if next.is_equal_approx(goal) else next
 		else:
-			current[key] = eased(float(current[key]), float(wanted[key]), weight)
+			held[key] = eased(float(held[key]), float(wanted[key]), weight)
 
 const STEADY: float = 0.001
 const STEADY_FLOOR: float = 0.0001
@@ -768,6 +823,8 @@ var _applied_over_country: bool = false
 var _applied_over_void: bool = false
 var _applied_way_out: bool = false
 var _applied_level_out: bool = false
+var _applied_sky_beyond: bool = false
+var _applied_sky_current: Dictionary = {}
 var _applied_burst: float = 0.0
 var _lamps_bearer := Vector3(INF, INF, INF)
 var _lamps_under: float = -1.0
@@ -848,10 +905,11 @@ func probe_state() -> void:
 	_state_probe[15] = 1.0 if over_void else 0.0
 	_state_probe[16] = 1.0 if way_out else 0.0
 	_state_probe[17] = 1.0 if level_out else 0.0
+	_state_probe[18] = 1.0 if _sky_beyond else 0.0
 
 func unlike_applied() -> bool:
 	probe_state()
-	return sky != _applied_sky or _state_probe != _applied_inputs or hours != _applied_hours or mix != _applied_mix or current != _applied_current
+	return sky != _applied_sky or _state_probe != _applied_inputs or hours != _applied_hours or mix != _applied_mix or current != _applied_current or _sky_current != _applied_sky_current
 
 func _state() -> PackedFloat64Array:
 	states_made += 1
@@ -860,18 +918,20 @@ func _state() -> PackedFloat64Array:
 		default_vector.x, default_vector.y, default_vector.z, RenderPath.sun_gain(), hours["daylight"], hours["twilight"], hours["warmth"],
 		hours["moon"], mix["cloud"], mix["rain"], mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"],
 		1.0 if atmosphere_enhanced else 0.0, 1.0 if land_natural else 0.0])
-	for key: String in current:
-		var value: Variant = current[key]
-		if value is Color:
-			var colour: Color = value
-			out.append_array([colour.r, colour.g, colour.b, colour.a])
-		else:
-			out.append(float(value))
+	for held: Dictionary in [current, _sky_current]:
+		for key: String in held:
+			var value: Variant = held[key]
+			if value is Color:
+				var colour: Color = value
+				out.append_array([colour.r, colour.g, colour.b, colour.a])
+			else:
+				out.append(float(value))
 	return out
 
 func _moved() -> bool:
 	if sky != _applied_sky or in_instance != _applied_instance or looking_out != _applied_looking_out or over_country != _applied_over_country or over_void != _applied_over_void \
-			or way_out != _applied_way_out or level_out != _applied_level_out:
+			or way_out != _applied_way_out or level_out != _applied_level_out \
+			or _sky_beyond != _applied_sky_beyond:
 		return true
 	var now: PackedFloat64Array = _state()
 	if now.size() != _applied_state.size():
@@ -893,6 +953,8 @@ func _remember_applied() -> void:
 	_applied_over_void = over_void
 	_applied_way_out = way_out
 	_applied_level_out = level_out
+	_applied_sky_beyond = _sky_beyond
+	_applied_sky_current = _sky_current.duplicate()
 	probe_state()
 	_applied_inputs = _state_probe.duplicate()
 	_applied_hours = hours.duplicate()
@@ -918,7 +980,7 @@ func process_frame_work(delta: float) -> void:
 	warm_step(delta)
 
 const WARM_AT := Vector3(0.0, -3000.0, 0.0)
-const WARM_FIRST: Array[String] = ["terrain_floor.gdshader", "terrain_floor_cut.gdshader",
+const WARM_FIRST: Array[String] = ["terrain_floor.gdshader", "terrain_floor_cut.gdshader", "terrain_floor_over.gdshader",
 	"palette.gdshader", "palette_fade.gdshader", "palette_both.gdshader", "palette_canopy.gdshader", "water_surface.gdshader", "water_surface_ssr.gdshader",
 	"water_reach.gdshader", "water_reach_ssr.gdshader"]
 static var _warmed: bool = false
@@ -1341,6 +1403,8 @@ func weather_presence() -> float:
 
 func apply() -> void:
 	shown = current.duplicate()
+	sky_view = shown.duplicate()
+	sky_view.merge(_sky_current, true)
 	var burst: float = flash * float(shown.get("exposure", 0.0))
 	var outside: float = _outside_sun
 	var rock: float = float(shown["sun"])
@@ -1417,7 +1481,7 @@ func apply_sky(burst: float) -> void:
 	var state: Dictionary = _sky_state
 	var known: bool = clock != null and clock.known()
 	var fullness: float = clock.moon_fullness() if known else 0.0
-	state["shown"] = shown
+	state["shown"] = sky_view
 	state["flash"] = burst
 	state["daylight"] = hours["daylight"]
 	state["warmth"] = hours["warmth"]
@@ -1486,7 +1550,7 @@ func _lay_fog() -> void:
 		return
 	if in_instance:
 		environment.fog_mode = Environment.FOG_MODE_DEPTH
-		var sky_shown: bool = looking_out or (way_out and first_person)
+		var sky_shown: bool = looking_out or ((way_out or _sky_beyond) and first_person)
 		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not looking_out and not level_out
 		if atmosphere_enhanced and sky == BakedRooms.OPEN and not deep:
 			environment.fog_light_color = shown["horizon"]

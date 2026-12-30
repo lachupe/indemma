@@ -74,7 +74,7 @@ var input_field := LineEdit.new()
 var press_button := Button.new()
 var context_picker := OptionButton.new()
 var trigger_picker := OptionButton.new()
-var combo_hint := HudStyle.text("Tip: use + for two-key combos (e.g. W+E fires when both release).", HudStyle.TINY_SIZE, &"text_dim")
+var combo_hint := HudStyle.text("Tip: use + for two-key combos (e.g. hold W, tap E: W+E fires as E is let go).", HudStyle.TINY_SIZE, &"text_dim")
 var command_head := HudStyle.text("Commands: one step a line", HudStyle.TINY_SIZE, &"text_dim")
 var command_field := CodeEdit.new()
 var syntax_label := HudStyle.text("", HudStyle.TINY_SIZE, &"good")
@@ -119,6 +119,7 @@ func _init() -> void:
 	body.add_child(master_column())
 	body.add_child(detail_column())
 	slots_page.visible = false
+	slots_page.key_asked.connect(start_slot_capture)
 	slots_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	workspace.add_child(slots_page)
 	column.add_child(foot)
@@ -206,6 +207,7 @@ func master_column() -> VBoxContainer:
 	count_label.name = "Count"
 	master.add_child(count_label)
 	layers_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layers_note.mouse_filter = Control.MOUSE_FILTER_PASS
 	master.add_child(layers_note)
 	return master
 
@@ -477,11 +479,20 @@ static func profile_words(origin: String) -> String:
 static func own(origin: String) -> bool:
 	return origin == "core" or origin.begins_with("character:")
 
-static func summary(command: String) -> String:
+static func summary(command: String, search: String = "") -> String:
 	var steps: PackedStringArray = lines_of(command)
 	if steps.size() <= 1:
 		return command
-	return "%d lines · %s" % [steps.size(), steps[0].strip_edges()]
+	var wanted: PackedStringArray = RuleRows.search_words(search)
+	var told: String = steps[0]
+	var most: int = 0
+	for step: String in steps:
+		var text: String = RuleRows.searchable(step)
+		var found: int = Array(wanted).filter(func(word: String) -> bool: return word in text).size()
+		if found > most:
+			most = found
+			told = step
+	return "%d lines · %s" % [steps.size(), told]
 
 static func lines_of(command: String) -> PackedStringArray:
 	var out: PackedStringArray = []
@@ -519,7 +530,9 @@ func refresh() -> void:
 		for entry: Dictionary in bindings.taken():
 			if str(entry["layer"]) != "system":
 				layers.append("%s: %s, was %s (%s)" % [entry["input"], entry["by"], entry["from"], shown_source(str(entry["layer"]))])
-	layers_note.text = "Your bindings over the built-in ones: " + " · ".join(layers) if not layers.is_empty() else ""
+	layers_note.text = "%d of your keys replace%s a built-in one, marked \"over built-in\" under From (point here for the list)." % [layers.size(),
+		"s" if layers.size() == 1 else ""] if not layers.is_empty() else ""
+	layers_note.tooltip_text = "\n".join(layers)
 	layers_note.visible = not layers.is_empty()
 	foot.visible = binding_tab
 	fill_table()
@@ -627,7 +640,7 @@ func fill_table() -> void:
 		var command: String = str(row[2])
 		var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
 		var off: bool = not action.is_empty() and not bool(action.get("on", true))
-		item.set_text(1, summary(command) if not command.is_empty() or tab != "bindings" else "(unbound)")
+		item.set_text(1, summary(command, filter.text) if not command.is_empty() or tab != "bindings" else "(unbound)")
 		var covered: String = built_in_under(str(row[RuleRows.INFO]["key"])) if tab == "bindings" and over.is_empty() \
 			and str(row[3]) != "system" else ""
 		item.set_text(2, shown_source(str(row[3])) + (", over built-in" if not covered.is_empty() else ""))
@@ -1161,9 +1174,18 @@ func start_capture() -> void:
 	save_button.text = "Save"
 	note.text = "The next key or mouse button is taken as the input."
 
+func start_slot_capture() -> void:
+	capturing = true
+	slots_page.key_button.text = SlotsPage.KEY_WAIT_WORDS
+
 func _input(event: InputEvent) -> void:
 	if not capturing or not is_visible_in_tree():
 		capturing = capturing and is_visible_in_tree()
+		return
+	if tab == "slots" and is_capture_left(event):
+		if event is InputEventKey:
+			get_viewport().set_input_as_handled()
+		end_capture()
 		return
 	if event is InputEventKey and event.is_pressed() and not event.is_echo():
 		get_viewport().set_input_as_handled()
@@ -1175,7 +1197,7 @@ func _input(event: InputEvent) -> void:
 			note.text = "That key has no name a binding can use (%s); press another." % KeysDialog.key_label(key)
 			return
 		end_capture()
-		take(written)
+		captured(written)
 	elif event is InputEventMouseButton and event.is_pressed():
 		get_viewport().set_input_as_handled()
 		var written: String = InputBindings.of_mouse(event)
@@ -1183,11 +1205,25 @@ func _input(event: InputEvent) -> void:
 			note.text = "That mouse button has no name a binding can use; press another."
 			return
 		end_capture()
+		captured(written)
+
+static func is_capture_left(event: InputEvent) -> bool:
+	var click := event as InputEventMouseButton
+	if click != null:
+		return click.pressed and click.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
+	var key := event as InputEventKey
+	return key != null and key.pressed and key.keycode == KEY_ESCAPE
+
+func captured(written: String) -> void:
+	if tab == "slots":
+		slots_page.take_key(written)
+	else:
 		take(written)
 
 func end_capture() -> void:
 	capturing = false
 	press_button.text = "Press…"
+	slots_page.key_button.text = SlotsPage.KEY_WORDS
 
 static func key_input(key: InputEventKey) -> String:
 	var code: Key = key.keycode if key.keycode != KEY_NONE else key.physical_keycode

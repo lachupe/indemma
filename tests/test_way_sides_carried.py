@@ -145,6 +145,138 @@ class Carried(unittest.TestCase):
             with self.assertRaises(ValueError):
                 way_records.set_walls(doc, {row["key"]: bad})
 
+    def test_a_seat_on_a_model_row_is_the_side_stages_own_field(self):
+        faces = {"a": {"room": "1", "dir": "east", "frame": "world", "wall": "course:fence"},
+                 "b": {"room": "2", "dir": "west", "frame": "space:x", "wall": "model:space:x"}}
+        row = {"drawer": "model:space:x", "kind": "door", "faces": faces}
+        got = json.loads(json.dumps(row))
+        got["faces"]["a"]["seat"] = "line"
+        self.assertEqual(way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": got}}), [])
+
+    def seated(self, secret=False, gate=False, own=False, course="course:fence", **ans):
+        row = {"key": "k", "drawer": "model:space:x", "kind": "door", "states": ["closed", "open"], "leaf": {"kind": "door", "size": [1.2, 2.2]},
+               "faces": {"a": {"room": "1", "dir": "east", "frame": "world", "window": {}},
+                         "b": {"room": "2", "dir": "west", "frame": "space:x", "window": {}}}}
+        if secret:
+            row["faces"]["b"]["secret"] = True
+        doc = {"sides": {"schema": 1, "rows": {"k": json.loads(json.dumps(row))}}}
+        answers = {"k": dict({"faces": {"a": {"wall": course, "depth": 0.6}, "b": {"wall": "model:space:x", "depth": 0.6}},
+                              "own_door": {"a": own, "b": False}, "asks_gate": gate}, **ans)}
+        way_records.set_walls(doc, answers)
+        got = doc["sides"]["rows"]["k"]
+        self.assertEqual(way_records.set_walls(doc, answers), 0, "a second stamp changes nothing")
+        self.assertNotIn("seat", got["faces"]["b"], "the face inside the building takes no seat")
+        return row, got
+
+    def test_every_outer_face_of_a_models_door_says_what_stands_on_it(self):
+        for kwargs, seat in (({"own": True}, "open"), ({"own": False}, "front"), ({"own": False, "gate": True}, "line"),
+                             ({"own": True, "gate": True}, "line"), ({"own": False, "gate": True, "course": "land"}, "front")):
+            row, got = self.seated(**kwargs)
+            self.assertEqual(got["faces"]["a"]["seat"], seat, kwargs)
+            self.assertEqual(way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": got}}), [], kwargs)
+
+    def test_the_gate_in_a_line_is_a_field_gate_never_the_house_door(self):
+        arch = {"width": 2.75, "height": 3.4, "shape": "arch", "depth": 1.3}
+        row = {"key": "k", "drawer": "model:space:x", "kind": "door", "states": ["closed", "open"], "by": {},
+               "leaf": {"kind": "kit", "material": "timber", "size": [2.75, 3.4], "opening": arch,
+                        "per_face": {"a": {"model": {"file": "res://assets/a/house_door.glb"}}, "b": {}}},
+               "faces": {"a": {"room": "1", "dir": "east", "frame": "world", "window": {"width": 2.75, "height": 3.4}},
+                         "b": {"room": "2", "dir": "west", "frame": "space:x", "window": {"width": 2.75, "height": 3.4}}}}
+        doc = {"sides": {"schema": 1, "rows": {"k": json.loads(json.dumps(row))}}}
+        answers = {"k": {"faces": {"a": {"wall": "land", "depth": 0.0}, "b": {"wall": "course:fence", "depth": 0.6}},
+                         "own_door": {"a": False, "b": False}, "asks_gate": True}}
+        way_records.set_walls(doc, answers)
+        got = doc["sides"]["rows"]["k"]
+        self.assertEqual(way_records.set_walls(doc, answers), 0, "a second stamp changes nothing")
+        self.assertEqual(got["faces"]["a"]["seat"], "line")
+        self.assertEqual(got["leaf"]["per_face"]["a"], {"kind": "field_gate", "material": "timber", "size": [2.75, 1.4],
+                                                        "opening": {"width": 2.75, "height": 1.4, "shape": "open", "depth": 1.3}})
+        self.assertEqual(got["faces"]["a"]["window"]["height"], 1.4)
+        self.assertEqual(way_rules.drifted({"schema": 1, "rows": {"k": row}}, {"schema": 1, "rows": {"k": got}}), [])
+
+    def two_on_a_line(self, secret=False):
+        def row(key, drawer, face_a, face_b):
+            return {"key": key, "drawer": drawer, "kind": "door", "states": ["closed", "open"], "by": {},
+                    "leaf": {"kind": "timber_gate", "material": "timber", "size": [2.7, 3.4]}, "faces": {"a": face_a, "b": face_b}}
+
+        yard = row("y", "model:space:x", {"room": "1", "dir": "east", "frame": "world", "window": {}},
+                   {"room": "2", "dir": "west", "frame": "space:x", "window": {}})
+        farm = row("f", "way_object", {"room": "3", "dir": "east", "frame": "space:y", "window": {}},
+                   {"room": "4", "dir": "west", "frame": "world", "window": {}})
+        if secret:
+            farm["faces"]["b"]["secret"] = True
+        rows = {"y": yard, "f": farm}
+        doc = {"sides": {"schema": 1, "rows": json.loads(json.dumps(rows))}}
+        answers = {"y": {"faces": {"a": {"wall": "course:fence", "depth": 0.6}, "b": {"wall": "model:space:x", "depth": 0.6}},
+                         "own_door": {"a": False, "b": False}, "asks_gate": True, "back": {"a": ["f", "b"]}},
+                   "f": {"faces": {"a": {"wall": "kit", "depth": 0.6}, "b": {"wall": "course:drystone_wall", "depth": 0.6}},
+                         "back": {"b": ["y", "a"]}}}
+        way_records.set_walls(doc, answers)
+        got = doc["sides"]["rows"]
+        self.assertEqual(way_records.set_walls(doc, answers), 0, "a second stamp changes nothing")
+        return rows, got
+
+    def test_the_way_behind_a_gate_in_the_line_hangs_nothing_on_it(self):
+        rows, got = self.two_on_a_line()
+        far = got["f"]["faces"]["b"]
+        self.assertEqual((far.get("seat"), far.get("leafless")), ("behind", True))
+        self.assertNotIn("leafless", got["f"]["faces"]["a"])
+        self.assertNotIn("leafless", got["y"]["faces"]["a"])
+        self.assertEqual(got["y"]["faces"]["a"].get("follows"), {"room": "4", "dir": "west"}, "the gate opens with the way behind it too")
+        self.assertEqual(way_rules.drifted({"schema": 1, "rows": rows}, {"schema": 1, "rows": got}), [])
+
+    def test_a_hidden_way_behind_a_gate_is_left_alone(self):
+        got = self.two_on_a_line(secret=True)[1]
+        far = got["f"]["faces"]["b"]
+        self.assertNotIn("follows", got["y"]["faces"]["a"], "a gate that moved with a hidden way would give it away")
+        self.assertNotIn("seat", far)
+        self.assertNotIn("leafless", far)
+
+    def test_two_ways_stand_back_to_back_where_their_world_faces_share_a_stretch(self):
+        from bake.side_pieces import side_pieces as sp
+        rooms = {"1": {"x": 4, "y": 7, "z": 0}, "2": {"x": 5, "y": 7, "z": 0}, "3": {"x": 5, "y": 7, "z": 1}}
+
+        def row(room, side):
+            return {"faces": {"a": {"room": room, "dir": side, "frame": "world"}, "b": {"room": "9", "dir": "west", "frame": "space:x"}}}
+
+        self.assertEqual(sp.line_backs(rooms, {"y": row("1", "east"), "f": row("2", "west")}), {"y": {"a": ["f", "a"]}, "f": {"a": ["y", "a"]}})
+        self.assertEqual(sp.line_backs(rooms, {"y": row("1", "east"), "f": row("3", "west")}), {}, "another storey")
+
+    def test_a_way_with_no_model_at_it_takes_no_seat_but_the_gate_in_the_line(self):
+        self.assertNotIn("seat", self.seated(own=None)[1]["faces"]["a"])
+        self.assertEqual(self.seated(own=None, gate=True)[1]["faces"]["a"]["seat"], "line")
+
+    def test_a_hidden_way_takes_no_seat(self):
+        self.assertNotIn("seat", self.seated(secret=True)[1]["faces"]["a"])
+
+    def test_a_building_has_its_own_door_by_its_front_leaf_or_its_hole(self):
+        from bake.room_rules import model_doors
+        from bake.shared import outer_crowns
+        cabin, stables = "res://assets/props/meshy-houses/Small_Cabin.glb", "res://assets/props/meshy-mapedits-b/Stables_Wooden_Hamlet.glb"
+        edges = [{"key": "k", "portal": {}, "door": {"read": "gate"}}, {"key": "h", "portal": {"hole": {"size": 1}}}]
+        gem = way_records.gem_doors({"space": "space:x", "laid": True, "drawn": True, "leaves": [{"room": "7", "direction": "west"}]})
+        faces = model_doors.Faces({"models": {"1": cabin, "2": stables}, "edges": edges}, gem)
+        out = {"room": "8", "dir": "west"}
+        self.assertEqual([faces.has_own_door("k", room, "space:x", out) for room in ("1", "2", "3")], [True, True, None],
+                         "a leaf of its own, a painted door, no model at this way")
+        open_faced = model_doors.Faces({"models": {"4": "res://assets/props/meshy-ks2/Tower_Small_Elven.glb"}, "edges": []})
+        self.assertIs(open_faced.has_own_door("k", "4", "space:x", out), False, "an open doorway")
+        self.assertTrue(faces.has_own_door("k", "2", "space:x", {"room": "7", "dir": "west"}), "the gem in its socket hangs a leaf there")
+        self.assertIs(faces.has_own_door("k", "3", "space:x", {"room": "7", "dir": "east"}), None)
+        self.assertTrue(faces.has_own_door("h", "3", "space:x", out), "a hole with no model draws its own door")
+        self.assertTrue(faces.has_own_door("k", "2", sorted(outer_crowns.crowned())[0], out), "a crown draws its own door")
+        self.assertEqual((faces.asks_gate("k"), faces.asks_gate("h")), (True, False))
+
+    def test_a_kit_house_that_hangs_a_leaf_has_its_own_door(self):
+        from bake.room_rules import model_doors
+        faces = model_doors.Faces({"models": {}, "edges": []})
+        out = {"room": "118836", "dir": "east"}
+        self.assertTrue(faces.has_own_door("k", "119163", "space:the-guardroom-by-the-covered-bridge", out))
+        self.assertIs(faces.has_own_door("k", "1", "space:broken-hilltop", out), None, "a kit house with no leaf is no model to hang on")
+        planned, hut = {"room": "101788", "dir": "south"}, "space:a-farmer-s-hut"
+        self.assertTrue(faces.has_own_door("101788:south|101801:north", "101801", hut, planned))
+        self.assertIs(faces.has_own_door("k", "101801", hut, planned), None, "the plan hangs one way's leaf, not this one's")
+
     def test_the_square_candidate_is_the_row_only_where_the_shell_takes_the_edge(self):
         arch, square = {"width": 2.7, "height": 3.4, "shape": "arch", "depth": 0.6}, {"width": 1.9, "height": 3.4, "shape": "square", "depth": 0.6}
         model, was = {"file": "res://assets/a/square.glb"}, {"file": "res://assets/a/arch.glb"}

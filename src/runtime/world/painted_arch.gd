@@ -25,7 +25,7 @@ static func face_on(catalogue: MapCatalogue, edge: String) -> Array:
 
 static func shown_on(catalogue: MapCatalogue, edge: String) -> bool:
 	var face := face_on(catalogue, edge)
-	return not face.is_empty() and catalogue.house_shut(HouseKitRoofs.house_seen(catalogue, str(face[0])))
+	return not face.is_empty() and HouseDoor.house_shut(catalogue, HouseKitRoofs.house_seen(catalogue, str(face[0])))
 
 static func of_side(pieces: SidePieces, catalogue: MapCatalogue, edge: String, tile: Vector4i) -> PaintedArch:
 	var face := face_on(catalogue, edge)

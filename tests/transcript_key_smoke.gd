@@ -81,6 +81,30 @@ func run() -> void:
 		await ctrl_tap(KEY_L)
 		check(hud.view_mode == "log", "full %s: a tap goes back: %s" % [full, hud.view_mode])
 
+	var usual: Vector2i = root.size
+	root.size = Vector2i(950, 1153)
+	hud.layout(Vector2(950.0, 1153.0))
+	await settle(3)
+	for typing: bool in [false, true]:
+		if typing:
+			app.console.input.grab_focus()
+		else:
+			root.gui_release_focus()
+		await settle(2)
+		await ctrl_tap(KEY_L)
+		check(hud.view_mode == "transcript" and app.console.visible,
+			"on a narrow upright window, typing %s, Ctrl+L opens the Transcript: %s" % [typing, hud.view_mode])
+		await ctrl_tap(KEY_L)
+		check(hud.view_mode == "log", "typing %s: and back: %s" % [typing, hud.view_mode])
+		for wanted: String in ["transcript", "log"]:
+			await app.game_hands.press_keys("Ctrl+L")
+			await settle(3)
+			check(hud.view_mode == wanted and not Input.is_key_pressed(KEY_CTRL),
+				"typing %s, the driver's key Ctrl+L goes to %s as a keyboard's does, and lets Ctrl go: %s" % [typing, wanted, hud.view_mode])
+	root.size = usual
+	hud.layout()
+	await settle(3)
+
 	typed("#mode transcript")
 	await settle()
 	check(hud.view_mode == "transcript", "#mode transcript opens it: %s" % hud.view_mode)

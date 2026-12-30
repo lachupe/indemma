@@ -1,10 +1,11 @@
 class_name OrbitRig
 extends Node3D
 
-signal room_context_requested(screen_position: Vector2)
+signal right_clicked(screen_position: Vector2)
 signal middle_clicked(point: Vector2)
+signal zoom_requested(wanted_size: float, was_size: float)
 var pointer: CameraPointer
-var room_context_enabled: bool = false
+var right_click_enabled: bool = false
 var look: MouseLook = null
 var touchpad_gestures: bool = true
 var alt_left_orbit: bool = true
@@ -27,6 +28,23 @@ const FOLLOW_RESPONSE: float = 12.0
 const FOLLOW_RESPONSE_NEAR: float = 22.0
 const FOLLOW_NEAR_SIZE: float = 21.0
 const FOLLOW_FAR_SIZE: float = 36.0
+const ZOOM_RATE: float = 23.0
+const ZOOM_THERE: float = 0.005
+const PACE_LEAD_MAX_ROOMS: float = 0.4
+const PACE_LEAD_SECONDS: float = 0.12
+const PACE_LEAD_RATE: float = 8.0
+const PACE_FOLLOW_RATE: float = 8.0
+const PACE_TETHER_ROOMS: float = 0.45
+const VIEW_SHARE_MOST: float = 0.3
+const VIEW_HOLD_RATE: float = 6.0
+var follow_tighten: bool = true
+var zoom_settled: bool = true
+var _zoom_goal: float = -1.0
+var pace_velocity := Vector3.ZERO
+var pace_smooth_enabled: bool = true
+var _pace_lead := Vector3.ZERO
+var _view_hold: float = 0.0
+var body_step := Vector3.ZERO
 ## The closest the wheel takes the high view, at full size (room_scale); third person's is ThirdPersonCamera.CLOSEST
 ## (closest()).
 const CLOSEST: float = 8.0
@@ -214,6 +232,11 @@ func _ready() -> void:
 func reset() -> void:
 	follow_enabled = false
 	pace_weight = 0.0
+	pace_velocity = Vector3.ZERO
+	body_step = Vector3.ZERO
+	_view_hold = 0.0
+	_pace_lead = Vector3.ZERO
+	_zoom_goal = -1.0
 	_glide_seconds = 0.0
 	focus = Vector3(0, 0.4, 0)
 	yaw = 0.0
@@ -226,12 +249,18 @@ func reset() -> void:
 ## Follows `target`, easing onto it (FOLLOW_RESPONSE), or with `snap` there at once: a cut. Either takes over
 ## from a glide under way.
 func follow(target: Node3D, snap: bool = false) -> void:
+	if not snap and target != follow_target:
+		focus = kept_in_view(focus)
+		_view_hold = 0.0
 	follow_target = target
 	follow_enabled = true
 	_glide_seconds = 0.0
 	if snap:
 		focus = target.global_position + follow_offset()
+		_view_hold = 1.0
 		pace_weight = 0.0
+		_pace_lead = Vector3.ZERO
+		_zoom_goal = -1.0
 		_keep_cut = true
 		update_camera()
 
@@ -240,8 +269,10 @@ func follow(target: Node3D, snap: bool = false) -> void:
 ## an arrow, which cut there at once as a relocation does ("Following an arrow-connected exit is instant, no
 ## camera delay", the user, 2026-09-30). A target that moves meanwhile is followed where it goes.
 func glide(target: Node3D, seconds: float) -> void:
+	_glide_from = kept_in_view(focus)
+	_view_hold = 0.0
 	follow(target)
-	_glide_from = focus
+	_pace_lead = Vector3.ZERO
 	_glide_seconds = maxf(seconds, 0.001)
 	_glide_time = 0.0
 
@@ -249,13 +280,31 @@ func glide(target: Node3D, seconds: float) -> void:
 func gliding() -> bool:
 	return _glide_seconds > 0.0
 
+func zoom_easing() -> bool:
+	return _zoom_goal > 0.0 and absf(camera.size - _zoom_goal) > ZOOM_THERE
+
+func zoom_target() -> float:
+	return _zoom_goal if _zoom_goal > 0.0 else camera.size
+
+func pace_lead() -> Vector3:
+	return _pace_lead
+
+func ease_zoom_to(size: float) -> void:
+	_zoom_goal = clampf(size, closest(), max_zoom)
+
+func snap_zoom(size: float) -> void:
+	_zoom_goal = -1.0
+	camera.size = size
+	update_camera()
+
 ## How near the focus must be to the point over what the camera follows for the camera to be at rest (at_rest()).
 const REST_DISTANCE: float = 0.01
 
 ## Whether the camera stands where it is going (the capture console's camera_settled, FEAT.355): no glide under way, the
 ## land's keep eased in, and the focus on the point over what it follows.
 func at_rest() -> bool:
-	if gliding() or keep_lift != _keep_want.x or keep_share != _keep_want.y:
+	if gliding() or zoom_easing() or not zoom_settled or _pace_lead.length() > REST_DISTANCE \
+			or keep_lift != _keep_want.x or keep_share != _keep_want.y:
 		return false
 	if follow_enabled and is_instance_valid(follow_target):
 		return focus.distance_to(follow_target.global_position + follow_offset()) < REST_DISTANCE
@@ -266,6 +315,8 @@ func follow_offset() -> Vector3:
 	return FOLLOW_OFFSET * room_scale
 
 func follow_response() -> float:
+	if third or not follow_tighten:
+		return FOLLOW_RESPONSE
 	return clampf(remap(camera.size / maxf(room_scale, 0.001), FOLLOW_NEAR_SIZE, FOLLOW_FAR_SIZE, FOLLOW_RESPONSE_NEAR, FOLLOW_RESPONSE), FOLLOW_RESPONSE, FOLLOW_RESPONSE_NEAR)
 
 func resume_follow() -> void:
@@ -278,21 +329,49 @@ func _process(delta: float) -> void:
 	FrameBudget.end(&"world.camera_rig")
 
 func process_frame_work(delta: float) -> void:
-	var easing: bool = keep_lift != _keep_want.x or keep_share != _keep_want.y
+	var changed: bool = keep_lift != _keep_want.x or keep_share != _keep_want.y
 	keep_ease(delta)
+	if _zoom_goal > 0.0:
+		camera.size = lerpf(camera.size, _zoom_goal, 1.0 - exp(-ZOOM_RATE * delta))
+		if absf(camera.size - _zoom_goal) <= ZOOM_THERE:
+			camera.size = _zoom_goal
+			_zoom_goal = -1.0
+		changed = true
 	if follow_enabled and is_instance_valid(follow_target):
-		var desired: Vector3 = follow_target.global_position + follow_offset()
+		var desired: Vector3 = follow_target.global_position + follow_offset() + (body_step if holds_view() else Vector3.ZERO)
+		_view_hold = lerpf(_view_hold, 1.0, 1.0 - exp(-VIEW_HOLD_RATE * delta)) if holds_view() else 0.0
 		if _glide_seconds > 0.0:
 			_glide_time += delta
 			var through: float = clampf(_glide_time / _glide_seconds, 0.0, 1.0)
 			focus = _glide_from.lerp(desired, smoothstep(0.0, 1.0, through))
 			if through >= 1.0:
 				_glide_seconds = 0.0
+		elif not third and follow_tighten and pace_smooth_enabled and pace_velocity.length() > 0.5:
+			var flat_vel := Vector3(pace_velocity.x, 0.0, pace_velocity.z)
+			var max_lead: float = PACE_LEAD_MAX_ROOMS * Grid.SIZE * room_scale
+			var want_lead: Vector3 = (flat_vel * PACE_LEAD_SECONDS).limit_length(max_lead)
+			_pace_lead = _pace_lead.lerp(want_lead, 1.0 - exp(-PACE_LEAD_RATE * delta))
+			var goal: Vector3 = desired + _pace_lead
+			focus += flat_vel * delta
+			focus = focus.lerp(goal, 1.0 - exp(-PACE_FOLLOW_RATE * delta))
+			var off := Vector2(focus.x - goal.x, focus.z - goal.z)
+			var tether: float = PACE_TETHER_ROOMS * Grid.SIZE * room_scale
+			if off.length() > tether:
+				off = off.normalized() * tether
+				focus.x = goal.x + off.x
+				focus.z = goal.z + off.y
 		else:
-			focus = focus.lerp(desired, 1.0 - exp(-follow_response() * delta))
+			if _pace_lead.length() > 0.0:
+				_pace_lead = _pace_lead.lerp(Vector3.ZERO, 1.0 - exp(-PACE_LEAD_RATE * delta))
+				if _pace_lead.length() < 0.005:
+					_pace_lead = Vector3.ZERO
+			focus = focus.lerp(desired + _pace_lead, 1.0 - exp(-follow_response() * delta))
 		update_camera()
-	elif easing:
-		update_camera()
+	else:
+		_pace_lead = Vector3.ZERO
+		_view_hold = 0.0
+		if changed:
+			update_camera()
 
 ## Moves the lift and the share towards what the land last asked for: quickly where it asks for more (KEEP_TAKE),
 ## slowly where it asks for less (KEEP_RELEASE).
@@ -356,22 +435,48 @@ func keep_asked() -> Array:
 	return [] if _keep_for.size() < 3 else [_keep_at, float(_keep_for[2])]
 
 func settle_keep() -> void:
+	_zoom_goal = -1.0
 	_keep_cut = true
 	_keep_for = []
 	update_camera()
 
-## Where the camera looks: the focus, drawn towards where the pace would have it while following.
 func look_point() -> Vector3:
 	if not follow_enabled or pace_weight <= 0.0:
-		return focus
-	return focus.lerp(Vector3(pace_look.x, focus.y, pace_look.z), clampf(pace_weight, 0.0, 1.0))
+		return kept_in_view(focus)
+	return kept_in_view(focus.lerp(Vector3(pace_look.x, focus.y, pace_look.z), clampf(pace_weight, 0.0, 1.0)))
+
+func holds_view() -> bool:
+	return follow_enabled and follow_tighten and not third and _glide_seconds <= 0.0 and is_instance_valid(follow_target)
+
+func kept_in_view(point: Vector3) -> Vector3:
+	if _view_hold <= 0.0 or not holds_view() or not is_inside_tree():
+		return point
+	var body: Vector3 = follow_target.global_position + body_step + follow_offset()
+	var right := Vector3(cos(yaw), 0.0, -sin(yaw))
+	var back := Vector3(sin(yaw), 0.0, cos(yaw))
+	var window: Vector2 = get_viewport().get_visible_rect().size
+	var half_high: float = distance_for(camera.size) * keep_share * tan(deg_to_rad(camera.fov) * 0.5)
+	var half_wide: float = half_high * window.x / maxf(window.y, 1.0)
+	var half_deep: float = half_high / maxf(sin(pitch), 0.1)
+	var off: Vector3 = body - point
+	var across: float = off.dot(right)
+	var deep: float = off.dot(back)
+	var pull: Vector3 = right * (across - eased_within(across, half_wide * VIEW_SHARE_MOST)) \
+		+ back * (deep - eased_within(deep, half_deep * VIEW_SHARE_MOST))
+	return point + pull * _view_hold
+
+static func eased_within(value: float, most: float) -> float:
+	var share: float = value / maxf(most, 0.001)
+	return value / sqrt(sqrt(1.0 + share * share * share * share))
 
 ## Makes where the camera looks now the focus, and gives the pace no more of the view, so that
 ## whatever takes the camera next -- a pan, a fight's middle -- starts from what is on the screen
 ## rather than jumping to the character.
 func fold_look() -> void:
 	focus = look_point()
+	_view_hold = 0.0
 	pace_weight = 0.0
+	_pace_lead = Vector3.ZERO
 
 func align_north() -> void:
 	align_yaw(0.0)
@@ -418,37 +523,52 @@ func distance_for(size: float) -> float:
 ## a notch out that the land would hold short goes only as far as the land lets the eye go (kept() at the new zoom: a
 ## lift is the land's answer and is seen; a move in is not, and is not taken). A notch in starts from where the eye
 ## stands, what the land took off the zoom dropped first (drop_held()). So no notch is spent where nothing is seen.
-func _zoom_out_to(wanted_size: float) -> void:
+func _zoom_out_to(wanted_size: float, base_size: float) -> float:
 	if held():
-		return
+		return base_size
 	var size: float = minf(max_zoom, wanted_size)
-	if land.is_valid() and size > camera.size:
+	if land.is_valid() and size > base_size:
 		var target: Vector3 = look_point()
 		var distance: float = distance_for(size)
 		var asked: Vector2 = kept(target, target.y - follow_offset().y, yaw, pitch, distance, room_scale,
 			Vector2(camera.h_offset, camera.v_offset), land, rock, true, keep_nearest_for(third, distance, room_scale), third)
-		size = maxf(camera.size, size * asked.y)
-	camera.size = size
+		size = maxf(base_size, size * asked.y)
+	return size
+
+func _apply_wheel_target(wanted: float, was: float) -> void:
+	if zoom_requested.get_connections().size() > 0:
+		if not is_equal_approx(wanted, was):
+			zoom_requested.emit(wanted, was)
+		return
+	camera.size = wanted
 
 func wheel(out: bool) -> void:
 	_keep_player = true
 	var step: float = pow(0.9, clampf(wheel_zoom_speed, 0.5, 2.0))
+	var was: float = zoom_target()
+	var wanted: float = was
 	if not out:
 		drop_held()
-		camera.size = minf(camera.size, maxf(closest(), camera.size * step))
-		return
-	_zoom_out_to(camera.size / step)
+		was = zoom_target()
+		wanted = minf(was, maxf(closest(), was * step))
+	else:
+		wanted = _zoom_out_to(was / step, was)
+	_apply_wheel_target(wanted, was)
 
 func scale_zoom(factor: float) -> void:
 	var clamped_factor: float = clampf(factor, 0.5, 2.0)
 	if is_equal_approx(clamped_factor, 1.0):
 		return
 	_keep_player = true
+	var was: float = zoom_target()
+	var wanted: float = was
 	if clamped_factor > 1.0:
 		drop_held()
-		camera.size = minf(camera.size, maxf(closest(), camera.size / clamped_factor))
-		return
-	_zoom_out_to(camera.size / clamped_factor)
+		was = zoom_target()
+		wanted = minf(was, maxf(closest(), was / clamped_factor))
+	else:
+		wanted = _zoom_out_to(was / clamped_factor, was)
+	_apply_wheel_target(wanted, was)
 
 ## The closest the wheel takes the camera in the room it is on: third person's about a body length off the figure
 ## (ThirdPersonCamera.CLOSEST), the high view's CLOSEST.
@@ -467,6 +587,7 @@ func held() -> bool:
 func drop_held() -> void:
 	if keep_share >= 1.0 or keep_share <= 0.0:
 		return
+	_zoom_goal = -1.0
 	var share: float = clampf(closest() / maxf(camera.size, 0.001), keep_share, 1.0)
 	camera.size *= share
 	keep_share = minf(1.0, keep_share / share)
@@ -818,6 +939,7 @@ func pan(motion: Vector2) -> void:
 	fold_look()
 	follow_enabled = false
 	_glide_seconds = 0.0
+	_zoom_goal = -1.0
 	focus += (-camera.basis.x * motion.x + camera.basis.y * motion.y) * camera.size / float(get_viewport().get_visible_rect().size.y)
 	focus.x = clampf(focus.x, pan_bounds.position.x, pan_bounds.end.x)
 	focus.z = clampf(focus.z, pan_bounds.position.y, pan_bounds.end.y)
@@ -939,7 +1061,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			return
 		if (mouse.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0:
-			if room_context_enabled:
+			if right_click_enabled:
 				if not drags(MOUSE_BUTTON_RIGHT): return
 				_drag_path += mouse.relative.length()
 				if not _drag_dragged and _drag_path < CONTEXT_DRAG_THRESHOLD: return
@@ -974,7 +1096,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if is_inside_tree():
 					get_viewport().set_input_as_handled()
 				return
-		if room_context_enabled and button.button_index == MOUSE_BUTTON_RIGHT:
+		if right_click_enabled and button.button_index == MOUSE_BUTTON_RIGHT:
 			if button.pressed:
 				begin_drag(MOUSE_BUTTON_RIGHT, button.position)
 			else:
@@ -984,7 +1106,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if clicked:
 					if is_inside_tree():
 						get_viewport().set_input_as_handled()
-					room_context_requested.emit(button.position)
+					right_clicked.emit(button.position)
 			return
 		if (button.button_index == MOUSE_BUTTON_WHEEL_UP or button.button_index == MOUSE_BUTTON_WHEEL_DOWN) \
 				and is_inside_tree() and WorldPointer.covered(get_viewport()):

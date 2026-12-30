@@ -7,8 +7,8 @@ extends RefCounted
 # renderer then kept and bound apart: in Bree hundreds of them in a handful of configurations.
 #
 # The contract: a material from here is shared, so nothing changes it after it is handed out. A piece that wants
-# another look asks for another configuration. What fades a piece swaps in a copy (Chamber.translucent_copy(),
-# WallFade.see_through()) and puts this one back, which is what a faded piece's `opaque_material` meta key holds.
+# another look asks for another configuration. What fades a piece swaps in a copy (PieceSurfaces.translucent_copy(),
+# PieceSurfaces.see_through()) and puts this one back, which is what a faded piece's `opaque_material` meta key holds.
 # A material changed per frame or per piece (a ring's alpha, a glow's pulse, the weather) never comes from here.
 #
 # Colours are keyed at 8 bits a channel, as Palette.shade() keys its own: a lid's tint is a product of continuous
@@ -334,6 +334,9 @@ static func shaded_with(shader: Shader, values: Dictionary) -> ShaderMaterial:
 		made.set_shader_parameter(StringName(str(name)), values[name])
 	_cache[key] = made
 	return made
+
+static func fresh() -> ShaderMaterial:
+	return ShaderMaterial.new()
 
 static func darkened(plain: StandardMaterial3D, by: Color) -> StandardMaterial3D:
 	assert(Threads.main(), "MaterialLibrary is main-thread only")

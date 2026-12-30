@@ -7,6 +7,8 @@ import unittest
 from pathlib import Path
 
 from bake.layout_py import overlay_check
+from bake.shared import grid, surface_rank
+from bake.side_pieces import frame_land
 from tools.house_lab import part_mesh, rivendell_landmarks, tharbad_details
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +28,8 @@ PARTS = (
     ("tharbad_wall_marks", "wall-marks.glb", "wall", 3),
     ("tharbad_red_wall_marks", "red-wall-marks.glb", "wall", 3),
     ("tharbad_wall_letters", "wall-letters.glb", "wall", 3),
+    ("tharbad_river_planks", "river-planks.glb", "block", 4),
+    ("tharbad_lane_front", "lane-front.glb", "wall", 4),
 )
 
 
@@ -59,6 +63,66 @@ class TharbadDetailsTest(unittest.TestCase):
             else:
                 boxes.extend(rivendell_landmarks.exact_item_world_aabbs(item, size, self.bounds, self.rules_kinds, self.imported))
         return boxes
+
+    def test_11526_boards_only_span_the_river_and_leave_the_west_open(self) -> None:
+        key = "mume:1395213"
+        patch = self.readings[key]
+        self.assertFalse(overlay_check.patch_error(patch))
+        self.assertIn("bridge", patch["suppress"])
+        self.assertNotIn(key, _load("data/props/bridges.json")["rooms"])
+        self.assertTrue(patch["open_over_water"])
+        self.assertEqual(patch["boundaries"]["west"], "none")
+        street = self.layout[key]
+        water = self.layout["mume:16410503"]
+        x, y, level = street["local"]["at"]
+        wx, wy, below = water["local"]["at"]
+        self.assertEqual(level - below, 1)
+        self.assertEqual((x - wx) * grid.CELL_UNITS, 3.5)
+        centre = (y - wy) * grid.CELL_UNITS
+        half = water["size"]["cells"][1] * grid.CELL_UNITS / 2
+        self.assertEqual((centre - half, centre + half), (8, 16))
+        boxes = self._world_boxes(key, street["size"]["cells"])
+        [(lo, hi)] = [(lo, hi) for name, lo, hi in boxes if name == "tharbad_river_planks"]
+        self.assertAlmostEqual(lo[2], centre - half - 1.0, places=3)
+        self.assertAlmostEqual(hi[2], centre + half + 1.0, places=3)
+        self.assertAlmostEqual(hi[0] - lo[0], 1.8, delta=0.005)
+        self.assertTrue(-1.3 < lo[0] < 0 < hi[0] < 1.3)
+        self.assertTrue(0 < hi[1] < 0.03)
+        self.assertLessEqual(lo[1], -grid.LEVEL_HEIGHT - frame_land.BED)
+        vertices = part_mesh.read(ASSETS / "river-planks.glb")[0]["vertices"]
+        piles = vertices[vertices[:, 1] < 0.01, 2]
+        self.assertTrue(-half < piles.min() < -1.5 < 1.5 < piles.max() < half)
+        self.assertTrue((abs(piles) > 1.5).all())
+
+    def test_11526_lane_fronts_and_footprints_clear_the_dry_fork(self) -> None:
+        key = "mume:1395213"
+        dims = self.layout[key]["size"]["cells"]
+        self.assertEqual(dims, [9 / 16, 2])
+        boxes = self._world_boxes(key, dims)
+        fronts = [(lo, hi) for name, lo, hi in boxes if name == "tharbad_lane_front"]
+        self.assertEqual(len(fronts), 2)
+        self.assertLess(min(lo[0] for lo, _ in fronts), 0)
+        self.assertGreater(max(hi[0] for _, hi in fronts), 0)
+        for lo, hi in fronts:
+            self.assertTrue(-4.5 < lo[0] < hi[0] < 4.5)
+            self.assertTrue(hi[0] < -1.9 or lo[0] > 1.9)
+            self.assertTrue(-16 < lo[2] < hi[2] < 0)
+            self.assertAlmostEqual(lo[1], -grid.LEVEL_HEIGHT, places=3)
+        vertices = part_mesh.read(ASSETS / "lane-front.glb")[0]["vertices"]
+        central = vertices[abs(vertices[:, 2]) < 4]
+        self.assertGreater(central[:, 1].min(), 3.5)
+        [(lo, hi)] = [(lo, hi) for name, lo, hi in boxes if name == "tharbad_mud_tracks"]
+        landing_y = self.layout["mume:7119690"]["local"]["at"][1]
+        turn = (self.layout[key]["local"]["at"][1] - landing_y) * grid.CELL_UNITS
+        self.assertTrue(0.9 < lo[0] < 1.15 and 4.25 < hi[0] < 4.5)
+        self.assertTrue(0 < lo[2] < turn < hi[2] < 7)
+        self.assertTrue(lo[1] <= 0 < hi[1] < 0.1)
+        places = _load("data/overlays/play_zones_hand.json")["play_zones"]
+        [place] = [row for row in places if key in row["rooms"]]
+        self.assertEqual(place["scale"], 1.0)
+        zone = place["rooms"][key]["zone"]["rect"]
+        self.assertLess((abs(zone["at"][0]) + zone["size"][0] / 2) * dims[0], 1.9)
+        self.assertLess((abs(zone["at"][1]) + zone["size"][1] / 2) * dims[1], 7)
 
     def test_glbs_are_deterministic_watertight_single_node_with_zero_floor_clear(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -100,19 +164,24 @@ class TharbadDetailsTest(unittest.TestCase):
         self.assertEqual(overlay_check.patch_error(row), "")
         self.assertEqual(self.layout[key]["doorway_kits"], {"south": "tharbad_town"})
         walks = _load("data/house_kit/roof_walks.json")["rooms"]
-        self.assertEqual(walks["mume:159377"]["room"], "11582")
-        for item in row["hand"]:
+        roof_key = "mume:159377"
+        roof = walks[roof_key]
+        self.assertEqual(roof["room"], "11582")
+        self.assertEqual(overlay_check.patch_error(self.readings[roof_key]), "")
+        for item in row["hand"] + self.readings[roof_key]["hand"]:
             self.assertEqual(overlay_check.exact_hand_error(item), "")
             self.assertEqual(item["prop"], "wall_relief")
             own = self.rules_kinds[item["prop"]].get("pieces", [])
             for idx in range(len(item["pieces"])):
                 if idx < len(own):
                     self.assertFalse(set(own[idx]) & set(rivendell_landmarks.EXACT_PIECE_KEYS))
-        boxes = self._world_boxes(key)
-        self.assertEqual(len(boxes), 4)
-        lower = [b for b in boxes if b[0] == "tharbad_gloomy_window_lower"]
-        upper = [b for b in boxes if b[0] == "tharbad_gloomy_window_upper"]
-        self.assertEqual((len(lower), len(upper)), (2, 2))
+        roof_y = self.layout[roof_key]["local"]["at"][2] * grid.LEVEL_HEIGHT
+        offset = (0.0, roof_y, grid.CELL_UNITS)
+        lower = self._world_boxes(key)
+        upper = [(name, lo + offset, hi + offset) for name, lo, hi in self._world_boxes(roof_key)]
+        self.assertEqual([name for name, _, _ in lower], ["tharbad_gloomy_window_lower"] * 2)
+        self.assertEqual([name for name, _, _ in upper], ["tharbad_gloomy_window_upper"] * 2)
+        boxes = lower + upper
         self.assertEqual(sorted(round(0.5 * (float(b[1][0]) + float(b[2][0])), 2) for b in lower), [-2.0, 2.0])
         self.assertEqual(sorted(round(0.5 * (float(b[1][0]) + float(b[2][0])), 2) for b in upper), [-2.0, 2.0])
         for _name, lo, hi in lower:
@@ -121,8 +190,10 @@ class TharbadDetailsTest(unittest.TestCase):
             self.assertLess(float(lo[2]), 8.0)
             self.assertGreater(float(hi[2]), 8.0)
         for _name, lo, hi in upper:
-            self.assertGreater(float(lo[1]), 4.15)
-            self.assertLess(float(hi[1]), 9.20)
+            self.assertGreater(float(lo[1]), roof["body"] * grid.LEVEL_HEIGHT)
+            self.assertAlmostEqual(float(hi[1]), roof_y)
+            eave = roof_y + surface_rank.offset("cover") + roof["rise"] * (float(lo[2]) - 8.0) / 8.0
+            self.assertLess(float(hi[1]), eave)
             self.assertGreater(float(lo[0]), -7.0)
             self.assertLess(float(hi[0]), 7.0)
             self.assertGreater(float(lo[2]), 8.0)
@@ -265,30 +336,32 @@ class TharbadDetailsTest(unittest.TestCase):
         s_key = "mume:4431368"
         self.assertEqual(overlay_check.patch_error(self.readings[s_key]), "")
         s_dims = self.layout[s_key]["size"]["cells"]
-        self.assertEqual(s_dims, [1.0, 0.5])
+        half_width, half_depth = (tharbad_details.ROOM_HALF * size for size in s_dims)
         s_boxes = self._world_boxes(s_key, s_dims)
         self.assertEqual(len(s_boxes), 1)
         _sn, slo, shi = s_boxes[0]
-        self.assertLess(float(slo[0]), 8.0)
-        self.assertGreater(float(shi[0]), 8.0)
+        self.assertLess(float(slo[0]), half_width)
+        self.assertGreater(float(shi[0]), half_width)
         self.assertGreater(float(slo[1]), 1.35)
         self.assertLess(float(shi[1]), 3.00)
-        self.assertGreater(float(slo[2]), -4.0)
-        self.assertLess(float(shi[2]), 4.0)
-        for z in (-3.5, 0.0, 3.5):
+        self.assertGreater(float(slo[2]), -half_depth)
+        self.assertLess(float(shi[2]), half_depth)
+        for z in (0.5 - half_depth, 0.0, half_depth - 0.5):
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(s_boxes, (0.0, 0.0, z)), z)
 
         m_key = "mume:11514935"
         self.assertEqual(overlay_check.patch_error(self.readings[m_key]), "")
         self.assertEqual(self.readings[m_key]["suppress"], ["notice"])
-        m_boxes = self._world_boxes(m_key)
+        m_dims = self.layout[m_key]["size"]["cells"]
+        half_width, half_depth = (tharbad_details.ROOM_HALF * size for size in m_dims)
+        m_boxes = self._world_boxes(m_key, m_dims)
         self.assertEqual(len(m_boxes), 1)
         _mn, mlo, mhi = m_boxes[0]
-        self.assertGreater(float(mlo[0]), -7.44)
-        self.assertLess(float(mhi[0]), -4.00)
-        self.assertLess(float(mlo[2]), -8.00)
-        self.assertGreater(float(mhi[2]), -8.00)
-        for pt in ((-7.5, 0.0, 0.0), (0.0, 0.0, 0.0), (7.5, 0.0, 0.0), (0.0, 0.0, 7.5)):
+        self.assertGreater(float(mlo[0]), -half_width + 0.56)
+        self.assertLess(float(mhi[0]), -half_width * 0.5)
+        self.assertLess(float(mlo[2]), -half_depth)
+        self.assertGreater(float(mhi[2]), -half_depth)
+        for pt in ((0.5 - half_width, 0.0, 0.0), (0.0, 0.0, 0.0), (half_width - 0.5, 0.0, 0.0), (0.0, 0.0, half_depth - 0.5)):
             self.assertTrue(rivendell_landmarks.stand_clear_is_free(m_boxes, pt), pt)
 
 

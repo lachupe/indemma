@@ -139,9 +139,11 @@ def growth_hands(rows, rooms, ids):
         rid = str(ids.get(key))
         if rid not in rooms or rooms[rid]["terrain"] not in OPEN or rooms[rid]["terrain"] == "SHALLOW":
             raise ValueError(f"growth needs a dry land room: {key}")
-        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "ground", "lush", "saplings", "reason", "request"}
+        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "ground", "lush", "saplings", "without", "reason", "request"}
                 or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("reason", "request"))
-                or not {"trees", "under", "bare", "ground", "saplings"}.intersection(row)
+                or not {"trees", "under", "bare", "ground", "saplings", "without"}.intersection(row)
+                or ("without" in row and (not isinstance(row["without"], list) or not row["without"]
+                                          or any(name == "none" or name not in cc.ACCENT_KINDS for name in row["without"])))
                 or ("ground" in row and row["ground"] not in cc.BASE_KINDS)
                 or ("lush" in row and (row["lush"] is not True or row.get("ground") not in ("tall_grass", "heath", "moss") or "bare" in row))
                 or ("trees" in row and row["trees"] not in tuple(TREE_STANDS))
@@ -151,6 +153,11 @@ def growth_hands(rows, rooms, ids):
             raise ValueError(f"invalid growth request for room {key}")
         out[rid] = row
     return out
+
+
+def refuse_accents(rec, hand):
+    refused = (hand or {}).get("without", ())
+    rec["accents"] = [a for a in rec["accents"] if a[0] not in refused]
 
 
 def room_growth(mm, keys, readings, hands):
@@ -163,7 +170,10 @@ def room_growth(mm, keys, readings, hands):
         if not row and rid not in hands:
             continue
         cover = own_cover(row, terrain) if row and row.get("name_facts", {}).get("trees") else None
-        growth = growth_of(row, terrain, cover, hands.get(rid))
+        hand = hands.get(rid)
+        if hand and set(hand) <= {"without", "reason", "request"}:
+            hand = None
+        growth = growth_of(row, terrain, cover, hand)
         if growth:
             out[rid] = growth
     return out
@@ -749,6 +759,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             rec["growth"] = growth
             if growth.get("under") == "none":
                 rec["accents"] = [a for a in rec["accents"] if a[0] not in UNDERGROWTH]
+        refuse_accents(rec, hands.get(rid))
         ground = hands.get(rid, {}).get("ground")
         if ground:
             rec["base"] = [(ground, 1.0)]

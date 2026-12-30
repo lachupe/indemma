@@ -15,6 +15,8 @@ NEAR = 0.01
 WALKED = 0.5
 CENTRED = 0.5
 LIP = 0.06
+EAVE_LEAST = 1.56
+STRUT_LEAST = 0.9
 CREST_SPAN = 3.4
 
 
@@ -189,6 +191,8 @@ class Dress:
         self.put(key, self.choice("finial"), side, 0.0, self.height(0.0) + high / 2 - 0.05, out, (wide, high, deep), (0.18, high * 0.8, 0.18), (0.0, -high * 0.1, 0.0))
 
     def strut(self, key: str, side: str, along: float, top: float, out: float, deep: float) -> None:
+        if deep < STRUT_LEAST:
+            return
         wide, high, long = self.said["sizes"]["strut"]
         size = (wide, max(high * min(deep / long, 1.0), 1.0), min(long, deep))
         self.put(key, "strut", side, along, top - size[1] / 2, out + size[2] / 2 - 0.04, size, (0.1, 0.12, size[2]), (0.0, size[1] / 2 - 0.08, 0.0))
@@ -279,6 +283,36 @@ class Dress:
         high = self.under(0.0) - beam - inset
         self.put(f"tracery/{side}", self.choice("tracery"), side, 0.0, beam + high / 2, line, (2 * (tie - inset * 1.4), high, 0.12), (0.12, high, 0.1))
 
+        motif = self.look.get("motif")
+        if motif:
+            front = line + (0.1 if side in self.cover.over else 0.06)
+            self.inlay(side, beam - 0.1, front, motif)
+
+    def inlay(self, side: str, y: float, front: float, motif: dict) -> None:
+        finish = {**self.look["trim"], "colour": motif["inlay"]}
+        self.plain.rows = []
+        for i, leaf in enumerate(motif["leaves"]):
+            start, width, rise, breadth = leaf
+            for sign in (-1, 1) if start or width else (1,):
+                made = self.leaf(side, y, front, sign * start, sign * width, rise, breadth)
+                self.plain.hull(f"inlay/{side}-{i}-{sign}", "gable_inlay", made, finish)
+        self.rows.extend(self.plain.rows)
+
+    def leaf(self, side: str, y: float, front: float, start: float, width: float, rise: float, breadth: float) -> tuple:
+        length = math.hypot(width, rise)
+        dx, dy = -rise * breadth / length, width * breadth / length
+
+        def corners(shrink: float, depth: float) -> list:
+            points = []
+            for t, cross in ((-0.5, 0), (0, 1), (0.5, 0), (0, -1)):
+                along = start + width * 0.5 + shrink * (width * t + dx * cross)
+                up = rise * 0.5 + shrink * (rise * t + dy * cross)
+                x, z = self.spot(side, along, front + depth)
+                points.append((x, y + up, z))
+            return points
+
+        return H.bridge(corners(0.56, 0.076), corners(1.0, -0.024))
+
     def arcade(self, side: str, door: float) -> None:
         said, reach = self.said["arcade"], self.cover.cell.reach(side)
         if abs(door) > CENTRED or not any((side, wall) in self.wearer.walls for wall in said["walls"]):
@@ -306,7 +340,13 @@ def rows_of(cover: B.Cover, profile: B.Profile, look: dict, inner: set[tuple[str
         return B.rows_of(cover, profile, look, inner)
     dress = {**look.get("dress_fit", {}), **look["dress"]}
     look = {**look, "dress": dress, **{key: dress[key] for key in ("root", "stop") if key in dress}}
+    look["root"] = round(max(look["root"], EAVE_LEAST - profile.eave + LIP), B.ROUND)
     deep = round(profile.eave + look["root"] - LIP, B.ROUND)
     sizes = {**look["sizes"], "eave_run": [*look["sizes"]["eave_run"][:2], deep], "eave_corner": [deep, look["sizes"]["eave_corner"][1], deep]}
     own = {**coloured(look, wearer.name), "sizes": sizes}
+    if dress.get("motifs"):
+        motif = dress["motifs"][pick(wearer.name, "tracery", dress["tracery"])]
+        own["motif"] = motif
+        for key in ("trim", "patina"):
+            own[key] = {**own[key], "colour": motif[key]}
     return Dress(cover, profile, own, wearer, B.rows_of(cover, profile, own, inner)).build()

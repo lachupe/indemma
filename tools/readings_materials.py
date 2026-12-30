@@ -110,10 +110,10 @@ MATERIAL_WORDS = [
     ('hide', r'canvas|hides?|leather|skins|tent|felt'),
     ('living_wood', r'living (?:wood|trees?)|woven (?:branches|boughs|roots)|bowers?|hollow (?:of )?(?:a |the )?(?:tree|trunk)'),
     ('wattle', r'wattle|daub|plaster(?:ed)?|whitewash(?:ed)?'),
-    ('timber', r'timbers?|timbered|wood(?:en)?|logs?|planks?|boards?|panel(?:l?ed|l?ing|s)?|oak(?:en)?|pine|beams?'),
+    ('timber', r'timbers?|timbered|wood(?:en)?|logs?|planks?|boards?|panel(?:l?ed|l?ing|s)?(?! (?:with|of) (?:slates?|slabs?|tiles?)\b)|oak(?:en)?|pine|beams?'),
     ('earth', r'earth(?:en)?|dirt|mud|clay|turf|soil|loam'),
     ('stone', r'stones?|stonework|masonry|ashlar|blocks?|slabs?|cobbles?|flagstones?'),
-    ('rock', r'rock|rocky|granite|basalt|limestone|sandstone|slate|obsidian|flint|chalk'),
+    ('rock', r'rock|rocky|granite|basalt|limestone|sandstone|travertine|slate|obsidian|flint|chalk'),
 ]
 ROUGH = r'rough|crude|jagged|uneven|untooled|unhewn|dry[ -]?stone|natural|craggy|raw|unworked|piled'
 HEWN = r'hewn|hewed|carved|cut (?:into|from|out of|in)|chisel+ed|delved|excavated|smooth|polished|worked|tooled|dug'
@@ -136,7 +136,9 @@ DESC_WALLS = re.compile(r'\b(?:(?:[a-z-]+ ){0,2}walls?\b(?: (?:are|is|of|made of
                         r'(?: [a-z-]+){1,3}|(?:[a-z-]+[ ,]+){1,3}walls?\b)')
 DESC_FLOOR = re.compile(r'\b(?:(?:[a-z-]+ ){1,2}(?:floor(?:ing)?|floorboards)\b|(?:floor(?:ing)?|ground) (?:is|are|of|'
                         r'made of|covered (?:in|with)|strewn with|laid with|paved with)(?: [a-z-]+){1,3}|'
-                        r'floorboards|flagstones|flagged floor|rushes|carpets?|rugs?)\b')
+                        r'floorboards|flagstones|flagged floor|rushes(?! (?:past|by|through|into|down|out|along|over|across|up|towards?)\b)|'
+                        r'carpets?|rugs?)\b')
+FLOOR_OR_ROOF_OF = re.compile(r'\b(?:floor|flooring|roof|ceiling) (?:(?:is|are) )?(?:(?:made|composed|formed|built) )?of (?:[a-z-]+,? ){0,3}$')
 FLOOR_WORDS = [
     ('marble', r'marble'),
     ('tiles', r'tiles?|tiled|mosaic'),
@@ -191,6 +193,7 @@ def _rx(pattern, plural=False):
 
 MATERIAL_RX = [(k, _rx(p)) for k, p in MATERIAL_WORDS]
 FAMILY_OF_WORD = {**{kind: kind for kind, _ in MATERIAL_WORDS}, 'marble': 'stone', 'brick': 'stone', 'rock': 'stone', 'timber': 'wood', 'living_wood': 'wood'}
+INSIDE_TREE_RX = re.compile(r'\binside (?:a|an|the) (?:[\w-]+ ){0,3}?(?:tree|trunk|oak)\b', re.I)
 HOUSE_RX = re.compile(r'\b(?:building|house|structure|tower|cottage|hut|cabin|keep)s?\b')
 FLOOR_RX = [(k, _rx(p)) for k, p in FLOOR_WORDS]
 GRAVEL_RX = dict(FLOOR_RX)['gravel']
@@ -233,7 +236,7 @@ def tone_of(text):
     return first_named(text, TONE_RX)
 
 
-NAMED_ROCK = _rx(r'granite|basalt|limestone|sandstone|slate|obsidian|flint|chalk')
+NAMED_ROCK = _rx(r'granite|basalt|limestone|sandstone|travertine|slate|obsidian|flint|chalk')
 
 
 def wall_kind(text, cave, finish='', under_rock=False):
@@ -413,6 +416,16 @@ def names_a_floor(context):
     return bool(FLOORISH_RX.search(context)) and not re.search(r'\bwalls?\b', context)
 
 
+def of_the_floor_or_roof(room, quote):
+    said = ' '.join(quote.lower().split()).strip(' .')
+    words = ' '.join(room.get('desc', '').lower().split())
+    at = words.find(said) if said else -1
+    if at < 0 or re.search(r'\bwalls?\b', said):
+        return False
+    lead = words[:at].split('. ')[-1]
+    return bool(FLOOR_OR_ROOF_OF.search(lead)) and not re.search(r'\bwalls?\b', lead)
+
+
 def walls_named(room):
     """(kind material, match) where an indoor room's words name its walls as one of timber, earth or stone, else None."""
     if room['terrain'] != 'INDOORS':
@@ -435,7 +448,7 @@ def walls_of(room, reading, count):
     for value, basis, quote in rows(reading, 'built', 'material'):
         context = quote.lower()
         text = house_quoted(text_of(value), context)
-        if names_a_floor(context):
+        if names_a_floor(context) or of_the_floor_or_roof(room, context):
             count['walls: a material of the floor (taken for the floor)'] += 1
             continue
         if NOT_WALLS_RX.search(context) and not re.search(r'\bwalls?\b', context):
@@ -457,6 +470,8 @@ def walls_of(room, reading, count):
             if kind:
                 found.append((kind, 'desc', '"%s"' % phrase.strip(), tone_of(phrase)))
                 break
+    if INSIDE_TREE_RX.search(room['name']) and any(FAMILY_OF_WORD.get(f[0], 'stone') == 'stone' or f[0] in ('dressed_stone', 'rough_stone', 'hewn_rock') for f in found):
+        found = [('living_wood', 'desc', 'name "%s"' % room['name'], None)]
     found.sort(key=lambda f: ORDER.get(f[1], 6))
     named = walls_named(room)
     cave_said = natural_cave(room, reading)

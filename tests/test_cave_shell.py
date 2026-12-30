@@ -1695,7 +1695,7 @@ class Rules(unittest.TestCase):
         self.assertLess(float(f(X, Y).max()), 0.0)
         north_y = np.full_like(xs, a.centre[1] + a.half[1] - 1.0)
         self.assertGreater(float(f(xs, north_y).min()), 0.0)
-        parts = mesh.open_voids(mesh.build(f), p.open_over(0))
+        parts = mesh.open_voids(mesh.build(f), f)
         self.assertEqual([len(edges) for edges in mesh.loose_edges(f, parts)], [0, 0])
         rows = zones.rows_of(f)
         for k in ("1", "2"):
@@ -1715,7 +1715,7 @@ class Rules(unittest.TestCase):
         seam_y = v1.centre[1] + v1.half[1]
         xs = np.linspace(v1.centre[0] - v1.half[0] + 1.0, v1.centre[0] + v1.half[0] - 1.0, 15)
         self.assertLess(float(f(xs, np.full_like(xs, seam_y)).max()), 0.0)
-        parts = mesh.open_voids(mesh.build(f), p.open_over(0))
+        parts = mesh.open_voids(mesh.build(f), f)
         for name in ("floor", "ceiling"):
             if name in parts and len(parts[name][2]):
                 mid = parts[name][0][parts[name][2]].mean(axis=1)

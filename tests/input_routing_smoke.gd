@@ -336,7 +336,7 @@ func run() -> void:
 	right.button_index = MOUSE_BUTTON_RIGHT
 	right.pressed = true
 	right.position = Vector2(4.0, 4.0)
-	check(not app.commands.mouse(right) and not app.commands.right_click(Vector2(4.0, 4.0)), "a right press with no figure under it is left to the view and the room menu")
+	check(not app.commands.mouse(right) and not app.commands.right_click(Vector2(4.0, 4.0)), "a right press with no figure under it is left to the view")
 
 	await escape_order(console)
 
@@ -359,7 +359,8 @@ func escape_order(console: ConsolePanel) -> void:
 	# Zoomed out with the wheel over the world and panned off the character; the minimap dragged aside.
 	for notch: int in range(8):
 		await wheel(world, MOUSE_BUTTON_WHEEL_DOWN)
-	await settle(5)
+	await await_frames_until(func() -> bool: return not app.rig.zoom_easing(), 1.0)
+	await settle(2)
 	app.rig.pan(Vector2(400.0, 0.0))
 	app.rig.update_camera()
 	minimap.pan_by(Vector2(-60.0, 40.0))
@@ -468,16 +469,13 @@ func escape_order(console: ConsolePanel) -> void:
 	check(app.first_person and not app.camera_controller.look.looking, "escape order: Escape in first person frees the pointer")
 	await click(world)
 	check(app.first_person and not app.camera_controller.look.looking, "a left click on the world with the pointer free is not taken for looking")
-	# A right click opens the room menu under the pointer, as on the map, and leaves the pointer free.
+	# A right click on bare room opens no menu and leaves the pointer free.
 	app.fps.pitch = -1.0
 	app.fps.orient()
 	await settle(3)
 	await click(root.get_visible_rect().size * 0.5, MOUSE_BUTTON_RIGHT)
-	check(app.room_context.visible and app.room_menu.room_id == app.body_view.current and not app.camera_controller.look.looking,
-		"a right click with the pointer free opens the room menu of the room under it: '%s', open %s" % [
-			app.room_menu.room_id, app.room_context.visible])
-	app.room_context.hide()
-	await settle(2)
+	check(not app.room_context.visible and not app.camera_controller.look.looking,
+		"a right click with the pointer free on bare room opens no menu: open %s" % app.room_context.visible)
 	# The right button never takes the pointer back, dragged or held: only Escape does (2026-09-30).
 	await right_drag(world)
 	check(not app.camera_controller.look.looking, "a right drag with the pointer free leaves it free")
@@ -485,6 +483,23 @@ func escape_order(console: ConsolePanel) -> void:
 	await settle(2)
 	await send(KEY_ESCAPE, 0)
 	check(app.camera_controller.look.looking, "Escape again takes the pointer back")
+	app.fps.pitch = -1.0
+	app.fps.orient()
+	await settle(3)
+	var sent: int = (app.link as OfflineLink).sent.size()
+	await click(root.get_visible_rect().size * 0.5, MOUSE_BUTTON_RIGHT)
+	check(not app.room_context.visible and app.camera_controller.look.looking and (app.link as OfflineLink).sent.size() == sent,
+		"a right click while looking on bare room opens no menu, sends nothing and keeps the pointer")
+	app.commands.run_bound("#roommenu", {"point": root.get_visible_rect().size * 0.5})
+	await settle(2)
+	check(app.room_context.visible and app.room_menu.room_id == app.body_view.current,
+		"#roommenu while looking opens the menu of what the mark in the middle points at: '%s', open %s" % [
+			app.room_menu.room_id, app.room_context.visible])
+	check(not app.camera_controller.look.looking and app.room_context.visible, "and the pointer is free while the menu is up")
+	await click(world)
+	check(not app.room_context.visible and (app.link as OfflineLink).sent.size() == sent,
+		"a click beside the menu closes it and does nothing else")
+	check(app.camera_controller.look.looking and app.first_person, "and the pointer is taken again")
 	# FIX.677: an open dialog frees the pointer while it is up, and the eyes take it back when it closes.
 	app.main_menu.open_settings(SettingsWindow.INTERFACE)
 	await settle(2)

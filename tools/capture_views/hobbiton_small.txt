@@ -1,0 +1,13 @@
+@hour 13
+@weather clear
+road-south:2434:orbit:0:40:30
+road-south-near:2434:orbit:0:28:17
+hill-foot:2435:orbit:0:38:20
+bagshot-row:2439:orbit:0:45:22
+bagshot-west:2441:orbit:-45:45:24
+round-the-hill:2450:orbit:90:40:22
+behind:2452:orbit:150:40:24
+overhill:2457:orbit:180:40:28
+hilltop:18068:orbit:0:60:26
+from-above:18068:orbit:0:85:34
+far:2434:orbit:0:45:90

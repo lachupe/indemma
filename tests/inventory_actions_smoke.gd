@@ -98,6 +98,7 @@ func run() -> void:
 	check_give_by_drop()
 	check_containers_and_feedback()
 	check_action_bar()
+	await check_ground_click()
 	check_oil()
 	check_shop()
 	check_shop_left()
@@ -108,6 +109,9 @@ func run() -> void:
 	await check_loot()
 	await check_nothing_worn()
 	await check_sync()
+	await check_get_unrecognised(true)
+	await check_get_unrecognised(false)
+	await check_get_unrecognised(true, true)
 	app.queue_free()
 	await settle(2)
 	print("inventory_actions_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "all passed"])
@@ -384,6 +388,95 @@ func check_action_bar() -> void:
 	window.refresh_action_bar()
 	check(not window.action_bar.visible, "clearing the pick hides the bar")
 	inventory.operations.cancel()
+	state(0)
+
+func mouse(cell: Control, pressed: bool, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = button
+	click.pressed = pressed
+	click.position = cell.get_global_rect().get_center()
+	click.global_position = click.position
+	root.push_input(click, true)
+
+func check_ground_click() -> void:
+	var window: Variant = inventory.window
+	inventory.ctx.session.readers.room_contents.classifier = inventory.classifier
+	inventory.ctx.session.readers.room_contents.listen(link)
+	state(5)
+	wear([])
+	carry([])
+	room()
+	inventory.open()
+	var pressed: Array[Array] = []
+	var kept: Callable = inventory.world_press
+	inventory.world_press = func(index: int, press: InputEventMouseButton) -> void:
+		pressed.append([index, press.double_click])
+	window.show_tab("")
+	await settle()
+	var mark: int = link.sent.size()
+	var cell: Control = window.cell_for("ground", 3)
+	await settle()
+	mouse(cell, true)
+	mouse(cell, false)
+	check(pressed.is_empty(), "under another tab a click only selects a Ground row: %s" % [pressed])
+	window.clear_selection()
+	window.show_tab(window.GROUND_TAB)
+	await settle()
+	cell = window.cell_for("ground", 3)
+	await settle()
+	mouse(cell, true)
+	cell.notification(Node.NOTIFICATION_DRAG_BEGIN)
+	mouse(cell, false)
+	check(pressed.is_empty(), "on the Ground tab a drag is not a click: %s" % [pressed])
+	mouse(cell, true, MOUSE_BUTTON_RIGHT)
+	mouse(cell, false, MOUSE_BUTTON_RIGHT)
+	window.context_menu.hide()
+	check(pressed.is_empty() and menu_has("Pick up"), "right-click keeps the actions menu: %s" % [pressed])
+	cell = window.cell_for("ground", 3)
+	mouse(cell, true)
+	mouse(cell, false)
+	check(pressed == [[3, false]] and since(mark).is_empty(),
+		"a click on a Ground tab row is handed to the world's click on that thing: %s, %s" % [pressed, since(mark)])
+	inventory.world_press = kept
+	window.show_tab("")
+	window.clear_selection()
+	feed("MMapper.Room.Contents", {"serverId": 1, "seen": true, "entered": true, "objects": []})
+	state(0)
+
+func check_get_unrecognised(arrived: bool, tracked: bool = false) -> void:
+	var window: Variant = inventory.window
+	inventory.close()
+	inventory.forget()
+	inventory.set_process(true)
+	state(7)
+	wear([])
+	carry([thing("a dagger")])
+	room()
+	inventory.open()
+	await drain()
+	var asked: Array[String] = drag(ground_row(3), {"role": "inventory", "index": -1})
+	check(asked == ["get helmet"], "unrecognised get: the helmet is asked for: %s" % [asked])
+	if tracked:
+		inventory.model.equipment_known = false
+	var read_tracked: bool = false
+	answer("get helmet", "unknown", [], ["You pick a metal helmet.", "MMapper: command observation timed out; refresh before retrying."])
+	check(not window.status.text.contains("timed out"), "unrecognised get: the timeout is not told before the listing is read: %s" % window.status.text)
+	var after: Array = [thing("a metal helmet"), thing("a dagger")] if arrived else [thing("a dagger")]
+	for lap: int in range(40):
+		if quiet.out.get("text", "") == "inventory":
+			carry(after)
+		elif quiet.out.get("text", "") in ["look", "examine"]:
+			answer_quiet("done", [])
+		elif inventory.operations.active and inventory.operations.command in ["equipment", "examine", "look"]:
+			read_tracked = read_tracked or inventory.operations.command == "equipment"
+			answer(inventory.operations.command, "observed", [])
+		if window.status.text.begins_with("State refreshed."):
+			break
+		await create_timer(0.1).timeout
+	check(window.status.text.begins_with("State refreshed.") and window.status.text.contains("timed out") != arrived,
+		"unrecognised get, %s: %s" % ["the thing came" if arrived else "nothing came", window.status.text])
+	check(not tracked or read_tracked, "unrecognised get: a tracked read finished before the listing")
+	inventory.close()
 	state(0)
 
 func check_containers_and_feedback() -> void:
@@ -950,8 +1043,6 @@ var fighting: bool = false
 var said: int = 0
 
 func check_loot() -> void:
-	inventory.ctx.session.readers.room_contents.classifier = inventory.classifier
-	inventory.ctx.session.readers.room_contents.listen(link)
 	inventory.ctx.session.gate.room_fight_source = func() -> bool: return fighting
 	state(7)
 	wear([])
@@ -966,12 +1057,60 @@ func check_loot() -> void:
 	check_get_all()
 	check_ground_in_fight()
 	check_bounded_containers()
+	check_waiting_look()
 	state(0)
+
+func check_waiting_look() -> void:
+	inventory.operations.cancel("")
+	carry([thing("a small sack")])
+	inventory.window.refresh()
+	fighting = true
+	var before: int = link.sent.size()
+	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
+	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "),
+		"a tab the player opens in a fight is looked into at once: %s" % str(link.sent.slice(before)))
+	inventory.process_frame_work(0.1)
+	check(inventory.operations.active, "and the fight does not cancel the player's look")
+	inventory.operations.cancel("")
+	fighting = false
+	inventory.window.choose_tab(0, false)
+	inventory.model.invalidate_contents("carried|sack|1")
+	inventory.dispatch("inventory", false)
+	check(inventory.operations.active, "a read of the window's own is out")
+	feed("MMapper.Char.Command", {"id": "beforesack", "command": "inventory", "status": "pending"})
+	before = link.sent.size()
+	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
+	check(link.sent.size() == before and inventory.window.container_note.text == "Contents not loaded · waiting to look inside",
+		"a tab opened while a read is out says it waits: %s" % inventory.window.container_note.text)
+	feed("MMapper.Char.Command", {"id": "beforesack", "status": "observed"})
+	inventory.process_frame_work(0.1)
+	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and looks by itself once it may: %s" % str(link.sent.slice(before)))
+	check(inventory.window.container_note.text == "Contents not loaded · looking inside…",
+		"a look on its way says so: %s" % inventory.window.container_note.text)
+	inventory.operations.cancel("")
+	inventory.window.choose_tab(0, false)
+	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": false, "listingMode": "grouped"})
+	before = link.sent.size()
+	inventory.window.choose_tab(inventory.window.tab_ids().find("carried|sack|1"), true)
+	check(link.sent.size() == before and inventory.window.container_note.text == "Empty",
+		"a container looked into and empty says Empty at once: %s" % inventory.window.container_note.text)
+	inventory.model.set_container({"keyword": "sack", "where": "carried", "items": [], "closed": true})
+	inventory.window.update_storage_note()
+	check(inventory.window.container_note.text == "Contents not loaded · container is closed",
+		"a closed one says that is why: %s" % inventory.window.container_note.text)
+	inventory.model.invalidate_contents("carried|sack|1")
+	inventory.window.update_storage_note()
+	check(inventory.window.container_note.text == "Not looked inside yet", "with no look out it claims none: %s" % inventory.window.container_note.text)
+	inventory.load_shown_tab()
+	check(link.sent.size() > before and str(link.sent.back()).begins_with("examine "), "and opening the window on that tab looks")
+	inventory.operations.cancel("")
+	inventory.window.choose_tab(0, false)
 
 func check_bounded_containers() -> void:
 	var clock := SessionClock.frozen_at(100000.0)
 	var original: Callable = quiet.clock
 	quiet.clock = clock.seconds
+	quiet.stop()
 	quiet.quiet = 5
 	quiet.playing = true
 	quiet.set_process(false)
@@ -1039,6 +1178,9 @@ func check_nothing_worn() -> void:
 			asked.append("inventory")
 			carry([thing("a pair of leather boots"), thing("a long sword"), thing("a loaf of bread")])
 			continue
+		if quiet.out.get("text", "") in ["look", "examine"]:
+			answer_quiet("done", [])
+			continue
 		if not inventory.operations.active:
 			break
 		var command: String = inventory.operations.command
@@ -1100,6 +1242,8 @@ func drain() -> void:
 			answer(inventory.operations.command, "observed", [])
 		elif quiet.out.get("text", "") == "inventory":
 			carry(items.inventory.duplicate(true))
+		elif quiet.out.get("text", "") in ["look", "examine"]:
+			answer_quiet("done", [])
 		await settle(2)
 		if not inventory.operations.active and lap > 1:
 			return
@@ -1155,10 +1299,23 @@ func check_sync() -> void:
 	answer("hold torch", "observed", [{"action": "hold", "item": "a torch", "text": "You hold a torch."}])
 	check(in_hands() == ["a torch"] and carried() == ["a dagger"], "sync: and settles: %s %s" % [in_hands(), carried()])
 	await drain()
+	inventory.dispatch("equipment", false)
+	window.transfer(drag_of("equipment", 0), {"role": "inventory", "index": -1})
+	check(in_hands().is_empty() and carried() == ["a torch?", "a dagger"], "sync: a removal queued behind a read shows at once: %s %s" % [in_hands(), carried()])
+	inventory.ctx.session.gate.question_asked.emit()
+	check(in_hands() == ["a torch"] and carried() == ["a dagger"], "sync: MUME asks a question: the unsent move is put back: %s %s" % [in_hands(), carried()])
+	check(window.status.text.begins_with("Not sent: MUME asks a question"), "sync: and the window says so: %s" % window.status.text)
+	await drain()
+	check(last_sent() != "remove torch" and in_hands() == ["a torch"], "sync: nor does it go after the read: %s %s" % [last_sent(), in_hands()])
 
 	window.enter_give({"id": 7, "name": "the cityguard", "word": "cityguard"}, {})
 	if not window.give_item.is_connected(inventory.give_item):
 		window.give_item.connect(inventory.give_item)
+	inventory.dispatch("equipment", false)
+	window.select_item(window.cell_for("inventory", 0))
+	inventory.ctx.session.gate.question_asked.emit()
+	check(window.give_receipt.text.begins_with("Not sent") and carried() == ["a dagger"], "sync: MUME asks a question: the queued gift is not called sent: %s %s" % [window.give_receipt.text, carried()])
+	await drain()
 	window.select_item(window.cell_for("inventory", 0))
 	check(last_sent() == "give dagger cityguard", "sync: give mode gives the dagger: %s" % last_sent())
 	check(carried().is_empty(), "sync: the given dagger leaves the list at once: %s" % [carried()])

@@ -76,6 +76,25 @@ func pool_update_check() -> void:
 	frame.free()
 	own.free()
 
+func unseen_hit_check() -> void:
+	var own := CharVitals.new()
+	var frame := UnitFrame.new()
+	var time := SessionClock.frozen_at(100.0)
+	own.clock = time.seconds
+	own.receive("Char.Vitals", {"hp": 393, "maxhp": 394, "hp-string": "fine", "mana": 50, "maxmana": 100})
+	time.advance(5.0)
+	own.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "blow", "actor": "A boar", "target": "you", "outcome": "hit"})
+	frame.show_vitals(own)
+	check(frame.hp.figures.is_empty() and frame.hp.estimated and frame.hp.word == "Fine" and near(frame.hp.target, 0.85),
+		"after a hit MUME gave no count for, the word and its middle: %s %s" % [frame.hp.figures, frame.hp.word])
+	check("393 / 394 at the last count (" in own.describe("hp"), "the tooltip dates the last count: %s" % own.describe("hp"))
+	check(frame.mana.figures == "50/100", "mana keeps its count: %s" % frame.mana.figures)
+	own.receive("MMapper.Char.Score", {"hp": 340, "maxhp": 394})
+	frame.show_vitals(own)
+	check(frame.hp.figures == "340/394" and not frame.hp.estimated, "a score makes it known again: %s" % frame.hp.figures)
+	frame.free()
+	own.free()
+
 func old_count_check() -> void:
 	var own := CharVitals.new()
 	var frame := UnitFrame.new()
@@ -215,7 +234,42 @@ func health_scale_check() -> void:
 	check(plate.position.x > 100.0 and plate.end.x >= 196.0 and plate.end.x <= 199.0, "and at the right end for figures set right: %s" % plate)
 	bar.grade("hurt", 5.0)
 	check(not bar.pulsing() and is_zero_approx(bar.pulse), "the pulse stops when health rises")
+	wimpy_mark_check(bar)
 	bar.queue_free()
+	figures_plate_check()
+
+func figures_plate_check() -> void:
+	var frame := UnitFrame.new()
+	root.add_child(frame)
+	for pool: VitalBar in [frame.hp, frame.mana, frame.moves]:
+		check(pool.call("plate_shown") == true, "the figures of %s stand on a plate, not on the fill" % pool.name)
+	for palette: StringName in UiTheme.names():
+		for token: StringName in [&"good", &"partial", &"warning", &"danger", &"hp", &"mana", &"moves"]:
+			var behind: Color = VitalBar.behind_words(UiTheme.colour(palette, token), UiTheme.colour(palette, &"shadow"))
+			var contrast: float = contrast_of(UiTheme.colour(palette, &"text"), behind)
+			check(contrast >= 10.0, "%s: the figures read on a full %s bar: %.1f" % [palette, token, contrast])
+	frame.queue_free()
+
+func wimpy_mark_check(bar: VitalBar) -> void:
+	for palette: StringName in UiTheme.names():
+		var ink: Color = UiTheme.colour(palette, VitalBar.MARK_TOKEN)
+		var apart: float = contrast_of(ink, VitalBar.MARK_CASING)
+		check(apart >= 7.0, "%s: the wimpy line stands out from its dark edge whatever the bar's colour: %.1f" % [palette, apart])
+		for token: StringName in [&"good", &"partial", &"warning", &"danger", &"title"]:
+			var from: float = distance_of(ink, UiTheme.colour(palette, token))
+			check(from >= MIN_APART, "%s: the wimpy line has a colour of its own, not %s: %.1f" % [palette, token, from])
+	bar.set_marker(0.2)
+	var line: Rect2 = bar.mark_rect(0.2)
+	check(line.size.x >= 3.0 and VitalBar.MARK_CASE >= 1.0 and absf(line.get_center().x - bar.x_of(0.2)) <= 1.0,
+		"the wimpy line is at least three pixels wide with a dark edge, at its share: %s" % line)
+	var head: PackedVector2Array = bar.mark_head(0.2)
+	check(head[0].y < 0.0 and head[1].x - head[0].x >= 10.0, "its head stands on the bar's upper edge, wider than the line: %s" % head)
+	check(bar.beside_mark(bar.x_of(0.2)) and not bar.beside_mark(bar.x_of(0.4)), "a divider beside the line gives way to it, the others stay")
+	for share: float in [0.0, 1.0]:
+		var end: Rect2 = bar.mark_rect(share).grow_individual(VitalBar.MARK_CASE, 0.0, VitalBar.MARK_CASE, 0.0)
+		check(end.position.x >= 0.0 and end.end.x <= bar.size.x, "at %s of the bar the line stays whole inside it: %s" % [share, end])
+	bar.set_marker(-1.0)
+	check(not bar.beside_mark(bar.x_of(0.2)), "without a wimpy every divider stands")
 
 static func contrast_of(one: Color, other: Color) -> float:
 	var a: float = one.srgb_to_linear().get_luminance()
@@ -291,6 +345,7 @@ func run() -> void:
 	check(not frame.hp.dying and frame.hp.danger and frame.hp.fill_colour() != VitalBar.DYING_FILL,
 		"reborn in Mandos at awful: back to red")
 	worded_dying_check()
+	unseen_hit_check()
 	old_count_check()
 	pool_update_check()
 	health_scale_check()
@@ -344,6 +399,10 @@ func run() -> void:
 
 	# The wimpy notch, a stub.
 	frame.set_wimpy(11.0, 44.0)
+	var letters: Font = frame.get_theme_default_font()
+	var name_foot: float = UnitFrame.hero_baseline(letters) + letters.get_descent(HudStyle.BODY_SIZE)
+	var head_top: float = frame.hp.position.y + frame.hp.mark_head(0.25, VitalBar.MARK_HEAD_CASE)[0].y
+	check(head_top >= name_foot, "the wimpy line's head stays under the name's letters: %.1f, the letters end at %.1f" % [head_top, name_foot])
 	check(near(frame.hp.marker, 0.25), "the wimpy notch at its share: %f" % frame.hp.marker)
 	frame.set_wimpy(-1.0, 44.0)
 	check(frame.hp.marker < 0.0, "and gone when nothing reports it")

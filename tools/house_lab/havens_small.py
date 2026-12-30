@@ -390,6 +390,13 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
     edges = json.loads(gzip.decompress((world_dir / "edges.json.gz").read_bytes()))
     frame = edges["frames"]["space:the-grey-havens"]
     rows = frame["rooms"]
+    garden_rows = {
+        rid: r
+        for child in edges["frames"].values()
+        if child.get("kind") == "legendhome" and (child.get("front") or {}).get("room") in rows
+        for rid, r in child["rooms"].items()
+        if rid not in rows and (rid in OPEN_GREEN or rid in PLANTED)
+    }
     kit = json.loads((ROOT / "data/house_kit/elven_roofs.json").read_text(encoding="utf-8"))
     fl = load_frame_land(world_dir)
 
@@ -400,7 +407,7 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
     housed = {storey["room"] for b in buildings for storey in b["storeys"]}
     quays = []
     grounds = []
-    for rid, r in rows.items():
+    for rid, r in (*rows.items(), *garden_rows.items()):
         if r[4] != 0:
             continue
         if not within(r):
@@ -438,7 +445,7 @@ def load_havens_data(world_dir: Path, half: str) -> dict:
         "lighthouse": lighthouse,
         "quays": quays,
         "grounds": grounds,
-        "rooms": {rid: footing_of(r) for rid, r in rows.items() if r[4] == 0 and float(r[5]) == 0.0 and within(r)},
+        "rooms": {rid: footing_of(r) for rid, r in (*rows.items(), *garden_rows.items()) if r[4] == 0 and float(r[5]) == 0.0 and within(r)},
         "streets": street_links(edges, grounds),
         "fl": fl,
         "scale": scale,

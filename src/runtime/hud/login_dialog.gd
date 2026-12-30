@@ -105,9 +105,11 @@ func show_prompt(login: Dictionary, echo_on: bool) -> void:
 		wipe_password()
 		if kind == KIND_NAME and not said.is_empty():
 			name_field.select_all()
+	var was_editable: bool = visible and (name_field.editable if next == KIND_NAME else password_field.editable)
 	notice.text = said
 	refresh()
-	if fresh:
+	var now_editable: bool = visible and (name_field.editable if kind == KIND_NAME else password_field.editable)
+	if fresh or (now_editable and not was_editable):
 		focus_field()
 
 static func password_label(said: String) -> String:
@@ -133,8 +135,11 @@ func active() -> bool:
 	return not kind.is_empty()
 
 func set_held(holding: bool) -> void:
+	var was_visible: bool = visible
 	held = holding
 	refresh()
+	if visible and not was_visible:
+		focus_field()
 
 func dismiss() -> void:
 	dismissed = true
@@ -253,10 +258,10 @@ func focus_field() -> void:
 	if not visible or not is_inside_tree():
 		return
 	var field: LineEdit = name_field if kind == KIND_NAME else password_field
-	if not field.editable:
+	if not field.editable or not field.is_visible_in_tree():
 		return
 	var focused: Control = get_viewport().gui_get_focus_owner()
-	if focused != null and focused != name_field and focused != password_field \
+	if focused != null and focused.is_visible_in_tree() and focused != name_field and focused != password_field \
 			and ((focused is LineEdit and (focused as LineEdit).is_editing()) or focused is TextEdit):
 		return
 	field.grab_focus()

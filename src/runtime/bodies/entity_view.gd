@@ -4,9 +4,7 @@ extends Node3D
 # Someone standing in a room: the player, a mob, a member of the group.
 #
 # The body is a rigged character rather than a capsule, and the animation follows what the
-# figure is actually doing -- standing, or walking while the move tween runs. Identity stays
-# readable from above through a tinted ring at the feet, because a stylised character seen
-# from the map camera is otherwise hard to pick out of a crowd.
+# figure is actually doing -- standing, or walking while the move tween runs.
 #
 # What a figure shows follows what MUME says of it (set_pose), what it does (act), how fast it
 # goes (move_path) and what it sits on (set_mounted). A position MUME holds for a while -- sitting,
@@ -62,8 +60,7 @@ const POSE_CLIPS: Array[Array] = [
 	# chair row below is used only where the figure is known to have a seat (set_seat).
 	["sit", "pose_sit", "sitting_idle", "sit", "sitting", "duck", "crouch"],
 	["chair", "sitting_idle"],
-	# Resting: reclining on the hands, or an animal standing with its head low.
-	["rest", "pose_rest", "idle_headlow", "idle_2_headlow", "eating"],
+	["rest", "pose_sit", "idle_headlow", "idle_2_headlow", "eating"],
 	["die", "die", "death", "death01", "dead"],
 	# Engaged and between blows. Only packs with a real guard have one; the rest stay in idle.
 	["combat", "sword_idle", "idle_shield"],
@@ -117,16 +114,15 @@ const LYING_POSES: PackedStringArray = ["sleep", "bashed", "down", "die"]
 ## crossfaded.
 const TRANSITIONS: Array[Array] = [
 	["idle", "sit", "laytoidle", -1.0, 0.5], ["sit", "idle", "laytoidle", 0.5, -1.0],
-	["idle", "rest", "laytoidle", -1.0, 0.4], ["rest", "idle", "laytoidle", 0.4, -1.0],
+	["idle", "rest", "laytoidle", -1.0, 0.5], ["rest", "idle", "laytoidle", 0.5, -1.0],
 	["idle", "sleep", "laytoidle", -1.0, 0.0],
-	["sit", "sleep", "laytoidle", 0.5, 0.0], ["rest", "sleep", "laytoidle", 0.4, 0.0],
-	["sit", "rest", "laytoidle", 0.5, 0.4], ["rest", "sit", "laytoidle", 0.4, 0.5],
+	["sit", "sleep", "laytoidle", 0.5, 0.0], ["rest", "sleep", "laytoidle", 0.5, 0.0],
 	["sleep", "idle", "laytoidle", 0.0, -1.0], ["bashed", "idle", "laytoidle", 0.0, -1.0],
 	["down", "idle", "laytoidle", 0.0, -1.0],
 	["sleep", "sit", "laytoidle", 0.0, 0.5], ["bashed", "sit", "laytoidle", 0.0, 0.5],
 	["down", "sit", "laytoidle", 0.0, 0.5],
-	["sleep", "rest", "laytoidle", 0.0, 0.4], ["bashed", "rest", "laytoidle", 0.0, 0.4],
-	["down", "rest", "laytoidle", 0.0, 0.4],
+	["sleep", "rest", "laytoidle", 0.0, 0.5], ["bashed", "rest", "laytoidle", 0.0, 0.5],
+	["down", "rest", "laytoidle", 0.0, 0.5],
 	["idle", "bashed", "hit_knockback", 0.0, -1.0], ["idle", "down", "hit_knockback", 0.0, -1.0],
 	["idle", "kneel", "fixing_kneeling", 0.0, 0.8], ["kneel", "idle", "fixing_kneeling", 4.2, -1.0],
 	["idle", "chair", "sitting_enter", 0.0, -1.0], ["chair", "idle", "sitting_exit", 0.0, -1.0],
@@ -526,8 +522,6 @@ var spirit: bool = false
 var first_person: bool = false
 
 var animator: AnimationPlayer
-## Falls back to the old capsule when the character pack is absent.
-var stylised: bool = false
 ## The profile stage always uses the detailed player texture, regardless of world quality.
 var high_quality_preview: bool = false
 ## What this figure goes back to when it is not walking somewhere.
@@ -652,7 +646,6 @@ func configure_creature(appearance: Dictionary, title: String) -> void:
 				attach_accessory(str(accessory.get("kind", "")), accessory)
 			else:
 				attach_accessory(str(entry), {})
-	marks.mark(tint)
 	plate.position.y = height + 0.32
 	if plate.get_parent() == null:
 		add_child(plate)
@@ -663,7 +656,6 @@ func configure(tint: Color, title: String, identity: String = "") -> void:
 	_height = HEIGHT
 	if not BodyModel.build_character(self, identity):
 		BodyModel.build_capsule(self, MaterialLibrary.standard(tint, 0.65))
-	marks.mark(tint)
 	plate.position.y = HEIGHT + 0.32
 	if plate.get_parent() == null:
 		add_child(plate)
@@ -709,7 +701,6 @@ func rebody(appearance: Dictionary, title: String) -> void:
 		remove_child(child)
 		child.queue_free()
 	animator = null
-	stylised = false
 	clips.clear()
 	action_clips.clear()
 	own_clips.clear()
@@ -914,13 +905,15 @@ static func base(pose: String) -> String:
 		return "idle"
 	return pose
 
-## What a figure is to the player, shown as a thin ring on the ground outside the target's (set_bond()): nothing,
-## a player of their group, a follower of theirs, the follower their orders go to.
-enum Bond { NONE, GROUP, FOLLOWER, PICKED }
-const BOND_COLOURS: Array[Color] = [Color.BLACK, Color(0.56, 0.84, 0.62), Color(0.56, 0.84, 0.62), Color(0.96, 0.80, 0.42)]
-## The ring's inner and outer radius: a group's player and a follower, and the wider one of the follower picked.
-const BOND_RING := Vector2(0.64, 0.69)
-const BOND_RING_PICKED := Vector2(0.62, 0.73)
+## What a figure is to the player, shown as a thin faint ring on the ground outside the target's (set_bond()): nothing,
+## a player of their group, a follower of theirs, the follower their orders go to, the player themselves.
+enum Bond { NONE, GROUP, FOLLOWER, PICKED, SELF }
+const BOND_COLOURS: Array[Color] = [Color.BLACK, Color(0.56, 0.84, 0.62), Color(0.56, 0.84, 0.62), Color(0.96, 0.80, 0.42),
+	Color(0.24, 0.8, 0.82)]
+## The ring's inner and outer radius: a group's player, a follower and oneself, and the wider one of the follower picked.
+const BOND_RING := Vector2(0.655, 0.675)
+const BOND_RING_PICKED := Vector2(0.645, 0.685)
+const BOND_ALPHA: float = 0.35
 var bond: Bond = Bond.NONE
 
 ## One of the player's own who is close to death (TODO 12.3; CombatGroup.mark_group()): the ring is the wider
@@ -1008,6 +1001,17 @@ func move_path(points: PackedVector3Array, duration: float) -> void:
 			# Share one bounded time budget across the route; no per-waypoint delay.
 			motion.tween_method(_travel, previous, point, duration * segment_length / length)
 		previous = point
+
+func step_ahead(delta: float) -> Vector3:
+	if saddle.mount != null and is_instance_valid(saddle.mount):
+		return saddle.mount.step_ahead(delta)
+	if motion == null or not motion.is_running() or actions.acting == "transition":
+		return Vector3.ZERO
+	var way: Vector3 = target_position - position
+	way.y = 0.0
+	var moved: Vector3 = way.limit_length(_ground_speed * delta)
+	var parent: Node3D = get_parent_node_3d()
+	return parent.global_basis * moved if parent != null else moved
 
 func _travel(point: Vector3) -> void:
 	if ground_under.is_valid():

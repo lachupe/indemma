@@ -104,6 +104,11 @@ var examine_popup: ExaminePopup = null
 ## The seconds a press is timed by; a test puts its own clock here.
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 
+const READING_WIDTH: float = 520.0
+const READING_HEIGHT: float = 260.0
+
+var _reading: String = ""
+
 var card := PanelContainer.new()
 var column := VBoxContainer.new()
 ## The subject the card is up for: its kind (&"" while the card is down) and its id or index.
@@ -122,6 +127,7 @@ var _camera: Camera3D = null
 var _place := Transform3D()
 var _lens := Vector4.ZERO
 ## Where the subject was on screen when the card went up (subject_rect()).
+var _by_mark: bool = false
 var _stood := Rect2()
 var _refresh: float = 0.0
 ## What the card's lines and verbs were made from, to make them again only when it changes.
@@ -219,7 +225,6 @@ func figure_verbs(id: int) -> Array[Dictionary]:
 	var mob: Dictionary = room.occupants[id]
 	var frames: GroupFrames = hud().group if hud() != null else null
 	var offers: Array[Dictionary] = frames.figure_offers(id) if frames != null else none
-	var named: String = str(mob.get("name", ""))
 	var kept: Array[String] = roles_of(id)
 	var first: Array[Dictionary] = SubjectVerbs.keeper(kept, inn_facts(id), keeper_refusal()) if not kept.is_empty() else none
 	if is_mount(mob):
@@ -227,8 +232,7 @@ func figure_verbs(id: int) -> Array[Dictionary]:
 		first.append_array(SubjectVerbs.mount(room.exact_for(id), driving()))
 		if is_led_mount(id):
 			first.append(SubjectVerbs.abandon(driving()))
-	return SubjectVerbs.figure(mob, room.exact_for(id), offers, friends.mark_of(named),
-		friends.unmarked_verdict(room, ctx.session.group, id), driving(), first)
+	return SubjectVerbs.figure(mob, room.exact_for(id), offers, driving(), first)
 
 func is_led_mount(id: int) -> bool:
 	var room: RoomChars = chars()
@@ -265,14 +269,6 @@ func take_figure(id: int, verb: Dictionary) -> bool:
 	if room == null or not room.occupants.has(id) or not bool(verb.get("enabled", false)):
 		return false
 	match verb["kind"]:
-		SubjectVerbs.MARK:
-			var named: String = str(room.occupants[id].get("name", ""))
-			var word: String = str(verb["mark"])
-			if word == SubjectVerbs.CLEAR:
-				# A mark is taken away; with none, the rules' own verdict is overruled: never a friend.
-				word = "" if not friends.mark_of(named).is_empty() else FriendRules.FOE
-			friends.mark(named, word)
-			return true
 		SubjectVerbs.LINE:
 			return put_on_line(str(verb["command"]))
 		SubjectVerbs.WINDOW:
@@ -290,6 +286,12 @@ func take_figure(id: int, verb: Dictionary) -> bool:
 				return hud().group.do_offer(verb["offer"])
 			if verb["id"] == &"examine":
 				return examine_popup != null and examine_popup.request_examine(str(verb["command"]), id)
+			if verb["id"] == &"whois":
+				var target_name: String = str(verb["command"]).trim_prefix("whois ").strip_edges()
+				for feature: Node in ctx.ui.features:
+					if feature is TextDialogs:
+						return (feature as TextDialogs).request_whois(target_name)
+				return ctx.commands.send_dialog(str(verb["command"]))
 			return ctx.commands.send_to_mume(str(verb["command"]))
 
 func examine_dialog(id: int) -> bool:
@@ -535,19 +537,19 @@ func keeper_lines(id: int) -> Array[Dictionary]:
 
 # -- Opening and closing ----------------------------------------------------------------------------------------
 
-## Whether a click may open a card of `wanted` kind now: never while the pointer is taken, with Shift or Space
-## held, while the large map is open or the view is not in the body's room; a figure's not in a fight.
-func may_open(wanted: StringName) -> bool:
+## Whether a click may open a card of `wanted` kind now: never while the pointer is taken (a click at the crosshair
+## excepted: the card, a dialog, then frees the pointer), with Shift or Space held, while the large map is open or the view is not in the body's room; a figure's not in a fight.
+func may_open(wanted: StringName, crosshair: bool = false) -> bool:
 	if ctx == null or occupants == null or not occupants.visible or camera() == null:
 		return false
-	if pointer_taken() or Input.is_key_pressed(KEY_SHIFT) or (held.is_valid() and bool(held.call())):
+	if (pointer_taken() and not crosshair) or Input.is_key_pressed(KEY_SHIFT) or (held.is_valid() and bool(held.call())):
 		return false
 	if hud() != null and hud().map_large:
 		return false
 	return wanted == THING or not ctx.session.gate.in_fight_self()
 
-func click_figure(id: int) -> bool:
-	return click(FIGURE, id)
+func click_figure(id: int, crosshair: bool = false) -> bool:
+	return click(FIGURE, id, crosshair)
 
 func select_figure(id: int) -> void:
 	close()
@@ -561,34 +563,37 @@ func disarm() -> void:
 	_armed = false
 
 ## A left click on the thing at `index`: on its row, or on a container in the scene.
-func click_thing(index: int) -> bool:
-	return click(THING, index)
+func click_thing(index: int, crosshair: bool = false) -> bool:
+	return click(THING, index, crosshair)
 
-func click(wanted: StringName, which: int) -> bool:
+func click(wanted: StringName, which: int, crosshair: bool = false) -> bool:
 	if _dismissed == [wanted, which] and _dismissed_frame == Engine.get_process_frames():
 		return false
 	if kind == wanted and key == which:
 		close()
 		return false
-	return open(wanted, which, true)
+	return open(wanted, which, true, crosshair)
 
 ## Puts the card up for a subject, or moves it there, where it may be up (may_open()) and the subject has verbs;
 ## puts it away otherwise. `direct` says that a click on the subject itself asked for it (click()). Says whether
 ## it is up now.
-func open(wanted: StringName, which: int, direct: bool = false) -> bool:
-	if not may_open(wanted):
+func open(wanted: StringName, which: int, direct: bool = false, crosshair: bool = false) -> bool:
+	if not may_open(wanted, crosshair):
 		close()
 		return false
 	if (figure_verbs(which) if wanted == FIGURE else thing_verbs(which)).is_empty():
 		close()
 		return false
 	_armed = false
+	if kind != wanted or key != which:
+		_reading = ""
 	if direct and wanted == FIGURE:
 		price_on_click(which)
 	kind = wanted
 	key = which
 	_line = str(object_at(which).get("line", "")) if wanted == THING else ""
 	_room = ctx.body.room()
+	_by_mark = crosshair
 	_shown_from = 0
 	_refresh = REFRESH_SECONDS
 	_camera = null
@@ -609,6 +614,7 @@ func up() -> bool:
 
 func close() -> void:
 	_armed = false
+	_reading = ""
 	if not up():
 		return
 	kind = &""
@@ -620,6 +626,35 @@ func close() -> void:
 ## click in the scene opens a thing's card on.
 func container_at(point: Vector2) -> int:
 	return containers.index_at(point) if containers != null and is_instance_valid(containers) else -1
+
+func fallen_at(point: Vector2) -> Dictionary:
+	return containers.fallen_at(point) if containers != null and is_instance_valid(containers) else {}
+
+func sign_index() -> int:
+	var held_by: Node = contents()
+	var ground: GroundItems = ctx.session.readers.room_objects if ctx != null and ctx.session.readers != null else null
+	if held_by == null or ground == null or ground.fixed == null:
+		return -1
+	var first: int = -1
+	for index: int in range(held_by.objects.size()):
+		if str(ground.fixed.kind_named(GroundItems.shown_name(held_by.objects[index])).get("kind", "")) == "sign":
+			if kind == THING and key == index:
+				return index
+			if first < 0:
+				first = index
+	return first
+
+func show_reading(body: String) -> bool:
+	var index: int = sign_index()
+	if index < 0 or (not (kind == THING and key == index) and not open(THING, index)):
+		return false
+	_reading = body
+	fill()
+	place()
+	return true
+
+func reads(lines: PackedStringArray) -> bool:
+	return up() and visible and not lines.is_empty() and _reading.contains(lines[0])
 
 func camera() -> Camera3D:
 	return get_viewport().get_camera_3d() if is_inside_tree() else null
@@ -654,7 +689,7 @@ func stale() -> String:
 			return "a fight"
 	elif str(object_at(key).get("line", "")) != _line or object_at(key).is_empty():
 		return "left"
-	if ctx.session.gate.in_fight_self():
+	if ctx.session.gate.in_fight_self() or (_by_mark and _stood.has_area()):
 		# A fight moves the view by itself (a hard blow's jolt, an earthquake, the framing easing in), and a thing's
 		# card is for looting in one: it goes only once its subject is no longer where the card was put beside it.
 		var now: Rect2 = subject_rect()
@@ -770,17 +805,15 @@ func standing_words(id: int) -> String:
 		return ""
 	var found: Dictionary = friends.verdict_of(room, ctx.session.group, id)
 	var verdict: String = str(found.get("verdict", ""))
-	var marked: String = friends.mark_of(str(room.occupants[id].get("name", "")))
 	if verdict.is_empty():
-		return "Your mark: not a friend" if marked == FriendRules.FOE else ""
-	var why: String = "your mark" if found["reason"] == "marked" else str(found["reason"])
-	return "%s (%s): an attack by button or key takes a second press" % [FriendRules.WORDS[verdict], why]
+		return ""
+	return "%s (%s): an attack by button or key takes a second press" % [FriendRules.WORDS[verdict], found["reason"]]
 
 ## Writes the card's lines and verbs for the subject, when what they are made from has changed.
 func fill() -> void:
 	var said: Array[Dictionary] = lines()
 	var fresh: Array[Dictionary] = figure_verbs(key) if kind == FIGURE else thing_verbs(key)
-	var from: int = [said, fresh].hash()
+	var from: int = [said, fresh, _reading].hash()
 	if from == _shown_from:
 		return
 	_shown_from = from
@@ -798,19 +831,19 @@ func fill() -> void:
 			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			label.custom_minimum_size.x = WIDTH
 		column.add_child(label)
+	if not _reading.is_empty():
+		column.add_child(reading_block(_reading))
 	for index: int in range(verbs.size()):
 		var verb: Dictionary = verbs[index]
 		var button := Button.new()
 		HudStyle.soft_button(button, str(verb["text"]))
-		if verb["kind"] == SubjectVerbs.MARK:
-			HudStyle.tint(button, MARK_TOKEN)
 		button.add_theme_color_override("font_disabled_color", OFF_COLOUR)
 		button.disabled = not bool(verb["enabled"])
 		KeyHints.set_hint(button, str(verb["hint"]))
 		button.pressed.connect(press.bind(index))
 		buttons.append(button)
 	# The verbs in rows no wider than the card: the first one that may be pressed alone and primary (FEAT.437, "one verb
-	# first"), then a keeper's role's in rows of their own, then the others, then the marks.
+	# first"), then a keeper's role's in rows of their own, then the others.
 	var parts: Array = SubjectVerbs.rows(verbs)
 	var lead: int = lead_verb()
 	if lead >= 0:
@@ -837,6 +870,24 @@ func fill() -> void:
 	if visible:
 		resize()
 
+static func reading_block(body: String) -> ScrollContainer:
+	var label: Label = HudStyle.label(body, HudStyle.SMALL_SIZE, &"text")
+	label.name = "Reading"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var font: Font = HudStyle.monospace() if TextReaderState.is_monospace_text(body) else label.get_theme_font("font")
+	label.add_theme_font_override("font", font)
+	var extent: Vector2 = font.get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.SMALL_SIZE)
+	if not TextReaderState.is_monospace_text(body) and extent.x > WIDTH:
+		extent = font.get_multiline_string_size(body, HORIZONTAL_ALIGNMENT_LEFT, WIDTH, HudStyle.SMALL_SIZE)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = WIDTH
+	var scroll := ScrollContainer.new()
+	scroll.name = "ReadingScroll"
+	var bar: float = 12.0
+	scroll.custom_minimum_size = Vector2(minf(ceilf(extent.x) + bar, READING_WIDTH), minf(ceilf(extent.y) + bar, READING_HEIGHT))
+	scroll.add_child(label)
+	return scroll
+
 ## The verb the card leads with, lit: the first of the first row that may be pressed now, where it is a keeper's role's or a
 ## container's (Look in, Open, Get from); -1 for none, Examine included.
 func lead_verb() -> int:
@@ -844,7 +895,7 @@ func lead_verb() -> int:
 	if ordered.is_empty():
 		return -1
 	for one: Dictionary in ordered[0]:
-		if bool(one.get("enabled", false)) and one.get("kind") != SubjectVerbs.MARK:
+		if bool(one.get("enabled", false)):
 			# FIX.776 T1: lit only for a keeper's role or a container's verb; plain Examine leads unlit, with no row of
 			# its own.
 			if bool(one.get("role", false)) or SubjectVerbs.CONTAINER.has(StringName(one.get("id", &""))) and one.get("id") != &"examine":

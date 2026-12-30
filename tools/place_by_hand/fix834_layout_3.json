@@ -3,20 +3,6 @@
  "who": "Fix.834 worker, Fable call A 2026-12-03",
  "rooms": [
   {
-   "room": "map:11537",
-   "frame": "space:tharbad",
-   "at": [
-    214.0,
-    -189.25,
-    0
-   ],
-   "size": [
-    1.0,
-    0.5
-   ],
-   "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the one-way down off the roof (11581 High above the City, north) lands in the Old Tower Street (11541) through its south face, which stood on the Grocery's (11537) north wall, which has no exit (over_ways 11537:north over 11541:south). The Grocery drawn half a cell deep in the south half of its cell (y -189.5..-189): its ways west into Main Street (11539) and south into Chapman's Lane (11578) kept, the roof (11581) still over it; the way down from the roof now lands on the free half cell, the Grocery's north wall half a cell from the street. Undo: drop this line."
-  },
-  {
    "room": "map:115782",
    "frame": "space:dol-guldur",
    "at": [
@@ -116,10 +102,6 @@
   }
  ],
  "watch": [
-  11541,
-  11581,
-  11539,
-  11578,
   123141,
   115783,
   115753,

@@ -240,7 +240,7 @@ static func redraw(occ: RoomOccupants, view: EntityView, mob: Dictionary) -> voi
 
 static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, changed: PackedStringArray) -> void:
 	var view: EntityView = occ.views.get(id)
-	if view == null:
+	if view == null or occ.is_dead(id):
 		return
 	if "name" in changed or "type" in changed or "labels" in changed:
 		occ.line.names_changed()
@@ -259,9 +259,6 @@ static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, change
 			RoomOccupants.arm(view, mob, usual_gear(occ, mob))
 	if "name" in changed or "fighting" in changed or "type" in changed:
 		view.plate.set_colour(RoomOccupants.title_colour(mob))
-		# The ring says the same thing as the title's colour, from above where a title is small.
-		view.marks.set_ring_tint(RoomOccupants.tint(mob, appearance_for(occ, mob).get("tint", Color(0.55, 0.53, 0.48))))
-		view.marks.set_ring_shown(RoomOccupants.ring_matters(mob))
 	if "fighting" in changed:
 		view.set_engaged(RoomChars.in_combat(mob))
 		occ._hint_foe.erase(id)

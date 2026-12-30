@@ -6,10 +6,10 @@ import os
 import posixpath
 import re
 
-from bake.shared.common import PROJECT
 from bake.room_rules.model_pool import godot_hash
 from bake.room_rules.room_facts import reads
 from bake.shared import code_ran
+from bake.shared.common import PROJECT
 
 TABLE = "data/props/wall_kits.json"
 ROOT = "res://assets/%s.glb"
@@ -54,6 +54,10 @@ def row(kit):
     return kits().get(kit, {})
 
 
+def made_of(kit):
+    return tuple(row(kit).get("made_of", ()))
+
+
 def look_gates():
     return part("look_gates")
 
@@ -87,6 +91,12 @@ def windowed(kit):
     own = row(kit)
     details = [own.get("files", {}).get("wall_detail"), *own.get("variants", {}).get("wall_detail", [])]
     return any(file in windows() for file in details if file)
+
+
+def window_file(kit):
+    own = row(kit)
+    details = [own.get("glazed"), own.get("files", {}).get("wall_detail"), *own.get("variants", {}).get("wall_detail", [])]
+    return next((file for file in details if file and file in windows()), "")
 
 
 def has_piece(kit, piece):
@@ -243,6 +253,154 @@ def under_roof(kit):
     return str(part("roofed").get(kit, kit))
 
 
+def ruling(rules, kit, look, materials, people, said):
+    name = str(said.get("name", "")).lower()
+    words = name + " " + str(said.get("description", "")).lower().replace("\n", " ")
+    held = {"from": kit, "look": look, "people": people, "area": str(said.get("area", "")), "town": str(said.get("town", "")), "walls": str(materials.get("walls", "")), "state": str(materials.get("state", ""))}
+    how = materials.get("how")
+    borrowed = isinstance(how, dict) and how.get("walls") == "building"
+    for rule in rules:
+        skipped = {"walls"} if borrowed and "words" in rule else set()
+        if any(value not in rule[key] for key, value in held.items() if key in rule and key not in skipped):
+            continue
+        if ("name" in rule and not re.search(rule["name"], name)) or ("words" in rule and not re.search(rule["words"], words)):
+            continue
+        return str(rule["kit"])
+    return ""
+
+
+def natural_face(people, words):
+    held = part("retired")["natural_face"]
+    kits_of = held["people"].get(people) or held
+    worked_words = held.get("worked_words")
+    worked = not re.search(held["rough_words"], words, re.IGNORECASE) and (
+        worked_words is None or kits_of.get("unsaid") == "worked" or bool(re.search(worked_words, words, re.IGNORECASE)))
+    return str(kits_of["worked" if worked else "rough"])
+
+
+def dwarven_room_rock(kit, name, description):
+    reads.touch(part_token("dwarven_default"))
+    if kit not in table().get("dwarven_default", {}).values():
+        return ""
+    held = part("retired")
+    words = "%s | %s" % (name, description)
+    if (re.search(held.get("dwarven_room_rough_words", r"(?!)"), words, re.IGNORECASE)
+            or re.search(held["natural_face"]["rough_words"], name, re.IGNORECASE)):
+        return natural_face("dwarven", "cave")
+    if re.search(held.get("dwarven_room_hewn_words", r"(?!)"), words, re.IGNORECASE):
+        return natural_face("dwarven", "")
+    return ""
+
+
+def kept_as_main(area):
+    """True where retired.kept_as_main is on for `area`: its rooms keep the walls they had before the old kits were retired."""
+    reads.touch(part_token("retired"))
+    held = table().get("retired", {}).get("kept_as_main", {})
+    return bool(held.get("on")) and str(area) in held["areas"]
+
+
+def built(kit):
+    return base(kit) != "natural" or row(kit).get("stone") == "hewn"
+
+
+def natural_way(piece, words):
+    files = row(natural_face("", words))["files"]
+    return kit_file(files.get(piece) or files["gate"])
+
+
+def natural_gates():
+    held = table().get("retired", {}).get("natural_face")
+    found = set()
+    for kits_of in (held, *held["people"].values()) if held else ():
+        for kit in (kits_of["worked"], kits_of["rough"]):
+            files = row(str(kit))["files"]
+            found |= {kit_file(files[piece]) for piece in ("gate", "gate_rock") if piece in files}
+    return found
+
+
+def course_kits():
+    held = table().get("retired")
+    if not held:
+        return set()
+    found = {str(kit) for choices in (*held["kits"].values(), *held["looks"].values()) for kit in choices.values()}
+    found |= {str(rule["kit"]) for rule in held["rules"]}
+    found |= {str(kit) for kit in table().get("dwarven_default", {}).values()}
+    for kits_of in (held["natural_face"], *held["natural_face"]["people"].values()):
+        found |= {str(kits_of["worked"]), str(kits_of["rough"])}
+    reads.touch(part_token("retired"))
+    reads.touch(part_token("dwarven_default"))
+    return {kit for kit in found if built(kit)}
+
+
+def stand_in_walls():
+    found = {}
+    for family, words in (("worked", "hewn"), ("natural", "cave")) if table().get("retired", {}).get("natural_face") else ():
+        files = row(natural_face("", words))["files"]
+        found.update({kit_file(files[piece]): family for piece in ("wall", "wall_half", "wall_detail", "corner", "spur") if piece in files})
+    return found
+
+
+def dwarven_wall(family, new, said):
+    fitted = bool(said.get("fitted"))
+    held = part("retired")
+    said = said.get("own") or said
+    words = "%s | %s" % (said.get("name", ""), said.get("description", ""))
+    if family == "natural":
+        return natural_face("dwarven", words)
+    if fitted:
+        return new
+    if re.search(held["dwarven_masonry_words"], words, re.IGNORECASE):
+        return new
+    if re.search(held["natural_face"]["rough_words"], str(said.get("name", "")), re.IGNORECASE):
+        return natural_face("dwarven", words)
+    if str(said.get("area", "")) in held["dwarven_hewn_areas"] or re.search(held["dwarven_hewn_words"], words, re.IGNORECASE):
+        return natural_face("dwarven", "")
+    return new
+
+
+def place_words():
+    reads.touch(part_token("retired"))
+    return [rule["words"] for rule in table()["retired"]["rules"] if rule.get("place")]
+
+
+def renewed(family, kit, look, materials, people, said=None):
+    reads.touch(part_token("retired"))
+    reads.touch(part_token("dwarven_default"))
+    held, dwarven = table()["retired"], table().get("dwarven_default", {})
+    stated = materials if isinstance(materials, dict) else {}
+    if kit in dwarven and str((said or {}).get("area", "")) not in held["dwarven_held_areas"]:
+        return dwarven_wall(family, str(dwarven[kit]), said or {}), look, ""
+    if people in held["kept_people"]:
+        return kit, look, ""
+    worked = family in held["families"]
+    if not worked and not look and kit in held["natural"]:
+        return str(held["natural"][kit]), look, ""
+    choices = held["kits"].get(kit)
+    looks = held["looks"].get(look) if worked else None
+    state = str(stated.get("state", ""))
+    if not choices and (kit or not looks):
+        finish = ruling(held["rules"], kit, look, stated, people, said or {}) if kit and state != "ruined" else ""
+        return finish or kit, "" if looks else look, ""
+    ruled = "" if state == "ruined" else ruling(held["rules"], kit, look, stated, people, said or {})
+    if choices:
+        keys = [state if state == "ruined" else "", str(stated.get("walls", "")), look, "aged" if state in held["aged"] else ""]
+        new = ruled or next((choices[key] for key in keys if key and key in choices), choices[""])
+        return new, "", str(choices.get("desolated", ""))
+    return ruled or str(looks.get(people, looks[""])), "", ""
+
+
+def aged(state):
+    return state in part("retired")["aged"]
+
+
+def state_form(kit, state):
+    if not kit or (state != "ruined" and not aged(state)):
+        return kit
+    reads.touch(part_token("forms"))
+    row = part("forms").get(kit)
+    return str(row.get(state, row["worn"])) if row else kit
+
+
 def place_row(spaces):
     places = part("places")
     return next((places[space] for space in spaces if space in places), {})
@@ -270,6 +428,15 @@ def street_kits(spaces, street):
     return {people: kits[street] for people, kits in street_row(spaces).get("kits", {}).items() if street in kits}
 
 
+def all_street_kits(spaces):
+    return frozenset(kit for kits in street_row(spaces).get("kits", {}).values() for kit in kits.values())
+
+
+def town_stone_beyond(spaces, frame, kit):
+    row = street_row(spaces)
+    return not street_row([frame]) and (outer_kit(kit) or kit) in {placed for kits in row.get("kits", {}).values() for placed in kits.values()}
+
+
 def street_houses(spaces):
     return frozenset(str(room) for room in street_row(spaces).get("houses", ()))
 
@@ -279,6 +446,10 @@ def people_kit(kit):
     stands = [(people, placed) for row_of in part("places").values() for people, placed in stands_for(row_of).items()]
     stands += [(people, placed) for row_of in part("streets").values() for people, kits in row_of.get("kits", {}).items() for placed in kits.values()]
     return next((str(people) for people, placed in stands if placed == outer), outer)
+
+
+def people_of(kit):
+    return str(row(kit).get("people", "")) or people_kit(kit)
 
 
 def placed_rail(placed, kit):

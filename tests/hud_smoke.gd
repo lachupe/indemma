@@ -146,8 +146,8 @@ func settings_checks(hud: Hud) -> void:
 func layout_checks(hud: Hud, screen: Vector2) -> void:
 	for feature: Node in app.features:
 		if feature is LiveCapture:
-			check((feature as LiveCapture).mark.get_parent() == hud.top_strip.status,
-				"live capture button is attached beside the link mark in the one top strip")
+			check(hud.top_strip.status.get_node_or_null("CaptureMark") == null,
+				"live capture adds no icon to the top strip")
 	var console: ConsolePanel = app.console
 	var log_width: float = clampf(screen.x * Hud.LOG_SHARE, Hud.LOG_MIN, Hud.LOG_MAX)
 	check(near(console.position.x, Hud.INSET, 0.5) and near(console.size.x, log_width, 0.5),

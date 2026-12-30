@@ -216,7 +216,8 @@ func door_rule() -> void:
 	var lift := Door.of(grille)
 	var shut := lift.transform_at(0.0) * grille.get_aabb()
 	var raised := lift.transform_at(lift.open_angle) * grille.get_aabb()
-	check(shut.has_point(Vector3.UP) and raised.position.y > 2.6 and is_equal_approx(raised.get_center().x, shut.get_center().x), "Gate rises clear of the sill without swinging")
+	var plane := Vector3.BACK * TypedRead.num(TypedRead.dict(inner["leaf"], "model"), "at")
+	check(plane.z > 0.0 and shut.has_point(Vector3.UP + plane) and raised.position.y > 2.6 and is_equal_approx(raised.get_center().x, shut.get_center().x), "Gate rises clear of the sill without swinging")
 	holder.free()
 	var box := AABB(Vector3(-3.0, 0.0, -2.0), Vector3(6.0, 5.0, 4.0))
 	var door := Vector3(box.get_center().x, box.position.y, box.position.z)
@@ -893,6 +894,17 @@ func planned_face_rule() -> void:
 			var middle := slim.get_center().dot(normal)
 			var half := slim.size.dot(normal.abs()) * 0.5
 			check(absf(middle + half - field) < 0.0001 and absf(middle - half + SideKitDraw.FIELD * 0.5) < 0.0001, "The doorway's fill lies in the plaster's planes, " + Grid.SIDES[side])
+			var held := SideKitDraw.behind_frame(header, Vector3.ZERO, normal)
+			var along := Vector3.UP.cross(normal).abs()
+			var from := held.position.dot(along)
+			var to := held.end.dot(along)
+			var lap := HouseKitCrown.LAP_STEP
+			if absf(from + to) < 0.001:
+				check(absf(held.position.y - (3.4 + lap)) < 0.0001, "The fill over a planned door stands one lap over the lintel's underside, " + Grid.SIDES[side])
+			else:
+				check(absf(minf(absf(from), absf(to)) - (1.25 + lap)) < 0.0001, "The fill beside a planned door stands one lap behind the jamb's cheek, " + Grid.SIDES[side])
+				check(absf(maxf(absf(from), absf(to)) - 2.0) < 0.0001, "The fill still meets the wall beside it, " + Grid.SIDES[side])
+				check(absf(held.end.y - (3.4 + lap)) < 0.0001, "The fill beside a planned door still meets the fill over it, " + Grid.SIDES[side])
 
 func timbers_stand_proud(wall: Node3D) -> void:
 	var frame := wall.get_node("GroundFrame") as MeshInstance3D
@@ -1456,6 +1468,16 @@ func check_plates() -> void:
 	check(not StreetDressing.is_plated(Vector4(0.0, 12.0, 0.0, 1.0), 1.0), "A road that fills its room leaves none")
 	check(not StreetDressing.is_plated(Vector4(0.0, 4.11, 0.0, 1.0), 0.5), "A room trimmed to its lane leaves none")
 	check(StreetDressing.keeps_width(bare, lane, 2, north, 1.0) and StreetDressing.keeps_width(bare, lane, 2, south, 1.0), "Both flanks without a house keep the ordinary strip")
+	var shoulders := Vector4(0.0, 1.0, 0.0, 1.0)
+	var surface: Dictionary[String, Variant] = {}
+	RoomAttach.street_surface(surface, bare, lane, straight, shoulders)
+	check(not surface.has("street_widths"), "Two kept strips leave an ordinary paved road untouched")
+	var worn := bare.merged({"worn_lane": true})
+	RoomAttach.street_surface(surface, worn, lane, straight, shoulders)
+	var widths: Vector4 = surface["street_widths"]
+	var strips: Vector4 = surface["kept_sides"]
+	check(widths == lane and strips == shoulders and TypedRead.flag(surface, "worn_lane"), "A worn road keeps its profile between two ordinary strips")
+	check(is_equal_approx(StreetDressing.flank_edge(worn, lane, straight, north_side, 0.0, Vector2.ONE), ordinary), "The narrow track leaves its kerb in place")
 	var housed := {"axis": "ew", "centre": 5.5, "fronts": {"north": "house"}}
 	check(not StreetDressing.keeps_width(housed, lane, 2, north, 1.0) and StreetDressing.keeps_width(housed, lane, 2, south, 1.0), "A flank with a house at the lane follows the lane, the other keeps the strip")
 	check(is_equal_approx(StreetDressing.flank_edge(bare, lane, straight, north_side, 0.0, Vector2.ONE), ordinary), "The kept kerb stands where the ordinary one does, mid room")
@@ -1473,6 +1495,8 @@ func check_plates() -> void:
 	var followed := StreetDressing.shape(Vector2.ONE, lane, straight, housed, false, at, inward, true, flat)
 	check(is_equal_approx(absf(kept[5].z), ordinary) and is_equal_approx(absf(kept[2].z), ordinary + StreetDressing.CURB_WIDTH), "A kept strip is the ordinary 1.65 m wide and 0.14 m kerb deep")
 	check(absf(followed[5].z) < 4.0, "A strip beside a housed lane runs to the lane's kerb")
+	var mitred := StreetDressing.shape(Vector2.ONE, lane, straight, housed, false, at, inward + Vector3.RIGHT, true, flat)
+	check(is_equal_approx(absf(mitred[5].z), StreetDressing.flank_edge(housed, lane, straight, north_side, mitred[5].x, Vector2.ONE)), "A mitred kerb stands on the lane's edge where it lies")
 	check(kept[0].y == 0.0 and is_equal_approx(kept[1].y, StreetDressing.SIDEWALK_HEIGHT) and is_equal_approx(kept[2].y, StreetDressing.SIDEWALK_HEIGHT), "A kept strip lies flat on level ground")
 	var lamp := StreetDressing.lamp_edge(bare, lane, straight, north_side, 0.0, 0.3 / 16.0, Vector2.ONE)
 	check(is_equal_approx(lamp, ordinary), "A lamp beside a kept strip stands by the ordinary kerb")

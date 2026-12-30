@@ -33,8 +33,105 @@ func run() -> void:
 		if i >= 2:
 			check_eq(view.find_children("FletRail*", "", true, false).size(), 0, "a flet with no word of a rail has none in %s" % areas[i])
 		view.free()
+	check_way_across(overlay)
 	check_words()
+	check_outer_landmarks()
 	end_test(0)
+
+func check_outer_landmarks() -> void:
+	var map := MapCatalogue.new()
+	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	var keys: Array[String] = ["mume:2401953", "mume:11888925", "mume:230283", "mume:925688"]
+	for i: int in keys.size():
+		LayoutOrder.add_room(map, str(i + 1), Vector3i(i * 4, 0, 0), "FIELD", {}, {"area": "the Lorien Surroundings"})
+		map.room_table.set_server(str(i + 1), RoomKey.server_id_of(keys[i]))
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	with_shrine_props(overlay, "4")
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up woodland's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up woodland's edges are baked")
+
+	var flet: MapRoomView = aloft_view(map, overlay, "1")
+	check(not flet.find_children("FletRail*", "", true, false).is_empty(), "the flet with a rail of its own wears it")
+	check(flet.has_node(^"Chime0"), "and hangs its chimes")
+	flet.free()
+
+	var ringed: MapRoomView = aloft_view(map, overlay, "2")
+	RoomTrees.build_tree(ringed, map)
+	check(ringed.has_node(NodePath(str(RoomTrees.TREE_NODE) + "/Ring")), "the crown flet's trunk has its ring of boards")
+	ringed.free()
+
+	var curtained: MapRoomView = aloft_view(map, overlay, "3")
+	check(curtained.has_node(^"Hall"), "the reed curtain hangs on its flet")
+	check(StandClear.is_free(StandClear.solids(curtained), Vector3(-2.1, TreeDeck.TOP, -6.8)), "a body passes through the reed curtain")
+	curtained.free()
+
+	var whole := MapRoomView.new()
+	root.add_child(whole)
+	whole.build_map_room(map, overlay, "4")
+	check(whole.has_node(^"Shrine"), "the built room stands the shrine")
+	check_eq(whole.find_children("Shrine*", "", true, false).size(), 26, "with its floor, panes, columns and rail spans apart")
+	var listed: Array[String] = []
+	for item: Dictionary in overlay.room_items(map, "4"):
+		listed.append(PropNames.kind_of(str(item["prop"])))
+	for prop: String in ["column", "fence_run", "altar"]:
+		check(listed.has(prop), "the shrine's room lists its %s" % prop)
+	MapProps.build(whole, map, overlay)
+	var fates: Dictionary = whole.get_meta(PropFates.META)
+	check_eq(fates.values().count("the standing parts of the room draw this"), 2, "the room's column and fence run give way to the shrine's: %s" % fates)
+	var altars: int = 0
+	for node: Node in whole.find_children("*", "Node3D", true, false):
+		var kind: String = str(node.get_meta("kind", ""))
+		check(kind != "column" and kind != "fence_run", "the shrine's own parts stand for the room's %s" % kind)
+		if kind == "altar":
+			altars += 1
+			var at: Vector3 = (node as Node3D).global_position
+			check(Vector2(at.x, at.z).length() < 1.0, "the altar stands in the middle: %s" % at)
+	check_eq(altars, 1, "the altar is stood")
+	whole.free()
+
+	var bare := MapRoomView.new()
+	bare.id = "4"
+	root.add_child(bare)
+	MallornFlet.build_ground(bare, map)
+	var boxes: Array[AABB] = StandClear.solids(bare)
+	for step: int in range(3, 19):
+		check(StandClear.is_free(boxes, Vector3(step * 0.5, 0.0, 0.0)), "the east way into the shrine is open at %.1f" % (step * 0.5))
+	for eighth: int in range(8):
+		for radius: float in [0.0, 2.0, 4.0]:
+			var at := Vector3.RIGHT.rotated(Vector3.UP, TAU * eighth / 8.0) * radius
+			check(StandClear.is_free(boxes, at), "a body stands inside the shrine at %s" % at)
+	var column := Vector3(6.3, 0.0, 0.0).rotated(Vector3.UP, -deg_to_rad(15.0))
+	check(not StandClear.is_free(boxes, column), "and not inside a column")
+	bare.free()
+
+func aloft_view(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, id)
+	RoomTrees.build_deck(view, map)
+	if view.has_node(NodePath(RoomTrees.TREE_NODE)):
+		view.get_node(NodePath(RoomTrees.TREE_NODE)).free()
+	return view
+
+func with_shrine_props(overlay: MapOverlay, id: String) -> void:
+	var props: Array = []
+	for prop: String in ["column", "fence_run", "altar"]:
+		props.append({"prop": prop, "origin": "words", "evidence": "test"})
+	overlay.set_room_entry(id, {"props": props})
+
+func check_way_across(overlay: MapOverlay) -> void:
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"east": "2"})
+	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "FIELD", {"west": "1"})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map, overlay), "", "the map with a way across is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "and its edges")
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "1")
+	RoomTrees.build_tree(view, map)
+	check_tree(view, "")
+	view.free()
 
 func check_tree(view: MapRoomView, area: String) -> void:
 	var tree := view.get_node_or_null(NodePath(RoomTrees.TREE_NODE)) as Node3D
@@ -46,8 +143,13 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	var size: float = whole.transform.basis.get_scale().x
 	var trunk: float = float(tree.get_meta(TreeStand.TRUNK))
 	var foot := whole.transform * whole.mesh.get_aabb()
-	check(Vector2(tree.position.x, tree.position.z).length() >= trunk + StandClear.BODY * 2.0, "its trunk leaves the middle of the deck to the figure (%s)" % area)
-	check(foot.position.y + float(row["crown"]) * size >= RoomTrees.HEAD_ROOM - 0.01, "its lowest leaves hang over the figure's head (%s)" % area)
+	var centred: bool = bool(row.get("middle", false)) and not TreeDeck.open_sides(view).has(true) and not RoomExits.in_stairwell(view, Vector3.ZERO, trunk + RoomTrees.STAIR_GAP)
+	var out: float = Vector2(tree.position.x, tree.position.z).length()
+	if centred:
+		check(out < 0.01, "its trunk goes through the middle of a deck no way crosses (%s)" % area)
+	else:
+		check(out >= trunk + StandClear.BODY * 2.0, "its trunk leaves the middle of the deck to the figure (%s)" % area)
+	check(foot.position.y + float(row["crown"]) * size >= float(row["head"]) - 0.01, "its lowest leaves hang over the figure's head (%s)" % area)
 	var wide := whole.mesh.get_aabb().size * size
 	check(minf(wide.x, wide.z) >= Grid.SIZE - 0.01, "its crown is as wide as the room both ways (%s)" % area)
 	var core := tree.get_node(^"Core") as MeshInstance3D
@@ -57,7 +159,7 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	var wood := core.mesh.get_aabb()
 	check(wood.position.y <= -Grid.LEVEL_HEIGHT and wood.end.y >= solid_bark.position.y, "its wood stands on the ground under the deck and meets the trunk's foot (%s)" % area)
 	check(wood.end.y <= solid_bark.position.y + trunk, "and ends inside the foot, so none shows through the bark higher up (%s)" % area)
-	check(solid_bark.end.y >= RoomTrees.HEAD_ROOM * 0.75, "its bark goes up past the figure's head (%s)" % area)
+	check(solid_bark.end.y >= float(row["head"]) * 0.75, "its bark goes up past the figure's head (%s)" % area)
 	check(corners_of(bark.mesh) < corners_of(whole.mesh), "and is less than the whole tree (%s)" % area)
 	check_wood(whole.mesh, bark.mesh, row, area)
 	var bough: float = whole.transform.origin.y + (whole.transform.basis * Vector3(0.0, whole.mesh.get_aabb().position.y + float(row["crown"]), 0.0)).y
@@ -69,8 +171,9 @@ func check_tree(view: MapRoomView, area: String) -> void:
 	var middle := whole.transform * Vector3(box.get_center().x + float(said[0]), box.position.y, box.get_center().z + float(said[1]))
 	check(Vector2(middle.x, middle.z).length() < 0.01, "the trunk, not the crown's middle, stands on its spot (%s)" % area)
 	var crown := tree.transform * (whole.transform * box.get_center())
-	check(Vector2(crown.x, crown.z).length() < Vector2(tree.position.x, tree.position.z).length(), "its crown leans over the room (%s)" % area)
-	check(minf(absf(tree.position.x), absf(tree.position.z)) >= trunk + StandClear.BODY, "a body walks past the trunk along the room's middle lines (%s)" % area)
+	if not centred:
+		check(Vector2(crown.x, crown.z).length() < out, "its crown leans over the room (%s)" % area)
+		check(minf(absf(tree.position.x), absf(tree.position.z)) >= trunk + StandClear.BODY, "a body walks past the trunk along the room's middle lines (%s)" % area)
 	var solid := TreeStand.solid_of(whole, whole.global_transform * box)
 	check(not StandClear.is_free([solid], tree.global_position), "nobody stands inside the trunk (%s)" % area)
 	check_eq(RoomTrees.trunk_taken(view).size(), 1, "props keep clear of the trunk (%s)" % area)

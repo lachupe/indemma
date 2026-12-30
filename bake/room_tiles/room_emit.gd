@@ -38,6 +38,9 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 		return {}
 	var layout: MapLayout = catalogue.layout
 	var cell: Vector3i = layout.cell_of(id)
+	for direction: String in ["up", "down"]:
+		if BakedRooms.visible(catalogue, id, direction) and KnownWays.secret_of(catalogue, id, direction):
+			knowledge.vertical_way_hidden(catalogue, id, direction)
 	var made: Dictionary = {"id": id, "frame": String(layout.frame_of(id)), "storey": layout.storey_of(id), "cell": [cell.x, cell.y],
 		"asks": knowledge.take(), "overlay": own, "families": families}
 	var held: Dictionary = floor_numbers(catalogue, overlay, id, ground, ground_asks, str(floors.get(id, "")))
@@ -47,7 +50,7 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 
 static func can_differ(catalogue: MapCatalogue, ask: Array) -> bool:
 	match int(ask[0]):
-		RecordingKnowledge.UNKNOWN:
+		RecordingKnowledge.UNKNOWN, RecordingKnowledge.HIDDEN:
 			return KnownWays.secret_of(catalogue, str(ask[3]), str(ask[2]))
 		RecordingKnowledge.SHOWN:
 			return true

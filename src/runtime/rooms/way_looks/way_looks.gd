@@ -123,7 +123,8 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 		gate.name = "LeafPiece"
 		gate.mesh = HouseKitCrown.ironwork(Vector3(size.x, size.y, 0.09), maxi(2, int(model.get("bars", 7))))
 		holder.add_child(gate)
-		WayLid.hang_leaf(view, gate, turn, Vector3.UP, Vector3.ZERO, Vector3.ONE, Transform3D.IDENTITY, 1.0)
+		var plane := turn.translated_local(Vector3.BACK * TypedRead.num(model, "at"))
+		WayLid.hang_leaf(view, gate, plane, Vector3.UP, Vector3.ZERO, Vector3.ONE, Transform3D.IDENTITY, 1.0)
 		var door := Door.of(gate)
 		door.slide = Vector3.UP * (size.y + 0.05)
 		door.lift_holder = holder
@@ -152,10 +153,13 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 				var cache_key: String = "%s/leaf/%s" % [kit, own.path.get_file()] if not kit.is_empty() else "leaf/%s" % own.path.trim_prefix("res://assets/")
 				mesh = CaveKit.loaded(cache_key, own.path)
 	if own != null and mesh != null:
+		if TypedRead.flag(model, WaySeat.UNFRAMED):
+			mesh = WaySeat.unframed(own.path, mesh)
+			own.size = mesh.get_aabb().size
 		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh, TypedRead.arr(model, "finish"))
 		return true
 	if leaf == "kit" and CaveKit.door_leaf() != null:
-		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear, stony)
+		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear)
 		return true
 	return false
 

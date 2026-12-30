@@ -19,6 +19,7 @@ extends Node
 # The explorer binds it (bind()) and asks loot_at() for the click's thing (CommandRunner.thing_at()).
 
 const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
+const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
 
 const REST_SECONDS: float = HoverCard.REST_SECONDS
 const OFFSET := HoverCard.OFFSET
@@ -133,12 +134,46 @@ func take_row(row: Dictionary) -> bool:
 		return examine_row(row)
 	return take(str(row.get("target", "")), {"loot": row})
 
-## `examine <word>` of a fixture's row, through the one sender.
+## `examine <word>` of a fixture's row: board/mail/sign fixtures go via quiet dialog capture, other fixtures via QuietRead.
 func examine_row(row: Dictionary) -> bool:
 	var word: String = str(row.get("target", "")).strip_edges()
 	if word.is_empty():
 		word = str(row.get("word", "")).strip_edges()
-	return ctx != null and not word.is_empty() and ctx.commands.send_to_mume("examine " + word)
+	if ctx == null or word.is_empty():
+		return false
+	var cmd: String = "examine " + word
+	var lower: String = word.to_lower()
+	var is_reader_fixture: bool = false
+	for kw: String in TextReaderState.BOARD_KEYWORDS + TextReaderState.SIGN_KEYWORDS + TextReaderState.MAIL_KEYWORDS:
+		if lower.contains(kw):
+			is_reader_fixture = true
+			break
+	if is_reader_fixture:
+		return ctx.commands.send_dialog(cmd)
+	var reader: QuietRead = ctx.session.quiet
+	if reader == null or reader.quiet < 1:
+		var unavailable: String = "Examine is unavailable without quiet reads."
+		if dialog.visible:
+			dialog.receipt.refused(unavailable)
+		else:
+			ctx.ui.flash(unavailable)
+		return false
+	var way: QuietRead.Way = reader.ask_dialog(cmd, func(reply: Dictionary) -> void:
+		var lines: PackedStringArray = []
+		for line: Variant in reply.get("lines", []):
+			var text_line: String = str(line).strip_edges()
+			if not text_line.is_empty():
+				lines.append(text_line)
+		var shown: String = " ".join(lines) if not lines.is_empty() else "Examine: %s." % str(reply.get("reason", reply.get("status", "no answer")))
+		if dialog.visible:
+			if lines.is_empty():
+				dialog.receipt.refused(shown)
+			else:
+				dialog.receipt.done(shown)
+		elif ctx != null:
+			ctx.ui.flash(shown),
+		"", true, dialog)
+	return way != QuietRead.Way.NONE
 
 func take_everything() -> bool:
 	return send_get(SubjectVerbs.pick_up_all())
@@ -157,15 +192,13 @@ func send_get(command: String) -> bool:
 	_look_in = LOOK_AFTER
 	return true
 
-## The room looked at again, quietly where MMapper can (its MMapper.Room.Contents then replaces the rows), else not
-## at all: a typed look would print the room into the terminal by itself.
 func look_again() -> void:
 	var reader: QuietRead = ctx.session.quiet if ctx != null else null
 	if reader == null or reader.quiet < 1:
 		# No quiet look: the take is judged on the listing MMapper sends of itself, if any, a while after it.
 		_settle_in = SETTLE_AFTER * 3.0
 		return
-	if reader.ask("look", func(_reply: Variant) -> void: _settle_in = SETTLE_AFTER, AutoCommands.SOURCE_LOOT) == QuietRead.Way.NONE:
+	if reader.ask(RoomContentsScript.READ_COMMAND, func(_reply: Variant) -> void: _settle_in = SETTLE_AFTER, AutoCommands.SOURCE_LOOT) == QuietRead.Way.NONE:
 		_settle_in = SETTLE_AFTER * 3.0
 
 ## The one item card for a row (ItemTooltip.for_item()), with what players wrote down and what examining it showed.
@@ -202,13 +235,22 @@ func try_coins() -> void:
 		return
 	if not coins.looking:
 		coins.begin_look()
-		if not ctx.commands.send_auto("look", AutoCommands.SOURCE_LOOT):
+		var asked: bool = false
+		if reader.quiet >= QuietRead.ROOM_QUIET:
+			asked = reader.ask(RoomContentsScript.READ_COMMAND, coin_look_reply, AutoCommands.SOURCE_LOOT) == QuietRead.Way.QUIET
+		else:
+			asked = ctx.commands.send_auto(RoomContentsScript.READ_COMMAND, AutoCommands.SOURCE_LOOT)
+		if not asked:
 			coins.cancel()
 	elif not coins.command.is_empty():
 		var command: String = coins.command
 		coins.cancel()
 		if ctx.commands.press(&"get") and ctx.commands.send_auto(command, AutoCommands.SOURCE_LOOT):
 			_look_in = LOOK_AFTER
+
+func coin_look_reply(reply: Dictionary) -> void:
+	if not QuietRead.unsent_for(reply).is_empty():
+		coins.looking = false
 
 func step(delta: float) -> void:
 	var viewport: Viewport = view.get_viewport() if view != null and view.is_inside_tree() else null

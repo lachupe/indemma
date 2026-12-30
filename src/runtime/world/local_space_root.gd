@@ -680,9 +680,8 @@ static func unstretch_by(view: MapRoomView, stretch: Vector2, scale: float = 1.0
 				carry = (walk as Node3D).basis * carry
 			walk = walk.get_parent()
 		thing.basis = carry.inverse() * (DeckShape.turned(thing, carry, back) if thing.get_parent() == props else back) * carry * thing.basis
-	var level: Basis = Basis.from_scale(Vector3(back.x.x, 1.0, back.z.z))
 	for way: WayObject in WayObject.of_view(view):
-		way.basis = level * way.basis
+		way.unstretch(back)
 	for child: Node in view.get_children():
 		var patch := child as MultiMeshInstance3D
 		if patch == null or patch.multimesh == null:
@@ -1246,22 +1245,25 @@ static func ground_piece(cell: Vector3i, held: Dictionary, plans: RoomPlans = nu
 	view.position = RectIndex.units(cell) + Vector3(0.0, SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND), 0.0)
 	return view
 
+func lids_key() -> Array[int]:
+	var key: Array[int] = []
+	for lid: MapRoof in roofs.values():
+		key.append(lid.get_instance_id())
+		key.append(lid.pieces.size())
+	for part: Node3D in [icon, cap, shell]:
+		key.append(part.get_instance_id() if part != null else 0)
+	return key
+
 func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: String = "", over_rooms: Dictionary = {}) -> void:
 	var eye: Vector3 = camera.get_camera_transform().origin
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
 		var over: bool = not over_rooms.is_empty() and roof.rooms.any(func(id: String) -> bool: return over_rooms.has(id))
 		var inside: bool = roof.holds(current) or over
-		roof.take_off(inside)
+		WindowRoofs.open_lid(roof, over, inside, see_through, eye, focus, not inside and WindowRoofs.lid_covers(roof, eye, focus))
 		WindowRoofs.follow_turf_walls(window, roof, inside)
 		if window != null:
 			WindowRoofs.follow_way_lids(window.views, roof, inside, window.catalogue)
-		if over:
-			roof.set_faded(false)
-		elif inside:
-			roof.set_faded(see_through and roof.front_blocks(eye, focus))
-		else:
-			roof.set_faded(see_through and roof.blocks(eye, focus))
 	if icon != null:
 		icon.set_faded(over_rooms.has(outside_room()) or (see_through and not architecture_of(current) and icon.blocks(eye, focus)))
 	if shell != null:
@@ -1285,9 +1287,7 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 				var piece := part as MeshInstance3D
 				if piece == null or not piece.has_meta("opaque_material"):
 					continue
-				var material: Material = piece.get_meta("opaque_material") as Material
-				piece.material_override = Chamber.translucent_copy(material) if fade else material
-				Palette.keep_cut(piece)
+				PieceSurfaces.fade(piece, PieceSurfaces.IN_WAY, fade)
 
 func lamp_count() -> int:
 	var count: int = 0

@@ -174,8 +174,11 @@ func landing_checks() -> void:
 				landed.append(shot.id)
 				placed.append(shot.place.placed))
 
+	cast_done(feed, "a tall man", "cure light")
+	check(landed.is_empty(), "nothing of another's lands before the lines have all come: %s" % [landed])
+	expect_landed(director, landed, ["spell.cure_light"], "another's cure light lands once")
+
 	cast_done(feed, "you", "cure light")
-	check(landed.is_empty(), "nothing lands before the lines have all come: %s" % [landed])
 	expect_landed(director, landed, ["spell.cure_light"], "your cure light lands once")
 
 	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
@@ -194,10 +197,11 @@ func landing_checks() -> void:
 	await impact(director)
 	expect_landed(director, landed, [], "a missed fireball is silent")
 
-	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
-	affect_line(feed, "you", "bless", "refresh")
-	feed.receive("MMapper.Combat.Event", cast_event("done", "you", {"detail": "bless"}))
-	expect_landed(director, landed, [], "a refreshed blessing is silent")
+	for renewed: String in ["armour", "shield"]:
+		feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
+		affect_line(feed, "you", renewed, "refresh")
+		feed.receive("MMapper.Combat.Event", cast_event("done", "you", {"detail": renewed}))
+		expect_landed(director, landed, ["spell.%s" % renewed], "a renewed %s sounds once" % renewed)
 
 	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
 	vitals.receive("Char.Vitals", {"waiting": true})

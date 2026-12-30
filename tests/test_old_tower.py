@@ -73,6 +73,20 @@ class OldTower(unittest.TestCase):
         self.assertEqual(self.layout["spaces"]["space:the-old-tower"]["model"], FILE)
         self.assertNotIn("body", self.walks[old_tower.ROOF_KEY])
 
+    def test_hull_faces_wind_outward(self):
+        for row in old_tower.build():
+            if row["shape"] != "hull":
+                continue
+            pts = row["points"]
+            centre = tuple(sum(p[k] for p in pts) / len(pts) for k in range(3))
+            for face in row["faces"]:
+                mid = tuple(sum(pts[i][k] for i in face) / len(face) for k in range(3))
+                a = tuple(pts[face[1]][k] - pts[face[0]][k] for k in range(3))
+                b = tuple(pts[face[2]][k] - pts[face[0]][k] for k in range(3))
+                normal = (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+                dot = sum(normal[k] * (mid[k] - centre[k]) for k in range(3))
+                self.assertGreater(dot, 0.0, row["key"])
+
 
 if __name__ == "__main__":
     unittest.main()

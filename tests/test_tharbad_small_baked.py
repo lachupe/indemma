@@ -19,6 +19,15 @@ class TharbadSmallBaked(unittest.TestCase):
     def test_generated_lods_match_current_town_inputs(self):
         self.assertTrue(small.check_existing())
 
+    def test_street_plot_owner_does_not_move_the_miniature(self):
+        buildings = self.town["buildings"]
+        owners = [b["rooms"] for b in buildings if "street_plot" in b]
+        self.assertGreater(len(owners), 1)
+        swapped = iter(reversed(owners))
+        reassigned = [dict(b, rooms=next(swapped)) if "street_plot" in b else b for b in buildings]
+        after = small.house_plans(dict(self.town, buildings=reassigned), self.gem)
+        self.assertEqual([(b["rect"], b["box"]) for b in self.houses], [(b["rect"], b["box"]) for b in after])
+
     def test_buildings_fit_dry_city_without_blocking_road_or_bridges(self):
         occupied = small.roads(self.town, self.gem) + small.gate_boxes(self.gem) + list(small.bridge_boxes(self.town, self.gem).values())
         self.assertEqual(sorted(b["rooms"] for b in self.town["buildings"]), sorted(b["rooms"] for b in self.houses))

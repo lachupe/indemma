@@ -7,7 +7,7 @@ import collections
 import json
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import sky as room_sky
@@ -23,7 +23,9 @@ FACES = ("front", "back", "right", "left")
 STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
 STATES = ("kept", "old", "ramshackle", "roofed", "cottage")
-GAP, AIRY, BLIND = "_open", "airy", "blind"
+RUIN_UNDER_A_ROOF = STATES[3]
+GAP, AIRY, BLIND, HEARTH, FALLEN = "_open", "airy", "blind", "hearth", "no_"
+FACE_SIDES = {"front": "south", "back": "north", "right": "east", "left": "west"}
 WHOLE, HOLED, HALF, GONE = ROOF_STATES = ("whole", "holed", "half", "gone")
 UNKNOWN = "unknown"
 BROKEN = {HOLED: "kit_house.ROOF_HOLED", HALF: "kit_house.ROOF_HALF", GONE: "kit_house.ROOF_GONE"}
@@ -44,6 +46,8 @@ class Design:
     gaps: frozenset = field(default_factory=frozenset)
     airy: frozenset = field(default_factory=frozenset)
     blind: frozenset = field(default_factory=frozenset)
+    hearth: frozenset = field(default_factory=frozenset)
+    fallen: frozenset = field(default_factory=frozenset)
 
     @property
     def old(self):
@@ -51,7 +55,8 @@ class Design:
 
     @property
     def name(self):
-        held = [".".join(["%d.%d" % cell, *([AIRY] if cell in self.airy else []), *([BLIND] if cell in self.blind else []),
+        held = [".".join(["%d.%d" % cell, *([AIRY] if cell in self.airy else []), *([BLIND] if cell in self.blind else []), *([HEARTH] if cell in self.hearth else []),
+                          *(FALLEN + f for f in FACES if (cell, f) in self.fallen),
                           *(f + (GAP if (cell, f) in self.gaps else "") for f in FACES if f in faces)])
                 for cell, faces in sorted(self.cells.items())]
         return "-".join([self.kind, self.wall, self.state, *held])
@@ -59,18 +64,26 @@ class Design:
     @classmethod
     def read(cls, name):
         kind, wall, state, *held = name.split("-")
-        cells, gaps, airy, blind = {}, set(), set(), set()
+        cells, gaps, airy, blind, hearth, fallen = {}, set(), set(), set(), set(), set()
         for word in held:
             x, z, *faces = word.split(".")
             cell = (int(x), int(z))
             airy |= {cell} if AIRY in faces else set()
             blind |= {cell} if BLIND in faces else set()
+            hearth |= {cell} if HEARTH in faces else set()
             gaps |= {(cell, face.removesuffix(GAP)) for face in faces if face.endswith(GAP)}
-            cells[cell] = tuple(face.removesuffix(GAP) for face in faces if face not in (AIRY, BLIND))
-        return cls(kind, wall, state, cells, frozenset(gaps), frozenset(airy), frozenset(blind))
+            fallen |= {(cell, face.removeprefix(FALLEN)) for face in faces if face.startswith(FALLEN)}
+            cells[cell] = tuple(face.removesuffix(GAP) for face in faces if face not in (AIRY, BLIND, HEARTH) and not face.startswith(FALLEN))
+        return cls(kind, wall, state, cells, frozenset(gaps), frozenset(airy), frozenset(blind), frozenset(hearth), frozenset(fallen))
 
     def spread(self):
         return max(x for x, _ in self.cells) + 1, max(z for _, z in self.cells) + 1
+
+    def ridge(self):
+        wide, deep = self.spread()
+        if wide == deep:
+            return {"across": "x", "deep": "z"}[kinds()["types"][self.kind]["ridge"]]
+        return "x" if wide > deep else "z"
 
 
 def of_this_roof(sentence, earlier, found):
@@ -124,6 +137,27 @@ def roof_fact(w, room):
     if state == WHOLE and not by_hand and named_ruin(w, [room]):
         return ""
     return state
+
+
+def roof_open_side(w, room):
+    by_hand = w.resolve(room).get("roof_open_side")
+    if by_hand:
+        return by_hand
+    said = words.room_words(w.catalogue, room)
+    if roof_fact(w, room) != HALF or words.rx("kit_house.ROOF_OUTSIDE").search(said["name"].lower()):
+        return ""
+    sentences = house_type.SENTENCE.split(" ".join(said["description"].lower().split()))
+    sides = {found.group("a") or found.group("b") for sentence in sentences for found in words.rx("kit_house.ROOF_SIDE").finditer(sentence)}
+    return sides.pop() if len(sides) == 1 else ""
+
+
+def fallen_slopes(w, design, cell_of, front_side):
+    if design.kind != house_type.RUIN or design.state != RUIN_UNDER_A_ROOF:
+        return design
+    slopes = ("right", "left") if design.ridge() == "z" else ("front", "back")
+    open_sides = ((room, roof_open_side(w, room)) for room in cell_of)
+    faces = ((cell_of[room], model_doors.model_face(front_side, side)) for room, side in open_sides if side)
+    return replace(design, fallen=frozenset((cell, face) for cell, face in faces if face in slopes))
 
 
 def roof_over(w, rooms):
@@ -274,7 +308,8 @@ def design_of(w, rooms, looks, front, ways, people=""):
             gaps.add((cell_of[room], face))
     airy = {cell_of[room] for room in rooms if kind == "shed" and says(said_by(w, room), kinds()["said_airy"])}
     cells = {cell: tuple(f for f in FACES if f in faces) for cell, faces in out.items()}
-    return Design(kind, wall_of(w, rooms, kind), state_of(w, rooms, kind), cells, frozenset(gaps), frozenset(airy))
+    design = Design(kind, wall_of(w, rooms, kind), state_of(w, rooms, kind), cells, frozenset(gaps), frozenset(airy))
+    return fallen_slopes(w, design, cell_of, front["dir"])
 
 
 class NotBuilt(ValueError):

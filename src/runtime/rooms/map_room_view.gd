@@ -10,6 +10,7 @@ var play_zone: Dictionary = {}
 var people_floor: Dictionary = {}
 var edge_layer: EdgeLayer = null
 var drawn_view_of: Callable
+var placed_in: StringName = MapLayout.WORLD
 var queue_prop: Callable
 var model_walled: Callable
 var course_stones: Callable
@@ -31,6 +32,7 @@ var vegetation: float = 1.0
 var variant: int = 0
 var region: String = ""
 var banned_styles: Array = []
+var water_runs: bool = false
 var masonry: String = WallKits.DEFAULT_FAMILY
 var cave: bool = false
 var hewn: bool = false
@@ -196,6 +198,9 @@ func catalogue_of() -> MapCatalogue:
 		push_error(BUILT_CATALOGUE_READ + " for room " + id)
 	return _catalogue
 
+func stair_kit() -> String:
+	return KitStair.kit_for(wall_kit, culture)
+
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
 		index: BuildingIndex = null) -> void:
 	begin_build(catalogue, overlay, room_id, index)
@@ -327,6 +332,8 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var flet := MallornFrames.flet_of(id) if aloft else {}
 	if not flet.is_empty():
 		MallornFlet.build(self, flet, TreeDeck.stair_holes(self))
+	if not aloft:
+		MallornFlet.build_ground(self, catalogue)
 	var across: Array = steps_of(catalogue, overlay, id, miniature, aloft)
 	side_steps.assign(across[0])
 	side_facts.face_spans = across[1]
@@ -387,7 +394,7 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		return
 	FrameBudget.begin(&"room.tail")
 	var in_city: bool = MallornFrames.laid(id)
-	if not in_city:
+	if not in_city and not TypedRead.flag(_patch, "open_over_water"):
 		RoomCliffs.build_corner_masses(self)
 		ChasmWell.build(self, catalogue)
 		RoomPlinths.build_terrace(self, catalogue, overlay)
@@ -412,7 +419,7 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var stepped := roof_walk == null or (roof_walk.walked() and not beside.is_finite())
 		if stepped and spiral_share.is_empty() and not RoomExits.in_piece(catalogue, id, direction):
 			var entry: Dictionary = KnownExits.entry(catalogue, id, direction)
-			build_vertical_exit(direction, RoomExits.hidden_down(self, catalogue, entry, direction))
+			build_vertical_exit(direction)
 			RoomExits.build_vertical_door(self, catalogue, entry, direction)
 		else:
 			var arrow: Label3D = way_arrow(direction)
@@ -586,6 +593,32 @@ func build_mouth_lights(scale_by: float = 1.0) -> void:
 		MapLighting.lamp_built()
 		add_child(light)
 
+static func gallery_daylight(holder: Node3D, centre: Vector2, span: Vector2, rise: float, gap: float, gallery: Dictionary) -> void:
+	var side := Grid.SIDES.find(TypedRead.text(gallery, "stair_daylight"))
+	if side < 0:
+		return
+	var edge := Grid.OFFSETS[side]
+	var outward := Vector3(edge.x, 0.0, -edge.y)
+	var depth := absf(outward.x) * span.x + absf(outward.z) * span.y
+	var opening := rise - gap
+	var middle := Vector3(centre.x, -rise + opening * 0.5, -centre.y)
+	var light := SpotLight3D.new()
+	light.name = "GalleryDaylight"
+	light.transform = Transform3D(Basis.looking_at(-outward, Vector3.UP), middle + outward * (depth * 0.5 + opening * 0.65))
+	light.spot_range = opening * 2.45
+	light.spot_angle = 61.0
+	light.spot_attenuation = 0.75
+	light.spot_angle_attenuation = 0.85
+	light.light_specular = 0.0
+	light.shadow_enabled = false
+	light.light_energy = 0.0
+	light.visible = false
+	light.set_meta("energy", MapLighting.MOUTH_LIGHT_ENERGY)
+	light.set_meta("daylight", true)
+	light.add_to_group(RenderLayers.LAMP_GROUP)
+	MapLighting.lamp_built()
+	holder.add_child(light)
+
 const WAY_FILL_ENERGY: float = 0.8
 const WAY_FILL_DOWN: float = 0.6
 const WAY_FILL_OVER: float = 3.0
@@ -690,6 +723,8 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 				result[side]["openings"] = openings
 			if not blind.is_empty():
 				result[side]["blind"] = blind
+			if bool(result[side].get("ledge", false)):
+				result[side]["stairs"] = FaceDressing.stairs_at(catalogue, id, side)
 	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, layout.in_open_space(id))
 	RoomTrees.mark_tree_steps(result, catalogue, aloft)
 	RoomFaces.stand_on_walls(result, catalogue, id)
@@ -890,7 +925,7 @@ static func shell_depth(catalogue: MapCatalogue, id: String, side: int) -> float
 
 static func shell_blind(catalogue: MapCatalogue, id: String, side: int) -> Array[Vector3]:
 	var blind: Array[Vector3] = []
-	if WayRecords.side_concealed(catalogue, id, Grid.SIDES[side]):
+	if HouseDoor.kept_from(catalogue, WayRecords.side_row(catalogue, id, Grid.SIDES[side]), id):
 		return blind
 	var layout: MapLayout = catalogue.layout
 	var rows: Dictionary = WayRecords.sides(catalogue)
@@ -936,7 +971,7 @@ static func gate_hold(layout: MapLayout, id: String, side: int, gate: Dictionary
 static func way_well_name(direction: String) -> String:
 	return "Ascent" if direction == "up" else "Descent"
 
-func build_vertical_exit(direction: String, hidden: bool = false) -> void:
+func build_vertical_exit(direction: String) -> void:
 	var well := Node3D.new()
 	well.name = way_well_name(direction)
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
@@ -951,7 +986,6 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	well.add_child(stairs)
 	if WayShape.drawn_room_end(anchor) or (anchor.has("ground_way") and not WayShape.arrow_only(anchor)):
 		stair_frames[direction] = stairs
-	well.visible = not hidden
 	if direction == "up" and BankMouth.from_room(room_build.catalogue, id):
 		return
 	var arrow: Label3D = way_arrow(direction)
@@ -1004,7 +1038,10 @@ static func pick_varied(rng: RandomNumberGenerator, pool: Array[String], last: S
 	return pool[index]
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE and edge_layer != null and is_instance_valid(edge_layer):
+	if what != NOTIFICATION_PREDELETE:
+		return
+	let_followers_go()
+	if edge_layer != null and is_instance_valid(edge_layer):
 		edge_layer.release(self)
 
 func floor_drawn() -> bool:
@@ -1059,6 +1096,9 @@ static func cell_edge_key(cell: Vector3i, side: int) -> String:
 const SHADES: Array[Color] = Palette.WALL_SHADES
 
 func shaded_material(mesh: Mesh, shade: int, tone: Color = Color.WHITE, country: bool = false) -> ShaderMaterial:
+	var scanned: ShaderMaterial = HouseScans.piece_material(mesh)
+	if scanned != null:
+		return scanned
 	var step: int = SHADES.find(Color.WHITE) if WallKits.even(CaveKit.kit_of(mesh)) else clampi(shade, 0, SHADES.size() - 1)
 	if not _shaded.has(mesh):
 		_shaded[mesh] = {}
@@ -1220,7 +1260,7 @@ static func takes_shade(sundeath: String, roof: String) -> bool:
 func build_shade() -> void:
 	if not ceiled or sky != BakedRooms.ROOFED or open_over or has_node(SHADE):
 		return
-	if not takes_shade(str(_catalogue.field(id, "sundeath", "")), BakedRooms.roof_state(_catalogue, id)):
+	if not takes_shade(str(_catalogue.field(id, "sundeath", "")), "" if BuildingIndex.roofless(_catalogue, id) else BakedRooms.roof_state(_catalogue, id)):
 		return
 	var sheet := MeshInstance3D.new()
 	sheet.name = SHADE
@@ -1248,7 +1288,7 @@ func set_ceiling(on: bool) -> void:
 		if not on: return
 		var holder: Node = get_parent()
 		var map: MapCatalogue = holder.get("catalogue") as MapCatalogue if holder != null else null
-		if open_over or map != null and CeilingScript.roofless(map, id): return
+		if open_over or map != null and BuildingIndex.roofless(map, id): return
 		const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 		var visuals: MapOverlay = holder.get("overlay") as MapOverlay if holder != null else null
 		ceiling = RoomCeiling.build(self, map, visuals)

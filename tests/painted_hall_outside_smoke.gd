@@ -28,8 +28,9 @@ func run() -> void:
 	view.bake_sides = [{}, {}, {}, {}] as Array[Dictionary]
 	view.set_meta("ceiling_mural", PICTURE)
 	var built: MeshInstance3D = RoomCeiling.build(view, map, overlay)
-	view.free()
 	var plan: Dictionary = built.get_meta("ceiling_plan")
+	check_fitted_front(view, map, overlay, plan.duplicate())
+	view.free()
 	check(bool(plan.get("painted", false)), "the made-up hall has a painted vault")
 	for side: int in [WEST, EAST, SOUTH]:
 		closed_outside(built, plan, side)
@@ -91,3 +92,19 @@ func flush(built: MeshInstance3D, plan: Dictionary, side: int) -> void:
 			if past > Grid.SIZE / 2.0 + 0.001 and absf(facing.dot(toward)) < 0.7:
 				edge_on += 1
 	check(edge_on == 0, "no stone on the %s wall shows an end to catch the sun in a joint, %d do" % [Grid.SIDES[side], edge_on])
+
+func check_fitted_front(view: MapRoomView, map: MapCatalogue, overlay: MapOverlay, plan: Dictionary) -> void:
+	plan["painted"] = false
+	plan["dwarven"] = true
+	var shell := MeshInstance3D.new()
+	RoomCeiling.DwarvenFront.close(shell, view, map, overlay, plan)
+	var front := shell.get_node_or_null("HallFront") as MeshInstance3D
+	check(front != null, "an unpainted fitted hall has a stone back above the outdoor approach")
+	if front != null:
+		var south := faces(front, outward(plan, SOUTH))
+		check(south.x > 0.0 and south.x <= float(plan["edge"]) and south.y > south.x,
+			"the outer stone reaches the wall head and leaves the way beneath it")
+		for side: int in [WEST, NORTH, EAST]:
+			var span := faces(front, outward(plan, side))
+			check(span.x > span.y, "no extra face into the next hall, forge or unmapped space")
+	shell.free()

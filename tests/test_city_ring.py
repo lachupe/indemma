@@ -17,6 +17,7 @@ from unittest import mock
 
 import numpy as np
 
+from bake.edges.step import kit_table
 from bake.inputs import gate_assembly, town_ring
 from bake.shared import surface_rank
 from bake.side_pieces import city_ring as ring
@@ -329,6 +330,13 @@ class BelowTheMainStorey(unittest.TestCase):
 
     def test_a_way_is_no_wall(self):
         self.assertEqual(self.planned(*self.towns(), kind="open"), set())
+
+    def test_a_room_drawn_off_its_land_gets_no_ring_from_the_land_pass(self):
+        found, facts = self.towns()
+        edges = [{"a": "low", "dir_a": "east", "kind": "closed", "key": "low:east|"}]
+        world = {"rooms": {"low": facts["low"]}, "ring": found}
+        self.assertEqual(set(ring.plan(world, edges)), {"low:east|"})
+        self.assertEqual(ring.plan(dict(world, off={"low"}), edges), {})
 
     def test_no_wall_without_the_words_the_sky_or_a_stone_town(self):
         for case in ({"said": "A stone wall stands to the east."}, {"said": "The city wall rises to the north-east."}, {"sky": "roofed"}, {"kind": "hedge"}):
@@ -1718,7 +1726,8 @@ class TownCourse(unittest.TestCase):
         world, edges = self.opening_world(4.0, True)
         R, pieces, _, _ = self.lay(world, edges)
         own, rec, g = self.own_kit_wall(gap=True)
-        answers, _, _ = self.wall_answers(R, pieces, world, edges, framed=[own])
+        with mock.patch.dict(sp.sk.TABLE, kit_table(), clear=True):
+            answers, _, _ = self.wall_answers(R, pieces, world, edges, framed=[own])
         faces = answers["outside:north|r:south"]["faces"]
         self.assertEqual([faces[f]["cover"]["of"] for f in "ab"], ["ring", "ring"])
         bay = faces["b"]["cover"]["bay"]

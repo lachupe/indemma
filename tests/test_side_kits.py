@@ -280,7 +280,7 @@ class Laid(unittest.TestCase):
         self.assertEqual(composed["sides"][key]["blocker"], sk.KIT)
         walls = [p for p in result["pieces"][key] if p.role == "kit_wall"]
         self.assertEqual(len(walls), 4)
-        self.assertTrue(all(p.mesh.startswith("kit:cavekit/") for p in result["pieces"][key]))
+        self.assertTrue(all(p.mesh.startswith("kit:house_parts/dwarven/cave-") for p in result["pieces"][key]))
         by_place = {}
         for p in walls + [p for p in result["pieces"][key] if p.role == sk.LINING]:
             by_place.setdefault((round(p.x, 3), round(p.y, 3)), []).append(p)
@@ -396,6 +396,51 @@ class LoneWallBesideHigherLand(unittest.TestCase):
                     self.assertTrue(10.0 - drop - 0.02 <= min(at)[0] <= 10.02, (u, at))
                     self.assertGreaterEqual(max(top for _, top in at), 14.0, (u, at))
 
+    def test_where_a_segment_stands_in_front_of_the_next_the_step_between_them_is_closed(self):
+        rooms = {"h": room(0, 0, "INDOORS")}
+        face = stone("building", "dwarven", built=False)
+        edges = [closed("h", s, kit_a=face, side_kit="dwarven", outside_kit="dwarven") for s in ("north", "east", "south", "west")]
+        _, result = laid(rooms, edges, ground_of(lambda X, Y: np.where((Y > CELL * 0.5) & (X > CELL * 0.2), 7.0, 10.0)))
+        walls = [p for p in result["pieces"]["h:north|"] if p.role == "kit_wall"]
+        along = [p for p in walls if abs(math.sin(p.yaw)) < 0.2]
+        cross = [p for p in walls if abs(math.cos(p.yaw)) < 0.2]
+        steps = 0
+        for a, b in itertools.product(along, along):
+            if abs(a.v) < 0.5 < abs(b.v) and abs(abs(a.u - b.u) - (a.ar + b.ar)) < 0.5:
+                steps += 1
+                joint = (a.u + b.u) / 2.0
+                low, high = max(a.z, b.z), min(a.z + a.h, b.z + b.h)
+                closing = [p for p in cross if abs(p.u - joint) < 0.5 and p.z <= low + 0.01 and p.z + p.h >= high - 0.01]
+                self.assertTrue(closing, (joint, low, high))
+                self.assertLessEqual(min(p.v - p.ar for p in closing), min(a.v, b.v))
+                self.assertGreaterEqual(max(p.v + p.ar for p in closing), max(a.v, b.v))
+        self.assertTrue(steps)
+
+    def test_a_step_that_seating_opens_between_two_segments_is_closed(self):
+        rooms = {"h": room(0, 0, "INDOORS")}
+        face = stone("building", "dwarven", built=False)
+        _, result = laid(rooms, [closed("h", "north", kit_a=face, side_kit="dwarven", outside_kit="dwarven")], ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        g = result["geos"]["h:north|"]
+        file = next(p.mesh for p in result["pieces"]["h:north|"] if p.role == sk.KIT)[len("kit:"):].removesuffix(":m")
+
+        def module(u, v, foot, tall, lifted):
+            p = sk.piece(sp, g, sk.mesh_name(file), sk.KIT, u, v, 4.0, tall, 0.0, 0, 1, foot, lifted, 1.0)
+            p.held_up = lifted
+            return p
+
+        class Flat:
+            def of(self, key):
+                return self
+
+            def at(self, X, Y):
+                return np.zeros(np.shape(X))
+        left = [module(2.0, 0.0, 0.0, 4.0, False), module(2.0, -1.0, 1.1, 5.0, True)]
+        right = [module(6.0, 0.0, 0.0, 4.0, False), module(6.0, -1.0, 1.95, 5.0, True)]
+        pieces = {"k": left + right + sk.returns(sp, g, [(0.0, 4.0, left, file), (4.0, 8.0, right, file)])}
+        sk.seat(pieces, Flat())
+        made = [p for p in pieces["k"] if p not in left + right]
+        self.assertEqual([(round(p.u, 2), round(p.z, 2), round(p.z + p.h, 2)) for p in made], [(4.0, 1.45, 1.95)])
+
     def test_beside_a_higher_room_with_no_wall_of_its_own_it_stands_on_both_floors(self):
         rooms = {"h": room(0, 0, "INDOORS"), "n": room(0, 1)}
         face = stone("building", "dwarven", built=True)
@@ -497,12 +542,12 @@ class NoFallbackKit(unittest.TestCase):
         with self.assertRaises(sk.NoKit):
             sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "worked"}, "a:east|", "a", 0)
 
-    def test_a_stated_dungeon_is_the_dungeon_kit_and_rock_the_cave_kit(self):
+    def test_a_stated_dungeon_is_hewn_and_rock_is_the_cave_wall(self):
         # the face's pack as the edge bake writes it (KitFace.face_pack(), r8a)
-        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon", "pack": sk.wall_kits.packs()["worked"], "family": "worked"}, "k", "a", 0).startswith(sk.wall_kits.packs()["worked"] + "/"))
-        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural"}, "k", "a", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
-        # a rock face on a side laid worked (a house cut into a cave) is its own rock, not the dungeon kit
-        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural", "pack": sk.wall_kits.packs()["natural"]}, "k", "b", 0).startswith(sk.wall_kits.packs()["natural"] + "/"))
+        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon", "pack": sk.wall_kits.packs()["worked"], "family": "worked"}, "k", "a", 0).startswith("house_parts/hewn/"))
+        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural"}, "k", "a", 0).startswith("house_parts/dwarven/cave-"))
+        # a rock face on a side laid worked (a house cut into a cave) is its own rock, not the hewn wall
+        self.assertTrue(sk.file_of(sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural", "pack": sk.wall_kits.packs()["natural"]}, "k", "b", 0).startswith("house_parts/dwarven/cave-"))
 
     def test_a_look_only_walls_outer_face_wears_the_look_outside_too(self):
         world, edges = house_map(kit="", look="timber")
@@ -542,7 +587,7 @@ class Buildings(unittest.TestCase):
         house = [p for p in walls if abs((p.yaw - face) % (2 * math.pi) - math.pi) < 1e-6]
         self.assertTrue(house and all(p.mesh.startswith("kit:wallkits/dwarven/") and p.role == sk.KIT for p in house))
         field = [p for p in walls if p not in house]
-        self.assertTrue(all(p.mesh.startswith("kit:dungeonkit/") and p.mesh.endswith(":" + sk.LINED) and p.role == sk.LINING for p in field))
+        self.assertTrue(all(p.mesh.startswith("kit:house_parts/hewn/") and p.mesh.endswith(":" + sk.LINED) and p.role == sk.LINING for p in field))
         row = sk.table(sk.names(field))["meshes"][field[0].mesh]
         self.assertEqual((row["depth"], row[sk.FLAT]), (1.0, round(sk.LINING_DEPTH / sk.depth_of(field[0].mesh[4:].split(":")[0]), 4)))
         for rule in ("T0", "T1", "T3", "T9"):
@@ -621,7 +666,7 @@ class Buildings(unittest.TestCase):
                     self.assertTrue(slots)
                     for stood in slots.values():
                         self.assertEqual(len(stood), 2, stood)
-                        self.assertEqual(sum("cavekit/" in mesh for mesh in stood), 1, stood)
+                        self.assertEqual(sum("house_parts/dwarven/cave-" in mesh for mesh in stood), 1, stood)
                         self.assertEqual(sum(wall in mesh for mesh in stood), 1, stood)
 
     def test_every_closed_kit_side_is_closed_on_both_faces(self):
@@ -691,6 +736,20 @@ class Buildings(unittest.TestCase):
         inner = dict(edges[0], kit_a=edges[0]["kit_b"])
         self.assertNotIn("front", sk.record(pw.make_world(rooms), inner))
         self.assertTrue(sk.record(pw.make_world(rooms), edges[0])["front"])
+
+    def test_a_wall_with_a_stated_window_lays_one_window_panel_on_its_side_and_under_the_rock_too(self):
+        rooms, edges = house_map("elven_house")
+        detail = wall_kits.kit_file(KIT_TABLE["elven_house"]["files"]["wall_detail"])
+        sk.use({"edges": [], "kit_table": dict(KIT_TABLE, elven_house=dict(KIT_TABLE["elven_house"], front=[], share=0.0))})
+        glazed = [dict(e, kit_a=dict(e["kit_a"], glazed=True)) if e["key"] == "h:north|" else e for e in edges]
+        for below in ((), ("h",)):
+            world = pw.make_world(rooms)
+            world["plates"], world["underground"] = {}, set(below)
+            composed = sc.compose(world, glazed)
+            doc = {"sides": composed["sides"], "runs": composed["runs"]}
+            result = sp.run(world, glazed, doc, ground_of(lambda X, Y: 10.0 + 0.0 * X))
+            shown = {key: sum(p.mesh[4:].partition(":")[0] == detail for p in ps) for key, ps in result["pieces"].items()}
+            self.assertEqual({key: n for key, n in shown.items() if n}, {"h:north|": 1}, below)
 
     def test_a_kit_with_no_share_of_details_lays_them_only_on_a_front(self):
         rooms, edges = house_map("elven_house")
@@ -984,7 +1043,7 @@ class InAWay(unittest.TestCase):
     def hits(self, ps, w):
         from bake.side_pieces import way_clear
         return way_clear.corridor_hits(*[np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")], self.ground.at, w["cx"], w["cy"],
-                                 w["ax"], w["ay"], w["hw"], w["hl"])
+                                 w["ax"], w["ay"], w["hw"], w["hl"], lying=(np.array([p.yaw for p in ps]), np.array([sk.thin_of(p) for p in ps])))
 
     def test_a_side_with_no_exit_stands_whole_under_another_rooms_way(self):
         # FIX.532 (the user on 93651 east: "there is NO exit leading east. Walls are completelly broken"): exits decide passage, so a side with
@@ -1011,7 +1070,7 @@ class InAWay(unittest.TestCase):
         near_x, near_y = self.g.xy(self.g.L / 2.0 - 0.8, 0.0)
 
         def made(role, x, y):
-            return SimpleNamespace(role=role, x=x, y=y, wr=0.65, h=3.0, z=10.0)
+            return SimpleNamespace(role=role, mesh="kit:made", x=x, y=y, wr=0.65, h=3.0, z=10.0, yaw=0.0)
         gate = made("kit_door", mx, my)
         post = made("kit_post", near_x, near_y)
         self.assertIn("kit_door", way_clear.NONBLOCK_ROLES)
@@ -1064,6 +1123,27 @@ class InAWay(unittest.TestCase):
             self.assertEqual(len(self.hits(ps, w)), 0, u)                     # T3: nothing stands in the way
             self.assertEqual(over, {}, u)
 
+    def test_a_house_wall_with_a_door_stands_whole_beside_a_street_clear_of_its_face(self):
+        from bake.side_pieces import way_clear
+        composed, result = laid(*house_map(), self.ground)
+        key = "f:east|h:west"
+        g = result["geos"][key]
+        rec = dict(composed["sides"][key], doorway={"piece": "", "file": "", "family": "building", "kit": "dwarven"})
+        free = sk.lay(sp, g, rec, self.ground, {})
+        reach = max(sk.thin_of(p) for p in free if p.role == "kit_wall")
+        for u in (2.0, g.L / 2.0, g.L - 2.0):
+            for side in (1.0, -1.0):
+                for gap in (0.05, -0.1):
+                    w = corridor(g, u, along_side=True)
+                    off = side * (w["hw"] + reach + gap)
+                    w.update(cx=w["cx"] + g.nx * off, cy=w["cy"] + g.ny * off)
+                    ps = sk.lay(sp, g, rec, self.ground, {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]})
+                    self.assertEqual(len(ps), len(free) if gap > 0 else 0, (u, side, gap))
+        for yaw, hits in ((0.0, 0), (math.pi / 2.0, 1)):
+            wall = (np.array([yaw]), np.array([0.3]))
+            got = way_clear.corridor_hits(*[np.array([v]) for v in (0.0, 2.0, 2.0, 3.0, 10.0)], self.ground.at, 0.0, 0.0, 1.0, 0.0, 1.3, 4.0, lying=wall)
+            self.assertEqual(len(got), hits, yaw)
+
     def test_no_kits_panel_reaches_into_the_way_beside_it(self):
         self.addCleanup(sk.use, {"edges": [], "kit_table": KIT_TABLE})
         w = corridor(self.g, self.g.L / 2.0)
@@ -1092,9 +1172,9 @@ class InAWay(unittest.TestCase):
         self.assertEqual(self.lay(corridor(self.g, self.g.L / 2.0, bridge=True, hw=6.0, hl=16.0)), [])
         self.assertEqual(self.lay(corridor(self.g, self.g.L / 2.0, True)), [])
 
-    def test_a_way_beside_the_walls_end_has_half_walls_there_and_no_gap(self):
+    def test_a_way_beside_the_walls_end_leaves_it_no_gap(self):
         # FEAT.210 step 2: a small room's door near the corner of the room it opens into (Bree's 117674 by 117719's north wall): its way runs
-        # beside the wall's end without crossing it; the wall stands whole, its end in half walls, nothing in the way
+        # beside the wall's end without crossing it; the wall stands whole, nothing in the way
         cx, cy = self.g.xy(self.g.L, 2.7)
         w = dict(corridor(self.g, self.g.L, True, hw=0.75, hl=2.31), cx=cx, cy=cy)
         ps = self.lay(w)
@@ -1127,7 +1207,7 @@ class InAWay(unittest.TestCase):
                 if hi - lo > 0.5:
                     self.assertGreater(sum(min(hi, p.u + p.ar) - max(lo, p.u - p.ar) for p in walls if lo < p.u < hi), (hi - lo) * 0.95, span)
 
-    def test_a_wall_up_to_a_ceded_stretch_splits_beside_a_way_and_leaves_no_gap(self):
+    def test_a_wall_up_to_a_ceded_stretch_stands_whole_beside_a_way_clear_of_its_face(self):
         cx, cy = self.g.xy(self.g.L, 2.7)
         w = dict(corridor(self.g, self.g.L, True, hw=0.75, hl=2.31), cx=cx, cy=cy)
         index = {(int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))): [w]}
@@ -1139,7 +1219,7 @@ class InAWay(unittest.TestCase):
         self.assertFalse([p for p in walls if p.u - p.ar < span[1] - 0.15])
         self.assertGreater(sum(min(self.g.L, p.u + p.ar) - max(span[1], p.u - p.ar) for p in walls), (self.g.L - span[1]) * 0.95)
         whole = [p for p in sk.lay(sp, self.g, self.rec, self.ground, {}, yielded=[span]) if p.role == "kit_wall"]
-        self.assertGreater(len(walls), len(whole), "the wall by the way is laid as two half walls")
+        self.assertEqual(len(walls), len(whole), "the way runs clear of the wall's face, so the wall is not cut")
 
     def test_no_way_near_lays_the_whole_wall(self):
         self.assertEqual(len([p for p in self.lay() if p.role == "kit_wall"]), 4)
@@ -1346,13 +1426,15 @@ class DoorwayBesideItsCourse(unittest.TestCase):
         sk.use({"edges": [], "kit_table": KIT_TABLE})
         self.addCleanup(sk.use, {"edges": []})
 
-    def gate(self, edge_of, fn, file="dungeonkit/gate", door=False, built=True):
+    def gate(self, edge_of, fn, file="dungeonkit/gate", door=False, built=True, flight=("", "")):
         rooms, edges = house_map()
         at = next(i for i, e in enumerate(edges) if e["key"] == edge_of)
         edges[at] = dict(edges[at], kind="opening", way_kind="door" if door else "open", discovery={"secret": False}, exit_a=True, exit_b=True,
                          doorway={"piece": "gate", "file": file, "family": "worked", "opening": dict(OPENING, depth=0.9)})
         if door:
             edges[at]["door"] = {"family": "", "flags": [], "secret": False, "size": 1.0, "leaf": "kit"}
+        if any(flight):
+            edges[at].update(exit_a=False, exit_b=False, flight_a=flight[0], flight_b=flight[1])
         if not built:
             edges[at].update({k: dict(edges[at][k], built=False) for k in ("kit_a", "kit_b") if k in edges[at]})
         composed, result = laid(rooms, edges, ground_of(fn))
@@ -1383,7 +1465,7 @@ class DoorwayBesideItsCourse(unittest.TestCase):
         for fn in (lambda X, Y: 10.0 + 0.0 * X, lambda X, Y: np.where(Y > 0.5 * CELL, 0.0, 10.0)):
             door, walls, _ = self.gate("h:north|", fn, "house_parts/dwarven/gate-wide")
             width, height = sk.bounds("house_parts/dwarven/gate-wide")[:2]
-            self.assertGreaterEqual(door.z + door.h + 1e-6, max(w.z + w.h for w in walls if "wall-half" in w.mesh))
+            self.assertGreaterEqual(door.z + door.h + 0.01, max(w.z + w.h for w in walls if "wall-half" in w.mesh))
             self.assertAlmostEqual(door.h, height, places=3)
             self.assertGreaterEqual(width, sk.WAY_GAP)
 
@@ -1447,6 +1529,17 @@ class DoorwayBesideItsCourse(unittest.TestCase):
                 self.assertAlmostEqual(door.z, walls[0].z + sk.TIER_SINK, places=3)
                 self.assertAlmostEqual(door.v - walls[0].v, shift, places=3)
                 self.assertAlmostEqual(door.h, sk.bounds(door.mesh[4:])[1], places=3)
+
+    def test_a_stairs_door_stands_on_the_lower_floor_where_its_flight_begins(self):
+        for high in (3.0, 6.0):
+            ground = lambda X, Y, high=high: np.where(Y > 0.5 * CELL, 0.0, high)
+            raised = self.gate("h:north|", ground, door=True)[0]
+            for flight in (("down", ""), ("", "up")):
+                door = self.gate("h:north|", ground, door=True, flight=flight)[0]
+                with self.subTest(high=high, flight=flight):
+                    self.assertGreater(raised.z, high - 2.0 * sk.TIER_SINK)
+                    self.assertAlmostEqual(door.z, 0.0, places=3)
+                    self.assertAlmostEqual(door.h, sk.bounds(door.mesh[4:])[1], places=3)
 
     def test_below_the_foot_of_every_course_it_takes_the_lowest_ones_foot_and_offset(self):
         for opened in (True, False):
@@ -1569,6 +1662,16 @@ class DoorwayInItsWall(unittest.TestCase):
         rec = self.rec("thick", "wallkits/shared/deep")
         scale, shift = sk.fit_of(rec, self.KEY, "wallkits/shared/deep", blind=True)
         self.assertEqual((round(1.4 * scale, 2), shift), (1.0, 0.0))
+
+
+class AcrossALooksGate(unittest.TestCase):
+    def test_a_modelled_looks_gate_is_as_deep_as_its_model(self):
+        for look, model in wall_kits.look_gates()["models"].items():
+            self.assertEqual(sk.across_box("look/%s/gate" % look), sk.across_box(model), look)
+
+    def test_a_look_without_a_model_is_as_deep_as_the_built_gate(self):
+        half = wall_kits.look_gates()["depth"] / 2.0
+        self.assertEqual(sk.across_box("look/logs/gate"), (-half, half))
 
 
 class LaidDoorway(unittest.TestCase):

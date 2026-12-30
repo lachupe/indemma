@@ -10,7 +10,8 @@ extends Node
 # first send registers this install once (its id and token in <root>/install.cfg, beside the switch and whether the
 # banner was shown); nothing leaves the machine while the switch is off. A 2xx answer removes the
 # records taken or already there; a record the Worker refuses moves to <root>/rejected/ with its reason; a 429 or no
-# network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox.
+# network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox. Requests go before
+# updates in every batch (FIX.2345); a 429 that refused only updates holds the updates back, not the requests.
 # A record carries the request as saved, the character's name, the client version and the map's hash
 # (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). A choice taken back deletes what waited of its kind; a kind not
 # sent is not examined either (Collector.set_allowed()), without any choice the capture (consent_changed, FEAT.865). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
@@ -114,6 +115,10 @@ var batch: Array[String] = []
 ## The ids of the batch's map requests, whose fate the console tells (sent, refused, not yet).
 var batch_requests: Array[String] = []
 var _failures: int = 0
+## Seconds the learned updates are held back after the Worker refused only them (FIX.2345): requests go on meanwhile.
+var updates_wait: float = 0.0
+var _update_refusals: int = 0
+var _kinds: Dictionary[String, String] = {}
 ## The ids in SENT_FILE, as a set, and the file they were read from ("" before the first read).
 var _sent: Dictionary[String, bool] = {}
 var _sent_from: String = ""
@@ -230,7 +235,7 @@ func offer_when_quiet() -> bool:
 	return true
 
 func open_program() -> void:
-	dialog.open(shares, contact, examined())
+	dialog.open(shares if asked else DataProgramDialog.default_shares(), contact, examined())
 
 func examined() -> Dictionary[String, bool]:
 	var out: Dictionary[String, bool] = {}
@@ -658,6 +663,10 @@ func _process(delta: float) -> void:
 
 func process_frame_work(delta: float) -> void:
 	offer_when_quiet()
+	if updates_wait > 0.0:
+		updates_wait -= delta
+		if updates_wait <= 0.0:
+			send_soon()
 	if not busy.is_empty():
 		return
 	wait -= delta
@@ -673,7 +682,9 @@ func send_next() -> void:
 			return
 		files = shared_batch()
 	if files.is_empty():
-		var waiting: Array[String] = pictures() if shares[TICKETS] else []
+		var waiting: Array[String] = []
+		if shares[TICKETS]:
+			waiting = pictures()
 		if not waiting.is_empty() and not install_id.is_empty() and not token.is_empty():
 			send_picture(waiting[0])
 		return
@@ -692,13 +703,30 @@ func send_next() -> void:
 	_post("records", "/v1/records", {"records": records}, PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token]]))
 
 func shared_batch() -> Array[String]:
-	var files: Array[String] = []
+	var requests: Array[String] = []
+	var updates: Array[String] = []
 	for path: String in outbox():
+		if kind_of(path) == "request":
+			requests.append(path)
+		elif updates_wait <= 0.0:
+			updates.append(path)
+	var files: Array[String] = []
+	for path: String in requests + updates:
 		if may_go(JsonFile.read(path)):
 			files.append(path)
 			if files.size() == BATCH:
 				break
 	return files
+
+func kind_of(path: String) -> String:
+	if _kinds.has(path):
+		return _kinds[path]
+	var record: Variant = JsonFile.read(path)
+	if not record is Dictionary:
+		return ""
+	var fields: Dictionary = record
+	_kinds[path] = str(fields.get("kind", ""))
+	return _kinds[path]
 
 func send_look() -> bool:
 	var job: Dictionary = exchange.next_job() if exchange != null else {}
@@ -886,9 +914,12 @@ func took_records(code: int, answer: Dictionary) -> void:
 		return
 	var done: PackedStringArray = TypedRead.strings(answer, "accepted") + TypedRead.strings(answer, "duplicate")
 	var refused: Dictionary[String, String] = {}
+	var again: PackedStringArray = []
 	for entry: Variant in TypedRead.arr(answer, "rejected"):
 		var fields: Dictionary = TypedRead.dict_of(entry)
-		if not fields.is_empty() and not TypedRead.flag(fields, "retry"):
+		if TypedRead.flag(fields, "retry"):
+			again.append(TypedRead.text(fields, "id"))
+		elif not fields.is_empty():
 			refused[TypedRead.text(fields, "id")] = TypedRead.text(fields, "reason").left(REASON_LIMIT)
 	var dropped: PackedStringArray = []
 	var turned_away: Dictionary[String, String] = {}
@@ -912,17 +943,44 @@ func took_records(code: int, answer: Dictionary) -> void:
 	mark_sent("request", requests)
 	mark_sent("update", updates)
 	leave(dropped, turned_away)
+	var limited_updates: bool = code == 429 and only_updates(again)
 	batch.clear()
-	if code == 429:
+	if code == 429 and not limited_updates:
 		back_off(server_problem(code))
 		return
-	if settled == 0:
+	if not limited_updates and not updates.is_empty():
+		updates_wait = 0.0
+		_update_refusals = 0
+	if settled == 0 and not limited_updates:
 		back_off(unreadable(code, "application/json, no word on the records sent"))
 		return
 	var sent_report: bool = not dropped.is_empty() and dropped[0].get_base_dir() == root.path_join("reports")
 	sending_works("performance report" if sent_report else waiting_words(Vector2i(requests.size(), updates.size())))
-	if not outbox("reports").is_empty() or (enabled and (not outbox().is_empty() or not pictures().is_empty())):
+	if limited_updates:
+		hold_updates()
+	if not outbox("reports").is_empty() or (enabled and (not shared_batch().is_empty() or not pictures().is_empty())):
 		wait = SOON
+
+## Whether `again` (the ids the Worker asked to have again) names records of the batch, none of them a request.
+func only_updates(again: PackedStringArray) -> bool:
+	var found: bool = false
+	for path: String in batch:
+		var id: String = path.get_file().get_basename()
+		if id in again:
+			if kind_of(path) == "request":
+				return false
+			found = true
+	return found
+
+func hold_updates() -> void:
+	updates_wait = BACKOFF[mini(_update_refusals, BACKOFF.size() - 1)]
+	wait = updates_wait
+	_update_refusals += 1
+	if _update_refusals > 1:
+		return
+	var counts: Vector2i = waiting_counts()
+	tell("not sent to the Indemma project yet: %s for automatic finds. Waiting in the outbox: %d find(s), tried again in %d minute(s). Your reports waiting: %d."
+		% [server_problem(429), counts.y, maxi(1, roundi(updates_wait / 60.0)), counts.x])
 
 func took_picture(code: int) -> void:
 	var path: String = batch[0] if not batch.is_empty() else ""
@@ -986,12 +1044,7 @@ func sending_works(went: String) -> void:
 func waiting_counts() -> Vector2i:
 	var counts := Vector2i.ZERO
 	for path: String in outbox():
-		var record: Variant = JsonFile.read(path)
-		var kind: String = ""
-		if record is Dictionary:
-			var fields: Dictionary = record
-			kind = str(fields.get("kind", ""))
-		if kind == "request":
+		if kind_of(path) == "request":
 			counts.x += 1
 		else:
 			counts.y += 1
@@ -1026,7 +1079,7 @@ static func connection_problem(result: int) -> String:
 ## Why the server's answer was not taken, in the player's words.
 static func server_problem(code: int) -> String:
 	if code == 429:
-		return "the project's server is busy (too many records at once)"
+		return "a limit of the project's server was reached"
 	if code >= 500:
 		return "the project's server had an error (HTTP %d)" % code
 	return "the project's server answered HTTP %d" % code

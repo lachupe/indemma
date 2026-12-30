@@ -229,7 +229,7 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
 - Try `#bind Mouse 4=#camera pan`. Bind `orbit`, `pan` or `primary` (minimap drag) to a mouse button.
   You can bind `#camera zoom-in` and `#camera zoom-out` to keys as well as the wheel.
 - `press:KEY`, `release:KEY` and `hold:KEY` say when it runs. Without a prefix, a key runs on press, or on release
-  when a combo such as `W+E` names it.
+  when a combo such as `W+E` names it, if you pressed no other key meanwhile. Hold W and tap E to run `W+E`, once a tap.
 - `#unbind INPUT` silences the input even if it has a built-in command, in the character's file where the character
   binds it, else in core.txt. An empty binding does the same.
 
@@ -487,8 +487,8 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
 - **Things:** `#select` `#target` `#card` `#examine` `#label` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat` `#pk`
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
 - **Camera:** `#view` `#turn` `#camera` `#pointer`
-- **Windows:** `#window` `#mode` `#comms` `#peek` `#menu` `#place` `#dismiss` `#leave` `#back`
-  - `#place` opens the picture and lore of the place shown in the room panel. Right-click a room or entrance to choose a place from its menu.
+- **Windows:** `#window` `#mode` `#comms` `#peek` `#roommenu` `#place` `#dismiss` `#leave` `#back`
+  - `#place` opens the picture and lore of the place shown in the room panel. Right-click a room or entrance on the minimap to choose a place from its menu.
   - `#window NAME` opens or closes a window, `#window NAME on` and `#window NAME off` do one of the two; `#window` alone
     lists every name and which are open. Tab completes the name. `#window line` and `#window grid` are not windows:
     they go to the command line and step the room grid.

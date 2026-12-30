@@ -23,10 +23,13 @@ global uniform float shell_low;
 uniform vec3 one_way = vec3(0.0);
 uniform vec3 floor_tint : source_color = vec3(0.5);
 uniform vec4 gate = vec4(1.0, 2.5, 0.0, 0.45);
+uniform bool coursed = false;
 
 const float PASSAGE_LONG = 3.0;
 const float FLAG_LONG = 0.75;
 const float COURSE_HIGH = 0.5;
+const float SHAFT_COURSE = 0.4;
+const float SHAFT_BLOCKS = 12.0;
 
 varying vec3 at;
 varying vec3 from;
@@ -49,6 +52,16 @@ float passage_joint(float along, float every) {
 	float off = abs(fract(along / every) - 0.5) * every;
 	float soft = fwidth(along) + 0.02;
 	return smoothstep(every * 0.5 - soft, every * 0.5, off);
+}
+
+float shaft_joint(vec3 spot) {
+	float course = floor(spot.y / SHAFT_COURSE);
+	float around = atan(spot.z - centre.z, spot.x - centre.x) / TAU * SHAFT_BLOCKS;
+	float wide = max(length(spot.xz - centre.xz) * TAU / SHAFT_BLOCKS, 0.1);
+	float off = abs(fract(around + 0.5 * mod(course, 2.0)) - 0.5) * wide;
+	float soft = fwidth(spot.y) + 0.03;
+	float upright = smoothstep(wide * 0.5 - soft, wide * 0.5, off);
+	return max(passage_joint(spot.y, SHAFT_COURSE), upright);
 }
 
 vec4 passage_seen(vec3 eye, vec3 spot, vec3 wall, vec3 floor_in, vec3 dark) {
@@ -184,7 +197,9 @@ void fragment() {
 	}
 	if (shape == 5) {
 	} else if (shape == 4) {
-		ALBEDO = to_output(opening_shaft_colour(UV.y, at.xz + vec2(at.y * 1.3), srgb_in(tint), srgb_in(deep)));
+		vec2 grain = at.xz + vec2(at.y * 1.3);
+		ALBEDO = to_output(coursed ? opening_coursed_colour(UV.y, shaft_joint(at) * step(0.001, UV.y), grain, srgb_in(tint), srgb_in(deep))
+			: opening_shaft_colour(UV.y, grain, srgb_in(tint), srgb_in(deep)));
 	} else {
 		ALBEDO = to_output(opening_dark_colour(edge, depth, p, srgb_in(tint), path, srgb_in(deep), srgb_in(haze)));
 	}

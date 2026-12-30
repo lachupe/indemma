@@ -191,7 +191,7 @@ func check_models() -> void:
 		var mesh: Mesh = WallPieces.mesh(piece, MaterialRule.TIMBER)
 		check(WallPieces.is_model(mesh) and WallPieces.is_piece(mesh), "The timber %s is a model" % piece)
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
-		check(source != null and source.albedo_texture != null, "with a texture of its own")
+		check(HouseScans.piece_material(mesh) != null or source != null and source.albedo_texture != null, "with a finish or a texture of its own")
 	check(WallPieces.mesh("wall", MaterialRule.TIMBER) != WallPieces.mesh("wall_detail", MaterialRule.TIMBER), "The braced wall is another model than the plain one")
 	var gate: Mesh = WallPieces.mesh("gate", MaterialRule.TIMBER)
 	var clear: Vector3 = DoorwayOpenings.clear("look/timber/gate")
@@ -203,7 +203,7 @@ func check_models() -> void:
 	check(clear.x > 0.5 and inside == 0, "The timber doorway leaves its opening clear: %d vertices inside %.2f x %.2f" % [inside, 2.0 * clear.x, clear.y])
 
 func check_earth_shades() -> void:
-	var mesh: Mesh = WallPieces.mesh("wall", MaterialRule.EARTH)
+	var mesh: Mesh = WallPieces.build("wall", MaterialRule.EARTH)
 	check(mesh != null, "The earth wall is built")
 	if mesh == null:
 		return

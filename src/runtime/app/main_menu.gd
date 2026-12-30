@@ -378,6 +378,9 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 			CameraController.HIGH_FRAMING_NAMES[chosen_framing], func() -> void:
 				camera_controller.set_high_framing(chosen_framing),
 			func() -> bool: return camera_controller.high_framing == chosen_framing, 28)
+	entries.add_check(&"view.reduce_camera_motion", camera_tab, "Reduce camera movement",
+		func() -> void: camera_controller.set_reduce_camera_motion(not camera_controller.reduce_camera_motion),
+		func() -> bool: return camera_controller.reduce_camera_motion, 29)
 	entries.add_check(&"view.orthographic", camera_tab, "Orthographic view", ports.body.rig.toggle_projection,
 		func() -> bool: return ports.body.rig.camera.projection == Camera3D.PROJECTION_ORTHOGONAL, 30)
 	entries.add_separator(camera_tab, 40, "World display")
@@ -473,6 +476,7 @@ func build_places(menu: EdgeMenu) -> void:
 			ports.ui.hud.menu.registry.run(&"game.profile"))
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
 	ports.ui.hud.link.waiting = session_controller.connect_held
+	ports.ui.hud.sound_strip.settings_requested.connect(open_settings.bind(SettingsWindow.SOUND))
 
 func read_input_state() -> Dictionary:
 	return {

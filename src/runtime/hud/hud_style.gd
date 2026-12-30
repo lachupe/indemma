@@ -7,6 +7,7 @@ const BODY_SIZE: int = 12
 const SMALL_SIZE: int = 11
 const TINY_SIZE: int = 10
 const HERO_SIZE: int = 20
+const LIT_TINT := Color(2.4, 2.1, 1.3)
 
 static func panel(ground: Variant = &"surface", margin: float = 8.0, edge: bool = false, alpha: float = -1.0) -> StyleBoxFlat:
 	var box: StyleBoxFlat = _box_of(ground, alpha, &"outline" if edge else &"")
@@ -384,6 +385,21 @@ static func game_info(control: Control, words: String) -> void:
 class HelpLabel extends Label:
 	func _make_custom_tooltip(for_text: String) -> Object:
 		return HudStyle.help_card(for_text)
+
+class LiveTip extends Button:
+	var told: Label
+
+	func _make_custom_tooltip(for_text: String) -> Object:
+		return card_of(for_text)
+
+	func card_of(words: String) -> Label:
+		told = HudStyle.help_card(words) as Label
+		return told
+
+	func say(words: String) -> void:
+		HudStyle.game_info(self, words)
+		if is_instance_valid(told):
+			told.text = words
 
 static func help_label(words: String = "", size: int = BODY_SIZE, colour: Variant = &"text") -> Label:
 	var control := HelpLabel.new()

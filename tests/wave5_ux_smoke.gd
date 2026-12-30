@@ -73,7 +73,7 @@ func touchpad_and_middle_checks(app: MapExplorer) -> void:
 	var mag := InputEventMagnifyGesture.new()
 	mag.factor = 0.85
 	rig.handle_event(mag)
-	check(rig.camera.size != zoom_before, "pinch gesture adjusts camera zoom")
+	check(rig.zoom_target() != zoom_before, "pinch gesture adjusts camera zoom")
 
 	var page := InputSettingsPage.new()
 	var written: Dictionary = {}
@@ -171,8 +171,11 @@ func world_hover_and_door_checks(app: MapExplorer, link: OfflineLink) -> void:
 	cube.mesh = BoxMesh.new()
 	root.add_child(cube)
 	wh.attach(app.hud)
-	wh.highlight_meshes([cube], Color.GOLD, "gate (north · closed)", Vector2(200.0, 200.0))
-	check(cube.material_overlay == wh.material and wh.pill.visible, "WorldHover attaches Option B rim material and shows pill")
+	var hovered := ThingOutlines.Thing.new()
+	hovered.meshes.append(cube)
+	hovered.colour = Color.GOLD
+	wh.outlines.hover(hovered, false)
+	check(cube.material_overlay == WorldHover.rim(Color.GOLD, ThingOutlines.HOVER_STRENGTH, ThingOutlines.THING_FILL), "WorldHover attaches Option B rim material")
 	wh.clear()
 	check(cube.material_overlay == null and not wh.pill.visible, "WorldHover.clear restores mesh overlay and hides pill")
 	cube.queue_free()

@@ -40,7 +40,7 @@ RAIL_OWN_WORDS = ("iron", "steel", "bronze", "wood", "wooden", "oak")
 WATCH_WORDS = ("outlook", "lookout", "look-out", "watchtower", "watch-tower", "watch post", "watchpost")
 WATCH_TIMBER = ("timber", "timbers", "log", "logs", "plank", "planks", "wooden", "boards", "thatch", "thatched", "poles", "posts", "hides")
 WATCH_CLOSED = ("window", "windows", "crenellations", "crenellated", "battlement", "battlements", "stone walls", "walls of stone", "enclosed",
-                "tree", "branches", "leaves")
+                "tree", "branches", "leaves", "crumbled")
 ABOVE_BATTLEMENTS = re.compile(r"\babove\s+(?:the\s+)?(?:\w+\s+)?battlements?\b", re.I)
 PLACE_STEPS = 6
 REGION_STEPS = 6
@@ -267,19 +267,29 @@ def inside_landing(w, rid):
 
 
 def wall_top_under(w, rid):
-    found = [o for o in w.layout.under(rid) if w.catalogue.drawn(o)]
-    own = w.layout.floor(rid)
-    found.extend(o for o, f in w.layout.level(rid) if w.catalogue.drawn(o) and float(f) < own - 0.01)
-    return found
+    if terrain(w, rid) != "CITY" or not words.names_word(text(w, rid).lower(), WALL_TOP_WORDS):
+        return []
+    if is_indoor(w, rid) or w.encloses(rid):
+        return []
+    layout = w.layout
+    under = layout.under(rid)
+    found = [o for o in under if w.catalogue.drawn(o)]
+    own = layout.floor(rid)
+    found.extend(o for o, f in layout.level(rid) if w.catalogue.drawn(o) and float(f) < own - 0.01)
+    if found or under:
+        return found
+    lower = far_end(w, rid, "down")
+    if not lower or far_end(w, lower, "up") != rid or not w.catalogue.drawn(lower) or not w.encloses(lower):
+        return []
+    x, y, z = layout.cell_of(rid)
+    if layout.cell_of(lower) != (x, y, z - 2) or layout.frame_of(lower) != layout.frame_of(rid):
+        return []
+    if any(layout.of(rid).get(field) != layout.of(lower).get(field) for field in ("centre", "size")):
+        return []
+    return [lower] if layout.way(rid, "down")["kind"] == "ladder" else []
 
 
 def wall_top(w, rid):
-    if terrain(w, rid) != "CITY":
-        return False
-    if not words.names_word(text(w, rid).lower(), WALL_TOP_WORDS):
-        return False
-    if is_indoor(w, rid) or w.encloses(rid):
-        return False
     return bool(wall_top_under(w, rid))
 
 
@@ -353,7 +363,7 @@ def enclosure_name(name):
 
 
 def walled_building(w, rid):
-    return is_indoor(w, rid) or roofless_building(w, rid)
+    return is_indoor(w, rid) or roofless_building(w, rid) or bool(look.hand_kit(w.overlay.data["rooms"].get(rid)))
 
 
 def stated_kind(w, rid):

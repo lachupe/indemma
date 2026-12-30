@@ -172,11 +172,20 @@ func walk_rules(registry: MenuRegistry) -> void:
 		check(button.theme_type_variation == view.nothing_button.theme_type_variation
 			and button.get_meta(HudStyle.ROLE, &"") == view.nothing_button.get_meta(HudStyle.ROLE, &""), "and the same weight and colour: %s" % button.text)
 		check(button.focus_mode == Control.FOCUS_NONE and not button.has_focus(), "no answer is focused: %s" % button.text)
-	check(view.ticked() == DataProgramDialog.all_of(false) and view.ticks.size() == FindsShare.PARTS.size(), "the choices start off")
-	check(view.table.looks.size() == Collector.KINDS.size() and view.table.looks[FindsShare.MOBS].disabled, "Examine waits for Send")
+	check(view.ticked() == DataProgramDialog.default_shares() and view.ticks.size() == FindsShare.PARTS.size(),
+		"send, tickets, and profile choices start on")
+	check(view.table.looks.size() == Collector.KINDS.size() and not view.table.looks[FindsShare.MOBS].button_pressed and not view.table.looks[FindsShare.MOBS].disabled,
+		"auto-examine starts off and is enabled while Send is on")
+	view.ticks[FindsShare.MOBS].button_pressed = false
+	check(view.table.looks[FindsShare.MOBS].disabled, "Examine disables when Send is unticked")
+	for part: String in view.ticks:
+		view.ticks[part].button_pressed = false
 	view.ticks[FindsShare.MOBS].button_pressed = true
 	view.table.looks[FindsShare.MOBS].button_pressed = true
 	view.ticks[FindsShare.LOOK].button_pressed = true
+	view.consent_pane.select_topic(FindsShare.TICKETS)
+	check(view.consent_pane.explanation_body.text == DataProgramDialog.TICKETS_WORDS,
+		"clicking a topic updates the explanation pane in the guide")
 	check(not view.back_button.is_visible_in_tree() and not view.next_button.is_visible_in_tree(), "no Back or Next skips the question")
 	for pressed: Key in [KEY_ENTER, KEY_KP_ENTER, KEY_RIGHT, KEY_LEFT]:
 		guide.press_key(key(pressed))

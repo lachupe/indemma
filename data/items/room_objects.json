@@ -360,11 +360,6 @@
 "cocoon",
 "other"
 ],
-"A carrot is growing here.": [
-"feature",
-"carrot",
-""
-],
 "A circle of stones is obscured behind tall, majestic trees.": [
 "fixture",
 "circle",
@@ -913,11 +908,6 @@
 "A large pool of mud is spreading here.": [
 "feature",
 "mud",
-""
-],
-"A large potato is growing here.": [
-"feature",
-"potato",
 ""
 ],
 "A large slab of rock hangs precariously off the shelf.": [

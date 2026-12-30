@@ -1097,8 +1097,6 @@ def lay_course_ring(P, world, edges, ground, index, counts):
 
 
 def plan(world, edges):
-    """{edge key: {"room", "side", "kind", "why" ("" or why no ring stands), "gate" (a way out), "ruined", "roofed", "out" (+1: the ring stands
-    on face a's normal side, -1 the other)}} of the outline's sides among `edges`, for world["ring"] (towns()); {} with none."""
     ring = world.get("ring") or {}
     kinds, town = ring.get("kind") or {}, ring.get("town") or {}
     if not kinds:
@@ -1122,7 +1120,7 @@ def plan(world, edges):
         if e.get("b"):
             faces.append((e["b"], e.get("a"), e.get("dir_b") or pw.OPPOSITE[da], e.get("closure_b"), e.get("kit_b"), -1))
         for here, there, side, closure, kit, sign in faces:
-            if here not in kinds or here not in world["rooms"] or e["key"] in out or here in (world.get("aloft") or ()):
+            if here not in kinds or here not in world["rooms"] or e["key"] in out or here in (world.get("aloft") or ()) or here in (world.get("off") or ()):
                 continue
             if town.get(here) in courses:
                 continue

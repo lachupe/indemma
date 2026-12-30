@@ -482,7 +482,9 @@ static func close_windows(room: MapRoomView, side: int) -> void:
 		if not WallKits.windowed(str(piece.get_meta("wall_kit", kit))):
 			continue
 		piece.mesh = plain.mesh
-		piece.material_override = plain.material_override
+		PieceSurfaces.wear_as(piece, plain)
+		if piece.has_meta("opaque_material"):
+			piece.set_meta("opaque_material", PieceSurfaces.own_override(piece))
 		WallPieceFacts.set_kind(piece, "wall")
 		piece.set_meta("window_closed", "FEAT.17: the words cover this wall with art")
 

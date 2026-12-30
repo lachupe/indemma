@@ -2,6 +2,7 @@ class_name EdgeMenu
 extends HBoxContainer
 
 const GAME: String = "Game"
+const WORLD_ORDER: int = 70
 const SIDE: float = 14.0
 
 var registry := MenuRegistry.new()
@@ -84,16 +85,7 @@ func rebuild() -> void:
 			wire(popup, title)
 			add_child(popup)
 			_menus[title] = popup
-		fill(_menus[title], title)
-	var game: PopupMenu = _menus.get(GAME)
-	if game == null or not world_shown:
-		return
-	var world := PopupMenu.new()
-	world.name = MenuRegistry.WORLD + "Menu"
-	wire(world, MenuRegistry.WORLD)
-	game.add_separator()
-	game.add_submenu_node_item(MenuRegistry.WORLD, world, -1)
-	fill(world, MenuRegistry.WORLD)
+		fill(_menus[title], title, world_shown and title == GAME)
 
 func wire(popup: PopupMenu, path: String) -> void:
 	popup.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
@@ -102,11 +94,15 @@ func wire(popup: PopupMenu, path: String) -> void:
 	popup.about_to_popup.connect(func() -> void: refresh(path))
 	popup.window_input.connect(func(event: InputEvent) -> void: popup_key.emit(event, popup))
 
-func fill(popup: PopupMenu, path: String) -> void:
+func fill(popup: PopupMenu, path: String, attach_world: bool = false) -> void:
 	popup.clear(true)
 	_popups[path] = popup
 	var held: Array = []
+	var world_pending: bool = attach_world
 	for entry: MenuRegistry.Entry in registry.entries(path):
+		if world_pending and entry.order >= WORLD_ORDER:
+			_append_world(popup, held)
+			world_pending = false
 		var id: int = held.size()
 		held.append(entry)
 		match entry.kind:
@@ -131,7 +127,25 @@ func fill(popup: PopupMenu, path: String) -> void:
 			_:
 				popup.add_item(entry.label, id)
 				show_key(popup, entry)
+	if world_pending:
+		_append_world(popup, held)
 	_items[path] = held
+
+func _append_world(popup: PopupMenu, held: Array) -> void:
+	if not held.is_empty():
+		var after_separator: bool = false
+		if held[held.size() - 1] is MenuRegistry.Entry:
+			var previous: MenuRegistry.Entry = held[held.size() - 1]
+			after_separator = previous.kind == MenuRegistry.Kind.SEPARATOR
+		if not after_separator:
+			popup.add_separator("", held.size())
+			held.append(Callable())
+	var world := PopupMenu.new()
+	world.name = MenuRegistry.WORLD + "Menu"
+	wire(world, MenuRegistry.WORLD)
+	popup.add_submenu_node_item(MenuRegistry.WORLD, world, held.size())
+	held.append(Callable())
+	fill(world, MenuRegistry.WORLD)
 
 func show_key(popup: PopupMenu, entry: MenuRegistry.Entry) -> void:
 	if bindings == null or entry.key.is_empty():

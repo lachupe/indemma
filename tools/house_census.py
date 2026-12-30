@@ -44,6 +44,7 @@ sys.path[:0] = [os.path.dirname(HERE), HERE]
 
 import numpy as np  # noqa: E402
 
+from bake.side_pieces import side_kits
 from bake.tools import place_walls_census as walls  # noqa: E402
 from bake.shared import found_layer, land_samples, mapxml, side_key  # noqa: E402
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
@@ -129,6 +130,12 @@ def kind_of(names, descs):
     return "other"
 
 
+def wall_meshes(meshes):
+    rails = {side_kits.mesh_name(side_kits.wall_kits.kit_file(file)) for name, (file, _, _) in side_kits.CRESTS.items() if name.endswith("_rail")}
+    ring = walls.ring_meshes()
+    return np.array([m.startswith("kit:") and m.removesuffix(":m") not in rails and not any(r in m for r in ring) for m in meshes], dtype=bool)
+
+
 def piece_table(world):
     head, rec = walls.read_pieces(os.path.join(world, "side_pieces.bin"))
     n = len(rec)
@@ -138,7 +145,7 @@ def piece_table(world):
         frame[first:first + count], storey[first:first + count] = f, s
     x += rec["x"] / 65535.0 * head["tile"]
     y += rec["y"] / 65535.0 * head["tile"]
-    kit = np.array([str(m).startswith("kit:") and not any(r in str(m) for r in walls.ring_meshes()) for m in head["meshes"]])[rec["mesh"]]
+    kit = wall_meshes(head["meshes"])[rec["mesh"]]
     return head, rec, x / CELL, y / CELL, frame, storey, kit
 
 
@@ -462,9 +469,11 @@ def extras(rows, world, map_path, found_path):
         ways["no compass way" if not w else "every way in hidden" if all(w) else "some hidden" if any(w) else "none hidden"] += 1
     lines.append("grid buildings' ways in: " + ", ".join("%s %d" % kv for kv in ways.most_common()))
     scales = sorted(table["world"][i][5] for r in grid if r["where"] == "in its room" for i in r["rooms"] if i in table["world"])
-    lines.append("in its room: drawn at scale min %.2f, median %.2f, max %.2f; under 0.25: %d of %d rooms" % (scales[0], scales[len(scales) // 2], scales[-1], sum(v < 0.25 for v in scales), len(scales)))
+    lines.append("in its room: drawn at scale min %.2f, median %.2f, max %.2f; under 0.25: %d of %d rooms" % (scales[0], scales[len(scales) // 2], scales[-1], sum(v < 0.25 for v in scales), len(scales))
+                 if scales else "in its room: no rooms drawn")
     widths = sorted(v["width"] for v in seats.values() if v.get("laid") and v["piece"] in ("house", "hut", "tower", "dark_tower", "chapel"))
-    lines.append("stood building fronts: %d, width median %.2f, max %.2f units of a 16-unit room" % (len(widths), widths[len(widths) // 2], widths[-1]))
+    lines.append("stood building fronts: %d, width median %.2f, max %.2f units of a 16-unit room" % (len(widths), widths[len(widths) // 2], widths[-1])
+                 if widths else "stood building fronts: 0")
     seat_state = collections.Counter("laid beyond the side" if v.get("laid") and not v.get("inside") else "laid inside the room" if v.get("laid") else "unlaid" for v in seats.values())
     lines.append("building seat rows (all, towns too): %d: " % len(seats) + ", ".join("%s %d" % kv for kv in seat_state.most_common()))
     by_way = {}

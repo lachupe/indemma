@@ -81,6 +81,87 @@ func courtyard_roofline(map_data: MapCatalogue, index: BuildingIndex) -> void:
 		check(window.house_top() == window.horizon.level and window.levels_drawn(body).max() == window.horizon.level, "The map still cuts at the player's floor from " + body)
 	window.free()
 
+func distant_stair_gallery(map_data: MapCatalogue, index: BuildingIndex) -> void:
+	var window := MapWindow.new()
+	window.catalogue = map_data
+	window.buildings = index
+	window.regime = ViewRegime.EYES
+	window.current = "7996"
+	window.active_frame = map_data.layout.frame_of(window.current)
+	window.horizon.level = window.shown_storey(window.current)
+	window.hillside_top = window.hillside_above(window.current)
+	window.look_far(10)
+	var rooms := window.window_rooms(window.current, window.reach_for(window.current) * Grid.SIZE)
+	for upper: String in ["8058", "8050", "8046"]:
+		var lower := "8050" if upper == "8058" else ("8037" if upper == "8050" else "8007")
+		check(not rooms.has(upper) and window.far_galleries.has(upper), "The distant house has supports without loading " + upper)
+		if not window.far_galleries.has(upper):
+			continue
+		var stand := window.far_galleries[upper]
+		var bounds := stand.transform * stand.get_aabb()
+		var base := SpaceRead.floor_in_frame(map_data.layout, lower, window.active_frame)
+		var deck := SpaceRead.floor_in_frame(map_data.layout, upper, window.active_frame)
+		check(stand.visible and is_equal_approx(bounds.position.y, base) and is_equal_approx(bounds.end.y, deck), "The distant gallery joins both floors under " + upper)
+		check(stand.mesh.get_surface_count() == 1, "The distant gallery uses one surface at " + upper)
+		var view := MapRoomView.new()
+		window.show_view(upper, view)
+		check(not stand.visible, "The detailed supports replace the distant gallery at " + upper)
+		window.erase_view(upper)
+		view.free()
+		check(stand.visible, "Backing away restores the distant gallery at " + upper)
+	check(not window.far_galleries.has("8006"), "No distant deck is added over the fountain")
+	window.current = ""
+	window.set_view_regime(ViewRegime.MAP)
+	check(window.far_galleries.is_empty(), "Leaving first person drops the galleries before any room refresh")
+	window.free()
+
+func private_stair(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
+	for room: String in ["8060", "105225", "123230", "17892", "8015"]:
+		var view := MapRoomView.new()
+		view.begin_build(laid.catalogue, laid.overlay, room, index)
+		var direction := "down" if room == "8015" else "up"
+		var anchor := TypedRead.dict(view.anchors, "exit:" + direction)
+		if not anchor.is_empty():
+			view.build_vertical_exit(direction)
+		var frame := view.stair_frames.get(direction) as Node3D
+		var way: Node3D = frame.get_node_or_null("Way") as Node3D if frame != null else null
+		var parts: MeshInstance3D = way.get_node_or_null("StairParts") as MeshInstance3D if way != null else null
+		if room == "8015":
+			check(way != null and way.has_node("Timber") and way.has_node("Well") and parts == null,
+				"The temple keeps its timber kerb and lined opening without a flight rail piercing the shaft")
+			view.free()
+			continue
+		var stone := room == "105225"
+		check(parts != null and ((way.has_node("Stone") or way.has_node("Plain")) if stone else way.has_node("Timber")),
+			"Openwork rails keep the original stair material at " + room)
+		if parts != null and anchor.get("way") == "winding":
+			check(parts.get_aabb().size.x > 2.6 and parts.get_aabb().size.z > 2.5, "Tracery turns around the tower or house at " + room)
+		if parts != null and bool(anchor.get("way_door", false)):
+			var lid := WayShape.hatch(anchor, direction)
+			check(parts.get_aabb().end.y < (lid["center"] as Vector3).y - 0.1, "The closed temple hatch clears the rail at " + room)
+		view.free()
+
+func garden_bridge_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
+	var knowledge := DiscoveryPolicy.of(laid.catalogue)
+	for span: String in ["105228", "105229"]:
+		var lower := KnownWays.far_end(laid.catalogue, span, "down", knowledge)
+		check(not lower.is_empty(), "A stair descends from the high garden bridge at " + span)
+		if lower.is_empty():
+			continue
+		var view := MapRoomView.new()
+		view.begin_build(laid.catalogue, laid.overlay, lower, index)
+		var linked := KnownWays.far_end(laid.catalogue, lower, "up", knowledge) == span
+		check(linked and view.anchors.has("exit:up"), "The garden stair returns to " + span)
+		if linked and view.anchors.has("exit:up"):
+			view.build_vertical_exit("up")
+			var frame := view.stair_frames.get("up") as Node3D
+			var parts: MeshInstance3D = frame.get_node_or_null("Way/StairParts") as MeshInstance3D if frame != null else null
+			var anchor := TypedRead.dict(view.anchors, "exit:up")
+			check(parts != null and KitStair.people_of(view.stair_kit()) == "elven"
+				and parts.get_aabb().end.y > WayShape.reach_of(anchor, "up") + 0.6,
+				"Carved Elven stair rails rise above the landing at " + span)
+		view.free()
+
 func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var window := MapWindow.new()
 	window.catalogue = laid.catalogue
@@ -96,14 +177,26 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 			view.build_vertical_exit(direction)
 		window.views[room] = view
 		window.add_child(view)
+	var middle := window.views["8050"]
+	var down := WayShape.stairwell_rect("down", TypedRead.dict(middle.anchors, "exit:down"))
+	var up := WayShape.stairwell_rect("up", TypedRead.dict(middle.anchors, "exit:up"))
+	var scale := laid.catalogue.layout.rect_of(middle.id).size
+	var down_run := Rect2(down.position * scale, down.size * scale)
+	var up_run := Rect2(up.position * scale, up.size * scale)
+	check(not down_run.grow(0.18).intersects(up_run), "The two flights have separate rails at the turn")
 	window.sync_hillside_stairs()
 	for upper: String in ["8050", "8058"]:
 		var lower := "8037" if upper == "8050" else "8050"
+		stair_gallery(laid, window.views[upper], lower)
+		stacked_arcade(laid.catalogue.layout, window.views[lower], window.views[upper])
 		var descent := window.views[upper].stair_frames["down"].get_node_or_null("Way") as Node3D
 		var ascent := window.views[lower].stair_frames["up"].get_node_or_null("Way") as Node3D
 		check(descent != null and ascent != null, "Both flights to %s have a way" % upper)
 		if descent == null or ascent == null:
 			continue
+		for way: Node3D in [ascent, descent]:
+			var rail := way.get_node_or_null("StairParts") as MeshInstance3D
+			check(rail != null and rail.get_aabb().size.y > 5.2, "Rails rise above the landing at both ends of " + upper)
 		check(descent.has_node("Well") and not descent.visible and ascent.visible, "The flight to %s stands clear of its descent liner" % upper)
 		var below := window.views[lower]
 		window.views.erase(lower)
@@ -117,6 +210,133 @@ func entrance_stairs(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	check(landing != null and landing.visible, "From the landing the descent is visible")
 	window.free()
 
+func stair_gallery(laid: BakedMapLoad.Loaded, view: MapRoomView, lower: String) -> void:
+	var layout := laid.catalogue.layout
+	RoomPlinths.build_terrace(view, laid.catalogue, laid.overlay)
+	var columns := view.find_children("GalleryColumn*", "Node3D", true, false)
+	var slabs := view.find_children("Terrace", "MeshInstance3D", true, false)
+	check(columns.size() == 4 and slabs.size() == 1, "Each open stair bay carries the landing on four posts at " + lower)
+	if slabs.size() != 1:
+		return
+	columns.append_array(view.find_children("GalleryPier*", "Node3D", true, false))
+	var slab := slabs[0] as MeshInstance3D
+	var box := slab.transform * slab.get_aabb()
+	var frame := layout.frame_of(lower)
+	var rise := SpaceRead.floor_in_frame(layout, view.id, frame) - SpaceRead.floor_in_frame(layout, lower, frame)
+	var size := layout.rect_of(view.id).size
+	var down := WayShape.stairwell_rect("down", TypedRead.dict(view.anchors, "exit:down"))
+	var well := Rect2(down.position * size, down.size * size)
+	for child: Node in columns:
+		var post := child as Node3D
+		var bounds := post.transform * MapProps.extent_of(post)
+		check(absf(bounds.position.y + rise) < 0.01 and absf(bounds.end.y - box.position.y) < 0.01, "Stair post meets the paving and the underside at " + lower)
+		check(not well.intersects(Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))), "Post clears the stair at " + lower)
+	gallery_braces(view, columns, Vector2(box.size.x, box.size.z) * size, -box.position.y, rise, well)
+	var hole := RoomExits.stair_hole(view)
+	landing_tracery(view, well.merge(Rect2(hole.position * size, hole.size * size)), box, rise, columns, size * Grid.SIZE)
+
+func stacked_arcade(layout: MapLayout, lower: MapRoomView, upper: MapRoomView) -> void:
+	var shift := (layout.rect_of(lower.id).get_center() - layout.rect_of(upper.id).get_center()) * Grid.SIZE
+	var delta := Vector3(shift.x, 0.0, -shift.y)
+	var size := layout.rect_of(lower.id).size
+	var cut := RoomExits.stair_hole(lower)
+	var opening := Rect2(cut.position * size, cut.size * size)
+	for child: Node in upper.find_children("GalleryPier*", "Node3D", true, false):
+		var pier := child as Node3D
+		var feet := pier.transform * MapProps.extent_of(pier)
+		var base := feet.position - delta
+		check(not opening.intersects(Rect2(Vector2(base.x, base.z), Vector2(feet.size.x, feet.size.z))), "An intermediate pier has solid paving underfoot")
+		var aligned := false
+		for node: Node in lower.find_children("GalleryColumn*", "Node3D", true, false):
+			var post := node as Node3D
+			var offset := post.position + delta - pier.position
+			if Vector2(offset.x, offset.z).length() < 0.01:
+				aligned = true
+		check(aligned, "An intermediate pier continues a column from below")
+
+func arcade_edges(view: MapRoomView, columns: Array[Node], span: Vector2, vertices: PackedVector3Array) -> void:
+	var arches := 0
+	for side: int in range(Grid.SIDES.size()):
+		var normal := RectIndex.side_normal(side)
+		var along := normal.cross(Vector3.UP)
+		var edge := span.dot(Vector2(normal.x, normal.z).abs()) * 0.5 - RoomPlinths.GALLERY_SETBACK
+		var seats: Array[float] = []
+		for child: Node in columns:
+			var post := child as Node3D
+			if is_equal_approx(post.position.dot(normal), edge):
+				seats.append(post.position.dot(along))
+		seats.sort()
+		for i: int in range(1, seats.size()):
+			var start := seats[i - 1]
+			var finish := seats[i]
+			check(finish - start <= Grid.SIZE + 0.01, "Long exposed galleries continue the supports below at " + view.id)
+			var left := 0.0
+			var right := 0.0
+			var crown := 0.0
+			var joins := false
+			for point: Vector3 in vertices:
+				if absf(point.dot(normal) - edge) > 1.0:
+					continue
+				var x := point.dot(along)
+				if absf(x - start) < 0.01:
+					left = maxf(left, -point.y)
+				elif absf(x - finish) < 0.01:
+					right = maxf(right, -point.y)
+				elif absf(x - (start + finish) * 0.5) < 0.01:
+					crown = maxf(crown, -point.y)
+					joins = joins or is_zero_approx(point.y)
+			check(joins and crown > 0.14 and crown < 0.5, "A thin stone crown joins the soffit over an open passage at " + view.id)
+			check(minf(left, right) > crown + 0.75, "The arch springs from both column heads at " + view.id)
+			arches += 1
+	check(arches > 0, "Exposed stair galleries carry their landing on arches at " + view.id)
+
+func landing_tracery(view: MapRoomView, opening: Rect2, slab: AABB, rise: float, columns: Array[Node], span: Vector2) -> void:
+	var trims := view.find_children("GalleryTracery", "MeshInstance3D", true, false)
+	check(trims.size() == 1, "A single carved lining under the stair landing at " + view.id)
+	if trims.size() != 1:
+		return
+	var trim := trims[0] as MeshInstance3D
+	var bounds := trim.transform * trim.get_aabb()
+	check(bounds.position.y + rise > 2.49 and bounds.position.y < slab.position.y, "Ribs follow the soffit, above walking height at " + view.id)
+	check(bounds.end.y > slab.position.y and bounds.end.y <= slab.end.y + 0.001, "Carving stays below the paving at " + view.id)
+	var vertices: PackedVector3Array = GpuReadback.arrays(trim.mesh, 0)[Mesh.ARRAY_VERTEX]
+	arcade_edges(view, columns, span, vertices)
+	for index: int in range(0, vertices.size(), 3):
+		var a := trim.transform * vertices[index]
+		var rect := Rect2(Vector2(a.x, a.z), Vector2.ZERO)
+		for j: int in [1, 2]:
+			var point := trim.transform * vertices[index + j]
+			rect = rect.expand(Vector2(point.x, point.z))
+		if rect.grow(0.001).intersects(opening):
+			check(false, "Carving crosses the stair or the cut through the landing at " + view.id)
+			break
+
+func bank_bay(laid: BakedMapLoad.Loaded, index: BuildingIndex, upper: String) -> void:
+	var map_data := laid.catalogue
+	var layout := map_data.layout
+	var frame := layout.frame_of(upper)
+	var centre := layout.rect_of(upper).get_center()
+	var floor_y := SpaceRead.floor_in_frame(layout, upper, frame)
+	var land := FrameLandFile.of(map_data)
+	var view := MapRoomView.new()
+	view.begin_build(map_data, laid.overlay, upper, index)
+	RoomPlinths.build_terrace(view, map_data, laid.overlay)
+	check(view.find_children("Terrace", "MeshInstance3D", true, false).size() == 1, "The gallery has one uninterrupted slab at " + upper)
+	check(view.find_child("GalleryTracery", true, false) != null, "Arches join the supports under " + upper)
+	var columns := view.find_children("GalleryColumn*", "Node3D", true, false)
+	check(columns.size() == 4, "All four corners meet the bank at " + upper)
+	columns.append_array(view.find_children("GalleryPier*", "Node3D", true, false))
+	var dims := layout.dims_of(upper)
+	check(columns.size() == (6 if dims.x > 1.0 or dims.y > 1.0 else 4), "Long gallery spans have intermediate supports at " + upper)
+	for column: Node in columns:
+		var post := column as Node3D
+		var foot := centre + Vector2(post.position.x, -post.position.z) / Grid.SIZE
+		var rise := floor_y - land.bed_at(frame, foot)
+		var bounds := post.transform * MapProps.extent_of(post)
+		check(absf(bounds.position.y + rise) < 0.01 and absf(bounds.end.y + RoomPlinths.BANK_SLAB_DEPTH) < 0.01, "The support joins the bank to the slab under " + upper)
+	view.end_build()
+	view.free()
+
 func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> void:
 	var map_data := laid.catalogue
 	var layout := map_data.layout
@@ -124,6 +344,8 @@ func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> voi
 	var covered := 0
 	for frame: String in places:
 		var gallery := TypedRead.dict(TypedRead.dict(places, frame), "gallery")
+		for bay_key: String in TypedRead.arr(gallery, "bank_bays"):
+			bank_bay(laid, index, map_data.room_of_key(bay_key))
 		for key: String in TypedRead.arr(gallery, "courts"):
 			var court := map_data.room_of_key(key)
 			var posts := 0
@@ -158,14 +380,16 @@ func courtyard_galleries(laid: BakedMapLoad.Loaded, index: BuildingIndex) -> voi
 	check(covered > 0, "Covered courts have upper rooms")
 	check(RoomPlinths.gallery_at(map_data, "8047", "8006").is_empty(), "The fountain remains open to the sky")
 
-func gallery_braces(view: MapRoomView, columns: Array[Node], span: Vector2, depth: float, rise: float) -> void:
+func gallery_braces(view: MapRoomView, columns: Array[Node], span: Vector2, depth: float, rise: float, well := Rect2()) -> void:
 	var batches := view.find_children("GalleryBraces", "MultiMeshInstance3D", true, false)
 	check(batches.size() == 1, "The gallery at %s has one batch of carved brackets" % view.id)
 	if batches.size() != 1:
 		return
 	var node := batches[0] as MultiMeshInstance3D
 	var poses := BatchPoses.of(node)
-	check(poses.size() == columns.size() * Grid.SIDES.size() and poses.size() == node.multimesh.instance_count, "Four branches per capital at " + view.id)
+	check(poses.size() == node.multimesh.instance_count, "All gallery branches are drawn at " + view.id)
+	if not well.has_area():
+		check(poses.size() == columns.size() * Grid.SIDES.size(), "Four branches per capital at " + view.id)
 	var slab := Rect2(-span * 0.5, span)
 	for child: Node in columns:
 		var column := child as Node3D
@@ -174,10 +398,14 @@ func gallery_braces(view: MapRoomView, columns: Array[Node], span: Vector2, dept
 		for pose: Transform3D in poses:
 			if capital.intersects(pose * node.multimesh.mesh.get_aabb()):
 				joined += 1
-		check(joined == Grid.SIDES.size(), "Each branch meets its column at " + view.id)
+		if well.has_area():
+			check(joined >= Grid.SIDES.size() - 1, "The stair capital branches on at least three sides at " + view.id)
+		else:
+			check(joined == Grid.SIDES.size(), "Four branches meet each courtyard capital at " + view.id)
 	for pose: Transform3D in poses:
 		var box := pose * node.multimesh.mesh.get_aabb()
 		var footprint := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
+		check(not well.has_area() or not well.intersects(footprint), "Branches leave the stair clear at " + view.id)
 		check(slab.encloses(footprint), "Branches stay inside the slab at " + view.id)
 		check(is_equal_approx(box.end.y, -depth) and box.position.y + rise > 2.49, "Branches meet the slab and leave headroom at " + view.id)
 
@@ -250,7 +478,7 @@ func wall_covering(catalogue: MapCatalogue, building: Dictionary) -> String:
 func run() -> void:
 	var probe := MapRoof.new()
 	var glass := HouseScans.material_for("clear_glass") as BaseMaterial3D
-	check(glass != null and glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and glass.albedo_color.a < Chamber.PLAIN_FADE_OPACITY,
+	check(glass != null and glass.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and glass.albedo_color.a < PieceSurfaces.PLAIN_FADE_OPACITY,
 		"The observatory panes are clearer than a faded roof")
 	check(probe.seen_through(glass, SightCone.NO_PLATE) == glass, "Fading the roof keeps the view through clear glass")
 	probe.free()
@@ -266,7 +494,10 @@ func run() -> void:
 	var index := BuildingIndex.new()
 	index.configure(laid.catalogue)
 	courtyard_roofline(laid.catalogue, index)
+	distant_stair_gallery(laid.catalogue, index)
 	var railings := 0
+	private_stair(laid, index)
+	garden_bridge_stairs(laid, index)
 	entrance_stairs(laid, index)
 	courtyard_galleries(laid, index)
 	var holder := MapHolder.new()
@@ -311,7 +542,7 @@ func run() -> void:
 			check_seat(roof, building)
 		var walled := wall_covering(laid.catalogue, building)
 		var slated: bool = roof.covering == "elven" and not walled.is_empty() and not roof.covered_cells.is_empty() \
-				and HouseKitRoofs.over(roof).is_empty()
+				and HouseKitRoofs.over(roof).is_empty() and HouseKitCrown.crowns_on(roof, roof.anchor_id).is_empty()
 		if slated or roof.covering not in ["elven", "turf", walled]:
 			wrong.append("%s (anchor %s %s, area %s): %s" % [key, building["anchor"],
 				laid.catalogue.room_table.name_of(str(building["anchor"])), laid.catalogue.field(str(building["anchor"]), "area", ""), roof.covering])

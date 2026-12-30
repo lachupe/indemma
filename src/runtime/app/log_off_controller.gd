@@ -36,6 +36,9 @@ func setup() -> void:
 	ports.ui.hud.menu.windows.add("logoff", "Log off", open, dialog.cancel, func() -> bool: return dialog.visible) \
 		.when(can_log_off, "Log off needs a character of this client in the game")
 	ports.ui.hud.menu.registry.add(&"character.log_off", "Game", "Log off…", ports.ui.hud.menu.windows.open.bind("logoff"), 35).when(can_log_off)
+	var windows: TradeWindows = ports.ui.trade_windows() as TradeWindows
+	if windows != null:
+		windows.quit_asked.connect(ask_quit)
 	var trade: TradeState = trade_state()
 	if trade != null:
 		trade.inn_offer_changed.connect(on_offer)
@@ -93,6 +96,13 @@ func open() -> void:
 		dialog.show_elsewhere("The innkeeper could not be asked: %s" % why)
 		return
 	on_operation(trade.operation(_asked_id))
+
+func ask_quit() -> void:
+	setup()
+	if not can_log_off() or (dialog.visible and dialog.step == "renting"):
+		return
+	_asked_id = ""
+	dialog.ask_quit()
 
 func on_offer() -> void:
 	if dialog == null or dialog.step != "asking":
