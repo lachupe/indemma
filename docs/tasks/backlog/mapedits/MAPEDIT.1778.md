@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Hardening"
 request_id: "98e64e1b39b4ed94460f91a565e209f3"
 requested_at: "2026-12-29T23:53:17Z"
 reporter: "86c4c606"
@@ -14,6 +14,11 @@ verification: {"scenario": "Open Players online with the Transcript up: no empty
 topic_plan: "self"
 fast_check: "quiet_read_smoke"
 deep_check: "tools/quick_gate.sh --landing"
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+stage: "in-progress"
+branch: "integration/nonbake-1230d"
+worktree: "mume3d-hs-key"
+assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-key", "branch": "integration/nonbake-1230d", "started": "2026-12-30T04:45:53Z"}
 ---
 
 # MAPEDIT.1778 — Each whois results in a new prompt in transcript. I cannot see results, but new prompt comes. We can
