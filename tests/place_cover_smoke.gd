@@ -34,6 +34,7 @@ func run() -> void:
 	await window_rooms()
 	await frost_lies_on_the_ground()
 	await rime_reaches_every_room()
+	await rime_follows_a_late_neighbour()
 	print("Place cover smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -363,5 +364,54 @@ func rime_reaches_every_room() -> void:
 				reached += 1
 				break
 	check(cover.covered.size() == 3 and reached == 3, "Rime reaches every covered room: %d of %d" % [reached, cover.covered.size()])
+	window.queue_free()
+	await frames(2)
+
+class Late extends ShapedRooms:
+	var window: MapWindow
+
+	func surface_room(point: Vector3) -> Dictionary:
+		var found: Dictionary = super.surface_room(point)
+		if found.has("room") and (found["room"] as MapRoomView).id == "2":
+			found["y"] = float(found["y"]) + 0.8
+		return found
+
+func rime_follows_a_late_neighbour() -> void:
+	var map := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"east": "2"})
+	add_room(map, "2", Vector3i(1, 0, 0), "FIELD", {"west": "1"})
+	overlay.set_room_entry("1", {"ground_cover": {"kind": "frost", "family": "frost"}})
+	var window := MapWindow.new()
+	var late := Late.new()
+	late.window = window
+	window.shaped = late
+	root.add_child(window)
+	window.configure(map, overlay, "1")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	var cover: Node = window.place_cover
+	cover.detail = "normal"
+	window.discard_view("2")
+	cover.forget_pieces()
+	cover.rebuild()
+	await frames(90)
+	var edge: float = (window.center("1").x + window.center("2").x) * 0.5
+	var beyond: int = 0
+	for point: Vector3 in drawn_frost(cover):
+		beyond += 1 if point.x > edge + 0.6 else 0
+	check(beyond > 0, "Rime does not wait for a neighbour that is not being built: %d corners beyond the room's edge" % beyond)
+	window.pending.append("2")
+	await await_frames_until(func() -> bool: return window.views.has("2") and window.drawn_whole())
+	await frames(90)
+	var field := FigureWalk.over_rooms(window)
+	var read: int = 0
+	var off: int = 0
+	for point: Vector3 in drawn_frost(cover):
+		var ground: float = cover.ground_at(window, field, point, point.y)
+		if point.x <= edge + 0.6 or is_nan(ground):
+			continue
+		read += 1
+		off += 1 if absf(point.y - ground) > 0.1 else 0
+	check(read > 0 and off == 0, "Rime over a neighbour built last takes its ground: %d of %d corners off" % [off, read])
 	window.queue_free()
 	await frames(2)
