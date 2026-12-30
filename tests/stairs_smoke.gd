@@ -535,9 +535,10 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		var place: Transform3D = view.global_transform.affine_inverse() * node.global_transform
 		place.origin.y = foot
 		var size := WayShape.size_of(anchor)
-		var count := tread_count(kind, str(anchor.get("way_material", "")), size, far_foot - foot)
-		var treads := tread_tops(place.affine_inverse() * faces_of(view, node), kind, size, far_foot - foot, count)
-		problems.append_array(tread_problems(treads, far_foot - foot, count))
+		var reach := WayShape.reach_of(anchor, direction)
+		var count := tread_count(kind, str(anchor.get("way_material", "")), size, reach)
+		var treads := tread_tops(place.affine_inverse() * faces_of(view, node), kind, size, reach, count)
+		problems.append_array(tread_problems(treads, reach, count))
 		problems.append_array(rail_problems(box.end.y - far_foot))
 		top = far_foot
 	if not ruin and direction == "up" and ((absf(box.position.y - foot) > 0.1 and not str(anchor.get("way", "")) in WayRules.HANGING) or top < far_foot - 0.25 or top > far_foot + 0.05):
