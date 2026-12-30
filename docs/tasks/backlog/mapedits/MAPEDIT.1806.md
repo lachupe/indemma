@@ -115,7 +115,9 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- In a room with a water source (a fixture whose kind can fill), a quick action offers to fill a water container the character is known to carry; a click sends the same command the thing card's Fill sends.
+- Nothing is offered without a water source, without a known drink container, or when the container is known to be full; the client sends no command of its own to find out.
+- The offer names the container and leaves when it no longer applies.
 
 ## Processing and acceptance
 

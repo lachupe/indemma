@@ -113,7 +113,9 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The tooltip of the place mark ("In an instance") names the instance the room belongs to and gives a few stats: its rooms and storeys, and how many rooms the character has seen where that is recorded.
+- With discovery on, the tooltip gives away no total the player has not found.
+- Miniature and legend home marks name their place too when it has a name; a place without a name keeps today's words.
 
 ## Processing and acceptance
 

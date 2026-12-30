@@ -118,7 +118,9 @@ _Read at intake on 2026-12-30 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The hedges on the Curving Bridge (105229) are small-leaved greenery, not green balls and not a few big angular leaves; the white blooms read as flowers at the reported camera and up close.
+- "Tree stuff": the bushes that touch the bridge no longer look like dark jagged blobs beside it, or the report says which model they are and why they stay.
+- The bridge stays walkable, its triangles stay within the limit bridge_arch_smoke holds, nothing else in the room moves.
 
 ## Processing and acceptance
 
