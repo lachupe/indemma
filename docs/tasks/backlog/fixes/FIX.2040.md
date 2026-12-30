@@ -5,13 +5,18 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"measurement": "whole-map list before and after, gains and losses named"}
 topic_plan: "self"
 fast_check: "rule test of the cure"
 deep_check: "landing gate"
-implementers: ["9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing laptop"]
 track: "Bugfixing"
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "9a7686a1-03f3-4834-8fb2-e72fd2753a33", "Bugfixing", "Bugfixing laptop"]
+stage: "in-progress"
+branch: "fix/door-ground-bake-1231"
+worktree: "mume3d-bf-2300"
+stage_note: "W7: ground at doors, bake branch"
+assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-2300", "branch": "fix/door-ground-bake-1231", "started": "2026-12-30T23:25:27Z"}
 ---
 
 # FIX.2040 — At nine doorways the two rooms' records disagree about the ground's height, so the door keeps its old foot (96000|96001, 37597|37598 and seven more)
