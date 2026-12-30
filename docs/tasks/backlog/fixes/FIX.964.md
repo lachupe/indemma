@@ -11,11 +11,12 @@ verification: {"scenario": "No released file is unused: the census no longer tak
 topic_plan: "self"
 fast_check: "tests/test_asset_list.py tests/test_asset_census.py tests/test_release_closure.py"
 deep_check: "landing gate"
-implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing"]
 stage: "in-progress"
 branch: "fix/964-2208-tools-1230"
 worktree: "mume3d-bf-964"
 assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/964-2208-tools-1230", "started": "2026-12-30T11:16:29Z"}
+implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)"]
+review: {"reviewer": "Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "fb886824cfb1", "verdict": "hold", "check": ["test_asset_census.py"], "remaining": "a drawn door's low variant is taken out of the release; untrue marks; split from FIX.2208", "source": "storage/topics/bugfixing-1230/review-304.md", "holders": ["Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)"], "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
 ---
 
 # FIX.964 — 186 installed models are drawn by nothing (the asset list counts them as named): place, mark superseded or reject, by kit
@@ -59,3 +60,16 @@ Blockers / unverified: the user's nod on the design (needs a bake; workers do no
 ## Decision 2026-12-30 (the user), and the numbers corrected
 
 The user, 2026-12-30, about the unused models: 'How comes that we have 87 murals we dont use? IS this todays numbers?' and 'Do we push them into the runtime? It'd take them out into assets.' So: a piece nothing draws leaves the release set and stays in the library (tools/assets.py retire; reversible), as ADR 0457 point 5 and ADR 0254 already say. Numbers, read without a run: the asset list (release 7faf72b0cd, 29 Dec 05:31, before the two bakes after it) says 205 unused, but 86 of its 87 murals hang in rooms: data/props/murals.json names a wall's picture, and asset_list.py looks only for the piece's name (mural_...). Only other-tall-manwe is named by no row. Of the 135 other pieces it lists (unused or rule-only) 115 ship: 79 carry 'FEAT.507 list a ... out of the release on the user's word' (381 files, 40 MB), 30 'list c, made for us and not wired: the user binds or drops it' (90 files, 33 MB), 6 other (4 with no mark, FEAT.683, FEAT.612). asset_census.py calls them all used, because data/render/model_stand_ins.json, a list of every model, names them and a bake tool names that list. To do: (1) asset_list.py counts a mural by its picture; (2) asset_census.py takes the catalogue-only lists as no use, as asset_list.py does; (3) count again on the present world; (4) retire what is still unused of lists a and c, the reserved uses FEAT.612 and FEAT.683 stay; (5) the game starts and no piece is asked for that is gone. Scripts: storage/topics/bugfixing-1230/murals_used.py, unused_shipped.py.
+
+## Independent review 2026-12-30 · fb886824cfb1 · Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
+
+- reviewer: Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
+- model: opus
+- day: 2026-12-30
+- sha: fb886824cfb1
+- verdict: hold
+- check: test_asset_census.py
+- remaining: a drawn door's low variant is taken out of the release; untrue marks; split from FIX.2208
+- source: storage/topics/bugfixing-1230/review-304.md
+- holders: Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)
+- recorded_by: 2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a
