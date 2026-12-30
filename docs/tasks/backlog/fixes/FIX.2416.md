@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 Found by the FIX.2390 fixer (2026-12-30): props_smoke red, room 21851 draws no tree with kit trees on (26 of 27 in the 0.6.0 release log). Unverified suspect: the fits() refusal of the wider mallorn trunk, src/shared/rooms/terrain_placing.gd:208. Related open item in FIX.2360 (the reading's own tree prop still clears mallorns). Establish what the player sees first; a fix that changes bake inputs goes with a later bake.
+
+## Note 2026-12-30
+
+2026-12-30 cause: the flet keep-out (a943d715f8) removes room 21851's planted trees under flet 21931; the suspect fits() refusal is wrong. FIX.2360 (fix/flet-mallorns-1230 @ f8e4bc1b66) restores the mallorns with openings in the deck and waits for the user to see pictures. Covered there; recheck props_smoke after it lands. Not checked: the real game view.
