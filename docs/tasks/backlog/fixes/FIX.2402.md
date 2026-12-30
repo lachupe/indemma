@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "stairs_smoke railed_checks"
 deep_check: "stairs_smoke on the baked map"
 implementers: ["6f05406a-8f1e-50de-9ca7-a08a71901553", "Hause Kit Worker"]
-stage: "in-progress"
-branch: "fix/2402-stairs-smoke-treads-1230"
+stage: "handed-over"
+branch: "fix/2402-stairs-smoke-treads-1230@2e8e1c5309"
 worktree: "mume3d-stairs-treads-2402"
-assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "Hause Kit Worker", "machine": "archalpha", "worktree": "mume3d-stairs-treads-2402", "branch": "fix/2402-stairs-smoke-treads-1230", "started": "2026-12-30T11:24:28Z"}
+stage_note: "green landing gate, handed to the coordinator"
+assignment: {"session": "6f05406a-8f1e-50de-9ca7-a08a71901553", "name": "Hause Kit Worker", "machine": "archalpha", "worktree": "mume3d-stairs-treads-2402", "branch": "fix/2402-stairs-smoke-treads-1230@2e8e1c5309", "started": "2026-12-30T21:26:09Z"}
 ---
 
 # FIX.2402 — stairs_smoke measures a stair's treads, not the leaf rail over them
