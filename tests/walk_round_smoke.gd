@@ -143,7 +143,7 @@ func check_drawn_path(window: MapWindow, from: Vector3, to: Vector3, boxes: Arra
 		check(names.size() == bent.size() and bent[-1] == points[-1], "with a room to each point, to the same end")
 		check(at >= 0 and at < names.size() - 1 and names[at] == "51" and names[at + 1] == "52", "and its entry at the rooms' side: %d in %s" % [at, names])
 	for ends: Array in [[from, to], [Vector3(1.0, 0.0, 6.0), Vector3(1.0, 0.0, -4.0)]]:
-		var gate: WalkRound.Gate = WalkRound.gate_of(window.placement("51"), 0, Vector2(ends[0].x, ends[0].z), Vector2(ends[1].x, ends[1].z))
+		var gate: WalkRound.Gate = WalkRound.gate_of(window.placement("51"), Grid.SIDES.find("north"), Vector2(ends[0].x, ends[0].z), Vector2(ends[1].x, ends[1].z))
 		check(is_equal_approx(gate.middle.y, 8.0), "The opening lies on the shared edge, also for a leg inside one room: %s" % gate.middle)
 
 func check_walker() -> void:
