@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "room_steps_smoke"
 deep_check: "landing gate"
 track: "Bugfixing"
+review: {"reviewer": "indemma-reviewer a6ffd2fea17ce9c9e", "model": "opus", "day": "2026-12-30", "sha": "4f9dca693927", "verdict": "land", "check": ["room_steps_smoke"], "source": "<storage>/topics/room-steps/review.md", "topic": {}, "recorded_by": "ecfab2e5-2453-5c19-84f4-d6d3b7ae532a"}
 ---
 
 # FIX.2448 — Letting go of Shift after walking about never leaves the room
@@ -52,3 +53,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-30 · 4f9dca693927 · indemma-reviewer a6ffd2fea17ce9c9e
+
+- reviewer: indemma-reviewer a6ffd2fea17ce9c9e
+- model: opus
+- day: 2026-12-30
+- sha: 4f9dca693927
+- verdict: land
+- check: room_steps_smoke
+- source: <storage>/topics/room-steps/review.md
+- recorded_by: ecfab2e5-2453-5c19-84f4-d6d3b7ae532a
