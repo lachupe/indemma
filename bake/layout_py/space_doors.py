@@ -178,7 +178,7 @@ def front_look(record):
     if display == "miniature":
         return "window"
     if display == space_schema.LEGEND_HOME:
-        return "door"
+        return space_schema.LOOK_UNSEEN if space_schema.said_unseen(record.get("entry", {})) else "door"
     if display == "hidden" or str(record.get("outside", "")) == "none":
         return "none"
     return "stairwell" if space_schema.front_stair(record) != "" else "model"

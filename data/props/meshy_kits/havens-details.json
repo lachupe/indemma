@@ -1,0 +1,698 @@
+{
+ "kit": "havens-details",
+ "culture": "general",
+ "dest": "assets/props/meshy-havens-details",
+ "piece_prefix": "",
+ "provenance": {
+  "id": "meshy-havens-details",
+  "name": "Grey Havens harbour and civic details",
+  "author": "Indemma and Meshy AI, paid plan. TripoAI references. Existing fountain, Elven statue, trees and hawthorn flowers adapted from game assets.",
+  "url": "https://www.meshy.ai",
+  "license": "Meshy paid plan output and existing game materials under their original terms.",
+  "attribution_required": false,
+  "imported_formats": [
+   "glb",
+   "png"
+  ],
+  "added": "2026-12-29",
+  "notes": [
+   "FEAT.851. Grounded uniformly scaled copies. Repaired timber backing, sea crystal, trophy, spider webs and net rig. Original jobs kept separately."
+  ]
+ },
+ "items": {
+  "1": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1736
+     ]
+    }
+   ],
+   "name": "forlond-arcane-table",
+   "piece": "forlond_arcane_table",
+   "what": "mage alchemy table with flasks, spell sheets and small iron heating brazier for Guild of the Arcane (1736)",
+   "source_file": {
+    "path": "havens-details-1229/forlond-arcane-table.glb",
+    "name": "forlond-arcane-table.glb",
+    "md5": "3fab45293c5c86226384d912be5e6058",
+    "time": "2026-12-29T19:55:32Z",
+    "bytes": 6513948
+   },
+   "tris": 4096
+  },
+  "4": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1756
+     ]
+    }
+   ],
+   "name": "forlond-court-fountain",
+   "piece": "forlond_court_fountain",
+   "what": "large octagonal white-marble tiered fountain with cerulean water basin for Fountain Court (1756)",
+   "source_file": {
+    "path": "havens-details-1229/forlond-court-fountain.glb",
+    "name": "forlond-court-fountain.glb",
+    "md5": "0de9a7999a996e45d275a9d0ec6be7e7",
+    "time": "2026-12-29T19:55:33Z",
+    "bytes": 2903064
+   },
+   "tris": 2675
+  },
+  "5": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1763
+     ]
+    }
+   ],
+   "name": "forlond-foyer-tree",
+   "piece": "forlond_foyer_tree",
+   "what": "young indoor silver-barked tree planted in a carved marble planter bed for A Grand Foyer (1763)",
+   "source_file": {
+    "path": "havens-details-1229/forlond-foyer-tree.glb",
+    "name": "forlond-foyer-tree.glb",
+    "md5": "0733f0dfb640c20508f7ea09f701135f",
+    "time": "2026-12-29T19:55:33Z",
+    "bytes": 7455136
+   },
+   "tris": 8374
+  },
+  "9": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1736,
+      1748,
+      1765
+     ]
+    }
+   ],
+   "name": "forlond-lore-bookcase",
+   "piece": "forlond_lore_bookcase",
+   "what": "tall pale-wood elven lore bookcase packed with chronicles and scrolls for Grand Library (1748) and Book Lined Study (1765)",
+   "source_file": {
+    "path": "havens-details-1229/forlond-lore-bookcase.glb",
+    "name": "forlond-lore-bookcase.glb",
+    "md5": "490d7d8ccc9eaa079206665639a1ab49",
+    "time": "2026-12-29T19:55:33Z",
+    "bytes": 6104900
+   },
+   "tris": 3809
+  },
+  "10": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1763
+     ]
+    }
+   ],
+   "name": "forlond-lorien-standard",
+   "piece": "forlond_lorien_standard",
+   "what": "towering green-and-red standard of Lorien with golden mallorn emblem for A Grand Foyer (1763)",
+   "source_file": {
+    "path": "havens-details-1229/forlond-lorien-standard.glb",
+    "name": "forlond-lorien-standard.glb",
+    "md5": "f46649d5756bc6f159494cb41efd7f70",
+    "time": "2026-12-29T19:55:33Z",
+    "bytes": 7054544
+   },
+   "tris": 4145
+  },
+  "12": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1736
+     ]
+    }
+   ],
+   "name": "forlond-potion-shelf",
+   "piece": "forlond_potion_shelf",
+   "what": "arcane wall shelf stocked with colourful potions and dried herbs for Guild of the Arcane (1736)",
+   "source_file": {
+    "path": "havens-details-1229/forlond-potion-shelf.glb",
+    "name": "forlond-potion-shelf.glb",
+    "md5": "8b7139d2e2cb6ebe57d4f758db16a977",
+    "time": "2026-12-29T19:55:33Z",
+    "bytes": 6128868
+   },
+   "tris": 3983
+  },
+  "16": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      17836
+     ]
+    }
+   ],
+   "name": "forlond-crystal-tree-column",
+   "piece": "forlond_crystal_tree_column",
+   "what": "polished white marble column carved as a rooted tree with spreading bough capital for The Crystal Chamber (17836)",
+   "source_file": {
+    "path": "havens-details-1229/forlond-crystal-tree-column.glb",
+    "name": "forlond-crystal-tree-column.glb",
+    "md5": "66e4c1a7807ac39982f5e415610b48b6",
+    "time": "2026-12-29T19:55:34Z",
+    "bytes": 4740864
+   },
+   "tris": 3192
+  },
+  "21": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1773
+     ]
+    }
+   ],
+   "name": "forlond-osse-uinen-sculpture",
+   "piece": "forlond_osse_uinen_sculpture",
+   "what": "marble and sea-tinted twin sculpture of Osse with bronze trident and Uinen with calm ripple veil for Osse's Temple (1773)",
+   "source_file": {
+    "path": "havens-details-1229/forlond-osse-uinen-sculpture.glb",
+    "name": "forlond-osse-uinen-sculpture.glb",
+    "md5": "e103e80596d00f56dab666d6b1ea3c8f",
+    "time": "2026-12-29T19:55:34Z",
+    "bytes": 5228648
+   },
+   "tris": 4208
+  },
+  "22": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1773
+     ]
+    }
+   ],
+   "name": "forlond-sea-wave-fresco",
+   "piece": "forlond_sea_wave_fresco",
+   "what": "framed marble sea-wave fresco panel with deep blue storm swells behind calm aqua ripples for Osse's Temple (1773)",
+   "source_file": {
+    "path": "havens-details-1229/forlond-sea-wave-fresco.glb",
+    "name": "forlond-sea-wave-fresco.glb",
+    "md5": "4127725fbf0c87de97130c957514057a",
+    "time": "2026-12-29T19:55:34Z",
+    "bytes": 3556968
+   },
+   "tris": 4152
+  },
+  "23": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1728
+     ]
+    }
+   ],
+   "name": "forlond-ship-repair-hull",
+   "piece": "forlond_ship_repair_hull",
+   "what": "cradled white-timber ship hull with patched flank breach, snapped mast stub, and repair scaffold for Shipyard (1728)",
+   "source_file": {
+    "path": "havens-details-1229/forlond-ship-repair-hull.glb",
+    "name": "forlond-ship-repair-hull.glb",
+    "md5": "5aebbd3992bfe1a1dfc80188c0fd038c",
+    "time": "2026-12-29T19:55:34Z",
+    "bytes": 6497604
+   },
+   "tris": 3402
+  },
+  "29": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1841
+     ]
+    }
+   ],
+   "name": "forlond-white-ship-prow",
+   "piece": "forlond_white_ship_prow",
+   "what": "snow-white curving swan-neck prow with burnished gold beak, golden-sapphire eyes, and breast-rope bollards on the White Ship foredeck (1841)",
+   "source_file": {
+    "path": "havens-details-1229/forlond-white-ship-prow.glb",
+    "name": "forlond-white-ship-prow.glb",
+    "md5": "befe5fa4b5a78001b2c574ebb3552203",
+    "time": "2026-12-29T19:55:35Z",
+    "bytes": 4031648
+   },
+   "tris": 4201
+  },
+  "30": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      18862
+     ]
+    }
+   ],
+   "name": "harlond-deeds-map-board",
+   "piece": "harlond_deeds_map_board",
+   "what": "framed city division map board with dotted property grid for Deeds and Apportions (18862)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-deeds-map-board.glb",
+    "name": "harlond-deeds-map-board.glb",
+    "md5": "aea8533ff7155c0440a635c0153879aa",
+    "time": "2026-12-29T19:55:35Z",
+    "bytes": 6302080
+   },
+   "tris": 2634
+  },
+  "34": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1673
+     ]
+    }
+   ],
+   "name": "harlond-rope-coils",
+   "piece": "harlond_rope_coils",
+   "what": "stacked coils of tarred hemp, coarse rigging and pale elven rope for Ropeworks (1673)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-rope-coils.glb",
+    "name": "harlond-rope-coils.glb",
+    "md5": "151653d061520296520248a4b4a4b4e7",
+    "time": "2026-12-29T19:55:35Z",
+    "bytes": 3376956
+   },
+   "tris": 4165
+  },
+  "38": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1690
+     ]
+    }
+   ],
+   "name": "harlond-cirdan-flower-bush",
+   "piece": "harlond_cirdan_flower_bush",
+   "what": "low stone garden bed with leafy bush and white and yellow flowers for Cirdan's Private Spring (1690)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-cirdan-flower-bush.glb",
+    "name": "harlond-cirdan-flower-bush.glb",
+    "md5": "de1f84adc331514a00e94db4961bba45",
+    "time": "2026-12-29T19:55:35Z",
+    "bytes": 7405024
+   },
+   "tris": 2985
+  },
+  "40": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1690
+     ]
+    }
+   ],
+   "name": "harlond-cirdan-spring-bath",
+   "piece": "harlond_cirdan_spring_bath",
+   "what": "octagonal marble and stone natural-spring private bath with rock spout for Cirdan's Private Spring (1690)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-cirdan-spring-bath.glb",
+    "name": "harlond-cirdan-spring-bath.glb",
+    "md5": "c30385f12db07ffb0d4984533366441e",
+    "time": "2026-12-29T19:55:35Z",
+    "bytes": 6109680
+   },
+   "tris": 3965
+  },
+  "41": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1691
+     ]
+    }
+   ],
+   "name": "harlond-cirdan-tapestry",
+   "piece": "harlond_cirdan_tapestry",
+   "what": "colourful woven Havens swan-ship tapestry on bronze rod for Cirdan's Home (1691)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-cirdan-tapestry.glb",
+    "name": "harlond-cirdan-tapestry.glb",
+    "md5": "3355b6c75c7cf4153170102933669e2b",
+    "time": "2026-12-29T19:55:35Z",
+    "bytes": 6295608
+   },
+   "tris": 3444
+  },
+  "42": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      17877
+     ]
+    }
+   ],
+   "name": "harlond-sanctuary-calm-sea-panel",
+   "piece": "harlond_sanctuary_calm_sea_panel",
+   "what": "framed ocean relief panel depicting gentle calm sea ripples for Acolytes' Sanctuary (17877)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-sanctuary-calm-sea-panel.glb",
+    "name": "harlond-sanctuary-calm-sea-panel.glb",
+    "md5": "b3e9cea5fe3434e65a04fe72e3d137b7",
+    "time": "2026-12-29T19:55:35Z",
+    "bytes": 5080064
+   },
+   "tris": 3468
+  },
+  "44": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      17877
+     ]
+    }
+   ],
+   "name": "harlond-sanctuary-maelstrom-panel",
+   "piece": "harlond_sanctuary_maelstrom_panel",
+   "what": "framed ocean relief panel depicting a raging maelstrom for Acolytes' Sanctuary (17877)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-sanctuary-maelstrom-panel.glb",
+    "name": "harlond-sanctuary-maelstrom-panel.glb",
+    "md5": "993114141afef17d1468a33c29c0a5c1",
+    "time": "2026-12-29T19:55:36Z",
+    "bytes": 5712148
+   },
+   "tris": 3970
+  },
+  "45": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      17877
+     ]
+    }
+   ],
+   "name": "harlond-sanctuary-radiance-font",
+   "piece": "harlond_sanctuary_radiance_font",
+   "what": "octagonal marble sanctuary font holding a glowing pale-blue sea-crystal orb for Acolytes' Sanctuary (17877)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-sanctuary-radiance-font.glb",
+    "name": "harlond-sanctuary-radiance-font.glb",
+    "md5": "a7ef8ade05e527bc8f057c99c711d070",
+    "time": "2026-12-29T19:55:36Z",
+    "bytes": 5002468
+   },
+   "tris": 4441
+  },
+  "48": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1675
+     ]
+    }
+   ],
+   "name": "harlond-seagull-luggage-rack",
+   "piece": "harlond_seagull_luggage_rack",
+   "what": "travellers' luggage stowage rack filled with trunks and packs for Seagull Reception (1675)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-seagull-luggage-rack.glb",
+    "name": "harlond-seagull-luggage-rack.glb",
+    "md5": "97b617e14dd42420bdd47c8e4531e758",
+    "time": "2026-12-29T19:55:36Z",
+    "bytes": 6109836
+   },
+   "tris": 3387
+  },
+  "51": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1672
+     ]
+    }
+   ],
+   "name": "harlond-seagull-tall-clock",
+   "piece": "harlond_seagull_tall_clock",
+   "what": "huge standing maritime tallcase clock with cream dial and pendulum for Seagull Inn (1672)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-seagull-tall-clock.glb",
+    "name": "harlond-seagull-tall-clock.glb",
+    "md5": "620c82bca8c91cd6228adf588f2c903c",
+    "time": "2026-12-29T19:55:36Z",
+    "bytes": 4314988
+   },
+   "tris": 4154
+  },
+  "55": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1634
+     ]
+    }
+   ],
+   "name": "harlond-armour-display",
+   "piece": "harlond_armour_display",
+   "what": "wall display rack of shiny elven chain-mail hauberks and fine leather cuirasses for Kevlar's Fine Armour (1634)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-armour-display.glb",
+    "name": "harlond-armour-display.glb",
+    "md5": "f336ae22e622dfb14a3c294fa530f03d",
+    "time": "2026-12-29T19:55:36Z",
+    "bytes": 6073624
+   },
+   "tris": 3971
+  },
+  "57": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1666
+     ]
+    }
+   ],
+   "name": "harlond-cobweb-trellis",
+   "piece": "harlond_cobweb_trellis",
+   "what": "garden timber trellis strung with dew-glistening cobwebs for Spider Garden (1666)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-cobweb-trellis.glb",
+    "name": "harlond-cobweb-trellis.glb",
+    "md5": "836c894ee074e14e51efd55555628822",
+    "time": "2026-12-29T19:55:36Z",
+    "bytes": 3289192
+   },
+   "tris": 4693
+  },
+  "60": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1702
+     ]
+    }
+   ],
+   "name": "harlond-sea-artefact-shelf",
+   "piece": "harlond_sea_artefact_shelf",
+   "what": "framed marine painting and sea-artefact display cabinet with astrolabe, spyglass, coral and shell for Inner Room (1702)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-sea-artefact-shelf.glb",
+    "name": "harlond-sea-artefact-shelf.glb",
+    "md5": "4939848a37abcac22ccc2ba3de92b393",
+    "time": "2026-12-29T19:55:37Z",
+    "bytes": 6157116
+   },
+   "tris": 4034
+  },
+  "61": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      95615
+     ]
+    }
+   ],
+   "name": "harlond-spice-dunnage",
+   "piece": "harlond_spice_dunnage",
+   "what": "timber dunnage cargo crib stacked with spice chests and fragrant crates for Below Decks (95615)",
+   "source_file": {
+    "path": "havens-details-1229/harlond-spice-dunnage.glb",
+    "name": "harlond-spice-dunnage.glb",
+    "md5": "6eacc9f0c8a3e1a2ae6652a5bba61554",
+    "time": "2026-12-29T19:55:37Z",
+    "bytes": 6027744
+   },
+   "tris": 3947
+  },
+  "68": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1645
+     ]
+    }
+   ],
+   "name": "havens-light-court-tree",
+   "piece": "havens_light_court_tree",
+   "what": "Slender white-flowering luminous elven tree planted in the centre of Light Court",
+   "source_file": {
+    "path": "havens-details-1229/havens-light-court-tree.glb",
+    "name": "havens-light-court-tree.glb",
+    "md5": "94ccc0dcafb17825e2c05263ceae66de",
+    "time": "2026-12-29T19:55:45Z",
+    "bytes": 2607484
+   },
+   "tris": 16369
+  },
+  "72": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1725
+     ]
+    }
+   ],
+   "name": "havens-fishing-boat-masts",
+   "piece": "havens_fishing_boat_masts",
+   "what": "four-masted rigging with billowing cream sails, shrouds, and drying fishing nets for Aboard a Large Fishing Boat (1725)",
+   "source_file": {
+    "path": "havens-details-1229/havens-fishing-boat-masts.glb",
+    "name": "havens-fishing-boat-masts.glb",
+    "md5": "657d9a317bb0fcfa175cfffaa391dfc0",
+    "time": "2026-12-29T19:55:45Z",
+    "bytes": 5312728
+   },
+   "tris": 11554
+  },
+  "75": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1704
+     ]
+    }
+   ],
+   "name": "havens-observatory-lab-drape",
+   "piece": "havens_observatory_lab_drape",
+   "what": "draped alchemical laboratory bench with glass flasks and stacked timber wine rack for A Cluttered Observatory (1704)",
+   "source_file": {
+    "path": "havens-details-1229/havens-observatory-lab-drape.glb",
+    "name": "havens-observatory-lab-drape.glb",
+    "md5": "89ac66579aca08e725146d0191a83726",
+    "time": "2026-12-29T19:55:45Z",
+    "bytes": 6093836
+   },
+   "tris": 3528
+  },
+  "76": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1704
+     ]
+    }
+   ],
+   "name": "havens-observatory-planter-tree",
+   "piece": "havens_observatory_planter_tree",
+   "what": "low octagonal marble curb surrounding an earthen bed and sturdy young leafy tree in A Cluttered Observatory (1704)",
+   "source_file": {
+    "path": "havens-details-1229/havens-observatory-planter-tree.glb",
+    "name": "havens-observatory-planter-tree.glb",
+    "md5": "b4b8c9e40af3e1d6750df678e0ba589d",
+    "time": "2026-12-29T19:55:46Z",
+    "bytes": 6989188
+   },
+   "tris": 4504
+  },
+  "78": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      108329
+     ]
+    }
+   ],
+   "name": "havens-old-statue-plaque",
+   "piece": "havens_old_statue_plaque",
+   "what": "central Elven marble statue with raised golden plaque mounted on the base for An Old Statue (108329)",
+   "source_file": {
+    "path": "havens-details-1229/havens-old-statue-plaque.glb",
+    "name": "havens-old-statue-plaque.glb",
+    "md5": "7909e1e27adf45005c370da59a011ae4",
+    "time": "2026-12-29T19:55:46Z",
+    "bytes": 261108
+   },
+   "tris": 3342
+  },
+  "79": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1669
+     ]
+    }
+   ],
+   "name": "havens-osse-well",
+   "piece": "havens_osse_well",
+   "what": "large marble Elven wellhead with clear fresh water and slate canopy for Osse's Well (1669)",
+   "source_file": {
+    "path": "havens-details-1229/havens-osse-well.glb",
+    "name": "havens-osse-well.glb",
+    "md5": "1f958e0077eaa5f8d3e2d1af90438efd",
+    "time": "2026-12-29T19:55:46Z",
+    "bytes": 5970140
+   },
+   "tris": 3900
+  },
+  "83": {
+   "target": [
+    {
+     "hand": "FEAT.851 in data/overlays/readings.json",
+     "rooms": [
+      1701
+     ]
+    }
+   ],
+   "name": "havens-swordfish-trophies",
+   "piece": "havens_swordfish_trophies",
+   "what": "wall trophy board with mounted swordfish, wrought-iron anchor, draped nets, and duck-calling instruments for The Spicy Swordfish House (1701)",
+   "source_file": {
+    "path": "havens-details-1229/havens-swordfish-trophies.glb",
+    "name": "havens-swordfish-trophies.glb",
+    "md5": "8c526859c9e70b4f22e5453d641948f3",
+    "time": "2026-12-29T19:55:46Z",
+    "bytes": 4893144
+   },
+   "tris": 4859
+  }
+ }
+}
