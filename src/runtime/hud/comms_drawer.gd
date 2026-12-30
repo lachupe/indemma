@@ -563,7 +563,9 @@ func send_reply() -> void:
 
 func rebuild() -> void:
 	_sync_controls()
-	var rows: Array[Dictionary] = feed.messages_shown(include_emotes, speaker_filter) if feed != null else []
+	var rows: Array[Dictionary] = []
+	if feed != null:
+		rows = feed.messages_shown(include_emotes, speaker_filter)
 	var needle: String = filter_input.text.strip_edges().to_lower()
 	if not needle.is_empty():
 		var filtered: Array[Dictionary] = []
