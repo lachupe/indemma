@@ -90,3 +90,7 @@ Prepared 29 Dec, nothing run: (1) neighbours: Cargo Road 34358 at (83.75, -209.2
 ## Note 2026-12-29
 
 Prepared while the architect is away: the hall can be built with four great piers beside the way, to compare with the empty hall from the High view and from the floor. Branch feat/moria-durins-gate-1229 @ a538311943, not tested yet; test and one picture run wait until the release is through. Decisions wanted: storage/durins-gate-1229/RESUME.md
+
+## Note 2026-12-30
+
+Architect, 30 Dec: Cargo Road 3.5 x 2.5 touching the hall, bend 34354 at 7.1, Warehouse separate, hall floor in large marble flags with quieter joints, four great piers 10 m off the axis with 16 m clear, Long Stair foot at -20.6 with the Sloping Passage raised. Paper study of the first junction below the plaza (34353), nothing run: with these heights the road climbs to the plaza at 20.5 degrees; raising the junction to 4.1 and the bend to 7.6 and widening the Warehouse 8 m east gives 13.9. Waits for the architect: <storage>/durins-gate-1229/junction/junction.md and gate-junction.png.
