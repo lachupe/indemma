@@ -210,6 +210,8 @@ func _init() -> void:
 		_operation_mutates = false
 		_ground_operation = false)
 
+var world_press: Callable = Callable()
+
 func bind_contexts(contexts: Contexts) -> void:
 	ctx = contexts
 
@@ -331,6 +333,11 @@ func refresh_room_ground(_server_id: int, objects: Array) -> void:
 		window.ground_note.text = "Ground is not visible"
 	window.refresh_ground()
 	refresh_room_tabs()
+
+func press_ground(source: Dictionary, press: InputEventMouseButton) -> void:
+	var index: int = int(source.get("index", -1))
+	if world_press.is_valid() and index >= 0 and index < window.ground_items.size():
+		world_press.call(int(window.ground_items[index].get("index", -1)), press)
 
 ## The room's containers as tabs (FIX.819): each one opened here (_room_targets) or that RoomContents holds a listing
 ## for, with that listing; RoomContents is the one owner of what a container here holds.
@@ -871,7 +878,7 @@ func pickup_hint(source: Dictionary) -> String:
 		return "Waiting for MUME's answer to the last pickup."
 	if command_for(source, {"role": "inventory"}).is_empty():
 		return "Ground target is unclear. Use get with an explicit keyword in the command line."
-	return "Click to pick up." if window.ground_maximized else "Drag to Inventory to pick up."
+	return "Drag to Inventory to pick up."
 
 ## A quiet, rate-limited room observation. Never poll through a drag or a pending item move.
 func choosing_items() -> bool:

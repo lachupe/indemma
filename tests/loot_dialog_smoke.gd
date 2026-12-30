@@ -22,6 +22,8 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/loot_dialog_smoke.gd
 
+const InventoryScript = preload("res://src/runtime/hud/inventory.gd")
+
 class CountingView extends GroundItemsView:
 	var asked: int = 0
 
@@ -358,6 +360,40 @@ func icon_point(wanted: String) -> Vector2:
 			return view.icon_rect(icon, camera).get_center()
 	return Vector2(-1.0, -1.0)
 
+func ground_tab_clicks() -> void:
+	var inventory: InventoryScript = null
+	for feature: Node in app.features:
+		if feature is InventoryScript:
+			inventory = feature
+	var loot: GroundLoot = app.ground_loot
+	DialogStack.close_top(app.get_tree())
+	inventory.open()
+	inventory.window.show_tab(inventory.window.GROUND_TAB)
+	await settle(4)
+	link.sent.clear()
+	await click_at(row_point(inventory, "long sword"))
+	check(loot.dialog.visible and DialogStack.top(app.get_tree()) == loot.dialog and link.sent.is_empty(),
+		"a click on the long sword's Ground tab row does what a click on its picture does: %s" % [link.sent])
+	DialogStack.close_top(app.get_tree())
+	await settle(2)
+	link.sent.clear()
+	await click_at(row_point(inventory, "long sword"), MOUSE_BUTTON_LEFT, true)
+	check(link.sent == ["get 2.sword"], "a double click on the row sends what one on the picture sends: %s" % [link.sent])
+	DialogStack.close_top(app.get_tree())
+	await settle(2)
+	link.sent.clear()
+	await click_at(row_point(inventory, "chest"))
+	check(app.thing_card.up() and app.thing_card.kind == ThingCard.THING and app.thing_card.key == 3 and link.sent.is_empty(),
+		"a click on the chest's row opens the card a click on the chest opens: %s %s" % [app.thing_card.kind, app.thing_card.key])
+	app.thing_card.close()
+	inventory.close()
+
+func row_point(inventory: InventoryScript, word: String) -> Vector2:
+	for index: int in range(inventory.window.ground_items.size()):
+		if word in str(inventory.window.ground_items[index].get("name", "")):
+			return (inventory.window.cell_for("ground", index) as Control).get_global_rect().get_center()
+	return Vector2(-1.0, -1.0)
+
 func in_the_game() -> void:
 	root.size = Vector2i(1280, 960)
 	var map := MapCatalogue.new()
@@ -468,6 +504,7 @@ func in_the_game() -> void:
 	check(view.loot_at(heap_at, camera).get("marker") == "heap", "the heap is pointed at below its pictures")
 	await click_at(heap_at)
 	check(loot.dialog.visible, "a left click on the heap opens the dialog too")
+	await ground_tab_clicks()
 	# The next listing replaces the rows; a dark room shows nothing.
 	contents([thing(0, "A short sword lies here.", "a short sword")])
 	await settle(4)

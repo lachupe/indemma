@@ -1351,13 +1351,12 @@ func select_item(cell: Control, shift: bool = false) -> void:
 	else:
 		say(held_or("%s · Actions or right-click to move" % str(cell.item.get("name", "")), selected_source))
 
-func picks_on_click(cell: Control) -> bool:
-	return cell.role == "ground" and ground_maximized and not give_mode() and not bool(cell.item.get("container", false))
+func clicks_in_world(cell: Control) -> bool:
+	return cell.role == "ground" and ground_maximized and not give_mode()
 
-func pick_up(cell: Control) -> void:
-	select_item(cell)
-	collect_actions()
-	run_quick_action(0)
+func press_in_world(cell: Control, press: InputEventMouseButton) -> void:
+	if controller != null and controller.has_method("press_ground"):
+		controller.call("press_ground", cell.source(), press)
 
 func context_for(cell: Control) -> void:
 	if give_mode():
