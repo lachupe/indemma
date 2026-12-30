@@ -12,23 +12,18 @@ verification: {}
 # FIX.2395 — Two values the bake keeps in module globals become memos when their files change anyway (map_layout WATER_TERRAIN, produce _PICTURES)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: left over from FIX.2299, reviews 300 and 301 of 2026-12-30.
+Outcome: WATER_TERRAIN (bake/layout_py/map_layout.py) and _PICTURES (bake/floor_pictures/produce.py) are memos of code_ran, their two rows leave STATE_NOT_MEMOS and the 5.5 line leaves part 10 of the bake rules.
+Not by itself: the change alone reruns 3l, 6e, 6w, 8, 8s and 8u (all 1030 floor pictures) for no changed output. It goes in when each file changes anyway. Neither value can be replayed wrongly today (review 301).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Neither global is left, and the test names no exception for them.
+- The bake writes the same bytes.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+tests/test_code_ran.py
 
 ## Decisions and evidence
 
