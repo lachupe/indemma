@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "From 63 the gallery opening shows in one unbroken rock wall that rises into the dark; from 97311 the mountains and the pool are seen; the stair looks as before"}
+topic_plan: "self"
+fast_check: "place_envelope_smoke"
+deep_check: "cave shell tests, landing gate and pictures after the planned bake"
 ---
 
 # FEAT.912 — Gabil Felak as one real cavern: cave shell, stair in the cliff, gallery above
