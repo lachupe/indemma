@@ -10,7 +10,9 @@ from pathlib import Path
 
 import numpy as np
 
+from bake.inputs.hillside_spec import Hillside
 from bake.layout_py import overlay_check
+from bake.ways import hill_lane
 from tools.house_lab import part_mesh, rivendell_entrance_vineyard, rivendell_landmarks
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -210,9 +212,11 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
                 (mid_x, mid_z),
             )
 
-    def test_a_bench_at_a_bend_faces_the_lane_clear_of_the_walk_and_the_railing(self) -> None:
+    def test_a_bench_at_a_bend_sits_level_and_looks_down_the_valley_clear_of_the_walk_and_the_railing(self) -> None:
         entry = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]["mume:11512999"]
-        climb = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))["rooms"]["mume:11512999"]
+        layout = json.loads((ROOT / "data/overlays/layout_hand.json").read_text(encoding="utf-8"))
+        climb = layout["rooms"]["mume:11512999"]
+        hill = Hillside(layout["spaces"]["space:rivendell-2"]["hillside"])
         spec = json.loads((ROOT / "tools/place_by_hand/rivendell_vineyard_route.json").read_text(encoding="utf-8"))
         course = next(row for row in spec["rooms"] if row["room"] == "map:8020")["fields"]["path_course"]["up"]
         rules_kinds = json.loads((ROOT / "data/props/rules.json").read_text(encoding="utf-8"))["kinds"]
@@ -220,10 +224,14 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
         model = json.loads((ROOT / "data/props/imported_pieces.json").read_text(encoding="utf-8"))["pieces"][elven["piece"]]
         half = np.array([elven["width"], model["depth"] * elven["width"] / model["width"]]) / 2
         middle, dims = np.array(climb["local"]["at"][:2]), np.array(climb["size"]["cells"])
-        knots = (np.array(course["points"]) - middle) * CELL_UNITS
-        lane = np.concatenate([np.linspace(a, b, 200) for a, b in zip(knots, knots[1:])])
+        walked = np.array(hill_lane._eased(hill_lane.knots_of(course))) * (1, -1) - middle * CELL_UNITS
+        lane = np.concatenate([np.linspace(a, b, 20) for a, b in zip(walked, walked[1:])])
         room_text = _room_text("data/map/rooms/101.txt", "mume:11512999")
-        rail = max(line["at"][0] for line in entry["hand"] if "rivendell_vineyard_railing" in line.get("pieces", []))
+        mesh = part_mesh.read(RAIL_GLB)
+        lo, hi = part_mesh.bounds(mesh)
+        points = np.concatenate([surface["vertices"] for surface in mesh])
+        rail = max(_world_points(points, float(lo[1]), float(hi[1]), line, dims)[:, 0].max()
+                   for line in entry["hand"] if "rivendell_vineyard_railing" in line.get("pieces", []))
         benches = [line for line in entry["hand"] if line["prop"].split(":")[0] == "bench"]
         self.assertGreater(len(benches), 1)
         self.assertIn("bench", entry["suppress"])
@@ -235,12 +243,15 @@ class RivendellEntranceVineyardTest(unittest.TestCase):
                 front = np.array([math.sin(bearing), math.cos(bearing)])
                 along = np.array([front[1], -front[0]])
                 box = [stands + along * half[0] * i + front * half[1] * j for i in (-1, 0, 1) for j in (-1, 1)]
-                self.assertTrue(all((np.abs(corner) < dims * CELL_UNITS / 2).all() and corner[0] > rail + 0.5 for corner in box))
+                self.assertTrue(all((np.abs(corner) < dims * CELL_UNITS / 2).all() and corner[0] > rail + 0.1 for corner in box))
                 away = min(np.linalg.norm(lane - corner, axis=1).min() for corner in box)
                 self.assertGreater(away, course["width"] / 2)
                 self.assertLess(away, course["width"])
-                toward = lane[np.linalg.norm(lane - stands, axis=1).argmin()] - stands
-                self.assertGreater(toward @ front / np.linalg.norm(toward), 0.9)
+                ground = [float(hill.height(*(middle + at / CELL_UNITS)))
+                          for at in (stands, stands - along * half[0], stands + along * half[0], stands + front * half[0])]
+                self.assertLess(ground[3], ground[0])
+                seat = min(ground[:3]) + model["height"] * elven["width"] / model["width"]
+                self.assertTrue(all(0.4 <= seat - end <= 0.5 for end in ground[1:3]), ground)
 
     def test_8037_painted_archway_stand_clear_and_corridor(self) -> None:
         readings = json.loads((ROOT / "data/overlays/readings.json").read_text(encoding="utf-8"))["rooms"]
