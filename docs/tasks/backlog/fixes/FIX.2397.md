@@ -100,6 +100,32 @@ store; nothing went to GitHub.
 - Today's tool still pulls from a store whose duplicates were taken out, as long as the old history is there (0.3 s more a picture). From a
   fresh repository it cannot rebuild them: every branch must have the new tool before it pulls from there.
 
+- Repeated with the reviewed code on a fresh one-commit store plus the archive ref: main's record 23538 files, release tag v0.4.0 23243 files
+  (without its baked world, which the store no longer has), 0 missing or wrong.
+- The independent review found eight faults in three rounds (`<storage>/fix2397/review/findings.md`), all repaired with tests. The worst: a library
+  checkout that lacked a left-out picture could push and drop it from the library without `--prune`.
+
+## Switch to the new repository (proposal of 2026-12-30, waits for the user's word)
+
+1. Step 1 lands first, on the old repository. It costs nothing there (the pictures are in its history) and stops new duplicates.
+2. Open branches merge main, so that they have the new tool. Older tools cannot rebuild a left-out picture from a fresh repository, and an old
+   tool in a library checkout whose pull failed can drop pictures by a push.
+3. The user says when: no package, no bake, no model push. Store pushes pause for about an hour.
+4. Take the duplicates out of the newest content, make two commits (the pack versions main names, then the newest), push in parts under 2 GB with
+   `world` and `world-prev`. Measure, and pull into an empty checkout from it before anyone switches.
+5. Names: the old repository is renamed (`indemma-store-2026`, archived, read-only, private) and the new one takes `indemma-store`, so no address in any
+   checkout changes. An old clone then stops at its first pull instead of mixing the histories.
+6. Each clone (arch, laptop, rented machine) is switched by hand: keep the old main as `refs/archive/main` where the old history is already on disk
+   (arch, laptop), a plain new clone elsewhere. A pre-commit hook in each store clone refuses a picture that an index already names, whatever the tool's age.
+7. `data/store.json` is recorded again (`commit`, the world's `commit`) and lands.
+Way back: until step 7 lands, rename the two repositories back.
+
+Size after it: 4.0 GB, about 4.4 GB after two more bakes. What keeps it under 5 GB, by effect:
+- The two bakes as release assets of the private repository instead of branches: 1.1 GB less for good. Changes the bake's publishing, a ticket of its own.
+- Step 4, bodies built on pull: about 0.3 GB, not 0.56.
+- Fewer pushes of unfinished models: 826 MB of the last 2610 MB were replaced within days.
+- Without any of these the new repository passes 5 GB in one to three weeks. 10 GB is GitHub's recommended maximum, not a block.
+
 ## Plan (proposals, not decisions)
 
 1. **Push leaves the duplicates out, pull writes them back.** In `tools/store_check.py`:
@@ -153,7 +179,8 @@ a trial against a local bare repository made from the real store, before anythin
 ## Handoff / resume
 
 Updated: 2026-12-30
-Commit: none; nothing built, no branch. Only measured.
-Next action: build and test step 1 in a worktree, against a local bare repository. Then ask the user about step 2.
-Blockers / unverified: the user's word on the new repository and the pause; the index beside the manifest and the archive ref are
-untested ideas.
+Commit: fix/2397-store-duplicates @ d6f5ca18fb (step 1 only; the ticket stays open for steps 2 to 4)
+Validation: independent review "land" for that commit; the landing gate's result is in the hand-over note.
+Next action: the user's word on landing step 1 and on the switch above.
+Blockers / unverified: the user's word on the new repository, the rename and the pause; where the bundle of 2026-10-29 is. `test_store_upload` failed once in
+21 runs on a loaded machine, cause not found.
