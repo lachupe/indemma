@@ -393,7 +393,7 @@ func the_skills() -> void:
 	check(shown() == ["Open", "Close", "Unlock", "Lock", "Break", "Pick", "Block", "Knock", "Call"]
 		and lines == ["cast 'break door' gate east", "pick gate east", "cast 'block door' gate east"], "the spells and the pick: %s %s" % [shown(), lines])
 	say(Protocol.MMAPPER_CHAR_SKILLS, {"rows": [{"name": "bash", "knowledge": "Fair"}], "paged": true, "complete": false})
-	check(shown().has("Bash") and shown().has("Pick ?"), "a table the pager cut: what it lacks is not known, not absent: %s" % [shown()])
+	check(shown().has("Bash") and shown().has("Pick"), "a table the pager cut takes no known skill away: %s" % [shown()])
 
 func from_the_stats() -> void:
 	for width: int in [1366, 1600]:

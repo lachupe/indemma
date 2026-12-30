@@ -168,11 +168,13 @@ func sort_by(key: StringName) -> void:
 	list_head.set_sorted(sorted_by, descending)
 	rebuild()
 
-## What is shown: MUME's table where it came, else the one remembered. Name (lower case) -> row.
+## What is shown: MUME's table where it came whole, else the one remembered with what came over it. Name (lower
+## case) -> row.
 func source_rows() -> Dictionary:
-	if skills != null and skills.known:
-		return skills.rows
-	return remembered.get("rows", {}) if remembered.get("rows") is Dictionary else {}
+	var kept: Dictionary = remembered.get("rows", {}) if remembered.get("rows") is Dictionary else {}
+	if skills == null or not skills.known:
+		return kept
+	return skills.rows if skills.whole else kept.merged(skills.rows, true)
 
 ## The figures of one line: {name, word, low, high, exact, mana, casting, difficulty, class, trained, improved, spell}.
 ## `low` and `high` are the word's band (-1 without a word); `exact` the teacher's figure, -1 where there is none.

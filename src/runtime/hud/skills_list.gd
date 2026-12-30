@@ -69,10 +69,10 @@ func open() -> void:
 func close() -> void:
 	window.visible = false
 
-## A table came, or what is known changed: kept for the character, once MUME's own table is there.
+## A table came, or what is known changed: kept for the character, once MUME's own whole table is there.
 func on_changed() -> void:
 	load_kept()
-	if skills == null or not skills.known or character().is_empty():
+	if skills == null or not skills.known or not skills.whole or character().is_empty():
 		return
 	var kept: Dictionary = skills.snapshot()
 	kept["saved"] = Time.get_date_string_from_system()
