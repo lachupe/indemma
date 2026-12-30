@@ -1697,6 +1697,23 @@
    ],
    "room": [],
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "A fairly short man, Barliman Butterbur looks tired from work. His red cheeks suggest a rather happy if busy life. Having lived all his life in Bree, he is rather suspicious of strangers, especially in these strange times.",
+      "equipment": [
+       "<worn on body>       a white shirt",
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a studded leather belt"
+      ],
+      "keywords": [
+       "barliman"
+      ],
+      "with": "examine barliman"
+     }
+    ],
     "mumedb": [
      {
       "alignment": "Sent",
@@ -1753,6 +1770,18 @@
       "sex": "male",
       "updated": "2026-07-25",
       "url": "https://mumedb.org/mob/barliman/"
+     }
+    ],
+    "seen": [
+     {
+      "keeper": {
+       "provenance": "observed live",
+       "roles": {
+        "mume:2496138": [
+         "innkeeper"
+        ]
+       }
+      }
      }
     ]
    }
@@ -1940,6 +1969,31 @@
     "mobs.yml": [
      {
       "name_from": "guessed from the line"
+     }
+    ],
+    "sides": {
+     "race": "name"
+    }
+   }
+  },
+  "bartender and cook": {
+   "race": "man",
+   "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "An old and amiable looking fellow, this old fisherman is one of the humans who\nmakes his living in Grey Havens. His food is delicious if the rumours you have\nheard are true. Years of catching fish for his dinner have taught him the\nsecrets of being a good chef.",
+      "equipment": [
+       "<worn on head>       a brown hat",
+       "<worn on body>       a blue shirt",
+       "<worn about body>    a dirty apron",
+       "<worn on legs>       a white pair of pants",
+       "<worn on finger>     a ring"
+      ],
+      "keywords": [
+       "cook"
+      ],
+      "with": "examine cook"
      }
     ],
     "sides": {
@@ -3888,6 +3942,27 @@
    "room": [],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "A sandy-haired, freckle-faced lad stands here, bold and ready to defend his village in these perilous times. He looks proud of his position, but at the same time apprehensive.",
+      "equipment": [
+       "<wielded>            a backsword",
+       "<worn on forearm>    a small metal target shield",
+       "<worn on body>       a guardsman's shirt",
+       "<worn about body>    a white cloak",
+       "<worn on legs>       a pair of guardsman's pants",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a brown leather belt",
+       "<worn on belt>       a lit lantern"
+      ],
+      "keywords": [
+       "guard"
+      ],
+      "with": "examine 3.guard"
+     }
+    ],
     "mumedb": [
      {
       "alignment": "Believer",
@@ -6889,6 +6964,29 @@
    ],
    "room": [],
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "Pale-skinned with shoulder-long golden hair this elf stands before you. His\nblue eyes are bright and keen, but there is a distant look in them as if he is\ndreaming of days long gone.",
+      "equipment": [
+       "<held>               a grey leather-bound book",
+       "<worn on body>       a grey shirt",
+       "<worn about body>    a forest green cloak",
+       "<worn on legs>       a grey pair of pants",
+       "<worn on feet>       a pair of soft leather boots",
+       "<worn around neck>   a grey scarf",
+       "<worn on finger>     a ring",
+       "<worn on back>       a leather backpack",
+       "<worn as belt>       a grey leather belt",
+       "<worn on belt>       a lantern",
+       "<worn on belt>       a hunting knife"
+      ],
+      "keywords": [
+       "curifil"
+      ],
+      "with": "examine curifil"
+     }
+    ],
     "mumedb": [
      {
       "alignment": "Believer",
@@ -11088,6 +11186,27 @@
     }
    }
   },
+  "eldinor": {
+   "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "Eldinor is the proud owner of the Seagull Inn. He ensures that there is always\na waiting bed for the weary traveller and good company for anyone. He has kept\nthe Inn for as long as anyone remembers and that is much longer than mortals\nusually want to think about.",
+      "equipment": [
+       "<worn on body>       a purple shirt",
+       "<worn on legs>       a grey pair of pants",
+       "<worn on feet>       a pair of sandals",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a grey leather belt"
+      ],
+      "keywords": [
+       "eldinor"
+      ],
+      "with": "examine eldinor"
+     }
+    ]
+   }
+  },
   "eldinor the bartender": {
    "names": [
     "Eldinor the bartender"
@@ -11306,6 +11425,27 @@
    ],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "A big, strong, helpful, trustworthy guard.",
+      "equipment": [
+       "<wielded>            a broadsword",
+       "<worn as shield>     a large wooden full shield",
+       "<worn on body>       a guardsman's shirt",
+       "<worn about body>    a dark-blue cloak",
+       "<worn on legs>       a pair of guardsman's pants",
+       "<worn on feet>       a fine pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a brown leather belt",
+       "<worn on belt>       a lit lantern"
+      ],
+      "keywords": [
+       "guard"
+      ],
+      "with": "examine 3.guard"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "guessed from the line"
@@ -12150,6 +12290,23 @@
    ],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "This young elf is fit and trim from hours upon hours of playing with his\nfriends. His face and hair are clean and bright, and his eyes shine with an\ninnocence known only to those inexperienced in the ways of the world.",
+      "equipment": [
+       "<worn on body>       a plain shirt",
+       "<worn on legs>       a plain pair of pants",
+       "<worn on feet>       a pair of sandals",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a white leather belt"
+      ],
+      "keywords": [
+       "boy"
+      ],
+      "with": "examine boy"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "guessed from the line"
@@ -12267,6 +12424,23 @@
    ],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "This is a peaceful elven citizen with the usual timeless appearance.",
+      "equipment": [
+       "<worn on body>       a plain shirt",
+       "<worn about body>    a grey cloak",
+       "<worn on legs>       a plain pair of pants",
+       "<worn on feet>       a pair of shoes",
+       "<worn as belt>       a green silken sash"
+      ],
+      "keywords": [
+       "citizen"
+      ],
+      "with": "examine citizen"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "guessed from the line"
@@ -12789,6 +12963,38 @@
     }
    }
   },
+  "elven gatekeeper": {
+   "do_not_anger": true,
+   "race": "elf",
+   "side": "free",
+   "sources": {
+    "examined": [
+     {
+      "at": "2026-12-30",
+      "description": "A big, strong, trustworthy guard.",
+      "equipment": [
+       "<worn on body>       a sturdy, rigid leather breastplate",
+       "<worn on arms>       a pair of rigid leather sleeves",
+       "<worn on hands>      a sturdy pair of rigid leather gloves",
+       "<worn on legs>       a pair of rigid leather trousers",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a grey leather belt",
+       "<worn on belt>       a lit lantern"
+      ],
+      "keywords": [
+       "gatekeeper"
+      ],
+      "with": "examine gatekeeper"
+     }
+    ],
+    "sides": {
+     "do_not_anger": "name",
+     "race": "name",
+     "side": "name"
+    }
+   }
+  },
   "elven girl": {
    "model": {
     "archetype": "elf",
@@ -12802,6 +13008,22 @@
    "room": [],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "This young elf has golden hair that has been cut to shoulder length. Her face\nhas a slightly narrow curvature to it and her eyes are a pale blue. She walks\nwith a spring in her step; she is enjoying her life in the Grey Havens.",
+      "equipment": [
+       "<worn on body>       a fine plain dress",
+       "<worn on feet>       a pair of sandals",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a blue silken sash"
+      ],
+      "keywords": [
+       "girl"
+      ],
+      "with": "examine girl"
+     }
+    ],
     "mumedb": [
      {
       "alignment": "Well-meaning",
@@ -12959,6 +13181,24 @@
    ],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "A tall, strong elf who looks like a competent fighter. He smiles and bids you\ngood day.",
+      "equipment": [
+       "<wielded>            a longsword",
+       "<worn on head>       a white hood",
+       "<worn on body>       a green shirt",
+       "<worn about body>    a grey cloak",
+       "<worn on legs>       a brown pair of pants",
+       "<worn on feet>       a sturdy pair of soft leather boots"
+      ],
+      "keywords": [
+       "guard"
+      ],
+      "with": "examine guard"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "guessed from the line"
@@ -13448,6 +13688,23 @@
    ],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "This innkeeper has the face of a hard worker. He is always ready to offer the\ntraveller a place in his Inn and keeps the rooms in great condition.",
+      "equipment": [
+       "<worn on body>       a green shirt",
+       "<worn on legs>       a white pair of pants",
+       "<worn on feet>       a pair of soft leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a green silken sash"
+      ],
+      "keywords": [
+       "innkeeper"
+      ],
+      "with": "examine innkeeper"
+     }
+    ],
     "mobs.yml": [
      {
       "flags": [
@@ -13507,6 +13764,18 @@
       "sex": "male",
       "updated": "2026-07-26",
       "url": "https://mumedb.org/mob/an+elven+innkeeper/"
+     }
+    ],
+    "seen": [
+     {
+      "keeper": {
+       "provenance": "observed live",
+       "roles": {
+        "mume:6457160": [
+         "innkeeper"
+        ]
+       }
+      }
      }
     ],
     "sides": {
@@ -13590,6 +13859,21 @@
    ],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "The elven lamplighter is an amiable looking fellow. When not keeping the\nstreets of his town lit at night, he can always be found socializing with\nfriends. If you have any interesting tales to tell, he would love to hear them.",
+      "equipment": [
+       "<worn on body>       a plain shirt",
+       "<worn on legs>       a plain pair of pants",
+       "<worn on finger>     a ring"
+      ],
+      "keywords": [
+       "lamplighter"
+      ],
+      "with": "examine lamplighter"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "trophy",
@@ -13770,6 +14054,27 @@
    ],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "This elven guard appears very strong and dangerous. The look on his face shows\nthat he takes his job very seriously. You had better be on your best behaviour\nwhile he is around.",
+      "equipment": [
+       "<wielded>            a longsword",
+       "<worn as shield>     a large wooden shield",
+       "<worn on head>       a sturdy, soft leather helmet",
+       "<worn on body>       a sturdy, soft leather jerkin",
+       "<worn on arms>       a sturdy pair of soft leather sleeves",
+       "<worn on hands>      a sturdy pair of soft leather gloves",
+       "<worn on legs>       a sturdy pair of soft leather trousers",
+       "<worn on feet>       a sturdy pair of soft leather boots",
+       "<worn as belt>       a white leather belt"
+      ],
+      "keywords": [
+       "lieutenant"
+      ],
+      "with": "examine lieutenant"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "guessed from the line"
@@ -14723,6 +15028,23 @@
    ],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "This elven woman is tall and beautiful. She is dressed in lovely clothes and\nshe appears quite happy. She smiles as you glance in her direction.",
+      "equipment": [
+       "<worn on body>       a fine plain dress",
+       "<worn on arms>       a blue pair of sleeves",
+       "<worn on legs>       a grey pair of pants",
+       "<worn on feet>       a pair of sandals",
+       "<worn as belt>       a blue silken sash"
+      ],
+      "keywords": [
+       "woman"
+      ],
+      "with": "examine woman"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "guessed from the line"
@@ -14830,6 +15152,22 @@
      "race": "name",
      "side": "name"
     }
+   }
+  },
+  "erestor": {
+   "sources": {
+    "seen": [
+     {
+      "keeper": {
+       "provenance": "observed live",
+       "roles": {
+        "mume:6527585": [
+         "guildmaster"
+        ]
+       }
+      }
+     }
+    ]
    }
   },
   "erestor the high mage of rivendell": {
@@ -18808,6 +19146,17 @@
    ],
    "side": "neutral",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "The most common of wolves, the grey wolf has a distinctive snout and a great\nbushy tail which extends beyond its five foot body. The fur on the body is\ntinged with a blue colour at the tips of the hairs giving a striking pelt to\nthe beast. A true survivor, it will devour almost anything if hungry enough.",
+      "equipment": [],
+      "keywords": [
+       "wolf"
+      ],
+      "with": "examine wolf"
+     }
+    ],
     "mobs.yml": [
      {
       "level": "6",
@@ -19953,6 +20302,31 @@
     }
    }
   },
+  "harry": {
+   "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "Harry Goatleaf is trusted to man this gate, but from his shifty-looking face\nyou would be foolish to do the same. Perhaps he has some personal agenda.",
+      "equipment": [
+       "<wielded>            a shortsword",
+       "<held>               a Bree town key",
+       "<worn on head>       a brown hat",
+       "<worn on body>       a brown shirt",
+       "<worn on legs>       a grey pair of pants",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a brown leather belt",
+       "<worn on belt>       a lit lantern"
+      ],
+      "keywords": [
+       "harry"
+      ],
+      "with": "examine harry"
+     }
+    ]
+   }
+  },
   "harry the bree gatekeeper": {
    "aggro_group": "bree-guards",
    "do_not_anger": true,
@@ -20417,6 +20791,17 @@
    ],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-30",
+      "description": "The old elf helps keep this city clean. He looks at you and asks you not to\nlitter. He is carrying a big sack which looks quite full.",
+      "equipment": [],
+      "keywords": [
+       "citizen"
+      ],
+      "with": "examine citizen"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "guessed from the line"
@@ -20600,6 +20985,22 @@
    ],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-30",
+      "description": "He is about four feet tall, beardless, and apple-cheeked; his feet are bare and\nhis toes are hairy. He looks like the most peaceful and inoffensive of beings.",
+      "equipment": [
+       "<worn on body>       a yellow shirt",
+       "<worn about body>    a pink cloak",
+       "<worn on legs>       a plaid pair of pants",
+       "<worn as belt>       an orange leather belt"
+      ],
+      "keywords": [
+       "hobbit"
+      ],
+      "with": "examine hobbit"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "guessed from the line"
@@ -21241,6 +21642,23 @@
    "room": [],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "This golden-haired maiden is exceptionally pretty for a hobbit. Her plump face\nis framed with ringlets of curly hair that fall to her shoulders. Her brown\neyes are full of laughter and it's quite clear that she leads a happy life.",
+      "equipment": [
+       "<worn on head>       a white hat",
+       "<worn on body>       a fine plaid dress",
+       "<worn on feet>       a pair of sandals",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a plain leather belt"
+      ],
+      "keywords": [
+       "maiden"
+      ],
+      "with": "examine maiden"
+     }
+    ],
     "mumedb": [
      {
       "alignment": "Balanced",
@@ -23505,6 +23923,28 @@
     "A lamp-lighter is here, holding a big lantern in his hand."
    ],
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "The busy lamp-lighter is in the service of the Mayor of Bree. Tirelessly he walks the street overseeing the lighting of the street lamps at nightfall, and putting them out at dawn. Despite his endless labour, the citizens of Bree pay little attention to him, even though he is always quick with a smile or a song at the Pony after work is done.",
+      "equipment": [
+       "<held>               a wooden pipe",
+       "<worn on head>       a grey wool hat",
+       "<worn on body>       a chequered shirt",
+       "<worn on arms>       a pair of rigid leather sleeves",
+       "<worn on hands>      a sturdy pair of rigid leather gloves",
+       "<worn on legs>       a pair of soft leather trousers",
+       "<worn on feet>       a fine pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a studded leather belt",
+       "<worn on belt>       a lit lantern"
+      ],
+      "keywords": [
+       "lamp-lighter"
+      ],
+      "with": "examine lamp-lighter"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "guessed from the line"
@@ -30751,6 +31191,18 @@
       "url": "https://mumedb.org/mob/an+old+fisherman/"
      }
     ],
+    "seen": [
+     {
+      "keeper": {
+       "provenance": "observed live",
+       "roles": {
+        "mume:7693954": [
+         "shopkeeper"
+        ]
+       }
+      }
+     }
+    ],
     "sides": {
      "race": "name"
     }
@@ -36837,6 +37289,17 @@
    "room": [],
    "side": "neutral",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "About one foot tall, this four-legged creature has been tamed by humans and has\nbecome one of their most loyal companions. Its body is robust and mostly\ncovered with fur; it has long ears and a medium-long tail. This dog's jaws\ncontain sharp teeth, which it is not afraid to use.",
+      "equipment": [],
+      "keywords": [
+       "dog"
+      ],
+      "with": "examine dog"
+     }
+    ],
     "mumedb": [
      {
       "alignment": "Balanced",
@@ -37622,6 +38085,17 @@
    ],
    "side": "neutral",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "This bird is small and its plumage is of various shades of brown. Though the colours are dowdy, the markings and patterns on the feathers are still quite pretty.",
+      "equipment": [],
+      "keywords": [
+       "sparrow"
+      ],
+      "with": "examine sparrow"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "the line's own mark"
@@ -38080,6 +38554,26 @@
     }
    }
   },
+  "steward": {
+   "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "This steward once walked Eä as a mortal. Allowed into Valinor aeons ago, his\naged face has lost all semblance of any particular race. Now granted a life\nimmortal, he spends his time welcoming new-comers to Valinor, or helping\nmortals into their chambers.",
+      "equipment": [
+       "<worn on body>       a blue shirt",
+       "<worn on legs>       a brown pair of pants",
+       "<worn on feet>       a pair of soft leather boots",
+       "<worn as belt>       a black leather belt"
+      ],
+      "keywords": [
+       "steward"
+      ],
+      "with": "examine steward"
+     }
+    ]
+   }
+  },
   "steward of the valar": {
    "names": [
     "A steward of the Valar"
@@ -38300,6 +38794,24 @@
     "The storyteller is sitting here, drinking beer and telling tales."
    ],
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-30",
+      "description": "This man, in his late forties, has (according to himself) experienced just\nabout everything there is to experience in this world, which he never ceases to\ntell the world. If you buy him something to drink, he might even tell you one\nof his good stories.",
+      "equipment": [
+       "<held>               a wooden pipe",
+       "<worn on body>       a chequered shirt",
+       "<worn on legs>       a black pair of pants",
+       "<worn on feet>       a pair of rigid leather boots",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a purple leather belt"
+      ],
+      "keywords": [
+       "storyteller"
+      ],
+      "with": "examine storyteller"
+     }
+    ],
     "mobs.yml": [
      {
       "name_from": "guessed from the line"
@@ -40010,6 +40522,27 @@
     ]
    }
   },
+  "thick writhing vines": {
+   "race": "plant",
+   "side": "neutral",
+   "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "Thick brown vines move in a twisting motion. A large number of them lash out in\ndifferent directions, as if they were trying to grab an unsuspecting traveller\nand slowly drain whatever life rests in him. The vines are quite sturdy and it\nwould take a serious effort to break them.",
+      "equipment": [],
+      "keywords": [
+       "vines"
+      ],
+      "with": "examine vines"
+     }
+    ],
+    "sides": {
+     "race": "name",
+     "side": "name"
+    }
+   }
+  },
   "thief": {
    "do_not_anger": true,
    "model": {
@@ -40821,6 +41354,28 @@
    "room": [],
    "side": "free",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-29",
+      "description": "In times of trouble or unrest, the Shire musters able-bodied hobbits to 'beat\nthe bounds,' or to see that no trouble-makers come into this peace-loving land.\nHowever, in recent years the Shire has been troubled, and the number of\nBounders has increased to assure that no Outsider makes a nuisance of himself.",
+      "equipment": [
+       "<wielded>            a shortsword",
+       "<worn as shield>     a wooden shield",
+       "<worn on head>       a soft leather helmet",
+       "<worn on body>       a sturdy, soft leather jerkin",
+       "<worn about body>    a white cloak",
+       "<worn on arms>       a sturdy pair of rigid leather sleeves",
+       "<worn on legs>       a white pair of pants",
+       "<worn on finger>     a ring",
+       "<worn as belt>       a brown leather belt",
+       "<worn on belt>       a lantern"
+      ],
+      "keywords": [
+       "bounder"
+      ],
+      "with": "examine bounder"
+     }
+    ],
     "mumedb": [
      {
       "alignment": "Well-meaning",
@@ -42769,6 +43324,17 @@
    ],
    "side": "neutral",
    "sources": {
+    "examined": [
+     {
+      "at": "2026-12-30",
+      "description": "This wild bull stamps with rage, banging his hooves on the ground. He seems\nvery displeased to encounter you in his domain. Bigger than any domesticated\nbull, this black auroch is the wild ancestor of the common cows. This wild\nbeast is used to facing packs of starving wolves and is certainly not\nfrightened to confront you if you stay in his territory. The horns atop his\nhead look quite dangerous.",
+      "equipment": [],
+      "keywords": [
+       "bull"
+      ],
+      "with": "examine bull"
+     }
+    ],
     "mobs.yml": [
      {
       "level": "7?",
