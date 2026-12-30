@@ -6,7 +6,11 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "121459 seen from 121458 is a 9.9 m dead hollow trunk facing south with no root over the walk or stumps and the door working in both states; south of the study 113336 stands a plain timber door at its floor and no tree"}
+worker_size: "small"
+topic_plan: "self"
+fast_check: "focused Python tests of the hand layer and edges"
+deep_check: "coordinator bake, then stills of 121458 and 113336"
 ---
 
 # MAPEDIT.1805 — Two trees wear the wrong model: the treehouse 113334 is a dead stump, the rotten tree 121459 a healthy trunk
