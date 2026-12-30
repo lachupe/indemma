@@ -44,3 +44,7 @@ Dumped after nb10 (main 00cbffb4b0) and compared with the record of 2026-12-28 1
 ## Answer of the dwarven session
 
 The higher halls are deliberate (ff8b31f568); the columns were then fitted to the vault ribs on purpose (1b82665e20, 3e12b4d388). A change of height alone with the feet in place is not a lost prop. Of the listed changes only the 14 boulders of room key 12295510, dealt anew, are not named by the answer.
+
+## Audit 2026-12-30
+
+Done: 8ab4906676, the ceiling is 402. 14 generated boulders in room mume:12295510 lie differently, not explained. <storage>/bake-improve-1230/audit/E.md
