@@ -10,12 +10,12 @@ verification: {"scenario": "The steps from 5424 up to 5400 show through 5424's e
 topic_plan: "self"
 fast_check: "a test on the cave shell's floor over a stair's run"
 deep_check: "pictures of 5424 east and 5400 west"
-stage: "in-progress"
+review: {"reviewer": "a06d3d8da8daca467", "model": "opus", "day": "2026-12-30", "sha": "9984e2527b2f", "verdict": "land", "check": ["hidden_flight_smoke"], "source": "<storage>/topics/mapfix-1230/review-2418.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
+stage: "handed-over"
 branch: "fix/2418-2381-cave-floor-cuts-1230"
 worktree: "mume3d-me-cavecut"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "mume-7c", "machine": "archalpha", "worktree": "mume3d-me-cavecut", "branch": "fix/2418-2381-cave-floor-cuts-1230", "started": "2026-12-30T14:50:16Z"}
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "mume-7c"]
-review: {"reviewer": "a06d3d8da8daca467", "model": "opus", "day": "2026-12-30", "sha": "9984e2527b2f", "verdict": "land", "check": ["hidden_flight_smoke"], "source": "<storage>/topics/mapfix-1230/review-2418.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # FIX.2418 — Rock of the cave passage 5400 hides most of the steps behind 5424's east door
