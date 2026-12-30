@@ -165,10 +165,11 @@ static func arch_supports(tool: SurfaceTool, span: float, drop: float, foot: flo
 			var angle := PI * 0.5 * i / 16.0
 			var x := start - 0.1 + (joint - start + 0.1) * (1.0 - cos(angle))
 			near.append(Vector3(x, SPRING - drop + (drop - DEEP - SPRING) * sin(angle), (half_at(x, span) + EDGE * 0.5) * side))
-			far.append(Vector3(foot - (foot - joint) * (1.0 - cos(angle)), -drop + (drop - DEEP) * sin(angle), wide * side))
+			far.append(Vector3(foot - (foot - joint) * (1.0 - cos(angle)), SPRING - drop + (drop - DEEP - SPRING) * sin(angle), wide * side))
 		rib(tool, near)
 		rib(tool, far)
 		plinth(tool, Vector3(foot, -drop, wide * side))
+		bar(tool, Vector3(foot, -drop, wide * side), Vector3(foot, SPRING - drop, wide * side), LEG)
 		for i: int in range(1, 6):
 			var x := lerpf(start, joint, i / 6.0)
 			var from := height_on(near, x)
