@@ -111,6 +111,7 @@ static func build(reactions: Reactions) -> SessionReaders:
 	readers.gmcp.holders[Protocol.CHAR_STATUS_VARS] = func() -> Dictionary: return vitals.status
 	readers.char_modes = CharModes.new()
 	vitals.character_switched.connect(readers.char_sheet.clear)
+	vitals.character_switched.connect(readers.room_chars.await_list)
 	vitals.character_switched.connect(readers.char_modes.clear)
 	vitals.character_switched.connect(readers.coin_loot.reset)
 	readers.skills = KnownSkills.new()
@@ -158,7 +159,7 @@ func owns(reader: Object) -> bool:
 ## or not a character is in the game).
 func forget(reason: String) -> void:
 	if room_chars != null:
-		room_chars.apply_set([])
+		room_chars.forget()
 	if room_objects != null:
 		room_objects.clear(true)
 	if avatar_state != null:

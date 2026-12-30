@@ -290,10 +290,17 @@ func listen(link: MumeLink) -> void:
 func listed() -> bool:
 	return _set_seen and not _room_shown
 
+func await_list() -> void:
+	_room_id = ""
+	_room_shown = true
+
+func forget() -> void:
+	await_list()
+	apply_set([])
+
 func on_link_state(state: String) -> void:
 	if state == "disconnected":
-		_room_id = ""
-		_room_shown = true
+		await_list()
 
 func receive(package: String, payload: Variant) -> void:
 	match package:

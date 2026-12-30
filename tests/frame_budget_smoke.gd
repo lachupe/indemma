@@ -103,8 +103,23 @@ func check_surroundings_told() -> void:
 	check_eq(pace_reason(budget, readers, now), "unknown", "a lost connection makes the room unknown again")
 	readers.room_chars.receive(Protocol.ROOM_INFO, {"id": 2.0})
 	readers.room_chars.receive(Protocol.ROOM_CHARS_SET, [])
-	readers.forget(SessionReaders.LEFT_GAME)
-	check_eq(pace_reason(budget, readers, now), "unknown", "and so does leaving the game")
+	check_eq(pace_reason(budget, readers, now), "clear", "until its people are listed")
+	var away: Dictionary[String, Callable] = {
+		"leaving the game": func() -> void: readers.forget(SessionReaders.LEFT_GAME),
+		"the void": func() -> void: readers.forget(SessionReaders.IN_VOID),
+		"another character": func() -> void: readers.vitals.name_heard("Second"),
+	}
+	readers.vitals.name_heard("First")
+	for how: String in away:
+		away[how].call()
+		readers.vitals.receive(Protocol.CHAR_VITALS, {"position": "standing", "hp": 100.0, "maxhp": 100.0})
+		check_eq(pace_reason(budget, readers, now), "unknown", "after %s the vitals alone do not tell the room" % how)
+		readers.room_chars.receive(Protocol.ROOM_INFO, {"id": 2.0})
+		check_eq(pace_reason(budget, readers, now), "unknown", "after %s nor does the same room's name" % how)
+		readers.room_chars.receive(Protocol.ROOM_CHARS_SET, [])
+		check_eq(pace_reason(budget, readers, now), "clear", "after %s its list does" % how)
+		readers.vitals.name_heard("First")
+		readers.room_chars.receive(Protocol.ROOM_CHARS_SET, [])
 
 func check_history() -> void:
 	var environment := Environment.new()
