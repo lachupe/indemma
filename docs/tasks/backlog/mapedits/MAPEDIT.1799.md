@@ -153,3 +153,7 @@ POSTPONED by the user, 2026-12-30: "But dont do it right now, post pone, write t
 ## Resumed 30 December 2026
 
 The user said “Pick the ticket about rivendell. I had an idea about eastern lane” and “Align with arch house kit how to proceed further.” This lifts the scheduling hold on MAPEDIT.1799 and MAPEDIT.1800 together. The later clarification above governs the two titles. House kit Rivendell coordinates the pair.
+
+## Note 2026-12-30
+
+Paired eastern vineyard job. Rivendell owns the terrain, lower and upper stairs, connecting path and combined handoff. Asked Arch House kit via board 461c7de8446f for the two frontage treatments only. Full instructions and measured baseline at storage/topics/rv-outdoor-28/dec30/vineyard/arch.md. Published way ends use automatic slope arrows on a 3 m shared-edge sample with just 0.34048 m of rise. Measure the full hillside before fitting flights. Keep the two home interiors and all commands.
