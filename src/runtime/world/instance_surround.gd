@@ -741,7 +741,7 @@ static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: Str
 	var land: FrameLandFile = FrameLandFile.of(catalogue)
 	var ways: Array = land.way_out_cells(space)
 	var layout: MapLayout = catalogue.layout
-	if ways.is_empty() or not layout.room_table.has(window.current) or layout.frame_of(window.current) != space or not SurroundMesh.shelled(land, space, storey):
+	if ways.is_empty() or not layout.room_table.has(window.current) or layout.frame_of(window.current) != space or land.shell_plane(space, storey).is_empty():
 		return ways
 	var here: Vector2 = SurroundMesh.window_rect(layout.rect_of(window.current), window.origin).get_center()
 	return ways.filter(func(way: Array) -> bool:
