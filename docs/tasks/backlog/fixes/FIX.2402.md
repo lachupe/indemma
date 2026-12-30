@@ -60,3 +60,7 @@ Independent read-only review of e1bee64847 (Opus, asked for by the user): land a
 ## Review 2, 2026-12-30
 
 Second independent review of 96c9976089 (Opus, high effort, asked for by the user): run it; report storage/topics/forge-return-1230/2402-review-2.md. Fixed in 9680d3c58945fa53bff3fe90ee6f3e493b98cddd: the steps are counted from the reach the builder used, not from the measured far end, whose rounding can turn 11 steps into 12. Known limits, left as they are: a grand winding of 32 steps would go falsely red (none in the sample); stray stone beside the walking strip passes up to 1.30 m; a missing tread of a flight can be hidden by the core. stairs_smoke on 9680d3c589 is queued behind package bake1230e (job smoke-2402); the landing gate follows if it is green.
+
+## First run and its fix, 2026-12-30
+
+stairs_smoke on 9680d3c589 (log storage/jobs/smoke-2402.engine.log): all 645 checks passed, 69 real ways measured as on the base, 101440 and 105225 among them, but exit 1: the test asked built rooms for their catalogue four times. Fixed by handing the catalogue in; tip 2e8e1c5309c6dceab2186dd6aed9f7e5150e786b, main 121fed1e14 (baked, bake1230e) merged. The rail there now follows the room's scale, which is never over 1, so the 1.30 m limit holds. Next: the landing gate, job gate-2402.
