@@ -61,3 +61,7 @@ Found with FIX.2240 (2026-12-30): with the secret found and the door open, the b
 ## Note 2026-12-30
 
 Correction (pictures shots-2240-round3, f109560-north): 109560 north shows its steps well, so only 5424|5400 is bad. Start with the difference between the two.
+
+## Note 2026-12-30
+
+Review of c8f2608cad: FIX FIRST. The game lays the model way_rock_cut_steps there, sunk 0.25 at its foot, not steps(); with the 0.18 drop 55-65% of its treads stay buried (100% today). Builder resumed: depth from the model's own facts, test on the real stair. review-2418.md
