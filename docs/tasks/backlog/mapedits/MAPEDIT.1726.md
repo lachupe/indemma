@@ -160,3 +160,7 @@ Review of edc17f631e: HOLD. The gap was measured on the town's east side; really
 ## Seen 2026-12-30
 
 Main b144201cd4, pictures storage/rented/results/main-1230-054448-4067215/pics (fornost-south, fornost-sw, fornost-sw-far). The small city stands directly at the east foot of the hill with the watchtower on it, its gate towards the road, and the watchtower is small enough to fit the city. Still to judge by the user: the overall picture. Seen beside it: the large dark tower east of the road is taller than the whole city, and the cobbled road ends short of the gate with only a faint track between.
+
+## Note 2026-12-30
+
+House kit, 2026-12-30: picture on the landed bake from the user's stored camera, before and after: <storage>/topics/after-bake2-1230/fornost-before-after.jpg. The west tower is much smaller and the town stands against the western cliff. Still wrong: seen from 3373 the tower's foot hangs over the cliff edge, and the road ends short of the gate. Not closed; cause being sought.
