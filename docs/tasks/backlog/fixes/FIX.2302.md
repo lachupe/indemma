@@ -11,11 +11,12 @@ verification: {"scenario": "Standalone gate survives a course with no surviving 
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_side_city_stacked tests.test_city_ring"
 deep_check: "Landing gate and baked town ring census after integration"
-implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
 stage: "in-progress"
 branch: "fix/rv-course-gate-30"
 worktree: "mume3d-rv-course-gate-30"
 assignment: {"session": "01a2b484-7cd8-7d62-942e-dcd483625d8a", "name": "House kit Rivendell", "machine": "archalpha", "worktree": "mume3d-rv-course-gate-30", "branch": "fix/rv-course-gate-30", "started": "2026-12-30T02:08:42Z"}
+implementers: ["01a2b484-7cd8-7d62-942e-dcd483625d8a", "House kit Rivendell"]
+review: {"reviewer": "ringreview", "model": "gpt-6.3-astra", "day": "2026-12-30", "sha": "a5acef040a9f", "verdict": "land", "check": ["test_city_ring.py"], "source": "storage/topics/rv-outdoor-28/dec30/review.md", "topic": {}, "recorded_by": "01a2b484-7cd8-7d62-942e-dcd483625d8a"}
 ---
 
 # FIX.2302 — city_ring lay_course_ring: empty wall keys skip gate plan_rows, apart, gate_ways and standalone gate pieces
@@ -55,3 +56,14 @@ Implemented: none
 Validation: unverified (filed only; no code changes)
 Next action: fix and gate after this evening's bake
 Blockers / unverified: deferred until after evening bake per bc410bdf d4dd72b9ba0c
+
+## Independent review 2026-12-30 · a5acef040a9f · ringreview
+
+- reviewer: ringreview
+- model: gpt-6.3-astra
+- day: 2026-12-30
+- sha: a5acef040a9f
+- verdict: land
+- check: test_city_ring.py
+- source: storage/topics/rv-outdoor-28/dec30/review.md
+- recorded_by: 01a2b484-7cd8-7d62-942e-dcd483625d8a
