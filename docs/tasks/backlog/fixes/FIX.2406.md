@@ -87,3 +87,7 @@ Basketmaker's House 104625 and Bedroom 104626 share one roof: the bedroom's text
 ## Note 2026-12-30
 
 Must land together with its own bake: 11 orphaned plot designs are removed on the branch and the present baked world still names 10 of them, so landing without the bake would leave those houses without roofs. Review at 26e70a5e99: roofs and data fine; buildings_smoke's lid measure (FIX.75) misjudges joined houses led by a tower (9177, 11453) and is being repaired, no exemption.
+
+## Note 2026-12-30
+
+Handed to Bake for 2026-12-30 22:00: fix/one-roof-keys-1230 @ 9e13f78e63 (contains next-bake2 @ d922037f37). Needs the found refresh and the bake. Lid check repaired and proved red on two broken towers. After the bake look at: farmhouse 104625/104626, barnyard 117467, cart path barns 120667 and 120674, Jasper's tavern 17798, orc outpost 9177, castle 11453, Angmar 102823. Older fault seen on main too: bare brown ceilings without a lid at Angmar 102808 and 102848 as seen from 102823, cause unknown.
