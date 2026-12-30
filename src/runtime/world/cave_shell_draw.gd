@@ -142,9 +142,7 @@ static func parapet_run(mesh: Mesh, places: Array[Transform3D]) -> MultiMeshInst
 	many.instance_count = places.size()
 	for at: int in places.size():
 		many.set_instance_transform(at, places[at])
-	var run := MultiMeshInstance3D.new()
-	run.multimesh = many
-	return run
+	return DrawReach.batch(many, FarLevels.bias_of(places))
 
 static func parapet_posts(line: PackedVector3Array) -> PackedVector3Array:
 	var out := PackedVector3Array()

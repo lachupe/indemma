@@ -1,8 +1,6 @@
 class_name WayShape
 extends RefCounted
 
-const GRAND_STEP_OFF: int = 3
-const GRAND_POST: float = 0.14
 const TABLE: String = "res://data/props/way_shapes.json"
 
 const FLOOR_RISE: String = "floor_rise"
@@ -98,12 +96,15 @@ static func grand_steps(reach: float) -> int:
 static func grand_stands_free(whole: Vector2, reach: float) -> bool:
 	return grand_winding(whole) and grand_steps(reach) > grand_turn_steps()
 
+static func grand_post() -> float:
+	return _number("grand_post")
+
 static func grand_well_posts(whole: Vector2, reach: float) -> PackedVector3Array:
 	var posts := PackedVector3Array()
 	if not grand_stands_free(whole, reach):
 		return posts
-	var radius: float = whole.x / 2.0 + opening_margin() + GRAND_POST / 2.0
-	for k: int in range(GRAND_STEP_OFF, grand_turn_steps() + 1):
+	var radius: float = whole.x / 2.0 + opening_margin() + grand_post() / 2.0
+	for k: int in range(int(_number("grand_step_off")), grand_turn_steps() + 1):
 		posts.append(grand_spoke(k, false) * radius)
 	return posts
 

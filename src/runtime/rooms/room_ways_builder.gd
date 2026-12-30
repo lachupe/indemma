@@ -1172,7 +1172,7 @@ class Mesher:
 
 	func well_rail(posts: PackedVector3Array) -> void:
 		for i: int in range(posts.size()):
-			box(posts[i] + Vector3.UP * 0.45, Vector3(WayShape.GRAND_POST, 0.9, WayShape.GRAND_POST), "onyx")
+			box(posts[i] + Vector3.UP * 0.45, Vector3(WayShape.grand_post(), 0.9, WayShape.grand_post()), "onyx")
 			if i > 0:
 				tube(posts[i - 1] + Vector3.UP * 0.9, posts[i] + Vector3.UP * 0.9, 0.07, 0.07, "brass", 8)
 
