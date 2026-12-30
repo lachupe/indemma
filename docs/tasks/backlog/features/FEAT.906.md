@@ -6,42 +6,40 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "People opens large with focused filter box, live-filters players, displays master-detail Whois card; Journal and Field share WindowShell with header-only Refresh"}
+topic_plan: "self"
+fast_check: "window_shell_smoke.gd and people_lookup_smoke.gd"
+deep_check: "landing gate (12/12 Godot smokes, 12/12 Python) + live check of People/Whois/Journal/Field"
 ---
 
 # FEAT.906 — Unified WindowShell anatomy and flagship People/Whois, Journal, Field redesign
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: "Put the refresh button on the tools bar, near the close button... Invent and follow ONE system. Tabs are above, output is somewhere there, some options in the same place. Windows like whois are too small. To whois someone you need to click like 3 times. As soon as i click on whois, i want to land in a big window with my input cursor in a text field to type, field which filters the list of current players as i go." (the user, 2026-12-29; Branch 2 of `storage/ux-redesign/DESIGN.md`).
+Outcome: Introduce `WindowShell` (5-region anatomy: title bar with neutral `↻`/`↺`/`×`, `TabBar`, controls strip, body single/master-detail, `WindowFoot` with `Gap` spacer), update `WindowPlace` min heights & right-anchored growth into `Hud.window_area()`, and rebuild `PeoplePage` (1-click large Workspace window with immediate focused live-filtering player search + master-detail Whois card + `#whois` command), `JournalPage`, and `FieldPage` inside `SkillIntelWindow`.
+Depends on: FEAT.905 (`feat/dialog-query-contract-1229 @ 3b49fdf309`).
+Constraints: ADR 0595, ADR 0491, Godot 4.7.2 strict typing, zero exit leaks, no raw `Color(...)`.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `WindowShell` enforces header-only `↻` Refresh beside `×` Close, `TabBar` below title, controls strip below tabs, generous body, and status footer.
+- Clicking `People` (or `#whois` / `#whois Name`) opens a large Workspace window with cursor immediately in the name/filter box; typing live-filters online/nearby players with zero MUME commands; `↑`/`↓` + `Enter` or clicking a row shows the Whois card on the right; offline-name `Enter` still runs `whois <name>`.
+- `Journal` and `Field` use `WindowShell` with zero body Refresh buttons and safe header refresh.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `rented.sh gate feat/window-shell-people-1229 --landing --add-test=window_shell_smoke.gd --add-test=people_lookup_smoke.gd --add-test=info_window_smoke.gd --add-test=wave4_dialogs_smoke.gd --add-test=window_place_popup_smoke.gd --add-test=window_frame_smoke.gd --add-test=comms_window_move_smoke.gd --add-test=dialog_queries_smoke.gd` PASSED (12/12 Godot smokes, 12/12 Python modules, `gdlint` 0, gate record on arch).
+- Independent review `750ff54f` findings all resolved (`1ab5ff29d6` -> `d44e2fd37a`).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Design spec: `storage/ux-redesign/DESIGN.md` (Sections 2, 5, 6, 8, 9 Branch 2).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-30 +01:00
+Commit: `feat/window-shell-people-1229` @ `d44e2fd37aa25fccd26d00fc506a8e445cfdbe4c`
+Implemented: `WindowShell`, `WindowPlace` sizing/right-anchored growth, unified `PeoplePage`, `JournalPage`, `FieldPage`, `#whois`, `window_shell_smoke.gd`, `people_lookup_smoke.gd`.
+Validation: Landing gate PASSED (12/12 Godot smokes, 12/12 Python, gate record on arch).
+Next action: Coordinator lands `feat/window-shell-people-1229` @ `d44e2fd37aa25fccd26d00fc506a8e445cfdbe4c` (no-bake; includes `FEAT.905` `3b49fdf309`).
+Blockers / unverified: none
