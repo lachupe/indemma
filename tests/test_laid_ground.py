@@ -36,21 +36,23 @@ def hand_levels():
     return {row["rooms"][0]: row["height"] for row in rows if row["kind"] == "at" and len(row["rooms"]) == 1}
 
 
-def differences(folder, patch, box):
-    """What the land and water in `folder` hold otherwise than `patch`: {"height": [..], "water": [..], "level": [..]}."""
+def differences(folder, patch, box, cut=()):
+    """What the land and water in `folder` hold otherwise than `patch`: {"height": [..], "water": [..], "level": [..]}. A body of
+    water has a reach in each tile it crosses, each naming its rooms; the level of a room in `cut` is not asked."""
     world = WorldFolder(str(folder))
     doc, fine = world.load("water.json"), np.asarray(load_fine(world), np.float64)
     label = runs_labels(read_runs(world), fine.shape)
     laid = laid_ground.window(laid_ground.by_cell([patch]), box, (0, fine.shape[0], 0, fine.shape[1]))
     levels = {r["id"]: r["level"] for r in doc["reaches"]}
+    rooms = {r["id"]: set(r.get("rooms") or ()) for r in doc["reaches"]}
     hand = hand_levels()
     height = np.argwhere(laid.held & (np.abs(fine - laid.height) > HEIGHT_ROUNDING))
     wrong, level = [], []
     for j, i in np.argwhere(laid.inside):
         room, reach = laid.water[j, i], int(label[j, i])
-        if reach != (doc["rooms"][room] if room else 0):
+        if (room not in rooms.get(reach, ())) if room else reach:
             wrong.append((int(j), int(i), room, reach))
-        elif room in hand and abs(levels[reach] - hand[room]) > HEIGHT_ROUNDING:
+        elif room in hand and room not in cut and abs(levels[reach] - hand[room]) > HEIGHT_ROUNDING:
             level.append((room, levels[reach], hand[room]))
     return {"height": [(int(j), int(i), float(fine[j, i]), float(laid.height[j, i])) for j, i in height], "water": wrong, "level": level}
 
@@ -103,7 +105,9 @@ class HandRowsAgree(unittest.TestCase):
 
 class SolvedLand(unittest.TestCase):
     """The patch through the whole planes stage (tiles, laying, join, banks, pits, decks) on the rooms round Rivendell, moved into
-    the tile tests' small box."""
+    a small box of their own. The box cuts the river above the pools 7064, 7135 and 7065, whose level
+    it therefore cannot decide."""
+    maxDiff = None
 
     def rooms(self):
         path = paths.map_path()
@@ -121,13 +125,13 @@ class SolvedLand(unittest.TestCase):
 
     def test_the_join_leaves_every_held_point_its_height_and_water(self):
         patch = shipped_patch()
-        (x, y), box = patch["at"]["cell"], {"west": -6, "east": 8, "south": -6, "north": 8}
+        (x, y), box = patch["at"]["cell"], {"west": -10, "east": 11, "south": -10, "north": 11}
         moved = dict(patch, at={"cell": [x - HOUSE[0], y - HOUSE[1]], "point": patch["at"]["point"]})
         with tempfile.TemporaryDirectory() as root, mock.patch.object(hand_readers, "read_ground_patches", return_value=[moved]):
             folder = Path(root) / "valley"
-            report, log = test_planes_tiles.TileReport().run_stage(folder, 1.0, 1, rooms=self.rooms(), size=8, cells=(-5, 6, -5, 6))
+            report, log = test_planes_tiles.TileReport().run_stage(folder, 1.0, 1, rooms=self.rooms(), size=8, cells=(-5, 6, -5, 6), box=box)
             self.assertEqual(json.loads(report)["failed"], [], log[-5:])
-            got = differences(folder, moved, box)
+            got = differences(folder, moved, box, cut=("7064", "7135", "7065"))
         self.assertEqual({k: v[:8] for k, v in got.items()}, {"height": [], "water": [], "level": []}, {k: len(v) for k, v in got.items()})
 
 

@@ -3,10 +3,10 @@ the shipped land (data/overlays/land_hand.json `ground_patches`, hand_readers.re
 
 by_cell(patches) is the planes context's `laid_ground` ({cell: its points}: a tile is solved again where a cell within its reach changed).
 laid_step(ctx) gives the held points of the window the part abrupt_face.LAID at the patch's heights, over any canyon or crest there; the
-stand of a dry room, a bridge and a gem's bed keep their own plates; the stand of a room of water shrinks to the points the patch gives
-its water. They then go the held points' way: abrupt_face.hold() in the tile, abrupt_face.Guard through the join. The patch's water is
-exact on every point of the patch, held or not (water(), called by planes_faces.carve_and_fill()): each wet point belongs to its room's
-reach at that room's level, every other point is dry."""
+stand of a dry room shrinks to the points the patch does not hold, that of a room of water to the points the patch gives its water; a
+bridge, a gem's bed and the core of a front stair keep their own plates. The held points then go their way: abrupt_face.hold() in the
+tile, abrupt_face.Guard through the join. The patch's water is exact on every point of the patch, held or not (water(), called by
+planes_faces.carve_and_fill()): each wet point belongs to its room's reach at that room's level, every other point is dry."""
 from __future__ import annotations
 
 import dataclasses
@@ -68,11 +68,14 @@ def laid_step(ctx):
     levels = np.full(laid.water.shape, np.nan)
     for room in {r for r in laid.water[laid.inside] if r in ctx.planes}:
         levels[laid.water == room] = ctx.planes[room][0]
-    water = {i: index[i] for i in ctx.win_ids if ctx.klass.get(i) == "water" and i in index and i in ctx.planes}
+    whole = set(getattr(ctx.C, "beds", None) or ()) | set(getattr(ctx, "stair_cores", None) or ())
+    rooms = {i: index[i] for i in ctx.win_ids if i in index and i in ctx.planes and i not in whole}
     narrowed = []
-    for i, k in water.items():
-        with np.errstate(invalid="ignore"):
-            off = (ctx.owner == k) & laid.inside & ~(np.abs(levels - ctx.planes[i][0]) < SAME_LEVEL)
+    for i, k in rooms.items():
+        off = (ctx.owner == k) & laid.held & ~ctx.is_bridge
+        if ctx.klass.get(i) == "water":
+            with np.errstate(invalid="ignore"):
+                off = (ctx.owner == k) & laid.inside & ~(np.abs(levels - ctx.planes[i][0]) < SAME_LEVEL)
         if off.any():
             ctx.owner[off] = -1
             ctx.core_all[off] = False
@@ -80,7 +83,7 @@ def laid_step(ctx):
                 ctx.core_room[i][off] = False
             narrowed.append(i)
     canyon_planes.shrink_cores(ctx, narrowed)
-    held = laid.held & ~ctx.is_bridge & ((ctx.owner < 0) | np.isin(ctx.owner, list(water.values())))
+    held = laid.held & ~ctx.is_bridge & ((ctx.owner < 0) | np.isin(ctx.owner, list(rooms.values())))
     ctx.canyon_part[held], ctx.canyon_v[held], ctx.canyon_deck[held] = abrupt_face.LAID, laid.height[held], False
     ctx.band_w[held] = 0.0
     ctx.top_w[held] = 0.0
