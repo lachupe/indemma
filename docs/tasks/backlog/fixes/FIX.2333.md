@@ -102,3 +102,7 @@ Part 1 looked at on main b144201cd4 (bake wide1230): 14411 north and east at eye
 ## Note 2026-12-30
 
 Part 2 (wall ends stand on their own room's floor) and the Hobbiton fence are worked on together now, on fix/2333-end-modules-1230, merged with main 2b2c9f721a. Goes to the bake after a whole-world lay, a second review and the gate.
+
+## Note 2026-12-30
+
+Handed over for the next bake: fix/2333-end-modules-1230 @ ea3d8d6fd5. Open land changes on four sides only: 2463 north and south, 2423 west (Hobbiton), 17242 north (Dwaling); 2463 north ends as thicket and tufts, no fence pieces. Home doors 2840 south and 3176 east keep their wall. After the bake: pictures of these, rivendell-2 8058 west, Bree 120174 west, Moria 37371/37397/37375, Lorien 22047/22046, and the stretches census at 0 doubles.
