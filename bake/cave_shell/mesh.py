@@ -11,7 +11,7 @@ from typing import NamedTuple
 import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
-from bake.cave_shell import aprons, brows, chasms, field as fields, joins, outline, pits, rooms, untangle
+from bake.cave_shell import aprons, blocks, brows, chasms, field as fields, joins, outline, pits, rooms, untangle
 from bake.cave_shell import mouths as open_mouths
 from bake.cave_shell.distinct import distinct
 from bake.shared.noise import value_noise
@@ -27,8 +27,8 @@ HIGH = ("high ", "great ", "vast ", "huge ")
 MASSIF_GROW = fields.MASSIF_GROW
 CAP_OVER = 0.25
 UNSEEN_HEIGHT = 18.0   # a ceiling lost in darkness: walls fade into the dark sheet there
-LOW_ROWS = 7           # wall rows up to the rock's top
-HIGH_STEP = 0.9        # units of wall a row above it
+LOW_ROWS = 9
+HIGH_STEP = 0.7
 FLOOR_OVER = 0.03      # over the room's own floor, which stays under it
 FOOT_WIDTH, FOOT_RISE = 2.4, 0.55   # the ground rising to meet a wall
 MOUND = 5.0            # how high the ground of a vast place heaps
@@ -68,7 +68,11 @@ BUILT_CEILING = fields.BUILT_CEILING  # units over a built room's floor a jamb r
 LINTEL_LAP = 0.15    # units a jamb's lintel over a way's hollow reaches down past the cave's roof there, so that no seam shows between them
 WAY_AT = fields.WAY_AT
 EDGE_IN, EDGE_OUT = 2.5, fields.EDGE_OUT   # units inside and outside the rock's edge over which its top rolls down
-SHELF_HEIGHT, SHELF_DEPTH = 1.9, 0.42   # the ledges of a natural wall: units from one to the next, and how far they stand out
+BLOCK_IN = 0.3
+BLOCK_HEAD = 0.3
+BLOCK_CREST = 0.9
+BULGE, BULGE_MOST = 2.4, 0.8
+CREASE = 28.0
 FLOOR_GRAIN = 0.2      # how rough the ground is, away from where figures walk
 WATER_DEPTH = 1.2      # how far under a room of water's face its bed lies
 BANK_IN, BANK_OUT = 1.2, 1.6   # units inside and outside a room of water over which the floor comes up out of it
@@ -796,13 +800,6 @@ def quads(first, rows, n):
         c, d = a + n, b + n
         out.append(np.stack([a, b, c, b, d, c], axis=1).reshape(-1, 3))
     return np.concatenate(out) if out else np.zeros((0, 3), int)
-
-
-def shelf(px, py, h):
-    """How far a natural wall's ledge stands out at a height, -1 to 1: beds of rock that wander, thin out and tilt along the wall."""
-    tilt = 1.6 * value_noise(px / 8.0 + 1.3, py / 8.0) + 0.5 * value_noise(px / 2.6, py / 2.6 + 7.7)
-    wave = np.sin((h + tilt) * 2.0 * np.pi / SHELF_HEIGHT)
-    return np.sign(wave) * np.abs(wave) ** 0.6 * (0.45 + 1.1 * value_noise(px / 6.1 - 2.0, py / 6.1 + 5.0))
 
 
 WATER_LINES, WATER_LINE_HALF = (0.75, 1.55, 2.5), 0.22
@@ -1560,6 +1557,25 @@ class WallLine(NamedTuple):
     room: np.ndarray
     low: np.ndarray
     high: np.ndarray
+    block: np.ndarray
+    crest: np.ndarray
+
+
+def hollows(px, py, h):
+    """How far the wall's wide tilted hollows and bellies lean it at a height."""
+    noise = value_noise(px / 3.6 + h / 2.3 + 9.1, py / 3.6 - h / 2.9)
+    return np.clip((noise - 0.5) * BULGE, -BULGE_MOST, BULGE_MOST)
+
+
+def block_push(f, line, h, t):
+    """How far the faces of the blocks (blocks.faces()) stand a wall into the cave at a height; they die out toward the wall's head and the
+    rock's top, which the ceiling and the rim share."""
+    cut = np.broadcast_to(line.block, np.shape(h)) > 0.0
+    relief = np.zeros(cut.shape)
+    at = (np.broadcast_to(a, cut.shape)[cut] for a in (line.px, line.py, h + f.storey * LEVEL))
+    relief[cut] = blocks.faces(*at)[0] - BLOCK_IN
+    held = np.clip((1.0 - t) / BLOCK_HEAD, 0.0, 1.0) * np.clip(np.abs(line.crest - h) / BLOCK_CREST, 0.0, 1.0)
+    return line.block * relief * held
 
 
 def wall_row(f, line, seed, h):
@@ -1569,32 +1585,36 @@ def wall_row(f, line, seed, h):
     lean = leaning(t, tall, line.natural)
     bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
         + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
-    push = (lean + line.rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - line.notch * water_lines(h - fl)) * line.kept
+    bump = bump * (1.0 - 0.7 * np.clip(line.block / fields.FINISHES["finished"].block, 0.0, 1.0))
+    swell = 0.4 + 0.6 * np.sin(np.pi * t)
+    push = (lean + line.rough * (bump + hollows(px, py, h)) * swell - line.notch * water_lines(h - fl)) * line.kept
     up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
     push = drawn_in(push, line.half * TUNNEL_CURVE * round_arch(up), line.tunnel * line.kept)
     push = drawn_in(push, arch_push(px, py, h, fl, tall, line.room / LEAN_SHARE, seed), line.arch)
     push = np.minimum(np.minimum(push, line.room), line.clear)
+    push = np.minimum(np.minimum(push + block_push(f, line, h, t) * swell * line.kept * (1.0 - line.arch), line.room), line.clear)
     push = off_built_push(f, px, py, nx, ny, push)
     push = in_bounds(push, line.low, line.high)
     return np.stack([px - nx * push, h, -(py - ny * push)], axis=1)
 
 
-def wall_line(f, px, py, nx, ny, fl, tall, throats, bounds, room=np.inf):
-    """The WallLine of a loop's points, its openings `throats` rounded by the wall itself."""
-    natural, fine, notch = f.blends(px, py, ("soft", "fine", "notch"))
+def wall_line(f, px, py, nx, ny, fl, tall, dry, throats, bounds, room=np.inf):
+    """The WallLine of a loop's points, its openings `throats` rounded by the wall itself; `dry` is their floor before any water's bed."""
+    natural, fine, notch, block = f.blends(px, py, ("soft", "fine", "notch", "block"))
     arched = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py)) * (1.0 - upright_by_opening(f, px, py))
     clear = np.minimum(lean_off_arrows(f, px, py), lean_off_collars(f, px, py))
     tunnel, half, _bowl = f.tunnelled(px, py)
     arch = at_openings(px, py, nx, ny, throats) * arched
     return WallLine(px, py, nx, ny, fl, tall, natural, fine / fields.FINISHES["natural"].fine, notch, half, tunnel, arch,
-                    arched * (1.0 - at_necks(f, px, py)), clear, evened(px, py, np.minimum(lean_room(f, px, py, nx, ny), room)), *bounds)
+                    arched * (1.0 - at_necks(f, px, py)), clear, evened(px, py, np.minimum(lean_room(f, px, py, nx, ny), room)), *bounds, block,
+                    dry + f.place.top)
 
 
 def unparted_line(f, px, py, nx, ny):
     """The wall_line() of the rooms alone, no brow parting two ceilings (unparted())."""
-    fl, ce = unparted(f, px, py)
-    fl = water_bed(f, px, py, fl)
-    return wall_line(f, px, py, nx, ny, fl, ce - fl, f.kept("throats", lambda: fields.throats(f.place, f.storey)), column_bounds(px, py, nx, ny))
+    dry, ce = unparted(f, px, py)
+    fl = water_bed(f, px, py, dry)
+    return wall_line(f, px, py, nx, ny, fl, ce - fl, dry, f.kept("throats", lambda: fields.throats(f.place, f.storey)), column_bounds(px, py, nx, ny))
 
 
 def standing(f, line, seed):
@@ -1614,7 +1634,7 @@ def standing(f, line, seed):
     foot = wall_row(f, near, seed, np.maximum(ground_at(wall_row(f, near, seed, sunk)), sunk))
     rise = raised(foot)
     foot[:, 1] = np.maximum(ground_at(foot), line.floor + rise - SINK)
-    return line._replace(floor=line.floor + rise), rise, foot
+    return line._replace(floor=line.floor + rise, crest=line.crest + rise), rise, foot
 
 
 class Mouths(NamedTuple):
@@ -1761,10 +1781,10 @@ def brow_wall(f, mouths, brow, stood, faces, seed):
     (px, py), (nx, ny), (low, high) = mouths.soft[chain].T, faces.normal[chain].T, faces.bounds[chain].T
     none, way, room = np.zeros(n), np.full(n, brow.cut), np.full(n, brows.before(brow.cut))
     fl, ce = heights(f, px, py, room)
-    line = wall_line(f, px, py, nx, ny, water_bed(f, px, py, fl), ce - fl, [], (low, high), faces.room[chain])._replace(half=none, tunnel=none)
+    line = wall_line(f, px, py, nx, ny, water_bed(f, px, py, fl), ce - fl, fl, [], (low, high), faces.room[chain])._replace(half=none, tunnel=none)
 
     def edge(level, passage):
-        at = wall_row(f, line, seed, level)
+        at = wall_row(f, line._replace(block=none), seed, level)
         x, y = at[:, 0], -at[:, 2]
         at[:, 1] = roof_field(f, x, y, f(x, y), heights(f, x, y, passage)[1], seed)
         return at
@@ -1838,14 +1858,14 @@ def walls(f, loops, own, seed, mouths):
         under = {c: float(heights(f, px[[c]], py[[c]], np.array([k]))[1][0] + rise[c]) for c, k in ends}
         for c, roof in under.items():
             top[c] = min(top[c], roof)
-        fl = water_bed(f, px, py, fl)     # by a room of water the wall goes down to its bed, so the water's face meets its rough middle, not its foot
+        dry, fl = fl, water_bed(f, px, py, fl)
         top = np.maximum(top, fl - SINK + 0.05)
         rim_kept = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py))
         gap = open_at(f, px, py)
         if mouths.laid:
             nx, ny = faces.normal[ids].T
             bounds = column_bounds(px, py, nx, ny, np.sqrt(3.0) / pack.QUANTUM)
-            line = wall_line(f, px, py, nx, ny, fl, ce - fl, f.kept("open_throats", lambda: open_throats(f)),
+            line = wall_line(f, px, py, nx, ny, fl, ce - fl, dry, f.kept("open_throats", lambda: open_throats(f)),
                              (np.maximum(bounds[0], faces.bounds[ids, 0]), np.minimum(bounds[1], faces.bounds[ids, 1])), faces.room[ids])
             line.arch[[c for c, _k in ends]] = 0.0
         row, base = functools.partial(wall_row, f, line, seed), functools.partial(wall_row, f, under_brows, seed)
@@ -2322,6 +2342,59 @@ def under_built_above(f, part):
 
 HOLLOW = ("floor", "walls", "walls_high", "ceiling", "dark", "lid", "sky", "end", "end_high")
 DECLARED_NEAR = 1.6    # units round a declared opening (a way's side into a built room, a void's column, a built room) an edge may end
+
+
+def paired(v, tri, ids, area):
+    sides = np.stack([np.linalg.norm(v[tri[:, (k + 1) % 3]] - v[tri[:, k]], axis=1) for k in range(3)], axis=1)
+    longest = np.argmax(sides, axis=1)
+    row = np.arange(len(tri))
+    ends = np.sort(np.stack([ids[row, longest], ids[row, (longest + 1) % 3]], axis=1), axis=1)
+    _, which, count = np.unique(ends, axis=0, return_inverse=True, return_counts=True)
+    which = which.reshape(-1)
+    total = np.zeros((len(count), 3))
+    np.add.at(total, which, area)
+    return np.where((count[which] == 2)[:, None], total[which], area)
+
+
+def creased(f, parts):
+    from bake.tiles import pack
+    held = [name for names in ONE_FACE for name in names if name in parts and len(parts[name][2])]
+    if not held:
+        return parts
+    v = np.concatenate([parts[name][0] for name in held])
+    n = np.concatenate([parts[name][1] for name in held])
+    base = np.cumsum([0] + [len(parts[name][0]) for name in held])
+    tri = np.concatenate([np.asarray(parts[name][2]).reshape(-1, 3) + base[k] for k, name in enumerate(held)])
+    cut = f.blends(v[:, 0], -v[:, 2], ("block",))[0] > 0.0
+    area = -np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
+    area = np.where((np.einsum('ij,ij->i', area, n[tri].sum(axis=1)) < 0.0)[:, None], -area, area)
+    _, welded = np.unique(np.rint(v * pack.QUANTUM).astype(np.int64), axis=0, return_inverse=True)
+    corner = welded.reshape(-1)[tri.ravel()]
+    area = paired(v, tri, corner.reshape(-1, 3), area)
+    unit = area / np.maximum(np.linalg.norm(area, axis=1, keepdims=True), 1e-12)
+    order = np.argsort(corner, kind="stable")
+    size = np.bincount(corner)
+    start = np.cumsum(size) - size
+    mine = np.flatnonzero(cut[tri.ravel()])
+    many = size[corner[mine]]
+    of = np.repeat(mine, many)
+    other = order[np.repeat(start[corner[mine]], many) + np.arange(many.sum()) - np.repeat(np.cumsum(many) - many, many)]
+    near = np.einsum('ij,ij->i', unit[of // 3], unit[other // 3]) >= np.cos(np.radians(CREASE))
+    total = np.zeros((tri.size, 3))
+    np.add.at(total, of[near], area[other[near] // 3])
+    normal = n[tri.ravel()]
+    long = np.linalg.norm(total, axis=1)
+    normal = np.where((long > 1e-9)[:, None], total / np.maximum(long, 1e-9)[:, None], normal)
+    out = dict(parts)
+    at = 0
+    for k, name in enumerate(held):
+        count = len(parts[name][2]) * 3
+        corners, mine_normal = tri.ravel()[at:at + count] - base[k], normal[at:at + count]
+        keys = np.column_stack([corners, np.rint(mine_normal * 127.0)]).astype(np.int64)
+        _, first, which = np.unique(keys, axis=0, return_index=True, return_inverse=True)
+        out[name] = (parts[name][0][corners[first]], mine_normal[first], which.reshape(-1, 3))
+        at += count
+    return out
 
 
 def loose_edges(f, parts, names=HOLLOW):

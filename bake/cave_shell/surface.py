@@ -1,16 +1,17 @@
 """The colour a shell's rock shows point by point, over its room's tone (tone.py): what makes it read as stone that has a history.
 
-Broad warm and cool patches, beds of paler and darker stone, mineral streaks running down, ledges lit on their lip, and dark creases where
+Broad warm and cool patches, mineral streaks running down, each cleft face of a cut wall a little paler or darker, and dark creases where
 wall meets floor. All of it is a vertex colour, so it costs no draw and no texture. Natural rock shows it whole, dug rock a little."""
 from __future__ import annotations
 
 import numpy as np
 
-from bake.cave_shell import aprons, mesh, pits, tone, trunk_hollow
+from bake.cave_shell import aprons, blocks, mesh, pits, tone, trunk_hollow
+from bake.cave_shell import field as fields
 from bake.cave_shell.field import in_blocks
 from bake.shared.noise import value_noise
 
-BED_HEIGHT = 1.35     # units from one bed of stone to the next
+FACE_TONE = 0.08
 STREAK_FROM = 0.62    # how rare a mineral streak is
 CREASE_WIDE, CREASE_HIGH = 1.5, 1.0   # how far from the wall and up it the dark of a crease reaches
 CREASE_DARK = 0.5
@@ -30,10 +31,9 @@ def shades(f, v):
     drift = np.clip((value_noise(px / 13.0 + 3.1, py / 13.0 - 1.7) - 0.5) * 3.2, -1.0, 1.0)
     mottle = value_noise(px / 4.7 + h / 5.0, py / 4.7 - h / 6.0) - 0.5
     fine = value_noise(px / 1.5 + h / 1.3, py / 1.5 - h / 1.2) - 0.5
-    beds = np.sin((h + 1.4 * value_noise(px / 12.0, py / 12.0 + 2.2)) * 2.0 * np.pi / BED_HEIGHT)
     streak = np.clip((value_noise(px / 2.3 - 4.0, py / 2.3 + 6.0) - STREAK_FROM) / (1.0 - STREAK_FROM), 0.0, 1.0)
     chalk = np.clip((value_noise(px / 3.4 + 9.0, py / 3.4 - h / 4.0) - 0.7) / 0.3, 0.0, 1.0)
-    light = 1.0 + soft * (mottle * 0.75 + fine * 0.4 + beds * 0.13 + mesh.shelf(px, py, h) * 0.17)
+    light = 1.0 + soft * (mottle * 0.75 + fine * 0.4)
     out = np.repeat(light[:, None], 3, axis=1)
     warm, cool = np.maximum(drift, 0.0) * soft * 0.75, np.maximum(-drift, 0.0) * soft * 0.75
     rock = 1.0 - tone.ice_share(f, px, py)
@@ -87,7 +87,14 @@ def creased(f, px, h, py, out):
     floor = mesh.heights(f, px, py)[0]
     near_wall = np.exp(-np.maximum(-f(px, py), 0.0) / CREASE_WIDE)
     low = np.exp(-np.maximum(h - floor, 0.0) / CREASE_HIGH)
-    return out * (1.0 - (1.0 - CREASE_DARK) * (near_wall * low)[:, None]) * aprons.crease(f, px, py)[:, None]
+    faces = 1.0 + FACE_TONE * face_tones(f, px, h, py, floor)
+    return out * ((1.0 - (1.0 - CREASE_DARK) * (near_wall * low)) * faces)[:, None] * aprons.crease(f, px, py)[:, None]
+
+
+def face_tones(f, px, h, py, floor):
+    cut = np.clip(f.blended(px, py, "block") / fields.FINISHES["finished"].block, 0.0, 1.0)
+    up = np.clip((h - floor - 0.2) / 0.6, 0.0, 1.0)
+    return cut * up * blocks.faces(px, py, h + f.storey * mesh.LEVEL)[1]
 
 
 def at(f, v):

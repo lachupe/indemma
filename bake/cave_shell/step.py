@@ -95,7 +95,7 @@ def storey_parts(f, place, storey):
 def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, its ways up and down opened
     (ways.opened())."""
-    return ways.opened(mesh.open_voids(mesh.build(f), f), place, storey)
+    return mesh.creased(f, ways.opened(mesh.open_voids(mesh.build(f), f), place, storey))
 
 
 PLAN_ROOMS = 25

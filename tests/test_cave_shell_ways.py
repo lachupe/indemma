@@ -271,6 +271,23 @@ def patches_of(p, main):
             for key, row, raw in secrets.patches(p, 0, main=main)}
 
 
+class PinchedRim(unittest.TestCase):
+    def test_an_edge_that_meets_itself_at_a_point_keeps_every_side_for_its_lining(self):
+        side = 5
+        v = np.array([[x, 0.0, -y] for y in range(side) for x in range(side)], float)
+        cells = {(x, y): [[y * side + x, y * side + x + 1, (y + 1) * side + x + 1], [y * side + x, (y + 1) * side + x + 1, (y + 1) * side + x]]
+                 for y in range(side - 1) for x in range(side - 1)}
+        whole = {"floor": (v, v, np.array([t for cell in cells.values() for t in cell]))}
+        cut = {"floor": (v, v, np.array([t for at, cell in cells.items() if at not in ((1, 1), (2, 2)) for t in cell]))}
+        loops = ways.rim_loops(whole, cut, ("floor",), [(1.0, 1.0, 3.0, 3.0)])
+        sides = set()
+        for points, closed in loops[0]:
+            plan = [(float(p[0]), float(-p[2])) for p in points]
+            sides |= {frozenset(e) for e in zip(plan, plan[1:] + plan[:1] if closed else plan[1:], strict=True)}
+        squares = [[(x, y), (x + 1, y), (x + 1, y + 1), (x, y + 1)] for x, y in ((1, 1), (2, 2))]
+        self.assertEqual(sides, {frozenset(e) for c in squares for e in zip(c, c[1:] + c[:1], strict=True)})
+
+
 class Found(unittest.TestCase):
     """FIX.1938: a hidden way up or down opens no rock in the tiles; its patch, shown once it is found, is the rock with the way open."""
 

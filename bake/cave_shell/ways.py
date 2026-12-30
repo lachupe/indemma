@@ -611,17 +611,25 @@ def rim_loops(whole, parts, names, rects):
         return directed[count[back] == 1]
     was = {tuple(sorted(e)) for e in lone(np.vstack(before)).tolist()}
     opened = [e for e in lone(np.vstack(after)).tolist() if tuple(sorted(e)) not in was]
-    nxt = {a: b for a, b in opened}
+    nxt = {}
+    for a, b in opened:
+        nxt.setdefault(a, []).append(b)
     heads = [a for a in nxt if a not in {b for _a, b in opened}]
+
+    def step(a):
+        b = nxt[a].pop()
+        if not nxt[a]:
+            del nxt[a]
+        return b
     out = {}
     while nxt:
         start = heads.pop() if heads else next(iter(nxt))
         if start not in nxt:
             continue
-        loop, at_ = [start], nxt.pop(start)
+        loop, at_ = [start], step(start)
         while at_ != start and at_ in nxt:
             loop.append(at_)
-            at_ = nxt.pop(at_)
+            at_ = step(at_)
         closed = at_ == start
         if not closed:
             loop.append(at_)
