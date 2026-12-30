@@ -161,6 +161,44 @@ func every_icon_of_the_row_says_what_it_is() -> void:
 	row.free()
 	free_strip()
 
+func an_effect_stands_as_a_row_with_its_time() -> void:
+	fresh_strip()
+	strip.size = Vector2(300.0, 600.0)
+	told.publish()
+	line("shield", "up")
+	line("armour", "up")
+	line("dark aura", "up")
+	pass_time(130.0)
+	var shield: Button = cell("shield")
+	var mark: EffectsStrip.Mark = strip.marks["shield"]
+	check(shield.visible and mark.word == "2:10 / 26:00" and mark.mirrored and is_equal_approx(strip.row_rect(shield).end.x, strip.size.x),
+		"a spell on the player stands at the right edge, its time on it against the usual time: %s" % mark.word)
+	check((strip.marks["dark aura"] as EffectsStrip.Mark).word == "2:10", "no agreed usual time: only the time it has been on")
+	pass_time(1.0)
+	check(mark.word == "2:11 / 26:00", "it ticks up: %s" % mark.word)
+	check(shield.tooltip_text.begins_with("Shield\n") and "Usually lasts 26:00 (community value)" in shield.tooltip_text and "On for 2 min" in shield.tooltip_text,
+		"its tooltip has its name, the community's time and how long it is on: %s" % shield.tooltip_text)
+	check("Can end early when you are hit" in cell("armour").tooltip_text and "No usual time known" in cell("dark aura").tooltip_text,
+		"it says what can end early and what nobody has timed: %s / %s" % [cell("armour").tooltip_text, cell("dark aura").tooltip_text])
+	var blinks: Array[int] = [0]
+	shield.visibility_changed.connect(func() -> void: blinks[0] += 1)
+	for _second: int in 3:
+		pass_time(1.0)
+	check(blinks[0] == 0, "the ticking leaves the row standing, so its tooltip can open: %d changes" % blinks[0])
+	stat(["armour", "shield", "dark aura", "bless", "noquit"])
+	check(not cell("bless").visible and strip.state_of("bless") == "on", "a start nobody saw has no time to tell: it stays under the portrait only")
+	var no_quit: Button = strip.trouble_cells["No quit"]
+	check(is_equal_approx(strip.row_rect(no_quit).end.y, strip.size.y) and strip.rows_used == 4 and strip.row_rect(shield).end.y < strip.row_rect(no_quit).position.y,
+		"the troubles stand at the foot, the good effects over them")
+	strip.max_rows = 2
+	strip.arrange()
+	check(no_quit.visible and strip.rows_used == 2 and not strip.more.visible and strip.folded_troubles.is_empty(),
+		"short of room the good effects give way, never a trouble")
+	strip.max_rows = 12
+	line("shield", "down")
+	check(not shield.visible, "it ends: its row goes")
+	free_strip()
+
 func run() -> void:
 	await settle(2)
 
@@ -174,6 +212,7 @@ func run() -> void:
 
 	wound_icon_goes_with_the_wound()
 	every_icon_of_the_row_says_what_it_is()
+	an_effect_stands_as_a_row_with_its_time()
 
 	fresh_strip()
 	check(strip.visible and words().is_empty() and troubles().is_empty() and not strip.unknown.visible and strip.rows_used == 0,
@@ -207,8 +246,8 @@ func run() -> void:
 	check(words() == ["Armour", "Shield", "Str", "Bless", "Sanct", "BoB"], "the table's words in the table's order, whichever came first: %s" % [words()])
 	check(affects.table.keys().slice(0, 7) == ["armour", "shield", "strength", "bless", "sanctuary", "breath of briskness", "sense life"],
 		"the table begins as the user named them: %s" % [affects.table.keys().slice(0, 7)])
-	check(strip.cells.values().all(func(button: Button) -> bool: return not button.visible),
-		"ADR 0191: the good spells are tracked here but not drawn; the row under the portrait shows them")
+	check(strip.cells.keys().all(func(effect: String) -> bool: return cell(effect).visible == (CharAffects.began_at(strip.entry_of(effect)) >= 0.0)),
+		"a good spell has a row here exactly when its start was seen; the row under the portrait shows them all")
 	var skills_table: Dictionary = spells.table
 	var agree: PackedStringArray = []
 	var long: PackedStringArray = []
