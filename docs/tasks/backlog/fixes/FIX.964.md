@@ -1,22 +1,21 @@
 ---
 id: "FIX.964"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"scenario": "No released file is unused: the census no longer takes a list of all models as a use"}
 topic_plan: "self"
 fast_check: "tests/test_asset_list.py tests/test_asset_census.py tests/test_release_closure.py"
 deep_check: "landing gate"
-stage: "in-progress"
-branch: "fix/964-2208-tools-1230"
-worktree: "mume3d-bf-964"
-assignment: {"session": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-964", "branch": "fix/964-2208-tools-1230", "started": "2026-12-30T11:16:29Z"}
 implementers: ["2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "Bugfixing", "Bugfixing worker (Sonnet)"]
-review: {"reviewer": "Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "df6e65653bcb", "verdict": "land", "check": ["test_asset_census.py", "test_asset_list.py"], "remaining": "176 files nothing draws are still in the release: the user decides retire or bind", "source": "storage/topics/bugfixing-1230/review-304.md", "held_by": ["Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)"], "answers": "the hold at fb886824cf: the drawn door's two files are back and the census follows such a door by rule; the marks are true; split from FIX.2208", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a"}
+landed: "df6e65653bcb 2026-12-30"
+review: {"reviewer": "Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)", "model": "opus", "day": "2026-12-30", "sha": "df6e65653bcb", "verdict": "land", "check": ["test_asset_census.py", "test_asset_list.py"], "remaining": "176 files nothing draws are still in the release: the user decides retire or bind", "source": "storage/topics/bugfixing-1230/review-304.md", "held_by": ["Opus reviewer a1aa2ddd42fb4d5f8 (independent, read only)"], "answers": "the hold at fb886824cf: the drawn door's two files are back and the census follows such a door by rule; the marks are true; split from FIX.2208", "topic": {}, "recorded_by": "2ef2dce9-12ea-521d-a6d5-ba6a85ddda7a", "landed": "df6e65653bcb 2026-12-30"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: 176 files nothing draws are still in the release: the user decides retire or bind \u00b7 planned: scenario \u00b7 No released file is unused: the census no longer takes a list of all models as a use"
 ---
 
 # FIX.964 — 186 installed models are drawn by nothing (the asset list counts them as named): place, mark superseded or reject, by kit
