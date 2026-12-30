@@ -49,6 +49,7 @@ static func fill(overlay: MapOverlay, catalogue: MapCatalogue, state: Dictionary
 		var ids: Array = state.get("room_ids", [])
 		return "the baked overlay (%s) was not made for this map (%d of its %d rooms here): run the bake" % [FILE, _known(catalogue, ids), ids.size()]
 	overlay.data = state.get("data", OverlaySchema.empty())
+	trial_lanterns(overlay.data, catalogue)
 	overlay.base = overlay.data.duplicate(true)
 	overlay.sources.assign(state.get("sources", []))
 	overlay.found = state.get("found", {})
@@ -60,3 +61,23 @@ static func fill(overlay: MapOverlay, catalogue: MapCatalogue, state: Dictionary
 	overlay.bound_to = catalogue
 	overlay.forget_resolved()
 	return ""
+
+
+static func trial_lanterns(data: Dictionary, catalogue: MapCatalogue) -> void:
+	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/overlays/readings.json"))["rooms"]
+	var moved: int = 0
+	for key: String in source:
+		var wanted: Array = (source[key].get("hand", []) as Array).filter(func(line: Dictionary) -> bool: return line.get("prop") == "wall_lantern")
+		if wanted.is_empty():
+			continue
+		var rooms: Dictionary = data["rooms"]
+		var id: String = key if rooms.has(key) else catalogue.room_table.by_server(key.trim_prefix("mume:"))
+		if not rooms.has(id):
+			print("TRIAL no room ", key, " ", id)
+			continue
+		var lines: Array = (rooms[id].get("hand", []) as Array).filter(func(line: Dictionary) -> bool: return line.get("prop") == "wall_lantern")
+		for n: int in mini(lines.size(), wanted.size()):
+			for part: String in ["along", "off", "up"]:
+				lines[n][part] = wanted[n][part]
+			moved += 1
+	print("TRIAL lanterns moved ", moved)
