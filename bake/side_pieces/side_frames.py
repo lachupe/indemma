@@ -99,6 +99,28 @@ PLANK_OVER = 2.5
 SURFACE_WATER = tuple(t for t in pw.WET_TERRAINS if t not in sb.UNDER_WATER)
 
 
+def spread_floors(grid, steps):
+    """`grid` with every empty point (NaN) within `steps` steps of a filled one filled: a step gives each empty point the lowest of its four
+    neighbours before the step. Only the empty points beside the last step's are looked at."""
+    pad = np.pad(grid, 1, constant_values=np.nan)
+    flat, wide = pad.ravel(), pad.shape[1]
+    empty = np.isnan(pad)
+    empty[[0, -1], :] = empty[:, [0, -1]] = False
+    filled = ~np.isnan(pad)
+    beside = np.zeros(pad.shape, bool)
+    beside[1:-1, 1:-1] = filled[:-2, 1:-1] | filled[2:, 1:-1] | filled[1:-1, :-2] | filled[1:-1, 2:]
+    empty = empty.ravel()
+    at = np.flatnonzero(beside.ravel() & empty)
+    for _ in range(steps):
+        if not len(at):
+            break
+        flat[at] = np.fmin.reduce([flat[at - wide], flat[at + wide], flat[at - 1], flat[at + 1]])
+        empty[at] = False
+        around = np.concatenate([at - wide, at + wide, at - 1, at + 1])
+        at = np.unique(around[empty[around]])
+    return pad[1:-1, 1:-1].copy()
+
+
 def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     """The storey's ground as side_pieces.Ground: each room's floor under its rectangle, spreading SPREAD points past it (the lower floor where
     two reach), beyond that the frame's own land (`land`, bake/side_pieces/frame_land.py's Land of a frame with storeys, FEAT.231: off storey `storey`'s
@@ -144,12 +166,7 @@ def flat_ground(rooms, deck=0, land=None, storey=0, over=frozenset()):
     roomed = ~np.isnan(grid)
     if land is not None and land.hillside is not None:
         on_slope(grid, rooms, deck, land, storey, px, py, west, north)
-    for _ in range(SPREAD):
-        if not np.isnan(grid).any():
-            break
-        pad = np.pad(grid, 1, constant_values=np.nan)
-        near = np.fmin.reduce([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]])
-        grid = np.where(np.isnan(grid), near, grid)
+    grid = spread_floors(grid, SPREAD)
     if land is not None:
         lies = land.at_points(west, north, grid.shape) - storey * LEVEL_HEIGHT
         grid = np.where(np.isnan(grid), lies, grid)
