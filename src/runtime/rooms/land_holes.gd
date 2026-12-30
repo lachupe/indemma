@@ -86,7 +86,7 @@ static func room_well(catalogue: MapCatalogue, id: String, storey: int, origin: 
 	if anchor.is_empty() or layout.ground.surfaced(id):
 		return found
 	if anchor.has("ground_way"):
-		return found
+		return ground_wells(catalogue, id, storey, origin, anchor["ground_way"], patch)
 	if not way_open(catalogue, id, patch) or not WayShape.has_down_opening(anchor):
 		return found
 	found.append(shell_well(anchor, GroundTable.pose_of(layout.rect_of(id), storey, origin)))
