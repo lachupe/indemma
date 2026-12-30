@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["MAPEDIT.1580"]
 track: "Bugfixing"
+verification: {"visual": "No black shape stands outside the rock from the capture rooms"}
+topic_plan: "self"
+fast_check: "named by the worker"
+deep_check: "landing gate and pictures"
 ---
 
 # FIX.2368 — A black sheet hangs in the air over the waterfall out of 100528, and its foam line floats above the pool of 104381
@@ -22,7 +25,7 @@ Outcome: the dark of a cave mouth ends at the edge of its rock, and the foam of 
 - From 104381 looking east and from 1384 looking north no black shape stands past the rock of the mouth.
 - The foam line of the fall out of 100528 lies on the pool of 104381.
 - Mouths of the same kind over the map are counted, before and after.
-- Capture rooms: 104381, 1384
+Capture rooms: 104381, 1384
 
 ## Validation
 
