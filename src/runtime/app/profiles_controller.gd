@@ -331,8 +331,8 @@ func profile_typing() -> bool:
 
 func follow_profiles() -> void:
 	var store: ProfileStore = ports.session.profiles()
-	if store != null and not store.profile_opened.is_connected(session_controller.open_friends):
-		store.profile_opened.connect(session_controller.open_friends)
+	if store != null and not store.profile_opened.is_connected(session_controller.open_sides):
+		store.profile_opened.connect(session_controller.open_sides)
 	ports.ui.hud.bind_profiles(store)
 
 func apply_profile(chosen: Dictionary) -> void:

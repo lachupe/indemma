@@ -109,7 +109,7 @@ the keys still play while it is open.
 | Left click on a figure, or its row on the room card | Examine it: the details dialog with its condition, equipment and verbs. The figure is selected, the target stays |
 | Right click on a figure, or its row | Make it your target; nothing is sent |
 | Double click on a figure, or its row | Give it a new random label |
-| Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room, friends too |
+| Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room |
 | Ctrl+Tab | Next ally |
 | F11 | Report a bug: say what went wrong and press Enter |
 | F1 to F10, F12 | Press the action bar slot of the same number (Slot 1 defaults to `kill $target`, Slots 5–8 to `open`/`close`/`unlock`/`lock $door`) |
@@ -141,9 +141,8 @@ and a press turns it. The commands row's cells are slots 13 to 24, and take a ke
 Your followers take orders on Ctrl with a function key: **Ctrl+F1** assist, **F2** hit your target, **F3** kill it,
 **F4** bash it, **F9** rescue you, **F12** stand.
 
-The cells are filled from the character's own `prac` table; a right click on a cell opens the picker. An attack on
-a friend or a keeper waits for a second, deliberate press. Each blow plays as an exchange, and the camera closes in
-on a fight. A pick sends nothing.
+The cells are filled from the character's own `prac` table; a right click on a cell opens the picker. An attack goes
+at the first press, whoever is picked. Each blow plays as an exchange, and the camera closes in on a fight. A pick sends nothing.
 
 Under the minimap three **quick action** cells can offer the next right thing to do (**Settings › Interface & HUD ›
 Quick actions**; off as shipped). A press that MUME's rules would refuse says why in a line over the cells.

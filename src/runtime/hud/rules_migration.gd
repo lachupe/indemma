@@ -43,7 +43,7 @@ static func command_of(id: String) -> String:
 	var fixed: Dictionary[String, String] = {
 		"flee": "flee", "escape": "escape", "flee.hold": "flee", "attack": "kill $target", "bash": "bash",
 		"bash.target": "bash $target", "target.next": "#target next", "target.previous": "#target prev",
-		"target.ally": "#target ally", "target.friend": "#target friend", "target.kind.next": "#target kind",
+		"target.ally": "#target ally", "target.friend": "#target ally", "target.kind.next": "#target kind",
 		"label.target": "#target label", "look": "look", "score": "score", "mood.next": "#change mood next", "mood.prev": "#change mood prev", "door.open": "open exit",
 		"door.close": "close exit", "command_line": "#window line", "back": "#back", "view.next": "#view next",
 		"view.previous": "#view prev", "high_view": "#view high", "third_person": "#view third",

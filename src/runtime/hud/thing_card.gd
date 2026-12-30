@@ -62,9 +62,7 @@ const BODY_LEAST: float = 30.0
 const VERB_GAP: int = 4
 ## The most a row of verbs is wide: room for the three marks side by side.
 const VERB_WIDTH: float = 296.0
-## The colour of a verb that is off, and of the marks' row, which is dimmer than the verbs'.
 const OFF_COLOUR := Color(0.62, 0.68, 0.72, 0.4)
-const MARK_TOKEN: StringName = &"text_dim"
 const REFRESH_SECONDS: float = HoverCard.REFRESH_SECONDS
 ## How far its subject may drift on screen under a card that is up in a fight before the card goes, in pixels.
 const DRIFT: float = 24.0
@@ -82,7 +80,6 @@ signal changed(kind: StringName, key: int)
 var ctx: Contexts = null
 var occupants: RoomOccupants = null
 var targets: TargetState = null
-var friends: FriendRules = null
 ## Puts a command on the command line, the caret after it, and gives it the focus (ConsolePanel.propose()).
 var propose: Callable = Callable()
 ## The container view (src/runtime/features/container_view.gd), which knows the room's contents and where a container is
@@ -162,14 +159,10 @@ func _init() -> void:
 	card.add_child(column)
 	add_child(card)
 
-## Takes in what the card reads and asks: the typed contexts (the link, Room.Chars, the group, the HUD, the
-## sender and the action model's press), the room's figures, the fight, the friend rules and the way a command is
-## put on the command line.
-func bind(contexts: Contexts, figures: RoomOccupants, fight: TargetState, rules: FriendRules, line: Callable) -> void:
+func bind(contexts: Contexts, figures: RoomOccupants, fight: TargetState, line: Callable) -> void:
 	ctx = contexts
 	occupants = figures
 	targets = fight
-	friends = rules
 	propose = line
 
 ## Takes in what a keeper's card reads and asks: the notables, the trade windows (either may be null) and the way
@@ -220,7 +213,7 @@ func object_at(index: int) -> Dictionary:
 func figure_verbs(id: int) -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
 	var room: RoomChars = chars()
-	if room == null or friends == null or not room.occupants.has(id):
+	if room == null or not room.occupants.has(id):
 		return none
 	var mob: Dictionary = room.occupants[id]
 	var frames: GroupFrames = hud().group if hud() != null else null
@@ -309,7 +302,7 @@ func about(id: int) -> Dictionary:
 	var opponent: int = -1
 	if ctx.session.gate.in_fight_self():
 		opponent = targets.opponent_id() if targets.opponent_id() >= 0 else -2
-	return ActionFacts.about(chars(), ctx.session.group, id, opponent, friends)
+	return ActionFacts.about(chars(), ctx.session.group, id, opponent)
 
 ## A verb of the thing at `index` taken. `line` is the thing's line when the card or the menu was opened: the
 ## command goes only to the same thing.
@@ -768,9 +761,6 @@ func lines() -> Array[Dictionary]:
 		# figure is and how it stands, not between them.
 		if not sentence.is_empty():
 			said.append({"text": sentence, "size": HudStyle.SMALL_SIZE, "colour": &"text_dim"})
-		var standing: String = standing_words(key)
-		if not standing.is_empty():
-			said.append({"text": standing, "size": HudStyle.SMALL_SIZE, "colour": MARK_TOKEN})
 		said.append_array(keeper_lines(key))
 		return said
 	var object: Dictionary = object_at(key)
@@ -798,16 +788,6 @@ func lines() -> Array[Dictionary]:
 			HoverCard.add(said, HoverCard.clipped("Holds: " + ", ".join(holds)) if not holds.is_empty() else "Seen empty",
 				HudStyle.SMALL_SIZE, &"text")
 	return said
-
-func standing_words(id: int) -> String:
-	var room: RoomChars = chars()
-	if room == null or friends == null or not room.occupants.has(id):
-		return ""
-	var found: Dictionary = friends.verdict_of(room, ctx.session.group, id)
-	var verdict: String = str(found.get("verdict", ""))
-	if verdict.is_empty():
-		return ""
-	return "%s (%s): an attack by button or key takes a second press" % [FriendRules.WORDS[verdict], found["reason"]]
 
 ## Writes the card's lines and verbs for the subject, when what they are made from has changed.
 func fill() -> void:
@@ -933,7 +913,6 @@ func text() -> String:
 			said.append((child as Label).text)
 	return "\n".join(said)
 
-## The card's button for the verb `id` ("examine", "mark.friend"), or null.
 func button_of(id: StringName) -> Button:
 	for index: int in range(verbs.size()):
 		if verbs[index]["id"] == id and index < buttons.size():

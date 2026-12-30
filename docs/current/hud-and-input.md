@@ -141,8 +141,7 @@ count old, and the word stands alone until the next one), the target and its con
 (`buffer`, `buffer-hits`): "→ Gandalf wounded", or "→ you" in the `danger` colour, then Rescue (the rescue pill, and Rescue
 for a group member close to death), Flee and Look. Look sends one `look` a press, as its key does (`F`, Keypad 9); nothing sends one
 by itself (FEAT.759). The opponent's and the tank's health are MUME's words only; no figure is made
-up. A target who is a friend or not to be angered stands in the warning colour as "Friend: Gandalf" in place of its name
-(`FriendRules`). In a fight the bar's ground has a thin `danger` edge. While a group member in the room fights and the
+up. In a fight the bar's ground has a thin `danger` edge. While a group member in the room fights and the
 player does not, the bar stands with "Assist NAME" (also while riding, and with Quick actions off; never against a player,
 FEAT.824); the button assists whom it names, the assist key and `#assist` keep to the picked ally or the leader. Hit, labelling and the group's calls are
 commands and keys, not buttons: the attack and assist keys, `#target label` and `#target a`, `#calls` (the group's six
@@ -448,7 +447,7 @@ lists them). `bubble` (over the speaker) has no place yet. A zone only shows.
 
 | Group | Commands |
 |---|---|
-| Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#label [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
+| Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#label [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
 | Moving | `#walk forward\|back\|left\|right\|up\|down` (camera words; compass words never turn), `#ghost DIR`, `#goto ROOM` |
 | Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
 | Windows | `#mode log\|transcript`, `#peek NAME`, `#window [NAME [on\|off]]` (alone, the list of names; also `grid` and `line`), `#comms [CHANNEL\|all\|only CHANNEL\|pin\|transparent\|border\|title\|ornament\|times WHEN\|settings]`, `#dismiss`, `#leave`, `#back`, `#roommenu` |
@@ -770,7 +769,7 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   (Drag and Bury a corpse, Empty a movable container) is marked `late`, last and on a row of its own; the room menu lists
   at most `SubjectVerbs.MENU_GETS` Gets of a looked-into container.
   A figure offers Nod; a creature that is neither the player's follower nor mount offers Follow (Stop following for the
-  one followed) by its target word. A friend or one not to be angered is said in words on its card, with what that does.
+  one followed) by its target word.
   When someone beckons the player (`MMapper.Room.Social`), the quick actions offer "Follow <name>" while they are in the
   room and not followed (row `calm.beckon` of `data/ui/smart_panel.json`); the beckon is over once followed or once they leave.
 - **Props that are things** (`FixtureTies`): a listed fixture (a well, a rack, a lever, a board) whose line drew

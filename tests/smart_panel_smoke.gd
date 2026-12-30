@@ -145,7 +145,7 @@ func run() -> void:
 	if failed:
 		end_test(1)
 		return
-	print("PASS: the smart panel: its switch, every row of the ranking, the flat state, one command a click, the wait, Wake then Stand then Assist, the exact target, the friends' block, Rescue, Flee at the wimpy, Bashed, the press functions, nothing without a press")
+	print("PASS: the smart panel: its switch, every row of the ranking, the flat state, one command a click, the wait, Wake then Stand then Assist, the exact target, whoever is picked, Rescue, Flee at the wimpy, Bashed, the press functions, nothing without a press")
 	end_test(0)
 
 func top(lone: ActionModel, parts: Dictionary, context: Dictionary = {}) -> Array[String]:
@@ -226,15 +226,12 @@ func the_ranking() -> void:
 		"12: not while resting: %s" % [top(lone, {"vitals": full.merged({"position": "resting"}, true), "followers": [{"kind": "mount", "here": true, "state": "following"}]})])
 	check(top(lone, {"vitals": full.merged({"position": "standing"}, true), "followers": [{"kind": "mount", "here": false, "state": "following"}]}) == ["Standing · nothing to do"],
 		"12: not with the mount elsewhere")
-	for spared: Dictionary in [{"kind": "creature", "id": 9, "anger": true, "title": "Innkeeper"}, {"kind": "ally", "id": 2, "friend": true, "title": "Gandalf"}]:
-		var at: Dictionary = {"fight_ready": true, "fight_aimed": true, "fight_action": "bash", "fight_words": "Bash " + str(spared["title"]),
-			"fight_why": "bash", "fight_figure": int(spared["id"]), "about": {"fight": spared}}
-		for vitals_now: Dictionary in [fighting, full.merged({"position": "standing"}, true)]:
-			lone.update(ActionFacts.from({"vitals": vitals_now}))
-			var offered: Array[Dictionary] = lone.ranked(null, at)
-			var chosen: Dictionary = lone.choose(offered)
-			check(not offered.any(func(offer: Dictionary) -> bool: return str(offer["do"]) == "fight") and str(chosen["large"]["do"]) != "fight",
-				"no attack on %s is offered, %s: %s" % [spared["title"], "fighting" if vitals_now == fighting else "calm", offered.map(func(offer: Dictionary) -> String: return str(offer["words"]))])
+	for whom: Dictionary in [{"kind": "creature", "id": 9, "title": "Innkeeper"}, {"kind": "ally", "id": 2, "title": "Gandalf"}]:
+		var at: Dictionary = {"fight_ready": true, "fight_aimed": true, "fight_action": "bash", "fight_words": "Bash " + str(whom["title"]),
+			"fight_why": "bash", "fight_figure": int(whom["id"]), "about": {"fight": whom}}
+		lone.update(ActionFacts.from({"vitals": fighting}))
+		check(lone.ranked(null, at).any(func(offer: Dictionary) -> bool: return str(offer["do"]) == "fight" and str(offer["words"]) == "Bash " + str(whom["title"])),
+			"the fight action is offered at whoever is picked: %s" % whom["title"])
 	var worn: Dictionary = {"hp": 40, "maxhp": 100, "mp": 100, "maxmp": 100, "opponent": null, "ride": false, "position": "standing"}
 	check(top(lone, {"vitals": worn})[0] == "Rest", "12: tired, no enemy near: Rest")
 	check(top(lone, {"vitals": worn, "room": {"enemy_here": true}})[0] == "Standing · nothing to do", "12: not with an enemy player in the room")
@@ -416,17 +413,8 @@ func the_fight_action() -> void:
 	director.targets.select(21)
 	clock_now += 2.0
 	look()
-	var at_friend: Array[String] = []
-	for offer: Dictionary in panel.offers:
-		if str(offer["do"]) == "fight":
-			at_friend.append(str(offer["words"]))
-	check(at_friend.is_empty() and large_text().is_empty() and bool(panel.shown_large.get("flat", false)) and not alt_words().any(func(words: String) -> bool: return words.begins_with("Bash")),
-		"a friend picked: no attack on him is offered, large or beside: '%s' %s %s" % [large_text(), alt_words(), at_friend])
-	var mashed: Array[String] = []
-	for press: int in range(6):
-		clock_now += 0.1
-		mashed.append_array(click(strip.cells[0]))
-	check(mashed.is_empty(), "mashing the first cell sends nothing: %s" % [mashed])
+	check(large_text() == "Bash Gandalf" and click(strip.cells[0]) == ["bash gandalf"],
+		"a member of the group picked: the fight action is at him, one press sends it: '%s' %s" % [large_text(), sent])
 	director.targets.select(8)
 	clock_now += 3.0
 	look()

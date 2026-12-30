@@ -1,0 +1,8 @@
+{
+	"schema": 2,
+	"about": "Words of an NPC's name that say whose side it is on, read by src/runtime/session/fight_sides.gd where data/mobs/mobs.json says no side. A word matches a whole word of the name or a piece of a hyphenated one (orc-guard is orc and guard); a name with words of both sides is nobody's.",
+	"sides": {
+		"free": ["elf", "elven", "elvish", "dwarf", "dwarven", "hobbit", "dunadan", "dúnadan", "rohan", "rohirrim", "bree", "ranger", "noldo", "sinda", "beorning", "gondor", "gondorian"],
+		"shadow": ["orc", "orkish", "orcish", "uruk", "uruk-hai", "troll", "olog-hai", "zaugurz", "tarkhnarb", "morgundul", "ohurk-uai", "numenorean", "númenórean", "mordor", "isengard", "warg"]
+	}
+}

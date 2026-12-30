@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 # here, a link that says it is attached and driving and records what would have been sent, fed Room.Chars, the
 # group and MMapper.Room.Contents by hand.
 #
-# That a figure has one row: its bare name in its side's colour (hostile warm, a keeper gold, a friend green,
+# That a figure has one row: its bare name in its side's colour (hostile warm, a keeper gold, one's own company green,
 # anyone else plain), one state by the design's order (fighting you in the danger colour, fighting someone, its
 # position where not standing, riding or ridden, its role, your mount), and at the row's end the word its verbs
 # will use; that alike creatures are separate rows, in MUME's order, the player left out and the group's members
@@ -216,23 +216,20 @@ func rows_alone() -> void:
 	# The sides.
 	var sides: Dictionary = {
 		"fighting you": [{"name": "a big orc", "type": "npc", "fighting": "you"}, InfoBar.HOSTILE],
-		"of the other side by the mob database": [{"name": "a hungry warg", "type": "npc", "verdict": {"verdict": "", "reason": "other side"}}, InfoBar.HOSTILE],
-		"of the other side by its name": [{"name": "a big orc", "type": "npc", "verdict": {"verdict": "", "reason": ""}, "other_side": true}, InfoBar.HOSTILE],
-		"an enemy's player": [{"name": "*Stolb*", "type": "enemy", "verdict": {"verdict": "", "reason": "enemy"}}, InfoBar.HOSTILE],
+		"the one the player fights": [{"name": "a tall man", "type": "npc", "fought": true}, InfoBar.HOSTILE],
+		"of the other side": [{"name": "a hungry warg", "type": "npc", "other_side": true}, InfoBar.HOSTILE],
+		"an enemy's player": [{"name": "*Stolb*", "type": "enemy"}, InfoBar.HOSTILE],
 		"a player in asterisks MUME gave no type": [{"name": "*Stolb*"}, InfoBar.HOSTILE],
-		"marked a foe by hand": [{"name": "a tall man", "type": "npc", "verdict": {"verdict": "", "reason": "marked"}}, InfoBar.HOSTILE],
-		"a group member": [{"name": "Gandalf", "type": "ally", "verdict": {"verdict": "friend", "reason": "group"}}, InfoBar.FRIEND],
-		"an ally, no verdict given": [{"name": "Gandalf", "type": "ally"}, InfoBar.NEUTRAL],
-		"one of the player's side, not his own (the townsfolk, an allied player)": [{"name": "a Bree-lander", "type": "npc", "verdict": {"verdict": "friend", "reason": "your side"}}, InfoBar.NEUTRAL],
-		"a follower": [{"name": "a black wolf", "type": "npc", "verdict": {"verdict": "friend", "reason": "follower"}}, InfoBar.FRIEND],
-		"the own mount": [{"name": "a pony", "type": "npc", "verdict": {"verdict": "friend", "reason": "your mount"}}, InfoBar.FRIEND],
-		"marked a friend by hand, though an enemy": [{"name": "*Stolb*", "type": "enemy", "verdict": {"verdict": "friend", "reason": "marked"}}, InfoBar.FRIEND],
-		"a keeper": [{"name": "Barliman Butterbur", "type": "npc", "role": "innkeeper", "verdict": {"verdict": "anger", "reason": "innkeeper"}}, InfoBar.KEEPER],
-		"a keeper of the player's side": [{"name": "an elven innkeeper", "type": "npc", "role": "innkeeper", "verdict": {"verdict": "friend", "reason": "your side"}}, InfoBar.KEEPER],
+		"a group member": [{"name": "Gandalf", "type": "ally", "company": true}, InfoBar.COMPANY],
+		"a group member of the other side": [{"name": "*Stolb*", "type": "enemy", "company": true, "other_side": true}, InfoBar.COMPANY],
+		"an ally out of the group": [{"name": "Gandalf", "type": "ally"}, InfoBar.NEUTRAL],
+		"one of the player's side, not his own": [{"name": "a Bree-lander", "type": "npc", "other_side": false}, InfoBar.NEUTRAL],
+		"a follower or the own mount": [{"name": "a black wolf", "type": "npc", "company": true}, InfoBar.COMPANY],
+		"a follower fighting you": [{"name": "a black wolf", "type": "npc", "company": true, "fighting": "you"}, InfoBar.HOSTILE],
+		"a keeper": [{"name": "Barliman Butterbur", "type": "npc", "role": "innkeeper"}, InfoBar.KEEPER],
+		"a keeper of the other side": [{"name": "an orkish innkeeper", "type": "npc", "role": "innkeeper", "other_side": true}, InfoBar.HOSTILE],
 		"a keeper fighting you": [{"name": "Barliman Butterbur", "type": "npc", "role": "innkeeper", "fighting": "you"}, InfoBar.HOSTILE],
-		"a guard not to be angered": [{"name": "a watchman", "type": "npc", "verdict": {"verdict": "anger", "reason": "guard"}}, InfoBar.NEUTRAL],
-		"a neutral player": [{"name": "Radagast", "type": "neutral", "verdict": {"verdict": "anger", "reason": "neutral player"}}, InfoBar.NEUTRAL],
-		"of the other side by name, the database saying it is not": [{"name": "an orc", "type": "npc", "verdict": {"verdict": "friend", "reason": "your side"}, "other_side": true}, InfoBar.NEUTRAL],
+		"a neutral player": [{"name": "Radagast", "type": "neutral"}, InfoBar.NEUTRAL],
 	}
 	for said: String in sides:
 		var mob: Dictionary = sides[said][0]
@@ -246,8 +243,8 @@ func rows_alone() -> void:
 		for j: int in range(i + 1, colours.size()):
 			apart = apart and not (colours[i] as Color).is_equal_approx(colours[j])
 	check(apart and InfoBar.SIDE_TOKENS[InfoBar.HOSTILE] == &"warning" and InfoBar.SIDE_TOKENS[InfoBar.KEEPER] == &"title"
-		and InfoBar.SIDE_TOKENS[InfoBar.FRIEND] == &"good" and InfoBar.SIDE_TOKENS[InfoBar.NEUTRAL] == &"text",
-		"four colours: hostile the warning's warm, a keeper the title's gold, a friend the status line's green, the rest plain")
+		and InfoBar.SIDE_TOKENS[InfoBar.COMPANY] == &"good" and InfoBar.SIDE_TOKENS[InfoBar.NEUTRAL] == &"text",
+		"four colours: hostile the warning's warm, a keeper the title's gold, one's own company the status line's green, the rest plain")
 	# The one state, the first that holds; each case adds what the one before it was missing.
 	var all: Dictionary = {"name": "a hungry warg", "type": "npc", "fighting": "you", "position": "resting", "mount_name": "pony",
 		"rider_name": "Stolb", "role": "innkeeper"}
@@ -463,13 +460,13 @@ func in_the_game() -> void:
 	var people: RoomList = info.people_list
 	var things: RoomList = info.things_list
 	var chars: RoomChars = app.room_chars
-	var friends: FriendRules = app.session_controller.friends
+	var fight_sides: FightSides = app.session_controller.sides
 	# A Man: of the free peoples, to whom an orc is of the other side.
 	link.feed([[Protocol.CHAR_NAME, {"name": "Tester"}]])
 	link.feed([[Protocol.CHAR_STATUS_VARS, {"name": "Tester", "level": 10, "race": "Man"}]])
 	link.feed([[Protocol.CHAR_VITALS, {"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90}]])
 	await settle(2)
-	check(friends.side == "free" and chars.own_name == "Tester", "the character is a Man, of the free peoples: %s" % friends.side)
+	check(fight_sides.side == "free" and chars.own_name == "Tester", "the character is a Man, of the free peoples: %s" % fight_sides.side)
 	app.navigator.confirm_room("1", true)
 	await settle(3)
 	check(not info.present_shown() and not people.visible and not things.visible and present(info).is_empty(),
@@ -508,7 +505,7 @@ func in_the_game() -> void:
 	check(marks == unexamined and marks.has(true), "an unexamined creature's row carries the mark, the others not: %s" % [marks])
 	var shades: Array = people.rows.map(func(one: Dictionary) -> Color: return one["colour"])
 	check(shades == [HudStyle.ink(null, &"danger"), HudStyle.ink(null, &"warning"), HudStyle.ink(null, &"text"), ModeLetters.colour(null, "on"), HudStyle.ink(null, &"title"), ModeLetters.colour(null, "on"), HudStyle.ink(null, &"text")],
-		"the orc fighting you red, the other warm (of the other side by its name); the Bree-lander plain (the player's side by the friend rules, but not his own); the group's member and the mount green; the innkeeper gold; the dog plain: %s" % [shades])
+		"the orc fighting you red, the other warm (of the other side by its name); the Bree-lander plain (the player's side, but not his own company); the group's member and the mount green; the innkeeper gold; the dog plain: %s" % [shades])
 	check(people.rows[0]["state_colour"] == HudStyle.ink(null, &"danger") and (people.rows[1]["state_colour"] as Color).is_equal_approx(HudStyle.ink(null, &"text_dim")),
 		"\"fighting you\" in the danger colour, \"resting\" dim")
 	# Round 4: lines that start beside the player's frame stop short of it (InfoBar.set_cover()); the others take the

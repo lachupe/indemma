@@ -18,8 +18,6 @@
  "help_read": "2026-10-01",
  "model": {
   "override_seconds": 1.0,
-  "pause_seconds": [0.4, 1.2],
-  "pause": "The deliberate pause (step 2b; a row's `override` is `pause`: the rows friend and anger). The second press is sent only when it comes between pause_seconds[0] and pause_seconds[1] after the press before it, of the same action at the same target; a press sooner only begins the wait again, so ten presses in a second send nothing. Every other block keeps the plain second press within override_seconds.",
   "override": "A verified block (not a held one, not a useless answer) sends nothing and shows the reason; a second press of the same action within override_seconds sends anyway (the user, 2026-10-01, answer 4: 'Bugs may be nasty').",
   "unverified": "An unverified block or useless answer is a warning: the command is still sent.",
   "held": "A held block is sent: MUME keeps the command and runs it when the state ends (bashed: 'Your head stops stinging.'). The player may press ahead ('it might make sense to pre-spam it'); the line over the band says what MUME will do (a row's `held_words`). The slots are still drawn dimmed while it lasts.",
@@ -73,8 +71,6 @@
   "place": {"type": "set", "values": ["indoors", "city", "water", "underwater", "fog", "peaceful", "no_flee", "noride"], "from": "the body's room: the map export's terrain and flags, MMapper.Weather.Event; `noride` from MMapper.Map.Position `ridable` false"},
   "ahead": {"type": "set", "values": ["noride", "no_exit", "door_closed", "door_open", "door_locked", "door_iced", "door_blocked", "door_broken", "door_molten", "climb", "swim", "deep_water", "ice", "guarded", "no_pick", "no_bash", "no_break", "no_block"], "from": "the exit of the action's direction and the room behind it: ActionFacts.exits[dir], or the target's `ahead`; `noride` from MMapper.Map.Position `exits.<side>.ridable` false, and from MUME's refusal of a ride that way this session"},
   "target_kind": {"type": "word", "of": "target", "values": ["none", "creature", "player", "ally", "follower", "mount", "self"], "from": "the pick: Room.Chars, GroupState (`ally` is a member of the group, `none` a bare command)"},
-  "target_friend": {"type": "flag", "of": "target", "from": "FriendRules: the one named is a friend (the group, a follower, the player's mount, a player or an NPC of the player's side, the hand list)"},
-  "target_anger": {"type": "flag", "of": "target", "from": "FriendRules: the one named is not to be angered (a guard, a keeper, a neutral player, the hand list)"},
   "target_fighting": {"type": "flag", "of": "target", "from": "Room.Chars: the one named is in a fight"},
   "target_opponent": {"type": "flag", "of": "target", "from": "Char.Vitals opponent is the one named"},
   "target_engaged": {"type": "flag", "of": "target", "from": "Room.Chars: the one named and the player fight each other"},
@@ -95,7 +91,6 @@
   "target.next": "the pick only: nothing is sent",
   "target.previous": "the pick only",
   "target.ally": "the pick only",
-  "target.friend": "the pick only: the next friend, whom Tab steps over",
   "target.kind.next": "the pick only: the first figure of the next kind",
   "target.label.*": "the pick only: the figure carrying that label",
   "label.target": "MUME's `label` for the exact target: the client's own bookkeeping, no rule of MUME's is tabled for it",
@@ -111,8 +106,6 @@
   "mood.wimpy": "MUME's mood is a setting, not an action tied to position: `change mood` is allowed in any (FEAT.413, FIX.742)"
  },
  "rules": [
-  {"id": "friend", "action": ["kill", "bash", "kick", "backstab", "cast", "order"], "kind": "state", "when": {"target_friend": true}, "status": "blocked", "override": "pause", "names_target": true, "words": "Friend", "mume": [], "source": "the client's own rule, not MUME's (the user, 2026-10-01: 'It is easy to hit your friends or same-side mobs with Tab and spamming hit'): src/runtime/session/friend_rules.gd, data/ui/friends.json. The first rows of the file: a friend is a friend whatever else holds. An order is asked only for hit, kill and bash, a cast only for a spell that is no help to its target", "verified": true},
-  {"id": "anger", "action": ["kill", "bash", "kick", "backstab", "cast", "order"], "kind": "state", "when": {"target_anger": true}, "status": "blocked", "override": "pause", "names_target": true, "words": "Do not anger", "mume": [], "source": "the client's own rule, not MUME's (the user, 2026-10-01: 'it would be stupid to get the whole fortress of the Dark Tower aggro on you mid-fight'): guards and keepers by data/ui/friends.json, and the character's hand list", "verified": true},
 
   {"id": "flee.stunned", "action": "flee", "kind": "state", "when": {"position": "stunned"}, "status": "blocked", "held": true, "words": "Will flee", "mume": [], "source": "https://mume.org/help/wimpy (today: a flee can be tried while bashed or stunned, against a saving throw); no line in the 2005-2006 logs", "verified": true},
   {"id": "flee.fleeing", "action": "flee", "kind": "state", "when": {"fleeing": true}, "status": "useless", "words": "Fleeing…", "mume": ["You are already attempting to flee!"], "source": "log-2005.12.19-20.51.29.txt:73055 (L 388); M row 45 n=587; https://mume.org/help/flee (successive attempts are scheduled until out, or `flee off`)", "verified": true, "until": "the flee's result"},

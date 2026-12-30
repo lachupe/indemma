@@ -29,7 +29,7 @@ var _quiet_since: float = -1.0
 var chars: RoomChars
 var vitals: CharVitals
 var occupants: RoomOccupants
-var friends: FriendRules
+var sides: FightSides
 var group: GroupState
 var feed: CombatFeed
 var actor: EntityView
@@ -144,13 +144,6 @@ func cycle_kind(step: int = 1) -> void:
 	step_through(step, func(id: int) -> bool:
 		return tab_target(id) and (word.is_empty() or not of_kind(id, word)))
 
-func cycle_friends(step: int = 1) -> void:
-	if chars == null or friends == null:
-		return
-	step_through(step, func(id: int) -> bool:
-		return drawn(id) and not chars.is_own_mount(id) \
-			and str(friends.verdict_of(chars, group, id, opponent_id())["verdict"]) == FriendRules.FRIEND)
-
 func step_through(step: int, wanted: Callable) -> bool:
 	var order: Array[int] = chars.order
 	var count: int = order.size()
@@ -225,15 +218,6 @@ func aim_held(id: int = TARGET) -> bool:
 	if aim_unsure(at):
 		aim_refused.emit(CHANGED_WORDS)
 		return true
-	return false
-
-func aim_beside_friend() -> bool:
-	var id: int = target_id()
-	if id < 0 or chars == null or friends == null or not chars.label_for(id).is_empty():
-		return false
-	for other: int in chars.answering(RoomChars.keyword(chars.occupants[id])):
-		if other != id and friends.spared(chars, group, other, opponent_id()):
-			return true
 	return false
 
 func room_labels() -> Dictionary[String, int]:

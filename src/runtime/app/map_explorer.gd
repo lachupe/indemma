@@ -803,7 +803,7 @@ func refresh_present() -> void:
 	for id: int in room_chars.order:
 		var mob: Dictionary = room_chars.occupants.get(id, {})
 		if not mob.is_empty() and not occupants.is_self(mob):
-			var entry: Dictionary = InfoBar.person_entry(room_chars, id, targets[id], combat.friends, group, opponent, keeper_role(id, mob))
+			var entry: Dictionary = InfoBar.person_entry(room_chars, id, targets[id], combat.sides, group, opponent, keeper_role(id, mob))
 			entry["unexamined"] = occupants.unexamined(mob)
 			people.append(entry)
 	var objects: Array[Dictionary] = []
@@ -1000,7 +1000,7 @@ func setup_ui() -> void:
 	hud.info.row_pressed.connect(input_controller.row_pressed)
 	hud.add_overlay(thing_card)
 	hud.thing_card = thing_card
-	thing_card.bind(contexts, occupants, combat.targets, session_controller.friends, console.propose)
+	thing_card.bind(contexts, occupants, combat.targets, console.propose)
 	hud.add_overlay(own_card)
 	own_card.bind(contexts, thing_card, func(command: String) -> void: commands.run(command))
 	thing_card.pile = objects_view.pile
@@ -1029,10 +1029,10 @@ func setup_ui() -> void:
 	hud.info.dossier_source = func() -> Dictionary:
 		var id: String = hud.info.room_id_copied()
 		return _attach_art(RoomDossier.build(dossier_sources(), id), id) if not id.is_empty() else {}
-	session_controller.friends.changed.connect(contexts.ui.refresh_present)
-	session_controller.friends.changed.connect(func() -> void:
-		hud.palette.set_side(session_controller.friends.side))
-	hud.palette.set_side(session_controller.friends.side)
+	session_controller.sides.changed.connect(contexts.ui.refresh_present)
+	session_controller.sides.changed.connect(func() -> void:
+		hud.palette.set_side(session_controller.sides.side))
+	hud.palette.set_side(session_controller.sides.side)
 	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: contexts.ui.refresh_present())
 	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: contexts.ui.refresh_present())
 	group.group_reset.connect(contexts.ui.refresh_present)

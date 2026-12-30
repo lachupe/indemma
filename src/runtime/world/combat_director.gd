@@ -157,15 +157,14 @@ var actor: EntityView:
 ## The sky's light, whose lightning flash a call lightning uses (call_lightning()). Looked for among this node's
 ## siblings when not given: the explorer adds both under itself.
 var lighting: MapLighting = null
-## Who is a friend and whom not to anger (FriendRules); null for nobody. Tab lands on both (2026-10-03).
-var friends: FriendRules:
+var sides: FightSides:
 	set(value):
-		if friends != null and friends.changed.is_connected(forget_sides):
-			friends.changed.disconnect(forget_sides)
-		friends = value
-		targets.friends = value
-		if friends != null:
-			friends.changed.connect(forget_sides)
+		if sides != null and sides.changed.is_connected(forget_sides):
+			sides.changed.disconnect(forget_sides)
+		sides = value
+		targets.sides = value
+		if sides != null:
+			sides.changed.connect(forget_sides)
 		forget_sides()
 ## Room.Chars id -> the label last written on its figure's nameplate.
 var _plates: Dictionary[int, String] = {}
@@ -328,8 +327,8 @@ func watch_pick() -> void:
 			_plates_stale = true
 			targets.track_aim())
 
-func whose_side(id: int) -> FriendRules.Whose:
-	return friends.whose(chars, group, id) if friends != null and chars != null else FriendRules.Whose.NOBODYS
+func whose_side(id: int) -> FightSides.Whose:
+	return sides.whose(chars, group, id) if sides != null and chars != null else FightSides.Whose.NOBODYS
 
 func forget_sides() -> void:
 	if occupants != null:

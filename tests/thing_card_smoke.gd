@@ -554,7 +554,6 @@ func in_the_game() -> void:
 	var people: RoomList = info.people_list
 	var things: RoomList = info.things_list
 	var chars: RoomChars = app.room_chars
-	var friends: FriendRules = app.session_controller.friends
 	var actions: ActionModel = app.session_controller.actions
 	var console: ConsolePanel = app.console
 	card = app.thing_card

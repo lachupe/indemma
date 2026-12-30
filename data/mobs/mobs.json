@@ -81,7 +81,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -417,10 +416,7 @@
        "mume:3424429"
       ]
      }
-    ],
-    "sides": {
-     "do_not_anger": "name"
-    }
+    ]
    }
   },
   "amanrandil": {
@@ -774,7 +770,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -993,7 +988,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -1100,10 +1094,7 @@
        "mume:1599278"
       ]
      }
-    ],
-    "sides": {
-     "do_not_anger": "flags"
-    }
+    ]
    }
   },
   "arwen undómiel": {
@@ -1791,7 +1782,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "hand",
      "side": "hand"
     }
@@ -3599,7 +3589,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "wiki",
      "side": "wiki"
     },
@@ -3707,7 +3696,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -3774,7 +3762,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -3842,7 +3829,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -3947,7 +3933,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -4057,7 +4042,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -5006,7 +4990,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -5700,7 +5683,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -6325,7 +6307,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -6355,7 +6336,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -6385,7 +6365,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -7374,7 +7353,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -7634,7 +7612,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -8651,7 +8628,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -9179,7 +9155,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -9401,7 +9376,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -9658,7 +9632,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -10062,7 +10035,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -10228,7 +10200,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -10522,7 +10493,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -10629,7 +10599,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -10860,7 +10829,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -10964,7 +10932,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name"
     }
    }
@@ -11290,7 +11257,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -11318,7 +11284,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -11434,7 +11399,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -11464,7 +11428,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -11669,7 +11632,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -11699,7 +11661,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -12125,7 +12086,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -12663,7 +12623,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -12925,7 +12884,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "wiki",
      "side": "wiki"
     },
@@ -13052,7 +13010,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -13390,7 +13347,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -13421,7 +13377,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -13737,7 +13692,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -13867,7 +13821,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -14467,7 +14420,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -14738,7 +14690,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "hand",
      "side": "hand"
     }
@@ -14821,7 +14772,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -14897,7 +14847,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -15141,10 +15090,7 @@
       "updated": "2026-07-26",
       "url": "https://mumedb.org/mob/faldor+the+weaponsmith/"
      }
-    ],
-    "sides": {
-     "do_not_anger": "flags"
-    }
+    ]
    }
   },
   "fallow deer": {
@@ -16225,7 +16171,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -16792,7 +16737,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -17604,10 +17548,7 @@
       "updated": "2026-07-31",
       "url": "https://mumedb.org/mob/gildor+the+blacksmith/"
      }
-    ],
-    "sides": {
-     "do_not_anger": "flags"
-    }
+    ]
    }
   },
   "ginnar the weaponsmith": {
@@ -19488,7 +19429,6 @@
     ],
     "sides": {
      "aggro_group": "logs",
-     "do_not_anger": "logs",
      "race": "logs"
     }
    }
@@ -19543,7 +19483,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -19619,7 +19558,6 @@
     ],
     "sides": {
      "aggro_group": "hand",
-     "do_not_anger": "hand",
      "race": "hand",
      "side": "hand"
     }
@@ -19637,7 +19575,6 @@
    "sources": {
     "sides": {
      "aggro_group": "hand",
-     "do_not_anger": "hand",
      "race": "hand",
      "side": "hand"
     },
@@ -19794,7 +19731,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -19892,7 +19828,6 @@
     ],
     "sides": {
      "aggro_group": "wiki",
-     "do_not_anger": "wiki",
      "race": "wiki",
      "side": "wiki"
     },
@@ -20947,7 +20882,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -21038,7 +20972,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -21271,7 +21204,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -21818,7 +21750,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -22442,10 +22373,7 @@
       ],
       "name_from": "guessed from the line"
      }
-    ],
-    "sides": {
-     "do_not_anger": "flags"
-    }
+    ]
    }
   },
   "ibex": {
@@ -22606,7 +22534,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name"
     }
    }
@@ -22648,7 +22575,6 @@
    "sources": {
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "wiki",
      "side": "name"
     },
@@ -22959,7 +22885,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -23188,7 +23113,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -23991,7 +23915,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -24263,7 +24186,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -25037,7 +24959,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name"
     }
    }
@@ -25128,7 +25049,6 @@
     ],
     "sides": {
      "aggro_group": "hand",
-     "do_not_anger": "hand",
      "race": "hand",
      "side": "hand"
     }
@@ -25517,7 +25437,6 @@
     ],
     "sides": {
      "aggro_group": "hand",
-     "do_not_anger": "hand",
      "race": "hand",
      "side": "hand"
     }
@@ -25562,7 +25481,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name"
     }
    }
@@ -25744,7 +25662,6 @@
     ],
     "sides": {
      "aggro_group": "hand",
-     "do_not_anger": "hand",
      "race": "hand",
      "side": "hand"
     }
@@ -25917,7 +25834,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -25995,7 +25911,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -26047,7 +25962,6 @@
      {}
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name"
     }
    }
@@ -26277,10 +26191,7 @@
        "guild"
       ]
      }
-    ],
-    "sides": {
-     "do_not_anger": "flags"
-    }
+    ]
    }
   },
   "lion": {
@@ -27263,7 +27174,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -27433,7 +27343,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -30350,10 +30259,7 @@
        "mume:10998261"
       ]
      }
-    ],
-    "sides": {
-     "do_not_anger": "name"
-    }
+    ]
    }
   },
   "officer of the uruk-tarkhnarb": {
@@ -30379,7 +30285,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -30408,7 +30313,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -30585,7 +30489,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name"
     }
    }
@@ -30939,7 +30842,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name"
     }
    }
@@ -31269,7 +31171,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -31324,7 +31225,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -31355,7 +31255,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -31385,7 +31284,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -31630,7 +31528,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -33393,7 +33290,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -34153,7 +34049,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -34183,7 +34078,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -34206,7 +34100,6 @@
    "sources": {
     "sides": {
      "aggro_group": "wiki",
-     "do_not_anger": "wiki",
      "race": "wiki",
      "side": "wiki"
     },
@@ -34265,7 +34158,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -34295,7 +34187,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -35269,7 +35160,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -35804,7 +35694,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "wiki",
      "side": "wiki"
     },
@@ -35854,7 +35743,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name"
     }
    }
@@ -36997,7 +36885,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name"
     }
    }
@@ -37144,7 +37031,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -37318,7 +37204,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name"
     }
    }
@@ -37900,7 +37785,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -38130,7 +38014,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -38561,7 +38444,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name"
     }
    }
@@ -38894,7 +38776,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "name",
      "side": "name"
     }
@@ -39856,7 +39737,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "race": "wiki"
     },
     "wiki": [
@@ -39987,7 +39867,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "flags",
      "side": "name"
     }
    }
@@ -40597,7 +40476,6 @@
     ],
     "sides": {
      "aggro_group": "name",
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -41485,7 +41363,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "wiki",
      "side": "wiki"
     },
@@ -44324,7 +44201,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -44353,7 +44229,6 @@
      }
     ],
     "sides": {
-     "do_not_anger": "name",
      "race": "name",
      "side": "name"
     }
@@ -44391,7 +44266,7 @@
    "note": "what the Indemma client saw in play: names, room lines, MUME's labels and flags, rooms; kept by the client"
   },
   "sides": {
-   "note": "side, race, aggro_group, do_not_anger and mount per mob: tools/mob_sides.py from data/mobs/sides_hand.json, the wiki's kind codes and the mobs.yml flags; kept by hand, never by the client"
+   "note": "side, race, aggro_group and mount per mob: tools/mob_sides.py from data/mobs/sides_hand.json, the wiki's kind codes and the mobs.yml flags; kept by hand, never by the client"
   },
   "wiki": {
    "note": "stat tables by family",

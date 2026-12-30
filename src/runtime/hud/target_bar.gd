@@ -211,7 +211,7 @@ func about(id: int) -> Dictionary:
 		opponent = targets.opponent_id()
 		if opponent < 0:
 			opponent = -2
-	return ActionFacts.about(targets.chars, group, id, opponent, targets.friends)
+	return ActionFacts.about(targets.chars, group, id, opponent)
 
 func hit_about() -> Dictionary:
 	return about(targets.target_id()) if targets != null else {"kind": "none"}
@@ -243,8 +243,6 @@ func press_hit() -> void:
 	if targets == null or targets.aim_held() or targets.target_word().is_empty():
 		return
 	var whom: Dictionary = hit_about()
-	if model == null and (bool(whom.get("friend", false)) or bool(whom.get("anger", false))):
-		return
 	if allowed(&"attack", whom):
 		dispatch(targets.command(TargetState.ATTACK_VERB))
 
@@ -283,11 +281,6 @@ func press_target(label: String) -> void:
 	if targets != null:
 		targets.select_label(label)
 		refresh()
-
-func verdict_of(id: int) -> Dictionary:
-	if targets == null or targets.friends == null or id < 0:
-		return {}
-	return targets.friends.verdict_of(targets.chars, group, id, targets.opponent_id())
 
 func bind_keys(table: InputBindings) -> void:
 	bindings = table
@@ -638,9 +631,6 @@ func refresh() -> void:
 	var rescue_key: String = key_of(&"rescue") if rescuable and key_rescue_word() == rescue_word() else ""
 	var ally: Dictionary = assist_ally() if playing else {}
 	var helping: bool = not ally.is_empty() and ally_fighting(ally)
-	var spared: String = FriendRules.words_of(verdict_of(id)) if playing else ""
-	if not spared.is_empty():
-		name_text = spared
 	var offer: Dictionary = assist_offer()
 	var assist_text: String = "%s %s" % [ASSIST_TEXT, offer["title"]] if not offer.is_empty() else ""
 	var assist_key: String = key_of(&"assist") if not offer.is_empty() and offer["word"] == ally.get("word") else ""
@@ -659,7 +649,7 @@ func refresh() -> void:
 	var rescue_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about())) if rescuable else 1.0
 	var save_alpha: float = ActionNotice.alpha_of(answer_of(&"rescue", rescue_about(int(dying.get("occupant", -1))))) if not dying.is_empty() else 1.0
 	var carries: bool = playing and has_ff()
-	var seen: String = "|".join(PackedStringArray([str(carries), str(id), str(playing), name_text, spared, condition, str(engaged), held_text, str(rescuable),
+	var seen: String = "|".join(PackedStringArray([str(carries), str(id), str(playing), name_text, condition, str(engaged), held_text, str(rescuable),
 		str(helping), str(waiting("rescue")), save_text, assist_text, assist_key, str(assist_alpha), str(waiting("assist")), flee_key, save_key, rescue_key, look_key, str(look_alpha),
 		str(flee_alpha), str(rescue_alpha), str(save_alpha), str(own_shown), own_figures, own_word, own_graded, str(own_share),
 		str(vitals.estimated("hp") if own_shown else false)]))
@@ -700,7 +690,7 @@ func refresh() -> void:
 	label_ff.text = FF_DONE_TEXT if carries else FF_TEXT
 	label_ff.disabled = carries
 	target.text = name_text
-	HudStyle.tint(target, &"warning" if not spared.is_empty() else &"title")
+	HudStyle.tint(target, &"title")
 	target.visible = not name_text.is_empty()
 	health.visible = not name_text.is_empty()
 	var share: float = TargetMarker.fill_of(condition, maxf(health.size.x, HEALTH_SIZE.x) - 2.0) if not condition.is_empty() else -1.0

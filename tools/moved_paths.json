@@ -512,7 +512,7 @@
  "src/session/exit_database.gd": "src/runtime/session/exit_database.gd",
  "src/session/fixed_objects.gd": "src/runtime/session/fixed_objects.gd",
  "src/session/followers_state.gd": "src/runtime/session/followers_state.gd",
- "src/session/friend_rules.gd": "src/runtime/session/friend_rules.gd",
+ "src/session/friend_rules.gd": "src/runtime/session/fight_sides.gd",
  "src/session/gags/gag_commands.gd": "src/runtime/session/gags/gag_commands.gd",
  "src/session/gags/gag_index.gd": "src/runtime/session/gags/gag_index.gd",
  "src/session/gags/gag_list.gd": "src/runtime/session/gags/gag_list.gd",

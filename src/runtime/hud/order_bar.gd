@@ -505,18 +505,6 @@ func target_word() -> String:
 	var id: int = target_id()
 	return targets.chars.exact_for(id) if id >= 0 else ""
 
-## What an order is about, for the model: a follower's; Hit, Kill and Bash also say whether their target is a
-## friend or one not to be angered (the rows friend and anger stop them until a deliberate second press).
-func order_about(key: String) -> Dictionary:
-	if not key in TARGET_ORDERS or targets == null:
-		return ORDER_ABOUT
-	var whom: Dictionary = ActionFacts.about(targets.chars, group, target_id(), -2, targets.friends)
-	var facts: Dictionary = ORDER_ABOUT.duplicate()
-	for fact: String in ["id", "friend", "anger", "title"]:
-		if whom.has(fact):
-			facts[fact] = whom[fact]
-	return facts
-
 ## The player's own character as an order names it, or "" while MUME has not named it.
 func own_word() -> String:
 	var own: String = targets.vitals.character if targets != null and targets.vitals != null else ""
@@ -627,7 +615,7 @@ func press(key: String) -> bool:
 	elif key in TARGET_ORDERS and targets.aim_held(target_id()):
 		# The room has just changed under the target: the count may be off (the fight's line says so).
 		return false
-	elif not model.press(action_of(key), order_about(key)):
+	elif not model.press(action_of(key), ORDER_ABOUT):
 		return false
 	if not dispatch(command):
 		return false

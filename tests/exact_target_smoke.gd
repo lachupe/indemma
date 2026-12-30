@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Exact targets (TODO 8.13 step 2b, docs/current/session-and-protocol.md, "Friend guard and exact targets"), synthetic: a HUD alone with its real
+# Exact targets (TODO 8.13 step 2b, docs/current/session-and-protocol.md, "Sides and exact targets"), synthetic: a HUD alone with its real
 # key table, the session's stores fed by hand, clocks of the test's own, and a send that records what would have
 # gone to MUME. No map, no link, no world scene.
 #
@@ -53,7 +53,7 @@ var group: GroupState
 var feed: CombatFeed
 var director: CombatDirector
 var model: ActionModel
-var friends: FriendRules
+var sides: FightSides
 var bar: TargetBar
 
 func _initialize() -> void:
@@ -107,10 +107,10 @@ func build() -> void:
 	var now: Callable = func() -> float: return clock_now
 	chars.clock = now
 	director.targets.pick_clock = now
-	friends = FriendRules.new()
-	friends.load_rules()
-	friends.set_side("free")
-	director.friends = friends
+	sides = FightSides.new()
+	sides.load_rules()
+	sides.set_side("free")
+	director.sides = sides
 	director.feed = feed
 	director.vitals = vitals
 	director.chars = chars
@@ -166,8 +166,7 @@ func two_men() -> void:
 	bar.refresh()
 	check(director.targets.command(VERB) == VERB + " 2.man",
 		"beside Hit stand the words it sends: '%s'" % director.targets.command(VERB))
-	check(director.targets.aim_beside_friend() and not director.targets.label_command().is_empty(),
-		"in the warning colour while a guard answers to the same keyword, with Label it beside")
+	check(not director.targets.label_command().is_empty(), "with Label it beside while a guard answers to the same keyword")
 	check(hit() == [VERB + " 2.man"], "Hit at the enemy, the second man, sends `2.man`, never `man`: %s" % [sent])
 	director.targets.select(16)
 	bar.refresh()

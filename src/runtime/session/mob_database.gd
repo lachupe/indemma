@@ -76,10 +76,8 @@ const OWN_SOURCES: PackedStringArray = ["seen", "examined"]
 ## word rules and data/mobs/sides_hand.json; `sources.sides` says how each was known. Absent when unknown.
 ##   side          "free", "shadow" or "neutral": whose side the mob is on in MUME's war
 ##   race          a lower-case word: orc, troll, man, elf, undead, wolf, ...
-##   aggro_group   the id of a crowd its anger brings (`aggro_groups` has the label): a garrison, a town's watch
-##   do_not_anger  true for guards and staff whose anger is costly to a player of the mob's own side
 ##   mount         true for a creature a player can lead and ride (the mobs.yml flag or a hand line; FEAT.58 decision 9)
-const SIDE_FIELDS: PackedStringArray = ["side", "race", "aggro_group", "do_not_anger", "mount"]
+const SIDE_FIELDS: PackedStringArray = ["side", "race", "mount"]
 const SIDES: PackedStringArray = ["free", "shadow", "neutral"]
 ## A save is due this long after the first change not yet written: at most once a minute (IoQueue).
 const SAVE_DELAY_MS: int = IoQueue.DB_SAVE_INTERVAL_MS
@@ -114,8 +112,6 @@ var _shipped_models: Dictionary[String, bool] = {}
 ## What the importer owns, by creature, as the file last had it: {"names", "room", "sources"},
 ## the sources without this client's own.
 var imported: Dictionary = {}
-## The file's aggro groups: id -> {label, side}.
-var aggro_groups: Dictionary = {}
 ## Where the player's body is, as the overlay names rooms: "mume:<server id>" where known.
 var room: String = ""
 var error: String = ""
@@ -276,7 +272,6 @@ func take_in(data: Dictionary) -> void:
 				theirs[str(source)] = sources[source]
 		var names: Array = (entry as Dictionary).get("names", []) if (entry as Dictionary).get("names") is Array else []
 		var lines: Array = (entry as Dictionary).get("room", []) if (entry as Dictionary).get("room") is Array else []
-		# Whose side it is on, its race, and whose anger it brings (tools/mob_sides.py), where the file says.
 		var sides: Dictionary = {}
 		for field: String in SIDE_FIELDS:
 			if (entry as Dictionary).has(field):
@@ -284,8 +279,6 @@ func take_in(data: Dictionary) -> void:
 		if not theirs.is_empty() or not names.is_empty() or not lines.is_empty() or not sides.is_empty():
 			imported[name] = {"names": names, "room": lines, "sources": theirs}
 			imported[name].merge(sides)
-	var groups: Variant = data.get("aggro_groups", {})
-	aggro_groups = groups if groups is Dictionary else {}
 	reindex()
 
 ## What a file's entry holds of the parts this client owns: {"seen", "examined", "model"}, each only where
@@ -491,25 +484,10 @@ func side_of(key: String) -> String:
 func race_of(key: String) -> String:
 	return str(fact_of(key, "race", ""))
 
-## The id of the crowd a mob's anger brings, or "".
-func aggro_group_of(key: String) -> String:
-	return str(fact_of(key, "aggro_group", ""))
-
-func do_not_anger(key: String) -> bool:
-	return bool(fact_of(key, "do_not_anger", false))
-
 ## Whether the creature is a mount, one a player can lead and ride: only where the file says so (tools/mob_sides.py,
 ## from the mobs.yml flag or a hand line), never guessed from its name.
 func is_mount(key: String) -> bool:
 	return fact_of(key, "mount", false) == true
-
-## An aggro group's words for a reason: its label, else its id; "" for no group.
-func group_label(group: String) -> String:
-	if group.is_empty():
-		return ""
-	var row: Variant = aggro_groups.get(group, {})
-	var label: String = str((row as Dictionary).get("label", "")) if row is Dictionary else ""
-	return label if not label.is_empty() else group
 
 func fact_of(key: String, field: String, fallback: Variant) -> Variant:
 	return (imported.get(filed_under(key), {}) as Dictionary).get(field, fallback)

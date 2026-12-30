@@ -132,7 +132,7 @@ static func _counted(word: String, nth: int, total: int) -> String:
 # it can be meant for nobody else), else the keyword when nobody else in the room answers to it, else `N.keyword`
 # by its place among those who do. Never a bare keyword another figure answers to.
 #
-# What the logs say of the order (docs/current/session-and-protocol.md, "Friend guard and exact targets"): `1.orc` is the first orc the room
+# What the logs say of the order (docs/current/session-and-protocol.md, "Sides and exact targets"): `1.orc` is the first orc the room
 # lists (two cases of 2005), and a newcomer is listed last (six cases), which is ARRIVALS_FIRST false. That
 # Room.Chars' order is the listing's has not been seen live, so every Set checks the order the Adds since the last
 # one predicted (order_checks, order_mismatches), and a count is not trusted for SETTLE_SECONDS after someone

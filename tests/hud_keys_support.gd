@@ -27,8 +27,6 @@ static func dispatch(hud: Hud, command: String) -> bool:
 			targets.cycle(-1)
 		"#target ally":
 			targets.cycle(1, true)
-		"#target friend":
-			targets.cycle_friends()
 		"#target kind":
 			targets.cycle_kind()
 		"#target label":

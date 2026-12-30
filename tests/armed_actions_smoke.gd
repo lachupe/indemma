@@ -13,7 +13,7 @@ extends "res://tests/test_support.gd"
 #   - it ends after 60 s, when the room changes, when its target is gone, on a second right click on its cell,
 #     and when the action is sent by the band's own button;
 #   - at most three at once; never against a player (the fight action at one, an assist against one, the
-#     followers' assist against one); nothing aggressive against a friend;
+#     followers' assist against one), a member of the group among them;
 #   - Stand armed while asleep is lit once the character sits; Flee armed is a reminder at the wimpy;
 #   - a right click on a cell and one on the band's Assist both arm;
 #   - across the whole test the sender is called only inside a press.
@@ -45,7 +45,7 @@ var chars: RoomChars
 var group: GroupState
 var feed: CombatFeed
 var director: CombatDirector
-var friends: FriendRules
+var sides: FightSides
 var model: ActionModel
 var notice: ActionNotice
 var bar: TargetBar
@@ -178,10 +178,10 @@ func build() -> void:
 	var now: Callable = func() -> float: return clock_now
 	chars.clock = now
 	director.targets.pick_clock = now
-	friends = FriendRules.new()
-	friends.load_rules()
-	friends.set_side("free")
-	director.friends = friends
+	sides = FightSides.new()
+	sides.load_rules()
+	sides.set_side("free")
+	director.sides = sides
 	bar = hud.target
 	orders = hud.orders
 	panel = hud.smart
@@ -231,7 +231,7 @@ func run() -> void:
 	if failed:
 		end_test(1)
 		return
-	print("PASS: armed actions are a highlight: armed, lit as — NOW when possible, sent only by the press; ended by time, room, target, cancel and a send by hand; three at most; never against players or friends")
+	print("PASS: armed actions are a highlight: armed, lit as — NOW when possible, sent only by the press; ended by time, room, target, cancel and a send by hand; three at most; never against players")
 	end_test(0)
 
 func the_assist() -> void:
@@ -286,7 +286,7 @@ func the_endings() -> void:
 	bar.pending.clear()
 	calm_room()
 
-# -- Three at most; never against players or friends ----------------------------------------------------
+# -- Three at most; never against players ----------------------------------------------------
 
 func the_cap_and_the_players() -> void:
 	say("Group.Set", [GANDALF, TESTER, WOLF])
@@ -312,21 +312,14 @@ func the_cap_and_the_players() -> void:
 	check(str((at_player.get("about", {}) as Dictionary).get("kind", "")) == "player" and model.arm(at_player) == ActionModel.NEVER_PLAYERS
 		and not panel.arm_action("fight") and model.armed().size() == 2 and notice.shown_text().ends_with(ActionModel.NEVER_PLAYERS),
 		"the fight action at a player cannot be armed: '%s'" % notice.shown_text())
-	# Nor against a friend.
 	director.targets.select(21)
 	pass_time(3.0)
-	# Since 2026-10-02 the fight action at a friend is not among the offers at all (the user's inn: "Bash Innkeeper..."
-	# beside "Do not anger: Innkeeper"), so there is nothing to arm; the model's own refusal stands for an offer
-	# made by hand.
-	var at_friend: Array[String] = []
+	var at_ally: Array[String] = []
 	for offer: Dictionary in panel.offers:
 		if str(offer["do"]) == "fight":
-			at_friend.append(str(offer["words"]))
-	check(at_friend.is_empty() and not panel.arm_action("fight") and model.armed().size() == 2,
-		"nor at a friend: the fight action is not offered, and nothing arms it: %s" % [at_friend])
-	check(model.arm({"arm_key": "fight|21", "row": "fight", "do": "fight", "words": "Bash Gandalf", "name": "gandalf", "figure": 21,
-		"aggressive": true, "victim": true, "about": {"kind": "ally", "friend": true}}) == ActionModel.NEVER_FRIENDS and model.armed().size() == 2,
-		"and an offer made by hand is refused by the model")
+			at_ally.append(str(offer["words"]))
+	check(at_ally == ["Bash Gandalf"] and not panel.arm_action("fight") and model.armed().size() == 2 and notice.shown_text().ends_with(ActionModel.NEVER_PLAYERS),
+		"nor at a member of the group, a player too: offered for a press, never armed: %s '%s'" % [at_ally, notice.shown_text()])
 	director.targets.select(-1)
 	pass_time(3.0)
 	# The armed assist is not lit while the leader's opponent is a player.

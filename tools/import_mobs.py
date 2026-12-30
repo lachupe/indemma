@@ -19,7 +19,7 @@ The file is shared with the Indemma client, which is the other writer: it keeps 
 mob under the sources "seen" and "examined", and a body chosen by hand under "model". An import
 rewrites everything else and keeps those three exactly as it finds them, so running it again
 never loses what was learned in play. At the end of a build tools/mob_sides.py adds each mob's
-side, race, aggro_group and do_not_anger (from data/mobs/sides_hand.json, the wiki and the flags). A line with no name is filed as "line:<the line>" until the
+side, race and aggro_group (from data/mobs/sides_hand.json, the wiki and the flags). A line with no name is filed as "line:<the line>" until the
 client has seen the creature that shows up with it; the next import then files it under that
 creature's name.
 
@@ -424,7 +424,7 @@ def main(argv: list[str]) -> int:
     # MumeDB's divinations and gear come from the archive in data/imports/mumedb (tools/merge_mumedb.py), so a
     # re-import keeps them.
     merge_mumedb.apply_mobs(data)
-    # side, race, aggro_group and do_not_anger are written by tools/mob_sides.py from data/mobs/sides_hand.json;
+    # side, race and aggro_group are written by tools/mob_sides.py from data/mobs/sides_hand.json;
     # applying it here means a re-import keeps them.
     if os.path.exists(mob_sides.HAND):
         mob_sides.apply(data, mob_sides.load_hand())

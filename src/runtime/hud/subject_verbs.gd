@@ -7,11 +7,10 @@ extends RefCounted
 # should be about the same with right click on a figure."). docs/current/hud-and-input.md, "Room card, thing card and examine dialog".
 #
 # A verb is plain data:
-#   id        which one it is (&"examine", &"follow", &"mark.friend", &"get_item")
+#   id        which one it is (&"examine", &"follow", &"get_item")
 #   text      the word on the button and in the menu
 #   kind      SEND: a press sends `command` to MUME, once the action model allows it;
 #             LINE: a press puts `command` on the command line, the caret after it, and sends nothing;
-#             MARK: a press writes `mark` to the player's own list of friends and sends nothing;
 #             and, of a keeper's (keeper(), docs/current/hud-and-input.md, "Room card, thing card and examine dialog"):
 #             WINDOW: a press opens the window of the keeper's role `command` ("shopkeeper"), which asks as it
 #             always did; REQUEST: a press asks MMapper for the trade `command` ("inn.offer", "inn.rent"), which
@@ -21,7 +20,7 @@ extends RefCounted
 #   enabled   whether a press does anything now
 #   hint      what a press does, for the Alt hint
 # and, by its kind: `offer` (a Follow or Protect offer of FollowersState.bond_offers(), taken through
-# GroupFrames.do_offer()), `mark` (the word FriendRules.mark() takes, CLEAR for the entry that clears) or `item`
+# GroupFrames.do_offer()) or `item`
 # (which thing of a looked-into container a Get is for). A keeper's verbs carry `role` (true).
 #
 # Nothing here sends, and nothing reads the session: whoever asks hands in what is known.
@@ -287,7 +286,6 @@ static func item_target(looked: Dictionary, i: int, classifier: ItemClassifier) 
 			return ""
 	return classifier.target_in(items, i) if classifier.sure_in(items, word, looked.get("unplaced", [])) else ""
 
-## The verbs on a card's or a menu's first part, and those of its second (the marks): [[...], [...]].
 ## The verbs in the rows a card shows them in: a keeper's role's, the others that send or type, the `late` ones (what
 ## changes the world for good); a row nothing stands in is left out.
 static func rows(verbs: Array[Dictionary]) -> Array:

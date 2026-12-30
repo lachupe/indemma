@@ -312,7 +312,6 @@ func developer_window(args: String) -> String:
 		_: return "mobs or collector"
 	return ""
 
-## #target next|prev|ally|friend|kind|label|a|b|c|clear: the fight's pick, in MUME's order; a label's figure.
 func target(args: String) -> String:
 	var targets: TargetState = ports.ui.combat.targets if ports.ui.combat != null else null
 	var bar: TargetBar = ports.ui.hud.target if ports.ui.hud != null else null
@@ -323,7 +322,6 @@ func target(args: String) -> String:
 		"next": targets.cycle()
 		"prev", "previous": targets.cycle(-1)
 		"ally": targets.cycle(1, true)
-		"friend": targets.cycle_friends()
 		"kind": targets.cycle_kind()
 		"clear": targets.select(-1)
 		"label":
@@ -332,7 +330,7 @@ func target(args: String) -> String:
 		"a", "b", "c":
 			if bar != null:
 				bar.press_target(which)
-		_: return "next, prev, ally, friend, kind, label, a, b, c, clear or a figure's word"
+		_: return "next, prev, ally, kind, label, a, b, c, clear or a figure's word"
 	return ""
 
 ## #assist: what the Assist button does, on the ally picked.

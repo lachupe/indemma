@@ -12,7 +12,7 @@ extends "res://tests/test_support.gd"
 #     second sends `assist ...`, a press 1.2 s later is blocked again; the key and the click are answered alike;
 #   - flee is always sent, walking is always sent, lead while riding is sent;
 #   - Hit at the one already fought is useless, and never goes without a target; at a member of the group it is
-#     the friend block (step 2b): mashing sends nothing, a press after a pause sends;
+#     sent on the first press like at anybody;
 #   - bashed: the slots are dimmed, and a press sends once, since MUME holds the command and runs it when the bash
 #     ends (the line says so); by Char.Vitals and by MUME's lines (the bash, "Your head stops stinging."); Stand is
 #     offered after it only when the position is sitting; a verified block that is not held (asleep) sends nothing;
@@ -218,18 +218,7 @@ func the_fight_line() -> void:
 	clock_now += 2.0
 	director.targets.select(21)
 	bar.refresh()
-	# Step 2b: a member of the group is a friend. Hit is no longer dead on one (it was disabled): the press is the
-	# model's to stop, and only a deliberate second press, after a pause, attacks.
-	check(act(bar.press_hit).is_empty() and bar.hit_about()["kind"] == "ally" and bool(bar.hit_about()["friend"])
-		and str(model.last_notice["line"]) == "Friend: Gandalf" + ActionModel.PAUSE_WORDS,
-		"at a member of the group Hit sends nothing and says whose friend: '%s'" % str(model.last_notice.get("line", "")))
-	var mashed: Array[String] = []
-	for press: int in range(10):
-		clock_now += 0.1
-		mashed.append_array(act(bar.press_hit))
-	check(mashed.is_empty(), "ten presses in a second send nothing: %s" % [mashed])
-	clock_now += 0.6
-	check(act(bar.press_hit) == ["kill gandalf"], "a press after a pause of 0.6 s sends once")
+	check(bar.hit_about()["kind"] == "ally" and act(bar.press_hit) == ["kill gandalf"], "at a member of the group Hit is sent on the first press: %s" % [sent])
 	clock_now += 3.0
 	director.targets.select(7)
 	# Lead while riding (the user: "already implemented in MUME").
@@ -439,13 +428,13 @@ func the_facts() -> void:
 	check(facts.place.is_empty() and facts.exits.is_empty() and facts.dark == ActionFacts.UNSAID and facts.mount_here == ActionFacts.UNSAID
 		and facts.fleeing == ActionFacts.UNSAID and facts.silenced == ActionFacts.UNSAID and facts.leader_here == ActionFacts.UNSAID,
 		"and left unsaid: the place, the exits, the light, a mount to take, a flee under way, the effects while nobody told of them, the leader")
-	check(ActionFacts.about(chars, group, 21, 7) == {"id": 21, "kind": "ally", "fighting": true, "title": "Gandalf", "friend": true, "anger": false,
+	check(ActionFacts.about(chars, group, 21, 7) == {"id": 21, "kind": "ally", "fighting": true, "title": "Gandalf",
 			"opponent": false, "engaged": false, "attacked": true},
 		"a member of the group who is being fought: %s" % [ActionFacts.about(chars, group, 21, 7)])
-	check(ActionFacts.about(chars, group, 7, 7) == {"id": 7, "kind": "creature", "fighting": true, "title": "Big orc", "friend": false, "anger": false,
+	check(ActionFacts.about(chars, group, 7, 7) == {"id": 7, "kind": "creature", "fighting": true, "title": "Big orc",
 			"opponent": true, "engaged": true},
 		"the opponent: %s" % [ActionFacts.about(chars, group, 7, 7)])
-	check(ActionFacts.about(chars, group, 30, -2) == {"id": 30, "kind": "player", "fighting": false, "title": "Grishnakh", "friend": false, "anger": false} and ActionFacts.about(chars, group, -1) == {"kind": "none"},
+	check(ActionFacts.about(chars, group, 30, -2) == {"id": 30, "kind": "player", "fighting": false, "title": "Grishnakh"} and ActionFacts.about(chars, group, -1) == {"kind": "none"},
 		"a player with the opponent unknown says nothing of it; nobody is none")
 	say("Room.Chars.Set", [])
 	check(model.current_facts().pinned == ActionFacts.UNSAID, "an empty room says nothing of who is on the player")

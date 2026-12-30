@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Writes whose side each mob is on, what it is, and whom its anger brings, into data/mobs/mobs.json.
+"""Writes whose side each mob is on, what it is, and which crowd it belongs to, into data/mobs/mobs.json.
 
-The Indemma client's friend guard has to know whether an NPC is a friend, a guard whose crowd must
-not be roused, or a shopkeeper. MUME says none of that of an NPC, so it is filled in here from what
-is known, and a field that cannot be known is left out rather than guessed. Per mob, at the top
+The Indemma client lays a fight by sides and draws a mob by its race. MUME says neither of an NPC, so
+it is filled in here from what is known, and a field that cannot be known is left out rather than guessed. Per mob, at the top
 level beside "names" and "room":
 
     side           "free", "shadow" or "neutral": whose side of MUME's war the mob is on
     race           a lower-case word: orc, troll, man, elf, dwarf, hobbit, wolf, spider, plant, ...
-    aggro_group    a kebab-case id of the crowd its anger brings (a town's guards, a garrison)
-    do_not_anger   true for a guard, shopkeeper, guildmaster, innkeeper... whose anger costs a
-                   player of the mob's own side; absent when false
+    aggro_group    a kebab-case id of the crowd it belongs to (a town's guards, a garrison); read by
+                   tools/model_writeup.py, never by the client
     mount          true for a creature a player can lead and ride (a horse, pony, mule, donkey sold
                    or kept as one); absent when false. From the mobs.yml flag "mount" or a hand line;
                    never from a word rule, so that a wild or young horse is not made one by its name
@@ -22,27 +20,25 @@ and under the mob's "sources" a key "sides" saying how each field present was kn
     wiki    the wiki's kind code and family (TRO, ORC, GIA, UND win outright; PLA, SPI, ANI, ... name
             only a class, which a word rule may make more exact -- an ent, a wolf, a wight -- and
             which stands when no word rule says more)
-    flags   mobs.yml flags: shop, guild and rent make a mob whose anger is costly (do_not_anger);
-            mount makes a mount
+    flags   the mobs.yml flag mount makes a mount
     name    a word rule in data/mobs/sides_hand.json "rules", applied to the words of the mob's
             name, in order, the first that fits deciding each field
     logs    the user's old logs; kept in sides_hand.json as a hand line citing file:line, so a mob
             by "logs" is one whose hand line says so ("how": "logs")
 
 Order per field: hand mob line, wiki, flags, word rules, then the wiki's class as a last resort.
-The top level also gets "aggro_groups": the groups the mobs use, as {"label", "side"} (the labels
-are shown to the player as the reason not to attack).
+The top level also gets "aggro_groups": the groups the mobs use, as {"label", "side"}.
 
 A rule in the hand file reads {"words": [...], "with": [...], "not": [...], "race": ..., "side": ...,
-"aggro_group": ..., "do_not_anger": true, "if_race": [...], "requires_side": true, "note": "..."};
+"aggro_group": ..., "if_race": [...], "note": "..."};
 words match whole words of the name (hyphens count as spaces, accents as written) and one must be
 there; if "with" is given one of those must be there too, and none of "not"; "in_room" lets the mob's
 room lines (what MUME prints of it) count as part of the name. "if_race" holds the rule
-to mobs of those races, "requires_side" to mobs whose side is known and not neutral. The wiki's
+to mobs of those races. The wiki's
 defence column ("NORM ELF", "NORM TRO GIA") also gives a race, and a side for elves, dwarves,
 hobbits, trolls and orcs.
 
-The tool reads and writes the mobs file only where it owns something: the five fields,
+The tool reads and writes the mobs file only where it owns something: the four fields,
 sources.sides and the top-level aggro_groups. Run it again and nothing changes. tools/import_mobs.py
 calls apply() at the end of a build, so a re-import keeps the fields.
 
@@ -61,10 +57,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MOBS = os.path.join(HERE, "..", "data", "mobs", "mobs.json")
 HAND = os.path.join(HERE, "..", "data", "mobs", "sides_hand.json")
 
-FIELDS = ("side", "race", "aggro_group", "do_not_anger", "mount")
+FIELDS = ("side", "race", "aggro_group", "mount")
 SIDES = ("free", "shadow", "neutral")
 HOWS = ("hand", "wiki", "flags", "name", "logs")
-FLAG_DO_NOT_ANGER = ("shop", "guild", "rent")
 FLAG_MOUNT = "mount"
 
 # The wiki's codes after a level. These name the thing exactly, and win over a word rule.
@@ -191,8 +186,6 @@ def decide(key: str, mob: dict, hand: dict) -> dict:
                     continue
                 if rule.get("if_race") and (out.get("race", (None,))[0] not in rule["if_race"]):
                     continue
-                if rule.get("requires_side") and out.get("side", (None,))[0] in (None, "neutral"):
-                    continue
                 yield rule[field], "name"
         return candidates
 
@@ -204,10 +197,6 @@ def decide(key: str, mob: dict, hand: dict) -> dict:
     settle("side", lambda: [(side_exact, "wiki"), *by_rules("side")(),
                             (WIKI_CLASS_SIDE.get(out.get("race", ("",))[0]) if out.get("race", ("", ""))[1] == "wiki" else None, "wiki")])
     settle("aggro_group", by_rules("aggro_group"))
-    flagged = bool(flags_of(mob) & set(FLAG_DO_NOT_ANGER))
-    settle("do_not_anger", lambda: [(True if flagged else None, "flags"), *by_rules("do_not_anger")()])
-    if out.get("do_not_anger", (None,))[0] is not True:
-        out.pop("do_not_anger", None)
     settle("mount", lambda: [(True if FLAG_MOUNT in flags_of(mob) else None, "flags")])
     if out.get("mount", (None,))[0] is not True:
         out.pop("mount", None)
@@ -215,7 +204,7 @@ def decide(key: str, mob: dict, hand: dict) -> dict:
 
 
 def apply(data: dict, hand: dict) -> dict:
-    """Writes the five fields, sources.sides and aggro_groups into `data`, taking away what an
+    """Writes the four fields, sources.sides and aggro_groups into `data`, taking away what an
     earlier run wrote first. Returns the summary: counts by side, race, group and how."""
     used: set[str] = set()
     for key, mob in data["mobs"].items():
@@ -237,7 +226,7 @@ def apply(data: dict, hand: dict) -> dict:
     data["aggro_groups"] = {name: {"label": groups[name]["label"], "side": groups[name]["side"]}
                             for name in sorted(used) if name in groups}
     data.setdefault("sources", {})["sides"] = {
-        "note": "side, race, aggro_group, do_not_anger and mount per mob: tools/mob_sides.py from data/mobs/sides_hand.json, "
+        "note": "side, race, aggro_group and mount per mob: tools/mob_sides.py from data/mobs/sides_hand.json, "
                 "the wiki's kind codes and the mobs.yml flags; kept by hand, never by the client"}
     return summary(data)
 
@@ -250,7 +239,6 @@ def summary(data: dict) -> dict:
         "side": dict(count("side")),
         "race": dict(count("race")),
         "aggro_group": dict(count("aggro_group")),
-        "do_not_anger": sum(1 for m in mobs if m.get("do_not_anger")),
         "mount": sum(1 for m in mobs if m.get("mount")),
         "no_side": sum(1 for m in mobs if "side" not in m),
         "no_race": sum(1 for m in mobs if "race" not in m),
@@ -291,8 +279,8 @@ def main(argv: list[str]) -> int:
         with open(pending, "w", encoding="utf-8") as handle:
             handle.write(dump(data))
         os.replace(pending, args.mobs)
-    print("%d mobs: side %s (none: %d); race none: %d; do_not_anger %d; mount %d" % (
-        result["mobs"], result["side"], result["no_side"], result["no_race"], result["do_not_anger"], result["mount"]))
+    print("%d mobs: side %s (none: %d); race none: %d; mount %d" % (
+        result["mobs"], result["side"], result["no_side"], result["no_race"], result["mount"]))
     print("aggro_group:", result["aggro_group"])
     print("race:", result["race"])
     print("how:", result["how"])

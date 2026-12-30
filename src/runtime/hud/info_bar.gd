@@ -22,9 +22,9 @@ const PERSON: StringName = &"person"
 const THING: StringName = &"thing"
 const HOSTILE: String = "hostile"
 const KEEPER: String = "keeper"
-const FRIEND: String = "friend"
+const COMPANY: String = "company"
 const NEUTRAL: String = "neutral"
-const SIDE_TOKENS: Dictionary[String, StringName] = {HOSTILE: &"warning", KEEPER: &"title", FRIEND: &"good", NEUTRAL: &"text"}
+const SIDE_TOKENS: Dictionary[String, StringName] = {HOSTILE: &"warning", KEEPER: &"title", COMPANY: &"good", NEUTRAL: &"text"}
 static func state_colour_of() -> Color:
 	return HudStyle.ink(null, &"text_dim")
 
@@ -32,8 +32,6 @@ static func thing_state_colour() -> Color:
 	return Color(HudStyle.ink(null, &"text_dim"), 0.8)
 const NOT_OBSERVED: String = "Nothing observed here: your body is elsewhere."
 const TOO_DARK: String = "Too dark to see who is here."
-const HOSTILE_REASONS: PackedStringArray = ["fighting you", "other side", "enemy"]
-const FRIEND_REASONS: PackedStringArray = ["group", "follower", "your mount", "marked"]
 const SYMBOLS: Dictionary[String, String] = {"City": "⌂", "lit": "☼", "dark": "◐", "sunlit": "☀", "no sun": "☾"}
 const PROSE_SIZE: int = HudStyle.TINY_SIZE
 const NAME_SIZE: int = HudStyle.TITLE_SIZE
@@ -1023,18 +1021,17 @@ func rows_shown() -> Dictionary:
 	return {"people": [people_list.rows_in_sight() if people_list.visible else 0, people_list.rows.size()],
 		"things": [things_list.rows_in_sight() if things_list.visible else 0, things_list.rows.size()]}
 
-static func person_entry(chars: RoomChars, id: int, target: String, friends: FriendRules = null, group: GroupState = null, opponent: int = -2,
+static func person_entry(chars: RoomChars, id: int, target: String, sides: FightSides = null, group: GroupState = null, opponent: int = -2,
 		role: String = "") -> Dictionary:
 	var mob: Dictionary = chars.occupants[id]
 	var entry: Dictionary = mob.duplicate()
 	entry["id"] = id
 	entry["target"] = target
 	entry["role"] = role
-	if friends != null:
-		entry["verdict"] = friends.verdict_of(chars, group, id, opponent)
-		if not RoomChars.is_player(mob) and not friends.sides_of(mob).has("side"):
-			entry["other_side"] = FriendRules.sided_of(FriendRules.pieces(str(mob.get("name", ""))),
-				friends.rules.get("side_words", {}) as Dictionary, friends.side) == "other"
+	entry["fought"] = id == opponent
+	if sides != null:
+		entry["company"] = FightSides.in_company(chars, group, id)
+		entry["other_side"] = sides.whose(chars, group, id) == FightSides.Whose.ENEMYS
 	var foe: Variant = mob.get("fighting")
 	if (foe is int or foe is float) and chars.occupants.has(int(foe)):
 		entry["fighting_name"] = RoomChars.bare_name(chars.occupants[int(foe)])
@@ -1070,22 +1067,14 @@ static func person_name(mob: Dictionary) -> String:
 	return AnsiText.strip(str(given)).strip_edges() if given is String else ""
 
 static func person_side(mob: Dictionary) -> String:
-	if RoomChars.fights_you(mob):
+	if RoomChars.fights_you(mob) or TypedRead.flag(mob, "fought", false):
 		return HOSTILE
-	var verdict: Dictionary = mob.get("verdict", {}) if mob.get("verdict") is Dictionary else {}
-	var type: String = RoomChars.kind(mob)
-	if type.is_empty() and RoomChars.is_player(mob):
-		type = RoomChars.TYPE_ENEMY
-	var reason: String = str(verdict.get("reason", ""))
-	var friend: bool = str(verdict.get("verdict", "")) == FriendRules.FRIEND
-	var own: bool = friend and reason in FRIEND_REASONS
-	var foe: bool = reason in HOSTILE_REASONS or (reason == "marked" and str(verdict.get("verdict", "")).is_empty()) \
-		or (reason.is_empty() and bool(mob.get("other_side", false)))
-	if not friend and (foe or type == RoomChars.TYPE_ENEMY):
+	if TypedRead.flag(mob, "company", false):
+		return COMPANY
+	var nameless_kind: bool = RoomChars.is_player(mob) and RoomChars.kind(mob).is_empty()
+	if nameless_kind or RoomChars.kind(mob) == RoomChars.TYPE_ENEMY or TypedRead.flag(mob, "other_side", false):
 		return HOSTILE
-	if not str(mob.get("role", "")).is_empty():
-		return KEEPER
-	return FRIEND if own else NEUTRAL
+	return KEEPER if not str(mob.get("role", "")).is_empty() else NEUTRAL
 
 static func person_state(mob: Dictionary) -> Array:
 	if RoomChars.fights_you(mob):

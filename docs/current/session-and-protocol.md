@@ -30,10 +30,10 @@ not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-
 | `src/runtime/features/collector.gd`, `examine_capture.gd`, `exit_database.gd`, `item_database.gd` | The collector, the shared reply capture, the exit and item stores |
 | `src/runtime/session/social_matcher.gd`, `social_feed.gd`, `social_director.gd`, `src/runtime/bodies/social_billboard.gd` | Socials: the package, who and at whom, the stamp |
 | `src/runtime/session/trade_state.gd`, `src/hud/trade_window*.gd`, `shop_window.gd`, `guild_window.gd`, `inn_dialog.gd`, `trophies_window.gd`, `skills_window.gd` | Trade requests and MMapper's answers; the keepers' windows |
-| `src/runtime/session/action_model.gd`, `action_facts.gd`, `friend_rules.gd`, `door_state.gd`, `place_actions.gd` | The action rules, their facts, the friend guard, the doors' states, place actions |
+| `src/runtime/session/action_model.gd`, `action_facts.gd`, `fight_sides.gd`, `door_state.gd`, `place_actions.gd` | The action rules, their facts, who is on which side, the doors' states, place actions |
 | `src/runtime/hud/live_capture.gd`, `tools/capture_review.py` | Capture mode and its reader |
 | `src/runtime/session/item_stats.gd`, `tools/import_item_stats.py`, `merge_mumedb.py`, `mob_sides.py` | Item numbers for the card and their importers; the mobs' sides |
-| `data/ui/action_rules.json`, `smart_panel.json`, `friends.json`, `group_calls.json`, `capture_wishlist.json` | Rules, quick-action ranking, friend words, calls, the wishlist |
+| `data/ui/action_rules.json`, `smart_panel.json`, `name_sides.json`, `group_calls.json`, `capture_wishlist.json` | Rules, quick-action ranking, words that tell a side, calls, the wishlist |
 | `data/place_actions.json`, `data/socials/socials.json`, `data/socials/glyphs.json` | Shipped place actions; MUME's 148 socials; their OpenMoji glyphs |
 | `data/world/exits.json`, `data/items/items.json`, `data/items/item_stats.json` | Collector output as reviewed into main (exits, items; read-only to the client, ADR 0175); players' item numbers |
 | `user://play/rooms.json` | The rooms whose name, description, area or terrain MUME gives otherwise than the loaded map (`ChangedRooms`, FEAT.867): only what differs, by server id; accents, typographic marks, white space and line breaks are no difference, a room seen without name or description is not compared, and exits are only kept for a room the map lacks. Only with the player's consent; sent as `rooms` updates, reviewed by `tools/finds.py updates` into the map seed |
@@ -775,15 +775,14 @@ same body again on a return; a corpse nobody saw die gets the body of the living
 departure, when all of it is known, and also where only the order changed: a reader that shows or counts the whole room
 hears that one alone. `mount_pairs()` is worked out once per change of who is there, their names, their order or their mount words.
 
-### Friend guard and exact targets
+### Sides and exact targets
 
-`FriendRules.judge()`: the one fighting the player is neither; the group,
-followers and own mount are friends; players by MUME's `type`; NPCs by `data/mobs/mobs.json` `side`, `aggro_group`,
-`do_not_anger` and keeper flags, then by name words (`data/ui/friends.json`). Attacks on a friend or one not to be
-angered take the deliberate pause (`pause_seconds` 0.4-1.2: only a second press in that window sends). Tab
-(`TargetState.cycle()`) skips both. The pick is a figure; `target_word()` types its label, an unshared keyword, or
+An attack goes at the first press, whoever is picked; nothing is held back or warned of for whom it hits (ADR 0612).
+`FightSides.whose()` only says whose side somebody is on, for the battle line, the room list's colours and help spells:
+the group, followers and own mount are ours; players by MUME's `type`; NPCs by `data/mobs/mobs.json` `side`, then by the
+words of the name (`data/ui/name_sides.json`). Tab (`TargetState.cycle()`) reaches everyone. The pick is a figure; `target_word()` types its label, an unshared keyword, or
 `N.keyword` in `Room.Chars` order. For `RoomChars.SETTLE_SECONDS` 0.5 after the room changed under a pick, presses send
-nothing. A lost pick is not silently retargeted. Typed attacks on a friend's word warn and are sent.
+nothing. A lost pick is not silently retargeted.
 
 ### Quick actions and armed actions
 
@@ -891,7 +890,7 @@ part 2), `ExaminePopup`'s own `_gear` store.
 Fast tier (`tests/tiers.txt`; `tools/verifier.sh` and gates): `protocol_smoke`, `xml_stream_smoke`,
 `transcript_filter_smoke`, `char_affects_smoke`, `quiet_read_smoke`, `important_log_smoke`, `line_fates_smoke`, `client_actions_smoke`,
 `log_settings_smoke`, `collector_smoke`, `mob_gatherer_smoke`, `socials_smoke`,
-`friends_fight_smoke`, `friend_guard_smoke`, `friend_sides_smoke`, `exact_target_smoke`, `fight_tethers_smoke`,
+`friends_fight_smoke`, `first_press_smoke`, `fight_sides_smoke`, `exact_target_smoke`, `fight_tethers_smoke`,
 `follow_protect_smoke`, `group_sync_smoke`, `group_minimap_smoke`, `followers_state_smoke`, `order_bar_smoke`,
 `trade_windows_smoke`, `shop_window_smoke`, `item_stats_smoke`, `action_rules_smoke`, `action_model_smoke`,
 `action_cutover_smoke`, `smart_panel_smoke`, `armed_actions_smoke`, `door_row_smoke`, `place_actions_smoke`,

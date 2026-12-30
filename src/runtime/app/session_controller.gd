@@ -90,7 +90,7 @@ var relayed_unread: Dictionary[String, int] = {}
 
 var actions: ActionModel = null
 var _facts_due: bool = false
-var friends := FriendRules.new()
+var sides := FightSides.new()
 var skills: KnownSkills = null
 var flee_marks := FleeMarks.new()
 var track_marks := TrackMarks.new()
@@ -116,7 +116,7 @@ var _char_items: CharItemsScript
 const LINK_WAIT: String = "The connection to MUME waits until the shaders are ready. It is made by itself."
 const LINE_WAIT: String = "Not sent: logging in to MUME waits until the shaders are ready."
 const DOOR_FLAGS: Dictionary[String, String] = {"NO_PICK": "no_pick", "NO_BASH": "no_bash", "NO_BREAK": "no_break", "NO_BLOCK": "no_block"}
-var _friends_profile: Dictionary = {}
+var _sides_profile: Dictionary = {}
 const ORDER_LINES: Dictionary[String, String] = {"none-here": "You have no loyal subjects here.",
 	"asleep": "In your dreams, or what?"}
 
@@ -653,7 +653,7 @@ func setup_group_window() -> void:
 func setup_actions(gate: SessionGate) -> void:
 	actions.load_rules()
 	actions.load_ranking()
-	setup_friends()
+	setup_sides()
 	hud.bind_actions(actions, gate)
 	hud.stats.badges.bind_actions(actions)
 	hud.modes.bind_actions(actions)
@@ -678,17 +678,17 @@ func setup_actions(gate: SessionGate) -> void:
 	skills.changed.connect(queue_facts)
 	update_facts()
 
-func setup_friends() -> void:
-	friends.load_rules()
-	friends.database = mob_db
-	combat.friends = friends
-	friends.changed.connect(queue_facts)
+func setup_sides() -> void:
+	sides.load_rules()
+	sides.database = mob_db
+	combat.sides = sides
+	sides.changed.connect(queue_facts)
 	vitals.status_changed.connect(update_side)
 	profiles_controller.follow_profiles()
-	open_friends(ports.session.profiles(), ports.session.profile())
+	open_sides(ports.session.profiles(), ports.session.profile())
 
-func open_friends(_store: ProfileStore, profile: Dictionary) -> void:
-	_friends_profile = profile
+func open_sides(_store: ProfileStore, profile: Dictionary) -> void:
+	_sides_profile = profile
 	update_side()
 	queue_facts()
 
@@ -700,22 +700,15 @@ func update_side() -> void:
 			if race.is_empty() and not word.is_empty():
 				race = table.race_for_mume(word)
 	if race.is_empty():
-		race = str(_friends_profile.get("race", ""))
+		race = str(_sides_profile.get("race", ""))
 	var side: String = str(table.race(race).get("side", "")) if table != null and not race.is_empty() else ""
 	if side.is_empty():
-		side = str(_friends_profile.get("side", ""))
-	friends.set_side(side)
+		side = str(_sides_profile.get("side", ""))
+	sides.set_side(side)
 
 func take_beckon(event: Dictionary) -> void:
 	if str(event.get("social", "")) == "beckon" and str(event.get("target", "")) == "you":
 		group.following.beckon(str(event.get("actor", "")))
-
-func warn_typed(text: String) -> void:
-	var words: String = friends.typed_warning(text, room_chars, group, combat.targets.opponent_id())
-	if not words.is_empty():
-		hud.notice().say(words, TYPED_WARNING_SECONDS)
-
-const TYPED_WARNING_SECONDS: float = 4.0
 
 func queue_facts() -> void:
 	if _facts_due:
@@ -1114,7 +1107,6 @@ func run_line(text: String, echo: bool = true) -> void:
 		verb.run.call(text)
 		return
 	var word: String = text.strip_edges().to_lower()
-	warn_typed(text)
 	if STEP_WORDS.has(word) and ports.session.game_away().is_empty():
 		step_cautions.warn(str(STEP_WORDS[word]), vitals, world_clock)
 	if door_state() != null:

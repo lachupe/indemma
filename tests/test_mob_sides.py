@@ -18,9 +18,7 @@ RULES = [
     {"if_race": ["rabbit"], "side": "neutral"},
     {"words": ["elf", "elven"], "race": "elf", "side": "free", "not": ["slave"]},
     {"words": ["man", "woman"], "race": "man"},
-    {"words": ["guard", "soldier"], "do_not_anger": True, "requires_side": True, "not": ["bandit"]},
     {"words": ["guard"], "with": ["bree"], "aggro_group": "bree-guards"},
-    {"words": ["innkeeper"], "do_not_anger": True},
 ]
 HAND = {
     "groups": {"bree-guards": {"label": "Bree's guards", "side": "free", "note": "n"},
@@ -72,23 +70,17 @@ class RulesTest(unittest.TestCase):
         self.assertNotIn("race", done("orchard keeper", mob()))
         self.assertEqual(done("orc-guard", mob()).get("race"), "orc")
 
-    def test_if_race_and_requires_side(self):
+    def test_if_race(self):
         self.assertEqual(done("rabbit", mob()).get("side"), "neutral")
-        self.assertNotIn("do_not_anger", done("rabbit guard", mob()))  # neutral: not a side to protect
-        guard = done("elven guard", mob())
-        self.assertTrue(guard["do_not_anger"])
-        self.assertNotIn("do_not_anger", done("guard", mob()))  # side unknown
-        self.assertNotIn("do_not_anger", done("elven bandit guard", mob()))
+        self.assertNotIn("side", done("guard", mob()))
 
     def test_with_words(self):
         self.assertEqual(done("bree guard", mob()).get("aggro_group"), "bree-guards")
         self.assertNotIn("aggro_group", done("guard", mob()))
 
-    def test_flags_make_do_not_anger(self):
-        got = done("fat man", mob(flags=["shop"]))
-        self.assertTrue(got["do_not_anger"])
-        self.assertEqual(got["sources"]["sides"]["do_not_anger"], "flags")
-        self.assertNotIn("do_not_anger", done("fat man", mob(flags=["quest", "mount"])))
+    def test_a_keepers_flag_says_nothing_of_a_side(self):
+        for flag in ("shop", "guild", "rent"):
+            self.assertEqual(set(done("fat man", mob(flags=[flag]))["sources"]["sides"]), {"race"}, flag)
 
     def test_mount_from_the_flag_or_a_hand_line_only(self):
         got = done("pack horse", mob(flags=["mount"]))
@@ -109,16 +101,11 @@ class RulesTest(unittest.TestCase):
         self.assertEqual((got["race"], got["side"]), ("troll", "shadow"))
         self.assertEqual(got["sources"]["sides"]["race"], "wiki")
         # a hand line wins over the wiki, and a null in it means known to be none
-        hand = dict(words_orc, mobs={"troll": {"race": "giant", "side": None, "do_not_anger": None, "how": "logs",
-                                               "note": "x"}})
+        hand = dict(words_orc, mobs={"troll": {"race": "giant", "side": None, "how": "logs", "note": "x"}})
         got = done("troll", entry, hand)
         self.assertEqual(got["race"], "giant")
         self.assertEqual(got["sources"]["sides"]["race"], "logs")
         self.assertNotIn("side", got)
-        self.assertNotIn("do_not_anger", got)  # the flag said shop; the hand line says no
-        # flags win over words for do_not_anger
-        got = done("fat man", mob(flags=["guild"]), HAND)
-        self.assertEqual(got["sources"]["sides"]["do_not_anger"], "flags")
 
     def test_wiki_class_stands_when_no_word_says_more(self):
         entry = mob("A thing", wiki={"kind_code": "MULT", "family": "Animals"})
@@ -158,7 +145,7 @@ class ApplyTest(unittest.TestCase):
         self.assertEqual(mob_sides.dump(data), mob_sides.dump(first))
 
     def test_stale_fields_are_removed(self):
-        data = data_of(**{"plain": dict(mob("A thing"), side="free", race="elf", aggro_group="old", do_not_anger=True)})
+        data = data_of(**{"plain": dict(mob("A thing"), side="free", race="elf", aggro_group="old")})
         data["mobs"]["plain"]["sources"]["sides"] = {"side": "hand"}
         mob_sides.apply(data, HAND)
         got = data["mobs"]["plain"]
@@ -212,8 +199,6 @@ class ShippedDataTest(unittest.TestCase):
                 self.assertRegex(entry["aggro_group"], r"^[a-z0-9]+(-[a-z0-9]+)*$", key)
                 self.assertIn(entry["aggro_group"], table, key)
                 self.assertIn(entry["aggro_group"], self.hand["groups"], key)
-            if "do_not_anger" in entry:
-                self.assertIs(entry["do_not_anger"], True, key)
             if "mount" in entry:
                 self.assertIs(entry["mount"], True, key)
 

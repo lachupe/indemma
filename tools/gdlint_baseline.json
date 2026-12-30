@@ -414,9 +414,6 @@
   "tests/found_doors_smoke.gd": {
    "max-line-length": 1
   },
-  "tests/friend_sides_smoke.gd": {
-   "max-line-length": 1
-  },
   "tests/friends_fight_smoke.gd": {
    "max-line-length": 2
   },
