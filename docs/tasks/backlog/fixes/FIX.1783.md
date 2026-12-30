@@ -69,3 +69,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-30
 
 The user, 2026-12-30: "Yes, bend the road, leave the city in place". The road and the hedge gap move to the bridge; Caras Galadhon is not moved.
+
+## Note 2026-12-30
+
+Measured 2026-12-30 (storage/topics/galadhon-road-1230): road and hedge gap at 0, walk to +5.25 (through the thicket), bridge at +8, on the cell line where a road cannot go. Way chosen by the House kit lead under the user's "bend the road, leave the city in place": road, gap and walk go to about +5.25, and only the near end of the white bridge swings over to meet them; gate, wall and city keep their place.
