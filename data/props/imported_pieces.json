@@ -12619,9 +12619,9 @@
 		},
 		"vis612_woven_rug_floor": {
 			"path": "res://assets/props/meshy-visuals-b1/Woven_Rug_Floor.glb",
-			"width": 0.9487,
-			"depth": 0.5728,
-			"height": 0.0161,
+			"width": 0.9464,
+			"depth": 0.5689,
+			"height": 0.016,
 			"centre": true,
 			"kit": "visuals-batch1",
 			"item": 3,

@@ -31531,13 +31531,13 @@
 				},
 				{
 					"path": "assets/props/meshy-visuals-b1/Woven_Rug_Floor.glb",
-					"bytes": 265464,
-					"sha256": "560c0cd873954cad5c475143b710ad56563f458ed29686039b8612a6794a4ca6"
+					"bytes": 319248,
+					"sha256": "41f36a16f1e6865177f024cb7945502d8b7c0a1360fd6e252497e294f8f5f8ee"
 				},
 				{
 					"path": "assets/props/meshy-visuals-b1/Woven_Rug_Floor_Image_0.jpg",
-					"bytes": 166113,
-					"sha256": "2952aad9a4f4c682940c1f5726ef22d079929703b66bd6322cfba4231a7078a4"
+					"bytes": 255582,
+					"sha256": "2ab59b4fd7f3645a097c0ce6d278ee1c05fd384365b6b18c56abe218224c770f"
 				}
 			]
 		},
