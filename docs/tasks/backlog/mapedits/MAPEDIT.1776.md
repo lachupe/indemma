@@ -136,3 +136,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1776.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Note 2026-12-30
+
+Decision recorded in ADR 0606: opening the inventory is the player's own command and both lists are read once after login. Code on branch fix/reports-red-1230, not yet run in Godot.
