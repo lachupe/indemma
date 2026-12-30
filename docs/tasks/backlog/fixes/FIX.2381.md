@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "In 4020 the floor is open over the way down with nothing found; 3852 alone shows nothing"}
+topic_plan: "self"
+fast_check: "a smoke on CaveSecretFaces for 4020 down"
+deep_check: "pictures of 4020, nothing found and all found"
 ---
 
 # FIX.2381 — A cave floor stays whole over a way down that is open to see from above
@@ -21,8 +24,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In 4020 the floor is open over the way down to 3852 with nothing found.
+- A player who has only been in 3852 is shown nothing of the way up.
 
 ## Validation
 
