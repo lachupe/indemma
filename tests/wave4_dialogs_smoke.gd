@@ -540,6 +540,7 @@ func check_window_link() -> void:
 	state.update_room_fixtures(ground)
 	ground.free()
 	dialogs.open_reader()
+	link.terminal_output.emit("Board\n24+ : Note (Nob)\no HP:Fine>", "mud", true)
 	var room := dialogs.room_reader
 	room.board_query.text = "#24"
 	room.board_go.pressed.emit()

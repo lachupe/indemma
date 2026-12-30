@@ -152,6 +152,7 @@ func _init() -> void:
 
 	foot = HudStyle.window_foot([])
 	foot.custom_minimum_size.y = WindowShell.FOOT_HEIGHT
+	foot.visible = false
 	status.name = "Status"
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -166,6 +167,7 @@ func _init() -> void:
 	freshness_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	freshness_line.mouse_filter = Control.MOUSE_FILTER_STOP
 	freshness_line.visible = false
+	freshness_line.visibility_changed.connect(_sync_foot_visibility)
 	var gap_idx: int = foot.get_node("Gap").get_index()
 	foot.add_child(status)
 	foot.move_child(status, gap_idx)
@@ -779,10 +781,15 @@ func button_for(command: String) -> Button:
 	var found: Array = buttons.get(command, [])
 	return found[0] if not found.is_empty() else null
 
+func _sync_foot_visibility() -> void:
+	if foot != null:
+		foot.visible = status.visible or freshness_line.visible
+
 func say(text: String, colour: Color = HudStyle.ink(null, &"text_dim")) -> void:
 	status.text = text
 	status.visible = not text.is_empty()
 	status.add_theme_color_override("font_color", colour)
+	_sync_foot_visibility()
 
 func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes: CharModes = null) -> void:
 	var said := func(key: String) -> Variant: return sheet.value(key) if sheet != null else null
@@ -1083,6 +1090,7 @@ func say_freshness() -> void:
 	freshness_line.text = ("Out of date: %s" % ", ".join(old)) if not old.is_empty() else ""
 	freshness_line.tooltip_text = freshness_line.text
 	freshness_line.visible = not old.is_empty()
+	_sync_foot_visibility()
 
 func set_part(id: String, lines: PackedStringArray, freshness: String) -> void:
 	texts[id] = "\n".join(lines)

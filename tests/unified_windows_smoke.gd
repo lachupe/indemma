@@ -98,8 +98,8 @@ func run() -> void:
 	var feed := CommsFeed.new(null)
 	root.add_child(feed)
 	comms.bind(feed)
-	feed.record("tell", "Elrond", "Meet at the ford")
-	feed.record("say", "Gimli", "Ready my axe")
+	feed.on_speech({"tag": "tell", "text": "Elrond tells you 'Meet at the ford'"})
+	feed.on_speech({"tag": "say", "text": "Gimli says 'Ready my axe'"})
 	comms.refresh_button.pressed.emit()
 	await settle(1)
 	check(comms_sent.is_empty(), "CommsDrawer header refresh is local-only (zero MUME traffic)")
@@ -165,5 +165,8 @@ func _check_shell_contract(label: String, win: Control) -> void:
 	for foot_node: Node in found_feet:
 		var foot_box: HBoxContainer = foot_node as HBoxContainer
 		check(foot_box.get_node_or_null("Gap") != null, "%s footer has a Gap spacer" % label)
-		check(head.get_global_rect().position.y <= foot_box.get_global_rect().position.y + 0.5,
-			"%s header stands above footer" % label)
+		if head.get_parent() == foot_box.get_parent():
+			check(head.get_index() < foot_box.get_index(), "%s header precedes footer in tree" % label)
+		if foot_box.visible:
+			check(head.get_global_rect().position.y <= foot_box.get_global_rect().position.y + 0.5,
+				"%s header stands above footer" % label)
