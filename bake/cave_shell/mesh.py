@@ -1517,7 +1517,7 @@ def hollow_behind(f, line, runs):
 
 
 def flat_back(along, _h):
-    return np.zeros(np.shape(along))
+    return np.full(np.shape(along), JAMB_OFF)
 
 
 def jambs(f, seed=SEED, wall=None, cuts=()):
@@ -1569,7 +1569,9 @@ def jambs(f, seed=SEED, wall=None, cuts=()):
             px, py = line.at(along, OPEN_NEAR)
             roof = roof_at(px, py) + LINTEL_LAP
             foot = np.minimum(water_bed(f, px, py, ground_at(px, py)), built.floor) - SINK
-            crown = np.clip(rock_top(f, px, py, f(px, py), seed)[0] + JAMB_OVER, foot, roof)
+            top = rock_top(f, px, py, f(px, py), seed)[0] + JAMB_OVER
+            roof = np.clip(roof, foot, np.maximum(over, top))
+            crown = np.clip(top, foot, roof)
             v, tri = rock_face(line, along, foot, crown, LOW_ROWS, flat_back)
             low = added(low, v, tri[:, ::-1])
             if (roof > crown + 1e-3).any():
