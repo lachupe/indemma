@@ -14,11 +14,12 @@ track: "Bugfixing"
 topic_plan: "self"
 fast_check: "offline measure of the model against the ground and the opening, and the gem tests"
 deep_check: "the request camera and 8345 facing west after the bake"
-implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
 stage: "in-progress"
 branch: "mapedit/1814-wolf-gate-1230"
 worktree: "mume3d-me-wolfgate"
 assignment: {"session": "2e348d3e-1bd7-53f9-a43e-a98404ee970d", "name": "Mapedit and small map fixes", "machine": "archalpha", "worktree": "mume3d-me-wolfgate", "branch": "mapedit/1814-wolf-gate-1230", "started": "2026-12-30T20:47:03Z"}
+implementers: ["2e348d3e-1bd7-53f9-a43e-a98404ee970d", "Mapedit and small map fixes"]
+review: {"reviewer": "a9e353125b4e8cc32", "model": "opus", "day": "2026-12-30", "sha": "cd9a44e47621", "verdict": "land", "check": ["test_land_rock_surfaces.py"], "source": "<storage>/topics/mapfix-1230/review-1814.md", "topic": {}, "recorded_by": "2e348d3e-1bd7-53f9-a43e-a98404ee970d"}
 ---
 
 # MAPEDIT.1814 — wolfgate needs to be a bit smaller, i would even say, inverted over Y axis, so that it is not that p
@@ -183,3 +184,14 @@ Unverified: the look after a bake, and the tone against the cliff (about 15% lig
 ## User's word 2026-12-30 on the picture
 
 Shown the before and after drawing (wolf-gate-1814-new.png) and asked about the store and the handover, the user: "Land new wolf gate".
+
+## Independent review 2026-12-30 · cd9a44e47621 · a9e353125b4e8cc32
+
+- reviewer: a9e353125b4e8cc32
+- model: opus
+- day: 2026-12-30
+- sha: cd9a44e47621
+- verdict: land
+- check: test_land_rock_surfaces.py
+- source: <storage>/topics/mapfix-1230/review-1814.md
+- recorded_by: 2e348d3e-1bd7-53f9-a43e-a98404ee970d
