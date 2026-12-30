@@ -72,3 +72,7 @@ can serve all: a tree in the room's objects, and what is on it now.
 - Does the bake draw the three mapped oaks permanently? Then the tree shows when it is not there, and only a bake changes that.
 - Which other tree lines come and go.
 - How a sighting is shown to the player (map mark, list or message).
+
+## Sprawling, twisted tree: left open 2026-12-30
+
+Asked whether it is a creature or an object, the user said: "I dont remember, i think a mob, but drop it for now". Nothing is filed for it either way; do not ask again unless new evidence comes in.
