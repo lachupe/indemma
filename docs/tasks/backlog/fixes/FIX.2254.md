@@ -10,11 +10,12 @@ verification: {"scenario": "A water room's answer is the same whatever room is a
 topic_plan: "self"
 fast_check: "test_room_facts"
 deep_check: "room_sky_smoke"
-implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
 stage: "in-progress"
 branch: "fix/2254-water-body-1230"
 worktree: "mume3d-hs-models"
 assignment: {"session": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "name": "Hardening", "machine": "archalpha", "worktree": "mume3d-hs-models", "branch": "fix/2254-water-body-1230", "started": "2026-12-30T18:56:40Z"}
+implementers: ["46f91bd7-5e26-53a3-a65b-c0a9a926bf40", "Hardening"]
+review: {"reviewer": "indemma-reviewer (fresh agent)", "day": "2026-12-30", "sha": "0c034a0eb269", "verdict": "land", "check": ["test_room_facts.py", "room_sky_smoke"], "remaining": "a look at room 112397 after the bake", "source": "<storage>/topics/hardening-1230/review-FIX.2254.md", "topic": {}, "recorded_by": "46f91bd7-5e26-53a3-a65b-c0a9a926bf40"}
 ---
 
 # FIX.2254 — Whether a water room lies under rock depends on which room is asked first, where ways lead one way
@@ -68,3 +69,14 @@ Found while measuring PERF.303 (independent review, 29 Dec). SkyRule.sunless_wat
 ## Note 2026-12-29
 
 State 2026-12-29 16:15: tip 5ce9636cab07b1e40352424cc6ed7f1aadc515aa (the reviewed 70a22df1e5 and one empty commit with the mirror line). Review LAND. Landing gate PASSED in 322 s: 5 of 5 Godot parts, 40 Python modules; needs a bake. waterfront_smoke with the map: 221 checks ok. handover_check REFUSED: 111 commits behind main, and the store. Not handed over on purpose: it is for the bake after 29 December, so merge main once that landing is in, pull the store, import, gate again, then hand over. After the bake: a look at 112397.
+
+## Independent review 2026-12-30 · 0c034a0eb269 · indemma-reviewer (fresh agent)
+
+- reviewer: indemma-reviewer (fresh agent)
+- day: 2026-12-30
+- sha: 0c034a0eb269
+- verdict: land
+- check: test_room_facts.py, room_sky_smoke
+- remaining: a look at room 112397 after the bake
+- source: <storage>/topics/hardening-1230/review-FIX.2254.md
+- recorded_by: 46f91bd7-5e26-53a3-a65b-c0a9a926bf40
