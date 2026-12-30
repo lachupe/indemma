@@ -1,13 +1,15 @@
 ---
 id: "FIX.2351"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "House kit track"
+user_word: {"quote": "IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.", "day": "2026-12-30", "source": "House kit session, chat", "recorded_by": "bc410bdf-7d74-5f6b-bc84-caa0fd7f992c"}
+closed: "2026-12-31"
 ---
 
 # FIX.2351 — The village well's model is ugly and needs a better one (havens_osse_well)
@@ -54,3 +56,9 @@ Split from MAPEDIT.1765 (the reporter, 2026-12-29: "standing riiight in the very
 ## Note 2026-12-31
 
 31 Dec, seen in the game on world-dbe85e8a: Osse's Well at 1669 draws the new carved stone well with windlass, rope and bucket, from the eyes and from above; the ugly model is gone. Pictures: storage/topics/after-bake1230e/d-tickets.jpg.
+
+## Closed by the user, 2026-12-30
+
+> IF house kit already adjusted some place and landed. And there is a ticket about this place - close it.
+
+Source: House kit session, chat. Recorded by bc410bdf-7d74-5f6b-bc84-caa0fd7f992c.
