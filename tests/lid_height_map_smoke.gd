@@ -45,9 +45,12 @@ func run() -> void:
 			if cluster.is_empty():
 				continue
 			lids += 1
+			var drawn: Dictionary = BuildingIndex.cluster_of(laid.catalogue, str(cluster["anchor"]))
+			var model: String = MapRoof.named_model_of(drawn)
+			if HouseKitCrown.is_plan(model):
+				cluster = cluster.merged({"roof": drawn["roof"]}, true)
 			var placed: Transform3D = LidPlacement.of_house(laid.catalogue, cluster, layout.frame_of(str(cluster["anchor"])), Vector3i.ZERO)
 			var lid_scale: float = placed.basis.get_scale().y
-			var model: String = MapRoof.named_model_of(cluster)
 			if HouseKitCrown.is_plan(model) and not own_gaps.has(model):
 				own_gaps[model] = _roof_gap(TypedRead.dict_of(JsonFile.fixed(model)))
 			var has_own: bool = own_gaps.has(model) and not is_nan(own_gaps[model])
