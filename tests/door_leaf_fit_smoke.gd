@@ -228,6 +228,7 @@ func leaf_middle(way: WayObject) -> Vector3:
 func check_leaves_turn_away() -> void:
 	for far_frame: String in ["world", "space:behind"]:
 		var map := MapCatalogue.new()
+		map.set_meta(WayRecords.HELD, WayRecords.new())
 		var views: Array[MapRoomView] = []
 		for place: Array in [["90", 0.0], ["91", 4.0]]:
 			map.room_table.add({"room_id": place[0], "map_position_enu": [int(place[0]), 0, 0]})
@@ -240,7 +241,12 @@ func check_leaves_turn_away() -> void:
 		row["faces"]["b"]["frame"] = far_frame
 		var doors := WayFixture.FakeDoors.new()
 		var ways: Array[WayObject] = [hung_side(views[0], map, doors, row, "a"), hung_side(views[1], map, doors, row, "b")]
-		var shut: Array[Vector3] = [leaf_middle(ways[0]), leaf_middle(ways[1])]
+		if far_frame == "world":
+			check(WayObject.hung_leaves(ways[1]).is_empty(), "far frame world: the two copies share one leaf")
+			ways.resize(1)
+		var shut: Array[Vector3] = []
+		for way: WayObject in ways:
+			shut.append(leaf_middle(way))
 		for body: Array in [["90", "east", 1.0], ["91", "west", -1.0]]:
 			var key: String = WayFixture.DoorStateScript.key_of(map, body[0])
 			doors.open(key, body[1], true)
@@ -252,8 +258,7 @@ func check_leaves_turn_away() -> void:
 		if far_frame == "world":
 			for view: MapRoomView in views:
 				WayObject.hold_open(view, true, "91")
-			check(leaf_middle(ways[0]).x < shut[0].x - 0.1 and leaf_middle(ways[1]).x < shut[1].x - 0.1,
-				"held open from room 91 both copies open away from it")
+			check(leaf_middle(ways[0]).x < shut[0].x - 0.1, "held open from room 91 the shared leaf opens away from it")
 		for view: MapRoomView in views:
 			root.remove_child(view)
 			view.free()
