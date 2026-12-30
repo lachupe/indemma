@@ -211,26 +211,35 @@ def open_height(row):
 
 def frames_of(rows, looks, rows_table=None):
     """Each seated mouth's frame (pick(): the model and its scale by the mouth's kind, its pocket and its style), by "room:side"; and the seated mouths no model fits ("frame: none fits", the game draws the plain frame). `looks`: way key
-    -> its reading (mouth_looks())."""
+    -> its reading (mouth_looks()). Raises where a GREAT_ARCH_KIND way does not seat its arch (arch_missed(): MAPEDIT.1812)."""
     from bake.shared import vocab
     rows_t = table() if rows_table is None else rows_table
     names = vocab.names(4)
     found, none = {}, []
     for r in rows:
-        if "seat" not in r:
-            continue
-        key = "%s:%s" % (r["room"], names[r["side"]])
         look = looks.get(r.get("key", ""), {})
         styled = style(look)
+        if "seat" not in r:
+            if styled == GREAT_ARCH_KIND:
+                raise arch_missed(r, names, r.get("unlaid") or r.get("unseated") or r.get("skipped") or "no seat")
+            continue
+        key = "%s:%s" % (r["room"], names[r["side"]])
         from bake.planes import mouth_sunk
         got = {"bare": [mouth_sunk.WIDTH, open_height(r)], "open": True} if r.get("bare") else \
             pick(rows_t, r.get("value", ""), r["room"], frame_face(r), bool(r.get("crawl")), styled, r.get("face_top") is None,
                  r.get("framed"), r.get("frame_first"), r.get("fill"), r.get("run"))
+        if styled == GREAT_ARCH_KIND and not any(row["id"] == (got or {}).get("model") and styled in row.get("kinds", ()) for row in rows_t):
+            raise arch_missed(r, names, "a face %.2f high gives %s" % (frame_face(r), got))
         if got is None:
             none.append(key)
         else:
             found[key] = got
     return dict(sorted(found.items())), sorted(none)
+
+
+def arch_missed(row, names, why):
+    """The error of a great arch's mouth that would stand without its arch: a natural rock frame or nothing in a dwarven front."""
+    return RuntimeError("mouth %s:%s must seat the dwarven great arch: %s" % (row.get("room"), names[row["side"]], why))
 
 
 def half_of(frame, rows=None):

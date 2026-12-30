@@ -549,7 +549,7 @@ func build_lamp() -> void:
 	var lamp := OmniLight3D.new()
 	lamp.name = "RoomLamp"
 	var at: Vector3 = settings["position"]
-	if has_meta(DrawnGround.WALKED_FLOOR) or (lamp_source != null and sky != BakedRooms.ROOFED):
+	if has_node(HallStair.NODE) or (lamp_source != null and sky != BakedRooms.ROOFED):
 		at.y += DrawnGround.in_room(self, at)
 	lamp.position = at
 	lamp.light_color = settings["color"]

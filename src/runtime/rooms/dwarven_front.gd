@@ -14,6 +14,7 @@ const PROUD := 0.05
 const JOINT := 0.03
 const SILL := 0.05
 const ARCH_SHADE := 0.72
+const LAP := 0.05
 
 static func close(ceiling: MeshInstance3D, view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, plan: Dictionary) -> void:
 	var painted := bool(plan.get("painted", false))
@@ -24,15 +25,22 @@ static func close(ceiling: MeshInstance3D, view: MapRoomView, catalogue: MapCata
 	tool.set_uv(RoomCeiling.swatch(str(plan["family"])))
 	var built := false
 	var stair := HallStair.of(catalogue, view.id) if GradedHall.stepped(catalogue, view.id) else {}
+	var over := 0.0
 	for side: int in 4:
 		var world_side := posmod(side - int(plan["turn"]), 4)
 		var other := RoomCeiling.beside_one(catalogue, view.id, world_side)
 		var open := not other.is_empty() and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN
+		if not stair.is_empty() and not open and not other.is_empty():
+			built = step_back(tool, catalogue, overlay, view.id, other, plan, side) or built
 		if not painted and not open:
 			continue
 		if open and not stair.is_empty():
 			built = true
-			beside_the_arch(tool, plan, side, stair, "%s:%s" % [other, Grid.SIDES[(world_side + 2) % 4]], catalogue)
+			var way := "%s:%s" % [other, Grid.SIDES[(world_side + 2) % 4]]
+			beside_the_arch(tool, plan, side, stair, way, catalogue)
+			var standing := stonework(catalogue, way)
+			if standing > 0.0:
+				over = maxf(over, standing + LAP - float(plan["edge"]) * float(plan["scale"]))
 			continue
 		if not inside_the_hall(view.id, catalogue, overlay, plan, side):
 			built = true
@@ -49,6 +57,8 @@ static func close(ceiling: MeshInstance3D, view: MapRoomView, catalogue: MapCata
 	node.material_override = RoomCeiling.material_for(view, plan)
 	DrawReach.none(node)
 	ceiling.add_child(node)
+	if over > 0.0:
+		HallStair.crest(ceiling, stair, float(plan["edge"]) * float(plan["scale"]), over)
 
 static func beside_the_arch(tool: SurfaceTool, plan: Dictionary, side: int, stair: Dictionary, way: String,
 		catalogue: MapCatalogue) -> void:
@@ -61,11 +71,55 @@ static func beside_the_arch(tool: SurfaceTool, plan: Dictionary, side: int, stai
 	var head := minf(arch.y / float(plan["scale"]), top)
 	var gates := TypedRead.arr(plan, "gates")
 	var uv := RoomCeiling.swatch(str(plan["family"]))
+	var out := BED + half
+	jambs(tool, gates, normal, out, centre, Vector2(arch.x, head), top, uv)
+	var under := minf(top, float(plan["edge"]) + LAP)
+	jambs(tool, gates, -normal, -out, centre, Vector2(arch.x, minf(head, under)), under, uv)
+
+static func jambs(tool: SurfaceTool, gates: Array, facing: Vector3, out: float, centre: float, arch: Vector2, top: float,
+		uv: Vector2) -> void:
+	var half := Grid.SIZE * 0.5
 	var rise := Vector2(-SILL, top)
-	flat(tool, gates, normal, BED + half, Vector2(-half - PROUD, centre - arch.x), rise, ARCH_SHADE, uv)
-	flat(tool, gates, normal, BED + half, Vector2(centre + arch.x, half + PROUD), rise, ARCH_SHADE, uv)
-	if head < top:
-		flat(tool, gates, normal, BED + half, Vector2(centre - arch.x, centre + arch.x), Vector2(head, top), ARCH_SHADE, uv)
+	flat(tool, gates, facing, out, Vector2(-half - PROUD, centre - arch.x), rise, ARCH_SHADE, uv)
+	flat(tool, gates, facing, out, Vector2(centre + arch.x, half + PROUD), rise, ARCH_SHADE, uv)
+	if arch.y < top:
+		flat(tool, gates, facing, out, Vector2(centre - arch.x, centre + arch.x), Vector2(arch.y, top), ARCH_SHADE, uv)
+
+static func step_back(tool: SurfaceTool, catalogue: MapCatalogue, overlay: MapOverlay, id: String, other: String,
+		plan: Dictionary, side: int) -> bool:
+	var theirs := RoomCeiling.outline_of(catalogue, overlay, other)
+	var climb := RoomCeiling.floor_of(catalogue, other) - RoomCeiling.floor_of(catalogue, id) \
+		+ GradedHall.side_rise(catalogue, other, (side + 2) % 4) - GradedHall.side_rise(catalogue, id, side)
+	var scale := float(plan["scale"])
+	var top := ((float(theirs["edge"]) + float(theirs["rise"])) * MapLayout.room_scale(catalogue.layout, other) + climb) / scale \
+		+ RoomCeiling.FACE_OVER
+	if top <= crown(plan) + RoomCeiling.FACE_OVER:
+		return false
+	var half := Grid.SIZE * 0.5
+	var normal: Vector3 = RoomCeiling.NORMALS[side]
+	var along := Vector3(absf(normal.z), 0.0, absf(normal.x))
+	var bed := normal * (half + BED)
+	var uv := RoomCeiling.swatch(str(plan["family"]))
+	for course: int in RoomCeiling.COURSES:
+		var from := -half + Grid.SIZE * course / RoomCeiling.COURSES
+		var to := -half + Grid.SIZE * (course + 1) / RoomCeiling.COURSES
+		var first := bed + along * from
+		var second := bed + along * to
+		var low := height(plan, first.x, first.z) - LAP
+		var high := height(plan, second.x, second.z) - LAP
+		RoomCeiling.quad(tool, first + Vector3.UP * low, second + Vector3.UP * high, second + Vector3.UP * top,
+			first + Vector3.UP * top, -normal, Color(ARCH_SHADE, ARCH_SHADE, ARCH_SHADE), uv)
+	return true
+
+static func stonework(catalogue: MapCatalogue, way: String) -> float:
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
+	var frame: Dictionary = TypedRead.dict(TypedRead.dict(seats as Dictionary, "frames"), way) if seats is Dictionary else {}
+	var row := MouthFrame.row_of(TypedRead.text(frame, "model"))
+	var scale := TypedRead.arr(frame, "scale")
+	var bounds := TypedRead.dict(row, "bounds")
+	if bounds.is_empty() or scale.size() != 3:
+		return 0.0
+	return (float(TypedRead.arr(bounds, "y")[1]) - TypedRead.num(TypedRead.dict(row, "opening"), "sill")) * float(scale[1])
 
 static func arch_of(catalogue: MapCatalogue, way: String) -> Vector2:
 	var seats: Variant = KeptClear.mouth_seats(catalogue)

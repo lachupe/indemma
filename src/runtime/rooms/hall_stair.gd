@@ -1,6 +1,8 @@
 class_name HallStair
 extends RefCounted
 
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+
 const NODE := "HallStair"
 const RECORD := "sr"
 const TINT := "f6f1df"
@@ -11,6 +13,12 @@ const KERB_HIGH := 0.25
 const PAVING := 0.06
 const JOINT := 0.03
 const NOSING := 0.05
+const INTO_WALL := 0.25
+const SIDE_SHADE := 0.72
+const CREST_RAMP := 2.0
+const CREST_AHEAD := 1.0
+const CREST_SPAN := 1.0
+const CREST_UNDER := 0.01
 
 
 static func of(catalogue: MapCatalogue, id: String) -> Dictionary:
@@ -46,15 +54,21 @@ static func middle(stair: Dictionary) -> float:
 
 
 static func walked(local: Vector3, stair: Dictionary) -> float:
+	if on_kerb(stair, local):
+		return ramp(stair, local.x) + KERB_HIGH
 	if within(stair, "stair", local.z):
 		for flight: Array in stair["flights"]:
 			if local.x >= float(flight[0]) and local.x < float(flight[1]):
 				var going := (float(flight[1]) - float(flight[0])) / int(flight[4])
 				var tread := floori((local.x - float(flight[0])) / going)
 				return tread_top(stair, flight, tread)
-	elif not within(stair, "road", local.z):
-		return ramp(stair, local.x)
 	return ramp(stair, local.x) + LIFT
+
+
+static func on_kerb(stair: Dictionary, local: Vector3) -> bool:
+	var flights: Array = stair["flights"]
+	return local.z > float(stair["kerb"][0]) and local.z < float(stair["kerb"][1]) \
+		and local.x >= float(flights.front()[0]) and local.x < float(flights.back()[1])
 
 
 static func tread_top(stair: Dictionary, flight: Array, tread: int) -> float:
@@ -112,13 +126,44 @@ static func build(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	root.add_child(stone)
 
 
+static func crest(node: Node3D, stair: Dictionary, spring: float, over: float, into: Transform3D = Transform3D.IDENTITY) -> void:
+	var place := into * node.transform
+	var held := node as MeshInstance3D
+	if held != null and held.mesh != null:
+		held.mesh = crested(held.mesh, stair, spring, over, place)
+	for child: Node in node.get_children():
+		if child is Node3D:
+			crest(child as Node3D, stair, spring, over, place)
+
+
+static func crested(mesh: Mesh, stair: Dictionary, spring: float, over: float, place: Transform3D) -> ArrayMesh:
+	var full := float(stair["landings"].back()[0]) - CREST_AHEAD
+	var back := place.affine_inverse()
+	var result := ArrayMesh.new()
+	for surface: int in mesh.get_surface_count():
+		var primitive := GpuReadback.surface_primitive(mesh, surface)
+		var arrays := GpuReadback.arrays(mesh, surface).duplicate(true)
+		if primitive == Mesh.PRIMITIVE_TRIANGLES:
+			arrays = RoomCeiling.finer(arrays, CREST_SPAN)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for index: int in points.size():
+			var seen := place * points[index]
+			if seen.y > spring - CREST_UNDER:
+				seen.y += over * clampf((seen.x - full + CREST_RAMP) / CREST_RAMP, 0.0, 1.0)
+				points[index] = back * seen
+		arrays[Mesh.ARRAY_VERTEX] = points
+		GpuReadback.add_held(result, primitive as Mesh.PrimitiveType, arrays)
+		result.surface_set_material(surface, mesh.surface_get_material(surface))
+	return result
+
+
 static func treads(view: MapRoomView, stair: Dictionary) -> MeshInstance3D:
 	var part := KitStair.step_of(view.stair_kit())
 	var nose := KitStair.number("in_rooms", "nose")
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var south := float(stair["stair"][1])
-	var wide := south - float(stair["stair"][0])
+	var wide := south + INTO_WALL - float(stair["stair"][0])
 	var pieces := maxi(1, roundi(wide / PIECE))
 	for flight: Array in stair["flights"]:
 		var going := (float(flight[1]) - float(flight[0])) / int(flight[4])
@@ -128,7 +173,7 @@ static func treads(view: MapRoomView, stair: Dictionary) -> MeshInstance3D:
 			var riser := float(flight[0]) + going * tread
 			for piece: int in pieces:
 				var size := Vector3(wide / pieces, rise + UNDER, going + nose)
-				KitStair.lay_block(tool, part, AABB(Vector3(-south + size.x * piece, top - size.y, riser - nose), size))
+				KitStair.lay_block(tool, part, AABB(Vector3(-south - INTO_WALL + size.x * piece, top - size.y, riser - nose), size))
 	var node := MeshInstance3D.new()
 	node.name = "Treads"
 	node.mesh = GpuReadback.made(tool)
@@ -151,11 +196,20 @@ static func paving(stair: Dictionary) -> ArrayMesh:
 			slab(tool, stair, from, from + 1.0, stair["road"], LIFT - PAVING, LIFT, shade, 2)
 		if from >= float(flights.front()[0]) and from < float(flights.back()[1]):
 			slab(tool, stair, from, from + 1.0, stair["kerb"], -UNDER, KERB_HIGH, 0.88, 1)
+		for beside: Array in beside_the_way(stair):
+			var parts := maxi(1, roundi((float(beside[1]) - float(beside[0])) / PIECE))
+			slab(tool, stair, from, from + 1.0, beside, LIFT - PAVING, LIFT, SIDE_SHADE, parts)
 	for landing: Array in stair["landings"]:
 		var strip: Array = across_all(stair) if at_the_end(landing) else stair["stair"]
 		var pieces := maxi(1, roundi((float(strip[1]) - float(strip[0])) / PIECE))
 		slab(tool, stair, float(landing[0]), float(landing[1]), strip, LIFT - PAVING, LIFT, 0.95, pieces)
 	return GpuReadback.made(tool)
+
+
+static func beside_the_way(stair: Dictionary) -> Array:
+	var way := across_all(stair)
+	var half := Grid.SIZE * 0.5
+	return [[-half, way[0]], [way[1], half]].filter(func(strip: Array) -> bool: return float(strip[1]) > float(strip[0]))
 
 
 static func at_the_end(landing: Array) -> bool:

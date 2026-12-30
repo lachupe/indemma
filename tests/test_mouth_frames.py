@@ -8,6 +8,7 @@ whose every model would stand proud of its knoll a bare opening under its face.
 
     python3 -m unittest tests/test_mouth_frames.py
 """
+import json
 import os
 import sys
 import unittest
@@ -91,6 +92,26 @@ class MouthFrames(unittest.TestCase):
         got = mf.pick(rows, "rock_face", "1", 12.0, styled=mf.style(look))
         self.assertEqual(got, {"model": "dwarven_great_arch", "scale": [1.8, 1.8, 1.8]})
         self.assertNotEqual(mf.pick(rows, "rock_face", "1", 6.0, styled=mf.style(look))["model"], got["model"], "never proud of its face")
+
+    def test_the_arch_west_of_room_87_is_seated_or_the_bake_fails(self):
+        found = []
+
+        def keep(entry):
+            if entry.get("room") == 87 and entry.get("side") == "w":
+                found.append(entry)
+            return entry
+
+        with open(os.path.join(ROOT, "data", "overlays", "instances_hand.json")) as handle:
+            json.load(handle, object_hook=keep)
+        hand = next(entry for entry in found if entry.get("kind") == "archway")
+        looks = {"way": dict(hand, culture="dwarven")}
+        self.assertEqual(mf.style(looks["way"]), mf.GREAT_ARCH_KIND)
+        laid = {"room": "87", "side": "w", "key": "way", "value": "rock_face", "seat": [8.0, 0.0], "face_top": 9.0}
+        frames, _none = mf.frames_of([laid], looks)
+        self.assertEqual([got["model"] for got in frames.values()], ["dwarven_great_arch"])
+        for low in (dict(laid, face_top=7.0), dict(laid, bare=True), {k: v for k, v in laid.items() if k != "seat"}):
+            with self.assertRaisesRegex(RuntimeError, "must seat the dwarven great arch"):
+                mf.frames_of([low], looks)
 
     def test_a_frame_wider_than_the_pocket_gets_a_pocket_of_its_own_opening(self):
         rows = mf.table()

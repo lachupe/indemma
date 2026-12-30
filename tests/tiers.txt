@@ -627,6 +627,7 @@ link_transports_smoke fast own
 position_sync_smoke fast own
 play_updates_smoke fast
 ceiling_halls_smoke fast
+hall_stair_smoke fast
 pack_loader_smoke fast
 auto_gate_smoke fast
 ways_climb_smoke map
