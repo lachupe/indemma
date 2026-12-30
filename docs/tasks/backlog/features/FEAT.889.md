@@ -186,3 +186,7 @@ The architect, 30 December (523ef59e6987): the Gate passes for massing and legib
 ## Note 2026-12-30
 
 Second review of both halls, 30 December (storage/moria-walls-1230/review-first-2.md): ready for the engine run, nothing blocking. Its two small findings (a pier without a stump, no check of the swap) mended after it. Running both smokes, then one picture run for both halls.
+
+## Note 2026-12-30
+
+Both hall smokes pass in the engine @ fa5dbef53e (First Hall 33 checks, 35,664 triangles; Gate 35 checks, 69,731 with the cut piers counted). One picture run for both is queued; after it Moria captures pause until the architect releases the slot (89711f2f0257).
