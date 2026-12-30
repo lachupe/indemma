@@ -10,6 +10,7 @@ verification: {"scenario": "A way across flags, marble and dwarven floors shows 
 topic_plan: "self"
 fast_check: "floor_pictures_smoke"
 deep_check: "landing gate"
+track: "Bugfixing"
 ---
 
 # FIX.2372 — A paved way across flags, marble or dwarven floors may show as a dark band
