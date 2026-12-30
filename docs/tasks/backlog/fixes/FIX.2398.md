@@ -12,36 +12,18 @@ verification: {}
 # FIX.2398 — Black pit at the south-west corner of the dug-in hut of 2005, seen from 2016
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: the 2016 half of FIX.2258, split off on 2026-12-30; its 580 half is cured on fix/2240-2258-stairs-patches-1230.
+Outcome: no black faces and no one-point ridge beside the hut dug into the slope west of 2005 ("chalkstone").
+Cause: the rock border ridge on 2004's closed south side is cut from both sides by the step 2004|2005 and by the hut's terrace (bake/planes/building_fronts.py). surface_blades lets blades down before the planes stage, so what the planes stage leaves is never let down. Why the client draws the two faces pure black is not known.
+Constraints: a second blade pass over the whole map would move land in up to 1113 cells and take ridges the words ask for: a design choice, not to be built without a decision. Narrow option: only within 4 points of a laid house front (12 fronts).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From 2016 at the camera of FIX.2258 the hut's south-west corner shows no black face and no pit.
+- Ridges asked for by the rooms' words stay as they are elsewhere.
 
-## Validation
+Capture rooms: 2016 2005 2004
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+## Evidence
 
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+- <storage>/topics/mapfix-1230/2240-2258.md, part "2016", and work/blades.py there.
