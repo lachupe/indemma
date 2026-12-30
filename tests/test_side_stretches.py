@@ -386,6 +386,15 @@ class ThinRooms(unittest.TestCase):
         inward = dict(out, **{e["key"]: heap(0.0, 1.0, -0.1, 0.12, axis="y")})
         self.assertEqual(sorted(st.one_lines(rs, by, inward)), sorted(by))
 
+    def test_one_stone_standing_over_the_other_line_joins_nothing_a_course_does(self):
+        boulder = P(0.3, 0.4, ar=0.05)
+        boulder.wr = 0.15 * CELL
+        ps = {self.n["key"]: heap(0.2, 0.8, 0.4, 0.02) + [boulder], self.s["key"]: heap(0.2, 0.8, 0.3, 0.02)}
+        self.assertEqual(st.one_lines(self.rs, self.by, ps), {})
+        for p in ps[self.n["key"]]:
+            p.wr = 0.15 * CELL
+        self.assertEqual(sorted(st.one_lines(self.rs, self.by, ps)), sorted(self.by))
+
     def test_the_join_is_the_keys_never_their_whole_lines(self):
         """A key elsewhere on a joined line keeps its own: the sides of a room a cell deep further along stay two lines (the first trial
         joined whole lines, and a room's north and south a cell apart ceded one to the other)."""
