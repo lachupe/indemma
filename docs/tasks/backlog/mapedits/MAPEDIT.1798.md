@@ -8,9 +8,12 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dfe58a78c4ce498b3feeb1f65489cd76"
 requested_at: "2026-12-30T00:27:00Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 reporter: "86c4c606"
 track: "Hardening"
+verification: {"scenario": "Hover an effect's icon: the tooltip says how long it has been on and about how long is left", "visual": "Seen in the game: the tooltip says how long it has been on and about how long is left"}
+topic_plan: "self"
+fast_check: "effects_strip_smoke"
+deep_check: "tools/quick_gate.sh --landing"
 ---
 
 # MAPEDIT.1798 — dont we have spells timers? Why dont we show them in the tooltip at least?
