@@ -181,7 +181,7 @@ func _init() -> void:
 			_recovery_retry_ms = Time.get_ticks_msec()
 			if _relook.is_empty():
 				finish_container_checks()
-		elif not _recovery_command.is_empty():
+		elif not _recovery_command.is_empty() and _read_command == _recovery_command:
 			if status == "observed" and not _recovery_commands.is_empty() and _recovery_commands[0] == _recovery_command:
 				_recovery_commands.pop_front()
 				if _recovery_commands.is_empty() and not _unverified_tabs:
@@ -214,12 +214,27 @@ func use_classifier(shared: ItemClassifier) -> void: # the session's one table i
 	window.classifier = shared
 	window.doll.classifier = shared
 
+func drop_for_question() -> void:
+	var asked_for: bool = not _queued_move.is_empty() or (not _queued_look.is_empty() and _queued_look_source.is_empty())
+	if not _queued_move.is_empty():
+		if str(_queued_move["target"].get("role", "")) == "give":
+			window.give_receipt.refused("Not sent: MUME asks a question.")
+		_queued_move.clear()
+		model.revert()
+		refresh_if_open()
+	_queued_look = ""
+	if asked_for:
+		window.say("Not sent: MUME asks a question. Answer it, then try again.", HudStyle.ink(null, &"warning"))
+	if operations.has_more():
+		operations.cancel("MUME asks a question: remaining commands cancelled.")
+
 func _ready() -> void:
 	if ctx == null:
 		return
 	if ctx.session.readers != null:
 		window.item_stats = ctx.session.readers.stats()
 		use_classifier(ctx.session.readers.classifier())
+	ctx.session.gate.question_asked.connect(drop_for_question)
 	char_items = ctx.session.readers.char_items
 	# The registry made it; it joins the explorer's features here (a host without add_feature() gets it as a plain child).
 	if char_items.get_parent() == null:
@@ -1059,6 +1074,8 @@ func schedule_recovery(result: String = "", ground_operation: bool = false, open
 	_read_failures = 0
 	_carried_sought = false
 	_automatic_refresh_failed = false
+	if not operations.active:
+		_recovery_command = ""
 	if not window.visible:
 		_recovery_commands.clear()
 		_refresh_due_ms = 0

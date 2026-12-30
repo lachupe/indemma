@@ -11,8 +11,8 @@
 #                         bake's steps whose inputs the drop moved (--bake-manual is refused with it). Refused when a kept branch is built on the dropped one.
 #                         origin/main (when it moved) and the listed branches' new commits (the fixes) are merged on top; --bake-manual
 #                         is refused when main brings commits; the run starts at the
-#                         first phase not done (FIX.1074: <storage>/packages/NAME/phases); when the merge brought new commits, the
-#                         phases after the merge run again. land.sh merges main if it moved, bake/needs.py decides whether that needs
+#                         first phase not done (FIX.1074: <storage>/packages/NAME/phases); when the merge brought new commits, each
+#                         phase after it runs for what they changed (docs/manual/landing.md, "Checks owed"). land.sh merges main if it moved, bake/needs.py decides whether that needs
 #                         a bake (none for a test or docs fix). Without a bake only the tests that failed in the last whole gate of this world run again
 #                         (land.sh --retest, plus --tests=a,b; --all-tests runs every one; --postpone=TEST:TICKET lands with that test
 #                         red, by the user's word); after a bake all tests run once. Then it lands. A bake that failed is kept
@@ -126,7 +126,7 @@ require_landing_tree() {
 [[ ! -d "$wt" ]] || require_landing_tree "$wt"
 storage="$(cd "$here" && python3 tools/store_paths.py storage)"
 log_dir="$storage/packages/$name"
-phases_file="$log_dir/phases" attempt_file="$log_dir/attempt"
+phases_file="$log_dir/phases" attempt_file="$log_dir/attempt" passed_at_file="$log_dir/preflight-at" owed_file="$log_dir/preflight-owed.txt"
 phase_done() { grep -qx "$1" "$phases_file" 2>/dev/null; }
 landed_already() {
   local sha
@@ -149,7 +149,8 @@ if (( dry )); then
   [[ -z "$bake_manual" ]] || git -C "$here" merge-base --is-ancestor origin/main "land/$name" || echo "  2. --bake-manual: REFUSED, origin/main brings commits (a real run exits 5)"
   echo "  3. then land/$name's own tools/land_package.sh goes on, at the first phase not done:"
   echo "     done: $(paste -sd' ' "$phases_file" 2>/dev/null || echo none)"
-  echo "     (a merge that brings new commits runs every phase after it again)"
+  echo "     (a merge that brings new commits runs each phase after it for what they changed; with a kept failed bake only the preflight checks they concern come before the bake)"
+  [[ ! -s "$owed_file" ]] || echo "     owed before the landing: $(wc -l < "$owed_file") preflight parts ($owed_file)"
   echo "  4. main: $(git -C "$here" rev-list --count "land/$name..origin/main") new commit(s) since land/$name (the resume merges them first, before the branches; land.sh merges what moves later)"
   if [[ -d "$wt" ]]; then
     echo "  5. bake/needs.py on the worktree as it stands (land.sh asks again after the merges): $(cd "$wt" && python3 -m bake.needs 2>&1 | head -n 1)"
@@ -494,7 +495,7 @@ switch_to_the_remade() {
     cp "$from/$f" "$log_dir/$f.new" && mv -f "$log_dir/$f.new" "$log_dir/$f" \
       || drop_ends 1 "STOPPED in the switch to the package without $(paste -sd' ' "$from/gone") ($f not written); the next --resume finishes it"
   done
-  rm -f "$phases_file"
+  rm -f "$phases_file" "$passed_at_file"
   mv -T "$from" "$log_dir/drop-switch.done" \
     || drop_ends 1 "STOPPED at the end of the switch to the package without $(paste -sd' ' "$from/gone") ($from cannot be moved away); the next --resume finishes it"
   rm -rf "$log_dir/drop-switch.done"
@@ -610,7 +611,7 @@ if (( ! continuing )); then
     base="$(git merge-base HEAD origin/main)"
   else
     drops=yes
-    rm -f "$log_dir/no-slot" "$log_dir/bake-kept" "$phases_file" "$log_dir/merged" "$log_dir/merged-tips" "$log_dir/dropped" "$log_dir/specs-applied"
+    rm -f "$log_dir/no-slot" "$log_dir/bake-kept" "$phases_file" "$passed_at_file" "$owed_file" "$log_dir/merged" "$log_dir/merged-tips" "$log_dir/dropped" "$log_dir/specs-applied"
     last=""
     was="$(git rev-parse HEAD)"
     git reset -q --hard
@@ -659,11 +660,16 @@ branches=("${merged[@]+"${merged[@]}"}")
 phase_base() { if phase_done "$1"; then echo "$premerge"; else echo "$base"; fi; }
 specs_base="$(if phase_done specs; then echo "${branchbase:-$premerge}"; else echo "$base"; fi)" found_base="$(phase_base found)" sync_base="$(phase_base sync)"
 if (( changed )); then
-  [[ ! -s "$phases_file" ]] || step "the merge brought new commits: every phase after it runs again (done before: $(paste -sd' ' "$phases_file"))"
+  [[ ! -s "$phases_file" ]] || step "the merge brought new commits: each phase after it runs for what they changed (done before: $(paste -sd' ' "$phases_file"))"
+  if phase_done preflight && [[ ! -s "$owed_file" || ! -s "$passed_at_file" ]]; then echo "$premerge" > "$passed_at_file"; fi
   rm -f "$phases_file"
 elif [[ -s "$phases_file" ]]; then
   step "the merge brought nothing new: phases done in an earlier attempt stay done ($(paste -sd' ' "$phases_file"))"
 fi
+goes_on_from_a_failed_bake() {
+  local kept; kept="$(cat "$log_dir/bake-kept" 2>/dev/null)"
+  (( resume )) && [[ -n "$kept" && -f "$kept/failed.json" ]]
+}
 run_phase() {
   phase="$1"
   if phase_done "$1"; then step "$1: done in an earlier attempt"; return 0; fi
@@ -749,7 +755,7 @@ phase_found() {
   git add data/overlays/found.json && git -c user.email=lachupe@gmail.com commit -q -m "found.json refreshed for package $name" || step "found unchanged"
 }
 phase_preflight() {
-  local specs=() sides_flag=() rehearsal_flag=() code
+  local specs=() sides_flag=() rehearsal_flag=() since=() code
   mapfile -t specs < <(cat "$log_dir/specs-applied" 2>/dev/null)
   step "preflight: tools/preflight.sh (${#specs[@]} applied spec(s) checked)"
   keep_log "$log_dir/preflight.log"
@@ -761,7 +767,10 @@ phase_preflight() {
     rehearsal_flag=(--rehearsal=warn)
     step "WARN: the rehearsal bake's red is held as a warning by the coordinator (--rehearsal=warn): $rehearsal_warn"
   fi
-  tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "${sides_flag[@]+"${sides_flag[@]}"}" "${rehearsal_flag[@]+"${rehearsal_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
+  if (( resume )) && [[ -s "$passed_at_file" ]] && { goes_on_from_a_failed_bake || [[ -s "$owed_file" ]]; }; then
+    since=("--since=$(< "$passed_at_file")")
+  fi
+  tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "--owe=$owed_file" "${since[@]+"${since[@]}"}" "${sides_flag[@]+"${sides_flag[@]}"}" "${rehearsal_flag[@]+"${rehearsal_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
   code=$?
   grep '^preflight: ' "$log_dir/preflight.log" >> "$log_dir/steps.log"
   if grep -q 'SIDES PROBE NOT RUN' "$log_dir/preflight.log"; then
@@ -824,7 +833,7 @@ drop_red_branches() {
   printf '%s\n' "${tips[@]}" > "$log_dir/merged-tips"
   printf '%s\n' "${merged[@]}" > "$log_dir/merged"
   printf '%s\n' "${dropped[@]}" > "$log_dir/dropped"
-  rm -f "$phases_file"
+  rm -f "$phases_file" "$passed_at_file"
   python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" resume "$name" --no-start >> "$log_dir/culprit.log" 2>&1
   step "DROPPED for the gate red ($reds): ${drop[*]} (culprit.log); land/$name merged again with the rest, --resume $name next: ${rest[*]}"
   say "coordinator: package $name: gate red $reds belongs to ${drop[*]}: DROPPED, back to its session; the other ${#rest[@]} branch(es) go on (--resume $name, first in the queue)."
@@ -862,11 +871,20 @@ phase_land() {
     fail "--bake-from=$bake_from: no kept bake named in $log_dir/bake-kept"
   fi
   keep_log "$log_dir/land.log"
-  local -a again=()
+  local -a again=() owed=()
+  if goes_on_from_a_failed_bake; then
+    if phase_done preflight && [[ ! -s "$passed_at_file" ]]; then echo "$premerge" > "$passed_at_file"; fi
+    [[ ! -s "$passed_at_file" ]] || bake+=("--bake-first=$(< "$passed_at_file")")
+  fi
+  if [[ -s "$owed_file" ]]; then
+    owed=("--owed-preflight=$owed_file" ${rehearsal_warn:+--rehearsal=warn})
+    step "owed: $(wc -l < "$owed_file") preflight parts run after the bake and the gate, before the landing"
+  fi
   if (( resume )) && [[ -z "$all_tests" ]]; then again=(--retest ${postpone:+"--postpone=$postpone"}); fi
   [[ -z "$tests" ]] || again+=("--tests=$tests")
-  tools/land.sh --session="Coordinator" --gate "${again[@]}" "${bake[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
+  tools/land.sh --session="Coordinator" --gate "${again[@]}" "${bake[@]}" "${owed[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
   code=$?
+  grep -E '^preflight: (FAILED|PASSED|NO SLOT|WARN|REHEARSAL|still owed)' "$log_dir/land.log" >> "$log_dir/steps.log"
   tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
   [[ "$code $drops" == "1 yes" ]] && drop_red_branches
   if (( code == 7 )); then

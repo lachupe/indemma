@@ -128,6 +128,14 @@ func cancel_pending(window: Node) -> void:
 	for request: Dictionary in cancelled:
 		end_unsent(request, "stopped", "window closed", false)
 
+func drop_waiting() -> void:
+	var waiting: Array[Dictionary] = []
+	for index: int in range(queue.size() - 1, -1, -1):
+		if not bool(queue[index]["auto"]):
+			waiting.push_front(queue.pop_at(index))
+	for request: Dictionary in waiting:
+		end_unsent(request, "refused", SessionGate.QUESTION, true)
+
 func withdraw(source: String) -> void:
 	var sent: Dictionary = out.get("request", {})
 	if sent.get("source") == source:

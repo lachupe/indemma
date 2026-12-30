@@ -4,6 +4,7 @@ extends Node
 signal vitals_changed
 signal status_changed
 signal character_switched
+signal character_named
 
 const POOLS: PackedStringArray = ["hp", "mana", "mp"]
 const SCORE_FIGURES: PackedStringArray = ["hp", "maxhp", "mana", "maxmana", "mp", "maxmp"]
@@ -63,9 +64,6 @@ var sheet: CharSheet = null:
 		sheet = value
 		if sheet != null:
 			sheet.wimpy_changed.connect(_wimpy_changed)
-## Whether this session has named the character (Char.Name, or Char.StatusVars' name): `character`
-## outlives the session, and a floor is recalled or remembered only for the character now playing.
-var _named: bool = false
 var _room_id: float = -1.0
 var _pool_heard_at: Dictionary[String, float] = {}
 var _pool_source: Dictionary[String, String] = {}
@@ -120,7 +118,6 @@ func receive(package: String, payload: Variant) -> void:
 				floor_from_mume = false
 				floor_remembered = false
 				floor_seen = int(Time.get_unix_time_from_system())
-			character = str(status.get("name", character))
 			note_floor()
 			status_changed.emit()
 		Protocol.MMAPPER_CHAR_SCORE:
@@ -142,7 +139,6 @@ func receive(package: String, payload: Variant) -> void:
 			level_heard(fields)
 		Protocol.CHAR_NAME:
 			name_heard(str(fields.get("name", "")))
-			character = str(fields.get("name", character))
 			note_floor()
 			status_changed.emit()
 
@@ -153,11 +149,14 @@ static func hits_you(event: Dictionary) -> bool:
 func name_heard(name: String) -> void:
 	if name.is_empty():
 		return
-	if _named and not character.is_empty() and name.to_lower() != character.to_lower():
+	var another: bool = name.to_lower() != character.to_lower()
+	if another and not character.is_empty():
 		drop_character()
 		character_switched.emit()
 		vitals_changed.emit()
-	_named = true
+	character = name
+	if another:
+		character_named.emit()
 
 ## MUME's reply to `info MMXP %l %x %X %t %T`, as MMapper.Char.Level: where the next level begins is
 ## xp + neededXp, which is kept (for this session, and in the profile once the character is named)
@@ -176,7 +175,7 @@ func level_heard(fields: Dictionary) -> void:
 	var needed: float = number(fields.get("neededXp"), -1.0)
 	if xp >= 0.0 and needed >= 0.0:
 		level_starts[at + 1] = xp + needed
-		if floors != null and _named and not character.is_empty():
+		if floors != null and not character.is_empty():
 			floors.remember_level_start(character, at + 1, xp + needed)
 	note_floor()
 	vitals_changed.emit()
@@ -185,7 +184,7 @@ func level_heard(fields: Dictionary) -> void:
 ## Where `at` begins, as MUME's figures said it (this session's or the profile's), or -1.
 func level_start(at: int) -> float:
 	var said: float = number(level_starts.get(at), -1.0)
-	if said < 0.0 and floors != null and _named and not character.is_empty():
+	if said < 0.0 and floors != null and not character.is_empty():
 		said = floors.level_start(character, at)
 	return said
 
@@ -399,7 +398,7 @@ func drop_character() -> void:
 
 func clear() -> void:
 	drop_character()
-	_named = false
+	character = ""
 	vitals_changed.emit()
 	status_changed.emit()
 
@@ -429,7 +428,7 @@ func note_floor() -> void:
 		floor_from_mume = true
 		floor_remembered = false
 		floor_seen = int(Time.get_unix_time_from_system())
-	if floors == null or not _named or character.is_empty():
+	if floors == null or character.is_empty():
 		return
 	var kept: Dictionary = floors.recall(character)
 	var kept_level: int = int(number(kept.get("level"), -1.0))

@@ -33,7 +33,8 @@ def held_way(key):
 
 
 def points_of(house):
-    return np.concatenate([each["vertices"] for kind in ("walls", "roof") for each in part_mesh.read(hobbit_parts.FOLDER / f"{house}-{kind}-near.glb")])
+    stood = {row["key"]: row["origin"] for row in plan_of(house)["placements"] if "only" in row}
+    return np.concatenate([each["vertices"] + np.array(stood[f"{kind}/near"]) for kind in ("walls", "roof") for each in part_mesh.read(hobbit_parts.FOLDER / f"{house}-{kind}-near.glb")])
 
 
 class HobbitPlans(unittest.TestCase):

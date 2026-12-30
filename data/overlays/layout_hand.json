@@ -1200,6 +1200,10 @@
 			"position": {"at": [404.0, -57.0, 0.0], "evidence": "Small Hut (7730) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [405.0, -57.0, 0.0]},
 			"wall_kit": "finish_gapped_board"
 		},
+		"mume:10074273": {
+			"house_stands": true,
+			"note": "MAPEDIT.1611 (the user, 2026-12-29, at 5944: \"the ground is still fucked up, the house is not sitting where it should, like W W S S\"): the caravanserai's house model stands on A Musty Old Room 6164 alone, two west and two south of 5944. Undo: drop this room's house_stands and note."
+		},
 		"mume:1007607": {
 			"local": {"at": [12.0, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: An Excavated Landing 97405 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [16.0, -40.0, -1.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
@@ -9080,7 +9084,7 @@
 			"suppress": ["house"]
 		},
 		"mume:2719631": {
-			"local": {"at": [230.0, -189.0, 2.0], "evidence": "MAPEDIT.439 (the user, 2026-11-07: \"this and western room should be placed next to northern rooms, it is one level\"): the Chamber of the Master Assassin on the storey of Before the Double Doors (93833, 230,-188,2), south of it, where its north exit leads from; it stood one storey lower. Undo: drop this line (spec hand-20261107-tharbad-sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [229.0, -180.0, 0.0]}
+			"local": {"at": [230.0, -189.0, 2.0], "evidence": "MAPEDIT.439 (the user, 2026-11-07: \"this and western room should be placed next to northern rooms, it is one level\"): the Chamber of the Master Assassin on the storey of Before the Double Doors (93833, 230,-188,2), south of it, where its north exit leads from; it stood one storey lower. Undo: drop this line (spec hand-20261107-tharbad-sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [230.0, -180.0, -1.0]}
 		},
 		"mume:272145": {
 			"position": {"at": [393.0, -59.0, 0.0], "evidence": "Junction in the Trail (7537) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [394.0, -59.0, 0.0]}
@@ -10741,7 +10745,7 @@
 		"mume:4366705": {
 			"masonry": "natural", "wall_kits_by_side": {"south": "finish_mould"},
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"The walls are jagged, with shards of rock sticking out\"; 'The southern wall is different from the rest in that it is covered in slime'. Undo: drop `masonry`, `wall_kits_by_side` and this note.",
-			"local": {"at": [229.0, -188.0, 1.0], "evidence": "MAPEDIT.489 \"this room may be normal sized\" (the user, MAPEDIT.489, 2026-11-07): An Ascending Passage in a full cell Undo: drop this line (spec hand_20261107_tharbad_sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [224.0, -188.0, 0.0]},
+			"local": {"at": [229.0, -188.0, 1.0], "evidence": "MAPEDIT.489 \"this room may be normal sized\" (the user, MAPEDIT.489, 2026-11-07): An Ascending Passage in a full cell Undo: drop this line (spec hand_20261107_tharbad_sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [224.0, -188.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.489 \"this room may be normal sized\" (the user, MAPEDIT.489, 2026-11-07); the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "in": "local", "origin": "hand"}
 		},
 		"mume:4367437": {
@@ -14214,7 +14218,7 @@
 			"local": {"at": [450.0, -92.0, 0.0], "evidence": "FEAT.776 goblin-town layout fix 1 (the user, 2026-12-25, on lifting the Great Hall two levels: \"I guess we shall try\"): The Great Hall (9244), its words: \"The eastern wall of the hall continues unabated with no break that can be seen.\". today x 449.5 y -92.5 1x1 storey 0 floor 0; after x 449.5 y -92.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, goblin-town)", "origin": "hand", "space": "space:goblin-town", "was": [450.0, -92.0, 0.0]}
 		},
 		"mume:7960195": {
-			"local": {"at": [230.0, -190.875, 0.0], "evidence": "MAPEDIT.488 (the user, 2026-11-07, at A Storage Cave 11668: \"no need squeezing this room with the northern one\"): the Storage Cave is a full cell (MAPEDIT.488 in hand-20261107-tharbad-sewers); A Deserted Cave 11669 north of it fills the gap between it and A Dark Niche 11637 (1 x 1.25, -191.5 to -190.25), so its way south meets instead of leaving a gap. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [225.0, -191.0, -1.0]},
+			"local": {"at": [230.0, -190.875, 0.0], "evidence": "MAPEDIT.488 (the user, 2026-11-07, at A Storage Cave 11668: \"no need squeezing this room with the northern one\"): the Storage Cave is a full cell (MAPEDIT.488 in hand-20261107-tharbad-sewers); A Deserted Cave 11669 north of it fills the gap between it and A Dark Niche 11637 (1 x 1.25, -191.5 to -190.25), so its way south meets instead of leaving a gap. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [225.0, -190.0, -2.0]},
 			"size": {"cells": [1.0, 1.25], "evidence": "MAPEDIT.488 (the user, 2026-11-07, at A Storage Cave 11668; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-tharbad)", "in": "local", "origin": "hand"}
 		},
 		"mume:796273": {
@@ -14375,7 +14379,7 @@
 		"mume:8113207": {
 			"masonry": "natural",
 			"note": "FEAT.633 (inside Tharbad, 2026-12-26): walls of rough rock, by its own words: \"This cave is quite large\". Undo: drop `masonry` and this note.",
-			"local": {"at": [230.0, -192.0, 0.0], "evidence": "MAPEDIT.488 \"no need squeezing this room with the northern one\" (the user, MAPEDIT.488, 2026-11-07): A Storage Cave in its own cell south of A Deserted Cave (11669), over An Old Treasure Cave (11667, 230,-192, a storey down) Undo: drop this line (spec hand_20261107_tharbad_sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [225.0, -192.0, -1.0]},
+			"local": {"at": [230.0, -192.0, 0.0], "evidence": "MAPEDIT.488 \"no need squeezing this room with the northern one\" (the user, MAPEDIT.488, 2026-11-07): A Storage Cave in its own cell south of A Deserted Cave (11669), over An Old Treasure Cave (11667, 230,-192, a storey down) Undo: drop this line (spec hand_20261107_tharbad_sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [225.0, -191.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.488 \"no need squeezing this room with the northern one\" (the user, MAPEDIT.488, 2026-11-07); the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "in": "local", "origin": "hand"}
 		},
 		"mume:8115811": {
@@ -14513,7 +14517,7 @@
 			"position": {"at": [405.0, -54.0, 0.0], "evidence": "Branch of the Bruinen (7605) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [406.0, -54.0, 0.0]}
 		},
 		"mume:8271923": {
-			"local": {"at": [229.0, -189.0, 2.0], "evidence": "MAPEDIT.439 (the user, 2026-11-07: \"this and western room should be placed next to northern rooms, it is one level\"): the Cramped Antechamber west of the Chamber of the Master Assassin (74858 east exit), on the same storey as the northern rooms. Undo: drop this line (spec hand-20261107-tharbad-sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [228.0, -180.0, 0.0]},
+			"local": {"at": [229.0, -189.0, 2.0], "evidence": "MAPEDIT.439 (the user, 2026-11-07: \"this and western room should be placed next to northern rooms, it is one level\"): the Cramped Antechamber west of the Chamber of the Master Assassin (74858 east exit), on the same storey as the northern rooms. Undo: drop this line (spec hand-20261107-tharbad-sewers) (the user, 2026-11-07) (tools/place_by_hand.py, hand-20261107-tharbad-sewers)", "origin": "hand", "space": "space:the-dungeons-of-tharbad", "was": [229.0, -180.0, -1.0]},
 			"region": "eriador"
 		},
 		"mume:8273143": {
@@ -14564,6 +14568,9 @@
 		"mume:8321087": {
 			"position": {"at": [527.0, -83.25, 0.0], "evidence": "MAPEDIT.1054 (the user, 2026-11-18, at Decomposed Cottage within Dense Vegetation 106126: \"this exact room may probably be instead NOT be an instance and be squeezed into its parent room to the north\"): the Decomposed Cottage 106126 squeezed into the south half of 106127's cell (527,-83), a plain room of the forest (\"Two and a half walls ... all that is left of this cottage\"), meeting Deep in the Mirkwood Tangle 106094 east (its hidden door). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand", "was": [526.0, -86.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1054 (the user, 2026-11-18, at Decomposed Cottage within Dense Vegetation 106126; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-mirkwood-east)", "origin": "hand"}
+		},
+		"mume:8322764": {
+			"sky": "underground"
 		},
 		"mume:8325376": {
 			"note": "FEAT.271: the building's model stands on this side; the reading's row is kept in the props layer",
@@ -17618,17 +17625,14 @@
 			"state": "rejected"
 		},
 		"space:at-the-base-of-a-large-tree": {
-			"display": "miniature",
-			"evidence": "FIX.52 V (TODO 2.23, the user's answer of 2026-10-04 on the three honest outdoor rooms): Below the Tree (MMapper: 143,-85) straight under At the Base of a Large Tree (2202, 144,-85) by the East Road it is down from, a storey below in its own cell; the way up into the tree is a view of the terrain and stays as it is (the user, 2026-10-03) (tools/place_by_hand.py, outside-towns)",
-			"family": "stack",
-			"frame": {"base": [144, -85, 0]},
-			"front": "mume:13924857 north",
-			"name": "At the Base of a Large Tree",
+			"display": "instance",
+			"evidence": "MAPEDIT.1746 (the user, at Below the Tree 2201: \"make this place an instance I guess\"): the chamber inside the tree is an instance of its own, entered down from At the Base of a Large Tree 2202; 2202 is a plain room of the land again, so the flat miniature north of the East Road is gone (MAPEDIT.1745, \"this north terrain is broken\"). Undo: drop this line and put the space back in outside_towns.json (the user, 2026-12-29) (tools/place_by_hand.py, tree-hole-1229)",
+			"family": "cave",
+			"front": "mume:16417322 down",
+			"name": "Below the Tree",
 			"number": 1388,
 			"origin": "hand",
-			"parent": "",
-			"portals": {"mume:13924857 north": {"own": true}},
-			"rooms": ["mume:16417322", "mume:8322764"]
+			"rooms": ["mume:8322764"]
 		},
 		"space:at-the-bottom-of-a-lake": {
 			"display": "instance",
@@ -19431,7 +19435,7 @@
 			"number": 1158,
 			"origin": "hand",
 			"parent": "",
-			"ring_course": [{"parts": [{"kind": "open", "points": [[213.5, -13.5], [213.5, -10.5]], "reason": "3851 Ruined Park under the High Cliff: \"Its face is sheer, as it runs about a hundred yards straight up. There is absolutely no way one could scale the cliff at this side.\"; 3852 Small Pond under the Cliff: \"This pond lies just below the base of the cliff\"; 3904: \"to the base of the cliff which lie a bit south\"; the user's plan: the sheer high cliff beside 3851 and 3852 is the border south of it", "rise": 91.0}, {"assembly": "fornost-gate-1223", "beyond": "space:a-space-in-fornost-1", "kind": "palisade", "points": [[213.5, -10.5], [213.5, -0.5]], "reason": "3904 The King's Road by the Palisade: \"A palisade runs from the northern city wall to the base of the cliff which lie a bit south, cutting the city in two parts\"; 3902 Gate in the Palisade: \"the gateway which takes you through the wall to the old not yet reconstructed part of this ancient town\"; 3934: \"the wooden palisade rises\"; the user's plan: the palisade line straight on the west line"}, {"kind": "stone", "points": [[213.5, -0.5], [223.5, -0.5], [223.5, -13.5], [213.5, -13.5]], "reason": "3879 Wall Street: \"The street runs north and south along the city's eastern wall. You can see rangers patrolling the battlements above you\"; 3881 Eastern End of Market Square: \"You are standing in the shadow of the high city walls, below one of the few sections that hasn't needed any rebuilding\"; 3955 At the Wall: \"Just to the north of here the city wall stretches some thirty feet into the air above you\"; 116913 Eastern End of Market Square: \"There is a small archway set into the eastern side of the city wall\"; MAPEDIT.1634 (the user, 2026-12-29): “keep the square form for the walls.” Run the east wall straight from the north corner past the market arch to the south wall. Undo: restore the previous course with the previous Fornost placements."}], "towers": [{"at": [215.9, -13.5], "reason": "the user's plan: a tower at the main gate, flanking 3855 Under the Wall, between the Gates (\"between two portals in a cobblestone passage under the outer wall\")"}, {"at": [217.9, -13.5], "reason": "the user's plan: a tower at the main gate, flanking 3855 Under the Wall, between the Gates (\"between two portals in a cobblestone passage under the outer wall\")"}, {"at": [218.5, -0.5], "reason": "the user's plan: one tower on the long north side"}]}],
+			"ring_course": [{"parts": [{"kind": "open", "points": [[213.5, -13.5], [213.5, -10.5]], "reason": "3851 Ruined Park under the High Cliff: \"Its face is sheer, as it runs about a hundred yards straight up. There is absolutely no way one could scale the cliff at this side.\"; 3852 Small Pond under the Cliff: \"This pond lies just below the base of the cliff\"; 3904: \"to the base of the cliff which lie a bit south\"; the user's plan: the sheer high cliff beside 3851 and 3852 is the border south of it; MAPEDIT.1728 (the user, 2026-12-29, at 3854): \"Oww, this is way too high!\": 30 m, a little over three times the city wall, no longer the hundred yards of 3851. Undo: set rise back to 91", "rise": 30.0}, {"assembly": "fornost-gate-1223", "beyond": "space:a-space-in-fornost-1", "kind": "palisade", "points": [[213.5, -10.5], [213.5, -0.5]], "reason": "3904 The King's Road by the Palisade: \"A palisade runs from the northern city wall to the base of the cliff which lie a bit south, cutting the city in two parts\"; 3902 Gate in the Palisade: \"the gateway which takes you through the wall to the old not yet reconstructed part of this ancient town\"; 3934: \"the wooden palisade rises\"; the user's plan: the palisade line straight on the west line"}, {"kind": "stone", "points": [[213.5, -0.5], [223.5, -0.5], [223.5, -13.5], [213.5, -13.5]], "reason": "3879 Wall Street: \"The street runs north and south along the city's eastern wall. You can see rangers patrolling the battlements above you\"; 3881 Eastern End of Market Square: \"You are standing in the shadow of the high city walls, below one of the few sections that hasn't needed any rebuilding\"; 3955 At the Wall: \"Just to the north of here the city wall stretches some thirty feet into the air above you\"; 116913 Eastern End of Market Square: \"There is a small archway set into the eastern side of the city wall\"; MAPEDIT.1634 (the user, 2026-12-29): “keep the square form for the walls.” Run the east wall straight from the north corner past the market arch to the south wall. Undo: restore the previous course with the previous Fornost placements."}], "towers": [{"at": [215.9, -13.5], "reason": "the user's plan: a tower at the main gate, flanking 3855 Under the Wall, between the Gates (\"between two portals in a cobblestone passage under the outer wall\")"}, {"at": [217.9, -13.5], "reason": "the user's plan: a tower at the main gate, flanking 3855 Under the Wall, between the Gates (\"between two portals in a cobblestone passage under the outer wall\")"}, {"at": [218.5, -0.5], "reason": "the user's plan: one tower on the long north side"}]}],
 			"rooms": ["mume:5623456", "mume:640209", "mume:9103815", "mume:15798492", "mume:7230324", "mume:8172304", "mume:10751405", "mume:13885543", "mume:2205711", "mume:15985784", "mume:7425888", "mume:7804456", "mume:14735592", "mume:677927", "mume:10578887", "mume:1621419", "mume:6565159", "mume:1378749", "mume:3605071", "mume:877618", "mume:6085130", "mume:12586685", "mume:10609179", "mume:13708690", "mume:13687411", "mume:16576292", "mume:14703791", "mume:10300767", "mume:7731901", "mume:10342579", "mume:15774442", "mume:192452", "mume:12256866", "mume:8003765", "mume:11006678", "mume:14416943", "mume:10249606", "mume:14588040", "mume:16077080", "mume:2108682", "mume:7298032", "mume:13568845", "mm:3866", "mume:11742636", "mume:2211753", "mume:12000361", "mume:10724967", "mume:7470293", "mume:7690034", "mume:6778153", "mume:12294030", "mume:14977637", "mume:4294321", "mume:8455953", "mume:10012463", "mume:13013326", "mume:9190542", "mume:5444094", "mume:9046332", "mume:13131583", "mume:6856793", "mume:1599278", "mume:16301547", "mume:12230638", "mume:10806515", "mume:12896399", "mume:473999", "mume:9940865", "mume:3509168", "mume:8487816", "mume:15795058", "mume:2536506", "mume:5328134", "mume:541645", "mume:10128062", "mume:11735926", "mume:5762737", "mume:14610018", "mume:14405000", "mume:14619252", "mume:3725510", "mume:14639368", "mume:14772997", "mume:10269620", "mume:6837400", "mume:13083803", "mume:6147533", "mume:1666975", "mume:5325692", "mume:11020068", "mume:3705555", "mume:5248595", "mume:643920", "mm:18858", "mume:7355887", "mume:8858911", "mume:13888254", "mume:12724686", "mume:11802755", "mume:7986050", "mume:13026691", "mume:10160129", "mume:3900428", "mm:116183", "mume:7902069", "mm:18859", "mm:18860", "mume:16773649", "mume:5518301", "mume:15072875", "mume:946555", "mume:3607060", "mume:1012420", "mm:116184", "mume:14559107", "mume:2111468", "mume:4486158", "mume:1324923", "mume:3009579", "mume:10730154", "mume:8477976", "mume:10599948", "mume:13386759", "mume:11606234", "mume:16114030", "mume:5777843", "mume:11815577", "mume:4669777", "mume:4483342", "mume:13210022", "mume:184276", "mume:9494431", "mume:10281782", "mm:3767", "mume:4985331", "mume:4502522", "mume:16443507", "mm:3771", "mume:9000210", "mume:10027389", "mume:9519838", "mm:3776", "mm:3777", "mume:11476133", "mume:12815136", "mume:1583265", "mume:6774078", "mume:13485669", "mm:3783", "mm:17731", "mm:17732", "mume:8299340", "mume:376036", "mume:14427940", "mume:1195897", "mume:13606677", "mume:8746858", "mume:11086905", "mume:6685430", "mume:14955150", "mume:15613775", "mume:1885590", "mume:3033416", "mume:14142963", "mume:8088625", "mume:10465586", "mume:149116", "mume:8932689", "mume:1641130", "mume:11932947", "mume:3695638", "mume:14535130", "mm:17891", "mm:98654", "mm:3932", "mm:17888", "mm:17889", "mm:17858", "mm:17859", "mm:17860"],
 			"town_gate": "great"
 		},
@@ -21883,11 +21887,11 @@
 		},
 		"space:living-room-5": {
 			"display": "instance",
-			"evidence": "MAPEDIT.305 (the user, 2026-10-31, at Living Room 3148: \"this is a legendhome\"): Living Room 3148 a legend home, 9 rooms (Living Room 3148, Dining Room 3149, Kitchen 3150, Cellar 3147, Hallway 3152, Bedroom 3151, Master Bedroom 3153, Closet 3154, Private Vault 3155), entered from Maggot's Farm 3144 (field) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; Cellar: room 3148 \"the living room of farmer maggot's house\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house)",
+			"evidence": "MAPEDIT.305 (the user, 2026-10-31, at Living Room 3148: \"this is a legendhome\"): Living Room 3148 a legend home, 9 rooms (Living Room 3148, Dining Room 3149, Kitchen 3150, Cellar 3147, Hallway 3152, Bedroom 3151, Master Bedroom 3153, Closet 3154, Private Vault 3155), entered from Maggot's Farm 3144 (field) by its west way, drawn only as a door there, taking no cell; the user's rule (2026-10-18, mapedit8_legend_homes.py): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome.\" Undo: drop this line from tools/place_by_hand/hand_20261101_legend_homes.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.238-245, 271, 272, 274-278, 280, 281, 287, 292, 293, 295-297, 301-303, 305-307, 309, one batch)) (tools/place_by_hand.py, hand-20261101-legend-homes); FEAT.896, one house by its own words; Cellar: room 3148 \"the living room of farmer maggot's house\" (the House kit session, 2026-12-29 (FEAT.896)) (tools/place_by_hand.py, hand-feat.896-one-house); the whole home one house under one roof, all nine rooms (the user, 2026-12-30)",
 			"family": "legend",
 			"front": "mume:10489673 west",
 			"name": "Living Room",
-			"one_roof": [["mume:11172262", "mume:10018549", "mume:15802418", "mume:10007780", "mume:7483250", "mume:8009250"]],
+			"one_roof": true,
 			"origin": "hand",
 			"portals": {"mume:10489673 west": {"look": "door"}},
 			"rooms": ["mume:11172262", "mume:10018549", "mume:15802418", "mume:11088531", "mume:7483250", "mume:10007780", "mume:15794479", "mume:9158549", "mume:8009250"]
@@ -26490,6 +26494,16 @@
 			"origin": "hand",
 			"parent": "space:the-dwarven-halls-of-the-blue-mountains",
 			"rooms": ["mume:10001746"]
+		},
+		"stack:mm:119840": {
+			"display": "miniature",
+			"evidence": "FIX.52 V (a building outside the towns, the user's answer 3): Maling's Chamber of Lightning (MMapper: 383,-9) straight over Mirasantika's Chamber (119840, 382,-9) it is up from, lifted a storey as the Fishnet Reception (1768) over its inn (the user, 2026-10-03) (tools/place_by_hand.py, outside-towns)",
+			"front": "mume:954572 east",
+			"name": "Mirasantika's Chamber",
+			"number": 1927,
+			"origin": "hand",
+			"portals": {"mume:954572 east": {"own": true}},
+			"rooms": ["mm:119840", "mm:119841"]
 		}
 	},
 	"terrain": {},

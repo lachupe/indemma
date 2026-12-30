@@ -28,7 +28,8 @@ was written: a room may leave that set and never join it, unless it is new to th
 
 **Plain lids** (FEAT.896). `python3 tools/house_lab/plain_lids.py` writes `data/house_kit/plain_lids.json`: one roof plan per building of two or more
 rooms, the hand's `one_roof` groups included (`where-things-are-decided.md`), thatch, shingle or slate from the rooms' look, a gable of the walls' kind, a
-chimney where a room's text names a hearth, and boarded lights over an unknown room.
+chimney where a room's text names a hearth, and boarded lights over an unknown room. Single rooms listed in `ALONE` wear a lid too; `own_lids.py` shapes the
+lids of Maggot's house and of the court and tower by the Circular Temple, `room_roofs.py` the dome of A Stone Hall and the refugees' pavilion.
 A lid stops short of rooms standing higher, never passes through a floor above it and is not laid over a tent or canvas. A tower body keeps standing beside a lid. The rooms keep their walls. No lid stands over a room under the sky, a
 tower body, a room with a crown, model or elven roof of its own, or in a city another session owns. `HouseKitRoofs.lid_fits` refuses a plan whose rooms are
 not all in the building at the drawn size and place it was written for; the older lid stands then. `--check` compares the stored file with the generator and refuses, with a list, a lid the bake does not yet hold as one building.

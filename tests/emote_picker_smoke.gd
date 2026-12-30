@@ -71,6 +71,17 @@ func picker_checks(panel: ConsolePanel) -> void:
 	await process_frame
 	picture_check(panel.emotes.visible, "the button opens the picker")
 	picture_check(panel.emotes.values.has("smile") and panel.emotes.values.has(":)"), "emotes and smileys are listed")
+	var picker: EmotePicker = panel.emotes
+	var tall: float = picker.size.y
+	picture_check(picker.hint.text.is_empty(), "no name is shown before one is hovered or chosen: " + picker.hint.text)
+	picker.buttons[3].mouse_entered.emit()
+	picture_check(picker.hint.text == picker.buttons[3].tooltip_text, "a hovered smiley is named: " + picker.hint.text)
+	picker.buttons[3].mouse_exited.emit()
+	picture_check(picker.hint.text.is_empty(), "and no longer once the mouse left it: " + picker.hint.text)
+	press(panel, KEY_RIGHT)
+	picture_check(picker.hint.text == picker.buttons[picker.selected].tooltip_text, "the keyboard's choice is named: " + picker.hint.text)
+	await process_frame
+	picture_check(is_equal_approx(picker.size.y, tall), "the picker keeps its height: %s, %s" % [picker.size.y, tall])
 	panel.emotes.search.text = "smi"
 	panel.emotes.search.text_changed.emit("smi")
 	picture_check(panel.emotes.values[panel.emotes.selected] == "smile", "typing selects the match")

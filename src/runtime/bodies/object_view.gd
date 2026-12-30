@@ -84,15 +84,23 @@ func sphere(point: Vector3, radius: float, surface: Material) -> MeshInstance3D:
 	return mesh(shapes.sphere(radius, radius * 2), point, surface)
 
 static func warm_drawn() -> Array[Dictionary]:
+	var rows: Dictionary = PropNames.kind_rows()
 	var kinds: Dictionary[String, bool] = {}
-	named_in(PropNames.kind_rows(), kinds)
-	return built(kinds)
+	named_in(rows, kinds)
+	var drawn: Array[Dictionary] = built(kinds)
+	for row: Dictionary in rows.values():
+		var looks: Dictionary = row.get("appearances", {})
+		for look: String in looks:
+			var own: Dictionary[String, bool] = {}
+			named_in(looks[look], own)
+			drawn.append_array(built(own, look))
+	return drawn
 
-static func built(kinds: Dictionary[String, bool]) -> Array[Dictionary]:
+static func built(kinds: Dictionary[String, bool], variant: String = "") -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
 	for kind: String in kinds:
 		var view := RoomObjectView.new()
-		view.build(kind)
+		view.build(kind, variant)
 		drawn.append({"piece": view})
 	return drawn
 

@@ -34,6 +34,7 @@ LEAF_PIECE = "opening_door_leaf_studded_gate"
 SCALE = 0.82
 VERTICAL = 0.105
 SOUTH = 7.05
+GATE_X = -2.05
 BED = 7.5
 GROUND_LIFT = 0.025
 WALL_HEIGHT = 1.02
@@ -47,8 +48,8 @@ LEAF_HEIGHT = LEAF_RECORD["height"] * LEAF_SCALE
 GATE_CLEARANCE = 0.02
 GATE_HALF = LEAF_WIDTH + LEAF_DEPTH / 2 + GATE_CLEARANCE
 GATE_WIDTH = 2 * GATE_HALF
-GATE_SWEEP = (-GATE_HALF, SOUTH - math.hypot(LEAF_WIDTH, LEAF_DEPTH / 2) - GATE_CLEARANCE,
-              GATE_HALF, SOUTH + LEAF_DEPTH / 2 + GATE_CLEARANCE)
+GATE_SWEEP = (GATE_X - GATE_HALF, SOUTH - math.hypot(LEAF_WIDTH, LEAF_DEPTH / 2) - GATE_CLEARANCE,
+              GATE_X + GATE_HALF, SOUTH + LEAF_DEPTH / 2 + GATE_CLEARANCE)
 GATE_LINTEL = 0.9
 STONE = srgb_hex("aea99d")
 CAP = srgb_hex("ccc6b7")
@@ -73,7 +74,7 @@ FACE_LEAST = 0.02
 LEVEL_BACK = 0.02
 CELL_AT = (218, -28)
 GEM = "gem.fornost-town"
-APPROACH = ((-1.3, 14.0, 2.2), (-1.3, 12.6, 2.2), (-1.0, 11.0, 1.95), (-0.35, 9.4, 1.35), (0.0, 8.2, 0.85), (0.0, 7.3, 0.6))
+APPROACH = ((2.24, 11.76, 1.45), (2.38, 10.74, 0.74), (GATE_X, 7.85, 0.57))
 POND = "3852"
 TOWERS = ("116183", "116184")
 SQUARES = ("3894", "3919", "3885", "108514", "3881", "3920", "119803", "3890", "116913", "3857", "3856", "3854")
@@ -85,6 +86,10 @@ GARDENS = ("102570", "113504", "3893", "102587", "3851", "3861", "3853", "119733
 WILD = frozenset(("113504", "102587", "3851", "3861", "3853", POND))
 RUINS = ("102571", "3853", "113504")
 STALLS = ("3885", "3920", "119803", "3881")
+
+
+def drawn(points: np.ndarray) -> np.ndarray:
+    return points * (-1.0, 1.0, -1.0)
 
 
 def load(path: Path) -> dict:
@@ -199,7 +204,7 @@ def load_town(world: Path, *, planned: bool = False) -> dict:
 
 
 def point(town: dict, xy: tuple) -> tuple[float, float]:
-    return (xy[0] - town["entry"][0]) * SCALE, SOUTH - (xy[1] - town["entry"][1]) * SCALE
+    return GATE_X + (xy[0] - town["entry"][0]) * SCALE, SOUTH - (xy[1] - town["entry"][1]) * SCALE
 
 
 def bounds(town: dict, rid: str) -> tuple[float, float, float, float]:
@@ -247,7 +252,7 @@ def add_ground(builder: MeshBuilder, town: dict, lod: int) -> None:
                 if small_streets.within(polygon, (x0 + x1) / 2, (z0 + z1) / 2) > 0.0:
                     seen = [tone_at(town, x0 + (x1 - x0) * u, z0 + (z1 - z0) * v) for u in (0.2, 0.5, 0.8) for v in (0.2, 0.5, 0.8)]
                     quad(builder, x0, z0, x1, z1, GROUND_LIFT, np.mean(seen, axis=0))
-    small_ground.lay(builder, np.linspace(-GATE_WIDTH / 2, GATE_WIDTH / 2, 3 if lod < 2 else 2), np.linspace(SOUTH, BED, 4 if lod < 2 else 2),
+    small_ground.lay(builder, np.linspace(GATE_X - GATE_WIDTH / 2, GATE_X + GATE_WIDTH / 2, 3 if lod < 2 else 2), np.linspace(SOUTH, APPROACH[-1][1], 4 if lod < 2 else 2),
                      lambda _x, _z: GROUND_LIFT, lambda _x, _z: 1.0, lambda _x, _z: GROUND_LIFT,
                      lambda x, z: small_streets.mix(PAVING, small_ground.painted(town["patch"], x, z), small_streets.step(SOUTH, BED, z)))
     road = len(builder.indices)
@@ -259,7 +264,7 @@ def add_ground(builder: MeshBuilder, town: dict, lod: int) -> None:
 
 def give_back(builder: MeshBuilder, first: int) -> None:
     for at in range(first, len(builder.indices), 3):
-        corners = [np.array(builder.verts[k]) * (-1.0, 1.0, -1.0) for k in builder.indices[at:at + 3]]
+        corners = [drawn(np.array(builder.verts[k])) for k in builder.indices[at:at + 3]]
         tilt = np.cross(corners[1] - corners[0], corners[2] - corners[0])
         if math.hypot(tilt[0], tilt[2]) > LEVEL_BACK * abs(tilt[1]):
             builder.add_tri(corners[0], corners[2], corners[1], np.array(builder.cols[builder.indices[at]][:3]))
@@ -481,7 +486,7 @@ def add_ring(builder: MeshBuilder, town: dict, lod: int) -> None:
         for tower in ring_course.towers(course):
             x, z = point(town, tower)
             if abs(z - SOUTH) < 0.01:
-                radius = min(0.25, abs(x) - GATE_HALF)
+                radius = min(0.25, abs(x - GATE_X) - GATE_HALF)
                 if radius <= 0.0:
                     raise ValueError("A stated gate tower stands within the gate sweep")
                 add_tower(builder, x, z, 2.4, lod, radius)
