@@ -17108,6 +17108,12 @@
 			"origin": "hand",
 			"stairwell_model": "res://assets/props/meshy-entrances/Ruined_Catacomb_Entrance.glb"
 		},
+		"space:a-stone-farmhouse": {
+			"evidence": "MAPEDIT.1774: the farmhouse east of the yard 2237 stood with its corner inside the barn south of it; it stands a little further north along the same side (MAPEDIT.1774, 2026-12-30) (tools/place_by_hand.py, corner-houses-1230)",
+			"front": "mume:8341875 east",
+			"origin": "hand",
+			"portals": {"mume:8341875 east": {"at": [139.28125, -86.8125]}}
+		},
 		"space:a-stone-hall": {
 			"display": "instance",
 			"evidence": "A Stone Hall (95150) a legend home: 95151 Astroc's Bedroom, entered from The Circular Temple (3892) by its north way, drawn only as a door there, taking no cell; why a legend home: Astroc's hall of statues and bedroom (\"the feeling of greatness the owner must have intended\"), north of the public Circular Temple; drawn until now as their hand lines, quarters of 223,-4 (the fornost spec); the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713) (the user, 2026-10-25 (Fornost Erain's legend homes, MAPEDIT.109)) (tools/place_by_hand.py, fornost-legend-homes)",
@@ -17235,6 +17241,12 @@
 			"number": 1714,
 			"origin": "hand",
 			"rooms": ["mume:1980158"]
+		},
+		"space:a-wooden-barn": {
+			"evidence": "MAPEDIT.1774: the barn south of the yard 2237 stood with its corner inside the farmhouse; it stands a little further west along the same side (MAPEDIT.1774, 2026-12-30) (tools/place_by_hand.py, corner-houses-1230)",
+			"front": "mume:8341875 south",
+			"origin": "hand",
+			"portals": {"mume:8341875 south": {"at": [138.8125, -87.28125]}}
 		},
 		"space:a-wooden-house": {
 			"evidence": "MAPEDIT.268: A Wooden House and The Refuge (1603, 1604) are part of the Elven Village instance (space:elven-village-2) (the user, 2026-10-31). Undo: drop this line (spec hand-20261101-shire-west) (the user, 2026-10-31 (mapedit batch 2026-11-01, group C)) (tools/place_by_hand.py, hand-20261101-shire-west)",
@@ -21834,6 +21846,18 @@
 			"origin": "hand",
 			"portals": {"mume:8229673 east": {"facing": 270.0, "look": "door"}},
 			"rooms": ["mm:103420", "mm:103421", "mm:103422"]
+		},
+		"space:large-tent": {
+			"evidence": "MAPEDIT.1774: the tent east of 18258 stood with its corner inside the tent north of it; it stands a little further south along the same side (MAPEDIT.1774, 2026-12-30) (tools/place_by_hand.py, corner-houses-1230)",
+			"front": "mume:10010051 east",
+			"origin": "hand",
+			"portals": {"mume:10010051 east": {"at": [339.28125, -251.1875]}}
+		},
+		"space:large-tent-2": {
+			"evidence": "MAPEDIT.1774: the tent north of 18258 stood with its corner inside the tent east of it; it stands a little further west along the same side (MAPEDIT.1774, 2026-12-30) (tools/place_by_hand.py, corner-houses-1230)",
+			"front": "mume:10010051 north",
+			"origin": "hand",
+			"portals": {"mume:10010051 north": {"at": [338.8125, -250.71875]}}
 		},
 		"space:left-wing-of-a-dunadan-mansion": {
 			"evidence": "MAPEDIT.668 (the user, 2026-11-13, at Left Wing of a Dunadan Mansion 4765: \"we need a model of dunadan mansion for this and other similar places\"): the rule's house of three rooms south of the Old East Road, 4765, 18046, 18047, entered from 4771 by its north way, stands as the worn Dunedain mansion (Dunedain_Mansion_Worn, kit mapedit-models-1115, 15.9 x 9.8 m, 8.8 high) on the two cells of its footprint (234 and 235, -72). Undo: drop this line",
